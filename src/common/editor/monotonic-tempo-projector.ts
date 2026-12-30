@@ -36,7 +36,7 @@ export function createMonotonicBeatFrameProjector(
 	const events: { beat: BigFraction; bpm: BigFraction; samplePosition: number | undefined }[] = [];
 	validatedHoldTempoEvents(map, (beat, bpm, samplePosition) => { events.push({ beat, bpm, samplePosition }); });
 	let committedIndex = 0;
-	let committedSamples = integerFraction(events[0]!.samplePosition ?? 0);
+	let committedSamples = integerFraction(events[0].samplePosition ?? 0);
 	let previousTarget: BigFraction | null = null;
 	return (beat) => {
 		const target = safeBigFraction(beat);
@@ -45,9 +45,9 @@ export function createMonotonicBeatFrameProjector(
 		}
 		let eventIndex = committedIndex;
 		let eventSamples = committedSamples;
-		let event = events[eventIndex]!;
+		let event = events[eventIndex];
 		while (eventIndex + 1 < events.length) {
-			const next = events[eventIndex + 1]!;
+			const next = events[eventIndex + 1];
 			if (compareFractions(next.beat, target) > 0) break;
 			eventSamples = next.samplePosition === undefined
 				? addFractions(eventSamples, tempoSegmentSamples(next.beat, event.beat, event.bpm, samplesPerMinute))

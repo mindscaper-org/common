@@ -32,9 +32,9 @@ export default function AudiocomPublishDialog({ copy, item, onClose, onPublish }
 	const visibilityNoteId = useId();
 	const [title, setTitle] = useState(item.draft?.title ?? item.title);
 	const [description, setDescription] = useState(item.draft?.description ?? '');
-	const [category, setCategory] = useState<AudiocomUploadDraft['category']>(item.draft?.category ?? 'recording');
-	const [license, setLicense] = useState<AudiocomUploadDraft['license']>(item.draft?.license ?? 'arr');
-	const [visibility, setVisibility] = useState<AudiocomUploadDraft['visibility']>(item.draft?.visibility ?? 'unlisted');
+	const [category, setCategory] = useState(item.draft?.category ?? 'recording');
+	const [license, setLicense] = useState(item.draft?.license ?? 'arr');
+	const [visibility, setVisibility] = useState(item.draft?.visibility ?? 'unlisted');
 	const [downloadable, setDownloadable] = useState(item.draft?.downloadable ?? false);
 	const [rightsConfirmed, setRightsConfirmed] = useState(item.draft?.rightsConfirmed ?? false);
 	const [pending, setPending] = useState(false);

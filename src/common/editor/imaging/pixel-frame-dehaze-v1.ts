@@ -36,9 +36,9 @@ export async function withDehazePixelFrameV1<Result>(value: unknown,
 				const top = 4 * Math.max(0,y - 1) * width, middle = 4 * y * width, bottom = 4 * Math.min(height - 1,y + 1) * width;
 				const column = (x: number) => {
 					const offset = 4 * x, a = top + offset, b = middle + offset, c = bottom + offset;
-					return Math.min(dehazeEffectiveDarkByteV1(original[a]!,original[a + 1]!,original[a + 2]!,original[a + 3]!),
-						dehazeEffectiveDarkByteV1(original[b]!,original[b + 1]!,original[b + 2]!,original[b + 3]!),
-						dehazeEffectiveDarkByteV1(original[c]!,original[c + 1]!,original[c + 2]!,original[c + 3]!));
+					return Math.min(dehazeEffectiveDarkByteV1(original[a],original[a + 1],original[a + 2],original[a + 3]),
+						dehazeEffectiveDarkByteV1(original[b],original[b + 1],original[b + 2],original[b + 3]),
+						dehazeEffectiveDarkByteV1(original[c],original[c + 1],original[c + 2],original[c + 3]));
 				};
 				// Reuse two original columns; no intermediate plane or rounding.
 				let center = effect.gainQ8 > 0 ? column(0) : 255, left = center;
@@ -47,7 +47,7 @@ export async function withDehazePixelFrameV1<Result>(value: unknown,
 					const right = effect.gainQ8 > 0 ? column(Math.min(width - 1,x + 1)) : 255;
 					if (original[offset + 3] !== 0) {
 						const transmission = dehazeTransmissionQ8V1(effect,Math.min(left,center,right));
-						for (let channel = 0; channel < 3; channel++) pixels[offset + channel] = dehazeOutputByteV1(effect,original[offset + channel]!,transmission);
+						for (let channel = 0; channel < 3; channel++) pixels[offset + channel] = dehazeOutputByteV1(effect,original[offset + channel],transmission);
 					}
 					left = center; center = right; processed += 4;
 					if (processed >= 256 * 1024) { await yieldPixelFrameTaskV1(); processed = 0; check(); }

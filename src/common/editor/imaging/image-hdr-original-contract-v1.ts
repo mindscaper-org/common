@@ -48,7 +48,7 @@ export function normalizeImageHdrOriginalProvenanceV1(value: unknown): Readonly<
 	const output = Object.freeze({ x: integer(field(rawOutput, 'x', NAME), -128, 128, 'HDR output x'), y: integer(field(rawOutput, 'y', NAME), -128, 128, 'HDR output y'),
 		width: integer(field(rawOutput, 'width', NAME), 1, LIMITS.maximumSide, 'HDR output width'), height: integer(field(rawOutput, 'height', NAME), 1, LIMITS.maximumSide, 'HDR output height') });
 	if (output.width * output.height > LIMITS.maximumPixels) throw new RangeError('HDR output exceeds its pixel limit.');
-	const reference = inputs[referenceIndex]!;
+	const reference = inputs[referenceIndex];
 	if (reference.exposureMultiplier !== 1 || reference.offset.x !== 0 || reference.offset.y !== 0) throw new RangeError('HDR reference requires unit exposure and zero placement.');
 	if (alignment === 'none' && inputs.some(source => source.offset.x !== 0 || source.offset.y !== 0)) throw new RangeError('Unaligned HDR sources require zero placement.');
 	const x = Math.max(...inputs.map(source => source.offset.x)), y = Math.max(...inputs.map(source => source.offset.y));

@@ -8,6 +8,6 @@ export async function readOriginalFlacHeader(file: Id3PrefixByteSource, prefix: 
 	const header = offset + 42 <= prefix.length ? prefix.subarray(offset, offset + 42)
 		: new Uint8Array(await file.slice(offset, offset + 42).arrayBuffer());
 	if (header.length !== 42 || header[0] !== 102 || header[1] !== 76 || header[2] !== 97 || header[3] !== 67
-		|| (header[4]! & 127) !== 0 || header[5] !== 0 || header[6] !== 0 || header[7] !== 34) return null;
+		|| (header[4] & 127) !== 0 || header[5] !== 0 || header[6] !== 0 || header[7] !== 34) return null;
 	return header;
 }

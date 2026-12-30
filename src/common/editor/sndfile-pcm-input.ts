@@ -40,5 +40,5 @@ export function sndfilePcmContainerMimeType(bytes: Uint8Array, byteLength: numbe
 		|| (view.getUint32(4, true) === 1 && view.getUint32(8, true) === 1 && little === 0)) return 'application/x-matlab-data';
 	if (((big & 0xffff80ff) >>> 0) === 0xf07e0001) return 'audio/x-midi-sample-dump';
 	if (big >>> 16 === 0x0104) return 'audio/x-mpc2k';
-	return Object.hasOwn(PCM_CONTAINER_MIME_TYPES, magic) ? PCM_CONTAINER_MIME_TYPES[magic]! : null;
+	return Object.hasOwn(PCM_CONTAINER_MIME_TYPES, magic) ? PCM_CONTAINER_MIME_TYPES[magic] : null;
 }

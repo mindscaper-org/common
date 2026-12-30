@@ -39,7 +39,7 @@ function mixChannelsToMono(channels: readonly Float32Array[]): Float32Array {
 	const length = channels[0]?.length ?? 0;
 	const mono = new Float32Array(length);
 	for (const channel of channels) {
-		for (let index = 0; index < length; index += 1) mono[index] += channel[index]! / channels.length;
+		for (let index = 0; index < length; index += 1) mono[index] += channel[index] / channels.length;
 	}
 	return mono;
 }

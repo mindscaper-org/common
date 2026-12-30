@@ -45,7 +45,7 @@ export function drawDynamicsActivityCanvas(
 		context.beginPath();
 		if (fill) context.moveTo(columnAt(0), height);
 		for (let index = 0; index < trail.length; index += 1) {
-			const y = pick(trail[index]!);
+			const y = pick(trail[index]);
 			if (index === 0 && !fill) context.moveTo(columnAt(index), y);
 			else context.lineTo(columnAt(index), y);
 		}
@@ -74,7 +74,7 @@ export function drawDynamicsActivityCanvas(
 		context.beginPath();
 		context.moveTo(columnAt(0), 0);
 		for (let index = 0; index < trail.length; index += 1) {
-			context.lineTo(columnAt(index), height * (-trail[index]!.reductionDb / 24));
+			context.lineTo(columnAt(index), height * (-trail[index].reductionDb / 24));
 		}
 		context.lineTo(columnAt(trail.length - 1), 0);
 		context.closePath();

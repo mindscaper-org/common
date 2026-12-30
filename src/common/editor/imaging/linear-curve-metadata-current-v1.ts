@@ -22,10 +22,10 @@ export function prepareLinearCurveMetadataCurrentV1(value: unknown): Readonly<Li
 		let points: VideoCurvePointsV1;
 		if (effect.type === 'point-curves-v1') points = effect.params[name];
 		else {
-			const p = effect.params, edges = [0, p.shadowSplit!, p.midtoneSplit!, p.highlightSplit!, 1];
+			const p = effect.params, edges = [0, p.shadowSplit, p.midtoneSplit, p.highlightSplit, 1];
 			points = Object.freeze([{ x: 0, y: 0 }, ...REGIONS.map((region, index) => {
-				const x = edges[index]! + (edges[index + 1]! - edges[index]!) / 2;
-				const gain = Math.round(p[`${name}${region}`]! / 100 * 65536) / 65536;
+				const x = edges[index] + (edges[index + 1] - edges[index]) / 2;
+				const gain = Math.round(p[`${name}${region}`] / 100 * 65536) / 65536;
 				return Object.freeze({ x, y: x + gain * Math.min(x, 1 - x) });
 			}), { x: 1, y: 1 }].map(point => Object.freeze(point)));
 		}

@@ -29,7 +29,7 @@ export async function encodeBrowserAacStreamed(request: StreamedAacRequest): Pro
 	let encoder: ReturnType<typeof createNativeAacEncoder> | undefined;
 	const output = new Output({
 		format: new Mp4OutputFormat({ fastStart: 'fragmented', minimumFragmentDuration: 1, metadataFormat: browserAacMetadataFormat(request.metadata) }),
-		target: new AppendOnlyStreamTarget(new WritableStream<Uint8Array>({ async write(bytes) {
+		target: new AppendOnlyStreamTarget(new WritableStream({ async write(bytes) {
 			assertCurrent(); encoder?.assertCurrent();
 			const writing = request.write(bytes);
 			if (encoder) await encoder.wait(writing);

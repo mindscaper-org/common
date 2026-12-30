@@ -33,7 +33,7 @@ export async function writeLinearManagedGradeV1(gradeValue: unknown, descriptorV
 	const write = async (lut: ParsedCubeLutV1 | null) => {
 		let processed = 0;
 		for (let offset = 0; offset < source.length; offset += 4) {
-			let red = source[offset]!, green = source[offset + 1]!, blue = source[offset + 2]!;
+			let red = source[offset], green = source[offset + 1], blue = source[offset + 2];
 			if (!neutral) {
 				red = gradeChannel(red, grade, 0, exposure); green = gradeChannel(green, grade, 1, exposure); blue = gradeChannel(blue, grade, 2, exposure);
 				if (grade.saturation !== 1) {
@@ -45,7 +45,7 @@ export async function writeLinearManagedGradeV1(gradeValue: unknown, descriptorV
 				const r = sample(lut, red, green, blue, 0), g = sample(lut, red, green, blue, 1), b = sample(lut, red, green, blue, 2);
 				red = r; green = g; blue = b;
 			}
-			writeLinearKernelPixelV1(target, offset, red, green, blue, source[offset + 3]!);
+			writeLinearKernelPixelV1(target, offset, red, green, blue, source[offset + 3]);
 			if (++processed === 4096) { processed = 0; await new Promise<void>(resolve => { setTimeout(resolve, 0); }); check(); }
 		}
 		check();

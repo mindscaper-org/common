@@ -54,8 +54,8 @@ function decodeFrame(native: Native): RawDecodedFrameV1 {
 	const pointer = integer(native, 'raw_output_ptr'), source = span(native, pointer, length, 2);
 	const words = new NativeWords(source.buffer, source.byteOffset, count * 3), pixels = new NativeWords(count * 4);
 	for (let pixel = 0; pixel < count; pixel++) {
-		pixels[pixel * 4] = words[pixel * 3]!; pixels[pixel * 4 + 1] = words[pixel * 3 + 1]!;
-		pixels[pixel * 4 + 2] = words[pixel * 3 + 2]!; pixels[pixel * 4 + 3] = 65_535;
+		pixels[pixel * 4] = words[pixel * 3]; pixels[pixel * 4 + 1] = words[pixel * 3 + 1];
+		pixels[pixel * 4 + 2] = words[pixel * 3 + 2]; pixels[pixel * 4 + 3] = 65_535;
 	}
 	return Object.freeze({ descriptor: Object.freeze({ schemaVersion: 1, width, height,
 		sampleFormat: 'unorm16', primaries: 'srgb', transfer: 'linear' }), pixels });
@@ -142,7 +142,7 @@ function auditedImports(module: WebAssembly.Module): WebAssembly.Imports {
 		if (item.kind !== 'function' || !allowed.has(key)) throw new TypeError(`LibRaw has a forbidden native import ${key}.`);
 		imports[item.module] ??= {};
 		// All descriptor operations fail EBADF; no host filesystem is available.
-		imports[item.module]![item.name] = key === 'env.emscripten_notify_memory_growth' ? () => undefined : () => 8;
+		imports[item.module][item.name] = key === 'env.emscripten_notify_memory_growth' ? () => undefined : () => 8;
 	}
 	return imports;
 }

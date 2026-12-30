@@ -23,7 +23,7 @@ export function midiFileNoteDestinations(events: readonly Message[]): readonly M
 	let device: readonly number[] | undefined;
 	for (const event of events) {
 		if (event.status === 255 && event.metaType === 9) { device = event.data; channels.clear(); }
-		else if (event.status === 255 && event.metaType === 0x21 && event.data.length === 1) { port = event.data[0]!; channels.clear(); }
+		else if (event.status === 255 && event.metaType === 0x21 && event.data.length === 1) { port = event.data[0]; channels.clear(); }
 		else if ((event.status & 240) === 144 && event.data[1]) {
 			const channel = event.status & 15;
 			if (channels.has(channel)) continue;
@@ -47,14 +47,14 @@ export function assertMidiFileProgramOrder(tracks: readonly Readonly<{ events: r
 		const panics = new Map<string, number>(), keyReleases = new Map<string, number>();
 		for (const [order, event] of value.events.entries()) {
 			if (event.status === 255 && event.metaType === 9) device = JSON.stringify(event.data);
-			else if (event.status === 255 && event.metaType === 33 && event.data.length === 1) port = event.data[0]!;
+			else if (event.status === 255 && event.metaType === 33 && event.data.length === 1) port = event.data[0];
 			const type = event.status & 240;
 			if (type !== 192 && type !== 176 && !(type === 144 && event.data[1])) continue;
 			const at = frame(event.tick), destination = `${device}:${type === 144 ? event.midiPort ?? port : port}:${event.status & 15}`;
 			if (type === 176 && event.data[0] !== 0 && event.data[0] !== 32) {
 				const key = `${at}:${destination}`;
 				if (event.data[0] === 120 && !panics.has(key)) panics.set(key, order);
-				else if ([123, 124, 125, 126, 127].includes(event.data[0]!)) keyReleases.set(`${event.releaseId ?? midiFileNoteReleaseId(track, order)}:${key}`, order);
+				else if ([123, 124, 125, 126, 127].includes(event.data[0])) keyReleases.set(`${event.releaseId ?? midiFileNoteReleaseId(track, order)}:${key}`, order);
 			} else local.push({ event, track, order, destination, frame: at });
 		}
 		for (const entry of local) {
@@ -77,7 +77,7 @@ export function assertMidiFileProgramOrder(tracks: readonly Readonly<{ events: r
 	const update = ({ event, destination }: RoutedProgramMessage): void => {
 		if ((event.status & 240) === 176) {
 			const bank: [number | null, number | null] = banks.get(destination) ?? [null, null];
-			bank[event.data[0] === 0 ? 0 : 1] = event.data[1]!;
+			bank[event.data[0] === 0 ? 0 : 1] = event.data[1];
 			banks.set(destination, bank);
 		} else programs.set(destination, JSON.stringify([event.data[0], ...(banks.get(destination) ?? [null, null])]));
 	};

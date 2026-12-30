@@ -42,7 +42,7 @@ export function validateParallelStackPlan(plan: ParallelStackPlan): void {
 		}
 	};
 	for (let index = 0; index < plan.tasks.length; index++) {
-		const task = plan.tasks[index]!;
+		const task = plan.tasks[index];
 		if (!['stack', 'output'].includes(task.kind) || !bounded(task.channels, 1, 32)
 			|| !bounded(task.worker, 0, plan.workerCount - 1)
 			|| !bounded(task.inputDelayFrames, 0, plan.sampleRate * 60)
@@ -64,7 +64,7 @@ export function validateParallelStackPlan(plan: ParallelStackPlan): void {
 			if (!task.dependencies.includes(edge.sourceTask) || !Number.isFinite(edge.level)
 				|| !bounded(edge.delayFrames, 0, plan.sampleRate * 60)) throw new Error('Invalid parallel edge dependency.');
 			checkPlanes(edge.sourcePlanes, false);
-			const source = plan.tasks[edge.sourceTask]!;
+			const source = plan.tasks[edge.sourceTask];
 			if (![source.prePlanes, source.postPlanes].some((planes) => planes.length === edge.sourcePlanes.length
 				&& planes.every((plane, channel) => plane === edge.sourcePlanes[channel]))) throw new Error('Invalid parallel edge source.');
 			if (edge.matrix.length !== task.channels || edge.matrix.some((row) => row.length !== edge.sourcePlanes.length

@@ -46,7 +46,7 @@ export function planAudacityMacroReferences<Command extends Step>(
 			if (!matches.length) throw new ReferenceError(`Import or create the referenced macro ${JSON.stringify(macro)} first.`);
 			if (matches.length > 1) throw new RangeError(`More than one saved macro is named ${JSON.stringify(macro)}.`);
 			active.add(macro);
-			visit(matches[0]!.effects);
+			visit(matches[0].effects);
 			active.delete(macro);
 		}
 	}

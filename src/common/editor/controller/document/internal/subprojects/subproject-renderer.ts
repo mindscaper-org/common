@@ -289,7 +289,7 @@ function subprojectOutputChannels(channels: readonly Float32Array[], width: numb
 	if (channels.length === width) return channels;
 	if (width <= 2) return applyMediaChannelMapping(channels, width === 1 ? 'mono' : 'stereo');
 	return defaultMixerChannelMapV21(channels.length, width).map(channel => channel < 0
-		? new Float32Array(channels[0]!.length) : channels[channel]!);
+		? new Float32Array(channels[0].length) : channels[channel]);
 }
 
 function assertBackgroundRackSupport(project: Readonly<Record<string, unknown>>): void {

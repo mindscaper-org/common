@@ -71,7 +71,7 @@ export async function authenticateFramescaperProjectMediaResourcesV1(port: Stora
 	STATES.set(audit, { database, memory: native.memory, project: serialized, pins }); ENROLLED.set(value, audit);
 
 	async function pin(key: string, size: number, digest: string): Promise<Readonly<Record<string, unknown>>> {
-		const row = asRecord(database ? await transact(database, 'mediaAssets', 'readonly', ({ mediaAssets }) => request(mediaAssets!.get(key))) : native.memory.mediaAssets.get(key));
+		const row = asRecord(database ? await transact(database, 'mediaAssets', 'readonly', ({ mediaAssets }) => request(mediaAssets.get(key))) : native.memory.mediaAssets.get(key));
 		if (!row) throw new Error('Frame resource body is missing before native publication.');
 		if (row.sourceId !== key || row.size !== size || trustedMediaContentSha256(row) !== digest) throw new Error('Frame resource body conflicts with immutable size or SHA authority.');
 		const identity = rowIdentity(row), previous = pins.get(key);

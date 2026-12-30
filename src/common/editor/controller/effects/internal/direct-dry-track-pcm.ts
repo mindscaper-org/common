@@ -88,12 +88,12 @@ export async function renderSimpleDryTrackPcm(project: EffectAudioProject, sourc
 	const output = ownsSelection ? samples : Array.from({ length: 2 }, () => new Float32Array(outputFrames));
 	let lastYield = performance.now();
 	for (let channel = 0; channel < 2; channel += 1) {
-		const input = samples[channel]!;
-		const target = output[channel]!;
+		const input = samples[channel];
+		const target = output[channel];
 		for (let frame = 0; frame < count; frame += 65_536) {
 			const frames = Math.min(65_536, count - frame);
 			for (let index = 0; index < frames; index += 1) {
-				const sample = input[inputOffset + frame + index]!;
+				const sample = input[inputOffset + frame + index];
 				// Native graphs differ in signed-zero and subnormal handling across engines.
 				if (!Number.isFinite(sample) || (sample === 0 ? Object.is(sample, -0)
 					: sample < 2 ** -126 && sample > -(2 ** -126))) return null;

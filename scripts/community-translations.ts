@@ -106,7 +106,7 @@ export async function runCommunityTranslationCli(args: readonly string[]): Promi
 	const flags = new Map<string, string>();
 	let apply = false;
 	for (let index = 1; index < args.length; index++) {
-		const flag = args[index]!;
+		const flag = args[index];
 		if (flag === '--apply') { apply = true; continue; }
 		if (!['--locale', '--output', '--file', '--manifest', '--contributor', '--keys'].includes(flag)) throw new TypeError(`Unknown option ${flag}`);
 		const value = args[++index];

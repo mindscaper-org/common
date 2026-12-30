@@ -65,7 +65,7 @@ export function createTakeCycleRoutedPcmStream(
 			if (finished) throw new Error('Take cycle routed PCM stream is finished.');
 			if (busy) throw new Error('Take cycle routed PCM operations must be awaited serially.');
 			const input = validateChannels(channels, options.channelCount, 'input');
-			preflightResamplerOutput(input[0]!.length, options);
+			preflightResamplerOutput(input[0].length, options);
 			busy = true;
 			try {
 				await appendOutput(resampler.push(input));
@@ -88,7 +88,7 @@ export function createTakeCycleRoutedPcmStream(
 
 	async function appendOutput(channelsValue: readonly Float32Array[]): Promise<void> {
 		const channels = validateChannels(channelsValue, options.channelCount, 'resampler output');
-		const frames = channels[0]!.length;
+		const frames = channels[0].length;
 		if (!frames) return;
 		if (frames * options.channelCount * Float32Array.BYTES_PER_ELEMENT
 			> TAKE_CYCLE_CAPTURE_MAXIMUM_CHUNK_BYTES) {

@@ -27,7 +27,7 @@ export function evaluateMotionProcedural(name: 'random' | 'noise' | 'wiggle', ar
 		let channel = 0; return zipExpressionNumbers(minimum, maximum, (a, b) => { if (b < a) throw new MotionExpressionError('type', 'Random maximum must not be below its minimum.', span); return a + (b - a) * (hash(base ^ seed ^ hash(channel++)) / 0x100000000); }, span);
 	}
 	if (name === 'noise') return noise(expressionNumber(args[0], span), base ^ seedValue(expressionNumber(args[1] ?? 0, span), span), span);
-	const frequency = expressionNumber(args[0], span); const amplitude = args[1]!; const octaves = expressionNumber(args[2] ?? 1, span);
+	const frequency = expressionNumber(args[0], span); const amplitude = args[1]; const octaves = expressionNumber(args[2] ?? 1, span);
 	const persistence = expressionNumber(args[3] ?? 0.5, span); const seed = base ^ seedValue(expressionNumber(args[4] ?? 0, span), span);
 	if (frequency < 0 || frequency > 1_000_000 || !Number.isInteger(octaves) || octaves < 1 || octaves > 8 || persistence < 0 || persistence > 1) throw new MotionExpressionError('budget', 'Wiggle requires frequency 0..1000000, one through eight octaves and persistence 0..1.', span);
 	const amplitudes = zipExpressionNumbers(context.value, amplitude, (_value, amount) => amount, span);

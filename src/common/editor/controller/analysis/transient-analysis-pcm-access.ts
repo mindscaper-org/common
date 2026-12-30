@@ -159,8 +159,8 @@ export function createTransientAnalysisPcmAccess(
 				const copyStart = Math.max(range.startFrame, chunkStart);
 				const copyEnd = Math.min(range.endFrame, chunkStart + normalized.frames);
 				for (let channelIndex = 0; channelIndex < source.channelCount; channelIndex += 1) {
-					channels[channelIndex]!.set(
-						normalized.channels[channelIndex]!.subarray(
+					channels[channelIndex].set(
+						normalized.channels[channelIndex].subarray(
 							copyStart - chunkStart,
 							copyEnd - chunkStart,
 						),
@@ -331,7 +331,7 @@ function generationChangedError(): Error {
 
 function awaitForCaller<Value>(promise: Promise<Value>, signal: AbortSignal): Promise<Value> {
 	throwIfAborted(signal);
-	return new Promise<Value>((resolve, reject) => {
+	return new Promise((resolve, reject) => {
 		const aborted = () => reject(abortReason(signal));
 		signal.addEventListener('abort', aborted, { once: true });
 		void promise.then(

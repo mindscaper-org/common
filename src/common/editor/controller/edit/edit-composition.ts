@@ -85,7 +85,7 @@ export function createEditComposition<History extends ControllerRuntimeHistory>(
 			if (!source) return null;
 			const channels = await dependencies.derivedSources.sourceChannelsForEdit(source);
 			return { sampleRate: source.sampleRate, numberOfChannels: channels.length,
-				getChannelData: (channel) => channels[channel]! };
+				getChannelData: (channel) => channels[channel] };
 		},
 		getProject: dependencies.getCommandProject,
 		editingBlocked: dependencies.editingBlocked,

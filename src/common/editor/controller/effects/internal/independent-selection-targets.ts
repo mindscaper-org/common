@@ -33,7 +33,7 @@ export async function processIndependentSelectionTargets<TargetValue extends Tar
 		options.assertCurrent();
 		const context: Record<string, unknown> = {};
 		if (options.effectType === 'auto-tune' && options.params.controlTrackId) Object.assign(context,
-			autoTuneSelectionContext(options.project ?? {}, options.params, target.startFrame, channels[0]!.length, options.sampleRate));
+			autoTuneSelectionContext(options.project ?? {}, options.params, target.startFrame, channels[0].length, options.sampleRate));
 		const spectral = options.spectralSelections.get(target.track.id); if (spectral) context.spectralSelection = spectral;
 		if (options.definition.requiresControlTrack) context.controlChannels = options.controlChannels || await options.renderDryRange(options.controlTrackId, target.startFrame, target.endFrame);
 		if (options.definition.requiresNoiseProfile) context.noiseProfile = options.noiseProfile;

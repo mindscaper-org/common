@@ -184,7 +184,7 @@ export async function primeNativeStreamedAacImport(session: ReturnType<typeof cr
 }
 
 function abortable<Value>(operation: Promise<Value>, signal: AbortSignal): Promise<Value> {
-	return new Promise<Value>((resolve, reject) => {
+	return new Promise((resolve, reject) => {
 		const abort = (): void => { signal.removeEventListener('abort', abort); reject(signal.reason); };
 		signal.addEventListener('abort', abort, { once: true });
 		if (signal.aborted) abort();

@@ -18,7 +18,7 @@ export function replaceMotionLayerProperty(layer: MotionLayer, propertyPath: str
 	const parts = propertyPath.split('.');
 	const replace = (value: unknown, depth: number): unknown => {
 		if (depth === parts.length) return normalized;
-		const key = parts[depth]!;
+		const key = parts[depth];
 		if (Array.isArray(value)) return value.map((item: unknown, index) => String(index) === key ? replace(item, depth + 1) : item);
 		return Object.fromEntries(Object.entries(value as Record<string, unknown>).map(([name, item]) => [name, name === key ? replace(item, depth + 1) : item]));
 	};

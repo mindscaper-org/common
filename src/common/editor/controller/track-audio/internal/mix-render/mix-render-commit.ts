@@ -69,7 +69,7 @@ export function prepareMixRenderOperationCommit(
 	const placementOffsets = new Map<string, number>();
 	if (options.mixDown) {
 		prepareCombinedOutput(
-			project, outputs[0]!, options, runtime, commands, results,
+			project, outputs[0], options, runtime, commands, results,
 			placementOffsets, directRoutingTrackIds,
 		);
 	} else {
@@ -80,7 +80,7 @@ export function prepareMixRenderOperationCommit(
 			);
 		}
 	}
-	if (options.mixDown) commands.push(...combinedAdmMixCommands(project, outputs[0]!.targetTracks, results[0]!.trackId, options));
+	if (options.mixDown) commands.push(...combinedAdmMixCommands(project, outputs[0].targetTracks, results[0].trackId, options));
 	else if (!options.replaceOriginals) commands.push(...duplicateTrackAdmCommands(project, routingCopies, runtime.createId));
 	commands.push(selectionCommand(project, results.map(({ trackId }) => trackId)));
 	return Object.freeze({
@@ -191,7 +191,7 @@ function prepareIndividualOutput(
 	if (output.targetTracks.length !== 1) {
 		throw new RangeError('An individual mix render output requires exactly one target track.');
 	}
-	const target = output.targetTracks[0]!;
+	const target = output.targetTracks[0];
 	const printLaneCommands = runtime.individualPrintLaneCommands ?? ((sourceId, targetId, createId) => individualPrintLaneCommands(project, sourceId, targetId, createId));
 	const retainControls = (runtime.individualPreFaderWidth
 		? runtime.individualPreFaderWidth(target, options.renderEffects)
@@ -331,8 +331,8 @@ function siblingPlacement(
 		const nodes = records(sequence.trackNodes);
 		const nodeIndex = nodes.findIndex(({ id }) => id === trackId);
 		if (nodeIndex < 0) continue;
-		const parentFolderId = typeof nodes[nodeIndex]!.parentFolderId === 'string'
-			? nodes[nodeIndex]!.parentFolderId : null;
+		const parentFolderId = typeof nodes[nodeIndex].parentFolderId === 'string'
+			? nodes[nodeIndex].parentFolderId : null;
 		const childIndex = nodes.slice(0, nodeIndex)
 			.filter((node) => (node.parentFolderId ?? null) === parentFolderId).length;
 		const removedBefore = nodes.slice(0, nodeIndex + 1).filter((node) => (
@@ -369,9 +369,9 @@ function combinedPlacement(
 	for (const sequence of records(project.sequences)) {
 		const nodes = records(sequence.trackNodes);
 		const nodeIndex = nodes.findIndex(({ id }) => id === trackId);
-		if (nodeIndex < 0 || typeof nodes[nodeIndex]!.parentFolderId !== 'string') continue;
+		if (nodeIndex < 0 || typeof nodes[nodeIndex].parentFolderId !== 'string') continue;
 		const parentById = new Map(nodes.map((node) => [String(node.id), node.parentFolderId]));
-		let topFolderId = String(nodes[nodeIndex]!.parentFolderId);
+		let topFolderId = String(nodes[nodeIndex].parentFolderId);
 		while (typeof parentById.get(topFolderId) === 'string') {
 			topFolderId = String(parentById.get(topFolderId));
 		}

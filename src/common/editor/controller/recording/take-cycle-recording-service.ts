@@ -195,9 +195,9 @@ export function createTakeCycleRecordingService(
 			}
 			const publications: TakeCycleRecoveryEnvelopePublication[] = [];
 			for (let entryIndex = 0; entryIndex < lane.publications.length; entryIndex += 1) {
-				const publication = lane.publications[entryIndex]!;
+				const publication = lane.publications[entryIndex];
 				const stageReceipt = await callOwned(ownership, () => dependencies.createMediaStageReceipt(
-					Object.freeze({ ...base, pass: lane.plan.passes[entryIndex]!, publication }),
+					Object.freeze({ ...base, pass: lane.plan.passes[entryIndex], publication }),
 				));
 				publications.push(Object.freeze({
 					journalId: publication.journalId,
@@ -280,7 +280,7 @@ export function createTakeCycleRecordingService(
 				ownership,
 				envelope,
 				entryIndex,
-				binding: envelope.entries[entryIndex]!.journal.binding,
+				binding: envelope.entries[entryIndex].journal.binding,
 			}))));
 		}
 		const projectEvidence = await callOwned(
@@ -373,7 +373,7 @@ function passOperation(
 		ownership,
 		laneIndex: lane.laneIndex,
 		plan: lane.plan,
-		pass: lane.plan.passes[entryIndex]!,
+		pass: lane.plan.passes[entryIndex],
 		envelope,
 		entryIndex,
 	});
@@ -418,8 +418,8 @@ function prepareFinalization(request: TakeCycleFinalizationRequest): Readonly<{
 				binding: {
 					generation,
 					groupId: plan.groupId,
-					laneId: plan.passes[entryIndex]!.laneId,
-					takeId: plan.passes[entryIndex]!.takeId,
+					laneId: plan.passes[entryIndex].laneId,
+					takeId: plan.passes[entryIndex].takeId,
 					mediaId: publication.mediaId,
 					byteLength: publication.byteLength,
 					sha256: publication.sha256,

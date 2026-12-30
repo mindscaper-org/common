@@ -31,10 +31,10 @@ export function createMotionAmplitudeNativeCache(provider: MotionAudioSampleProv
 			const pcm = await provider.read({ asset, startSample: first, sampleCount: count }, signal); signal.throwIfAborted(); validateMotionAudioWindow(pcm, count, format);
 			let capacity = 1; while (capacity < count) capacity *= 2; const tree = new Float64Array(capacity * 2);
 			for (let index = 0; index < count; index++) {
-				let square = 0; for (let channel = 0; channel < format.channels; channel++) { const value = pcm[index * format.channels + channel]!; square += value * value; }
+				let square = 0; for (let channel = 0; channel < format.channels; channel++) { const value = pcm[index * format.channels + channel]; square += value * value; }
 				tree[capacity + index] = square / format.channels;
 			}
-			for (let index = capacity - 1; index > 0; index--) tree[index] = tree[index * 2]! + tree[index * 2 + 1]!;
+			for (let index = capacity - 1; index > 0; index--) tree[index] = tree[index * 2] + tree[index * 2 + 1];
 			const block = energyBlock(tree, capacity, first, count, tree.byteLength + 256 + key.length * 2);
 			while (bytes + block.bytes > maximumBytes) { const oldest = entries.keys().next().value!; bytes -= entries.get(oldest)!.bytes; entries.delete(oldest); }
 			entries.set(key, block); bytes += block.bytes; return block;
@@ -47,7 +47,7 @@ function energyBlock(tree: Float64Array, capacity: number, first: number, count:
 	return Object.freeze({ first, count, bytes, sum(from: number, end: number): number {
 		if (!Number.isSafeInteger(from) || !Number.isSafeInteger(end) || from < 0 || end < from || end > count) throw new RangeError('Amplitude energy interval exceeds its native block.');
 		let left = from + capacity, right = end + capacity, value = 0;
-		while (left < right) { if (left % 2) value += tree[left++]!; if (right % 2) value += tree[--right]!; left = Math.floor(left / 2); right = Math.floor(right / 2); }
+		while (left < right) { if (left % 2) value += tree[left++]; if (right % 2) value += tree[--right]; left = Math.floor(left / 2); right = Math.floor(right / 2); }
 		return value;
 	} });
 }

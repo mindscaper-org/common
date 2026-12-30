@@ -39,19 +39,19 @@ export function drawMotionCanvasKitShapes(kit: CanvasKit, canvas: Canvas, state:
 				const total = lengths?.reduce((sum, value) => sum + value, 0) ?? 0; let start = 0;
 				records = records.map((record, index) => {
 					const pathLength = lengths?.[index] ?? 0;
-					const result = own(trim(kit, paths[index]!, operator, lengths ? start / total : 0, lengths ? pathLength / total : 1));
-					start += pathLength; const path = own(transformed(kit, result, inverseMotionShapeMatrix(record.matrix))); drop(result); drop(paths[index]!); return { ...record, path };
+					const result = own(trim(kit, paths[index], operator, lengths ? start / total : 0, lengths ? pathLength / total : 1));
+					start += pathLength; const path = own(transformed(kit, result, inverseMotionShapeMatrix(record.matrix))); drop(result); drop(paths[index]); return { ...record, path };
 				});
 			} else if (records.length > 1) {
 				if (records.reduce((sum, record) => sum + record.path.countPoints(), 0) > 512) throw new RangeError('Motion boolean input exceeds its 512-point intersection budget; simplify the shapes.');
-				let combined = own(transformed(kit, records[0]!.path, records[0]!.matrix));
+				let combined = own(transformed(kit, records[0].path, records[0].matrix));
 				for (const record of records.slice(1)) {
 					const other = own(transformed(kit, record.path, record.matrix));
 					const next = kit.Path.MakeFromOp(combined, other, { union: kit.PathOp.Union, subtract: kit.PathOp.Difference, intersect: kit.PathOp.Intersect, xor: kit.PathOp.XOR }[operator.mode]);
 					if (!next) throw new Error('Motion boolean geometry could not be combined; simplify the paths.'); own(next); drop(combined); drop(other); combined = next;
 					if (combined.countPoints() > 32768) throw new RangeError('Motion boolean output exceeds its point budget; simplify the shapes.');
 				}
-				const first = records[0]!; const path = own(transformed(kit, combined, inverseMotionShapeMatrix(first.matrix))); drop(combined);
+				const first = records[0]; const path = own(transformed(kit, combined, inverseMotionShapeMatrix(first.matrix))); drop(combined);
 				for (const record of records) drop(record.path); records = [{ ...first, path }];
 			}
 		}
@@ -95,7 +95,7 @@ function trim(kit: CanvasKit, path: Path, operator: Extract<MotionEvaluatedShape
 	let lastEnd = -1;
 	try {
 		for (const [from, to] of windows) {
-			const first = Math.max(0, (from! - start) / span); const last = Math.min(1, (to! - start) / span);
+			const first = Math.max(0, (from - start) / span); const last = Math.min(1, (to - start) / span);
 			if (!Number.isFinite(first) || !Number.isFinite(last) || first >= last) continue;
 			const segment = first === 0 && last === 1 ? path.copy() : path.makeTrimmed(first, last, false); if (!segment) throw new Error(`Motion cubic path trimming failed (${first}, ${last}).`);
 			try {

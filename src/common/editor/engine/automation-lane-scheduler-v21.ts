@@ -104,7 +104,7 @@ function visitAutomationLaneEvents(
 	if (!absolute && !tempoMap) throw new TypeError('A musical automation lane requires the project tempo map.');
 	const projectBeat = tempoMap ? createIndexedBeatFrameProjector(tempoMap, sampleRate) : null;
 	const resolved = projectBeat ? lane.points.map(point => projectBeat(point.position as Rational)) : null;
-	const pointFrame = (index: number): number => resolved ? resolved[index]! : lane.points[index]!.position as number;
+	const pointFrame = (index: number): number => resolved ? resolved[index] : lane.points[index].position as number;
 	const tempoBoundaries = tempoMap && projectBeat ? [...new Set(tempoMap.events.map(({ beat }) => projectBeat(beat)))].sort(numberOrder) : [];
 	let previous: ScheduledParameterEvent | undefined;
 	const append = (kind: ScheduledParameterEvent['kind'], frame: number, value: number): void => {
@@ -125,7 +125,7 @@ function visitAutomationLaneEvents(
 		}
 	}
 	for (let index = first; index < lane.segments.length; index++) {
-		const shape = lane.segments[index]!;
+		const shape = lane.segments[index];
 		const segmentStart = pointFrame(index);
 		if (absolute && segmentStart > toFrame) break;
 		const segmentEnd = pointFrame(index + 1);
@@ -133,7 +133,7 @@ function visitAutomationLaneEvents(
 		if (segmentEnd < segmentStart) throw new RangeError('Resolved automation points must not move backwards.');
 		if (segmentStart === segmentEnd) {
 			if (segmentEnd >= fromFrame && segmentEnd <= toFrame) {
-				append('set', segmentEnd, lane.points[index + 1]!.value);
+				append('set', segmentEnd, lane.points[index + 1].value);
 			}
 			continue;
 		}
@@ -141,17 +141,17 @@ function visitAutomationLaneEvents(
 		const end = Math.min(toFrame, segmentEnd);
 		if (end < start) continue;
 		if (start > fromFrame) {
-			append('set', start, start === segmentStart ? lane.points[index]!.value : evaluate(start));
+			append('set', start, start === segmentStart ? lane.points[index].value : evaluate(start));
 		}
 		const boundaries = (shape.kind === 'hold' ? [] : tempoWindow(tempoBoundaries, start, end))
 			.concat(end);
 		let intervalStart = start;
 		for (const intervalEnd of boundaries) {
 			const startValue = intervalStart === segmentStart
-				? lane.points[index]!.value
+				? lane.points[index].value
 				: evaluate(intervalStart);
 			const endValue = intervalEnd === segmentEnd
-				? lane.points[index + 1]!.value
+				? lane.points[index + 1].value
 				: evaluate(intervalEnd);
 			if (shape.kind === 'hold') append('set', intervalEnd, endValue);
 			else if (shape.kind === 'linear') append('linear', intervalEnd, endValue);
@@ -214,7 +214,7 @@ function appendCurvedInterval(
 		start + Math.floor((end - start) / 2),
 		start + Math.floor((end - start) * 3 / 4),
 	].filter((frame) => frame > start && frame < end))];
-	let split = probes[0]!;
+	let split = probes[0];
 	let splitValue = startValue;
 	let maximumError = -1;
 	for (const frame of probes) {
@@ -241,11 +241,11 @@ function tempoWindow(boundaries: readonly number[], start: number, end: number):
 	let high = boundaries.length;
 	while (low < high) {
 		const middle = low + Math.floor((high - low) / 2);
-		if (boundaries[middle]! <= start) low = middle + 1;
+		if (boundaries[middle] <= start) low = middle + 1;
 		else high = middle;
 	}
 	const window: number[] = [];
-	for (let index = low; index < boundaries.length && boundaries[index]! < end; index += 1) window.push(boundaries[index]!);
+	for (let index = low; index < boundaries.length && boundaries[index] < end; index += 1) window.push(boundaries[index]);
 	return window;
 }
 

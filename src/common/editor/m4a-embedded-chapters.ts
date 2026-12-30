@@ -44,7 +44,7 @@ export async function embedM4aChapters(
 	if (topLevel[0]?.type !== 'ftyp') invalid();
 	const movies = topLevel.filter((box) => box.type === 'moov');
 	if (movies.length !== 1) throw new RangeError('M4A chapter export requires exactly one moov movie box.');
-	const movie = movies[0]!;
+	const movie = movies[0];
 	const moov = await metadataBytes(blob, movie, signal);
 	const movieHeader = readBox(moov, 0, moov.length);
 	const userData = children(moov, movieHeader.headerSize, moov.length).filter((box) => box.type === 'udta');
@@ -94,10 +94,10 @@ function neroChapterBox(chapters: readonly EmbeddedExportChapter[], sampleRate: 
 	body[8] = chapters.length; // four reserved bytes precede the count
 	let offset = 9;
 	for (let index = 0; index < chapters.length; index += 1) {
-		const ticks = (BigInt(chapters[index]!.startFrame) * 10_000_000n + BigInt(sampleRate) / 2n) / BigInt(sampleRate);
+		const ticks = (BigInt(chapters[index].startFrame) * 10_000_000n + BigInt(sampleRate) / 2n) / BigInt(sampleRate);
 		if (ticks > 0x7fff_ffff_ffff_ffffn) throw new RangeError('M4A chapter timestamps exceed the signed 64-bit Nero timebase.');
 		view.setBigUint64(offset, ticks);
-		const title = titles[index]!;
+		const title = titles[index];
 		body[offset + 8] = title.length;
 		body.set(title, offset + 9);
 		offset += 9 + title.length;
@@ -180,7 +180,7 @@ function patchFragmentOffsets(bytes: Uint8Array, mediaStart: number, delta: numb
 	for (const box of children(bytes, root.headerSize, root.end)) {
 		if (box.type !== 'tfra') continue;
 		const content = box.start + box.headerSize;
-		if (content + 16 > box.end || bytes[content]! > 1) invalid();
+		if (content + 16 > box.end || bytes[content] > 1) invalid();
 		const width = bytes[content] === 1 ? 8 : 4;
 		const sizes = view.getUint32(content + 8);
 		const stride = 2 * width + ((sizes >> 4) & 3) + ((sizes >> 2) & 3) + (sizes & 3) + 3;

@@ -144,9 +144,9 @@ function lanePoints(lane: DataRecord, context: DawprojectExportContext): readonl
 	const segments = records(lane.segments);
 	let approximated = 0;
 	const points = resolved.map((point, index) => {
-		const kind = index < segments.length ? String(segments[index]!.kind ?? 'linear') : 'hold';
+		const kind = index < segments.length ? String(segments[index].kind ?? 'linear') : 'hold';
 		if (kind !== 'hold' && kind !== 'linear') approximated += 1;
-		const position = normalized.points[index]!.position;
+		const position = normalized.points[index].position;
 		return { frame: point.frame, value: point.value,
 			...(normalized.timebase === 'musical-beats' && typeof position !== 'number' && { beat: rationalToNumber(position) }),
 			interpolation: kind === 'hold' ? 'hold' as const : 'linear' as const };

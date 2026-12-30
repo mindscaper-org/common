@@ -70,7 +70,7 @@ export function stepVideoShuttleRate(
 	if (direction !== -1 && direction !== 1) {
 		throw new RangeError('A video shuttle direction must be -1 or 1.');
 	}
-	return VIDEO_SHUTTLE_RATES[Math.max(0, Math.min(VIDEO_SHUTTLE_RATES.length - 1, index + direction))]!;
+	return VIDEO_SHUTTLE_RATES[Math.max(0, Math.min(VIDEO_SHUTTLE_RATES.length - 1, index + direction))];
 }
 
 /** Resolve the visible program's primary-sequence extent. */

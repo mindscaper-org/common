@@ -87,8 +87,8 @@ export default function TakeCompDialog({
 	const [takeId, setTakeId] = useState<string | null>(group?.takes[0]?.id ?? null);
 	const [promotionStart, setPromotionStart] = useState(group?.takes[0]?.startSample ?? 0);
 	const [promotionEnd, setPromotionEnd] = useState(group?.takes[0]?.endSample ?? 1);
-	const [boundaries, setBoundaries] = useState<BoundaryDrafts>(() => boundaryDrafts(group));
-	const [sharedBoundaries, setSharedBoundaries] = useState<Readonly<Record<string, number>>>(() => (
+	const [boundaries, setBoundaries] = useState(() => boundaryDrafts(group));
+	const [sharedBoundaries, setSharedBoundaries] = useState(() => (
 		sharedBoundaryDrafts(group)
 	));
 	const [status, setStatus] = usePresentationFeedback(copy);
@@ -242,7 +242,7 @@ export default function TakeCompDialog({
 					boundaries={boundaries}
 					onBoundaryChange={(regionId, edge, value) => setBoundaries((current) => ({
 						...current,
-						[regionId]: { ...current[regionId]!, [edge]: value },
+						[regionId]: { ...current[regionId], [edge]: value },
 					}))}
 					onApplyBoundary={(regionId, edge) => perform(`boundary-${edge}`, () => (
 						controller.actions.takeComp.editCompBoundary(group.id, {
@@ -256,7 +256,7 @@ export default function TakeCompDialog({
 					onApplySharedBoundary={(leftRegionId, rightRegionId) => {
 						const key = sharedBoundaryKey(leftRegionId, rightRegionId);
 						perform('shared-boundary', () => controller.actions.takeComp.editSharedCompBoundary(group.id, {
-							leftRegionId, rightRegionId, boundarySample: sharedBoundaries[key]!,
+							leftRegionId, rightRegionId, boundarySample: sharedBoundaries[key],
 						}));
 					}}
 					onFlatten={() => perform('flatten', () => (

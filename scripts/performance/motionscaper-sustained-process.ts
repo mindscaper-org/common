@@ -5,7 +5,7 @@ export interface MotionProcessIdentity { readonly pid: number; readonly parentPi
 export function parseMotionProcessStat(text: string): MotionProcessIdentity {
 	const match = /^(\d+) \([\s\S]*\) ([A-Za-z]) (.*)$/u.exec(text.trim());
 	if (!match) throw new Error('Invalid Linux process stat.');
-	const fields = [match[2]!, ...match[3]!.split(/\s+/u)];
+	const fields = [match[2], ...match[3].split(/\s+/u)];
 	const pid = Number(match[1]), parentPid = Number(fields[1]), startTicks = fields[19];
 	if (!Number.isSafeInteger(pid) || pid <= 0 || !Number.isSafeInteger(parentPid) || parentPid < 0
 		|| !startTicks || !/^[1-9]\d*$/u.test(startTicks)) throw new Error('Invalid Linux process stat identity.');

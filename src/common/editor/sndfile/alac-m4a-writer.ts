@@ -9,7 +9,7 @@ const textEncoder = new TextEncoder();
 export async function muxAlacM4a(caf: Blob, signal?: AbortSignal): Promise<Blob> {
 	const packets = await readEncodedAlacCaf(caf, signal);
 	signal?.throwIfAborted();
-	const media = packets.ranges[0]!;
+	const media = packets.ranges[0];
 	if (packets.frameCount > 0xffff_ffff || media.end - media.start + 8 > 0xffff_ffff) invalidAlac();
 	const ftyp = box('ftyp', textEncoder.encode('M4A '), words(0x200), textEncoder.encode('M4A isommp42'));
 	const movie = movieBox(packets);

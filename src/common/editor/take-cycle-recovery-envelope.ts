@@ -180,7 +180,7 @@ export function createTakeCycleRecoveryEnvelope(
 				generation,
 				groupId: plan.groupId,
 				laneId: publication.laneId,
-				takeId: plan.passes[entryIndex]!.takeId,
+				takeId: plan.passes[entryIndex].takeId,
 				mediaId: publication.mediaId,
 				byteLength: publication.byteLength,
 				sha256: publication.sha256,
@@ -542,7 +542,7 @@ function assertEnvelopeIdentities(
 	envelopeId: string,
 	entries: readonly TakeCycleRecoveryEnvelopeEntry[],
 ): void {
-	const identities = new Set<string>([envelopeId]);
+	const identities = new Set([envelopeId]);
 	for (const { journal } of entries) {
 		for (const identity of [journal.journalId, journal.binding.takeId, journal.binding.mediaId]) {
 			if (identities.has(identity)) throw new RangeError(`Duplicate take cycle envelope identity ${identity}.`);

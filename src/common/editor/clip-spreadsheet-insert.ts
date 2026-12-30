@@ -87,7 +87,7 @@ export function planClipSpreadsheetInsert(projectValue: unknown, rows: readonly 
 	const clipCommands: AudioEditorCommand[] = [];
 	for (const row of parsedRows) {
 		const reference = options.resolvedSourceIds && Object.hasOwn(options.resolvedSourceIds, row.source)
-			? options.resolvedSourceIds[row.source]! : row.source;
+			? options.resolvedSourceIds[row.source] : row.source;
 		const source = resolveNamed(sources, reference, 'source');
 		if (!source) throw new RangeError(`The source file is missing: ${row.source}.`);
 		validateSource(source);

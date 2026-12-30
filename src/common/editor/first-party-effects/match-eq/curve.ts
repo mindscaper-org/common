@@ -13,8 +13,8 @@ export function deriveMatchEqCurve(referenceValue: MatchEqProfile, targetValue: 
 	let total = 0;
 	for (const [index, frequency] of MATCH_EQ_FREQUENCIES.entries()) {
 		if (frequency >= upper) break;
-		if (frequency < params.minimumFrequency || reference.bands[index]! <= -60 || target.bands[index]! <= -60) continue;
-		const difference = reference.bands[index]! - target.bands[index]!;
+		if (frequency < params.minimumFrequency || reference.bands[index] <= -60 || target.bands[index] <= -60) continue;
+		const difference = reference.bands[index] - target.bands[index];
 		total += difference;
 		supported.push({ index, frequency, difference });
 	}
@@ -25,10 +25,10 @@ export function deriveMatchEqCurve(referenceValue: MatchEqProfile, targetValue: 
 	return MATCH_EQ_FREQUENCIES.map((frequency, index) => {
 		if (supported[next]?.index !== index) return Object.freeze({ frequency, gain: 0 });
 		next++;
-		while (first < supported.length && Math.log2(supported[first]!.frequency / frequency) / sigma < -3) first++;
+		while (first < supported.length && Math.log2(supported[first].frequency / frequency) / sigma < -3) first++;
 		let sum = 0, weights = 0;
 		for (let neighbor = first; neighbor < supported.length; neighbor++) {
-			const band = supported[neighbor]!;
+			const band = supported[neighbor];
 			const distance = Math.log2(band.frequency / frequency) / sigma;
 			if (distance > 3) break;
 			const weight = Math.exp(-.5 * distance * distance);

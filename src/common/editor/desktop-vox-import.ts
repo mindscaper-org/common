@@ -51,7 +51,7 @@ export async function decodeDesktopVox(file: File, options: Readonly<{
 			parts.push(bytes.slice());
 			offset += maximumBytes;
 		}
-		assertVoxWave(parts[0]!, sampleRate, inputBytes * 4);
+		assertVoxWave(parts[0], sampleRate, inputBytes * 4);
 		return new File(parts, `${file.name.replace(/\.[^.]*$/u, '') || 'raw-audio'}.wav`, {
 			type: 'audio/wav', lastModified: file.lastModified,
 		});

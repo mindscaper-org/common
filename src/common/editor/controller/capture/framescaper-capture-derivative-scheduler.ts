@@ -404,7 +404,7 @@ function ownedProjectSource(
 		));
 		return null;
 	}
-	const source = matches[0]!;
+	const source = matches[0];
 	if (!isCapturedSource(source)) {
 		failures.push(derivativeError(
 			`${sourceId} source kind`,

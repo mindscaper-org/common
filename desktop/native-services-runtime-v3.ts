@@ -187,11 +187,11 @@ export function startFramescaperNativeServicesRuntimeV3(
 			? new FramescaperNativeWatchReconciler({
 				repository: watch,
 				roots,
-				scan: options.watchScan!,
-				probe: options.watchProbe!,
-				projectState: options.watchProjectState!,
+				scan: options.watchScan,
+				probe: options.watchProbe,
+				projectState: options.watchProjectState,
 				lease: () => lease!.lease(),
-				importFile: options.watchImportFile!,
+				importFile: options.watchImportFile,
 				...(!!options.watchImportRecorded && { importRecorded: options.watchImportRecorded }),
 				...(!!options.onWatchError && { onEntryError: options.onWatchError }),
 			})
@@ -303,7 +303,7 @@ export function startFramescaperNativeServicesRuntimeV3(
 				// untrue, and a blocked state the regeneration flow refuses to serve.
 				if ((record.state === 'running' || record.state === 'queued')
 					&& recordAwaitsCarrierRegeneration(record)) {
-					queue.control(record.jobId, { kind: 'await-carrier-regeneration' }, lease!.lease(), now());
+					queue.control(record.jobId, { kind: 'await-carrier-regeneration' }, lease.lease(), now());
 				}
 			}
 			const current = queue.list().filter(nativeQueueRecordNeedsRecoveryRevalidation);
@@ -313,7 +313,7 @@ export function startFramescaperNativeServicesRuntimeV3(
 					record, root, rootAuthorized: root !== null && root.revokedAtMs === null,
 				})] as const;
 			})));
-			const recovered = queue.recover(lease!.lease(), now(), (record) => {
+			const recovered = queue.recover(lease.lease(), now(), (record) => {
 				const result = revalidations.get(record.jobId);
 				if (!result) throw new Error('Native queue recovery lost its exact revalidation result.');
 				return result;

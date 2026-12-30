@@ -250,7 +250,7 @@ export const engineCutPreviewMethods = {
 			if (!buffer) {
 				const joinedRanges = [{ startFrame: beforeStart, endFrame: start }, { startFrame: end, endFrame: afterEnd }]
 					.filter(range => range.endFrame > range.startFrame);
-				const rendered = await this.renderMix({ startFrame: joinedRanges[0]!.startFrame, endFrame: joinedRanges.at(-1)!.endFrame,
+				const rendered = await this.renderMix({ startFrame: joinedRanges[0].startFrame, endFrame: joinedRanges.at(-1)!.endFrame,
 					joinedRanges, outputFrames: totalFrames, trackId: track.id, includeTail: false, respectMuteSolo: true, signal: abort.signal });
 				if (!isCurrent()) return;
 				channels = audioBufferChannels(rendered);

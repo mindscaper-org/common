@@ -25,8 +25,8 @@ export function createExternalMediaAudioDecoder(ports: ExternalAudioDecodePorts)
 		if (pcm) {
 			let offset = 0;
 			await pcm.stream(async (packet) => {
-				for (const [index, channel] of packet.entries()) channels[index]!.set(channel, offset);
-				offset += packet[0]!.length;
+				for (const [index, channel] of packet.entries()) channels[index].set(channel, offset);
+				offset += packet[0].length;
 			});
 			return channels;
 		}
@@ -57,14 +57,14 @@ export function createExternalMediaAudioDecoder(ports: ExternalAudioDecodePorts)
 		let input = decoded.channels ?? Array.from({ length: decoded.numberOfChannels }, (_, index) => decoded.getChannelData(index));
 		if (input.length > 2 && channels.length === 2) input = downmix(input);
 		if (videoAudio && decoded.sampleRate !== sampleRate) {
-			const outputFrames = Math.max(1, scaleSampleFrame(input[0]!.length, decoded.sampleRate, sampleRate, 'point'));
+			const outputFrames = Math.max(1, scaleSampleFrame(input[0].length, decoded.sampleRate, sampleRate, 'point'));
 			const resampler = createStreamingWindowedSincResampler(decoded.sampleRate, sampleRate, input.length) as {
 				push(channels: Float32Array[]): Float32Array[]; finish(outputFrames?: number | null): Float32Array[];
 			};
 			const head = resampler.push([...input]), tail = resampler.finish(outputFrames);
 			input = head.map((values, index) => {
-				const output = new Float32Array(values.length + tail[index]!.length);
-				output.set(values); output.set(tail[index]!, values.length);
+				const output = new Float32Array(values.length + tail[index].length);
+				output.set(values); output.set(tail[index], values.length);
 				return output.length === outputFrames ? output : output.slice(0, outputFrames);
 			});
 		}
@@ -72,7 +72,7 @@ export function createExternalMediaAudioDecoder(ports: ExternalAudioDecodePorts)
 			|| (!videoAudio && input.some((channel) => channel.length !== frames))) {
 			throw new ExternalAudioSampleMismatch('External audio does not match its saved rate and channel shape.');
 		}
-		for (const [index, channel] of input.entries()) channels[index]!.set(channel.subarray(0, frames));
+		for (const [index, channel] of input.entries()) channels[index].set(channel.subarray(0, frames));
 		return channels;
 	};
 }
@@ -91,11 +91,11 @@ function readVideoAudioProgramme(source: Readonly<Record<string, unknown>>, fram
 
 function downmix(input: readonly Float32Array[]): readonly Float32Array[] {
 	if (input.length === 6) return downmixSurroundToStereo(input);
-	const left = input[0]!.slice(), right = input[1]!.slice();
+	const left = input[0].slice(), right = input[1].slice();
 	for (let frame = 0; frame < left.length; frame += 1) {
 		for (let index = 2; index < input.length; index += 1) {
-			const sample = input[index]![frame]! * (Math.SQRT1_2 * 0.5);
-			left[frame] = left[frame]! + sample; right[frame] = right[frame]! + sample;
+			const sample = input[index][frame] * (Math.SQRT1_2 * 0.5);
+			left[frame] = left[frame] + sample; right[frame] = right[frame] + sample;
 		}
 	}
 	return [left, right];

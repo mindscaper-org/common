@@ -197,7 +197,7 @@ export class RawPcmSpoolRepository {
 		if (expected.state !== 'capturing') throw new Error('Only a capturing raw PCM spool can append PCM.');
 		const channels = snapshotChannels(channelsValue, expected.channelCount, expected.chunkFrames);
 		const timing = normalizeRawPcmSpoolChunkTiming(timingValue);
-		const frames = channels[0]!.length;
+		const frames = channels[0].length;
 		const next = freezeRecord({
 			...expected,
 			frameCount: exactSum(expected.frameCount, frames, 'raw PCM spool frameCount'),
@@ -224,7 +224,7 @@ export class RawPcmSpoolRepository {
 		return withCaptureSpoolOperationLock(operationIdentity(expected), async () => {
 		const registry = await this.#loadRegistry(expected.projectId, false);
 		const index = registry.records.findIndex(({ spoolId }) => spoolId === expected.spoolId);
-		if (index < 0 || !sameRecord(registry.records[index]!, expected)) {
+		if (index < 0 || !sameRecord(registry.records[index], expected)) {
 			throw new Error('Raw PCM spool ownership changed.');
 		}
 		const records = [...registry.records];
@@ -382,7 +382,7 @@ export class RawPcmSpoolRepository {
 			for (let attempt = 0; attempt < MAXIMUM_CAS_ATTEMPTS; attempt += 1) {
 				const registry = await this.#loadRegistry(expected.projectId, recoverAppends);
 				const index = registry.records.findIndex(({ spoolId }) => spoolId === expected.spoolId);
-				if (index < 0 || !sameRecord(registry.records[index]!, expected)) return false;
+				if (index < 0 || !sameRecord(registry.records[index], expected)) return false;
 				if (!recoverAppends) {
 					await recoverRawPcmSpoolTail(this.#values, this.#chunks, expected);
 					await assertNoPendingRawPcmAppend(this.#values, expected, normalizeRecord);
@@ -406,7 +406,7 @@ export class RawPcmSpoolRepository {
 				await this.#releaseGlobal(expected);
 				return true;
 			}
-			if (!sameRecord(registry.records[index]!, expected)) return false;
+			if (!sameRecord(registry.records[index], expected)) return false;
 			const records = registry.records.filter((_, recordIndex) => recordIndex !== index);
 			if (!records.length) {
 				if (await this.#values.deleteIfCurrent(registryKey(expected.projectId), registry.value)) {

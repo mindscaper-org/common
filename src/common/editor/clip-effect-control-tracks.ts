@@ -13,7 +13,7 @@ export function clipEffectControlTrackIds(project: Readonly<{
 	const pending = [...trackIds];
 	const controls = new Set<string>();
 	for (let index = 0; index < pending.length; index++) {
-		const trackId = pending[index]!;
+		const trackId = pending[index];
 		if (visited.has(trackId)) continue;
 		visited.add(trackId);
 		for (const clipId of tracks.get(trackId)?.clipIds ?? []) {

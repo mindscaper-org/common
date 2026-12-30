@@ -55,10 +55,10 @@ export function createSampleRateConverter(inputRate: number, outputRate: number,
 		const output = pendingFrames ? convert(pendingFrames, false) : empty(channels);
 		const buffer = native.input();
 		for (let frame = 0; frame < frames; frame++) {
-			for (let channel = 0; channel < channels; channel++) buffer[frame * channels + channel] = source[channel]![frame]!;
+			for (let channel = 0; channel < channels; channel++) buffer[frame * channels + channel] = source[channel][frame];
 		}
 		pendingFrames = frames;
-		written += output[0]!.length;
+		written += output[0].length;
 		return output;
 	}
 
@@ -67,7 +67,7 @@ export function createSampleRateConverter(inputRate: number, outputRate: number,
 		const generated = native.convert(frames, final);
 		return Array.from({ length: channels }, (_, channel) => {
 			const plane = new Float32Array(generated.length / channels);
-			for (let frame = 0; frame < plane.length; frame++) plane[frame] = generated[frame * channels + channel]!;
+			for (let frame = 0; frame < plane.length; frame++) plane[frame] = generated[frame * channels + channel];
 			return plane;
 		});
 	}

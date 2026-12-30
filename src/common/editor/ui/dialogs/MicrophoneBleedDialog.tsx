@@ -36,13 +36,13 @@ export default function MicrophoneBleedDialog({ controller, snapshot, copy, onCl
 		pending.current = cancellation; setBusy(true); setError(''); setStatus('');
 		void Promise.resolve().then(() => controller.actions.effects.reduceMicrophoneBleed({ maximumReductionDb: Number(reduction),
 			minimumSimilarity: Number(similarity) / 100, fadeMs: Number(fade) }, cancellation.signal))
-			.then(result => { if (!cancellation.signal.aborted) { if (result.changedClipCount) onClose(); else setStatus(copy.microphoneBleedUnchanged!); } })
+			.then(result => { if (!cancellation.signal.aborted) { if (result.changedClipCount) onClose(); else setStatus(copy.microphoneBleedUnchanged); } })
 			.catch((cause: unknown) => { if (!cancellation.signal.aborted) setError(thrownValueMessage(cause)); })
 			.finally(() => { if (pending.current === cancellation) { pending.current = null; setBusy(false); } });
 	};
-	return <AudioEditorDialogShell title={copy.microphoneBleedTitle!} onClose={close} width={600}
+	return <AudioEditorDialogShell title={copy.microphoneBleedTitle} onClose={close} width={600}
 		headerSlot={<PluginEffectPresetHeader controller={controller} copy={copy} effectType={pluginEffectType('selection', 'microphone-bleed')}
-			name={copy.microphoneBleedTitle!} resetKey={session} disabled={blocked || busy} realtime={false}
+			name={copy.microphoneBleedTitle} resetKey={session} disabled={blocked || busy} realtime={false}
 			currentParams={{ maximumReductionDb: Number(reduction), minimumSimilarity: Number(similarity) / 100, fadeMs: Number(fade) }}
 			defaultParams={normalizeMicrophoneBleedOptions()}
 			read={() => normalizeMicrophoneBleedOptions({ maximumReductionDb: Number(reduction), minimumSimilarity: Number(similarity) / 100, fadeMs: Number(fade) })}

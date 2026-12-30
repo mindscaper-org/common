@@ -163,7 +163,7 @@ function terminalSemantic(
 		throw new TypeError('Reusable Guided retention changed reviewed workflow authority.');
 	}
 	const expected = exactOutputClaim(workflow, stageId, slotId);
-	const output = review.outputs[0]!;
+	const output = review.outputs[0];
 	if (output.stageId !== stageId || output.slotId !== slotId
 		|| output.claim.claimId !== expected.claimId) {
 		throw new TypeError('Reusable Guided retention changed terminal claim authority.');
@@ -211,7 +211,7 @@ function exactOutputClaim(
 	const matches = workflow.outputs.filter((claim) => claim.stageId === stageId
 		&& claim.slotId === slotId);
 	if (matches.length !== 1) throw new TypeError(`The reusable ${slotId} claim is missing or repeated.`);
-	return matches[0]!;
+	return matches[0];
 }
 
 async function assertCurrentFence(

@@ -138,7 +138,7 @@ export async function withPixelFrameWebGl2LutsCurrentV1<Result>(value: unknown, 
 			if (!table.supported) throw new RangeError('Native GPU LUT has unsupported Float32 domain or lattice values.');
 			const count = table.reference.size ** 3 * 4, bank = uploadBank(target, count);
 			for (let from = 0, to = 0; to < count; from += 3, to += 4) {
-				bank[to] = table.values[from]!; bank[to + 1] = table.values[from + 1]!; bank[to + 2] = table.values[from + 2]!; bank[to + 3] = 1;
+				bank[to] = table.values[from]; bank[to + 1] = table.values[from + 1]; bank[to + 2] = table.values[from + 2]; bank[to + 3] = 1;
 			}
 			check(); return count;
 		},
@@ -147,10 +147,10 @@ export async function withPixelFrameWebGl2LutsCurrentV1<Result>(value: unknown, 
 		await withCubeLutResourceV1({ reference, bytes, ...(!!signal && { signal }) }, async resource => {
 			check(); const values = new NativeDoubles(reference.size ** 3 * 3), buffer = Reflect.apply(BUFFER, values, []) as ArrayBuffer;
 			owned.set(buffer, Number(Reflect.apply(SIZE, buffer, [])));
-			let supported = reference.domainMin.every((value, channel) => Math.fround(value) < Math.fround(reference.domainMax[channel]!));
+			let supported = reference.domainMin.every((value, channel) => Math.fround(value) < Math.fround(reference.domainMax[channel]));
 			const budget = new RepairTaskBudgetV1(check);
 			for (let index = 0; index < values.length; index++) {
-				const scalar = resource.body.values[index]!; values[index] = scalar;
+				const scalar = resource.body.values[index]; values[index] = scalar;
 				if (!Number.isFinite(Math.fround(scalar))) supported = false;
 				if (budget.visit()) await budget.yield();
 			}

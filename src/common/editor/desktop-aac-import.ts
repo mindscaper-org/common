@@ -135,7 +135,7 @@ function* pcmSamples(channels: readonly Float32Array[], geometry: SourceGeometry
 			numberOfFrames: count, duration: count / geometry.sampleRate,
 			copyTo(destination, options) {
 				const from = leadingFrames + offset + (options.frameOffset ?? 0);
-				destination.set(channels[options.planeIndex]!.subarray(from, from + (options.frameCount ?? count)));
+				destination.set(channels[options.planeIndex].subarray(from, from + (options.frameCount ?? count)));
 			}, close() {},
 		};
 	}

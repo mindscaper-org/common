@@ -191,7 +191,7 @@ export function planTakeMediaRecovery(
 		}
 		return freezePlan('clean', null, currentGeneration, []);
 	}
-	const journal = journals[0]!;
+	const journal = journals[0];
 	assertCurrentGeneration(journal, currentGeneration);
 	const mediaEvidence = optionalEvidence(
 		request.mediaEvidence,

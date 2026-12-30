@@ -23,7 +23,7 @@ export async function verifyScapeOfflineAudioAsset(
 	}
 	const bytes = new Uint8Array(asset.size);
 	let length = 0;
-	await awaitScapeOperation(entry.getData(new WritableStream<Uint8Array>({
+	await awaitScapeOperation(entry.getData(new WritableStream({
 		write(chunk) {
 			throwIfScapeAborted(signal);
 			if (chunk.byteLength > bytes.byteLength - length) throw new Error('The Scape offline audio reference exceeded its size.');

@@ -33,7 +33,7 @@ export function composeMicrophoneBleedEnvelope(existing: readonly MicrophoneBlee
 			segment(left, middle, a, value); segment(middle, right, value, b);
 		} else push(right, b);
 	};
-	push(frames[0]!, evaluate(frames[0]!));
-	for (let index = 1; index < frames.length; index++) segment(frames[index - 1]!, frames[index]!, evaluate(frames[index - 1]!), evaluate(frames[index]!));
+	push(frames[0], evaluate(frames[0]));
+	for (let index = 1; index < frames.length; index++) segment(frames[index - 1], frames[index], evaluate(frames[index - 1]), evaluate(frames[index]));
 	return points;
 }

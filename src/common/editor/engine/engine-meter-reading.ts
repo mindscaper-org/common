@@ -117,7 +117,7 @@ function readSpectrum(analyser: AnalyserNode, channelAnalysers?: readonly Analys
 		merged = windows.merged ??= new Float64Array(count);
 		for (let index = 1; index < count; index++) {
 			let power = 0;
-			for (const channel of channels) power += 10 ** (channel[index]! / 10);
+			for (const channel of channels) power += 10 ** (channel[index] / 10);
 			merged[index] = 10 * Math.log10(power / channels.length);
 		}
 	}
@@ -125,7 +125,7 @@ function readSpectrum(analyser: AnalyserNode, channelAnalysers?: readonly Analys
 	for (const [start, end] of windows.bounds) {
 		let loudest = -120;
 		for (let index = start; index < end; index += 1) {
-			const value = merged ? merged[index]! : channels[0]![index]!;
+			const value = merged ? merged[index] : channels[0][index];
 			if (Number.isFinite(value)) loudest = clampNumber(value, loudest, 0);
 		}
 		bins.push(loudest);
@@ -145,8 +145,8 @@ function createStereoScopePoints(left: Float32Array, right: Float32Array): {
 		let selectedFrame = start;
 		let greatestAmplitude = 0;
 		for (let frame = start; frame < Math.min(left.length, start + step); frame += 1) {
-			const leftSample = left[frame]!;
-			const rightSample = right[frame]!;
+			const leftSample = left[frame];
+			const rightSample = right[frame];
 			cross += leftSample * rightSample;
 			leftSquares += leftSample * leftSample;
 			rightSquares += rightSample * rightSample;
@@ -157,8 +157,8 @@ function createStereoScopePoints(left: Float32Array, right: Float32Array): {
 			}
 		}
 		if (greatestAmplitude === 0) continue;
-		const leftSample = left[selectedFrame]!;
-		const rightSample = right[selectedFrame]!;
+		const leftSample = left[selectedFrame];
+		const rightSample = right[selectedFrame];
 		points.push(Object.freeze({
 			x: clampNumber((leftSample - rightSample) / 2, -1, 1),
 			y: clampNumber((leftSample + rightSample) / 2, -1, 1),

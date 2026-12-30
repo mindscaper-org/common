@@ -14,5 +14,5 @@ export function isScapeProjectFile(file: Readonly<{ name?: unknown; type?: unkno
 	if (isProjectFileName(name)) return true;
 	const basename = name.slice(Math.max(name.lastIndexOf('/'), name.lastIndexOf('\\')) + 1);
 	return basename.length > 0 && !isImportFileName(basename) && !CONFLICTING_SUFFIX.test(basename) && typeof file?.type === 'string'
-		&& file.type.split(';', 1)[0]!.trim().toLowerCase() === SCAPE_MIME_TYPE;
+		&& file.type.split(';', 1)[0].trim().toLowerCase() === SCAPE_MIME_TYPE;
 }

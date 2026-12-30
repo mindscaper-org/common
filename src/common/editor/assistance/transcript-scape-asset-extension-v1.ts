@@ -173,7 +173,7 @@ async function stageImportAssets(
 		if (targetSourceIds.size !== 1) {
 			throw new Error('Shared assistance transcript bytes acquired conflicting rebound sources.');
 		}
-		const targetSourceId = currentAssets[0]!.sourceId;
+		const targetSourceId = currentAssets[0].sourceId;
 		const material = reboundMaterial(transcript, archiveBytes, currentAssets, targetSourceId);
 		await stageBody(material, request);
 		for (const asset of currentAssets) nextById.set(asset.id, createTranscriptReference({
@@ -457,7 +457,7 @@ function plannedAuthority(asset: PlannedScapeExportAsset): Readonly<{
 	const sampleRate = positiveInteger(source.projectSampleRate, 'planned transcript sample rate');
 	const groups = bodyGroups(references);
 	if (groups.length !== 1) throw new Error('A planned transcript body lost its single-body authority.');
-	const expected = exportAsset(groups[0]!, sampleRate);
+	const expected = exportAsset(groups[0], sampleRate);
 	if (asset.sourceId !== expected.sourceId || asset.storageKey !== expected.storageKey
 		|| asset.kind !== expected.kind || asset.entry !== expected.entry
 		|| asset.encoding !== expected.encoding || asset.mimeType !== expected.mimeType

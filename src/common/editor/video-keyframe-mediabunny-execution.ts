@@ -376,7 +376,7 @@ function positiveInteger(value: unknown, label: string): number {
 
 function ascii(bytes: Uint8Array, offset: number, length: number): string {
 	let value = '';
-	for (let index = 0; index < length; index += 1) value += String.fromCharCode(bytes[offset + index]!);
+	for (let index = 0; index < length; index += 1) value += String.fromCharCode(bytes[offset + index]);
 	return value;
 }
 

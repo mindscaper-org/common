@@ -42,9 +42,9 @@ export function renderMotionAeInstalledComposition(composition: MotionAeRenderCo
 			function collect(): void {
 				const entries = directory.getFiles(); if (entries.length > 256) throw new Error('AE output file count exceeded its frame budget.');
 				for (let index = 0; index < entries.length; index++) {
-					const entry = entries[index]!;
+					const entry = entries[index];
 					if (!(entry instanceof File) || entry.alias === true || entry.fsName !== new File(`${directory.fsName}/${entry.name}`).fsName || !/^frame-?\d+\.png$/i.test(entry.name)) throw new Error('AE template produced an unexpected output. Inspect the new transfer folder.');
-					let retained = false; for (let offset = 0; offset < files.length; offset++) if (files[offset]!.fsName === entry.fsName) retained = true;
+					let retained = false; for (let offset = 0; offset < files.length; offset++) if (files[offset].fsName === entry.fsName) retained = true;
 					if (!retained) { files.push(entry); register(entry); }
 				}
 			}
@@ -71,7 +71,7 @@ export function renderMotionAeInstalledComposition(composition: MotionAeRenderCo
 				frames: () => {
 					const frames: MotionAeRenderedPng[] = [];
 					for (let offset = 0; offset < files.length; offset++) {
-						const file = files[offset]!, match = /^frame(-?\d+)\.png$/i.exec(file.name)!; file.encoding = 'BINARY';
+						const file = files[offset], match = /^frame(-?\d+)\.png$/i.exec(file.name)!; file.encoding = 'BINARY';
 						if (!file.open('r')) throw new Error('Could not read rendered PNG header.'); let header = '', primary: unknown, failed = false;
 						try { header = file.read(33); } catch (error) { failed = true; primary = error; }
 						if (!file.close()) throw new Error(`Rendered PNG header read/close failed: ${String(primary)}`); if (failed) throw primary;
@@ -80,7 +80,7 @@ export function renderMotionAeInstalledComposition(composition: MotionAeRenderCo
 				},
 				retain: (frame, id) => {
 					let source: RenderFile | undefined;
-					for (let index = 0; index < files.length; index++) if (Number(/^frame(-?\d+)\.png$/i.exec(files[index]!.name)![1]) === frame.index) source = files[index];
+					for (let index = 0; index < files.length; index++) if (Number(/^frame(-?\d+)\.png$/i.exec(files[index].name)![1]) === frame.index) source = files[index];
 					const destination = new File(`${mediaDirectory}/${id}.png`);
 					if (!source || destination.exists || source.length !== frame.byteLength) throw new Error('AE rendered frame changed before retention.'); register(destination);
 					if (!source.copy(destination.fsName) || destination.length !== frame.byteLength || !source.remove()) throw new Error('Could not retain the complete AE rendered frame.');

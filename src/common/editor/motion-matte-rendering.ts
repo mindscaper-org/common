@@ -17,9 +17,9 @@ export function applyMotionMatte(source: MotionSurface, matte: MotionSurface | n
 	const weight = clampNumber(opacity, 0, 1);
 	const output = createMotionSurface(source.width, source.height);
 	for (let i = 0; i < source.pixels.length; i += 4) {
-		const coverage = matte ? weight * (luma ? motionLinearLuma(matte.pixels[i]!, matte.pixels[i + 1]!, matte.pixels[i + 2]!) : matte.pixels[i + 3]!) : 0;
+		const coverage = matte ? weight * (luma ? motionLinearLuma(matte.pixels[i], matte.pixels[i + 1], matte.pixels[i + 2]) : matte.pixels[i + 3]) : 0;
 		const factor = clampNumber(inverted ? 1 - coverage : coverage, 0, 1);
-		for (let c = 0; c < 4; c++) output.pixels[i + c] = source.pixels[i + c]! * factor;
+		for (let c = 0; c < 4; c++) output.pixels[i + c] = source.pixels[i + c] * factor;
 	}
 	return output;
 }

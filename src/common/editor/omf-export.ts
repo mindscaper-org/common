@@ -162,7 +162,7 @@ export function createOmfExport(request: OmfExportRequest): OmfExportResult {
 			const localLane = group.allocate(start, start + duration);
 			let laneId = group.indices[localLane];
 			if (laneId === undefined) { laneId = lanes.length; group.indices[localLane] = laneId; lanes.push({ components: [], end: 0, kind: media.kind }); }
-			const lane = lanes[laneId]!;
+			const lane = lanes[laneId];
 			overlapping ||= start < maximumEnd; maximumEnd = Math.max(maximumEnd, start + duration);
 			if (start > lane.end) lane.components.push(writer.component('FILL', lane.kind, start - lane.end));
 			const segment = writer.sourceClip(media.kind, duration, link.mob, link.start); writer.text(segment, 'CPNT:Name', String(clip.title ?? source?.name ?? clip.id));

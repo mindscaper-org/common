@@ -61,7 +61,7 @@ export async function renderMotionCompositionFrame(frame: MotionCompositionFrame
 		const count = current === frame || options.depthOfFieldSamples === undefined ? options.depthOfFieldSamples : Math.min(options.depthOfFieldSamples, current.depthOfFieldSamples ?? 16);
 		const depth = planMotionDepth(current, count); const depthPlans = new Map(depth.planes.map((plane) => [plane.layer.state.id, plane]));
 		const lighting = planMotionLighting(current, depth);
-		consumed.push(current.requiredOperationIds[0]!);
+		consumed.push(current.requiredOperationIds[0]);
 		const mark = (layer: MotionEvaluatedLayer) => { if (!processed.has(layer.state.id)) { processed.add(layer.state.id); consumed.push(...layer.operations.map((operation) => operation.id)); } };
 		const sourceFor = async (layer: MotionEvaluatedLayer): Promise<MotionSurface> => {
 			const cached = matteCache.get(layer.state.id); if (cached) return cached;

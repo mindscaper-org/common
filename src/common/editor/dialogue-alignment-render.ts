@@ -8,7 +8,7 @@ import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 export function renderAlignedDialogue(channels: readonly Float32Array[], sampleRate: number,
 	alignment: DialogueAlignment, runtime: StaffPadWasmRuntime): Float32Array[] {
 	validateDialoguePcm(channels, sampleRate);
-	if (alignment.inputFrames !== channels[0]!.length || !Number.isSafeInteger(alignment.outputFrames)
+	if (alignment.inputFrames !== channels[0].length || !Number.isSafeInteger(alignment.outputFrames)
 		|| alignment.outputFrames < sampleRate * .25 || alignment.outputFrames > sampleRate * 30) throw new RangeError('Invalid dialogue render extent.');
 	if (alignment.inputFrames === alignment.outputFrames && alignment.points.every(point => point.sourceFrame === point.outputFrame)) return channels.map(channel => channel.slice());
 	const output = channels.map(() => new Float32Array(alignment.outputFrames));
@@ -27,9 +27,9 @@ export function renderAlignedDialogue(channels: readonly Float32Array[], sampleR
 			const available = session.availableOutput();
 			if (available > 0) {
 				const chunk = session.read(Math.min(available, runtime.maximumBlockSize));
-				const skip = Math.min(discard, chunk[0]!.length); discard -= skip;
-				const count = Math.min(chunk[0]!.length - skip, alignment.outputFrames - cursor);
-				for (let channel = 0; channel < channels.length; channel++) output[channel]!.set(chunk[channel]!.subarray(skip, skip + count), cursor);
+				const skip = Math.min(discard, chunk[0].length); discard -= skip;
+				const count = Math.min(chunk[0].length - skip, alignment.outputFrames - cursor);
+				for (let channel = 0; channel < channels.length; channel++) output[channel].set(chunk[channel].subarray(skip, skip + count), cursor);
 				cursor += count;
 			} else {
 				const required = session.requiredInput();

@@ -44,7 +44,7 @@ export function resolveSelectedTimelineVideoAuthority<Clip, Track>(
 		}
 	}
 	if (targetClipIds.length !== 1) return null;
-	const clipId = targetClipIds[0]!;
+	const clipId = targetClipIds[0];
 	const clip = options.clipForId(clipId);
 	if (clip == null || !options.isVideoClip(clip)
 		|| options.admitTargetClip?.(clip) === false) return null;

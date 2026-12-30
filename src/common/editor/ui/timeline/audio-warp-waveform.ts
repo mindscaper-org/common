@@ -203,8 +203,8 @@ export function prepareAudioWarpPeakPyramidWaveformWindow(
 			);
 			let bucketMinimum = Math.min(range.minimum * scale, range.maximum * scale);
 			let bucketMaximum = Math.max(range.minimum * scale, range.maximum * scale);
-			if (column > 0 && minimum[column - 1]! > bucketMaximum) bucketMaximum = minimum[column - 1]!;
-			if (column > 0 && maximum[column - 1]! < bucketMinimum) bucketMinimum = maximum[column - 1]!;
+			if (column > 0 && minimum[column - 1] > bucketMaximum) bucketMaximum = minimum[column - 1];
+			if (column > 0 && maximum[column - 1] < bucketMinimum) bucketMinimum = maximum[column - 1];
 			minimum[column] = bucketMinimum;
 			maximum[column] = bucketMaximum;
 			if (rms) rms[column] = Math.abs(range.rms * scale);

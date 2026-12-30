@@ -157,7 +157,7 @@ async function pngInsertion(bytes: Uint8Array, width: number, height: number, cu
 				|| !matchesBytes(bytes, offset + 17, [6, 0, 0, 0])) refuse();
 			header = true;
 		} else if (type === 'sRGB') {
-			if (color !== 'srgb' || !header || tagged || image || length !== 1 || bytes[offset + 8]! > 3) refuse(); tagged = true;
+			if (color !== 'srgb' || !header || tagged || image || length !== 1 || bytes[offset + 8] > 3) refuse(); tagged = true;
 		} else if (type === 'cICP') {
 			if (policy !== 'output1' || color !== 'display-p3' || !header || tagged || image || length !== 4
 				|| !matchesBytes(bytes, offset + 8, [12, 13, 0, 1])) refuse(); tagged = true;
@@ -193,7 +193,7 @@ async function jpegInsertion(bytes: Uint8Array, width: number, height: number, c
 		if (marker === undefined || marker === 0 || marker === 0xd8 || (marker >= 0xd0 && marker <= 0xd7)) refuse();
 		if (marker === 1) continue;
 		if (bytes.length - offset < 2) refuse();
-		const length = (bytes[offset]! << 8) | bytes[offset + 1]!, end = offset + length;
+		const length = (bytes[offset] << 8) | bytes[offset + 1], end = offset + length;
 		if (length < 2 || end > bytes.length) refuse();
 		if (marker >= 0xe0 && marker <= 0xef || marker === 0xfe) {
 			if (scan) refuse();
@@ -201,17 +201,17 @@ async function jpegInsertion(bytes: Uint8Array, width: number, height: number, c
 				if (jfif || offset !== 4 || length !== 16 || !matchesBytes(bytes, offset + 2, JFIF) || bytes[end - 2] !== 0 || bytes[end - 1] !== 0) refuse();
 				jfif = true; insertion = end;
 			} else if (marker === 0xe2) {
-				const sequence = bytes[offset + 14]!, count = bytes[offset + 15]!;
+				const sequence = bytes[offset + 14], count = bytes[offset + 15];
 				if (length < 16 || !matchesBytes(bytes, offset + 2, ICC) || !sequence || !count || sequence > count || seenIcc.has(sequence)
 					|| iccCount && iccCount !== count) refuse(); seenIcc.add(sequence); iccCount = count;
 			} else refuse();
 		} else if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
-			const components = bytes[offset + 7]!;
+			const components = bytes[offset + 7];
 			if (frame || ![0xc0, 0xc1, 0xc2].includes(marker) || length < 11 || bytes[offset + 2] !== 8 || ![1, 3].includes(components)
-				|| length !== 8 + components * 3 || ((bytes[offset + 3]! << 8) | bytes[offset + 4]!) !== height
-				|| ((bytes[offset + 5]! << 8) | bytes[offset + 6]!) !== width) refuse(); frame = true;
+				|| length !== 8 + components * 3 || ((bytes[offset + 3] << 8) | bytes[offset + 4]) !== height
+				|| ((bytes[offset + 5] << 8) | bytes[offset + 6]) !== width) refuse(); frame = true;
 		} else if (marker === 0xda) {
-			const components = bytes[offset + 2]!;
+			const components = bytes[offset + 2];
 			if (!frame || ![1, 2, 3].includes(components) || length !== 6 + components * 2 || end >= bytes.length - 2) refuse(); scan = true; entropy = true;
 		} else if (![0xc4, 0xcc, 0xdb, 0xdd].includes(marker)) refuse();
 		offset = end;

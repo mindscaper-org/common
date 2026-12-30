@@ -9,9 +9,9 @@ export function createSerialLaneAllocator(initialLanes = 0): (start: number, end
 	rebuild();
 	return (start, end): number => {
 		let lane: number;
-		if (minimum[1]! <= start) {
+		if (minimum[1] <= start) {
 			let node = 1;
-			while (node < capacity) node = minimum[node * 2]! <= start ? node * 2 : node * 2 + 1;
+			while (node < capacity) node = minimum[node * 2] <= start ? node * 2 : node * 2 + 1;
 			lane = node - capacity;
 		} else {
 			lane = count++;
@@ -19,7 +19,7 @@ export function createSerialLaneAllocator(initialLanes = 0): (start: number, end
 				const previous = minimum, previousCapacity = capacity;
 				capacity *= 2;
 				minimum = new Array<number>(capacity * 2).fill(Infinity);
-				for (let index = 0; index < previousCapacity; index++) minimum[capacity + index] = previous[previousCapacity + index]!;
+				for (let index = 0; index < previousCapacity; index++) minimum[capacity + index] = previous[previousCapacity + index];
 				rebuild();
 			}
 		}
@@ -27,12 +27,12 @@ export function createSerialLaneAllocator(initialLanes = 0): (start: number, end
 		minimum[node] = end;
 		while (node > 1) {
 			node = Math.floor(node / 2);
-			minimum[node] = Math.min(minimum[node * 2]!, minimum[node * 2 + 1]!);
+			minimum[node] = Math.min(minimum[node * 2], minimum[node * 2 + 1]);
 		}
 		return lane;
 	};
 
 	function rebuild(): void {
-		for (let node = capacity - 1; node > 0; node--) minimum[node] = Math.min(minimum[node * 2]!, minimum[node * 2 + 1]!);
+		for (let node = capacity - 1; node > 0; node--) minimum[node] = Math.min(minimum[node * 2], minimum[node * 2 + 1]);
 	}
 }

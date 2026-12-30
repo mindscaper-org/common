@@ -159,7 +159,7 @@ export function selectedTrackSpectralPeaks(
 			const segments = buildAudioWarpRuntimeSegments(controller.project,
 				{ ...clip, sourceDurationFrames: sourceDuration } as AudioWarpRuntimeClip,
 				{ startFrame: start, endFrame: end, sourceSampleRate: nativeRate });
-			for (const segment of new Set([segments[0]!, segments[Math.floor(segments.length / 2)]!, segments.at(-1)!])) {
+			for (const segment of new Set([segments[0], segments[Math.floor(segments.length / 2)], segments.at(-1)!])) {
 				const sourceStart = segment.sourceStartFrame.num / segment.sourceStartFrame.den;
 				const sourceEnd = segment.sourceEndFrame.num / segment.sourceEndFrame.den;
 				const warpedChannels = channels.map(channel => channel.subarray(

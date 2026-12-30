@@ -129,7 +129,7 @@ function layer(value: unknown, name: string): ProductVideoVisualPreviewComposito
 function exactIds(value: unknown, name: string): string[] {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	const result = value.map((id) => stableId(id, name));
-	if (new Set(result).size !== result.length || result.some((id, index) => index > 0 && result[index - 1]! >= id)) {
+	if (new Set(result).size !== result.length || result.some((id, index) => index > 0 && result[index - 1] >= id)) {
 		throw new RangeError(`${name} must be unique and sorted.`);
 	}
 	return result;

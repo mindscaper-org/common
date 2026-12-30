@@ -62,8 +62,8 @@ export async function acquireTakeCycleRoutedSources(
 	const settled = await Promise.allSettled(acquisitions);
 	const sources: TakeCycleRoutedAcquiredSource[] = [];
 	for (let index = 0; index < settled.length; index += 1) {
-		const result = settled[index]!;
-		const group = groups[index]!;
+		const result = settled[index];
+		const group = groups[index];
 		if (result.status === 'rejected') {
 			for (const route of group.routes) await failLane(route, result.reason);
 			continue;

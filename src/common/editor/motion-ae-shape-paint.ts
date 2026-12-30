@@ -14,7 +14,7 @@ export function assertNormalAeVector(group: ShapeGroup): void {
 }
 function scalar(group: ShapeGroup, name: string, rate: Rational, scale: number, min: number, max: number): Readonly<{ property: MotionScalarProperty; quantizedClock: boolean }> {
 	const input = shapeNumber(new Map(group.children.map(value => [value.matchName, value])), name);
-	if ([input.value, ...input.keys.map(key => key.value)].some(value => value[0]! < min || value[0]! > max)) throw new UnsupportedAeShape(`${name} exceeds its supported range.`);
+	if ([input.value, ...input.keys.map(key => key.value)].some(value => value[0] < min || value[0] > max)) throw new UnsupportedAeShape(`${name} exceeds its supported range.`);
 	const converted = convertMotionAeNumericProperty(input, { frameRate: rate, axes: [0], defaults: [0], scale });
 	if (converted.property?.kind !== 'scalar') throw new UnsupportedAeShape(converted.message); return { property: converted.property, quantizedClock: converted.quantizedClock };
 }

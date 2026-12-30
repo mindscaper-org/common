@@ -79,7 +79,7 @@ async function validateAc3(reader: BoundedReader, expected: OutputExpectation): 
 }
 
 class BoundedReader {
-	private cache = new Uint8Array<ArrayBuffer>(new ArrayBuffer(0));
+	private cache = new Uint8Array(new ArrayBuffer(0));
 	private start = 0;
 	readonly blob: Blob;
 	private readonly signal?: AbortSignal;
@@ -128,13 +128,13 @@ async function validateOgg(reader: BoundedReader, expected: OutputExpectation): 
 	while (offset < reader.blob.size) {
 		const header = await reader.read(offset, 27);
 		if (ascii(header, 0, 4) !== 'OggS' || header[4] !== 0 || end) fail('The Ogg output page sequence is invalid.');
-		const flags = header[5]!;
+		const flags = header[5];
 		const view = new DataView(header.buffer, header.byteOffset, header.length);
 		const pageSerial = view.getUint32(14, true);
 		if ((flags & ~7) || !!(flags & 1) !== continued || (sequence === 0 ? flags !== 2 : !!(flags & 2))
 			|| view.getUint32(18, true) !== sequence || (serial !== null && serial !== pageSerial)) fail('Chained or discontinuous Ogg output is outside its reviewed profile.');
 		serial = pageSerial;
-		const segments = await reader.read(offset + 27, header[26]!);
+		const segments = await reader.read(offset + 27, header[26]);
 		const bodyLength = segments.reduce((total, length) => total + length, 0);
 		const page = await reader.read(offset, 27 + segments.length + bodyLength);
 		if (oggPageCrc(page) !== view.getUint32(22, true)) fail('The Ogg output page checksum is invalid.');
@@ -196,7 +196,7 @@ async function validateDemuxedFile(blob: Blob, expected: OutputExpectation): Pro
 		assertCurrent();
 		const [readable, actualFormat, tracks, audioTracks] = await Promise.all([input.canRead(), input.getFormat(), input.getTracks(), input.getAudioTracks()]);
 		if (!readable || actualFormat !== format || tracks.length !== 1 || audioTracks.length !== 1) fail('The encoded audio file must contain exactly one reviewed audio track.');
-		const audio = audioTracks[0]!;
+		const audio = audioTracks[0];
 		const [codec, rate, channels, duration] = await Promise.all([audio.getCodec(), audio.getSampleRate(), audio.getNumberOfChannels(), input.computeDuration([audio])]);
 		assertCurrent();
 		if (codec !== (expected.format === 'flac' ? 'flac' : 'aac') || rate !== expected.sampleRate || channels !== expected.channelCount) fail('The encoded audio track geometry does not match its requested PCM.');
@@ -254,7 +254,7 @@ const FLAC_CRC_TABLE = Uint16Array.from({ length: 256 }, (_, value) => {
 });
 function flacCrc(bytes: Uint8Array): number {
 	let crc = 0;
-	for (const byte of bytes) crc = ((crc << 8) ^ FLAC_CRC_TABLE[((crc >>> 8) ^ byte) & 255]!) & 0xffff;
+	for (const byte of bytes) crc = ((crc << 8) ^ FLAC_CRC_TABLE[((crc >>> 8) ^ byte) & 255]) & 0xffff;
 	return crc;
 }
 function ascii(bytes: Uint8Array, offset: number, length: number): string {

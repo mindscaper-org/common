@@ -101,10 +101,10 @@ export async function encodePixelFramePngStreamV1(policy: Policy, value: unknown
 					let code: number;
 					if (conversion && codes) {
 						const channel = sample % 4;
-						if (channel === 0) writeImageOutputColorPixelV1(conversion, admitted.pixels[sample]!, admitted.pixels[sample + 1]!,
-							admitted.pixels[sample + 2]!, admitted.pixels[sample + 3]!, codes);
-						code = codes[channel]!;
-					} else code = quantizeLegacy(admitted.pixels[sample]!, sample % 4 === 3, admitted.plan.descriptor.sampleFormat);
+						if (channel === 0) writeImageOutputColorPixelV1(conversion, admitted.pixels[sample], admitted.pixels[sample + 1],
+							admitted.pixels[sample + 2], admitted.pixels[sample + 3], codes);
+						code = codes[channel];
+					} else code = quantizeLegacy(admitted.pixels[sample], sample % 4 === 3, admitted.plan.descriptor.sampleFormat);
 					scratch[used++] = bitDepth === 16 ? code >>> 8 : code; low = code & 255;
 				}
 				cursor++;
@@ -124,7 +124,7 @@ export async function encodePixelFramePngStreamV1(policy: Policy, value: unknown
 			cursor = writeChunk(output, cursor, 'cICP', declaration); owner.retire(declaration.buffer);
 		}
 		for (let index = 0; index < chunks.length; index++) {
-			checkSource(); cursor = writeChunk(output, cursor, 'IDAT', chunks[index]!); owner.retire(chunks[index]!.buffer);
+			checkSource(); cursor = writeChunk(output, cursor, 'IDAT', chunks[index]); owner.retire(chunks[index].buffer);
 			if (index + 1 < chunks.length) { await yieldTask(); checkSource(); }
 		}
 		cursor = writeChunk(output, cursor, 'IEND', new NativeBytes(0));
@@ -155,7 +155,7 @@ function writeChunk(output: Uint8Array<ArrayBuffer>, offset: number, type: strin
 	const view = new DataView(output.buffer); view.setUint32(offset, data.length);
 	for (let index = 0; index < 4; index++) output[offset + 4 + index] = type.charCodeAt(index);
 	Reflect.apply(SET, output, [data, offset + 8]); let crc = 0xffff_ffff;
-	for (let index = offset + 4; index < offset + 8 + data.length; index++) crc = crc >>> 8 ^ CRC_TABLE[(crc ^ output[index]!) & 255]!;
+	for (let index = offset + 4; index < offset + 8 + data.length; index++) crc = crc >>> 8 ^ CRC_TABLE[(crc ^ output[index]) & 255];
 	view.setUint32(offset + 8 + data.length, (crc ^ 0xffff_ffff) >>> 0); return offset + 12 + data.length;
 }
 function yieldTask(): Promise<void> { return new Promise(resolve => { setTimeout(resolve, 0); }); }

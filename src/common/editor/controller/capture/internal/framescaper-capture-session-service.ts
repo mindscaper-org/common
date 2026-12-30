@@ -281,8 +281,8 @@ export function createFramescaperCaptureSessionService<Stream = unknown, Track =
 			};
 			const created: ActiveRecorder<Stream, Track>[] = [];
 			for (let index = 0; index < lease.sources.length; index += 1) {
-				const source = lease.sources[index]!;
-				const identity = identities[index]!;
+				const source = lease.sources[index];
+				const identity = identities[index];
 				const recorder = await options.createRecorder({
 					sessionId, ...identity, source, monitoring, inputGain, signal,
 					onPacket,

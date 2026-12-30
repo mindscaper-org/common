@@ -65,7 +65,7 @@ export function warpApplied(
 
 export function channelFrame(frame: UnifiedExactRenderRgbaFrameV13, channel: number): GrayVideoFrameV1 {
 	const samples = Array.from({ length: frame.width * frame.height }, (_, index) => (
-		frame.pixels[index * 4 + channel]! / 255
+		frame.pixels[index * 4 + channel] / 255
 	));
 	return createGrayVideoFrameV1({ width: frame.width, height: frame.height, samples });
 }

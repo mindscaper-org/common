@@ -51,7 +51,7 @@ export function videoMaskLuminanceRangeCoverageV1(node: Readonly<VideoLuminanceR
 	const offset = pixelIndex * 4, pixels = frame.pixels;
 	if (pixels[offset + 3] === 0) return 0;
 	const linear = frame.transfer === 'linear';
-	const luminance = decode(pixels[offset]!, linear) * 0.2126 + decode(pixels[offset + 1]!, linear) * 0.7152 + decode(pixels[offset + 2]!, linear) * 0.0722;
+	const luminance = decode(pixels[offset], linear) * 0.2126 + decode(pixels[offset + 1], linear) * 0.7152 + decode(pixels[offset + 2], linear) * 0.0722;
 	if (luminance >= node.lower && luminance <= node.upper) return 255;
 	if (node.falloff === 0) return 0;
 	const ramp = luminance < node.lower ? 1 - (node.lower - luminance) / node.falloff : 1 - (luminance - node.upper) / node.falloff;
@@ -59,5 +59,5 @@ export function videoMaskLuminanceRangeCoverageV1(node: Readonly<VideoLuminanceR
 }
 
 function decode(byte: number, linear: boolean): number {
-	return linear ? byte / 255 : SRGB_BYTE_TO_LINEAR[byte]!;
+	return linear ? byte / 255 : SRGB_BYTE_TO_LINEAR[byte];
 }

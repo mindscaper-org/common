@@ -69,7 +69,7 @@ export function prepareLocalAssistanceGuidedHighlightVisualEvidenceV1(request: R
 		return derived === null ? [] : [derived];
 	});
 	request.signal.throwIfAborted();
-	return candidates.length === 1 ? candidates[0]! : null;
+	return candidates.length === 1 ? candidates[0] : null;
 }
 
 function deriveWindowEvidence(
@@ -108,7 +108,7 @@ function deriveWindowEvidence(
 	});
 	signal.throwIfAborted();
 	const windows = video.windows.map((window, index) => Object.freeze({
-		...window, visualInterest: visualInterest[index]!,
+		...window, visualInterest: visualInterest[index],
 	}));
 	return Object.freeze({
 		video: Object.freeze({ ...video, windows: Object.freeze(windows) }),
@@ -119,12 +119,12 @@ function deriveWindowEvidence(
 }
 
 function centroid(vectors: readonly Float32Array[]): Float32Array | null {
-	const sum = new Float64Array(vectors[0]!.length);
+	const sum = new Float64Array(vectors[0].length);
 	let inputMagnitude = 0;
 	for (const vector of vectors) {
 		let magnitudeSquared = 0;
 		for (let index = 0; index < sum.length; index += 1) {
-			const value = vector[index]!;
+			const value = vector[index];
 			sum[index] += value;
 			magnitudeSquared += value * value;
 		}
@@ -137,14 +137,14 @@ function centroid(vectors: readonly Float32Array[]): Float32Array | null {
 		|| norm <= inputMagnitude * FLOAT32_EPSILON) return null;
 	const result = new Float32Array(sum.length);
 	for (let index = 0; index < sum.length; index += 1) {
-		result[index] = Math.fround(sum[index]! / norm);
+		result[index] = Math.fround(sum[index] / norm);
 	}
 	return result;
 }
 
 function unitDot(left: Float32Array, right: Float32Array): number {
 	let result = 0;
-	for (let index = 0; index < left.length; index += 1) result += left[index]! * right[index]!;
+	for (let index = 0; index < left.length; index += 1) result += left[index] * right[index];
 	return clampNumber(result, 0, 1);
 }
 

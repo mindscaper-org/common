@@ -5,7 +5,7 @@ import { formatLocalizedTemplate } from './localization-template.ts';
 
 export function uploadFailureLabel(failure: UploadValidationFailure | undefined, copy: Readonly<Record<string, string>>, fallback: string): string {
 	if (!failure) return fallback;
-	const key = `uploadValidation${failure.reason[0]!.toUpperCase()}${failure.reason.slice(1)}` as keyof typeof UPLOAD_VALIDATION_COPY;
+	const key = `uploadValidation${failure.reason[0].toUpperCase()}${failure.reason.slice(1)}` as keyof typeof UPLOAD_VALIDATION_COPY;
 	const template = copy[key] ?? UPLOAD_VALIDATION_COPY[key];
 	const parameters = { ...failure.parameters };
 	if ((failure.reason === 'fieldRequired' || failure.reason === 'fieldTooLong') && typeof parameters.field === 'string') {

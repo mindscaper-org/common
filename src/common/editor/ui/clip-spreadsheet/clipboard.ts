@@ -164,10 +164,10 @@ export function forEachSpreadsheetPasteCell(matrix: SpreadsheetMatrix, range: Sp
 	const endRow = range.top + height, endColumn = range.left + width;
 	let sourceRow = 0;
 	for (let row = range.top; row < endRow; row += 1) {
-		const values = matrix[sourceRow]!;
+		const values = matrix[sourceRow];
 		let sourceColumn = 0;
 		for (let column = range.left; column < endColumn; column += 1) {
-			visit(row, column, values[sourceColumn]!);
+			visit(row, column, values[sourceColumn]);
 			if (++sourceColumn === sourceWidth) sourceColumn = 0;
 		}
 		if (++sourceRow === matrix.length) sourceRow = 0;

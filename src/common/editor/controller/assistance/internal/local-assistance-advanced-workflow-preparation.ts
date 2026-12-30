@@ -126,10 +126,10 @@ export function createLocalAssistanceAdvancedWorkflowPreparation(
 			const reviewAuthority = await deriveLocalAssistanceReviewAuthority(prepared);
 			dependencies.assertProject(token);
 			const graph = assistanceWorkflowStageGraph(workflowId);
-			if (graph.length !== 1 || graph[0]!.operation !== request.operation) {
+			if (graph.length !== 1 || graph[0].operation !== request.operation) {
 				throw new TypeError('Advanced preparation requires one derived primitive stage.');
 			}
-			const stage = graph[0]!;
+			const stage = graph[0];
 			const inputSlots = prepared.inputs.map(({ role }) => role);
 			if (inputSlots.some((slotId, index) => inputSlots.indexOf(slotId) !== index
 				&& slotId !== 'frame-pack')
@@ -139,7 +139,7 @@ export function createLocalAssistanceAdvancedWorkflowPreparation(
 			const outputSlots = prepared.outputs.map((output) => output.slotId ?? output.role);
 			if (new Set(outputSlots).size !== outputSlots.length
 				|| outputSlots.length !== stage.outputSlots.length
-				|| outputSlots.some((slotId, index) => slotId !== stage.outputSlots[index]!.slotId)) {
+				|| outputSlots.some((slotId, index) => slotId !== stage.outputSlots[index].slotId)) {
 				throw new TypeError('Prepared Advanced outputs disagree with the closed operation recipe.');
 			}
 			const models = modelBindings(stage.stageId, stage.modelSlots.map(({ slotId }) => slotId),
@@ -163,7 +163,7 @@ export function createLocalAssistanceAdvancedWorkflowPreparation(
 			}
 			const outputs: AssistanceWorkflowClaimV1[] = [];
 			for (const [index, output] of prepared.outputs.entries()) {
-				const slotId = outputSlots[index]!;
+				const slotId = outputSlots[index];
 				const handle = await request.custody.reserveOutput({ jobId: request.jobId, workflowId,
 					stageId: stage.stageId, slotId, maximumByteLength: output.maximumByteLength });
 				outputs.push(assertHandle(handle, 'output', request.jobId, stage.stageId, slotId));
@@ -195,7 +195,7 @@ function modelBindings(
 		throw new TypeError('Advanced model selection disagrees with its closed stage slots.');
 	}
 	return Object.freeze(models.map((model, index) => Object.freeze({ bindingVersion: 1 as const,
-		stageId, slotId: slotIds[index]!, modelId: model.modelId, version: model.version,
+		stageId, slotId: slotIds[index], modelId: model.modelId, version: model.version,
 		artifactSha256s: Object.freeze([...model.artifactSha256s].sort()) })));
 }
 

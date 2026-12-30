@@ -51,7 +51,7 @@ export function useProductVideoVisualPreviewSession(options: Readonly<{
 	const signatureRef = useRef('');
 	const lifetimeRef = useRef<ReturnType<typeof createVideoPreviewSessionOwner<ProductVideoVisualPreviewSession>> | null>(null);
 	const ownerRetirement = useMemo(() => ({ current: null as typeof lifetimeRef.current }), [options.owner]);
-	const [state, setState] = useState<ProductVideoVisualPreviewState>(() => emptyState());
+	const [state, setState] = useState(() => emptyState());
 	const updateFrame = useCallback((
 		frame: ProductVideoVisualPreviewFrame | null,
 		error: string | null = null,

@@ -38,15 +38,15 @@ export function routeMidiImportControls(tracks: readonly MidiFileTrack[]): reado
 			const key = midiImportDestinationKey(destination);
 			const owner = channelSetup ? owners.get(`${event.status & 0x0f}:${key}`) : undefined;
 			if (owner == null || owner === index) { retained.push(event); continue; }
-			const target = destinationAt[owner]!(event.frame);
+			const target = destinationAt[owner](event.frame);
 			if (!sameDevice(target, destination)) retained.push(event);
-			else incoming[owner]!.push({ source: index, order, event, destination, selectPort: target.port !== destination.port });
+			else incoming[owner].push({ source: index, order, event, destination, selectPort: target.port !== destination.port });
 		}
 		return retained.length === track.events.length ? track : { ...track, events: retained };
 	});
-	return routed.map((track, index) => incoming[index]!.length ? {
+	return routed.map((track, index) => incoming[index].length ? {
 		...track,
-		events: mergedEvents(track, index, incoming[index]!),
+		events: mergedEvents(track, index, incoming[index]),
 	} : track);
 }
 
@@ -62,7 +62,7 @@ function mergedEvents(track: MidiFileTrack, index: number, incoming: readonly Ro
 		writeEvent(output, entry, destination.port);
 		destination = midiImportSelector(destination, entry.event);
 		// Every incoming event belongs to this owner's one stable namespace.
-		if (delayed.length && canWrite(delayed[0]!, destination)) {
+		if (delayed.length && canWrite(delayed[0], destination)) {
 			for (const pending of delayed) writeEvent(output, pending, destination.port);
 			delayed.length = 0;
 		}

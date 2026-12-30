@@ -66,13 +66,13 @@ export function assertSafeProjectTopology(project: Record<string, unknown>): voi
 	const selectedClipId = project.selectedClipId;
 	const clips = recordArray(project.clips).filter(({ id }) => id === selectedClipId);
 	if (clips.length !== 1) throw new UnavailableError('selected-media-unavailable');
-	const clip = clips[0]!;
+	const clip = clips[0];
 	if (clip.reversed === true || (typeof clip.speedRatio === 'number' && clip.speedRatio <= 0)
 		|| (clip.kind === 'audio' && (clip.speedRatio !== 1 || clip.warpMap != null))) {
 		throw new UnavailableError('timing-authority-unavailable');
 	}
 	const source = recordArray(project.sources).filter(({ id }) => id === clip.sourceId);
-	if (source.length !== 1 || liveSource(source[0]!)) {
+	if (source.length !== 1 || liveSource(source[0])) {
 		throw new UnavailableError('source-custody-unavailable');
 	}
 }
@@ -87,10 +87,10 @@ export function projectRecord(value: unknown, selectedClipIdValue: string | null
 			? dataRecord(row.selection, 'aggregate selection') : {};
 		const clipIds = Array.isArray(selection.clipIds) ? selection.clipIds : [];
 		const explicit = clips.filter(clip => clipIds.includes(clip.id));
-		if (explicit.length === 1 && typeof explicit[0]!.id === 'string') selectedClipId = explicit[0]!.id;
+		if (explicit.length === 1 && typeof explicit[0].id === 'string') selectedClipId = explicit[0].id;
 		else {
 			const targets = localAssistanceAudioEffectTargets(row, null);
-			if (targets.length === 1) selectedClipId = targets[0]!.clipId;
+			if (targets.length === 1) selectedClipId = targets[0].clipId;
 		}
 	}
 	return { ...row, selectedClipId };

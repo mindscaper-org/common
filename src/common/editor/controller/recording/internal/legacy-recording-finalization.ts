@@ -187,8 +187,8 @@ export function createLegacyRecordingFinalization(runtime: RecordingFinalization
 					punches, projectRate,
 				);
 				const commands = transitioned.length === 1
-					? [runtime.createAddSourceCommand(transitioned[0]!.source), runtime.preparePunchCommand(
-						projectScope.project, transitioned[0]!.punch,
+					? [runtime.createAddSourceCommand(transitioned[0].source), runtime.preparePunchCommand(
+						projectScope.project, transitioned[0].punch,
 					)]
 					: await runtime.preparePunchSequence(projectScope.project, transitioned);
 				projectScope.assertCurrent();
@@ -209,7 +209,7 @@ export function createLegacyRecordingFinalization(runtime: RecordingFinalization
 				});
 				runtime.commitBatch(projectScope.project, [...commands, ...labelCommands], {
 					selectTrackId: transaction.trackId,
-					selectClipId: punches[0]!.punch.clipId,
+					selectClipId: punches[0].punch.clipId,
 				});
 				projectPublished = true;
 				if (transaction.preview?.timelineMode === 'compacted') {

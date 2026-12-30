@@ -47,7 +47,7 @@ export async function importExternalScapeAsset(request: Readonly<{
 	if (entry.uncompressedSize > 64 * 1024 || !entry.getData) throw new RangeError('The external media descriptor is too large or unavailable.');
 	const chunks: Uint8Array[] = [];
 	let received = 0;
-	await entry.getData(new WritableStream<Uint8Array>({ write(chunk) {
+	await entry.getData(new WritableStream({ write(chunk) {
 		signal?.throwIfAborted();
 		received += chunk.byteLength;
 		if (received > entry.uncompressedSize) throw new Error('The external media descriptor exceeded its size.');
@@ -131,7 +131,7 @@ async function persistExternalMedia(
 			const write = async (chunk: readonly Float32Array[]): Promise<void> => {
 				signal?.throwIfAborted();
 				const header = new Uint8Array(4);
-				new DataView(header.buffer).setUint32(0, chunk[0]!.length, true);
+				new DataView(header.buffer).setUint32(0, chunk[0].length, true);
 				digest.update(header); digest.update(new Uint8Array(packPlanarFloat32(chunk)));
 				await writer.write(chunk, { signal });
 			};

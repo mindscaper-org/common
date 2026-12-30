@@ -57,7 +57,7 @@ function probe(owner: ProbeOwner, attributes: CanvasRenderingContext2DSettings):
 			paintProbe(context, batch);
 			return context.getImageData(0, 0, WIDTH, HEIGHT).data;
 		});
-		supported = pixels[0]!.length === pixels[1]!.length && pixels[0]!.every((value, index) => value === pixels[1]![index]);
+		supported = pixels[0].length === pixels[1].length && pixels[0].every((value, index) => value === pixels[1][index]);
 	} catch { supported = false; }
 	finally {
 		for (const surface of surfaces) for (const dimension of ['width', 'height'] as const) {
@@ -77,7 +77,7 @@ function paintProbe(context: NativeContext, batch: boolean): void {
 	context.lineWidth = 1; context.lineCap = 'round'; context.lineJoin = 'round';
 	let color: string | undefined;
 	for (let index = 0; index < positions.length; index++) {
-		const point = positions[index]!;
+		const point = positions[index];
 		if (!batch || point.color !== color) {
 			if (batch && index) context.stroke();
 			context.strokeStyle = color = point.color; context.beginPath();

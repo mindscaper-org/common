@@ -7,13 +7,13 @@ export function parallelChannelMatrix(edge: MixerEdgeV21, sourceWidth: number,
 	const rows = Array.from({ length: destinationWidth }, () => Array<number>(sourceWidth).fill(0));
 	if (edge.channelMap.length) {
 		for (let destination = 0; destination < Math.min(destinationWidth, edge.channelMap.length); destination++) {
-			let source = edge.channelMap[destination]!;
+			let source = edge.channelMap[destination];
 			if (sourceWidth !== declaredWidth && source === 0 && destination < sourceWidth) source = destination;
 			if (source >= sourceWidth) throw new Error(`Parallel edge ${edge.id} maps a missing source channel.`);
-			if (source >= 0) rows[destination]![source] = 1;
+			if (source >= 0) rows[destination][source] = 1;
 		}
 	} else if (sourceWidth === destinationWidth) {
-		for (let c = 0; c < sourceWidth; c++) rows[c]![c] = 1;
+		for (let c = 0; c < sourceWidth; c++) rows[c][c] = 1;
 
 	} else {
 		// The current GainNode graph carries dynamic widths for empty maps. Its
@@ -37,9 +37,9 @@ export class ParallelStackDelay {
 		let cursor = this.#cursor;
 		for (let frame = 0; frame < count; frame++) {
 			for (let channel = 0; channel < channels.length; channel++) {
-				const old = this.#rings[channel]![cursor]!;
-				this.#rings[channel]![cursor] = channels[channel]![frame]!;
-				channels[channel]![frame] = old;
+				const old = this.#rings[channel][cursor];
+				this.#rings[channel][cursor] = channels[channel][frame];
+				channels[channel][frame] = old;
 			}
 			cursor++;
 			if (cursor === length) cursor = 0;
@@ -57,16 +57,16 @@ export function parallelStripControls(input: readonly Float32Array[], output: re
 		const leftGain = Math.cos(angle);
 		const rightGain = Math.sin(angle);
 		for (let frame = 0; frame < frames; frame++) {
-			const left = Math.fround(input[0]![frame]! * gain);
-			const right = input.length === 1 ? left : Math.fround(input[1]![frame]! * gain);
+			const left = Math.fround(input[0][frame] * gain);
+			const right = input.length === 1 ? left : Math.fround(input[1][frame] * gain);
 			const outLeft = input.length === 1 ? left * leftGain : pan <= 0 ? left + right * leftGain : left * leftGain;
 			const outRight = input.length === 1 ? right * rightGain : pan <= 0 ? right * rightGain : right + left * rightGain;
-			output[0]![frame] = Math.fround(Math.fround(outLeft) * gate) * vca;
-			output[1]![frame] = Math.fround(Math.fround(outRight) * gate) * vca;
+			output[0][frame] = Math.fround(Math.fround(outLeft) * gate) * vca;
+			output[1][frame] = Math.fround(Math.fround(outRight) * gate) * vca;
 		}
 		return;
 	}
 	for (let c = 0; c < input.length; c++) for (let f = 0; f < frames; f++) {
-		output[c]![f] = Math.fround(Math.fround(input[c]![f]! * gain) * gate) * vca;
+		output[c][f] = Math.fround(Math.fround(input[c][f] * gain) * gate) * vca;
 	}
 }

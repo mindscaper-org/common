@@ -17,7 +17,7 @@ function interpolation(shape: InterpolationShape | undefined): 'hold' | 'linear'
 }
 function ease(curve: CompiledInterpolationCurve | null, segment: number, incoming: boolean, factor: number, rate: number): MotionAeEase {
 	const shape = curve?.segments[segment]; if (!curve || !shape || shape.kind !== 'bezier') return fallbackEase();
-	const start = curve.anchors[segment]!, end = curve.anchors[segment + 1]!, control = incoming ? shape.control2 : shape.control1;
+	const start = curve.anchors[segment], end = curve.anchors[segment + 1], control = incoming ? shape.control2 : shape.control1;
 	const span = valueOf(end.position) - valueOf(start.position);
 	const delta = incoming ? valueOf(end.position) - valueOf(control.position) : valueOf(control.position) - valueOf(start.position);
 	const influence = delta / span * 100;
@@ -30,7 +30,7 @@ export function exportMotionAeNumeric(source: MotionScalarProperty | MotionVecto
 	matchName: string; name: string; axes: readonly number[]; scale: number; spatial: boolean; rate: number; startFrame: Rational;
 } & MotionAeExpressionReview>): MotionAeExportNumeric {
 	const values = source.kind === 'scalar' ? [source.value] : source.value, sourceCurves = source.kind === 'scalar' ? [source.curve] : source.curves;
-	const curves = options.axes.map(axis => sourceCurves[axis]!), base = options.axes.map(axis => values[axis]! * options.scale);
+	const curves = options.axes.map(axis => sourceCurves[axis]!), base = options.axes.map(axis => values[axis] * options.scale);
 	const property: Numeric = { kind: 'numeric', matchName: options.matchName, name: options.name, value: base, spatial: options.spatial, keys: [],
 		expression: source.expression ? { source: source.expression.source, enabled: source.expression.enabled, disposition: 'unsupported' } : null };
 	const active = curves.filter((curve): curve is CompiledInterpolationCurve => curve !== null), first = active[0];
@@ -42,7 +42,7 @@ export function exportMotionAeNumeric(source: MotionScalarProperty | MotionVecto
 	};
 	if (!first) return finish(property, null);
 	const unsupported = (message: string): MotionAeExportNumeric => finish(property, message);
-	if (active.some(curve => curve.anchors.length !== first.anchors.length || curve.anchors.some((anchor, index) => compareRationals(anchor.position, first.anchors[index]!.position) !== 0))) {
+	if (active.some(curve => curve.anchors.length !== first.anchors.length || curve.anchors.some((anchor, index) => compareRationals(anchor.position, first.anchors[index].position) !== 0))) {
 		return unsupported('Independent axis key times require separated AE dimensions or explicit sampling. Only the base value is mapped; original curves remain in original.mscape.');
 	}
 	if (active.some(curve => curve.segments.some((shape, index) => interpolation(shape) !== interpolation(first.segments[index])))) {
@@ -54,7 +54,7 @@ export function exportMotionAeNumeric(source: MotionScalarProperty | MotionVecto
 	try {
 		const keys: MotionAeKey<readonly number[]>[] = first.anchors.map((anchor, index) => ({
 			time: (valueOf(options.startFrame) + valueOf(anchor.position)) / options.rate,
-			value: curves.map((curve, axis) => curve ? curve.anchors[index]!.value * options.scale : base[axis]!),
+			value: curves.map((curve, axis) => curve ? curve.anchors[index].value * options.scale : base[axis]),
 			inInterpolation: interpolation(first.segments[index - 1]), outInterpolation: interpolation(first.segments[index]),
 			inEase: options.spatial ? [fallbackEase()] : curves.map(curve => ease(curve, index - 1, true, options.scale, options.rate)),
 			outEase: options.spatial ? [fallbackEase()] : curves.map(curve => ease(curve, index, false, options.scale, options.rate)),

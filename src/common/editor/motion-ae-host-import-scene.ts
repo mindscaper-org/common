@@ -9,7 +9,7 @@ function array(value: unknown): readonly unknown[] {
 	if (Object.prototype.toString.call(value) !== '[object Array]' || (value as unknown[]).length > 65_536) throw new Error('AE scene property budget exceeded.'); return value as unknown[];
 }
 function lookup(properties: readonly MotionAeImportNumeric[], name: string): MotionAeImportNumeric {
-	for (let index = 0; index < properties.length; index++) if (properties[index]!.matchName === name) return properties[index]!;
+	for (let index = 0; index < properties.length; index++) if (properties[index].matchName === name) return properties[index];
 	throw new Error(`AE scene requires captured ${name}`);
 }
 function fixed(property: MotionAeImportNumeric, values: readonly number[]): void {
@@ -18,10 +18,10 @@ function fixed(property: MotionAeImportNumeric, values: readonly number[]): void
 }
 function bounded(property: MotionAeImportNumeric, dimensions: number, minimum: number, maximum: number): void {
 	if (property.value.length !== dimensions || property.expression !== null) throw new Error('AE scene dimensions or expression intent is unsupported.');
-	const check = (value: readonly number[]) => { for (let axis = 0; axis < value.length; axis++) if (value[axis]! < minimum || value[axis]! > maximum) throw new Error('AE scene numeric value exceeds the admitted range.'); };
+	const check = (value: readonly number[]) => { for (let axis = 0; axis < value.length; axis++) if (value[axis] < minimum || value[axis] > maximum) throw new Error('AE scene numeric value exceeds the admitted range.'); };
 	check(property.value);
 	for (let index = 0; index < property.keys.length; index++) {
-		const key = property.keys[index]!; check(key.value);
+		const key = property.keys[index]; check(key.value);
 		if (key.roving || key.inInterpolation === 'bezier' || key.outInterpolation === 'bezier') throw new Error('AE scene keys require nonroving hold/linear interpolation.');
 		const tangents = (key.inSpatialTangent || []).concat(key.outSpatialTangent || []);
 		for (let axis = 0; axis < tangents.length; axis++) if (tangents[axis] !== 0) throw new Error('AE scene spatial tangents require explicit mapping.');
@@ -60,7 +60,7 @@ export function readMotionAeImportScene(layer: Record<string, unknown>, transfor
 		bounded(lookup(transform, 'ADBE Position'), 3, -1e9, 1e9); bounded(lookup(transform, 'ADBE Rotate Z'), 1, -1e9, 1e9);
 		fixed(lookup(transform, 'ADBE Orientation'), [0, 0, 0]); fixed(lookup(transform, 'ADBE Rotate X'), [0]); fixed(lookup(transform, 'ADBE Rotate Y'), [0]);
 		for (let index = 0; index < transform.length; index++) {
-			const property = transform[index]!, name = property.matchName;
+			const property = transform[index], name = property.matchName;
 			if (name === 'ADBE Anchor Point') fixed(property, [0, 0, 0]); else if (name === 'ADBE Scale') fixed(property, [100, 100, 100]); else if (name === 'ADBE Opacity') fixed(property, [100]);
 		}
 	} else {

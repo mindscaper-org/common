@@ -94,7 +94,7 @@ export async function queryDesktopAudioCodecCapability(
 	if (typeof port !== 'function') throw new TypeError('The desktop audio codec capability port is unavailable.');
 	const query = createDesktopAudioCodecSingleCapabilityQuery(tuple);
 	const result = normalizeDesktopAudioCodecCapabilityResult(await raceAbortableRead(() => port(query), signal, 'immediate'), query);
-	return result.capabilities[0]!;
+	return result.capabilities[0];
 }
 
 export function desktopAudioCodecMediaExportCapabilities(

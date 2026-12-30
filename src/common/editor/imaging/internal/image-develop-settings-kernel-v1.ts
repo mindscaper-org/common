@@ -4,7 +4,6 @@ import { VIDEO_EFFECT_DEFINITIONS, createVideoEffect } from '../../video-effects
 import { CUBE_LUT_PROFILE_EFFECT_TYPE_V1 } from '../../video-cube-lut-profile-v1.ts';
 import { GLOBAL_DEVELOP_VIDEO_EFFECT_DEFINITIONS_V1, normalizeGlobalDevelopParamsV1 } from '../../video-global-develop-v1.ts';
 import type { VideoEffectLeafV2 } from '../../video-effect-leaf-v2.ts';
-import type { VideoMaskMatteGraphV1OrV2 } from '../../video-mask-matte-name-v2.ts';
 import { IMAGE_DEVELOP_LIMITS_V1, type ImageDevelopStateV1 } from '../image-develop-contract-v1.ts';
 import { normalizeImageDevelopStateV1OrV2, type ImageDevelopStateV2 } from '../image-develop-state-v2.ts';
 import { normalizeImageDevelopStateThroughV3, type ImageDevelopStateThroughV3 } from '../image-develop-state-through-v3.ts';
@@ -115,8 +114,8 @@ export function mergeImageDevelopSettingsForProfileV1(profile: Profile, value: u
 		: normalizeImageDevelopSettingsPacketCurrentForProfileV1('current3', field(input, 'settings'), policy);
 	// Legacy packets retain their original grouping semantics when donated to
 	// a Current target; only an explicit packet3 selects independent locals.
-	const groups = packet.schemaVersion === 3 ? mergeImageDevelopGroupsCurrentV1<VideoEffectLeafV2, VideoMaskMatteGraphV1OrV2>(target, packet.develop, packet.selection)
-		: mergeImageDevelopGroupsV1<VideoEffectLeafV2, VideoMaskMatteGraphV1OrV2>(target, packet.develop, packet.selection);
+	const groups = packet.schemaVersion === 3 ? mergeImageDevelopGroupsCurrentV1(target, packet.develop, packet.selection)
+		: mergeImageDevelopGroupsV1(target, packet.develop, packet.selection);
 	const repairSelection = packet.schemaVersion === 3 && packet.selection.repairs;
 	if (target.processVersion === 3 || repairSelection) {
 		const repairs = repairSelection && packet.develop.processVersion === 3 ? packet.develop.repairs
@@ -147,11 +146,11 @@ export function adjustImageDevelopSettingsForProfileV1(profile: Profile, value: 
 	const position = target.effects.findIndex(effect => effect.type === action.effectType && effect.enabled && !bound.has(effect.id));
 	const source = position < 0 ? createVideoEffect(action.effectType, {
 		id: allocateImageDevelopSettingsIdV1(new Set(target.effects.map(effect => effect.id)), 'quick-develop'),
-	}) as VideoEffectLeafV2 : target.effects[position]!;
+	}) as VideoEffectLeafV2 : target.effects[position];
 	const definitions = GLOBAL_DEVELOP_VIDEO_EFFECT_DEFINITIONS_V1[action.effectType].params, params = { ...normalizeGlobalDevelopParamsV1(action.effectType, source.params) };
 	for (const [key, delta] of Object.entries(action.changes)) {
-		const definition = definitions[key]!;
-		params[key] = Math.min(definition.max, Math.max(definition.min, params[key]! + delta));
+		const definition = definitions[key];
+		params[key] = Math.min(definition.max, Math.max(definition.min, params[key] + delta));
 	}
 	const changed = { ...source, params };
 	const effects = position < 0 ? [...target.effects, changed] : target.effects.map((effect, index) => index === position ? changed : effect);

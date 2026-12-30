@@ -189,7 +189,7 @@ export class SourceWriteRepository {
 					await failClosed(new Error('Concurrent source writes are not supported.'));
 				}
 				let finishWrite!: () => void;
-				activeWrite = new Promise<void>((resolve) => { finishWrite = resolve; });
+				activeWrite = new Promise((resolve) => { finishWrite = resolve; });
 				try {
 					const channels = normalizeChannels(inputChannels);
 					if (!channels.length) return;

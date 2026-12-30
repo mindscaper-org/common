@@ -110,7 +110,7 @@ const host = {
 
 function median(values: readonly number[]): number {
 	const sorted = [...values].sort((left, right) => left - right);
-	return sorted[Math.floor(sorted.length / 2)]!;
+	return sorted[Math.floor(sorted.length / 2)];
 }
 function timed(operation: Operation): { ms: number; result: unknown } {
 	const began = performance.now();
@@ -123,7 +123,7 @@ function hostSnapshot(): HostSnapshot {
 async function load(root: string, label: string): Promise<{ runtime: KernelRuntime; sha256: string }> {
 	const bundled = await build({ stdin: { contents: ENTRY, resolveDir: root, sourcefile: 'round3-kernel-entry.js', loader: 'js' },
 		bundle: true, platform: 'node', format: 'esm', target: 'node26.5', write: false, logLevel: 'warning' });
-	const source = bundled.outputFiles[0]!.text;
+	const source = bundled.outputFiles[0].text;
 	const file = resolve(temporary, `${label}.mjs`);
 	await writeFile(file, source);
 	const runtime = await import(pathToFileURL(file).href) as KernelRuntime;
@@ -149,14 +149,14 @@ try {
 			const times = [0, 0];
 			const captures: unknown[] = [];
 			for (const index of order) {
-				const operation = operations[index]!;
+				const operation = operations[index];
 				const measured = timed(operation);
 				times[index] = measured.ms;
 				captures[index] = operation.capture(measured.result);
 			}
 			assert.deepEqual(captures[1], captures[0], `${workload.name}: exact pair ${iteration}`);
 			if (iteration >= warmups) rawAlternatingPairs.push({
-				order: order.map(index => index ? 'after' : 'before'), beforeMs: times[0]!, afterMs: times[1]!,
+				order: order.map(index => index ? 'after' : 'before'), beforeMs: times[0], afterMs: times[1],
 				hostBefore, hostAfter: hostSnapshot(),
 			});
 		}
@@ -168,7 +168,7 @@ try {
 	}
 	const report = {
 		schemaVersion: 1, title: 'Round3 warmed V21 routing and editing command kernels', startedAt, completedAt: new Date().toISOString(),
-		checkouts: checkouts.map((checkout, index) => ({ ...checkout, bundledCodeSha256: bundles[index]!.sha256 })), host,
+		checkouts: checkouts.map((checkout, index) => ({ ...checkout, bundledCodeSha256: bundles[index].sha256 })), host,
 		method: {
 			warmupsPerRevision: warmups, measuredPairs: trials, order: 'Alternating before/after per warmup and trial',
 			fixtures: 'Each tree independently bundles its own factories, normalizers, runtime brands and actual production handlers. Base fixture construction, command preparation and fresh draft cloning/branding occur outside each timed run.',

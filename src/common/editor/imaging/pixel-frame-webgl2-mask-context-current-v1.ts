@@ -109,7 +109,7 @@ export async function withPixelFrameWebGl2MaskContextCurrentV1<Result>(value: Re
 											active(); const width = Math.min(4096, checkpoint.width - x); scratch.fill(0);
 											let primary: unknown, failed = false;
 											try { gl.readPixels(x, y, width, 1, gl.RGBA_INTEGER, gl.UNSIGNED_INT, scratch.subarray(0, width * 4)); owner.check();
-												for (let pixel = 0; pixel < width; pixel++) { const byte = scratch[pixel * 4]!; if (byte > 255) throw new TypeError('Mask R8UI readback is outside canonical byte range.'); target[offset++] = byte; }
+												for (let pixel = 0; pixel < width; pixel++) { const byte = scratch[pixel * 4]; if (byte > 255) throw new TypeError('Mask R8UI readback is outside canonical byte range.'); target[offset++] = byte; }
 											} catch (error) { primary = error; failed = true; }
 											let retirement: Readonly<{ error: unknown }> | undefined;
 											try { scratch.fill(0); } catch (error) { retirement = { error }; }

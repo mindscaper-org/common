@@ -137,7 +137,7 @@ class RegisteredScheduledParameterTarget implements ScheduledParameterTarget {
 		const events = normalizeEvents(eventsValue, this.descriptor);
 		if (!events.length) return;
 		const options = normalizeScheduleOptions(optionsValue);
-		if (events[0]!.frame < options.fromFrame) {
+		if (events[0].frame < options.fromFrame) {
 			throw new RangeError('Scheduled parameter events cannot precede fromFrame.');
 		}
 		if (this.binding.kind === 'audio-param') {

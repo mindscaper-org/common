@@ -174,7 +174,7 @@ export function createTakeCycleRoutedCaptureService(
 		);
 		const groupIds = new Set<string>();
 		const lanes = plan.assigned.map(({ track, route, sourceKey }, index): LiveLane => {
-			const sequenceId = targets[index]!.sequenceId;
+			const sequenceId = targets[index].sequenceId;
 			const groupId = takeCycleRoutedGroupId(
 				project,
 				sequenceId,

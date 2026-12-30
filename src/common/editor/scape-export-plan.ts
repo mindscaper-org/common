@@ -175,7 +175,7 @@ export async function prepareScapeExport(
 	});
 	const assets: PlannedScapeExportAsset[] = [];
 	const sourceIds = new Set<string>();
-	const entryNames = new Set<string>([SCAPE_PROJECT_ENTRY, SCAPE_MANIFEST_ENTRY]);
+	const entryNames = new Set([SCAPE_PROJECT_ENTRY, SCAPE_MANIFEST_ENTRY]);
 	const timingAssetByStorageKey = new Map<string, PlannedScapeExportAsset>();
 	for (const source of sources) {
 		throwIfScapeAborted(signal);

@@ -65,16 +65,16 @@ export async function readWaveformPeakWindow(
 			fill += count;
 			const complete = fill === blockSize || framesRead === frameCount;
 			for (let channel = 0; channel < retainedChannelCount; channel += 1) {
-				const samples = channels[channel]!, accumulator = accumulators[channel]!;
+				const samples = channels[channel], accumulator = accumulators[channel];
 				let { minimum, maximum, squares } = accumulator;
 				for (let frame = offset; frame < end; frame += 1) {
-					const sample = samples[frame]!;
+					const sample = samples[frame];
 					minimum = Math.min(minimum, sample);
 					maximum = Math.max(maximum, sample);
 					squares += sample * sample;
 				}
 				if (complete) {
-					const summary = summaries[channel]!;
+					const summary = summaries[channel];
 					summary.minimums[bucket] = minimum;
 					summary.maximums[bucket] = maximum;
 					summary.rms[bucket] = Math.sqrt(squares / fill);

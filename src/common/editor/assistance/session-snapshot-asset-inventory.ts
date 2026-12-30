@@ -11,7 +11,7 @@ export function sessionSnapshotAssistanceInventory(project: Record<string, unkno
 	return [project, ...sessionSnapshotProjects(project)].flatMap((view, index) => {
 		const assets = normalizeAssistanceAssetReferencesV1(view.assistanceAssets);
 		validateAssistanceAssetSourceBindingsV1(assets, view.sources);
-		return assets.map(asset => ({ ...asset, id: scopedAssetId(index === 0 ? null : snapshots[index - 1]!.id, asset.id) }));
+		return assets.map(asset => ({ ...asset, id: scopedAssetId(index === 0 ? null : snapshots[index - 1].id, asset.id) }));
 	});
 }
 

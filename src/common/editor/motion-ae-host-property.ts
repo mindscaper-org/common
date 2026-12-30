@@ -91,12 +91,12 @@ function copyNumbers(value: unknown): readonly number[] {
 	if (Object.prototype.toString.call(value) !== '[object Array]') throw new Error('AE numeric property did not return a numeric value.');
 	const source = value as readonly number[], result: number[] = [];
 	if (source.length < 1 || source.length > 4) throw new Error('AE numeric dimension is unsupported.');
-	for (let index = 0; index < source.length; index++) { if (typeof source[index] !== 'number' || !isFinite(source[index]!)) throw new Error('AE numeric property is not finite.'); result.push(source[index]!); }
+	for (let index = 0; index < source.length; index++) { if (typeof source[index] !== 'number' || !isFinite(source[index])) throw new Error('AE numeric property is not finite.'); result.push(source[index]); }
 	return result;
 }
 function copyEase(source: readonly MotionAeEase[]): readonly MotionAeEase[] {
 	const result: MotionAeEase[] = [];
-	for (let index = 0; index < source.length; index++) result.push({ speed: source[index]!.speed, influence: source[index]!.influence }); return result;
+	for (let index = 0; index < source.length; index++) result.push({ speed: source[index].speed, influence: source[index].influence }); return result;
 }
 function copyShape(input: unknown): MotionAeShape {
 	const source = input as MotionAeShape & { featherSegLocs?: readonly number[]; featherRelSegLocs: readonly number[]; featherRadii: readonly number[];
@@ -104,12 +104,12 @@ function copyShape(input: unknown): MotionAeShape {
 	if (!source || !source.vertices || source.vertices.length > 4096) throw new Error('AE shape vertex budget exceeded.');
 	function points(values: readonly (readonly [number, number])[]): readonly (readonly [number, number])[] {
 		const result: (readonly [number, number])[] = [];
-		for (let index = 0; index < values.length; index++) result.push([values[index]![0], values[index]![1]]); return result;
+		for (let index = 0; index < values.length; index++) result.push([values[index][0], values[index][1]]); return result;
 	}
 	const shape = { closed: source.closed, vertices: points(source.vertices), inTangents: points(source.inTangents), outTangents: points(source.outTangents) };
 	if (source.featherSegLocs && source.featherSegLocs.length) {
 		const count = source.featherSegLocs.length; if (count > 4096) throw new Error('AE shape feather budget exceeded.');
-		const copy = (values: readonly number[]) => { if (values.length !== count) throw new Error('AE shape feather dimensions differ.'); const result: number[] = []; for (let i = 0; i < count; i++) result.push(values[i]!); return result; };
+		const copy = (values: readonly number[]) => { if (values.length !== count) throw new Error('AE shape feather dimensions differ.'); const result: number[] = []; for (let i = 0; i < count; i++) result.push(values[i]); return result; };
 		return { closed: shape.closed, vertices: shape.vertices, inTangents: shape.inTangents, outTangents: shape.outTangents,
 			feather: { segmentLocations: copy(source.featherSegLocs), relativeLocations: copy(source.featherRelSegLocs), radii: copy(source.featherRadii),
 				interpolations: copy(source.featherInterps), tensions: copy(source.featherTensions), types: copy(source.featherTypes), cornerAngles: copy(source.featherRelCornerAngles) } };

@@ -66,7 +66,7 @@ export class AafObjectTable {
 		}
 		if (offset !== bytes.length) throw new TypeError('Unexpected data after AAF properties.');
 		const standard = aafHex(entry.classId).startsWith('0101010d010100');
-		const object = { path, classCode: standard ? entry.classId[7]! : -1, properties };
+		const object = { path, classCode: standard ? entry.classId[7] : -1, properties };
 		this.objects.set(path, object); return object;
 	}
 	text(object: AafObject, pid: number): string { const p = object.properties.get(pid); return p ? aafText(p.data) : ''; }
@@ -94,7 +94,7 @@ export class AafObjectTable {
 		if (p.format !== 0x32 && p.format !== 0x3a) throw new TypeError('Invalid AAF reference collection format.');
 		const name = aafText(p.data), bytes = this.stream(this.childPath(object, `${name} index`)), view = new DataView(bytes.buffer, bytes.byteOffset, bytes.length);
 		if (bytes.length < 12) throw new RangeError('Truncated AAF reference index.');
-		const count = view.getUint32(0, true), set = p.format === 0x3a, start = set ? 15 : 12, keySize = set ? bytes[14]! : 0, stride = set ? keySize + 8 : 4;
+		const count = view.getUint32(0, true), set = p.format === 0x3a, start = set ? 15 : 12, keySize = set ? bytes[14] : 0, stride = set ? keySize + 8 : 4;
 		if (set && ![16, 32].includes(keySize) || count > 100_000 || start + count * stride !== bytes.length) throw new RangeError('Invalid or excessive AAF reference index.');
 		const keys = new Set<number>();
 		return Array.from({ length: count }, (_, i) => {

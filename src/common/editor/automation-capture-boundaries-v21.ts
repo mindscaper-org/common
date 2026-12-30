@@ -26,7 +26,7 @@ export function guardAutomationCaptureBoundariesV21(
 	const endpoints = first === last ? [first] : [first, last];
 	const frames = resolveAutomationLanePointFramesV21({ ...lane, points: endpoints,
 		segments: first === last ? [] : [{ kind: 'linear' }] }, options);
-	const startFrame = frames[0]!.frame, endFrame = frames.at(-1)!.frame;
+	const startFrame = frames[0].frame, endFrame = frames.at(-1)!.frame;
 	if (!Number.isSafeInteger(endFrame + 1)) throw new RangeError('Automation capture has no representable following sample.');
 	const mint = createAutomationLaneBoundaryIdMinterV21(lane.id, {
 		startFrame, endFrame, insertedDurationFrames: endFrame - startFrame,
@@ -41,9 +41,9 @@ function insertUnchangedBoundary(
 	const position = lane.timebase === 'absolute-samples' ? frame
 		: sampleFrameToBeat(frame, options.tempoMap!, options.sampleRate);
 	let index = lane.points.findIndex(point => compareRationals(point.position, position) >= 0);
-	if (index >= 0 && compareRationals(lane.points[index]!.position, position) === 0) return lane;
+	if (index >= 0 && compareRationals(lane.points[index].position, position) === 0) return lane;
 	if (index === 0) return { ...lane,
-		points: [{ id, position, value: lane.points[0]!.value }, ...lane.points],
+		points: [{ id, position, value: lane.points[0].value }, ...lane.points],
 		segments: [{ kind: 'hold' }, ...lane.segments] };
 	if (index < 0) return { ...lane,
 		points: [...lane.points, { id, position, value: lane.points.at(-1)!.value }],
@@ -52,8 +52,8 @@ function insertUnchangedBoundary(
 	// Split only the crossing segment, so even a full persisted lane need not
 	// admit a 4097-point intermediate document merely to discard its interior.
 	const split = splitAutomationLaneAtFrameV21({ ...lane,
-		points: lane.points.slice(index, index + 2), segments: [lane.segments[index]!] }, frame, id, options);
+		points: lane.points.slice(index, index + 2), segments: [lane.segments[index]] }, frame, id, options);
 	return { ...lane,
-		points: [...lane.points.slice(0, index + 1), split.points[1]!, ...lane.points.slice(index + 1)],
+		points: [...lane.points.slice(0, index + 1), split.points[1], ...lane.points.slice(index + 1)],
 		segments: [...lane.segments.slice(0, index), ...split.segments, ...lane.segments.slice(index + 1)] };
 }

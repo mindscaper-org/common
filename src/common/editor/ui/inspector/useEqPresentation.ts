@@ -18,7 +18,7 @@ export function useFilterEqGrid(viewport: FilterCurveViewport) {
 			: [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000].filter(frequency => frequency < nyquist).concat(nyquist);
 		const ticks = candidates.reduceRight<number[]>((kept, frequency) => {
 			const x = filterCurvePosition({ frequency, gain: 0 }, viewport).x;
-			const next = kept.length ? filterCurvePosition({ frequency: kept[0]!, gain: 0 }, viewport).x : 2;
+			const next = kept.length ? filterCurvePosition({ frequency: kept[0], gain: 0 }, viewport).x : 2;
 			if (next - x >= 0.08) kept.unshift(frequency);
 			return kept;
 		}, []);
@@ -35,7 +35,7 @@ export function useFilterEqGrid(viewport: FilterCurveViewport) {
 export function useFilterEqPolyline(points: readonly FilterCurvePoint[], viewport: FilterCurveViewport) {
 	return useMemo(() => filterCurvePolyline(points, viewport).split(' ').map(pair => {
 		const [x, y] = pair.split(',').map(Number);
-		return `${56 + x! * 568},${16 + y! * 244}`;
+		return `${56 + x * 568},${16 + y * 244}`;
 	}).join(' '), [points, viewport]);
 }
 

@@ -27,21 +27,21 @@ export function createPhaseWindowEstimator(frames: number, maximumLag: number) {
 	const correlations = new Float64Array(offset * 2 + 1);
 	return function estimate(left: Float32Array, right: Float32Array, start: number): PhaseWindowEstimate | null {
 		let lm = 0, rm = 0;
-		for (let frame = 0; frame < frames; frame++) { lm += left[start + frame]!; rm += right[start + frame]!; }
+		for (let frame = 0; frame < frames; frame++) { lm += left[start + frame]; rm += right[start + frame]; }
 		lm /= frames; rm /= frames;
 		for (let frame = 0; frame < frames; frame++) {
-			lr[frame] = left[start + frame]! - lm;
-			rr[frame] = right[start + frame]! - rm;
-			lp[frame + 1] = lp[frame]! + lr[frame]! ** 2;
-			rp[frame + 1] = rp[frame]! + rr[frame]! ** 2;
+			lr[frame] = left[start + frame] - lm;
+			rr[frame] = right[start + frame] - rm;
+			lp[frame + 1] = lp[frame] + lr[frame] ** 2;
+			rp[frame + 1] = rp[frame] + rr[frame] ** 2;
 		}
-		if (Math.min(lp[frames]!, rp[frames]!) / frames < 1e-10) return null;
+		if (Math.min(lp[frames], rp[frames]) / frames < 1e-10) return null;
 		lr.fill(0, frames); rr.fill(0, frames);
 		li.fill(0); ri.fill(0);
 		fft(lr, li); fft(rr, ri);
 		for (let bin = 0; bin < size; bin++) {
-			const real = lr[bin]! * rr[bin]! + li[bin]! * ri[bin]!;
-			li[bin] = li[bin]! * rr[bin]! - lr[bin]! * ri[bin]!;
+			const real = lr[bin] * rr[bin] + li[bin] * ri[bin];
+			li[bin] = li[bin] * rr[bin] - lr[bin] * ri[bin];
 			lr[bin] = real;
 		}
 		fft(lr, li, true);
@@ -57,8 +57,8 @@ export function createPhaseWindowEstimator(frames: number, maximumLag: number) {
 		for (let lag = -limit + 1; lag < limit; lag++) {
 			if (Math.abs(lag - bestLag) <= 2) continue;
 			const index = lag + offset;
-			const value = correlations[index]!;
-			if (value >= correlations[index - 1]! && value >= correlations[index + 1]!) competing = Math.max(competing, value);
+			const value = correlations[index];
+			if (value >= correlations[index - 1] && value >= correlations[index + 1]) competing = Math.max(competing, value);
 		}
 		const reliable = Math.abs(bestLag) < limit && negative < best + .02 && competing < best - .03;
 		if (!reliable) return { lag: bestLag, confidence: clampNumber(best, 0, 1), reliable: false };
@@ -76,10 +76,10 @@ export function createPhaseWindowEstimator(frames: number, maximumLag: number) {
 	};
 
 	function correlation(lag: number): number {
-		const a = lag < 0 ? lp[frames]! - lp[-lag]! : lp[frames - lag]!;
-		const b = lag < 0 ? rp[frames + lag]! : rp[frames]! - rp[lag]!;
+		const a = lag < 0 ? lp[frames] - lp[-lag] : lp[frames - lag];
+		const b = lag < 0 ? rp[frames + lag] : rp[frames] - rp[lag];
 		const index = lag <= 0 ? -lag : size - lag;
-		return lr[index]! / Math.sqrt(Math.max(1e-30, a * b));
+		return lr[index] / Math.sqrt(Math.max(1e-30, a * b));
 	}
 
 	// Sinc interpolation resolves sub-sample offsets without the wideband
@@ -90,7 +90,7 @@ export function createPhaseWindowEstimator(frames: number, maximumLag: number) {
 			const distance = position - tap;
 			const argument = Math.PI * distance;
 			const weight = (argument === 0 ? 1 : Math.sin(argument) / argument) * (.5 + .5 * Math.cos(argument / 16));
-			sum += correlations[tap + offset]! * weight; weights += weight;
+			sum += correlations[tap + offset] * weight; weights += weight;
 		}
 		return sum / weights;
 	}

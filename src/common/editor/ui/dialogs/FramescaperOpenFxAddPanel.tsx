@@ -224,7 +224,7 @@ export function createFramescaperOpenFxFormState(
 	model: FramescaperOpenFxAuthoringModelNativeMedia,
 ): FramescaperOpenFxFormState {
 	if (model.plugins.length === 0) throw new Error('No enabled OpenFX plug-in is available.');
-	return stateForPlugin(model, model.plugins[0]!.pluginHandle);
+	return stateForPlugin(model, model.plugins[0].pluginHandle);
 }
 
 function stateForPlugin(
@@ -274,7 +274,7 @@ export function buildFramescaperOpenFxAuthoringRequestNativeMedia(
 		pluginHandle: plugin.pluginHandle,
 		context: state.context,
 		targetId: state.targetId,
-		inputs: targets[0]!.inputs,
+		inputs: targets[0].inputs,
 		parameters: Object.freeze(parameters),
 		customEncodings,
 	});

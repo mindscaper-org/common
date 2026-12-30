@@ -33,7 +33,7 @@ export function createProjectSoloGainResolverV21(
 		for (const strip of strips) if (strip.solo) solos.add(`mixer-node:${strip.id}`);
 	}
 	if (!solos.size) return () => true;
-	const keys = new Set<string>(['master']);
+	const keys = new Set(['master']);
 	for (const track of tracks) keys.add(`track:${track.id}`);
 	for (const strips of [graph.groups, graph.sends, graph.cues]) {
 		for (const strip of strips) keys.add(`mixer-node:${strip.id}`);

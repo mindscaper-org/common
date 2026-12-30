@@ -81,14 +81,14 @@ export async function withImageDevelopLinearFrameV1<Result>(value: unknown,
 			const inputBacking = Reflect.apply(BUFFER, source, []) as ArrayBuffer, offset = Number(Reflect.apply(OFFSET, source, []));
 			Reflect.apply(SET, new NativeBytes(backing), [new NativeBytes(inputBacking, offset, prepared.sourcePlan.byteLength)]);
 		} else {
-			for (let index = 0; index < pixels.length; index++) pixels[index] = source[index]! / 65_535;
+			for (let index = 0; index < pixels.length; index++) pixels[index] = source[index] / 65_535;
 		}
 		check();
 		for (const effect of prepared.effects) {
 			for (let start = 0; start < pixels.length; start += CHUNK_SAMPLES) {
 				check(); const end = Math.min(pixels.length, start + CHUNK_SAMPLES);
 				for (let offset = start; offset < end; offset += 4) for (const channel of [0, 1, 2] as const) {
-					const value = ROUND(linearGlobalDevelopChannelV1(effect, pixels[offset + channel]!, channel));
+					const value = ROUND(linearGlobalDevelopChannelV1(effect, pixels[offset + channel], channel));
 					if (!Number.isFinite(value)) throw new RangeError('Linear Develop result exceeds the finite Float32 range.');
 					pixels[offset + channel] = value;
 				}

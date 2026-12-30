@@ -23,8 +23,8 @@ export interface OperatingSystemCodecNativeHostAdapter {
 	runCanary(request: OperatingSystemCodecCanaryRequest, signal: AbortSignal): unknown | Promise<unknown>;
 }
 
-const SUPPORTED_TARGETS = new Set<string>(['win-x64', 'win-arm64', 'mac-arm64']);
-const IMPLEMENTATIONS = new Set<string>([
+const SUPPORTED_TARGETS = new Set(['win-x64', 'win-arm64', 'mac-arm64']);
+const IMPLEMENTATIONS = new Set([
 	'windows-media-foundation',
 	'apple-audiotoolbox-avfoundation',
 	'apple-avfoundation-videotoolbox',
@@ -46,7 +46,7 @@ const PASSED_FIELDS = [
 	'resultDigest',
 ] as const;
 const UNAVAILABLE_FIELDS = ['contractVersion', 'status', 'reason'] as const;
-const UNAVAILABLE_REASONS = new Set<string>([
+const UNAVAILABLE_REASONS = new Set([
 	'api-unavailable', 'tuple-unsupported', 'canary-refused',
 ]);
 

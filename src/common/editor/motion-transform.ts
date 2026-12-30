@@ -10,7 +10,7 @@ export const MOTION_IDENTITY_MATRIX: MotionMatrix4 = Object.freeze([1, 0, 0, 0, 
 export function multiplyMotionMatrices(left: MotionMatrix4, right: MotionMatrix4): MotionMatrix4 {
 	const result = new Array<number>(16).fill(0);
 	for (let column = 0; column < 4; column += 1) for (let row = 0; row < 4; row += 1) {
-		for (let index = 0; index < 4; index += 1) result[column * 4 + row]! += left[index * 4 + row]! * right[column * 4 + index]!;
+		for (let index = 0; index < 4; index += 1) result[column * 4 + row] += left[index * 4 + row] * right[column * 4 + index];
 	}
 	if (result.some((value) => !Number.isFinite(value))) throw new RangeError('Motion transform exceeds its finite range.');
 	return Object.freeze(result) as MotionMatrix4;
@@ -19,8 +19,8 @@ export function multiplyMotionMatrices(left: MotionMatrix4, right: MotionMatrix4
 export function motionTransformMatrix(transform: EvaluatedMotionState<MotionTransform>): MotionMatrix4 {
 	const [x, y, z] = transform.rotation.map((value) => value * Math.PI / 180);
 	const [sx, sy, sz] = transform.scale;
-	const cx = Math.cos(x!), cy = Math.cos(y!), cz = Math.cos(z!);
-	const rx = Math.sin(x!), ry = Math.sin(y!), rz = Math.sin(z!);
+	const cx = Math.cos(x), cy = Math.cos(y), cz = Math.cos(z);
+	const rx = Math.sin(x), ry = Math.sin(y), rz = Math.sin(z);
 	const matrix: MotionMatrix4 = [
 		cz * cy * sx, rz * cy * sx, -ry * sx, 0,
 		(cz * ry * rx - rz * cx) * sy, (rz * ry * rx + cz * cx) * sy, cy * rx * sy, 0,

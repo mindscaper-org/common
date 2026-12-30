@@ -185,7 +185,7 @@ async function portRequest(request: FramescaperOpenFxFrameExecutionRequestNative
 	});
 	// Copy all borrowed planes into one owned byte range before the first digest
 	// suspends the call. Per-plane digests can borrow slices of that private range.
-	const single = parts.length === 1 ? parts[0]! : null;
+	const single = parts.length === 1 ? parts[0] : null;
 	const bytes = single?.pixels.slice() ?? new Uint8Array(offset);
 	if (single === null) {
 		for (const { descriptor, pixels } of parts) bytes.set(pixels, descriptor.offset);
@@ -195,7 +195,7 @@ async function portRequest(request: FramescaperOpenFxFrameExecutionRequestNative
 		const plane = bytes.subarray(descriptor.offset, descriptor.offset + descriptor.byteLength);
 		inputs.push(Object.freeze({ ...descriptor, sha256: await digest(plane) }));
 	}
-	const streamSha256 = single === null ? await digest(bytes) : inputs[0]!.sha256;
+	const streamSha256 = single === null ? await digest(bytes) : inputs[0].sha256;
 	const inputBinding = bytes.byteLength === 0 ? null : Object.freeze({
 		dataPlaneVersion: 1, transport: 'message-port', streamId: streamSha256.slice(0, 40),
 		direction: 'host-to-helper', byteLength: bytes.byteLength, sha256: streamSha256,

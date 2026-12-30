@@ -130,7 +130,7 @@ export async function createLocalAssistanceSelectedVideoVisualFramePackV2(
 		...options, framesPerPack: request.timing.frames.length,
 	});
 	if (packs.length !== 1) throw new RangeError('Selected-video visual packing requires one exact pack.');
-	return packs[0]!;
+	return packs[0];
 }
 
 /** Emit ordered bounded visual packs without retaining all decoded long-media frames at once. */

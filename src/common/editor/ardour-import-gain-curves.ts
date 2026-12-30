@@ -40,7 +40,7 @@ export function composeArdourGainCurves(factors: readonly ArdourGainFactor[]): r
 	};
 	for (const [index, frame] of sorted.entries()) {
 		append(frame);
-		if (index + 1 < sorted.length) subdivide(frame, sorted[index + 1]!);
+		if (index + 1 < sorted.length) subdivide(frame, sorted[index + 1]);
 	}
 	return output;
 }
@@ -48,8 +48,8 @@ export function composeArdourGainCurves(factors: readonly ArdourGainFactor[]): r
 function evaluate(curve: ArdourGainFactor, frame: number): number {
 	if (!curve.points.length) return curve.gain;
 	let low = 0, high = curve.points.length;
-	while (low < high) { const middle = (low + high) >>> 1; if (curve.points[middle]!.frame <= frame) low = middle + 1; else high = middle; }
-	const left = curve.points[Math.max(0, low - 1)]!, right = curve.points[low];
+	while (low < high) { const middle = (low + high) >>> 1; if (curve.points[middle].frame <= frame) low = middle + 1; else high = middle; }
+	const left = curve.points[Math.max(0, low - 1)], right = curve.points[low];
 	return !right || frame <= left.frame || left.interpolation === 'hold' ? left.value
 		: left.value + (right.value - left.value) * (frame - left.frame) / (right.frame - left.frame);
 }

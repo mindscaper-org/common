@@ -88,8 +88,8 @@ export async function encodePixelFramePngV1(value: unknown, optionsValue: unknow
 		let cursor = writeChunk(output, 8, 'IHDR', header); header.fill(0);
 		cursor = writeChunk(output, cursor, 'sRGB', Uint8Array.of(0));
 		for (let index = 0; index < chunks.length; index++) {
-			checkSource(); cursor = writeChunk(output, cursor, 'IDAT', chunks[index]!);
-			chunks[index]!.fill(0);
+			checkSource(); cursor = writeChunk(output, cursor, 'IDAT', chunks[index]);
+			chunks[index].fill(0);
 			if (index + 1 < chunks.length) { await yieldTask(); checkSource(); }
 		}
 		cursor = writeChunk(output, cursor, 'IEND', new Uint8Array(0));
@@ -108,7 +108,7 @@ function writeChunk(output: Uint8Array, offset: number, type: string, data: Uint
 	for (let index = 0; index < 4; index++) output[offset + 4 + index] = type.charCodeAt(index);
 	output.set(data, offset + 8);
 	let crc = 0xffff_ffff;
-	for (let index = offset + 4; index < offset + 8 + data.length; index++) crc = (crc >>> 8) ^ CRC_TABLE[(crc ^ output[index]!) & 255]!;
+	for (let index = offset + 4; index < offset + 8 + data.length; index++) crc = (crc >>> 8) ^ CRC_TABLE[(crc ^ output[index]) & 255];
 	view.setUint32(offset + 8 + data.length, (crc ^ 0xffff_ffff) >>> 0);
 	return offset + 12 + data.length;
 }

@@ -73,7 +73,7 @@ export async function recoverLocalModelDownload<Value>(
 }
 
 function retryDelay(milliseconds: number, signal?: AbortSignal): Promise<void> {
-	return raceAbortableRead(() => new Promise<void>(resolve => {
+	return raceAbortableRead(() => new Promise(resolve => {
 		const abort = (): void => { clearTimeout(timer); };
 		const timer = setTimeout(() => {
 			signal?.removeEventListener('abort', abort);

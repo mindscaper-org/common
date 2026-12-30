@@ -34,7 +34,7 @@ const sum = (a: MotionVector2, b: MotionVector2): MotionVector2 => [a[0] + b[0],
 const difference = (a: MotionVector2, b: MotionVector2): MotionVector2 => [a[0] - b[0], a[1] - b[1]];
 const middle = (a: MotionVector2, b: MotionVector2): MotionVector2 => [a[0] / 2 + b[0] / 2, a[1] / 2 + b[1] / 2];
 function split(path: MotionPath, index: number): MotionPath {
-	const next = (index + 1) % path.vertices.length, a = path.vertices[index]!, b = path.vertices[next]!;
+	const next = (index + 1) % path.vertices.length, a = path.vertices[index], b = path.vertices[next];
 	const first = middle(a.point, sum(a.point, a.outTangent)), second = middle(sum(a.point, a.outTangent), sum(b.point, b.inTangent)), third = middle(sum(b.point, b.inTangent), b.point);
 	const left = middle(first, second), right = middle(second, third), point = middle(left, right);
 	const vertices = path.vertices.map((vertex, offset) => offset === index ? { ...vertex, outTangent: difference(first, a.point) } : offset === next ? { ...vertex, inTangent: difference(third, b.point) } : vertex);

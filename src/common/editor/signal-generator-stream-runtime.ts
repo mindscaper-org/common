@@ -33,7 +33,7 @@ export function createSignalGeneratorStreamRuntime(buildPeaks = createWaveformPe
 						if (frames === 0) peaks = buildPeaks(renderer);
 						peaks?.append(channels);
 					} catch { peaks = null; }
-					frames += channels[0]!.length;
+					frames += channels[0].length;
 				}
 				return { type: 'result' as const, requestId, result: { channels } };
 			}

@@ -23,7 +23,7 @@ export function projectBinLoopRanges(
 			const first = Math.min(period.length - 1, Math.floor(from * period.length / loop.periodFrames));
 			const last = Math.min(period.length, Math.max(first + 1, Math.ceil(to * period.length / loop.periodFrames)));
 			for (let index = first; index < last; index += 1) {
-				const range = period[index]!;
+				const range = period[index];
 				minimum = Math.min(minimum, range.minimum);
 				maximum = Math.max(maximum, range.maximum);
 			}

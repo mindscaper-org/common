@@ -40,7 +40,7 @@ export const AUDACITY_MIDI_FENCE = Object.freeze({
 	roadmapMilestone: '8B',
 });
 
-const midiActionIdSet = new Set<string>(midiActionIds);
+const midiActionIdSet = new Set(midiActionIds);
 
 const plannedActionMilestones: Readonly<Record<string, string>> = Object.freeze({
 	insert: '3',

@@ -47,7 +47,7 @@ type ActionDefinition = Readonly<{
 	origin: string;
 }>;
 
-const definitions = new Map<string, ActionDefinition>(
+const definitions = new Map(
 	AUDACITY_ACTION_DEFINITIONS.map((definition: ActionDefinition) => [definition.id, definition]),
 );
 

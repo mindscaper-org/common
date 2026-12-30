@@ -123,7 +123,7 @@ function TranscriptEditingSurface({ controller, snapshot, copy, locale, fileServ
 		const backward = request.direction === 'backward';
 		let target: TranscriptEditingWord | undefined;
 		for (let offset = 0; offset < words.length; offset += 1) {
-			const word = words[backward ? words.length - 1 - offset : offset]!;
+			const word = words[backward ? words.length - 1 - offset : offset];
 			if (word.trackId !== request.trackId) continue;
 			target = word;
 			if (backward ? word.endFrame <= request.frame : word.startFrame >= request.frame) break;
@@ -166,7 +166,7 @@ function TranscriptEditingSurface({ controller, snapshot, copy, locale, fileServ
 		setRemoving(true);
 		void controller.actions.transcript.remove(document.projectId, current.revision, chosen.map(word => word.id))
 			.then(() => {
-				pendingCaret.current = { frame: transcriptTextSelection(chosen)!.startFrame, trackId: chosen[0]!.trackId, direction };
+				pendingCaret.current = { frame: transcriptTextSelection(chosen)!.startFrame, trackId: chosen[0].trackId, direction };
 				root.current?.ownerDocument.getSelection()?.removeAllRanges(); setRefresh(value => value + 1);
 			})
 			.catch((cause: unknown) => setError(feedbackFailure(cause))).finally(() => setRemoving(false));
@@ -244,7 +244,7 @@ const TranscriptPassage = memo(function TranscriptPassage({ words, selected }: {
 	readonly words: readonly TranscriptEditingWord[];
 	readonly selected: ReadonlySet<string>;
 }) {
-	const trackName = words[0]!.trackName;
+	const trackName = words[0].trackName;
 	return <p role="group" aria-label={trackName}>
 		<span className="kw-audio-editor__transcript-track" contentEditable={false}>{trackName}</span>
 		{words.map(word => <span key={word.id}><span data-transcript-word={word.id}

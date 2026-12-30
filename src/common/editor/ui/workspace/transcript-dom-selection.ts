@@ -45,7 +45,7 @@ export function selectedTranscriptWords(root: HTMLElement, words: readonly Trans
 			if (index !== undefined) indices.push(index);
 		}
 		indices.sort(compareNumbersAscending);
-		return indices.map(index => words[index]!);
+		return indices.map(index => words[index]);
 	}
 	return words.filter(word => ids.has(word.id));
 }
@@ -72,7 +72,7 @@ export function transcriptCaretWord(root: HTMLElement, words: readonly Transcrip
 	const content = root.ownerDocument.createRange();
 	const backward = direction === 'backward';
 	for (let offset = 0; offset < spans.length; offset += 1) {
-		const candidate = spans[backward ? spans.length - 1 - offset : offset]!;
+		const candidate = spans[backward ? spans.length - 1 - offset : offset];
 		content.selectNodeContents(candidate);
 		const position = content.comparePoint(anchor, selection.anchorOffset);
 		if (position === (backward ? 1 : -1)) return words[wordPosition(words, candidate, positions)] ?? null;
@@ -82,7 +82,7 @@ export function transcriptCaretWord(root: HTMLElement, words: readonly Transcrip
 
 export function findTranscriptWordElement(root: HTMLElement, id: string): HTMLElement | null {
 	const escape = root.ownerDocument.defaultView?.CSS?.escape;
-	if (escape) return root.querySelector<HTMLElement>(`[data-transcript-word="${escape(id)}"]`);
+	if (escape) return root.querySelector(`[data-transcript-word="${escape(id)}"]`);
 	for (const element of root.querySelectorAll<HTMLElement>(WORD_SELECTOR)) {
 		if (element.dataset.transcriptWord === id) return element;
 	}

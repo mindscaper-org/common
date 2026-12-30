@@ -127,7 +127,7 @@ export function FreesoundPanelContainer({
 		...copy,
 		...attributionCopy,
 	}), [copy, attributionCopy]);
-	const [state, setState] = useState<FreesoundPanelState>(INITIAL_STATE);
+	const [state, setState] = useState(INITIAL_STATE);
 	const [importError, setImportError] = useState<string | null>(null);
 	const [pendingSoundId, setPendingSoundId] = useState<number | null>(null);
 	const pendingImport = useRef<AbortController | null>(null);

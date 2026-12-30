@@ -2,7 +2,7 @@
 import { localeLanguage, normalizeBcp47Locale } from '../i18n/locale.js';
 import { TRANSLATION_CATALOG_LOCALES } from '../i18n/translations/index.js';
 
-const languages = new Set<string>(['en', 'de', ...TRANSLATION_CATALOG_LOCALES]);
+const languages = new Set(['en', 'de', ...TRANSLATION_CATALOG_LOCALES]);
 
 /** A language selects committed copy; it confers no bridge or file authority. */
 export function assertMotionLinkLocale(value: unknown): string {

@@ -145,7 +145,7 @@ function smallSilentLoopBody(engine: EngineRuntimeHost, context: AudioContext,
 	const buffer = context.createBuffer(prepared.channels.length, frames, prepared.sampleRate);
 	const first = Math.round(engine.loop.startFrame / Math.max(1, prepared.durationFrames) * prepared.frameCount);
 	for (let channel = 0; channel < prepared.channels.length; channel++) {
-		buffer.getChannelData(channel).set(prepared.channels[channel]!.subarray(first, first + frames));
+		buffer.getChannelData(channel).set(prepared.channels[channel].subarray(first, first + frames));
 	}
 	return buffer;
 }

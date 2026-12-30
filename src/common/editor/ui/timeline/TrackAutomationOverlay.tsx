@@ -540,8 +540,8 @@ export function TrackAutomationOverlay({
 		const points = resolvedPoints(value);
 		const index = points.findIndex((point) => point.id === pointId);
 		if (index < 0) return requested;
-		const minimum = index > 0 ? points[index - 1]!.frame + 1 : 0;
-		const maximum = index < points.length - 1 ? points[index + 1]!.frame - 1 : Number.MAX_SAFE_INTEGER;
+		const minimum = index > 0 ? points[index - 1].frame + 1 : 0;
+		const maximum = index < points.length - 1 ? points[index + 1].frame - 1 : Number.MAX_SAFE_INTEGER;
 		return clampNumber(requested, minimum, maximum);
 	}
 }

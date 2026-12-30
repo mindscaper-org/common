@@ -69,7 +69,7 @@ export async function inspectLegacyAudioImportFormat(file: Blob, options: Readon
 		return !desktop && size > 0 && offset + size <= file.size ? 'amr' : null;
 	}
 	if (first[0] === 0x0b && first[1] === 0x77 && first.length >= 7) {
-		const bitstreamVersion = first[5]! >>> 3;
+		const bitstreamVersion = first[5] >>> 3;
 		if (bitstreamVersion >= 11 && bitstreamVersion <= 16) return inspectEac3Frame(first, file.size) ? 'eac3' : null;
 		const ac3 = readAc3Syncframe(first);
 		return !desktop && ac3 && ac3.byteLength <= file.size ? 'ac3' : null;
@@ -91,7 +91,7 @@ export async function inspectLegacyAudioImportFormat(file: Blob, options: Readon
 	if (!start) return null;
 	if (isMusepackHeader(start.bytes)) return 'musepack';
 	if (start.bytes.length >= 6 && ascii(start.bytes, 0, 4) === 'MAC ') {
-		const version = start.bytes[4]! | start.bytes[5]! << 8;
+		const version = start.bytes[4] | start.bytes[5] << 8;
 		return version >= 3800 && version <= 3990 ? 'ape' : null;
 	}
 	const frame = inspectMpegHeader(start.bytes);
@@ -110,9 +110,9 @@ export async function inspectLegacyAudioImportFormat(file: Blob, options: Readon
 }
 
 function inspectEac3Frame(bytes: Uint8Array, fileBytes: number): boolean {
-	const streamType = bytes[2]! >>> 6;
-	const byteLength = 2 * ((((bytes[2]! & 7) << 8) | bytes[3]!) + 1);
-	return streamType < 3 && (bytes[4]! >>> 4) !== 15 && byteLength >= 7 && byteLength <= fileBytes;
+	const streamType = bytes[2] >>> 6;
+	const byteLength = 2 * ((((bytes[2] & 7) << 8) | bytes[3]) + 1);
+	return streamType < 3 && (bytes[4] >>> 4) !== 15 && byteLength >= 7 && byteLength <= fileBytes;
 }
 
 async function provesDtsCore(file: Blob, littleEndian: boolean, signal?: AbortSignal): Promise<boolean> {
@@ -131,22 +131,22 @@ async function provesDtsCore(file: Blob, littleEndian: boolean, signal?: AbortSi
 }
 
 function inspectMpegHeader(bytes: Uint8Array): FrameHeader | null {
-	if (bytes.length < 4 || bytes[0] !== 0xff || (bytes[1]! & 0xe0) !== 0xe0) return null;
-	const layer = bytes[1]! >> 1 & 3;
+	if (bytes.length < 4 || bytes[0] !== 0xff || (bytes[1] & 0xe0) !== 0xe0) return null;
+	const layer = bytes[1] >> 1 & 3;
 	if (layer === 0) {
-		if (bytes.length < 7 || (bytes[1]! & 0xf6) !== 0xf0 || bytes[2]! >> 6 !== 1 || (bytes[2]! >> 2 & 15) > 12) return null;
-		const frameBytes = ((bytes[3]! & 3) << 11) + (bytes[4]! << 3) + (bytes[5]! >> 5);
-		return frameBytes > (bytes[1]! & 1 ? 7 : 9) ? { format: 'aac', byteLength: frameBytes, identity: 0 } : null;
+		if (bytes.length < 7 || (bytes[1] & 0xf6) !== 0xf0 || bytes[2] >> 6 !== 1 || (bytes[2] >> 2 & 15) > 12) return null;
+		const frameBytes = ((bytes[3] & 3) << 11) + (bytes[4] << 3) + (bytes[5] >> 5);
+		return frameBytes > (bytes[1] & 1 ? 7 : 9) ? { format: 'aac', byteLength: frameBytes, identity: 0 } : null;
 	}
-	const version = bytes[1]! >> 3 & 3, bitrateIndex = bytes[2]! >> 4, rateIndex = bytes[2]! >> 2 & 3;
-	if (version === 1 || rateIndex === 3 || bitrateIndex === 0 || bitrateIndex === 15 || (bytes[3]! & 3) === 2
+	const version = bytes[1] >> 3 & 3, bitrateIndex = bytes[2] >> 4, rateIndex = bytes[2] >> 2 & 3;
+	if (version === 1 || rateIndex === 3 || bitrateIndex === 0 || bitrateIndex === 15 || (bytes[3] & 3) === 2
 		|| version === 3 && layer !== 3) return null;
-	const rate = MPEG_RATES[rateIndex]! / (version === 3 ? 1 : version === 2 ? 2 : 4);
+	const rate = MPEG_RATES[rateIndex] / (version === 3 ? 1 : version === 2 ? 2 : 4);
 	const bitrates = layer === 3 ? version === 3 ? MPEG_LAYER_I_BITRATES : MPEG_LOW_LAYER_I_BITRATES : MPEG_LOW_LAYER_II_III_BITRATES;
 	const coefficient = layer === 3 ? 12_000 : layer === 2 ? 144_000 : 72_000;
-	const bytesWithoutPadding = Math.floor(coefficient * bitrates[bitrateIndex]! / rate);
-	const byteLength = (bytesWithoutPadding + (bytes[2]! >> 1 & 1)) * (layer === 3 ? 4 : 1);
-	const identity = (version << 5) | (layer << 3) | (rateIndex << 1) | Number(bytes[3]! >> 6 === 3);
+	const bytesWithoutPadding = Math.floor(coefficient * bitrates[bitrateIndex] / rate);
+	const byteLength = (bytesWithoutPadding + (bytes[2] >> 1 & 1)) * (layer === 3 ? 4 : 1);
+	const identity = (version << 5) | (layer << 3) | (rateIndex << 1) | Number(bytes[3] >> 6 === 3);
 	return { format: 'mpeg-audio', byteLength, identity };
 }
 

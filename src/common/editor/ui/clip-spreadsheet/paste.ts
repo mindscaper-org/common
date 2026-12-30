@@ -44,7 +44,7 @@ export function planClipSpreadsheetPaste(
 	let bottom = selected.top;
 	let right = selected.left;
 	forEachSpreadsheetPasteCell(matrix, selected, rowCount, columnCount, (row, columnIndex, value) => {
-		const column = CLIP_SPREADSHEET_COLUMNS[columnIndex]!.id;
+		const column = CLIP_SPREADSHEET_COLUMNS[columnIndex].id;
 		const clip = rows[row];
 		if (clip) edits.push({ clipId: clip.id, column, value });
 		else {

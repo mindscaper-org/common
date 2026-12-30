@@ -37,7 +37,7 @@ export function resolveRenderTimelineRanges(fromFrame: number, toFrame: number, 
 			|| startFrame < previousEnd || endFrame <= startFrame || endFrame > toFrame) throw new RangeError('Joined render intervals must be ordered and inside the render range.');
 		ranges.push({ startFrame, endFrame }); frameCount += endFrame - startFrame; previousEnd = endFrame;
 	}
-	if (ranges[0]!.startFrame !== fromFrame || previousEnd !== toFrame || !Number.isSafeInteger(frameCount)) throw new RangeError('Joined render intervals must retain the enclosing endpoints.');
+	if (ranges[0].startFrame !== fromFrame || previousEnd !== toFrame || !Number.isSafeInteger(frameCount)) throw new RangeError('Joined render intervals must retain the enclosing endpoints.');
 	return { ranges, frameCount };
 }
 

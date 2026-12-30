@@ -11,12 +11,12 @@ const motionLinks = new Set(MOTION_LINK_SPECS.map(file => `tests/browser/${file}
 /** Ordinary specs have one execution owner. Dedicated links and native checks run in Shared. */
 export function distributeQualityPlan(plan: RepositoryModulePlan, policy: ModulePolicy, inventory: readonly ModuleTestSuite[]): Map<string, RepositoryModulePlan> {
 	const rows = new Map([...PRODUCT_IDS, 'shared'].map(id => [id, {
-		nodeTests: [] as string[], browserTests: [] as string[], sites: new Set<string>(id === 'shared' ? [] : [id]),
+		nodeTests: [] as string[], browserTests: [] as string[], sites: new Set(id === 'shared' ? [] : [id]),
 	}]));
 	const files = new Map(inventory.flatMap(suite => suite.files.map(file => [file, suite] as const)));
 	for (const file of plan.nodeTests) {
 		const products = files.get(file)?.modules.filter(id => PRODUCT_IDS.includes(id)) ?? [];
-		rows.get(products.length === 1 ? products[0]! : 'shared')!.nodeTests.push(file);
+		rows.get(products.length === 1 ? products[0] : 'shared')!.nodeTests.push(file);
 	}
 	for (const file of plan.browserTests) {
 		if (motionLinks.has(file)) continue;

@@ -254,10 +254,10 @@ function controlPath(source: RoutingLayoutNode, destination: RoutingLayoutNode):
 
 function predecessorMedian(predecessors: readonly string[] | undefined, order: ReadonlyMap<string, number>): number {
 	if (!predecessors?.length) return Number.MAX_SAFE_INTEGER;
-	if (predecessors.length === 1) return order.get(predecessors[0]!) ?? 0;
+	if (predecessors.length === 1) return order.get(predecessors[0]) ?? 0;
 	const values = predecessors.map(key => order.get(key) ?? 0).sort(compareNumbersAscending);
 	const middle = Math.floor(values.length / 2);
-	return values.length % 2 === 0 ? (values[middle - 1]! + values[middle]!) / 2 : values[middle]!;
+	return values.length % 2 === 0 ? (values[middle - 1] + values[middle]) / 2 : values[middle];
 }
 
 function outputDetail(role: string, text: Readonly<{ main: string; controlRoom: string; auxiliary: string; outputDescription: string }>): string {

@@ -50,8 +50,8 @@ export function prepareLinearGraphicOverlayV1(placementValue: unknown, graphicVa
 		height: source.height - 2 * placement.marginPixels, allowUpscale: true }, capturedLimits);
 	const [vertical, horizontal] = placement.anchor.split('-'), graphicWidth = fitted.target.width, graphicHeight = fitted.target.height;
 	const prepared = Object.freeze({ descriptor: source, sampleCount: output.sampleCount, byteLength: output.byteLength,
-		graphicWidth, graphicHeight, originX: position(horizontal!, source.width, graphicWidth, placement.marginPixels),
-		originY: position(vertical!, source.height, graphicHeight, placement.marginPixels) });
+		graphicWidth, graphicHeight, originX: position(horizontal, source.width, graphicWidth, placement.marginPixels),
+		originY: position(vertical, source.height, graphicHeight, placement.marginPixels) });
 	PLANS.set(prepared, Object.freeze({ source, graphic: graphic.descriptor, opacity: placement.opacity,
 		mapping: linearOutputMappingV1(graphic.descriptor.width, graphic.descriptor.height, graphicWidth, graphicHeight) }));
 	return prepared;
@@ -76,7 +76,7 @@ export async function writeLinearGraphicOverlayV1(plan: PreparedLinearGraphicOve
 	check();
 	for (let pixel = 0; pixel < plan.sampleCount / 4; pixel++) {
 		const offset = pixel * 4;
-		writeLinearKernelPixelV1(planes.target, offset, planes.source[offset]!, planes.source[offset + 1]!, planes.source[offset + 2]!, planes.source[offset + 3]!);
+		writeLinearKernelPixelV1(planes.target, offset, planes.source[offset], planes.source[offset + 1], planes.source[offset + 2], planes.source[offset + 3]);
 		if (budget.visit()) await budget.yield();
 	}
 	if (state.opacity !== 0) for (let pixel = 0; pixel < plan.graphicWidth * plan.graphicHeight; pixel++) {
@@ -86,11 +86,11 @@ export async function writeLinearGraphicOverlayV1(plan: PreparedLinearGraphicOve
 			const foregroundAlpha = sample.alpha * state.opacity;
 			if (foregroundAlpha !== 0) {
 				const offset = ((plan.originY + y) * state.source.width + plan.originX + x) * 4;
-				const backgroundAlpha = planes.source[offset + 3]!, remainder = backgroundAlpha * (1 - foregroundAlpha);
+				const backgroundAlpha = planes.source[offset + 3], remainder = backgroundAlpha * (1 - foregroundAlpha);
 				const alpha = clampNumber(foregroundAlpha + remainder, 0, 1);
-				const red = (sample.red * foregroundAlpha + planes.source[offset]! * remainder) / alpha;
-				const green = (sample.green * foregroundAlpha + planes.source[offset + 1]! * remainder) / alpha;
-				const blue = (sample.blue * foregroundAlpha + planes.source[offset + 2]! * remainder) / alpha;
+				const red = (sample.red * foregroundAlpha + planes.source[offset] * remainder) / alpha;
+				const green = (sample.green * foregroundAlpha + planes.source[offset + 1] * remainder) / alpha;
+				const blue = (sample.blue * foregroundAlpha + planes.source[offset + 2] * remainder) / alpha;
 				writeLinearKernelPixelV1(planes.target, offset, red, green, blue, alpha);
 			}
 		}

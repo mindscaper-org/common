@@ -49,7 +49,7 @@ type AifcEncoding = Pick<AiffCommLayout, 'sampleFormat' | 'littleEndian'> & { re
 
 function readAifcEncoding(bytes: Uint8Array, bitDepth: number): AifcEncoding {
 	const compression = String.fromCharCode(...bytes.subarray(18, 22));
-	const nameLength = bytes[22]!;
+	const nameLength = bytes[22];
 	if (23 + nameLength + (1 + nameLength) % 2 !== bytes.byteLength) {
 		throw new Error('The AIFF-C compression name does not fit its COMM chunk.');
 	}

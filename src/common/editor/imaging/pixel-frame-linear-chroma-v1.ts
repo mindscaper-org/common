@@ -21,9 +21,9 @@ function hue(red: number, green: number, blue: number, maximum: number, chroma: 
 }
 function band(params: Readonly<Record<string, number>>, position: number, suffix = ''): number {
 	let left = 0;
-	while (left < 7 && position >= CENTERS[left + 1]!) left++;
-	const a = params[`${COLORS[left]!}${suffix}`]!, b = params[`${COLORS[(left + 1) % 8]!}${suffix}`]!;
-	return a + (b - a) * ((position - CENTERS[left]!) / (CENTERS[left + 1]! - CENTERS[left]!));
+	while (left < 7 && position >= CENTERS[left + 1]) left++;
+	const a = params[`${COLORS[left]}${suffix}`], b = params[`${COLORS[(left + 1) % 8]}${suffix}`];
+	return a + (b - a) * ((position - CENTERS[left]) / (CENTERS[left + 1] - CENTERS[left]));
 }
 
 /** Admitted, owned numbers only. Coordinates are extended encoded sRGB, never

@@ -10,7 +10,7 @@ export function pastedAudioEffectRack(value: unknown, trackMap: Readonly<Record<
 		if (!effect || !field) return candidate;
 		const settings = record(effect[field]), control = settings?.controlTrackId;
 		if (typeof control !== 'string' || !control) return candidate;
-		const mapped = Object.hasOwn(trackMap, control) ? trackMap[control]! : control;
+		const mapped = Object.hasOwn(trackMap, control) ? trackMap[control] : control;
 		if (trackIds.has(mapped)) return mapped === control ? candidate : { ...effect, [field]: { ...settings, controlTrackId: mapped } };
 		return { ...effect, enabled: false, [field]: { ...settings, controlTrackId: field === 'context' ? null : '' } };
 	}) };

@@ -258,13 +258,13 @@ export function prepareFrequencyWaveformProjection(
 		for (const band of ['low', 'mid', 'high'] as const) {
 			for (let channelIndex = 0; channelIndex < sourceBands[band].length; channelIndex += 1) {
 				const range = level
-					? aggregateBandRange(level.bands[band][channelIndex]!, bounds)
-					: aggregateWindowBandRange(window!.bands[band][channelIndex]!, bounds);
-				const output = bandChannels[band][channelIndex]!;
+					? aggregateBandRange(level.bands[band][channelIndex], bounds)
+					: aggregateWindowBandRange(window!.bands[band][channelIndex], bounds);
+				const output = bandChannels[band][channelIndex];
 				let minimum = Math.min(range.minimum * signedScale, range.maximum * signedScale);
 				let maximum = Math.max(range.minimum * signedScale, range.maximum * signedScale);
-				if (column > 0 && output.minimum[column - 1]! > maximum) maximum = output.minimum[column - 1]!;
-				if (column > 0 && output.maximum[column - 1]! < minimum) minimum = output.maximum[column - 1]!;
+				if (column > 0 && output.minimum[column - 1] > maximum) maximum = output.minimum[column - 1];
+				if (column > 0 && output.maximum[column - 1] < minimum) minimum = output.maximum[column - 1];
 				output.minimum[column] = minimum;
 				output.maximum[column] = maximum;
 			}

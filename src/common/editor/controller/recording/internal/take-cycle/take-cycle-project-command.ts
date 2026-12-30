@@ -59,7 +59,7 @@ export function projectCommand(
 	const takes = operation.plan.passes.map((pass, index) => ({
 		id: pass.takeId,
 		laneId: pass.laneId,
-		sourceId: sources[index]!.publication.mediaId,
+		sourceId: sources[index].publication.mediaId,
 		startSample: pass.timelineStartSample,
 		endSample: pass.timelineEndSample,
 		sourceStartSample: 0,
@@ -89,7 +89,7 @@ export function projectCommand(
 			type: 'take-comp/group-update', groupId: existing.id, group: commandObject(group),
 		};
 	} else {
-		const first = takes[0]!;
+		const first = takes[0];
 		group = {
 			id: operation.plan.groupId,
 			sequenceId: target.sequenceId,

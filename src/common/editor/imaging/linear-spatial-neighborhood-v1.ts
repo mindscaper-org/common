@@ -17,10 +17,10 @@ export function linearSpatialMeanV1(source: Float32Array<ArrayBuffer>, width: nu
 	bins: readonly number[], channel: -1 | 0 | 1 | 2): number {
 	const radius = Math.floor(bins.length / 2); let sum = 0, weight = 0;
 	for (let dy = -radius; dy <= radius; dy++) for (let dx = -radius; dx <= radius; dx++) {
-		const offset = linearSpatialOffsetV1(width, height, x + dx, y + dy), alpha = source[offset + 3]!;
+		const offset = linearSpatialOffsetV1(width, height, x + dx, y + dy), alpha = source[offset + 3];
 		if (alpha === 0) continue;
-		const w = alpha * bins[dx + radius]! * bins[dy + radius]!;
-		const sample = channel === -1 ? linearSpatialLumaV1(encoded(source[offset]!), encoded(source[offset + 1]!), encoded(source[offset + 2]!)) : encoded(source[offset + channel]!);
+		const w = alpha * bins[dx + radius] * bins[dy + radius];
+		const sample = channel === -1 ? linearSpatialLumaV1(encoded(source[offset]), encoded(source[offset + 1]), encoded(source[offset + 2])) : encoded(source[offset + channel]);
 		weight += w; sum += w * sample;
 	}
 	return sum / weight;
@@ -29,8 +29,8 @@ export function linearSpatialMeanV1(source: Float32Array<ArrayBuffer>, width: nu
 export function linearSpatialDarkV1(source: Float32Array<ArrayBuffer>, width: number, height: number, x: number, y: number): number {
 	let dark = 1;
 	for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-		const offset = linearSpatialOffsetV1(width, height, x + dx, y + dy), alpha = source[offset + 3]!;
-		const low = Math.min(encoded(source[offset]!), encoded(source[offset + 1]!), encoded(source[offset + 2]!));
+		const offset = linearSpatialOffsetV1(width, height, x + dx, y + dy), alpha = source[offset + 3];
+		const low = Math.min(encoded(source[offset]), encoded(source[offset + 1]), encoded(source[offset + 2]));
 		dark = Math.min(dark, low * alpha + 1 - alpha);
 	}
 	return linearSpatialUnitV1(dark);
@@ -40,11 +40,11 @@ export function writeLinearSpatialSharpenMeanV1(source: Float32Array<ArrayBuffer
 	mean: { red: number; green: number; blue: number }): void {
 	let red = 0, green = 0, blue = 0, weight = 0;
 	for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-		const offset = linearSpatialOffsetV1(width, height, x + dx, y + dy), alpha = source[offset + 3]!;
+		const offset = linearSpatialOffsetV1(width, height, x + dx, y + dy), alpha = source[offset + 3];
 		if (alpha === 0) continue;
-		const w = alpha * LINEAR_BINOMIAL3_V1[dx + 1]! * LINEAR_BINOMIAL3_V1[dy + 1]!;
+		const w = alpha * LINEAR_BINOMIAL3_V1[dx + 1] * LINEAR_BINOMIAL3_V1[dy + 1];
 		weight += w;
-		red += w * encoded(source[offset]!); green += w * encoded(source[offset + 1]!); blue += w * encoded(source[offset + 2]!);
+		red += w * encoded(source[offset]); green += w * encoded(source[offset + 1]); blue += w * encoded(source[offset + 2]);
 	}
 	mean.red = red / weight; mean.green = green / weight; mean.blue = blue / weight;
 }

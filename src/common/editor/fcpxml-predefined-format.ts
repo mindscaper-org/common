@@ -21,7 +21,7 @@ export function fcpxmlPredefinedFormat(name: string | undefined): FcpxmlPredefin
 	const match = /^FFVideoFormat(?:DV)?(?:(720|1080)|(\d+)x(\d+))([pi])(\d+)(?:_16x9)?$/u.exec(name ?? '');
 	if (!match) return undefined;
 	const [, shortHeight, codedWidth, codedHeight, scan, code] = match;
-	const frameCode = scan === 'p' ? code! : code === '50' ? '25' : code === '5994' ? '2997' : '';
+	const frameCode = scan === 'p' ? code : code === '50' ? '25' : code === '5994' ? '2997' : '';
 	const rate = PROGRESSIVE_RATES.get(frameCode);
 	if (!rate) return undefined;
 	const width = shortHeight === '720' ? 1280 : shortHeight === '1080' ? 1920 : Number(codedWidth);

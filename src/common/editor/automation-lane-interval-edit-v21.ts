@@ -124,7 +124,7 @@ export function splitAutomationLaneAtFrameV21(
 	const curve = editableCurve(lane);
 	const existing = curve.points.find((point) => compareFractions(point.position, position) === 0);
 	if (existing) throw new RangeError('An automation point already exists at the requested position.');
-	if (compareFractions(position, curve.points[0]!.position) <= 0
+	if (compareFractions(position, curve.points[0].position) <= 0
 		|| compareFractions(position, curve.points.at(-1)!.position) >= 0) {
 		throw new RangeError('An automation curve split must fall strictly between authored points.');
 	}
@@ -155,7 +155,7 @@ function curvePrefixAt(
 	sampleRate: number,
 	options: AutomationLaneFrameOptionsV21,
 ): EditableCurve {
-	const first = curve.points[0]!;
+	const first = curve.points[0];
 	const last = curve.points.at(-1)!;
 	if (compareFractions(position, first.position) < 0) {
 		return { points: [{ id, position, value: first.value }], segments: [] };
@@ -187,7 +187,7 @@ function curveSuffixAt(
 	sampleRate: number,
 	options: AutomationLaneFrameOptionsV21,
 ): EditableCurve {
-	const first = curve.points[0]!;
+	const first = curve.points[0];
 	const last = curve.points.at(-1)!;
 	if (compareFractions(position, first.position) < 0) return {
 		points: [{ id, position, value: first.value }, ...curve.points],
@@ -216,7 +216,7 @@ function joinInsertedInterval(
 	mint: (tag: string) => string,
 ): EditableCurve {
 	const left = [...prefix.points];
-	if (left.at(-1)!.id === suffix.points[0]!.id) {
+	if (left.at(-1)!.id === suffix.points[0].id) {
 		left[left.length - 1] = {
 			...left.at(-1)!, id: mint('insert-left'),
 		};
@@ -236,7 +236,7 @@ function joinDeletedInterval(
 	shoulder: () => EditableCurve | null,
 ): EditableCurve {
 	const leftBoundary = prefix.points.at(-1)!;
-	const rightBoundary = suffix.points[0]!;
+	const rightBoundary = suffix.points[0];
 	if (compareFractions(rightBoundary.position, position) !== 0) {
 		throw new RangeError('Automation ripple-delete produced a noncanonical splice position.');
 	}
@@ -306,9 +306,9 @@ function splitShape(
 	position: ExactInterpolationFraction,
 	boundaryValue: number,
 ): SplitShape {
-	const start = curve.points[index]!;
-	const end = curve.points[index + 1]!;
-	const shape = curve.segments[index]!;
+	const start = curve.points[index];
+	const end = curve.points[index + 1];
+	const shape = curve.segments[index];
 	if (shape.kind === 'hold' || shape.kind === 'linear') {
 		return { left: shape, right: shape };
 	}
@@ -447,14 +447,14 @@ function valueAtBoundary(
 	// against this compact evaluator so no sampled approximation can enter state.
 	const curve = editableCurve(lane);
 	const position = positionAtFrame(lane, frame, sampleRate, options);
-	const first = curve.points[0]!;
+	const first = curve.points[0];
 	const last = curve.points.at(-1)!;
 	if (compareFractions(position, first.position) <= 0) return first.value;
 	if (compareFractions(position, last.position) >= 0) return last.value;
 	const index = segmentIndexAt(curve, position);
-	const start = curve.points[index]!;
-	const end = curve.points[index + 1]!;
-	const shape = curve.segments[index]!;
+	const start = curve.points[index];
+	const end = curve.points[index + 1];
+	const shape = curve.segments[index];
 	if (shape.kind === 'hold') return start.value;
 	const amount = normalizedAmount(start.position, end.position, position);
 	if (shape.kind === 'linear') return stableInterpolate(start.value, end.value, amount);

@@ -159,7 +159,7 @@ function soleVideoSource(workflow: AssistanceWorkflowV1) {
 	if (sources.length !== 1) {
 		throw new TypeError('A reusable Framescaper derivative requires one exact video source.');
 	}
-	return sources[0]!;
+	return sources[0];
 }
 
 function encode(value: unknown): Uint8Array { return UTF8.encode(JSON.stringify(value)); }

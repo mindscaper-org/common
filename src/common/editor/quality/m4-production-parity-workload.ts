@@ -271,18 +271,18 @@ export function createM4ProductionParityAudioFixture(): M4ProductionParityAudioF
 	const input = Array.from({ length: CHANNEL_COUNT }, () => new Float32Array(FRAME_COUNT));
 	for (let frame = 0; frame < FRAME_COUNT; frame += 1) {
 		const packed = random();
-		input[0]![frame] = Math.fround(((packed & 0xffff) - 32_768) / 1_048_576);
-		input[1]![frame] = Math.fround(((packed >>> 16) - 32_768) / 1_048_576);
+		input[0][frame] = Math.fround(((packed & 0xffff) - 32_768) / 1_048_576);
+		input[1][frame] = Math.fround(((packed >>> 16) - 32_768) / 1_048_576);
 	}
-	input[0]![INPUT_IMPULSE_FRAMES[0]!] = 1;
-	input[1]![INPUT_IMPULSE_FRAMES[1]!] = -1;
+	input[0][INPUT_IMPULSE_FRAMES[0]] = 1;
+	input[1][INPUT_IMPULSE_FRAMES[1]] = -1;
 
 	const reference = input.map(() => new Float32Array(FRAME_COUNT));
 	for (let inputFrame = 0; inputFrame + PDC_LATENCY_FRAMES < FRAME_COUNT; inputFrame += 1) {
 		const outputFrame = inputFrame + PDC_LATENCY_FRAMES;
 		const gain = inputFrame < AUTOMATION_CHANGE_FRAME ? 0.75 : 0.5;
 		for (let channel = 0; channel < CHANNEL_COUNT; channel += 1) {
-			reference[channel]![outputFrame] = Math.fround(input[channel]![inputFrame]! * gain);
+			reference[channel][outputFrame] = Math.fround(input[channel][inputFrame] * gain);
 		}
 	}
 	return Object.freeze({
@@ -299,7 +299,7 @@ export function encodeM4ProductionParityAudio(channels: readonly Float32Array[])
 	let offset = 0;
 	for (let frame = 0; frame < frameCount; frame += 1) {
 		for (const channel of channels) {
-			view.setFloat32(offset, channel[frame]!, true);
+			view.setFloat32(offset, channel[frame], true);
 			offset += Float32Array.BYTES_PER_ELEMENT;
 		}
 	}
@@ -336,18 +336,18 @@ export function compareM4ProductionParityAudio(
 	let maximumAbsoluteSampleError = 0;
 	for (let channel = 0; channel < actual.length; channel += 1) {
 		for (let frame = 0; frame < frameCount; frame += 1) {
-			const value = actual[channel]![frame]!;
+			const value = actual[channel][frame];
 			if (!Number.isFinite(value)) throw new TypeError('Milestone 4 audio evidence must be finite.');
 			maximumAbsoluteSampleError = Math.max(
 				maximumAbsoluteSampleError,
-				Math.abs(value - reference[channel]![frame]!),
+				Math.abs(value - reference[channel][frame]),
 			);
 		}
 	}
 	let pdcErrorSamples = 0;
 	for (let channel = 0; channel < CHANNEL_COUNT; channel += 1) {
-		const expectedFrame = OUTPUT_IMPULSE_FRAMES[channel]!;
-		const observedFrame = strongestFrame(actual[channel]!);
+		const expectedFrame = OUTPUT_IMPULSE_FRAMES[channel];
+		const observedFrame = strongestFrame(actual[channel]);
 		pdcErrorSamples = Math.max(pdcErrorSamples, Math.abs(observedFrame - expectedFrame));
 	}
 	return Object.freeze({ maximumAbsoluteSampleError, pdcErrorSamples });
@@ -357,7 +357,7 @@ function strongestFrame(channel: Float32Array): number {
 	let strongest = 0;
 	let magnitude = -1;
 	for (let frame = 0; frame < channel.length; frame += 1) {
-		const candidate = Math.abs(channel[frame]!);
+		const candidate = Math.abs(channel[frame]);
 		if (candidate > magnitude) {
 			strongest = frame;
 			magnitude = candidate;

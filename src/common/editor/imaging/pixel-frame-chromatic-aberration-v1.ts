@@ -56,12 +56,12 @@ export async function withChromaticAberrationPixelFrameV1<Result>(value: unknown
 			const mapping = prepared.mapping, { width, height } = mapping, source = prepared.pixels;
 			for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
 				const offset = (y * width + x) * 4;
-				pixels[offset] = mapping.red === 0 ? source[offset]! : writeImageChromaticAberrationTapsV1(mapping, 'red', x, y, taps)
+				pixels[offset] = mapping.red === 0 ? source[offset] : writeImageChromaticAberrationTapsV1(mapping, 'red', x, y, taps)
 					? sample(source, 0, width, height, taps) : 0;
-				pixels[offset + 1] = source[offset + 1]!;
-				pixels[offset + 2] = mapping.blue === 0 ? source[offset + 2]! : writeImageChromaticAberrationTapsV1(mapping, 'blue', x, y, taps)
+				pixels[offset + 1] = source[offset + 1];
+				pixels[offset + 2] = mapping.blue === 0 ? source[offset + 2] : writeImageChromaticAberrationTapsV1(mapping, 'blue', x, y, taps)
 					? sample(source, 2, width, height, taps) : 0;
-				pixels[offset + 3] = source[offset + 3]!;
+				pixels[offset + 3] = source[offset + 3];
 				if (budget.visit()) await budget.yield();
 			}
 		}
@@ -75,8 +75,8 @@ function sample(source: Uint8Array<ArrayBuffer>, channel: 0 | 2, width: number, 
 	for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {
 		const sx = taps.x + dx * taps.stepX, sy = taps.y + dy * taps.stepY;
 		if (sx < 0 || sx >= width || sy < 0 || sy >= height) continue;
-		const from = (sy * width + sx) * 4, weight = (dx ? taps.fractionX : 1 - taps.fractionX) * (dy ? taps.fractionY : 1 - taps.fractionY), a = source[from + 3]! * weight;
-		alpha += a; value += source[from + channel]! * a;
+		const from = (sy * width + sx) * 4, weight = (dx ? taps.fractionX : 1 - taps.fractionX) * (dy ? taps.fractionY : 1 - taps.fractionY), a = source[from + 3] * weight;
+		alpha += a; value += source[from + channel] * a;
 	}
 	return alpha === 0 ? 0 : Math.round(value / alpha);
 }

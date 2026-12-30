@@ -12,6 +12,6 @@ export function videoPreviewSrgbBytes(pixels: Uint8Array<ArrayBuffer>, encoding:
 		for (let byte = 0; byte < 256; byte++) rec709Lookup[byte] = encode(decodeManagedSdrOutputPixelV1([byte / 255, 0, 0, 1], 'rec709')[0]);
 	}
 	const output = pixels.slice();
-	for (let offset = 0; offset < pixels.byteLength; offset += 4) for (let channel = 0; channel < 3; channel++) output[offset + channel] = rec709Lookup[pixels[offset + channel]!]!;
+	for (let offset = 0; offset < pixels.byteLength; offset += 4) for (let channel = 0; channel < 3; channel++) output[offset + channel] = rec709Lookup[pixels[offset + channel]];
 	return output;
 }

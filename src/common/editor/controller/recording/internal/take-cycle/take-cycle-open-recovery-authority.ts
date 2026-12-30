@@ -72,7 +72,7 @@ export function deriveTakeCycleOpenRecoveryAuthority({
 		capturing: [...capturing].sort((left, right) => compareCodeUnits(left.draftId, right.draftId)),
 	};
 	return Object.freeze({
-		publicationGeneration: [...generations][0]!,
+		publicationGeneration: [...generations][0],
 		recoveryToken: `take-cycle-open-recovery-v1:${digestScapeBytes(
 			TEXT_ENCODER.encode(JSON.stringify(authority)),
 		)}`,

@@ -229,7 +229,7 @@ async function streamSession(
 				assertCurrent();
 				const count = Math.min(sample.numberOfFrames - offset, chunkFrames - used, descriptor.frameCount - position);
 				for (let channel = 0; channel < descriptor.channelCount; channel += 1) {
-					sample.copyTo(chunk[channel]!.subarray(used, used + count), {
+					sample.copyTo(chunk[channel].subarray(used, used + count), {
 						planeIndex: channel, format: 'f32-planar', frameOffset: offset, frameCount: count,
 					});
 				}
@@ -288,7 +288,7 @@ async function openBrowserAudioImportSession(file: Blob, signal?: AbortSignal, r
 			const metadata = await packets.getFirstPacket({ metadataOnly: true });
 			if (metadata && metadata.byteLength > 1024 * 1024) throw new RangeError('The MPEG audio packet exceeds its bounded import size.');
 			const first = await packets.getFirstPacket();
-			layerII = Boolean(first && first.data[0] === 255 && (first.data[1]! & 224) === 224 && ((first.data[1]! >> 1) & 3) === 2);
+			layerII = Boolean(first && first.data[0] === 255 && (first.data[1] & 224) === 224 && ((first.data[1] >> 1) & 3) === 2);
 		}
 		const [sampleRate, channelCount, timelineOrigin, endTimestamp] = await Promise.all([
 			track.getSampleRate(), track.getNumberOfChannels(), track.getFirstTimestamp(), track.computeDuration(),

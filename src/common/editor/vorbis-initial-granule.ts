@@ -21,10 +21,10 @@ export async function inspectVorbisInitialGeometry(file: Blob, serial: number, s
 	try {
 		for (let pageIndex = 0; offset < file.size && pageIndex < 4096; pageIndex++) {
 			const header = await read(offset, 27), view = new DataView(header.buffer);
-			if (String.fromCharCode(...header.subarray(0, 4)) !== 'OggS' || header[4] !== 0 || header[5]! & ~7) {
+			if (String.fromCharCode(...header.subarray(0, 4)) !== 'OggS' || header[4] !== 0 || header[5] & ~7) {
 				throw new RangeError('Invalid Ogg page while inspecting the Vorbis clock.');
 			}
-			const laces = await read(offset + 27, header[26]!);
+			const laces = await read(offset + 27, header[26]);
 			const size = 27 + laces.length + laces.reduce((sum, length) => sum + length, 0);
 			if (size > file.size - offset) throw new RangeError('The initial Vorbis page is truncated.');
 			if (view.getUint32(14, true) === serial) {
@@ -47,7 +47,7 @@ export async function inspectVorbisInitialGeometry(file: Blob, serial: number, s
 						if (audioPackets > 1) decodedFrames += frames;
 					}
 					// A final granule also contains trailing trim and cannot prove an absolute origin.
-					if (header[5]! & 4) return { origin: 0, minimumEncodedFrames: decodedFrames };
+					if (header[5] & 4) return { origin: 0, minimumEncodedFrames: decodedFrames };
 					const granule = view.getBigInt64(6, true);
 					// Some playable exports omit page clocks even for completed packets.
 					// Count their frames until a later clock can establish the origin.

@@ -103,7 +103,7 @@ export function createTakeCompService(
 		)), project);
 		const group = next.find((candidate) => candidate.id === groupId);
 		if (!group) throw new RangeError('Take group identity is immutable.');
-		assertTrackWritable(project, current[index]!.trackId);
+		assertTrackWritable(project, current[index].trackId);
 		assertTrackWritable(project, group.trackId);
 		return dependencies.commit({
 			type: 'take-comp/group-update', groupId, group: commandObject(group),
@@ -235,7 +235,7 @@ export function createTakeCompService(
 function requireGroup(groups: readonly TakeCompDocumentGroup[], groupIdValue: string): TakeCompDocumentGroup {
 	const groupId = normalizeTakeCompGroupId(groupIdValue);
 	const index = groupIndex(groups, groupId);
-	return groups[index]!;
+	return groups[index];
 }
 
 function groupIndex(groups: readonly TakeCompDocumentGroup[], groupId: string): number {

@@ -142,7 +142,7 @@ export function createAssistanceTtsScriptBodyV1(value: unknown): Readonly<Assist
 	const artifactValues = readClosedDomainArray(field(row, 'artifactSha256s', 'TTS script body'),
 		'TTS script model artifacts', 1, ASSISTANCE_ASSET_REFERENCE_LIMITS_V1.maximumModelArtifacts);
 	const artifactSha256s = artifactValues.map((candidate) => digest(candidate, 'model artifact'));
-	if (artifactSha256s.some((candidate, index) => index > 0 && candidate <= artifactSha256s[index - 1]!)) {
+	if (artifactSha256s.some((candidate, index) => index > 0 && candidate <= artifactSha256s[index - 1])) {
 		throw new RangeError('TTS script model artifact digests must be sorted and unique.');
 	}
 	const recipeRow = readClosedDomainRecord(field(row, 'recipe', 'TTS script body'),

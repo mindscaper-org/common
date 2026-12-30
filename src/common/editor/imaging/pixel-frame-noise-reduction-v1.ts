@@ -33,16 +33,16 @@ export async function withNoiseReductionPixelFrameV1<Result>(value: unknown,
 			for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
 				check(); const offset = 4 * (y * width + x);
 				if (original[offset + 3] !== 0) {
-					const co = original[offset]! - original[offset + 2]!, t = original[offset + 2]! + Math.floor(co / 2);
-					const cg = original[offset + 1]! - t, luma = t + Math.floor(cg / 2);
+					const co = original[offset] - original[offset + 2], t = original[offset + 2] + Math.floor(co / 2);
+					const cg = original[offset + 1] - t, luma = t + Math.floor(cg / 2);
 					let reducedLuma = luma, reducedCo = co, reducedCg = cg;
 					if (effect.luminanceQ8 !== 0) {
 						let sum = 0, weight = 0, minimum = luma, maximum = luma;
 						for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
 							const n = 4 * (Math.max(0, Math.min(height - 1, y + dy)) * width + Math.max(0, Math.min(width - 1, x + dx)));
-							const alpha = original[n + 3]!; if (alpha === 0) continue;
-							const nt = original[n + 2]! + Math.floor((original[n]! - original[n + 2]!) / 2);
-							const ny = nt + Math.floor((original[n + 1]! - nt) / 2);
+							const alpha = original[n + 3]; if (alpha === 0) continue;
+							const nt = original[n + 2] + Math.floor((original[n] - original[n + 2]) / 2);
+							const ny = nt + Math.floor((original[n + 1] - nt) / 2);
 							minimum = Math.min(minimum, ny); maximum = Math.max(maximum, ny);
 							const w = alpha * (dx === 0 ? 2 : 1) * (dy === 0 ? 2 : 1) * Math.max(0, 16 - Math.floor(Math.abs(ny - luma) * effect.luminanceDetailQ8 / 256));
 							weight += w; sum += w * ny;
@@ -53,11 +53,11 @@ export async function withNoiseReductionPixelFrameV1<Result>(value: unknown,
 						let sumCo = 0, sumCg = 0, weight = 0;
 						for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
 							const inner = Math.abs(dx) <= 1 && Math.abs(dy) <= 1 ? (dx === 0 ? 2 : 1) * (dy === 0 ? 2 : 1) : 0;
-							const spatial = Math.floor((inner * 16 * (256 - effect.colorSmoothnessQ8) + BINOMIAL5[dx + 2]! * BINOMIAL5[dy + 2]! * effect.colorSmoothnessQ8 + 128) / 256);
+							const spatial = Math.floor((inner * 16 * (256 - effect.colorSmoothnessQ8) + BINOMIAL5[dx + 2] * BINOMIAL5[dy + 2] * effect.colorSmoothnessQ8 + 128) / 256);
 							if (spatial === 0) continue;
 							const n = 4 * (Math.max(0, Math.min(height - 1, y + dy)) * width + Math.max(0, Math.min(width - 1, x + dx)));
-							const alpha = original[n + 3]!; if (alpha === 0) continue;
-							const nco = original[n]! - original[n + 2]!, ncg = original[n + 1]! - (original[n + 2]! + Math.floor(nco / 2));
+							const alpha = original[n + 3]; if (alpha === 0) continue;
+							const nco = original[n] - original[n + 2], ncg = original[n + 1] - (original[n + 2] + Math.floor(nco / 2));
 							const distance = Math.max(Math.abs(nco - co), Math.abs(ncg - cg));
 							const w = spatial * alpha * Math.max(0, 16 - Math.floor(distance * effect.colorDetailQ8 / 256));
 							weight += w; sumCo += w * nco; sumCg += w * ncg;

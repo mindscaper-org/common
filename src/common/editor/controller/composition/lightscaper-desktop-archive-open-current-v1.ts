@@ -116,13 +116,13 @@ export class LightscaperDesktopArchiveOpenCurrentV1 {
 	retireAndJoin(): Promise<void> {
 		if (this.#closing) return this.#closing;
 		let acceptClosing!: () => void, rejectClosing!: (error: unknown) => void;
-		this.#closing = new Promise<void>((accept, refuse) => { acceptClosing = accept; rejectClosing = refuse; });
+		this.#closing = new Promise((accept, refuse) => { acceptClosing = accept; rejectClosing = refuse; });
 		this.#closed = true; this.#live = false;
 		const loading = this.#loading, stage = this.#stage;
 		try { this.#unsubscribe?.(); } catch (error) { this.#report(error); }
 		this.#unsubscribe = null; loading?.stop.abort();
 		let resolve!: () => void, reject!: (error: unknown) => void;
-		this.#restoreRetirement = new Promise<void>((accept, refuse) => { resolve = accept; reject = refuse; });
+		this.#restoreRetirement = new Promise((accept, refuse) => { resolve = accept; reject = refuse; });
 		void this.#restoreRetirement.catch(() => undefined);
 		try {
 			void Promise.resolve(stage?.presented ? this.#options.retireRestore() : undefined).then(resolve, reject);

@@ -28,7 +28,7 @@ function assertCurrent(context: PhaseCorrectionContext): void {
 
 function validate(channels: unknown, sampleRate: number): Float32Array[] {
 	const input = assertAudacityEffectOutput(channels);
-	phaseCorrectionPeakBytes(input[0]!.length, { sampleRate, channelCount: input.length });
+	phaseCorrectionPeakBytes(input[0].length, { sampleRate, channelCount: input.length });
 	return input;
 }
 
@@ -42,7 +42,7 @@ export async function analyzePhaseCorrection(channels: unknown, sampleRate: numb
 
 async function analyzePhaseInput(input: readonly Float32Array[], sampleRate: number,
 	normalized: PhaseCorrectionParams, context: PhaseCorrectionContext): Promise<PhaseCorrectionAnalysis> {
-	const frames = input[0]!.length;
+	const frames = input[0].length;
 	const uncertain: PhaseCorrectionAnalysis = { status: 'uncertain', lagSamples: 0, confidence: 0, windowsAnalyzed: 0 };
 	if (normalized.maximumShiftMs === 0) return uncertain;
 	if (frames < 256) return { ...uncertain, searchedMaximumSamples: 0 };
@@ -64,7 +64,7 @@ async function analyzePhaseInput(input: readonly Float32Array[], sampleRate: num
 	for (let index = 0; index < count; index++) {
 		assertCurrent(context);
 		const start = count === 1 ? 0 : Math.round((frames - windowFrames) * index / (count - 1));
-		const estimate = estimateWindow(input[0]!, input[1]!, start);
+		const estimate = estimateWindow(input[0], input[1], start);
 		if (estimate) {
 			windowsAnalyzed++;
 			if (estimate.reliable && estimate.confidence >= confidenceFloor) reliable.push(estimate);
@@ -74,7 +74,7 @@ async function analyzePhaseInput(input: readonly Float32Array[], sampleRate: num
 	assertCurrent(context);
 	if (!reliable.length || reliable.length < windowsAnalyzed * .75) return uncertainResult(windowsAnalyzed);
 	reliable.sort((a, b) => a.lag - b.lag);
-	const lag = reliable[Math.floor(reliable.length / 2)]!.lag;
+	const lag = reliable[Math.floor(reliable.length / 2)].lag;
 	if (Math.abs(lag) > maximumShift) return uncertainResult(windowsAnalyzed);
 	let confidence = 1;
 	for (const estimate of reliable) {
@@ -98,13 +98,13 @@ export async function applyPhaseCorrection(channels: unknown, sampleRate: number
 	if (analysis.status !== 'correctable' || context.phaseCorrectionAnalyzeOnly) return input.map(channel => channel.slice());
 	const targetIndex = normalized.reference === 'left' ? 1 : 0;
 	const shift = analysis.lagSamples * (targetIndex === 1 ? 1 : -1);
-	const target = input[targetIndex]!;
+	const target = input[targetIndex];
 	const native = Object.getPrototypeOf(input) === Array.prototype && input.map === Array.prototype.map
 		&& !Object.hasOwn(input, 'constructor') && Object.getPrototypeOf(target) === Float32Array.prototype
 		&& target.slice === Float32Array.prototype.slice && target.subarray === Float32Array.prototype.subarray
 		&& !Object.hasOwn(target, 'constructor');
 	const output = input.map((channel, index) => native && index === targetIndex ? new Float32Array(channel.length) : channel.slice());
-	const destination = output[targetIndex]!;
+	const destination = output[targetIndex];
 	const integer = Math.floor(shift), fraction = shift - integer;
 	const radius = fraction === 0 ? 0 : 24;
 	const tapOffset = integer + (radius ? 1 - radius : 0);
@@ -137,12 +137,12 @@ export async function applyPhaseCorrection(channels: unknown, sampleRate: number
 			for (; frame < stop; frame++) {
 				const start = frame + tapOffset;
 				let wet = 0;
-				for (let tap = 0; tap < taps; tap++) wet += target[start + tap]! * weights[tap]!;
+				for (let tap = 0; tap < taps; tap++) wet += target[start + tap] * weights[tap];
 				destination[frame] = wet / weightSum;
 			}
 		} else {
 			const stop = Math.min(limit, solidEnd);
-			for (; frame < stop; frame++) destination[frame] = 0 + target[frame + tapOffset]!;
+			for (; frame < stop; frame++) destination[frame] = 0 + target[frame + tapOffset];
 		}
 		for (; frame < limit; frame++) writeFade(frame);
 	}
@@ -152,13 +152,13 @@ export async function applyPhaseCorrection(channels: unknown, sampleRate: number
 
 	function writeFade(frame: number): void {
 		const blend = Math.min(1, (frame - first) / fade, (end - 1 - frame) / fade);
-		const wet = weights ? readFractionalSample(target, frame + tapOffset, weights) / weightSum : 0 + target[frame + tapOffset]!;
-		destination[frame] = blend === 1 ? wet : target[frame]! * (1 - blend) + wet * blend;
+		const wet = weights ? readFractionalSample(target, frame + tapOffset, weights) / weightSum : 0 + target[frame + tapOffset];
+		destination[frame] = blend === 1 ? wet : target[frame] * (1 - blend) + wet * blend;
 	}
 }
 
 function readFractionalSample(input: Float32Array, start: number, weights: Float64Array): number {
 	let wet = 0;
-	for (let tap = 0; tap < weights.length; tap++) wet += input[start + tap]! * weights[tap]!;
+	for (let tap = 0; tap < weights.length; tap++) wet += input[start + tap] * weights[tap];
 	return wet;
 }

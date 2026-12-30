@@ -149,7 +149,7 @@ function nearestWholeSourceFrame(context: AudioWarpEditContext, requestedFrame: 
 
 function outerAtTimelineFrame(context: AudioWarpEditContext, timelineFrame: number): Rational {
 	const { clip, map, runtime } = context;
-	if (timelineFrame === runtime.timelineStartFrame) return map.points[0]!.outer;
+	if (timelineFrame === runtime.timelineStartFrame) return map.points[0].outer;
 	if (timelineFrame === runtime.timelineEndFrame) return map.points.at(-1)!.outer;
 	if (clip.anchor !== 'musical') {
 		return normalizeAudioWarpCoordinate(

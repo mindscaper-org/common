@@ -106,12 +106,12 @@ function scores(
 	transcriptRate: number,
 	video: LocalAssistanceGuidedHighlightVideoSignalsV1,
 ) {
-	const firstStart = timelineStartFrame(segments[0]!.startFrame, transcriptRate, video);
+	const firstStart = timelineStartFrame(segments[0].startFrame, transcriptRate, video);
 	const lastEnd = timelineEndFrame(segments.at(-1)!.endFrame, transcriptRate, video);
 	const duration = windowEnd - windowStart;
 	const words = segments.reduce((count, { text }) => count
 		+ text.trim().split(/\s+/u).filter(Boolean).length, 0);
-	const punctuationHook = /[?!]/u.test(segments[0]!.text) ? 0.25 : 0;
+	const punctuationHook = /[?!]/u.test(segments[0].text) ? 0.25 : 0;
 	const earlyHook = firstStart - windowStart <= duration / 4 ? 0.5 : 0.25;
 	const hook = quantize(Math.min(1, earlyHook + punctuationHook + Math.min(0.25, words / 160)));
 	const speakers = new Set(segments.map(({ speaker }) => speaker).filter((value) => value !== null));

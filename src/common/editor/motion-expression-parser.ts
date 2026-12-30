@@ -7,7 +7,7 @@ import { freezeMotionValue, motionInteger } from './motion-values.ts';
 const PROGRAMS = new WeakSet<object>();
 const PRECEDENCE: Readonly<Record<MotionExpressionBinaryOperator, number>> = { '||': 1, '&&': 2, '==': 3, '!=': 3, '===': 3, '!==': 3, '<': 4, '<=': 4, '>': 4, '>=': 4, '+': 5, '-': 5, '*': 6, '/': 6, '%': 6, '**': 7 };
 const VARIABLES: readonly string[] = ['time', 'localTime', 'frame', 'frameRate', 'value', 'index', 'pi', 'e'];
-const MATH_NAMES = new Set<string>(['sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'atan2', 'abs', 'min', 'max', 'floor', 'ceil', 'round', 'sqrt', 'pow', 'exp', 'log']);
+const MATH_NAMES = new Set(['sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'atan2', 'abs', 'min', 'max', 'floor', 'ceil', 'round', 'sqrt', 'pow', 'exp', 'log']);
 export interface MotionExpressionParseOptions { readonly maximumNodes?: number; readonly maximumDepth?: number }
 
 /** Parse only closed expressions. No declaration, assignment, arbitrary member/call or executable host object enters this AST. */
@@ -17,7 +17,7 @@ export function parseMotionExpression(source: string, options: MotionExpressionP
 	const maximumDepth = motionInteger(options.maximumDepth ?? 64, 'expression depth budget', 1, 128);
 	const tokens = tokenizeMotionExpression(source); let index = 0; let nodeCount = 0; let depth = 0;
 	const references = new Set<string>(); const audioAssets = new Set<string>();
-	const peek = () => tokens[index]!; const take = () => tokens[index++]!;
+	const peek = () => tokens[index]; const take = () => tokens[index++];
 	const fail = (message: string, token = peek(), code: 'syntax' | 'name' | 'budget' = 'syntax'): never => { throw new MotionExpressionError(code, message, token); };
 	const expect = (text: string) => { const token = peek(); if (token.text !== text) fail(`Expected ${text} in motion expression.`, token); return take(); };
 	const node = (value: MotionExpressionNode): MotionExpressionNode => { if (++nodeCount > maximumNodes) fail('Expression node budget exceeded.', peek(), 'budget'); return value; };
@@ -62,7 +62,7 @@ export function parseMotionExpression(source: string, options: MotionExpressionP
 		const end = expect(')'); const intrinsic = name as MotionExpressionIntrinsic; const [minimum, maximum] = MOTION_EXPRESSION_INTRINSICS[intrinsic];
 		if (args.length < minimum || args.length > maximum) fail(`${name} requires ${minimum === maximum ? String(minimum) : `${minimum} through ${maximum}`} arguments.`, token);
 		if (name === 'reference' || name === 'audioAmplitude' || (name === 'valueAtTime' && args.length === 2)) {
-			const first = args[0]!; if (first.kind !== 'literal' || typeof first.value !== 'string' || first.value.length > 128 || !/^[A-Za-z0-9][A-Za-z0-9._:-]*$/u.test(first.value)) return fail(`${name} requires a literal stable identity as its first argument.`, token, 'name');
+			const first = args[0]; if (first.kind !== 'literal' || typeof first.value !== 'string' || first.value.length > 128 || !/^[A-Za-z0-9][A-Za-z0-9._:-]*$/u.test(first.value)) return fail(`${name} requires a literal stable identity as its first argument.`, token, 'name');
 			(name === 'audioAmplitude' ? audioAssets : references).add(first.value);
 		}
 		return node({ kind: 'call', name: intrinsic, arguments: args, start: token.start, end: end.end });

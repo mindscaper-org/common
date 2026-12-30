@@ -56,7 +56,7 @@ export function createExactPreviewRenderCoordinator(requestLatestFrame: () => vo
 		let complete = (): void => undefined;
 		const stop = new NativeController();
 		const current: ActiveFrame = { epoch, stop, signal: Reflect.apply(SIGNAL, stop, []) as AbortSignal,
-			done: new Promise<void>(resolve => { complete = resolve; }), complete: () => { complete(); }, superseded: false };
+			done: new Promise(resolve => { complete = resolve; }), complete: () => { complete(); }, superseded: false };
 		active = current;
 		let isCurrent = (): boolean => false;
 		try {

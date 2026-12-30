@@ -15,7 +15,7 @@ export function createMidiFileWriteClock(tempos: readonly MidiFileTempo[], sampl
 	const segments: Segment[] = [{ tick: 0, frameNumerator: 0n, sampleMicros: 500_000n * rate }];
 	const writtenTempos = [...tempos].sort((left, right) => left.frame - right.frame).map(tempo => {
 		const micros = midiFileInteger(Math.round(60_000_000 / tempo.bpm), 1, 0xffffff, 'tempo');
-		const previous = segments[segments.length - 1]!;
+		const previous = segments[segments.length - 1];
 		const delta = roundRational(BigInt(tempo.frame) * frameDenominator - previous.frameNumerator, previous.sampleMicros, 'point');
 		const tick = Math.max(previous.tick, previous.tick + delta);
 		const frameNumerator = previous.frameNumerator + BigInt(tick - previous.tick) * previous.sampleMicros;
@@ -29,10 +29,10 @@ export function createMidiFileWriteClock(tempos: readonly MidiFileTempo[], sampl
 			let low = 0, high = segments.length;
 			while (low + 1 < high) {
 				const middle = Math.floor((low + high) / 2);
-				if (segments[middle]!.frameNumerator <= numerator) low = middle;
+				if (segments[middle].frameNumerator <= numerator) low = middle;
 				else high = middle;
 			}
-			const segment = segments[low]!;
+			const segment = segments[low];
 			return segment.tick + roundRational(numerator - segment.frameNumerator, segment.sampleMicros, 'point');
 		},
 	};

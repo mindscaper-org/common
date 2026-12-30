@@ -80,7 +80,7 @@ export function parseAudioEditorCueSheet(
 	let audioFile: string | null | undefined;
 	const cues: AudioEditorCuePoint[] = [];
 	for (const track of program.tracks) {
-		const file = track.fileIndex === null ? null : program.files[track.fileIndex]!;
+		const file = track.fileIndex === null ? null : program.files[track.fileIndex];
 		const location = { line: track.line, track: track.number };
 		if (audioFile === undefined) audioFile = file;
 		else if (file !== audioFile) {
@@ -166,7 +166,7 @@ export function parseAudioEditorCueProgram(
 			trackNumbers.add(number);
 			track = {
 				number,
-				audio: match[2]!.toUpperCase() === 'AUDIO',
+				audio: match[2].toUpperCase() === 'AUDIO',
 				fileIndex: files.length ? files.length - 1 : null,
 				title: '',
 				performer: '',
@@ -192,7 +192,7 @@ export function parseAudioEditorCueProgram(
 			const match = value.match(/^(\d{1,2})\s+(\S+)$/u);
 			if (!match) throw cueError('A CUE INDEX directive is malformed.', 'INVALID_INDEX', { line: lineNumber });
 			if (Number(match[1]) !== 1) continue;
-			const frame = parseCdFrame(match[2]!, lineNumber);
+			const frame = parseCdFrame(match[2], lineNumber);
 			if (track.index01 !== null && track.index01 !== frame) {
 				throw cueError('An AUDIO track has more than one INDEX 01.', 'DUPLICATE_INDEX', { line: lineNumber });
 			}
@@ -232,7 +232,7 @@ function* cueDirectives(text: string) {
 		if (!line || /^REM(?:\s|$)/iu.test(line)) continue;
 		const command = line.match(/^(\S+)(?:\s+(.*))?$/u);
 		if (!command) continue;
-		yield { keyword: command[1]!.toUpperCase(), value: command[2] ?? '', lineNumber: index + 1 };
+		yield { keyword: command[1].toUpperCase(), value: command[2] ?? '', lineNumber: index + 1 };
 	}
 }
 
@@ -260,7 +260,7 @@ function cueFileName(value: string, line: number): string {
 	const match = value.match(/^("[^"]+"|'[^']+'|\S+)\s+\S+$/u)
 		?? value.match(/^(?!["'])([^"]+\.[a-z0-9]+)\s+[a-z][a-z0-9_-]*$/iu);
 	if (!match) throw cueError('A CUE FILE directive is malformed.', 'INVALID_FILE', { line });
-	return cueText(match[1]!, line, 'FILE');
+	return cueText(match[1], line, 'FILE');
 }
 
 function cueText(value: string, line: number, directive: string): string {

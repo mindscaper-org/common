@@ -81,7 +81,7 @@ export function createRepeatedSoundService(deps: RepeatedSoundDependencies) {
 				const channels = await render({ startFrame, endFrame: Math.min(duration, startFrame + step + length - 1) });
 				let found: readonly RepeatedSoundMatch[];
 				const template = reference && example.length !== channels.length
-					? Array.from({ length: channels.length }, (_, channel) => example[channel % example.length]!) : example;
+					? Array.from({ length: channels.length }, (_, channel) => example[channel % example.length]) : example;
 				try { found = await findRepeatedSoundInWorker(template, channels, threshold, task.signal); }
 				catch (error) {
 					if (error instanceof Error && error.message.includes('silent or constant')) throw createLocalizedError(RangeError, deps.copy, 'repeatedSoundSilent');

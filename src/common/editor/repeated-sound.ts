@@ -37,10 +37,10 @@ export function selectRepeatedSoundMatches(
 		let low = 0, high = selected.length;
 		while (low < high) {
 			const mid = (low + high) >>> 1;
-			if (selected[mid]!.startFrame < candidate.startFrame) low = mid + 1; else high = mid;
+			if (selected[mid].startFrame < candidate.startFrame) low = mid + 1; else high = mid;
 		}
-		if ((low > 0 && selected[low - 1]!.endFrame > candidate.startFrame)
-			|| (low < selected.length && selected[low]!.startFrame < candidate.endFrame)) continue;
+		if ((low > 0 && selected[low - 1].endFrame > candidate.startFrame)
+			|| (low < selected.length && selected[low].startFrame < candidate.endFrame)) continue;
 		if (selected.length >= REPEATED_SOUND_MAXIMUM_MATCHES) throw new RangeError('Too many repeated sounds; use a longer example or a higher similarity threshold.');
 		selected.splice(low, 0, { ...candidate, original: false });
 	}

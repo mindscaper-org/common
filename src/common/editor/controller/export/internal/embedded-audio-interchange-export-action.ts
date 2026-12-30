@@ -44,7 +44,7 @@ export async function exportEmbeddedAudioInterchange(runtime: ExportActionGroupR
 			if (chunk.length !== count || length < 1 || offset + length > frames || chunk.some(channel => channel.length !== length)) {
 				throw new Error(`An ${format.toUpperCase()} source audio packet does not match its metadata.`);
 			}
-			for (let channel = 0; channel < count; channel++) channels[channel]!.set(chunk[channel]!, offset);
+			for (let channel = 0; channel < count; channel++) channels[channel].set(chunk[channel], offset);
 			offset += length;
 		}
 		if (offset !== frames) throw new Error(`${format.toUpperCase()} source audio ended before its declared duration.`);

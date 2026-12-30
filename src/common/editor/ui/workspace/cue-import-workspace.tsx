@@ -40,7 +40,7 @@ export function useCueImportWorkspace(controller: CueImportController, readProje
 	const [fileName, setFileName] = useState<string | null>(null);
 	// File Open defers its new project until the destination is accepted.
 	const requestCueImport = useCallback((file: File, expectedProjectIdentity: unknown = readProjectIdentity(), beforeImport?: OpenLabelProject,
-		program?: SelectedCueProgram) => new Promise<unknown>((resolve, reject) => {
+		program?: SelectedCueProgram) => new Promise((resolve, reject) => {
 		if (pendingRef.current) {
 			reject(new Error('Finish choosing a destination for the current CUE sheet first.'));
 			return;

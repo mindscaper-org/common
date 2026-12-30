@@ -15,7 +15,7 @@ export type MenuTooltipResolver = (label: string, id: string) => ReactNode;
 interface Explanation { readonly target: HTMLElement; readonly content: ReactNode }
 
 function menuItem(target: EventTarget | null): HTMLElement | null {
-	return target instanceof Element ? target.closest<HTMLElement>(ITEM) : null;
+	return target instanceof Element ? target.closest(ITEM) : null;
 }
 
 function tooltipListbox(target: EventTarget | null): HTMLElement | null {

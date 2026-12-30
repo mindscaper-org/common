@@ -31,7 +31,7 @@ export function createMidiRenderer(
 	events: readonly MidiFileEvent[] = [],
 ): (startFrame: number, frameCount: number) => Float32Array<ArrayBuffer> {
 	const render = createMidiPlaneRenderer(notes, instrument, sampleRate, events, 1);
-	return (startFrame, frameCount) => render(startFrame, frameCount)[0]!;
+	return (startFrame, frameCount) => render(startFrame, frameCount)[0];
 }
 
 /** The published source width owns the PCM contract, including legacy mono recipes. */
@@ -45,7 +45,7 @@ export function createMidiPlaneRenderer(
 	const expression = createMidiExpressionIndex(events);
 	const prepared = notes.map((note, index): PreparedNote => {
 		const timeline = expression.forNote(note);
-		const onsetState = timeline.states[midiExpressionStateIndex(timeline.states, note.startFrame)]!;
+		const onsetState = timeline.states[midiExpressionStateIndex(timeline.states, note.startFrame)];
 		return { index, startFrame: note.startFrame, soundEnd: midiNoteSoundEnd(note, timeline),
 			frequency: 440 * 2 ** ((note.pitch - 69) / 12), amplitude: note.velocity / 127 * 0.18,
 			onsetPhaseArea: midiExpressionPhaseArea(onsetState, note.startFrame), timeline };
@@ -54,8 +54,8 @@ export function createMidiPlaneRenderer(
 	let capacity = 1;
 	while (capacity < prepared.length) capacity *= 2;
 	const ends = new Float64Array(capacity * 2);
-	for (let index = 0; index < prepared.length; index += 1) ends[capacity + index] = prepared[index]!.soundEnd;
-	for (let index = capacity - 1; index > 0; index -= 1) ends[index] = Math.max(ends[index * 2]!, ends[index * 2 + 1]!);
+	for (let index = 0; index < prepared.length; index += 1) ends[capacity + index] = prepared[index].soundEnd;
+	for (let index = capacity - 1; index > 0; index -= 1) ends[index] = Math.max(ends[index * 2], ends[index * 2 + 1]);
 	const attack = Math.max(1, Math.round(sampleRate * 0.003));
 	const release = Math.max(1, Math.round(sampleRate * 0.008));
 	const panGains: (readonly [number, number] | undefined)[] = [];
@@ -67,8 +67,8 @@ export function createMidiPlaneRenderer(
 		const endFrame = startFrame + frameCount;
 		let firstMixed = frameCount, endMixed = 0;
 		const visit = (node: number, left: number, right: number): void => {
-			if (left >= prepared.length || prepared[left]!.startFrame >= endFrame || ends[node]! <= startFrame) return;
-			if (right - left === 1) { visible.push(prepared[left]!); return; }
+			if (left >= prepared.length || prepared[left].startFrame >= endFrame || ends[node] <= startFrame) return;
+			if (right - left === 1) { visible.push(prepared[left]); return; }
 			const middle = (left + right) >>> 1;
 			visit(node * 2, left, middle);
 			visit(node * 2 + 1, middle, right);
@@ -82,7 +82,7 @@ export function createMidiPlaneRenderer(
 			const to = Math.min(endFrame, soundEnd);
 			let stateIndex = midiExpressionStateIndex(timeline.states, from);
 			for (let stateEnd = from; stateEnd < to;) {
-				const state = timeline.states[stateIndex++]!;
+				const state = timeline.states[stateIndex++];
 				const stateStart = stateEnd;
 				stateEnd = Math.min(to, timeline.states[stateIndex]?.frame ?? to);
 				if (!(frequency * state.bendRatio < sampleRate / 2)) continue;
@@ -103,15 +103,15 @@ export function createMidiPlaneRenderer(
 						const envelope = Math.min(1, age / attack, (soundEnd - frame) / release);
 						const sample = wave(instrument, phase) * amplitude * envelope * state.volume * state.expression;
 						const offset = frame - startFrame;
-						left[offset]! += sample * leftGain;
-						if (right) right[offset]! += sample * rightGain;
+						left[offset] += sample * leftGain;
+						if (right) right[offset] += sample * rightGain;
 					}
 				}
 			}
 		}
 		const output = right ? [left, right] : [left];
 		for (const plane of output) for (let frame = firstMixed; frame < endMixed; frame += 1) {
-			const sample = plane[frame]!;
+			const sample = plane[frame];
 			if (sample !== 0) plane[frame] = Math.tanh(sample);
 		}
 		return output;

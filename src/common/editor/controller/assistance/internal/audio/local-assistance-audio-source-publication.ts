@@ -29,7 +29,7 @@ export function createAssistanceSourcePcmIdentity() {
 	let byteLength = 0;
 	return {
 		update(channels: readonly Float32Array[]) {
-			view.setUint32(0, channels[0]!.length, true);
+			view.setUint32(0, channels[0].length, true);
 			const pcm = new Uint8Array(packPlanarFloat32(channels));
 			digest.update(header); digest.update(pcm);
 			byteLength += header.byteLength + pcm.byteLength;

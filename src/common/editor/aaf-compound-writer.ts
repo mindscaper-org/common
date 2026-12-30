@@ -6,7 +6,7 @@ const FREE = 0xffff_ffff, END = 0xffff_fffe, SECTOR = 4096;
 
 /** CFB version 4, including mini streams and DIFAT for larger embedded essence. */
 export function writeAafCompound(entries: readonly CompoundEntry[]): Uint8Array {
-	if (entries.length < 1 || entries.length > 100_000 || entries[0]!.path !== '/') throw new RangeError('Invalid AAF compound entry inventory.');
+	if (entries.length < 1 || entries.length > 100_000 || entries[0].path !== '/') throw new RangeError('Invalid AAF compound entry inventory.');
 	const ids = new Map<string, number>(), children = new Map<number, number[]>();
 	const names = entries.map((entry, i) => {
 		const name = i ? entry.path.slice(entry.path.lastIndexOf('/') + 1) : 'Root Entry';
@@ -18,7 +18,7 @@ export function writeAafCompound(entries: readonly CompoundEntry[]): Uint8Array 
 		if (!i) return;
 		const parent = entry.path.slice(0, entry.path.lastIndexOf('/')) || '/';
 		const parentId = ids.get(parent.toUpperCase());
-		if (parentId === undefined || entries[parentId]!.data) throw new ReferenceError('Missing AAF compound parent storage.');
+		if (parentId === undefined || entries[parentId].data) throw new ReferenceError('Missing AAF compound parent storage.');
 		const list = children.get(parentId) ?? []; list.push(i); children.set(parentId, list);
 	});
 	const fat: number[] = [], blocks: { start: number; data: Uint8Array }[] = [];
@@ -45,14 +45,14 @@ export function writeAafCompound(entries: readonly CompoundEntry[]): Uint8Array 
 	const miniFatBytes = new Uint8Array(Math.ceil(miniFat.length * 4 / SECTOR) * SECTOR).fill(0xff), miniView = new DataView(miniFatBytes.buffer);
 	miniFat.forEach((v, i) => miniView.setUint32(i * 4, v, true));
 	const miniFatStart = allocate(miniFatBytes);
-	const compare = (a: number, b: number) => names[a]!.length - names[b]!.length || (names[a]!.toUpperCase() < names[b]!.toUpperCase() ? -1 : 1);
+	const compare = (a: number, b: number) => names[a].length - names[b].length || (names[a].toUpperCase() < names[b].toUpperCase() ? -1 : 1);
 	for (const [parent, list] of children) {
 		list.sort(compare);
 		// Balanced ordered tree, with deepest nodes red to equalize black heights.
 		const redLevel = Math.floor(Math.log2(list.length + 1));
 		const tree = (lo: number, hi: number, level: number): number => {
 			if (lo > hi) return FREE;
-			const mid = Math.floor((lo + hi) / 2), id = list[mid]!, offset = id * 128;
+			const mid = Math.floor((lo + hi) / 2), id = list[mid], offset = id * 128;
 			dir.setUint32(offset + 68, tree(lo, mid - 1, level + 1), true);
 			dir.setUint32(offset + 72, tree(mid + 1, hi, level + 1), true);
 			dir.setUint8(offset + 67, level === redLevel ? 0 : 1); return id;
@@ -60,14 +60,14 @@ export function writeAafCompound(entries: readonly CompoundEntry[]): Uint8Array 
 		dir.setUint32(parent * 128 + 76, tree(0, list.length - 1, 0), true);
 	}
 	entries.forEach((entry, i) => {
-		const offset = i * 128, name = names[i]!;
+		const offset = i * 128, name = names[i];
 		for (let k = 0; k < name.length; k++) dir.setUint16(offset + k * 2, name.charCodeAt(k), true);
 		dir.setUint16(offset + 64, (name.length + 1) * 2, true);
 		dir.setUint8(offset + 66, i === 0 ? 5 : entry.data ? 2 : 1);
 		if (!i) { dir.setUint8(offset + 67, 1); dir.setUint32(offset + 68, FREE, true); dir.setUint32(offset + 72, FREE, true); }
 		if (!children.has(i)) dir.setUint32(offset + 76, FREE, true);
 		directory.set(entry.classId, offset + 80);
-		dir.setUint32(offset + 116, starts[i]!, true);
+		dir.setUint32(offset + 116, starts[i], true);
 		dir.setBigUint64(offset + 120, BigInt(i === 0 ? miniRoot.length : entry.data?.length ?? 0), true);
 	});
 	const baseCount = fat.length;

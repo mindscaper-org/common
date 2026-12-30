@@ -102,7 +102,7 @@ class ExternalScapeExportDestination implements ScapeExportDestination {
 		}
 		this.#maximumBytes = maximumBytes;
 		this.#writer = writable.getWriter();
-		this.target = new WritableStream<Uint8Array>({
+		this.target = new WritableStream({
 			write: (chunk) => this.#write(chunk),
 		});
 	}

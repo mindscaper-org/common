@@ -37,7 +37,7 @@ export function clipFadeSessionPreviews(session: FadeSession, project: FadeProje
 	const owners = new Map<string, string>();
 	// Start with the last track so duplicate memberships keep the existing owner.
 	for (let index = project.tracks.length - 1; index >= 0 && pending.size; index--) {
-		const track = project.tracks[index]!;
+		const track = project.tracks[index];
 		for (const id of track.clipIds ?? []) {
 			if (pending.delete(id)) owners.set(id, track.id);
 			if (!pending.size) break;

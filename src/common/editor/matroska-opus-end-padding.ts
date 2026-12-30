@@ -30,7 +30,7 @@ export async function readMatroskaOpusEndPadding(file: Blob, trackId: number, si
 		const bytes = await read(element.body, Math.min(13, element.end - element.body));
 		const track = vint(bytes, 0, false);
 		if (track.width + 3 > bytes.length) throw new RangeError('The Matroska audio block header is truncated.');
-		return { selected: track.value === BigInt(trackId), laced: Boolean(bytes[track.width + 2]! & 6), packet: bytes.subarray(track.width + 3) };
+		return { selected: track.value === BigInt(trackId), laced: Boolean(bytes[track.width + 2] & 6), packet: bytes.subarray(track.width + 3) };
 	}
 	async function group(element: Element): Promise<FinalBlock | null> {
 		if (element.unknown) throw new RangeError('An unknown-size audio BlockGroup is not supported.');
@@ -47,7 +47,7 @@ export async function readMatroskaOpusEndPadding(file: Blob, trackId: number, si
 				else {
 					const bytes = await read(child.body, length);
 					padding = unsigned(bytes, 0, length);
-					if (bytes[0]! & 128) padding -= 1n << BigInt(length * 8);
+					if (bytes[0] & 128) padding -= 1n << BigInt(length * 8);
 				}
 			}
 			offset = child.end;
@@ -97,11 +97,11 @@ function paddingFrames(final: FinalBlock | null): number {
 	if (final.padding === null || final.padding <= 0n || final.block.laced) return 0;
 	const bytes = final.block.packet;
 	if (!bytes.length) throw new RangeError('The final Opus packet is empty.');
-	const config = bytes[0]! >>> 3, code = bytes[0]! & 3;
+	const config = bytes[0] >>> 3, code = bytes[0] & 3;
 	const samples = config >= 16 ? 120 * 2 ** (config & 3)
-		: config >= 12 ? 480 * 2 ** (config & 1) : [480, 960, 1920, 2880][config & 3]!;
+		: config >= 12 ? 480 * 2 ** (config & 1) : [480, 960, 1920, 2880][config & 3];
 	if (code === 3 && bytes.length < 2) throw new RangeError('The final Opus packet frame count is missing.');
-	const count = code === 0 ? 1 : code < 3 ? 2 : bytes[1]! & 63;
+	const count = code === 0 ? 1 : code < 3 ? 2 : bytes[1] & 63;
 	const frames = samples * count;
 	if (count === 0 || frames > 5760 || final.padding * 48_000n > BigInt(frames) * 1_000_000_000n) {
 		throw new RangeError('The final Matroska padding exceeds its Opus packet.');
@@ -111,7 +111,7 @@ function paddingFrames(final: FinalBlock | null): number {
 
 function unsigned(bytes: Uint8Array, start: number, length: number): bigint {
 	let value = 0n;
-	for (let index = start; index < start + length; index++) value = value * 256n + BigInt(bytes[index]!);
+	for (let index = start; index < start + length; index++) value = value * 256n + BigInt(bytes[index]);
 	return value;
 }
 

@@ -90,7 +90,7 @@ export function projectBinItems(clips: readonly ProjectBinClip[] = []): ProjectB
 	}
 	const items: ProjectBinItem[] = [];
 	for (const [id, item] of grouped) {
-		items.push(Object.freeze({ id, clips: Object.freeze(item.clips), primaryClip: item.firstVideo ?? item.clips[0]! }));
+		items.push(Object.freeze({ id, clips: Object.freeze(item.clips), primaryClip: item.firstVideo ?? item.clips[0] }));
 	}
 	return items;
 }

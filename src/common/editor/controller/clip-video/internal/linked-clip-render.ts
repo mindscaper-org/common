@@ -36,8 +36,8 @@ export async function renderLinkedClipAudio(
 		signal.throwIfAborted();
 		if ('getChannelData' in output) return output;
 		const channels = audioBufferChannels(output);
-		return { length: channels[0]!.length, numberOfChannels: channels.length, sampleRate: project.sampleRate,
-			getChannelData: (channel) => channels[channel]!,
+		return { length: channels[0].length, numberOfChannels: channels.length, sampleRate: project.sampleRate,
+			getChannelData: (channel) => channels[channel],
 		};
 	} finally { await engine.dispose(); }
 }

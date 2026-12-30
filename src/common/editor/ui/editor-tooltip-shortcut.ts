@@ -81,6 +81,6 @@ export function createEditorTooltipShortcutResolver(
 			if (bindings.has(canonical) || audacityActionDefinition(id)) return bindings.get(canonical) ?? '';
 		}
 		const candidates = labels.get(normalizedLabel(label));
-		return candidates?.size === 1 ? bindings.get([...candidates][0]!) ?? '' : '';
+		return candidates?.size === 1 ? bindings.get([...candidates][0]) ?? '' : '';
 	};
 }

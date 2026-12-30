@@ -54,7 +54,7 @@ export function analyzeMicrophoneBleedBlock(request: MicrophoneBleedBlock): bool
 			let sum = 0;
 			const start = index * stride, end = Math.min(length, start + stride);
 			for (let frame = start; frame < end; frame++) {
-				const value = channel[frame]!;
+				const value = channel[frame];
 				if (!Number.isFinite(value)) throw new RangeError('Microphone-bleed PCM must be finite.');
 				sum += value;
 			}
@@ -68,9 +68,9 @@ export function analyzeMicrophoneBleedBlock(request: MicrophoneBleedBlock): bool
 	for (let frame = 0; frame < frameCount; frame += hop) {
 		const center = Math.floor((offsetFrames + frame + hop / 2) / stride);
 		const start = Math.max(lagLimit, center - Math.floor(hop / stride));
-		const end = Math.min(decimated[0]![0]!.length - lagLimit, center + Math.floor(hop / stride));
+		const end = Math.min(decimated[0][0].length - lagLimit, center + Math.floor(hop / stride));
 		const windows = decimated.map(channels => {
-			const left = centered(channels[0]!, start, end);
+			const left = centered(channels[0], start, end);
 			if (!channels[1]) return left;
 			const right = centered(channels[1], start, end);
 			return right.energy > left.energy ? right : left;
@@ -79,24 +79,24 @@ export function analyzeMicrophoneBleedBlock(request: MicrophoneBleedBlock): bool
 		shiftedWindows.fill(undefined);
 		for (const [index, window] of windows.entries()) shiftedWindows[index * lagCount + lagLimit] = window;
 		for (let target = 0; target < tracks.length; target++) {
-			const local = windows[target]!;
+			const local = windows[target];
 			let duck = false;
 			if (end - start >= 32 && local.energy / (end - start) > 1e-8) {
 				for (let other = 0; other < tracks.length && !duck; other++) {
-					const reference = windows[other]!;
+					const reference = windows[other];
 					// Six dB of dominance is required in addition to waveform agreement.
 					if (other === target || reference.energy < local.energy * REFERENCE_ENERGY_RATIO) continue;
 					for (let lag = -lagLimit; lag <= lagLimit && !duck; lag++) {
 						const cacheIndex = other * lagCount + lag + lagLimit;
 						const shifted = shiftedWindows[cacheIndex] ??= centered(reference.channel, start + lag, end + lag);
 						let product = 0;
-						for (let index = 0; index < local.values.length; index++) product += local.values[index]! * shifted.values[index]!;
+						for (let index = 0; index < local.values.length; index++) product += local.values[index] * shifted.values[index];
 						const similarity = Math.abs(product) / Math.sqrt(Math.max(1e-30, local.energy * shifted.energy));
 						duck = similarity >= settings.minimumSimilarity;
 					}
 				}
 			}
-			result[target]!.push(duck);
+			result[target].push(duck);
 		}
 	}
 	return result;
@@ -107,7 +107,7 @@ function centered(channel: Float32Array, start: number, end: number) {
 	let mean = 0, energy = 0;
 	for (const value of values) mean += value;
 	mean /= Math.max(1, values.length);
-	for (let index = 0; index < values.length; index++) { values[index] = values[index]! - mean; energy += values[index]! ** 2; }
+	for (let index = 0; index < values.length; index++) { values[index] = values[index] - mean; energy += values[index] ** 2; }
 	return { channel, values, energy };
 }
 

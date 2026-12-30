@@ -30,7 +30,7 @@ export function dawprojectWavStream(
 	signal: AbortSignal,
 ): ReadableStream<Uint8Array> {
 	const iterator = wavChunks(runtime, source, signal)[Symbol.asyncIterator]();
-	return new ReadableStream<Uint8Array>({
+	return new ReadableStream({
 		async pull(controller) {
 			try {
 				const next = await iterator.next();

@@ -22,7 +22,7 @@ export function sampleUnifiedExactRgbaChannelV13(
 	const mixY = y - y0;
 	const pixel = (px: number, py: number): number => {
 		const offset = (py * frame.width + px) * 4;
-		return frame.pixels[offset + channel]! * (channel === 3 ? 1 : frame.pixels[offset + 3]! / 255);
+		return frame.pixels[offset + channel] * (channel === 3 ? 1 : frame.pixels[offset + 3] / 255);
 	};
 	const top = pixel(x0, y0) + (pixel(x1, y0) - pixel(x0, y0)) * mixX;
 	const bottom = pixel(x0, y1) + (pixel(x1, y1) - pixel(x0, y1)) * mixX;
@@ -51,10 +51,10 @@ export function writeUnifiedExactRgbaSampleV13(
 	const topRight = (y0 * width + x1) * 4;
 	const bottomLeft = (y1 * width + x0) * 4;
 	const bottomRight = (y1 * width + x1) * 4;
-	const alphaTopLeft = pixels[topLeft + 3]!;
-	const alphaTopRight = pixels[topRight + 3]!;
-	const alphaBottomLeft = pixels[bottomLeft + 3]!;
-	const alphaBottomRight = pixels[bottomRight + 3]!;
+	const alphaTopLeft = pixels[topLeft + 3];
+	const alphaTopRight = pixels[topRight + 3];
+	const alphaBottomLeft = pixels[bottomLeft + 3];
+	const alphaBottomRight = pixels[bottomRight + 3];
 	const alphaByte = mixBilinear(alphaTopLeft, alphaTopRight, alphaBottomLeft, alphaBottomRight, mixX, mixY);
 	target[offset + 3] = Math.round(alphaByte);
 	const alpha = alphaByte / 255;
@@ -70,10 +70,10 @@ export function writeUnifiedExactRgbaSampleV13(
 	const weightBottomRight = alphaBottomRight / 255;
 	for (let channel = 0; channel < 3; channel += 1) {
 		const premultiplied = mixBilinear(
-			pixels[topLeft + channel]! * weightTopLeft,
-			pixels[topRight + channel]! * weightTopRight,
-			pixels[bottomLeft + channel]! * weightBottomLeft,
-			pixels[bottomRight + channel]! * weightBottomRight,
+			pixels[topLeft + channel] * weightTopLeft,
+			pixels[topRight + channel] * weightTopRight,
+			pixels[bottomLeft + channel] * weightBottomLeft,
+			pixels[bottomRight + channel] * weightBottomRight,
 			mixX, mixY,
 		);
 		target[offset + channel] = Math.round(premultiplied / alpha);

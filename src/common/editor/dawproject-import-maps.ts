@@ -125,7 +125,7 @@ function boundedAnchors(clock: DawprojectTempoClock) {
 	const last = clock.anchors.length - 1;
 	const capacity = AUDIO_EDITOR_FOUNDATION_MAXIMUM_EVENTS;
 	return clock.anchors.length <= capacity ? clock.anchors : Array.from({ length: capacity },
-		(_, index) => clock.anchors[Math.floor(index * last / (capacity - 1))]!);
+		(_, index) => clock.anchors[Math.floor(index * last / (capacity - 1))]);
 }
 
 function sampleLockedGrid(clock: DawprojectTempoClock, sampleRate: number, adaptive: boolean): Grid {
@@ -188,7 +188,7 @@ export function buildSignatureMap(document: DawprojectDocument, draft: Draft, be
 		.sort((left, right) => left.beat - right.beat);
 	const finalPoints = points.filter((point, index) => points[index + 1]?.beat !== point.beat);
 	const initial = finalPoints.filter(point => point.beat <= 0).at(-1);
-	if (initial) events[0] = { ...events[0]!, numerator: initial.numerator, denominator: initial.denominator };
+	if (initial) events[0] = { ...events[0], numerator: initial.numerator, denominator: initial.denominator };
 	let previousBeat = 0;
 	let offBar = 0;
 	for (const point of finalPoints) {

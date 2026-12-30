@@ -77,7 +77,7 @@ export function selectedModuleBrowserReport(value: unknown, selectedFiles: reado
 function requestsJsonList(args: readonly string[]): boolean {
 	let reporter: string | undefined;
 	for (let index = 0; index < args.length; index++) {
-		const argument = args[index]!;
+		const argument = args[index];
 		if (argument === '--reporter') reporter = args[++index];
 		else if (argument.startsWith('--reporter=')) reporter = argument.slice('--reporter='.length);
 	}
@@ -87,10 +87,10 @@ function requestsJsonList(args: readonly string[]): boolean {
 export function moduleBrowserListArguments(args: readonly string[], unsharded: boolean): string[] {
 	const result = ['test'];
 	for (let index = 0; index < args.length; index++) {
-		const argument = args[index]!;
+		const argument = args[index];
 		if (argument === '--list') continue;
 		if (argument === '--reporter' || (unsharded && argument === '--shard')) {
-			if (args[index + 1] === undefined || args[index + 1]!.startsWith('--')) throw new TypeError(`Missing value for ${argument}.`);
+			if (args[index + 1] === undefined || args[index + 1].startsWith('--')) throw new TypeError(`Missing value for ${argument}.`);
 			index++;
 			continue;
 		}

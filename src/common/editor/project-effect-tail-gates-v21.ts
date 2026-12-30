@@ -25,7 +25,7 @@ export function audibleEffectTailGraphV21(project: EffectTailGateProject, graph:
 	{ includeMaster, respectMuteSolo }: Readonly<{ includeMaster: boolean; respectMuteSolo: boolean }>): MixerGraphV21 {
 	const tracks = (project.tracks ?? []).flatMap(track => track.type === 'audio' && typeof track.id === 'string'
 		? [{ ...track, id: track.id, solo: track.solo === true }] : []);
-	const owners = new Map<string, EffectTailGateOwner>([['master', project.master ?? {}]]);
+	const owners = new Map([['master', project.master ?? {}]]);
 	for (const track of tracks) owners.set(`track:${track.id}`, track);
 	for (const strip of [...graph.groups, ...graph.sends, ...graph.cues]) owners.set(`mixer-node:${strip.id}`, strip);
 	const soloOpen = createProjectSoloGainResolverV21(graph, tracks, respectMuteSolo);

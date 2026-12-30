@@ -39,11 +39,11 @@ export async function renderMotionAdjustment(layer: MotionEvaluatedLayer, backdr
 	const output = createMotionSurface(backdrop.width, backdrop.height);
 	const opacity = clampNumber(layer.state.transform.opacity, 0, 1);
 	for (let i = 0; i < output.pixels.length; i += 4) {
-		const amount = weight.pixels[i + 3]! * opacity;
-		const ab = backdrop.pixels[i + 3]!; const af = effected.pixels[i + 3]!;
+		const amount = weight.pixels[i + 3] * opacity;
+		const ab = backdrop.pixels[i + 3]; const af = effected.pixels[i + 3];
 		for (let c = 0; c < 3; c++) {
-			const blended = motionBlendChannel(ab ? backdrop.pixels[i + c]! / ab : 0, af ? effected.pixels[i + c]! / af : 0, layer.state.blendMode) * af;
-			output.pixels[i + c] = (1 - amount) * backdrop.pixels[i + c]! + amount * blended;
+			const blended = motionBlendChannel(ab ? backdrop.pixels[i + c] / ab : 0, af ? effected.pixels[i + c] / af : 0, layer.state.blendMode) * af;
+			output.pixels[i + c] = (1 - amount) * backdrop.pixels[i + c] + amount * blended;
 		}
 		output.pixels[i + 3] = (1 - amount) * ab + amount * af;
 	}

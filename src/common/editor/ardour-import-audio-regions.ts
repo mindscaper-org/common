@@ -62,5 +62,5 @@ function fadeLength(region: XmlElement, name: string, time: (value: string) => R
 	if (['0', 'no', 'false'].includes(fade?.attributes.active ?? '')) return { num: 0, den: 1 };
 	if (!events?.text.trim()) return { num: 0, den: 1 };
 	const lines = events.text.trim().split(/\r?\n/u);
-	return time(lines.at(-1)!.trim().split(/\s+/u)[0]!);
+	return time(lines.at(-1)!.trim().split(/\s+/u)[0]);
 }

@@ -68,14 +68,14 @@ export function createScapeProjectFileService<
 		runtime.productCapabilities,
 		runtime.currentProjectSchemaFamily,
 	);
-	const inspectionService = createScapeInspectionService<Inspection>({
+	const inspectionService = createScapeInspectionService({
 		lifetime: runtime.lifetime,
 		scapeInspectionQuiescence,
 		store: runtime.store,
 		providerOptions: { projectFeatureCompatibility, confirmFileSizeWarning: runtime.confirmFileSizeWarning },
 		inspectScapeProject: runtime.inspectScapeProject,
 	});
-	const openRequestService = createScapeOpenRequestService<Inspection, Result>({
+	const openRequestService = createScapeOpenRequestService({
 		lifetime: runtime.lifetime,
 		inspectScape: inspectionService.inspect,
 		openScape: runtime.openScape,

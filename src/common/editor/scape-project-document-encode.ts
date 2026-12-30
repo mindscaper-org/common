@@ -15,7 +15,7 @@ export const OMIT = Symbol('omit');
 const OPEN_ARRAY = Symbol('['), CLOSE_ARRAY = Symbol(']');
 const OPEN_OBJECT = Symbol('{'), CLOSE_OBJECT = Symbol('}');
 const COMMA = Symbol(','), COLON = Symbol(':');
-const JSON_PUNCTUATION = new Map<symbol, string>([
+const JSON_PUNCTUATION = new Map([
 	[OPEN_ARRAY, '['], [CLOSE_ARRAY, ']'], [OPEN_OBJECT, '{'], [CLOSE_OBJECT, '}'], [COMMA, ','], [COLON, ':'],
 ]);
 

@@ -55,7 +55,7 @@ export async function confirmRoutedRecordingResume(sessions: readonly RoutedReco
 		const shared = Math.max(...confirmed.map(result => result.startFrame));
 		if (confirmed.every(result => result.startFrame === shared)) return { startFrame: shared };
 		await Promise.all(live.map(async (session, index) => {
-			if (confirmed[index]!.startFrame !== shared) confirmed[index] = await session.controller.resumeConfirmed!({ startFrame: shared });
+			if (confirmed[index].startFrame !== shared) confirmed[index] = await session.controller.resumeConfirmed!({ startFrame: shared });
 		}));
 	}
 	throw new Error('The recording inputs could not confirm a shared resume frame.');

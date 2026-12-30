@@ -207,7 +207,7 @@ function trimRequest(runtime: ProjectMediaActionRuntime, signal?: AbortSignal) {
 		commitEdit: runtime.commit,
 		readAdoptedStorageKeys() {
 			const sources: unknown = runtime.getProject()?.sources;
-			return new Set<string>(Array.isArray(sources) ? sources.map(source => String(source?.storageKey ?? '')) : []);
+			return new Set(Array.isArray(sources) ? sources.map(source => String(source?.storageKey ?? '')) : []);
 		},
 		assertCurrent() {
 			assertCurrent();

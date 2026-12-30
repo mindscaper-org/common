@@ -97,12 +97,12 @@ export async function publishGeneratedAudioSource<Context, Prepared, Result>(
 			let frames = 0;
 			for await (const channels of request.stream.chunks()) {
 				request.ownership.assertCurrent();
-				if (channels.length !== request.channelCount || channels.some(channel => channel.length !== channels[0]!.length)
-					|| frames + channels[0]!.length > request.frameCount) throw new RangeError('Generated block geometry changed.');
+				if (channels.length !== request.channelCount || channels.some(channel => channel.length !== channels[0].length)
+					|| frames + channels[0].length > request.frameCount) throw new RangeError('Generated block geometry changed.');
 				if (buffer) channels.forEach((channel, index) => buffer.getChannelData(index).set(channel, frames));
 				await writer.write([...channels]);
 				request.ownership.assertCurrent();
-				frames += channels[0]!.length;
+				frames += channels[0].length;
 			}
 			if (frames !== request.frameCount) throw new RangeError('Generated PCM is incomplete.');
 		} else if (buffer) {

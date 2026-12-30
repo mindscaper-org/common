@@ -45,13 +45,13 @@ async function compatibleMetadata(
 	while (offset < end) {
 		if (++count > 4096 || offset + 2 > end) return false;
 		const header = await read(offset, 2);
-		const rawId = header[0]!;
-		let words = header[1]!;
+		const rawId = header[0];
+		let words = header[1];
 		offset += 2;
 		if (rawId & 0x80) {
 			if (offset + 2 > end) return false;
 			const high = await read(offset, 2);
-			words += high[0]! * 256 + high[1]! * 65_536;
+			words += high[0] * 256 + high[1] * 65_536;
 			offset += 2;
 		}
 		const stored = words * 2, length = stored - (rawId & 0x40 ? 1 : 0);
@@ -73,9 +73,9 @@ async function compatibleMetadata(
 /** Match the pinned reference decoder's short and unlimited-stream encodings. */
 function compatibleChannelInfo(bytes: Uint8Array, channels: number): boolean {
 	const extended = bytes.length >= 6;
-	const count = extended ? (bytes[0]! | (bytes[2]! & 0x0f) << 8) + 1 : bytes[0]!;
+	const count = extended ? (bytes[0] | (bytes[2] & 0x0f) << 8) + 1 : bytes[0];
 	if (count !== channels) return false;
 	let mask = 0;
-	for (let index = bytes.length - 1; index >= (extended ? 3 : 1); index--) mask = mask * 256 + bytes[index]!;
+	for (let index = bytes.length - 1; index >= (extended ? 3 : 1); index--) mask = mask * 256 + bytes[index];
 	return mask === 0 || mask === (channels === 1 ? 4 : 3);
 }

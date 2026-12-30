@@ -28,7 +28,7 @@ export function assertImageDefringeGeometryV1(width: number, height: number): vo
 export function writeImageDefringeKernelPixelV1(params: ImageDefringeKernelParamsV1, source: Samples, width: number, height: number,
 	x: number, y: number, encode: (value: number, index: number) => number, target: ImageDefringeKernelPixelV1): void {
 	const index = (y * width + x) * 4;
-	const r = encode(source[index]!, index), g = encode(source[index + 1]!, index + 1), b = encode(source[index + 2]!, index + 2);
+	const r = encode(source[index], index), g = encode(source[index + 1], index + 1), b = encode(source[index + 2], index + 2);
 	target.red = r; target.green = g; target.blue = b;
 	target.redChanged = false; target.greenChanged = false; target.blueChanged = false;
 	if (source[index + 3] === 0) return;
@@ -39,9 +39,9 @@ export function writeImageDefringeKernelPixelV1(params: ImageDefringeKernelParam
 	for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
 		if (dx === 0 && dy === 0) continue;
 		const sx = clampNumber(x + dx, 0, width - 1), sy = clampNumber(y + dy, 0, height - 1);
-		const from = (sy * width + sx) * 4, alpha = source[from + 3]!;
+		const from = (sy * width + sx) * 4, alpha = source[from + 3];
 		if (alpha <= 0) continue;
-		const nr = encode(source[from]!, from), ng = encode(source[from + 1]!, from + 1), nb = encode(source[from + 2]!, from + 2), neighborY = luma(nr, ng, nb);
+		const nr = encode(source[from], from), ng = encode(source[from + 1], from + 1), nb = encode(source[from + 2], from + 2), neighborY = luma(nr, ng, nb);
 		minimum = Math.min(minimum, neighborY); maximum = Math.max(maximum, neighborY); alphaSum += alpha;
 		// Difference accumulation makes a constant region exactly neutral even
 		// when its supported neighbors have arbitrary nonuniform alpha.

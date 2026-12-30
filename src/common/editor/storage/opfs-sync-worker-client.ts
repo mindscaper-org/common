@@ -390,7 +390,7 @@ export class OpfsSyncWorkerClient implements OpfsSyncStoragePort {
 		const worker = this.#worker;
 		if (!worker) return Promise.reject(new Error('OPFS synchronous worker is unavailable.'));
 		const id = createWorkerRequestId('opfs', nextRequestId++);
-		return this.#broker.request<Result>({
+		return this.#broker.request({
 			id,
 			signal,
 			abortError: () => abortError(signal),

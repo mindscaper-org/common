@@ -45,7 +45,7 @@ export function transposeMidiFileClip(document: MidiFileDocument, project: MidiT
 
 	const data = readMidiClip(persisted);
 	const sourceChannel = data?.notes[0]?.channel;
-	const outputChannel = output.notes[0]!.channel;
+	const outputChannel = output.notes[0].channel;
 	if (!data || sourceChannel === undefined || sourceChannel === PERCUSSION_CHANNEL || outputChannel === PERCUSSION_CHANNEL
 		|| data.notes.length !== output.notes.length
 		|| data.notes.some(note => note.channel !== sourceChannel || note.midiPort || note.onsetStop)
@@ -66,7 +66,7 @@ function isMelodicEvent(event: MidiFileEvent, channel: number): boolean {
 	}
 	if ((event.status & 15) !== channel) return false;
 	const type = event.status & 0xf0;
-	return type === 0xc0 || type === 0xd0 || (type === 0xb0 && [7, 10, 11].includes(event.data[0]!));
+	return type === 0xc0 || type === 0xd0 || (type === 0xb0 && [7, 10, 11].includes(event.data[0]));
 }
 
 function audibleMidiKey(key: number, sampleRate: number): boolean {

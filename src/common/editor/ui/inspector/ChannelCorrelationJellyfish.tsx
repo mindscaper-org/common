@@ -88,7 +88,7 @@ function drawJellyfish(context: CanvasRenderingContext2D, points: readonly Stere
 	context.lineWidth = 1.25;
 	context.beginPath();
 	for (let index = 0; index < points.length; index += 1) {
-		const point = points[index]!;
+		const point = points[index];
 		const x = CENTER + point.x * RADIUS;
 		const y = CENTER - point.y * RADIUS;
 		if (index === 0) context.moveTo(x, y);

@@ -385,10 +385,10 @@ export async function canonicalizeBuffer(
 		const sourceChannels = Array.from({ length: input.numberOfChannels }, (_, channel) => input.getChannelData(channel));
 		const relatedGain = Math.SQRT1_2 * 0.5;
 		for (let frame = 0; frame < input.length; frame += 1) {
-			left[frame] = sourceChannels[0]![frame]!;
-			right[frame] = sourceChannels[1]?.[frame] ?? sourceChannels[0]![frame]!;
+			left[frame] = sourceChannels[0][frame];
+			right[frame] = sourceChannels[1]?.[frame] ?? sourceChannels[0][frame];
 			for (let channel = 2; channel < sourceChannels.length; channel += 1) {
-				const sample = sourceChannels[channel]![frame]! * relatedGain;
+				const sample = sourceChannels[channel][frame] * relatedGain;
 				left[frame] += sample;
 				right[frame] += sample;
 			}
@@ -423,8 +423,8 @@ export async function bufferFromChannels(
 	}
 	const buffer = await createAudioBuffer(channels.length, length, sampleRate, context, copy);
 	for (let channel = 0; channel < channels.length; channel += 1) {
-		if (buffer.copyToChannel) buffer.copyToChannel(channels[channel]!, channel);
-		else buffer.getChannelData(channel).set(channels[channel]!);
+		if (buffer.copyToChannel) buffer.copyToChannel(channels[channel], channel);
+		else buffer.getChannelData(channel).set(channels[channel]);
 	}
 	return buffer;
 }
@@ -461,9 +461,9 @@ export function resampleChannelsWindowedSinc(
 	const head = resampler.push(channels);
 	const tail = resampler.finish(outputFrames);
 	return head.map((values, channel) => {
-		const output = new Float32Array(values.length + tail[channel]!.length);
+		const output = new Float32Array(values.length + tail[channel].length);
 		output.set(values);
-		output.set(tail[channel]!, values.length);
+		output.set(tail[channel], values.length);
 		return output.length === outputFrames ? output : output.slice(0, outputFrames);
 	});
 }

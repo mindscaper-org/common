@@ -28,18 +28,18 @@ export async function streamedOggFlacFrameCount(file: Blob, identification: Uint
 	const serial = streamInfo.getUint32(14, true);
 	const maximumBlock = streamInfo.getUint16(47);
 	if (streamInfo.getBigUint64(6, true) !== 0n || maximumBlock < 16) return 0;
-	let metadata = !(identification[41]! & 128);
+	let metadata = !(identification[41] & 128);
 	let packet: PendingPacket | null = null, packetBytes = 0, frames = 0, packets = 0;
 	let offset = identification.length;
 	for (let sequence = 1; offset < file.size && sequence <= MAX_PAGES; sequence++) {
 		const page = await readPage(file, offset, signal);
 		if (!page) return 0;
-		const flags = page[5]!, view = dataViewOf(page);
+		const flags = page[5], view = dataViewOf(page);
 		if (flags & ~5 || Boolean(flags & 1) !== (packet !== null)
 			|| view.getUint32(14, true) !== serial || view.getUint32(18, true) !== sequence
 			|| view.getUint32(22, true) !== oggPageCrc(page)) return 0;
 		const headerPage = metadata;
-		const laces = page.subarray(27, 27 + page[26]!);
+		const laces = page.subarray(27, 27 + page[26]);
 		let body = 27 + laces.length, completedFrames = false;
 		for (const length of laces) {
 			if (!packet) {
@@ -80,34 +80,34 @@ async function readPage(file: Blob, offset: number, signal?: AbortSignal): Promi
 
 function describePacket(bytes: Uint8Array, geometry: FlacGeometry, metadata: boolean, frames: number, packets: number): PendingPacket | null {
 	if (metadata) {
-		if (bytes.length < 4 || (bytes[0]! & 127) === 0 || (bytes[0]! & 127) === 127) return null;
-		return { frameCount: 0, metadataBytes: 4 + bytes[1]! * 65_536 + bytes[2]! * 256 + bytes[3]!, lastMetadata: Boolean(bytes[0]! & 128) };
+		if (bytes.length < 4 || (bytes[0] & 127) === 0 || (bytes[0] & 127) === 127) return null;
+		return { frameCount: 0, metadataBytes: 4 + bytes[1] * 65_536 + bytes[2] * 256 + bytes[3], lastMetadata: Boolean(bytes[0] & 128) };
 	}
 	const frameCount = flacFrameBlockSize(bytes, geometry, frames, packets);
 	return frameCount ? { frameCount, metadataBytes: 0, lastMetadata: false } : null;
 }
 
 function flacFrameBlockSize(bytes: Uint8Array, geometry: FlacGeometry, frames: number, packets: number): number {
-	if (bytes.length < 6 || bytes[0] !== 0xff || (bytes[1]! & 0xfe) !== 0xf8 || bytes[3]! & 1) return 0;
-	const assignment = bytes[3]! >> 4;
+	if (bytes.length < 6 || bytes[0] !== 0xff || (bytes[1] & 0xfe) !== 0xf8 || bytes[3] & 1) return 0;
+	const assignment = bytes[3] >> 4;
 	if ((assignment < 8 ? assignment + 1 : assignment <= 10 ? 2 : 0) !== geometry.channelCount) return 0;
-	const first = bytes[4]!;
+	const first = bytes[4];
 	let leading = 0;
 	for (let flag = 128; first & flag; flag >>= 1) leading++;
 	if (leading === 1 || leading > 7 || bytes.length <= 4 + leading) return 0;
 	let number = leading ? first & (127 >> leading) : first;
 	let offset = 4 + Math.max(1, leading);
 	for (let index = 5; index < offset; index++) {
-		if ((bytes[index]! & 0xc0) !== 0x80) return 0;
-		number = number * 64 + (bytes[index]! & 63);
+		if ((bytes[index] & 0xc0) !== 0x80) return 0;
+		number = number * 64 + (bytes[index] & 63);
 	}
-	if (number !== (bytes[1]! & 1 ? frames : packets)) return 0;
-	const blockCode = bytes[2]! >> 4, rateCode = bytes[2]! & 15;
+	if (number !== (bytes[1] & 1 ? frames : packets)) return 0;
+	const blockCode = bytes[2] >> 4, rateCode = bytes[2] & 15;
 	if (!blockCode || rateCode === 15) return 0;
 	let blockSize: number;
 	if (blockCode === 6 || blockCode === 7) {
 		if (bytes.length <= offset + blockCode - 6) return 0;
-		blockSize = (blockCode === 6 ? bytes[offset++]! : bytes[offset++]! * 256 + bytes[offset++]!) + 1;
+		blockSize = (blockCode === 6 ? bytes[offset++] : bytes[offset++] * 256 + bytes[offset++]) + 1;
 	} else blockSize = blockCode === 1 ? 192 : blockCode < 6 ? 144 * 2 ** blockCode : 2 ** blockCode;
 	const rate = frameSampleRate(bytes, rateCode, offset, geometry.sampleRate);
 	return rate === geometry.sampleRate ? blockSize : 0;

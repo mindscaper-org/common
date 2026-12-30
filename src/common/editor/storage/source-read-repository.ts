@@ -201,7 +201,7 @@ export class SourceReadRepository {
 				throw new Error('A stored audio source chunk has invalid geometry.');
 			}
 			for (let channel = 0; channel < channelCount; channel += 1) {
-				const data = channels[channel]!;
+				const data = channels[channel];
 				if (typeof buffer.copyToChannel === 'function') buffer.copyToChannel(data, channel, offset);
 				else buffer.getChannelData(channel).set(data, offset);
 			}

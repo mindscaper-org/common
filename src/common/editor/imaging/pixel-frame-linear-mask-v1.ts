@@ -48,14 +48,14 @@ function linearRanges(pixels: Float32Array<ArrayBuffer>): Readonly<VideoMaskMatt
 	return {
 		luminance(node, index) {
 			const offset = index * 4; if (pixels[offset + 3] === 0) return 0;
-			const value = pixels[offset]! * .2126 + pixels[offset + 1]! * .7152 + pixels[offset + 2]! * .0722;
+			const value = pixels[offset] * .2126 + pixels[offset + 1] * .7152 + pixels[offset + 2] * .0722;
 			return value >= node.lower && value <= node.upper ? 255 : ramp(value < node.lower ? node.lower - value : value - node.upper, node.falloff);
 		},
 		color(node) {
 			const red = decode(node.color.r), green = decode(node.color.g), blue = decode(node.color.b);
 			return index => {
 				const offset = index * 4; if (pixels[offset + 3] === 0) return 0;
-				const distance = Math.hypot(pixels[offset]! - red, pixels[offset + 1]! - green, pixels[offset + 2]! - blue) / Math.sqrt(3);
+				const distance = Math.hypot(pixels[offset] - red, pixels[offset + 1] - green, pixels[offset + 2] - blue) / Math.sqrt(3);
 				return distance <= node.radius ? 255 : ramp(distance - node.radius, node.falloff);
 			};
 		},
@@ -68,20 +68,20 @@ export async function blendLinearMaskCoverageV1(source: Readonly<LinearWorkingPi
 	if (target.length !== source.pixels.length || coverage.length * 4 !== target.length) throw new RangeError('Native local adjustment geometry changed.');
 	const copy = copied ? [copied.copyRed, true, copied.copyBlue] : undefined;
 	for (let offset = 0; offset < target.length; offset += 4) {
-		const amount = coverage[offset / 4]!;
+		const amount = coverage[offset / 4];
 		for (let channel = 0; channel < 3; channel++) {
-			const before = source.pixels[offset + channel]!;
+			const before = source.pixels[offset + channel];
 			if (copy?.[channel]) {
-				if (!Number.isFinite(before) || amount !== 0 && !Number.isFinite(target[offset + channel]!)) {
+				if (!Number.isFinite(before) || amount !== 0 && !Number.isFinite(target[offset + channel])) {
 					throw new RangeError('Native mask blending exceeds finite Float32 range.');
 				}
 				target[offset + channel] = before; continue;
 			}
-			const value = Math.fround(amount === 0 ? before : amount === 255 ? target[offset + channel]!
-				: before + amount / 255 * (target[offset + channel]! - before));
+			const value = Math.fround(amount === 0 ? before : amount === 255 ? target[offset + channel]
+				: before + amount / 255 * (target[offset + channel] - before));
 			if (!Number.isFinite(value)) throw new RangeError('Native mask blending exceeds finite Float32 range.'); target[offset + channel] = value;
 		}
-		target[offset + 3] = source.pixels[offset + 3]!;
+		target[offset + 3] = source.pixels[offset + 3];
 		if (budget.visit()) await budget.yield();
 	}
 	check();

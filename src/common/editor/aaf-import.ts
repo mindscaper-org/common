@@ -155,7 +155,7 @@ export function parseAafDocument(bytes: Uint8Array): TimelineInterchangeDocument
 		const components = segment.classCode === 0x0f ? file.refs(segment, 0x1001) : [segment];
 		const timecodeIndex = components.findIndex(item => item.classCode === 0x14);
 		if (timecodeIndex >= 0) {
-			const timecode = components[timecodeIndex]!;
+			const timecode = components[timecodeIndex];
 			const leadingFrames = components.slice(0, timecodeIndex).reduce((total, item) => total + length(item), 0);
 			sequenceRate = rate;
 			startFrameCount = file.integer(timecode, 0x1501) - leadingFrames;
@@ -180,13 +180,13 @@ export function parseAafDocument(bytes: Uint8Array): TimelineInterchangeDocument
       const span = divideRationals(length(child), rate); cursor = subtractRationals(cursor, span);
       const fade = aafDissolveCurves(file, child, issues);
       if (fade) {
-       for (let index = previousFirst; index < clips.length; index++) if (compareRationals(addRationals(clips[index]!.start, clips[index]!.duration), cursor) > 0) clips[index] = aafApplyClipGain(clips[index]!, fade.outgoing, cursor, span, sampleRate, issues);
+       for (let index = previousFirst; index < clips.length; index++) if (compareRationals(addRationals(clips[index].start, clips[index].duration), cursor) > 0) clips[index] = aafApplyClipGain(clips[index], fade.outgoing, cursor, span, sampleRate, issues);
        pending = { curve: fade.incoming, start: cursor, duration: span };
        issue('transition-preserved', 'AAF dissolve levels are retained as clip gain envelopes.', 'preserved');
       } else issue('transition-omitted', 'An unsupported AAF transition becomes overlapping audio cuts.');
      } else {
       const first = clips.length; cursor = walk(child, cursor, depth + 1); previousFirst = first;
-      if (pending) { for (let index = first; index < clips.length; index++) clips[index] = aafApplyClipGain(clips[index]!, pending.curve, pending.start, pending.duration, sampleRate, issues); pending = null; }
+      if (pending) { for (let index = first; index < clips.length; index++) clips[index] = aafApplyClipGain(clips[index], pending.curve, pending.start, pending.duration, sampleRate, issues); pending = null; }
      }
 				}
 			} else if (object.classCode === 0x11 && length(object) > 0) {
@@ -206,12 +206,12 @@ export function parseAafDocument(bytes: Uint8Array): TimelineInterchangeDocument
 				if (inputs.length !== 1) issue('effect-inputs-omitted', 'An audio gain or pan operation requires exactly one input.');
 				else {
 					const first = clips.length;
-					walk(inputs[0]!, start, depth + 1);
+					walk(inputs[0], start, depth + 1);
 					if (operation.kind === 'pan' && object !== segment) {
 						issue('nested-pan-omitted', 'AAF pan is supported only as a track operation; a local pan cannot own the entire track parameter.');
 					} else {
 						if (operation.kind === 'pan') automation.push(aafPanAutomation(operation.curve, start, duration, sampleRate));
-						else for (let index = first; index < clips.length; index++) clips[index] = aafApplyClipGain(clips[index]!, operation.curve, start, duration, sampleRate, issues);
+						else for (let index = first; index < clips.length; index++) clips[index] = aafApplyClipGain(clips[index], operation.curve, start, duration, sampleRate, issues);
 						issue('automation-preserved', 'Standard AAF gain or pan control points are retained.', 'preserved');
 					}
 				}

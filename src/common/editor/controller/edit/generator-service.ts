@@ -283,7 +283,7 @@ export function createAudioGeneratorService<Context, Target extends AudioGenerat
 			return await publishGroup(0);
 
 			async function publishGroup(index: number): Promise<string> {
-				const group = groups[index]!;
+				const group = groups[index];
 				const generatorOptions = { ...generationOptions, durationSeconds, sampleRate, channelCount: group.channelCount };
 				const generated = dependencies.generateStream
 					? await dependencies.generateStream(type, generatorOptions, ownership.task.signal)
@@ -309,7 +309,7 @@ export function createAudioGeneratorService<Context, Target extends AudioGenerat
 						preparedGroups.push(prepared);
 						// Retain every earlier publisher's rollback boundary until the complete edit commits.
 						if (index + 1 < groups.length) return publishGroup(index + 1);
-						const primary = preparedGroups.find(item => item.trackId === targetTrack?.id) ?? preparedGroups[0]!;
+						const primary = preparedGroups.find(item => item.trackId === targetTrack?.id) ?? preparedGroups[0];
 						const publish = (): void => {
 							dependencies.commit(preparedGroups.length === 1 ? primary.command
 								: { type: 'batch', commands: preparedGroups.map(item => item.command) },

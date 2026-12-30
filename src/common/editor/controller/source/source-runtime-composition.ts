@@ -167,7 +167,7 @@ export function createSourceRuntimeComposition<RenderEngine extends ClipTimePitc
 			generateWaveformPeaks([...channels], requireWorkerCopy(workerCopy), undefined, signal)
 		),
 		readStoredAudioBuffer: (_store, source, context) => (
-			readStoredAudioBuffer<AudioBuffer>(store, source, audioBufferContext(context))
+			readStoredAudioBuffer(store, source, audioBufferContext(context))
 		),
 		readWaveformPcmWindow: (provider, range, options) => readWaveformPcmWindow({
 			channelCount: provider.channelCount,

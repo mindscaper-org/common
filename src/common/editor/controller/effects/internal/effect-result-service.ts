@@ -287,7 +287,7 @@ export function createSelectionEffectResultService<Buffer extends AudioBufferLik
 			const channels = target.sourceId && runtime.expandSourceResult
 				? await runtime.expandSourceResult(target, rawChannels, signal) : rawChannels;
 			assertOperationCurrent();
-			const frameCount = channels[0]!.length;
+			const frameCount = channels[0].length;
 			assertAudacityEffectOutput(channels);
 			if (channels.length !== target.channelCount) throw createLocalizedError(Error, copy, 'effectChannelLayoutChanged');
 			if (frameCount === 0 && target.sourceId) throw createLocalizedError(Error, copy, 'decodedAudioEmpty');
@@ -348,7 +348,7 @@ export function createSelectionEffectResultService<Buffer extends AudioBufferLik
 				} : replacement,
 			});
 		}
-		const firstEntry = entries[0]!;
+		const firstEntry = entries[0];
 		const exactClipEntries = getExactClipEntries(entries);
 		const exactClipReplacement = exactClipEntries !== null;
 		const exactClipCommands = exactClipEntries ? prepareExactClipEffectResultCommands({
@@ -380,7 +380,7 @@ export function createSelectionEffectResultService<Buffer extends AudioBufferLik
 					assertOperationCurrent();
 					await writeBuffer(writer, entry.buffer ?? {
 						length: entry.frameCount, numberOfChannels: entry.channels.length, sampleRate,
-						getChannelData: index => entry.channels[index]!,
+						getChannelData: index => entry.channels[index],
 					}, signal);
 					assertOperationCurrent();
 					await writer.commit({ sampleRate, channelCount: entry.channels.length });

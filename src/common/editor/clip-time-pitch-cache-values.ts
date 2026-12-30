@@ -4,7 +4,7 @@ import { isObjectValue } from '../foundation/object-value.ts';
 
 export function reverseFloat32(input: Float32Array): Float32Array {
 	const output = new Float32Array(input.length);
-	for (let index = 0; index < input.length; index += 1) output[index] = input[input.length - index - 1]!;
+	for (let index = 0; index < input.length; index += 1) output[index] = input[input.length - index - 1];
 	return output;
 }
 

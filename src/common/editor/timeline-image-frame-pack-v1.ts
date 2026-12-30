@@ -221,7 +221,7 @@ function prepareImageFramePack(input: FramescaperImageFramePackInputV1): Readonl
 	output.set(receiptBytes, sections.receiptOffset);
 	let frameOffset = sections.frameDataOffset;
 	for (let index = 0; index < encodedFrames.length; index += 1) {
-		const frame = encodedFrames[index]!;
+		const frame = encodedFrames[index];
 		output.set(encodeFramescaperImageFramePackIndexV1(frame, frameOffset),
 			sections.indexOffset + index * FRAMESCAPER_IMAGE_FRAME_PACK_INDEX_BYTES);
 		output.set(frame.compressed, frameOffset);
@@ -332,7 +332,7 @@ async function admitFramePack(request: OpenFramescaperImageFramePackRequestV1): 
 		if (!Number.isSafeInteger(index) || index < 0 || index >= indexedFrames.length) {
 			throw new FramescaperImageFramePackV1Error('The image frame index is outside its closed domain.');
 		}
-		return indexedFrames[index]!;
+		return indexedFrames[index];
 	};
 	const reader = Object.freeze({
 		version: 1 as const,
@@ -369,7 +369,7 @@ async function admitFramePack(request: OpenFramescaperImageFramePackRequestV1): 
 			let high = timings.length;
 			while (low < high) {
 				const middle = Math.floor((low + high) / 2);
-				if (timings[middle]!.presentationTicks <= sourceTicks) low = middle + 1;
+				if (timings[middle].presentationTicks <= sourceTicks) low = middle + 1;
 				else high = middle;
 			}
 			return Math.max(0, Math.min(timings.length - 1, low - 1));
@@ -436,7 +436,7 @@ function frameArray(value: unknown): readonly FramescaperImageFramePackFrameInpu
 function validateCanonicalPixels(rgba: Uint8Array): boolean {
 	let hasAlpha = false;
 	for (let offset = 0; offset < rgba.byteLength; offset += 4) {
-		const alpha = rgba[offset + 3]!;
+		const alpha = rgba[offset + 3];
 		hasAlpha ||= alpha !== 255;
 		if (alpha === 0 && (rgba[offset] !== 0 || rgba[offset + 1] !== 0 || rgba[offset + 2] !== 0)) {
 			throw new FramescaperImageFramePackV1Error('Fully transparent canonical pixels must have zero RGB.');

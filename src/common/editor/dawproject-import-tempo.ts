@@ -31,17 +31,17 @@ export function createDawprojectTempoClock(input: readonly DawprojectTempoPoint[
 	const otherAxis: number[] = [];
 	otherAxis[originIndex] = 0;
 	const interval = (index: number) => {
-		const point = points[index]!;
-		const span = points[index + 1]!.time - point.time;
-		return unit === 'beats' ? beatRampSeconds(span, point.bpm, slopes[index]!) : secondRampBeats(span, point.bpm, slopes[index]!);
+		const point = points[index];
+		const span = points[index + 1].time - point.time;
+		return unit === 'beats' ? beatRampSeconds(span, point.bpm, slopes[index]) : secondRampBeats(span, point.bpm, slopes[index]);
 	};
-	for (let index = originIndex; index + 1 < points.length; index++) otherAxis[index + 1] = otherAxis[index]! + interval(index);
-	for (let index = originIndex - 1; index >= 0; index--) otherAxis[index] = otherAxis[index + 1]! - interval(index);
+	for (let index = originIndex; index + 1 < points.length; index++) otherAxis[index + 1] = otherAxis[index] + interval(index);
+	for (let index = originIndex - 1; index >= 0; index--) otherAxis[index] = otherAxis[index + 1] - interval(index);
 	const anchors: DawprojectTempoAnchor[] = points.map((point, index) => ({
-		beat: unit === 'beats' ? point.time : otherAxis[index]!,
-		second: unit === 'seconds' ? point.time : otherAxis[index]!,
+		beat: unit === 'beats' ? point.time : otherAxis[index],
+		second: unit === 'seconds' ? point.time : otherAxis[index],
 		bpm: point.bpm,
-		slope: slopes[index]!,
+		slope: slopes[index],
 	}));
 	const changes = anchors.filter((anchor, index) => {
 		const previous = anchors[index - 1];
@@ -67,7 +67,7 @@ export function createDawprojectTempoClock(input: readonly DawprojectTempoPoint[
 
 	function secondAtBeat(beat: number): number {
 		const anchor = active('beat', beat);
-		if (!anchor) return anchors[0]!.second + 60 * (beat - anchors[0]!.beat) / transportBpm;
+		if (!anchor) return anchors[0].second + 60 * (beat - anchors[0].beat) / transportBpm;
 		const delta = beat - anchor.beat;
 		return anchor.second + (unit === 'beats' ? beatRampSeconds(delta, anchor.bpm, anchor.slope)
 			: secondRampSeconds(delta, anchor.bpm, anchor.slope));
@@ -75,7 +75,7 @@ export function createDawprojectTempoClock(input: readonly DawprojectTempoPoint[
 
 	function beatAtSecond(second: number): number {
 		const anchor = active('second', second);
-		if (!anchor) return anchors[0]!.beat + (second - anchors[0]!.second) * transportBpm / 60;
+		if (!anchor) return anchors[0].beat + (second - anchors[0].second) * transportBpm / 60;
 		const delta = second - anchor.second;
 		return anchor.beat + (unit === 'seconds' ? secondRampBeats(delta, anchor.bpm, anchor.slope)
 			: beatRampBeats(delta, anchor.bpm, anchor.slope));
@@ -88,7 +88,7 @@ function afterPosition(anchors: readonly DawprojectTempoAnchor[], axis: 'beat' |
 	let low = 0, high = anchors.length;
 	while (low < high) {
 		const middle = (low + high) >>> 1;
-		if (anchors[middle]![axis] <= time) low = middle + 1;
+		if (anchors[middle][axis] <= time) low = middle + 1;
 		else high = middle;
 	}
 	return low;

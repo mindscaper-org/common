@@ -30,10 +30,10 @@ export function createMidiReferenceSoundFont(): ArrayBuffer {
 		textAt(inst, family * 22, `Harmonics ${family}`); u16(inst, family * 22 + 20, family);
 		u16(ibag, family * 4, family * 6);
 		const generators = [[34, -9600], [36, -1200], [37, 120], [38, -2400], [54, 1], [53, family]];
-		for (const [index, [operator, amount]] of generators.entries()) { u16(igen, (family * 6 + index) * 4, operator!); u16(igen, (family * 6 + index) * 4 + 2, amount! & 65535); }
+		for (const [index, [operator, amount]] of generators.entries()) { u16(igen, (family * 6 + index) * 4, operator); u16(igen, (family * 6 + index) * 4 + 2, amount & 65535); }
 		const offset = family * 46, start = family * (sampleFrames + guard);
 		textAt(shdr, offset, `Wave ${family}`);
-		for (const [field, value] of [[20, start], [24, start + sampleFrames], [28, start], [32, start + sampleFrames], [36, 44000]]) u32(shdr, offset + field!, value!);
+		for (const [field, value] of [[20, start], [24, start + sampleFrames], [28, start], [32, start + sampleFrames], [36, 44000]]) u32(shdr, offset + field, value);
 		shdr[offset + 40] = 69; u16(shdr, offset + 44, 1);
 	}
 	textAt(inst, families * 22, 'EOI'); u16(inst, families * 22 + 20, families); u16(ibag, families * 4, families * 6);

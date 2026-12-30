@@ -56,7 +56,7 @@ export function normalizeImageDevelopRelativeActionV1(value: unknown) {
 	if (!Object.keys(changes).length) throw new RangeError('Relative Develop requires at least one delta.');
 	const detached: Record<string, number> = {};
 	for (const key of Object.keys(changes)) {
-		const parameter = params[key]!;
+		const parameter = params[key];
 		detached[key] = number(field(changes, key), parameter.min - parameter.max, parameter.max - parameter.min, 'relative Develop delta');
 	}
 	return Object.freeze({ effectType, changes: Object.freeze(detached) });
@@ -72,11 +72,11 @@ export function adjustImageDevelopSettingsV1(value: unknown): ImageDevelopStateV
 	const position = target.effects.findIndex(effect => effect.type === action.effectType && effect.enabled && !bound.has(effect.id));
 	const source = position < 0 ? createVideoEffect(action.effectType, {
 		id: allocate(new Set(target.effects.map(effect => effect.id)), 'quick-develop'),
-	}) as VideoEffectLeaf : target.effects[position]!;
+	}) as VideoEffectLeaf : target.effects[position];
 	const definitions = GLOBAL_DEVELOP_VIDEO_EFFECT_DEFINITIONS_V1[action.effectType].params, params = { ...normalizeGlobalDevelopParamsV1(action.effectType, source.params) };
 	for (const [key, delta] of Object.entries(action.changes)) {
-		const definition = definitions[key]!;
-		params[key] = Math.min(definition.max, Math.max(definition.min, params[key]! + delta));
+		const definition = definitions[key];
+		params[key] = Math.min(definition.max, Math.max(definition.min, params[key] + delta));
 	}
 	const changed = { ...source, params };
 	const effects = position < 0 ? [...target.effects, changed] : target.effects.map((effect, index) => index === position ? changed : effect);

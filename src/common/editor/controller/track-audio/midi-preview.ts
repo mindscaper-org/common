@@ -13,7 +13,7 @@ export async function previewMidiNote(engine: Pick<EnginePublicApi, 'getAudioCon
 	const buffer = context.createBuffer(render.channelCount, frames, context.sampleRate);
 	try {
 		const planes = await render.render(0, frames);
-		for (let channel = 0; channel < planes.length; channel++) buffer.copyToChannel(planes[channel]!, channel);
+		for (let channel = 0; channel < planes.length; channel++) buffer.copyToChannel(planes[channel], channel);
 	} finally { await render.close(); }
 	signal?.throwIfAborted();
 	const source = context.createBufferSource();

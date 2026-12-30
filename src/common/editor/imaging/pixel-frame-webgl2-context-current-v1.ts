@@ -73,7 +73,7 @@ export async function openPixelFrameWebGl2ContextCurrentV1(frame: Readonly<Linea
 		// Clear live application-visible textures before deleting handles. A lost
 		// context already revokes those handles and cannot accept an overwrite.
 		if (!native.isContextLost() && framebuffers[0]) attempt(() => {
-			native.bindFramebuffer(native.FRAMEBUFFER, framebuffers[0]!);
+			native.bindFramebuffer(native.FRAMEBUFFER, framebuffers[0]);
 			const zero = new Float32Array(4);
 			try {
 				for (const texture of textures) { native.framebufferTexture2D(native.FRAMEBUFFER, native.COLOR_ATTACHMENT0, native.TEXTURE_2D, texture, 0); native.clearBufferfv(native.COLOR, 0, zero); }
@@ -106,7 +106,7 @@ export async function openPixelFrameWebGl2ContextCurrentV1(frame: Readonly<Linea
 		const limit = Number(native.getParameter(native.MAX_TEXTURE_SIZE));
 		const viewport = native.getParameter(native.MAX_VIEWPORT_DIMS) as Int32Array;
 		if ([frame.descriptor, ...pipeline.steps.map(step => step.descriptor)].some(({ width, height }) =>
-			width > limit || height > limit || width > viewport[0]! || height > viewport[1]!)) unavailable('texture-capacity');
+			width > limit || height > limit || width > viewport[0] || height > viewport[1])) unavailable('texture-capacity');
 		const compile = (fragment: string) => {
 			const program = native.createProgram(); if (!program) return unavailable('execution-unavailable'); programs.push(program);
 			for (const [kind, source] of [[native.VERTEX_SHADER, VERTEX], [native.FRAGMENT_SHADER, fragment]] as const) {
@@ -165,27 +165,27 @@ export async function openPixelFrameWebGl2ContextCurrentV1(frame: Readonly<Linea
 			// it. Command ordering preserves preceding reads of this ping-pong input.
 			if (extents[index]) {
 				native.bindFramebuffer(native.FRAMEBUFFER, framebuffer);
-				native.framebufferTexture2D(native.FRAMEBUFFER, native.COLOR_ATTACHMENT0, native.TEXTURE_2D, textures[index]!, 0);
+				native.framebufferTexture2D(native.FRAMEBUFFER, native.COLOR_ATTACHMENT0, native.TEXTURE_2D, textures[index], 0);
 				if (native.checkFramebufferStatus(native.FRAMEBUFFER) !== native.FRAMEBUFFER_COMPLETE) unavailable('float-target-unavailable');
 				const zero = new Float32Array(4); try { native.clearBufferfv(native.COLOR, 0, zero); } finally { zero.fill(0); }
 				assertCurrent();
 			}
 			native.activeTexture(native.TEXTURE0);
-			native.bindTexture(native.TEXTURE_2D, textures[index]!); native.texImage2D(native.TEXTURE_2D, 0, native.RGBA32F, width, height, 0, native.RGBA, native.FLOAT, pixels);
+			native.bindTexture(native.TEXTURE_2D, textures[index]); native.texImage2D(native.TEXTURE_2D, 0, native.RGBA32F, width, height, 0, native.RGBA, native.FLOAT, pixels);
 			extents[index] = Object.freeze({ width, height });
 		};
 		const draw = (input: number, output: number, width: number, height: number, pass?: PreparedPixelFrameWebGl2PassCurrentV1) => {
 			assertCurrent(); native.bindFramebuffer(native.FRAMEBUFFER, framebuffer);
-			native.framebufferTexture2D(native.FRAMEBUFFER, native.COLOR_ATTACHMENT0, native.TEXTURE_2D, textures[output]!, 0);
+			native.framebufferTexture2D(native.FRAMEBUFFER, native.COLOR_ATTACHMENT0, native.TEXTURE_2D, textures[output], 0);
 			if (native.checkFramebufferStatus(native.FRAMEBUFFER) !== native.FRAMEBUFFER_COMPLETE) unavailable('float-target-unavailable');
-			native.viewport(0, 0, width, height); native.activeTexture(native.TEXTURE0); native.bindTexture(native.TEXTURE_2D, textures[input]!);
+			native.viewport(0, 0, width, height); native.activeTexture(native.TEXTURE0); native.bindTexture(native.TEXTURE_2D, textures[input]);
 			if (pass?.kind === 9) {
 				const geometry = geometryUniforms!; native.useProgram(geometry.program);
 				native.uniform1i(geometry.integer, pass.integerPermutation ? 1 : 0); native.uniform4i(geometry.crop, ...pass.bounds);
 				const a = pass.mapping.outputToAperture, m = pass.mapping.apertureToSource, inverse = pass.integerTransform;
-				for (let row = 0; row < 2; row++) native.uniform3f(geometry.output[row]!, a[row * 3]!, a[row * 3 + 1]!, a[row * 3 + 2]!);
-				for (let row = 0; row < 3; row++) native.uniform3f(geometry.source[row]!, m[row * 3]!, m[row * 3 + 1]!, m[row * 3 + 2]!);
-				if (inverse) for (let row = 0; row < 2; row++) native.uniform3i(geometry.inverse[row]!, inverse[row * 3]!, inverse[row * 3 + 1]!, inverse[row * 3 + 2]!);
+				for (let row = 0; row < 2; row++) native.uniform3f(geometry.output[row], a[row * 3], a[row * 3 + 1], a[row * 3 + 2]);
+				for (let row = 0; row < 3; row++) native.uniform3f(geometry.source[row], m[row * 3], m[row * 3 + 1], m[row * 3 + 2]);
+				if (inverse) for (let row = 0; row < 2; row++) native.uniform3i(geometry.inverse[row], inverse[row * 3], inverse[row * 3 + 1], inverse[row * 3 + 2]);
 			} else if (pass && 'inputPolicy' in pass) {
 				const spatial = spatialUniforms!; native.useProgram(spatial.program);
 				native.uniform1i(spatial.kind, pass.kind); native.uniform2i(spatial.extent, width, height);
@@ -208,7 +208,7 @@ export async function openPixelFrameWebGl2ContextCurrentV1(frame: Readonly<Linea
 					native.uniform4f(params0, ...pass.params0); native.uniform4f(params1, ...pass.params1);
 					if (colorUniforms && uniforms) {
 						native.uniform4f(colorUniforms.params2, ...pass.params2);
-						for (let band = 0; band < 8; band++) uniforms.set(pass.bands[band]!, band * 4);
+						for (let band = 0; band < 8; band++) uniforms.set(pass.bands[band], band * 4);
 						uniforms.set(pass.curvePoints, 32);
 						native.uniform4fv(colorUniforms.bands, uniforms.subarray(0, 32));
 						native.uniform4i(colorUniforms.counts, ...pass.curveCounts);
@@ -226,7 +226,7 @@ export async function openPixelFrameWebGl2ContextCurrentV1(frame: Readonly<Linea
 				draw(0, 1, 4, 1); native.uniform1i(kind, mode); native.uniform4f(params0, 2, 2, 2, 0); native.drawArrays(native.TRIANGLES, 0, 3);
 				native.readPixels(0, 0, 4, 1, native.RGBA, native.FLOAT, read); assertCurrent();
 				for (let index = 0; index < probe.length; index++) {
-					const expected = Math.fround(probe[index]! * (mode === 1 && index % 4 !== 3 ? 2 : 1));
+					const expected = Math.fround(probe[index] * (mode === 1 && index % 4 !== 3 ? 2 : 1));
 					if (Object.is(read[index], expected)) continue;
 					if (Math.abs(expected) > 0 && Math.abs(expected) < MINIMUM_NORMAL) {
 						if (mode === 0 || index % 4 === 3) subnormalCopy = false; else subnormalArithmetic = false;
@@ -242,11 +242,11 @@ export async function openPixelFrameWebGl2ContextCurrentV1(frame: Readonly<Linea
 		let current = 0;
 		if (repaired) {
 			upload(1, frame.descriptor.width, frame.descriptor.height, null); upload(2, frame.descriptor.width, frame.descriptor.height, null); assertCurrent();
-			const bank = (index: number) => Object.freeze({ texture: textures[index]!, width: frame.descriptor.width, height: frame.descriptor.height });
+			const bank = (index: number) => Object.freeze({ texture: textures[index], width: frame.descriptor.width, height: frame.descriptor.height });
 			const output = await executePixelFrameWebGl2RepairExecutionCurrentV1(repairs, native, [bank(0), bank(1), bank(2)], unavailable, signal);
 			// Normalize the logical current bank without another copy/upload/readback.
 			// O becomes reusable only after every repair/halo/program has retired.
-			if (output !== 0) { const texture = textures[0]!, extent = extents[0]; textures[0] = textures[output]!; textures[output] = texture; extents[0] = extents[output]; extents[output] = extent; }
+			if (output !== 0) { const texture = textures[0], extent = extents[0]; textures[0] = textures[output]; textures[output] = texture; extents[0] = extents[output]; extents[output] = extent; }
 		}
 		if (masked) {
 			const bank = (index: number, descriptor: typeof pipeline.sourceDescriptor) => {
@@ -292,7 +292,7 @@ export async function openPixelFrameWebGl2ContextCurrentV1(frame: Readonly<Linea
 			if (status !== native.TIMEOUT_EXPIRED) unavailable('execution-unavailable');
 			await new Promise<void>(resolve => { setTimeout(resolve, 0); }); assertCurrent();
 		}
-		native.bindFramebuffer(native.FRAMEBUFFER, framebuffer); native.framebufferTexture2D(native.FRAMEBUFFER, native.COLOR_ATTACHMENT0, native.TEXTURE_2D, textures[current]!, 0);
+		native.bindFramebuffer(native.FRAMEBUFFER, framebuffer); native.framebufferTexture2D(native.FRAMEBUFFER, native.COLOR_ATTACHMENT0, native.TEXTURE_2D, textures[current], 0);
 		const pixels = allocate(); native.readPixels(0, 0, width, height, native.RGBA, native.FLOAT, pixels); assertCurrent();
 		const equivalent = masked
 			? await validatePixelFrameWebGl2MaskedReferenceCurrentV1(frame, { descriptor: pipeline.finalDescriptor, pixels }, masked.checkpointPlan, masked.receipts, assertCurrent, resources, masked.scope, signal, repaired?.phaseValue)

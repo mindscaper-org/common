@@ -21,7 +21,7 @@ interface View { readonly scope: Scope; readonly failed: boolean; readonly notic
  * presentation generation opens or a Close gesture dismisses this surface. */
 export default function FramescaperImageHdrMergeOwnerSurfaceCurrentV1(props: Props) {
 	const latest = useRef(props); latest.current = props;
-	const active = useRef<Scope | null>(null), predecessor = useRef<Promise<void>>(Promise.resolve());
+	const active = useRef<Scope | null>(null), predecessor = useRef(Promise.resolve());
 	const [view, setView] = useState<View | null>(null);
 	useEffect(() => {
 		const scope: Scope = { controller: props.controller, stop: new AbortController(), children: new Set(), retiring: new Set(),
@@ -73,7 +73,7 @@ export default function FramescaperImageHdrMergeOwnerSurfaceCurrentV1(props: Pro
 function retire(scope: Scope): Promise<void> {
 	if (scope.closing) return scope.closing;
 	let resolve!: () => void, reject!: (error: unknown) => void;
-	scope.closing = new Promise<void>((yes, no) => { resolve = yes; reject = no; }); scope.sealed = true; scope.stop.abort();
+	scope.closing = new Promise((yes, no) => { resolve = yes; reject = no; }); scope.sealed = true; scope.stop.abort();
 	void (async () => {
 		const failures: unknown[] = [];
 		const add = (error: unknown) => { if (!Object.is(error, scope.stop.signal.reason) && !failures.some(value => Object.is(value, error))) failures.push(error); };

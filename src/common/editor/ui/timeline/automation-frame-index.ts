@@ -30,7 +30,7 @@ function lowerBound(points: readonly ResolvedAutomationLanePointV21[], frame: nu
 	let first = 0, last = points.length;
 	while (first < last) {
 		const middle = first + Math.floor((last - first) / 2);
-		if (points[middle]!.frame < frame || (after && points[middle]!.frame === frame)) first = middle + 1;
+		if (points[middle].frame < frame || (after && points[middle].frame === frame)) first = middle + 1;
 		else last = middle;
 	}
 	return first;
@@ -47,8 +47,8 @@ export function automationSpanContains(spans: readonly Readonly<{ startFrame: nu
 		let first = 0, last = intervals.length;
 		while (first < last) {
 			const middle = first + Math.floor((last - first) / 2);
-			if (intervals[middle]!.start <= frame) first = middle + 1; else last = middle;
+			if (intervals[middle].start <= frame) first = middle + 1; else last = middle;
 		}
-		return first > 0 && frame <= intervals[first - 1]!.end;
+		return first > 0 && frame <= intervals[first - 1].end;
 	};
 }

@@ -6,7 +6,7 @@ import type { DesktopAudioStreamCommandBridge } from '../desktop-audio-stream-en
 import type { SndfileSampleFormat } from '../sndfile-formats.ts';
 import { withWebFileLoadLimitContext } from '../web-file-limit-failure.ts';
 
-const PCM_FORMATS = new Set<string>(['uint8', 'int16', 'int24', 'int32', 'float32']);
+const PCM_FORMATS = new Set(['uint8', 'int16', 'int24', 'int32', 'float32']);
 
 export function isExistingRawPcmFormat(format: string): format is RawPcmSampleFormat {
 	return PCM_FORMATS.has(format);

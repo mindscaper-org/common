@@ -74,11 +74,11 @@ export function createPreparedProjectSources<Buffer, Provider>(
 		let applyStarted = false;
 		try {
 			options.throwIfAborted(options.signal);
-			const preparedBuffers = new Map<string, Buffer>(options.sourceBuffers);
+			const preparedBuffers = new Map(options.sourceBuffers);
 			for (const [sourceId, buffer] of commitOptions.transientBuffers ?? []) {
 				preparedBuffers.set(sourceId, buffer);
 			}
-			const preparedProviders = new Map<string, Provider>(options.sourceChunkProviders);
+			const preparedProviders = new Map(options.sourceChunkProviders);
 			for (const [sourceId, entry] of options.prepared) {
 				preparedBuffers.delete(sourceId);
 				preparedProviders.delete(sourceId);

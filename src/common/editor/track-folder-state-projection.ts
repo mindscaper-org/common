@@ -338,7 +338,7 @@ function canonicalArray(value: unknown, name: string): readonly unknown[] {
 		throw new RangeError(`${name} cannot exceed ${TRACK_HIERARCHY_V12_LIMITS.maximumNodes} entries.`);
 	}
 	const snapshot: unknown[] = [];
-	const allowed = new Set<string>(['length']);
+	const allowed = new Set(['length']);
 	for (let index = 0; index < value.length; index += 1) {
 		const key = String(index);
 		allowed.add(key);

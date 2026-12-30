@@ -44,7 +44,7 @@ export function applyAutomation(events: readonly DawprojectAutomationEvent[], bu
 		const key = canonicalParameterAddressKey(address);
 		let parameter = parameters.get(key);
 		if (!parameter) { parameter = { address, target, timelines: [] }; parameters.set(key, parameter); }
-		parameter.timelines.push({ event, unit, points, order, start: points[0]!.frame, end: points.at(-1)!.frame });
+		parameter.timelines.push({ event, unit, points, order, start: points[0].frame, end: points.at(-1)!.frame });
 	}
 	for (const parameter of parameters.values()) importAutomationParameter(parameter, build);
 }
@@ -52,7 +52,7 @@ export function applyAutomation(events: readonly DawprojectAutomationEvent[], bu
 function importAutomationParameter({ address, target, timelines }: AutomationParameter, build: Build): void {
 	const sorted = [...timelines].sort((a, b) => a.start - b.start || a.order - b.order);
 	const selected = disjointAutomationTimelines(sorted);
-	const parameterId = timelines[0]!.event.parameterId;
+	const parameterId = timelines[0].event.parameterId;
 	if (selected.length !== sorted.length) addDeliveryReportItem(build.draft, { code: 'dawproject.automation-replaced', disposition: 'converted', severity: 'warning',
 		data: { parameterId }, message: 'Overlapping automation timelines address the same parameter. The last timeline is used for each conflicting group.' });
 	const minimum = target.minimum ?? (target.parameter === 'pan' ? -1 : 0), maximum = target.maximum ?? (target.parameter === 'volume' ? 4 : 1);
@@ -74,7 +74,7 @@ function importAutomationParameter({ address, target, timelines }: AutomationPar
 			if (previous) output[output.length - 1] = { ...previous, interpolation: 'hold' };
 			for (const point of converted) output.push(point);
 			silenceRamp ||= source.some((point, index) => point.interpolation === 'linear' && source[index + 1]
-				&& (point.value === Number.NEGATIVE_INFINITY || source[index + 1]!.value === Number.NEGATIVE_INFINITY));
+				&& (point.value === Number.NEGATIVE_INFINITY || source[index + 1].value === Number.NEGATIVE_INFINITY));
 		}
 		const lane = interchangeAutomationLane(output, address, build.createStableId);
 		if (!lane) return;

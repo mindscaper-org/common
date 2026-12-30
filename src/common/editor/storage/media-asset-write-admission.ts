@@ -34,7 +34,7 @@ export class MediaAssetWriteAdmission {
 			this.#externalListening = true;
 		}
 		let settle!: (settlement: MediaAssetWriteSettlement) => void;
-		this.#settled = new Promise<MediaAssetWriteSettlement>((resolve) => { settle = resolve; });
+		this.#settled = new Promise((resolve) => { settle = resolve; });
 		this.#settle = settle;
 		this.#registration.attachAbort(async () => {
 			this.#maintenanceReason ??= createAbortError('Media storage maintenance cancelled writer admission.');

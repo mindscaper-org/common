@@ -48,7 +48,7 @@ export async function writeLinearChromaticAberrationV1(plan: PreparedLinearChrom
 	const shared = mapping.red !== 0 && mapping.red === mapping.blue, pair = { red: 0, blue: 0 };
 	for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
 		const offset = (y * width + x) * 4;
-		let red = planes.source[offset]!, blue = planes.source[offset + 2]!;
+		let red = planes.source[offset], blue = planes.source[offset + 2];
 		if (shared) {
 			if (writeImageChromaticAberrationTapsV1(mapping, 'red', x, y, taps)) {
 				samplePair(planes.source, width, height, taps, pair); red = pair.red; blue = pair.blue;
@@ -59,7 +59,7 @@ export async function writeLinearChromaticAberrationV1(plan: PreparedLinearChrom
 			if (mapping.blue !== 0) blue = writeImageChromaticAberrationTapsV1(mapping, 'blue', x, y, taps)
 				? sample(planes.source, 2, width, height, taps) : 0;
 		}
-		writeLinearKernelPixelV1(planes.target, offset, red, planes.source[offset + 1]!, blue, planes.source[offset + 3]!);
+		writeLinearKernelPixelV1(planes.target, offset, red, planes.source[offset + 1], blue, planes.source[offset + 3]);
 		if (budget.visit()) await budget.yield();
 	}
 	check();
@@ -70,8 +70,8 @@ function sample(source: Float32Array<ArrayBuffer>, channel: 0 | 2, width: number
 	for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {
 		const sx = taps.x + dx * taps.stepX, sy = taps.y + dy * taps.stepY;
 		if (sx < 0 || sx >= width || sy < 0 || sy >= height) continue;
-		const from = (sy * width + sx) * 4, weight = (dx ? taps.fractionX : 1 - taps.fractionX) * (dy ? taps.fractionY : 1 - taps.fractionY), a = source[from + 3]! * weight;
-		alpha += a; value += source[from + channel]! * a;
+		const from = (sy * width + sx) * 4, weight = (dx ? taps.fractionX : 1 - taps.fractionX) * (dy ? taps.fractionY : 1 - taps.fractionY), a = source[from + 3] * weight;
+		alpha += a; value += source[from + channel] * a;
 	}
 	return alpha === 0 ? 0 : value / alpha;
 }
@@ -82,8 +82,8 @@ function samplePair(source: Float32Array<ArrayBuffer>, width: number, height: nu
 	for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {
 		const sx = taps.x + dx * taps.stepX, sy = taps.y + dy * taps.stepY;
 		if (sx < 0 || sx >= width || sy < 0 || sy >= height) continue;
-		const from = (sy * width + sx) * 4, weight = (dx ? taps.fractionX : 1 - taps.fractionX) * (dy ? taps.fractionY : 1 - taps.fractionY), a = source[from + 3]! * weight;
-		alpha += a; red += source[from]! * a; blue += source[from + 2]! * a;
+		const from = (sy * width + sx) * 4, weight = (dx ? taps.fractionX : 1 - taps.fractionX) * (dy ? taps.fractionY : 1 - taps.fractionY), a = source[from + 3] * weight;
+		alpha += a; red += source[from] * a; blue += source[from + 2] * a;
 	}
 	result.red = alpha === 0 ? 0 : red / alpha; result.blue = alpha === 0 ? 0 : blue / alpha;
 }

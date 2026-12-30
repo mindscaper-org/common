@@ -36,7 +36,7 @@ export async function executePixelFrameWebGl2RepairPrefixCurrentV1(gl: WebGL2Ren
 	const draws: PixelFrameWebGl2RepairDrawsCurrentV1 = { clone: 0, donor: 0, membership: 0, boundary: 0, reduction: 0, delta: 0, initial: 0, rhs: 0, jacobi: 0, healBlend: 0 };
 	if (!plan.hasActive) return Object.freeze({ index: 0, draws: Object.freeze(draws) });
 	return withMaskNativeCurrentV1(gl, check, unavailable, async native => {
-		const original = captured[0]!, banks = [captured[1]!, captured[2]!] as const, clone = native.program(CLONE), blend = native.program(BLEND);
+		const original = captured[0], banks = [captured[1], captured[2]] as const, clone = native.program(CLONE), blend = native.program(BLEND);
 		let current = original, index: 0 | 1 | 2 = 0;
 		for (const spot of plan.spots) {
 			check(); if (!spot.spot.enabled || spot.spot.opacity === 0 || !spot.rectangle.width || !spot.rectangle.height) continue;
@@ -89,7 +89,7 @@ async function heal(gl: WebGL2RenderingContext, original: MaskTextureCurrentV1, 
 		// A rounded GPU status cannot establish CPU semantic invalidity. The
 		// broker retires this attempt before unchanged CPU evaluation distinguishes
 		// a genuine no-boundary RangeError from lost paired boundary weight.
-		if (![...status].every(Number.isFinite) || status[3]! < 0) unavailable('numeric-range');
+		if (![...status].every(Number.isFinite) || status[3] < 0) unavailable('numeric-range');
 		if (status[3] === 0) return false;
 		native.draw(program.initial, a, () => { sample(gl, program.initial, 'uDonor', 0, donor); sample(gl, program.initial, 'uMember', 1, member); sample(gl, program.initial, 'uDeltaImage', 2, b); }); draws.initial++;
 		native.draw(program.rhs, rhs, () => { sample(gl, program.rhs, 'uOriginal', 0, original); sample(gl, program.rhs, 'uDonor', 1, donor);

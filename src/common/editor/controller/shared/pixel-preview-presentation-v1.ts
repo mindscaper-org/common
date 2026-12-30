@@ -251,7 +251,7 @@ export class PixelPreviewPresentationV1 {
 	close(): Promise<void> {
 		if (this.#closing) return this.#closing;
 		let resolve!: () => void, reject!: (error: unknown) => void;
-		this.#closing = new Promise<void>((done, fail) => { resolve = done; reject = fail; });
+		this.#closing = new Promise((done, fail) => { resolve = done; reject = fail; });
 		this.#closed = true;
 		try {
 			void this.pause().then(() => { this.#targets.clear(); this.#listener = null; resolve(); }, reject);

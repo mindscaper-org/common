@@ -47,7 +47,7 @@ export class DesktopCodecOperationQueue {
 			return this.#releaseOnce();
 		}
 		if (this.#waiting.length >= 8) return Promise.reject(new CodecQueueFullError('The desktop codec queue is full.'));
-		return new Promise<() => void>((resolve, reject) => {
+		return new Promise((resolve, reject) => {
 			const waiter: Waiter = { signal, resolve, reject, onAbort: () => {
 				const index = this.#waiting.indexOf(waiter);
 				if (index < 0) return;

@@ -52,12 +52,12 @@ function parseLines(lines: readonly string[], sampleRate: number, knownTempos: r
 		if (timingDirty) {
 			let appendable = true;
 			for (let index = preparedTempos; appendable && index < declarations.length; index += 1) {
-				const declaration = declarations[index]!;
+				const declaration = declarations[index];
 				appendable = declaration.beat === undefined && resolvedTiming.appendTempo(declaration);
 			}
 			// Inserting a point already on the clock does not change its mapping.
 			for (let index = preparedAnchors; appendable && index < clockAnchors.length; index += 1) {
-				const anchor = clockAnchors[index]!;
+				const anchor = clockAnchors[index];
 				appendable = resolvedTiming.frameToBeat(anchor.frame) === anchor.beat;
 			}
 			if (!appendable) resolvedTiming = createMidiTempoTimeline(allegroTempoDeclarations(declarations, clockAnchors, sampleRate), sampleRate, 100);
@@ -100,7 +100,7 @@ function parseLines(lines: readonly string[], sampleRate: number, knownTempos: r
 			}
 			const offsetMatch = /^#offset\s+(.+)$/i.exec(line);
 			if (offsetMatch) {
-				const nextOffset = allegroNumber(offsetMatch[1]!, 'offset') * sampleRate;
+				const nextOffset = allegroNumber(offsetMatch[1], 'offset') * sampleRate;
 				if (offsetSeen && nextOffset !== offset) throw new RangeError('Allegro offset is specified twice.');
 				offsetSeen = true;
 				offset = nextOffset;
@@ -121,7 +121,7 @@ function parseLines(lines: readonly string[], sampleRate: number, knownTempos: r
 			const timeTokens = tokens.filter(token => /^T/i.test(token));
 			if (timeTokens.some(token => token !== timeTokens[0])) throw new RangeError('Allegro time is specified twice.');
 			for (const token of tokens) {
-				const initial = token[0]!.toUpperCase();
+				const initial = token[0].toUpperCase();
 				const value = token.slice(1);
 				if (initial === 'T') {
 					const position = allegroTimeField(value, sampleRate, timing, deferBeatTempoFrames && tokens.some(field => field.startsWith('-tempor:')));
@@ -129,7 +129,7 @@ function parseLines(lines: readonly string[], sampleRate: number, knownTempos: r
 				} else if (initial === '-') {
 					const attribute = /^-([a-zA-Z][\da-zA-Z_]*):(.+)$/.exec(token);
 					if (!attribute) throw new RangeError(`Invalid Allegro attribute: ${token}.`);
-					attributes.push([attribute[1]!, attribute[2]!]);
+					attributes.push([attribute[1], attribute[2]]);
 				} else if (initial === 'V') channel = value === '-' ? -1 : allegroNumber(value, 'channel');
 				else if (initial === 'L') velocity = allegroVelocity(value);
 				else if (initial === 'K') key = allegroPitch(value, pitch);

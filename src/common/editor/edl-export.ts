@@ -133,7 +133,7 @@ function createEdlExportInput(request: EdlExportRequest): EdlExportResult {
 	let emitted = 0;
 	const reels = allocateEdlReelNames(events, EDL_REEL_LENGTH);
 	for (const [index, event] of events.entries()) {
-		const reel = reportReel(reels[index]!, index, draft);
+		const reel = reportReel(reels[index], index, draft);
 		const number = String(emitted + 1).padStart(3, '0');
 		lines.push([
 			number,

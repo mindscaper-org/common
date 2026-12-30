@@ -20,7 +20,7 @@ export function sampleMotionAeNumericProperty(
 		if (Object.prototype.toString.call(value) !== '[object Array]' || value.length !== property.value.length) throw new Error('AE sampled dimension changed.');
 		const copy: number[] = [];
 		for (let axis = 0; axis < value.length; axis++) {
-			const channel = value[axis]!;
+			const channel = value[axis];
 			if (typeof channel !== 'number' || !isFinite(channel) || Math.abs(channel) > 1e12) throw new Error('AE sampled value must be finite and within the exchange range.');
 			copy.push(channel);
 		}
@@ -31,7 +31,7 @@ export function sampleMotionAeNumericProperty(
 		disposition: property.expression.enabled ? 'sampled' as const : property.expression.disposition };
 	if (expression?.enabled) {
 		for (let index = report.length - 1; index >= 0; index--) {
-			const entry = report[index]!;
+			const entry = report[index];
 			if (entry.scopeId === layerId && entry.propertyPath === path && entry.code === 'expression') report.splice(index, 1);
 		}
 	}

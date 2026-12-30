@@ -77,7 +77,7 @@ export function createTakeCycleProductionComposition(
 		resolveLaneTarget: ({ plan }) => requireOrchestrator().resolveLaneTarget(plan.laneId),
 		describeSource: ({ publication }) => requireOrchestrator().describeSource(publication.mediaId),
 		readPassChunks: ({ envelope, entryIndex, ownership }) => requireOrchestrator().readPassChunks(
-			envelope.entries[entryIndex]!.journal.binding.mediaId,
+			envelope.entries[entryIndex].journal.binding.mediaId,
 			{ signal: ownership.signal },
 		),
 		createCompRegionId: () => dependencies.createId('comp-region'),

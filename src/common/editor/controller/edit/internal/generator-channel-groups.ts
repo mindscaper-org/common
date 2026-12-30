@@ -33,6 +33,6 @@ export function generatorChannelGroups(
 	return [...tracksByWidth].map(([width, tracks]) => ({
 		channelCount: width,
 		selection: { ...selection, trackIds: tracks.map(({ id }) => id) },
-		track: tracks.find(({ id }) => id === focused.id) ?? tracks[0]!,
+		track: tracks.find(({ id }) => id === focused.id) ?? tracks[0],
 	}));
 }

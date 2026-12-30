@@ -25,7 +25,7 @@ export function midiDocumentFromVampNotes(
 	if (!result.features.length) throw new RangeError('This result contains no notes.');
 	const notes = result.features.map((feature, index) => {
 		if (feature.values.length !== 1 || feature.duration === null) throw new TypeError('Each Vamp note requires one pitch and a duration.');
-		const value = feature.values[0]!;
+		const value = feature.values[0];
 		const pitch = kind === 'frequency' ? Math.round(69 + 12 * Math.log2(value / 440)) : value;
 		if (!isSafeIntegerInRange(pitch, 0, 127)) throw new RangeError('A Vamp note pitch is outside the MIDI range.');
 		const range = vampFeatureFrameRange(result.request, feature);

@@ -33,9 +33,9 @@ export function parseMidiFile(input: Uint8Array | ArrayBuffer, options: MidiFile
 	const tickSegments = [{ tick: 0, numerator: 0n, sampleMicros: 500_000n * BigInt(sampleRate) }];
 	for (const event of tempoEvents) {
 		if (event.data.length !== 3) throw new RangeError('Invalid MIDI tempo event.');
-		const micros = event.data[0]! * 65_536 + event.data[1]! * 256 + event.data[2]!;
+		const micros = event.data[0] * 65_536 + event.data[1] * 256 + event.data[2];
 		if (!micros) throw new RangeError('Invalid zero MIDI tempo.');
-		const previous = tickSegments[tickSegments.length - 1]!;
+		const previous = tickSegments[tickSegments.length - 1];
 		const numerator = previous.numerator + BigInt(event.tick - previous.tick) * previous.sampleMicros;
 		const frame = division & 0x8000 ? smpteFrame(event.tick, division, sampleRate)
 			: roundRational(numerator, tickDenominator, 'point');
@@ -49,8 +49,8 @@ export function parseMidiFile(input: Uint8Array | ArrayBuffer, options: MidiFile
 		if (division & 0x8000) return smpteFrame(tick, division, sampleRate);
 		let low = 0;
 		let high = tickSegments.length;
-		while (low + 1 < high) { const middle = Math.floor((low + high) / 2); if (tickSegments[middle]!.tick <= tick) low = middle; else high = middle; }
-		const segment = tickSegments[low]!;
+		while (low + 1 < high) { const middle = Math.floor((low + high) / 2); if (tickSegments[middle].tick <= tick) low = middle; else high = middle; }
+		const segment = tickSegments[low];
 		return roundRational(segment.numerator + BigInt(tick - segment.tick) * segment.sampleMicros, tickDenominator, 'point');
 	};
 	const signatures: MidiFileSignature[] = [];
@@ -60,7 +60,7 @@ export function parseMidiFile(input: Uint8Array | ArrayBuffer, options: MidiFile
 		const notes: MidiNote[] = [];
 		const events: MidiFileEvent[] = [];
 		let noteIndex = 0;
-		const hasTextChannels = track.events.some(event => event.metaType === 32 && event.data.length === 1 && event.data[0]! <= 15);
+		const hasTextChannels = track.events.some(event => event.metaType === 32 && event.data.length === 1 && event.data[0] <= 15);
 		let textChannel: number | null = null;
 		const hasPorts = track.events.some(event => event.metaType === 0x21 && event.data.length === 1);
 		let port = 0;
@@ -71,8 +71,8 @@ export function parseMidiFile(input: Uint8Array | ArrayBuffer, options: MidiFile
 			const stop = allNotesOff ? { kind: 'all-notes-off' as const, frame: startFrame, channel: start.status & 15,
 				releaseId: allNotesOff.id, soundEndFrame: allNotesOff.soundEndTick === null ? null : tickToFrame(allNotesOff.soundEndTick) }
 				: allSoundOff ? { kind: 'all-sound-off' as const, frame: startFrame, channel: start.status & 15 } : null;
-			notes.push({ id: `midi-${trackIndex}-${noteIndex++}`, pitch: start.data[0]!, channel: start.status & 15,
-				velocity: start.data[1]!, startFrame, durationFrames: Math.max(1, endFrame - startFrame),
+			notes.push({ id: `midi-${trackIndex}-${noteIndex++}`, pitch: start.data[0], channel: start.status & 15,
+				velocity: start.data[1], startFrame, durationFrames: Math.max(1, endFrame - startFrame),
 				...(!!releaseVelocity && { releaseVelocity }),
 				...(!!hasPorts && { midiPort: port }),
 				...(!!(stop && endFrame === startFrame) && { onsetStop: stop }) });
@@ -80,14 +80,14 @@ export function parseMidiFile(input: Uint8Array | ArrayBuffer, options: MidiFile
 		for (const [order, event] of track.events.entries()) {
 			const type = event.status & 240;
 			if (event.status < 240) textChannel = null;
-			else if (event.metaType === 32 && event.data.length === 1 && event.data[0]! <= 15) textChannel = event.data[0]!;
-			if (event.metaType === 0x21 && event.data.length === 1) port = event.data[0]!;
+			else if (event.metaType === 32 && event.data.length === 1 && event.data[0] <= 15) textChannel = event.data[0];
+			if (event.metaType === 0x21 && event.data.length === 1) port = event.data[0];
 			if (event.metaType === 81) continue;
 			if (event.metaType === 88) {
-				if (event.data.length !== 4 || event.data[1]! > 30 || !event.data[0]) throw new RangeError('Invalid MIDI time signature.');
-				signatures.push({ frame: tickToFrame(event.tick), numerator: event.data[0], denominator: 2 ** event.data[1]!,
-					...(event.data[2] !== 24 && { clocksPerMetronomeClick: event.data[2]! }),
-					...(event.data[3] !== 8 && { notated32ndNotesPerQuarter: event.data[3]! }) });
+				if (event.data.length !== 4 || event.data[1] > 30 || !event.data[0]) throw new RangeError('Invalid MIDI time signature.');
+				signatures.push({ frame: tickToFrame(event.tick), numerator: event.data[0], denominator: 2 ** event.data[1],
+					...(event.data[2] !== 24 && { clocksPerMetronomeClick: event.data[2] }),
+					...(event.data[3] !== 8 && { notated32ndNotesPerQuarter: event.data[3] }) });
 			} else if (type === 128 || type === 144) {
 				if (type === 144 && event.data[1]) {
 					const release = releases.get(event);
@@ -95,7 +95,7 @@ export function parseMidiFile(input: Uint8Array | ArrayBuffer, options: MidiFile
 				}
 			} else {
 				events.push({ frame: tickToFrame(event.tick), status: event.status, data: event.data, ...(event.metaType !== undefined && { metaType: event.metaType }),
-					...(!!(type === 176 && [123, 124, 125, 126, 127].includes(event.data[0]!)) && { releaseId: midiFileNoteReleaseId(trackIndex, order) }),
+					...(!!(type === 176 && [123, 124, 125, 126, 127].includes(event.data[0])) && { releaseId: midiFileNoteReleaseId(trackIndex, order) }),
 					...(!!(hasTextChannels && event.status === 255 && [1, 2, 4, 5, 6, 7, 8, 9].includes(event.metaType ?? -1)) && { textChannel }),
 					...(event.metaType === 0x54 && { conductor: format === 0 || trackIndex === 0 }) });
 			}
@@ -194,7 +194,7 @@ export function writeMidiFile(document: MidiFileDocument): Uint8Array<ArrayBuffe
 		const keyReleases = new Map<string, number>();
 		let port = 0;
 		for (const [position, event] of auxiliary.entries()) {
-			if (event.status === 255 && event.metaType === 0x21 && event.data.length === 1) port = event.data[0]!;
+			if (event.status === 255 && event.metaType === 0x21 && event.data.length === 1) port = event.data[0];
 			const order = (position + 1) / (auxiliary.length + 1);
 			events.push({ ...event, tick: tick(event.frame), order });
 			if ((event.status & 240) === 176 && event.data[0] === 120) {

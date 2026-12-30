@@ -27,7 +27,7 @@ export async function materializeClipChunkLoops(plans: ClipSchedulePlan[], conte
 		const existing = cache?.findIndex(entry => entry.source === source && entry.key === key) ?? -1;
 		let buffer: AudioBuffer;
 		if (cache && existing >= 0) {
-			const entry = cache.splice(existing, 1)[0]!;
+			const entry = cache.splice(existing, 1)[0];
 			cache.push(entry);
 			buffer = entry.buffer;
 		} else {

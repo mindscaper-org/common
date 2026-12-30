@@ -13,11 +13,11 @@ export function motionVideoI420Pixels(surface: MotionSurface, background: Motion
 	const { width, height, pixels } = surface;
 	const clear = background.map(value => encodeMotionChannel(value, 'rec709'));
 	return videoI420Pixels(width, height, (at, rgb) => {
-		const pixel = at * 4, alpha = pixels[pixel + 3]!;
+		const pixel = at * 4, alpha = pixels[pixel + 3];
 		if (alpha === 0 && pixels[pixel] === 0 && pixels[pixel + 1] === 0 && pixels[pixel + 2] === 0) {
-			rgb[0] = clear[0]!; rgb[1] = clear[1]!; rgb[2] = clear[2]!; return;
+			rgb[0] = clear[0]; rgb[1] = clear[1]; rgb[2] = clear[2]; return;
 		}
 		const remaining = 1 - alpha;
-		for (let c = 0; c < 3; c++) rgb[c] = encodeMotionChannel(Math.min(1, pixels[pixel + c]! + background[c]! * remaining), 'rec709');
+		for (let c = 0; c < 3; c++) rgb[c] = encodeMotionChannel(Math.min(1, pixels[pixel + c] + background[c] * remaining), 'rec709');
 	});
 }

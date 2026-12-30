@@ -39,9 +39,9 @@ export function matchEqPreviewReports(result: unknown): readonly MatchEqPreviewR
 export function levelMatchEqPreview(output: Float32Array[], input: Float32Array[], maximumFrames: number): Float32Array[] {
 	let before = 0, after = 0;
 	for (let channel = 0; channel < output.length; channel++) {
-		const source = input[channel]!, destination = output[channel]!;
+		const source = input[channel], destination = output[channel];
 		for (let frame = 0; frame < Math.min(maximumFrames, destination.length, source.length); frame++) {
-			before += source[frame]! ** 2; after += destination[frame]! ** 2;
+			before += source[frame] ** 2; after += destination[frame] ** 2;
 		}
 	}
 	const gain = before > 0 && after > 0 ? clampNumber(Math.sqrt(before / after), .125, 8) : 1;

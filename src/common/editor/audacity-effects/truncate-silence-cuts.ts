@@ -41,7 +41,7 @@ export function renderDisjointTruncateSilence(
 		}
 		output.set(channel.subarray(cursor), destination);
 		for (let cutIndex = cuts.length - 1; cutIndex >= 0; cutIndex -= 1) {
-			const cut = cuts[cutIndex]!;
+			const cut = cuts[cutIndex];
 			const first = cut.start - Math.floor(cut.blend / 2);
 			const second = cut.end - Math.floor(cut.blend / 2);
 			for (let index = 0; index < cut.blend; index += 1) {

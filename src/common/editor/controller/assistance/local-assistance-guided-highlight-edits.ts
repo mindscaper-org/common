@@ -132,7 +132,7 @@ export function validateLocalAssistanceGuidedHighlightDraftV1(
 		throw new TypeError('A Guided highlight draft changed proposal-set authority.');
 	}
 	for (const [index, candidate] of draft.proposals.entries()) {
-		const base = original.proposals[index]!;
+		const base = original.proposals[index];
 		if (candidate.id !== base.id || !sameJsonRepresentation(invariant(candidate), invariant(base))) {
 			throw new TypeError('A Guided highlight draft cannot rewrite authenticated evidence authority.');
 		}
@@ -186,7 +186,7 @@ function exactProposal(
 ): AssistanceOwnedHighlightProposalsV1['proposals'][number] {
 	const matches = value.proposals.filter((proposal) => proposal.id === id);
 	if (matches.length !== 1) throw new RangeError(`Unknown Guided highlight proposal ${id}.`);
-	return matches[0]!;
+	return matches[0];
 }
 
 function mapSourceBoundary(
@@ -216,8 +216,8 @@ function cropAt(
 	if (exact) return exact;
 	const rightIndex = keyframes.findIndex((keyframe) => keyframe.sourceFrame > sourceFrame);
 	if (rightIndex < 1) throw new RangeError('A Guided highlight trim escaped its crop path.');
-	const left = keyframes[rightIndex - 1]!;
-	const right = keyframes[rightIndex]!;
+	const left = keyframes[rightIndex - 1];
+	const right = keyframes[rightIndex];
 	const ratio = (sourceFrame - left.sourceFrame) / (right.sourceFrame - left.sourceFrame);
 	const crop = Object.freeze({
 		left: interpolate(left.crop.left, right.crop.left, ratio),

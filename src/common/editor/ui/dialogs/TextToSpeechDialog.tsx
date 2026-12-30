@@ -54,7 +54,7 @@ export interface TextToSpeechDialogProps {
 export default function TextToSpeechDialog({
 	port, modelBridge, copy, locale, onClose, replacementLocked = false,
 }: TextToSpeechDialogProps) {
-	const [state, setState] = useState<TextToSpeechDialogState>(INITIAL_STATE);
+	const [state, setState] = useState(INITIAL_STATE);
 	const [managingModels, setManagingModels] = useState(false);
 	const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 	const loadedOnce = useRef(false);

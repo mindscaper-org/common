@@ -117,7 +117,7 @@ function VideoKeyframeDialogSession({
 					...easedVideoKeyframeBezierControls(start, end),
 				} : { kind },
 			}), { key: 'videoKeyframesApplied', fallback: 'Video keyframes applied.' },
-			() => form.querySelector<HTMLElement>('[data-video-keyframe-field="target"]'));
+			() => form.querySelector('[data-video-keyframe-field="target"]'));
 		} catch {
 			setError({ key: 'videoKeyframesInvalid', fallback: 'Check the exact positions, values, and curve shape.' });
 		}

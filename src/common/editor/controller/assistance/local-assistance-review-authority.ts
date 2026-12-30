@@ -54,10 +54,10 @@ async function reviewAuthority(prepared: LocalAssistancePreparedMedia): Promise<
 		return Object.freeze({});
 	}
 	const audioInputs = prepared.inputs.filter(({ role }) => role === 'audio');
-	if (audioInputs.length !== 1 || audioInputs[0]!.mediaType !== 'audio/wav') {
+	if (audioInputs.length !== 1 || audioInputs[0].mediaType !== 'audio/wav') {
 		throw new TypeError('Audio-result review requires one exact conformed WAV input.');
 	}
-	const descriptor = await inspectWavBlobPcm(audioInputs[0]!.bytes) as Readonly<{
+	const descriptor = await inspectWavBlobPcm(audioInputs[0].bytes) as Readonly<{
 		sampleFormat: string;
 		sampleRate: number;
 		channelCount: number;
@@ -78,11 +78,11 @@ async function editorialAuthority(
 	prepared: LocalAssistancePreparedMedia,
 ): Promise<LocalAssistanceReviewAuthority> {
 	const inputs = prepared.inputs.filter(({ role }) => role === 'editorial-context');
-	if (inputs.length !== 1 || inputs[0]!.bytes.size > 512 * 1024) {
+	if (inputs.length !== 1 || inputs[0].bytes.size > 512 * 1024) {
 		throw new TypeError('Editorial review requires one bounded exact context input.');
 	}
 	let value: unknown;
-	try { value = JSON.parse(await inputs[0]!.bytes.text()) as unknown; }
+	try { value = JSON.parse(await inputs[0].bytes.text()) as unknown; }
 	catch (error) { throw new TypeError('Editorial context is not valid JSON.', { cause: error }); }
 	const plan = reviewAssistanceEditorialGenerationPlanV1(value);
 	return Object.freeze({ editorialCandidateIds: plan.authorizedCandidateIds });

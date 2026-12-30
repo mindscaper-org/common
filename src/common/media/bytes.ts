@@ -21,7 +21,7 @@ export function hashingStream(
 	signal?: AbortSignal,
 	assertSignal: (signal?: AbortSignal) => void = current => current?.throwIfAborted(),
 ): ReadableStream<Uint8Array> {
-	return stream.pipeThrough(new TransformStream<Uint8Array, Uint8Array>({
+	return stream.pipeThrough(new TransformStream({
 		transform(chunk, controller) {
 			assertSignal(signal);
 			const bytes = byteChunk(chunk);

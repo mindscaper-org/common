@@ -15,7 +15,7 @@ export async function calculateAudioAnalysisReportInWorker(
 	if (typeof Worker === 'function' || client.workerFactory) {
 		const channels = request.channels.map(channel => channel.slice());
 		try {
-			const result = await runOneShotWorkerTask<unknown>({ ...request, channels },
+			const result = await runOneShotWorkerTask({ ...request, channels },
 				client.workerFactory ?? defaultWorkerFactory, { signal: client.signal, transfer: channels.map(channel => channel.buffer),
 					wrapTransportError: error => error instanceof Error && error.name === 'AbortError' ? error
 						: new ReportWorkerTransportError('The analysis report worker is unavailable.', { cause: error }) });

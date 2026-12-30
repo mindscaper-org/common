@@ -30,7 +30,7 @@ export function normalizeStoredDraft(record: StorageRecord): TakeCycleCaptureDra
 	}
 	const draft = normalizeDraft(record.takeCycleCaptureDraft, record.sourceToken);
 	const captureFrames = draft.lane.captureSpans.at(-1)!.endSample - draft.lane.loopStartSample;
-	const source = draft.sources[0]!;
+	const source = draft.sources[0];
 	if (record.id !== draft.draftId || record.type !== DRAFT_MARKER
 		|| Number(record.frameCount ?? record.frameLength) !== captureFrames
 		|| Number(record.sampleRate) !== source.sampleRate
@@ -90,11 +90,11 @@ export function normalizeDraft(value: unknown, draftTokenValue: unknown): TakeCy
 	});
 	const publications = publicationValues.map((value, index) => {
 		const publication = dataRecord(value, 'take cycle publication');
-		if (publication.takeId !== plan.passes[index]!.takeId) throw new Error('Take cycle take identity changed.');
+		if (publication.takeId !== plan.passes[index].takeId) throw new Error('Take cycle take identity changed.');
 		return Object.freeze({
 			journalId: stableId(publication.journalId, 'take cycle journalId'),
-			laneId: plan.passes[index]!.laneId,
-			takeId: plan.passes[index]!.takeId,
+			laneId: plan.passes[index].laneId,
+			takeId: plan.passes[index].takeId,
 			mediaId: stableId(publication.mediaId, 'take cycle mediaId'),
 			byteLength: positiveInteger(publication.byteLength, 'take cycle publication byteLength'),
 			sha256: sha256(publication.sha256),
@@ -102,8 +102,8 @@ export function normalizeDraft(value: unknown, draftTokenValue: unknown): TakeCy
 	});
 	const sourceValues = denseArray(record.sources, TAKE_CYCLE_CAPTURE_MAXIMUM_PASSES);
 	if (sourceValues.length !== publications.length) throw new Error('Take cycle source descriptions are incomplete.');
-	const sources = sourceValues.map((value, index) => normalizeSource(value, publications[index]!.mediaId,
-		plan.passes[index]!.captureEndSample - plan.passes[index]!.captureStartSample));
+	const sources = sourceValues.map((value, index) => normalizeSource(value, publications[index].mediaId,
+		plan.passes[index].captureEndSample - plan.passes[index].captureStartSample));
 	return Object.freeze({
 		version: DRAFT_VERSION,
 		draftId: stableId(record.draftId, 'take cycle draftId'),

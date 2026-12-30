@@ -107,7 +107,7 @@ async function withNativeProxySource<Result>(plan: Readonly<NativeDevelopProxySo
 			const sourceRow = Math.floor(y * sourceHeight / height) * sourceWidth;
 			for (let x = 0; x < width; x++) {
 				const from = (sourceRow + Math.floor(x * sourceWidth / width)) * 4, to = (y * width + x) * 4;
-				for (let channel = 0; channel < 4; channel++) pixels[to + channel] = frame.pixels[from + channel]!;
+				for (let channel = 0; channel < 4; channel++) pixels[to + channel] = frame.pixels[from + channel];
 			}
 		}
 		const proxy = readPixelFrameV1({ descriptor: plan.proxyPlan.descriptor, pixels }, PROXY_LIMITS);

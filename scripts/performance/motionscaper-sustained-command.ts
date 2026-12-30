@@ -29,7 +29,7 @@ function parseState(text: string): ProcessState {
 	const releasedDeadTask = fields[0] === 'X' && group === -1 && session === -1;
 	if (!Number.isSafeInteger(group) || !Number.isSafeInteger(session)
 		|| ((group < 0 || session < 0) && !releasedDeadTask)) throw new Error('Invalid command process group/session.');
-	return { ...identity, group, session, state: fields[0]! };
+	return { ...identity, group, session, state: fields[0] };
 }
 
 /** Linux commands get their own session. Only authenticated PID/start identities are signalled;

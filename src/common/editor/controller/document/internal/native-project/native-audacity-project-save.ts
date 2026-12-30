@@ -365,7 +365,7 @@ async function readStoredAudacityChannels(
 			|| packet.some(channel => !(channel instanceof Float32Array) || channel.length !== frames)) {
 			throw new Error(`Audacity source ${source.id} has invalid stored PCM chunks.`);
 		}
-		for (let channel = 0; channel < channels.length; channel += 1) channels[channel]!.set(packet[channel]!, offset);
+		for (let channel = 0; channel < channels.length; channel += 1) channels[channel].set(packet[channel], offset);
 		offset += frames;
 	}
 	signal.throwIfAborted();

@@ -53,7 +53,7 @@ export interface TrimMediaCutRequest {
 export function trimMediaContainerForMimeType(
 	mimeType: string,
 ): Readonly<{ container: string; extension: string }> {
-	const normalized = String(mimeType || '').split(';')[0]!.trim().toLowerCase();
+	const normalized = String(mimeType || '').split(';')[0].trim().toLowerCase();
 	const known = TRIM_MEDIA_CONTAINERS[normalized];
 	if (!known) throw new RangeError(`A ${normalized || 'nameless'} source cannot be trimmed by copying.`);
 	return known;

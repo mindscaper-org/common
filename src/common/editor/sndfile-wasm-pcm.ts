@@ -106,7 +106,7 @@ export async function createSndfileWasmPcmDecoder(createModule: SndfileWasmFacto
 						}
 						const channels = Array.from({ length: channelCount }, (_, channel) => {
 							const plane = new Float32Array(frames);
-							for (let frame = 0; frame < frames; frame++) plane[frame] = heap[start + frame * channelCount + channel]!;
+							for (let frame = 0; frame < frames; frame++) plane[frame] = heap[start + frame * channelCount + channel];
 							return plane;
 						});
 						position += frames;

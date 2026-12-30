@@ -211,7 +211,7 @@ function assertReviewAuthority(
 	const expected = exactOutputClaim(workflow.outputs,
 		workflow.workflowId === 'index-transcript' ? 'publish-transcript-index' : 'publish-video-index',
 		slotId);
-	const actual = review.outputs[0]!;
+	const actual = review.outputs[0];
 	if (actual.claim.claimId !== expected.claimId || actual.stageId !== expected.stageId
 		|| actual.slotId !== expected.slotId) {
 		throw new TypeError('The Guided index review changed its terminal claim authority.');
@@ -223,7 +223,7 @@ function exactOutputClaim(
 ): AssistanceWorkflowOutputClaimV1 {
 	const matches = claims.filter((claim) => claim.stageId === stageId && claim.slotId === slotId);
 	if (matches.length !== 1) throw new TypeError('The Guided index output claim is missing or repeated.');
-	return matches[0]!;
+	return matches[0];
 }
 
 function selectedIds(

@@ -34,7 +34,7 @@ export function resolveSelectedAudioWarpAuthority(
 	const owners = clip ? dataRecords(project.tracks).filter((track) => (
 		Array.isArray(track.clipIds) && track.clipIds.includes(clip.id)
 	)) : [];
-	const track = owners.length === 1 ? owners[0]! : null;
+	const track = owners.length === 1 ? owners[0] : null;
 	const source = clip ? dataRecords(project.sources).find(({ id }) => (
 		id === clip.sourceId
 	)) ?? null : null;

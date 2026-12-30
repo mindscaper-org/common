@@ -26,13 +26,13 @@ export function readMotionAeImportGaussian(layer: Record<string, unknown>, input
 				if (control.kind === 'group') {
 					if (property.kind !== 'group') throw new Error('Gaussian control group changed.'); const children = array(property.children, 32);
 					if (children.length !== control.children.length) throw new Error('Gaussian control or effect-mask inventory changed.');
-					for (let child = 0; child < children.length; child++) { const next = path.slice(); next.push(control.children[child]!.matchName); visit(children[child], control.children[child]!, next); } return;
+					for (let child = 0; child < children.length; child++) { const next = path.slice(); next.push(control.children[child].matchName); visit(children[child], control.children[child], next); } return;
 				}
 				if (property.kind !== 'numeric' || property.samples !== undefined || property.expression !== null && object(property.expression).enabled !== false) throw new Error('Gaussian expressions or samples are not admitted.');
 				const value = numeric(property, warnings, budget), isBlur = same(path, profile!.blurrinessPath), maximum = isBlur ? Math.min(control.maximum!, 20 * profile!.blurrinessPerSigma) : control.value, minimum = isBlur ? 0 : control.value;
-				function check(values: readonly number[]): void { if (values.length !== 1 || !isFinite(values[0]!) || values[0]! < minimum || values[0]! > maximum) throw new Error('Gaussian scalar exceeds reviewed bounds or neutral settings.'); }
+				function check(values: readonly number[]): void { if (values.length !== 1 || !isFinite(values[0]) || values[0] < minimum || values[0] > maximum) throw new Error('Gaussian scalar exceeds reviewed bounds or neutral settings.'); }
 				if (value.spatial || value.expression !== null || !isBlur && value.keys.length) throw new Error('Gaussian neutral controls must be static scalars.'); check(value.value);
-				for (let key = 0; key < value.keys.length; key++) { const item = value.keys[key]!; check(item.value); if (item.inInterpolation !== 'hold' && item.inInterpolation !== 'linear' || item.outInterpolation !== 'hold' && item.outInterpolation !== 'linear' || item.roving || item.inSpatialTangent !== null || item.outSpatialTangent !== null) throw new Error('Gaussian admits only authored hold/linear scalar keys.'); }
+				for (let key = 0; key < value.keys.length; key++) { const item = value.keys[key]; check(item.value); if (item.inInterpolation !== 'hold' && item.inInterpolation !== 'linear' || item.outInterpolation !== 'hold' && item.outInterpolation !== 'linear' || item.roving || item.inSpatialTangent !== null || item.outSpatialTangent !== null) throw new Error('Gaussian admits only authored hold/linear scalar keys.'); }
 				if (isBlur) selected = value;
 			}
 			visit(effect, profile.controls, []); const blur = selected as MotionAeImportNumeric | null; if (!blur) throw new Error('Gaussian selected blur control is missing.');

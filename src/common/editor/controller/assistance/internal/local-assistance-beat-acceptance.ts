@@ -428,7 +428,7 @@ function ownedTrack(track: DataRecord, fence: AssistanceSelectionFence): boolean
 }
 
 function compound(commands: readonly DataRecord[]): DataRecord {
-	if (commands.length === 1) return commands[0]!;
+	if (commands.length === 1) return commands[0];
 	return Object.freeze({ type: 'batch', commands: Object.freeze(commands) });
 }
 

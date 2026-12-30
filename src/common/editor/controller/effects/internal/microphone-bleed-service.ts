@@ -80,7 +80,7 @@ export function createMicrophoneBleedService(deps: Dependencies) {
 				const start = Math.max(rangeStart, rangeStart + offset - hop * 2), end = Math.min(rangeEnd, rangeStart + offset + frameCount + hop * 2);
 				const pcm: (readonly Float32Array[])[] = [];
 				for (const [index, track] of tracks.entries()) {
-					pcm.push(await deps.render(track.id, start, end, clips[index]!.map(clip => clip.id), task.signal));
+					pcm.push(await deps.render(track.id, start, end, clips[index].map(clip => clip.id), task.signal));
 					assertCurrent();
 					if (pcm.at(-1)!.length < 1 || pcm.at(-1)!.length > 2) throw createLocalizedError(Error, deps.copy, 'microphoneBleedSelectionRequired');
 					if (pcm.at(-1)!.some(channel => channel.length !== end - start)) throw new RangeError('Microphone-bleed rendering must return exact project-rate PCM.');
@@ -90,12 +90,12 @@ export function createMicrophoneBleedService(deps: Dependencies) {
 				assertCurrent();
 				if (!Array.isArray(result) || result.length !== tracks.length || result.some(track => !Array.isArray(track)
 					|| track.length !== Math.ceil(frameCount / hop) || track.some(value => typeof value !== 'boolean'))) throw new TypeError('Invalid microphone-bleed worker result.');
-				for (const [index, values] of result.entries()) for (const value of values) decisions[index]!.push(value);
+				for (const [index, values] of result.entries()) for (const value of values) decisions[index].push(value);
 				deps.onProgress((offset + frameCount) / duration);
 			}
 			const curves = buildMicrophoneBleedCurves(decisions, rate, duration, settings), commands: AudioEditorCommand[] = [];
 			for (const [index, trackClips] of clips.entries()) for (const clip of trackClips) {
-				const envelope = composeMicrophoneBleedEnvelope(clip.envelope ?? [], clip.durationFrames, curves[index]!, rangeStart - clip.timelineStartFrame);
+				const envelope = composeMicrophoneBleedEnvelope(clip.envelope ?? [], clip.durationFrames, curves[index], rangeStart - clip.timelineStartFrame);
 				if (JSON.stringify(envelope) !== JSON.stringify(clip.envelope ?? [])) commands.push({ type: 'clip/update', clipId: clip.id, changes: { envelope } });
 			}
 			assertCurrent();

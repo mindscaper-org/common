@@ -111,7 +111,7 @@ export class ImageRepairSpotsAuthoringKernelV1<Original> {
 			const id = stableId(value); this.#find(id);
 			if (direction !== 'up' && direction !== 'down') throw new TypeError('Repair order requires up or down.');
 			const spots = [...this.#view.repairs.spots], index = spots.findIndex(spot => spot.id === id), next = index + (direction === 'up' ? -1 : 1);
-			if (next >= 0 && next < spots.length) [spots[index], spots[next]] = [spots[next]!, spots[index]!];
+			if (next >= 0 && next < spots.length) [spots[index], spots[next]] = [spots[next], spots[index]];
 			this.#gesture = null; return { repairs: this.#repairs(spots) };
 		});
 	}
@@ -157,7 +157,7 @@ export class ImageRepairSpotsAuthoringKernelV1<Original> {
 	cancelAndJoin(): Promise<void> {
 		if (this.#closing) return this.#closing;
 		let resolve!: () => void, reject!: (reason: unknown) => void;
-		this.#closing = new Promise<void>((accept, refuse) => { resolve = accept; reject = refuse; });
+		this.#closing = new Promise((accept, refuse) => { resolve = accept; reject = refuse; });
 		this.#listener = null; this.#gesture = null; this.#view = Object.freeze({ ...this.#view, ready: false, closed: true });
 		Reflect.apply(ABORT, this.#stop, []);
 		const cleanup = async () => {
@@ -187,7 +187,7 @@ export class ImageRepairSpotsAuthoringKernelV1<Original> {
 			await this.#read(view => {
 				if (!active || delivered) { fail(repeated); throw repeated; } delivered = true;
 				let resolve!: (value: Result | PromiseLike<Result>) => void, reject!: (reason: unknown) => void;
-				child = new Promise<Result>((accept, refuse) => { resolve = accept; reject = refuse; }); void child.catch(fail);
+				child = new Promise((accept, refuse) => { resolve = accept; reject = refuse; }); void child.catch(fail);
 				try {
 					this.#check(); this.#metadata(view);
 					const result = Reflect.apply(consume, undefined, [view]);
@@ -236,7 +236,7 @@ export class ImageRepairSpotsAuthoringKernelV1<Original> {
 	}
 }
 function normalizedSpot(value: unknown): Readonly<ImageDevelopRepairSpotV1> {
-	return normalizeImageDevelopRepairSpotsV1({ schemaVersion: 1, spots: [value] }).spots[0]!;
+	return normalizeImageDevelopRepairSpotsV1({ schemaVersion: 1, spots: [value] }).spots[0];
 }
 function stableId(value: unknown): string {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(value)) throw new TypeError('Repair authoring requires a stable Photo/spot ID.'); return value;

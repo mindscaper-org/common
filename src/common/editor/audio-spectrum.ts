@@ -95,14 +95,14 @@ export function* audioSpectrumSteps(
 			imaginary.fill(0);
 			fftRadixTwoFloat64V1(real, imaginary, false);
 			for (let index = 0; index < powers.length; index += 1) {
-				powers[index] = powers[index]! + real[index]! ** 2 + imaginary[index]! ** 2;
+				powers[index] = powers[index] + real[index] ** 2 + imaginary[index] ** 2;
 			}
 			yield;
 		}
 	}
 	const bins = Array.from({ length: requestedSize / 2 + 1 }, (_, index) => {
 		const oneSidedScale = index === 0 || index === requestedSize / 2 ? 1 : 2;
-		const amplitude = Math.sqrt(powers[index]! / (channels.length * windowCount)) * oneSidedScale / windowSum;
+		const amplitude = Math.sqrt(powers[index] / (channels.length * windowCount)) * oneSidedScale / windowSum;
 		return Object.freeze({ frequency: index * sampleRate / requestedSize, amplitude, db: amplitudeToDb(amplitude) });
 	});
 	return Object.freeze({ sampleRate, size: requestedSize, bins: Object.freeze(bins) });

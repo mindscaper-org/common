@@ -17,7 +17,7 @@ export async function oggFlacMetadataReadView(file: Blob, header: Uint8Array, si
 		|| first[28] !== 127 || ascii(first.subarray(29, 33)) !== 'FLAC' || first[33] !== 1 || first[34] !== 0) return null;
 	const view = new DataView(first.buffer);
 	if (view.getUint32(18, true) !== 0 || view.getUint32(22, true) !== oggPageCrc(first)
-		|| ascii(first.subarray(37, 41)) !== 'fLaC' || (first[41]! & 127) !== 0
+		|| ascii(first.subarray(37, 41)) !== 'fLaC' || (first[41] & 127) !== 0
 		|| first[42] !== 0 || first[43] !== 0 || first[44] !== 34) throw new RangeError('Invalid Ogg-FLAC identification header.');
 	const declaredPackets = view.getUint16(35);
 	if (declaredPackets > MAXIMUM_METADATA_BLOCKS - 1) throw new RangeError('The Ogg-FLAC metadata exceeds its block bound.');
@@ -25,17 +25,17 @@ export async function oggFlacMetadataReadView(file: Blob, header: Uint8Array, si
 	const parts: BlobPart[] = [first.slice(37)];
 	let offset = 79, sequence = 1, pageCount = 1, blockCount = 1, totalBytes = 38;
 	let packetParts: Uint8Array[] = [], packetLength = 0;
-	let last = Boolean(first[41]! & 128);
+	let last = Boolean(first[41] & 128);
 	while (!last) {
 		if (++pageCount > MAXIMUM_PAGES) throw new RangeError('The Ogg-FLAC metadata exceeds its page bound.');
 		const pageHeader = await metadataBlobBytes(file, offset, offset + 27, signal);
-		if (ascii(pageHeader.subarray(0, 4)) !== 'OggS' || pageHeader[4] !== 0 || pageHeader[5]! & ~7) throw new RangeError('Invalid Ogg-FLAC metadata page.');
-		const laces = await metadataBlobBytes(file, offset + 27, offset + 27 + pageHeader[26]!, signal);
+		if (ascii(pageHeader.subarray(0, 4)) !== 'OggS' || pageHeader[4] !== 0 || pageHeader[5] & ~7) throw new RangeError('Invalid Ogg-FLAC metadata page.');
+		const laces = await metadataBlobBytes(file, offset + 27, offset + 27 + pageHeader[26], signal);
 		const bodyLength = laces.reduce((sum, value) => sum + value, 0);
 		const page = await metadataBlobBytes(file, offset, offset + 27 + laces.length + bodyLength, signal);
 		const pageView = new DataView(page.buffer);
 		if (pageView.getUint32(14, true) !== serial || pageView.getUint32(18, true) !== sequence++
-			|| Boolean(page[5]! & 1) !== (packetLength > 0) || pageView.getUint32(22, true) !== oggPageCrc(page)) {
+			|| Boolean(page[5] & 1) !== (packetLength > 0) || pageView.getUint32(22, true) !== oggPageCrc(page)) {
 			throw new RangeError('The Ogg-FLAC metadata page sequence or checksum is invalid.');
 		}
 		let start = 27 + laces.length, end = start;
@@ -45,11 +45,11 @@ export async function oggFlacMetadataReadView(file: Blob, header: Uint8Array, si
 			if (length === 255) continue;
 			packetParts.push(page.subarray(start, end));
 			const packet = metadataBytes(...packetParts);
-			if (++blockCount > MAXIMUM_METADATA_BLOCKS || packet.length < 4 || (packet[0]! & 127) === 0
-				|| (packet[0]! & 127) === 127 || packet.length !== 4 + packet[1]! * 65536 + packet[2]! * 256 + packet[3]!) {
+			if (++blockCount > MAXIMUM_METADATA_BLOCKS || packet.length < 4 || (packet[0] & 127) === 0
+				|| (packet[0] & 127) === 127 || packet.length !== 4 + packet[1] * 65536 + packet[2] * 256 + packet[3]) {
 				throw new RangeError('Invalid Ogg-FLAC metadata block.');
 			}
-			parts.push(packet); last = Boolean(packet[0]! & 128);
+			parts.push(packet); last = Boolean(packet[0] & 128);
 			packetParts = []; packetLength = 0; start = end;
 			if (last) break;
 		}

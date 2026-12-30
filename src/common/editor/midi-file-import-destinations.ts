@@ -11,7 +11,7 @@ export function midiImportDestinationKey(destination: MidiImportDestination): st
 export function midiImportSelector(previous: MidiImportDestination, event: MidiFileEvent): MidiImportDestination {
 	if (event.status !== 255) return previous;
 	if (event.metaType === 9) return { ...previous, device: event.data };
-	if (event.metaType === 0x21 && event.data.length === 1) return { ...previous, port: event.data[0]! };
+	if (event.metaType === 0x21 && event.data.length === 1) return { ...previous, port: event.data[0] };
 	return previous;
 }
 
@@ -37,7 +37,7 @@ export function midiImportDestinationAt(events: readonly MidiFileEvent[]) {
 		let low = 0, high = selectors.length;
 		while (low < high) {
 			const middle = (low + high) >>> 1;
-			if (selectors[middle]!.frame <= frame) low = middle + 1; else high = middle;
+			if (selectors[middle].frame <= frame) low = middle + 1; else high = middle;
 		}
 		return selectors[low - 1]?.destination ?? DEFAULT_DESTINATION;
 	};

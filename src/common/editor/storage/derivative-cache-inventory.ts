@@ -31,7 +31,7 @@ export async function* readDerivativeCacheInventoryPages(
 		const page = await transact(database, storeName, 'readonly', (stores) => {
 			const store = stores[storeName];
 			if (!store) throw new Error(`Derivative cache inventory store ${storeName} is unavailable.`);
-			return readCursorPage<DerivativeCacheInventoryRecord>(store, {
+			return readCursorPage(store, {
 				afterPrimaryKey,
 				maximumPrimaryKey: boundary.maximumPrimaryKey,
 				limit: clamp(remainingRecords, 1, DERIVATIVE_CACHE_INVENTORY_PAGE_SIZE),

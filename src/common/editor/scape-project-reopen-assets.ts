@@ -65,7 +65,7 @@ export async function verifyScapeReopenAssets(
 			: null;
 		const digest = createDigest();
 		let size = 0;
-		await awaitScapeOperation(entry.getData(new WritableStream<Uint8Array>({
+		await awaitScapeOperation(entry.getData(new WritableStream({
 			async write(bytes) {
 				throwIfScapeAborted(signal);
 				if (!(bytes instanceof Uint8Array) || bytes.byteLength > SCAPE_VIDEO_MAXIMUM_CHUNK_BYTES) {

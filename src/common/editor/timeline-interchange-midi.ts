@@ -43,7 +43,7 @@ export function prepareTimelineInterchangeMidi(document: TimelineInterchangeDocu
 				problems.set(clip.mediaId, result.reason);
 				return clip;
 			}
-			data = result.parts[0]!.data;
+			data = result.parts[0].data;
 		} else if (data && sampleRate !== document.sampleRate) {
 			data = resampleMidiData(data, document.sampleRate, sampleRate);
 		}

@@ -22,16 +22,16 @@ export function createStreamedKernel(type: string, params: Readonly<Record<strin
 	if (type === 'audacity-fade-in' || type === 'audacity-fade-out') {
 		let offset = 0;
 		return { process(input, output) { input.forEach((channel, c) => { for (let frame = 0; frame < channel.length; frame++) {
-			output[c]![frame] = channel[frame]! * (type === 'audacity-fade-in' ? offset + frame : frameCount - 1 - offset - frame) / frameCount;
-		} }); offset += input[0]!.length; } };
+			output[c][frame] = channel[frame] * (type === 'audacity-fade-in' ? offset + frame : frameCount - 1 - offset - frame) / frameCount;
+		} }); offset += input[0].length; } };
 	}
 	if (type === 'eq') {
 		if (!wasmModule) throw new TypeError('Streamed EQ requires its compiled WASM module.');
 		const configuration = selectionParametricEqConfiguration(sampleRate, params);
 		const runtime = new ParametricEqWasmRuntime(wasmModule, { sampleRate: configuration.sampleRate, channelCount });
 		runtime.configure(configuration.params, { mode: 'immediate' });
-		return { process(input, output) { for (let offset = 0; offset < input[0]!.length; offset += PARAMETRIC_EQ_WASM_MAXIMUM_BLOCK_SIZE) {
-			const end = Math.min(input[0]!.length, offset + PARAMETRIC_EQ_WASM_MAXIMUM_BLOCK_SIZE);
+		return { process(input, output) { for (let offset = 0; offset < input[0].length; offset += PARAMETRIC_EQ_WASM_MAXIMUM_BLOCK_SIZE) {
+			const end = Math.min(input[0].length, offset + PARAMETRIC_EQ_WASM_MAXIMUM_BLOCK_SIZE);
 			runtime.process(input.map(channel => channel.subarray(offset, end)), output.map(channel => channel.subarray(offset, end)));
 		} } };
 	}
@@ -51,7 +51,7 @@ export function createStreamedKernel(type: string, params: Readonly<Record<strin
 	else if (isStandardEffect(type)) processor = createStandardEffectProcessor({ ...options, type });
 	else throw new RangeError(`Unsupported streamed effect: ${type}.`);
 	return { latencyFrames: processor.latencyFrames,
-		process: (input, output) => { processor.processBlock(input, output, output[0]!.length); }, dispose: () => processor.dispose?.() };
+		process: (input, output) => { processor.processBlock(input, output, output[0].length); }, dispose: () => processor.dispose?.() };
 }
 
 interface ClassicCoefficient { readonly b0: number; readonly b1: number; readonly b2: number; readonly a1: number; readonly a2: number }
@@ -61,20 +61,20 @@ function classic(params: Readonly<Record<string, unknown>>, sampleRate: number, 
 	const states = Array.from({ length: channelCount }, () => coefficients.map(() => new Float64Array(4)));
 	return { process(input, output) {
 		for (let channel = 0; channel < channelCount; channel++) {
-			let source = input[channel]!;
+			let source = input[channel];
 			for (let index = 0; index < coefficients.length; index++) {
-				classicSection(source, output[channel]!, coefficients[index]!, states[channel]![index]!);
-				source = output[channel]!;
+				classicSection(source, output[channel], coefficients[index], states[channel][index]);
+				source = output[channel];
 			}
 		}
 	} };
 }
 /** Isolate the hot section loop from packet iteration and processor dispatch. */
 function classicSection(input: Float32Array, output: Float32Array, coefficient: ClassicCoefficient, state: Float64Array): void {
-	let x1 = state[0]!, x2 = state[1]!, y1 = state[2]!, y2 = state[3]!;
+	let x1 = state[0], x2 = state[1], y1 = state[2], y2 = state[3];
 	const { b0, b1, b2, a1, a2 } = coefficient;
 	for (let frame = 0; frame < input.length; frame++) {
-		const x = input[frame]!;
+		const x = input[frame];
 		const y = x * b0 + x1 * b1 + x2 * b2 - y1 * a1 - y2 * a2;
 		x2 = x1; x1 = x; y2 = y1; y1 = y; output[frame] = y;
 	}
@@ -89,12 +89,12 @@ function echo(params: Readonly<Record<string, unknown>>, sampleRate: number, cha
 	return { process(input, output) {
 		for (let channel = 0; channel < channelCount; channel++) {
 			let cursor = position;
-			const source = input[channel]!, target = output[channel]!, history = histories[channel]!;
+			const source = input[channel], target = output[channel], history = histories[channel];
 			for (let frame = 0; frame < source.length; frame++) {
-				target[frame] = source[frame]! + history[cursor]! * decay; history[cursor] = target[frame]!;
+				target[frame] = source[frame] + history[cursor] * decay; history[cursor] = target[frame];
 				if (++cursor === length) cursor = 0;
 			}
 		}
-		position = (position + input[0]!.length) % length;
+		position = (position + input[0].length) % length;
 	} };
 }

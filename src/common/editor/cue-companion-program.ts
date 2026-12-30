@@ -68,7 +68,7 @@ function resolveSelectedCueProgram(cue: File, program: AudioEditorCueProgram, se
 		}
 		const matches = selectedByName.get(basename);
 		if (!matches?.length) throw new AudioEditorCueImportError(`Select the CUE companion ${name}.`, 'CUE_COMPANION_MISSING');
-		const file = matches[0]!;
+		const file = matches[0];
 		if (matches.length !== 1 || used.has(file)) {
 			throw new AudioEditorCueImportError(`The CUE companion ${name} is ambiguous.`, 'CUE_COMPANION_AMBIGUOUS');
 		}

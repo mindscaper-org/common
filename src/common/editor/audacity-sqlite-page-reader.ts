@@ -27,14 +27,14 @@ export async function createAudacitySqlitePageReader(source: AudacityPageSource,
 	const encodedSize = view(header).getUint16(16);
 	const pageSize = encodedSize === 1 ? 65536 : encodedSize;
 	if (pageSize < 512 || pageSize > 65536 || (pageSize & (pageSize - 1))) throw new AudacitySqlitePageError('Invalid SQLite page size.');
-	const usable = pageSize - header[20]!;
+	const usable = pageSize - header[20];
 	const pageCount = Math.floor(source.byteLength / pageSize);
 	if (usable < 480 || pageCount > 32_000_000) throw new AudacitySqlitePageError('SQLite recovery page budget exceeded.');
 	const free = new Uint8Array(Math.ceil((pageCount + 1) / 8));
-	const isFree = (id: number): boolean => Boolean(free[id >>> 3]! & (1 << (id & 7)));
+	const isFree = (id: number): boolean => Boolean(free[id >>> 3] & (1 << (id & 7)));
 	const markFree = (id: number): void => {
 		if (!validPage(id) || isFree(id)) throw new AudacitySqlitePageError('Invalid SQLite freelist; refusing to resurrect deleted audio.');
-		free[id >>> 3] = free[id >>> 3]! | (1 << (id & 7));
+		free[id >>> 3] = free[id >>> 3] | (1 << (id & 7));
 	};
 	function validPage(id: number): boolean { return isSafeIntegerInRange(id, 1) && id <= pageCount; }
 	async function page(id: number): Promise<Uint8Array> {
@@ -115,15 +115,15 @@ export async function createAudacitySqlitePageReader(source: AudacityPageSource,
 		const serials: number[] = [];
 		while (headerCursor.offset < headerSize) serials.push(varint(payload, headerCursor));
 		if (headerCursor.offset !== headerSize || serials.length !== 8 || serials[0] !== 0
-			|| ![1, 2, 3, 4].includes(serials[1]!)
+			|| ![1, 2, 3, 4].includes(serials[1])
 			|| !serials.slice(5).every(serial => serial >= 12 && serial % 2 === 0)) throw new AudacitySqlitePageError('Not an Audacity sample-block record.');
 		const sizes = serials.map(serialSize);
-		const formatOffset = headerSize, formatBytes = sizes[1]!;
+		const formatOffset = headerSize, formatBytes = sizes[1];
 		let sampleFormat = 0;
-		for (let index = 0; index < formatBytes; index++) sampleFormat = sampleFormat * 256 + payload[formatOffset + index]!;
+		for (let index = 0; index < formatBytes; index++) sampleFormat = sampleFormat * 256 + payload[formatOffset + index];
 		if (![0x00020001, 0x00040001, 0x0004000f].includes(sampleFormat)) throw new AudacitySqlitePageError('Unsupported sample format.');
 		const sampleOffset = headerSize + sizes.slice(0, 7).reduce((sum, size) => sum + size, 0);
-		const sampleBytes = sizes[7]!, width = sampleFormat >>> 16;
+		const sampleBytes = sizes[7], width = sampleFormat >>> 16;
 		if (sampleOffset + sampleBytes !== length || sampleBytes % width || sampleBytes / width > AUP4_MAX_BLOCK_SAMPLES
 			|| sampleOffset > readable) throw new AudacitySqlitePageError('Invalid Audacity PCM layout.');
 		const readableBytes = Math.floor(Math.max(0, readable - sampleOffset) / width) * width;

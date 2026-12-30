@@ -61,7 +61,7 @@ export function renderRealtimeAudioWarpPcmProjection(
 			const sourceFrame = sourceStart
 				+ (timelineFrame - segment.timelineStartFrame) * sourceFramesPerTimelineFrame;
 			for (let channel = 0; channel < channels.length; channel += 1) {
-				output[channel]![outputFrame] = interpolateSource(channels[channel]!, sourceFrame);
+				output[channel][outputFrame] = interpolateSource(channels[channel], sourceFrame);
 			}
 		}
 	}
@@ -79,10 +79,10 @@ export function evaluateAudioWarpPcmRenderParity(
 	const realtime = renderRealtimeAudioWarpPcmProjection(project, clip, range, sourceChannels);
 	let maximumSignalError = 0;
 	for (let channel = 0; channel < exact.length; channel += 1) {
-		for (let frame = 0; frame < exact[channel]!.length; frame += 1) {
+		for (let frame = 0; frame < exact[channel].length; frame += 1) {
 			maximumSignalError = Math.max(
 				maximumSignalError,
-				Math.abs(exact[channel]![frame]! - realtime[channel]![frame]!),
+				Math.abs(exact[channel][frame] - realtime[channel][frame]),
 			);
 		}
 	}
@@ -131,5 +131,5 @@ function interpolateSource(source: Float32Array, position: number): number {
 	const left = Math.min(source.length - 1, Math.floor(position));
 	const right = Math.min(source.length - 1, left + 1);
 	const fraction = position - Math.floor(position);
-	return source[left]! + (source[right]! - source[left]!) * fraction;
+	return source[left] + (source[right] - source[left]) * fraction;
 }

@@ -29,9 +29,9 @@ export function filterCurveKernelGain(kernel: ArrayLike<number>, frequency: numb
 	const imaginaryStep = -Math.sin(theta);
 	let real = Math.cos(theta * half);
 	let imaginary = Math.sin(theta * half);
-	let gain = kernel[half]!;
+	let gain = kernel[half];
 	for (let tap = 0; tap < half; tap += 1) {
-		gain += 2 * kernel[tap]! * real;
+		gain += 2 * kernel[tap] * real;
 		const previous = real;
 		real += real * realStep - imaginary * imaginaryStep;
 		imaginary += imaginary * realStep + previous * imaginaryStep;
@@ -48,7 +48,7 @@ export async function filterCurveResponse(
 		(frequency: number) => filterCurveGain(points, frequency, linearFrequencyScale));
 	const basis = responseBasis(kernel.length, sampleRate, frequencies);
 	return frequencies.map((frequency, index) => ({
-		frequency, gain: basis ? gainFromBasis(kernel, basis.cosines[index]!) : filterCurveKernelGain(kernel, frequency, sampleRate),
+		frequency, gain: basis ? gainFromBasis(kernel, basis.cosines[index]) : filterCurveKernelGain(kernel, frequency, sampleRate),
 	}));
 }
 
@@ -81,7 +81,7 @@ function responseBasis(kernelLength: number, sampleRate: number, frequencies: re
 }
 
 function gainFromBasis(kernel: ArrayLike<number>, values: Float64Array): number {
-	let gain = kernel[values.length]!;
-	for (let tap = 0; tap < values.length; tap += 1) gain += 2 * kernel[tap]! * values[tap]!;
+	let gain = kernel[values.length];
+	for (let tap = 0; tap < values.length; tap += 1) gain += 2 * kernel[tap] * values[tap];
 	return 20 * Math.log10(Math.max(1e-12, Math.abs(gain)));
 }

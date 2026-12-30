@@ -50,7 +50,7 @@ export default function FramescaperVisualInspectorDialog({
 	const draftKey = useMemo(() => JSON.stringify([
 		projectId, model.clipId, model.sourceId, model.generatorEditable, authoredDraft,
 	]), [projectId, model.clipId, model.sourceId, model.generatorEditable, authoredDraft]);
-	const [draft, setDraft] = useState<FramescaperVisualInspectorDraft>(authoredDraft);
+	const [draft, setDraft] = useState(authoredDraft);
 	const [numberDrafts, setNumberDrafts] = useState<VisualInspectorNumberDrafts>({});
 	const [pending, setPending] = useState(false);
 	const [status, setStatus] = usePresentationFeedback(copy, FRAMESCAPER_VISUAL_INSPECTOR_ADDITIONAL_COPY, 'framescaperVisualInspector');

@@ -368,7 +368,7 @@ function closedRecord<const Fields extends readonly string[]>(
 	const prototype = Object.getPrototypeOf(value);
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${label} must be a plain record.`);
 	const descriptors = Object.getOwnPropertyDescriptors(value);
-	const expected = new Set<string>(fields);
+	const expected = new Set(fields);
 	for (const key of Reflect.ownKeys(descriptors)) {
 		if (typeof key !== 'string' || !expected.has(key)) throw new TypeError(`${label} has an unsupported field.`);
 	}

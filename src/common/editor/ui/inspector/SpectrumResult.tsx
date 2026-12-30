@@ -25,10 +25,10 @@ export default function SpectrumResult({ report, copy, inspector = false, live =
 		const tracks = report.tracks ?? [];
 		const visible = inspector ? [...tracks, report] : tracks.length > 1 ? tracks : [report];
 		return visible.map((curve) => {
-			return { id: curve.trackId ?? 'master', name: curve.name ?? copy.master!, peak: curve.peak,
+			return { id: curve.trackId ?? 'master', name: curve.name ?? copy.master, peak: curve.peak,
 				colorToken: curve.color ? `--clip-${resolveAudioEditorColor(curve.color)}-header` : undefined,
 				...('levels' in curve
-					? { count: curve.levels.length, readDb: (bin: number) => curve.levels[bin]!, columns: curve.columns }
+					? { count: curve.levels.length, readDb: (bin: number) => curve.levels[bin], columns: curve.columns }
 					: { count: curve.bins.length, readDb: (bin: number) => curve.bins[bin]?.db ?? -120 }) };
 		});
 	}, [copy.master, inspector, report]);
@@ -60,5 +60,5 @@ export default function SpectrumResult({ report, copy, inspector = false, live =
 function peakDescription(peak: SpectrumGraphCurve['peak'], copy: Copy): string {
 	return peak ? formatLocalizedTemplate(copy.spectrumPeakDetail, {
 		label: copy.spectrumPeak, frequency: peak.frequency.toFixed(1), level: formatDb(peak.db, 'dB'),
-	}) : copy.spectrumNoPeak!;
+	}) : copy.spectrumNoPeak;
 }

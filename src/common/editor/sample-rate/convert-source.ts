@@ -10,10 +10,10 @@ export function convertSourceSampleRate(channels: readonly Float32Array[], input
 		const output = channels.map(() => new Float32Array(outputFrames));
 		let cursor = 0;
 		function append(block: readonly Float32Array[]): void {
-			for (const [channel, plane] of block.entries()) output[channel]!.set(plane, cursor);
-			cursor += block[0]!.length;
+			for (const [channel, plane] of block.entries()) output[channel].set(plane, cursor);
+			cursor += block[0].length;
 		}
-		for (let from = 0; from < channels[0]!.length; from += blockFrames) {
+		for (let from = 0; from < channels[0].length; from += blockFrames) {
 			append(converter.push(channels.map(plane => plane.subarray(from, from + blockFrames))));
 		}
 		append(converter.finish(outputFrames));

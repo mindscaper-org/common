@@ -41,11 +41,11 @@ export async function createVideoFrameCaptureTiming(
 	const starts = timing.presentationTicks.map(ticks => Number(ticks) / timing.timescale);
 	const end = Number(timing.presentationTicks.at(-1)! + timing.finalFrameDurationTicks) / timing.timescale;
 	const frameAt = (timestamp: number): number | null => {
-		if (!Number.isFinite(timestamp) || !starts.length || timestamp < starts[0]! || timestamp >= end) return null;
+		if (!Number.isFinite(timestamp) || !starts.length || timestamp < starts[0] || timestamp >= end) return null;
 		let low = 0, high = starts.length;
 		while (low + 1 < high) {
 			const middle = (low + high) >>> 1;
-			if (starts[middle]! <= timestamp) low = middle; else high = middle;
+			if (starts[middle] <= timestamp) low = middle; else high = middle;
 		}
 		return low;
 	};
@@ -54,13 +54,13 @@ export async function createVideoFrameCaptureTiming(
 		if (frame === null) return exactTimestamp(timestamp, mediaTime);
 		// A preceding frame can still be queued when currentTime is assigned.
 		// The following frame's PTS is excluded even while seeking is true.
-		return mediaTime >= starts[frame]! - ROUNDING_SECONDS
+		return mediaTime >= starts[frame] - ROUNDING_SECONDS
 			&& mediaTime < (starts[frame + 1] ?? end);
 	};
 	const seekTime: VideoFrameCaptureTiming['seekTime'] = (timestamp, phase) => {
 		const frame = frameAt(timestamp);
 		if (frame === null) return null;
-		const start = starts[frame]!;
+		const start = starts[frame];
 		const target = browserVideoFrameSeekSeconds(start, starts[frame + 1] ?? end);
 		if (phase !== 'retry') return target;
 		const retry = target - Math.min(0.001, (target - start) / 2);

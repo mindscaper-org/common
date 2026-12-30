@@ -35,8 +35,8 @@ export function createDialogueAlignmentComposition(deps: TrackAudioCompositionDe
 			signal?.throwIfAborted();
 			preview ??= createDialogueAlignmentPreview(deps.lifetime, deps.createPreviewEngine, async () => { deps.engine.stop(); await deps.stopProjectBinPreview(); }, async audio => {
 				const context = await deps.engine.getAudioContext({ resume: false });
-				const buffer = context.createBuffer(audio.channels.length, audio.channels[0]!.length, audio.sampleRate);
-				for (let channel = 0; channel < audio.channels.length; channel++) buffer.getChannelData(channel).set(audio.channels[channel]!);
+				const buffer = context.createBuffer(audio.channels.length, audio.channels[0].length, audio.sampleRate);
+				for (let channel = 0; channel < audio.channels.length; channel++) buffer.getChannelData(channel).set(audio.channels[channel]);
 				return buffer;
 			});
 			await preview.play(runtime.previewAudio(id, kind), () => {

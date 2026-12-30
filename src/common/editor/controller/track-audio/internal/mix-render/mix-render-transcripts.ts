@@ -79,10 +79,10 @@ export async function prepareMixRenderTranscripts(
 		return [...groups.values()];
 	});
 	return {
-		hasTranscripts: (index: number) => groupsByJob[index]!.length > 0,
+		hasTranscripts: (index: number) => groupsByJob[index].length > 0,
 		publish: (index: number, source: ControllerSource, createId: (prefix: string) => string,
 			staged: OwnedMediaAssetPublication[]) => publishMixRenderTranscripts(
-			source, groupsByJob[index]!, jobs[index]!.plan.startFrame, store, createId, staged, assertCurrent,
+			source, groupsByJob[index], jobs[index].plan.startFrame, store, createId, staged, assertCurrent,
 		),
 	};
 }
@@ -133,7 +133,7 @@ async function publishMixRenderTranscripts(
 }
 
 function renderSegment(tokens: readonly ProjectedTranscriptRenderToken[], origin: number): TranscriptSegment {
-	const { segment, segmentRange } = tokens[0]!;
+	const { segment, segmentRange } = tokens[0];
 	const startFrame = segmentRange.start - origin;
 	const endFrame = segmentRange.end - origin;
 	const words: TranscriptWord[] = [];

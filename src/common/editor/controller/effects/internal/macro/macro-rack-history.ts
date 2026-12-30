@@ -37,7 +37,7 @@ export function prependMacroRackHistory(channels: readonly Float32Array[], befor
 	}
 	return channels.map((channel, index) => {
 		const combined = new Float32Array(frames + channel.length);
-		combined.set(before[index]!); combined.set(channel, frames);
+		combined.set(before[index]); combined.set(channel, frames);
 		return combined;
 	});
 }

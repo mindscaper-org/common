@@ -96,12 +96,12 @@ export class FrequencyWaveformBandSplitter {
 			this.lower.tick();
 			this.upper.tick();
 			for (let channel = 0; channel < this.channelCount; channel += 1) {
-				const input = finiteSample(channels[channel]![frame]);
+				const input = finiteSample(channels[channel][frame]);
 				const low = this.lowerBypassed ? input : this.lower.low(input, channel);
 				const upperLow = this.upperBypassed ? input : this.upper.low(input, channel);
-				output.low[channel]![frame] = low;
-				output.mid[channel]![frame] = upperLow - low;
-				output.high[channel]![frame] = input - upperLow;
+				output.low[channel][frame] = low;
+				output.mid[channel][frame] = upperLow - low;
+				output.high[channel][frame] = input - upperLow;
 			}
 		}
 		return output;
@@ -115,17 +115,17 @@ export class FrequencyWaveformBandSplitter {
 		while (start < frames) {
 			const end = Math.min(frames, (bucket + 1) * level.blockSize - firstFrame);
 			for (let channel = 0; channel < this.channelCount; channel += 1) {
-				const lowTarget = level.bands.low[channel]!;
-				const midTarget = level.bands.mid[channel]!;
-				const highTarget = level.bands.high[channel]!;
-				let lowMin = lowTarget.minimums[bucket]!; let lowMax = lowTarget.maximums[bucket]!;
-				let midMin = midTarget.minimums[bucket]!; let midMax = midTarget.maximums[bucket]!;
-				let highMin = highTarget.minimums[bucket]!; let highMax = highTarget.maximums[bucket]!;
+				const lowTarget = level.bands.low[channel];
+				const midTarget = level.bands.mid[channel];
+				const highTarget = level.bands.high[channel];
+				let lowMin = lowTarget.minimums[bucket]; let lowMax = lowTarget.maximums[bucket];
+				let midMin = midTarget.minimums[bucket]; let midMax = midTarget.maximums[bucket];
+				let highMin = highTarget.minimums[bucket]; let highMax = highTarget.maximums[bucket];
 				for (let frame = start; frame < end; frame += 1) {
 					// These private crossovers have immutable frequencies. Tick once
 					// per frame; every channel retains its own independent filter state.
 					if (channel === 0) { this.lower.tick(); this.upper.tick(); }
-					const input = finiteSample(channels[channel]![frame]);
+					const input = finiteSample(channels[channel][frame]);
 					const low = this.lowerBypassed ? input : this.lower.low(input, channel);
 					const upperLow = this.upperBypassed ? input : this.upper.low(input, channel);
 					const lowSample = Math.fround(low);
@@ -192,7 +192,7 @@ export class FrequencyWaveformAnalyzer {
 			throw new RangeError('Frequency waveform chunks exceed the declared frame count.');
 		}
 		const visualChannels = channels.slice(0, this.visualChannelCount);
-		this.splitter.accumulatePeaks(visualChannels, this.levels[0]!, this.framesProcessed);
+		this.splitter.accumulatePeaks(visualChannels, this.levels[0], this.framesProcessed);
 		this.spectral.push(visualChannels);
 		this.framesProcessed += frames;
 	}
@@ -337,7 +337,7 @@ function analyzeWindowCentroids(
 		return aligned;
 	});
 	const frameCount = alignedChannels[0]?.length || 0;
-	const blockSize = frequencyWaveformBlockSizes(frameCount, sourceChannelCount)[0]!;
+	const blockSize = frequencyWaveformBlockSizes(frameCount, sourceChannelCount)[0];
 	const level = { blockSize, centroid: { numerators: new Float32Array(Math.ceil(frameCount / blockSize)),
 		weights: new Float32Array(Math.ceil(frameCount / blockSize)) } };
 	const analyzer = new FrequencyWaveformCentroidStream(sampleRate, channels.length, [level], transform);
@@ -349,8 +349,8 @@ function analyzeWindowCentroids(
 	for (let center = 0; center < centers; center += 1) {
 		const bucket = Math.floor(center * FREQUENCY_WAVEFORM_HOP_SIZE / level.blockSize);
 		// The finest source pyramid bucket is one hop, so this remains exact.
-		numerators[center] = level.centroid.numerators[bucket]!;
-		weights[center] = level.centroid.weights[bucket]!;
+		numerators[center] = level.centroid.numerators[bucket];
+		weights[center] = level.centroid.weights[bucket];
 	}
 	return { numerators, weights };
 }
@@ -371,8 +371,8 @@ function replaceEmptyExtrema(level: MutableLevel): void {
 	for (const band of ['low', 'mid', 'high'] as const) {
 		for (const channel of level.bands[band]) {
 			for (let bucket = 0; bucket < channel.minimums.length; bucket += 1) {
-				if (!Number.isFinite(channel.minimums[bucket]!)) channel.minimums[bucket] = 0;
-				if (!Number.isFinite(channel.maximums[bucket]!)) channel.maximums[bucket] = 0;
+				if (!Number.isFinite(channel.minimums[bucket])) channel.minimums[bucket] = 0;
+				if (!Number.isFinite(channel.maximums[bucket])) channel.maximums[bucket] = 0;
 			}
 		}
 	}

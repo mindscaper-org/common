@@ -39,7 +39,7 @@ function intervalIndex<Value>(values: readonly Interval<Value>[]): SnapIntervalI
 	function build(first: number, last: number): number {
 		if (first >= last) return Number.NEGATIVE_INFINITY;
 		const middle = first + Math.floor((last - first) / 2);
-		return maximumEnds[middle] = Math.max(sorted[middle]!.end, build(first, middle), build(middle + 1, last));
+		return maximumEnds[middle] = Math.max(sorted[middle].end, build(first, middle), build(middle + 1, last));
 	}
 	build(0, sorted.length);
 	return {
@@ -48,9 +48,9 @@ function intervalIndex<Value>(values: readonly Interval<Value>[]): SnapIntervalI
 			function visit(first: number, last: number): void {
 				if (first >= last) return;
 				const middle = first + Math.floor((last - first) / 2);
-				if (maximumEnds[middle]! <= start) return;
+				if (maximumEnds[middle] <= start) return;
 				visit(first, middle);
-				const interval = sorted[middle]!;
+				const interval = sorted[middle];
 				if (interval.start >= end) return;
 				if (interval.end > start) found.push(interval.value);
 				visit(middle + 1, last);

@@ -8,9 +8,9 @@ export function parseAepTextDictionary(bytes: Uint8Array): ReadonlyMap<string, A
 	const utf8 = new TextDecoder('utf-8', { fatal: true });
 	const utf16be = new TextDecoder('utf-16be', { fatal: true });
 	let cursor = 0, tokens = 0;
-	const whitespace = () => { while (cursor < bytes.length && WHITESPACE_BYTES.includes(bytes[cursor]!)) cursor++; };
+	const whitespace = () => { while (cursor < bytes.length && WHITESPACE_BYTES.includes(bytes[cursor])) cursor++; };
 	const token = (): string => {
-		const start = cursor; while (cursor < bytes.length && !TOKEN_DELIMITERS.includes(bytes[cursor]!)) cursor++;
+		const start = cursor; while (cursor < bytes.length && !TOKEN_DELIMITERS.includes(bytes[cursor])) cursor++;
 		if (start === cursor) throw new TypeError('AEP text dictionary token is malformed.');
 		return utf8.decode(bytes.subarray(start, cursor));
 	};
@@ -34,11 +34,11 @@ export function parseAepTextDictionary(bytes: Uint8Array): ReadonlyMap<string, A
 		if (first === 40) {
 			const result: number[] = []; let closed = false;
 			while (cursor < bytes.length) {
-				let next = bytes[cursor++]!;
+				let next = bytes[cursor++];
 				if (next === 41) { closed = true; break; }
 				if (next === 92) {
-					if (cursor >= bytes.length) break; next = bytes[cursor++]!;
-					if (next >= 48 && next <= 55) { let octal = String.fromCharCode(next); for (let n = 0; n < 2 && bytes[cursor]! >= 48 && bytes[cursor]! <= 55; n++) octal += String.fromCharCode(bytes[cursor++]!); next = Number.parseInt(octal, 8) & 255; }
+					if (cursor >= bytes.length) break; next = bytes[cursor++];
+					if (next >= 48 && next <= 55) { let octal = String.fromCharCode(next); for (let n = 0; n < 2 && bytes[cursor] >= 48 && bytes[cursor] <= 55; n++) octal += String.fromCharCode(bytes[cursor++]); next = Number.parseInt(octal, 8) & 255; }
 					else next = ({ 110: 10, 114: 13, 116: 9, 98: 8, 102: 12 } as Readonly<Record<number, number>>)[next] ?? next;
 				}
 				result.push(next);

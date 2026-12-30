@@ -36,7 +36,7 @@ export function parseReaperChunks(text: string): ReaperChunk {
 		}
 		// Notes and embedded code use raw pipe-prefixed lines, with arbitrary quotes.
 		const tokens = line.startsWith('|') ? [line] : tokenize(line);
-		const name = tokens[0]!;
+		const name = tokens[0];
 		const parent = stack.at(-1);
 		if (name.startsWith('<')) {
 			if (stack.length >= TIMELINE_INTERCHANGE_MAXIMUM_DEPTH) throw new RangeError('REAPER depth limit exceeded.');
@@ -70,7 +70,7 @@ function tokenize(line: string): string[] {
 	while (index < line.length) {
 		while (line[index] === ' ' || line[index] === '\t') index++;
 		if (index === line.length || line[index] === ';' || line[index] === '#') break;
-		const quote = line[index]!;
+		const quote = line[index];
 		if (quote === '"' || quote === "'" || quote === '`') {
 			const end = line.indexOf(quote, index + 1);
 			if (end < 0) throw new SyntaxError('Unterminated REAPER quoted string.');

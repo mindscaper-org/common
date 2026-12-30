@@ -30,7 +30,7 @@ export function folderContentTarget(project: FolderContentProject, folderId: str
 			.filter(node => node.kind === 'track' && media.has(node.id)).map(node => node.id);
 		const ranges = folderContentSpans(project, trackIds);
 		return { sequenceId: sequence.id, trackIds, range: ranges.length
-			? { startFrame: ranges[0]!.startFrame, endFrame: ranges.at(-1)!.endFrame } : null };
+			? { startFrame: ranges[0].startFrame, endFrame: ranges.at(-1)!.endFrame } : null };
 	}
 	throw new ReferenceError(`Unknown track folder: ${folderId}.`);
 }

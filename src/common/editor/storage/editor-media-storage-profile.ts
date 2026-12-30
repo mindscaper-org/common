@@ -20,7 +20,7 @@ const PROFILE: Readonly<Record<string, readonly [string, IndexProfile]>> = {
 	catalogOriginalRoots: ['key', { assetId: [false, 'assetId'], scope: [false, 'scope'] }],
 };
 const SOURCE_INDEXES_V4: IndexProfile = {
-	...PROFILE.sources![1],
+	...PROFILE.sources[1],
 	[SOURCE_TOKEN_REFERENCE_INDEX_NAME]: [false, SOURCE_TOKEN_REFERENCE_INDEX_NAME],
 };
 
@@ -30,7 +30,7 @@ const ANALYSIS_INDEXES_V5: IndexProfile = {
 };
 
 const SOURCE_CHUNK_INDEXES_V6: IndexProfile = {
-	...PROFILE.sourceChunks![1],
+	...PROFILE.sourceChunks[1],
 	[SOURCE_CHUNK_GEOMETRY_INDEX_NAME]: [false, SOURCE_CHUNK_GEOMETRY_KEY_PATH],
 };
 

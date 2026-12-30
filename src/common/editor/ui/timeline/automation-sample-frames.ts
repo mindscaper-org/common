@@ -46,6 +46,6 @@ export function automationSampleFrames(options: Readonly<{
 		result.add(middle);
 		visit(start, middle, depth + 1); visit(middle, end, depth + 1);
 	};
-	for (let index = 1; index < boundaries.length; index += 1) visit(boundaries[index - 1]!, boundaries[index]!, 0);
+	for (let index = 1; index < boundaries.length; index += 1) visit(boundaries[index - 1], boundaries[index], 0);
 	return [...result].sort(compareNumbersAscending);
 }

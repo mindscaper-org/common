@@ -92,7 +92,7 @@ export function exportDialogBitRateOptions(
 	const audioFormat = String(format);
 	if (audioFormat === 'aac-adts' || audioFormat === 'mp2-lsf') {
 		const profile = legacyAudioFileProfile(audioFormat);
-		return numericOptions(profile.bitrateKbps(Number(channelCount), Number(sampleRate) || profile.sampleRates[0]!), ' kbps');
+		return numericOptions(profile.bitrateKbps(Number(channelCount), Number(sampleRate) || profile.sampleRates[0]), ' kbps');
 	}
 	if (!desktop && isAmrFormat(audioFormat)) return numericOptions(amrProfile(audioFormat).bitrates, ' kbps');
 	let rates = desktop

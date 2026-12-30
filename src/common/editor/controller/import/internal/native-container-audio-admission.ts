@@ -47,10 +47,10 @@ export async function nativeContainerAudioAdmission(file: Blob, options: Options
 		if (tags >= 16) return null;
 		const bytes = new Uint8Array(await file.slice(offset, offset + 10).arrayBuffer());
 		options.signal?.throwIfAborted();
-		if (bytes.length !== 10 || ![2, 3, 4].includes(bytes[3]!) || bytes.subarray(6).some(byte => byte > 127)) return null;
-		const size = bytes[6]! * 0x20_0000 + bytes[7]! * 0x4000 + bytes[8]! * 128 + bytes[9]!;
+		if (bytes.length !== 10 || ![2, 3, 4].includes(bytes[3]) || bytes.subarray(6).some(byte => byte > 127)) return null;
+		const size = bytes[6] * 0x20_0000 + bytes[7] * 0x4000 + bytes[8] * 128 + bytes[9];
 		offset += size + 10;
-		if (bytes[5]! & 16) {
+		if (bytes[5] & 16) {
 			if (bytes[3] !== 4) return null;
 			const footer = new Uint8Array(await file.slice(offset, offset + 10).arrayBuffer());
 			options.signal?.throwIfAborted();
@@ -60,15 +60,15 @@ export async function nativeContainerAudioAdmission(file: Blob, options: Options
 		if (offset > file.size - 9) return null;
 		first = await headerAt(file, offset, options.signal);
 	}
-	if (first[0] === 255 && (first[1]! & 0xfe) === 0xfe) {
+	if (first[0] === 255 && (first[1] & 0xfe) === 0xfe) {
 		const helper = await raceAbortableRead(() => import('./native-mpeg-layer-one-admission.ts'), options.signal);
 		options.signal?.throwIfAborted();
 		return helper.nativeMpegLayerOneAdmission(file, offset, options.signal);
 	}
-	if (first[0] === 255 && first[1] === 251 && first[2]! >> 4 === 0) {
+	if (first[0] === 255 && first[1] === 251 && first[2] >> 4 === 0) {
 		return (await import('./native-free-format-mp3-admission.ts')).nativeFreeFormatMp3Admission(file, offset, options.signal);
 	}
-	if (first[0] === 255 && (first[1]! & 0xe6) === 0xe2 && (first[1]! >> 3 & 3) !== 3) {
+	if (first[0] === 255 && (first[1] & 0xe6) === 0xe2 && (first[1] >> 3 & 3) !== 3) {
 		return (await import('./native-low-rate-mpeg-admission.ts')).nativeLowRateMpegAdmission(file, offset, options.signal);
 	}
 	const profile = adtsHeader(first);
@@ -167,11 +167,11 @@ async function headerAt(file: Blob, offset: number, signal?: AbortSignal): Promi
 	return bytes;
 }
 function adtsHeader(bytes: Uint8Array): Readonly<{ rate: number; frameLength: number; configuration: number }> | null {
-	if (bytes.length < 7 || bytes[0] !== 255 || (bytes[1]! & 0xf6) !== 0xf0 || bytes[2]! >> 6 !== 1 || (bytes[6]! & 3) !== 0) return null;
-	const rate = AAC_SAMPLE_RATES[bytes[2]! >> 2 & 15];
-	const headerLength = bytes[1]! & 1 ? 7 : 9;
-	const frameLength = (bytes[3]! & 3) * 2048 + bytes[4]! * 8 + (bytes[5]! >> 5);
+	if (bytes.length < 7 || bytes[0] !== 255 || (bytes[1] & 0xf6) !== 0xf0 || bytes[2] >> 6 !== 1 || (bytes[6] & 3) !== 0) return null;
+	const rate = AAC_SAMPLE_RATES[bytes[2] >> 2 & 15];
+	const headerLength = bytes[1] & 1 ? 7 : 9;
+	const frameLength = (bytes[3] & 3) * 2048 + bytes[4] * 8 + (bytes[5] >> 5);
 	if (!rate || bytes.length < headerLength || frameLength <= headerLength) return null;
-	return { rate, frameLength, configuration: (bytes[2]! & 1) * 4 + (bytes[3]! >> 6) };
+	return { rate, frameLength, configuration: (bytes[2] & 1) * 4 + (bytes[3] >> 6) };
 }
 function ascii(bytes: Uint8Array, offset: number, length: number): string { return String.fromCharCode(...bytes.subarray(offset, offset + length)); }

@@ -26,8 +26,8 @@ export async function validateMusepackOutput(
 			const frames = variableInteger(header, 5);
 			const skip = variableInteger(header, frames.end);
 			if (frames.value !== expected.frameCount || skip.value !== 0 || skip.end + 2 !== header.length
-				|| RATES[header[skip.end]! >> 5] !== expected.sampleRate || (header[skip.end + 1]! >> 4) + 1 !== expected.channelCount
-				|| 1 << (2 * (header[skip.end + 1]! & 7)) !== FRAMES_PER_PACKET) throw invalidFile();
+				|| RATES[header[skip.end] >> 5] !== expected.sampleRate || (header[skip.end + 1] >> 4) + 1 !== expected.channelCount
+				|| 1 << (2 * (header[skip.end + 1] & 7)) !== FRAMES_PER_PACKET) throw invalidFile();
 		}
 		offset = block.body + block.length;
 	}
@@ -52,7 +52,7 @@ export async function validateMusepackOutput(
 function variableInteger(bytes: Uint8Array, start: number): Readonly<{ value: number; end: number }> {
 	let value = 0;
 	for (let i = start; i < bytes.length && i - start < 5; i++) {
-		const byte = bytes[i]!;
+		const byte = bytes[i];
 		value = value * 128 + (byte & 127);
 		if (!(byte & 128)) return { value, end: i + 1 };
 	}

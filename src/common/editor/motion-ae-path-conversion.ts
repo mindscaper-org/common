@@ -12,14 +12,14 @@ interface PathConversion {
 }
 const number = (value: Rational) => value.num / value.den;
 function fromAe(value: MotionAeShape): MotionPath {
-	return { closed: value.closed, vertices: value.vertices.map((point, index) => ({ point, inTangent: value.inTangents[index]!, outTangent: value.outTangents[index]! })) };
+	return { closed: value.closed, vertices: value.vertices.map((point, index) => ({ point, inTangent: value.inTangents[index], outTangent: value.outTangents[index] })) };
 }
 function toAe(value: MotionPath): MotionAeShape {
 	return { closed: value.closed, vertices: value.vertices.map(vertex => vertex.point), inTangents: value.vertices.map(vertex => vertex.inTangent), outTangents: value.vertices.map(vertex => vertex.outTangent) };
 }
 /** Both formats store tangent offsets relative to each vertex. AE keys are in composition seconds. */
 export function convertMotionAePath(input: Shape, frameRate: Rational): PathConversion {
-	const source = normalizeMotionAeProperties([input], { properties: 0, keys: 0 })[0]!;
+	const source = normalizeMotionAeProperties([input], { properties: 0, keys: 0 })[0];
 	if (source.kind !== 'shape') throw new TypeError('AE path conversion requires a shape property.');
 	const rate = number(normalizeRational(frameRate)); if (rate <= 0 || rate > 1000) throw new RangeError('AE path frame rate is outside its bound.');
 	const unsupported = (message: string): PathConversion => ({ status: 'unsupported', property: null, message, quantizedClock: false });
@@ -27,7 +27,7 @@ export function convertMotionAePath(input: Shape, frameRate: Rational): PathConv
 	if (source.value.feather || source.keys.some(key => key.value.feather)) return unsupported('Variable mask feather remains in exchange custody. Render this mask in AE; dropping its feather points would change its appearance.');
 	let quantizedClock = false;
 	for (let index = 0; index < source.keys.length; index++) {
-		const key = source.keys[index]!, next = source.keys[index + 1];
+		const key = source.keys[index], next = source.keys[index + 1];
 		if (key.time < 0 || key.value.closed !== source.value.closed || key.value.vertices.length !== source.value.vertices.length) return unsupported('Negative key times or changing path topology require an explicit AE bake.');
 		if (next && key.outInterpolation !== 'hold' && (key.outInterpolation !== 'linear' || next.inInterpolation !== 'linear')) return unsupported('Path temporal Bezier interpolation requires a qualified AE bake; its speed is not guessed.');
 	}
@@ -35,10 +35,10 @@ export function convertMotionAePath(input: Shape, frameRate: Rational): PathConv
 		const clock = motionAeBoundedClock(key.time * rate); quantizedClock ||= clock.quantized;
 		return { position: clock.value, value: fromAe(key.value) };
 	});
-	for (let index = 1; index < keyframes.length; index++) if (number(keyframes[index - 1]!.position) >= number(keyframes[index]!.position)) return unsupported('Path keys collide on the bounded Motion frame clock. Bake to distinct frame positions in AE.');
+	for (let index = 1; index < keyframes.length; index++) if (number(keyframes[index - 1].position) >= number(keyframes[index].position)) return unsupported('Path keys collide on the bounded Motion frame clock. Bake to distinct frame positions in AE.');
 	try {
 		const property = motionPropertyOfKind({ kind: 'path', value: fromAe(source.value), keyframes,
-			segments: source.keys.slice(1).map((_, index) => source.keys[index]!.outInterpolation === 'hold' ? 'hold' : 'linear'), expression: null }, 'path');
+			segments: source.keys.slice(1).map((_, index) => source.keys[index].outInterpolation === 'hold' ? 'hold' : 'linear'), expression: null }, 'path');
 		return { status: 'editable', property, quantizedClock, message: 'Vertex-relative Bézier handles and hold/linear path keys remain editable. Installed AE reference-frame qualification remains pending.' };
 	} catch (error) { if (error instanceof RangeError) return unsupported(error.message); throw error; }
 }

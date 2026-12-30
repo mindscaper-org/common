@@ -16,7 +16,7 @@ export function withinHelpTooltipPointerPath(
 	const half = (ordered: readonly Point[]): Point[] => {
 		const result: Point[] = [];
 		for (const next of ordered) {
-			while (result.length >= 2 && cross(result[result.length - 2]!, result[result.length - 1]!, next) <= 0) result.pop();
+			while (result.length >= 2 && cross(result[result.length - 2], result[result.length - 1], next) <= 0) result.pop();
 			result.push(next);
 		}
 		return result.slice(0, -1);
@@ -24,7 +24,7 @@ export function withinHelpTooltipPointerPath(
 	const hull = [...half(points), ...half([...points].reverse())];
 	if (hull.length < 3) return false;
 	const pointer = { x: point.clientX, y: point.clientY };
-	return hull.every((start, index) => cross(start, hull[(index + 1) % hull.length]!, pointer) >= 0);
+	return hull.every((start, index) => cross(start, hull[(index + 1) % hull.length], pointer) >= 0);
 }
 
 function cross(start: Point, end: Point, point: Point): number {

@@ -25,11 +25,11 @@ export function convertAepShapes(root: AepChunk, scope: string, context: AepConv
 		if (property.keys.length || property.expressionEnabled) note(name, 'Shape animation and expressions remain in the original AEP; this editable path uses its authored initial value.');
 		return property.value;
 	};
-	const scalar = (entries: readonly AepNamedNode[], name: string, fallback: number) => read(entries, name, [fallback])[0]!;
+	const scalar = (entries: readonly AepNamedNode[], name: string, fallback: number) => read(entries, name, [fallback])[0];
 	function color(entries: readonly AepNamedNode[], prefix: string, fallback: readonly number[], alpha: number) {
 		const value = read(entries, `${prefix} Color`, fallback);
 		if (value.length !== 4) throw new TypeError('AEP shape color needs ARGB channels.');
-		return motionColor([decodeMotionChannel(value[1]! / 255, 'srgb'), decodeMotionChannel(value[2]! / 255, 'srgb'), decodeMotionChannel(value[3]! / 255, 'srgb'), value[0]! / 255 * scalar(entries, `${prefix} Opacity`, 100) / 100 * alpha]);
+		return motionColor([decodeMotionChannel(value[1] / 255, 'srgb'), decodeMotionChannel(value[2] / 255, 'srgb'), decodeMotionChannel(value[3] / 255, 'srgb'), value[0] / 255 * scalar(entries, `${prefix} Opacity`, 100) / 100 * alpha]);
 	}
 	function visit(group: AepChunk, matrix: Matrix, opacity: number): void {
 		const entries = aepNamedNodes(group).filter(entry => {
@@ -55,21 +55,21 @@ export function convertAepShapes(root: AepChunk, scope: string, context: AepConv
 				const contents = aepNamed(values, 'ADBE Vectors Group'), tr = aepNamedNodes(aepNamed(values, 'ADBE Vector Transform Group'));
 				const position = read(tr, 'ADBE Vector Position', [0, 0]), anchor = read(tr, 'ADBE Vector Anchor', [0, 0]), scale = read(tr, 'ADBE Vector Scale', [100, 100]);
 				const angle = scalar(tr, 'ADBE Vector Rotation', 0) * Math.PI / 180, cos = Math.cos(angle), sin = Math.sin(angle);
-				const a = cos * scale[0]! / 100, b = sin * scale[0]! / 100, c = -sin * scale[1]! / 100, d = cos * scale[1]! / 100;
-				const next = product(matrix, [a, b, c, d, position[0]! - a * anchor[0]! - c * anchor[1]!, position[1]! - b * anchor[0]! - d * anchor[1]!]);
+				const a = cos * scale[0] / 100, b = sin * scale[0] / 100, c = -sin * scale[1] / 100, d = cos * scale[1] / 100;
+				const next = product(matrix, [a, b, c, d, position[0] - a * anchor[0] - c * anchor[1], position[1] - b * anchor[0] - d * anchor[1]]);
 				if (scalar(tr, 'ADBE Vector Skew', 0)) note(entry.name, 'Group skew remains in the source AEP.');
 				if (contents) visit(contents, next, opacity * scalar(tr, 'ADBE Vector Group Opacity', 100) / 100);
 				continue;
 			}
 			if (entry.name === 'ADBE Vector Shape - Rect') {
 				const size = read(values, 'ADBE Vector Rect Size', [100, 100]), pos = read(values, 'ADBE Vector Rect Position', [0, 0]);
-				path = motionRectanglePath({ x: pos[0]! - size[0]! / 2, y: pos[1]! - size[1]! / 2, width: size[0]!, height: size[1]!, radius: scalar(values, 'ADBE Vector Rect Roundness', 0) });
+				path = motionRectanglePath({ x: pos[0] - size[0] / 2, y: pos[1] - size[1] / 2, width: size[0], height: size[1], radius: scalar(values, 'ADBE Vector Rect Roundness', 0) });
 			} else if (entry.name === 'ADBE Vector Shape - Ellipse') {
 				const size = read(values, 'ADBE Vector Ellipse Size', [100, 100]), pos = read(values, 'ADBE Vector Ellipse Position', [0, 0]);
-				path = motionEllipsePath({ center: [pos[0]!, pos[1]!], radius: [size[0]! / 2, size[1]! / 2] });
+				path = motionEllipsePath({ center: [pos[0], pos[1]], radius: [size[0] / 2, size[1] / 2] });
 			} else if (entry.name === 'ADBE Vector Shape - Star') {
 				const pos = read(values, 'ADBE Vector Star Position', [0, 0]);
-				path = motionPolygonPath({ center: [pos[0]!, pos[1]!], radius: scalar(values, 'ADBE Vector Star Outer Radius', 100), points: scalar(values, 'ADBE Vector Star Points', 5), rotationDegrees: scalar(values, 'ADBE Vector Star Rotation', 0) - 90,
+				path = motionPolygonPath({ center: [pos[0], pos[1]], radius: scalar(values, 'ADBE Vector Star Outer Radius', 100), points: scalar(values, 'ADBE Vector Star Points', 5), rotationDegrees: scalar(values, 'ADBE Vector Star Rotation', 0) - 90,
 					...(scalar(values, 'ADBE Vector Star Type', 1) !== 2 && { innerRadius: scalar(values, 'ADBE Vector Star Inner Radius', 50) }) });
 				if (scalar(values, 'ADBE Vector Star Outer Roundess', 0) || scalar(values, 'ADBE Vector Star Inner Roundess', 0)) note(entry.name, 'Polystar roundness remains in the source AEP.');
 			} else if (entry.name === 'ADBE Vector Shape - Group') {

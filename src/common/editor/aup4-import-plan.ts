@@ -62,7 +62,7 @@ export function planAup4ClipAudio(
 			return { blockId, start, frameCount: length };
 		});
 		if (frameCount > 0 && !plan.length) throw corruptSequence();
-		const rate = rates[index]!;
+		const rate = rates[index];
 		if (![rate, sampleRate].every((value) => Number.isInteger(value) && value >= 1 && value <= 768_000)) {
 			throw new Error('Invalid Audacity sample rate.');
 		}

@@ -94,7 +94,7 @@ export function createImportedAudioContentIdentityWriter(
 			if (publicationCommitted) throw new Error('The imported audio writer is closed.');
 			const channels = normalizeChannels(input);
 			if (!channels.length) throw new TypeError('Imported PCM must contain at least one channel.');
-			const frameCount = channels[0]!.length;
+			const frameCount = channels[0].length;
 			if (frameCount < 1 || frameCount > chunkFrames
 				|| channels.some((channel) => channel.length !== frameCount)) {
 				throw new RangeError('Imported PCM chunk geometry is invalid.');

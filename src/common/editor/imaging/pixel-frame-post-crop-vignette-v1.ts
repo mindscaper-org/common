@@ -30,7 +30,7 @@ export async function withPostCropVignettePixelFrameV1<Result>(value: unknown,
 			for(let y=0;y<height;y++)for(let x=0;x<width;x++) {
 				check();const offset=4*(y*width+x);
 				if(pixels[offset+3]!==0) {
-					const red=pixels[offset]!,green=pixels[offset+1]!,blue=pixels[offset+2]!,maximum=Math.max(red,green,blue);
+					const red=pixels[offset],green=pixels[offset+1],blue=pixels[offset+2],maximum=Math.max(red,green,blue);
 					const weight=postCropVignetteWeightV1(effect,width,height,x,y);
 					pixels[offset]=postCropVignetteByteV1(effect,red,maximum,weight);
 					pixels[offset+1]=postCropVignetteByteV1(effect,green,maximum,weight);

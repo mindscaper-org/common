@@ -26,27 +26,27 @@ export function createMidiMonoVoiceIndex(notes: readonly Voice[]) {
 		const heap: Voice[] = [], winners: Winner[] = [];
 		const newer = (left: Voice, right: Voice) => left.startFrame > right.startFrame || left.startFrame === right.startFrame && left.index > right.index;
 		for (let cursor = 0; cursor < events.length;) {
-			const frame = events[cursor]!.frame;
-			while (cursor < events.length && events[cursor]!.frame === frame) {
-				const voice = events[cursor++]!.voice;
+			const frame = events[cursor].frame;
+			while (cursor < events.length && events[cursor].frame === frame) {
+				const voice = events[cursor++].voice;
 				if (!voice) continue;
 				let child = heap.length; heap.push(voice);
 				while (child > 0) {
 					const parent = (child - 1) >>> 1;
-					if (!newer(voice, heap[parent]!)) break;
-					heap[child] = heap[parent]!; child = parent;
+					if (!newer(voice, heap[parent])) break;
+					heap[child] = heap[parent]; child = parent;
 				}
 				heap[child] = voice;
 			}
-			while (heap.length && heap[0]!.soundEnd <= frame) {
+			while (heap.length && heap[0].soundEnd <= frame) {
 				const tail = heap.pop()!;
 				if (!heap.length) break;
 				let parent = 0;
 				while (parent * 2 + 1 < heap.length) {
 					let child = parent * 2 + 1;
-					if (child + 1 < heap.length && newer(heap[child + 1]!, heap[child]!)) child++;
-					if (!newer(heap[child]!, tail)) break;
-					heap[parent] = heap[child]!; parent = child;
+					if (child + 1 < heap.length && newer(heap[child + 1], heap[child])) child++;
+					if (!newer(heap[child], tail)) break;
+					heap[parent] = heap[child]; parent = child;
 				}
 				heap[parent] = tail;
 			}
@@ -60,7 +60,7 @@ export function createMidiMonoVoiceIndex(notes: readonly Voice[]) {
 		let lower = 0, upper = clock.length;
 		while (lower < upper) {
 			const middle = (lower + upper) >>> 1;
-			if (clock[middle]!.frame <= frame) lower = middle + 1; else upper = middle;
+			if (clock[middle].frame <= frame) lower = middle + 1; else upper = middle;
 		}
 		return { index: clock[lower - 1]?.index ?? -1, end: clock[lower]?.frame ?? Infinity };
 	} };

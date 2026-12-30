@@ -51,10 +51,10 @@ export function createWarpPencilSampleEdits(
 		edits.set(frame, { channel, frame, value });
 		if (edits.size > maximumFrames) throw new RangeError(`A sample pencil stroke cannot exceed ${maximumFrames} source frames.`);
 	};
-	add(normalized[0]!.source, normalized[0]!.value);
+	add(normalized[0].source, normalized[0].value);
 	for (let index = 1; index < normalized.length; index += 1) {
-		const previous = normalized[index - 1]!;
-		const current = normalized[index]!;
+		const previous = normalized[index - 1];
+		const current = normalized[index];
 		const distance = Math.abs(current.source - previous.source);
 		if (!distance) { add(current.source, current.value); continue; }
 		const direction = Math.sign(current.source - previous.source);

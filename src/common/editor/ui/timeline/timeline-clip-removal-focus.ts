@@ -29,7 +29,7 @@ export function createTimelineClipRemovalFocus(readRoot: () => HTMLElement | nul
 		const target = clips.find(clip => clip.dataset.clipId === oldFocus.dataset.clipId)
 			?? neighbours.find(clip => currentClips.has(clip))
 			?? clips[0]
-			?? root.querySelector<HTMLElement>('.track');
+			?? root.querySelector('.track');
 		if (target?.isConnected && !target.closest('[hidden], [aria-hidden="true"]')) {
 			target.focus({ preventScroll: true });
 		}

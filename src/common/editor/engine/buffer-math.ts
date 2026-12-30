@@ -255,9 +255,9 @@ export function createImpulseResponse(context: BaseAudioContext, duration: numbe
 	for (let index = 0; index < length; index += 1) {
 		const envelope = (1 - index / length) ** decay;
 		for (let channel = 0; channel < channels.length; channel += 1) {
-			const seed = seeds[channel] = (seeds[channel]! * 16807) % 2147483647;
+			const seed = seeds[channel] = (seeds[channel] * 16807) % 2147483647;
 			const noise = seed / 1073741823.5 - 1;
-			channels[channel]![index] = noise * envelope;
+			channels[channel][index] = noise * envelope;
 		}
 	}
 	return impulse;

@@ -49,7 +49,7 @@ export async function launchMotionSustainedApplication(options: Readonly<{
 		write = write.then(async () => { await log.write(bytes); }).catch(error => { failure = error; child.kill('SIGKILL'); });
 		if (!endpointSettled) {
 			text += bytes.toString('utf8'); const match = /DevTools listening on (ws:\/\/127\.0\.0\.1:\d+\/devtools\/browser\/[A-Za-z0-9-]+)/u.exec(text);
-			if (match) { endpointSettled = true; resolveEndpoint(match[1]!); text = ''; }
+			if (match) { endpointSettled = true; resolveEndpoint(match[1]); text = ''; }
 		}
 	};
 	child.stdout.on('data', collect); child.stderr.on('data', collect); child.on('error', error => { failure = error; rejectEndpoint(error); });

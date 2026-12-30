@@ -129,7 +129,7 @@ export class AssistanceDerivativeRepository {
 			await this.#saveBatch(workflowValue, [{
 				kind: assistanceDerivativeKind(kindValue), payload: payloadValue,
 			}])
-		)[0]!);
+		)[0]);
 	}
 
 	saveBatch(

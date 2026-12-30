@@ -50,7 +50,7 @@ export async function stageSesxChannelSources(request: SesxChannelStageRequest):
 			for (const { variant, writer } of writers) {
 				assertCurrent();
 				storageFailure = true;
-				await writer.write(variant.selection.map(index => channels[index]!));
+				await writer.write(variant.selection.map(index => channels[index]));
 				storageFailure = false;
 			}
 			frames += count;

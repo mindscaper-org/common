@@ -69,7 +69,7 @@ export function audacityExportBlockRanges(variant: ExportVariant, channel: numbe
 	const valid = starts.length > 0 && starts[0] === 0
 		&& Number(attribute(sequence, 'numsamples', -1)) === frames
 		&& starts.every((start, index) => isSafeIntegerInRange(start, 0) && start < frames
-			&& (index === 0 || start > starts[index - 1]!));
+			&& (index === 0 || start > starts[index - 1]));
 	const boundaries = valid ? starts : [0];
 	const ranges: BlockRange[] = [];
 	for (const [index, start] of boundaries.entries()) {

@@ -192,7 +192,7 @@ const READERS: Readonly<Record<string, Handler>> = Object.freeze({
 			audio = admitMacroAudioInput(await inputs.resolve(key, runtime.projectSampleRate(), signal), runtime.projectSampleRate());
 			assertCurrent(); inputs.values.set(key, audio);
 		}
-		return { key, name: audio.name, sampleRate: audio.sampleRate, channelCount: audio.channels.length, frameCount: audio.channels[0]!.length };
+		return { key, name: audio.name, sampleRate: audio.sampleRate, channelCount: audio.channels.length, frameCount: audio.channels[0].length };
 	},
 	'project.snapshot': (runtime) => ({
 		sampleRate: runtime.projectSampleRate(),
@@ -285,7 +285,7 @@ const MUTATORS: Readonly<Record<string, Handler>> = Object.freeze({
 			params: optionsOf((step as Record<string, unknown>).params),
 		}));
 		if (!steps.length) throw new RangeError('A macro chain needs at least one effect.');
-		await runtime.runEffectMacro({ name: steps[0]!.type, effects: steps, focusedTrack: true });
+		await runtime.runEffectMacro({ name: steps[0].type, effects: steps, focusedTrack: true });
 		return null;
 	},
 	'macro.runSaved': async (runtime, args, assertCurrent) => {
@@ -298,7 +298,7 @@ const MUTATORS: Readonly<Record<string, Handler>> = Object.freeze({
 		for (const { command } of runs) {
 			const native = command && audacity41StepForCommand(command);
 			if (native && (!('custom' in native) || native.custom !== AUDACITY_41_SELECT_HANDLER)) {
-				throw new RangeError(`A macro program cannot run ${macroCommandStepLabel(command!)}.`);
+				throw new RangeError(`A macro program cannot run ${macroCommandStepLabel(command)}.`);
 			}
 		}
 		for (const run of runs) {

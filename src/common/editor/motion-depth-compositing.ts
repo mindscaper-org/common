@@ -42,10 +42,10 @@ export async function compositeMotionDepthPlanes(backdrop: MotionSurface, camera
 			const x = index % backdrop.width + 0.5 - camera.width / 2; const y = Math.floor(index / backdrop.width) + 0.5 - camera.height / 2;
 			const i = index * 4; let sumR = 0; let sumG = 0; let sumB = 0; let sumAlpha = 0;
 			for (const lens of lenses) {
-				let r = backdrop.pixels[i]!; let g = backdrop.pixels[i + 1]!; let b = backdrop.pixels[i + 2]!; let alpha = backdrop.pixels[i + 3]!;
+				let r = backdrop.pixels[i]; let g = backdrop.pixels[i + 1]; let b = backdrop.pixels[i + 2]; let alpha = backdrop.pixels[i + 3];
 				let count = 0;
 				for (let p = 0; p < planes.length; p++) {
-					const plane = planes[p]!; const m = plane.cameraToLocal;
+					const plane = planes[p]; const m = plane.cameraToLocal;
 					const perspective = camera.projection === 'perspective';
 					const ax = (perspective ? 0 : x / scale) + lens[0]; const ay = (perspective ? 0 : y / scale) + lens[1];
 					const rx = (perspective ? x / camera.zoom : 0) - lens[0] / camera.focusDistance; const ry = (perspective ? y / camera.zoom : 0) - lens[1] / camera.focusDistance;
@@ -65,16 +65,16 @@ export async function compositeMotionDepthPlanes(backdrop: MotionSurface, camera
 						const i = index * 4; const pixels = plane.matte.surface?.pixels;
 						weight *= motionPlaneMatteWeight(plane.matte, pixels?.[i] ?? 0, pixels?.[i + 1] ?? 0, pixels?.[i + 2] ?? 0, pixels?.[i + 3] ?? 0);
 					}
-					if (fragments[slot + 5]! * weight <= 0) continue;
+					if (fragments[slot + 5] * weight <= 0) continue;
 					shadeMotionPlaneFragment(lighting, camera, plane, planes, localX, localY, fragments, slot + 2, lightingScratch, lens);
-					for (let c = 2; c < 6; c++) fragments[slot + c]! *= weight;
+					for (let c = 2; c < 6; c++) fragments[slot + c] *= weight;
 					// The input is bottommost first: insertion is stable for equal depths.
-					let at = count; while (at && fragments[(at - 1) * 6]! < depth) { for (let c = 0; c < 6; c++) { const v = fragments[(at - 1) * 6 + c]!; fragments[(at - 1) * 6 + c] = fragments[at * 6 + c]!; fragments[at * 6 + c] = v; } at--; }
+					let at = count; while (at && fragments[(at - 1) * 6] < depth) { for (let c = 0; c < 6; c++) { const v = fragments[(at - 1) * 6 + c]; fragments[(at - 1) * 6 + c] = fragments[at * 6 + c]; fragments[at * 6 + c] = v; } at--; }
 					count++;
 				}
 				for (let at = 0; at < count; at++) {
-					const slot = at * 6; const mode = planes[fragments[slot + 1]!]!.layer.state.blendMode; const as = fragments[slot + 5]!;
-					const sourceR = fragments[slot + 2]!; const sourceG = fragments[slot + 3]!; const sourceB = fragments[slot + 4]!;
+					const slot = at * 6; const mode = planes[fragments[slot + 1]].layer.state.blendMode; const as = fragments[slot + 5];
+					const sourceR = fragments[slot + 2]; const sourceG = fragments[slot + 3]; const sourceB = fragments[slot + 4];
 					r = (1 - as) * r + (1 - alpha) * sourceR + as * alpha * motionBlendChannel(alpha ? r / alpha : 0, sourceR / as, mode);
 					g = (1 - as) * g + (1 - alpha) * sourceG + as * alpha * motionBlendChannel(alpha ? g / alpha : 0, sourceG / as, mode);
 					b = (1 - as) * b + (1 - alpha) * sourceB + as * alpha * motionBlendChannel(alpha ? b / alpha : 0, sourceB / as, mode);

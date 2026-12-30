@@ -113,7 +113,7 @@ function ReframePath({ copy, draft, onCrop }: Readonly<{
 		crop: Readonly<{ left: number; top: number; right: number; bottom: number }>) => unknown;
 }>) {
 	const [keyframeIndex, setKeyframeIndex] = useState(0);
-	const keyframe = draft.path.keyframes[keyframeIndex]!;
+	const keyframe = draft.path.keyframes[keyframeIndex];
 	return <div className="kw-local-assistance__reframe-path">
 		<p>{text(copy, 'localAssistanceReframeTargetAspect', LOCAL_ASSISTANCE_ADDITIONAL_COPY.localAssistanceReframeTargetAspect)}:{' '}
 			{String(draft.path.targetAspect.width)}:{String(draft.path.targetAspect.height)}</p>

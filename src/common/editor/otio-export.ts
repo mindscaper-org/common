@@ -262,7 +262,7 @@ function buildTracks(walk: TrackWalk, context: {
 			lanes.push([]);
 			laneEnds.push(0);
 		}
-		lanes[lane]!.push({ clip, start, end });
+		lanes[lane].push({ clip, start, end });
 		laneEnds[lane] = end;
 	}
 	if (lanes.length > 1) {

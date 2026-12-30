@@ -30,9 +30,9 @@ export function createLoudnessPowerHistogram(): LoudnessPowerHistogram {
 			const index = powerIndex(power);
 			if (index < 0) return 0;
 			if (index < BIN_COUNT) {
-				regular[index] = regular[index]! + 1;
+				regular[index] = regular[index] + 1;
 				const word = index >>> 5;
-				occupied[word] = occupied[word]! | (1 << (index % 32));
+				occupied[word] = occupied[word] | (1 << (index % 32));
 				firstWord = Math.min(firstWord, word);
 				lastWord = Math.max(lastWord, word);
 			} else high.set(index, (high.get(index) ?? 0) + 1);
@@ -53,13 +53,13 @@ export function createLoudnessPowerHistogram(): LoudnessPowerHistogram {
 		let count = 0;
 		const first = Math.floor(startIndex / 32);
 		for (let wordIndex = Math.max(firstWord, first); wordIndex <= lastWord; wordIndex += 1) {
-			let word = occupied[wordIndex]!;
+			let word = occupied[wordIndex];
 			if (wordIndex === first) word &= -1 << (startIndex % 32);
 			while (word !== 0) {
 				const lowest = word & -word;
 				const index = wordIndex * 32 + 31 - Math.clz32(lowest);
 				word ^= lowest;
-				const entries = regular[index]!;
+				const entries = regular[index];
 				if (entries === 0) continue;
 				power += binPower(index) * entries;
 				count += entries;

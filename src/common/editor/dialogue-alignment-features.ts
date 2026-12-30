@@ -13,7 +13,7 @@ export interface DialogueFeatures {
 
 /** Gain-independent cepstra; choose a channel so antiphase stereo remains audible. */
 export function dialogueFeatures(channels: readonly Float32Array[], sampleRate: number): DialogueFeatures {
-	let selected = channels[0]!, greatestEnergy = -1;
+	let selected = channels[0], greatestEnergy = -1;
 	for (const channel of channels) {
 		let energy = 0, sum = 0;
 		for (const value of channel) {
@@ -25,7 +25,7 @@ export function dialogueFeatures(channels: readonly Float32Array[], sampleRate: 
 	}
 	const pcm = dialogueAnalysisPcm(selected, sampleRate);
 	const mean = pcm.reduce((sum, value) => sum + value, 0) / pcm.length;
-	for (let frame = 0; frame < pcm.length; frame++) pcm[frame] = pcm[frame]! - mean;
+	for (let frame = 0; frame < pcm.length; frame++) pcm[frame] = pcm[frame] - mean;
 	const count = Math.ceil(pcm.length / HOP), vectors = new Float32Array(count * DIMENSIONS), energies = new Float64Array(count);
 	const real = new Float64Array(FFT), imaginary = new Float64Array(FFT), logs = new Float64Array(BANDS);
 	const { window, cepstrumWeights, melBands, powerBins } = featureTables ??= createFeatureTables();
@@ -35,20 +35,20 @@ export function dialogueFeatures(channels: readonly Float32Array[], sampleRate: 
 		for (let index = 0; index < FFT; index++) {
 			const source = frame * HOP + index - FFT / 2;
 			const value = (pcm[source] ?? 0) - .97 * (pcm[source - 1] ?? 0);
-			real[index] = value * window[index]!;
-			energies[frame] = energies[frame]! + real[index]! ** 2;
+			real[index] = value * window[index];
+			energies[frame] = energies[frame] + real[index] ** 2;
 		}
 		fftRadixTwoFloat64V1(real, imaginary, false);
-		for (let bin = 0; bin < powers.length; bin++) powers[bin] = real[bin]! ** 2 + imaginary[bin]! ** 2;
+		for (let bin = 0; bin < powers.length; bin++) powers[bin] = real[bin] ** 2 + imaginary[bin] ** 2;
 		for (let band = 0; band < BANDS; band++) {
-			const { start, weights } = melBands[band]!;
+			const { start, weights } = melBands[band];
 			let power = 0;
-			for (let bin = 0; bin < weights.length; bin++) power += weights[bin]! * powers[start + bin]!;
+			for (let bin = 0; bin < weights.length; bin++) power += weights[bin] * powers[start + bin];
 			logs[band] = Math.log(Math.max(1e-12, power));
 		}
 		for (let dimension = 0; dimension < DIMENSIONS; dimension++) {
 			let cepstrum = 0;
-			for (let band = 0; band < BANDS; band++) cepstrum += logs[band]! * cepstrumWeights[dimension * BANDS + band]!;
+			for (let band = 0; band < BANDS; band++) cepstrum += logs[band] * cepstrumWeights[dimension * BANDS + band];
 			vectors[frame * DIMENSIONS + dimension] = cepstrum;
 		}
 	}
@@ -57,15 +57,15 @@ export function dialogueFeatures(channels: readonly Float32Array[], sampleRate: 
 	if (peak < 1e-8 || active.reduce((sum, value) => sum + value, 0) < 10) throw new RangeError('Dialogue is silent or too short.');
 	for (let dimension = 0; dimension < DIMENSIONS; dimension++) {
 		let sum = 0, weight = 0;
-		for (let frame = 0; frame < count; frame++) if (active[frame]) { sum += vectors[frame * DIMENSIONS + dimension]!; weight++; }
+		for (let frame = 0; frame < count; frame++) if (active[frame]) { sum += vectors[frame * DIMENSIONS + dimension]; weight++; }
 		const mean = sum / weight;
-		for (let frame = 0; frame < count; frame++) vectors[frame * DIMENSIONS + dimension] = vectors[frame * DIMENSIONS + dimension]! - mean;
+		for (let frame = 0; frame < count; frame++) vectors[frame * DIMENSIONS + dimension] = vectors[frame * DIMENSIONS + dimension] - mean;
 	}
 	for (let frame = 0; frame < count; frame++) {
 		let norm = 0;
-		for (let dimension = 0; dimension < DIMENSIONS; dimension++) norm += vectors[frame * DIMENSIONS + dimension]! ** 2;
+		for (let dimension = 0; dimension < DIMENSIONS; dimension++) norm += vectors[frame * DIMENSIONS + dimension] ** 2;
 		norm = Math.sqrt(Math.max(norm, 1e-12));
-		for (let dimension = 0; dimension < DIMENSIONS; dimension++) vectors[frame * DIMENSIONS + dimension] = vectors[frame * DIMENSIONS + dimension]! / norm;
+		for (let dimension = 0; dimension < DIMENSIONS; dimension++) vectors[frame * DIMENSIONS + dimension] = vectors[frame * DIMENSIONS + dimension] / norm;
 	}
 	return { count, vectors, active };
 }
@@ -78,7 +78,7 @@ function createFeatureTables() {
 	const maxMel = 2595 * Math.log10(1 + 3800 / 700);
 	const edges = Array.from({ length: BANDS + 2 }, (_, index) => 700 * (10 ** ((maxMel * index / (BANDS + 1)) / 2595) - 1) * FFT / RATE);
 	const melBands = Array.from({ length: BANDS }, (_, band) => {
-		const left = edges[band]!, middle = edges[band + 1]!, right = edges[band + 2]!;
+		const left = edges[band], middle = edges[band + 1], right = edges[band + 2];
 		const start = Math.ceil(left);
 		const weights = Float64Array.from({ length: Math.ceil(right) - start }, (_, index) => {
 			const bin = start + index;
@@ -86,7 +86,7 @@ function createFeatureTables() {
 		});
 		return { start, weights };
 	});
-	return { window, cepstrumWeights, melBands, powerBins: Math.ceil(edges[BANDS + 1]!) };
+	return { window, cepstrumWeights, melBands, powerBins: Math.ceil(edges[BANDS + 1]) };
 }
 
 /** Box integration rejects aliases before decimation and retains the partial final box. */
@@ -97,7 +97,7 @@ function dialogueAnalysisPcm(input: Float32Array, sampleRate: number): Float32Ar
 		for (let frame = 0; frame < pcm.length; frame++) {
 			const start = frame * stride, end = Math.min(input.length, start + stride);
 			let sum = 0;
-			for (let index = start; index < end; index++) sum += input[index]!;
+			for (let index = start; index < end; index++) sum += input[index];
 			pcm[frame] = sum / (end - start);
 		}
 		return pcm;
@@ -106,7 +106,7 @@ function dialogueAnalysisPcm(input: Float32Array, sampleRate: number): Float32Ar
 		const start = frame * sampleRate / RATE, end = Math.min(input.length, (frame + 1) * sampleRate / RATE);
 		let sum = 0;
 		for (let index = Math.floor(start); index < Math.ceil(end); index++) {
-			sum += input[index]! * Math.max(0, Math.min(end, index + 1) - Math.max(start, index));
+			sum += input[index] * Math.max(0, Math.min(end, index + 1) - Math.max(start, index));
 		}
 		pcm[frame] = sum / (end - start);
 	}
@@ -116,6 +116,6 @@ function dialogueAnalysisPcm(input: Float32Array, sampleRate: number): Float32Ar
 export function dialogueFeatureDistance(a: DialogueFeatures, i: number, b: DialogueFeatures, j: number): number {
 	if (!a.active[i] || !b.active[j]) return a.active[i] === b.active[j] ? .05 : 1;
 	let dot = 0;
-	for (let dimension = 0; dimension < DIMENSIONS; dimension++) dot += a.vectors[i * DIMENSIONS + dimension]! * b.vectors[j * DIMENSIONS + dimension]!;
+	for (let dimension = 0; dimension < DIMENSIONS; dimension++) dot += a.vectors[i * DIMENSIONS + dimension] * b.vectors[j * DIMENSIONS + dimension];
 	return clampNumber((1 - dot) / 2, 0, 1);
 }

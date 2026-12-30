@@ -24,11 +24,11 @@ export function localAssistanceGuidedAuditionAuthority(
 ): Readonly<{ sourceStartFrame: number; sourceSampleRate: number }> | null {
 	if (asset === null) return null;
 	const ranges = workflow.fence.sourceRanges.filter(({ mediaKind }) => mediaKind === 'audio');
-	if (ranges.length !== 1 || ranges[0]!.sourceSampleRate === null) {
+	if (ranges.length !== 1 || ranges[0].sourceSampleRate === null) {
 		throw new TypeError('Guided audio audition lost its exact source-time authority.');
 	}
-	return Object.freeze({ sourceStartFrame: ranges[0]!.sourceStartFrame,
-		sourceSampleRate: ranges[0]!.sourceSampleRate });
+	return Object.freeze({ sourceStartFrame: ranges[0].sourceStartFrame,
+		sourceSampleRate: ranges[0].sourceSampleRate });
 }
 
 export async function verifyLocalAssistanceGuidedReviewMediaAuthority(

@@ -55,7 +55,7 @@ export function stabilizeMotionExpressionReferences(previous: MotionscaperProjec
 					const target = (unchanged ? priorLayers : nextLayers)(reference.layerId)?.aliases.get(reference.propertyPath);
 					return target ? { ...reference, propertyPath: target.stablePath } : reference;
 				});
-				if (references.some((reference, index) => reference.propertyPath !== expression.references[index]!.propertyPath)) {
+				if (references.some((reference, index) => reference.propertyPath !== expression.references[index].propertyPath)) {
 					const property = { ...entry.property, expression: { ...expression, references } };
 					result = ('kind' in result ? replaceMotionLayerProperty(result, entry.path, property) : { ...result, gain: motionPropertyOfKind(property, 'scalar') }) as T;
 				}

@@ -257,7 +257,7 @@ function canonicalArray(value: unknown, name: string, maximumLength: number): re
 		throw new RangeError(`${name} exceeds its canonical length limit.`);
 	}
 	const snapshot: unknown[] = [];
-	const allowed = new Set<string>(['length']);
+	const allowed = new Set(['length']);
 	for (let index = 0; index < value.length; index += 1) {
 		const key = String(index);
 		allowed.add(key);

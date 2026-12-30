@@ -150,7 +150,7 @@ function snapshotInertCommandGraph(value: unknown, name: string): unknown {
 		assignSnapshot(work, clone, (next) => { result = next; });
 		stack.push({ kind: 'leave', source });
 		for (let index = fields.length - 1; index >= 0; index -= 1) {
-			const [key, field] = fields[index]!;
+			const [key, field] = fields[index];
 			schedule({
 				kind: 'visit', source: field, target: clone, key,
 				name: `${work.name}.${key}`, depth: work.depth + 1,

@@ -20,12 +20,12 @@ function sample(curve: Curve, value: number): number {
 	if (curve.identity) return value;
 	const points = curve.points;
 	let right = 1;
-	while (right < points.length - 1 && value > points[right]!.x) right++;
+	while (right < points.length - 1 && value > points[right].x) right++;
 	// A derived region center can round onto an endpoint at the extreme
 	// subnormal split limit. Omit that zero-width segment, never divide by zero.
-	while (right < points.length - 1 && points[right]!.x === points[right - 1]!.x) right++;
-	while (right > 1 && points[right]!.x === points[right - 1]!.x) right--;
-	const a = points[right - 1]!, b = points[right]!, slope = (b.y - a.y) / (b.x - a.x);
+	while (right < points.length - 1 && points[right].x === points[right - 1].x) right++;
+	while (right > 1 && points[right].x === points[right - 1].x) right--;
+	const a = points[right - 1], b = points[right], slope = (b.y - a.y) / (b.x - a.x);
 	// A slope-one identity segment preserves tiny samples without cancellation.
 	return slope === 1 && a.x === a.y ? value : a.y + (value - a.x) * slope;
 }

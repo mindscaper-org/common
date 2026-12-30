@@ -43,7 +43,7 @@ export async function withProjectedImageDevelopMaskCoverageCurrentV1<Result>(bin
 		let current: ImageDevelopFramePixels = Object.freeze({ descriptor: Object.freeze({ schemaVersion: 1, width: binding.width, height: binding.height,
 			sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' }), pixels: initial });
 		let backing = owner.buffer(initial); const budget = new RepairTaskBudgetV1(checkSource);
-		for (let index = 0; index < coverage.length; index++) { initial[index * 4 + 3] = coverage[index]!; if (budget.visit()) await budget.yield(); }
+		for (let index = 0; index < coverage.length; index++) { initial[index * 4 + 3] = coverage[index]; if (budget.visit()) await budget.yield(); }
 		for (const transform of transforms) {
 			checkSource();
 			const next = await owner.stage(accept => transform.kind === 'geometry'
@@ -52,7 +52,7 @@ export async function withProjectedImageDevelopMaskCoverageCurrentV1<Result>(bin
 			owner.retire(backing); current = next; backing = owner.buffer(next.pixels);
 		}
 		const projected = owner.bytes(current.descriptor.width * current.descriptor.height, 'projection coverage');
-		for (let index = 0; index < projected.length; index++) { projected[index] = current.pixels[index * 4 + 3]!; if (budget.visit()) await budget.yield(); }
+		for (let index = 0; index < projected.length; index++) { projected[index] = current.pixels[index * 4 + 3]; if (budget.visit()) await budget.yield(); }
 		checkSource(); const result = await consume(Object.freeze({ maskId: binding.maskId, effectId: binding.effectId,
 			width: current.descriptor.width, height: current.descriptor.height, coverage: projected })); checkSource(); return result;
 	}, () => []);

@@ -51,8 +51,8 @@ export class ComplementaryCrossover {
 		}
 	}
 	low(input: number, channel: number): number {
-		const result = this.coefficient * (input + this.previous[channel]!)
-			+ this.feedback * this.state[channel]!;
+		const result = this.coefficient * (input + this.previous[channel])
+			+ this.feedback * this.state[channel];
 		this.previous[channel] = input;
 		this.state[channel] = result;
 		return result;

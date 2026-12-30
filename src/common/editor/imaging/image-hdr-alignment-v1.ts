@@ -35,7 +35,7 @@ export async function withImageHdrAlignmentGuideV1<Result>(value: unknown,
 		for (let index = 0; index < plan.pixelCount; index++) {
 			const at = index * 4;
 			if (source[at + 3] !== maximum) throw new RangeError('HDR requires opaque canonical Originals.');
-			const r = source[at]! / maximum, g = source[at + 1]! / maximum, b = source[at + 2]! / maximum;
+			const r = source[at] / maximum, g = source[at + 1] / maximum, b = source[at + 2] / maximum;
 			const luma = (54 * (word ? r : decoded(r)) + 183 * (word ? g : decoded(g)) + 19 * (word ? b : decoded(b))) / 256;
 			pixels[index] = Math.round(255 * (luma <= .0031308 ? 12.92 * luma : 1.055 * luma ** (1 / 2.4) - .055));
 		}
@@ -60,7 +60,7 @@ export async function alignImageHdrGuidesV1(referenceValue: unknown, candidateVa
 	if (reference.width !== candidate.width || reference.height !== candidate.height) throw new RangeError('HDR guides must have matching extents.');
 	const sizes = [{ width: reference.width, height: reference.height }];
 	while (sizes.length < 8) {
-		const previous = sizes[sizes.length - 1]!, width = Math.ceil(previous.width / 2), height = Math.ceil(previous.height / 2);
+		const previous = sizes[sizes.length - 1], width = Math.ceil(previous.width / 2), height = Math.ceil(previous.height / 2);
 		if (Math.min(width, height) < 24 || 2 ** sizes.length > Math.max(1, maximumShift)) break;
 		sizes.push({ width, height });
 	}
@@ -75,12 +75,12 @@ export async function alignImageHdrGuidesV1(referenceValue: unknown, candidateVa
 		ref.set(reference.pixels); other.set(candidate.pixels); check();
 		const budget = new RepairTaskBudgetV1(check), a = [ref], b = [other];
 		for (let level = 1; level < sizes.length; level++) {
-			a.push(await downsample(a[level - 1]!, sizes[level - 1]!, sizes[level]!, owner, budget));
-			b.push(await downsample(b[level - 1]!, sizes[level - 1]!, sizes[level]!, owner, budget));
+			a.push(await downsample(a[level - 1], sizes[level - 1], sizes[level], owner, budget));
+			b.push(await downsample(b[level - 1], sizes[level - 1], sizes[level], owner, budget));
 		}
 		let beam: Score[] = [];
 		for (let level = sizes.length - 1; level >= 0; level--) {
-			const size = sizes[level]!, bound = Math.ceil(maximumShift / 2 ** level), positions = new Map<string, { x: number; y: number }>();
+			const size = sizes[level], bound = Math.ceil(maximumShift / 2 ** level), positions = new Map<string, { x: number; y: number }>();
 			if (!beam.length) {
 				const bx = Math.min(bound, size.width - 1), by = Math.min(bound, size.height - 1);
 				for (let y = -by; y <= by; y++) for (let x = -bx; x <= bx; x++) positions.set(`${x},${y}`, { x, y });
@@ -89,16 +89,16 @@ export async function alignImageHdrGuidesV1(referenceValue: unknown, candidateVa
 				const x = previous.x * 2 + dx, y = previous.y * 2 + dy;
 				if (Math.abs(x) <= bound && Math.abs(y) <= bound) positions.set(`${x},${y}`, { x, y });
 			}
-			const medianA = median(a[level]!), medianB = median(b[level]!), scored: Score[] = [];
+			const medianA = median(a[level]), medianB = median(b[level]), scored: Score[] = [];
 			for (const position of positions.values()) {
-				const result = await score(a[level]!, b[level]!, size, position.x, position.y, medianA, medianB, budget);
+				const result = await score(a[level], b[level], size, position.x, position.y, medianA, medianB, budget);
 				if (result) scored.push(result);
 			}
 			scored.sort(compare);
 			if (!scored.length) throw new RangeError('HDR registration lacks supported texture.');
 			beam = scored.slice(0, 2);
 		}
-		check(); const best = beam[0]!, alternative = beam[1];
+		check(); const best = beam[0], alternative = beam[1];
 		if (best.error > .35 || alternative && alternative.error - best.error < .01) throw new RangeError('HDR registration is ambiguous or lacks confidence.');
 		return Object.freeze({ x: best.x, y: best.y, error: best.error, support: best.support });
 	});
@@ -111,16 +111,16 @@ async function downsample(source: Uint8Array<ArrayBuffer>, before: Size, size: S
 	for (let y = 0; y < size.height; y++) for (let x = 0; x < size.width; x++) {
 		let sum = 0, count = 0;
 		for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {
-			const sx = x * 2 + dx, sy = y * 2 + dy; if (sx < before.width && sy < before.height) { sum += source[sy * before.width + sx]!; count++; }
+			const sx = x * 2 + dx, sy = y * 2 + dy; if (sx < before.width && sy < before.height) { sum += source[sy * before.width + sx]; count++; }
 		}
 		target[y * size.width + x] = Math.round(sum / count); if (budget.visit()) await budget.yield();
 	}
 	return target;
 }
 function median(pixels: Uint8Array<ArrayBuffer>): number {
-	const histogram = new Uint32Array(256); for (const value of pixels) histogram[value] = histogram[value]! + 1;
+	const histogram = new Uint32Array(256); for (const value of pixels) histogram[value] = histogram[value] + 1;
 	let sum = 0, result = 255;
-	for (let index = 0; index < 256; index++) { sum += histogram[index]!; if (sum >= pixels.length / 2) { result = index; break; } }
+	for (let index = 0; index < 256; index++) { sum += histogram[index]; if (sum >= pixels.length / 2) { result = index; break; } }
 	histogram.fill(0); return result;
 }
 async function score(a: Uint8Array<ArrayBuffer>, b: Uint8Array<ArrayBuffer>, size: Size, dx: number, dy: number, ma: number, mb: number, budget: RepairTaskBudgetV1): Promise<Score | undefined> {
@@ -131,7 +131,7 @@ async function score(a: Uint8Array<ArrayBuffer>, b: Uint8Array<ArrayBuffer>, siz
 	if ((right - left) * (bottom - top) < full * .5) return undefined;
 	let support = 0, mismatch = 0;
 	for (let y = top; y < bottom; y++) for (let x = left; x < right; x++) {
-		const av = a[y * size.width + x]!, bv = b[(y - dy) * size.width + x - dx]!;
+		const av = a[y * size.width + x], bv = b[(y - dy) * size.width + x - dx];
 		if (Math.abs(av - ma) > 4 && Math.abs(bv - mb) > 4) { support++; if ((av > ma) !== (bv > mb)) mismatch++; }
 		if (budget.visit()) await budget.yield();
 	}

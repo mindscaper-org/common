@@ -59,7 +59,7 @@ export function analyzeVideoClipOverlaps(clips: readonly VideoOverlapClip[]): Vi
 	const longestEnds: number[][] = [];
 	let longest: number[] = [];
 	for (let index = 0; index < ordered.length; index += 1) {
-		longest = [...longest, index].sort((left, right) => ordered[right]!.end - ordered[left]!.end).slice(0, 3);
+		longest = [...longest, index].sort((left, right) => ordered[right].end - ordered[left].end).slice(0, 3);
 		longestEnds.push(longest);
 	}
 	const hasThirdClip = (start: number, end: number, left: number, right: number): boolean => {
@@ -67,11 +67,11 @@ export function analyzeVideoClipOverlaps(clips: readonly VideoOverlapClip[]): Vi
 		let high = ordered.length;
 		while (low < high) {
 			const middle = low + Math.floor((high - low) / 2);
-			if (ordered[middle]!.start < end) low = middle + 1;
+			if (ordered[middle].start < end) low = middle + 1;
 			else high = middle;
 		}
 		return longestEnds[low - 1]?.some((index) => index !== left && index !== right
-			&& ordered[index]!.end > start) ?? false;
+			&& ordered[index].end > start) ?? false;
 	};
 	// Images and invalid drag previews can have arbitrarily dense overlaps.
 	// Cache sparse pairs, but retain only captured clip geometry in dense cases.
@@ -90,25 +90,25 @@ export function analyzeVideoClipOverlaps(clips: readonly VideoOverlapClip[]): Vi
 
 /** Every three-way intersection invalidates its active clips; mark each only once. */
 function invalidOverlapClipIds(ordered: readonly OrderedClip[]): Set<string> {
-	const ends = ordered.map((_clip, index) => index).sort((left, right) => ordered[left]!.end - ordered[right]!.end);
+	const ends = ordered.map((_clip, index) => index).sort((left, right) => ordered[left].end - ordered[right].end);
 	const active = new Set<number>();
 	const unmarked = new Set<number>();
 	const invalidClipIds = new Set<string>();
 	let endIndex = 0;
 	for (let index = 0; index < ordered.length; index += 1) {
-		const right = ordered[index]!;
-		while (endIndex < ends.length && ordered[ends[endIndex]!]!.end <= right.start) {
-			active.delete(ends[endIndex]!);
-			unmarked.delete(ends[endIndex]!);
+		const right = ordered[index];
+		while (endIndex < ends.length && ordered[ends[endIndex]].end <= right.start) {
+			active.delete(ends[endIndex]);
+			unmarked.delete(ends[endIndex]);
 			endIndex += 1;
 		}
 		if (active.size >= 2) {
-			for (const index of unmarked) invalidClipIds.add(ordered[index]!.clip.id);
+			for (const index of unmarked) invalidClipIds.add(ordered[index].clip.id);
 			unmarked.clear();
 			invalidClipIds.add(right.clip.id);
 		} else if (active.size === 1) {
 			const leftIndex = active.values().next().value!;
-			const left = ordered[leftIndex]!;
+			const left = ordered[leftIndex];
 			if (!(left.start < right.start && left.end < right.end)) {
 				invalidClipIds.add(left.clip.id);
 				invalidClipIds.add(right.clip.id);
@@ -130,10 +130,10 @@ function collectOverlaps(
 ): VideoOverlap[] | null {
 	const overlaps: VideoOverlap[] = [];
 	for (let leftIndex = 0; leftIndex < ordered.length; leftIndex += 1) {
-		const left = ordered[leftIndex]!;
+		const left = ordered[leftIndex];
 		if (left.end <= viewportStart || left.start >= viewportEnd) continue;
 		for (let rightIndex = leftIndex + 1; rightIndex < ordered.length; rightIndex += 1) {
-			const right = ordered[rightIndex]!;
+			const right = ordered[rightIndex];
 			if (right.start >= left.end || right.start >= viewportEnd) break;
 			if (right.end <= viewportStart) continue;
 			const startFrame = Math.max(left.start, right.start);

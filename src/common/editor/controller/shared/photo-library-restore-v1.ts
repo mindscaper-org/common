@@ -44,7 +44,7 @@ export class PhotoLibraryRestoreV1 {
 		if (this.#closed) return Promise.reject(new Error('The catalog restore owner is closed.'));
 		if (this.#active) return Promise.reject(new Error('A catalog restore is already pending.'));
 		let settle!: () => void;
-		const active: Demand = { stop: new AbortController(), joined: new Promise<void>(resolve => { settle = resolve; }) };
+		const active: Demand = { stop: new AbortController(), joined: new Promise(resolve => { settle = resolve; }) };
 		this.#active = active; this.#activationFailure = undefined; this.#cancelled = false;
 		const forward = () => { active.stop.abort(Reflect.apply(reason, request.signal!, [])); };
 		if (request.signal) {

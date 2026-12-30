@@ -347,7 +347,7 @@ export function resolveLocalAssistanceSelectedVideoAuthority(
 	if (owners.length !== 1) {
 		throw new Error('The selected video occurrence has ambiguous track ownership.');
 	}
-	const track = owners[0]!;
+	const track = owners[0];
 	const sourceId = identifier(clip.sourceId, 'clip source ID');
 	const sources = project.sources.filter((candidate) => candidate.id === sourceId);
 	if (sources.length !== 1 || sources[0]?.kind !== 'video') {
@@ -360,7 +360,7 @@ export function resolveLocalAssistanceSelectedVideoAuthority(
 	if (sequences.length !== 1) {
 		throw new Error('The selected video occurrence has ambiguous sequence ownership.');
 	}
-	const sequence = sequences[0]!;
+	const sequence = sequences[0];
 	const sequenceStart = integer(clip.sequenceStartFrame, 0, 'sequence start frame');
 	const sequenceCount = integer(clip.sequenceFrameCount, 1, 'sequence frame count');
 	const sequenceEnd = safeAdd(sequenceStart, sequenceCount, 'sequence end frame');

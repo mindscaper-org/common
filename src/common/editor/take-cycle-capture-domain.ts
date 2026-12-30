@@ -176,7 +176,7 @@ export function planExactTakeCycleCapture(value: unknown): ExactTakeCycleCapture
 		}
 		const fragments: TakeCycleCaptureFragment[] = [];
 		for (let spanIndex = firstPossibleSpanIndex; spanIndex < captureSpans.length; spanIndex += 1) {
-			const span = captureSpans[spanIndex]!;
+			const span = captureSpans[spanIndex];
 			if (span.startSample >= passEndSample) break;
 			const fragmentStart = Math.max(span.startSample, captureStartSample);
 			const fragmentEnd = Math.min(span.endSample, passEndSample);
@@ -193,8 +193,8 @@ export function planExactTakeCycleCapture(value: unknown): ExactTakeCycleCapture
 		const complete = timelineEndSample === loopEndSample;
 		passes.push(Object.freeze({
 			passIndex,
-			laneId: laneIds[passIndex]!,
-			takeId: takeIds[passIndex]!,
+			laneId: laneIds[passIndex],
+			takeId: takeIds[passIndex],
 			captureStartSample,
 			captureEndSample: passEndSample,
 			timelineStartSample: loopStartSample,

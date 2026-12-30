@@ -29,7 +29,7 @@ export async function readLoopSpectrogramPcmWindow(
 		channels ??= views.map(() => new Float32Array(frames));
 		if (channels.length !== views.length) throw new RangeError('Spectrogram loop channel count changed between reads.');
 		for (const [index, view] of views.entries()) {
-			const output = channels[index]!;
+			const output = channels[index];
 			for (let frame = 0; frame < view.length; frame += 1) output[cursor - startFrame + frame] = view.sampleAt(frame);
 		}
 		cursor = end;

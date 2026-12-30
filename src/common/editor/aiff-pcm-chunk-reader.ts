@@ -436,10 +436,10 @@ function decodeInterleavedPcm(
 		const highByte = littleEndian ? 2 : 0;
 		const lowByte = littleEndian ? 0 : 2;
 		for (let channel = 0; channel < channelCount; channel += 1) {
-			const output = channels[channel]!;
+			const output = channels[channel];
 			let offset = channel * bytesPerSample;
 			for (let frame = 0; frame < frameCount; frame += 1, offset += blockAlign) {
-				const word = (bytes[offset + highByte]! << 16) | (bytes[offset + 1]! << 8) | bytes[offset + lowByte]!;
+				const word = (bytes[offset + highByte] << 16) | (bytes[offset + 1] << 8) | bytes[offset + lowByte];
 				output[frame] = ((word << 8) >> 8) / 0x800000;
 			}
 		}
@@ -449,7 +449,7 @@ function decodeInterleavedPcm(
 	let offset = 0;
 	for (let frame = 0; frame < frameCount; frame += 1) {
 		for (let channel = 0; channel < channelCount; channel += 1) {
-			channels[channel]![frame] = readSample(view, offset, sampleFormat, littleEndian);
+			channels[channel][frame] = readSample(view, offset, sampleFormat, littleEndian);
 			offset += bytesPerSample;
 		}
 	}
@@ -520,7 +520,7 @@ function dataView(bytes: Uint8Array): DataView {
 function ascii(bytes: Uint8Array, offset: number, length: number): string {
 	let value = '';
 	for (let index = 0; index < length; index += 1) {
-		value += String.fromCharCode(bytes[offset + index]!);
+		value += String.fromCharCode(bytes[offset + index]);
 	}
 	return value;
 }

@@ -22,7 +22,7 @@ export async function openBrowserAudioEncodeWorkerSession(
 ): Promise<DedicatedAudioEncodeSession> {
 	const { format, frameCount, channelCount, sampleRate, settings } = request;
 	if (format === 'musepack') return (await import('./musepack/musepack-runtime.ts')).openMusepackEncoder(request, loaders.loadMusepackPayload);
-	const bitrateKbps = settings.bitrateKbps!;
+	const bitrateKbps = settings.bitrateKbps;
 	if (format === 'ape') {
 		const { openApeEncodeSession } = await import('./ape/ape-encode-session.ts');
 		return openApeEncodeSession(request, loaders.loadApePayload);

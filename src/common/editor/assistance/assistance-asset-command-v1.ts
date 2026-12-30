@@ -104,7 +104,7 @@ export function applyAssistanceAssetUpsertCommandV1(
 	const assets = normalizeAssistanceAssetReferencesV1(assetsValue);
 	const command = snapshotAssistanceAssetUpsertCommandV1(commandValue);
 	const index = assets.findIndex(({ id }) => id === command.reference.id);
-	const current = index < 0 ? null : assets[index]!;
+	const current = index < 0 ? null : assets[index];
 	if (!sameJsonRepresentation(current, command.expectedReference)) {
 		throw new Error('The expected assistance asset reference is stale.');
 	}

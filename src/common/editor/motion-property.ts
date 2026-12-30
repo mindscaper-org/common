@@ -67,9 +67,9 @@ function normalizePropertyRecord(value: Readonly<Record<string, unknown>>): Moti
 	const length = kind === 'vector2' ? 2 : kind === 'vector3' ? 3 : 4;
 	const vector = motionArray(record.value, length, `${kind} value`, length).map((item) => motionNumber(item, `${kind} channel`, kind === 'color' ? 0 : -1e12, kind === 'color' ? 1 : 1e12));
 	const curves = motionArray(record.curves, length, `${kind} curves`, length).map(normalizeCurve);
-	if (kind === 'vector2') return freezeMotionValue({ kind, value: [vector[0]!, vector[1]!] as const, curves: [curves[0]!, curves[1]!] as const, expression });
-	if (kind === 'vector3') return freezeMotionValue({ kind, value: [vector[0]!, vector[1]!, vector[2]!] as const, curves: [curves[0]!, curves[1]!, curves[2]!] as const, expression });
-	return freezeMotionValue({ kind, value: [vector[0]!, vector[1]!, vector[2]!, vector[3]!] as const, curves: [curves[0]!, curves[1]!, curves[2]!, curves[3]!] as const, expression });
+	if (kind === 'vector2') return freezeMotionValue({ kind, value: [vector[0], vector[1]] as const, curves: [curves[0]!, curves[1]!] as const, expression });
+	if (kind === 'vector3') return freezeMotionValue({ kind, value: [vector[0], vector[1], vector[2]] as const, curves: [curves[0]!, curves[1]!, curves[2]!] as const, expression });
+	return freezeMotionValue({ kind, value: [vector[0], vector[1], vector[2], vector[3]] as const, curves: [curves[0]!, curves[1]!, curves[2]!, curves[3]!] as const, expression });
 }
 
 function normalizeCurve(value: unknown): CompiledInterpolationCurve | null {
@@ -110,14 +110,14 @@ function normalizePathProperty(record: Readonly<Record<string, unknown>>, expres
 		return { position, value: path };
 	});
 	for (let index = 1; index < keyframes.length; index += 1) {
-		if (compareRationals(keyframes[index - 1]!.position, keyframes[index]!.position) >= 0) throw new RangeError('Path keyframes must have increasing positions.');
+		if (compareRationals(keyframes[index - 1].position, keyframes[index].position) >= 0) throw new RangeError('Path keyframes must have increasing positions.');
 	}
 	const values = motionArray(record.segments, 4095, 'path segments');
 	if (values.length !== Math.max(0, keyframes.length - 1)) throw new RangeError('Path segments must connect every pair of keyframes.');
 	const segments = values.map((item, index) => {
 		if (typeof item === 'string') return motionEnum(item, ['hold', 'linear', 'eased'], 'path segment');
-		const curve = compileInterpolationCurve({ anchors: [{ position: keyframes[index]!.position, value: 0 }, { position: keyframes[index + 1]!.position, value: 1 }], segments: [item] });
-		const shape = curve.segments[0]!; if (shape.kind !== 'bezier') throw new TypeError('Non-Bezier path segments use their canonical string name.');
+		const curve = compileInterpolationCurve({ anchors: [{ position: keyframes[index].position, value: 0 }, { position: keyframes[index + 1].position, value: 1 }], segments: [item] });
+		const shape = curve.segments[0]; if (shape.kind !== 'bezier') throw new TypeError('Non-Bezier path segments use their canonical string name.');
 		motionNumber(shape.control1.value, 'path control progress'); motionNumber(shape.control2.value, 'path control progress');
 		return shape;
 	});

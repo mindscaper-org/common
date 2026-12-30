@@ -65,10 +65,10 @@ function readLoopPlan(api: RexExports, handle: number, geometry: RexGeometry): R
 		for (let index = 0; index < count; index++) {
 			api.rex_slice(handle, index, pointer);
 			const [sourceStart, length, ppq, synthetic] = i32(api, pointer, SLICE_FIELDS);
-			if (sourceStart! < 0 || sourceStart! >= frames || length! < 1 || ppq! < 0) throw invalidRex('returned invalid slice information');
-			slices.push({ sourceStart: sourceStart!, length: length!, ppq: ppq!, synthetic: synthetic === 1 });
+			if (sourceStart < 0 || sourceStart >= frames || length < 1 || ppq < 0) throw invalidRex('returned invalid slice information');
+			slices.push({ sourceStart: sourceStart, length: length, ppq: ppq, synthetic: synthetic === 1 });
 		}
-		return planRexLoop(geometry, start!, end!, tempo!, ppq!, slices);
+		return planRexLoop(geometry, start, end, tempo, ppq, slices);
 	} finally { api.free(pointer); }
 }
 
@@ -84,7 +84,7 @@ function createReader(api: RexExports, handle: number, geometry: RexGeometry, pl
 			const end = Math.min(frame + LARGE_AUDIO_PCM_CHUNK_FRAMES, plan.frameCount);
 			const output = new Float32Array((end - frame) * channelCount);
 			for (; index < plan.spans.length; index++) {
-				const span = plan.spans[index]!;
+				const span = plan.spans[index];
 				if (span.start >= end) break;
 				const from = Math.max(frame, span.start);
 				const spanEnd = span.start + span.length;
@@ -92,7 +92,7 @@ function createReader(api: RexExports, handle: number, geometry: RexGeometry, pl
 				const source = (span.sourceStart + from - span.start) * channelCount;
 				const target = (from - frame) * channelCount;
 				const sampleCount = (until - from) * channelCount;
-				for (let sample = 0; sample < sampleCount; sample++) output[target + sample] = pcm[source + sample]! / divisor;
+				for (let sample = 0; sample < sampleCount; sample++) output[target + sample] = pcm[source + sample] / divisor;
 				if (spanEnd > end) break;
 			}
 			frame = end;

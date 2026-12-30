@@ -94,7 +94,7 @@ export function createToolbarDockingSession(options: SessionOptions) {
 			['top', Math.abs(point.y - bounds.top)], ['bottom', Math.abs(bounds.bottom - point.y)],
 			['left', Math.abs(point.x - bounds.left)], ['right', Math.abs(bounds.right - point.x)],
 		] as const;
-		const nearest = [...edges].sort((a, b) => a[1] - b[1])[0]!;
+		const nearest = [...edges].sort((a, b) => a[1] - b[1])[0];
 		const dock: ToolbarDock = nearest[1] <= 56 ? nearest[0] : 'floating';
 		if (dock !== state.dock) change({ ...state, dock });
 		if (dock !== 'floating') return;

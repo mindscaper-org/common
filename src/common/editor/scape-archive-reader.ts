@@ -146,7 +146,7 @@ class ScapeZipByteSourceReader extends Reader<ScapeArchiveByteSource> {
 		// zip.js constructs this stream even for overlap-only checks. A zero
 		// high-water mark keeps those checks metadata-only while real consumers
 		// still pull the same bounded chunks on demand.
-		return new ReadableStream<Uint8Array>({
+		return new ReadableStream({
 			pull: async (controller) => {
 				const remaining = size - chunkOffset;
 				if (remaining === 0) {

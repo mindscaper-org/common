@@ -26,10 +26,10 @@ export function productionStripMeter(
 
 export function meterChannelReadings(meter: ChannelMeterSource): readonly Readonly<{ level: number; clipped: boolean }>[] {
 	if (meter && 'channels' in meter && meter.channels.length > 0) {
-		const firstPeak = meter.channels[0]!.peak;
+		const firstPeak = meter.channels[0].peak;
 		const first = channelReading(20 * Math.log10(firstPeak), firstPeak);
 		const secondPeak = meter.channels[1]?.peak;
-		return [first, meter.channels.length === 1 ? first : channelReading(20 * Math.log10(secondPeak!), secondPeak)];
+		return [first, meter.channels.length === 1 ? first : channelReading(20 * Math.log10(secondPeak), secondPeak)];
 	}
 	const scalar = meter && !('channels' in meter) ? meter : undefined;
 	const reading = channelReading(Number(scalar?.dbfs), scalar?.peak);
@@ -46,9 +46,9 @@ function channelReading(db: number, peak?: number): Readonly<{ level: number; cl
 /** Compare raw sampled inputs first; changed or differently shaped inputs retain exact display parity. */
 export function sameMeterChannelDisplay(left: ChannelMeterSource, right: ChannelMeterSource): boolean {
 	if (left && right && 'channels' in left && 'channels' in right && left.channels.length && right.channels.length) {
-		const leftFirst = left.channels[0]!.peak, rightFirst = right.channels[0]!.peak;
-		const leftSecond = left.channels.length === 1 ? leftFirst : left.channels[1]!.peak;
-		const rightSecond = right.channels.length === 1 ? rightFirst : right.channels[1]!.peak;
+		const leftFirst = left.channels[0].peak, rightFirst = right.channels[0].peak;
+		const leftSecond = left.channels.length === 1 ? leftFirst : left.channels[1].peak;
+		const rightSecond = right.channels.length === 1 ? rightFirst : right.channels[1].peak;
 		if (leftFirst === rightFirst && leftSecond === rightSecond) return true;
 	} else if ((!left || !('channels' in left)) && (!right || !('channels' in right))
 		&& Number(left?.dbfs) === Number(right?.dbfs) && left?.peak === right?.peak) return true;

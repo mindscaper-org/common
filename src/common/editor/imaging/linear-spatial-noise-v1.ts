@@ -15,9 +15,9 @@ export function writeLinearSpatialNoiseV1(p: PreparedNoiseReductionEffectV1, sou
 	if (p.luminanceQ8 !== 0) {
 		let sum = 0, weight = 0, minimum = luma, maximum = luma;
 		for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-			const offset = linearSpatialOffsetV1(width, height, x + dx, y + dy), alpha = source[offset + 3]!;
+			const offset = linearSpatialOffsetV1(width, height, x + dx, y + dy), alpha = source[offset + 3];
 			if (alpha === 0) continue;
-			const r = encoded(source[offset]!), g = encoded(source[offset + 1]!), b = encoded(source[offset + 2]!);
+			const r = encoded(source[offset]), g = encoded(source[offset + 1]), b = encoded(source[offset + 2]);
 			const ny = (r + b) / 4 + g / 2;
 			minimum = Math.min(minimum, ny); maximum = Math.max(maximum, ny);
 			const w = alpha * (dx === 0 ? 2 : 1) * (dy === 0 ? 2 : 1) * Math.max(0, 16 - Math.abs(ny - luma) * 255 * p.luminanceDetailQ8 / 256);
@@ -32,11 +32,11 @@ export function writeLinearSpatialNoiseV1(p: PreparedNoiseReductionEffectV1, sou
 		let sumCo = 0, sumCg = 0, weight = 0;
 		for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
 			const inner = Math.abs(dx) <= 1 && Math.abs(dy) <= 1 ? (dx === 0 ? 2 : 1) * (dy === 0 ? 2 : 1) : 0;
-			const spatial = inner * 16 * (1 - p.colorSmoothnessQ8 / 256) + LINEAR_BINOMIAL5_V1[dx + 2]! * LINEAR_BINOMIAL5_V1[dy + 2]! * p.colorSmoothnessQ8 / 256;
+			const spatial = inner * 16 * (1 - p.colorSmoothnessQ8 / 256) + LINEAR_BINOMIAL5_V1[dx + 2] * LINEAR_BINOMIAL5_V1[dy + 2] * p.colorSmoothnessQ8 / 256;
 			if (spatial === 0) continue;
-			const offset = linearSpatialOffsetV1(width, height, x + dx, y + dy), alpha = source[offset + 3]!;
+			const offset = linearSpatialOffsetV1(width, height, x + dx, y + dy), alpha = source[offset + 3];
 			if (alpha === 0) continue;
-			const r = encoded(source[offset]!), g = encoded(source[offset + 1]!), b = encoded(source[offset + 2]!);
+			const r = encoded(source[offset]), g = encoded(source[offset + 1]), b = encoded(source[offset + 2]);
 			const nco = r - b, ncg = g - (r + b) / 2;
 			const distance = Math.max(Math.abs(nco - co), Math.abs(ncg - cg));
 			const w = spatial * alpha * Math.max(0, 16 - distance * 255 * p.colorDetailQ8 / 256);

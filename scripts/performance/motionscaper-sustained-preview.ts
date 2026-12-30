@@ -12,8 +12,8 @@ async function worker(application: Application) {
 	const deadline = performance.now() + 30000;
 	for (;;) {
 		const targets = (await application.cdp.sample()).filter(value => value.type === 'worker' && value.workerName === 'motionscaper-composition-preview');
-		if (targets.length === 1 && targets[0]!.workerFrames > 0) {
-			const value = targets[0]!; assert.ok(['worker-cpu', 'worker-webgl2'].includes(value.backend ?? ''));
+		if (targets.length === 1 && targets[0].workerFrames > 0) {
+			const value = targets[0]; assert.ok(['worker-cpu', 'worker-webgl2'].includes(value.backend ?? ''));
 			assert.ok(value.wasmCapacityBytes.length > 0, 'Actual preview worker must own observed CanvasKit WASM.'); return value;
 		}
 		if (targets.length > 1 || performance.now() >= deadline) throw new Error('Exactly one live rendered preview worker was not observed.');

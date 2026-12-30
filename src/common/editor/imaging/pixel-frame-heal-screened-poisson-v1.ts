@@ -43,13 +43,13 @@ export async function applyRepairHealV1(original: Uint8Array<ArrayBuffer>, outpu
 				for (const [dx, dy] of NEIGHBORS) {
 					const qx = x + dx, qy = y + dy, neighbor = cellAt(qx, qy);
 					if (neighbor < 0 || membership[neighbor] === 1) continue;
-					const offset = (qy * width + qx) * 4, weight = original[offset + 3]! / 255 * alpha[neighbor]!;
+					const offset = (qy * width + qx) * 4, weight = original[offset + 3] / 255 * alpha[neighbor];
 					if (weight === 0) continue;
 					boundaryWeight += weight;
-					targetRed += decodeRepairByteV1(original[offset]!) * weight;
-					targetGreen += decodeRepairByteV1(original[offset + 1]!) * weight;
-					targetBlue += decodeRepairByteV1(original[offset + 2]!) * weight;
-					donorRed += donor[3 * neighbor]! * weight; donorGreen += donor[3 * neighbor + 1]! * weight; donorBlue += donor[3 * neighbor + 2]! * weight;
+					targetRed += decodeRepairByteV1(original[offset]) * weight;
+					targetGreen += decodeRepairByteV1(original[offset + 1]) * weight;
+					targetBlue += decodeRepairByteV1(original[offset + 2]) * weight;
+					donorRed += donor[3 * neighbor] * weight; donorGreen += donor[3 * neighbor + 1] * weight; donorBlue += donor[3 * neighbor + 2] * weight;
 				}
 			}
 			if (budget.visit()) await budget.yield();
@@ -60,19 +60,19 @@ export async function applyRepairHealV1(original: Uint8Array<ArrayBuffer>, outpu
 		for (let cell = 0; cell < count; cell++) {
 			if (membership[cell] === 1) {
 				const x = halo.x + cell % halo.width, y = halo.y + Math.floor(cell / halo.width), offset = (y * width + x) * 4;
-				const red = clamp(donor[3 * cell]! + deltaRed), green = clamp(donor[3 * cell + 1]! + deltaGreen), blue = clamp(donor[3 * cell + 2]! + deltaBlue);
+				const red = clamp(donor[3 * cell] + deltaRed), green = clamp(donor[3 * cell + 1] + deltaGreen), blue = clamp(donor[3 * cell + 2] + deltaBlue);
 				previous[3 * cell] = red; previous[3 * cell + 1] = green; previous[3 * cell + 2] = blue;
-				let r = red + 4 * donor[3 * cell]!, g = green + 4 * donor[3 * cell + 1]!, b = blue + 4 * donor[3 * cell + 2]!;
+				let r = red + 4 * donor[3 * cell], g = green + 4 * donor[3 * cell + 1], b = blue + 4 * donor[3 * cell + 2];
 				for (const [dx, dy] of NEIGHBORS) {
 					const qx = x + dx, qy = y + dy, neighbor = cellAt(qx, qy);
-					const availableDonor = neighbor >= 0 && alpha[neighbor]! > 0;
-					r -= donor[3 * (availableDonor ? neighbor : cell)]!;
-					g -= donor[3 * (availableDonor ? neighbor : cell) + 1]!; b -= donor[3 * (availableDonor ? neighbor : cell) + 2]!;
+					const availableDonor = neighbor >= 0 && alpha[neighbor] > 0;
+					r -= donor[3 * (availableDonor ? neighbor : cell)];
+					g -= donor[3 * (availableDonor ? neighbor : cell) + 1]; b -= donor[3 * (availableDonor ? neighbor : cell) + 2];
 					if (neighbor >= 0 && membership[neighbor] === 1) continue;
 					const qo = neighbor >= 0 ? (qy * width + qx) * 4 : offset;
-					const boundary = original[qo + 3]! > 0 ? qo : offset;
-					r += decodeRepairByteV1(original[boundary]!);
-					g += decodeRepairByteV1(original[boundary + 1]!); b += decodeRepairByteV1(original[boundary + 2]!);
+					const boundary = original[qo + 3] > 0 ? qo : offset;
+					r += decodeRepairByteV1(original[boundary]);
+					g += decodeRepairByteV1(original[boundary + 1]); b += decodeRepairByteV1(original[boundary + 2]);
 				}
 				rhs[3 * cell] = r; rhs[3 * cell + 1] = g; rhs[3 * cell + 2] = b;
 			}
@@ -82,11 +82,11 @@ export async function applyRepairHealV1(original: Uint8Array<ArrayBuffer>, outpu
 			for (let cell = 0; cell < count; cell++) {
 				if (membership[cell] === 1) {
 					const x = halo.x + cell % halo.width, y = halo.y + Math.floor(cell / halo.width);
-					let r = rhs[3 * cell]!, g = rhs[3 * cell + 1]!, b = rhs[3 * cell + 2]!;
+					let r = rhs[3 * cell], g = rhs[3 * cell + 1], b = rhs[3 * cell + 2];
 					for (const [dx, dy] of NEIGHBORS) {
 						const neighbor = cellAt(x + dx, y + dy);
 						if (neighbor < 0 || membership[neighbor] !== 1) continue;
-						r += previous[3 * neighbor]!; g += previous[3 * neighbor + 1]!; b += previous[3 * neighbor + 2]!;
+						r += previous[3 * neighbor]; g += previous[3 * neighbor + 1]; b += previous[3 * neighbor + 2];
 					}
 					next[3 * cell] = r / 5; next[3 * cell + 1] = g / 5; next[3 * cell + 2] = b / 5;
 				}
@@ -97,7 +97,7 @@ export async function applyRepairHealV1(original: Uint8Array<ArrayBuffer>, outpu
 		for (let cell = 0; cell < count; cell++) {
 			if (membership[cell] === 1) {
 				const x = halo.x + cell % halo.width, y = halo.y + Math.floor(cell / halo.width);
-				sample.red = previous[3 * cell]!; sample.green = previous[3 * cell + 1]!; sample.blue = previous[3 * cell + 2]!; sample.alpha = alpha[cell]!;
+				sample.red = previous[3 * cell]; sample.green = previous[3 * cell + 1]; sample.blue = previous[3 * cell + 2]; sample.alpha = alpha[cell];
 				blendRepairSampleV1(output, (y * width + x) * 4, sample, plan.spot.opacity * repairCoverageV1(plan, x + 0.5, y + 0.5));
 			}
 			if (budget.visit()) await budget.yield();

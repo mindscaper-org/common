@@ -46,7 +46,7 @@ export function filterSoundActivatedRecordingChunk(
 	}
 	const chunk = validateSoundActivationRecorderChunk(value);
 	const decision = gate.process(detectorChannelIndices
-		? detectorChannelIndices.map(index => chunk.channels[index]!) : chunk.channels);
+		? detectorChannelIndices.map(index => chunk.channels[index]) : chunk.channels);
 	const segments = decision.ranges.map(({ startFrame, endFrame }) => Object.freeze({
 		frameStart: chunk.frameStart + startFrame,
 		frames: endFrame - startFrame,
@@ -143,7 +143,7 @@ export function compactSoundActivationSegments(
 	let offset = 0;
 	for (const segment of segments) {
 		for (let channel = 0; channel < channelCount; channel += 1) {
-			channels[channel]?.set(segment.channels[channel]!, offset);
+			channels[channel]?.set(segment.channels[channel], offset);
 		}
 		offset += segment.frames;
 	}

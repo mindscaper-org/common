@@ -333,7 +333,7 @@ export function createFreesoundUploadQueue(runtime: FreesoundUploadQueueRuntime)
 		remove: (id: string) => {
 			const index = records.findIndex(({ item }) => item.id === id);
 			if (index < 0) return;
-			const record = records[index]!;
+			const record = records[index];
 			if (record.abort || ['preparing', 'uploading', 'publishing'].includes(record.item.status)) {
 				throw failure(new Error('Cancel the active upload before removing it.'), 'cancelBeforeRemoving', {});
 			}

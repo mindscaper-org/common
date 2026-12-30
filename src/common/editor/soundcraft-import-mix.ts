@@ -61,7 +61,7 @@ export function soundcraftMixStrip(track: Readonly<Record<string, unknown>>, iss
 	}
 	if (trimDb !== 0) {
 		for (let index = 0; index < automation.length; index++) {
-			const lane = automation[index]!;
+			const lane = automation[index];
 			const parameter = lane.parameter;
 			const trimmed = parameter === 'gain' || typeof parameter === 'object' && 'sendId' in parameter
 				&& sends.some(send => send.id === parameter.sendId && send.position === 'pre-fader');
@@ -97,7 +97,7 @@ export function soundcraftAuxiliaryStrips(root: Readonly<Record<string, unknown>
 		if (mixer.input && typeof mixer.input === 'object') {
 			const target = dawRecord(mixer.input).Bus, index = buses.findIndex(bus => bus.id === `bus:${String(target)}`);
 			if (index >= 0) {
-				const bus = buses[index]!;
+				const bus = buses[index];
 				buses[index] = bus.output ? { ...bus, sends: [...bus.sends ?? [], { id: `${bus.id}:receive:${id}`, target: id, level: 1, enabled: true, position: 'post-fader' }] } : { ...bus, output: id };
 			}
 		}

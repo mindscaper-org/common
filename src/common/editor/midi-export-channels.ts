@@ -12,7 +12,7 @@ export function applyMidiExportChannels(document: MidiFileDocument, trackIds: re
 		if (!ids.has(id) || !Number.isInteger(channel) || channel < 0 || channel > 15) throw new RangeError('Invalid MIDI export channel map.');
 	}
 	return { ...document, tracks: document.tracks.map((track, index) => {
-		const channel = channels.get(trackIds[index]!);
+		const channel = channels.get(trackIds[index]);
 		if (channel === undefined) return track;
 		if (midiScoreChannels(track.notes, track.events).length > 1) throw new RangeError('Export channel mapping requires single-channel tracks.');
 		return { ...track, channel, notes: track.notes.map(note => midiNoteOnChannel(note, channel)),

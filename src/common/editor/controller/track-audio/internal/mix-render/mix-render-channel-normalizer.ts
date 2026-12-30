@@ -25,7 +25,7 @@ export function normalizeMixRenderChannels(
 		const [left, right] = foldToStereo(channels);
 		const mono = new Float32Array(left.length);
 		for (let frame = 0; frame < mono.length; frame += 1) {
-			mono[frame] = (left[frame]! + right[frame]!) * Math.SQRT1_2;
+			mono[frame] = (left[frame] + right[frame]) * Math.SQRT1_2;
 		}
 		return [mono];
 	}
@@ -51,30 +51,30 @@ export function createNormalizingMixRenderPacketSink(
 }
 
 function foldToStereo(channels: readonly Float32Array[]): [Float32Array, Float32Array] {
-	const frameCount = channels[0]!.length;
-	if (channels.length === 1) return [channels[0]!.slice(), channels[0]!.slice()];
-	if (channels.length === 2) return [channels[0]!, channels[1]!];
+	const frameCount = channels[0].length;
+	if (channels.length === 1) return [channels[0].slice(), channels[0].slice()];
+	if (channels.length === 2) return [channels[0], channels[1]];
 	const left = new Float32Array(frameCount);
 	const right = new Float32Array(frameCount);
-	mixInto(left, channels[0]!, 1);
-	mixInto(right, channels[1]!, 1);
+	mixInto(left, channels[0], 1);
+	mixInto(right, channels[1], 1);
 	if (channels.length === 3 || channels.length >= 5) {
-		mixInto(left, channels[2]!, Math.SQRT1_2);
-		mixInto(right, channels[2]!, Math.SQRT1_2);
+		mixInto(left, channels[2], Math.SQRT1_2);
+		mixInto(right, channels[2], Math.SQRT1_2);
 	} else {
-		mixInto(left, channels[2]!, Math.SQRT1_2);
-		mixInto(right, channels[3]!, Math.SQRT1_2);
+		mixInto(left, channels[2], Math.SQRT1_2);
+		mixInto(right, channels[3], Math.SQRT1_2);
 	}
 	if (channels.length === 5) {
-		mixInto(left, channels[3]!, Math.SQRT1_2);
-		mixInto(right, channels[4]!, Math.SQRT1_2);
+		mixInto(left, channels[3], Math.SQRT1_2);
+		mixInto(right, channels[4], Math.SQRT1_2);
 	} else if (channels.length >= 6) {
-		mixInto(left, channels[3]!, 0.5);
-		mixInto(right, channels[3]!, 0.5);
-		mixInto(left, channels[4]!, Math.SQRT1_2);
-		mixInto(right, channels[5]!, Math.SQRT1_2);
+		mixInto(left, channels[3], 0.5);
+		mixInto(right, channels[3], 0.5);
+		mixInto(left, channels[4], Math.SQRT1_2);
+		mixInto(right, channels[5], Math.SQRT1_2);
 		for (let channel = 6; channel < channels.length; channel += 1) {
-			mixInto(channel % 2 === 0 ? left : right, channels[channel]!, 0.5);
+			mixInto(channel % 2 === 0 ? left : right, channels[channel], 0.5);
 		}
 	}
 	return [left, right];
@@ -82,6 +82,6 @@ function foldToStereo(channels: readonly Float32Array[]): [Float32Array, Float32
 
 function mixInto(output: Float32Array, input: Float32Array, gain: number): void {
 	for (let frame = 0; frame < output.length; frame += 1) {
-		output[frame] += input[frame]! * gain;
+		output[frame] += input[frame] * gain;
 	}
 }

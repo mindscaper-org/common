@@ -65,14 +65,14 @@ export async function executeBundledVideoExport(request: BundledVideoExecutionRe
 		if (final.prefix.byteLength > totalBytes) invalidResponse();
 		let replaced = final.prefix.byteLength;
 		let firstRetained = 0;
-		while (replaced > 0 && replaced >= chunks[firstRetained]!.byteLength) {
-			replaced -= chunks[firstRetained++]!.byteLength;
+		while (replaced > 0 && replaced >= chunks[firstRetained].byteLength) {
+			replaced -= chunks[firstRetained++].byteLength;
 		}
 		const parts = final.prefix.byteLength > 0 ? [final.prefix] : [];
 		if (firstRetained < chunks.length && replaced > 0) {
-			parts.push(chunks[firstRetained++]!.subarray(replaced));
+			parts.push(chunks[firstRetained++].subarray(replaced));
 		}
-		for (let index = firstRetained; index < chunks.length; index++) parts.push(chunks[index]!);
+		for (let index = firstRetained; index < chunks.length; index++) parts.push(chunks[index]);
 		const blob = new Blob(parts, { type: descriptor.mimeType });
 		const wmv = isWmvExportFormat(format);
 		const prefix = new Uint8Array(await blob.slice(0, wmv ? WMV_ASF_PREFIX_BYTES : LEGACY_VIDEO_VERIFICATION_PREFIX_BYTES).arrayBuffer());

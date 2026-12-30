@@ -15,17 +15,17 @@ export async function inspectMp3GaplessGeometry(file: Blob): Promise<Mp3GaplessG
 	const offset = await leadingId3AudioOffset(file);
 	if (offset === null) return null;
 	const header = new Uint8Array(await file.slice(offset, offset + 4096).arrayBuffer());
-	if (header.length < 4 || header[0] !== 255 || (header[1]! & 224) !== 224) return null;
-	const version = (header[1]! >> 3) & 3;
-	if (version === 1 || ((header[1]! >> 1) & 3) !== 1) return null;
-	const rateIndex = (header[2]! >> 2) & 3;
+	if (header.length < 4 || header[0] !== 255 || (header[1] & 224) !== 224) return null;
+	const version = (header[1] >> 3) & 3;
+	if (version === 1 || ((header[1] >> 1) & 3) !== 1) return null;
+	const rateIndex = (header[2] >> 2) & 3;
 	if (rateIndex === 3) return null;
-	const sampleRate = [44_100, 48_000, 32_000][rateIndex]! / (version === 3 ? 1 : version === 2 ? 2 : 4);
-	const mono = (header[3]! >> 6) === 3;
+	const sampleRate = [44_100, 48_000, 32_000][rateIndex] / (version === 3 ? 1 : version === 2 ? 2 : 4);
+	const mono = (header[3] >> 6) === 3;
 	let xing = 4 + (version === 3 ? mono ? 17 : 32 : mono ? 9 : 17);
 	// Some CRC-protected streams place Xing after the two CRC bytes, while
 	// LAME keeps it at the usual side-info offset even when CRC is present.
-	if (!(header[1]! & 1) && !['Xing', 'Info'].includes(text(header, xing, 4))
+	if (!(header[1] & 1) && !['Xing', 'Info'].includes(text(header, xing, 4))
 		&& ['Xing', 'Info'].includes(text(header, xing + 2, 4))) xing += 2;
 	if (!['Xing', 'Info'].includes(text(header, xing, 4)) || header.length < xing + 12) return null;
 	const view = dataViewOf(header);
@@ -37,8 +37,8 @@ export async function inspectMp3GaplessGeometry(file: Blob): Promise<Mp3GaplessG
 	// FFmpeg writes the same delay/padding layout under its Lavc/Lavf encoder
 	// identifiers, including the ordinary libmp3lame output profile.
 	if (header.length < lame + 24 || !['LAME', 'Lavc', 'Lavf'].includes(text(header, lame, 4))) return null;
-	const delay = (header[lame + 21]! << 4) | (header[lame + 22]! >> 4);
-	const padding = ((header[lame + 22]! & 15) << 8) | header[lame + 23]!;
+	const delay = (header[lame + 21] << 4) | (header[lame + 22] >> 4);
+	const padding = ((header[lame + 22] & 15) << 8) | header[lame + 23];
 	// libmpg123's pinned frame.h declares GAPLESS_DELAY=529 for Layer III synthesis.
 	const leadingFrames = delay + 529;
 	const encodedFrames = packetCount * (version === 3 ? 1152 : 576);

@@ -206,7 +206,7 @@ function reviewCustody(
 		}
 		prior = kindIndex;
 		priorIdentity = identity;
-		return RECORD_KINDS[kindIndex]!;
+		return RECORD_KINDS[kindIndex];
 	}));
 	const index = row.index as AssistanceSemanticIndexV1;
 	const indexAuthority = projectAuthority(index);

@@ -110,7 +110,7 @@ export async function demuxMatroskaVideoTiming(
 	const ordered = [...state.blocks].sort((left, right) => (
 		left.ticks < right.ticks ? -1 : left.ticks > right.ticks ? 1 : 0
 	));
-	const origin = ordered[0]!.ticks;
+	const origin = ordered[0].ticks;
 	const last = ordered.at(-1)!;
 	const declaredDurationNs = last.durationTicks !== null
 		? last.durationTicks * state.timecodeScale
@@ -123,7 +123,7 @@ export async function demuxMatroskaVideoTiming(
 	const ticksPerTimecode = state.timecodeScale / tickNs;
 	const presentationTicks = ordered.map((block) => (block.ticks - origin) * ticksPerTimecode);
 	for (let index = 1; index < presentationTicks.length; index += 1) {
-		if (presentationTicks[index]! <= presentationTicks[index - 1]!) return null;
+		if (presentationTicks[index] <= presentationTicks[index - 1]) return null;
 	}
 	return Object.freeze({
 		timescale: Number(NANOSECONDS_PER_SECOND / tickNs),
@@ -184,7 +184,7 @@ async function readElement(
 		if (!await scan(reader, element.body, element.end, state, signal)) return false;
 		if (element.id === ELEMENT.blockGroup) {
 			if (state.pendingBlockDuration !== null && state.blocks.length === blockIndex + 1) {
-				const block = state.blocks[blockIndex]!;
+				const block = state.blocks[blockIndex];
 				state.blocks[blockIndex] = Object.freeze({ ...block, durationTicks: state.pendingBlockDuration });
 			}
 			state.pendingBlockDuration = null;
@@ -212,7 +212,7 @@ async function readElement(
 	else if (element.id === ELEMENT.clusterTimecode) {
 		const shift = value - state.clusterTimecode;
 		for (let index = state.clusterFirstBlock; index < state.blocks.length; index += 1) {
-			const block = state.blocks[index]!;
+			const block = state.blocks[index];
 			state.blocks[index] = Object.freeze({ ...block, ticks: block.ticks + shift });
 		}
 		state.clusterTimecode = value;
@@ -296,7 +296,7 @@ function readVariableInteger(
 	if (length > 8 || offset + length > bytes.byteLength) return null;
 	let value = BigInt(keepMarker ? first : first & 0xff >> length);
 	for (let index = 1; index < length; index += 1) {
-		value = value << 8n | BigInt(bytes[offset + index]!);
+		value = value << 8n | BigInt(bytes[offset + index]);
 	}
 	return { value, length };
 }

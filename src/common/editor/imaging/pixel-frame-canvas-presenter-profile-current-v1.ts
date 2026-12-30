@@ -106,7 +106,7 @@ function qualify(native: Native): void {
 			const expected = profile === 'display-p3' ? PRIMARY : CONVERTED_PRIMARY;
 			for (let index = 0; index < 8; index++) {
 				const tolerance = profile === 'srgb' && index % 4 !== 3 ? 1 : 0;
-				if (Math.abs(read[index]! - expected[index]!) > tolerance) throw new RangeError('Native Display P3 primary retention or color conversion failed qualification.');
+				if (Math.abs(read[index] - expected[index]) > tolerance) throw new RangeError('Native Display P3 primary retention or color conversion failed qualification.');
 			}
 		}
 	} catch (error) { append(failures, error); }

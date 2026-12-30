@@ -76,7 +76,7 @@ function VideoCompositionDialogSession({
 	const model = useMemo(() => createVideoCompositionDialogModel({
 		productId, capability, project: snapshot.project, snapshot,
 	}), [capability, productId, snapshot]);
-	const [draft, setDraft] = useState<Readonly<VideoCompositionDraft>>(() => (
+	const [draft, setDraft] = useState(() => (
 		createVideoCompositionDraft(model.composition ?? DEFAULT_VIDEO_CLIP_COMPOSITION)
 	));
 	const [pending, setPending] = useState(false);

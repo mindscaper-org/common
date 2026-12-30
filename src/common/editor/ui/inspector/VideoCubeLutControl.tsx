@@ -34,13 +34,13 @@ export default function VideoCubeLutControl(props: VideoCubeLutControlProps) {
 			setPending(true); setError(null);
 			const result = work();
 			void Promise.resolve(result).catch(() => {
-				if (live.current && latest.current === binding) setError(binding.copy.videoEffectCubeLutFailed!);
+				if (live.current && latest.current === binding) setError(binding.copy.videoEffectCubeLutFailed);
 			}).finally(() => {
 				if (active.current === task) { active.current = null; if (live.current) setPending(false); }
 			});
 		} catch {
 			active.current = null;
-			if (live.current && latest.current === binding) { setPending(false); setError(binding.copy.videoEffectCubeLutFailed!); }
+			if (live.current && latest.current === binding) { setPending(false); setError(binding.copy.videoEffectCubeLutFailed); }
 		}
 	}
 	function choose(event: ChangeEvent<HTMLInputElement>): void {

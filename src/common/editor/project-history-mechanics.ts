@@ -279,7 +279,7 @@ export function collapseEditorProjectHistory<Command, Options extends EditorHist
 	}
 	const undoDepth = boundedDepth(valid, depth, revision);
 	if (valid.undoStack.length <= undoDepth) return valid;
-	const opening = valid.undoStack[undoDepth]!;
+	const opening = valid.undoStack[undoDepth];
 	return settle(revision, {
 		limit: valid.limit,
 		present: valid.present,
@@ -316,7 +316,7 @@ export function rollbackEditorProjectHistory<Command, Options extends EditorHist
 	}
 	const undoDepth = boundedDepth(valid, depth, revision);
 	if (valid.undoStack.length <= undoDepth) return valid;
-	const opening = valid.undoStack[undoDepth]!;
+	const opening = valid.undoStack[undoDepth];
 	return restore(valid, opening, valid.undoStack.slice(0, undoDepth), [], revision, options);
 }
 

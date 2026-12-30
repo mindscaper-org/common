@@ -42,7 +42,7 @@ export async function reconcileMediaAssetOpfsStartup(input: StartupRequest): Pro
 				let snapshot: MediaAssetPathLeaseSnapshot;
 				try {
 					snapshot = await transact(database, MEDIA_ASSET_STAGING_STORE_NAME, 'readonly', stores =>
-						readMediaAssetPathLeaseSnapshot(stores[MEDIA_ASSET_STAGING_STORE_NAME]!));
+						readMediaAssetPathLeaseSnapshot(stores[MEDIA_ASSET_STAGING_STORE_NAME]));
 				} catch (error) {
 					if (isMediaAssetPathLeaseAdmissionError(error)) return false;
 					throw error;
@@ -52,7 +52,7 @@ export async function reconcileMediaAssetOpfsStartup(input: StartupRequest): Pro
 				// Unbound historical streamed leases cannot acquire a new physical owner.
 				const bindings = await transact(database, 'settings', 'readonly', async stores => {
 					const rows = [];
-					for (const lease of snapshot.leases) rows.push(await readMediaAssetOpfsDirectoryBinding(stores.settings!, lease));
+					for (const lease of snapshot.leases) rows.push(await readMediaAssetOpfsDirectoryBinding(stores.settings, lease));
 					return rows;
 				});
 				if (bindings.some(binding => !binding)) return false;
@@ -76,12 +76,12 @@ export async function reconcileMediaAssetOpfsStartup(input: StartupRequest): Pro
 					if (!await bindingCurrent(database, lease, admission)) throw new Error('The native OPFS directory witness changed during exact cleanup.');
 					if (!await scope.unchanged() || !await ownersCurrent(scope, inspect)) return false;
 					const consumed = await transact(database, ['mediaAssets', 'settings', MEDIA_ASSET_STAGING_STORE_NAME], 'readwrite', async stores => {
-						const metadata: unknown = await request(stores.mediaAssets!.get(lease.sourceId));
+						const metadata: unknown = await request(stores.mediaAssets.get(lease.sourceId));
 						// Concurrent metadata deletion cannot erase the remaining orphan evidence.
 						if (disposition === 'committed' ? !matchingMetadata(metadata, lease) : metadata !== undefined) return false;
-						if (!await readMediaAssetOpfsDirectoryBinding(stores.settings!, lease)) return false;
-						if (!await consumeMediaAssetPathLeaseIfCurrent(stores[MEDIA_ASSET_STAGING_STORE_NAME]!, snapshot, lease)) return false;
-						if (!await consumeMediaAssetOpfsDirectoryBinding(stores.settings!, lease)) throw new Error('The native OPFS directory witness was lost before consumption.');
+						if (!await readMediaAssetOpfsDirectoryBinding(stores.settings, lease)) return false;
+						if (!await consumeMediaAssetPathLeaseIfCurrent(stores[MEDIA_ASSET_STAGING_STORE_NAME], snapshot, lease)) return false;
+						if (!await consumeMediaAssetOpfsDirectoryBinding(stores.settings, lease)) throw new Error('The native OPFS directory witness was lost before consumption.');
 						return true;
 					});
 					if (!consumed) throw new Error('The OPFS path lease changed before exact startup consumption.');
@@ -95,7 +95,7 @@ export async function reconcileMediaAssetOpfsStartup(input: StartupRequest): Pro
 }
 
 async function bindingCurrent(database: IDBDatabase, lease: Lease, admission: MediaAssetOpfsDirectoryBindingAdmission): Promise<boolean> {
-	const binding = await transact(database, 'settings', 'readonly', stores => readMediaAssetOpfsDirectoryBinding(stores.settings!, lease));
+	const binding = await transact(database, 'settings', 'readonly', stores => readMediaAssetOpfsDirectoryBinding(stores.settings, lease));
 	return binding !== null && await matchesMediaAssetOpfsDirectoryBinding(admission, binding);
 }
 
@@ -105,15 +105,15 @@ async function ownersCurrent(scope: MediaAssetOpfsStartupNamespace, inspect: (da
 }
 
 async function readDisposition(scope: MediaAssetOpfsStartupNamespace, current: IDBDatabase, lease: Lease): Promise<Disposition> {
-	const metadata: unknown = await transact(current, 'mediaAssets', 'readonly', stores => request(stores.mediaAssets!.get(lease.sourceId)));
+	const metadata: unknown = await transact(current, 'mediaAssets', 'readonly', stores => request(stores.mediaAssets.get(lease.sourceId)));
 	if (metadata !== undefined) return matchingMetadata(metadata, lease) ? 'committed' : 'protected';
 	for (const database of scope.databases) {
 		const referenced = await transact(database, PATH_STORES, 'readonly', async stores => {
 			for (const name of PATH_STORES) {
-				const rows = await readCursorPage(stores[name]!.index('path'), { query: lease.path!, limit: 1,
+				const rows = await readCursorPage(stores[name].index('path'), { query: lease.path!, limit: 1,
 					project: (value, key) => ({ value, key }) });
 				if (!rows.length) continue;
-				const row = rows[0]!;
+				const row = rows[0];
 				if (database === current && name === MEDIA_ASSET_STAGING_STORE_NAME
 					&& row.key === lease.key && sameRecord(row.value, lease)) continue;
 				return true;
@@ -127,7 +127,7 @@ async function readDisposition(scope: MediaAssetOpfsStartupNamespace, current: I
 
 async function leaseCurrent(database: IDBDatabase, snapshot: MediaAssetPathLeaseSnapshot, lease: Lease): Promise<boolean> {
 	return transact(database, MEDIA_ASSET_STAGING_STORE_NAME, 'readonly', async stores => {
-		const store = stores[MEDIA_ASSET_STAGING_STORE_NAME]!;
+		const store = stores[MEDIA_ASSET_STAGING_STORE_NAME];
 		const [state, row]: unknown[] = await Promise.all([request(store.get(MEDIA_ASSET_STAGING_STATE_KEY)), request(store.get(lease.key))]);
 		return sameRecord(state, snapshot.state) && sameRecord(row, lease);
 	});

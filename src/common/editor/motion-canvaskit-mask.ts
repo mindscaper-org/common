@@ -33,7 +33,7 @@ export function rasterMotionCanvasKitMask(kit: CanvasKit, mask: MotionEvaluatedM
 		});
 		signal?.throwIfAborted();
 		for (let y = 0; y < target.height; y++) for (let x = 0; x < target.width; x++) {
-			target.coverage[y * target.width + x] = clampNumber(surface.pixels[((y + window.padding) * window.width + x + window.padding) * 4 + 3]!, 0, 1);
+			target.coverage[y * target.width + x] = clampNumber(surface.pixels[((y + window.padding) * window.width + x + window.padding) * 4 + 3], 0, 1);
 		}
 	} finally { blur?.delete(); layerBrush.delete(); brush.delete(); path.delete(); }
 }

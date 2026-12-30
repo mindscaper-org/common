@@ -35,7 +35,7 @@ export function createAudacityRecoverySelection(files: AudacityRecoveryFiles, cl
 		return files.withReadDescriptors([selection], { retainReads: true, signal: cancellation.signal }, async selected => {
 			assertActive();
 			if (selected.length !== 1) throw new Error('Choose one Audacity project.');
-			return consume(selected[0]!);
+			return consume(selected[0]);
 		});
 	}
 	async function withClient<T>(consume: (client: Client, project: unknown, file: File) => Promise<T>): Promise<T> {
@@ -58,13 +58,13 @@ export function createAudacityRecoverySelection(files: AudacityRecoveryFiles, cl
 		async choose(): Promise<string | null> {
 			assertActive();
 			const descriptors = await files.chooseFiles({ purpose: 'audacity-recovery', multiple: false });
-			if (disposed || descriptors.length !== 1 || !/\.aup(?:[34]|4unsaved)$/iu.test(descriptors[0]!.name)) {
+			if (disposed || descriptors.length !== 1 || !/\.aup(?:[34]|4unsaved)$/iu.test(descriptors[0].name)) {
 				await Promise.all(descriptors.map(async descriptor => files.releaseRead(descriptor.id)));
 				assertActive();
 				if (descriptors.length) throw new TypeError('Choose an Audacity project (.aup3, .aup4 or .aup4unsaved).');
 				return null;
 			}
-			const next = descriptors[0]!;
+			const next = descriptors[0];
 			try {
 				await release();
 				assertActive();

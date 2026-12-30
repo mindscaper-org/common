@@ -156,8 +156,8 @@ async function rebaseFiniteVideoClock(
 
 async function onlyVideoTrack(reader: VideoTimingDemuxReader, tracks: Element): Promise<boolean> {
 	const entries = await sizedClockElements(reader, tracks);
-	if (entries?.length !== 1 || entries[0]!.id !== 0xae) return false;
-	const fields = await sizedClockElements(reader, entries[0]!);
+	if (entries?.length !== 1 || entries[0].id !== 0xae) return false;
+	const fields = await sizedClockElements(reader, entries[0]);
 	const type = uniqueField(fields, 0x83);
 	// Additional track-local clock terms would require their own authority.
 	return Boolean(type && !fields?.some(field => [0x56aa, 0x2331_4f, 0x537f].includes(field.id))
@@ -177,7 +177,7 @@ async function sizedClockElements(reader: VideoTimingDemuxReader, parent: Elemen
 
 function uniqueField(fields: readonly Element[] | null, id: number): Element | null {
 	const matches = fields?.filter(field => field.id === id);
-	return matches?.length === 1 ? matches[0]! : null;
+	return matches?.length === 1 ? matches[0] : null;
 }
 
 async function clockInteger(reader: VideoTimingDemuxReader, field: Element): Promise<bigint | null> {
@@ -313,7 +313,7 @@ async function firstBlockTime(reader: VideoTimingDemuxReader, parent: Element, t
 	const number = integer(bytes, 0, false);
 	if (!number || number.value !== track || number.width + 3 > bytes.length) return null;
 	const raw = Number(bigEndianUnsigned(bytes, number.width, number.width + 2));
-	return { relative: BigInt(raw >= 0x8000 ? raw - 0x1_0000 : raw), laced: Boolean(bytes[number.width + 2]! & 6) };
+	return { relative: BigInt(raw >= 0x8000 ? raw - 0x1_0000 : raw), laced: Boolean(bytes[number.width + 2] & 6) };
 }
 
 async function element(reader: VideoTimingDemuxReader, offset: number, end: number): Promise<Element | null> {

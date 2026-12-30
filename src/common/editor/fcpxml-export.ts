@@ -187,7 +187,7 @@ export function createFcpxmlExport(request: FcpxmlExportRequest): FcpxmlExportRe
 			// Reserve additional connected lanes globally so later tracks cannot
 			// collide with them; clips that merely touch can reuse the first lane.
 			const index = allocateLane(startFrames, endFrames);
-			if (index < lanes.length) return lanes[index]!;
+			if (index < lanes.length) return lanes[index];
 			const allocated = lanes.length === 0 ? lane
 				: type === 'video' ? (videoLane += 1) : -(audioLane += 1);
 			lanes.push(allocated);

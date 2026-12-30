@@ -202,7 +202,7 @@ export function dawprojectAdditionalFolderBusIds(context: Pick<DawprojectExportC
 	const deliveredFolders = new Set<string>();
 	const trackIds: string[] = [];
 	for (let index = 0; index < nodes.length; index++) {
-		const node = nodes[index]!;
+		const node = nodes[index];
 		if (node.kind === 'folder') deliveredFolders.add(node.id);
 		else trackIds.push(node.id);
 		for (const child of node.children) nodes.push(child);
@@ -216,7 +216,7 @@ export function dawprojectAdditionalFolderBusIds(context: Pick<DawprojectExportC
 		}
 	};
 	for (const id of trackIds) follow(context.routing.routes.get(id));
-	for (let index = 0; index < pending.length; index++) follow(context.routing.nodeRoutes.get(pending[index]!));
+	for (let index = 0; index < pending.length; index++) follow(context.routing.nodeRoutes.get(pending[index]));
 	return new Set([...retained].filter(id => folderIds.has(id) && !deliveredFolders.has(id)));
 }
 
@@ -242,7 +242,7 @@ export function dawprojectHasMainOutputBypass(context: Pick<DawprojectExportCont
 	const delivered = new Set(context.readAdditionalFolderBusIds?.() ?? dawprojectAdditionalFolderBusIds(context, structure));
 	const pending = [...structure];
 	for (let index = 0; index < pending.length; index++) {
-		const node = pending[index]!;
+		const node = pending[index];
 		if (node.kind === 'folder') delivered.add(node.id);
 		for (const child of node.children) pending.push(child);
 	}
@@ -370,7 +370,7 @@ export function finite(value: unknown, fallback: number): number {
 function videoExtension(source: DataRecord): string {
 	const name = String(source.name ?? '');
 	const match = /\.([a-z0-9]{2,5})$/iu.exec(name);
-	if (match) return `.${match[1]!.toLowerCase()}`;
+	if (match) return `.${match[1].toLowerCase()}`;
 	const mimeType = String(source.mimeType ?? '');
 	if (mimeType === 'video/webm') return '.webm';
 	if (mimeType === 'video/quicktime') return '.mov';

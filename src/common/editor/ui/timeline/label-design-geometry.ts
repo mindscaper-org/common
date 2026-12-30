@@ -136,8 +136,8 @@ function heapPush(heap: Array<{ key: number; row: number }>, value: { key: numbe
 	heap.push(value);
 	while (index > 0) {
 		const parent = Math.floor((index - 1) / 2);
-		if (heap[parent]!.key <= value.key) break;
-		heap[index] = heap[parent]!;
+		if (heap[parent].key <= value.key) break;
+		heap[index] = heap[parent];
 		index = parent;
 	}
 	heap[index] = value;
@@ -150,9 +150,9 @@ function heapPop(heap: Array<{ key: number; row: number }>): { key: number; row:
 	let index = 0;
 	while (index * 2 + 1 < heap.length) {
 		let child = index * 2 + 1;
-		if (heap[child + 1] && heap[child + 1]!.key < heap[child]!.key) child++;
-		if (heap[child]!.key >= last.key) break;
-		heap[index] = heap[child]!;
+		if (heap[child + 1] && heap[child + 1].key < heap[child].key) child++;
+		if (heap[child].key >= last.key) break;
+		heap[index] = heap[child];
 		index = child;
 	}
 	heap[index] = last;

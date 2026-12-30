@@ -45,7 +45,7 @@ export function createGuidedTranscriptAcceptanceRequest(
 	const captions = outputs.get('captions')!.semantic as AssistanceCaptionsV1;
 	const audioRanges = workflow.fence.sourceRanges.filter(({ mediaKind }) => mediaKind === 'audio');
 	if (audioRanges.length !== 1 || captions.sourceId !== fence.sourceId
-		|| captions.sampleRate !== audioRanges[0]!.sourceSampleRate) {
+		|| captions.sampleRate !== audioRanges[0].sourceSampleRate) {
 		throw new AssistanceProposalStaleError();
 	}
 	const relative = (frame: number): number => {
@@ -88,7 +88,7 @@ export function createGuidedAttributedTranscriptAcceptanceRequest(
 	const transcript = outputs.get('attributed-transcript')!.semantic as AssistanceTranscript;
 	const audioRanges = workflow.fence.sourceRanges.filter(({ mediaKind }) => mediaKind === 'audio');
 	if (audioRanges.length !== 1 || transcript.sourceId !== fence.sourceId
-		|| transcript.sampleRate !== audioRanges[0]!.sourceSampleRate) {
+		|| transcript.sampleRate !== audioRanges[0].sourceSampleRate) {
 		throw new AssistanceProposalStaleError();
 	}
 	const seconds = (frame: number): number => {
@@ -245,7 +245,7 @@ function modelBinding(
 ): AssistanceWorkflowModelBindingV1 {
 	const matches = workflow.models.filter((model) => model.stageId === stageId && model.slotId === slotId);
 	if (matches.length !== 1) throw new TypeError('Guided publication lost its exact model binding.');
-	return matches[0]!;
+	return matches[0];
 }
 
 function primitiveModel(

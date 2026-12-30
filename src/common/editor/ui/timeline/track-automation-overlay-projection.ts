@@ -113,7 +113,7 @@ export function projectTrackAutomationOverlayV21(
 			const heldValue = options.lane && authoredIndex > 0
 				&& options.lane.segments[authoredIndex - 1]?.kind === 'hold'
 				&& sampleFrame > startFrame
-				? points[authoredIndex - 1]!.value
+				? points[authoredIndex - 1].value
 				: null;
 			return heldValue === null
 				? [sample(options, sampleFrame, bodyTop, bodyHeight, evaluate)]

@@ -31,9 +31,9 @@ export async function nativeMpegLayerOneAdmission(file: Blob, offset: number, si
 }
 
 function layerOneHeader(bytes: Uint8Array): Header | null {
-	if (bytes.length !== 4 || bytes[0] !== 255 || (bytes[1]! & 0xfe) !== 0xfe || (bytes[3]! & 3) === 2) return null;
-	const bitrate = BITRATES[bytes[2]! >> 4], sampleRate = SAMPLE_RATES[bytes[2]! >> 2 & 3];
+	if (bytes.length !== 4 || bytes[0] !== 255 || (bytes[1] & 0xfe) !== 0xfe || (bytes[3] & 3) === 2) return null;
+	const bitrate = BITRATES[bytes[2] >> 4], sampleRate = SAMPLE_RATES[bytes[2] >> 2 & 3];
 	if (!bitrate || !sampleRate) return null;
-	return { sampleRate, channelCount: bytes[3]! >> 6 === 3 ? 1 : 2,
-		byteLength: (Math.floor(12_000 * bitrate / sampleRate) + (bytes[2]! >> 1 & 1)) * 4 };
+	return { sampleRate, channelCount: bytes[3] >> 6 === 3 ? 1 : 2,
+		byteLength: (Math.floor(12_000 * bitrate / sampleRate) + (bytes[2] >> 1 & 1)) * 4 };
 }

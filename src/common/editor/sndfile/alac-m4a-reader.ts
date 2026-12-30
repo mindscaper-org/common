@@ -79,7 +79,7 @@ async function readDescription(file: Blob, reader: BoxReader, table: IsoBox, sig
 function requiredBox(boxes: readonly IsoBox[], ...types: string[]): IsoBox {
 	const matches = boxes.filter(box => types.includes(box.type));
 	if (matches.length !== 1) invalidAlac();
-	return matches[0]!;
+	return matches[0];
 }
 
 async function readTable(file: Blob, box: IsoBox, signal?: AbortSignal) {
@@ -157,7 +157,7 @@ function sampleRanges(sizes: Uint32Array, map: DataView, offsets: Table, media: 
 			const start = width === 8 ? Number(offsets.view.getBigUint64(position)) : offsets.view.getUint32(position);
 			if (!Number.isSafeInteger(start) || packet + count > sizes.length) invalidAlac();
 			let end = start;
-			for (let n = 0; n < count; n++) end += sizes[packet++]!;
+			for (let n = 0; n < count; n++) end += sizes[packet++];
 			const previous = ranges.at(-1);
 			if (!Number.isSafeInteger(end) || (previous && start < previous.end) || !inMediaData(media, start, end)) invalidAlac();
 			if (previous?.end === start) ranges[ranges.length - 1] = { start: previous.start, end };
@@ -171,7 +171,7 @@ function sampleRanges(sizes: Uint32Array, map: DataView, offsets: Table, media: 
 function inMediaData(media: readonly IsoBox[], start: number, end: number): boolean {
 	let first = 0, last = media.length;
 	while (first < last) {
-		const index = Math.floor((first + last) / 2), box = media[index]!;
+		const index = Math.floor((first + last) / 2), box = media[index];
 		if (start < box.start) last = index;
 		else if (start >= box.end) first = index + 1;
 		else return end <= box.end;

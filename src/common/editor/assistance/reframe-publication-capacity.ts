@@ -34,11 +34,11 @@ export function reframePublicationSampleBudget(project: Data, clip: Data): numbe
 export function fitReframeSampleFrames(frames: readonly number[], anchors: readonly number[], maximum: number): readonly number[] {
 	if (!isSafeIntegerInRange(maximum, 2, 100_000)) throw new RangeError('Reframe publication sample capacity is invalid.');
 	if (frames.length <= maximum) return frames;
-	const mandatory = new Set([frames[0]!, frames.at(-1)!, ...anchors]);
+	const mandatory = new Set([frames[0], frames.at(-1)!, ...anchors]);
 	if (mandatory.size > maximum) throw new RangeError('The selected Reframe shot anchors exceed the project crop capacity; select a shorter range.');
 	const candidates = frames.filter(frame => !mandatory.has(frame));
 	const remaining = maximum - mandatory.size;
-	for (let ordinal = 0; ordinal < remaining; ordinal += 1) mandatory.add(candidates[Math.floor((ordinal + 0.5) * candidates.length / remaining)]!);
+	for (let ordinal = 0; ordinal < remaining; ordinal += 1) mandatory.add(candidates[Math.floor((ordinal + 0.5) * candidates.length / remaining)]);
 	return Object.freeze([...mandatory].sort(compareNumbersAscending));
 }
 
@@ -46,7 +46,7 @@ export function fitReframeSampleFrames(frames: readonly number[], anchors: reado
 export function compactReframePublicationCrops(crops: readonly ReframePublicationCrop[]): readonly ReframePublicationCrop[] {
 	if (crops.length < 2) return crops;
 	const same = (left: ReframePublicationCrop, right: ReframePublicationCrop) => PARAMETERS.every(parameter => Object.is(left.crop[parameter], right.crop[parameter]));
-	if (crops.every(crop => same(crops[0]!, crop))) return Object.freeze([crops[0]!]);
+	if (crops.every(crop => same(crops[0], crop))) return Object.freeze([crops[0]]);
 	return Object.freeze(crops.filter((crop, index) => index === 0 || index === crops.length - 1
-		|| !same(crops[index - 1]!, crop) || !same(crop, crops[index + 1]!)));
+		|| !same(crops[index - 1], crop) || !same(crop, crops[index + 1])));
 }

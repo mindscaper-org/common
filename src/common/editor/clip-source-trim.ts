@@ -46,11 +46,11 @@ export function clipSourceTrimFields(project: ClipSourceTimingProject, clip: Cli
 		? changes.durationFrames : Math.round((outer.num / outer.den - displayStart) / displayDuration * changes.durationFrames));
 	// A short trim can leave several anchors in one output sample. The map can
 	// retain fractions of a sample even though its clip extent uses whole samples.
-	const coincident = roundedFrames.some((frame, index) => index > 0 && frame <= roundedFrames[index - 1]!);
+	const coincident = roundedFrames.some((frame, index) => index > 0 && frame <= roundedFrames[index - 1]);
 	const points = sourcePoints.map(({ source, outer }, index) => ({ source, mode: 'forward' as const,
 		outer: coincident ? subSampleOuter(project, clip, multiplyDivideRationals(
 			subtractRationals(outer, startOuter), changes.durationFrames, subtractRationals(endOuter, startOuter),
-		)) : audioWarpOuterAtTimelineFrame(project, clip, clip.timelineStartFrame + roundedFrames[index]!),
+		)) : audioWarpOuterAtTimelineFrame(project, clip, clip.timelineStartFrame + roundedFrames[index]),
 	}));
 	return { ...fields, warpMap: normalizeAudioWarpMap({ feature: 'audio-warp', points }), opaqueExtensions: clipSourceStretchExtensions(clip, source, map) };
 }

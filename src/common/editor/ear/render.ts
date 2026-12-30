@@ -18,14 +18,14 @@ export function renderEarProgramme(
 	const pack = admBedLayoutDefinition(metadata.bed.layout).packRef;
 	for (let source = 0; source < channels.length; source += 1) {
 		const gains = source < speakers.length
-			? calculator.direct(speakers[source]!, pack)
-			: calculator.object(objects[source - speakers.length]!.position);
+			? calculator.direct(speakers[source], pack)
+			: calculator.object(objects[source - speakers.length].position);
 		for (let destination = 0; destination < output.length; destination += 1) {
-			const gain = gains[destination]!;
+			const gain = gains[destination];
 			if (gain === 0) continue;
-			const input = channels[source]!;
-			const target = output[destination]!;
-			for (let frame = 0; frame < frames; frame += 1) target[frame] = target[frame]! + input[frame]! * gain;
+			const input = channels[source];
+			const target = output[destination];
+			for (let frame = 0; frame < frames; frame += 1) target[frame] = target[frame] + input[frame] * gain;
 		}
 	}
 	return output;

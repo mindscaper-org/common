@@ -38,7 +38,7 @@ export function compileClipEffectLatencyPlan(project: EngineProject, sampleRate:
 	}
 	let maximumLatencyFrames = 0;
 	for (let index = 0; index < pending.length; index++) {
-		const id = pending[index]!, track = tracks.get(id)!;
+		const id = pending[index], track = tracks.get(id)!;
 		let maximum = 0;
 		for (const clipId of track.clipIds ?? []) {
 			const clip = clips.get(clipId);

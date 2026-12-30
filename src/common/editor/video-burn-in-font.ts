@@ -64,7 +64,7 @@ export async function loadVideoBurnInFonts(
 		// The bundler resolves each URL at build time, so a missing file is a build
 		// failure rather than something to guard for here; what this does have to
 		// say is which subset failed, since a delivery may need several.
-		const response = await fetchImpl(VIDEO_BURN_IN_FONT_URLS[id]!);
+		const response = await fetchImpl(VIDEO_BURN_IN_FONT_URLS[id]);
 		if (!response.ok) {
 			throw new Error(`The ${id} caption font could not be loaded (${response.status}).`);
 		}

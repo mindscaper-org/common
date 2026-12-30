@@ -34,8 +34,8 @@ export function* audioClippingRegionSteps(channels: readonly Float32Array[], opt
 	if (!isSafeIntegerInRange(minimumConsecutiveSamples, 1)) {
 		throw new RangeError('Minimum consecutive clipping samples must be positive.');
 	}
-	if (channels.length === 1) return yield* monoClippingRegionSteps(channels[0]!, threshold, minimumConsecutiveSamples);
-	const frameCount = channels[0]!.length;
+	if (channels.length === 1) return yield* monoClippingRegionSteps(channels[0], threshold, minimumConsecutiveSamples);
+	const frameCount = channels[0].length;
 	// One byte per rendered frame bounds the union independently of how many
 	// overlapping channel runs qualify, without allocating an object per run.
 	let covered: Uint8Array | undefined;
@@ -43,7 +43,7 @@ export function* audioClippingRegionSteps(channels: readonly Float32Array[], opt
 		let start = -1;
 		for (let frame = 0; frame <= frameCount; frame++) {
 			if (frame && frame % SAMPLES_PER_STEP === 0) yield;
-			if (frame < frameCount && Math.abs(channel[frame]!) >= threshold) {
+			if (frame < frameCount && Math.abs(channel[frame]) >= threshold) {
 				if (start < 0) start = frame;
 			} else if (start >= 0) {
 				if (frame - start >= minimumConsecutiveSamples) {
@@ -68,7 +68,7 @@ export function* audioClippingRegionSteps(channels: readonly Float32Array[], opt
 		if (covered[frame]) {
 			if (start < 0) start = frame;
 			for (const channel of channels) {
-				const amplitude = Math.abs(channel[frame]!);
+				const amplitude = Math.abs(channel[frame]);
 				peakAmplitude = Math.max(peakAmplitude, amplitude);
 				if (amplitude >= threshold) clippedSamples++;
 			}
@@ -88,7 +88,7 @@ function* monoClippingRegionSteps(channel: Float32Array, threshold: number, mini
 	let startFrame = -1, peakAmplitude = 0;
 	for (let frame = 0; frame <= channel.length; frame++) {
 		if (frame && frame % SAMPLES_PER_STEP === 0) yield;
-		const amplitude = frame < channel.length ? Math.abs(channel[frame]!) : 0;
+		const amplitude = frame < channel.length ? Math.abs(channel[frame]) : 0;
 		if (amplitude >= threshold) {
 			if (startFrame < 0) startFrame = frame;
 			peakAmplitude = Math.max(peakAmplitude, amplitude);

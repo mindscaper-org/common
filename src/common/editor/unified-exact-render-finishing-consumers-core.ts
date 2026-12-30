@@ -113,7 +113,7 @@ export function createExactFinishingConsumerCore<Plan extends ExactConsumerPlanC
 		(node): node is UnifiedExactRenderFinishingNode => node.kind === 'finishing',
 	);
 	if (finishingNodes.length !== 1) throw new ReferenceError('Selected V13 requires one finishing node.');
-	const finishing = finishingNodes[0]!;
+	const finishing = finishingNodes[0];
 	const authority: ResolutionAuthority = {
 		clips: new Map(planValue.nodes.flatMap((node) => node.kind === 'clip' ? [[node.clipId, node]] : [])),
 		sources: new Map(planValue.sources.map((source) => [source.nodeId, source])),
@@ -429,9 +429,9 @@ function cameraPathAt(body: VideoMotionAnalysisBodyV1, sourceFrame: number): Vid
 	}
 	const offset = sourceFrame - body.startFrame;
 	while (path.length <= offset) {
-		path.push(composeMotion(path[path.length - 1]!, body.transforms[path.length - 1]!.transform));
+		path.push(composeMotion(path[path.length - 1], body.transforms[path.length - 1].transform));
 	}
-	return path[offset]!;
+	return path[offset];
 }
 
 function identityTransform(): VideoSimilarityTransformV1 {

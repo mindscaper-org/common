@@ -53,8 +53,8 @@ export function createMotionAudioMixer(options: MotionAudioMixerOptions): Motion
 						if (!Number.isFinite(ratio) || ratio > 32) throw new RangeError('Motion audio source/output rate exceeds the supported 32:1 resampling budget.');
 						const window = await cache.read(asset, format, position, signal); const [left, right] = sample(window, position, ratio);
 						const offset = index * request.channels;
-						interleaved[offset] = interleaved[offset]! + placement.gain * (request.channels === 1 ? (left + right) * 0.5 : left);
-						if (request.channels === 2) interleaved[offset + 1] = interleaved[offset + 1]! + placement.gain * right;
+						interleaved[offset] = interleaved[offset] + placement.gain * (request.channels === 1 ? (left + right) * 0.5 : left);
+						if (request.channels === 2) interleaved[offset + 1] = interleaved[offset + 1] + placement.gain * right;
 					}
 					previous = current; current = next;
 				}

@@ -35,10 +35,10 @@ export function existingPasteOverlap(clips: readonly PasteClipRange[], expectedA
 		let high = ranges.length;
 		while (low < high) {
 			const middle = (low + high) >>> 1;
-			if (ranges[middle]!.start < end) low = middle + 1;
+			if (ranges[middle].start < end) low = middle + 1;
 			else high = middle;
 		}
-		return low > 0 && ranges[low - 1]!.end > start;
+		return low > 0 && ranges[low - 1].end > start;
 	};
 }
 

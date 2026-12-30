@@ -106,7 +106,7 @@ export async function withImageRepairSpotsDisplayCurrentV1<Result>(value: unknow
 		const snapshot = owner.copy(byteViewOf(source), prepared.plan.byteLength);
 		const samples = isWord ? new Uint16Array(snapshot.buffer) : new Float32Array(snapshot.buffer), scale = isWord ? 1 / 65535 : 1;
 		const pixels = owner.bytes(byteLength), budget = new RepairTaskBudgetV1(check);
-		const luma = (offset: number) => (.2126 * samples[offset]! + .7152 * samples[offset + 1]! + .0722 * samples[offset + 2]!) * scale;
+		const luma = (offset: number) => (.2126 * samples[offset] + .7152 * samples[offset + 1] + .0722 * samples[offset + 2]) * scale;
 		for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
 			const offset = (y * width + x) * 4; let contrast = 0;
 			if (samples[offset + 3] !== 0) {

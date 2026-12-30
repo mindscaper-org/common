@@ -241,8 +241,8 @@ async function reviewSemantics(
 		if (!authority.editorialCandidateIds) {
 			throw new TypeError('Editorial review requires exact candidate authority.');
 		}
-		return new Map([[spec.slotIds[0]!, reviewAssistanceEditorialProposalV1(
-			values[spec.slotIds[0]!], authority.editorialCandidateIds,
+		return new Map([[spec.slotIds[0], reviewAssistanceEditorialProposalV1(
+			values[spec.slotIds[0]], authority.editorialCandidateIds,
 		)]]);
 	}
 	const wrapper = { schemaVersion: 1, transformId: spec.reviewer, outputs: values };
@@ -339,7 +339,7 @@ function exactTerminalClaim(
 ): AssistanceWorkflowOutputClaimV1 {
 	const matches = workflow.outputs.filter((claim) => claim.stageId === stageId && claim.slotId === slotId);
 	if (matches.length !== 1) throw new TypeError('A Guided terminal output claim is missing or repeated.');
-	return matches[0]!;
+	return matches[0];
 }
 
 function assertSemanticSourceAuthority(

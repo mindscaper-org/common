@@ -21,7 +21,7 @@ export function selectStorageRecords<RecordType extends object = StorageRecord>(
 /** Clone only selected records after all matching, preserving the original error and ownership boundary. */
 export function cloneSelectedStorageRecords(values: Iterable<unknown>, matches?: (record: StorageRecord) => boolean): StorageRecord[] {
 	const result = selectStorageRecords(values, matches);
-	for (let index = 0; index < result.length; index++) result[index] = cloneStorageValue(result[index]!);
+	for (let index = 0; index < result.length; index++) result[index] = cloneStorageValue(result[index]);
 	return result;
 }
 

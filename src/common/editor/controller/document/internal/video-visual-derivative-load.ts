@@ -69,7 +69,7 @@ export async function loadStoredVideoVisualDerivatives(options: Readonly<{
 	// The last available stored poster wins.
 	let posterUrl: string | null = null;
 	for (let index = posterCandidates.length - 1; index >= 0; index -= 1) {
-		const blob = await loadBody(posterCandidates[index]!);
+		const blob = await loadBody(posterCandidates[index]);
 		if (!isCurrent()) return null;
 		posterUrl = allocateBody(blob);
 		if (posterUrl) break;

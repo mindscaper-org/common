@@ -44,7 +44,7 @@ function normalizedText(document: MotionTextDocument): MotionTextDocument {
  */
 export function convertMotionAeTextDocument(input: TextProperty, fontBindings: readonly MotionAeFontBinding[], options: MotionAeTextImportOptions): MotionAeTextImportResult {
 	const selected = readOptions(options, 'lineHeight'), bindings = normalizeMotionAeFontBindings(fontBindings);
-	const property = normalizeMotionAeProperties([input], { properties: 0, keys: 0 })[0]!;
+	const property = normalizeMotionAeProperties([input], { properties: 0, keys: 0 })[0];
 	if (property.kind !== 'text') throw new TypeError('AE text conversion requires Source Text custody.');
 	const fail = (message: string): MotionAeTextImportResult => freezeMotionValue({ status: 'unsupported', document: null, localOffset: null, messages: unavailable(message) });
 	if (property.keys.length || property.expression?.enabled) return fail('Animated or expression-driven Source Text requires an AE-rendered fallback; expression source stays inert.');
@@ -57,7 +57,7 @@ export function convertMotionAeTextDocument(input: TextProperty, fontBindings: r
 	const tracking = source.tracking * source.fontSize / 1000;
 	if (source.text.length > 65_536 || source.text.normalize('NFC') !== source.text || source.fontSize < 1 || source.fontSize > 4096 || Math.abs(tracking) > 32768 || layout.size.some(value => value > 32768)) return fail('This text exceeds the canonical Motion document or rendering limits; original text is retained without truncation.');
 	const text = source.text.replace(/\r\n?/gu, '\n').split('\u0003').join('\n'), color = source.fillColor.map(value => selected.colorSpace === 'srgb' ? decodeMotionChannel(value, 'srgb') : value);
-	const document = normalizedText({ runs: [{ text, fontAssetId: font.asset.id, fontSize: motionScalar(source.fontSize), tracking: motionScalar(tracking), color: motionColor([color[0]!, color[1]!, color[2]!, 1]) }],
+	const document = normalizedText({ runs: [{ text, fontAssetId: font.asset.id, fontSize: motionScalar(source.fontSize), tracking: motionScalar(tracking), color: motionColor([color[0], color[1], color[2], 1]) }],
 		align: source.justification, lineHeight: motionScalar(selected.spacing), boxSize: motionVector(layout.size) });
 	const messages = [fontMessage, layoutMessage];
 	if (text !== source.text) messages.push({ status: 'editable', code: 'text-newlines', message: 'AE paragraph and hard line breaks became Motion line feeds; original source text remains in custody.' });
@@ -70,7 +70,7 @@ export function exportMotionAeTextDocument(input: MotionTextDocument, fontBindin
 	const selected = readOptions(options, 'leading'), bindings = normalizeMotionAeFontBindings(fontBindings), document = normalizedText(input);
 	const fail = (message: string): MotionAeTextExportResult => freezeMotionValue({ status: 'unsupported', property: null, messages: unavailable(message) });
 	if (document.animators?.some(animator => animator.enabled) || dynamic(document.lineHeight) || dynamic(document.boxSize) || document.runs.some(run => dynamic(run.fontSize) || dynamic(run.color) || dynamic(run.tracking))) return fail('Text animators, curves and enabled expressions require rendered fallback; static conversion never samples or drops them.');
-	const first = document.runs[0]!;
+	const first = document.runs[0];
 	if (document.runs.some(run => run.fontAssetId !== first.fontAssetId || run.fontSize.value !== first.fontSize.value || run.tracking.value !== first.tracking.value || run.color.value.some((value, index) => value !== first.color.value[index]))) return fail('Mixed styled runs require explicit per-run AE conversion; this uniform text path never flattens distinct styles.');
 	if (first.color.value[3] !== 1 || document.align === 'justify') return fail('Translucent text fill and full justification require a separate explicit AE mapping.');
 	if (first.fontSize.value < 1 || first.fontSize.value > 1296 || Math.abs(first.tracking.value) > 32768 || document.boxSize.value.some(value => value < 1 || value > 32768)
@@ -80,7 +80,7 @@ export function exportMotionAeTextDocument(input: MotionTextDocument, fontBindin
 	const color = first.color.value.slice(0, 3).map(value => selected.colorSpace === 'srgb' ? encodeMotionChannel(value, 'srgb') : value);
 	const text = document.runs.map(run => run.text).join('').replace(/\r\n?|\n/gu, '\r');
 	const property: TextProperty = { kind: 'text', matchName: 'ADBE Text Document', name: 'Source Text', keys: [], expression: null, value: {
-		text, font: font.postScriptName, fontSize: first.fontSize.value, fillColor: [color[0]!, color[1]!, color[2]!], applyFill: true, applyStroke: false,
+		text, font: font.postScriptName, fontSize: first.fontSize.value, fillColor: [color[0], color[1], color[2]], applyFill: true, applyStroke: false,
 		strokeColor: [0, 0, 0], strokeWidth: 0, tracking: first.tracking.value * 1000 / first.fontSize.value, leading: selected.spacing, autoLeading: false,
 		justification: document.align, styleScope: 'uniform', styleSupport: 'basic', layout: { kind: 'box', orientation: 'horizontal', size: document.boxSize.value, position: [0, 0] },
 	} };

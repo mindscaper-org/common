@@ -20,7 +20,7 @@ export function inspectSdsPcmSourceGeometry(bytes: Uint8Array): SdsPcmSourceGeom
 			|| bytes[offset + 3] !== 2 || bytes[offset + 4] !== packet % 128 || bytes[offset + 126] !== 0xf7) return null;
 		let checksum = 0;
 		for (let index = 1; index < 125; index++) {
-			const byte = bytes[offset + index]!;
+			const byte = bytes[offset + index];
 			if (byte > 127) return null;
 			checksum ^= byte;
 		}
@@ -30,5 +30,5 @@ export function inspectSdsPcmSourceGeometry(bytes: Uint8Array): SdsPcmSourceGeom
 }
 
 function sevenBitInteger(bytes: Uint8Array, offset: number): number {
-	return bytes[offset]! + bytes[offset + 1]! * 128 + bytes[offset + 2]! * 16_384;
+	return bytes[offset] + bytes[offset + 1] * 128 + bytes[offset + 2] * 16_384;
 }

@@ -16,11 +16,11 @@ export function rasterMotionCanvasKitEffect(kit: CanvasKit, effect: MotionEvalua
 	if (motionEffectIsNoop(plan.type, plan.params)) return source;
 	assertMotionWorkingBudget(estimateMotionEffectWorkingBytes(source.surface.width, source.surface.height, [effect], source.origin), MOTION_DEFAULT_WORKING_BYTES);
 	let output: MotionSurface;
-	if (plan.type === 'gaussian-blur') output = blurMotionCanvasKitSurface(kit, source.surface, plan.params.sigma!, { width: plan.width, height: plan.height, x: -plan.left, y: -plan.top });
+	if (plan.type === 'gaussian-blur') output = blurMotionCanvasKitSurface(kit, source.surface, plan.params.sigma, { width: plan.width, height: plan.height, x: -plan.left, y: -plan.top });
 	else if (['glow', 'outline', 'drop-shadow'].includes(plan.type)) output = renderMotionDecoration(kit, source.surface, plan);
 	else {
 		output = createMotionSurface(plan.width, plan.height);
-		if (plan.type === 'pixelate') renderMotionPixelate(source.surface, output, plan.params.blockSize!);
+		if (plan.type === 'pixelate') renderMotionPixelate(source.surface, output, plan.params.blockSize);
 		else if (plan.type === 'rgb-split') renderMotionRgbSplit(source.surface, output, plan);
 		else {
 			const average = plan.type === 'sharpen' ? blurMotionCanvasKitSurface(kit, source.surface, 1, { width: plan.width, height: plan.height, x: 0, y: 0 }) : undefined;

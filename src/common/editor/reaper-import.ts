@@ -52,7 +52,7 @@ export function parseReaperDocument(text: string): TimelineInterchangeDocument {
 		const clips = reaperNumber(control('FREEMODE')?.[0]) !== 0 ? [] : reaperChildren(track.entries, 'ITEM')
 			.map((item, itemIndex) => reaperItem(item, `${index}:${itemIndex}`, media, report)).filter(item => item !== null);
 		const ordered = [...clips].sort((a, b) => compareRationals(a.start, b.start));
-		if (ordered.some((clip, index) => index > 0 && compareRationals(clip.start, addRationals(ordered[index - 1]!.start, ordered[index - 1]!.duration)) < 0)) {
+		if (ordered.some((clip, index) => index > 0 && compareRationals(clip.start, addRationals(ordered[index - 1].start, ordered[index - 1].duration)) < 0)) {
 			report('overlap-converted', 'REAPER overlapping item mix modes are omitted; overlapping cuts play additively.', 'converted');
 		}
 		const muteSolo = control('MUTESOLO'), muted = reaperNumber(muteSolo?.[0]) !== 0;

@@ -6,7 +6,7 @@ import { partitionModuleTestSuites, type ModuleTestSuite } from './module-test-s
 export function parseBrowserSuiteShard(args: readonly string[]): { index: number; total: number; args: string[] } | null {
 	const values = args.filter(argument => argument.startsWith('--suite-shard='));
 	if (!values.length) return null;
-	const parts = values.length === 1 ? /^--suite-shard=(\d+)\/(\d+)$/u.exec(values[0]!) : null;
+	const parts = values.length === 1 ? /^--suite-shard=(\d+)\/(\d+)$/u.exec(values[0]) : null;
 	if (!parts || !Number.isSafeInteger(Number(parts[2])) || Number(parts[2]) > 32
 		|| Number(parts[1]) < 1 || Number(parts[1]) > Number(parts[2]) || args.some(argument => /^--shard(?:=|$)/u.test(argument))) {
 		throw new TypeError('Select one browser suite shard, index/total, without a native Playwright shard.');

@@ -48,7 +48,7 @@ export function trackMasterGain(
 	if (!strips.some(({ key }) => key === 'master')) return null;
 	const target = registry.get({ kind: 'strip', strip: { kind: 'master' }, parameterId: 'gain' });
 	if (!target || target.binding.kind !== 'audio-param') return null;
-	return { param: target.binding.params[0]!.param, latencyFrames: target.latencyFrames };
+	return { param: target.binding.params[0].param, latencyFrames: target.latencyFrames };
 }
 
 function isSchedulableAudioParam(param: AudioParam | null | undefined): param is AudioParam {

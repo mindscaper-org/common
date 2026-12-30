@@ -39,7 +39,7 @@ export async function prepareExternalMediaConsolidation(
 			const digest = createScapeDigest();
 			await scapeAudioSourceStream({ readSourceChunks: store.readSourceChunks.bind(store) },
 				source as unknown as ScapeAudioSource, digest, () => {}, signal)
-				.pipeTo(new WritableStream<Uint8Array>({ write() { assertCurrent(); } }), { signal });
+				.pipeTo(new WritableStream({ write() { assertCurrent(); } }), { signal });
 			if (scapeHex(digest.digest()) !== reference.contentSha256) throw new Error(`Stored audio ${String(source.name || id)} has changed.`);
 		}
 		ready.add(id);

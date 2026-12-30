@@ -91,7 +91,7 @@ export function createTrackDuplicationService(dependencies: TrackDuplicationServ
 			targetTrackId: trackId,
 			effectIds: Object.freeze((track.effects || []).map((effect, index) => Object.freeze({
 				sourceId: effect.id,
-				targetId: effects[index]!.id,
+				targetId: effects[index].id,
 			}))),
 		});
 		const productionDuplicate = dependencies.prepareTrackDuplicateCarrier

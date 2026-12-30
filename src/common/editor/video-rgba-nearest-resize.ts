@@ -21,7 +21,7 @@ export function resizeVideoRgbaNearest(
 		const sourceRow = sourceY * source.width * 4;
 		const outputRow = y * width * 4;
 		for (let x = 0; x < width; x += 1) {
-			outputWords.setUint32(outputRow + x * 4, inputWords.getUint32(sourceRow + columns[x]!));
+			outputWords.setUint32(outputRow + x * 4, inputWords.getUint32(sourceRow + columns[x]));
 		}
 	}
 	return output;

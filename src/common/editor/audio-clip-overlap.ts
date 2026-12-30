@@ -41,10 +41,10 @@ export function findPartialClipOverlaps<T>(
 			|| compareCodeUnits(String(left.id), String(right.id)));
 	const overlaps: PartialClipOverlap<T>[] = [];
 	for (let leftIndex = 0; leftIndex < ordered.length; leftIndex += 1) {
-		const left = ordered[leftIndex]!;
+		const left = ordered[leftIndex];
 		const leftEnd = left.startFrame + left.durationFrames;
 		for (let rightIndex = leftIndex + 1; rightIndex < ordered.length; rightIndex += 1) {
-			const right = ordered[rightIndex]!;
+			const right = ordered[rightIndex];
 			if (right.startFrame >= leftEnd) break;
 			const rightEnd = right.startFrame + right.durationFrames;
 			if (left.startFrame >= right.startFrame || leftEnd >= rightEnd) continue;

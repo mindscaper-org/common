@@ -92,7 +92,7 @@ export function createControllerDisposal(d: ControllerDisposalDependencies): Con
 		d.state.phase = d.lifetime.phase;
 		if (!productRetirement && d.disposeProductResources) {
 			let resolve!: () => void, reject!: (error: unknown) => void;
-			productRetirement = new Promise<void>((done, fail) => { resolve = done; reject = fail; });
+			productRetirement = new Promise((done, fail) => { resolve = done; reject = fail; });
 			void productRetirement.catch(() => undefined);
 			try { void Promise.resolve(d.disposeProductResources()).then(() => { resolve(); }, reject); }
 			catch (error) { reject(error); }

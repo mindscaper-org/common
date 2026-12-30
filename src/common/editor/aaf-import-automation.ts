@@ -92,7 +92,7 @@ export function aafApplyClipGain(clip: TimelineInterchangeClip, curve: AafImport
 		if (output.size >= 100_000) throw new RangeError('AAF gain envelope exceeds its point budget.');
 		output.set(middle, valueAt(middle)); subdivide(a, middle); subdivide(middle, b);
 	};
-	for (let index = 1; index < sorted.length; index++) subdivide(sorted[index - 1]!, sorted[index]!);
+	for (let index = 1; index < sorted.length; index++) subdivide(sorted[index - 1], sorted[index]);
 	if (clamped) issues?.push(timelineImportIssue('aaf', 'envelope-gain-clamped', 'Composed gain is limited to the clip envelope range.', 'converted'));
 	return { ...clip, envelope: [...output].sort(([a], [b]) => a - b).map(([frame, value]) => ({ frame, value })) };
 }
@@ -103,7 +103,7 @@ function readCurve(file: AafObjectTable, parameter: AafObject, issues: DeliveryR
 	const interpolation = aafHex(parameter.properties.get(0x4e01)?.data.subarray(-16) ?? new Uint8Array());
 	if (interpolation !== LINEAR && interpolation !== CONSTANT) issues.push(timelineImportIssue('aaf', 'interpolation-converted', 'An unsupported AAF interpolator is converted to linear control points.', 'converted', { interpolation }));
 	const points = file.refs(parameter, 0x4e02).map(point => ({ time: rational(point.properties.get(0x1a03)?.data), value: indirect(point, 0x1a02) })).sort((a, b) => a.time - b.time);
-	if (!points.length || points.some((point, index) => point.time < 0 || point.time > 1 || index > 0 && point.time <= points[index - 1]!.time)) throw new RangeError('Invalid AAF automation control point positions.');
+	if (!points.length || points.some((point, index) => point.time < 0 || point.time > 1 || index > 0 && point.time <= points[index - 1].time)) throw new RangeError('Invalid AAF automation control point positions.');
 	return { points, hold: interpolation === CONSTANT };
 }
 function indirect(object: AafObject, pid: number): number {
@@ -119,16 +119,16 @@ function rational(bytes: Uint8Array | undefined): number {
 }
 function seconds(value: Rational): number { return value.num / value.den; }
 function evaluate(curve: AafImportCurve, time: number): number {
-	const first = curve.points[0]!;
+	const first = curve.points[0];
 	if (time <= first.time) return first.value;
 	const last = curve.points.at(-1)!;
 	if (time >= last.time) return last.value;
 	let lower = 0, upper = curve.points.length - 1;
 	while (upper - lower > 1) {
 		const middle = lower + Math.floor((upper - lower) / 2);
-		if (time < curve.points[middle]!.time) upper = middle;
+		if (time < curve.points[middle].time) upper = middle;
 		else lower = middle;
 	}
-	const a = curve.points[lower]!, b = curve.points[upper]!;
+	const a = curve.points[lower], b = curve.points[upper];
 	return curve.hold ? a.value : a.value + (b.value - a.value) * (time - a.time) / (b.time - a.time);
 }

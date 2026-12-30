@@ -98,11 +98,11 @@ export async function withBrushMaskPlaneV1<Result>(value: unknown, consume: (alp
 
 function* stamps(history: Readonly<BrushMaskHistoryV1>, width: number, height: number): Generator<Stamp, void, void> {
 	for (let index = 0; index < history.cursor; index++) {
-		const stroke = history.strokes[index]!, first = stroke.points[0]!;
+		const stroke = history.strokes[index], first = stroke.points[0];
 		yield { x: first.x * width, y: first.y * height, stroke };
 		const spacing = Math.max(0.5, stroke.radius * Math.min(width, height) / 4);
 		for (let point = 1; point < stroke.points.length; point++) {
-			const previous = stroke.points[point - 1]!, current = stroke.points[point]!;
+			const previous = stroke.points[point - 1], current = stroke.points[point];
 			const dx = (current.x - previous.x) * width, dy = (current.y - previous.y) * height;
 			const steps = Math.ceil(Math.hypot(dx, dy) / spacing);
 			for (let step = 1; step <= steps; step++) yield { x: previous.x * width + dx * step / steps, y: previous.y * height + dy * step / steps, stroke };
@@ -131,7 +131,7 @@ function* paint(history: Readonly<BrushMaskHistoryV1>, width: number, height: nu
 			const distance = Math.hypot(x + 0.5 - stamp.x, y + 0.5 - stamp.y) / box.radius;
 			const coverage = stroke.hardness === 1 ? (distance <= 1 ? 255 : 0)
 				: distance <= stroke.hardness ? 255 : distance >= 1 ? 0 : Math.round(255 * (1 - distance) / (1 - stroke.hardness));
-			const amount = Math.round(stroke.opacity * coverage), offset = y * width + x, old = alpha[offset]!;
+			const amount = Math.round(stroke.opacity * coverage), offset = y * width + x, old = alpha[offset];
 			alpha[offset] = stroke.mode === 'paint' ? old + Math.round((255 - old) * amount / 255) : Math.round(old * (255 - amount) / 255);
 			if (++visits % 65_536 === 0) yield;
 		}

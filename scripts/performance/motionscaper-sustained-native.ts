@@ -39,7 +39,7 @@ export async function renderMotionSustainedNative(application: Application, opti
 		await Promise.race([expect(dialog.getByRole('status')).toHaveText('Render complete', { timeout: plan.maximumPhaseMs }), sampler.failed, encoder.failed]);
 		const encoderMeasured = await encoder.stop(), observations = encoderMeasured.observations;
 		const measured = await sampler.stop(); stopped = true;
-		const first = observations[0]!.helpers[0]!.identity;
+		const first = observations[0].helpers[0].identity;
 		await waitMotionSustainedGone([first]); await assertMotionSustainedNativeClean(options.directory);
 		await finishMotionSustainedRender(dialog); await removeMotionSustainedJob(application.page, options.revisionDigest);
 		return { path, measured, encoder: observations, encoderObservation: { attemptedPeriodMs: encoderMeasured.attemptedPeriodMs,

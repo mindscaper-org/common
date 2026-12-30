@@ -17,6 +17,6 @@ export function motionAeLayerBlend(layer: Readonly<{ blendMode: unknown; adjustm
 	if (layer.blendMode === 'normal') return 'normal';
 	if (!neutral || layer.adjustment !== false || layer.threeD !== false) return null;
 	const modes: readonly MotionAeLayerBlend[] = ['multiply', 'screen', 'overlay', 'darken', 'lighten', 'difference'];
-	for (let index = 0; index < modes.length; index++) if (layer.blendMode === modes[index]) return modes[index]!;
+	for (let index = 0; index < modes.length; index++) if (layer.blendMode === modes[index]) return modes[index];
 	return null;
 }

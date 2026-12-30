@@ -17,7 +17,7 @@ export type EvaluatedMotionState<T> = T extends MotionScalarProperty ? number
 
 export function compileMotionProperty(value: unknown): (position: Rational) => MotionPropertyValue {
 	const property = normalizeMotionProperty(value);
-	const pathCurves = property.kind === 'path' ? property.segments.map((shape, index) => compileInterpolationCurve({ anchors: [{ position: property.keyframes[index]!.position, value: 0 }, { position: property.keyframes[index + 1]!.position, value: 1 }], segments: [typeof shape === 'string' ? { kind: shape } : shape] })) : [];
+	const pathCurves = property.kind === 'path' ? property.segments.map((shape, index) => compileInterpolationCurve({ anchors: [{ position: property.keyframes[index].position, value: 0 }, { position: property.keyframes[index + 1].position, value: 1 }], segments: [typeof shape === 'string' ? { kind: shape } : shape] })) : [];
 	return (position) => {
 		if (property.expression?.enabled) throw new Error('Motion expression evaluation is unavailable until the expression engine is installed.');
 		if (property.kind === 'scalar') return property.curve === null ? property.value : evaluateCurve(property.curve, position);
@@ -66,20 +66,20 @@ function evaluatePath(property: MotionPathProperty, position: Rational, curves: 
 	let low = 1, high = property.keyframes.length - 1;
 	while (low < high) {
 		const middle = Math.floor((low + high) / 2);
-		if (compareRationals(property.keyframes[middle]!.position, position) <= 0) low = middle + 1;
+		if (compareRationals(property.keyframes[middle].position, position) <= 0) low = middle + 1;
 		else high = middle;
 	}
 	const endIndex = low;
-	const start = property.keyframes[endIndex - 1]!;
-	const end = property.keyframes[endIndex]!;
-	const amount = evaluateInterpolationCurveAtExactPosition(curves[endIndex - 1]!, position);
+	const start = property.keyframes[endIndex - 1];
+	const end = property.keyframes[endIndex];
+	const amount = evaluateInterpolationCurveAtExactPosition(curves[endIndex - 1], position);
 	const point = (a: MotionVector2, b: MotionVector2): MotionVector2 => [a[0] + (b[0] - a[0]) * amount, a[1] + (b[1] - a[1]) * amount];
 	return freezeMotionValue({ closed: start.value.closed, vertices: start.value.vertices.map((vertex, index) => {
-		const target = end.value.vertices[index]!;
+		const target = end.value.vertices[index];
 		return { point: point(vertex.point, target.point), inTangent: point(vertex.inTangent, target.inTangent), outTangent: point(vertex.outTangent, target.outTangent) };
 	}) });
 }
 
 function evaluateCurve(curve: CompiledInterpolationCurve, position: Rational): number {
-	return curve.anchors.length === 1 ? curve.anchors[0]!.value : evaluateInterpolationCurveAtExactPosition(curve, position);
+	return curve.anchors.length === 1 ? curve.anchors[0].value : evaluateInterpolationCurveAtExactPosition(curve, position);
 }

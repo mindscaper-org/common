@@ -41,7 +41,7 @@ function compare(actual: MotionAeGaussianControl, expected: MotionAeGaussianCont
 	if (actual.kind !== expected.kind || actual.matchName !== expected.matchName) throw new Error('Gaussian host control closure changed.');
 	if (actual.kind === 'group' && expected.kind === 'group') {
 		if (actual.children.length !== expected.children.length) throw new Error('Gaussian host control inventory changed.');
-		for (let index = 0; index < actual.children.length; index++) compare(actual.children[index]!, expected.children[index]!, values);
+		for (let index = 0; index < actual.children.length; index++) compare(actual.children[index], expected.children[index], values);
 	} else if (actual.kind === 'scalar' && expected.kind === 'scalar') {
 		if (actual.minimum !== expected.minimum || actual.maximum !== expected.maximum) throw new Error('Gaussian host control bounds changed.');
 		if (values && actual.value !== expected.value) throw new Error('Gaussian host changed a neutral control value.');
@@ -55,8 +55,8 @@ export function applyMotionAeGaussianHostEffect(target: MotionAeGaussianHostCont
 	function check(value: readonly number[]): void { if (value.length !== 1 || typeof value[0] !== 'number' || !isFinite(value[0]) || value[0] < 0 || value[0] > maximum) throw new Error('Gaussian scalar value exceeds admitted bounds.'); }
 	check(blur.value);
 	for (let index = 0; index < blur.keys.length; index++) {
-		const key = blur.keys[index]!; check(key.value);
-		if (!isFinite(key.time) || Math.abs(key.time) > 1e6 || index > 0 && key.time <= blur.keys[index - 1]!.time || key.roving || key.inSpatialTangent !== null || key.outSpatialTangent !== null
+		const key = blur.keys[index]; check(key.value);
+		if (!isFinite(key.time) || Math.abs(key.time) > 1e6 || index > 0 && key.time <= blur.keys[index - 1].time || key.roving || key.inSpatialTangent !== null || key.outSpatialTangent !== null
 			|| key.inInterpolation !== 'hold' && key.inInterpolation !== 'linear' || key.outInterpolation !== 'hold' && key.outInterpolation !== 'linear') throw new Error('Gaussian key time or interpolation is unsupported.');
 	}
 	if (typeof enabled !== 'boolean' || target.canSetEnabled !== true) throw new Error('Gaussian effect enable switch is unavailable.');
@@ -64,23 +64,23 @@ export function applyMotionAeGaussianHostEffect(target: MotionAeGaussianHostCont
 	let blurTarget: MotionAeGaussianHostControl | null = null;
 	function apply(property: MotionAeGaussianHostControl, control: MotionAeGaussianControl, path: readonly string[]): void {
 		if (control.kind === 'group') {
-			for (let index = 0; index < control.children.length; index++) { const child = property.property(index + 1); if (!child) throw new Error('Gaussian host control disappeared.'); const next = path.slice(); next.push(child.matchName); apply(child, control.children[index]!, next); }
+			for (let index = 0; index < control.children.length; index++) { const child = property.property(index + 1); if (!child) throw new Error('Gaussian host control disappeared.'); const next = path.slice(); next.push(child.matchName); apply(child, control.children[index], next); }
 		} else if (equalPath(path, profile.blurrinessPath)) blurTarget = property;
 		else if (property.valueAtTime(0, true) !== control.value) property.setValue(control.value);
 	}
 	apply(target, profile.controls, []);
 	// Assignment happens in the bounded visitor; expose it without relying on control-flow inference across callbacks.
 	const destination = blurTarget as MotionAeGaussianHostControl | null; if (!destination) throw new Error('Gaussian selected blur control is unavailable.');
-	if (!blur.keys.length) destination.setValue(blur.value[0]!);
+	if (!blur.keys.length) destination.setValue(blur.value[0]);
 	else {
-		for (let index = 0; index < blur.keys.length; index++) destination.setValueAtTime(blur.keys[index]!.time, blur.keys[index]!.value[0]!);
-		for (let index = 0; index < blur.keys.length; index++) { const key = blur.keys[index]!; destination.setInterpolationTypeAtKey(index + 1, key.inInterpolation === 'hold' ? host.hold : host.linear, key.outInterpolation === 'hold' ? host.hold : host.linear); }
+		for (let index = 0; index < blur.keys.length; index++) destination.setValueAtTime(blur.keys[index].time, blur.keys[index].value[0]);
+		for (let index = 0; index < blur.keys.length; index++) { const key = blur.keys[index]; destination.setInterpolationTypeAtKey(index + 1, key.inInterpolation === 'hold' ? host.hold : host.linear, key.outInterpolation === 'hold' ? host.hold : host.linear); }
 	}
 	target.enabled = enabled; if (target.enabled !== enabled || destination.numKeys !== blur.keys.length) throw new Error('Gaussian host changed enable or key state.');
 	function verify(actual: unknown, expected: number): void { if (typeof actual !== 'number' || !isFinite(actual) || Math.abs(actual - expected) > Math.max(1, Math.abs(expected)) * 1e-7) throw new Error('Gaussian host clamped or changed an applied scalar value.'); }
-	if (!blur.keys.length) verify(destination.valueAtTime(0, true), blur.value[0]!);
+	if (!blur.keys.length) verify(destination.valueAtTime(0, true), blur.value[0]);
 	else for (let index = 0; index < blur.keys.length; index++) {
-		const key = blur.keys[index]!, position = index + 1; verify(destination.keyValue(position), key.value[0]!); verify(destination.keyTime(position), key.time);
+		const key = blur.keys[index], position = index + 1; verify(destination.keyValue(position), key.value[0]); verify(destination.keyTime(position), key.time);
 		if (destination.keyInInterpolationType(position) !== (key.inInterpolation === 'hold' ? host.hold : host.linear) || destination.keyOutInterpolationType(position) !== (key.outInterpolation === 'hold' ? host.hold : host.linear)) throw new Error('Gaussian host changed applied interpolation.');
 	}
 	compare(capture(target, host.kind, profile.blurrinessPath), profile.controls, true);

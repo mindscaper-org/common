@@ -22,7 +22,7 @@ export function convertAudacityEnvelopeInterpolation(
 	const values = new Map<number, number>();
 	const nativeInput = direction === 'from-native';
 	for (let index = 1; index < frames.length; index += 1) {
-		const left = frames[index - 1]!, right = frames[index]!;
+		const left = frames[index - 1], right = frames[index];
 		values.set(left, valueAt(left));
 		subdivide(left, right, values.get(left)!, valueAt(right), 0);
 	}
@@ -39,12 +39,12 @@ export function convertAudacityEnvelopeInterpolation(
 		let low = 0, high = points.length;
 		while (low < high) {
 			const middle = Math.floor((low + high) / 2);
-			if (points[middle]!.frame < frame) low = middle + 1;
+			if (points[middle].frame < frame) low = middle + 1;
 			else high = middle;
 		}
-		if (low === 0) return points[0]!.value;
+		if (low === 0) return points[0].value;
 		if (low === points.length) return points.at(-1)!.value;
-		const left = points[low - 1]!, right = points[low]!;
+		const left = points[low - 1], right = points[low];
 		return interpolate(left.value, right.value, (frame - left.frame) / (right.frame - left.frame), nativeInput);
 	}
 

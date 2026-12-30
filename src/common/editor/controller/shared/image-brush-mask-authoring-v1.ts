@@ -78,7 +78,7 @@ export class ImageBrushMaskAuthoringV1<Receipt extends ImageBrushMaskResourceAck
 		const prepare = field(input, 'prepareAcknowledgement', 'brush authoring options');
 		if (typeof prepare !== 'function') throw new TypeError('Brush authoring requires an acknowledgement validator.');
 		this.#prepareAcknowledgement = (value, expected) => Reflect.apply(prepare, options, [value, expected]) as Readonly<Receipt>;
-		this.#port = captureImageBrushMaskResourcePortV1<Receipt>(field(input, 'port', 'brush authoring options'));
+		this.#port = captureImageBrushMaskResourcePortV1(field(input, 'port', 'brush authoring options'));
 		this.#cancelled = () => { this.#stop.abort(Reflect.apply(REASON, this.#external!, [])); };
 		if (this.#external !== undefined) {
 			Reflect.apply(CHECK, this.#external, []);
@@ -166,7 +166,7 @@ export class ImageBrushMaskAuthoringV1<Receipt extends ImageBrushMaskResourceAck
 	cancelAndJoin(): Promise<void> {
 		if (this.#closing) return this.#closing;
 		let resolve!: () => void, reject!: (reason: unknown) => void;
-		this.#closing = new Promise<void>((accept, refuse) => { resolve = accept; reject = refuse; });
+		this.#closing = new Promise((accept, refuse) => { resolve = accept; reject = refuse; });
 		this.#listener = null; this.#view = Object.freeze({ ...this.#view, closed: true, ready: false }); this.#stop.abort();
 		const cleanup = async () => {
 			await this.#pending?.catch(() => undefined);

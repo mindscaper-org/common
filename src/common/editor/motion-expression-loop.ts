@@ -17,12 +17,12 @@ export function evaluateMotionExpressionLoop(property: MotionProperty, base: (po
 	if (sorted.length < 2) return base(position);
 	const count = keyCount === 0 ? sorted.length - 1 : keyCount;
 	if (count >= sorted.length) throw new MotionExpressionError('type', 'Expression loop key count exceeds its authored key intervals.', span);
-	const first = sorted[direction === 'in' ? 0 : sorted.length - 1 - count]!, last = sorted[direction === 'in' ? count : sorted.length - 1]!;
+	const first = sorted[direction === 'in' ? 0 : sorted.length - 1 - count], last = sorted[direction === 'in' ? count : sorted.length - 1];
 	if (direction === 'in' ? compareRationals(position, first) >= 0 : compareRationals(position, last) <= 0) return base(position);
 	if (mode === 'continue') {
 		if (property.kind === 'path') throw new MotionExpressionError('type', 'Path expressions support cycle and pingpong loops; a numeric curve is required for continuation.', span);
 		const boundary = direction === 'in' ? first : last; const distance = subtractRationals(position, boundary);
-		const slopes = curves.map((curve, index) => compileMotionCurveMetrics(curve, typeof property.value === 'number' ? property.value : property.value[index]!).slopeAt(boundary));
+		const slopes = curves.map((curve, index) => compileMotionCurveMetrics(curve, typeof property.value === 'number' ? property.value : property.value[index]).slopeAt(boundary));
 		if (slopes.some((slope) => slope === null)) throw new MotionExpressionError('type', 'Expression loop continuation has a discontinuous or vertical tangent.', span);
 		return zipExpressionNumbers(base(boundary), property.kind === 'scalar' ? slopes[0]! : slopes as readonly number[], (value, slope) => value + slope * distance.num / distance.den, span) as MotionPropertyValue;
 	}

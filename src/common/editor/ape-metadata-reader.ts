@@ -93,7 +93,7 @@ export async function readApeMetadataTags(file: Blob, signal?: AbortSignal): Pro
 		if (!name || typeof encoded !== 'string') continue;
 		const values = encoded.split('\0');
 		const value = name === 'date' || ['trackNumber', 'tracksTotal', 'discNumber', 'discsTotal'].includes(name)
-			? values[0]! : values.join('; ');
+			? values[0] : values.join('; ');
 		if (['trackNumber', 'tracksTotal', 'discNumber', 'discsTotal'].includes(name)) {
 			const pair = /^(\d+)\/(\d+)$/u.exec(value);
 			const number = Number(pair ? pair[1] : value);
@@ -156,7 +156,7 @@ function readLegacyId3Tags(bytes: Uint8Array): Readonly<Record<string, unknown>>
 		if (value) tags[key] = value;
 	}
 	if (track !== undefined) tags.trackNumber = track;
-	const genre = ID3V1_GENRES[bytes[127]!];
+	const genre = ID3V1_GENRES[bytes[127]];
 	if (genre !== undefined) tags.genre = genre;
 	return tags;
 }

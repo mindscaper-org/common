@@ -42,7 +42,7 @@ export function convertSesxOverlapOrder(
 				return [...(left < start ? [[left, start] as const] : []), ...(end < right ? [[end, right] as const] : [])];
 			});
 		}
-		const unmasked = spans.length === 1 && spans[0]![0] === original.timelineStartFrame && spans[0]![1] === playableEnd;
+		const unmasked = spans.length === 1 && spans[0][0] === original.timelineStartFrame && spans[0][1] === playableEnd;
 		if (!unmasked) convertedClipIds.push(original.id);
 		if (unmasked && !entry.offlineTail) {
 			clips.push(original);
@@ -114,7 +114,7 @@ function fragmentEnvelope(clip: SesxImportedClip, offset: number, duration: numb
 		if (frame > 0 && frame < duration) frames.add(frame);
 	}
 	const boundaries = [...frames].sort(compareNumbersAscending);
-	for (let index = 1; index < boundaries.length; index += 1) subdivide(boundaries[index - 1]!, boundaries[index]!);
+	for (let index = 1; index < boundaries.length; index += 1) subdivide(boundaries[index - 1], boundaries[index]);
 	return [...frames].sort(compareNumbersAscending).map((frame) => ({ frame, value: valueAt(frame) }));
 	function subdivide(left: number, right: number): void {
 		const middle = Math.floor((left + right) / 2);

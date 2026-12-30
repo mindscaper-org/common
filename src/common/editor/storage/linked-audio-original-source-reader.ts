@@ -417,5 +417,5 @@ function sameAliases(
 	expected: readonly LinkedAudioOriginalBinding[],
 ): boolean {
 	return current.length === expected.length
-		&& expected.every((binding, index) => sameCanonicalLinkedOriginalBinding(current[index]!, binding));
+		&& expected.every((binding, index) => sameCanonicalLinkedOriginalBinding(current[index], binding));
 }

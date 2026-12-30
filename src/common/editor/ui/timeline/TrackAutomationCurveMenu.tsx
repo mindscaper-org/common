@@ -28,7 +28,7 @@ function createTrackAutomationCurveMenuState(
 	points: readonly Readonly<{ frame: number }>[],
 ): TrackAutomationCurveMenuState {
 	const segmentIndex = points.findIndex((point, index) => (
-		index < points.length - 1 && frame >= point.frame && frame <= points[index + 1]!.frame
+		index < points.length - 1 && frame >= point.frame && frame <= points[index + 1].frame
 	));
 	return { x, y, segmentIndex: segmentIndex < 0 ? null : segmentIndex, returnFocus };
 }

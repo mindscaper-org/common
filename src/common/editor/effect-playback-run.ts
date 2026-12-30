@@ -24,7 +24,7 @@ export class EffectPlaybackRun {
 		}
 		// A source can start partway through a render quantum.
 		for (let start = 0; start < frames;) {
-			const run = runs[start]!;
+			const run = runs[start];
 			let end = start + 1;
 			while (end < frames && runs[end] === run) end++;
 			this.processSpan(inputs.map(channels => channels.map(channel => channel.subarray(start, end))),

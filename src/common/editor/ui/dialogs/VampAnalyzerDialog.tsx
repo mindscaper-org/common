@@ -98,7 +98,7 @@ export default function VampAnalyzerDialog(props: Readonly<VampAnalyzerDialogPro
 	const [analyzerId, setAnalyzerId] = useState(first?.analyzerId ?? '');
 	const [outputId, setOutputId] = useState(first?.outputs[0]?.id ?? '');
 	const [program, setProgram] = useState<string | null>(null);
-	const [parameters, setParameters] = useState<Record<string, string>>(() => defaults(first));
+	const [parameters, setParameters] = useState(() => defaults(first));
 	const [selectedScope, setSelectedScope] = useState<VampAnalysisScope>(props.scope);
 	const [trackName, setTrackName] = useState(() => defaultTrackName(first, first?.outputs[0] ?? null));
 	const [result, setResult] = useState<Readonly<VampAnalysisResult> | null>(null);

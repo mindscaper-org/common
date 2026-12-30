@@ -182,7 +182,7 @@ function exportFields(codec: Codec, fields: ReadonlyMap<string, string>): Parame
 		entries.push([key, encoded]);
 	}
 	for (const [key, value] of Object.entries(codec.defaults ?? {})) {
-		if (typeof value === 'number' && !fields.has(codec.parameters[key]!)) {
+		if (typeof value === 'number' && !fields.has(codec.parameters[key])) {
 			throw new RangeError(`Set ${key} before exporting this selection to Audacity 4.1.`);
 		}
 	}

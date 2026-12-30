@@ -78,8 +78,8 @@ function projectSummary(
 	for (let column = 0; column < columns; column += 1) {
 		let first: number, last: number;
 		if (bins && !buildBins) {
-			first = bins[column * 2]!;
-			last = bins[column * 2 + 1]!;
+			first = bins[column * 2];
+			last = bins[column * 2 + 1];
 		} else {
 			const from = (startFrame + column / columns * frameCount - plan.startFrame) / plan.frameCount * sourceColumns;
 			const to = (startFrame + (column + 1) / columns * frameCount - plan.startFrame) / plan.frameCount * sourceColumns;

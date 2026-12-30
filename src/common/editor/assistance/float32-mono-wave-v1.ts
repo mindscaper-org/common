@@ -93,7 +93,7 @@ function assertFormat(view: DataView, offset: number, sampleRate: number): void 
 function ascii(value: Uint8Array, offset: number, length: number): string {
 	let result = '';
 	for (let index = 0; index < length; index += 1) {
-		result += String.fromCharCode(value[offset + index]!);
+		result += String.fromCharCode(value[offset + index]);
 	}
 	return result;
 }

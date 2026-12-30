@@ -54,8 +54,8 @@ function signatureFormat(bytes: Uint8Array): DesktopAudioDecodeFormat | null {
 		return 'ogg-vorbis';
 	}
 	if (ascii(bytes, 0, 3) === 'ID3') return 'mp3';
-	if (bytes.byteLength >= 2 && bytes[0] === 0xff && (bytes[1]! & 0xe0) === 0xe0) {
-		const layer = (bytes[1]! >> 1) & 0x03;
+	if (bytes.byteLength >= 2 && bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0) {
+		const layer = (bytes[1] >> 1) & 0x03;
 		if (layer === 2) return 'mp2';
 		if (layer === 1) return 'mp3';
 	}
@@ -66,7 +66,7 @@ function signatureFormat(bytes: Uint8Array): DesktopAudioDecodeFormat | null {
 function ascii(bytes: Uint8Array, offset: number, length: number): string {
 	if (offset + length > bytes.byteLength) return '';
 	let value = '';
-	for (let index = 0; index < length; index += 1) value += String.fromCharCode(bytes[offset + index]!);
+	for (let index = 0; index < length; index += 1) value += String.fromCharCode(bytes[offset + index]);
 	return value;
 }
 

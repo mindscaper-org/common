@@ -57,11 +57,11 @@ export async function writeLinearSpatialEffectV1(prepared: PreparedLinearSpatial
 	const { width, height } = prepared.descriptor, rgb = { red: 0, green: 0, blue: 0 };
 	let processed = 0;
 	for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
-		const offset = 4 * (y * width + x), alpha = source[offset + 3]!;
+		const offset = 4 * (y * width + x), alpha = source[offset + 3];
 		if (!effect.enabled || effect.neutral || alpha === 0) {
-			writeLinearKernelPixelV1(target, offset, source[offset]!, source[offset + 1]!, source[offset + 2]!, alpha);
+			writeLinearKernelPixelV1(target, offset, source[offset], source[offset + 1], source[offset + 2], alpha);
 		} else {
-			const red = encoded(source[offset]!), green = encoded(source[offset + 1]!), blue = encoded(source[offset + 2]!);
+			const red = encoded(source[offset]), green = encoded(source[offset + 1]), blue = encoded(source[offset + 2]);
 			rgb.red = red; rgb.green = green; rgb.blue = blue;
 			switch (effect.type) {
 				case 'detail-sharpen-v1':
@@ -96,7 +96,7 @@ export async function writeLinearSpatialEffectV1(prepared: PreparedLinearSpatial
 					rgb.red += (destination - red) * amount; rgb.green += (destination - green) * amount; rgb.blue += (destination - blue) * amount; break;
 				}
 			}
-			writeLinearKernelPixelV1(target, offset, rgb.red === red ? source[offset]! : decoded(rgb.red), rgb.green === green ? source[offset + 1]! : decoded(rgb.green), rgb.blue === blue ? source[offset + 2]! : decoded(rgb.blue), alpha);
+			writeLinearKernelPixelV1(target, offset, rgb.red === red ? source[offset] : decoded(rgb.red), rgb.green === green ? source[offset + 1] : decoded(rgb.green), rgb.blue === blue ? source[offset + 2] : decoded(rgb.blue), alpha);
 		}
 		if (++processed === 2048) { processed = 0; await new Promise<void>(resolve => { setTimeout(resolve, 0); }); check(); }
 	}

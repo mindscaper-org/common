@@ -74,7 +74,7 @@ export function writeImageOutputColorPixelV1(plan: Readonly<PreparedImageOutputC
 		if (!Number.isFinite(alpha) || alpha < 0 || alpha > 1) throw new RangeError('Linear output alpha must remain finite and within the unit interval.');
 		forward(state.profile, red, green, blue, target); target[3] = Math.round(alpha * maximum);
 	}
-	target[0] = quantize(target[0]!, maximum); target[1] = quantize(target[1]!, maximum); target[2] = quantize(target[2]!, maximum);
+	target[0] = quantize(target[0], maximum); target[1] = quantize(target[1], maximum); target[2] = quantize(target[2], maximum);
 }
 
 function forward(profile: ImageOutputColorProfileV1, red: number, green: number, blue: number, target: Float64Array<ArrayBuffer>): void {

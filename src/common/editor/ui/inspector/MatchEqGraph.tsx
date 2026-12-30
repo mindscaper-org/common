@@ -14,7 +14,7 @@ export default function MatchEqGraph({ reference, reports, copy }: Readonly<{
 	const report = reports?.length === 1 ? reports[0] : null;
 	const x = (frequency: number): number => 40 + Math.log(frequency / 20) / Math.log(1000) * 560;
 	const spectrum = (profile: MatchEqProfile): string => profile.bands
-		.map((db, index) => `${x(MATCH_EQ_FREQUENCIES[index]!)},${20 - Math.max(-60, db) * 2}`).join(' ');
+		.map((db, index) => `${x(MATCH_EQ_FREQUENCIES[index])},${20 - Math.max(-60, db) * 2}`).join(' ');
 	if (!reference) return null;
 	return <figure className="audio-editor-match-eq-graph">
 		<figcaption>{text('effectMatchEqSpectrum')}</figcaption>

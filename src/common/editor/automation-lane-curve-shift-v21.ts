@@ -42,7 +42,7 @@ export function shiftAutomationLaneCurveV21(curve: EditableAutomationCurveV21, t
 		const event = active(facts, frame, 'frame');
 		return addFractions(event.beat, divideFractions(subtractFractions(frame, event.frame), event.samplesPerBeat));
 	};
-	const first = toFrame(curve.points[0]!.position), last = toFrame(curve.points.at(-1)!.position);
+	const first = toFrame(curve.points[0].position), last = toFrame(curve.points.at(-1)!.position);
 	const boundaries = new Set(facts.slice(1).flatMap(event => [Number(event.frame.numerator), Number(event.frame.numerator) - deltaFrames]));
 	for (const frame of [...boundaries].sort(compareNumbersAscending)) {
 		const position = integerFraction(frame);
@@ -59,9 +59,9 @@ function active(events: readonly ClockEvent[], position: ExactInterpolationFract
 	let lower = 1, upper = events.length;
 	while (lower < upper) {
 		const middle = (lower + upper) >>> 1;
-		if (compareFractions(events[middle]![key], position) <= 0) lower = middle + 1; else upper = middle;
+		if (compareFractions(events[middle][key], position) <= 0) lower = middle + 1; else upper = middle;
 	}
-	return events[lower - 1]!;
+	return events[lower - 1];
 }
 
 function mapCurve(curve: EditableAutomationCurveV21, map: (position: ExactInterpolationFraction) => ExactInterpolationFraction): EditableAutomationCurveV21 {

@@ -183,7 +183,7 @@ function validateNativeAacMetadata(metadata: EncodedAudioChunkMetadata | undefin
 	const read = (count: number): number => {
 		if (position + count > bytes.byteLength * 8) invalid();
 		let value = 0;
-		while (count--) { value = value * 2 + ((bytes[position >> 3]! >> (7 - (position++ & 7))) & 1); }
+		while (count--) { value = value * 2 + ((bytes[position >> 3] >> (7 - (position++ & 7))) & 1); }
 		return value;
 	};
 	const objectType = read(5);

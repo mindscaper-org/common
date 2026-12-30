@@ -25,9 +25,9 @@ export function midiFileNoteReleases(tracks: readonly Readonly<{ events: readonl
 		let device = '', port = 0;
 		for (const [order, event] of value.events.entries()) {
 			if (event.status === 255 && event.metaType === 9) device = JSON.stringify(event.data);
-			else if (event.status === 255 && event.metaType === 0x21 && event.data.length === 1) port = event.data[0]!;
+			else if (event.status === 255 && event.metaType === 0x21 && event.data.length === 1) port = event.data[0];
 			const type = event.status & 240;
-			if (type === 128 || type === 144 || type === 176 && [64, 120, 121, 123, 124, 125, 126, 127].includes(event.data[0]!)) {
+			if (type === 128 || type === 144 || type === 176 && [64, 120, 121, 123, 124, 125, 126, 127].includes(event.data[0])) {
 				messages.push({ event, track, order, destination: `${device}:${port}:${event.status & 15}` });
 			}
 		}
@@ -37,7 +37,7 @@ export function midiFileNoteReleases(tracks: readonly Readonly<{ events: readonl
 	const releases = new Map<TickMessage, NoteRelease>();
 	const pedals = new Map<string, boolean>();
 	const held = new Map<string, KeyRelease[]>();
-	const checkSustain = messages.some(({ event }) => (event.status & 240) === 176 && event.data[0] === 64 && event.data[1]! >= 64);
+	const checkSustain = messages.some(({ event }) => (event.status & 240) === 176 && event.data[0] === 64 && event.data[1] >= 64);
 	const released = new Set<string>(), unheld = new Set<string>();
 	let lastFrame = -1;
 	const assertSustainOrder = (): void => {
@@ -56,8 +56,8 @@ export function midiFileNoteReleases(tracks: readonly Readonly<{ events: readonl
 			assertSustainOrder(); released.clear(); unheld.clear(); lastFrame = at;
 		}
 		const type = event.status & 240;
-		if (type === 176 && [64, 120, 121].includes(event.data[0]!)) {
-			const sustain = event.data[0] === 64 && event.data[1]! >= 64;
+		if (type === 176 && [64, 120, 121].includes(event.data[0])) {
+			const sustain = event.data[0] === 64 && event.data[1] >= 64;
 			if (!sustain) {
 				if (released.has(destination)) unheld.add(destination);
 				for (const release of held.get(destination) ?? []) release.soundEndTick = event.tick;
@@ -67,7 +67,7 @@ export function midiFileNoteReleases(tracks: readonly Readonly<{ events: readonl
 			released.delete(destination); unheld.delete(destination);
 		}
 		const keys = active.get(destination) ?? new Map<number, KeyQueue>();
-		const pitch = event.data[0]!;
+		const pitch = event.data[0];
 		if (type === 144 && event.data[1]) {
 			const notes = keys.get(pitch) ?? { first: null, last: null, tracks: new Map<number, TrackQueue>() };
 			queueNote(notes, { event, track }); keys.set(pitch, notes); active.set(destination, keys);
@@ -88,7 +88,7 @@ export function midiFileNoteReleases(tracks: readonly Readonly<{ events: readonl
 			// Preserve each track's authored pair when several parts overlap on one key.
 			const note = takeNote(notes, track);
 			releaseAtFrame(note.event, destination);
-			releases.set(note.event, { tick: event.tick, velocity: type === 128 ? event.data[1]! : 64 });
+			releases.set(note.event, { tick: event.tick, velocity: type === 128 ? event.data[1] : 64 });
 			if (!notes.first) keys.delete(pitch);
 			if (!keys.size) active.delete(destination);
 		}

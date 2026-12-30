@@ -56,7 +56,7 @@ export async function writeLinearExportResizeV1(plan: PreparedLinearExportResize
 		const offset = pixel * 4, x = pixel % output.width, y = Math.floor(pixel / output.width);
 		if (sameSize || state.quality === 'nearest') {
 			const input = sameSize ? offset : (Math.floor(y * source.height / output.height) * source.width + Math.floor(x * source.width / output.width)) * 4;
-			writeLinearKernelPixelV1(planes.target, offset, planes.source[input]!, planes.source[input + 1]!, planes.source[input + 2]!, planes.source[input + 3]!);
+			writeLinearKernelPixelV1(planes.target, offset, planes.source[input], planes.source[input + 1], planes.source[input + 2], planes.source[input + 3]);
 		} else if (writeImageGeometryPointV1(state.mapping, x + .5, y + .5, point)) {
 			sampleLinearOutputV1(planes.source, source.width, source.height, point.x - .5, point.y - .5, false, sample);
 			const alpha = Math.fround(sample.alpha);

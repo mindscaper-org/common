@@ -79,7 +79,7 @@ function normalizedVelocity(element: XmlElement, key: string, fallback: number):
 
 function sameNotePerformance(left: readonly MidiNote[], right: readonly MidiNote[]): boolean {
 	return left.length === right.length && left.every((note, index) => {
-		const other = right[index]!;
+		const other = right[index];
 		return note.pitch === other.pitch && note.channel === other.channel && note.startFrame === other.startFrame
 			&& note.durationFrames === other.durationFrames && note.velocity === other.velocity && note.releaseVelocity === other.releaseVelocity;
 	});

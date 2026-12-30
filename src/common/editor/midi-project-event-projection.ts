@@ -37,7 +37,7 @@ export function createMidiClipEventProjection(interchange: MidiClipInterchange |
 				const programBanks = new Map<number, readonly OrderedEvent[]>();
 				const initial: OrderedEvent[] = [], visible: MidiFileEvent[] = [];
 				for (let index = 0; index < events.length; index += 1) {
-					const event = events[index]!;
+					const event = events[index];
 					if (event.frame >= start + frames) break;
 					if (event.frame >= start) visible.push(event);
 					else if (event.status === 240 || event.status === 247) initial.push({ event, index });
@@ -49,14 +49,14 @@ export function createMidiClipEventProjection(interchange: MidiClipInterchange |
 						if (routed) { initial.push(ordered); continue; }
 						// Parameter selectors and data operations form an ordered program:
 						// repeated increments and values for earlier selections cannot fold.
-						if (type === 176 && [6, 38, 96, 97, 98, 99, 100, 101, 121].includes(event.data[0]!)) {
+						if (type === 176 && [6, 38, 96, 97, 98, 99, 100, 101, 121].includes(event.data[0])) {
 							initial.push(ordered);
 							continue;
 						}
 						state.set(`${event.status}:${[160, 176].includes(type) ? event.data[0] : ''}`, ordered);
-						if (type === 176 && [0, 32].includes(event.data[0]!)) {
+						if (type === 176 && [0, 32].includes(event.data[0])) {
 							const selected = banks.get(channel) ?? new Map<number, OrderedEvent>();
-							selected.set(event.data[0]!, ordered); banks.set(channel, selected);
+							selected.set(event.data[0], ordered); banks.set(channel, selected);
 						} else if (type === 192) programBanks.set(channel, [...(banks.get(channel)?.values() ?? [])]);
 					}
 					else if (routed && event.status === 255 && [9, 0x21].includes(event.metaType ?? -1)) initial.push({ event, index });
@@ -96,12 +96,12 @@ function isReverseSetup(event: MidiFileEvent): boolean {
 }
 
 function isMidiParameterSetup(event: MidiFileEvent): boolean {
-	return (event.status & 240) === 176 && [6, 38, 96, 97, 98, 99, 100, 101].includes(event.data[0]!);
+	return (event.status & 240) === 176 && [6, 38, 96, 97, 98, 99, 100, 101].includes(event.data[0]);
 }
 
 function isMidiPatchSetup(event: MidiFileEvent): boolean {
 	return (event.status & 240) === 192
-		|| (event.status & 240) === 176 && [0, 32].includes(event.data[0]!);
+		|| (event.status & 240) === 176 && [0, 32].includes(event.data[0]);
 }
 
 function timingProjection<Value extends Readonly<{ frame: number }>>(values: readonly Value[]) {
@@ -120,7 +120,7 @@ function lowerBound(values: readonly Readonly<{ frame: number }>[], frame: numbe
 	let low = 0, high = values.length;
 	while (low < high) {
 		const middle = Math.floor((low + high) / 2);
-		if (values[middle]!.frame < frame) low = middle + 1;
+		if (values[middle].frame < frame) low = middle + 1;
 		else high = middle;
 	}
 	return low;

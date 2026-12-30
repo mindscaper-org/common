@@ -74,7 +74,7 @@ export async function readAacSourceMetadata(blob: Blob, signal?: AbortSignal): P
 		return { type: ascii(bytes, 4), start: offset + headerSize, end: offset + size };
 	};
 	const metaKeys = async (start: number, end: number): Promise<ReadonlySet<string>> => {
-		const names = new Set<string>(['scaf']);
+		const names = new Set(['scaf']);
 		for (let offset = start; offset < end;) {
 			const box = await header(offset, end);
 			if (box.type === 'keys') {

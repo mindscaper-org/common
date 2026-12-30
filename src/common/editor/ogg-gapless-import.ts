@@ -23,12 +23,12 @@ export async function inspectOggGaplessGeometry(file: Blob, codec: 'opus' | 'vor
 	signal?.throwIfAborted();
 	if (!first) return null;
 	verifyPageChecksum(first);
-	const body = first.subarray(27 + first[26]!);
+	const body = first.subarray(27 + first[26]);
 	let preSkip = 0;
 	let sampleRate = 48_000;
 	if (codec === 'opus') {
 		if (body.length < 19 || ascii(body, 0, 8) !== 'OpusHead') return null;
-		preSkip = body[10]! | (body[11]! << 8);
+		preSkip = body[10] | (body[11] << 8);
 	} else {
 		if (body.length < 30 || body[0] !== 1 || ascii(body, 1, 6) !== 'vorbis') return null;
 		sampleRate = dataViewOf(body).getUint32(12, true);
@@ -40,7 +40,7 @@ export async function inspectOggGaplessGeometry(file: Blob, codec: 'opus' | 'vor
 	const tail = new Uint8Array(await file.slice(Math.max(0, file.size - MAXIMUM_PAGE_BYTES * 2)).arrayBuffer());
 	signal?.throwIfAborted();
 	for (let offset = tail.length - 27; offset >= 0; offset -= 1) {
-		if (ascii(tail, offset, 4) !== 'OggS' || tail[offset + 4] || !(tail[offset + 5]! & 4)) continue;
+		if (ascii(tail, offset, 4) !== 'OggS' || tail[offset + 4] || !(tail[offset + 5] & 4)) continue;
 		const size = pageSize(tail, offset);
 		if (!size) continue;
 		const view = new DataView(tail.buffer, tail.byteOffset + offset, size);
@@ -75,12 +75,12 @@ async function findEarlierEndPage(file: Blob, serial: number, signal?: AbortSign
 		signal?.throwIfAborted();
 		if (count >= MAXIMUM_SCAN_PAGES) throw new RangeError('The Ogg source exceeds its bounded page inspection count.');
 		const header = new Uint8Array(await file.slice(offset, offset + 27).arrayBuffer());
-		if (header.length !== 27 || ascii(header, 0, 4) !== 'OggS' || header[4] || header[5]! & ~7) return null;
-		const laces = new Uint8Array(await file.slice(offset + 27, offset + 27 + header[26]!).arrayBuffer());
+		if (header.length !== 27 || ascii(header, 0, 4) !== 'OggS' || header[4] || header[5] & ~7) return null;
+		const laces = new Uint8Array(await file.slice(offset + 27, offset + 27 + header[26]).arrayBuffer());
 		if (laces.length !== header[26]) return null;
 		const size = 27 + laces.length + laces.reduce((sum, length) => sum + length, 0);
 		if (size > file.size - offset) return null;
-		if (header[5]! & 4 && new DataView(header.buffer).getUint32(14, true) === serial) {
+		if (header[5] & 4 && new DataView(header.buffer).getUint32(14, true) === serial) {
 			const page = new Uint8Array(await file.slice(offset, offset + size).arrayBuffer());
 			signal?.throwIfAborted();
 			return { page, endOffset: offset + size };
@@ -97,13 +97,13 @@ async function rejectChainedAudio(file: Blob, start: number, codec: 'opus' | 'vo
 		signal?.throwIfAborted();
 		if (count >= MAXIMUM_SCAN_PAGES) throw new RangeError('The Ogg source exceeds its bounded page inspection count.');
 		const header = new Uint8Array(await file.slice(offset, offset + 27).arrayBuffer());
-		if (header.length !== 27 || ascii(header, 0, 4) !== 'OggS' || header[4] || header[5]! & ~7) return;
-		const laces = new Uint8Array(await file.slice(offset + 27, offset + 27 + header[26]!).arrayBuffer());
+		if (header.length !== 27 || ascii(header, 0, 4) !== 'OggS' || header[4] || header[5] & ~7) return;
+		const laces = new Uint8Array(await file.slice(offset + 27, offset + 27 + header[26]).arrayBuffer());
 		if (laces.length !== header[26]) return;
 		const bodyBytes = laces.reduce((sum, length) => sum + length, 0);
 		const size = 27 + laces.length + bodyBytes;
 		if (size > file.size - offset) return;
-		if ((header[5]! & 3) === 2 && bodyBytes >= 8) {
+		if ((header[5] & 3) === 2 && bodyBytes >= 8) {
 			const body = new Uint8Array(await file.slice(offset + 27 + laces.length, offset + 35 + laces.length).arrayBuffer());
 			const opus = ascii(body, 0, 8) === 'OpusHead';
 			if (opus || body[0] === 1 && ascii(body, 1, 6) === 'vorbis') {
@@ -124,10 +124,10 @@ export async function findAudioIdentificationPage(file: Blob, codec: 'opus' | 'v
 	// streams may precede the primary audio; their serial and granules do not own it.
 	for (let offset = 0; offset < Math.min(file.size, 1024 * 1024);) {
 		const page = new Uint8Array(await file.slice(offset, offset + MAXIMUM_PAGE_BYTES).arrayBuffer());
-		if (page.length < 27 || ascii(page, 0, 4) !== 'OggS' || page[4] || (page[5]! & 3) !== 2) return null;
+		if (page.length < 27 || ascii(page, 0, 4) !== 'OggS' || page[4] || (page[5] & 3) !== 2) return null;
 		const size = pageSize(page, 0);
 		if (!size) return null;
-		const body = page.subarray(27 + page[26]!, size);
+		const body = page.subarray(27 + page[26], size);
 		if (codec === 'opus' ? ascii(body, 0, 8) === 'OpusHead' : body[0] === 1 && ascii(body, 1, 6) === 'vorbis') {
 			return page.slice(0, size);
 		}
@@ -137,17 +137,17 @@ export async function findAudioIdentificationPage(file: Blob, codec: 'opus' | 'v
 }
 
 function pageSize(bytes: Uint8Array, offset: number): number {
-	const segments = bytes[offset + 26]!;
+	const segments = bytes[offset + 26];
 	if (offset + 27 + segments > bytes.length) return 0;
 	let size = 27 + segments;
-	for (let index = 0; index < segments; index += 1) size += bytes[offset + 27 + index]!;
+	for (let index = 0; index < segments; index += 1) size += bytes[offset + 27 + index];
 	return offset + size <= bytes.length ? size : 0;
 }
 
 function verifyPageChecksum(page: Uint8Array): void {
 	let checksum = 0;
 	for (let index = 0; index < page.length; index += 1) {
-		checksum ^= (index >= 22 && index < 26 ? 0 : page[index]!) << 24;
+		checksum ^= (index >= 22 && index < 26 ? 0 : page[index]) << 24;
 		for (let bit = 0; bit < 8; bit += 1) checksum = (checksum << 1) ^ (checksum & 0x8000_0000 ? 0x04c1_1db7 : 0);
 	}
 	if ((checksum >>> 0) !== dataViewOf(page).getUint32(22, true)) {

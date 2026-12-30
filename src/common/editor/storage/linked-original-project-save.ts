@@ -69,8 +69,8 @@ function frozenReferenceUnion(
 	let leftIndex = 0;
 	let rightIndex = 0;
 	while (leftIndex < left.length && rightIndex < right.length) {
-		const first = left[leftIndex]!;
-		const second = right[rightIndex]!;
+		const first = left[leftIndex];
+		const second = right[rightIndex];
 		const order = compareCodeUnits(first.kind, second.kind) || compareCodeUnits(first.sourceId, second.sourceId);
 		if (order < 0) {
 			merged.push(first);
@@ -81,7 +81,7 @@ function frozenReferenceUnion(
 			if (order === 0) leftIndex++;
 		}
 	}
-	while (leftIndex < left.length) merged.push(left[leftIndex++]!);
-	while (rightIndex < right.length) merged.push(right[rightIndex++]!);
+	while (leftIndex < left.length) merged.push(left[leftIndex++]);
+	while (rightIndex < right.length) merged.push(right[rightIndex++]);
 	return Object.freeze(merged);
 }

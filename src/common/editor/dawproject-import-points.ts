@@ -38,7 +38,7 @@ export function readDawprojectAutomationPoints(element: XmlElement, options: Rea
 		if (!options.beatTimebase || point.interpolation !== 'linear' || !next || next.time <= point.time
 			|| !Number.isFinite(point.value) || !Number.isFinite(next.value)) continue;
 		while (tempoIndex < tempoChanges.length) {
-			const beat = tempoChanges[tempoIndex]!;
+			const beat = tempoChanges[tempoIndex];
 			const time = beat - options.originBeat;
 			if (time >= next.time) break;
 			tempoIndex++;

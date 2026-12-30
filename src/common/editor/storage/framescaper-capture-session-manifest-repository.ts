@@ -203,7 +203,7 @@ function assertForwardTransition(
 	assertRecoveryDecisionForward(expected, next);
 	expected.streams.forEach((stream, index) => assertStreamForward(
 		stream,
-		next.streams[index]!,
+		next.streams[index],
 		expected.state === 'capturing',
 	));
 }
@@ -306,11 +306,11 @@ function assertStreamForward(
 		throw new Error('A sealed acknowledged prefix cannot change.');
 	}
 	for (let index = 0; index < expectedPrefix.length; index += 1) {
-		if (nextPrefix[index]! < expectedPrefix[index]!) {
+		if (nextPrefix[index] < expectedPrefix[index]) {
 			throw new Error('A Framescaper capture acknowledged prefix cannot move backward.');
 		}
 	}
-	const deltas = nextPrefix.map((value, index) => value - expectedPrefix[index]!);
+	const deltas = nextPrefix.map((value, index) => value - expectedPrefix[index]);
 	if (deltas.some((value) => value > 0) && !deltas.every((value) => value > 0)) {
 		throw new Error('Framescaper capture acknowledged-prefix geometry changed inconsistently.');
 	}

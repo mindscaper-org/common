@@ -21,10 +21,10 @@ export function createTakeCycleLivePassReader(repository: Repository,
 		const byMedia = new Map<string, { source: TakeCycleCaptureDraft['sources'][number]; spans: number[]; start: number; end: number }>();
 		let firstSpan = 0;
 		for (const [index, pass] of plan.passes.entries()) {
-			while (firstSpan < draft.lane.captureSpans.length && draft.lane.captureSpans[firstSpan]!.endSample <= pass.captureStartSample) firstSpan++;
+			while (firstSpan < draft.lane.captureSpans.length && draft.lane.captureSpans[firstSpan].endSample <= pass.captureStartSample) firstSpan++;
 			const spans: number[] = [];
-			for (let span = firstSpan; span < draft.lane.captureSpans.length && draft.lane.captureSpans[span]!.startSample < pass.captureEndSample; span++) spans.push(span);
-			const mediaId = draft.lane.publications[index]!.mediaId, source = sourceById.get(mediaId);
+			for (let span = firstSpan; span < draft.lane.captureSpans.length && draft.lane.captureSpans[span].startSample < pass.captureEndSample; span++) spans.push(span);
+			const mediaId = draft.lane.publications[index].mediaId, source = sourceById.get(mediaId);
 			if (source && !byMedia.has(mediaId)) byMedia.set(mediaId, { source, spans, start: pass.captureStartSample, end: pass.captureEndSample });
 		}
 		return { draft, session, byMedia };
@@ -45,13 +45,13 @@ export function createTakeCycleLivePassReader(repository: Repository,
 		let buffered = 0, written = 0;
 		for (const index of pass.spans) {
 			throwIfAborted(signal);
-			const span = draft.lane.captureSpans[index]!, chunk = await session.chunk(index);
+			const span = draft.lane.captureSpans[index], chunk = await session.chunk(index);
 			throwIfAborted(signal);
 			let offset = Math.max(span.startSample, pass.start) - span.startSample;
 			let remaining = Math.min(span.endSample, pass.end) - Math.max(span.startSample, pass.start);
 			while (remaining > 0) {
 				const count = Math.min(remaining, source.chunkFrames - buffered);
-				for (let channel = 0; channel < source.channelCount; channel++) buffers[channel]!.set(chunk.channels[channel]!.subarray(offset, offset + count), buffered);
+				for (let channel = 0; channel < source.channelCount; channel++) buffers[channel].set(chunk.channels[channel].subarray(offset, offset + count), buffered);
 				buffered += count; written += count; offset += count; remaining -= count;
 				if (buffered === source.chunkFrames) { yield Object.freeze(buffers.map(channel => channel.slice())); buffered = 0; }
 			}

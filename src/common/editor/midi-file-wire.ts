@@ -24,7 +24,7 @@ export function readMidiWire(bytes: Uint8Array) {
 export function mergeMidiSessionTracks(tracks: readonly TickTrack[]): readonly TickTrack[] {
 	if (tracks.length < 2) return tracks;
 	const events = tracks.flatMap(track => track.events.filter(event => event.status !== 255)).sort((a, b) => a.tick - b.tick);
-	return [{ ...tracks[0]!, events, endTick: Math.max(...tracks.map(track => track.endTick)) }];
+	return [{ ...tracks[0], events, endTick: Math.max(...tracks.map(track => track.endTick)) }];
 }
 
 function readTrack(source: readonly MidiEvent[], index: number): TickTrack {
@@ -37,7 +37,7 @@ function readTrack(source: readonly MidiEvent[], index: number): TickTrack {
 		tick = midiFileInteger(tick + message.deltaTime, 0, Number.MAX_SAFE_INTEGER, 'event tick');
 		const event = readEvent(message, tick);
 		if (event.status < 240) textChannel = null;
-		if (event.metaType === 32 && event.data.length === 1 && event.data[0]! <= 15) textChannel = event.data[0]!;
+		if (event.metaType === 32 && event.data.length === 1 && event.data[0] <= 15) textChannel = event.data[0];
 		if (event.metaType === 47) {
 			if (event.data.length) throw new RangeError('Invalid MIDI end-of-track event.');
 			break;
@@ -74,13 +74,13 @@ export function midiWireEvent(event: MidiPortTickEvent, deltaTime: number): Midi
 	if (status === 247) return { type: 'endSysEx', deltaTime, data };
 	const channelEvent = { channel: status & 15, deltaTime };
 	switch (status & 240) {
-		case 128: return { type: 'noteOff', ...channelEvent, noteNumber: data[0]!, velocity: data[1]! };
-		case 144: return { type: 'noteOn', ...channelEvent, noteNumber: data[0]!, velocity: data[1]! };
-		case 160: return { type: 'noteAftertouch', ...channelEvent, noteNumber: data[0]!, amount: data[1]! };
-		case 176: return { type: 'controller', ...channelEvent, controllerType: data[0]!, value: data[1]! };
-		case 192: return { type: 'programChange', ...channelEvent, programNumber: data[0]! };
-		case 208: return { type: 'channelAftertouch', ...channelEvent, amount: data[0]! };
-		case 224: return { type: 'pitchBend', ...channelEvent, value: data[0]! + data[1]! * 128 - 8192 };
+		case 128: return { type: 'noteOff', ...channelEvent, noteNumber: data[0], velocity: data[1] };
+		case 144: return { type: 'noteOn', ...channelEvent, noteNumber: data[0], velocity: data[1] };
+		case 160: return { type: 'noteAftertouch', ...channelEvent, noteNumber: data[0], amount: data[1] };
+		case 176: return { type: 'controller', ...channelEvent, controllerType: data[0], value: data[1] };
+		case 192: return { type: 'programChange', ...channelEvent, programNumber: data[0] };
+		case 208: return { type: 'channelAftertouch', ...channelEvent, amount: data[0] };
+		case 224: return { type: 'pitchBend', ...channelEvent, value: data[0] + data[1] * 128 - 8192 };
 		default: throw new RangeError('Unsupported MIDI event.');
 	}
 }

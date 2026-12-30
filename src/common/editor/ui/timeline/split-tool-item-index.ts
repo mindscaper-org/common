@@ -51,6 +51,6 @@ export function splitToolItemBoundaries(clips: readonly Clip[], tracks: readonly
 export function adjacentSplitToolBoundaries(boundaries: readonly number[], frame: number): readonly number[] {
 	if (!sortedBoundaries.has(boundaries)) return boundaries;
 	let low = 0, high = boundaries.length;
-	while (low < high) { const middle = (low + high) >>> 1; if (boundaries[middle]! < frame) low = middle + 1; else high = middle; }
+	while (low < high) { const middle = (low + high) >>> 1; if (boundaries[middle] < frame) low = middle + 1; else high = middle; }
 	return boundaries.slice(Math.max(0, low - 1), low + 1);
 }

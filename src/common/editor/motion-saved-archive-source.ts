@@ -62,7 +62,7 @@ function assetStream(entry: ScapeArchiveEntry, asset: MotionAsset, signals: read
 	signal.addEventListener('abort', abort, { once: true });
 	const settled = (async () => {
 		try {
-			await entry.getData!(new WritableStream<Uint8Array>({ async write(chunk) {
+			await entry.getData!(new WritableStream({ async write(chunk) {
 				throwIfScapeAborted(signal); if (!(chunk instanceof Uint8Array) || chunk.length > asset.byteLength - bytes) throw new Error('Saved Motion asset exceeds its declared byte length.');
 				for (let offset = 0; offset < chunk.length; offset += MOTION_SAVED_FILE_CHUNK_BYTES) {
 					throwIfScapeAborted(signal); const part = chunk.slice(offset, offset + MOTION_SAVED_FILE_CHUNK_BYTES); digest.update(part); bytes += part.length; await writer.write(part);

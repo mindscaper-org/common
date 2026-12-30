@@ -145,7 +145,7 @@ export function selectFrequencyWaveformLevel(
 ): FrequencyWaveformLevel {
 	if (!levels.length) throw new RangeError('The frequency waveform pyramid must contain a level.');
 	const target = Math.max(1, Number(sourceFramesPerPixel) || 1);
-	let selected = levels[0]!;
+	let selected = levels[0];
 	for (const level of levels) {
 		if (level.blockSize > target) break;
 		selected = level;
@@ -175,8 +175,8 @@ export function frequencyWaveformCentroidColor(
 	));
 	const left = Math.min(FREESOUND_WAVEFORM_COLORS.length - 2, Math.floor(position));
 	const amount = position - left;
-	const color = FREESOUND_WAVEFORM_COLORS[left]!;
-	const next = FREESOUND_WAVEFORM_COLORS[left + 1]!;
+	const color = FREESOUND_WAVEFORM_COLORS[left];
+	const next = FREESOUND_WAVEFORM_COLORS[left + 1];
 	return `rgb(${interpolate(color[0], next[0], amount)}, ${interpolate(color[1], next[1], amount)}, ${interpolate(color[2], next[2], amount)})`;
 }
 
@@ -203,8 +203,8 @@ export function validateFrequencyWaveformAnalysis(value: unknown): FrequencyWave
 	}
 	analysis.levels.forEach((level, index) => validateLevel(
 		level,
-		expectedSizes[index]!,
-		Math.ceil(frameCount / expectedSizes[index]!),
+		expectedSizes[index],
+		Math.ceil(frameCount / expectedSizes[index]),
 		visualChannelCount,
 	));
 	if (analysis.sampleRate !== sampleRate || analysis.channelCount !== channelCount

@@ -25,9 +25,9 @@ export async function hasStoredBinaryPathReference(port: StorageRepositoryPort, 
 	}
 	return transact(database, [...stores, MEDIA_ASSET_STAGING_STORE_NAME], 'readonly', async (records) => {
 		for (const store of stores) {
-			if (await request(records[store]!.index(BINARY_PATH_REFERENCE_INDEX_NAME).openKeyCursor(path))) return true;
+			if (await request(records[store].index(BINARY_PATH_REFERENCE_INDEX_NAME).openKeyCursor(path))) return true;
 		}
-		const staging = records[MEDIA_ASSET_STAGING_STORE_NAME]!;
+		const staging = records[MEDIA_ASSET_STAGING_STORE_NAME];
 		const index = staging.index(MEDIA_ASSET_STAGING_PATH_INDEX_NAME);
 		const cursor = await request(index.openKeyCursor(path));
 		return Boolean(cursor && (cursor.primaryKey !== exceptLease || await request(index.count(path)) > 1));

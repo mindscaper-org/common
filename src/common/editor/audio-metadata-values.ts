@@ -28,11 +28,11 @@ export function audioMetadataComments(metadata: Readonly<Record<string, string>>
 		const normalized = key.toLowerCase().replace(/[^a-z0-9]/gu, '');
 		const priority = CANONICAL_KEYS.has(key) ? 1 : 0;
 		if (normalized === 'id3artwork') continue;
-		const name = Object.hasOwn(COMMENT_NAMES, normalized) ? COMMENT_NAMES[normalized]! : key.toUpperCase();
+		const name = Object.hasOwn(COMMENT_NAMES, normalized) ? COMMENT_NAMES[normalized] : key.toUpperCase();
 		if (normalized === 'year' && hasDate) continue;
 		if (name === 'TRACKNUMBER' || name === 'DISCNUMBER') {
 			const pair = /^(\d+)\/(\d+)$/u.exec(value);
-			if (pair) { setValue(name, pair[1]!, priority); setValue(name === 'TRACKNUMBER' ? 'TRACKTOTAL' : 'DISCTOTAL', pair[2]!, priority); continue; }
+			if (pair) { setValue(name, pair[1], priority); setValue(name === 'TRACKNUMBER' ? 'TRACKTOTAL' : 'DISCTOTAL', pair[2], priority); continue; }
 		}
 		setValue(name, value, priority);
 	}
@@ -117,20 +117,20 @@ function pictureDimensions(bytes: Uint8Array, mime: string): Readonly<{ width: n
 		// Indexed pixels reference an RGB palette with eight-bit color samples;
 		// their packed index width is not the PICTURE color depth (RFC9639 §8.8).
 		return { width: view.getUint32(16), height: view.getUint32(20),
-			depth: indexed ? 24 : bytes[24]! * (channels[bytes[25]!] ?? 1), colors };
+			depth: indexed ? 24 : bytes[24] * (channels[bytes[25]] ?? 1), colors };
 	}
 	if (mime === 'image/jpeg') {
 		for (let offset = 2; offset + 4 < bytes.length;) {
 			if (bytes[offset++] !== 255) break;
 			while (bytes[offset] === 255) offset++;
-			const marker = bytes[offset++]!;
+			const marker = bytes[offset++];
 			if (marker === 217 || marker === 218) break;
 			if (marker === 0 || marker === 1 || marker >= 208 && marker <= 215) continue;
 			if (offset + 2 > bytes.length) break;
 			const length = view.getUint16(offset);
 			if (length < 2 || offset + length > bytes.length) break;
 			if ([192, 193, 194, 195, 197, 198, 199, 201, 202, 203, 205, 206, 207].includes(marker) && length >= 8) {
-				return { width: view.getUint16(offset + 5), height: view.getUint16(offset + 3), depth: bytes[offset + 2]! * bytes[offset + 7]!, colors: 0 };
+				return { width: view.getUint16(offset + 5), height: view.getUint16(offset + 3), depth: bytes[offset + 2] * bytes[offset + 7], colors: 0 };
 			}
 			offset += length;
 		}

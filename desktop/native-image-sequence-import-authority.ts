@@ -270,7 +270,7 @@ export class FramescaperNativeImageSequenceImportAuthority {
 		))) throw new Error('The image-sequence asset already has a pending data-plane transfer.');
 		let resolve!: (value: unknown) => void;
 		let reject!: (error: unknown) => void;
-		const completion = new Promise<unknown>((resolveValue, rejectValue) => {
+		const completion = new Promise((resolveValue, rejectValue) => {
 			resolve = resolveValue; reject = rejectValue;
 		});
 		void completion.catch(() => undefined);

@@ -39,7 +39,7 @@ export function captureLinearKernelPlanesV1(sourceDescriptor: LinearKernelDescri
 	if (sourcePlan.buffer === targetPlan.buffer) throw new TypeError('Linear kernel input and output require separate immutable planes.');
 	const source = new NativeFloat(sourcePlan.buffer), target = new NativeFloat(targetPlan.buffer);
 	for (let index = 0; index < source.length; index++) {
-		const sample = source[index]!;
+		const sample = source[index];
 		if (!Number.isFinite(sample) || (index % 4 === 3 && (sample < 0 || sample > 1))) throw new RangeError('Linear kernel source requires finite RGB and unit straight alpha.');
 	}
 	const check = () => { sourcePlan.check(); targetPlan.check(); };

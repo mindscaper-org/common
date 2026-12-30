@@ -337,7 +337,7 @@ function authenticatedModel(
 		}
 		return value;
 	}).sort();
-	if (artifactSha256s.some((digest, index) => index > 0 && digest === artifactSha256s[index - 1]!)) {
+	if (artifactSha256s.some((digest, index) => index > 0 && digest === artifactSha256s[index - 1])) {
 		throw new Error(`${label} model artifact digests must be unique.`);
 	}
 	return Object.freeze({ modelId: model.modelId, artifactSha256s: Object.freeze(artifactSha256s) });

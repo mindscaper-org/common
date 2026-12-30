@@ -63,7 +63,7 @@ function mediaFile(root: AeFolder, item: MotionAeImportFootage): AeFile {
 }
 function verifyMedia(root: AeFolder, items: readonly MotionAeImportFootage[]): void {
 	for (let index = 0; index < items.length; index++) {
-		const item = items[index]!, file = mediaFile(root, item); if (item.sha256 === null) continue;
+		const item = items[index], file = mediaFile(root, item); if (item.sha256 === null) continue;
 		file.encoding = 'BINARY'; if (!file.open('r')) throw new Error(`Cannot read retained media: ${item.name}`);
 		const digest = createMotionAeHostSha256(); let read = 0;
 		try {
@@ -82,18 +82,18 @@ function applyExpression(target: AeProperty, source: string | null, probeTime: n
 }
 function applyProperty(target: AeProperty, property: MotionAeImportNumeric, probeTime: number): void {
 	if (target.numKeys !== 0) throw new Error('New AE layer unexpectedly contains authored keys.');
-	const value = (input: readonly number[]) => input.length === 1 ? input[0]! : input;
+	const value = (input: readonly number[]) => input.length === 1 ? input[0] : input;
 	if (!property.keys.length) { target.setValue(value(property.value)); applyExpression(target, property.expression, probeTime); return; }
-	for (let index = 0; index < property.keys.length; index++) { const key = property.keys[index]!; target.setValueAtTime(key.time, value(key.value)); }
+	for (let index = 0; index < property.keys.length; index++) { const key = property.keys[index]; target.setValueAtTime(key.time, value(key.value)); }
 	const interpolation = (mode: string) => mode === 'hold' ? KeyframeInterpolationType.HOLD : mode === 'linear' ? KeyframeInterpolationType.LINEAR : KeyframeInterpolationType.BEZIER;
 	for (let index = 0; index < property.keys.length; index++) {
-		const key = property.keys[index]!, position = index + 1;
+		const key = property.keys[index], position = index + 1;
 		target.setInterpolationTypeAtKey(position, interpolation(key.inInterpolation), interpolation(key.outInterpolation));
 		if (key.inInterpolation === 'bezier' || key.outInterpolation === 'bezier') {
 			target.setTemporalAutoBezierAtKey(position, false); target.setTemporalContinuousAtKey(position, false);
 			const incoming: unknown[] = [], outgoing: unknown[] = [];
-			for (let component = 0; component < key.inEase.length; component++) incoming.push(new KeyframeEase(key.inEase[component]!.speed, key.inEase[component]!.influence));
-			for (let component = 0; component < key.outEase.length; component++) outgoing.push(new KeyframeEase(key.outEase[component]!.speed, key.outEase[component]!.influence));
+			for (let component = 0; component < key.inEase.length; component++) incoming.push(new KeyframeEase(key.inEase[component].speed, key.inEase[component].influence));
+			for (let component = 0; component < key.outEase.length; component++) outgoing.push(new KeyframeEase(key.outEase[component].speed, key.outEase[component].influence));
 			target.setTemporalEaseAtKey(position, incoming, outgoing);
 		}
 		if (property.spatial) {
@@ -101,17 +101,17 @@ function applyProperty(target: AeProperty, property: MotionAeImportNumeric, prob
 			target.setSpatialTangentsAtKey(position, key.inSpatialTangent!, key.outSpatialTangent!);
 		}
 	}
-	if (property.spatial) for (let index = 1; index < property.keys.length - 1; index++) target.setRovingAtKey(index + 1, property.keys[index]!.roving);
+	if (property.spatial) for (let index = 1; index < property.keys.length - 1; index++) target.setRovingAtKey(index + 1, property.keys[index].roving);
 	applyExpression(target, property.expression, probeTime);
 }
 function verifySceneValue(target: AeProperty, property: MotionAeImportNumeric): void {
 	const verify = (value: unknown, expected: readonly number[]) => {
 		const actual = typeof value === 'number' ? [value] : Object.prototype.toString.call(value) === '[object Array]' ? value as readonly unknown[] : [];
 		if (actual.length !== expected.length) throw new Error('AE changed a scene property dimension.');
-		for (let axis = 0; axis < expected.length; axis++) if (typeof actual[axis] !== 'number' || !isFinite(actual[axis] as number) || Math.abs((actual[axis] as number) - expected[axis]!) > Math.max(1, Math.abs(expected[axis]!)) * 1e-6) throw new Error('AE clamped or changed a reviewed scene value.');
+		for (let axis = 0; axis < expected.length; axis++) if (typeof actual[axis] !== 'number' || !isFinite(actual[axis] as number) || Math.abs((actual[axis] as number) - expected[axis]) > Math.max(1, Math.abs(expected[axis])) * 1e-6) throw new Error('AE clamped or changed a reviewed scene value.');
 	};
 	if (!property.keys.length) verify(target.value, property.value);
-	else { if (target.numKeys !== property.keys.length) throw new Error('AE changed the scene key count.'); for (let index = 0; index < property.keys.length; index++) verify(target.keyValue(index + 1), property.keys[index]!.value); }
+	else { if (target.numKeys !== property.keys.length) throw new Error('AE changed the scene key count.'); for (let index = 0; index < property.keys.length; index++) verify(target.keyValue(index + 1), property.keys[index].value); }
 }
 function beginImport(project: AeProject, root: AeFolder, plan: MotionAeImportPlan, shapeProfile: MotionAeShapeProfile | null): MotionAeImportTransaction {
 	app.beginUndoGroup('Import Motionscaper exchange'); let folder: AeItem;
@@ -127,7 +127,7 @@ function beginImport(project: AeProject, root: AeFolder, plan: MotionAeImportPla
 			comp.displayStartTime = item.displayStartTime; comp.bgColor = item.background; comps[item.id] = comp; items[item.id] = comp;
 		},
 		layer: (comp, item) => {
-			const target = comps[comp.id]!, layer = item.scene ? item.scene.kind === 'camera' ? target.layers.addCamera(item.name, [comp.width / 2, comp.height / 2]) : target.layers.addLight(item.name, [comp.width / 2, comp.height / 2]) : item.shapes ? target.layers.addShape() : item.text ? target.layers.addBoxText(item.text.layout.size, item.text.text) : item.kind === 'null' ? target.layers.addNull(comp.duration) : target.layers.add(items[item.sourceId!]!);
+			const target = comps[comp.id], layer = item.scene ? item.scene.kind === 'camera' ? target.layers.addCamera(item.name, [comp.width / 2, comp.height / 2]) : target.layers.addLight(item.name, [comp.width / 2, comp.height / 2]) : item.shapes ? target.layers.addShape() : item.text ? target.layers.addBoxText(item.text.layout.size, item.text.text) : item.kind === 'null' ? target.layers.addNull(comp.duration) : target.layers.add(items[item.sourceId!]);
 			layers[item.id] = layer; layer.name = item.name;
 			if (item.scene) {
 				layer.autoOrient = AutoOrientType.NO_AUTO_ORIENT; if (layer.autoOrient !== AutoOrientType.NO_AUTO_ORIENT) throw new Error('AE did not apply the reviewed scene orientation.');
@@ -147,52 +147,52 @@ function beginImport(project: AeProject, root: AeFolder, plan: MotionAeImportPla
 			layer.stretch = item.stretch; layer.startTime = item.startTime;
 			layer.inPoint = item.inPoint; layer.outPoint = item.outPoint; layer.enabled = item.enabled; if (plan.muteAudio && !item.scene) layer.audioEnabled = false;
 		},
-		parent: (item) => { layers[item.id]!.setParentWithJump(layers[item.parentId!]!); },
+		parent: (item) => { layers[item.id].setParentWithJump(layers[item.parentId!]); },
 		properties: (item) => {
-			if (item.gaussian?.length) { if (!plan.gaussianProfile) throw new Error('Reviewed Gaussian profile is missing.'); applyMotionAeInstalledGaussian(layers[item.id]!, item.gaussian, plan.gaussianProfile); }
+			if (item.gaussian?.length) { if (!plan.gaussianProfile) throw new Error('Reviewed Gaussian profile is missing.'); applyMotionAeInstalledGaussian(layers[item.id], item.gaussian, plan.gaussianProfile); }
 			if (item.shapes) {
 				if (!shapeProfile) throw new Error('Choose a reviewed shape profile before creating editable shapes.');
-				applyMotionAeHostShapes(layers[item.id]!.property('ADBE Root Vectors Group'), item.shapes, shapeProfile, { hold: KeyframeInterpolationType.HOLD, linear: KeyframeInterpolationType.LINEAR, shape: (input) => {
+				applyMotionAeHostShapes(layers[item.id].property('ADBE Root Vectors Group'), item.shapes, shapeProfile, { hold: KeyframeInterpolationType.HOLD, linear: KeyframeInterpolationType.LINEAR, shape: (input) => {
 					const shape = new Shape(); shape.closed = input.closed; shape.vertices = input.vertices; shape.inTangents = input.inTangents; shape.outTangents = input.outTangents; return shape;
 				} });
 			}
-			if (item.text) applyMotionAeInstalledText(layers[item.id]!.property('ADBE Text Properties').property('ADBE Text Document'), item.text);
+			if (item.text) applyMotionAeInstalledText(layers[item.id].property('ADBE Text Properties').property('ADBE Text Document'), item.text);
 			if (item.matte) {
-				const target = layers[item.id]!, source = layers[item.matte.layerId]!;
+				const target = layers[item.id], source = layers[item.matte.layerId];
 				if (!target.setTrackMatte) throw new Error('This AE host does not provide setTrackMatte. Use AE 23 or newer or render the original composition.');
 				const type = item.matte.type === 'alpha' ? TrackMatteType.ALPHA : item.matte.type === 'alpha-inverted' ? TrackMatteType.ALPHA_INVERTED : item.matte.type === 'luma' ? TrackMatteType.LUMA : TrackMatteType.LUMA_INVERTED;
 				target.setTrackMatte(source, type);
 			}
-			const transform = layers[item.id]!.property('ADBE Transform Group');
-			for (let index = 0; index < item.properties.length; index++) { const property = item.properties[index]!; applyProperty(transform.property(property.matchName), property, item.inPoint); }
+			const transform = layers[item.id].property('ADBE Transform Group');
+			for (let index = 0; index < item.properties.length; index++) { const property = item.properties[index]; applyProperty(transform.property(property.matchName), property, item.inPoint); }
 			if (item.scene) {
-				const group = layers[item.id]!.property(item.scene.kind === 'camera' ? 'ADBE Camera Options Group' : 'ADBE Light Options Group');
-				for (let index = 0; index < item.scene.properties.length; index++) { const property = item.scene.properties[index]!, target = group.property(property.matchName); applyProperty(target, property, item.inPoint); verifySceneValue(target, property); }
-				for (let index = 0; index < item.properties.length; index++) { const property = item.properties[index]!; verifySceneValue(transform.property(property.matchName), property); }
+				const group = layers[item.id].property(item.scene.kind === 'camera' ? 'ADBE Camera Options Group' : 'ADBE Light Options Group');
+				for (let index = 0; index < item.scene.properties.length; index++) { const property = item.scene.properties[index], target = group.property(property.matchName); applyProperty(target, property, item.inPoint); verifySceneValue(target, property); }
+				for (let index = 0; index < item.properties.length; index++) { const property = item.properties[index]; verifySceneValue(transform.property(property.matchName), property); }
 			}
 			for (let index = 0; index < item.masks.length; index++) {
-				const mask = item.masks[index]!, target = layers[item.id]!.property('ADBE Mask Parade').addProperty('ADBE Mask Atom');
+				const mask = item.masks[index], target = layers[item.id].property('ADBE Mask Parade').addProperty('ADBE Mask Atom');
 				target.name = mask.name; target.maskMode = MaskMode[mask.metadata.mode.toUpperCase()]; target.inverted = mask.metadata.inverted; target.rotoBezier = false;
 				target.maskFeatherFalloff = mask.metadata.featherFalloff === 'linear' ? MaskFeatherFalloff.FFO_LINEAR : MaskFeatherFalloff.FFO_SMOOTH;
 				target.maskMotionBlur = mask.metadata.motionBlur === 'off' ? MaskMotionBlur.OFF : MaskMotionBlur.SAME_AS_LAYER;
 				const path = target.property('ADBE Mask Shape'), value = (input: MotionAeShape) => { const shape = new Shape(); shape.closed = input.closed; shape.vertices = input.vertices; shape.inTangents = input.inTangents; shape.outTangents = input.outTangents; return shape; };
 				if (path.numKeys !== 0) throw new Error('New AE mask unexpectedly has authored keys.');
 				if (!mask.path.keys.length) path.setValue(value(mask.path.value));
-				for (let key = 0; key < mask.path.keys.length; key++) path.setValueAtTime(mask.path.keys[key]!.time, value(mask.path.keys[key]!.value));
-				for (let key = 0; key < mask.path.keys.length; key++) path.setInterpolationTypeAtKey(key + 1, mask.path.keys[key]!.inInterpolation === 'hold' ? KeyframeInterpolationType.HOLD : KeyframeInterpolationType.LINEAR, mask.path.keys[key]!.outInterpolation === 'hold' ? KeyframeInterpolationType.HOLD : KeyframeInterpolationType.LINEAR);
+				for (let key = 0; key < mask.path.keys.length; key++) path.setValueAtTime(mask.path.keys[key].time, value(mask.path.keys[key].value));
+				for (let key = 0; key < mask.path.keys.length; key++) path.setInterpolationTypeAtKey(key + 1, mask.path.keys[key].inInterpolation === 'hold' ? KeyframeInterpolationType.HOLD : KeyframeInterpolationType.LINEAR, mask.path.keys[key].outInterpolation === 'hold' ? KeyframeInterpolationType.HOLD : KeyframeInterpolationType.LINEAR);
 				applyProperty(target.property('ADBE Mask Opacity'), mask.opacity, item.inPoint); target.property('ADBE Mask Feather').setValue([0, 0]); target.property('ADBE Mask Offset').setValue(0);
 			}
 		},
 		finish: () => {
 			// Host matte assignment can change source switches. Restore the explicit exchange visibility after all bindings.
-			for (let comp = 0; comp < plan.compositions.length; comp++) for (let index = 0; index < plan.compositions[comp]!.layers.length; index++) {
-				const item = plan.compositions[comp]!.layers[index]!; layers[item.id]!.enabled = item.enabled;
+			for (let comp = 0; comp < plan.compositions.length; comp++) for (let index = 0; index < plan.compositions[comp].layers.length; index++) {
+				const item = plan.compositions[comp].layers[index]; layers[item.id].enabled = item.enabled;
 			}
 			app.endUndoGroup(); ended = true;
 		},
 		rollback: () => {
 			const failures: string[] = [];
-			for (let index = created.length - 1; index >= 0; index--) try { created[index]!.remove(); } catch (error) { failures.push(String(error)); }
+			for (let index = created.length - 1; index >= 0; index--) try { created[index].remove(); } catch (error) { failures.push(String(error)); }
 			if (!ended) { try { app.endUndoGroup(); } catch (error) { failures.push(String(error)); } ended = true; }
 			if (failures.length) throw new Error(`Created-object cleanup failed: ${failures.join('; ')}`);
 		},
@@ -207,14 +207,14 @@ export function runMotionAeInstalledImport(): void {
 		file.encoding = 'UTF-8'; if (!file.open('r')) throw new Error('Cannot read the exchange manifest.'); let json: string;
 		try { json = file.read(); } catch (error) { closeOnError(file, error); } if (!file.close()) throw new Error('Cannot close exchange manifest.');
 		const plan = prepareMotionAeHostImport(json); let needsShapes = false, hasExpressions = false, needsGaussian = false;
-		for (let comp = 0; comp < plan.compositions.length; comp++) for (let index = 0; index < plan.compositions[comp]!.layers.length; index++) {
-			const layer = plan.compositions[comp]!.layers[index]!; if (layer.gaussian?.length) needsGaussian = true;
+		for (let comp = 0; comp < plan.compositions.length; comp++) for (let index = 0; index < plan.compositions[comp].layers.length; index++) {
+			const layer = plan.compositions[comp].layers[index]; if (layer.gaussian?.length) needsGaussian = true;
 			if (layer.blendMode !== 'normal' && (typeof BlendingMode === 'undefined' || BlendingMode[layer.blendMode.toUpperCase()] === undefined)) throw new Error('This AE host lacks the admitted named blend enum. Use the complete rendered fallback.');
-			for (let property = 0; property < layer.properties.length; property++) if (layer.properties[property]!.expression !== null) hasExpressions = true;
-			for (let mask = 0; mask < layer.masks.length; mask++) if (layer.masks[mask]!.opacity.expression !== null) hasExpressions = true;
-			if (plan.compositions[comp]!.layers[index]!.shapes) needsShapes = true;
-			const text = plan.compositions[comp]!.layers[index]!.text; if (text) verifyMotionAeInstalledTextFont(text.font);
-			if (plan.compositions[comp]!.layers[index]!.matte && !(parseFloat(app.version) >= 23)) throw new Error('Editable track mattes require After Effects 23 or newer. Use rendered fallback on older hosts.');
+			for (let property = 0; property < layer.properties.length; property++) if (layer.properties[property].expression !== null) hasExpressions = true;
+			for (let mask = 0; mask < layer.masks.length; mask++) if (layer.masks[mask].opacity.expression !== null) hasExpressions = true;
+			if (plan.compositions[comp].layers[index].shapes) needsShapes = true;
+			const text = plan.compositions[comp].layers[index].text; if (text) verifyMotionAeInstalledTextFont(text.font);
+			if (plan.compositions[comp].layers[index].matte && !(parseFloat(app.version) >= 23)) throw new Error('Editable track mattes require After Effects 23 or newer. Use rendered fallback on older hosts.');
 		}
 		if (needsGaussian) { const selected = chooseMotionAeGaussianProfile(); if (!selected) return; if (stringifyMotionAeHostJson(selected) !== stringifyMotionAeHostJson(plan.gaussianProfile)) throw new Error('Select the exact reviewed Gaussian profile retained by this exchange. No items were created.'); }
 		const shapeProfile = needsShapes ? chooseMotionAeShapeProfile() : null; if (needsShapes && !shapeProfile) return;

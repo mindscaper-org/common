@@ -102,7 +102,7 @@ async function readText(entries: readonly ScapeArchiveEntry[], name: string, max
 	const decoder = new TextDecoder('utf-8', { fatal: true });
 	const parts: string[] = [];
 	let received = 0;
-	await entry.getData(new WritableStream<Uint8Array>({ write(bytes) {
+	await entry.getData(new WritableStream({ write(bytes) {
 		received += bytes.byteLength;
 		if (received > maximum) throw new RangeError('Project metadata exceeded its bound.');
 		parts.push(decoder.decode(bytes, { stream: true }));

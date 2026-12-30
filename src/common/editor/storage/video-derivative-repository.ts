@@ -407,7 +407,7 @@ export class VideoDerivativeRepository {
 					)));
 					return payloads.map((payload, index) => {
 						const record = asStorageRecord(payload);
-						if (!sameDerivativeCacheRecord(record, selected[index]!)) {
+						if (!sameDerivativeCacheRecord(record, selected[index])) {
 							throw new Error(
 								`Video derivative cache record ${String(selected[index]?.key)} failed its paired integrity check.`,
 							);

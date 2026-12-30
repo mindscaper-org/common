@@ -263,7 +263,7 @@ function currentSelection(dependencies: LocalAssistanceVideoKeyingPublicationDep
 	const tracks = records(project.tracks).filter((track) => track.type === 'video'
 		&& Array.isArray(track.clipIds) && track.clipIds.filter((id) => id === selectedId).length === 1);
 	if (tracks.length !== 1) throw new Error('The selected keying occurrence has ambiguous track ownership.');
-	if (tracks[0]!.locked === true) throw new Error('The selected keying track is locked.');
+	if (tracks[0].locked === true) throw new Error('The selected keying track is locked.');
 	identifier(project.id); integer(project.revision, 0, 'project revision'); digest(source.contentSha256);
 	const snapshot = { project: structuredClone(project), source: structuredClone(source), clip: structuredClone(clip) };
 	return { ...snapshot, fingerprint: JSON.stringify({ project, selectedId }) };
@@ -303,9 +303,9 @@ function validateInspection(value: LocalAssistanceKeyedVideoInspection, run: Loc
 	const timing = decodeVideoTimingAsset(encodeVideoTimingAsset(value.timing));
 	if (timing.frameCount !== run.sourceFrameCount) throw new RangeError('The keyed video lost its full source frame inventory.');
 	for (let ordinal = 0; ordinal <= timing.frameCount; ordinal += 1) {
-		const tick = ordinal === timing.frameCount ? timing.endTicks : timing.presentationTicks[ordinal]!;
+		const tick = ordinal === timing.frameCount ? timing.endTicks : timing.presentationTicks[ordinal];
 		const expectedTick = sourceTiming === null ? BigInt(ordinal) * BigInt(run.frameRate.den)
-			: ordinal === sourceTiming.frameCount ? sourceTiming.endTicks : sourceTiming.presentationTicks[ordinal]!;
+			: ordinal === sourceTiming.frameCount ? sourceTiming.endTicks : sourceTiming.presentationTicks[ordinal];
 		const expectedScale = sourceTiming === null ? run.frameRate.num : sourceTiming.timescale;
 		const difference = abs(tick * BigInt(expectedScale) - expectedTick * BigInt(timing.timescale));
 		if (difference * 1_000n > BigInt(timing.timescale) * BigInt(expectedScale)) {
@@ -326,7 +326,7 @@ function sourceLanded(value: unknown, run: LocalAssistanceVideoKeyingRun, source
 function assertConstantRate(timing: VideoTimingIndex, frameRate: Rate, count: number): void {
 	if (timing.frameCount !== count) throw new RangeError('The keying source timing frame inventory changed.');
 	for (let ordinal = 0; ordinal <= count; ordinal += 1) {
-		const tick = ordinal === count ? timing.endTicks : timing.presentationTicks[ordinal]!;
+		const tick = ordinal === count ? timing.endTicks : timing.presentationTicks[ordinal];
 		const difference = abs(tick * BigInt(frameRate.num)
 			- BigInt(ordinal) * BigInt(frameRate.den) * BigInt(timing.timescale));
 		if (difference > BigInt(frameRate.num)

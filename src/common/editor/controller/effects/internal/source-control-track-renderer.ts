@@ -38,11 +38,11 @@ export function createSourceControlTrackRenderer(getProject: () => EffectSelecti
 				let upper = points.length - 1;
 				while (upper - lower > 1) {
 					const middle = Math.floor((lower + upper) / 2);
-					if (points[middle]!.source <= frame) lower = middle;
+					if (points[middle].source <= frame) lower = middle;
 					else upper = middle;
 				}
-				const left = points[lower]!;
-				const right = points[upper]!;
+				const left = points[lower];
+				const right = points[upper];
 				offset = left.outer + (frame - left.source) / (right.source - left.source) * (right.outer - left.outer);
 			} else {
 				// The first reversed sample is one frame inside the exclusive source end.

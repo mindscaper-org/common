@@ -56,7 +56,7 @@ export class ImageHdrMergeAuthoringCurrentV1<Acknowledgement = unknown> {
 			if (this.#opened || this.#closing) throw new Error('HDR authoring is already opened or closed.');
 			this.#opened = true;
 			// Preabort is checked before reflecting a potentially hostile capability.
-			this.#port = capturePort<Acknowledgement>(this.#portValue);
+			this.#port = capturePort(this.#portValue);
 		} catch (error) { return Promise.reject(error); }
 		return this.#run('open', async joined => {
 			await before; this.#check(joined);
@@ -76,7 +76,7 @@ export class ImageHdrMergeAuthoringCurrentV1<Acknowledgement = unknown> {
 	setReference(value: unknown): Promise<void> {
 		try {
 			this.#admitChange();
-			const options = this.#view.options!, index = integer(value, 0, options.exposureMultipliers.length - 1), reference = options.exposureMultipliers[index]!;
+			const options = this.#view.options!, index = integer(value, 0, options.exposureMultipliers.length - 1), reference = options.exposureMultipliers[index];
 			return this.setOptions({ ...options, referenceIndex: index, exposureMultipliers: options.exposureMultipliers.map((n, at) => at === index ? 1 : n / reference) });
 		} catch (error) { return Promise.reject(error); }
 	}
@@ -118,7 +118,7 @@ export class ImageHdrMergeAuthoringCurrentV1<Acknowledgement = unknown> {
 	close(): Promise<void> {
 		if (this.#closing) return this.#closing;
 		let resolve!: () => void, reject!: (error: unknown) => void;
-		this.#closing = new Promise<void>((yes, no) => { resolve = yes; reject = no; });
+		this.#closing = new Promise((yes, no) => { resolve = yes; reject = no; });
 		this.#sequence++; this.#publish({ closed: true, previewReady: false }); this.#active?.abort();
 		void this.#pending.then(() => {
 			this.#publish({ working: false }); if (this.#failure) throw this.#failure.error;
@@ -140,7 +140,7 @@ export class ImageHdrMergeAuthoringCurrentV1<Acknowledgement = unknown> {
 		const previous = this.#pending, previousStop = this.#active, stop = new AbortController(), sequence = ++this.#sequence;
 		const signal = caller ? AbortSignal.any([stop.signal, caller]) : stop.signal;
 		let resolve!: () => void;
-		this.#pending = new Promise<void>(yes => { resolve = yes; }); this.#active = stop; this.#kind = kind;
+		this.#pending = new Promise(yes => { resolve = yes; }); this.#active = stop; this.#kind = kind;
 		previousStop?.abort(); this.#publish({ working: true, failed: false, previewReady: false, diagnostics: null });
 		const work = (async () => {
 			try { await previous; this.#check(signal); await action(signal); }
@@ -189,7 +189,7 @@ function captureSelection(value: unknown): Readonly<ImageHdrMergeAuthoringSelect
 		return Object.freeze({ key, label, width, height, exposureSeconds: nullablePositive(field(row, 'exposureSeconds', 'HDR source row')),
 			aperture: nullablePositive(field(row, 'aperture', 'HDR source row')), iso: nullablePositive(field(row, 'iso', 'HDR source row')) });
 	});
-	if (sources.some(source => source.width !== sources[0]!.width || source.height !== sources[0]!.height)) throw new RangeError('HDR source extents must match.');
+	if (sources.some(source => source.width !== sources[0].width || source.height !== sources[0].height)) throw new RangeError('HDR source extents must match.');
 	const proposed = field(input, 'suggestedExposureMultipliers', 'HDR source selection');
 	const suggestedExposureMultipliers = proposed === null ? null : Object.freeze(array(proposed, 'HDR exposure suggestions', sources.length, sources.length).map(value => finite(value, 1 / 65536, 65536)));
 	if (suggestedExposureMultipliers && suggestedExposureMultipliers[0] !== 1) throw new RangeError('HDR exposure suggestions must reference the first source.');

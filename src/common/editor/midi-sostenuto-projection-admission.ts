@@ -8,7 +8,7 @@ interface Voice { readonly key: number; held: boolean; captured: boolean; releas
 /** Source trims cannot recreate a released sostenuto voice by sending its pedal before Note On. */
 export function createMidiSostenutoProjectionAdmission(data: MidiClipData) {
 	const spans: [number, number][] = [];
-	if (data.interchange?.events.some(event => (event.status & 240) === 176 && event.data[0] === 66 && event.data[1]! >= 64)) {
+	if (data.interchange?.events.some(event => (event.status & 240) === 176 && event.data[0] === 66 && event.data[1] >= 64)) {
 		for (const part of splitMidiInstrumentPorts(data)) {
 			const channels = Array.from({ length: 16 }, () => ({ down: false, voices: [] as Voice[] }));
 			const finish = (voice: Voice, frame: number) => {
@@ -16,18 +16,18 @@ export function createMidiSostenutoProjectionAdmission(data: MidiClipData) {
 				voice.captured = false; voice.released = null;
 			};
 			for (const event of midiAudioEvents(part)) {
-				const [status, key, value] = event.data, type = status! & 240, channel = channels[status! & 15]!;
-				if (type === 144 && value) { channel.voices.push({ key: key!, held: true, captured: false, released: null }); continue; }
-				if (type === 128 || type === 144 || type === 176 && key! >= 123 && key! <= 127) {
+				const [status, key, value] = event.data, type = status & 240, channel = channels[status & 15];
+				if (type === 144 && value) { channel.voices.push({ key: key, held: true, captured: false, released: null }); continue; }
+				if (type === 128 || type === 144 || type === 176 && key >= 123 && key <= 127) {
 					for (const voice of channel.voices) if (voice.held && (type === 176 || voice.key === key)) {
 						voice.held = false;
 						if (voice.captured && channel.down) voice.released = event.frame;
 					}
 				} else if (type === 176 && key === 66) {
-					if (value! >= 64 && !channel.down) for (const voice of channel.voices) if (voice.held) voice.captured = true;
-					if (value! < 64) for (const voice of channel.voices) finish(voice, event.frame);
-					channel.down = value! >= 64;
-				} else if (type === 176 && [120, 121].includes(key!)) {
+					if (value >= 64 && !channel.down) for (const voice of channel.voices) if (voice.held) voice.captured = true;
+					if (value < 64) for (const voice of channel.voices) finish(voice, event.frame);
+					channel.down = value >= 64;
+				} else if (type === 176 && [120, 121].includes(key)) {
 					for (const voice of channel.voices) finish(voice, event.frame);
 					if (key === 120) channel.voices = []; else channel.down = false;
 				}
@@ -43,7 +43,7 @@ export function createMidiSostenutoProjectionAdmission(data: MidiClipData) {
 	}
 	return (start: number, frames: number, reversed: boolean): void => {
 		let low = 0, high = merged.length;
-		while (low < high) { const middle = (low + high) >>> 1; if (merged[middle]![1] <= start) low = middle + 1; else high = middle; }
+		while (low < high) { const middle = (low + high) >>> 1; if (merged[middle][1] <= start) low = middle + 1; else high = middle; }
 		const span = merged[low];
 		if (span && (reversed ? span[0] < start + frames : span[0] <= start)) {
 			throw new RangeError('MIDI delivery cannot preserve this cut or reversed sostenuto-held voice. Export audio or save the native project.');

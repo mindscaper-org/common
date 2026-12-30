@@ -17,8 +17,8 @@ export async function leadingId3AudioOffset(file: Id3PrefixByteSource, prefix?: 
 		signal?.throwIfAborted();
 		if (String.fromCharCode(...header.subarray(0, 3)) !== 'ID3') return offset;
 		if (header.length !== 10 || header.subarray(6, 10).some(byte => byte > 127)) return null;
-		const size = (header[6]! << 21) | (header[7]! << 14) | (header[8]! << 7) | header[9]!;
-		offset += 10 + size + (header[5]! & 16 ? 10 : 0);
+		const size = (header[6] << 21) | (header[7] << 14) | (header[8] << 7) | header[9];
+		offset += 10 + size + (header[5] & 16 ? 10 : 0);
 		if (!Number.isSafeInteger(offset) || offset > file.size) return null;
 	}
 	return null;

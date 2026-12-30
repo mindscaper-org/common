@@ -109,7 +109,7 @@ export function createFramescaperFinishingCommand(
 	const parsed = parseDocument(documentText, maximum);
 	const commands = surfaceCommands(surface, project, parsed);
 	if (commands.length === 0) throw new RangeError('The finishing document contains no changes.');
-	if (commands.length === 1) return commands[0]!;
+	if (commands.length === 1) return commands[0];
 	return Object.freeze({ type: 'batch', commands: Object.freeze(commands) });
 }
 

@@ -12,7 +12,7 @@ export function parseProToolsDocument(bytes: Uint8Array, options: Readonly<{ fil
 	const container = readProToolsContainer(bytes), { reader, blocks, version } = container;
 	const rateRecords = blocks.filter(block => block.kind === 0x1028);
 	if (rateRecords.length !== 1) throw new SyntaxError('A Pro Tools session requires one sample rate record.');
-	const record = rateRecords[0]!, sampleRate = reader.uint(record.offset + 4, 4, record.end);
+	const record = rateRecords[0], sampleRate = reader.uint(record.offset + 4, 4, record.end);
 	if (sampleRate < 8000 || sampleRate > 768000) throw new RangeError('Unsupported Pro Tools sample rate.');
 	const seconds = (samples: number) => divideRationals(samples, sampleRate);
 	const files = readProToolsAudioFiles(container), regions = readProToolsRegions(container);

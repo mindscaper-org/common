@@ -97,7 +97,7 @@ function assertForwardTransition(
 	const rank = { staged: 0, published: 1, committed: 2 } as const;
 	if (rank[next.state] < rank[expected.state]
 		|| next.entries.some((entry, index) => (
-			rank[entry.journal.state] < rank[expected.entries[index]!.journal.state]
+			rank[entry.journal.state] < rank[expected.entries[index].journal.state]
 		))) {
 		throw new Error('A take cycle recovery envelope transition cannot move backward.');
 	}

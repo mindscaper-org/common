@@ -35,7 +35,7 @@ export function originalMpegExportSettings(
 	if (!frame || frame.layer !== (format === 'mp3' ? 1 : 2)) return null;
 	if (format === 'mp2') return Object.freeze({ bitRate: frame.bitRate });
 	const sideInfo = frame.version === 3 ? frame.mono ? 17 : 32 : frame.mono ? 9 : 17;
-	const crcBytes = bytes[frame.offset + 1]! & 1 ? 0 : 2;
+	const crcBytes = bytes[frame.offset + 1] & 1 ? 0 : 2;
 	const sideInfoEnd = frame.offset + 4 + sideInfo;
 	// LAME keeps Xing at the ordinary side-info offset even with CRC enabled;
 	// other encoders include the two CRC bytes before the tag.
@@ -57,20 +57,20 @@ function firstFrame(bytes: Uint8Array): MpegFrame | null {
 		if (bytes.length < 10) return null;
 		let size = 0;
 		for (let index = 6; index < 10; index += 1) {
-			const byte = bytes[index]!;
+			const byte = bytes[index];
 			if (byte & 0x80) return null;
 			size = size * 128 + byte;
 		}
-		offset = 10 + size + (bytes[5]! & 0x10 ? 10 : 0);
+		offset = 10 + size + (bytes[5] & 0x10 ? 10 : 0);
 	}
-	if (offset + 4 > bytes.length || bytes[offset] !== 0xff || (bytes[offset + 1]! & 0xe0) !== 0xe0) return null;
-	const version = bytes[offset + 1]! >>> 3 & 3;
-	const layer = bytes[offset + 1]! >>> 1 & 3;
-	const index = bytes[offset + 2]! >>> 4;
-	const frequencyIndex = bytes[offset + 2]! >>> 2 & 3;
+	if (offset + 4 > bytes.length || bytes[offset] !== 0xff || (bytes[offset + 1] & 0xe0) !== 0xe0) return null;
+	const version = bytes[offset + 1] >>> 3 & 3;
+	const layer = bytes[offset + 1] >>> 1 & 3;
+	const index = bytes[offset + 2] >>> 4;
+	const frequencyIndex = bytes[offset + 2] >>> 2 & 3;
 	if (version === 1 || (layer !== 1 && layer !== 2) || index === 0 || index === 15 || frequencyIndex === 3) return null;
 	const rates = version !== 3 ? MPEG2_RATES : layer === 1 ? MPEG1_LAYER3_RATES : MPEG1_LAYER2_RATES;
-	return { offset, version, layer, bitRate: rates[index]!, mono: bytes[offset + 3]! >>> 6 === 3 };
+	return { offset, version, layer, bitRate: rates[index], mono: bytes[offset + 3] >>> 6 === 3 };
 }
 
 function xingLameSettings(bytes: Uint8Array, offset: number): Readonly<{ quality: number; averageBitRate: number | null }> | null {
@@ -84,8 +84,8 @@ function xingLameSettings(bytes: Uint8Array, offset: number): Readonly<{ quality
 	// LAME writes scale = 100 - 10 * VBR quality - algorithm quality.
 	// https://github.com/lameproject/lame/blob/master/libmp3lame/VbrTag.c
 	if (ascii(bytes, cursor, 4) !== 'LAME' || scale > 100) return null;
-	const method = cursor + 10 <= bytes.length ? bytes[cursor + 9]! & 0x0f : null;
-	let averageBitRate = method === 2 && cursor + 21 <= bytes.length ? bytes[cursor + 20]! : null;
+	const method = cursor + 10 <= bytes.length ? bytes[cursor + 9] & 0x0f : null;
+	let averageBitRate = method === 2 && cursor + 21 <= bytes.length ? bytes[cursor + 20] : null;
 	if (averageBitRate === 255 && cursor + 28 <= bytes.length) {
 		// LAME saturates this one-byte ABR field at 255. Its 16-bit preset
 		// field retains the exact ABR target, even for highly compressible audio.

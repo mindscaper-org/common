@@ -19,7 +19,7 @@ export function reaperItem(item: ReaperChunk, id: string, media: Map<string, Tim
 			}
 		} else takes.at(-1)!.push(entry);
 	}
-	const shared = takes[0]!, take = takes[selected]!;
+	const shared = takes[0], take = takes[selected];
 	const values = (name: string) => reaperValues(take, name);
 	const common = (name: string) => reaperValues(shared, name);
 	if (takes.length > 1) report('alternate-takes-omitted', 'Only the active REAPER take is imported; alternate takes and comp authoring are omitted.');

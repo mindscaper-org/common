@@ -30,7 +30,7 @@ export function readMotionAeHostScalarExpression(input: unknown): string {
 				if (consequent !== alternate) fail(); return consequent;
 			}
 			const operators = ['===', '!==', '<=', '>=', '&&', '||', '+', '-', '*', '/', '%', '<', '>']; let operator = '';
-			for (let i = 0; i < operators.length; i++) if (source.substr(position, operators[i]!.length) === operators[i]) { operator = operators[i]!; break; }
+			for (let i = 0; i < operators.length; i++) if (source.substr(position, operators[i].length) === operators[i]) { operator = operators[i]; break; }
 			if (!operator) fail(); take(operator); const right = expression(depth + 1); take(')');
 			if (operator === '&&' || operator === '||') { if (left !== right) fail(); return left; }
 			if (operator === '===' || operator === '!==') { if (left !== right) fail(); return 'boolean'; }

@@ -246,26 +246,26 @@ function resolvePresentation(
 ): VideoTimingDemuxTrack | null {
 	if (composition.length === 0) return null;
 	const order = composition.map((_value, index) => index)
-		.sort((left, right) => compare(composition[left]!, composition[right]!));
+		.sort((left, right) => compare(composition[left], composition[right]));
 	// An edit opening at or before the first coded picture trims nothing, so the
 	// earliest composition time stays the origin exactly as it does with no edit.
-	const coded = composition[order[0]!]!;
+	const coded = composition[order[0]];
 	const start = edit.startTicks !== null && edit.startTicks > coded ? edit.startTicks : null;
 	const origin = start ?? coded;
 	const presented = start === null && edit.endTicks === null ? order : order.filter((index) => (
-		composition[index]! >= origin && (edit.endTicks === null || composition[index]! < edit.endTicks)
+		composition[index] >= origin && (edit.endTicks === null || composition[index] < edit.endTicks)
 	));
 	if (presented.length === 0) return null;
 	// A partial opening picture does not have an unambiguous presentation start.
-	if (start !== null && composition[presented[0]!]! !== start) return null;
-	const presentationTicks = presented.map((index) => composition[index]! - origin + edit.shiftTicks);
+	if (start !== null && composition[presented[0]] !== start) return null;
+	const presentationTicks = presented.map((index) => composition[index] - origin + edit.shiftTicks);
 	for (let index = 1; index < presentationTicks.length; index += 1) {
-		if (presentationTicks[index]! <= presentationTicks[index - 1]!) return null;
+		if (presentationTicks[index] <= presentationTicks[index - 1]) return null;
 	}
 	// The frame presented last owns the final duration, bounded by the edit end.
 	const last = presented.at(-1)!;
-	const codedDuration = decodeDurations[last]!;
-	const untilEditEnd = edit.endTicks === null ? codedDuration : edit.endTicks - composition[last]!;
+	const codedDuration = decodeDurations[last];
+	const untilEditEnd = edit.endTicks === null ? codedDuration : edit.endTicks - composition[last];
 	const finalFrameDurationTicks = untilEditEnd < codedDuration ? untilEditEnd : codedDuration;
 	if (finalFrameDurationTicks <= 0n) return null;
 	return Object.freeze({
@@ -521,7 +521,7 @@ function firstChild(bytes: Uint8Array, start: number, end: number, type: string)
 function boxType(bytes: Uint8Array, offset: number): string {
 	if (offset + 4 > bytes.byteLength) return '';
 	return String.fromCharCode(
-		bytes[offset]!, bytes[offset + 1]!, bytes[offset + 2]!, bytes[offset + 3]!,
+		bytes[offset], bytes[offset + 1], bytes[offset + 2], bytes[offset + 3],
 	);
 }
 

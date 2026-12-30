@@ -51,15 +51,15 @@ export async function applyMotionMasks(source: MotionLocalRaster, masks: readonl
 	const { width, height } = source.surface;
 	const combined = new Float32Array(width * height);
 	const coverage = new Float32Array(width * height);
-	if (masks[0]!.operation === 'subtract' || masks[0]!.operation === 'intersect') combined.fill(1);
+	if (masks[0].operation === 'subtract' || masks[0].operation === 'intersect') combined.fill(1);
 	for (const mask of masks) {
 		signal?.throwIfAborted(); coverage.fill(NaN);
 		await rasterizer.rasterizeMask(mask, { width, height, origin: source.origin, coverage }, signal);
 		signal?.throwIfAborted();
 		for (let i = 0; i < combined.length; i++) {
-			const raw = coverage[i]!;
+			const raw = coverage[i];
 			if (!Number.isFinite(raw) || raw < 0 || raw > 1) throw new RangeError('Motion mask rasterizer supplied invalid or incomplete coverage.');
-			const a = combined[i]!; const b = mask.inverted ? 1 - raw : raw;
+			const a = combined[i]; const b = mask.inverted ? 1 - raw : raw;
 			const operated = mask.operation === 'add' ? a + b - a * b : mask.operation === 'subtract' ? a * (1 - b)
 				: mask.operation === 'intersect' ? a * b : a + b - 2 * a * b;
 			combined[i] = clampNumber(a + mask.opacity * (operated - a), 0, 1);
@@ -69,6 +69,6 @@ export async function applyMotionMasks(source: MotionLocalRaster, masks: readonl
 	}
 	signal?.throwIfAborted();
 	const output = createMotionSurface(width, height);
-	for (let i = 0; i < combined.length; i++) for (let channel = 0; channel < 4; channel++) output.pixels[i * 4 + channel] = source.surface.pixels[i * 4 + channel]! * combined[i]!;
+	for (let i = 0; i < combined.length; i++) for (let channel = 0; channel < 4; channel++) output.pixels[i * 4 + channel] = source.surface.pixels[i * 4 + channel] * combined[i];
 	return { surface: output, origin: source.origin };
 }

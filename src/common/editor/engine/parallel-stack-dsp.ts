@@ -78,34 +78,34 @@ function prepareTask(task: ParallelStackTask, plan: ParallelStackPlan, modules: 
 			effect.lastVersion = update.version;
 		}
 		for (let c = 0; c < input.length; c++) {
-			if (task.inputPlanes.length) input[c]!.set(planes[task.inputPlanes[c]!]!);
-			else input[c]!.fill(0);
+			if (task.inputPlanes.length) input[c].set(planes[task.inputPlanes[c]]);
+			else input[c].fill(0);
 		}
 		inputDelay.process(input, frames);
 		for (const detector of sidechains.values()) for (const channel of detector) channel.fill(0);
 		for (const route of edges) {
 			const { edge } = route;
 			for (let destination = 0; destination < task.channels; destination++) {
-				const channel = route.scratch[destination]!;
-				const selected = route.sources[destination]!;
+				const channel = route.scratch[destination];
+				const selected = route.sources[destination];
 				if (selected >= 0) {
-					const samples = planes[edge.sourcePlanes[selected]!]!;
-					const coefficient = edge.matrix[destination]![selected]!;
-					for (let frame = 0; frame < frames; frame++) channel[frame] = 0 + samples[frame]! * coefficient;
+					const samples = planes[edge.sourcePlanes[selected]];
+					const coefficient = edge.matrix[destination][selected];
+					for (let frame = 0; frame < frames; frame++) channel[frame] = 0 + samples[frame] * coefficient;
 					continue;
 				}
 				channel.fill(0);
 				if (selected === -1) continue;
 				for (let source = 0; source < edge.sourcePlanes.length; source++) {
-					const coefficient = edge.matrix[destination]![source]!;
+					const coefficient = edge.matrix[destination][source];
 					if (coefficient === 0) continue;
-					const samples = planes[edge.sourcePlanes[source]!]!;
-					for (let frame = 0; frame < frames; frame++) channel[frame] = channel[frame]! + samples[frame]! * coefficient;
+					const samples = planes[edge.sourcePlanes[source]];
+					for (let frame = 0; frame < frames; frame++) channel[frame] = channel[frame] + samples[frame] * coefficient;
 				}
 			}
 			route.delay.process(route.scratch, frames);
 			for (let c = 0; c < task.channels; c++) for (let f = 0; f < frames; f++) {
-				route.target[c]![f] = route.target[c]![f]! + Math.fround(route.scratch[c]![f]! * edge.level);
+				route.target[c][f] = route.target[c][f] + Math.fround(route.scratch[c][f] * edge.level);
 			}
 		}
 		let current = input;
@@ -117,14 +117,14 @@ function prepareTask(task: ParallelStackTask, plan: ParallelStackPlan, modules: 
 			if (profiling) console.timeStamp(effect.profileEnd);
 			const previous = current; current = destination; destination = previous;
 		}
-		for (let c = 0; c < post.length; c++) post[c] = planes[task.postPlanes[c]!]!;
+		for (let c = 0; c < post.length; c++) post[c] = planes[task.postPlanes[c]];
 		if (task.kind === 'output') {
 			outputDelay.process(current, frames);
-			for (let c = 0; c < post.length; c++) post[c]!.set(current[c]!);
+			for (let c = 0; c < post.length; c++) post[c].set(current[c]);
 		} else {
 			for (let c = 0; c < pre.length; c++) {
-				pre[c] = planes[task.prePlanes[c]!]!;
-				pre[c]!.set(current[c]!);
+				pre[c] = planes[task.prePlanes[c]];
+				pre[c].set(current[c]);
 			}
 			parallelStripControls(current, post, frames, task.gain, task.pan, task.gate, task.vca);
 		}
@@ -136,7 +136,7 @@ function prepareTask(task: ParallelStackTask, plan: ParallelStackPlan, modules: 
 function sparseSourceRows(matrix: readonly (readonly number[])[]): Int8Array {
 	const sources = new Int8Array(matrix.length).fill(-1);
 	for (let destination = 0; destination < matrix.length; destination++) {
-		const row = matrix[destination]!;
+		const row = matrix[destination];
 		for (let source = 0; source < row.length; source++) if (row[source] !== 0) {
 			if (sources[destination] !== -1) { sources[destination] = -2; break; }
 			sources[destination] = source;

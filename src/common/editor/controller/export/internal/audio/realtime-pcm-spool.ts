@@ -42,7 +42,7 @@ export async function* readRealtimePcmSpool(
 		const channels = Array.from({ length: channelCount }, () => new Float32Array(frames));
 		for (let frame = 0; frame < frames; frame += 1) {
 			for (let channel = 0; channel < channelCount; channel += 1) {
-				channels[channel]![frame] = interleaved[frame * channelCount + channel]!;
+				channels[channel][frame] = interleaved[frame * channelCount + channel];
 			}
 		}
 		yield channels;

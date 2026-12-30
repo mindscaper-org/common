@@ -69,9 +69,9 @@ export async function withOpticalVignettePixelFrameV1<Result>(value: unknown,
 			for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
 				const index = (y * width + x) * 4, gain = source[index + 3] === 0 ? 1 : imageOpticalVignetteGainV1(prepared.kernel, x, y);
 				for (let channel = 0; channel < 3; channel++) {
-					const sample = source[index + channel]!; pixels[index + channel] = gain === 1 ? sample : encodeGainedByte(sample, gain);
+					const sample = source[index + channel]; pixels[index + channel] = gain === 1 ? sample : encodeGainedByte(sample, gain);
 				}
-				pixels[index + 3] = source[index + 3]!;
+				pixels[index + 3] = source[index + 3];
 				if (budget.visit()) await budget.yield();
 			}
 		}

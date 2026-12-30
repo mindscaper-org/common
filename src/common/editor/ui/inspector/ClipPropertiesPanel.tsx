@@ -102,12 +102,12 @@ export default function ClipPropertiesPanel({ controller, snapshot, copy, focusR
 			.catch(cause => { if (ownsTarget()) throw cause; }));
 	};
 	const update = (changes: (clip: PropertyClip) => Readonly<Record<string, unknown>>) => run(() => {
-		if (presentation.clips.length === 1) return editor.actions.clip.update(presentation.clips[0]!.id, changes(presentation.clips[0]!));
+		if (presentation.clips.length === 1) return editor.actions.clip.update(presentation.clips[0].id, changes(presentation.clips[0]));
 		return editor.actions.edit.commit({ type: 'batch', commands: presentation.clips.map(clip => ({ type: 'clip/update', clipId: clip.id, changes: changes(clip) })) });
 	});
 	const setTimePitch = (changes: Readonly<Record<string, unknown>>) => run(() => presentation.clips.length > 1
 		? editor.actions.clip.setTimePitchMany(presentation.clips.map(clip => clip.id), changes)
-		: editor.actions.clip.setTimePitch(presentation.clips[0]!.id, changes));
+		: editor.actions.clip.setTimePitch(presentation.clips[0].id, changes));
 	const clip = presentation.clips[0];
 	const source = project?.sources.find(source => source.id === clip?.sourceId);
 	const moveBlocked = blocked || !project || !clip || clipGestureBlocked(project, collectClipTransformIds(project, clip.id));
@@ -128,7 +128,7 @@ export default function ClipPropertiesPanel({ controller, snapshot, copy, focusR
 			{ project: project as unknown as ClipSourceTimingProject, source: source as ClipSourceTimingSource });
 		return editor.actions.clipSourcePreview ? editor.actions.clipSourcePreview.trim(clip.id, changes) : editor.actions.clip.trim(clip.id, changes);
 	});
-	const setStart = (frames: number) => !moveBlocked && run(() => clip && editor.actions.clip.move(clip.id, presentation.tracks[0]!.id, frames, { exactFrame: true }));
+	const setStart = (frames: number) => !moveBlocked && run(() => clip && editor.actions.clip.move(clip.id, presentation.tracks[0].id, frames, { exactFrame: true }));
 	const setFade = (side: 'in' | 'out', frames: number) => update(clip => ({ [side === 'in' ? 'fadeInFrames' : 'fadeOutFrames']: clampUpperFirst(frames, 0, clip.durationFrames) }));
 	const reportFailure = (cause: unknown) => { runCommand(() => { throw cause; }); };
 	const enabled = !blocked;

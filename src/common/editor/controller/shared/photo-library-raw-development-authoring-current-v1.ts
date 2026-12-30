@@ -134,7 +134,7 @@ export class PhotoLibraryRawDevelopmentAuthoringCurrentV1 {
 	close(): Promise<void> {
 		if (this.#closing) return this.#closing;
 		let resolve!: () => void, reject!: (error: unknown) => void;
-		this.#closing = new Promise<void>((accept, refuse) => { resolve = accept; reject = refuse; });
+		this.#closing = new Promise((accept, refuse) => { resolve = accept; reject = refuse; });
 		this.#stop?.abort();
 		this.#publish({ closed: true, ready: null });
 		void this.#pending.then(() => {

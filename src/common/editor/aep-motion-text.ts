@@ -25,10 +25,10 @@ export function convertAepText(layer: AepLayer, comp: AepComposition, fonts: rea
 		for (const message of text.limitations) context.note(scope, 'Source Text', 'text-layout', message);
 		const runs = text.runs.map(run => {
 			const font = fonts.find(font => font.postScriptName === run.font); if (!font) throw new TypeError(`Select a font file for PostScript face ${run.font}.`);
-			return { text: run.text, fontAssetId: font.asset.id, fontSize: motionScalar(run.size), tracking: motionScalar(run.tracking), color: motionColor([decodeMotionChannel(run.argb[1]!, 'srgb'), decodeMotionChannel(run.argb[2]!, 'srgb'), decodeMotionChannel(run.argb[3]!, 'srgb'), run.argb[0]!]) };
+			return { text: run.text, fontAssetId: font.asset.id, fontSize: motionScalar(run.size), tracking: motionScalar(run.tracking), color: motionColor([decodeMotionChannel(run.argb[1], 'srgb'), decodeMotionChannel(run.argb[2], 'srgb'), decodeMotionChannel(run.argb[3], 'srgb'), run.argb[0]]) };
 		});
 		if (!text.box) context.note(scope, 'Source Text', 'point-text', 'Point text is reflowed in a composition-sized editable box. Its baseline and bounds need visual review.');
-		const box = text.box ?? [0, -text.runs[0]!.size, comp.width, comp.height - text.runs[0]!.size] as const;
+		const box = text.box ?? [0, -text.runs[0].size, comp.width, comp.height - text.runs[0].size] as const;
 		context.note(scope, 'Source Text', 'editable-text', 'Native text characters and basic style runs use explicitly selected font files.', 'editable');
 		return { content: { kind: 'text', document: { runs, align: ({ 0: 'left', 1: 'right', 2: 'center' } as const)[text.align as 0] ?? 'justify', lineHeight: motionScalar(text.lineHeight), boxSize: motionVector([box[2] - box[0], box[3] - box[1]]) } }, offset: [box[0], box[1]] };
 	} catch (error) {

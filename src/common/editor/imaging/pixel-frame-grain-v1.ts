@@ -30,7 +30,7 @@ export async function withGrainPixelFrameV1<Result>(value:unknown,consume:(frame
 			for(let y=0;y<height;y++)for(let x=0;x<width;x++){
 				check();const offset=4*(y*width+x);
 				if(pixels[offset+3]!==0){
-					const red=pixels[offset]!,green=pixels[offset+1]!,blue=pixels[offset+2]!,delta=grainOffsetV1(effect,red,green,blue,grainNoiseV1(effect,x,y));
+					const red=pixels[offset],green=pixels[offset+1],blue=pixels[offset+2],delta=grainOffsetV1(effect,red,green,blue,grainNoiseV1(effect,x,y));
 					pixels[offset]=clampNumber(red+delta, 0, 255);pixels[offset+1]=clampNumber(green+delta, 0, 255);pixels[offset+2]=clampNumber(blue+delta, 0, 255);
 				}
 				processed+=4;if(processed>=256*1024){await new Promise<void>(resolve=>{setTimeout(resolve,0);});processed=0;check();}

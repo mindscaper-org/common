@@ -165,7 +165,7 @@ function planPasteIntoExistingClip(
 	if (discovered.pastes.length !== 1) {
 		throw new RangeError('A paste-into-existing command tree must contain exactly one clipboard/paste command.');
 	}
-	const paste = discovered.pastes[0]!;
+	const paste = discovered.pastes[0];
 	if (!paste.pasteIntoExistingClip || paste.mode === 'insert-all') return { paste, targets: [] };
 	// The descriptor does not persist Audacity's multi-selection-copy flag. More
 	// than one interval on any source track is therefore the conservative refusal;
@@ -218,7 +218,7 @@ function planTrackPasteIntoExistingClip(
 			&& clip.timelineStartFrame + clip.durationFrames > atFrame,
 		));
 	if (containingClips.length !== 1) return null;
-	const existingClip = containingClips[0]!;
+	const existingClip = containingClips[0];
 	if (!isComposableExistingClip(existingClip) || clipsCollidingWithRange(
 		lookup, targetTrackId, existingClip.id,
 		existingClip.timelineStartFrame,
@@ -353,7 +353,7 @@ function renderClipPcm(
 		outputFrames,
 	);
 	return Array.from({ length: outputChannels }, (_, channelIndex) => {
-		const input = channels[Math.min(channelIndex, channels.length - 1)]!;
+		const input = channels[Math.min(channelIndex, channels.length - 1)];
 		const sample = createPasteNativeSourceSampler(input, { sourceStart, sourceDuration, reversed,
 			convertNativeClock: source.sampleRate !== projectSampleRate,
 			framesPerOutput: sourceDuration * clipDuration / outputFrames / (loop?.periodFrames ?? clipDuration) });
@@ -380,7 +380,7 @@ function insertChannels(
 ): Float32Array[] {
 	if (existing.length !== pasted.length) throw new RangeError('Joined paste channel widths do not match.');
 	return existing.map((channel, index) => {
-		const inserted = pasted[index]!;
+		const inserted = pasted[index];
 		const output = new Float32Array(channel.length + inserted.length);
 		output.set(channel.subarray(0, atFrame), 0);
 		output.set(inserted, atFrame);

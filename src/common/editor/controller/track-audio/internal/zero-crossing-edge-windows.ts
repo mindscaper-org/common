@@ -25,7 +25,7 @@ export async function renderZeroCrossingEdges<Project extends SelectionViewProje
 			const target = clamp(frame, range.startFrame, range.endFrame - 1);
 			return { startFrame: Math.max(range.startFrame, target - radius - 1), endFrame: Math.min(range.endFrame, target + radius + 1) };
 		});
-		if (windows[0]!.endFrame >= windows[1]!.startFrame) windows = [range];
+		if (windows[0].endFrame >= windows[1].startFrame) windows = [range];
 	}
 	const snapped = [...edges];
 	for (const window of windows) {
@@ -43,7 +43,7 @@ export async function renderZeroCrossingEdges<Project extends SelectionViewProje
 			snapped[index] = window.startFrame + runtime.findNearestAudioZeroCrossing(channels, target - window.startFrame, { maximumDistance: radius });
 		}
 	}
-	return { startFrame: snapped[0]!, endFrame: snapped[1]! };
+	return { startFrame: snapped[0], endFrame: snapped[1] };
 }
 
 function dryCapture(value: SelectionViewProject, trackId?: string): boolean {

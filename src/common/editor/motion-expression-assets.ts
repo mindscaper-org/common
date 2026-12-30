@@ -16,7 +16,7 @@ export function remapMotionExpressionAssets(expression: MotionExpression | null,
 	while (pending.length) {
 		const node = pending.pop()!;
 		if (node.kind === 'call' && node.name === 'audioAmplitude') {
-			const literal = node.arguments[0]!;
+			const literal = node.arguments[0];
 			if (literal.kind !== 'literal' || typeof literal.value !== 'string') throw new TypeError('Audio expression asset link is not a literal.');
 			const replacement = assets.get(literal.value); if (!replacement) throw new ReferenceError(`Expression audio asset ${literal.value} is missing from the clipboard closure.`);
 			if (replacement !== literal.value) replacements.push({ start: literal.start, end: literal.end, text: JSON.stringify(motionId(replacement)) });

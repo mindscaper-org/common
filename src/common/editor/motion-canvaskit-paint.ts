@@ -14,7 +14,7 @@ export function withMotionCanvasKitPaint(kit: CanvasKit, fill: EvaluatedMotionSt
 			assertMotionGradientGeometry(fill);
 			const offsets = fill.stops.map((stop) => stop.offset);
 			if (offsets.some((offset) => !Number.isFinite(offset) || offset < 0 || offset > 1)) throw new RangeError('Motion gradient stop is outside the normalized range.');
-			if (offsets.some((offset, index) => index > 0 && offset < offsets[index - 1]!)) throw new RangeError('Motion gradient stops changed order; correct their animation.');
+			if (offsets.some((offset, index) => index > 0 && offset < offsets[index - 1])) throw new RangeError('Motion gradient stops changed order; correct their animation.');
 			const colors = fill.stops.map((stop) => kit.Color4f(...stop.color));
 			if (fill.kind === 'linear-gradient') {
 				shader = kit.Shader.MakeLinearGradient([...fill.start], [...fill.end], colors, offsets, kit.TileMode.Clamp, undefined, 1, kit.ColorSpace.SRGB);

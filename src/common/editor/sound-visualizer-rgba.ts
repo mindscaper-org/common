@@ -59,7 +59,7 @@ export function renderSoundVisualizerRgba(request: SoundVisualizerRgbaRequest): 
 	const foreground = color(request.foregroundColor, 'foregroundColor');
 	const background = color(request.backgroundColor, 'backgroundColor');
 	const channels = validateChannels(request.channels);
-	if (channels !== null && !Number.isSafeInteger(windowStartFrame + channels[0]!.length)) {
+	if (channels !== null && !Number.isSafeInteger(windowStartFrame + channels[0].length)) {
 		throw new RangeError('Sound visualizer PCM window end frame overflows.');
 	}
 	const pixels = new Uint8Array(width * height * 4);
@@ -77,7 +77,7 @@ function drawWaveform(
 	pixels: Uint8Array<ArrayBuffer>, width: number, height: number,
 	channels: readonly Float32Array[], foreground: Rgba, blends: PixelBlends,
 ): void {
-	const sampleCount = channels[0]!.length;
+	const sampleCount = channels[0].length;
 	const rendering = prepareBoundedWaveformWindow(channels, {
 		sourceStartFrame: 0, durationFrames: sampleCount,
 	}, {
@@ -116,7 +116,7 @@ function summaryExtrema(rendering: WaveformRendering, x: number, width: number) 
 }
 
 function interpolatedExtrema(channels: readonly Float32Array[], x: number, width: number) {
-	const sampleCount = channels[0]!.length;
+	const sampleCount = channels[0].length;
 	const position = (x + 0.5) * sampleCount / width - 0.5;
 	const first = clampNumber(Math.floor(position), 0, sampleCount - 1);
 	const second = Math.min(sampleCount - 1, first + 1);
@@ -135,7 +135,7 @@ function drawSpectrum(
 	pixels: Uint8Array<ArrayBuffer>, width: number, height: number,
 	channels: readonly Float32Array[], sampleRate: number, foreground: Rgba, blends: PixelBlends,
 ): void {
-	const sampleCount = channels[0]!.length;
+	const sampleCount = channels[0].length;
 	const starts = soundVisualizerSpectrumWindowStarts(sampleCount);
 	const powers = new Float64Array(SOUND_VISUALIZER_SPECTRUM_SIZE / 2 + 1);
 	for (const offsetFrame of starts) {
@@ -143,7 +143,7 @@ function drawSpectrum(
 			size: SOUND_VISUALIZER_SPECTRUM_SIZE, offsetFrame,
 		});
 		for (let index = 0; index < powers.length; index += 1) {
-			powers[index] += spectrum.bins[index]!.amplitude ** 2;
+			powers[index] += spectrum.bins[index].amplitude ** 2;
 		}
 	}
 	const lastBin = powers.length - 1;
@@ -159,8 +159,8 @@ function drawSpectrum(
 			Math.ceil(lastBin ** ((x - 0.5) / (width - 1))));
 		const finalBin = width === 1 ? lastBin : Math.min(lastBin,
 			Math.floor(lastBin ** ((x + 0.5) / (width - 1))));
-		let power = powers[binIndex]!;
-		for (let bin = firstBin; bin <= finalBin; bin += 1) power = Math.max(power, powers[bin]!);
+		let power = powers[binIndex];
+		for (let bin = firstBin; bin <= finalBin; bin += 1) power = Math.max(power, powers[bin]);
 		const db = amplitudeToDb(Math.sqrt(power / starts.length));
 		const intensity = clampNumber((db - SPECTRUM_FLOOR_DB) / (SPECTRUM_CEILING_DB - SPECTRUM_FLOOR_DB), 0, 1);
 		const y = Math.round((height - 1) * (1 - intensity));
@@ -169,7 +169,7 @@ function drawSpectrum(
 		previousY = y;
 	}
 	for (let x = 0; x < width; x++) {
-		paintVertical(pixels, width, height, x, tops[x]!, bottoms[x]!, foreground, blends);
+		paintVertical(pixels, width, height, x, tops[x], bottoms[x], foreground, blends);
 	}
 }
 
@@ -182,8 +182,8 @@ function traceLine(
 		const fraction = steps === 0 ? 0 : step / steps;
 		const x = Math.round(x0 + (x1 - x0) * fraction);
 		const y = Math.round(y0 + (y1 - y0) * fraction);
-		tops[x] = Math.min(tops[x]!, y);
-		bottoms[x] = Math.max(bottoms[x]!, y);
+		tops[x] = Math.min(tops[x], y);
+		bottoms[x] = Math.max(bottoms[x], y);
 	}
 }
 
@@ -205,11 +205,11 @@ function paintPixel(pixels: Uint8Array<ArrayBuffer>, width: number, x: number, y
 	// functions for every waveform pixel.
 	let colors = blends.get(rgba);
 	if (!colors) { colors = new Map(); blends.set(rgba, colors); }
-	const key = ((pixels[offset]! << 24) | (pixels[offset + 1]! << 16)
-		| (pixels[offset + 2]! << 8) | pixels[offset + 3]!) >>> 0;
+	const key = ((pixels[offset] << 24) | (pixels[offset + 1] << 16)
+		| (pixels[offset + 2] << 8) | pixels[offset + 3]) >>> 0;
 	let mixed = colors.get(key);
 	if (!mixed) {
-		mixed = sourceOver(rgba, [pixels[offset]!, pixels[offset + 1]!, pixels[offset + 2]!, pixels[offset + 3]!]);
+		mixed = sourceOver(rgba, [pixels[offset], pixels[offset + 1], pixels[offset + 2], pixels[offset + 3]]);
 		colors.set(key, mixed);
 	}
 	pixels.set(mixed, offset);
@@ -232,8 +232,8 @@ function drawMovingMarker(
 	const x = timelineFrame % width;
 	for (let y = 0; y < height; y += 1) {
 		const offset = (y * width + x) * 4;
-		const luminance = (pixels[offset]! * 299 + pixels[offset + 1]! * 587
-			+ pixels[offset + 2]! * 114) / 1_000;
+		const luminance = (pixels[offset] * 299 + pixels[offset + 1] * 587
+			+ pixels[offset + 2] * 114) / 1_000;
 		const value = (luminance < 128) !== (width === 1 && timelineFrame % 2 === 1) ? 255 : 0;
 		pixels[offset] = value;
 		pixels[offset + 1] = value;
@@ -257,7 +257,7 @@ function validateChannels(value: readonly Float32Array[] | null): readonly Float
 	if (value.some((channel) => !(channel instanceof Float32Array))) {
 		throw new TypeError('Sound visualizer channels must be Float32Array PCM.');
 	}
-	const sampleCount = value[0]!.length;
+	const sampleCount = value[0].length;
 	if (value.some((channel) => channel.length !== sampleCount)) {
 		throw new RangeError('Sound visualizer channels must have equal lengths.');
 	}

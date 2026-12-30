@@ -75,7 +75,7 @@ export function createVideoPreviewSessionOwner<Session extends RetirableSession>
 		sealed = true; epoch = {};
 		const predecessor = drain, previous = current; current = null;
 		let resolve!: () => void, reject!: (error: unknown) => void;
-		closing = new Promise<void>((yes, no) => { resolve = yes; reject = no; });
+		closing = new Promise((yes, no) => { resolve = yes; reject = no; });
 		void closing.catch(() => undefined);
 		const barrier = startBarrier();
 		activeStop?.abort();

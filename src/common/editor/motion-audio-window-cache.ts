@@ -42,7 +42,7 @@ export function createMotionAudioWindowCache(provider: MotionAudioSampleProvider
 			const key = `${asset.sha256}:${startSample}:${count}`; blockWindows?.add(key); const previous = windows.get(key);
 			if (previous) { windows.delete(key); windows.set(key, previous); last = { digest: asset.sha256, key, window: previous }; return previous; }
 			const interleaved = await provider.read({ asset, startSample, sampleCount: count }, signal); signal.throwIfAborted(); validateMotionAudioWindow(interleaved, count, format);
-			const channels = format.channels === 2 ? splitStereo(interleaved, count) : [Float32Array.from({ length: count }, (_, index) => interleaved[index]!)];
+			const channels = format.channels === 2 ? splitStereo(interleaved, count) : [Float32Array.from({ length: count }, (_, index) => interleaved[index])];
 			const window = { channels, startSample, endSample, byteLength: count * format.channels * 4 };
 			while (byteLength + window.byteLength > maximumBytes) {
 				const oldest = windows.entries().next().value; if (!oldest) break;
@@ -57,8 +57,8 @@ export function createMotionAudioWindowCache(provider: MotionAudioSampleProvider
 function splitStereo(interleaved: Float32Array, count: number): readonly [Float32Array, Float32Array] {
 	const left = new Float32Array(count), right = new Float32Array(count);
 	for (let frame = 0, index = 0; frame < count; frame++, index += 2) {
-		left[frame] = interleaved[index]!;
-		right[frame] = interleaved[index + 1]!;
+		left[frame] = interleaved[index];
+		right[frame] = interleaved[index + 1];
 	}
 	return [left, right];
 }

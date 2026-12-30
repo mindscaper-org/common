@@ -28,8 +28,8 @@ export async function nativeSurroundOpusAdmission(file: Blob, options: Readonly<
 	signal?.throwIfAborted();
 	const identification = await findAudioIdentificationPage(file, 'opus');
 	signal?.throwIfAborted();
-	const header = identification?.subarray(27 + identification[26]!);
-	if (!header || header.length < 19 || header[9]! < 3 || header[9]! > 8) return null;
+	const header = identification?.subarray(27 + identification[26]);
+	if (!header || header.length < 19 || header[9] < 3 || header[9] > 8) return null;
 	const { Input, BlobSource, OGG, AudioSampleSink, EncodedPacketSink } = await import('mediabunny');
 	signal?.throwIfAborted();
 	const input = options.createInput?.(file) ?? new Input({ source: new BlobSource(file, { maxCacheSize: 4 * 1024 ** 2, useStreamReader: false }), formats: [OGG] });

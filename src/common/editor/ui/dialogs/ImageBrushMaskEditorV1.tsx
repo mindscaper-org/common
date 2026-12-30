@@ -47,13 +47,13 @@ const BUFFER_SIZE = Object.getOwnPropertyDescriptor(ArrayBuffer.prototype, 'byte
 
 export default function ImageBrushMaskEditorV1<Receipt extends ImageBrushMaskResourceAcknowledgementV1>(props: ImageBrushMaskEditorPropsV1<Receipt>) {
 	const text = props.messages ?? photoDevelopBrushMaskCopy(props.locale), words = photoDevelopCopy(props.locale), maskWords = photoDevelopMaskManagementCopy(props.locale);
-	const [form, setForm] = useState<Form>(() => initial(props.develop, '', 256, 256));
+	const [form, setForm] = useState(() => initial(props.develop, '', 256, 256));
 	const [request, setRequest] = useState<Request>({ width: 256, height: 256, epoch: 0 }), [failure, setFailure] = useState(false);
 	const [lifecycle, setLifecycle] = useState(0), [finishing, setFinishing] = useState(false);
 	const finalizing = useRef(false), rememberedFailure = useRef<Readonly<{ value: unknown }> | null>(null);
 	const latest = useRef(props); latest.current = props;
 	const live = useRef(true), rendered = useRef(form); rendered.current = form;
-	const active = useRef<ImageBrushMaskAuthoringOwnerV1<Receipt> | null>(null), predecessor = useRef<Promise<void>>(Promise.resolve());
+	const active = useRef<ImageBrushMaskAuthoringOwnerV1<Receipt> | null>(null), predecessor = useRef(Promise.resolve());
 	const canvas = useRef<HTMLCanvasElement | null>(null), paintWork = useRef<Promise<unknown>>(Promise.resolve());
 	const drag = useRef<Readonly<{ id: number; stroke: Omit<BrushMaskStrokeV1, 'points'>; points: BrushMaskPointV1[] }> | null>(null);
 	const generation = useMemo(() => ({ port: props.port, develop: props.develop, request, lifecycle, renderer: props.withBrushDraftFrame,
@@ -114,7 +114,7 @@ export default function ImageBrushMaskEditorV1<Receipt extends ImageBrushMaskRes
 		let closing: Promise<void> | null = null;
 		return () => { if (closing) return closing;
 			let resolve!: () => void, reject!: (error: unknown) => void;
-			closing = new Promise<void>((accept, refuse) => { resolve = accept; reject = refuse; });
+			closing = new Promise((accept, refuse) => { resolve = accept; reject = refuse; });
 			// A durable install ACK may arrive while Close joins its delivery.
 			// Fence all editing actions before cancellation starts that join.
 			retirement.begun = true; drag.current = null;
@@ -190,7 +190,7 @@ export default function ImageBrushMaskEditorV1<Receipt extends ImageBrushMaskRes
 	const update = (value: Form) => { if (generation.renderer ? current() : interactive()) { rendered.current = value; setForm(value); setFailure(false); } };
 	const changeMask = (id: string) => {
 		if (!interactive() || id !== '' && !masks.some(mask => mask.id === id)) return;
-		const reference = id ? normalizeBrushMaskResourceReferenceV1(masks.find(mask => mask.id === id)!.inputs[0]!.sourceRef) : null;
+		const reference = id ? normalizeBrushMaskResourceReferenceV1(masks.find(mask => mask.id === id)!.inputs[0].sourceRef) : null;
 		const width = reference?.width ?? 256, height = reference?.height ?? 256;
 		setForm(initial(props.develop, id, width, height)); setFailure(false);
 		setRequest({ width, height, ...(!!reference && { reference }), epoch: request.epoch + 1 });
@@ -348,7 +348,7 @@ function paintGrid(target: HTMLCanvasElement, alpha: Uint8Array<ArrayBuffer>, wi
 	const bytes = new Uint8ClampedArray(width * height * 4), backing = bytes.buffer;
 	let operation: Readonly<{ error: unknown }> | null = null, cleanup: Readonly<{ error: unknown }> | null = null;
 	try {
-		for (let index = 0; index < alpha.length; index++) { bytes[index * 4] = 32; bytes[index * 4 + 1] = 160; bytes[index * 4 + 2] = 255; bytes[index * 4 + 3] = alpha[index]!; }
+		for (let index = 0; index < alpha.length; index++) { bytes[index * 4] = 32; bytes[index * 4 + 1] = 160; bytes[index * 4 + 2] = 255; bytes[index * 4 + 3] = alpha[index]; }
 		if (qualified) {
 			paintPixelFrameCanvasV1(target, { descriptor: { schemaVersion: 1, width, height, sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' }, pixels: new Uint8Array(backing) },
 				{ signal, limits: { maximumSidePixels: 1024, maximumPixels: 1_048_576, maximumBytes: 4_194_304 } });

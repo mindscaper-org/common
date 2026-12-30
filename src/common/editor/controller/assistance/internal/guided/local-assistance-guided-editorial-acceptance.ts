@@ -60,11 +60,11 @@ export function acknowledgeLocalAssistanceGuidedEditorialSelection(
 		|| review.workflowId !== workflow.workflowId) {
 		throw new TypeError('The Guided editorial review does not correlate to its exact workflow.');
 	}
-	const output = reviewedTerminal(review.outputs, terminalClaims[0]!);
+	const output = reviewedTerminal(review.outputs, terminalClaims[0]);
 	const choices = reviewedChoices(review.choices);
 	const candidateAuthority = Object.freeze(choices.map(({ id }) => id));
 	const semantic = reviewAssistanceEditorialProposalV1(output.semantic, candidateAuthority);
-	if (semantic.candidates.some(({ candidateId }, index) => candidateId !== choices[index]!.id)) {
+	if (semantic.candidates.some(({ candidateId }, index) => candidateId !== choices[index].id)) {
 		throw new TypeError('The Guided editorial choice order changed reviewed candidate authority.');
 	}
 	const selectedIds = selectedChoices(request.selectedChoiceIds, choices);

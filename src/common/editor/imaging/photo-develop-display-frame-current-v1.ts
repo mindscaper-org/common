@@ -62,11 +62,11 @@ export async function withPhotoDevelopDisplayFrameCurrentV1<Result>(value: unkno
 		const budget = new PhotoDevelopDisplayTaskBudgetV1(current);
 		if (resolution === 'proxy' || overlay) for (let y = 0; y < size.height; y++) for (let x = 0; x < size.width; x++) {
 			const sample = Math.floor(y * height / size.height) * width + Math.floor(x * width / size.width), at = (y * size.width + x) * 4;
-			if (resolution === 'proxy') for (let channel = 0; channel < 4; channel++) pixels[at + channel] = source[sample * 4 + channel]!;
+			if (resolution === 'proxy') for (let channel = 0; channel < 4; channel++) pixels[at + channel] = source[sample * 4 + channel];
 			if (overlay && coverage instanceof Uint8Array && codes && color) {
-				const c = coverage[sample]!; writeImageOutputColorPixelV1(color, mode === 'grayscale' ? c : 255,
+				const c = coverage[sample]; writeImageOutputColorPixelV1(color, mode === 'grayscale' ? c : 255,
 					mode === 'grayscale' ? c : 48, mode === 'grayscale' ? c : 48, mode === 'grayscale' ? 255 : c, codes);
-				for (let channel = 0; channel < 4; channel++) overlay[at + channel] = codes[channel]!;
+				for (let channel = 0; channel < 4; channel++) overlay[at + channel] = codes[channel];
 			}
 			if (budget.visit()) await budget.yield();
 		}

@@ -27,7 +27,7 @@ export async function prepareLocalAssistanceAlignmentContext(
 			const words = segment.words.filter((word) => word.startFrame >= fence.sourceStartFrame
 				&& word.endFrame <= fence.sourceEndFrame && word.endFrame > word.startFrame);
 			if (words.length === 0) continue;
-			startFrame = words[0]!.startFrame;
+			startFrame = words[0].startFrame;
 			endFrame = words.at(-1)!.endFrame;
 			text = words.map((word) => word.text).join(' ');
 		}

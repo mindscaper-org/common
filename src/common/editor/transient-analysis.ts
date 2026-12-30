@@ -305,7 +305,7 @@ function detectTransientPcm(
 		let peakFrame = start;
 		for (let frame = start; frame < end; frame += 1) {
 			let amplitude: number;
-			if (amplitudes && frame < computedUntil) amplitude = amplitudes[frame % amplitudes.length]!;
+			if (amplitudes && frame < computedUntil) amplitude = amplitudes[frame % amplitudes.length];
 			else {
 				amplitude = aggregateAmplitude(channels, frame, channelPolicy);
 				if (amplitudes) { amplitudes[frame % amplitudes.length] = amplitude; computedUntil = frame + 1; }
@@ -320,7 +320,7 @@ function detectTransientPcm(
 		const novelty = Math.max(0, level - previousLevel);
 		admitPeak(novelty);
 		const slot = windowIndex % history.length;
-		if (windowIndex > parameters.baselineWindowHops) baselineSum -= history[slot]!;
+		if (windowIndex > parameters.baselineWindowHops) baselineSum -= history[slot];
 		const baselineCount = Math.min(windowIndex, parameters.baselineWindowHops);
 		pendingThreshold = Math.max(
 			floorAmplitude,
@@ -365,11 +365,11 @@ function aggregateAmplitude(
 ): number {
 	if (policy === 'linked-peak') {
 		let peak = 0;
-		for (const channel of channels) peak = Math.max(peak, Math.abs(channel[frame]!));
+		for (const channel of channels) peak = Math.max(peak, Math.abs(channel[frame]));
 		return peak;
 	}
 	let sum = 0;
-	for (const channel of channels) sum += channel[frame]!;
+	for (const channel of channels) sum += channel[frame];
 	return Math.abs(sum / channels.length);
 }
 

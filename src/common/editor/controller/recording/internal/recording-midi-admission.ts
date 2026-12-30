@@ -40,7 +40,7 @@ export function createRecordingMidiAdmission<Project extends RecordingProject>(r
 				: { kind: 'device', deviceId: preferred.deviceId, channelStart: 0, channelCount: preferred.channelCount }, channels: preferred.channelCount }]
 			: legacy ? [{ route: { kind: 'device', deviceId: 'default', channelStart: 0, channelCount: 2 }, channels: 2 }]
 				: planRoutedRecordingSources(routedRecordingTargetTracks(project, options), runtime.getRoutes(), recordingRouteSourceKey).groups
-					.map(group => ({ route: group.routes[0]!.route, channels: Math.max(...group.routes.map(item => item.route.channelStart + item.route.channelCount)) }));
+					.map(group => ({ route: group.routes[0].route, channels: Math.max(...group.routes.map(item => item.route.channelStart + item.route.channelCount)) }));
 		// Keep display permission in the invoking gesture, ahead of every await.
 		const singleRecordingSource = sources.length === 1 && mode === 'ordinary' && options.timedStartTimeMs === undefined;
 		const input = sources[0]?.route, preparesWASAPIPin = singleRecordingSource

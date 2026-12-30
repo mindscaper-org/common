@@ -32,7 +32,7 @@ export function inspectDtsAudioSampleRate(bytes: Uint8Array): number | null {
 export function readDtsCoreFrameHeader(bytes: Uint8Array, offset: number, littleEndian = false): Readonly<{ byteLength: number; sampleRate: number }> | null {
 	if (offset < 0 || bytes.length - offset < DTS_CORE_HEADER_BYTES) return null;
 	const swap = littleEndian ? 1 : 0;
-	const byte = (index: number) => bytes[offset + (index ^ swap)]!;
+	const byte = (index: number) => bytes[offset + (index ^ swap)];
 	if (byte(0) !== 0x7f || byte(1) !== 0xfe || byte(2) !== 0x80 || byte(3) !== 1) return null;
 	const blocks = ((byte(4) & 1) * 64 + (byte(5) >>> 2)) + 1;
 	const byteLength = ((byte(5) & 3) * 4096 + byte(6) * 16 + (byte(7) >>> 4)) + 1;

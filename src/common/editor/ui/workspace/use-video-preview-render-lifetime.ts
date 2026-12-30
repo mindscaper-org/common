@@ -36,7 +36,7 @@ export function useVideoPreviewRenderLifetime<Value extends Compositor>(options:
 	const callbacks = useRef(options); callbacks.current = options;
 	const generation = useRef<Generation<Value> | null>(null);
 	const coordinatorRef = useRef<Coordinator | null>(null);
-	const predecessor = useRef<Promise<void>>(Promise.resolve());
+	const predecessor = useRef(Promise.resolve());
 	const replacing = useRef(false);
 	const current = useCallback((record: Generation<Value>) => generation.current === record && !record.retired, []);
 	const resume = useCallback(() => {
@@ -77,7 +77,7 @@ export function useVideoPreviewRenderLifetime<Value extends Compositor>(options:
 			record.retired = true;
 			if (generation.current === record) { coordinatorRef.current = null; options.compositorRef.current = null; }
 			let resolve!: () => void, reject!: (error: unknown) => void;
-			record.close = new Promise<void>((yes, no) => { resolve = yes; reject = no; });
+			record.close = new Promise((yes, no) => { resolve = yes; reject = no; });
 			void record.close.catch(() => undefined);
 			for (const cleanup of [unsubscribe, () => resize?.disconnect(), () => { if (windowBound) window.removeEventListener('resize', invalidate); }]) {
 				try { cleanup(); } catch (error) { add(error); }

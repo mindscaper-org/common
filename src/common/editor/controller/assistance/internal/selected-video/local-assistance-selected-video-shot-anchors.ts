@@ -42,7 +42,7 @@ export function readLocalAssistanceSelectedVideoShotAnchorFrames(
 		if (!annotation || typeof annotation.id !== 'string'
 			|| !annotation.id.startsWith('assistance-shot:')) continue;
 		const match = SHOT_ID.exec(annotation.id);
-		if (!match || annotation.batchId !== `assistance-shot-batch:${match[1]!}`
+		if (!match || annotation.batchId !== `assistance-shot-batch:${match[1]}`
 			|| annotation.kind !== 'marker' || annotation.anchor !== 'sample'
 			|| typeof annotation.sequenceId !== 'string') {
 			throw new TypeError('An accepted assistance shot marker lost its exact identity.');

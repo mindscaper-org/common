@@ -24,13 +24,13 @@ export class LimiterLookaheadPeakWindow {
 			this.head = (this.head + 1) % capacity;
 			this.size--;
 		}
-		while (this.size && this.peaks[(this.head + this.size - 1) % capacity]! <= peak) this.size--;
+		while (this.size && this.peaks[(this.head + this.size - 1) % capacity] <= peak) this.size--;
 		const tail = (this.head + this.size) % capacity;
 		this.peaks[tail] = peak;
 		this.positions[tail] = this.cursor;
 		this.size++;
 		this.cursor = (this.cursor + 1) % capacity;
-		return this.peaks[this.head]!;
+		return this.peaks[this.head];
 	}
 }
 

@@ -35,7 +35,7 @@ export function createDialogueAlignmentPreview(lifetime: EditorControllerLifetim
 				if (state === 'stopped' && started && generation === request) release?.();
 			} });
 			engine = owned;
-			const length = audio.channels[0]!.length;
+			const length = audio.channels[0].length;
 			const project = createAudioPreviewProject({ sampleRate: audio.sampleRate, sources: [{ id: 'preview-source', storageKey: 'preview-source',
 				name: 'Dialogue preview', sampleRate: audio.sampleRate, channelCount: audio.channels.length, frameCount: length }],
 				clips: [{ id: 'preview-clip', sourceId: 'preview-source', timelineStartFrame: 0, durationFrames: length, sourceStartFrame: 0, sourceDurationFrames: length }],

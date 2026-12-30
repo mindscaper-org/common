@@ -41,7 +41,7 @@ export function acquireTimelineLaneGeometry(root: HTMLElement): TimelineLaneGeom
 		const trackRows = rows.filter(row => row.matches('.audio-editor-track-row'));
 		lastTrackBottom = trackRows.length
 			? trackRows.reduce((bottom, row) => Math.max(bottom, row.getBoundingClientRect().bottom - origin), -Infinity) : surfaceTop;
-		const nextObserved = new Set<Element>([root, ...rows]);
+		const nextObserved = new Set([root, ...rows]);
 		if (surface) nextObserved.add(surface);
 		if (preview) nextObserved.add(preview);
 		for (const element of observed) if (!nextObserved.has(element)) { resizeObserver?.unobserve(element); observed.delete(element); }

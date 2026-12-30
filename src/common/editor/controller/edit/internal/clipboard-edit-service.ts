@@ -270,7 +270,7 @@ export function createClipboardEditService(
 			clipboard.tracks, sessionClipboard?.sources ?? [], preparedCarrier !== null, dependencies.createId, dependencies.copy, scope?.trackIds);
 		const paste = preparePaste(clipboard, project, atFrame, trackMap, mode, pasteAsNewClip, sequenceMap, scope?.trackIds);
 		const pasteCommands: CurrentAudioEditorMutationCommandV2[] = [...commands, paste];
-		const command: CurrentAudioEditorMutationCommandV2 = pasteCommands.length === 1 ? pasteCommands[0]! : { type: 'batch', commands: pasteCommands };
+		const command: CurrentAudioEditorMutationCommandV2 = pasteCommands.length === 1 ? pasteCommands[0] : { type: 'batch', commands: pasteCommands };
 		if (!preparedCarrier || !dependencies.prepareEditClipboardPasteCommand) return command;
 		return dependencies.prepareEditClipboardPasteCommand(
 			project, preparedCarrier, command, dependencies.createId,

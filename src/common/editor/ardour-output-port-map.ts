@@ -96,7 +96,7 @@ export function indexArdourOutputPorts(routes: readonly XmlElement[], playlists:
 		if (routesByName.get(route.attributes.name ?? '')?.length !== 1) return false;
 		const sources = new Set<XmlElement>();
 		for (const port of targetInputs.get(route)!.index.keys()) {
-			const name = port.attributes.name!;
+			const name = port.attributes.name;
 			if (!inputsByName.get(name) || port.children.some(child => child.name !== 'Connection')) return false;
 			const connected = [...port.children.map(child => outputsByName.get(child.attributes.other ?? '')), ...(outputsByDestination.get(name) ?? [])];
 			for (const source of connected) {
@@ -109,7 +109,7 @@ export function indexArdourOutputPorts(routes: readonly XmlElement[], playlists:
 		const downstream = readOutputPortMap(route);
 		const upstreamIds = new Set([...sources].map(ardourRouteId));
 		if (downstream ? downstream.assignments.some(({ target }) => target !== null && (receiverIds.has(target) || upstreamIds.has(target)))
-			: outputs.some(port => port.children.length || inputsBySource.has(port.attributes.name!))) return false;
+			: outputs.some(port => port.children.length || inputsBySource.has(port.attributes.name))) return false;
 		return [...sources].every(source => {
 			const patch = readOutputPortMap(source);
 			return patch?.assignments.some(assignment => assignment.target === target)
@@ -122,7 +122,7 @@ export function indexArdourOutputPorts(routes: readonly XmlElement[], playlists:
 		if (!outputs || ardourRouteHasFlag(source, 'MasterOut') || ardourRouteHasFlag(source, 'MonitorOut')) return undefined;
 		const patches = new Map<XmlElement, TargetPatch>();
 		for (const [sourceChannel, port] of outputs.entries()) {
-			const name = port.attributes.name!;
+			const name = port.attributes.name;
 			if (!outputsByName.get(name) || port.children.some(child => child.name !== 'Connection')) return undefined;
 			const inputPorts = [...port.children.map(child => inputsByName.get(child.attributes.other ?? '')), ...(inputsBySource.get(name) ?? [])];
 			for (const input of inputPorts) {

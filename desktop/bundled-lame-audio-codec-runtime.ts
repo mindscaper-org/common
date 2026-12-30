@@ -49,7 +49,7 @@ const INITIAL_MEMORY_BYTES = 8 * 1024 * 1024;
 const MAXIMUM_MEMORY_BYTES = 256 * 1024 * 1024;
 const MAXIMUM_OUTPUT_BYTES = 128 * 1024 * 1024;
 const MINIMUM_ENCODER_BUFFER_BYTES = 7_200;
-const ADMITTED_SAMPLE_RATES = new Set<number>([32_000, 44_100, 48_000]);
+const ADMITTED_SAMPLE_RATES = new Set([32_000, 44_100, 48_000]);
 const {
 	abortReason, admitTarget: desktopTarget, failure: failed, isAbortError,
 	throwIfAborted,

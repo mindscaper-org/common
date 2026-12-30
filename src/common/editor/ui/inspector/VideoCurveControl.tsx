@@ -39,8 +39,8 @@ export default function VideoCurveControl(props: Readonly<{ label: string; point
 		</svg>
 		<button type="button" disabled={disabled || points.length >= 32} aria-label={`${messages.addPoint}: ${label}`} onClick={() => {
 			if (!current() || points.length >= 32) return; let left = 0;
-			for (let n = 1; n < points.length - 1; n++) if (points[n + 1]!.x - points[n]!.x > points[left + 1]!.x - points[left]!.x) left = n;
-			const a = points[left]!, b = points[left + 1]!, x = (a.x + b.x) / 2;
+			for (let n = 1; n < points.length - 1; n++) if (points[n + 1].x - points[n].x > points[left + 1].x - points[left].x) left = n;
+			const a = points[left], b = points[left + 1], x = (a.x + b.x) / 2;
 			change([...points.slice(0, left + 1), { x, y: (a.y + b.y) / 2 }, ...points.slice(left + 1)]);
 		}}>{messages.addPoint}</button>
 		<ol>{points.map((point, index) => <li key={index}>

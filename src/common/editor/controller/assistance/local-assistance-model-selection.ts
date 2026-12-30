@@ -103,7 +103,7 @@ export function localAssistanceSelectedModels(
 		const matches = resolved.filter((model) => slot.includes(model.task)
 			&& localAssistanceModelCompatible(operation, model, shotDetectionMode));
 		if (matches.length !== 1) return null;
-		ordered.push(matches[0]!);
+		ordered.push(matches[0]);
 	}
 	return Object.freeze(ordered);
 }

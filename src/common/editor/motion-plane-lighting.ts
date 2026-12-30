@@ -19,9 +19,9 @@ export function shadeMotionPlaneFragment(lighting: MotionLighting, camera: Motio
 	const view = Math.hypot(vx, vy, vz); vx /= view; vy /= view; vz /= view;
 	if (nx * vx + ny * vy + nz * vz < 0) { nx = -nx; ny = -ny; nz = -nz; }
 	let r = 0; let g = 0; let b = 0;
-	const alpha = pixels[slot + 3]!;
+	const alpha = pixels[slot + 3];
 	for (const light of lighting.lights) {
-		if (light.kind === 'ambient') { r += pixels[slot]! * material.ambient * light.rgb[0]; g += pixels[slot + 1]! * material.ambient * light.rgb[1]; b += pixels[slot + 2]! * material.ambient * light.rgb[2]; continue; }
+		if (light.kind === 'ambient') { r += pixels[slot] * material.ambient * light.rgb[0]; g += pixels[slot + 1] * material.ambient * light.rgb[1]; b += pixels[slot + 2] * material.ambient * light.rgb[2]; continue; }
 		const lx = light.position[0] - x; const ly = light.position[1] - y; const lz = light.position[2] - z; const distance = Math.hypot(lx, ly, lz);
 		if (distance <= 1e-12) continue;
 		const ux = lx / distance; const uy = ly / distance; const uz = lz / distance;
@@ -36,9 +36,9 @@ export function shadeMotionPlaneFragment(lighting: MotionLighting, camera: Motio
 		if (material.receivesShadows && light.castsShadows) amount *= shadowTransmission(camera, plane, planes, x, y, z, lx, ly, lz, scratch, lens);
 		const hx = ux + vx; const hy = uy + vy; const hz = uz + vz; const length = Math.hypot(hx, hy, hz);
 		const specular = length ? material.specular * Math.max(0, (nx * hx + ny * hy + nz * hz) / length) ** material.shininess * alpha : 0;
-		r += (pixels[slot]! * material.diffuse * diffuse + specular) * light.rgb[0] * amount;
-		g += (pixels[slot + 1]! * material.diffuse * diffuse + specular) * light.rgb[1] * amount;
-		b += (pixels[slot + 2]! * material.diffuse * diffuse + specular) * light.rgb[2] * amount;
+		r += (pixels[slot] * material.diffuse * diffuse + specular) * light.rgb[0] * amount;
+		g += (pixels[slot + 1] * material.diffuse * diffuse + specular) * light.rgb[1] * amount;
+		b += (pixels[slot + 2] * material.diffuse * diffuse + specular) * light.rgb[2] * amount;
 	}
 	pixels[slot] = Math.min(alpha, r); pixels[slot + 1] = Math.min(alpha, g); pixels[slot + 2] = Math.min(alpha, b);
 }
@@ -53,7 +53,7 @@ function shadowTransmission(camera: MotionCamera, receiver: MotionDepthPlane, pl
 		if (Math.abs(vz) <= 1e-12 * Math.hypot(vx, vy, vz)) continue;
 		const t = -oz / vz; if (t <= 1e-7 || t >= 1 - 1e-7 || !Number.isFinite(t)) continue;
 		sampleMotionPlaneSurface(caster.local.surface, ox + vx * t - caster.local.origin[0] - 0.5, oy + vy * t - caster.local.origin[1] - 0.5, scratch);
-		let coverage = scratch[3]! * clampNumber(caster.opacity ?? caster.layer.state.transform.opacity, 0, 1);
+		let coverage = scratch[3] * clampNumber(caster.opacity ?? caster.layer.state.transform.opacity, 0, 1);
 		if (coverage && caster.matte) {
 			const view = camera.view; const wx = x + dx * t; const wy = y + dy * t; const wz = z + dz * t;
 			const cx = view[0] * wx + view[4] * wy + view[8] * wz + view[12]; const cy = view[1] * wx + view[5] * wy + view[9] * wz + view[13]; const depth = view[2] * wx + view[6] * wy + view[10] * wz + view[14];
@@ -61,7 +61,7 @@ function shadowTransmission(camera: MotionCamera, receiver: MotionDepthPlane, pl
 				const factor = camera.projection === 'perspective' ? camera.zoom / depth : camera.zoom / Math.max(camera.width, camera.height);
 				sampleMotionPlaneSurface(caster.matte.surface, camera.width / 2 + (cx - lens[0] * (1 - depth / camera.focusDistance)) * factor - 0.5, camera.height / 2 + (cy - lens[1] * (1 - depth / camera.focusDistance)) * factor - 0.5, scratch);
 			} else scratch.fill(0);
-			coverage *= motionPlaneMatteWeight(caster.matte, scratch[0]!, scratch[1]!, scratch[2]!, scratch[3]!);
+			coverage *= motionPlaneMatteWeight(caster.matte, scratch[0], scratch[1], scratch[2], scratch[3]);
 		}
 		transmission *= 1 - clampNumber(coverage, 0, 1); if (transmission <= 0) return 0;
 	}

@@ -29,7 +29,7 @@ export function createMediaMetadataDelivery(metadata: Readonly<Record<string, st
 			for (const segment of segments) {
 				const start = BigInt(segment.sourceStartFrame) * 1000n, end = BigInt(segment.sourceEndFrame) * 1000n;
 				for (let index = lyricIndex(lyrics, start, inputRate); index < lyrics.length; index++) {
-					const lyric = lyrics[index]!, position = BigInt(lyric.milliseconds) * inputRate;
+					const lyric = lyrics[index], position = BigInt(lyric.milliseconds) * inputRate;
 					if (position >= end) break;
 					const milliseconds = BigInt(roundRational((position - start) * outputRate
 						+ BigInt(segment.outputStartFrame) * 1000n * inputRate, inputRate * outputRate, 'point'));
@@ -53,7 +53,7 @@ function parseTimedLyrics(value: string): TimedLyric[] | null {
 		if (!match) return null; // The owning ID3 encoder retains its localized admission error.
 		const milliseconds = Number(match[1]) * 60_000 + Number(match[2]) * 1000 + Number((match[3] ?? '').padEnd(3, '0'));
 		if (!isSafeIntegerInRange(milliseconds, undefined, 0xffff_ffff)) return null;
-		lyrics.push({ milliseconds, text: match[4]! });
+		lyrics.push({ milliseconds, text: match[4] });
 	}
 	return lyrics;
 }
@@ -62,7 +62,7 @@ function lyricIndex(lyrics: readonly TimedLyric[], start: bigint, rate: bigint):
 	let low = 0, high = lyrics.length;
 	while (low < high) {
 		const middle = (low + high) >>> 1;
-		if (BigInt(lyrics[middle]!.milliseconds) * rate < start) low = middle + 1;
+		if (BigInt(lyrics[middle].milliseconds) * rate < start) low = middle + 1;
 		else high = middle;
 	}
 	return low;

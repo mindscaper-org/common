@@ -21,11 +21,11 @@ export function inspectNistPcmSourceGeometry(bytes: Uint8Array): NistPcmSourceGe
 	const fields = new Map<string, Readonly<{ type: string; value: string }>>();
 	for (const line of lines) {
 		const match = /^([A-Za-z_][A-Za-z0-9_]{0,63}) -(i|r|s([0-9]{1,5})) (.*)$/u.exec(line);
-		if (!match || fields.has(match[1]!)) return null;
-		const type = match[2]!, value = match[4]!;
+		if (!match || fields.has(match[1])) return null;
+		const type = match[2], value = match[4];
 		if (type.startsWith('s') ? value.length !== Number(match[3]) : type === 'i'
 			? !/^[+-]?[0-9]{1,16}$/u.test(value) : !Number.isFinite(Number(value)) || value.trim() === '') return null;
-		fields.set(match[1]!, { type, value });
+		fields.set(match[1], { type, value });
 	}
 	const integer = (name: string): number | null => {
 		const field = fields.get(name);

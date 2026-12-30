@@ -209,7 +209,7 @@ export function createEditorPreferencesService<Preferences extends EditorPrefere
 		if (!toolbars[toolbarId]) throw new ReferenceError(`Toolbar ${toolbarId} does not exist.`);
 		const orderedIds = Object.keys(toolbars)
 			.filter((id) => id !== toolbarId)
-			.sort((left, right) => toolbars[left]!.order - toolbars[right]!.order);
+			.sort((left, right) => toolbars[left].order - toolbars[right].order);
 		const index = Math.max(0, Math.min(orderedIds.length, Math.round(Number(requestedIndex) || 0)));
 		orderedIds.splice(index, 0, toolbarId);
 		const changes = Object.fromEntries(orderedIds.map((id, order) => [id, { ...toolbars[id], order }]));

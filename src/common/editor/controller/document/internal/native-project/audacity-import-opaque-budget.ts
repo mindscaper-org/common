@@ -37,7 +37,7 @@ export function fitAudacityOpaqueBinary<Project extends object>(project: Project
 		else groups.set(key, [blob]);
 	}
 	for (const group of groups.values()) {
-		const groupBytes = group[0]!.value.byteLength * group.length;
+		const groupBytes = group[0].value.byteLength * group.length;
 		if (retainedBytes + groupBytes > limits.maximumTotalPayloadBytes
 			|| retainedCount + group.length > limits.maximumPayloadCount) {
 			for (const blob of group) omitted.add(blob);

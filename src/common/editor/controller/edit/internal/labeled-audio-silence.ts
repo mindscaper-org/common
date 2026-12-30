@@ -174,7 +174,7 @@ function coveredSpans(
 	const overlaps: LabeledAudioRegion[] = [];
 	let labelIndex = 0, clipIndex = 0;
 	while (labelIndex < labels.length && clipIndex < occupied.length) {
-		const label = labels[labelIndex]!, clip = occupied[clipIndex]!;
+		const label = labels[labelIndex], clip = occupied[clipIndex];
 		const startFrame = Math.max(label.startFrame, clip.startFrame);
 		const endFrame = Math.min(label.endFrame, clip.endFrame);
 		if (endFrame > startFrame) overlaps.push({ startFrame, endFrame });

@@ -124,7 +124,7 @@ export function sameImmutableTimelineLabels(left: readonly TimelineLabelRange[],
 	for (let index = 0; index < left.length; index++) {
 		const descriptor = Object.getOwnPropertyDescriptor(right, index);
 		if (!descriptor || !('value' in descriptor)) return false;
-		const previous = left[index]!, current = descriptor.value as TimelineLabelRange;
+		const previous = left[index], current = descriptor.value as TimelineLabelRange;
 		if (previous === current) continue;
 		if (!immutableLabel(current) || !Object.is(previous.id, current.id) || !Object.is(previous.title, current.title)
 			|| !Object.is(previous.startFrame, current.startFrame) || !Object.is(previous.endFrame, current.endFrame)) return false;

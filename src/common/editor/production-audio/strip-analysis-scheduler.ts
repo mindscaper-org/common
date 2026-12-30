@@ -77,7 +77,7 @@ export function createStripAnalysisScheduler(optionsValue: unknown): StripAnalys
 			let lastScheduledIndex: number | null = null;
 			for (let offset = 0; offset < candidates.length; offset += 1) {
 				const index = (start + offset) % candidates.length;
-				const candidate = candidates[index]!;
+				const candidate = candidates[index];
 				if (!candidate.visible && !candidate.armed) continue;
 				eligibleCount += 1;
 				if (scheduled.length >= maximumStrips) {

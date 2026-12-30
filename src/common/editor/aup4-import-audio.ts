@@ -48,12 +48,12 @@ async function* streamChannel(
 			const samples = block.blockId < 0 ? new Float32Array(count) : await read(block, offset, count);
 			check();
 			if (samples.length !== count) throw new Error('An Audacity sample block returned an incomplete audio range.');
-			const output = resampler ? resampler.push([samples])[0]! : samples;
+			const output = resampler ? resampler.push([samples])[0] : samples;
 			if (output.length) yield output;
 		}
 	}
 	if (resampler && channel.frameCount) {
-		const tail = resampler.finish(channel.outputFrames)[0]!;
+		const tail = resampler.finish(channel.outputFrames)[0];
 		if (tail.length) yield tail;
 	}
 }

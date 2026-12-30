@@ -117,7 +117,7 @@ function PianoRollEditor({ controller, snapshot, copy: inputCopy, blocked, run, 
 		tempoMap: project.tempoMap, signatureMap: project.signatureMap, tempo }), [project.sampleRate, project.tempoMap, project.signatureMap, tempo]);
 	const gridWidth = Math.max(0, panelSize.width - 104);
 	const gridHeight = Math.max(64, panelSize.height - controlsSize.height - 52 - VELOCITY_LANE_HEIGHT);
-	const velocityNotes = useMemo(() => designClip.notes.map((note, index) => ({ ...note, id: notes[index]!.id })), [designClip.notes, notes]);
+	const velocityNotes = useMemo(() => designClip.notes.map((note, index) => ({ ...note, id: notes[index].id })), [designClip.notes, notes]);
 	const selectedNotes = useMemo(() => notes.filter(note => selectedIds.has(note.id)), [notes, selectedIds]);
 	const activeNote = selectedNotes[0];
 	const retireNoteGesture = useCallback(() => {
@@ -188,7 +188,7 @@ function PianoRollEditor({ controller, snapshot, copy: inputCopy, blocked, run, 
 	const select = (numericIds: readonly number[], additive = false) => {
 		setSelectedIds(previous => new Set([
 			...(additive ? previous : []),
-			...numericIds.flatMap(id => notes[id - 1]?.id ? [notes[id - 1]!.id] : []),
+			...numericIds.flatMap(id => notes[id - 1]?.id ? [notes[id - 1].id] : []),
 		]));
 	};
 	const selectNote = (numericId: number, additive = false) => {
@@ -314,7 +314,7 @@ function PianoRollEditor({ controller, snapshot, copy: inputCopy, blocked, run, 
 							durationFrames: Math.max(1, secondsToSampleFrame(note.duration, sampleRate, 'point')) }));
 						setSelectedIds(new Set([id]));
 					}}
-					onDeleteNotes={ids => deleteNotes(ids.flatMap(id => notes[id - 1]?.id ? [notes[id - 1]!.id] : []))}
+					onDeleteNotes={ids => deleteNotes(ids.flatMap(id => notes[id - 1]?.id ? [notes[id - 1].id] : []))}
 					onUpdateNote={(id, changes) => update(id, midiNoteChanges(changes, sampleRate))}
 					onResizeNote={(id, duration) => update(id, { durationFrames: Math.max(1, Math.round(duration * sampleRate)) })}
 					onMoveNotes={(ids, pitch, time) => ids.forEach(id => { const note = notes[id - 1]; if (note) update(id, { pitch: clampNumber(note.pitch + pitch, 0, 127), startFrame: Math.max(0, note.startFrame + Math.round(time * sampleRate)) }); })}

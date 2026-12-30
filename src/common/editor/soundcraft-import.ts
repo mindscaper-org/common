@@ -180,7 +180,7 @@ function soundcraftRate(value: unknown): { rate: Rational; dropFrame: boolean } 
 		Fps47_952: { num: 48000, den: 1001 }, Fps48: { num: 48, den: 1 }, Fps100: { num: 100, den: 1 },
 		Fps119_88: { num: 120000, den: 1001 }, Fps120: { num: 120, den: 1 },
 	};
-	const key = dawText(value, 'Fps30'), rate = Object.hasOwn(rates, key) ? rates[key]! : null;
+	const key = dawText(value, 'Fps30'), rate = Object.hasOwn(rates, key) ? rates[key] : null;
 	if (!rate) throw new RangeError('Unsupported SoundCraft frame rate.');
 	return { rate, dropFrame: key.endsWith('Drop') };
 }

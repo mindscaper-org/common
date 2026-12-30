@@ -16,7 +16,7 @@ export function createVideoThumbnailTimestampLookup(candidates: unknown, options
 	// first authored candidate so the nearest lookup needs a single search.
 	let unique = 0;
 	for (const entry of entries) {
-		if (unique === 0 || entries[unique - 1]!.timestamp !== entry.timestamp) entries[unique++] = entry;
+		if (unique === 0 || entries[unique - 1].timestamp !== entry.timestamp) entries[unique++] = entry;
 	}
 	entries.length = unique;
 	return time => {
@@ -25,7 +25,7 @@ export function createVideoThumbnailTimestampLookup(candidates: unknown, options
 			let low = 0, high = entries.length;
 			while (low < high) {
 				const middle = (low + high) >>> 1;
-				if (entries[middle]!.timestamp < time) low = middle + 1; else high = middle;
+				if (entries[middle].timestamp < time) low = middle + 1; else high = middle;
 			}
 			const before = entries[low - 1], after = entries[low];
 			const selected = !before ? after : !after ? before
@@ -35,13 +35,13 @@ export function createVideoThumbnailTimestampLookup(candidates: unknown, options
 		let low = 0; let high = entries.length;
 		while (low < high) {
 			const middle = (low + high) >>> 1;
-			const value = entries[middle]!.timestamp;
+			const value = entries[middle].timestamp;
 			if (value < time && Math.abs(value - time) >= 0.05) low = middle + 1;
 			else high = middle;
 		}
 		let result: typeof entries[number] | undefined;
 		for (let index = low; index < entries.length; index++) {
-			const entry = entries[index]!;
+			const entry = entries[index];
 			if (entry.timestamp > time && Math.abs(entry.timestamp - time) >= 0.05) break;
 			if (Math.abs(entry.timestamp - time) < 0.05 && (!result || entry.ordinal < result.ordinal)) result = entry;
 			if (result?.ordinal === 0) break;

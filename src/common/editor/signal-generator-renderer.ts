@@ -174,7 +174,7 @@ function prepareDtmf(options: Options, sampleRate: number, channelCount: number)
 	updateToneGeometry();
 	function fillTone(output: Float32Array, destination: number, start: number, frames: number,
 		symbol: string, symbolFrames: number): void {
-		const [low, high] = DTMF[symbol]!;
+		const [low, high] = DTMF[symbol];
 		const lowAngular = 2 * Math.PI * low;
 		const highAngular = 2 * Math.PI * high;
 		// A one-frame symbol samples the middle of its interval; both sine waves are zero at its onset.
@@ -201,7 +201,7 @@ function prepareDtmf(options: Options, sampleRate: number, channelCount: number)
 			const localStart = Math.max(start, toneStart) - toneStart;
 			const toneCount = Math.min(end, toneEnd) - Math.max(start, toneStart);
 			if (toneCount > 0) {
-				const symbol = sequence[symbolIndex]!;
+				const symbol = sequence[symbolIndex];
 				const symbolFrames = toneEnd - toneStart;
 				const key = `${symbol}:${symbolFrames}`;
 				let cached = tones.get(key);
@@ -262,7 +262,7 @@ function prepareMorse(options: Options, sampleRate: number, channelCount: number
 		const output = new Float32Array(frames);
 		const end = start + frames;
 		while (segmentIndex < schedule.length) {
-			const segment = schedule[segmentIndex]!;
+			const segment = schedule[segmentIndex];
 			if (segment.start >= end) break;
 			if (segment.tone) {
 				const length = segment.end - segment.start;

@@ -250,7 +250,7 @@ export function prepareMixRenderCommit(
 ): MixRenderCommit {
 	if (!targetTracks.length) throw new TypeError('At least one target track is required.');
 	const targetIds = new Set(targetTracks.map((track) => track.id));
-	const bottomTrack = targetTracks[targetTracks.length - 1]!;
+	const bottomTrack = targetTracks[targetTracks.length - 1];
 	const singleTrack = targetTracks.length === 1;
 	const trackId = singleTrack ? bottomTrack.id : options.createId('mixed-track');
 	const clipId = options.createId('mixed-clip');

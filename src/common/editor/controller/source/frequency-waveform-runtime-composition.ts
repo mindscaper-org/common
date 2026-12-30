@@ -94,7 +94,7 @@ export function createFrequencyWaveformRuntime(inputs: FrequencyWaveformRuntimeI
 		if (frequencyWaveformWindowServicePromise) return frequencyWaveformWindowServicePromise;
 		const promise = import('./frequency-waveform-window-service.ts')
 			.then(({ createFrequencyWaveformWindowService }) => {
-				frequencyWaveformWindowService = createFrequencyWaveformWindowService<SourceRuntimeProject>({
+				frequencyWaveformWindowService = createFrequencyWaveformWindowService({
 					findClip,
 					findSource,
 					getProject: dependencies.getProject,

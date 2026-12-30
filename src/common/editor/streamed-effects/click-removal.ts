@@ -12,9 +12,9 @@ export async function* streamClickRemoval(input: AsyncGenerator<Float32Array[]>,
 	let windows: Float32Array[] = [], fill = 0, start = 0, separation = 2049;
 	for await (const channels of input) {
 		if (!windows.length) windows = channels.map(() => new Float32Array(size));
-		for (let from = 0; from < channels[0]!.length;) {
-			const count = Math.min(size - fill, channels[0]!.length - from);
-			channels.forEach((channel, c) => windows[c]!.set(channel.subarray(from, from + count), fill)); fill += count; from += count;
+		for (let from = 0; from < channels[0].length;) {
+			const count = Math.min(size - fill, channels[0].length - from);
+			channels.forEach((channel, c) => windows[c].set(channel.subarray(from, from + count), fill)); fill += count; from += count;
 			if (fill === size) {
 				processWindow(); yield windows.map(channel => channel.slice(0, hop));
 				windows.forEach(channel => channel.copyWithin(0, hop)); fill = hop; start += hop;

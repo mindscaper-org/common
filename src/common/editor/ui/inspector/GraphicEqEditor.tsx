@@ -69,7 +69,7 @@ export default function GraphicEqEditor({ name, label, descriptor, value, disabl
 				const candidate = gestureFor(name, elementId(index));
 				if (canRoute(candidate)) {
 					callbacks = candidate; routed.current.set(index, callbacks);
-					callbacks.onGestureBegin?.(latest.current[index]!);
+					callbacks.onGestureBegin?.(latest.current[index]);
 				}
 			}
 			callbacks?.onGesturePreview?.(gain);
@@ -79,7 +79,7 @@ export default function GraphicEqEditor({ name, label, descriptor, value, disabl
 	const begin = (event: PointerEvent<HTMLDivElement>): void => {
 		if (disabled || event.button !== 0 || pointer.current !== null) return;
 		const bounds = elements.current.map((element) => element!.querySelector('[role="slider"]')!.getBoundingClientRect());
-		if (!bounds.length || event.clientY < bounds[0]!.top || event.clientY > bounds[0]!.bottom) return;
+		if (!bounds.length || event.clientY < bounds[0].top || event.clientY > bounds[0].bottom) return;
 		event.preventDefault(); event.stopPropagation();
 		pointer.current = event.pointerId;
 		event.currentTarget.setPointerCapture(event.pointerId);
@@ -99,8 +99,8 @@ export default function GraphicEqEditor({ name, label, descriptor, value, disabl
 		if (next) {
 			const unrouted = next.indices.filter((index) => !routed.current.has(index));
 			const commit = [...latest.current];
-			for (const index of unrouted) commit[index] = next.gains[index]!;
-			for (const [index, callbacks] of routed.current) callbacks.onGestureCommit?.(next.gains[index]!);
+			for (const index of unrouted) commit[index] = next.gains[index];
+			for (const [index, callbacks] of routed.current) callbacks.onGestureCommit?.(next.gains[index]);
 			if (unrouted.length) onCommit(commit);
 		}
 		routed.current.clear(); setDraft(null);
@@ -110,7 +110,7 @@ export default function GraphicEqEditor({ name, label, descriptor, value, disabl
 		const gain = Math.max(descriptor.minimum, Math.min(descriptor.maximum, Math.round(raw / descriptor.step) * descriptor.step));
 		const callbacks = gestureFor(name, elementId(index));
 		if (canRoute(callbacks)) {
-			callbacks.onGestureBegin?.(points[index]!);
+			callbacks.onGestureBegin?.(points[index]);
 			callbacks.onGesturePreview?.(gain);
 			callbacks.onGestureCommit?.(gain);
 			return;
@@ -149,17 +149,17 @@ export default function GraphicEqEditor({ name, label, descriptor, value, disabl
 				</div>
 				{descriptor.frequencies.map((frequency, index) => <div key={frequency} ref={(element) => { elements.current[index] = element; }}
 					className="audio-editor-graphic-eq__fader" data-effect-param={`${name}.${index}`}
-					title={(copy.effectCurvePoint || canonicalCopyValue('effectCurvePoint')).replace('{frequency}', String(frequency)).replace('{gain}', points[index]!.toFixed(1))}
+					title={(copy.effectCurvePoint || canonicalCopyValue('effectCurvePoint')).replace('{frequency}', String(frequency)).replace('{gain}', points[index].toFixed(1))}
 					onKeyDownCapture={(event) => {
 						if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
 						if (!['ArrowUp', 'ArrowDown'].includes(event.key)) return;
 						event.preventDefault(); event.stopPropagation();
-						atomic(index, points[index]! + (event.key === 'ArrowUp' ? 1 : -1));
+						atomic(index, points[index] + (event.key === 'ArrowUp' ? 1 : -1));
 					}}>
 					<span>{frequencyText(frequency)}</span>
 					<MixerFader value={points[index]} min={descriptor.minimum} max={descriptor.maximum} disabled={disabled}
 						ariaLabel={`${frequency} Hz`} onChange={(gain) => atomic(index, gain)} />
-					<output>{points[index]!.toFixed(1)}</output>
+					<output>{points[index].toFixed(1)}</output>
 				</div>)}
 			</div>
 		</div>

@@ -350,7 +350,7 @@ async function createDirectSequentialStemArchive(
 			},
 		});
 	}
-	const archive = await createSequentialZip32Archive<DirectStemArchiveDestination>({
+	const archive = await createSequentialZip32Archive({
 		write: (chunk) => destination.write(chunk),
 		async close() {
 			assertReady(options);

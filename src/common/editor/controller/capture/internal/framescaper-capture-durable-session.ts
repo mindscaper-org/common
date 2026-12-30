@@ -273,7 +273,7 @@ class DurableSession implements FramescaperCaptureDurableSession {
 			}
 			const streamIndex = this.#manifest.streams.findIndex((stream) => stream.streamId === streamId);
 			if (streamIndex < 0) throw new Error(`Framescaper capture stream ${streamId} does not exist.`);
-			const current = this.#manifest.streams[streamIndex]!;
+			const current = this.#manifest.streams[streamIndex];
 			if (current.playability === playability) return this.#manifest;
 			if (current.playability !== 'unknown') {
 				throw new Error('Framescaper capture playability cannot move backward or change verdict.');
@@ -366,7 +366,7 @@ class DurableSession implements FramescaperCaptureDurableSession {
 		}
 		const streamIndex = this.#manifest.streams.findIndex(({ streamId }) => streamId === packet.streamId);
 		if (streamIndex < 0) throw new Error(`Capture packet stream ${packet.streamId} is not registered.`);
-		const stream = this.#manifest.streams[streamIndex]!;
+		const stream = this.#manifest.streams[streamIndex];
 		const spool = requiredCaptureSpool(this.#spools, stream.streamId);
 		const acknowledgedSpool = spool;
 		let nextStream = stream;

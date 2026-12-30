@@ -32,19 +32,19 @@ export function createParallelDynamics(type: string, params: Readonly<Record<str
 			let peak = 0;
 			for (const channel of detector) peak = Math.max(peak, Math.abs(channel[frame] || 0));
 			if (limiter) {
-				for (let c = 0; c < channels; c++) rings[c]![cursor] = input[c]?.[frame] || 0;
+				for (let c = 0; c < channels; c++) rings[c][cursor] = input[c]?.[frame] || 0;
 				const heldPeak = peakWindow!.push(peak);
 				const target = heldPeak > ceiling && heldPeak > 0 ? ceiling / heldPeak : 1;
 				envelope = Math.min(target, 1 + release * (envelope - 1));
 				const read = (cursor + 1) % length;
-				for (let c = 0; c < channels; c++) output[c]![frame] = clamp(rings[c]![read]! * envelope, -ceiling, ceiling);
+				for (let c = 0; c < channels; c++) output[c][frame] = clamp(rings[c][read] * envelope, -ceiling, ceiling);
 				cursor = read;
 			} else {
 				if (peak >= threshold) held = hold;
 				else if (held > 0) held--;
 				const target = peak >= threshold || held > 0 ? 1 : closed;
 				envelope = target + (target > envelope ? attack : release) * (envelope - target);
-				for (let c = 0; c < channels; c++) output[c]![frame] = (input[c]?.[frame] || 0) * envelope;
+				for (let c = 0; c < channels; c++) output[c][frame] = (input[c]?.[frame] || 0) * envelope;
 			}
 		}
 	} };

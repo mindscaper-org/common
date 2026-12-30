@@ -49,8 +49,8 @@ export function parseEdlTimeline(text: string, requestedRate?: Rational): Timeli
 			const match = line.trim().match(/^(\d+)\s+(\S+)\s+(\S+)\s+(C|D|W\d+)(?:\s+\d+)?\s+(\d{2}:\d{2}:\d{2}[:;]\d{2})\s+(\d{2}:\d{2}:\d{2}[:;]\d{2})\s+(\d{2}:\d{2}:\d{2}[:;]\d{2})\s+(\d{2}:\d{2}:\d{2}[:;]\d{2})$/u);
 			if (!match) throw new TypeError('Malformed CMX3600 event record.');
 			const frame = (value: string) => sequenceTimecodeToFrameCount(parseSequenceTimecode(value, rate, dropFrame), rate, dropFrame);
-			const sourceIn = frame(match[5]!), sourceOut = frame(match[6]!);
-			const recordIn = frame(match[7]!), recordOut = frame(match[8]!);
+			const sourceIn = frame(match[5]), sourceOut = frame(match[6]);
+			const recordIn = frame(match[7]), recordOut = frame(match[8]);
 			if (outgoingAnchor && (match[1] !== outgoingAnchor.number || match[3] !== outgoingAnchor.selector || match[4] === 'C')) {
 				throw new RangeError('An EDL event requires positive ranges.');
 			}
@@ -58,16 +58,16 @@ export function parseEdlTimeline(text: string, requestedRate?: Rational): Timeli
 			outgoingAnchor = null;
 			if (match[4] === 'C' && sourceOut === sourceIn && recordOut === recordIn) {
 				// The outgoing half of a numbered dissolve or wipe is a zero-length anchor.
-				outgoingAnchor = { number: match[1]!, selector: match[3]! };
+				outgoingAnchor = { number: match[1], selector: match[3] };
 				previous = [];
 				continue;
 			}
 			if (sourceOut <= sourceIn || recordOut <= recordIn) throw new RangeError('An EDL event requires positive ranges.');
 			if (sourceOut - sourceIn !== recordOut - recordIn) issues.push(timelineImportIssue('edl', 'retime-omitted', 'Unequal source and record durations are imported at record duration with unity playback.'));
 			if (match[4] !== 'C') issues.push(timelineImportIssue('edl', 'transition-omitted', 'EDL transitions are imported as cuts.'));
-			if (match[2]!.toUpperCase() === 'BARS') issues.push(timelineImportIssue('edl', 'generator-omitted', 'EDL color bars are omitted; their record range remains a gap.'));
+			if (match[2].toUpperCase() === 'BARS') issues.push(timelineImportIssue('edl', 'generator-omitted', 'EDL color bars are omitted; their record range remains a gap.'));
 			const kinds: Event['kind'][] = [];
-			const selector = match[3] === 'B' ? 'AV' : match[3]!;
+			const selector = match[3] === 'B' ? 'AV' : match[3];
 			const numberedAudio = /^A([1-4])(?:\/V)?$/u.exec(selector);
 			const sourceChannel = match[3] === 'B' ? 0 : numberedAudio ? Number(numberedAudio[1]) - 1 : undefined;
 			const sourceChannels = selector === 'AA' || selector === 'AA/V' ? [0, 1]
@@ -79,7 +79,7 @@ export function parseEdlTimeline(text: string, requestedRate?: Rational): Timeli
 			if (splitRowsRemaining > 0) splitRowsRemaining--;
 			else previous = [];
 			for (const kind of kinds) {
-				const event: Event = { id: `${match[1]}-${kind}-${events.length}`, reel: match[2]!, kind, sourceIn, sourceOut, recordIn, recordOut, name: match[2]!, path: match[2]!,
+				const event: Event = { id: `${match[1]}-${kind}-${events.length}`, reel: match[2], kind, sourceIn, sourceOut, recordIn, recordOut, name: match[2], path: match[2],
 					...(!!(kind === 'audio' && sourceChannels) && { sourceChannels }) };
 				events.push(event);
 				previous.push(event);
@@ -90,8 +90,8 @@ export function parseEdlTimeline(text: string, requestedRate?: Rational): Timeli
 			const sourceFile = incomingTransition ? line.match(/^\*\s*(?:TO FILE|TO CLIP):\s*(.+?)\s*$/iu)
 				: line.match(/^\*\s*(?:SOURCE FILE|FROM FILE|FROM CLIP):\s*(.+?)\s*$/iu);
 			const sourceOffset = line.match(/^\*\s*SCAPE SOURCE OFFSET:\s*(\d+)\/(\d+)\s*$/iu);
-			if (clipName) for (const event of previous) { event.name = clipName[1]!; event.path = clipName[1]!; }
-			if (sourceFile) for (const event of previous) event.sourceFile = sourceFile[1]!;
+			if (clipName) for (const event of previous) { event.name = clipName[1]; event.path = clipName[1]; }
+			if (sourceFile) for (const event of previous) event.sourceFile = sourceFile[1];
 			if (sourceOffset) {
 				const offset = normalizeRational({ num: Number(sourceOffset[1]), den: Number(sourceOffset[2]) },
 					{ maximumDenominator: Number.MAX_SAFE_INTEGER });

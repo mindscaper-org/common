@@ -57,8 +57,8 @@ async function stageSources(captured: Readonly<CapturedImageHdrMergeCurrentV1>, 
 		for (const index of order) {
 			check();
 			await captured.withCanonicalFrame(index, async value => {
-				check(); const source = captureHdrCanonicalFrameCurrentV1(value, plan.inputs[index]!.descriptor,
-					captured.facts.inputs[index]!.original.byteLength, reference?.pixels.byteLength ?? 0, captured.signal);
+				check(); const source = captureHdrCanonicalFrameCurrentV1(value, plan.inputs[index].descriptor,
+					captured.facts.inputs[index].original.byteLength, reference?.pixels.byteLength ?? 0, captured.signal);
 				handles[index] = await stageHdrCanonicalFrameCurrentV1(store, source.frame, source.physicalBytes, source.check);
 				if (plan.alignment === 'none' || index === plan.referenceIndex) offsets[index] = Object.freeze({ x: 0, y: 0, error: 0, support: 0 });
 				if (plan.alignment === 'ward-mtb-v1') await withImageHdrAlignmentGuideV1(source.frame, async guide => {
@@ -81,8 +81,8 @@ async function stageSources(captured: Readonly<CapturedImageHdrMergeCurrentV1>, 
 async function renderMaster(captured: Readonly<CapturedImageHdrMergeCurrentV1>, store: Readonly<ImageHdrPixelStagingStoreV1>,
 	handles: readonly Readonly<ImageHdrPixelStagingHandleV1>[], aligned: Readonly<ImageHdrAlignedMergePlanV1>, check: () => void): Promise<Readonly<ImageHdrMergeResultCurrentV1>> {
 	const provenance = normalizeImageHdrOriginalProvenanceV1({ ...captured.facts, output: aligned.output,
-		inputs: captured.facts.inputs.map((input, index) => ({ ...input, offset: { x: aligned.offsets[index]!.x, y: aligned.offsets[index]!.y },
-			alignmentError: aligned.offsets[index]!.error, alignmentSupport: aligned.offsets[index]!.support })) });
+		inputs: captured.facts.inputs.map((input, index) => ({ ...input, offset: { x: aligned.offsets[index].x, y: aligned.offsets[index].y },
+			alignmentError: aligned.offsets[index].error, alignmentSupport: aligned.offsets[index].support })) });
 	const byteLength = aligned.output.width * aligned.output.height * 16;
 	if (byteLength + 32 * MiB + aligned.maximumTileWorkingBytes > HDR_MERGE_PHASE_BYTES_CURRENT_V1) throw new RangeError('HDR master and tile phase exceeds its working budget.');
 	const owner = new LinearDevelopOwnerV1(32 * MiB, HDR_MERGE_PHASE_BYTES_CURRENT_V1);
@@ -94,7 +94,7 @@ async function renderMaster(captured: Readonly<CapturedImageHdrMergeCurrentV1>, 
 			const windowsOwner = new LinearDevelopOwnerV1(byteLength + 32 * MiB + tile.maximumWorkingBytes, HDR_MERGE_PHASE_BYTES_CURRENT_V1);
 			await windowsOwner.run(async () => {
 				const frames = [];
-				for (let index = 0; index < tile.windows.length; index++) frames.push(await readHdrStagedWindowCurrentV1(store, handles[index]!, aligned.inputs[index]!.descriptor, tile.windows[index]!, windowsOwner, check));
+				for (let index = 0; index < tile.windows.length; index++) frames.push(await readHdrStagedWindowCurrentV1(store, handles[index], aligned.inputs[index].descriptor, tile.windows[index], windowsOwner, check));
 				await withImageHdrRadianceTileV1(tile, frames, view => {
 					for (let row = 0; row < tile.descriptor.height; row++) pixels.set(view.frame.pixels.subarray(row * tile.descriptor.width * 4, (row + 1) * tile.descriptor.width * 4), ((y + row) * aligned.output.width + x) * 4);
 					addDiagnostics(diagnostics, view.diagnostics);

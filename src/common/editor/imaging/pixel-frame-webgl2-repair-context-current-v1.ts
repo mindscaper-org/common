@@ -39,24 +39,24 @@ export async function withPixelFrameWebGl2RepairCurrentV1<Result>(gl: WebGL2Rend
 	return owner.run(async () => {
 		const source = owner.floats(plan.frameBytes / 4); Float32Array.prototype.set.call(source, frame.pixels);
 		const budget = new RepairTaskBudgetV1(check);
-		for (let at = 0; at < source.length; at++) { const n = source[at]!;
+		for (let at = 0; at < source.length; at++) { const n = source[at];
 			if (!Number.isFinite(n) || at % 4 === 3 && (n < 0 || n > 1)) throw new RangeError('GPU repair needs finite native RGB/unit alpha.');
 			if (budget.visit()) await budget.yield();
 		}
 		check(); if (!plan.supported) unavailable('numeric-range');
 		if (!gl.getExtension('EXT_color_buffer_float') || Number(gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS)) < 4) unavailable('repair-capability-unavailable');
 		const maximum = Number(gl.getParameter(gl.MAX_TEXTURE_SIZE)), viewport = gl.getParameter(gl.MAX_VIEWPORT_DIMS) as Int32Array;
-		if (maximum < plan.descriptor.width || maximum < plan.descriptor.height || viewport[0]! < plan.descriptor.width || viewport[1]! < plan.descriptor.height) unavailable('texture-capacity');
+		if (maximum < plan.descriptor.width || maximum < plan.descriptor.height || viewport[0] < plan.descriptor.width || viewport[1] < plan.descriptor.height) unavailable('texture-capacity');
 		return withMaskNativeCurrentV1(gl, check, unavailable, async native => {
 			const original = native.texture('float', plan.descriptor.width, plan.descriptor.height, source);
 			const banks = [native.texture('float', plan.descriptor.width, plan.descriptor.height), native.texture('float', plan.descriptor.width, plan.descriptor.height)] as const;
 			const image = (bank: typeof original) => Object.freeze({ texture: bank.texture, width: bank.width, height: bank.height });
 			const prefix = await executePixelFrameWebGl2RepairPrefixCurrentV1(gl, plan, [image(original), image(banks[0]), image(banks[1])], check, unavailable, signal);
-			const current = [original, ...banks][prefix.index]!, draws = prefix.draws;
+			const current = [original, ...banks][prefix.index], draws = prefix.draws;
 			check(); await native.wait(); native.attach(current);
 			const readback = owner.floats(plan.frameBytes / 4);
 			gl.readPixels(0, 0, plan.descriptor.width, plan.descriptor.height, gl.RGBA, gl.FLOAT, readback); native.check();
-			for (let at = 0; at < readback.length; at++) { const n = readback[at]!;
+			for (let at = 0; at < readback.length; at++) { const n = readback[at];
 				if (!Number.isFinite(n) || at % 4 === 3 && (n < 0 || n > 1)) unavailable('numeric-range');
 				if (budget.visit()) await budget.yield();
 			}

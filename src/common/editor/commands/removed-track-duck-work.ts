@@ -90,7 +90,7 @@ export function prepareRemovedTrackDuckWork(
 			const control = (effect.context as Data | null | undefined)?.controlTrackId;
 			const turn = lostControl ? first : typeof control === 'string' && removed.has(control) ? control : null;
 			if (turn === null) continue;
-			const source = explicit.length === 1 ? explicit[0]!.source as Data : null;
+			const source = explicit.length === 1 ? explicit[0].source as Data : null;
 			const slot = { rack, index, effect, lostControl: lostControl || !explicit.length,
 				controlTrackId: source?.kind === 'track' ? source.id : null };
 			const slots = work.get(turn);

@@ -16,7 +16,7 @@ export function createNumericWorkerRequestBrokerBoundary(broker: WorkerRequestBr
 			options: NumericWorkerRequestOptions<Context>,
 		): Promise<Result> {
 			const { id, ...requestOptions } = options;
-			return broker.request<Result, Context>({ ...requestOptions, id: brokerKey(id) });
+			return broker.request({ ...requestOptions, id: brokerKey(id) });
 		},
 		has(id: number): boolean {
 			return broker.has(brokerKey(id));

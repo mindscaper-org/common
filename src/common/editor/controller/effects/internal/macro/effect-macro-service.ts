@@ -272,7 +272,7 @@ export function createEffectMacroService<Buffer = MacroRenderBuffer>(runtime: Ef
 					allowIndependentLengths: plans.some(plan => plan.effects.some(effect =>
 						effect.type === 'audacity-truncate-silence' && effect.params.independent === true)) };
 				if (results.length > 1) await runtime.persistAudacityEffectResults!(results, null, options);
-				else await runtime.persistAudacityEffectResult(results[0]!.target, null, results[0]!.channels, options);
+				else await runtime.persistAudacityEffectResult(results[0].target, null, results[0].channels, options);
 			}
 			assertOwnership(runtime, ownership);
 			setLocalizedStatus(runtime.setStatus, runtime.copy, (runtime.copy.macroApplied ? "macroApplied" : "audacityApplied"), undefined, 'success');

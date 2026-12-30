@@ -36,7 +36,7 @@ export function* rasterizeCubicMaskPathsWork(
 ): Generator<void, Uint8Array<ArrayBuffer>, void> {
 	if (output.length !== width * height) throw new RangeError('Mask path output does not match its dimensions.');
 	const edges = paths.flatMap(path => path.points.map((start, index) => {
-		const end = path.points[(index + 1) % path.points.length]!;
+		const end = path.points[(index + 1) % path.points.length];
 		// Filling an open path closes it with a line, without connecting unused handles.
 		const closing = !path.closed && index === path.points.length - 1;
 		const points: readonly [Point, Point, Point, Point] = [start.position,
@@ -54,8 +54,8 @@ export function* rasterizeCubicMaskPathsWork(
 		let crossingIndex = 0;
 		for (let x = 0; x < width; x++) {
 			const px = (x + 0.5) / width;
-			while (crossingIndex < crossings.length && crossings[crossingIndex]!.x <= px) {
-				winding -= crossings[crossingIndex++]!.winding;
+			while (crossingIndex < crossings.length && crossings[crossingIndex].x <= px) {
+				winding -= crossings[crossingIndex++].winding;
 			}
 			output[y * width + x] = (fillRule === 'even-odd' ? Math.abs(winding) % 2 === 1 : winding !== 0) ? 255 : 0;
 		}
@@ -72,7 +72,7 @@ function appendCrossings(edge: Edge, y: number, crossings: Crossing[]): void {
 		return;
 	}
 	for (let index = 1; index < edge.cuts.length; index++) {
-		let low = edge.cuts[index - 1]!, high = edge.cuts[index]!;
+		let low = edge.cuts[index - 1], high = edge.cuts[index];
 		const left = cubic(a.y, b.y, c.y, d.y, low), right = cubic(a.y, b.y, c.y, d.y, high);
 		const winding = left <= y && right > y ? 1 : left > y && right <= y ? -1 : 0;
 		if (winding === 0) continue;

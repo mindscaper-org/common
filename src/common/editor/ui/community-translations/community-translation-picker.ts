@@ -25,8 +25,8 @@ export function findTranslationCandidates(
 		if (!key || !Object.hasOwn(englishCopy, key) || seen.has(`${key}:${picked.attribute}`)) continue;
 		seen.add(`${key}:${picked.attribute}`);
 		result.push({ key, ...picked, isTarget: true,
-			parameters: matchTemplate(currentCopy[key] ?? englishCopy[key]!, picked.text)
-				?? matchTemplate(englishCopy[key]!, picked.text) ?? {} });
+			parameters: matchTemplate(currentCopy[key] ?? englishCopy[key], picked.text)
+				?? matchTemplate(englishCopy[key], picked.text) ?? {} });
 	}
 	for (const picked of texts) {
 		for (const [key, source] of Object.entries(englishCopy)) {

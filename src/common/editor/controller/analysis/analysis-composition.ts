@@ -164,7 +164,7 @@ export function createAnalysisComposition<Project extends AnalysisProject, Buffe
 	}) : createAbsentAnalysisService({ productName: dependencies.productName });
 	return Object.freeze({
 		...service,
-		findRepeatedSound: (options?: RepeatedSoundOptions, signal?: AbortSignal, reference?: MacroAudioInput) => dependencies.taskProgress.run('analysis', copy.findRepeatedSound!, task => {
+		findRepeatedSound: (options?: RepeatedSoundOptions, signal?: AbortSignal, reference?: MacroAudioInput) => dependencies.taskProgress.run('analysis', copy.findRepeatedSound, task => {
 			const cancellation = new AbortController();
 			task.setCancellation(() => cancellation.abort(new DOMException('The analysis was cancelled.', 'AbortError')));
 			return findRepeatedSound(options, signal ? AbortSignal.any([signal, cancellation.signal]) : cancellation.signal, reference);

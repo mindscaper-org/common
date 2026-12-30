@@ -26,7 +26,7 @@ export async function deleteStaleIndexedChunks(database: IDBDatabase, options: S
 	let after: ChunkPosition | undefined;
 	while (true) {
 		const next: ChunkPosition | undefined = await transact(database, [chunkStore, ...referenceStores], 'readwrite', async stores => {
-			const store = stores[chunkStore]!;
+			const store = stores[chunkStore];
 			const referenced = referenceCheck(stores);
 			if (!useIndex) {
 				// Rows without indexable tokens still participate in the ordinary sweep.
@@ -67,7 +67,7 @@ export async function deleteStaleIndexedChunks(database: IDBDatabase, options: S
 
 function indexCoversChunkStore(database: IDBDatabase, storeName: string, indexName: string): Promise<boolean> {
 	return transact(database, storeName, 'readonly', async stores => {
-		const store = stores[storeName]!;
+		const store = stores[storeName];
 		if (!store.indexNames.contains(indexName)) return false;
 		const index = store.index(indexName);
 		if (index.multiEntry || index.keyPath !== indexName) return false;

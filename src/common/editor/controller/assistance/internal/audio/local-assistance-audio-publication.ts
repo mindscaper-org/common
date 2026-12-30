@@ -157,7 +157,7 @@ export function createLocalAssistanceAudioPublicationAcceptance(
 			assertAuthorityCurrent(dependencies, result, initial);
 			assertLocalAssistanceAudioResultCurrent(value, result);
 			dependencies.commit(command as DataRecord, choice === 'replace-selection'
-				? { selectClipId: plans[0]!.timelineClipId, selectTrackId: String(initial.track.id) }
+				? { selectClipId: plans[0].timelineClipId, selectTrackId: String(initial.track.id) }
 				: undefined);
 		} catch (error) {
 			await rollbackSources(dependencies.store, publishedIds, error);
@@ -220,7 +220,7 @@ async function publishSourcesBoundedly(
 	let primaryFailure: unknown;
 	async function drain(): Promise<void> {
 		while (!failed && next < plans.length) {
-			const index = next++, plan = plans[index]!;
+			const index = next++, plan = plans[index];
 			try {
 				const source = await publishLocalAssistanceAudioSource(store, plan.source, plan.output, SOURCE_CHUNK_FRAMES);
 				published[index] = Object.freeze({ ...plan, source });
@@ -264,7 +264,7 @@ function publicationCommand(
 		}
 		commands.push({ type: 'selection/set', startFrame: authority.timelineStartFrame,
 			endFrame: authority.timelineEndFrame, trackIds: [String(authority.track.id)],
-			clipIds: [plans[0]!.timelineClipId], frequencyRange: null });
+			clipIds: [plans[0].timelineClipId], frequencyRange: null });
 		return Object.freeze({ type: 'batch', commands: Object.freeze(commands) });
 	}
 	for (const plan of plans) {

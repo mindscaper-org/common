@@ -152,7 +152,7 @@ function calculateSnapshot(strip: StripRef, input: StripMeterUpdate, sequence: n
 	const stereo = input.channels.length === 2 && ordinaryFixedPcm(left) && ordinaryFixedPcm(right) ? measureStereo(left, right) : null;
 	const channels = input.channels.map((channel, channelIndex) => {
 		const levels = stereo?.levels[channelIndex] ?? measureChannel(channel);
-		return Object.freeze({ label: input.channelLabels[channelIndex]!, ...levels });
+		return Object.freeze({ label: input.channelLabels[channelIndex], ...levels });
 	});
 	const correlation = stereo ? stereo.correlation : stereoCorrelation(input.channels);
 	return deepFreeze({
@@ -176,7 +176,7 @@ function ordinaryFixedPcm(channel: Float32Array | undefined): channel is Float32
 function measureChannel(channel: Float32Array): Pick<StripChannelMeterSnapshot, 'peak' | 'rms'> {
 	let peak = 0, squares = 0;
 	for (let frame = 0; frame < channel.length; frame += 1) {
-		const sample = channel[frame]!;
+		const sample = channel[frame];
 		peak = Math.max(peak, Math.abs(sample));
 		squares += sample * sample;
 	}
@@ -187,7 +187,7 @@ function measureStereo(left: Float32Array, right: Float32Array) {
 	const frames = left.length;
 	let leftPeak = 0, rightPeak = 0, leftSquares = 0, rightSquares = 0, cross = 0;
 	for (let frame = 0; frame < frames; frame += 1) {
-		const l = left[frame]!, r = right[frame]!;
+		const l = left[frame], r = right[frame];
 		leftPeak = Math.max(leftPeak, Math.abs(l));
 		rightPeak = Math.max(rightPeak, Math.abs(r));
 		leftSquares += l * l;
@@ -208,8 +208,8 @@ export function stereoCorrelation(channels: readonly Float32Array[]): number | n
 	let leftSquares = 0;
 	let rightSquares = 0;
 	for (let frame = 0; frame < left.length; frame += 1) {
-		const leftSample = left[frame]!;
-		const rightSample = right[frame]!;
+		const leftSample = left[frame];
+		const rightSample = right[frame];
 		cross += leftSample * rightSample;
 		leftSquares += leftSample * leftSample;
 		rightSquares += rightSample * rightSample;

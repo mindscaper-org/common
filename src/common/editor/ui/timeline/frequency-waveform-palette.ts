@@ -34,8 +34,8 @@ export function frequencyWaveformPaletteColor(
 	const position = normalized * (palette.length - 1);
 	const left = Math.min(palette.length - 2, Math.floor(position));
 	const amount = position - left;
-	return `rgb(${palette[left]!.map((channel, index) => (
-		Math.round(channel + (palette[left + 1]![index]! - channel) * amount)
+	return `rgb(${palette[left].map((channel, index) => (
+		Math.round(channel + (palette[left + 1][index] - channel) * amount)
 	)).join(', ')})`;
 }
 

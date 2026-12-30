@@ -59,7 +59,7 @@ export function extractLocalAssistanceGuidedHighlightSourceTimeAuthorityV1(
 	if (ranges.length !== 1) {
 		throw new TypeError('Highlight preview requires one exact video source range.');
 	}
-	const range = ranges[0]!;
+	const range = ranges[0];
 	const sourceSize = record(signals.sourceSize, 'highlight source size');
 	const authority = reviewLocalAssistanceSelectedVideoSourceTimeDescriptorV1({
 		descriptorVersion: 1, kind: 'selected-video-source-time-authority',

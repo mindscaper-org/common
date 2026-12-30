@@ -216,17 +216,17 @@ export function createClipTransformService(
 			id: dependencies.createId('track'),
 			name: `${publishedCopyFor(dependencies.copy).track} ${project.tracks.length + index + 1}`,
 			armed: false,
-		}, project.sampleRate), ...clipNewTrackSequencePlacement(project, audioTracks[firstSourceTrackIndex + index]!.id) }));
+		}, project.sampleRate), ...clipNewTrackSequencePlacement(project, audioTracks[firstSourceTrackIndex + index].id) }));
 		const virtualTracks: ClipTransformTrack[] = [
 			...audioTracks,
 			...newTrackCommands.map((command) => command.track as ClipTransformTrack),
 		];
 		const transforms = clips.map((item, index): PreparedTransform => ({
 			clipId: item.id,
-			trackId: virtualTracks[sourceTrackIndices[index]! + trackDelta]!.id,
+			trackId: virtualTracks[sourceTrackIndices[index] + trackDelta].id,
 			changes: { timelineStartFrame: item.timelineStartFrame + deltaFrames },
 		}));
-		const targetTrackId = virtualTracks[activeTrackIndex + trackDelta]!.id;
+		const targetTrackId = virtualTracks[activeTrackIndex + trackDelta].id;
 		const commands: AudioEditorCommand[] = [
 			...newTrackCommands,
 			{ type: 'clip/transform-many', transforms, overwrite: false, splitClipIds: {} },
@@ -412,7 +412,7 @@ export function createClipTransformService(
 			};
 		});
 		if (transforms.length === 1) {
-			const normalizedChanges = transforms[0]!.changes;
+			const normalizedChanges = transforms[0].changes;
 			const command = options.overwrite
 				? prepareOverwriteClipCommand(project, clip.id, {
 					trackId: track.id, changes: normalizedChanges,

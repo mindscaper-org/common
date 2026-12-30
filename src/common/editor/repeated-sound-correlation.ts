@@ -23,7 +23,7 @@ export async function findRepeatedSoundMatches(
 	const real = new Float64Array(size), imaginary = new Float64Array(size);
 	let exampleEnergy = 0;
 	for (let channel = 0; channel < example.length; channel += 1) {
-		const template = example[channel]!, samples = channels[channel]!;
+		const template = example[channel], samples = channels[channel];
 		const mean = template.reduce((sum, value) => sum + value, 0) / length;
 		if (channel > 0) {
 			kernel.fill(0, length);
@@ -32,7 +32,7 @@ export async function findRepeatedSoundMatches(
 			imaginary.fill(0);
 		}
 		for (let frame = 0; frame < length; frame += 1) {
-			const value = template[length - 1 - frame]! - mean;
+			const value = template[length - 1 - frame] - mean;
 			kernel[frame] = value;
 			exampleEnergy += value * value;
 		}
@@ -40,26 +40,26 @@ export async function findRepeatedSoundMatches(
 		real.set(samples);
 		fft(real, imaginary);
 		for (let index = 0; index < size; index += 1) {
-			const value = real[index]! * kernel[index]! - imaginary[index]! * kernelImaginary[index]!;
-			imaginary[index] = real[index]! * kernelImaginary[index]! + imaginary[index]! * kernel[index]!;
+			const value = real[index] * kernel[index] - imaginary[index] * kernelImaginary[index];
+			imaginary[index] = real[index] * kernelImaginary[index] + imaginary[index] * kernel[index];
 			real[index] = value;
 		}
 		fft(real, imaginary, true);
 		let sum = 0, squares = 0;
-		for (let frame = 0; frame < length; frame += 1) { sum += samples[frame]!; squares += samples[frame]! ** 2; }
+		for (let frame = 0; frame < length; frame += 1) { sum += samples[frame]; squares += samples[frame] ** 2; }
 		for (let offset = 0; offset < count; offset += 1) {
-			dots[offset] = dots[offset]! + real[offset + length - 1]!;
-			energies[offset] = energies[offset]! + Math.max(0, squares - sum * sum / length);
+			dots[offset] = dots[offset] + real[offset + length - 1];
+			energies[offset] = energies[offset] + Math.max(0, squares - sum * sum / length);
 			if (offset + length < frames) {
-				const entering = samples[offset + length]!, leaving = samples[offset]!;
+				const entering = samples[offset + length], leaving = samples[offset];
 				sum += entering - leaving;
 				squares += entering * entering - leaving * leaving;
 			}
 		}
 	}
 	if (exampleEnergy < length * 1e-12) throw new RangeError('The selected example is silent or constant.');
-	const score = (index: number): number => energies[index]! < length * 1e-12 ? 0
-		: Math.min(1, Math.abs(dots[index]!) / Math.sqrt(exampleEnergy * energies[index]!));
+	const score = (index: number): number => energies[index] < length * 1e-12 ? 0
+		: Math.min(1, Math.abs(dots[index]) / Math.sqrt(exampleEnergy * energies[index]));
 	const peaks: RepeatedSoundMatch[] = [];
 	let previous = -1, similarity = score(0);
 	for (let offset = 0; offset < count; offset += 1) {

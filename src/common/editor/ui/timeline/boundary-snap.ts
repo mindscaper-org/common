@@ -129,7 +129,7 @@ function firstPointAtOrAfterPixel(
 	let high = points.length;
 	while (low < high) {
 		const middle = low + Math.floor((high - low) / 2);
-		if (pixelPosition(points[middle]!.frame, pixelsPerSecond, sampleRate) < pixel) low = middle + 1;
+		if (pixelPosition(points[middle].frame, pixelsPerSecond, sampleRate) < pixel) low = middle + 1;
 		else high = middle;
 	}
 	return low;
@@ -166,14 +166,14 @@ export function resolveBoundarySnap(input: SnapInput): BoundarySnapResult {
 	}
 	nearby.sort((left, right) => left.frame - right.frame);
 	if (nearby.length === 0) return { frame, snapped: false };
-	if (nearby.length === 1) return { frame: nearby[0]!.frame, snapped: true };
+	if (nearby.length === 1) return { frame: nearby[0].frame, snapped: true };
 	const onCurrentTrack = nearby.filter(({ trackId }) => trackId === currentTrackId);
 	const currentFrame = onCurrentTrack[0]?.frame;
 	if (currentFrame !== undefined && currentFrame === onCurrentTrack.at(-1)!.frame) {
 		return { frame: currentFrame, snapped: true };
 	}
-	if ((nearby.at(-1)!.frame - nearby[0]!.frame) / sampleRate < COINCIDENT_SECONDS) {
-		return { frame: (rightEdge ? nearby.at(-1)! : nearby[0]!).frame, snapped: true };
+	if ((nearby.at(-1)!.frame - nearby[0].frame) / sampleRate < COINCIDENT_SECONDS) {
+		return { frame: (rightEdge ? nearby.at(-1)! : nearby[0]).frame, snapped: true };
 	}
 	return { frame, snapped: false };
 }
@@ -217,7 +217,7 @@ function microfadeOverlapFrames(
 	const geometry = trackId === null ? undefined : index.trackGeometry.get(trackId);
 	const neighbors = (edge === 'left' ? geometry?.ends : geometry?.starts)?.get(boundary) ?? [];
 	if (neighbors.length !== 1) return 0;
-	const neighbor = neighbors[0]!;
+	const neighbor = neighbors[0];
 	const overlap = Math.min(
 		Math.max(1, Math.round(input.sampleRate * DEFAULT_CLIP_MICROFADE_SECONDS)),
 		Math.floor(Math.min(moving.durationFrames, neighbor.durationFrames) / 2),

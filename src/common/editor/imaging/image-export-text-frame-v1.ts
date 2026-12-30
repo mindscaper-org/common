@@ -83,7 +83,7 @@ export async function withImageExportTextFrameV1<Result>(value: unknown,
 function nativeCanvasFactory(): () => ImageExportTextCanvasV1 {
 	const Offscreen = globalThis.OffscreenCanvas, document = globalThis.document;
 	if (typeof Offscreen !== 'function' && !document) throw new Error('Native export text canvas is unavailable.');
-	const create = typeof Offscreen === 'function' ? undefined : document!.createElement.bind(document);
+	const create = typeof Offscreen === 'function' ? undefined : document.createElement.bind(document);
 	return () => {
 		const canvas = typeof Offscreen === 'function' ? new Offscreen(1, 1) : create!('canvas');
 		let closed = false;

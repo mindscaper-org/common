@@ -23,7 +23,7 @@ export function* midiPortEvents(events: readonly MidiPortTickEvent[], budget: { 
 			yield event;
 			yield { tick: event.tick, status: 255, metaType: 0x21, data: [port] };
 		} else yield event;
-		if (event.status === 255 && event.metaType === 0x21 && event.data.length === 1) port = event.data[0]!;
+		if (event.status === 255 && event.metaType === 0x21 && event.data.length === 1) port = event.data[0];
 	}
 }
 
@@ -39,6 +39,6 @@ export function* midiTextChannelEvents(events: Iterable<MidiPortTickEvent>, budg
 		}
 		yield event;
 		if (event.status < 240) channel = null;
-		else if (event.status === 255 && event.metaType === 0x20 && event.data.length === 1 && event.data[0]! <= 15) channel = event.data[0]!;
+		else if (event.status === 255 && event.metaType === 0x20 && event.data.length === 1 && event.data[0] <= 15) channel = event.data[0];
 	}
 }

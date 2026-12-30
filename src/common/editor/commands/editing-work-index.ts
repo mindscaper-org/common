@@ -63,7 +63,7 @@ export function createRelatedClipReader<Clip extends RelatedClip>(clips: readonl
 		const seenGroups = new Set<string>();
 		const seenLinks = new Set<string>();
 		for (let cursor = 0; cursor < pending.length; cursor += 1) {
-			const clip = available.get(pending[cursor]!)!;
+			const clip = available.get(pending[cursor])!;
 			for (const [index, relation, seen] of [[groups, clip.groupId, seenGroups], [links, clip.avLinkId, seenLinks]] as const) {
 				if (typeof relation !== 'string' || !relation || seen.has(relation)) continue;
 				const related = index.get(relation);
@@ -102,9 +102,9 @@ export function createCompletedFrameSum(entries: readonly Readonly<{ endFrame: n
 		let high = ends.length;
 		while (low < high) {
 			const middle = (low + high) >>> 1;
-			if (ends[middle]! <= frame) low = middle + 1;
+			if (ends[middle] <= frame) low = middle + 1;
 			else high = middle;
 		}
-		return low ? sums[low - 1]! : 0;
+		return low ? sums[low - 1] : 0;
 	};
 }

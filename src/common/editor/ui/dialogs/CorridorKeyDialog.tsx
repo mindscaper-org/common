@@ -60,7 +60,7 @@ function CorridorKeyRunDialog({ bridgeScope, controller, copy, onClose }: Props)
 					if (!manager.getSnapshot().models.some((model) => exactModel(model) && model.availability === 'installed')) throw new Error(text.unavailable);
 					const models = (await bridge.models()).filter(exactModel); signal.throwIfAborted();
 					if (models.length !== 1) throw new Error(text.unavailable);
-					return models[0]!;
+					return models[0];
 				},
 			});
 			if (!cancellation.signal.aborted) onClose();

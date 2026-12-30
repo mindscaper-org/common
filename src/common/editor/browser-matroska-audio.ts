@@ -127,7 +127,7 @@ async function collectMatroskaPcm(samples: AsyncIterable<BrowserContainerAudioSa
 	const channels = Array.from({ length: channelCount }, (_, index) => {
 		const channel = new Float32Array(frameCount);
 		for (const chunk of chunks) {
-			if (chunk.start < frameCount) channel.set(chunk.channels[index]!.subarray(0, frameCount - chunk.start), chunk.start);
+			if (chunk.start < frameCount) channel.set(chunk.channels[index].subarray(0, frameCount - chunk.start), chunk.start);
 		}
 		return channel;
 	});

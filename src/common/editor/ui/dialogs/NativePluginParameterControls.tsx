@@ -79,7 +79,7 @@ export default function NativePluginParameterControls({
 	const writeSession = useRef<ParameterWriteSession | null>(null);
 	const disabledRef = useRef(disabled);
 	disabledRef.current = disabled;
-	const [snapshot, setSnapshot] = useState<ParameterSnapshot>(() => loadingSnapshot());
+	const [snapshot, setSnapshot] = useState(() => loadingSnapshot());
 
 	useEffect(() => {
 		const current = generation.current + 1;

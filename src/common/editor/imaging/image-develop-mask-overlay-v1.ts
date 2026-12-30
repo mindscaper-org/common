@@ -139,7 +139,7 @@ async function copyAlpha(source: Uint8Array, target: Uint8Array, extract: boolea
 	for (let start = 0; start < count; start += CHUNK_PIXELS) {
 		check(); const end = Math.min(count, start + CHUNK_PIXELS);
 		for (let index = start; index < end; index++) {
-			if (extract) target[index] = source[index * 4 + 3]!; else target[index * 4 + 3] = source[index]!;
+			if (extract) target[index] = source[index * 4 + 3]; else target[index * 4 + 3] = source[index];
 		}
 		if (end < count) { await new Promise<void>(resolve => { setTimeout(resolve, 0); }); check(); }
 	}

@@ -15,7 +15,7 @@ export function readProToolsAudioFiles(container: ProToolsContainer): readonly P
 	const { reader, blocks, version } = container;
 	const tables = blocks.filter(block => block.kind === 0x1004);
 	if (tables.length !== 1) throw new SyntaxError('A Pro Tools session requires one audio file table.');
-	const table = tables[0]!, expected = reader.uint(table.offset + 2, 4, table.end);
+	const table = tables[0], expected = reader.uint(table.offset + 2, 4, table.end);
 	if (expected > 100000) throw new RangeError('Pro Tools audio file count limit exceeded.');
 	const names: string[] = [];
 	const codes = new Set(['WAVE', 'EVAW', 'AIFF', 'FFIA', 'fFXM', 'MXFf']);
@@ -56,13 +56,13 @@ function readRegion(reader: ProToolsReader, block: ProToolsBlock): ProToolsRegio
 	const start = name.next;
 	reader.uint(start, 5, info.end);
 	const widths = reader.bigEndian
-		? [reader.bytes[start + 4]! >>> 4, reader.bytes[start + 3]! >>> 4, reader.bytes[start + 2]! >>> 4]
-		: [reader.bytes[start + 1]! >>> 4, reader.bytes[start + 2]! >>> 4, reader.bytes[start + 3]! >>> 4];
+		? [reader.bytes[start + 4] >>> 4, reader.bytes[start + 3] >>> 4, reader.bytes[start + 2] >>> 4]
+		: [reader.bytes[start + 1] >>> 4, reader.bytes[start + 2] >>> 4, reader.bytes[start + 3] >>> 4];
 	let offset = start + 5;
 	const values = widths.map(width => {
 		if (width > 5) throw new RangeError('Unsupported Pro Tools sample field width.');
 		const value = reader.uint(offset, width, info.end, false); offset += width; return value;
 	});
-	return { name: name.text, sourceStart: values[0]!, duration: values[1]!, start: values[2]!,
+	return { name: name.text, sourceStart: values[0], duration: values[1], start: values[2],
 		sourceIndex: reader.uint(info.end, 4, block.end) };
 }

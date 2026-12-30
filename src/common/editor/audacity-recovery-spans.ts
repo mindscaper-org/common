@@ -47,11 +47,11 @@ export function resolveAudacityRecoverySpans(
 	let ambiguous = false;
 	let regionIndex = 0, position = 0;
 	for (let index = 1; index <= references.length; index++) {
-		const boundary = index === references.length ? length : references[index]!.start;
+		const boundary = index === references.length ? length : references[index].start;
 		if (boundary === null) continue;
 		if (boundary <= position || boundary > length) throw new Error('Invalid Audacity block positions.');
 		if (index === regionIndex + 1) {
-			const { block, blockId } = references[regionIndex]!;
+			const { block, blockId } = references[regionIndex];
 			spans.push({ block, blockId, start: position, samples: boundary - position });
 			position = boundary;
 			regionIndex = index;
@@ -63,7 +63,7 @@ export function resolveAudacityRecoverySpans(
 		const unknown: number[] = [];
 		let remaining = boundary - position;
 		for (let blockIndex = regionIndex; blockIndex < index; blockIndex++) {
-			const { block, blockId } = references[blockIndex]!;
+			const { block, blockId } = references[blockIndex];
 			const declared = attribute(block, 'length', null);
 			const samples = declared !== null ? Number(declared)
 				: blockId < 0 ? -blockId : blockId > 0 ? storedSamples(blockId) : undefined;
@@ -77,13 +77,13 @@ export function resolveAudacityRecoverySpans(
 			counts.push(samples);
 		}
 		if (remaining < unknown.length || !unknown.length && remaining !== 0) throw new Error('Audacity block lengths do not match their sequence positions.');
-		const firstUnknown = unknown[0]!, lastUnknown = unknown.at(-1)!;
+		const firstUnknown = unknown[0], lastUnknown = unknown.at(-1)!;
 		const aggregate = unknown.length > 1 && editing
 			? resolveUnavailableRun(references.slice(regionIndex + firstUnknown, regionIndex + lastUnknown + 1),
 				counts.slice(firstUnknown, lastUnknown + 1), remaining, editing.blockUnavailable) : undefined;
 		if (!aggregate && unknown.length > 1 && remaining !== unknown.length) {
 			for (const offset of unknown) {
-				const { blockId } = references[regionIndex + offset]!;
+				const { blockId } = references[regionIndex + offset];
 				if (blockId > 0) editing?.unresolvedPageExtents.add(blockId);
 			}
 			ambiguous = true;
@@ -92,7 +92,7 @@ export function resolveAudacityRecoverySpans(
 			continue;
 		}
 		for (let offset = 0; offset < counts.length; offset++) {
-			const { block, blockId } = references[regionIndex + offset]!;
+			const { block, blockId } = references[regionIndex + offset];
 			if (aggregate && offset === firstUnknown) {
 				spans.push({ block, blockId: -aggregate.samples, start: position, samples: aggregate.samples, aggregate: aggregate.details });
 				position += aggregate.samples;

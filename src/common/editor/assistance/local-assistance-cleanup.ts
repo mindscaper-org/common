@@ -109,7 +109,7 @@ export function createLocalAssistanceTranscriptCleanupPreparation(
 	voiceActivity: LocalAssistanceTranscriptCleanupVoiceActivity | null,
 	preset: LocalAssistanceTranscriptCleanupPreset = 'balanced',
 ): LocalAssistanceTranscriptCleanupPreparationRequest {
-	const output = value.outputs[0]!;
+	const output = value.outputs[0];
 	return Object.freeze({
 		selectionFence: value.selectionFence,
 		models: value.models,

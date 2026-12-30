@@ -51,7 +51,7 @@ export function nyquistAudioResultBytes(result: NyquistAudioResult | null | unde
 /** Audacity repeats a mono Nyquist result into both channels of a stereo target. */
 export function conformNyquistTargetChannels(result: NyquistAudioResult | null | undefined, channelCount: unknown): NyquistAudioResult | null | undefined {
 	if (result?.type !== 'audio' || result.channels?.length !== 1 || channelCount !== 2) return result;
-	return { ...result, channelCount: 2, channels: [result.channels[0]!, result.channels[0]!] };
+	return { ...result, channelCount: 2, channels: [result.channels[0], result.channels[0]] };
 }
 
 export function mixNyquistPreviewChannels(channelSets: Float32Array[][], maximumFrames: unknown, offsets: readonly number[] = []): Float32Array[] {
@@ -67,14 +67,14 @@ export function mixNyquistPreviewChannels(channelSets: Float32Array[][], maximum
 	if (!frameCount) return [];
 	const mixed = Array.from({ length: channelCount }, () => new Float32Array(frameCount));
 	for (let index = 0; index < channelSets.length; index += 1) {
-		const channels = channelSets[index]!;
+		const channels = channelSets[index];
 		const offset = offsets[index] ?? 0;
 		const channelMap = defaultMixerChannelMapV21(channels.length, channelCount);
 		for (let outputChannel = 0; outputChannel < channelCount; outputChannel += 1) {
-			const input = channels[channelMap[outputChannel]!];
+			const input = channels[channelMap[outputChannel]];
 			if (!input) continue;
 			const frames = Math.min(frameCount - offset, input.length);
-			for (let frame = 0; frame < frames; frame += 1) mixed[outputChannel]![offset + frame] += input[frame]!;
+			for (let frame = 0; frame < frames; frame += 1) mixed[outputChannel][offset + frame] += input[frame];
 		}
 	}
 	return mixed;
@@ -111,7 +111,7 @@ export function nyquistChannelStats(channels: Float32Array[] | null | undefined)
 		return { peak, rms: channel.length ? Math.sqrt(squareSum / channel.length) : 0 };
 	});
 	if (!channelStats.length) return { peak: 0, rms: 0 };
-	if (channelStats.length === 1) return channelStats[0]!;
+	if (channelStats.length === 1) return channelStats[0];
 	return {
 		peak: channelStats.map(({ peak }) => peak),
 		rms: channelStats.map(({ rms }) => rms),

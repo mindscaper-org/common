@@ -272,7 +272,7 @@ export function createSelectionEffectWorkerService(runtime: SelectionEffectWorke
 			windowSize: spectralOptions.windowSize,
 			maximumUsefulBinaryBytes: runtime.spectralMaximumUsefulBinaryBytes,
 		});
-		const geometry = admission.phases[0]!;
+		const geometry = admission.phases[0];
 		if (!workerIsAvailable(runtime)) {
 			await runtime.initializePffft();
 			runtime.assertProject(projectToken);
@@ -483,7 +483,7 @@ function cloneSpectralChannels(
 	const clones = new Array<Float32Array>(channels.length);
 	for (let channelIndex = 0; channelIndex < channels.length; channelIndex += 1) {
 		const clone = new Float32Array(frameCount);
-		INTRINSIC_TYPED_ARRAY_SET.call(clone, channels[channelIndex]!);
+		INTRINSIC_TYPED_ARRAY_SET.call(clone, channels[channelIndex]);
 		clones[channelIndex] = clone;
 	}
 	return clones;

@@ -83,7 +83,7 @@ export class PhotoLibrarySelectionV1 {
 			: key === 'ArrowUp' || key === 'ArrowLeft' ? Math.max(0, index - 1)
 				: key === 'Home' ? 0 : key === 'End' ? this.#ids.length - 1 : null;
 		if (next === null) return null;
-		const target = this.#ids[next]!;
+		const target = this.#ids[next];
 		if (options.toggle && !options.range) this.focus(target); else this.select(target, options);
 		return target;
 	}
@@ -104,7 +104,7 @@ export class PhotoLibrarySelectionV1 {
 	capture(): Readonly<PhotoLibrarySelectionContextV1> {
 		return Object.freeze({ generation: this.#context?.generation, pageIdentity: this.#context?.pageIdentity,
 			interactionRevision: this.#interactionRevision, photoIds: this.#ids,
-			singleSelectedId: this.#selected.length === 1 ? this.#selected[0]! : null });
+			singleSelectedId: this.#selected.length === 1 ? this.#selected[0] : null });
 	}
 	isCurrent(context: PhotoLibrarySelectionContextV1, acknowledgedPage?: unknown): boolean {
 		return this.#context !== null && this.isSameInteraction(context)

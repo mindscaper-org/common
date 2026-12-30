@@ -94,7 +94,7 @@ export function insertAutomationLanePointV21(
 	if (authored.some((candidate) => compareRationals(candidate, position) === 0)) {
 		throw new RangeError('An automation point already exists at the requested position.');
 	}
-	const first = authored[0]!;
+	const first = authored[0];
 	const last = authored.at(-1)!;
 	const value = quantizeAutomationValueV21(options.descriptor, options.value);
 	if (compareRationals(position, first) < 0) return normalizedReplacement(lane, {
@@ -127,9 +127,9 @@ export function moveAutomationLanePointV21(
 	const index = lane.points.findIndex(({ id }) => id === options.pointId);
 	if (index < 0) throw new ReferenceError(`Automation point ${options.pointId} is unavailable.`);
 	const position = positionAtFrame(lane, frameValue(options.frame), options);
-	const previous = index > 0 ? authoredPosition(lane.points[index - 1]!, lane.timebase) : null;
+	const previous = index > 0 ? authoredPosition(lane.points[index - 1], lane.timebase) : null;
 	const next = index < lane.points.length - 1
-		? authoredPosition(lane.points[index + 1]!, lane.timebase)
+		? authoredPosition(lane.points[index + 1], lane.timebase)
 		: null;
 	if ((previous && compareRationals(position, previous) <= 0)
 		|| (next && compareRationals(position, next) >= 0)) {
@@ -147,10 +147,10 @@ export function moveAutomationLanePointV21(
 		}
 		return reparameterizedBezier(
 			segment,
-			authoredPosition(oldPoints[segmentIndex]!, lane.timebase),
-			authoredPosition(oldPoints[segmentIndex + 1]!, lane.timebase),
-			authoredPosition(points[segmentIndex]!, lane.timebase),
-			authoredPosition(points[segmentIndex + 1]!, lane.timebase),
+			authoredPosition(oldPoints[segmentIndex], lane.timebase),
+			authoredPosition(oldPoints[segmentIndex + 1], lane.timebase),
+			authoredPosition(points[segmentIndex], lane.timebase),
+			authoredPosition(points[segmentIndex + 1], lane.timebase),
 		);
 	});
 	return normalizedReplacement(lane, { points, segments }, options.descriptor);
@@ -170,8 +170,8 @@ export function moveAutomationLaneBezierControlV21(
 	if (segment?.kind !== 'bezier') {
 		throw new RangeError('An automation Bézier control requires a Bézier segment.');
 	}
-	const start = authoredPosition(lane.points[options.segmentIndex]!, lane.timebase);
-	const end = authoredPosition(lane.points[options.segmentIndex + 1]!, lane.timebase);
+	const start = authoredPosition(lane.points[options.segmentIndex], lane.timebase);
+	const end = authoredPosition(lane.points[options.segmentIndex + 1], lane.timebase);
 	const requested = positionAtFrame(lane, frameValue(options.frame), options);
 	const other = options.control === 'control1' ? segment.control2.position : segment.control1.position;
 	const minimum = options.control === 'control1' ? start : other;
@@ -212,7 +212,7 @@ export function removeAutomationLanePointV21(
 		const kind = requiredKind(options.descriptor, options.bridgeKind ?? 'linear');
 		segments = [
 			...lane.segments.slice(0, index - 1),
-			shapeForKind(kind, points[index - 1]!, points[index]!, lane.timebase),
+			shapeForKind(kind, points[index - 1], points[index], lane.timebase),
 			...lane.segments.slice(index + 1),
 		];
 	}
@@ -234,7 +234,7 @@ export function setAutomationLaneSegmentKindV21(
 	}
 	const kind = requiredKind(options.descriptor, options.kind);
 	const segments = lane.segments.map((segment, index) => index === options.segmentIndex
-		? shapeForKind(kind, lane.points[index]!, lane.points[index + 1]!, lane.timebase)
+		? shapeForKind(kind, lane.points[index], lane.points[index + 1], lane.timebase)
 		: segment);
 	return normalizedReplacement(lane, { points: lane.points, segments }, options.descriptor);
 }

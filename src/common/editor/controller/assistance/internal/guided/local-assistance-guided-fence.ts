@@ -52,7 +52,7 @@ export function createLocalAssistanceGuidedAggregateFenceV1(options: Readonly<{
 		schemaFamily: identity.schemaFamily,
 		schemaVersion: 1,
 		revision: integer(project.revision, 0, 'project revision'),
-		sequenceId: primitiveFences[0]!.sequenceId,
+		sequenceId: primitiveFences[0].sequenceId,
 		sourceRanges,
 		transcriptBodySha256: transcriptDigest(project,
 			new Set(sourceRanges.map(({ sourceId }) => sourceId))),
@@ -66,7 +66,7 @@ function assertCompatibleAuthorities(
 	project: Record<string, unknown>,
 	values: readonly LocalAssistanceGuidedPrimitiveFence[],
 ): void {
-	const first = values[0]!;
+	const first = values[0];
 	if (first.projectId !== project.id || first.schemaFamily !== project.schemaFamily
 		|| first.schemaVersion !== project.schemaVersion
 		|| first.revision !== project.revision) stale();
@@ -86,13 +86,13 @@ function assertLinkMembership(project: Record<string, unknown>, occurrenceIds: r
 	const admitted = occurrenceIds.map((occurrenceId) => {
 		const matches = clips.filter(({ id }) => id === occurrenceId);
 		if (matches.length !== 1) unavailable('timing-authority-unavailable');
-		return matches[0]!;
+		return matches[0];
 	});
 	if (admitted.length === 1) return;
 	const linkIds = new Set(admitted.map(({ avLinkId }) => avLinkId));
-	if (linkIds.size !== 1 || typeof admitted[0]!.avLinkId !== 'string'
-		|| admitted[0]!.avLinkId.length < 1) unavailable('timing-authority-unavailable');
-	const complete = clips.filter(({ avLinkId }) => avLinkId === admitted[0]!.avLinkId)
+	if (linkIds.size !== 1 || typeof admitted[0].avLinkId !== 'string'
+		|| admitted[0].avLinkId.length < 1) unavailable('timing-authority-unavailable');
+	const complete = clips.filter(({ avLinkId }) => avLinkId === admitted[0].avLinkId)
 		.map(({ id }) => identifier(id, 'linked occurrence ID')).sort();
 	if (JSON.stringify(complete) !== JSON.stringify([...occurrenceIds].sort())) {
 		unavailable('timing-authority-unavailable');
@@ -115,7 +115,7 @@ function sourceRangeInventory(
 		const occurrenceInventory = primitive.occurrenceIds.map((occurrenceId) => {
 			const matches = clips.filter(({ id }) => id === occurrenceId);
 			if (matches.length !== 1) unavailable('timing-authority-unavailable');
-			return matches[0]!;
+			return matches[0];
 		});
 		const occurrences = occurrenceInventory.filter(({ sourceId }) => sourceId === primitive.sourceId);
 		if (occurrences.length < 1) unavailable('timing-authority-unavailable');
@@ -125,9 +125,9 @@ function sourceRangeInventory(
 		if (kind !== 'audio' && kind !== 'video') unavailable('selected-media-unavailable');
 		for (const occurrence of occurrences) assertForwardOccurrence(occurrence, kind);
 		const matchingSources = sources.filter(({ id }) => id === primitive.sourceId);
-		if (matchingSources.length !== 1 || matchingSources[0]!.kind !== kind
-			|| liveSource(matchingSources[0]!)) unavailable('source-custody-unavailable');
-		const source = matchingSources[0]!;
+		if (matchingSources.length !== 1 || matchingSources[0].kind !== kind
+			|| liveSource(matchingSources[0])) unavailable('source-custody-unavailable');
+		const source = matchingSources[0];
 		const placementOffsets = kind === 'audio' ? occurrences.map((occurrence) => (
 			integer(occurrence.timelineStartFrame, 0, 'occurrence timeline start')
 				- Number(scaleSampleFrame(integer(occurrence.sourceStartFrame, 0, 'occurrence source start'),
@@ -154,7 +154,7 @@ function sourceRangeInventory(
 				.map(({ id }) => identifier(id, 'occurrence ID')).sort()),
 			sourceStartFrame: primitive.sourceStartFrame,
 			sourceEndFrame: primitive.sourceEndFrame,
-			timelinePlacementOffsetFrames: placementOffsets[0]!,
+			timelinePlacementOffsetFrames: placementOffsets[0],
 			linkMembershipSha256: digest(primitive.linkMembershipSha256),
 			timingAuthoritySha256: digest(primitive.timingAuthoritySha256),
 			retimeKind: occurrences.some(({ retimeMap }) => retimeMap != null)

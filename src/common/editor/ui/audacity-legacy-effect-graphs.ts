@@ -61,11 +61,11 @@ export function audacityAutoDuckEnvelope(parameters: Readonly<Record<string, unk
 		{ x: 590, y: 50 },
 	];
 	return { points, line: line(points), controls: [
-		{ id: 'outerFadeDown', ...points[1]!, value: outerDown, unit: 's', above: true },
-		{ id: 'innerFadeDown', ...points[2]!, value: innerDown, unit: 's', above: false },
-		{ id: 'innerFadeUp', ...points[3]!, value: innerUp, unit: 's', above: false },
-		{ id: 'outerFadeUp', ...points[4]!, value: outerUp, unit: 's', above: true },
-		{ id: 'duckAmountDb', x: Math.trunc((points[2]!.x + points[3]!.x) / 2), y: lowered, value: amount, unit: 'dB', above: true },
+		{ id: 'outerFadeDown', ...points[1], value: outerDown, unit: 's', above: true },
+		{ id: 'innerFadeDown', ...points[2], value: innerDown, unit: 's', above: false },
+		{ id: 'innerFadeUp', ...points[3], value: innerUp, unit: 's', above: false },
+		{ id: 'outerFadeUp', ...points[4], value: outerUp, unit: 's', above: true },
+		{ id: 'duckAmountDb', x: Math.trunc((points[2].x + points[3].x) / 2), y: lowered, value: amount, unit: 'dB', above: true },
 	] };
 }
 

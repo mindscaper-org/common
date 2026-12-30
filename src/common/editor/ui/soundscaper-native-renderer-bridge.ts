@@ -378,7 +378,7 @@ function createNativeEffectRendererBridge(options: Readonly<{
 			(settlement) => settlement.status === 'rejected' ? [settlement.reason] : [],
 		);
 		for (let index = 0; index < remoteSettlements.length; index += 1) {
-			const settlement = remoteSettlements[index]!;
+			const settlement = remoteSettlements[index];
 			if (settlement.status === 'rejected') failures.push(settlement.reason);
 			else if (!settlement.value) failures.push(new Error(
 				`Native audio session ${closing[index] ?? 'unknown'} did not close.`,
@@ -414,7 +414,7 @@ function createNativeEffectRendererBridge(options: Readonly<{
 		const pluginIds = [...closingPlugins];
 		const pluginSettlements = await Promise.allSettled(pluginIds.map(closeOwnedPluginInstance));
 		for (let index = 0; index < pluginSettlements.length; index += 1) {
-			const settlement = pluginSettlements[index]!;
+			const settlement = pluginSettlements[index];
 			if (settlement.status === 'rejected') failures.push(settlement.reason);
 			else if (!settlement.value) failures.push(new Error(
 				`Native plug-in instance ${pluginIds[index] ?? 'unknown'} did not close.`,

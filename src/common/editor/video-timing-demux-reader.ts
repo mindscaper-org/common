@@ -127,7 +127,7 @@ export function bigEndianUnsigned(bytes: Uint8Array, start: number, end: number)
 		throw new RangeError('A container integer must span one to eight readable bytes.');
 	}
 	let value = 0n;
-	for (let offset = start; offset < end; offset += 1) value = value << 8n | BigInt(bytes[offset]!);
+	for (let offset = start; offset < end; offset += 1) value = value << 8n | BigInt(bytes[offset]);
 	return value;
 }
 

@@ -54,7 +54,7 @@ export function openDesktopMpegLayerIIImportSession(
 					numberOfFrames: count, duration: count / geometry.sampleRate,
 					copyTo(destination, options) {
 						const from = offset + (options.frameOffset ?? 0);
-						destination.set(decoded.channels[options.planeIndex]!.subarray(from, from + (options.frameCount ?? count)));
+						destination.set(decoded.channels[options.planeIndex].subarray(from, from + (options.frameCount ?? count)));
 					}, close() {},
 				};
 			}

@@ -138,7 +138,7 @@ async function renderRegionIntoOutput(
 ): Promise<readonly Float32Array[]> {
 	const { audioBufferChannels, copy, renderSnapshot, resampleBuffer, throwIfAborted } = runtime;
 	const { deliveryPlan, outputSampleRate, renderSampleRate, signal, snapshot } = options;
-	const segment = entries[0]!;
+	const segment = entries[0];
 	const rendered = await renderSnapshot(snapshot, {
 		startFrame: segment.sourceStartFrame,
 		endFrame: segment.sourceEndFrame,

@@ -28,7 +28,7 @@ export function timelineInterchangeTrackTree(document: TimelineInterchangeDocume
 		if (visited.has(node.id)) throw new RangeError('Imported track hierarchy contains duplicate identities.');
 		visited.add(node.id); result.push(node);
 		const descendants = children.get(node.id) ?? [];
-		for (let index = descendants.length - 1; index >= 0; index--) pending.push(descendants[index]!);
+		for (let index = descendants.length - 1; index >= 0; index--) pending.push(descendants[index]);
 	}
 	if (result.length !== nodes.length) throw new RangeError('Imported track folders contain a cycle.');
 	return result;

@@ -12,8 +12,8 @@ export function prepareVideoMaskColorRangeCoverageV1(node: Readonly<VideoColorRa
 	return pixelIndex => {
 		const offset = pixelIndex * 4;
 		if (pixels[offset + 3] === 0) return 0;
-		const r = sample(pixels[offset]!, linear) - red, g = sample(pixels[offset + 1]!, linear) - green;
-		const b = sample(pixels[offset + 2]!, linear) - blue;
+		const r = sample(pixels[offset], linear) - red, g = sample(pixels[offset + 1], linear) - green;
+		const b = sample(pixels[offset + 2], linear) - blue;
 		const distance = Math.sqrt((r * r + g * g + b * b) / 3);
 		if (distance <= node.radius) return 255;
 		if (node.falloff === 0) return 0;

@@ -115,17 +115,17 @@ function assertJpegGeometry(bytes: Uint8Array, width: number, height: number): v
 		const marker = bytes[cursor++];
 		if (marker === undefined || marker === 0 || marker === 0xd8 || marker === 0xd9 || (marker >= 0xd0 && marker <= 0xd7)) refuse();
 		if (marker === 1) continue;
-		const length = (bytes[cursor]! << 8) | bytes[cursor + 1]!;
+		const length = (bytes[cursor] << 8) | bytes[cursor + 1];
 		if (length < 2 || cursor + length > bytes.length - 2) refuse();
 		if (marker !== undefined && marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
-			const components = bytes[cursor + 7]!;
+			const components = bytes[cursor + 7];
 			if (![0xc0, 0xc1, 0xc2].includes(marker) || found || bytes[cursor + 2] !== 8 || ![1, 3].includes(components)
-				|| length !== 8 + components * 3 || ((bytes[cursor + 3]! << 8) | bytes[cursor + 4]!) !== height
-				|| ((bytes[cursor + 5]! << 8) | bytes[cursor + 6]!) !== width) refuse();
+				|| length !== 8 + components * 3 || ((bytes[cursor + 3] << 8) | bytes[cursor + 4]) !== height
+				|| ((bytes[cursor + 5] << 8) | bytes[cursor + 6]) !== width) refuse();
 			found = true;
 		}
 		if (marker === 0xda) {
-			const components = bytes[cursor + 2]!;
+			const components = bytes[cursor + 2];
 			if (!found || ![1, 2, 3].includes(components) || length !== 6 + components * 2 || cursor + length >= bytes.length - 2) refuse();
 			return;
 		}

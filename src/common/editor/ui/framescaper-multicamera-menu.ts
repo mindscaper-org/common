@@ -174,7 +174,7 @@ function createCommand(
 	})));
 	const group = Object.freeze({
 		id: groupId, projectId, sequenceId, outputClipId: clipId,
-		activeMemberId: members[0]!.id, members,
+		activeMemberId: members[0].id, members,
 	});
 	return Object.freeze({
 		type: 'multicamera/create', projectId, expectedProjectRevision: revision, group,

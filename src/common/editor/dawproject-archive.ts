@@ -127,7 +127,7 @@ async function writeArchive(
 	}
 	const signal = options.signal;
 	throwIfAborted(signal);
-	const seen = new Set<string>([DAWPROJECT_PROJECT_ENTRY, DAWPROJECT_METADATA_ENTRY]);
+	const seen = new Set([DAWPROJECT_PROJECT_ENTRY, DAWPROJECT_METADATA_ENTRY]);
 	const writer = new ZipWriter(destination);
 	try {
 		await writer.add(DAWPROJECT_METADATA_ENTRY, new TextReader(input.metadataXml || ''), { signal });
@@ -346,7 +346,7 @@ async function inflateToTemporaryWriter(
 ): Promise<void> {
 	const writer = writable.getWriter();
 	try {
-		await inflate(new WritableStream<Uint8Array>({
+		await inflate(new WritableStream({
 			write: chunk => temporaryIo(() => writer.write(chunk)),
 			close: () => temporaryIo(() => writer.close()),
 			abort: reason => writer.abort(reason),

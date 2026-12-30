@@ -242,7 +242,7 @@ export function createClipVideoComposition(dependencies: ClipVideoCompositionDep
 			if (!source) return null;
 			const channels = await loadStoredSourceChannels(dependencies.store, source, { signal });
 			return { length: channels[0]?.length ?? 0, sampleRate: Number(source.sampleRate),
-				numberOfChannels: channels.length, getChannelData: (channel) => channels[channel]! };
+				numberOfChannels: channels.length, getChannelData: (channel) => channels[channel] };
 		},
 		renderNormalizationAudio: dependencies.sourcePreview ? (project, clip, buffer, signal) => renderClipNormalizationAudio({
 			...dependencies.sourcePreview!, createEngine: dependencies.createLinkedRenderEngine ?? dependencies.sourcePreview!.createEngine,

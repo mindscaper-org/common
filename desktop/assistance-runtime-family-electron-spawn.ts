@@ -218,7 +218,7 @@ async function spawnFamily(
 		}
 		let resolve!: (value: unknown) => void;
 		let reject!: (error: Error) => void;
-		const completion = new Promise<unknown>((resolve_, reject_) => {
+		const completion = new Promise((resolve_, reject_) => {
 			resolve = resolve_; reject = reject_;
 		});
 		const job: ActiveJob = {
@@ -245,7 +245,7 @@ async function spawnFamily(
 		if (job.settled || active !== job) return Promise.resolve();
 		if (job.termination) return job.termination;
 		job.terminating = true;
-		job.termination = new Promise<void>((resolve, reject) => {
+		job.termination = new Promise((resolve, reject) => {
 			job.resolveTermination = resolve; job.rejectTermination = reject;
 		});
 		job.terminationTimer = setTimeoutImpl(() => {

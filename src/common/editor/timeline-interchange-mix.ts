@@ -57,7 +57,7 @@ export function timelineInterchangeMix(document: TimelineInterchangeDocument, tr
 				assignments.push({ destination: bus ? { kind: 'mixer-node', id: bus } : { kind: 'master' }, channelMap: assignment.channelMap });
 			}
 			if (assignments.length && assignments.length === portMap?.assignments.length) {
-				const first = assignments[0]!;
+				const first = assignments[0];
 				if (connected && assignments.length === 1 && mixerEndpointKeyV21(first.destination) === mixerEndpointKeyV21(destination)) {
 					channelMap = [...first.channelMap];
 				} else outputReplacements.set(edges.length, { assignments, fallbacks });
@@ -143,7 +143,7 @@ function replaceOutputAssignments(edges: readonly MixerEdgeV21[], replacements: 
 	let edgeCount = edges.length;
 	const admitted = new Map<number, readonly MixerEdgeV21[]>();
 	for (const [index, { assignments, fallbacks }] of replacements) {
-		const edge = edges[index]!;
+		const edge = edges[index];
 		const nextCount = edgeCount + assignments.length - 1;
 		if (nextCount > MIXER_GRAPH_V21_MAX_ITEMS || wouldCycle(edge, assignments)) {
 			issues.push(...fallbacks);
@@ -173,7 +173,7 @@ function replaceOutputAssignments(edges: readonly MixerEdgeV21[], replacements: 
 		const pending = [mixerEndpointKeyV21(edge.source)];
 		const visited = new Set(pending);
 		for (let index = 0; index < pending.length; index += 1) {
-			const endpoint = pending[index]!;
+			const endpoint = pending[index];
 			if (destinations.has(endpoint)) return true;
 			for (const previous of predecessors.get(endpoint)?.keys() ?? []) if (!visited.has(previous)) {
 				visited.add(previous);

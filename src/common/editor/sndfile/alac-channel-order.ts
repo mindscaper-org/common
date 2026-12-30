@@ -21,8 +21,8 @@ export function reorderAlacPcmWords(bytes: Uint8Array, order: readonly number[])
 	const samples = new Uint32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4);
 	const frame = new Uint32Array(order.length);
 	for (let offset = 0; offset < samples.length; offset += frame.length) {
-		for (let channel = 0; channel < frame.length; channel++) frame[channel] = samples[offset + channel]!;
-		for (let channel = 0; channel < frame.length; channel++) samples[offset + channel] = frame[order[channel]!]!;
+		for (let channel = 0; channel < frame.length; channel++) frame[channel] = samples[offset + channel];
+		for (let channel = 0; channel < frame.length; channel++) samples[offset + channel] = frame[order[channel]];
 	}
 }
 

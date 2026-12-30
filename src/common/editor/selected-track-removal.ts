@@ -23,7 +23,7 @@ export function prepareSelectedTrackRemoval(project: RemovalProject | null | und
 		if (group) groups.add(group);
 		commands.push({ type: 'track/remove', trackId: track.id });
 	}
-	return commands.length === 0 ? null : commands.length === 1 ? commands[0]!
+	return commands.length === 0 ? null : commands.length === 1 ? commands[0]
 		: { type: 'batch', commands };
 }
 

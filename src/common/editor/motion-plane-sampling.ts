@@ -12,10 +12,10 @@ export function sampleMotionPlaneSurface(source: MotionSurface, sx: number, sy: 
 	for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {
 		if (ix + dx < 0 || ix + dx >= source.width || iy + dy < 0 || iy + dy >= source.height) continue;
 		const weight = (dx ? fx : 1 - fx) * (dy ? fy : 1 - fy); const i = ((iy + dy) * source.width + ix + dx) * 4;
-		for (let c = 0; c < 4; c++) output[slot + c]! += source.pixels[i + c]! * weight;
+		for (let c = 0; c < 4; c++) output[slot + c] += source.pixels[i + c] * weight;
 	}
-	const alpha = clampNumber(output[slot + 3]!, 0, 1); output[slot + 3] = alpha;
-	for (let c = 0; c < 3; c++) output[slot + c] = Math.min(alpha, Math.max(0, output[slot + c]!));
+	const alpha = clampNumber(output[slot + 3], 0, 1); output[slot + 3] = alpha;
+	for (let c = 0; c < 3; c++) output[slot + c] = Math.min(alpha, Math.max(0, output[slot + c]));
 }
 export function motionPlaneMatteWeight(matte: MotionPlaneMatte, r: number, g: number, b: number, alpha: number): number {
 	const coverage = clampNumber(matte.opacity, 0, 1) * (matte.mode.startsWith('luma') ? motionLinearLuma(r, g, b) : alpha);

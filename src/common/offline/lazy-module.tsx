@@ -46,7 +46,7 @@ export function resilientModuleLoader<Props extends object>(load: ModuleLoader<P
 		} catch (error) {
 			if (!isModuleLoadFailure(error)) throw error;
 			reportStaleBuildCandidate(error);
-			return { default: retiredModulePlaceholder<Props>(error) };
+			return { default: retiredModulePlaceholder(error) };
 		}
 	};
 }

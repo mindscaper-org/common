@@ -65,7 +65,7 @@ function acyclic(ids: readonly string[], edges: (id: string) => readonly string[
 }
 function validateClosure(value: MotionAeExchange): void {
 	const footage = uniqueMotionIds(value.footage, 'AE footage'), compositions = uniqueMotionIds(value.compositions, 'AE compositions');
-	const allIds = new Set<string>([value.transferId]);
+	const allIds = new Set([value.transferId]);
 	let layersCount = 0, mediaBytes = 0; const paths = new Set<string>();
 	for (const source of value.footage) {
 		if (source.path === null && !value.report.some((entry) => entry.scopeId === source.id && entry.code === 'missing-media' && entry.status === 'unsupported')) throw new Error('AE missing-media requires an explicit unsupported report.');
@@ -98,7 +98,7 @@ function validateClosure(value: MotionAeExchange): void {
 }
 function validatePropertyReports(properties: readonly MotionAeProperty[], layerId: string, report: readonly MotionAeReportEntry[], prefix = ''): void {
 	for (let index = 0; index < properties.length; index++) {
-		const property = properties[index]!, path = `${prefix}${index}:${property.matchName}`;
+		const property = properties[index], path = `${prefix}${index}:${property.matchName}`;
 		if (property.kind === 'group') { validatePropertyReports(property.children, layerId, report, `${path}/`); continue; }
 		if (property.kind === 'unsupported') {
 			if (!report.some((entry) => entry.scopeId === layerId && entry.propertyPath === path && entry.status === 'unsupported')) throw new Error('AE unsupported property requires a report.'); continue;

@@ -46,13 +46,13 @@ export async function deriveLocalAssistanceGuidedReviewAuthority(
 		const contexts = inputs.filter(({ mediaType }) =>
 			mediaType === 'application/vnd.soundscaper.editorial-context+json');
 		if (contexts.length !== 1
-			|| contexts[0]!.bytes.size > ASSISTANCE_EDITORIAL_GENERATION_MAXIMUM_PROMPT_BYTES * 2) {
+			|| contexts[0].bytes.size > ASSISTANCE_EDITORIAL_GENERATION_MAXIMUM_PROMPT_BYTES * 2) {
 			throw new TypeError('Guided editorial review requires one bounded exact context input.');
 		}
 		let parsed: unknown;
 		try {
 			parsed = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(
-				await contexts[0]!.bytes.arrayBuffer(),
+				await contexts[0].bytes.arrayBuffer(),
 			)) as unknown;
 		} catch (error) {
 			throw new TypeError('Guided editorial context is not valid UTF-8 JSON.', { cause: error });
@@ -127,7 +127,7 @@ async function equivalentAsset(
 		throw new TypeError('Guided review media is ambiguous.');
 	}
 	return assets.find(({ stageId, slotId }) =>
-		stageId === preferred.stageId && slotId === preferred.slotId) ?? assets[0]!;
+		stageId === preferred.stageId && slotId === preferred.slotId) ?? assets[0];
 }
 
 async function uniqueAsset(
@@ -141,7 +141,7 @@ async function uniqueAsset(
 	if (candidates.length !== 1) {
 		throw new TypeError('Guided review media is ambiguous.');
 	}
-	return asset(candidates[0]!, exactMediaType, signal);
+	return asset(candidates[0], exactMediaType, signal);
 }
 
 async function asset(

@@ -69,7 +69,7 @@ class LexicalFrontier {
 		this.#values.push(value);
 		while (index > 0) {
 			const parent = Math.floor((index - 1) / 2);
-			const previous = this.#values[parent]!;
+			const previous = this.#values[parent];
 			if (previous <= value) break;
 			this.#values[index] = previous;
 			index = parent;
@@ -77,15 +77,15 @@ class LexicalFrontier {
 		this.#values[index] = value;
 	}
 	pop(): string {
-		const result = this.#values[0]!;
+		const result = this.#values[0];
 		const last = this.#values.pop()!;
 		if (!this.#values.length) return result;
 		let index = 0;
 		while (index * 2 + 1 < this.#values.length) {
 			let child = index * 2 + 1;
-			if (child + 1 < this.#values.length && this.#values[child + 1]! < this.#values[child]!) child += 1;
-			if (last <= this.#values[child]!) break;
-			this.#values[index] = this.#values[child]!;
+			if (child + 1 < this.#values.length && this.#values[child + 1] < this.#values[child]) child += 1;
+			if (last <= this.#values[child]) break;
+			this.#values[index] = this.#values[child];
 			index = child;
 		}
 		this.#values[index] = last;

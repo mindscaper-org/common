@@ -102,7 +102,7 @@ export function createFramescaperEditControlMenuModel(
 			input.editBlocked || linkOperation === null,
 			linkOperation,
 		),
-		visibility: framescaper ? menuItem<FramescaperVisibilityOperation>(
+		visibility: framescaper ? menuItem(
 			'video-track-visibility',
 			visibilityOperation?.hidden === false ? input.copy.showVideo : input.copy.hideVideo,
 			input.editBlocked || visibilityOperation === null,
@@ -161,7 +161,7 @@ function resolveLinkOperation(
 		&& Array.isArray(track.clipIds)
 	));
 	if (companionTracks.length !== 1) return null;
-	const companionIds = new Set(companionTracks[0]!.clipIds as readonly unknown[]);
+	const companionIds = new Set(companionTracks[0].clipIds as readonly unknown[]);
 	const candidates = clips.filter((clip) => (
 		clip.kind === oppositeKind
 		&& typeof clip.id === 'string'
@@ -174,7 +174,7 @@ function resolveLinkOperation(
 		&& clip.timelineEndFrame === selected.timelineEndFrame
 	));
 	if (candidates.length !== 1) return null;
-	const companion = candidates[0]!;
+	const companion = candidates[0];
 	return Object.freeze(selected.kind === 'video'
 		? { kind: 'link', videoClipId: String(selected.id), audioClipId: String(companion.id) }
 		: { kind: 'link', videoClipId: String(companion.id), audioClipId: String(selected.id) });
@@ -214,7 +214,7 @@ function resolveVisibilityOperation(
 
 function trackForClip(tracks: readonly DataRecord[], clipId: string): DataRecord | null {
 	const matches = tracks.filter((track) => Array.isArray(track.clipIds) && track.clipIds.includes(clipId));
-	return matches.length === 1 ? matches[0]! : null;
+	return matches.length === 1 ? matches[0] : null;
 }
 
 function menuItem<Operation extends object>(

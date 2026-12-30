@@ -12,7 +12,7 @@ export function readAlacSampleDescription(bytes: Uint8Array): Readonly<{ sampleR
 	const sampleRate = view.getUint32(48) / 65536, channelCount = view.getUint16(40);
 	if (!Number.isInteger(sampleRate) || sampleRate < 8000 || sampleRate > 192_000 || channelCount < 1 || channelCount > 32
 		|| view.getUint32(84) !== sampleRate || bytes[73] !== channelCount || bytes[68] !== 0
-		|| ![16, 20, 24, 32].includes(bytes[69]!) || view.getUint32(64) < 1
+		|| ![16, 20, 24, 32].includes(bytes[69]) || view.getUint32(64) < 1
 		|| view.getUint32(64) * channelCount * 4 > MAXIMUM_PCM_BYTES) return null;
 	return { sampleRate, channelCount };
 }

@@ -12,15 +12,15 @@ export async function nativeLowRateMpegAdmission(file: Blob, offset: number, sig
 	let packets = 0, channelCount = 0;
 	while (offset < file.size) {
 		const bytes = new Uint8Array(await raceAbortableRead(() => file.slice(offset, offset + 4).arrayBuffer(), signal));
-		if (bytes.length !== 4 || bytes[0] !== 255 || (bytes[1]! & 0xe6) !== 0xe2
-			|| (bytes[1]! >> 3 & 3) === 1 || (bytes[1]! >> 3 & 3) === 3 || (bytes[3]! & 3) === 2) return null;
-		const rate = [44_100, 48_000, 32_000][bytes[2]! >> 2 & 3];
-		const sampleRate = rate && rate / ((bytes[1]! >> 3 & 3) === 2 ? 2 : 4);
-		const channels = bytes[3]! >> 6 === 3 ? 1 : 2;
-		const bitrate = BITRATES[bytes[2]! >> 4];
+		if (bytes.length !== 4 || bytes[0] !== 255 || (bytes[1] & 0xe6) !== 0xe2
+			|| (bytes[1] >> 3 & 3) === 1 || (bytes[1] >> 3 & 3) === 3 || (bytes[3] & 3) === 2) return null;
+		const rate = [44_100, 48_000, 32_000][bytes[2] >> 2 & 3];
+		const sampleRate = rate && rate / ((bytes[1] >> 3 & 3) === 2 ? 2 : 4);
+		const channels = bytes[3] >> 6 === 3 ? 1 : 2;
+		const bitrate = BITRATES[bytes[2] >> 4];
 		if (!sampleRate || !bitrate || sampleRate !== gapless.sampleRate || channelCount && channels !== channelCount) return null;
 		channelCount = channels;
-		const byteLength = Math.floor(72_000 * bitrate / sampleRate) + (bytes[2]! >> 1 & 1);
+		const byteLength = Math.floor(72_000 * bitrate / sampleRate) + (bytes[2] >> 1 & 1);
 		if (byteLength > file.size - offset) return null;
 		offset += byteLength;
 		packets += 1;

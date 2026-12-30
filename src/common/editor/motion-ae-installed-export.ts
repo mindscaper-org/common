@@ -72,7 +72,7 @@ function propertyHost(profile: MotionAeShapeProfile | null, sampling?: Readonly<
 			const mask = property as MotionAePropertyHost & { maskMode: unknown; inverted: boolean; rotoBezier: boolean; maskFeatherFalloff: unknown; maskMotionBlur: unknown };
 			const names: readonly MotionAeMaskMetadata['mode'][] = ['none', 'add', 'subtract', 'intersect', 'lighten', 'darken', 'difference'];
 			let mode: MotionAeMaskMetadata['mode'] | null = null;
-			for (let index = 0; index < names.length; index++) if (MaskMode[names[index]!.toUpperCase()] === mask.maskMode) mode = names[index]!;
+			for (let index = 0; index < names.length; index++) if (MaskMode[names[index].toUpperCase()] === mask.maskMode) mode = names[index];
 			if (mode === null || (mask.maskFeatherFalloff !== MaskFeatherFalloff.FFO_LINEAR && mask.maskFeatherFalloff !== MaskFeatherFalloff.FFO_SMOOTH)
 				|| (mask.maskMotionBlur !== MaskMotionBlur.SAME_AS_LAYER && mask.maskMotionBlur !== MaskMotionBlur.ON && mask.maskMotionBlur !== MaskMotionBlur.OFF)) throw new Error('Unsupported AE mask metadata.');
 			return { mode, inverted: mask.inverted, rotoBezier: mask.rotoBezier, featherFalloff: mask.maskFeatherFalloff === MaskFeatherFalloff.FFO_LINEAR ? 'linear' : 'smooth',
@@ -98,16 +98,16 @@ function sceneMetadata(layer: AeLayer, kind: MotionAeLayer['kind']): MotionAeLay
 	if (kind !== 'camera' && kind !== 'light') return undefined;
 	const orientation: [string, NonNullable<MotionAeLayer['scene']>['autoOrient']][] = [['NO_AUTO_ORIENT', 'none'], ['CAMERA_OR_POINT_OF_INTEREST', 'point-of-interest'], ['ALONG_PATH', 'along-path'], ['CHARACTERS_TOWARD_CAMERA', 'characters']];
 	let autoOrient: NonNullable<MotionAeLayer['scene']>['autoOrient'] = 'unavailable';
-	for (let index = 0; index < orientation.length; index++) if (AutoOrientType[orientation[index]![0]] !== undefined && layer.autoOrient === AutoOrientType[orientation[index]![0]]) autoOrient = orientation[index]![1];
+	for (let index = 0; index < orientation.length; index++) if (AutoOrientType[orientation[index][0]] !== undefined && layer.autoOrient === AutoOrientType[orientation[index][0]]) autoOrient = orientation[index][1];
 	if (kind === 'camera') return { autoOrient };
 	const types: [string, NonNullable<MotionAeLayer['scene']>['lightType']][] = [['AMBIENT', 'ambient'], ['POINT', 'point'], ['SPOT', 'spot'], ['PARALLEL', 'parallel'], ['ENVIRONMENT', 'environment']];
 	let lightType: NonNullable<MotionAeLayer['scene']>['lightType'] = 'unavailable';
-	for (let index = 0; index < types.length; index++) if (LightType[types[index]![0]] !== undefined && layer.lightType === LightType[types[index]![0]]) lightType = types[index]![1];
+	for (let index = 0; index < types.length; index++) if (LightType[types[index][0]] !== undefined && layer.lightType === LightType[types[index][0]]) lightType = types[index][1];
 	return { autoOrient, lightType };
 }
 function blendMode(value: unknown): string {
 	const names = ['NORMAL', 'MULTIPLY', 'SCREEN', 'OVERLAY', 'ADD', 'DARKEN', 'LIGHTEN', 'DIFFERENCE', 'EXCLUSION'];
-	for (let i = 0; i < names.length; i++) if (BlendingMode[names[i]!] !== undefined && BlendingMode[names[i]!] === value) return names[i]!.toLowerCase(); return 'unsupported';
+	for (let i = 0; i < names.length; i++) if (BlendingMode[names[i]] !== undefined && BlendingMode[names[i]] === value) return names[i].toLowerCase(); return 'unsupported';
 }
 function readComposition(comp: AeComposition, report: MotionAeReportEntry[], budget: { properties: number; keys: number; layers: number }, sampled: boolean, profile: MotionAeShapeProfile | null): MotionAeComposition {
 	const id = `comp-${String(comp.id)}`, layers: MotionAeLayer[] = [], reader = propertyHost(profile, sampled ? { frameRate: comp.frameRate, duration: comp.duration } : undefined);
@@ -116,7 +116,7 @@ function readComposition(comp: AeComposition, report: MotionAeReportEntry[], bud
 	for (let index = 1; index <= comp.numLayers; index++) {
 		const source = comp.layer(index), layerId = `${id}-layer-${String(index)}`, kind = layerKind(source), properties: MotionAeProperty[] = [];
 		for (let root = 0; root < roots.length; root++) {
-			const property = source.property(roots[root]!); if (!property) continue;
+			const property = source.property(roots[root]); if (!property) continue;
 			const path = `${String(properties.length)}:${property.matchName}`;
 			try { properties.push(readMotionAeHostProperty(property, reader, layerId, path, report, budget)); }
 			catch (error) {
@@ -154,7 +154,7 @@ function transaction(parent: AeFolder, transferId: string, sourceFiles: Record<s
 	return {
 		render: renderedComposition ? (compositions) => {
 			let source: MotionAeComposition | undefined;
-			for (let index = 0; index < compositions.length; index++) if (compositions[index]!.id === `comp-${String(renderedComposition.id)}`) source = compositions[index];
+			for (let index = 0; index < compositions.length; index++) if (compositions[index].id === `comp-${String(renderedComposition.id)}`) source = compositions[index];
 			if (!source) throw new Error('The active composition is absent from the captured exchange.');
 			return renderMotionAeInstalledComposition(source, renderedComposition, media.fsName, (entry) => { created.push(entry); });
 		} : undefined,
@@ -178,7 +178,7 @@ function transaction(parent: AeFolder, transferId: string, sourceFiles: Record<s
 			if (!written || !file.rename('motionae.json')) throw new Error('Cannot publish transfer manifest.');
 		},
 		rollback: () => {
-			let failed = false; for (let index = created.length - 1; index >= 0; index--) if (created[index]!.exists && !created[index]!.remove()) failed = true;
+			let failed = false; for (let index = created.length - 1; index >= 0; index--) if (created[index].exists && !created[index].remove()) failed = true;
 			if (!media.remove()) failed = true; if (!directory.remove()) failed = true;
 			if (failed) throw new Error('Some files in the new transfer folder could not be removed. Original source files were not changed.');
 		},
@@ -215,10 +215,10 @@ export function runMotionAeInstalledExport(sampled = false, rendered = false, re
 					const item = project.item(index); if (!(item instanceof FootageItem) || !item.file) continue;
 					if (result.length >= 4096) throw new Error('AE footage budget exceeded.');
 					const id = `footage-${String(item.id)}`, extension = /\.([A-Za-z0-9]{1,12})$/.exec(item.file.name);
-					const sequence = item.mainSource?.isStill !== true && extension !== null && /^(png|jpe?g|tiff?|bmp|dpx|exr|psd|tga)$/i.test(extension[1]!);
+					const sequence = item.mainSource?.isStill !== true && extension !== null && /^(png|jpe?g|tiff?|bmp|dpx|exr|psd|tga)$/i.test(extension[1]);
 					const exists = item.file.exists && extension !== null && !sequence;
 					if (exists) sourceFiles[id] = item.file; else report.push({ scopeId: id, propertyPath: '', status: 'unsupported', code: 'missing-media', message: sequence ? 'Original image-sequence footage requires collection of every source frame. This bridge cannot preserve it by copying only its first image. Retain and explicitly convert the original sequence before transferring.' : 'Relink this source or give it a portable file extension, then export again.' });
-					result.push({ id, name: item.name, path: exists ? `media/${id}.${extension[1]!.toLowerCase()}` : null, byteLength: exists ? item.file.length : null, sha256: null,
+					result.push({ id, name: item.name, path: exists ? `media/${id}.${extension[1].toLowerCase()}` : null, byteLength: exists ? item.file.length : null, sha256: null,
 						width: item.width, height: item.height, pixelAspect: item.pixelAspect, frameRate: item.frameRate, duration: item.duration, hasVideo: item.hasVideo, hasAudio: item.hasAudio, still: item.mainSource?.isStill === true });
 				} return result;
 			},

@@ -16,7 +16,7 @@ const FIELDS: Readonly<Record<string, readonly [string, string]>> = {
 	wordsPerMinute: ['generatorMorseSpeed', GENERATOR_COPY_BY_LOCALE.en.generatorMorseSpeed],
 };
 export function generatorFieldMessage(name: string): LocalizedPresentationMessage {
-	const [key, fallback] = Object.hasOwn(FIELDS, name) ? FIELDS[name]! : ['ui.fileValidation.generatorParameter', FILE_VALIDATION_COPY.generatorParameter];
+	const [key, fallback] = Object.hasOwn(FIELDS, name) ? FIELDS[name] : ['ui.fileValidation.generatorParameter', FILE_VALIDATION_COPY.generatorParameter];
 	return { key, fallback };
 }
 export function generatorValidationFailure<Failure extends Error>(error: Failure, key: Extract<keyof typeof FILE_VALIDATION_COPY, `generator${string}`>, parameters?: LocalizedPresentationMessage['parameters']): Failure {

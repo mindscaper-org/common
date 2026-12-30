@@ -106,9 +106,9 @@ function sample(source: Float32Array<ArrayBuffer>, target: Float32Array<ArrayBuf
 	for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {
 		const sx = Math.max(bounds.left, Math.min(bounds.right, ix + dx)), sy = Math.max(bounds.top, Math.min(bounds.bottom, iy + dy));
 		const index = (sy * width + sx) * 4, weight = (dx ? fx : 1 - fx) * (dy ? fy : 1 - fy);
-		const weightedAlpha = source[index + 3]! * weight;
+		const weightedAlpha = source[index + 3] * weight;
 		alpha += weightedAlpha;
-		red += source[index]! * weightedAlpha; green += source[index + 1]! * weightedAlpha; blue += source[index + 2]! * weightedAlpha;
+		red += source[index] * weightedAlpha; green += source[index + 1] * weightedAlpha; blue += source[index + 2] * weightedAlpha;
 	}
 	// The mathematical weighted alpha is in [0,1]; remove only double summation drift.
 	const outputAlpha = Math.fround(clampNumber(alpha, 0, 1));

@@ -37,7 +37,7 @@ function assignLinearPhase<Clip extends OverlapClip>(clips: readonly Clip[], cur
 		const end = start + positiveFrame(clip.durationFrames, `clip ${clip.id as string} durationFrames`);
 		let lane = ends.findIndex(previous => previous <= start);
 		if (lane < 0) { lane = lanes.length; lanes.push([]); ends.push(0); }
-		lanes[lane]!.push(clip.id);
+		lanes[lane].push(clip.id);
 		ends[lane] = end;
 		if (lane >= 32 && ends.length >= HEAP_LANE_THRESHOLD) return cursor + 1;
 	}
@@ -52,7 +52,7 @@ function assignWidePhase<Clip extends OverlapClip>(clips: readonly Clip[], curso
 		const end = start + positiveFrame(clip.durationFrames, `clip ${clip.id as string} durationFrames`);
 		let lane = available.take(start);
 		if (lane < 0) { lane = lanes.length; lanes.push([]); ends.push(0); }
-		lanes[lane]!.push(clip.id);
+		lanes[lane].push(clip.id);
 		ends[lane] = end;
 		if (available.dormant) return cursor + 1;
 		available.add(lane);
@@ -68,7 +68,7 @@ function assignLegacySorted<Clip extends OverlapClip>(clips: readonly Clip[]): C
 		const end = start + positiveFrame(clip.durationFrames, `clip ${clip.id as string} durationFrames`);
 		let lane = ends.findIndex(previous => previous <= start);
 		if (lane < 0) { lane = lanes.length; lanes.push([]); ends.push(0); }
-		lanes[lane]!.push(clip.id); ends[lane] = end;
+		lanes[lane].push(clip.id); ends[lane] = end;
 	}
 	return lanes.length ? lanes : [[]];
 }
@@ -129,7 +129,7 @@ class AvailableOverlapLanes {
 	}
 
 	take(start: number): number {
-		for (let index = 0; index < LINEAR_PREFIX; index++) if (this.ends[index]! <= start) {
+		for (let index = 0; index < LINEAR_PREFIX; index++) if (this.ends[index] <= start) {
 			// Retire the wide index after a sparse run; a later wide linear query
 			// rebuilds it from current ends rather than retaining stale entries.
 			this.dormant = ++this.prefixQueries >= 32;
@@ -139,7 +139,7 @@ class AvailableOverlapLanes {
 		// Getters can change validated starts after sorting.
 		if (start < this.releaseStart) { this.dormant = true; return this.ends.findIndex(end => end <= start); }
 		this.releaseStart = start;
-		while (this.active.length && this.ends[this.active[0]!]! <= start) {
+		while (this.active.length && this.ends[this.active[0]] <= start) {
 			pushHeap(this.free, popHeap(this.active, this.ends), null);
 		}
 		return this.free.length ? popHeap(this.free, null) : -1;
@@ -148,14 +148,14 @@ class AvailableOverlapLanes {
 	add(lane: number): void { if (lane >= LINEAR_PREFIX) pushHeap(this.active, lane, this.ends); }
 }
 
-function heapValue(lane: number, ends: readonly number[] | null): number { return ends ? ends[lane]! : lane; }
+function heapValue(lane: number, ends: readonly number[] | null): number { return ends ? ends[lane] : lane; }
 
 function pushHeap(heap: number[], lane: number, ends: readonly number[] | null): void {
 	let index = heap.length;
 	heap.push(lane);
 	const value = heapValue(lane, ends);
 	while (index > 0) {
-		const parent = (index - 1) >>> 1, parentLane = heap[parent]!;
+		const parent = (index - 1) >>> 1, parentLane = heap[parent];
 		if (heapValue(parentLane, ends) <= value) break;
 		heap[index] = parentLane;
 		index = parent;
@@ -164,18 +164,18 @@ function pushHeap(heap: number[], lane: number, ends: readonly number[] | null):
 }
 
 function popHeap(heap: number[], ends: readonly number[] | null): number {
-	const first = heap[0]!, last = heap.pop()!;
+	const first = heap[0], last = heap.pop()!;
 	if (heap.length) { heap[0] = last; siftDown(heap, 0, ends); }
 	return first;
 }
 
 function siftDown(heap: number[], index: number, ends: readonly number[] | null): void {
-	const lane = heap[index]!, value = heapValue(lane, ends);
+	const lane = heap[index], value = heapValue(lane, ends);
 	while (index * 2 + 1 < heap.length) {
 		let child = index * 2 + 1;
-		if (child + 1 < heap.length && heapValue(heap[child + 1]!, ends) < heapValue(heap[child]!, ends)) child++;
-		if (heapValue(heap[child]!, ends) >= value) break;
-		heap[index] = heap[child]!;
+		if (child + 1 < heap.length && heapValue(heap[child + 1], ends) < heapValue(heap[child], ends)) child++;
+		if (heapValue(heap[child], ends) >= value) break;
+		heap[index] = heap[child];
 		index = child;
 	}
 	heap[index] = lane;

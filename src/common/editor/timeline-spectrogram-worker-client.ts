@@ -48,7 +48,7 @@ export function analyzeTimelineSpectrogramTileInWorker(
 ): Promise<TimelineSpectrogramTileColumns> {
 	client.signal?.throwIfAborted();
 	const channels = request.channels.map(channel => channel.slice());
-	return runOneShotWorkerTask<TimelineSpectrogramTileColumns>({ ...request, channels, type: 'timeline-spectrogram/v1' },
+	return runOneShotWorkerTask({ ...request, channels, type: 'timeline-spectrogram/v1' },
 		client.workerFactory ?? acquireWorker, {
 			signal: client.signal,
 			transfer: channels.map(channel => channel.buffer),

@@ -115,20 +115,20 @@ export function compileParallelStackPlan(project: EngineProject, options: Parall
 		const destinationKey = edge.destination.kind === 'effect-sidechain'
 			? mixerEndpointKeyV21(edge.destination.strip) : mixerEndpointKeyV21(edge.destination);
 		const destinationTask = keys.get(destinationKey)!;
-		const source = tasks[sourceTask]!;
-		const destination = tasks[destinationTask]!;
+		const source = tasks[sourceTask];
+		const destination = tasks[destinationTask];
 		const sourcePlanes = edge.position === 'pre-fader' ? source.prePlanes : source.postPlanes;
 		const sidechainEffectId = edge.destination.kind === 'effect-sidechain' ? edge.destination.effectId : null;
 		if (sidechainEffectId !== null) {
 			const effect = sidechainEffect(destination, sidechainEffectId);
 			if (effect && !['limiter', 'gate'].includes(effect.type)) throw new Error(`Parallel effect ${effect.type} cannot consume sidechains.`);
 		}
-		incoming[destinationTask]!.push({ id: edge.id, sourceTask, sourcePlanes,
+		incoming[destinationTask].push({ id: edge.id, sourceTask, sourcePlanes,
 			matrix: parallelChannelMatrix(edge, sourcePlanes.length, source.channels, destination.channels),
 			delayFrames: pdc.edgeCompensationFrames.get(edge.id) ?? 0, level: edge.level, sidechainEffectId });
 	}
-	const connected = tasks.map((task, index) => ({ ...task, edges: incoming[index]!,
-		dependencies: [...new Set(incoming[index]!.map(({ sourceTask }) => sourceTask))] }));
+	const connected = tasks.map((task, index) => ({ ...task, edges: incoming[index],
+		dependencies: [...new Set(incoming[index].map(({ sourceTask }) => sourceTask))] }));
 	const ordered = orderParallelStackTasks(connected, workerCount);
 	const memoryBytes = parallelStackMemoryBytes(ordered, planeCount, blockFrames, bankCount, workerCount);
 	const limit = Math.min(options.maximumMemoryBytes ?? LIMIT_BYTES, LIMIT_BYTES);

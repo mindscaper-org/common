@@ -13,7 +13,7 @@ export function splitMidiInstrumentPorts(data: MidiClipData): readonly MidiClipD
 	let port = 0;
 	for (const event of events) {
 		if (isPortSelector(event)) {
-			port = event.data[0]!; selectors.push({ frame: event.frame, port });
+			port = event.data[0]; selectors.push({ frame: event.frame, port });
 		} else {
 			const group = byPort.get(port) ?? []; group.push(event); byPort.set(port, group);
 		}
@@ -23,7 +23,7 @@ export function splitMidiInstrumentPorts(data: MidiClipData): readonly MidiClipD
 		let low = 0, high = selectors.length;
 		while (low < high) {
 			const middle = (low + high) >>> 1;
-			if (selectors[middle]!.frame <= note.startFrame) low = middle + 1; else high = middle;
+			if (selectors[middle].frame <= note.startFrame) low = middle + 1; else high = middle;
 		}
 		const destination = note.midiPort ?? selectors[low - 1]?.port ?? 0;
 		const group = notes.get(destination) ?? []; group.push({ ...note, midiPort: 0 }); notes.set(destination, group);
@@ -45,7 +45,7 @@ export async function openMidiPortRenderers<Part>(parts: readonly Part[], open: 
 		const output = Array.from({ length: channelCount }, () => new Float32Array(frames));
 		for (const renderer of renderers) {
 			const planes = await renderer.render(start, frames);
-			for (const [channel, plane] of planes.entries()) for (let frame = 0; frame < frames; frame++) output[channel]![frame]! += plane[frame]!;
+			for (const [channel, plane] of planes.entries()) for (let frame = 0; frame < frames; frame++) output[channel][frame] += plane[frame];
 		}
 		return output;
 	}, async close() {

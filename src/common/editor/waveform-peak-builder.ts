@@ -50,7 +50,7 @@ export function createWaveformPeakBuilder(
 	let result: WaveformPeakPyramid | undefined;
 
 	function flush(levelIndex: number, channelIndex: number): void {
-		const channel = levels[levelIndex]!.channels[channelIndex]!;
+		const channel = levels[levelIndex].channels[channelIndex];
 		if (!channel.count) return;
 		channel.minimums[channel.bucket] = channel.minimum;
 		channel.maximums[channel.bucket] = channel.maximum;
@@ -58,7 +58,7 @@ export function createWaveformPeakBuilder(
 		channel.bucket++;
 		const parent = levels[levelIndex + 1];
 		if (parent) {
-			const accumulator = parent.channels[channelIndex]!;
+			const accumulator = parent.channels[channelIndex];
 			accumulator.minimum = Math.min(accumulator.minimum, channel.minimum);
 			accumulator.maximum = Math.max(accumulator.maximum, channel.maximum);
 			accumulator.squareSum += channel.squareSum;
@@ -75,13 +75,13 @@ export function createWaveformPeakBuilder(
 		append(channels) {
 			if (result) throw new Error('The waveform peak builder is finished.');
 			if (channels.length !== channelCount) throw new Error('Peak channel count changed.');
-			const chunkFrames = channels[0]!.length;
+			const chunkFrames = channels[0].length;
 			if (channels.some((channel) => channel.length !== chunkFrames)) throw new Error('Peak channel lengths differ.');
 			if (frames + chunkFrames > frameCount) throw new Error('The waveform source frame count does not match its metadata.');
-			const finest = levels[0]!;
+			const finest = levels[0];
 			for (let channelIndex = 0; channelIndex < channelCount; channelIndex++) {
-				const samples = channels[channelIndex]!;
-				const accumulator = finest.channels[channelIndex]!;
+				const samples = channels[channelIndex];
+				const accumulator = finest.channels[channelIndex];
 				let offset = 0;
 				while (offset < chunkFrames) {
 					const end = Math.min(chunkFrames, offset + finest.blockSize - accumulator.count);
@@ -90,7 +90,7 @@ export function createWaveformPeakBuilder(
 					let squareSum = accumulator.squareSum;
 					accumulator.count += end - offset;
 					for (; offset < end; offset++) {
-						const sample = samples[offset]!;
+						const sample = samples[offset];
 						minimum = Math.min(minimum, sample);
 						maximum = Math.max(maximum, sample);
 						squareSum += sample * sample;

@@ -180,8 +180,8 @@ export function createFramescaperCapturePublicationService(
 				...request,
 				streams: streams.map((stream, index) => ({
 					...stream,
-					timelineDurationFrames: resolvedTimelineDuration(stream, owned[index]!),
-					source: owned[index]!.source,
+					timelineDurationFrames: resolvedTimelineDuration(stream, owned[index]),
+					source: owned[index].source,
 				})),
 			};
 			plan = planFramescaperCapturePublication(assertion.status === 'reconcile-only' && assertion.sources
@@ -268,9 +268,9 @@ async function rollbackOwned(
 	const failures: unknown[] = [];
 	for (let index = owned.length - 1; index >= 0; index -= 1) {
 		try {
-			const discarded = await owned[index]!.discardIfCurrent();
+			const discarded = await owned[index].discardIfCurrent();
 			if (!discarded) failures.push(new Error(
-				`Capture asset ${sourceId(owned[index]!.source)} is no longer owned by this publication.`,
+				`Capture asset ${sourceId(owned[index].source)} is no longer owned by this publication.`,
 			));
 		} catch (error) {
 			failures.push(error);

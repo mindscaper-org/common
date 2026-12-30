@@ -72,11 +72,11 @@ function readLayer(chunk: AepChunk): AepLayer {
 	if (Math.abs(stretch) < 0.01 || Math.abs(stretch) > 99) throw new RangeError('AEP stretch is outside the signed 1–9900 percent range.');
 	const start = ratio(view, 12), a = start + ratio(view, 20) * stretch, b = start + ratio(view, 28) * stretch;
 	if (a === b) throw new RangeError('AEP layer has an empty time range.');
-	const flags = header.data[39]!, typeFlags = header.data[38]!;
+	const flags = header.data[39], typeFlags = header.data[38];
 	return { id, name: label(chunk, ''), sourceId: view.getUint32(40), parentId: view.getUint32(132), kind: view.getUint32(128),
 		threeD: Boolean(typeFlags & 4), nullLayer: Boolean(typeFlags & 128), adjustment: Boolean(typeFlags & 2), solo: Boolean(typeFlags & 8),
 		enabled: Boolean(flags & 1), audioEnabled: Boolean(flags & 2), effectsEnabled: Boolean(flags & 4), collapse: Boolean(flags & 128),
-		start, inPoint: Math.min(a, b), outPoint: Math.max(a, b), stretch, blend: header.data[99]!,
+		start, inPoint: Math.min(a, b), outPoint: Math.max(a, b), stretch, blend: header.data[99],
 		matte: header.data[107] ? { id: aepView(header.data, 164).getUint32(160), mode: header.data[107] } : null,
 		properties: aepNamedNodes(aepChild(chunk, 'tdgp')) };
 }
@@ -92,7 +92,7 @@ function readComposition(item: AepChunk, id: number): AepComposition {
 	const denominator = view.getUint32(148); if (!denominator) throw new RangeError('AEP pixel aspect is invalid.');
 	const begin = view.getUint32(28) / unit, end = view.getUint32(36) / unit;
 	return { id, name: label(item, `Composition ${id}`), width: view.getUint16(140), height: view.getUint16(142), pixelAspect: view.getUint32(144) / denominator,
-		frameRate, storedRate, timescale, durationFrames, motionBlur: Boolean(header.data[139]! & 8),
+		frameRate, storedRate, timescale, durationFrames, motionBlur: Boolean(header.data[139] & 8),
 		workArea: end !== 0xffffffff / unit && begin >= 0 && end > begin && end <= durationFrames ? [begin, end] : null,
 		layers: (item.children ?? []).filter(child => child.type === 'Layr').map(readLayer) };
 }

@@ -48,22 +48,22 @@ export function createMotionWebGlCompositor(canvas: HTMLCanvasElement | Offscree
 					}
 				}
 				const initial = createMotionSurface(width, height, background);
-				gl.bindTexture(gl.TEXTURE_2D, textures[0]!); upload(initial); assertHealthy();
+				gl.bindTexture(gl.TEXTURE_2D, textures[0]); upload(initial); assertHealthy();
 			} catch (error) { close(); throw error; }
 			const target: MotionCompositeTarget = {
 				replace(source) {
 					assertTarget(); validateMotionSurface(source);
 					if (source.width !== width || source.height !== height) throw new RangeError('Motion WebGL2 replacement dimensions are invalid.');
-					gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, textures[front]!); upload(source); assertHealthy();
+					gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, textures[front]); upload(source); assertHealthy();
 				},
 				composite(source, mode, opacity) {
 					assertTarget(); validateMotionSurface(source);
 					if (source.width !== width || source.height !== height || !Number.isFinite(opacity)) throw new RangeError('Motion WebGL2 composite dimensions/opacity are invalid.');
 					gl.useProgram(program); gl.bindVertexArray(vao); gl.viewport(0, 0, width, height);
 					gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.disable(gl.SCISSOR_TEST); gl.disable(gl.DITHER);
-					gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffers[1 - front]!);
-					gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, textures[2]!); upload(source);
-					gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, textures[front]!);
+					gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffers[1 - front]);
+					gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, textures[2]); upload(source);
+					gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, textures[front]);
 					gl.uniform1i(gl.getUniformLocation(program, 'uSource'), 0); gl.uniform1i(gl.getUniformLocation(program, 'uBackdrop'), 1);
 					gl.uniform1i(gl.getUniformLocation(program, 'uMode'), MOTION_BLEND_MODES.indexOf(mode));
 					gl.uniform1f(gl.getUniformLocation(program, 'uOpacity'), clampNumber(opacity, 0, 1));
@@ -71,7 +71,7 @@ export function createMotionWebGlCompositor(canvas: HTMLCanvasElement | Offscree
 				},
 				finish() {
 					assertTarget(); const surface = createMotionSurface(width, height);
-					gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffers[front]!); gl.readPixels(0, 0, width, height, gl.RGBA, gl.FLOAT, surface.pixels);
+					gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffers[front]); gl.readPixels(0, 0, width, height, gl.RGBA, gl.FLOAT, surface.pixels);
 					assertHealthy(); validateMotionSurface(surface); return surface;
 				},
 				dispose() { close(); targets.delete(target); },

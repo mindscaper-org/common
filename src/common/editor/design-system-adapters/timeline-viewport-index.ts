@@ -35,7 +35,7 @@ export function createTimelineViewportClipIndex<Clip extends TimelineViewportCli
 	const build = (first: number, last: number): number => {
 		if (first >= last) return 0;
 		const middle = first + Math.floor((last - first) / 2);
-		const maximum = Math.max(intervals[middle]!.end, build(first, middle), build(middle + 1, last));
+		const maximum = Math.max(intervals[middle].end, build(first, middle), build(middle + 1, last));
 		maximumEnds[middle] = maximum;
 		return maximum;
 	};
@@ -47,8 +47,8 @@ export function createTimelineViewportClipIndex<Clip extends TimelineViewportCli
 			const visit = (first: number, last: number): void => {
 				if (first >= last) return;
 				const middle = first + Math.floor((last - first) / 2);
-				if (maximumEnds[middle]! <= startFrame) return;
-				const interval = intervals[middle]!;
+				if (maximumEnds[middle] <= startFrame) return;
+				const interval = intervals[middle];
 				visit(first, middle);
 				if (interval.start >= endFrame) return;
 				if (interval.end > startFrame) found.push(interval);

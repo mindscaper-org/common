@@ -8,7 +8,7 @@ const CRITICAL_LISTS = new Set(['Fold', 'Sfdr', 'Item', 'Layr', 'tdgp', 'tdbs', 
 const NESTED = new Set(['tdsn', 'pdnm', 'fnam']);
 export function aepFourCC(bytes: Uint8Array, offset = 0): string {
 	if (offset < 0 || offset + 4 > bytes.length) throw new RangeError('AEP chunk header is truncated.');
-	return String.fromCharCode(bytes[offset]!, bytes[offset + 1]!, bytes[offset + 2]!, bytes[offset + 3]!);
+	return String.fromCharCode(bytes[offset], bytes[offset + 1], bytes[offset + 2], bytes[offset + 3]);
 }
 export function aepView(bytes: Uint8Array, minimum: number): DataView {
 	if (bytes.length < minimum) throw new RangeError('AEP record is truncated.');

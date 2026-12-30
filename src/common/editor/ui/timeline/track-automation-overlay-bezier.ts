@@ -54,10 +54,10 @@ export function trackAutomationSegmentKindLabel(
 	kind: TrackAutomationSegmentKind,
 	copy?: Readonly<Record<string, string | undefined>>,
 ): string {
-	const key = `automationSegment${kind[0]!.toUpperCase()}${kind.slice(1)}`;
+	const key = `automationSegment${kind[0].toUpperCase()}${kind.slice(1)}`;
 	if (copy?.[key]) return copy[key];
 	if (kind === 'bezier') return 'Bézier';
-	return `${kind[0]!.toUpperCase()}${kind.slice(1)}`;
+	return `${kind[0].toUpperCase()}${kind.slice(1)}`;
 }
 
 export function selectedTrackAutomationSegmentKind(
@@ -87,15 +87,15 @@ export function projectTrackAutomationBezierHandlesV21(options: Readonly<{
 	const result: ProjectedTrackAutomationBezierHandle[] = [];
 	for (const [segmentIndex, segment] of options.lane.segments.entries()) {
 		if (segment.kind !== 'bezier') continue;
-		const segmentStartFrame = points[segmentIndex]!.frame;
-		const segmentEndFrame = points[segmentIndex + 1]!.frame;
+		const segmentStartFrame = points[segmentIndex].frame;
+		const segmentEndFrame = points[segmentIndex + 1].frame;
 		for (const control of ['control1', 'control2'] as const) {
 			const authored = segment[control];
 			const frame = projectBeat
 				? Number(projectBeat(authored.position))
 				: Math.round(authored.position.num / authored.position.den);
 			if (!containsFrame(frame)) continue;
-			const anchor = control === 'control1' ? points[segmentIndex]! : points[segmentIndex + 1]!;
+			const anchor = control === 'control1' ? points[segmentIndex] : points[segmentIndex + 1];
 			result.push(Object.freeze({
 				key: `${segmentIndex}:${control}`,
 				segmentIndex,

@@ -209,7 +209,7 @@ export async function readWaveformPcmWindow(
 		requireWaveformPcmChunk(channels, channelCount, to, 'PCM');
 		const outputOffset = Math.max(0, chunkStart - startFrame);
 		for (let channel = 0; channel < channelCount; channel += 1) {
-			output[channel]!.set(channels[channel]!.subarray(from, to), outputOffset);
+			output[channel].set(channels[channel].subarray(from, to), outputOffset);
 		}
 	}
 	return output;
@@ -405,7 +405,7 @@ export function waveformPeaksHaveRms(
 	}
 	if (peaks.levels.length !== WAVEFORM_PEAK_BLOCK_SIZES.length) return false;
 	const firstSize = previousPeakBlockSize(peaks.levels[0]);
-	const scale = firstSize / WAVEFORM_PEAK_BLOCK_SIZES[0]!;
+	const scale = firstSize / WAVEFORM_PEAK_BLOCK_SIZES[0];
 	if (!Number.isSafeInteger(scale) || scale < 1 || !Number.isInteger(Math.log2(scale))) return false;
 	const blockSizes = sourceFrameCount === null ? WAVEFORM_PEAK_BLOCK_SIZES.map((size) => size * scale)
 		: waveformPeakBlockSizes(sourceFrameCount, channelCount);
@@ -497,7 +497,7 @@ export function mixToMono(channels: Float32Array[]): Float32Array {
 	const length = channels[0]?.length || 0;
 	const mono = new Float32Array(length);
 	for (const channel of channels) {
-		for (let index = 0; index < length; index += 1) mono[index] += channel[index]! / channels.length;
+		for (let index = 0; index < length; index += 1) mono[index] += channel[index] / channels.length;
 	}
 	return mono;
 }

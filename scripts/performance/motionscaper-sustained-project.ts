@@ -30,9 +30,9 @@ export function createMotionSustainedFixture(fontBytes: Uint8Array) {
 		anchors: [{ position: { num: 0, den: 1 }, value: 0 }, { position: { num: 1199, den: 1 }, value: 96 }],
 		segments: [{ kind: 'linear' as const }],
 	}, null, null] as const } } };
-	const project = { ...base, assets: [font, sound], compositions: [{ ...base.compositions[0]!, layers: [text, animated], audio: [{
+	const project = { ...base, assets: [font, sound], compositions: [{ ...base.compositions[0], layers: [text, animated], audio: [{
 		id: 'audio', assetId: 'sound', startFrame: { num: 0, den: 1 }, inFrame: { num: 0, den: 1 }, outFrame: { num: 1200, den: 1 },
 		sourceStart: { num: 0, den: 1 }, timeScale: { num: 1, den: 1 }, enabled: true, gain: motionScalar(1),
 	}] }] };
-	return { revision: createMotionscaperRevision(project), bodies: new Map<string, Uint8Array>([['font', fontBytes], ['sound', wav]]) };
+	return { revision: createMotionscaperRevision(project), bodies: new Map([['font', fontBytes], ['sound', wav]]) };
 }

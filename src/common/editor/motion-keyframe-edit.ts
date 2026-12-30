@@ -29,7 +29,7 @@ export function editMotionKeyframes(value: MotionProperty, edit: MotionKeyframeE
 	const selected = edit.type === 'move-keys' || edit.type === 'delete-keys' ? positions(edit.positions) : new Set<string>();
 	return withCurves(property, curves.map((curve, channel) => {
 		if (!channels.has(channel)) return curve;
-		if (edit.type === 'set-key') return setMotionCurveKey(curve, { position: position(edit.position), value: newValues[channel]! });
+		if (edit.type === 'set-key') return setMotionCurveKey(curve, { position: position(edit.position), value: newValues[channel] });
 		if (edit.type === 'delete-keys') return selectMotionCurveKeys(curve, (at) => !selected.has(keyId(at)));
 		if (edit.type === 'move-keys') return curve === null ? null : moveMotionCurveKeys(curve, (anchor) => selected.has(keyId(anchor.position)) ? { ...anchor, position: addRationals(anchor.position, motionRational(edit.deltaFrames, 'keyframe movement')) } : anchor);
 		if (!curve) throw new ReferenceError('Add two motion keyframes before editing interpolation.');
@@ -44,7 +44,7 @@ export function copyMotionKeyframes(value: MotionProperty, selectedPositions: re
 	const selected = positions(selectedPositions); const ordered = [...selectedPositions].map(position).sort(compareRationals);
 	const copied = property.kind === 'path' ? selectPath(property, (at) => selected.has(keyId(at)))
 		: withCurves(property, numericCurves(property).map((curve, index) => chosen.has(index) ? selectMotionCurveKeys(curve, (at) => selected.has(keyId(at))) : null));
-	return freezeMotionValue({ schemaVersion: 1, frameRate: motionRational(frameRate, 'clipboard frame rate', true), originFrame: ordered[0]!, property: normalizeMotionProperty({ ...copied, expression: null }) });
+	return freezeMotionValue({ schemaVersion: 1, frameRate: motionRational(frameRate, 'clipboard frame rate', true), originFrame: ordered[0], property: normalizeMotionProperty({ ...copied, expression: null }) });
 }
 
 /** Clipboard times describe seconds through a retained frame rate; paste converts them once to destination frames. */
@@ -85,7 +85,7 @@ function assertKeySelection(property: MotionProperty, values: readonly Rational[
 }
 function selectPath(property: MotionPathProperty, selected: (position: Rational) => boolean): MotionPathProperty {
 	const indexes = property.keyframes.flatMap((key, index) => selected(key.position) ? [index] : []);
-	return { ...property, keyframes: indexes.map((index) => property.keyframes[index]!), segments: indexes.slice(1).map((index, offset) => index === indexes[offset]! + 1 ? property.segments[index - 1]! : 'linear') };
+	return { ...property, keyframes: indexes.map((index) => property.keyframes[index]), segments: indexes.slice(1).map((index, offset) => index === indexes[offset] + 1 ? property.segments[index - 1] : 'linear') };
 }
 function editPath(property: MotionPathProperty, edit: Exclude<MotionKeyframeEdit, { type: 'set-base' }>): MotionProperty {
 	if (edit.type === 'set-key') {

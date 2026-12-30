@@ -40,7 +40,7 @@ export function* projectEffectRacks(
 	const audioTracks = (project?.tracks || [])
 		.filter(track => track?.type !== 'label' && track?.type !== 'video');
 	if (Object.getPrototypeOf(audioTracks) === Array.prototype && !Object.hasOwn(audioTracks, 'entries')) {
-		for (let index = 0; index < audioTracks.length; index++) yield trackEffectRack(audioTracks[index]!, index);
+		for (let index = 0; index < audioTracks.length; index++) yield trackEffectRack(audioTracks[index], index);
 	} else {
 		for (const [index, track] of audioTracks.entries()) yield trackEffectRack(track, index);
 	}

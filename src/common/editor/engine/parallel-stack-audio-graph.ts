@@ -54,7 +54,7 @@ export function buildParallelStackAudioGraph(
 		const mainIndex = plan.outputs.findIndex((output) => output.role === 'main');
 		if (mainIndex < 0) throw new Error('Parallel playback requires a main output.');
 		const output = addNode(nodes, context.createGain());
-		output.channelCount = plan.outputs[mainIndex]!.channels;
+		output.channelCount = plan.outputs[mainIndex].channels;
 		output.channelCountMode = 'explicit';
 		output.channelInterpretation = 'discrete';
 		collector.connect(output, mainIndex, 0);

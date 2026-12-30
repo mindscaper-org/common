@@ -41,10 +41,10 @@ export async function replayPixelFrameWebGl2MaskReferenceCurrentV1(planValue: un
 	const rgb = { red: 0, green: 0, blue: 0 };
 	async function pointwise(pass: PreparedPixelFrameWebGl2PassCurrentV1, target: Float32Array<ArrayBuffer>): Promise<void> {
 		for (let offset = 0; offset < current.pixels.length; offset += 4) {
-			writePixelFrameWebGl2PassChannelsCurrentV1(pass, current.pixels[offset]!, current.pixels[offset + 1]!, current.pixels[offset + 2]!, rgb, resources);
+			writePixelFrameWebGl2PassChannelsCurrentV1(pass, current.pixels[offset], current.pixels[offset + 1], current.pixels[offset + 2], rgb, resources);
 			const red = Math.fround(rgb.red), green = Math.fround(rgb.green), blue = Math.fround(rgb.blue);
 			if (!Number.isFinite(red) || !Number.isFinite(green) || !Number.isFinite(blue)) throw new RangeError('Native GPU mask reference exceeds finite Float32 range.');
-			target[offset] = red; target[offset + 1] = green; target[offset + 2] = blue; target[offset + 3] = current.pixels[offset + 3]!;
+			target[offset] = red; target[offset + 1] = green; target[offset + 2] = blue; target[offset + 3] = current.pixels[offset + 3];
 			if (budget.visit()) await budget.yield();
 		}
 	}

@@ -135,7 +135,7 @@ class ReviewedAudioImportDecoder extends CustomAudioDecoder {
 			if (!isSafeIntegerInRange(frames, 0) || frames > MAXIMUM_FRAMES) throw new Error('The reviewed packet decoder returned invalid PCM.');
 			if (!frames) return;
 			const pcm = new Float32Array(this.#memory(), this.#output, frames * this.config.numberOfChannels).slice();
-			if (this.#outputGain !== 1) for (let index = 0; index < pcm.length; index += 1) pcm[index]! *= this.#outputGain;
+			if (this.#outputGain !== 1) for (let index = 0; index < pcm.length; index += 1) pcm[index] *= this.#outputGain;
 			if (pcm.some((sample) => !Number.isFinite(sample))) throw new Error('The reviewed packet decoder returned non-finite PCM.');
 			if (this.codec === 'opus' && opusPresentationTimelines.has(this.config)) {
 				const clock = reviewedOpusPresentationTimestamp(packet.timestamp, this.#timestamp, this.config.sampleRate);
@@ -207,12 +207,12 @@ function compactVorbisDescription(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
 		let length = 0, value: number;
 		do {
 			if (offset >= bytes.length) throw new Error('The Vorbis decoder configuration has truncated header lacing.');
-			value = bytes[offset++]!; length += value;
+			value = bytes[offset++]; length += value;
 		} while (value === 255);
 		lengths.push(length);
 	}
-	const identificationLength = lengths[0]!;
-	const commentLength = lengths[1]!;
+	const identificationLength = lengths[0];
+	const commentLength = lengths[1];
 	const setupOffset = offset + identificationLength + commentLength;
 	if (identificationLength < 1 || setupOffset >= bytes.length
 		|| !validVorbisComment(bytes.subarray(offset + identificationLength, setupOffset))) {
@@ -245,7 +245,7 @@ function validVorbisComment(bytes: Uint8Array): boolean {
 		if (offset > bytes.length - 4) return false;
 		offset += 4 + view.getUint32(offset, true);
 	}
-	return offset < bytes.length && Boolean(bytes[offset]! & 1);
+	return offset < bytes.length && Boolean(bytes[offset] & 1);
 }
 
 function exported(exports: WebAssembly.Exports, name: string): (...values: number[]) => number {
@@ -260,7 +260,7 @@ function importsFor(module: WebAssembly.Module, payload: Payload): WebAssembly.I
 		const key = `${entry.module}.${entry.name}`;
 		if (entry.kind !== 'function' || !payload.manifest.allowedFunctionImports.includes(key)) throw new Error('The reviewed decoder imports forbidden authority.');
 		imports[entry.module] ??= {};
-		imports[entry.module]![entry.name] = key === 'env.emscripten_notify_memory_growth' ? () => undefined
+		imports[entry.module][entry.name] = key === 'env.emscripten_notify_memory_growth' ? () => undefined
 			: key === 'env.abort' || key === 'wasi_snapshot_preview1.proc_exit' ? () => { throw new Error('The reviewed decoder aborted.'); }
 			: () => 8;
 	}

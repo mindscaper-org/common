@@ -45,7 +45,7 @@ export function createEmbeddedMp3ChapterTag(
 		view.setUint32(8, 0xffff_ffff);
 		view.setUint32(12, 0xffff_ffff);
 		frames.push(frame('CHAP', concatenate([
-			terminated(ids[index]!), times,
+			terminated(ids[index]), times,
 			frame('TIT2', concatenate([Uint8Array.of(3), textEncoder.encode(chapter.title)])),
 		])));
 	}

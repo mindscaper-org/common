@@ -31,7 +31,7 @@ export async function writeOggFileMetadata(blob: Blob, format: 'opus' | 'ogg-vor
 	while (!tail) {
 		const page = await readPage(pages, blob, offset, signal);
 		if (page.sequence !== oldSequence++ || page.serial !== first.serial
-			|| Boolean(page.bytes[5]! & 1) !== (commentLength > 0)) throw new RangeError('Invalid continued Ogg comment page.');
+			|| Boolean(page.bytes[5] & 1) !== (commentLength > 0)) throw new RangeError('Invalid continued Ogg comment page.');
 		let bodyOffset = 0;
 		for (const [index, length] of page.laces.entries()) {
 			oldComment.push(page.body.subarray(bodyOffset, bodyOffset + length));
@@ -58,7 +58,7 @@ export async function writeOggFileMetadata(blob: Blob, format: 'opus' | 'ogg-vor
 	let sequence = commentPages.length + 1;
 	if (tailLaceIndex < tail.laces.length) {
 		const granule = new DataView(tail.bytes.buffer).getBigUint64(6, true);
-		parts.push(makePage(pages, first.serial, sequence++, tail.bytes[5]! & ~1, granule,
+		parts.push(makePage(pages, first.serial, sequence++, tail.bytes[5] & ~1, granule,
 			tail.laces.subarray(tailLaceIndex), tail.body.subarray(tailBodyOffset)));
 	}
 	const delta = sequence - oldSequence;
@@ -79,8 +79,8 @@ export async function writeOggFileMetadata(blob: Blob, format: 'opus' | 'ogg-vor
 
 async function readPage(pages: OggMetadataPages, blob: Blob, offset: number, signal?: AbortSignal): Promise<OggPage> {
 	const header = await metadataBlobBytes(blob, offset, offset + 27, signal);
-	if (new TextDecoder().decode(header.subarray(0, 4)) !== 'OggS' || header[4] !== 0 || header[5]! & ~7) throw new RangeError('Invalid Ogg page header.');
-	const laces = await metadataBlobBytes(blob, offset + 27, offset + 27 + header[26]!, signal);
+	if (new TextDecoder().decode(header.subarray(0, 4)) !== 'OggS' || header[4] !== 0 || header[5] & ~7) throw new RangeError('Invalid Ogg page header.');
+	const laces = await metadataBlobBytes(blob, offset + 27, offset + 27 + header[26], signal);
 	if (!laces.length) throw new RangeError('An Ogg page requires segments.');
 	const end = offset + 27 + laces.length + laces.reduce((sum, byte) => sum + byte, 0);
 	const bytes = await metadataBlobBytes(blob, offset, end, signal);

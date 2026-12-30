@@ -178,7 +178,7 @@ export function createSelectionEffectPreviewService(runtime: SelectionEffectPrev
 				: null;
 			const previewChannelSets: RuntimeValue[] = [];
 			for (let index = 0; index < targets.length; index += 1) {
-				const { full, fullIndex, input } = targets[index]!;
+				const { full, fullIndex, input } = targets[index];
 				const reusable = fullChannelSets?.[fullIndex];
 				if (reusable && input.startFrame === full.startFrame && input.endFrame === full.endFrame) {
 					previewChannelSets.push(reusable);
@@ -242,8 +242,8 @@ export function createSelectionEffectPreviewService(runtime: SelectionEffectPrev
 			const matchReports: MatchEqPreviewReport[] = [];
 			const linkedTruncate = type === 'audacity-truncate-silence' && params.independent === false
 				&& targets.length > 1 && targets.every(({ preview }) => (
-					preview.startFrame === targets[0]!.preview.startFrame
-					&& preview.endFrame === targets[0]!.preview.endFrame
+					preview.startFrame === targets[0].preview.startFrame
+					&& preview.endFrame === targets[0].preview.endFrame
 				));
 			if (linkedTruncate) {
 				const result = await runSelectionEffectWorker({ operation: 'apply', effectType: type,
@@ -258,7 +258,7 @@ export function createSelectionEffectPreviewService(runtime: SelectionEffectPrev
 				if (offset !== result.channels.length) throw createLocalizedError(Error, copy, 'effectChannelLayoutChanged');
 			}
 			for (let index = 0; !linkedTruncate && index < targets.length; index += 1) {
-				const { preview, input, spectralSelection } = targets[index]!;
+				const { preview, input, spectralSelection } = targets[index];
 				const channels = previewChannelSets[index];
 				if (matchEq && request.matchEq?.source === 'original' && !request.matchEq?.analyzeOnly && !request.matchEq?.captureReference) {
 					resultChannelSets.push(channels); continue;
@@ -293,7 +293,7 @@ export function createSelectionEffectPreviewService(runtime: SelectionEffectPrev
 						requireCurrentPreview,
 					);
 				}
-				if (bufferedEq) auditionTargets.push({ channels, beforeChannels: effectContext.beforeChannels, offset: targets[index]!.offsetFrames });
+				if (bufferedEq) auditionTargets.push({ channels, beforeChannels: effectContext.beforeChannels, offset: targets[index].offsetFrames });
 				const result = await runSelectionEffectWorker({
 					operation: analyzePhaseOnly ? 'analyze-phase-correction' : 'apply', effectType: type, channels, sampleRate,
 					params: independentTrackEffectParams(type, params), context: effectContext,
@@ -321,21 +321,21 @@ export function createSelectionEffectPreviewService(runtime: SelectionEffectPrev
 				return { matchEqAnalysis: matchReports };
 			}
 			const starts = placeExactClips ? previewRenderedClipStarts(runtime.effectPreviewProject?.() ?? previewGeometryFromTargets(fullTargets),
-				targets.map((target, index) => ({ clipId: target.full.clipId, frameCount: resultChannelSets[index]![0]!.length }))) : null;
+				targets.map((target, index) => ({ clipId: target.full.clipId, frameCount: resultChannelSets[index][0].length }))) : null;
 			const firstResultStart = starts ? Math.min(...starts) : previewStartFrame;
-			const offsets = targets.map((target, index) => starts ? starts[index]! - firstResultStart : target.offsetFrames);
-			const changedDuration = resultChannelSets.some((channels, index) => channels[0]!.length !== targets[index]!.preview.durationFrames);
+			const offsets = targets.map((target, index) => starts ? starts[index] - firstResultStart : target.offsetFrames);
+			const changedDuration = resultChannelSets.some((channels, index) => channels[0].length !== targets[index].preview.durationFrames);
 			const resultFrameCount = Math.min(maximumFrames, Math.max(changedDuration ? 0 : previewFrameCount, ...resultChannelSets.map((channels, index) => (
-				offsets[index]! + channels[0]!.length
+				offsets[index] + channels[0].length
 			))));
 			let mixedChannels: Float32Array[] = mixNyquistPreviewChannels(resultChannelSets.map((channels, index) => (
-				alignPreviewChannels(channels, offsets[index]!, resultFrameCount)
+				alignPreviewChannels(channels, offsets[index], resultFrameCount)
 			)), resultFrameCount);
 			if (phaseCorrection && request.phaseCorrection?.mono && mixedChannels.length === 2) {
-				const mono = mixedChannels[0]!.map((sample, frame) => (sample + mixedChannels[1]![frame]!) / 2);
+				const mono = mixedChannels[0].map((sample, frame) => (sample + mixedChannels[1][frame]) / 2);
 				mixedChannels = [mono, mono.slice()];
 			}
-			if (!mixedChannels.length || !mixedChannels[0]!.length) {
+			if (!mixedChannels.length || !mixedChannels[0].length) {
 				setLocalizedStatus(setStatus, copy, copy.audacityPreviewComplete ? 'audacityPreviewComplete' : 'ready', undefined, 'success');
 				return true;
 			}

@@ -101,7 +101,7 @@ export async function withPixelFrameWebGl2MaskOverlayCurrentV1<Result>(planValue
 						const banks = plan.steps.length ? [owner.texture('byte', 1, 1), owner.texture('byte', 1, 1)] : [];
 						let source: MaskTextureCurrentV1 = { texture, format: 'byte', width: plan.sourceExtent.width, height: plan.sourceExtent.height, allocated: true };
 						for (const [index, step] of plan.steps.entries()) {
-							check(); const destination = banks[index % 2]!;
+							check(); const destination = banks[index % 2];
 							owner.resize(destination, step.output.width, step.output.height);
 							const incoming = source;
 							owner.draw(program!, destination, () => {
@@ -116,7 +116,7 @@ export async function withPixelFrameWebGl2MaskOverlayCurrentV1<Result>(planValue
 							let primary: Readonly<{ error: unknown }> | undefined;
 							try {
 								gl.readPixels(x, y, width, 1, gl.RGBA_INTEGER, gl.UNSIGNED_INT, scratch.subarray(0, width * 4)); owner.check();
-								for (let pixel = 0; pixel < width; pixel++) { const byte = scratch[pixel * 4]!;
+								for (let pixel = 0; pixel < width; pixel++) { const byte = scratch[pixel * 4];
 									if (byte > 255) throw new TypeError('GPU overlay R8UI produced a non-byte readback.'); coverage[y * plan.finalExtent.width + x + pixel] = byte;
 								}
 							} catch (error) { primary = { error }; }

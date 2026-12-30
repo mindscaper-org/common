@@ -49,7 +49,7 @@ export async function stageHdrCanonicalFrameCurrentV1(store: Readonly<ImageHdrPi
 			for (let from = 0; from < samples.length; from += perChunk) {
 				check(); const count = Math.min(perChunk, samples.length - from);
 				for (let index = 0; index < count; index++) {
-					const value = samples[from + index]!;
+					const value = samples[from + index];
 					if ((from + index) % 4 === 3 && value !== maximum) throw new RangeError('HDR merging requires opaque canonical Originals.');
 					if (word) view.setUint16(index * 2, value, true); else slab[index] = value;
 				}

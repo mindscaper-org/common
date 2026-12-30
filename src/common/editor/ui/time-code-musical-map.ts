@@ -69,7 +69,7 @@ export function createMusicalEndingDurationTimeCodeMap(project: MusicalTimeCodeP
 	}
 	const reversedSignatures: SignatureEvent[] = [{ ...signatureAtBar(endingBar, project.signatureMap), bar: 0 }];
 	for (let index = endingSignature; index > 0; index--) {
-		reversedSignatures.push({ ...events[index - 1]!, bar: endingBar - events[index]!.bar + 1 });
+		reversedSignatures.push({ ...events[index - 1], bar: endingBar - events[index].bar + 1 });
 	}
 	const signatures: SignatureMap = { events: reversedSignatures };
 	return {

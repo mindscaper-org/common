@@ -92,7 +92,7 @@ function validLinkedPair(
 
 function trackForClip(tracks: readonly DataRecord[], clipId: string): DataRecord | null {
 	const matches = tracks.filter(track => Array.isArray(track.clipIds) && track.clipIds.includes(clipId));
-	return matches.length === 1 ? matches[0]! : null;
+	return matches.length === 1 ? matches[0] : null;
 }
 
 function validRange(clip: DataRecord): boolean {

@@ -466,7 +466,7 @@ function exactRecordById(values: readonly unknown[], id: string, name: string): 
 	const matches = values.map((candidate, index) => dataRecord(candidate, `${name} ${index}`))
 		.filter((candidate) => candidate.id === id);
 	if (matches.length !== 1) throw new ReferenceError(`${name} ${id} must exist exactly once.`);
-	return matches[0]!;
+	return matches[0];
 }
 
 function dataArray(value: unknown, name: string): readonly unknown[] {

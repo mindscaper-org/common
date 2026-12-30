@@ -189,7 +189,7 @@ function trackingProcessor(stack: VideoProcessorStackV1): VideoTrackingProcessor
 	if (processors.length !== 1) {
 		throw new RangeError('Built-in motion analysis requires exactly one enabled tracking processor.');
 	}
-	return processors[0]!;
+	return processors[0];
 }
 
 function analysisFrames(value: unknown): Readonly<{

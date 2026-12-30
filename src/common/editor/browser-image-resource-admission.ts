@@ -96,7 +96,7 @@ function positiveCanvas(width: number, height: number): EncodedCanvas | null {
 }
 
 function uint24(bytes: Uint8Array, offset: number): number {
-	return bytes[offset]! + bytes[offset + 1]! * 256 + bytes[offset + 2]! * 65_536;
+	return bytes[offset] + bytes[offset + 1] * 256 + bytes[offset + 2] * 65_536;
 }
 
 function ascii(bytes: Uint8Array, offset: number, value: string): boolean {

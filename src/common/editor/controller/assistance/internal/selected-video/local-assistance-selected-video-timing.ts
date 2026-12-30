@@ -385,7 +385,7 @@ function mapRetimedBoundary(mapper: VideoRetimeRuntimeMapper, sourceFrame: numbe
 	if (occurrences.length !== 1) {
 		throw new Error('Selected-video forward retime inversion became ambiguous.');
 	}
-	const occurrence = occurrences[0]!;
+	const occurrence = occurrences[0];
 	if (occurrence.kind === 'point') return occurrence.outerFrame;
 	if (occurrence.kind !== 'bracket') {
 		throw new Error('Selected-video forward retime inversion produced a non-monotonic range.');
@@ -403,7 +403,7 @@ function mapExactRetimedBoundary(mapper: VideoRetimeRuntimeMapper, sourceFrame: 
 	if (occurrences.length !== 1) {
 		throw new Error('Selected-video exact forward-retime inversion became ambiguous.');
 	}
-	return occurrences[0]!.kind === 'point' ? occurrences[0]!.outerFrame : null;
+	return occurrences[0].kind === 'point' ? occurrences[0].outerFrame : null;
 }
 
 function compareDistance(

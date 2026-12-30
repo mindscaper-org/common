@@ -25,9 +25,9 @@ function channelLuminance(channel: number): number {
 function parseHexColor(color: string): readonly [number, number, number] | null {
 	const match = /^#([0-9a-f]{3}|[0-9a-f]{6})$/iu.exec(String(color).trim());
 	if (!match) return null;
-	const digits = match[1]!.length === 3
-		? match[1]!.split('').map((digit) => `${digit}${digit}`)
-		: [match[1]!.slice(0, 2), match[1]!.slice(2, 4), match[1]!.slice(4, 6)];
+	const digits = match[1].length === 3
+		? match[1].split('').map((digit) => `${digit}${digit}`)
+		: [match[1].slice(0, 2), match[1].slice(2, 4), match[1].slice(4, 6)];
 	return digits.map((pair) => Number.parseInt(pair, 16)) as unknown as readonly [number, number, number];
 }
 

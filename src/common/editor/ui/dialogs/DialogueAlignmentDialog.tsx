@@ -57,7 +57,7 @@ export default function DialogueAlignmentDialog({ controller, snapshot, copy, on
 	};
 	const ready = !blocked && !busy && targets.some(target => target.clipId === reference)
 		&& targets.some(target => target.clipId === replacement) && reference !== replacement;
-	return <AudioEditorDialogShell title={copy.dialogueAlignmentTitle!} onClose={close} width={600}
+	return <AudioEditorDialogShell title={copy.dialogueAlignmentTitle} onClose={close} width={600}
 		footer={<DialogFooter className="audio-editor-dialog-footer" rightContent={<>
 			<Button variant="secondary" onClick={close}>{copy.cancel}</Button>
 			<Button variant="primary" disabled={!ready || !review} onClick={() => {

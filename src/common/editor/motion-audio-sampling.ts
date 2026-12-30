@@ -12,7 +12,7 @@ export function createMotionAudioSampler() {
 		const nearest = Math.round(position);
 		if (ratio <= 1 && Math.abs(position - nearest) < 1e-9) {
 			const index = nearest - window.startSample;
-			return [window.channels[0]![index] ?? 0, window.channels[1]?.[index] ?? window.channels[0]![index] ?? 0];
+			return [window.channels[0][index] ?? 0, window.channels[1]?.[index] ?? window.channels[0][index] ?? 0];
 		}
 		const radius = 32 * Math.max(1, Math.ceil(ratio)); const cutoff = 1 / Math.max(1, ratio); const key = `${radius}:${cutoff}`;
 		let sampler = samplers.get(key);
@@ -20,6 +20,6 @@ export function createMotionAudioSampler() {
 		else { samplers.delete(key); samplers.set(key, sampler); }
 		if (samplers.size > 16) samplers.delete(samplers.keys().next().value!);
 		sampler(window.channels, window.startSample, window.endSample, position, output, 0);
-		return [output[0]![0]!, window.channels.length === 1 ? output[0]![0]! : output[1]![0]!];
+		return [output[0][0], window.channels.length === 1 ? output[0][0] : output[1][0]];
 	};
 }

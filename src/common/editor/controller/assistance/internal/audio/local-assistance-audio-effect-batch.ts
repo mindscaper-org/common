@@ -140,7 +140,7 @@ export function createLocalAssistanceAudioEffectBatch(
 				trackIds: [...new Set(targets.map(target => target.trackId))],
 				clipIds: edits.map(edit => edit.selection.selectClipId), frequencyRange: null });
 			assertCurrent();
-			dependencies.commit({ type: 'batch', commands }, edits[0]!.selection);
+			dependencies.commit({ type: 'batch', commands }, edits[0].selection);
 			phase = 'committed'; publishedIds.clear(); staged.clear();
 		} catch (error) {
 			try { await dispose(); }

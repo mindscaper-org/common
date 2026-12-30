@@ -137,7 +137,7 @@ export function createTakeCycleAppComposition(
 				const owners = project.sequences.filter(({ trackIds }) => trackIds.includes(trackId));
 				if (owners.length !== 1) throw new Error(`Take cycle track ${trackId} has ambiguous sequence ownership.`);
 				return resolveTakeCycleGroupId(
-					project, owners[0]!.id, trackId, () => dependencies.createId('take-group'),
+					project, owners[0].id, trackId, () => dependencies.createId('take-group'),
 				);
 			},
 			createRecordingName: (trackId) => dependencies.createRecordingName(

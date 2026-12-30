@@ -20,8 +20,8 @@ import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 const SHA256_PATTERN = /^[a-f\d]{64}$/u;
 const RUNTIME_FILE_NAMES = Object.freeze(FFMPEG_RUNTIME_FILES.map(({ name }) => name));
-const JAVASCRIPT_RUNTIME_CONTENT_TYPE = FFMPEG_RUNTIME_FILES[0]!.contentType;
-const JAVASCRIPT_RUNTIME_MEDIA_TYPE = JAVASCRIPT_RUNTIME_CONTENT_TYPE.split(';', 1)[0]!;
+const JAVASCRIPT_RUNTIME_CONTENT_TYPE = FFMPEG_RUNTIME_FILES[0].contentType;
+const JAVASCRIPT_RUNTIME_MEDIA_TYPE = JAVASCRIPT_RUNTIME_CONTENT_TYPE.split(';', 1)[0];
 const MAXIMUM_POINTER_BYTES = 64 * 1024;
 const MAXIMUM_MANIFEST_BYTES = 512 * 1024;
 const MAXIMUM_RUNTIME_FILE_BYTES = 64 * 1024 * 1024;
@@ -311,7 +311,7 @@ function runtimeContentTypeMatches(contentType: string, expectedContentType: str
 	if (contentType === JAVASCRIPT_RUNTIME_MEDIA_TYPE) return true;
 	const [mediaType, ...parameters] = contentType.split(';').map((part) => part.trim());
 	return mediaType === JAVASCRIPT_RUNTIME_MEDIA_TYPE && parameters.length === 1
-		&& /^charset\s*=\s*(?:utf-8|"utf-8")$/u.test(parameters[0]!);
+		&& /^charset\s*=\s*(?:utf-8|"utf-8")$/u.test(parameters[0]);
 }
 
 function validatePointer(value: unknown, pointerUrl: URL): RuntimePointer {
@@ -335,7 +335,7 @@ function validatePointer(value: unknown, pointerUrl: URL): RuntimePointer {
 		throw new Error('Runtime release manifest path leaves its exact release directory.');
 	}
 	for (const name of RUNTIME_FILE_NAMES) {
-		if (files[name]!.path !== `${releasePrefix}/${name}`) {
+		if (files[name].path !== `${releasePrefix}/${name}`) {
 			throw new Error(`${name} path leaves its exact release directory or origin.`);
 		}
 	}
@@ -387,7 +387,7 @@ function validateManifest(value: unknown, pointer: RuntimePointer, pointerUrl: U
 		if (byteLength > MAXIMUM_RUNTIME_FILE_BYTES) throw new Error(`${expectedName} exceeds its byte limit.`);
 		const fileSha256 = sha256Text(value.sha256, `${expectedName} sha256`);
 		if (value.contentType !== expectedContentType) throw new Error(`${expectedName} contentType is invalid.`);
-		const pointerDescriptor = pointer.files[expectedName]!;
+		const pointerDescriptor = pointer.files[expectedName];
 		if (pointerDescriptor.byteLength !== byteLength || pointerDescriptor.sha256 !== fileSha256) {
 			throw new Error(`${expectedName} manifest descriptor disagrees with the release pointer.`);
 		}

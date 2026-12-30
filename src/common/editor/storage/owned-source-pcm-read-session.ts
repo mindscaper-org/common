@@ -79,7 +79,7 @@ export class OwnedSourcePcmReadSessionRepository {
 			if (!generation) return null;
 			throwIfAborted(signals.signal);
 			const physical = generation.sources.at(-1)!;
-			const base = generation.sources[generation.overlays.length]!;
+			const base = generation.sources[generation.overlays.length];
 			const sampleBlockModule = base.storage === SAMPLE_BLOCK_SOURCE_STORAGE
 				? await import('./sample-block-source-reader.ts') : null;
 			throwIfAborted(signals.signal);
@@ -182,7 +182,7 @@ export class OwnedSourcePcmReadSessionRepository {
 		const found = overlayTokens.length ? await this.#options.records.firstChunk(overlayTokens, chunkIndex, signal, overlays) : null;
 		throwIfAborted(signal);
 		if (found) assertSourcePcmChunkFrames(root, chunkIndex, Number(found.record.frames));
-		const chunk = found ? await this.#options.pcm.decodeRecord(found.record, overlays[found.ownerIndex]!, signal)
+		const chunk = found ? await this.#options.pcm.decodeRecord(found.record, overlays[found.ownerIndex], signal)
 			: sampleBlocks
 			? await sampleBlocks(chunkIndex, (index) => this.#readPhysicalChunk(physical, index, signal, view), signal)
 			: await this.#readPhysicalChunk(physical, chunkIndex, signal, view, renderStartFrame);

@@ -33,7 +33,7 @@ export function appendDawprojectDevices(document: DawprojectDocument, build: Bui
 			const id = build.createStableId('effect'), name = device.attributes.deviceName ?? device.attributes.name ?? device.name;
 			const enabled = (!childElement(device, 'Enabled') || booleanAttribute(childElement(device, 'Enabled')!, 'value') !== false) && booleanAttribute(device, 'loaded') !== false;
 			const ids = new Set([...walkXml(device)].map(node => node.attributes.id).filter(Boolean));
-			const automation = [...new Set([...ids].flatMap(id => automationByParameter.get(id!) ?? []))];
+			const automation = [...new Set([...ids].flatMap(id => automationByParameter.get(id) ?? []))];
 			const file = childElement(device, 'State'), path = file?.attributes.path;
 			const embedded = file && booleanAttribute(file, 'external') !== true;
 			const state = path && embedded ? states?.get(path) : undefined;
@@ -112,7 +112,7 @@ export function appendDawprojectDevices(document: DawprojectDocument, build: Bui
 
 function number(node: XmlElement | null, fallback: number): number {
 	const units: Record<string, readonly string[]> = { Freq: ['hertz', 'semitones'], Gain: ['decibel'], InputGain: ['decibel'], OutputGain: ['decibel'], Threshold: ['decibel'], Range: ['decibel'], Attack: ['seconds'], Release: ['seconds'], Q: ['linear'], Ratio: ['linear', 'percent'] };
-	if (node?.attributes.unit && units[node.name] && !units[node.name]!.includes(node.attributes.unit)) throw new RangeError('Unsupported generic effect parameter unit.');
+	if (node?.attributes.unit && units[node.name] && !units[node.name].includes(node.attributes.unit)) throw new RangeError('Unsupported generic effect parameter unit.');
 	const value = node?.attributes.value;
 	if (value === undefined) return fallback;
 	if (!value.trim() || !Number.isFinite(Number(value))) throw new RangeError('Invalid generic effect parameter.');

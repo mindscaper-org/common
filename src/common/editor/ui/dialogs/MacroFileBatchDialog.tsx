@@ -124,7 +124,7 @@ export default function MacroFileBatchDialog({ controller, fileService, snapshot
 	const close = (): void => { operation.current?.abort(); onClose(); };
 	const statuses = { completed: copy.macroBatchCompleted, failed: copy.macroBatchFailed, cancelled: copy.macroBatchCancelled, skipped: copy.macroBatchSkipped };
 	const formatLabels = { wav: copy.macroBatchWav, flac: copy.macroBatchFlac, mp3: copy.macroBatchMp3, 'ogg-vorbis': copy.macroBatchOggVorbis };
-	return <AudioEditorDialogShell title={copy.macroApplyToFiles!} onClose={close} width={620}
+	return <AudioEditorDialogShell title={copy.macroApplyToFiles} onClose={close} width={620}
 		footer={<DialogFooter className="audio-editor-dialog-footer" rightContent={<>
 			<Button variant="secondary" onClick={busy ? () => operation.current?.abort() : close}>{busy ? copy.cancel : copy.close}</Button>
 			<Button variant="primary" disabled={!available || busy || !macro || !files.length || !directory} onClick={run}>{copy.runMacro}</Button>

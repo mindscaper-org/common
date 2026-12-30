@@ -29,8 +29,8 @@ export async function* readLoopPcmSpool(
 			for (let frame = 0; frame < frames; frame += 1) {
 				for (let channel = 0; channel < channelCount; channel += 1) {
 					const target = (offset + frame) % loopFrames;
-					const sample = pcm[frame * channelCount + channel]!;
-					channels[channel]![target] = offset + frame < loopFrames ? sample : channels[channel]![target]! + sample;
+					const sample = pcm[frame * channelCount + channel];
+					channels[channel][target] = offset + frame < loopFrames ? sample : channels[channel][target] + sample;
 				}
 			}
 		}
@@ -45,8 +45,8 @@ export async function* readLoopPcmSpool(
 			const pcm = await read(offset, available);
 			for (let frame = 0; frame < available; frame += 1) {
 				for (let channel = 0; channel < channelCount; channel += 1) {
-					const sample = pcm[frame * channelCount + channel]!;
-					channels[channel]![frame] = offset === start ? sample : channels[channel]![frame]! + sample;
+					const sample = pcm[frame * channelCount + channel];
+					channels[channel][frame] = offset === start ? sample : channels[channel][frame] + sample;
 				}
 			}
 		}

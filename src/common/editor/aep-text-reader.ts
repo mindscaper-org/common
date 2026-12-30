@@ -20,7 +20,7 @@ export function readAepText(layer: AepLayer): AepTextDocument | null {
 	const document = aepNamed(aepNamedNodes(properties), 'ADBE Text Document'); if (!document) return null;
 	const records = document.children?.filter(child => child.type === 'btdk') ?? [];
 	if (records.length !== 1) throw new TypeError('Animated or absent native Source Text needs a separate mapping.');
-	const root = parseAepTextDictionary(records[0]!.data), run = at(root, '1', '1', 0, '0'), raw = at(run, '0');
+	const root = parseAepTextDictionary(records[0].data), run = at(root, '1', '1', 0, '0'), raw = at(run, '0');
 	if (typeof raw !== 'string' || raw.length > 65_537) throw new TypeError('Native Source Text is missing or exceeds its text budget.');
 	const styles = at(run, '6', '0'), paragraphs = at(run, '5', '0');
 	if (!Array.isArray(styles) || styles.length < 1 || styles.length > 1024 || !Array.isArray(paragraphs) || !paragraphs.length) throw new RangeError('AEP text run inventory is incomplete or exceeds its budget.');
@@ -48,7 +48,7 @@ export function readAepText(layer: AepLayer): AepTextDocument | null {
 	if (offset !== raw.length) throw new TypeError('AEP style runs do not cover the complete Source Text.');
 	const paragraph = at(paragraphs[0], '0', '0', '5'), align = number(at(paragraph, '0'), 0);
 	if (paragraphs.some(entry => number(at(entry, '0', '0', '5', '0'), 0) !== align)) limitations.push('Mixed paragraph alignment remains in the original AEP; this draft uses the first paragraph alignment.');
-	const firstStyle = at(styles[0], '0', '0', '6'), firstSize = runs[0]!.size;
+	const firstStyle = at(styles[0], '0', '0', '6'), firstSize = runs[0].size;
 	const lineHeight = at(firstStyle, '4') === true ? 1.2 : number(at(firstStyle, '5'), firstSize * 1.2) / firstSize;
 	const frame = at(root, '0', '8', '0', 0, '0'), rawBox = at(frame, '1', '0'); let box: AepTextDocument['box'] = null;
 	if (rawBox !== undefined) {

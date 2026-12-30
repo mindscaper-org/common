@@ -222,7 +222,7 @@ export function createLabelService(dependencies: LabelServiceDependencies): Read
 			assertOwnership(target);
 			const count = parsed.cues.length;
 			if (destination === 'labels') {
-				dependencies.commit(prepared.commands[0]!, { selectTrackId: prepared.trackId });
+				dependencies.commit(prepared.commands[0], { selectTrackId: prepared.trackId });
 				const omittedPerformers = Boolean(parsed.performer || parsed.cues.some(({ performer }) => performer));
 				setLocalizedStatus(dependencies.setStatus, dependencies.copy, omittedPerformers
 					? 'cueLabelsImportedWithoutPerformers' : 'labelsImported', { count: String(count) }, omittedPerformers ? 'info' : 'success');

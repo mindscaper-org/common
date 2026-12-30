@@ -51,7 +51,7 @@ export function createMidiExpressionIndex(events: readonly MidiFileEvent[]) {
 	let port = 0;
 	for (const event of relevant) {
 		if (event.status === 255) {
-			port = event.data[0]!; selectors.push({ frame: event.frame, port });
+			port = event.data[0]; selectors.push({ frame: event.frame, port });
 		} else {
 			const group = groups.get(port); if (group) group.push(event); else groups.set(port, [event]);
 		}
@@ -64,11 +64,11 @@ export function createMidiExpressionIndex(events: readonly MidiFileEvent[]) {
 			let low = 0, high = selectors.length;
 			while (low < high) {
 				const middle = (low + high) >>> 1;
-				if (selectors[middle]!.frame <= note.startFrame) low = middle + 1; else high = middle;
+				if (selectors[middle].frame <= note.startFrame) low = middle + 1; else high = middle;
 			}
 			selected = selectors[low - 1]?.port ?? 0;
 		}
-		return (timelines.get(selected) ?? empty)[note.channel]!;
+		return (timelines.get(selected) ?? empty)[note.channel];
 	} };
 }
 
@@ -80,19 +80,19 @@ function compileExpressionEvents(relevant: readonly MidiFileEvent[]): readonly M
 			throw new RangeError('MIDI expression requires valid channel messages and frame positions.');
 		}
 		const status = event.status;
-		const channel = channels[status & 0x0f]!;
-		const previous = channel.states[channel.states.length - 1]!;
+		const channel = channels[status & 0x0f];
+		const previous = channel.states[channel.states.length - 1];
 		const next = { ...previous, frame: event.frame,
 			pitchArea: midiExpressionPhaseArea(previous, event.frame) };
 		const pitch = channel.pitch.observe(status, event.data);
 		if (pitch !== null) next.bendRatio = pitch;
 		if ((status & 0xf0) !== 0xe0) {
 			switch (event.data[0]) {
-				case 7: next.volume = event.data[1]! / 127; break;
-				case 10: next.pan = event.data[1]!; break;
-				case 11: next.expression = event.data[1]! / 127; break;
-				case 64: next.sustain = event.data[1]! >= 64; break;
-				case 66: next.sostenuto = event.data[1]! >= 64; break;
+				case 7: next.volume = event.data[1] / 127; break;
+				case 10: next.pan = event.data[1]; break;
+				case 11: next.expression = event.data[1] / 127; break;
+				case 64: next.sustain = event.data[1] >= 64; break;
+				case 66: next.sostenuto = event.data[1] >= 64; break;
 				case 120: channel.stops.push(event.frame); break;
 				case 126: next.mono = true; channel.keyReleases.push(event.frame); break;
 				case 127: next.mono = false; channel.keyReleases.push(event.frame); break;
@@ -120,7 +120,7 @@ export function midiExpressionStateIndex(states: readonly MidiExpressionState[],
 	let low = 0, high = states.length;
 	while (low < high) {
 		const middle = (low + high) >>> 1;
-		if (states[middle]!.frame <= frame) low = middle + 1; else high = middle;
+		if (states[middle].frame <= frame) low = middle + 1; else high = middle;
 	}
 	return Math.max(0, low - 1);
 }
@@ -142,12 +142,12 @@ export function midiNoteSoundEnd(note: MidiNote, timeline: MidiExpressionTimelin
 	let lower = 0, upper = timeline.sostenutoWindows.length;
 	while (lower < upper) {
 		const middle = (lower + upper) >>> 1;
-		if (timeline.sostenutoWindows[middle]!.start <= keyEnd) lower = middle + 1; else upper = middle;
+		if (timeline.sostenutoWindows[middle].start <= keyEnd) lower = middle + 1; else upper = middle;
 	}
 	const captured = timeline.sostenutoWindows[lower - 1];
 	if (captured && captured.start > note.startFrame && captured.end > keyEnd) end = captured.end;
 	const atRelease = midiExpressionStateIndex(timeline.states, end);
-	if (timeline.states[atRelease]!.sustain) {
+	if (timeline.states[atRelease].sustain) {
 		end = timeline.pedalReleases[firstFrameAfter(timeline.pedalReleases, end)] ?? Number.POSITIVE_INFINITY;
 	}
 	return Math.min(end, timeline.stops[firstFrameAfter(timeline.stops, note.startFrame)] ?? Number.POSITIVE_INFINITY);
@@ -157,7 +157,7 @@ function firstFrameAfter(frames: readonly number[], frame: number): number {
 	let low = 0, high = frames.length;
 	while (low < high) {
 		const middle = (low + high) >>> 1;
-		if (frames[middle]! <= frame) low = middle + 1; else high = middle;
+		if (frames[middle] <= frame) low = middle + 1; else high = middle;
 	}
 	return low;
 }

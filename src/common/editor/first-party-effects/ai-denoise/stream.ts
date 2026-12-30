@@ -44,7 +44,7 @@ export class AiDenoiseStream {
 		this.pending.delete(block.slot);
 		this.received++;
 		for (let c = 0; c < this.channels; c++) for (let i = 0; i < frames; i++) {
-			this.ring[c]![ (this.written + i) % this.capacity ] = output[c]![i]!;
+			this.ring[c][ (this.written + i) % this.capacity ] = output[c]![i]!;
 		}
 		this.written += frames;
 		this.free.push(original);
@@ -58,17 +58,17 @@ export class AiDenoiseStream {
 		for (let i = 0; i < frames; i++, this.frame++) {
 			const read = this.frame - this.latency;
 			if (read >= this.written) throw new Error('AI denoising missed its processing deadline.');
-			for (let c = 0; c < this.channels; c++) output[c]![i] = read < 0 ? 0 : this.ring[c]![read % this.capacity]!;
+			for (let c = 0; c < this.channels; c++) output[c][i] = read < 0 ? 0 : this.ring[c][read % this.capacity];
 		}
 	}
 	private collect(input: readonly Float32Array[]): void {
-		for (let i = 0; i < input[0]!.length; i++) {
+		for (let i = 0; i < input[0].length; i++) {
 			if (!this.filling) {
 				this.filling = this.free.pop();
 				if (!this.filling) throw new Error('AI denoising missed its processing deadline.');
 			}
 			for (let c = 0; c < this.channels; c++) {
-				this.filling.input[c]![this.fill] = input[c]![i]!;
+				this.filling.input[c][this.fill] = input[c][i];
 			}
 			if (++this.fill === AI_DENOISE_HOP) {
 				const block = { ...this.filling, sequence: this.sent++, outputFrames: 0 };

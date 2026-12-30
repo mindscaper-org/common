@@ -101,7 +101,7 @@ export function createMusicalRulerTicks(options: MusicalRulerTickOptions): reado
 		ticks.push(Object.freeze({ frame, bar, beat: 0, major, label: major ? String(bar + 1) : '' }));
 		previousFrame = frame;
 	};
-	let signature = prepareSignature(options.signatureMap.events[signatureIndex]!);
+	let signature = prepareSignature(options.signatureMap.events[signatureIndex]);
 	for (let bar = alignedFirstBar; bar <= lastBar && ticks.length < MAXIMUM_TICKS; bar += barStride) {
 		appendBar(bar, barBeat);
 		if (signature.pulse) {
@@ -117,8 +117,8 @@ export function createMusicalRulerTicks(options: MusicalRulerTickOptions): reado
 		const nextBar = bar + barStride;
 		if (nextBar > lastBar || ticks.length === MAXIMUM_TICKS) break;
 		while (signatureIndex + 1 < options.signatureMap.events.length
-			&& options.signatureMap.events[signatureIndex + 1]!.bar <= nextBar) {
-			const nextSignature = options.signatureMap.events[++signatureIndex]!;
+			&& options.signatureMap.events[signatureIndex + 1].bar <= nextBar) {
+			const nextSignature = options.signatureMap.events[++signatureIndex];
 			barBeat = addRationals(barBeat, multiplyRationals(
 				nextSignature.bar - cursorBar,
 				signature.measure,
@@ -187,7 +187,7 @@ function signatureIndexAtBar(bar: number, map: SignatureMap): number {
 	let activeIndex = 0;
 	if (!map.events[0]) throw new TypeError('A signature map is required.');
 	for (let index = 1; index < map.events.length; index += 1) {
-		if (map.events[index]!.bar > bar) break;
+		if (map.events[index].bar > bar) break;
 		activeIndex = index;
 	}
 	return activeIndex;

@@ -45,7 +45,7 @@ export default function AboutDialog({ title, productId, copy: editorCopy, onClos
 		else if (event.key === 'End') nextIndex = ABOUT_TABS.length - 1;
 		else return;
 		event.preventDefault();
-		setActiveTab(ABOUT_TABS[nextIndex]!);
+		setActiveTab(ABOUT_TABS[nextIndex]);
 		tabRefs.current[nextIndex]?.focus({ preventScroll: true });
 	};
 

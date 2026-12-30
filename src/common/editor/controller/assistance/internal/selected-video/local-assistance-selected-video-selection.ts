@@ -24,7 +24,7 @@ export function assertLocalAssistanceSelectedVideoOccurrenceSelection(
 		? project.clips.filter((candidate) => candidate.kind === 'audio'
 			&& candidate.avLinkId === linkId)
 		: [];
-	if (peers.length !== 1 || linkedAudio.length !== 1 || peers[0] !== linkedAudio[0]!.id) refuse();
+	if (peers.length !== 1 || linkedAudio.length !== 1 || peers[0] !== linkedAudio[0].id) refuse();
 }
 
 function refuse(): never {

@@ -59,7 +59,7 @@ function animatedWebP(bytes: Uint8Array): boolean {
 		const length = view.getUint32(offset + 4, true);
 		if (offset + 8 + length > bytes.byteLength) return false;
 		if (ascii(bytes, offset, 'ANIM') || (ascii(bytes, offset, 'VP8X')
-			&& length >= 1 && (bytes[offset + 8]! & 2) !== 0)) return true;
+			&& length >= 1 && (bytes[offset + 8] & 2) !== 0)) return true;
 		offset += 8 + length + (length & 1);
 	}
 	return false;
@@ -67,17 +67,17 @@ function animatedWebP(bytes: Uint8Array): boolean {
 
 function gifAnimation(bytes: Uint8Array): { multipleFrames: true } | { multipleFrames: false; duration: number | null } | null {
 	if (bytes.byteLength < 13) return null;
-	let offset = 13 + tableBytes(bytes[10]!);
+	let offset = 13 + tableBytes(bytes[10]);
 	let frames = 0;
 	let looping = false;
 	let pendingDelay: number | null = null, firstDelay: number | null = null;
 	while (offset < bytes.byteLength) {
-		const block = bytes[offset]!;
+		const block = bytes[offset];
 		if (block === 0x3b) return frames === 1 && looping ? { multipleFrames: false, duration: firstDelay } : null;
 		if (block === 0x21) {
 			const label = bytes[offset + 1], size = bytes[offset + 2];
 			if (label === 0xf9 && size === 4 && bytes[offset + 7] === 0) {
-				const hundredths = bytes[offset + 4]! | (bytes[offset + 5]! << 8);
+				const hundredths = bytes[offset + 4] | (bytes[offset + 5] << 8);
 				pendingDelay = hundredths > 0 ? hundredths * 10_000 : null;
 			}
 			if (label === 0x01) pendingDelay = null; // A plain-text graphic consumes its control extension.
@@ -90,7 +90,7 @@ function gifAnimation(bytes: Uint8Array): { multipleFrames: true } | { multipleF
 			if (frames > 1) return { multipleFrames: true };
 			firstDelay = pendingDelay;
 			pendingDelay = null;
-			offset = skipSubBlocks(bytes, offset + 11 + tableBytes(bytes[offset + 9]!));
+			offset = skipSubBlocks(bytes, offset + 11 + tableBytes(bytes[offset + 9]));
 		} else return null;
 	}
 	return null;
@@ -103,7 +103,7 @@ function tableBytes(packed: number): number {
 function skipSubBlocks(bytes: Uint8Array, start: number): number {
 	let offset = start;
 	while (offset < bytes.byteLength) {
-		const length = bytes[offset]!;
+		const length = bytes[offset];
 		offset += 1 + length;
 		if (length === 0) return offset;
 	}

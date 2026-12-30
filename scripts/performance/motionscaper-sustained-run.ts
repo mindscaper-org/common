@@ -80,7 +80,7 @@ async function qualify(config: Config, inputPin: Awaited<ReturnType<typeof hashM
 		const response = await fetch(config.browser.url); assert.equal(response.status, 200);
 		assert.deepEqual(Buffer.from(await response.arrayBuffer()), await readFile(join(config.browser.siteDirectory, 'en/index.html')), 'Served HTML differs from the authenticated Motion site.');
 		const bundle = await build({ entryPoints: [join(root, 'scripts/performance/motionscaper-sustained-webm.ts')], bundle: true, write: false, format: 'iife', globalName: 'MotionSustainedVerification', platform: 'browser' });
-		assert.equal(bundle.outputFiles.length, 1); verifierBundle = bundle.outputFiles[0]!.text;
+		assert.equal(bundle.outputFiles.length, 1); verifierBundle = bundle.outputFiles[0].text;
 		await writeFile(join(config.outputDirectory, 'webm-reference.js'), verifierBundle, { flag: 'wx' });
 	} else {
 		assert.ok(process.env.DISPLAY && config.native);
@@ -115,7 +115,7 @@ async function qualify(config: Config, inputPin: Awaited<ReturnType<typeof hashM
 				const previewPixels = [];
 				for (const [index, actual] of preview.selected.entries()) {
 					const path = join(directory, `preview-${actual.index}.rgba`); await writeFile(path, actual.rgba, { flag: 'wx' });
-					previewPixels.push({ index: actual.index, file: await hashMotionSustainedFile(path), comparison: compareMotionSustainedRgba(actual.rgba, pictures.pictures[index]!.surface) });
+					previewPixels.push({ index: actual.index, file: await hashMotionSustainedFile(path), comparison: compareMotionSustainedRgba(actual.rgba, pictures.pictures[index].surface) });
 				}
 				distinct(previewPixels.map(value => value.file.sha256));
 				outputs.push({ kind: 'preview', lifecycle: preview.lifecycle, pixels: previewPixels });
@@ -127,7 +127,7 @@ async function qualify(config: Config, inputPin: Awaited<ReturnType<typeof hashM
 						if (format === 'webm') webmTransfer = result.transfer;
 						const selected = result.png?.selected.map((value, index) => {
 							const pixels = pictures.decodePng(value.png); return { index: value.index, encodedSha256: value.sha256, decodedSha256: pixelDigest(pixels),
-								comparison: compareMotionSustainedRgba(pixels, pictures.pictures[index]!.surface) };
+								comparison: compareMotionSustainedRgba(pixels, pictures.pictures[index].surface) };
 						});
 						if (selected) distinct(selected.map(value => value.decodedSha256));
 						outputs.push({ kind: format, destination: result.destination, transfer: result.transfer, ...(!!result.png && { png: { ...result.png, selected } }) });
@@ -171,14 +171,14 @@ async function qualify(config: Config, inputPin: Awaited<ReturnType<typeof hashM
 	clean(config.sourceRevision);
 	if (config.browser) await verifyBrowserProductBuildEvidence({ outputDirectory: config.browser.siteDirectory, productId: 'motionscaper', origin: new URL(config.browser.url).origin, sourceRevision: config.sourceRevision });
 	else if (config.native) { const stage = await verifyMotionscaperDesktopStage(config.native.stage, 'linux-x64'); await verifyMotionscaperPackagedResources(join(config.native.package, 'resources'), stage); }
-	const memory = Object.fromEntries(Object.keys(runs[0]!.phases).map(key => [key, assessMotionSustainedMemory(runs[0]!.phases[key]!.samples, runs[1]!.phases[key]!.samples)]));
+	const memory = Object.fromEntries(Object.keys(runs[0].phases).map(key => [key, assessMotionSustainedMemory(runs[0].phases[key].samples, runs[1].phases[key].samples)]));
 	return write(join(config.outputDirectory, 'qualification-receipt.json'), { qualified: true, sourceRevision: config.sourceRevision, planPin, inputPin, packageLock, archivePin,
 		revisionDigest: fixture.revision.digest, assets: fixture.revision.project.assets, evidencePin, executablePin, memory, runs: runs.map(value => ({ frames: value.frames, receipt: value.receipt })),
 		scope: 'Controlled160x90/30fps300+1200frames; software Chromium or packaged Linux x64 only. Browser OPFS is real disk but not the OS chooser. WASM is capacity, not live allocation.' });
 }
 
 assert.equal(process.argv.length, 4, 'Supply approved run JSON path and its independently reviewed SHA256.');
-const [manifestPath, expectedSha] = process.argv.slice(2); path(manifestPath); assert.match(expectedSha!, /^[a-f0-9]{64}$/u);
+const [manifestPath, expectedSha] = process.argv.slice(2); path(manifestPath); assert.match(expectedSha, /^[a-f0-9]{64}$/u);
 const manifestChunks: Uint8Array[] = [];
 const manifest = await hashMotionSustainedFile(manifestPath, 65536, bytes => { manifestChunks.push(Uint8Array.from(bytes)); }); assert.equal(manifest.sha256, expectedSha);
 try { console.log(JSON.stringify(await qualify(parse(JSON.parse(Buffer.concat(manifestChunks).toString('utf8')) as unknown), manifest))); }

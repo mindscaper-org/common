@@ -26,5 +26,5 @@ function createIndexedQuery(clips: readonly ProjectedClipInterval[]) {
 	})).sort((left, right) => left.timelineStartFrame - right.timelineStartFrame);
 	const select = createClipIntervalIndex(ordered, false);
 	return (startFrame: number, endFrame: number) => select(startFrame, endFrame)
-		.map(index => ordered[index]!).sort((left, right) => left.ordinal - right.ordinal).map(clip => clip.id);
+		.map(index => ordered[index]).sort((left, right) => left.ordinal - right.ordinal).map(clip => clip.id);
 }

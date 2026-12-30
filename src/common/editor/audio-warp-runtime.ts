@@ -204,7 +204,7 @@ export function buildAudioWarpRuntimeSegments(
 	if (endFrame <= startFrame || startFrame < clip.timelineStartFrame || endFrame > clipEndFrame) {
 		throw new RangeError('Audio warp runtime range must be positive and remain within the clip extent.');
 	}
-	const boundaries = new Set<number>([startFrame, endFrame]);
+	const boundaries = new Set([startFrame, endFrame]);
 	for (const point of map.points.slice(1, -1)) {
 		for (const frame of timelineFramesAtOuter(project, clip, point.outer)) {
 			if (frame > startFrame && frame < endFrame) boundaries.add(frame);
@@ -223,8 +223,8 @@ export function buildAudioWarpRuntimeSegments(
 	const ordered = [...boundaries].sort(compareNumbersAscending);
 	const segments: AudioWarpRuntimeSegment[] = [];
 	for (let index = 0; index < ordered.length - 1; index += 1) {
-		const timelineStartFrame = ordered[index]!;
-		const timelineEndFrame = ordered[index + 1]!;
+		const timelineStartFrame = ordered[index];
+		const timelineEndFrame = ordered[index + 1];
 		const sourceStartFrame = sourceAtOuter(normalizeAudioWarpCoordinate(
 			audioWarpOuterAtTimelineFrame(project, clip, timelineStartFrame), 'audio warp outer position',
 		));

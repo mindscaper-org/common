@@ -152,7 +152,7 @@ export function frameCanonicalVideoAuthority(
 	if (avLinkId) {
 		const linked = videos.filter(({ clip }) => clip.avLinkId === avLinkId);
 		if (linked.length > 1) throw new RangeError(`A/V link ${avLinkId} has multiple video companions.`);
-		if (linked.length === 1) return linked[0]!;
+		if (linked.length === 1) return linked[0];
 	}
 	const first = videos[0];
 	if (!first) throw new RangeError('A frame-canonical trim requires a video participant.');

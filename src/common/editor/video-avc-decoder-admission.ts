@@ -10,27 +10,27 @@ export async function hasClassicAvcDecoderConfiguration(blob: Blob, expectedTrac
 	const roots = await boxes(0, blob.size);
 	const movies = roots.filter(box => box.type === 'moov');
 	if (movies.length !== 1 || roots.some(box => box.type === 'moof')) return false;
-	const movie = movies[0]!;
+	const movie = movies[0];
 	const children = await boxes(movie.start, movie.end);
 	if (children.some(box => box.type === 'mvex')) return false;
 	const tracks = [];
 	for (const track of children.filter(box => box.type === 'trak')) {
 		const headers = (await boxes(track.start, track.end)).filter(box => box.type === 'tkhd');
 		if (headers.length !== 1) return false;
-		if (await trackId(headers[0]!) === expectedTrackId) tracks.push(track);
+		if (await trackId(headers[0]) === expectedTrackId) tracks.push(track);
 	}
 	if (tracks.length !== 1) return false;
-	const table = await trackSampleTable(tracks[0]!);
+	const table = await trackSampleTable(tracks[0]);
 	const descriptions = table.filter(box => box.type === 'stsd');
 	const chunkMaps = table.filter(box => box.type === 'stsc');
 	if (descriptions.length !== 1 || chunkMaps.length !== 1) return false;
-	const description = descriptions[0]!;
+	const description = descriptions[0];
 	const extensionStart = await singleVisualSampleEntry(description, 'avc1');
 	if (extensionStart === null) return false;
 	const extensions = await boxes(extensionStart, description.end);
 	if (extensions.filter(box => box.type === 'avcC').length !== 1
 		|| extensions.some(box => !['avcC', 'pasp', 'btrt'].includes(box.type))) return false;
-	const mapping = chunkMaps[0]!;
+	const mapping = chunkMaps[0];
 	const count = (await read(mapping.start + 4, 4, mapping.end)).getUint32(0);
 	if (count < 1 || count > MAXIMUM_CHUNK_MAP_ENTRIES || mapping.end - mapping.start !== 8 + 12 * count) return false;
 	signal.throwIfAborted();

@@ -9,7 +9,7 @@ export function motionPathControlBounds(path: MotionPath): readonly [left: numbe
 		right = Math.max(right, x); bottom = Math.max(bottom, y);
 	};
 	for (let index = 0; index < path.vertices.length; index++) {
-		const { point: [x, y], inTangent, outTangent } = path.vertices[index]!;
+		const { point: [x, y], inTangent, outTangent } = path.vertices[index];
 		include(x, y);
 		if (path.closed || index > 0) include(x + inTangent[0], y + inTangent[1]);
 		if (path.closed || index < path.vertices.length - 1) include(x + outTangent[0], y + outTangent[1]);

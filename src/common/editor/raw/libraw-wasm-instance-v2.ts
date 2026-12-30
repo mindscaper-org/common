@@ -89,7 +89,7 @@ function decode(native: Native, profile: RawRecoveryProfileV2, mode: 1 | 3): Rea
 		for (let pixel = 0; pixel < count; pixel++) {
 			for (let channel = 0; channel < 3; channel++) {
 				const index = pixel * 3 + channel;
-				const value = rgb ? rgb[index]! : littleEndian.getFloat32(index * 4, true);
+				const value = rgb ? rgb[index] : littleEndian.getFloat32(index * 4, true);
 				if (!Number.isFinite(value)) throw new RangeError('LibRaw recovery RGB samples must be finite.');
 				pixels[pixel * 4 + channel] = value;
 			}
@@ -123,7 +123,7 @@ function auditedImports(module: WebAssembly.Module): WebAssembly.Imports {
 		if (item.kind !== 'function' || !allowed.has(key)) throw new TypeError(`LibRaw recovery has a forbidden import ${key}.`);
 		imports[item.module] ??= {};
 		// Descriptor operations are inert EBADF; decoding grants no host I/O.
-		imports[item.module]![item.name] = key === 'env.emscripten_notify_memory_growth' ? () => undefined : () => 8;
+		imports[item.module][item.name] = key === 'env.emscripten_notify_memory_growth' ? () => undefined : () => 8;
 	}
 	return imports;
 }

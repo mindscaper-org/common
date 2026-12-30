@@ -28,7 +28,7 @@ export function readMotionAeImportPath(input: unknown, budget: { properties: num
 	if (rawPath.expression !== null && boolean(record(rawPath.expression).enabled)) throw new Error('AE path expressions require rendered fallback.');
 	for (let keyIndex = 0; keyIndex < rawKeys.length; keyIndex++) {
 		const key = record(rawKeys[keyIndex]), time = number(key.time), keyValue = shape(key.value);
-		if (Math.abs(time) > 1e6 || (keyIndex > 0 && time <= keys[keyIndex - 1]!.time)) throw new Error('AE path key times must increase within the host bound.');
+		if (Math.abs(time) > 1e6 || (keyIndex > 0 && time <= keys[keyIndex - 1].time)) throw new Error('AE path key times must increase within the host bound.');
 		if (keyValue.closed !== value.closed || keyValue.vertices.length !== value.vertices.length) throw new Error('AE editable path topology changes.');
 		if ((key.inInterpolation !== 'hold' && key.inInterpolation !== 'linear') || (key.outInterpolation !== 'hold' && key.outInterpolation !== 'linear') || boolean(key.roving)) throw new Error('AE path temporal easing requires an explicit bake.');
 		keys.push({ time, value: keyValue, inInterpolation: key.inInterpolation, outInterpolation: key.outInterpolation,

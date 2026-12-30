@@ -58,7 +58,7 @@ export async function prepareTrimManagedPcm(project: Data, plan: TrimMediaPlan, 
 		const sourceId = sourcePlan.sourceId;
 		const source = sources.get(sourceId)!;
 		const key = String(source.storageKey);
-		const run = runs[0]!;
+		const run = runs[0];
 		const original = pcmRecord(await store.getSourceMetadata(key), key);
 		const geometry = {
 			sampleRate: Number(source.sampleRate), channelCount: Number(source.channelCount),
@@ -102,7 +102,7 @@ export async function prepareTrimManagedPcm(project: Data, plan: TrimMediaPlan, 
 							const actual = await output.chunk(index++, { signal });
 							ready();
 							if (actual.frames !== expected[0]?.length || actual.channels.length !== expected.length
-								|| expected.some((lane, channel) => !equalSamples(lane, actual.channels[channel]!))) {
+								|| expected.some((lane, channel) => !equalSamples(lane, actual.channels[channel]))) {
 								throw new Error('Trimmed PCM did not preserve the exact source samples.');
 							}
 						}, signal);

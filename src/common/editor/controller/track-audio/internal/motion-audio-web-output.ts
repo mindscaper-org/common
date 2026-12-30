@@ -11,7 +11,7 @@ export function createMotionWebAudioOutput(supplied?: AudioContext): MotionAudio
 		schedule(block, when, ended) {
 			const buffer = context.createBuffer(block.channels, block.sampleCount, block.sampleRate);
 			for (let channel = 0; channel < block.channels; channel++) {
-				const samples = buffer.getChannelData(channel); for (let index = 0; index < block.sampleCount; index++) samples[index] = block.interleaved[index * block.channels + channel]!;
+				const samples = buffer.getChannelData(channel); for (let index = 0; index < block.sampleCount; index++) samples[index] = block.interleaved[index * block.channels + channel];
 			}
 			const source = context.createBufferSource(); source.buffer = buffer; source.connect(context.destination); source.onended = ended; source.start(when);
 			let stopped = false;

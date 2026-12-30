@@ -10,7 +10,7 @@ const LABEL_KEYS: Readonly<Record<string, string>> = Object.freeze({
 	decay: 'effectParamDecay', preDelay: 'effectParamPreDelay', time: 'effectParamTime', feedback: 'effectParamFeedback',
 });
 export function effectParameterLabel(value: string, copy: Copy): string {
-	return copy[Object.hasOwn(LABEL_KEYS, value) ? LABEL_KEYS[value]! : ''] || value.replace(/([a-z])([A-Z])/gu, '$1 $2').replace(/^./u, character => character.toUpperCase());
+	return copy[Object.hasOwn(LABEL_KEYS, value) ? LABEL_KEYS[value] : ''] || value.replace(/([a-z])([A-Z])/gu, '$1 $2').replace(/^./u, character => character.toUpperCase());
 }
 export function nativeEffectParameterLabel(type: string, name: string, copy: CopyOrLocale): string {
 	const key = effectParameterCopyKey(type, name);

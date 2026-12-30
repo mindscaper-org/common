@@ -128,7 +128,7 @@ export function createLocalAssistanceTranscriptAcceptance(
 			operation: 'speech-recognition',
 			fence: request.fence,
 			proposals: commands.map((command, index) => Object.freeze({
-				id: proposalIds[index]!, kind: 'transcript-label-command',
+				id: proposalIds[index], kind: 'transcript-label-command',
 				command: command as Readonly<Record<string, unknown>>,
 			})),
 			assistanceAssets: Object.freeze([publication.reference]),
@@ -203,11 +203,11 @@ function normalizeModels(
 		operation === 'speech-recognition' ? 1 : 2, 'local-assistance accepted models')
 		.map(normalizeModel);
 	if (operation === 'speech-recognition') {
-		if (models[0]!.task !== 'speech-recognition') {
+		if (models[0].task !== 'speech-recognition') {
 			throw new RangeError('Transcript acceptance requires a speech-recognition model.');
 		}
-		return Object.freeze({ modelId: models[0]!.modelId,
-			artifactSha256s: models[0]!.artifactSha256s });
+		return Object.freeze({ modelId: models[0].modelId,
+			artifactSha256s: models[0].artifactSha256s });
 	}
 	const byTask = new Map(models.map((model) => [model.task, model]));
 	if (byTask.size !== 2 || !byTask.has('speaker-segmentation')
@@ -347,7 +347,7 @@ function transcriptIdentityDigest(fence: AssistanceSelectionFence): string {
 
 function compoundOrdinaryCommand(commands: readonly AudioEditorCommand[]): Readonly<Record<string, unknown>> {
 	return commands.length === 1
-		? commands[0]! as Readonly<Record<string, unknown>>
+		? commands[0] as Readonly<Record<string, unknown>>
 		: Object.freeze({ type: 'batch', commands });
 }
 

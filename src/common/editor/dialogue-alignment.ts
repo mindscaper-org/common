@@ -25,22 +25,22 @@ export function analyzeDialogueAlignment(request: DialogueAlignmentRequest): Dia
 	validateDialoguePcm(request.reference, request.sampleRate);
 	validateDialoguePcm(request.replacement, request.sampleRate);
 	if (!Number.isFinite(request.strength) || request.strength < 0 || request.strength > 1) throw new RangeError('Invalid dialogue alignment strength.');
-	const outputFrames = request.reference[0]!.length, inputFrames = request.replacement[0]!.length;
+	const outputFrames = request.reference[0].length, inputFrames = request.replacement[0].length;
 	if (inputFrames / outputFrames < .5 || inputFrames / outputFrames > 2) throw new RangeError('Dialogue durations must be within a factor of two.');
 	const reference = dialogueFeatures(request.reference, request.sampleRate), replacement = dialogueFeatures(request.replacement, request.sampleRate);
 	const n = reference.count, m = replacement.count, width = m + 1;
 	const back = new Uint8Array((n + 1) * width), rows = Array.from({ length: 3 }, () => new Float64Array(width).fill(Infinity));
 	const distances = new Float64Array(width);
-	rows[0]![0] = 0;
+	rows[0][0] = 0;
 	const steps = [[1, 1], [1, 2], [2, 1]] as const;
 	let previousStart = 1, previousEnd = 0;
 	for (let i = 1; i <= n; i++) {
-		const row = rows[i % 3]!; row.fill(Infinity);
+		const row = rows[i % 3]; row.fill(Infinity);
 		const start = Math.max(1, Math.floor(i * m / n - m * .3));
 		const end = Math.min(m, Math.ceil(i * m / n + m * .3));
 		let leftDistance = 0;
 		for (let j = start; j <= end; j++) {
-			const aboveDistance = distances[j]!;
+			const aboveDistance = distances[j];
 			const distance = dialogueFeatureDistance(reference, i - 1, replacement, j - 1);
 			distances[j] = distance;
 			for (const [index, [di, dj]] of steps.entries()) {
@@ -50,14 +50,14 @@ export function analyzeDialogueAlignment(request: DialogueAlignmentRequest): Dia
 				if (di === 2) extra = j >= previousStart && j <= previousEnd ? aboveDistance
 					: dialogueFeatureDistance(reference, i - 2, replacement, j - 1);
 				else if (dj === 2) extra = j > start ? leftDistance : dialogueFeatureDistance(reference, i - 1, replacement, j - 2);
-				const cost = rows[(i - di) % 3]![j - dj]! + distance * 2 + extra + (di === dj ? 0 : .025);
-				if (cost < row[j]!) { row[j] = cost; back[i * width + j] = index + 1; }
+				const cost = rows[(i - di) % 3][j - dj] + distance * 2 + extra + (di === dj ? 0 : .025);
+				if (cost < row[j]) { row[j] = cost; back[i * width + j] = index + 1; }
 			}
 			leftDistance = distance;
 		}
 		previousStart = start; previousEnd = end;
 	}
-	if (!Number.isFinite(rows[n % 3]![m])) throw new RangeError('The dialogue cannot be aligned within the stretch limits.');
+	if (!Number.isFinite(rows[n % 3][m])) throw new RangeError('The dialogue cannot be aligned within the stretch limits.');
 	let mismatchCost = 0, mismatchWeight = 0;
 	const score = (i: number, j: number, weight: number): void => {
 		if (!reference.active[i] && !replacement.active[j]) return;
@@ -68,7 +68,7 @@ export function analyzeDialogueAlignment(request: DialogueAlignmentRequest): Dia
 	for (let i = n, j = m; i > 0 && j > 0;) {
 		const outputFrame = i * outputFrames / n, uniform = outputFrame * inputFrames / outputFrames;
 		points.push({ outputFrame, sourceFrame: uniform + request.strength * (j * inputFrames / m - uniform) });
-		const step = steps[back[i * width + j]! - 1];
+		const step = steps[back[i * width + j] - 1];
 		if (!step) throw new RangeError('Incomplete dialogue alignment path.');
 		score(i - 1, j - 1, 2);
 		if (step[0] === 2) score(i - 2, j - 1, 1);
@@ -81,7 +81,7 @@ export function analyzeDialogueAlignment(request: DialogueAlignmentRequest): Dia
 	// Partial final feature windows must not make an otherwise legal DTW step
 	// exceed the real PCM slope bounds. Preserve reachability of the exact end.
 	for (let index = 1; index < points.length; index++) {
-		const previous = points[index - 1]!, point = points[index]!;
+		const previous = points[index - 1], point = points[index];
 		const delta = point.outputFrame - previous.outputFrame, remaining = outputFrames - point.outputFrame;
 		const minimum = Math.max(previous.sourceFrame + .5 * delta, inputFrames - 2 * remaining);
 		const maximum = Math.min(previous.sourceFrame + 2 * delta, inputFrames - .5 * remaining);
@@ -94,9 +94,9 @@ export function dialogueSourceAtOutput(alignment: DialogueAlignment, frame: numb
 	let low = 0, high = alignment.points.length - 1;
 	while (high - low > 1) {
 		const middle = (high + low) >>> 1;
-		if (alignment.points[middle]!.outputFrame > frame) high = middle; else low = middle;
+		if (alignment.points[middle].outputFrame > frame) high = middle; else low = middle;
 	}
-	const left = alignment.points[low]!, right = alignment.points[high]!;
+	const left = alignment.points[low], right = alignment.points[high];
 	return left.sourceFrame + (right.sourceFrame - left.sourceFrame) * (frame - left.outputFrame) / (right.outputFrame - left.outputFrame);
 }
 

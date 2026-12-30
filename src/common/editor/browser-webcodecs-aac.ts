@@ -176,7 +176,7 @@ export async function validateBrowserAacM4aOutput(
 				'Browser AAC output must contain exactly one audio track and no other tracks.',
 			);
 		}
-		const audio = audioTracks[0]!;
+		const audio = audioTracks[0];
 		const [codec, codecProfile, decoderConfig, sampleRate, channelCount, durationSeconds] = await Promise.all([
 			audio.getCodec(), audio.getCodecParameterString(), audio.getDecoderConfig(),
 			audio.getSampleRate(), audio.getNumberOfChannels(), input.computeDuration([audio]),

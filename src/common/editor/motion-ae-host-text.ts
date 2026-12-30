@@ -23,26 +23,26 @@ export function captureMotionAeTextStyle(value: Readonly<Record<string, unknown>
 	let styleScope: MotionAeText['styleScope'] = 'unavailable', styleSupport: MotionAeText['styleSupport'] = 'unavailable', layout: MotionAeTextLayout | undefined;
 	try {
 		const orientation = value.lineOrientation === enums.horizontal ? 'horizontal' : value.lineOrientation === enums.verticalRight ? 'vertical-right-to-left' : value.lineOrientation === enums.verticalLeft ? 'vertical-left-to-right' : undefined;
-		if (orientation && value.boxText === true) { const size = value.boxTextSize as readonly number[], position = value.boxTextPos as readonly number[]; layout = { kind: 'box', orientation, size: [size[0]!, size[1]!], position: [position[0]!, position[1]!] }; }
+		if (orientation && value.boxText === true) { const size = value.boxTextSize as readonly number[], position = value.boxTextPos as readonly number[]; layout = { kind: 'box', orientation, size: [size[0], size[1]], position: [position[0], position[1]] }; }
 		else if (orientation && value.pointText === true) layout = { kind: 'point', orientation };
 		if (typeof value.characterRange !== 'function') return { styleScope, styleSupport, ...(!!layout && { layout }) };
 		const range = (value.characterRange as (first: number, last: number) => Readonly<Record<string, unknown>>).call(value, 0, -1);
 		const fields = ['font', 'fontSize', 'applyFill', 'applyStroke', 'tracking', 'leading', 'autoLeading', 'justification'];
 		if (range.applyFill === true) fields.push('fillColor'); if (range.applyStroke === true) fields.push('strokeColor', 'strokeWidth');
 		styleScope = 'uniform';
-		for (let index = 0; index < fields.length; index++) if (range[fields[index]!] === undefined) styleScope = 'mixed';
+		for (let index = 0; index < fields.length; index++) if (range[fields[index]] === undefined) styleScope = 'mixed';
 		const checks = neutral(enums); styleSupport = 'basic';
 		const font = range.fontObject as MotionAeHostFont | undefined;
 		if (!font || font.isSubstitute === undefined || font.hasDesignAxes === undefined) styleSupport = 'unavailable';
 		else if (font.isSubstitute || font.hasDesignAxes) styleSupport = 'unsupported';
 		for (let index = 0; index < checks.length; index++) {
-			const check = checks[index]!;
+			const check = checks[index];
 			if (range[check[0]] === undefined || check[1] === undefined) { styleSupport = 'unavailable'; break; }
 			if (range[check[0]] !== check[1] && styleSupport !== 'unavailable') styleSupport = 'unsupported';
 		}
 		const boxes = boxNeutral(enums);
 		if (value.boxText === true) for (let index = 0; index < boxes.length; index++) {
-			const check = boxes[index]!;
+			const check = boxes[index];
 			if (value[check[0]] === undefined || check[1] === undefined) { styleSupport = 'unavailable'; break; }
 			if (value[check[0]] !== check[1] && styleSupport !== 'unavailable') styleSupport = 'unsupported';
 		}
@@ -54,8 +54,8 @@ export function captureMotionAeTextStyle(value: Readonly<Record<string, unknown>
  */
 export function verifyMotionAeHostFont(name: string, find: (name: string) => readonly MotionAeHostFont[]): MotionAeHostFont {
 	const fonts = find(name);
-	if (!fonts || fonts.length !== 1 || fonts[0]!.postScriptName !== name || fonts[0]!.isSubstitute !== false || fonts[0]!.hasDesignAxes !== false) throw new Error(`Install one unambiguous real non-variable font face with PostScript name ${name} before importing editable text.`);
-	return fonts[0]!;
+	if (!fonts || fonts.length !== 1 || fonts[0].postScriptName !== name || fonts[0].isSubstitute !== false || fonts[0].hasDesignAxes !== false) throw new Error(`Install one unambiguous real non-variable font face with PostScript name ${name} before importing editable text.`);
+	return fonts[0];
 }
 export function applyMotionAeHostText(target: Record<string, unknown>, value: MotionAeImportText, enums: MotionAeTextEnums, font: MotionAeHostFont): void {
 	if (typeof target.resetCharStyle !== 'function' || typeof target.resetParagraphStyle !== 'function') throw new Error('AE text style reset capability is unavailable.');
@@ -67,6 +67,6 @@ export function applyMotionAeHostText(target: Record<string, unknown>, value: Mo
 	target.justification = value.justification === 'center' ? enums.center : value.justification === 'right' ? enums.right : enums.left;
 	target.lineOrientation = enums.horizontal; target.boxTextSize = value.layout.size; target.boxTextPos = value.layout.position;
 	const fields = neutral(enums), boxes = boxNeutral(enums);
-	for (let index = 0; index < fields.length; index++) target[fields[index]![0]] = fields[index]![1];
-	for (let index = 0; index < boxes.length; index++) target[boxes[index]![0]] = boxes[index]![1];
+	for (let index = 0; index < fields.length; index++) target[fields[index][0]] = fields[index][1];
+	for (let index = 0; index < boxes.length; index++) target[boxes[index][0]] = boxes[index][1];
 }

@@ -40,7 +40,7 @@ function containsRelease(frames: readonly number[], after: number, until: number
 	let low = 0, high = frames.length;
 	while (low < high) {
 		const middle = (low + high) >>> 1;
-		if (frames[middle]! <= after) low = middle + 1; else high = middle;
+		if (frames[middle] <= after) low = middle + 1; else high = middle;
 	}
-	return low < frames.length && frames[low]! <= until;
+	return low < frames.length && frames[low] <= until;
 }

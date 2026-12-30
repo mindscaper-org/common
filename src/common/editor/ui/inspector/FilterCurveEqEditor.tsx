@@ -42,7 +42,7 @@ export default function FilterCurveEqEditor({
 	const deletionFocus = useRef<{ index: number; count: number; control: SVGCircleElement } | null>(null);
 	const [draft, setDraft] = useState<readonly FilterCurvePoint[] | null>(null);
 	const draftFrame = useEqDraftFrame(setDraft);
-	const [response, setResponse] = useState<readonly FilterCurvePoint[]>(EMPTY);
+	const [response, setResponse] = useState(EMPTY);
 	const [responseError, setResponseError] = useState('');
 	const [grid, setGrid] = useState(true);
 	const [minimumDb, setMinimumDb] = useState(-30);
@@ -209,7 +209,7 @@ function GainRangeField({ label, name, value, minimum, maximum, disabled, copy, 
 		hookName="effect-display" onCommit={(_field: string, draft: string) => {
 			const next = Number(draft);
 			if (!draft.trim() || !Number.isFinite(next) || next < minimum || next > maximum) {
-				throw new RangeError(copy.parameterRangeError!.replace('{label}', label)
+				throw new RangeError(copy.parameterRangeError.replace('{label}', label)
 					.replace('{minimum}', String(minimum)).replace('{maximum}', String(maximum)));
 			}
 			onCommit(next);

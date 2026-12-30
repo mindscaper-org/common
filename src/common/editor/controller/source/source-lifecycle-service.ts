@@ -176,7 +176,7 @@ export function createSourceLifecycleService<
 		const excludedSourceIds = sourceIdSet(options.excludedAudioSourceIds ?? [], 'excluded audio source');
 		const usedSourceIds = options.onlyRequiredAudioSources
 			? new Set<string>()
-			: new Set<string>([
+			: new Set([
 				...allProjectClips(project).map((clip) => clip.sourceId),
 				...(project.takeGroups ?? []).flatMap((group) => group.takes.map((take) => take.sourceId)),
 			]);

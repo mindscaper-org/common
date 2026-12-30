@@ -8,7 +8,7 @@ import { createWavBlobPcmChunkReader } from '../../../../wav-pcm-chunk-reader.ts
 
 export function projectInterchangeAudioChannels(indices: readonly number[], sourceWidth: number) {
 	if (indices.some(channel => !Number.isInteger(channel) || channel < 0 || channel >= sourceWidth)) return null;
-	return (channels: readonly Float32Array[]) => indices.map(channel => channels[channel]!);
+	return (channels: readonly Float32Array[]) => indices.map(channel => channels[channel]);
 }
 
 export async function inspectTimelineInterchangePcm(blob: Blob, signal: AbortSignal) {
@@ -52,7 +52,7 @@ export async function hasCompleteMatchingPcmAlias(exact: File, alternate: File, 
 			const oldChannels = select ? select(before.channels) : before.channels;
 			const newChannels = select ? select(after.channels) : after.channels;
 			for (const [channel, original] of oldChannels.entries()) {
-				const candidate = newChannels[channel]!;
+				const candidate = newChannels[channel];
 				for (let frame = 0; frame < original.length; frame++) if (!Object.is(original[frame], candidate[frame])) return false;
 			}
 		}

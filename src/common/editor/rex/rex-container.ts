@@ -106,7 +106,7 @@ function inspectRex2({ fields, slices }: RexChunks): RexGeometry {
 	const bitDepth = sampleInfo[1] === 3 ? 16 : sampleInfo[1] === 5 ? 24 : 0;
 	if (!bitDepth) throw invalidRex('uses an unsupported REX2 sample format');
 	const beatDenominator = global[8] || 4;
-	return { format: 'rex2', sampleRate: view.getUint32(2), frameCount, channelCount: sampleInfo[0]!, bitDepth, beatDenominator };
+	return { format: 'rex2', sampleRate: view.getUint32(2), frameCount, channelCount: sampleInfo[0], bitDepth, beatDenominator };
 }
 
 function inspectLegacyRex({ fields }: RexChunks): RexGeometry {

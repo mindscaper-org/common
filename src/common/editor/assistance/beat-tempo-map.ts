@@ -73,10 +73,10 @@ export function planAssistanceBeatTempoMap(
 		const commands: DataRecord[] = current.events.slice(1).reverse().map(({ id }) => Object.freeze(
 			createRemoveTempoEventCommand(id),
 		) as DataRecord);
-		const root = current.events[0]!;
-		if (compareRationals(root.bpm, desired.events[0]!.bpm) !== 0) {
+		const root = current.events[0];
+		if (compareRationals(root.bpm, desired.events[0].bpm) !== 0) {
 			commands.push(Object.freeze(createUpdateTempoEventCommand(root.id, {
-				bpm: desired.events[0]!.bpm,
+				bpm: desired.events[0].bpm,
 			})) as DataRecord);
 		}
 		for (const event of desired.events.slice(1)) {
@@ -112,13 +112,13 @@ function desiredTempoMap(
 		return result;
 	});
 	const sampleEvents = positions.map((samplePosition, index) => ({
-		bpm: bpms[index]!, samplePosition,
+		bpm: bpms[index], samplePosition,
 	}));
 	const beats = deriveSampleLockedTempoEventBeats(sampleEvents, sampleRate);
 	const events = positions.map((samplePosition, index): TempoEvent => Object.freeze({
-		id: index === 0 ? current.events[0]!.id : `assistance-beat-tempo:${index}`,
-		beat: beats[index]!,
-		bpm: bpms[index]!,
+		id: index === 0 ? current.events[0].id : `assistance-beat-tempo:${index}`,
+		beat: beats[index],
+		bpm: bpms[index],
 		...(current.mode === 'sampleLocked' && { samplePosition }),
 	}));
 	const result = Object.freeze({ mode: current.mode, events: Object.freeze(events) });
@@ -205,7 +205,7 @@ function commandEvent(event: TempoEvent, mode: NormalizedTempoMap['mode']): Temp
 function sameTempoValues(left: NormalizedTempoMap, right: NormalizedTempoMap): boolean {
 	return left.mode === right.mode && left.events.length === right.events.length
 		&& left.events.every((event, index) => {
-			const candidate = right.events[index]!;
+			const candidate = right.events[index];
 			return compareRationals(event.beat, candidate.beat) === 0
 				&& compareRationals(event.bpm, candidate.bpm) === 0
 				&& (left.mode !== 'sampleLocked' || event.samplePosition === candidate.samplePosition);

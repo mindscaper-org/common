@@ -99,7 +99,7 @@ export async function renderStatelessOfflineToSink(
 			const packet = channels.map(channel => channel.slice(offset, Math.min(offset + chunkFrames, frames)));
 			await onChunk(packet, { frameOffset, sampleRate: engine.sampleRate });
 			assertCurrent();
-			frameOffset += packet[0]!.length; chunkCount++;
+			frameOffset += packet[0].length; chunkCount++;
 			options.onProgress?.({ frames: frameOffset, totalFrames, progress: frameOffset / totalFrames });
 		}
 		cursor = range.endFrame;

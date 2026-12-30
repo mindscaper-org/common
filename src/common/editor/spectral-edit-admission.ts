@@ -133,7 +133,7 @@ export function planSpectralEditWorkflowAdmission(
 	let peakBytes = 0;
 
 	for (let targetIndex = 0; targetIndex < targets.length; targetIndex += 1) {
-		const target = targets[targetIndex]!;
+		const target = targets[targetIndex];
 		const planarPcmValue = BigInt(target.channelCount)
 			* BigInt(target.frameCount)
 			* BigInt(FLOAT32_BYTES);

@@ -102,5 +102,5 @@ function unsigned(bytes: Uint8Array, offset: number): number {
 }
 
 function typeAt(bytes: Uint8Array, offset: number): string {
-	return String.fromCharCode(bytes[offset]!, bytes[offset + 1]!, bytes[offset + 2]!, bytes[offset + 3]!);
+	return String.fromCharCode(bytes[offset], bytes[offset + 1], bytes[offset + 2], bytes[offset + 3]);
 }

@@ -190,7 +190,7 @@ function directTrackGeometry(track: NativeTrack, clips: ReadonlyMap<string, Nati
 	}
 	spans.sort((left, right) => left.start - right.start);
 	return { width: width || 2, hasAudio: spans.length > 0, hasClipFades,
-		overlaps: spans.some((span, index) => index > 0 && span.start < spans[index - 1]!.end) };
+		overlaps: spans.some((span, index) => index > 0 && span.start < spans[index - 1].end) };
 }
 
 function isDirectClipMaterial(clip: NativeClip, source: NativeSource, allowNativeClipGain: boolean): clip is NativeClip & Readonly<{ timelineStartFrame: number; durationFrames: number }> {

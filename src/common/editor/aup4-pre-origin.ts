@@ -186,7 +186,7 @@ function overlapsPrimaryLane(binding: Binding, lane: readonly FrameRange[]): boo
 	let lower = 0, upper = lane.length;
 	while (lower < upper) {
 		const middle = lower + Math.floor((upper - lower) / 2);
-		if (lane[middle]!.end / projectSampleRate <= start) lower = middle + 1;
+		if (lane[middle].end / projectSampleRate <= start) lower = middle + 1;
 		else upper = middle;
 	}
 	const firstAfterStart = lane[lower];

@@ -12,15 +12,15 @@ export function masteringRemovalFocusFallback(
 	const editor = target?.closest<HTMLElement>('[data-soundscaper-mastering-sequence-editor]');
 	if (!editor) return undefined;
 	if (command.type === 'mastering-sequence/remove') return () => (
-		editor.querySelector<HTMLElement>('[data-mastering-action="remove-sequence"]')
-		?? editor.querySelector<HTMLElement>('[data-mastering-action="new-sequence"]')
+		editor.querySelector('[data-mastering-action="remove-sequence"]')
+		?? editor.querySelector('[data-mastering-action="new-sequence"]')
 	);
 	const entries = [...editor.querySelectorAll<HTMLElement>('[data-mastering-entry]')];
 	const index = entries.findIndex(entry => entry.contains(target));
 	return () => {
 		const remaining = editor.querySelectorAll<HTMLElement>('[data-mastering-entry]');
 		return remaining[Math.min(Math.max(index, 0), remaining.length - 1)]
-			?.querySelector<HTMLElement>('[data-mastering-action="remove-entry"]')
-			?? editor.querySelector<HTMLElement>('[data-mastering-action="add-entry"]');
+			?.querySelector('[data-mastering-action="remove-entry"]')
+			?? editor.querySelector('[data-mastering-action="add-entry"]');
 	};
 }

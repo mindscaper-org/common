@@ -215,7 +215,7 @@ export function createTrackTransformService(
 					assertOwned(ownership);
 					const record = await dependencies.derivedSources.persistDerivedSource(
 						source,
-						[channels[1]!, channels[0]!],
+						[channels[1], channels[0]],
 						`${source.name} — ${publishedCopyFor(dependencies.copy).channelsSwapped}`,
 						'swapped-source',
 					);
@@ -290,7 +290,7 @@ export function createTrackTransformService(
 				};
 				const laneTracks = track.laneGroupId == null ? [] : project.tracks
 					.filter((candidate) => candidate.laneGroupId === track.laneGroupId);
-				const rightEffectIds = new Map((track.effects ?? []).map((effect, index) => [effect.id, rightTrack.effects[index]!.id]));
+				const rightEffectIds = new Map((track.effects ?? []).map((effect, index) => [effect.id, rightTrack.effects[index].id]));
 				const avLinkClipIds = new Map(clips.flatMap((clip) => (
 					typeof clip.avLinkId === 'string' && clip.avLinkId
 						? [[clip.avLinkId, clip.id] as const]
@@ -380,7 +380,7 @@ export function createTrackTransformService(
 					sampleRate: sourceRate,
 					originalSampleRate: template.originalSampleRate || template.sampleRate || sourceRate,
 					...(!!provenance && { provenance }),
-				}, [leftChannels[0]!, rightChannels[0]!], `${track.name} — ${publishedCopyFor(dependencies.copy).stereo}`, 'stereo-source');
+				}, [leftChannels[0], rightChannels[0]], `${track.name} — ${publishedCopyFor(dependencies.copy).stereo}`, 'stereo-source');
 				derived.push(stereo);
 				assertOwned(ownership);
 				const clipId = dependencies.createId('clip');
@@ -404,7 +404,7 @@ export function createTrackTransformService(
 					{ type: 'track/remove', trackId: track.id },
 					{ type: 'track/remove', trackId: partner.id },
 					{ ...createAddTrackCommand(mergedTrack), index: insertIndex,
-						...trackReplacementPlacement(project, project.tracks[insertIndex]!.id) },
+						...trackReplacementPlacement(project, project.tracks[insertIndex].id) },
 					createAddClipCommand(track.id, {
 						id: clipId,
 						sourceId: stereo.source.id,

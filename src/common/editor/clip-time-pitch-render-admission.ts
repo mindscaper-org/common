@@ -167,12 +167,12 @@ export function estimateClipTimePitchRenderAdmission(
 	});
 	let peakPhaseIndex = 0;
 	for (let index = 1; index < phases.length; index += 1) {
-		if (phases[index]!.usefulBinaryWorkingSet.bytes
-			> phases[peakPhaseIndex]!.usefulBinaryWorkingSet.bytes) {
+		if (phases[index].usefulBinaryWorkingSet.bytes
+			> phases[peakPhaseIndex].usefulBinaryWorkingSet.bytes) {
 			peakPhaseIndex = index;
 		}
 	}
-	const peakBytes = phases[peakPhaseIndex]!.usefulBinaryWorkingSet.bytes;
+	const peakBytes = phases[peakPhaseIndex].usefulBinaryWorkingSet.bytes;
 	return Object.freeze({
 		phases: Object.freeze(phases),
 		peakPhaseIndex,

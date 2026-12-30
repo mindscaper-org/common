@@ -17,10 +17,10 @@ export function createStreamedPcmWriter(writer: EffectResultSourceWriter, width:
 		async write(channels: Float32Array[]): Promise<void> {
 			assertCurrent(); assertAudacityEffectOutput(channels);
 			if (channels.length !== width) throw new RangeError('Streamed output channel layout changed.');
-			if (fill === 0 && channels[0]!.length === chunkFrames) { append?.(channels); await writer.write(channels); assertCurrent(); frames += chunkFrames; return; }
-			for (let offset = 0; offset < channels[0]!.length;) {
-				const count = Math.min(chunkFrames - fill, channels[0]!.length - offset);
-				for (let channel = 0; channel < width; channel++) pending[channel]!.set(channels[channel]!.subarray(offset, offset + count), fill);
+			if (fill === 0 && channels[0].length === chunkFrames) { append?.(channels); await writer.write(channels); assertCurrent(); frames += chunkFrames; return; }
+			for (let offset = 0; offset < channels[0].length;) {
+				const count = Math.min(chunkFrames - fill, channels[0].length - offset);
+				for (let channel = 0; channel < width; channel++) pending[channel].set(channels[channel].subarray(offset, offset + count), fill);
 				offset += count; fill += count; if (fill === chunkFrames) await flush();
 			}
 		},

@@ -24,7 +24,7 @@ export function mergeSemanticSourceIndexes(bundles: readonly ReviewedAssistanceS
 	for (const bundle of bundles) {
 		for (let index = 0; index < bundle.rows.length; index++) {
 			vectors.push(bundle.matrix.vector(index));
-			rows.push(scopedRow(bundle.sourceId, bundle.rows[index]!));
+			rows.push(scopedRow(bundle.sourceId, bundle.rows[index]));
 		}
 		ocr.push(...bundle.ocr.map(row => scopedRow(bundle.sourceId, row)));
 		if (ocr.length > MAXIMUM_ROWS) throw new RangeError('Combined OCR index exceeds its bounded row inventory.');

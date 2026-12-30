@@ -40,7 +40,7 @@ export function convertAepTransform(layer: AepLayer, comp: AepComposition, sourc
 	});
 	const hasSource = !layer.nullLayer && layer.kind === 0;
 	const anchorDefault = hasSource ? [sourceSize[0] / 2, sourceSize[1] / 2, 0] : [0, 0, 0];
-	const anchor = vector([read('ADBE Anchor Point', anchorDefault[0]!, hasSource ? sourceSize[0] : 1, 0), read('ADBE Anchor Point', anchorDefault[1]!, hasSource ? sourceSize[1] : 1, 1), read('ADBE Anchor Point', 0, 1, 2)]);
+	const anchor = vector([read('ADBE Anchor Point', anchorDefault[0], hasSource ? sourceSize[0] : 1, 0), read('ADBE Anchor Point', anchorDefault[1], hasSource ? sourceSize[1] : 1, 1), read('ADBE Anchor Point', 0, 1, 2)]);
 	// AE also writes inactive default-state axis records beside ordinary combined Position.
 	const separated = ['ADBE Position_0', 'ADBE Position_1', 'ADBE Position_2'].some(name => aepNumber(entries, name, context) !== null);
 	const position = vector([0, 1, 2].map(axis => axis === 2 && !layer.threeD ? motionScalar(0) : read(separated ? `ADBE Position_${axis}` : 'ADBE Position', axis === 0 ? comp.width / 2 : axis === 1 ? comp.height / 2 : 0, 1, separated ? 0 : axis)) as [MotionScalarProperty, MotionScalarProperty, MotionScalarProperty]);

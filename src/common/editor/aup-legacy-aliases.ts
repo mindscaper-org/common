@@ -40,7 +40,7 @@ export function readLegacyAliasRange(name: unknown, start: unknown, length: unkn
 
 /** Copy authorized PCM ranges into the existing mono wave-block placements. */
 export async function readLegacyAliasPlacements(file: Blob, placements: readonly LegacyAliasPlacement[], options: LegacyAliasReadOptions): Promise<void> {
-	const filename = placements[0]!.filename;
+	const filename = placements[0].filename;
 	const source: WavBlobPcmSource = {
 		size: file.size,
 		slice(start, end) {
@@ -73,7 +73,7 @@ export async function readLegacyAliasPlacements(file: Blob, placements: readonly
 			options.assertCurrent?.();
 			const offset = frame - chunk.frameOffset;
 			const frames = Math.min(end - frame, chunk.frames - offset);
-			placement.clipPlan.samples.set(chunk.channels[placement.channel]!.subarray(offset, offset + frames),
+			placement.clipPlan.samples.set(chunk.channels[placement.channel].subarray(offset, offset + frames),
 				placement.destinationOffset + frame - placement.startFrame);
 			frame += frames;
 		}

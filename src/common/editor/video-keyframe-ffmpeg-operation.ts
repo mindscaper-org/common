@@ -306,9 +306,9 @@ function normalizeInputStream(
 		path,
 		capacityBytes,
 		write(data, options) {
-			return track<void>(() => Reflect.apply(write, value, [data, options]) as Awaitable<void>);
+			return track(() => Reflect.apply(write, value, [data, options]) as Awaitable<void>);
 		},
-		close() { return track<void>(() => Reflect.apply(close, value, []) as Awaitable<void>); },
+		close() { return track(() => Reflect.apply(close, value, []) as Awaitable<void>); },
 		// Aborting and disposing are the two calls that stay legal after the
 		// runtime is gone. Writing to a terminated runtime is a defect worth a
 		// refusal; tearing down what it already tore down is not, and refusing
@@ -325,7 +325,7 @@ function normalizeInputStream(
 				openStreams.delete(admitted);
 				return Promise.resolve();
 			}
-			return track<void>(() => Reflect.apply(dispose, value, []) as Awaitable<void>).then(() => {
+			return track(() => Reflect.apply(dispose, value, []) as Awaitable<void>).then(() => {
 				openStreams.delete(admitted);
 			});
 		},

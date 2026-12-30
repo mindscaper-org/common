@@ -9,7 +9,7 @@ export function measureContrastRms(channels: readonly Float32Array[], signal: Ab
 
 function* contrastRmsSteps(channels: readonly Float32Array[]) {
 	validateAnalysisChannels(channels);
-	const frames = channels[0]!.length;
+	const frames = channels[0].length;
 	const stepFrames = Math.max(1, Math.floor(16_384 / channels.length));
 	let squareSum = 0;
 	// Match the generic meter's frame-major sum over every rendered plane.
@@ -17,7 +17,7 @@ function* contrastRmsSteps(channels: readonly Float32Array[]) {
 		const end = Math.min(frames, start + stepFrames);
 		for (let frame = start; frame < end; frame++) {
 			for (const channel of channels) {
-				const sample = channel[frame]!;
+				const sample = channel[frame];
 				if (!Number.isFinite(sample)) throw new RangeError('PCM samples must be finite.');
 				squareSum += sample * sample;
 			}

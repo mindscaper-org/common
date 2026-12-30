@@ -46,7 +46,7 @@ export function remainingRangesAfterCuts(
 	let high = cuts.length;
 	while (low < high) {
 		const middle = (low + high) >>> 1;
-		if (cuts[middle]![1] <= startFrame) low = middle + 1;
+		if (cuts[middle][1] <= startFrame) low = middle + 1;
 		else high = middle;
 	}
 	const firstCut = cuts[low];
@@ -54,7 +54,7 @@ export function remainingRangesAfterCuts(
 	const ranges: OverwriteInterval[] = [];
 	let cursor = startFrame;
 	for (let index = low; index < cuts.length; index += 1) {
-		const [cutStart, cutEnd] = cuts[index]!;
+		const [cutStart, cutEnd] = cuts[index];
 		if (cutStart >= endFrame) break;
 		if (cursor < cutStart) ranges.push([cursor, cutStart]);
 		if (cutEnd >= endFrame) return ranges;

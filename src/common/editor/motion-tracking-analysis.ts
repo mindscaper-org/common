@@ -48,7 +48,7 @@ export async function analyzeMotionTracking(options: {
 					const matches = accepted.map(item => item.match);
 					const matrix = settings.mode === 'planar' ? estimateMotionTrackingHomography(matches, settings) : null;
 					const similarity = settings.mode === 'stabilize' ? motionTrackingSimilarity(matches, settings.minimumInliers, settings.inlierThreshold) : null;
-					const points = matrix ? settings.points.map(point => mapMotionTrackingPoint(matrix.matrix, point)) : similarity ? settings.points.map(point => motionTrackingSimilarityPoint(point, similarity)) : [matches[0]!.target];
+					const points = matrix ? settings.points.map(point => mapMotionTrackingPoint(matrix.matrix, point)) : similarity ? settings.points.map(point => motionTrackingSimilarityPoint(point, similarity)) : [matches[0].target];
 					if (settings.mode !== 'point') motionTrackingQuad(points);
 					const good = accepted.filter(({ match }) => { const point = matrix ? mapMotionTrackingPoint(matrix.matrix, match.source) : similarity ? motionTrackingSimilarityPoint(match.source, similarity) : match.target; return Math.hypot(point[0] - match.target[0], point[1] - match.target[1]) <= settings.inlierThreshold; });
 					if (good.length < (settings.mode === 'point' ? 1 : settings.minimumInliers)) throw new RangeError('Refined tracking consensus was lost.');

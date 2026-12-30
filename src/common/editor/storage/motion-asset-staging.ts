@@ -39,7 +39,7 @@ export async function discardMotionAssetStage(stores: Readonly<Record<string, ID
 export async function reclaimExpiredMotionStaging(database: IDBDatabase): Promise<void> {
 	let afterPrimaryKey: string | undefined;
 	while (true) {
-		const page = await transact(database, ['staging'], 'readonly', (stores) => readCursorPage<StageRecord>(stores.staging,
+		const page = await transact(database, ['staging'], 'readonly', (stores) => readCursorPage(stores.staging,
 			{ afterPrimaryKey, limit: PAGE_SIZE, project: (value) => readStage(value) }));
 		for (const stage of page) {
 			if (stage.expiresAt > Date.now()) continue;

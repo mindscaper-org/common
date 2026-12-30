@@ -481,7 +481,7 @@ function reframeOriginal(review: LocalAssistanceGuidedReviewedResult): unknown {
 	if (matches.length !== 1) {
 		throw new TypeError('The Guided Reframe review lost its exact path terminal.');
 	}
-	return matches[0]!.semantic;
+	return matches[0].semantic;
 }
 
 function openReframeDraft(value: LocalAssistanceGuidedSnapshot): AssistanceOwnedReframePathV1 {
@@ -504,7 +504,7 @@ function highlightOriginal(review: LocalAssistanceGuidedReviewedResult): unknown
 	if (matches.length !== 1) {
 		throw new TypeError('The Guided highlight review lost its exact proposal terminal.');
 	}
-	return matches[0]!.semantic;
+	return matches[0].semantic;
 }
 
 function openHighlightDraft(

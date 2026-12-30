@@ -28,7 +28,7 @@ export function enforceProductBundleBoundaries(
 				for (const output of Object.values(bundle)) {
 					if (output.type !== 'chunk') continue;
 					for (const id of Object.keys(output.modules ?? {})) {
-						const moduleId = id.replaceAll('\\', '/').replace(/^\0/u, '').split(/[?#]/u, 1)[0]!;
+						const moduleId = id.replaceAll('\\', '/').replace(/^\0/u, '').split(/[?#]/u, 1)[0];
 						if (!moduleId.startsWith(root)) continue;
 						const path = moduleId.slice(root.length);
 						const owner = productModuleOwner(policy, path);

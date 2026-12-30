@@ -77,8 +77,8 @@ export function countAudacityNonFinitePrefixes(lengths: readonly number[], range
 		const end = Math.min(start + bytes.byteLength / 4, maximum);
 		const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 		let frame = start;
-		for (; index < requests.length && requests[index]! <= end; index++) {
-			const request = requests[index]!;
+		for (; index < requests.length && requests[index] <= end; index++) {
+			const request = requests[index];
 			countThrough(request);
 			result.set(request, count);
 		}
@@ -88,7 +88,7 @@ export function countAudacityNonFinitePrefixes(lengths: readonly number[], range
 			for (; frame < boundary; frame++) if (!Number.isFinite(view.getFloat32((frame - start) * 4, true))) count++;
 		}
 	}
-	for (; index < requests.length; index++) result.set(requests[index]!, count);
+	for (; index < requests.length; index++) result.set(requests[index], count);
 	return result;
 }
 

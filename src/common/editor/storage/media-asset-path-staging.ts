@@ -98,10 +98,10 @@ export class MediaAssetPathLease {
 	/** Call only after the staged file generation has been proved absent. */
 	async release(): Promise<void> {
 		await transact(this.#database, ['settings', MEDIA_ASSET_STAGING_STORE_NAME], 'readwrite', async stores => {
-			const staging = stores[MEDIA_ASSET_STAGING_STORE_NAME]!;
+			const staging = stores[MEDIA_ASSET_STAGING_STORE_NAME];
 			const current: unknown = await request(staging.get(this.#record.key));
 			if (!sameClosedRecord(current, this.#record)) return;
-			if (!await consumeMediaAssetOpfsDirectoryBinding(stores.settings!, this.#record)) throw new MediaAssetStagingLeaseError();
+			if (!await consumeMediaAssetOpfsDirectoryBinding(stores.settings, this.#record)) throw new MediaAssetStagingLeaseError();
 			await request(staging.delete(this.#record.key));
 		});
 	}
@@ -119,8 +119,8 @@ export async function acquireMediaAssetPathLease(
 	let record: MediaAssetStagingLeaseRecord;
 	try {
 		record = await transact(database, ['settings', MEDIA_ASSET_STAGING_STORE_NAME], 'readwrite', async stores => {
-			const lease = await acquireMediaAssetPathLeaseRecord(stores[MEDIA_ASSET_STAGING_STORE_NAME]!, sourceId, path, leaseId, now);
-			await addMediaAssetOpfsDirectoryBinding(stores.settings!, lease, admission);
+			const lease = await acquireMediaAssetPathLeaseRecord(stores[MEDIA_ASSET_STAGING_STORE_NAME], sourceId, path, leaseId, now);
+			await addMediaAssetOpfsDirectoryBinding(stores.settings, lease, admission);
 			return lease;
 		});
 	} catch (error) {

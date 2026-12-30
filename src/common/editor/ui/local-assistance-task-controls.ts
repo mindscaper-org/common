@@ -30,13 +30,13 @@ export function assistanceTaskSettingsForModels(
 ): AssistanceWorkflowSettingsV1 {
 	if (settings.workflowId === 'enhance-dialogue') {
 		const choices = enhancementChoices(models);
-		return choices.length === 1 && settings.modelId === undefined && choices[0]!.modelId !== 'deepfilternet3'
-			? { ...settings, modelId: choices[0]!.modelId } : settings;
+		return choices.length === 1 && settings.modelId === undefined && choices[0].modelId !== 'deepfilternet3'
+			? { ...settings, modelId: choices[0].modelId } : settings;
 	}
 	if (settings.workflowId !== 'transcribe-captions') return settings;
 	const choices = assistanceTaskRecognizerChoices(models);
-	return choices.length === 1 && settings.recognizer !== choices[0]!.recognizer
-		? { ...settings, recognizer: choices[0]!.recognizer } : settings;
+	return choices.length === 1 && settings.recognizer !== choices[0].recognizer
+		? { ...settings, recognizer: choices[0].recognizer } : settings;
 }
 
 export function assistanceTaskHasControls(settings: AssistanceWorkflowSettingsV1, models: readonly Model[]): boolean {

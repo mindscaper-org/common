@@ -54,7 +54,7 @@ export async function createMotionBrowserVideoSink(options: MotionBrowserVideoOp
 	throwIfScapeAborted(options.signal);
 	const destination = createMotionOutputDestination({ ...options, mimeType: `video/${delivery.format}` });
 	let muxer: Awaited<ReturnType<MotionVideoHost['createMuxer']>>;
-	try { muxer = await host.createMuxer(delivery.format, plan, new WritableStream<Uint8Array>({ write: (bytes) => destination.write(bytes) }), audio); }
+	try { muxer = await host.createMuxer(delivery.format, plan, new WritableStream({ write: (bytes) => destination.write(bytes) }), audio); }
 	catch (error) {
 		try { await destination.abort(error); } catch (failure) { throw aggregateScapeErrors(error, [failure], 'Motion container admission and cleanup failed.'); }
 		throw error;

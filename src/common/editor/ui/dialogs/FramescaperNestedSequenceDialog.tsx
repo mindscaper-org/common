@@ -58,12 +58,12 @@ function NestedSequenceDialogForm({
 		}
 	}, [copy.nestedSequenceOccurrenceLabel, operation, options]);
 	const [targetId, setTargetId] = useState(() => {
-		if (targets.length === 1) return targets[0]!.id;
+		if (targets.length === 1) return targets[0].id;
 		if (operation === 'update' || operation === 'remove') {
 			const underPlayhead = options.occurrences.filter(({ parent, start, length }) => (
 				parent.id === options.primary.id && start <= parentFrame && parentFrame < start + length
 			));
-			if (underPlayhead.length === 1) return underPlayhead[0]!.id;
+			if (underPlayhead.length === 1) return underPlayhead[0].id;
 		}
 		return '';
 	});

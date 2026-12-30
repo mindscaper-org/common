@@ -12,8 +12,8 @@ export function createMidiTempoTimeline(tempos: readonly MidiFileTempo[], sample
 	const sorted = [...tempos].sort((a, b) => a.frame - b.frame);
 	const segments: TempoSegment[] = [{ frame: 0, beat: 0, bpm: defaultBpm }];
 	const appendTempo = (tempo: MidiFileTempo): boolean => {
-		if (tempo.frame < segments[segments.length - 1]!.frame) return false;
-		const previous = segments[segments.length - 1]!;
+		if (tempo.frame < segments[segments.length - 1].frame) return false;
+		const previous = segments[segments.length - 1];
 		const beat = previous.beat + (tempo.frame - previous.frame) / sampleRate * previous.bpm / 60;
 		const segment = { ...tempo, beat };
 		if (tempo.frame === previous.frame) segments[segments.length - 1] = segment;
@@ -39,8 +39,8 @@ function findSegment(segments: readonly TempoSegment[], value: number, key: 'fra
 	let high = segments.length;
 	while (low + 1 < high) {
 		const middle = Math.floor((low + high) / 2);
-		if (segments[middle]![key] <= value) low = middle;
+		if (segments[middle][key] <= value) low = middle;
 		else high = middle;
 	}
-	return segments[low]!;
+	return segments[low];
 }

@@ -143,7 +143,7 @@ export async function decodeBrowserContainerAudio(
 						throw new RangeError('The container audio samples overlap or exceed the safe timeline.');
 					}
 					for (let planeIndex = 0; planeIndex < session.channelCount; planeIndex += 1) {
-						sample.copyTo(channels[planeIndex]!.subarray(startFrame, nextEndFrame), {
+						sample.copyTo(channels[planeIndex].subarray(startFrame, nextEndFrame), {
 							planeIndex, format: 'f32-planar', frameOffset, frameCount,
 						});
 						throwIfAborted(options.signal);

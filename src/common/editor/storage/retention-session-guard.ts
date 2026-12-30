@@ -159,7 +159,7 @@ export class RetentionSessionGuard {
 			const project = (value: unknown, key: IDBValidKey) => ({ key, value });
 			const page = await readCursorPage(settings, { query, limit: 64, project });
 			if (page.length === 64 && (await readCursorPage(settings,
-				{ query, limit: 1, afterPrimaryKey: page[63]!.key, project })).length) return null;
+				{ query, limit: 1, afterPrimaryKey: page[63].key, project })).length) return null;
 			return page;
 		});
 		if (!records) return false;
@@ -256,7 +256,7 @@ export class RetentionSessionGuard {
 	async #withMemoryAdmission<Value>(operation: () => PromiseLike<Value> | Value): Promise<Value> {
 		const prior = this.#memorySessions.tail;
 		let release!: () => void;
-		this.#memorySessions.tail = new Promise<void>((resolve) => { release = resolve; });
+		this.#memorySessions.tail = new Promise((resolve) => { release = resolve; });
 		await prior;
 		try { return await operation(); }
 		finally { release(); }

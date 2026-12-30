@@ -79,7 +79,7 @@ export async function prepareStreamedNormalization(request: StreamedNormalizatio
 		let peak = 0, gain = 10 ** (Number(settings.gainDb) / 20);
 		if (!settings.allowClipping) {
 			for await (const channels of readProcessed()) for (const channel of channels) {
-				for (let frame = 0; frame < channel.length; frame++) peak = Math.max(peak, Math.abs(channel[frame]!));
+				for (let frame = 0; frame < channel.length; frame++) peak = Math.max(peak, Math.abs(channel[frame]));
 			}
 			if (peak > 0 && peak * gain > 1) gain = 1 / peak;
 		}
@@ -91,9 +91,9 @@ export async function prepareStreamedNormalization(request: StreamedNormalizatio
 		if (!removeDc && !applyGain) return channels => channels.map(channel => channel.slice());
 		const sums = Array<number>(channelCount).fill(0), minimums = Array<number>(channelCount).fill(Infinity), maximums = Array<number>(channelCount).fill(-Infinity);
 		for await (const channels of readProcessed()) for (const [index, channel] of channels.entries()) {
-			let sum = sums[index]!, minimum = minimums[index]!, maximum = maximums[index]!;
+			let sum = sums[index], minimum = minimums[index], maximum = maximums[index];
 			for (let frame = 0; frame < channel.length; frame++) {
-				const sample = channel[frame]!;
+				const sample = channel[frame];
 				if (removeDc) sum += sample;
 				if (applyGain) { minimum = Math.min(minimum, sample); maximum = Math.max(maximum, sample); }
 			}
@@ -102,7 +102,7 @@ export async function prepareStreamedNormalization(request: StreamedNormalizatio
 			maximums[index] = maximum;
 		}
 		const offsets = sums.map(sum => removeDc ? Math.fround(-sum / frameCount) : 0);
-		const extents = offsets.map((offset, index) => applyGain ? Math.max(Math.abs(minimums[index]! + offset), Math.abs(maximums[index]! + offset)) : 0);
+		const extents = offsets.map((offset, index) => applyGain ? Math.max(Math.abs(minimums[index] + offset), Math.abs(maximums[index] + offset)) : 0);
 		const linked = Math.max(...extents), target = 10 ** (Number(settings.peakDb) / 20);
 		const gains = extents.map(extent => {
 			const peak = stereoIndependent ? extent : linked;
@@ -110,8 +110,8 @@ export async function prepareStreamedNormalization(request: StreamedNormalizatio
 			return rounded > 0 && Number.isFinite(rounded) ? rounded : exact;
 		});
 		return channels => channels.map((channel, index) => {
-			const output = new Float32Array(channel.length), offset = offsets[index]!, gain = gains[index]!;
-			for (let frame = 0; frame < channel.length; frame++) output[frame] = (channel[frame]! + offset) * gain;
+			const output = new Float32Array(channel.length), offset = offsets[index], gain = gains[index];
+			for (let frame = 0; frame < channel.length; frame++) output[frame] = (channel[frame] + offset) * gain;
 			return output;
 		});
 	}
@@ -123,12 +123,12 @@ export async function prepareStreamedNormalization(request: StreamedNormalizatio
 		const meters = rms ? [] : Array.from({ length: independent ? channelCount : 1 }, () => createIntegratedLoudnessPowerMeter(independent ? 1 : channelCount, sampleRate));
 		for await (const channels of readProcessed()) {
 			if (rms) for (const [index, channel] of channels.entries()) {
-				let sum = sums[index]!;
-				for (let frame = 0; frame < channel.length; frame++) { const sample = channel[frame]!; sum += sample * sample; }
+				let sum = sums[index];
+				for (let frame = 0; frame < channel.length; frame++) { const sample = channel[frame]; sum += sample * sample; }
 				sums[index] = sum;
 			}
-			else if (independent) channels.forEach((channel, index) => { meters[index]!.push([channel]); });
-			else meters[0]!.push(channels);
+			else if (independent) channels.forEach((channel, index) => { meters[index].push([channel]); });
+			else meters[0].push(channels);
 		}
 		let gains: number[];
 		if (rms) {
@@ -140,12 +140,12 @@ export async function prepareStreamedNormalization(request: StreamedNormalizatio
 			const weights: number[] = ebuChannelWeights(channelCount);
 			const programmeWeight = channelCount === 1 && settings.dualMono ? 2 : weights.reduce((sum, weight) => sum + weight, 0);
 			gains = weights.map((weight, index) => {
-				const power = powers[independent ? index : 0]!;
+				const power = powers[independent ? index : 0];
 				if (power === 0 || independent && weight === 0) return 1;
 				const divisor = independent ? programmeWeight : channelCount === 1 && settings.dualMono ? 2 : 1;
 				return Math.sqrt(target / divisor / power);
 			});
 		}
-		return channels => channels.map((channel, index) => multiplyChannel(channel, gains[index]!));
+		return channels => channels.map((channel, index) => multiplyChannel(channel, gains[index]));
 	}
 }

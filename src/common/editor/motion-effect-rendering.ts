@@ -46,16 +46,16 @@ export function planMotionEffect(effect: MotionEvaluatedEffect, width: number, h
 	let left = 0; let top = 0; let right = width; let bottom = height;
 	if (motionEffectIsNoop(effect.type, params)) { /* No decoration extends the local bounds. */ }
 	else if (effect.type === 'gaussian-blur' || effect.type === 'glow') {
-		const pad = Math.ceil(5 * params.sigma!);
+		const pad = Math.ceil(5 * params.sigma);
 		left -= pad; top -= pad; right += pad; bottom += pad;
 	} else if (effect.type === 'outline') {
-		left -= params.width!; top -= params.width!; right += params.width!; bottom += params.width!;
+		left -= params.width; top -= params.width; right += params.width; bottom += params.width;
 	} else if (effect.type === 'drop-shadow') {
-		const pad = Math.ceil(5 * params.sigma!);
-		left = Math.min(0, params.offsetX! - pad); top = Math.min(0, params.offsetY! - pad);
-		right = Math.max(width, width + params.offsetX! + pad); bottom = Math.max(height, height + params.offsetY! + pad);
+		const pad = Math.ceil(5 * params.sigma);
+		left = Math.min(0, params.offsetX - pad); top = Math.min(0, params.offsetY - pad);
+		right = Math.max(width, width + params.offsetX + pad); bottom = Math.max(height, height + params.offsetY + pad);
 	} else if (effect.type === 'rgb-split') {
-		left -= Math.abs(params.offsetX!); top -= Math.abs(params.offsetY!); right += Math.abs(params.offsetX!); bottom += Math.abs(params.offsetY!);
+		left -= Math.abs(params.offsetX); top -= Math.abs(params.offsetY); right += Math.abs(params.offsetX); bottom += Math.abs(params.offsetY);
 	}
 	const plan = { type: effect.type, params, left, top, width: right - left, height: bottom - top };
 	motionSurfaceLength(plan.width, plan.height); return Object.freeze(plan);

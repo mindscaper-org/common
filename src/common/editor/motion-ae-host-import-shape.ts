@@ -33,8 +33,8 @@ export function readMotionAeImportShapes(input: unknown, warnings: string[], bud
 	function numeric(field: Record<string, unknown> | undefined, dimensions: number, animated: boolean, min = -1e12, max = 1e12): MotionAeImportNumeric {
 		if (!field || field.kind !== 'numeric' || field.samples !== undefined || (field.expression !== null && record(field.expression).enabled !== false)) throw new Error('AE shape numeric control requires authored values without samples or enabled expressions.');
 		const value = readNumeric(field, warnings, budget); if (value.spatial || value.value.length !== dimensions || (!animated && value.keys.length)) throw new Error('AE shape numeric control dimensions/animation are unsupported.');
-		const check = (values: readonly number[]) => { for (let i = 0; i < values.length; i++) if (values[i]! < min || values[i]! > max) throw new Error('AE shape value is outside its supported range.'); };
-		check(value.value); for (let i = 0; i < value.keys.length; i++) { const key = value.keys[i]!; check(key.value); if (key.inInterpolation === 'bezier' || key.outInterpolation === 'bezier' || key.roving) throw new Error('AE shape easing needs explicit baked keys.'); }
+		const check = (values: readonly number[]) => { for (let i = 0; i < values.length; i++) if (values[i] < min || values[i] > max) throw new Error('AE shape value is outside its supported range.'); };
+		check(value.value); for (let i = 0; i < value.keys.length; i++) { const key = value.keys[i]; check(key.value); if (key.inInterpolation === 'bezier' || key.outInterpolation === 'bezier' || key.roving) throw new Error('AE shape easing needs explicit baked keys.'); }
 		return value;
 	}
 	function rawPopup(source: Record<string, Record<string, unknown>>, name: string): void { if (source[name]) numeric(source[name], 1, false); }
@@ -77,8 +77,8 @@ export function readMotionAeImportShapes(input: unknown, warnings: string[], bud
 		} else { if (paintStyle.fillRule !== 'nonzero') throw new Error('AE shape needs nonzero fill rule.'); rawPopup(paintFields, 'ADBE Vector Fill Rule'); }
 		const transformNames = ['ADBE Vector Anchor', 'ADBE Vector Position', 'ADBE Vector Scale', 'ADBE Vector Rotation', 'ADBE Vector Skew', 'ADBE Vector Skew Axis', 'ADBE Vector Group Opacity'];
 		const transformFields = fields(group(parts['ADBE Vector Transform Group'], 'ADBE Vector Transform Group', budget), transformNames, budget), transform: MotionAeImportNumeric[] = [];
-		for (let index = 0; index < transformNames.length; index++) transform.push(numeric(transformFields[transformNames[index]!], index < 3 ? 2 : 1, false));
-		if (transform[2]!.value[0]! <= 0 || transform[2]!.value[0] !== transform[2]!.value[1] || transform[4]!.value[0] !== 0 || transform[6]!.value[0] !== 100) throw new Error('AE shape supports only positive similarity group transforms.');
+		for (let index = 0; index < transformNames.length; index++) transform.push(numeric(transformFields[transformNames[index]], index < 3 ? 2 : 1, false));
+		if (transform[2].value[0] <= 0 || transform[2].value[0] !== transform[2].value[1] || transform[4].value[0] !== 0 || transform[6].value[0] !== 100) throw new Error('AE shape supports only positive similarity group transforms.');
 		result.push({ name: item.name, path, transform, paint: { kind: stroke ? 'stroke' : 'fill', color, opacity, width, lineCap, lineJoin } });
 	}
 	if (!result.length) throw new Error('AE editable shape has no paint groups.'); return result;

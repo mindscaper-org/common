@@ -31,11 +31,11 @@ export async function* smoothSampleReplacementChunks(
 		for (const index of smoothingChunkIndices(segments, source)) {
 			const start = index * chunkFrames;
 			const end = Math.min(start + chunkFrames, frameCount);
-			while (segments[firstSegment]!.endFrame <= start) firstSegment += 1;
+			while (segments[firstSegment].endFrame <= start) firstSegment += 1;
 			let afterLast = firstSegment + 1;
-			while (afterLast < segments.length && segments[afterLast]!.startFrame < end) afterLast += 1;
-			const firstRead = Math.floor(Math.max(0, Math.max(start, segments[firstSegment]!.startFrame) - radius) / chunkFrames);
-			const lastRead = Math.floor((Math.min(frameCount, Math.min(end, segments[afterLast - 1]!.endFrame) + radius) - 1) / chunkFrames);
+			while (afterLast < segments.length && segments[afterLast].startFrame < end) afterLast += 1;
+			const firstRead = Math.floor(Math.max(0, Math.max(start, segments[firstSegment].startFrame) - radius) / chunkFrames);
+			const lastRead = Math.floor((Math.min(frameCount, Math.min(end, segments[afterLast - 1].endFrame) + radius) - 1) / chunkFrames);
 			for (const key of originals.keys()) if (key < firstRead) originals.delete(key);
 			while (observedIndex < lastRead) {
 				const item = await sourceChunks.next();
@@ -47,8 +47,8 @@ export async function* smoothSampleReplacementChunks(
 			if (!original) throw missingSourceRange();
 			const channels = original.map(samples => samples.slice());
 			for (let channelIndex = channel ?? 0; channelIndex < (channel === null ? channelCount : channel + 1); channelIndex += 1) {
-				const input = original[channelIndex]!;
-				const output = channels[channelIndex]!;
+				const input = original[channelIndex];
+				const output = channels[channelIndex];
 				const readFrame = (frame: number): number | undefined => {
 					const local = frame - start;
 					if (local >= 0 && local < input.length) return input[local];
@@ -56,7 +56,7 @@ export async function* smoothSampleReplacementChunks(
 					return originals.get(owner)?.[channelIndex]?.[frame - owner * chunkFrames];
 				};
 				for (let segmentIndex = firstSegment; segmentIndex < afterLast; segmentIndex += 1) {
-					const segment = segments[segmentIndex]!;
+					const segment = segments[segmentIndex];
 					const from = Math.max(start, segment.startFrame);
 					const to = Math.min(end, segment.endFrame);
 					for (let frame = from; frame < to; frame += 1) {

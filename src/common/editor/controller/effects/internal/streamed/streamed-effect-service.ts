@@ -45,7 +45,7 @@ export function createStreamedEffectService(runtime: StreamedEffectRuntime): Run
 		if (!first || !plans.every(plan => plan.effects.length > 0) || plans.some(({ target }) => Boolean(target.clipId) !== Boolean(first.clipId)
 			|| !first.clipId && (target.startFrame !== first.startFrame || target.durationFrames !== first.durationFrames))) throw new RangeError('Streamed effect targets have incompatible ranges.');
 		const preparedPlans = plans.map(plan => ({
-			plan, context: plan.effects.length === 1 ? sourceClickRemovalContext(plan.target, plan.effects[0]!) : null,
+			plan, context: plan.effects.length === 1 ? sourceClickRemovalContext(plan.target, plan.effects[0]) : null,
 		}));
 		// One job at a time; DSP histories and I/O are charged independently of selection length.
 		for (const { plan, context } of preparedPlans) {
@@ -59,13 +59,13 @@ export function createStreamedEffectService(runtime: StreamedEffectRuntime): Run
 				const segments: StreamedEffectStep[][] = [];
 				for (const effect of plan.effects) {
 					const open = segments.at(-1);
-					if (open && isStreamedGainEffect(open[0]!.type) === isStreamedGainEffect(effect.type)) open.push(effect); else segments.push([effect]);
+					if (open && isStreamedGainEffect(open[0].type) === isStreamedGainEffect(effect.type)) open.push(effect); else segments.push([effect]);
 				}
 				let previous: EffectResultSource | undefined;
 				for (const [index, effects] of segments.entries()) {
 					assertCurrent(); const final = index === segments.length - 1;
 					const prefix = context ? target.startFrame - context.startFrame
-						: isStreamedGainEffect(effects[0]!.type) ? 0 : Math.min(target.startFrame, plan.preRollFrames ?? 0);
+						: isStreamedGainEffect(effects[0].type) ? 0 : Math.min(target.startFrame, plan.preRollFrames ?? 0);
 					const inputFrames = context?.durationFrames ?? target.durationFrames + prefix;
 					const sourceId = runtime.createId(), name = `${target.track.name} — ${options.effectName}.wav`;
 					const provenance = target.sourceId ? deriveSourceProvenanceForIds(runtime.getProject().sources ?? [], [target.sourceId]) : deriveEffectResultProvenance(runtime.getProject(), target);
@@ -85,14 +85,14 @@ export function createStreamedEffectService(runtime: StreamedEffectRuntime): Run
 								if (start >= prefix) return runtime.readStored(previous, start - prefix, end - prefix, signal);
 								const before = await original(target.startFrame - prefix + start, target.startFrame);
 								const after = await runtime.readStored(previous, 0, end - prefix, signal);
-								return before.map((channel, c) => { const merged = new Float32Array(end - start); merged.set(channel); merged.set(after[c]!, channel.length); return merged; });
+								return before.map((channel, c) => { const merged = new Float32Array(end - start); merged.set(channel); merged.set(after[c], channel.length); return merged; });
 							},
 							readControl: runtime.readControl ? async (start, end) => {
 								const trackId = String(effects.find(effect => effect.type === 'audacity-auto-duck')?.context?.controlTrackId ?? '');
 								return runtime.readControl!(trackId, { ...target, startFrame: target.startFrame - prefix + start, endFrame: target.startFrame - prefix + end, durationFrames: end - start });
 							} : undefined,
 							write: async channels => {
-								const frames = channels[0]!.length;
+								const frames = channels[0].length;
 								const start = Math.max(0, prefix - processedFrames);
 								const end = Math.min(frames, prefix + target.durationFrames - processedFrames);
 								processedFrames += frames;

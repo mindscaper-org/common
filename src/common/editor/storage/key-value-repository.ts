@@ -366,7 +366,7 @@ export class KeyValueRepository {
 		while (true) {
 			const query = keyValuePrefixRange(prefix, upperBound, afterPrimaryKey);
 			const page = await transact(database, this.#storeName, 'readonly', (stores) => (
-				readCursorPage<Readonly<{ primaryKey: IDBValidKey; value: unknown }>>(stores[this.#storeName], {
+				readCursorPage(stores[this.#storeName], {
 					query, afterPrimaryKey: query ? undefined : afterPrimaryKey,
 					limit: KEY_VALUE_INVENTORY_PAGE_SIZE,
 					project: (value, primaryKey) => Object.freeze({ primaryKey, value }),

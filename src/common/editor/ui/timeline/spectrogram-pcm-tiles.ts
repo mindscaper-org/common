@@ -129,7 +129,7 @@ export async function generateSpectrogramPcmTiles(
 	const appendColumn = (column: readonly (readonly number[])[]): void => {
 		if (columnsByChannel === null) columnsByChannel = column.map(() => []);
 		if (columnsByChannel.length !== column.length) throw new Error('Spectrogram PCM channel count changed between tiles.');
-		for (let channel = 0; channel < column.length; channel += 1) columnsByChannel[channel]!.push(column[channel]!);
+		for (let channel = 0; channel < column.length; channel += 1) columnsByChannel[channel].push(column[channel]);
 	};
 	for (let first = 0; first < pixelCount;) {
 		signal?.throwIfAborted();
@@ -202,7 +202,7 @@ export async function generateSpectrogramPcmTiles(
 		signal?.throwIfAborted();
 		if (columnCache) {
 			for (let offset = 0; offset < expectedColumns; offset += 1) {
-				const column = tileChannels.map((channel) => channel[offset]!);
+				const column = tileChannels.map((channel) => channel[offset]);
 				appendColumn(column);
 				columnCache.write(localStartAt(pixelAt(first + offset)), column);
 			}
@@ -210,7 +210,7 @@ export async function generateSpectrogramPcmTiles(
 			const output = columnsByChannel ??= tileChannels.map(() => []);
 			if (output.length !== tileChannels.length) throw new Error('Spectrogram PCM channel count changed between tiles.');
 			for (const [channel, columns] of tileChannels.entries()) {
-				const destination = output[channel]!;
+				const destination = output[channel];
 				for (const column of columns) destination.push(column);
 			}
 		}

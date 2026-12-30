@@ -4,7 +4,7 @@ import type { MidiFileEvent } from './midi-file-types.ts';
 interface ProgramState { track: number; msb: number; lsb: number; activeMsb: number; activeLsb: number; program: number }
 
 export function isMidiProgramStateEvent(event: MidiFileEvent): boolean {
-	return (event.status & 240) === 192 || (event.status & 240) === 176 && [0, 32].includes(event.data[0]!);
+	return (event.status & 240) === 192 || (event.status & 240) === 176 && [0, 32].includes(event.data[0]);
 }
 
 /** A whole independent source starts with the synth defaults, including pending bank selectors. */
@@ -16,9 +16,9 @@ export function createMidiProjectProgramDefaults() {
 		const state = channels.get(channel) ?? { track, msb: 0, lsb: 0, activeMsb: 0, activeLsb: 0, program: 0 };
 		state.track = track;
 		if ((event.status & 240) === 192) {
-			state.program = event.data[0]!; state.activeMsb = state.msb; state.activeLsb = state.lsb;
-		} else if (event.data[0] === 0) state.msb = event.data[1]!;
-		else state.lsb = event.data[1]!;
+			state.program = event.data[0]; state.activeMsb = state.msb; state.activeLsb = state.lsb;
+		} else if (event.data[0] === 0) state.msb = event.data[1];
+		else state.lsb = event.data[1];
 		channels.set(channel, state);
 	}
 	return { observe, restart(channel: number, track: number, frame: number): readonly MidiFileEvent[] {

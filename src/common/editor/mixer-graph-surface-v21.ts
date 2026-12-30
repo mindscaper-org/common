@@ -38,8 +38,8 @@ export function mixerTrackSurfaceRouteV21(
 		edge.kind === 'assignment' && edge.source.kind === 'track' && edge.source.id === trackId
 	));
 	const assignment = assignments.length === 1
-		&& isMixerTrackSurfaceAssignmentV21(graph, assignments[0]!, trackId, widths)
-		? assignments[0]! : null;
+		&& isMixerTrackSurfaceAssignmentV21(graph, assignments[0], trackId, widths)
+		? assignments[0] : null;
 	const groupId = assignment?.destination.kind === 'mixer-node'
 		? assignment.destination.id : null;
 	const sendsByDestination = new Map<string, MixerEdgeV21[]>();
@@ -61,8 +61,8 @@ export function mixerTrackSurfaceRouteV21(
 			continue;
 		}
 		if (matching.length !== 1
-			|| !isMixerTrackSurfaceSendV21(graph, matching[0]!, trackId, send.id, widths, firstSendWidths.get(send.id))) continue;
-		Object.defineProperty(sends, send.id, { value: matching[0]!.level, enumerable: true, configurable: true, writable: true });
+			|| !isMixerTrackSurfaceSendV21(graph, matching[0], trackId, send.id, widths, firstSendWidths.get(send.id))) continue;
+		Object.defineProperty(sends, send.id, { value: matching[0].level, enumerable: true, configurable: true, writable: true });
 		editableSendIds.push(send.id);
 	}
 	return Object.freeze({

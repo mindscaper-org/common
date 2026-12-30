@@ -18,7 +18,7 @@ export async function openFluidSynth(sampleRate: number): Promise<MidiLibrarySyn
 		api.disableLogging();
 		try { await synth.loadSFont(createMidiReferenceSoundFont()); } finally { api.restoreLogging(); }
 		return { render: channels => { synth.render(channels); }, send(bytes) {
-			const status = bytes[0]!, channel = status & 15, first = bytes[1]!, second = bytes[2]!;
+			const status = bytes[0], channel = status & 15, first = bytes[1], second = bytes[2];
 			switch (status & 240) {
 				case 0x80: synth.midiNoteOff(channel, first); break;
 				case 0x90: synth.midiNoteOn(channel, first, second); break;

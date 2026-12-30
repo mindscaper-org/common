@@ -74,7 +74,7 @@ function projectGainEnvelope(envelope: ClipEnvelope, start: number, duration: nu
 	}
 	const boundaries = [...anchors].sort(compareNumbersAscending);
 	const curves = boundaries.slice(1).map((right, index) => {
-		const left = boundaries[index]!;
+		const left = boundaries[index];
 		return { left, right, nonlinear: factors.filter(factor => factor(left) !== factor(right)).length > 1 };
 	});
 	const exact = boundaries.length + curves.reduce((extra, { left, right, nonlinear }) => extra + (nonlinear ? right - left - 1 : 0), 0)
@@ -107,7 +107,7 @@ function projectGainEnvelope(envelope: ClipEnvelope, start: number, duration: nu
 function envelopeValue(points: readonly InterchangeAutomationPoint[], frame: number): number {
 	const index = points.findIndex(point => point.frame >= frame);
 	if (index < 0) return points.at(-1)!.value;
-	const next = points[index]!, previous = points[index - 1];
+	const next = points[index], previous = points[index - 1];
 	if (!previous || next.frame === frame) return next.value;
 	if (previous.interpolation === 'hold') return previous.value;
 	return previous.value + (next.value - previous.value) * (frame - previous.frame) / (next.frame - previous.frame);

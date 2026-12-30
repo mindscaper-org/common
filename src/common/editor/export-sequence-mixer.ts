@@ -24,7 +24,7 @@ function sequenceMixer(project: Data, trackIds: ReadonlySet<string>, strict: boo
 	const tracks = records(project.tracks);
 	if (tracks.every(track => track.type !== 'audio' || trackIds.has(String(track.id)))) return {};
 	const graph = normalizeMixerGraphV21(project.mixer);
-	const strips = new Map<string, Data>(tracks.map(track => [`track:${String(track.id)}`, track]));
+	const strips = new Map(tracks.map(track => [`track:${String(track.id)}`, track]));
 	for (const node of [...graph.groups, ...graph.sends, ...graph.cues]) strips.set(`mixer-node:${node.id}`, { effectsActive: node.effectsActive, effects: node.effects });
 	strips.set('master', record(project.master));
 	const activeEffect = (edge: MixerEdgeV21): boolean => {

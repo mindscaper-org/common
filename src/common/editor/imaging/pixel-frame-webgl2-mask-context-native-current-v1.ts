@@ -124,7 +124,7 @@ export async function withMaskNativeCurrentV1<Result>(gl: WebGL2RenderingContext
 	attempt(() => {
 		gl.useProgram(saved.program); gl.bindVertexArray(saved.vao); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, saved.draw); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, saved.read);
 		for (let unit = 0; unit < 4; unit++) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, savedTextures[unit]!); }
-		gl.viewport(saved.viewport[0]!, saved.viewport[1]!, saved.viewport[2]!, saved.viewport[3]!); gl.colorMask(saved.mask[0]!, saved.mask[1]!, saved.mask[2]!, saved.mask[3]!);
+		gl.viewport(saved.viewport[0], saved.viewport[1], saved.viewport[2], saved.viewport[3]); gl.colorMask(saved.mask[0], saved.mask[1], saved.mask[2], saved.mask[3]);
 		for (const entry of saved.flags) { if (entry.enabled) gl.enable(entry.flag); else gl.disable(entry.flag); }
 		gl.activeTexture(saved.active); gl.pixelStorei(gl.PACK_ALIGNMENT, saved.pack); gl.pixelStorei(gl.UNPACK_ALIGNMENT, saved.unpack);
 	});

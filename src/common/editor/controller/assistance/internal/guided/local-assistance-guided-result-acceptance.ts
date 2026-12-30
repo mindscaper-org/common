@@ -394,7 +394,7 @@ function reviewedOutput(
 		|| typeof row.sha256 !== 'string' || !SHA256.test(row.sha256)) {
 		throw new TypeError('A Guided reviewed output lost authenticated Blob custody.');
 	}
-	return Object.freeze({ stageId, slotId: row.slotId, claim: matches[0]!,
+	return Object.freeze({ stageId, slotId: row.slotId, claim: matches[0],
 		mediaType: row.mediaType, byteLength: Number(row.byteLength), sha256: row.sha256,
 		body: row.body, semantic: row.semantic });
 }
@@ -481,7 +481,7 @@ function normalizeChoices(
 	return Object.freeze(value.map((candidate, index) => {
 		const row = exactRecord(candidate, ['id', 'kind', 'label', 'selected', 'enabled'],
 			'Guided acceptance choice');
-		if (row.id !== expected[index]!.id || row.kind !== expected[index]!.kind
+		if (row.id !== expected[index].id || row.kind !== expected[index].kind
 			|| row.selected !== false || typeof row.enabled !== 'boolean'
 			|| typeof row.label !== 'string' || row.label.length < 1 || row.label.length > 256) {
 			throw new TypeError('A Guided acceptance choice changed reviewed proposal authority.');

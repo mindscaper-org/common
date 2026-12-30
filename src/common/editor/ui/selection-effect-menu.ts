@@ -29,7 +29,7 @@ interface Input {
 export function createSelectionEffectMenuGroups(input: Input) {
 	const { project, snapshot, effectTargeting } = input;
 	const effectLabels = new Map((snapshot.effects?.selectionTypes ?? []).map(({ type, label }) => [type, label]));
-	if (input.productId === 'soundscaper') effectLabels.set('automatic-microphone-bleed-reduction', input.copy.microphoneBleedTitle!);
+	if (input.productId === 'soundscaper') effectLabels.set('automatic-microphone-bleed-reduction', input.copy.microphoneBleedTitle);
 	const selection = project?.selection;
 	const microphones = project?.tracks.filter(track => track.type === 'audio' && selection?.trackIds?.includes(track.id)).length ?? 0;
 	const effectGroups = createEffectMenuEntries({

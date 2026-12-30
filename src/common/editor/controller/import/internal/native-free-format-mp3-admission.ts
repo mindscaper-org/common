@@ -16,7 +16,7 @@ export async function nativeFreeFormatMp3Admission(file: Blob, offset: number, s
 	const geometry = await inspectMp3GaplessGeometry(new Blob([prefix]));
 	signal?.throwIfAborted();
 	if (!geometry) return null;
-	const channelCount = prefix[3]! >> 6 === 3 ? 1 : 2;
+	const channelCount = prefix[3] >> 6 === 3 ? 1 : 2;
 	const frames = geometry.encodedFrames / 1152 + 1; // Include the non-audio Info frame.
 	if (!isSafeIntegerInRange(frames, 2) || geometry.sourceFrames * channelCount * 4 > MAXIMUM_PCM_BYTES
 		|| geometry.encodedFrames * channelCount * 4 > MAXIMUM_PCM_BYTES + 8192 * channelCount * 4) return null;
@@ -27,9 +27,9 @@ export async function nativeFreeFormatMp3Admission(file: Blob, offset: number, s
 		let position = offset;
 		for (let frame = 0; frame < frames; frame++) {
 			const header = await read(file, position, Math.min(position + 4, file.size), signal);
-			if (!freeHeader(header) || (header[2]! & 12) !== (prefix[2]! & 12)
-				|| (header[3]! >> 6 === 3 ? 1 : 2) !== channelCount) break;
-			position += baseBytes + (header[2]! >> 1 & 1);
+			if (!freeHeader(header) || (header[2] & 12) !== (prefix[2] & 12)
+				|| (header[3] >> 6 === 3 ? 1 : 2) !== channelCount) break;
+			position += baseBytes + (header[2] >> 1 & 1);
 			if (position > file.size) break;
 			if (frame === frames - 1 && position === file.size) return Object.freeze({
 				sampleRate: geometry.sampleRate, decodeSampleRate: geometry.sampleRate, channelCount, frameCount: geometry.sourceFrames,
@@ -41,8 +41,8 @@ export async function nativeFreeFormatMp3Admission(file: Blob, offset: number, s
 }
 
 function freeHeader(bytes: Uint8Array): boolean {
-	return bytes.length >= 4 && bytes[0] === 255 && bytes[1] === 251 && bytes[2]! >> 4 === 0
-		&& (bytes[2]! >> 2 & 3) !== 3 && (bytes[3]! & 3) !== 2;
+	return bytes.length >= 4 && bytes[0] === 255 && bytes[1] === 251 && bytes[2] >> 4 === 0
+		&& (bytes[2] >> 2 & 3) !== 3 && (bytes[3] & 3) !== 2;
 }
 async function read(file: Blob, start: number, end: number, signal?: AbortSignal): Promise<Uint8Array<ArrayBuffer>> {
 	signal?.throwIfAborted();

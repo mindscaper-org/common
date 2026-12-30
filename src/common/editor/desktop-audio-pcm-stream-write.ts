@@ -37,7 +37,7 @@ export async function writeDesktopPcmStream(produce: DesktopPcmStreamProducer, p
 		{
 			for (let first = 0; first < frames;) {
 				const count = Math.min(capacity - buffered, frames - first);
-				for (let channel = 0; channel < scratch.length; channel++) scratch[channel]!.set(channels[channel]!.subarray(first, first + count), buffered);
+				for (let channel = 0; channel < scratch.length; channel++) scratch[channel].set(channels[channel]!.subarray(first, first + count), buffered);
 				buffered += count; first += count;
 				if (buffered === capacity) await flush();
 			}

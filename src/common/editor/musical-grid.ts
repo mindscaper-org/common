@@ -53,9 +53,9 @@ export function signatureChangeBeats(map: SignatureMap): readonly Rational[] {
 	const events = signatureEvents(map);
 	const beats = [normalizeRational(0)];
 	for (let index = 1; index < events.length; index += 1) {
-		const previous = events[index - 1]!;
-		const bars = events[index]!.bar - previous.bar;
-		beats.push(addRationals(beats[index - 1]!, multiplyRationals(bars, measureBeats(previous))));
+		const previous = events[index - 1];
+		const bars = events[index].bar - previous.bar;
+		beats.push(addRationals(beats[index - 1], multiplyRationals(bars, measureBeats(previous))));
 	}
 	return beats;
 }

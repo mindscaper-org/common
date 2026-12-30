@@ -108,7 +108,7 @@ export class PhotoLibraryOriginalRecoveryV1 {
 		if (this.#active) return Promise.reject(new Error('An original recovery operation is already pending.'));
 		if (signal) checkAbort(signal);
 		let finish!: () => void;
-		const active: Active = { stop: new AbortController(), joined: new Promise<void>(resolve => { finish = resolve; }), finish: () => { finish(); } };
+		const active: Active = { stop: new AbortController(), joined: new Promise(resolve => { finish = resolve; }), finish: () => { finish(); } };
 		this.#active = active;
 		const onAbort = () => { if (signal) Reflect.apply(abort, active.stop, [Reflect.apply(abortReason, signal, [])]); };
 		if (signal) {

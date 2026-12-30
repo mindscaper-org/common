@@ -10,7 +10,7 @@ function append(index: Map<string, string[]>, from: string, to: string): void {
 
 function visit(index: ReadonlyMap<string, readonly string[]>, pending: string[], seen: Set<string>): Set<string> {
 	for (let cursor = 0; cursor < pending.length; cursor++) {
-		for (const id of index.get(pending[cursor]!) ?? []) if (!seen.has(id)) {
+		for (const id of index.get(pending[cursor]) ?? []) if (!seen.has(id)) {
 			seen.add(id);
 			pending.push(`mixer-node:${id}`);
 		}

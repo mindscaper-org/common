@@ -28,7 +28,7 @@ interface TextDrafts {
  * borrowed native or display pixels enter React state. */
 export default function ImageHdrMergeDialogCurrentV1<Acknowledgement>(props: ImageHdrMergeDialogPropsCurrentV1<Acknowledgement>) {
 	const copy = imageHdrMergeCopy(props.locale), latest = useRef(props); latest.current = props;
-	const live = useRef(false), predecessor = useRef<Promise<void>>(Promise.resolve());
+	const live = useRef(false), predecessor = useRef(Promise.resolve());
 	const [lifecycle, setLifecycle] = useState(0), [rejected, setRejected] = useState(false);
 	const [storedDrafts, setStoredDrafts] = useState<TextDrafts | null>(null), editRevision = useRef(0);
 	const active = useRef<ImageHdrMergeAuthoringCurrentV1<Acknowledgement> | null>(null);
@@ -128,7 +128,7 @@ export default function ImageHdrMergeDialogCurrentV1<Acknowledgement>(props: Ima
 				}}>{view.selection.sources.map((source, index) => <option key={source.key} value={index}>{source.label}</option>)}</select></label>
 				{view.selection.sources.map((source, index) => <label key={source.key}>{source.label} — {copy.exposure}
 					<input data-image-hdr-exposure-index={index} aria-label={`${source.label} — ${copy.exposure}`} type="number" min={-16} max={16} step="any"
-						value={drafts[`exposure:${index}`]?.value ?? Math.log2(options.exposureMultipliers[index]!)} disabled={locked || index === options.referenceIndex} onChange={event => {
+						value={drafts[`exposure:${index}`]?.value ?? Math.log2(options.exposureMultipliers[index])} disabled={locked || index === options.referenceIndex} onChange={event => {
 							const value = event.currentTarget.value, ev = Number(value);
 							editText(`exposure:${index}`, value, !value.trim() || !Number.isFinite(ev) || ev < -16 || ev > 16 ? null
 								: { exposureMultipliers: options.exposureMultipliers.map((n, at) => at === index ? 2 ** ev : n) });

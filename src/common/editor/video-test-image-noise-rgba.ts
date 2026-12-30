@@ -37,7 +37,7 @@ export function renderVideoTestImageRgba(options: Readonly<{
 			let green: number;
 			let blue: number;
 			if (options.pattern === 'color-bars') {
-				[red, green, blue] = COLOR_BARS[Math.min(7, Math.floor(x * 8 / width))]!;
+				[red, green, blue] = COLOR_BARS[Math.min(7, Math.floor(x * 8 / width))];
 			} else if (options.pattern === 'grayscale-ramp') {
 				red = green = blue = Math.round(x * 255 / Math.max(1, width - 1));
 			} else if (x === centerX || y === centerY) {
@@ -99,7 +99,7 @@ export function renderVideoNoiseRgba(options: Readonly<{
 				^ Math.imul(cellY + 1, 0x85ebca6b));
 		}
 		for (let x = 0; x < width; x += 1) {
-			const random = rowColors[Math.floor(x / grainSize)]!;
+			const random = rowColors[Math.floor(x / grainSize)];
 			const offset = (y * width + x) * 4;
 			pixels[offset] = random & 255;
 			pixels[offset + 1] = options.mode === 'color' ? (random >>> 8) & 255 : pixels[offset];
@@ -110,8 +110,8 @@ export function renderVideoNoiseRgba(options: Readonly<{
 	// A changing reference grain guarantees a different picture at every adjacent
 	// output frame, including a one-pixel monochrome clip and silent projects.
 	const reference = outputOrdinal & 255;
-	const green = options.mode === 'color' ? pixels[1]! : reference;
-	const blue = options.mode === 'color' ? pixels[2]! : reference;
+	const green = options.mode === 'color' ? pixels[1] : reference;
+	const blue = options.mode === 'color' ? pixels[2] : reference;
 	for (let y = 0; y < Math.min(grainSize, height); y += 1) {
 		for (let x = 0; x < Math.min(grainSize, width); x += 1) {
 			const offset = (y * width + x) * 4;

@@ -34,7 +34,7 @@ export function explicitVideoAacLcGeometry(config: AudioDecoderConfig | null): R
 	const read = (count: number): number => {
 		if (position + count > bytes.length * 8) return -1;
 		let value = 0;
-		while (count--) value = value * 2 + ((bytes[position >> 3]! >> (7 - (position++ & 7))) & 1);
+		while (count--) value = value * 2 + ((bytes[position >> 3] >> (7 - (position++ & 7))) & 1);
 		return value;
 	};
 	if (read(5) !== 2) return null;
@@ -89,7 +89,7 @@ export async function createVideoAudioWorkloadReader(file: Blob, signal?: AbortS
 				const packets = codedAacPacketCount(movie, track.id, geometry.sampleRate, file.size);
 				if (packets === null) return null;
 				const [editEnd, pictureStart] = await raceAbortableRead(() => Promise.all([
-					readIsoAudioPresentationEnd(file, track.id, activeSignal), pictures[0]!.getFirstTimestamp(),
+					readIsoAudioPresentationEnd(file, track.id, activeSignal), pictures[0].getFirstTimestamp(),
 				]), activeSignal);
 				activeSignal.throwIfAborted();
 				if (!Number.isFinite(pictureStart)) return null;
@@ -216,7 +216,7 @@ function codedAacPacketCount(bytes: Uint8Array, trackId: number, rate: number, f
 	};
 	const one = (parent: Box, type: string): Box | null => {
 		const matches = children(parent).filter(box => box.type === type);
-		return matches.length === 1 ? matches[0]! : null;
+		return matches.length === 1 ? matches[0] : null;
 	};
 	const word = (box: Box, offset: number): number => {
 		if (offset < 0 || offset + 4 > box.end - box.body) throw new RangeError('Movie field extent.');
@@ -230,7 +230,7 @@ function codedAacPacketCount(bytes: Uint8Array, trackId: number, rate: number, f
 		return version <= 1 && word(header, version === 1 ? 20 : 12) === trackId;
 	});
 	if (selected.length !== 1) return null;
-	const media = one(selected[0]!, 'mdia'); if (!media) return null;
+	const media = one(selected[0], 'mdia'); if (!media) return null;
 	const header = one(media, 'mdhd'), handler = one(media, 'hdlr'); if (!header || !handler || word(handler, 8) !== 0x736f756e) return null;
 	const version = word(header, 0) >>> 24; if (version > 1 || word(header, version === 1 ? 20 : 12) !== rate) return null;
 	const minimum = one(media, 'minf'), table = minimum && one(minimum, 'stbl'); if (!table) return null;

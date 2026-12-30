@@ -37,7 +37,7 @@ const idle = (): ImageDevelopDraftPresentationSnapshotV1 => ({ status: 'idle', e
  * the caller's existing Apply or Close; the selected owner still publishes. */
 export default function FramescaperImageDevelopMaskEditorV1(props: FramescaperImageDevelopMaskEditorPropsV1) {
 	const latest = useRef(props); latest.current = props;
-	const active = useRef<Scope | null>(null), predecessor = useRef<Promise<void>>(Promise.resolve());
+	const active = useRef<Scope | null>(null), predecessor = useRef(Promise.resolve());
 	const after = useRef<HTMLCanvasElement>(null), overlay = useRef<HTMLCanvasElement>(null);
 	const selected = useRef<Selection>({ source: props.develop, draft: props.develop, overlay: null });
 	if (selected.current.source !== props.develop) selected.current = { source: props.develop, draft: props.develop, overlay: null };

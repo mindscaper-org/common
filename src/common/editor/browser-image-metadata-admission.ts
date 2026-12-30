@@ -63,22 +63,22 @@ export function assertBrowserNativeImageMetadata(bytes: Uint8Array, format: Revi
 			offset += length + 8 + (length & 1);
 		}
 	} else if (format === 'gif' && bytes.length >= 13) {
-		let offset = 13 + gifTableBytes(bytes[10]!);
+		let offset = 13 + gifTableBytes(bytes[10]);
 		while (offset < bytes.length) {
 			const block = bytes[offset++];
 			if (block === 0x3b) break;
 			if (block === 0x21) {
 				offset += 1;
 				while (offset < bytes.length) {
-					const length = bytes[offset++]!;
+					const length = bytes[offset++];
 					if (offset + length > bytes.length) break;
 					metadata(length); offset += length;
 					if (length === 0) break;
 				}
 			} else if (block === 0x2c && offset + 9 <= bytes.length) {
-				offset += 9 + gifTableBytes(bytes[offset + 8]!) + 1;
+				offset += 9 + gifTableBytes(bytes[offset + 8]) + 1;
 				while (offset < bytes.length) {
-					const length = bytes[offset++]!; offset += length;
+					const length = bytes[offset++]; offset += length;
 					if (length === 0) break;
 				}
 			} else break;

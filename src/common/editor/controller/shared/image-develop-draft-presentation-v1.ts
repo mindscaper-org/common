@@ -100,7 +100,7 @@ export class ImageDevelopDraftPresentationV1 {
 	close(): Promise<void> {
 		if (this.#closing) return this.#closing;
 		let resolve!: () => void, reject!: (error: unknown) => void;
-		this.#closing = new Promise<void>((yes, no) => { resolve = yes; reject = no; });
+		this.#closing = new Promise((yes, no) => { resolve = yes; reject = no; });
 		this.#closed = true; this.#listener = null;
 		void this.pause().then(resolve, reject); void this.#closing.catch(() => undefined); return this.#closing;
 	}

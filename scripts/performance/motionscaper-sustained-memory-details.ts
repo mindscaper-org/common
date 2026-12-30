@@ -30,7 +30,7 @@ export function motionProcessMemoryDetails(text: string) {
 		const reported = lines.filter(line => prefix.test(line));
 		if (!reported.length) return unavailable('not-reported');
 		if (reported.length !== 1) return unavailable('duplicate');
-		const match = new RegExp(`^${name}:\\s+(\\d+) kB$`, 'u').exec(reported[0]!);
+		const match = new RegExp(`^${name}:\\s+(\\d+) kB$`, 'u').exec(reported[0]);
 		return match ? optionalBytes(Number(match[1]) * 1024) : unavailable('invalid');
 	};
 	return {

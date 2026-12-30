@@ -39,7 +39,7 @@ export function createLabeledAudioClipboardDescriptor(
 ): AudioEditorClipboard | null {
 	const spans = regions.filter((region) => region.endFrame > region.startFrame);
 	if (spans.length === 0 || trackIds.length === 0) return null;
-	const originFrame = spans[0]!.startFrame;
+	const originFrame = spans[0].startFrame;
 	const durationFrames = spans.at(-1)!.endFrame - originFrame;
 	const merged = new Map<string, DataRecord>();
 	let template: DataRecord | null = null;

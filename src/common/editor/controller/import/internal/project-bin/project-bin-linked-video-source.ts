@@ -41,7 +41,7 @@ export function sameVideoSource(current: ProjectBinLinkedVideoRelinkSource | und
 
 export function projectOwnsVideoSource(project: ProjectBinLinkedVideoRelinkProject, source: VideoSource): boolean {
 	for (let index = project.sources.length - 1; index >= 0; index--) {
-		const current = project.sources[index]!;
+		const current = project.sources[index];
 		if (current.id === source.id) return sameVideoSource(current, source);
 	}
 	return false;
@@ -78,7 +78,7 @@ export function compoundVideoItem(
 	let hasAudioMember = false;
 	// Consume only the selected source IDs, taking the last record for each ID.
 	for (let index = project.sources.length - 1; index >= 0 && sourceIds.size > 0; index--) {
-		const source = project.sources[index]!;
+		const source = project.sources[index];
 		if (!sourceIds.delete(source.id)) continue;
 		if (source.kind === 'audio') hasAudioMember = true;
 		if (source.kind !== 'video') continue;

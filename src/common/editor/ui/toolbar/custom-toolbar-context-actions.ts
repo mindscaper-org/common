@@ -95,7 +95,7 @@ export function createCustomToolbarContextMenus(input: CustomToolbarContextInput
 		id, label, !clip || clip.kind !== 'audio' || clipTrack?.type !== 'audio' || unavailable || !operation,
 		() => clip ? operation?.(clip.id) : undefined,
 	);
-	const colorName = (color: string) => copy[`color${color[0]!.toUpperCase()}${color.slice(1)}`] || color;
+	const colorName = (color: string) => copy[`color${color[0].toUpperCase()}${color.slice(1)}`] || color;
 	const trackColors = AUDIO_EDITOR_TRACK_COLORS.map((color: string, index: number) => item(
 		AUDACITY_TRACK_CONTEXT_ACTION_IDS.changeColor.replace('%1', String(index)), colorName(color),
 		!track || track.type !== 'audio' || !actions.track?.update,

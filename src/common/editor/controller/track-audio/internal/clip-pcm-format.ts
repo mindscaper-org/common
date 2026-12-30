@@ -40,7 +40,7 @@ export function reinterpretPcmChannels(channels: Float32Array[], inputFormat: st
 	const data = new DataView(new ArrayBuffer(length));
 	for (let frame = 0; frame < frames; frame += 1) {
 		for (let channel = 0; channel < channelCount; channel += 1) {
-			write(data, (frame * channelCount + channel) * inputBytes, channels[channel]![frame]!, input);
+			write(data, (frame * channelCount + channel) * inputBytes, channels[channel][frame], input);
 		}
 	}
 	const outputFrames = length / (channelCount * outputBytes);
@@ -49,7 +49,7 @@ export function reinterpretPcmChannels(channels: Float32Array[], inputFormat: st
 		for (let channel = 0; channel < channelCount; channel += 1) {
 			const sample = read(data, (frame * channelCount + channel) * outputBytes, outputFormat);
 			if (!Number.isFinite(Math.fround(sample))) throw new RangeError('Reinterpret produced non-finite float samples; choose another bit depth.');
-			output[channel]![frame] = sample;
+			output[channel][frame] = sample;
 		}
 	}
 	return output;

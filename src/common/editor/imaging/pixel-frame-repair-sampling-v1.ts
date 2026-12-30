@@ -23,10 +23,10 @@ export function sampleRepairDonorV1(original: Uint8Array<ArrayBuffer>, width: nu
 		const sx = left + dx, sy = top + dy;
 		if (sx < 0 || sy < 0 || sx >= width || sy >= height) continue;
 		const offset = (sy * width + sx) * 4;
-		const weight = (dx === 0 ? 1 - fx : fx) * (dy === 0 ? 1 - fy : fy) * original[offset + 3]! / 255;
+		const weight = (dx === 0 ? 1 - fx : fx) * (dy === 0 ? 1 - fy : fy) * original[offset + 3] / 255;
 		if (weight === 0) continue;
-		alpha += weight; red += decodeRepairByteV1(original[offset]!) * weight;
-		green += decodeRepairByteV1(original[offset + 1]!) * weight; blue += decodeRepairByteV1(original[offset + 2]!) * weight;
+		alpha += weight; red += decodeRepairByteV1(original[offset]) * weight;
+		green += decodeRepairByteV1(original[offset + 1]) * weight; blue += decodeRepairByteV1(original[offset + 2]) * weight;
 	}
 	sample.alpha = alpha;
 	sample.red = alpha === 0 ? 0 : red / alpha;
@@ -48,9 +48,9 @@ export function blendRepairSampleV1(output: Uint8Array<ArrayBuffer>, offset: num
 	if (output[offset + 3] === 0 || sample.alpha === 0 || amount === 0) return;
 	const weight = clampNumber(amount * sample.alpha, 0, 1);
 	if (weight === 0) return;
-	const beforeRed = decodeRepairByteV1(output[offset]!);
-	const beforeGreen = decodeRepairByteV1(output[offset + 1]!);
-	const beforeBlue = decodeRepairByteV1(output[offset + 2]!);
+	const beforeRed = decodeRepairByteV1(output[offset]);
+	const beforeGreen = decodeRepairByteV1(output[offset + 1]);
+	const beforeBlue = decodeRepairByteV1(output[offset + 2]);
 	output[offset] = encodeRepairLinearByteV1(clamp(beforeRed + weight * (clamp(sample.red) - beforeRed)));
 	output[offset + 1] = encodeRepairLinearByteV1(clamp(beforeGreen + weight * (clamp(sample.green) - beforeGreen)));
 	output[offset + 2] = encodeRepairLinearByteV1(clamp(beforeBlue + weight * (clamp(sample.blue) - beforeBlue)));

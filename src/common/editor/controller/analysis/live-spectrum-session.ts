@@ -106,10 +106,10 @@ function spectrumCurve(values: Float32Array, metadata: EffectSpectrumMetadata,
 	projectColumns: ReturnType<typeof createSpectrumPlotProjector>): LiveSpectrumCurveReport {
 	let peakDb = -120, peakBin = -1;
 	for (let bin = 0; bin < values.length; bin++) {
-		const value = values[bin]!;
+		const value = values[bin];
 		const db = Number.isFinite(value) ? Math.min(0, value) : -120;
 		if (db > peakDb) { peakDb = db; peakBin = bin; }
 	}
 	const peak = peakBin < 0 ? null : Object.freeze({ frequency: peakBin * metadata.sampleRate / metadata.fftSize, db: peakDb });
-	return Object.freeze({ columns: Object.freeze(projectColumns(bin => values[bin]!)), levels: values.slice(), peak });
+	return Object.freeze({ columns: Object.freeze(projectColumns(bin => values[bin])), levels: values.slice(), peak });
 }

@@ -128,7 +128,7 @@ export async function acquireVideoExportTimingIndexes(
 				released = true;
 				let restored = false;
 				for (let index = leases.length - 1; index >= 0; index -= 1) {
-					restored = leases[index]!.release() || restored;
+					restored = leases[index].release() || restored;
 				}
 				return restored;
 			},

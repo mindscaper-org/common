@@ -78,8 +78,8 @@ function rollTargets(
 			if (left.length !== 1 || right.length !== 1) {
 				throw new RangeError(`Roll lane ${trackId} requires one left and one right adjacent clip.`);
 			}
-			assertNoRollStraddler(trackId, editSample, lane, left[0]!, right[0]!);
-			for (const item of [left[0]!, right[0]!]) {
+			assertNoRollStraddler(trackId, editSample, lane, left[0], right[0]);
+			for (const item of [left[0], right[0]]) {
 				if (!participantIds.has(item.clipId)) changed = true;
 				participantIds.add(item.clipId);
 			}
@@ -183,7 +183,7 @@ function uniqueTouchingNeighbor(
 	if (candidates.length !== 1) {
 		throw new RangeError(`Roll requires one adjacent clip that touches ${active.clipId}.`);
 	}
-	return candidates[0]!;
+	return candidates[0];
 }
 
 function assertNoRollStraddler(

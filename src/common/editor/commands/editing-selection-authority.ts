@@ -211,7 +211,7 @@ export function resolveEditingSelection(
 	}));
 	return Object.freeze({
 		kind: 'clips' as const,
-		startFrame: ranges[0]!.startFrame,
+		startFrame: ranges[0].startFrame,
 		endFrame: ranges.at(-1)!.endFrame,
 		ranges: Object.freeze(ranges.map(range => Object.freeze(range))),
 		trackIds: freezeIds(uniqueStrings(trackIds)),

@@ -15,7 +15,7 @@ export function motionTrackingQuad(value: unknown): MotionTrackingQuad {
 	const points = motionArray(value, 4, 'tracking quadrilateral', 4).map(motionTrackingPoint) as unknown as MotionTrackingQuad;
 	let sign = 0;
 	for (let index = 0; index < 4; index++) {
-		const a = points[index]!; const b = points[(index + 1) % 4]!; const c = points[(index + 2) % 4]!;
+		const a = points[index]; const b = points[(index + 1) % 4]; const c = points[(index + 2) % 4];
 		const cross = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]);
 		if (Math.abs(cross) < 1e-8 || (sign && sign !== Math.sign(cross))) throw new RangeError('Tracking quadrilateral must be convex and nondegenerate; reorder or move its corners.');
 		sign = Math.sign(cross);
@@ -32,9 +32,9 @@ export function mapMotionTrackingPoint(matrix: MotionTrackingHomography, value: 
 }
 export function motionTrackingHomography(source: MotionTrackingQuad, target: MotionTrackingQuad): MotionTrackingHomography {
 	const from = motionTrackingQuad(source); const to = motionTrackingQuad(target);
-	const matrix = fit(from.map((point, index) => ({ source: point, target: to[index]!, confidence: 1 })));
+	const matrix = fit(from.map((point, index) => ({ source: point, target: to[index], confidence: 1 })));
 	const denominators = from.map(([x, y]) => matrix[6] * x + matrix[7] * y + matrix[8]);
-	if (denominators.some(value => Math.abs(value) < 1e-10 || Math.sign(value) !== Math.sign(denominators[0]!))) throw new RangeError('Tracking quadrilateral crosses a projective horizon; move the corners.');
+	if (denominators.some(value => Math.abs(value) < 1e-10 || Math.sign(value) !== Math.sign(denominators[0]))) throw new RangeError('Tracking quadrilateral crosses a projective horizon; move the corners.');
 	return matrix;
 }
 /** Finite deterministic consensus, followed by a normalized weighted least-squares fit. */
@@ -52,14 +52,14 @@ export function estimateMotionTrackingHomography(values: readonly MotionTracking
 	let best: { readonly indices: readonly number[]; readonly error: number } | null = null;
 	for (let index = 0; index < count; index++) {
 		const ordinal = total === count ? index : Math.floor((index + 0.5) * total / count);
-		const selected = combination(matches.length, ordinal).map(position => matches[position]!);
+		const selected = combination(matches.length, ordinal).map(position => matches[position]);
 		let matrix: MotionTrackingHomography;
 		try { matrix = fit(selected); } catch { continue; }
 		const consensus = classify(matches, matrix, threshold);
 		if (!best || consensus.indices.length > best.indices.length || (consensus.indices.length === best.indices.length && consensus.error < best.error)) best = consensus;
 	}
 	if (!best || best.indices.length < minimum) throw new RangeError('Planar tracking has insufficient consensus; choose a textured plane or correct its corners manually.');
-	const matrix = fit(best.indices.map(index => matches[index]!)); const final = classify(matches, matrix, threshold);
+	const matrix = fit(best.indices.map(index => matches[index])); const final = classify(matches, matrix, threshold);
 	if (final.indices.length < minimum) throw new RangeError('Refined planar tracking lost its inlier consensus; correct the plane manually.');
 	return freezeMotionValue({ matrix, inlierCount: final.indices.length, meanError: final.error / final.indices.length });
 }
@@ -76,25 +76,25 @@ function fit(matches: readonly MotionTrackingMatch[]): MotionTrackingHomography 
 	const source = coordinates(matches.map(match => match.source)); const target = coordinates(matches.map(match => match.target));
 	const normal = Array.from({ length: 8 }, () => Array<number>(9).fill(0));
 	const row = (coefficients: readonly number[], value: number, weight: number) => {
-		for (let i = 0; i < 8; i++) { for (let j = 0; j < 8; j++) normal[i]![j]! += coefficients[i]! * coefficients[j]! * weight; normal[i]![8]! += coefficients[i]! * value * weight; }
+		for (let i = 0; i < 8; i++) { for (let j = 0; j < 8; j++) normal[i][j] += coefficients[i] * coefficients[j] * weight; normal[i][8] += coefficients[i] * value * weight; }
 	};
 	matches.forEach((match, index) => {
-		const [x, y] = source.points[index]!; const [u, v] = target.points[index]!;
+		const [x, y] = source.points[index]; const [u, v] = target.points[index];
 		row([x, y, 1, 0, 0, 0, -u * x, -u * y], u, match.confidence);
 		row([0, 0, 0, x, y, 1, -v * x, -v * y], v, match.confidence);
 	});
 	const maximum = Math.max(...normal.flat().map(Math.abs));
 	for (let column = 0; column < 8; column++) {
-		let pivot = column; for (let row = column + 1; row < 8; row++) if (Math.abs(normal[row]![column]!) > Math.abs(normal[pivot]![column]!)) pivot = row;
-		if (Math.abs(normal[pivot]![column]!) <= maximum * 1e-12) throw new RangeError('Tracking homography is degenerate; use spatially separated features.');
-		[normal[pivot], normal[column]] = [normal[column]!, normal[pivot]!];
-		const scale = normal[column]![column]!; for (let index = column; index <= 8; index++) normal[column]![index]! /= scale;
-		for (let row = 0; row < 8; row++) if (row !== column) { const factor = normal[row]![column]!; for (let index = column; index <= 8; index++) normal[row]![index]! -= factor * normal[column]![index]!; }
+		let pivot = column; for (let row = column + 1; row < 8; row++) if (Math.abs(normal[row][column]) > Math.abs(normal[pivot][column])) pivot = row;
+		if (Math.abs(normal[pivot][column]) <= maximum * 1e-12) throw new RangeError('Tracking homography is degenerate; use spatially separated features.');
+		[normal[pivot], normal[column]] = [normal[column], normal[pivot]];
+		const scale = normal[column][column]; for (let index = column; index <= 8; index++) normal[column][index] /= scale;
+		for (let row = 0; row < 8; row++) if (row !== column) { const factor = normal[row][column]; for (let index = column; index <= 8; index++) normal[row][index] -= factor * normal[column][index]; }
 	}
-	const local = [...normal.map(row => row[8]!), 1];
+	const local = [...normal.map(row => row[8]), 1];
 	const result = multiply(target.inverse, multiply(local, source.matrix));
-	if (Math.abs(result[8]!) < 1e-14) throw new RangeError('Tracking homography has an unstable projective horizon.');
-	return Object.freeze(result.map(value => { const normalized = value / result[8]!; if (!Number.isFinite(normalized)) throw new RangeError('Tracking homography is nonfinite.'); return normalized === 0 ? 0 : normalized; })) as MotionTrackingHomography;
+	if (Math.abs(result[8]) < 1e-14) throw new RangeError('Tracking homography has an unstable projective horizon.');
+	return Object.freeze(result.map(value => { const normalized = value / result[8]; if (!Number.isFinite(normalized)) throw new RangeError('Tracking homography is nonfinite.'); return normalized === 0 ? 0 : normalized; })) as MotionTrackingHomography;
 }
 function coordinates(points: readonly MotionVector2[]) {
 	const x = points.reduce((sum, point) => sum + point[0], 0) / points.length; const y = points.reduce((sum, point) => sum + point[1], 0) / points.length;
@@ -104,7 +104,7 @@ function coordinates(points: readonly MotionVector2[]) {
 		matrix: [scale, 0, -x * scale, 0, scale, -y * scale, 0, 0, 1], inverse: [1 / scale, 0, x, 0, 1 / scale, y, 0, 0, 1] };
 }
 function multiply(left: readonly number[], right: readonly number[]): number[] {
-	return Array.from({ length: 9 }, (_, index) => { const row = Math.floor(index / 3); const column = index % 3; return left[row * 3]! * right[column]! + left[row * 3 + 1]! * right[column + 3]! + left[row * 3 + 2]! * right[column + 6]!; });
+	return Array.from({ length: 9 }, (_, index) => { const row = Math.floor(index / 3); const column = index % 3; return left[row * 3] * right[column] + left[row * 3 + 1] * right[column + 3] + left[row * 3 + 2] * right[column + 6]; });
 }
 function choose(count: number, selected: number): number { let result = 1; for (let index = 0; index < selected; index++) result = result * (count - index) / (index + 1); return Math.round(result); }
 function combination(count: number, ordinal: number): readonly number[] {

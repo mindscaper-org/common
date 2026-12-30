@@ -182,7 +182,7 @@ function loadStyle(path: string): Promise<void> {
 	const href = new URL(path, document.baseURI).href;
 	if ([...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')]
 		.some((link) => link.href === href)) return Promise.resolve();
-	return new Promise<void>((resolve, reject) => {
+	return new Promise((resolve, reject) => {
 		const link = document.createElement('link');
 		link.rel = 'stylesheet';
 		link.href = path;

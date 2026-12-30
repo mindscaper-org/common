@@ -35,12 +35,12 @@ export async function withTexturePixelFrameV1<Result>(value:unknown,consume:(fra
 					let weight3=0,sum3=0,weight5=0,sum5=0;
 					for(let row=0;row<5;row++)for(let column=0;column<5;column++){
 						const n=4*(Math.max(0,Math.min(height-1,y+row-2))*width+Math.max(0,Math.min(width-1,x+column-2)));
-						const alpha=original[n+3]!,luma=textureLumaByteV1(original[n]!,original[n+1]!,original[n+2]!);
-						const w5=alpha*TEXTURE_BINOMIAL5_V1[row]!*TEXTURE_BINOMIAL5_V1[column]!;weight5+=w5;sum5+=w5*luma;
+						const alpha=original[n+3],luma=textureLumaByteV1(original[n],original[n+1],original[n+2]);
+						const w5=alpha*TEXTURE_BINOMIAL5_V1[row]*TEXTURE_BINOMIAL5_V1[column];weight5+=w5;sum5+=w5*luma;
 						if(row>0&&row<4&&column>0&&column<4){const w3=alpha*(row===2?2:1)*(column===2?2:1);weight3+=w3;sum3+=w3*luma;}
 					}
-					const delta=textureAdjustmentV1(effect,textureLumaByteV1(original[offset]!,original[offset+1]!,original[offset+2]!),sum3,weight3,sum5,weight5);
-					for(let c=0;c<3;c++)pixels[offset+c]=clampNumber(original[offset+c]!+delta, 0, 255);
+					const delta=textureAdjustmentV1(effect,textureLumaByteV1(original[offset],original[offset+1],original[offset+2]),sum3,weight3,sum5,weight5);
+					for(let c=0;c<3;c++)pixels[offset+c]=clampNumber(original[offset+c]+delta, 0, 255);
 				}
 				processed+=4;if(processed>=256*1024){await new Promise<void>(resolve=>{setTimeout(resolve,0);});processed=0;check();}
 			}

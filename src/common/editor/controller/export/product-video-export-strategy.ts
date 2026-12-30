@@ -239,7 +239,7 @@ export function captureProductVideoExportActiveSourceIds(
 		|| descriptor.value.length > 4_096) {
 		throw new TypeError('Product video export plan activeSourceIds must be an own bounded array.');
 	}
-	const allowed = new Set<string>(['length']);
+	const allowed = new Set(['length']);
 	const result: string[] = [];
 	const seen = new Set<string>();
 	for (let index = 0; index < descriptor.value.length; index += 1) {

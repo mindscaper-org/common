@@ -102,7 +102,7 @@ export class PhotoLibraryDevelopSettingsWorkflowV1 {
 			const receipt = await this.#batch(context, port, input.auto.catalogId, input.auto.targets, { kind: 'paste', settings: packet }, input.label);
 			if (this.#current(context) && this.#auto === input.auto) {
 				if (receipt.completion !== 'finished' || receipt.outcomes.some(outcome => outcome.status !== 'applied' && outcome.status !== 'unchanged')) this.clearAutoSync();
-				else this.#auto = Object.freeze({ ...input.auto, targets: Object.freeze(input.auto.targets.map((before, index) => Object.freeze({ ...before, expectedRevision: receipt.outcomes[index]!.revision! }))) });
+				else this.#auto = Object.freeze({ ...input.auto, targets: Object.freeze(input.auto.targets.map((before, index) => Object.freeze({ ...before, expectedRevision: receipt.outcomes[index].revision! }))) });
 			} return receipt;
 		});
 	}

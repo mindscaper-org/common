@@ -6,7 +6,7 @@ import { isFiniteNumber, isNonBlankString } from '../foundation/scalar-admission
 
 type Generator = 'tone' | 'chirp' | 'noise' | 'silence' | 'dtmf';
 type Options = Readonly<Record<string, unknown>>;
-const GENERATORS = new Map<string, Generator>([
+const GENERATORS = new Map([
 	['Tone', 'tone'], ['Chirp', 'chirp'], ['Noise', 'noise'], ['Silence', 'silence'], ['DTMF Tones', 'dtmf'],
 ].map(([symbol, type]) => [`command://effects/apply/${encodeURIComponent(String(nativeEffectId(symbol)))}`, type as Generator]));
 const WAVEFORMS: Readonly<Record<string, string>> = { Sine: 'sine', Square: 'square', Sawtooth: 'sawtooth',
@@ -49,7 +49,7 @@ function frequency(params: Options, key: string, fallback: number) { return numb
 
 function enumSetting(value: unknown, values: Readonly<Record<string, string>>): string {
 	if (typeof value !== 'string' || !Object.hasOwn(values, value)) throw new RangeError('Audacity generator has an unknown setting.');
-	return values[value]!;
+	return values[value];
 }
 
 function numberSetting(params: Options, key: string, fallback: number, minimum: number, maximum: number): number {

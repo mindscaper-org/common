@@ -62,8 +62,8 @@ async function inspectLinks(file: Blob, desktop: boolean, signal?: AbortSignal) 
 		const header = new Uint8Array(await file.slice(offset, offset + MAXIMUM_HEADER_BYTES).arrayBuffer());
 		signal?.throwIfAborted();
 		if (header.length < 27 || String.fromCharCode(...header.subarray(0, 4)) !== 'OggS' || header[4]) throw new ChainedOpusAudioError();
-		const flags = header[5]!;
-		const laces = header.subarray(27, 27 + header[26]!);
+		const flags = header[5];
+		const laces = header.subarray(27, 27 + header[26]);
 		const end = offset + 27 + laces.length + laces.reduce((sum, length) => sum + length, 0);
 		if (flags & ~7 || laces.length !== header[26] || end > file.size) throw new ChainedOpusAudioError();
 		const page = new Uint8Array(await file.slice(offset, end).arrayBuffer());
@@ -118,13 +118,13 @@ function createOutputChunks(settings: StreamedAudioImportStreamOptions, signal: 
 	}
 	return {
 		async append(channels: Float32Array[]): Promise<void> {
-			const frames = channels[0]!.length;
+			const frames = channels[0].length;
 			if (!used && frames === chunkFrames) return emit(channels);
 			for (let offset = 0; offset < frames;) {
 				chunk ??= Array.from({ length: channelCount }, () => new Float32Array(chunkFrames));
 				const framesToCopy = Math.min(frames - offset, chunkFrames - used);
 				for (let channel = 0; channel < channelCount; channel++) {
-					chunk[channel]!.set(channels[channel]!.subarray(offset, offset + framesToCopy), used);
+					chunk[channel].set(channels[channel].subarray(offset, offset + framesToCopy), used);
 				}
 				offset += framesToCopy;
 				used += framesToCopy;

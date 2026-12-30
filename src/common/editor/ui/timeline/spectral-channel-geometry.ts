@@ -10,5 +10,5 @@ export function spectralChannelBands(height: number, channelCount: number, ratio
 /** A stroke keeps the channel where it began when it crosses the divider. */
 export function spectralChannelAtY(y: number, height: number, channelCount: number, ratio: number): AudioEditorStereoChannelGeometry {
 	const bands = spectralChannelBands(height, channelCount, ratio);
-	return bands.find(band => y < band.top + band.height) ?? bands[bands.length - 1]!;
+	return bands.find(band => y < band.top + band.height) ?? bands[bands.length - 1];
 }

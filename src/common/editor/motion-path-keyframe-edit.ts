@@ -13,8 +13,8 @@ export function moveMotionPathKeys(property: MotionPathProperty, position: (valu
 	const keyframes = property.keyframes.map((key) => ({ ...key, position: position(key.position) }));
 	return { ...property, keyframes, segments: property.segments.map((shape, index) => {
 		if (typeof shape === 'string') return shape;
-		const from = property.keyframes[index]!.position, to = property.keyframes[index + 1]!.position;
-		const nextFrom = keyframes[index]!.position, nextTo = keyframes[index + 1]!.position;
+		const from = property.keyframes[index].position, to = property.keyframes[index + 1].position;
+		const nextFrom = keyframes[index].position, nextTo = keyframes[index + 1].position;
 		const move = (at: Rational) => addRationals(nextFrom, multiplyRationals(divideRationals(subtractRationals(at, from), subtractRationals(to, from)), subtractRationals(nextTo, nextFrom)));
 		return { ...shape, control1: { ...shape.control1, position: move(shape.control1.position) }, control2: { ...shape.control2, position: move(shape.control2.position) } };
 	}) };
@@ -26,7 +26,7 @@ export function setMotionPathKey(property: MotionPathProperty, key: Readonly<{ p
 	const after = property.keyframes.findIndex(({ position }) => compareRationals(position, key.position) > 0);
 	if (after === 0) return { ...property, keyframes: [key, ...property.keyframes], segments: ['linear', ...property.segments] };
 	if (after === -1) return { ...property, keyframes: [...property.keyframes, key], segments: [...property.segments, 'linear'] };
-	const shape = property.segments[after - 1]!; const start = property.keyframes[after - 1]!, end = property.keyframes[after]!;
+	const shape = property.segments[after - 1]; const start = property.keyframes[after - 1], end = property.keyframes[after];
 	const curve = compileInterpolationCurve({ anchors: [{ position: start.position, value: 0 }, { position: end.position, value: 1 }], segments: [typeof shape === 'string' ? { kind: shape } : shape] });
 	const amount = evaluateInterpolationCurveAtExactPosition(curve, key.position); const split = setMotionCurveKey(curve, { position: key.position, value: amount });
 	const normalize = (part: InterpolationShape, begin: number, finish: number): MotionPathProperty['segments'][number] => {
@@ -38,7 +38,7 @@ export function setMotionPathKey(property: MotionPathProperty, key: Readonly<{ p
 		return { ...part, control1: { ...part.control1, value: (part.control1.value - begin) / (finish - begin) }, control2: { ...part.control2, value: (part.control2.value - begin) / (finish - begin) } };
 	};
 	return { ...property, keyframes: [...property.keyframes.slice(0, after), key, ...property.keyframes.slice(after)],
-		segments: [...property.segments.slice(0, after - 1), normalize(split.segments[0]!, 0, amount), normalize(split.segments[1]!, amount, 1), ...property.segments.slice(after)] };
+		segments: [...property.segments.slice(0, after - 1), normalize(split.segments[0], 0, amount), normalize(split.segments[1], amount, 1), ...property.segments.slice(after)] };
 }
 export function mergeMotionPathKeys(target: MotionPathProperty, source: MotionPathProperty): MotionPathProperty {
 	const sourceFirst = source.keyframes[0], sourceLast = source.keyframes.at(-1);
@@ -54,7 +54,7 @@ export function mergeMotionPathKeys(target: MotionPathProperty, source: MotionPa
 	let merged = target; for (const key of source.keyframes) merged = setMotionPathKey(merged, key);
 	const sourceIndexes = new Map(source.keyframes.map((key, index) => [motionKeyPositionId(key.position), index]));
 	return { ...merged, segments: merged.segments.map((shape, index) => {
-		const start = sourceIndexes.get(motionKeyPositionId(merged.keyframes[index]!.position));
-		return start !== undefined && start < source.segments.length && compareRationals(source.keyframes[start + 1]!.position, merged.keyframes[index + 1]!.position) === 0 ? source.segments[start]! : shape;
+		const start = sourceIndexes.get(motionKeyPositionId(merged.keyframes[index].position));
+		return start !== undefined && start < source.segments.length && compareRationals(source.keyframes[start + 1].position, merged.keyframes[index + 1].position) === 0 ? source.segments[start] : shape;
 	}) };
 }

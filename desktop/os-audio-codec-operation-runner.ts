@@ -146,7 +146,7 @@ function encodeBitrateKbps(request: ReviewedAudioCodecRequest): number | null {
 }
 
 const SHA256 = /^[a-f0-9]{64}$/u;
-const TARGETS = new Set<string>(['mac-arm64', 'win-x64', 'win-arm64']);
+const TARGETS = new Set(['mac-arm64', 'win-x64', 'win-arm64']);
 const DEFAULT_DURATION_MS = 30_000;
 const MAXIMUM_DURATION_MS = 5 * 60_000;
 const DEFAULT_KILL_WAIT_MS = 1_000;

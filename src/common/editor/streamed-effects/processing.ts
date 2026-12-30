@@ -66,7 +66,7 @@ export async function runStreamedSelectionProcessing(request: StreamedProcessing
 	let written = 0, lastYield = performance.now();
 	for await (const channels of packetizeEffectPcm(stream(), frameCount)) {
 		ports.assertCurrent(); assertAudacityEffectOutput(channels);
-		written += channels[0]!.length; if (written > frameCount) throw new RangeError('Streamed output exceeds the selection.');
+		written += channels[0].length; if (written > frameCount) throw new RangeError('Streamed output exceeds the selection.');
 		await ports.write(channels); ports.assertCurrent();
 		if (ports.yieldToMainThread !== false && performance.now() - lastYield >= 8) { await new Promise<void>(resolve => setTimeout(resolve, 0)); ports.assertCurrent(); lastYield = performance.now(); }
 	}
@@ -84,8 +84,8 @@ export async function runStreamedSelectionProcessing(request: StreamedProcessing
 		const latency = processor.latencyFrames ?? 0;
 		let seen = 0;
 		try {
-			for await (const channels of input) { ports.assertCurrent(); const control = type === 'audacity-auto-duck' ? [...await ports.readControl!(seen, seen + channels[0]!.length)] : undefined;
-				if (control) { assertAudacityEffectOutput(control); if (control.some(channel => channel.length !== channels[0]!.length)) throw new RangeError('Invalid detector PCM.'); }
+			for await (const channels of input) { ports.assertCurrent(); const control = type === 'audacity-auto-duck' ? [...await ports.readControl!(seen, seen + channels[0].length)] : undefined;
+				if (control) { assertAudacityEffectOutput(control); if (control.some(channel => channel.length !== channels[0].length)) throw new RangeError('Invalid detector PCM.'); }
 				const result = block(channels, control); if (result) yield result; }
 			processor.finish?.();
 			let silence: Float32Array[] | undefined;
@@ -96,7 +96,7 @@ export async function runStreamedSelectionProcessing(request: StreamedProcessing
 			}
 		} finally { processor.dispose?.(); }
 		function block(channels: Float32Array[], control?: Float32Array[]): Float32Array[] | null {
-			const frames = channels[0]!.length, output = channels.map(() => new Float32Array(frames));
+			const frames = channels[0].length, output = channels.map(() => new Float32Array(frames));
 			processor.process(channels, output, control);
 			const start = Math.max(0, latency - seen), end = Math.min(frames, frameCount + latency - seen); seen += frames;
 			return start === 0 && end === frames ? output : end > start ? output.map(channel => channel.subarray(start, end)) : null;

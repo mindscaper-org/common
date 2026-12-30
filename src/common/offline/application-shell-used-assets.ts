@@ -76,7 +76,7 @@ export async function replayUsedApplicationAssets(options: UsedResourceReplayOpt
 		}
 		collect(); // Includes pre-control work that completed while the exact owner was acquired.
 		for (let index = 0; index < urls.length; index += 1) {
-			const url = urls[index]!;
+			const url = urls[index];
 			abort.signal.throwIfAborted();
 			if (!owned()) throw new Error(`${label} replay controller changed.`);
 			// The own worker verifies the build descriptor/body and awaits its cache write.

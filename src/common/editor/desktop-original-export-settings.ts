@@ -178,8 +178,8 @@ function matchesEncodedContainer(format: string, bytes: Uint8Array): boolean {
 	if (format === 'mp3' || format === 'mp2') {
 		const offset = id3Offset(bytes);
 		if (offset === null || offset + 4 > bytes.byteLength || bytes[offset] !== 0xff
-			|| (bytes[offset + 1]! & 0xe0) !== 0xe0) return false;
-		const layer = (bytes[offset + 1]! >>> 1) & 3;
+			|| (bytes[offset + 1] & 0xe0) !== 0xe0) return false;
+		const layer = (bytes[offset + 1] >>> 1) & 3;
 		return layer === (format === 'mp3' ? 1 : 2) && inspectEncodedAudioSampleRate(bytes) !== null;
 	}
 	return false;
@@ -188,13 +188,13 @@ function matchesEncodedContainer(format: string, bytes: Uint8Array): boolean {
 /** Auxiliary BOS streams do not identify the imported programme's codec. */
 function oggAudioFormat(bytes: Uint8Array): 'opus' | 'ogg-vorbis' | null {
 	for (let offset = 0; offset + 27 <= bytes.length;) {
-		if (ascii(bytes, offset, 4) !== 'OggS' || bytes[offset + 4] !== 0 || (bytes[offset + 5]! & 3) !== 2) return null;
-		const segments = bytes[offset + 26]!;
+		if (ascii(bytes, offset, 4) !== 'OggS' || bytes[offset + 4] !== 0 || (bytes[offset + 5] & 3) !== 2) return null;
+		const segments = bytes[offset + 26];
 		const body = offset + 27 + segments;
 		if (body > bytes.length) return null;
 		let size = 0, packet = 0, complete = false;
 		for (let index = 0; index < segments; index++) {
-			const length = bytes[offset + 27 + index]!;
+			const length = bytes[offset + 27 + index];
 			size += length;
 			if (!complete) { packet += length; complete = length < 255; }
 		}
@@ -226,7 +226,7 @@ function hasAacSampleEntry(bytes: Uint8Array): boolean {
 				if (bytes[descriptor] !== 4) continue;
 				let payload = descriptor + 1;
 				for (let lengthByte = 0; lengthByte < 4 && payload < end; lengthByte += 1) {
-					if ((bytes[payload++]! & 0x80) === 0) return bytes[payload] === 0x40;
+					if ((bytes[payload++] & 0x80) === 0) return bytes[payload] === 0x40;
 				}
 			}
 		}
@@ -237,13 +237,13 @@ function hasAacSampleEntry(bytes: Uint8Array): boolean {
 function flacOffset(bytes: Uint8Array): number | null {
 	const offset = id3Offset(bytes);
 	return offset !== null && ascii(bytes, offset, 4) === 'fLaC' && bytes.byteLength >= offset + 42
-		&& (bytes[offset + 4]! & 0x7f) === 0 ? offset : null;
+		&& (bytes[offset + 4] & 0x7f) === 0 ? offset : null;
 }
 
 function flacBitDepth(bytes: Uint8Array): number | null {
 	const offset = flacOffset(bytes);
 	if (offset === null) return null;
-	return ((bytes[offset + 20]! & 1) << 4 | bytes[offset + 21]! >>> 4) + 1;
+	return ((bytes[offset + 20] & 1) << 4 | bytes[offset + 21] >>> 4) + 1;
 }
 
 function id3Offset(bytes: Uint8Array): number | null {
@@ -251,11 +251,11 @@ function id3Offset(bytes: Uint8Array): number | null {
 	if (bytes.byteLength < 10) return null;
 	let size = 0;
 	for (let index = 6; index < 10; index += 1) {
-		const byte = bytes[index]!;
+		const byte = bytes[index];
 		if (byte & 0x80) return null;
 		size = size * 128 + byte;
 	}
-	return 10 + size + (bytes[5]! & 0x10 ? 10 : 0);
+	return 10 + size + (bytes[5] & 0x10 ? 10 : 0);
 }
 
 function ascii(bytes: Uint8Array, offset: number, count: number): string {

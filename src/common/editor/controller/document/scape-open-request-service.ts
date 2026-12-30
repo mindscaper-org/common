@@ -154,7 +154,7 @@ function throwIfAborted(signal: AbortSignal): void {
 
 function awaitWithSignal<Value>(value: PromiseLike<Value> | Value, signal: AbortSignal): Promise<Value> {
 	if (signal.aborted) return Promise.reject(signal.reason);
-	return new Promise<Value>((resolve, reject) => {
+	return new Promise((resolve, reject) => {
 		let settled = false;
 		const finish = (action: (result: Value | unknown) => void, result: Value | unknown) => {
 			if (settled) return;

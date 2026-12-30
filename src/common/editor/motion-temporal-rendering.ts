@@ -32,15 +32,15 @@ export async function renderMotionTemporalSamples(options: Omit<Parameters<typeo
 			consumed.push(qualified);
 		}
 		const weight = sample.weight.num / sample.weight.den;
-		for (let index = 0; index < length; index++) { if (index % 65536 === 0) options.signal?.throwIfAborted(); sum[index] = sum[index]! + rendered.pixels[index]! * weight; }
+		for (let index = 0; index < length; index++) { if (index % 65536 === 0) options.signal?.throwIfAborted(); sum[index] = sum[index] + rendered.pixels[index] * weight; }
 	} });
 	if (!sum) { if (!single) throw new Error('Temporal renderer omitted its sample.'); return single; }
 	const surface = createMotionSurface(plan.width, plan.height);
 	for (let index = 0; index < length; index += 4) {
 		if (index % 65536 === 0) options.signal?.throwIfAborted();
 		// Equal positive weights mathematically keep SDR channels in [0,alpha]; remove only floating-point boundary noise.
-		const alpha = clampNumber(sum[index + 3]!, 0, 1); surface.pixels[index + 3] = alpha;
-		for (let channel = 0; channel < 3; channel++) surface.pixels[index + channel] = Math.min(alpha, Math.max(0, sum[index + channel]!));
+		const alpha = clampNumber(sum[index + 3], 0, 1); surface.pixels[index + 3] = alpha;
+		for (let channel = 0; channel < 3; channel++) surface.pixels[index + channel] = Math.min(alpha, Math.max(0, sum[index + channel]));
 	}
 	validateMotionSurface(surface); return Object.freeze({ ...surface, consumedOperationIds: Object.freeze(consumed) });
 }

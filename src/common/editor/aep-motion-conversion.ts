@@ -115,7 +115,7 @@ export function convertNativeAep(document: NativeAepDocument, options: NativeAep
 			background: [0, 0, 0, 0], color: { workingSpace: 'linear-rec709-d65', outputSpace: 'srgb', alphaMode: 'premultiplied' }, layers: materializeAepMattes(layers, scope, context), audio: [],
 			...(!!comp.workArea && { workArea: { startFrame: motionAeBoundedClock(comp.workArea[0]).value, endFrame: motionAeBoundedClock(comp.workArea[1]).value } }) } satisfies MotionComposition;
 	});
-	const primary = options.primaryCompositionId ?? document.compositions[0]!.id;
+	const primary = options.primaryCompositionId ?? document.compositions[0].id;
 	if (!ids.has(primary)) throw new TypeError('Choose a composition present in this AEP.');
 	return normalizeMotionscaperProject({ schemaFamily: 'motionscaper', schemaVersion: 1, id: options.projectId, title: aepCanonicalLabel(options.title, 'After Effects project'), revision: 0,
 		sampleRate: 48000, primaryCompositionId: ids.get(primary), assets: [options.source, ...options.media.map(binding => binding.asset), ...(options.fonts ?? []).map(binding => binding.asset)], compositions,

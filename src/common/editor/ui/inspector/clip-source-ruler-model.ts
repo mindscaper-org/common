@@ -76,14 +76,14 @@ function signatureSections(origin: Rational, map: SignatureMap): readonly Signat
 	});
 	let active = 0;
 	for (let index = 1; index < events.length; index += 1) {
-		if (compareRationals(events[index]!.beat, 0) > 0) break;
+		if (compareRationals(events[index].beat, 0) > 0) break;
 		active = index;
 	}
 	const sections: SignatureSection[] = [];
 	let at: Rational = { num: 0, den: 1 };
 	let bar = 0;
 	for (let index = active; index < events.length; index += 1) {
-		const measure = events[index]!.measure;
+		const measure = events[index].measure;
 		const next = events[index + 1]?.beat;
 		sections.push({ origin: at, bar, measure, lower: numberOf(at), upper: next ? numberOf(next) : Number.POSITIVE_INFINITY });
 		if (!next) break;
@@ -93,8 +93,8 @@ function signatureSections(origin: Rational, map: SignatureMap): readonly Signat
 	at = { num: 0, den: 1 };
 	bar = 0;
 	for (let index = active; index >= 0; index -= 1) {
-		const measure = events[index]!.measure;
-		const previous = index > 0 ? events[index]!.beat : null;
+		const measure = events[index].measure;
+		const previous = index > 0 ? events[index].beat : null;
 		sections.push({ origin: at, bar, measure, lower: previous ? numberOf(previous) : Number.NEGATIVE_INFINITY, upper: numberOf(at) });
 		if (!previous) break;
 		bar -= ceiling(divideRationals(subtractRationals(at, previous), measure));

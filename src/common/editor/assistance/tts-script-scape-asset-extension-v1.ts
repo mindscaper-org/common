@@ -133,7 +133,7 @@ async function stageImportAssets(request: Readonly<ScapeProjectAssetExtensionImp
 			currentById.get(original.id), sourceMaps.get(original.id)!));
 		const targetIds = new Set(currentAssets.map(({ sourceId }) => sourceId));
 		if (targetIds.size !== 1) throw new Error('Shared TTS script bytes acquired conflicting sources.');
-		const material = reboundMaterial(script, archiveBytes, currentAssets, currentAssets[0]!.sourceId);
+		const material = reboundMaterial(script, archiveBytes, currentAssets, currentAssets[0].sourceId);
 		await stageBody(material, request);
 		for (const asset of currentAssets) nextById.set(asset.id, createTtsReference({
 			...asset, body: material.reference,
@@ -190,14 +190,14 @@ function plannedAuthority(asset: PlannedScapeExportAsset): Readonly<BodyGroup> {
 		.filter((value): value is AssistanceTtsScriptAssetReferenceV1 => value.kind === 'tts-script-v1');
 	const groups = bodyGroups(references);
 	if (groups.length !== 1) throw new Error('A planned TTS script lost its body authority.');
-	const expected = exportAsset(groups[0]!);
+	const expected = exportAsset(groups[0]);
 	if (asset.sourceId !== expected.sourceId || asset.storageKey !== expected.storageKey
 		|| asset.kind !== expected.kind || asset.entry !== expected.entry
 		|| asset.encoding !== expected.encoding || asset.mimeType !== expected.mimeType
 		|| asset.size !== expected.size || asset.expectedSha256 !== expected.expectedSha256) {
 		throw new Error('A planned TTS script conflicts with its project authority.');
 	}
-	return groups[0]!;
+	return groups[0];
 }
 
 function assertDescriptor(value: ScapeAssetDescriptor | undefined,

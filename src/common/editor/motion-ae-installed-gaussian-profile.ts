@@ -35,7 +35,7 @@ function selectedPaths(sample: MotionAeGaussianSample): readonly (readonly strin
 	const selected = (sample as Sample).selectedProperties, paths: string[][] = [];
 	if (selected.length !== 2) throw new Error('Select exactly the Blurriness and Effect Opacity properties.');
 	for (let index = 0; index < selected.length; index++) {
-		let item: SelectedProperty | null = selected[index]!; const path: string[] = [];
+		let item: SelectedProperty | null = selected[index]; const path: string[] = [];
 		while (item && item.matchName !== 'ADBE Gaussian Blur 2') { if (path.length >= 4) throw new Error('Selected Gaussian control path exceeds its budget.'); path.unshift(item.matchName); item = item.parentProperty; }
 		if (!item || item.propertyIndex !== 1 || item.parentProperty?.matchName !== 'ADBE Effect Parade') throw new Error('Selected control is outside the sole reviewed Gaussian effect.');
 		paths.push(path);

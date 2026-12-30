@@ -87,7 +87,7 @@ function wipe(bytes: Uint8Array<ArrayBuffer>, length = bytes.byteLength): void {
 }
 function same(a: Uint8Array, b: Uint8Array): boolean {
 	let difference = a.length ^ b.length;
-	for (let index = 0; index < a.length; index++) difference |= a[index]! ^ b[index]!;
+	for (let index = 0; index < a.length; index++) difference |= a[index] ^ b[index];
 	return difference === 0;
 }
 

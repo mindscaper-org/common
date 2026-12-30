@@ -106,7 +106,7 @@ function uniqueTargetSequence(project: DataRecord, trackId: string): DataRecord 
 		.filter((sequence) => Array.isArray(sequence.trackIds) && sequence.trackIds.includes(trackId));
 	if (matches.length === 0) throw new ReferenceError(`Track ${trackId} does not belong to a sequence.`);
 	if (matches.length > 1) throw new RangeError(`Track ${trackId} belongs to multiple sequences.`);
-	return matches[0]!;
+	return matches[0];
 }
 
 function record(value: unknown, name: string): DataRecord {

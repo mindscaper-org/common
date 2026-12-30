@@ -54,7 +54,7 @@ export function captureMotionAeGaussianCalibration(sample: MotionAeGaussianSampl
 	if (controls.kind !== 'group' || selected.length !== 2) throw new Error('Select only Blurriness and Effect Opacity in the owned Gaussian sample.');
 	let blurrinessPath: readonly string[] | null = null, effectOpacityPath: readonly string[] | null = null;
 	for (let index = 0; index < selected.length; index++) {
-		const path = selected[index]!, value = motionAeGaussianControl(controls, path);
+		const path = selected[index], value = motionAeGaussianControl(controls, path);
 		if (value.value === 0 && !blurrinessPath) blurrinessPath = path;
 		else if (value.value === 100 && !effectOpacityPath) effectOpacityPath = path;
 		else throw new Error('Selected Gaussian controls must be Blurriness 0 and Effect Opacity 100.');

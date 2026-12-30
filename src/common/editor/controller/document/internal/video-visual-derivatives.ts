@@ -37,7 +37,7 @@ export function createVideoVisualDerivativePublisher(
 			let first = 0, last = thumbnails.length;
 			while (first < last) {
 				const middle = (first + last) >>> 1;
-				if (thumbnails[middle]!.timestampSeconds < timestamp) first = middle + 1;
+				if (thumbnails[middle].timestampSeconds < timestamp) first = middle + 1;
 				else last = middle;
 			}
 			const existing = thumbnails[first];

@@ -123,7 +123,7 @@ export function takeCycleRoutedOwningSequence(
 	const owners = project.sequences.filter((sequence) => Array.isArray(sequence.trackIds)
 		&& sequence.trackIds.includes(trackId));
 	if (owners.length !== 1) throw new Error(`Take cycle track ${trackId} must belong to exactly one sequence.`);
-	return stableTakeCycleRoutedId(owners[0]!.id, 'take cycle routed sequence ID');
+	return stableTakeCycleRoutedId(owners[0].id, 'take cycle routed sequence ID');
 }
 
 /** Reuse an exact group; a distinct group may only be created in an unoccupied extent. */

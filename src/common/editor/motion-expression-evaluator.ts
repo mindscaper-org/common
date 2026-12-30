@@ -29,7 +29,7 @@ export function evaluateMotionExpression(program: MotionExpressionProgram, conte
 			case 'literal': result = node.value; break;
 			case 'variable': result = node.name === 'pi' ? Math.PI : node.name === 'e' ? Math.E : context[node.name]; break;
 			case 'vector': result = node.elements.map((item) => number(evaluate(item), item)); break;
-			case 'index': { const target = vector(evaluate(node.target), node); const index = number(evaluate(node.index), node); if (!Number.isInteger(index) || index < 0 || index >= target.length) throw new MotionExpressionError('type', 'Expression vector channel is outside its dimensions.', node); result = target[index]!; break; }
+			case 'index': { const target = vector(evaluate(node.target), node); const index = number(evaluate(node.index), node); if (!Number.isInteger(index) || index < 0 || index >= target.length) throw new MotionExpressionError('type', 'Expression vector channel is outside its dimensions.', node); result = target[index]; break; }
 			case 'unary': { const value = evaluate(node.operand); result = node.operator === '!' ? !truth(value, node) : map(value, (channel) => node.operator === '-' ? -channel : channel, node); break; }
 			case 'conditional': result = evaluate(truth(evaluate(node.condition), node.condition) ? node.consequent : node.alternate); break;
 			case 'binary': { const left = evaluate(node.left); result = node.operator === '&&' ? truth(left, node.left) ? evaluate(node.right) : left : node.operator === '||' ? truth(left, node.left) ? left : evaluate(node.right) : binary(node.operator, left, evaluate(node.right), node); break; }

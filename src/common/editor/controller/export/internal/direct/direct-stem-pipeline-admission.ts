@@ -23,10 +23,10 @@ export function admitDirectStemPipeline(planValue: unknown, sourceValue: unknown
 	if (!numbers.every((value) => typeof value === 'number' && isSafeIntegerInRange(value, 0))) return null;
 	const [frames, tail, channels, sourceRate, outputPcm, live, peak, outputLimit, totalLimit] = numbers as number[];
 	if (!frames || !channels || !sourceRate || !outputPcm || !outputLimit || !totalLimit || outputPcm > outputLimit) return null;
-	if (plan.outputFrames !== frames + tail! || typeof plan.channelCount !== 'number' || outputPcm !== plan.outputFrames * plan.channelCount * 4) return null;
-	const retryPcmBytes = (frames + tail!) * channels * Float32Array.BYTES_PER_ELEMENT;
+	if (plan.outputFrames !== frames + tail || typeof plan.channelCount !== 'number' || outputPcm !== plan.outputFrames * plan.channelCount * 4) return null;
+	const retryPcmBytes = (frames + tail) * channels * Float32Array.BYTES_PER_ELEMENT;
 	// Output mapping/resampling, cropped/context PCM and buffered encoding can coexist. No second source/render graph is admitted.
-	const heapBytes = live! + Math.max(peak!, retryPcmBytes * 2) + outputPcm * 2 + contract.entryByteLength * 2 + ENCODING_SCRATCH_RESERVE_BYTES;
+	const heapBytes = live + Math.max(peak, retryPcmBytes * 2) + outputPcm * 2 + contract.entryByteLength * 2 + ENCODING_SCRATCH_RESERVE_BYTES;
 	// Destination and origin scratch may share a volume; the capacity port does not subtract a pending archive reservation.
 	const temporaryBytes = contract.archiveByteLength + contract.entryByteLength * 2 + retryPcmBytes;
 	if (![retryPcmBytes, heapBytes, temporaryBytes].every(Number.isSafeInteger) || heapBytes > totalLimit) return null;

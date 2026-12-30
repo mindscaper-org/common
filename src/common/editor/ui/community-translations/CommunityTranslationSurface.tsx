@@ -105,7 +105,7 @@ export default function CommunityTranslationSurface({ port, initialLocale, copy:
 			setPicking(false);
 			const target = matches.find(({ isTarget }) => isTarget);
 			if (target) chooseCandidate(target);
-			else if (matches.length === 1) chooseCandidate(matches[0]!);
+			else if (matches.length === 1) chooseCandidate(matches[0]);
 			else if (!matches.length) setMessage({ key: 'noMatch' });
 			searchRef.current?.focus({ preventScroll: true });
 		};

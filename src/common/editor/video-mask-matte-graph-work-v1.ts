@@ -71,18 +71,18 @@ function* evaluateNode(node: VideoMaskMatteNodeV1, graph: VideoMaskMatteGraphV1,
 					// Authenticated V1 brushes retain the native CPU/GPU corner-nearest grid.
 					const sx = Math.min(brush.reference.width - 1, Math.floor(x * brush.reference.width / width));
 					const sy = Math.min(brush.reference.height - 1, Math.floor(y * brush.reference.height / height));
-					output[index] = brush.alpha[sy * brush.reference.width + sx]!; continue;
+					output[index] = brush.alpha[sy * brush.reference.width + sx]; continue;
 				}
 				const source = frame!, sourceX = Math.min(source.width - 1, Math.floor((x + 0.5) * source.width / width)), sourceY = Math.min(source.height - 1, Math.floor((y + 0.5) * source.height / height));
 				const offset = (sourceY * source.width + sourceX) * 4;
-				output[index] = node.kind === 'alpha' || node.channel === 'alpha' ? source.pixels[offset + 3]!
-					: node.channel === 'red' ? source.pixels[offset]! : node.channel === 'green' ? source.pixels[offset + 1]!
-						: node.channel === 'blue' ? source.pixels[offset + 2]! : Math.round(source.pixels[offset]! * 0.2126 + source.pixels[offset + 1]! * 0.7152 + source.pixels[offset + 2]! * 0.0722);
-			} else if (node.kind === 'invert') output[index] = 255 - operands[0]![index]!;
+				output[index] = node.kind === 'alpha' || node.channel === 'alpha' ? source.pixels[offset + 3]
+					: node.channel === 'red' ? source.pixels[offset] : node.channel === 'green' ? source.pixels[offset + 1]
+						: node.channel === 'blue' ? source.pixels[offset + 2] : Math.round(source.pixels[offset] * 0.2126 + source.pixels[offset + 1] * 0.7152 + source.pixels[offset + 2] * 0.0722);
+			} else if (node.kind === 'invert') output[index] = 255 - operands[0][index];
 			else {
-				let value = operands[0]![index]!;
+				let value = operands[0][index];
 				for (let operand = 1; operand < operands.length; operand++) {
-					const next = operands[operand]![index]!;
+					const next = operands[operand][index];
 					if (node.operation === 'union') value = Math.max(value, next);
 					else if (node.operation === 'intersect') value = Math.min(value, next);
 					else if (node.operation === 'subtract') value = Math.min(value, 255 - next); else value = Math.abs(value - next);
@@ -123,14 +123,14 @@ function* feather(source: Plane, width: number, height: number, radiusValue: num
 	const horizontal = new Float64Array(source.length);
 	try {
 		for (let y = 0; y < height; y++) {
-			let sum = 0; for (let x = -radius; x <= radius; x++) sum += source[y * width + clamp(x, width)]!;
-			for (let x = 0; x < width; x++) { horizontal[y * width + x] = sum / (radius * 2 + 1); sum += source[y * width + clamp(x + radius + 1, width)]! - source[y * width + clamp(x - radius, width)]!; }
+			let sum = 0; for (let x = -radius; x <= radius; x++) sum += source[y * width + clamp(x, width)];
+			for (let x = 0; x < width; x++) { horizontal[y * width + x] = sum / (radius * 2 + 1); sum += source[y * width + clamp(x + radius + 1, width)] - source[y * width + clamp(x - radius, width)]; }
 			if ((y + 1) * width >= CHUNK_PIXELS && (y + 1) % Math.max(1, Math.floor(CHUNK_PIXELS / width)) === 0) yield;
 		}
 		const output = allocate(source.length);
 		for (let x = 0; x < width; x++) {
-			let sum = 0; for (let y = -radius; y <= radius; y++) sum += horizontal[clamp(y, height) * width + x]!;
-			for (let y = 0; y < height; y++) { output[y * width + x] = Math.round(sum / (radius * 2 + 1)); sum += horizontal[clamp(y + radius + 1, height) * width + x]! - horizontal[clamp(y - radius, height) * width + x]!; }
+			let sum = 0; for (let y = -radius; y <= radius; y++) sum += horizontal[clamp(y, height) * width + x];
+			for (let y = 0; y < height; y++) { output[y * width + x] = Math.round(sum / (radius * 2 + 1)); sum += horizontal[clamp(y + radius + 1, height) * width + x] - horizontal[clamp(y - radius, height) * width + x]; }
 			if ((x + 1) * height >= CHUNK_PIXELS && (x + 1) % Math.max(1, Math.floor(CHUNK_PIXELS / height)) === 0) yield;
 		}
 		return output;

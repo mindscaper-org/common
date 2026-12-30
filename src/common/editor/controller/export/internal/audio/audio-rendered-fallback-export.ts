@@ -291,9 +291,9 @@ export function audioRenderedFallbackRenderSources(
 			prepareTimePitchCaches: false,
 		});
 	}
-	const sourceMap = new Map<string, unknown>(runtime.sourceBuffers);
+	const sourceMap = new Map(runtime.sourceBuffers);
 	sourceMap.delete(metadata.sourceId);
-	const chunkSources = new Map<string, unknown>(runtime.sourceChunkProviders);
+	const chunkSources = new Map(runtime.sourceChunkProviders);
 	chunkSources.set(metadata.sourceId, provider);
 	return Object.freeze({ sourceMap, chunkSources, prepareTimePitchCaches: true });
 }

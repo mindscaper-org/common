@@ -41,7 +41,7 @@ export function createClipTransformReaders(project: ClipTransformProject, timeli
 	const owners = tracks ? immutableOwners(tracks.array) : null;
 	const positions = new Map<string, number>(), ownerPositions = new Map<string, number>();
 	if (owners) for (let index = 0; index < timeline.length; index++) {
-		const track = timeline[index]!;
+		const track = timeline[index];
 		if (!positions.has(track.id)) positions.set(track.id, index);
 		for (const id of track.clipIds ?? []) if (!ownerPositions.has(id)) ownerPositions.set(id, index);
 	}

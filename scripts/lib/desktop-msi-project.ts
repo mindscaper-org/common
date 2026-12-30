@@ -12,7 +12,7 @@ export function msiPackageVersion(value: string): string {
 	if (version?.kind !== 'calendar') throw new TypeError('MSI requires a named calendar release.');
 	const day = (Date.UTC(version.year, version.month, version.day) - Date.UTC(2000, 0, 1)) / 86_400_000;
 	if (!Number.isInteger(day) || day < 0 || day > 65_535) throw new RangeError('The MSI release date is outside the supported range.');
-	const revision = calendarPackageVersion(value).split('.')[2]!;
+	const revision = calendarPackageVersion(value).split('.')[2];
 	return `${Math.floor(day / 256)}.${day % 256}.${revision}`;
 }
 
@@ -68,7 +68,7 @@ export async function stageLongMsiSources(source: string, projectPath: string, a
 	const aliases = new Map<string, string>();
 	let directory: string | undefined;
 	for (const match of source.matchAll(declaration)) {
-		const relative = match[2]!;
+		const relative = match[2];
 		if (aliases.has(relative)) continue;
 		const parts = unescapeXml(relative).split(/[\\/]/u);
 		if (parts.some(part => part === '' || part === '.' || part === '..' || part.includes(':'))) {
@@ -93,15 +93,15 @@ const XML_ENTITIES: Readonly<Record<string, string>> = {
 };
 const XML_CHARACTERS = Object.fromEntries(Object.entries(XML_ENTITIES).map(([character, name]) => [name, character]));
 function unescapeXml(value: string): string {
-	return value.replace(/&(amp|lt|gt|quot|apos);/gu, (_entity: string, name: string) => XML_CHARACTERS[name]!);
+	return value.replace(/&(amp|lt|gt|quot|apos);/gu, (_entity: string, name: string) => XML_CHARACTERS[name]);
 }
 
 // Match electron-builder's existing NSIS product identity, without changing its namespace.
 function nsisUninstallKey(appId: string): string {
 	const namespace = Buffer.from('50e065bc313411e69bab38c9862bdaf3', 'hex');
 	const bytes = createHash('sha1').update(namespace).update(appId).digest().subarray(0, 16);
-	bytes[6] = (bytes[6]! & 0x0f) | 0x50;
-	bytes[8] = (bytes[8]! & 0x3f) | 0x80;
+	bytes[6] = (bytes[6] & 0x0f) | 0x50;
+	bytes[8] = (bytes[8] & 0x3f) | 0x80;
 	const hex = bytes.toString('hex');
 	return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }

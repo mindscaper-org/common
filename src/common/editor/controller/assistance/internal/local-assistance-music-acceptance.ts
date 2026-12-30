@@ -37,7 +37,7 @@ export async function acceptMusicTranscription(dependencies: Dependencies, value
 	if (result.sampleCount !== Number(scaleSampleFrame(durationFrames, authority.sampleRate, result.sampleRate, 'point'))) throw new RangeError('Music transcription no longer matches the selected duration.');
 	if (!result.notes.length) throw new RangeError('No notes were detected in this selection.');
 	const document = musicTranscriptionMidiDocument(result, authority.sampleRate, 'Basic Pitch');
-	const track = document.tracks[0]!;
+	const track = document.tracks[0];
 	const provenance = new TextEncoder().encode(JSON.stringify({ soundscaperMusicTranscription: 1,
 		modelId: model.modelId, modelVersion: model.version, modelSha256: BASIC_PITCH_MODEL_SHA256,
 		resultSha256: claim.sha256, sourceSha256: fence.sourceSha256 }));

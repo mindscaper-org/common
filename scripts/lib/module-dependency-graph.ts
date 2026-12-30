@@ -21,7 +21,7 @@ const SOURCE_FILE = /\.(?:[cm]?[jt]s|[jt]sx)$/u;
 const EXTENSIONS = ['.ts', '.tsx', '.mts', '.cts', '.js', '.jsx', '.mjs', '.cjs', '.json'];
 
 function moduleCandidate(snapshot: ModuleSnapshot, importer: string, specifier: string): string | undefined {
-	const path = posix.normalize(posix.join(posix.dirname(importer), specifier.split(/[?#]/u)[0]!));
+	const path = posix.normalize(posix.join(posix.dirname(importer), specifier.split(/[?#]/u)[0]));
 	if (path.startsWith('../') || path === '..') return undefined;
 	const candidates = [path];
 	if (/\.[cm]?jsx?$/u.test(path)) {
@@ -135,8 +135,8 @@ export function reverseModuleClosure(graph: ModuleDependencyGraph, seeds: Iterab
 	const found = new Set(seeds);
 	const pending = [...found];
 	for (let index = 0; index < pending.length; index++) {
-		if (boundaries?.has(pending[index]!)) continue;
-		for (const consumer of reverse.get(pending[index]!) ?? []) {
+		if (boundaries?.has(pending[index])) continue;
+		for (const consumer of reverse.get(pending[index]) ?? []) {
 			if (!found.has(consumer)) { found.add(consumer); pending.push(consumer); }
 		}
 	}
@@ -147,7 +147,7 @@ export function forwardModuleClosure(graph: ModuleDependencyGraph, seeds: Iterab
 	const found = new Set(seeds);
 	const pending = [...found];
 	for (let index = 0; index < pending.length; index++) {
-		for (const dependency of graph.dependencies.get(pending[index]!) ?? []) {
+		for (const dependency of graph.dependencies.get(pending[index]) ?? []) {
 			if (!found.has(dependency)) { found.add(dependency); pending.push(dependency); }
 		}
 	}

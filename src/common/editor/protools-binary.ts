@@ -27,7 +27,7 @@ export class ProToolsReader {
 			throw new RangeError('A Pro Tools field exceeds its containing block.');
 		}
 		let value = 0n;
-		for (let index = 0; index < width; index++) value = value * 256n + BigInt(this.bytes[offset + (bigEndian ? index : width - index - 1)]!);
+		for (let index = 0; index < width; index++) value = value * 256n + BigInt(this.bytes[offset + (bigEndian ? index : width - index - 1)]);
 		if (value > BigInt(Number.MAX_SAFE_INTEGER)) throw new RangeError('A Pro Tools integer exceeds the safe range.');
 		return Number(value);
 	}
@@ -52,15 +52,15 @@ export interface ProToolsContainer {
 export function readProToolsContainer(input: Uint8Array): ProToolsContainer {
 	if (!(input instanceof Uint8Array) || input.length < 0x41) throw new RangeError('The Pro Tools session header is too short.');
 	if (input.length > PROTOOLS_MAXIMUM_BYTES) throw new RangeError('The Pro Tools session exceeds the byte limit.');
-	if (input[0] !== 3 || new TextDecoder().decode(input.subarray(1, 17)) !== '0010111100101011' || input[0x11]! > 1) {
+	if (input[0] !== 3 || new TextDecoder().decode(input.subarray(1, 17)) !== '0010111100101011' || input[0x11] > 1) {
 		throw new SyntaxError('The file has no supported Pro Tools signature.');
 	}
-	const scheme = input[0x12], seed = input[0x13]!;
+	const scheme = input[0x12], seed = input[0x13];
 	if (scheme !== 1 && scheme !== 5) throw new RangeError('Unsupported Pro Tools XOR scheme.');
 	const bytes = new Uint8Array(input);
 	// 29 and 163 are the modular inverses of the two wire multipliers, 53 and 11.
 	const delta = (scheme === 1 ? seed * 29 : -seed * 163) & 255;
-	for (let index = 20; index < bytes.length; index++) bytes[index] = bytes[index]! ^ (((scheme === 1 ? index : index >>> 12) & 255) * delta & 255);
+	for (let index = 20; index < bytes.length; index++) bytes[index] = bytes[index] ^ (((scheme === 1 ? index : index >>> 12) & 255) * delta & 255);
 	const reader = new ProToolsReader(bytes);
 	let count = 0;
 	const scan = (start: number, end: number, depth: number): readonly ProToolsBlock[] => {
@@ -87,7 +87,7 @@ export function readProToolsContainer(input: Uint8Array): ProToolsContainer {
 	if (info?.kind === 0x0003) version = reader.uint(reader.string(info.offset + 3, info.end).next + 4, 4, info.end);
 	else if (info?.kind === 0x2067) version = reader.uint(info.offset + 20, 4, info.end) + 2;
 	else if (info) throw new SyntaxError('Unrecognized Pro Tools version record.');
-	else version = bytes[0x40] || bytes[0x3d] || bytes[0x3a]! + 2;
+	else version = bytes[0x40] || bytes[0x3d] || bytes[0x3a] + 2;
 	if (version < 5 || version > 12) throw new RangeError(`Unsupported Pro Tools session format version ${version}.`);
 	return { reader, version, blocks };
 }

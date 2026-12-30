@@ -18,12 +18,12 @@ export function compileMotionCurveMetrics(curveValue: CompiledInterpolationCurve
 	const curve = property.curve; const valueAt = compileMotionProperty(property);
 	return Object.freeze({ valueAt: (position: Rational) => valueAt(position) as number, slopeAt(positionValue: Rational): number | null {
 		const position = normalizeRational(positionValue, { maximumDenominator: Number.MAX_SAFE_INTEGER });
-		if (!curve || curve.anchors.length === 1 || compareRationals(position, curve.anchors[0]!.position) < 0 || compareRationals(position, curve.anchors.at(-1)!.position) > 0) return 0;
+		if (!curve || curve.anchors.length === 1 || compareRationals(position, curve.anchors[0].position) < 0 || compareRationals(position, curve.anchors.at(-1)!.position) > 0) return 0;
 		let end = curve.anchors.findIndex((anchor) => compareRationals(anchor.position, position) > 0); if (end < 0) end = curve.anchors.length - 1;
-		const start = end - 1; const a = curve.anchors[start]!, b = curve.anchors[end]!;
+		const start = end - 1; const a = curve.anchors[start], b = curve.anchors[end];
 		const exactKey = compareRationals(position, b.position) === 0 ? end : compareRationals(position, a.position) === 0 ? start : -1;
-		if (exactKey > 0 && curve.segments[exactKey - 1]!.kind === 'hold' && curve.anchors[exactKey - 1]!.value !== curve.anchors[exactKey]!.value) return null;
-		const shape = curve.segments[start]!; if (shape.kind === 'hold') return 0;
+		if (exactKey > 0 && curve.segments[exactKey - 1].kind === 'hold' && curve.anchors[exactKey - 1].value !== curve.anchors[exactKey].value) return null;
+		const shape = curve.segments[start]; if (shape.kind === 'hold') return 0;
 		const span = subtractRationals(b.position, a.position); const length = span.num / span.den;
 		const fraction = divideRationals(subtractRationals(position, a.position), span); const amount = fraction.num / fraction.den;
 		const linear = (b.value - a.value) / length;
@@ -43,7 +43,7 @@ function bezierSlope(shape: Extract<InterpolationShape, { kind: 'bezier' }>, sta
 	const parameter = amount <= 0 ? 0 : amount >= 1 ? 1 : high;
 	const x = derivatives(0, first, second, 1, parameter), y = derivatives(from, shape.control1.value, shape.control2.value, to, parameter);
 	for (let index = 0; index < x.length; index += 1) {
-		if (x[index] !== 0) return y[index]! / x[index]! / (span.num / span.den);
+		if (x[index] !== 0) return y[index] / x[index] / (span.num / span.den);
 		if (y[index] !== 0) return null;
 	}
 	return 0;

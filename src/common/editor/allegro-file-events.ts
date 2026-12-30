@@ -52,17 +52,17 @@ export function allegroEventFields(event: MidiFileEvent): string {
 	if (event.textChannel !== undefined && event.textChannel !== null) throw new RangeError('Allegro cannot retain this text channel association. Export MIDI or save the native project.');
 	const type = event.status & 240;
 	const channel = event.status & 15;
-	if (type === 176) return `V${channel} -control${event.data[0]}r:${event.data[1]! / 127}`;
+	if (type === 176) return `V${channel} -control${event.data[0]}r:${event.data[1] / 127}`;
 	if (type === 192) return `V${channel} -programi:${event.data[0]}`;
-	if (type === 208) return `V${channel} -pressurer:${event.data[0]! / 127}`;
+	if (type === 208) return `V${channel} -pressurer:${event.data[0] / 127}`;
 	if (type === 160) throw new RangeError('Polyphonic pressure cannot be represented in Allegro without creating a note in PortSMF. Export MIDI instead.');
-	if (type === 224) return `V${channel} -bendr:${(event.data[0]! + event.data[1]! * 128) / 8192 - 1}`;
+	if (type === 224) return `V${channel} -bendr:${(event.data[0] + event.data[1] * 128) / 8192 - 1}`;
 	if (event.status === 240) return `V- -sysexs:"f0${event.data.map(byte => byte.toString(16).padStart(2, '0')).join('')}"`;
 	if (event.status === 255) {
 		const name = Object.keys(TEXT_ATTRIBUTES).find(attribute => TEXT_ATTRIBUTES[attribute] === event.metaType);
 		if (name) return `V- -${name}:${allegroQuotedString(decodeMidiFileText(Uint8Array.from(event.data)))}`;
 		if (event.metaType === 127) return `V- -sqspecifics:"${event.data.map(byte => byte.toString(16).padStart(2, '0')).join('')}"`;
-		if (event.metaType === 89) return `V- -keysigi:${event.data[0]! > 127 ? event.data[0]! - 256 : event.data[0]} -modea:'${event.data[1] ? 'minor' : 'major'}'`;
+		if (event.metaType === 89) return `V- -keysigi:${event.data[0] > 127 ? event.data[0] - 256 : event.data[0]} -modea:'${event.data[1] ? 'minor' : 'major'}'`;
 	}
 	throw new RangeError(`MIDI event ${event.status.toString(16)} cannot be represented in Allegro.`);
 }

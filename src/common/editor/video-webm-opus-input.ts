@@ -87,7 +87,7 @@ export async function writeResampledVideoOpus(options: Readonly<{
 			const dest = new DataView(packet.buffer);
 			for (let frame = 0; frame < count; frame++) {
 				for (let channel = 0; channel < channelCount; channel++) {
-					dest.setFloat32((fill + frame) * frameBytes + channel * SAMPLE_BYTES, values[channel]![offset + frame]!, true);
+					dest.setFloat32((fill + frame) * frameBytes + channel * SAMPLE_BYTES, values[channel][offset + frame], true);
 				}
 			}
 			offset += count;

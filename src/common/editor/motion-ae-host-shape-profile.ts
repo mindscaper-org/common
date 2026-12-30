@@ -28,9 +28,9 @@ export function parseMotionAeShapeProfile(json: string, expected: MotionAeShapeP
 	const h = record(r.host, ['version', 'buildNumber', 'locale']), host = { version: text(h.version), buildNumber: integer(h.buildNumber), locale: text(h.locale) };
 	if (host.version !== expected.version || host.buildNumber !== expected.buildNumber || host.locale !== expected.locale) throw new Error('Shape profile belongs to a different AE version, build or UI language. Calibrate this installed host or use rendered fallback.');
 	const m = record(r.mapping, fields), mapping = {} as Record<keyof MotionAeShapeProfile['mapping'], number>;
-	for (let index = 0; index < fields.length; index++) { const key = fields[index]!; mapping[key] = integer(m[key]); }
+	for (let index = 0; index < fields.length; index++) { const key = fields[index]; mapping[key] = integer(m[key]); }
 	const distinct = (keys: readonly (keyof MotionAeShapeProfile['mapping'])[]) => {
-		for (let i = 0; i < keys.length; i++) for (let j = 0; j < i; j++) if (mapping[keys[i]!] === mapping[keys[j]!]) throw new Error('Shape profile labels were not set to distinct reviewed choices.');
+		for (let i = 0; i < keys.length; i++) for (let j = 0; j < i; j++) if (mapping[keys[i]] === mapping[keys[j]]) throw new Error('Shape profile labels were not set to distinct reviewed choices.');
 	};
 	distinct(['fillNonzero', 'fillEvenodd']); distinct(['capButt', 'capRound', 'capSquare']); distinct(['joinMiter', 'joinRound', 'joinBevel']); distinct(['pathForward', 'pathReversed']);
 	return { format: 'org.motionscaper.ae-shape-profile', version: 1, host, reviewed: true, mapping };

@@ -25,5 +25,5 @@ export function zipExpressionNumbers(left: MotionExpressionValue, right: MotionE
 	const a = typeof left === 'number' ? left : expressionVector(left, span); const b = typeof right === 'number' ? right : expressionVector(right, span);
 	if (typeof a !== 'number' && typeof b !== 'number' && a.length !== b.length) throw new MotionExpressionError('type', 'Motion vector dimensions must match.', span);
 	const count = typeof a === 'number' ? (b as readonly number[]).length : a.length;
-	return Object.freeze(Array.from({ length: count }, (_, index) => expressionNumber(map(typeof a === 'number' ? a : a[index]!, typeof b === 'number' ? b : b[index]!), span)));
+	return Object.freeze(Array.from({ length: count }, (_, index) => expressionNumber(map(typeof a === 'number' ? a : a[index], typeof b === 'number' ? b : b[index]), span)));
 }

@@ -35,7 +35,7 @@ export async function hasNativeOggSpeexIdentity(file: Blob, signal?: AbortSignal
 	while (offset < file.size) {
 		const header = offset === 0 ? first.subarray(0, 27) : await read(offset, 27);
 		if (header.length !== 27) return false;
-		const laces = offset === 0 ? first.subarray(27, 28) : await read(offset + 27, header[26]!);
+		const laces = offset === 0 ? first.subarray(27, 28) : await read(offset + 27, header[26]);
 		const size = 27 + laces.length + laces.reduce((sum, byte) => sum + byte, 0);
 		if (laces.length !== header[26] || size > file.size - offset) return false;
 		if (!inventory.accept(offset === 0 ? first : await read(offset, size))) return false;
@@ -71,8 +71,8 @@ class SpeexInventory {
 	}
 	accept(page: Uint8Array): boolean {
 		if (this.#eos || this.#sequence >= 65_536 || page.length < 28 || ascii(page, 0, 4) !== 'OggS'
-			|| page[4] !== 0 || !page[26] || page[5]! & ~7 || pageSize(page) !== page.length) return false;
-		const view = dataViewOf(page), flags = page[5]!;
+			|| page[4] !== 0 || !page[26] || page[5] & ~7 || pageSize(page) !== page.length) return false;
+		const view = dataViewOf(page), flags = page[5];
 		if (view.getUint32(14, true) !== this.#profile.serial || view.getUint32(18, true) !== this.#sequence
 			|| Boolean(flags & 1) !== this.#continued || Boolean(flags & 2) !== (this.#sequence === 0)
 			|| view.getUint32(22, true) !== oggPageCrc(page)) return false;
@@ -99,8 +99,8 @@ class SpeexInventory {
 }
 
 function pageSize(bytes: Uint8Array): number | null {
-	if (bytes.length < 27 || bytes.length < 27 + bytes[26]!) return null;
-	return 27 + bytes[26]! + bytes.subarray(27, 27 + bytes[26]!).reduce((sum, byte) => sum + byte, 0);
+	if (bytes.length < 27 || bytes.length < 27 + bytes[26]) return null;
+	return 27 + bytes[26] + bytes.subarray(27, 27 + bytes[26]).reduce((sum, byte) => sum + byte, 0);
 }
 function ascii(bytes: Uint8Array, offset: number, length: number): string { return String.fromCharCode(...bytes.subarray(offset, offset + length)); }
 function completeComment(bytes: Uint8Array): boolean {

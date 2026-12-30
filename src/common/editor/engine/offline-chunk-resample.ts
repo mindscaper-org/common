@@ -100,6 +100,6 @@ function copyOutput(
 	// Lookahead beyond a fractional source endpoint can produce an extra sample.
 	// The requested output window owns the crop; preserve lookahead only as input.
 	const retained = Math.min(frames, targetFrames - offset);
-	for (let channel = 0; channel < target.length; channel += 1) target[channel]!.set(values[channel]!.subarray(0, retained), offset);
+	for (let channel = 0; channel < target.length; channel += 1) target[channel].set(values[channel].subarray(0, retained), offset);
 	return offset + retained;
 }

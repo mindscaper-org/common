@@ -22,7 +22,7 @@ export function importTranslationPo(poContents: string | Buffer, manifestContent
 			if (!baseline || source !== baseline.source) throw new TypeError(`PO source or context does not match manifest: ${context}`);
 			if (entry.msgid_plural !== undefined || entry.msgstr.length !== 1) throw new TypeError('Plural PO entries are not supported by the application catalog.');
 			if (entry.comments?.flag?.split(/[,\s]+/u).includes('fuzzy')) continue;
-			const translation = entry.msgstr[0]!;
+			const translation = entry.msgstr[0];
 			if (!translation || translation === baseline.baselineText) continue;
 			const attribution = entry.comments?.extracted?.split('\n').find(line => line.startsWith('Soundscaper-Contributor: '));
 			const author: unknown = attribution ? JSON.parse(attribution.slice('Soundscaper-Contributor: '.length)) : undefined;

@@ -184,11 +184,11 @@ function xmlTree(xml: string): XmlNode {
 		const start = xml.lastIndexOf('<', parser.position - 1);
 		const node: XmlNode = { name: tag.name, start, contentStart: parser.position, opening: xml.slice(start, parser.position), selfClosing: tag.isSelfClosing,
 			contentEnd: parser.position, end: parser.position, text: '', children: [] };
-		if (stack.length) stack[stack.length - 1]!.children.push(node);
+		if (stack.length) stack[stack.length - 1].children.push(node);
 		else root = node;
 		stack.push(node);
 	});
-	const text = (value: string): void => { if (stack.length) stack[stack.length - 1]!.text += value; };
+	const text = (value: string): void => { if (stack.length) stack[stack.length - 1].text += value; };
 	parser.on('text', text);
 	parser.on('cdata', text);
 	parser.on('closetag', tag => {

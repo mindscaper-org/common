@@ -51,7 +51,7 @@ export function createBoundedSelectionEffectWorkerService(runtime: SelectionEffe
 				try {
 					for (;;) {
 						assertCurrent(); const index = next++; if (index >= requests.length) break;
-						results[index] = await lane.runSelectionEffectWorker(requests[index]!, { ...options, signal: owner.signal });
+						results[index] = await lane.runSelectionEffectWorker(requests[index], { ...options, signal: owner.signal });
 						assertCurrent();
 					}
 				} catch (error) {

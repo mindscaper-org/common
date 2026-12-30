@@ -312,7 +312,7 @@ export function deinterleaveCapturePcm(
 	const channels = Array.from({ length: channelCount }, () => new Float32Array(frameCount));
 	for (let frame = 0; frame < frameCount; frame += 1) {
 		for (let channel = 0; channel < channelCount; channel += 1) {
-			channels[channel]![frame] = samples[frame * channelCount + channel]!;
+			channels[channel][frame] = samples[frame * channelCount + channel];
 		}
 	}
 	return Object.freeze(channels);

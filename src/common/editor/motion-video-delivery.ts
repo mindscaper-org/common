@@ -65,8 +65,8 @@ export function motionVideoPixels(surface: MotionSurface, background: MotionVide
 	validateMotionSurface(surface);
 	const bytes = new Uint8Array(surface.pixels.length);
 	for (let index = 0; index < bytes.length; index += 4) {
-		const remaining = 1 - surface.pixels[index + 3]!;
-		for (let channel = 0; channel < 3; channel++) bytes[index + channel] = Math.round(255 * encodeMotionChannel(Math.min(1, surface.pixels[index + channel]! + background[channel]! * remaining), 'rec709'));
+		const remaining = 1 - surface.pixels[index + 3];
+		for (let channel = 0; channel < 3; channel++) bytes[index + channel] = Math.round(255 * encodeMotionChannel(Math.min(1, surface.pixels[index + channel] + background[channel] * remaining), 'rec709'));
 		bytes[index + 3] = 255;
 	}
 	return bytes;

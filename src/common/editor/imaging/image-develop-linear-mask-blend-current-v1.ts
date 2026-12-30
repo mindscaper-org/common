@@ -35,14 +35,14 @@ async function blendUnchanged(source: Readonly<LinearWorkingPixelFrameV1>, targe
 	};
 	const budget = new RepairTaskBudgetV1(check); check();
 	for (let offset = 0; offset < target.length; offset += 4) {
-		const amount = coverage[offset / 4]!;
+		const amount = coverage[offset / 4];
 		for (let channel = 0; channel < 3; channel++) {
-			const before = source.pixels[offset + channel]!, after = target[offset + channel]!;
+			const before = source.pixels[offset + channel], after = target[offset + channel];
 			const value = before === after || amount === 0 ? before : amount === 255 ? after : Math.fround(before + amount / 255 * (after - before));
 			if (!Number.isFinite(value)) throw new RangeError('Current unchanged-component mask exceeds finite Float32 range.');
 			target[offset + channel] = value;
 		}
-		target[offset + 3] = source.pixels[offset + 3]!;
+		target[offset + 3] = source.pixels[offset + 3];
 		if (budget.visit()) await budget.yield();
 	}
 	check();

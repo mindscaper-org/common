@@ -254,7 +254,7 @@ export function resolveLocalAssistanceSelectedMediaAuthority(
 	const owners = project.tracks.filter((track) => track.type === 'audio'
 		&& Array.isArray(track.clipIds) && track.clipIds.includes(clipId));
 	if (owners.length !== 1) throw new Error('The selected audio occurrence has ambiguous track ownership.');
-	const track = owners[0]!;
+	const track = owners[0];
 	const sourceId = text(clip.sourceId, 'clip source id');
 	const source = project.sources.find((candidate) => candidate.id === sourceId);
 	if (!source || source.kind !== 'audio') throw new Error('The selected audio source is unavailable.');
@@ -283,7 +283,7 @@ export function resolveLocalAssistanceSelectedMediaAuthority(
 
 function selectedRangeClipId(project: SelectedMediaProject): string | null {
 	const targets = localAssistanceAudioEffectTargets(project, null);
-	return targets.length === 1 ? targets[0]!.clipId : null;
+	return targets.length === 1 ? targets[0].clipId : null;
 }
 
 export function createLocalAssistanceSelectionFence(

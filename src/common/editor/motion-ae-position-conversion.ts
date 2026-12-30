@@ -27,8 +27,8 @@ export function convertMotionAeSeparatedPosition(properties: readonly MotionAePr
 		values.push(converted.property); sampled ||= converted.status === 'sampled'; quantizedClock ||= converted.quantizedClock;
 	}
 	return { status: sampled ? 'sampled' : 'editable', quantizedClock,
-		property: { kind: 'vector3', value: [values[0]!.value, values[1]!.value, values[2]?.value ?? 0],
-			curves: [values[0]!.curve, values[1]!.curve, values[2]?.curve ?? null], expression: null },
+		property: { kind: 'vector3', value: [values[0].value, values[1].value, values[2]?.value ?? 0],
+			curves: [values[0].curve, values[1].curve, values[2]?.curve ?? null], expression: null },
 		message: sampled ? 'Separated Position frame samples became independent linear Motion axis curves; subframe motion requires rendered fallback.'
 			: 'Separated Position axes retain independent authored hold/linear curves. Inactive combined values and keys stay in the original exchange.' };
 }

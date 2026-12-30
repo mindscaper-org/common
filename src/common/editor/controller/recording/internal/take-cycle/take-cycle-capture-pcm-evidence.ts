@@ -49,7 +49,7 @@ export class PcmEvidenceAccumulator {
 		while (offset < frames) {
 			const count = Math.min(frames - offset, this.#chunkFrames - this.#bufferedFrames);
 			for (let channel = 0; channel < this.#buffers.length; channel += 1) {
-				this.#buffers[channel]!.set(channels[channel]!.subarray(offset, offset + count), this.#bufferedFrames);
+				this.#buffers[channel].set(channels[channel].subarray(offset, offset + count), this.#bufferedFrames);
 			}
 			this.#bufferedFrames += count;
 			offset += count;

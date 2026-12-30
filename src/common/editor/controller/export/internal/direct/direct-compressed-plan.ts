@@ -159,7 +159,7 @@ export function captureDirectCompressedContract(
 		const renderStrategy = directAudioRenderStrategy(snapshot);
 		if (!renderStrategy) return null;
 		const extension = `.${core.extension}`;
-		const pickerMimeType = core.mimeType.split(';', 1)[0]!.trim();
+		const pickerMimeType = core.mimeType.split(';', 1)[0].trim();
 		return Object.freeze({
 			backend: core.backend,
 			extension: core.extension,
@@ -167,7 +167,7 @@ export function captureDirectCompressedContract(
 			label: core.label,
 			maximumChannels: core.maximumChannels,
 			mimeType: core.mimeType,
-			fileName: (snapshot.outputs as readonly DirectCompressedOutputPlan[])[0]!.fileName as string,
+			fileName: (snapshot.outputs as readonly DirectCompressedOutputPlan[])[0].fileName as string,
 			fileTypes: Object.freeze([Object.freeze({
 				description: `${core.label} audio`,
 				accept: Object.freeze({ [pickerMimeType]: Object.freeze([extension]) }),

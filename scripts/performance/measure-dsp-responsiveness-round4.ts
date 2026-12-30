@@ -103,7 +103,7 @@ function jobs(): readonly Job[] {
 			for (let start = 0; start < frames; start += 4096) owner.push(input.map(channel => channel.subarray(start, start + 4096)));
 			return owner.finish();
 		} },
-		{ name: 'spectrogram-columns', run: kernels => kernels.pffftSpectrogramBandEnergies(input[0]!, 512, { fftWindowSize: 256, frequencyBands: 31, pixelSkip: 1 }) },
+		{ name: 'spectrogram-columns', run: kernels => kernels.pffftSpectrogramBandEnergies(input[0], 512, { fftWindowSize: 256, frequencyBands: 31, pixelSkip: 1 }) },
 		{ name: 'spectrogram-rows', run(kernels, collect) {
 			const rectangles: unknown[] = [];
 			const context = { fillStyle: '', fillRect(...geometry: number[]) { if (collect) rectangles.push([geometry, this.fillStyle]); } };
@@ -122,7 +122,7 @@ function jobs(): readonly Job[] {
 	];
 }
 
-function median(values: readonly number[]): number { return [...values].sort((first, second) => first - second)[Math.floor(values.length / 2)]!; }
+function median(values: readonly number[]): number { return [...values].sort((first, second) => first - second)[Math.floor(values.length / 2)]; }
 
 async function main(): Promise<void> {
 	const [baselineArgument, currentArgument, outputArgument, ...extra] = process.argv.slice(2);

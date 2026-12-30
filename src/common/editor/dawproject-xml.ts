@@ -81,7 +81,7 @@ export function formatXmlNumber(value: number): string {
 	const exponential = text.match(/^(-?)(\d+)(?:\.(\d+))?e([+-]?\d+)$/u);
 	if (!exponential) return text;
 	const sign = exponential[1] ?? '';
-	const integer = exponential[2]!;
+	const integer = exponential[2];
 	const digits = integer + (exponential[3] ?? '');
 	const point = integer.length + Number(exponential[4]);
 	if (point <= 0) return `${sign}0.${'0'.repeat(-point)}${digits}`;
@@ -227,7 +227,7 @@ export function childElements(element: XmlElement, name: string): readonly XmlEl
 }
 
 export function attribute(element: XmlElement, name: string): string | null {
-	return Object.hasOwn(element.attributes, name) ? element.attributes[name]! : null;
+	return Object.hasOwn(element.attributes, name) ? element.attributes[name] : null;
 }
 
 /** A finite number, or null when absent. Malformed values are errors, not zeros. */

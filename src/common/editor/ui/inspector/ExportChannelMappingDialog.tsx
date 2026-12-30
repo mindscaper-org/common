@@ -16,7 +16,6 @@ import {
 	parseExportChannelMatrix,
 	serializeExportChannelMatrix,
 	toggleExportChannelMatrix,
-	type ExportChannelMatrix,
 } from '../export-channel-matrix.ts';
 import EditorControlLabel from '../EditorControlLabel.tsx';
 
@@ -46,7 +45,7 @@ export default function ExportChannelMappingDialog({
 	onCommit,
 	onClose,
 }: ExportChannelMappingDialogProps) {
-	const [matrix, setMatrix] = useState<ExportChannelMatrix>(
+	const [matrix, setMatrix] = useState(
 		() => parseExportChannelMatrix(value, inputChannelCount),
 	);
 	// Held apart from the grid so the count can be retyped a digit at a time

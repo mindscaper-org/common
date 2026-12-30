@@ -91,8 +91,8 @@ export function readSpectrumChannels(channels: readonly SpectrumAnalyserNode[], 
 		}
 		for (const channel of channels) {
 			channel.getFloatFrequencyData(values);
-			for (let bin = 0; bin < target.length; bin++) target[bin] = target[bin]! + 10 ** (values[bin]! / 10);
+			for (let bin = 0; bin < target.length; bin++) target[bin] = target[bin] + 10 ** (values[bin] / 10);
 		}
-		for (let bin = 0; bin < target.length; bin++) target[bin] = 10 * Math.log10(target[bin]! / channels.length);
+		for (let bin = 0; bin < target.length; bin++) target[bin] = 10 * Math.log10(target[bin] / channels.length);
 	}
 }

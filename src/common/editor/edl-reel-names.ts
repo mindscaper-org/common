@@ -24,7 +24,7 @@ export function allocateEdlReelNames(
 	});
 	const reserved = new Set(normalized.map((entry) => entry.preferred));
 	// CMX readers interpret these names as generators rather than source reels.
-	const used = new Set<string>(['BL', 'BLACK', 'BARS']);
+	const used = new Set(['BL', 'BLACK', 'BARS']);
 	const identities = new Map<string, string>();
 	return Object.freeze(normalized.map((entry) => {
 		let name = identities.get(entry.identity);

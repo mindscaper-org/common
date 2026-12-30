@@ -37,8 +37,8 @@ export function createAiffMarkChunk(input: readonly RiffMarkerInput[] = []): Uin
 	for (const [index, marker] of markers.entries()) {
 		view.setInt16(offset, index + 1, false);
 		view.setUint32(offset + 2, marker.sampleOffset, false);
-		chunk.set(names[index]!, offset + 6);
-		offset += 6 + names[index]!.byteLength;
+		chunk.set(names[index], offset + 6);
+		offset += 6 + names[index].byteLength;
 	}
 	return chunk;
 }
@@ -54,7 +54,7 @@ export function parseAiffMarkChunk(payload: Uint8Array): readonly RiffMarker[] {
 		if (payload.byteLength - offset < 7) throw new Error('The AIFF MARK chunk ends inside a marker.');
 		const id = view.getInt16(offset, false);
 		const position = view.getUint32(offset + 2, false);
-		const nameBytes = payload[offset + 6]!;
+		const nameBytes = payload[offset + 6];
 		const nameEnd = offset + 7 + nameBytes;
 		if (nameEnd > payload.byteLength) throw new Error('An AIFF marker name is truncated.');
 		if (id <= 0 || markers.has(id)) throw new Error('The AIFF MARK chunk contains duplicate or invalid marker IDs.');
@@ -79,7 +79,7 @@ function pascalString(value: string): Uint8Array {
 	let encoded = new TextEncoder().encode(value);
 	if (encoded.byteLength > AIFF_MARK_MAXIMUM_NAME_BYTES) {
 		let end = AIFF_MARK_MAXIMUM_NAME_BYTES;
-		while (end > 0 && (encoded[end]! & 0xc0) === 0x80) end -= 1;
+		while (end > 0 && (encoded[end] & 0xc0) === 0x80) end -= 1;
 		encoded = encoded.subarray(0, end);
 	}
 	const output = new Uint8Array(1 + encoded.byteLength + ((1 + encoded.byteLength) % 2));

@@ -444,7 +444,7 @@ export function dialogSettingsFromPreset(
 			continue;
 		}
 		if (Object.hasOwn(VIDEO_CANVAS_LIMIT_KEYS, key)) {
-			patch[VIDEO_CANVAS_LIMIT_KEYS[key]!] = value;
+			patch[VIDEO_CANVAS_LIMIT_KEYS[key]] = value;
 			continue;
 		}
 		if (key === 'channelMapping' && value && typeof value === 'object') {

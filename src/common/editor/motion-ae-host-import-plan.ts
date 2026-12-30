@@ -70,7 +70,7 @@ function numericProperty(property: Record<string, unknown>, warnings: string[], 
 	}
 	for (let keyIndex = 0; keyIndex < rawKeys.length; keyIndex++) {
 		const key = record(rawKeys[keyIndex]), time = number(key.time, -1e6, 1e6), roving = boolean(key.roving);
-		if (keyIndex > 0 && time <= keys[keyIndex - 1]!.time) throw new Error('AE import key times must increase.');
+		if (keyIndex > 0 && time <= keys[keyIndex - 1].time) throw new Error('AE import key times must increase.');
 		if (roving && (!spatial || keyIndex === 0 || keyIndex === rawKeys.length - 1)) throw new Error('AE roving key position is invalid.');
 		keys.push({ time, value: vector(key.value, value.length), inInterpolation: interpolation(key.inInterpolation), outInterpolation: interpolation(key.outInterpolation),
 			inEase: ease(key.inEase), outEase: ease(key.outEase), inSpatialTangent: spatial ? vector(key.inSpatialTangent, value.length) : null,
@@ -112,27 +112,27 @@ function verifyGraph(plan: MotionAeImportPlan): void {
 	const all: Record<string, boolean> = {}, comps: Record<string, MotionAeImportComposition> = {}, footage: Record<string, boolean> = {};
 	const own = (map: object, key: string) => Object.prototype.hasOwnProperty.call(map, key);
 	function register(value: string): void { if (own(all, value)) throw new Error('AE import duplicate identity.'); all[value] = true; }
-	for (let index = 0; index < plan.footage.length; index++) { const item = plan.footage[index]!; register(item.id); footage[item.id] = true; }
-	for (let index = 0; index < plan.compositions.length; index++) { const comp = plan.compositions[index]!; register(comp.id); comps[comp.id] = comp; }
+	for (let index = 0; index < plan.footage.length; index++) { const item = plan.footage[index]; register(item.id); footage[item.id] = true; }
+	for (let index = 0; index < plan.compositions.length; index++) { const comp = plan.compositions[index]; register(comp.id); comps[comp.id] = comp; }
 	for (let index = 0; index < plan.compositions.length; index++) {
-		const comp = plan.compositions[index]!, layers: Record<string, MotionAeImportLayer> = {};
-		for (let j = 0; j < comp.layers.length; j++) { const layer = comp.layers[j]!; register(layer.id); layers[layer.id] = layer; }
+		const comp = plan.compositions[index], layers: Record<string, MotionAeImportLayer> = {};
+		for (let j = 0; j < comp.layers.length; j++) { const layer = comp.layers[j]; register(layer.id); layers[layer.id] = layer; }
 		for (let j = 0; j < comp.layers.length; j++) {
-			const layer = comp.layers[j]!;
+			const layer = comp.layers[j];
 			if ((layer.kind === 'null' || layer.kind === 'text' || layer.kind === 'shape' || layer.kind === 'camera' || layer.kind === 'light') ? layer.sourceId !== null : layer.sourceId === null || !own(layer.kind === 'footage' ? footage : comps, layer.sourceId)) throw new Error('AE import layer source is unresolved.');
 			let parent = layer.parentId, visited = 0;
-			while (parent !== null) { if (!own(layers, parent)) throw new Error('AE import parent is unresolved.'); if (++visited > comp.layers.length) throw new Error('AE import parent cycle.'); parent = layers[parent]!.parentId; }
+			while (parent !== null) { if (!own(layers, parent)) throw new Error('AE import parent is unresolved.'); if (++visited > comp.layers.length) throw new Error('AE import parent cycle.'); parent = layers[parent].parentId; }
 			let matteId = layer.matte?.layerId ?? null; visited = 0;
-			while (matteId !== null) { if (!own(layers, matteId)) throw new Error('AE import matte source is unresolved.'); if (++visited > comp.layers.length) throw new Error('AE import matte cycle.'); matteId = layers[matteId]!.matte?.layerId ?? null; }
+			while (matteId !== null) { if (!own(layers, matteId)) throw new Error('AE import matte source is unresolved.'); if (++visited > comp.layers.length) throw new Error('AE import matte cycle.'); matteId = layers[matteId].matte?.layerId ?? null; }
 		}
 	}
 	const active: Record<string, boolean> = {}, done: Record<string, boolean> = {};
 	function visit(comp: MotionAeImportComposition): void {
 		if (own(active, comp.id) && active[comp.id]) throw new Error('AE import composition cycle.'); if (own(done, comp.id) && done[comp.id]) return; active[comp.id] = true;
-		for (let index = 0; index < comp.layers.length; index++) { const layer = comp.layers[index]!; if (layer.kind === 'composition') visit(comps[layer.sourceId!]!); }
+		for (let index = 0; index < comp.layers.length; index++) { const layer = comp.layers[index]; if (layer.kind === 'composition') visit(comps[layer.sourceId!]); }
 		active[comp.id] = false; done[comp.id] = true;
 	}
-	for (let index = 0; index < plan.compositions.length; index++) visit(plan.compositions[index]!);
+	for (let index = 0; index < plan.compositions.length; index++) visit(plan.compositions[index]);
 }
 /** Parse the inert manifest and admit only operations implemented by this script version. No AE mutation occurs here. */
 export function prepareMotionAeHostImport(json: string): MotionAeImportPlan {

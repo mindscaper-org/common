@@ -120,8 +120,8 @@ function normalizeAuthority(value: LocalAssistanceTranscriptCleanupAuthority): N
 		'Guided cleanup requires selected-media authority.');
 	const trackId = stableId(value.track?.id, 'selected cleanup track ID');
 	const tracks = value.project.tracks.filter(({ id }) => id === trackId);
-	if (tracks.length !== 1 || tracks[0]!.type !== 'audio' || !Array.isArray(tracks[0]!.clipIds)
-		|| !tracks[0]!.clipIds.some((id: unknown) => authority.fence.occurrenceIds.includes(String(id)))) {
+	if (tracks.length !== 1 || tracks[0].type !== 'audio' || !Array.isArray(tracks[0].clipIds)
+		|| !tracks[0].clipIds.some((id: unknown) => authority.fence.occurrenceIds.includes(String(id)))) {
 		throw new AssistanceProposalStaleError();
 	}
 	return Object.freeze({ ...authority, project: value.project, trackId });

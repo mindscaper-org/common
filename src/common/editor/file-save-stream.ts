@@ -276,7 +276,7 @@ function createPreparedDirectSave(options: Readonly<{
 		}
 		options.signal?.addEventListener('abort', onAbort, { once: true });
 		listening = Boolean(options.signal);
-		return new WritableStream<Uint8Array>({
+		return new WritableStream({
 			write: writeChunk,
 			close() { sealed = true; },
 			abort: requestAbort,

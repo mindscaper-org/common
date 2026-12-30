@@ -74,7 +74,7 @@ export function assertLibRawRecoveryMemoryV2(bytes: Uint8Array): void {
 		let value = 0;
 		for (let index = 0; index < 5; index++) {
 			if (at >= end) throw new RangeError('Truncated LibRaw WebAssembly integer.');
-			const byte = bytes[at++]!;
+			const byte = bytes[at++];
 			if (index === 4 && byte > 15) throw new RangeError('LibRaw WebAssembly integer exceeds 32 bits.');
 			value += (byte & 127) * 2 ** (index * 7);
 			if ((byte & 128) === 0) return value;
@@ -82,7 +82,7 @@ export function assertLibRawRecoveryMemoryV2(bytes: Uint8Array): void {
 		throw new RangeError('Invalid LibRaw WebAssembly integer.');
 	};
 	while (at < bytes.length) {
-		const id = bytes[at++]!, size = integer(bytes.length), end = at + size;
+		const id = bytes[at++], size = integer(bytes.length), end = at + size;
 		if (end > bytes.length) throw new RangeError('LibRaw WebAssembly section exceeds its artifact.');
 		if (id === 5) {
 			if (++memories !== 1 || integer(end) !== 1 || integer(end) !== 1) throw new RangeError('LibRaw requires one nonshared bounded memory.');

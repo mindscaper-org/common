@@ -144,7 +144,7 @@ function* spatialDenoiseRows(
 	const columns = new Float64Array(width);
 	for (let y = -radius; y <= radius; y += 1) {
 		const offset = horizontalOffset(Math.max(0, Math.min(height - 1, y)));
-		for (let x = 0; x < width; x += 1) columns[x] = columns[x]! + horizontal[offset + x]!;
+		for (let x = 0; x < width; x += 1) columns[x] = columns[x] + horizontal[offset + x];
 	}
 	const samples = new Array<number>(width * height);
 	for (let y = 0; y < height; y += 1) {
@@ -157,10 +157,10 @@ function* spatialDenoiseRows(
 		}
 		const output = y * width;
 		for (let x = 0; x < width; x += 1) {
-			const original = frame.samples[output + x]!;
-			const value = original + (columns[x]! / diameter - original) * strength;
+			const original = frame.samples[output + x];
+			const value = original + (columns[x] / diameter - original) * strength;
 			samples[output + x] = clampNumber(value, 0, 1);
-			columns[x] = columns[x]! + horizontal[entering + x]! - horizontal[leaving + x]!;
+			columns[x] = columns[x] + horizontal[entering + x] - horizontal[leaving + x];
 		}
 		if ((y & 15) === 15) yield;
 	}
@@ -175,11 +175,11 @@ function spatialDenoiseHorizontalRow(
 	const row = y * width;
 	let sum = 0;
 	for (let x = -radius; x <= radius; x += 1) {
-		sum += samples[row + Math.max(0, Math.min(width - 1, x))]!;
+		sum += samples[row + Math.max(0, Math.min(width - 1, x))];
 	}
 	for (let x = 0; x < width; x += 1) {
 		horizontal[offset + x] = sum / diameter;
-		sum += samples[row + Math.min(width - 1, x + radius + 1)]! - samples[row + Math.max(0, x - radius)]!;
+		sum += samples[row + Math.min(width - 1, x + radius + 1)] - samples[row + Math.max(0, x - radius)];
 	}
 }
 
@@ -236,7 +236,7 @@ function frameValue(value: unknown, name: string): GrayVideoFrameV1 {
 }
 
 function pixel(frame: GrayVideoFrameV1, x: number, y: number): number {
-	return frame.samples[y * frame.width + x]!;
+	return frame.samples[y * frame.width + x];
 }
 
 function inside(frame: GrayVideoFrameV1, x: number, y: number): boolean {

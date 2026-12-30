@@ -61,5 +61,5 @@ function prepareAppendRun(project: EditorCommandProject, commands: readonly Type
 	});
 	const projected = resolveRuntimeTimelineAnnotationsInDocumentOrder({ ...owner, timelineAnnotations: canonical });
 	return { target: owner.timelineAnnotations as RuntimeTimelineAnnotationProjection[],
-		rows: new Map(commands.map((command, index) => [command, projected[authoritative.length + index]!])) };
+		rows: new Map(commands.map((command, index) => [command, projected[authoritative.length + index]])) };
 }

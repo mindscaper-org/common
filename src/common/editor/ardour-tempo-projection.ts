@@ -19,7 +19,7 @@ function curvatureError(point: ArdourTempoPoint, start: number, end: number): nu
 export function projectArdourTempo(tempo: ArdourTempoClock, sampleRate: number): { map: HoldTempoMap; conversion?: 'subdivided' | 'anchors' } {
 	const { points } = tempo;
 	if (points.length > MAXIMUM_TEMPO_EVENTS) throw new RangeError('The Ardour tempo map exceeds the editable grid limit.');
-	if (points[0]!.bpm < 1) throw new RangeError('The opening Ardour tempo is below the editable grid minimum.');
+	if (points[0].bpm < 1) throw new RangeError('The opening Ardour tempo is below the editable grid minimum.');
 	if (!points.some(point => point.omega)) {
 		const map: HoldTempoMap = { mode: 'musical', events: points.map((point, index) => ({
 			id: `imported-tempo-${index}`, beat: divideRationals(point.tick, ARDOUR_TICKS_PER_QUARTER), bpm: rationalFromDouble(point.bpm),
@@ -51,7 +51,7 @@ export function projectArdourTempo(tempo: ArdourTempoClock, sampleRate: number):
 			events.push({ id: `imported-tempo-${events.length}`, beat, bpm, samplePosition: startFrame as SampleFrame });
 		};
 		for (let index = 0; index + 1 < points.length; index += 1) {
-			addInterval(points[index]!, points[index]!.tick, points[index + 1]!.tick);
+			addInterval(points[index], points[index].tick, points[index + 1].tick);
 		}
 		const last = points.at(-1)!;
 		events.push({ id: `imported-tempo-${events.length}`, beat: divideRationals(last.tick, ARDOUR_TICKS_PER_QUARTER),

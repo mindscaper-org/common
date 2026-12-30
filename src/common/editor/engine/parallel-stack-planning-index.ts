@@ -52,7 +52,7 @@ export function orderParallelStackTasks(tasks: readonly ParallelStackTask[], wor
 	const remaining = new Uint32Array(size);
 	const dependents: number[][] = Array.from({ length: size }, () => []);
 	for (let index = 0; index < size; index += 1) {
-		const dependencies = tasks[index]!.dependencies;
+		const dependencies = tasks[index].dependencies;
 		remaining[index] = dependencies.length;
 		for (const dependency of dependencies) dependents[dependency]?.push(index);
 	}
@@ -64,16 +64,16 @@ export function orderParallelStackTasks(tasks: readonly ParallelStackTask[], wor
 		const pass = Math.floor(priority / size);
 		const index = priority % size;
 		order.push(index);
-		for (const dependent of dependents[index]!) {
+		for (const dependent of dependents[index]) {
 			remaining[dependent] -= 1;
 			if (remaining[dependent] === 0) ready.push((pass + (dependent < index ? 1 : 0)) * size + dependent);
 		}
 	}
 	if (order.length !== size) throw new Error('Parallel stack graph contains a cycle.');
 	const indexes = new Map(order.map((old, index) => [old, index]));
-	return order.map((old, index) => ({ ...tasks[old]!, worker: index % workers,
-		dependencies: tasks[old]!.dependencies.map(dependency => indexes.get(dependency)!),
-		edges: tasks[old]!.edges.map(edge => ({ ...edge, sourceTask: indexes.get(edge.sourceTask)! })),
+	return order.map((old, index) => ({ ...tasks[old], worker: index % workers,
+		dependencies: tasks[old].dependencies.map(dependency => indexes.get(dependency)!),
+		edges: tasks[old].edges.map(edge => ({ ...edge, sourceTask: indexes.get(edge.sourceTask)! })),
 	}));
 }
 
@@ -86,24 +86,24 @@ class NumericFrontier {
 		values.push(value);
 		while (index > 0) {
 			const parent = Math.floor((index - 1) / 2);
-			if (values[parent]! <= value) break;
-			values[index] = values[parent]!;
+			if (values[parent] <= value) break;
+			values[index] = values[parent];
 			index = parent;
 		}
 		values[index] = value;
 	}
 	pop(): number {
 		const values = this.#values;
-		const first = values[0]!;
+		const first = values[0];
 		const last = values.pop()!;
 		if (!values.length) return first;
 		let index = 0;
 		while (index * 2 + 1 < values.length) {
 			const left = index * 2 + 1;
 			const right = left + 1;
-			const child = right < values.length && values[right]! < values[left]! ? right : left;
-			if (values[child]! >= last) break;
-			values[index] = values[child]!;
+			const child = right < values.length && values[right] < values[left] ? right : left;
+			if (values[child] >= last) break;
+			values[index] = values[child];
 			index = child;
 		}
 		values[index] = last;

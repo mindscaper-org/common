@@ -61,10 +61,10 @@ export function interchangeMuteAutomationMayOpen(project: unknown): (kind: Strip
 		// Include the inherited value at the interval start and exact changes inside it.
 		let pointIndex = 0;
 		if (delivered.some(({ start, end }) => {
-			while (pointIndex < points.length && points[pointIndex]!.frame <= start) pointIndex++;
+			while (pointIndex < points.length && points[pointIndex].frame <= start) pointIndex++;
 			if (at(start) < 1) return true;
-			while (pointIndex < points.length && points[pointIndex]!.frame < end) {
-				if (points[pointIndex++]!.value < 1) return true;
+			while (pointIndex < points.length && points[pointIndex].frame < end) {
+				if (points[pointIndex++].value < 1) return true;
 			}
 			return false;
 		})) {

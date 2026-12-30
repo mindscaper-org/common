@@ -55,14 +55,14 @@ export function createClipSpreadsheetSourcePreparer(
 				if (prepared.length || sources.length !== 1 || commands.some(value => (
 					value.type !== 'source/add' && value.type !== 'metadata/update' && value.type !== 'project-bin/add'
 				))) throw new Error('Audio source preparation requires exactly one valid audio source.');
-				prepared.push(preparedSource(sources[0]!));
+				prepared.push(preparedSource(sources[0]));
 				return project;
 			},
 		});
 		await service.importFile(file, { destination: 'project-bin', signal: options.signal }, assertCurrent);
 		assertCurrent();
 		if (prepared.length !== 1) throw new Error('Audio source preparation requires exactly one valid audio source.');
-		return prepared[0]!;
+		return prepared[0];
 	};
 }
 

@@ -40,7 +40,7 @@ export function createMixerRoutingClosureIndex(
 function traverse(index: ReadonlyMap<string, readonly Link[]>, seeds: Iterable<string>): MixerRoutingClosure {
 	const strips = new Set(seeds), pending = [...strips], edgeIds = new Set<string>();
 	for (let cursor = 0; cursor < pending.length; cursor++) {
-		for (const link of index.get(pending[cursor]!) ?? []) {
+		for (const link of index.get(pending[cursor]) ?? []) {
 			edgeIds.add(link.edgeId);
 			if (link.strip !== null && !strips.has(link.strip)) {
 				strips.add(link.strip);

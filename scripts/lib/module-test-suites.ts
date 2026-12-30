@@ -75,7 +75,7 @@ export function buildModuleTestSuites(options: SuiteOptions): ModuleTestSuite[] 
 			if (!infrastructure && !(browser && BROWSER_INFRASTRUCTURE.has(path))) for (const match of (snapshot.get(path) ?? '').matchAll(
 				/['"`]((?:\.{1,2}\/)*(?:src|desktop|native|scripts|functions|handbook|docs|config)\/[^'"`\r\n]+)['"`]/gu,
 			)) {
-				const reference = match[1]!;
+				const reference = match[1];
 				const candidate = posix.normalize(reference.startsWith('.') ? posix.join(posix.dirname(path), reference) : reference);
 				if (candidate === '..' || candidate.startsWith('../')) continue;
 				const owner = ownerOfModulePath(policy, candidate);
@@ -123,20 +123,20 @@ export function partitionModuleTestSuites(suites: readonly ModuleTestSuite[], sl
 		const files = [...suite.files].sort();
 		for (const file of files) {
 			if (seen.has(file)) throw new Error(`Test occurs in multiple execution suites: ${file}.`);
-			if (!Number.isFinite(suite.weights[file]) || suite.weights[file]! <= 0) throw new Error(`Test has an invalid scheduling weight: ${file}.`);
+			if (!Number.isFinite(suite.weights[file]) || suite.weights[file] <= 0) throw new Error(`Test has an invalid scheduling weight: ${file}.`);
 			seen.add(file);
 		}
 		const batchSize = suite.runtime === 'browser' ? 4 : 16;
 		for (let start = 0; start < files.length; start += batchSize) {
 			const batch = files.slice(start, start + batchSize);
-			batches.push({ id: `${suite.runtime}:${suite.id}:${batch[0]!}`, files: batch,
-				weight: batch.reduce((sum, file) => sum + suite.weights[file]!, 0) });
+			batches.push({ id: `${suite.runtime}:${suite.id}:${batch[0]}`, files: batch,
+				weight: batch.reduce((sum, file) => sum + suite.weights[file], 0) });
 		}
 	}
 	const result = new Map(slots.map(id => [id, [] as string[]]));
 	const load = new Map(slots.map(id => [id, 0]));
 	for (const batch of batches.sort((a, b) => b.weight - a.weight || a.id.localeCompare(b.id))) {
-		const slot = [...slots].sort((a, b) => load.get(a)! - load.get(b)! || a.localeCompare(b))[0]!;
+		const slot = [...slots].sort((a, b) => load.get(a)! - load.get(b)! || a.localeCompare(b))[0];
 		result.get(slot)!.push(...batch.files);
 		load.set(slot, load.get(slot)! + batch.weight);
 	}

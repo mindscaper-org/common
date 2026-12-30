@@ -62,5 +62,5 @@ export function prepareGroupedLoopTrimCommand(
 			trimEndFrames: Math.max(0, (clip.trimEndFrames ?? 0) + (trimsSourceStart ? 0 : removed)),
 		});
 	});
-	return commands.length === 1 ? commands[0]! : { type: 'batch', commands };
+	return commands.length === 1 ? commands[0] : { type: 'batch', commands };
 }

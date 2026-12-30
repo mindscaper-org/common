@@ -61,7 +61,7 @@ export async function withPixelFrameWebGl2CurrentV1<Result>(value: unknown,
 	return owner.run(async () => {
 		const pixels = owner.floats(plan.floatBytes / 4);
 		if (source.pixels instanceof Float32Array) Float32Array.prototype.set.call(pixels, source.pixels);
-		else if (source.pixels instanceof Uint16Array) for (let index = 0; index < pixels.length; index++) pixels[index] = source.pixels[index]! / 65535;
+		else if (source.pixels instanceof Uint16Array) for (let index = 0; index < pixels.length; index++) pixels[index] = source.pixels[index] / 65535;
 		else throw new TypeError('Native GPU requires native words or floats.');
 		const captured: Readonly<LinearWorkingPixelFrameV1> = Object.freeze({ descriptor: plan.descriptor, pixels });
 		let readback: Float32Array<ArrayBuffer> | undefined;

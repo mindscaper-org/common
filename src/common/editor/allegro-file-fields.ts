@@ -43,11 +43,11 @@ export function allegroDuration(value: string, frame: number, timing: TempoTimel
 	for (const term of terms) {
 		const start = frame + duration;
 		const numeric = /^(-?(?:\d+(?:\.\d*)?|\.\d+))(.*)$/i.exec(term);
-		const seconds = numeric ? allegroNumber(numeric[1]!, 'duration') : null;
+		const seconds = numeric ? allegroNumber(numeric[1], 'duration') : null;
 		if (seconds !== null && seconds < 0) throw new RangeError('Allegro duration cannot be negative.');
-		let suffix = numeric ? numeric[2]! : term.slice(1);
+		let suffix = numeric ? numeric[2] : term.slice(1);
 		if (seconds !== null && !suffix) { duration += seconds * sampleRate; continue; }
-		let beats = seconds === null ? DURATIONS[term[0]!.toUpperCase()]
+		let beats = seconds === null ? DURATIONS[term[0].toUpperCase()]
 			: timing.frameToBeat(start + seconds * sampleRate) - timing.frameToBeat(start);
 		if (beats === undefined) throw new RangeError(`Invalid Allegro duration: ${term}.`);
 		while (suffix) {
@@ -72,7 +72,7 @@ export function allegroPitch(value: string, _previous: number): number {
 	if (/^[\d.-]/.test(value)) return allegroNumber(value, 'pitch');
 	const match = /^([A-G])([SF]*)(-?\d+)?([SF]*)$/i.exec(value);
 	if (!match) throw new RangeError(`Invalid Allegro pitch: ${value}.`);
-	const pitchClass = PITCH_CLASSES[match[1]!.toUpperCase()]!;
+	const pitchClass = PITCH_CLASSES[match[1].toUpperCase()];
 	const accidental = [...`${match[2]}${match[4]}`.toUpperCase()].reduce((sum, char) => sum + (char === 'S' ? 1 : -1), 0);
 	if (match[3] !== undefined) return (Number(match[3]) + 1) * 12 + pitchClass + accidental;
 	return 12 + pitchClass + accidental;
@@ -86,11 +86,11 @@ export function allegroString(value: string): string {
 	if (value.startsWith('"') && value.endsWith('"')) {
 		let text = '';
 		for (let index = 1; index < value.length - 1; index += 1) {
-			let character = value[index]!;
+			let character = value[index];
 			if (character === '\\') {
 				index += 1;
 				if (index >= value.length - 1) throw new RangeError('Invalid Allegro quoted string.');
-				character = value[index]!;
+				character = value[index];
 			} else if (character === '"') throw new RangeError('Invalid Allegro quoted string.');
 			text += character;
 		}
@@ -126,14 +126,14 @@ export function allegroTempoDiscoveryPlan(lines: readonly string[]): AllegroTemp
 		for (const raw of lines) {
 			const line = raw.trim();
 			const offset = /^#offset\s+(.+)$/iu.exec(line);
-			if (offset && allegroNumber(offset[1]!, 'offset') !== 0) eligible = false;
+			if (offset && allegroNumber(offset[1], 'offset') !== 0) eligible = false;
 			if (!line || line.startsWith('#')) continue;
 			if (++count > MIDI_FILE_MAX_EVENTS) return fallback;
 			const tokens = allegroTokens(line);
 			const anchors = tokens.filter(token => token.startsWith('-beatr:'));
 			const tempo = tokens.some(token => token.startsWith('-tempor:'));
 			const times = tokens.filter(token => /^T/iu.test(token));
-			const position = times.length === 1 ? times[0]!.slice(1) : null;
+			const position = times.length === 1 ? times[0].slice(1) : null;
 			if (anchors.length) {
 				hasAnchor = true;
 				if (tempoStarted || tempo || position === null || allegroNumber(position, 'time') !== 0

@@ -50,7 +50,7 @@ export default function RepeatedSoundDialog({ controller, snapshot, copy, repeat
 	useEffect(() => {
 		if (repeat && !repeated.current) { repeated.current = true; create(); }
 	}, [create, repeat]);
-	return <AudioEditorDialogShell title={copy.findRepeatedSound!} onClose={close} width={560}
+	return <AudioEditorDialogShell title={copy.findRepeatedSound} onClose={close} width={560}
 		dataAttributes={{ 'data-analysis-mode': 'repeated-sound' }}
 		footer={<DialogFooter className="audio-editor-dialog-footer" rightContent={<>
 			<Button variant="secondary" onClick={close}>{copy.cancel}</Button>

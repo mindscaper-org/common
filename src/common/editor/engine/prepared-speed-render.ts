@@ -23,7 +23,7 @@ export async function prepareSpeedRender(engine: EngineRuntimeHost, speed: numbe
 	const rendered = await engine.renderMix({ startFrame: 0, endFrame: engine.durationFrames, includeTail: true, signal, onProgress });
 	throwIfAborted(signal); assertCurrent();
 	const channels = audioBufferChannels(rendered);
-	const frames = channels[0]!.length;
+	const frames = channels[0].length;
 	assertPlayAtSpeedStaffPadMemorySafe(frames, engine.sampleRate, speed);
 	const processed = await preservePitch(channels, engine.sampleRate, speed, { signal, onProgress });
 	throwIfAborted(signal); assertCurrent();

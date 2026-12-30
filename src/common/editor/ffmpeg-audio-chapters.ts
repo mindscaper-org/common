@@ -40,7 +40,7 @@ export async function execFfmpegAudioWithChapters(
 	}
 	const normalizedChapters = normalizeEmbeddedExportChapters(chapters, settings.sampleRate);
 	if (settings.format === 'mp3') for (const chapter of normalizedChapters) mp3ChapterMilliseconds(chapter, settings.sampleRate);
-	if (settings.format === 'aac-m4a' && normalizedChapters[0]!.startFrame > 0) {
+	if (settings.format === 'aac-m4a' && normalizedChapters[0].startFrame > 0) {
 		throw new RangeError('The FFmpeg M4A chapter track cannot retain a nonzero first chapter start.');
 	}
 	// FFmetadata's escaped-line reader treats even an escaped trailing backslash

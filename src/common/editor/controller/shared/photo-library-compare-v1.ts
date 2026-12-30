@@ -75,7 +75,7 @@ export class PhotoLibraryCompareV1 {
 			throw new RangeError('Compare requires two through64 distinct selected visible photos.');
 		}
 		const ids = Object.freeze(context.ids.filter(id => selected.includes(id)));
-		this.#view = Object.freeze({ ids, reference: ids[0]!, candidate: ids[1]! });
+		this.#view = Object.freeze({ ids, reference: ids[0], candidate: ids[1] });
 		this.#notice = null; this.#epoch++; this.#revision++; this.#notify();
 	}
 
@@ -164,7 +164,7 @@ export class PhotoLibraryCompareV1 {
 		this.#selection.setPage(pageIds, { generation: context.generation, pageIdentity: receipt.page });
 		const ids = Object.freeze(active.view.ids.filter(id => pageIds.includes(id)));
 		if (ids.length < 2) { this.#view = null; this.#notice = null; return; }
-		const reference = ids.includes(active.view.reference) ? active.view.reference : ids[0]!;
+		const reference = ids.includes(active.view.reference) ? active.view.reference : ids[0];
 		const successors = active.view.ids.slice(active.view.ids.indexOf(active.view.candidate) + 1);
 		const successor = successors.find(id => id !== reference && ids.includes(id));
 		const retained = ids.includes(active.view.candidate) && active.view.candidate !== reference ? active.view.candidate : null;

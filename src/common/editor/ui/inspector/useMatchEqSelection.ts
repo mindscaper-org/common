@@ -34,7 +34,7 @@ export function useMatchEqSelection({ effects, project, reportKey, params, run, 
 		onSource: (next: 'original' | 'corrected'): void => { effects.cancelPreview(); setSource(next); },
 		onLearn: (): void => { void run(() => effects.previewSelection({ type: 'match-eq', params, matchEq: { captureReference: true } }), result => {
 			const next = matchEqPreviewReports(result);
-			if (next?.length === 1) { updateParams({ reference: next[0]!.analysis.profile }); setAnalysis(null); }
+			if (next?.length === 1) { updateParams({ reference: next[0].analysis.profile }); setAnalysis(null); }
 		}); },
 		onAnalyze: (): void => { void run(() => effects.previewSelection({ type: 'match-eq', params, matchEq: { analyzeOnly: true } }), remember); },
 		onEdit: (): void => {

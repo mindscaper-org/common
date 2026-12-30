@@ -75,7 +75,7 @@ function ProjectVideoProxyDialog({
 		editingBlocked: editingBlocked || snapshot.blocked === true,
 		readOnly: snapshot.readOnly === true,
 	}), [editingBlocked, snapshot]);
-	const [selectedSourceId, setSelectedSourceId] = useState<string | null>(model.selectedSourceId);
+	const [selectedSourceId, setSelectedSourceId] = useState(model.selectedSourceId);
 	const [mode, setMode] = useState<FramescaperVideoProxyModeRetime>('auto');
 	const [pending, setPending] = useState<
 		'generate' | 'attach' | 'regenerate' | 'detach' | 'relink' | null
@@ -89,7 +89,7 @@ function ProjectVideoProxyDialog({
 	const live = useRef(false);
 	const existingFileRef = useRef<HTMLInputElement | null>(null);
 	const modeGenerationRef = useRef(0);
-	const modeMutationRef = useRef<Promise<void>>(Promise.resolve());
+	const modeMutationRef = useRef(Promise.resolve());
 	const selected = model.sources.find(({ id }) => id === selectedSourceId) ?? null;
 	const previewTrust = selected && runtime ? runtime.previewTrust(selected.id) : 'unverified';
 	const isCurrentProjectSession = () => live.current && editorProjectEditSessionKey(controller, projectId) === projectSession;

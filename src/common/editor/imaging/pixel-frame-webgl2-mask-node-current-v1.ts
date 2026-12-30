@@ -62,7 +62,7 @@ export function preparePixelFrameWebGl2MaskNodeUniformsCurrentV1(node: Readonly<
 		for (const path of node.paths) {
 			pathEdges += path.points.length;
 			for (let index = 0; index < path.points.length; index++) {
-				const a = path.points[index]!.position, b = path.points[(index + 1) % path.points.length]!.position;
+				const a = path.points[index].position, b = path.points[(index + 1) % path.points.length].position;
 				if (![a.x, a.y, b.x, b.y].every(v => Number.isFinite(Math.fround(v)))) supported = false;
 				if ((a.x !== b.x || a.y !== b.y) && Math.fround(a.x) === Math.fround(b.x) && Math.fround(a.y) === Math.fround(b.y)) supported = false;
 			}

@@ -34,7 +34,7 @@ export default function TimecodeSyncDialog({ controller, copy: copyInput, onClos
 		return { io, session };
 	});
 	const snapshot = useSyncExternalStore(runtime.session.subscribe, runtime.session.getSnapshot);
-	const [draft, setDraft] = useState<TimecodeSyncSettings>(snapshot.settings);
+	const [draft, setDraft] = useState(snapshot.settings);
 	const [devices, setDevices] = useState(EMPTY_DEVICES);
 	const [error, setError] = useState('');
 	const [busy, setBusy] = useState(false);

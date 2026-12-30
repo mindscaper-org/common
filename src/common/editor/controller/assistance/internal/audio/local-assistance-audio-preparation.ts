@@ -245,12 +245,12 @@ function assertSpoolChunk(
 }
 
 function downmixChunk(channels: readonly Float32Array[]): Float32Array {
-	const frameCount = channels[0]!.length;
+	const frameCount = channels[0].length;
 	const mono = new Float32Array(frameCount);
 	const scale = 1 / channels.length;
 	for (let frame = 0; frame < frameCount; frame += 1) {
 		let sample = 0;
-		for (const channel of channels) sample += channel[frame]!;
+		for (const channel of channels) sample += channel[frame];
 		mono[frame] = sample * scale;
 	}
 	return mono;

@@ -34,14 +34,14 @@ export function sampleLinearOutputV1(source: Float32Array<ArrayBuffer> | Uint8Ar
 	for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {
 		const sx = clampNumber(ix + dx, 0, width - 1), sy = clampNumber(iy + dy, 0, height - 1);
 		const index = (sy * width + sx) * 4, weight = (dx ? fx : 1 - fx) * (dy ? fy : 1 - fy);
-		const weightedAlpha = source[index + 3]! * (encodedGraphic ? 1 / 255 : 1) * weight;
+		const weightedAlpha = source[index + 3] * (encodedGraphic ? 1 / 255 : 1) * weight;
 		alpha += weightedAlpha;
 		if (encodedGraphic) {
-			red += linearKernelDecodedV1(source[index]! / 255) * weightedAlpha;
-			green += linearKernelDecodedV1(source[index + 1]! / 255) * weightedAlpha;
-			blue += linearKernelDecodedV1(source[index + 2]! / 255) * weightedAlpha;
+			red += linearKernelDecodedV1(source[index] / 255) * weightedAlpha;
+			green += linearKernelDecodedV1(source[index + 1] / 255) * weightedAlpha;
+			blue += linearKernelDecodedV1(source[index + 2] / 255) * weightedAlpha;
 		} else {
-			red += source[index]! * weightedAlpha; green += source[index + 1]! * weightedAlpha; blue += source[index + 2]! * weightedAlpha;
+			red += source[index] * weightedAlpha; green += source[index + 1] * weightedAlpha; blue += source[index + 2] * weightedAlpha;
 		}
 	}
 	// Only alpha's floating summation drift is clamped. Extended RGB is retained.

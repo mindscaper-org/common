@@ -193,7 +193,7 @@ export function createTakeCycleRecordingRepositoryComposition(
 	}
 
 	async function stageMedia(operation: TakeCyclePassOperation): Promise<void> {
-		const entry = operation.envelope.entries[operation.entryIndex]!;
+		const entry = operation.envelope.entries[operation.entryIndex];
 		const source = preparedSource(operation.envelope, entry.journal.binding.mediaId);
 		const writer = await dependencies.sources.beginOwnedStage(entry.stageReceipt, sourceMetadata(source.description));
 		stagedWriters.set(entry.stageReceipt.sourceToken, Object.freeze({ writer, source }));
@@ -206,7 +206,7 @@ export function createTakeCycleRecordingRepositoryComposition(
 	}
 
 	async function publishMedia(operation: TakeCyclePassOperation): Promise<TakeMediaPublicationBinding> {
-		const entry = operation.envelope.entries[operation.entryIndex]!;
+		const entry = operation.envelope.entries[operation.entryIndex];
 		const staged = stagedWriters.get(entry.stageReceipt.sourceToken);
 		if (!staged) throw new Error('Take cycle source stage ownership is unavailable.');
 		const metadata = await staged.writer.commit(sourceMetadata(staged.source.description), {

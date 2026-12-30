@@ -63,7 +63,7 @@ function keys<Value>(input: unknown, read: (v: unknown) => Value, dimensions: nu
 			inInterpolation: motionEnum(r.inInterpolation, ['hold', 'linear', 'bezier'], 'AE in interpolation'), outInterpolation: motionEnum(r.outInterpolation, ['hold', 'linear', 'bezier'], 'AE out interpolation'),
 			inEase: ease(r.inEase), outEase: ease(r.outEase), inSpatialTangent: tangent(r.inSpatialTangent), outSpatialTangent: tangent(r.outSpatialTangent), roving };
 	});
-	for (let i = 1; i < result.length; i++) if (result[i - 1]!.time >= result[i]!.time) throw new RangeError('AE keys must have strictly increasing times.');
+	for (let i = 1; i < result.length; i++) if (result[i - 1].time >= result[i].time) throw new RangeError('AE keys must have strictly increasing times.');
 	return result;
 }
 export function normalizeMotionAeProperties(input: unknown, budget: MotionAeCustodyBudget, depth = 0): readonly MotionAeProperty[] {

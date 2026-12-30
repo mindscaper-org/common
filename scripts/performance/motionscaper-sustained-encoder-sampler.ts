@@ -26,7 +26,7 @@ async function text(path: string): Promise<string> {
 async function identity(pid: number) { return parseMotionProcessStat(await text(`/proc/${pid}/stat`)); }
 async function processState(pid: number) {
 	const readStartedMs = performance.now(), value = await text(`/proc/${pid}/stat`);
-	return { identity: parseMotionProcessStat(value), state: value.slice(value.lastIndexOf(')') + 2).trim().split(/\s+/u)[0]!,
+	return { identity: parseMotionProcessStat(value), state: value.slice(value.lastIndexOf(')') + 2).trim().split(/\s+/u)[0],
 		stat: signature(value), readStartedMs, readEndedMs: performance.now() };
 }
 function signature(value: string) {
@@ -117,11 +117,11 @@ export async function startMotionSustainedEncoderSampler(options: EncoderOptions
 		if (++attempts > Math.ceil(plan.maximumPhaseMs / attemptedPeriodMs) + 1 || performance.now() - started > plan.maximumPhaseMs) throw new Error('Encoder observation phase admission exceeded.');
 		const helpers = await sampleMotionSustainedEncoder(options);
 		if (!helpers.length) return;
-		const current = helpers[0]!.identity;
+		const current = helpers[0].identity;
 		if (first && !same(first, current)) throw new Error('Encoder PID/start identity changed within phase.');
 		first ??= current;
 		if (observations.length >= plan.maximumSamples) throw new Error('Encoder observation count exceeds admission.');
-		const row = { monotonicMs: helpers[0]!.monotonicMs, helpers };
+		const row = { monotonicMs: helpers[0].monotonicMs, helpers };
 		await output.write(`${JSON.stringify(row)}\n`); observations.push(row);
 	};
 	try { await sample(); } catch (error) { await output.close(); throw error; }

@@ -43,7 +43,7 @@ export function createOggMetadataPages() {
 	function checksum(bytes: Uint8Array): void {
 		if (bytes.length > MAXIMUM_PAGE_BYTES) throw new RangeError('The Ogg page is too large.');
 		view(page, bytes.length).set(bytes);
-		exports.scogg_checksum(page, 27 + bytes[26]!, bytes.length);
+		exports.scogg_checksum(page, 27 + bytes[26], bytes.length);
 		bytes.set(view(page, bytes.length).subarray(22, 26), 22);
 	}
 

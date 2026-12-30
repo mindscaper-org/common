@@ -60,7 +60,7 @@ export function thinAutomationLaneCaptureV21(
 	const candidates = intervalCandidates(capture, [...kept].sort(numberOrder), metric);
 	while (candidates.length) {
 		const selectedOffset = bestCandidateOffset(candidates);
-		const selected = candidates[selectedOffset]!;
+		const selected = candidates[selectedOffset];
 		if (selected.error <= metric.tolerance) break;
 		if (kept.size >= maximumPoints) {
 			throw new AutomationLaneCapacityError(
@@ -80,11 +80,11 @@ export function thinAutomationLaneCaptureV21(
 		id: capture.id,
 		address: capture.address,
 		timebase: capture.timebase,
-		points: indexes.map((index) => capture.points[index]!),
+		points: indexes.map((index) => capture.points[index]),
 		segments: indexes.slice(0, -1).map((left, offset) => coalescedSegment(
 			capture.segments,
 			left,
-			indexes[offset + 1]!,
+			indexes[offset + 1],
 		)),
 	};
 	return normalizeAutomationLaneV21(result, { descriptor: options.descriptor });
@@ -92,14 +92,14 @@ export function thinAutomationLaneCaptureV21(
 
 function protectedPointIndexes(lane: AutomationLaneV21): Set<number> {
 	const last = lane.points.length - 1;
-	const result = new Set<number>([0, last]);
+	const result = new Set([0, last]);
 	for (const [index, segment] of lane.segments.entries()) {
 		const next = index + 1;
-		if (segment.kind === 'hold' && lane.points[index]!.value !== lane.points[next]!.value) {
+		if (segment.kind === 'hold' && lane.points[index].value !== lane.points[next].value) {
 			result.add(index);
 			result.add(next);
 		}
-		if (index > 0 && lane.segments[index - 1]!.kind !== segment.kind) result.add(index);
+		if (index > 0 && lane.segments[index - 1].kind !== segment.kind) result.add(index);
 	}
 	return result;
 }
@@ -110,7 +110,7 @@ function intervalCandidates(
 	metric: ErrorMetric,
 ): IntervalCandidate[] {
 	return indexes.slice(0, -1).flatMap((left, offset) => {
-		const candidate = intervalCandidate(lane, left, indexes[offset + 1]!, metric);
+		const candidate = intervalCandidate(lane, left, indexes[offset + 1], metric);
 		return candidate ? [candidate] : [];
 	});
 }
@@ -122,8 +122,8 @@ function intervalCandidate(
 	metric: ErrorMetric,
 ): IntervalCandidate | null {
 	if (right - left < 2) return null;
-	const start = lane.points[left]!;
-	const end = lane.points[right]!;
+	const start = lane.points[left];
+	const end = lane.points[right];
 	const curve = compileInterpolationCurve({
 		anchors: [curveAnchor(start, lane.timebase), curveAnchor(end, lane.timebase)],
 		segments: [coalescedSegment(lane.segments, left, right)],
@@ -131,7 +131,7 @@ function intervalCandidate(
 	let selected = left + 1;
 	let maximumError = -1;
 	for (let index = left + 1; index < right; index += 1) {
-		const point = lane.points[index]!;
+		const point = lane.points[index];
 		const approximation = evaluateInterpolationCurveAtExactPosition(
 			curve,
 			authoredPosition(point.position, lane.timebase),
@@ -150,15 +150,15 @@ function coalescedSegment(
 	left: number,
 	right: number,
 ): InterpolationShape {
-	const first = segments[left]!;
+	const first = segments[left];
 	if (right === left + 1) return first;
 	for (let index = left + 1; index < right; index += 1) {
-		if (segments[index]!.kind !== first.kind) {
+		if (segments[index].kind !== first.kind) {
 			throw new RangeError('Automation thinning cannot cross an interpolation shape-mode boundary.');
 		}
 	}
 	if (first.kind !== 'bezier') return Object.freeze({ kind: first.kind });
-	const last = segments[right - 1]!;
+	const last = segments[right - 1];
 	if (last.kind !== 'bezier') throw new Error('A homogeneous Bézier interval was expected.');
 	return Object.freeze({
 		kind: 'bezier',
@@ -180,8 +180,8 @@ function authoredPosition(position: AutomationLanePositionV21, timebase: Automat
 function bestCandidateOffset(candidates: readonly IntervalCandidate[]): number {
 	let selected = 0;
 	for (let index = 1; index < candidates.length; index += 1) {
-		const candidate = candidates[index]!;
-		const current = candidates[selected]!;
+		const candidate = candidates[index];
+		const current = candidates[selected];
 		if (candidate.error > current.error
 			|| (candidate.error === current.error && candidate.index < current.index)) selected = index;
 	}

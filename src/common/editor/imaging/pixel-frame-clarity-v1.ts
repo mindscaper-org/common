@@ -36,11 +36,11 @@ export async function withClarityPixelFrameV1<Result>(value: unknown,
 					let weight=0,sum=0;
 					for(let row=0;row<7;row++)for(let column=0;column<7;column++) {
 						const n=4*(Math.max(0,Math.min(height-1,y+row-3))*width+Math.max(0,Math.min(width-1,x+column-3)));
-						const w=original[n+3]!*CLARITY_BINOMIAL_V1[row]!*CLARITY_BINOMIAL_V1[column]!;
-						weight+=w;sum+=w*clarityLumaByteV1(original[n]!,original[n+1]!,original[n+2]!);
+						const w=original[n+3]*CLARITY_BINOMIAL_V1[row]*CLARITY_BINOMIAL_V1[column];
+						weight+=w;sum+=w*clarityLumaByteV1(original[n],original[n+1],original[n+2]);
 					}
-					const adjustment=clarityAdjustmentV1(effect,clarityLumaByteV1(original[offset]!,original[offset+1]!,original[offset+2]!),sum,weight);
-					for(let channel=0;channel<3;channel++) pixels[offset+channel]=clampNumber(original[offset+channel]!+adjustment, 0, 255);
+					const adjustment=clarityAdjustmentV1(effect,clarityLumaByteV1(original[offset],original[offset+1],original[offset+2]),sum,weight);
+					for(let channel=0;channel<3;channel++) pixels[offset+channel]=clampNumber(original[offset+channel]+adjustment, 0, 255);
 				}
 				processed+=4;
 				if(processed>=256*1024){await new Promise<void>(resolve=>{setTimeout(resolve,0);});processed=0;check();}

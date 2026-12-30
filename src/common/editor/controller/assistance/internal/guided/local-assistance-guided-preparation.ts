@@ -353,10 +353,10 @@ async function prepareExternalInputs(
 	const inputRole = operation === 'shot-detection'
 		? slotId as 'video' | 'frame-pack' : undefined;
 	const value = await dependencies.selected.prepareSelectedMedia({
-		sourceId: source[0]!.sourceId, operation, ...(!!mode && { shotDetectionMode: mode }),
+		sourceId: source[0].sourceId, operation, ...(!!mode && { shotDetectionMode: mode }),
 		...(!!inputRole && { inputRole }), ...(settings.workflowId === 'reframe' && { publicationTarget: 'reframe' as const }), signal,
 	});
-	const prepared = primitivePrepared(value, source[0]!.sourceId, operation, mode);
+	const prepared = primitivePrepared(value, source[0].sourceId, operation, mode);
 	const matches = prepared.inputs.filter((candidate) => candidate.role === slotId);
 	if (matches.length < 1 || matches.length > (slotId === 'frame-pack' ? 64 : 1)) {
 		throw new UnavailableError('aggregate-custody-unavailable');
@@ -394,7 +394,7 @@ function resolveModelBindings(
 			if (!slot.required && !optionalModelEnabled(stage.stageId, settings)) continue;
 			const matches = localAssistanceGuidedModelCandidates(slot.slotId, models, settings);
 			if (matches.length !== 1) return null;
-			const selected = matches[0]!;
+			const selected = matches[0];
 			result.push(Object.freeze({ bindingVersion: 1, stageId: stage.stageId,
 				slotId: slot.slotId, modelId: selected.modelId, version: selected.version,
 				artifactSha256s: Object.freeze([...selected.artifactSha256s].sort()) }));

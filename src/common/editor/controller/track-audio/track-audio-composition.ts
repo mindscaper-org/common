@@ -216,7 +216,7 @@ export function createTrackAudioComposition(dependencies: TrackAudioCompositionD
 		const { createFreesoundClipUploadMaterializer } = await import(
 			'./internal/freesound-clip-upload-materializer.ts'
 		);
-		return await createFreesoundClipUploadMaterializer<TrackAudioCompositionProject>({
+		return await createFreesoundClipUploadMaterializer({
 			getProject: requireProject,
 			renderClip: (project, range, signal) => exportService.renderSnapshot(project, {
 				...range,

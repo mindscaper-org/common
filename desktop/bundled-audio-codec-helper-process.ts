@@ -88,7 +88,7 @@ const APP_ARCHIVE = resourcesPath ? join(resourcesPath, 'app.asar') : null;
 const archiveStat = APP_ARCHIVE ? (createRequire(import.meta.url)('original-fs') as typeof import('node:fs')).promises.lstat : lstat;
 const PATH_BYTES = 4_096;
 const DETAIL_BYTES = 2_048;
-const FAILURE_REASONS = new Set<string>([
+const FAILURE_REASONS = new Set([
 	'unavailable', 'cancelled', 'execution-failed', 'security-failed', 'process-failed', 'result-failed',
 ]);
 const JOB_FIELDS = Object.freeze(['contractVersion', 'type', 'phase', 'operation', 'request']);

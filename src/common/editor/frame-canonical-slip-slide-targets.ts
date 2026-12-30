@@ -176,7 +176,7 @@ function uniqueAtBoundary(
 	if (candidates.length !== 1) {
 		throw new RangeError(`Slide lane ${trackId} requires one touching ${label}.`);
 	}
-	return candidates[0]!;
+	return candidates[0];
 }
 
 function assertSimpleAvLinks(participants: readonly FrameCanonicalTrimParticipant[]): void {

@@ -104,10 +104,10 @@ export function createAraEditSession(options: Readonly<{ bridge: AraBridge; clip
 					const frameCount = Math.min(ARA_CHUNK_FRAMES, clip.frameCount - startFrame)
 					const chunk = admitAraPcm(await options.bridge.render({ sessionId: id, startFrame, frameCount }), clip)
 					current(token)
-					if (chunk.startFrame !== startFrame || chunk.channels[0]!.length !== frameCount) {
+					if (chunk.startFrame !== startFrame || chunk.channels[0].length !== frameCount) {
 						throw new Error('ARA returned unexpected rendered geometry.')
 					}
-					chunk.channels.forEach((channel, index) => channels[index]!.set(channel, startFrame))
+					chunk.channels.forEach((channel, index) => channels[index].set(channel, startFrame))
 					publish('rendering', '', (startFrame + frameCount) / clip.frameCount)
 				}
 				current(token)

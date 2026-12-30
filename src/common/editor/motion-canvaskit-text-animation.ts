@@ -14,10 +14,10 @@ interface Batch { readonly matrix: Matrix; readonly color: MotionColor; readonly
 /** Draw original shaped glyphs with their actual fallback typefaces; never reshape individual letters or code units. */
 export function drawMotionAnimatedParagraph(kit: CanvasKit, canvas: Canvas, lines: readonly ShapedLine[], document: EvaluatedMotionState<MotionTextDocument>, signal?: AbortSignal): void {
 	const groups: Group[] = [];
-	for (let line = 0; line < lines.length; line++) for (const run of lines[line]!.runs) {
+	for (let line = 0; line < lines.length; line++) for (const run of lines[line].runs) {
 		for (let first = 0; first < run.glyphs.length;) {
 			let last = first + 1; while (last < run.glyphs.length && run.offsets[last] === run.offsets[first]) last++;
-			groups.push({ run, first, last, offset: run.offsets[first]!, line, x: run.positions[first * 2]!, y: run.positions[first * 2 + 1]! }); first = last;
+			groups.push({ run, first, last, offset: run.offsets[first], line, x: run.positions[first * 2], y: run.positions[first * 2 + 1] }); first = last;
 		}
 	}
 	const offsets = [...new Set(groups.map((group) => group.offset))].sort(compareNumbersAscending);
@@ -25,7 +25,7 @@ export function drawMotionAnimatedParagraph(kit: CanvasKit, canvas: Canvas, line
 	const text = document.runs.map((run) => run.text).join('');
 	const byteOffsets = utf8Offsets(text);
 	const words = document.animators?.some((item) => item.enabled && item.selector.unit === 'word') ? [...new Intl.Segmenter('und', { granularity: 'word' }).segment(text)].filter((part) => part.isWordLike)
-		.map((part) => ({ start: byteOffsets[part.index]!, end: byteOffsets[part.index + part.segment.length]! })) : [];
+		.map((part) => ({ start: byteOffsets[part.index], end: byteOffsets[part.index + part.segment.length] })) : [];
 	const colors: { readonly start: number; readonly end: number; readonly color: MotionColor }[] = [];
 	let start = 0;
 	for (const run of document.runs) { const end = start + new TextEncoder().encode(run.text).length; colors.push({ start, end, color: run.color }); start = end; }
@@ -33,14 +33,14 @@ export function drawMotionAnimatedParagraph(kit: CanvasKit, canvas: Canvas, line
 	const units = animators.map((animator) => unitsFor(animator, groups, clusters, words, lines.length));
 	const batches: Batch[] = [];
 	for (let i = 0; i < groups.length; i++) {
-		signal?.throwIfAborted(); const group = groups[i]!;
+		signal?.throwIfAborted(); const group = groups[i];
 		let color: MotionColor = colors.find((run) => group.offset >= run.start && group.offset < run.end)?.color ?? [0, 0, 0, 0];
 		let matrix: Matrix = [1, 0, 0, 1, 0, 0]; let opacity = 1;
 		for (let a = 0; a < animators.length; a++) {
-			const animator = animators[a]!; const unit = units[a]![i]!; const weight = motionTextSelectorWeight(animator, unit.index, unit.count);
+			const animator = animators[a]; const unit = units[a][i]; const weight = motionTextSelectorWeight(animator, unit.index, unit.count);
 			matrix = multiply(animatorMatrix(animator, unit, weight), matrix);
 			opacity *= 1 + (animator.opacity - 1) * weight;
-			if (animator.color) color = color.map((v, c) => v + (animator.color![c]! - v) * weight) as unknown as MotionColor;
+			if (animator.color) color = color.map((v, c) => v + (animator.color![c] - v) * weight) as unknown as MotionColor;
 		}
 		color = [color[0], color[1], color[2], color[3] * opacity];
 		const previous = batches.at(-1);
@@ -58,8 +58,8 @@ export function drawMotionAnimatedParagraph(kit: CanvasKit, canvas: Canvas, line
 			paint.setAntiAlias(true); paint.setColor(kit.WHITE, kit.ColorSpace.SRGB); layerPaint.setColorFilter(filter); canvas.saveLayer(layerPaint);
 			try {
 				for (let first = 0; first < batch.groups.length;) {
-					const group = batch.groups[first]!; let end = first + 1; let last = group.last;
-					while (end < batch.groups.length && batch.groups[end]!.run === group.run && batch.groups[end]!.first === last) { last = batch.groups[end]!.last; end++; }
+					const group = batch.groups[first]; let end = first + 1; let last = group.last;
+					while (end < batch.groups.length && batch.groups[end].run === group.run && batch.groups[end].first === last) { last = batch.groups[end].last; end++; }
 					signal?.throwIfAborted();
 					const font = new kit.Font(group.run.typeface, group.run.size, (group.run as GlyphRun & { readonly scaleX?: number }).scaleX ?? 1, 0);
 					try {
@@ -88,16 +88,16 @@ function unitsFor(animator: MotionEvaluatedTextAnimator, groups: readonly Group[
 	const count = animator.selector.unit === 'cluster' ? clusters.size : animator.selector.unit === 'word' ? words.length : lineCount;
 	const indices = groups.map((group) => animator.selector.unit === 'cluster' ? clusters.get(group.offset)! : animator.selector.unit === 'line' ? group.line : wordFor(words, group.offset));
 	const anchors = new Map<number, readonly [number, number]>();
-	for (let i = 0; i < groups.length; i++) { const index = indices[i]!; if (index < 0) continue; const own = groups[i]!; const old = anchors.get(index); if (!old || own.x < old[0]) anchors.set(index, [own.x, own.y]); }
+	for (let i = 0; i < groups.length; i++) { const index = indices[i]; if (index < 0) continue; const own = groups[i]; const old = anchors.get(index); if (!old || own.x < old[0]) anchors.set(index, [own.x, own.y]); }
 	const tracking: number[] = []; let advance = 0;
 	for (let index = 0; index < count; index++) { tracking.push(advance); advance += animator.tracking * motionTextSelectorWeight(animator, index, count); }
-	return groups.map((group, i) => { const index = indices[i]!; const anchor = anchors.get(index) ?? [group.x, group.y]; return { index, count, x: anchor[0], y: anchor[1], tracking: index < 0 ? 0 : tracking[index]! }; });
+	return groups.map((group, i) => { const index = indices[i]; const anchor = anchors.get(index) ?? [group.x, group.y]; return { index, count, x: anchor[0], y: anchor[1], tracking: index < 0 ? 0 : tracking[index] }; });
 }
 
 function wordFor(words: readonly { readonly start: number; readonly end: number }[], offset: number): number {
 	let first = 0; let last = words.length;
-	while (first < last) { const mid = Math.floor((first + last) / 2); if (words[mid]!.start <= offset) first = mid + 1; else last = mid; }
-	return first > 0 && offset < words[first - 1]!.end ? first - 1 : -1;
+	while (first < last) { const mid = Math.floor((first + last) / 2); if (words[mid].start <= offset) first = mid + 1; else last = mid; }
+	return first > 0 && offset < words[first - 1].end ? first - 1 : -1;
 }
 
 function utf8Offsets(text: string): readonly number[] {

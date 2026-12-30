@@ -33,13 +33,13 @@ export function readVideoFadeEnvelope(clip: VideoFadeClip): VideoFadeEnvelope | 
 		{ position: end, value: evaluateInterpolationCurveAtExactPosition(curve, end) },
 	];
 	if (anchors.length > 4) return null;
-	const first = anchors[0]!;
+	const first = anchors[0];
 	const last = anchors.at(-1)!;
 	const peak = Math.max(...anchors.map(({ value }) => value));
 	if (peak <= 0 || first.value !== 0 && first.value !== peak || last.value !== 0 && last.value !== peak
 		|| anchors.slice(1, -1).some(({ value }) => value !== peak)) return null;
 	const scale = clip.sequenceFrameCount / rationalNumber(timeDomain.viewDuration);
-	const fadeInFrames = first.value === 0 ? (rationalNumber(anchors[1]!.position) - rationalNumber(timeDomain.viewStart)) * scale : 0;
+	const fadeInFrames = first.value === 0 ? (rationalNumber(anchors[1].position) - rationalNumber(timeDomain.viewStart)) * scale : 0;
 	const fadeOutFrames = last.value === 0 ? (rationalNumber(last.position) - rationalNumber(anchors.at(-2)!.position)) * scale : 0;
 	return { fadeInFrames: Math.round(fadeInFrames), fadeOutFrames: Math.round(fadeOutFrames), peak };
 }

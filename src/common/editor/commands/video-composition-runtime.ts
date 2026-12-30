@@ -27,7 +27,7 @@ function setVideoComposition(
 	));
 	if (matches.length === 0) throw new ReferenceError(`Video clip ${clipId} is missing.`);
 	if (matches.length !== 1) throw new RangeError(`Video clip ID ${clipId} is not globally unique.`);
-	const clip = matches[0]!;
+	const clip = matches[0];
 	if (dataProperty(clip, 'kind', `clip ${clipId}`) !== 'video') {
 		throw new TypeError(`Clip ${clipId} is not a video clip.`);
 	}

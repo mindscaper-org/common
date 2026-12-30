@@ -41,7 +41,7 @@ export function paintSpectrogramImageData<Image extends RasterImage>(
 	const top = y * transform.d + transform.f;
 	if (![backingWidth, backingHeight, left, top].every(Number.isSafeInteger)
 		|| backingWidth <= 0 || backingHeight <= 0 || !Number.isSafeInteger(pixelSkip * transform.a)) return false;
-	if (!Number.isSafeInteger(transform.d) && !alignedVerticalSpans(columns[0]!, height, transform.d, options)) return false;
+	if (!Number.isSafeInteger(transform.d) && !alignedVerticalSpans(columns[0], height, transform.d, options)) return false;
 	const image = context.createImageData(backingWidth, backingHeight);
 	const pixels = new Uint32Array(image.data.buffer, image.data.byteOffset, image.data.byteLength / 4);
 	let color = 0;

@@ -122,10 +122,10 @@ function warpedNoteProjector(project: AudioWarpRuntimeProject, clip: AudioWarpRu
 		let high = segments.length - 1;
 		while (low < high) {
 			const middle = Math.floor((low + high) / 2);
-			if (frame > segments[middle]!.end) low = middle + 1;
+			if (frame > segments[middle].end) low = middle + 1;
 			else high = middle;
 		}
-		const segment = segments[low]!;
+		const segment = segments[low];
 		return segment.localStart + (frame - segment.start) / (segment.end - segment.start) * segment.length;
 	};
 }

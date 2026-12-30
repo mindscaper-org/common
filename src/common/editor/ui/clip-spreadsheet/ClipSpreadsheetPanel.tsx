@@ -221,7 +221,7 @@ function ClipSpreadsheetSurface({ controller, snapshot, copy, fileService }: Cli
 		if (!range) return '';
 		const selectedColumns = columns.slice(range.left, range.right + 1);
 		return serializeSpreadsheetTsv(Array.from({ length: range.bottom - range.top + 1 },
-			(_, index) => selectedColumns.map(column => rows[range.top + index]!.cells[column.id])));
+			(_, index) => selectedColumns.map(column => rows[range.top + index].cells[column.id])));
 	}
 	async function pasteText(text: string, selected = range): Promise<void> {
 		if (blocked || !snapshot.project) return;
@@ -320,7 +320,7 @@ function ClipSpreadsheetSurface({ controller, snapshot, copy, fileService }: Cli
 		const next = directions[event.key];
 		if (next) { event.preventDefault(); selectCell(next, event.shiftKey); }
 		else if (event.key === 'Tab') { event.preventDefault(); selectCell(nextCell(active, 'horizontal', event.shiftKey ? -1 : 1)); }
-		else if (event.key === 'Enter' || event.key === 'F2' || (event.code === 'Space' && ['reversed', 'inverted'].includes(columns[active.column]!.id))) {
+		else if (event.key === 'Enter' || event.key === 'F2' || (event.code === 'Space' && ['reversed', 'inverted'].includes(columns[active.column].id))) {
 			event.preventDefault(); if (!hasSelection) selectCell(active); beginEdit(active);
 		}
 		else if (event.key.length === 1 && !modifier && !event.altKey) { event.preventDefault(); beginEdit(active, event.key); }

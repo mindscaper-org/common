@@ -32,9 +32,9 @@ export function validateMotionSurface(surface: MotionSurface): void {
 	if (surface.colorSpace !== 'linear-rec709-d65' || surface.alphaMode !== 'premultiplied' || !(surface.pixels instanceof Float32Array)
 		|| surface.pixels.length !== motionSurfaceLength(surface.width, surface.height)) throw new TypeError('Invalid motion working-surface contract.');
 	for (let i = 0; i < surface.pixels.length; i += 4) {
-		const alpha = surface.pixels[i + 3]!;
+		const alpha = surface.pixels[i + 3];
 		if (!Number.isFinite(alpha) || alpha < 0 || alpha > 1) throw new RangeError('Invalid motion pixel alpha.');
-		for (let c = 0; c < 3; c++) if (!Number.isFinite(surface.pixels[i + c]) || surface.pixels[i + c]! < 0 || surface.pixels[i + c]! > alpha + 1e-6) throw new RangeError('Invalid premultiplied SDR motion pixel.');
+		for (let c = 0; c < 3; c++) if (!Number.isFinite(surface.pixels[i + c]) || surface.pixels[i + c] < 0 || surface.pixels[i + c] > alpha + 1e-6) throw new RangeError('Invalid premultiplied SDR motion pixel.');
 	}
 }
 export function motionBlendChannel(backdrop: number, source: number, mode: MotionBlendMode): number {
@@ -55,9 +55,9 @@ export function compositeMotionSurfaces(destination: MotionSurface, source: Moti
 	if (destination.width !== source.width || destination.height !== source.height || !Number.isFinite(opacity)) throw new RangeError('Motion composite dimensions/opacity are invalid.');
 	const weight = clampNumber(opacity, 0, 1);
 	for (let i = 0; i < destination.pixels.length; i += 4) {
-		const ab = destination.pixels[i + 3]!; const as = source.pixels[i + 3]! * weight;
+		const ab = destination.pixels[i + 3]; const as = source.pixels[i + 3] * weight;
 		for (let channel = 0; channel < 3; channel++) {
-			const cb = destination.pixels[i + channel]!; const cs = source.pixels[i + channel]! * weight;
+			const cb = destination.pixels[i + channel]; const cs = source.pixels[i + channel] * weight;
 			destination.pixels[i + channel] = (1 - as) * cb + (1 - ab) * cs + as * ab * motionBlendChannel(ab === 0 ? 0 : cb / ab, as === 0 ? 0 : cs / as, mode);
 		}
 		destination.pixels[i + 3] = as + ab * (1 - as);
@@ -74,10 +74,10 @@ export function motionSurfaceToRgba8(surface: MotionSurface, space: 'srgb' | 're
 	validateMotionSurface(surface);
 	const encoded = new Uint8ClampedArray(surface.pixels.length);
 	for (let i = 0; i < encoded.length; i += 4) {
-		const alpha = surface.pixels[i + 3]!;
+		const alpha = surface.pixels[i + 3];
 		const coverage = Math.round(alpha * 255);
 		if (coverage === 0) continue;
-		for (let c = 0; c < 3; c++) encoded[i + c] = Math.round(255 * encodeMotionChannel(Math.min(1, surface.pixels[i + c]! / alpha), space));
+		for (let c = 0; c < 3; c++) encoded[i + c] = Math.round(255 * encodeMotionChannel(Math.min(1, surface.pixels[i + c] / alpha), space));
 		encoded[i + 3] = coverage;
 	}
 	return encoded;
@@ -86,14 +86,14 @@ export function motionSurfaceFromRgba8(width: number, height: number, encoded: U
 	const surface = createMotionSurface(width, height);
 	if (encoded.length !== surface.pixels.length) throw new RangeError('Motion encoded image byte length does not match dimensions.');
 	for (let i = 0; i < encoded.length; i += 4) {
-		const alpha = encoded[i + 3]! / 255;
-		for (let c = 0; c < 3; c++) surface.pixels[i + c] = decodeMotionChannel(encoded[i + c]! / 255, space) * alpha;
+		const alpha = encoded[i + 3] / 255;
+		for (let c = 0; c < 3; c++) surface.pixels[i + c] = decodeMotionChannel(encoded[i + c] / 255, space) * alpha;
 		surface.pixels[i + 3] = alpha;
 	}
 	return surface;
 }
 export function assertMotion2DMatrix(matrix: MotionMatrix4): void {
-	if ([2, 3, 6, 7, 8, 9, 11, 14].some((index) => Math.abs(matrix[index]!) > 1e-10) || Math.abs(matrix[10] - 1) > 1e-10 || Math.abs(matrix[15] - 1) > 1e-10) {
+	if ([2, 3, 6, 7, 8, 9, 11, 14].some((index) => Math.abs(matrix[index]) > 1e-10) || Math.abs(matrix[10] - 1) > 1e-10 || Math.abs(matrix[15] - 1) > 1e-10) {
 		throw new Error('Unsupported 3D motion transform; a camera-capable renderer is required.');
 	}
 }
@@ -113,7 +113,7 @@ export function transformMotionSurface(source: MotionSurface, width: number, hei
 			if (ix + dx < 0 || ix + dx >= source.width || iy + dy < 0 || iy + dy >= source.height) continue;
 			const weight = (dx ? fx : 1 - fx) * (dy ? fy : 1 - fy);
 			const i = ((iy + dy) * source.width + ix + dx) * 4;
-			red += source.pixels[i]! * weight; green += source.pixels[i + 1]! * weight; blue += source.pixels[i + 2]! * weight; alpha += source.pixels[i + 3]! * weight;
+			red += source.pixels[i] * weight; green += source.pixels[i + 1] * weight; blue += source.pixels[i + 2] * weight; alpha += source.pixels[i + 3] * weight;
 		}
 		const i = (y * width + x) * 4;
 		output.pixels[i] = red; output.pixels[i + 1] = green; output.pixels[i + 2] = blue; output.pixels[i + 3] = Math.min(1, alpha);

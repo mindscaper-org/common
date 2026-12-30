@@ -55,7 +55,7 @@ export function createLocalAssistanceSemanticIndexCustodyV1(
 		const candidates = records.flatMap((record) => candidate(record, authority, projectSha256, project));
 		if (candidates.length === 0) return null;
 		candidates.sort(newestFirst);
-		const sequenceId = candidates[0]!.bundle.sequenceId;
+		const sequenceId = candidates[0].bundle.sequenceId;
 		const sequence = candidates.filter(({ bundle }) => bundle.sequenceId === sequenceId);
 		const latest = new Map<string, Candidate>();
 		for (const entry of sequence) {

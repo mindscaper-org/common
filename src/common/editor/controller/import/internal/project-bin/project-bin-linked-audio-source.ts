@@ -46,7 +46,7 @@ export function sameAudioSource(current: ProjectBinLinkedAudioRelinkSource | nul
 
 export function projectOwnsAudioSource(project: ProjectBinLinkedAudioRelinkProject, source: AudioSource): boolean {
 	for (let index = project.sources.length - 1; index >= 0; index--) {
-		const current = project.sources[index]!;
+		const current = project.sources[index];
 		if (current.id === source.id) return sameAudioSource(current, source);
 	}
 	return false;
@@ -82,7 +82,7 @@ export function compoundAudioSource(
 	let audioSource: AudioSource | null = null;
 	// Consume only the selected source IDs, taking the last record for each ID.
 	for (let index = project.sources.length - 1; index >= 0 && sourceIds.size > 0; index--) {
-		const source = project.sources[index]!;
+		const source = project.sources[index];
 		if (!sourceIds.delete(source.id) || source.kind !== 'audio') continue;
 		if (audioSource) {
 			audioSource = null;

@@ -43,7 +43,7 @@ export function registerCpuProfiler(options: {
 			}
 		};
 		let release: () => void = () => {};
-		settled = new Promise<void>(resolve => { release = resolve; });
+		settled = new Promise(resolve => { release = resolve; });
 		cancel = stop;
 		try {
 			debug.attach('1.3');

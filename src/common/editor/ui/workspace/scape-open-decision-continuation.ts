@@ -45,7 +45,7 @@ export function createScapeOpenDecisionContinuation<Inspection extends ScapeOpen
 			file: value.file,
 			inspected: value.inspected,
 		});
-		return new Promise<ScapeOpenDecisionChoice>((resolve, reject) => {
+		return new Promise((resolve, reject) => {
 			const record: PendingDecision<Inspection> = {
 				prompt,
 				signal: value.signal,

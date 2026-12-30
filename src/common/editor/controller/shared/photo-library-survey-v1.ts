@@ -84,7 +84,7 @@ export class PhotoLibrarySurveyV1 {
 			throw new RangeError('Survey requires two through64 distinct selected visible photos.');
 		}
 		const ids = Object.freeze(context.ids.filter(id => selected.includes(id)));
-		this.#publishView({ captured: ids, available: ids, ids, removed: EMPTY, focused: ids[0]! });
+		this.#publishView({ captured: ids, available: ids, ids, removed: EMPTY, focused: ids[0] });
 	}
 
 	focus(photoId: string): void {

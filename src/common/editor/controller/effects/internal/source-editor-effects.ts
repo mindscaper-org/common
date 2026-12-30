@@ -168,7 +168,7 @@ export function createSourceEditorEffects<Buffer extends AudioBufferLike>(depend
 			}), signal ?? undefined);
 			signal?.throwIfAborted();
 			if (!window) return false;
-			for (const [channel, destination] of output.entries()) destination.set(window.channels[channel]!, from - startFrame);
+			for (const [channel, destination] of output.entries()) destination.set(window.channels[channel], from - startFrame);
 		}
 		return true;
 	}
@@ -194,7 +194,7 @@ export function createSourceEditorEffects<Buffer extends AudioBufferLike>(depend
 		for (const [index, output] of merged.entries()) {
 			const original = buffer.getChannelData(index);
 			output.set(original.subarray(0, startFrame));
-			suffix[index]!.set(original.subarray(endFrame));
+			suffix[index].set(original.subarray(endFrame));
 		}
 		return merged;
 	}

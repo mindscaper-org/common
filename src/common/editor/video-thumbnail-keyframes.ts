@@ -56,7 +56,7 @@ async function openKeyframeIndex(file: Blob): Promise<KeyframeIndex> {
 	try {
 		const tracks = await input.getVideoTracks();
 		if (tracks.length !== 1) throw new Error('A thumbnail keyframe index requires one unambiguous video track.');
-		const packets = new EncodedPacketSink(tracks[0]!);
+		const packets = new EncodedPacketSink(tracks[0]);
 		return {
 			async neighbours(timestamp) {
 				const before = await packets.getKeyPacket(timestamp, { metadataOnly: true });

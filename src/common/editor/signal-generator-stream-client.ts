@@ -86,7 +86,7 @@ export async function generateAudioEditorSignalStream(
 			},
 			async finish(): Promise<WaveformPeakPyramid | null> {
 				if (!complete) throw new Error('Generator stream is incomplete.');
-				try { return await call<WaveformPeakPyramid | null>({ operation: 'finish' }); } finally { close(); }
+				try { return await call({ operation: 'finish' }); } finally { close(); }
 			},
 		});
 	} catch (error) { close(); throw error; }

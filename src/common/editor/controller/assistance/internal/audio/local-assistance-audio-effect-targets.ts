@@ -49,7 +49,7 @@ export function localAssistanceAudioEffectTargets(
 		if (clip?.kind === 'audio') explicitIds.add(id);
 		else if (clip?.kind === 'video' && typeof clip.avLinkId === 'string') {
 			const peers = clips.filter(candidate => candidate.kind === 'audio' && candidate.avLinkId === clip.avLinkId);
-			if (peers.length === 1 && typeof peers[0]!.id === 'string') explicitIds.add(peers[0]!.id);
+			if (peers.length === 1 && typeof peers[0].id === 'string') explicitIds.add(peers[0].id);
 		}
 	}
 	const targets: LocalAssistanceAudioEffectTarget[] = [];
@@ -59,7 +59,7 @@ export function localAssistanceAudioEffectTargets(
 		const selected = explicitIds.has(clip.id)
 			|| rangedTracks && owners?.some(track => selectedTracks.has(String(track.id)));
 		if (!selected) continue;
-		if (owners?.length !== 1 || typeof owners[0]!.id !== 'string') {
+		if (owners?.length !== 1 || typeof owners[0].id !== 'string') {
 			throw new Error('Selected audio has ambiguous track ownership.');
 		}
 		const clipStart = Number(clip.timelineStartFrame), clipEnd = clipStart + Number(clip.durationFrames);
@@ -69,7 +69,7 @@ export function localAssistanceAudioEffectTargets(
 		const start = ranged ? Math.max(startFrame, clipStart) : clipStart;
 		const end = ranged ? Math.min(endFrame, clipEnd) : clipEnd;
 		if (end <= start) continue;
-		const trackId = owners[0]!.id;
+		const trackId = owners[0].id;
 		targets.push(Object.freeze({ clipId: clip.id, trackId, selection: Object.freeze({
 			startFrame: start, endFrame: end, trackIds: Object.freeze([trackId]),
 			clipIds: Object.freeze([clip.id]), frequencyRange: null,

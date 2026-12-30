@@ -54,24 +54,24 @@ export async function writeLinearDefringeV1(plan: PreparedLinearDefringeV1, sour
 		const row = Math.floor(index / rowStride), slot = row % 3, start = row * rowStride, cached = slot * encodedStride, within = index - start;
 		if (rowIds[slot] !== row) {
 			for (let x = 0; x < width; x++) for (let channel = 0; channel < 3; channel++) {
-				rows[cached + x * 3 + channel] = linearKernelEncodedV1(planes.source[start + x * 4 + channel]!);
+				rows[cached + x * 3 + channel] = linearKernelEncodedV1(planes.source[start + x * 4 + channel]);
 			}
 			rowIds[slot] = row;
 		}
-		return rows[cached + Math.floor(within / 4) * 3 + within % 4]!;
+		return rows[cached + Math.floor(within / 4) * 3 + within % 4];
 	};
 	const output: ImageDefringeKernelPixelV1 = { red: 0, green: 0, blue: 0, redChanged: false, greenChanged: false, blueChanged: false };
 	try {
 		for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
 			const index = (y * width + x) * 4;
-			let red = planes.source[index]!, green = planes.source[index + 1]!, blue = planes.source[index + 2]!;
+			let red = planes.source[index], green = planes.source[index + 1], blue = planes.source[index + 2];
 			if (planes.source[index + 3] !== 0) {
 				writeImageDefringeKernelPixelV1(state.effect, planes.source, width, height, x, y, encode, output);
 				if (output.redChanged) red = linearKernelDecodedV1(output.red);
 				if (output.greenChanged) green = linearKernelDecodedV1(output.green);
 				if (output.blueChanged) blue = linearKernelDecodedV1(output.blue);
 			}
-			writeLinearKernelPixelV1(planes.target, index, red, green, blue, planes.source[index + 3]!);
+			writeLinearKernelPixelV1(planes.target, index, red, green, blue, planes.source[index + 3]);
 			if (budget.visit()) await budget.yield();
 		}
 		check();

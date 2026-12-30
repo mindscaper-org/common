@@ -78,7 +78,7 @@ function curves(effect: Effect & { type: 'point-curves-v1' | 'parametric-curves-
 		for (const [index, point] of points.entries()) {
 			values[channelIndex * 64 + index * 2] = point.x; values[channelIndex * 64 + index * 2 + 1] = point.y;
 			if (index === 0) continue;
-			const previous = points[index - 1]!;
+			const previous = points[index - 1];
 			if (point.x === previous.x) continue;
 			const slope = (point.y - previous.y) / (point.x - previous.x);
 			if (Math.fround(point.x) === Math.fround(previous.x) || !Number.isFinite(slope) || !Number.isFinite(Math.fround(slope))) supported = false;
@@ -101,7 +101,7 @@ export function preparePixelFrameWebGl2ColorsCurrentV1(value: unknown): readonly
 		let data: Data, supported = true;
 		switch (effect.type) {
 			case 'white-balance-v1': case 'tone-ladder-v1': {
-				const global = preparePixelFrameWebGl2GlobalsCurrentV1([effect])[0]!;
+				const global = preparePixelFrameWebGl2GlobalsCurrentV1([effect])[0];
 				data = { ...base(effect, effect.type === 'white-balance-v1' ? 1 : 2), params0: global.params0, params1: global.params1 }; break;
 			}
 			case 'chroma-v1': data = { ...base(effect, 3), params0: tuple(effect.params.saturation, effect.params.vibrance) }; break;

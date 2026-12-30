@@ -34,10 +34,10 @@ export function gradeUnifiedExactLinearSourceFrame(
 				if (signal !== undefined) Reflect.apply(CHECK, signal, []);
 				const end = start + rowLength;
 				for (let offset = start; offset < end; offset += 4) {
-					pixels[offset] = palette[source[offset]!]!;
-					pixels[offset + 1] = palette[source[offset + 1]!]!;
-					pixels[offset + 2] = palette[source[offset + 2]!]!;
-					pixels[offset + 3] = opacityByByte[source[offset + 3]!]!;
+					pixels[offset] = palette[source[offset]];
+					pixels[offset + 1] = palette[source[offset + 1]];
+					pixels[offset + 2] = palette[source[offset + 2]];
+					pixels[offset + 3] = opacityByByte[source[offset + 3]];
 				}
 			}
 			return Object.freeze({ width, height: frame.height, pixels });
@@ -46,15 +46,15 @@ export function gradeUnifiedExactLinearSourceFrame(
 	for (let offset = 0; offset < pixels.length; offset += 4) {
 		if (offset % (frame.width * 4) === 0 && signal !== undefined) Reflect.apply(CHECK, signal, []);
 		if (palette) {
-			pixels[offset] = palette[frame.pixels[offset]!]!;
-			pixels[offset + 1] = palette[frame.pixels[offset + 1]!]!;
-			pixels[offset + 2] = palette[frame.pixels[offset + 2]!]!;
-			pixels[offset + 3] = opacityByByte[frame.pixels[offset + 3]!]!;
+			pixels[offset] = palette[frame.pixels[offset]];
+			pixels[offset + 1] = palette[frame.pixels[offset + 1]];
+			pixels[offset + 2] = palette[frame.pixels[offset + 2]];
+			pixels[offset + 3] = opacityByByte[frame.pixels[offset + 3]];
 			continue;
 		}
 		const value = applyPreparedManagedSdrGradeStackLinearChannelsV1(prepared,
-			frame.pixels[offset]! / scale, frame.pixels[offset + 1]! / scale,
-			frame.pixels[offset + 2]! / scale, frame.pixels[offset + 3]! / scale);
+			frame.pixels[offset] / scale, frame.pixels[offset + 1] / scale,
+			frame.pixels[offset + 2] / scale, frame.pixels[offset + 3] / scale);
 		pixels.set(value, offset);
 	}
 	return Object.freeze({ width: frame.width, height: frame.height, pixels });

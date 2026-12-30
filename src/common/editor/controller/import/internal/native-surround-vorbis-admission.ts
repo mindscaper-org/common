@@ -26,17 +26,17 @@ export async function nativeSurroundVorbisAdmission(file: Blob, signal?: AbortSi
 	if (first.length !== 58 || ascii(first, 0, 4) !== 'OggS' || first[4] !== 0 || first[5] !== 2
 		|| first[26] !== 1 || first[27] !== 30 || first[28] !== 1 || ascii(first, 29, 6) !== 'vorbis'
 		|| initial.getUint32(35, true) !== 0) return null;
-	const channelCount = first[39]!, sampleRate = initial.getUint32(40, true);
+	const channelCount = first[39], sampleRate = initial.getUint32(40, true);
 	if (channelCount < 3 || channelCount > 8 || sampleRate < 8_000 || sampleRate > 192_000) return null;
 	const serial = initial.getUint32(14, true), pages: Page[] = [];
 	let metadataPackets = 3, offset = 0, sequence = 0, continued = false, packetCount = 0;
 	while (offset < file.size) {
 		const header = await read(offset, 27);
-		if (header.length !== 27 || ascii(header, 0, 4) !== 'OggS' || header[4] !== 0 || header[5]! & ~7) return null;
-		const view = new DataView(header.buffer), flags = header[5]!;
+		if (header.length !== 27 || ascii(header, 0, 4) !== 'OggS' || header[4] !== 0 || header[5] & ~7) return null;
+		const view = new DataView(header.buffer), flags = header[5];
 		if (view.getUint32(14, true) !== serial || view.getUint32(18, true) !== sequence++
 			|| Boolean(flags & 1) !== continued || Boolean(flags & 2) !== (offset === 0)) return null;
-		const laces = await read(offset + 27, header[26]!);
+		const laces = await read(offset + 27, header[26]);
 		if (laces.length !== header[26]) return null;
 		const size = 27 + laces.length + laces.reduce((sum, byte) => sum + byte, 0);
 		if (size > file.size - offset) return null;

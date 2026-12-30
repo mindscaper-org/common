@@ -44,7 +44,7 @@ export function normalizeMotionAeGaussianControls(input: unknown): MotionAeGauss
 			const raw = array(value.children, 32), children: MotionAeGaussianControl[] = [];
 			for (let index = 0; index < raw.length; index++) {
 				const child = visit(raw[index], depth + 1);
-				for (let previous = 0; previous < children.length; previous++) if (children[previous]!.matchName === child.matchName) throw new Error('Gaussian control match names are duplicate or ambiguous.');
+				for (let previous = 0; previous < children.length; previous++) if (children[previous].matchName === child.matchName) throw new Error('Gaussian control match names are duplicate or ambiguous.');
 				children.push(child);
 			}
 			return { kind, matchName, children };
@@ -63,7 +63,7 @@ export function motionAeGaussianControl(root: MotionAeGaussianControl, path: rea
 	for (let index = 0; index < path.length; index++) {
 		if (current.kind !== 'group') throw new Error('Gaussian blurriness path crosses a scalar control.');
 		let found: MotionAeGaussianControl | null = null;
-		for (let child = 0; child < current.children.length; child++) if (current.children[child]!.matchName === path[index]) found = current.children[child]!;
+		for (let child = 0; child < current.children.length; child++) if (current.children[child].matchName === path[index]) found = current.children[child];
 		if (!found) throw new Error('Gaussian blurriness path does not resolve.'); current = found;
 	}
 	if (current.kind !== 'scalar') throw new Error('Gaussian blurriness must select one scalar control.'); return current;

@@ -82,7 +82,7 @@ export async function openStreamedWavPackImportSession(
 					sampleRate: group.sampleRate, numberOfChannels: group.channelCount, numberOfFrames: group.frameCount,
 					copyTo(destination, options) {
 						const start = options.frameOffset ?? 0;
-						destination.set(channels[options.planeIndex]!.subarray(start, start + (options.frameCount ?? group.frameCount)));
+						destination.set(channels[options.planeIndex].subarray(start, start + (options.frameCount ?? group.frameCount)));
 					},
 					close() { /* The source chunk owner releases the bounded planar arrays after this sample. */ },
 				};
@@ -197,12 +197,12 @@ function verifyOriginalBlockChecksum(bytes: Uint8Array, flags: number): void {
 	while (position < bytes.length) {
 		if (++entries > 4096 || position + 2 > bytes.length) throw new Error('The WavPack metadata is malformed.');
 		const start = position;
-		const id = bytes[position++]!;
-		let words = bytes[position++]!;
+		const id = bytes[position++];
+		let words = bytes[position++];
 		if (id & 0x80) {
 			if (position + 2 > bytes.length) throw new Error('The WavPack metadata is truncated.');
-			words += bytes[position++]! << 8;
-			words += bytes[position++]! << 16;
+			words += bytes[position++] << 8;
+			words += bytes[position++] << 16;
 		}
 		const dataLength = words * 2 - ((id & 0x40) ? 1 : 0);
 		if (dataLength < 0 || position + words * 2 > bytes.length) throw new Error('The WavPack metadata size is invalid.');
@@ -212,10 +212,10 @@ function verifyOriginalBlockChecksum(bytes: Uint8Array, flags: number): void {
 				throw new Error('The WavPack original checksum declaration is malformed.');
 			}
 			let checksum = 0xffff_ffff;
-			for (let index = 0; index < start; index += 2) checksum = (Math.imul(checksum, 3) + bytes[index]! + (bytes[index + 1]! << 8)) >>> 0;
+			for (let index = 0; index < start; index += 2) checksum = (Math.imul(checksum, 3) + bytes[index] + (bytes[index + 1] << 8)) >>> 0;
 			if (dataLength === 2) checksum = (checksum ^ (checksum >>> 16)) & 0xffff;
 			let actual = 0;
-			for (let index = 0; index < dataLength; index += 1) actual += bytes[position + index]! * 2 ** (index * 8);
+			for (let index = 0; index < dataLength; index += 1) actual += bytes[position + index] * 2 ** (index * 8);
 			if (checksum !== actual) throw new Error('The WavPack original block checksum failed.');
 		}
 		position += words * 2;

@@ -233,8 +233,8 @@ export async function renderExactAudioWarpToSink(
 	// channels is conservative; the first window establishes actual geometry.
 	const admittedChannelCount = 32;
 	while (cursor < endFrame) {
-		const intervalEnd = timeline.ranges[interval]!.endFrame;
-		if (cursor >= intervalEnd) { cursor = timeline.ranges[++interval]!.startFrame; continue; }
+		const intervalEnd = timeline.ranges[interval].endFrame;
+		if (cursor >= intervalEnd) { cursor = timeline.ranges[++interval].startFrame; continue; }
 		throwIfAborted(signal);
 		assertProjectAuthority(engine, project, authorityFingerprint);
 		const activePreRoll = Math.min(preRollFrames, cursor);

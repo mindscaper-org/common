@@ -31,19 +31,19 @@ export function exportMotionAeHostProject(host: MotionAeExportHost, transferId: 
 		if (compositions.length > 256 || footage.length > 4096 || report.length > 65_536) throw new Error('AE bridge item/report budget exceeded.');
 		let totalBytes = 0, totalLayers = 0;
 		for (let index = 0; index < compositions.length; index++) {
-			totalLayers += compositions[index]!.layers.length;
+			totalLayers += compositions[index].layers.length;
 			if (totalLayers > 4096) throw new Error('AE bridge layer budget exceeded.');
 		}
 		for (let index = 0; index < footage.length; index++) {
-			host.checkCancelled(); const item = footage[index]!;
+			host.checkCancelled(); const item = footage[index];
 			if (item.path === null) continue;
 			totalBytes += item.byteLength ?? 0;
 			if (totalBytes > 274_877_906_944) throw new Error('AE bridge media byte budget exceeded.'); transaction.copyMedia(item);
 		}
 		if (transaction.render) {
 			host.checkCancelled(); const rendered = transaction.render(compositions); footage = footage.concat(rendered.footage);
-			for (let index = 0; index < rendered.report.length; index++) report.push(rendered.report[index]!);
-			for (let index = 0; index < rendered.footage.length; index++) totalBytes += rendered.footage[index]!.byteLength ?? 0;
+			for (let index = 0; index < rendered.report.length; index++) report.push(rendered.report[index]);
+			for (let index = 0; index < rendered.footage.length; index++) totalBytes += rendered.footage[index].byteLength ?? 0;
 			if (footage.length > 4096 || report.length > 65_536 || totalBytes > 274_877_906_944) throw new Error('AE rendered package item/report/media budget exceeded.');
 		}
 		const exchange: MotionAeExchange = { format: 'org.motionscaper.ae-exchange', version: 1, transferId,

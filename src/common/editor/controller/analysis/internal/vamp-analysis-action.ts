@@ -139,14 +139,14 @@ export function createDesktopVampAnalysisAction(options: Readonly<{
 				});
 				const output = configuredOutput(configured, row, request, sessionId);
 				const nativeFeatures: unknown[] = [];
-				for (let startFrame = 0; startFrame < channels[0]!.length; startFrame += CHUNK_FRAMES) {
+				for (let startFrame = 0; startFrame < channels[0].length; startFrame += CHUNK_FRAMES) {
 					signal.throwIfAborted();
 					assertProject(options.getProject(), input.projectId, input.projectRevision);
-					const endFrame = Math.min(channels[0]!.length, startFrame + CHUNK_FRAMES);
+					const endFrame = Math.min(channels[0].length, startFrame + CHUNK_FRAMES);
 					const pcm = channels.slice(0, channelCount).map((channel) => channel.slice(startFrame, endFrame));
 					if (channelCount < channels.length) {
-						const mono = pcm[0]!, right = channels[1]!;
-						for (let frame = 0; frame < mono.length; frame += 1) mono[frame] = (mono[frame]! + right[startFrame + frame]!) * .5;
+						const mono = pcm[0], right = channels[1];
+						for (let frame = 0; frame < mono.length; frame += 1) mono[frame] = (mono[frame] + right[startFrame + frame]) * .5;
 					}
 					const batch = record(await bridge.pushNativeVampAnalyzerPcm({
 						sessionId, startFrame, channels: pcm,
@@ -202,7 +202,7 @@ function configuredOutput(
 			hasDuration: output.hasDuration,
 		});
 	});
-	const descriptor = normalizeVampAnalyzerCatalog([{ ...stripConfiguration(row), outputs }])[0]!;
+	const descriptor = normalizeVampAnalyzerCatalog([{ ...stripConfiguration(row), outputs }])[0];
 	const selected = descriptor.outputs.find(({ id }) => id === request.outputId);
 	if (selected === undefined) {
 		throw new Error('The selected Vamp output is no longer available after configuration.');
@@ -236,7 +236,7 @@ function admitNativeCatalog(value: unknown): readonly Readonly<NativeCatalogRow>
 			throw new RangeError('Invalid native Vamp channel range.');
 		}
 		const { configuration: _configuration, ...descriptor } = row;
-		const admitted = normalizeVampAnalyzerCatalog([descriptor])[0]!;
+		const admitted = normalizeVampAnalyzerCatalog([descriptor])[0];
 		return Object.freeze({ ...admitted, configuration: admittedConfiguration });
 	}));
 }

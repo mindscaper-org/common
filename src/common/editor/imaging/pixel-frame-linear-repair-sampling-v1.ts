@@ -15,9 +15,9 @@ export function sampleLinearRepairDonorV1(original: Float32Array<ArrayBuffer>, w
 		const sx = left + dx, sy = top + dy;
 		if (sx < 0 || sy < 0 || sx >= width || sy >= height) continue;
 		const offset = (sy * width + sx) * 4;
-		const weight = (dx === 0 ? 1 - fx : fx) * (dy === 0 ? 1 - fy : fy) * original[offset + 3]!;
+		const weight = (dx === 0 ? 1 - fx : fx) * (dy === 0 ? 1 - fy : fy) * original[offset + 3];
 		if (weight === 0) continue;
-		alpha += weight; red += original[offset]! * weight; green += original[offset + 1]! * weight; blue += original[offset + 2]! * weight;
+		alpha += weight; red += original[offset] * weight; green += original[offset + 1] * weight; blue += original[offset + 2] * weight;
 	}
 	sample.alpha = alpha; sample.red = alpha === 0 ? 0 : red / alpha;
 	sample.green = alpha === 0 ? 0 : green / alpha; sample.blue = alpha === 0 ? 0 : blue / alpha;
@@ -31,7 +31,7 @@ export function blendLinearRepairSampleV1(output: Float32Array<ArrayBuffer>, off
 	const weight = clampNumber(amount * sample.alpha, 0, 1);
 	if (weight === 0) return;
 	const before = 1 - weight;
-	writeLinearKernelPixelV1(output, offset, weight === 1 ? sample.red : before * output[offset]! + weight * sample.red,
-		weight === 1 ? sample.green : before * output[offset + 1]! + weight * sample.green,
-		weight === 1 ? sample.blue : before * output[offset + 2]! + weight * sample.blue, output[offset + 3]!);
+	writeLinearKernelPixelV1(output, offset, weight === 1 ? sample.red : before * output[offset] + weight * sample.red,
+		weight === 1 ? sample.green : before * output[offset + 1] + weight * sample.green,
+		weight === 1 ? sample.blue : before * output[offset + 2] + weight * sample.blue, output[offset + 3]);
 }

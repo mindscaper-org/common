@@ -210,8 +210,8 @@ function parityCase(
 		curve: Object.freeze({ anchors, segments: Object.freeze([segment]) }),
 		queries: Object.freeze(QUERY_POSITIONS.map((query, index) => Object.freeze({
 			...query,
-			expectedValue: expectedValues[index]!,
-			expectedPresentation: presentations[index]!,
+			expectedValue: expectedValues[index],
+			expectedPresentation: presentations[index],
 		}))),
 	});
 }

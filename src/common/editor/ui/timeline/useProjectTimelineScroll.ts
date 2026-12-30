@@ -34,7 +34,7 @@ export function useProjectTimelineScroll(
 }
 
 export function useProjectTimelineWaveformRulers(views: ProjectTimelineViews, projectId: string | undefined) {
-	const [waveformRulerState, setWaveformRulerState] = useState<WaveformRulers>(() => (
+	const [waveformRulerState, setWaveformRulerState] = useState(() => (
 		projectId ? views.get(projectId)?.waveformRulers ?? EMPTY_WAVEFORM_RULERS : EMPTY_WAVEFORM_RULERS
 	));
 	useLayoutEffect(() => {

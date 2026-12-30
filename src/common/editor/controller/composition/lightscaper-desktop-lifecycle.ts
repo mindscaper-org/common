@@ -44,7 +44,7 @@ export class LightscaperDesktopLifecycle {
 		if (this.#mount) return this.#mount;
 		if (this.#disposed) return Promise.resolve();
 		let settle!: () => void;
-		this.#mount = new Promise<void>(resolve => { settle = resolve; });
+		this.#mount = new Promise(resolve => { settle = resolve; });
 		this.#live = true;
 		try {
 			const unsubscribe = this.#options.bridge.onCloseRequested(request => { this.#request(request); });
@@ -66,7 +66,7 @@ export class LightscaperDesktopLifecycle {
 	dispose(): Promise<void> {
 		if (this.#disposal) return this.#disposal;
 		let resolve!: () => void, reject!: (error: unknown) => void;
-		this.#disposal = new Promise<void>((yes, no) => { resolve = yes; reject = no; });
+		this.#disposal = new Promise((yes, no) => { resolve = yes; reject = no; });
 		void this.#disposal.catch(() => undefined);
 		this.#disposed = true; this.#live = false;
 		const unsubscribe = this.#unsubscribe; this.#unsubscribe = null;
@@ -110,7 +110,7 @@ export class LightscaperDesktopLifecycle {
 				} else {
 					this.#closing = true;
 					let resolve!: () => void, reject!: (error: unknown) => void;
-					this.#retirement = new Promise<void>((yes, no) => { resolve = yes; reject = no; });
+					this.#retirement = new Promise((yes, no) => { resolve = yes; reject = no; });
 					void this.#retirement.catch(() => undefined);
 					// Keep synchronous throws as a terminal failed retirement. A
 					// partially retired generation must never be reopened by retry.

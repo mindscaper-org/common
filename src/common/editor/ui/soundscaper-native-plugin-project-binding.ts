@@ -316,5 +316,5 @@ function locateProjectEffect(
 	if (matches.length !== 1) {
 		throw new Error('A persisted native plug-in state must bind exactly one authored rack effect.')
 	}
-	return Object.freeze(matches[0]!)
+	return Object.freeze(matches[0])
 }

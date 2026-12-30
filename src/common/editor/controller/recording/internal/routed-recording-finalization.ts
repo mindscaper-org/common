@@ -253,7 +253,7 @@ export function createRoutedRecordingFinalization(runtime: RoutedRecordingFinali
 					punches, projectRate,
 				);
 				if (transitioned.length === 1) {
-					const only = transitioned[0]!;
+					const only = transitioned[0];
 					commands.push(runtime.createAddSourceCommand(only.source), runtime.preparePunchCommand(
 						projectScope.project, only.punch,
 					));

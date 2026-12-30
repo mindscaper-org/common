@@ -6,7 +6,7 @@ import { createMidiProjectProgramDefaults, isMidiProgramStateEvent } from './mid
 
 /** These are the performance controls interpreted by the beta PCM fallback. */
 export function isMidiPerformanceStateEvent(event: MidiFileEvent): boolean {
-	return (event.status & 240) === 224 || ((event.status & 240) === 176 && [7, 10, 11, 64, 121].includes(event.data[0]!));
+	return (event.status & 240) === 224 || ((event.status & 240) === 176 && [7, 10, 11, 64, 121].includes(event.data[0]));
 }
 
 export function createMidiPerformanceStateProjection(events: readonly MidiFileEvent[], volumeDefault = 127) {
@@ -49,7 +49,7 @@ function changes(event: MidiFileEvent): readonly MidiFileEvent[] {
 function key(event: MidiFileEvent): string { return `${event.status}:${(event.status & 240) === 176 ? event.data[0] : ''}`; }
 
 function defaultState(event: MidiFileEvent, volumeDefault = 127): MidiFileEvent {
-	return { ...event, frame: 0, data: (event.status & 240) === 224 ? [0, 64] : [event.data[0]!, event.data[0] === 7 ? volumeDefault : event.data[0] === 10 ? 64 : event.data[0] === 64 ? 0 : 127] };
+	return { ...event, frame: 0, data: (event.status & 240) === 224 ? [0, 64] : [event.data[0], event.data[0] === 7 ? volumeDefault : event.data[0] === 10 ? 64 : event.data[0] === 64 ? 0 : 127] };
 }
 
 export interface MidiPerformanceOccurrence {
@@ -93,14 +93,14 @@ export function quietMidiClipPerformanceEvents(document: MidiFileDocument, occur
 		reserve(1); const trackAdded = added.get(track) ?? []; trackAdded.push(event); added.set(track, trackAdded);
 	};
 	for (let index = 0; index < markers.length;) {
-		const frame = markers[index]!.frame;
+		const frame = markers[index].frame;
 		const from = index;
-		while (index < markers.length && markers[index]!.frame === frame) index += 1;
+		while (index < markers.length && markers[index].frame === frame) index += 1;
 		const starts: PerformanceBoundary[] = [];
 		for (let cursor = from; cursor < index; cursor += 1) {
-			const marker = markers[cursor]!;
+			const marker = markers[cursor];
 			if (marker.kind === 2) continue;
-			for (const channel of marker.channels) active[channel] = active[channel]! + (marker.kind === 1 ? 1 : -1);
+			for (const channel of marker.channels) active[channel] = active[channel] + (marker.kind === 1 ? 1 : -1);
 			if (marker.kind === 1) starts.push(marker);
 		}
 		for (const { occurrence } of starts) {
@@ -122,7 +122,7 @@ export function quietMidiClipPerformanceEvents(document: MidiFileDocument, occur
 			}
 		}
 		for (let cursor = from; cursor < index; cursor += 1) {
-			const marker = markers[cursor]!;
+			const marker = markers[cursor];
 			if (marker.kind === 2) {
 				for (const event of quietChanges(marker.event)) state.set(key(event), { track: marker.track, event });
 				programs.observe(marker.event, marker.track);
@@ -144,6 +144,6 @@ function quietDefault(event: MidiFileEvent, volume: number): MidiFileEvent {
 }
 
 function equivalentPerformanceState(a: MidiFileEvent, b: MidiFileEvent): boolean {
-	if ((a.status & 240) === 176 && a.data[0] === 64) return (a.data[1]! >= 64) === (b.data[1]! >= 64);
+	if ((a.status & 240) === 176 && a.data[0] === 64) return (a.data[1] >= 64) === (b.data[1] >= 64);
 	return a.data.length === b.data.length && a.data.every((value, index) => value === b.data[index]);
 }

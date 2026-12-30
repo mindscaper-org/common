@@ -71,7 +71,7 @@ export function createMidiService(dependencies: MidiServiceDependencies): Readon
 		addTrack: () => enqueue(async project => {
 			const timing = midiProjectTiming(project);
 			const durationFrames = createIndexedBeatFrameProjector(timing.tempoMap, project.sampleRate)(barStartBeat(4, timing.signatureMap));
-			return (await importTracks(project, [{ name: dependencies.trackName(), data: { version: 1, notes: [] } }], 0, durationFrames))[0]!;
+			return (await importTracks(project, [{ name: dependencies.trackName(), data: { version: 1, notes: [] } }], 0, durationFrames))[0];
 		}),
 		addNote: (clipId, note) => {
 			const authored = structuredClone(note);
@@ -302,7 +302,7 @@ export function createMidiService(dependencies: MidiServiceDependencies): Readon
 			}
 			if (!commands.length) throw new RangeError('The MIDI file has no tracks.');
 			current();
-			commitOwned({ type: 'batch', commands }, { selectTrackId: created[0]!.trackId, selectClipId: created[0]!.clipId });
+			commitOwned({ type: 'batch', commands }, { selectTrackId: created[0].trackId, selectClipId: created[0].clipId });
 			return created;
 		} catch (error) { return rollbackSources(sources, error); }
 	}

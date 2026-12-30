@@ -10,6 +10,6 @@ export function copyDerivedTrackProcessors<Effect extends Readonly<{ id: string 
 	createId: (prefix: string) => string,
 ) {
 	const effects = (sourceTrack.effects ?? []).map(effect => ({ ...structuredClone(effect), id: createId('effect') }));
-	const effectIds = new Map((sourceTrack.effects ?? []).map((effect, index) => [effect.id, effects[index]!.id]));
+	const effectIds = new Map((sourceTrack.effects ?? []).map((effect, index) => [effect.id, effects[index].id]));
 	return { effects, commands: copyDerivedTrackEffectAutomation(project, sourceTrack.id, targetTrackId, effectIds, createId) };
 }

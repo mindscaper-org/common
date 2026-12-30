@@ -12,9 +12,9 @@ export async function writeFlacFileMetadata(blob: Blob, metadata: Readonly<Recor
 	while (!last) {
 		if (++count > 128 || offset > 16 * 1024 ** 2) throw new RangeError('The FLAC metadata exceeds its bound.');
 		const header = await metadataBlobBytes(blob, offset, offset + 4, signal);
-		last = Boolean(header[0]! & 128);
-		const type = header[0]! & 127;
-		const length = header[1]! * 65536 + header[2]! * 256 + header[3]!;
+		last = Boolean(header[0] & 128);
+		const type = header[0] & 127;
+		const length = header[1] * 65536 + header[2] * 256 + header[3];
 		if (offset + 4 + length > blob.size || type === 127 || count === 1 && (type !== 0 || length !== 34)
 			|| count > 1 && type === 0) throw new RangeError('Invalid FLAC metadata block.');
 		if (type !== 4 && type !== 6 && type !== 1) blocks.push({ type, body: blob.slice(offset + 4, offset + 4 + length) });

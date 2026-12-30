@@ -95,7 +95,7 @@ export async function materializeUnifiedExactRenderVisualEntryV13(
 			graph, width, height, options.maskInputs ?? new Map(),
 		);
 		for (let index = 0; index < mask.length; index += 1) {
-			pixels[index * 4 + 3] = Math.round(pixels[index * 4 + 3]! * mask[index]! / 255);
+			pixels[index * 4 + 3] = Math.round(pixels[index * 4 + 3] * mask[index] / 255);
 		}
 	}
 	return Object.freeze({ width, height, pixels });
@@ -217,13 +217,13 @@ function drawText(
 	const rgba = color(document.color);
 	for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
 		throwIfAborted(signal);
-		const line = [...lines[lineIndex]!];
+		const line = [...lines[lineIndex]];
 		const lineWidth = Math.max(0, line.length * advance - cell);
 		const originX = document.horizontalAlign === 'start' ? cell * 2
 			: document.horizontalAlign === 'end' ? width - lineWidth - cell * 2
 				: Math.round((width - lineWidth) / 2);
 		for (let characterIndex = 0; characterIndex < line.length; characterIndex += 1) {
-			const codePoint = line[characterIndex]!.codePointAt(0) ?? characters[characterOffset]?.codePointAt(0) ?? 0;
+			const codePoint = line[characterIndex].codePointAt(0) ?? characters[characterOffset]?.codePointAt(0) ?? 0;
 			drawGlyph(pixels, width, height, originX + characterIndex * advance,
 				originY + lineIndex * lineHeight, glyphWidth, cell, codePoint, rgba, document.fontFamily);
 			characterOffset += 1;

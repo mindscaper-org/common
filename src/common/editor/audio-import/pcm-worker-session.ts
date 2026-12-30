@@ -109,7 +109,7 @@ function pcmSample(pcm: Float32Array, frames: number, channels: number, sampleRa
 				|| !isSafeIntegerInRange(count, 0) || count > frames - offset || count > destination.length) {
 				throw new RangeError('The requested PCM plane range is invalid.');
 			}
-			for (let index = 0; index < count; index++) destination[index] = pcm[(offset + index) * channels + planeIndex]!;
+			for (let index = 0; index < count; index++) destination[index] = pcm[(offset + index) * channels + planeIndex];
 		},
 		close() {},
 	};

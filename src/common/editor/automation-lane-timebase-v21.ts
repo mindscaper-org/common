@@ -78,7 +78,7 @@ export function assertConvertedPositionsOrderedV21(
 	positions: readonly (number | Rational)[],
 ): true {
 	for (let index = 1; index < positions.length; index += 1) {
-		if (compareRationals(positions[index - 1]!, positions[index]!) >= 0) {
+		if (compareRationals(positions[index - 1], positions[index]) >= 0) {
 			throw new RangeError('This tempo map cannot express the lane in the requested timebase.');
 		}
 	}

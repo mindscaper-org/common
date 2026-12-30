@@ -141,7 +141,7 @@ async function isNonBinaryDatabase(database: IDBDatabase, profiles: readonly Med
 		const names = Object.keys(profile.stores);
 		if (database.version !== profile.version || !sameStores(database, names)) continue;
 		if (await transact(database, names, 'readonly', stores => names.every(name =>
-			stores[name]!.keyPath === profile.stores[name] && !stores[name]!.autoIncrement))) return true;
+			stores[name].keyPath === profile.stores[name] && !stores[name].autoIncrement))) return true;
 	}
 	return false;
 }

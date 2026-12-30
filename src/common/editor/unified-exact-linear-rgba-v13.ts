@@ -98,7 +98,7 @@ export function addUnifiedExactLinearDissolveV13(
 	for (let offset = 0; offset < target.pixels.length; offset += 4) {
 		for (let channel = 0; channel < 4; channel += 1) {
 			target.pixels[offset + channel] = clamp(
-				target.pixels[offset + channel]! + source.pixels[offset + channel]!,
+				target.pixels[offset + channel] + source.pixels[offset + channel],
 			);
 		}
 	}
@@ -155,15 +155,15 @@ export function compositeUnifiedExactLinearFrameV13(
 		return;
 	}
 	for (let offset = 0; offset < target.pixels.length; offset += 4) {
-		const targetAlpha = clamp(target.pixels[offset + 3]!);
-		const sourceAlpha = clamp(source.pixels[offset + 3]!);
+		const targetAlpha = clamp(target.pixels[offset + 3]);
+		const sourceAlpha = clamp(source.pixels[offset + 3]);
 		const outputAlpha = sourceAlpha + targetAlpha * (1 - sourceAlpha);
 		for (let channel = 0; channel < 3; channel += 1) {
-			const backdrop = targetAlpha > 1e-12 ? target.pixels[offset + channel]! / targetAlpha : 0;
-			const foreground = sourceAlpha > 1e-12 ? source.pixels[offset + channel]! / sourceAlpha : 0;
+			const backdrop = targetAlpha > 1e-12 ? target.pixels[offset + channel] / targetAlpha : 0;
+			const foreground = sourceAlpha > 1e-12 ? source.pixels[offset + channel] / sourceAlpha : 0;
 			const blended = blend(backdrop, foreground, blendMode);
 			target.pixels[offset + channel] = clamp(
-				(1 - sourceAlpha) * target.pixels[offset + channel]!
+				(1 - sourceAlpha) * target.pixels[offset + channel]
 				+ sourceAlpha * ((1 - targetAlpha) * foreground + targetAlpha * blended),
 			);
 		}
@@ -187,15 +187,15 @@ export function applyUnifiedExactLinearAdjustmentV13(
 		throw new RangeError('A linear adjustment mask must match the target geometry.');
 	}
 	for (let offset = 0; offset < target.pixels.length; offset += 4) {
-		const weight = opacity * (mask === undefined ? 1 : mask[offset / 4]! / 255);
-		const beforeAlpha = clamp(target.pixels[offset + 3]!);
-		const afterAlpha = clamp(adjusted.pixels[offset + 3]!);
+		const weight = opacity * (mask === undefined ? 1 : mask[offset / 4] / 255);
+		const beforeAlpha = clamp(target.pixels[offset + 3]);
+		const afterAlpha = clamp(adjusted.pixels[offset + 3]);
 		for (let channel = 0; channel < 3; channel++) {
-			const before = beforeAlpha > 1e-12 ? target.pixels[offset + channel]! / beforeAlpha : 0;
-			const after = afterAlpha > 1e-12 ? adjusted.pixels[offset + channel]! / afterAlpha : 0;
+			const before = beforeAlpha > 1e-12 ? target.pixels[offset + channel] / beforeAlpha : 0;
+			const after = afterAlpha > 1e-12 ? adjusted.pixels[offset + channel] / afterAlpha : 0;
 			// The adjusted and original pixels describe the same coverage. Blend only their colour.
 			const colour = blend(before, after, blendMode);
-			target.pixels[offset + channel] = clamp(target.pixels[offset + channel]! * (1 - weight)
+			target.pixels[offset + channel] = clamp(target.pixels[offset + channel] * (1 - weight)
 				+ colour * afterAlpha * weight);
 		}
 		target.pixels[offset + 3] = beforeAlpha * (1 - weight) + afterAlpha * weight;
@@ -209,10 +209,10 @@ export function straightUnifiedExactLinearFrameV13(
 	const frame = premultipliedFrame(value, 'linear straight frame');
 	const pixels = new Uint8Array(frame.pixels.length);
 	for (let offset = 0; offset < pixels.length; offset += 4) {
-		const alpha = clamp(frame.pixels[offset + 3]!);
+		const alpha = clamp(frame.pixels[offset + 3]);
 		for (let channel = 0; channel < 3; channel += 1) {
 			pixels[offset + channel] = Math.round(clamp(
-				alpha > 1e-12 ? frame.pixels[offset + channel]! / alpha : 0,
+				alpha > 1e-12 ? frame.pixels[offset + channel] / alpha : 0,
 			) * 255);
 		}
 		pixels[offset + 3] = Math.round(alpha * 255);
@@ -225,9 +225,9 @@ export function straightUnifiedExactLinearSourceFrameV13(value: UnifiedExactLine
 	const frame = premultipliedFrame(value, 'linear straight frame');
 	const pixels = new Float32Array(frame.pixels.length);
 	for (let offset = 0; offset < pixels.length; offset += 4) {
-		const alpha = clamp(frame.pixels[offset + 3]!);
+		const alpha = clamp(frame.pixels[offset + 3]);
 		for (let channel = 0; channel < 3; channel++) pixels[offset + channel] = clamp(
-			alpha > 1e-12 ? frame.pixels[offset + channel]! / alpha : 0);
+			alpha > 1e-12 ? frame.pixels[offset + channel] / alpha : 0);
 		pixels[offset + 3] = alpha;
 	}
 	return Object.freeze({ width: frame.width, height: frame.height, pixels });
@@ -250,9 +250,9 @@ export function encodeUnifiedExactLinearFrameV13(
 		return pixels;
 	}
 	for (let offset = 0; offset < pixels.length; offset += 4) {
-		const alpha = clamp(frame.pixels[offset + 3]!);
+		const alpha = clamp(frame.pixels[offset + 3]);
 		for (let channel = 0; channel < 3; channel += 1) {
-			pixels[offset + channel] = encode(alpha > 1e-12 ? frame.pixels[offset + channel]! / alpha : 0);
+			pixels[offset + channel] = encode(alpha > 1e-12 ? frame.pixels[offset + channel] / alpha : 0);
 		}
 		pixels[offset + 3] = Math.round(alpha * 255);
 	}
@@ -330,7 +330,7 @@ function place(
 		const bottomLeft = (y1 * source.width + x0) * 4;
 		const bottomRight = (y1 * source.width + x1) * 4;
 		const pixel = y * target.width + x;
-		const presentationOpacity = opacity * (mask === undefined ? 1 : mask[pixel]! / 255);
+		const presentationOpacity = opacity * (mask === undefined ? 1 : mask[pixel] / 255);
 		const alpha = sampleChannel(source.pixels, topLeft, topRight, bottomLeft, bottomRight, mixX, mixY, 3, scale)
 			/ scale * presentationOpacity;
 		const offset = pixel * 4;
@@ -392,22 +392,22 @@ function placeAxisAligned(
 		const mixY = sy - y0;
 		for (let x = 0; x < target.width; x += 1) {
 			const column = x * 3;
-			const left = columns[column]!;
+			const left = columns[column];
 			if (left < 0) continue;
-			const right = columns[column + 1]!;
-			const mixX = columns[column + 2]!;
+			const right = columns[column + 1];
+			const mixX = columns[column + 2];
 			const pixel = y * target.width + x;
-			const presentationOpacity = opacity * (mask === undefined ? 1 : mask[pixel]! / 255);
+			const presentationOpacity = opacity * (mask === undefined ? 1 : mask[pixel] / 255);
 			const topLeft = top + left, topRight = top + right;
 			const bottomLeft = bottom + left, bottomRight = bottom + right;
-			const alphaTopLeft = pixels[topLeft + 3]!, alphaTopRight = pixels[topRight + 3]!;
-			const alphaBottomLeft = pixels[bottomLeft + 3]!, alphaBottomRight = pixels[bottomRight + 3]!;
+			const alphaTopLeft = pixels[topLeft + 3], alphaTopRight = pixels[topRight + 3];
+			const alphaBottomLeft = pixels[bottomLeft + 3], alphaBottomRight = pixels[bottomRight + 3];
 			const offset = pixel * 4;
 			if (alphaTopLeft === scale && alphaTopRight === scale && alphaBottomLeft === scale && alphaBottomRight === scale) {
 				for (let channel = 0; channel < 3; channel += 1) {
 					target.pixels[offset + channel] = bilinearChannel(
-						pixels[topLeft + channel]!, pixels[topRight + channel]!,
-						pixels[bottomLeft + channel]!, pixels[bottomRight + channel]!, mixX, mixY,
+						pixels[topLeft + channel], pixels[topRight + channel],
+						pixels[bottomLeft + channel], pixels[bottomRight + channel], mixX, mixY,
 					) / scale * presentationOpacity;
 				}
 				target.pixels[offset + 3] = presentationOpacity;
@@ -419,8 +419,8 @@ function placeAxisAligned(
 			const weightBottomLeft = alphaBottomLeft / scale, weightBottomRight = alphaBottomRight / scale;
 			for (let channel = 0; channel < 3; channel += 1) {
 				target.pixels[offset + channel] = bilinearChannel(
-					pixels[topLeft + channel]! * weightTopLeft, pixels[topRight + channel]! * weightTopRight,
-					pixels[bottomLeft + channel]! * weightBottomLeft, pixels[bottomRight + channel]! * weightBottomRight,
+					pixels[topLeft + channel] * weightTopLeft, pixels[topRight + channel] * weightTopRight,
+					pixels[bottomLeft + channel] * weightBottomLeft, pixels[bottomRight + channel] * weightBottomRight,
 					mixX, mixY,
 				) / scale * presentationOpacity;
 			}
@@ -441,11 +441,11 @@ function sampleChannel(
 	scale: number,
 	premultiply = false,
 ): number {
-	let a = pixels[topLeft + channel]!, b = pixels[topRight + channel]!;
-	let c = pixels[bottomLeft + channel]!, d = pixels[bottomRight + channel]!;
+	let a = pixels[topLeft + channel], b = pixels[topRight + channel];
+	let c = pixels[bottomLeft + channel], d = pixels[bottomRight + channel];
 	if (premultiply) {
-		a *= pixels[topLeft + 3]! / scale; b *= pixels[topRight + 3]! / scale;
-		c *= pixels[bottomLeft + 3]! / scale; d *= pixels[bottomRight + 3]! / scale;
+		a *= pixels[topLeft + 3] / scale; b *= pixels[topRight + 3] / scale;
+		c *= pixels[bottomLeft + 3] / scale; d *= pixels[bottomRight + 3] / scale;
 	}
 	return bilinearChannel(a, b, c, d, mixX, mixY);
 }
@@ -481,7 +481,7 @@ function rgbaFrame(value: unknown, name: string): UnifiedExactRenderRgbaFrameV13
 	}
 	if (pixels instanceof Float32Array) {
 		for (let index = 0; index < pixels.length; index += 1) {
-			const channel = pixels[index]!;
+			const channel = pixels[index];
 			if (!(channel >= 0 && channel <= 1)) throw new RangeError(`${name} must be between zero and one.`);
 		}
 	}

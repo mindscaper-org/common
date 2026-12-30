@@ -129,8 +129,8 @@ const OPERATION_FIELDS = Object.freeze([
 	'direction', 'mediaKind', 'container', 'codec', 'profile', 'sampleFormat',
 	'pixelFormat', 'sampleRate', 'channelCount', 'width', 'height',
 ] as const);
-const NATIVE_TARGETS = new Set<string>(['win-x64', 'win-arm64', 'mac-arm64']);
-const NON_NATIVE_TARGETS = new Set<string>(['linux-x64', 'linux-arm64', 'mac-x64']);
+const NATIVE_TARGETS = new Set(['win-x64', 'win-arm64', 'mac-arm64']);
+const NON_NATIVE_TARGETS = new Set(['linux-x64', 'linux-arm64', 'mac-x64']);
 const SOURCE_TUPLE_REASON: Readonly<Record<OperatingSystemAudioSourceFormat, string>> = Object.freeze({
 	mp3: 'The OS MP3 source geometry is outside the exact canary-verified tuple.',
 	'aac-m4a': 'The OS AAC-LC M4A source is outside the exact canary-verified tuple.',

@@ -72,15 +72,15 @@ export async function withImageOutputSoftProofCurrentV1<Result>(value: unknown,
 		const channels = [new Array<number>(256).fill(0), new Array<number>(256).fill(0), new Array<number>(256).fill(0)];
 		const low: [number, number, number] = [0, 0, 0], high: [number, number, number] = [0, 0, 0];
 		let sampledPixels = 0, transparentPixels = 0, lowClippedPixels = 0, highClippedPixels = 0;
-		const convert = (from: number) => { writeImageOutputColorPixelV1(color, samples[from]!, samples[from + 1]!, samples[from + 2]!, samples[from + 3]!, codes); };
-		const paint = (to: number) => { for (let channel = 0; channel < 4; channel++) pixels[to + channel] = Math.round(codes[channel]! * 255 / maximum); };
+		const convert = (from: number) => { writeImageOutputColorPixelV1(color, samples[from], samples[from + 1], samples[from + 2], samples[from + 3], codes); };
+		const paint = (to: number) => { for (let channel = 0; channel < 4; channel++) pixels[to + channel] = Math.round(codes[channel] * 255 / maximum); };
 		for (let at = 0; at < sourcePlan.sampleCount; at += 4) {
 			convert(at); if (output.pixelCount === sourcePlan.pixelCount) paint(at);
 			if (codes[3] === 0) transparentPixels++;
 			else {
 				sampledPixels++; let lo = false, hi = false;
 				for (let channel = 0; channel < 3; channel++) {
-					const code = codes[channel]!, bins = channels[channel]!, bin = Math.round(code * 255 / maximum); bins[bin] = bins[bin]! + 1;
+					const code = codes[channel], bins = channels[channel], bin = Math.round(code * 255 / maximum); bins[bin] = bins[bin] + 1;
 					if (code === 0) { low[channel]++; lo = true; } if (code === maximum) { high[channel]++; hi = true; }
 				}
 				if (lo) lowClippedPixels++; if (hi) highClippedPixels++;
@@ -93,7 +93,7 @@ export async function withImageOutputSoftProofCurrentV1<Result>(value: unknown,
 		}
 		current();
 		const histogram: Readonly<PixelFrameHistogramV1> = Object.freeze({ schemaVersion: 1, sampledPixels, transparentPixels,
-			bins: Object.freeze({ red: Object.freeze(channels[0]!), green: Object.freeze(channels[1]!), blue: Object.freeze(channels[2]!) }),
+			bins: Object.freeze({ red: Object.freeze(channels[0]), green: Object.freeze(channels[1]), blue: Object.freeze(channels[2]) }),
 			lowClippedChannels: Object.freeze(low), highClippedChannels: Object.freeze(high), lowClippedPixels, highClippedPixels });
 		const result = await consume(Object.freeze({ frame: Object.freeze({ descriptor, pixels }), histogram })); current(); return result;
 	});

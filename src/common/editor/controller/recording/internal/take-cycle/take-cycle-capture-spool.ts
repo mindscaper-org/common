@@ -187,8 +187,8 @@ export function createTakeCycleCaptureSourceSpool(
 		});
 		if (plan.passes.length !== evidence.length) throw new Error('Committed capture evidence does not cover every pass.');
 		const publications = plan.passes.map((_pass, index) => Object.freeze({
-			...identities[index]!,
-			...evidence[index]!,
+			...identities[index],
+			...evidence[index],
 		}));
 		const draftData = Object.freeze({
 			version: DRAFT_VERSION,
@@ -207,7 +207,7 @@ export function createTakeCycleCaptureSourceSpool(
 			}),
 			target: seed.target,
 			sources: Object.freeze(plan.passes.map((pass, index) => Object.freeze({
-				mediaId: publications[index]!.mediaId,
+				mediaId: publications[index].mediaId,
 				...seed.source,
 				frameCount: pass.captureEndSample - pass.captureStartSample,
 			}))),
@@ -294,7 +294,7 @@ export function createTakeCycleCaptureSourceSpool(
 		const current = normalizeStoredDraft(stored);
 		if (!sameDraft(current, draft)) throw new Error('Take cycle capture draft manifest changed.');
 		const plan = capturePlan(draft.lane);
-		const pass = plan.passes[passIndex]!;
+		const pass = plan.passes[passIndex];
 		const buffers = Array.from({ length: source.channelCount }, () => new Float32Array(source.chunkFrames));
 		let bufferedFrames = 0;
 		let writtenFrames = 0;
@@ -323,7 +323,7 @@ export function createTakeCycleCaptureSourceSpool(
 			while (remaining > 0) {
 				const count = Math.min(remaining, source.chunkFrames - bufferedFrames);
 				for (let channel = 0; channel < source.channelCount; channel += 1) {
-					buffers[channel]!.set(chunk.channels[channel]!.subarray(inputOffset, inputOffset + count), bufferedFrames);
+					buffers[channel].set(chunk.channels[channel].subarray(inputOffset, inputOffset + count), bufferedFrames);
 				}
 				bufferedFrames += count;
 				writtenFrames += count;

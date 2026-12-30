@@ -22,7 +22,7 @@ export async function learnMatchEqProfile(channels: unknown, sampleRate: number,
 	assertMatchEqCurrent(context);
 	const input = assertAudacityEffectOutput(channels);
 	if (!Number.isInteger(sampleRate) || sampleRate < 8000 || sampleRate > 384000) throw new RangeError('Match EQ requires a sample rate from 8000 through 384000 Hz.');
-	const frames = input[0]!.length;
+	const frames = input[0].length;
 	if (frames < sampleRate / 4) throw matchEqError('effectMatchEqTooShort');
 	await initializePffft();
 	assertMatchEqCurrent(context);
@@ -40,37 +40,37 @@ export async function learnMatchEqProfile(channels: unknown, sampleRate: number,
 	for (let block = 0; block < count; block++) {
 		const start = Math.round(span * block / denominator);
 		energy[block] = frameEnergy(input, start, size, means, block * input.length);
-		loudest = Math.max(loudest, energy[block]!);
+		loudest = Math.max(loudest, energy[block]);
 	}
 	if (!(loudest > 1e-8)) throw matchEqError('effectMatchEqSilent');
 	const window = Float64Array.from({ length: size }, (_, index) => .5 - .5 * Math.cos(2 * Math.PI * index / (size - 1)));
 	const real = new Float64Array(size), imaginary = new Float64Array(size), power = new Float64Array(size / 2 + 1);
 	const bandsToMeasure = matchEqBandBins(sampleRate, size);
-	const firstBin = bandsToMeasure[0]!.low, lastBin = bandsToMeasure.at(-1)!.high;
+	const firstBin = bandsToMeasure[0].low, lastBin = bandsToMeasure.at(-1)!.high;
 	const gate = Math.max(1e-8, loudest * .0001);
 	let accepted = 0;
 	for (let block = 0; block < count; block++) {
 		assertMatchEqCurrent(context);
-		const blockEnergy = energy[block]!;
+		const blockEnergy = energy[block];
 		if (blockEnergy < gate) continue;
 		const start = Math.round(span * block / denominator);
 		let index = 0;
 		for (const channel of input) {
-			const mean = means ? means[block * input.length + index]! : channelMean(channel, start, size);
-			for (let frame = 0; frame < size; frame++) real[frame] = (channel[start + frame]! - mean) * window[frame]!;
+			const mean = means ? means[block * input.length + index] : channelMean(channel, start, size);
+			for (let frame = 0; frame < size; frame++) real[frame] = (channel[start + frame] - mean) * window[frame];
 			imaginary.fill(0);
 			fft(real, imaginary, false);
 			if (index === 0) {
-				for (let bin = firstBin; bin <= lastBin; bin++) power[bin] = (real[bin]! ** 2 + imaginary[bin]! ** 2) / blockEnergy;
+				for (let bin = firstBin; bin <= lastBin; bin++) power[bin] = (real[bin] ** 2 + imaginary[bin] ** 2) / blockEnergy;
 			} else {
-				for (let bin = firstBin; bin <= lastBin; bin++) power[bin] = power[bin]! + (real[bin]! ** 2 + imaginary[bin]! ** 2) / blockEnergy;
+				for (let bin = firstBin; bin <= lastBin; bin++) power[bin] = power[bin] + (real[bin] ** 2 + imaginary[bin] ** 2) / blockEnergy;
 			}
 			index++;
 		}
 		accepted++;
 		for (const { low, high, values } of bandsToMeasure) {
 			let sum = 0;
-			for (let bin = low; bin <= high; bin++) sum += power[bin]!;
+			for (let bin = low; bin <= high; bin++) sum += power[bin];
 			values.push(sum / (high - low + 1));
 		}
 		context.onProgress?.((block + 1) / count);
@@ -82,12 +82,12 @@ export async function learnMatchEqProfile(channels: unknown, sampleRate: number,
 		const trim = Math.floor(values.length * .1);
 		const end = values.length - trim;
 		let sum = 0;
-		for (let offset = trim; offset < end; offset++) sum += values[offset]!;
+		for (let offset = trim; offset < end; offset++) sum += values[offset];
 		const db = 10 * Math.log10(Math.max(1e-30, sum / (end - trim)));
 		bands[index] = db;
 		maximum = Math.max(maximum, db);
 	}
-	for (let index = 0; index < bandsToMeasure.length; index++) bands[index] = Math.max(-120, bands[index]! - maximum);
+	for (let index = 0; index < bandsToMeasure.length; index++) bands[index] = Math.max(-120, bands[index] - maximum);
 	assertMatchEqCurrent(context);
 	return normalizeMatchEqProfile({ version: 1, sampleRate, activeSeconds: frames / sampleRate * accepted / count, bands });
 }
@@ -107,7 +107,7 @@ function matchEqBandBins(sampleRate: number, size: number) {
 
 function channelMean(channel: Float32Array, start: number, size: number): number {
 	let mean = 0;
-	for (let frame = 0; frame < size; frame++) mean += channel[start + frame]! / size;
+	for (let frame = 0; frame < size; frame++) mean += channel[start + frame] / size;
 	return mean;
 }
 
@@ -115,7 +115,7 @@ function frameEnergy(channels: readonly Float32Array[], start: number, size: num
 	let energy = 0;
 	for (const channel of channels) {
 		let sum = 0, squares = 0;
-		for (let frame = 0; frame < size; frame++) { const value = channel[start + frame]!; sum += value; squares += value * value; }
+		for (let frame = 0; frame < size; frame++) { const value = channel[start + frame]; sum += value; squares += value * value; }
 		// The power-of-two division preserves the same Float64 rounding as
 		// scaling each finite Float32 sample before summation.
 		const mean = sum / size;

@@ -159,7 +159,7 @@ export function createDerivedSourceService(
 			storageKey: sourceId,
 			name,
 			mimeType: 'audio/wav',
-			frameCount: channels[0]!.length,
+			frameCount: channels[0].length,
 			channelCount: channels.length,
 			sampleRate,
 			originalSampleRate: sampleRate,
@@ -192,7 +192,7 @@ export function createDerivedSourceService(
 			assertOwned(token);
 			await dependencies.writeBuffer(writer, buffer ?? {
 				length: source.frameCount, numberOfChannels: channels.length, sampleRate: source.sampleRate,
-				getChannelData: channel => channels[channel]!,
+				getChannelData: channel => channels[channel],
 			});
 			assertOwned(token);
 			await writer.commit({ sampleRate: source.sampleRate, channelCount: source.channelCount });
@@ -256,7 +256,7 @@ export function createDerivedSourceService(
 
 	function assertChannels(channels: readonly Float32Array[]): void {
 		if (!channels.length || !channels[0]?.length
-			|| channels.some((channel) => channel.length !== channels[0]!.length)) {
+			|| channels.some((channel) => channel.length !== channels[0].length)) {
 			throw createLocalizedError(Error, dependencies.copy, 'effectInvalidAudio');
 		}
 	}
@@ -282,7 +282,7 @@ function createDerivedSource(
 		id,
 		storageKey: id,
 		name,
-		frameCount: channels[0]!.length,
+		frameCount: channels[0].length,
 		channelCount: channels.length,
 		sampleRate,
 		originalSampleRate: template.originalSampleRate || sampleRate,

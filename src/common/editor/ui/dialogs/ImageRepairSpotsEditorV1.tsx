@@ -34,11 +34,11 @@ const defaults = (): Form => ({ mode: 'clone', targetX: '.5', targetY: '.5', sou
  * Workspace, whose existing Save owns catalog history and the native ACK. */
 export default function ImageRepairSpotsEditorV1(props: ImageRepairSpotsEditorPropsV1) {
 	const text = photoDevelopRepairSpotsCopy(props.locale), { withOriginalFrame, develop, nativeCurrent } = props;
-	const [form, setForm] = useState<Form>(defaults), [tool, setTool] = useState<'target' | 'source'>('target');
+	const [form, setForm] = useState(defaults), [tool, setTool] = useState<'target' | 'source'>('target');
 	const [visualize, setVisualize] = useState(false), [threshold, setThreshold] = useState('.02'), [failure, setFailure] = useState(false), [lifecycle, setLifecycle] = useState(0);
 	const latest = useRef(props); latest.current = props;
 	const live = useRef(true), rendered = useRef(form); rendered.current = form;
-	const activeToken = useRef<object | null>(null), predecessor = useRef<Promise<void>>(Promise.resolve()), canvas = useRef<HTMLCanvasElement>(null);
+	const activeToken = useRef<object | null>(null), predecessor = useRef(Promise.resolve()), canvas = useRef<HTMLCanvasElement>(null);
 	const generation = useMemo(() => {
 		const token = Object.freeze({ withOriginalFrame, develop, nativeCurrent, lifecycle }), stop = new AbortController();
 		const Author = nativeCurrent ? ImageRepairSpotsAuthoringCurrentV1 : ImageRepairSpotsAuthoringV1;
@@ -62,7 +62,7 @@ export default function ImageRepairSpotsEditorV1(props: ImageRepairSpotsEditorPr
 		return () => {
 			if (closing) return closing;
 			let resolve!: () => void, reject!: (error: unknown) => void;
-			closing = new Promise<void>((accept, refuse) => { resolve = accept; reject = refuse; });
+			closing = new Promise((accept, refuse) => { resolve = accept; reject = refuse; });
 			generation.retirement.begun = true; drag.current = null;
 			const before = predecessor.current, opening = generation.opening.work, painting = generation.painting.work;
 			const nativeCancellation = (error: unknown) => { if (!generation.stop.signal.aborted || !Object.is(error, generation.stop.signal.reason)) throw error; };
@@ -226,7 +226,7 @@ function fraction(value: string): number {
 function spot(value: Form, id: string): Readonly<ImageDevelopRepairSpotV1> {
 	return normalizeImageDevelopRepairSpotsV1({ schemaVersion: 1, spots: [{ id, mode: value.mode, enabled: value.enabled,
 		target: { x: fraction(value.targetX), y: fraction(value.targetY) }, source: { x: fraction(value.sourceX), y: fraction(value.sourceY) },
-		radius: fraction(value.radius), feather: fraction(value.feather), opacity: fraction(value.opacity) }] }).spots[0]!;
+		radius: fraction(value.radius), feather: fraction(value.feather), opacity: fraction(value.opacity) }] }).spots[0];
 }
 function spotForm(value: Readonly<ImageDevelopRepairSpotV1>): Form {
 	return { mode: value.mode, enabled: value.enabled, targetX: String(value.target.x), targetY: String(value.target.y), sourceX: String(value.source.x), sourceY: String(value.source.y),

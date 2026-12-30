@@ -24,9 +24,9 @@ export function prepareGeneratorRangeReplacement(
 		// key continues to address the one successfully published generator body.
 		source: index ? { ...source, id: createId('generator') } : source,
 	}, createId));
-	const primary = commands.find(command => command.trackId === focused.id) ?? commands[0]!;
+	const primary = commands.find(command => command.trackId === focused.id) ?? commands[0];
 	return {
-		command: commands.length === 1 ? commands[0]! : { type: 'batch', commands },
+		command: commands.length === 1 ? commands[0] : { type: 'batch', commands },
 		trackId: primary.trackId,
 		clipId: primary.clipId,
 	};

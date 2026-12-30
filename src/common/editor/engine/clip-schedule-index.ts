@@ -77,7 +77,7 @@ function trackIndex(project: ProjectIndex, track: EngineTrack, unboundSourceIds:
 	}).sort((left, right) => left.start - right.start || left.ordinal - right.ordinal);
 	const prefixEnds = new Float64Array(ordered.length);
 	let maximumEnd = -Infinity;
-	for (let ordinal = 0; ordinal < ordered.length; ordinal++) prefixEnds[ordinal] = maximumEnd = Math.max(maximumEnd, ordered[ordinal]!.end);
+	for (let ordinal = 0; ordinal < ordered.length; ordinal++) prefixEnds[ordinal] = maximumEnd = Math.max(maximumEnd, ordered[ordinal].end);
 	const result: TrackIndex = { kind: current.kind, membership: current.values,
 		signature: current.values.map((value) => signature(value, current.kind)),
 		frozenMembership: Object.isFrozen(current.values) && current.values.every((value) => typeof value === 'string' || typeof value === 'number' || (current.kind === 'clips' && immutableGeometry(value))),
@@ -98,10 +98,10 @@ export function indexedClipScheduleRange(project: EngineProject, track: EngineTr
 	const owner = projectIndex(project); if (!owner) return null;
 	const index = trackIndex(owner, track, unboundSourceIds); if (!index) return null;
 	let first = 0; let last = index.ordered.length;
-	while (first < last) { const middle = (first + last) >>> 1; if (index.prefixEnds[middle]! <= fromFrame) first = middle + 1; else last = middle; }
+	while (first < last) { const middle = (first + last) >>> 1; if (index.prefixEnds[middle] <= fromFrame) first = middle + 1; else last = middle; }
 	const selected: Interval[] = [];
 	for (let ordinal = first; ordinal < index.ordered.length; ordinal++) {
-		const interval = index.ordered[ordinal]!; if (interval.start >= toFrame) break;
+		const interval = index.ordered[ordinal]; if (interval.start >= toFrame) break;
 		if (interval.end > fromFrame) selected.push(interval);
 	}
 	selected.sort((left, right) => left.ordinal - right.ordinal);

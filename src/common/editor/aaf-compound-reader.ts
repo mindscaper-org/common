@@ -46,7 +46,7 @@ export function readAafCompound(bytes: Uint8Array): CompoundEntry[] {
 		if (start === FREE) return result;
 		for (let id = start; id !== END;) {
 			if (id >= limit || used.has(id) || table[id] === undefined) throw new RangeError('Invalid, shared or cyclic AAF compound sector chain.');
-			used.add(id); result.push(id); id = table[id]!;
+			used.add(id); result.push(id); id = table[id];
 		}
 		return result;
 	}

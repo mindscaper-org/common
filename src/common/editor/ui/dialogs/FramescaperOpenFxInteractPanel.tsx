@@ -57,7 +57,7 @@ export default function FramescaperOpenFxInteractPanel({ bridge, runtime, copy }
 	const replayFullRef = useRef(false);
 	const generationRef = useRef(0);
 	const mountedRef = useRef(true);
-	const serialRef = useRef<Promise<void>>(Promise.resolve());
+	const serialRef = useRef(Promise.resolve());
 	const latestDraftRef = useRef<object | null>(null);
 	const authoritiesRef = useRef(new Map<string, FramescaperOpenFxInteractInstanceNativeMedia>());
 

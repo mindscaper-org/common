@@ -19,9 +19,9 @@ export function createClipIntervalIndex(clips: readonly ClipInterval[], includeT
 		return selected;
 
 		function visit(node: number, first: number, last: number): void {
-			const end = maximumEnds[node]!;
+			const end = maximumEnds[node];
 			if (includeTouching ? end < startFrame : end <= startFrame) return;
-			const start = clips[first]!.timelineStartFrame;
+			const start = clips[first].timelineStartFrame;
 			if (includeTouching ? start > endFrame : start >= endFrame) return;
 			if (first === last) { selected.push(first); return; }
 			const middle = (first + last) >>> 1;
@@ -31,7 +31,7 @@ export function createClipIntervalIndex(clips: readonly ClipInterval[], includeT
 	};
 
 	function build(node: number, first: number, last: number): number {
-		const clip = clips[first]!;
+		const clip = clips[first];
 		if (first === last) return maximumEnds[node] = clip.timelineStartFrame + clip.durationFrames;
 		const middle = (first + last) >>> 1;
 		return maximumEnds[node] = Math.max(build(node * 2, first, middle), build(node * 2 + 1, middle + 1, last));

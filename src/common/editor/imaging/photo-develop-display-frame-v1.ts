@@ -47,9 +47,9 @@ export async function withPhotoDevelopDisplayFrameV1<Result>(value: unknown,
 		const overlay = observed ? owner.bytes(displayPlan.byteLength) : undefined, budget = new PhotoDevelopDisplayTaskBudgetV1(check);
 		if (resolution === 'proxy' || overlay) for (let y = 0; y < size.height; y++) for (let x = 0; x < size.width; x++) {
 			const sample = Math.floor(y * height / size.height) * width + Math.floor(x * width / size.width), offset = (y * size.width + x) * 4;
-			if (resolution === 'proxy') for (let channel = 0; channel < 4; channel++) pixels[offset + channel] = sourcePixels[sample * 4 + channel]!;
+			if (resolution === 'proxy') for (let channel = 0; channel < 4; channel++) pixels[offset + channel] = sourcePixels[sample * 4 + channel];
 			if (overlay && coverage instanceof Uint8Array) {
-				const c = coverage[sample]!; overlay[offset] = mode === 'grayscale' ? c : 255; overlay[offset + 1] = mode === 'grayscale' ? c : 48;
+				const c = coverage[sample]; overlay[offset] = mode === 'grayscale' ? c : 255; overlay[offset + 1] = mode === 'grayscale' ? c : 48;
 				overlay[offset + 2] = mode === 'grayscale' ? c : 48; overlay[offset + 3] = mode === 'grayscale' ? 255 : c;
 			}
 			if (budget.visit()) await budget.yield();

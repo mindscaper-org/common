@@ -394,13 +394,13 @@ function mappedBlob(
 ): Blob {
 	if (mapping instanceof Map) return mapping.get(key) as Blob;
 	if (mapping && typeof mapping === 'object' && Object.prototype.hasOwnProperty.call(mapping, key)) {
-		return (mapping as Readonly<Record<string, Blob>>)[key]!;
+		return (mapping as Readonly<Record<string, Blob>>)[key];
 	}
 	return undefined as unknown as Blob;
 }
 
 function videoBlobExtension(mimeType: string): string {
-	const normalized = String(mimeType || '').toLowerCase().split(';', 1)[0]!.trim();
+	const normalized = String(mimeType || '').toLowerCase().split(';', 1)[0].trim();
 	if (normalized === 'video/webm') return 'webm';
 	if (normalized === 'video/quicktime') return 'mov';
 	if (normalized === 'video/x-m4v') return 'm4v';

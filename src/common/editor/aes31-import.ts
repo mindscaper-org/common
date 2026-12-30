@@ -26,11 +26,11 @@ export function parseAdlDocument(text: string): TimelineInterchangeDocument {
 		if (sources.has(id)) throw new SyntaxError('Duplicate ADL source index.');
 		const values = fields.find(field => field.key === 'F')?.values;
 		if (!values || values.length !== 6) throw new SyntaxError('ADL requires file source entries.');
-		const path = values[0]!.replace(/^URL:/iu, '').replace(/^file:([^/\\]+)$/iu, '$1');
+		const path = values[0].replace(/^URL:/iu, '').replace(/^file:([^/\\]+)$/iu, '$1');
 		const name = timelineInterchangeMediaName(path.replace(/^file:/iu, ''), values[4] || 'Audio.wav');
-		const alias = values[4] === '_' ? '' : values[4]!;
-		sources.set(id, { path, name, alias, origin: sourceTime(values[2]!, clock),
-			...(values[3] !== '_' && { duration: sourceTime(values[3]!, clock) }) });
+		const alias = values[4] === '_' ? '' : values[4];
+		sources.set(id, { path, name, alias, origin: sourceTime(values[2], clock),
+			...(values[3] !== '_' && { duration: sourceTime(values[3], clock) }) });
 	}
 	const media = new Map<string, TimelineInterchangeMedia>();
 	const tracks = new Map<string, { id: string; name: string; kind: 'audio'; clips: TimelineInterchangeClip[] }>();
@@ -41,14 +41,14 @@ export function parseAdlDocument(text: string): TimelineInterchangeDocument {
 		entryIds.add(id);
 		const cuts = fields.filter(field => field.key === 'CUT');
 		if (cuts.length !== 1) throw new SyntaxError('An ADL event requires one Cut.');
-		const values = cuts[0]!.values;
+		const values = cuts[0].values;
 		if (values.length !== 8 || values[0] !== 'I') throw new TypeError('Unsupported ADL edit reference.');
 		const sourceId = String(adlInteger(values[1], 'source reference', 1)), source = sources.get(sourceId);
 		if (!source) throw new ReferenceError('ADL event references an undeclared source.');
-		const channels = adlChannelRange(values[2]!), destinations = adlChannelRange(values[3]!);
+		const channels = adlChannelRange(values[2]), destinations = adlChannelRange(values[3]);
 		if (channels.length !== destinations.length) throw new RangeError('ADL source and destination channel counts differ.');
-		const start = parseAdlTime(values[5]!, clock) - origin, end = parseAdlTime(values[6]!, clock) - origin;
-		const sourceStart = subtractRationals(sourceTime(values[4]!, clock), source.origin);
+		const start = parseAdlTime(values[5], clock) - origin, end = parseAdlTime(values[6], clock) - origin;
+		const sourceStart = subtractRationals(sourceTime(values[4], clock), source.origin);
 		if (start < 0 || end <= start || sourceStart.num < 0) throw new RangeError('Invalid ADL edit range.');
 		const mediaId = `${sourceId}:${values[2]}`;
 		if (!media.has(mediaId)) media.set(mediaId, { id: mediaId, name: source.name, path: source.path, kind: 'audio',
@@ -100,7 +100,7 @@ function eventProcessing(fields: readonly AdlField[], clock: AdlClock, duration:
 		if (entries.length > 1) throw new SyntaxError('Duplicate ADL fade.');
 		const values = entries[0]?.values;
 		if (!values) continue;
-		const length = parseAdlTime(values[0]!, clock);
+		const length = parseAdlTime(values[0], clock);
 		if (length > duration) throw new RangeError('ADL fade exceeds its event.');
 		if (values.length !== 5 || values[1] !== 'LIN' || values.slice(2).some(value => value !== '_')) {
 			issue('fade-omitted', 'An unsupported ADL fade curve was omitted.'); continue;

@@ -121,7 +121,7 @@ export interface NormalizedMediaSettings {
 interface ActiveRequest { cancel(reason: unknown): void; }
 
 const FORMATS = new Set<string>(DESKTOP_AUDIO_CODEC_FORMATS);
-const ENCODE_SETTING_FIELDS = new Set<string>([
+const ENCODE_SETTING_FIELDS = new Set([
 	'format', 'backend', 'extension', 'mimeType', 'capabilities', 'sampleRate',
 	'inputChannelCount', 'channelCount', 'channelMapping',
 	'bitRateMode', 'bitRatePreset', 'vbrQuality', 'averageBitRate', 'vbrMode',
@@ -129,7 +129,7 @@ const ENCODE_SETTING_FIELDS = new Set<string>([
 	'compressionLevel', 'quality', 'bitRate', 'applyDither', 'requireBundledAac', 'maximumOutputBytes',
 	'maximumOutputChunkBytes', 'signal', 'assertCurrent', 'onProgress', 'confirmFileSizeWarning',
 ]);
-const DECODE_SETTING_FIELDS = new Set<string>([
+const DECODE_SETTING_FIELDS = new Set([
 	'format', 'sampleRate', 'channelCount', 'maximumOutputBytes', 'signal',
 ]);
 const DEFAULT_CAPABILITY_QUERY = createDesktopAudioCodecCapabilityQuery({ sampleRate: 48_000, channelCount: 2 });

@@ -131,9 +131,9 @@ export function writePixelFrameWebGl2MaskPathEdgesCurrentV1(value: unknown, step
 	target: Float32Array<ArrayBuffer>): number {
 	const plan = readPixelFrameWebGl2MaskGraphCurrentV1(value), state = PREPARED.get(plan)!;
 	if (!isSafeIntegerInRange(stepIndex, 0) || stepIndex >= plan.steps.length) throw new RangeError('Mask path step is outside its plan.');
-	const node = state.nodes.get(plan.steps[stepIndex]!.nodeId)!;
+	const node = state.nodes.get(plan.steps[stepIndex].nodeId)!;
 	if (node.kind !== 'vector-path') throw new TypeError('Only a prepared vector path owns edge payload.');
-	const total = plan.steps[stepIndex]!.uniforms.pathEdges;
+	const total = plan.steps[stepIndex].uniforms.pathEdges;
 	if (!isSafeIntegerInRange(firstEdge, 0) || firstEdge >= total || firstEdge % EDGE_BATCH !== 0) throw new RangeError('Mask path edge bank offset is invalid.');
 	if (Reflect.apply(TAG, target, []) !== 'Float32Array') throw new TypeError('Mask path upload requires native Float32 storage.');
 	const backing = Reflect.apply(BUFFER, target, []) as ArrayBuffer;
@@ -145,7 +145,7 @@ export function writePixelFrameWebGl2MaskPathEdgesCurrentV1(value: unknown, step
 	const count = Math.min(EDGE_BATCH, total - firstEdge); let edge = 0, written = 0;
 	for (const path of node.paths) for (let index = 0; index < path.points.length; index++, edge++) {
 		if (edge < firstEdge || written === count) continue;
-		const a = path.points[index]!.position, b = path.points[(index + 1) % path.points.length]!.position, offset = written++ * 4;
+		const a = path.points[index].position, b = path.points[(index + 1) % path.points.length].position, offset = written++ * 4;
 		target[offset] = a.x; target[offset + 1] = a.y; target[offset + 2] = b.x; target[offset + 3] = b.y;
 	}
 	return written;

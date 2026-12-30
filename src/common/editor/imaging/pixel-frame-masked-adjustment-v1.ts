@@ -35,16 +35,16 @@ export async function blendImageDevelopMaskedAdjustmentV1(sourceValue: unknown, 
 		for (let start = 0; start < output.length; start += CHUNK_BYTES) {
 			checkBuffers(); const end = Math.min(output.length, start + CHUNK_BYTES);
 			for (let offset = start; offset < end; offset += 4) {
-				const amount = coverage[offset / 4]!;
-				if (amount === 0) { for (let channel = 0; channel < 3; channel++) output[offset + channel] = original[offset + channel]!; }
+				const amount = coverage[offset / 4];
+				if (amount === 0) { for (let channel = 0; channel < 3; channel++) output[offset + channel] = original[offset + channel]; }
 				else if (amount !== 255) {
 					const weight = amount / 255;
 					for (let channel = 0; channel < 3; channel++) {
-						const before = decoded[original[offset + channel]!]!, after = decoded[output[offset + channel]!]!;
+						const before = decoded[original[offset + channel]], after = decoded[output[offset + channel]];
 						output[offset + channel] = encode(before + weight * (after - before));
 					}
 				}
-				output[offset + 3] = original[offset + 3]!;
+				output[offset + 3] = original[offset + 3];
 			}
 			if (end < output.length) { await new Promise<void>(resolve => { setTimeout(resolve, 0); }); checkBuffers(); }
 		}

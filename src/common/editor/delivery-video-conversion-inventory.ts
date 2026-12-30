@@ -271,7 +271,7 @@ export function createVideoDeliveryReportForPlan(
 function burnedCuesOverlap(value: unknown): boolean {
 	const cues = Array.isArray(value) ? [...(value as Record<string, unknown>[])] : [];
 	cues.sort((left, right) => Number(left.startSeconds) - Number(right.startSeconds));
-	return cues.some((cue, index) => index > 0 && Number(cue.startSeconds) < Number(cues[index - 1]!.endSeconds));
+	return cues.some((cue, index) => index > 0 && Number(cue.startSeconds) < Number(cues[index - 1].endSeconds));
 }
 
 /** Characters no staged font subset could draw, deduplicated across the cues. */

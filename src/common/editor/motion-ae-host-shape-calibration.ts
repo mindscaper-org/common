@@ -36,7 +36,7 @@ export function prepareMotionAeShapeCalibration(host: MotionAeCalibrationHost): 
 		comp = host.create(); comp.comment = marker(host.identity); const layer = comp.layers.addShape(); layer.name = layerName;
 		const root = property(layer, 'ADBE Root Vectors Group'); if (root.numProperties !== 0) throw new Error('New calibration shape layer unexpectedly contains content.');
 		for (let index = 0; index < names.length; index++) {
-			root.addProperty('ADBE Vector Group'); const group = property(root, index + 1); group.name = names[index]!; enabled(group);
+			root.addProperty('ADBE Vector Group'); const group = property(root, index + 1); group.name = names[index]; enabled(group);
 			const contents = property(group, 'ADBE Vectors Group'); contents.addProperty('ADBE Vector Shape - Group');
 			const path = property(contents, 1); enabled(path); property(path, 'ADBE Vector Shape').setValue(host.shape());
 			contents.addProperty(index < 2 ? 'ADBE Vector Graphic - Fill' : 'ADBE Vector Graphic - Stroke');

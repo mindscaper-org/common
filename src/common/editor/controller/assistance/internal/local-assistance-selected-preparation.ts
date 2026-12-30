@@ -89,9 +89,9 @@ function selectedOrLinkedAudioClipId(projectValue: unknown, selectedId: string |
 		isNonArrayObject(candidate)
 	));
 	const selected = clips.filter(({ id }) => id === selectedId);
-	if (selected.length !== 1 || selected[0]!.kind !== 'video') return selectedId;
-	const linkId = selected[0]!.avLinkId;
+	if (selected.length !== 1 || selected[0].kind !== 'video') return selectedId;
+	const linkId = selected[0].avLinkId;
 	if (!isNonEmptyString(linkId)) return selectedId;
 	const linked = clips.filter(({ kind, avLinkId }) => kind === 'audio' && avLinkId === linkId);
-	return linked.length === 1 && typeof linked[0]!.id === 'string' ? linked[0]!.id : selectedId;
+	return linked.length === 1 && typeof linked[0].id === 'string' ? linked[0].id : selectedId;
 }

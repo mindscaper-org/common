@@ -21,13 +21,13 @@ export interface ModuleCommandOptions {
 export function parseModuleCommandArguments(args: readonly string[], defaultRoot: string): ModuleCommandOptions {
 	const result: ModuleCommandOptions = { root: defaultRoot, list: false, json: false, ci: false };
 	for (let index = 0; index < args.length; index++) {
-		const argument = args[index]!;
+		const argument = args[index];
 		if (argument === '--list') result.list = true;
 		else if (argument === '--json') result.json = true;
 		else if (argument === '--ci') result.ci = true;
 		else {
 			const [key, inline] = argument.split(/=(.*)/su);
-			if (!['--root', '--base', '--module', '--output'].includes(key!)) throw new TypeError(`Unknown module check argument: ${argument}.`);
+			if (!['--root', '--base', '--module', '--output'].includes(key)) throw new TypeError(`Unknown module check argument: ${argument}.`);
 			const value = inline ?? args[++index];
 			if (!value || value.startsWith('--')) throw new TypeError(`Missing value for ${key}.`);
 			if (key === '--root') result.root = resolve(value);

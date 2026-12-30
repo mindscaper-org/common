@@ -81,7 +81,7 @@ type HelperResult = Readonly<{
 type SupervisionFailure =
 	| 'cancelled' | 'helper-crashed' | 'helper-failed' | 'helper-protocol' | 'helper-timeout';
 type SupervisionResult = OneShotMessageChildResult<HelperResult, SupervisionFailure>;
-const TARGETS = new Set<string>([
+const TARGETS = new Set([
 	'linux-x64', 'linux-arm64', 'mac-arm64', 'win-x64', 'win-arm64',
 ]);
 const CODECS = new Set<string>(BUNDLED_AUDIO_CODEC_IDS);
@@ -94,7 +94,7 @@ const MAXIMUM_KILL_WAIT_MS = 5_000;
 const DEFAULT_ACTIVE_JOBS = 4;
 const MAXIMUM_ACTIVE_JOBS = 4;
 const DETAIL_BYTES = 2_048;
-const FAILURE_REASONS = new Set<string>([
+const FAILURE_REASONS = new Set([
 	'unavailable', 'cancelled', 'execution-failed', 'security-failed', 'process-failed', 'result-failed',
 ]);
 const DETAILS = Object.freeze({

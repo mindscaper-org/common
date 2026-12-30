@@ -12,7 +12,7 @@ type Numeric = Extract<MotionAeProperty, { kind: 'numeric' }>;
 const explanation = 'Editable Gaussian controls use only the reviewed declared unit scale. Installed AE kernel, bounds, color and alpha parity remain unqualified; complete rendered fallback is available. Original values remain in source custody.';
 function validateNumeric(property: Numeric, minimum: number, maximum: number): void {
 	if (property.spatial || property.value.length !== 1 || property.samples || property.expression?.enabled) throw new Error('Gaussian blur requires an authored scalar without sampling or enabled expressions.');
-	const check = (values: readonly number[]) => { if (values.length !== 1 || !Number.isFinite(values[0]) || values[0]! < minimum || values[0]! > maximum) throw new Error('Gaussian blur value exceeds reviewed host or Motion sigma bounds.'); };
+	const check = (values: readonly number[]) => { if (values.length !== 1 || !Number.isFinite(values[0]) || values[0] < minimum || values[0] > maximum) throw new Error('Gaussian blur value exceeds reviewed host or Motion sigma bounds.'); };
 	check(property.value);
 	for (const key of property.keys) {
 		if (key.roving || key.inSpatialTangent !== null || key.outSpatialTangent !== null || !['hold', 'linear'].includes(key.inInterpolation) || !['hold', 'linear'].includes(key.outInterpolation)) throw new Error('Gaussian blur admits only scalar hold/linear keys. Use complete rendered fallback.');
@@ -34,7 +34,7 @@ function readBlur(source: Group, profile: MotionAeGaussianProfile): Numeric {
 		if (property.matchName !== control.matchName) throw new Error('Gaussian control closure changed; use a profile captured for this exact host.');
 		if (control.kind === 'group') {
 			if (property.kind !== 'group' || property.children.length !== control.children.length) throw new Error('Gaussian control inventory or effect-mask references changed.');
-			for (let index = 0; index < control.children.length; index++) visit(property.children[index]!, control.children[index]!, [...path, control.children[index]!.matchName]);
+			for (let index = 0; index < control.children.length; index++) visit(property.children[index], control.children[index], [...path, control.children[index].matchName]);
 			return;
 		}
 		if (property.kind !== 'numeric') throw new Error('Gaussian profile requires scalar controls.');
@@ -55,13 +55,13 @@ export function convertMotionAeGaussianEffects(layer: MotionAeLayer, rate: Ratio
 		const issue = (propertyPath: string, message: string) => report.push({ scopeId: layer.id, propertyPath, code: 'effect-mapping', status: 'unsupported', message });
 		if (root.kind !== 'group' || root.children.length > 32) { issue('ADBE Effect Parade', 'Effect inventory exceeds the bounded editable capability. Use complete rendered fallback.'); continue; }
 		for (let index = 0; index < root.children.length; index++) {
-			const source = root.children[index]!, location = `ADBE Effect Parade/${index}:${source.matchName}`;
+			const source = root.children[index], location = `ADBE Effect Parade/${index}:${source.matchName}`;
 			try {
 				if (!profile) throw new Error('Choose an explicitly reviewed Gaussian profile before editable effect conversion. Complete rendered fallback is available.');
 				if (typeof layer.effectsActive !== 'boolean' || layer.threeD || layer.adjustment || layer.compositing?.preserveTransparency !== false || layer.compositing.collapseTransformation !== false) throw new Error('Gaussian mapping requires captured effect switches and neutral 2D layer compositing.');
 				if (source.kind !== 'group' || source.matchName !== 'ADBE Gaussian Blur 2' || typeof source.enabled !== 'boolean') throw new Error('This effect or its captured enable switch is outside the reviewed Gaussian subset.');
 				boundEffect(source);
-				const normalized = normalizeMotionAeProperties([source], { properties: 0, keys: 0 })[0]!;
+				const normalized = normalizeMotionAeProperties([source], { properties: 0, keys: 0 })[0];
 				if (normalized.kind !== 'group') throw new Error('Gaussian control group is unavailable.');
 				const blur = readBlur(normalized, profile), converted = convertMotionAeNumericProperty(blur, { frameRate: rate, axes: [0], defaults: [0], scale: 1 / profile.blurrinessPerSigma });
 				if (converted.property?.kind !== 'scalar' || converted.status !== 'editable') throw new Error(converted.message);
@@ -80,8 +80,8 @@ export function exportMotionAeGaussianEffects(layer: MotionLayer, rate: Rational
 		const propertyPath = `effects/${effect.id}`;
 		try {
 			if (!profile) throw new Error('Choose an explicitly reviewed Gaussian profile before editable effect conversion. Complete rendered fallback is available.');
-			if (layer.is3D || effect.type !== 'gaussian-blur' || effect.parameters.length !== 1 || effect.parameters[0]!.id !== 'sigma') throw new Error('This layer, effect or parameter inventory is outside the reviewed Gaussian subset.');
-			const sigma = effect.parameters[0]!.value;
+			if (layer.is3D || effect.type !== 'gaussian-blur' || effect.parameters.length !== 1 || effect.parameters[0].id !== 'sigma') throw new Error('This layer, effect or parameter inventory is outside the reviewed Gaussian subset.');
+			const sigma = effect.parameters[0].value;
 			if (sigma.kind !== 'scalar' || sigma.expression?.enabled || sigma.curve?.segments.some(segment => segment.kind !== 'hold' && segment.kind !== 'linear')) throw new Error('Gaussian sigma requires an authored scalar with hold/linear keys and no enabled expressions.');
 			const control = motionAeGaussianControl(profile.controls, profile.blurrinessPath), maximum = Math.min(control.maximum!, 20 * profile.blurrinessPerSigma);
 			const exported = exportMotionAeNumeric(sigma, { matchName: control.matchName, name: 'Blurriness', axes: [0], scale: profile.blurrinessPerSigma, spatial: false, rate: rate.num / rate.den, startFrame: layer.startFrame });

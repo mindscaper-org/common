@@ -194,7 +194,7 @@ function projectWords(project: EditingProject, sources: ReadonlyMap<unknown, Rec
 									end: clip.timelineStartFrame + Math.min(clip.durationFrames, map(reversed ? start : end, 'enclosingEnd') + offset),
 								});
 								const range = body.sourceRange ?? { start: clip.sourceStartFrame, end: clip.sourceEndFrame };
-								visit({ body, clipId: clip.id, cycle, segment, word: timed ? segment.words[wordIndex]! : null,
+								visit({ body, clipId: clip.id, cycle, segment, word: timed ? segment.words[wordIndex] : null,
 									startFrame, endFrame, segmentRange: projectRange(start, end),
 									sourceRange: projectRange(Math.max(range.start, clip.sourceStartFrame), Math.min(range.end, clip.sourceEndFrame)),
 								});
@@ -228,7 +228,7 @@ function firstTranscriptCoverageAfter(covered: readonly TranscriptCoverageRange[
 	let high = covered.length;
 	while (low < high) {
 		const middle = Math.floor((low + high) / 2);
-		if (covered[middle]!.end <= start) low = middle + 1;
+		if (covered[middle].end <= start) low = middle + 1;
 		else high = middle;
 	}
 	return covered[low];
@@ -242,8 +242,8 @@ function mergeTranscriptCoverage(previous: readonly TranscriptCoverageRange[], c
 	let currentIndex = 0;
 	while (previousIndex < previous.length || currentIndex < current.length) {
 		const takePrevious = currentIndex === current.length
-			|| (previousIndex < previous.length && previous[previousIndex]!.start <= current[currentIndex]!.start);
-		const range = takePrevious ? previous[previousIndex++]! : current[currentIndex++]!;
+			|| (previousIndex < previous.length && previous[previousIndex].start <= current[currentIndex].start);
+		const range = takePrevious ? previous[previousIndex++] : current[currentIndex++];
 		appendTranscriptCoverage(merged, range);
 	}
 	return merged;

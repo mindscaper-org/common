@@ -35,7 +35,7 @@ interface CacheOptions<Image> {
 /** Keep FFT columns independent of raster settings and transient selection state. */
 export function createTimelineSpectrogramCache<Image>(options: CacheOptions<Image>) {
 	const analysis = createBoundedCache<SpectrogramChannels>(options.analysisByteBudget ?? 32 * 1024 ** 2);
-	const pixels = createBoundedCache<Image>(options.pixelByteBudget ?? 32 * 1024 ** 2, options.releaseImage);
+	const pixels = createBoundedCache(options.pixelByteBudget ?? 32 * 1024 ** 2, options.releaseImage);
 	const pixelIdentities = new WeakMap<object, symbol>();
 	const pixelIdentity = (value: unknown): unknown => {
 		if (value === null || (typeof value !== 'object' && typeof value !== 'function')) return value;

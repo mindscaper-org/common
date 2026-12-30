@@ -377,7 +377,7 @@ export function createRackEffectService(runtime: RackEffectServiceRuntime) {
 		const effects = effectStack(scope, trackId);
 		const index = effects.findIndex((effect) => effect.id === effectId);
 		if (index < 0) throw createLocalizedError(Error, copy, 'rackEffectNotFound');
-		const effect = materializeRackEffect(effects[index]!, scope, trackId);
+		const effect = materializeRackEffect(effects[index], scope, trackId);
 		commit(rackCommand('effect/add', rackScope(scope), trackId, {
 			effect: effect as unknown,
 			index: index + 1,

@@ -28,18 +28,18 @@ export function identityAeShapeTransform(): ShapeGroup {
 }
 /** Static positive uniform scale preserves stroke width; other affine maps need an explicit stroke policy. */
 export function convertAeShapeTransform(group: ShapeGroup): Readonly<{ scale: number; changed: boolean; path: (path: MotionPathProperty) => MotionPathProperty }> {
-	const fields = shapeFields(group, transformNames), anchor = shapeStatic(fields, transformNames[0]!, 2), position = shapeStatic(fields, transformNames[1]!, 2), scale = shapeStatic(fields, transformNames[2]!, 2);
-	const rotation = shapeStatic(fields, transformNames[3]!)[0]!, skew = shapeStatic(fields, transformNames[4]!)[0]!, opacity = shapeStatic(fields, transformNames[6]!)[0]!;
-	shapeStatic(fields, transformNames[5]!);
-	if (skew !== 0 || scale[0] !== scale[1] || scale[0]! <= 0 || opacity !== 100) throw new UnsupportedAeShape('Skew, nonuniform/reflected scale or group opacity cannot be flattened into independent Motion paint paths.');
-	const factor = scale[0]! / 100, angle = rotation * Math.PI / 180, c = Math.cos(angle) * factor, s = Math.sin(angle) * factor;
+	const fields = shapeFields(group, transformNames), anchor = shapeStatic(fields, transformNames[0], 2), position = shapeStatic(fields, transformNames[1], 2), scale = shapeStatic(fields, transformNames[2], 2);
+	const rotation = shapeStatic(fields, transformNames[3])[0], skew = shapeStatic(fields, transformNames[4])[0], opacity = shapeStatic(fields, transformNames[6])[0];
+	shapeStatic(fields, transformNames[5]);
+	if (skew !== 0 || scale[0] !== scale[1] || scale[0] <= 0 || opacity !== 100) throw new UnsupportedAeShape('Skew, nonuniform/reflected scale or group opacity cannot be flattened into independent Motion paint paths.');
+	const factor = scale[0] / 100, angle = rotation * Math.PI / 180, c = Math.cos(angle) * factor, s = Math.sin(angle) * factor;
 	const vector = ([x, y]: readonly [number, number]): readonly [number, number] => [c * x - s * y, s * x + c * y];
 	const changed = factor !== 1 || rotation !== 0 || anchor.some(value => value !== 0) || position.some(value => value !== 0);
 	return { scale: factor, changed, path(input) {
 		if (!changed) return input;
 		const transform = (value: MotionPathProperty['value']) => ({ ...value, vertices: value.vertices.map(vertex => {
-			const offset = vector([vertex.point[0] - anchor[0]!, vertex.point[1] - anchor[1]!]);
-			return { point: [offset[0] + position[0]!, offset[1] + position[1]!] as const, inTangent: vector(vertex.inTangent), outTangent: vector(vertex.outTangent) };
+			const offset = vector([vertex.point[0] - anchor[0], vertex.point[1] - anchor[1]]);
+			return { point: [offset[0] + position[0], offset[1] + position[1]] as const, inTangent: vector(vertex.inTangent), outTangent: vector(vertex.outTangent) };
 		}) });
 		return motionPropertyOfKind({ ...input, value: transform(input.value), keyframes: input.keyframes.map(key => ({ ...key, value: transform(key.value) })) }, 'path');
 	} };

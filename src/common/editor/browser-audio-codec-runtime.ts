@@ -421,8 +421,8 @@ function compressedFormat(
 	if (ascii(bytes, 0, 4) === 'wvpk') return 'wavpack';
 	if (ascii(bytes, 0, 4) === 'OggS') return containsAscii(bytes, 'OpusHead') ? 'opus' : 'ogg-vorbis';
 	if (ascii(bytes, 0, 3) === 'ID3') return 'mp3';
-	if (bytes.byteLength >= 2 && bytes[0] === 0xff && (bytes[1]! & 0xe0) === 0xe0) {
-		const layer = (bytes[1]! >> 1) & 0x03;
+	if (bytes.byteLength >= 2 && bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0) {
+		const layer = (bytes[1] >> 1) & 0x03;
 		if (layer === 2) return 'mp2';
 		if (layer === 1) return 'mp3';
 	}
@@ -447,7 +447,7 @@ function decodedChannels(decoded: DedicatedAudioDecodeResult) {
 	);
 	for (let frame = 0; frame < decoded.frameCount; frame += 1) {
 		for (let channel = 0; channel < decoded.channelCount; channel += 1) {
-			channels[channel]![frame] = view.getFloat32(
+			channels[channel][frame] = view.getFloat32(
 				(frame * decoded.channelCount + channel) * Float32Array.BYTES_PER_ELEMENT,
 				true,
 			);
@@ -463,7 +463,7 @@ function decodedChannels(decoded: DedicatedAudioDecodeResult) {
 function ascii(bytes: Uint8Array, offset: number, length: number): string {
 	if (offset + length > bytes.byteLength) return '';
 	let result = '';
-	for (let index = 0; index < length; index += 1) result += String.fromCharCode(bytes[offset + index]!);
+	for (let index = 0; index < length; index += 1) result += String.fromCharCode(bytes[offset + index]);
 	return result;
 }
 

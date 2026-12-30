@@ -37,7 +37,7 @@ export async function validateLegacyAudioOutput(
 		const batchBytes = 24 * 1024;
 		for (let offset = 0; offset < byteLength; offset += batchBytes) {
 			const packets = await read(offset, Math.min(batchBytes, byteLength - offset));
-			for (let packet = 0; packet < packets.length; packet += 24) check((packets[packet]! & 3) === 0);
+			for (let packet = 0; packet < packets.length; packet += 24) check((packets[packet] & 3) === 0);
 			await yieldToExportUi();
 		}
 		return;
@@ -105,12 +105,12 @@ async function validateAdts(byteLength: number, expected: LegacyAudioOutputExpec
 	let frames = 0;
 	for (let offset = 0; offset < byteLength; frames++) {
 		const header = await read(offset, 7);
-		const rateIndex = (header[2]! >>> 2) & 15;
-		const channels = ((header[2]! & 1) << 2) | (header[3]! >>> 6);
-		const length = ((header[3]! & 3) << 11) | (header[4]! << 3) | (header[5]! >>> 5);
-		check(header[0] === 0xff && header[1] === 0xf1 && header[2]! >>> 6 === 1
+		const rateIndex = (header[2] >>> 2) & 15;
+		const channels = ((header[2] & 1) << 2) | (header[3] >>> 6);
+		const length = ((header[3] & 3) << 11) | (header[4] << 3) | (header[5] >>> 5);
+		check(header[0] === 0xff && header[1] === 0xf1 && header[2] >>> 6 === 1
 			&& [48_000, 44_100, 32_000][rateIndex - 3] === expected.sampleRate && channels === expected.channelCount
-			&& (header[5]! & 31) === 31 && header[6] === 0xfc && length > 7 && length <= byteLength - offset);
+			&& (header[5] & 31) === 31 && header[6] === 0xfc && length > 7 && length <= byteLength - offset);
 		offset += length;
 		if ((frames + 1) % 2048 === 0) await yieldToExportUi();
 	}
@@ -118,12 +118,12 @@ async function validateAdts(byteLength: number, expected: LegacyAudioOutputExpec
 }
 
 function eac3PacketLength(input: Uint8Array, rate: number, channels: number, bitrateKbps: number): number {
-	const length = (((input[2]! & 7) << 8) | input[3]!) * 2 + 2;
-	const profile = input[4]!;
+	const length = (((input[2] & 7) << 8) | input[3]) * 2 + 2;
+	const profile = input[4];
 	const channelMode = channels === 1 ? 2 : channels === 2 ? 4 : 15;
 	const frameWords = bitrateKbps * 1000 * 1536 / rate / 16;
-	check(input[0] === 0x0b && input[1] === 0x77 && (input[2]! & 0xf8) === 0
-		&& input[5]! >>> 3 === 16 && [48_000, 44_100, 32_000][profile >>> 6] === rate
+	check(input[0] === 0x0b && input[1] === 0x77 && (input[2] & 0xf8) === 0
+		&& input[5] >>> 3 === 16 && [48_000, 44_100, 32_000][profile >>> 6] === rate
 		&& (profile & 0x30) === 0x30 && (profile & 0xf) === channelMode
 		&& (length === 2 * Math.floor(frameWords) || length === 2 * Math.ceil(frameWords)));
 	return length;
@@ -131,12 +131,12 @@ function eac3PacketLength(input: Uint8Array, rate: number, channels: number, bit
 
 function dtsPacketLength(input: Uint8Array, channels: number): number {
 	const header = dataViewOf(input);
-	const blocks = ((input[4]! & 1) << 6) + (input[5]! >>> 2) + 1;
-	const length = ((input[5]! & 3) << 12) + (input[6]! << 4) + (input[7]! >>> 4) + 1;
-	const channelMode = ((input[7]! & 15) << 2) + (input[8]! >>> 6);
-	const lfeMode = (input[10]! >>> 1) & 3;
+	const blocks = ((input[4] & 1) << 6) + (input[5] >>> 2) + 1;
+	const length = ((input[5] & 3) << 12) + (input[6] << 4) + (input[7] >>> 4) + 1;
+	const channelMode = ((input[7] & 15) << 2) + (input[8] >>> 6);
+	const lfeMode = (input[10] >>> 1) & 3;
 	check(header.getUint32(0) === 0x7ffe8001 && blocks === 16 && length === 1024
-		&& (input[8]! >>> 2 & 15) === 13 && (input[10]! & 0x10) === 0
+		&& (input[8] >>> 2 & 15) === 13 && (input[10] & 0x10) === 0
 		&& channelMode === (channels === 1 ? 0 : channels === 2 ? 2 : 9) && lfeMode === (channels === 6 ? 2 : 0));
 	return length;
 }

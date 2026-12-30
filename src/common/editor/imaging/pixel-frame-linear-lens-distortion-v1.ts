@@ -62,8 +62,8 @@ function sample(source: Float32Array<ArrayBuffer>, target: Float32Array<ArrayBuf
 	for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {
 		const sx = ix + dx, sy = iy + dy;
 		if (sx < 0 || sx >= width || sy < 0 || sy >= height) continue;
-		const from = (sy * width + sx) * 4, weight = (dx ? fx : 1 - fx) * (dy ? fy : 1 - fy), a = source[from + 3]! * weight;
-		alpha += a; red += source[from]! * a; green += source[from + 1]! * a; blue += source[from + 2]! * a;
+		const from = (sy * width + sx) * 4, weight = (dx ? fx : 1 - fx) * (dy ? fy : 1 - fy), a = source[from + 3] * weight;
+		alpha += a; red += source[from] * a; green += source[from + 1] * a; blue += source[from + 2] * a;
 	}
 	const a = Math.fround(clampNumber(alpha, 0, 1));
 	if (a === 0) { writeLinearKernelPixelV1(target, offset, 0, 0, 0, 0); return; }

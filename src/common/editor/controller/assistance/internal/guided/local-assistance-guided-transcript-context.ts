@@ -104,7 +104,7 @@ async function loadSelectedTranscript(
 	options.signal.throwIfAborted();
 	const selectedSources = options.inventory.filter(({ sourceId }) => sourceId === options.fence.sourceId);
 	if (selectedSources.length !== 1) return null;
-	const mediaKind = selectedSources[0]!.mediaKind;
+	const mediaKind = selectedSources[0].mediaKind;
 	const references = recordArray(options.project.assistanceAssets)
 		.map(createAssistanceAssetReferenceV1)
 		.filter((reference): reference is AssistanceTranscriptAssetReferenceV1 => (
@@ -117,7 +117,7 @@ async function loadSelectedTranscript(
 				: reference.sourceVideoTimingSha256 === null)
 		));
 	if (references.length !== 1) return null;
-	const reference = references[0]!;
+	const reference = references[0];
 	const loaded = await options.loadTranscriptBody(reference.body.storageKey, options.signal);
 	options.signal.throwIfAborted();
 	if (loaded === null || loaded === undefined) return null;

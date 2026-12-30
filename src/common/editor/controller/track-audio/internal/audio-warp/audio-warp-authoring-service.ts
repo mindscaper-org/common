@@ -263,7 +263,7 @@ function assertCurrentTrackWritable(project: AudioWarpAuthoringProject, clipId: 
 		Array.isArray(track.clipIds) && track.clipIds.includes(clipId)
 	));
 	if (owners.length !== 1) throw new RangeError(`Audio warp clip ${clipId} requires one owning track.`);
-	assertTrackWritable(project, String(owners[0]!.id));
+	assertTrackWritable(project, String(owners[0].id));
 }
 
 function assertTrackWritable(project: AudioWarpAuthoringProject, trackId: string): void {

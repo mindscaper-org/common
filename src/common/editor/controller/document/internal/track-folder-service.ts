@@ -226,7 +226,7 @@ function wrappedTrackBlocks(project: FolderedProjectShape, trackIds: readonly st
 		if (consumed.has(trackId)) continue;
 		const span = resolveSpan(trackId);
 		const members = nodes.slice(span.start, span.end);
-		const head = members[0]!;
+		const head = members[0];
 		for (const member of members) consumed.add(member.id);
 		blocks.push({ nodeId: head.id, index });
 		index += members.filter(member => member.parentFolderId === head.parentFolderId).length;

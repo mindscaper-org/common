@@ -38,7 +38,7 @@ export async function reuseConsolidatedAudioCache(
 				throw new Error('Existing consolidated PCM packet geometry differs from its original.');
 			}
 			for (let channel = 0; channel < channels.length; channel += 1) {
-				const expected = channels[channel]!, stored = actual.channels[channel]!;
+				const expected = channels[channel], stored = actual.channels[channel];
 				const left = new Uint32Array(expected.buffer, expected.byteOffset, expected.length);
 				const right = new Uint32Array(stored.buffer, stored.byteOffset, stored.length);
 				if (left.length !== right.length || left.some((bits, frame) => bits !== right[frame])) {

@@ -98,7 +98,7 @@ export function prepareLocalAssistanceGuidedHighlightReframeEvidenceV1(request: 
 		return matches(derivative, request.video, request.fence) ? [derivative] : [];
 	});
 	request.signal.throwIfAborted();
-	return candidates.length === 1 ? candidates[0]! : null;
+	return candidates.length === 1 ? candidates[0] : null;
 }
 
 function authenticatedPayload(

@@ -43,7 +43,7 @@ export class FrequencyWaveformCentroidStream {
 		let writeIndex = this.spectralStart + this.spectralLength;
 		if (writeIndex >= FREQUENCY_WAVEFORM_FFT_SIZE) writeIndex -= FREQUENCY_WAVEFORM_FFT_SIZE;
 		for (let channel = 0; channel < this.visualChannelCount; channel += 1) {
-			this.spectralBuffers[channel]![writeIndex] = finiteSample(channels[channel]![frame]);
+			this.spectralBuffers[channel][writeIndex] = finiteSample(channels[channel][frame]);
 		}
 		this.spectralLength += 1;
 		this.analyzeFullSpectralBuffer();
@@ -53,7 +53,7 @@ export class FrequencyWaveformCentroidStream {
 		let writeIndex = this.spectralStart + this.spectralLength;
 		if (writeIndex >= FREQUENCY_WAVEFORM_FFT_SIZE) writeIndex -= FREQUENCY_WAVEFORM_FFT_SIZE;
 		for (let channel = 0; channel < this.visualChannelCount; channel += 1) {
-			this.spectralBuffers[channel]![writeIndex] = 0;
+			this.spectralBuffers[channel][writeIndex] = 0;
 		}
 		this.spectralLength += 1;
 		this.analyzeFullSpectralBuffer();
@@ -64,18 +64,18 @@ export class FrequencyWaveformCentroidStream {
 		let numerator = 0;
 		let weight = 0;
 		for (let channel = 0; channel < this.visualChannelCount; channel += 1) {
-			const buffer = this.spectralBuffers[channel]!;
+			const buffer = this.spectralBuffers[channel];
 			this.imaginary.fill(0);
 			const firstSpan = FREQUENCY_WAVEFORM_FFT_SIZE - this.spectralStart;
 			for (let index = 0; index < firstSpan; index += 1) {
-				this.real[index] = buffer[this.spectralStart + index]! * this.hann[index]!;
+				this.real[index] = buffer[this.spectralStart + index] * this.hann[index];
 			}
 			for (let index = firstSpan; index < FREQUENCY_WAVEFORM_FFT_SIZE; index += 1) {
-				this.real[index] = buffer[index - firstSpan]! * this.hann[index]!;
+				this.real[index] = buffer[index - firstSpan] * this.hann[index];
 			}
 			this.transform(this.real, this.imaginary);
 			for (let bin = 2; bin <= FREQUENCY_WAVEFORM_FFT_SIZE / 2; bin += 1) {
-				const magnitude = Math.hypot(this.real[bin]!, this.imaginary[bin]!);
+				const magnitude = Math.hypot(this.real[bin], this.imaginary[bin]);
 				weight += magnitude;
 				numerator += magnitude * bin * this.sampleRate / FREQUENCY_WAVEFORM_FFT_SIZE;
 			}

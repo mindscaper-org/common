@@ -192,16 +192,16 @@ function preparedReviewVideo(
 	}
 	const matches = row.inputs.map((item) => record(item, 'prepared highlight review input'))
 		.filter(({ role }) => role === 'video');
-	if (matches.length !== 1 || typeof matches[0]!.mediaType !== 'string'
-		|| !matches[0]!.mediaType.startsWith('video/')
-		|| !(matches[0]!.bytes instanceof Blob) || matches[0]!.bytes.size < 1
-		|| matches[0]!.bytes.type !== matches[0]!.mediaType) {
+	if (matches.length !== 1 || typeof matches[0].mediaType !== 'string'
+		|| !matches[0].mediaType.startsWith('video/')
+		|| !(matches[0].bytes instanceof Blob) || matches[0].bytes.size < 1
+		|| matches[0].bytes.type !== matches[0].mediaType) {
 		throw new TypeError('Prepared highlight review video is not one authenticated video input.');
 	}
 	const preparedFence = primitiveFence(row.selectionFence);
 	assertSameFence(preparedFence, fence);
-	return Object.freeze({ mediaType: matches[0]!.mediaType,
-		bytes: matches[0]!.bytes, fence: preparedFence });
+	return Object.freeze({ mediaType: matches[0].mediaType,
+		bytes: matches[0].bytes, fence: preparedFence });
 }
 
 function assertSameFence(
@@ -229,24 +229,24 @@ function linkedAudio(
 	| Readonly<{ kind: 'video-only' }> | null {
 	const clips = records(project.clips);
 	const video = clips.filter(({ id }) => id === authority.videoOccurrenceId);
-	if (video.length !== 1 || video[0]!.kind !== 'video'
-		|| video[0]!.sourceId !== authority.sourceId
-		|| video[0]!.sequenceId !== authority.sequenceId) return null;
-	if (video[0]!.avLinkId === null || video[0]!.avLinkId === undefined) {
+	if (video.length !== 1 || video[0].kind !== 'video'
+		|| video[0].sourceId !== authority.sourceId
+		|| video[0].sequenceId !== authority.sequenceId) return null;
+	if (video[0].avLinkId === null || video[0].avLinkId === undefined) {
 		return Object.freeze({ kind: 'video-only' as const });
 	}
-	if (typeof video[0]!.avLinkId !== 'string' || video[0]!.avLinkId === '') return null;
+	if (typeof video[0].avLinkId !== 'string' || video[0].avLinkId === '') return null;
 	const audio = clips.filter(({ kind, avLinkId, sequenceId }) => kind === 'audio'
-		&& avLinkId === video[0]!.avLinkId && sequenceId === authority.sequenceId);
-	if (audio.length !== 1 || typeof audio[0]!.id !== 'string'
-		|| typeof audio[0]!.sourceId !== 'string') return null;
+		&& avLinkId === video[0].avLinkId && sequenceId === authority.sequenceId);
+	if (audio.length !== 1 || typeof audio[0].id !== 'string'
+		|| typeof audio[0].sourceId !== 'string') return null;
 	const sources = records(project.sources).filter(({ id, kind }) => (
-		id === audio[0]!.sourceId && kind === 'audio'
+		id === audio[0].sourceId && kind === 'audio'
 	));
 	if (sources.length !== 1) return null;
 	return Object.freeze({ kind: 'audio' as const,
-		occurrenceId: audio[0]!.id, sourceId: audio[0]!.sourceId,
-		sampleRate: integer(sources[0]!.sampleRate, 1, 'linked audio sample rate') });
+		occurrenceId: audio[0].id, sourceId: audio[0].sourceId,
+		sampleRate: integer(sources[0].sampleRate, 1, 'linked audio sample rate') });
 }
 
 function preparedAudio(value: unknown, sourceId: string): Readonly<{
@@ -259,12 +259,12 @@ function preparedAudio(value: unknown, sourceId: string): Readonly<{
 	}
 	const matches = row.inputs.map((value) => record(value, 'prepared highlight input'))
 		.filter(({ role }) => role === 'audio');
-	if (matches.length !== 1 || matches[0]!.mediaType !== 'audio/wav'
-		|| !(matches[0]!.bytes instanceof Blob) || matches[0]!.bytes.size < 44
-		|| matches[0]!.bytes.type !== 'audio/wav') {
+	if (matches.length !== 1 || matches[0].mediaType !== 'audio/wav'
+		|| !(matches[0].bytes instanceof Blob) || matches[0].bytes.size < 44
+		|| matches[0].bytes.type !== 'audio/wav') {
 		throw new TypeError('Prepared highlight audio is not one authenticated WAV input.');
 	}
-	return Object.freeze({ body: matches[0]!.bytes,
+	return Object.freeze({ body: matches[0].bytes,
 		fence: primitiveFence(row.selectionFence) });
 }
 

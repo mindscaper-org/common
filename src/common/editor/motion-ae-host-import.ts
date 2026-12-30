@@ -14,16 +14,16 @@ export interface MotionAeImportHost {
 export function importMotionAeHostPlan(plan: MotionAeImportPlan, host: MotionAeImportHost): void {
 	host.checkCancelled(); host.verifyMedia(plan.footage); host.checkCancelled(); const transaction = host.begin(plan);
 	try {
-		for (let index = 0; index < plan.footage.length; index++) { host.checkCancelled(); transaction.footage(plan.footage[index]!); }
-		for (let index = 0; index < plan.compositions.length; index++) { host.checkCancelled(); transaction.composition(plan.compositions[index]!); }
+		for (let index = 0; index < plan.footage.length; index++) { host.checkCancelled(); transaction.footage(plan.footage[index]); }
+		for (let index = 0; index < plan.compositions.length; index++) { host.checkCancelled(); transaction.composition(plan.compositions[index]); }
 		for (let index = 0; index < plan.compositions.length; index++) {
-			const comp = plan.compositions[index]!;
-			for (let layer = comp.layers.length - 1; layer >= 0; layer--) { host.checkCancelled(); transaction.layer(comp, comp.layers[layer]!); }
+			const comp = plan.compositions[index];
+			for (let layer = comp.layers.length - 1; layer >= 0; layer--) { host.checkCancelled(); transaction.layer(comp, comp.layers[layer]); }
 		}
 		for (let index = 0; index < plan.compositions.length; index++) {
-			const comp = plan.compositions[index]!;
+			const comp = plan.compositions[index];
 			for (let layer = 0; layer < comp.layers.length; layer++) {
-				host.checkCancelled(); const item = comp.layers[layer]!; if (item.parentId !== null) transaction.parent(item); transaction.properties(item);
+				host.checkCancelled(); const item = comp.layers[layer]; if (item.parentId !== null) transaction.parent(item); transaction.properties(item);
 			}
 		}
 		host.checkCancelled(); transaction.finish();

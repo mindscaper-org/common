@@ -42,9 +42,9 @@ export async function pixelFrameWebGl2NumericEligibleCurrentV1(pixels: Float32Ar
 	const minimum = [Infinity, Infinity, Infinity];
 	for (let offset = 0; offset < pixels.length; offset++) {
 		if (budget.visit()) await budget.yield();
-		const magnitude = Math.abs(pixels[offset]!); if (!magnitude) continue;
+		const magnitude = Math.abs(pixels[offset]); if (!magnitude) continue;
 		if (magnitude < MINIMUM_NORMAL && (!copy || (offset % 4 !== 3 && passes.length && !arithmetic))) return false;
-		if (offset % 4 !== 3) minimum[offset % 4] = Math.min(minimum[offset % 4]!, magnitude);
+		if (offset % 4 !== 3) minimum[offset % 4] = Math.min(minimum[offset % 4], magnitude);
 	}
 	if (passes.some(pass => pass.kind > 2)) return true;
 	for (const pass of passes) {
@@ -53,15 +53,15 @@ export async function pixelFrameWebGl2NumericEligibleCurrentV1(pixels: Float32Ar
 		if (nonlinear(pass) && (minimum.some(value => value < EXACT_SMALL)
 			|| [...p, ...q].some(value => value !== 0 && Math.abs(value) < EXACT_SMALL))) return false;
 		for (let channel = 0; channel < 3; channel++) {
-			const gain = pass.kind === 1 ? p[channel]! : p[0] * p[1];
-			minimum[channel] = Math.fround(minimum[channel]! * gain);
-			if (!arithmetic && minimum[channel]! > 0 && minimum[channel]! < MINIMUM_NORMAL) return false;
+			const gain = pass.kind === 1 ? p[channel] : p[0] * p[1];
+			minimum[channel] = Math.fround(minimum[channel] * gain);
+			if (!arithmetic && minimum[channel] > 0 && minimum[channel] < MINIMUM_NORMAL) return false;
 		}
 	}
 	const target = { red: 0, green: 0, blue: 0 };
 	try {
 		if (passes.some(nonlinear)) for (let offset = 0; offset < pixels.length; offset += 4) {
-			let red = pixels[offset]!, green = pixels[offset + 1]!, blue = pixels[offset + 2]!;
+			let red = pixels[offset], green = pixels[offset + 1], blue = pixels[offset + 2];
 			for (const pass of passes) {
 				if (budget.visit()) await budget.yield();
 				writePixelFrameWebGl2PassChannelsCurrentV1(pass, red, green, blue, target, resources);
@@ -109,16 +109,16 @@ export async function validatePixelFrameWebGl2ColorReadbackCurrentV1(source: Flo
 	try {
 		for (let at = 0; at < source.length; at += 4) {
 			if (budget.visit()) await budget.yield();
-			let red = source[at]!, green = source[at + 1]!, blue = source[at + 2]!;
+			let red = source[at], green = source[at + 1], blue = source[at + 2];
 			for (const pass of passes) {
 				if (budget.visit()) await budget.yield();
 				writePixelFrameWebGl2PassChannelsCurrentV1(pass, red, green, blue, target, resources);
 				red = Math.fround(target.red); green = Math.fround(target.green); blue = Math.fround(target.blue);
 				if (!Number.isFinite(red) || !Number.isFinite(green) || !Number.isFinite(blue)) throw new RangeError('Native GPU recipe exceeds finite Float32 range.');
 			}
-			if (!Object.is(source[at + 3], result[at + 3]) || !equivalent(red, result[at]!, source[at])
-				|| !equivalent(green, result[at + 1]!, source[at + 1])
-				|| !equivalent(blue, result[at + 2]!, source[at + 2])) return false;
+			if (!Object.is(source[at + 3], result[at + 3]) || !equivalent(red, result[at], source[at])
+				|| !equivalent(green, result[at + 1], source[at + 1])
+				|| !equivalent(blue, result[at + 2], source[at + 2])) return false;
 		}
 		check(); return true;
 	} finally { target.red = 0; target.green = 0; target.blue = 0; }

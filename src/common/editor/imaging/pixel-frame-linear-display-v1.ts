@@ -39,11 +39,11 @@ export async function withLinearPixelFrameDisplayV1<Result>(value: unknown,
 			const from = (Math.floor(y * plan.descriptor.height / size.height) * plan.descriptor.width
 				+ Math.floor(x * plan.descriptor.width / size.width)) * 4, to = (y * size.width + x) * 4;
 			for (let channel = 0; channel < 3; channel++) {
-				const linear = clampNumber(source.pixels[from + channel]! * scale, 0, 1);
+				const linear = clampNumber(source.pixels[from + channel] * scale, 0, 1);
 				const encoded = linear <= 0.0031308 ? linear * 12.92 : 1.055 * linear ** (1 / 2.4) - 0.055;
 				pixels[to + channel] = Math.round(encoded * 255);
 			}
-			pixels[to + 3] = Math.round(source.pixels[from + 3]! * scale * 255);
+			pixels[to + 3] = Math.round(source.pixels[from + 3] * scale * 255);
 			if (budget.visit()) await budget.yield();
 		}
 		check(); const result = await consume(Object.freeze({ descriptor, pixels })); check(); return result;

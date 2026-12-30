@@ -10,7 +10,7 @@ export function readSesxChannelMap(clip: XmlElement): SesxChannelMap {
 	const maps = childElements(clip, 'channelMap');
 	if (!maps.length) return null;
 	if (maps.length !== 1) return 'invalid';
-	const map = maps[0]!;
+	const map = maps[0];
 	const channels = childElements(map, 'channel');
 	if (channels.length < 1 || channels.length > 2 || channels.length !== map.children.length || map.text.trim()
 		|| Object.keys(map.attributes).length) return 'invalid';
@@ -23,7 +23,7 @@ export function readSesxChannelMap(clip: XmlElement): SesxChannelMap {
 		if (index === null || sourceIndex === null || index >= channels.length || selection[index] !== undefined) return 'invalid';
 		selection[index] = sourceIndex;
 	}
-	return Object.freeze(channels.length === 1 ? [selection[0]!] as const : [selection[0]!, selection[1]!] as const);
+	return Object.freeze(channels.length === 1 ? [selection[0]] as const : [selection[0], selection[1]] as const);
 }
 
 function channelOrdinal(value: string | null): number | null {

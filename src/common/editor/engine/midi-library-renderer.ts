@@ -38,13 +38,13 @@ export async function openMidiLibraryRenderer(data: MidiClipData, open: () => Pr
 	const process = (active: MidiLibrarySynth, frames: number, output: Float32Array<ArrayBuffer>[]): void => {
 		const end = position + frames;
 		while (position < end) {
-			while (cursor < events.length && events[cursor]!.frame <= position) active.send(events[cursor++]!.data);
+			while (cursor < events.length && events[cursor].frame <= position) active.send(events[cursor++].data);
 			const next = Math.min(end, events[cursor]?.frame ?? end);
 			if (next > position) {
 				const start = frames - (end - position);
 				const count = next - position;
-				active.render(start === 0 && count === output[0]!.length
-					? [output[0]!, output[1]!]
+				active.render(start === 0 && count === output[0].length
+					? [output[0], output[1]]
 					: output.map(plane => plane.subarray(start, start + count)));
 				position = next;
 			}

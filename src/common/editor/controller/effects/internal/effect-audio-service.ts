@@ -346,7 +346,7 @@ export function createEffectAudioService<Buffer = EffectAudioBuffer>(runtime: Ef
 			beginProcessing(runtime, runtime.copy.spectralProcessing ? 'spectralProcessing' : 'audacityProcessing');
 			const results: Array<{ target: EffectTarget; channels: Float32Array[] }> = [];
 			for (const [targetIndex, { target, startFrame, endFrame }] of edits.entries()) {
-				const phase = admission.phases[targetIndex]!;
+				const phase = admission.phases[targetIndex];
 				const channels = await renderDryTrackRange(
 					target.track.id, target.startFrame, target.endFrame, target.channelCount, target.clipIds ?? null,
 				);

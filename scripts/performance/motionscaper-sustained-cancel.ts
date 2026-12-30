@@ -28,7 +28,7 @@ export async function qualifyMotionSustainedCancellation(application: Applicatio
 	let upload: Readonly<{ completed: number; carriers: readonly { path: string; bytes: number }[] }> | null = null;
 	if (options.phase === 'native-encode') {
 		await expect.poll(async () => { helpers = await application.nativeHelpers(); return helpers.length; }, { timeout: plan.maximumPhaseMs, intervals: [25] }).toBe(1);
-		assert.ok(helpers[0]!.rssBytes <= plan.maximumNativeHelperRssBytes && helpers[0]!.pssBytes <= plan.maximumNativeHelperPssBytes);
+		assert.ok(helpers[0].rssBytes <= plan.maximumNativeHelperRssBytes && helpers[0].pssBytes <= plan.maximumNativeHelperPssBytes);
 	} else await expect.poll(async () => {
 		const progress = dialog.getByRole('progressbar'), completed = await progress.count() ? Number(await progress.getAttribute('value')) : 0;
 		if (!(completed > 0 && completed < options.frames)) return false;
@@ -37,13 +37,13 @@ export async function qualifyMotionSustainedCancellation(application: Applicatio
 		const directories = (await readdir(options.directory)).filter(value => value.startsWith('.motionscaper-export-'));
 		if (directories.length !== 1) return false;
 		const carriers = await Promise.all(['frames.mfc', 'audio.mpc'].map(async name => {
-			const path = join(options.directory, directories[0]!, name), value = await lstat(path);
+			const path = join(options.directory, directories[0], name), value = await lstat(path);
 			assert.ok(value.isFile() && !value.isSymbolicLink() && value.size > 0 && value.size < plan.maximumOutputBytes); return { path, bytes: value.size };
 		}));
 		upload = { completed, carriers }; return true;
 	}, { timeout: 30000, intervals: [25] }).toBe(true);
 	await expect(dialog.getByRole('button', { name: 'Cancel', exact: true })).toBeVisible();
-	if (options.phase === 'native-encode') assert.ok(await motionSustainedIdentityAlive(helpers[0]!.identity), 'Encoder already disappeared before cancellation boundary.');
+	if (options.phase === 'native-encode') assert.ok(await motionSustainedIdentityAlive(helpers[0].identity), 'Encoder already disappeared before cancellation boundary.');
 	if (options.phase === 'native-upload') {
 		assert.equal((await application.nativeHelpers()).length, 0);
 		const completed = Number(await dialog.getByRole('progressbar').getAttribute('value'));

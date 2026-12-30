@@ -462,7 +462,7 @@ function cleanupMedia(cleanup: MediaCleanup, url: OfflineObjectUrlPort): Error |
 	if (!cleanup.removed) try { cleanup.video.remove(); cleanup.removed = true; } catch (error) { failures.push(errorValue(error)); }
 	if (!cleanup.revoked) try { url.revokeObjectURL(cleanup.objectUrl); cleanup.revoked = true; } catch (error) { failures.push(errorValue(error)); }
 	if (failures.length === 0) return null;
-	return failures.length === 1 ? failures[0]! : new AggregateError(failures, 'Offline video media cleanup failed.');
+	return failures.length === 1 ? failures[0] : new AggregateError(failures, 'Offline video media cleanup failed.');
 }
 
 function closedRecord(

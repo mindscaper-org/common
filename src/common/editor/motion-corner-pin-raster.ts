@@ -33,7 +33,7 @@ export async function rasterMotionCornerPinEffect(effect: MotionEvaluatedEffect,
 function inside(quad: MotionTrackingQuad, x: number, y: number): boolean {
 	let sign = 0;
 	for (let index = 0; index < 4; index++) {
-		const a = quad[index]!; const b = quad[(index + 1) % 4]!; const cross = (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]);
+		const a = quad[index]; const b = quad[(index + 1) % 4]; const cross = (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]);
 		if (Math.abs(cross) <= 1e-8) continue; const current = Math.sign(cross);
 		if (sign && sign !== current) return false; sign = current;
 	}
@@ -45,7 +45,7 @@ function sample(source: MotionSurface, output: MotionSurface, index: number, x: 
 	for (let dy = 0; dy <= 1; dy++) for (let dx = 0; dx <= 1; dx++) {
 		if (ix + dx < 0 || ix + dx >= source.width || iy + dy < 0 || iy + dy >= source.height) continue;
 		const weight = (dx ? fx : 1 - fx) * (dy ? fy : 1 - fy); const at = ((iy + dy) * source.width + ix + dx) * 4;
-		red += source.pixels[at]! * weight; green += source.pixels[at + 1]! * weight; blue += source.pixels[at + 2]! * weight; alpha += source.pixels[at + 3]! * weight;
+		red += source.pixels[at] * weight; green += source.pixels[at + 1] * weight; blue += source.pixels[at + 2] * weight; alpha += source.pixels[at + 3] * weight;
 	}
 	alpha = clampNumber(alpha, 0, 1); output.pixels[index * 4 + 3] = alpha;
 	output.pixels[index * 4] = clampNumber(red, 0, alpha); output.pixels[index * 4 + 1] = clampNumber(green, 0, alpha); output.pixels[index * 4 + 2] = clampNumber(blue, 0, alpha);

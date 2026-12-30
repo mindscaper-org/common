@@ -38,7 +38,7 @@ export async function bufferForAudition(
 	requireCurrent();
 	const { bufferFromChannels, copy } = runtime;
 	const { playbackRate } = native;
-	const frames = Math.max(1, scaleSampleFrame(channels[0]!.length, sampleRate, playbackRate, 'point'));
+	const frames = Math.max(1, scaleSampleFrame(channels[0].length, sampleRate, playbackRate, 'point'));
 	const auditionBytes = frames * channels.length * Float32Array.BYTES_PER_ELEMENT;
 	if (auditionBytes * 2 > Number(runtime.AUDACITY_EFFECT_PEAK_MEMORY_LIMIT_BYTES)) throw runtime.audacityEffectMemoryError(copy);
 	const converted = resampleChannelsWindowedSinc(channels, sampleRate, playbackRate, frames);

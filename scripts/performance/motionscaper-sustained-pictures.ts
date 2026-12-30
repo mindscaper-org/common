@@ -36,7 +36,7 @@ export function compareMotionSustainedRgba(actual: Uint8Array | Uint8ClampedArra
 	let maximumPremultipliedError = 0;
 	for (let at = 0; at < actual.length; at += 4) {
 		if (actual[at + 3] !== expected[at + 3]) throw new Error(`Sustained alpha differs at pixel ${at / 4}.`);
-		for (let channel = 0; channel < 3; channel++) maximumPremultipliedError = Math.max(maximumPremultipliedError, Math.abs(actual[at + channel]! - expected[at + channel]!) * expected[at + 3]! / 255);
+		for (let channel = 0; channel < 3; channel++) maximumPremultipliedError = Math.max(maximumPremultipliedError, Math.abs(actual[at + channel] - expected[at + channel]) * expected[at + 3] / 255);
 	}
 	if (maximumPremultipliedError > plan.maximumPreviewPremultipliedError) throw new Error(`Sustained premultiplied code error exceeds its declared bound: ${maximumPremultipliedError}.`);
 	return { maximumPremultipliedError, alphaExact: true as const };
@@ -47,12 +47,12 @@ export function compareMotionSustainedNative(actual: Float32Array, reference: Mo
 	if (!(actual instanceof Float32Array) || actual.length !== reference.pixels.length) throw new Error('Sustained native geometry differs.');
 	let maximumColorError = 0, maximumAlphaError = 0;
 	for (let at = 0; at < actual.length; at += 4) {
-		for (let channel = 0; channel < 4; channel++) if (!Number.isFinite(actual[at + channel]) || actual[at + channel]! < 0 || actual[at + channel]! > 1) throw new Error('Sustained native channels must be finite normalized values.');
-		const alpha = reference.pixels[at + 3]!, decodedAlpha = actual[at + 3]!;
+		for (let channel = 0; channel < 4; channel++) if (!Number.isFinite(actual[at + channel]) || actual[at + channel] < 0 || actual[at + channel] > 1) throw new Error('Sustained native channels must be finite normalized values.');
+		const alpha = reference.pixels[at + 3], decodedAlpha = actual[at + 3];
 		if ((alpha === 0 || alpha === 1) && decodedAlpha !== alpha) throw new Error('Sustained native alpha endpoint differs.');
 		maximumAlphaError = Math.max(maximumAlphaError, Math.abs(decodedAlpha - alpha));
 		if (alpha) for (let channel = 0; channel < 3; channel++) maximumColorError = Math.max(maximumColorError,
-			Math.abs(actual[at + channel]! - encodeMotionChannel(Math.min(1, reference.pixels[at + channel]! / alpha), 'rec709')));
+			Math.abs(actual[at + channel] - encodeMotionChannel(Math.min(1, reference.pixels[at + channel] / alpha), 'rec709')));
 	}
 	if (maximumColorError > plan.maximumNativeColorError) throw new Error(`Sustained native color error exceeds its declared bound: ${maximumColorError}.`);
 	if (maximumAlphaError > plan.maximumNativeAlphaError) throw new Error(`Sustained native alpha error exceeds its declared bound: ${maximumAlphaError}.`);
@@ -62,7 +62,7 @@ export function compareMotionSustainedNative(actual: Float32Array, reference: Mo
 export function motionSustainedWebmReference(surface: MotionSurface): Uint8Array {
 	geometry(surface); const bytes = new Uint8Array(surface.pixels.length);
 	for (let at = 0; at < bytes.length; at += 4) {
-		for (let channel = 0; channel < 3; channel++) bytes[at + channel] = Math.round(255 * encodeMotionChannel(Math.min(1, surface.pixels[at + channel]!), 'rec709'));
+		for (let channel = 0; channel < 3; channel++) bytes[at + channel] = Math.round(255 * encodeMotionChannel(Math.min(1, surface.pixels[at + channel]), 'rec709'));
 		bytes[at + 3] = 255;
 	}
 	return bytes;

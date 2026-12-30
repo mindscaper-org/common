@@ -48,7 +48,7 @@ export async function createMotionDesktopDeliverySink(delivery: MotionDesktopDel
 		const { identity, width, height, frameRate, firstFrame, frameCount } = options.plan;
 		const writer = await createMotionNativeFrameWriter({ identity, width, height, frameRate, firstFrame, frameCount }, stream, options.signal);
 		let audioOffset = 0;
-		const audio = pcmPlan ? await createMotionNativePcmWriter(pcmPlan, new WritableStream<Uint8Array>({
+		const audio = pcmPlan ? await createMotionNativePcmWriter(pcmPlan, new WritableStream({
 			async write(bytes) { if (terminal) throw new Error('Motionscaper native export is closed.'); options.signal?.throwIfAborted(); await delivery.write({ token: selected.token, offset: audioOffset, bytes, stream: 'audio' }); audioOffset += bytes.length; }, abort: cancel,
 		}), options.signal) : null;
 		return {

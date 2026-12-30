@@ -66,7 +66,7 @@ export async function startQualifiedNodeCapture(options: {
 		assert.deepEqual(Buffer.from(encoded, 'base64'), mapBytes);
 		const map = JSON.parse(mapBytes.toString('utf8')) as { sources: string[]; sourcesContent: string[] };
 		assert.deepEqual(map.sourcesContent, [source.toString('utf8')]); assert.equal(map.sources.length, 1);
-		assert.equal(new URL(map.sources[0]!, module.sourceUrl).href, module.sourceUrl);
+		assert.equal(new URL(map.sources[0], module.sourceUrl).href, module.sourceUrl);
 		assert.equal(fileURLToPath(module.sourceUrl), resolve(options.repositoryRoot, module.sourcePath));
 		assert.deepEqual(readFileSync(fileURLToPath(module.sourceUrl)), source, 'original source preimage stays exact');
 		modules.set(module.sourceUrl, module); code.set(module.sourceUrl, generated);

@@ -20,7 +20,7 @@ export function planMsiPayload(value: unknown, productName: string): { readonly 
 		ancestors.add(id);
 		const row = directories.get(id);
 		if (!row) throw new Error('MSI payload escapes its application directory.');
-		const name = text(row.name).split(':')[0]!.split('|').at(-1)!;
+		const name = text(row.name).split(':')[0].split('|').at(-1)!;
 		return [...directoryPath(text(row.parent), ancestors), ...(name === '.' ? [] : [segment(name)])];
 	}
 	const ids = new Set<string>(), paths = new Set<string>();

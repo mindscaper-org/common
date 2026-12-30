@@ -100,7 +100,7 @@ function uniqueClip(project: DataRecord, clipId: string): DataRecord {
 	));
 	if (matches.length === 0) throw new ReferenceError(`Video clip ${clipId} is missing.`);
 	if (matches.length !== 1) throw new RangeError(`Video clip ID ${clipId} is not globally unique.`);
-	return matches[0]!;
+	return matches[0];
 }
 
 function dataArray(value: unknown, name: string): DataRecord[] {

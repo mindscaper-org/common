@@ -35,7 +35,7 @@ export function readAdlSections(text: string): ReadonlyMap<string, readonly AdlF
 		} else if (value.startsWith('(')) {
 			if (stack.length !== 2) throw new SyntaxError('ADL keywords must be inside a section.');
 			current = { key: value.slice(1, -1).toUpperCase(), values: [] };
-			sections.get(stack[1]!)!.push(current);
+			sections.get(stack[1])!.push(current);
 		} else {
 			if (!current) throw new SyntaxError('ADL value has no keyword.');
 			current.values.push(value.startsWith('"') ? value.slice(1, -1).replaceAll('""', '"') : value);

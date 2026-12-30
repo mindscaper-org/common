@@ -61,16 +61,16 @@ export async function openMidiAudioRenderer(data: MidiClipData, instrument: Midi
 		while (remaining > 0) {
 			const count = Math.min(4096, remaining);
 			const block: MidiBlockEvent[] = [];
-			while (cursor < events.frames.length && events.frames[cursor]! < position + count) {
-				const packed = events.messages[cursor]!, size = packed >>> 24;
-				block.push({ frame: events.frames[cursor++]! - position, data: [packed & 255, packed >>> 8 & 255, packed >>> 16 & 255].slice(0, size) });
+			while (cursor < events.frames.length && events.frames[cursor] < position + count) {
+				const packed = events.messages[cursor], size = packed >>> 24;
+				block.push({ frame: events.frames[cursor++] - position, data: [packed & 255, packed >>> 8 & 255, packed >>> 16 & 255].slice(0, size) });
 			}
 			const planes = await session.process(count, block);
 			if (planes.length !== session.channelCount || planes.some(plane => plane.length !== count || plane.some(value => !Number.isFinite(value)))) {
 				throw new Error('Native instrument returned invalid PCM.');
 			}
 			const skip = clampUpperFirst(session.latencyFrames - position, 0, count);
-			for (let channel = 0; channel < planes.length; channel++) output[channel]!.set(planes[channel]!.subarray(skip), written);
+			for (let channel = 0; channel < planes.length; channel++) output[channel].set(planes[channel].subarray(skip), written);
 			written += count - skip; position += count; remaining -= count;
 		}
 		requestedPosition += frames;

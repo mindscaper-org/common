@@ -54,7 +54,7 @@ export class PhotoLibraryBackupSaveV1 {
 		try { request = admitRequest(value); } catch (error) { return Promise.reject(error); }
 		let settled!: () => void;
 		const active: ActiveSave = { stop: new AbortController(), committing: false,
-			joined: new Promise<void>(resolve => { settled = resolve; }) };
+			joined: new Promise(resolve => { settled = resolve; }) };
 		this.#active = active;
 		const onAbort = () => {
 			if (!active.committing && request.signal) active.stop.abort(Reflect.apply(nativeAbortReason, request.signal, []));

@@ -197,7 +197,7 @@ export async function createSequentialSevenZipCopyArchive<Output>(
 			throwIfAborted(signal);
 			const checksum = new Crc32();
 			if (input instanceof Blob) {
-				await streamBlob(input, expected!.expectedByteLength, signal, checksum);
+				await streamBlob(input, expected.expectedByteLength, signal, checksum);
 			} else {
 				const bytes = toUint8Array(input);
 				checksum.update(bytes);
@@ -205,7 +205,7 @@ export async function createSequentialSevenZipCopyArchive<Output>(
 				throwIfAborted(signal);
 			}
 			if (state !== 'open') throw failure ?? new Error(closedMessage);
-			completed.push(Object.freeze({ ...expected!, crc32: checksum.digest() }));
+			completed.push(Object.freeze({ ...expected, crc32: checksum.digest() }));
 		} catch (error) {
 			throw await failArchive(error);
 		} finally {
@@ -420,7 +420,7 @@ class Crc32 {
 
 	update(bytes: Uint8Array): void {
 		for (const byte of bytes) {
-			this.#value = CRC32_TABLE[(this.#value ^ byte) & 0xff]! ^ (this.#value >>> 8);
+			this.#value = CRC32_TABLE[(this.#value ^ byte) & 0xff] ^ (this.#value >>> 8);
 		}
 	}
 
@@ -506,7 +506,7 @@ function addSafeIntegers(...values: readonly number[]): number {
 
 function combinedCleanupError(errors: readonly Error[]): Error | null {
 	if (!errors.length) return null;
-	if (errors.length === 1) return errors[0]!;
+	if (errors.length === 1) return errors[0];
 	return new AggregateError(errors, 'Multiple 7z Copy cleanup operations failed.');
 }
 

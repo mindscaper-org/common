@@ -63,7 +63,7 @@ async function assembleSampleBlockChunk(
 		const output = new Float32Array(frames);
 		let index = firstOverlappingBlock(blocks, offset);
 		for (; index < blocks.length; index += 1) {
-			const block = blocks[index]!;
+			const block = blocks[index];
 			if (block.start >= offset + frames) break;
 			if (block.poolStartFrame === null) continue;
 			const start = Math.max(offset, block.start);
@@ -83,7 +83,7 @@ async function assembleSampleBlockChunk(
 				const inChunk = poolFrame % poolChunkFrames;
 				const count = Math.min(end - position, chunk.frames - inChunk);
 				if (count <= 0) throw new Error(INCOMPLETE_BACKING_PCM);
-				output.set(chunk.channels[0]!.subarray(inChunk, inChunk + count), position - offset);
+				output.set(chunk.channels[0].subarray(inChunk, inChunk + count), position - offset);
 				position += count;
 			}
 		}
@@ -95,7 +95,7 @@ async function assembleSampleBlockChunk(
 function firstOverlappingBlock(blocks: readonly SampleBlockReference[], offset: number): number {
 	let low = 0, high = blocks.length;
 	while (low < high) {
-		const middle = Math.floor((low + high) / 2), block = blocks[middle]!;
+		const middle = Math.floor((low + high) / 2), block = blocks[middle];
 		if (block.start + block.frameCount <= offset) low = middle + 1;
 		else high = middle;
 	}

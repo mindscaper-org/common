@@ -147,7 +147,7 @@ async function validate(sourceValue: Readonly<LinearWorkingPixelFrameV1>,
 	check();
 	const validationBudget = new RepairTaskBudgetV1(check);
 	for (let index = 0; index < source.pixels.length; index++) {
-		const sample = source.pixels[index]!;
+		const sample = source.pixels[index];
 		if (!Number.isFinite(sample) || index % 4 === 3 && (sample < 0 || sample > 1)) throw new RangeError('Native GPU reference source requires finite RGB and unit alpha.');
 		if (validationBudget.visit()) await validationBudget.yield();
 	}
@@ -173,7 +173,7 @@ async function validate(sourceValue: Readonly<LinearWorkingPixelFrameV1>,
 						owner.retire(backing); backing = next.buffer;
 						current = Object.freeze({ descriptor: pass.descriptor, pixels: next });
 					} else for (let offset = 0; offset < current.pixels.length; offset += 4) {
-						writePixelFrameWebGl2PassChannelsCurrentV1(pass, current.pixels[offset]!, current.pixels[offset + 1]!, current.pixels[offset + 2]!, rgb, resources);
+						writePixelFrameWebGl2PassChannelsCurrentV1(pass, current.pixels[offset], current.pixels[offset + 1], current.pixels[offset + 2], rgb, resources);
 						const red = Math.fround(rgb.red), green = Math.fround(rgb.green), blue = Math.fround(rgb.blue);
 						if (!Number.isFinite(red) || !Number.isFinite(green) || !Number.isFinite(blue)) throw new RangeError('Native GPU reference exceeds finite Float32 range.');
 						current.pixels[offset] = red; current.pixels[offset + 1] = green; current.pixels[offset + 2] = blue;
@@ -191,7 +191,7 @@ async function validate(sourceValue: Readonly<LinearWorkingPixelFrameV1>,
 					// Count stage visits too, so long chains retain bounded yields.
 					for (let index = plan.passes.length - 1; index >= 0; index--) {
 						if (budget.visit()) await budget.yield();
-						const pass = plan.passes[index]!; if (pass.kind !== 9) continue;
+						const pass = plan.passes[index]; if (pass.kind !== 9) continue;
 						const inverse = pass.integerTransform;
 						if (!inverse) throw new TypeError('Native GPU reference lost its integer geometry authority.');
 						const nextX = inverse[0] * x + inverse[1] * y + inverse[2];
@@ -200,7 +200,7 @@ async function validate(sourceValue: Readonly<LinearWorkingPixelFrameV1>,
 					if (Number.isSafeInteger(x) && Number.isSafeInteger(y) && x >= 0 && x < plan.source.width && y >= 0 && y < plan.source.height) original = (y * plan.source.width + x) * 4;
 				}
 				for (let channel = 0; channel < 3; channel++) {
-					const expected = current.pixels[offset + channel]!, actual = result.pixels[offset + channel]!;
+					const expected = current.pixels[offset + channel], actual = result.pixels[offset + channel];
 					if (plan.exactPermutation && !repairPrefix?.hasActive ? !Object.is(expected, actual) : !pixelFrameWebGl2ComponentEquivalentCurrentV1(expected, actual,
 						original === undefined || repairPrefix?.hasActive || !plan.ancestry[channel] ? undefined : source.pixels[original + channel])) return false;
 				}

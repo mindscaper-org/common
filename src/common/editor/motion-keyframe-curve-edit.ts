@@ -17,16 +17,16 @@ export function setMotionCurveKey(curve: CompiledInterpolationCurve | null, key:
 	const after = curve.anchors.findIndex(({ position }) => compareRationals(position, key.position) > 0);
 	if (after === 0) return { anchors: [key, ...curve.anchors], segments: [{ kind: 'linear' }, ...curve.segments] };
 	if (after === -1) return { anchors: [...curve.anchors, key], segments: [...curve.segments, { kind: 'linear' }] };
-	const shapes = splitShape(curve.anchors[after - 1]!, curve.anchors[after]!, curve.segments[after - 1]!, key);
+	const shapes = splitShape(curve.anchors[after - 1], curve.anchors[after], curve.segments[after - 1], key);
 	return { anchors: [...curve.anchors.slice(0, after), key, ...curve.anchors.slice(after)], segments: [...curve.segments.slice(0, after - 1), ...shapes, ...curve.segments.slice(after)] };
 }
 
 export function moveMotionCurveKeys(curve: CompiledInterpolationCurve, move: (anchor: InterpolationAnchor, index: number) => InterpolationAnchor): CompiledInterpolationCurve {
 	const anchors = curve.anchors.map(move);
-	for (let index = 1; index < anchors.length; index++) if (compareRationals(anchors[index - 1]!.position, anchors[index]!.position) >= 0) throw new RangeError('Moving motion keys would cause a collision or change their increasing order.');
+	for (let index = 1; index < anchors.length; index++) if (compareRationals(anchors[index - 1].position, anchors[index].position) >= 0) throw new RangeError('Moving motion keys would cause a collision or change their increasing order.');
 	return { anchors, segments: curve.segments.map((shape, index) => {
 		if (shape.kind !== 'bezier') return shape;
-		const from = curve.anchors[index]!, to = curve.anchors[index + 1]!, nextFrom = anchors[index]!, nextTo = anchors[index + 1]!;
+		const from = curve.anchors[index], to = curve.anchors[index + 1], nextFrom = anchors[index], nextTo = anchors[index + 1];
 		const position = (value: Rational) => addRationals(nextFrom.position, multiplyRationals(divideRationals(subtractRationals(value, from.position), subtractRationals(to.position, from.position)), subtractRationals(nextTo.position, nextFrom.position)));
 		return { kind: 'bezier', control1: { position: position(shape.control1.position), value: shape.control1.value + nextFrom.value - from.value }, control2: { position: position(shape.control2.position), value: shape.control2.value + nextTo.value - to.value } };
 	}) };
@@ -36,14 +36,14 @@ export function selectMotionCurveKeys(curve: CompiledInterpolationCurve | null, 
 	if (!curve) return null;
 	const indexes = curve.anchors.flatMap(({ position }, index) => selected(position) ? [index] : []);
 	if (!indexes.length) return null;
-	return { anchors: indexes.map((index) => curve.anchors[index]!), segments: indexes.slice(1).map((index, offset) => index === indexes[offset]! + 1 ? curve.segments[index - 1]! : { kind: 'linear' }) };
+	return { anchors: indexes.map((index) => curve.anchors[index]), segments: indexes.slice(1).map((index, offset) => index === indexes[offset] + 1 ? curve.segments[index - 1] : { kind: 'linear' }) };
 }
 export function mergeMotionCurveKeys(target: CompiledInterpolationCurve | null, source: CompiledInterpolationCurve): CompiledInterpolationCurve {
 	let result = target; for (const key of source.anchors) result = setMotionCurveKey(result, key);
 	const merged = result!;
 	return { anchors: merged.anchors, segments: merged.segments.map((shape, index) => {
-		const found = source.anchors.findIndex(({ position }) => compareRationals(position, merged.anchors[index]!.position) === 0);
-		return found >= 0 && found < source.segments.length && compareRationals(source.anchors[found + 1]!.position, merged.anchors[index + 1]!.position) === 0 ? source.segments[found]! : shape;
+		const found = source.anchors.findIndex(({ position }) => compareRationals(position, merged.anchors[index].position) === 0);
+		return found >= 0 && found < source.segments.length && compareRationals(source.anchors[found + 1].position, merged.anchors[index + 1].position) === 0 ? source.segments[found] : shape;
 	}) };
 }
 

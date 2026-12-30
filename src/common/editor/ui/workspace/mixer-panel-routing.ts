@@ -48,15 +48,15 @@ export function prepareMixerPanelRouting(projectValue: unknown, tracks: readonly
 	for (const { id } of tracks) {
 		const surfaceWidths = { sourceChannels: widths.tracks.get(id) || masterChannels, masterChannels };
 		const entries = assignments.get(id);
-		const assignment = entries?.length === 1 && isMixerTrackSurfaceAssignmentV21(graph, entries[0]!, id, surfaceWidths) ? entries[0]! : null;
+		const assignment = entries?.length === 1 && isMixerTrackSurfaceAssignmentV21(graph, entries[0], id, surfaceWidths) ? entries[0] : null;
 		const levels: Record<string, number> = {};
 		const editableSendIds: string[] = [];
 		const trackSends = sends.get(id);
 		for (const send of graph.sends) {
 			const matching = trackSends?.get(send.id);
 			if (!matching?.length) { editableSendIds.push(send.id); continue; }
-			if (matching.length !== 1 || !isMixerTrackSurfaceSendV21(graph, matching[0]!, id, send.id, surfaceWidths, send.channelCount)) continue;
-			Object.defineProperty(levels, send.id, { value: matching[0]!.level, enumerable: true, configurable: true, writable: true });
+			if (matching.length !== 1 || !isMixerTrackSurfaceSendV21(graph, matching[0], id, send.id, surfaceWidths, send.channelCount)) continue;
+			Object.defineProperty(levels, send.id, { value: matching[0].level, enumerable: true, configurable: true, writable: true });
 			editableSendIds.push(send.id);
 		}
 		Object.defineProperty(routes, id, { value: Object.freeze({ groupId: assignment?.destination.kind === 'mixer-node' ? assignment.destination.id : null,

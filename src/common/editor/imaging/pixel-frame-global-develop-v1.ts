@@ -64,19 +64,19 @@ export async function withGlobalDevelopPixelFrameV1<Result>(value: unknown,
 				for (let offset = start; offset < end; offset += 4) {
 					if (effect.type === COLOR_WHEELS_EFFECT_TYPE_V1) {
 						if (!wheel) throw new Error('An admitted color wheel preparation is unavailable.');
-						for (const channel of [0,1,2] as const) pixels[offset + channel] = colorWheelsByteChannelV1(wheel, pixels[offset + channel]!, channel);
+						for (const channel of [0,1,2] as const) pixels[offset + channel] = colorWheelsByteChannelV1(wheel, pixels[offset + channel], channel);
 						continue;
 					}
 					if (effect.type === 'point-curves-v1' || effect.type === 'parametric-curves-v1') {
 						if (!lookup) throw new Error('An admitted curve transfer is unavailable.');
-						for (let channel = 0; channel < 3; channel++) pixels[offset + channel] = lookup[4 * pixels[offset + channel]! + channel]!; continue;
+						for (let channel = 0; channel < 3; channel++) pixels[offset + channel] = lookup[4 * pixels[offset + channel] + channel]; continue;
 					}
 					if (effect.type === HSL_MIXER_EFFECT_TYPE_V1) { applyHslMixerPixelV1(effect, pixels, offset); continue; }
 					if (effect.type === BLACK_WHITE_MIX_EFFECT_TYPE_V1) { applyBlackWhiteMixPixelV1(effect, pixels, offset); continue; }
 					if (effect.type === CHROMA_DEVELOP_EFFECT_TYPE_V1) { applyChromaDevelopPixelV1(effect, pixels, offset); continue; }
-					pixels[offset] = globalDevelopByteChannelV1(effect, pixels[offset]!, 0);
-					pixels[offset + 1] = globalDevelopByteChannelV1(effect, pixels[offset + 1]!, 1);
-					pixels[offset + 2] = globalDevelopByteChannelV1(effect, pixels[offset + 2]!, 2);
+					pixels[offset] = globalDevelopByteChannelV1(effect, pixels[offset], 0);
+					pixels[offset + 1] = globalDevelopByteChannelV1(effect, pixels[offset + 1], 1);
+					pixels[offset + 2] = globalDevelopByteChannelV1(effect, pixels[offset + 2], 2);
 				}
 				processedBytes += end - start;
 				if (processedBytes >= CHUNK_BYTES) { await new Promise<void>(resolve => { setTimeout(resolve, 0); }); processedBytes = 0; check(); }

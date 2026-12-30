@@ -28,7 +28,7 @@ export function useWorkspaceDockPresentation(dock: string, preferences: Readonly
 		const panels = forDock(dock); const groups = groupWorkspacePanelEntries(panels);
 		const sideDock = dock === 'left' || dock === 'right'; const columns = sideDock ? workspaceSideDockColumns(groups) : [];
 		const arrangeTargets = ['left', 'right', 'top', 'bottom'].flatMap(targetDock => groupWorkspacePanelEntries(forDock(targetDock)).map(group => ({
-			dock: targetDock, groupId: group.id, panelId: group.entries[0]![0], panelIds: group.entries.map(([id]) => id),
+			dock: targetDock, groupId: group.id, panelId: group.entries[0][0], panelIds: group.entries.map(([id]) => id),
 			label: group.entries.map(([id]) => workspacePanelLabel(copy, id)).join(' / '),
 		})));
 		return { availablePanels, panels, groups, sideDock, columns, minimumDockWidth: columns.reduce((total, column) => total + column.minimumWidth, 0), arrangeTargets };

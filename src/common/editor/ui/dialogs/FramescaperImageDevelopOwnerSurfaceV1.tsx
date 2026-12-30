@@ -61,7 +61,7 @@ const REASON = Object.getOwnPropertyDescriptor(AbortSignal.prototype, 'reason')!
 export default function FramescaperImageDevelopOwnerSurfaceV1(props: FramescaperImageDevelopOwnerSurfacePropsV1) {
 	if (props.kind !== 'repairs' && props.kind !== 'masks' && props.kind !== 'brush') throw new TypeError('Unknown Frame image authoring surface.');
 	const latest = useRef(props); latest.current = props;
-	const live = useRef(true), active = useRef<Scope | null>(null), predecessor = useRef<Promise<void>>(Promise.resolve());
+	const live = useRef(true), active = useRef<Scope | null>(null), predecessor = useRef(Promise.resolve());
 	const [view, setView] = useState<View | null>(null);
 	const presented = useCallback((scope: Scope) => live.current && active.current === scope && latest.current.controller === scope.controller && latest.current.kind === scope.kind, []);
 	const publishFailure = useCallback((scope: Scope, value: unknown) => {
@@ -188,7 +188,7 @@ function captureSession(value: Session): NativeSession {
 function retire(scope: Scope): Promise<void> {
 	if (scope.closing) return scope.closing;
 	let resolve!: () => void, reject!: (error: unknown) => void;
-	scope.closing = new Promise<void>((accept, refuse) => { resolve = accept; reject = refuse; }); scope.sealed = true;
+	scope.closing = new Promise((accept, refuse) => { resolve = accept; reject = refuse; }); scope.sealed = true;
 	const children = [...scope.children]; scope.children.clear();
 	Reflect.apply(ABORT, scope.stop, []);
 	void (async () => {

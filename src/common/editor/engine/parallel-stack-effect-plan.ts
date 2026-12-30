@@ -22,7 +22,7 @@ export function compileParallelStackEffectInventory(
 	let hasParametricEq = false;
 	let latencyFrames = 0;
 	for (let index = 0; index < selected.length; index += 1) {
-		const effect = compileParallelStackEffect(selected[index]!, sampleRate, channels);
+		const effect = compileParallelStackEffect(selected[index], sampleRate, channels);
 		selected[index] = effect;
 		hasParametricEq ||= effect.type === 'parametric-eq';
 		latencyFrames += effect.latencyFrames;

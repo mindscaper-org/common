@@ -66,10 +66,10 @@ export function midiDocumentFromProject(project: MidiExportProject,
 				? { ...data, notes: data.notes.filter(note => note.velocity > 0) }
 				: data);
 			const importedRootTempo = data.interchange && midiInitialTimingEvent(data.interchange.tempos);
-			const preserveTempos = !timing.hasTempoChanges && importedRootTempo && Math.abs(importedRootTempo.bpm - timing.tempos[0]!.bpm) < 0.000001;
+			const preserveTempos = !timing.hasTempoChanges && importedRootTempo && Math.abs(importedRootTempo.bpm - timing.tempos[0].bpm) < 0.000001;
 			const importedRootSignature = data.interchange && midiInitialTimingEvent(data.interchange.signatures);
-			const preserveSignatures = !timing.hasSignatureChanges && importedRootSignature && importedRootSignature.numerator === timing.signatures[0]!.numerator
-				&& importedRootSignature.denominator === timing.signatures[0]!.denominator;
+			const preserveSignatures = !timing.hasSignatureChanges && importedRootSignature && importedRootSignature.numerator === timing.signatures[0].numerator
+				&& importedRootSignature.denominator === timing.signatures[0].denominator;
 			if (preserveSignatures && !preservedRootSignature) preservedRootSignature = importedRootSignature;
 			let occurrence = 0;
 			const firstNote = notes.length;
@@ -113,19 +113,19 @@ export function midiDocumentFromProject(project: MidiExportProject,
 		return [{ name, notes, events, durationFrames, ...(metadata.channel !== undefined && { channel: metadata.channel }), ...(metadata.program !== undefined && { program: metadata.program }) }];
 	});
 	if (!tracks.length) throw new RangeError('The project has no MIDI tracks to export.');
-	tempos.set(0, timing.tempos[0]!);
-	signatures.set(0, { ...preservedRootSignature, ...timing.signatures[0]! });
+	tempos.set(0, timing.tempos[0]);
+	signatures.set(0, { ...preservedRootSignature, ...timing.signatures[0] });
 	const document = { sampleRate: project.sampleRate, tracks, tempos: [...tempos.values()].sort(byFrame), signatures: [...signatures.values()].sort(byFrame) };
 	validateMidiFileDocument(document);
 	assertMidiClipTailBoundaries(document, boundaries);
 	for (const [index, additions] of quietMidiClipPerformanceEvents(document, occurrences, reserveEvents)) {
-		const events = tracks[index]!.events;
+		const events = tracks[index].events;
 		// Establish source defaults before its own bank/program setup at the same onset.
 		const setup = additions.filter(isMidiProgramStateEvent);
-		if (tracks[index]!.program !== undefined && !events.some(event => (event.status & 240) === 192) && setup.some(event => (event.status & 240) === 192)) {
-			reserveEvents(1); setup.unshift({ frame: 0, status: 192 | (tracks[index]!.channel ?? 0), data: [tracks[index]!.program] });
+		if (tracks[index].program !== undefined && !events.some(event => (event.status & 240) === 192) && setup.some(event => (event.status & 240) === 192)) {
+			reserveEvents(1); setup.unshift({ frame: 0, status: 192 | (tracks[index].channel ?? 0), data: [tracks[index].program] });
 		}
-		tracks[index]!.events = [...setup, ...events, ...additions.filter(event => !isMidiProgramStateEvent(event))].sort(byFrame);
+		tracks[index].events = [...setup, ...events, ...additions.filter(event => !isMidiProgramStateEvent(event))].sort(byFrame);
 	}
 	return document;
 }

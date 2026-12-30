@@ -71,7 +71,7 @@ export function resolveExportChapters(
 	const nextStarts = new Map<number, number>();
 	let nextStart = range.endFrame;
 	for (let index = boundaries.length - 1; index >= 0; index -= 1) {
-		const boundary = boundaries[index]!;
+		const boundary = boundaries[index];
 		const following = boundaries[index + 1];
 		if (following && following.startFrame > boundary.startFrame) nextStart = following.startFrame;
 		nextStarts.set(boundary.startFrame, nextStart);
@@ -164,28 +164,28 @@ function createChapterRegionSweep(boundaries: readonly ChapterBoundary[]): (fram
 	const ends: number[] = [];
 	let next = 0;
 	return frame => {
-		while (next < boundaries.length && boundaries[next]!.startFrame <= frame) {
-			const { endFrame } = boundaries[next++]!;
+		while (next < boundaries.length && boundaries[next].startFrame <= frame) {
+			const { endFrame } = boundaries[next++];
 			if (endFrame <= frame) continue;
 			let index = ends.length;
 			ends.push(endFrame);
 			while (index > 0) {
 				const parent = (index - 1) >>> 1;
-				if (ends[parent]! <= endFrame) break;
-				ends[index] = ends[parent]!;
+				if (ends[parent] <= endFrame) break;
+				ends[index] = ends[parent];
 				index = parent;
 			}
 			ends[index] = endFrame;
 		}
-		while (ends.length && ends[0]! <= frame) {
+		while (ends.length && ends[0] <= frame) {
 			const last = ends.pop()!;
 			if (!ends.length) break;
 			let index = 0;
 			for (let left = 1; left < ends.length; left = index * 2 + 1) {
 				const right = left + 1;
-				const child = right < ends.length && ends[right]! < ends[left]! ? right : left;
-				if (ends[child]! >= last) break;
-				ends[index] = ends[child]!;
+				const child = right < ends.length && ends[right] < ends[left] ? right : left;
+				if (ends[child] >= last) break;
+				ends[index] = ends[child];
 				index = child;
 			}
 			ends[index] = last;

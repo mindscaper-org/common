@@ -314,7 +314,7 @@ export function createTakeCycleLiveCaptureSpool(
 			...(!!signal && { signal }),
 		});
 		const publications = plan.passes.map((_pass, index) => Object.freeze({
-			...identities[index]!, ...evidence[index]!,
+			...identities[index], ...evidence[index],
 		}));
 		const persistent = Object.freeze({
 			version: 1 as const,
@@ -333,7 +333,7 @@ export function createTakeCycleLiveCaptureSpool(
 			}),
 			target: intent.target,
 			sources: Object.freeze(plan.passes.map((pass, index) => Object.freeze({
-				mediaId: publications[index]!.mediaId,
+				mediaId: publications[index].mediaId,
 				...intent.source,
 				frameCount: pass.captureEndSample - pass.captureStartSample,
 			}))),

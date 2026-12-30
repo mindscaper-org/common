@@ -204,7 +204,7 @@ function planMonoConvertingPaste(request: MonoConvertingPasteRequest): PlannedMo
 	if (discovered.pastes.length !== 1) {
 		throw new RangeError('A mono-converting paste command tree must contain exactly one clipboard/paste command.');
 	}
-	const paste = discovered.pastes[0]!;
+	const paste = discovered.pastes[0];
 	const additions = sourceAdditionsById(discovered.sourceAdds);
 	const plan = planPasteMonoConversion({
 		clipboard: paste.clipboard,

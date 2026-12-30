@@ -73,7 +73,7 @@ export async function createBlenderLiveServer(isActive: () => boolean): Promise<
 			if (closePromise) return closePromise;
 			closed = true;
 			current = null;
-			closePromise = new Promise<void>((resolve, reject) => {
+			closePromise = new Promise((resolve, reject) => {
 				server.close((error) => error ? reject(error) : resolve());
 				server.closeAllConnections();
 			});

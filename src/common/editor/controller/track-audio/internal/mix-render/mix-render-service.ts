@@ -215,7 +215,7 @@ export function createMixRenderService(
 			}
 			const outputs: MixRenderRenderedOutput[] = jobs.map((job, index) => ({
 				targetTracks: job.targetTracks,
-				source: renderedSources[index]!.source,
+				source: renderedSources[index].source,
 				startFrame: job.plan.startFrame,
 				name: job.name,
 			}));
@@ -233,7 +233,7 @@ export function createMixRenderService(
 			}
 			assertOwned(ownership);
 			dependencies.previewCommand?.(project, prepared.command);
-			const primary = prepared.results[0]!;
+			const primary = prepared.results[0];
 			const [reference, ...additionalReferences] = references;
 			const command: AudioEditorCommand | AssistanceAssetUpsertCommandV1 = reference ? {
 				type: 'assistance-asset/upsert', expectedReference: null, reference, additionalReferences,
@@ -283,8 +283,8 @@ export function createMixRenderService(
 				? resolveMixRenderOutputChannelCount(
 					project, jobTracks, options.renderEffects, options.mixDownChannelCount,
 				)
-				: predictIndividualMixRenderOutputChannelCount(project, jobTracks[0]!, options.renderEffects,
-					preparation?.individualPreFaderWidth(jobTracks[0]!, options.renderEffects));
+				: predictIndividualMixRenderOutputChannelCount(project, jobTracks[0], options.renderEffects,
+					preparation?.individualPreFaderWidth(jobTracks[0], options.renderEffects));
 			if (outputChannelCount === null) throw createLocalizedError(Error, dependencies.copy, dependencies.copy.mixRenderRequiresAudio ? 'mixRenderRequiresAudio' : dependencies.copy.audacitySelectionHint ? 'audacitySelectionHint' : 'audioTrackRequired');
 			const plan = createMixRenderPlan(
 				project, jobTracks, tailFrames, dependencies.memoryLimitBytes, outputChannelCount,
@@ -292,11 +292,11 @@ export function createMixRenderService(
 			if (!plan) throw createLocalizedError(Error, dependencies.copy, dependencies.copy.mixRenderRequiresAudio ? 'mixRenderRequiresAudio' : dependencies.copy.audacitySelectionHint ? 'audacitySelectionHint' : 'audioTrackRequired');
 			const name = options.mixDown
 				? options.replaceOriginals && targetTracks.length === 1
-					? jobTracks[0]!.name
+					? jobTracks[0].name
 					: publishedCopyFor(dependencies.copy).mixedTrack || 'Mix'
 				: options.replaceOriginals
-					? jobTracks[0]!.name
-					: `${jobTracks[0]!.name} — Rendered`;
+					? jobTracks[0].name
+					: `${jobTracks[0].name} — Rendered`;
 			return Object.freeze({
 				targetTracks: jobTracks,
 				includeTrackPan: options.mixDown || authoredMixRenderAdm(project) === null,
@@ -317,7 +317,7 @@ export function createMixRenderService(
 	): Promise<AudioBufferLike> {
 		const channels = bufferChannels(rendered);
 		if (!channels.length || channels.length > 32 || !channels[0]?.length
-			|| channels.some((channel) => channel.length !== channels[0]!.length)
+			|| channels.some((channel) => channel.length !== channels[0].length)
 			|| Number(rendered.length) !== outputFrames
 			|| Number(rendered.sampleRate) !== dependencies.getProject().sampleRate) {
 			throw createLocalizedError(Error, dependencies.copy, 'effectInvalidAudio');

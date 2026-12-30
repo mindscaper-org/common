@@ -92,7 +92,7 @@ export function normalizeVideoProxyCleanupTombstoneRecord(
 	const raw = dataRecord(value, 'video proxy cleanup tombstone');
 	const claim = normalizeVideoProxyClaimRecord(dataProperty(raw, 'claim', 'video proxy cleanup tombstone'));
 	const physicalField = claim.rowIdentity.storage === 'opfs' ? 'path' : 'mediaChunkToken';
-	const expectedFields = new Set<string>([...BASE_FIELDS, physicalField]);
+	const expectedFields = new Set([...BASE_FIELDS, physicalField]);
 	const keys = Reflect.ownKeys(raw);
 	if (keys.length !== expectedFields.size
 		|| keys.some((key) => typeof key !== 'string' || !expectedFields.has(key))) {

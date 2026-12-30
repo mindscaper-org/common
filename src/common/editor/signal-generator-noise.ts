@@ -13,7 +13,7 @@ function xorshift(state: number): number {
 
 function transform(matrix: Uint32Array, state: number): number {
 	let result = 0;
-	for (let bit = 0; bit < 32; bit += 1) if ((state >>> bit) & 1) result ^= matrix[bit]!;
+	for (let bit = 0; bit < 32; bit += 1) if ((state >>> bit) & 1) result ^= matrix[bit];
 	return result >>> 0;
 }
 
@@ -48,7 +48,7 @@ export function createNoiseBlockRenderer(frameCount: number, channelCount: numbe
 		for (let bin = 0; bin < binCount; bin += 1) {
 			state.random = xorshift(state.random);
 			state.pinkBins[bin] = state.random / 0x8000_0000 - 1;
-			state.pinkTotal += state.pinkBins[bin]!;
+			state.pinkTotal += state.pinkBins[bin];
 		}
 		if (jump) initial = transform(jump, initial);
 		return state;
@@ -82,7 +82,7 @@ export function createNoiseBlockRenderer(frameCount: number, channelCount: numbe
 				if (lowBit && zeroes < pinkBins.length) {
 					random = xorshift(random);
 					const next = random / 0x8000_0000 - 1;
-					pinkTotal += next - pinkBins[zeroes]!;
+					pinkTotal += next - pinkBins[zeroes];
 					pinkBins[zeroes] = next;
 				}
 				output[frame] = (pinkTotal + white) / (pinkBins.length + 1) * amplitude;

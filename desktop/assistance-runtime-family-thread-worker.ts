@@ -70,7 +70,7 @@ export function createAssistanceRuntimeFamilyThreadWorkerSpawner(
 		let termination: Promise<void> | null = null;
 		let resolveCompletion!: (value: unknown) => void;
 		let rejectCompletion!: (error: Error) => void;
-		const completion = new Promise<unknown>((resolve, reject) => {
+		const completion = new Promise((resolve, reject) => {
 			resolveCompletion = resolve; rejectCompletion = reject;
 		});
 
@@ -137,7 +137,7 @@ export function createAssistanceRuntimeFamilyThreadWorkerSpawner(
 
 		function stopWorker(): Promise<void> {
 			if (job.task === 'text-to-speech' && typeof worker.postMessage === 'function') {
-				return new Promise<void>((resolveTermination, rejectTermination) => {
+				return new Promise((resolveTermination, rejectTermination) => {
 					let settled = false;
 					const settle = (error?: unknown): void => {
 						if (settled) return;
@@ -277,7 +277,7 @@ function createResidentOnnxSpawner(
 	return (job: AssistanceRuntimeFamilyAdmittedJob, options: Readonly<{ onProgress: (value: number) => void }>): AssistanceRuntimeFamilyInnerWorker => {
 		if (active) throw new Error('A resident ONNX job is already active.');
 		let resolve!: (value: unknown) => void, reject!: (error: Error) => void;
-		const completion = new Promise<unknown>((yes, no) => { resolve = yes; reject = no; });
+		const completion = new Promise((yes, no) => { resolve = yes; reject = no; });
 		const run: ResidentRun = { job, onProgress: options.onProgress, resolve, reject, sequence: 0,
 			terminal: null, expectExit: false, cancelled: false, done: false };
 		active = run;
@@ -307,7 +307,7 @@ function createResidentOnnxSpawner(
 }
 
 function stopResidentSpeechThread(port: AssistanceRuntimeFamilyThreadPort, jobId: string): Promise<void> {
-	return new Promise<void>((resolve, reject) => {
+	return new Promise((resolve, reject) => {
 		let done = false;
 		const settle = (error?: unknown): void => {
 			if (done) return; done = true; clearTimeout(timer);

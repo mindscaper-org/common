@@ -11,9 +11,9 @@ export function inspectVocPcmSampleRate(bytes: Uint8Array): number | null {
 	const version = view.getUint16(22, true);
 	if (view.getUint16(20, true) !== 26 || version !== 0x0114
 		|| view.getUint16(24, true) !== ((~version + 0x1234) & 0xffff) || bytes[26] !== 9) return null;
-	const blockBytes = bytes[27]! + bytes[28]! * 256 + bytes[29]! * 65536;
+	const blockBytes = bytes[27] + bytes[28] * 256 + bytes[29] * 65536;
 	if (blockBytes <= 12 || 30 + blockBytes + 1 !== bytes.length || bytes[bytes.length - 1] !== 0) return null;
-	const sampleRate = view.getUint32(30, true), channelCount = bytes[35]!;
+	const sampleRate = view.getUint32(30, true), channelCount = bytes[35];
 	if (sampleRate < 3000 || sampleRate > 384_000 || bytes[34] !== 16
 		|| ![1, 2].includes(channelCount) || view.getUint16(36, true) !== 4
 		|| (blockBytes - 12) % (channelCount * 2) !== 0) return null;

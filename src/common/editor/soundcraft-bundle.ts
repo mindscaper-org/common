@@ -49,7 +49,7 @@ export async function openSoundcraftBundle(blob: Blob, signal?: AbortSignal): Pr
 			if (data.size !== entry.uncompressedSize) throw new Error('SoundCraft bundle entry size mismatch.');
 			return data;
 		};
-		const session = (await read(sessions[0]!, MAXIMUM_SESSION_BYTES))!;
+		const session = (await read(sessions[0], MAXIMUM_SESSION_BYTES))!;
 		const document = parseSoundcraftDocument(new TextDecoder('utf-8', { fatal: true }).decode(await session.arrayBuffer()));
 		return { document, readMedia: path => read(safePath(path) ?? '', MAXIMUM_MEDIA_BYTES),
 			async close() { if (closed) return; closed = true; await reader.close(); } };

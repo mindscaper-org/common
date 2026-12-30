@@ -187,7 +187,7 @@ async function readOwnerPage(
 		if (expected !== undefined) assertOverrideCount(expected, await request(store.index('sourceToken').count(tokens[ownerIndex])));
 	};
 	const readExact = async (ownerIndex: number): Promise<LocatedSourceChunk | null> => {
-		const token = tokens[ownerIndex]!;
+		const token = tokens[ownerIndex];
 		const key = `${token}:${suffix}`;
 		const value: unknown = await request(store.get(key));
 		throwIfAborted(signal);
@@ -215,12 +215,12 @@ async function readOwnerPage(
 		throwIfAborted(signal);
 	}
 	if (position < 0) return null;
-	const key = keys[position]!;
+	const key = keys[position];
 	const ownerIndex = offset + position;
 	checkSourceOverridePosition(overlays?.[ownerIndex], index, true);
 	const record: unknown = await request(store.get(key));
 	throwIfAborted(signal);
-	return locateSourceChunk(record, key, tokens[ownerIndex]!, index, ownerIndex, true, detachChunk);
+	return locateSourceChunk(record, key, tokens[ownerIndex], index, ownerIndex, true, detachChunk);
 }
 
 function countMemorySourceChunks(rows: Iterable<unknown>): Map<string, number> {

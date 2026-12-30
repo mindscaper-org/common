@@ -112,7 +112,7 @@ export function prepareDuplicateSelectionCommand(
 		const request = {
 			sourceTrackId: track.id,
 			targetTrackId: trackId,
-			effectIds: (track.effects ?? []).map((effect, index) => ({ sourceId: effect.id, targetId: effects[index]!.id })),
+			effectIds: (track.effects ?? []).map((effect, index) => ({ sourceId: effect.id, targetId: effects[index].id })),
 		};
 		const laneGroupId = track.laneGroupId && (completeLanes && hasOwnDataValue(project, 'tracks', completeLanes.tracks)
 			? completeLanes.ids.has(track.laneGroupId)
@@ -139,13 +139,13 @@ export function prepareDuplicateSelectionCommand(
 		? preparePasteCommandV7(clipboard, pasteOptions, runtime.createStableId)
 		: preparePasteCommand(clipboard, pasteOptions, runtime.createStableId);
 	const clipIds = Object.values(paste.clipIds ?? {});
-	const trackIds = [...sourceTracks.map((track) => track.id), ...sourceTracks.map((track) => trackMap[track.id]!)];
+	const trackIds = [...sourceTracks.map((track) => track.id), ...sourceTracks.map((track) => trackMap[track.id])];
 	commands.push(paste, ...duplicateTrackAdmCommands(project, sourceTracks.filter(track => track.type === 'audio')
-		.map(track => ({ sourceTrackId: track.id, targetTrackId: trackMap[track.id]! })), runtime.createStableId));
+		.map(track => ({ sourceTrackId: track.id, targetTrackId: trackMap[track.id] })), runtime.createStableId));
 	const prepared = runtime.prepareDuplicateCommand?.(clipboard, { type: 'batch', commands }) ?? { type: 'batch' as const, commands };
 	const batch = prepared.type === 'batch' ? prepared : { type: 'batch' as const, commands: [prepared] };
 	const routed = runtime.preserveTrackRouting?.(batch, sourceTracks.filter(track => track.type === 'audio')
-		.map(track => ({ sourceTrackId: track.id, targetTrackId: trackMap[track.id]! }))) ?? batch;
+		.map(track => ({ sourceTrackId: track.id, targetTrackId: trackMap[track.id] }))) ?? batch;
 	const selection: AudioEditorCommand = {
 		type: 'selection/set',
 		startFrame: range.exactClips ? 0 : range.startFrame,
@@ -155,9 +155,9 @@ export function prepareDuplicateSelectionCommand(
 		frequencyRange: range.frequencyRange ?? null,
 	};
 	const locks: AudioEditorCommand[] = sourceTracks.filter(track => track.locked === true)
-		.map(track => ({ type: 'track/update', trackId: trackMap[track.id]!, changes: { locked: true } }));
+		.map(track => ({ type: 'track/update', trackId: trackMap[track.id], changes: { locked: true } }));
 	return { command: { type: 'batch', commands: [...routed.commands, ...locks, selection] },
-		selectTrackId: trackMap[sourceTracks[0]!.id]!, selectClipId: range.exactClips ? clipIds[0] ?? null : null };
+		selectTrackId: trackMap[sourceTracks[0].id], selectClipId: range.exactClips ? clipIds[0] ?? null : null };
 }
 
 function duplicateLabels(runtime: DuplicateSelectionRuntime, project: DuplicateProject, labels: readonly DuplicateLabel[], range: DuplicateSelectionRange) {

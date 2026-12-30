@@ -71,7 +71,7 @@ export async function exportProjectAdl(runtime: ExportActionGroupRuntime, option
 					if (!staging.persistent) throw new RangeError('Download-only ADL packages over 256 MiB require temporary file storage or a streaming save destination.');
 					const stagedFile = staging;
 					let bytes = 0;
-					await writeAdlPackage(result, files(), new WritableStream<Uint8Array>({ write(chunk) {
+					await writeAdlPackage(result, files(), new WritableStream({ write(chunk) {
 						assertCurrent();
 						if (chunk.byteLength > maximumBytes - bytes) throw new RangeError('ADL package exceeds its supported byte count.');
 						bytes += chunk.byteLength;

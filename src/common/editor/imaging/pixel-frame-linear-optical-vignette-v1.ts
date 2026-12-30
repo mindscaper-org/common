@@ -53,9 +53,9 @@ export async function writeLinearOpticalVignetteV1(plan: PreparedLinearOpticalVi
 		const row = y * width * 4;
 		for (let x = 0; x < gains.length; x++) gains[x] = imageOpticalVignetteGainV1(state.kernel, x, y);
 		for (let x = 0; x < width; x++) {
-			const index = row + x * 4, alpha = planes.source[index + 3]!;
-			const gain = alpha === 0 ? 1 : gains[Math.min(x, width - 1 - x)]!;
-			const red = planes.source[index]!, green = planes.source[index + 1]!, blue = planes.source[index + 2]!;
+			const index = row + x * 4, alpha = planes.source[index + 3];
+			const gain = alpha === 0 ? 1 : gains[Math.min(x, width - 1 - x)];
+			const red = planes.source[index], green = planes.source[index + 1], blue = planes.source[index + 2];
 			writeLinearKernelPixelV1(planes.target, index, gain === 1 || red === 0 ? red : red * gain,
 				gain === 1 || green === 0 ? green : green * gain, gain === 1 || blue === 0 ? blue : blue * gain, alpha);
 			if (budget.visit()) await budget.yield();

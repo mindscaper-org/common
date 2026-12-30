@@ -74,9 +74,9 @@ export function planMotionShapeOperators(state: EvaluatedMotionState<Extract<Mot
 					bounds: transformed(entry.bounds, m), matrix: multiplyMotionShapeMatrices(m, entry.matrix) }));
 			}).flat();
 		} else if (operator.kind === 'boolean' && entries.length > 1) {
-			inverseMotionShapeMatrix(entries[0]!.matrix);
+			inverseMotionShapeMatrix(entries[0].matrix);
 			if (!hasBoolean && entries.reduce((sum, e) => sum + e.points, 0) > 512) throw new RangeError('Motion boolean input exceeds its 512-point intersection budget; simplify the shapes.');
-			const first = entries[0]!, padding = first.padding;
+			const first = entries[0], padding = first.padding;
 			const hulls = entries.map(entry => entry.bounds);
 			const box = operator.mode === 'subtract' ? first.bounds : operator.mode === 'intersect' ? intersection(hulls) : union(hulls);
 			entries = box[0] > box[2] || box[1] > box[3] ? [] : [{ ...first,

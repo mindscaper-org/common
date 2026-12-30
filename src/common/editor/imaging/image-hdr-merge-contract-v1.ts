@@ -45,8 +45,8 @@ export function prepareImageHdrMergeV1(value: unknown): Readonly<ImageHdrMergePl
 		const exposureMultiplier = number(field(source, 'exposureMultiplier', 'HDR input'), 1 / 65536, 65536, 'exposure multiplier');
 		return Object.freeze({ descriptor, exposureMultiplier });
 	});
-	const first = inputs[0]!;
-	if (referenceIndex >= inputs.length || inputs[referenceIndex]!.exposureMultiplier !== 1) throw new RangeError('HDR reference exposure must explicitly equal one.');
+	const first = inputs[0];
+	if (referenceIndex >= inputs.length || inputs[referenceIndex].exposureMultiplier !== 1) throw new RangeError('HDR reference exposure must explicitly equal one.');
 	if (inputs.some(source => source.descriptor.width !== first.descriptor.width || source.descriptor.height !== first.descriptor.height)) throw new RangeError('HDR canonical input extents must match.');
 	const result: Readonly<ImageHdrMergePlanV1> = Object.freeze({ schemaVersion: 1, referenceIndex, alignment,
 		deghost: Object.freeze({ mode, threshold }), inputs: Object.freeze(inputs), width: first.descriptor.width, height: first.descriptor.height,
@@ -66,7 +66,7 @@ export function finalizeImageHdrMergeV1(value: Readonly<ImageHdrMergePlanV1>, of
 			error: number(field(input, 'error', 'HDR offset'), 0, 1, 'alignment error'),
 			support: integer(field(input, 'support', 'HDR offset'), 0, value.width * value.height, 'alignment support') });
 	});
-	const reference = offsets[value.referenceIndex]!;
+	const reference = offsets[value.referenceIndex];
 	if (reference.x !== 0 || reference.y !== 0 || reference.error !== 0) throw new RangeError('HDR reference placement must remain zero.');
 	if (value.alignment === 'none' && offsets.some(offset => offset.x !== 0 || offset.y !== 0)) throw new RangeError('Unaligned HDR inputs require zero offsets.');
 	const x = Math.max(...offsets.map(offset => offset.x)), y = Math.max(...offsets.map(offset => offset.y));

@@ -49,8 +49,8 @@ export function planAudacitySampleBlockStorage(
 		// A one-frame backing source keeps all-silence projects on the same fenced
 		// source lifetime without materializing their potentially enormous silence.
 		if (!poolFrames) { poolFrames = 1; poolBlocks.push({ blockId: -1, start: 0, frameCount: 1 }); }
-		backingSources.unshift({ sourceId: poolSourceId, sampleRate: sources[0]!.sampleRate,
-			channelCount: 1, frameCount: poolFrames, channelPlans: [{ sampleRate: sources[0]!.sampleRate,
+		backingSources.unshift({ sourceId: poolSourceId, sampleRate: sources[0].sampleRate,
+			channelCount: 1, frameCount: poolFrames, channelPlans: [{ sampleRate: sources[0].sampleRate,
 				frameCount: poolFrames, outputFrames: poolFrames, blocks: poolBlocks }] });
 	}
 	const pcmBytes = backingSources.reduce((total, source) => total + source.frameCount * source.channelCount * 4, 0);

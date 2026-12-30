@@ -39,7 +39,7 @@ export interface BundledAudioCodecSpec {
 	readonly providerId: (target: DesktopCodecTarget) => string;
 }
 
-const TARGETS = new Set<string>([
+const TARGETS = new Set([
 	'linux-x64', 'linux-arm64', 'mac-arm64', 'win-x64', 'win-arm64',
 ]);
 const CODEC_IDS = new Set<string>(BUNDLED_AUDIO_CODEC_IDS);

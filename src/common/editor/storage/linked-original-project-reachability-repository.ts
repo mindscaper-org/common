@@ -387,7 +387,7 @@ function collectOriginalRoots(project: AudioEditorProjectCurrent, accumulator: R
 	const sourceIds = collectProjectSourceIds(project) as Set<string>;
 	// A repeated source ID resolves to its last inventory row, as in the document index.
 	for (let index = project.sources.length - 1; index >= 0; index--) {
-		const source = project.sources[index]!;
+		const source = project.sources[index];
 		const sourceId = String(source.id);
 		if (!sourceIds.delete(sourceId)) continue;
 		const { kind } = source;

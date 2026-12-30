@@ -37,8 +37,8 @@ export function captureImageHdrMergeCurrentV1(value: unknown, portsValue: Readon
 				product: field(source, 'product', 'HDR creation input'), ownerId: field(source, 'ownerId', 'HDR creation input'),
 				sourceId: field(source, 'sourceId', 'HDR creation input'), revision: field(source, 'revision', 'HDR creation input'),
 				original: field(source, 'original', 'HDR creation input'),
-				profile: plan.inputs[index]!.descriptor.sampleFormat === 'unorm16' ? 'linear-srgb16' : 'encoded-srgb8',
-				exposureMultiplier: plan.inputs[index]!.exposureMultiplier, offset: { x: 0, y: 0 }, alignmentError: 0, alignmentSupport: 0 })),
+				profile: plan.inputs[index].descriptor.sampleFormat === 'unorm16' ? 'linear-srgb16' : 'encoded-srgb8',
+				exposureMultiplier: plan.inputs[index].exposureMultiplier, offset: { x: 0, y: 0 }, alignmentError: 0, alignmentSupport: 0 })),
 			output: { x: 0, y: 0, width: plan.width, height: plan.height } });
 		if (facts.inputs.some(source => source.original.width !== plan.width || source.original.height !== plan.height)) throw new RangeError('HDR canonical descriptors must match their captured Original extents.');
 		const ports = record(portsValue, 'HDR creation ports', ['withCanonicalFrame', 'withStaging'], ['withCanonicalFrame']);

@@ -29,7 +29,7 @@ export function projectDesktopAudioDecodeResult(
 	for (let frame = 0; frame < result.metadata.frameCount; frame += 1) {
 		for (let channel = 0; channel < channels.length; channel += 1) {
 			const sample = view.getFloat32((frame * channels.length + channel) * 4, true);
-			channels[channel]![frame] = finiteNumberOr(sample, 0);
+			channels[channel][frame] = finiteNumberOr(sample, 0);
 		}
 	}
 	return Object.freeze({

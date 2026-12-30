@@ -218,8 +218,8 @@ export default function VideoKeyframeCurveEditor({
 					if (!curve) return;
 					const dialog = event.currentTarget.closest('[data-video-keyframe-dialog]');
 					commit(removeVideoKeyframeCurve(model, curve.target), () => (
-						dialog?.querySelector<HTMLElement>('[data-video-keyframe-field="curve"]')
-							?? dialog?.querySelector<HTMLElement>('[data-video-keyframe-add]') ?? null
+						dialog?.querySelector('[data-video-keyframe-field="curve"]')
+							?? dialog?.querySelector('[data-video-keyframe-add]') ?? null
 					));
 				}}>{label(copy, 'videoKeyframesRemoveCurve', 'Remove curve')}</button>
 			</>}

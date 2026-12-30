@@ -58,7 +58,7 @@ export async function withPixelFrameWebGl2MaskedHostCurrentV1<Result>(value: unk
 	return owner.run(async () => {
 		const pixels = owner.floats(phase.floatCaptureBytes / 4), backing = pixels.buffer;
 		if (source.pixels instanceof Float32Array) Reflect.apply(SET, pixels, [source.pixels]);
-		else for (let index = 0; index < pixels.length; index++) pixels[index] = source.pixels[index]! / 65535;
+		else for (let index = 0; index < pixels.length; index++) pixels[index] = source.pixels[index] / 65535;
 		const captured: Readonly<LinearWorkingPixelFrameV1> = Object.freeze({ descriptor: captureLinearKernelDescriptorV1(metadata.descriptor), pixels });
 		const checkSource = () => { check(); if (Number(Reflect.apply(SIZE, backing, [])) !== phase.floatCaptureBytes) throw new TypeError('Masked GPU stable source detached before retirement.'); };
 		checkSource(); let context: Context | undefined, readback: Float32Array<ArrayBuffer> | undefined, entered = false;

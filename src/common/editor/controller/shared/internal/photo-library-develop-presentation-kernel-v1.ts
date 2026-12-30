@@ -191,7 +191,7 @@ export class PhotoLibraryDevelopPresentationKernelV1 {
 	close(): Promise<void> {
 		if (this.#closing) return this.#closing;
 		let resolve!: () => void, reject!: (error: unknown) => void;
-		this.#closing = new Promise<void>((done, fail) => { resolve = done; reject = fail; });
+		this.#closing = new Promise((done, fail) => { resolve = done; reject = fail; });
 		this.#closed = true; this.#listener = null; void this.pause().then(resolve, reject); return this.#closing;
 	}
 	#finishPause(): void {
@@ -270,7 +270,7 @@ export class PhotoLibraryDevelopPresentationKernelV1 {
 				try {
 					for (let index = 0; index < observed.coverage.length; index++) {
 						if (index % 16_384 === 0) check(signal);
-						const coverage = observed.coverage[index]!;
+						const coverage = observed.coverage[index];
 						pixels[index * 4] = grayscale ? coverage : 255; pixels[index * 4 + 1] = grayscale ? coverage : 48;
 						pixels[index * 4 + 2] = grayscale ? coverage : 48; pixels[index * 4 + 3] = grayscale ? 255 : coverage;
 					}

@@ -15,7 +15,7 @@ export function applyMotionAeInstalledGaussian(layer: { property(name: string): 
 		group.addProperty('ADBE Gaussian Blur 2');
 		// Adding an indexed property invalidates earlier references; reacquire only the new effect.
 		const target = group.property(index + 1); if (!target || Number(group.numProperties) !== index + 1) throw new Error('Gaussian effect creation changed the expected inventory.');
-		applyMotionAeGaussianHostEffect(target, profile, effects[index]!.blur, effects[index]!.enabled, { kind: motionAeInstalledGaussianKind, hold: KeyframeInterpolationType.HOLD, linear: KeyframeInterpolationType.LINEAR });
+		applyMotionAeGaussianHostEffect(target, profile, effects[index].blur, effects[index].enabled, { kind: motionAeInstalledGaussianKind, hold: KeyframeInterpolationType.HOLD, linear: KeyframeInterpolationType.LINEAR });
 	}
 	layer.effectsActive = true; if (layer.effectsActive !== true) throw new Error('AE did not enable the reviewed effect stack.');
 }

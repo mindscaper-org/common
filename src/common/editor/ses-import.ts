@@ -86,7 +86,7 @@ export function parseSesDocument(
 		tracks.push(Object.freeze({
 			id: String(index + 1), name: terminatedString(body.subarray(offset + 20, offset + 56)) || `Track ${index + 1}`,
 			channelCount: 2, gain: stereoGain(body, offset, warn), pan: 0,
-			mute: Boolean(flags & 1), solo: Boolean(flags & 2), clips: Object.freeze(clips[index]!),
+			mute: Boolean(flags & 1), solo: Boolean(flags & 2), clips: Object.freeze(clips[index]),
 		}));
 		if ((flags & ~7) !== 0) warn('ses.track-settings-omitted', 'Some legacy track flags are not imported.');
 	}
@@ -135,7 +135,7 @@ function readTable(body: Uint8Array, sizes: readonly number[], maximum: number, 
 	if (count > maximum) throw new RangeError(`The SES ${name} record count exceeds its limit.`);
 	if (!count) {
 		if (body.length !== 4) throw new SyntaxError(`An empty SES ${name} table contains unexpected records.`);
-		return { body, count, stride: sizes[0]! };
+		return { body, count, stride: sizes[0] };
 	}
 	const stride = (body.length - 4) / count;
 	if (!sizes.includes(stride)) throw new SyntaxError(`Unsupported SES ${name} record layout (${stride} bytes).`);
@@ -195,7 +195,7 @@ function readClips(
 		const flags = u32(body, offset + 44);
 		if (flags & 1) warn('ses.clip-groups-omitted', 'Legacy clip group relationships are not imported.');
 		if (flags & ~7) warn('ses.clip-settings-omitted', 'Some legacy clip flags, including recording and punch settings, are not imported.');
-		tracks[track - 1]!.push(Object.freeze({
+		tracks[track - 1].push(Object.freeze({
 			zOrder: index, id: String(handle), fileId, name: file?.name || `Audio ${fileId}`,
 			startFrame: start, endFrame: start + length, sourceInFrame: sourceIn, sourceOutFrame: sourceIn + length,
 			fadeInFrames: 0, fadeOutFrames: 0, fadeCurvesChanged: false,

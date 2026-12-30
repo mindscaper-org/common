@@ -32,7 +32,7 @@ export function createShortcutDraftConflictIndex(shortcuts: ShortcutMap): (id: s
 			if (!owners.length) continue;
 			const target = { id, order: targetOrder, position, binding: normalizeAudioEditorShortcut(binding) };
 			const entries = [...owners.map(owner => !order.has(id) && owner.order >= ids.length ? { ...owner, order: owner.order + 1 } : owner), target].sort((a, b) => a.order - b.order);
-			const earliest = entries[0]!;
+			const earliest = entries[0];
 			if (!first || earliest.order < first.order || (earliest.order === first.order && earliest.position < first.position)) {
 				first = { order: earliest.order, position: earliest.position, conflict: { binding: earliest.binding, actionIds: entries.map(entry => entry.id) } };
 			}

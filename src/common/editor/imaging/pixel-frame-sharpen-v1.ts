@@ -36,11 +36,11 @@ export async function withDetailSharpenPixelFrameV1<Result>(value: unknown,
 				let rightWeight = 0, rightRed = 0, rightGreen = 0, rightBlue = 0;
 				const column = (x: number) => {
 					const offset = 4 * x, a = top + offset, b = middle + offset, c = bottom + offset;
-					const alphaA = original[a + 3]!, alphaB = 2 * original[b + 3]!, alphaC = original[c + 3]!;
+					const alphaA = original[a + 3], alphaB = 2 * original[b + 3], alphaC = original[c + 3];
 					rightWeight = alphaA + alphaB + alphaC;
-					rightRed = alphaA * original[a]! + alphaB * original[b]! + alphaC * original[c]!;
-					rightGreen = alphaA * original[a + 1]! + alphaB * original[b + 1]! + alphaC * original[c + 1]!;
-					rightBlue = alphaA * original[a + 2]! + alphaB * original[b + 2]! + alphaC * original[c + 2]!;
+					rightRed = alphaA * original[a] + alphaB * original[b] + alphaC * original[c];
+					rightGreen = alphaA * original[a + 1] + alphaB * original[b + 1] + alphaC * original[c + 1];
+					rightBlue = alphaA * original[a + 2] + alphaB * original[b + 2] + alphaC * original[c + 2];
 				};
 				// Integer separability preserves the original 3×3 sums exactly;
 				// rounding still occurs only in detailSharpenByteV1.
@@ -52,9 +52,9 @@ export async function withDetailSharpenPixelFrameV1<Result>(value: unknown,
 					column(Math.min(width - 1, x + 1));
 					if (original[offset + 3] !== 0) {
 						const weight = leftWeight + 2 * centerWeight + rightWeight;
-						pixels[offset] = detailSharpenByteV1(effect, original[offset]!, leftRed + 2 * centerRed + rightRed, weight);
-						pixels[offset + 1] = detailSharpenByteV1(effect, original[offset + 1]!, leftGreen + 2 * centerGreen + rightGreen, weight);
-						pixels[offset + 2] = detailSharpenByteV1(effect, original[offset + 2]!, leftBlue + 2 * centerBlue + rightBlue, weight);
+						pixels[offset] = detailSharpenByteV1(effect, original[offset], leftRed + 2 * centerRed + rightRed, weight);
+						pixels[offset + 1] = detailSharpenByteV1(effect, original[offset + 1], leftGreen + 2 * centerGreen + rightGreen, weight);
+						pixels[offset + 2] = detailSharpenByteV1(effect, original[offset + 2], leftBlue + 2 * centerBlue + rightBlue, weight);
 					}
 					leftWeight = centerWeight; leftRed = centerRed; leftGreen = centerGreen; leftBlue = centerBlue;
 					centerWeight = rightWeight; centerRed = rightRed; centerGreen = rightGreen; centerBlue = rightBlue;

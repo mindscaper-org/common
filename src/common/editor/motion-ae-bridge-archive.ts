@@ -16,7 +16,7 @@ export async function createMotionAeBridgeArchive(files: Readonly<Record<string,
 		if (name.endsWith('.jsx') || name.endsWith('.jsxinc')) for (const line of source.split('\n')) {
 			if (!/^\s*#include\b/u.test(line)) continue;
 			const include = /^\s*#include "([A-Za-z0-9][A-Za-z0-9-]*\.jsxinc)"\s*$/u.exec(line);
-			if (!include || !names.has(include[1]!)) throw new Error('AE bridge include closure is incomplete or unsafe.');
+			if (!include || !names.has(include[1])) throw new Error('AE bridge include closure is incomplete or unsafe.');
 		}
 	}
 	const destination = createScapeExportDestination(undefined, 'application/zip', 2_097_152);

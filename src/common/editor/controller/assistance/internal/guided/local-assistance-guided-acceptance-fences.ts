@@ -24,7 +24,7 @@ export function soleSourceRange(
 		|| workflowId === 'make-highlights' ? 'video' : 'audio';
 	const ranges = workflow.fence.sourceRanges.filter((range) => range.mediaKind === mediaKind);
 	if (ranges.length !== 1) throw new TypeError('Guided acceptance source authority is ambiguous.');
-	return ranges[0]!;
+	return ranges[0];
 }
 
 export function primitiveFence(

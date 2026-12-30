@@ -64,7 +64,7 @@ export function useDesktopExportAvailability(
 				if (bundledVideoAudio && capabilities.pictureOnlyMp4) {
 					if (!query || !fileService?.getDesktopAudioCodecCapabilities) throw new Error('The desktop audio codec capability service is unavailable.');
 					const raw = await fileService.getDesktopAudioCodecCapabilities(query);
-					const audio = normalizeDesktopAudioCodecCapabilityResult(raw, query).capabilities[0]!;
+					const audio = normalizeDesktopAudioCodecCapabilityResult(raw, query).capabilities[0];
 					return { available: audio.available && (audio.provider === 'bundled' || audio.provider === 'operating-system'),
 						requiresFfmpeg: false, reasonCode: audio.reason };
 				}
@@ -73,7 +73,7 @@ export function useDesktopExportAvailability(
 			}
 			if (!query || !fileService?.getDesktopAudioCodecCapabilities) throw new Error('The desktop audio codec capability service is unavailable.');
 			const raw = await fileService.getDesktopAudioCodecCapabilities(query);
-			const entry = normalizeDesktopAudioCodecCapabilityResult(raw, query).capabilities[0]!;
+			const entry = normalizeDesktopAudioCodecCapabilityResult(raw, query).capabilities[0];
 			return { available: entry.available, reasonCode: entry.reason,
 				requiresFfmpeg: entry.reason === 'configure-external-ffmpeg' || entry.reason === 'unsupported-by-configured-ffmpeg', missingCapabilities: entry.missingCapabilities };
 		});

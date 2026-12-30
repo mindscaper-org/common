@@ -44,8 +44,8 @@ export function convertMotionAeShapes(layer: MotionAeLayer, rate: Rational, allo
 				if (child.kind !== 'group' || child.enabled === undefined) throw new UnsupportedAeShape('Every vector path/paint/operator needs a captured enable switch.');
 				if (!child.enabled) note('shape-disabled', 'Disabled vector content remains in original custody and contributes no paint.'); return child.enabled;
 			});
-			if (!active.length || (active.length === 1 && [pathName, ...paints].includes(active[0]!.matchName))) continue;
-			if (active.length !== 2 || active[0]!.matchName !== pathName || !paints.includes(active[1]!.matchName)) throw new UnsupportedAeShape('Each editable group requires one path followed by one solid fill or stroke. Multiple paints, compound paths and operators need explicit group semantics.');
+			if (!active.length || (active.length === 1 && [pathName, ...paints].includes(active[0].matchName))) continue;
+			if (active.length !== 2 || active[0].matchName !== pathName || !paints.includes(active[1].matchName)) throw new UnsupportedAeShape('Each editable group requires one path followed by one solid fill or stroke. Multiple paints, compound paths and operators need explicit group semantics.');
 			const pathGroup = shapeGroup(active[0], pathName), pathFields = shapeFields(pathGroup, ['ADBE Vector Shape', 'ADBE Vector Shape Direction']);
 			if (pathFields.has('ADBE Vector Shape Direction')) {
 				shapeStatic(pathFields, 'ADBE Vector Shape Direction');
@@ -54,7 +54,7 @@ export function convertMotionAeShapes(layer: MotionAeLayer, rate: Rational, allo
 			if (pathGroup.vectorStyle?.pathDirection === 'reversed') throw new UnsupportedAeShape('Reversed path direction requires an explicit winding mapping.');
 			const path = pathFields.get('ADBE Vector Shape'); if (path?.kind !== 'shape') throw new UnsupportedAeShape('Captured Bézier geometry is required; parametric shapes need an explicit path bake.');
 			const converted = convertMotionAePath(path, rate); if (!converted.property) throw new UnsupportedAeShape(converted.message);
-			const paint = convertAeShapePaint(shapeGroup(active[1], active[1]!.matchName), rate, transform.scale);
+			const paint = convertAeShapePaint(shapeGroup(active[1], active[1].matchName), rate, transform.scale);
 			draft.push({ path: transform.path(converted.property), fill: paint.fill, stroke: paint.stroke });
 			if (converted.quantizedClock || paint.quantizedClock) collected.push(reportEntry(layer.id, 'sampled', 'clock-quantization', 'AE path/paint times were rounded to one millionth of a Motion frame; original times remain in custody.'));
 			if (transform.changed) note('shape-group-transform', 'Static positive uniform group scale, rotation and translation are baked into editable path vertices/handles and stroke width. Original group controls remain in custody.');

@@ -13,12 +13,12 @@ export function exportRendersAsLoop(options: Readonly<Record<string, unknown>>):
 /** Fold the processed remainder modulo the loop length, before quantization or resampling. */
 export function wrapLoopRender(channels: readonly Float32Array[], loopFrames: number, sampleRate: number) {
 	if (!Number.isSafeInteger(loopFrames) || loopFrames < 1 || !channels.length
-		|| channels.some(channel => channel.length < loopFrames || channel.length !== channels[0]!.length)) {
+		|| channels.some(channel => channel.length < loopFrames || channel.length !== channels[0].length)) {
 		throw new RangeError('Loop rendering requires complete, equal channels covering the loop.');
 	}
 	const wrapped = channels.map(channel => {
 		for (let frame = loopFrames; frame < channel.length; frame += 1) {
-			channel[frame % loopFrames]! += channel[frame]!;
+			channel[frame % loopFrames] += channel[frame];
 		}
 		return channel.subarray(0, loopFrames);
 	});

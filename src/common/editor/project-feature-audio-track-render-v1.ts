@@ -361,7 +361,7 @@ function exactRecordById(
 	if (matches.length !== 1) {
 		throw new ReferenceError(`An audio track rendered fallback requires exactly one ${label} ${id}.`);
 	}
-	return Object.freeze({ ...matches[0]!, name: `${label} ${id}` });
+	return Object.freeze({ ...matches[0], name: `${label} ${id}` });
 }
 
 function removeDataProperties(value: RecordValue, fields: readonly string[]): RecordValue {

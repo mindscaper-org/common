@@ -34,7 +34,7 @@ function importedClipFades(event: FadeEvent, startFrame: number, durationFrames:
 		fadeOutFrames: Math.min((layer.endFrame ?? event.endFrame) - layer.startFrame, Math.max(0, layer.fadeOutFrames)),
 	})).filter((layer) => layer.fadeInFrames || layer.fadeOutFrames);
 	if (!layers.length) return { fadeInFrames: 0, fadeOutFrames: 0 };
-	const first = layers[0]!;
+	const first = layers[0];
 	if (layers.length === 1 && startFrame === first.startFrame && durationFrames === first.endFrame - first.startFrame) {
 		return { fadeInFrames: first.fadeInFrames, fadeOutFrames: first.fadeOutFrames };
 	}
@@ -48,7 +48,7 @@ function importedClipFades(event: FadeEvent, startFrame: number, durationFrames:
 		if (frame > 0 && frame < durationFrames) frames.add(frame);
 	}
 	const boundaries = [...frames].sort(compareNumbersAscending);
-	for (let index = 1; index < boundaries.length; index += 1) subdivide(boundaries[index - 1]!, boundaries[index]!);
+	for (let index = 1; index < boundaries.length; index += 1) subdivide(boundaries[index - 1], boundaries[index]);
 	return { fadeInFrames: 0, fadeOutFrames: 0,
 		envelope: [...frames].sort(compareNumbersAscending).map((frame) => ({ frame, value: valueAt(frame) })) };
 

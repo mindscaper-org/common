@@ -215,7 +215,7 @@ async function rmsEnvelope(samples: Float32Array, signal: AbortSignal): Promise<
 		const end = Math.min(samples.length, start + ENERGY_BLOCK_FRAMES);
 		let squares = 0;
 		for (let index = start; index < end; index += 1) {
-			const sample = samples[index]!;
+			const sample = samples[index];
 			squares += sample * sample;
 			visited += 1;
 			if (visited % CANCELLATION_FRAMES === 0) await yieldForCancellation(signal);
@@ -243,8 +243,8 @@ function windowDynamics(
 	let minimum = Number.POSITIVE_INFINITY;
 	let maximum = 0;
 	for (let block = firstBlock; block < finalBlock; block += 1) {
-		minimum = Math.min(minimum, envelope[block]!);
-		maximum = Math.max(maximum, envelope[block]!);
+		minimum = Math.min(minimum, envelope[block]);
+		maximum = Math.max(maximum, envelope[block]);
 	}
 	if (!Number.isFinite(minimum) || maximum <= 1e-12) return 0;
 	return quantize(clampNumber((maximum - minimum) / maximum, 0, 1));

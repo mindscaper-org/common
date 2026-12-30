@@ -48,7 +48,7 @@ const git = (root: string, args: readonly string[]): string => execFileSync('git
 const checkouts = roots.map(root => ({ revision: git(root, ['rev-parse', 'HEAD']), trackedEditorChanges: git(root, ['status', '--porcelain', '--untracked-files=no', '--', 'src/common/editor']) }));
 const host = { node: process.version, npm: execFileSync('npm', ['--version'], { encoding: 'utf8' }).trim(), hostname: hostname(),
 	platform: platform(), release: release(), architecture: process.arch, cpuModel: cpus()[0]?.model, logicalCpus: cpus().length, memoryBytes: totalmem() };
-function median(values: readonly number[]): number { const sorted = [...values].sort((left, right) => left - right); return (sorted[16]! + sorted[17]!) / 2; }
+function median(values: readonly number[]): number { const sorted = [...values].sort((left, right) => left - right); return (sorted[16] + sorted[17]) / 2; }
 function snapshot(): HostSnapshot { return { sampledAt: new Date().toISOString(), freeMemoryBytes: freemem(), loadAverage: loadavg() }; }
 function canonical(value: unknown): unknown {
 	if (Array.isArray(value)) return value.map(canonical);
@@ -58,7 +58,7 @@ function canonical(value: unknown): unknown {
 async function load(root: string, label: string): Promise<{ runtime: Runtime; bundledSourceSha256: string }> {
 	const result = await build({ stdin: { contents: ENTRY, resolveDir: root, sourcefile: 'round4-editing-kernels.ts', loader: 'ts' },
 		bundle: true, platform: 'node', format: 'esm', target: 'node26.5', write: false, logLevel: 'warning' });
-	const source = result.outputFiles[0]!.text, path = resolve(temporary, `${label}.mjs`);
+	const source = result.outputFiles[0].text, path = resolve(temporary, `${label}.mjs`);
 	await writeFile(path, source);
 	return { runtime: await import(pathToFileURL(path).href) as Runtime, bundledSourceSha256: createHash('sha256').update(source).digest('hex') };
 }
@@ -72,8 +72,8 @@ try {
 		for (let iteration = 0; iteration < warmups + trials; iteration++) {
 			const hostBefore = snapshot(), operations = bundles.map(bundle => bundle.runtime.prepare(workload.name));
 			const order = iteration % 2 ? [1, 0] : [0, 1], times = [0, 0];
-			for (const index of order) { const began = performance.now(); operations[index]!.run(); times[index] = performance.now() - began; }
-			if (iteration >= warmups) rawAlternatingPairs.push({ order: order.map(index => index ? 'after' : 'before'), beforeMs: times[0]!, afterMs: times[1]!, hostBefore, hostAfter: snapshot() });
+			for (const index of order) { const began = performance.now(); operations[index].run(); times[index] = performance.now() - began; }
+			if (iteration >= warmups) rawAlternatingPairs.push({ order: order.map(index => index ? 'after' : 'before'), beforeMs: times[0], afterMs: times[1], hostBefore, hostAfter: snapshot() });
 		}
 		observations.push({ ...workload, exactOutputSha256, beforeMedianMs: median(rawAlternatingPairs.map(pair => pair.beforeMs)), afterMedianMs: median(rawAlternatingPairs.map(pair => pair.afterMs)), rawAlternatingPairs });
 	}

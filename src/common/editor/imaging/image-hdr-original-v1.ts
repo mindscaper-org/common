@@ -78,7 +78,7 @@ export async function encodeImageHdrOriginalV1(frameValue: unknown, provenanceVa
 			Reflect.apply(SET, output, [prepared.metadata, 64]);
 			for (let pixel = 0; pixel < prepared.plan.pixelCount; pixel++) {
 				if (samples[pixel * 4 + 3] !== 1) throw new RangeError('HDR Original requires opaque alpha exactly one.');
-				for (let channel = 0; channel < 3; channel++) Reflect.apply(PUTFLOAT, view, [prepared.payloadOffset + (pixel * 3 + channel) * 4, samples[pixel * 4 + channel]!, true]);
+				for (let channel = 0; channel < 3; channel++) Reflect.apply(PUTFLOAT, view, [prepared.payloadOffset + (pixel * 3 + channel) * 4, samples[pixel * 4 + channel], true]);
 				if (budget.visit()) await budget.yield();
 			}
 			check();
@@ -174,7 +174,7 @@ async function verifyDecoded(backing: ArrayBuffer, length: number, expected: str
 				if (Reflect.apply(SIZE, backing, []) !== length) return;
 				if (samples[pixel * 4 + 3] !== 1) throw new RangeError('HDR borrowed alpha changed from its authenticated opaque value.');
 				for (let channel = 0; channel < 3; channel++) {
-					const sample = samples[pixel * 4 + channel]!;
+					const sample = samples[pixel * 4 + channel];
 					if (!Number.isFinite(sample)) throw new RangeError('HDR borrowed RGB integrity changed to a nonfinite value.');
 					Reflect.apply(PUTFLOAT, view, [written, sample, true]); written += 4;
 				}

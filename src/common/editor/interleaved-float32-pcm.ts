@@ -41,20 +41,20 @@ export function writeInterleavedFloat32Pcm(
 		let offset = destinationFrameOffset * channelCount;
 		const preserve = options.nonFinite === 'preserve';
 		if (channelCount === 1) {
-			const mono = channels[0]!;
+			const mono = channels[0];
 			for (let frame = 0; frame < frameCount; frame += 1) {
-				const sample = mono[frame]!;
+				const sample = mono[frame];
 				samples[offset++] = preserve || Number.isFinite(sample) ? sample : 0;
 			}
 			return;
 		}
 		if (channelCount === 2) {
-			const left = channels[0]!;
-			const right = channels[1]!;
+			const left = channels[0];
+			const right = channels[1];
 			for (let frame = 0; frame < frameCount; frame += 1) {
-				const leftSample = left[frame]!;
+				const leftSample = left[frame];
 				samples[offset++] = preserve || Number.isFinite(leftSample) ? leftSample : 0;
-				const rightSample = right[frame]!;
+				const rightSample = right[frame];
 				samples[offset++] = preserve || Number.isFinite(rightSample) ? rightSample : 0;
 			}
 			return;
@@ -62,13 +62,13 @@ export function writeInterleavedFloat32Pcm(
 		if (preserve) {
 			for (let frame = 0; frame < frameCount; frame += 1) {
 				for (let channel = 0; channel < channelCount; channel += 1) {
-					samples[offset++] = channels[channel]![frame]!;
+					samples[offset++] = channels[channel][frame];
 				}
 			}
 		} else {
 			for (let frame = 0; frame < frameCount; frame += 1) {
 				for (let channel = 0; channel < channelCount; channel += 1) {
-					const sample = channels[channel]![frame]!;
+					const sample = channels[channel][frame];
 					samples[offset++] = finiteNumberOr(sample, 0);
 				}
 			}
@@ -78,7 +78,7 @@ export function writeInterleavedFloat32Pcm(
 	const view = dataViewOf(destination);
 	for (let frame = 0; frame < frameCount; frame += 1) {
 		for (let channel = 0; channel < channelCount; channel += 1) {
-			const sample = channels[channel]![frame]!;
+			const sample = channels[channel][frame];
 			view.setFloat32(
 				((destinationFrameOffset + frame) * channelCount + channel) * Float32Array.BYTES_PER_ELEMENT,
 				options.nonFinite === 'zero' && !Number.isFinite(sample) ? 0 : sample,

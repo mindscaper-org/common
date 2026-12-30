@@ -12,7 +12,7 @@ const paletteNames = new Map(Object.entries(DAWPROJECT_PALETTE_COLORS).map(([nam
 
 export function dawprojectExportColor(value: unknown): string | null {
 	if (typeof value !== 'string') return null;
-	return Object.hasOwn(DAWPROJECT_PALETTE_COLORS, value) ? DAWPROJECT_PALETTE_COLORS[value]! : isHexColor(value) ? value : null;
+	return Object.hasOwn(DAWPROJECT_PALETTE_COLORS, value) ? DAWPROJECT_PALETTE_COLORS[value] : isHexColor(value) ? value : null;
 }
 
 /** Use native swatch names where available and carry other valid RGB for export. */

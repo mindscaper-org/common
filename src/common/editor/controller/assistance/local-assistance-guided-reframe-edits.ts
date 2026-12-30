@@ -66,7 +66,7 @@ export function validateLocalAssistanceGuidedReframeDraftV1(
 		throw new TypeError('A Guided Reframe draft changed authenticated path authority.');
 	}
 	for (const [index, keyframe] of draft.path.keyframes.entries()) {
-		const authenticated = original.path.keyframes[index]!;
+		const authenticated = original.path.keyframes[index];
 		assertTargetAspect(draft, keyframe.crop);
 		if (sameJsonRepresentation(authenticated.crop, keyframe.crop)) {
 			if (keyframe.authority !== authenticated.authority

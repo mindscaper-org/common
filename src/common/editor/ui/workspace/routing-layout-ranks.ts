@@ -16,7 +16,7 @@ export function routingLayoutRanks(initial: ReadonlyMap<string, number>, predece
 	for (const [key, count] of incoming) if (count === 0) queue.push(key);
 	const ordered = new Map(initial);
 	for (let cursor = 0; cursor < queue.length; cursor++) {
-		const source = queue[cursor]!;
+		const source = queue[cursor];
 		for (const destination of outgoing.get(source) ?? []) {
 			ordered.set(destination, Math.max(ordered.get(destination) ?? 0, (ordered.get(source) ?? 0) + 1));
 			const remaining = (incoming.get(destination) ?? 0) - 1;

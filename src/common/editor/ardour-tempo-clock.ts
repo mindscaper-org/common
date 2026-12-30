@@ -34,10 +34,10 @@ export function createArdourTempoClock(points: readonly ArdourTempoPoint[]) {
 		let low = 0, high = points.length;
 		while (low + 1 < high) {
 			const middle = Math.floor((low + high) / 2);
-			if (points[middle]![axis] <= target) low = middle;
+			if (points[middle][axis] <= target) low = middle;
 			else high = middle;
 		}
-		return points[low]!;
+		return points[low];
 	};
 	const superclockAt = (tick: number): number => superclockOnSegment(segment('tick', tick), tick);
 	const atTick = (tick: number): Rational => divideRationals(superclockAt(tick), ARDOUR_SUPERCLOCK_RATE);
@@ -121,7 +121,7 @@ export function createArdourSessionTime(root: XmlElement, sampleRate: number) {
 	const duration = (value: string, origin: Rational, direction: 'after' | 'before' = 'after'): Rational => {
 		const match = /^([ab]?\d+)(?:@([ab]\d+))?$/u.exec(value);
 		if (!match) throw new RangeError('Invalid Ardour time length.');
-		const unit = match[1]!;
+		const unit = match[1];
 		if (!unit.startsWith('b')) return position(unit);
 		const clock = beatClock();
 		const anchor = match[2];

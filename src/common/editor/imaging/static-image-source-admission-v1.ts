@@ -45,9 +45,9 @@ function png(bytes: Uint8Array): readonly [number, number] {
 		if (type === 'IHDR') {
 			if (seen.has(type) || length !== 13) refuse('Invalid PNG IHDR.');
 			width = view.getUint32(body); height = view.getUint32(body + 4);
-			const depth = bytes[body + 8]!, colour = bytes[body + 9]!;
+			const depth = bytes[body + 8], colour = bytes[body + 9];
 			const depths: Readonly<Record<number, readonly number[]>> = { 0: [1, 2, 4, 8], 2: [8], 3: [1, 2, 4, 8], 4: [8], 6: [8] };
-			if (!depths[colour]?.includes(depth) || bytes[body + 10] !== 0 || bytes[body + 11] !== 0 || bytes[body + 12]! > 1) refuse('PNG precision or coding is not admitted.');
+			if (!depths[colour]?.includes(depth) || bytes[body + 10] !== 0 || bytes[body + 11] !== 0 || bytes[body + 12] > 1) refuse('PNG precision or coding is not admitted.');
 		} else if (['acTL', 'fcTL', 'fdAT'].includes(type)) refuse('Animated PNG is not a static photo.');
 		else if (['iCCP', 'mDCV', 'cLLI'].includes(type)) refuse('PNG profile/HDR declaration is not admitted.');
 		else if (type === 'cICP' && (length !== 4 || ascii(bytes, body, 4) !== String.fromCharCode(1, 13, 0, 1))) refuse('PNG colour declaration is not sRGB SDR.');
@@ -55,13 +55,13 @@ function png(bytes: Uint8Array): readonly [number, number] {
 		else if (type === 'cHRM') {
 			const srgb = [31_270, 32_900, 64_000, 33_000, 30_000, 60_000, 15_000, 6_000];
 			if (length !== 32 || srgb.some((value, index) => view.getUint32(body + index * 4) !== value)) refuse('PNG primaries are not admitted.');
-		} else if (type === 'sRGB' && (length !== 1 || bytes[body]! > 3)) refuse('Invalid PNG sRGB declaration.');
+		} else if (type === 'sRGB' && (length !== 1 || bytes[body] > 3)) refuse('Invalid PNG sRGB declaration.');
 		else if (type === 'eXIf') admitExifSrgbDeclarationsV1(bytes.subarray(body, body + length));
 		else if (type === 'IDAT') { if (endedData) refuse('PNG IDAT must be consecutive.'); data = true; }
 		else if (type === 'IEND') {
 			if (length !== 0 || !data || offset + 12 !== bytes.length) refuse('Invalid PNG ending.');
 			return [width, height];
-		} else if (type[0] === type[0]!.toUpperCase() && type !== 'PLTE') refuse('Unknown critical PNG chunk.');
+		} else if (type[0] === type[0].toUpperCase() && type !== 'PLTE') refuse('Unknown critical PNG chunk.');
 		if (data && type !== 'IDAT') endedData = true;
 		if (seen.has(type) && ['IHDR', 'PLTE', 'sRGB', 'gAMA', 'cHRM', 'cICP', 'eXIf'].includes(type)) refuse('Duplicate PNG declaration.');
 		seen.add(type); offset += length + 12;
@@ -76,7 +76,7 @@ function jpeg(bytes: Uint8Array): readonly [number, number] {
 		if (scan && bytes[offset] !== 0xff) { offset++; continue; }
 		if (bytes[offset++] !== 0xff) refuse('Invalid JPEG marker.');
 		while (bytes[offset] === 0xff) offset++;
-		range(bytes, offset, 1); const marker = bytes[offset++]!;
+		range(bytes, offset, 1); const marker = bytes[offset++];
 		if (scan && (marker === 0 || marker >= 0xd0 && marker <= 0xd7)) continue;
 		budget.addRecord();
 		if (marker === 0xd9) {
@@ -91,9 +91,9 @@ function jpeg(bytes: Uint8Array): readonly [number, number] {
 		if (marker === 0xe2 && (ascii(bytes, body, Math.min(12, length - 2)).startsWith('ICC_PROFILE') || ascii(bytes, body, Math.min(4, length - 2)) === 'MPF\0')) refuse('JPEG profile or multipicture declaration is not admitted.');
 		if (marker === 0xeb) refuse('JPEG extension/profile is not admitted.');
 		if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
-			if (![0xc0, 0xc1, 0xc2].includes(marker) || width !== 0 || length < 8 || bytes[body] !== 8 || ![1, 3].includes(bytes[body + 5]!)) refuse('JPEG precision or components are not admitted.');
+			if (![0xc0, 0xc1, 0xc2].includes(marker) || width !== 0 || length < 8 || bytes[body] !== 8 || ![1, 3].includes(bytes[body + 5])) refuse('JPEG precision or components are not admitted.');
 			height = view.getUint16(body + 1); width = view.getUint16(body + 3);
-			if (length !== 8 + bytes[body + 5]! * 3) refuse('Invalid JPEG frame header.');
+			if (length !== 8 + bytes[body + 5] * 3) refuse('Invalid JPEG frame header.');
 		}
 		if (marker === 0xda) scan = true;
 		offset += length;
@@ -105,21 +105,21 @@ function gif(bytes: Uint8Array): readonly [number, number] {
 	range(bytes, 0, 13); const view = dataViewOf(bytes), budget = new MetadataBudget();
 	const width = view.getUint16(6, true), height = view.getUint16(8, true);
 	let offset = 13, frames = 0;
-	if (bytes[10]! & 0x80) offset += 3 * (1 << ((bytes[10]! & 7) + 1));
+	if (bytes[10] & 0x80) offset += 3 * (1 << ((bytes[10] & 7) + 1));
 	range(bytes, 0, offset);
 	while (offset < bytes.length) {
-		budget.addRecord(); const tag = bytes[offset++]!;
+		budget.addRecord(); const tag = bytes[offset++];
 		if (tag === 0x3b) { if (frames !== 1 || offset !== bytes.length) refuse('GIF requires one complete image.'); return [width, height]; }
 		if (tag === 0x2c) {
 			if (++frames > 1) refuse('Animated GIF is not a static photo.');
 			range(bytes, offset, 9);
 			if (view.getUint16(offset, true) + view.getUint16(offset + 4, true) > width || view.getUint16(offset + 2, true) + view.getUint16(offset + 6, true) > height) refuse('GIF image exceeds canvas.');
-			const flags = bytes[offset + 8]!; offset += 9;
+			const flags = bytes[offset + 8]; offset += 9;
 			if (flags & 0x80) offset += 3 * (1 << ((flags & 7) + 1));
-			range(bytes, offset, 1); if (bytes[offset]! < 2 || bytes[offset]! > 8) refuse('Invalid GIF coding.'); offset++;
+			range(bytes, offset, 1); if (bytes[offset] < 2 || bytes[offset] > 8) refuse('Invalid GIF coding.'); offset++;
 			offset = subblocks(bytes, offset, budget, false);
 		} else if (tag === 0x21) {
-			range(bytes, offset, 1); const label = bytes[offset++]!;
+			range(bytes, offset, 1); const label = bytes[offset++];
 			if (label === 1) refuse('GIF plain-text graphics are not a static photo.');
 			if (label === 0xff && ascii(bytes, offset + 1, Math.min(11, bytes.length - offset - 1)) === 'ICCRGBG1012') refuse('GIF profile is not admitted.');
 			offset = subblocks(bytes, offset, budget, true);
@@ -131,7 +131,7 @@ function gif(bytes: Uint8Array): readonly [number, number] {
 function subblocks(bytes: Uint8Array, start: number, budget: MetadataBudget, metadata: boolean): number {
 	let offset = start;
 	while (offset < bytes.length) {
-		budget.addRecord(); const length = bytes[offset++]!; if (length === 0) return offset;
+		budget.addRecord(); const length = bytes[offset++]; if (length === 0) return offset;
 		range(bytes, offset, length); if (metadata) budget.addBytes(length); offset += length;
 	}
 	return refuse('Truncated GIF sub-blocks.');
@@ -146,13 +146,13 @@ function webp(bytes: Uint8Array): readonly [number, number] {
 		range(bytes, body, length + (length % 2));
 		if (['ANIM', 'ANMF', 'ICCP', 'EXIF'].includes(tag)) refuse('WebP animation/profile/Exif route is not admitted.');
 		if (tag === 'VP8X') {
-			if (offset !== 12 || length !== 10 || bytes[body]! & 0x22) refuse('WebP declared topology/profile is not admitted.');
+			if (offset !== 12 || length !== 10 || bytes[body] & 0x22) refuse('WebP declared topology/profile is not admitted.');
 			width = uint24(bytes, body + 4) + 1; height = uint24(bytes, body + 7) + 1;
 		} else if (tag === 'VP8 ' || tag === 'VP8L') {
 			if (++images !== 1) refuse('WebP requires one image.');
 			let w: number, h: number;
 			if (tag === 'VP8 ') {
-				if (length < 10 || bytes[body]! & 1 || ascii(bytes, body + 3, 3) !== '\x9d\x01\x2a') refuse('Invalid WebP key frame.');
+				if (length < 10 || bytes[body] & 1 || ascii(bytes, body + 3, 3) !== '\x9d\x01\x2a') refuse('Invalid WebP key frame.');
 				w = view.getUint16(body + 6, true) & 0x3fff; h = view.getUint16(body + 8, true) & 0x3fff;
 			} else {
 				if (length < 5 || bytes[body] !== 0x2f) refuse('Invalid WebP lossless header.');
@@ -175,7 +175,7 @@ function bmp(bytes: Uint8Array): readonly [number, number] {
 	if (header >= 108 && view.getUint32(70, true) !== 0x73524742) refuse('BMP colour profile is not sRGB.');
 	return [view.getInt32(18, true), Math.abs(view.getInt32(22, true))];
 }
-function uint24(bytes: Uint8Array, offset: number): number { return bytes[offset]! | bytes[offset + 1]! << 8 | bytes[offset + 2]! << 16; }
+function uint24(bytes: Uint8Array, offset: number): number { return bytes[offset] | bytes[offset + 1] << 8 | bytes[offset + 2] << 16; }
 function ascii(bytes: Uint8Array, offset: number, length: number): string { range(bytes, offset, length); return String.fromCharCode(...bytes.subarray(offset, offset + length)); }
 function range(bytes: Uint8Array, offset: number, length: number): void { if (offset < 0 || length < 0 || offset > bytes.length - length) refuse('Truncated photo container.'); }
 function refuse(message: string): never { throw new RangeError(message); }

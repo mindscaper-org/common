@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process';
 if (process.platform !== 'win32') throw new Error('This probe requires a native Windows host.');
 const found = spawnSync('where.exe', ['make.exe'], { encoding: 'utf8' });
 if (found.status !== 0) throw new Error(found.stderr);
-const make = realpathSync(found.stdout.trim().split(/\r?\n/u)[0]!);
+const make = realpathSync(found.stdout.trim().split(/\r?\n/u)[0]);
 const gitRoot = join(process.env.ProgramFiles ?? 'C:/Program Files', 'Git');
 const shells = [join(gitRoot, 'bin/bash.exe'), join(gitRoot, 'usr/bin/bash.exe'), join(gitRoot, 'usr/bin/sh.exe')];
 const directory = mkdtempSync(join(process.env.RUNNER_TEMP ?? tmpdir(), 'scape-make-args-'));

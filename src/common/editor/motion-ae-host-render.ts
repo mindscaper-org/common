@@ -34,10 +34,10 @@ export function renderMotionAeHostComposition(composition: MotionAeRenderComposi
 	const transaction = host.begin(composition); let failed = false, primary: unknown, result: MotionAeRenderedComposition | undefined;
 	try {
 		if (transaction.templates.length > 128) throw new Error('AE output template budget exceeded.');
-		for (let index = 0; index < transaction.templates.length; index++) if (transaction.templates[index]!.length > 256) throw new Error('AE template name budget exceeded.');
+		for (let index = 0; index < transaction.templates.length; index++) if (transaction.templates[index].length > 256) throw new Error('AE template name budget exceeded.');
 		const template = transaction.chooseTemplate(); if (template === null) throw new Error('AE fallback cancelled.');
 		let found = false; for (let index = 0; index < transaction.templates.length; index++) {
-			if (transaction.templates[index]!.length > 256) throw new Error('AE template name budget exceeded.');
+			if (transaction.templates[index].length > 256) throw new Error('AE template name budget exceeded.');
 			if (transaction.templates[index] === template) found = true;
 		}
 		if (!found) throw new Error('Choose an installed PNG output template by its exact name.');
@@ -46,8 +46,8 @@ export function renderMotionAeHostComposition(composition: MotionAeRenderComposi
 		if (frames.length !== count) throw new Error('AE fallback did not produce the complete composition frame sequence.');
 		const footage: MotionAeFootage[] = [], report: MotionAeReportEntry[] = []; let total = 0;
 		for (let index = 0; index < frames.length; index++) {
-			host.checkCancelled(); const frame = frames[index]!;
-			if (!isFinite(frame.index) || Math.floor(frame.index) !== frame.index || (index > 0 && frame.index !== frames[index - 1]!.index + 1)) throw new Error('AE fallback frame numbering is incomplete or ambiguous.');
+			host.checkCancelled(); const frame = frames[index];
+			if (!isFinite(frame.index) || Math.floor(frame.index) !== frame.index || (index > 0 && frame.index !== frames[index - 1].index + 1)) throw new Error('AE fallback frame numbering is incomplete or ambiguous.');
 			if (frame.width !== composition.width || frame.height !== composition.height || frame.bitDepth !== 8 || !frame.alphaChannels) throw new Error('Choose a full-size 8-bit PNG template with alpha channels. Actual AE alpha/color reference qualification remains required.');
 			total += frame.byteLength;
 			if (!isFinite(frame.byteLength) || Math.floor(frame.byteLength) !== frame.byteLength || frame.byteLength < 33 || frame.byteLength > 64 * 1024 * 1024 || total > 8 * 1024 * 1024 * 1024) throw new Error('AE fallback media byte budget exceeded.');

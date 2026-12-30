@@ -31,15 +31,15 @@ export async function withRepairSpotsVisualizePixelFrameV1<Result>(value: unknow
 	check();
 	return withRepairPixelFrameLifetimeV1(async owner => {
 		const original = owner.copy(sourcePixels, plan.byteLength), pixels = owner.bytes(plan.byteLength), { width, height } = plan.descriptor;
-		const luma = (offset: number) => .2126 * decodeRepairByteV1(original[offset]!) + .7152 * decodeRepairByteV1(original[offset + 1]!) + .0722 * decodeRepairByteV1(original[offset + 2]!);
+		const luma = (offset: number) => .2126 * decodeRepairByteV1(original[offset]) + .7152 * decodeRepairByteV1(original[offset + 1]) + .0722 * decodeRepairByteV1(original[offset + 2]);
 		const budget = new RepairTaskBudgetV1(check);
 		for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
 			const offset = (y * width + x) * 4; let contrast = 0;
 			if (original[offset + 3] !== 0) {
 				const center = luma(offset);
 				for (const [nx, ny] of [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]]) {
-					if (nx! < 0 || nx! >= width || ny! < 0 || ny! >= height) continue;
-					const neighbor = (ny! * width + nx!) * 4;
+					if (nx < 0 || nx >= width || ny < 0 || ny >= height) continue;
+					const neighbor = (ny * width + nx) * 4;
 					if (original[neighbor + 3] !== 0) contrast = Math.max(contrast, Math.abs(center - luma(neighbor)));
 				}
 			}

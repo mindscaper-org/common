@@ -63,8 +63,8 @@ async function verify(file: File, container: Request['container']) {
 				if (actual === null && expected === null) return candidate.geometry;
 				if (!expected || !actual || actual.length !== expected.length) throw new Error('PCM packet counts differ.');
 				for (let channel = 0; channel < expected.length; channel++) {
-					const a = actual[channel]!;
-					const b = expected[channel]!;
+					const a = actual[channel];
+					const b = expected[channel];
 					if (a.length !== b.length) throw new Error('PCM frame counts differ.');
 					const actualBits = new Uint32Array(a.buffer, a.byteOffset, a.length);
 					const expectedBits = new Uint32Array(b.buffer, b.byteOffset, b.length);

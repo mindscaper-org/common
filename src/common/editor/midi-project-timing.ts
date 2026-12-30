@@ -32,7 +32,7 @@ export function midiProjectTiming(project: TimingProject) {
 	const signatureMap = { events: signatureEvents };
 	const signatureBeats = signatureEvents.length ? signatureChangeBeats(signatureMap) : [];
 	const signatures: MidiFileSignature[] = signatureEvents.map((event, index) => ({
-		frame: projectFrame(signatureBeats[index]!), numerator: event.numerator, denominator: event.denominator,
+		frame: projectFrame(signatureBeats[index]), numerator: event.numerator, denominator: event.denominator,
 	}));
 	return { tempoMap, tempos, signatures, signatureMap, hasTempoChanges: tempos.length > 1, hasSignatureChanges: signatures.length > 1 };
 }

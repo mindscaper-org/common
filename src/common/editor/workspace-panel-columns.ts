@@ -86,7 +86,7 @@ export function resizedWorkspacePanelColumnWidths<Panel extends WorkspacePanelPr
 	const pending = [...columns];
 	while (pending.length) {
 		const constrained = pending.findIndex(([, column]) => remaining * column.width / remainingBasis < column.minimum);
-		const [index, column] = pending.splice(constrained < 0 ? 0 : constrained, 1)[0]!;
+		const [index, column] = pending.splice(constrained < 0 ? 0 : constrained, 1)[0];
 		const extent = constrained >= 0 ? column.minimum : pending.length ? Math.round(remaining * column.width / remainingBasis) : remaining;
 		result.set(index, extent);
 		remaining -= extent;

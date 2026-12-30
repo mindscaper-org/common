@@ -49,9 +49,9 @@ export async function runStreamedEffectWorker(request: StreamedProcessingRequest
 				worker.postMessage({ type: 'reply', id: data.id, channels }, [...new Set(channels.map(channel => channel.buffer as ArrayBuffer))]);
 			} else if (data.type === 'write') {
 				const channels = data.channels; assertAudacityEffectOutput(channels);
-				if (!channels || channels.length !== request.channelCount || channels[0]!.length > STREAMED_EFFECT_CHUNK_FRAMES || channels[0]!.length < 1
-					|| written + channels[0]!.length > request.frameCount) throw new RangeError('Invalid streamed worker output packet.');
-				await ports.write(channels); current(); written += channels[0]!.length;
+				if (!channels || channels.length !== request.channelCount || channels[0].length > STREAMED_EFFECT_CHUNK_FRAMES || channels[0].length < 1
+					|| written + channels[0].length > request.frameCount) throw new RangeError('Invalid streamed worker output packet.');
+				await ports.write(channels); current(); written += channels[0].length;
 				worker.postMessage({ type: 'reply', id: data.id });
 			} else throw new RangeError('Unknown streamed effect worker message.');
 			broker.touch('stream');

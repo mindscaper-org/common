@@ -122,7 +122,7 @@ export function createLocalAssistanceVideoKeyingWorkflow(dependencies: LocalAssi
 			const ordered: LocalAssistanceOutputClaim[] = [];
 			for (let index = 0; index < outputs.length; index += 1) {
 				assertCurrent();
-				const reservation = outputs[index]!; const expected = packs[index]!;
+				const reservation = outputs[index]; const expected = packs[index];
 				const claim = claims.get(reservation.claimId);
 				if (!claim || claim.jobId !== jobId || claim.role !== 'keyed-frames' || claim.mediaType !== KEYING_FRAME_PACK_TYPE
 					|| claim.byteLength !== expected.byteLength) throw new Error('CorridorKey output changed its exact claim inventory.');

@@ -61,14 +61,14 @@ export async function withDefringePixelFrameV1<Result>(value: unknown,
 			for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
 				const index = (y * width + x) * 4;
 				if (source[index + 3] === 0) {
-					pixels[index] = source[index]!; pixels[index + 1] = source[index + 1]!; pixels[index + 2] = source[index + 2]!;
+					pixels[index] = source[index]; pixels[index + 1] = source[index + 1]; pixels[index + 2] = source[index + 2];
 				} else {
 					writeImageDefringeKernelPixelV1(prepared.effect, source, width, height, x, y, encoded, output);
-					pixels[index] = output.redChanged ? Math.round(255 * output.red) : source[index]!;
-					pixels[index + 1] = output.greenChanged ? Math.round(255 * output.green) : source[index + 1]!;
-					pixels[index + 2] = output.blueChanged ? Math.round(255 * output.blue) : source[index + 2]!;
+					pixels[index] = output.redChanged ? Math.round(255 * output.red) : source[index];
+					pixels[index + 1] = output.greenChanged ? Math.round(255 * output.green) : source[index + 1];
+					pixels[index + 2] = output.blueChanged ? Math.round(255 * output.blue) : source[index + 2];
 				}
-				pixels[index + 3] = source[index + 3]!;
+				pixels[index + 3] = source[index + 3];
 				if (budget.visit()) await budget.yield();
 			}
 		}

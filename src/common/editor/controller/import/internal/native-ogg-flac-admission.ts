@@ -20,7 +20,7 @@ export async function nativeOggFlacAdmission(file: Blob, options: Readonly<{
 	if (bytes.length !== 79 || ascii(bytes, 0, 4) !== 'OggS' || bytes[4] !== 0 || bytes[5] !== 2
 		|| bytes[26] !== 1 || bytes[27] !== 51 || bytes[28] !== 127 || ascii(bytes, 29, 4) !== 'FLAC'
 		|| bytes[33] !== 1 || bytes[34] !== 0 || ascii(bytes, 37, 4) !== 'fLaC'
-		|| (bytes[41]! & 127) !== 0 || bytes[42] !== 0 || bytes[43] !== 0 || bytes[44] !== 34) return null;
+		|| (bytes[41] & 127) !== 0 || bytes[42] !== 0 || bytes[43] !== 0 || bytes[44] !== 34) return null;
 	const view = new DataView(bytes.buffer);
 	if (view.getUint32(18, true) !== 0 || view.getUint32(22, true) !== oggPageCrc(bytes)) return null;
 	const packed = view.getBigUint64(55);

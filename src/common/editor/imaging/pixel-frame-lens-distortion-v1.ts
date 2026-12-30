@@ -71,8 +71,8 @@ function sample(source: Uint8Array<ArrayBuffer>, target: Uint8Array<ArrayBuffer>
 	for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {
 		const sx = ix + dx, sy = iy + dy;
 		if (sx < 0 || sx >= width || sy < 0 || sy >= height) continue;
-		const from = (sy * width + sx) * 4, weight = (dx ? fx : 1 - fx) * (dy ? fy : 1 - fy), a = source[from + 3]! * weight;
-		alpha += a; red += source[from]! * a; green += source[from + 1]! * a; blue += source[from + 2]! * a;
+		const from = (sy * width + sx) * 4, weight = (dx ? fx : 1 - fx) * (dy ? fy : 1 - fy), a = source[from + 3] * weight;
+		alpha += a; red += source[from] * a; green += source[from + 1] * a; blue += source[from + 2] * a;
 	}
 	target[offset + 3] = Math.round(alpha);
 	if (target[offset + 3] === 0) { target[offset] = 0; target[offset + 1] = 0; target[offset + 2] = 0; return; }

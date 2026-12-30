@@ -38,7 +38,7 @@ export function prepareImageHdrRadianceTileV1(value: unknown, rectangleValue: un
 	const left = Math.max(0, core.x - HALO), top = Math.max(0, core.y - HALO);
 	const halo = Object.freeze({ x: left, y: top, width: Math.min(plan.width, core.x + width + HALO) - left, height: Math.min(plan.height, core.y + height + HALO) - top });
 	const windows = plan.inputs.map((input, index) => {
-		const offset = plan.offsets[index]!, x = Math.max(0, halo.x - offset.x), y = Math.max(0, halo.y - offset.y);
+		const offset = plan.offsets[index], x = Math.max(0, halo.x - offset.x), y = Math.max(0, halo.y - offset.y);
 		return Object.freeze({ x, y, descriptor: Object.freeze({ ...input.descriptor,
 			width: Math.min(plan.width, halo.x + halo.width - offset.x) - x, height: Math.min(plan.height, halo.y + halo.height - offset.y) - y }) });
 	});
@@ -54,7 +54,7 @@ export function imageHdrRadianceChannelV1(samplesValue: unknown, exposuresValue:
 	const samples = array(samplesValue, 'HDR channel samples', 2, 9).map(value => finite(value, 0, 1));
 	const exposures = array(exposuresValue, 'HDR channel exposures', samples.length, samples.length).map(value => finite(value, 1 / 65536, 65536));
 	const result = new Float64Array(2); channel(samples, exposures, result);
-	return Object.freeze({ value: result[0]!, unresolved: result[1] === 1 });
+	return Object.freeze({ value: result[0], unresolved: result[1] === 1 });
 }
 
 /** Private code snapshots precede the first yield. Reconstruction uses Double
@@ -68,7 +68,7 @@ export async function withImageHdrRadianceTileV1<Result>(value: Readonly<ImageHd
 	const frames = array(windowsValue, 'HDR tile windows', tile.plan.inputs.length, tile.plan.inputs.length).map((candidate, index) => {
 		const input = record(candidate, 'HDR window frame', ['descriptor', 'pixels']);
 		const plan = admitPixelFrameV1(field(input, 'descriptor', 'HDR window frame'), { profiles: IMAGE_HDR_INPUT_PROFILES_V1, limits: IMAGE_HDR_INPUT_LIMITS_V1 });
-		if (JSON.stringify(plan.descriptor) !== JSON.stringify(value.windows[index]!.descriptor)) throw new RangeError('HDR window extent/profile differs from its bounded plan.');
+		if (JSON.stringify(plan.descriptor) !== JSON.stringify(value.windows[index].descriptor)) throw new RangeError('HDR window extent/profile differs from its bounded plan.');
 		return { input, plan };
 	});
 	const sources = frames.map(({ input, plan }) => {
@@ -93,15 +93,15 @@ export async function withImageHdrRadianceTileV1<Result>(value: Readonly<ImageHd
 		const samples = new Float64Array(owner.bytes(inputs.length * 8).buffer), result = new Float64Array(owner.bytes(16).buffer);
 		const exposures = tile.plan.inputs.map(input => input.exposureMultiplier), budget = new RepairTaskBudgetV1(check);
 		const sample = (input: number, rx: number, ry: number, c: number): number | undefined => {
-			const offset = tile.plan.offsets[input]!, window = value.windows[input]!, x = rx - offset.x - window.x, y = ry - offset.y - window.y;
+			const offset = tile.plan.offsets[input], window = value.windows[input], x = rx - offset.x - window.x, y = ry - offset.y - window.y;
 			if (x < 0 || y < 0 || x >= window.descriptor.width || y >= window.descriptor.height) return undefined;
-			const source = inputs[input]!, n = source.pixels[(y * window.descriptor.width + x) * 4 + c]! / source.maximum;
+			const source = inputs[input], n = source.pixels[(y * window.descriptor.width + x) * 4 + c] / source.maximum;
 			return source.word ? n : decoded(n);
 		};
 		const quantum = (input: number, z: number): number => {
-			if (inputs[input]!.word) return 1 / 65535 / exposures[input]!;
+			if (inputs[input].word) return 1 / 65535 / exposures[input];
 			const encoded = z <= .0031308 ? z * 12.92 : 1.055 * z ** (1 / 2.4) - .055;
-			return (decoded(Math.min(1, encoded + 1 / 255)) - decoded(Math.max(0, encoded - 1 / 255))) / 2 / exposures[input]!;
+			return (decoded(Math.min(1, encoded + 1 / 255)) - decoded(Math.max(0, encoded - 1 / 255))) / 2 / exposures[input];
 		};
 		check();
 		if (tile.plan.deghost.mode === 'reference-v1') for (let y = 0; y < tile.halo.height; y++) for (let x = 0; x < tile.halo.width; x++) {
@@ -110,7 +110,7 @@ export async function withImageHdrRadianceTileV1<Result>(value: Readonly<ImageHd
 			for (let input = 0; input < inputs.length && !inconsistent; input++) if (input !== reference) for (let c = 0; c < 3; c++) {
 				const a = sample(reference, rx, ry, c), b = sample(input, rx, ry, c);
 				if (a === undefined || b === undefined || a <= 0 || a >= 1 || b <= 0 || b >= 1) continue;
-				const ra = a / exposures[reference]!, rb = b / exposures[input]!;
+				const ra = a / exposures[reference], rb = b / exposures[input];
 				const tolerance = tile.plan.deghost.threshold * Math.max(ra, rb, 1 / 65535) + 2 * (quantum(reference, a) + quantum(input, b));
 				if (Math.abs(ra - rb) > tolerance) { inconsistent = true; break; }
 			}
@@ -131,10 +131,10 @@ export async function withImageHdrRadianceTileV1<Result>(value: Readonly<ImageHd
 			for (let c = 0; c < 3; c++) {
 				const reference = sample(tile.plan.referenceIndex, rx, ry, c)!;
 				if (reference <= 0 || reference >= 1) clipped = true; else comparable = true;
-				if (moving) { pixels[at + c] = Math.fround(reference / exposures[tile.plan.referenceIndex]!); if (reference <= 0 || reference >= 1) unresolved = true; }
+				if (moving) { pixels[at + c] = Math.fround(reference / exposures[tile.plan.referenceIndex]); if (reference <= 0 || reference >= 1) unresolved = true; }
 				else {
 					for (let input = 0; input < inputs.length; input++) samples[input] = sample(input, rx, ry, c)!;
-					channel(samples, exposures, result); pixels[at + c] = Math.fround(result[0]!);
+					channel(samples, exposures, result); pixels[at + c] = Math.fround(result[0]);
 					if (result[1]) { fallbackChannels++; unresolved = true; }
 				}
 				if (!Number.isFinite(pixels[at + c])) throw new RangeError('HDR reconstruction exceeds finite Float32.');
@@ -152,7 +152,7 @@ export async function withImageHdrRadianceTileV1<Result>(value: Readonly<ImageHd
 function channel(samples: readonly number[] | Float64Array<ArrayBuffer>, exposures: readonly number[], result: Float64Array<ArrayBuffer>): void {
 	let sum = 0, weights = 0, fallback = 0;
 	for (let index = 0; index < samples.length; index++) {
-		const z = samples[index]!, radiance = z / exposures[index]!, weight = Math.min(z, 1 - z);
+		const z = samples[index], radiance = z / exposures[index], weight = Math.min(z, 1 - z);
 		if (weight > 0) { sum += weight * radiance; weights += weight; }
 		fallback = Math.max(fallback, radiance);
 	}

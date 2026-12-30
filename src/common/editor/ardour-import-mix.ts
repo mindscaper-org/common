@@ -67,14 +67,14 @@ export function ardourMixStrip(route: XmlElement, time: ArdourSessionTime, sampl
 		const lanes = curves(node, 'gain');
 		if (lanes.length > 1) issues.push(timelineImportIssue('ardour', 'gain-automation-ambiguous',
 			'An Ardour gain processor has several automation curves. Its saved static gain is retained.', 'omitted', { routeId }));
-		return { gain: control(node, 'gaincontrol', 1), points: lanes.length === 1 ? lanes[0]!.points : [] };
+		return { gain: control(node, 'gaincontrol', 1), points: lanes.length === 1 ? lanes[0].points : [] };
 	};
 	const addGainCurve = (parameter: 'gain' | Readonly<{ sendId: string }>, factors: readonly ArdourGainFactor[]) => {
 		const animated = factors.filter(factor => factor.points.length > 0);
 		if (!animated.length) return;
 		try {
 			const staticGain = factors.filter(factor => !factor.points.length).reduce((gain, factor) => gain * factor.gain, 1);
-			const points = animated.length === 1 ? animated[0]!.points.map(point => ({ ...point, value: point.value * staticGain }))
+			const points = animated.length === 1 ? animated[0].points.map(point => ({ ...point, value: point.value * staticGain }))
 				: composeArdourGainCurves([{ gain: staticGain, points: [] }, ...animated]);
 			if (points?.length) automation.push({ parameter, points });
 		} catch (error) {
@@ -128,11 +128,11 @@ export function ardourMixStrip(route: XmlElement, time: ArdourSessionTime, sampl
 	}
 	const outputs = childElements(route, 'IO').filter(node => node.attributes.direction === 'Output');
 	const connections = outputs.flatMap(io => [...walkXml(io)].filter(node => node.name === 'Connection').map(node => node.attributes.other ?? '').filter(Boolean));
-	const destinations = new Set(connections.map(connection => connection.split('/')[0]!));
+	const destinations = new Set(connections.map(connection => connection.split('/')[0]));
 	let output: string | null | undefined = outputs.length > 0 && connections.length === 0 ? null : undefined;
 	let outputPortMap = outputPorts.readOutputPortMap(route);
 	if (destinations.size === 1) {
-		const name = [...destinations][0]!;
+		const name = [...destinations][0];
 		const targets = outputPorts.routesNamed(name);
 		const target = targets.at(-1);
 		if (target) {
@@ -144,7 +144,7 @@ export function ardourMixStrip(route: XmlElement, time: ArdourSessionTime, sampl
 		issues.push(timelineImportIssue('ardour', 'output-fanout-converted', 'Several output destinations are replaced by main output.', 'converted'));
 	}
 	const strip = { gain: [...stripGains.values()].reduce((gain, factor) => gain * factor.gain, legacyGain),
-		pan: panBypassed ? 0 : control(pannable ?? route, 'pan-azimuth', oldPanners.length === 1 ? finite(oldPanners[0]!.attributes.x ?? '.5') : .5) * 2 - 1,
+		pan: panBypassed ? 0 : control(pannable ?? route, 'pan-azimuth', oldPanners.length === 1 ? finite(oldPanners[0].attributes.x ?? '.5') : .5) * 2 - 1,
 		mute: nativeMute || routeInactive,
 		solo: control(route, 'solo', 0) !== 0 || flag(route.attributes['self-solo'] ?? route.attributes.soloed),
 		effects, automation, sends, opaqueExtensions: { 'soundscaper.interchange-mix': { format: 'ardour', route } }, ...(output !== undefined && { output }), ...(!!outputPortMap && { outputPortMap }) };

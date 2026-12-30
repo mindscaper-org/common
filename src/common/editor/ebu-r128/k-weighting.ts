@@ -37,7 +37,7 @@ export function createEbuWeighting(rate: number, channelCount: number, module: W
 		gains.set(channelWeights);
 		for (let frame = 0; frame < count; frame++) {
 			for (let channel = 0; channel < channelCount; channel++) {
-				pcm[frame * channelCount + channel] = channels[channel]![from + frame]! * gain;
+				pcm[frame * channelCount + channel] = channels[channel][from + frame] * gain;
 			}
 		}
 		if (!api.scebu_weight(state, input, count, weights, weighted)) throw new RangeError('The loudness filter block exceeds its bound.');

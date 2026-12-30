@@ -54,7 +54,7 @@ export async function withImageDevelopLinearCurrentV1<Result>(value: unknown,
 	return owner.run(async () => {
 		const initial = owner.floats(prepared.descriptor.width * prepared.descriptor.height * 4);
 		if (source.pixels instanceof Float32Array) Float32Array.prototype.set.call(initial, source.pixels);
-		else for (let index = 0; index < initial.length; index++) initial[index] = source.pixels[index]! / 65535;
+		else for (let index = 0; index < initial.length; index++) initial[index] = source.pixels[index] / 65535;
 		let current: Readonly<LinearWorkingPixelFrameV1> = Object.freeze({ descriptor: prepared.descriptor, pixels: initial });
 		let currentBacking = initial.buffer, overlay: Readonly<ImageDevelopMaskOverlayViewV1> | undefined;
 		const replace = (pixels: Float32Array<ArrayBuffer>, descriptor = current.descriptor) => {
@@ -115,7 +115,7 @@ export async function withImageDevelopLinearCurrentV1<Result>(value: unknown,
 						if (binding) Float32Array.prototype.set.call(pixels, current.pixels);
 						const budget = new RepairTaskBudgetV1(check), rgb = { red: 0, green: 0, blue: 0 };
 						for (const effect of stage.effects) for (let offset = 0; offset < pixels.length; offset += 4) {
-							writeLinearColorChannelsV1(effect, pixels[offset]!, pixels[offset + 1]!, pixels[offset + 2]!, rgb);
+							writeLinearColorChannelsV1(effect, pixels[offset], pixels[offset + 1], pixels[offset + 2], rgb);
 							const red = Math.fround(rgb.red), green = Math.fround(rgb.green), blue = Math.fround(rgb.blue);
 							if (!Number.isFinite(red) || !Number.isFinite(green) || !Number.isFinite(blue)) throw new RangeError('Current linear Develop exceeds finite Float32 range.');
 							pixels[offset] = red; pixels[offset + 1] = green; pixels[offset + 2] = blue;

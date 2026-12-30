@@ -35,7 +35,7 @@ export function projectDawprojectWarpLoop(warps: readonly Warp[], window: Dawpro
 	const period = collectDawprojectWarpAnchors(warps, localTimeAt(window.periodStartFrame),
 		localTimeAt(window.periodStartFrame + window.periodFrames), clocks);
 	if (period && window.endFrame > window.firstEndFrame) {
-		const first = period[0]!, last = period.at(-1)!;
+		const first = period[0], last = period.at(-1)!;
 		const sourceDurationSeconds = last.contentTime - first.contentTime;
 		if (period.every(point => Math.abs(point.contentTime - first.contentTime
 			- sourceDurationSeconds * ((point.time - first.time) / (last.time - first.time))) <= 1e-8)) {
@@ -58,7 +58,7 @@ export interface DawprojectWarpClipRange {
 
 /** Trim against actual source extent by inverting the projected warp, not its average speed. */
 export function dawprojectWarpClipRange(anchors: readonly Warp[], sourceRate: number, sourceFrameCount: number): DawprojectWarpClipRange | undefined {
-	const first = anchors[0]!, last = anchors.at(-1)!;
+	const first = anchors[0], last = anchors.at(-1)!;
 	const sourceEndSeconds = sourceFrameCount / sourceRate;
 	const zeroCrossing = first.contentTime < 0 ? Math.round(warpInverse(anchors, 0)) : first.time;
 	const startFrame = Math.max(0, zeroCrossing);
@@ -82,17 +82,17 @@ export function dawprojectWarpClipRange(anchors: readonly Warp[], sourceRate: nu
 
 /** Piecewise-linear content time at a warped time, extrapolating past the ends. */
 export function warpValue(warps: readonly Warp[], time: number): number {
-	const first = warps[0]!;
-	const last = warps[warps.length - 1]!;
+	const first = warps[0];
+	const last = warps[warps.length - 1];
 	if (time <= first.time) return interpolate(first, warps[1] ?? last, time);
 	if (time >= last.time) return interpolate(warps[warps.length - 2] ?? first, last, time);
 	let low = 0, high = warps.length - 1;
 	while (high - low > 1) {
 		const middle = (low + high) >>> 1;
-		if (time <= warps[middle]!.time) high = middle;
+		if (time <= warps[middle].time) high = middle;
 		else low = middle;
 	}
-	return interpolate(warps[low]!, warps[high]!, time);
+	return interpolate(warps[low], warps[high], time);
 }
 
 export function warpInverse(warps: readonly Warp[], contentTime: number): number {

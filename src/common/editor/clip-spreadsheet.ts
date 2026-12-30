@@ -29,8 +29,8 @@ export const CLIP_SPREADSHEET_COLUMNS = [
 
 export type ClipSpreadsheetColumnId = typeof CLIP_SPREADSHEET_COLUMNS[number]['id'];
 const SPREADSHEET_COLUMNS = new Set<string>(CLIP_SPREADSHEET_COLUMNS.map(column => column.id));
-const WARP_READ_ONLY_COLUMNS = new Set<string>(['source', 'offset', 'duration', 'speed', 'reversed']);
-const NON_NUMERIC_COLUMNS = new Set<string>(['name', 'track', 'source', 'reversed', 'inverted']);
+const WARP_READ_ONLY_COLUMNS = new Set(['source', 'offset', 'duration', 'speed', 'reversed']);
+const NON_NUMERIC_COLUMNS = new Set(['name', 'track', 'source', 'reversed', 'inverted']);
 export interface ClipSpreadsheetRow {
 	readonly id: string;
 	readonly kind: string;
@@ -247,7 +247,7 @@ function planEdits(projectValue: unknown, edits: readonly ClipSpreadsheetEdit[],
 			const reference = fields.get('source')!;
 			if (!reference.trim()) throw new RangeError('A source file is required.');
 			const resolvedReference = options.resolvedSourceIds && Object.hasOwn(options.resolvedSourceIds, reference)
-				? options.resolvedSourceIds[reference]! : reference;
+				? options.resolvedSourceIds[reference] : reference;
 			const target = sourceForReference(resolvedReference);
 			if (!target) {
 				if (!missing) throw new RangeError(`The source file is missing: ${reference}.`);

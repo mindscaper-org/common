@@ -61,7 +61,7 @@ export function selectSingleProjectFeatureRenderedFallback<
 	});
 	if (candidates.length === 0) return null;
 	if (candidates.length !== 1) throw new RangeError(options.ambiguityDiagnostic);
-	const item = candidates[0]!;
+	const item = candidates[0];
 	return Object.freeze({
 		featureId: options.featureIdentity(item),
 		requirementId: canonicalString(item.requirementId, 'Rendered fallback requirement ID'),

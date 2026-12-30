@@ -96,9 +96,9 @@ function createSpectrumCanvasPainter() {
 		context.moveTo(0, height);
 		for (let pixel = 0; pixel < width; pixel += 2) {
 			// Pool the FFT interval covered by each point on the analyser's native clock.
-			const [first, end] = projection[pixel / 2]!;
+			const [first, end] = projection[pixel / 2];
 			let db = -120;
-			for (let bin = first; bin < end; bin++) if (Number.isFinite(values[bin])) db = Math.max(db, values[bin]!);
+			for (let bin = first; bin < end; bin++) if (Number.isFinite(values[bin])) db = Math.max(db, values[bin]);
 			const y = height * (1 - clamp((db + 120) / 120, 0, 1));
 			// Paint the pooled interval at its peak height. A single vertex makes a
 			// narrow triangle whose antialiased pixels can hide that retained level.

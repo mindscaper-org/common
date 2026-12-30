@@ -59,7 +59,7 @@ export async function createEarGainCalculator(bytes: Uint8Array, layout: unknown
 	const result = (status: number): readonly number[] => {
 		if (status !== 0) throw new Error(`EBU EAR: ${readText(api.ear_error())}`);
 		const gains = new Float32Array(api.memory.buffer, api.ear_gains_pointer(), count);
-		const ordered = order.map((index) => gains[index]!);
+		const ordered = order.map((index) => gains[index]);
 		if (ordered.some((gain) => !Number.isFinite(gain))) throw new Error('The EBU EAR gains are invalid.');
 		return ordered;
 	};
