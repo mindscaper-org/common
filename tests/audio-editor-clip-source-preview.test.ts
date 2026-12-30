@@ -114,7 +114,7 @@ test('musical source preview rebases guide tracks from resolved target timing', 
 		{ id: 'source', sampleRate: 48_000, frameCount: 96_000, channelCount: 1 }, { id: 'guide-source', sampleRate: 48_000, frameCount: 96_000, channelCount: 1 },
 	], clips: [target, guide], tracks: [
 		{ id: 'target-track', type: 'audio', clipIds: ['target'] }, { id: 'guide-track', type: 'audio', clipIds: ['guide'] },
-	] } as unknown as ClipSourcePreviewProject;
+	] } as ClipSourcePreviewProject;
 	const preview = createClipSourcePreviewProject(project, target.id);
 	assert.equal(preview.clipSourcePreviewOriginFrame, 47_900);
 	assert.equal(preview.clips?.find(clip => clip.id === guide.id)?.timelineStartFrame, 72_000);

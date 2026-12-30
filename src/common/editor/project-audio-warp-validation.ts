@@ -6,7 +6,7 @@ import { isNonArrayObject } from '../foundation/non-array-object.ts';
 /** Current native warp state must be consumable by the exact audio runtime. */
 export function validateProjectAudioWarpRuntimeAuthority(project: unknown): void {
 	const candidate = dataRecord(project, 'project');
-	const runtimeProject = candidate as unknown as Parameters<typeof normalizeAudioWarpMapForClip>[0];
+	const runtimeProject = candidate as Parameters<typeof normalizeAudioWarpMapForClip>[0];
 	validateClipCollection(
 		dataArray(candidate, 'clips', 'project'),
 		'project.clips',
@@ -34,7 +34,7 @@ function validateClipCollection(
 		try {
 			normalizeAudioWarpMapForClip(
 				runtimeProject,
-				clip as unknown as Parameters<typeof normalizeAudioWarpMapForClip>[1],
+				clip as Parameters<typeof normalizeAudioWarpMapForClip>[1],
 				clip.warpMap,
 			);
 		} catch (error) {

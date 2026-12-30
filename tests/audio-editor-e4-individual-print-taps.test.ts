@@ -26,7 +26,7 @@ function fixture(width = 2, enabled = true, mixed = false) {
 		timebase: 'absolute-samples', points: [{ id: 'point', position: 0, value: .25 }], segments: [] }] });
 }
 const native = (project: ReturnType<typeof fixture>) => project as unknown as ControllerProject;
-const track = (project: ReturnType<typeof fixture>) => project.tracks[0]! as unknown as ControllerTrack;
+const track = (project: ReturnType<typeof fixture>) => project.tracks[0]! as ControllerTrack;
 
 for (const width of [1, 2, 6]) test(`pre-fader individual print captures ${width} channels before authored strip controls`, () => {
 	const project = fixture(width), before = JSON.stringify(project);

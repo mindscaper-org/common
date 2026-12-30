@@ -71,7 +71,7 @@ async function setup(context: TestContext, generation: AudacityProjectGeneration
 		storageOperationRecording: 'recording', storageOperationEffect: 'effect', storageOperationImport: 'import', storageOperationProject: 'project',
 	} });
 	const defaults = createFixture().runtime;
-	const fixture = createFixture({ getProject: () => project as unknown as NativeProjectDocument,
+	const fixture = createFixture({ getProject: () => project as NativeProjectDocument,
 		store: { ...defaults.store, estimateStorage }, fileService: service,
 		preflightStorage: capacity.preflightStorage, estimateStorageForPreflight: capacity.estimateStorageForPreflight,
 		loadStoredSourceChannels: async () => [samples], saveAup3Result, saveAup4Result,

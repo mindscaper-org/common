@@ -544,7 +544,7 @@ test('an idle receiver has nothing to close and discards packets that precede an
 	assert.equal(receiver.consume(), null);
 	assert.equal(receiver.accept(audioWire()).detail, 'foreign-generation');
 	assert.equal(receiver.discardedPacketCount, 1);
-	assert.throws(() => receiver.returnPacket(audioWire() as unknown as NativeRealtimeAudioMessage), hasCode('POOL_LEDGER'));
+	assert.throws(() => receiver.returnPacket(audioWire() as NativeRealtimeAudioMessage), hasCode('POOL_LEDGER'));
 
 	// A violation before any open reports the cause without claiming to have
 	// closed a generation that never existed.

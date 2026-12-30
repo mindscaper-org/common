@@ -79,7 +79,7 @@ async function scheduledPcm(samples: Float32Array, sampleRate: number, cached: b
 		trackInputs: new Map([['track', context.createGain() as unknown as AudioNode]]),
 		fromFrame: 0, toFrame: 48_000, sampleRate: 48_000, contextStartTime: 0,
 		reversedBuffers: new WeakMap(), sourceResolver: null, activeSources: new Set(), allNodes: [], mode: 'offline' });
-	const sources = context.bufferSources as unknown as readonly { buffer: AudioBuffer }[];
+	const sources = context.bufferSources as readonly { buffer: AudioBuffer }[];
 	if (sources.length === 1) return sources[0]!.buffer;
 	const output = new MockAudioBuffer(1, sources.reduce((frames, source) => frames + source.buffer.length, 0), 48_000) as unknown as AudioBuffer;
 	let offset = 0;

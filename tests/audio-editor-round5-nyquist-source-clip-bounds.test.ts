@@ -16,7 +16,7 @@ for (const [sampleRate, channelCount] of [[48_000, 1], [24_000, 2]] as const) {
 			sources: [createAudioSource({ id: 'source', sampleRate, frameCount: sampleRate, channelCount })],
 			clips: [createAudioClip({ id: 'clip', sourceId: 'source', timelineStartFrame: 240_000,
 				sourceStartFrame: Math.round(sampleRate * 0.2), sourceDurationFrames: Math.round(sampleRate * 0.6), durationFrames: 28_800 })],
-			tracks: [createAudioTrack({ id: 'track', clipIds: ['clip'] })] }) as unknown as NyquistHostProject;
+			tracks: [createAudioTrack({ id: 'track', clipIds: ['clip'] })] }) as NyquistHostProject;
 		const generation = new EditorProjectGeneration(); generation.activate(project.id);
 		const source = createSourceEditorEffects({ getProject: () => project as unknown as EffectSelectionProject,
 			loadSourceBuffer: () => { throw new Error('Reading host metadata does not render audio.'); }, publishDocumentSnapshot() {} });

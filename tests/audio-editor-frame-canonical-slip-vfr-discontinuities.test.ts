@@ -251,5 +251,5 @@ function commandProject(
 		}],
 		primarySequenceId: 'main', sources, clips, tracks,
 	});
-	return projectForCommand(persisted as unknown as Record<string, unknown>);
+	return projectForCommand(persisted as Record<string, unknown>);
 }

@@ -142,7 +142,7 @@ async function withEnvelope(context: TestContext, existingPoint: boolean, run: (
 	try {
 		await act(async () => { render(); });
 		const surface = dom.one('[data-envelope-harness]').querySelector('div'); assert.ok(surface);
-		(surface as unknown as { getBoundingClientRect(): object }).getBoundingClientRect = () => ({ left: 0, top: 0, width: 100, height: 100 });
+		(surface as { getBoundingClientRect(): object }).getBoundingClientRect = () => ({ left: 0, top: 0, width: 100, height: 100 });
 		await run({ updates: () => updates, displayed: () => structuredClone(displayed), envelope: () => history.present.clips[0]!.envelope,
 			begin: async () => { await act(async () => { reactProps(surface).onMouseDown({ button: 0, clientX: 50, clientY: y, stopPropagation() {} }); }); },
 			move: async (delta, buttons) => { await dispatch('mousemove', { button: 0, buttons, clientX: 50, clientY: y + delta }); },

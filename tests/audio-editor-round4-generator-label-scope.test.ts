@@ -23,7 +23,7 @@ for (const selectAudio of [false, true]) {
 			sequences: [{ id: 'main', trackIds: ['recording', 'labels'] }], primarySequenceId: 'main',
 		});
 		const original = structuredClone(project);
-		const host = createFixture({ getProject: () => project as unknown as AudioGeneratorDocument });
+		const host = createFixture({ getProject: () => project as AudioGeneratorDocument });
 		host.state.selectedTrackId = 'labels';
 		await createAudioGeneratorService(host.dependencies).generateSignal('tone', { durationSeconds: 0.4 });
 		assert.equal(host.commits.length, 1);

@@ -27,13 +27,13 @@ test('an ordinary split retains the ADM reference whose original track identity 
 		stripKind: 'track', stripId: trackId, sourceChannel: 1, bedChannel: null, gain: 1,
 	});
 	controller.actions.metadata.update({ adm: authored });
-	const before = controller.getSnapshot().project as unknown as SoundscaperProject;
+	const before = controller.getSnapshot().project as SoundscaperProject;
 	assert.deepEqual(validateAdmAuthoredRouting(before.metadata.adm, before as unknown as RoutingProject), []);
 	const undoCount = controller.getSnapshot().history.undoEntries.length;
 	const split = await controller.actions.track.splitStereoLR(trackId);
 	assert.ok(split);
 	assert.equal(split.leftTrackId, trackId);
-	const after = controller.getSnapshot().project as unknown as SoundscaperProject;
+	const after = controller.getSnapshot().project as SoundscaperProject;
 	assert.deepEqual(after.metadata.adm, authored);
 	assert.deepEqual(validateAdmAuthoredRouting(after.metadata.adm, after as unknown as RoutingProject)
 		.map(issue => [issue.code, issue.stripId]), [['missing-terminal-strip', split.rightTrackId]],
@@ -53,6 +53,6 @@ test('an ordinary split retains the ADM reference whose original track identity 
 	controller.actions.metadata.update({ adm: setAdmEditorAssignment(authored, {
 		stripKind: 'track', stripId: split.rightTrackId, sourceChannel: 0, bedChannel: 'M', gain: 1,
 	}) });
-	const routed = controller.getSnapshot().project as unknown as SoundscaperProject;
+	const routed = controller.getSnapshot().project as SoundscaperProject;
 	assert.deepEqual(validateAdmAuthoredRouting(routed.metadata.adm, routed as unknown as RoutingProject), []);
 });

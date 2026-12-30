@@ -359,7 +359,7 @@ function captureCurveRow(value: Record<string, unknown>, index: number, count: n
 	return Object.freeze({
 		...base,
 		mapping: 'curve',
-		raw: row as unknown as VideoRetimeExportIntersectionV6,
+		raw: row as VideoRetimeExportIntersectionV6,
 		segmentIndex,
 		mode: mode as CapturedCurveRow['mode'],
 		segmentStartOuterCell,
@@ -379,7 +379,7 @@ function captureWallClockRow(value: Record<string, unknown>, index: number, coun
 	return Object.freeze({
 		...captureBase(row, index, count),
 		mapping: 'uniform-wall-clock',
-		raw: row as unknown as VideoRetimeExportIntersectionV6,
+		raw: row as VideoRetimeExportIntersectionV6,
 		sourceStartTime: decimal(row.sourceStartTime, 'sourceStartTime'),
 		sourceEndTime: decimal(row.sourceEndTime, 'sourceEndTime'),
 		clippedSourceStartTime: decimal(row.clippedSourceStartTime, 'clippedSourceStartTime'),

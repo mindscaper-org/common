@@ -89,7 +89,7 @@ test('an already-installed artifact is not fetched again', { timeout: 20_000 }, 
 		store,
 		artifact: ARTIFACT,
 		url: URL_UNDER_TEST,
-		fetchImpl: (() => { throw new Error('must not fetch'); }) as unknown as typeof fetch,
+		fetchImpl: (() => { throw new Error('must not fetch'); }) as typeof fetch,
 	});
 	assert.equal(result.transferredBytes, 0);
 });

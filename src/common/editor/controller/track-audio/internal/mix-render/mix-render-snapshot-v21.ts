@@ -124,7 +124,7 @@ export function v21TrackAutomationRemovalCommands(
 	project: ControllerProject,
 	trackId: string,
 ): AudioEditorCommand[] {
-	const lanes = (project as unknown as Readonly<Record<string, unknown>>).automationLanes;
+	const lanes = (project as Readonly<Record<string, unknown>>).automationLanes;
 	if (!Array.isArray(lanes)) throw new TypeError('A V21 mix render requires automationLanes.');
 	return lanes.flatMap((lane): AudioEditorCommand[] => {
 		if (!laneTargetsTrack(lane, trackId)) return [];
@@ -150,7 +150,7 @@ function narrowMedia(
 				: { ...track }
 			) as Record<string, unknown>;
 			delete result.envelope;
-			return result as unknown as ControllerTrack;
+			return result as ControllerTrack;
 		});
 	if (!Array.isArray(snapshot.trackFolders) || !snapshot.trackFolders.length) {
 		if (!Array.isArray(snapshot.sequences)) throw new TypeError('A V21 mix render requires sequences.');

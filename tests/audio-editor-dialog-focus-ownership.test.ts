@@ -6,7 +6,7 @@ import test from 'node:test';
 import { retainAudioEditorDialogFocusOwner } from '../src/common/editor/ui/dialog-focus-ownership.ts';
 
 test('only the newest modal dialog traps focus and closing it restores the preceding owner', () => {
-	const document = new EventTarget() as unknown as Document;
+	const document = new EventTarget() as Document;
 	const parent = retainAudioEditorDialogFocusOwner(document);
 	assert.equal(parent.isCurrent(), true);
 	const details = retainAudioEditorDialogFocusOwner(document);
@@ -20,8 +20,8 @@ test('only the newest modal dialog traps focus and closing it restores the prece
 });
 
 test('modal ownership is document-local and safe to release out of order twice', () => {
-	const firstDocument = new EventTarget() as unknown as Document;
-	const secondDocument = new EventTarget() as unknown as Document;
+	const firstDocument = new EventTarget() as Document;
+	const secondDocument = new EventTarget() as Document;
 	const first = retainAudioEditorDialogFocusOwner(firstDocument);
 	const second = retainAudioEditorDialogFocusOwner(firstDocument);
 	const otherDocument = retainAudioEditorDialogFocusOwner(secondDocument);

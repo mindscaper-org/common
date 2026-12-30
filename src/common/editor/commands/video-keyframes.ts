@@ -78,7 +78,7 @@ function snapshotWire(value: unknown, name: string): VideoKeyframeCommandWire {
 		throw new RangeError(`video keyframes command.${name}.schemaVersion must be 1.`);
 	}
 	assertExactJsonWire(wire);
-	return deepFreeze(structuredClone(wire)) as unknown as VideoKeyframeCommandWire;
+	return deepFreeze(structuredClone(wire)) as VideoKeyframeCommandWire;
 }
 
 /** Reject binary and negative zero before structuredClone can allocate or alter JSON meaning. */

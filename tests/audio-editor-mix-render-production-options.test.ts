@@ -34,7 +34,7 @@ const NOW = '2026-09-03T00:00:00.000Z';
 
 test('individual V21 prints retain their rack sidechain but exclude downstream buses and effect lanes when dry', () => {
 	const project = routedProductionProject();
-	const voice = project.tracks.find(({ id }) => id === 'voice')! as unknown as ControllerTrack;
+	const voice = project.tracks.find(({ id }) => id === 'voice')! as ControllerTrack;
 	const individual = createMixRenderSnapshot(
 		project as unknown as ControllerProject,
 		[voice],
@@ -74,7 +74,7 @@ test('individual V21 prints retain their rack sidechain but exclude downstream b
 
 test('a frozen production track is atomically unfrozen and neutralized by an in-place individual print', () => {
 	const project = frozenProductionProject();
-	const voice = project.tracks[0]! as unknown as ControllerTrack;
+	const voice = project.tracks[0]! as ControllerTrack;
 	let sequence = 0;
 	const prepared = prepareMixRenderOperationCommit(
 		project as unknown as ControllerProject,
@@ -167,7 +167,7 @@ test('combined folder renders are rehomed after the folder and route only to mas
 
 test('a destructive single combined folder print moves its compatible identity to the root', () => {
 	const project = folderedProductionProject();
-	const target = project.tracks[0]! as unknown as ControllerTrack;
+	const target = project.tracks[0]! as ControllerTrack;
 	let sequence = 0;
 	let prepared = prepareMixRenderOperationCommit(
 		project as unknown as ControllerProject,
@@ -191,7 +191,7 @@ test('a destructive single combined folder print moves its compatible identity t
 
 test('production route restatement removes combined sidechains and widens individual sibling maps', () => {
 	const project = widthChangingProductionProject();
-	const target = project.tracks.find(({ id }) => id === 'voice')! as unknown as ControllerTrack;
+	const target = project.tracks.find(({ id }) => id === 'voice')! as ControllerTrack;
 	let sequence = 0;
 	const stage = (mixDown: boolean, replaceOriginals: boolean) => {
 		let prepared = prepareMixRenderOperationCommit(
@@ -403,5 +403,5 @@ function mediaClip(id: string, sourceId: string) {
 }
 
 function renderedSource(id: string, channelCount: number): ControllerSource {
-	return mediaSource(id, channelCount) as unknown as ControllerSource;
+	return mediaSource(id, channelCount) as ControllerSource;
 }

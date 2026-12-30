@@ -538,7 +538,7 @@ async function createFixture(context: TestContext, options: FixtureOptions = {})
 			channelState.calls += 1;
 			if (channelState.calls === channelState.failAt) throw new Error('Injected channel failure.');
 			const channel = new MessageChannel();
-			return { hostPort: channel.port1, helperPort: channel.port2 } as unknown as
+			return { hostPort: channel.port1, helperPort: channel.port2 } as
 				FramescaperOpenFxMainServiceMessageChannel;
 		},
 		currentProject: ({ id, revision }, effect) => {

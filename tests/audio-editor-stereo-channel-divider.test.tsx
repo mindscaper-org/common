@@ -10,7 +10,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { StereoChannelDivider } from '../src/common/editor/ui/timeline/StereoChannelDivider.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 
-(globalThis as unknown as { React: unknown }).React = React;
+(globalThis as { React: unknown }).React = React;
 const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 const priorActEnvironment = actGlobal.IS_REACT_ACT_ENVIRONMENT;
 actGlobal.IS_REACT_ACT_ENVIRONMENT = true;

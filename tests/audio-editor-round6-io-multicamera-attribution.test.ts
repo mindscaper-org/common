@@ -17,7 +17,7 @@ for (const mode of ['ordinary', 'initial', 'switched'] as const) test(`attributi
 			expectedProjectRevision: original.revision, groupId: 'group', expectedActiveMemberId: 'a', memberId: 'b' }) : null;
 	const project = plan ? { ...original, multicameraGroups: plan.after } : original;
 	assert.equal(validateFramescaperProject(PROFILE, project), true);
-	const report = createProjectAttributionReport(project as unknown as Readonly<Record<string, unknown>>);
+	const report = createProjectAttributionReport(project as Readonly<Record<string, unknown>>);
 	const output = report.sources.find((source) => source.uses.some((use) => use.id === 'take'));
 	assert.equal(output?.sourceName, mode === 'switched' ? 'camera-b.mp4' : 'camera-a.mp4');
 	assert.equal(output.contributions[0]?.origin.originalFileName, mode === 'switched' ? 'camera-b.mp4' : 'camera-a.mp4');

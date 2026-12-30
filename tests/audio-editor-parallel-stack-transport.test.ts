@@ -21,7 +21,7 @@ function delayedPlayback(graphLatencyFrames: number | null = null) {
 	engine.loadProject(createProject(), new Map([
 		['source-1', new MockAudioBuffer(1, 48_000, 48_000) as unknown as AudioBuffer],
 	]));
-	const runtime = engine as unknown as EngineRuntimeHost;
+	const runtime = engine as EngineRuntimeHost;
 	// A controlled graph stands in for asynchronous desktop worker startup.
 	runtime.projectGraphSelection = 'v21';
 	let release: () => void = () => { throw new Error('Preparation has not begun'); };
@@ -194,7 +194,7 @@ test('clocked playback reserves normal source startup time with no clips after m
 	project.tracks[0]!.clipIds = [];
 	const engine = createAudioEditorEngine({ audioContextFactory: () => context as never });
 	engine.loadProject(project, new Map());
-	const runtime = engine as unknown as EngineRuntimeHost;
+	const runtime = engine as EngineRuntimeHost;
 	const unsubscribe = engine.subscribeMeters(() => {});
 	let release: () => void = () => { throw new Error('Meter preparation has not begun'); };
 	let entered: () => void = () => { throw new Error('Meter preparation has not begun'); };
@@ -220,7 +220,7 @@ test('a worker startup fault rejects clocked playAt without reporting the fault 
 	engine.loadProject(createProject(), new Map([
 		['source-1', new MockAudioBuffer(1, 48_000, 48_000) as unknown as AudioBuffer],
 	]));
-	const runtime = engine as unknown as EngineRuntimeHost;
+	const runtime = engine as EngineRuntimeHost;
 	runtime.projectGraphSelection = 'v21';
 	const fault = new Error('Parallel worker missed its deadline');
 	const errors: unknown[] = [];
@@ -306,7 +306,7 @@ for (const playbackMode of ['staffpad', 'audio-warp-exact'] as const) {
 			['source-1', new MockAudioBuffer(1, 48_000, 48_000) as unknown as AudioBuffer],
 		]));
 		await engine.getAudioContext();
-		const runtime = engine as unknown as EngineRuntimeHost;
+		const runtime = engine as EngineRuntimeHost;
 		runtime.playbackMode = playbackMode;
 		if (playbackMode === 'staffpad') {
 			runtime.preparedSpeedPlayback = {
@@ -346,7 +346,7 @@ for (const playbackMode of ['staffpad', 'audio-warp-exact'] as const) {
 			['source-1', new MockAudioBuffer(1, 48_000, 48_000) as unknown as AudioBuffer],
 		]));
 		await engine.getAudioContext();
-		const runtime = engine as unknown as EngineRuntimeHost;
+		const runtime = engine as EngineRuntimeHost;
 		runtime.playbackMode = playbackMode;
 		if (playbackMode === 'staffpad') runtime.preparedSpeedPlayback = {
 			channels: [new Float32Array(48_000)], frameCount: 48_000, sampleRate: 48_000,

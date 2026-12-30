@@ -20,11 +20,11 @@ for (const mixDown of [false, true]) test(`MIDI control survives ${mixDown ? 'co
 			createMidiTrack({ id: 'midi', name: 'Notes', clipIds: ['midi-clip'] })],
 	});
 	const voice = project.tracks.find(track => track.id === 'voice')!;
-	const snapshot = createMixRenderSnapshot(project as unknown as ControllerProject, [voice as unknown as ControllerTrack], { mixDown, renderEffects: true });
+	const snapshot = createMixRenderSnapshot(project as unknown as ControllerProject, [voice as ControllerTrack], { mixDown, renderEffects: true });
 	assert.deepEqual(snapshot.tracks.map(track => track.id), ['voice', 'midi']);
 	assert.deepEqual(autoTuneControlNotes(snapshot, 'midi', 0, rate, rate), [{ startFrame: 0, endFrame: rate, pitch: 71 }]);
 	const mixer = snapshot.mixer as unknown as { edges: readonly { source: { kind: string; id?: string }; level: number }[] };
 	assert.ok(mixer.edges.filter(edge => edge.source.kind === 'track' && edge.source.id === 'midi').every(edge => edge.level === 0));
-	const dry = createMixRenderSnapshot(project as unknown as ControllerProject, [voice as unknown as ControllerTrack], { mixDown, renderEffects: false });
+	const dry = createMixRenderSnapshot(project as unknown as ControllerProject, [voice as ControllerTrack], { mixDown, renderEffects: false });
 	assert.deepEqual(dry.tracks.map(track => track.id), ['voice']);
 });

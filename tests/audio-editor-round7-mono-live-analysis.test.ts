@@ -21,9 +21,9 @@ function nativeGraph(width: number) {
 				}
 				connections.push(output);
 			},
-			disconnect(): void { disconnects.set(value as unknown as AudioNode, (disconnects.get(value as unknown as AudioNode) ?? 0) + 1); },
+			disconnect(): void { disconnects.set(value as AudioNode, (disconnects.get(value as AudioNode) ?? 0) + 1); },
 		};
-		const result = value as unknown as AudioNode;
+		const result = value as AudioNode;
 		nodes.push(result);
 		return result;
 	}
@@ -35,7 +35,7 @@ function nativeGraph(width: number) {
 				fftSize: 256, frequencyBinCount: 2_048,
 				getFloatTimeDomainData(values: Float32Array): void { values.fill(.5); },
 				getFloatFrequencyData(values: Float32Array): void { values.fill(-120); values[35] = -6; },
-			}) as unknown as AnalyserNode;
+			}) as AnalyserNode;
 		},
 	} as unknown as BaseAudioContext;
 	const graph = { nodes: [], masterAnalyser: source,

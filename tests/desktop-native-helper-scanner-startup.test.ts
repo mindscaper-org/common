@@ -48,7 +48,7 @@ test('a cold scanner reports liveness during authentication and never starts a c
 		setIntervalImpl: ((callback: () => void) => {
 			heartbeat = callback;
 			return timer;
-		}) as unknown as typeof setInterval,
+		}) as typeof setInterval,
 	});
 	context.after(() => worker.dispose());
 	assert.deepEqual(posted.map(({ type }) => type), ['hello']);

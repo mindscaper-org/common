@@ -54,7 +54,7 @@ for (const locked of [false, true]) test(`Paste projects its ${locked ? 'locked'
 	const { controller, targetId, sourceClipId } = await fixture(context);
 	if (locked) controller.actions.edit.commit({ type: 'track/update', trackId: targetId, changes: { locked: true } });
 	const snapshot = controller.getSnapshot();
-	const history = snapshot.history as unknown as Readonly<Record<string, unknown>>;
+	const history = snapshot.history as Readonly<Record<string, unknown>>;
 	assert.equal(Boolean(history.pasteTargetLocked), locked);
 	assert.equal(history.hasClipboard, true);
 	const menus = createApplicationMenus({ productId: 'soundscaper', aboutLabel: 'About', capabilities: {}, locale: 'en',
@@ -72,7 +72,7 @@ for (const locked of [false, true]) test(`Paste projects its ${locked ? 'locked'
 	assert.equal(toolbar.find(item => item.action === 'paste')?.disabled, locked);
 	assert.equal(toolbar.find(item => item.action === 'copy')?.disabled, false);
 	controller.actions.timeline.selectClip(sourceClipId);
-	assert.equal(Boolean((controller.getSnapshot().history as unknown as Readonly<Record<string, unknown>>).pasteTargetLocked), false);
+	assert.equal(Boolean((controller.getSnapshot().history as Readonly<Record<string, unknown>>).pasteTargetLocked), false);
 });
 
 test('a copied multi-track range detects a locked later destination despite an unlocked anchor', async context => {
@@ -80,7 +80,7 @@ test('a copied multi-track range detects a locked later destination despite an u
 	controller.actions.timeline.selectTrack(targetId);
 	controller.actions.timeline.setSelection(0, 0, { trackIds: [targetId], clipIds: [] });
 	await controller.actions.generators.generate('tone', { amplitude: 0.25, channelCount: 1, durationSeconds: 0.1, frequency: 660 });
-	const authored = controller.getSnapshot().project as unknown as SoundscaperProject;
+	const authored = controller.getSnapshot().project as SoundscaperProject;
 	const generated = authored.tracks.find(track => track.id === targetId);
 	assert.ok(generated && Array.isArray(generated.clipIds));
 	assert.equal(generated.clipIds.length, 1);
@@ -90,7 +90,7 @@ test('a copied multi-track range detects a locked later destination despite an u
 	controller.actions.edit.commit({ type: 'track/update', trackId: targetId, changes: { locked: true } });
 	controller.actions.timeline.selectTrack(sourceTrackId);
 	const snapshot = controller.getSnapshot();
-	assert.equal(Boolean((snapshot.history as unknown as Readonly<Record<string, unknown>>).pasteTargetLocked), true);
+	assert.equal(Boolean((snapshot.history as Readonly<Record<string, unknown>>).pasteTargetLocked), true);
 	const before = snapshot.project;
 	await controller.actions.edit.paste();
 	assert.equal(controller.getSnapshot().status.state, 'error');

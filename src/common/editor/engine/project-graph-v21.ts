@@ -426,7 +426,7 @@ function createStripRuntimes(
 				pan: strip.pan,
 				mute: strip.mute,
 				solo: strip.solo,
-				effects: activeRackEffects(strip as unknown as { effectsActive: boolean; effects: readonly EngineEffect[] }),
+				effects: activeRackEffects(strip as { effectsActive: boolean; effects: readonly EngineEffect[] }),
 				suspendedEffects: suspendedRackEffects(strip),
 			});
 		}

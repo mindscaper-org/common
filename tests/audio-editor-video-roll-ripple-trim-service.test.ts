@@ -277,11 +277,11 @@ function lockedProjection(project: PersistedProject, lockedTrackIds: ReadonlySet
 		tracks: project.tracks.map((track) => ({
 			...track, locked: lockedTrackIds.has(track.id),
 		})),
-	} as unknown as Record<string, unknown>);
+	} as Record<string, unknown>);
 }
 
 function commandProjection(project: PersistedProject) {
-	return projectForCommand(project as unknown as Record<string, unknown>);
+	return projectForCommand(project as Record<string, unknown>);
 }
 
 function rippleRequest(boundaryFrame: number): FrameCanonicalRollRippleTrimRequest {

@@ -65,7 +65,7 @@ test('sound visualizer generator rejects unsupported fields and invalid selectio
 });
 
 test('a sound visualizer survives exact visual plan normalization with its canonical source selection', () => {
-	const plan = structuredClone(unifiedExactPlanFixture(10)) as unknown as Record<string, unknown>;
+	const plan = structuredClone(unifiedExactPlanFixture(10)) as Record<string, unknown>;
 	const visual = (plan.nodes as Record<string, unknown>[]).find((node) => node.kind === 'visual');
 	assert.ok(visual);
 	visual.modelKind = 'sound-visualizer';
@@ -94,7 +94,7 @@ test('Framescaper projects project placed sound visualizers into exact visual no
 		FRAMESCAPER_VISUAL_PROJECT_CANDIDATE_PROFILE, options,
 	);
 	const authority = {
-		...renderAuthority(project as unknown as Readonly<Record<string, unknown>>, 30),
+		...renderAuthority(project as Readonly<Record<string, unknown>>, 30),
 		visualFreshnessByModelId: visualFreshness(project),
 	};
 	const foundation = createFramescaperUnifiedRenderFoundation(project, authority, 10);

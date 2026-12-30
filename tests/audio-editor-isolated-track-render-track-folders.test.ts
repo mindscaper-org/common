@@ -51,7 +51,7 @@ test('the isolated render neutralizes the folder audibility it inherited', () =>
 	const isolated = createIsolatedTrackRenderProjectV21(mutedFolderProject() as never, {
 		trackId: 'voice', effects: [], clipIds: null,
 	});
-	const track = isolated.tracks[0] as unknown as Record<string, unknown>;
+	const track = isolated.tracks[0] as Record<string, unknown>;
 	// The render is explicitly pre-master and mute/solo-blind, so a folder that
 	// mutes its children must not silence the track being rendered from it.
 	assert.equal(track.mute, false);

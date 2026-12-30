@@ -21,7 +21,7 @@ import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('preparing a sequence-wide Bin Insert does not rebuild every lane for each picture split', () => {
 	const { project, clip } = createFramescaperBaselineImageFixture({ imageOnly: true });
-	const base = project as unknown as FramescaperProjectTimelineImage;
+	const base = project as FramescaperProjectTimelineImage;
 	const owner = base.tracks.find(track => Array.isArray(track.clipIds) && track.clipIds.includes(clip.id));
 	assert.ok(owner);
 	const clips = createFixtureArray(32, (index) => ({ ...clip, id: `image-${index}` }));

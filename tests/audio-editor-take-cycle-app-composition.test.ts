@@ -92,7 +92,7 @@ async function appFixture() {
 	const ids = new Map<string, number>();
 	const dependencies: TakeCycleAppCompositionDependencies = {
 		lifetime,
-		store: store as unknown as TakeCycleAppCompositionDependencies['store'],
+		store: store as TakeCycleAppCompositionDependencies['store'],
 		session: {} as TakeCycleAppCompositionDependencies['session'],
 		projectGeneration: {
 			capture: () => generation.capture(),

@@ -138,7 +138,7 @@ export interface PlatformCapabilities {
 export function createPlatformCapabilitiesSnapshot(
 	probe: PlatformCapabilityProbe = {},
 ): PlatformCapabilities {
-	const scope = probe.scope ?? globalThis as unknown as PlatformCapabilityScope;
+	const scope = probe.scope ?? globalThis as PlatformCapabilityScope;
 	const storageManager = property(scope.navigator, 'storage');
 	const audioContext = scope.AudioContext ?? scope.webkitAudioContext;
 	const offlineAudioContext = scope.OfflineAudioContext ?? scope.webkitOfflineAudioContext;

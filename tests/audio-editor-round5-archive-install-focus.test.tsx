@@ -12,7 +12,7 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { deferred } from './helpers/async-test-control.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 
-(globalThis as unknown as { React: unknown }).React = React;
+(globalThis as { React: unknown }).React = React;
 const manifest = gunzipSync(readFileSync(new URL('./fixtures/nyquist-archive/manifest.json.gz', import.meta.url)));
 const metadata = readFileSync(new URL('../evidence/nyquist-plugin-publication/catalog-metadata-ed168a19631ec48d0029dfb5c17d16c339a174c1.json', import.meta.url));
 const source = gunzipSync(readFileSync(new URL('./fixtures/nyquist-archive/10bandeq.ny.gz', import.meta.url)));

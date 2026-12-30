@@ -78,7 +78,7 @@ test('duplicate drag uses the Framescaper native carrier for image bodies and pi
 	const { createClipboardDescriptor } = await import('../src/common/editor/commands/clipboard-runtime.js');
 	const runtime = createEditorProjectRuntimeSelection(FRAMESCAPER_PROJECT_RUNTIME_PROFILE);
 	let owner = createFramescaperBaselineImageFixture().project;
-	const projection = () => runtime.projectForCommandConsumers(owner) as unknown as import('../src/common/editor/controller/clip-video/internal/clip/clip-domain-types.ts').ClipTransformProject;
+	const projection = () => runtime.projectForCommandConsumers(owner) as import('../src/common/editor/controller/clip-video/internal/clip/clip-domain-types.ts').ClipTransformProject;
 	let ordinal = 0;
 	const createId = (prefix = 'id') => `${prefix}-pointer-duplicate-${++ordinal}`;
 	let carrierCalls = 0;
@@ -86,7 +86,7 @@ test('duplicate drag uses the Framescaper native carrier for image bodies and pi
 	const service = createClipTransformService({ lifetime: { assertActive() {} }, copy: { audioClipNotFound: 'Missing clip', track: 'Track', timelineFramesFinite: 'Invalid frame' },
 		getProject: projection, getSelectedClipId: () => null, editingBlocked: () => false, createId, snapTimelineFrame: frame => Math.round(Number(frame)), activeSelection: () => null,
 		createDuplicateClipboard: (_project, options) => runtime.prepareEditClipboardDescriptor(owner, createClipboardDescriptor(runtime.projectForEditClipboardConsumers(owner), options)),
-		prepareDuplicateCommand: (descriptor, command) => { carrierCalls++; return runtime.prepareEditDuplicateCommand(owner, descriptor, command, createId) as unknown as AudioEditorCommand; },
+		prepareDuplicateCommand: (descriptor, command) => { carrierCalls++; return runtime.prepareEditDuplicateCommand(owner, descriptor, command, createId) as AudioEditorCommand; },
 		commit: (command, selection) => { owner = runtime.applyCommand(owner, command); activeCopy = selection?.selectClipId; },
 	});
 	const image = projection().clips.find(clip => clip.kind === 'image')!;

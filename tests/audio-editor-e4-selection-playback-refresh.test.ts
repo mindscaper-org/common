@@ -30,7 +30,7 @@ for (const spectral of [false, true]) test(`reapplying an edited project preserv
 		await engine.applyProject({ ...project, title: 'Edited while auditioning' }, sources);
 		const started = context.bufferSources.at(-1)!.started;
 		assert.equal(engine.getState().state, 'playing');
-		assert.deepEqual(playbackFrequencyRange(engine as unknown as EngineRuntimeHost),
+		assert.deepEqual(playbackFrequencyRange(engine as EngineRuntimeHost),
 			spectral ? { minimumFrequency: 500, maximumFrequency: 2000 } : null);
 		assert.ok(Math.abs(started[1]! + started[2]! - .75) < 1 / 48_000,
 			`rescheduled programme ends at ${started[1]! + started[2]!} rather than selected .75s`);
@@ -51,7 +51,7 @@ test('a pending bounded Play retains its request through a source refresh', asyn
 		resume.resolve(); await Promise.all([pending, refreshed]);
 		assert.equal(context.bufferSources.length, 1);
 		assert.equal(context.bufferSources[0]!.started[2], .5);
-		assert.deepEqual(playbackFrequencyRange(engine as unknown as EngineRuntimeHost), { minimumFrequency: 500, maximumFrequency: 2000 });
+		assert.deepEqual(playbackFrequencyRange(engine as EngineRuntimeHost), { minimumFrequency: 500, maximumFrequency: 2000 });
 	} finally { resume.resolve(); await engine.dispose(); }
 });
 
@@ -66,7 +66,7 @@ for (const retire of ['stop', 'pause', 'activate'] as const) test(`${retire} sti
 		else engine[retire]();
 		await engine.applyProject({ ...project, id: retire === 'activate' ? 'incoming' : project.id }, sources);
 		assert.notEqual(engine.getState().state, 'playing');
-		assert.equal(playbackFrequencyRange(engine as unknown as EngineRuntimeHost), null);
+		assert.equal(playbackFrequencyRange(engine as EngineRuntimeHost), null);
 		await engine.play();
 		const started = context.bufferSources.at(-1)!.started;
 		assert.equal(started[1]! + started[2]!, 1);

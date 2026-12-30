@@ -215,7 +215,7 @@ function pointerProject(options: Readonly<{ vfr?: boolean }> = {}) {
 		sequences: [{ id: 'main', rate: RATE, trackIds: ['video-track'] }],
 		primarySequenceId: 'main', sources: [source], clips, tracks: [track],
 	});
-	const project = projectForCommand(persisted as unknown as Record<string, unknown>);
+	const project = projectForCommand(persisted as Record<string, unknown>);
 	const view: VideoSourceTimingView = vfr ? Object.freeze({
 		kind: 'vfr', reference: VFR_PUBLICATION.reference, index: VFR_INDEX,
 	}) : Object.freeze({ kind: 'cfr', rate: RATE, frameCount: sourceFrameCount });

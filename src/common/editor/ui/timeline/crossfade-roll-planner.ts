@@ -94,7 +94,7 @@ type ClipTrimPreviewFactory = (
 	edge: 'left' | 'right',
 ) => LegacyClipTrimPreview | null;
 
-const createTrimPreview = createClipTrimPreview as unknown as ClipTrimPreviewFactory;
+const createTrimPreview = createClipTrimPreview as ClipTrimPreviewFactory;
 
 /**
  * Plan an Audacity-style crossfade roll without changing the overlap length.

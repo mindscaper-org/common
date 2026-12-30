@@ -86,7 +86,7 @@ function fixture(): Record<string, unknown> {
 		primarySequenceId: 'main', sources: [videoSource, audioSource],
 		clips: [videoA, audioA, videoB, audioB], tracks,
 	});
-	return projectForCommand(persisted as unknown as Record<string, unknown>);
+	return projectForCommand(persisted as Record<string, unknown>);
 }
 
 function boundary(frame: number): number {

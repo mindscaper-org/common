@@ -36,7 +36,7 @@ export function createExportClipProject<Project extends object>(projectValue: Pr
 		const track = value as DataRecord;
 		return track.id === trackId ? { ...track, clipIds: [clip.id] } : track;
 	}) };
-	const controls = new Set(clipEffectControlTrackIds(seed as unknown as EngineProject, new Set([trackId])));
+	const controls = new Set(clipEffectControlTrackIds(seed as EngineProject, new Set([trackId])));
 	const mixer = hasProductionMixerProjectAuthority(project)
 		? exportClipMixer(project.mixer as MixerGraphV21, trackId, [...controls]) : null;
 	const lanes = (project as DataRecord).automationLanes;

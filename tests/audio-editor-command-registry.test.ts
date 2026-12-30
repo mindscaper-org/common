@@ -143,7 +143,7 @@ function domainHandlers(handlers: Record<string, unknown>): EditorCommandHandler
 		videoKeyframes: pick(handlers, VIDEO_KEYFRAMES_COMMAND_TYPES),
 		audioProduction: pick(handlers, AUDIO_PRODUCTION_COMMAND_TYPES),
 		masteringSequence: pick(handlers, MASTERING_SEQUENCE_COMMAND_TYPES),
-	} as unknown as EditorCommandHandlerDomains;
+	} as EditorCommandHandlerDomains;
 }
 
 function pick(source: Record<string, unknown>, keys: readonly string[]): Record<string, unknown> {

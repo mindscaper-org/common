@@ -32,7 +32,7 @@ for (const existingPoint of [false, true]) for (const button of [0, 1, 2]) {
 			await act(async () => root.render(<EnvelopeInteractionLayer envelopePoints={original}
 				onEnvelopePointsChange={next => updates.push(next)} enabled width={100} height={100} duration={1} />));
 			const surface = dom.one('div');
-			(surface as unknown as { getBoundingClientRect(): object }).getBoundingClientRect = () => ({ left: 0, top: 0, width: 100, height: 100 });
+			(surface as { getBoundingClientRect(): object }).getBoundingClientRect = () => ({ left: 0, top: 0, width: 100, height: 100 });
 			await act(async () => reactProps(surface).onMouseDown?.({ button, clientX: 50, clientY: 97 * (1 - (5 / 6) ** 3),
 				stopPropagation() { claims.push('stop'); } }));
 			await act(async () => {

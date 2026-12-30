@@ -41,12 +41,12 @@ function persistableDocuments(): readonly PersistableDocument[] {
 	return [
 		{
 			name: 'internal foundation',
-			project: currentProject() as unknown as Record<string, unknown>,
+			project: currentProject(),
 			validate: (project) => validateCurrentAudioEditorProject(project),
 		},
 		{
 			name: 'Framescaper baseline project',
-			project: framescaperProject() as unknown as Record<string, unknown>,
+			project: framescaperProject(),
 			validate: (project) => validateFramescaperProject(PROFILE, project),
 		},
 	];
@@ -140,7 +140,7 @@ function currentProject(): Record<string, unknown> {
 			schemaVersion: 2,
 			requirements: [publisherRequirement('audio', 'project-audio-mix-v1')],
 		},
-	}) as unknown as Record<string, unknown>;
+	}) as Record<string, unknown>;
 }
 
 function takeGroup(): Record<string, unknown> {
@@ -200,7 +200,7 @@ function framescaperProject(): Record<string, unknown> {
 			schemaVersion: 2,
 			requirements: [publisherRequirement('video', 'project-video-render-v1')],
 		},
-	}) as unknown as Record<string, unknown>;
+	}) as Record<string, unknown>;
 }
 
 function videoSource(id: string, contentSha256: string): Record<string, unknown> {
@@ -208,7 +208,7 @@ function videoSource(id: string, contentSha256: string): Record<string, unknown>
 		id, name: id, storageKey: id, mimeType: 'video/mp4', contentSha256,
 		frameCount: 48_000, sampleFrameCount: 48_000, sourceFrameCount: 10,
 		frameRate: { num: 10, den: 1 }, width: 1920, height: 1080,
-	}) as unknown as Record<string, unknown>;
+	}) as Record<string, unknown>;
 }
 
 function publisherRequirement(

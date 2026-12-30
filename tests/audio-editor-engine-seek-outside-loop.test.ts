@@ -44,7 +44,7 @@ interface TestAudioContext {
 }
 
 function mockContext(): TestAudioContext {
-	return new MockAudioContext() as unknown as TestAudioContext;
+	return new MockAudioContext() as TestAudioContext;
 }
 
 function sourceBuffers(): EngineSourceBufferInput {
@@ -67,7 +67,7 @@ test('seeking past the loop end while playing restarts the loop instead of stack
 		audioContextFactory: () => context as unknown as EngineAudioContext,
 		meterInterval: 50,
 	});
-	engine.loadProject(createProject() as unknown as EngineProject, sourceBuffers());
+	engine.loadProject(createProject() as EngineProject, sourceBuffers());
 	engine.setLoop({ enabled: true, startFrame: 0, endFrame: LOOP_END_FRAME });
 	await engine.play();
 	const scheduledBeforeSeek = context.bufferSources.length;
@@ -96,14 +96,14 @@ test('loop look-ahead skips whole iterations the context clock has already passe
 		audioContextFactory: () => context as unknown as EngineAudioContext,
 		meterInterval: 50,
 	});
-	engine.loadProject(createProject() as unknown as EngineProject, sourceBuffers());
+	engine.loadProject(createProject() as EngineProject, sourceBuffers());
 	engine.setLoop({ enabled: true, startFrame: 0, endFrame: LOOP_END_FRAME });
 	await engine.play();
 	const scheduledBeforeStall = context.bufferSources.length;
 
 	// A stalled look-ahead tick leaves the next iteration far behind the clock.
 	context.currentTime = 1;
-	(engine as unknown as EngineRuntimeHost)[ENGINE_SCHEDULE_LOOP_AHEAD]();
+	(engine as EngineRuntimeHost)[ENGINE_SCHEDULE_LOOP_AHEAD]();
 
 	const startTimes = startTimesAfter(context, scheduledBeforeStall);
 	assert.ok(startTimes.length > 0, 'the look-ahead must keep the loop scheduled');
@@ -126,7 +126,7 @@ test('seeking past the loop end in StaffPad playback keeps the buffer offset ins
 		),
 		meterInterval: 1_000,
 	});
-	engine.loadProject(createProject() as unknown as EngineProject, sourceBuffers());
+	engine.loadProject(createProject() as EngineProject, sourceBuffers());
 	engine.setLoop({ enabled: true, startFrame: 0, endFrame: LOOP_END_FRAME });
 	await engine.playAtSpeed(2, {
 		preservePitch: true,

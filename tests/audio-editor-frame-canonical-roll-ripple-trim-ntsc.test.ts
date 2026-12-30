@@ -218,7 +218,7 @@ function linkedNtscProject(): unknown {
 		primarySequenceId: 'main', sources: [videoSource, audioSource],
 		clips: [activeVideo, activeAudio, suffixVideo, suffixAudio], tracks,
 	});
-	return projectForCommand(project as unknown as Record<string, unknown>);
+	return projectForCommand(project as Record<string, unknown>);
 }
 
 function nearSafeOriginProject(): unknown {
@@ -250,7 +250,7 @@ function nearSafeOriginProject(): unknown {
 		sequences: [{ id: 'main', rate, trackIds: ['video-track'] }],
 		primarySequenceId: 'main', sources: [source], clips, tracks: [track],
 	});
-	return projectForCommand(project as unknown as Record<string, unknown>);
+	return projectForCommand(project as Record<string, unknown>);
 }
 
 function groupedRollProject(options: Readonly<{
@@ -291,7 +291,7 @@ function groupedRollProject(options: Readonly<{
 		sequences: [{ id: 'main', rate, trackIds: tracks.map(({ id }) => id) }],
 		primarySequenceId: 'main', sources: [source], clips, tracks,
 	});
-	return projectForCommand(project as unknown as Record<string, unknown>);
+	return projectForCommand(project as Record<string, unknown>);
 }
 
 function nearMaximumSequenceProject(): unknown {
@@ -323,7 +323,7 @@ function nearMaximumSequenceProject(): unknown {
 		sequences: [{ id: 'main', rate, trackIds: ['video-track'] }],
 		primarySequenceId: 'main', sources: [source], clips, tracks: [track],
 	});
-	return projectForCommand(project as unknown as Record<string, unknown>);
+	return projectForCommand(project as Record<string, unknown>);
 }
 
 function boundary(frame: number): number {

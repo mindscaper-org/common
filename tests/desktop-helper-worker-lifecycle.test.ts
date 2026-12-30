@@ -20,8 +20,8 @@ test('the shared helper lifecycle owns hello, heartbeat, settlement, and timer c
 		admitsJob: (message) => message.kind === 'probe-video-source',
 		transferredPortCount: () => 0,
 		runJob: () => ({ completion: completion.promise, cancel: async () => undefined }),
-		setIntervalImpl: timers.setInterval as unknown as typeof setInterval,
-		clearIntervalImpl: timers.clearInterval as unknown as typeof clearInterval,
+		setIntervalImpl: timers.setInterval as typeof setInterval,
+		clearIntervalImpl: timers.clearInterval as typeof clearInterval,
 		exit: (code) => exits.push(code),
 	});
 

@@ -43,7 +43,7 @@ for (const { removed, disabledSpare } of [
 		assert.ok(route);
 		const rewired = rewireSoundscaperRoutingEdge(controller.project, graph, route.id, { kind: 'track', id: 'actual-control' }, route.destination);
 		controller.actions.edit.commit({ type: 'mixer-graph/set', expected: graph as unknown as Readonly<Record<string, unknown>>,
-			mixer: { ...rewired.graph, edges: [...rewired.graph.edges, ...(disabledSpare ? [{ ...route, id: 'inactive-spare', enabled: false }] : [])] } as unknown as Readonly<Record<string, unknown>> });
+			mixer: { ...rewired.graph, edges: [...rewired.graph.edges, ...(disabledSpare ? [{ ...route, id: 'inactive-spare', enabled: false }] : [])] } as Readonly<Record<string, unknown>> });
 		controller.actions.timeline.setSelection(0, 0, { trackIds: removed });
 		createAudacityActionRuntime(controller).actions.track.removeSelected();
 		const currentEffect = () => {

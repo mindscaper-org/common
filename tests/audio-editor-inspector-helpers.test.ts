@@ -87,7 +87,7 @@ test('Audacity ports use the controls in their original effect views', () => {
 });
 
 test('preset choices name the presets Audacity ships from the catalog', () => {
-	const listPresets = listAudioEditorEffectPresets as unknown as (
+	const listPresets = listAudioEditorEffectPresets as (
 		state: unknown,
 		effectType: string,
 	) => ReadonlyArray<Readonly<{ id: string; name: string; labelKey?: string; custom?: boolean }>>;

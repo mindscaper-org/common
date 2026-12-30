@@ -30,7 +30,7 @@ export function adaptFramescaperRecordingControllerFactory(
 	listening?: FramescaperCaptureListeningGain,
 ): FramescaperWorkletRecordingControllerFactory | undefined {
 	if (!factory && !listening) return undefined;
-	const createRecorder = factory ?? (createRecordingController as unknown as RecordingControllerFactory);
+	const createRecorder = factory ?? (createRecordingController as RecordingControllerFactory);
 	const adapted: FramescaperWorkletRecordingControllerFactory = async options => {
 		if (!audioContext(options.context)) throw new TypeError('Recording requires an audio context.');
 		if (!mediaStream(options.stream)) throw new TypeError('Recording requires a media stream.');

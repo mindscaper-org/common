@@ -231,7 +231,7 @@ function soundscaperToFramescaper(
 			mixer: clone(source.mixer),
 		},
 		assistanceAssets: clone(source.assistanceAssets),
-	} as never) as unknown as Readonly<Record<string, unknown> & { readonly id: string }>;
+	} as never) as Readonly<Record<string, unknown> & { readonly id: string }>;
 }
 
 function framescaperToSoundscaper(
@@ -245,7 +245,7 @@ function framescaperToSoundscaper(
 		masteringSequences: [],
 		nativePluginStates: [],
 		assistanceAssets: clone(projected.assistanceAssets ?? []),
-	} as never) as unknown as Readonly<Record<string, unknown> & { readonly id: string }>;
+	} as never) as Readonly<Record<string, unknown> & { readonly id: string }>;
 }
 
 /** The maximum safe authenticated Framescaper subset currently available in-repository. */
@@ -255,7 +255,7 @@ function framescaperSoundProjection(source: Record<string, unknown>): Record<str
 		? materializeFramescaperNestedPlaybackFoundationSequence(
 			FRAMESCAPER_SEQUENCE_PROJECT_RUNTIME_PROFILE,
 			source,
-		) as unknown as Record<string, unknown>
+		) as Record<string, unknown>
 		: source;
 	const sources = records(materialized.sources, 'Framescaper sources');
 	const clips = records(materialized.clips, 'Framescaper clips');

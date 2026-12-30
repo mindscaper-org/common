@@ -341,7 +341,7 @@ function createFixture(format: NativeFormat, options: FixtureOptions = {}) {
 		abortError: () => Object.assign(new Error('aborted'), { name: 'AbortError' }),
 		applyMediaChannelMapping(channels: readonly Float32Array[], mapping: unknown) {
 			events.push('mapping');
-			return (applyMediaChannelMapping as unknown as (
+			return (applyMediaChannelMapping as (
 				input: readonly Float32Array[], value: unknown,
 			) => readonly Float32Array[])(channels, mapping);
 		},

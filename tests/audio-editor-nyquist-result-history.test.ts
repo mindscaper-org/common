@@ -26,7 +26,7 @@ function fixture(cancelLabels = false) {
 	const opening = createCurrentAudioEditorProject({
 		id: 'mixed-nyquist', tracks: [createAudioTrack({ id: 'voice', name: 'Voice' })],
 	});
-	let history = createEditorHistory(opening) as unknown as History;
+	let history = createEditorHistory(opening) as History;
 	let evaluation = 0;
 	const commit = (command: Readonly<Record<string, unknown>>) => {
 		history = executeEditorCommand(history, command) as unknown as History;

@@ -83,7 +83,7 @@ test('an admitted machine never subscribes or waits', async () => {
 		setTimeoutImpl: (() => {
 			throw new Error('an admitted machine must not arm a hold timer');
 		}) as unknown as typeof setTimeout,
-		clearTimeoutImpl: (() => {}) as unknown as typeof clearTimeout,
+		clearTimeoutImpl: (() => {}) as typeof clearTimeout,
 	});
 	assert.deepEqual(outcome, { outcome: 'admitted' });
 	assert.equal(port.subscriptions, 0);
@@ -100,8 +100,8 @@ test('a transient hold resumes as soon as the machine returns to mains power', a
 		setTimeoutImpl: ((callback: () => void) => {
 			fired = callback;
 			return 1 as unknown as ReturnType<typeof setTimeout>;
-		}) as unknown as typeof setTimeout,
-		clearTimeoutImpl: (() => {}) as unknown as typeof clearTimeout,
+		}) as typeof setTimeout,
+		clearTimeoutImpl: (() => {}) as typeof clearTimeout,
 	});
 	await Promise.resolve();
 	assert.deepEqual(held, ['on-battery']);
@@ -127,7 +127,7 @@ test('a power change while registering the listener does not miss admission', as
 		port: changingPort,
 		holdBudgetMs: 5_000,
 		setTimeoutImpl: (() => 1 as unknown as ReturnType<typeof setTimeout>) as unknown as typeof setTimeout,
-		clearTimeoutImpl: (() => { cleared += 1; }) as unknown as typeof clearTimeout,
+		clearTimeoutImpl: (() => { cleared += 1; }) as typeof clearTimeout,
 	});
 	await Promise.resolve();
 	assert.equal(cleared, 1);
@@ -150,7 +150,7 @@ test('an immediate power notification during subscription admits and cleans up',
 		port: notifyingPort,
 		holdBudgetMs: 5_000,
 		setTimeoutImpl: (() => 1 as unknown as ReturnType<typeof setTimeout>) as unknown as typeof setTimeout,
-		clearTimeoutImpl: (() => {}) as unknown as typeof clearTimeout,
+		clearTimeoutImpl: (() => {}) as typeof clearTimeout,
 	});
 	assert.deepEqual(await pending, { outcome: 'admitted' });
 	assert.equal(port.unsubscribes, 1);
@@ -165,8 +165,8 @@ test('a sustained hold reports its typed deferral once the budget elapses', asyn
 		setTimeoutImpl: ((callback: () => void) => {
 			fire = callback;
 			return 1 as unknown as ReturnType<typeof setTimeout>;
-		}) as unknown as typeof setTimeout,
-		clearTimeoutImpl: (() => {}) as unknown as typeof clearTimeout,
+		}) as typeof setTimeout,
+		clearTimeoutImpl: (() => {}) as typeof clearTimeout,
 	});
 	await Promise.resolve();
 	fire();
@@ -185,8 +185,8 @@ test('a deferral reports the condition that still holds, not the one it started 
 		setTimeoutImpl: ((callback: () => void) => {
 			fire = callback;
 			return 1 as unknown as ReturnType<typeof setTimeout>;
-		}) as unknown as typeof setTimeout,
-		clearTimeoutImpl: (() => {}) as unknown as typeof clearTimeout,
+		}) as typeof setTimeout,
+		clearTimeoutImpl: (() => {}) as typeof clearTimeout,
 	});
 	await Promise.resolve();
 	port.change({ onBatteryPower: false, thermalState: 'serious' });
@@ -203,7 +203,7 @@ test('cancelling during a hold releases the subscription and reports cancellatio
 		holdBudgetMs: 5_000,
 		signal: controller.signal,
 		setTimeoutImpl: (() => 1 as unknown as ReturnType<typeof setTimeout>) as unknown as typeof setTimeout,
-		clearTimeoutImpl: (() => {}) as unknown as typeof clearTimeout,
+		clearTimeoutImpl: (() => {}) as typeof clearTimeout,
 	});
 	await Promise.resolve();
 	controller.abort();
@@ -238,8 +238,8 @@ test('a host read failure during a hold preserves its previous observation', asy
 		setTimeoutImpl: ((callback: () => void) => {
 			fire = callback;
 			return 1 as unknown as ReturnType<typeof setTimeout>;
-		}) as unknown as typeof setTimeout,
-		clearTimeoutImpl: (() => {}) as unknown as typeof clearTimeout,
+		}) as typeof setTimeout,
+		clearTimeoutImpl: (() => {}) as typeof clearTimeout,
 	});
 	await Promise.resolve();
 	port.observe = () => { throw new Error('powerMonitor read failed'); };

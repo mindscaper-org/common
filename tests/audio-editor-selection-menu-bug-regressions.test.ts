@@ -23,10 +23,10 @@ async function fixture(context: TestContext) {
 test('Select all tracks does not quantize the existing exact time selection', async (context) => {
 	const controller = await fixture(context);
 	controller.actions.timeline.selectAll();
-	const before = controller.getSnapshot().project!.selection as unknown as Selection;
+	const before = controller.getSnapshot().project!.selection as Selection;
 	controller.actions.timeline.setSnap({ enabled: true, unit: 'seconds', mode: 'nearest' });
 	controller.actions.timeline.selectAllTracks();
-	const after = controller.getSnapshot().project!.selection as unknown as Selection;
+	const after = controller.getSnapshot().project!.selection as Selection;
 	assert.equal(after.startFrame, before.startFrame);
 	assert.equal(after.endFrame, before.endFrame);
 });
@@ -36,7 +36,7 @@ test('Track start to end selects real clip endpoints instead of the nearest time
 	controller.actions.timeline.selectAll();
 	controller.actions.timeline.setSnap({ enabled: true, unit: 'seconds', mode: 'nearest' });
 	controller.actions.timeline.selectTrackStartToEnd();
-	const selection = controller.getSnapshot().project!.selection as unknown as Selection;
+	const selection = controller.getSnapshot().project!.selection as Selection;
 	assert.equal(selection.startFrame, 0);
 	assert.equal(selection.endFrame, 38_400);
 });

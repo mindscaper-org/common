@@ -22,7 +22,7 @@ export function planMotionLighting(frame: MotionCompositionFrame, depth: MotionD
 		const feather = motionNumber(state.coneFeather, 'light cone feather', 0, 1);
 		const m = layer.worldMatrix; if (m.some((value) => !Number.isFinite(value))) throw new RangeError('Motion light world transform must be finite.');
 		const length = Math.hypot(m[8], m[9], m[10]); if (state.lightType === 'spot' && (!Number.isFinite(length) || length <= 1e-12)) throw new RangeError('Motion spot light orientation must be finite and nonsingular.');
-		lights.push(Object.freeze({ kind: state.lightType, rgb: Object.freeze(state.color.slice(0, 3).map((value) => value * state.color[3] * intensity)) as unknown as MotionVector3,
+		lights.push(Object.freeze({ kind: state.lightType, rgb: Object.freeze(state.color.slice(0, 3).map((value) => value * state.color[3] * intensity)) as MotionVector3,
 			position: Object.freeze([m[12], m[13], m[14]]) as MotionVector3, direction: Object.freeze(length ? [m[8] / length, m[9] / length, m[10] / length] : [0, 0, 1]) as MotionVector3,
 			outerCone: Math.cos(cone), innerCone: Math.cos(cone * (1 - feather)), castsShadows: state.castsShadows && state.lightType !== 'ambient' }));
 	}

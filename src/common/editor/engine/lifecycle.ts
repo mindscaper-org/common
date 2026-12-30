@@ -170,13 +170,13 @@ interface EngineAudioGlobal {
 
 function hasNativeAudioWarpAcceleration(factory: EngineRealtimeContextFactory | null): boolean {
 	if (!factory) return false;
-	const browser = globalThis as unknown as EngineAudioGlobal;
+	const browser = globalThis as EngineAudioGlobal;
 	const Constructor = browser.AudioBufferSourceNode ?? browser.window?.AudioBufferSourceNode;
 	return Boolean(Constructor?.prototype && 'playbackRate' in Constructor.prototype);
 }
 
 export function getAudioContextConstructor(): EngineRealtimeContextFactory | null {
-	const browser = globalThis as unknown as EngineAudioGlobal;
+	const browser = globalThis as EngineAudioGlobal;
 	return browser.AudioContext || browser.webkitAudioContext
 		|| browser.window?.AudioContext || browser.window?.webkitAudioContext || null;
 }
@@ -254,7 +254,7 @@ async function initializePreferredOutputDevice(
 }
 
 function getOfflineAudioContextConstructor(): EngineOfflineContextFactory | null {
-	const browser = globalThis as unknown as EngineAudioGlobal;
+	const browser = globalThis as EngineAudioGlobal;
 	return browser.OfflineAudioContext || browser.webkitOfflineAudioContext
 		|| browser.window?.OfflineAudioContext || browser.window?.webkitOfflineAudioContext || null;
 }

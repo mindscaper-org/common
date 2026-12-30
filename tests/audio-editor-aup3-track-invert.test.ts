@@ -50,7 +50,7 @@ async function exportAndReopen(project: ReturnType<typeof fixtureProject>, gener
 		const context = { id: 'save', checkCancelled() {}, progress() {} };
 		let portableBytes: Uint8Array | undefined;
 		const fixture = createFixture({
-			getProject: () => project as unknown as NativeProjectDocument,
+			getProject: () => project as NativeProjectDocument,
 			loadStoredSourceChannels: async (_store, source) => {
 				assert.equal(source.id, 'source');
 				return pcm;

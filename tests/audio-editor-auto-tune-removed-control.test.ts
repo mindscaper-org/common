@@ -28,7 +28,7 @@ for (const scope of ['track', 'clip', 'master'] as const) test(`deleting MIDI co
 	const buffer = new AudioBuffer({ numberOfChannels: 1, length: 8192, sampleRate: 48000 });
 	buffer.getChannelData(0).set(createFixtureSamples(8192, (index) => .25 * Math.sin(2 * Math.PI * 440 * index / 48000)));
 	try {
-		engine.loadProject(projectForRuntimeConsumers(project), new Map([['source', buffer as unknown as globalThis.AudioBuffer]]));
+		engine.loadProject(projectForRuntimeConsumers(project), new Map([['source', buffer]]));
 		const rendered = await engine.renderMix({ startFrame: 0, endFrame: 8192, includeTail: false });
 		assert.ok(audioBufferChannels(rendered)[0]!.some(value => Math.abs(value) > .01));
 	} finally { await engine.dispose(); }

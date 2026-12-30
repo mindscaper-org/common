@@ -11,6 +11,6 @@ export function digestMediaContentInWorker(
 	const blob = canonicalMediaContentBlob(input);
 	if (typeof Worker === 'undefined' && !options.workerFactory) return digestMediaContent(blob, { signal: options.signal });
 	return runOneShotWorkerTask<string>({ blob }, options.workerFactory ?? (() => (
-		new Worker(new URL('./media-content-digest-worker-entry.ts', import.meta.url), { type: 'module', name: 'soundscaper-media-digest' }) as unknown as OneShotWorkerPort
+		new Worker(new URL('./media-content-digest-worker-entry.ts', import.meta.url), { type: 'module', name: 'soundscaper-media-digest' }) as OneShotWorkerPort
 	)), options);
 }

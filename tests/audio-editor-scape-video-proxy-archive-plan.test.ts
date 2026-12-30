@@ -86,16 +86,16 @@ test('refuses malformed nested timing asset fields', () => {
 			reference({ timingAsset: value }),
 		])],
 	] as const) for (const field of fields) {
-		const missing = make() as unknown as MutableRecord;
+		const missing = make() as MutableRecord;
 		delete missing[field];
 		assert.throws(() => consume(missing), TypeError);
-		const hidden = make() as unknown as MutableRecord;
+		const hidden = make() as MutableRecord;
 		Object.defineProperty(hidden, field, { value: hidden[field], enumerable: false });
 		assert.throws(() => consume(hidden), TypeError);
 		let gets = 0;
-		const accessor = make() as unknown as MutableRecord;
+		const accessor = make() as MutableRecord;
 		Object.defineProperty(accessor, field, { enumerable: true,
-			get() { gets += 1; return (make() as unknown as MutableRecord)[field]; } });
+			get() { gets += 1; return (make() as MutableRecord)[field]; } });
 		assert.throws(() => consume(accessor), TypeError);
 		assert.equal(gets, 0);
 	}

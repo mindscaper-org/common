@@ -57,7 +57,7 @@ for (const withObject of [false, true]) for (const replaceOriginals of [true, fa
 			{ stripKind: 'track', stripId: result.trackId, sourceChannel: 0, bedChannel: 'L', gain: 1 },
 			{ stripKind: 'track', stripId: result.trackId, sourceChannel: 1, bedChannel: 'R', gain: 1 },
 		]);
-		assert.equal(validateAdmAuthoredRouting(delivery, mixed as unknown as RoutingProject)
+		assert.equal(validateAdmAuthoredRouting(delivery, mixed as RoutingProject)
 			.some(({ code }) => code === 'missing-terminal-strip'), false);
 		if (withObject) assert.deepEqual(delivery.objects?.[0], { ...adm.objects?.[0], stripId: result.trackId, sourceChannel: 2, gain: 1 });
 		controller.actions.edit.undo();
@@ -72,7 +72,7 @@ for (const withObject of [false, true]) for (const replaceOriginals of [true, fa
 		}
 		const individual = controller.project; assert.ok(individual?.metadata.adm);
 		const individualAdm = normalizeAdmProjectMetadata(individual.metadata.adm);
-		assert.equal(validateAdmAuthoredRouting(individualAdm, individual as unknown as RoutingProject)
+		assert.equal(validateAdmAuthoredRouting(individualAdm, individual as RoutingProject)
 			.some(({ code }) => code === 'missing-terminal-strip'), false);
 		controller.actions.edit.undo();
 		assert.deepEqual({ ...controller.project, revision: before?.revision, updatedAt: before?.updatedAt }, before);

@@ -24,7 +24,7 @@ for (const scenario of [
 			clips: [createAudioClip({ id: 'clip', sourceId: 'source', timelineStartFrame: scenario.timelineStartFrame,
 				sourceStartFrame: scenario.sourceStartFrame, sourceDurationFrames: 19_200, durationFrames: 38_400 })],
 			tracks: [createAudioTrack({ id: 'track', clipIds: ['clip'] })] });
-		const project = persisted as unknown as NyquistHostProject;
+		const project = persisted as NyquistHostProject;
 		const generation = new EditorProjectGeneration(); generation.activate(project.id);
 		const target: EffectTarget = { track: { ...project.tracks[0]!, id: 'source-editor:source' },
 			sourceId: 'source', sourceTrackId: 'track', sourceClipId: 'clip', sourceSampleRate: sourceRate,

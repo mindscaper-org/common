@@ -17,5 +17,5 @@ export function generateAudioEditorSignalInWorker(
 function defaultWorkerFactory(): OneShotWorkerPort {
 	return new Worker(new URL('./signal-generator-worker-entry.ts', import.meta.url), {
 		type: 'module', name: 'soundscaper-generator',
-	}) as unknown as OneShotWorkerPort;
+	}) as OneShotWorkerPort;
 }

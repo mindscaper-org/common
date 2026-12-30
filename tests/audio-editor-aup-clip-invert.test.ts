@@ -130,14 +130,14 @@ async function saveAndReadNative(project: Awaited<ReturnType<typeof stockClipRac
 				});
 			},
 		});
-		workerClient = createAup4Client({ worker: worker as unknown as Worker });
+		workerClient = createAup4Client({ worker: worker as Worker });
 		const client = workerClient;
 		const userVersion = editableFades ? AUP4_41_USER_VERSION : AUP4_USER_VERSION;
 		const validate = generation === 'aup3' ? prepareAup3PortableExport
 			: (db: typeof database) => prepareAup4PortableExport(db, { userVersion });
 		let portableBytes: Uint8Array | undefined;
 		const fixture = createFixture({
-			getProject: () => project as unknown as NativeProjectDocument,
+			getProject: () => project as NativeProjectDocument,
 			store: store ?? { ...createFixture().runtime.store, estimateStorage: async () => ({ usage: 0, quota: 64 * 1024 * 1024 }) },
 			loadStoredSourceChannels: async (_store, source) => {
 				assert.equal(source.id, 'shared-audio');

@@ -188,7 +188,7 @@ test('a live effect failure during an offline render rejects instead of exportin
 	}
 	const project = createRackProject({
 		tracks: [{ id: 'track-1', effects: [noiseReduction('denoise')] }],
-	}) as unknown as EngineProject;
+	}) as EngineProject;
 	const engine = createAudioEditorEngine({
 		audioContextFactory: (() => new MockAudioContext()) as never,
 		offlineAudioContextFactory: ((options: never) => new FailingLiveEffectOfflineContext(options)) as never,

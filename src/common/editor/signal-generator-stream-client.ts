@@ -93,5 +93,5 @@ export async function generateAudioEditorSignalStream(
 }
 
 function defaultWorkerFactory(): OneShotWorkerPort {
-	return new Worker(new URL('./signal-generator-stream-entry.ts', import.meta.url), { type: 'module', name: 'soundscaper-generator-stream' }) as unknown as OneShotWorkerPort;
+	return new Worker(new URL('./signal-generator-stream-entry.ts', import.meta.url), { type: 'module', name: 'soundscaper-generator-stream' }) as OneShotWorkerPort;
 }

@@ -155,7 +155,7 @@ test('both roles ask the protocol for an import-sized acknowledgement budget', a
 			asked.push(options.timeoutMilliseconds);
 			return { sessionId: 's', protocolVersion: PROJECT_TRANSFER_PROTOCOL_VERSION, entryCount: 0, storedCount: 0, failedCount: 0, entries: [] };
 		},
-	} as unknown as Session.TransferRuntime;
+	} as Session.TransferRuntime;
 	const channel = { port: silentPort(), targetOrigin: FRAMESCAPER, allowedOrigins: [SOUNDSCAPER, FRAMESCAPER] };
 	await sendTransferArchives({ runtime: spy, collection, ...channel });
 	await receiveTransferArchives({ runtime: spy, store, sessionId: 'session-timeout', ...channel });

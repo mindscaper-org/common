@@ -105,7 +105,7 @@ function projectChangedError(): DOMException {
 }
 
 export function persistNativePluginStateThroughMain(bridge: SoundscaperNativePluginHostBridgeV1, instanceId: string, generation: number, state: Readonly<Record<string, unknown>>) {
-	return (bridge.persistNativePluginState as unknown as (value: Readonly<Record<string, unknown>>) => ReturnType<SoundscaperNativePluginHostBridgeV1['persistNativePluginState']>)({ instanceId, generation, ...state });
+	return (bridge.persistNativePluginState as (value: Readonly<Record<string, unknown>>) => ReturnType<SoundscaperNativePluginHostBridgeV1['persistNativePluginState']>)({ instanceId, generation, ...state });
 }
 
 export function withNativePluginTransportLatency(instance: NativePluginInstanceProjectionV1): NativePluginInstanceProjectionV1 {

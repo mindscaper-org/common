@@ -224,7 +224,7 @@ test('the spawned inference process is dropped to background priority as soon as
 
 test('an Electron child without a pid is admitted until its spawn event publishes one', async () => {
 	const child = new FakeChild();
-	(child as unknown as { pid: number | undefined }).pid = undefined;
+	(child as { pid: number | undefined }).pid = undefined;
 	const priorities: number[] = [];
 	const rssPids: number[] = [];
 	const spawns = createAssistanceRuntimeFamilyElectronSpawns({
@@ -236,7 +236,7 @@ test('an Electron child without a pid is admitted until its spawn event publishe
 	});
 	const spawning = spawns['onnxruntime-node'](descriptor());
 	assert.deepEqual(priorities, []);
-	(child as unknown as { pid: number | undefined }).pid = 456;
+	(child as { pid: number | undefined }).pid = 456;
 	child.emit('spawn');
 	assert.deepEqual(priorities, [456]);
 	child.emit('message', {

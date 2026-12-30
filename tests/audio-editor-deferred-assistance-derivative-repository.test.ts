@@ -61,7 +61,7 @@ test('assistance derivative storage loads only on first use and reuses one repos
 		VALUES,
 		async () => {
 			loads += 1;
-			return Repository as unknown as AssistanceDerivativeRepositoryConstructor;
+			return Repository as AssistanceDerivativeRepositoryConstructor;
 		},
 	);
 
@@ -94,7 +94,7 @@ test('assistance derivative storage retries a failed implementation load', async
 		async () => {
 			loads += 1;
 			if (loads === 1) throw new Error('load witness');
-			return Repository as unknown as AssistanceDerivativeRepositoryConstructor;
+			return Repository as AssistanceDerivativeRepositoryConstructor;
 		},
 	);
 

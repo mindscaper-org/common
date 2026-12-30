@@ -53,7 +53,7 @@ test('selects ordered active media after one exact folder and timing projection'
 });
 
 test('orders clips and first-use sources by visible runtime track encounter rather than global arrays', () => {
-	const project = structuredClone(folderFixture()) as unknown as Record<string, unknown>;
+	const project = structuredClone(folderFixture()) as Record<string, unknown>;
 	const sources = project.sources as Record<string, unknown>[];
 	const clips = project.clips as Record<string, unknown>[];
 	const tracks = project.tracks as Record<string, unknown>[];
@@ -75,7 +75,7 @@ test('orders clips and first-use sources by visible runtime track encounter rath
 });
 
 test('ignores product visual clips carried by video tracks', () => {
-	const project = folderFixture() as unknown as Record<string, unknown>;
+	const project = folderFixture() as Record<string, unknown>;
 	const clips = project.clips as Record<string, unknown>[];
 	const sources = project.sources as Record<string, unknown>[];
 	const visibleTrack = (project.tracks as Record<string, unknown>[])
@@ -151,7 +151,7 @@ test('rejects missing, wrong-kind, duplicate, and multiply-linked graph identiti
 			(project.tracks as Record<string, unknown>[])[1]!.clipIds = ['visible-clip'];
 		}, /more than one video track/iu],
 	] as const) {
-		const project = folderFixture() as unknown as Record<string, unknown>;
+		const project = folderFixture() as Record<string, unknown>;
 		mutate(project);
 		assert.throws(() => createVideoKeyframeExportInventory({
 			project, startFrame: 0, endFrame: 48_000,
@@ -272,8 +272,8 @@ function nestedBaselineProject() {
 			{ id: 'b', sequenceId: 'main', sourceSequenceId: 'leaf', sequenceStartFrame: 10, sequenceFrameCount: 10, sourceInFrame: 0, sourceFrameCount: 10 },
 		],
 	});
-	(project.clips[0] as unknown as Record<string, unknown>).videoKeyframes = opacityKeyframes(10);
-	(project as unknown as Record<string, unknown>).featureRequirements =
+	(project.clips[0] as Record<string, unknown>).videoKeyframes = opacityKeyframes(10);
+	(project as Record<string, unknown>).featureRequirements =
 		reconcileFramescaperProjectFeatureRequirementsRetime(FRAMESCAPER_RETIME_PROJECT_MODEL_PROFILE, project);
 	return project;
 }

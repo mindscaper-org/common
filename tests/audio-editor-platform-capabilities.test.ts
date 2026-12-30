@@ -77,7 +77,7 @@ test('platform capabilities rely on runtime evidence and never a user-agent clai
 		navigator: {
 			userAgent: 'Mozilla/5.0 Chrome/999 Electron/999 Safari/999',
 		},
-	} as unknown as PlatformCapabilityScope;
+	} as PlatformCapabilityScope;
 	const snapshot = createPlatformCapabilitiesSnapshot({ scope });
 
 	assert.equal(snapshot.runtime, 'web');

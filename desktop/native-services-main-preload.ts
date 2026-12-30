@@ -459,7 +459,7 @@ function publicationResult(value: unknown): FramescaperNativePublicationResult {
 		|| typeof result.sha256 !== 'string' || !/^[a-f0-9]{64}$/u.test(result.sha256)) {
 		throw new TypeError('Framescaper publication returned invalid output identity.');
 	}
-	return Object.freeze(result as unknown as FramescaperNativePublicationResult);
+	return Object.freeze(result as FramescaperNativePublicationResult);
 }
 
 function checkpointResult(value: unknown): NativeImageSequenceCheckpointResultV1 {
@@ -472,7 +472,7 @@ function checkpointResult(value: unknown): NativeImageSequenceCheckpointResultV1
 		|| typeof result.complete !== 'boolean') {
 		throw new TypeError('Framescaper checkpoint returned invalid progress.');
 	}
-	return Object.freeze(result as unknown as NativeImageSequenceCheckpointResultV1);
+	return Object.freeze(result as NativeImageSequenceCheckpointResultV1);
 }
 
 function externalDisplayProjection(value: unknown): FramescaperNativeExternalDisplayProjection {
@@ -492,7 +492,7 @@ function externalDisplayProjection(value: unknown): FramescaperNativeExternalDis
 			|| typeof row.colorManaged !== 'boolean') {
 			throw new TypeError('Framescaper returned an invalid external display.');
 		}
-		return Object.freeze(row as unknown as FramescaperNativeExternalDisplayProjection['displays'][number]);
+		return Object.freeze(row as FramescaperNativeExternalDisplayProjection['displays'][number]);
 	});
 	if (result.activeDisplayId !== null
 		&& (typeof result.activeDisplayId !== 'string'

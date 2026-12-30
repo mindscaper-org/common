@@ -24,7 +24,7 @@ test('NP028: read-only folder inspection is local, respects busy ownership and r
 	const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const oldReact = globals.React, oldAct = globals.IS_REACT_ACT_ENVIRONMENT; globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;
 	context.after(async () => { await act(async () => root.unmount()); dom.restore(); globals.React = oldReact; globals.IS_REACT_ACT_ENVIRONMENT = oldAct; });
-	const Component = TrackListView as unknown as React.ComponentType<Record<string, unknown>>;
+	const Component = TrackListView as React.ComponentType<Record<string, unknown>>;
 	const render = async (readOnly = true, importing = false) => { await act(async () => root.render(<Component project={project} controller={controller}
 		snapshot={{ project, readOnly, importing, trackFolders: createDocumentTrackFolderSnapshot(project), preferences: {} }}
 		locale="en" copy={ENGLISH_COPY} run={(operation: () => unknown) => operation()} visualTrackHeight={() => 80}

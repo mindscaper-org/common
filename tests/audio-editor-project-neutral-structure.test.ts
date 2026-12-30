@@ -95,15 +95,15 @@ test('ordinary Bin clips pass through without copies or a second restoration arr
 
 test('neutral leaf validators retain strict current-document failures', () => {
 	const project = createProjectStructureFoundation(structureOptions(), createProjectFoundation);
-	const unlocked = structuredClone(project) as unknown as Record<string, unknown>;
+	const unlocked = structuredClone(project) as Record<string, unknown>;
 	(unlocked.tracks as Record<string, unknown>[])[0] = {
 		...(unlocked.tracks as Record<string, unknown>[])[0],
 		locked: 'no',
 	};
 	assert.throws(() => validateProjectTrackLocks(unlocked as never), /locked must be boolean/iu);
 
-	validateProjectAudioWarpRuntimeAuthority(project as unknown as Record<string, unknown>);
-	const malformed = structuredClone(project) as unknown as Record<string, unknown>;
+	validateProjectAudioWarpRuntimeAuthority(project as Record<string, unknown>);
+	const malformed = structuredClone(project) as Record<string, unknown>;
 	(malformed.clips as Record<string, unknown>[]).push({
 		kind: 'audio',
 		warpMap: { feature: 'audio-warp', points: [] },

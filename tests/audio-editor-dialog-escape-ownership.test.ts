@@ -6,7 +6,7 @@ import test from 'node:test';
 import { retainAudioEditorDialogEscapeOwner } from '../src/common/editor/ui/dialog-escape-ownership.ts';
 
 test('one Escape dismisses only the newest eligible dialog owner', () => {
-	const document = new EventTarget() as unknown as Document;
+	const document = new EventTarget() as Document;
 	const dismissed: string[] = [];
 	const releaseBottom = retainAudioEditorDialogEscapeOwner(document, () => dismissed.push('bottom'));
 	const releaseTop = retainAudioEditorDialogEscapeOwner(document, () => dismissed.push('top'));
@@ -27,7 +27,7 @@ test('one Escape dismisses only the newest eligible dialog owner', () => {
 });
 
 test('ownership removal is idempotent and does not depend on release order', () => {
-	const document = new EventTarget() as unknown as Document;
+	const document = new EventTarget() as Document;
 	const dismissed: string[] = [];
 	const releaseBottom = retainAudioEditorDialogEscapeOwner(document, () => dismissed.push('bottom'));
 	const releaseMiddle = retainAudioEditorDialogEscapeOwner(document, () => dismissed.push('middle'));
@@ -45,7 +45,7 @@ test('ownership removal is idempotent and does not depend on release order', () 
 });
 
 test('an inner overlay can claim Escape before the dialog registry', () => {
-	const document = new EventTarget() as unknown as Document;
+	const document = new EventTarget() as Document;
 	let dismissals = 0;
 	const release = retainAudioEditorDialogEscapeOwner(document, () => {
 		dismissals += 1;

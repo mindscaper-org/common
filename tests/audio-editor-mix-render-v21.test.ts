@@ -26,7 +26,7 @@ const NOW = '2026-08-14T12:00:00.000Z';
 
 test('V21 mix snapshots retain exact graph authority and never create legacy routes or envelopes', () => {
 	const project = fixture();
-	const tracks = project.tracks.filter(({ type }) => type === 'audio') as unknown as readonly ControllerTrack[];
+	const tracks = project.tracks.filter(({ type }) => type === 'audio') as readonly ControllerTrack[];
 	const snapshot = createMixRenderSnapshot(project as unknown as ControllerProject, tracks);
 	const mixer = snapshot.mixer as unknown as typeof project.mixer;
 	assert.equal(snapshot.schemaVersion, 1);
@@ -90,7 +90,7 @@ test('V21 combined mix retains Auto Duck controls only for relevant group and se
 	for (const host of ['master', 'group', 'send', 'cue'] as const) {
 		const project = hostedAutoDuckFixture(host);
 		const targets = project.tracks
-			.filter(({ id }) => id === 'voice' || id === 'fx') as unknown as readonly ControllerTrack[];
+			.filter(({ id }) => id === 'voice' || id === 'fx') as readonly ControllerTrack[];
 		const snapshot = createMixRenderSnapshot(project as unknown as ControllerProject, targets);
 		const expected = host === 'group' || host === 'send';
 		assert.equal(snapshot.tracks.some(({ id }) => id === 'music'), expected, host);
@@ -102,7 +102,7 @@ test('V21 combined mix retains Auto Duck controls only for relevant group and se
 
 test('V21 mix snapshots reconcile owned requirements after pruning master-only automation', () => {
 	for (const project of [singleTrackMasterAutomationFixture(), fixture(false)]) {
-		const targets = project.tracks.filter(({ type }) => type === 'audio') as unknown as readonly ControllerTrack[];
+		const targets = project.tracks.filter(({ type }) => type === 'audio') as readonly ControllerTrack[];
 		const snapshot = createMixRenderSnapshot(project as unknown as ControllerProject, targets);
 		assert.deepEqual(
 			(snapshot as unknown as { automationLanes: readonly unknown[] }).automationLanes,
@@ -123,7 +123,7 @@ test('a V21 mix snapshot of a foldered project is one the engine will load', asy
 	assert.deepEqual(snapshot.tracks.map(({ id }) => id), ['voice']);
 	// The folder muted its children; the mix of that track is still rendered,
 	// exactly as an unfoldered muted track's mix is.
-	assert.equal((snapshot.tracks[0] as unknown as Record<string, unknown>).mute, false);
+	assert.equal((snapshot.tracks[0] as Record<string, unknown>).mute, false);
 
 	const engine = createAudioEditorEngine({ audioContextFactory: null, offlineAudioContextFactory: null });
 	try {

@@ -70,7 +70,7 @@ test('activating the current playlist does not add a revision or an undo entry',
 
 test('stored playlists preserve persisted musical timing without runtime sample caches', () => {
 	const original = fixture();
-	const musical = structuredClone(original) as unknown as Record<string, unknown>;
+	const musical = structuredClone(original) as Record<string, unknown>;
 	const clip = (musical.clips as Record<string, unknown>[])[0]!;
 	Object.assign(clip, { anchor: 'musical', musicalStartBeat: { num: 4, den: 1 }, musicalExtent: 'fixedSamples' });
 	delete clip.timelineStartFrame;

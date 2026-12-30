@@ -40,7 +40,7 @@ for (const operation of ['split', 'merge'] as const) for (const objects of [fals
 		}
 		controller.actions.metadata.update({ adm });
 		const before = controller.getSnapshot();
-		const original = before.project as unknown as SoundscaperProject;
+		const original = before.project as SoundscaperProject;
 		assert.deepEqual(validateAdmAuthoredRouting(original.metadata.adm, original as unknown as RoutingProject), []);
 		let expectedRightId = trackId;
 		if (operation === 'split') {
@@ -49,7 +49,7 @@ for (const operation of ['split', 'merge'] as const) for (const objects of [fals
 			expectedRightId = split.rightTrackId;
 		} else await controller.actions.track.makeStereo(trackId, rightId);
 		const after = controller.getSnapshot();
-		const changed = after.project as unknown as SoundscaperProject;
+		const changed = after.project as SoundscaperProject;
 		assert.ok(changed.metadata.adm?.mode === 'authored');
 		const expectedChannel = operation === 'split' ? 0 : 1;
 		assert.deepEqual(changed.metadata.adm.bed.assignments, adm.bed.assignments.map(assignment =>
@@ -86,7 +86,7 @@ test('a deliberately unassigned stereo channel stays an authored draft after Spl
 	controller.actions.metadata.update({ adm });
 	const split = await controller.actions.track.splitStereoLR(trackId);
 	assert.ok(split);
-	const changed = controller.getSnapshot().project as unknown as SoundscaperProject;
+	const changed = controller.getSnapshot().project as SoundscaperProject;
 	assert.deepEqual(changed.metadata.adm, adm);
 	assert.deepEqual(validateAdmAuthoredRouting(changed.metadata.adm, changed as unknown as RoutingProject)
 		.map(issue => issue.code), ['missing-terminal-strip', 'missing-bed-channel']);

@@ -97,7 +97,7 @@ test('a shorter replacement unlinks the linked material it ripples past', () => 
 test('a range replacement on an unlinked track leaves the A/V links alone', () => {
 	const project = linkedProject();
 	const command = prepareRangeReplacementCommand(
-		projectForCommand(project as unknown as Record<string, unknown>),
+		projectForCommand(project as Record<string, unknown>),
 		{ trackId: 'extra-track', startFrame: 0, endFrame: 1_000, source: replacementSource(1_000) },
 	);
 	const edited = applyEditorCommand(project, command as AudioEditorCommand, { now: NOW });
@@ -140,7 +140,7 @@ function replaceRange(
 	frameCount: number,
 ) {
 	const command = prepareRangeReplacementCommand(
-		projectForCommand(project as unknown as Record<string, unknown>),
+		projectForCommand(project as Record<string, unknown>),
 		{ trackId: 'audio-track', startFrame, endFrame, source: replacementSource(frameCount) },
 	);
 	return applyEditorCommand(project, command as AudioEditorCommand, { now: NOW });
@@ -148,7 +148,7 @@ function replaceRange(
 
 function punch(project: ReturnType<typeof linkedProject>, startFrame: number, endFrame: number) {
 	const command = preparePunchCommand(
-		projectForCommand(project as unknown as Record<string, unknown>),
+		projectForCommand(project as Record<string, unknown>),
 		{
 			trackId: 'audio-track',
 			startFrame,

@@ -21,7 +21,7 @@ for (const solo of [false, true]) for (const defeated of [false, true]) for (con
 		const buffer = new AudioBuffer({ numberOfChannels: 1, length: 4800, sampleRate: 48000 });
 		buffer.getChannelData(0).fill(.25);
 		const engine = native.createEngine();
-		engine.loadProject(projectForRuntimeConsumers(project), new Map([[project.sources[0]!.id, buffer as unknown as globalThis.AudioBuffer]]));
+		engine.loadProject(projectForRuntimeConsumers(project), new Map([[project.sources[0]!.id, buffer]]));
 		const output = audioBufferChannels(await engine.renderMix({ startFrame: 0, endFrame: 4800, includeTail: false }));
 		await engine.dispose();
 		const audible = output.some(channel => channel.some(value => Math.abs(value) > .01));

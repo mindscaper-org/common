@@ -50,7 +50,7 @@ export async function publishLocalAssistanceAudioSource(
 	const frameCount = Number(source.frameCount);
 	const channelCount = output.review.channelCount;
 	const resampler = sampleRate === output.review.sampleRate ? null
-		: createStreamingWindowedSincResampler(output.review.sampleRate, sampleRate, channelCount) as unknown as Readonly<{
+		: createStreamingWindowedSincResampler(output.review.sampleRate, sampleRate, channelCount) as Readonly<{
 				push(channels: Float32Array[]): Float32Array[];
 				finish(outputFrames: number): Float32Array[];
 			}>;
@@ -67,7 +67,7 @@ export async function publishLocalAssistanceAudioSource(
 				pcmIdentity.update(channels);
 				await writer!.write(channels);
 			},
-		}) as unknown as Readonly<{
+		}) as Readonly<{
 			write(channels: readonly Float32Array[]): Promise<void>;
 			finalize(): Promise<Readonly<{ frameCount: number }>>;
 		}>;

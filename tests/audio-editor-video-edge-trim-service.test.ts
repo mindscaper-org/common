@@ -139,7 +139,7 @@ test('one service commit persists canonical linked V15 geometry in one undoable 
 	const service = createVideoEdgeTrimService({
 		lifetime: { assertActive: () => undefined },
 		getProject: () => projectForCommand(
-			history.present as unknown as Record<string, unknown>,
+			history.present as Record<string, unknown>,
 		),
 		editingBlocked: () => false,
 		commit: (command) => {
@@ -273,7 +273,7 @@ function lockedProjection(
 			...track,
 			locked: lockedTrackIds.has(track.id),
 		})),
-	} as unknown as Record<string, unknown>);
+	} as Record<string, unknown>);
 }
 
 function trimRequest(

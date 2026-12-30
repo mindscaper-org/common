@@ -253,7 +253,7 @@ test('resolver refuses hostile metadata, duplicate IDs, and entry identity misma
 		(source: Record<string, unknown>) => { source.identity = 'not-a-digest'; },
 	] as const) {
 		const harness = runtimeHarness();
-		const candidate = sourceAsset() as unknown as Record<string, unknown>;
+		const candidate = sourceAsset();
 		mutate(candidate);
 		assert.throws(
 			() => createVideoKeyframeOfflineHtmlVideoSourceResolver(options(harness, [candidate])),
@@ -394,7 +394,7 @@ function runtimeHarness(options: Readonly<{
 			if (revokeAttempts.length <= (options.revokeFailures ?? 0)) throw new Error('revoke once');
 			revoked.push(value);
 		},
-	} as unknown as Pick<typeof URL, 'createObjectURL' | 'revokeObjectURL'>;
+	} as Pick<typeof URL, 'createObjectURL' | 'revokeObjectURL'>;
 	const createSeekPort: NonNullable<VideoKeyframeOfflineHtmlVideoSourceResolverOptions['createSeekPort']> = (
 		_video, portOptions,
 	): VideoRetimePreviewMediaPort => Object.freeze({

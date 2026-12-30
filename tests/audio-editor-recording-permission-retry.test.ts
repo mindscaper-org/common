@@ -25,7 +25,7 @@ for (const [source, retain] of [['default', false], ['usb', false], ['display', 
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', projectRuntime: runtime,
 		sessionController: runtime.createSessionController(), store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name }),
 		engine: createRecordingEngine() as unknown as Options['engine'], ffmpeg: createFfmpegStub() as unknown as Options['ffmpeg'],
-		recordingCapturePool: pool as unknown as Options['recordingCapturePool'], recordingControllerFactory: createRecordingControllerFactory(created),
+		recordingCapturePool: pool as Options['recordingCapturePool'], recordingControllerFactory: createRecordingControllerFactory(created),
 		mediaDevices: { async getUserMedia() { return newStream; }, async getDisplayMedia() { return newStream; }, async enumerateDevices() {
 			return [{ kind: 'audioinput', deviceId: 'default', label: 'Default microphone' }, { kind: 'audioinput', deviceId: 'usb', label: 'USB microphone' }];
 		} } as unknown as Options['mediaDevices'],

@@ -90,7 +90,7 @@ export function createDocumentMasteringSequenceSnapshot(
 	const document = project as unknown as RuntimeTimelineAnnotationProject;
 	const regions = masteringSequenceRegionViews(document);
 	const byId = new Map(regions.map((region) => [region.id, region]));
-	const sequences = (project.masteringSequences as unknown as readonly MasteringSequenceV23[])
+	const sequences = (project.masteringSequences as readonly MasteringSequenceV23[])
 		.map((sequence) => snapshotSequence(sequence, byId));
 	return Object.freeze({
 		sequences: Object.freeze(sequences),

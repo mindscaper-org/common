@@ -25,7 +25,7 @@ export function defineDomainCommandHandlerRegistry<
 	}
 	const expected = new Set<string>(commandTypes);
 	const actual = Object.keys(handlers);
-	const candidates = handlers as unknown as Partial<Record<AudioEditorCommandType, unknown>>;
+	const candidates = handlers as Partial<Record<AudioEditorCommandType, unknown>>;
 	const missing = commandTypes.filter((type) => typeof candidates[type] !== 'function');
 	const unexpected = actual.filter((type) => !expected.has(type));
 	if (missing.length || unexpected.length) {

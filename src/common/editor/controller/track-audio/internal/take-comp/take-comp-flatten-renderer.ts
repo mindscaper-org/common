@@ -148,5 +148,5 @@ function requireTake(
 }
 
 function commandObject(value: object): CommandObject {
-	return value as unknown as CommandObject;
+	return value as CommandObject;
 }

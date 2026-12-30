@@ -57,7 +57,7 @@ for (const outcome of ['replace', 'failure', 'stale'] as const) {
 		globalThis.fetch = () => ++requests === 2 ? pending.promise : Promise.resolve(page());
 		globalThis.Audio = class extends PreviewAudio {
 			constructor(source?: string) { super(source); audio.push(this); }
-		} as unknown as typeof Audio;
+		} as typeof Audio;
 		const { createRoot } = await import('react-dom/client');
 		const root = createRoot(dom.container as unknown as Element);
 		const token = { projectId: 'project-a', generation: 1 };

@@ -67,7 +67,7 @@ test('a foldered, annotated, automated document survives every path that reads i
 	try {
 		const mix = createMixRenderSnapshot(
 			project as unknown as ControllerProject,
-			[trackOf(project, 'voice') as unknown as ControllerTrack],
+			[trackOf(project, 'voice') as ControllerTrack],
 		);
 		assert.doesNotThrow(() => { engine.loadProject(mix, new Map()); });
 		const isolated = createIsolatedTrackRenderProjectV21(project as never, {
@@ -153,7 +153,7 @@ function preparedRipple(
 		rippleMode: 'track',
 	});
 	if (command.type !== 'range/ripple-delete') throw new TypeError('Expected a ripple-delete command.');
-	return command as unknown as Extract<AudioEditorCommand, { readonly type: 'range/ripple-delete' }>;
+	return command;
 }
 
 function trackOf(project: unknown, id: string): Record<string, unknown> | undefined {

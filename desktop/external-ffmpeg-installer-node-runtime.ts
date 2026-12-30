@@ -199,7 +199,7 @@ function defaultSpawn(
 			stdio: ['ignore', 'pipe', 'pipe'],
 			windowsHide: true,
 			detached: shouldDetachProcessTree(),
-	}) as unknown as ExternalFfmpegInstallerChildProcess;
+	}) as ExternalFfmpegInstallerChildProcess;
 }
 
 function spawnOptions(

@@ -27,7 +27,7 @@ export function compileMotionProperty(value: unknown): (position: Rational) => M
 			const result = curve == null ? channel : evaluateCurve(curve, position);
 			return property.kind === 'color' ? clampNumber(result, 0, 1) : result;
 		});
-		return Object.freeze(channels) as unknown as MotionVector2 | MotionVector3 | MotionColor;
+		return Object.freeze(channels) as MotionVector2 | MotionVector3 | MotionColor;
 	};
 }
 

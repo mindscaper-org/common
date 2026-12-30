@@ -12,7 +12,7 @@ import { WORKSPACE_DISCOVERABLE_PANEL_IDS, workspacePanelLabel } from '../src/co
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 
-(globalThis as unknown as { React: unknown }).React = React;
+(globalThis as { React: unknown }).React = React;
 
 test('meter and clock panels remain hidden until selected through a menu', () => {
 	const preferences = createAudioEditorPreferencesV1();

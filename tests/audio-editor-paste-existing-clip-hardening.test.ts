@@ -134,7 +134,7 @@ test('selected silence keeps the complete overlap and insert span', async () => 
 	)));
 	for (const mode of ['overlap', 'insert-track'] as const) {
 		const document = currentProject(mode === 'overlap' ? 15 : 20, mode === 'overlap' ? 3 : 2);
-		const projected = projectForCommand(document as unknown as Record<string, unknown>) as unknown as ControllerProject;
+		const projected = projectForCommand(document as Record<string, unknown>) as unknown as ControllerProject;
 		let sequence = 0;
 		const command = preparePasteCommand(selected, {
 			atFrame: 12, mode, pasteAsNewClip: false, project: projected, trackMap: { copied: 'track' },
@@ -186,7 +186,7 @@ test('paste into an existing clip preserves racks on both sides of the paste', a
 		const hasCopiedRack = owner === 'clipboard';
 		const document = currentProject(20, 2, hasCopiedRack ? [] : [effect]);
 		const command = paste(clipboard({ effects: hasCopiedRack ? [effect] : [] }));
-		const projected = projectForCommand(document as unknown as Record<string, unknown>) as unknown as ControllerProject;
+		const projected = projectForCommand(document as Record<string, unknown>) as unknown as ControllerProject;
 		const fixture = request(command, projected);
 		await commitPasteIntoExistingClipCommand(fixture.input);
 		const result = applyEditorCommand(document, fixture.commits[0]!, { now: NOW });
@@ -211,7 +211,7 @@ test('ambiguous and overlapping destination geometry refuses both join modes', a
 test('current-schema sequence maps retain only remaining track and annotation owners', async () => {
 	for (const withAnnotation of [false, true]) {
 		const document = currentProject();
-		const projected = projectForCommand(document as unknown as Record<string, unknown>) as unknown as ControllerProject;
+		const projected = projectForCommand(document as Record<string, unknown>) as unknown as ControllerProject;
 		const base = clipboard();
 		const descriptor: AudioEditorClipboard = {
 			...base, schemaVersion: 4,

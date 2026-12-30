@@ -284,5 +284,5 @@ function staleBaseScope(session: MainSession, projectSha256: string): Record<str
 		if (!bundle) return null;
 		return { ...bundle, project: { ...bundle.project, projectRevision: 1, sha256: projectSha256 } };
 	};
-	return scope as unknown as Record<string, unknown>;
+	return scope as Record<string, unknown>;
 }

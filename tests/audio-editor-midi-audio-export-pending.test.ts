@@ -39,7 +39,7 @@ for (const cancel of [false, true]) test(cancel
 		sessionController: session, engineFactory: ((options: Record<string, unknown>) => {
 			const engine = createMemoryRenderEngine(options);
 			return { ...engine, loadProject(project: unknown) { snapshots.push(project); engine.loadProject(project); } };
-		}) as unknown as Options['engineFactory'], store: store as unknown as Options['store'],
+		}) as unknown as Options['engineFactory'], store: store as Options['store'],
 		engine: createMemoryEngine() as unknown as Options['engine'],
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
 	t.after(async () => { release.resolve(); await controller.dispose(); });

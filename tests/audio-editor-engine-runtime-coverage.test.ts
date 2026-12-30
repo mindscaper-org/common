@@ -227,7 +227,7 @@ test('offline time-stretched chunks use one phase-continuous resample', async ()
 	assert.equal(context.sources.length, 1);
 	const resampler = createStreamingWindowedSincResampler(11.375, 7, 1, {
 		initialInputPosition: 1.625,
-	}) as unknown as {
+	}) as {
 		push(channels: Float32Array[]): Float32Array[];
 		finish(frames: number): Float32Array[];
 	};

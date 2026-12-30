@@ -36,7 +36,7 @@ const PROFILE = FRAMESCAPER_FINISHING_PROJECT_RUNTIME_PROFILE;
 test('preview and export share exact dissolve weights and a zero-omission visual ledger', () => {
 	const transitionProject = createFramescaperProjectFinishing(PROFILE, transitionProjectOptions());
 	const transitionPlan = createFramescaperProjectUnifiedExactRenderPlanFinishing(PROFILE, transitionProject, {
-		...renderAuthority(transitionProject as unknown as Readonly<Record<string, unknown>>, 16),
+		...renderAuthority(transitionProject as Readonly<Record<string, unknown>>, 16),
 		visualFreshnessByModelId: new Map(),
 	});
 	const previewTransition = createUnifiedExactRenderVisualPreviewConsumerV13(transitionPlan)
@@ -68,7 +68,7 @@ test('preview and export share exact dissolve weights and a zero-omission visual
 		},
 	});
 	const visualPlan = createFramescaperProjectUnifiedExactRenderPlanFinishing(PROFILE, visualProject, {
-		...renderAuthority(visualProject as unknown as Readonly<Record<string, unknown>>, 30),
+		...renderAuthority(visualProject as Readonly<Record<string, unknown>>, 30),
 		visualFreshnessByModelId: visualFreshness(
 			framescaperProjectVisualFoundationFinishing(PROFILE, visualProject),
 		),
@@ -92,7 +92,7 @@ test('visual execution honors exact track visibility and fresh video freeze auth
 	(hiddenOptions.tracks as Record<string, unknown>[])[0]!.hidden = true;
 	const hiddenProject = createFramescaperProjectFinishing(PROFILE, hiddenOptions);
 	const hiddenPlan = createFramescaperProjectUnifiedExactRenderPlanFinishing(PROFILE, hiddenProject, {
-		...renderAuthority(hiddenProject as unknown as Readonly<Record<string, unknown>>, 16),
+		...renderAuthority(hiddenProject as Readonly<Record<string, unknown>>, 16),
 		visualFreshnessByModelId: new Map(),
 	});
 	const hiddenFrame = createUnifiedExactRenderVisualPreviewConsumerV13(hiddenPlan)
@@ -109,7 +109,7 @@ test('visual execution honors exact track visibility and fresh video freeze auth
 	}));
 	const frozenProject = createFramescaperProjectFinishing(PROFILE, frozenOptions);
 	const frozenPlan = createFramescaperProjectUnifiedExactRenderPlanFinishing(PROFILE, frozenProject, {
-		...renderAuthority(frozenProject as unknown as Readonly<Record<string, unknown>>, 30),
+		...renderAuthority(frozenProject as Readonly<Record<string, unknown>>, 30),
 		visualFreshnessByModelId: visualFreshness(
 			framescaperProjectVisualFoundationFinishing(PROFILE, frozenProject),
 		),
@@ -128,7 +128,7 @@ test('visual execution honors exact track visibility and fresh video freeze auth
 		...freezeFreshness, inputIdentitiesSha256: '34'.repeat(32),
 	});
 	const bypassPlan = createFramescaperProjectUnifiedExactRenderPlanFinishing(PROFILE, frozenProject, {
-		...renderAuthority(frozenProject as unknown as Readonly<Record<string, unknown>>, 30),
+		...renderAuthority(frozenProject as Readonly<Record<string, unknown>>, 30),
 		visualFreshnessByModelId: staleFreshness,
 	});
 	const bypassFrame = createUnifiedExactRenderVisualPreviewConsumerV13(bypassPlan)

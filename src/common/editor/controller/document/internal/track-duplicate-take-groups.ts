@@ -22,6 +22,6 @@ export function duplicateTrackTakeGroupCommands(
 			takes: group.takes.map(take => ({ ...take, id: takes.get(take.id)!, laneId: lanes.get(take.laneId)! })),
 			compRegions: group.compRegions.map(region => ({ ...region, id: createId('comp-region'), takeId: takes.get(region.takeId)! })),
 		};
-		return { type: 'take-comp/group-add', group: copy as unknown as CommandObject };
+		return { type: 'take-comp/group-add', group: copy as CommandObject };
 	});
 }

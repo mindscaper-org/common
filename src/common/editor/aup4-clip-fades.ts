@@ -15,7 +15,7 @@ interface FadeFields {
 // Audacity 4.1 ClipFades.h stores these enum values in waveclip attributes.
 const SHAPES = [undefined, 'audacity-logarithmic', 'audacity-exponential', 'square-root', 1, 2] as const;
 const FIELD_NAMES = new Set(['fadeIn', 'fadeOut', 'fadeInType', 'fadeOutType']);
-const readAttribute = audacityXmlAttribute as unknown as (node: unknown, name: string, fallback?: unknown) => unknown;
+const readAttribute = audacityXmlAttribute as (node: unknown, name: string, fallback?: unknown) => unknown;
 
 export function readAup4ClipFades(node: unknown, sampleRate: number, duration: number): FadeFields {
 	const incoming = readLength('fadeIn', duration);

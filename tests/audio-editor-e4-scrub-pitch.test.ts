@@ -34,7 +34,7 @@ test('the public scrub action acquires independent pitch before scheduling its f
 	await controller.ready;
 	assert.equal(renders.length, 0, 'opening the stopped project has not warmed playback caches');
 	await controller.actions.transport.scrub(6000);
-	const scheduled = (device.bufferSources as unknown as readonly { readonly buffer: AudioBuffer | null; readonly started?: readonly number[] }[])
+	const scheduled = (device.bufferSources as readonly { readonly buffer: AudioBuffer | null; readonly started?: readonly number[] }[])
 		.find(node => node.started && node.buffer);
 	assert.ok(scheduled?.buffer);
 	const samples = scheduled.buffer.getChannelData(0);

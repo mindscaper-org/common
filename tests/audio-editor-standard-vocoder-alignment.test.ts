@@ -74,7 +74,7 @@ test('vocoder carrier spectrum and envelope modulation remain close to bundled N
 	const source = await readFile(new URL('../src/common/editor/nyquist/plugins/vocoder.ny', import.meta.url), 'utf8');
 	// The JavaScript loader supports byte views, although its inferred default
 	// argument type is URL. Keep the adapter specific to the supported input.
-	const loadBytes = loadNyquistWasm as unknown as (source: Uint8Array) => ReturnType<typeof loadNyquistWasm>;
+	const loadBytes = loadNyquistWasm as (source: Uint8Array) => ReturnType<typeof loadNyquistWasm>;
 	const runtime = await loadBytes(await readFile(new URL('../src/common/editor/nyquist/nyquist.wasm', import.meta.url)));
 	const controls = { DST: 20, MST: 0, BANDS: 40, 'TRACK-VL': 100, 'NOISE-VL': 0, 'RADAR-VL': 0, 'RADAR-F': 30 };
 	const frequency = bandCenter(sampleRate, 40, 30);

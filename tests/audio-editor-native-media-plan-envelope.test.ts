@@ -386,7 +386,7 @@ function keyedPlan(): Record<string, unknown> {
 		sources: [keyedSource('source-a', '12'), keyedSource('source-b', '34')],
 		includeAudio: true,
 		audioFileName: 'audio-mix.wav',
-	}) as unknown as Record<string, unknown>;
+	}) as Record<string, unknown>;
 }
 
 function keyedSource(id: string, digestByte: string): Record<string, unknown> {

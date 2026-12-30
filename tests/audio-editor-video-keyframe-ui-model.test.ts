@@ -210,7 +210,7 @@ test('the keyframe entry is menu-only for selected keyframe routes and available
 	assert.equal(createVideoKeyframeApplicationMenuItems({ ...input, editingBlocked: true })[0]?.disabled, true);
 	let traversals = 0;
 	const large = project();
-	(large.clips[0] as unknown as Record<string, unknown>).videoKeyframes = new Proxy({}, {
+	(large.clips[0] as Record<string, unknown>).videoKeyframes = new Proxy({}, {
 		get() { traversals += 1; throw new Error('curve traversal'); },
 		ownKeys() { traversals += 1; throw new Error('curve traversal'); },
 	});

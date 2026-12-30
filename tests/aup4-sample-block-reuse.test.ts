@@ -10,7 +10,7 @@ import { SQL } from './helpers/aup4-database-harness.js';
 import { createAudacitySampleBlockReuse } from '../src/common/editor/audacity-sample-block-reuse.ts';
 
 type XmlNode = Parameters<typeof audacityXmlAttribute>[0];
-const children = audacityXmlChildren as unknown as (node: XmlNode, name: string) => XmlNode[];
+const children = audacityXmlChildren as (node: XmlNode, name: string) => XmlNode[];
 
 function sequence(ids: readonly number[]) {
 	return { kind: 'node', node: createAudacityXmlNode('sequence', [

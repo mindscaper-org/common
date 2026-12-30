@@ -28,13 +28,13 @@ for (const entry of ['track', 'selection'] as const) for (const locked of [false
 	controller.actions.timeline.selectClip(selected.selectedClipId);
 	if (locked) controller.actions.edit.commit({ type: 'track/update', trackId, changes: { locked: true } });
 	const before = controller.getSnapshot();
-	const project = before.project as unknown as SoundscaperProject;
+	const project = before.project as SoundscaperProject;
 	assert.doesNotThrow(() => {
 		if (entry === 'track') controller.actions.track.duplicate(trackId);
 		else controller.actions.edit.duplicate();
 	});
 	const after = controller.getSnapshot();
-	const copiedProject = after.project as unknown as SoundscaperProject;
+	const copiedProject = after.project as SoundscaperProject;
 	assert.equal(copiedProject.clips.length, project.clips.length * 2);
 	assert.equal(copiedProject.tracks.length, project.tracks.length + 1);
 	assert.notEqual(after.selectedTrackId, trackId);

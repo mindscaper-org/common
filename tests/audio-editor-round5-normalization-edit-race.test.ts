@@ -69,7 +69,7 @@ function createFixture(context: test.TestContext, initial: Readonly<Record<strin
 	const commits: AudioEditorCommand[] = [];
 	const dependencies: ClipPropertyServiceDependencies = { lifetime,
 		copy: { audioClipNotFound: '', clipPitchRange: '', clipSpeedPositive: '', timelineFramesFinite: '' },
-		getProject: () => projectForRuntimeConsumers(persisted) as unknown as ClipTransformProject,
+		getProject: () => projectForRuntimeConsumers(persisted) as ClipTransformProject,
 		getSelectedClipId: () => 'clip', editingBlocked: () => false,
 		captureProject: () => generation.capture(), assertProject: token => { generation.assertCurrent(token); },
 		createId: prefix => prefix, commit: command => { commits.push(command); },

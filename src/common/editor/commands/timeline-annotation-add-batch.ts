@@ -42,7 +42,7 @@ export function applyPreparedTimelineAnnotationAppend(project: EditorCommandProj
 }
 
 function prepareAppendRun(project: EditorCommandProject, commands: readonly TypedCommand[]): AppendRun {
-	const owner = project as unknown as RuntimeTimelineAnnotationProject;
+	const owner = project as RuntimeTimelineAnnotationProject;
 	const authoritative = restoreTimelineAnnotationsFromRuntimeProjection(owner);
 	const additions = commands.map((command): unknown => {
 		for (const key of Reflect.ownKeys(command)) {

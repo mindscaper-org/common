@@ -73,7 +73,7 @@ function createMacroActions(options: Readonly<{
 		cancelEffectMacro: () => false,
 	} as unknown as EffectLibraryActionScope,
 	(_capability, action) => action,
-	) as unknown as MacroScriptActions;
+	) as MacroScriptActions;
 }
 
 test('an imported program reaches the sandbox task only after an explicit run', async () => {

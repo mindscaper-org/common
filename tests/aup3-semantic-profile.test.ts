@@ -75,7 +75,7 @@ test('AUP3 export writes native expanded height and minimized track state', () =
 	};
 	const document = createAup3ProjectDocument(project).document;
 	const root = document.roots.find((entry) => entry.kind === 'node')?.node;
-	const waveTrack = (audacityXmlChildren as unknown as (
+	const waveTrack = (audacityXmlChildren as (
 		node: unknown, name: string,
 	) => unknown[])(root, 'wavetrack')[0];
 	assert.equal(audacityXmlAttribute(waveTrack, 'height'), 180);

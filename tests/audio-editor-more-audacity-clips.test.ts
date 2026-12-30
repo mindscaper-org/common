@@ -81,7 +81,7 @@ test('MP13: legacy AUP restores the selected audio track rather than selecting a
 test('MP14: a high-rate Audacity track spectral selection cannot prevent opening a lower-rate project', async () => {
 	type XmlNode = { name: string; content: Array<{ kind: 'attribute'; name: string; type: string; value: number }
 		| { kind: 'node'; node: XmlNode }> };
-	const tree = nativeClip(0) as unknown as XmlNode;
+	const tree = nativeClip(0) as XmlNode;
 	tree.content.push({ kind: 'attribute', name: 'selLow', type: 'double', value: 30_000 },
 		{ kind: 'attribute', name: 'selHigh', type: 'double', value: 40_000 });
 	const track = tree.content.find((entry) => entry.kind === 'node' && entry.node.name === 'wavetrack');

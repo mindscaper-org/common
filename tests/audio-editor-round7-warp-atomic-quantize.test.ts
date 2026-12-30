@@ -28,7 +28,7 @@ for (const alreadyMapped of [true, false]) test(`one ordinary Quantize is atomic
 	const lifetime = new EditorControllerLifetime(); lifetime.markReady();
 	const generation = new EditorProjectGeneration(); generation.activate(original.id);
 	const service = createAudioWarpControllerComposition({ lifetime,
-		getProject: () => history.present as unknown as AudioWarpAuthoringProject,
+		getProject: () => history.present as AudioWarpAuthoringProject,
 		getSelectedClipId: () => clip.id, editingBlocked: () => false,
 		commit(command) { history = executeSoundscaperProjectCommand(history, command); return history.present; },
 		captureProject: () => generation.capture(original.id), assertProject: token => generation.assertCurrent(token),

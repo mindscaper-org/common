@@ -58,7 +58,7 @@ export interface FrameCanonicalPlannedEdge {
 	readonly preview: FrameCanonicalEdgeTrimPreview;
 }
 
-const validateVideoTrackComposition = validateLegacyVideoTrackComposition as unknown as (
+const validateVideoTrackComposition = validateLegacyVideoTrackComposition as (
 	track: FrameTrimDataRecord,
 	clipById: ReadonlyMap<string, FrameTrimDataRecord>,
 ) => true;

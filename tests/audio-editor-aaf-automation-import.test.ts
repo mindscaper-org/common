@@ -79,7 +79,7 @@ for (const scenario of ['gain', 'pan', 'dissolve', 'constant', 'held', 'two'] as
 	if (scenario === 'two') { assert.equal((project.clips[0] as unknown as AudioClipLeaf).envelope.at(-1)?.value, .2); assert.equal((project.clips[1] as unknown as AudioClipLeaf).envelope[0]?.value, .1); }
 	if (scenario === 'dissolve') {
 		assert.equal(project.clips.length, 2); assert.equal(project.clips[1]?.timelineStartFrame, 24000);
-		assert.equal((project.clips[0] as unknown as AudioClipLeaf).envelope.at(-1)?.value, 0); assert.equal((project.clips[1] as unknown as AudioClipLeaf).envelope[0]?.value, 0);
+		assert.equal((project.clips[0] as unknown as AudioClipLeaf).envelope.at(-1)?.value, 0); assert.equal((project.clips[1] as AudioClipLeaf).envelope[0]?.value, 0);
 	}
 	assert.ok(!plan.report.items.some(item => item.code === 'aaf.effect-omitted' || item.code === 'aaf.transition-omitted'));
 });

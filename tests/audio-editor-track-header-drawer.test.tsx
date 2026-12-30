@@ -19,7 +19,7 @@ import { WORKSPACE_PANEL_IDS } from '../src/common/editor/ui/workspace/workspace
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 
 // The .jsx modules compile against the global React the browser build provides.
-(globalThis as unknown as { React: unknown }).React = React;
+(globalThis as { React: unknown }).React = React;
 
 test('the drawer keeps the lane offset at zero while the headers keep their desktop width', () => {
 	assert.deepEqual(resolveTrackPanelGeometry({ drawer: false, mobile: false }), {

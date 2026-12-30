@@ -65,7 +65,7 @@ export function createSoundscaperEditorialDraft(options: AudioEditorProjectV17Op
 function createFoundation(options: AudioEditorProjectV17Options, resourceV2: boolean): AudioEditorProjectV17 {
 	const draft = createFoundationDraft(options, resourceV2);
 	validateV17ProjectBody(draft, {}, resourceV2);
-	return draft as unknown as AudioEditorProjectV17;
+	return draft as AudioEditorProjectV17;
 }
 
 function createFoundationDraft(options: AudioEditorProjectV17Options, resourceV2: boolean): Record<string, unknown> {

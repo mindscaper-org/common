@@ -15,10 +15,10 @@ for (const failure of ['read', 'write'] as const) test(`Analyze selection remain
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: `analysis-cache-failure-${failure}` }), runtime = createSoundscaperProjectRuntimeSelection();
 	const options = { headless: true, locale: 'en', copy: COPY,
-		projectRuntime: runtime, sessionController: runtime.createSessionController(), store: store as unknown as Options['store'],
+		projectRuntime: runtime, sessionController: runtime.createSessionController(), store: store as Options['store'],
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 		renderSnapshot: async () => audioBuffer([new Float32Array(48_000).fill(0.25)], 48_000) };
-	const controller = createAudioEditorController(null, options as unknown as Options);
+	const controller = createAudioEditorController(null, options as Options);
 	context.after(async () => { await controller.dispose(); });
 	await controller.ready;
 	await controller.actions.generators.generate('silence', { durationSeconds: 1, channelCount: 1 });

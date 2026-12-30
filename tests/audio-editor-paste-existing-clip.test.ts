@@ -91,7 +91,7 @@ function paste(options: Readonly<{
 			atFrame: 20,
 			mode: options.mode,
 			pasteAsNewClip: options.pasteAsNewClip,
-			project: projectForCommand(document as unknown as Record<string, unknown>),
+			project: projectForCommand(document as Record<string, unknown>),
 		},
 		() => 'pasted',
 	) as AudioEditorCommand;
@@ -158,7 +158,7 @@ test('the controller paste seam forwards the explicit paste-as-new preference', 
 		},
 		sourceBuffers: new Map(),
 		getProject: () => projectForCommand(
-			document as unknown as Record<string, unknown>,
+			document as Record<string, unknown>,
 		) as unknown as ClipboardEditProject,
 		editingBlocked: () => false,
 		getPositionFrames: () => 20,

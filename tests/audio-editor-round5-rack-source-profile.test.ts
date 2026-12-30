@@ -24,7 +24,7 @@ for (const nativeRate of [24_000, 48_000]) {
 			loadSourceBuffer: () => { throw new Error('Rack profiling renders its timeline snapshot.'); }, publishDocumentSnapshot() {} });
 		source.setSourceSelection({ clipId: 'clip', startFrame: 0, endFrame: nativeRate });
 		const target = source.target(); assert.ok(target);
-		const harness = createHarness({ project: project as unknown as EffectAudioProject, target });
+		const harness = createHarness({ project: project as EffectAudioProject, target });
 		await harness.service.captureRackNoiseProfile(effect, 'track', 'track-a');
 		assert.equal(harness.commands.length, 1);
 		assert.deepEqual(harness.commands[0], { type: 'effect/update', scope: 'track', trackId: 'track-a',

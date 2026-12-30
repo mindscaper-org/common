@@ -18,7 +18,7 @@ function fixture(multipleTracks = false, contextRate = 48_000) {
 	project.clips[0]!.durationFrames = 480_000;
 	if (multipleTracks) project.tracks.unshift({ ...project.tracks[0]!, id: 'upper-track' });
 	const engine = createAudioEditorEngine({ audioContextFactory: () => context as unknown as EngineAudioContext });
-	engine.loadProject(project as unknown as EngineProject, new Map([
+	engine.loadProject(project as EngineProject, new Map([
 		['source-1', new MockAudioBuffer(1, 480_000, 48_000) as unknown as AudioBuffer],
 	]));
 	const renders: EngineRenderMixOptions[] = [];
@@ -105,7 +105,7 @@ test('Stop aborts a joined cut render and keeps a retired input failure out of t
 test('repeating a cut preview reuses PCM until the source generation changes', async () => {
 	const { context, engine, project, renders } = fixture();
 	const selection = { startFrame: 144_000, endFrame: 240_000 };
-	const snapshot = resolveRuntimeProjectProjection(project) as unknown as EngineProject;
+	const snapshot = resolveRuntimeProjectProjection(project) as EngineProject;
 	const sources = () => new Map([['source-1', new MockAudioBuffer(1, 480_000, 48_000) as unknown as AudioBuffer]]);
 	try {
 		engine.loadProject(snapshot, sources());
@@ -192,7 +192,7 @@ for (const interrupt of ['stop', 'seek', 'replace-project', 'play-selection'] as
 			engine.pause();
 			if (interrupt === 'stop') engine.stop();
 			if (interrupt === 'seek') engine.seek(12_345);
-			if (interrupt === 'replace-project') engine.loadProject({ ...project, id: 'replacement' } as unknown as EngineProject, new Map([
+			if (interrupt === 'replace-project') engine.loadProject({ ...project, id: 'replacement' } as EngineProject, new Map([
 				['source-1', new MockAudioBuffer(1, 480_000, 48_000) as unknown as AudioBuffer],
 			]));
 			if (interrupt === 'play-selection') engine.setPlayRange({ startFrame: 96_000, endFrame: 144_000 });
@@ -233,7 +233,7 @@ test('cut preview skips selected video tracks and rejects video-only selections'
 	const { engine, project, renders } = fixture(true);
 	try {
 		Object.assign(project.tracks[0]!, { type: 'video' });
-		engine.loadProject(project as unknown as EngineProject);
+		engine.loadProject(project as EngineProject);
 		await engine.playCutPreview({ startFrame: 144_000, endFrame: 240_000, trackIds: ['upper-track', 'track-1'] });
 		assert.ok(renders.every(({ trackId }) => trackId === 'track-1'), 'the selected audio companion owns audition');
 		engine.stop();

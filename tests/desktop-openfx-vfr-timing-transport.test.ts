@@ -105,7 +105,7 @@ type PrepareWithTiming = (
 	readonly resources: ExpectedAttemptResources;
 }>>;
 
-const prepareWithTiming = prepareOpenFxMainAttemptV1 as unknown as PrepareWithTiming;
+const prepareWithTiming = prepareOpenFxMainAttemptV1 as PrepareWithTiming;
 
 test('CFR OpenFX grants keep the existing no-timing port order and accounting', () => {
 	const grant = validateHelperJobGrant('ofx-host', cfrGrant());
@@ -130,7 +130,7 @@ test('ofx-host grants close, account, and canonically order timing bindings', ()
 	] as const;
 	const admitted = validateHelperJobGrant('ofx-host', {
 		...base, videoTimingAssets: timings,
-	}) as unknown as ExpectedHostGrant;
+	}) as ExpectedHostGrant;
 	assert.deepEqual(admitted.videoTimingAssets, timings);
 	const transfers = transfersFor(admitted);
 	const ports = admitHelperDataPlaneTransfers('ofx-host', admitted, [
@@ -305,7 +305,7 @@ test('the OpenFX helper receives SCTI ports and emits only staged native timing 
 			reservationId: '50'.repeat(20), maximumBytes: 1024 * 1024 },
 	};
 	const job = runner.run({ kind: 'ofx-host', grant: grant as unknown as HelperOfxHostJobGrant,
-		ports: channels.map(({ port1 }) => port1 as unknown as HelperDataPlaneIoPort) });
+		ports: channels.map(({ port1 }) => port1 as HelperDataPlaneIoPort) });
 	const planPath = join(root, 'plan.json');
 	const timingPath = join(root, 'timing.scti');
 	const inputPath = join(root, 'input.rgba');
@@ -314,14 +314,14 @@ test('the OpenFX helper receives SCTI ports and emits only staged native timing 
 		writeFile(inputPath, inputBytes),
 	]);
 	const receivedOutput = receiveHelperDataPlaneReservedFile({ reservation: output,
-		port: channels[3]!.port2 as unknown as HelperDataPlaneIoPort, path: join(root, 'output.rgba') });
+		port: channels[3]!.port2 as HelperDataPlaneIoPort, path: join(root, 'output.rgba') });
 	const transfers = Promise.all([
 		sendHelperDataPlaneFile({ binding: planBinding,
-			port: channels[0]!.port2 as unknown as HelperDataPlaneIoPort, path: planPath }),
+			port: channels[0]!.port2 as HelperDataPlaneIoPort, path: planPath }),
 		sendHelperDataPlaneFile({ binding: timingBinding,
-			port: channels[1]!.port2 as unknown as HelperDataPlaneIoPort, path: timingPath }),
+			port: channels[1]!.port2 as HelperDataPlaneIoPort, path: timingPath }),
 		sendHelperDataPlaneFile({ binding: inputBinding,
-			port: channels[2]!.port2 as unknown as HelperDataPlaneIoPort, path: inputPath }),
+			port: channels[2]!.port2 as HelperDataPlaneIoPort, path: inputPath }),
 	]);
 	const [completion, received] = await Promise.all([job.completion, receivedOutput, transfers]);
 	assert.deepEqual((completion as Readonly<{ output: unknown }>).output, received);
@@ -422,7 +422,7 @@ function vfrCandidate(count: 1 | 2, pluginSha256 = PLUGIN_SHA): VfrCandidate {
 		context: 'retimer', attachment: { kind: 'retimer', targetId: 'vfr-clip' },
 		inputs: [{ name: 'Source', sourceRef: 'vfr-source' }], frozenFallback: null,
 	});
-	(raw.nodes as unknown as object[]).push(effect);
+	(raw.nodes as object[]).push(effect);
 	const plan = createUnifiedExactRenderPlanWithTimingSidecars(raw, sidecars);
 	if (plan.version !== 12) throw new Error('The VFR fixture did not create V12.');
 	const inputs = nativeMediaPlanVideoTimingAssetInputs(plan);
@@ -457,7 +457,7 @@ async function prepareAttempt(
 		await rm(base, { recursive: true, force: true });
 	});
 	return prepareWithTiming({
-		request: executionRequest(fixture) as unknown as ReturnType<typeof framescaperOpenFxExecutionRequestV1>,
+		request: executionRequest(fixture) as ReturnType<typeof framescaperOpenFxExecutionRequestV1>,
 		pluginBinary: { role: 'ofx-plugin', path: '/fixture/plugin.ofx', bytes: 2_048,
 			sha256: openFxNode(fixture.plan).state.binarySha256, identity: { dev: 2, ino: 3 } },
 		runtimeHost: { path: '/runtime/ofx-host', byteLength: 4_096,
@@ -466,7 +466,7 @@ async function prepareAttempt(
 		createMessageChannel: () => {
 			const channel = new MessageChannel();
 			channels.push(channel);
-			return { hostPort: channel.port1 as unknown as HelperDataPlaneIoPort,
+			return { hostPort: channel.port1 as HelperDataPlaneIoPort,
 				helperPort: channel.port2 };
 		},
 	});

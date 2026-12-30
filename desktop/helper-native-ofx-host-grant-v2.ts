@@ -48,7 +48,7 @@ export function validateHelperOfxHostJobGrantV2(
 	const record = cloneRecord(value);
 	assertOfxHostInvocationV2(record.invocation);
 	const invocation = deepFreeze(
-		structuredClone(record.invocation) as unknown as OfxHostInvocationV2,
+		structuredClone(record.invocation),
 	);
 	return validateHelperOfxHostGrantBody(record, validators, () => invocation);
 }

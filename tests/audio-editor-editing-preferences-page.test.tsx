@@ -15,7 +15,7 @@ import {
 } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 
-(globalThis as unknown as { React: unknown }).React = React;
+(globalThis as { React: unknown }).React = React;
 
 const EDITING = Object.freeze({
 	rippleMode: 'off',
@@ -135,12 +135,12 @@ test('NotSet leaves both choices unselected in the normal preferences page', asy
 	const mounted = await mountPage({ deleteBehavior: 'not-set', closeGapBehavior: 'track' });
 	try {
 		const deleteChoices = [...mounted.dom.container.querySelectorAll('input')].filter((candidate) => {
-			const props = reactProps(candidate) as unknown as Readonly<{ name?: unknown; value?: unknown }>;
+			const props = reactProps(candidate) as Readonly<{ name?: unknown; value?: unknown }>;
 			return props.name === 'audio-editor-delete-behavior';
 		});
 		assert.equal(deleteChoices.length, 2);
 		assert.ok(deleteChoices.every((choice) => (
-			(reactProps(choice) as unknown as Readonly<{ checked?: boolean }>).checked === false
+			(reactProps(choice) as Readonly<{ checked?: boolean }>).checked === false
 		)));
 		assert.deepEqual(mounted.updates, []);
 		assert.doesNotMatch(mounted.dom.container.textContent || '', /When closing the gap/u);
@@ -287,7 +287,7 @@ async function clickCheckbox(root: ReactTestElement, label: string): Promise<voi
 
 async function chooseRadio(root: ReactTestElement, name: string, value: string): Promise<void> {
 	const radio = root.querySelectorAll('input').find((candidate) => {
-		const props = reactProps(candidate) as unknown as { name?: string; value?: string };
+		const props = reactProps(candidate) as { name?: string; value?: string };
 		return props.name === name && props.value === value;
 	});
 	assert.ok(radio, `Missing ${name} radio ${value}.`);

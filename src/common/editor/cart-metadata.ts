@@ -39,7 +39,7 @@ export function normalizeCartMetadata(input: CartMetadataInput = {}): CartMetada
 		postTimers: Object.freeze(timers),
 		url: ascii(input.url ?? '', CART_URL_BYTES, 'CART URL'),
 		tagText: cartTagText(input.tagText ?? '', MAX_CART_TEXT_BYTES, 'CART tag text'),
-	}) as unknown as CartMetadata;
+	}) as CartMetadata;
 }
 
 export function encodeCartPayload(input: CartMetadataInput = {}): Uint8Array {

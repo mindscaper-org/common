@@ -54,7 +54,7 @@ test('V21 master bypass suspends master automation during a stem render', () => 
 	const bypassContext = new FakeContext();
 	const bypass = buildProjectGraph(
 		bypassContext as unknown as BaseAudioContext,
-		bypassContext.destination as unknown as AudioNode,
+		bypassContext.destination as AudioNode,
 		project, { metering: false, includeMaster: false },
 	);
 	assert.equal(bypass.parameterRegistry.get(address), null);
@@ -64,7 +64,7 @@ test('V21 master bypass suspends master automation during a stem render', () => 
 	const mixContext = new FakeContext();
 	const mix = buildProjectGraph(
 		mixContext as unknown as BaseAudioContext,
-		mixContext.destination as unknown as AudioNode,
+		mixContext.destination as AudioNode,
 		project, { metering: false, includeMaster: true },
 	);
 	assert.equal(scheduleProjectAutomationLanesV21(project, mix.parameterRegistry, options).length, 1);

@@ -71,7 +71,7 @@ for (const mode of ['local', 'missing', 'mapped'] as const) test(`pasted clip co
 	const channels = await readCustodyPcm(store, sourceDescriptor);
 	const buffer = new AudioBuffer({ numberOfChannels: channels.length, length: channels[0]!.length, sampleRate: sourceDescriptor.sampleRate });
 	channels.forEach((channel, index) => buffer.copyToChannel(new Float32Array(channel), index));
-	engine.loadProject(projectForRuntimeConsumers(project), new Map([[pasted.sourceId, buffer as unknown as globalThis.AudioBuffer]]));
+	engine.loadProject(projectForRuntimeConsumers(project), new Map([[pasted.sourceId, buffer]]));
 	const start = Number(pasted.timelineStartFrame);
 	const rendered = await engine.renderMix({ startFrame: start, endFrame: start + 4800, includeTail: false });
 	assert.ok(audioBufferChannels(rendered)[0]!.some(value => Math.abs(value) > .1));

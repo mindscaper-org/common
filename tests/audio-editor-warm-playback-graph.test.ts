@@ -25,7 +25,7 @@ function fixture(t: TestContext, options: EngineRuntimeOptions = {}) {
 	const project: EngineProject & { readonly tracks: readonly EngineTrack[] } =
 		createRackProject({ tracks: [{ id: 'track', effects: [] }] });
 	const buffers = new Map([['source-1', new MockAudioBuffer(2, 4_800, 48_000) as unknown as AudioBuffer]]);
-	return { context, engine, runtime: engine as unknown as EngineRuntimeHost, project, buffers };
+	return { context, engine, runtime: engine as EngineRuntimeHost, project, buffers };
 }
 
 test('opening prepares the mixer and Stop retires only each playback schedule', async t => {

@@ -34,7 +34,7 @@ installEngineRuntimeMethods(WebAudioEditorEngineRuntime.prototype);
 // The implementation methods live in focused responsibility maps and are
 // installed once on the prototype. This typed constructor is the single seam
 // between that runtime composition and the public class contract above.
-export const WebAudioEditorEngine = WebAudioEditorEngineRuntime as unknown as WebAudioEditorEngineConstructor;
+export const WebAudioEditorEngine = WebAudioEditorEngineRuntime as WebAudioEditorEngineConstructor;
 
 export function createAudioEditorEngine(options: EngineRuntimeOptions = {}): WebAudioEditorEngine {
 	return new WebAudioEditorEngine(options);

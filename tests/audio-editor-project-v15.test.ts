@@ -55,12 +55,12 @@ test('current construction defaults an enumerable lock for every track kind', ()
 
 test('neutral lock validation rejects missing, hidden, accessor-backed, and non-boolean state', () => {
 	const project = allTrackKindsProject();
-	const missing = structuredClone(project) as unknown as Record<string, unknown>;
+	const missing = structuredClone(project) as Record<string, unknown>;
 	delete (missing.tracks as Record<string, unknown>[])[0]!.locked;
 	assert.throws(() => validateProjectTrackLocks(missing), /locked.*own.*data property/iu);
 	assert.throws(() => validateCurrentAudioEditorProject(missing), /locked.*own.*data property/iu);
 
-	const hidden = structuredClone(project) as unknown as Record<string, unknown>;
+	const hidden = structuredClone(project) as Record<string, unknown>;
 	Object.defineProperty((hidden.tracks as Record<string, unknown>[])[0], 'locked', {
 		enumerable: false,
 		value: false,
@@ -71,7 +71,7 @@ test('neutral lock validation rejects missing, hidden, accessor-backed, and non-
 	);
 
 	let getterCalls = 0;
-	const accessor = structuredClone(project) as unknown as Record<string, unknown>;
+	const accessor = structuredClone(project) as Record<string, unknown>;
 	Object.defineProperty((accessor.tracks as Record<string, unknown>[])[0], 'locked', {
 		enumerable: true,
 		get() {
@@ -82,7 +82,7 @@ test('neutral lock validation rejects missing, hidden, accessor-backed, and non-
 	assert.throws(() => validateProjectTrackLocks(accessor), /locked.*data property/iu);
 	assert.equal(getterCalls, 0);
 
-	const invalid = structuredClone(project) as unknown as Record<string, unknown>;
+	const invalid = structuredClone(project) as Record<string, unknown>;
 	(invalid.tracks as Record<string, unknown>[])[0]!.locked = 'false';
 	assert.throws(() => validateProjectTrackLocks(invalid), /locked.*boolean/iu);
 });

@@ -35,7 +35,7 @@ async function* streamChannel(
 	channel: Aup4ImportChannel, outputRate: number, read: ReadAup4ImportSamples, check: () => void,
 ): AsyncGenerator<Float32Array> {
 	const resampler = channel.sampleRate === outputRate ? null
-		: createStreamingWindowedSincResampler(channel.sampleRate, outputRate, 1) as unknown as {
+		: createStreamingWindowedSincResampler(channel.sampleRate, outputRate, 1) as {
 			push(channels: Float32Array[]): Float32Array[]; finish(frames: number): Float32Array[];
 		};
 	// Upsampling must also bound the output produced by each resampler push.

@@ -15,7 +15,7 @@ const PERSISTED = createSoundscaperProject({ id: 'bulk-pitch-work',
 	tracks: [{ id: 'audio', clipIds: Array.from({ length: COUNT }, (_, index) => `clip-${index}`) }],
 	clips: Array.from({ length: COUNT }, (_, index) => ({ id: `clip-${index}`, sourceId: `source-${index}`, timelineStartFrame: index * 64,
 		sourceStartFrame: 0, sourceDurationFrames: 64, durationFrames: 64 })) });
-const PROJECT = projectForCommand(PERSISTED) as unknown as ClipTransformProject;
+const PROJECT = projectForCommand(PERSISTED) as ClipTransformProject;
 
 function harness() {
 	const commands: AudioEditorCommand[] = [];

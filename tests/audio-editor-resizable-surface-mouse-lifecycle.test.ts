@@ -7,7 +7,7 @@ import { retainAudioEditorDialogEscapeOwner } from '../src/common/editor/ui/dial
 import { retainResizableSurfaceMouseLifecycle } from '../src/common/editor/ui/resizable-surface-mouse-lifecycle.ts';
 
 test('the live resize owns Escape before its modal and later release cannot finish the canceled preview', () => {
-	const document = new EventTarget() as unknown as Document;
+	const document = new EventTarget() as Document;
 	let dismissed = 0;
 	let active = true;
 	let width = 900;
@@ -32,7 +32,7 @@ test('the live resize owns Escape before its modal and later release cannot fini
 });
 
 test('resize teardown cancels its active preview and releases move listeners', () => {
-	const document = new EventTarget() as unknown as Document;
+	const document = new EventTarget() as Document;
 	let moved = 0;
 	let canceled = 0;
 	const release = retainResizableSurfaceMouseLifecycle(document, {
@@ -46,7 +46,7 @@ test('resize teardown cancels its active preview and releases move listeners', (
 });
 
 for (const button of [1, 2]) test(`a modal resize survives native button ${button} release while primary remains held`, () => {
-	const document = new EventTarget() as unknown as Document;
+	const document = new EventTarget() as Document;
 	let active = true;
 	let width = 900;
 	let completed = 0;

@@ -31,7 +31,7 @@ test('instrumented indexes traverse compound ranges in both directions with prim
 	for (const direction of ['next', 'prev'] as const) {
 		const ids = await transact(database, ['rows'], 'readonly', (stores) => new Promise<string[]>((resolve, reject) => {
 			const result: string[] = [];
-			const cursor = stores.rows.index('order').openCursor(InstrumentedKeyRange.bound(['c', 2], ['c', 10]) as unknown as IDBKeyRange, direction);
+			const cursor = stores.rows.index('order').openCursor(InstrumentedKeyRange.bound(['c', 2], ['c', 10]) as IDBKeyRange, direction);
 			cursor.onerror = () => reject(cursor.error);
 			cursor.onsuccess = () => { if (!cursor.result) { resolve(result); return; } result.push(String(cursor.result.primaryKey)); cursor.result.continue(); };
 		}));
@@ -39,7 +39,7 @@ test('instrumented indexes traverse compound ranges in both directions with prim
 	}
 	const jumped = await transact(database, ['rows'], 'readonly', (stores) => new Promise<string[]>((resolve, reject) => {
 		const result: string[] = [];
-		const cursor = stores.rows.index('order').openCursor(InstrumentedKeyRange.bound(['c', 2], ['c', 10]) as unknown as IDBKeyRange, 'prev');
+		const cursor = stores.rows.index('order').openCursor(InstrumentedKeyRange.bound(['c', 2], ['c', 10]) as IDBKeyRange, 'prev');
 		cursor.onerror = () => reject(cursor.error);
 		cursor.onsuccess = () => {
 			if (!cursor.result) { resolve(result); return; }

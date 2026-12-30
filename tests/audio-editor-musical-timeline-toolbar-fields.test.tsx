@@ -9,7 +9,7 @@ import { installReactTestDom, reactProps, type ReactTestElement } from './helper
 import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 // The .jsx modules compile against the global React the browser build provides.
-(globalThis as unknown as { React: unknown }).React = React;
+(globalThis as { React: unknown }).React = React;
 
 interface Rational { readonly num: number; readonly den: number }
 interface TempoEvent { readonly id: string; readonly beat: Rational; readonly bpm: Rational }
@@ -135,7 +135,7 @@ async function withMusicalToolbar(
 	};
 	const settle = (locate: () => ReactTestElement): void => {
 		const input = locate();
-		const rendered = (reactProps(input) as unknown as { value?: unknown }).value;
+		const rendered = (reactProps(input) as { value?: unknown }).value;
 		if (rendered !== undefined && rendered !== null) input.value = String(rendered);
 	};
 	try {

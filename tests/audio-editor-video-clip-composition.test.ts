@@ -61,7 +61,7 @@ test('the neutral V1 composition is an exact recursively frozen wire value', () 
 });
 
 test('normalization preserves legal boundary values in a detached frozen record', () => {
-	const input = structuredClone(NON_DEFAULT) as unknown as {
+	const input = structuredClone(NON_DEFAULT) as {
 		crop: { left: number };
 		transform: { anchorX: number };
 	};

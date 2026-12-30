@@ -52,7 +52,7 @@ export function createInstallPromptCapture(
 	options: CreateInstallPromptCaptureOptions = {},
 ): InstallPromptCapture {
 	const source = options.source === undefined
-		? (globalThis as unknown as InstallPromptEventSource)
+		? (globalThis as InstallPromptEventSource)
 		: options.source;
 	let captured = isInstallPromptEvent(options.initialOffer) ? options.initialOffer : null;
 	const listeners = new Set<() => void>();

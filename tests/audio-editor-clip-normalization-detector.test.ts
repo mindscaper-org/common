@@ -24,14 +24,14 @@ test('normalizing a moved Auto Duck clip retains its guide PCM and clock', async
 		tracks: [{ id: 'music', type: 'audio', clipIds: ['music'] }, { id: 'voice', type: 'audio', clipIds: ['voice'], gain: 0 }],
 	});
 	const runtime = projectForRuntimeConsumers(project), buffers = new Map([
-		['music', music as unknown as globalThis.AudioBuffer], ['voice', voice as unknown as globalThis.AudioBuffer],
+		['music', music], ['voice', voice],
 	]);
 	const engine = native.createEngine(); engine.loadProject(runtime, buffers);
 	const expected = audioBufferChannels(await engine.renderMix({ startFrame: 12000, endFrame: 48000,
 		includeMaster: false, includeTrackPan: false, includeTail: false, preRollFrames: 0 }))[0]!;
 	await engine.dispose();
 	assert.ok(expected.some(sample => sample > .2) && expected.some(sample => sample > 0 && sample < .1), 'the guide must cause real ducking');
-	const input = runtime as unknown as ClipTransformProject;
+	const input = runtime as ClipTransformProject;
 	const measured = await renderClipNormalizationAudio({ createEngine: native.createEngine, sourceBuffers: buffers,
 		sourceChunkProviders: new Map(), prepare: async () => {},
 	}, input, input.clips[0]!, music, new AbortController().signal);

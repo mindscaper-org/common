@@ -87,11 +87,11 @@ export function projectNativeMediaV15FoundationForV14Verification(
 }
 
 function v14Foundation(plan: UnifiedExactRenderPlanV15): UnifiedExactRenderPlanV14 {
-	const candidate = structuredClone(plan) as unknown as Record<string, unknown>;
+	const candidate = structuredClone(plan) as Record<string, unknown>;
 	candidate.version = 14;
 	delete candidate.captionDelivery;
 	delete candidate.companionAudio;
-	return candidate as unknown as UnifiedExactRenderPlanV14;
+	return candidate as UnifiedExactRenderPlanV14;
 }
 
 function assertEquivalentFoundationSummary(

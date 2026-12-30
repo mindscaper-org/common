@@ -54,7 +54,7 @@ test('requires exact own enumerable data fields without invoking accessors', () 
 	for (const nested of [false, true]) {
 		for (const kind of ['extra', 'symbol', 'hidden', 'accessor'] as const) {
 			const input = attachment();
-			const target = nested ? input.timingAsset as unknown as object : input;
+			const target = nested ? input.timingAsset as object : input;
 			let getterCalls = 0;
 			if (kind === 'extra') Object.defineProperty(target, 'extra', { value: 1, enumerable: true });
 			if (kind === 'symbol') Object.defineProperty(target, Symbol('extra'), { value: 1, enumerable: true });

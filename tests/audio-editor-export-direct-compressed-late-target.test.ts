@@ -115,7 +115,7 @@ function compressedPlan(): DirectCompressedPlan & { readonly outputs: readonly {
 	return createExportPlan(realtimeProject(), {
 		mode: 'mix', format: 'mp3', includeTail: false, livePcmBytes: 2 * 1024 ** 3,
 		metadata: { artist: 'Codex' }, date: '2026-08-02', bitRate: 320,
-	}) as unknown as DirectCompressedPlan & { readonly outputs: readonly { readonly fileName: string }[] };
+	}) as DirectCompressedPlan & { readonly outputs: readonly { readonly fileName: string }[] };
 }
 
 function preparedTarget(fileName: string, events: string[]) {
@@ -143,7 +143,7 @@ function preparedTarget(fileName: string, events: string[]) {
 }
 
 function serviceFixture(mode: 'stream' | 'cancelled') {
-	const plan = compressedPlan() as unknown as {
+	const plan = compressedPlan() as {
 		channelCount: number;
 		encoding: Record<string, unknown> & { extension: string };
 		format: string;

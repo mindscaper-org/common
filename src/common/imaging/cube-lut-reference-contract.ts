@@ -48,7 +48,7 @@ function triplet(value: unknown, minimum: number, maximum: number, name: string)
 	const array = readClosedDomainArray(value, name, 3, 3);
 	return Object.freeze(array.map((item, index) => bounded(
 		item, minimum, maximum, `${name}[${index}]`,
-	)) as unknown as [number, number, number]);
+	)) as [number, number, number]);
 }
 
 function field(record: ClosedDomainRecord, key: string, name: string): unknown {

@@ -30,7 +30,7 @@ for (const warped of [false, true]) test(`Labeled Split resolves ${warped ? 'war
 	const before = controller.getSnapshot();
 	controller.actions.edit.labeledSplit();
 	const after = controller.getSnapshot();
-	const splitProject = after.project as unknown as SoundscaperProject;
+	const splitProject = after.project as SoundscaperProject;
 	assert.equal(after.project!.clips.length, warped ? 2 : 3);
 	assert.deepEqual(splitProject.clips.map(clip => [clip.timelineStartFrame, clip.durationFrames])
 		.sort((left, right) => Number(left[0]) - Number(right[0])),

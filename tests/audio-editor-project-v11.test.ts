@@ -69,7 +69,7 @@ test('current annotations retain validated selection without derived coordinates
 	assert.deepEqual(project.selection.annotationIds, ['annotation-1']);
 	assert.equal(validateCurrentAudioEditorProject(project), true);
 
-	const missing = structuredClone(project) as unknown as Record<string, unknown>;
+	const missing = structuredClone(project) as Record<string, unknown>;
 	delete missing.timelineAnnotations;
 	assert.throws(() => validateCurrentAudioEditorProject(missing), /timelineAnnotations.*array/iu);
 	assert.throws(() => createCurrentAudioEditorProject({

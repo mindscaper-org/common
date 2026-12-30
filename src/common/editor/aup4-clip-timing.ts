@@ -5,7 +5,7 @@ import { booleanValue } from './aup4-conversion-values.js';
 import { secondsToSampleFrame } from './timeline-time.ts';
 
 type AudacityXmlNode = Parameters<typeof audacityXmlAttribute>[0];
-const readAttribute = audacityXmlAttribute as unknown as (
+const readAttribute = audacityXmlAttribute as (
 	node: AudacityXmlNode, name: string, fallback?: unknown
 ) => unknown;
 

@@ -73,7 +73,7 @@ test('normalization control project uses the resolved musical target start inste
 		clips: [target, guide], tracks: [{ id: 'owner', type: 'audio', clipIds: ['target'] }, { id: 'guide', type: 'audio', clipIds: ['guide-clip'] }],
 		sources: [{ id: 'source', frameCount: 96_000, channelCount: 1, sampleRate: 48_000 }, { id: 'guide-source', frameCount: 96_000, channelCount: 1, sampleRate: 48_000 }] } as unknown as ClipTransformProject;
 	const measured = { sampleRate: 48_000, sources: project.sources, tracks: [], clips: [{ ...target, anchor: 'sample', musicalStartBeat: null,
-		musicalDurationBeats: null, musicalExtent: 'fixedSamples', durationFrames: 24_000, timelineStartFrame: 0 }] } as unknown as EngineProject;
+		musicalDurationBeats: null, musicalExtent: 'fixedSamples', durationFrames: 24_000, timelineStartFrame: 0 }] } as EngineProject;
 	const controlled = clipNormalizationControlProject(project, target, measured, 1);
 	assert.ok(controlled);
 	assert.equal(controlled.project.clips?.find(clip => clip.id === target.id)?.timelineStartFrame, 48_000);

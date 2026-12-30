@@ -7,7 +7,7 @@ import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 type XmlNode = Parameters<typeof audacityXmlAttribute>[0];
 const attribute = audacityXmlAttribute as (node: XmlNode, name: string, fallback?: unknown) => unknown;
-const children = audacityXmlChildren as unknown as (node: XmlNode, name: string) => XmlNode[];
+const children = audacityXmlChildren as (node: XmlNode, name: string) => XmlNode[];
 
 interface SampleBlock {
 	readonly sampleformat: number;

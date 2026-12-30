@@ -14,8 +14,8 @@ test('a foldered authored track renders through the actual Soundscaper project c
 		primarySequenceId: legacy.primarySequenceId,
 	});
 	const harness = createHarness({
-		project: project as unknown as EffectAudioProject,
-		cloneProject: (value) => cloneSoundscaperProject(value) as unknown as EffectAudioProject,
+		project: project as EffectAudioProject,
+		cloneProject: (value) => cloneSoundscaperProject(value) as EffectAudioProject,
 	});
 	await harness.service.renderDryTrackRange('voice', 0, 8, 1, null, null, 'authored');
 	assert.equal(harness.snapshots.length, 1);

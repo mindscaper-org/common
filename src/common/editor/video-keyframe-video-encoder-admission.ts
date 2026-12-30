@@ -178,10 +178,10 @@ export function manageProducer(
 	}
 	const produce = requiredFunction(
 		record, 'produce', 'video keyframe video producer',
-	) as unknown as VideoKeyframeVideoRgbaProducer['produce'];
+	) as VideoKeyframeVideoRgbaProducer['produce'];
 	const dispose = requiredFunction(
 		record, 'dispose', 'video keyframe video producer',
-	) as unknown as VideoKeyframeVideoRgbaProducer['dispose'];
+	) as VideoKeyframeVideoRgbaProducer['dispose'];
 	let disposePromise: Promise<void> | null = null;
 	let disposed = false;
 	const managed: VideoKeyframeRgbaFrameProducer = Object.freeze({

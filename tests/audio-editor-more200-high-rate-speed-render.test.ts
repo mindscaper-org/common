@@ -31,7 +31,7 @@ for (const sourceRate of [24_000, 48_000, 96_000, 768_000]) for (const reversed 
 			trackInputs: new Map([['voice', context.createGain() as unknown as AudioNode]]),
 			fromFrame: 12_345 + 500, toFrame: 12_345 + 70_000 - 333, sampleRate: 48_000, contextStartTime: .25,
 			reversedBuffers: new WeakMap(), sourceResolver: null, activeSources: new Set(), allNodes: [], mode: 'offline' });
-		const nodes = context.bufferSources as unknown as readonly {
+		const nodes = context.bufferSources as readonly {
 			buffer: AudioBuffer; playbackRate: { value: number }; started: readonly [number, number?, number?];
 		}[];
 		assert.ok(nodes.length > 2);

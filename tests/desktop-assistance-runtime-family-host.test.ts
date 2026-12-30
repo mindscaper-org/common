@@ -218,7 +218,7 @@ function heldTimers(budgetMs: number) {
 			return 0 as unknown as ReturnType<typeof setTimeout>;
 		}
 		return setTimeout(callback, delay);
-	}) as unknown as typeof setTimeout;
+	}) as typeof setTimeout;
 	return { held, setTimeoutImpl };
 }
 
@@ -304,7 +304,7 @@ test('a family that finished its work releases its process after the quiet perio
 		setTimeoutImpl: ((callback: () => void, delay: number) => {
 			if (delay === 90_000) { idle.fire = callback; return 0 as unknown as ReturnType<typeof setTimeout>; }
 			return setTimeout(callback, delay);
-		}) as unknown as typeof setTimeout,
+		}) as typeof setTimeout,
 	});
 	const first = router.run(request());
 	await until(() => processes['onnxruntime-node'][0]?.workers.length === 1);
@@ -334,7 +334,7 @@ test('a family that is busy again keeps the process its next job is using', asyn
 		setTimeoutImpl: ((callback: () => void, delay: number) => {
 			if (delay === 90_000) { idle.fire = callback; return 0 as unknown as ReturnType<typeof setTimeout>; }
 			return setTimeout(callback, delay);
-		}) as unknown as typeof setTimeout,
+		}) as typeof setTimeout,
 	});
 	const first = router.run(request());
 	await until(() => processes['onnxruntime-node'][0]?.workers.length === 1);
@@ -359,7 +359,7 @@ test('disposal cancels a pending idle unload rather than terminating twice', asy
 		setTimeoutImpl: ((callback: () => void, delay: number) => {
 			if (delay === 90_000) { idle.fire = callback; return 0 as unknown as ReturnType<typeof setTimeout>; }
 			return setTimeout(callback, delay);
-		}) as unknown as typeof setTimeout,
+		}) as typeof setTimeout,
 	});
 	const first = router.run(request());
 	await until(() => processes['onnxruntime-node'][0]?.workers.length === 1);

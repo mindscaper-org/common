@@ -82,7 +82,7 @@ export class FramescaperNativeImageSequenceSelectionBroker {
 		if (typeof options.selectFiles !== 'function' || typeof options.mintOpaqueId !== 'function') {
 			throw new TypeError('Image-sequence selection requires chooser and opaque-ID seams.');
 		}
-		this.#options = options as unknown as FramescaperNativeImageSequenceSelectionBrokerOptions;
+		this.#options = options as FramescaperNativeImageSequenceSelectionBrokerOptions;
 	}
 
 	async select(ownerValue: unknown, requestValue: unknown = {}): Promise<FramescaperNativeImageSequenceSelectionV1 | null> {

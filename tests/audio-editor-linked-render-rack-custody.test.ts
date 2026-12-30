@@ -19,9 +19,9 @@ test('Render pitch and speed leaves the retained clip delay out of its new sourc
 			speedRatio: 2, linkPitchAndTempo: true, effects: [createEffect('delay', { params: { time: .05, mix: 1, feedback: 0 } })] }],
 		tracks: [{ id: 'track', type: 'audio', clipIds: ['clip'] }],
 	});
-	const runtime = projectForRuntimeConsumers(project) as unknown as ClipTransformProject;
+	const runtime = projectForRuntimeConsumers(project) as ClipTransformProject;
 	const resources = { createEngine: native.createEngine, sourceChunkProviders: new Map(),
-		sourceBuffers: new Map([['source', buffer as unknown as globalThis.AudioBuffer]]),
+		sourceBuffers: new Map([['source', buffer]]),
 	};
 	const output = await renderLinkedClipAudio(resources, runtime, runtime.clips[0]!, runtime.sources[0]!, new AbortController().signal);
 	const dry = await renderLinkedClipAudio(resources, runtime, { ...runtime.clips[0]!, effects: [] }, runtime.sources[0]!, new AbortController().signal);

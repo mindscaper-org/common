@@ -303,8 +303,8 @@ test('every chapter file states its own place on the timeline in its BWF TimeRef
 	const plan = createExportPlan(project, {
 		mode: 'chapters', format: 'bwf', bitDepth: 24, channelCount: 2, date: '2026-09-04',
 	});
-	const intro = createExportChapterPlan(plan, plan.outputs[0]) as unknown as BroadcastChapterPlan;
-	const verse = createExportChapterPlan(plan, plan.outputs[1]) as unknown as BroadcastChapterPlan;
+	const intro = createExportChapterPlan(plan, plan.outputs[0]) as BroadcastChapterPlan;
+	const verse = createExportChapterPlan(plan, plan.outputs[1]) as BroadcastChapterPlan;
 	// The verse starts four seconds into the project, so its file says so rather
 	// than repeating the intro's position, and the copy the writers compare the
 	// plan against says the same thing.

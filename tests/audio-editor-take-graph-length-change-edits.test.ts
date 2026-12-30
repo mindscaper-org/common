@@ -85,7 +85,7 @@ test('a rendered clip replacement moves the take graph with the clips it ripples
 		type: 'clip/render-replace-many',
 		entries: [{ clipId: 'clip-a', source: replacementSource('render-source', 32) }],
 	} as const;
-	const edited = applyEditorCommand(project, command as unknown as AudioEditorCommand, { now: NOW });
+	const edited = applyEditorCommand(project, command as AudioEditorCommand, { now: NOW });
 
 	assert.equal(
 		edited.clips.find(({ id }) => id === 'clip-b')?.timelineStartFrame,
@@ -107,7 +107,7 @@ function replaceRange(
 	frameCount: number,
 ) {
 	const command = prepareRangeReplacementCommand(
-		projectForCommand(project as unknown as Record<string, unknown>),
+		projectForCommand(project as Record<string, unknown>),
 		{ trackId, startFrame, endFrame, source: replacementSource('replacement-source', frameCount) },
 	);
 	return applyEditorCommand(project, command as AudioEditorCommand, { now: NOW });

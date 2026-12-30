@@ -51,10 +51,10 @@ function captureFixture() {
 	const context = { state: 'running', createMediaStreamDestination: () => ({ stream: stream() }) };
 	const node = { channelCount: 1, channelCountMode: 'max', channelInterpretation: 'speakers' } as unknown as AudioNode;
 	const claim = claimSoundscaperNativeAudioCapture({ sessionId: 'capture-lifetime',
-		context: context as unknown as AudioContext, node, channelCount: 1, sampleRate: 48_000 });
+		context: context as AudioContext, node, channelCount: 1, sampleRate: 48_000 });
 	claim.activate();
 	const lease = acquireSoundscaperNativeAudioCapture({ channelCount: 1, sampleRate: 48_000 });
 	assert.ok(lease);
-	return { context: context as unknown as AudioContext, node, lease, revoke: claim.revoke,
+	return { context: context as AudioContext, node, lease, revoke: claim.revoke,
 		closeContext: () => { context.state = 'closed'; } };
 }

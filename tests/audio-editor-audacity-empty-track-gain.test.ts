@@ -18,7 +18,7 @@ import { createAup4ProjectTree } from '../src/common/editor/aup4-profile.js';
 import { createEffect } from '../src/common/editor/effects.js';
 
 const SAMPLES = [0.25, -0.5];
-const xmlChildren = audacityXmlChildren as unknown as (node: unknown, name: string) => { content: unknown[] }[];
+const xmlChildren = audacityXmlChildren as (node: unknown, name: string) => { content: unknown[] }[];
 const xmlAttributes = audacityXmlAttributes as unknown as (node: unknown, name: string) => { value: unknown }[];
 
 function nativeProject(gain: number, { withClips = false, withRack = false } = {}) {

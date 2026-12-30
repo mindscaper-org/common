@@ -18,7 +18,7 @@ import { createAudioEditorPreferencesV1 } from '../src/common/editor/preferences
 import { ThemeProvider } from '../vendor/audacity-design-system/components/src/ThemeProvider/ThemeProvider.tsx';
 
 // The .jsx modules compile against the global React the browser build provides.
-(globalThis as unknown as { React: unknown }).React = React;
+(globalThis as { React: unknown }).React = React;
 
 const snapshot = {
 	productId: 'soundscaper',

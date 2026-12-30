@@ -5,7 +5,7 @@ import React, { act } from 'react';
 import { ParametricEqNumericInput } from '../src/common/editor/ui/ParametricEqNumericInput.jsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 
-(globalThis as unknown as { React: unknown }).React = React;
+(globalThis as { React: unknown }).React = React;
 
 test('focusing and leaving a rounded EQ field retains exact authored precision', async () => {
 	const dom = installReactTestDom();

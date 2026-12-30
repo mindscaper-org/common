@@ -275,7 +275,7 @@ function lockedProjection(project: PersistedProject, lockedTrackIds: ReadonlySet
 			...track,
 			locked: lockedTrackIds.has(track.id),
 		})),
-	} as unknown as Record<string, unknown>);
+	} as Record<string, unknown>);
 }
 
 function cfrTimingViews(): ReadonlyMap<string, VideoSourceTimingView> {

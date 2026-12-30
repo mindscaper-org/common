@@ -9,7 +9,7 @@ export function createBusNoiseProfileRenderProject(
 	project: EffectAudioProject, effect: EffectAudioEffect, scope: 'group' | 'send', busId: string,
 ): EffectAudioProject {
 	if (!hasProductionMixerProjectAuthority(project)) throw new TypeError('Bus profiling requires the production mixer graph.');
-	const mixer = project.mixer as unknown as MixerGraphV21;
+	const mixer = project.mixer as MixerGraphV21;
 	const field = scope === 'group' ? 'groups' : 'sends';
 	const bus = mixer[field].find(candidate => candidate.id === busId);
 	const effectIndex = bus?.effects.findIndex(candidate => candidate.id === effect.id) ?? -1;

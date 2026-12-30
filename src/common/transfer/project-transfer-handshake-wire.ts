@@ -197,7 +197,7 @@ export function admitProjectTransferMessage(value: unknown): ProjectTransferMess
 		sessionId: admitSessionId(requireProjectTransferField(record, 'sessionId'), kind === 'abort'),
 	};
 	admitMessageBody(kind, record, fields);
-	return Object.freeze(fields) as unknown as ProjectTransferMessage;
+	return Object.freeze(fields) as ProjectTransferMessage;
 }
 
 function admitMessageBody(

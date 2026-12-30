@@ -58,7 +58,7 @@ test('VFR slip clamp crosses a collapsed sparse gap to the nearest reappearing l
 		sequences: [{ id: 'main', rate: RATE, trackIds: ['video-track'] }],
 		primarySequenceId: 'main', sources: [source], clips: [clip], tracks: [track],
 	});
-	const project = projectForCommand(persisted as unknown as Record<string, unknown>);
+	const project = projectForCommand(persisted as Record<string, unknown>);
 	const view: VideoSourceTimingView = Object.freeze({
 		kind: 'vfr', reference: PUBLICATION.reference, index: INDEX,
 	});

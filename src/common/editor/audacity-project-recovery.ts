@@ -28,7 +28,7 @@ interface BlockLoss {
 	readonly unavailableFrames: number;
 }
 type RecoveryReport = { items: RecoveryItem[]; [key: string]: unknown };
-const children = audacityXmlChildren as unknown as (node: XmlNode, name: string) => XmlNode[];
+const children = audacityXmlChildren as (node: XmlNode, name: string) => XmlNode[];
 const attribute = audacityXmlAttribute as (node: XmlNode, name: string, fallback?: unknown) => unknown;
 
 /** Salvage only a private import copy. This never edits the source database. */

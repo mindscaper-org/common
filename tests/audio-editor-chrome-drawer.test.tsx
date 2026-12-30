@@ -12,7 +12,7 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 
 // The .jsx modules compile against the global React the browser build provides.
-(globalThis as unknown as { React: unknown }).React = React;
+(globalThis as { React: unknown }).React = React;
 
 const menus = [
 	{ id: 'file', label: 'File', items: [] },

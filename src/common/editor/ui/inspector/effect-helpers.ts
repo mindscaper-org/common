@@ -21,11 +21,11 @@ export function defaultRackEffectReplacement(type: string) {
 	return { type, params: effect.params, context: effect.context ?? null, state: effect.state ?? null,
 		...(type === 'audacity-noise-reduction' && { enabled: false }) };
 }
-const resolveAudioEffectLabel = audioSelectionEffectLabel as unknown as (
+const resolveAudioEffectLabel = audioSelectionEffectLabel as (
 	type: string | null | undefined,
 	copyOrLocale: CopyOrLocale,
 ) => string;
-const resolveCanonicalCopy = canonicalCopyValue as unknown as (
+const resolveCanonicalCopy = canonicalCopyValue as (
 	key: string,
 	copyOrLocale: CopyOrLocale,
 ) => string;

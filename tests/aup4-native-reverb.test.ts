@@ -22,7 +22,7 @@ import { createEffect } from '../src/common/editor/effects.js';
 
 type XmlNode = ReturnType<typeof createAudacityXmlNode>;
 type NativeParameter = readonly [name: string, value: string];
-const audacityXmlChildren = readXmlChildren as unknown as (node: unknown, name: string) => XmlNode[];
+const audacityXmlChildren = readXmlChildren as (node: unknown, name: string) => XmlNode[];
 const createNativeRack = createAup4EffectsNode as unknown as (effects: unknown[], opaqueRack: XmlNode) => XmlNode;
 
 // Literal CapturedParameters keys and processing settings from Audacity

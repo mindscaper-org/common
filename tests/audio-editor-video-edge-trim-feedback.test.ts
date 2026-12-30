@@ -105,7 +105,7 @@ test('the service reports only commit outcomes, after a successful mutation or a
 
 test('blocked, refused, and failed commits never publish trim-result feedback', () => {
 	const fixture = createPersistedVideoProject({ timeline: true });
-	const project = projectForCommand(fixture.project as unknown as Record<string, unknown>);
+	const project = projectForCommand(fixture.project as Record<string, unknown>);
 	const events: string[] = [];
 	const common = {
 		lifetime: { assertActive: () => undefined },
@@ -138,7 +138,7 @@ test('blocked, refused, and failed commits never publish trim-result feedback', 
 
 function serviceHarness(events: string[]) {
 	const fixture = createPersistedVideoProject({ timeline: true });
-	const project = projectForCommand(fixture.project as unknown as Record<string, unknown>);
+	const project = projectForCommand(fixture.project as Record<string, unknown>);
 	return createVideoEdgeTrimService({
 		lifetime: { assertActive: () => undefined },
 		getProject: () => project,

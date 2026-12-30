@@ -249,7 +249,7 @@ test('the prepared batch atomically extends the clip without moving later nonove
 	const document = currentProject();
 	const fixture = request(
 		paste(),
-		projectForCommand(document as unknown as Record<string, unknown>) as unknown as ControllerProject,
+		projectForCommand(document as Record<string, unknown>) as unknown as ControllerProject,
 	);
 	await commitPasteIntoExistingClipCommand(fixture.input);
 	const result = applyEditorCommand(document, fixture.commits[0]!, { now: NOW });
@@ -268,7 +268,7 @@ test('an insert-track join still ripples later material by the inserted duration
 	const document = currentProject();
 	const fixture = request(
 		{ ...paste(), mode: 'insert-track' },
-		projectForCommand(document as unknown as Record<string, unknown>) as unknown as ControllerProject,
+		projectForCommand(document as Record<string, unknown>) as unknown as ControllerProject,
 	);
 	await commitPasteIntoExistingClipCommand(fixture.input);
 	const prepared = fixture.commits[0]!;
@@ -287,7 +287,7 @@ test('extending a joined clip trims only material that collides with its new tai
 	const document = currentProject({ laterStartFrame: 15, laterDurationFrames: 3 });
 	const fixture = request(
 		paste(),
-		projectForCommand(document as unknown as Record<string, unknown>) as unknown as ControllerProject,
+		projectForCommand(document as Record<string, unknown>) as unknown as ControllerProject,
 	);
 	await commitPasteIntoExistingClipCommand(fixture.input);
 	const result = applyEditorCommand(document, fixture.commits[0]!, { now: NOW });

@@ -96,7 +96,7 @@ test('controller trimming resizes ordinary clips before and after a loop is expa
 	let document = projectFixture(original);
 	const service = createClipTransformService({
 		lifetime: { assertActive() {} }, copy: { audioClipNotFound: 'Missing clip', track: 'Track', timelineFramesFinite: 'Invalid frame' },
-		getProject: () => resolveRuntimeProjectProjection(document) as unknown as ClipTransformProject,
+		getProject: () => resolveRuntimeProjectProjection(document) as ClipTransformProject,
 		getSelectedClipId: () => 'clip', editingBlocked: () => false, createId: prefix => `${prefix}-new`,
 		snapTimelineFrame: frame => Number(frame), activeSelection: () => null,
 		commit: command => { document = applySoundscaperProjectCommand(document, command); return document; },
@@ -132,7 +132,7 @@ test('legacy single-pass controller geometry uses its audible media when trimmin
 		let document = projectFixture(legacyLoop(50, 25));
 		const service = createClipTransformService({
 			lifetime: { assertActive() {} }, copy: { audioClipNotFound: 'Missing clip', track: 'Track', timelineFramesFinite: 'Invalid frame' },
-			getProject: () => resolveRuntimeProjectProjection(document) as unknown as ClipTransformProject,
+			getProject: () => resolveRuntimeProjectProjection(document) as ClipTransformProject,
 			getSelectedClipId: () => 'clip', editingBlocked: () => false, createId: prefix => `${prefix}-new`,
 			snapTimelineFrame: frame => Number(frame), activeSelection: () => null,
 			commit: command => { document = applySoundscaperProjectCommand(document, command); return document; },

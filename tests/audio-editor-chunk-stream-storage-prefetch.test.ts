@@ -127,7 +127,7 @@ function createFixture({
 	const dispatch = (data: StreamMessage): void => {
 		for (const listener of listeners) listener({ data });
 	};
-	const server = installChunkStreamWorker(scope as unknown as typeof globalThis);
+	const server = installChunkStreamWorker(scope as typeof globalThis);
 	const control = new LinkedPort();
 	const workletPackets = new LinkedPort();
 	const packets = new LinkedPort();

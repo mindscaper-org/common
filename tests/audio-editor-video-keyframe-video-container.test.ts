@@ -132,7 +132,7 @@ function assertInvalidWebmBeforeGuard(bytes: Uint8Array, guardedOffset: number):
 				&& Number(property) >= guardedOffset) throw unexpectedRead;
 			return Reflect.get(target, property, target) as unknown;
 		},
-	}) as unknown as Uint8Array;
+	});
 	assert.throws(
 		() => assertFiniteVideoKeyframeContainer(guarded, 'webm'),
 		(error: unknown) => error instanceof TypeError && /finite WebM container/u.test(error.message),

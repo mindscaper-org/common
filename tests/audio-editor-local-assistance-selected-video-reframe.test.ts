@@ -251,7 +251,7 @@ test('selected-video source-time authority compactly binds more than 100,000 exa
 			sampleFrameCount: frameCount * 2_000 }],
 		clips: [{ ...baseProject().clips[0]!, sequenceStartFrame: 0,
 			sequenceFrameCount: frameCount, sourceInFrame: 0, sourceFrameCount: frameCount }],
-	} as unknown as ReturnType<typeof baseProject>;
+	} as ReturnType<typeof baseProject>;
 	const descriptor = createLocalAssistanceSelectedVideoSourceTimeDescriptorV1(
 		resolveLocalAssistanceSelectedVideoAuthority({
 			getProject: () => project, getSelectedClipId: () => 'video-clip',

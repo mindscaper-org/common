@@ -27,7 +27,7 @@ export interface FrameCanonicalRollRippleTrimTargets {
 	readonly shifted: readonly FrameCanonicalTrimParticipant[];
 }
 
-const collectClipTransformIds = collectLegacyClipTransformIds as unknown as (
+const collectClipTransformIds = collectLegacyClipTransformIds as (
 	project: FrameTrimDataRecord,
 	activeClipId: string,
 ) => string[];

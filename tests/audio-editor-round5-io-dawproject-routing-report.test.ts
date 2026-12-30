@@ -35,7 +35,7 @@ for (const [field, patch] of [
 ] as const) test(`DAWproject identifies its omitted assignment ${field} at the actual connection`, () => {
 	const project = fixture(patch);
 	const original = structuredClone(project);
-	const result = createDawprojectExport({ project: project as unknown as Readonly<Record<string, unknown>> });
+	const result = createDawprojectExport({ project: project as Readonly<Record<string, unknown>> });
 	const warning = result.report.items.find(item => item.code === 'dawproject.routing-features-omitted');
 	assert.ok(warning);
 	assert.deepEqual(warning.scope, { kind: 'mixer-edge', id: 'assignment:mixer-node:bus:master' });
@@ -51,7 +51,7 @@ for (const [field, patch] of [
 });
 
 test('ordinary default routing carries no unsupported-connection warning', () => {
-	const result = createDawprojectExport({ project: fixture() as unknown as Readonly<Record<string, unknown>> });
+	const result = createDawprojectExport({ project: fixture() as Readonly<Record<string, unknown>> });
 	assert.equal(result.report.items.some(item => item.code === 'dawproject.routing-features-omitted'), false);
 });
 
@@ -59,7 +59,7 @@ test('the concrete routing warning is published before preparing the user save t
 	const project = fixture({ level: 10 ** (-12 / 20) });
 	let prepared = false;
 	const state: { deliveryReport?: DeliveryReport } = {};
-	const native = createFixture({ getProject: () => project as unknown as NativeProjectDocument });
+	const native = createFixture({ getProject: () => project as NativeProjectDocument });
 	native.replaceProject(project.id);
 	const runtime = { ...native.runtime,
 		fileService: { ...native.runtime.fileService, prepareSave: async () => {

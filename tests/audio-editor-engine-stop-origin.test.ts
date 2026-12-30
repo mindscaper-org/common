@@ -12,7 +12,7 @@ const START_FRAME = 12_000;
 
 function fixture() {
 	const context = new MockAudioContext();
-	const project = createProject() as unknown as EngineProject;
+	const project = createProject() as EngineProject;
 	const sources = new Map([
 		['source-1', new MockAudioBuffer(1, 48_000, 48_000) as unknown as AudioBuffer],
 	]);

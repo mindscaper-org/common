@@ -290,7 +290,7 @@ test('capability policy inspects clipboard clip warp maps across every supported
 			}],
 			...(schemaVersion >= 3 && { annotations: [] }),
 			...(schemaVersion >= 4 && { takeGroups: [] }),
-		} as unknown as AudioEditorClipboard;
+		} as AudioEditorClipboard;
 		assert.throws(
 			() => assertEditorCommandCapabilities(
 				{ type: 'clipboard/paste', clipboard, atFrame: 0 },
@@ -317,7 +317,7 @@ test('capability policy inspects clipboard video composition across every suppor
 			}],
 			...(schemaVersion >= 3 && { annotations: [] }),
 			...(schemaVersion >= 4 && { takeGroups: [] }),
-		} as unknown as AudioEditorClipboard;
+		} as AudioEditorClipboard;
 		assert.throws(
 			() => assertEditorCommandCapabilities(
 				{ type: 'clipboard/paste', clipboard, atFrame: 0 },
@@ -342,7 +342,7 @@ test('capability policy refuses disguised keyframes in legacy V5 and current V6 
 			}],
 			annotations: [],
 			takeGroups: [],
-		} as unknown as AudioEditorClipboard;
+		} as AudioEditorClipboard;
 		assert.throws(
 			() => assertEditorCommandCapabilities(
 				{ type: 'clipboard/paste', clipboard, atFrame: 0 },
@@ -367,7 +367,7 @@ test('clipboard capability inspection applies one aggregate budget to shared cli
 		tracks: createFixtureArray(50_001, () => track),
 		annotations: [],
 		takeGroups: [],
-	} as unknown as AudioEditorClipboard;
+	} as AudioEditorClipboard;
 	assert.throws(
 		() => assertEditorCommandCapabilities(
 			{ type: 'clipboard/paste', clipboard, atFrame: 0 },

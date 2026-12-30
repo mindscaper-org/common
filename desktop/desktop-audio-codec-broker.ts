@@ -400,7 +400,7 @@ function validateRuntimes(value: unknown): DesktopAudioCodecProviderRuntimeTuple
 			throw runtimeOrderError();
 		}
 	}
-	return Object.freeze([...value]) as unknown as DesktopAudioCodecProviderRuntimeTuple;
+	return Object.freeze([...value]) as DesktopAudioCodecProviderRuntimeTuple;
 }
 
 function runtimeOrderError(): TypeError {

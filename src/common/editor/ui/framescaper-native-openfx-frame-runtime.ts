@@ -27,7 +27,7 @@ export function createFramescaperNativeOpenFxFrameRuntimeNativeMedia(
 					const envelope = exactEnvelope(event.data);
 					if (envelope === null) return;
 					if (event.ports.length !== 1) throw new TypeError('OpenFX frame offer requires one port.');
-					listener(exactOffer(envelope.offer), event.ports[0] as unknown as FramescaperOpenFxRendererMessagePort);
+					listener(exactOffer(envelope.offer), event.ports[0] as FramescaperOpenFxRendererMessagePort);
 				} catch { for (const offered of event.ports) offered.close(); }
 			};
 			scope.addEventListener('message', receive as EventListener);

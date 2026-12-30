@@ -45,7 +45,7 @@ function markedRifx(codePage = 0): File {
 for (const codePage of [0, 866]) {
 	test(`controller RIFX streaming import retains big-endian region annotations and reports text loss (${codePage})`, async () => {
 		const fixture = createFixture();
-		fixture.setProject(createCurrentAudioEditorProject({ id: 'rifx-markers', sampleRate: 48_000 }) as unknown as Record<string, unknown>);
+		fixture.setProject(createCurrentAudioEditorProject({ id: 'rifx-markers', sampleRate: 48_000 }) as Record<string, unknown>);
 		const service = createProjectImportService(fixture.runtime);
 		const result = await service.importFile(markedRifx(codePage));
 		assert.equal(result.destination, 'timeline');

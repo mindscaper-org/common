@@ -230,7 +230,7 @@ function defaultWorkerFactory(): ReviewedEffectWorkerPort {
 	return new Worker(new URL('./offline-worker-entry.ts', import.meta.url), {
 		type: 'module',
 		name: 'soundscaper-reviewed-effect',
-	}) as unknown as ReviewedEffectWorkerPort;
+	}) as ReviewedEffectWorkerPort;
 }
 
 function unrefTimer(timer: TimerHandle): void {

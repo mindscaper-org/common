@@ -35,7 +35,7 @@ const PAL = Object.freeze({ num: 25, den: 1 });
 
 test('an AUP4 export states the track state the folder gives it', () => {
 	const project = audioProject({ folderMuted: true });
-	const projected = projectTrackFolderMediaStateV12(project) as unknown as {
+	const projected = projectTrackFolderMediaStateV12(project) as {
 		tracks: readonly Record<string, unknown>[];
 	};
 	assert.equal(projected.tracks[0]?.mute, true, 'the projection is what playback renders');

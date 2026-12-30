@@ -7,7 +7,7 @@ test('preload forwards only a same-window closed request with one port', () => {
 	let listener!: (event: MessageEvent) => void;
 	const target = { addEventListener: (_type: string, callback: (event: MessageEvent) => void) => { listener = callback; } };
 	const sent: unknown[][] = [];
-	installAiDenoisePreload(target as unknown as Window, { postMessage: (...args) => { sent.push(args); } });
+	installAiDenoisePreload(target as Window, { postMessage: (...args) => { sent.push(args); } });
 	const request = { sessionId: 'a'.repeat(40), sampleRate: 48000, channelCount: 1 };
 	const port = { postMessage: () => undefined, close: () => undefined };
 	const event = { source: target, data: { type: 'soundscaper-ai-denoise-connect-v1', request }, ports: [port] };

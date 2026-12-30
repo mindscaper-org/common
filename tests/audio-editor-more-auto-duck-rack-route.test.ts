@@ -55,7 +55,7 @@ for (const scope of ['track', 'master', 'group', 'send'] as const) {
 		const custom = { ...authored, edges: authored.edges.map(edge => edge.id === routes()[0]!.id
 			? { ...edge, level: 0.25, channelMap: [1, 0] } : edge) };
 		controller.actions.edit.commit({ type: 'mixer-graph/set', expected: authored as unknown as Readonly<Record<string, unknown>>,
-			mixer: custom as unknown as Readonly<Record<string, unknown>> });
+			mixer: custom as Readonly<Record<string, unknown>> });
 		controller.actions.effects.setMasterGain(0.5);
 		assert.deepEqual(routes()[0], custom.edges.find(edge => edge.id === routes()[0]!.id), 'unrelated edits preserve advanced control routing');
 		controller.actions.effects.update(scope, targetId, effectId, { context: { controlTrackId: 'alternate' } });

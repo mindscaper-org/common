@@ -30,7 +30,7 @@ test('real current playback windows reuse admitted curves while scheduling every
 	};
 	try {
 		for (let window = 0; window < 5; window++) {
-			const output = scheduleProjectAutomationLanesV21(project as unknown as EngineProject, registry,
+			const output = scheduleProjectAutomationLanesV21(project as EngineProject, registry,
 				{ fromFrame: 0, toFrame: 48, contextStartTime: window * 0.001, sampleRate, contextSampleRate: sampleRate });
 			assert.deepEqual(output, project.automationLanes.map(lane => ({ laneId: lane.id,
 				events: [{ kind: 'set', frame: 0, value: 0.5 }, { kind: 'linear', frame: 48, value: 0.8 }] })));

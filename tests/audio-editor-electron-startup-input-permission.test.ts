@@ -52,7 +52,7 @@ for (const [source, microphone] of [['display', 'missing'], ['display', 'denied'
 			const audioHost = createSoundscaperAudioHostRuntime({ controller: hostController,
 				bridge: { nativeAudioHelperAvailability: async () => ({ payload: { status: 'unavailable' }, backends: [] }),
 					setNativeAudioHelperEnabled: async () => true } as unknown as SoundscaperNativeServicesBridge,
-				engine: { getAudioContext: () => engine.getAudioContext() as unknown as Promise<AudioContext> } });
+				engine: { getAudioContext: () => engine.getAudioContext() as Promise<AudioContext> } });
 			try {
 				await audioHost.refresh();
 				assert.equal(audioHost.getSnapshot().error, '');

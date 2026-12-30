@@ -28,7 +28,7 @@ void test('annotation drags publish one latest preview per frame, skip repeated 
 			locale="en" pixelsPerSecond={100} sampleRate={100} scrollX={0} viewportWidth={500} blocked={false}
 			run={(operation: () => unknown) => operation()} createAnnotation={() => undefined} /></Profiler>));
 		const layer = dom.one('[data-timeline-annotation-layer]'); const row = dom.one('[data-annotation-id="marker"]');
-		(layer as unknown as { getBoundingClientRect: () => object }).getBoundingClientRect = () => ({ left: 0, top: 0, width: 500, height: 20 });
+		(layer as { getBoundingClientRect: () => object }).getBoundingClientRect = () => ({ left: 0, top: 0, width: 500, height: 20 });
 		const event = (clientX: number, pointerId = 1) => ({ button: 0, pointerId, clientX, target: row, currentTarget: row, preventDefault() {}, stopPropagation() {} });
 		await act(async () => reactProps(row).onPointerDown?.(event(100)));
 		const before = commits;

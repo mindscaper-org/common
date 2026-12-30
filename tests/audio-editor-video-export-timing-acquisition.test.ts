@@ -134,7 +134,7 @@ test('export timing captures source identity before asynchronous VFR loading', a
 		fixture.dependencies,
 		{ assertCurrent() {}, requiredSourceIds: ['camera-vfr'] },
 	);
-	const source = fixture.sources.find(({ id }) => id === 'camera-vfr')! as unknown as Record<string, unknown>;
+	const source = fixture.sources.find(({ id }) => id === 'camera-vfr')! as Record<string, unknown>;
 	source.contentSha256 = CFR_SHA256;
 	continueLoad();
 	const lease = await acquisition;

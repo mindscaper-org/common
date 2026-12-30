@@ -381,7 +381,7 @@ function snapshotOptions(value: unknown): NormalizedOptions {
 	let createSeekPort = record.createSeekPort;
 	if (createSeekPort === undefined) {
 		createSeekPort = (video: OfflineHtmlVideoElement, options: VideoRetimeHtmlVideoSeekPortOptions) => (
-			createVideoRetimeHtmlVideoSeekPort(video as unknown as HTMLVideoElement, options)
+			createVideoRetimeHtmlVideoSeekPort(video as HTMLVideoElement, options)
 		);
 	}
 	if (typeof createSeekPort !== 'function') {

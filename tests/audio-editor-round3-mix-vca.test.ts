@@ -17,7 +17,7 @@ const now = '2026-10-07T00:00:00.000Z';
 test('one combined in-place print removes only its baked VCA membership', () => {
 	const project = fixture();
 	const original = structuredClone(project);
-	const target = project.tracks[0]! as unknown as ControllerTrack;
+	const target = project.tracks[0]! as ControllerTrack;
 	const snapshot = createMixRenderSnapshot(project as unknown as ControllerProject, [target], {
 		mixDown: true, renderEffects: true,
 	}) as unknown as typeof project;
@@ -34,7 +34,7 @@ test('one combined in-place print removes only its baked VCA membership', () => 
 
 test('an individual print retains the VCA controls excluded from its snapshot', () => {
 	const project = fixture();
-	const target = project.tracks[0]! as unknown as ControllerTrack;
+	const target = project.tracks[0]! as ControllerTrack;
 	const snapshot = createMixRenderSnapshot(project as unknown as ControllerProject, [target], {
 		mixDown: false, renderEffects: true,
 	}) as unknown as typeof project;
@@ -44,7 +44,7 @@ test('an individual print retains the VCA controls excluded from its snapshot', 
 
 test('an individual sibling inherits its source track VCA controls without changing original members', () => {
 	const project = fixture();
-	const target = project.tracks[0]! as unknown as ControllerTrack;
+	const target = project.tracks[0]! as ControllerTrack;
 	const applied = renderCommit(project, target, false, false);
 	const sibling = applied.tracks.find(({ id }) => !project.tracks.some(track => track.id === id));
 	assert.ok(sibling);
@@ -58,7 +58,7 @@ function renderCommit(project: ReturnType<typeof fixture>, target: ControllerTra
 	let counter = 0;
 	const createId = (prefix: string) => `${prefix}-${++counter}`;
 	const prepared = prepareMixRenderOperationCommit(project as unknown as ControllerProject, [{
-		targetTracks: [target], source: source('printed') as unknown as ControllerSource,
+		targetTracks: [target], source: source('printed') as ControllerSource,
 		startFrame: 0, name: 'Voice',
 	}], normalizeMixRenderOptions({ mixDown, renderEffects: true, replaceOriginals }), { createId });
 	const routed = preserveProductionMixRenderRouting(project as unknown as ControllerProject,

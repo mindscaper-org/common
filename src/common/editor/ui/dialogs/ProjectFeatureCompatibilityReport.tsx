@@ -62,7 +62,7 @@ export interface ProjectFeatureCompatibilityNoticeCopy {
 	readonly [key: string]: string;
 }
 
-const resolveAudioEffectLabel = audioEffectLabel as unknown as (
+const resolveAudioEffectLabel = audioEffectLabel as (
 	type: string,
 	copy: Readonly<Record<string, string>>,
 ) => string;

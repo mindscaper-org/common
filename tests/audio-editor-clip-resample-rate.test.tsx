@@ -8,7 +8,7 @@ import ClipResampleDialog from '../src/common/editor/ui/inspector/ClipResampleDi
 import { parseClipResampleRate } from '../src/common/editor/ui/inspector/clip-resample-rate.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 
-(globalThis as unknown as { React: unknown }).React = React;
+(globalThis as { React: unknown }).React = React;
 
 test('clip rate admission refuses omitted, fractional and unsupported rates', () => {
 	for (const draft of ['', ' ', '0', '7999', '384001', '44100.5', '44,100', 'not a rate']) {

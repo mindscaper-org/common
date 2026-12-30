@@ -12,7 +12,7 @@ test('PDC preparation avoids intermediate track projections and preserves filter
 		{ type: 'audio', id: 'last' },
 	];
 	tracks.filter = () => { throw new Error('PDC allocated an intermediate track projection'); };
-	const project = { sampleRate: 48_000, tracks, mixer: { groups: [], sends: [] } } as unknown as EngineProject;
+	const project = { sampleRate: 48_000, tracks, mixer: { groups: [], sends: [] } } as EngineProject;
 	assert.deepEqual([...compileProjectPdcPlan(project).trackLatencyFrames], [['0', 0], ['last', 0]]);
 	assert.deepEqual([...compileProjectPdcPlan(project, { trackId: 0, fallbackTrackIndexIds: true }).trackLatencyFrames], [['0', 0]]);
 	assert.deepEqual([...compileProjectPdcPlan(project, { trackId: 0 }).trackLatencyFrames], []);
@@ -22,7 +22,7 @@ test('PDC preparation avoids intermediate track projections and preserves filter
 test('PDC maxima support large projects without spreading the map into an argument list', () => {
 	const project = { sampleRate: 48_000, tracks: createFixtureArray(150_000, (index) => ({
 		type: 'audio', id: String(index), effects: [],
-	})), mixer: { groups: [], sends: [] } } as unknown as EngineProject;
+	})), mixer: { groups: [], sends: [] } } as EngineProject;
 	const plan = compileProjectPdcPlan(project);
 	assert.equal(plan.trackLatencyFrames.size, 150_000);
 	assert.equal(plan.maximumTrackLatencyFrames, 0);

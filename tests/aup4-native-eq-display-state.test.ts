@@ -9,7 +9,7 @@ import {
 import { createAup4EffectsNode, readAup4EffectsNode } from '../src/common/editor/aup4-effects.js';
 
 type XmlNode = ReturnType<typeof createAudacityXmlNode>;
-const xmlChildren = readXmlChildren as unknown as (node: unknown, name: string) => XmlNode[];
+const xmlChildren = readXmlChildren as (node: unknown, name: string) => XmlNode[];
 
 // EqualizationParameters::IsLinear requires both draw mode and the linear flag.
 // Graphic mode ignores a retained InterpolateLin value of 1. This static state

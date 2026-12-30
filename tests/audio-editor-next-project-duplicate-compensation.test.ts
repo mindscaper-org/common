@@ -129,7 +129,7 @@ test('default Duplicate menu rolls back a failed product IndexedDB routing put, 
 	const database = await new Promise<IDBDatabase>((resolve, reject) => {
 		const opening = (indexedDB as unknown as IDBFactory).open(store.databaseName);
 		opening.onerror = () => reject(opening.error);
-		opening.onsuccess = () => resolve(opening.result as unknown as IDBDatabase);
+		opening.onsuccess = () => resolve(opening.result);
 	});
 	const prototype = Object.getPrototypeOf(database.transaction('settings', 'readwrite').objectStore('settings')) as IDBObjectStore;
 	const put = prototype.put;

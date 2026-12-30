@@ -130,7 +130,7 @@ test('a refusal the receiving origin named travels back to the sender by name', 
 				index: 0,
 				reason: 'A transfer entry may not be backed by shared memory.',
 			}),
-		})) as unknown as TransferRuntime['importBundle'],
+		})) as TransferRuntime['importBundle'],
 	};
 	const collection = await collectTransferArchives({ runtime: sending, store: sendingStore });
 	const { senderPort, receiverPort } = linkedWindowPorts();

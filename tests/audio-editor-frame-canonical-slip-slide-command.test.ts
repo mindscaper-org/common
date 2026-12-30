@@ -35,7 +35,7 @@ const NOW = '2026-08-11T18:30:00.000Z';
 
 type PersistedProject = ReturnType<typeof createProject>;
 
-const planSlipSlide = planFrameCanonicalSlipSlide as unknown as (
+const planSlipSlide = planFrameCanonicalSlipSlide as (
 	project: unknown,
 	timingViews: ReadonlyMap<string, VideoSourceTimingView>,
 	request: FrameCanonicalSlipSlideRequest,
@@ -162,7 +162,7 @@ function createProject() {
 }
 
 function commandProjection(project: PersistedProject) {
-	return projectForCommand(project as unknown as Record<string, unknown>);
+	return projectForCommand(project as Record<string, unknown>);
 }
 
 function timingViews(): ReadonlyMap<string, VideoSourceTimingView> {

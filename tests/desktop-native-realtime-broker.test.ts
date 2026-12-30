@@ -49,7 +49,7 @@ function createPort(): PortProbe {
 			touched.push(`set:${String(key)}`);
 			return Reflect.set(object, key, value, receiver);
 		},
-	}) as unknown as NativeRealtimeTransferredPort;
+	}) as NativeRealtimeTransferredPort;
 	return { port, touched, closeCount: () => closeCount };
 }
 

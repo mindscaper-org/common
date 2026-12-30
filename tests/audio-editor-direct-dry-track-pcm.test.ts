@@ -19,7 +19,7 @@ function fixture() {
 	const project = createAudioEditorProjectV17({ sampleRate: 44_100, masterChannels: 2,
 		sources: [createAudioSource({ id: 'source', sampleRate: 44_100, channelCount: 2, frameCount: 2_003 })],
 		tracks: [createAudioTrack({ id: 'track', clipIds: ['clip'] })], clips: [clip],
-	}) as unknown as EffectAudioProject;
+	}) as EffectAudioProject;
 	return { channels, buffer, project, sources: new Map([['source', buffer]]) };
 }
 

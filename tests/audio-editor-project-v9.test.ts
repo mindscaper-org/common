@@ -48,10 +48,10 @@ test('the current project normalizes and owns its feature-requirements manifest'
 	assert.deepEqual(cloned, project);
 	assert.notStrictEqual(cloned.featureRequirements, project.featureRequirements);
 
-	const withoutManifest = structuredClone(project) as unknown as Record<string, unknown>;
+	const withoutManifest = structuredClone(project) as Record<string, unknown>;
 	delete withoutManifest.featureRequirements;
 	assert.throws(() => validateAudioEditorProjectV17(withoutManifest), /feature.*requirements/iu);
-	const malformed = structuredClone(project) as unknown as Record<string, unknown>;
+	const malformed = structuredClone(project) as Record<string, unknown>;
 	(malformed.featureRequirements as { requirements: Record<string, unknown>[] }).requirements.push({
 		...(malformed.featureRequirements as { requirements: Record<string, unknown>[] }).requirements[0],
 	});

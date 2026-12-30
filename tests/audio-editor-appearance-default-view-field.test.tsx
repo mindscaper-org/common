@@ -13,7 +13,7 @@ import WorkspacePreferencesDialog from '../src/common/editor/ui/dialogs/Workspac
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 
 // The .jsx modules compile against the global React the browser build provides.
-(globalThis as unknown as { React: unknown }).React = React;
+(globalThis as { React: unknown }).React = React;
 
 test('the track display preferences page shows the stored default view in a labelled field', () => {
 	const labels: Record<string, string> = {

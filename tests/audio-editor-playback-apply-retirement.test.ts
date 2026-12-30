@@ -71,7 +71,7 @@ for (const fallback of [false, true]) test(`a canonical edit still preparing pre
 	};
 	const sources = new Map([['source', new MockAudioBuffer(1, 480_000, 48_000) as unknown as AudioBuffer]]);
 	const engine = createAudioEditorEngine({ audioContextFactory: () => context as unknown as EngineAudioContext });
-	const host = engine as unknown as EngineRuntimeHost;
+	const host = engine as EngineRuntimeHost;
 	engine.loadProject(original, sources);
 	await engine.play();
 	const oldGraph = host.graph;

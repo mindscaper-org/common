@@ -111,7 +111,7 @@ function defaultSpawnTreeKiller(
 ): ProcessTreeKillerChild {
 	return nodeSpawn(executable, [...argv], {
 		env: { ...options.env }, shell: false, stdio: 'ignore', windowsHide: true,
-	}) as unknown as ProcessTreeKillerChild;
+	}) as ProcessTreeKillerChild;
 }
 
 function windowsRoot(environment: Readonly<Record<string, string | undefined>>): string | null {

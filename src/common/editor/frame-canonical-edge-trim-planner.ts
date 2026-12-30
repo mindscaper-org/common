@@ -54,7 +54,7 @@ interface Candidate {
 	readonly previews: readonly FrameCanonicalEdgeTrimPreview[];
 }
 
-const collectClipTrimIds = collectLegacyClipTrimIds as unknown as (
+const collectClipTrimIds = collectLegacyClipTrimIds as (
 	project: DataRecord,
 	activeClipId: string,
 	edge: FrameCanonicalTrimEdge,

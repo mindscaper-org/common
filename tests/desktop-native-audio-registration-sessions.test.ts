@@ -84,7 +84,7 @@ function registrationFixture() {
 						result: { backend: 'wasapi', status: 'available', detail: '', devices: [] } }));
 					return;
 				}
-				const port = ports[0] as unknown as QueuedPort;
+				const port = ports[0] as QueuedPort;
 				port.on('message', ({ data }) => {
 					const config = data as Record<string, unknown>;
 					if (config.kind !== 'configure') return;

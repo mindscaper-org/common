@@ -14,7 +14,7 @@ import { MockAudioBuffer, MockAudioContext } from './helpers/mock-audio-context.
 function fixture() {
 	const context = new MockAudioContext();
 	const engine = createAudioEditorEngine({ audioContextFactory: () => context as unknown as EngineAudioContext });
-	engine.loadProject(createProject() as unknown as EngineProject,
+	engine.loadProject(createProject() as EngineProject,
 		new Map([['source-1', new MockAudioBuffer(1, 48_000, 48_000) as unknown as AudioBuffer]]));
 	return { engine, context };
 }
@@ -24,7 +24,7 @@ test('a small direct engine seek while playing invalidates synchronously before 
 	const unsubscribe = subscribeEnginePlayheadDiscontinuity(engine, () => { invalidations++; previous.push(engine.getPositionFrames()); });
 	try {
 		await engine.play(); context.currentTime += 0.01;
-		(engine as unknown as EngineRuntimeHost)[ENGINE_EMIT_POSITION]();
+		(engine as EngineRuntimeHost)[ENGINE_EMIT_POSITION]();
 		const old = engine.getPositionFrames(); assert.equal(invalidations, 0);
 		engine.seek(old + 1); assert.equal(invalidations, 1); assert.deepEqual(previous, [old]);
 		unsubscribe(); unsubscribe(); engine.seek(old + 2); assert.equal(invalidations, 1);

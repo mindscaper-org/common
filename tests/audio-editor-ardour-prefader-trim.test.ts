@@ -28,7 +28,7 @@ for (const { trim, send, enabled, discrete } of profiles) {
 		const native = createNodeWebAudioEngineFactory(context);
 		const buffer = new AudioBuffer({ numberOfChannels: 1, length: 48000, sampleRate: 48000 }); buffer.getChannelData(0).fill(.25);
 		const engine = native.createEngine();
-		engine.loadProject(projectForRuntimeConsumers(project), new Map([[project.sources[0]!.id, buffer as unknown as globalThis.AudioBuffer]]));
+		engine.loadProject(projectForRuntimeConsumers(project), new Map([[project.sources[0]!.id, buffer]]));
 		const pcm = audioBufferChannels(await engine.renderMix({ startFrame: 0, endFrame: 48000, includeTail: false }))[0]!;
 		await engine.dispose();
 		for (const frame of [12000, 23999, 24000, 36000]) {

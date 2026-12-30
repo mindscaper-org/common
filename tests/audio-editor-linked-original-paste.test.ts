@@ -79,7 +79,7 @@ test('a pasted linked audio source survives saving B and deleting A in the real 
 			clipboardForProject: () => session,
 		},
 		sourceBuffers: new Map(),
-		getProject: () => projectForCommand(destination as unknown as Record<string, unknown>) as unknown as ClipboardEditProject,
+		getProject: () => projectForCommand(destination as Record<string, unknown>) as unknown as ClipboardEditProject,
 		editingBlocked: () => false,
 		getPositionFrames: () => 0,
 		normalizeFrame: Number,

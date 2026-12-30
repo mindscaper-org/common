@@ -5,7 +5,7 @@ import test from 'node:test';
 import { retainAudioEditorDialogEscapeOwner } from '../src/common/editor/ui/dialog-escape-ownership.ts';
 
 test('dialog dismissal releases composing Escape and retains its ordinary owner afterward', () => {
-	const document = new EventTarget() as unknown as Document;
+	const document = new EventTarget() as Document;
 	const dismissed: string[] = [];
 	const releaseBottom = retainAudioEditorDialogEscapeOwner(document, () => { dismissed.push('bottom'); });
 	const releaseTop = retainAudioEditorDialogEscapeOwner(document, () => { dismissed.push('top'); });

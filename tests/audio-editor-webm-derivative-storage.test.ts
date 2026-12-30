@@ -110,7 +110,7 @@ test('larger legacy payloads retain their existing bounded-read Blob path', asyn
 async function storageFixture({ rejectBlobs = true } = {}) {
 	const indexedDB = createInstrumentedIndexedDB() as unknown as IndexedDBFixture;
 	const name = `webm-poster-storage-${crypto.randomUUID()}`;
-	const reopen = () => createProjectStore({ indexedDB, memoryFallback: false, preferOpfs: false, databaseName: name }) as unknown as DerivativeStore;
+	const reopen = () => createProjectStore({ indexedDB, memoryFallback: false, preferOpfs: false, databaseName: name }) as DerivativeStore;
 	const store = reopen(); await store.ready();
 	await store.writeMediaAsset('video', new Blob(['immutable original video']));
 	const database = await new Promise<IDBDatabase>((resolve, reject) => {

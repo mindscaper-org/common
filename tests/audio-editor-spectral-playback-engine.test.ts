@@ -22,7 +22,7 @@ interface ListeningNode {
 
 function fixture(sampleRate = 48_000) {
 	const context = new MockAudioContext({ sampleRate });
-	const existing = createProject() as unknown as EngineProject;
+	const existing = createProject() as EngineProject;
 	const project: EngineProject = {
 		...existing,
 		tracks: existing.tracks?.map((track) => ({ ...track, effects: [] })),
@@ -35,7 +35,7 @@ function fixture(sampleRate = 48_000) {
 		audioContextFactory: () => context as unknown as EngineAudioContext,
 	});
 	engine.loadProject(project, sources);
-	const host = engine as unknown as EngineRuntimeHost;
+	const host = engine as EngineRuntimeHost;
 	return { context, engine, host, project, sources };
 }
 

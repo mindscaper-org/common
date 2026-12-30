@@ -34,7 +34,7 @@ function runtime(getProject: () => SnapshotProject): EditorDocumentSnapshotRunti
 }
 
 test('preference publications reuse immutable derived views until the project generation changes', () => {
-	let current: SnapshotProject = PROJECT as unknown as SnapshotProject;
+	let current: SnapshotProject = PROJECT as SnapshotProject;
 	const ports = runtime(() => current), first = createEditorDocumentSnapshot(ports);
 	assert.equal(first.timelineAnnotations.length, COUNT);
 	assert.equal(first.trackFolders.sequences[0]!.rows.length, COUNT + 1);
@@ -58,7 +58,7 @@ test('preference publications reuse immutable derived views until the project ge
 		}
 		assert.equal(annotationVisits, 0);
 	} finally { Array.prototype.map = original; }
-	current = applySoundscaperProjectCommand(PROJECT, { type: 'project/rename', title: 'Replacement generation' }) as unknown as SnapshotProject;
+	current = applySoundscaperProjectCommand(PROJECT, { type: 'project/rename', title: 'Replacement generation' }) as SnapshotProject;
 	const changed = createEditorDocumentSnapshot(ports);
 	assert.notEqual(changed.project, first.project);
 	assert.notEqual(changed.trackFolders, first.trackFolders);

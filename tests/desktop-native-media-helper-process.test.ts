@@ -157,8 +157,8 @@ function workerHarness(
 		setIntervalImpl: ((callback: () => void) => {
 			heartbeat = callback;
 			return { unref() {} };
-		}) as unknown as typeof setInterval,
-		clearIntervalImpl: (() => { clearCount += 1; }) as unknown as typeof clearInterval,
+		}) as typeof setInterval,
+		clearIntervalImpl: (() => { clearCount += 1; }) as typeof clearInterval,
 		exit: (code) => { exits.push(code); },
 	});
 	return {

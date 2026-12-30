@@ -56,7 +56,7 @@ test('the scanner runner authenticates both executables and publishes only exact
 	const outputPath = join(fixture.root, 'descriptor.json');
 	const receive = receiveHelperDataPlaneReservedFile({
 		reservation: descriptorBinding,
-		port: channel.port2 as unknown as HelperDataPlaneIoPort, path: outputPath,
+		port: channel.port2 as HelperDataPlaneIoPort, path: outputPath,
 	});
 	const job = runner.run({
 		kind: 'ofx-scan',
@@ -66,7 +66,7 @@ test('the scanner runner authenticates both executables and publishes only exact
 			descriptor: descriptorBinding,
 			scratch: fixture.scratch,
 		},
-		ports: [channel.port1 as unknown as HelperDataPlaneIoPort],
+		ports: [channel.port1 as HelperDataPlaneIoPort],
 	});
 	assert.deepEqual(await job.completion, { descriptor: await receive });
 	assert.equal(String(await readFile(outputPath)), String(descriptorBytes));
@@ -132,7 +132,7 @@ test('scanner results are fenced when the held plug-in path is replaced during e
 			pluginBinary: executable('ofx-plugin', fixture.plugin), descriptor,
 			scratch: fixture.scratch,
 		},
-		ports: [channel.port1 as unknown as HelperDataPlaneIoPort],
+		ports: [channel.port1 as HelperDataPlaneIoPort],
 	});
 	await invoked.promise;
 	const displaced = join(fixture.root, 'example-original.ofx');
@@ -165,7 +165,7 @@ test('scanner cleanup refuses a replacement scratch reservation identity', async
 			pluginBinary: executable('ofx-plugin', fixture.plugin), descriptor,
 			scratch: fixture.scratch,
 		},
-		ports: [channel.port1 as unknown as HelperDataPlaneIoPort],
+		ports: [channel.port1 as HelperDataPlaneIoPort],
 	});
 	await invoked.promise;
 	const reservation = join(fixture.scratch.rootPath, fixture.scratch.reservationId);
@@ -298,15 +298,15 @@ test('a spooled OpenFX input replaced while the runtime runs cannot publish a re
 			scratch: { ...fixture.scratch, maximumBytes: 1024 * 1024 },
 		},
 		ports: [planChannel.port1, inputChannel.port1, outputChannel.port1]
-			.map((port) => port as unknown as HelperDataPlaneIoPort),
+			.map((port) => port as HelperDataPlaneIoPort),
 	});
 	const transfers = Promise.all([
 		sendHelperDataPlaneFile({
-			binding: planBinding, port: planChannel.port2 as unknown as HelperDataPlaneIoPort,
+			binding: planBinding, port: planChannel.port2 as HelperDataPlaneIoPort,
 			path: planPath,
 		}),
 		sendHelperDataPlaneFile({
-			binding: inputBinding, port: inputChannel.port2 as unknown as HelperDataPlaneIoPort,
+			binding: inputBinding, port: inputChannel.port2 as HelperDataPlaneIoPort,
 			path: inputPath,
 		}),
 	]);

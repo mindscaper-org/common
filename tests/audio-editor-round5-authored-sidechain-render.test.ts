@@ -20,7 +20,7 @@ function fixture(mode: 'track' | 'bus' | 'master' | 'disabled' = 'track') {
 	const other = createAudioTrack({ id: 'unrelated', name: 'Other', clipIds: [] });
 	const project = createSoundscaperProject({ id: 'authored-capture', title: 'Capture',
 		now: '2026-10-08T12:00:00.000Z', tracks: [programme, detector, other] });
-	const mixer = project.mixer as unknown as MixerGraphV21;
+	const mixer = project.mixer;
 	const bus: MixerStripV21 = { id: 'control-bus', name: 'Control bus', color: '#ffffff',
 		channelCount: 2, gain: 0.5, pan: 0.1, mute: false, solo: false, collapsed: false,
 		effectsActive: true, effects: [createEffect('delay', { id: 'bus-gain' })] };
@@ -96,7 +96,7 @@ test('dry capture keeps its neutral one-track contract despite authored detector
 for (const processing of ['dry', 'authored'] as const) {
 	test(`${processing} service selects the graph render contract its detector context needs`, async () => {
 		const { project } = fixture('bus');
-		const harness = createHarness({ project: project as unknown as EffectAudioProject });
+		const harness = createHarness({ project: project as EffectAudioProject });
 		await harness.service.renderDryTrackRange('programme', 0, 8, 1, null, null, processing);
 		assert.deepEqual(harness.renderRequests.map(({ trackId, includeMaster, includeTrackPan }) =>
 			({ trackId, includeMaster, includeTrackPan })), [{

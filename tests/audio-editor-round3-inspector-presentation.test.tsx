@@ -20,7 +20,7 @@ void test('inspector membership, image targeting, spectrum geometry and masterin
 	const imageProject = { clips: [{ get id() { imageReads++; return 'other'; } }, image], sources, tracks: [{ id: 'track', clipIds: ['image'] }], sequences: [{ id: 'main', rate: { num: 25, den: 1 } }], sampleRate: 48000 };
 	let curves = [{ count: 2048, readDb: (bin: number): number => { binReads++; return bin === 100 ? -3 : -100; } }];
 	const entry = { id: 'entry', annotationId: 'region', title: 'Region', titleOverride: null, durationFrames: 100, gapBeforeFrames: 1, fadeInFrames: 2, fadeOutFrames: 3,
-		metadata: { get title() { metadataReads++; return 'Title'; } } } as unknown as DocumentMasteringSequenceEntrySnapshot;
+		metadata: { get title() { metadataReads++; return 'Title'; } } } as DocumentMasteringSequenceEntrySnapshot;
 	let entries = [entry]; let result: readonly unknown[] = [];
 	function Harness({ revision }: { revision: number }) {
 		result = [useClipPropertiesSelection({ ...snapshot, project }, 'Fallback'), useImageClipPropertiesTarget(imageProject, 'image'), useSpectrumViewColumns(curves, DEFAULT_SPECTRUM_VIEW)[0]?.points, useMasteringEntryKeys('sequence', entries)];

@@ -67,7 +67,7 @@ test('Bin audition retains external MIDI guide notes at the moved clip authored 
 	});
 	const runtime = projectForRuntimeConsumers(project);
 	const moved = { ...runtime, tracks: runtime.tracks.map(track => track.id === 'music' ? { ...track, clipIds: [] } : track),
-		clips: runtime.clips.filter(clip => clip.id !== 'music'), projectBin: { clips: runtime.clips.filter(clip => clip.id === 'music') } } as unknown as ProjectBinProject;
+		clips: runtime.clips.filter(clip => clip.id !== 'music'), projectBin: { clips: runtime.clips.filter(clip => clip.id === 'music') } } as ProjectBinProject;
 	const clip = moved.projectBin!.clips[0]!, source = moved.sources.find(candidate => candidate.id === clip.sourceId)!;
 	const preview = createProjectBinAudioPreviewProject(moved, clip, source, 'bin-audition');
 	assert.equal(preview.startFrame, 12000);

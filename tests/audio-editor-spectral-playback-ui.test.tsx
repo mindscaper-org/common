@@ -11,7 +11,7 @@ import TransportAuditionMenu from '../src/common/editor/ui/toolbar/TransportAudi
 import { createApplicationSelectMenu } from '../src/common/editor/ui/application-select-menu.js';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 
-(globalThis as unknown as { React: unknown }).React = React;
+(globalThis as { React: unknown }).React = React;
 
 interface MenuItem {
 	readonly id?: string;

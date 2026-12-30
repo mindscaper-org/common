@@ -58,7 +58,7 @@ test('track service prepares stable atomic track commands and moves linked lanes
 			if (command.type === 'track/add') {
 				project = {
 					...project,
-					tracks: [...project.tracks, command.track as unknown as ControllerTrack],
+					tracks: [...project.tracks, command.track as ControllerTrack],
 				};
 			}
 			return command;

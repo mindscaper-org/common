@@ -22,7 +22,7 @@ for (const [reverbScope, scope] of [['clip', 'clip'], ['clip', 'track'], ['track
 			clips: [{ id: 'clip', sourceId: 'source', durationFrames: 4800, effects: [...reverbScope === 'clip' ? [reverb] : [], ...scope === 'clip' ? gate : []] }],
 			tracks: [{ id: 'track', type: 'audio', clipIds: ['clip'], effects: [...reverbScope === 'track' ? [reverb] : [], ...scope === 'track' ? gate : []] }],
 		});
-		engine.loadProject(projectForRuntimeConsumers(project), new Map([['source', buffer as unknown as globalThis.AudioBuffer]]));
+		engine.loadProject(projectForRuntimeConsumers(project), new Map([['source', buffer]]));
 		outputs.push(audioBufferChannels(await engine.renderMix({ startFrame: 0, endFrame: 4800, includeTail: false })).map(channel => channel.slice()));
 		await engine.dispose();
 	}

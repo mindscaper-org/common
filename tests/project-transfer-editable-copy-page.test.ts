@@ -153,7 +153,7 @@ test('the desktop fallback saves the converted archive with the destination suff
 		store: { id: 'desktop-store' },
 		fileService: { saveFile: (request) => {
 			calls.push(`save:${request.purpose}`);
-			savedRequests.push(request as unknown as Record<string, unknown>);
+			savedRequests.push(request as Record<string, unknown>);
 			return request.purpose === 'project-copy'
 				? { cancelled: false, fileName: 'Desktop copy chosen.fscape' }
 				: { cancelled: false, fileName: request.suggestedName };

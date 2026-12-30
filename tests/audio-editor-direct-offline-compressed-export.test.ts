@@ -80,7 +80,7 @@ test('offline compressed staging validates central admission and unmapped render
 		await assert.rejects(
 			encodeDirectOfflineCompressed({
 				assertCurrent: () => undefined,
-				channels: channels as unknown as readonly Float32Array[],
+				channels: channels,
 				destination: evidence.destination,
 				encodeWav() { evidence.events.push('stage'); return Uint8Array.of(1); },
 				ffmpeg: evidence.ffmpeg,

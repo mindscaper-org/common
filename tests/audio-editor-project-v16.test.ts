@@ -116,7 +116,7 @@ test('current construction and validation refuse legacy breakpoint maps', () => 
 	assert.throws(() => createCurrentAudioEditorProject(projectOptions(legacy)), /version|keys|unsupported/iu);
 
 	const project = createCurrentAudioEditorProject(projectOptions());
-	const invalid = structuredClone(project) as unknown as Record<string, unknown>;
+	const invalid = structuredClone(project) as Record<string, unknown>;
 	(invalid.projectBin as { clips: Record<string, unknown>[] }).clips[0]!.retimeMap = legacy;
 	assert.throws(() => validateCurrentAudioEditorProject(invalid), /version|keys|unsupported/iu);
 });
@@ -139,7 +139,7 @@ test('non-null retime state is refused on audio clips in either clip store', () 
 		);
 
 		const valid = createCurrentAudioEditorProject(audioProjectOptions(location, null));
-		const invalid = structuredClone(valid) as unknown as Record<string, unknown>;
+		const invalid = structuredClone(valid) as Record<string, unknown>;
 		const clips = location === 'timeline'
 			? invalid.clips as Record<string, unknown>[]
 			: (invalid.projectBin as { clips: Record<string, unknown>[] }).clips;
@@ -200,7 +200,7 @@ test('current clone, load, and inherited lock validation preserve curve authorit
 	assert.notStrictEqual(loaded.project, project);
 	validateProjectTrackLocks(project);
 
-	const missingLock = structuredClone(project) as unknown as Record<string, unknown>;
+	const missingLock = structuredClone(project) as Record<string, unknown>;
 	delete (missingLock.tracks as Record<string, unknown>[])[0]!.locked;
 	assert.throws(() => validateCurrentAudioEditorProject(missingLock), /locked.*data property/iu);
 });

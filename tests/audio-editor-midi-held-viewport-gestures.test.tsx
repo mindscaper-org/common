@@ -45,7 +45,7 @@ for (const surface of ['placement', 'grid-boundary', 'strip-boundary', 'marquee'
 	try {
 		await act(async () => root.render(<Grid />));
 		const target = surface === 'strip-boundary' ? dom.container.querySelectorAll('div').find(node => {
-			const style = (reactProps(node) as unknown as { style?: React.CSSProperties }).style;
+			const style = (reactProps(node) as { style?: React.CSSProperties }).style;
 			return style?.right === 0 && style.width === 6;
 		}) : dom.one('[tabindex="0"]');
 		assert.ok(target);

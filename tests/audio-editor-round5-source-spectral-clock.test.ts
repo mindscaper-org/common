@@ -36,14 +36,14 @@ for (const { sourceRate, range, remainingTone } of cases) test(`spectral source 
 	const buffer = { sampleRate: sourceRate, length: sourceRate, numberOfChannels: 1,
 		getChannelData: () => input };
 	const sourceEditor = createSourceEditorEffects({
-		getProject: () => projectForRuntimeConsumers(project) as unknown as EffectSelectionProject,
+		getProject: () => projectForRuntimeConsumers(project) as EffectSelectionProject,
 		loadSourceBuffer: async () => buffer, publishDocumentSnapshot() {},
 	});
 	sourceEditor.setSourceSelection({ clipId: clip.id, startFrame: 0, endFrame: sourceRate });
 	const target = sourceEditor.target();
 	assert.ok(target);
 	let output: Float32Array[] = [];
-	const harness = createHarness({ project: project as unknown as EffectAudioProject, target,
+	const harness = createHarness({ project: project as EffectAudioProject, target,
 		renderSourceRange: sourceEditor.renderRange,
 		runSpectralEditWorker: async (channels, options) => {
 			output = applySpectralGain(channels, options) as Float32Array[];

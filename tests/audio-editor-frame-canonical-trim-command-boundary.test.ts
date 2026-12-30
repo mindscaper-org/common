@@ -30,7 +30,7 @@ const NOW = '2026-08-11T21:00:00.000Z';
 
 test('an edge plan round-trips canonical video placement when sample deltas alias frame deltas', () => {
 	const project = highRateProject(false);
-	const runtime = projectForCommand(project as unknown as Record<string, unknown>);
+	const runtime = projectForCommand(project as Record<string, unknown>);
 	const plan = planFrameCanonicalEdgeTrim(runtime, {
 		activeClipId: 'active-video',
 		edge: 'right',
@@ -73,7 +73,7 @@ for (const row of [
 	},
 ]) test(`a ${row.mode} plan round-trips every canonical video placement at 48k/40k`, () => {
 	const project = highRateProject(true);
-	const runtime = projectForCommand(project as unknown as Record<string, unknown>);
+	const runtime = projectForCommand(project as Record<string, unknown>);
 	const plan = planFrameCanonicalRollRippleTrim(runtime, {
 		mode: row.mode,
 		activeClipId: 'active-video',
@@ -100,7 +100,7 @@ for (const row of [
 
 test('canonical placement refuses an absolute sample alias mismatch during preparation', () => {
 	const project = highRateProject(false);
-	const runtime = projectForCommand(project as unknown as Record<string, unknown>);
+	const runtime = projectForCommand(project as Record<string, unknown>);
 	assert.throws(() => prepareTransformClipsCommand(runtime, [{
 		clipId: 'active-video',
 		trackId: 'video-track',
@@ -111,7 +111,7 @@ test('canonical placement refuses an absolute sample alias mismatch during prepa
 
 test('generic and overwrite transform preparation retain the legacy transform shape', () => {
 	const project = highRateProject(false);
-	const runtime = projectForCommand(project as unknown as Record<string, unknown>);
+	const runtime = projectForCommand(project as Record<string, unknown>);
 	const input = [{
 		clipId: 'active-video',
 		trackId: 'video-track',

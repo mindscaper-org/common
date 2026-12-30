@@ -40,8 +40,8 @@ for (const production of [false, true]) for (const transitive of production ? [f
 			const engine = factory.createEngine();
 			try {
 				engine.loadProject(projectForRuntimeConsumers(project), new Map([
-					['source', buffer as unknown as globalThis.AudioBuffer], ['detector', detector as unknown as globalThis.AudioBuffer],
-					['control', control as unknown as globalThis.AudioBuffer],
+					['source', buffer], ['detector', detector],
+					['control', control],
 				]));
 				outputs.push(audioBufferChannels(await engine.renderMix({ startFrame: 0, endFrame: frames, includeTail: false }))[0]!.slice());
 			} finally { await engine.dispose(); }

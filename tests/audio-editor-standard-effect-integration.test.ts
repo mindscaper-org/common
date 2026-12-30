@@ -85,7 +85,7 @@ test('an installed archive effect appears in Legacy and can be removed', () => {
 });
 
 test('regular controls and choices have English and German labels', () => {
-	const definitions = AUDIO_EFFECT_DEFINITIONS as unknown as Readonly<Record<string, {
+	const definitions = AUDIO_EFFECT_DEFINITIONS as Readonly<Record<string, {
 		readonly ranges: Readonly<Record<string, unknown>>;
 		readonly choices?: Readonly<Record<string, { readonly options: readonly (string | number)[] }>>;
 	}>>;

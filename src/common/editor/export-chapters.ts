@@ -198,7 +198,7 @@ function annotationBoundaries(project: DataRecord): readonly ChapterBoundary[] {
 	if (!isTimelineAnnotationProjectSchema(project)) return [];
 	if (!Array.isArray(project.timelineAnnotations) || project.timelineAnnotations.length === 0) return [];
 	const projected = resolveRuntimeTimelineAnnotationsProjection(
-		project as unknown as RuntimeTimelineAnnotationProject,
+		project as RuntimeTimelineAnnotationProject,
 	);
 	return projected.map((annotation) => Object.freeze({
 		name: String(annotation.name ?? ''),

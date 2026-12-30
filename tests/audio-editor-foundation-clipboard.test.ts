@@ -44,7 +44,7 @@ test('current clipboard paste preserves musical authority and audio warp maps', 
 		id: 'musical-clipboard', now: NOW, sources: [source], clips: [clip],
 		tracks: [createAudioTrack({ id: 'track', clipIds: ['clip'] })],
 	});
-	const runtime = projectForCommand(project as unknown as Record<string, unknown>);
+	const runtime = projectForCommand(project as Record<string, unknown>);
 	const clipboard = createClipboardDescriptor(runtime, {
 		startFrame: 72_000,
 		endFrame: 120_000,
@@ -98,7 +98,7 @@ test('current clipboard carries video retime authority into the protected paste 
 		tracks: [createVideoTrack({ id: 'track', clipIds: ['clip'] })],
 	});
 	const original = resolveRuntimeClipProjection(project, project.clips[0]);
-	const runtime = projectForCommand(project as unknown as Record<string, unknown>);
+	const runtime = projectForCommand(project as Record<string, unknown>);
 	const clipboard = createClipboardDescriptor(runtime, {
 		startFrame: original.timelineStartFrame,
 		endFrame: original.timelineEndFrame,
@@ -157,7 +157,7 @@ test('current video paste uses one destination frame anchor and the owning seque
 		],
 	});
 	assert.equal(validateCurrentAudioEditorProject(project), true);
-	const runtime = projectForCommand(project as unknown as Record<string, unknown>);
+	const runtime = projectForCommand(project as Record<string, unknown>);
 	const clipboard = createClipboardDescriptor(runtime, {
 		startFrame: 0,
 		endFrame: 7_350,
@@ -235,7 +235,7 @@ test('overlap paste conforms collision trimming with its linked audio target', (
 		],
 	});
 	assert.equal(validateCurrentAudioEditorProject(project), true);
-	const runtime = projectForCommand(project as unknown as Record<string, unknown>);
+	const runtime = projectForCommand(project as Record<string, unknown>);
 	const clipboard = createClipboardDescriptor(runtime, {
 		startFrame: 0, endFrame: 1_838, trackIds: ['copy-video-track'],
 	});
@@ -370,7 +370,7 @@ function pasteCrossRateVideo(options: {
 		],
 	});
 	const copyProjection = resolveRuntimeClipProjection(project, copy);
-	const runtime = projectForCommand(project as unknown as Record<string, unknown>);
+	const runtime = projectForCommand(project as Record<string, unknown>);
 	const clipboard = createClipboardDescriptor(runtime, {
 		startFrame: copyProjection.timelineStartFrame,
 		endFrame: copyProjection.timelineEndFrame,

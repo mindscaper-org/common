@@ -143,7 +143,7 @@ for (const kind of ['legacy', 'routed'] as const) {
 			assert.equal(fixture.recorderCreations(), 1);
 			const options = fixture.recorderOptions();
 			assert.ok(options);
-			assert.equal((options as unknown as { readonly fixedStopFrame?: boolean }).fixedStopFrame === true, timed);
+			assert.equal((options as { readonly fixedStopFrame?: boolean }).fixedStopFrame === true, timed);
 			assert.ok(Number.isFinite(fixture.recorderStartOptions[0]?.stopFrame));
 		});
 	}

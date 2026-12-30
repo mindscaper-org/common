@@ -82,7 +82,7 @@ for (const buttons of [2, 4]) {
 		const target = new EventTarget();
 		const fixture = moveFixture([]);
 		const ref: { current: FloatingWorkspacePanelMove | null } = { current: fixture.session };
-		const release = retainFloatingPanelMoveLifecycle(target as unknown as Window, ref);
+		const release = retainFloatingPanelMoveLifecycle(target as Window, ref);
 		try {
 			target.dispatchEvent(nativeMove(7, 224, -1, 1));
 			assert.equal(fixture.element.style.left, '224px', 'the accepted primary preview moves normally');
@@ -104,7 +104,7 @@ test('floating pointer lifecycle retains normal mouse, touch and pen completion'
 		const target = new EventTarget();
 		const fixture = moveFixture([]);
 		const ref: { current: FloatingWorkspacePanelMove | null } = { current: fixture.session };
-		const release = retainFloatingPanelMoveLifecycle(target as unknown as Window, ref);
+		const release = retainFloatingPanelMoveLifecycle(target as Window, ref);
 		try {
 			target.dispatchEvent(nativeMove(7, 224, -1, pointerType === 'mouse' ? 1 : 0, pointerType));
 			assert.equal(ref.current, fixture.session);
@@ -119,7 +119,7 @@ test('Escape cancels the live floating move and a later release cannot persist i
 	const target = new EventTarget();
 	const fixture = moveFixture([]);
 	const ref: { current: FloatingWorkspacePanelMove | null } = { current: fixture.session };
-	const release = retainFloatingPanelMoveLifecycle(target as unknown as Window, ref);
+	const release = retainFloatingPanelMoveLifecycle(target as Window, ref);
 	const move = new Event('pointermove', { cancelable: true });
 	Object.defineProperties(move, { pointerId: { value: 7 }, clientX: { value: 250 }, clientY: { value: 120 } });
 	target.dispatchEvent(move);

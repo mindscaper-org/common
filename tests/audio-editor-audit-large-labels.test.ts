@@ -29,7 +29,7 @@ test('an admitted many-track labeled edit reaches storage preflight with the cor
 	assert.ok(targets);
 	const quotaFailure = new Error('Storage quota declined');
 	const estimates: number[] = [];
-	const fixture = createFixture({ getProject: () => project as unknown as AudioGeneratorDocument,
+	const fixture = createFixture({ getProject: () => project as AudioGeneratorDocument,
 		preflightStorage: async bytes => { estimates.push(bytes); throw quotaFailure; },
 	});
 	fixture.dependencies.projectGeneration.activate(project.id);

@@ -44,7 +44,7 @@ test(`MP40: ${entry} duplicate preserves authored ADM bed and positioned-object 
 	assert.deepEqual(duplicatedAdm.bed.assignments.find(({ stripId }) => stripId === newTrack.id), {
 		stripKind: 'track', stripId: newTrack.id, sourceChannel: 0, bedChannel: 'R', gain: 0.5,
 	});
-	assert.equal(validateAdmAuthoredRouting(duplicatedAdm, duplicated as unknown as RoutingProject)
+	assert.equal(validateAdmAuthoredRouting(duplicatedAdm, duplicated as RoutingProject)
 		.some(({ code }) => code === 'missing-terminal-strip'), false);
 	controller.actions.edit.undo();
 	controller.actions.edit.commit({ type: 'metadata/update', changes: { adm: { ...adm, objects: [{ id: 'voice-object', name: 'Voice object',

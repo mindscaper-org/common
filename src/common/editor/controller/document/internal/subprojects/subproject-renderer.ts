@@ -103,7 +103,7 @@ export function createSubprojectRenderer(runtime: SubprojectRendererRuntime) {
 		try {
 			async function visit(current: ResolvedSubprojectNode, output: SubprojectGeometry): Promise<SubprojectRenderedSource> {
 				signal?.throwIfAborted();
-				const project = structuredClone(current.project) as unknown as Record<string, unknown>;
+				const project = structuredClone(current.project) as Record<string, unknown>;
 				const sources = project.sources as Record<string, unknown>[];
 				for (const { link, node: child } of current.children) {
 					if (!child || child.digest === link.contentDigest) continue;
@@ -117,7 +117,7 @@ export function createSubprojectRenderer(runtime: SubprojectRendererRuntime) {
 					if (index < 0) throw new ReferenceError('The nested subproject proxy is missing.');
 					sources[index] = createAudioSource({ ...rendered.source, id: link.sourceId });
 				}
-				return await renderOne(project as unknown as SubprojectDocument, output, signal);
+				return await renderOne(project as SubprojectDocument, output, signal);
 			}
 			result = await visit(node, geometry);
 			return result;

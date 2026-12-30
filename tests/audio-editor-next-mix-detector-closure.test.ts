@@ -49,7 +49,7 @@ for (const kind of ['track', 'bus'] as const) for (const mixDown of [true, false
 test('NP045: dry and disabled processors do not acquire unnecessary detector media', () => {
 	for (const [enabled, renderEffects] of [[false, true], [true, false]] as const) {
 		const { project } = mixDetectorProject('bus', enabled); const voice = project.tracks[0]; assert.ok(voice);
-		const snapshot = createMixRenderSnapshot(project as unknown as ControllerProject, [voice as unknown as ControllerTrack], { mixDown: true, renderEffects });
+		const snapshot = createMixRenderSnapshot(project as unknown as ControllerProject, [voice as ControllerTrack], { mixDown: true, renderEffects });
 		assert.deepEqual(snapshot.tracks.map(track => track.id), ['voice']);
 	}
 });
@@ -60,7 +60,7 @@ test('NP045: synthetic detector anchors cannot adopt authored programme edge aut
 		timebase: 'absolute-samples', points: [{ id: 'open', position: 0, value: 1 }], segments: [] });
 	const original = { ...project, automationLanes: [lane] };
 	for (const mixDown of [false, true]) {
-		const snapshot = createMixRenderSnapshot(original as unknown as ControllerProject, [voice as unknown as ControllerTrack], { mixDown, renderEffects: true });
+		const snapshot = createMixRenderSnapshot(original as unknown as ControllerProject, [voice as ControllerTrack], { mixDown, renderEffects: true });
 		assert.deepEqual(snapshot.automationLanes, [], 'the silent output anchor stays silent while actual detector routes remain authored');
 	}
 });

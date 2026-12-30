@@ -32,7 +32,7 @@ const PROJECT = { schemaVersion: 10, sampleRate: SAMPLE_RATE, clips: [], tracks:
 test('slow video splits retain one positive in-bounds source frame at every internal boundary', () => {
 	for (const boundary of [2, 3]) {
 		const project = videoProject(1);
-		const runtime = projectForCommand(project as unknown as Record<string, unknown>);
+		const runtime = projectForCommand(project as Record<string, unknown>);
 		let nextId = 0;
 		const command = prepareLinkedSplitCommand(
 			runtime,
@@ -52,7 +52,7 @@ test('slow video splits retain one positive in-bounds source frame at every inte
 
 test('slow video lift-delete retains positive in-bounds source authority for both survivors', () => {
 	const project = videoProject(1);
-	const runtime = projectForCommand(project as unknown as Record<string, unknown>);
+	const runtime = projectForCommand(project as Record<string, unknown>);
 	let nextId = 0;
 	const command = prepareRangeDeleteCommand(runtime, {
 		startFrame: videoBoundary(1),
@@ -71,7 +71,7 @@ test('slow video lift-delete retains positive in-bounds source authority for bot
 
 test('slow video later-half clipboard segments stay valid through duplicate-style paste', () => {
 	const project = videoProject(1);
-	const runtime = projectForCommand(project as unknown as Record<string, unknown>);
+	const runtime = projectForCommand(project as Record<string, unknown>);
 	const clipboard = createClipboardDescriptor(runtime, {
 		startFrame: videoBoundary(2),
 		endFrame: videoBoundary(4),
@@ -101,7 +101,7 @@ test('slow video later-half clipboard segments stay valid through duplicate-styl
 
 test('ordinary video segmentation keeps exact contiguous source-frame authority', () => {
 	const splitProject = videoProject(4);
-	const splitRuntime = projectForCommand(splitProject as unknown as Record<string, unknown>);
+	const splitRuntime = projectForCommand(splitProject as Record<string, unknown>);
 	let splitId = 0;
 	const split = applyEditorCommand(splitProject, prepareLinkedSplitCommand(
 		splitRuntime,
@@ -117,7 +117,7 @@ test('ordinary video segmentation keeps exact contiguous source-frame authority'
 	assert.equal(validateCurrentAudioEditorProject(split), true);
 
 	const liftProject = videoProject(4);
-	const liftRuntime = projectForCommand(liftProject as unknown as Record<string, unknown>);
+	const liftRuntime = projectForCommand(liftProject as Record<string, unknown>);
 	let liftId = 0;
 	const lift = applyEditorCommand(liftProject, prepareRangeDeleteCommand(liftRuntime, {
 		startFrame: videoBoundary(1),
@@ -133,7 +133,7 @@ test('ordinary video segmentation keeps exact contiguous source-frame authority'
 	assert.equal(validateCurrentAudioEditorProject(lift), true);
 
 	const clipboardProject = videoProject(4);
-	const clipboardRuntime = projectForCommand(clipboardProject as unknown as Record<string, unknown>);
+	const clipboardRuntime = projectForCommand(clipboardProject as Record<string, unknown>);
 	const clipboard = createClipboardDescriptor(clipboardRuntime, {
 		startFrame: videoBoundary(2),
 		endFrame: videoBoundary(4),

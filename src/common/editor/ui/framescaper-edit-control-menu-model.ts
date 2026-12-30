@@ -112,7 +112,7 @@ export function createFramescaperEditControlMenuModel(
 }
 
 function projectForLinkedControls(project: DataRecord): DataRecord {
-	return projectForRuntimeConsumers(project as RuntimeClipProject) as unknown as DataRecord;
+	return projectForRuntimeConsumers(project as RuntimeClipProject) as DataRecord;
 }
 
 /** Bind the derived state to the already-owned controller actions. */

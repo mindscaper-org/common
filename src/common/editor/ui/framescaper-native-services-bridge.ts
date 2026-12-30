@@ -435,7 +435,7 @@ function normalizePreferences(value: unknown): FramescaperNativeServicePreferenc
 			throw new TypeError('A Framescaper native-service preference must be boolean.');
 		}
 	}
-	return Object.freeze(row as unknown as FramescaperNativeServicePreferences);
+	return Object.freeze(row as FramescaperNativeServicePreferences);
 }
 
 function normalizeExternalDisplays(

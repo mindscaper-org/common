@@ -23,7 +23,7 @@ export interface FrameCanonicalRateStretchTargets {
 	readonly videoTrackIds: ReadonlySet<string>;
 }
 
-const collectClipTransformIds = collectLegacyClipTransformIds as unknown as (
+const collectClipTransformIds = collectLegacyClipTransformIds as (
 	project: FrameTrimDataRecord,
 	activeClipId: string,
 ) => string[];

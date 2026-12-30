@@ -301,7 +301,7 @@ function requireTempoMap(project: DataRecord): TempoMapRecord {
 	if (!Array.isArray(map.events) || !map.events.length) {
 		throw new RangeError('Authoritative tempo-map commands require tempo events.');
 	}
-	return map as unknown as TempoMapRecord;
+	return map as TempoMapRecord;
 }
 
 function requireSignatureMap(project: DataRecord): SignatureMapRecord {
@@ -309,7 +309,7 @@ function requireSignatureMap(project: DataRecord): SignatureMapRecord {
 	if (!Array.isArray(map.events) || !map.events.length) {
 		throw new RangeError('Authoritative signature-map commands require signature events.');
 	}
-	return map as unknown as SignatureMapRecord;
+	return map as SignatureMapRecord;
 }
 
 function hasAuthoritativeMaps(project: DataRecord): boolean {

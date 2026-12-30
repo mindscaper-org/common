@@ -20,7 +20,7 @@ test('cancellation staging follows the real atomic writer after the first WAV co
 	const paths = deriveDesktopDirectWavSmokePaths(directory, TOKEN);
 	await mkdir(paths.root);
 	const targets = new SaveTargetStore();
-	const saves = new AtomicSaveManager({ targets } as unknown as ConstructorParameters<typeof AtomicSaveManager>[0]);
+	const saves = new AtomicSaveManager({ targets } as ConstructorParameters<typeof AtomicSaveManager>[0]);
 	context.after(async () => { await saves.dispose(); });
 	const owner = Object.freeze({ name: 'smoke-renderer' });
 	const bytes = stagingWav();

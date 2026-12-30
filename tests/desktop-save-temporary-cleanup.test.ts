@@ -12,7 +12,7 @@ import { deferred as createTestDeferred } from './helpers/async-test-control.ts'
 const TEST_OWNER = Object.freeze({ name: 'renderer-test-owner' });
 
 function createManager(options: Readonly<Record<string, unknown>>): AtomicSaveManager {
-	return new AtomicSaveManager(options as unknown as ConstructorParameters<typeof AtomicSaveManager>[0]);
+	return new AtomicSaveManager(options as ConstructorParameters<typeof AtomicSaveManager>[0]);
 }
 
 for (const outcome of ['finish', 'abort', 'revoke'] as const) {

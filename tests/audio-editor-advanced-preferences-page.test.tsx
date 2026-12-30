@@ -11,7 +11,7 @@ import WorkspacePreferencesDialog from '../src/common/editor/ui/dialogs/Workspac
 import AdvancedPreferencesPage from '../src/common/editor/ui/dialogs/AdvancedPreferencesPage.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 
-(globalThis as unknown as { React: unknown }).React = React;
+(globalThis as { React: unknown }).React = React;
 
 function renderPage(initialPage: string, productId = 'soundscaper', isDesktop = false): string {
 	return renderToStaticMarkup(<WorkspacePreferencesDialog

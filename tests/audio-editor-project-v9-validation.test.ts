@@ -57,7 +57,7 @@ function populatedProject(): AudioEditorProjectCurrent {
 }
 
 function mutableClone(project: AudioEditorProjectCurrent): MutableProject {
-	return structuredClone(project) as unknown as MutableProject;
+	return structuredClone(project) as MutableProject;
 }
 
 function record(value: unknown, name: string): MutableProject {

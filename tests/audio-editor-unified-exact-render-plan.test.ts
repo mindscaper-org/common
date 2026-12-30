@@ -353,7 +353,7 @@ function mutate(
 	value: ReturnType<typeof unifiedExactPlanFixture>,
 	change: (value: Record<string, unknown>) => void,
 ) {
-	const clone = structuredClone(value) as unknown as Record<string, unknown>;
+	const clone = structuredClone(value) as Record<string, unknown>;
 	change(clone);
 	return clone;
 }

@@ -230,7 +230,7 @@ export function createEffectsComposition(dependencies: EffectsCompositionDepende
 		prepareRangeDeleteCommand,
 		prepareRangeReplacementCommand,
 		getProject: requireProject,
-		getAttributionProject: () => dependencies.getCommandProject() as unknown as EffectResultProject,
+		getAttributionProject: () => dependencies.getCommandProject() as EffectResultProject,
 		projectSampleRate: dependencies.projectSampleRate,
 		sourceBuffers: dependencies.sourceBuffers,
 		sourcePeaks: dependencies.sourcePeaks,

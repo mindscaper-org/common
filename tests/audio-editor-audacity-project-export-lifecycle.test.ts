@@ -103,7 +103,7 @@ for (const generation of ['aup3', 'aup4'] as const) {
 			const entry = { projectId: 'native', database, pool: null, targetGeneration: generation };
 			const snapshots = createAup4SnapshotWrites({ requireWritableProject: () => entry });
 			const context = { id: 'save', checkCancelled() {}, progress() {} };
-			const fixture = createFixture({ getProject: () => snapshot as unknown as NativeProjectDocument,
+			const fixture = createFixture({ getProject: () => snapshot as NativeProjectDocument,
 				hasMissingTimelineSources: current => current?.clips.some(item => item.sourceId === missing.id) ?? false,
 				loadStoredSourceChannels: async (_store, source) => {
 					assert.equal(source.id, replacement.id);

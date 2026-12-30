@@ -35,9 +35,9 @@ for (const otherPitch of [0, -1200]) test(`an isolated mix render cannot retire 
 	};
 	const service = createClipTimePitchCacheService({
 		lifetime, state, playbackCacheState: createOwnedStateAccess(state, state),
-		cache: cache as unknown as ClipTimePitchCachePort,
+		cache: cache as ClipTimePitchCachePort,
 		sourceResolver: cache.createEngineSourceResolver(), sourceChunkProviders: new Map<string, unknown>(),
-		getProject: () => project as unknown as ProjectVisualProject,
+		getProject: () => project as ProjectVisualProject,
 		captureProject: id => generation.capture(id), assertProject: token => generation.assertCurrent(token),
 		createBufferFromChannels: async (channels, sampleRate) => ({ length: channels[0]!.length,
 			numberOfChannels: channels.length, sampleRate, getChannelData: channel => channels[channel]! }),
@@ -50,14 +50,14 @@ for (const otherPitch of [0, -1200]) test(`an isolated mix render cannot retire 
 	const preparedKey = prepared.cacheKey;
 	const printedTrack = project.tracks.find(track => track.id === 'track-print'); assert.ok(printedTrack);
 	const snapshot = createMixRenderSnapshot(project as unknown as ControllerProject,
-		[printedTrack as unknown as ControllerTrack], { mixDown: false, renderEffects: true });
+		[printedTrack as ControllerTrack], { mixDown: false, renderEffects: true });
 	assert.deepEqual(snapshot.clips.map(clip => clip.id), ['print']);
 	const printedEntries = await service.prepareCommittedTimePitchCaches(snapshot);
 	assert.equal(printedEntries.length, otherPitch ? 1 : 0);
 	assert.equal(cache.getLastValid('loop')?.cacheKey, preparedKey,
 		'A render draft owns its requested preparation, not the lifetime of unrelated live clips.');
 	assert.ok(cache.getLastValid('loop')?.audioBuffer);
-	assert.equal(service.projectHasTimePitchClips(project as unknown as ProjectVisualProject), true);
+	assert.equal(service.projectHasTimePitchClips(project as ProjectVisualProject), true);
 	// Actual document retention remains able to reclaim a deleted clip and its buffer.
 	cache.retainClipIds(['print']);
 	assert.equal(cache.getLastValid('loop') === null, true);

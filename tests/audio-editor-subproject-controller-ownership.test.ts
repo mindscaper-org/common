@@ -41,7 +41,7 @@ test('canceling Export while a subproject is being checked never opens the expor
 			return { mode: 'cancelled' as const, cancelled: true as const, fileName: 'Export.wav' };
 		},
 	};
-	const { controller, store } = await controllerSession(context, { fileService: fileService as unknown as Options['fileService'] });
+	const { controller, store } = await controllerSession(context, { fileService: fileService as Options['fileService'] });
 	const libraryId = await controller.actions.subprojects.libraryId();
 	const child = createSoundscaperProject({ id: 'export-child' });
 	await store.saveProject(child);

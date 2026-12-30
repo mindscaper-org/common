@@ -71,7 +71,7 @@ for (const mixed of [false, true]) test(`ordinary Play rebases an unstarted ${mi
 	assert.equal(engine.getState().state, 'playing');
 	assert.equal(f.cancelled(), 0);
 	assert.ok(f.cleared.includes(.02), 'the abandoned automation window is removed before replacement');
-	const time = (engine as unknown as EngineRuntimeHost).playbackStartTime;
+	const time = (engine as EngineRuntimeHost).playbackStartTime;
 	assert.ok(time > f.context.currentTime + 2 * 128 / f.context.sampleRate);
 	assert.deepEqual(f.streamStarts, [Math.round(time * f.context.sampleRate)]);
 	if (mixed) assert.equal(f.context.bufferSources[0]!.started[0], time);

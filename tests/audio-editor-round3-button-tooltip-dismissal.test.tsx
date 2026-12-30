@@ -8,7 +8,7 @@ import { retainAudioEditorDialogEscapeOwner } from '../src/common/editor/ui/dial
 import { retainResizableSurfaceMouseLifecycle } from '../src/common/editor/ui/resizable-surface-mouse-lifecycle.ts';
 import { installReactTestDom, type ReactTestDom, type ReactTestElement } from './helpers/react-test-dom.ts';
 
-(globalThis as unknown as { React: typeof React }).React = React;
+(globalThis as { React: typeof React }).React = React;
 
 test('a hovered button tooltip owns dismissal without moving focus or closing its underlying dialog', async () => {
 	const dom = installReactTestDom();

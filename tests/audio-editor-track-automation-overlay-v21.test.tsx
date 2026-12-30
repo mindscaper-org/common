@@ -22,7 +22,7 @@ test('inline automation exposes keyboard insertion, explicit deletion, and one-c
 	try {
 		await act(async () => root.render(<TrackAutomationOverlay {...props} />));
 		const svg = dom.one('[data-track-automation-overlay]');
-		(svg as unknown as { getBoundingClientRect: () => object }).getBoundingClientRect = () => ({
+		(svg as { getBoundingClientRect: () => object }).getBoundingClientRect = () => ({
 			left: 0, top: 0, width: 112, height: 100,
 		});
 		assert.equal(svg.querySelectorAll('[data-automation-bezier-control]').length, 2);
@@ -106,7 +106,7 @@ test('the first pointer edit uses pointer height while retaining the frame-zero 
 			target={{ ...TARGET, lane: null, currentValue: 0 }}
 		/>));
 		const svg = dom.one('[data-track-automation-overlay]');
-		(svg as unknown as { getBoundingClientRect: () => object }).getBoundingClientRect = () => ({
+		(svg as { getBoundingClientRect: () => object }).getBoundingClientRect = () => ({
 			left: 0, top: 0, width: 112, height: 100,
 		});
 		await act(async () => reactProps(dom.one('[data-automation-insert-point]')).onPointerDown?.({
@@ -186,7 +186,7 @@ test('pointer cancellation discards its draft and a later release creates one hi
 	try {
 		await act(async () => root.render(<TrackAutomationOverlay {...overlayProps(commands)} />));
 		const svg = dom.one('[data-track-automation-overlay]');
-		(svg as unknown as { getBoundingClientRect: () => object }).getBoundingClientRect = () => ({
+		(svg as { getBoundingClientRect: () => object }).getBoundingClientRect = () => ({
 			left: 0, top: 0, width: 112, height: 100,
 		});
 		await act(async () => reactProps(dom.one('[data-automation-point-id="origin"]')).onPointerDown?.({
@@ -246,7 +246,7 @@ test('Escape restores an automation draft and prevents its later pointer release
 	try {
 		await act(async () => root.render(<TrackAutomationOverlay {...overlayProps(commands)} />));
 		const svg = dom.one('[data-track-automation-overlay]');
-		(svg as unknown as { getBoundingClientRect: () => object }).getBoundingClientRect = () => ({
+		(svg as { getBoundingClientRect: () => object }).getBoundingClientRect = () => ({
 			left: 0, top: 0, width: 112, height: 100,
 		});
 		const point = dom.one('[data-automation-point-id="origin"]');
@@ -300,7 +300,7 @@ test('a stale drag release is announced without adding a history entry', async (
 			} } } }}
 		/>));
 		const svg = dom.one('[data-track-automation-overlay]');
-		(svg as unknown as { getBoundingClientRect: () => object }).getBoundingClientRect = () => ({
+		(svg as { getBoundingClientRect: () => object }).getBoundingClientRect = () => ({
 			left: 0, top: 0, width: 112, height: 100,
 		});
 		await act(async () => reactProps(dom.one('[data-automation-point-id="origin"]')).onPointerDown?.({

@@ -24,7 +24,7 @@ test('source audition retains a moved clip detector input without leaking its pr
 		tracks: [{ id: 'music', type: 'audio', clipIds: ['music'] }, { id: 'guide', type: 'audio', clipIds: ['guide'], gain: 0 }],
 	});
 	const runtime = projectForRuntimeConsumers(project), buffers = new Map([
-		['music', music as unknown as globalThis.AudioBuffer], ['guide', guide as unknown as globalThis.AudioBuffer],
+		['music', music], ['guide', guide],
 	]);
 	const engine = native.createEngine(); engine.loadProject(runtime, buffers);
 	const options = { startFrame: 12000, endFrame: 36000, includeTail: false, includeMaster: false, includeTrackPan: false, preRollFrames: 0 } as const;

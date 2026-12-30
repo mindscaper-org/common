@@ -199,7 +199,7 @@ export class OriginalFileOverwriteStore {
 		if (!isProject(reference.path)) throw new TypeError('A Scape project original is required');
 		if (!this.#hasOriginalCapacity(owner)) throw new RangeError('Project file permission limit reached');
 		const details = await lstat(reference.path, { bigint: true });
-		const expected = Object.fromEntries(Object.entries(reference.identity).map(([key, value]) => [key, BigInt(value)])) as unknown as Identity;
+		const expected = Object.fromEntries(Object.entries(reference.identity).map(([key, value]) => [key, BigInt(value)])) as Identity;
 		assertIdentity(details, expected);
 		await assertWritable(reference.path, details);
 		const directory = identity(await lstat(dirname(reference.path), { bigint: true }));

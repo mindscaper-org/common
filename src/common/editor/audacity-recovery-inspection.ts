@@ -24,7 +24,7 @@ export interface AudacityRecoveryInspection {
 }
 
 const attr = audacityXmlAttribute as (node: Node, name: string, fallback?: unknown) => unknown;
-const children = audacityXmlChildren as unknown as (node: Node, name: string) => Node[];
+const children = audacityXmlChildren as (node: Node, name: string) => Node[];
 
 /** A read-only diagnostic; native repair is deliberately narrower than editing-copy salvage. */
 export function inspectAudacityRecovery(database: unknown): AudacityRecoveryInspection {

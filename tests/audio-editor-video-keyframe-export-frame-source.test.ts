@@ -38,7 +38,7 @@ test('product picture frames use an exact authenticated clock without video laye
 
 test('frame source maps output indices exactly and evaluates shared keyed state lazily', () => {
 	const project = createFramescaperProjectRetime(PROFILE, framescaperV20Options());
-	const clip = project.clips[0] as unknown as Record<string, unknown>;
+	const clip = project.clips[0] as Record<string, unknown>;
 	clip.videoKeyframes = opacityKeyframes();
 	const runtime = runtimeProject(project);
 	const source = createVideoKeyframeExportFrameSource({
@@ -62,7 +62,7 @@ test('frame source maps output indices exactly and evaluates shared keyed state 
 
 test('frame source keeps runtime clip identity stable across frame queries', () => {
 	const project = createFramescaperProjectRetime(PROFILE, framescaperV20Options());
-	(project.clips[0] as unknown as Record<string, unknown>).videoKeyframes = opacityKeyframes();
+	(project.clips[0] as Record<string, unknown>).videoKeyframes = opacityKeyframes();
 	const source = createVideoKeyframeExportFrameSource({
 		project: runtimeProject(project),
 		canvas: { width: 320, height: 180, frameRate: 3 },
@@ -143,7 +143,7 @@ test('frame source binds exact presentation descriptors to keyed and static clip
 	assert.equal(calls[0]?.outputOrdinal, 1);
 
 	const keyedProject = createFramescaperProjectRetime(PROFILE, framescaperV20Options());
-	(keyedProject.clips[0] as unknown as Record<string, unknown>).videoKeyframes = opacityKeyframes();
+	(keyedProject.clips[0] as Record<string, unknown>).videoKeyframes = opacityKeyframes();
 	const keyedSource = createVideoKeyframeExportFrameSource({
 		project: runtimeProject(keyedProject),
 		canvas: { width: 320, height: 180, frameRate: 3 },
@@ -263,7 +263,7 @@ test('a keyed frame is placed by the fit its delivery canvas states', () => {
 	// the report both still said cover — the quieter of the two bugs commit
 	// b2b909bd was written about.
 	const project = createFramescaperProjectRetime(PROFILE, framescaperV20Options());
-	const clip = project.clips[0] as unknown as Record<string, unknown>;
+	const clip = project.clips[0] as Record<string, unknown>;
 	clip.videoKeyframes = opacityKeyframes();
 	const runtime = runtimeProject(project);
 	const placement = (fit: 'contain' | 'cover' | 'stretch') => {

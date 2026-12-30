@@ -10,7 +10,7 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { DEFAULT_PLAYBACK_METER_SETTINGS } from '../src/common/editor/ui/meter-settings.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 
-(globalThis as unknown as { React: unknown }).React = React;
+(globalThis as { React: unknown }).React = React;
 
 test('live analyzers subscribe and paint only while their sections are expanded', async () => {
 	const dom = installReactTestDom();

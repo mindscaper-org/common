@@ -28,7 +28,7 @@ interface NativeFixture {
 	edit: readonly [model: string, native: string, value: number];
 }
 // The JavaScript helper accepts a tag name despite inferring its default as null.
-const audacityXmlChildren = readXmlChildren as unknown as (node: unknown, name: string) => XmlNode[];
+const audacityXmlChildren = readXmlChildren as (node: unknown, name: string) => XmlNode[];
 // Its opaque rack argument likewise accepts XML despite the null default.
 const createNativeRack = createAup4EffectsNode as unknown as (effects: unknown[], opaqueRack: XmlNode) => XmlNode;
 

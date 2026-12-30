@@ -108,7 +108,7 @@ export function desktopAudioCodecMediaExportCapabilities(
 	const base = createMediaExportCapabilities({
 		ffmpegAvailable: false,
 		profile: Object.freeze({ id: 'desktop-main-audio-codecs', encoders: EMPTY, muxers: EMPTY }),
-	}) as unknown as DesktopAudioCodecCapabilities;
+	}) as DesktopAudioCodecCapabilities;
 	const formats: Record<string, DesktopAudioCodecFormatCapability> = {};
 	for (const [format, capability] of Object.entries(base.formats)) {
 		if (isBundledStandaloneAudioFormat(format)) {

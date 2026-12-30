@@ -18,7 +18,7 @@ import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 
 // The .jsx modules compile against the global React the browser build provides.
-(globalThis as unknown as { React: unknown }).React = React;
+(globalThis as { React: unknown }).React = React;
 
 // An effect dialog states its effect once, in the title bar, and says nothing
 // about how effects work in general: that prose was never about this dialog.

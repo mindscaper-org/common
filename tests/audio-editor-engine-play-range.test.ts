@@ -33,12 +33,12 @@ function createEngine() {
 		audioContextFactory: () => context,
 		meterInterval: 50,
 	});
-	engine.loadProject(createProject() as unknown as EngineProject, sourceBuffers());
+	engine.loadProject(createProject() as EngineProject, sourceBuffers());
 	return { context, engine };
 }
 
 function host(engine: ReturnType<typeof createEngine>['engine']): EngineRuntimeHost {
-	return engine as unknown as EngineRuntimeHost;
+	return engine as EngineRuntimeHost;
 }
 
 test('a play range bounds the run instead of the end of the timeline', async () => {
@@ -80,7 +80,7 @@ test('a bounded run leaves the playhead on the boundary it stopped at', async te
 	engine.seek(RANGE_START_FRAME);
 	await engine.play();
 	// Run the audio clock past the end of the range and let the ticker observe it.
-	(context as unknown as { currentTime: number }).currentTime += 1;
+	(context as { currentTime: number }).currentTime += 1;
 	testContext.mock.timers.tick(49);
 	assert.equal(engine.getState().state, 'playing');
 	testContext.mock.timers.tick(1);

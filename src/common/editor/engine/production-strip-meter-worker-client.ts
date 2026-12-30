@@ -286,5 +286,5 @@ function createWorker(): ProductionStripMeterWorkerPort {
 	if (typeof Worker !== 'function') throw new Error('Production strip metering requires Web Worker support.');
 	return new Worker(new URL('./production-strip-meter-worker.ts', import.meta.url), {
 		type: 'module', name: 'soundscaper-production-strip-meter',
-	}) as unknown as ProductionStripMeterWorkerPort;
+	}) as ProductionStripMeterWorkerPort;
 }

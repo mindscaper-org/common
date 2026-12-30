@@ -40,7 +40,7 @@ test('the real transport can seek to a CUE marker beyond the media ending', asyn
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY,
 		projectRuntime: runtime, sessionController: runtime.createSessionController(),
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: 'cue-marker-real-seek' }),
-		engine: engine as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
+		engine: engine as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 	});
 	context.after(async () => { await controller.dispose(); });
 	await controller.ready;

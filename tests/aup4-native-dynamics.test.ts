@@ -18,7 +18,7 @@ import {
 type XmlNode = ReturnType<typeof createAudacityXmlNode>;
 type NativeParameter = readonly [name: string, value: string];
 // The JavaScript helper accepts a tag name despite inferring its default as null.
-const audacityXmlChildren = readXmlChildren as unknown as (node: unknown, name: string) => XmlNode[];
+const audacityXmlChildren = readXmlChildren as (node: unknown, name: string) => XmlNode[];
 
 // CapturedParameters at Audacity 4c177d436e48c1d20f231eada44035593cb26292
 // includes these display settings in CompressorEffect and LimiterEffect state.

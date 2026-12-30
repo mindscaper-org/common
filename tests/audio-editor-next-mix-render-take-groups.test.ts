@@ -20,7 +20,7 @@ for (const replaceOriginals of [true, false]) test(`NP016: combined Mix and Rend
 	const options = { headless: true, locale: 'en', copy: COPY, projectRuntime: runtime, sessionController: runtime.createSessionController(), store,
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 		renderSnapshot: () => { renders += 1; return { sampleRate: 48_000, length: 48, numberOfChannels: 2, getChannelData: () => new Float32Array(48).fill(.5) }; } };
-	const controller = createAudioEditorController(null, options as unknown as Options);
+	const controller = createAudioEditorController(null, options as Options);
 	context.after(async () => { await controller.dispose(); }); await controller.ready;
 	const clips = ['voice', 'music'].map(id => createAudioClip({ id: `${id}-clip`, sourceId: 'programme', durationFrames: 48, sourceDurationFrames: 48 }));
 	await controller.actions.project.open(createSoundscaperProject({ id: 'mix-takes', sources, clips,

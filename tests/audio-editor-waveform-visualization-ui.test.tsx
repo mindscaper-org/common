@@ -20,7 +20,7 @@ import {
 	type ReactTestElement,
 } from './helpers/react-test-dom.ts';
 
-(globalThis as unknown as { React: unknown }).React = React;
+(globalThis as { React: unknown }).React = React;
 
 interface MenuActionLabelProps {
 	readonly action: Readonly<{ actionId: string }>;
@@ -38,7 +38,7 @@ interface MenuItem {
 test('frequency waveform entries are capability-gated and route settings to track display', async () => {
 	const { createTimelineMenuModel } = await import(
 		'../src/common/editor/ui/timeline/timeline-menu-model.js'
-	) as unknown as {
+	) as {
 		createTimelineMenuModel(input: unknown): { trackMenuItems: readonly MenuItem[] };
 	};
 	const actionCalls: unknown[][] = [];

@@ -28,7 +28,7 @@ for (const anchor of ['sample', 'musical'] as const) for (const damaged of [fals
 		await store.saveProject(original);
 		const labels: unknown = original.tracks[0]?.labels; assert.ok(Array.isArray(labels));
 		const sourceLabels = labels as unknown[];
-		const stored = structuredClone(original) as unknown as Record<string, unknown>;
+		const stored = structuredClone(original) as Record<string, unknown>;
 		const tracks: unknown = stored.tracks; assert.ok(Array.isArray(tracks));
 		const track: unknown = tracks[0]; assert.ok(record(track));
 		if (damaged) track.labels = sourceLabels.map((label, index) => {

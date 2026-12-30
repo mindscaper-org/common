@@ -2,7 +2,7 @@
 
 import { executeTimelineSpectrogramWorkerRequest } from './timeline-spectrogram-worker-runtime.ts';
 interface SpectrogramWorkerScope { addEventListener(type: 'message', callback: (event: MessageEvent<unknown>) => void): void; postMessage(message: unknown): void; }
-const scope = globalThis as unknown as SpectrogramWorkerScope;
+const scope = globalThis as SpectrogramWorkerScope;
 scope.addEventListener('message', (event: MessageEvent<unknown>) => {
 	void executeTimelineSpectrogramWorkerRequest(event.data).then(response => scope.postMessage(response));
 });

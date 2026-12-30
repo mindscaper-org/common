@@ -6,7 +6,7 @@ import React, { act } from 'react';
 import ClipFadeShapeField from '../src/common/editor/ui/inspector/ClipFadeShapeField.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 
-(globalThis as unknown as { React: unknown }).React = React;
+(globalThis as { React: unknown }).React = React;
 
 test('fade-shape previews publish one completed edit and cancellation publishes none', async () => {
 	const dom = installReactTestDom();

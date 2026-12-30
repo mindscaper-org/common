@@ -121,7 +121,7 @@ function labelServiceFixture(
 				if (child.type !== 'track/add') continue;
 				project = {
 					...project,
-					tracks: [...project.tracks, child.track as unknown as ControllerTrack],
+					tracks: [...project.tracks, child.track as ControllerTrack],
 				};
 			}
 			return command;
@@ -139,7 +139,7 @@ function labelServiceFixture(
 		lastLabelTrackId: () => {
 			const added = commits.flatMap(command => command.type === 'batch' ? command.commands : [command])
 				.filter((command) => command.type === 'label/add').at(-1);
-			return added ? (added as unknown as { trackId: string }).trackId : null;
+			return added ? (added as { trackId: string }).trackId : null;
 		},
 		lastLabelRange: () => {
 			const added = commits.flatMap(command => command.type === 'batch' ? command.commands : [command])

@@ -172,7 +172,7 @@ function project() {
 		}, context)],
 		tracks: [createVideoTrack({ id: 'video-track', clipIds: ['v1'] })],
 		projectBin: { clips: [] },
-	}) as unknown as Readonly<Record<string, unknown>>;
+	}) as Readonly<Record<string, unknown>>;
 }
 
 function createFfmpeg(options: { dropFrames?: number; onCut?: () => void } = {}) {

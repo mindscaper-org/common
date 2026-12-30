@@ -24,7 +24,7 @@ function fixture() {
 	const sources = new Map([['source', new MockAudioBuffer(1, 480_000, 48_000) as unknown as AudioBuffer]]);
 	const engine = createAudioEditorEngine({ audioContextFactory: () => context as unknown as EngineAudioContext });
 	engine.loadProject(project, sources);
-	return { engine, context, project, sources, host: engine as unknown as EngineRuntimeHost };
+	return { engine, context, project, sources, host: engine as EngineRuntimeHost };
 }
 
 async function waitForResume(context: MockAudioContext) {

@@ -72,7 +72,7 @@ for (const mode of ['pitch', 'tempo'] as const) test(`Project Bin ${mode} auditi
 			await controller.actions.projectBin.playPause('main-clip');
 		} else await playing;
 		const expectedRenders = mode === 'pitch' ? 3 : 1;
-		const scheduled = contexts.flatMap(context => context.bufferSources as unknown as readonly ScheduledBuffer[])
+		const scheduled = contexts.flatMap(context => context.bufferSources as readonly ScheduledBuffer[])
 			.find(node => node.started && node.buffer && node.buffer.length === (mode === 'pitch' ? frames : frames / 2));
 		assert.ok(scheduled?.buffer, 'the private preview must resolve its exact prepared clip identity');
 		const channel = scheduled.buffer.getChannelData(0);

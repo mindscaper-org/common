@@ -23,7 +23,7 @@ test('NP006: retired zero-crossing cleanup cannot clear a newer Levels analysis 
 			requests.push(() => resolve(audioBuffer([new Float32Array(range.endFrame - range.startFrame).fill(.25)], 48_000)));
 			changed?.();
 		}) };
-	const controller = createAudioEditorController(null, options as unknown as Options);
+	const controller = createAudioEditorController(null, options as Options);
 	context.after(async () => { requests.forEach(resolve => resolve()); await controller.dispose(); });
 	await controller.ready; await store.saveProject(original); await controller.actions.project.open(original);
 	controller.actions.timeline.setSelection(512, 3072, { trackIds: ['voice'] });

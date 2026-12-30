@@ -90,7 +90,7 @@ export function framescaperNativeServicePreferences(
 			throw new TypeError('A native-service preference must be boolean.');
 		}
 	}
-	return Object.freeze(preferences as unknown as FramescaperNativeServicePreferences);
+	return Object.freeze(preferences as FramescaperNativeServicePreferences);
 }
 
 export function framescaperNativePreferenceRequest(

@@ -6,7 +6,7 @@ import React from 'react';
 
 // The overflow model reaches a JSX helper compiled against the classic runtime,
 // which expects React as a global. Publish it before the module graph loads.
-(globalThis as unknown as { React: unknown }).React = React;
+(globalThis as { React: unknown }).React = React;
 
 /**
  * A surface offers a command the product can actually run.
@@ -56,7 +56,7 @@ test('the track overflow menu offers audio-only commands only where they run', a
 test('the clip context menu asks the same question the clip dialog asks', async () => {
 	const { audioClipEditUnavailable } = await import(
 		'../src/common/editor/ui/timeline/timeline-menu-model.js'
-	) as unknown as {
+	) as {
 		audioClipEditUnavailable: (clip: unknown, options: unknown) => boolean;
 	};
 	const clip = { id: 'clip', kind: 'audio' };

@@ -8,8 +8,8 @@ import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 type Annotation = RuntimeTimelineAnnotationProjection;
 type DataRecord = Readonly<Record<string, unknown>>;
-const attribute = audacityXmlAttribute as unknown as (node: DataRecord, name: string, fallback?: unknown) => unknown;
-const children = audacityXmlChildren as unknown as (node: DataRecord, name: string) => DataRecord[];
+const attribute = audacityXmlAttribute as (node: DataRecord, name: string, fallback?: unknown) => unknown;
+const children = audacityXmlChildren as (node: DataRecord, name: string) => DataRecord[];
 
 /** Group only living annotations that still own every slot of one imported label track. */
 export function retainedNativeAudacityLabelTracks(

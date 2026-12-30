@@ -8,7 +8,7 @@ import type { EffectAudioProject } from './effect-audio-service-types.ts';
  * and output routes. Parallel paths bypassing Master cannot enter this tap.
  */
 export function createMasterNoiseProfileRenderProject(project: EffectAudioProject): EffectAudioProject {
-	const mixer = project.mixer as unknown as MixerGraphV21;
+	const mixer = project.mixer as MixerGraphV21;
 	const main = mixer.outputs.find(output => output.role === 'main');
 	if (!main) throw new ReferenceError('The master noise-profile capture requires its main output.');
 	const prefixIds = new Set(project.master.effects.map(effect => effect.id));

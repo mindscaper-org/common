@@ -30,7 +30,7 @@ export interface FrameCanonicalSlideTargets {
 	readonly roleByClipId: ReadonlyMap<string, FrameCanonicalSlipSlideRole>;
 }
 
-const collectClipTransformIds = collectLegacyClipTransformIds as unknown as (
+const collectClipTransformIds = collectLegacyClipTransformIds as (
 	project: FrameTrimDataRecord,
 	activeClipId: string,
 ) => string[];

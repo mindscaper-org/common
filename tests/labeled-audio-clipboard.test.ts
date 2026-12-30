@@ -32,7 +32,7 @@ function project() {
 		id: 'labeled-clipboard', now: NOW,
 		sources: [source], clips: [clip],
 		tracks: [createAudioTrack({ id: 'track', name: 'Track', clipIds: ['clip'] })],
-	}) as unknown as Record<string, unknown>);
+	}) as Record<string, unknown>);
 }
 
 const describe = (regions: readonly { startFrame: number; endFrame: number }[]) => (

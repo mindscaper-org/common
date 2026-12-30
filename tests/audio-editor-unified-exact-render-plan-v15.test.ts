@@ -159,7 +159,7 @@ test('V15 refuses burn-in for the ProRes 4444 alpha mezzanine', () => {
 	};
 	const output = alpha.output as Record<string, unknown>;
 	output.canvas = { ...(output.canvas as Record<string, unknown>), pixelFormat: 'yuva444p10le' };
-	assert.throws(() => createUnifiedExactRenderPlan(v15Candidate(alpha as unknown as UnifiedExactRenderPlanV14, {
+	assert.throws(() => createUnifiedExactRenderPlan(v15Candidate(alpha as UnifiedExactRenderPlanV14, {
 		captionDelivery: captionDelivery({
 			burnIn: {
 				planSha256: SHA_A, fontSubsetIds: ['font-main'], alphaDisposition: 'caption-composited',

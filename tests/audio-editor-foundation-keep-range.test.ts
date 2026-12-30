@@ -26,7 +26,7 @@ const RATE = Object.freeze({ num: 24_000, den: 1_001 });
 test('keeping a linked video range conforms both media lanes to the video frame grid', () => {
 	const project = linkedProject();
 	const command = prepareKeepRangeCommand(
-		projectForCommand(project as unknown as Record<string, unknown>),
+		projectForCommand(project as Record<string, unknown>),
 		{ startFrame: 1_000, endFrame: 4_500, trackIds: ['video-track'] },
 	);
 	const edited = applyEditorCommand(project, command, { now: NOW });

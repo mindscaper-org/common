@@ -241,7 +241,7 @@ function commandProject(input: Readonly<{
 			clipIds: input.selectedClipIds, frequencyRange: null,
 		},
 	});
-	return projectForCommand(persisted as unknown as Record<string, unknown>);
+	return projectForCommand(persisted as Record<string, unknown>);
 }
 
 function cfrTimingViews(

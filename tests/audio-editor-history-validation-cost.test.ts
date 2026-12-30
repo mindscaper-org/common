@@ -112,7 +112,7 @@ test('a command still refuses a history whose stacks are not bounded arrays', ()
 	const broken = { ...history, undoStack: 'not a stack' } as unknown as EditorProjectHistoryState<CountingCommand>;
 	assert.throws(() => executeEditorProjectCommand(broken, { type: 'edit' }, revisionFor(counts), {}),
 		/undoStack/u);
-	const overfull = { ...history, limit: 1 } as unknown as EditorProjectHistoryState<CountingCommand>;
+	const overfull = { ...history, limit: 1 } as EditorProjectHistoryState<CountingCommand>;
 	assert.throws(() => executeEditorProjectCommand(overfull, { type: 'edit' }, revisionFor(counts), {}),
 		/undoStack/u);
 });

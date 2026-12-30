@@ -25,7 +25,7 @@ test('a restored labels panel waits for its project and then uses the real proje
 		onEffectWindowChange: undefined, blocked: false,
 	};
 	// Bridge only this fixture's labels branch; keep rendering the production component.
-	const LabelsWorkspace = WorkspacePanelContent as unknown as (properties: typeof props) => React.ReactNode;
+	const LabelsWorkspace = WorkspacePanelContent as (properties: typeof props) => React.ReactNode;
 	const waiting = renderToStaticMarkup(<LabelsWorkspace {...props} />);
 	assert.match(waiting, /role="status"/u); assert.match(waiting, /Loading project/u);
 	assert.doesNotMatch(waiting, /button|data-labels-panel-list/u);

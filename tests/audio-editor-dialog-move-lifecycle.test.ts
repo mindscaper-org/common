@@ -7,8 +7,8 @@ import { retainAudioEditorDialogEscapeOwner } from '../src/common/editor/ui/dial
 import { retainDialogMoveLifecycle } from '../src/common/editor/ui/dialog-move-lifecycle.ts';
 
 test('Escape restores a moving dialog before its idle dismissal and ignores later mouse release', () => {
-	const document = new EventTarget() as unknown as Document;
-	const window = new EventTarget() as unknown as Window;
+	const document = new EventTarget() as Document;
+	const window = new EventTarget() as Window;
 	let offset = 0;
 	let dismissed = 0;
 	let finished = 0;
@@ -34,8 +34,8 @@ test('Escape restores a moving dialog before its idle dismissal and ignores late
 });
 
 test('normal move completion releases ownership and teardown leaves no active listeners', () => {
-	const document = new EventTarget() as unknown as Document;
-	const window = new EventTarget() as unknown as Window;
+	const document = new EventTarget() as Document;
+	const window = new EventTarget() as Window;
 	let moved = 0;
 	let finished = 0;
 	let canceled = 0;
@@ -60,8 +60,8 @@ test('normal move completion releases ownership and teardown leaves no active li
 });
 
 for (const button of [1, 2]) test(`an active title move survives native button ${button} release while primary remains held`, () => {
-	const document = new EventTarget() as unknown as Document;
-	const window = new EventTarget() as unknown as Window;
+	const document = new EventTarget() as Document;
+	const window = new EventTarget() as Window;
 	let offset = 0;
 	let completed = 0;
 	const release = retainDialogMoveLifecycle(document, window, {

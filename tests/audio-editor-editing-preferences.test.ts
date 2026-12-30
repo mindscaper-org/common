@@ -134,7 +134,7 @@ test('editing booleans and workspace identities are validated strictly', () => {
 });
 
 test('legacy V1 preferences may omit Audacity 4 fields and load with defaults', () => {
-	const legacy = structuredClone(createAudioEditorPreferencesV1()) as unknown as Record<string, unknown>;
+	const legacy = structuredClone(createAudioEditorPreferencesV1()) as Record<string, unknown>;
 	legacy.editing = {
 		rippleMode: 'per-track',
 		collisionBehavior: 'audacity',

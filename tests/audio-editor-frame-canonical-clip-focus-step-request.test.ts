@@ -164,7 +164,7 @@ function commandProject(options: Readonly<{
 		clips: [video, audio], tracks,
 	});
 	return projectForCommand(
-		persisted as unknown as Record<string, unknown>,
+		persisted as Record<string, unknown>,
 	) as CommandProject;
 }
 

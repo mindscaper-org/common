@@ -40,7 +40,7 @@ function triplet(value: unknown, minimum: number, maximum: number): RgbTripletV1
 			throw new RangeError('Scalar color wheel channel is outside its GradeV1 bound.');
 		}
 		return value;
-	}) as unknown as [number, number, number]);
+	}) as [number, number, number]);
 }
 
 /** Closed grade admission happens once, before preparing any table or frame. */

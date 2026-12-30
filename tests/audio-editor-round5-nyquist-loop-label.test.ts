@@ -35,7 +35,7 @@ for (const sourceRate of [32_000, 48_000]) {
 			const project = createSoundscaperProject({ id: 'project', now: '2026-10-08T04:00:00.000Z', sampleRate: 48_000,
 				sources: [createAudioSource({ id: 'source', sampleRate: sourceRate, channelCount: 1,
 					frameCount: Math.round(sourceRate * 0.8) })], clips: [clip],
-				tracks: [createAudioTrack({ id: 'track', clipIds: ['clip'] })] }) as unknown as NyquistHostProject;
+				tracks: [createAudioTrack({ id: 'track', clipIds: ['clip'] })] }) as NyquistHostProject;
 			assert.deepEqual(nyquistLabelTimelineRange(project, {
 				start: 0.2, end: 0.4, text: 'Source cue', baseFrame: 0,
 				sourceTarget: { sourceClipId: 'clip', sourceSampleRate: sourceRate, startFrame: 0 },

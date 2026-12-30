@@ -5,7 +5,7 @@ import React, { act } from 'react';
 import ParameterNumber from '../src/common/editor/ui/inspector/EffectParameterNumber.jsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 
-(globalThis as unknown as { React: unknown }).React = React;
+(globalThis as { React: unknown }).React = React;
 
 test('effect numeric fields carry the same descriptor bounds and steps as their sliders', async () => {
 	const dom = installReactTestDom();

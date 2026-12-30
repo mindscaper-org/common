@@ -15,7 +15,7 @@ test('one multi-track Nyquist operation shares selected track ordinals and proje
 			sourceDurationFrames: 64, durationFrames: 64, timelineStartFrame: 0 })),
 		tracks: createFixtureArray(count, (index) => ({ id: `t${index}`, clipIds: [`c${index}`] })),
 	});
-	const project = admitted as unknown as NyquistHostProject;
+	const project = admitted as NyquistHostProject;
 	const targets: EffectTarget[] = project.tracks.map((track, index) => ({ track, clipIds: [`c${index}`],
 		startFrame: 0, endFrame: 64, durationFrames: 64, channelCount: 1, hasAudio: true }));
 	const unexpected = (): never => assert.fail('Preparing host properties must not start audio or author media.');

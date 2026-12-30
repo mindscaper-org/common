@@ -210,7 +210,7 @@ export function createFramescaperNativeImageSequenceSourceResolver(
 		return Object.freeze({
 			sourceId: occurrence.asset.sourceId,
 			identity: occurrence.asset.identity,
-			drawable: occurrence.canvas as unknown as TexImageSource,
+			drawable: occurrence.canvas as TexImageSource,
 			decodedWidth: occurrence.asset.decodedWidth,
 			decodedHeight: occurrence.asset.decodedHeight,
 			displayWidth: occurrence.asset.displayWidth,

@@ -45,7 +45,7 @@ export function createMixerParameterActions(runtime: Runtime) {
 		if (!address) return null;
 		const persisted = runtime.getProject();
 		if (!persisted) return null;
-		const project = projectForRuntimeConsumers(persisted) as unknown as StripProject;
+		const project = projectForRuntimeConsumers(persisted) as StripProject;
 		const strip = address.strip;
 		if (address.parameterId === 'pan' && !projectStripPanAvailable(project, strip)) return null;
 		if (strip.kind === 'master') return { address, scope: 'master' as const, id: null, channel: project.master };
@@ -91,7 +91,7 @@ export function createMixerParameterActions(runtime: Runtime) {
 			? ++previewRevision : false,
 		restorePreview: (target, value: number) => {
 			const persisted = runtime.getProject();
-			const project = persisted ? projectForRuntimeConsumers(persisted) as unknown as StripProject : null;
+			const project = persisted ? projectForRuntimeConsumers(persisted) as StripProject : null;
 			const lane = project?.automationLanes?.find(({ address }) => canonicalParameterAddressKey(address) === target.identity);
 			if (lane && runtime.engine.restoreScheduledAutomationLane) {
 				if (runtime.engine.configureMixerParameter) runtime.engine.configureMixerParameter(addresses.get(target.identity), value);
@@ -103,7 +103,7 @@ export function createMixerParameterActions(runtime: Runtime) {
 			const location = locate(target.identity);
 			if (!location) throw new Error('Mixer strip not found.');
 			const persisted = runtime.getProject();
-			const project = persisted ? projectForRuntimeConsumers(persisted) as unknown as StripProject : null;
+			const project = persisted ? projectForRuntimeConsumers(persisted) as StripProject : null;
 			const lane = project?.automationLanes?.find(({ address }) => canonicalParameterAddressKey(address) === target.identity);
 			const skipPlaybackEngine = adopted && Boolean(runtime.engine.configureMixerParameter)
 				&& (!lane || runtime.engine.restoreScheduledAutomationLane?.(lane) === true);

@@ -161,7 +161,7 @@ function reachableSources(project: ProjectDocument): readonly LinkedOriginalSour
 		const source = sourceById.get(sourceId);
 		if (!source) throw new ReferenceError(`Project duplication source ${sourceId} is missing.`);
 		if (source.kind === 'audio' || source.kind === 'video') {
-			sources.push(source as unknown as LinkedOriginalSource);
+			sources.push(source as LinkedOriginalSource);
 		}
 	}
 	return Object.freeze(sources);

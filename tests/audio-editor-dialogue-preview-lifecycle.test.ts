@@ -12,7 +12,7 @@ test('a real dialogue preview survives the initial stopped state while loading i
 	const preview = createDialogueAlignmentPreview(lifetime, native.createEngine, async () => {}, async audio => {
 		const buffer = new AudioBuffer({ numberOfChannels: audio.channels.length, sampleRate: audio.sampleRate, length: audio.channels[0]!.length });
 		for (const [index, channel] of audio.channels.entries()) buffer.getChannelData(index).set(channel);
-		return buffer as unknown as globalThis.AudioBuffer;
+		return buffer;
 	});
 	try {
 		await assert.doesNotReject(preview.play({ sampleRate: 48000,

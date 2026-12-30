@@ -31,13 +31,13 @@ test('speed readout steps without drag snapping and the slider resets to normal 
 	const changes: number[] = [];
 	try {
 		await act(async () => root.render(<VarispeedControl speed={0.9} enabled onChange={value => changes.push(value)} onDial={value => changes.push(value)} />));
-		const readout = reactProps(dom.one('[data-varispeed-display]')) as unknown as { onKeyDown(event: unknown): void };
+		const readout = reactProps(dom.one('[data-varispeed-display]')) as { onKeyDown(event: unknown): void };
 		const key = (key: string, shiftKey = false) => ({ key, shiftKey, nativeEvent: { isComposing: false }, preventDefault() {}, stopPropagation() {} });
 		await act(async () => readout.onKeyDown(key('ArrowUp', true)));
 		assert.deepEqual(changes, [0.91]);
 		await act(async () => readout.onKeyDown(key('ArrowDown')));
 		assert.deepEqual(changes, [0.91, 0.8]);
-		const slider = reactProps(dom.one('[data-varispeed-track]')) as unknown as { onDoubleClick(): void };
+		const slider = reactProps(dom.one('[data-varispeed-track]')) as { onDoubleClick(): void };
 		await act(async () => slider.onDoubleClick());
 		assert.equal(changes.at(-1), 1);
 		assert.equal(dom.one('[data-varispeed-display]').textContent, '90%');

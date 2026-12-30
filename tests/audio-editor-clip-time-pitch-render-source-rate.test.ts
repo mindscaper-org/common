@@ -139,12 +139,12 @@ function createHarness(options: Readonly<{
 		addedClip(): Record<string, number> {
 			const command = batchCommand(commits).find((entry) => entry.type === 'clip/add');
 			if (command?.type !== 'clip/add') assert.fail('Expected a rendered clip.');
-			return command.clip as unknown as Record<string, number>;
+			return command.clip as Record<string, number>;
 		},
 		addedSource(): Record<string, number> {
 			const command = batchCommand(commits).find((entry) => entry.type === 'source/add');
 			if (command?.type !== 'source/add') assert.fail('Expected a rendered source.');
-			return command.source as unknown as Record<string, number>;
+			return command.source as Record<string, number>;
 		},
 	};
 }

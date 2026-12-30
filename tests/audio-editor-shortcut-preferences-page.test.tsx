@@ -10,7 +10,7 @@ import WorkspacePreferencesDialog from '../src/common/editor/ui/dialogs/Workspac
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 
 // The .jsx modules compile against the global React the browser build provides.
-(globalThis as unknown as { React: unknown }).React = React;
+(globalThis as { React: unknown }).React = React;
 
 const MENUS = Object.freeze([
 	{ id: 'file', label: 'File', items: [{ id: 'file-new', label: 'New' }] },

@@ -67,7 +67,7 @@ function buildInto(project: EngineProject, graph?: 'v21' | 'legacy'): RecordingC
 		project,
 		{ metering: false, ...(graph !== undefined && { graph }) },
 	);
-	return context as unknown as RecordingContext;
+	return context as RecordingContext;
 }
 
 function sourceBuffers(): EngineSourceBufferInput {
@@ -88,10 +88,10 @@ function renderEngine(contexts: RecordingContext[]): EngineRuntimeHost {
 			numberOfChannels: number; length: number; sampleRate: number;
 		}) => {
 			const context = new MockGainRenderingOfflineAudioContext(options);
-			contexts.push(context as unknown as RecordingContext);
+			contexts.push(context as RecordingContext);
 			return context;
 		}) as never,
-	}) as unknown as EngineRuntimeHost;
+	}) as EngineRuntimeHost;
 }
 
 function renderedChannels(rendered: RenderedBuffer): readonly (readonly number[])[] {

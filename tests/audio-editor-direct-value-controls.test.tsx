@@ -6,7 +6,7 @@ import { TimeCode } from '../vendor/audacity-design-system/components/src/TimeCo
 import { Slider } from '../vendor/audacity-design-system/components/src/Slider/Slider.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 
-(globalThis as unknown as { React: unknown }).React = React;
+(globalThis as { React: unknown }).React = React;
 
 test('free time entry commits the new value once and Escape discards a subsequent draft', async () => {
 	const dom = installReactTestDom();

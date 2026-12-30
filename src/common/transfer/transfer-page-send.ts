@@ -339,7 +339,7 @@ async function runSenderHandshake(
 	try {
 		// First, and synchronously: a popup opened after an await is not opened
 		// inside the visitor's click, and every browser blocks it.
-		popup = openTransferPopup({ scope: scope as unknown as Parameters<typeof openTransferPopup>[0]['scope'], url });
+		popup = openTransferPopup({ scope: scope as Parameters<typeof openTransferPopup>[0]['scope'], url });
 	} catch (error) {
 		if (error instanceof TransferWindowError) {
 			view.status(`${error.message}`, 'error');

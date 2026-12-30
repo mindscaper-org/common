@@ -221,7 +221,7 @@ function createFixture(starts: readonly number[], {
 			readStorageChunk: async () => [new Float32Array(48_000)],
 		}])),
 	});
-	return { context, engine, runtime: engine as unknown as EngineRuntimeHost, streams };
+	return { context, engine, runtime: engine as EngineRuntimeHost, streams };
 }
 
 class MockRealtimeCaptureContext extends MockAudioContext {

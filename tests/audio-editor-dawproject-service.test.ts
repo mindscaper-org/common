@@ -395,7 +395,7 @@ function exportableProject() {
 		sources: [{ id: 's1', name: 'take.wav', frameCount: FRAMES, channelCount: 2, sampleRate: SAMPLE_RATE }],
 		clips: [{ id: 'c1', sourceId: 's1', title: 'Take', timelineStartFrame: 480, durationFrames: FRAMES, sourceDurationFrames: FRAMES }],
 		tracks: [{ type: 'audio', id: 't1', name: 'Guitar', clipIds: ['c1'], gain: 0.5 }],
-	}) as unknown as NativeProjectDocument;
+	}) as NativeProjectDocument;
 }
 
 test('exporting writes an archive with the project, its metadata and float32 WAV, through the interchange purpose', async () => {

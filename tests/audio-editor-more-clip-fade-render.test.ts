@@ -11,7 +11,7 @@ function param() {
 	const events: Event[] = [];
 	const api = { setValueAtTime(value: number, time: number) { events.push({ value, time }); return api; },
 		linearRampToValueAtTime(value: number, time: number) { events.push({ value, time }); return api; } };
-	return { audio: api as unknown as AudioParam, at(time: number) {
+	return { audio: api as AudioParam, at(time: number) {
 		let before = events[0]!;
 		for (const after of events.slice(1)) {
 			if (after.time < time) { before = after; continue; }

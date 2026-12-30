@@ -79,7 +79,7 @@ test('custom typed history retains native copying without invoking an overridden
 test('custom channel arrays retain their map and species traversal', () => {
 	let maps = 0, species = 0;
 	class Channels extends Array<Float32Array> {
-		static override get [Symbol.species](): ArrayConstructor { species++; return Channels as unknown as ArrayConstructor; }
+		static override get [Symbol.species](): ArrayConstructor { species++; return Channels as ArrayConstructor; }
 		override map<U>(callback: (value: Float32Array, index: number, array: Float32Array[]) => U, thisArg?: unknown): U[] {
 			maps++; return super.map(callback, thisArg);
 		}

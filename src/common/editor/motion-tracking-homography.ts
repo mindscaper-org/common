@@ -94,7 +94,7 @@ function fit(matches: readonly MotionTrackingMatch[]): MotionTrackingHomography 
 	const local = [...normal.map(row => row[8]!), 1];
 	const result = multiply(target.inverse, multiply(local, source.matrix));
 	if (Math.abs(result[8]!) < 1e-14) throw new RangeError('Tracking homography has an unstable projective horizon.');
-	return Object.freeze(result.map(value => { const normalized = value / result[8]!; if (!Number.isFinite(normalized)) throw new RangeError('Tracking homography is nonfinite.'); return Object.is(normalized, -0) ? 0 : normalized; })) as unknown as MotionTrackingHomography;
+	return Object.freeze(result.map(value => { const normalized = value / result[8]!; if (!Number.isFinite(normalized)) throw new RangeError('Tracking homography is nonfinite.'); return Object.is(normalized, -0) ? 0 : normalized; })) as MotionTrackingHomography;
 }
 function coordinates(points: readonly MotionVector2[]) {
 	const x = points.reduce((sum, point) => sum + point[0], 0) / points.length; const y = points.reduce((sum, point) => sum + point[1], 0) / points.length;

@@ -14,7 +14,7 @@ export function withClipSourcePreviewControls(original: ClipSourcePreviewProject
 	const owner = original.tracks?.find(track => track.clipIds?.includes(clipId));
 	if (!owner) return preview;
 	const seed = { ...original, tracks: original.tracks?.map(track => track.id === owner.id ? { ...track, clipIds: [clipId] } : track) };
-	const controls = new Set(clipEffectControlTrackIds(seed as unknown as EngineProject, new Set([String(owner.id)])));
+	const controls = new Set(clipEffectControlTrackIds(seed as EngineProject, new Set([String(owner.id)])));
 	if (!controls.size) return preview;
 	controls.delete(String(owner.id));
 	const authored = original.clips.find(clip => clip.id === clipId), measured = preview.clips?.find(clip => clip.id === clipId);

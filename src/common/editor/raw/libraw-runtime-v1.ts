@@ -220,5 +220,5 @@ function captureMethod(value: unknown, name: string): (...args: unknown[]) => un
 	throw new TypeError(`RAW worker requires ${name}.`);
 }
 function defaultWorker(): LibRawWorkerPortV1 {
-	return new Worker(new URL('./libraw-worker-v1.ts', import.meta.url), { type: 'module', name: 'lightscaper-libraw' }) as unknown as LibRawWorkerPortV1;
+	return new Worker(new URL('./libraw-worker-v1.ts', import.meta.url), { type: 'module', name: 'lightscaper-libraw' }) as LibRawWorkerPortV1;
 }

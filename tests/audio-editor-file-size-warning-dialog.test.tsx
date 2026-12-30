@@ -43,5 +43,5 @@ test('a file size warning shows the size and requires Continue or Cancel for eac
 function buttonWithText(container: ReactTestElement, text: string): ReactTestElement {
 	const button = [...container.querySelectorAll('button')].find((candidate) => candidate.textContent?.trim() === text);
 	assert.ok(button, `Expected a ${text} button.`);
-	return button as unknown as ReactTestElement;
+	return button;
 }

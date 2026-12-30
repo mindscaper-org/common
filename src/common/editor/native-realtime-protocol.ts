@@ -126,7 +126,7 @@ export function validateNativeRealtimeMessage(value: unknown): NativeRealtimeMes
 	}
 	// Safe by construction: the key set is closed to this kind's schema and
 	// every one of its fields has just been bounded or narrowed above.
-	return Object.freeze(fields) as unknown as NativeRealtimeMessage;
+	return Object.freeze(fields) as NativeRealtimeMessage;
 }
 
 /**

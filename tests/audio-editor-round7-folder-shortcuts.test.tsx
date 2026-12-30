@@ -35,7 +35,7 @@ for (const modifiers of [{ ctrlKey: true }, { metaKey: true }, { ctrlKey: true, 
 			selectedFolderId: () => null, select: noop, toggleCollapsed: noop, update: noop, rename: noop,
 			moveNode: (...args: unknown[]) => { edits.push(args); },
 		} } };
-		const Component = TrackListView as unknown as React.ComponentType<Record<string, unknown>>;
+		const Component = TrackListView as React.ComponentType<Record<string, unknown>>;
 		try {
 			await act(async () => root.render(<Component project={project} controller={controller}
 				snapshot={{ trackFolders: createDocumentTrackFolderSnapshot(project), preferences: {}, capabilities: {} }}

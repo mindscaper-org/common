@@ -29,7 +29,7 @@ for (const multiple of [false, true]) test(`deleting ${multiple ? 'a control fol
 	const engine = createNodeWebAudioEngineFactory(context).createEngine();
 	const buffer = new AudioBuffer({ numberOfChannels: 1, length: 512, sampleRate: 48000 }); buffer.getChannelData(0).fill(.25);
 	try {
-		engine.loadProject(projectForRuntimeConsumers(project), new Map([['source', buffer as unknown as globalThis.AudioBuffer]]));
+		engine.loadProject(projectForRuntimeConsumers(project), new Map([['source', buffer]]));
 		await engine.renderMix({ startFrame: 0, endFrame: 512, includeTail: false });
 		const effect = (project.clips[0]!.effects as readonly EngineEffect[])[0]!;
 		assert.equal(effect.enabled, false);

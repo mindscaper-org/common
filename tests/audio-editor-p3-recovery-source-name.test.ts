@@ -29,7 +29,7 @@ for (const name of [null, { damaged: true }, '   ', 'Voice.wav'] as const) {
 			length: samples.length, getChannelData: (_channel: number) => samples,
 		}, source);
 		await store.saveProject(original);
-		const stored = structuredClone(original) as unknown as Record<string, unknown>;
+		const stored = structuredClone(original) as Record<string, unknown>;
 		assert.ok(Array.isArray(stored.sources));
 		const storedSource: unknown = stored.sources[0]; assert.ok(record(storedSource)); storedSource.name = name;
 		store.memory.projects.set(original.id, stored);

@@ -106,7 +106,7 @@ test('linked noise gate stops measuring channels after a threshold crossing', t 
 
 test('strip stereo levels and correlation preserve native, shared, resizable, and subclass PCM', () => {
 	class CustomPlane extends Float32Array {}
-	const ResizableBuffer = ArrayBuffer as unknown as new (length: number, options: { maxByteLength: number }) => ArrayBuffer;
+	const ResizableBuffer = ArrayBuffer as new (length: number, options: { maxByteLength: number }) => ArrayBuffer;
 	const stereo = [Float32Array.of(0, .3, -.9, -0), Float32Array.of(0, -.7, .4, -0)];
 	const shared = stereo.map(plane => {
 		const result = new Float32Array(new SharedArrayBuffer(plane.byteLength));

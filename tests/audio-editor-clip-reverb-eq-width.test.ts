@@ -22,7 +22,7 @@ for (const scope of ['clip', 'track'] as const) test(`flat ${scope} EQ preserves
 			clips: [{ id: 'clip', sourceId: 'source', durationFrames: 4800, effects: [reverb, ...scope === 'clip' ? eq : []] }],
 			tracks: [{ id: 'track', type: 'audio', clipIds: ['clip'], effects: scope === 'track' ? eq : [] }],
 		});
-		engine.loadProject(projectForRuntimeConsumers(project), new Map([['source', buffer as unknown as globalThis.AudioBuffer]]));
+		engine.loadProject(projectForRuntimeConsumers(project), new Map([['source', buffer]]));
 		outputs.push(audioBufferChannels(await engine.renderMix({ startFrame: 0, endFrame: 4800, includeTail: false })).map(channel => channel.slice()));
 		await engine.dispose();
 	}

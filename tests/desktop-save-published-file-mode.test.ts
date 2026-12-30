@@ -16,7 +16,7 @@ type ManagerOptions = ConstructorParameters<typeof AtomicSaveManager>[0];
 
 /** The manager reads its options off a JavaScript default, so the store goes through its constructor type. */
 function createManager(options: Readonly<Record<string, unknown>>): AtomicSaveManager {
-	return new AtomicSaveManager(options as unknown as ManagerOptions);
+	return new AtomicSaveManager(options as ManagerOptions);
 }
 
 test('a published save takes the platform default mode, not the staging mode', POSIX_ONLY, async (context) => {

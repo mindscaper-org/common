@@ -45,7 +45,7 @@ test('V12 folder factories apply explicit bounded defaults and freeze canonical 
 	assert.equal(Object.isFrozen(folder), true);
 	assert.equal(validateTrackFolderV12(folder), true);
 	assert.throws(() => {
-		(folder as unknown as { height: number }).height = 96;
+		(folder as { height: number }).height = 96;
 	}, TypeError);
 
 	const custom = createTrackFolderV12({

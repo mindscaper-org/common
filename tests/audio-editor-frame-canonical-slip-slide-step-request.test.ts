@@ -155,7 +155,7 @@ function commandProject(options: Readonly<{
 		sequences: [{ id: 'main', rate: SEQUENCE_RATE, trackIds: tracks.map(({ id }) => String(id)) }],
 		primarySequenceId: 'main', sources, clips, tracks,
 	});
-	return projectForCommand(persisted as unknown as Record<string, unknown>);
+	return projectForCommand(persisted as Record<string, unknown>);
 }
 
 function boundary(frame: number): number {

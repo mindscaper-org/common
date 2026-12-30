@@ -25,7 +25,7 @@ for (const channelCount of [1, 2, 6, 32]) {
 			clips: [clip], tracks: [createAudioTrack({ id: 'audio', clipIds: [clip.id] })] });
 		const runtimeProject = projectForRuntimeConsumers(project);
 		const sourceEditor = createSourceEditorEffects({
-			getProject: () => runtimeProject as unknown as EffectSelectionProject,
+			getProject: () => runtimeProject as EffectSelectionProject,
 			loadSourceBuffer: async () => createBuffer(input), publishDocumentSnapshot() {},
 		});
 		sourceEditor.setSourceSelection({ clipId: clip.id, startFrame: 1, endFrame: 3 });

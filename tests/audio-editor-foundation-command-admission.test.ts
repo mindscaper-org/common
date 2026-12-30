@@ -25,7 +25,7 @@ const NOW = '2026-08-09T12:00:00.000Z';
 
 test('absolute video move destinations reject negative sample coordinates', () => {
 	const project = crossSequenceVideoProject();
-	const runtime = projectForCommand(project as unknown as Record<string, unknown>);
+	const runtime = projectForCommand(project as Record<string, unknown>);
 	const before = structuredClone(project);
 
 	assert.throws(() => applyEditorCommand(project, {
@@ -53,7 +53,7 @@ test('absolute video move destinations reject negative sample coordinates', () =
 
 test('legacy overwrite adopts the destination sequence while preserving video extent', () => {
 	const project = crossSequenceVideoProject();
-	const runtime = projectForCommand(project as unknown as Record<string, unknown>);
+	const runtime = projectForCommand(project as Record<string, unknown>);
 	const command = prepareOverwriteClipCommand(runtime, 'clip', {
 		trackId: 'track-30', changes: { timelineStartFrame: 5_000 },
 	});

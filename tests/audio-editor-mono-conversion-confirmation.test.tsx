@@ -124,5 +124,5 @@ function buttonWithText(container: ReactTestElement, text: string): ReactTestEle
 	const button = [...container.querySelectorAll('button')]
 		.find((candidate) => candidate.textContent?.trim() === text);
 	assert.ok(button, `Expected a ${text} button.`);
-	return button as unknown as ReactTestElement;
+	return button;
 }

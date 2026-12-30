@@ -97,7 +97,7 @@ class LinkedWorker {
 				for (const listener of this.listeners) listener({ data: message });
 			},
 		};
-		this.server = installChunkStreamWorker(scope as unknown as typeof globalThis);
+		this.server = installChunkStreamWorker(scope as typeof globalThis);
 	}
 	addEventListener(type: string, listener: MessageListener): void { if (type === 'message') this.listeners.add(listener); }
 	postMessage(data: StreamMessage): void { for (const listener of this.inbound) listener({ data }); }

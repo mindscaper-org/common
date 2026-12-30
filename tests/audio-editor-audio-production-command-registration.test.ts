@@ -31,7 +31,7 @@ test('automation and mixer commands use complete expected-value CAS mutations', 
 	const project = createSoundscaperProject({
 		tracks: [],
 		automationLanes: [],
-	}) as unknown as Record<string, unknown>
+	}) as Record<string, unknown>
 	const handlers = createAudioProductionRuntimeHandlers()
 	const lane = {
 		id: 'master-gain',

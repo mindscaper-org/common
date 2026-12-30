@@ -45,7 +45,7 @@ function historyWith(names: readonly string[], limit = LIMIT): SharedHistory {
 	let history = createEditorHistory(
 		createCurrentAudioEditorProject({ id: 'macro-bounded-project', title: 'Macro bounded' }),
 		{ limit },
-	) as unknown as SharedHistory;
+	) as SharedHistory;
 	for (const name of names) history = commit(history, name);
 	return history;
 }

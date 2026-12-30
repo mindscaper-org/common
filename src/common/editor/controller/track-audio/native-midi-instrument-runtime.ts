@@ -103,7 +103,7 @@ export function withSoundscaperNativeMidiBridge<T extends Core>(options: Options
 		},
 		async restoreNativePluginState(request) {
 			if (!assignments.has(request.instanceId)) return core.bridge.restoreNativePluginState(request);
-			const restored = await raw.restoreNativePluginState(request) as unknown as { projectState: NativePluginProjectStateV1; bytes: Uint8Array };
+			const restored = await raw.restoreNativePluginState(request) as { projectState: NativePluginProjectStateV1; bytes: Uint8Array };
 			await sessions.get(request.instanceId)!.rpc.request('load-state', { bytes: restored.bytes });
 			await updateAssignment(request.instanceId, encodeState(restored.bytes));
 			return { projectState: restored.projectState };

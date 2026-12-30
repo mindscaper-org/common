@@ -186,7 +186,7 @@ test('Project Bin relink is document-neutral and roundtrip placement detaches co
 	const moved = apply(base, {
 		type: 'project-bin/move-from-timeline', clipIds: ['left'],
 	});
-	const relinkProject = moved as unknown as ReturnType<
+	const relinkProject = moved as ReturnType<
 		ProjectBinLinkedVideoRelinkDependencies['getProject']
 	>;
 	const binned = binClip(moved, 'left');

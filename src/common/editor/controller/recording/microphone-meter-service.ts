@@ -184,7 +184,7 @@ export function createMicrophoneMeterService(
 			}
 			const nativeSource = soundscaperNativeAudioCaptureSource(
 				stream as MediaStream, context as unknown as BaseAudioContext,
-			) as unknown as AudioNodePort | null;
+			) as AudioNodePort | null;
 			if ((!nativeSource && !context?.createMediaStreamSource) || !context?.createAnalyser) {
 				throw new Error('Microphone metering is not supported by this AudioContext.');
 			}

@@ -42,7 +42,7 @@ function fixture(sourceRate: number, reversed: boolean, repeated = false, warped
 		return history.present;
 	};
 	const timeline = createClipTransformService({ lifetime, copy: { audioClipNotFound: 'Missing clip', track: 'Track', timelineFramesFinite: 'Invalid frame' },
-		getProject: () => resolveRuntimeProjectProjection(history.present) as unknown as ClipTransformProject,
+		getProject: () => resolveRuntimeProjectProjection(history.present) as ClipTransformProject,
 		getSelectedClipId: () => 'clip', editingBlocked: () => false, createId: prefix => `${prefix}-new`,
 		snapTimelineFrame: frame => Number(frame), activeSelection: () => null, commit,
 	});

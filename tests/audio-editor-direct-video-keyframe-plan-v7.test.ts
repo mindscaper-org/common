@@ -43,7 +43,7 @@ test('refuses post-selection V7 mutation before opening a direct stream', async 
 
 test('refuses an oversized detached V7 plan before opening a direct chooser', async () => {
 	const fixture = harness(false);
-	const plan = detachedPlan() as unknown as Record<string, unknown>;
+	const plan = detachedPlan() as Record<string, unknown>;
 	const canvas = plan.canvas as Record<string, unknown>;
 	// 5828x360 RGBA is 8,392,320 bytes, past the encoder's 8 MiB frame limit.
 	canvas.width = 5_828;

@@ -33,7 +33,7 @@ const NOW = '2026-08-11T20:30:00.000Z';
 
 test('a 48k/40k sample alias persists preview-equal linked geometry in one history step', () => {
 	const original = createProject();
-	const projection = projectForCommand(original as unknown as Record<string, unknown>);
+	const projection = projectForCommand(original as Record<string, unknown>);
 	const plan = planFrameCanonicalRateStretch(projection, timingViews(), {
 		activeClipId: 'video', edge: 'right', requestedBoundarySample: 3,
 	});
@@ -86,7 +86,7 @@ test('a 48k/40k sample alias persists preview-equal linked geometry in one histo
 
 test('tampered canonical placement refuses before rate-stretch command publication', () => {
 	const original = createProject();
-	const projection = projectForCommand(original as unknown as Record<string, unknown>);
+	const projection = projectForCommand(original as Record<string, unknown>);
 	const plan = planFrameCanonicalRateStretch(projection, timingViews(), {
 		activeClipId: 'video', edge: 'right', requestedBoundarySample: 4,
 	});

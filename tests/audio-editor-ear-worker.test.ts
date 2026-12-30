@@ -15,7 +15,7 @@ function fixture() {
 		postMessage(message: unknown) { sent = message; },
 		terminate() { terminated += 1; },
 		addEventListener(type: string, callback: (event?: unknown) => void) { listeners.set(type, callback); },
-	} as unknown as EarWorkerPort;
+	} as EarWorkerPort;
 	return { port, get terminated() { return terminated; }, get sent() { return sent; },
 		message(data: unknown) { listeners.get('message')?.({ data }); },
 		fail() { listeners.get('error')?.(); },

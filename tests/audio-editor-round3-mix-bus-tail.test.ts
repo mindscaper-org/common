@@ -14,7 +14,7 @@ const now = '2026-10-07T00:00:00.000Z';
 
 for (const serial of [true, false]) test(`a ${serial ? 'serial' : 'parallel'} bus graph has its actual longest rendered tail`, () => {
 	const project = fixture(serial);
-	const tracks = project.tracks.filter(track => track.type === 'audio') as unknown as ControllerTrack[];
+	const tracks = project.tracks.filter(track => track.type === 'audio') as ControllerTrack[];
 	const before = structuredClone(project);
 	const snapshot = createMixRenderSnapshot(project as unknown as ControllerProject, tracks, { mixDown: true });
 	assert.equal(mixRenderTailFrames(tracks, snapshot, 48_000, rackTailFrames, { includeBuses: true }), serial ? 48_000 : 24_000);
@@ -47,6 +47,6 @@ function fixture(serial: boolean) {
 	if (!serial) changed.edges.push({ id: 'voice-second', kind: 'send', source: { kind: 'track', id: 'voice' },
 		destination: { kind: 'mixer-node', id: 'second' }, position: 'post-fader', level: 1, enabled: true, channelMap: [0, 0] });
 	apply({ type: 'mixer-graph/set', expected: mixer as unknown as Readonly<Record<string, unknown>>,
-		mixer: changed as unknown as Readonly<Record<string, unknown>> });
+		mixer: changed as Readonly<Record<string, unknown>> });
 	return project;
 }

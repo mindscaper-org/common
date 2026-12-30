@@ -111,7 +111,7 @@ test('OpenFX cancellation quiesces before acknowledgement without closing runner
 		setIntervalImpl: ((callback: () => void) => {
 			heartbeat = callback;
 			return { unref() {} };
-		}) as unknown as typeof setInterval,
+		}) as typeof setInterval,
 		clearIntervalImpl: () => undefined,
 	});
 	worker.handleMessage(scanJob(), [port]);

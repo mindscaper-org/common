@@ -145,7 +145,7 @@ function desktopNativeTierControlRequest(value: unknown): DesktopNativeTierContr
 	if (setsEnabled && typeof value.enabled !== 'boolean') {
 		throw new TypeError('A native-tier enabled control must be a boolean.');
 	}
-	return value as unknown as DesktopNativeTierControlRequest;
+	return value as DesktopNativeTierControlRequest;
 }
 
 function controlChannels(value: unknown): Readonly<{

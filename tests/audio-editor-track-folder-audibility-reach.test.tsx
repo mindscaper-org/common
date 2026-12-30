@@ -14,7 +14,7 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 
 // The menu model reaches a JSX helper compiled against the classic runtime,
 // which expects React as a global. Publish it before the module graph loads.
-(globalThis as unknown as { React: unknown }).React = React;
+(globalThis as { React: unknown }).React = React;
 
 type TimelineMenuModelFactory = (input: unknown) => { folderMenuItems: readonly MenuItem[] };
 

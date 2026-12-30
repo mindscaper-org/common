@@ -108,10 +108,10 @@ function editCommand(project: ProjectRecord, options: Record<string, unknown>): 
 	// The command runtime is JavaScript, so the prepared command is narrowed to
 	// the protocol shape at this boundary.
 	return prepareThreePointEditCommand(
-		projectForCommand(project as unknown as Record<string, unknown>),
+		projectForCommand(project as Record<string, unknown>),
 		options,
 		(prefix?: string) => `${prefix}-${next++}`,
-	) as unknown as ReturnType<typeof editCommand>;
+	) as ReturnType<typeof editCommand>;
 }
 
 function placement(overrides: Record<string, unknown> = {}) {
@@ -217,7 +217,7 @@ test('an insert carries the markers and regions that sat after it', () => {
 });
 
 function annotatedProject(): ProjectRecord {
-	const project = editableProject() as unknown as Record<string, unknown>;
+	const project = editableProject() as Record<string, unknown>;
 	return createCurrentAudioEditorProject({
 		...project,
 		timelineAnnotations: [
@@ -235,7 +235,7 @@ function annotatedProject(): ProjectRecord {
 				color: 'auto', batchId: null, opaqueExtensions: {},
 			},
 		],
-	} as never) as unknown as ProjectRecord;
+	} as never);
 }
 
 test('a linked pair lands under one A/V link', () => {

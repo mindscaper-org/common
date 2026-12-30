@@ -24,7 +24,7 @@ import { importSoundscaperAudacityProject } from '../src/soundscaper/editor-auda
 import { validateSoundscaperProject } from '../src/soundscaper/editor-project-validation.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
-const xmlChildren = audacityXmlChildren as unknown as (node: unknown, name: string) => unknown[];
+const xmlChildren = audacityXmlChildren as (node: unknown, name: string) => unknown[];
 
 test('opaque Audacity binary omissions apply consistently across the project and its native template', () => {
 	const small = { kind: 'blob', name: 'small-state', value: Uint8Array.of(1, 255) };

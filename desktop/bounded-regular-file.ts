@@ -99,7 +99,7 @@ export async function readBoundedRegularFile(
 }
 
 async function openRegularFile(path: string, flags: number): Promise<BoundedRegularFileHandle> {
-	return await open(path, flags) as unknown as BoundedRegularFileHandle;
+	return await open(path, flags) as BoundedRegularFileHandle;
 }
 
 function unavailable(

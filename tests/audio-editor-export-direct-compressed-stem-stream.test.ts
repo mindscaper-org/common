@@ -315,7 +315,7 @@ function actualPlan(livePcmBytes = 2 * 1024 ** 3) {
 	return createExportPlan(projectFixture(), {
 		mode: 'stems', format: 'mp3', bitRate: 320, includeTail: false,
 		livePcmBytes, date: '2026-08-02',
-	}) as unknown as Record<string, unknown>;
+	}) as Record<string, unknown>;
 }
 
 function preparedStream(options: Readonly<{

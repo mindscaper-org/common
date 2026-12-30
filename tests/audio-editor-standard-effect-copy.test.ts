@@ -11,7 +11,7 @@ import { localizedValue } from '../src/common/i18n/locale.js';
 
 // The JavaScript resolver accepts catalog objects; its inferred signature
 // describes only the string default. Keep that runtime boundary in this test.
-const resolveCanonicalCopy = canonicalCopyValue as unknown as (
+const resolveCanonicalCopy = canonicalCopyValue as (
 	key: string, copyOrLocale?: string | Readonly<Record<string, string>>
 ) => string;
 

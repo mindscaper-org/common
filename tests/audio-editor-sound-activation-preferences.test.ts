@@ -32,7 +32,7 @@ test('sound activation preferences expose immutable canonical defaults', () => {
 	});
 	assert.equal(Object.isFrozen(DEFAULT_SOUND_ACTIVATION_PREFERENCES), true);
 	assert.throws(() => {
-		(DEFAULT_SOUND_ACTIVATION_PREFERENCES as unknown as { enabled: boolean }).enabled = true;
+		(DEFAULT_SOUND_ACTIVATION_PREFERENCES as { enabled: boolean }).enabled = true;
 	}, TypeError);
 
 	const normalized = normalizeSoundActivationPreferences(ENABLED_PREFERENCES);
@@ -40,7 +40,7 @@ test('sound activation preferences expose immutable canonical defaults', () => {
 	assert.notEqual(normalized, ENABLED_PREFERENCES);
 	assert.equal(Object.isFrozen(normalized), true);
 	assert.throws(() => {
-		(normalized as unknown as { thresholdDb: number }).thresholdDb = -20;
+		(normalized as { thresholdDb: number }).thresholdDb = -20;
 	}, TypeError);
 });
 

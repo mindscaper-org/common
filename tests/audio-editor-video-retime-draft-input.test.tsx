@@ -6,7 +6,7 @@ import React, { act } from 'react';
 import VideoRetimeDialog from '../src/common/editor/ui/dialogs/VideoRetimeDialog.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 
-(globalThis as unknown as { React: unknown }).React = React;
+(globalThis as { React: unknown }).React = React;
 
 test('exact retime fields reject absent fraction tokens before invoking the controller', async () => {
 	const dom = installReactTestDom();

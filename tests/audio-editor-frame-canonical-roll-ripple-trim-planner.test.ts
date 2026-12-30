@@ -372,7 +372,7 @@ function mixedSequenceSuffixFixture(): CommandProject {
 		primarySequenceId: 'main', sources: [source], clips, tracks,
 	});
 	return projectForCommand(
-		project as unknown as Record<string, unknown>,
+		project as Record<string, unknown>,
 	) as unknown as CommandProject;
 }
 
@@ -456,7 +456,7 @@ function commandProject(input: Readonly<{
 		},
 	});
 	const projection = projectForCommand(
-		project as unknown as Record<string, unknown>,
+		project as Record<string, unknown>,
 	) as unknown as CommandProject;
 	assert.equal(projection.schemaVersion, 17);
 	assert.ok(projection.tracks.every(({ locked }) => typeof locked === 'boolean'));

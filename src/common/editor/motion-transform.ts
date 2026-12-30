@@ -13,7 +13,7 @@ export function multiplyMotionMatrices(left: MotionMatrix4, right: MotionMatrix4
 		for (let index = 0; index < 4; index += 1) result[column * 4 + row]! += left[index * 4 + row]! * right[column * 4 + index]!;
 	}
 	if (result.some((value) => !Number.isFinite(value))) throw new RangeError('Motion transform exceeds its finite range.');
-	return Object.freeze(result) as unknown as MotionMatrix4;
+	return Object.freeze(result) as MotionMatrix4;
 }
 
 export function motionTransformMatrix(transform: EvaluatedMotionState<MotionTransform>): MotionMatrix4 {

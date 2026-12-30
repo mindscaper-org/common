@@ -332,7 +332,7 @@ test('a musical warped clip survives the beat position the projection writes for
 	assert.deepEqual(clip.musicalStartBeat, { num: 6_576_137, den: 2_880_000 });
 
 	const authority = createAudioWarpClipAuthority(
-		project as unknown as Parameters<typeof createAudioWarpClipAuthority>[0],
+		project as Parameters<typeof createAudioWarpClipAuthority>[0],
 		'clip',
 	);
 	assert.deepEqual(authority.outerStart, { num: 6_576_137, den: 2_880_000 });
@@ -342,7 +342,7 @@ test('a musical warped clip survives the beat position the projection writes for
 	// is that the request resolves at all.
 	assert.equal(
 		resolveAudioWarpEditFrame(
-			project as unknown as Parameters<typeof resolveAudioWarpEditFrame>[0],
+			project as Parameters<typeof resolveAudioWarpEditFrame>[0],
 			clip as Parameters<typeof resolveAudioWarpEditFrame>[1],
 			48_050,
 		),

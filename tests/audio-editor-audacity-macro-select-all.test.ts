@@ -131,7 +131,7 @@ function createFixture() {
 				selectAllTracks: () => selectionView.selectAllTracks(),
 			},
 		}),
-		getProject: () => project as unknown as MacroCommandProject,
+		getProject: () => project as MacroCommandProject,
 		projectSampleRate: () => SAMPLE_RATE,
 		timelineDurationFrames: () => PROJECT_END_FRAME,
 		setExactSelection: (startFrame, endFrame, details = {}) => selectionView

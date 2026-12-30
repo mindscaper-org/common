@@ -45,7 +45,7 @@ export async function createOfflineChunkResampleBuffer(options: Readonly<{
 		outputFrameCount,
 		source.channelCount,
 		{ initialInputPosition: inputOffsetFrame - sourceStartFrame },
-	) as unknown as StreamingResampler;
+	) as StreamingResampler;
 	const output = context.createBuffer(source.channelCount, outputFrameCount, context.sampleRate);
 	const outputChannels = Array.from(
 		{ length: source.channelCount },

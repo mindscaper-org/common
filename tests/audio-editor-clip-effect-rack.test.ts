@@ -43,7 +43,7 @@ for (const graph of ['legacy', 'v21'] as const) test(`${graph}: graph setup reus
 		...(graph === 'v21' && { mixer: createDefaultMixerGraphV21([track]), automationLanes: [] }),
 	};
 	const context = new OfflineAudioContext(2, 128, 48_000);
-	const built = buildProjectGraph(context as unknown as BaseAudioContext, context.destination as unknown as AudioNode, runtime, {
+	const built = buildProjectGraph(context as BaseAudioContext, context.destination as AudioNode, runtime, {
 		metering: false, graph, includeMaster: false,
 	});
 	assert.equal(built.latencyFrames, 0);
@@ -57,7 +57,7 @@ test('legacy numeric clip IDs retain their existing rack wiring admission', () =
 		tracks: [{ id: 'track', type: 'audio', clipIds: [1] }],
 	};
 	const context = new OfflineAudioContext(2, 128, 48_000);
-	const built = buildProjectGraph(context as unknown as BaseAudioContext, context.destination as unknown as AudioNode, runtime, {
+	const built = buildProjectGraph(context as BaseAudioContext, context.destination as AudioNode, runtime, {
 		metering: false, graph: 'legacy',
 	});
 	assert.equal(built.trackInputs.has(clipEffectInputKey(1)), false);
@@ -73,7 +73,7 @@ for (const graph of ['legacy', 'v21'] as const) test(`${graph}: the shared clip 
 	} as EngineProject;
 	const sampleRate = 44_100;
 	const context = new OfflineAudioContext(2, 512, sampleRate);
-	const built = buildProjectGraph(context as unknown as BaseAudioContext, context.destination as unknown as AudioNode, runtime, {
+	const built = buildProjectGraph(context as BaseAudioContext, context.destination as AudioNode, runtime, {
 		metering: false, graph, includeMaster: false,
 	});
 	assert.equal(built.latencyFrames, 264);
@@ -152,9 +152,9 @@ for (const type of ['delay', 'compressor'] as const) for (const graph of ['legac
 	const context = new OfflineAudioContext(2, 7200, 48_000);
 	const source = context.createBuffer(1, 2400, 48_000);
 	source.getChannelData(0)[0] = 0.5;
-	const compiled = buildProjectGraph(context as unknown as BaseAudioContext, context.destination as unknown as AudioNode, runtime, { metering: false, graph, includeTrackPan: false });
-	await scheduleProjectClips({ context: context as unknown as BaseAudioContext, project: runtime,
-		sources: new Map([['source', source as unknown as AudioBuffer]]), trackInputs: compiled.trackInputs,
+	const compiled = buildProjectGraph(context as BaseAudioContext, context.destination as AudioNode, runtime, { metering: false, graph, includeTrackPan: false });
+	await scheduleProjectClips({ context: context as BaseAudioContext, project: runtime,
+		sources: new Map([['source', source]]), trackInputs: compiled.trackInputs,
 		fromFrame: 0, toFrame: 7200, contextStartTime: 0, sampleRate: 48_000, reversedBuffers: new WeakMap(),
 		sourceResolver: null, activeSources: compiled.sources, allNodes: compiled.nodes, mode: 'offline' });
 	const rendered = await context.startRendering();

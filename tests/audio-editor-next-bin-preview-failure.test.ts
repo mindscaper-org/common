@@ -52,7 +52,7 @@ test('a failed real engine start restores Project Bin Play and permits an audibl
 		assert.equal(context.bufferSources.length, 0);
 		await owner.preview.playPauseProjectBinClip('first');
 		assert.equal(owner.readPreview()?.state, 'playing');
-		assert.ok((context.bufferSources as unknown as readonly SourceNode[]).some(node => node.started && !node.stopped));
+		assert.ok((context.bufferSources as readonly SourceNode[]).some(node => node.started && !node.stopped));
 	} finally { await owner.dispose(); }
 });
 
@@ -77,6 +77,6 @@ test('a superseded failed engine start cannot clear another bin audition', async
 		await assert.rejects(first, { name: 'AbortError' });
 		assert.equal(owner.active?.clipId, 'second');
 		assert.equal(owner.active?.state, 'playing');
-		assert.ok((context.bufferSources as unknown as readonly SourceNode[]).some(node => node.started && !node.stopped));
+		assert.ok((context.bufferSources as readonly SourceNode[]).some(node => node.started && !node.stopped));
 	} finally { release(); await owner.dispose(); }
 });

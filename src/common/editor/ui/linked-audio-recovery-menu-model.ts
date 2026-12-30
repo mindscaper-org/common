@@ -66,7 +66,7 @@ export function createLinkedAudioRecoveryMenuItems(
 }
 
 function projectForLinkedAudioRecovery(project: unknown): DataRecord {
-	return projectForRuntimeConsumers(project as RuntimeClipProject) as unknown as DataRecord;
+	return projectForRuntimeConsumers(project as RuntimeClipProject) as DataRecord;
 }
 
 function validLinkedPair(

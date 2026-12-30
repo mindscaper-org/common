@@ -135,7 +135,7 @@ function validSuccess(data: AudioEncodeStreamResponse, operation: AudioEncodeStr
 function defaultWorker(): AudioEncodeStreamWorkerPort {
 	return new Worker(new URL('./browser-audio-encode-stream-worker.ts', import.meta.url), {
 		type: 'module', name: 'soundscaper-incremental-audio-encoder',
-	}) as unknown as AudioEncodeStreamWorkerPort;
+	}) as AudioEncodeStreamWorkerPort;
 }
 function abortError(): Error { return new DOMException('The incremental audio export was cancelled.', 'AbortError'); }
 

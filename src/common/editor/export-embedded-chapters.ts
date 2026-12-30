@@ -164,7 +164,7 @@ function markerBoundaries(project: DataRecord): readonly EmbeddedExportChapter[]
 	if (!isTimelineAnnotationProjectSchema(project) || !Array.isArray(project.timelineAnnotations)
 		|| project.timelineAnnotations.length === 0) return [];
 	type AnnotationProject = Parameters<typeof resolveRuntimeTimelineAnnotationsProjection>[0];
-	return resolveRuntimeTimelineAnnotationsProjection(project as unknown as AnnotationProject)
+	return resolveRuntimeTimelineAnnotationsProjection(project as AnnotationProject)
 		.filter(marker => marker.sequenceId === project.primarySequenceId)
 		.map(marker => ({ startFrame: marker.timelineStartFrame, endFrame: marker.timelineEndFrame, title: marker.name }));
 }

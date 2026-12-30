@@ -11,7 +11,6 @@ import type { RoutedRecordingFinalizationRuntime } from '../src/common/editor/co
 import type { RecordingFinalizationSnapshot } from '../src/common/editor/controller/recording/internal/recording-session-service.ts';
 import type { RecordingSourceWriter, RoutedRecordingEntry } from '../src/common/editor/controller/recording/recording-transaction-types.ts';
 import { applyEditorCommand } from '../src/common/editor/commands.js';
-import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { createAudioEditorProjectV17 } from '../src/common/editor/project-v17.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
@@ -358,7 +357,7 @@ test('successive punch commands preserve the untouched right side of an existing
 	];
 	const commands = prepareRecordingPunchSequence(project, segments, applyEditorCommand);
 	const result = applyEditorCommand(project, {
-		type: 'batch', commands: commands as unknown as AudioEditorCommand[],
+		type: 'batch', commands: commands,
 	});
 	assert.deepEqual(result.clips.map(({ sourceId, timelineStartFrame, durationFrames }) => [
 		sourceId, timelineStartFrame, durationFrames,

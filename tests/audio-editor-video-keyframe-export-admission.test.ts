@@ -33,8 +33,8 @@ test('V6 video export admits contextual empty V20 fields without changing static
 
 test('V6 refuses authored keyframes before producing a static plan', () => {
 	const project = createFramescaperProjectRetime(PROFILE, framescaperV20Options());
-	(project.clips[0] as unknown as Record<string, unknown>).videoKeyframes = opacityKeyframes();
-	(project as unknown as Record<string, unknown>).featureRequirements =
+	(project.clips[0] as Record<string, unknown>).videoKeyframes = opacityKeyframes();
+	(project as Record<string, unknown>).featureRequirements =
 		reconcileFramescaperProjectFeatureRequirementsRetime(PROFILE, project);
 	assert.throws(
 		() => createVideoExportPlan(exportRuntimeProject(project), {
@@ -49,7 +49,7 @@ test('V6 refuses authored keyframes before producing a static plan', () => {
 
 test('keyed export classification returns detached ordered active clip IDs', () => {
 	const project = createFramescaperProjectRetime(PROFILE, framescaperV20Options());
-	const first = project.clips[0] as unknown as Record<string, unknown>;
+	const first = project.clips[0] as Record<string, unknown>;
 	first.videoKeyframes = opacityKeyframes();
 	const second = structuredClone(first);
 	second.id = 'second-video';
@@ -60,10 +60,10 @@ test('keyed export classification returns detached ordered active clip IDs', () 
 
 test('an authored clip outside the exported intervals does not block a static range', () => {
 	const project = createFramescaperProjectRetime(PROFILE, framescaperV20Options());
-	const clip = project.clips[0] as unknown as Record<string, unknown>;
+	const clip = project.clips[0] as Record<string, unknown>;
 	clip.sequenceStartFrame = 20;
 	clip.videoKeyframes = opacityKeyframes();
-	(project as unknown as Record<string, unknown>).featureRequirements =
+	(project as Record<string, unknown>).featureRequirements =
 		reconcileFramescaperProjectFeatureRequirementsRetime(PROFILE, project);
 	const plan = createVideoExportPlan(exportRuntimeProject(project), {
 		includeAudio: false,

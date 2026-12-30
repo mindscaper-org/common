@@ -327,7 +327,7 @@ function upgradeTimingAsset(value: unknown, frameCount: number, source: DataReco
 			'Exact video timing requires a published timing asset.',
 		);
 	}
-	const reference = normalizeVideoTimingAssetReference(value) as unknown as DataRecord;
+	const reference = normalizeVideoTimingAssetReference(value) as DataRecord;
 	// The validator binds an asset to the frame count it indexes and to the bytes
 	// it was read from; an upgrade that re-reads other bytes is a relink.
 	if (reference.frameCount !== frameCount || reference.sourceSha256 !== source.contentSha256) {

@@ -16,10 +16,10 @@ function fakeTimers() {
 		next += 1;
 		pending.set(handle, { callback, delay });
 		return handle as unknown as ReturnType<typeof setTimeout>;
-	}) as unknown as typeof setTimeout;
+	}) as typeof setTimeout;
 	const clearTimeoutImpl = ((handle: number) => {
 		pending.delete(handle);
-	}) as unknown as typeof clearTimeout;
+	}) as typeof clearTimeout;
 	return {
 		setTimeoutImpl,
 		clearTimeoutImpl,

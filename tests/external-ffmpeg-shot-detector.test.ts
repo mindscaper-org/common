@@ -279,7 +279,7 @@ function fakeChild(kills: NodeJS.Signals[] = []): FakeChild {
 	return Object.assign(new EventEmitter(), {
 		stderr, metadata, stdio: [null, null, stderr, null, metadata],
 		kill: (signal: NodeJS.Signals) => { kills.push(signal); return true; },
-	}) as unknown as FakeChild;
+	}) as FakeChild;
 }
 
 async function rejectsReason(

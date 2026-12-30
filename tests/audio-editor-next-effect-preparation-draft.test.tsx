@@ -6,7 +6,7 @@ import React, { act } from 'react';
 import ParameterNumber from '../src/common/editor/ui/inspector/EffectParameterNumber.jsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 
-(globalThis as unknown as { React: unknown }).React = React;
+(globalThis as { React: unknown }).React = React;
 
 async function mountNumber() {
 	const dom = installReactTestDom();

@@ -58,7 +58,7 @@ test('clip export renders the authored ducking without adding its loud detector 
 		{ id: 'voice', sourceId: 'voice', durationFrames: 48_000 }],
 		tracks: [{ id: 'music', type: 'audio', clipIds: ['music'] }, { id: 'voice', type: 'audio', clipIds: ['voice'], gain: 0 }],
 	});
-	const buffers = new Map([['music', music as unknown as globalThis.AudioBuffer], ['voice', voice as unknown as globalThis.AudioBuffer]]);
+	const buffers = new Map([['music', music], ['voice', voice]]);
 	const render = async (value: typeof project) => {
 		const engine = native.createEngine();
 		try {

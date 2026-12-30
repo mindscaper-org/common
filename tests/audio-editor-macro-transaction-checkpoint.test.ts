@@ -23,7 +23,7 @@ test('a macro transaction keeps its opening checkpoint after every opening entry
 	const editCount = limit + 2;
 	const opening = createCurrentAudioEditorProject({ id: 'long-macro', title: 'Long macro' });
 	let project = opening;
-	let history = createEditorHistory(opening, { limit }) as unknown as History;
+	let history = createEditorHistory(opening, { limit }) as History;
 	const generation = new EditorProjectGeneration();
 	generation.activate(opening.id);
 	const state = {

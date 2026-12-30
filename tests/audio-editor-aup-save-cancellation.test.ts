@@ -24,7 +24,7 @@ for (const generation of ['aup3', 'aup4'] as const) test(`switching projects can
 			queueMicrotask(() => { worker.dispatchEvent(new MessageEvent('message', { data: { id, result } })); });
 		},
 	});
-	const client = createAup4Client({ worker: worker as unknown as Worker });
+	const client = createAup4Client({ worker: worker as Worker });
 	const { controller } = await controllerSession(context, { aup4Client: client as unknown as NativeAup4Client });
 	const wav = Uint8Array.from(encodeWav([new Float32Array(4800).fill(.25)], { sampleRate: 48_000, float: true }));
 	await controller.actions.project.importFiles([new File([wav], 'Import.wav', { type: 'audio/wav' })]);

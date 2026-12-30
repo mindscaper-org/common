@@ -12,7 +12,7 @@ import { createFixture } from './helpers/native-project-service-fixture.ts';
 import { deferredSignal as deferred } from './helpers/async-test-control.ts';
 
 function project(): NativeProjectDocument {
-	return createSoundscaperProject({ id: 'project-a' }) as unknown as NativeProjectDocument;
+	return createSoundscaperProject({ id: 'project-a' }) as NativeProjectDocument;
 }
 async function archive(value: NativeProjectDocument): Promise<Blob> {
 	const result = await exportScapeProject(value, {
@@ -88,7 +88,7 @@ test('MP06: Audacity export reads the sources belonging to its prepared snapshot
 	const fixture = createFixture({ getProject: () => current,
 		prepareAudacityProjectExport: async () => {
 			current = createSoundscaperProject({ id: current.id, revision: 1,
-				sources: [source], clips: [clip], tracks: [track] }) as unknown as NativeProjectDocument;
+				sources: [source], clips: [clip], tracks: [track] }) as NativeProjectDocument;
 			return current;
 		},
 		createAup4Client: () => ({ ...client, writeSnapshot: async (_id, snapshot, sources) => {

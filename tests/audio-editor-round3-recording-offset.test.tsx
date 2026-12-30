@@ -9,7 +9,7 @@ import AudioSettingsPreferencesPage from '../src/common/editor/ui/dialogs/AudioS
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 
-(globalThis as unknown as { React: unknown }).React = React;
+(globalThis as { React: unknown }).React = React;
 
 test('Escape cancels the recording offset without publishing through its subsequent blur', async () => {
 	const dom = installReactTestDom();
@@ -29,7 +29,7 @@ test('Escape cancels the recording offset without publishing through its subsequ
 				run={(operation: () => unknown) => operation()} />);
 		});
 		const input = dom.container.querySelectorAll('input').find((candidate) => (
-			(reactProps(candidate) as unknown as { readonly type?: string }).type === 'number'
+			(reactProps(candidate) as { readonly type?: string }).type === 'number'
 		));
 		assert.ok(input, 'the page exposes its offset number field');
 		await act(async () => { reactProps(input).onChange({ currentTarget: { value: '123' } }); });

@@ -7,7 +7,7 @@ import { CommitField } from '../src/common/editor/ui/inspector/inspector-control
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { deferred } from './helpers/async-test-control.ts';
 
-(globalThis as unknown as { React: unknown }).React = React;
+(globalThis as { React: unknown }).React = React;
 
 test('inspector draft keyboard submission commits once and Escape cancels the pending blur', async () => {
 	const dom = installReactTestDom();

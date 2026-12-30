@@ -162,7 +162,7 @@ test('a live PDC revision beyond the built delay is refused rather than truncate
 function commitRevision(
 	graph: unknown, context: FakeContext, request: EngineNativeEffectPdcRevision,
 ): EngineNativeEffectPdcCommit {
-	const commit = engineNativeEffectPdcControlMethods.commitNativeEffectPdcRevision as unknown as (
+	const commit = engineNativeEffectPdcControlMethods.commitNativeEffectPdcRevision as (
 		this: unknown, revision: EngineNativeEffectPdcRevision,
 	) => EngineNativeEffectPdcCommit;
 	return commit.call({

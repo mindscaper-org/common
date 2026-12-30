@@ -9,7 +9,7 @@ import { createAudioEditorPreferencesV1, createCustomAudioEditorWorkspace, delet
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 
-(globalThis as unknown as { React: unknown }).React = React;
+(globalThis as { React: unknown }).React = React;
 
 for (const mode of ['removed', 'moved', 'retained', 'owner'] as const) test(`mounted workspace deletion focus respects ${mode}`, async () => {
 	const dom = installReactTestDom();

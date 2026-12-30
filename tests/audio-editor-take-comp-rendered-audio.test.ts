@@ -51,7 +51,7 @@ test('flatten renders the selected take samples and the published clip re-render
 		sourceResolver: null,
 		derivedSources: {
 			async persistRenderedMixSource(rendered: AudioBufferLike) {
-				persistedBuffers.push(rendered as unknown as MockAudioBuffer);
+				persistedBuffers.push(rendered as MockAudioBuffer);
 				return {
 					source: {
 						id: 'flattened-source',

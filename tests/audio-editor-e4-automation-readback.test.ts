@@ -176,7 +176,7 @@ function fixture(options: Readonly<{ loop?: boolean; startFrame?: number; sample
 			return engineAutomationControlMethods.previewScheduledParameter.call(engine as unknown as EngineRuntimeHost, address, value);
 		},
 		restoreScheduledAutomationLane(value: unknown) {
-			const methods = engineAutomationControlMethods as unknown as {
+			const methods = engineAutomationControlMethods as {
 				restoreScheduledAutomationLane?: (this: EngineRuntimeHost, lane: unknown) => boolean;
 			};
 			return methods.restoreScheduledAutomationLane?.call(engine as unknown as EngineRuntimeHost, value) ?? false;

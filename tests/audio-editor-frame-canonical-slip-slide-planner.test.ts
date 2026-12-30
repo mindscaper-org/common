@@ -474,7 +474,7 @@ function commandProject(input: Readonly<{
 		primarySequenceId: 'main', sources: input.sources, clips: input.clips, tracks: input.tracks,
 	});
 	const projection = projectForCommand(
-		project as unknown as Record<string, unknown>,
+		project as Record<string, unknown>,
 	) as unknown as CommandProject;
 	assert.equal(projection.schemaVersion, 17);
 	assert.equal(isRuntimeProjectProjection(projection), true);

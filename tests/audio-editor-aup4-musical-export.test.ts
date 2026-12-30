@@ -10,7 +10,7 @@ import { createAup4ProjectTree } from '../src/common/editor/aup4-profile.js';
 import { createCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
 import { PROJECT_SCHEMA_VERSION } from '../src/common/editor/project-schema-version.ts';
 
-const xmlChildren = audacityXmlChildren as unknown as (node: unknown, name: string) => unknown[];
+const xmlChildren = audacityXmlChildren as (node: unknown, name: string) => unknown[];
 
 test('AUP4 export projects musical clips and labels and reports the exact flattened map heads', () => {
 	const project = createCurrentAudioEditorProject({

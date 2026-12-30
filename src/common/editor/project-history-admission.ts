@@ -91,7 +91,7 @@ export function readHistory<Command, Options extends EditorHistoryCommandOptions
 	if (revision.shape === 'closed') {
 		return readClosedDomainRecord(
 			history, `${revision.label} history`, fields,
-		) as unknown as Partial<State<Command>>;
+		) as Partial<State<Command>>;
 	}
 	if (!isNonArrayObject(history)) {
 		throw new TypeError(`A ${revision.label} history is required.`);

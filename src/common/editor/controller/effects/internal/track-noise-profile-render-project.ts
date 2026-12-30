@@ -13,7 +13,7 @@ export function createTrackNoiseProfileRenderProject(
 ): EffectAudioProject {
 	const prefixIds = new Set(prefix.map(effect => effect.id));
 	const lanes: readonly unknown[] = Array.isArray(project.automationLanes) ? project.automationLanes : [];
-	const mixer = project.mixer as unknown as MixerGraphV21;
+	const mixer = project.mixer as MixerGraphV21;
 	// Neutralize only the programme listening strip before taking its detector
 	// closure. Other strips may supply an authored detector, including through a
 	// bus or another sidechain processor, and keep their processing and lanes.

@@ -336,7 +336,7 @@ test('folders own their submix bus, tracks route to it, and sends carry their le
 	assert.deepEqual(routing?.scope, { kind: 'track', id: ext.id });
 	const nodes = (plan.project.sequences as { trackNodes: { kind: string; id: string; parentFolderId: string | null }[] }[])[0]?.trackNodes;
 	assert.deepEqual(nodes?.map((node) => [node.kind, node.parentFolderId]), [['track', null], ['folder', null], ['track', folders[0]?.id], ['track', folders[0]?.id]]);
-	const project = createCurrentAudioEditorProject(plan.project) as unknown as { mixer: { routes: Record<string, { groupId: string | null }> } };
+	const project = createCurrentAudioEditorProject(plan.project) as { mixer: { routes: Record<string, { groupId: string | null }> } };
 	assert.equal(project.mixer.routes[guitar.id]?.groupId, folders[0]?.id, 'the folder bus survives document creation');
 });
 

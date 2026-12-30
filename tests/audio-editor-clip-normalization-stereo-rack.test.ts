@@ -20,11 +20,11 @@ test('clip normalization measures the stereo output of a mono clip reverb', asyn
 		tracks: [{ id: 'track', type: 'audio', clipIds: ['clip'] }],
 	});
 	const runtime = projectForRuntimeConsumers(project), engine = native.createEngine();
-	engine.loadProject(runtime, new Map([['source', buffer as unknown as globalThis.AudioBuffer]]));
+	engine.loadProject(runtime, new Map([['source', buffer]]));
 	const expected = audioBufferChannels(await engine.renderMix({ startFrame: 0, endFrame: buffer.length,
 		includeTail: false, includeMaster: false, includeTrackPan: false, preRollFrames: 0 }));
 	await engine.dispose();
-	const input = runtime as unknown as ClipTransformProject;
+	const input = runtime as ClipTransformProject;
 	const measured = await renderClipNormalizationAudio({ createEngine: native.createEngine, sourceChunkProviders: new Map(),
 		prepare: async () => {},
 	}, input, input.clips[0]!, buffer, new AbortController().signal);

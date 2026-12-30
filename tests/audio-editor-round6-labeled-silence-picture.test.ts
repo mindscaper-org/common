@@ -29,7 +29,7 @@ for (const ranges of [
 				createAudioTrack({ id: 'audio-track', laneGroupId: 'camera-lanes', clipIds: clips.filter(({ kind }) => kind === 'audio').map(({ id }) => id) })] });
 		const before = project;
 		let commits = 0;
-		const fixture = createFixture({ getProject: () => project as unknown as AudioGeneratorDocument,
+		const fixture = createFixture({ getProject: () => project as AudioGeneratorDocument,
 			commit: command => { project = applySoundscaperProjectCommand(project, command); commits++; } });
 		assert.equal(await createAudioGeneratorService(fixture.dependencies).generateLabeledSilence(ranges, ['audio-track']), true);
 		assert.equal(commits, 1);

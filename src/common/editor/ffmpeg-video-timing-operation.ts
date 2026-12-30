@@ -38,7 +38,7 @@ export async function probeFfmpegVideoTiming(
 	const signal = options.signal;
 	if (signal?.aborted) throw signal.reason ?? abortError();
 	const file = options.file;
-	const run = options.run as unknown as (
+	const run = options.run as (
 		operation: (instance: RawInstance) => Promise<VideoTimingProbeResult>,
 		beforeLoad?: () => void,
 	) => Promise<VideoTimingProbeResult>;

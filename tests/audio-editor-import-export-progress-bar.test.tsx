@@ -10,7 +10,7 @@ import EditorTaskProgress from '../src/common/editor/ui/workspace/EditorTaskProg
 import type { TaskProgressBusySnapshot, TaskProgressViewModel } from '../src/common/editor/ui/task-progress-ui-model.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 
-(globalThis as unknown as { React: unknown }).React = React;
+(globalThis as { React: unknown }).React = React;
 
 function renderProgress(snapshot: TaskProgressBusySnapshot, progress: TaskProgressViewModel | null) {
 	return renderToStaticMarkup(<EditorTaskProgress

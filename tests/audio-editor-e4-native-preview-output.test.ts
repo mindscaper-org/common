@@ -13,7 +13,7 @@ for (const native of [false, true]) for (const audition of [false, true]) {
 	test(`preview retains the chosen output, native=${native}, frequency audition=${audition}`, async () => {
 		const context = new MockAudioContext();
 		const engine = createAudioEditorEngine({ audioContextFactory: () => context as unknown as EngineAudioContext });
-		const host = engine as unknown as EngineRuntimeHost;
+		const host = engine as EngineRuntimeHost;
 		const listener: { receive: ((event: Event) => void) | null } = { receive: null };
 		const nativeWindow = {} as Window;
 		const device = context.createGain();

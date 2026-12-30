@@ -97,7 +97,7 @@ export function createAssistanceWorkflowNomicTokenizerResolverV1(
 			}
 			signal.throwIfAborted();
 			const tokenizer = createAssistanceNomicTokenizerV1(
-				tokenizerArtifacts as unknown as AssistanceNomicTokenizerArtifactsV1,
+				tokenizerArtifacts as AssistanceNomicTokenizerArtifactsV1,
 			);
 			signal.throwIfAborted();
 			return tokenizer;
@@ -234,7 +234,7 @@ function modelService(value: AssistanceWorkflowNomicTokenizerResolverOptionsV1):
 		|| typeof value.models.resolveModelPaths !== 'function') {
 		throw new TypeError('The nomic tokenizer resolver model service is invalid.');
 	}
-	return value.models as unknown as ModelService;
+	return value.models;
 }
 
 function isAbortSignal(value: unknown): value is AbortSignal {

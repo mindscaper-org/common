@@ -61,7 +61,7 @@ export function createMixerGraphAudibilityV21(project: unknown, options: Readonl
 	for (const vca of records(graph.vcas)) {
 		if (vca.mute !== true) continue;
 		for (const member of records(vca.members)) {
-			mutedByVca.add(mixerSignalEndpointKeyV21(member as unknown as MixerSignalEndpointV21));
+			mutedByVca.add(mixerSignalEndpointKeyV21(member as MixerSignalEndpointV21));
 		}
 	}
 	const programmeTopology = createMixerSignalTopologyV21(mixer, { includeOutputs: true });

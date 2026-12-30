@@ -30,7 +30,7 @@ for (const physicalRate of [48_000, 768_000]) for (const damaged of [false, true
 		const original = createSoundscaperProject({ id: 'clock-recovery', sources, clips,
 			tracks: sources.map(source => createAudioTrack({ id: source.id, clipIds: [source.id] })) });
 		await store.saveProject(original);
-		const stored = structuredClone(original) as unknown as Record<string, unknown>;
+		const stored = structuredClone(original) as Record<string, unknown>;
 		assert.ok(Array.isArray(stored.sources)); const source: unknown = stored.sources[0]; assert.ok(record(source));
 		if (damaged) source.sampleRate = physicalRate === 48_000 ? 96_000 : 384_000;
 		stored.revision = 100; store.memory.projects.set(original.id, stored);

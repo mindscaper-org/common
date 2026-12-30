@@ -203,7 +203,7 @@ test('V16 rejects legacy maps, duplicated bounds, malformed records, and algebra
 
 test('V16 structural admission refuses sparse arrays and accessors without invoking getters', () => {
 	const sparse = curve();
-	(sparse as unknown as { points: unknown }).points = new Array(2);
+	(sparse as { points: unknown }).points = new Array(2);
 	assert.throws(() => normalizeVideoRetimeCurveV16(sparse, BINDING), /dense|sparse|missing/iu);
 
 	let getterCalls = 0;

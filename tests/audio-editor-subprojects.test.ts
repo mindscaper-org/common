@@ -79,7 +79,7 @@ test('link validation rejects self links, duplicate proxy ownership, missing med
 		assert.throws(() => validateSoundscaperProject(malformed));
 	}
 	const missing = structuredClone(project);
-	(missing as unknown as Record<string, unknown>).sources = [];
+	(missing as Record<string, unknown>).sources = [];
 	assert.throws(() => validateSoundscaperProject(missing));
 	assert.throws(() => applySoundscaperProjectCommand(project, { ...install, link: { ...link, id: 'other' } }), /proxy|source/iu);
 });

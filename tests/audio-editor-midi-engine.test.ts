@@ -51,7 +51,7 @@ function fixture(midiChanges: Readonly<Record<string, unknown>> = {}, audioChang
 		meterInterval: 1_000,
 	});
 	engine.loadProject(project, new Map([['midi-source', midiBuffer], ['audio-source', audioBuffer]]));
-	const started = () => context.bufferSources as unknown as readonly StartedSource[];
+	const started = () => context.bufferSources as readonly StartedSource[];
 	return { engine, context, started, midiBuffer, audioBuffer, midiSamples, audioSamples };
 }
 
@@ -88,7 +88,7 @@ test('loop lookahead repeats MIDI and audio together on each shared iteration bo
 		await engine.play();
 		await waitForImmediate();
 		context.currentTime = 0.3;
-		(engine as unknown as EngineRuntimeHost)[ENGINE_SCHEDULE_LOOP_AHEAD]();
+		(engine as EngineRuntimeHost)[ENGINE_SCHEDULE_LOOP_AHEAD]();
 		await waitForImmediate();
 		const iterations = new Map<number, StartedSource[]>();
 		for (const source of started()) {

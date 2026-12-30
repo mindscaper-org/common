@@ -11,7 +11,7 @@ import WaveformDisplayPreferencesPanel from '../src/common/editor/ui/dialogs/Wav
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
 
-(globalThis as unknown as { React: unknown }).React = React;
+(globalThis as { React: unknown }).React = React;
 
 test('waveform display preferences show saved values and respect preference write access', () => {
 	for (const copy of [ENGLISH_COPY, GERMAN_COPY]) {

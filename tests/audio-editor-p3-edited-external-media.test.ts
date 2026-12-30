@@ -37,7 +37,7 @@ for (const authenticated of [false, true]) for (const edit of ['none', 'pencil',
 	const runtime = createSoundscaperProjectRuntimeSelection();
 	const fileService = { ...createAudioEditorFileService({ bridge: null }), isDesktop: true,
 		externalMediaResolver: () => async () => original };
-	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, store, fileService: fileService as unknown as Options['fileService'],
+	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, store, fileService: fileService as Options['fileService'],
 		scapeProjectRuntime: createSoundscaperScapeNativeRuntime(), projectRuntime: runtime, sessionController: runtime.createSessionController(),
 		// Substitute only native-worker output; archive import, immutable publication and desktop Save remain real.
 		clipTimePitchCache: createMemoryClipTimePitchCache() as unknown as Options['clipTimePitchCache'],

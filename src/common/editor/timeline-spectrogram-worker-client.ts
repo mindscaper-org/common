@@ -17,7 +17,7 @@ function acquireWorker(): OneShotWorkerPort {
 		return worker;
 	}
 	return new Worker(new URL('./timeline-spectrogram-worker-entry.ts', import.meta.url),
-		{ type: 'module', name: 'soundscaper-timeline-spectrum' }) as unknown as OneShotWorkerPort;
+		{ type: 'module', name: 'soundscaper-timeline-spectrum' }) as OneShotWorkerPort;
 }
 
 function releaseWorker(worker: OneShotWorkerPort, completed: boolean): void {

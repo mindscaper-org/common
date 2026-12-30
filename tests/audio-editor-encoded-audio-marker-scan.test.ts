@@ -61,7 +61,7 @@ test('a non-PCM WAV that falls to the decode path still imports its cues', async
 		id: 'cue-rescue',
 		title: 'Cue rescue',
 		now: '2026-09-02T00:00:00.000Z',
-	}) as unknown as Record<string, unknown>);
+	}) as Record<string, unknown>);
 	const service = createProjectImportService(fixture.runtime);
 
 	const result = await service.importFile(byteFile('compressed.wav', nonPcmWav()));

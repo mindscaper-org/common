@@ -10,7 +10,7 @@ test('Escape cancels an active panel resize and release cannot commit it', () =>
 	let active = true;
 	let size = 360;
 	let commits = 0;
-	const dispose = retainWorkspacePanelResizeLifecycle(target as unknown as Window, {
+	const dispose = retainWorkspacePanelResizeLifecycle(target as Window, {
 		active: () => active,
 		resize: () => { if (active) size = 310; },
 		finish: () => { if (active) { active = false; commits += 1; } },
@@ -33,7 +33,7 @@ test('resize ownership does not consume idle Escape and disposes an active previ
 	const target = new EventTarget();
 	let active = false;
 	let canceled = 0;
-	const dispose = retainWorkspacePanelResizeLifecycle(target as unknown as Window, {
+	const dispose = retainWorkspacePanelResizeLifecycle(target as Window, {
 		active: () => active, resize: () => undefined, finish: () => undefined,
 		cancel: () => { if (active) { active = false; canceled += 1; } },
 	});

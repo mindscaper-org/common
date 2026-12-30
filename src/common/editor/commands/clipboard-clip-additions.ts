@@ -37,7 +37,7 @@ const scaleClip = scaleClipboardClip as unknown as (
 	videoEffectIds: readonly string[] | undefined, targetSequence: unknown, conformedAnchor: unknown,
 	project: object,
 ) => Record<string, unknown>;
-const assertSourceBounds = assertClipSourceBounds as unknown as (project: object, clip: Clip, source: unknown) => void;
+const assertSourceBounds = assertClipSourceBounds as (project: object, clip: Clip, source: unknown) => void;
 
 /** Stage every addition before publication; all indexes are rebuilt after collision edits. */
 export function stageClipboardClipAdditions(

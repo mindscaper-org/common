@@ -423,7 +423,7 @@ function fixture(options: Readonly<{
 		primarySequenceId: 'main', sources: [videoSource, audioSource], clips, tracks,
 	});
 	return projectForCommand(
-		persisted as unknown as Record<string, unknown>,
+		persisted as Record<string, unknown>,
 	) as unknown as CommandProject;
 }
 
@@ -522,7 +522,7 @@ function reproject(
 	project: CommandProject,
 	changes: Readonly<Record<string, unknown>>,
 ): CommandProject {
-	return projectForCommand({ ...project, ...changes }) as unknown as CommandProject;
+	return projectForCommand({ ...project, ...changes }) as CommandProject;
 }
 
 function diagnostics(plan: Readonly<{

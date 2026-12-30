@@ -61,7 +61,7 @@ function fixture() {
 		preflightStorage: async () => {}, setProcessing() {}, setStatus() {}, publish() {},
 		resampleChannels: channels => channels, renderDryTrackRange: async () => [],
 		derivedSources: {
-			uniqueClipSources: () => [source as unknown as ControllerSource],
+			uniqueClipSources: () => [source as ControllerSource],
 			sourceChannelsForEdit: async () => [new Float32Array(4).fill(0.25), new Float32Array(4).fill(-0.25)],
 			async persistDerivedSource(template, channels, name) {
 				const id = createId('source');

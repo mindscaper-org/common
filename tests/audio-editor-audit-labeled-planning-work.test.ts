@@ -28,7 +28,7 @@ test('labeled silence intersects sorted interval unions without comparing every 
 	const { project, regions, count } = fixture();
 	const quotaFailure = new Error('Storage quota declined');
 	const estimates: number[] = [];
-	const generator = createFixture({ getProject: () => project as unknown as AudioGeneratorDocument,
+	const generator = createFixture({ getProject: () => project as AudioGeneratorDocument,
 		preflightStorage: async bytes => { estimates.push(bytes); throw quotaFailure; } });
 	const original = Math.min;
 	let intersections = 0;

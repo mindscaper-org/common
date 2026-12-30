@@ -39,7 +39,7 @@ function punch(transitionInFrames = 0, transitionOutFrames = 0, originalDuration
 		sources: [originalSource, recordedSource], clips: [originalClip],
 		tracks: [createAudioTrack({ id: 'track', name: 'Voice', clipIds: [originalClip.id] })],
 	});
-	const command = preparePunchCommand(projectForCommand(project as unknown as Record<string, unknown>), {
+	const command = preparePunchCommand(projectForCommand(project as Record<string, unknown>), {
 		trackId: 'track', startFrame: 400, endFrame: 600,
 		sourceId: recordedSource.id, clipId: 'recorded',
 		transitionInFrames, transitionOutFrames,

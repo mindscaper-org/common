@@ -22,12 +22,12 @@ for (const extent of ['complete', 'partial'] as const) test(`${extent} frozen ra
 		engine: createMemoryEngine() as unknown as Options['engine'],
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
 	const playback = createSoundscaperAudioTrackFreezePlaybackService(
-		createSoundscaperPlaybackProjectService(), store as unknown as FreezeEnvironment['store']);
-	const freeze = createSoundscaperAudioFreezeActions({ store: store as unknown as FreezeEnvironment['store'], playback },
-		controller as unknown as Parameters<typeof createSoundscaperAudioFreezeActions>[1], {
+		createSoundscaperPlaybackProjectService(), store as FreezeEnvironment['store']);
+	const freeze = createSoundscaperAudioFreezeActions({ store: store as FreezeEnvironment['store'], playback },
+		controller as Parameters<typeof createSoundscaperAudioFreezeActions>[1], {
 			createRenderEngine: () => {
 				const engine = createMemoryRenderEngine();
-				return { ...engine, renderTrack: (_trackId: string, range: EngineRenderMixOptions = {}) => engine.renderMix(range) } as unknown as SoundscaperAudioFreezeRenderEngine;
+				return { ...engine, renderTrack: (_trackId: string, range: EngineRenderMixOptions = {}) => engine.renderMix(range) } as SoundscaperAudioFreezeRenderEngine;
 			},
 		});
 	context.after(async () => { await freeze.dispose(); await controller.dispose(); });
@@ -45,10 +45,10 @@ for (const extent of ['complete', 'partial'] as const) test(`${extent} frozen ra
 	await freeze.actions.freeze(trackId);
 	assert.equal(freeze.actions.getStatus(trackId), 'fresh');
 	controller.actions.timeline.setSelection(0, extent === 'complete' ? 960 : 480, { trackIds: [trackId] });
-	const before = controller.project! as unknown as SoundscaperProject;
+	const before = controller.project! as SoundscaperProject;
 	const historyCount = controller.getSnapshot().history.undoEntries.length;
 	controller.actions.edit.splitIntoNewTrack();
-	const after = controller.project! as unknown as SoundscaperProject;
+	const after = controller.project! as SoundscaperProject;
 	assert.equal(after.tracks.length, before.tracks.length + 1, JSON.stringify(controller.getSnapshot().status));
 	const original = after.tracks.find(track => track.id === trackId);
 	assert.ok(original);

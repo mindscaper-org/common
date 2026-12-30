@@ -33,7 +33,7 @@ for (const processing of ['dry', 'authored', 'sidechain'] as const) {
 test('a programme mix keeps its authored ADM routing while a private capture removes it', () => {
 	const project = fixture(false);
 	const snapshot = createMixRenderSnapshot(project as unknown as ControllerProject,
-		project.tracks as unknown as readonly ControllerTrack[]);
+		project.tracks as readonly ControllerTrack[]);
 	assert.deepEqual((snapshot.metadata as typeof project.metadata).adm, project.metadata.adm);
 });
 

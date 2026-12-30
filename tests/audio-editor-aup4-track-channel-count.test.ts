@@ -14,8 +14,8 @@ type XmlNode = ReturnType<typeof createAudacityXmlNode>;
 
 // Admit the legacy JavaScript XML helpers at this test boundary. Their inferred
 // optional-argument types otherwise accept only the null/undefined defaults.
-const audacityXmlChildren = readXmlChildren as unknown as (node: unknown, name: string) => XmlNode[];
-const audacityXmlAttribute = readXmlAttribute as unknown as (
+const audacityXmlChildren = readXmlChildren as (node: unknown, name: string) => XmlNode[];
+const audacityXmlAttribute = readXmlAttribute as (
 	node: unknown, name: string, fallback?: unknown,
 ) => unknown;
 

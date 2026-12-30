@@ -314,10 +314,10 @@ export function createEffectMacroService<Buffer = MacroRenderBuffer>(runtime: Ef
 		}
 		if (effect.type === 'audacity-noise-reduction') {
 			const step = normalizeEffectMacroStep(effect);
-			if (!macroStepUsesRealtimeRack(step)) return step as unknown as MaterializedMacroEffect;
+			if (!macroStepUsesRealtimeRack(step)) return step as MaterializedMacroEffect;
 		}
 		if (!isRealtimeEffectMacroStepType(effect.type)) {
-			return normalizeEffectMacroStep(effect) as unknown as MaterializedMacroEffect;
+			return normalizeEffectMacroStep(effect) as MaterializedMacroEffect;
 		}
 		return runtime.materializeRackEffect({ ...effect, type: effect.type }, 'track', trackId, {
 			forceEnabled: true,
@@ -442,7 +442,7 @@ export function createEffectMacroService<Buffer = MacroRenderBuffer>(runtime: Ef
 		spectralSelection?: MacroSpectralSelection,
 		initialChannels?: readonly Float32Array[],
 	): Promise<readonly Float32Array[]> {
-		const segments = planEffectMacroChain(effects as unknown as readonly EffectMacroChainStep[]);
+		const segments = planEffectMacroChain(effects as readonly EffectMacroChainStep[]);
 		const leadsWithRack = !initialChannels && segments[0]?.realtime === true && !target.sourceId
 			&& !spectralSelection
 			&& !segments[0].steps.some(step => step.type === 'audacity-auto-duck');
@@ -450,7 +450,7 @@ export function createEffectMacroService<Buffer = MacroRenderBuffer>(runtime: Ef
 		if (initialChannels) channels = initialChannels;
 		else if (leadsWithRack) {
 			channels = await renderTimelineRack(
-				segments[0].steps as unknown as readonly MaterializedMacroEffect[],
+				segments[0].steps as readonly MaterializedMacroEffect[],
 				target,
 				project,
 				preRollFrames,

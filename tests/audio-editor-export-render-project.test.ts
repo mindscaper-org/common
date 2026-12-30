@@ -50,7 +50,7 @@ test('the export document keeps a folder projection the canonical clone refuses'
 	const exportProject = createExportRenderProject(delivered);
 	assert.notEqual(exportProject, delivered, 'the export document must be detached');
 	assert.doesNotThrow(() => projectTrackFolderMediaStateV12(exportProject));
-	const track = (exportProject as unknown as {
+	const track = (exportProject as {
 		tracks: readonly Record<string, unknown>[];
 	}).tracks.find(({ id }) => id === 'voice');
 	assert.equal(track?.mute, true, 'the folder mute must still reach the leaf that inherits it');
@@ -69,7 +69,7 @@ test('the export document keeps a frozen track the canonical clone refuses', () 
 	assert.throws(() => cloneSoundscaperProject(delivered));
 
 	const exportProject = createExportRenderProject(delivered);
-	const clips = (exportProject as unknown as {
+	const clips = (exportProject as {
 		clips: readonly Record<string, unknown>[];
 	}).clips;
 	assert.ok(

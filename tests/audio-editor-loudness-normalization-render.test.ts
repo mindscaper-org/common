@@ -205,7 +205,7 @@ function encodingFixture(format: string, channels: readonly Float32Array[]) {
 		resampleBuffer: () => { throw new Error('The plan rate matches the render rate.'); },
 		setStatus: () => undefined,
 		throwIfAborted: () => undefined,
-	} as unknown as RenderedAudioEncodingRuntime;
+	} as RenderedAudioEncodingRuntime;
 	const plan = {
 		format,
 		mimeType: `audio/${format}`,
@@ -218,7 +218,7 @@ function encodingFixture(format: string, channels: readonly Float32Array[]) {
 		markers: [],
 		ixml: null,
 		cart: null,
-	} as unknown as RenderedAudioEncodingPlan;
+	} as RenderedAudioEncodingPlan;
 	return { runtime, plan, encoded, wavOptions };
 }
 
