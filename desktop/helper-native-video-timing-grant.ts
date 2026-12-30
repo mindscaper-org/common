@@ -4,6 +4,7 @@
 
 import { VIDEO_TIMING_ASSET_MAXIMUM_BYTES } from '../src/common/editor/video-timing-asset-reference.ts';
 import { HelperContractViolationError } from './helper-wire-admission.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export const HELPER_VIDEO_TIMING_ASSET_MAXIMUM_GRANTS = 4_096;
 
@@ -67,7 +68,7 @@ export function validateHelperVideoTimingAssetGrants(
 }
 
 function exactRecord(value: unknown, keys: readonly string[], label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		return unsafe(`A helper ${label} grant must be a plain record.`);
 	}
 	const record = value as Record<string, unknown>;

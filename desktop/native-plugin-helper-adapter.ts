@@ -6,6 +6,7 @@ import type { HelperPluginHostJobGrant } from './helper-job-grant.ts'
 import type { HelperJobRequest } from './helper-supervisor.ts'
 import type { NativePluginOfflineRunner } from './plugin-host-service.ts'
 import type { NativeMainMessageChannel, NativeMainMessagePort } from './native-audio-helper-adapter.ts'
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 const MAXIMUM_MESSAGE_BYTES = 16 * 1_024 * 1_024
 
@@ -227,7 +228,7 @@ function messageData(value: unknown): unknown {
 }
 
 function plainRecord(value: unknown, label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${label} must be a record.`)
+	if (!isNonArrayObject(value)) throw new TypeError(`${label} must be a record.`)
 	return value as Record<string, unknown>
 }
 

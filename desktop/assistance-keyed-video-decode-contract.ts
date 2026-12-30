@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { validateAssistanceStagedInputClaim } from './assistance-data-claims.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 export const KEYING_SOURCE_READ_MAXIMUM_BYTES = 4 * 1024 ** 2;
 export function keyingDecodeRecord(value: unknown, keys: readonly string[]): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('Invalid keying source decode request.');
+	if (!isNonArrayObject(value)) throw new TypeError('Invalid keying source decode request.');
 	const record = value as Readonly<Record<string, unknown>>;
 	if (Reflect.ownKeys(record).length !== keys.length || Reflect.ownKeys(record).some(key => !keys.includes(String(key)))) throw new TypeError('Unsupported keying source decode fields.');
 	return record;

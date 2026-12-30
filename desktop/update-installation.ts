@@ -4,6 +4,7 @@ import { createReadStream } from 'node:fs';
 import { chmod, copyFile, lstat, mkdir, open, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parseReleaseVersion, releaseTagForVersion } from '../src/common/release/release-version.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 const DOWNLOAD_ROOT = 'https://github.com/LeoWattenberg/Soundscaper/releases/download/';
 const MAX_INSTALLER_BYTES = 8 * 1024 ** 3;
@@ -23,7 +24,7 @@ interface InstallerTarget {
 	readonly appImage?: boolean;
 }
 function record(value: unknown): Record<string, unknown> {
-	return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
+	return isNonArrayObject(value) ? value as Record<string, unknown> : {};
 }
 export function selectUpdateInstaller(release: unknown, target: InstallerTarget): UpdateInstaller {
 	const os = ({ win32: 'win', darwin: 'mac', linux: 'linux' } as Record<string, string>)[target.platform];

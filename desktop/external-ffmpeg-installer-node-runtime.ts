@@ -12,6 +12,7 @@ import type {
 	ExternalFfmpegInstallRunnerRequest,
 	ExternalFfmpegInstallRunnerResult,
 } from './external-ffmpeg-installer.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 interface InstallerReadable {
 	on(event: 'data', listener: (chunk: unknown) => void): unknown;
@@ -236,7 +237,7 @@ function validateRequest(request: ExternalFfmpegInstallRunnerRequest): void {
 }
 
 function validEnvironment(value: Readonly<Record<string, string>>): boolean {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| Reflect.ownKeys(value).length > 64) return false;
 	return Object.entries(value).every(([key, entry]) => (
 		/^[A-Za-z_][A-Za-z\d_]*$/u.test(key) && typeof entry === 'string'

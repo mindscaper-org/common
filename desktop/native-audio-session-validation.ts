@@ -4,6 +4,7 @@ import type {
 	NativeAudioBackend, NativeAudioExactFormat, NativeAudioOpenAttempt,
 	NativeAudioOpenOutcome, NativeAudioOpenRefusalCode, NativeAudioOpenRequest,
 } from './native-audio-session-service.ts'
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export function normalizeOpenRequest(value: unknown): Readonly<NativeAudioOpenRequest> {
 	const record = closedRecord(value, [
@@ -60,7 +61,7 @@ export function refused(code: NativeAudioOpenRefusalCode, message: string,
 
 export function closedRecord<const Field extends string>(value: unknown, fields: readonly Field[],
 	label: string): Readonly<Record<Field, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`${label} must be a plain record.`)
 	}

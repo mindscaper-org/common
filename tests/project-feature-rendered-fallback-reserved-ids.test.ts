@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import { assertProjectFeatureRenderedFallbackReservedIdsAvailable } from
 	'../src/common/editor/project-feature-rendered-fallback-reserved-ids.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 type RecordValue = Readonly<Record<string, unknown>>;
 
@@ -21,7 +22,7 @@ const accessors = {
 		return value;
 	},
 	recordValue: (value: unknown, name: string): RecordValue => {
-		if (!value || typeof value !== 'object' || Array.isArray(value)) {
+		if (!isNonArrayObject(value)) {
 			throw new TypeError(`${name} must be an object.`);
 		}
 		return value as RecordValue;

@@ -39,6 +39,7 @@ import {
 } from './assistance-onnx-worker-common.ts';
 import type { AssistanceRuntimeFamilyWorkerExecutionContext } from
 	'./assistance-runtime-family-worker-entry.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 type RuntimeLoader = (entrypoint: string) => PromiseLike<AssistanceOnnxRuntimeModuleV1>;
 
@@ -301,7 +302,7 @@ function assertSettings(context: AssistanceRuntimeFamilyWorkerExecutionContext):
 function exactOutputs(
 	value: Readonly<Record<string, AssistanceOnnxTensorV1>>,
 ): Readonly<Record<string, AssistanceOnnxTensorV1>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| JSON.stringify(Object.keys(value)) !== JSON.stringify(OUTPUT_NAMES)) {
 		throw new TypeError('The wav2vec2 result tensor inventory is invalid.');
 	}
@@ -328,7 +329,7 @@ function exactRecord<const Field extends string>(
 	fields: readonly Field[],
 	label: string,
 ): Record<Field, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`The ${label} must be a plain record.`);
 	}
 	const row = value as Record<string, unknown>;

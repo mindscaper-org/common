@@ -16,6 +16,7 @@ import {
 	type VampAnalyzerRegistryAdmission,
 	vampAnalyzerInstallationIdFor,
 } from './vamp-analyzer-registry.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export const VAMP_ANALYZER_SCAN_STATUSES = Object.freeze([
 	'scanned', 'root-oversized', 'unsupported-format', 'root-unreadable',
@@ -307,7 +308,7 @@ function errorCode(error: unknown): string | null {
 function admitRequest(
 	value: unknown,
 ): Readonly<{ owner: object; rootId: string; format: string }> | null {
-	if (value === null || typeof value !== 'object' || Array.isArray(value)) return null;
+	if (!isNonArrayObject(value)) return null;
 	const record = value as Record<string, unknown>;
 	if (!sameKeys(record, ['owner', 'rootId', 'format'])) return null;
 	if (record.owner === null || typeof record.owner !== 'object') return null;
@@ -319,7 +320,7 @@ function admitRequest(
 function closedRecord<const Keys extends readonly string[]>(
 	value: unknown, keys: Keys, label: string,
 ): Record<Keys[number], unknown> {
-	if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${label} must be a record.`);
 	}
 	const prototype = Object.getPrototypeOf(value) as unknown;

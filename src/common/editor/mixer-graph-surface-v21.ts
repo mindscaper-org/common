@@ -73,7 +73,7 @@ export function mixerTrackSurfaceRouteV21(
 }
 
 export function isMixerGraphV21Surface(value: unknown): value is MixerGraphV21 {
-	return Boolean(value && typeof value === 'object' && !Array.isArray(value)
+	return Boolean(isNonArrayObject(value)
 		&& (value as Readonly<Record<string, unknown>>).schemaVersion === 1
 		&& Array.isArray((value as Readonly<Record<string, unknown>>).edges));
 }

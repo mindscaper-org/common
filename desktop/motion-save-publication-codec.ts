@@ -2,6 +2,7 @@
 import { createHash } from 'node:crypto';
 import { canonicalNativeChildFileIdentity } from './native-child-file-identity.ts';
 import type { MotionSaveFingerprint } from './motion-save-file-identity.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 interface Journal<Fingerprint, Version extends 1 | 2> {
 	readonly format: 'motionscaper-save-publication'; readonly version: Version; readonly transactionId: string; readonly projectId: string;
@@ -87,6 +88,6 @@ function digest(value: unknown): string {
 	return value;
 }
 function record(value: unknown, fields: readonly string[]): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).length !== fields.length || fields.some(field => !Object.hasOwn(value, field))) throw new Error('Motion Save journal has unsupported fields.');
+	if (!isNonArrayObject(value) || Object.keys(value).length !== fields.length || fields.some(field => !Object.hasOwn(value, field))) throw new Error('Motion Save journal has unsupported fields.');
 	return value as Record<string, unknown>;
 }

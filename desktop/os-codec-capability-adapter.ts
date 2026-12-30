@@ -12,6 +12,7 @@ import {
 	type DesktopCodecTarget,
 	type OperatingSystemDesktopCodecProviderOptions,
 } from '../src/common/editor/desktop-codec-provider-catalog.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export type OperatingSystemCodecImplementation =
 	| 'windows-media-foundation'
@@ -247,7 +248,7 @@ function inspectCanaryResult(
 	readonly binding: DesktopCodecVerifiedCapability | null;
 	readonly resultDigest: string;
 }> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return malformedInspection(request.capability.id);
+	if (!isNonArrayObject(value)) return malformedInspection(request.capability.id);
 	const statusDescriptor = Object.getOwnPropertyDescriptor(value, 'status');
 	if (!statusDescriptor || !Object.hasOwn(statusDescriptor, 'value')) return malformedInspection(request.capability.id);
 	if (statusDescriptor.value === 'unavailable') {
@@ -352,7 +353,7 @@ function canaryRunner(value: unknown): OperatingSystemCodecCanaryRunner | null {
 function closedRecord(
 	value: unknown, fields: readonly string[], label: string,
 ): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) throw new TypeError(`${label} must be one plain record.`);
 	const descriptors = Object.getOwnPropertyDescriptors(value);
 	const keys = Object.keys(descriptors).sort();

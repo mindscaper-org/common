@@ -12,6 +12,7 @@ import {
 	HelperContractViolationError,
 	assertHelperWireEnvelope,
 } from './helper-wire-admission.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export const HELPER_DATA_PLANE_VERSION = 1;
 export const HELPER_DATA_CHUNK_MAXIMUM_BYTES = 16 * 1024 * 1024;
@@ -420,7 +421,7 @@ function digest(value: unknown): string {
 }
 
 function plainRecord(value: unknown): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		malformed('A helper data-plane value must be a plain record.');
 	}
 	const prototype = Object.getPrototypeOf(value);

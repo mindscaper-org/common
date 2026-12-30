@@ -12,6 +12,7 @@ import {
 	validateHelperOfxInteractJobGrantV1,
 	type HelperOfxInteractJobGrantV1,
 } from './helper-native-ofx-interact-grant.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export interface HelperOfxHostJobGrantV2 extends Omit<HelperOfxHostJobGrant, 'invocation'> {
 	readonly invocation: OfxHostInvocationV2;
@@ -53,12 +54,12 @@ export function validateHelperOfxHostJobGrantV2(
 }
 
 function cloneRecord(value: unknown): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('An OFX V14 helper grant must be an object.');
+	if (!isNonArrayObject(value)) throw new TypeError('An OFX V14 helper grant must be an object.');
 	return structuredClone(value) as Record<string, unknown>;
 }
 
 function invocationSchemaVersion(value: unknown): unknown {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('An OFX helper grant must be an object.');
 	}
 	const invocationDescriptor = Object.getOwnPropertyDescriptor(value, 'invocation');
@@ -66,7 +67,7 @@ function invocationSchemaVersion(value: unknown): unknown {
 		throw new TypeError('An OFX helper grant requires an invocation data field.');
 	}
 	const invocation = invocationDescriptor.value;
-	if (!invocation || typeof invocation !== 'object' || Array.isArray(invocation)) {
+	if (!isNonArrayObject(invocation)) {
 		throw new TypeError('An OFX helper invocation must be an object.');
 	}
 	const versionDescriptor = Object.getOwnPropertyDescriptor(invocation, 'schemaVersion');

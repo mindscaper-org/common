@@ -10,6 +10,7 @@ import type {
 } from '../src/common/editor/frame-canonical-edge-trim-domain.ts';
 import { resolveRuntimeProjectProjection } from '../src/common/editor/runtime-clip-projection.ts';
 import { createPersistedVideoProject } from './helpers/persisted-video-project-fixture.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 const assetLoader = `
 	export async function resolve(specifier, context, nextResolve) {
@@ -160,7 +161,7 @@ function resolvedEndpoints(project: Readonly<Record<string, unknown>>) {
 }
 
 function record(value: unknown, name: string): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
 	return value as Readonly<Record<string, unknown>>;

@@ -4,6 +4,7 @@
 
 import { canonicalizeNativeMediaPlan } from '../src/common/editor/native-media-plan-canonical-form.ts';
 import type { NativeChildIsolationPathGrant } from './native-child-isolation-launcher.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export interface OpenFxHostProcessInvocation {
 	readonly executablePath: string;
@@ -78,7 +79,7 @@ function validOpenFxV12CancellationFrame(value: unknown): value is string {
 	try {
 		const parsed = JSON.parse(value.slice(0, -1)) as unknown;
 		return canonicalizeNativeMediaPlan(parsed) === value.slice(0, -1)
-			&& !!parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+			&& isNonArrayObject(parsed)
 			&& Object.keys(parsed).join(',') === 'schemaVersion,type,invocationId,abortSignalId'
 			&& (parsed as Record<string, unknown>).schemaVersion === 1
 			&& (parsed as Record<string, unknown>).type === 'cancel';

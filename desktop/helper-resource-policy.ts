@@ -6,6 +6,7 @@ import { admitLowerOnly } from '../src/common/editor/lower-only-seam.ts';
 import type { HelperJobKind } from './helper-job-subcontract.ts';
 import { HelperContractViolationError } from './helper-wire-admission.ts';
 import { DPDFNET2_WEBGPU_MODEL_BYTES } from './assistance-sherpa-enhancement-contract.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export const HELPER_RESOURCE_HARD_LIMITS = Object.freeze({
 	maximumInputBytes: 4 * 1024 ** 3,
@@ -119,7 +120,7 @@ export function normalizeHelperResourcePolicy(
 }
 
 export function validateHelperWireResourcePolicy(value: unknown, kind: HelperJobKind): HelperJobResourcePolicy {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || value instanceof Uint8Array) {
+	if (!isNonArrayObject(value) || value instanceof Uint8Array) {
 		throw malformed('A helper resource policy must be a plain record.');
 	}
 	const record = value as Record<string, unknown>;

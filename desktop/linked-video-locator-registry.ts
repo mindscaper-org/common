@@ -18,6 +18,7 @@ import {
 	linkedOriginalMimeType,
 	type LinkedOriginalMediaKind,
 } from './linked-original-locator-validation.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export const LINKED_VIDEO_LOCATOR_REGISTRY_SCHEMA_VERSION = 2;
 export const MAX_PERSISTED_LINKED_VIDEO_LOCATORS = 128;
@@ -229,7 +230,7 @@ function normalizePersistedLocator(
 	value: unknown,
 	allowLegacyVideo: boolean,
 ): Readonly<PersistedLinkedVideoLocator> {
-	const record = value && typeof value === 'object' && !Array.isArray(value) ? value : null;
+	const record = isNonArrayObject(value) ? value : null;
 	const legacy = allowLegacyVideo && record !== null && !Object.hasOwn(record, 'kind');
 	const candidate = closedRecord(value, [
 		...(legacy ? [] : ['kind']),
@@ -314,7 +315,7 @@ function closedRecord(
 	fields: readonly string[],
 	label: string,
 ): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${label} must be an object.`);
 	}
 	const keys = Reflect.ownKeys(value);

@@ -40,6 +40,7 @@ import type {
 	FramescaperNativeDerivedRenderInputs,
 	FramescaperNativeRenderInputReclamationResult,
 } from './native-services-render-input-staging.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 type NativeRenderInputQueueRecord = NativeQueueRecordV2 | NativeQueueRecordV3;
 
@@ -104,7 +105,7 @@ export class FramescaperNativeLiveRenderInputStaging {
 	#mutations: Promise<void> = Promise.resolve();
 
 	constructor(options: FramescaperNativeLiveRenderInputStagingOptions) {
-		if (!options || typeof options !== 'object' || Array.isArray(options)
+		if (!isNonArrayObject(options)
 			|| typeof options.mintStageId !== 'function' || typeof options.createMessageChannel !== 'function'
 			|| (options.now !== undefined && typeof options.now !== 'function')
 			|| (options.availableBytes !== undefined && typeof options.availableBytes !== 'function')

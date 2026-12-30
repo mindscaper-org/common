@@ -6,6 +6,7 @@ import type { RuntimeClipProject } from '../../runtime-clip-projection.ts';
 import { normalizeEditorExportSettings } from '../export/export-settings.ts';
 import { captureOwnedExportSettings } from '../../export-render-input-capture.ts';
 import type { EffectSelection } from '../effects/effect-selection-service.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 type ProjectRecord = Readonly<Record<string, unknown>>;
 
@@ -88,5 +89,5 @@ function isActiveSelection(value: unknown): value is EffectSelection & ProjectRe
 }
 
 function isRecord(value: unknown): value is ProjectRecord {
-	return Boolean(value && typeof value === 'object' && !Array.isArray(value));
+	return isNonArrayObject(value);
 }

@@ -16,6 +16,7 @@ import {
 	validateHelperDataPlaneBinding,
 	validateHelperDataPlaneMessage,
 } from './helper-data-plane.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export const FRAMESCAPER_EXTERNAL_DISPLAY_FRAME_PORT_CHANNEL =
 	'framescaper:v1:native-services:display:frame-port';
@@ -298,7 +299,7 @@ function closedRecord(
 	fields: readonly string[],
 	label: string,
 ): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`${label} must be a plain record.`);
 	}

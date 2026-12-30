@@ -7,6 +7,7 @@ import {
 	ASSISTANCE_RUNTIME_FAMILY_DEFINITIONS,
 	type AssistanceRuntimeFamilyId,
 } from './assistance-runtime-family-manifest.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export type AssistanceRuntimeFamilyErrorCode =
 	| 'invalid-request'
@@ -67,7 +68,7 @@ export function inferredAssistanceJobId(value: unknown): string | null {
 }
 
 function plainRecord(value: unknown): value is Record<string, unknown> {
-	return typeof value === 'object' && value !== null && !Array.isArray(value)
+	return isNonArrayObject(value)
 		&& (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
 }
 

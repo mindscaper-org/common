@@ -3,6 +3,7 @@
 /** Closed, shell-free discovery and capability probing for user-supplied FFmpeg CLI builds. */
 
 import { isAbsolute } from 'node:path';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export const EXTERNAL_FFMPEG_PROBE_TIMEOUT_MS = 5_000;
 export const EXTERNAL_FFMPEG_PROBE_OUTPUT_LIMIT_BYTES = 1024 * 1024;
@@ -161,7 +162,7 @@ const PAIRING_LIBRARIES = Object.freeze([
 export function createExternalFfmpegCandidate(
 	input: ExternalFfmpegCandidateInput,
 ): ExternalFfmpegExecutableCandidate {
-	if (!input || typeof input !== 'object' || Array.isArray(input)
+	if (!isNonArrayObject(input)
 		|| !/^[a-z0-9][a-z0-9._-]{0,127}$/u.test(input.id)) {
 		throw new TypeError('The external FFmpeg candidate identifier is invalid.');
 	}
@@ -285,7 +286,7 @@ export async function discoverExternalFfmpeg(options: Readonly<{
 	readonly locator: ExternalFfmpegCandidateLocator;
 	readonly runner: ExternalFfmpegProcessRunner;
 }>): Promise<ExternalFfmpegDiscoveryResult> {
-	if (!options || typeof options !== 'object' || Array.isArray(options)
+	if (!isNonArrayObject(options)
 		|| !options.locator || typeof options.locator.discover !== 'function') {
 		throw new TypeError('External FFmpeg discovery options are invalid.');
 	}
@@ -342,7 +343,7 @@ async function runProbeCommand(
 	} catch {
 		return { status: 'unavailable', reason: 'launch-failed' };
 	}
-	if (!result || typeof result !== 'object' || Array.isArray(result)) {
+	if (!isNonArrayObject(result)) {
 		return { status: 'unavailable', reason: 'launch-failed' };
 	}
 	if (result.status === 'unavailable') {

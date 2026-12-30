@@ -28,6 +28,7 @@ import {
 	validateAssistanceSelectionFence,
 	type AssistanceSelectionFence,
 } from '../src/common/editor/assistance/proposal-session.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export const ASSISTANCE_OPERATION_CONTRACT_VERSION = 1;
 export const ASSISTANCE_PROGRESS_PHASES = Object.freeze([
@@ -177,7 +178,7 @@ export function validateAssistanceOperationRequest(value: unknown): AssistanceOp
 }
 
 function hasOwnSettings(value: unknown): boolean {
-	if (value === null || typeof value !== 'object' || Array.isArray(value)) return false;
+	if (!isNonArrayObject(value)) return false;
 	return Object.hasOwn(value, 'settings');
 }
 
@@ -328,7 +329,7 @@ function operationRecord(
 	label: string,
 ): Record<string, unknown> {
 	assertHelperWireEnvelope(value);
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`${label} must be a plain record.`);
 	}
 	const record = value as Record<string, unknown>;
@@ -394,7 +395,7 @@ function exactRecord(
 	keys: readonly string[],
 	label: string,
 ): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`${label} must be a plain record.`);
 	}
 	const record = value as Record<string, unknown>;

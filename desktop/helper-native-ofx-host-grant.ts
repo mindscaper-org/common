@@ -20,6 +20,7 @@ import {
 	validateHelperOfxVideoTimingAssetGrants,
 } from './helper-native-ofx-video-timing-grant.ts';
 import { HelperContractViolationError } from './helper-wire-admission.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export interface HelperOfxInputFrameGrant {
 	/** Exact OpenFX input name carried by the V12 node. */
@@ -144,7 +145,7 @@ export function validateHelperOfxHostGrantBody<
 }
 
 function hasOwnTiming(value: unknown): boolean {
-	return Boolean(value && typeof value === 'object' && !Array.isArray(value)
+	return Boolean(isNonArrayObject(value)
 		&& Object.hasOwn(value, 'videoTimingAssets'));
 }
 
@@ -225,7 +226,7 @@ function positiveInteger(value: unknown, label: string, maximum: number): number
 }
 
 function exactRecord(value: unknown, keys: readonly string[]): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		unsafe('An OpenFX helper grant must be a plain record.');
 	}
 	const record = value as Record<string, unknown>;

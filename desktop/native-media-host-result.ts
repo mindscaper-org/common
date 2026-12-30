@@ -7,6 +7,7 @@ import {
 	type VideoSourceCharacteristicsV25,
 } from '../src/common/editor/video-source-professional-characteristics-v25.ts';
 import type { NativeMediaHelperPoolJobKind } from './native-media-helper-pool.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 interface NativeMediaHostOutputControl {
 	readonly contractVersion: 1;
@@ -200,7 +201,7 @@ function optionalExactRecord(
 }
 
 function nestedRecord(value: unknown): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) invalid();
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) invalid();
 	return value as Record<string, unknown>;
 }
 
@@ -255,7 +256,7 @@ function parsedRecord(stdout: string): Record<string, unknown> {
 	let parsed: unknown;
 	try { parsed = JSON.parse(stdout) as unknown; }
 	catch { return invalid(); }
-	if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || ArrayBuffer.isView(parsed)) {
+	if (!isNonArrayObject(parsed) || ArrayBuffer.isView(parsed)) {
 		return invalid();
 	}
 	return parsed as Record<string, unknown>;

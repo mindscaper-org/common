@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { posix, win32 } from 'node:path';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export interface AssistanceAccelerationEntrypoints {
 	readonly vulkan: string;
@@ -22,7 +23,7 @@ export function validateAssistanceAccelerationEntrypoints(
 	const vulkan = options.executionProviders?.includes('vulkan') === true;
 	if (value === undefined && !vulkan) return undefined;
 	if (!vulkan || !['whisper-cpp', 'llama-cpp'].includes(options.familyId)
-		|| typeof value !== 'object' || value === null || Array.isArray(value)
+		|| !isNonArrayObject(value)
 		|| ![Object.prototype, null].includes(Object.getPrototypeOf(value))
 		|| Object.keys(value).length !== 1 || !Object.hasOwn(value, 'vulkan')
 		|| typeof (value as Record<string, unknown>).vulkan !== 'string') {

@@ -50,6 +50,7 @@ import {
 	createOperatingSystemDesktopCodecProvider,
 	type DesktopCodecTarget,
 } from '../src/common/editor/desktop-codec-provider-catalog.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export type OperatingSystemAudioCodecRuntimeTarget = DesktopCodecTarget | 'mac-x64';
 
@@ -407,7 +408,7 @@ function throwIfAborted(signal: AbortSignal | undefined): void {
 }
 
 function plainRecord(value: unknown): value is Record<PropertyKey, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) return false;
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) return false;
 	const prototype = Object.getPrototypeOf(value) as unknown;
 	if (prototype !== Object.prototype && prototype !== null) return false;
 	return Reflect.ownKeys(Object.getOwnPropertyDescriptors(value)).every((key) => {

@@ -18,6 +18,7 @@ import {
 	inspectOperatingSystemAudioSource,
 	inspectOperatingSystemMp3SourceProfile,
 } from './os-audio-codec-source-inspection.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export type OperatingSystemAudioCodecTarget = 'mac-arm64' | 'win-x64' | 'win-arm64';
 
@@ -489,7 +490,7 @@ function inspectedChild(value: unknown): OperatingSystemAudioCodecChild {
 }
 
 function exactRecord(value: unknown, fields: readonly string[], label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) throw new TypeError(`${label} is invalid.`);
 	const descriptors = Object.getOwnPropertyDescriptors(value);
 	const keys = Reflect.ownKeys(descriptors);

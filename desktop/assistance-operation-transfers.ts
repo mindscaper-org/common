@@ -31,6 +31,7 @@ import {
 	type HelperDataPlaneBinding,
 	type HelperDataPlaneCompletion,
 } from './helper-data-plane.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 const ID = /^[a-f\d]{40}$/u;
 const MAXIMUM_PENDING_TRANSFERS = 64;
@@ -359,7 +360,7 @@ function sameBinding(left: HelperDataPlaneBinding, right: HelperDataPlaneBinding
 	return JSON.stringify(left) === JSON.stringify(right);
 }
 function exactRecord(value: unknown, keys: readonly string[], label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`The assistance ${label} must be a plain record.`);
 	}
 	const record = value as Record<string, unknown>; const present = Object.keys(record);

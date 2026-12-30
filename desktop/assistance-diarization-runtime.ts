@@ -3,6 +3,7 @@
 /** Closed result and runtime boundary for authenticated speaker diarization. */
 
 import type { SpeechRuntimeStatus } from './assistance-speech-runtime.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 const MAXIMUM_TURNS = 100_000;
 
@@ -38,7 +39,7 @@ export interface SpeakerDiarizationRuntimeAdapter {
 }
 
 export function normalizeSpeakerDiarizationResult(value: unknown): SpeakerDiarizationResult {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('A speaker-diarization result must be a plain record.');
 	}
 	const record = value as Record<string, unknown>;
@@ -54,7 +55,7 @@ export function normalizeSpeakerDiarizationResult(value: unknown): SpeakerDiariz
 	}
 	let prior: SpeakerTurnResult | null = null;
 	const turns = record.turns.map((value, index): SpeakerTurnResult => {
-		if (!value || typeof value !== 'object' || Array.isArray(value)) {
+		if (!isNonArrayObject(value)) {
 			throw new TypeError(`Speaker turn ${index} must be a plain record.`);
 		}
 		const turn = value as Record<string, unknown>;

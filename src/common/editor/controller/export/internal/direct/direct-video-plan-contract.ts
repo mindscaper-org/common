@@ -9,6 +9,7 @@ import {
 	CANONICAL_VIDEO_EXPORT_PLAN_VERSION,
 	VIDEO_KEYFRAME_EXPORT_PLAN_VERSION,
 } from '../../../../video-export-plan-version.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 export interface VideoFormatDescriptor {
 	readonly audioCodec: string;
@@ -164,5 +165,5 @@ function positiveNumber(value: unknown): boolean {
 }
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-	return Boolean(value && typeof value === 'object' && !Array.isArray(value));
+	return isNonArrayObject(value);
 }

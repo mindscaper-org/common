@@ -4,12 +4,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import test from 'node:test';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 const require = createRequire(import.meta.url);
 const { load } = require('js-yaml') as { load: (source: string) => unknown };
 
 function record(value: unknown): Record<string, unknown> {
-	assert.ok(value !== null && typeof value === 'object' && !Array.isArray(value));
+	assert.ok(isNonArrayObject(value));
 	return value as Record<string, unknown>;
 }
 

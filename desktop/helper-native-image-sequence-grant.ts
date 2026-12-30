@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { HelperContractViolationError } from './helper-wire-admission.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export const HELPER_NATIVE_INPUT_ROLES = Object.freeze([
 	'original', 'evaluated-rgba-frame-pack', 'staged-audio-mix',
@@ -54,7 +55,7 @@ function greatestCommonDivisor(left: number, right: number): number {
 }
 
 function exactRecord(value: unknown, keys: readonly string[]): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		return unsafe('An image-sequence helper grant must be a plain record.');
 	}
 	const record = value as Record<string, unknown>;

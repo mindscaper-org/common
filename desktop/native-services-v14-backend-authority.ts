@@ -13,6 +13,7 @@ import type {
 	NativeQueueReservationsV1,
 	NativeQueueTaskKind,
 } from '../src/common/editor/native-queue-record.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 interface NativeV14QueueReservationRequest {
 	readonly planVersion: number;
@@ -29,7 +30,7 @@ export function createFramescaperNativeV14QueueReservationAuthority(options: Rea
 	readonly platform: NativeMediaPlatform;
 	readonly hardwareEncodeEnabled: () => boolean;
 }>): (request: NativeV14QueueReservationRequest) => NativeQueueReservationsV1 {
-	if (!options || typeof options !== 'object' || Array.isArray(options)
+	if (!isNonArrayObject(options)
 		|| !Object.hasOwn(NATIVE_MEDIA_V14_PLATFORM_ACCELERATION, options.platform)
 		|| typeof options.hardwareEncodeEnabled !== 'function') {
 		throw new TypeError('Selected V14 queue reservation authority requires the main OS and preference port.');

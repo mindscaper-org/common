@@ -2,6 +2,7 @@
 
 import { VIDEO_KEYFRAME_CARRIER_EDITED } from './command-projection-transients.ts';
 import { frameCommandCarriersV2, frameCommandKeyframesEqualV2 } from './frame-resource-command-carriers-v2.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 type DataRecord = Record<PropertyKey, unknown>;
 
@@ -92,7 +93,7 @@ function record(value: unknown, name: string): DataRecord {
 }
 
 function isRecord(value: unknown): value is DataRecord {
-	return Boolean(value && typeof value === 'object' && !Array.isArray(value));
+	return isNonArrayObject(value);
 }
 
 function array(value: unknown, name: string): DataRecord[] {

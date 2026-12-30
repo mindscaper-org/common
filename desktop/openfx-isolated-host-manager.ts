@@ -34,6 +34,7 @@ import {
 	type OfxHostInvocationV2,
 } from '../src/common/editor/native-ofx-host-contract-v2.ts';
 import { canonicalizeNativeMediaSummaryValue } from '../src/common/editor/native-media-plan-canonical-form.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 const MAXIMUM_RUNTIME_PROCESSES = 128;
 
@@ -305,7 +306,7 @@ export class OfxIsolatedHostManager {
 function assertOfxHostInvocationV1OrV2(
 	value: unknown,
 ): asserts value is OfxHostInvocationV1 | OfxHostInvocationV2 {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('An isolated OpenFX invocation must be an object.');
 	}
 	const descriptor = Object.getOwnPropertyDescriptor(value, 'schemaVersion');

@@ -30,6 +30,7 @@ import {
 	AUDIO_EDITOR_PROJECT_CURRENT_SCHEMA_VERSION,
 	PROJECT_SCHEMA_VERSION,
 } from '../src/common/editor/project-schema-version.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 type DataRecord = Record<string, unknown>;
 
@@ -430,7 +431,7 @@ function routeContainer(project: Readonly<Record<string, unknown>>): unknown {
 }
 
 function record(value: unknown): DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('A record is required.');
+	if (!isNonArrayObject(value)) throw new TypeError('A record is required.');
 	return value as DataRecord;
 }
 

@@ -17,6 +17,7 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export const NATIVE_ADDON_RUNTIME_TARGETS = Object.freeze({
 	'linux-x64': 'linux-x64',
@@ -229,7 +230,7 @@ function validateManifestTarget(value: unknown, payloadName: string): ManifestTa
 }
 
 function manifestRecord(value: unknown, label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError(`The native addon ${label} must be a plain record.`);
 	}

@@ -8,6 +8,7 @@ import { bundledAudioCodecProviderIdentity } from './bundled-audio-codec-identit
 import type { DesktopCodecTarget } from '../src/common/editor/desktop-codec-provider-catalog.js';
 
 import { BUNDLED_AUDIO_CODEC_FILES, BUNDLED_AUDIO_CODEC_IDS } from './bundled-audio-codec-inventory.js';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export { BUNDLED_AUDIO_CODEC_IDS };
 export type BundledAudioCodecId = typeof BUNDLED_AUDIO_CODEC_IDS[number];
@@ -130,7 +131,7 @@ function sha256(value: unknown, label: string): string {
 }
 
 function exactRecord(value: unknown, fields: readonly string[], label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) throw new TypeError(`${label} is invalid.`);
 	const descriptors = Object.getOwnPropertyDescriptors(value);
 	const keys = Reflect.ownKeys(descriptors);

@@ -31,6 +31,7 @@ import { ProjectRepository } from '../src/common/editor/storage/project-reposito
 import type { StorageRepositoryPort } from '../src/common/editor/storage/repository-port.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 const NOW = '2026-08-03T12:00:00.000Z';
 const LOCATOR_REVISION = 'locator_revision_00000001';
@@ -384,7 +385,7 @@ function videoSampleFrameCount(source: TestSource): number {
 
 function videoFrameRate(source: TestSource): number {
 	const rate = source.frameRate;
-	return rate && typeof rate === 'object' && !Array.isArray(rate)
+	return isNonArrayObject(rate)
 		? Number((rate as Readonly<Record<string, unknown>>).num)
 			/ Number((rate as Readonly<Record<string, unknown>>).den)
 		: Number(rate);

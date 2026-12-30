@@ -6,6 +6,7 @@ import test from 'node:test';
 import { fingerprintNativeMediaPlan } from '../src/common/editor/native-media-plan-canonical-form.ts';
 import { createUnifiedExactRenderPlan } from '../src/common/editor/unified-exact-render-plan.ts';
 import { unifiedExactPlanFixture } from './helpers/unified-exact-render-plan-fixture.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 test('unified exact retime authority rejects forged ordinal rows and duplicate intersections', () => {
 	const candidates = [
@@ -150,7 +151,7 @@ function curveIntent(plan: Record<string, unknown>): Record<string, unknown> {
 }
 
 function record(value: unknown): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('Expected fixture record.');
 	}
 	return value as Record<string, unknown>;

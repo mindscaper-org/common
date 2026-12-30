@@ -2,6 +2,7 @@
 
 import type { FRAMESCAPER_DESKTOP_PROJECT_LIBRARY_MAIN_CHANNELS } from './framescaper-project-library-main-channels.ts';
 import type { FramescaperDesktopProjectLibraryExactGenerationMainSession } from './project-library-exact-generation-main.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 const OPTION_FIELDS = ['handle', 'removeHandler', 'ownerFor', 'main'] as const;
 type Handler = (event: unknown, value?: unknown) => Promise<unknown> | unknown;
@@ -126,7 +127,7 @@ function objectReference(value: unknown): object {
 }
 
 function closedRecord<const Field extends string>(value: unknown, fields: readonly Field[], label: string): Readonly<Record<Field, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`${label} must be a plain record`);
 	}

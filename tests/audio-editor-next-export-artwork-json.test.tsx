@@ -9,6 +9,7 @@ import { encodeWav } from '../src/common/editor/wav.js';
 import { createFixture, createAudioEditorController, createMemoryEngine, ENGLISH_COPY } from './helpers/audio-editor-nyquist-controller-harness.js';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl6hxoAAAAASUVORK5CYII=';
 const artwork = (description: string) => JSON.stringify([{ mimeType: 'image/png', pictureType: 3, description, data: png }]);
@@ -24,7 +25,7 @@ for (const [key, inherited] of [['id3Artwork', false], ['id3Artwork', true], ['I
 		const snapshot = controller.getSnapshot();
 		assert.ok(snapshot.project);
 		const projectMetadata = snapshot.project.metadata;
-		assert.ok(projectMetadata === undefined || projectMetadata !== null && typeof projectMetadata === 'object' && !Array.isArray(projectMetadata),
+		assert.ok(projectMetadata === undefined || isNonArrayObject(projectMetadata),
 			'The project fixture metadata must be absent or an object.');
 		const inputProject = inherited ? { ...snapshot.project, metadata: { ...projectMetadata,
 			tags: { id3Artwork: artwork('Inherited cover') } } } : snapshot.project;

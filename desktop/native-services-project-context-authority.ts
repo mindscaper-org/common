@@ -18,6 +18,7 @@ import type {
 	NativePlanVideoTimingAssetBytes,
 	NativeProjectMediaBody,
 } from './native-services-video-timing-staging.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export interface FramescaperNativeProjectContextPort {
 	readonly schemaFamily: 'framescaper';
@@ -53,7 +54,7 @@ export class FramescaperNativeProjectContextAuthority {
 	projectState(projectId: string): FramescaperNativeProjectContextState {
 		const state = this.#project.projectState(projectId);
 		assertProjectIdentity(state, 'project context state');
-		if (!state || typeof state !== 'object' || Array.isArray(state)) {
+		if (!isNonArrayObject(state)) {
 			throw new TypeError('The native project context state is malformed.');
 		}
 		const record = state as Record<string, unknown>;

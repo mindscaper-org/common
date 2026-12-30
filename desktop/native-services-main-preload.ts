@@ -68,6 +68,7 @@ import {
 	type FramescaperOpenFxInteractRequestV1,
 	type FramescaperOpenFxInteractResultV1,
 } from '../src/common/editor/native-ofx-interact-contract.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export interface FramescaperNativeServicesMainPreloadBridge {
 	readonly capabilities: () => Promise<NativeMediaCapabilitySnapshotV1>;
@@ -509,7 +510,7 @@ function closedRecord<const Field extends string>(
 	fields: readonly Field[],
 	label: string,
 ): Readonly<Record<Field, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`${label} must be a plain record.`);
 	}

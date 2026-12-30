@@ -14,6 +14,7 @@
  */
 
 import { localModelEvidenceSha256 } from './local-model-catalog-integrity.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export const LOCAL_MODEL_CATALOG_SCHEMA_VERSION = 2;
 
@@ -147,7 +148,7 @@ function fail(message: string): never {
 }
 
 function plainRecord(value: unknown): value is Record<string, unknown> {
-	return typeof value === 'object' && value !== null && !Array.isArray(value);
+	return isNonArrayObject(value);
 }
 
 function assertArtifact(value: unknown, modelId: string, index: number): LocalModelCatalogArtifact {

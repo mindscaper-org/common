@@ -5,6 +5,7 @@
 import { VIDEO_TIMING_ASSET_MAXIMUM_BYTES } from '../src/common/editor/video-timing-asset-reference.ts';
 import type { HelperDataPlaneBinding } from './helper-data-plane.ts';
 import { HelperContractViolationError } from './helper-wire-admission.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export const HELPER_OFX_VIDEO_TIMING_MAXIMUM_GRANTS = 4_096;
 
@@ -46,7 +47,7 @@ export function validateHelperOfxVideoTimingAssetGrants(
 }
 
 function exactRecord(value: unknown): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		return unsafe('An OpenFX timing grant must be a plain record.');
 	}
 	const record = value as Record<string, unknown>;

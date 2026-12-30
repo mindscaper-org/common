@@ -17,6 +17,7 @@ import {
 	LOCAL_ASSISTANCE_OUTPUT_ROLES,
 	localAssistanceJsonMediaTypes,
 } from '../src/common/editor/assistance/local-assistance-media-contract.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export const ASSISTANCE_DATA_CLAIM_VERSION = 1;
 
@@ -200,7 +201,7 @@ function claimRecord(
 	label: string,
 ): Record<string, unknown> {
 	assertHelperWireEnvelope(value);
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`${label} must be a plain record.`);
 	}
 	const record = value as Record<string, unknown>;

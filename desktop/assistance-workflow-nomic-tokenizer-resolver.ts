@@ -21,6 +21,7 @@ import type { AssistanceService } from './assistance-service.ts';
 import type {
 	AssistanceWorkflowOwnedAudioCutTokenizerRequestV1,
 } from './assistance-workflow-owned-audio-cut-stage-runtime.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 const MODEL_ID = 'nomic-embed-text-v1.5';
 const MODEL_VERSION = '1.5.0';
@@ -260,5 +261,5 @@ function exactKeys(value: Readonly<Record<string, unknown>>, keys: readonly stri
 }
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-	return typeof value === 'object' && value !== null && !Array.isArray(value);
+	return isNonArrayObject(value);
 }

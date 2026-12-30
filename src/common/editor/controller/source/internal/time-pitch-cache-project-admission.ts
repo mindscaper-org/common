@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { ProjectVisualProject } from '../../document/project-visual-types.ts';
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
 type Row = Readonly<Record<string, unknown>>;
 
@@ -38,7 +39,7 @@ function rows(value: unknown, accept: (value: Row) => boolean): boolean {
 }
 
 function row(value: unknown): value is Row {
-	return Boolean(value && typeof value === 'object' && !Array.isArray(value));
+	return isNonArrayObject(value);
 }
 
 function optionalString(value: unknown): boolean {

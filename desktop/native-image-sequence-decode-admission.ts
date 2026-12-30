@@ -20,6 +20,7 @@ import {
 	PROJECT_SCHEMA_VERSION,
 	readProjectSchemaIdentity,
 } from '../src/common/editor/project-schema-identity.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 const MAGIC = new TextEncoder().encode('framescaper-rgba-frame-pack-v1\n');
 export const IMAGE_SEQUENCE_DECODE_HEADER_BYTES = 59;
@@ -191,7 +192,7 @@ async function digestHandle(handle: FileHandle, byteLength: number): Promise<str
 }
 
 function exactProjectBundle(value: unknown, projectId: string, revision: number) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('The baseline project bundle is unavailable.');
+	if (!isNonArrayObject(value)) throw new TypeError('The baseline project bundle is unavailable.');
 	const row = value as Record<string, unknown>;
 	const project = row.project as Record<string, unknown> | null;
 	assertFramescaperIdentity(project, 'image-sequence project bundle');
@@ -201,7 +202,7 @@ function exactProjectBundle(value: unknown, projectId: string, revision: number)
 	let document: unknown;
 	try { document = JSON.parse(row.document); } catch { throw new Error('The baseline project document is not JSON.'); }
 	assertFramescaperIdentity(document, 'image-sequence project document');
-	if (!document || typeof document !== 'object' || Array.isArray(document)
+	if (!isNonArrayObject(document)
 		|| (document as Record<string, unknown>).id !== projectId
 		|| (document as Record<string, unknown>).revision !== revision) {
 		throw new Error('The baseline project document changed selected identity.');

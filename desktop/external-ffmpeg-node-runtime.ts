@@ -15,6 +15,7 @@ import type {
 	ExternalFfmpegProcessRunner,
 	ExternalFfmpegProbeResult,
 } from './external-ffmpeg-probe.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export type ExternalFfmpegTarget =
 	| 'linux-x64'
@@ -256,7 +257,7 @@ export function externalFfmpegExecutablePairClosureSha256(value: Readonly<{
 	readonly ffprobePath: string;
 	readonly ffprobeSha256: string;
 }>): string {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('The external FFmpeg executable-pair identity is invalid.');
 	}
 	assertExecutablePath(value.ffmpegPath, 'FFmpeg');

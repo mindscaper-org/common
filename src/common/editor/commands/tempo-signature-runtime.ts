@@ -22,6 +22,7 @@ import type {
 	TempoEventCommandValue,
 	TempoMapMode,
 } from './protocol.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 const MAXIMUM_TEMPO_EVENTS = 4_096;
 const MAXIMUM_BPM_DENOMINATOR = 1_000_000;
@@ -483,7 +484,7 @@ function commandRecord(value: unknown, name: string): DataRecord {
 }
 
 function isRecord(value: unknown): value is DataRecord {
-	return Boolean(value && typeof value === 'object' && !Array.isArray(value));
+	return isNonArrayObject(value);
 }
 
 function record(project: EditorCommandProject): DataRecord {

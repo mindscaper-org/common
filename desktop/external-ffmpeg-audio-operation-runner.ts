@@ -22,6 +22,7 @@ import {
 } from './external-ffmpeg-process-security.ts';
 import { withOwnedPrivateScratchInput } from './private-scratch-directory.ts';
 import { shouldDetachProcessTree } from './process-tree-termination.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export interface ExternalFfmpegAudioOperationFiles {
 	readonly inputPath: string;
@@ -401,7 +402,7 @@ function validateRequest(
 	request: ExternalFfmpegAudioOperationRequest,
 	maximumInputBytes: number,
 ): 'input-limit' | 'request-rejected' | null {
-	if (!request || typeof request !== 'object' || Array.isArray(request)
+	if (!isNonArrayObject(request)
 		|| !plainObject(request)
 		|| Reflect.ownKeys(request).some((key) => typeof key !== 'string'
 			|| key !== 'operation' && key !== 'input' && key !== 'signal')

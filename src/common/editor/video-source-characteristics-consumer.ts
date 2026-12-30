@@ -29,6 +29,6 @@ export function videoSourceCharacteristicsCarryProfessionalFields(value: unknown
 	const candidate = value as Readonly<Record<string, unknown>>;
 	if (PROFESSIONAL_KEYS.some((key) => Object.hasOwn(candidate, key))) return true;
 	const colour = candidate.colour;
-	return Boolean(colour && typeof colour === 'object' && !Array.isArray(colour)
+	return Boolean(isNonArrayObject(colour)
 		&& PROFESSIONAL_COLOUR_KEYS.some((key) => Object.hasOwn(colour, key)));
 }

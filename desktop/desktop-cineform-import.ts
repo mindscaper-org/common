@@ -12,6 +12,7 @@ import { sha256ExternalFfmpegRegularFile, spawnExternalFfmpegProcess, superviseE
 import { exactOriginalFileIdentity } from './original-file-identity.ts';
 import { createPrivateScratchDirectory } from './private-scratch-directory.ts';
 import { shouldDetachProcessTree } from './process-tree-termination.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 interface ImportOptions {
 	readonly scratchRoot: string;
@@ -160,7 +161,7 @@ function readProbeStreams(output: string): readonly Record<string, unknown>[] {
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-	return Boolean(value && typeof value === 'object' && !Array.isArray(value));
+	return isNonArrayObject(value);
 }
 
 function isPositiveInteger(value: unknown): value is number {

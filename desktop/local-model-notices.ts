@@ -5,6 +5,7 @@
 import type { LocalModelCatalog, LocalModelCatalogEntry } from './local-model-catalog.ts';
 import { localModelEvidenceSha256 } from './local-model-catalog-integrity.ts';
 import type { InstalledLocalModel } from './local-model-store.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export const LOCAL_MODEL_NOTICE_SCHEMA_VERSION = 1;
 export const LOCAL_MODEL_NOTICE_DOCUMENT = 'THIRD_PARTY_LICENSES.md#mirrored-assistance-models';
@@ -30,7 +31,7 @@ export interface InstalledLocalModelNoticeOptions {
 }
 
 function plainRecord(value: unknown): value is Record<string, unknown> {
-	return typeof value === 'object' && value !== null && !Array.isArray(value);
+	return isNonArrayObject(value);
 }
 
 function boundedText(value: unknown, maximum: number, label: string): string {

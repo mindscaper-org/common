@@ -5,6 +5,7 @@ import test from 'node:test';
 import { createLabelService, type LabelExportResult } from '../src/common/editor/controller/edit/internal/label-service.ts';
 import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createSoundscaperProjectRuntimeSelection } from '../src/soundscaper/editor-project-runtime-selection.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 for (const sampleRate of [44_100, 48_000, 96_000]) test(`Podcast chapter delivery retains sample positions at ${sampleRate} Hz`, async () => {
 	const runtime = createSoundscaperProjectRuntimeSelection();
@@ -41,5 +42,5 @@ for (const sampleRate of [44_100, 48_000, 96_000]) test(`Podcast chapter deliver
 });
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-	return value !== null && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }

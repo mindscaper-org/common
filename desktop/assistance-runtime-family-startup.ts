@@ -24,6 +24,7 @@ import {
 	type AssistanceRuntimeFamilyOperationAdapter,
 } from './assistance-runtime-family-operation-adapter.ts';
 import type { AssistancePowerEtiquettePort } from './assistance-power-etiquette-v1.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export interface AssistanceRuntimeFamilyDesktopStartupOptions {
 	readonly runtimeRoot: string;
@@ -117,7 +118,7 @@ function manifestInventory(
 	value: AssistanceRuntimeFamilyDesktopStartupOptions['manifests'],
 ): Readonly<Partial<Record<AssistanceRuntimeFamilyId, unknown>>> {
 	if (value === undefined) return Object.freeze({});
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError('The runtime-family manifest inventory must be one plain record.');
 	}

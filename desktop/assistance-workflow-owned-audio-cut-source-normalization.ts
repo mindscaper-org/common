@@ -22,6 +22,7 @@ import { scaleSampleFrame } from '../src/common/editor/timeline-time.ts';
 import { normalizeSpeakerDiarizationResult } from './assistance-diarization-runtime.ts';
 import { normalizeRecognition } from './assistance-speech-runtime.ts';
 import { normalizeVoiceActivityResult } from './assistance-vad-runtime.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export type AssistanceWorkflowOwnedAudioCutInputBodyKind = 'json' | 'embeddings' | 'transcript'
 	| 'voice-activity' | 'speaker-turns' | 'word-alignment';
@@ -254,7 +255,7 @@ function exactRecord(value: unknown, keys: readonly string[], label: string): Re
 function openRecord(
 	value: unknown, keys: readonly string[], label: string, required: readonly string[],
 ): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`The ${label} must be a plain record.`);
 	}
 	const row = value as Record<string, unknown>;
@@ -266,7 +267,7 @@ function openRecord(
 }
 
 function hasOwn(value: unknown, key: string): boolean {
-	return !!value && typeof value === 'object' && !Array.isArray(value) && Object.hasOwn(value, key);
+	return isNonArrayObject(value) && Object.hasOwn(value, key);
 }
 
 function addFrames(left: number, right: number): number {

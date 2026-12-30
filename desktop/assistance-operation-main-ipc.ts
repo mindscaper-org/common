@@ -12,6 +12,7 @@ import { awaitAssistanceCleanupPhases } from './assistance-cleanup-barrier.ts';
 import { AssistanceOperationTransfers } from './assistance-operation-transfers.ts';
 import { assistanceElectronEventPort } from './assistance-electron-data-port.ts';
 import type { createAssistanceKeyedVideoService } from './assistance-keyed-video-service.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export const ASSISTANCE_OPERATION_IPC_CHANNELS = Object.freeze({
 	models: 'soundscaper:v1:assistance:operation:models',
@@ -152,7 +153,7 @@ type StageRequest =
 	| Readonly<{ operation: 'await'; jobId: unknown; streamId: unknown }>;
 
 function stageRequest(value: unknown): StageRequest {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError('An assistance input stage request must be a plain record.');
 	}
 	const record = value as Record<string, unknown>;

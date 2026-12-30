@@ -15,6 +15,7 @@ import {
 	type DirectAudioRenderStrategy,
 } from './direct-audio-render-plan.ts';
 import { inspectZip32Layout, type Zip32Layout } from '../archive/zip32.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 export const DIRECT_COMPRESSED_STEM_MINIMUM_ENTRY_BYTES = 1024 * 1024;
 
@@ -170,7 +171,7 @@ function multiplySafe(left: number, right: number): number {
 }
 
 function record(value: unknown): Readonly<Record<string, unknown>> | null {
-	return Boolean(value && typeof value === 'object' && !Array.isArray(value))
+	return isNonArrayObject(value)
 		? value as Readonly<Record<string, unknown>>
 		: null;
 }

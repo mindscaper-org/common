@@ -32,6 +32,7 @@ import type {
 import type {
 	AssistanceRuntimeFamilyWorkerExecutionContext,
 } from './assistance-runtime-family-worker-entry.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 type RuntimeLoader = (entrypoint: string) => PromiseLike<AssistanceOnnxRuntimeModuleV1>;
 
@@ -185,7 +186,7 @@ function transcriptRows(
 	tokenizer: ReturnType<typeof createAssistanceNomicTokenizerV1>,
 ): readonly (readonly number[])[] {
 	const parsed = parseJson(bytes, 'transcript');
-	if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+	if (!isNonArrayObject(parsed)) {
 		throw new TypeError('The nomic transcript JSON root is invalid.');
 	}
 	return Object.freeze(createAssistanceNomicDocumentChunksV1(
@@ -310,7 +311,7 @@ function assertExactNames(actual: readonly string[], expected: readonly string[]
 function exactOutputs(
 	value: Readonly<Record<string, AssistanceOnnxTensorV1>>,
 ): Readonly<Record<string, AssistanceOnnxTensorV1>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| JSON.stringify(Object.keys(value).sort()) !== JSON.stringify([...OUTPUT_NAMES].sort())) {
 		throw new TypeError('The nomic ONNX result tensor inventory is invalid.');
 	}

@@ -33,6 +33,7 @@ import type {
 import type {
 	FramescaperNativeWatchLinkedLocator,
 } from './native-services-watch-import-broker.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 const MAXIMUM_SCAN_ENTRIES = 100_000;
 const MAXIMUM_MANIFEST_BYTES = 65_536;
@@ -273,7 +274,7 @@ export function createFramescaperNativeServicesNodePorts(
 
 function pathlessWatchLocator(value: FramescaperNativeWatchLinkedLocator): FramescaperNativeWatchLinkedLocator {
 	const fields = ['locatorId', 'locatorRevision', 'name', 'size', 'mimeType', 'lastModified'];
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| Reflect.ownKeys(value).length !== fields.length
 		|| Reflect.ownKeys(value).some((key) => typeof key !== 'string' || !fields.includes(key))) {
 		throw new TypeError('The watch locator authority returned a non-pathless result.');
@@ -422,7 +423,7 @@ function plainExactRecord(
 	value: unknown,
 	fields: readonly string[],
 ): value is Record<string, unknown> {
-	return Boolean(value && typeof value === 'object' && !Array.isArray(value)
+	return Boolean(isNonArrayObject(value)
 		&& Object.getPrototypeOf(value) === Object.prototype
 		&& Object.keys(value).sort().join('|') === [...fields].sort().join('|'));
 }

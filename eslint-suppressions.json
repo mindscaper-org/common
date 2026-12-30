@@ -351,11 +351,6 @@
       "count": 1
     }
   },
-  "src/common/editor/controller/export/internal/direct/direct-compressed-stem-archive-plan.ts": {
-    "no-extra-boolean-cast": {
-      "count": 1
-    }
-  },
   "src/common/editor/controller/export/internal/direct/direct-native-stem-archive-plan.ts": {
     "no-extra-boolean-cast": {
       "count": 1

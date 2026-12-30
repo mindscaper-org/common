@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { BUNDLED_PLUGIN_RESOURCE_LIMIT, BUNDLED_PLUGIN_RESOURCE_BYTE_LIMIT, isBundledPluginResourcePath } from './bundled-native-plugins.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export interface BundledPluginResource { readonly path: string; readonly byteLength: number; readonly sha256: string }
 
@@ -9,7 +10,7 @@ export function validateBundledPluginResources(value: unknown, prefix: string): 
 	let total = 0;
 	const paths = new Set<string>();
 	return Object.freeze(value.map((entry: unknown) => {
-		if (!entry || typeof entry !== 'object' || Array.isArray(entry)
+		if (!isNonArrayObject(entry)
 			|| Object.keys(entry).sort().join(',') !== 'byteLength,path,sha256') throw new TypeError('Invalid bundled plug-in resource descriptor.');
 		const resource = entry as BundledPluginResource;
 		if (typeof resource.path !== 'string' || !resource.path.startsWith(prefix) || !isBundledPluginResourcePath(resource.path.slice(prefix.length))

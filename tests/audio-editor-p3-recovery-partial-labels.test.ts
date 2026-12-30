@@ -7,6 +7,7 @@ import { bindSoundscaperProjectRecovery } from '../src/soundscaper/editor-projec
 import { validateSoundscaperProject } from '../src/soundscaper/editor-project-validation.ts';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 for (const anchor of ['sample', 'musical'] as const) for (const damaged of [false, true]) {
@@ -49,5 +50,5 @@ for (const anchor of ['sample', 'musical'] as const) for (const damaged of [fals
 }
 
 function record(value: unknown): value is Record<string, unknown> {
-	return value !== null && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }

@@ -29,6 +29,7 @@ import type {
 	OpenFxHostProcessInvoker,
 	OpenFxHostProcessResult,
 } from './openfx-host-process-contract.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 const MAXIMUM_CONTROL_BYTES = 16 * 1024 * 1024;
 const HEX_BYTES = OFX_INTERACT_SURFACE_BYTES_V1 * 2;
@@ -159,7 +160,7 @@ function parseNativeInteractResult(
 	let value: unknown;
 	try { value = JSON.parse(stdout) as unknown; }
 	catch { throw new Error('The OpenFX Interact result is not JSON.'); }
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new Error('The OpenFX Interact result is not a record.');
 	}
 	const record = value as Record<string, unknown>;
@@ -189,7 +190,7 @@ function parseNativeInteractResult(
 	}
 	const nativeProject = record.project;
 	const project = grant.interact.project;
-	if (!nativeProject || typeof nativeProject !== 'object' || Array.isArray(nativeProject)
+	if (!isNonArrayObject(nativeProject)
 		|| Object.keys(nativeProject).length !== 2
 		|| !Object.hasOwn(nativeProject, 'id') || !Object.hasOwn(nativeProject, 'revision')
 		|| Reflect.get(nativeProject, 'id') !== project.id || Reflect.get(nativeProject, 'revision') !== project.revision) {

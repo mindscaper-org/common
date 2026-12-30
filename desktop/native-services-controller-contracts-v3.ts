@@ -20,6 +20,7 @@ import {
 	PROJECT_SCHEMA_VERSION,
 	readProjectSchemaIdentity,
 } from '../src/common/editor/project-schema-identity.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export { assertFramescaperNativeWatchProjection } from './native-services-watch-controller-contract.ts';
 export type { FramescaperNativeWatchProjection } from './native-services-watch-controller-contract.ts';
@@ -211,7 +212,7 @@ export function assertFramescaperNativeRootProjection(value: unknown): void {
 function closedRecord<const Field extends string>(
 	value: unknown, fields: readonly Field[], label: string,
 ): Readonly<Record<Field, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`A ${label} must be a plain record.`);
 	}

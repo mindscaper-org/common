@@ -17,6 +17,7 @@ import {
 	PROJECT_SCHEMA_VERSION,
 	readProjectSchemaIdentity,
 } from '../src/common/editor/project-schema-identity.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 const DESCRIPTOR_FIELDS = Object.freeze([
 	'descriptorVersion', 'kind', 'schemaFamily', 'schemaVersion',
@@ -104,7 +105,7 @@ function retainedFrames(
 function exactRecord<const Key extends string>(
 	value: unknown, fields: readonly Key[], label: string,
 ): Record<Key, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`The ${label} must be a plain record.`);
 	}
 	const row = value as Record<string, unknown>;

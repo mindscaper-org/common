@@ -21,6 +21,7 @@ import type { FramescaperNativeRenderInputRouter } from './native-services-rende
 import type { FramescaperOpenFxMainService } from './openfx-main-service.ts';
 import type { FramescaperOpenFxFramePortBroker } from './framescaper-openfx-frame-port.ts';
 import type { NativeQueueReservationsV1 } from '../src/common/editor/native-queue-record.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export const FRAMESCAPER_NATIVE_SERVICES_MAIN_CHANNELS = Object.freeze({
 	capabilities: 'framescaper:v1:native-services:capabilities',
@@ -414,7 +415,7 @@ function requiredSender(value: unknown): Readonly<{
 }
 
 function projectIdFromRequest(value: unknown): unknown {
-	return value && typeof value === 'object' && !Array.isArray(value)
+	return isNonArrayObject(value)
 		? (value as Readonly<Record<string, unknown>>).projectId : null;
 }
 
@@ -423,7 +424,7 @@ function closedRecord<const Field extends string>(
 	fields: readonly Field[],
 	label: string,
 ): Readonly<Record<Field, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`${label} must be a plain record.`);
 	}

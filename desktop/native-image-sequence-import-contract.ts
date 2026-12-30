@@ -15,6 +15,7 @@ import {
 	PROJECT_SCHEMA_VERSION,
 	readProjectSchemaIdentity,
 } from '../src/common/editor/project-schema-identity.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export const FRAMESCAPER_NATIVE_IMAGE_SEQUENCE_IMPORT_CONTROL_MAXIMUM_BYTES = 64 * 1024;
 
@@ -58,7 +59,7 @@ export function assertFramescaperNativeImageSequenceImportRequest(
 	options: Readonly<{ allowDirectWrite: boolean; controlEnvelope?: boolean }>,
 ): void {
 	if (options.controlEnvelope === true) assertHelperWireEnvelope(value);
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError('An image-sequence import request must be a plain record.');
 	}
@@ -84,7 +85,7 @@ export function assertFramescaperNativeImageSequenceImportRequest(
 
 export function assertFramescaperNativeImageSequenceImportPortRequest(value: unknown): void {
 	assertHelperWireEnvelope(value);
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('An image-sequence import port request must be a record.');
 	}
 	const fields = ['transactionId', 'asset', 'offset', 'binding'];
@@ -281,7 +282,7 @@ function exactRecord(
 	keys: readonly string[],
 	label: string,
 ): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)
 		|| Reflect.ownKeys(value).length !== keys.length) {
 		throw new TypeError(`The ${label} must be an exact plain record.`);

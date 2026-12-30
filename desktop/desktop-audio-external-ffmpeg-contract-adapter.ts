@@ -19,6 +19,7 @@ import type {
 	ExternalFfmpegAudioOperationFiles,
 } from './external-ffmpeg-audio-operation-runner.ts';
 import type { ExternalFfmpegRuntimeAdmission } from './external-ffmpeg-preference-service.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 const FILE_FIELDS = Object.freeze(['inputPath', 'outputPath', 'maximumOutputBytes'] as const);
 const MAXIMUM_PATH_LENGTH = 4_096;
@@ -94,7 +95,7 @@ function assertOperationFiles(
 	value: ExternalFfmpegAudioOperationFiles,
 	requestMaximumOutputBytes: number,
 ): void {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)
 		|| Reflect.ownKeys(value).length !== FILE_FIELDS.length
 		|| Reflect.ownKeys(value).some((key) => typeof key !== 'string' || !FILE_FIELDS.includes(key as never))

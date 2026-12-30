@@ -437,8 +437,7 @@ function sourceStorageKey(source: FramescaperCaptureDerivativeSource): string {
 
 function sourceReportsAlpha(source: FramescaperCaptureDerivativeSource): boolean {
 	const characteristics = source.characteristics;
-	return Boolean(characteristics && typeof characteristics === 'object'
-		&& !Array.isArray(characteristics)
+	return Boolean(isNonArrayObject(characteristics)
 		&& (characteristics as Readonly<Record<string, unknown>>).hasAlpha === true);
 }
 

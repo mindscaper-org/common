@@ -3,6 +3,7 @@
 /** A closed alpha encoder: callers supply owned claims, never paths or codec arguments. */
 import { validateAssistanceOutputClaim, type AssistanceOutputClaim } from './assistance-data-claims.ts';
 import { guardExternalFfmpegVideoArguments } from './external-ffmpeg-video-process.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export interface AssistanceKeyedVideoRequest {
 	readonly contractVersion: 1;
@@ -139,7 +140,7 @@ function containerDurationTick(value: unknown, timescale: number): bigint {
 }
 function optionalText(value: unknown): string | null { return typeof value === 'string' && value !== 'unknown' ? value : null; }
 function record(value: unknown): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) throw new TypeError('Invalid keyed-video record.');
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) throw new TypeError('Invalid keyed-video record.');
 	return value as Readonly<Record<string, unknown>>;
 }
 function exact(value: unknown, keys: readonly string[]): Readonly<Record<string, unknown>> {

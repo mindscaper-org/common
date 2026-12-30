@@ -4,6 +4,7 @@ import {
 	FRAMESCAPER_PROJECT_WATCH_BIN_ID,
 } from '../src/common/editor/native-watch-target.ts';
 import type { WatchRuleV1 } from '../src/common/editor/native-watch-rule.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export interface FramescaperNativeWatchProjection {
 	readonly schemaFamily: 'framescaper';
@@ -56,7 +57,7 @@ export function assertFramescaperNativeWatchProjection(
 		'schemaFamily', 'schemaVersion', 'ruleId', 'grantId', 'projectId', 'binId', 'extensions',
 		'importMode', 'generateProxies', 'enabled',
 	] as const;
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError('A native watch projection must be a plain record.');
 	}

@@ -3,6 +3,7 @@
 /** Closed result and runtime boundary for authenticated voice activity. */
 
 import type { SpeechRuntimeStatus } from './assistance-speech-runtime.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 const MAXIMUM_SEGMENTS = 100_000;
 
@@ -31,7 +32,7 @@ export interface VoiceActivityRuntimeAdapter {
 }
 
 export function normalizeVoiceActivityResult(value: unknown): VoiceActivityResult {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('A voice-activity result must be a plain record.');
 	}
 	const record = value as Record<string, unknown>;
@@ -47,7 +48,7 @@ export function normalizeVoiceActivityResult(value: unknown): VoiceActivityResul
 	}
 	let priorEnd = 0;
 	const segments = record.segments.map((value, index): VoiceActivitySegment => {
-		if (!value || typeof value !== 'object' || Array.isArray(value)) {
+		if (!isNonArrayObject(value)) {
 			throw new TypeError(`Voice-activity segment ${index} must be a plain record.`);
 		}
 		const segment = value as Record<string, unknown>;

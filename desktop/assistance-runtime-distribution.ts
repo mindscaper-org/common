@@ -6,6 +6,7 @@ import { posix } from 'node:path';
 
 import { ASSISTANCE_RUNTIME_FAMILY_DEFINITIONS } from './assistance-runtime-family-manifest.ts';
 import type { AssistanceRuntimeArchiveFile } from './assistance-runtime-archive.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export const ASSISTANCE_RUNTIME_DISTRIBUTION_FAMILIES = Object.freeze([
 	'sherpa-onnx-node', 'onnxruntime-node', 'whisper-cpp', 'llama-cpp', 'kokoro-g2p',
@@ -41,7 +42,7 @@ const MAXIMUM_ARCHIVE_BYTES = 4 * 1024 ** 3;
 const MAXIMUM_FILE_BYTES = 4 * 1024 ** 3;
 
 function record(value: unknown, keys: readonly string[], label: string): Record<string, unknown> {
-	if (value === null || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype
 		|| JSON.stringify(Object.keys(value).sort()) !== JSON.stringify([...keys].sort())) {
 		throw new TypeError(`The runtime distribution ${label} has invalid fields.`);

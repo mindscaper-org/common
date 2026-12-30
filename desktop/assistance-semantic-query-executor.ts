@@ -15,6 +15,7 @@ import type { AssistanceStagingRegistry } from './assistance-staging-registry.ts
 import {
 	reviewAssistanceEmbeddingMatrixV1,
 } from '../src/common/editor/assistance/binary-formats-v1.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export const ASSISTANCE_SEMANTIC_QUERY_RESULT_VERSION = 1 as const;
 
@@ -131,7 +132,7 @@ export function createAssistanceSemanticQueryExecutorV1(options: Readonly<{
 }
 
 function queryRequest(value: unknown): AssistanceSemanticQueryExecutorRequestV1 {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| Reflect.ownKeys(value).length !== 3
 		|| !Object.hasOwn(value, 'provider') || !Object.hasOwn(value, 'query')
 		|| !Object.hasOwn(value, 'signal')) {

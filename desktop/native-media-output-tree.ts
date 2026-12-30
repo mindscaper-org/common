@@ -15,6 +15,7 @@ import {
 	type NativeMediaFileIdentity,
 } from './native-media-filesystem-lease.ts';
 import { authenticateNativeMediaFile } from './native-media-file-auth.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export const NATIVE_MEDIA_OUTPUT_TREE_MANIFEST = 'framescaper-output-tree-v1.json';
 export const NATIVE_MEDIA_OUTPUT_TREE_MAXIMUM_FILES = 2_000_001;
@@ -386,7 +387,7 @@ function parsedRecord(bytes: Uint8Array, fields: readonly string[]): Record<stri
 }
 
 function plainRecord(value: unknown, fields: readonly string[]): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype
 		|| Reflect.ownKeys(value).length !== fields.length
 		|| Reflect.ownKeys(value).some((key) => typeof key !== 'string' || !fields.includes(key))) {

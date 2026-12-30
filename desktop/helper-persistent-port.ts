@@ -3,6 +3,7 @@
 /** Closed descriptor for long-lived audio and plug-in RPC MessagePorts. */
 
 import { HelperContractViolationError, assertHelperWireEnvelope } from './helper-wire-admission.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export const HELPER_PERSISTENT_PORT_CONTRACT_VERSION = 1;
 export const HELPER_PERSISTENT_PORT_PURPOSES = Object.freeze([
@@ -34,7 +35,7 @@ export function validateHelperPersistentPortBinding(
 	purpose: HelperPersistentPortPurpose,
 ): HelperPersistentPortBinding {
 	assertHelperWireEnvelope(value);
-	if (!value || typeof value !== 'object' || Array.isArray(value) || value instanceof Uint8Array) {
+	if (!isNonArrayObject(value) || value instanceof Uint8Array) {
 		return unsafe('A helper persistent-port binding must be a plain record.');
 	}
 	const record = value as Record<string, unknown>;

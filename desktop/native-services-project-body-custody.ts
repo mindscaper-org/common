@@ -10,6 +10,7 @@ import {
 	FRAMESCAPER_DESKTOP_TIMELINE_IMAGE_BODY_KIND,
 	type FramescaperDesktopBodyDescriptor,
 } from '../src/framescaper/desktop-project-library-body-contract.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 const SHA256 = /^[a-f0-9]{64}$/u;
 const BASE_KINDS = Object.freeze(['video-original', 'video-proxy', 'video-timing'] as const);
@@ -64,7 +65,7 @@ export function prepareFramescaperNativeProjectBodyCustody(plan: unknown, bodies
 	const professional = new Map(canonical.nodes.flatMap(node => node.kind === 'professional-media' ? [[node.sourceNodeId, node] as const] : []));
 	const inventory = new Map<string, FramescaperNativeProjectMediaBody[]>();
 	for (const body of bodies) {
-		if (!body || typeof body !== 'object' || Array.isArray(body)) throw new TypeError('A native body inventory requires inert descriptor records.');
+		if (!isNonArrayObject(body)) throw new TypeError('A native body inventory requires inert descriptor records.');
 		const snapshot = Object.freeze({ ...body }); const key = `${body.kind}:${body.sourceId}`;
 		const entries = inventory.get(key) ?? []; entries.push(snapshot); inventory.set(key, entries);
 	}
@@ -97,7 +98,7 @@ export function prepareFramescaperNativeProjectBodyCustody(plan: unknown, bodies
 }
 
 function record(value: unknown, name: string): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`A ${name} is malformed.`);
 	}
 	return value as Readonly<Record<string, unknown>>;

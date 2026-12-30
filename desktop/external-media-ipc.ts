@@ -7,6 +7,7 @@ import { createScapeArchiveByteSource } from '../src/common/scape/archive-byte-s
 import { withScapeProjectInput } from '../src/common/editor/scape-project-input.ts';
 import { normalizeExternalMedia } from '../src/common/editor/desktop-external-media.ts';
 import type { ScapeArchiveEntry } from '../src/common/scape/archive-envelope.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 interface ReadCapabilities {
 	resolveHelperGrant(id: string, options: { owner: object; originalOnly?: true }): Promise<{
@@ -118,5 +119,5 @@ function readId(value: unknown): string {
 
 function sha256(value: string): string { return createHash('sha256').update(value).digest('hex'); }
 function record(value: unknown): value is Record<string, unknown> {
-	return !!value && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }

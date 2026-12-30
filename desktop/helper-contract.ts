@@ -28,6 +28,7 @@ import {
 	isHelperOutputDirectoryGrant,
 	type HelperOutputGrant,
 } from './helper-native-output-grant.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export {
 	HELPER_AUDIO_BACKENDS,
@@ -452,7 +453,7 @@ export function validateHelperProbeResult(value: unknown): HelperProbeResultPayl
 }
 
 function wireRecord(value: unknown): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || value instanceof Uint8Array) {
+	if (!isNonArrayObject(value) || value instanceof Uint8Array) {
 		throw new HelperContractViolationError('malformed', 'A helper wire message must be a plain record.');
 	}
 	return value as Record<string, unknown>;

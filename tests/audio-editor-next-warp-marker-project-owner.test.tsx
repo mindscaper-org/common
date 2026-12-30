@@ -12,6 +12,7 @@ import { createSoundscaperProjectStore } from '../src/soundscaper/editor-project
 import { COPY, createAudioEditorController, createMemoryEngine } from './helpers/audio-editor-controller-harness.js';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 function project(id: string) {
 	const source = createAudioSource({ id: 'voice-source', name: 'Voice', frameCount: 12_000, channelCount: 1, sampleRate: 48_000 });
@@ -63,5 +64,5 @@ test('NP022: warp marker row drafts cannot rewrite a newly activated native proj
 });
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-	return value !== null && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }

@@ -3,6 +3,7 @@
 /** Closed helper-wire identity for one immutable OpenFX file or bundle snapshot. */
 
 import { isAbsolute, posix, relative, resolve, sep } from 'node:path';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export interface HelperOpenFxPluginFileIdentity {
 	readonly dev: number;
@@ -137,7 +138,7 @@ function digest(value: unknown, label: string): string {
 }
 
 function record(value: unknown, keys: readonly string[], label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype
 		|| Reflect.ownKeys(value).length !== keys.length
 		|| Reflect.ownKeys(value).some((key) => typeof key !== 'string' || !keys.includes(key))) {

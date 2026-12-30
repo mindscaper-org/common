@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { HelperContractViolationError } from './helper-wire-admission.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export interface HelperMediaProxyRecipeGrant {
 	readonly id: 'framescaper-native-prores-proxy-mov-v1';
@@ -11,7 +12,7 @@ export interface HelperMediaProxyRecipeGrant {
 const KEYS = Object.freeze(['id', 'width', 'height']);
 
 export function validateHelperMediaProxyRecipeGrant(value: unknown): HelperMediaProxyRecipeGrant {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		return unsafe('A native media proxy recipe grant must be a plain record.');
 	}
 	const record = value as Record<string, unknown>;

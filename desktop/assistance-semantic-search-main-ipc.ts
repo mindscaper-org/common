@@ -16,6 +16,7 @@ import {
 	readProjectSchemaIdentity,
 	type ProjectSchemaFamily,
 } from '../src/common/editor/project-schema-identity.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 // These names restate `IPC` in desktop/constants.js on purpose: this module is staged into
 // the project-library runtime, whose expected file set does not include constants.js, so
@@ -236,7 +237,7 @@ function queryRequest(value: unknown): Readonly<{
 	readonly provider: 'transcript' | 'visual';
 	readonly query: string;
 }> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| Reflect.ownKeys(value).length !== QUERY_FIELDS.length
 		|| Reflect.ownKeys(value).some((key) => typeof key !== 'string'
 			|| !QUERY_FIELDS.includes(key))) {
@@ -298,7 +299,7 @@ function authorizationRequest(value: unknown): Readonly<{
 	readonly projectId: string;
 	readonly projectRevision: number;
 }> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| Reflect.ownKeys(value).length !== 5
 		|| !Object.hasOwn(value, 'session') || !Object.hasOwn(value, 'projectId')
 		|| !Object.hasOwn(value, 'projectRevision') || !Object.hasOwn(value, 'schemaFamily')

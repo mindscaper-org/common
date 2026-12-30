@@ -23,6 +23,7 @@ import {
 	type DesktopCodecProvider,
 	type DesktopCodecProviderKind,
 } from '../src/common/editor/desktop-codec-coordinator.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export type DesktopAudioCodecProviderFailureReason =
 	| 'unavailable'
@@ -296,7 +297,7 @@ async function selectedRuntime(
 		operation, ...(!!signal && { signal }),
 	}));
 	if (selected === null) return runtime;
-	if (!selected || typeof selected !== 'object' || Array.isArray(selected)
+	if (!isNonArrayObject(selected)
 		|| !selected.provider || selected.provider.kind !== runtime.provider.kind
 		|| typeof selected.provider.preflight !== 'function'
 		|| typeof selected.execute !== 'function'
@@ -389,7 +390,7 @@ function validateRuntimes(value: unknown): DesktopAudioCodecProviderRuntimeTuple
 	if (!Array.isArray(value) || value.length !== PROVIDER_ORDER.length) throw runtimeOrderError();
 	for (let index = 0; index < PROVIDER_ORDER.length; index += 1) {
 		const runtime = value[index] as DesktopAudioCodecProviderRuntime | undefined;
-		if (!runtime || typeof runtime !== 'object' || Array.isArray(runtime)
+		if (!isNonArrayObject(runtime)
 			|| !runtime.provider || runtime.provider.kind !== PROVIDER_ORDER[index]
 			|| typeof runtime.execute !== 'function'
 			|| runtime.preflightRequest !== undefined
@@ -409,7 +410,7 @@ function runtimeOrderError(): TypeError {
 }
 
 function validateExecutionOptions(value: unknown): void {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| !plainRecord(value)
 		|| Reflect.ownKeys(value).some((key) => key !== 'signal')
 		|| ('signal' in value && value.signal !== undefined && !(value.signal instanceof AbortSignal))) {
@@ -489,7 +490,7 @@ function isAbortError(error: unknown): boolean {
 }
 
 function plainRecord(value: unknown): value is Record<PropertyKey, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) return false;
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) return false;
 	const prototype = Object.getPrototypeOf(value) as unknown;
 	if (prototype !== Object.prototype && prototype !== null) return false;
 	return Reflect.ownKeys(Object.getOwnPropertyDescriptors(value)).every((key) => {

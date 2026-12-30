@@ -10,6 +10,7 @@ import type {
 	HelperExecutableGrant,
 	HelperScratchGrant,
 } from './helper-native-job-contract.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export interface HelperOfxScanJobGrant {
 	readonly executable: HelperExecutableGrant;
@@ -32,7 +33,7 @@ export function validateHelperOfxScanJobGrant(
 	value: unknown,
 	validators: HelperOfxScanGrantValidators,
 ): HelperOfxScanJobGrant {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError('An OpenFX scan grant must be a plain record.');
 	}
 	const record = value as Record<string, unknown>;

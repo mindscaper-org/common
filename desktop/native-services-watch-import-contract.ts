@@ -8,6 +8,7 @@ import {
 import { FRAMESCAPER_PROJECT_WATCH_BIN_ID } from '../src/common/editor/native-watch-target.ts';
 import type { WatchRuleV1 } from '../src/common/editor/native-watch-rule.ts';
 import type { FramescaperNativeWatchEntry } from './native-services-watch-repository.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 const OPAQUE_ID = /^[a-f0-9]{16,64}$/u;
 const SHA256 = /^[a-f0-9]{64}$/u;
@@ -239,7 +240,7 @@ function currentIdentity(value: unknown, label: string): FramescaperProjectIdent
 function closedRecord<const Field extends string>(
 	value: unknown, fields: readonly Field[], label: string,
 ): Readonly<Record<Field, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`${label} must be a plain record.`);
 	}

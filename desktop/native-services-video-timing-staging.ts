@@ -26,6 +26,7 @@ import {
 	validateVideoTimingAssetBytes,
 	VIDEO_TIMING_ASSET_MIME_TYPE,
 } from '../src/common/editor/video-timing-asset.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export interface NativeProjectMediaBody {
 	readonly kind: 'video-original' | 'video-proxy' | 'video-timing';
@@ -174,7 +175,7 @@ function sameTimingInput(
 	value: unknown,
 	expected: NativeMediaPlanVideoTimingAssetInput,
 ): value is NativeMediaPlanVideoTimingAssetInput {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype
 			&& Object.getPrototypeOf(value) !== null)) return false;
 	const record = value as Record<string, unknown>;

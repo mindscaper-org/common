@@ -8,6 +8,7 @@ import {
 	type NativePlanVideoTimingAssetBytes,
 	type NativeProjectMediaBody,
 } from './native-services-video-timing-staging.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 interface OpenFxProjectRecord {
 	readonly projectId: string;
@@ -61,14 +62,14 @@ export async function authenticateOpenFxProjectTimingAssets(input: Readonly<{
 }
 
 function planProject(value: unknown): Readonly<{ id: string; revision: number }> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('An OpenFX timing request requires a V12 or V14 plan.');
 	}
 	if (![12, 14].includes(Number((value as Record<string, unknown>).version))) {
 		throw new RangeError('OpenFX timing authority admits only plan V12 or V14.');
 	}
 	const project = (value as Record<string, unknown>).project;
-	if (!project || typeof project !== 'object' || Array.isArray(project)) {
+	if (!isNonArrayObject(project)) {
 		throw new TypeError('An OpenFX timing request requires exact project identity.');
 	}
 	const record = project as Record<string, unknown>;

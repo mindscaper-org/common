@@ -32,6 +32,7 @@ import {
 import { relocateLocalModelStore, type LocalModelRelocationResult } from './local-model-relocation.ts';
 import { FileLocalModelStore, resolveLocalModelRoot, type InstalledLocalModel } from './local-model-store.ts';
 import type { SpeechRuntimeAdapter } from './assistance-speech-runtime.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 /** What the renderer is told about one model. Paths are deliberately absent. */
 export interface AssistanceModelView {
@@ -180,7 +181,7 @@ export function createAssistanceService(options: AssistanceServiceOptions) {
 	const activeInstalls = new Map<string, ActiveAssistanceInstall>();
 	let exclusiveMutation = false;
 	const attributionById = new Map(options.licensingEvidence.flatMap((value) => {
-		if (!value || typeof value !== 'object' || Array.isArray(value)) return [];
+		if (!isNonArrayObject(value)) return [];
 		const row = value as Readonly<Record<string, unknown>>;
 		return typeof row.id === 'string' ? [[row.id, row.attributionRequired === true] as const] : [];
 	}));

@@ -26,6 +26,7 @@ import {
 } from './assistance-runtime-family-worker-entry.ts';
 import type { AssistanceRuntimeFamilyModelGrantV1 } from './assistance-runtime-family-job-contract.ts';
 import { clamp as clampNumber } from '../src/common/foundation/number-clamp.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 type RuntimeLoader = (entrypoint: string) => PromiseLike<AssistanceOnnxRuntimeModuleV1>;
 
@@ -192,17 +193,17 @@ function reviewVocabulary(bytes: Uint8Array): ReadonlyMap<string, number> {
 		throw new RangeError('The Kokoro vocabulary byte length is invalid.');
 	}
 	const decoded: unknown = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
-	if (!decoded || typeof decoded !== 'object' || Array.isArray(decoded)
+	if (!isNonArrayObject(decoded)
 		|| !Object.hasOwn(decoded, 'model')) {
 		throw new TypeError('The Kokoro vocabulary is invalid.');
 	}
 	const model = (decoded as { model: unknown }).model;
-	if (!model || typeof model !== 'object' || Array.isArray(model)
+	if (!isNonArrayObject(model)
 		|| !Object.hasOwn(model, 'vocab')) {
 		throw new TypeError('The Kokoro tokenizer model is invalid.');
 	}
 	const vocab = (model as { vocab: unknown }).vocab;
-	if (!vocab || typeof vocab !== 'object' || Array.isArray(vocab)) {
+	if (!isNonArrayObject(vocab)) {
 		throw new TypeError('The Kokoro vocabulary map is invalid.');
 	}
 	if ((vocab as Record<string, unknown>)['$'] !== 0) {

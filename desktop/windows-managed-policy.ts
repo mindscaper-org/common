@@ -2,6 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { win32 } from 'node:path';
 import { MANAGED_FEATURES, resolveManagedPolicy, type ManagedPolicy } from './managed-policy.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 interface QueryOptions { readonly timeout: number; readonly maxBuffer: number; readonly windowsHide: boolean; readonly encoding: 'utf8' }
 interface Options {
@@ -87,7 +88,7 @@ async function managedRegistryKeysAreAbsent(executable: string, product: string,
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-	return !!value && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }
 
 function registryScript(product: string): string {

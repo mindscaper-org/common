@@ -16,6 +16,7 @@ import {
 	PROJECT_SCHEMA_VERSION,
 	readProjectSchemaIdentity,
 } from '../src/common/editor/project-schema-identity.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 const SHA256 = /^[a-f0-9]{64}$/u;
 const MAXIMUM_CHECKPOINT_FRAMES = 2_000_000;
@@ -159,7 +160,7 @@ function exactPublicationFence(
 		|| identity.schemaVersion !== PROJECT_SCHEMA_VERSION) {
 		throw new RangeError('Native publication requires the current Framescaper project schema.');
 	}
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('Native publication requires a closed project fence.');
 	}
 	const fields = ['schemaFamily', 'schemaVersion', 'projectId', 'projectRevision',
@@ -401,7 +402,7 @@ function admitCheckpointFrame(
 	planFingerprint: string,
 	sourceInventoryDigest: string,
 ): NativeImageSequenceCheckpointFrameV1 {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| Object.keys(value).sort().join('|') !== [
 			'frameIndex', 'relativePath', 'byteLength', 'sha256',
 			'planFingerprint', 'sourceInventoryDigest',

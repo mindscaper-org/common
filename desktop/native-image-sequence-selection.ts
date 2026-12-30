@@ -17,6 +17,7 @@ import {
 	NATIVE_MEDIA_IMAGE_SEQUENCE_PACK_MAXIMUM_CHUNK_BYTES,
 } from '../src/common/editor/native-media-image-sequence-pack-v25.ts';
 import { readImageSequenceRange } from './native-image-sequence-import-storage.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 type Awaitable<Value> = Value | PromiseLike<Value>;
 
@@ -309,7 +310,7 @@ function closedRecord<const Field extends string>(
 	fields: readonly Field[],
 	label: string,
 ): Readonly<Record<Field, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)
 		|| Reflect.ownKeys(value).length !== fields.length) {
 		throw new TypeError(`Framescaper ${label} must be an exact record.`);

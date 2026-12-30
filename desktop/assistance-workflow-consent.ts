@@ -10,6 +10,7 @@ import {
 	type AssistanceWorkflowId,
 	type AssistanceWorkflowV1,
 } from '../src/common/editor/assistance/workflow.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export const ASSISTANCE_WORKFLOW_CONSENT_GRANT_VERSION = 1;
 export const ASSISTANCE_WORKFLOW_CONSENT_TTL_MS = 30_000;
@@ -98,7 +99,7 @@ export function createAssistanceWorkflowConsentAuthority(
 }
 
 function optionalGrant(value: unknown): AssistanceWorkflowConsentGrantV1 | null {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) return null;
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) return null;
 	const record = value as Record<string, unknown>;
 	const fields = ['grantVersion', 'grantId', 'jobId', 'workflowId', 'expiresAtMs'];
 	if (Object.keys(record).length !== fields.length || Object.keys(record).some((key) => !fields.includes(key))

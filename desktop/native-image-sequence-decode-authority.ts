@@ -31,6 +31,7 @@ import {
 } from './native-image-sequence-decode-admission.ts';
 import type { FramescaperNativeMediaRuntime } from './native-media-runtime.ts';
 import type { FramescaperNativeImageSequenceDecodeRequest } from './native-image-sequence-decode-contract.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 const MAXIMUM_ACTIVE_DECODE_REQUESTS = 4;
 const MAXIMUM_OPEN_CLAIMS = 8;
@@ -441,9 +442,9 @@ async function directoryIdentity(path: string): Promise<Readonly<HelperNativeFil
 }
 
 function assertJobCompletion(value: unknown, completion: Readonly<{ streamId: string; byteLength: number; sha256: string }>): void {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Native image-sequence decode returned no result.');
+	if (!isNonArrayObject(value)) throw new Error('Native image-sequence decode returned no result.');
 	const output = (value as Record<string, unknown>).output;
-	if (!output || typeof output !== 'object' || Array.isArray(output)) throw new Error('Native image-sequence decode returned no output identity.');
+	if (!isNonArrayObject(output)) throw new Error('Native image-sequence decode returned no output identity.');
 	const row = output as Record<string, unknown>;
 	if (row.streamId !== completion.streamId || row.byteLength !== completion.byteLength || row.sha256 !== completion.sha256) {
 		throw new Error('Native image-sequence decode result disagrees with the authenticated output stream.');

@@ -6,6 +6,7 @@ import { inputGrant, modelGrant, outputGrant,
 	type AssistanceRuntimeFamilyInputGrantV1, type AssistanceRuntimeFamilyModelGrantV1,
 	type AssistanceRuntimeFamilyOutputGrantV1 } from './assistance-runtime-family-job-contract.ts';
 import { assertHelperWireEnvelope } from './helper-wire-admission.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export const DPDFNET2_WEBGPU_MODEL_BYTES = 10_502_169;
 
@@ -31,7 +32,7 @@ export interface SherpaEnhancementResult { readonly byteLength: number; readonly
 
 export function validateSherpaEnhancementGrant(value: unknown): SherpaEnhancementGrant {
 	assertHelperWireEnvelope(value);
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('Invalid Sherpa enhancement grant.');
+	if (!isNonArrayObject(value)) throw new TypeError('Invalid Sherpa enhancement grant.');
 	const row = value as Record<string, unknown>;
 	if (Object.keys(row).sort().join(',') !== 'input,jobId,modelId,models,moduleId,operation,output'
 		|| row.operation !== 'enhance-speech' || row.moduleId !== 'sherpa-onnx-node'

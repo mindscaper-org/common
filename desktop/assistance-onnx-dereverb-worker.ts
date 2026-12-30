@@ -42,6 +42,7 @@ import {
 	type AssistanceFloat32WaveSourceV1,
 	type AssistanceFloat32WaveStorageV1,
 } from './assistance-streaming-float32-wave.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 type RuntimeLoader = (entrypoint: string) => PromiseLike<AssistanceOnnxRuntimeModuleV1>;
 
@@ -73,7 +74,7 @@ export function createAssistanceOnnxDereverbWorkerAdapterV1(
 	if (typeof loadRuntime !== 'function') {
 		throw new TypeError('The ONNX dereverberation runtime loader is invalid.');
 	}
-	if (!options || typeof options !== 'object' || Array.isArray(options)
+	if (!isNonArrayObject(options)
 		|| Object.keys(options).some((key) => key !== 'waveStorage')) {
 		throw new TypeError('The dereverberation worker options are invalid.');
 	}
@@ -329,7 +330,7 @@ function assertSettings(context: AssistanceRuntimeFamilyWorkerExecutionContext):
 function exactOutputs(
 	value: Readonly<Record<string, AssistanceOnnxTensorV1>>,
 ): Readonly<Record<string, AssistanceOnnxTensorV1>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| JSON.stringify(Object.keys(value)) !== JSON.stringify(DEREVERB_OUTPUT_NAMES)) {
 		throw new TypeError('The dereverb-room result tensor inventory is invalid.');
 	}

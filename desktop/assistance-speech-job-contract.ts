@@ -26,6 +26,7 @@ import {
 } from './native-child-file-identity.ts';
 import { validateSherpaEnhancementGrant, validateSherpaEnhancementResult,
 	type SherpaEnhancementGrant, type SherpaEnhancementResult } from './assistance-sherpa-enhancement-contract.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export const ASSISTANCE_SPEECH_JOB_SUBCONTRACT_VERSION = 1;
 export const ASSISTANCE_SPEECH_FILE_MAXIMUM_BYTES = 4 * 1024 ** 3;
@@ -267,7 +268,7 @@ function assertRuntimeModule(value: unknown): void {
 }
 
 function plainRecord(value: unknown, message: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || value instanceof Uint8Array) {
+	if (!isNonArrayObject(value) || value instanceof Uint8Array) {
 		throw unsafe(message);
 	}
 	return value as Record<string, unknown>;

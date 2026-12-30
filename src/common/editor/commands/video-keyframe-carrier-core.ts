@@ -354,7 +354,7 @@ export function createVideoKeyframeCarrierOwner(curves: CurveOwners) {
 	}
 
 	function hasOwnVideoKeyframes(value: unknown): boolean {
-		return Boolean(value && typeof value === 'object' && !Array.isArray(value)
+		return Boolean(isNonArrayObject(value)
 			&& Object.getOwnPropertyDescriptor(value, 'videoKeyframes'));
 	}
 

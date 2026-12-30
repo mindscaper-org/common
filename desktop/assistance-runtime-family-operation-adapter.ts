@@ -20,6 +20,7 @@ import {
 	type AssistanceRuntimeFamilyTask,
 } from './assistance-runtime-family-job-contract.ts';
 import type { AssistanceRuntimeFamilyId } from './assistance-runtime-family-manifest.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 const ONNX_TASKS = new Set<AssistanceRuntimeFamilyTask>([
 	'word-alignment', 'speech-enhancement', 'dereverberation', 'source-separation',
@@ -229,7 +230,7 @@ function canonicalSettings(value: unknown): string {
 		]));
 	};
 	const normalized = normalize(value, 0);
-	if (!normalized || typeof normalized !== 'object' || Array.isArray(normalized)) {
+	if (!isNonArrayObject(normalized)) {
 		throw new TypeError('Runtime-family operation settings must be one plain record.');
 	}
 	return JSON.stringify(normalized);

@@ -15,6 +15,7 @@ import {
 	readProjectSchemaIdentity,
 	type ProjectSchemaFamily,
 } from '../src/common/editor/project-schema-identity.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 const DEFAULT_SESSION_LIFETIME_MS = 5 * 60 * 1_000;
 const SESSION_BYTES = 20;
@@ -57,7 +58,7 @@ export class AssistanceSemanticSearchSessionAuthority {
 	readonly #active = new Map<string, AssistanceSemanticSearchSession>();
 
 	constructor(options: AssistanceSemanticSearchSessionAuthorityOptions = {}) {
-		if (!options || typeof options !== 'object' || Array.isArray(options)
+		if (!isNonArrayObject(options)
 			|| options.now !== undefined && typeof options.now !== 'function'
 			|| options.randomBytes !== undefined && typeof options.randomBytes !== 'function') {
 			throw new TypeError('Semantic-search session authority options are invalid.');
@@ -173,7 +174,7 @@ function exactRecord(
 	fields: readonly string[],
 	label: string,
 ): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError(`The ${label} must be a plain record.`);
 	}

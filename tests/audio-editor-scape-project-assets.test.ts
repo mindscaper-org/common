@@ -12,6 +12,7 @@ import {
 	SOUNDSCAPER_PROJECT_SCHEMA_FAMILY,
 } from '../src/common/editor/project-schema-identity.ts';
 import { asBaselineSoundscaperProject } from './helpers/baseline-scape-runtime.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 test('scape project assets are indexed by exact admitted source identity', () => {
 	const audio = descriptor('audio-source', 'audio');
@@ -233,7 +234,7 @@ function featureProject(
 }
 
 function baselineProject(value: unknown): Readonly<Record<string, unknown>> {
-	const fields = value && typeof value === 'object' && !Array.isArray(value)
+	const fields = isNonArrayObject(value)
 		? value as Readonly<Record<string, unknown>>
 		: {};
 	return {

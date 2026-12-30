@@ -23,6 +23,7 @@ import {
 	runAssistanceKokoroGpuValidationV1,
 	type AssistanceKokoroGpuValidationEnvironmentV1,
 } from './assistance-kokoro-g2p-gpu-validation.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 type SpawnPort = (
 	executable: string,
@@ -450,7 +451,7 @@ function payloadPath(value: unknown): string {
 }
 
 function record(value: unknown, keys: readonly string[], label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype
 		|| JSON.stringify(Object.keys(value).sort()) !== JSON.stringify([...keys].sort())) {
 		throw new TypeError(`The offline Kokoro G2P ${label} is invalid.`);

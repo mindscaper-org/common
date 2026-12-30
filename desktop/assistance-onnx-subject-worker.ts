@@ -35,6 +35,7 @@ import {
 	exactAssistanceFloatTensorV1,
 	resizeAssistanceRgbaToChwFloatV1,
 } from './assistance-onnx-visual-tensors.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 const YUNET_ROLES = Object.freeze(['face_detection_yunet_2026may'] as const);
 const DFINE_ROLES = Object.freeze(['model', 'config', 'preprocessor_config'] as const);
@@ -278,7 +279,7 @@ async function readJson(path: string, label: string): Promise<Record<string, unk
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`The ${label} is invalid.`);
 	}
 	return value as Record<string, unknown>;

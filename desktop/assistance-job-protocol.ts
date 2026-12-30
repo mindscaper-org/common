@@ -7,6 +7,7 @@ import {
 	type AssistanceSpeechJobGrant,
 } from './assistance-speech-job-contract.ts';
 import { HELPER_CANCELLATION_BUDGET_MS } from './helper-contract.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export const ASSISTANCE_JOB_PROTOCOL_VERSION = 2;
 export const ASSISTANCE_JOB_KINDS = Object.freeze(['speech'] as const);
@@ -22,7 +23,7 @@ export interface AssistanceJobRequest {
 }
 
 export function validateAssistanceJobRequest(value: unknown): AssistanceJobRequest {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('An assistance job request must be a plain record.');
 	}
 	const record = value as Record<string, unknown>;

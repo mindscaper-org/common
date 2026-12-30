@@ -11,6 +11,7 @@
  */
 
 import { HelperContractViolationError } from './helper-wire-admission.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 /** Describes the addon a helper actually loaded, as reported by the addon. */
 export interface HelperNativeAddonReport {
@@ -203,7 +204,7 @@ export function validateHelperAudioDeviceInventoryResult(value: unknown): Helper
 }
 
 function plainRecord(value: unknown, label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new HelperContractViolationError('malformed', `${label} must be a plain record.`);
 	}
 	return value as Record<string, unknown>;

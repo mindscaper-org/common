@@ -8,6 +8,7 @@ import {
 	runIsolatedNativeMediaHostControl,
 	type IsolatedNativeMediaHostControlResult,
 } from './native-media-isolated-host-process.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export interface FramescaperMediaHostSelfTestResult {
 	readonly contractVersion: 1;
@@ -67,7 +68,7 @@ export interface FramescaperMediaHostSelfTestOptions {
 export function assertFramescaperMediaHostSelfTest(
 	value: unknown,
 ): asserts value is FramescaperMediaHostSelfTestResult {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError('The Framescaper media-host self-test must return one plain record.');
 	}
@@ -91,7 +92,7 @@ export function assertFramescaperMediaHostSelfTest(
 export function assertFramescaperMediaHostSelectedV20RenderSelfTest(
 	value: unknown,
 ): asserts value is FramescaperMediaHostSelectedV20RenderSelfTestResult {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError('The selected-V20 media-render self-test must return one plain record.');
 	}
@@ -136,7 +137,7 @@ export function assertFramescaperMediaHostSelectedV20RenderSelfTest(
 export function assertFramescaperMediaHostSelectedV28V14RenderSelfTest(
 	value: unknown,
 ): asserts value is FramescaperMediaHostSelectedV28V14RenderSelfTestResult {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw selectedV28V14SelfTestError();
 	}
@@ -234,7 +235,7 @@ function parseSelfTestJson(stdout: string): unknown {
 }
 
 function assertBoundedControlResult(value: IsolatedNativeMediaHostControlResult): void {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| Reflect.ownKeys(value).length !== 3
 		|| typeof value.stdout !== 'string' || typeof value.stderr !== 'string'
 		|| !Number.isSafeInteger(value.exitCode)
@@ -256,7 +257,7 @@ function selectedV28V14SelfTestError(): TypeError {
 }
 
 function selfTestTimeout(options: FramescaperMediaHostSelfTestOptions): number {
-	if (!options || typeof options !== 'object' || Array.isArray(options)
+	if (!isNonArrayObject(options)
 		|| Reflect.ownKeys(options).some((key) => key !== 'timeoutMs' && key !== 'invokeControl')
 		|| (options.invokeControl !== undefined && typeof options.invokeControl !== 'function')) {
 		throw new TypeError('Framescaper media-host self-test options are invalid.');

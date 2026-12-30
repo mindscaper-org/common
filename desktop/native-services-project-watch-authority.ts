@@ -6,6 +6,7 @@ import {
 	FRAMESCAPER_PROJECT_WATCH_BIN_ID,
 } from '../src/common/editor/native-watch-target.ts';
 import { readProjectSchemaIdentity } from '../src/common/editor/project-schema-identity.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 const SHA256 = /^[a-f0-9]{64}$/u;
 const IDENTIFIER = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u;
@@ -138,7 +139,7 @@ function projectIdentity(value: unknown): Readonly<{
 	readonly projectId: string; readonly projectRevision: number; readonly projectSha256: string;
 }> | null {
 	if (value === null) return null;
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+	if (!isNonArrayObject(value)) return null;
 	const row = value as Readonly<Record<string, unknown>>;
 	if (typeof row.projectId !== 'string' || !Number.isSafeInteger(row.projectRevision)
 		|| Number(row.projectRevision) < 0 || typeof row.projectSha256 !== 'string') return null;
@@ -164,7 +165,7 @@ function bundleRecord(value: unknown): Readonly<{
 }
 
 function domainRecord(value: unknown, label: string): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`Baseline watch ${label} must be a plain record.`);
 	}

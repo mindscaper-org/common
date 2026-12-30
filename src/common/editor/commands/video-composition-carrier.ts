@@ -5,6 +5,7 @@ import {
 	videoClipCompositionsEqual,
 	type VideoClipComposition,
 } from '../video-clip-composition.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 type DataRecord = Record<string, unknown>;
 
@@ -60,5 +61,5 @@ function optionalComposition(value: unknown, name: string): unknown | undefined 
 }
 
 function isRecord(value: unknown): value is DataRecord {
-	return Boolean(value && typeof value === 'object' && !Array.isArray(value));
+	return isNonArrayObject(value);
 }

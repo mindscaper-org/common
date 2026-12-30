@@ -13,6 +13,7 @@ import { createFramescaperSelectedVisualAuthoringModelFinishing } from '../src/f
 import type { FramescaperSelectedFreezeCaptureRequestFinishing } from '../src/framescaper/editor-selected-finishing-visual-authoring-commands.ts';
 import { framescaperBaselineOptions } from './helpers/framescaper-baseline-model-fixture.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 for (const bystander of [null, 'video-title', 'video-solid'] as const) {
 	test(`Freeze resolves the camera's exact ordinal with ${bystander ?? 'no generator'} and survives a second still`, async context => {
@@ -75,7 +76,7 @@ function snapshot(project: unknown) {
 function records(value: unknown): readonly Readonly<Record<string, unknown>>[] {
 	assert.ok(Array.isArray(value));
 	for (const row of value as unknown[]) {
-		assert.ok(row !== null && typeof row === 'object' && !Array.isArray(row));
+		assert.ok(isNonArrayObject(row));
 	}
 	return value as readonly Readonly<Record<string, unknown>>[];
 }

@@ -32,6 +32,7 @@ import {
 	PROJECT_SCHEMA_VERSION,
 	readProjectSchemaIdentity,
 } from '../src/common/editor/project-schema-identity.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export const FRAMESCAPER_NATIVE_RENDER_INPUT_STAGE_VERSION = 1;
 export const FRAMESCAPER_NATIVE_RENDER_INPUT_STAGE_MAXIMUM_BYTES = 16 * 1_024 ** 3;
@@ -331,7 +332,7 @@ export function nativeRenderInputClosedRecord(
 	fields: readonly string[],
 	label: string,
 ): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype
 			&& Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`A native ${label} must be a plain record.`);

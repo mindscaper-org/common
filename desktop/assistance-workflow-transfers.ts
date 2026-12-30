@@ -32,6 +32,7 @@ import {
 	validateHelperDataPlaneBinding,
 	type HelperDataPlaneBinding,
 } from './helper-data-plane.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 const MAXIMUM_PENDING_OUTPUTS = 64;
 
@@ -283,7 +284,7 @@ function workflowOutputClaim(
 }
 
 function exactRecord(value: unknown, keys: readonly string[], label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`The ${label} must be a plain record.`);
 	}
 	const row = value as Record<string, unknown>;

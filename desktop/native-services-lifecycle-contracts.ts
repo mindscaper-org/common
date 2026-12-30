@@ -8,6 +8,7 @@ import {
 	nativeRenderInputStageRequired,
 } from './native-services-render-input-contract.ts';
 import { readProjectSchemaIdentity } from '../src/common/editor/project-schema-identity.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 const OPAQUE_ID = /^[a-f0-9]{16,64}$/u;
 const SHA256 = /^[a-f0-9]{64}$/u;
@@ -255,7 +256,7 @@ function controlEnvelopeByteLength(value: unknown): number {
 function closedRecord<const Field extends string>(
 	value: unknown, fields: readonly Field[], label: string,
 ): Readonly<Record<Field, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`A native-services ${label} must be a plain record.`);
 	}

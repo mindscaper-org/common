@@ -18,6 +18,7 @@ import { computeNativeScratchQuota } from '../src/common/editor/native-scratch-p
 import type {
 	FramescaperNativeScratchReservation,
 } from './native-services-scratch-repository.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export interface FramescaperNativeQueueCapacityContextV3 {
 	readonly queue: readonly NativeQueueRecordV3[];
@@ -47,7 +48,7 @@ export interface FramescaperNativeQueueCapacityProviderV3Options {
 export function createFramescaperNativeQueueCapacityProviderV3(
 	options: FramescaperNativeQueueCapacityProviderV3Options,
 ): FramescaperNativeQueueCapacityProviderV3 {
-	if (!options || typeof options !== 'object' || Array.isArray(options)
+	if (!isNonArrayObject(options)
 		|| typeof options.scratchRoot !== 'string' || !isAbsolute(options.scratchRoot)
 		|| options.scratchRoot.includes('\0')) {
 		throw new TypeError('A native queue capacity provider requires an absolute scratch root.');

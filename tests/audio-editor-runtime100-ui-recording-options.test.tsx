@@ -8,6 +8,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import RecordingInputSelectors from '../src/common/editor/ui/RecordingInputSelectors.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { TRACK_COPY_BY_LOCALE } from '../src/common/i18n/track-copy.js';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 function fixture(channelCount: 1 | 2) {
 	const devices = Array.from({ length: 32 }, (_, index) => ({ deviceId: `device-${index}`, label: `Interface ${index}`, channelCount: 64, status: 'available' }));
@@ -26,7 +27,7 @@ for (const width of [1, 2] as const) test(`U38 recording channel options avoid t
 	let allocations = 0;
 	Object.defineProperty(Array, 'from', { ...descriptor, value(this: unknown, ...args: unknown[]) {
 		const source = args[0];
-		if (source && typeof source === 'object' && !Array.isArray(source)
+		if (isNonArrayObject(source)
 			&& 'length' in source && (source.length === 1 || source.length === 2) && typeof args[1] === 'function') allocations++;
 		return Reflect.apply(original, this, args) as unknown;
 	} });

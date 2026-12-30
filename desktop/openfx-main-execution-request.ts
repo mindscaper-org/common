@@ -18,6 +18,7 @@ import {
 	type UnifiedExactRenderPlanV12,
 	type UnifiedExactRenderPlanV14,
 } from '../src/common/editor/unified-exact-render-plan.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export type FramescaperOpenFxExecutionPlan = UnifiedExactRenderPlanV12 | UnifiedExactRenderPlanV14;
 
@@ -135,7 +136,7 @@ function closedRecord(
 	required: readonly string[],
 	label: string,
 ): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype
 			&& Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`The ${label} must be one closed plain record.`);

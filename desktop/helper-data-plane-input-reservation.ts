@@ -22,6 +22,7 @@ import {
 	HelperContractViolationError,
 	assertHelperWireEnvelope,
 } from './helper-wire-admission.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export const HELPER_DATA_PLANE_INPUT_AUTHENTICATION = 'trailer-sha256-v1';
 
@@ -46,7 +47,7 @@ export function validateHelperDataPlaneInputReservation(
 	value: unknown,
 ): HelperDataPlaneInputReservation {
 	assertHelperWireEnvelope(value);
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		return malformed('A helper input reservation must be a plain record.');
 	}
 	const record = value as Record<string, unknown>;

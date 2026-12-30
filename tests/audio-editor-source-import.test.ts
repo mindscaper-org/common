@@ -10,12 +10,13 @@ import {
 	createFixture,
 	videoFile,
 } from './helpers/audio-editor-source-import-fixture.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 function isSourceAddCommand(value: unknown): value is Readonly<{
 	type: 'source/add';
 	source: Record<string, unknown>;
 }> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+	if (!isNonArrayObject(value)) return false;
 	const command = value as Readonly<Record<string, unknown>>;
 	return command.type === 'source/add'
 		&& Boolean(command.source)

@@ -292,7 +292,7 @@ function writeRow(view: DataView, offset: number, row: AssistanceSourceTimeRowV1
 }
 
 function isChunk(value: unknown): value is Record<string, unknown> & AssistanceSourceTimeRowsChunkV1 {
-	return Boolean(value && typeof value === 'object' && !Array.isArray(value)
+	return Boolean(isNonArrayObject(value)
 		&& (value as Record<string, unknown>).schemaVersion === 1
 		&& (value as Record<string, unknown>).kind === 'source-time-rows');
 }

@@ -18,6 +18,7 @@ import type {
 import type { HelperOfxHostJobGrantV1OrV2 } from './helper-native-ofx-host-grant-v2.ts';
 import { isHelperOfxInteractJobGrantV1 } from './helper-native-ofx-interact-grant.ts';
 import { HelperContractViolationError } from './helper-wire-admission.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export interface HelperDataPlaneTransferPort {
 	postMessage(message: unknown, transfer?: readonly unknown[]): void;
@@ -122,7 +123,7 @@ function streamBindings(inputs: readonly HelperNativeInputGrant[]): readonly (
 }
 
 function transferRecord(value: unknown, index: number): HelperDataPlaneTransfer {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		return unsafe(`Helper data-plane transfer ${index} must be a plain record.`);
 	}

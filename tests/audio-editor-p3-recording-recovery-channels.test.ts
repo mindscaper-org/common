@@ -10,6 +10,7 @@ import { createRecordingCheckpointWriter } from '../src/common/editor/controller
 import type { RecordingSourceWriter } from '../src/common/editor/controller/recording/recording-transaction-types.ts';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 for (const condition of ['healthy', 'narrow-last', 'wide-last', 'narrow-first'] as const) {
@@ -70,5 +71,5 @@ for (const condition of ['healthy', 'narrow-last', 'wide-last', 'narrow-first'] 
 }
 
 function record(value: unknown): value is Record<string, unknown> {
-	return value !== null && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }

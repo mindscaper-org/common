@@ -9,6 +9,7 @@ import { createSoundscaperProjectRuntimeSelection } from '../src/soundscaper/edi
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 for (const control of ['label-box', 'left-ear', 'right-ear', 'left-stalk', 'point-stalk'] as const) {
 	for (const pointerType of ['touch', 'pen']) test(`MI29: imported caption ${control} accepts an owning ${pointerType} drag`, async context => {
@@ -97,5 +98,5 @@ for (const control of ['label-box', 'left-ear', 'right-ear', 'left-stalk', 'poin
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-	return !!value && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }

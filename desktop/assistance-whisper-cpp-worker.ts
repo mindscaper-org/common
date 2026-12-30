@@ -27,6 +27,7 @@ import {
 } from './assistance-native-gpu-execution.ts';
 import { isAssistanceGpuValidationEnabled } from './assistance-gpu-validation.ts';
 import { recordAssistanceNativeGpuReceipt } from './assistance-native-gpu-receipt.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 interface AssistanceWhisperCppReadable {
 	on(event: 'data', listener: (chunk: unknown) => void): this;
@@ -516,7 +517,7 @@ function normalizeWhisperJson(
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`The ${label} is invalid.`);
 	}
 	return value as Record<string, unknown>;

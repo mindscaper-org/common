@@ -11,6 +11,7 @@ import {
 	framescaperNativeProjectBody,
 	type FramescaperNativeProjectMediaBody,
 } from './native-services-project-body-custody.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 const SHA256 = /^[a-f0-9]{64}$/u;
 const MAXIMUM_BODIES = 5_118;
@@ -38,7 +39,7 @@ export function framescaperNativeProjectMediaRecord(
 	value: unknown,
 ): FramescaperNativeProjectMediaRecord | null {
 	if (value === null) return null;
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('A baseline native project row is malformed.');
 	}
 	assertFramescaperProjectIdentity(value, 'native project row');
@@ -58,13 +59,13 @@ export function framescaperNativeProjectMediaRecord(
 export function framescaperNativeProjectMediaBundle(
 	value: unknown,
 ): FramescaperNativeProjectMediaBundle {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('A baseline native project bundle is unavailable.');
 	}
 	const row = value as Record<string, unknown>;
 	const project = row.project;
 	assertFramescaperProjectIdentity(project, 'native project bundle');
-	if (!project || typeof project !== 'object' || Array.isArray(project)) {
+	if (!isNonArrayObject(project)) {
 		throw new TypeError('A baseline native project bundle is malformed.');
 	}
 	const descriptor = project as Record<string, unknown>;

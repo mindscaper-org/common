@@ -7,6 +7,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { ScapeFileReferences } from './scape-file-references.ts';
 import type { OriginalFileOverwriteStore } from './original-file-overwrite.ts';
 import { writePrivateRegistryFile } from './private-registry-write.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 type Entry = Readonly<{ baseline: string } & ({ path: string; identity: Record<string, string> } | { path: null })>;
 
@@ -38,7 +39,7 @@ export class ProjectFileAssociations {
 		const entries = Object.create(null) as Record<string, Entry>;
 		try {
 			const parsed: unknown = JSON.parse(await readFile(this.filePath, 'utf8'));
-			if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return;
+			if (!isNonArrayObject(parsed)) return;
 			for (const [id, entry] of Object.entries(parsed)) {
 				if (validId(id) && validEntry(entry)) entries[id] = entry;
 			}

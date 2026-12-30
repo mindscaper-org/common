@@ -10,6 +10,7 @@ import {
 	HelperDataPlaneSender,
 } from './helper-data-plane.ts';
 import { FRAMESCAPER_NATIVE_IMAGE_SEQUENCE_IMPORT_CHANNELS } from './native-image-sequence-import-main-ipc.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 interface RendererPort {
 	postMessage(value: unknown, transfer?: readonly ArrayBuffer[]): void;
@@ -118,7 +119,7 @@ export function createFramescaperNativeImageSequenceImportPreloadTransport(
 function readRequest(value: unknown): Readonly<{
 	transactionId: string; asset: 'pack' | 'inventory'; offset: number; length: number;
 }> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('An image-sequence body read must be a record.');
 	}
 	const record = value as Record<string, unknown>;
@@ -141,7 +142,7 @@ function readRequest(value: unknown): Readonly<{
 function chunkRequest(value: unknown): Readonly<{
 	transactionId: string; asset: 'pack' | 'inventory'; offset: number; bytes: Uint8Array;
 }> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('An image-sequence import chunk must be a record.');
 	}
 	const record = value as Record<string, unknown>;

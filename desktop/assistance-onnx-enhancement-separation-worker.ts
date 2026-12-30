@@ -54,6 +54,7 @@ import {
 	type AssistanceFloat32WaveSourceV1,
 	type AssistanceFloat32WaveStorageV1,
 } from './assistance-streaming-float32-wave.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 type RuntimeLoader = (entrypoint: string) => PromiseLike<AssistanceOnnxRuntimeModuleV1>;
 type SupportedTask = 'speech-enhancement' | 'source-separation';
@@ -110,7 +111,7 @@ function exactWorkerOptions(
 	readonly deepFilterChunkFrames: number;
 	readonly deepFilterContextFrames: number;
 }> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| Object.keys(value).some((key) => ![
 			'waveStorage', 'deepFilterChunkFrames', 'deepFilterContextFrames',
 		].includes(key))) {
@@ -476,7 +477,7 @@ function assertSettings(
 function exactOutputs(
 	value: Readonly<Record<string, AssistanceOnnxTensorV1>>,
 ): Readonly<Record<string, AssistanceOnnxTensorV1>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| JSON.stringify(Object.keys(value)) !== JSON.stringify(DEEPFILTER_OUTPUT_NAMES)) {
 		throw new TypeError('The DeepFilterNet3 result tensor inventory is invalid.');
 	}
@@ -486,7 +487,7 @@ function exactOutputs(
 function exactTigerOutputs(
 	value: Readonly<Record<string, AssistanceOnnxTensorV1>>,
 ): Readonly<Record<string, AssistanceOnnxTensorV1>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| JSON.stringify(Object.keys(value)) !== JSON.stringify(TIGER_OUTPUT_NAMES)) {
 		throw new TypeError('The TIGER-DnR result tensor inventory is invalid.');
 	}

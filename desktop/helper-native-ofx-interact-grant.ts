@@ -12,6 +12,7 @@ import type {
 } from './helper-native-job-contract.ts';
 import type { HelperOfxHostGrantValidators } from './helper-native-ofx-host-grant.ts';
 import { HelperContractViolationError } from './helper-wire-admission.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export interface HelperOfxInteractJobGrantV1 {
 	readonly executable: HelperExecutableGrant;
@@ -31,7 +32,7 @@ export function validateHelperOfxInteractJobGrantV1(
 	value: unknown,
 	validators: Pick<HelperOfxHostGrantValidators, 'executable' | 'scratch'>,
 ): HelperOfxInteractJobGrantV1 {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		return unsafe('An OpenFX Interact helper grant must be a plain record.');
 	}
 	const record = value as Record<string, unknown>;
@@ -65,7 +66,7 @@ export function validateHelperOfxInteractJobGrantV1(
 export function isHelperOfxInteractJobGrantV1(
 	value: unknown,
 ): value is HelperOfxInteractJobGrantV1 {
-	return Boolean(value && typeof value === 'object' && !Array.isArray(value)
+	return Boolean(isNonArrayObject(value)
 		&& Object.hasOwn(value, 'interact'));
 }
 

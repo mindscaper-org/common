@@ -7,10 +7,10 @@ import { SQL } from './helpers/aup4-database-harness.js';
 import { prepareAudacitySerializedDatabase, readAup4SampleBlock, upgradeAudacityProjectDatabase } from '../src/common/editor/aup4-database.js';
 import { decodeAudacityProjectTree } from '../src/common/editor/aup4-conversion.js';
 import { validateAudioEditorProjectV17 } from '../src/common/editor/project-v17-validation.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 function itemsWithCode(items: readonly unknown[], code: string | null): Readonly<Record<string, unknown>>[] {
-	return items.filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'
-		&& !Array.isArray(item) && 'code' in item && item.code === code));
+	return items.filter((item): item is Record<string, unknown> => Boolean(isNonArrayObject(item) && 'code' in item && item.code === code));
 }
 
 function labelCount(item: Readonly<Record<string, unknown>> | undefined): unknown {

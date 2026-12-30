@@ -6,6 +6,7 @@ import {
 	type ExternalDisplayDescriptorV1,
 } from '../src/common/editor/native-external-display.ts';
 import { createHash } from 'node:crypto';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 const FRAME_CHANNEL = 'framescaper:external-display:v1:frame';
 const SHA256 = /^[a-f0-9]{64}$/u;
@@ -258,7 +259,7 @@ function windowOptions(bounds: FramescaperExternalDisplayBounds): FramescaperExt
 }
 
 function admitDisplay(value: FramescaperExternalDisplay): FramescaperExternalDisplay {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| Object.keys(value).sort().join('|') !== [
 			'displayId', 'label', 'primary', 'width', 'height',
 			'hdrCapable', 'colorManaged', 'bounds',
@@ -287,7 +288,7 @@ function admitDisplay(value: FramescaperExternalDisplay): FramescaperExternalDis
 }
 
 function admitFrame(value: FramescaperExternalDisplayFrameMetadata): FramescaperExternalDisplayFrame {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| !('rgba' in value)
 		|| Object.keys(value).sort().join('|') !== [
 			'sequence', 'evaluationFingerprint', 'width', 'height', 'dynamicRange', 'rgbaSha256', 'rgba',
@@ -331,7 +332,7 @@ function admitFrame(value: FramescaperExternalDisplayFrameMetadata): Framescaper
 }
 
 function bounds(value: FramescaperExternalDisplayBounds): FramescaperExternalDisplayBounds {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| Object.keys(value).sort().join('|') !== ['x', 'y', 'width', 'height'].sort().join('|')) {
 		throw new TypeError('External display bounds must be an exact rectangle.');
 	}
