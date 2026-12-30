@@ -60,8 +60,9 @@ test('a focused video narrows a mixed linked selection only when it is the sole 
 });
 
 test('selected timeline-video authority requires a present video and exactly one owner', () => {
-	assert.equal(resolve({ selectedClipIds: ['audio-a'], focusedClipId: 'audio-a' }), null);
-	assert.equal(resolve({ selectedClipIds: ['missing'], focusedClipId: 'missing' }), null);
+	for (const input of ['audio-a', 'missing'] as const) {
+		assert.equal(resolve({ selectedClipIds: [input], focusedClipId: input }), null);
+	}
 	assert.equal(resolve({
 		selectedClipIds: ['video-a'],
 		focusedClipId: 'video-a',

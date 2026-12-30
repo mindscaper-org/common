@@ -22,8 +22,9 @@ const DIGEST = 'c'.repeat(64);
 const OTHER_DIGEST = 'd'.repeat(64);
 
 test('a destination stays inside its granted root by construction', () => {
-	assert.equal(assertNativeMediaRelativeDestination('exports/reel.mp4'), 'exports/reel.mp4');
-	assert.equal(assertNativeMediaRelativeDestination('reel.mp4'), 'reel.mp4');
+	for (const input of ['exports/reel.mp4', 'reel.mp4'] as const) {
+		assert.equal(assertNativeMediaRelativeDestination(input), input);
+	}
 
 	for (const [destination, pattern] of [
 		['', /non-empty relative text/u],

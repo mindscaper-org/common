@@ -41,18 +41,17 @@ test('keyboard navigation includes radios, skips disabled and nested items, and 
 	const menu = await mountMenu(context);
 	try {
 		await menu.flushTimers();
-		await menu.key('ArrowDown');
-		assert.equal(menu.focused(), menu.ordinary);
-		await menu.key('ArrowDown');
-		assert.equal(menu.focused(), menu.last);
-		await menu.key('ArrowDown');
-		assert.equal(menu.focused(), menu.first);
-		await menu.key('ArrowUp');
-		assert.equal(menu.focused(), menu.last);
-		await menu.key('Home');
-		assert.equal(menu.focused(), menu.first);
-		await menu.key('End');
-		assert.equal(menu.focused(), menu.last);
+		for (const [input, expected] of [
+			['ArrowDown', 'ordinary'],
+			['ArrowDown', 'last'],
+			['ArrowDown', 'first'],
+			['ArrowUp', 'last'],
+			['Home', 'first'],
+			['End', 'last'],
+		] as const) {
+			await menu.key(input);
+			assert.equal(menu.focused(), menu[expected]);
+		}
 		await act(async () => {
 			reactProps(menu.last).onKeyDown({ key: 'Enter', preventDefault() {} });
 		});

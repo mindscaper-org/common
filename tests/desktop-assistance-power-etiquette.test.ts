@@ -45,10 +45,10 @@ const MAINS: AssistancePowerObservation = Object.freeze({
 
 test('mains power under a cool machine admits optional inference', () => {
 	assert.deepEqual(admitAssistancePower(MAINS), { admitted: true });
-	assert.deepEqual(admitAssistancePower({ onBatteryPower: false, thermalState: 'unknown' }),
-		{ admitted: true });
-	assert.deepEqual(admitAssistancePower({ onBatteryPower: false, thermalState: 'fair' }),
-		{ admitted: true });
+	for (const input of ['unknown', 'fair'] as const) {
+		assert.deepEqual(admitAssistancePower({ onBatteryPower: false, thermalState: input }),
+			{ admitted: true });
+	}
 });
 
 test('battery power and serious thermal pressure each hold new inference', () => {

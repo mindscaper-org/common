@@ -84,18 +84,16 @@ test('the crossfade slider owns accessible keyboard adjustment and disabled focu
 		const props = reactProps(slider);
 		let prevented = 0;
 		let stopped = 0;
-		props.onKeyDown({
-			key: 'ArrowRight', shiftKey: true, altKey: false, ctrlKey: false, metaKey: false,
-			preventDefault: () => { prevented += 1; }, stopPropagation: () => { stopped += 1; },
-		});
-		props.onKeyDown({
-			key: 'Tab', shiftKey: true, altKey: false, ctrlKey: false, metaKey: false,
-			preventDefault: () => { prevented += 1; }, stopPropagation: () => { stopped += 1; },
-		});
-		props.onKeyDown({
-			key: 'ArrowLeft', shiftKey: false, altKey: true, ctrlKey: false, metaKey: false,
-			preventDefault: () => { prevented += 1; }, stopPropagation: () => { stopped += 1; },
-		});
+		for (const [input, input2, input3] of [
+			['ArrowRight', true, false],
+			['Tab', true, false],
+			['ArrowLeft', false, true],
+		] as const) {
+			props.onKeyDown({
+				key: input, shiftKey: input2, altKey: input3, ctrlKey: false, metaKey: false,
+				preventDefault: () => { prevented += 1; }, stopPropagation: () => { stopped += 1; },
+			});
+		}
 		assert.deepEqual(adjustments, [['ArrowRight', true]]);
 		assert.deepEqual(tabs, [true]);
 		assert.equal(prevented, 2);

@@ -70,8 +70,9 @@ test('active compatibility rules are family-v1 authorities with checked-in evide
 test('compatibility register freezes two independent family-v1 stores and one Scape format', async () => {
 	const policy = JSON.parse(await readFile(policyUrl, 'utf8'));
 	assert.equal(policy.releaseCandidate, '1.0.0-rc.1');
-	assert.equal(Object.hasOwn(policy.baselineDecision, 'stableReleaseAdmission'), false);
-	assert.equal(Object.hasOwn(policy.baselineDecision, 'approver'), false);
+	for (const input of ['stableReleaseAdmission', 'approver']) {
+		assert.equal(Object.hasOwn(policy.baselineDecision, input), false);
+	}
 	assert.equal(policy.baselineDecision.releaseDecision, 'repository-owner-on-v1.0.0-tag');
 	assert.deepEqual(policy.projectSchema.baselines.map(({ schemaFamily, currentVersion }) => ({ schemaFamily, currentVersion })), [
 		{ schemaFamily: 'soundscaper', currentVersion: 1 },

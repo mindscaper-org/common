@@ -146,8 +146,9 @@ run_as_user() {
 install_ffmpeg
 `, '--', script], { encoding: 'utf8', env: { ...process.env, FAILURE: failure } });
 		assert.equal(result.status, failure === 'brew' ? 42 : failure === 'ffprobe' ? 43 : 0, result.stderr);
-		assert.equal(result.stderr.includes('ffmpeg-installer-consent'), failure === '', result.stderr);
-		assert.equal(result.stderr.includes('consent-marker:1\n'), failure === '', result.stderr);
+		for (const input of ['ffmpeg-installer-consent', 'consent-marker:1\n'] as const) {
+			assert.equal(result.stderr.includes(input), failure === '', result.stderr);
+		}
 		assert.equal(result.stderr.includes('user-command:/opt/homebrew/bin/brew install ffmpeg'), true);
 		if (failure === '') {
 			assert.match(result.stderr, /user-command:\/usr\/bin\/tee \/Users\/Test User\/Library\/Application Support\/Soundscaper\/ffmpeg-installer-consent/u);

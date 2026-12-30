@@ -55,22 +55,19 @@ test('stereo audio targeting a non-empty mono track asks or converts according t
 		trackMap: { 'copied-track': 'mono-track' },
 	};
 
-	assert.deepEqual(planPasteMonoConversion({ ...request, alwaysConvertToMono: false }), {
-		disposition: 'confirm',
-		targets: [{
-			sourceTrackId: 'copied-track',
-			targetTrackId: 'mono-track',
-			stereoSourceIds: ['stereo-source'],
-		}],
-	});
-	assert.deepEqual(planPasteMonoConversion({ ...request, alwaysConvertToMono: true }), {
-		disposition: 'convert',
-		targets: [{
-			sourceTrackId: 'copied-track',
-			targetTrackId: 'mono-track',
-			stereoSourceIds: ['stereo-source'],
-		}],
-	});
+	for (const [input, expected] of [
+		[false, 'confirm'],
+		[true, 'convert'],
+	] as const) {
+		assert.deepEqual(planPasteMonoConversion({ ...request, alwaysConvertToMono: input }), {
+			disposition: expected,
+			targets: [{
+				sourceTrackId: 'copied-track',
+				targetTrackId: 'mono-track',
+				stereoSourceIds: ['stereo-source'],
+			}],
+		});
+	}
 });
 
 test('mono conversion is not requested for compatible or empty destination tracks', () => {

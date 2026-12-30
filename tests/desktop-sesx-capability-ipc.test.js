@@ -19,8 +19,9 @@ test('the desktop project picker admits SES and SESX without changing project as
 	assert.equal(acceptsFile('media', '/session/song.ses'), false);
 	assert.equal(mimeTypeForPath('/session/song.SES'), 'application/octet-stream');
 	const { OPENABLE_PROJECT_EXTENSIONS } = await import('../desktop/file-associations.js');
-	assert.equal(OPENABLE_PROJECT_EXTENSIONS.includes('.sesx'), false);
-	assert.equal(OPENABLE_PROJECT_EXTENSIONS.includes('.ses'), false);
+	for (const input of ['.sesx', '.ses']) {
+		assert.equal(OPENABLE_PROJECT_EXTENSIONS.includes(input), false);
+	}
 });
 
 test('File Open titles the desktop chooser for projects and imported files', async () => {
@@ -40,9 +41,9 @@ test('File Open titles the desktop chooser for projects and imported files', asy
 	});
 	assert.deepEqual(await handlers.get('choose')({}, { purpose: 'project' }), []);
 	assert.equal(dialogOptions.title, 'Open file');
-	assert.ok(dialogOptions.filters[0].extensions.includes('wav'));
-	assert.ok(dialogOptions.filters[0].extensions.includes('sesx'));
-	assert.ok(dialogOptions.filters[0].extensions.includes('ses'));
+	for (const input of ['wav', 'sesx', 'ses']) {
+		assert.ok(dialogOptions.filters[0].extensions.includes(input));
+	}
 });
 
 for (const extension of ['sesx', 'ses', 'ardour', 'scraft', 'scraftz', 'ptx', 'ptf', 'pts', 'nhsx', 'rpp']) test(`selected ${extension.toUpperCase()} file creates a separate owner-scoped session grant`, async () => {

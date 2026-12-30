@@ -46,10 +46,13 @@ test('Local Assistance menu is desktop- and capability-gated and survives the Fr
 	assert.equal(desktop[0]?.icon, String.fromCodePoint(0xF476));
 	desktop[0]?.onClick?.();
 	assert.deepEqual(opened, ['opened']);
-	assert.deepEqual(createLocalAssistanceMenuItems({ desktopAvailable: false,
-		capabilityActive: true, copy: ENGLISH_COPY }, { open: () => undefined }), []);
-	assert.deepEqual(createLocalAssistanceMenuItems({ desktopAvailable: true,
-		capabilityActive: false, copy: ENGLISH_COPY }, { open: () => undefined }), []);
+	for (const [input, input2] of [
+		[false, true],
+		[true, false],
+	] as const) {
+		assert.deepEqual(createLocalAssistanceMenuItems({ desktopAvailable: input,
+			capabilityActive: input2, copy: ENGLISH_COPY }, { open: () => undefined }), []);
+	}
 	const indexed = createLocalAssistanceMenuItems({ desktopAvailable: true,
 		capabilityActive: true, copy: ENGLISH_COPY }, {
 		open: () => undefined, openIndexedSearch: () => opened.push('indexed-search'),

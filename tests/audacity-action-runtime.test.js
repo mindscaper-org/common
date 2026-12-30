@@ -72,8 +72,9 @@ test('every implemented manifest action resolves on the concrete editor runtime'
 		helpMenu.items[0].onClick();
 		assert.equal(uiController.getSnapshot().request.payload.url, 'https://framescaper.org/docs/');
 		assert.equal(helpMenu.items[0].disabled, undefined);
-		assert.equal(helpMenu.items.some((item) => item.id === 'export-midi'), false);
-		assert.equal(helpMenu.items.some((item) => item.id === 'plugin-manager'), false);
+		for (const input of ['export-midi', 'plugin-manager']) {
+			assert.equal(helpMenu.items.some((item) => item.id === input), false);
+		}
 
 		await runtime.actions.workspace.toggleTransportToolbar();
 		assert.equal(controller.getSnapshot().preferences.workspace.toolbars.transport.visible, false);
@@ -107,12 +108,14 @@ test('every implemented manifest action resolves on the concrete editor runtime'
 		runtime.actions.timelineAnnotations.openRegularInterval();
 		assert.equal(uiController.getSnapshot().request.payload.surface, 'regular-interval-annotations');
 		assert.equal(runtime.actions.tools.toggleSplitTool(), true);
-		assert.equal(uiController.getSnapshot().flags.splitTool, true);
-		assert.equal(uiController.getSnapshot().flags.spectralBrush, false);
-		assert.equal(runtime.actions.tools.toggleSpectralBrush(), true);
-		assert.equal(uiController.getSnapshot().flags.spectralBrush, true);
-		assert.equal(uiController.getSnapshot().flags.splitTool, false);
-		assert.equal(runtime.actions.tools.toggleSpectralBrush(), false);
+		for (const [property, property2, expected] of [
+			['splitTool', 'spectralBrush', true],
+			['spectralBrush', 'splitTool', false],
+		]) {
+			assert.equal(uiController.getSnapshot().flags[property], true);
+			assert.equal(uiController.getSnapshot().flags[property2], false);
+			assert.equal(runtime.actions.tools.toggleSpectralBrush(), expected);
+		}
 		runtime.actions.tools.openSpectralSelection();
 		assert.equal(uiController.getSnapshot().request.payload.surface, 'spectral-selection');
 		runtime.actions.track.setColor('#123456');
@@ -196,10 +199,10 @@ test('every implemented manifest action resolves on the concrete editor runtime'
 				{ id: 'action://record/pause', label: 'Pause recording' },
 			],
 		}], { actionRuntime: runtime.actions });
-		assert.equal(stateMenu.items[0].disabled, undefined);
-		assert.equal(typeof stateMenu.items[0].onClick, 'function');
-		assert.equal(stateMenu.items[1].disabled, undefined);
-		assert.equal(typeof stateMenu.items[1].onClick, 'function');
+		for (const input of [0, 1]) {
+			assert.equal(stateMenu.items[input].disabled, undefined);
+			assert.equal(typeof stateMenu.items[input].onClick, 'function');
+		}
 		assert.equal(stateMenu.items[2].disabled, true);
 		assert.equal(stateMenu.items[2].onClick, undefined);
 		assert.match(stateMenu.items[2].disabledReason, /current editor state/);
@@ -229,8 +232,9 @@ test('disabled, excluded, unknown, and malformed runtime paths never become exec
 		if (definition.status === AUDACITY_ACTION_STATUS.IMPLEMENTED) continue;
 		assert.equal(resolveAudacityActionHandler(definition.id, accidentalHandlers), null, definition.id);
 	}
-	assert.equal(resolveAudacityActionHandler('not-an-action', accidentalHandlers), null);
-	assert.equal(resolveAudacityActionHandler('online-handbook', accidentalHandlers), null);
+	for (const input of ['not-an-action', 'online-handbook']) {
+		assert.equal(resolveAudacityActionHandler(input, accidentalHandlers), null);
+	}
 	assert.equal(resolveAudacityActionHandler('online-handbook', null), null);
 });
 

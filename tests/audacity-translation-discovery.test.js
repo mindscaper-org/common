@@ -50,9 +50,9 @@ test('discovery selects the latest qualifying run from an unfiltered listing', a
 		await assert.rejects(discover({ output, 'max-age-hours': '168' }),
 			/Expected exactly one artifact from the Audacity translation run/u);
 		assert.equal(requests.length, 2);
-		assert.equal(requests[0].searchParams.has('branch'), false);
-		assert.equal(requests[0].searchParams.has('event'), false);
-		assert.equal(requests[0].searchParams.has('status'), false);
+		for (const input of ['branch', 'event', 'status']) {
+			assert.equal(requests[0].searchParams.has(input), false);
+		}
 		assert.equal(requests[1].pathname, '/repos/audacity/audacity/actions/runs/100/artifacts');
 	} finally {
 		globalThis.fetch = originalFetch;

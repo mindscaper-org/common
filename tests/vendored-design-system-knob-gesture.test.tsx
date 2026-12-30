@@ -90,18 +90,18 @@ test('knob pointer gestures settle once across capture loss, cancellation, blur,
 
 		await invoke(button, 'onPointerDown', pointerEvent(pointerTarget, 11, 'touch', 10, 10));
 		const blurAfterTouchUp = onlyBlurListener(blurListeners);
-		await invoke(button, 'onPointerMove', pointerEvent(pointerTarget, 11, 'touch', 50, 10));
-		await invoke(button, 'onPointerUp', pointerEvent(pointerTarget, 11, 'touch', 50, 10));
-		await invoke(button, 'onLostPointerCapture', pointerEvent(pointerTarget, 11, 'touch', 50, 10));
+		for (const value of ['onPointerMove', 'onPointerUp', 'onLostPointerCapture'] as const) {
+			await invoke(button, value, pointerEvent(pointerTarget, 11, 'touch', 50, 10));
+		}
 		await invokeListener(blurAfterTouchUp);
 		assert.deepEqual(ends, [40]);
 		assert.equal(cancellations, 0);
 
 		await invoke(button, 'onPointerDown', pointerEvent(pointerTarget, 22, 'pen', 20, 20));
 		const blurAfterPenCancel = onlyBlurListener(blurListeners);
-		await invoke(button, 'onPointerMove', pointerEvent(pointerTarget, 22, 'pen', 20, 0));
-		await invoke(button, 'onPointerCancel', pointerEvent(pointerTarget, 22, 'pen', 20, 0));
-		await invoke(button, 'onLostPointerCapture', pointerEvent(pointerTarget, 22, 'pen', 20, 0));
+		for (const value of ['onPointerMove', 'onPointerCancel', 'onLostPointerCapture'] as const) {
+			await invoke(button, value, pointerEvent(pointerTarget, 22, 'pen', 20, 0));
+		}
 		await invokeListener(blurAfterPenCancel);
 		assert.deepEqual(ends, [40]);
 		assert.equal(cancellations, 1);
@@ -116,8 +116,9 @@ test('knob pointer gestures settle once across capture loss, cancellation, blur,
 		const activeBlur = onlyBlurListener(blurListeners);
 		await invoke(button, 'onPointerMove', pointerEvent(pointerTarget, 44, 'touch', 40, 15));
 		await invokeListener(activeBlur);
-		await invoke(button, 'onPointerUp', pointerEvent(pointerTarget, 44, 'touch', 40, 15));
-		await invoke(button, 'onLostPointerCapture', pointerEvent(pointerTarget, 44, 'touch', 40, 15));
+		for (const value of ['onPointerUp', 'onLostPointerCapture'] as const) {
+			await invoke(button, value, pointerEvent(pointerTarget, 44, 'touch', 40, 15));
+		}
 		assert.deepEqual(ends, [40, 25]);
 		assert.equal(cancellations, 2);
 
@@ -184,9 +185,13 @@ for (const heldButtons of [2, 4]) {
 			assert.deepEqual(ends, [24, 24]);
 			assert.deepEqual(releases, [1, 2]);
 			assert.equal(cancellations, 0, 'expected capture loss cannot cancel completed primary input');
-			await invoke(button, 'onPointerDown', pointerEvent(target, 4, 'touch', 0, 0));
-			await invoke(button, 'onPointerMove', pointerEvent(target, 4, 'touch', 24, 0));
-			await invoke(button, 'onPointerUp', pointerEvent(target, 4, 'touch', 24, 0));
+			for (const [value, value2] of [
+				['onPointerDown', 0],
+				['onPointerMove', 24],
+				['onPointerUp', 24],
+			] as const) {
+				await invoke(button, value, pointerEvent(target, 4, 'touch', value2, 0));
+			}
 			assert.deepEqual(ends, [24, 24, 24], 'later ordinary touch input is still admitted');
 		} finally {
 			await act(async () => root.unmount());

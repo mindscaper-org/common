@@ -29,8 +29,9 @@ for (const row of MIXED_SESSION_CASES) test(`mixed ${row.action} preserves indep
 		assert.equal(clip.sourceDurationFrames, clip.durationFrames);
 		assert.equal(clip.fadeInFrames, clip.sourceStartFrame === I ? 4800 : 96);
 		assert.equal(clip.fadeOutFrames, clip.sourceStartFrame + clip.sourceDurationFrames === I + D ? 9600 : 96);
-		assert.equal(clip.reversed, row.action === 'reverse-invert' && clip.sourceStartFrame === I + s);
-		assert.equal(clip.inverted, row.action === 'reverse-invert' && clip.sourceStartFrame === I + s);
+		for (const property of ['reversed', 'inverted'] as const) {
+			assert.equal(clip[property], row.action === 'reverse-invert' && clip.sourceStartFrame === I + s);
+		}
 		assert.ok(clip.envelope.length >= 2);
 		for (const point of clip.envelope) {
 			const frame: number = clip.sourceStartFrame - I + point.frame;

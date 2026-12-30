@@ -119,8 +119,9 @@ test('the queue table refuses a row that violates the queue contract', () => {
 		taskKind: 'image-sequence-export',
 		recoveryClass: 'verified-frame-checkpoint',
 	}));
-	assert.doesNotThrow(() => insertJob(database, { jobId: uniqueJobId(), planVersion: 8 }));
-	assert.doesNotThrow(() => insertJob(database, { jobId: uniqueJobId(), planVersion: 9 }));
+	for (const input of [8, 9] as const) {
+		assert.doesNotThrow(() => insertJob(database, { jobId: uniqueJobId(), planVersion: input }));
+	}
 	assert.doesNotThrow(() => insertJob(database, {
 		jobId: uniqueJobId(), planVersion: 6, state: 'blocked',
 		lastFailureCode: 'unsupported-plan-version',

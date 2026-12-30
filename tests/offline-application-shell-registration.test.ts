@@ -160,8 +160,9 @@ test('registration observes readiness when an existing editor node changes only 
 	context.after(() => dom.window.close());
 	const documentDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'document');
 	const observerDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'MutationObserver');
-	Object.defineProperty(globalThis, 'document', { configurable: true, value: dom.window.document });
-	Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: dom.window.MutationObserver });
+	for (const value2 of ['document', 'MutationObserver'] as const) {
+		Object.defineProperty(globalThis, value2, { configurable: true, value: dom.window[value2] });
+	}
 	context.after(() => {
 		for (const [key, descriptor] of [['document', documentDescriptor], ['MutationObserver', observerDescriptor]] as const) {
 			restoreTestProperty(globalThis, key, descriptor);

@@ -244,18 +244,17 @@ export function createDirectPcmExportFixture(
 				signal: AbortSignal;
 			}> & Readonly<Record<string, unknown>>) {
 				renderRequests.push(range);
-				calls.push('render:chunk:1');
-				await range.onChunk(
-					createFixtureArray(inputChannelCount, (channel) => Float32Array.of(0.1 + channel / 100)),
-					{ sampleRate: 48_000 },
-				);
-				throwIfAborted(range.signal);
-				calls.push('render:chunk:2');
-				await range.onChunk(
-					createFixtureArray(inputChannelCount, (channel) => Float32Array.of(0.3 + channel / 100)),
-					{ sampleRate: 48_000 },
-				);
-				throwIfAborted(range.signal);
+				for (const [input, input2] of [
+					['render:chunk:1', 0.1],
+					['render:chunk:2', 0.3],
+				] as const) {
+					calls.push(input);
+					await range.onChunk(
+						createFixtureArray(inputChannelCount, (channel) => Float32Array.of(input2 + channel / 100)),
+						{ sampleRate: 48_000 },
+					);
+					throwIfAborted(range.signal);
+				}
 				calls.push('render:done');
 				return { sampleRate: 48_000 };
 			},

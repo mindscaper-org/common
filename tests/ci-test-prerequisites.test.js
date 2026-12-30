@@ -31,9 +31,13 @@ function fixture(context) {
 
 test('selected dependency closures require interchange readers only on their actual consuming selection', context => {
 	const root = fixture(context);
-	assert.equal(interchangeRequiredForTests(root, [join(root, 'tests/browser/ordinary.spec.js')]), false);
-	assert.equal(interchangeRequiredForTests(root, [join(root, 'tests/browser/reader.spec.js')]), true);
-	assert.equal(interchangeRequiredForTests(root, [join(root, 'tests/audio-editor-dawproject-reference-conformance.test.ts')]), true);
+	for (const [input, expected] of [
+		['tests/browser/ordinary.spec.js', false],
+		['tests/browser/reader.spec.js', true],
+		['tests/audio-editor-dawproject-reference-conformance.test.ts', true],
+	]) {
+		assert.equal(interchangeRequiredForTests(root, [join(root, input)]), expected);
+	}
 	assert.equal(interchangeRequiredForTests(root, []), false);
 });
 

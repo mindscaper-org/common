@@ -82,10 +82,10 @@ test('Shift cursor uses live playhead direction when no range exists', () => {
 
 test('selection pointer cursor is reversible and only changes its own data attribute', () => {
 	const root = { dataset: { other: 'keep' } } as unknown as HTMLElement;
-	setTimelineSelectionPointerCursor(root, 'start');
-	assert.equal(root.dataset.selectionPointerEdge, 'start');
-	setTimelineSelectionPointerCursor(root, 'end');
-	assert.equal(root.dataset.selectionPointerEdge, 'end');
+	for (const value of ['start', 'end'] as const) {
+		setTimelineSelectionPointerCursor(root, value);
+		assert.equal(root.dataset.selectionPointerEdge, value);
+	}
 	setTimelineSelectionPointerCursor(root, null);
 	assert.equal(root.dataset.selectionPointerEdge, undefined);
 	assert.equal(root.dataset.other, 'keep');

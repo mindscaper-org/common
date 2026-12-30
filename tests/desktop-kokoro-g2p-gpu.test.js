@@ -28,8 +28,9 @@ for (const [targetId, platform, arch, payloadTargetId] of [
 });
 
 test('Kokoro GPU build refuses foreign target runners and source recipe drift', async () => {
-	assert.throws(() => desktopKokoroG2pGpuBuildPlan({ targetId: 'linux-arm64', platform: 'linux', arch: 'x64' }), /matching/iu);
-	assert.throws(() => desktopKokoroG2pGpuBuildPlan({ targetId: 'win-x64', platform: 'linux', arch: 'x64' }), /matching/iu);
+	for (const input of ['linux-arm64', 'win-x64']) {
+		assert.throws(() => desktopKokoroG2pGpuBuildPlan({ targetId: input, platform: 'linux', arch: 'x64' }), /matching/iu);
+	}
 	assert.throws(() => validateKokoroG2pGpuRecipe({ ...recipe, executionProviders: ['cpu'] }), /GPU|provider|recipe/iu);
 	const replaced = structuredClone(recipe);
 	delete replaced.recipeFiles['native/assistance-kokoro-g2p-gpu/ort-gemm.cc'];

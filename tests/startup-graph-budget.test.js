@@ -346,16 +346,13 @@ test('approved graph ceilings remain hard limits', () => {
 		rawBytes: 255_350,
 		brotliBytes: 70_250,
 	});
-	assert.deepEqual(STARTUP_GRAPH_BUDGETS.soundscaper, {
-		requests: 100,
-		rawBytes: 10_000_000,
-		brotliBytes: 2_500_000,
-	});
-	assert.deepEqual(STARTUP_GRAPH_BUDGETS.framescaper, {
-		requests: 100,
-		rawBytes: 10_000_000,
-		brotliBytes: 2_500_000,
-	});
+	for (const property of ['soundscaper', 'framescaper']) {
+		assert.deepEqual(STARTUP_GRAPH_BUDGETS[property], {
+			requests: 100,
+			rawBytes: 10_000_000,
+			brotliBytes: 2_500_000,
+		});
+	}
 });
 
 test('the ceilings are read from the maintained budget configuration with their reasons', () => {

@@ -18,8 +18,12 @@ test('recursive snapshots copy binary values and preserve their container kind',
 	const snapshot = authority.snapshotValue({ nested: [bytes] });
 	bytes[0] = 9;
 
-	assert.equal(authority.sameSnapshot(snapshot, authority.snapshotValue({ nested: [Uint8Array.of(1, 2, 3)] })), true);
-	assert.equal(authority.sameSnapshot(snapshot, authority.snapshotValue({ nested: [Uint8Array.of(1, 2, 4)] })), false);
+	for (const [input, expected] of [
+		[3, true],
+		[4, false],
+	] as const) {
+		assert.equal(authority.sameSnapshot(snapshot, authority.snapshotValue({ nested: [Uint8Array.of(1, 2, input)] })), expected);
+	}
 	assert.equal(authority.sameSnapshot(
 		authority.snapshotValue(Uint8Array.of(1, 2)),
 		authority.snapshotValue(Uint8Array.of(1, 2).buffer),

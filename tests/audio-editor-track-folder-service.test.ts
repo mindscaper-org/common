@@ -158,8 +158,9 @@ test('the document snapshot exposes per-sequence rows with structural state', ()
 
 test('the snapshot never traverses obsolete, Framescaper, future, folder-free, or hostile documents', () => {
 	assert.deepEqual(createDocumentTrackFolderSnapshot(null).sequences, []);
-	assert.deepEqual(createDocumentTrackFolderSnapshot({ schemaVersion: 12 }).sequences, []);
-	assert.deepEqual(createDocumentTrackFolderSnapshot({ schemaVersion: 19 }).sequences, []);
+	for (const input of [12, 19] as const) {
+		assert.deepEqual(createDocumentTrackFolderSnapshot({ schemaVersion: input }).sequences, []);
+	}
 	assert.deepEqual(createDocumentTrackFolderSnapshot({
 		schemaVersion: 19,
 		get trackFolders(): never { throw new Error('trackFolders was traversed'); },

@@ -206,12 +206,14 @@ test('pointer cancellation discards its draft and a later release creates one hi
 			button: 0, pointerId: 2, clientX: 12, clientY: 90,
 			preventDefault() {}, stopPropagation() {},
 		}));
-		await act(async () => reactProps(svg).onPointerMove?.({
-			pointerId: 2, clientX: 34, clientY: 65, preventDefault() {}, stopPropagation() {},
-		}));
-		await act(async () => reactProps(svg).onPointerMove?.({
-			pointerId: 2, clientX: 36, clientY: 60, preventDefault() {}, stopPropagation() {},
-		}));
+		for (const [input, input2] of [
+			[34, 65],
+			[36, 60],
+		] as const) {
+			await act(async () => reactProps(svg).onPointerMove?.({
+				pointerId: 2, clientX: input, clientY: input2, preventDefault() {}, stopPropagation() {},
+			}));
+		}
 		assert.equal(commands.length, 0);
 		await act(async () => reactProps(svg).onPointerUp?.({
 			pointerId: 2, preventDefault() {}, stopPropagation() {},

@@ -43,9 +43,9 @@ void test('a child acquires its canvas root after host attachment and retains th
 		assert.equal(frames.size, 1, 'initial attachment owns one retry without needing another prop publication');
 		await act(async () => { const [frame, callback] = [...frames.entries()][0]; frames.delete(frame); callback(0); });
 		assert.deepEqual(draws, [0], 'the attached parent paints the cached row on the first frame');
-		await act(async () => root.render(<Harness value={1} />));
-		await act(async () => root.render(<Harness value={2} />));
-		await act(async () => root.render(<Harness value={3} />));
+		for (const input of [1, 2, 3] as const) {
+			await act(async () => root.render(<Harness value={input} />));
+		}
 		assert.equal(observedRoots.length, 1, 'only the retained root is observed across child commits');
 		assert.equal(observedRoots[0], dom.container.firstChild);
 		assert.equal(frames.size, 1);

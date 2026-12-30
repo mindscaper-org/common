@@ -182,8 +182,9 @@ test('renderer retirement retries only shell opens that the retiring document ha
 	queue.enqueue('waiting.sscape');
 	await queue.dispatch();
 	assert.equal(queue.claimOffer('retired:admitted.sscape', currentOwner), false);
-	assert.equal(queue.claimOffer('retired:admitted.sscape', retiredOwner), true);
-	assert.equal(queue.claimOffer('retired:admitted.sscape', retiredOwner), false);
+	for (const expected of [true, false]) {
+		assert.equal(queue.claimOffer('retired:admitted.sscape', retiredOwner), expected);
+	}
 	queue.enqueue('new.sscape');
 	assert.equal(queue.requeueOffers(retiredOwner), true);
 	assert.equal(queue.claimOffer('retired:waiting.sscape', retiredOwner), false);

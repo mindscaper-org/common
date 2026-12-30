@@ -96,8 +96,9 @@ test('changed render geometry and missing quanta fault rather than shift audio',
 test('fresh generation memory cannot be changed by retired schedulers', () => {
 	const old = setup();
 	const replacement = setup();
-	old.collector.process([[new Float32Array(128).fill(9)]], old.output, 0);
-	old.collector.process([[new Float32Array(128).fill(9)]], old.output, 128);
+	for (const value of [0, 128] as const) {
+		old.collector.process([[new Float32Array(128).fill(9)]], old.output, value);
+	}
 	stopParallelStackBuffers(old.shared);
 	old.workers[0].runReady();
 	assert.ok(new Float32Array(replacement.shared.pcm).every((sample) => sample === 0));

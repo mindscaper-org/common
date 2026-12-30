@@ -47,14 +47,14 @@ test('Milestone 5 reports a machine package audit without qualification state', 
 	assert.equal(audit.licensing.nativeFormatPolicies.length, 43);
 	assert.equal(Object.hasOwn(audit.licensing, 'disabledGates'), false);
 	assert.equal(Object.hasOwn(audit.licensing, 'blockedPolicyRows'), false);
-	assert.equal(Object.hasOwn(audit, 'evidenceAuthenticated'), false);
-	assert.equal(Object.hasOwn(audit, 'evidenceSha256'), false);
-	assert.equal(Object.hasOwn(audit, 'evidence'), false);
+	for (const input of ['evidenceAuthenticated', 'evidenceSha256', 'evidence']) {
+		assert.equal(Object.hasOwn(audit, input), false);
+	}
 	assert.ok(Array.isArray(audit.checks.sources));
 	assert.ok(Array.isArray(audit.checks.payloads));
-	assert.equal(Object.hasOwn(audit, 'qualification'), false);
-	assert.equal(Object.hasOwn(audit, 'milestoneReleaseReady'), false);
-	assert.equal(Object.hasOwn(audit, 'packageCellReady'), false);
+	for (const input of ['qualification', 'milestoneReleaseReady', 'packageCellReady']) {
+		assert.equal(Object.hasOwn(audit, input), false);
+	}
 	assert.ok(audit.failures.some(({ id }) => id === 'input-verification:missing'));
 });
 

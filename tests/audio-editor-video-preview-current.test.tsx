@@ -260,8 +260,9 @@ test('mounted project replacement cancels the coordinator before its resource Se
 		await fixture.replaceProject({ ...project, revision: 2 });
 		assert.equal(fixture.coordinatorSignal().aborted, true);
 		assert.equal(fixture.combinedSignal().reason, fixture.coordinatorSignal().reason, `Cancellation order: ${fixture.events.join(', ')}`);
-		assert.ok(fixture.events.indexOf('coordinator-abort') < fixture.events.indexOf('session-abort'));
-		assert.ok(fixture.events.indexOf('combined-abort') < fixture.events.indexOf('session-abort'));
+		for (const input of ['coordinator-abort', 'combined-abort'] as const) {
+			assert.ok(fixture.events.indexOf(input) < fixture.events.indexOf('session-abort'));
+		}
 		assert.equal(fixture.factories(), 1); assert.equal(fixture.completedFrames(), 0);
 		fixture.frameHeld.resolve(); await act(async () => { await settle(); });
 		assert.ok(fixture.events.includes('frame-joined')); assert.equal(fixture.factories(), 1);

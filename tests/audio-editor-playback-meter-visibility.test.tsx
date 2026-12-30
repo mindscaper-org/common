@@ -64,10 +64,10 @@ test('mounted mixer meter visibility drives engine demand without changing the t
 		const observer = FakeObserver.latest!;
 		assert.equal(observer.elements.size, 1, 'only the first existing stereo bar is observed');
 		const bar = observer.elements.values().next().value!;
-		observer.notify(bar, true);
-		assert.equal(readPlaybackMeterDemand(engine, null)?.has(key), true);
-		observer.notify(bar, false);
-		assert.equal(readPlaybackMeterDemand(engine, null)?.has(key), false);
+		for (const value of [true, false] as const) {
+			observer.notify(bar, value);
+			assert.equal(readPlaybackMeterDemand(engine, null)?.has(key), value);
+		}
 		observer.notify(bar, true);
 	} finally {
 		await act(async () => root.unmount());

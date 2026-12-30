@@ -11,14 +11,15 @@ import {
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('strict bundled Ogg Opus parser derives the 48 kHz presentation geometry', () => {
-	assert.deepEqual(parseBundledOpusStream(opusStream({ channels: 1, frameCount: 648 })), {
-		sampleRate: 48_000, channelCount: 1, frameCount: 648, preSkip: 312,
-		audioPacketCount: 1,
-	});
-	assert.deepEqual(parseBundledOpusStream(opusStream({ channels: 2, frameCount: 1_608 })), {
-		sampleRate: 48_000, channelCount: 2, frameCount: 1_608, preSkip: 312,
-		audioPacketCount: 2,
-	});
+	for (const [input, input2] of [
+		[1, 648],
+		[2, 1_608],
+	] as const) {
+		assert.deepEqual(parseBundledOpusStream(opusStream({ channels: input, frameCount: input2 })), {
+			sampleRate: 48_000, channelCount: input, frameCount: input2, preSkip: 312,
+			audioPacketCount: input,
+		});
+	}
 });
 
 test('strict bundled Ogg Opus parser makes malformed framing and metadata terminal', () => {

@@ -64,10 +64,10 @@ test('every inventoried Advanced primitive stages one closed valid workflow reci
 		assert.equal(result.outcome, 'prepared', operation);
 		if (result.outcome !== 'prepared') continue;
 		assert.deepEqual(result.workflow.stageIds, [`run-${operation}`], operation);
-		assert.deepEqual(result.workflow.inputs.map(({ slotId }) => slotId),
-			fixture.inputs, operation);
-		assert.deepEqual(result.workflow.outputs.map(({ slotId }) => slotId),
-			fixture.outputs, operation);
+		for (const property of ['inputs', 'outputs'] as const) {
+			assert.deepEqual(result.workflow[property].map(({ slotId }) => slotId),
+				fixture[property], operation);
+		}
 		assert.deepEqual(events, [
 			...fixture.inputs.map((role) => `input:${role}`),
 			...fixture.outputs.map((role) => `output:${role}`),

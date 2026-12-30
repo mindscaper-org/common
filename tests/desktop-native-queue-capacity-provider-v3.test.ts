@@ -37,7 +37,7 @@ import { FRAMESCAPER_NATIVE_MEDIA_PROJECT_RUNTIME_PROFILE } from
 import { createFramescaperProjectNativeMedia } from
 	'../src/framescaper/editor-project-native-media.ts';
 import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 
 const GIB = 1024 ** 3;
 const ROOT_GRANT_ID = 'f'.repeat(32);
@@ -279,6 +279,5 @@ function scratchReservation(
 }
 
 function deferred(): Readonly<{ promise: Promise<void>; resolve: () => void }> {
-	const { promise, resolve } = createTestDeferred<void>();
-	return { promise, resolve };
+	return deferredSignal();
 }

@@ -40,14 +40,15 @@ test('video delivery composes the maintained audio and video rendered fallbacks'
 	assert.equal(Object.isFrozen(delivery.requiredVideoSourceIds), true);
 	assert.deepEqual(canonical, before, 'the canonical project must remain unchanged');
 
-	assert.deepEqual(delivery.project.tracks.map(({ id }) => id), [
-		PROJECT_FEATURE_AUDIO_RENDERED_FALLBACK_IDS.track,
-		PROJECT_FEATURE_VIDEO_RENDERED_FALLBACK_IDS.track,
-	]);
-	assert.deepEqual(delivery.project.clips.map(({ id }) => id), [
-		PROJECT_FEATURE_AUDIO_RENDERED_FALLBACK_IDS.clip,
-		PROJECT_FEATURE_VIDEO_RENDERED_FALLBACK_IDS.clip,
-	]);
+	for (const [property, expected] of [
+		['tracks', 'track'],
+		['clips', 'clip'],
+	] as const) {
+		assert.deepEqual(delivery.project[property].map(({ id }) => id), [
+			PROJECT_FEATURE_AUDIO_RENDERED_FALLBACK_IDS[expected],
+			PROJECT_FEATURE_VIDEO_RENDERED_FALLBACK_IDS[expected],
+		]);
+	}
 	assert.deepEqual(delivery.project.clips.map(({ sourceId }) => sourceId), [
 		'fallback-audio',
 		'fallback-video',

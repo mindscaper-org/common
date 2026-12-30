@@ -11,7 +11,7 @@ import {
 	type ProjectBinLinkedVideoRelinkDependencies,
 	type ProjectBinLinkedVideoRelinkLocator,
 } from '../../src/common/editor/controller/import/project-bin-linked-video-relink-service.ts';
-import { deferred as createTestDeferred } from './async-test-control.ts';
+import { deferredResolution } from './async-test-control.ts';
 
 export const OLD_LOCATOR = Object.freeze({
 	locatorId: 'locator_relink_original_0001',
@@ -215,6 +215,5 @@ export function changedVideoFile() {
 }
 
 export function deferred<Value>() {
-	const { promise, resolve } = createTestDeferred<Value>();
-	return { promise, resolve };
+	return deferredResolution<Value>();
 }

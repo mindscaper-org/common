@@ -9,8 +9,9 @@ import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 void test('pointer frames retain outside drags, flush the final movement and discard cancelled ownership', async context => {
 	const dom = installReactTestDom();
 	const outside = new EventTarget();
-	context.mock.method(window, 'addEventListener', outside.addEventListener.bind(outside));
-	context.mock.method(window, 'removeEventListener', outside.removeEventListener.bind(outside));
+	for (const value of ['addEventListener', 'removeEventListener'] as const) {
+		context.mock.method(window, value, outside[value].bind(outside));
+	}
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
 	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;

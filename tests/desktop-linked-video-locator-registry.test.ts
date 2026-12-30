@@ -105,8 +105,9 @@ test('registration, release and scoped cleanup keep the published metadata when 
 	assert.equal(await first.release(released.locatorId, exactRelease), false);
 	await first.dispose();
 
-	assert.equal(await reopened.reconcileStartup([], { owner, kind: 'video' }), 1);
-	assert.equal(await reopened.reconcileStartup([], { owner, kind: 'video' }), 0);
+	for (const expected of [1, 0] as const) {
+		assert.equal(await reopened.reconcileStartup([], { owner, kind: 'video' }), expected);
+	}
 	await assert.rejects(reopened.load(orphan.locatorId, {
 		owner, expectedRevision: orphan.locatorRevision,
 	}), { name: 'InvalidStateError' });

@@ -424,13 +424,21 @@ test('Soundscaper omits the Framescaper keyed-video preload and encoder service 
 	assert.ok(registration.includes('createAssistanceKeyedVideoService'));
 	const stagedPreload = soundscaperPreloadSource(preload);
 	const stagedRegistration = soundscaperAssistanceRegistrationSource(registration);
-	assert.equal(stagedPreload.includes('assistance-keyed-video-preload.js'), false);
-	assert.equal(stagedPreload.includes('createAssistanceKeyedVideoPreloadBridge'), false);
-	assert.equal(stagedPreload.includes('videoKeying:'), false);
-	assert.equal(stagedRegistration.includes('assistance-keyed-video-service.js'), false);
-	assert.equal(stagedRegistration.includes('createAssistanceKeyedVideoService'), false);
-	assert.equal(stagedRegistration.includes('createKeyedVideo:'), false);
-	assert.equal(stagedRegistration.includes('createAssistanceNativeKeyedVideoEncoder'), false);
+	for (const input of [
+		'assistance-keyed-video-preload.js',
+		'createAssistanceKeyedVideoPreloadBridge',
+		'videoKeying:',
+	]) {
+		assert.equal(stagedPreload.includes(input), false);
+	}
+	for (const input of [
+		'assistance-keyed-video-service.js',
+		'createAssistanceKeyedVideoService',
+		'createKeyedVideo:',
+		'createAssistanceNativeKeyedVideoEncoder',
+	]) {
+		assert.equal(stagedRegistration.includes(input), false);
+	}
 	assert.ok(stagedPreload.includes('localAssistance: Object.freeze({ models:'));
 	assert.ok(stagedRegistration.includes('registerAssistanceOperationIpc'));
 });

@@ -94,8 +94,9 @@ test('declared unavailable first-party video effects are bypassed only in a boun
 	const projected = result.project as ReturnType<typeof project>;
 	assert.equal(projected.clips[0]?.videoEffects[0]?.enabled, false);
 	assert.deepEqual(projected.clips[0]?.videoEffects[0]?.params, {});
-	assert.strictEqual(projected.clips[0]?.videoEffects[1], input.clips[0]?.videoEffects[1]);
-	assert.strictEqual(projected.clips[0]?.videoEffects[2], input.clips[0]?.videoEffects[2]);
+	for (const input2 of [1, 2] as const) {
+		assert.strictEqual(projected.clips[0]?.videoEffects[input2], input.clips[0]?.videoEffects[input2]);
+	}
 	assert.strictEqual(projected.clips[1], input.clips[1]);
 	assert.notStrictEqual(projected.projectBin, input.projectBin);
 	assert.equal(projected.projectBin.clips[0]?.videoEffects[0]?.enabled, false);

@@ -55,17 +55,17 @@ test('Mix & Render exposes option help as accessible hover and focus tooltips an
 		assertDialogButton(mounted.dom.container, 'Cancel', 'secondary');
 		assertDialogButton(mounted.dom.container, 'Mix & Render', 'primary');
 
-		await setOptionTooltipPointer(mounted.dom.container, 'mix-down', true);
-		assertVisibleTooltip('mix-down', options[0].description);
-		await setOptionTooltipFocus(mounted.dom.container, 'mix-down', true);
-		await setOptionTooltipPointer(mounted.dom.container, 'mix-down', false);
-		assertVisibleTooltip('mix-down', options[0].description);
-		await setOptionTooltipFocus(mounted.dom.container, 'mix-down', false);
+		for (const value of [true, false] as const) {
+			await setOptionTooltipPointer(mounted.dom.container, 'mix-down', value);
+			assertVisibleTooltip('mix-down', options[0].description);
+			await setOptionTooltipFocus(mounted.dom.container, 'mix-down', value);
+		}
 		assert.equal(optionTooltip('mix-down'), null);
 
 		await setOptionTooltipPointer(mounted.dom.container, 'render-effects', true);
-		await setOptionTooltipFocus(mounted.dom.container, 'render-effects', true);
-		await setOptionTooltipFocus(mounted.dom.container, 'render-effects', false);
+		for (const value of [true, false] as const) {
+			await setOptionTooltipFocus(mounted.dom.container, 'render-effects', value);
+		}
 		assertVisibleTooltip('render-effects', options[1].description);
 		await setOptionTooltipPointer(mounted.dom.container, 'render-effects', false);
 		assert.equal(optionTooltip('render-effects'), null);
@@ -109,8 +109,9 @@ test('Mix & Render disables an empty operation, submits every boolean once, and 
 		}]);
 		assert.equal(closes, 0);
 		assert.equal(reactProps(buttonWithText(mounted.dom.container, 'Mix & Render')).disabled, true);
-		assertClass(buttonWithText(mounted.dom.container, 'Cancel'), 'button--disabled');
-		assertClass(buttonWithText(mounted.dom.container, 'Mix & Render'), 'button--disabled');
+		for (const input of ['Cancel', 'Mix & Render'] as const) {
+			assertClass(buttonWithText(mounted.dom.container, input), 'button--disabled');
+		}
 
 		await act(async () => {
 			completion.resolve();
@@ -162,9 +163,9 @@ test('Mix & Render cancels without mutation and restores defaults on the next op
 	});
 	try {
 		await chooseDropdown(mounted.dom.container, 'Stereo');
-		await toggle(mounted.dom.container, 'Mix down');
-		await toggle(mounted.dom.container, 'Render effects');
-		await toggle(mounted.dom.container, 'Replace originals');
+		for (const value of ['Mix down', 'Render effects', 'Replace originals'] as const) {
+			await toggle(mounted.dom.container, value);
+		}
 		assert.equal(dropdownSelectedText(mounted.dom.container), 'Stereo');
 		await act(async () => {
 			void reactProps(buttonWithText(mounted.dom.container, 'Cancel')).onClick({});

@@ -37,8 +37,9 @@ test('the public plural command removes selected audio and label tracks atomical
 	assert.equal(controller.getSnapshot().selectedTrackId, retainedId);
 	assert.equal(controller.getSnapshot().history.undoEntries.length, undoCount + 1);
 	controller.actions.edit.undo();
-	assert.deepEqual(projectRuntime.projectForCommandConsumers(controller.project).tracks, before.tracks);
-	assert.deepEqual(projectRuntime.projectForCommandConsumers(controller.project).clips, before.clips);
+	for (const property of ['tracks', 'clips'] as const) {
+		assert.deepEqual(projectRuntime.projectForCommandConsumers(controller.project)[property], before[property]);
+	}
 	controller.actions.edit.redo();
 	assert.equal(projectRuntime.projectForCommandConsumers(controller.project).tracks.some(track => track.id === audioId || track.id === labelId), false);
 	runtime.actions.track.removeSelected();

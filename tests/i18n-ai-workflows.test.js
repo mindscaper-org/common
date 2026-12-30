@@ -324,12 +324,16 @@ test('keys whose English is code stay untranslated, and an outdated prompt regen
 });
 
 test('the default model is Aya where it speaks the language and the general model elsewhere', () => {
-	assert.equal(defaultModelForLocale('fr'), 'aya-expanse:32b');
-	assert.equal(defaultModelForLocale('zh-CN'), 'aya-expanse:32b');
-	assert.equal(defaultModelForLocale('ar'), 'aya-expanse:32b');
-	assert.equal(defaultModelForLocale('fi'), 'qwen3.8:latest');
-	assert.equal(defaultModelForLocale('gl'), 'qwen3.8:latest');
-	assert.equal(defaultModelForLocale('hy'), 'qwen3.8:latest');
+	for (const [input, expected] of [
+		['fr', 'aya-expanse:32b'],
+		['zh-CN', 'aya-expanse:32b'],
+		['ar', 'aya-expanse:32b'],
+		['fi', 'qwen3.8:latest'],
+		['gl', 'qwen3.8:latest'],
+		['hy', 'qwen3.8:latest'],
+	]) {
+		assert.equal(defaultModelForLocale(input), expected);
+	}
 });
 
 test('the command line parses both commands and refuses contradictory options', () => {

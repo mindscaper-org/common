@@ -282,9 +282,13 @@ test('AUP4 export represents an empty track as project-rate mono', () => {
 	assert.deepEqual(snapshot.sources, []);
 	assert.deepEqual(snapshot.project.sources, []);
 	const [waveTrack] = audacityXmlChildren(createAup4ProjectTree(snapshot.project), 'wavetrack');
-	assert.equal(audacityXmlAttribute(waveTrack, 'rate'), 96_000);
-	assert.equal(audacityXmlAttribute(waveTrack, 'channel'), 0);
-	assert.equal(audacityXmlAttribute(waveTrack, 'linked'), 0);
+	for (const [input, expected] of [
+		['rate', 96_000],
+		['channel', 0],
+		['linked', 0],
+	]) {
+		assert.equal(audacityXmlAttribute(waveTrack, input), expected);
+	}
 });
 
 test('AUP4 export rejects PCM metadata mismatches and out-of-bounds clip ranges', () => {

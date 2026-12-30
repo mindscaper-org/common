@@ -50,10 +50,10 @@ test('F starts at the fade nearest the playhead, cycles the other edge, then ret
 	await mounted((dom, ports, calls) => {
 		const clipElement = dom.one('[data-clip-id]');
 		assert.equal(routeClipHandleKeyboard(key(clipElement as unknown as EventTarget, 'f'), ports), true);
-		assert.equal(dom.container.ownerDocument.activeElement, dom.one('[data-clip-fade-handle="out"]'));
-		routeClipHandleKeyboard(key(dom.container.ownerDocument.activeElement as unknown as EventTarget, 'f'), ports);
-		assert.equal(dom.container.ownerDocument.activeElement, dom.one('[data-clip-fade-handle="in"]'));
-		routeClipHandleKeyboard(key(dom.container.ownerDocument.activeElement as unknown as EventTarget, 'f'), ports);
+		for (const expected of ['[data-clip-fade-handle="out"]', '[data-clip-fade-handle="in"]'] as const) {
+			assert.equal(dom.container.ownerDocument.activeElement, dom.one(expected));
+			routeClipHandleKeyboard(key(dom.container.ownerDocument.activeElement as unknown as EventTarget, 'f'), ports);
+		}
 		assert.equal(dom.container.ownerDocument.activeElement, clipElement);
 		assert.deepEqual(calls, []);
 	});
@@ -62,10 +62,13 @@ test('F starts at the fade nearest the playhead, cycles the other edge, then ret
 test('handle arrows edit their named edge and Delete removes a fade without deleting the clip', async () => {
 	await mounted((dom, ports, calls) => {
 		const target = dom.one('[data-clip-fade-handle="in"]') as unknown as EventTarget;
-		routeClipHandleKeyboard(key(target, 'ArrowRight'), ports);
-		assert.deepEqual(calls.pop(), { id: 'one', changes: { fadeInFrames: 16_800 } });
-		routeClipHandleKeyboard(key(target, 'Delete'), ports);
-		assert.deepEqual(calls.pop(), { id: 'one', changes: { fadeInFrames: 0 } });
+		for (const [input, expected] of [
+			['ArrowRight', 16_800],
+			['Delete', 0],
+		] as const) {
+			routeClipHandleKeyboard(key(target, input), ports);
+			assert.deepEqual(calls.pop(), { id: 'one', changes: { fadeInFrames: expected } });
+		}
 		routeClipHandleKeyboard(key(target, 't'), ports);
 		assert.equal(dom.container.ownerDocument.activeElement, dom.one('.clip-display__handle--trim-left'));
 		routeClipHandleKeyboard(key(dom.container.ownerDocument.activeElement as unknown as EventTarget, 'ArrowRight', { shiftKey: true }), ports);

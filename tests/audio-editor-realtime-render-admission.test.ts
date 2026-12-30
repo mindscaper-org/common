@@ -270,18 +270,14 @@ test('realtime capture validation pins packet sequence and exact completion geom
 		{ type: 'done', frames: 0 },
 		geometry,
 	), /completion geometry/u);
-	assert.throws(() => validateRealtimeCaptureMessage({
-		type: 'capture-error', code: 'REALTIME_CAPTURE_BACKPRESSURE',
-	}, geometry), (error: unknown) => (
-		error instanceof Error
-		&& (error as Error & { code?: string }).code === 'REALTIME_CAPTURE_BACKPRESSURE'
-	));
-	assert.throws(() => validateRealtimeCaptureMessage({
-		type: 'capture-error', code: 'REALTIME_CAPTURE_CLOCK_GAP',
-	}, geometry), (error: unknown) => (
-		error instanceof Error
-		&& (error as Error & { code?: string }).code === 'REALTIME_CAPTURE_CLOCK_GAP'
-	));
+	for (const input of ['REALTIME_CAPTURE_BACKPRESSURE', 'REALTIME_CAPTURE_CLOCK_GAP'] as const) {
+		assert.throws(() => validateRealtimeCaptureMessage({
+			type: 'capture-error', code: input,
+		}, geometry), (error: unknown) => (
+			error instanceof Error
+			&& (error as Error & { code?: string }).code === input
+		));
+	}
 });
 
 function deferred(): Readonly<{ promise: Promise<void>; resolve: () => void }> {

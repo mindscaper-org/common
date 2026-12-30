@@ -86,23 +86,19 @@ test('trimming the end keeps the gain over what the clip still holds', () => {
 	assertRetainedGain(clip, ENVELOPE, DURATION, (local) => local);
 });
 
-test('trimming the start keeps the gain over what the clip still holds', () => {
-	const clip = transform(project(), {
-		timelineStartFrame: 500, durationFrames: 500, sourceStartFrame: 500, sourceDurationFrames: 500,
+for (const [name, input, input2, input3] of [
+	['trimming the start keeps the gain over what the clip still holds', 500, 0.5, 0.8],
+	['trimming both edges carries both interpolated values', 250, 0.35, 0.65],
+] as const) {
+	test(name, () => {
+		const clip = transform(project(), {
+			timelineStartFrame: input, durationFrames: 500, sourceStartFrame: input, sourceDurationFrames: 500,
+		});
+
+		assertEnvelope(clip, [{ frame: 0, value: input2 }, { frame: 500, value: input3 }]);
+		assertRetainedGain(clip, ENVELOPE, DURATION, (local) => local + input);
 	});
-
-	assertEnvelope(clip, [{ frame: 0, value: 0.5 }, { frame: 500, value: 0.8 }]);
-	assertRetainedGain(clip, ENVELOPE, DURATION, (local) => local + 500);
-});
-
-test('trimming both edges carries both interpolated values', () => {
-	const clip = transform(project(), {
-		timelineStartFrame: 250, durationFrames: 500, sourceStartFrame: 250, sourceDurationFrames: 500,
-	});
-
-	assertEnvelope(clip, [{ frame: 0, value: 0.35 }, { frame: 500, value: 0.65 }]);
-	assertRetainedGain(clip, ENVELOPE, DURATION, (local) => local + 250);
-});
+}
 
 test('extending a clip leaves its envelope exactly as it was', () => {
 	const shorter = project(500);

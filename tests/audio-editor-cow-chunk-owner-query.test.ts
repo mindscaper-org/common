@@ -104,10 +104,13 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 		t.after(() => database?.close());
 		const records = new SourceRecordRepository({ memory: getMemoryDatabase(name), database: async () => database });
 		const key = 'requested:0000000000';
-		await records.writeChunk({ key, sourceToken: 'foreign', index: 0, payload: Uint8Array.of(17).buffer });
-		await assert.rejects(records.chunk('requested', 0), /immutable source generation/u);
-		await records.writeChunk({ key, sourceToken: 'requested', index: 1, payload: Uint8Array.of(17).buffer });
-		await assert.rejects(records.chunk('requested', 0), /immutable source generation/u);
+		for (const [input, input2] of [
+			['foreign', 0],
+			['requested', 1],
+		] as const) {
+			await records.writeChunk({ key, sourceToken: input, index: input2, payload: Uint8Array.of(17).buffer });
+			await assert.rejects(records.chunk('requested', 0), /immutable source generation/u);
+		}
 		assert.equal(await records.chunk('requested', 2), null);
 	});
 }

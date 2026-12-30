@@ -215,11 +215,15 @@ function appImageBytes() {
 	bytes.set(Buffer.from('hsqs'), offset);
 	bytes.writeUInt32LE(1, offset + 4);
 	bytes.writeUInt32LE(131_072, offset + 12);
-	bytes.writeUInt16LE(1, offset + 20);
-	bytes.writeUInt16LE(17, offset + 22);
-	bytes.writeUInt16LE(1, offset + 26);
-	bytes.writeUInt16LE(4, offset + 28);
-	bytes.writeUInt16LE(0, offset + 30);
+	for (const [input, value] of [
+		[1, 20],
+		[17, 22],
+		[1, 26],
+		[4, 28],
+		[0, 30],
+	]) {
+		bytes.writeUInt16LE(input, offset + value);
+	}
 	bytes.writeBigUInt64LE(96n, offset + 40);
 	return bytes;
 }

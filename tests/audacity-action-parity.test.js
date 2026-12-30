@@ -292,9 +292,13 @@ test('cloud, installable plugins, OS audio, MIDI tracks, Extra, developer diagno
 test('legacy UI aliases resolve to stable upstream IDs and share one policy record', () => {
 	assert.equal(resolveAudacityActionId('new-project'), 'file-new');
 	for (const id of ['constructor', '__proto__']) { assert.equal(resolveAudacityActionId(id), id); assert.equal(audacityActionDefinition(id), null); }
-	assert.equal(audacityActionDefinition('new-project'), AUDACITY_ACTION_MANIFEST['file-new']);
-	assert.equal(audacityActionDefinition('ripple-delete'), AUDACITY_ACTION_MANIFEST['delete-per-track-ripple']);
-	assert.equal(audacityActionDefinition('effect-plugin-manager'), AUDACITY_ACTION_MANIFEST['plugin-manager']);
+	for (const [input, expected] of [
+		['new-project', 'file-new'],
+		['ripple-delete', 'delete-per-track-ripple'],
+		['effect-plugin-manager', 'plugin-manager'],
+	]) {
+		assert.equal(audacityActionDefinition(input), AUDACITY_ACTION_MANIFEST[expected]);
+	}
 	assert.equal(audacityActionDefinition('midi-track'), AUDACITY_ACTION_MANIFEST['local://midi-track']);
 	assert.equal(audacityActionDefinition('change-tempo'), AUDACITY_ACTION_MANIFEST['effect://builtin/change-tempo']);
 	assert.equal(resolveAudacityActionId('play-at-speed'), 'local://play-at-speed');
@@ -307,7 +311,11 @@ test('legacy UI aliases resolve to stable upstream IDs and share one policy reco
 });
 
 test('Nyquist spectral processors require an editable frequency selection', () => {
-	assert.equal(audacityActionDefinition('nyquist:spectral-delete').enableWhen, 'editable-frequency-selection');
-	assert.equal(audacityActionDefinition('nyquist:spectraleditmulti').enableWhen, 'editable-frequency-selection');
-	assert.equal(audacityActionDefinition('nyquist:lowpass').enableWhen, 'editable-effect-target');
+	for (const [input, expected] of [
+		['nyquist:spectral-delete', 'editable-frequency-selection'],
+		['nyquist:spectraleditmulti', 'editable-frequency-selection'],
+		['nyquist:lowpass', 'editable-effect-target'],
+	]) {
+		assert.equal(audacityActionDefinition(input).enableWhen, expected);
+	}
 });

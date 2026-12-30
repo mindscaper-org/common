@@ -379,14 +379,12 @@ test('mapped vendor functions stay outside the source-derived first-party denomi
 		functions: fixture.entry.functions.filter(({ functionName }) => functionName !== 'vendorWrapper'),
 	};
 	assert.deepEqual(validate(fixture, [withoutVendor]), []);
-	assert.match(validate(fixture, [{
-		...withoutVendor,
-		functions: withoutVendor.functions.filter(({ functionName }) => functionName !== 'owned'),
-	}]).join('\n'), /explicit function/u);
-	assert.match(validate(fixture, [{
-		...withoutVendor,
-		functions: withoutVendor.functions.filter(({ functionName }) => functionName !== 'mixed'),
-	}]).join('\n'), /explicit function/u);
+	for (const input of ['owned', 'mixed']) {
+		assert.match(validate(fixture, [{
+			...withoutVendor,
+			functions: withoutVendor.functions.filter(({ functionName }) => functionName !== input),
+		}]).join('\n'), /explicit function/u);
+	}
 });
 
 test('every observed equivalent script authenticates the same first-party map scope', () => {

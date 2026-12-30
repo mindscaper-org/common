@@ -287,11 +287,15 @@ test('AUP4 conversion preserves source offsets and stretched timing with Audacit
 		['source-rate:0', [{ blockId: 1, start: 0, sampleCount: 1_000 }]],
 	]));
 	const waveClip = audacityXmlChildren(audacityXmlChildren(tree, 'wavetrack')[0], 'waveclip')[0];
-	assert.equal(audacityXmlAttribute(waveClip, 'clipStretchRatio'), 0.6);
-	assert.equal(audacityXmlAttribute(waveClip, 'clipTempo'), 60);
-	assert.equal(audacityXmlAttribute(waveClip, 'rawAudioTempo'), 120);
-	assert.equal(audacityXmlAttribute(waveClip, 'trimLeft'), 0.005);
-	assert.equal(audacityXmlAttribute(waveClip, 'offset'), 0.095);
+	for (const [input, expected] of [
+		['clipStretchRatio', 0.6],
+		['clipTempo', 60],
+		['rawAudioTempo', 120],
+		['trimLeft', 0.005],
+		['offset', 0.095],
+	]) {
+		assert.equal(audacityXmlAttribute(waveClip, input), expected);
+	}
 	const nativeEnvelopeTimes = audacityXmlChildren(audacityXmlChildren(waveClip, 'envelope')[0], 'controlpoint')
 		.map((point) => audacityXmlAttribute(point, 't'));
 	assert.equal(nativeEnvelopeTimes[0], 0.005);
@@ -301,10 +305,14 @@ test('AUP4 conversion preserves source offsets and stretched timing with Audacit
 	const decoded = await decodeAup4ProjectTree(tree, async () => sampleBlock, {
 		idFactory: (prefix) => `${prefix}-${++id}`,
 	});
-	assert.equal(decoded.project.clips[0].sourceStartFrame, 100);
-	assert.equal(decoded.project.clips[0].sourceDurationFrames, 400);
-	assert.equal(decoded.project.clips[0].timelineStartFrame, 4_800);
-	assert.equal(decoded.project.clips[0].durationFrames, 960);
+	for (const [property, expected] of [
+		['sourceStartFrame', 100],
+		['sourceDurationFrames', 400],
+		['timelineStartFrame', 4_800],
+		['durationFrames', 960],
+	]) {
+		assert.equal(decoded.project.clips[0][property], expected);
+	}
 	const decodedEnvelope = decoded.project.clips[0].envelope;
 	assert.equal(decodedEnvelope[0].value, 1);
 	assert.equal(decodedEnvelope.at(-1).value, 0.5);

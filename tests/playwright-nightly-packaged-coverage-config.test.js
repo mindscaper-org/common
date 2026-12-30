@@ -63,14 +63,15 @@ test('packaged coverage has a dedicated deterministic Playwright workload', asyn
 		assert.deepEqual(projects['packaged-coverage-soundscaper-soak'].testMatch, [
 			'audio-editor-soak-debug.spec.js',
 		]);
-		assert.match(
+		for (const input of [
 			'executes the current-host packaged operations and reads process metrics',
-			projects['packaged-coverage-soundscaper-soak'].grep,
-		);
-		assert.match(
 			'recovers a real persistent delivery job in a packaged app with the native helper',
-			projects['packaged-coverage-soundscaper-soak'].grep,
-		);
+		]) {
+			assert.match(
+				input,
+				projects['packaged-coverage-soundscaper-soak'].grep,
+			);
+		}
 		assert.doesNotMatch(
 			'executes every browser operation and samples the live renderer',
 			projects['packaged-coverage-soundscaper-soak'].grep,

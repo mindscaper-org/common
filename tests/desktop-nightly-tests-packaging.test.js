@@ -54,25 +54,29 @@ test('nightly-with-tests packaging is isolated, portable, and keeps its payload 
 	assert.equal(config.linux.executableName, 'soundscaper-nightly-tests');
 	assert.match(config.artifactName, /nightly-with-tests/u);
 	assert.equal(config.fileAssociations, undefined);
-	assert.ok(config.files.includes('desktop/nightly-tests-main.mjs'));
-	assert.ok(config.files.includes('desktop/nightly-tests-manifest.mjs'));
-	assert.ok(config.files.includes('desktop/nightly-tests-progress-window.mjs'));
-	assert.ok(config.files.includes('desktop/nightly-tests-progress.html'));
-	assert.ok(config.files.includes('desktop/nightly-tests-progress-renderer.js'));
-	assert.ok(config.files.includes('desktop/nightly-tests-progress.css'));
-	assert.ok(config.files.includes('scripts/lib/desktop-nightly-tests-runtime.mjs'));
-	assert.ok(config.files.includes('scripts/lib/desktop-nightly-tests-playwright-child.mjs'));
-	assert.ok(config.files.includes('scripts/lib/desktop-nightly-tests-progress-reporter.mjs'));
-	assert.ok(config.files.includes('scripts/lib/pages-site-static-server.mjs'));
-	assert.ok(config.files.includes('scripts/lib/product-web-routing.mjs'));
-	assert.ok(config.files.includes('scripts/lib/desktop-nightly-tests-static-response.mjs'));
-	assert.ok(config.files.includes('scripts/lib/desktop-nightly-tests-product-sites.mjs'));
-	assert.ok(config.files.includes('scripts/lib/desktop-nightly-tests-static-route.mjs'));
-	assert.ok(config.files.includes('scripts/lib/desktop-nightly-tests-metrics.mjs'));
-	assert.ok(config.files.includes('scripts/lib/desktop-nightly-tests-packaged-coverage.mjs'));
-	assert.ok(config.files.includes('scripts/lib/desktop-packaged-product-executable.mjs'));
-	assert.ok(config.files.includes('scripts/collect-m4-production-parity-quality.mjs'));
-	assert.ok(config.files.includes('scripts/collect-m3-longform-editorial-quality.mjs'));
+	for (const input of [
+		'desktop/nightly-tests-main.mjs',
+		'desktop/nightly-tests-manifest.mjs',
+		'desktop/nightly-tests-progress-window.mjs',
+		'desktop/nightly-tests-progress.html',
+		'desktop/nightly-tests-progress-renderer.js',
+		'desktop/nightly-tests-progress.css',
+		'scripts/lib/desktop-nightly-tests-runtime.mjs',
+		'scripts/lib/desktop-nightly-tests-playwright-child.mjs',
+		'scripts/lib/desktop-nightly-tests-progress-reporter.mjs',
+		'scripts/lib/pages-site-static-server.mjs',
+		'scripts/lib/product-web-routing.mjs',
+		'scripts/lib/desktop-nightly-tests-static-response.mjs',
+		'scripts/lib/desktop-nightly-tests-product-sites.mjs',
+		'scripts/lib/desktop-nightly-tests-static-route.mjs',
+		'scripts/lib/desktop-nightly-tests-metrics.mjs',
+		'scripts/lib/desktop-nightly-tests-packaged-coverage.mjs',
+		'scripts/lib/desktop-packaged-product-executable.mjs',
+		'scripts/collect-m4-production-parity-quality.mjs',
+		'scripts/collect-m3-longform-editorial-quality.mjs',
+	]) {
+		assert.ok(config.files.includes(input));
+	}
 	assert.ok(config.files.includes('!node_modules/**/*'));
 	const payload = config.extraResources.find(({ to }) => to === 'nightly-tests');
 	assert.ok(payload);
@@ -85,20 +89,18 @@ test('nightly-with-tests packaging is isolated, portable, and keeps its payload 
 	assert.ok(payload.filter.includes('scripts/lib/**/*'));
 	assert.equal(payload.filter.includes('playwright.config.mjs'), false);
 	assert.equal(payload.filter.includes('node_modules/**/*'), false);
-	assert.deepEqual(
-		config.extraResources.find(({ to }) => to === 'nightly-tests/node_modules'),
-		{
-			from: '.desktop-build/nightly-tests/node_modules',
-			to: 'nightly-tests/node_modules',
-		},
-	);
-	assert.deepEqual(
-		config.extraResources.find(({ to }) => to === 'nightly-tests/products'),
-		{
-			from: 'release/desktop-nightly-products',
-			to: 'nightly-tests/products',
-		},
-	);
+	for (const [input, expected] of [
+		['nightly-tests/node_modules', '.desktop-build/nightly-tests/node_modules'],
+		['nightly-tests/products', 'release/desktop-nightly-products'],
+	]) {
+		assert.deepEqual(
+			config.extraResources.find(({ to }) => to === input),
+			{
+				from: expected,
+				to: input,
+			},
+		);
+	}
 	assert.equal(config.extraResources.some(({ to }) => to === 'renderer' || to === 'runtime'), false);
 });
 
@@ -126,12 +128,16 @@ test('nightly-with-tests enables RunAsNode without weakening the other desktop f
 	assert.equal(calls[0][0], join('/tmp/nightly-tests-package', 'soundscaper-nightly-tests'));
 	const options = calls[0][1];
 	assert.equal(options.strictlyRequireAllFuses, true);
-	assert.equal(options[FuseV1Options.RunAsNode], true);
-	assert.equal(options[FuseV1Options.EnableNodeOptionsEnvironmentVariable], false);
-	assert.equal(options[FuseV1Options.EnableNodeCliInspectArguments], false);
-	assert.equal(options[FuseV1Options.EnableEmbeddedAsarIntegrityValidation], true);
-	assert.equal(options[FuseV1Options.OnlyLoadAppFromAsar], true);
-	assert.equal(options[FuseV1Options.GrantFileProtocolExtraPrivileges], false);
+	for (const [property, expected] of [
+		['RunAsNode', true],
+		['EnableNodeOptionsEnvironmentVariable', false],
+		['EnableNodeCliInspectArguments', false],
+		['EnableEmbeddedAsarIntegrityValidation', true],
+		['OnlyLoadAppFromAsar', true],
+		['GrantFileProtocolExtraPrivileges', false],
+	]) {
+		assert.equal(options[FuseV1Options[property]], expected);
+	}
 });
 
 test('the production package keeps RunAsNode disabled and excludes the nightly payload', async () => {
@@ -186,8 +192,9 @@ test('manual nightly-with-tests target selection preserves all targets and selec
 	]);
 	assert.deepEqual(selectDesktopNightlyTestTargets('windows'), all.slice(0, 2));
 	assert.deepEqual(selectDesktopNightlyTestTargets('win-x64'), all.slice(0, 1));
-	assert.throws(() => selectDesktopNightlyTestTargets(''), /target selection/u);
-	assert.throws(() => selectDesktopNightlyTestTargets('linux'), /target selection/u);
+	for (const input of ['', 'linux']) {
+		assert.throws(() => selectDesktopNightlyTestTargets(input), /target selection/u);
+	}
 });
 
 test('desktop test artifacts validate packaged runtimes without rerunning the shared CI suites', async () => {

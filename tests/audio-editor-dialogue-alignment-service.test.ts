@@ -120,8 +120,9 @@ test('locked, identical and missing dialogue targets are rejected without readin
 	f.project.tracks[0].locked = true;
 	await assert.rejects(service.prepare(options));
 	f.project.tracks[0].locked = false;
-	await assert.rejects(service.prepare({ ...options, referenceClipId: 'replacement' }));
-	await assert.rejects(service.prepare({ ...options, referenceClipId: 'missing' }));
+	for (const input of ['replacement', 'missing'] as const) {
+		await assert.rejects(service.prepare({ ...options, referenceClipId: input }));
+	}
 	assert.deepEqual(f.reads, []);
 });
 

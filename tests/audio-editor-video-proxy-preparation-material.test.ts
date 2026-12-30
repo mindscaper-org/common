@@ -102,8 +102,9 @@ test('fresh preparations own distinct timing publications and byte storage', asy
 	const second = consumePreparedVideoProxyRelationship(secondPrepared);
 
 	assert.notStrictEqual(first.timingPublication, second.timingPublication);
-	assert.notStrictEqual(first.timingPublication.reference, second.timingPublication.reference);
-	assert.notStrictEqual(first.timingPublication.bytes, second.timingPublication.bytes);
+	for (const property of ['reference', 'bytes'] as const) {
+		assert.notStrictEqual(first.timingPublication[property], second.timingPublication[property]);
+	}
 	assert.notStrictEqual(first.timingPublication.bytes.buffer, second.timingPublication.bytes.buffer);
 	assert.deepEqual(first.timingPublication.reference, second.timingPublication.reference);
 	assert.deepEqual(first.timingPublication.bytes, second.timingPublication.bytes);

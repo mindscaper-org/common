@@ -106,8 +106,9 @@ test('a fresh store consents to nothing and can produce no scan target', () => {
 	assert.equal(view.scanningEnabled, false, 'nothing may be scannable before the user says so');
 	assert.deepEqual(view.formats.map((entry) => entry.granted), view.formats.map(() => false));
 	assert.deepEqual([...PLUGIN_FORMATS], [...HELPER_PLUGIN_FORMATS], 're-exported, never a private copy');
-	assert.equal(consentErrorCode(() => consent.scanTargets('vst3')), 'consent-withheld');
-	assert.equal(consentErrorCode(() => consent.scanTargets('clap')), 'consent-withheld');
+	for (const input of ['vst3', 'clap'] as const) {
+		assert.equal(consentErrorCode(() => consent.scanTargets(input)), 'consent-withheld');
+	}
 	assert.equal(consentErrorCode(() => consent.resolveRoot('vst3', 'r0')), 'consent-withheld');
 	assert.equal(picker.calls.length, 0, 'nothing may open a folder dialog at startup');
 });

@@ -33,9 +33,9 @@ test('a translation pick suppresses outside pointer and mouse starts until the i
 		assert.equal(inside.defaultPrevented, false);
 		assert.equal(starts, 1, 'the translation editor retains its own controls');
 		release();
-		target.dispatchEvent(controlEvent('pointerdown', slider));
-		target.dispatchEvent(controlEvent('mousedown', slider));
-		target.dispatchEvent(controlEvent('click', slider));
+		for (const input of ['pointerdown', 'mousedown', 'click'] as const) {
+			target.dispatchEvent(controlEvent(input, slider));
+		}
 		assert.equal(starts, 3, 'ordinary control gestures resume after leaving picking');
 		assert.equal(picks, 1, 'identification listeners are released together');
 	} finally {

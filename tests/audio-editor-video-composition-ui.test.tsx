@@ -42,8 +42,12 @@ test('video composition is capability-gated for writable Framescaper v1 video cl
 	assert.deepEqual(createVideoCompositionApplicationMenuItems({ ...input, capability: false }), []);
 	assert.equal(createVideoCompositionApplicationMenuItems({ ...input, editingBlocked: true })[0]?.disabled, true);
 	assert.equal(createVideoCompositionApplicationMenuItems({ ...input, project: project({ locked: true }) })[0]?.disabled, true);
-	assert.equal(createVideoCompositionApplicationMenuItems({ ...input, project: project({ selection: ['video', 'audio'] }) })[0]?.disabled, false);
-	assert.equal(createVideoCompositionApplicationMenuItems({ ...input, project: project({ selection: ['video', 'other-video'] }) })[0]?.disabled, true);
+	for (const [input2, expected] of [
+		['audio', false],
+		['other-video', true],
+	] as const) {
+		assert.equal(createVideoCompositionApplicationMenuItems({ ...input, project: project({ selection: ['video', input2] }) })[0]?.disabled, expected);
+	}
 	assert.equal(createVideoCompositionApplicationMenuItems({ ...input, selectedClipId: 'audio' })[0]?.disabled, true);
 	assert.equal(createVideoCompositionApplicationMenuItems({
 		...input, project: { ...project(), schemaVersion: 2 },

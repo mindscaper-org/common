@@ -82,16 +82,24 @@ test('only entries whose recorded English is still current are shown, whatever t
 });
 
 test('a translation must keep placeholders, lines and protected tokens, avoid ellipses and carry text', () => {
-	assert.equal(acceptableTranslation('Band {number}', 'Bande {number}'), true);
-	assert.equal(acceptableTranslation('Band {number}', 'Bande {numero}'), false);
-	assert.equal(acceptableTranslation('Open', 'Ouvrir…'), false);
-	assert.equal(acceptableTranslation('Open', ' Ouvrir'), false);
-	assert.equal(acceptableTranslation('Open', 'Ouvrir <docs-ai-token id="0001"/>'), false);
+	for (const [input, input2, expected] of [
+		['Band {number}', 'Bande {number}', true],
+		['Band {number}', 'Bande {numero}', false],
+		['Open', 'Ouvrir…', false],
+		['Open', ' Ouvrir', false],
+		['Open', 'Ouvrir <docs-ai-token id="0001"/>', false],
+	]) {
+		assert.equal(acceptableTranslation(input, input2), expected);
+	}
 	assert.equal(acceptableTranslation('Open', 42), false);
-	assert.equal(acceptableTranslation('OK', 'OK'), true);
-	assert.equal(acceptableTranslation('Open', 'Ouvrir\nmaintenant'), false);
-	assert.equal(acceptableTranslation('; Comment\n(mult *track* 0.5)', '; Commentaire\n(mult *piste* 0.5)'), false);
-	assert.equal(acceptableTranslation('Open Audacity project (.aup3, .aup4)', 'Ouvrir un projet Audacity (aup3, aup4)'), false);
+	for (const [input, input2, expected] of [
+		['OK', 'OK', true],
+		['Open', 'Ouvrir\nmaintenant', false],
+		['; Comment\n(mult *track* 0.5)', '; Commentaire\n(mult *piste* 0.5)', false],
+		['Open Audacity project (.aup3, .aup4)', 'Ouvrir un projet Audacity (aup3, aup4)', false],
+	]) {
+		assert.equal(acceptableTranslation(input, input2), expected);
+	}
 	assert.deepEqual(protectedTokens('Open (.aup3, .aup4) with *track* and *track* at 0.5'), ['.aup3', '.aup4', '*track*']);
 });
 

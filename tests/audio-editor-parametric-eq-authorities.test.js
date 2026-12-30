@@ -21,9 +21,9 @@ test('parametric EQ section grouping preserves contiguous band identity and sour
 
 test('parametric EQ sample-rate authority preserves coercion, bounds, and error wording', () => {
 	assert.equal(normalizeParametricEqSampleRate('48000'), 48_000);
-	assert.equal(normalizeParametricEqSampleRate(8_000), 8_000);
-	assert.equal(normalizeParametricEqSampleRate(768_000), 768_000);
-	assert.equal(normalizeParametricEqSampleRate(44_100.5), 44_100.5);
+	for (const input of [8_000, 768_000, 44_100.5]) {
+		assert.equal(normalizeParametricEqSampleRate(input), input);
+	}
 	for (const value of [Number.NaN, Number.POSITIVE_INFINITY, 7_999, 768_001]) {
 		assert.throws(
 			() => normalizeParametricEqSampleRate(value),

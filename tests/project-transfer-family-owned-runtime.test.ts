@@ -17,12 +17,14 @@ test('archive export dispatches to the project family owner', async () => {
 			framescaper: fakeRuntime('framescaper', calls),
 		},
 	});
-	await runtime.exportProject({ id: 'audio', schemaFamily: 'soundscaper', schemaVersion: 1 }, {}, {
-		maximumBlobBytes: 1024,
-	});
-	await runtime.exportProject({ id: 'video', schemaFamily: 'framescaper', schemaVersion: 1 }, {}, {
-		maximumBlobBytes: 1024,
-	});
+	for (const [input, input2] of [
+		['audio', 'soundscaper'],
+		['video', 'framescaper'],
+	] as const) {
+		await runtime.exportProject({ id: input, schemaFamily: input2, schemaVersion: 1 }, {}, {
+			maximumBlobBytes: 1024,
+		});
+	}
 	assert.deepEqual(calls, ['soundscaper:export', 'framescaper:export']);
 });
 

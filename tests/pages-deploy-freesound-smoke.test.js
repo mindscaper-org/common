@@ -46,10 +46,14 @@ test('the live Freesound smoke reads a populated production search without carry
 	assert.equal(request.redirect, 'error');
 	assert.equal(request.cache, 'no-store');
 	assert.equal(request.credentials, 'omit');
-	assert.equal(request.headers.get('accept'), 'application/json');
-	assert.equal(request.headers.get('accept-encoding'), 'identity');
-	assert.equal(request.headers.get('cache-control'), 'no-cache, no-store');
-	assert.equal(request.headers.get('pragma'), 'no-cache');
+	for (const [input, expected] of [
+		['accept', 'application/json'],
+		['accept-encoding', 'identity'],
+		['cache-control', 'no-cache, no-store'],
+		['pragma', 'no-cache'],
+	]) {
+		assert.equal(request.headers.get(input), expected);
+	}
 	assert.equal(request.headers.get('authorization'), null);
 	assert.equal(request.signal.aborted, false);
 });

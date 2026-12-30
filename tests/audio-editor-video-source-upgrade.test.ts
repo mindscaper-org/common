@@ -448,10 +448,12 @@ test('a source range conforms as an exact change of basis with a one-frame floor
 	});
 	// The last fabricated frame lands on the last real one: it fits, so nothing
 	// is clamped. A range that starts past the end keeps one frame and says so.
-	assert.deepEqual(conformVideoSourceRange(299, 1, rate(30), rate(24), 240), {
-		sourceInFrame: 239, sourceFrameCount: 1, clamped: false,
-	});
-	assert.deepEqual(conformVideoSourceRange(300, 30, rate(30), rate(24), 240), {
-		sourceInFrame: 239, sourceFrameCount: 1, clamped: true,
-	});
+	for (const [input, input2, expected] of [
+		[299, 1, false],
+		[300, 30, true],
+	] as const) {
+		assert.deepEqual(conformVideoSourceRange(input, input2, rate(30), rate(24), 240), {
+			sourceInFrame: 239, sourceFrameCount: 1, clamped: expected,
+		});
+	}
 });

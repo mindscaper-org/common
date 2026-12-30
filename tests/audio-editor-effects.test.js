@@ -300,8 +300,9 @@ test('parametric EQ normalizes the legacy four-band model into the canonical ext
 		'band-4',
 	]);
 	assert.deepEqual(normalizeAudioSelectionEffectParams('eq', legacy.params, legacy.id), normalized.params);
-	assert.equal(normalizeEffect({ ...legacy, type: 'parametric_eq' }).type, 'eq');
-	assert.equal(normalizeEffect({ ...legacy, type: 'parametric-eq' }).type, 'eq');
+	for (const input of ['parametric_eq', 'parametric-eq']) {
+		assert.equal(normalizeEffect({ ...legacy, type: input }).type, 'eq');
+	}
 });
 
 test('parametric EQ accepts zero through twelve uniquely identified bands and validates every control', () => {
@@ -356,9 +357,13 @@ test('selection effect registry includes Auto-Tune, regular streaming effects, c
 	assert.equal(AUDIO_SELECTION_EFFECT_DEFINITIONS.eq.preRollSeconds, 10);
 	assert.equal(audioEffectLabel('eq', 'en'), 'Parametric EQ');
 	assert.equal(audioEffectLabel('eq', GERMAN_COPY), 'Parametrischer EQ');
-	assert.equal(audioSelectionEffectAppliesToAllAudio('audacity-amplify'), true);
-	assert.equal(audioSelectionEffectAppliesToAllAudio('audacity-noise-reduction'), false);
-	assert.equal(audioSelectionEffectAppliesToAllAudio('audacity-auto-duck'), false);
+	for (const [input, expected] of [
+		['audacity-amplify', true],
+		['audacity-noise-reduction', false],
+		['audacity-auto-duck', false],
+	]) {
+		assert.equal(audioSelectionEffectAppliesToAllAudio(input), expected);
+	}
 	assert.equal(audioSelectionEffectLabel('eq', 'en'), audioEffectLabel('eq', 'en'));
 	assert.equal(audioSelectionEffectLabel('reviewed-utility-gain', 'en'), 'Utility Gain (Reviewed)');
 	assert.deepEqual(audioSelectionEffectDefaults('reviewed-utility-gain'), { gain: 1 });
@@ -368,8 +373,9 @@ test('selection effect registry includes Auto-Tune, regular streaming effects, c
 test('rack labels name the standard dynamics and retain saved native labels', () => {
 	assert.equal(audioEffectLabel('compressor', 'en'), 'Compressor');
 	assert.equal(audioEffectLabel('audacity-compressor', 'en'), 'Compressor');
-	assert.equal(audioEffectLabel('compressor', GERMAN_COPY), 'Kompressor');
-	assert.equal(audioEffectLabel('audacity-compressor', GERMAN_COPY), 'Kompressor');
+	for (const input of ['compressor', 'audacity-compressor']) {
+		assert.equal(audioEffectLabel(input, GERMAN_COPY), 'Kompressor');
+	}
 	assert.equal(audioEffectLabel('limiter', 'en'), 'Limiter');
 	assert.equal(audioEffectLabel('audacity-limiter', 'en'), 'Limiter');
 	assert.equal(audioEffectLabel('compressor', { effectNameCompressor: 'Remote dynamics' }), 'Remote dynamics');

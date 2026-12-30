@@ -109,8 +109,9 @@ test('an offline decode becomes exactly one segment', () => {
 test('an unreported language comes back as null rather than blank', () => {
 	// The runtime returns lang: '' for models that identify no language, which
 	// the recognition contract refuses as a language value.
-	assert.equal(sherpaResultToRecognition({ ...MEASURED, lang: '' }, 2.5).language, null);
-	assert.equal(sherpaResultToRecognition({ ...MEASURED, lang: '  ' }, 2.5).language, null);
+	for (const input of ['', '  '] as const) {
+		assert.equal(sherpaResultToRecognition({ ...MEASURED, lang: input }, 2.5).language, null);
+	}
 	assert.equal(sherpaResultToRecognition({ ...MEASURED, lang: 'en' }, 2.5).language, 'en');
 	assert.equal(sherpaResultToRecognition({ text: '', tokens: [], timestamps: [], lang: '' }, 1).language, null);
 });

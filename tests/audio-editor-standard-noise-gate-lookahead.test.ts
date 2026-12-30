@@ -25,8 +25,9 @@ test('gate lookahead defaults to attack duration and declares exact sample-rate-
 	assert.equal(noiseGateLatencyFrames({ lookahead: .01001 }, sampleRate), 81);
 	assert.equal(noiseGateLatencyFrames({ lookahead: .01 }, 96000), 960);
 	assert.equal(noiseGateLatencyFrames({ lookahead: 0 }, sampleRate), 0);
-	assert.throws(() => noiseGateLatencyFrames({ lookahead: -1 }, sampleRate), /lookahead/);
-	assert.throws(() => noiseGateLatencyFrames({ lookahead: 2 }, sampleRate), /lookahead/);
+	for (const input of [-1, 2] as const) {
+		assert.throws(() => noiseGateLatencyFrames({ lookahead: input }, sampleRate), /lookahead/);
+	}
 	assert.throws(() => noiseGateLatencyFrames({}, NaN), /sample rate/);
 });
 

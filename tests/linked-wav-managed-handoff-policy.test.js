@@ -13,8 +13,9 @@ test('linked PCM portability and handoff stay canonical and point-in-time', asyn
 	const handoff = requiredRule(policy.rules, 'current-desktop-linked-pcm-managed-handoff');
 	assert.equal(portable.status, 'implemented');
 	assert.equal(handoff.status, 'implemented');
-	assert.equal(policy.rules.some(({ id }) => id === 'current-linked-wav-portable-archive'), false);
-	assert.equal(policy.rules.some(({ id }) => id === 'current-desktop-linked-wav-managed-handoff'), false);
+	for (const input of ['current-linked-wav-portable-archive', 'current-desktop-linked-wav-managed-handoff']) {
+		assert.equal(policy.rules.some(({ id }) => id === input), false);
+	}
 	for (const path of [
 		'src/common/editor/aiff-pcm-chunk-reader.ts',
 		'src/common/editor/controller/import/internal/linked-media/linked-audio-import-admission.ts',

@@ -40,14 +40,15 @@ export async function createFixture(context) {
 	// synthetic FFmpeg runtime.
 	await mkdir(join(root, 'config'), { recursive: true });
 	await cp(join(ROOT, NATIVE_ADDON_PAYLOAD_MANIFEST_PATH), join(root, NATIVE_ADDON_PAYLOAD_MANIFEST_PATH));
-	await cp(
-		join(ROOT, 'config/soundscaper-professional-native-payload-manifest.json'),
-		join(root, 'config/soundscaper-professional-native-payload-manifest.json'),
-	);
-	await cp(
-		join(ROOT, 'config/milestone-5-native-source-acquisitions.json'),
-		join(root, 'config/milestone-5-native-source-acquisitions.json'),
-	);
+	for (const input of [
+		'config/soundscaper-professional-native-payload-manifest.json',
+		'config/milestone-5-native-source-acquisitions.json',
+	]) {
+		await cp(
+			join(ROOT, input),
+			join(root, input),
+		);
+	}
 	await cp(join(ROOT, 'native/soundscaper-helper-addon'), join(root, 'native/soundscaper-helper-addon'), { recursive: true });
 	const javascript = Buffer.from('fixture ffmpeg JavaScript');
 	const wasm = Buffer.from('fixture ffmpeg WebAssembly');

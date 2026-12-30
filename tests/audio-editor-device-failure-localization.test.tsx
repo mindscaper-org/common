@@ -17,8 +17,9 @@ test('privacy-redacted device names remain empty in the domain and receive trans
 		{ kind: 'audioinput', deviceId: 'named', label: 'Authored $& {number}' },
 	] });
 	await fixture.service.refreshAudioDevices({ probe: false });
-	assert.equal(fixture.state.recordingDevices.find(device => device.deviceId === 'private-input')?.label, '');
-	assert.equal(fixture.state.audioInputDevices.find(device => device.deviceId === 'private-input')?.label, '');
+	for (const property of ['recordingDevices', 'audioInputDevices'] as const) {
+		assert.equal(fixture.state[property].find(device => device.deviceId === 'private-input')?.label, '');
+	}
 	assert.equal(fixture.state.audioOutputDevices[0]?.label, '');
 	const markup = render(<AudioDevicesFlyout controller={uiController} run={(operation: () => unknown) => operation()}
 		snapshot={{ audioDevices: { inputs: fixture.state.audioInputDevices, outputs: fixture.state.audioOutputDevices } }} audioHostRuntime={null}

@@ -45,8 +45,9 @@ for (const audioPanel of [false, true]) for (const mode of ['linked-locked', 'un
 				assert.equal(dom.one('[data-clip-properties-field="length"]').querySelector('input')?.hasAttribute('disabled'), false);
 				assert.equal(dom.one('[data-clip-properties-field="name"]').querySelector('input')?.hasAttribute('disabled'), false);
 			} else {
-				assert.equal(dom.one('[data-clip-field="startFrame"]').querySelector('[role="group"]')?.getAttribute('aria-disabled'), String(blocked));
-				assert.equal(dom.one('[data-clip-field="durationFrame"]').querySelector('[role="group"]')?.getAttribute('aria-disabled'), String(blocked));
+				for (const input of ['[data-clip-field="startFrame"]', '[data-clip-field="durationFrame"]'] as const) {
+					assert.equal(dom.one(input).querySelector('[role="group"]')?.getAttribute('aria-disabled'), String(blocked));
+				}
 				assert.equal(dom.one('[data-clip-field="name"]').querySelector('input')?.hasAttribute('disabled'), false);
 				assert.equal(dom.one('[data-clip-field="sourceInFrame"]').querySelector('[role="group"]')?.getAttribute('aria-disabled'), 'false');
 			}

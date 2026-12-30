@@ -154,20 +154,18 @@ test('native AudioParams register while production-worklet fallback parameters r
 		scope: 'track',
 		targetId: 'track-1',
 	};
-	applyEffect(
-		context as unknown as BaseAudioContext,
-		input as unknown as AudioNode,
-		createEffect('compressor', { id: 'compressor-1' }),
-		[],
-		options,
-	);
-	applyEffect(
-		context as unknown as BaseAudioContext,
-		input as unknown as AudioNode,
-		createEffect('limiter', { id: 'limiter-1' }),
-		[],
-		options,
-	);
+	for (const [value, value2] of [
+		['compressor', 'compressor-1'],
+		['limiter', 'limiter-1'],
+	] as const) {
+		applyEffect(
+			context as unknown as BaseAudioContext,
+			input as unknown as AudioNode,
+			createEffect(value, { id: value2 }),
+			[],
+			options,
+		);
+	}
 	applyEffect(
 		context as unknown as BaseAudioContext,
 		input as unknown as AudioNode,
@@ -182,18 +180,17 @@ test('native AudioParams register while production-worklet fallback parameters r
 		'compressor-1:attack',
 		'compressor-1:release',
 	]);
-	assert.equal(registry.has({
-		kind: 'effect',
-		strip: { kind: 'track', id: 'track-1' },
-		effectId: 'limiter-1',
-		parameterId: 'threshold',
-	}), false);
-	assert.equal(registry.has({
-		kind: 'effect',
-		strip: { kind: 'track', id: 'track-1' },
-		effectId: 'delay-1',
-		parameterId: 'mix',
-	}), false);
+	for (const [input, input2] of [
+		['limiter-1', 'threshold'],
+		['delay-1', 'mix'],
+	] as const) {
+		assert.equal(registry.has({
+			kind: 'effect',
+			strip: { kind: 'track', id: 'track-1' },
+			effectId: input,
+			parameterId: input2,
+		}), false);
+	}
 });
 
 test('a no-lane graph accepts existing long track, effect, bus, and send IDs', () => {

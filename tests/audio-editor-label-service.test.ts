@@ -14,7 +14,7 @@ import {
 	EditorProjectGeneration,
 } from '../src/common/editor/controller/shared/lifecycle.ts';
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
-import { remainsPending, deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { remainsPending, deferredResolution } from './helpers/async-test-control.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 interface Deferred<Value> {
@@ -23,8 +23,7 @@ interface Deferred<Value> {
 }
 
 function deferred<Value>(): Deferred<Value> {
-	const { promise, resolve } = createTestDeferred<Value>();
-	return { promise, resolve };
+	return deferredResolution<Value>();
 }
 
 function project(id = 'project-a'): LabelProjectDocument {

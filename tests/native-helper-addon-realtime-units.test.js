@@ -167,9 +167,9 @@ test('a graph buffer is read inside its mapping and from where its chunk says', 
 	assert.deepEqual(observed.get('offset'), { case: 'offset', frames: 128, byteOffset: 1_024 },
 		'a chunk with an offset must be read from the offset, not from the buffer origin');
 	assert.deepEqual(observed.get('offset-oversize'), { case: 'offset-oversize', frames: 384, byteOffset: 1_024 });
-	assert.equal(observed.get('offset-at-end').frames, 0);
-	assert.equal(observed.get('offset-past-end').frames, 0);
-	assert.equal(observed.get('no-stride').frames, 0);
+	for (const input of ['offset-at-end', 'offset-past-end', 'no-stride']) {
+		assert.equal(observed.get(input).frames, 0);
+	}
 });
 
 test('a target with no scanning implementation says so rather than blaming the folder', { skip }, () => {

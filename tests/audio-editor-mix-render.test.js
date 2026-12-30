@@ -39,9 +39,13 @@ function highpassRender(channels, range, sampleRate, frequency) {
 
 test('Mix-down to renders whole selected tracks, replaces them atomically, and round-trips undo', async () => {
 	const store = createTestStore('multi');
-	await writeSource(store, 'mix-source-a', [new Float32Array(8).fill(0.1)]);
-	await writeSource(store, 'mix-source-keep', [new Float32Array(4).fill(0.2)]);
-	await writeSource(store, 'mix-source-c', [new Float32Array(10).fill(0.3)]);
+	for (const [value, value2, value3] of [
+		['mix-source-a', 8, 0.1],
+		['mix-source-keep', 4, 0.2],
+		['mix-source-c', 10, 0.3],
+	]) {
+		await writeSource(store, value, [new Float32Array(value2).fill(value3)]);
+	}
 	const project = createCurrentAudioEditorProject({
 		id: 'mix-project',
 		title: 'Mix project',
@@ -145,8 +149,9 @@ test('Mix-down to renders whole selected tracks, replaces them atomically, and r
 			clipIds: [], annotationIds: [],
 			frequencyRange: null,
 		});
-		assert.equal(await storedSample(store, result.sourceId, 0, 5), renderedChannels[0][5]);
-		assert.equal(await storedSample(store, result.sourceId, 1, 5), renderedChannels[1][5]);
+		for (const input of [0, 1]) {
+			assert.equal(await storedSample(store, result.sourceId, input, 5), renderedChannels[input][5]);
+		}
 		assert.ok(Math.abs(await storedSample(store, result.sourceId, 0, 16)) > 0.01);
 		assert.ok(Math.abs(await storedSample(store, result.sourceId, 0, mixedSource.frameCount - 1)) < 0.0001);
 		assert.equal(snapshot.history.undoEntries.length, historyBefore + 1);
@@ -171,8 +176,9 @@ test('Mix-down to renders whole selected tracks, replaces them atomically, and r
 		snapshot = controller.getSnapshot();
 		assert.equal(snapshot.processingEffect, false);
 		assert.equal(snapshot.history.undoEntries.length, historyBeforeFailure);
-		assert.ok(snapshot.project.tracks.some((track) => track.id === 'mix-track-a'));
-		assert.ok(snapshot.project.tracks.some((track) => track.id === 'mix-track-c'));
+		for (const input of ['mix-track-a', 'mix-track-c']) {
+			assert.ok(snapshot.project.tracks.some((track) => track.id === input));
+		}
 	} finally {
 		await controller.dispose();
 	}
@@ -235,8 +241,9 @@ test('single-track Mix and Render keeps identity but bakes routing, controls, an
 		assert.ok(renderCall.range.includeTail > 128 / project.sampleRate && renderCall.range.includeTail < 1);
 		assert.equal(mixedSource.frameCount, 12 + Math.round(renderCall.range.includeTail * project.sampleRate));
 		assert.equal(snapshot.project.clips.find((candidate) => candidate.id === result.clipId).durationFrames, mixedSource.frameCount);
-		assert.equal(await storedSample(store, result.sourceId, 0, 5), renderedChannels[0][5]);
-		assert.equal(await storedSample(store, result.sourceId, 1, 5), renderedChannels[1][5]);
+		for (const input of [0, 1]) {
+			assert.equal(await storedSample(store, result.sourceId, input, 5), renderedChannels[input][5]);
+		}
 		assert.ok(Math.abs(await storedSample(store, result.sourceId, 0, 12)) > 0.1);
 		assert.ok(Math.abs(await storedSample(store, result.sourceId, 0, mixedSource.frameCount - 1)) < 0.0001);
 		assert.deepEqual({

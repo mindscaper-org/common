@@ -137,16 +137,16 @@ test('IndexedDB Blob fallback persists media assets and cascades indexed video d
 		new Blob(['original'], { type: 'video/webm' }),
 		{ name: 'original.webm', sha256: 'caller-spoof' },
 	);
-	await store.saveVideoDerivative('video-source', {
-		timestamp: 0,
-		type: 'poster',
-		blob: new Blob(['poster'], { type: 'image/webp' }),
-	});
-	await store.saveVideoDerivative('video-source', {
-		timestamp: 5,
-		type: 'thumbnail',
-		blob: new Blob(['thumbnail'], { type: 'image/webp' }),
-	});
+	for (const [value, value2] of [
+		[0, 'poster'],
+		[5, 'thumbnail'],
+	]) {
+		await store.saveVideoDerivative('video-source', {
+			timestamp: value,
+			type: value2,
+			blob: new Blob([value2], { type: 'image/webp' }),
+		});
+	}
 
 	assert.equal(metadata.storage, 'indexeddb-blob');
 	assert.equal(metadata.sha256, '0682c5f2076f099c34cfdd15a9e063849ed437a49677e6fcc5b4198c76575be5');
@@ -181,12 +181,14 @@ test('IndexedDB derivative cache trimming deletes only reproducible derivative r
 		id: 'video-project', revision: 1, updatedAt: '2026-07-28T00:00:00.000Z',
 		sources: [{ id: 'video-source' }], clips: [],
 	});
-	await store.saveVideoDerivative('video-source', {
-		timestamp: 0, type: 'poster', blob: new Blob(['poster']),
-	});
-	await store.saveVideoDerivative('video-source', {
-		timestamp: 1, type: 'thumbnail', blob: new Blob(['thumbnail']),
-	});
+	for (const [value, value2] of [
+		[0, 'poster'],
+		[1, 'thumbnail'],
+	]) {
+		await store.saveVideoDerivative('video-source', {
+			timestamp: value, type: value2, blob: new Blob([value2]),
+		});
+	}
 
 	const report = await store.trimVideoDerivativeCache({ maximumBytes: 9, maximumEntries: 1 });
 
@@ -194,9 +196,9 @@ test('IndexedDB derivative cache trimming deletes only reproducible derivative r
 	assert.equal(report.after.entries, 1);
 	assert.equal(report.after.bytes <= 9, true);
 	assert.equal(report.satisfied, true);
-	assert.equal(indexedDB.recordCount(databaseName, 'videoDerivatives'), 1);
-	assert.equal(indexedDB.recordCount(databaseName, 'mediaAssets'), 1);
-	assert.equal(indexedDB.recordCount(databaseName, 'projects'), 1);
+	for (const input of ['videoDerivatives', 'mediaAssets', 'projects']) {
+		assert.equal(indexedDB.recordCount(databaseName, input), 1);
+	}
 });
 
 test('IndexedDB sources and copy-on-write overlays use adaptive persistent PCM records', async () => {

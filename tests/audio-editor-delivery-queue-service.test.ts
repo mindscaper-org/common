@@ -64,9 +64,13 @@ test('a failing member does not strand the rest of the batch', async () => {
 		if ((settings as { format?: string })?.format === 'mp3') throw new Error('encoder fault');
 		return delivered();
 	});
-	service.enqueue({ label: 'A', settings: { format: 'wav' } });
-	service.enqueue({ label: 'B', settings: { format: 'mp3' } });
-	service.enqueue({ label: 'C', settings: { format: 'flac' } });
+	for (const [input, input2] of [
+		['A', 'wav'],
+		['B', 'mp3'],
+		['C', 'flac'],
+	] as const) {
+		service.enqueue({ label: input, settings: { format: input2 } });
+	}
 	await service.settled();
 	assert.deepEqual(
 		service.list().entries.map(({ state }) => state),

@@ -28,8 +28,9 @@ test('rack profile capture retains the group or send owner selected through Mixe
 		applySelectedAudacityEffect: async () => undefined,
 		captureRackNoiseProfile: async (candidate, scope, id) => { captures.push({ candidate, scope, id }); },
 	});
-	await service.captureRackNoiseProfileFromController('group', 'group', effect.id);
-	await service.captureRackNoiseProfileFromController('send', 'send', effect.id);
+	for (const input of ['group', 'send'] as const) {
+		await service.captureRackNoiseProfileFromController(input, input, effect.id);
+	}
 	assert.deepEqual(captures, [{ candidate: effect, scope: 'group', id: 'group' },
 		{ candidate: effect, scope: 'send', id: 'send' }]);
 });

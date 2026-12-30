@@ -24,14 +24,15 @@ test('the milestone 4 production parity audio fixture is deterministic and diges
 	assert.equal(first.reference.length, 2);
 	assert.equal(first.input[0]?.length, 48_000);
 	assert.deepEqual(second, first);
-	assert.deepEqual(
-		first.input.map((channel) => sha256(encodeM4ProductionParityAudio([channel]))),
-		M4_PRODUCTION_PARITY_SPECIFICATION.inputChannelSha256,
-	);
-	assert.deepEqual(
-		first.reference.map((channel) => sha256(encodeM4ProductionParityAudio([channel]))),
-		M4_PRODUCTION_PARITY_SPECIFICATION.referenceChannelSha256,
-	);
+	for (const [property, expected] of [
+		['input', 'inputChannelSha256'],
+		['reference', 'referenceChannelSha256'],
+	] as const) {
+		assert.deepEqual(
+			first[property].map((channel) => sha256(encodeM4ProductionParityAudio([channel]))),
+			M4_PRODUCTION_PARITY_SPECIFICATION[expected],
+		);
+	}
 });
 
 test('audio comparison reports maximum error and exact PDC impulse positions', () => {

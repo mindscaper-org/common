@@ -12,14 +12,15 @@ test('native PCM mix save selection is a dedicated WAV and AIFF purpose', () => 
 		suggestedName: 'final-mix.wav',
 		filters: [{ name: 'WAV and AIFF audio mix', extensions: ['wav', 'aif', 'aiff'] }],
 	});
-	assert.equal(
-		validateSaveChoice({ purpose: 'audio-pcm-mix', suggestedName: 'final-mix.aiff' }).suggestedName,
-		'final-mix.aiff',
-	);
-	assert.equal(
-		validateSaveChoice({ purpose: 'audio-pcm-mix', suggestedName: '' }).suggestedName,
-		'untitled.wav',
-	);
+	for (const [input, expected] of [
+		['final-mix.aiff', 'final-mix.aiff'],
+		['', 'untitled.wav'],
+	]) {
+		assert.equal(
+			validateSaveChoice({ purpose: 'audio-pcm-mix', suggestedName: input }).suggestedName,
+			expected,
+		);
+	}
 	assert.throws(
 		() => validateSaveChoice({ purpose: 'audio-pcm', suggestedName: 'final-mix' }),
 		/unsupported save purpose/iu,

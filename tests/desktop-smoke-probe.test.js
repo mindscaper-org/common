@@ -83,11 +83,9 @@ test('direct-WAV lifecycle resolves only smoke targets and emits bounded rendere
 	fixture.probe.attach(fixture.window);
 	assert.equal(DESKTOP_DIRECT_WAV_SMOKE_TIMEOUT_MS, 1_800_000);
 	assert.deepEqual(fixture.scheduledDelays, [DESKTOP_DIRECT_WAV_SMOKE_TIMEOUT_MS]);
-	assert.equal(await fixture.probe.resolveSavePath({ purpose: 'audio-pcm-mix' }), targetPaths[0]);
-	assert.equal(await fixture.probe.resolveSavePath({ purpose: 'audio-pcm-mix' }), targetPaths[1]);
-	assert.equal(await fixture.probe.resolveSavePath({ purpose: 'audio-pcm-mix' }), targetPaths[2]);
-	assert.equal(await fixture.probe.resolveSavePath({ purpose: 'audio-pcm-mix' }), targetPaths[3]);
-	assert.equal(await fixture.probe.resolveSavePath({ purpose: 'audio-pcm-mix' }), targetPaths[4]);
+	for (const expected of [0, 1, 2, 3, 4]) {
+		assert.equal(await fixture.probe.resolveSavePath({ purpose: 'audio-pcm-mix' }), targetPaths[expected]);
+	}
 	await fixture.probe.rendererReady();
 
 	assert.deepEqual(fixture.exits, [0]);

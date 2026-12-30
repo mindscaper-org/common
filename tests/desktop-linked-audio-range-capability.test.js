@@ -144,8 +144,9 @@ test('linked-audio protocol serves exact stable-handle ranges and releases once 
 	assert.equal(await suffix.text(), 'old');
 
 	assert.equal(await store.release(descriptor.id, { owner: OTHER_OWNER }), false);
-	assert.equal(await store.release(descriptor.id, { owner: OWNER }), true);
-	assert.equal(await store.release(descriptor.id, { owner: OWNER }), false);
+	for (const expected of [true, false]) {
+		assert.equal(await store.release(descriptor.id, { owner: OWNER }), expected);
+	}
 	assert.equal((await handler(new Request(descriptor.url, {
 		headers: { Range: 'bytes=0-0' },
 	}))).status, 404);

@@ -66,8 +66,9 @@ test('the direct compressed fixture records both render strategies without memor
 	const budgets = JSON.parse(await readFile(budgetsUrl, 'utf8'));
 	const fixture = budgets.fixtures.find(({ id }) => id === 'm2-direct-compressed-output-v2');
 	assert.ok(fixture);
-	assert.equal(budgets.fixtures.some(({ id }) => id === 'm2-direct-realtime-compressed-output-v1'), false);
-	assert.equal(budgets.fixtures.some(({ id }) => id === 'm2-direct-realtime-mp3-output-v1'), false);
+	for (const input of ['m2-direct-realtime-compressed-output-v1', 'm2-direct-realtime-mp3-output-v1']) {
+		assert.equal(budgets.fixtures.some(({ id }) => id === input), false);
+	}
 	assert.equal(fixture.kind, 'deterministic-direct-compressed-node-transport-witness');
 	assert.equal(fixture.specification.generatorRevision, 3);
 	assert.deepEqual(fixture.specification.admittedModes, [
@@ -78,46 +79,66 @@ test('the direct compressed fixture records both render strategies without memor
 	assert.deepEqual(fixture.specification.admittedFormats, FORMAT_IDS);
 	assert.deepEqual(fixture.specification.admittedFormatContracts, FORMAT_CONTRACTS);
 	assert.deepEqual(fixture.specification.serviceDirectFormats, FORMAT_IDS);
-	assert.equal(fixture.specification.allFormatsRealtimeServiceDirectRouteVerified, true);
-	assert.equal(fixture.specification.allFormatsOfflineServiceDirectRouteVerified, true);
-	assert.equal(fixture.specification.centralOfflineAdmissionRecomputed, true);
+	for (const property of [
+		'allFormatsRealtimeServiceDirectRouteVerified',
+		'allFormatsOfflineServiceDirectRouteVerified',
+		'centralOfflineAdmissionRecomputed',
+	]) {
+		assert.equal(fixture.specification[property], true);
+	}
 	assert.equal(fixture.specification.offlineCentralUsefulBinaryAdmissionCeilingBytes, 256 * 1024 ** 2);
 	assert.equal(fixture.specification.offlineInputWidthStagingVerified, true);
 	assert.equal(fixture.specification.offlineResampleBeforeStagingVerified, true);
 	assert.equal(fixture.specification.realtimeChannelMappingOwner, 'pre-staging-pcm-transform');
 	assert.equal(fixture.specification.offlineChannelMappingOwner, 'ffmpeg');
 	assert.equal(fixture.specification.channelMappingApplicationsPerRoute, 1);
-	assert.equal(fixture.specification.ordinaryOfflineRendererFailureReusesUnopenedDestination, true);
-	assert.equal(fixture.specification.directOfflinePostRenderRealtimeRetry, false);
-	assert.equal(fixture.specification.privateRenderedFallbackDirectOfflineVerified, true);
-	assert.equal(fixture.specification.flacIntegerStagingDitherOwnershipVerified, true);
-	assert.equal(fixture.specification.wavpackIntegerAndFloatDitherOwnershipVerified, true);
-	assert.equal(fixture.specification.otherCompressedFloatStagingVerified, true);
+	for (const [property, expected] of [
+		['ordinaryOfflineRendererFailureReusesUnopenedDestination', true],
+		['directOfflinePostRenderRealtimeRetry', false],
+		['privateRenderedFallbackDirectOfflineVerified', true],
+		['flacIntegerStagingDitherOwnershipVerified', true],
+		['wavpackIntegerAndFloatDitherOwnershipVerified', true],
+		['otherCompressedFloatStagingVerified', true],
+	]) {
+		assert.equal(fixture.specification[property], expected);
+	}
 	assert.equal(fixture.specification.preparedDestinationMode, 'exact-size-stream');
 	assert.equal(fixture.specification.stagingInputMode, 'WORKERFS-mounted-WAV-Blob');
 	assert.equal(fixture.specification.codecOutputMode, 'worker-MEMFS');
-	assert.equal(fixture.specification.maximumOutputRangeBytes, 1_048_576);
-	assert.equal(fixture.specification.virtualTransportByteLength, 269_484_049);
-	assert.equal(fixture.specification.virtualTransportChunkCount, 258);
-	assert.equal(fixture.specification.maximumConcurrentRangeReads, 1);
-	assert.equal(fixture.specification.maximumConcurrentSinkWrites, 1);
-	assert.equal(fixture.specification.wholeOutputReadFileCalls, 0);
-	assert.equal(fixture.specification.representativeMp3PlannerAdmissionFrames, 33_685_504);
-	assert.equal(fixture.specification.representativeMp3PlannerAdmissionStagingBytes, 269_484_032);
+	for (const [property, expected] of [
+		['maximumOutputRangeBytes', 1_048_576],
+		['virtualTransportByteLength', 269_484_049],
+		['virtualTransportChunkCount', 258],
+		['maximumConcurrentRangeReads', 1],
+		['maximumConcurrentSinkWrites', 1],
+		['wholeOutputReadFileCalls', 0],
+		['representativeMp3PlannerAdmissionFrames', 33_685_504],
+		['representativeMp3PlannerAdmissionStagingBytes', 269_484_032],
+	]) {
+		assert.equal(fixture.specification[property], expected);
+	}
 	assert.equal(fixture.specification.representativeMp3PlannerAdmissionReason, 'offline-render-output-memory');
 	assert.equal(fixture.specification.realtimeServiceStagingPreflightBytes, 8);
 	assert.equal(fixture.specification.offlineServiceStagingPreflightBytes, 32);
 	assert.equal(fixture.specification.offlineStagingPayloadIncludesWavFraming, false);
-	assert.equal(fixture.specification.realtimeServiceEncodedOutputBytes, 5);
-	assert.equal(fixture.specification.realtimeServiceEncodedOutputChunks, 2);
-	assert.equal(fixture.specification.offlineServiceEncodedOutputBytes, 5);
-	assert.equal(fixture.specification.offlineServiceEncodedOutputChunks, 1);
-	assert.equal(fixture.specification.destinationSelectedBeforeRender, true);
-	assert.equal(fixture.specification.destinationOpenedAfterFfmpegStat, true);
-	assert.equal(fixture.specification.preparedBlobFallbackRetained, true);
-	assert.equal(fixture.specification.directRouteDownloadCalls, 0);
-	assert.equal(fixture.specification.retainedFinalOutputBytes, 0);
-	assert.equal(fixture.specification.partialPublishedOutputs, 0);
+	for (const [property, expected] of [
+		['realtimeServiceEncodedOutputBytes', 5],
+		['realtimeServiceEncodedOutputChunks', 2],
+		['offlineServiceEncodedOutputBytes', 5],
+		['offlineServiceEncodedOutputChunks', 1],
+	]) {
+		assert.equal(fixture.specification[property], expected);
+	}
+	for (const property of [
+		'destinationSelectedBeforeRender',
+		'destinationOpenedAfterFfmpegStat',
+		'preparedBlobFallbackRetained',
+	]) {
+		assert.equal(fixture.specification[property], true);
+	}
+	for (const property of ['directRouteDownloadCalls', 'retainedFinalOutputBytes', 'partialPublishedOutputs']) {
+		assert.equal(fixture.specification[property], 0);
+	}
 	assert.doesNotMatch(JSON.stringify(fixture.specification), /qualified/iu);
 	const workload = budgets.workloads.find(({ id }) => id === 'm2-direct-compressed-output-v2');
 	assert.deepEqual(workload.fixtureIds, ['m2-direct-compressed-output-v2']);

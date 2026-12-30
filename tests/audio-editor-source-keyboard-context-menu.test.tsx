@@ -29,8 +29,9 @@ test('locked Source context still offers listening actions while marker mutation
 	const fixture = await mount(context, true);
 	assert.equal(await fixture.key({ key: 'ContextMenu', shiftKey: false }), true);
 	assert.equal(fixture.item('Add stretch marker')?.getAttribute('aria-disabled'), 'true');
-	assert.notEqual(fixture.item('All')?.getAttribute('aria-disabled'), 'true');
-	assert.notEqual(fixture.item('Fit source')?.getAttribute('aria-disabled'), 'true');
+	for (const input of ['All', 'Fit source'] as const) {
+		assert.notEqual(fixture.item(input)?.getAttribute('aria-disabled'), 'true');
+	}
 	assert.deepEqual(fixture.markers, []);
 });
 

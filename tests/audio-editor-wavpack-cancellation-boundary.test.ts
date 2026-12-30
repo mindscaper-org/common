@@ -13,7 +13,7 @@ import { WavPackCodecClient } from '../src/common/editor/wavpack/client.js';
 import { crc32, PCM_ENCODING_RAW_F32LE } from '../src/common/editor/wavpack/pcm.js';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 
 /** These fixtures exercise real worker checksums; encode/decode are outside their admitted route. */
 class ChecksumOnlyCodec extends WavPackCodecClient {
@@ -22,8 +22,7 @@ class ChecksumOnlyCodec extends WavPackCodecClient {
 }
 
 function deferred() {
-	const { promise, resolve } = createTestDeferred<void>();
-	return { promise, resolve };
+	return deferredSignal();
 }
 function outcome(promise: Promise<unknown>) {
 	return promise.then(value => ({ rejected: false as const, value }), (error: unknown) => ({ rejected: true as const, error }));

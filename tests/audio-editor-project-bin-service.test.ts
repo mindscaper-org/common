@@ -8,12 +8,7 @@ import {
 	projectFixture,
 } from './helpers/project-bin-service-harness.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
-
-function deferred() {
-	const { promise, resolve } = createTestDeferred<void>();
-	return { promise, resolve };
-}
+import { deferred as createTestDeferred, deferredSignal as deferred } from './helpers/async-test-control.ts';
 
 test('project-bin operations preserve grouped moves and prepare atomic A/V placement IDs', async () => {
 	const timelineProject = projectFixture({
@@ -461,12 +456,14 @@ test('video and resumed audio previews follow explicit pause, resume, stop, and 
 	assert.equal((await audioHarness.service.playPauseProjectBinClip('audio-bin')).state, 'paused');
 	assert.equal(audioEngine.pauseCalls, 1);
 	assert.equal((await audioHarness.service.playPauseProjectBinClip('audio-bin')).state, 'playing');
-	audioEngine.emit('paused');
-	assert.equal(audioHarness.preview?.state, 'paused');
-	audioEngine.emit('stopped');
-	assert.equal(audioHarness.preview?.state, 'stopped');
-	audioEngine.emit('playing');
-	assert.equal(audioHarness.preview?.state, 'stopped');
+	for (const [input, expected] of [
+		['paused', 'paused'],
+		['stopped', 'stopped'],
+		['playing', 'stopped'],
+	] as const) {
+		audioEngine.emit(input);
+		assert.equal(audioHarness.preview?.state, expected);
+	}
 	await audioHarness.service.dispose();
 	assert.equal(audioEngine.disposeCalls, 1);
 

@@ -12,31 +12,41 @@ test('a bundle built without the product define serves Soundscaper', () => {
 });
 
 test('Soundscaper admits its published editor paths and their directory aliases', () => {
-	assert.deepEqual(resolveWebRoute('/en/', 'soundscaper'), { productId: 'soundscaper', locale: 'en', embedded: false });
-	assert.deepEqual(resolveWebRoute('/de/', 'soundscaper'), { productId: 'soundscaper', locale: 'de', embedded: false });
-	assert.deepEqual(resolveWebRoute('/embed/de/', 'soundscaper'), { productId: 'soundscaper', locale: 'de', embedded: true });
-	assert.deepEqual(resolveWebRoute('/embed/de', 'soundscaper'), { productId: 'soundscaper', locale: 'de', embedded: true });
-	assert.deepEqual(resolveWebRoute('/pt-BR/index.html', 'soundscaper'), { productId: 'soundscaper', locale: 'pt-BR', embedded: false });
-	assert.deepEqual(resolveWebRoute('/%64e/', 'soundscaper'), { productId: 'soundscaper', locale: 'de', embedded: false });
-	assert.deepEqual(resolveWebRoute('/', 'soundscaper'), { productId: 'soundscaper', locale: 'en', embedded: false });
+	for (const [input, expected, expected2] of [
+		['/en/', 'en', false],
+		['/de/', 'de', false],
+		['/embed/de/', 'de', true],
+		['/embed/de', 'de', true],
+		['/pt-BR/index.html', 'pt-BR', false],
+		['/%64e/', 'de', false],
+		['/', 'en', false],
+	]) {
+		assert.deepEqual(resolveWebRoute(input, 'soundscaper'), { productId: 'soundscaper', locale: expected, embedded: expected2 });
+	}
 });
 
 test('privacy paths retain their locale and select the dialog-only route', () => {
-	assert.deepEqual(resolveWebRoute('/privacy/en/', 'soundscaper'), {
-		productId: 'soundscaper', locale: 'en', embedded: false, privacyPolicy: true,
-	});
-	assert.deepEqual(resolveWebRoute('/privacy/de/', 'framescaper'), {
-		productId: 'framescaper', locale: 'de', embedded: false, privacyPolicy: true,
-	});
+	for (const [input, input2, expected] of [
+		['/privacy/en/', 'soundscaper', 'en'],
+		['/privacy/de/', 'framescaper', 'de'],
+	]) {
+		assert.deepEqual(resolveWebRoute(input, input2), {
+			productId: input2, locale: expected, embedded: false, privacyPolicy: true,
+		});
+	}
 });
 
 test('a Framescaper build serves Framescaper from the origin root', () => {
 	// On framescaper.org the first segment is the locale: there is no product
 	// segment to read, so the built product is the only authority.
-	assert.deepEqual(resolveWebRoute('/en/', 'framescaper'), { productId: 'framescaper', locale: 'en', embedded: false });
-	assert.deepEqual(resolveWebRoute('/de/', 'framescaper'), { productId: 'framescaper', locale: 'de', embedded: false });
-	assert.deepEqual(resolveWebRoute('/embed/de/', 'framescaper'), { productId: 'framescaper', locale: 'de', embedded: true });
-	assert.deepEqual(resolveWebRoute('/', 'framescaper'), { productId: 'framescaper', locale: 'en', embedded: false });
+	for (const [input, expected, expected2] of [
+		['/en/', 'en', false],
+		['/de/', 'de', false],
+		['/embed/de/', 'de', true],
+		['/', 'en', false],
+	]) {
+		assert.deepEqual(resolveWebRoute(input, 'framescaper'), { productId: 'framescaper', locale: expected, embedded: expected2 });
+	}
 });
 
 test('a Framescaper build never resolves the other product from a path segment', () => {

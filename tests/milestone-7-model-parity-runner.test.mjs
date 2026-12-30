@@ -167,11 +167,15 @@ test('registered parity commands execute authenticated source inputs with the uv
 		const lockDigest = sha256(await readFile(LOCK_PATH));
 		for (const recipe of executionRegister.recipes) {
 			const command = recipe.commands.find(({ id }) => id === 'parity');
-			assert.ok(command.argv.includes('--source-manifest'));
-			assert.ok(command.argv.includes('source-input-manifest.json'));
-			assert.ok(command.argv.includes('--toolchain-lock'));
-			assert.ok(command.argv.includes('uv.lock'));
-			assert.ok(command.argv.includes('--toolchain-sha256'));
+			for (const input of [
+				'--source-manifest',
+				'source-input-manifest.json',
+				'--toolchain-lock',
+				'uv.lock',
+				'--toolchain-sha256',
+			]) {
+				assert.ok(command.argv.includes(input));
+			}
 			assert.ok(command.argv.includes(lockDigest));
 		}
 	});

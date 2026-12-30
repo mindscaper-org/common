@@ -79,10 +79,14 @@ function recordingContext() {
 }
 
 test('Audacity waveform modes switch at the half-pixel and four-pixel sample thresholds', () => {
-	assert.equal(audacityWaveformMode(0.499), 'summary');
-	assert.equal(audacityWaveformMode(0.5), 'connecting-dots');
-	assert.equal(audacityWaveformMode(3.999), 'connecting-dots');
-	assert.equal(audacityWaveformMode(4), 'stem');
+	for (const [input, expected] of [
+		[0.499, 'summary'],
+		[0.5, 'connecting-dots'],
+		[3.999, 'connecting-dots'],
+		[4, 'stem'],
+	]) {
+		assert.equal(audacityWaveformMode(input), expected);
+	}
 	assert.equal(audacityWaveformShowsPoints(3.999), false);
 	assert.equal(audacityWaveformShowsPoints(4), true);
 	assert.throws(() => audacityWaveformMode(0), /must be positive/);
@@ -101,9 +105,9 @@ test('summary plans retain a continuous complete min/max column for every CSS pi
 
 	assert.equal(result.rendering.mode, 'summary');
 	const channel = result.rendering.channels[0];
-	assert.equal(channel.minimum.length, 8);
-	assert.equal(channel.maximum.length, 8);
-	assert.equal(channel.rms.length, 8);
+	for (const property of ['minimum', 'maximum', 'rms']) {
+		assert.equal(channel[property].length, 8);
+	}
 	assert.ok(Math.abs(channel.rms[0] - 0.9) < 1e-6, 'RMS remains an unsigned magnitude');
 	for (let column = 0; column < 8; column += 1) {
 		assert.ok(Number.isFinite(channel.minimum[column]));

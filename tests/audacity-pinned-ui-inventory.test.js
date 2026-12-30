@@ -94,14 +94,19 @@ test('pinned inventory retains dynamic actions, menu-only IDs, and builtin regis
 		assert.ok(['implemented', 'disabled-upstream', 'excluded'].includes(policy.status), id);
 		if (policy.status !== 'implemented') assert.ok(policy.reason, id);
 	}
-	assert.equal(AUDACITY_PINNED_APP_MENU_CONTAINER_POLICY['menu-extra'].status, 'excluded');
-	assert.equal(AUDACITY_PINNED_APP_MENU_CONTAINER_POLICY['menu-selection-audio-clips'].status, 'implemented');
-	assert.equal(AUDACITY_PINNED_APP_MENU_CONTAINER_POLICY['menu-skip'].status, 'implemented');
+	for (const [property, expected] of [
+		['menu-extra', 'excluded'],
+		['menu-selection-audio-clips', 'implemented'],
+		['menu-skip', 'implemented'],
+	]) {
+		assert.equal(AUDACITY_PINNED_APP_MENU_CONTAINER_POLICY[property].status, expected);
+	}
 
 	assert.equal(AUDACITY_PINNED_BUILTIN_EFFECT_REGISTRATIONS.length, 26);
 	assert.equal(new Set(AUDACITY_PINNED_BUILTIN_EFFECT_REGISTRATIONS).size, 26);
-	assert.ok(AUDACITY_PINNED_BUILTIN_EFFECT_REGISTRATIONS.includes('ChangePitchEffect'));
-	assert.ok(AUDACITY_PINNED_BUILTIN_EFFECT_REGISTRATIONS.includes('LimiterEffect'));
+	for (const input of ['ChangePitchEffect', 'LimiterEffect']) {
+		assert.ok(AUDACITY_PINNED_BUILTIN_EFFECT_REGISTRATIONS.includes(input));
+	}
 	assert.ok(Object.isFrozen(AUDACITY_PINNED_BUILTIN_EFFECT_REGISTRATIONS));
 	assert.deepEqual(
 		Object.keys(AUDACITY_PINNED_BUILTIN_EFFECT_POLICY).sort(),

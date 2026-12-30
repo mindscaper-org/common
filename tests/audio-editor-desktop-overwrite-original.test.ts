@@ -232,8 +232,9 @@ test('CRC-protected MP3 VBR tags retain their quality and M4A brands cannot prov
 	assert.equal(settings.vbrQuality, 4);
 	const iso = new Uint8Array(32);
 	iso.set(new TextEncoder().encode('ftypM4A '), 4);
-	assert.equal(await resolveDesktopOriginalExportSettings(new File([iso], 'ALAC.m4a'), [source]), null);
-	assert.equal(await resolveDesktopOriginalExportSettings(new File([iso], 'movie.mp4'), [source]), null);
+	for (const input of ['ALAC.m4a', 'movie.mp4'] as const) {
+		assert.equal(await resolveDesktopOriginalExportSettings(new File([iso], input), [source]), null);
+	}
 });
 
 test('WavPack floating point precision is retained and hybrid data remains ineligible', async () => {

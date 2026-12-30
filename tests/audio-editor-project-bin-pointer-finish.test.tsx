@@ -55,8 +55,9 @@ async function mountProjectBinDrop() {
 	const eventDescriptors = new Map(['addEventListener', 'removeEventListener'].map((key) => [
 		key, Object.getOwnPropertyDescriptor(globalThis, key),
 	]));
-	Object.defineProperty(globalThis, 'addEventListener', { configurable: true, value: events.addEventListener.bind(events) });
-	Object.defineProperty(globalThis, 'removeEventListener', { configurable: true, value: events.removeEventListener.bind(events) });
+	for (const value2 of ['addEventListener', 'removeEventListener'] as const) {
+		Object.defineProperty(globalThis, value2, { configurable: true, value: events[value2].bind(events) });
+	}
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
 	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;

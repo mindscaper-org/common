@@ -179,8 +179,9 @@ test('the shard selection CLI accepts the shard ids and refuses anything else', 
 	for (const shard of NODE_TEST_SHARD_IDS) {
 		assert.deepEqual(parseNodeTestSelection([`--shard=${shard}`]), { shard });
 	}
-	assert.throws(() => parseNodeTestSelection(['--shard=common']), /Unknown test shard/u);
-	assert.throws(() => parseNodeTestSelection(['--shard=everything']), /Unknown test shard/u);
+	for (const input of ['--shard=common', '--shard=everything']) {
+		assert.throws(() => parseNodeTestSelection([input]), /Unknown test shard/u);
+	}
 	assert.throws(() => parseNodeTestSelection(['--stripe=1/4']), /Unknown test selection argument/u);
 });
 

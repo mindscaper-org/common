@@ -67,18 +67,17 @@ test('maps all supported video effects to bounded preview passes', () => {
 		params1: [0, 0, 0, 0],
 		direction: [0, 0],
 	}]);
-	assert.deepEqual(videoEffectPasses(effect('vignette', { amount: 0.75 })), [{
-		code: 3,
-		params0: [0.75, 0, 0, 0],
-		params1: [0, 0, 0, 0],
-		direction: [0, 0],
-	}]);
-	assert.deepEqual(videoEffectPasses(effect('sharpen', { amount: 1.25 })), [{
-		code: 5,
-		params0: [1.25, 1, 0, 0],
-		params1: [0, 0, 0, 0],
-		direction: [0, 0],
-	}]);
+	for (const [input, input2, expected, expected2] of [
+		['vignette', 0.75, 3, 0],
+		['sharpen', 1.25, 5, 1],
+	]) {
+		assert.deepEqual(videoEffectPasses(effect(input, { amount: input2 })), [{
+			code: expected,
+			params0: [input2, expected2, 0, 0],
+			params1: [0, 0, 0, 0],
+			direction: [0, 0],
+		}]);
+	}
 	assert.deepEqual(videoEffectPasses(effect('rgb-split', { offsetX: 8, offsetY: -6 }), { x: 0.5, y: 0.25 }), [{
 		code: 6,
 		params0: [2, -1.5, 0, 0],
@@ -149,8 +148,9 @@ test('skips disabled, unknown, and neutral preview passes', () => {
 	assert.deepEqual(videoEffectPasses(effect('pixelate', { blockSize: 16 }, false)), []);
 	assert.deepEqual(videoEffectPasses(effect('missing-effect', {})), []);
 	assert.deepEqual(videoEffectPasses(effect('gaussian-blur', { sigma: 0 })), []);
-	assert.deepEqual(videoEffectPasses(effect('sharpen', { amount: 0 })), []);
-	assert.deepEqual(videoEffectPasses(effect('vignette', { amount: 0 })), []);
+	for (const input of ['sharpen', 'vignette']) {
+		assert.deepEqual(videoEffectPasses(effect(input, { amount: 0 })), []);
+	}
 	assert.deepEqual(videoEffectPasses(effect('rgb-split', { offsetX: 0, offsetY: 0 })), []);
 	assert.deepEqual(videoEffectPasses(effect('spill-suppression', { strength: 0 })), []);
 	assert.deepEqual(videoEffectPasses(effect('glow', { threshold: 1, sigma: 8, intensity: 1 })), []);

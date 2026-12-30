@@ -102,8 +102,9 @@ test('the accelerator map leaves every production editor command to preferences'
 		['z', { meta: true }, 'darwin'],
 		[',', { meta: true }, 'darwin'],
 	]) assert.equal(menuCommandForAccelerator(keyDown(key, modifiers), platform), null);
-	assert.equal(menuCommandForAccelerator(keyDown('F11'), 'linux'), null);
-	assert.equal(menuCommandForAccelerator(keyDown('F11'), 'darwin'), null);
+	for (const input of ['linux', 'darwin']) {
+		assert.equal(menuCommandForAccelerator(keyDown('F11'), input), null);
+	}
 	assert.equal(menuCommandForAccelerator(keyDown('f', { control: true, meta: true }), 'darwin'), null);
 	assert.equal(menuCommandForAccelerator(keyDown('s', { control: true, alt: true }), 'linux'), null);
 	assert.equal(menuCommandForAccelerator(keyDown('s', { control: true, isAutoRepeat: true }), 'linux'), null);
@@ -114,12 +115,17 @@ test('development accelerator actions preserve reload and developer tools only i
 	const keyDown = (key, modifiers = {}) => ({
 		type: 'keyDown', key, alt: false, control: false, meta: false, shift: false, isAutoRepeat: false, ...modifiers,
 	});
-	assert.equal(windowActionForAccelerator(keyDown('F5'), 'linux', true), 'reload');
-	assert.equal(windowActionForAccelerator(keyDown('F5'), 'darwin', true), 'reload');
-	assert.equal(windowActionForAccelerator(keyDown('F12'), 'win32', true), 'toggle-dev-tools');
-	assert.equal(windowActionForAccelerator(keyDown('F12'), 'darwin', true), 'toggle-dev-tools');
-	assert.equal(windowActionForAccelerator(keyDown('F5'), 'linux', false), null);
-	assert.equal(windowActionForAccelerator(keyDown('F12'), 'linux', false), null);
+	for (const [input, input2, expected] of [
+		['F5', 'linux', 'reload'],
+		['F5', 'darwin', 'reload'],
+		['F12', 'win32', 'toggle-dev-tools'],
+		['F12', 'darwin', 'toggle-dev-tools'],
+	]) {
+		assert.equal(windowActionForAccelerator(keyDown(input), input2, true), expected);
+	}
+	for (const input of ['F5', 'F12']) {
+		assert.equal(windowActionForAccelerator(keyDown(input), 'linux', false), null);
+	}
 	assert.equal(windowActionForAccelerator(keyDown('r', { control: true }), 'linux', true), null);
 	assert.equal(windowActionForAccelerator(keyDown('i', { control: true, shift: true }), 'linux', true), null);
 	assert.equal(windowActionForAccelerator(keyDown('i', { meta: true, alt: true }), 'darwin', true), null);
@@ -154,9 +160,9 @@ test('accelerators dispatch only while their owning window is focused and can be
 	focused = true;
 	listener(event, input);
 	assert.deepEqual(commands, [], 'renderer-owned shortcuts are not intercepted by Electron');
-	listener(event, { ...input, key: 'F11', control: false });
-	listener(event, { ...input, key: 'F5', control: false });
-	listener(event, { ...input, key: 'F12', control: false });
+	for (const value of ['F11', 'F5', 'F12']) {
+		listener(event, { ...input, key: value, control: false });
+	}
 	assert.deepEqual(commands, []);
 	assert.deepEqual(actions, ['reload', 'toggle-dev-tools']);
 	assert.equal(prevented, 2);
@@ -204,8 +210,9 @@ test('reload and developer tools are refused in packaged builds', () => {
 		quit: () => calls.push('quit'),
 		development: false,
 	};
-	assert.throws(() => runWindowAction('reload', options), /development build/iu);
-	assert.throws(() => runWindowAction('toggle-dev-tools', options), /development build/iu);
+	for (const input of ['reload', 'toggle-dev-tools']) {
+		assert.throws(() => runWindowAction(input, options), /development build/iu);
+	}
 	assert.deepEqual(calls, []);
 });
 

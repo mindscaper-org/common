@@ -34,9 +34,13 @@ test('the codec-only payload target vocabulary excludes mac x64 and every Linux 
 	assert.equal(osAudioCodecNativeTargetFor('darwin', 'arm64'), 'mac-arm64');
 	assert.equal(osAudioCodecNativeTargetFor('win32', 'x64'), 'win-x64');
 	assert.equal(osAudioCodecNativeTargetFor('win32', 'arm64'), 'win-arm64');
-	assert.equal(osAudioCodecNativeTargetFor('darwin', 'x64'), null);
-	assert.equal(osAudioCodecNativeTargetFor('linux', 'x64'), null);
-	assert.equal(osAudioCodecNativeTargetFor('linux', 'arm64'), null);
+	for (const [input, input2] of [
+		['darwin', 'x64'],
+		['linux', 'x64'],
+		['linux', 'arm64'],
+	]) {
+		assert.equal(osAudioCodecNativeTargetFor(input, input2), null);
+	}
 });
 
 test('an authenticated target-native build stages one canonical manifest and one addon', async (context) => {

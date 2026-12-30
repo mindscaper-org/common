@@ -193,8 +193,9 @@ for (const scope of ['master', 'track', 'group'] as const) test(`live ${scope} a
 	await f.controller.actions.transport.playPause();
 	await f.controller.actions.transport.playPause();
 	assert.equal(currentMuteGain(f.engine, lane.address), 0, 'a local mute=0 lane cannot reopen its explicitly muted ancestor');
-	assert.deepEqual(f.controller.getSnapshot().project?.trackFolders, before?.trackFolders);
-	assert.deepEqual(f.controller.getSnapshot().project?.automationLanes, before?.automationLanes);
+	for (const property of ['trackFolders', 'automationLanes'] as const) {
+		assert.deepEqual(f.controller.getSnapshot().project?.[property], before?.[property]);
+	}
 });
 
 test('an admitted live Tremolo parameter commit retains folder mute across Pause and Play', async t => {

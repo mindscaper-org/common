@@ -83,9 +83,9 @@ for (const control of ['label-box', 'left-ear', 'right-ear', 'left-stalk', 'poin
 			assert.deepEqual([restored.startFrame, restored.endFrame], initial);
 			await down();
 			await act(async () => {
-				dispatch('pointermove', pointer(downX + 25));
-				dispatch('pointercancel', pointer(downX + 25));
-				dispatch('pointerup', pointer(downX + 25));
+				for (const input of ['pointermove', 'pointercancel', 'pointerup'] as const) {
+					dispatch(input, pointer(downX + 25));
+				}
 			});
 			const cancelled = controller.project?.tracks.find(track => track.id === imported.trackId); assert.ok(cancelled);
 			const cancelledLabels: unknown = Reflect.get(cancelled, 'labels'); assert.ok(Array.isArray(cancelledLabels));

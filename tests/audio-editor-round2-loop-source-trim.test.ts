@@ -10,10 +10,13 @@ for (const reversed of [false, true]) test(`source trim retains a loop period's 
 		durationFrames: 38_400, sourceStartFrame: 0, sourceDurationFrames: 38_400, reversed };
 	const clip = { ...base, ...clipLoopUpdateFields(base, { periodFrames: 38_400, durationFrames: 76_800 }) };
 	const source = { frameCount: 38_400, sampleRate: 48_000 };
-	assert.deepEqual(clipSourceTrim(clip, source, 48_000, 'start', 4800),
-		{ sourceStartFrame: 4800, sourceDurationFrames: 33_600, durationFrames: 33_600 });
-	assert.deepEqual(clipSourceTrim(clip, source, 48_000, 'end', 33_600),
-		{ sourceStartFrame: 0, sourceDurationFrames: 33_600, durationFrames: 33_600 });
+	for (const [input, input2, expected] of [
+		['start', 4800, 4800],
+		['end', 33_600, 0],
+	] as const) {
+		assert.deepEqual(clipSourceTrim(clip, source, 48_000, input, input2),
+			{ sourceStartFrame: expected, sourceDurationFrames: 33_600, durationFrames: 33_600 });
+	}
 });
 
 test('source trim keeps the native ratio for a stretched split loop at another source rate', () => {

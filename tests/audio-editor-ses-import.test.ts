@@ -107,8 +107,9 @@ test('legacy SES respects the bounds of a Uint8Array view', () => {
 test('legacy SES preserves verified static clip gain, mute, track solo and master volume', () => {
 	const fixture = createSesFixture({ tracks: [{ solo: true }], clips: [{ gain: 0.25, mute: true }] });
 	const headerBodyOffset = chunkOffset(fixture, 'hdr ') + 8;
-	new DataView(fixture.buffer).setFloat64(headerBodyOffset + 16, 0.75, true);
-	new DataView(fixture.buffer).setFloat64(headerBodyOffset + 24, 0.75, true);
+	for (const input of [16, 24] as const) {
+		new DataView(fixture.buffer).setFloat64(headerBodyOffset + input, 0.75, true);
+	}
 	const { document } = parseSesDocument(fixture);
 	assert.equal(document.tracks[0].solo, true);
 	assert.equal(document.tracks[0].clips[0].gain, 0.25);

@@ -122,6 +122,7 @@ test('a cut that lands on a point neither duplicates nor drops it', () => {
 
 test('a clip without envelope points keeps its empty envelope through a split', () => {
 	const after = split(projectWith([], false));
-	assert.deepEqual(after.clips.find((clip) => clip.id === 'clip')?.envelope, []);
-	assert.deepEqual(after.clips.find((clip) => clip.id === 'right-clip')?.envelope, []);
+	for (const input of ['clip', 'right-clip'] as const) {
+		assert.deepEqual(after.clips.find((clip) => clip.id === input)?.envelope, []);
+	}
 });

@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 
 import { AtomicSaveManager, SaveTargetStore } from '../desktop/save-targets.js';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { thrownValueMessage } from '../src/common/foundation/thrown-value-message.ts';
 
@@ -161,6 +161,5 @@ test('save-session disposal reports every unacknowledged close and unlink', asyn
 });
 
 function deferred(): { readonly promise: Promise<void>; readonly resolve: () => void } {
-	const { promise, resolve } = createTestDeferred<void>();
-	return { promise, resolve };
+	return deferredSignal();
 }

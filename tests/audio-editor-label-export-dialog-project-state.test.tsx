@@ -32,8 +32,9 @@ test('label export resets project tracks and ignores an earlier project success'
 		assert.deepEqual(fixture.calls[0]?.request, { format: 'srt', trackIds: ['a-markers'] });
 
 		await fixture.render(labelProject('project-b', ['b-markers', 'b-captions']));
-		assert.equal(fixture.checkbox('b-markers').getAttribute('aria-checked'), 'true');
-		assert.equal(fixture.checkbox('b-captions').getAttribute('aria-checked'), 'true');
+		for (const input of ['b-markers', 'b-captions'] as const) {
+			assert.equal(fixture.checkbox(input).getAttribute('aria-checked'), 'true');
+		}
 		assert.equal(fixture.exportButton().hasAttribute('disabled'), false);
 		await click(fixture.exportButton());
 		assert.deepEqual(fixture.calls[1]?.request, {

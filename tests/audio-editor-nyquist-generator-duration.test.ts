@@ -5,10 +5,13 @@ import test from 'node:test';
 import { nyquistMaximumOutputFrames } from '../src/common/editor/controller/effects/internal/nyquist/nyquist-audio.ts';
 
 test('a Nyquist generator can render its requested duration within the existing hard limit', () => {
-	assert.equal(nyquistMaximumOutputFrames({ sampleRate: 48_000, inputFrames: 0,
-		preview: false, generate: true }), 48_000 * 300);
-	assert.equal(nyquistMaximumOutputFrames({ sampleRate: 48_000, inputFrames: 0,
-		preview: true, generate: true }), 48_000 * 6);
+	for (const [input, expected] of [
+		[false, 300],
+		[true, 6],
+	] as const) {
+		assert.equal(nyquistMaximumOutputFrames({ sampleRate: 48_000, inputFrames: 0,
+			preview: input, generate: true }), 48_000 * expected);
+	}
 	assert.equal(nyquistMaximumOutputFrames({ sampleRate: 48_000, inputFrames: 0,
 		preview: false, generate: true, requested: 48_000 * 90 }), 48_000 * 90);
 });

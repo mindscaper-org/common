@@ -28,10 +28,10 @@ function harness(confirmWorkflow: (request: unknown, stages: readonly unknown[])
 				execute: async (_request, context) => {
 					runs += 1;
 					context.progress('detect-speech', 'finalizing');
-					context.progress('recognize-speech', 'queued');
-					context.progress('recognize-speech', 'finalizing');
-					context.progress('assemble-captions', 'queued');
-					context.progress('assemble-captions', 'finalizing');
+					for (const input of ['recognize-speech', 'assemble-captions'] as const) {
+						context.progress(input, 'queued');
+						context.progress(input, 'finalizing');
+					}
 					return { outcome: 'completed' };
 				},
 			});

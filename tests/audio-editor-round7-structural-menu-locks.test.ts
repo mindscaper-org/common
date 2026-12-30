@@ -55,13 +55,13 @@ const folderNodes: readonly Node[] = [
 	{ id: 'b', kind: 'track', parentFolderId: 'nested' },
 	{ id: 'other', kind: 'track', parentFolderId: null },
 ];
-test('a selected folder descendant respects another locked descendant in its timing block', () => {
-	assert.equal(alignmentDisabled(menus([
-		{ id: 'a' }, { id: 'b', locked: true }, { id: 'other' },
-	], ['a'], folderNodes)), true);
-});
-test('a different root block remains alignable beside a locked folder', () => {
-	assert.equal(alignmentDisabled(menus([
-		{ id: 'a' }, { id: 'b', locked: true }, { id: 'other' },
-	], ['other'], folderNodes)), false);
-});
+for (const [name, input, expected] of [
+	['a selected folder descendant respects another locked descendant in its timing block', 'a', true],
+	['a different root block remains alignable beside a locked folder', 'other', false],
+] as const) {
+	test(name, () => {
+		assert.equal(alignmentDisabled(menus([
+			{ id: 'a' }, { id: 'b', locked: true }, { id: 'other' },
+		], [input], folderNodes)), expected);
+	});
+}

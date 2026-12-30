@@ -80,10 +80,13 @@ test('controller gates sample tools by zoom and commits pencil and smoothing as 
 	assert.throws(() => controller.actions.sampleEdit.setMode('pencil'), /individual samples/);
 	// One pixel per sample only joins samples with a line; the pencil waits for
 	// the zoom where the renderer draws each sample as its own stem.
-	controller.actions.timeline.setZoom(48_000);
-	assert.equal(controller.getSnapshot().sampleEdit.available, false);
-	controller.actions.timeline.setZoom(192_000);
-	assert.equal(controller.getSnapshot().sampleEdit.available, true);
+	for (const [input, expected] of [
+		[48_000, false],
+		[192_000, true],
+	]) {
+		controller.actions.timeline.setZoom(input);
+		assert.equal(controller.getSnapshot().sampleEdit.available, expected);
+	}
 	assert.equal(controller.getSnapshot().sampleEdit.mode, 'pencil');
 	controller.actions.sampleEdit.setMode(null);
 	assert.equal(controller.getSnapshot().sampleEdit.mode, null);
@@ -221,10 +224,12 @@ test('V2 controller exposes model-backed track creation, ordering, display, and 
 	const monoId = controller.actions.track.addMono({ name: 'Mono' });
 	const stereoId = controller.actions.track.addStereo({ name: 'Stereo' });
 	let snapshot = controller.getSnapshot();
-	assert.equal(Object.hasOwn(snapshot.project.tracks.find((track) => track.id === monoId), 'channelCount'), false);
-	assert.equal(Object.hasOwn(snapshot.project.tracks.find((track) => track.id === monoId), 'channelLayout'), false);
-	assert.equal(Object.hasOwn(snapshot.project.tracks.find((track) => track.id === stereoId), 'channelCount'), false);
-	assert.equal(Object.hasOwn(snapshot.project.tracks.find((track) => track.id === stereoId), 'channelLayout'), false);
+	for (const input of ['channelCount', 'channelLayout']) {
+		assert.equal(Object.hasOwn(snapshot.project.tracks.find((track) => track.id === monoId), input), false);
+	}
+	for (const input of ['channelCount', 'channelLayout']) {
+		assert.equal(Object.hasOwn(snapshot.project.tracks.find((track) => track.id === stereoId), input), false);
+	}
 
 	controller.actions.track.moveTop(stereoId);
 	controller.actions.track.moveDown(stereoId);
@@ -398,9 +403,9 @@ test('controller runs specialized analysis reports and snaps selections to zero 
 	assert.equal(clipping.regionCount, 1);
 	assert.equal(controller.getSnapshot().analysisReport.type, 'clipping');
 	const levels = await controller.actions.analysis.run('master');
-	assert.ok(Number.isFinite(levels.peakDbfs));
-	assert.ok(Number.isFinite(levels.truePeakDbtp));
-	assert.ok(Number.isFinite(levels.rmsDbfs));
+	for (const property of ['peakDbfs', 'truePeakDbtp', 'rmsDbfs']) {
+		assert.ok(Number.isFinite(levels[property]));
+	}
 
 	controller.actions.timeline.setSelection(0, 1_000);
 	await controller.actions.analysis.contrast('foreground', 'track');

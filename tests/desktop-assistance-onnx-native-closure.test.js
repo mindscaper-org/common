@@ -60,9 +60,9 @@ test('the native ONNX closure gives every target an authenticated WebGPU plugin 
 	for (const targetId of ['mac-arm64', 'linux-x64', 'linux-arm64', 'win-x64', 'win-arm64']) {
 		const manifest = createDesktopAssistanceOnnxNativeClosureManifest(targetId);
 		assert.ok(manifest.files.some(({ path }) => /onnxruntime_providers_webgpu\.(?:dll|so|dylib)$/u.test(path)));
-		assert.ok(manifest.files.some(({ path }) => path === 'ONNX-WebGPU-LICENSE'));
-		assert.ok(manifest.files.some(({ path }) => path === 'ONNX-WebGPU-ThirdPartyNotices.txt'));
-		assert.ok(manifest.files.some(({ path }) => path === 'ONNXRuntime-LICENSE'));
+		for (const input of ['ONNX-WebGPU-LICENSE', 'ONNX-WebGPU-ThirdPartyNotices.txt', 'ONNXRuntime-LICENSE']) {
+			assert.ok(manifest.files.some(({ path }) => path === input));
+		}
 		assert.ok(manifest.files.every(({ path }) => !/\.h$|DirectML|cuda/u.test(path)));
 		assert.equal(manifest.files.filter(({ path }) => /onnxruntime_binding\.node/u.test(path)).length, 0);
 		if (targetId.startsWith('win-')) assert.ok(manifest.files.some(({ path }) => path === 'dxcompiler.dll'));

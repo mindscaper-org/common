@@ -9,19 +9,25 @@ const clip = { sourceStartFrame: 200, sourceDurationFrames: 200, timelineStartFr
 const source = { sampleRate: 1000, frameCount: 1000 };
 
 test('reversed source selections on either unused side exclude the clip at the seam', () => {
-	assert.deepEqual(clipSourceSelection(project, clip, source, { startFrame: 100, endFrame: 200 }).source, { startFrame: 100, endFrame: 200 });
-	assert.deepEqual(clipSourceSelection(project, clip, source, { startFrame: 400, endFrame: 500 }).source, { startFrame: 400, endFrame: 500 });
+	for (const [input, input2] of [
+		[100, 200],
+		[400, 500],
+	] as const) {
+		assert.deepEqual(clipSourceSelection(project, clip, source, { startFrame: input, endFrame: input2 }).source, { startFrame: input, endFrame: input2 });
+	}
 });
 test('a selection inside reversed audio maps exactly to its selected source samples', () => {
 	assert.deepEqual(clipSourceSelection(project, clip, source, { startFrame: 250, endFrame: 300 }).source, { startFrame: 300, endFrame: 350 });
 });
 test('crossing a reversed seam expands the visible selection to the contiguous source range before applying effects', () => {
-	assert.deepEqual(clipSourceSelection(project, clip, source, { startFrame: 100, endFrame: 300 }), {
-		display: { startFrame: 100, endFrame: 400 }, source: { startFrame: 100, endFrame: 400 },
-	});
-	assert.deepEqual(clipSourceSelection(project, clip, source, { startFrame: 300, endFrame: 500 }), {
-		display: { startFrame: 200, endFrame: 500 }, source: { startFrame: 200, endFrame: 500 },
-	});
+	for (const [input, input2, expected, expected2] of [
+		[100, 300, 100, 400],
+		[300, 500, 200, 500],
+	] as const) {
+		assert.deepEqual(clipSourceSelection(project, clip, source, { startFrame: input, endFrame: input2 }), {
+			display: { startFrame: expected, endFrame: expected2 }, source: { startFrame: expected, endFrame: expected2 },
+		});
+	}
 });
 
 

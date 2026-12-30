@@ -10,12 +10,7 @@ import {
 	createScapeInspectionService,
 } from '../src/common/editor/controller/document/internal/scape/scape-inspection-service.ts';
 import { createScapeInspectionQuiescence } from '../src/common/editor/controller/document/internal/scape/scape-inspection-quiescence.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
-
-function deferred<Value>() {
-	const { promise, resolve } = createTestDeferred<Value>();
-	return { promise, resolve };
-}
+import { deferredResolution as deferred } from './helpers/async-test-control.ts';
 
 test('inspection owns its signal and snapshots caller options before async work', async () => {
 	const lifetime = new EditorControllerLifetime();

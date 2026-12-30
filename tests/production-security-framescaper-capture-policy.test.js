@@ -75,10 +75,14 @@ test('Framescaper capability and quality inventories retain capture activation a
 	assert.deepEqual(framescaper.applicationFeatures, {
 		framescaperCapture: true, framescaperWebVcr: true,
 	});
-	assert.equal(framescaper.platforms['web-core'].status, 'available');
-	assert.equal(framescaper.platforms['web-enhanced'].status, 'partial');
-	assert.equal(framescaper.platforms['electron-enhanced'].status, 'partial');
-	assert.equal(framescaper.platforms['electron-only'].status, 'partial');
+	for (const [property, expected] of [
+		['web-core', 'available'],
+		['web-enhanced', 'partial'],
+		['electron-enhanced', 'partial'],
+		['electron-only', 'partial'],
+	]) {
+		assert.equal(framescaper.platforms[property].status, expected);
+	}
 	for (const [tier, paths] of Object.entries({
 		'web-core': [
 			'src/framescaper/editor-project.ts',

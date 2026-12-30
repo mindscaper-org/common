@@ -95,8 +95,9 @@ test('legacy AUP conversion retains admitted equal-length linked channel arrays'
 	});
 
 	assert.equal(calls.blockReads, 2);
-	assert.strictEqual(converted.sources[0].channels[0], admittedChannels[0]);
-	assert.strictEqual(converted.sources[0].channels[1], admittedChannels[1]);
+	for (const input of [0, 1] as const) {
+		assert.strictEqual(converted.sources[0].channels[input], admittedChannels[input]);
+	}
 });
 
 test('legacy AUP conversion retains an admitted zero-padded linked channel', async () => {
@@ -117,8 +118,9 @@ test('legacy AUP conversion retains an admitted zero-padded linked channel', asy
 
 	assert.equal(calls.blockReads, 1);
 	assert.deepEqual([...admittedChannels[1]], [0, 0]);
-	assert.strictEqual(converted.sources[0].channels[0], admittedChannels[0]);
-	assert.strictEqual(converted.sources[0].channels[1], admittedChannels[1]);
+	for (const input of [0, 1] as const) {
+		assert.strictEqual(converted.sources[0].channels[input], admittedChannels[input]);
+	}
 });
 
 function projectXml(wavetracks: string[]) {

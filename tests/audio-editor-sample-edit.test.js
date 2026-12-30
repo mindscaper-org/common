@@ -72,16 +72,24 @@ test('sample editing is exposed only once a sample is drawn as its own stem', ()
 	assert.equal(AUDIO_EDITOR_SAMPLE_EDIT_MIN_PIXELS_PER_SAMPLE, 4);
 	// The pencil arrives exactly when the renderer starts drawing sample heads.
 	assert.equal(audacityWaveformShowsPoints(AUDIO_EDITOR_SAMPLE_EDIT_MIN_PIXELS_PER_SAMPLE), true);
-	assert.equal(canEditAudioSamplesAtZoom(191_999, 48_000), false);
-	assert.equal(canEditAudioSamplesAtZoom(192_000, 48_000), true);
-	assert.equal(canEditAudioSamplesAtZoom(384_000, 48_000), true);
+	for (const [input, expected] of [
+		[191_999, false],
+		[192_000, true],
+		[384_000, true],
+	]) {
+		assert.equal(canEditAudioSamplesAtZoom(input, 48_000), expected);
+	}
 	assert.equal(canEditAudioSamplesAtZoom(Infinity, 48_000), false);
 });
 
 test('timeline mapping and pencil interpolation honor stretched and reversed clips', () => {
-	assert.equal(timelineFrameToSourceFrame(CLIP, SOURCE, 100), 1_000);
-	assert.equal(timelineFrameToSourceFrame(CLIP, SOURCE, 101), 1_002);
-	assert.equal(timelineFrameToSourceFrame(CLIP, SOURCE, 5_099), 10_998);
+	for (const [input, expected] of [
+		[100, 1_000],
+		[101, 1_002],
+		[5_099, 10_998],
+	]) {
+		assert.equal(timelineFrameToSourceFrame(CLIP, SOURCE, input), expected);
+	}
 
 	const edits = createPencilSampleEdits({
 		clip: CLIP,

@@ -85,8 +85,9 @@ test('calendar previews do not downgrade stable builds on the same or an earlier
 test('calendar update selection handles migration from legacy versions and preserves product isolation', () => {
 	const soundscaper = release('Soundscaper-alpha.2026.Nov.11.a', true);
 	const framescaper = release('Framescaper-rc.2026.Nov.12.a', true);
-	assert.equal(selectUpdate([soundscaper, framescaper], '1.0.0', 'v'), soundscaper);
-	assert.equal(selectUpdate([soundscaper, framescaper], '1.0.0', 'soundscaper-v'), soundscaper);
+	for (const input of ['v', 'soundscaper-v'] as const) {
+		assert.equal(selectUpdate([soundscaper, framescaper], '1.0.0', input), soundscaper);
+	}
 	assert.equal(selectUpdate([soundscaper, framescaper], '1.0.0', 'framescaper-v'), framescaper);
 	assert.equal(selectUpdate([release('v9.0.0')], soundscaper.tag_name, 'v'), null);
 });

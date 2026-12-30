@@ -80,18 +80,17 @@ test('a closed-project watch rule does not fail manual reconcile for the others'
 		volumeIdentity: 'volume-a', directoryIdentity: 'directory-a', authorizedAtMs: 0,
 	}, lease, 0);
 	const watch = new FramescaperNativeWatchRepository(database);
-	watch.create({
-		ruleId: 'e'.repeat(32), grantId: GRANT_ID,
-		schemaFamily: 'framescaper', schemaVersion: 1, projectId: 'project-open',
-		binId: 'project-bin',
-		extensions: ['mov'], createdAtMs: 0,
-	}, lease, 0);
-	watch.create({
-		ruleId: 'f'.repeat(32), grantId: GRANT_ID,
-		schemaFamily: 'framescaper', schemaVersion: 1, projectId: 'project-closed',
-		binId: 'project-bin',
-		extensions: ['mov'], createdAtMs: 0,
-	}, lease, 0);
+	for (const [input, input2] of [
+		['e', 'project-open'],
+		['f', 'project-closed'],
+	] as const) {
+		watch.create({
+			ruleId: input.repeat(32), grantId: GRANT_ID,
+			schemaFamily: 'framescaper', schemaVersion: 1, projectId: input2,
+			binId: 'project-bin',
+			extensions: ['mov'], createdAtMs: 0,
+		}, lease, 0);
+	}
 	let reconciliations = 0;
 	const controller = new FramescaperNativeServicesControllerV3({
 		queue: { listStatusProjections: () => [] }, roots, watch,

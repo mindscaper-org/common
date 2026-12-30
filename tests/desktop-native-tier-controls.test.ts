@@ -103,18 +103,17 @@ test('the five closed actions route once and return the fresh snapshot', async (
 		'set-native-effect-discovery-enabled',
 	]);
 
-	await applyDesktopNativeTierControl(
-		{ action: 'set-probe-helper-enabled', enabled: true }, fixture.settings, fixture.tier,
-	);
-	await applyDesktopNativeTierControl(
-		{ action: 'clear-probe-helper-quarantine' }, fixture.settings, fixture.tier,
-	);
-	await applyDesktopNativeTierControl(
-		{ action: 'set-audio-helper-enabled', enabled: true }, fixture.settings, fixture.tier,
-	);
-	await applyDesktopNativeTierControl(
-		{ action: 'clear-audio-helper-quarantine' }, fixture.settings, fixture.tier,
-	);
+	for (const [input, input2] of [
+		['set-probe-helper-enabled', 'clear-probe-helper-quarantine'],
+		['set-audio-helper-enabled', 'clear-audio-helper-quarantine'],
+	] as const) {
+		await applyDesktopNativeTierControl(
+			{ action: input, enabled: true }, fixture.settings, fixture.tier,
+		);
+		await applyDesktopNativeTierControl(
+			{ action: input2 }, fixture.settings, fixture.tier,
+		);
+	}
 	const result = await applyDesktopNativeTierControl(
 		{ action: 'set-native-effect-discovery-enabled', enabled: true }, fixture.settings, fixture.tier,
 	);

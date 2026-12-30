@@ -9,7 +9,7 @@ import {
 	MEDIA_ASSET_CHUNK_STORAGE_TYPE,
 	MEDIA_ASSET_STREAM_CHUNK_BYTES,
 } from '../src/common/editor/storage/media-asset-write-repository.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 
 test('a load registers before its first await, so a same-turn clear admits it instead of fencing it', async () => {
 	const store = memoryStore('same-turn-clear');
@@ -339,8 +339,7 @@ interface Deferred {
 }
 
 function deferred(): Deferred {
-	const { promise, resolve } = createTestDeferred<void>();
-	return { promise, resolve };
+	return deferredSignal();
 }
 
 function digest(bytes: Uint8Array) {

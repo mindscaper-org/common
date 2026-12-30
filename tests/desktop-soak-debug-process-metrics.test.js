@@ -64,8 +64,9 @@ test('the sandbox preload exposes soak diagnostics only under the startup flag',
 	assert.equal(Object.hasOwn(dormant.bridge, 'readSoakProcessMetrics'), false);
 	assert.equal(Object.hasOwn(dormant.bridge, 'checkpointSoakMainCoverage'), false);
 	const dormantWithoutProcess = evaluatePreload(source, undefined, response);
-	assert.equal(Object.hasOwn(dormantWithoutProcess.bridge, 'readSoakProcessMetrics'), false);
-	assert.equal(Object.hasOwn(dormantWithoutProcess.bridge, 'checkpointSoakMainCoverage'), false);
+	for (const input of ['readSoakProcessMetrics', 'checkpointSoakMainCoverage']) {
+		assert.equal(Object.hasOwn(dormantWithoutProcess.bridge, input), false);
+	}
 	const framescaper = evaluatePreload(source, [
 		'electron', '--soundscaper-product=framescaper', SOAK_DEBUG_FLAG,
 	], response);

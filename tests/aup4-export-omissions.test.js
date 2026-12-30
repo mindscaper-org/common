@@ -173,9 +173,9 @@ test('AUP4 export safely handles a video-only timeline without requesting PCM', 
 
 	const snapshot = normalizeAup4ExportSnapshot(project, []);
 	assert.deepEqual(snapshot.sources, []);
-	assert.deepEqual(snapshot.project.sources, []);
-	assert.deepEqual(snapshot.project.clips, []);
-	assert.deepEqual(snapshot.project.tracks, []);
+	for (const property of ['sources', 'clips', 'tracks']) {
+		assert.deepEqual(snapshot.project[property], []);
+	}
 	assert.ok(snapshot.compatibilityReport.items.some((item) => (
 		item.code === 'VIDEO_OMITTED' && item.severity === 'warning'
 	)));

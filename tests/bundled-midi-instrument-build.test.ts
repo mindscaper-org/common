@@ -59,11 +59,15 @@ test('Windows VST3 staging omits JUCE shell decoration and preserves payload fil
 		sourceRoots: { 'surge-xt': join(root, 'surge'), dexed: join(root, 'dexed') },
 		buildRoot: join(root, 'build'), installRoot: join(root, 'install') });
 	const dexed = engines.find(engine => engine.id === 'dexed')!;
-	await writeFixture(dexed.output, 'desktop.ini', '[.ShellClassInfo]');
-	await writeFixture(dexed.output, 'Plugin.ico', 'shell icon');
-	await writeFixture(dexed.output, 'Contents/x86_64-win/Dexed.vst3', 'instrument');
-	await writeFixture(dexed.output, 'Contents/Resources/moduleinfo.json', '{}');
-	await writeFixture(dexed.output, 'unexpected.txt', 'validation still sees unexpected files');
+	for (const [value, value2] of [
+		['desktop.ini', '[.ShellClassInfo]'],
+		['Plugin.ico', 'shell icon'],
+		['Contents/x86_64-win/Dexed.vst3', 'instrument'],
+		['Contents/Resources/moduleinfo.json', '{}'],
+		['unexpected.txt', 'validation still sees unexpected files'],
+	] as const) {
+		await writeFixture(dexed.output, value, value2);
+	}
 	stageBundledMidiInstrument(dexed, installRoot);
 	const bundle = join(installRoot, 'runtime/instruments/Dexed.vst3');
 	assert.deepEqual((await readdir(bundle)).sort(), ['Contents', 'unexpected.txt']);

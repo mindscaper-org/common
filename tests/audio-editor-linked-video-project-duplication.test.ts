@@ -115,8 +115,9 @@ test('concurrent same-destination duplicates publish one project and one alias s
 		fixture.store.duplicateProject(SOURCE_PROJECT_ID, { id: COPY_PROJECT_ID }),
 		fixture.store.duplicateProject(SOURCE_PROJECT_ID, { id: COPY_PROJECT_ID }),
 	]);
-	assert.equal(outcomes.filter(({ status }) => status === 'fulfilled').length, 1);
-	assert.equal(outcomes.filter(({ status }) => status === 'rejected').length, 1);
+	for (const input of ['fulfilled', 'rejected'] as const) {
+		assert.equal(outcomes.filter(({ status }) => status === input).length, 1);
+	}
 	assert.ok(await fixture.store.loadProject(COPY_PROJECT_ID));
 	assert.ok(await fixture.store.getLinkedVideoOriginalBinding(COPY_PROJECT_ID, SOURCE_ID));
 	assert.deepEqual(fixture.releases, []);

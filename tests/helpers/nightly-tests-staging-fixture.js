@@ -318,11 +318,15 @@ export async function createFixture(context) {
 	}
 	await symlink('bin/runtime', join(browserSourceRoot, 'chromium-101/libalias'));
 	const framework = join(browserSourceRoot, 'chromium-101/WebKit.framework');
-	await writeFixtureFile(framework, 'Versions/A/WebKit', 'fixture');
-	await writeFixtureFile(framework, 'Versions/A/Resources/Info.plist', 'fixture');
-	await writeFixtureFile(framework, 'Versions/A/Headers/WebKit.h', 'fixture');
-	await writeFixtureFile(framework, 'Versions/A/PrivateHeaders/VideoTarget.h', 'fixture');
-	await writeFixtureFile(framework, 'Versions/A/WebKit.tbd', 'fixture');
+	for (const value of [
+		'Versions/A/WebKit',
+		'Versions/A/Resources/Info.plist',
+		'Versions/A/Headers/WebKit.h',
+		'Versions/A/PrivateHeaders/VideoTarget.h',
+		'Versions/A/WebKit.tbd',
+	]) {
+		await writeFixtureFile(framework, value, 'fixture');
+	}
 	for (const hollow of ['Versions/A/Frameworks', 'Versions/A/Modules/nested']) {
 		await mkdir(join(framework, hollow), { recursive: true });
 	}

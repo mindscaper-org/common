@@ -90,8 +90,9 @@ test('keyboard resizing commits a bounded five-percent step', async () => {
 			onPreview={() => undefined} onCommit={(ratio) => commits.push(ratio)}
 		/>));
 		const props = reactProps(dom.one('[data-stereo-channel-divider]'));
-		await act(async () => props.onKeyDown({ key: 'ArrowDown', preventDefault() {}, stopPropagation() {} }));
-		await act(async () => props.onKeyDown({ key: 'Home', preventDefault() {}, stopPropagation() {} }));
+		for (const input of ['ArrowDown', 'Home'] as const) {
+			await act(async () => props.onKeyDown({ key: input, preventDefault() {}, stopPropagation() {} }));
+		}
 		assert.deepEqual(commits, [0.8, 0.2]);
 	} finally {
 		await act(async () => root.unmount());

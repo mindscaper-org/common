@@ -15,8 +15,12 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 test('desktop close recognizes unsealed 8A/Web VCR work but not durable recovery', () => {
 	assert.equal(editorCloseHasActiveWork({ capture: { phase: 'recording' } }), true);
 	assert.equal(editorCloseHasActiveWork({ webVcr: { modeActive: true, phase: 'preparing' } }), true);
-	assert.equal(editorCloseHasActiveWork({ capture: { phase: 'recovery' }, webVcr: { modeActive: true, phase: 'recovery' } }), false);
-	assert.equal(editorCloseHasActiveWork({ capture: { phase: 'previewing' }, webVcr: { modeActive: true, phase: 'ready' } }), false);
+	for (const [input, input2] of [
+		['recovery', 'recovery'],
+		['previewing', 'ready'],
+	] as const) {
+		assert.equal(editorCloseHasActiveWork({ capture: { phase: input }, webVcr: { modeActive: true, phase: input2 } }), false);
+	}
 });
 
 test('desktop close awaits capture sealing before it may flush', async () => {

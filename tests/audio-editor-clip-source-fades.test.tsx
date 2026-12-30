@@ -33,8 +33,9 @@ test('source fade portals remain attached after panning away and back to the act
 		await act(async () => reactProps(incoming).onKeyDown({ target: incoming, currentTarget: incoming, key: 'Tab',
 			shiftKey: false, altKey: false, metaKey: false, ctrlKey: false, preventDefault() {}, stopPropagation() {} }));
 		assert.equal(dom.container.ownerDocument.activeElement, dom.one('[data-source-wave-test]'), 'source Tab remains within its waveform owner');
-		assert.equal(dom.one('[data-fade-boundary="in"]').getAttribute('x1'), '100');
-		assert.equal(dom.one('[data-fade-boundary="in"]').getAttribute('x2'), '100');
+		for (const input of ['x1', 'x2'] as const) {
+			assert.equal(dom.one('[data-fade-boundary="in"]').getAttribute(input), '100');
+		}
 		assert.ok(dom.find('[data-fade-shading]'));
 		assert.equal(dom.find('[data-fade-boundary="out"]'), null, 'zero-length fades have no guide');
 		await act(async () => { root.render(<Subject startFrame={1_025} endFrame={1_075} />); });

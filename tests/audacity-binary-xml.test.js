@@ -40,9 +40,13 @@ test('Audacity binary XML preserves typed attributes, duplicate names, blobs, an
 	assert.equal(decoded.charSize, 1);
 	assert.equal(decoded.root.name, 'project');
 	assert.equal(audacityXmlAttribute(decoded.root, 'version'), '2.0.0');
-	assert.equal(audacityXmlAttribute(decoded.root, 'signed-int'), -2_147_483_648);
-	assert.equal(audacityXmlAttribute(decoded.root, 'signed-long'), 2_147_483_647);
-	assert.equal(audacityXmlAttribute(decoded.root, 'unsigned-size'), 0xffff_ffff);
+	for (const [input, expected] of [
+		['signed-int', -2_147_483_648],
+		['signed-long', 2_147_483_647],
+		['unsigned-size', 0xffff_ffff],
+	]) {
+		assert.equal(audacityXmlAttribute(decoded.root, input), expected);
+	}
 	assert.deepEqual(audacityXmlAttributes(decoded.root, 'gain').map((entry) => entry.type), ['float', 'double']);
 	assert.deepEqual(audacityXmlAttributes(decoded.root, 'gain').map((entry) => entry.digits), [6, 17]);
 	assert.equal(audacityXmlAttribute(decoded.root, 'frames'), 9_007_199_254_740_993n);

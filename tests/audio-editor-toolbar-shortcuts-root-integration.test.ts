@@ -122,10 +122,13 @@ test('actual custom-button drafts reject blank names and Cancel or Escape never 
 	assert.equal(button(session, 'Save', dialog).disabled, true);
 	await configure(session, dialog, 'Cancelled custom action', 'delete-leave-gap', 'ACCIACCATURA');
 	assert.equal(button(session, 'ACCIACCATURA', dialog).textContent, '\uF427');
-	assert.equal(button(session, 'Save', dialog).disabled, false);
-	await dom.setValue(labeledInput(dom, 'Name', dialog), '   ');
-	assert.equal(button(session, 'Save', dialog).disabled, true);
-	await dom.setValue(labeledInput(dom, 'Name', dialog), 'Cancelled custom action');
+	for (const [expected, value] of [
+		[false, '   '],
+		[true, 'Cancelled custom action'],
+	] as const) {
+		assert.equal(button(session, 'Save', dialog).disabled, expected);
+		await dom.setValue(labeledInput(dom, 'Name', dialog), value);
+	}
 	await dom.click(button(session, 'Cancel', dialog));
 	await dom.wait(() => !dialog.isConnected, 'Cancel closes the real draft');
 	assertToolbarAbsent(session, 'Cancelled custom action');
@@ -199,8 +202,9 @@ test('actual duplicate-action custom buttons keep distinct ids when the first is
 		await configure(session, dialog, name, UNDO);
 		await save(session, dialog);
 	}
-	assert.equal(button(session, 'First custom undo', session.container).isConnected, true);
-	assert.equal(button(session, 'Second custom undo', session.container).isConnected, true);
+	for (const input of ['First custom undo', 'Second custom undo'] as const) {
+		assert.equal(button(session, input, session.container).isConnected, true);
+	}
 	const [first, second] = await storedButtons(session);
 	assert.ok(first && second);
 	assert.ok(typeof first.id === 'string' && typeof second.id === 'string');

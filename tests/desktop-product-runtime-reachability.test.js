@@ -28,13 +28,14 @@ export const helper = join(
 );
 await import('#desktop-runtime/alias');
 `);
-	await writeFile(join(compiledRoot, 'desktop/root.js'), `
-import './static.js';
-export const worker = new URL('./worker.js', import.meta.url);
-`);
-	await writeFile(join(compiledRoot, 'desktop/static.js'), 'export const value = true;\n');
-	await writeFile(join(compiledRoot, 'desktop/worker.js'), 'export const worker = true;\n');
-	await writeFile(join(compiledRoot, 'desktop/alias.js'), 'export const alias = true;\n');
+	for (const [input, value] of [
+		['desktop/root.js', '\nimport \'./static.js\';\nexport const worker = new URL(\'./worker.js\', import.meta.url);\n'],
+		['desktop/static.js', 'export const value = true;\n'],
+		['desktop/worker.js', 'export const worker = true;\n'],
+		['desktop/alias.js', 'export const alias = true;\n'],
+	]) {
+		await writeFile(join(compiledRoot, input), value);
+	}
 	const completeFiles = [
 		'desktop/alias.js', 'desktop/root.js', 'desktop/static.js', 'desktop/worker.js',
 	];

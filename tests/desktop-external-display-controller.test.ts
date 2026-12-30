@@ -16,10 +16,12 @@ test('Linux native Wayland placement fails closed while X11 and XWayland are exp
 	assert.deepEqual(externalDisplayPlacementSupport('linux', 'wayland'), {
 		supported: false, reason: 'native-wayland-placement-unavailable',
 	});
-	assert.deepEqual(externalDisplayPlacementSupport('linux', 'x11'), { supported: true, reason: null });
-	assert.deepEqual(externalDisplayPlacementSupport('linux', 'xwayland'), { supported: true, reason: null });
-	assert.equal(externalDisplayPlacementSupport('darwin', undefined).supported, true);
-	assert.equal(externalDisplayPlacementSupport('win32', undefined).supported, true);
+	for (const input of ['x11', 'xwayland'] as const) {
+		assert.deepEqual(externalDisplayPlacementSupport('linux', input), { supported: true, reason: null });
+	}
+	for (const input of ['darwin', 'win32'] as const) {
+		assert.equal(externalDisplayPlacementSupport(input, undefined).supported, true);
+	}
 });
 
 test('the session window is sandboxed, shares evaluated frames, and presents them as SDR', async () => {

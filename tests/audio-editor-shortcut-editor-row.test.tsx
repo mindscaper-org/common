@@ -131,24 +131,18 @@ test('changing a binding count hands focus to the next useful control', async ()
 		await act(async () => root.render(shortcutRow({
 			[ACTION_ID]: ['Ctrl+Delete', 'Ctrl+Backspace', 'Ctrl+Shift+Delete'],
 		})));
-		await act(async () => { reactProps(dom.one('[data-shortcut-remove="2"]')).onClick?.({}); });
-		assert.equal(
-			dom.container.ownerDocument.activeElement?.getAttribute('data-shortcut-remove'),
-			'1',
-			'removing the trailing binding leaves focus on the one that becomes last',
-		);
-		await act(async () => { reactProps(dom.one('[data-shortcut-remove="0"]')).onClick?.({}); });
-		assert.equal(
-			dom.container.ownerDocument.activeElement?.getAttribute('data-shortcut-add'),
-			'true',
-			'a lone binding carries no remove control, so the add control takes focus',
-		);
-		await act(async () => { reactProps(dom.one('[data-shortcut-add="true"]')).onClick?.({}); });
-		assert.equal(
-			dom.container.ownerDocument.activeElement?.getAttribute('data-shortcut-binding'),
-			'1',
-			'adding a binding focuses its new input',
-		);
+		for (const [input, input2, expected, message] of [
+			['[data-shortcut-remove="2"]', 'data-shortcut-remove', '1', 'removing the trailing binding leaves focus on the one that becomes last'],
+			['[data-shortcut-remove="0"]', 'data-shortcut-add', 'true', 'a lone binding carries no remove control, so the add control takes focus'],
+			['[data-shortcut-add="true"]', 'data-shortcut-binding', '1', 'adding a binding focuses its new input'],
+		] as const) {
+			await act(async () => { reactProps(dom.one(input)).onClick?.({}); });
+			assert.equal(
+				dom.container.ownerDocument.activeElement?.getAttribute(input2),
+				expected,
+				message,
+			);
+		}
 	} finally {
 		await act(async () => root.unmount());
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;

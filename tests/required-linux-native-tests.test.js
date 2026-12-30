@@ -102,6 +102,7 @@ test('the custom reporter records an in-scope implicit skip for its parent proce
 
 test('required Linux native mode is admitted only on the canonical CI host', () => {
 	assert.doesNotThrow(() => assertRequiredLinuxNativeTestHost('linux', 'x64'));
-	assert.throws(() => assertRequiredLinuxNativeTestHost('linux', 'arm64'), /require linux-x64/u);
-	assert.throws(() => assertRequiredLinuxNativeTestHost('darwin', 'arm64'), /require linux-x64/u);
+	for (const input of ['linux', 'darwin']) {
+		assert.throws(() => assertRequiredLinuxNativeTestHost(input, 'arm64'), /require linux-x64/u);
+	}
 });

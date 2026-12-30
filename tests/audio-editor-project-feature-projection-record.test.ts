@@ -83,14 +83,12 @@ test('project feature projection limits preserve bounded-string and lower-only a
 	assert.equal(projectFeatureLowerOnlyLimit(0, 8, 'maximum'), 0);
 	assert.equal(projectFeatureLowerOnlyLimit(7, 8, 'maximum'), 7);
 
-	assert.throws(
-		() => projectFeatureBoundedString('', 'Value', 6),
-		/Value must be a non-empty bounded string/u,
-	);
-	assert.throws(
-		() => projectFeatureBoundedString('toolong', 'Value', 6),
-		/Value must be a non-empty bounded string/u,
-	);
+	for (const input of ['', 'toolong'] as const) {
+		assert.throws(
+			() => projectFeatureBoundedString(input, 'Value', 6),
+			/Value must be a non-empty bounded string/u,
+		);
+	}
 	assert.throws(
 		() => projectFeatureLowerOnlyLimit(-1, 8, 'maximum'),
 		/maximum must be a non-negative safe integer/u,

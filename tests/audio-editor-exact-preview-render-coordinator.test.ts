@@ -15,8 +15,9 @@ void test('a seek during an exact render discards the old frame and requests the
 	const request = { isCurrent: () => true, publish: (frame: number) => { published.push(frame); }, onError: (error: unknown) => assert.fail(String(error)) };
 	const pending = coordinator.run({ ...request, render: () => oldFrame.promise });
 	assert.equal(coordinator.deferWhileActive(), true);
-	await coordinator.run({ ...request, render: async () => { assert.fail('renders must stay serial'); } });
-	await coordinator.run({ ...request, render: async () => { assert.fail('coalesce further redraws'); } });
+	for (const input of ['renders must stay serial', 'coalesce further redraws'] as const) {
+		await coordinator.run({ ...request, render: async () => { assert.fail(input); } });
+	}
 	oldFrame.resolve(0);
 	await pending;
 	assert.deepEqual(published, []);

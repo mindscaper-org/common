@@ -125,9 +125,9 @@ test('defers effects on entries that are not decodable yet instead of reporting 
 		referenceHeight: 1_080,
 	});
 	assert.equal(report.rendererStatus, 'available');
-	assert.deepEqual(report.effects.fallbackRendered, []);
-	assert.deepEqual(report.effects.omitted, []);
-	assert.deepEqual(report.effects.requested, []);
+	for (const property of ['fallbackRendered', 'omitted', 'requested']) {
+		assert.deepEqual(report.effects[property], []);
+	}
 	assert.equal(report.status, 'rendered');
 	assert.equal(report.renderedEntryCount, 0);
 	compositor.dispose();
@@ -165,8 +165,9 @@ test('a buffering sibling does not detach a rendered adjustment layer from its l
 		entries: [createEntry(0, 'effect-buffering'), createEntry(4, 'effect-ready')],
 		effects: [{ id: 'adjustment-ready', type: 'color-adjust', enabled: true, params: { brightness: 0.1 } }],
 	}], { referenceWidth: 1_920, referenceHeight: 1_080 });
-	assert.deepEqual(report.effects.requested, ['effect-ready', 'adjustment-ready']);
-	assert.deepEqual(report.effects.rendered, ['effect-ready', 'adjustment-ready']);
+	for (const property of ['requested', 'rendered']) {
+		assert.deepEqual(report.effects[property], ['effect-ready', 'adjustment-ready']);
+	}
 	assert.deepEqual(report.effects.omitted, []);
 	assert.equal(report.status, 'rendered');
 	compositor.dispose();

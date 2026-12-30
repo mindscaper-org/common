@@ -163,17 +163,26 @@ test('runtime provenance entries and distribution checks fail closed without cla
 	const provenance = new Map(matrix.runtimeProvenance.map((artifact) => [artifact.id, artifact]));
 
 	assert.equal(checks.size, matrix.distributionChecks.length, 'distribution check IDs must be unique');
-	assert.equal(checks.get('desktop-notice-delivery').status, 'implemented');
-	assert.equal(checks.get('desktop-bundled-codec-corresponding-source').status, 'implemented');
-	assert.equal(checks.get('libsndfile-web-corresponding-source').status, 'implemented');
+	for (const input of [
+		'desktop-notice-delivery',
+		'desktop-bundled-codec-corresponding-source',
+		'libsndfile-web-corresponding-source',
+	]) {
+		assert.equal(checks.get(input).status, 'implemented');
+	}
 	const sndfilePin = await readJson(new URL('../src/common/editor/sndfile/source-manifest.json', import.meta.url));
-	assert.equal(provenance.get('libsndfile-1-2-2-browser-wasm').sha256, sndfilePin.files['sndfile-codec.wasm'].sha256);
-	assert.equal(provenance.get('libsndfile-1-2-2-browser-wasm').byteLength, sndfilePin.files['sndfile-codec.wasm'].byteLength);
-	assert.equal(checks.get('web-bundled-codec-corresponding-source').status, 'blocked');
-	assert.equal(checks.get('ffmpeg-runtime-manifest-integrity').status, 'implemented');
-	assert.equal(checks.get('web-notice-delivery').status, 'blocked');
-	assert.equal(checks.get('ffmpeg-enabled-library-corresponding-source').status, 'blocked');
-	assert.equal(checks.get('ffmpeg-enabled-codec-patent-review').status, 'blocked');
+	for (const property of ['sha256', 'byteLength']) {
+		assert.equal(provenance.get('libsndfile-1-2-2-browser-wasm')[property], sndfilePin.files['sndfile-codec.wasm'][property]);
+	}
+	for (const [input, expected] of [
+		['web-bundled-codec-corresponding-source', 'blocked'],
+		['ffmpeg-runtime-manifest-integrity', 'implemented'],
+		['web-notice-delivery', 'blocked'],
+		['ffmpeg-enabled-library-corresponding-source', 'blocked'],
+		['ffmpeg-enabled-codec-patent-review', 'blocked'],
+	]) {
+		assert.equal(checks.get(input).status, expected);
+	}
 	for (const path of ['scripts/desktop-after-pack.mjs', 'tests/desktop-packaged-ffmpeg-runtime.test.js']) {
 		assert.ok(checks.get('desktop-notice-delivery').evidence.includes(path),
 			'desktop-notice-delivery must retain post-copy verification evidence');
@@ -295,8 +304,9 @@ test('runtime provenance entries and distribution checks fail closed without cla
 		/live-16x16-one-frame-rgba-plus-48khz-stereo-audio.*finite-container.*exact-ffprobe-two-track-codec-geometry-inspection/u);
 	assert.equal(codecPolicy.videoProvider.bundled.status, 'disabled');
 	assert.equal(codecPolicy.videoProvider.operatingSystem.status, 'disabled');
-	assert.match(codecPolicy.videoProvider.operatingSystem.windows, /no-direct.*video-provider/u);
-	assert.match(codecPolicy.videoProvider.operatingSystem.macos, /no-direct.*video-provider/u);
+	for (const property of ['windows', 'macos']) {
+		assert.match(codecPolicy.videoProvider.operatingSystem[property], /no-direct.*video-provider/u);
+	}
 	assert.match(codecPolicy.executionStatus.webmAv1, /separately-shipped-os-video.*disabled/u);
 	assert.match(codecPolicy.videoProvider.external.webm, /VP9\/Opus.*not-AV1/iu);
 	assert.match(codecPolicy.videoProvider.av1, /no-dav1d.*execution-path.*fail-closed/iu);

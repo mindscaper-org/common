@@ -119,10 +119,14 @@ test('Framescaper native media, hardware, and OFX authorities default off and pe
 	const filePath = join(root, 'settings.json');
 	const settings = new DesktopSettingsStore(filePath);
 	const initial = await settings.load(['en-US']);
-	assert.equal(initial.nativeMediaEnabled, false);
-	assert.equal(initial.nativeHardwareDecodeEnabled, false);
-	assert.equal(initial.nativeHardwareEncodeEnabled, false);
-	assert.equal(initial.ofxConsentEnabled, false);
+	for (const property of [
+		'nativeMediaEnabled',
+		'nativeHardwareDecodeEnabled',
+		'nativeHardwareEncodeEnabled',
+		'ofxConsentEnabled',
+	]) {
+		assert.equal(initial[property], false);
+	}
 
 	await Promise.all([
 		settings.setNativeMediaEnabled(true),
@@ -131,10 +135,14 @@ test('Framescaper native media, hardware, and OFX authorities default off and pe
 		settings.setOfxConsentEnabled(true),
 	]);
 	const durable = JSON.parse(await readFile(filePath, 'utf8'));
-	assert.equal(durable.nativeMediaEnabled, true);
-	assert.equal(durable.nativeHardwareDecodeEnabled, true);
-	assert.equal(durable.nativeHardwareEncodeEnabled, true);
-	assert.equal(durable.ofxConsentEnabled, true);
+	for (const property of [
+		'nativeMediaEnabled',
+		'nativeHardwareDecodeEnabled',
+		'nativeHardwareEncodeEnabled',
+		'ofxConsentEnabled',
+	]) {
+		assert.equal(durable[property], true);
+	}
 });
 
 test('concurrent whole-record setting changes serialize without losing durable fields', async (context) => {
@@ -154,9 +162,13 @@ test('concurrent whole-record setting changes serialize without losing durable f
 	assert.equal(memory.nativeProbeHelperEnabled, true);
 	assert.equal(memory.nativeAudioHelperEnabled, true);
 	assert.equal(memory.nativePluginDiscoveryEnabled, true);
-	assert.equal(durable.nativeProbeHelperEnabled, memory.nativeProbeHelperEnabled);
-	assert.equal(durable.nativeAudioHelperEnabled, memory.nativeAudioHelperEnabled);
-	assert.equal(durable.nativePluginDiscoveryEnabled, memory.nativePluginDiscoveryEnabled);
+	for (const property of [
+		'nativeProbeHelperEnabled',
+		'nativeAudioHelperEnabled',
+		'nativePluginDiscoveryEnabled',
+	]) {
+		assert.equal(durable[property], memory[property]);
+	}
 });
 
 test('the settings mutation queue remains live after a rolled-back write', async (context) => {

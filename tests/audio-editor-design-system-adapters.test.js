@@ -74,11 +74,15 @@ test('time and viewport adapters honor arbitrary V2 project rates', () => {
 });
 
 test('gain and pan adapters preserve their endpoints and clamp external values', () => {
-	assert.equal(gainDbToDesignVolume(-60), 0);
-	assert.equal(gainDbToDesignVolume(-24), 50);
-	assert.equal(gainDbToDesignVolume(12), 100);
-	assert.equal(gainDbToDesignVolume(-100), 0);
-	assert.equal(gainDbToDesignVolume(100), 100);
+	for (const [input, expected] of [
+		[-60, 0],
+		[-24, 50],
+		[12, 100],
+		[-100, 0],
+		[100, 100],
+	]) {
+		assert.equal(gainDbToDesignVolume(input), expected);
+	}
 	assert.equal(designVolumeToGainDb(0), -60);
 	assert.equal(designVolumeToGainDb(50), -24);
 	assert.equal(designVolumeToGainDb(100), 12);
@@ -171,12 +175,16 @@ test('viewport projection includes one viewport of overscan and returns viewport
 			['overscan-after', 1.5, 24_000 / 48_000, 0, 24_000, false, true, 1, 1, false],
 		],
 	);
-	assert.equal(projection.clips[1].timelineStartSeconds, 1.5);
-	assert.equal(projection.clips[1].viewportStartSeconds, -0.5);
-	assert.equal(projection.clips[1].viewportEndSeconds, 0.5);
-	assert.equal(projection.clips[1].timelineDurationSeconds, 1);
-	assert.equal(projection.clips[1].clipStartSeconds, -0.5);
-	assert.equal(projection.clips[1].clipEndSeconds, 0.5);
+	for (const [property, expected] of [
+		['timelineStartSeconds', 1.5],
+		['viewportStartSeconds', -0.5],
+		['viewportEndSeconds', 0.5],
+		['timelineDurationSeconds', 1],
+		['clipStartSeconds', -0.5],
+		['clipEndSeconds', 0.5],
+	]) {
+		assert.equal(projection.clips[1][property], expected);
+	}
 });
 
 test('viewport projection rejects unsafe geometry and clips ending exactly at an overscan edge', () => {

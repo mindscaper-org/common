@@ -153,8 +153,9 @@ test('the diagnostic report is an exact read-only allowlist without project or e
 		name: 'TypeError',
 		code: 'INVALID_STATE',
 	}]);
-	assert.equal(report.capabilities.find(({ id }) => id === 'project')?.available, true);
-	assert.equal(report.capabilities.find(({ id }) => id === 'audioRecording')?.available, true);
+	for (const input of ['project', 'audioRecording'] as const) {
+		assert.equal(report.capabilities.find(({ id }) => id === input)?.available, true);
+	}
 	assert.equal(report.capabilities.some(({ id }) => id === 'privateCapability'), false);
 
 	const serialized = serializeLocalDiagnosticsReport(report);

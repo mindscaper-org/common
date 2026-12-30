@@ -89,12 +89,11 @@ test('helper reopening grants resources read-only and only native bundle code re
 		filesystem, join(root, 'unused'), admitted.executable, new AbortController().signal,
 	);
 	assert.equal(staged.path, admitted.executable.path);
-	assert.deepEqual(staged.resources.map(({ path, kind }) => ({ path, kind })), [{
-		path: admitted.custody.resources[0].path, kind: 'file',
-	}]);
-	assert.deepEqual(staged.runtimeClosure.map(({ path, kind }) => ({ path, kind })), [{
-		path: admitted.custody.runtimeClosure[0].path, kind: 'file',
-	}]);
+	for (const property of ['resources', 'runtimeClosure'] as const) {
+		assert.deepEqual(staged[property].map(({ path, kind }) => ({ path, kind })), [{
+			path: admitted.custody[property][0].path, kind: 'file',
+		}]);
+	}
 	await staged.revalidate();
 	const cloned = structuredClone(admitted.executable);
 	const resource = cloned.custody!.resources[0];

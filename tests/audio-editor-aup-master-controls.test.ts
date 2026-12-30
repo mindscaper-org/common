@@ -245,13 +245,15 @@ test('master conversion keeps its omissions when routing, pan, processing, autom
 	const solo = exportPlan(trackWith({ solo: true }));
 	assert.equal(solo.project.tracks[0]?.solo, true);
 	assert.equal(solo.project.tracks[0]?.mute, false);
-	assert.ok(solo.compatibilityReport.items.some(item => item.code === 'MASTER_GAIN_OMITTED'));
-	assert.ok(solo.compatibilityReport.items.some(item => item.code === 'MASTER_MUTE_OMITTED'));
+	for (const input of ['MASTER_GAIN_OMITTED', 'MASTER_MUTE_OMITTED'] as const) {
+		assert.ok(solo.compatibilityReport.items.some(item => item.code === input));
+	}
 	const mono = exportPlan(programme(.5, true, 1));
 	assert.equal(mono.project.tracks[0]?.gain, .5);
 	assert.equal(mono.project.tracks[0]?.mute, true);
-	assert.ok(mono.compatibilityReport.items.some(item => item.code === 'MASTER_GAIN_OMITTED'));
-	assert.ok(mono.compatibilityReport.items.some(item => item.code === 'MASTER_MUTE_CONVERTED'));
+	for (const input of ['MASTER_GAIN_OMITTED', 'MASTER_MUTE_CONVERTED'] as const) {
+		assert.ok(mono.compatibilityReport.items.some(item => item.code === input));
+	}
 	const atLimit = exportPlan(createSoundscaperProject({ ...beyondNative, tracks: [{ ...direct.tracks[0], gain: 2 }, direct.tracks[1]] }));
 	assert.equal(atLimit.project.tracks[0]?.gain, 4);
 	assert.ok(atLimit.compatibilityReport.items.some(item => item.code === 'MASTER_GAIN_CONVERTED'));

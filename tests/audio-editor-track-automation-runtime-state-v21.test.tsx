@@ -23,9 +23,13 @@ test('hiding controls and reconciling a disappeared route both force the runtime
 	const root = createRoot(dom.container as unknown as Element);
 	try {
 		await act(async () => root.render(<Harness project={PROJECT} runtime={runtime} />));
-		await act(async () => reactProps(dom.one('[data-toggle-automation]')).onClick?.({}));
-		await act(async () => reactProps(dom.one('[data-select-route]')).onClick?.({}));
-		await act(async () => reactProps(dom.one('[data-toggle-automation]')).onClick?.({}));
+		for (const input of [
+			'[data-toggle-automation]',
+			'[data-select-route]',
+			'[data-toggle-automation]',
+		] as const) {
+			await act(async () => reactProps(dom.one(input)).onClick?.({}));
+		}
 		assert.deepEqual(modes, [['read', null]]);
 
 		modes.length = 0;

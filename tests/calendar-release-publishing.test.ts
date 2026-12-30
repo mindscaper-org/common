@@ -37,8 +37,9 @@ test('calendar release preparation rejects semantic versions and synchronizes nu
 		assert.equal(prepared.packageLock.packages[''].version, numeric);
 		assert.equal(prepared.desktopProduct.applicationVersion, version);
 	}
-	assert.throws(() => createSoundscaperReleasePreparation(documents, '2.0.0'), /calendar/iu);
-	assert.throws(() => createSoundscaperReleasePreparation(documents, ' Soundscaper.2026.Nov.11.a'), /calendar/iu);
+	for (const input of ['2.0.0', ' Soundscaper.2026.Nov.11.a'] as const) {
+		assert.throws(() => createSoundscaperReleasePreparation(documents, input), /calendar/iu);
+	}
 });
 
 test('download pages and direct links select new calendar release tags and filenames by release order', () => {

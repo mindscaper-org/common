@@ -92,10 +92,12 @@ test('ADM render safety rejects stereo-expanding effects on mono terminals', () 
 });
 
 test('ADM render safety does not restrict width-preserving mono or stereo effects', () => {
-	assert.deepEqual(findUnsafeAdmRenderEffects({
-		master: { effects: [{ id: 'compressor', type: 'compressor' }] },
-	}, 2), []);
-	assert.deepEqual(findUnsafeAdmRenderEffects({
-		master: { effects: [{ id: 'reverb', type: 'reverb' }] },
-	}, 1), []);
+	for (const [input, input2] of [
+		['compressor', 2],
+		['reverb', 1],
+	] as const) {
+		assert.deepEqual(findUnsafeAdmRenderEffects({
+			master: { effects: [{ id: input, type: input }] },
+		}, input2), []);
+	}
 });

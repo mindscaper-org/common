@@ -35,9 +35,9 @@ test('the package-audit summary covers every product target without release sema
 	assert.equal(summary.passed, false);
 	assert.equal(summary.status, 'unverified');
 	assert.equal(summary.packageCount, 10);
-	assert.equal(Object.hasOwn(summary, 'matrix'), false);
-	assert.equal(Object.hasOwn(summary, 'evidenceAuthenticated'), false);
-	assert.equal(Object.hasOwn(summary, 'evidenceSha256'), false);
+	for (const input of ['matrix', 'evidenceAuthenticated', 'evidenceSha256']) {
+		assert.equal(Object.hasOwn(summary, input), false);
+	}
 	assert.doesNotMatch(JSON.stringify(summary), /qualification|admission|readiness/iu);
 });
 

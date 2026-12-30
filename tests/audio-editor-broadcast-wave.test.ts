@@ -77,11 +77,13 @@ test('BEXT text fields allow their full width, reject unsafe ASCII, and validate
 	assert.throws(() => normalizeBextMetadata({ description: 'D'.repeat(257) }), /at most 256/u);
 	assert.throws(() => normalizeBextMetadata({ originator: 'M\u00fcnchen' }), /ASCII/u);
 	assert.throws(() => normalizeBextMetadata({ originatorReference: 'unsafe\0value' }), /ASCII/u);
-	assert.throws(() => normalizeBextMetadata({ originationDate: '2025-02-29' }), /date/u);
-	assert.throws(() => normalizeBextMetadata({ originationDate: '2026 07 28' }), /date/u);
+	for (const input of ['2025-02-29', '2026 07 28'] as const) {
+		assert.throws(() => normalizeBextMetadata({ originationDate: input }), /date/u);
+	}
 	assert.throws(() => normalizeBextMetadata({ originationTime: '24:00:00' }), /time/u);
-	assert.throws(() => normalizeBextMetadata({ timeReference: '9007199254740992.0' }), /unsigned 64-bit/u);
-	assert.throws(() => normalizeBextMetadata({ timeReference: '18446744073709551616' }), /unsigned 64-bit/u);
+	for (const input of ['9007199254740992.0', '18446744073709551616'] as const) {
+		assert.throws(() => normalizeBextMetadata({ timeReference: input }), /unsigned 64-bit/u);
+	}
 });
 
 test('UMIDs accept formatted 32-byte and 64-byte hexadecimal values and reject other lengths', () => {

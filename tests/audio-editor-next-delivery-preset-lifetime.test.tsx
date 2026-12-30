@@ -32,8 +32,9 @@ for (const operation of ['save', 'delete'] as const) {
 			engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
 		await controller.ready;
 		await controller.actions.project.openById(fixture.project.id);
-		await controller.actions.export.presets.save({ label: 'First preset', kind: 'audio', format: 'wav' });
-		await controller.actions.export.presets.save({ label: 'Second preset', kind: 'audio', format: 'wav' });
+		for (const input of ['First preset', 'Second preset'] as const) {
+			await controller.actions.export.presets.save({ label: input, kind: 'audio', format: 'wav' });
+		}
 		const dom = installReactTestDom();
 		const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
 		const priorReact = globals.React, priorAct = globals.IS_REACT_ACT_ENVIRONMENT;

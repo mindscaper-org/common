@@ -78,11 +78,15 @@ test('export service routes every canonical realtime compressed format with exac
 		assert.equal(fixture.ffmpegSettings[0].channelCount, fixture.plan.channelCount, `${label}:output channels`);
 		assert.equal(fixture.ffmpegSettings[0].channelMapping, 'preserve', `${label}:mapping`);
 		assert.equal(fixture.ffmpegArgs[0].some((argument) => argument.includes('pan=')), false, `${label}:FFmpeg pan`);
-		assertOrdered(fixture.events, 'picker', 'render:realtime', label);
-		assertOrdered(fixture.events, 'staging:close', 'ffmpeg:stat', label);
-		assertOrdered(fixture.events, 'ffmpeg:stat', 'target:open', label);
-		assertOrdered(fixture.events, 'ffmpeg:cleanup', 'staging:remove', label);
-		assertOrdered(fixture.events, 'target:close', 'target:commit', label);
+		for (const [value, value2] of [
+			['picker', 'render:realtime'],
+			['staging:close', 'ffmpeg:stat'],
+			['ffmpeg:stat', 'target:open'],
+			['ffmpeg:cleanup', 'staging:remove'],
+			['target:close', 'target:commit'],
+		] as const) {
+			assertOrdered(fixture.events, value, value2, label);
+		}
 		assert.equal(fixture.events.includes('ffmpeg:encode-file'), false, label);
 		assert.equal(fixture.downloads.length, 0, label);
 		assert.equal(fixture.target.opens(), 1, label);
@@ -140,8 +144,9 @@ test('new compressed formats preserve chooser cancellation, Blob fallback, and c
 	);
 	assert.equal(cancellation.cancelled, true);
 	assert.deepEqual(cancelled.preflightBytes, []);
-	assert.equal(cancelled.events.some((event) => event.startsWith('render:')), false);
-	assert.equal(cancelled.events.some((event) => event.startsWith('ffmpeg:')), false);
+	for (const input of ['render:', 'ffmpeg:'] as const) {
+		assert.equal(cancelled.events.some((event) => event.startsWith(input)), false);
+	}
 
 	const aac = serviceFixture(caseFor('aac-m4a'), 'blob');
 	const fallback = await createEditorExportService(aac.runtime).handleExportAction(

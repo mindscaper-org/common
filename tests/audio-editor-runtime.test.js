@@ -104,9 +104,9 @@ test('Web Audio engine schedules canonical clips, transport, reverse, loop, and 
 	assert.equal(rendered.length, 24_000 + 3_385 + 24_000 + 96_480);
 	assert.equal(offlineContexts.length, 1);
 	assert.ok(Math.abs(offlineContexts[0].bufferSources[0].buffer.getChannelData(0)[47999] - 0.1) < 1e-6);
-	assert.ok(offlineContexts[0].nodeKinds.includes('biquad'));
-	assert.ok(offlineContexts[0].nodeKinds.includes('compressor'));
-	assert.ok(offlineContexts[0].nodeKinds.includes('delay'));
+	for (const input of ['biquad', 'compressor', 'delay']) {
+		assert.ok(offlineContexts[0].nodeKinds.includes(input));
+	}
 	assert.ok(states.includes('playing'));
 	await engine.dispose();
 	assert.equal(realtime.closed, true);

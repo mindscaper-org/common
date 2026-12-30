@@ -54,23 +54,17 @@ function saveDialogFixture() {
 	};
 }
 
-test('the native project save dialog is titled for the project save, not the Audacity export', async () => {
-	const fixture = saveDialogFixture();
-	const options = await fixture.choose('project');
-	assert.equal(options.title, 'Save project');
-});
-
-test('the Audacity interchange export dialog names the interchange export', async () => {
-	const fixture = saveDialogFixture();
-	const options = await fixture.choose('aup4');
-	assert.equal(options.title, 'Export Audacity interchange');
-});
-
-test('the AUP3 export dialog names the Audacity 3 project', async () => {
-	const fixture = saveDialogFixture();
-	const options = await fixture.choose('aup3');
-	assert.equal(options.title, 'Export Audacity 3 project');
-});
+for (const [name, input, expected] of [
+	['the native project save dialog is titled for the project save, not the Audacity export', 'project', 'Save project'],
+	['the Audacity interchange export dialog names the interchange export', 'aup4', 'Export Audacity interchange'],
+	['the AUP3 export dialog names the Audacity 3 project', 'aup3', 'Export Audacity 3 project'],
+] as const) {
+	test(name, async () => {
+		const fixture = saveDialogFixture();
+		const options = await fixture.choose(input);
+		assert.equal(options.title, expected);
+	});
+}
 
 test('every other save purpose keeps the generic export title', async () => {
 	const fixture = saveDialogFixture();

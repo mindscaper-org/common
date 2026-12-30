@@ -88,17 +88,16 @@ test('a changed late local program compares against setup on another synchronous
 	assert.throws(() => parseMidiFile(smf(pc(5), [...on, ...pc(10), ...off])), programOrder);
 });
 
-test('events merged by source sample rounding cannot change an earlier onset patch', () => {
-	const input = smf([...pc(5), ...on, 1, 192, 10, ...off]);
-	input[12] = 127; input[13] = 255;
-	assert.throws(() => parseMidiFile(input, { sampleRate: 8000 }), programOrder);
-});
-
-test('fixed export PPQ cannot hoist a distinct source frame program across its onset', () => {
-	const input = smf([...pc(5), ...on, 1, 192, 10, ...off]);
-	input[12] = 127; input[13] = 255;
-	assert.throws(() => parseMidiFile(input, { sampleRate: 48000 }), programOrder);
-});
+for (const [name, input2] of [
+	['events merged by source sample rounding cannot change an earlier onset patch', 8000],
+	['fixed export PPQ cannot hoist a distinct source frame program across its onset', 48000],
+] as const) {
+	test(name, () => {
+		const input = smf([...pc(5), ...on, 1, 192, 10, ...off]);
+		input[12] = 127; input[13] = 255;
+		assert.throws(() => parseMidiFile(input, { sampleRate: input2 }), programOrder);
+	});
+}
 
 for (const bpm of [120, 20]) test(`project tempo ${bpm} keeps MIDI export faithful or refuses before Save`, async () => {
 	const input = smf([...pc(5), ...on, 1, 192, 10, ...off]); input[12] = 18; input[13] = 192;

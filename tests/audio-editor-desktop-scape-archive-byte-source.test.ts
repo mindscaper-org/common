@@ -15,7 +15,7 @@ import type {
 } from '../src/common/editor/desktop-read-materialization.ts';
 import { restoreNormalizedScapeAbortReason } from '../src/common/scape/abort.ts';
 import { createScapeArchiveByteSource, readScapeArchiveByteRange } from '../src/common/scape/archive-byte-source.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 const DESCRIPTOR = Object.freeze({
 	url: 'soundscaper-app://bundle/_desktop/read/range/session.scape',
@@ -197,8 +197,9 @@ test('desktop .scape sources preserve admitted transport failures and cleanup ca
 				throw primary;
 			},
 		});
-		assert.equal(await rejectionOf(() => source.read({ offset: 0, length: 2 })), primary);
-		assert.equal(await rejectionOf(() => source.read({ offset: 2, length: 2 })), primary);
+		for (const input of [0, 2] as const) {
+			assert.equal(await rejectionOf(() => source.read({ offset: input, length: 2 })), primary);
+		}
 		assert.equal(fetchCalls, 1);
 	});
 
@@ -509,6 +510,5 @@ function deferred<Value>(): Readonly<{
 	promise: Promise<Value>;
 	resolve(value: Value): void;
 }> {
-	const { promise, resolve } = createTestDeferred<Value>();
-	return { promise, resolve };
+	return deferredResolution<Value>();
 }

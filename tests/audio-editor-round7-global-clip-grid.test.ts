@@ -42,12 +42,14 @@ void test('global clip item movement reaches successive snap boundaries and pres
 		assert.ok(clip && 'timelineStartFrame' in clip);
 		return clip.timelineStartFrame;
 	};
-	applyAudacityItemNavigationAction('track-view-item-move-right', actionController);
-	assert.equal(position(), 48_000);
-	applyAudacityItemNavigationAction('track-view-item-move-right', actionController);
-	assert.equal(position(), 96_000);
-	applyAudacityItemNavigationAction('track-view-item-move-left', actionController);
-	assert.equal(position(), 48_000);
+	for (const [input, expected] of [
+		['track-view-item-move-right', 48_000],
+		['track-view-item-move-right', 96_000],
+		['track-view-item-move-left', 48_000],
+	] as const) {
+		applyAudacityItemNavigationAction(input, actionController);
+		assert.equal(position(), expected);
+	}
 	controller.actions.edit.undo();
 	assert.equal(position(), 96_000);
 	controller.actions.edit.redo();

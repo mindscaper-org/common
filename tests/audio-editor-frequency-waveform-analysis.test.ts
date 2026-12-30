@@ -212,20 +212,15 @@ test('bounded rainbow centroids remain on the source-global hop grid while panni
 	assert.deepEqual(panned.centroid.numerators, first.centroid.numerators);
 	assert.deepEqual(panned.centroid.weights, first.centroid.weights);
 	const firstBucket = first.centroid.firstCenterFrame / FREQUENCY_WAVEFORM_HOP_SIZE;
-	assert.deepEqual(
-		first.centroid.numerators,
-		full.levels[0].centroid.numerators.slice(
-			firstBucket,
-			firstBucket + first.centroid.numerators.length,
-		),
-	);
-	assert.deepEqual(
-		first.centroid.weights,
-		full.levels[0].centroid.weights.slice(
-			firstBucket,
-			firstBucket + first.centroid.weights.length,
-		),
-	);
+	for (const property of ['numerators', 'weights'] as const) {
+		assert.deepEqual(
+			first.centroid[property],
+			full.levels[0].centroid[property].slice(
+				firstBucket,
+				firstBucket + first.centroid[property].length,
+			),
+		);
+	}
 });
 
 test('bounded window worker protocol and client preserve visible source geometry', async () => {

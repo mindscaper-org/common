@@ -404,8 +404,9 @@ test('IndexedDB source retirement loads journal rows without materializing unrel
 		for (let index = 0; index < 48; index++) {
 			await store.saveAnalysis(`audio-editor-peaks-v2:${index}`, { levels: [new Float32Array(2_048)] });
 		}
-		await assert.rejects(store.deleteSource('ordinary'), /retained by recording recovery/iu);
-		await assert.rejects(store.deleteSource('take'), /retained by recording recovery/iu);
+		for (const input of ['ordinary', 'take'] as const) {
+			await assert.rejects(store.deleteSource(input), /retained by recording recovery/iu);
+		}
 		await store.deleteSource('free');
 		assert.deepEqual(indexedDB.stats.getAllRequests.filter(({ store: name }) => name === 'analysis').map(({ returned }) => returned),
 			[1, 1, 1, 1, 1, 1]);

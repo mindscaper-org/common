@@ -69,12 +69,14 @@ test('desktop Scape read scopes retain one capability across serialized range co
 		scapeDescriptor(),
 		{},
 		async (source: ScapeArchiveByteSource) => {
-			events.push('consume:start');
-			assert.deepEqual(await source.read({ offset: 0, length: 2 }), Uint8Array.of(1, 2));
-			assert.equal(events.some((event) => event.startsWith('release:')), false);
-			events.push('consume:between');
-			assert.deepEqual(await source.read({ offset: 2, length: 2 }), Uint8Array.of(3, 4));
-			assert.equal(events.some((event) => event.startsWith('release:')), false);
+			for (const [input, input2, expected, expected2] of [
+				['consume:start', 0, 1, 2],
+				['consume:between', 2, 3, 4],
+			] as const) {
+				events.push(input);
+				assert.deepEqual(await source.read({ offset: input2, length: 2 }), Uint8Array.of(expected, expected2));
+				assert.equal(events.some((event) => event.startsWith('release:')), false);
+			}
 			return 'consumed';
 		},
 	);

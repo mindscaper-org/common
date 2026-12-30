@@ -444,18 +444,17 @@ test('IMSC rejects external XML, entities, processing instructions, and active o
 });
 
 test('text sidecars reject active cue markup outside the passive maintained subset', () => {
-	assertInterchangeError(
-		() => importVideoCaptionTrackV1('1\n00:00:00,000 --> 00:00:01,000\n<script>x</script>\n', {
-			format: 'srt', sampleRate: 48_000, ...IMPORT_IDENTITY,
-		}),
-		'ACTIVE_CONTENT',
-	);
-	assertInterchangeError(
-		() => importVideoCaptionTrackV1('WEBVTT\n\ncue\n00:00:00.000 --> 00:00:01.000\n<img src=x>\n', {
-			format: 'webvtt', sampleRate: 48_000, ...IMPORT_IDENTITY,
-		}),
-		'ACTIVE_CONTENT',
-	);
+	for (const [input, input2] of [
+		['1\n00:00:00,000 --> 00:00:01,000\n<script>x</script>\n', 'srt'],
+		['WEBVTT\n\ncue\n00:00:00.000 --> 00:00:01.000\n<img src=x>\n', 'webvtt'],
+	] as const) {
+		assertInterchangeError(
+			() => importVideoCaptionTrackV1(input, {
+				format: input2, sampleRate: 48_000, ...IMPORT_IDENTITY,
+			}),
+			'ACTIVE_CONTENT',
+		);
+	}
 });
 
 test('WebVTT keeps an ampersand that an entity scan could mistake for a reference', () => {

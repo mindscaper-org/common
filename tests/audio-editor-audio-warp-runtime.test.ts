@@ -143,24 +143,20 @@ test('runtime maps select only available exact render paths', () => {
 });
 
 test('runtime status exposes the selected native or exact-offline path and never scalar', () => {
-	assert.deepEqual(createAudioWarpRenderPathStatus({
-		realtimeAcceleration: true,
-		exactOfflineAvailable: true,
-	}), {
-		path: 'realtime',
-		realtimeAcceleration: true,
-		exactOfflineAvailable: true,
-		fallback: false,
-	});
-	assert.deepEqual(createAudioWarpRenderPathStatus({
-		realtimeAcceleration: false,
-		exactOfflineAvailable: true,
-	}), {
-		path: 'exact-offline',
-		realtimeAcceleration: false,
-		exactOfflineAvailable: true,
-		fallback: true,
-	});
+	for (const [input, expected, expected2] of [
+		[true, 'realtime', false],
+		[false, 'exact-offline', true],
+	] as const) {
+		assert.deepEqual(createAudioWarpRenderPathStatus({
+			realtimeAcceleration: input,
+			exactOfflineAvailable: true,
+		}), {
+			path: expected,
+			realtimeAcceleration: input,
+			exactOfflineAvailable: true,
+			fallback: expected2,
+		});
+	}
 
 });
 

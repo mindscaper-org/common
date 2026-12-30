@@ -17,10 +17,13 @@ test('a verified input tree binds identity, every byte, executable mode and the 
 	const receipt = join(root, 'receipt.json');
 	recordVerifiedInputTree({ root: tree, receipt, identity: 'pinned-v1' });
 	assert.equal(verifyInputTree({ root: tree, receipt, identity: 'pinned-v1' }), true);
-	assert.equal(verifyInputTree({ root: tree, receipt, identity: 'changed-inputs' }), false);
-	writeFileSync(join(tree, 'tool'), 'corrupted output');
-	assert.equal(verifyInputTree({ root: tree, receipt, identity: 'pinned-v1' }), false);
-	writeFileSync(join(tree, 'tool'), 'authenticated output');
+	for (const [input, value] of [
+		['changed-inputs', 'corrupted output'],
+		['pinned-v1', 'authenticated output'],
+	] as const) {
+		assert.equal(verifyInputTree({ root: tree, receipt, identity: input }), false);
+		writeFileSync(join(tree, 'tool'), value);
+	}
 	if (process.platform !== 'win32') {
 		chmodSync(join(tree, 'tool'), 0o644);
 		assert.equal(verifyInputTree({ root: tree, receipt, identity: 'pinned-v1' }), false);

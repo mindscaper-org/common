@@ -159,12 +159,11 @@ test('selected-media router keeps visual embedding and OCR on authenticated vide
 	const router = createLocalAssistanceSelectedMediaPreparationRouter({
 		audio: port('audio'), video: port('video'),
 	});
-	assert.deepEqual(await router.prepareSelectedMedia({
-		sourceId: 'video-source', operation: 'image-text-embedding',
-	}), { owner: 'video' });
-	assert.deepEqual(await router.prepareSelectedMedia({
-		sourceId: 'video-source', operation: 'optical-character-recognition',
-	}), { owner: 'video' });
+	for (const input of ['image-text-embedding', 'optical-character-recognition'] as const) {
+		assert.deepEqual(await router.prepareSelectedMedia({
+			sourceId: 'video-source', operation: input,
+		}), { owner: 'video' });
+	}
 	assert.deepEqual(calls, [
 		'video:image-text-embedding', 'video:optical-character-recognition',
 	]);

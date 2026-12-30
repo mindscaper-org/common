@@ -73,10 +73,14 @@ print(json.dumps({"direct": direct, "locked": locked}, sort_keys=True))
 		torchaudio: '2.11.0',
 		torchvision: '0.28.0',
 	});
-	assert.deepEqual(inventory.locked.onnx, ['1.22.0']);
-	assert.deepEqual(inventory.locked.protobuf, ['5.29.6']);
-	assert.deepEqual(inventory.locked['tensorflow-cpu'], ['2.20.0']);
-	assert.deepEqual(inventory.locked.tf2onnx, ['1.17.0']);
+	for (const [property, expected] of [
+		['onnx', '1.22.0'],
+		['protobuf', '5.29.6'],
+		['tensorflow-cpu', '2.20.0'],
+		['tf2onnx', '1.17.0'],
+	]) {
+		assert.deepEqual(inventory.locked[property], [expected]);
+	}
 	assert.deepEqual(inventory.locked.torch, ['2.13.0', '2.13.0+cpu']);
 	assert.deepEqual(inventory.locked.torchaudio, ['2.11.0', '2.11.0+cpu']);
 	assert.deepEqual(inventory.locked.torchvision, ['0.28.0', '0.28.0+cpu']);

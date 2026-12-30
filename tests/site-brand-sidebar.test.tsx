@@ -373,10 +373,10 @@ test('the language picker navigates to a served locale and ignores anything else
 	try {
 		await context.render();
 		const locales = context.dom.one('[data-locale-select]');
-		await change(locales, 'de');
-		assert.deepEqual(context.navigations, ['/de/']);
-		await change(locales, 'kl');
-		assert.deepEqual(context.navigations, ['/de/']);
+		for (const value of ['de', 'kl'] as const) {
+			await change(locales, value);
+			assert.deepEqual(context.navigations, ['/de/']);
+		}
 	} finally {
 		await context.close();
 	}

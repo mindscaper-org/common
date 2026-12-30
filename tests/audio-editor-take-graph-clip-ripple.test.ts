@@ -64,19 +64,17 @@ test('a clip removal that does not ripple leaves the take graph where it is', ()
 	}
 });
 
-test('a per-track clip ripple on another track leaves the take graph alone', () => {
-	const rippled = applyEditorCommand(takeProject(), {
-		type: 'clip/remove-many', clipIds: ['guitar-clip'], rippleMode: 'track',
+for (const [name, input] of [
+	['a per-track clip ripple on another track leaves the take graph alone', 'guitar-clip'],
+	['a per-track clip ripple after the take graph leaves it alone', 'clip-2'],
+] as const) {
+	test(name, () => {
+		const rippled = applyEditorCommand(takeProject(), {
+			type: 'clip/remove-many', clipIds: [input], rippleMode: 'track',
+		});
+		assert.equal(rippled.takeGroups[0]?.startSample, 96);
 	});
-	assert.equal(rippled.takeGroups[0]?.startSample, 96);
-});
-
-test('a per-track clip ripple after the take graph leaves it alone', () => {
-	const rippled = applyEditorCommand(takeProject(), {
-		type: 'clip/remove-many', clipIds: ['clip-2'], rippleMode: 'track',
-	});
-	assert.equal(rippled.takeGroups[0]?.startSample, 96);
-});
+}
 
 test('a per-track clip ripple through the take graph is refused, not silently trimmed', () => {
 	// Trimming a group means splitting its takes and comp regions and minting

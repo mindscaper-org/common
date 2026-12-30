@@ -44,8 +44,9 @@ test('native fixture executables reuse common objects with their complete compil
 	assert.equal(objects.every(({ arguments: args }) => args.includes('-DFIXTURE=1') && args.includes('-pthread')), true);
 	const links = commands.filter(({ arguments: args }) => !args.includes('-c'));
 	assert.equal(links.length, 2);
-	assert.equal(links[0]?.arguments.includes(join('/fixture', 'fixture-object-0.o')), true);
-	assert.equal(links[1]?.arguments.includes(join('/fixture', 'fixture-object-0.o')), true);
+	for (const input of [0, 1] as const) {
+		assert.equal(links[input]?.arguments.includes(join('/fixture', 'fixture-object-0.o')), true);
+	}
 	assert.deepEqual(links[1]?.arguments.slice(-4), ['-ldl', '-pthread', '-o', '/fixture/runtime']);
 });
 

@@ -274,8 +274,9 @@ test('insert and overwrite preserve split survivors and default only new video m
 			}],
 		}, stableIds());
 		const edited = apply(base, command);
-		assertOwnedComposition(edited, 'long', composition(1), compositionOf(base, 'long'));
-		assertOwnedComposition(edited, 'clip-0', composition(1), compositionOf(base, 'long'));
+		for (const value of ['long', 'clip-0'] as const) {
+			assertOwnedComposition(edited, value, composition(1), compositionOf(base, 'long'));
+		}
 		assertDetachedFromEachOther(edited, 'long', 'clip-0');
 		assert.deepEqual(timelineClip(edited, `${mode}-media`).videoComposition, DEFAULT_VIDEO_CLIP_COMPOSITION);
 	}

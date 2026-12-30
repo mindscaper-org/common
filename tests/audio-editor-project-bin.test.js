@@ -131,9 +131,9 @@ test('project-bin commands preserve transforms, clear groups, reuse items, and u
 	});
 
 	history = undoEditorCommand(history, { now: LATER });
-	assert.deepEqual(history.present.clips, project.clips);
-	assert.deepEqual(history.present.tracks, project.tracks);
-	assert.deepEqual(history.present.selection, project.selection);
+	for (const property of ['clips', 'tracks', 'selection']) {
+		assert.deepEqual(history.present[property], project[property]);
+	}
 
 	let placed = applyEditorCommand(
 		executeEditorCommand(history, {

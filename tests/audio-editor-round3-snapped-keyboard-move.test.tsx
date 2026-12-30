@@ -41,11 +41,13 @@ for (const enabled of [true, false]) test(`horizontal keyboard moves ${enabled ?
 	}
 	try {
 		await act(async () => root.render(<Probe />)); assert.ok(navigation.current);
-		navigation.current.moveClipBySeconds('clip', 0.1);
-		assert.equal(clips.get('clip')!.timelineStartFrame, enabled ? 48_000 : 4_800);
-		navigation.current.moveClipBySeconds('clip', 0.1);
-		assert.equal(clips.get('clip')!.timelineStartFrame, enabled ? 96_000 : 9_600);
-		navigation.current.moveClipBySeconds('clip', -0.1);
-		assert.equal(clips.get('clip')!.timelineStartFrame, enabled ? 48_000 : 4_800);
+		for (const [value, expected, expected2] of [
+			[0.1, 48_000, 4_800],
+			[0.1, 96_000, 9_600],
+			[-0.1, 48_000, 4_800],
+		] as const) {
+			navigation.current.moveClipBySeconds('clip', value);
+			assert.equal(clips.get('clip')!.timelineStartFrame, enabled ? expected : expected2);
+		}
 	} finally { await act(async () => root.unmount()); dom.restore(); globals.React = previous.react; globals.IS_REACT_ACT_ENVIRONMENT = previous.act; }
 });

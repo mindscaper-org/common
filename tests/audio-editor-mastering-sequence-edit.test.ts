@@ -72,8 +72,9 @@ test('reordering moves one entry to a position counted in the result', () => {
 test('an out-of-range position is refused rather than clamped', () => {
 	// Clamping would turn a bug in a caller into a silent reorder of a delivery.
 	const value = sequence();
-	assert.throws(() => reorderMasteringSequenceEntry(value, 'e1', 2), /index within the sequence/u);
-	assert.throws(() => reorderMasteringSequenceEntry(value, 'e1', -1), /index within the sequence/u);
+	for (const input of [2, -1] as const) {
+		assert.throws(() => reorderMasteringSequenceEntry(value, 'e1', input), /index within the sequence/u);
+	}
 	assert.throws(() => addMasteringSequenceEntry(value, { id: 'x', annotationId: 'c' }, 3), /within the sequence/u);
 });
 

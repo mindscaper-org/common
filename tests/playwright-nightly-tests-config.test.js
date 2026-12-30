@@ -102,10 +102,14 @@ test('bundled metrics config isolates registered collectors from the functional 
 		assert.equal(config.projects[0].use.headless, true);
 		assert.deepEqual(config.projects[0].use.launchOptions?.args, ['--enable-gpu']);
 		assert.equal(config.outputDir, resolve(runRoot, 'metrics/test-results'));
-		assert.ok(config.testMatch.includes('audio-editor-video-preview-benchmark.spec.js'));
-		assert.ok(config.testMatch.includes('audio-editor-longform-editorial-benchmark.spec.js'));
-		assert.ok(config.testMatch.includes('audio-editor-m4-production-parity.spec.js'));
-		assert.ok(config.testMatch.includes('audio-editor-m4b2-keyframe-parity.spec.js'));
+		for (const input of [
+			'audio-editor-video-preview-benchmark.spec.js',
+			'audio-editor-longform-editorial-benchmark.spec.js',
+			'audio-editor-m4-production-parity.spec.js',
+			'audio-editor-m4b2-keyframe-parity.spec.js',
+		]) {
+			assert.ok(config.testMatch.includes(input));
+		}
 		assert.deepEqual(config.reporter, [
 			['list'],
 			[resolve(payloadRoot, 'scripts/lib/desktop-nightly-tests-progress-reporter.mjs')],

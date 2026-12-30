@@ -167,8 +167,9 @@ test('the head states the manifest colour and the document background rather tha
 
 	// The dark value is the field the manifest generator emits, not a literal
 	// spelled a second time in the route generator, so the two cannot drift.
-	assert.equal(dark.content, productWebManifest(installedProduct('soundscaper')).theme_color);
-	assert.equal(dark.content, productWebManifest(installedProduct('framescaper')).theme_color);
+	for (const expected of ['soundscaper', 'framescaper']) {
+		assert.equal(dark.content, productWebManifest(installedProduct(expected)).theme_color);
+	}
 	assert.match(dark.content, /^#[0-9a-f]{6}$/u);
 	// The light value has no manifest counterpart - a manifest declares one
 	// theme colour - so it is held to the surface the site actually paints.
@@ -204,13 +205,17 @@ test('both product manifests declare the colours the stylesheet actually paints'
 test('the install tags are emitted once each and leave the metadata the template carries alone', async (context) => {
 	const html = await readFile(join(await generateRoutes(context, {}), 'en/index.html'), 'utf8');
 
-	assert.equal(occurrences(html, 'name="theme-color"'), 2);
-	assert.equal(occurrences(html, 'name="apple-mobile-web-app-capable"'), 1);
-	assert.equal(occurrences(html, 'name="apple-mobile-web-app-status-bar-style"'), 1);
-	assert.equal(occurrences(html, 'name="apple-mobile-web-app-title"'), 1);
-	assert.equal(occurrences(html, 'rel="manifest"'), 1);
-	assert.equal(occurrences(html, 'rel="apple-touch-icon"'), 1);
-	assert.equal(occurrences(html, 'name="color-scheme"'), 1);
+	for (const [input, expected] of [
+		['name="theme-color"', 2],
+		['name="apple-mobile-web-app-capable"', 1],
+		['name="apple-mobile-web-app-status-bar-style"', 1],
+		['name="apple-mobile-web-app-title"', 1],
+		['rel="manifest"', 1],
+		['rel="apple-touch-icon"', 1],
+		['name="color-scheme"', 1],
+	]) {
+		assert.equal(occurrences(html, input), expected);
+	}
 	// `black-translucent` would need `viewport-fit=cover`; the status bar style
 	// emitted here is the one that works with the viewport the template states.
 	assert.equal(occurrences(html, 'content="width=device-width, initial-scale=1"'), 1);

@@ -242,14 +242,15 @@ test('overwrite clip placement trims, splits, and removes inactive clips', () =>
 	assert.deepEqual(overwrite.splitClipIds, { backing: 'backing-right' });
 	project = apply(project, overwrite);
 	assert.deepEqual(project.tracks[0].clipIds, ['backing', 'active', 'backing-right', 'untouched']);
-	assert.deepEqual(coreClip(findClip(project, 'backing')), {
-		id: 'backing', sourceId: 'source-1', timelineStartFrame: 100, sourceStartFrame: 0, durationFrames: 200,
-		gain: 1, fadeInFrames: 0, fadeOutFrames: 0, reversed: false,
-	});
-	assert.deepEqual(coreClip(findClip(project, 'backing-right')), {
-		id: 'backing-right', sourceId: 'source-1', timelineStartFrame: 500, sourceStartFrame: 400, durationFrames: 400,
-		gain: 1, fadeInFrames: 0, fadeOutFrames: 0, reversed: false,
-	});
+	for (const [input, expected, expected2, expected3] of [
+		['backing', 100, 0, 200],
+		['backing-right', 500, 400, 400],
+	]) {
+		assert.deepEqual(coreClip(findClip(project, input)), {
+			id: input, sourceId: 'source-1', timelineStartFrame: expected, sourceStartFrame: expected2, durationFrames: expected3,
+			gain: 1, fadeInFrames: 0, fadeOutFrames: 0, reversed: false,
+		});
+	}
 	assert.deepEqual(coreClip(findClip(project, 'untouched')), {
 		id: 'untouched', sourceId: 'source-1', timelineStartFrame: 1_500, sourceStartFrame: 1_400,
 		durationFrames: 100, gain: 1, fadeInFrames: 0, fadeOutFrames: 0, reversed: false,
@@ -289,10 +290,13 @@ test('splits preserve forward and reversed source regions with stable replay IDs
 		durationFrames: 400, reversed: true,
 	} });
 	project = apply(project, { type: 'clip/split', clipId: 'reverse', atFrame: 150, rightClipId: 'reverse-right' });
-	assert.equal(findClip(project, 'reverse').sourceStartFrame, 300);
-	assert.equal(findClip(project, 'reverse').durationFrames, 150);
-	assert.equal(findClip(project, 'reverse-right').sourceStartFrame, 50);
-	assert.equal(findClip(project, 'reverse-right').durationFrames, 250);
+	for (const [input, expected, expected2] of [
+		['reverse', 300, 150],
+		['reverse-right', 50, 250],
+	]) {
+		assert.equal(findClip(project, input).sourceStartFrame, expected);
+		assert.equal(findClip(project, input).durationFrames, expected2);
+	}
 });
 
 test('lift and ripple deletes retain nondestructive source segments', () => {

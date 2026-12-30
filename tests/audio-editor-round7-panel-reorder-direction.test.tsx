@@ -72,8 +72,9 @@ for (const direction of ['ltr', 'rtl'] as const) {
 	}
 	test(`vertical panel reorder remains independent of ${direction} writing direction`, async () => {
 		await mountedGroup(direction, 'right', 1, async (grip, moves) => {
-			await act(async () => { reactProps(grip).onKeyDown(keyEvent(grip, 'ArrowDown')); });
-			await act(async () => { reactProps(grip).onKeyDown(keyEvent(grip, 'ArrowUp')); });
+			for (const input of ['ArrowDown', 'ArrowUp'] as const) {
+				await act(async () => { reactProps(grip).onKeyDown(keyEvent(grip, input)); });
+			}
 			assert.deepEqual(moves, [
 				{ panelId: 'history', kind: 'after', targetPanelId: 'labels' },
 				{ panelId: 'history', kind: 'before', targetPanelId: 'markers' },

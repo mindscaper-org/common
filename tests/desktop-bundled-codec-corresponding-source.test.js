@@ -42,8 +42,9 @@ test('the desktop corresponding-source checkout binds all shipped codec modules'
 		'vo-amrwbenc_0.1.3.orig.tar.gz',
 	]);
 	assert.equal(result.files.some(({ path }) => path.endsWith('.wasm')), false);
-	assert.equal(result.files.some(({ path }) => path === 'scripts/lib/bundled-codec-source-input.mjs'), true);
-	assert.equal(result.files.some(({ path }) => path === 'scripts/lib/wavpack-wasm-toolchain.mjs'), true);
+	for (const input of ['scripts/lib/bundled-codec-source-input.mjs', 'scripts/lib/wavpack-wasm-toolchain.mjs']) {
+		assert.equal(result.files.some(({ path }) => path === input), true);
+	}
 	const sourcePaths = new Set(result.files.map(({ path }) => path));
 	for (const extension of ['codec-backend-error.ts', 'container-format.ts', 'container-index.ts']) {
 		assert.equal(sourcePaths.has(`src/common/editor/wavpack/${extension}`), true, extension);

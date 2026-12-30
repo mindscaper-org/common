@@ -21,8 +21,9 @@ test('the vocabulary is Audacity\'s parameterised selection tier and its bare ti
 	assert.deepEqual(createMacroCommandStep('SelectAll', { id: 'a' }).params, {});
 	assert.throws(() => createMacroCommandStep('SelectAll', { id: 'a', params: { start: 0 } }),
 		/Unsupported SelectAll parameter: start/u);
-	assert.throws(() => createMacroCommandStep('ExportWav', { id: 'a' }), /Unsupported macro command/u);
-	assert.throws(() => createMacroCommandStep('', { id: 'a' }), /Unsupported macro command/u);
+	for (const input of ['ExportWav', ''] as const) {
+		assert.throws(() => createMacroCommandStep(input, { id: 'a' }), /Unsupported macro command/u);
+	}
 });
 
 test('a command step keeps only the parameters it was given', () => {

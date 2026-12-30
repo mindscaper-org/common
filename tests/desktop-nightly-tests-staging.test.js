@@ -95,31 +95,19 @@ test('nightly test staging creates a hermetic, manifest-bound Playwright payload
 			await readFile(new URL(`../${source}`, import.meta.url)),
 			`${source} must reach the packaged runner with its exact maintained bytes`);
 	}
-	assert.deepEqual(
-		await readFile(join(fixture.outputRoot, 'tests/helpers/scape-archive-rewrite.js')),
-		await readFile(new URL('./helpers/scape-archive-rewrite.js', import.meta.url)),
-		'the nightly label clipboard test must receive the original archive rewrite helper bytes',
-	);
-	assert.deepEqual(
-		await readFile(join(fixture.outputRoot, 'scripts/lib/browser-coverage-cleanup.ts')),
-		await readFile(new URL('../scripts/lib/browser-coverage-cleanup.ts', import.meta.url)),
-		'the nightly Chromium collectors must receive the original cleanup helper bytes',
-	);
-	assert.deepEqual(
-		await readFile(join(fixture.outputRoot, 'tests/helpers/riff-info-length-fixtures.ts')),
-		await readFile(new URL('./helpers/riff-info-length-fixtures.ts', import.meta.url)),
-		'the RIFF text-boundary browser test must receive its original fixture loader',
-	);
-	assert.deepEqual(
-		await readFile(join(fixture.outputRoot, 'native/soundscaper-professional-host/tests/os_audio_codec_self_test.cpp')),
-		await readFile(new URL('../native/soundscaper-professional-host/tests/os_audio_codec_self_test.cpp', import.meta.url)),
-		'the native codec browser fixtures must receive their pinned canary source bytes',
-	);
-	assert.deepEqual(
-		await readFile(join(fixture.outputRoot, 'vendor/audacity-design-system/components/src/Track/track-fade-handle-geometry.ts')),
-		await readFile(new URL('../vendor/audacity-design-system/components/src/Track/track-fade-handle-geometry.ts', import.meta.url)),
-		'the generated thumbnail browser harness must receive its original fade geometry helper bytes',
-	);
+	for (const [input, expected, message] of [
+		['tests/helpers/scape-archive-rewrite.js', './helpers/scape-archive-rewrite.js', 'the nightly label clipboard test must receive the original archive rewrite helper bytes'],
+		['scripts/lib/browser-coverage-cleanup.ts', '../scripts/lib/browser-coverage-cleanup.ts', 'the nightly Chromium collectors must receive the original cleanup helper bytes'],
+		['tests/helpers/riff-info-length-fixtures.ts', './helpers/riff-info-length-fixtures.ts', 'the RIFF text-boundary browser test must receive its original fixture loader'],
+		['native/soundscaper-professional-host/tests/os_audio_codec_self_test.cpp', '../native/soundscaper-professional-host/tests/os_audio_codec_self_test.cpp', 'the native codec browser fixtures must receive their pinned canary source bytes'],
+		['vendor/audacity-design-system/components/src/Track/track-fade-handle-geometry.ts', '../vendor/audacity-design-system/components/src/Track/track-fade-handle-geometry.ts', 'the generated thumbnail browser harness must receive its original fade geometry helper bytes'],
+	]) {
+		assert.deepEqual(
+			await readFile(join(fixture.outputRoot, input)),
+			await readFile(new URL(expected, import.meta.url)),
+			message,
+		);
+	}
 	const releaseReader = await import(pathToFileURL(join(fixture.outputRoot, 'scripts/lib/product-release-lines.mjs')).href);
 	const recorderUrl = new URL('../fixtures/bwfmetaedit-ixml-clock.wav.base64',
 		pathToFileURL(join(fixture.outputRoot, 'tests/browser/example.spec.js')));
@@ -316,17 +304,21 @@ test('nightly test staging creates a hermetic, manifest-bound Playwright payload
 		'licenses/node_modules/@fontsource/inter/LICENSE',
 		'licenses/node_modules/axe-core/LICENSE-3RD-PARTY.txt',
 	]) await access(join(fixture.outputRoot, relativePath));
-	assert.equal(await readFile(join(fixture.outputRoot, 'tests/helpers/lightscaper-current-catalog-companions-fixture.ts'), 'utf8'),
-		await readFile(new URL('./helpers/lightscaper-current-catalog-companions-fixture.ts', import.meta.url), 'utf8'));
-	assert.equal(await readFile(join(fixture.outputRoot, 'tests/helpers/lightscaper-current-library-loop-fixture.ts'), 'utf8'),
-		await readFile(new URL('./helpers/lightscaper-current-library-loop-fixture.ts', import.meta.url), 'utf8'));
+	for (const [input, expected] of [
+		['tests/helpers/lightscaper-current-catalog-companions-fixture.ts', './helpers/lightscaper-current-catalog-companions-fixture.ts'],
+		['tests/helpers/lightscaper-current-library-loop-fixture.ts', './helpers/lightscaper-current-library-loop-fixture.ts'],
+	]) {
+		assert.equal(await readFile(join(fixture.outputRoot, input), 'utf8'),
+			await readFile(new URL(expected, import.meta.url), 'utf8'));
+	}
 	for (const name of BURN_IN_FONT_FILES) {
 		await access(join(fixture.outputRoot, 'node_modules/@fontsource/inter/files', name));
 	}
 	await access(join(fixture.outputRoot,
 		'node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2'));
-	await assert.rejects(() => access(join(fixture.outputRoot, 'tests/browser/AGENTS.md')), /ENOENT/u);
-	await assert.rejects(() => access(join(fixture.outputRoot, 'tests/browser/handbook')), /ENOENT/u);
+	for (const input of ['tests/browser/AGENTS.md', 'tests/browser/handbook']) {
+		await assert.rejects(() => access(join(fixture.outputRoot, input)), /ENOENT/u);
+	}
 	await assert.rejects(
 		() => access(join(fixture.outputRoot, 'node_modules/playwright-core/.local-browsers')),
 		/ENOENT/u,
@@ -361,8 +353,9 @@ test('nightly test staging creates a hermetic, manifest-bound Playwright payload
 		'vendor',
 	]);
 	for (const descriptor of manifest.payload) {
-		assert.ok(Number.isSafeInteger(descriptor.byteLength) && descriptor.byteLength > 0);
-		assert.ok(Number.isSafeInteger(descriptor.fileCount) && descriptor.fileCount > 0);
+		for (const property of ['byteLength', 'fileCount']) {
+			assert.ok(Number.isSafeInteger(descriptor[property]) && descriptor[property] > 0);
+		}
 		assert.match(descriptor.sha256, /^[a-f\d]{64}$/u);
 	}
 

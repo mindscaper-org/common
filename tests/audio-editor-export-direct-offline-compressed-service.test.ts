@@ -12,7 +12,7 @@ import { createExportPlan } from '../src/common/editor/export.js';
 import type { FfmpegOutputSink } from '../src/common/editor/ffmpeg-output-stream.ts';
 import { applyMediaChannelMapping } from '../src/common/editor/media-export.js';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 import { fixtureError } from './helpers/fixture-error.ts';
 
 const FORMAT_CASES: readonly Readonly<{
@@ -51,11 +51,15 @@ test('actual offline plans for all compressed formats stage then publish directl
 		}
 		assert.equal(fixture.stagedChannels[0].length, fixture.plan.encoding.inputChannelCount, entry.format);
 		assert.equal(fixture.ffmpegSettings[0].channelMapping, fixture.plan.encoding.channelMapping, entry.format);
-		assertOrdered(fixture.events, 'picker', 'render:offline', entry.format);
-		assertOrdered(fixture.events, 'render:offline', 'stage', entry.format);
-		assertOrdered(fixture.events, 'stage', 'ffmpeg:stat', entry.format);
-		assertOrdered(fixture.events, 'ffmpeg:stat', 'target:open', entry.format);
-		assertOrdered(fixture.events, 'target:close', 'target:commit', entry.format);
+		for (const [value, value2] of [
+			['picker', 'render:offline'],
+			['render:offline', 'stage'],
+			['stage', 'ffmpeg:stat'],
+			['ffmpeg:stat', 'target:open'],
+			['target:close', 'target:commit'],
+		] as const) {
+			assertOrdered(fixture.events, value, value2, entry.format);
+		}
 		assert.equal(fixture.events.includes('render:realtime'), false, entry.format);
 		assert.equal(fixture.events.includes('ffmpeg:encode'), false, entry.format);
 		assert.equal(fixture.downloads.length, 0, entry.format);
@@ -391,6 +395,5 @@ function assertOrdered(events: readonly string[], before: string, after: string,
 }
 
 function deferred(): { readonly promise: Promise<void>; readonly resolve: () => void } {
-	const { promise, resolve } = createTestDeferred<void>();
-	return { promise, resolve };
+	return deferredSignal();
 }

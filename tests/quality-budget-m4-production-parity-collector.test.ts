@@ -318,8 +318,9 @@ test('CLI parsing accepts one output directory and rejects the removed reference
 		outputDirectory: '/tmp/result',
 	});
 	assert.deepEqual(parseM4ProductionParityCliOptions([]), { outputDirectory: null });
-	assert.throws(() => parseM4ProductionParityCliOptions(['--reference']), /unknown/iu);
-	assert.throws(() => parseM4ProductionParityCliOptions(['--unknown']), /unknown/iu);
+	for (const input of ['--reference', '--unknown'] as const) {
+		assert.throws(() => parseM4ProductionParityCliOptions([input]), /unknown/iu);
+	}
 	assert.throws(() => parseM4ProductionParityCliOptions(['/one', '/two']), /one output/iu);
 });
 

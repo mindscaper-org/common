@@ -93,9 +93,13 @@ test('AUP3 inherited project tempo keeps legacy clip timing through AUP4 export'
 		assert.equal(audacityXmlAttribute(exportedClip, 'clipStretchToMatchTempo'), true);
 		assert.equal(audacityXmlAttribute(exportedClip, 'rawAudioTempo'), 130);
 		assert.equal(audacityXmlAttributes(exportedClip, 'clipTempo').length, 0);
-		assert.equal(audacityXmlAttribute(exportedClip, 'trimLeft'), 0.2);
-		assert.equal(audacityXmlAttribute(exportedClip, 'trimRight'), 0.3);
-		assert.equal(audacityXmlAttribute(exportedClip, 'offset'), 0);
+		for (const [input, expected] of [
+			['trimLeft', 0.2],
+			['trimRight', 0.3],
+			['offset', 0],
+		]) {
+			assert.equal(audacityXmlAttribute(exportedClip, input), expected);
+		}
 
 		sequence = 0;
 		const reopened = await decodeAudacityProjectTree(exported, async () => null, {

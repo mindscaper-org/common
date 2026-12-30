@@ -88,8 +88,9 @@ test('one plan-owned exact mapping drives preview, export, and OFX Retimer Sourc
 		plan, 'ofx-1', 3, timing,
 	);
 	assert.equal(sourceTime.parameter, 'SourceTime');
-	assert.equal(sourceTime.numerator, frame.pictures[0]?.sourceTime.numerator.toString());
-	assert.equal(sourceTime.denominator, frame.pictures[0]?.sourceTime.denominator.toString());
+	for (const property of ['numerator', 'denominator'] as const) {
+		assert.equal(sourceTime[property], frame.pictures[0]?.sourceTime[property].toString());
+	}
 	preview.dispose();
 });
 

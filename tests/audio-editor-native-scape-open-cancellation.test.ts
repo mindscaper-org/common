@@ -15,7 +15,7 @@ import {
 	EditorControllerLifetime,
 	EditorProjectGeneration,
 } from '../src/common/editor/controller/shared/lifecycle.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 interface Deferred<Value> {
 	readonly promise: Promise<Value>;
@@ -23,8 +23,7 @@ interface Deferred<Value> {
 }
 
 function deferred<Value>(): Deferred<Value> {
-	const { promise, resolve } = createTestDeferred<Value>();
-	return { promise, resolve };
+	return deferredResolution<Value>();
 }
 
 function project(id: string): NativeProjectDocument {

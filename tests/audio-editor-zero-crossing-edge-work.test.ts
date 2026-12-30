@@ -46,8 +46,12 @@ test('the zero-crossing action renders only dry edge neighborhoods with exact fu
 	assert.equal(ranges.length, 2);
 	assert.ok(ranges.reduce((frames, range) => frames + range.endFrame - range.startFrame, 0) <= 1_924);
 	const original = samples.slice(520, 199_480);
-	assert.equal(controller.project?.selection.startFrame, 520 + findNearestAudioZeroCrossing([original], 480, { maximumDistance: 480 }));
-	assert.equal(controller.project?.selection.endFrame, 520 + findNearestAudioZeroCrossing([original], 198_480, { maximumDistance: 480 }));
+	for (const [property, expected] of [
+		['startFrame', 480],
+		['endFrame', 198_480],
+	] as const) {
+		assert.equal(controller.project?.selection[property], 520 + findNearestAudioZeroCrossing([original], expected, { maximumDistance: 480 }));
+	}
 });
 
 test('zero crossing search admits both outer edges of its sample radius', async context => {

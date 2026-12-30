@@ -30,17 +30,16 @@ async function controllerFor(desktop: boolean, store: Store = createMemoryStore(
 	return controller;
 }
 
-test('fresh desktop editor defaults Optimize for to Speed', async (context) => {
-	const controller = await controllerFor(true);
-	context.after(async () => { await controller.dispose(); });
-	assert.equal(optimizationMode(controller), 'speed');
-});
-
-test('fresh browser editor keeps Memory as its optimization default', async (context) => {
-	const controller = await controllerFor(false);
-	context.after(async () => { await controller.dispose(); });
-	assert.equal(optimizationMode(controller), 'memory');
-});
+for (const [name, input, expected] of [
+	['fresh desktop editor defaults Optimize for to Speed', true, 'speed'],
+	['fresh browser editor keeps Memory as its optimization default', false, 'memory'],
+] as const) {
+	test(name, async (context) => {
+		const controller = await controllerFor(input);
+		context.after(async () => { await controller.dispose(); });
+		assert.equal(optimizationMode(controller), expected);
+	});
+}
 
 test('browser restores an opted-in Speed choice and factory reset returns to Memory', async (context) => {
 	const store = createMemoryStore();

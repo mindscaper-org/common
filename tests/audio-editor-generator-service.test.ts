@@ -10,7 +10,7 @@ import {
 	type AudioGeneratorService,
 } from '../src/common/editor/controller/edit/generator-service.ts';
 import { createFixture, project } from './helpers/audio-editor-generator-service-fixture.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 interface Deferred<Value> {
 	readonly promise: Promise<Value>;
@@ -18,8 +18,7 @@ interface Deferred<Value> {
 }
 
 function deferred<Value>(): Deferred<Value> {
-	const { promise, resolve } = createTestDeferred<Value>();
-	return { promise, resolve };
+	return deferredResolution<Value>();
 }
 
 

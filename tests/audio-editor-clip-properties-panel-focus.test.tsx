@@ -30,10 +30,10 @@ test('switching projects discards a pending request even when the original proje
 	try {
 		await f.render();
 		await f.open('clip', 'one');
-		await f.render({ projectId: 'project-b' });
-		assert.equal(f.current().clipPropertiesFocusRequest, null);
-		await f.render({ projectId: 'project-a' });
-		assert.equal(f.current().clipPropertiesFocusRequest, null);
+		for (const input of ['project-b', 'project-a'] as const) {
+			await f.render({ projectId: input });
+			assert.equal(f.current().clipPropertiesFocusRequest, null);
+		}
 	} finally { await f.cleanup(); }
 });
 
@@ -42,10 +42,10 @@ test('closing the panel cancels pending focus so reopening from View does not re
 	try {
 		await f.render();
 		await f.open('clip-pitch', 'one');
-		await f.render({ panelVisible: false });
-		assert.equal(f.current().clipPropertiesFocusRequest, null);
-		await f.render({ panelVisible: true });
-		assert.equal(f.current().clipPropertiesFocusRequest, null);
+		for (const input of [false, true] as const) {
+			await f.render({ panelVisible: input });
+			assert.equal(f.current().clipPropertiesFocusRequest, null);
+		}
 	} finally { await f.cleanup(); }
 });
 

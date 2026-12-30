@@ -22,9 +22,13 @@ test('label formats are stable and detection honors explicit values, extensions,
 	assert.deepEqual(AUDIO_EDITOR_LABEL_EXPORT_FORMATS, ['txt', 'srt', 'vtt', 'json']);
 	assert.equal(detectAudioEditorLabelFormat({ format: '.VTT', filename: 'wrong.srt' }), 'vtt');
 	assert.equal(detectAudioEditorLabelFormat('Captions.SRT'), 'srt');
-	assert.equal(detectAudioEditorLabelFormat({ text: '\uFEFFWEBVTT\n\n' }), 'vtt');
-	assert.equal(detectAudioEditorLabelFormat({ text: '1\n00:00:01,000 --> 00:00:02,000\nText\n' }), 'srt');
-	assert.equal(detectAudioEditorLabelFormat({ text: '0\t1\tText' }), 'txt');
+	for (const [input, expected] of [
+		['﻿WEBVTT\n\n', 'vtt'],
+		['1\n00:00:01,000 --> 00:00:02,000\nText\n', 'srt'],
+		['0\t1\tText', 'txt'],
+	]) {
+		assert.equal(detectAudioEditorLabelFormat({ text: input }), expected);
+	}
 	assert.throws(() => detectAudioEditorLabelFormat({ format: 'csv' }), /Unsupported label format/);
 	assert.throws(() => parseAudioEditorLabels(Buffer.from('0\tLabel'), { format: 'csv' }), /Unsupported label format/);
 });

@@ -23,12 +23,14 @@ const RenderableVideoDeliveryFields = VideoDeliveryFields as React.ComponentType
 }>>;
 
 test('caption delivery gate follows the current Framescaper identity', () => {
-	assert.equal(framescaperVideoCaptionBurnInAvailable('framescaper', {
-		schemaFamily: 'framescaper', schemaVersion: 1,
-	}), true);
-	assert.equal(framescaperVideoCaptionBurnInAvailable('framescaper', {
-		schemaFamily: 'framescaper', schemaVersion: 2,
-	}), false);
+	for (const [input, expected] of [
+		[1, true],
+		[2, false],
+	] as const) {
+		assert.equal(framescaperVideoCaptionBurnInAvailable('framescaper', {
+			schemaFamily: 'framescaper', schemaVersion: input,
+		}), expected);
+	}
 	assert.equal(framescaperVideoCaptionBurnInAvailable('framescaper', { schemaVersion: 31 }), false);
 	assert.equal(framescaperVideoCaptionBurnInAvailable('soundscaper', {
 		schemaFamily: 'framescaper', schemaVersion: 1,

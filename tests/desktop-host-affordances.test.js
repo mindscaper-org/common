@@ -66,8 +66,9 @@ test('host affordances retain their closed command and destination sets', async 
 		await handlers.get('external')(null, destination);
 		assert.equal(electron.opened.at(-1), url);
 	}
-	await assert.rejects(() => handlers.get('external')(null, 'unknown'), /unsupported external destination/iu);
-	await assert.rejects(() => handlers.get('external')(null, 'manual-unknown'), /unsupported external destination/iu);
+	for (const input of ['unknown', 'manual-unknown']) {
+		await assert.rejects(() => handlers.get('external')(null, input), /unsupported external destination/iu);
+	}
 	await assert.rejects(() => handlers.get('external')(null, 'https://soundscaper.org/docs/'), /unsupported external destination/iu);
 	const opened = electron.opened.length;
 	await assert.rejects(() => handlers.get('external')(null, 'constructor'), /unsupported external destination/iu);

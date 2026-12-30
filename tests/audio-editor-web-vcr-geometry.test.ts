@@ -178,18 +178,17 @@ test('manual crops clamp, constrain to output aspect, and map to even frame pixe
 		),
 		{ x: 0.1, y: 0.1, width: 0.8, height: 0.8 },
 	);
-	assert.deepEqual(
-		constrainWebVcrCropToAspect(
-			{ x: 0, y: 0, width: 1, height: 1 }, '16:9', { width: 1_920, height: 1_080 },
-		),
-		{ x: 0, y: 0, width: 1, height: 1 },
-	);
-	assert.deepEqual(
-		constrainWebVcrCropToAspect(
-			{ x: 0, y: 0, width: 1, height: 1 }, '9:16', { width: 1_920, height: 1_080 },
-		),
-		{ x: 0.341796875, y: 0, width: 0.31640625, height: 1 },
-	);
+	for (const [input, expected, expected2] of [
+		['16:9', 0, 1],
+		['9:16', 0.341796875, 0.31640625],
+	] as const) {
+		assert.deepEqual(
+			constrainWebVcrCropToAspect(
+				{ x: 0, y: 0, width: 1, height: 1 }, input, { width: 1_920, height: 1_080 },
+			),
+			{ x: expected, y: 0, width: expected2, height: 1 },
+		);
+	}
 	assert.deepEqual(
 		mapWebVcrCropToEvenFramePixels(
 			{ x: 0.1, y: 0.1, width: 0.5, height: 0.5 }, { width: 1_920, height: 1_080 },

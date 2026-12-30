@@ -400,8 +400,9 @@ function localHeader(entry: ArchiveEntryPlan): Uint8Array {
 	fields.setUint16(8, STORE_METHOD, true);
 	fields.setUint16(12, DOS_DATE_1980_01_01, true);
 	fields.setUint32(14, entry.crc32, true);
-	fields.setUint32(18, entry.zip64Size ? UINT32_SENTINEL : entry.size, true);
-	fields.setUint32(22, entry.zip64Size ? UINT32_SENTINEL : entry.size, true);
+	for (const input of [18, 22] as const) {
+		fields.setUint32(input, entry.zip64Size ? UINT32_SENTINEL : entry.size, true);
+	}
 	fields.setUint16(26, name.byteLength, true);
 	fields.setUint16(28, extra.byteLength, true);
 	bytes.set(name, LOCAL_FIXED_BYTES);
@@ -421,8 +422,9 @@ function centralHeader(entry: ArchiveEntryPlan): Uint8Array {
 	fields.setUint16(10, STORE_METHOD, true);
 	fields.setUint16(14, DOS_DATE_1980_01_01, true);
 	fields.setUint32(16, entry.crc32, true);
-	fields.setUint32(20, entry.zip64Size ? UINT32_SENTINEL : entry.size, true);
-	fields.setUint32(24, entry.zip64Size ? UINT32_SENTINEL : entry.size, true);
+	for (const input of [20, 24] as const) {
+		fields.setUint32(input, entry.zip64Size ? UINT32_SENTINEL : entry.size, true);
+	}
 	fields.setUint16(28, name.byteLength, true);
 	fields.setUint16(30, extra.byteLength, true);
 	fields.setUint32(42, entry.zip64Offset ? UINT32_SENTINEL : entry.localOffset, true);

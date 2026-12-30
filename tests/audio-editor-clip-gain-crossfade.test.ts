@@ -119,8 +119,9 @@ test('two contained crossfade-outs each restore unity gain between them', () => 
 	);
 
 	assert.equal(scheduledValueAt(fadeOut.calls, 10), 0);
-	assert.equal(scheduledValueAt(fadeOut.calls, 11), 1, 'the gap should play at unity gain');
-	assert.equal(scheduledValueAt(fadeOut.calls, 20), 1, 'the gap should play at unity gain');
+	for (const input of [11, 20] as const) {
+		assert.equal(scheduledValueAt(fadeOut.calls, input), 1, 'the gap should play at unity gain');
+	}
 	assert.equal(scheduledValueAt(fadeOut.calls, 25), 1);
 	assert.equal(scheduledValueAt(fadeOut.calls, 30), 0);
 	assert.equal(scheduledValueAt(fadeOut.calls, 35), 1, 'the tail should play at unity gain');

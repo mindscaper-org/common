@@ -6,7 +6,7 @@ import test from 'node:test';
 import {
 	runFfmpegMediaFileOperation,
 } from '../src/common/editor/ffmpeg-media-file-operation.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 
 function createHost(options: { execLogs?: readonly (readonly string[])[] } = {}) {
 	const files = new Map<string, Uint8Array | string>();
@@ -145,6 +145,5 @@ function deferred(): {
 	readonly promise: Promise<void>;
 	readonly resolve: () => void;
 } {
-	const { promise, resolve } = createTestDeferred<void>();
-	return { promise, resolve };
+	return deferredSignal();
 }

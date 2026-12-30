@@ -481,12 +481,10 @@ test('automatic crossfade ranges leave contained clips as drop-ins', () => {
 		{ id: 'outer', timelineStartFrame: 0, durationFrames: 30 },
 		{ id: 'inner', timelineStartFrame: 5, durationFrames: 10 },
 	]);
-	assert.deepEqual(ranges.get('outer'), {
-		crossfadeInRanges: [],
-		crossfadeOutRanges: [],
-	});
-	assert.deepEqual(ranges.get('inner'), {
-		crossfadeInRanges: [],
-		crossfadeOutRanges: [],
-	});
+	for (const input of ['outer', 'inner']) {
+		assert.deepEqual(ranges.get(input), {
+			crossfadeInRanges: [],
+			crossfadeOutRanges: [],
+		});
+	}
 });

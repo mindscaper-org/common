@@ -222,21 +222,13 @@ test('direct WAV target harness reports bounded directory state when native evid
 	});
 	await harness.resolveSavePath({ purpose: 'audio-pcm-mix' });
 	await harness.resolveSavePath({ purpose: 'audio-pcm-mix' });
-	await harness.resolveSavePath({
-		purpose: 'audio-pcm-mix',
-		suggestedName: 'Soundscaper Export.aiff',
-		filters: [{ name: 'WAV and AIFF audio mix', extensions: ['wav', 'aif', 'aiff'] }],
-	});
-	await harness.resolveSavePath({
-		purpose: 'audio-pcm-mix',
-		suggestedName: 'Soundscaper Export.wav',
-		filters: [{ name: 'WAV and AIFF audio mix', extensions: ['wav', 'aif', 'aiff'] }],
-	});
-	await harness.resolveSavePath({
-		purpose: 'audio-pcm-mix',
-		suggestedName: 'Soundscaper Export.wav',
-		filters: [{ name: 'WAV and AIFF audio mix', extensions: ['wav', 'aif', 'aiff'] }],
-	});
+	for (const input of ['Soundscaper Export.aiff', 'Soundscaper Export.wav', 'Soundscaper Export.wav']) {
+		await harness.resolveSavePath({
+			purpose: 'audio-pcm-mix',
+			suggestedName: input,
+			filters: [{ name: 'WAV and AIFF audio mix', extensions: ['wav', 'aif', 'aiff'] }],
+		});
+	}
 	await assert.rejects(
 		harness.evidence(),
 		(error) => /native evidence timed out/iu.test(error.message)
@@ -385,10 +377,14 @@ test('renderer smoke is self-contained and drives import, completed export, and 
 	assert.deepEqual(scope.document.fixture.admRoutesAtStart[4], ['L', 'R', 'L', 'R', 'C', 'LFE', 'Ls', 'Rs']);
 	assert.deepEqual(scope.document.fixture.metadataFields, Array(8).fill(''));
 	assert.equal(scope.document.fixture.customMetadata, '{}');
-	assert.equal(scope.document.fixture.completedRuns, 4);
-	assert.equal(scope.document.fixture.cancelledRuns, 1);
-	assert.equal(scope.document.fixture.newProjectCount, 1);
-	assert.equal(scope.document.fixture.dialogCloseCount, 1);
+	for (const [property, expected] of [
+		['completedRuns', 4],
+		['cancelledRuns', 1],
+		['newProjectCount', 1],
+		['dialogCloseCount', 1],
+	]) {
+		assert.equal(scope.document.fixture[property], expected);
+	}
 	assert.ok(scope.document.fixture.progressQueries > 0);
 });
 

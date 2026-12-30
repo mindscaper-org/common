@@ -36,12 +36,14 @@ test('source inspection preserves the exact reviewed MP3 frame-chain gate', () =
 });
 
 test('MP3 profile inspection binds the exact constant bitrate output tuple', () => {
-	assert.deepEqual(inspectOperatingSystemMp3SourceProfile(mp3Mpeg1Fixture(1, 11)), {
-		sampleRate: 48_000, channelCount: 2, bitrateKbps: 192,
-	});
-	assert.deepEqual(inspectOperatingSystemMp3SourceProfile(mp3Mpeg1Fixture(1, 9)), {
-		sampleRate: 48_000, channelCount: 2, bitrateKbps: 128,
-	});
+	for (const [input, expected] of [
+		[11, 192],
+		[9, 128],
+	] as const) {
+		assert.deepEqual(inspectOperatingSystemMp3SourceProfile(mp3Mpeg1Fixture(1, input)), {
+			sampleRate: 48_000, channelCount: 2, bitrateKbps: expected,
+		});
+	}
 	const mixed = mp3Mpeg1Fixture(1, 11);
 	const second = Math.floor(144_000 * 192 / 48_000);
 	new DataView(mixed.buffer).setUint32(second,

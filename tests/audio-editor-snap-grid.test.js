@@ -29,10 +29,14 @@ test('snap grid inventory matches all pinned Audacity 4 types in numeric order',
 
 test('snap grids resolve numeric profiles, aliases, and legacy V2 unit spellings', () => {
 	assert.equal(audioEditorSnapGrid(0).id, 'bar');
-	assert.equal(audioEditorSnapGrid('17').id, 'cdda');
-	assert.equal(audioEditorSnapGrid('beats').id, '1/4');
-	assert.equal(audioEditorSnapGrid('frames').id, 'video-24');
-	assert.equal(audioEditorSnapGrid('ntsc-29.97').id, 'video-ntsc');
+	for (const [input, expected] of [
+		['17', 'cdda'],
+		['beats', '1/4'],
+		['frames', 'video-24'],
+		['ntsc-29.97', 'video-ntsc'],
+	]) {
+		assert.equal(audioEditorSnapGrid(input).id, expected);
+	}
 	assert.equal(audioEditorSnapGrid({ opaqueType: 16 }).id, 'video-pal');
 	assert.equal(audioEditorSnapGrid({ unit: '1/16-triplet', opaqueType: 0 }).id, '1/16');
 	assert.equal(audioEditorSnapGrid('1/16-triplet').impliedTriplets, true);
@@ -64,14 +68,22 @@ test('snap settings normalize modes, triplets, aliases, and pinned numeric type'
 
 test('seconds through samples snap frame-accurately using nearest, previous, and next modes', () => {
 	const context = { sampleRate: 48_000 };
-	assert.equal(audioEditorSnapStepFrames('seconds', context), 48_000);
-	assert.equal(audioEditorSnapStepFrames('deciseconds', context), 4_800);
-	assert.equal(audioEditorSnapStepFrames('centiseconds', context), 480);
-	assert.equal(audioEditorSnapStepFrames('milliseconds', context), 48);
-	assert.equal(audioEditorSnapStepFrames('samples', context), 1);
-	assert.equal(snapAudioEditorProjectFrame(23_999, 'seconds', context), 0);
-	assert.equal(snapAudioEditorProjectFrame(24_000, 'seconds', context), 48_000);
-	assert.equal(snapAudioEditorProjectFrame(4_801, 'deciseconds', context), 4_800);
+	for (const [input, expected] of [
+		['seconds', 48_000],
+		['deciseconds', 4_800],
+		['centiseconds', 480],
+		['milliseconds', 48],
+		['samples', 1],
+	]) {
+		assert.equal(audioEditorSnapStepFrames(input, context), expected);
+	}
+	for (const [input, input2, expected] of [
+		[23_999, 'seconds', 0],
+		[24_000, 'seconds', 48_000],
+		[4_801, 'deciseconds', 4_800],
+	]) {
+		assert.equal(snapAudioEditorProjectFrame(input, input2, context), expected);
+	}
 	assert.equal(snapAudioEditorProjectFrame(4_801, 'deciseconds', { ...context, mode: 'previous' }), 4_800);
 	assert.equal(snapAudioEditorProjectFrame(4_801, 'deciseconds', { ...context, mode: 'next' }), 9_600);
 	assert.equal(snapAudioEditorProjectFrame(12_345, 'samples', context), 12_345);
@@ -82,15 +94,19 @@ test('musical divisions through 1/128 and triplets use project tempo and signatu
 		sampleRate: 48_000,
 		tempo: { bpm: 120, timeSignature: { numerator: 4, denominator: 4 } },
 	};
-	assert.equal(audioEditorSnapStepFrames('bar', context), 96_000);
-	assert.equal(audioEditorSnapStepFrames('1/2', context), 48_000);
-	assert.equal(audioEditorSnapStepFrames('1/4', context), 24_000);
-	assert.equal(audioEditorSnapStepFrames('1/8', context), 12_000);
-	assert.equal(audioEditorSnapStepFrames('1/16', context), 6_000);
-	assert.equal(audioEditorSnapStepFrames('1/32', context), 3_000);
-	assert.equal(audioEditorSnapStepFrames('1/64', context), 1_500);
-	assert.equal(audioEditorSnapStepFrames('1/128', context), 750);
-	assert.equal(audioEditorSnapStepFrames('1/4-triplet', context), 16_000);
+	for (const [input, expected] of [
+		['bar', 96_000],
+		['1/2', 48_000],
+		['1/4', 24_000],
+		['1/8', 12_000],
+		['1/16', 6_000],
+		['1/32', 3_000],
+		['1/64', 1_500],
+		['1/128', 750],
+		['1/4-triplet', 16_000],
+	]) {
+		assert.equal(audioEditorSnapStepFrames(input, context), expected);
+	}
 	assert.equal(audioEditorSnapStepFrames({ unit: '1/128', triplets: true }, context), 500);
 	assert.equal(snapAudioEditorProjectFrame(60_500, '1/128', context), 60_750);
 
@@ -142,10 +158,14 @@ test('a rounded grid line stays on the grid in every snap mode', () => {
 			if (mode === 'next') assert.ok(once >= frame, `next moved ${frame} back to ${once}`);
 		}
 	}
-	assert.equal(snapAudioEditorProjectFrame(126_704, 'bar', { ...context, mode: 'previous' }), 121_655);
-	assert.equal(snapAudioEditorProjectFrame(121_655, 'bar', { ...context, mode: 'previous' }), 121_655);
-	assert.equal(snapAudioEditorProjectFrame(126_704, 'bar', { ...context, mode: 'next' }), 182_483);
-	assert.equal(snapAudioEditorProjectFrame(182_483, 'bar', { ...context, mode: 'next' }), 182_483);
+	for (const [input, input2, expected] of [
+		[126_704, 'previous', 121_655],
+		[121_655, 'previous', 121_655],
+		[126_704, 'next', 182_483],
+		[182_483, 'next', 182_483],
+	]) {
+		assert.equal(snapAudioEditorProjectFrame(input, 'bar', { ...context, mode: input2 }), expected);
+	}
 });
 
 test('a rounded tempo-map grid line stays on the grid in every snap mode', () => {
@@ -180,14 +200,22 @@ test('a rounded tempo-map grid line stays on the grid in every snap mode', () =>
 test('video and CDDA grids use rational rates without incremental drift', () => {
 	const context = { sampleRate: 44_100 };
 	assert.equal(audioEditorSnapStepFrames('video-24', context), 1_837.5);
-	assert.equal(snapAudioEditorProjectFrame(1_830, 'video-24', context), 1_838);
-	assert.equal(snapAudioEditorProjectFrame(3_670, 'video-24', context), 3_675);
-	assert.equal(snapAudioEditorProjectFrame(18_370, 'video-24', context), 18_375);
+	for (const [input, expected] of [
+		[1_830, 1_838],
+		[3_670, 3_675],
+		[18_370, 18_375],
+	]) {
+		assert.equal(snapAudioEditorProjectFrame(input, 'video-24', context), expected);
+	}
 	assert.equal(audioEditorSnapStepFrames('cdda', context), 588);
 	assert.equal(snapAudioEditorProjectFrame(590, 'cdda', context), 588);
-	assert.equal(audioEditorSnapStepFrames('video-pal', context), 1_764);
-	assert.equal(audioEditorSnapStepFrames('video-ntsc', context), 1_471.47);
-	assert.equal(audioEditorSnapStepFrames('video-ntsc-drop', context), 1_471.47);
+	for (const [input, expected] of [
+		['video-pal', 1_764],
+		['video-ntsc', 1_471.47],
+		['video-ntsc-drop', 1_471.47],
+	]) {
+		assert.equal(audioEditorSnapStepFrames(input, context), expected);
+	}
 	assert.equal(snapAudioEditorProjectFrame(14_710, 'video-ntsc', context), 14_715);
 });
 

@@ -65,8 +65,12 @@ test('ISO media inspection reads the audio sample entry instead of a track times
 });
 
 test('ISO media inspection validates versioned MP4A sample-entry bounds', () => {
-	assert.equal(inspectEncodedAudioSampleRate(isoMedia(track('soun', 1_000, 44_100, { version: 1 }))), 44_100);
-	assert.equal(inspectEncodedAudioSampleRate(isoMedia(track('soun', 1_000, 96_000, { version: 2 }))), 96_000);
+	for (const [input, input2] of [
+		[44_100, 1],
+		[96_000, 2],
+	]) {
+		assert.equal(inspectEncodedAudioSampleRate(isoMedia(track('soun', 1_000, input, { version: input2 }))), input);
+	}
 	for (const [version, payloadBytes] of [[0, 27], [1, 43], [2, 63]]) {
 		assert.equal(
 			inspectEncodedAudioSampleRate(isoMedia(track('soun', 1_000, 48_000, { version, payloadBytes }))),
@@ -76,8 +80,12 @@ test('ISO media inspection validates versioned MP4A sample-entry bounds', () => 
 });
 
 test('ISO sound tracks read the shared rate header from non-AAC sample entries', () => {
-	assert.equal(inspectEncodedAudioSampleRate(isoMedia(track('soun', 1_000, 44_100, { entryType: 'alac' }))), 44_100);
-	assert.equal(inspectEncodedAudioSampleRate(isoMedia(track('soun', 1_000, 48_000, { entryType: 'enca' }))), 48_000);
+	for (const [input, input2] of [
+		[44_100, 'alac'],
+		[48_000, 'enca'],
+	]) {
+		assert.equal(inspectEncodedAudioSampleRate(isoMedia(track('soun', 1_000, input, { entryType: input2 }))), input);
+	}
 });
 
 test('fallback-oriented WavPack and WMA headers expose their source rates', () => {
@@ -187,9 +195,13 @@ test('RIFX and RF64 rate inspection respects their container byte order and plac
 	assert.equal(inspectDecodedAudioSampleRate(rifx), 88_200);
 	const rf64 = rifx.slice();
 	rf64.set(asciiBytes('RF64'), 0);
-	new DataView(rf64.buffer).setUint32(4, 0xffff_ffff, true);
-	new DataView(rf64.buffer).setUint32(16, 16, true);
-	new DataView(rf64.buffer).setUint32(24, 96_000, true);
+	for (const [input, value] of [
+		[4, 0xffff_ffff],
+		[16, 16],
+		[24, 96_000],
+	]) {
+		new DataView(rf64.buffer).setUint32(input, value, true);
+	}
 	assert.equal(inspectEncodedAudioSampleRate(rf64), 96_000);
 	assert.equal(inspectDecodedAudioSampleRate(rf64), 96_000);
 });

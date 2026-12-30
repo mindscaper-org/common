@@ -8,12 +8,7 @@ import {
 	SCAPE_OPEN_REQUEST_TASK,
 	createScapeOpenRequestService,
 } from '../src/common/editor/controller/document/scape-open-request-service.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
-
-function deferred<Value>() {
-	const { promise, resolve } = createTestDeferred<Value>();
-	return { promise, resolve };
-}
+import { deferredResolution as deferred } from './helpers/async-test-control.ts';
 
 test('archive damage discovered during import is reinspected and requires recovery consent', async () => {
 	const opens: boolean[] = [], decisions: string[] = [];

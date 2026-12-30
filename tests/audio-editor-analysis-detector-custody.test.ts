@@ -68,8 +68,9 @@ for (const mode of ['track', 'group', 'send', 'recursive', 'master', 'programme-
 	assert.equal(actual.tracks.find(track => track.id === 'key')?.mute, false);
 	assert.equal(actual.tracks.find(track => track.id === 'key')?.gain, .25);
 	assert.equal(graph.edges.find(edge => edge.id === f.key.id)?.level, f.key.level);
-	assert.ok(actual.automationLanes.some(candidate => candidate.id === 'key-feed-level'));
-	assert.ok(actual.automationLanes.some(candidate => candidate.id === 'key-mute'));
+	for (const input of ['key-feed-level', 'key-mute'] as const) {
+		assert.ok(actual.automationLanes.some(candidate => candidate.id === input));
+	}
 	assert.equal(graph.edges.find(edge => edge.id === f.keyProgramme.id)?.level, mode === 'master' ? 1 : 0,
 		'only an authored dependency on the Master retains this programme feed');
 	if (mode === 'group' || mode === 'send') {

@@ -99,8 +99,9 @@ for (const width of [2, 4]) test(`Pan automation preserves ${width}-channel stri
 	const pan = targets.find(target => target.address.kind === 'strip' && target.address.parameterId === 'pan');
 	assert.ok(pan);
 	assert.equal(pan.disabledReason !== null, width > 2);
-	assert.equal(targets.find(target => target.label === 'Volume')?.disabledReason, null);
-	assert.equal(targets.find(target => target.label === 'Mute')?.disabledReason, null);
+	for (const input of ['Volume', 'Mute'] as const) {
+		assert.equal(targets.find(target => target.label === input)?.disabledReason, null);
+	}
 });
 
 test('channel-preserving ADM strips and native wide buses retain the graph admission contract', () => {

@@ -128,12 +128,14 @@ test('source runtime invalidation clears only that source and suppresses its lat
 	const fixture = createSourceLifecycleFixture();
 	fixture.cachedBuffers.set('source', {}); fixture.cachedBuffers.set('other', {});
 	fixture.sourcePeaks.set('source', {}); fixture.sourcePeaks.set('other', {});
-	fixture.clipWaveformPcmWindows.retain('cached', {
-		clipId: 'cached', sourceId: 'source', startFrame: 0, endFrame: 1, channels: [],
-	});
-	fixture.clipWaveformPcmWindows.retain('other', {
-		clipId: 'other', sourceId: 'other', startFrame: 0, endFrame: 1, channels: [],
-	});
+	for (const [input, value] of [
+		['cached', 'source'],
+		['other', 'other'],
+	] as const) {
+		fixture.clipWaveformPcmWindows.retain(input, {
+			clipId: input, sourceId: value, startFrame: 0, endFrame: 1, channels: [],
+		});
+	}
 	const pending = fixture.service.requestWaveformPcmWindow('clip', { startFrame: 0, endFrame: 20 });
 	fixture.clipWaveformPcmRequests.set('other', {
 		sourceId: 'other', startFrame: 0, endFrame: 1, promise: Promise.resolve(null),

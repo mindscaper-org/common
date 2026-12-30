@@ -268,9 +268,13 @@ test('media asset cascade inventories scalar entries and never bulk-loads deriva
 		persistOriginal(store, 'source'),
 		persistOriginal(store, 'other'),
 	]);
-	await store.saveVideoDerivative('source', { timestamp: 0, type: 'poster', blob: new Blob(['poster']) });
-	await store.saveVideoDerivative('source', { timestamp: 1, type: 'thumbnail', blob: new Blob(['thumb']) });
-	await store.saveVideoDerivative('other', { timestamp: 0, type: 'poster', blob: new Blob(['other']) });
+	for (const [input, value, value2, value3] of [
+		['source', 0, 'poster', 'poster'],
+		['source', 1, 'thumbnail', 'thumb'],
+		['other', 0, 'poster', 'other'],
+	] as const) {
+		await store.saveVideoDerivative(input, { timestamp: value, type: value2, blob: new Blob([value3]) });
+	}
 	const readsBefore = indexedDB.stats.getAllRequests.length;
 	const cursorsBefore = indexedDB.stats.cursorRequests.length;
 	const keyCursorsBefore = indexedDB.stats.keyCursorRequests.length;

@@ -110,11 +110,9 @@ test('a ruler state that already matches the preset is left alone while meters s
 test('presets without a view block and custom workspaces apply nothing', async () => {
 	const fixture = await mountedViewDefaultsFixture({ showVerticalRulers: true });
 	try {
-		await fixture.render('modern');
-		await fixture.render('custom-1');
-		await fixture.render('classic');
-		await fixture.render('music');
-		await fixture.render('video-editor');
+		for (const input of ['modern', 'custom-1', 'classic', 'music', 'video-editor'] as const) {
+			await fixture.render(input);
+		}
 		assert.equal(fixture.toggles, 0);
 		assert.equal(fixture.playbackCalls, 0);
 		assert.equal(fixture.recordingCalls, 0);

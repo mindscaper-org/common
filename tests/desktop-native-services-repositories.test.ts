@@ -225,16 +225,16 @@ test('revoking a root atomically disables every dependent watch rule', () => {
 	const lease = acquire(database, 'lease-a', 'instance-a', 0);
 	roots.authorize(rootGrant(), lease, 0);
 	const watch = new FramescaperNativeWatchRepository(database);
-	watch.create({
-		ruleId: 'a'.repeat(32), grantId: GRANT_ID,
-		schemaFamily: 'framescaper', schemaVersion: 1, projectId: 'project-1',
-		extensions: ['mov'], enabled: true, createdAtMs: 0,
-	}, lease, 0);
-	watch.create({
-		ruleId: 'b'.repeat(32), grantId: GRANT_ID,
-		schemaFamily: 'framescaper', schemaVersion: 1, projectId: 'project-2',
-		extensions: ['mp4'], enabled: false, createdAtMs: 0,
-	}, lease, 0);
+	for (const [input, input2, input3, input4] of [
+		['a', 'project-1', 'mov', true],
+		['b', 'project-2', 'mp4', false],
+	] as const) {
+		watch.create({
+			ruleId: input.repeat(32), grantId: GRANT_ID,
+			schemaFamily: 'framescaper', schemaVersion: 1, projectId: input2,
+			extensions: [input3], enabled: input4, createdAtMs: 0,
+		}, lease, 0);
+	}
 
 	assert.equal(roots.revoke(GRANT_ID, 10, lease), true);
 	assert.deepEqual(watch.list().map(({ enabled }) => enabled), [false, false]);

@@ -57,9 +57,9 @@ test('AUP4 summaries match a real Audacity sample block byte-for-byte', () => {
 	words.set(AUP4_SAMPLEBLOCK_ORACLE.words, 0);
 	words.set(AUP4_SAMPLEBLOCK_ORACLE.words, AUP4_SAMPLEBLOCK_ORACLE.repeatAt);
 	const block = createAup4SampleBlock(samples);
-	assert.equal(block.summin, AUP4_SAMPLEBLOCK_ORACLE.summin);
-	assert.equal(block.summax, AUP4_SAMPLEBLOCK_ORACLE.summax);
-	assert.equal(block.sumrms, AUP4_SAMPLEBLOCK_ORACLE.sumrms);
+	for (const property of ['summin', 'summax', 'sumrms']) {
+		assert.equal(block[property], AUP4_SAMPLEBLOCK_ORACLE[property]);
+	}
 	assert.equal(sha256(block.samples), AUP4_SAMPLEBLOCK_ORACLE.samplesSha256);
 	assert.equal(sha256(block.summary256), AUP4_SAMPLEBLOCK_ORACLE.summary256Sha256);
 	assert.equal(sha256(block.summary64k), AUP4_SAMPLEBLOCK_ORACLE.summary64kSha256);
@@ -112,8 +112,9 @@ test('AUP4 project documents round-trip the browser model through typed binary X
 
 	const waveTracks = audacityXmlChildren(decoded.root, 'wavetrack');
 	assert.deepEqual(waveTracks.map((node) => audacityXmlAttribute(node, 'channel')), [0, 1]);
-	assert.equal(audacityXmlAttributes(waveTracks[0], 'minFreq')[0].type, 'double');
-	assert.equal(audacityXmlAttributes(waveTracks[0], 'maxFreq')[0].type, 'double');
+	for (const input of ['minFreq', 'maxFreq']) {
+		assert.equal(audacityXmlAttributes(waveTracks[0], input)[0].type, 'double');
+	}
 	// The pinned native writer deliberately emits both the spectrogram gain
 	// attachment and the later WaveTrack volume under the historical `gain`
 	// name. Attribute order and numeric widths are therefore significant.

@@ -240,10 +240,14 @@ test('editor preferences default to Modern/system/Colorful and exclude OS, cloud
 			height: 520,
 		},
 	);
-	assert.equal(preferences.appearance.theme, 'system');
-	assert.equal(preferences.appearance.clipStyle, 'colorful');
-	assert.equal(preferences.appearance.layout, 'auto');
-	assert.equal(preferences.appearance.defaultView, 'waveform');
+	for (const [property, expected] of [
+		['theme', 'system'],
+		['clipStyle', 'colorful'],
+		['layout', 'auto'],
+		['defaultView', 'waveform'],
+	]) {
+		assert.equal(preferences.appearance[property], expected);
+	}
 	assert.equal(preferences.view.showMasterTrack, false);
 	assert.equal(preferences.import.detectTempo, true);
 	assert.equal(preferences.recording.retainInputs, true);

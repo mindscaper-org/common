@@ -9,19 +9,17 @@ const options = { sound, variant: 'original' as const, maximumOriginalBytes: 100
 	url: new URL('https://example.test/original'),
 };
 
-test('extended download filenames accept their optional language field', async () => {
-	const result = await downloadFreesoundImport({ ...options, fetch: async () => new Response('data', { headers: {
-		'Content-Type': 'audio/wav', 'Content-Disposition': "attachment; filename*=UTF-8'en'Field%20recording.wav",
-	} }) });
-	assert.equal(result.fileName, 'Field recording.wav');
-});
-
-test('quoted download filenames handle escaped quotes without truncating their extension', async () => {
-	const result = await downloadFreesoundImport({ ...options, fetch: async () => new Response('data', { headers: {
-		'Content-Type': 'audio/wav', 'Content-Disposition': 'attachment; filename="take \\"one\\".wav"',
-	} }) });
-	assert.equal(result.fileName, 'take -one-.wav');
-});
+for (const [name, input, expected] of [
+	['extended download filenames accept their optional language field', 'attachment; filename*=UTF-8\'en\'Field%20recording.wav', 'Field recording.wav'],
+	['quoted download filenames handle escaped quotes without truncating their extension', 'attachment; filename="take \\"one\\".wav"', 'take -one-.wav'],
+] as const) {
+	test(name, async () => {
+		const result = await downloadFreesoundImport({ ...options, fetch: async () => new Response('data', { headers: {
+			'Content-Type': 'audio/wav', 'Content-Disposition': input,
+		} }) });
+		assert.equal(result.fileName, expected);
+	});
+}
 
 test('download filename truncation retains the audio extension and whole Unicode characters', async () => {
 	for (const stem of ['a'.repeat(260), '録'.repeat(100)]) {

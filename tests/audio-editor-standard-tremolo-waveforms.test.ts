@@ -43,11 +43,15 @@ test('tremolo square rises immediately through its short ramp and falls through 
 });
 
 test('the starting phase uses the same phase orientation for every tremolo waveform', () => {
-	near(modulation('sine', 4, 0)[0], 0);
-	near(modulation('sine', 4, 90)[0], .5);
-	near(modulation('triangle', 4, 90)[0], .5);
-	near(modulation('square', 4, 90)[0], 1);
-	near(modulation('square', 4, -90)[0], 0);
-	near(modulation('inverse-sawtooth', 4, 0)[0], 0);
+	for (const [input, input2, value] of [
+		['sine', 0, 0],
+		['sine', 90, .5],
+		['triangle', 90, .5],
+		['square', 90, 1],
+		['square', -90, 0],
+		['inverse-sawtooth', 0, 0],
+	] as const) {
+		near(modulation(input, 4, input2)[0], value);
+	}
 	near(modulation('inverse-sawtooth', 4, 180)[0], .5 / .995);
 });

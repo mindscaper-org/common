@@ -143,9 +143,9 @@ test('streaming analysis is chunk-invariant and reports channel-aware production
 	assert.ok(oneShot.truePeakDbtp >= oneShot.peakDbfs);
 	assert.equal(oneShot.stereoCorrelation, 1);
 	assert.equal(oneShot.clippedSamples, 0);
-	assert.ok(Number.isFinite(oneShot.momentaryLufs));
-	assert.ok(Number.isFinite(oneShot.shortTermLufs));
-	assert.ok(Number.isFinite(oneShot.integratedLufs));
+	for (const property of ['momentaryLufs', 'shortTermLufs', 'integratedLufs']) {
+		assert.ok(Number.isFinite(oneShot[property]));
+	}
 	assert.ok(Math.abs(chunked.integratedLufs - oneShot.integratedLufs) < 1e-9);
 	assert.ok(Math.abs(chunked.truePeakDbtp - oneShot.truePeakDbtp) < 1e-9);
 	assert.deepEqual(streaming.finish(), chunked);
@@ -156,10 +156,9 @@ test('streaming analysis handles silence, anti-phase stereo, clipping, and short
 	const sampleRate = 8_000;
 	const silence = new Float32Array(sampleRate * 3);
 	const silent = analyzeAudioChannels([silence, silence], sampleRate);
-	assert.equal(silent.integratedLufs, null);
-	assert.equal(silent.momentaryLufs, null);
-	assert.equal(silent.shortTermLufs, null);
-	assert.equal(silent.loudnessRangeLufs, null);
+	for (const property of ['integratedLufs', 'momentaryLufs', 'shortTermLufs', 'loudnessRangeLufs']) {
+		assert.equal(silent[property], null);
+	}
 	assert.equal(silent.peakDbfs, -120);
 
 	const left = createFixtureSamples(sampleRate, (index) => Math.sin(2 * Math.PI * 200 * index / sampleRate));

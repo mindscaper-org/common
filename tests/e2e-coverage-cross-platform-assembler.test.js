@@ -86,18 +86,12 @@ test('platform runs retain distinct archive provenance behind identical executab
 		result.captureIndex.buildEvidence[1].executableDigest,
 		'exact executable and normalized-map evidence is the union identity',
 	);
-	assert.notDeepEqual(
-		result.captureIndex.buildEvidence[0].packageArchives,
-		result.captureIndex.buildEvidence[1].packageArchives,
-	);
-	assert.notDeepEqual(
-		result.captureIndex.buildEvidence[0].excludedRuntimeScripts,
-		result.captureIndex.buildEvidence[1].excludedRuntimeScripts,
-	);
-	assert.notDeepEqual(
-		result.captureIndex.buildEvidence[0].executableResources,
-		result.captureIndex.buildEvidence[1].executableResources,
-	);
+	for (const property of ['packageArchives', 'excludedRuntimeScripts', 'executableResources']) {
+		assert.notDeepEqual(
+			result.captureIndex.buildEvidence[0][property],
+			result.captureIndex.buildEvidence[1][property],
+		);
+	}
 	assert.doesNotThrow(() => validateCaptureIndex(result.captureIndex));
 });
 

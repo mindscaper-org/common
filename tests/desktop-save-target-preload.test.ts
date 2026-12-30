@@ -15,8 +15,9 @@ test('batch chooser and per-file targets cross only the existing save capability
 	await bridge.prepareBatchSaveTarget({ batchId: id, index: 0 });
 	assert.deepEqual(calls, [['save:choose', { kind: 'macro-file-folder', suggestedNames: ['episode.wav'] }],
 		['save:choose', { kind: 'macro-file-target', batchId: id, index: 0 }]]);
-	await assert.rejects(bridge.chooseBatchSaveDirectory({ suggestedNames: ['../escape.wav'] }));
-	await assert.rejects(bridge.chooseBatchSaveDirectory({ suggestedNames: ['episode\n.wav'] }));
+	for (const input of ['../escape.wav', 'episode\n.wav'] as const) {
+		await assert.rejects(bridge.chooseBatchSaveDirectory({ suggestedNames: [input] }));
+	}
 	await assert.rejects(bridge.prepareBatchSaveTarget({ batchId: '/tmp/output', index: 0 }));
 });
 

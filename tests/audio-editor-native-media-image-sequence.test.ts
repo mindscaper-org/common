@@ -93,8 +93,9 @@ test('one import authors exactly one sequence', () => {
 
 test('only the licensed still formats are admitted', () => {
 	assert.deepEqual([...NATIVE_MEDIA_IMAGE_SEQUENCE_EXTENSIONS], ['png', 'tif', 'tiff', 'exr']);
-	assert.equal(refusal({ fileNames: ['f_001.jpg'], frameRate: RATE }).refusal, 'unsupported-extension');
-	assert.equal(refusal({ fileNames: ['f_001.dpx'], frameRate: RATE }).refusal, 'unsupported-extension');
+	for (const input of ['f_001.jpg', 'f_001.dpx'] as const) {
+		assert.equal(refusal({ fileNames: [input], frameRate: RATE }).refusal, 'unsupported-extension');
+	}
 	assert.doesNotThrow(() => resolveNativeMediaImageSequence({
 		fileNames: ['f_001.TIFF'], frameRate: RATE,
 	}));
@@ -103,14 +104,12 @@ test('only the licensed still formats are admitted', () => {
 test('an unnumbered or path-bearing file is refused', () => {
 	assert.equal(refusal({ fileNames: ['poster.png'], frameRate: RATE }).refusal, 'no-numbered-frames');
 	assert.equal(refusal({ fileNames: [], frameRate: RATE }).refusal, 'no-numbered-frames');
-	assert.equal(
-		refusal({ fileNames: ['shots/f_001.png'], frameRate: RATE }).refusal,
-		'no-numbered-frames',
-	);
-	assert.equal(
-		refusal({ fileNames: ['shots\\f_001.png'], frameRate: RATE }).refusal,
-		'no-numbered-frames',
-	);
+	for (const input of ['shots/f_001.png', 'shots\\f_001.png'] as const) {
+		assert.equal(
+			refusal({ fileNames: [input], frameRate: RATE }).refusal,
+			'no-numbered-frames',
+		);
+	}
 });
 
 test('the frame rate is user-selected and exact, never inferred', () => {

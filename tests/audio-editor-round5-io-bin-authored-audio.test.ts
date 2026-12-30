@@ -125,6 +125,7 @@ test('a camera without a companion retains its native silent picture transport',
 	});
 	assert.ok(videoPlaybackSession);
 	assert.equal(fixture.counts.creations, 0);
-	assert.equal((await fixture.service.playPauseProjectBinClip('picture')).state, 'paused');
-	assert.equal((await fixture.service.playPauseProjectBinClip('picture')).state, 'playing');
+	for (const expected of ['paused', 'playing'] as const) {
+		assert.equal((await fixture.service.playPauseProjectBinClip('picture')).state, expected);
+	}
 });

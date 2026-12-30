@@ -288,10 +288,13 @@ test('a changed spectral width aborts stale tiles and unmount aborts the replace
 		return null;
 	}
 	try {
-		await act(async () => root.render(<Harness pixelsPerSecond={20} />));
-		await waitFor(() => pending.length === 1);
-		await act(async () => root.render(<Harness pixelsPerSecond={40} />));
-		await waitFor(() => pending.length === 2);
+		for (const [input, input2] of [
+			[20, 1],
+			[40, 2],
+		] as const) {
+			await act(async () => root.render(<Harness pixelsPerSecond={input} />));
+			await waitFor(() => pending.length === input2);
+		}
 		assert.equal(pending[0]?.signal?.aborted, true);
 		await act(async () => pending[0]?.resolve({
 			startFrame: 0, endFrame: 262_144, channels: [new Float32Array(262_144)],

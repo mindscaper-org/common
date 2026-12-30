@@ -17,9 +17,13 @@ test('the descriptive catalog covers every ID3v2.4 text and URL frame', () => {
 
 test('project ID3 edits share General fields and seed the export without losing extended tags', () => {
 	const metadata = { title: 'Before', artist: '', album: '', trackNumber: '', year: '', comments: '', tags: {} };
-	Object.assign(metadata, updateId3ProjectField(metadata, 'title', 'After'));
-	Object.assign(metadata, updateId3ProjectField(metadata, 'genre', 'Ambient'));
-	Object.assign(metadata, updateId3ProjectField(metadata, 'composer', 'Élodie'));
+	for (const [value, value2] of [
+		['title', 'After'],
+		['genre', 'Ambient'],
+		['composer', 'Élodie'],
+	] as const) {
+		Object.assign(metadata, updateId3ProjectField(metadata, value, value2));
+	}
 	assert.equal(metadata.title, 'After');
 	assert.deepEqual(projectAudioMetadata(metadata), { title: 'After', genre: 'Ambient', composer: 'Élodie' });
 	const exportSettings = createExportDialogInitialSettings({ metadata });

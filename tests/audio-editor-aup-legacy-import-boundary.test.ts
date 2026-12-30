@@ -125,12 +125,16 @@ test('late legacy block-size refusal precedes conversion, persistence, and impor
 function floatAuBlock(): Uint8Array {
 	const bytes = new Uint8Array(28);
 	const view = new DataView(bytes.buffer);
-	view.setUint32(0, 0x2e736e64, false);
-	view.setUint32(4, 24, false);
-	view.setUint32(8, 4, false);
-	view.setUint32(12, 6, false);
-	view.setUint32(16, 44_100, false);
-	view.setUint32(20, 1, false);
+	for (const [input, value] of [
+		[0, 0x2e736e64],
+		[4, 24],
+		[8, 4],
+		[12, 6],
+		[16, 44_100],
+		[20, 1],
+	] as const) {
+		view.setUint32(input, value, false);
+	}
 	view.setFloat32(24, 0.25, false);
 	return bytes;
 }

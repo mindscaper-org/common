@@ -69,9 +69,13 @@ test('the complete enableWhen vocabulary evaluates from runtime state', () => {
 	}
 	assert.equal(evaluateAudacityActionEnablement('duplicate-track', context), true);
 	assert.equal(evaluateAudacityActionEnablement('action://trackedit/track/change-rate?rate=44100', context), true);
-	assert.equal(evaluateAudacityActionEnablement('clip-render-pitch-speed', context), true);
-	assert.equal(evaluateAudacityActionEnablement('export-midi', context), false);
-	assert.equal(evaluateAudacityActionEnablement('plugin-manager', context), false);
+	for (const [input, expected] of [
+		['clip-render-pitch-speed', true],
+		['export-midi', false],
+		['plugin-manager', false],
+	]) {
+		assert.equal(evaluateAudacityActionEnablement(input, context), expected);
+	}
 
 	const readOnlyContext = structuredClone(context);
 	readOnlyContext.snapshot.readOnly = true;
@@ -81,16 +85,20 @@ test('the complete enableWhen vocabulary evaluates from runtime state', () => {
 	const clipOnlyContext = structuredClone(context);
 	clipOnlyContext.snapshot.project.selection.startFrame = 0;
 	clipOnlyContext.snapshot.project.selection.endFrame = 0;
-	assert.equal(evaluateAudacityActionEnablement('delete-leave-gap', clipOnlyContext), true);
-	assert.equal(evaluateAudacityActionEnablement('delete-all-tracks-ripple', clipOnlyContext), true);
-	assert.equal(evaluateAudacityActionEnablement('silence-audio-selection', clipOnlyContext), true);
+	for (const input of ['delete-leave-gap', 'delete-all-tracks-ripple', 'silence-audio-selection']) {
+		assert.equal(evaluateAudacityActionEnablement(input, clipOnlyContext), true);
+	}
 	assert.equal(evaluateAudacityActionEnablement('effect://builtin/processors', clipOnlyContext), true);
-	assert.equal(evaluateAudacityActionEnablement('repeat-last-effect', clipOnlyContext), true);
-	assert.equal(evaluateAudacityActionEnablement('trim-audio-outside-selection', clipOnlyContext), true);
-	assert.equal(evaluateAudacityActionEnablement('zero-cross', clipOnlyContext), true);
-	assert.equal(evaluateAudacityActionEnablement('zoom-to-selection', clipOnlyContext), true);
-	assert.equal(evaluateAudacityActionEnablement('set-loop-region-to-selection', clipOnlyContext), true);
-	assert.equal(evaluateAudacityActionEnablement('skip-to-selection-start', clipOnlyContext), true);
+	for (const input of [
+		'repeat-last-effect',
+		'trim-audio-outside-selection',
+		'zero-cross',
+		'zoom-to-selection',
+		'set-loop-region-to-selection',
+		'skip-to-selection-start',
+	]) {
+		assert.equal(evaluateAudacityActionEnablement(input, clipOnlyContext), true);
+	}
 	const unselectedContext = structuredClone(clipOnlyContext);
 	unselectedContext.snapshot.selectedClipId = null;
 	unselectedContext.snapshot.project.selection.clipIds = [];

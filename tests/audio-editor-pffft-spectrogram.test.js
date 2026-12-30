@@ -13,12 +13,14 @@ import { getSpectrogramColor } from '../vendor/audacity-design-system/components
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('PFFFT spectrogram analysis returns bounded finite frequency bands', async () => {
-	assert.equal(isPffftReady(), false);
-	assert.equal(pffftSpectrogramRevision(), 0);
-	await preparePffftSpectrogram(64);
-	assert.equal(isPffftReady(), true);
-	assert.equal(pffftSpectrogramRevision(), 1);
-	await preparePffftSpectrogram(64);
+	for (const [expected, expected2] of [
+		[false, 0],
+		[true, 1],
+	]) {
+		assert.equal(isPffftReady(), expected);
+		assert.equal(pffftSpectrogramRevision(), expected2);
+		await preparePffftSpectrogram(64);
+	}
 	assert.equal(pffftSpectrogramRevision(), 1);
 	const samples = createFixtureSamples(512, (index) => Math.sin(2 * Math.PI * index / 8));
 	const columns = pffftSpectrogramBandEnergies(samples, 128, {

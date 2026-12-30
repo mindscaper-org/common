@@ -70,8 +70,9 @@ test('`.scape` re-imports non-adjacent transcript assets that share one content-
 	assert.deepEqual(assets.map(({ sourceStartFrame, sourceEndFrame }) => (
 		[sourceStartFrame, sourceEndFrame]
 	)), [[0, 4], [4, 8], [8, 12]]);
-	assert.ok(await recipient.getMediaAssetMetadata(assets[0].body.storageKey));
-	assert.ok(await recipient.getMediaAssetMetadata(assets[1].body.storageKey));
+	for (const input of [0, 1] as const) {
+		assert.ok(await recipient.getMediaAssetMetadata(assets[input].body.storageKey));
+	}
 });
 
 function publication(

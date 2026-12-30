@@ -40,10 +40,13 @@ async function saved(report: unknown, projectTitle: string) {
 
 test('saving a published delivery after activating another project retains the delivered project', async () => {
 	const report = sealDeliveryReport(createDeliveryReport({ format: 'wav' }));
-	createEditorDocumentSnapshot(runtime({ id: 'delivered', title: 'Delivered programme' }, report));
-	assert.equal((await saved(report, 'Delivered programme')).projectTitle, 'Delivered programme');
-	createEditorDocumentSnapshot(runtime({ id: 'draft', title: 'Unrelated draft' }, report));
-	assert.equal((await saved(report, 'Unrelated draft')).projectTitle, 'Delivered programme');
+	for (const [input, input2] of [
+		['delivered', 'Delivered programme'],
+		['draft', 'Unrelated draft'],
+	] as const) {
+		createEditorDocumentSnapshot(runtime({ id: input, title: input2 }, report));
+		assert.equal((await saved(report, input2)).projectTitle, 'Delivered programme');
+	}
 });
 
 test('a new delivery retains its own publication project without replacing the previous report origin', async () => {

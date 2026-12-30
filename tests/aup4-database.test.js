@@ -158,9 +158,9 @@ test('Audacity-created rich fixture survives browser decode â†’ browser write â†
 		assert.equal(nativeReport.references.distinctSampleBlockCount, 1);
 		nativeBlock = readAup4SampleBlock(nativeDatabase, 1);
 		const regenerated = createAup4SampleBlock(decodeAup4Float32Samples(nativeBlock.samples));
-		assert.deepEqual(regenerated.samples, nativeBlock.samples);
-		assert.deepEqual(regenerated.summary256, nativeBlock.summary256);
-		assert.deepEqual(regenerated.summary64k, nativeBlock.summary64k);
+		for (const property of ['samples', 'summary256', 'summary64k']) {
+			assert.deepEqual(regenerated[property], nativeBlock[property]);
+		}
 		let nextId = 0;
 		firstDecoded = await decodeAup4ProjectTree(nativeReport.document.root, async (id) => readAup4SampleBlock(nativeDatabase, id), {
 			projectId: 'native-rich',
@@ -226,9 +226,9 @@ test('Audacity-created rich fixture survives browser decode â†’ browser write â†
 				firstDecoded.sources.flatMap((source) => source.channels.map(channelHash)),
 			);
 			const rewrittenBlock = readAup4SampleBlock(reopened, 1);
-			assert.deepEqual(rewrittenBlock.samples, nativeBlock.samples);
-			assert.deepEqual(rewrittenBlock.summary256, nativeBlock.summary256);
-			assert.deepEqual(rewrittenBlock.summary64k, nativeBlock.summary64k);
+			for (const property of ['samples', 'summary256', 'summary64k']) {
+				assert.deepEqual(rewrittenBlock[property], nativeBlock[property]);
+			}
 		} finally {
 			reopened.close();
 		}

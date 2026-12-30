@@ -37,8 +37,9 @@ test('project preflight reuses curved event work when scheduling the admitted ta
 test('project preflight validates every lane before publishing', () => {
 	const packets: ScheduledParameterMessage[] = [];
 	const registry = new ScheduledParameterRegistry();
-	registry.registerMessageTarget(descriptor('first'), packet => { packets.push(packet); });
-	registry.registerMessageTarget(descriptor('second'), packet => { packets.push(packet); });
+	for (const input of ['first', 'second'] as const) {
+		registry.registerMessageTarget(descriptor(input), packet => { packets.push(packet); });
+	}
 	assert.throws(() => scheduleProjectAutomationLanesV21(project('first', 'missing'), registry, options()), /no active graph target/u);
 	assert.equal(packets.length, 0);
 });

@@ -167,8 +167,9 @@ test('Linux ARM64 publishes GPU capability only after its plugin bridge build an
 	assert.equal(builds, 1);
 	const target = result.manifest.targets.find(({ id }) => id === 'linux-arm64');
 	assert.deepEqual(target.executionProviders, ['webgpu', 'cpu']);
-	assert.ok(target.files.some(({ path }) => path.endsWith('/libonnxruntime_providers_webgpu.so')));
-	assert.ok(target.files.some(({ path }) => path.endsWith('/onnx-webgpu-build-provenance.json')));
+	for (const input of ['/libonnxruntime_providers_webgpu.so', '/onnx-webgpu-build-provenance.json']) {
+		assert.ok(target.files.some(({ path }) => path.endsWith(input)));
+	}
 	assert.ok(target.files.some(({ path, executable }) => path.endsWith('/onnx-webgpu-device-probe') && executable));
 	const changed = async (args) => {
 		const receipt = await buildWebGpu(args);

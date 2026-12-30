@@ -190,12 +190,13 @@ test('grid line inputs are validated', () => {
 	assert.throws(() => createTimelineGridLines({ ...options, pixelsPerSecond: 0 }), RangeError);
 	assert.throws(() => createTimelineGridLines({ ...options, scrollX: -1 }), RangeError);
 	assert.throws(() => createTimelineGridLines({ ...options, viewportWidth: Number.NaN }), RangeError);
-	assert.throws(() => createTimelineGridLines({
-		...options,
-		scale: { kind: 'beats-measures', bpm: 0, beatsPerMeasure: 4 },
-	}), RangeError);
-	assert.throws(() => createTimelineGridLines({
-		...options,
-		scale: { kind: 'beats-measures', bpm: 120, beatsPerMeasure: 0 },
-	}), RangeError);
+	for (const [input, input2] of [
+		[0, 4],
+		[120, 0],
+	] as const) {
+		assert.throws(() => createTimelineGridLines({
+			...options,
+			scale: { kind: 'beats-measures', bpm: input, beatsPerMeasure: input2 },
+		}), RangeError);
+	}
 });

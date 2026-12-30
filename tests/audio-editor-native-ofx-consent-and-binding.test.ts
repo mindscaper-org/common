@@ -108,14 +108,12 @@ test('nothing leaves quarantine except an explicit clear, which asks again', () 
 
 test('a well-formed effect binding is admitted and stores no path', () => {
 	assert.doesNotThrow(() => assertOfxEffectBindingV1(binding()));
-	assert.throws(
-		() => assertOfxEffectBindingV1(binding({ inputs: [{ name: 'Source', sourceRef: 'media/clip.mp4' }] })),
-		/references a project object by id, never a path/u,
-	);
-	assert.throws(
-		() => assertOfxEffectBindingV1(binding({ inputs: [{ name: 'Source', sourceRef: 'C:\\clip.mp4' }] })),
-		/references a project object by id, never a path/u,
-	);
+	for (const input of ['media/clip.mp4', 'C:\\clip.mp4'] as const) {
+		assert.throws(
+			() => assertOfxEffectBindingV1(binding({ inputs: [{ name: 'Source', sourceRef: input }] })),
+			/references a project object by id, never a path/u,
+		);
+	}
 });
 
 test('typed parameter state is validated against its OpenFX type', () => {

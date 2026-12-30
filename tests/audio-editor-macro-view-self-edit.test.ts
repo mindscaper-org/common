@@ -51,8 +51,9 @@ test('a failed program restores its view and discards its queued self edit', asy
 	const script = controller.actions.macros.scripts.save({ name: 'Failure', source });
 	const before = controller.getSnapshot().timeline;
 	await assert.rejects(controller.actions.macros.runScript({ scriptId: script.id, name: script.name, source }), /failed after staging/u);
-	assert.equal(controller.getSnapshot().timeline.pixelsPerSecond, before.pixelsPerSecond);
-	assert.equal(controller.getSnapshot().timeline.autoFitTrackHeight, before.autoFitTrackHeight);
+	for (const property of ['pixelsPerSecond', 'autoFitTrackHeight'] as const) {
+		assert.equal(controller.getSnapshot().timeline[property], before[property]);
+	}
 	assert.deepEqual(scroll, { scrollX: 20, scrollY: 10 });
 	assert.equal(controller.actions.macros.scripts.list()[0]?.source, source);
 	assert.ok(controller.project);

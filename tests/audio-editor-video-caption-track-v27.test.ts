@@ -91,14 +91,12 @@ test('caption timing and references are closed and exact', () => {
 			words: [{ startFrame: 47_999, endFrame: 60_000, text: 'outside' }],
 		}],
 	}), /word.*cue|within/iu);
-	assert.throws(() => normalizeVideoCaptionTrackV1({
-		...track,
-		cues: [{ ...track.cues[0], text: 'unsafe\u202e' }],
-	}), /caption.*text|unsafe/iu);
-	assert.throws(() => normalizeVideoCaptionTrackV1({
-		...track,
-		cues: [{ ...track.cues[0], text: 'unpaired\ud800' }],
-	}), /caption.*text|unsafe/iu);
+	for (const input of ['unsafe‮', 'unpaired\ud800'] as const) {
+		assert.throws(() => normalizeVideoCaptionTrackV1({
+			...track,
+			cues: [{ ...track.cues[0], text: input }],
+		}), /caption.*text|unsafe/iu);
+	}
 });
 
 test('caption cue order is canonical and identities cannot collide', () => {

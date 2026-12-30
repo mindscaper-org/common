@@ -65,8 +65,9 @@ for (const edited of [false, true]) {
 		assert.notEqual(copy.id, project.id);
 		assert.notEqual(copy.sources[0]?.id, project.sources[0]?.id);
 		assert.equal(copy.metadata.adm?.mode, 'passthrough');
-		assert.equal(copy.metadata.adm?.mode === 'passthrough' && copy.metadata.adm.source.id, copy.sources[0]?.id);
-		assert.equal(copy.metadata.adm?.mode === 'passthrough' && copy.metadata.adm.source.storageKey, copy.sources[0]?.storageKey);
+		for (const property of ['id', 'storageKey'] as const) {
+			assert.equal(copy.metadata.adm?.mode === 'passthrough' && copy.metadata.adm.source[property], copy.sources[0]?.[property]);
+		}
 		if (edited) {
 			for (const revision of [copy.revision, copy.revision + 1]) {
 				assert.throws(() => createExportPlan({ ...copy, revision }, {

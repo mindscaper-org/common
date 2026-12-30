@@ -19,29 +19,41 @@ test('product profiles are immutable and resolve distinct routes and capability 
 	assert.equal(otherProductId('framescaper'), 'soundscaper');
 	assert.equal(PRODUCT_PROFILES.soundscaper.capabilities.audioRecording, true);
 	assert.equal(Object.hasOwn(PRODUCT_PROFILES.soundscaper.applicationFeatures, 'framescaperCapture'), false);
-	assert.equal(PRODUCT_PROFILES.soundscaper.capabilities.videoEffects, false);
-	assert.equal(PRODUCT_PROFILES.soundscaper.capabilities.timelineAnnotations, true);
-	assert.equal(PRODUCT_PROFILES.soundscaper.capabilities.audioWarp, true);
-	assert.equal(PRODUCT_PROFILES.soundscaper.capabilities.videoRetime, false);
-	assert.equal(PRODUCT_PROFILES.framescaper.capabilities.audioRecording, false);
-	assert.equal(PRODUCT_PROFILES.framescaper.applicationFeatures.framescaperCapture, true);
-	assert.equal(PRODUCT_PROFILES.framescaper.applicationFeatures.framescaperWebVcr, true);
-	assert.equal(PRODUCT_PROFILES.framescaper.capabilities.videoEffects, true);
-	assert.equal(PRODUCT_PROFILES.framescaper.capabilities.timelineAnnotations, true);
-	assert.equal(PRODUCT_PROFILES.framescaper.capabilities.audioWarp, false);
-	assert.equal(PRODUCT_PROFILES.framescaper.capabilities.videoRetime, true);
-	assert.equal(PRODUCT_PROFILES.framescaper.shortcuts.disabledCommandIds.includes('mix-render'), true);
-	assert.equal(PRODUCT_PROFILES.framescaper.shortcuts.disabledCommandIds.includes('draw-tool'), true);
-	assert.equal(PRODUCT_PROFILES.framescaper.shortcuts.disabledCommandIds.includes('realtime-effect-move-up'), true);
-	assert.equal(PRODUCT_PROFILES.framescaper.shortcuts.disabledCommandIds.includes('realtime-effect-move-down'), true);
-	assert.equal(PRODUCT_PROFILES.soundscaper.shortcuts.disabledCommandIds.includes('mix-render'), false);
-	assert.equal(PRODUCT_PROFILES.soundscaper.shortcuts.disabledCommandIds.includes('draw-tool'), false);
-	assert.equal(PRODUCT_PROFILES.soundscaper.shortcuts.disabledCommandIds.includes('realtime-effect-move-up'), false);
-	assert.deepEqual(PRODUCT_PROFILES.framescaper.panels.includes('analysis'), false);
-	assert.deepEqual(PRODUCT_PROFILES.soundscaper.exportChoices.includes('aup4-audio-only'), true);
-	assert.deepEqual(PRODUCT_PROFILES.soundscaper.exportChoices.includes('aup3-audio-only'), true);
-	assert.deepEqual(PRODUCT_PROFILES.framescaper.exportChoices.includes('aup4-audio-only'), false);
-	assert.deepEqual(PRODUCT_PROFILES.framescaper.exportChoices.includes('aup3-audio-only'), false);
+	for (const [property, property2, property3, expected] of [
+		['soundscaper', 'capabilities', 'videoEffects', false],
+		['soundscaper', 'capabilities', 'timelineAnnotations', true],
+		['soundscaper', 'capabilities', 'audioWarp', true],
+		['soundscaper', 'capabilities', 'videoRetime', false],
+		['framescaper', 'capabilities', 'audioRecording', false],
+		['framescaper', 'applicationFeatures', 'framescaperCapture', true],
+		['framescaper', 'applicationFeatures', 'framescaperWebVcr', true],
+		['framescaper', 'capabilities', 'videoEffects', true],
+		['framescaper', 'capabilities', 'timelineAnnotations', true],
+		['framescaper', 'capabilities', 'audioWarp', false],
+		['framescaper', 'capabilities', 'videoRetime', true],
+	]) {
+		assert.equal(PRODUCT_PROFILES[property][property2][property3], expected);
+	}
+	for (const [property, input, expected] of [
+		['framescaper', 'mix-render', true],
+		['framescaper', 'draw-tool', true],
+		['framescaper', 'realtime-effect-move-up', true],
+		['framescaper', 'realtime-effect-move-down', true],
+		['soundscaper', 'mix-render', false],
+		['soundscaper', 'draw-tool', false],
+		['soundscaper', 'realtime-effect-move-up', false],
+	]) {
+		assert.equal(PRODUCT_PROFILES[property].shortcuts.disabledCommandIds.includes(input), expected);
+	}
+	for (const [property, property2, input, expected] of [
+		['framescaper', 'panels', 'analysis', false],
+		['soundscaper', 'exportChoices', 'aup4-audio-only', true],
+		['soundscaper', 'exportChoices', 'aup3-audio-only', true],
+		['framescaper', 'exportChoices', 'aup4-audio-only', false],
+		['framescaper', 'exportChoices', 'aup3-audio-only', false],
+	]) {
+		assert.deepEqual(PRODUCT_PROFILES[property][property2].includes(input), expected);
+	}
 	assert.equal(Object.isFrozen(productProfile('framescaper').capabilities), true);
 	assert.equal(Object.isFrozen(productProfile('framescaper').shortcuts.disabledCommandIds), true);
 });

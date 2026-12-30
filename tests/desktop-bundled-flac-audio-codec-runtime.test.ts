@@ -28,8 +28,9 @@ test('the exact artifact gates a five-target signed-24 FLAC provider', async () 
 	assert.match(runtime.provider.capabilityGeneration, new RegExp(BUNDLED_FLAC_WASM_SHA256, 'u'));
 	assert.equal(BUNDLED_FLAC_WASM_BYTE_LENGTH, 154_763);
 	assert.equal(BUNDLED_FLAC_PCM_BIT_DEPTH, 24);
-	assert.equal((await runtime.provider.preflight(operation('encode'), {})).disposition, 'supported');
-	assert.equal((await runtime.provider.preflight(operation('decode'), {})).disposition, 'supported');
+	for (const input of ['encode', 'decode'] as const) {
+		assert.equal((await runtime.provider.preflight(operation(input), {})).disposition, 'supported');
+	}
 	assert.equal((await runtime.provider.preflight({
 		...operation('encode'), sampleFormat: 'f32',
 	}, {})).disposition, 'unsupported');

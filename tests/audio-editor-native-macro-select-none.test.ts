@@ -23,8 +23,9 @@ test('subsequent full-argument native relative commands use the retained collaps
 
 test('legacy SelectNone shortcuts decline a local reset while modern clear remains available', () => {
 	assert.equal(audacityShortcutImportCommand('SelectNone', true), null);
-	assert.equal(audacityShortcutImportCommand('select-none', false), 'clear-selection');
-	assert.equal(audacityShortcutImportCommand('clear-selection', false), 'clear-selection');
+	for (const input of ['select-none', 'clear-selection'] as const) {
+		assert.equal(audacityShortcutImportCommand(input, false), 'clear-selection');
+	}
 });
 
 function selectionFixture() {

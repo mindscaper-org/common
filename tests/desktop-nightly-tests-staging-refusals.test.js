@@ -101,8 +101,9 @@ test('read-only browser packaging checks share one staged default payload', asyn
 		for (const dropped of ['Frameworks', 'Modules']) {
 			await assert.rejects(() => lstat(join(framework, dropped)), /ENOENT/u, dropped);
 		}
-		assert.equal((await lstat(join(framework, 'Versions/A/Frameworks'))).isDirectory(), true);
-		assert.equal((await lstat(join(framework, 'Versions/A/Modules/nested'))).isDirectory(), true);
+		for (const input of ['Versions/A/Frameworks', 'Versions/A/Modules/nested']) {
+			assert.equal((await lstat(join(framework, input))).isDirectory(), true);
+		}
 	});
 
 	await context.test('nightly test staging drops framework headers no packaged browser reads', async () => {

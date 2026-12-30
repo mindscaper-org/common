@@ -109,12 +109,14 @@ test('recording preparation failures are localized in English and German', () =>
 });
 
 test('Scape feature decisions are explicit in English and German', () => {
-	assert.equal(ENGLISH_COPY.scapeCompatibilityTitle, 'Project features unavailable');
-	assert.equal(GERMAN_COPY.scapeCompatibilityTitle, 'Projektfunktionen nicht verfügbar');
-	assert.equal(ENGLISH_COPY.scapeOpenReadOnly, 'Open read-only');
-	assert.equal(GERMAN_COPY.scapeOpenReadOnly, 'Schreibgeschützt öffnen');
-	assert.equal(ENGLISH_COPY.scapeOpenReadOnlyCopy, 'Open as read-only copy');
-	assert.equal(GERMAN_COPY.scapeOpenReadOnlyCopy, 'Als schreibgeschützte Kopie öffnen');
+	for (const [property, expected, expected2] of [
+		['scapeCompatibilityTitle', 'Project features unavailable', 'Projektfunktionen nicht verfügbar'],
+		['scapeOpenReadOnly', 'Open read-only', 'Schreibgeschützt öffnen'],
+		['scapeOpenReadOnlyCopy', 'Open as read-only copy', 'Als schreibgeschützte Kopie öffnen'],
+	]) {
+		assert.equal(ENGLISH_COPY[property], expected);
+		assert.equal(GERMAN_COPY[property], expected2);
+	}
 	assert.match(ENGLISH_COPY.scapeCompatibilityMessage, /\{title\}.*read-only/iu);
 	assert.match(GERMAN_COPY.scapeCompatibilityMessage, /\{title\}.*schreibgeschützt/iu);
 	assert.equal(ENGLISH_COPY.scapeCompatibilityRenderedFallback, 'Rendered fallback declared');

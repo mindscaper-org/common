@@ -86,8 +86,12 @@ test('OTIO nested untrimmed stacks preserve parallel and sequential origins and 
 test('FCPXML nested connected offsets use the parent source origin and reports time maps', () => {
 	const xml = '<fcpxml version="1.10"><resources><format id="f" frameDuration="1/25s"/><asset id="a" name="Camera" hasVideo="1" start="10s"><media-rep src="camera.mov"/></asset><asset id="b" hasAudio="1"><media-rep src="sound.wav"/></asset></resources><project name="Cut"><sequence format="f" tcStart="3600s"><spine><asset-clip ref="a" offset="3602s" start="12s" duration="3s"><timeMap/><asset-clip ref="b" lane="-1" offset="13s" start="1s" duration="1s"/></asset-clip></spine></sequence></project></fcpxml>';
 	const document = parseTimelineInterchange('cut.fcpxml', xml);
-	assert.deepEqual(document.tracks.flatMap(track => track.clips).map(clip => clip.start), [{ num: 2, den: 1 }, { num: 3, den: 1 }]);
-	assert.deepEqual(document.tracks.flatMap(track => track.clips).map(clip => clip.sourceStart), [{ num: 2, den: 1 }, { num: 1, den: 1 }]);
+	for (const [property, expected] of [
+		['start', 3],
+		['sourceStart', 1],
+	] as const) {
+		assert.deepEqual(document.tracks.flatMap(track => track.clips).map(clip => clip[property]), [{ num: 2, den: 1 }, { num: expected, den: 1 }]);
+	}
 	assert.ok(document.issues.some(item => item.code === 'fcpxml.time-map-omitted'));
 });
 

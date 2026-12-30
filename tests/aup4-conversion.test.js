@@ -93,8 +93,9 @@ test('AUP4 conversion restores stereo audio, clips, metadata, labels, tempo, and
 
 	decoded.project.selection.frequencyRange = null;
 	const withoutFrequencySelection = createAup4ProjectTree(decoded.project);
-	assert.equal(audacityXmlAttributes(withoutFrequencySelection, 'selLow').length, 0);
-	assert.equal(audacityXmlAttributes(withoutFrequencySelection, 'selHigh').length, 0);
+	for (const input of ['selLow', 'selHigh']) {
+		assert.equal(audacityXmlAttributes(withoutFrequencySelection, input).length, 0);
+	}
 });
 
 test('AUP4 conversion preserves native track color and spectrogram settings', async () => {

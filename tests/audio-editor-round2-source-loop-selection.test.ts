@@ -29,8 +29,11 @@ test('unused source boundaries remain native while a split loop preserves its pe
 		...clipLoopUpdateFields({ ...base, sourceStartFrame: 24, sourceDurationFrames: 48 },
 			{ durationFrames: 192, periodFrames: 96, offsetFrames: 24 }) };
 	const entireSource = { sampleRate: 48_000, frameCount: 144 };
-	assert.deepEqual(clipSourceSelection(project, trimmed, entireSource,
-		{ startFrame: 24, endFrame: 48 }).source, { startFrame: 36, endFrame: 48 });
-	assert.deepEqual(clipSourceSelection(project, trimmed, entireSource,
-		{ startFrame: 0, endFrame: 12 }).source, { startFrame: 0, endFrame: 12 });
+	for (const [input, input2, expected] of [
+		[24, 48, 36],
+		[0, 12, 0],
+	] as const) {
+		assert.deepEqual(clipSourceSelection(project, trimmed, entireSource,
+			{ startFrame: input, endFrame: input2 }).source, { startFrame: expected, endFrame: input2 });
+	}
 });

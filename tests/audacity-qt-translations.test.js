@@ -137,18 +137,16 @@ test('Qt TS parsing accepts schema entities but rejects active XML constructs an
 		() => parseQtTs('<?xml version="1.0"?><!DOCTYPE TS SYSTEM "https://example.invalid/a.dtd"><TS version="2.1" language="de"/>'),
 		(error) => error.code === 'QT_TS_DOCTYPE',
 	);
-	assert.throws(
-		() => parseQtTs('<?xml version="1.0"?><!DOCTYPE TS><TS version="2.0" language="de"/>'),
-		(error) => error.code === 'QT_TS_SCHEMA',
-	);
-	assert.throws(
-		() => parseQtTs('<?xml version="1.0"?><TS version="2.1" language="de"/>'),
-		(error) => error.code === 'QT_TS_SCHEMA',
-	);
-	assert.throws(
-		() => parseQtTs('<?xml version="1.0"?><!DOCTYPE TS><TS version="2.1" language="de"><context><name>bad<b>markup</b></name></context></TS>'),
-		(error) => error.code === 'QT_TS_CONTEXT_NAME_MARKUP',
-	);
+	for (const [input, expected] of [
+		['<?xml version="1.0"?><!DOCTYPE TS><TS version="2.0" language="de"/>', 'QT_TS_SCHEMA'],
+		['<?xml version="1.0"?><TS version="2.1" language="de"/>', 'QT_TS_SCHEMA'],
+		['<?xml version="1.0"?><!DOCTYPE TS><TS version="2.1" language="de"><context><name>bad<b>markup</b></name></context></TS>', 'QT_TS_CONTEXT_NAME_MARKUP'],
+	]) {
+		assert.throws(
+			() => parseQtTs(input),
+			(error) => error.code === expected,
+		);
+	}
 });
 
 test('Qt TS conversion strips translator-introduced mnemonics from every mapped value', () => {
@@ -180,14 +178,15 @@ test('mapping validation requires explicit ellipsis and complete named-placehold
 
 test('reviewed mappings fail closed when the upstream English identity disappears or duplicates', () => {
 	const mapping = [{ key: 'open', context: 'menu', source: 'Open', comment: '' }];
-	assert.throws(
-		() => validateMappingAgainstSourceCatalog(parseQtTs('<?xml version="1.0"?><!DOCTYPE TS><TS version="2.1" language="en_US"><context><name>menu</name><message><source>Save</source><translation type="unfinished">Save</translation></message></context></TS>'), mapping),
-		(error) => error.code === 'QT_MAPPING_SOURCE_MISSING',
-	);
-	assert.throws(
-		() => validateMappingAgainstSourceCatalog(parseQtTs('<?xml version="1.0"?><!DOCTYPE TS><TS version="2.1" language="en_US"><context><name>menu</name><message><source>Open</source><translation type="unfinished">Open</translation></message><message><source>Open</source><translation type="unfinished">Open</translation></message></context></TS>'), mapping),
-		(error) => error.code === 'QT_MAPPING_SOURCE_AMBIGUOUS',
-	);
+	for (const [input, expected] of [
+		['<?xml version="1.0"?><!DOCTYPE TS><TS version="2.1" language="en_US"><context><name>menu</name><message><source>Save</source><translation type="unfinished">Save</translation></message></context></TS>', 'QT_MAPPING_SOURCE_MISSING'],
+		['<?xml version="1.0"?><!DOCTYPE TS><TS version="2.1" language="en_US"><context><name>menu</name><message><source>Open</source><translation type="unfinished">Open</translation></message><message><source>Open</source><translation type="unfinished">Open</translation></message></context></TS>', 'QT_MAPPING_SOURCE_AMBIGUOUS'],
+	]) {
+		assert.throws(
+			() => validateMappingAgainstSourceCatalog(parseQtTs(input), mapping),
+			(error) => error.code === expected,
+		);
+	}
 });
 
 test('candidate audit records unreviewed and ambiguous exact source matches deterministically', () => {
@@ -238,9 +237,13 @@ test('ZIP validation rejects unsafe paths, duplicates, limit breaches, and corru
 });
 
 test('Qt locale normalization emits canonical BCP-47 tags', () => {
-	assert.equal(normalizeQtLocale('pt_BR'), 'pt-BR');
-	assert.equal(normalizeQtLocale('sr_RS'), 'sr-RS');
-	assert.equal(normalizeQtLocale('ca@valencia'), 'ca-valencia');
-	assert.equal(normalizeQtLocale('sr@latin'), 'sr-Latn');
+	for (const [input, expected] of [
+		['pt_BR', 'pt-BR'],
+		['sr_RS', 'sr-RS'],
+		['ca@valencia', 'ca-valencia'],
+		['sr@latin', 'sr-Latn'],
+	]) {
+		assert.equal(normalizeQtLocale(input), expected);
+	}
 	assert.throws(() => normalizeQtLocale('../../de'), (error) => error.code === 'QT_LOCALE');
 });

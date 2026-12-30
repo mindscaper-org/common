@@ -41,9 +41,13 @@ test('the VFR decoder oracle admits only its documented per-channel conversion v
 	assert.equal(decodedRgbaMatchesOracle([16, 16, 240, 255], blue.centerRgba), true);
 	assert.equal(decodedRgbaMatchesOracle([240, 240, 16, 255], yellow.centerRgba), true);
 
-	assert.equal(decodedRgbaMatchesOracle([236, 16, 17, 255], red.centerRgba), false);
-	assert.equal(decodedRgbaMatchesOracle([239, 16, 17, 254], red.centerRgba), false);
-	assert.equal(decodedRgbaMatchesOracle([239, 16, 17, 252], red.centerRgba), false);
+	for (const [input, input2] of [
+		[236, 255],
+		[239, 254],
+		[239, 252],
+	]) {
+		assert.equal(decodedRgbaMatchesOracle([input, 16, 17, input2], red.centerRgba), false);
+	}
 	assert.equal(decodedRgbaMatchesOracle([239, 16, 17], red.centerRgba), false);
 	assert.equal(decodedRgbaMatchesOracle([239, 16, Number.NaN, 255], red.centerRgba), false);
 });

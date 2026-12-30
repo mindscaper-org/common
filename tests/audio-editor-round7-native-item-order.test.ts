@@ -34,6 +34,7 @@ test('published item navigation orders normal Titles by their native sequence po
 	assert.equal(await runtime.actions.navigation.nextItem(), chronological[1]);
 	assert.equal(controller.getSnapshot().selectedClipId, chronological[1]);
 	assert.equal(await runtime.actions.navigation.nextItem(), chronological[2]);
-	assert.equal(await runtime.actions.navigation.previousItem(), chronological[1]);
-	assert.equal(await runtime.actions.navigation.previousItem(), chronological[0]);
+	for (const expected of [1, 0] as const) {
+		assert.equal(await runtime.actions.navigation.previousItem(), chronological[expected]);
+	}
 });

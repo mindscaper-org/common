@@ -71,13 +71,17 @@ test('desktop runtime compilation emits importable JavaScript with rewritten ext
 	assert.ok(result.files.includes('src/common/editor/source-provenance.js'));
 	assert.equal(result.files.includes('src/common/editor/engine/types.js'), false,
 		'type-only engine shapes must not become packaged runtime members');
-	assert.ok(result.files.includes('src/common/editor/track-folder-v12.js'));
-	assert.ok(result.files.includes('src/common/editor/track-display-mode.js'));
-	assert.ok(result.files.includes('src/common/editor/track-hierarchy-v12.js'));
-	assert.ok(result.files.includes('src/common/editor/timeline-annotation.js'));
-	assert.ok(result.files.includes('desktop/assistance-float32-mono-wave-file-reader.js'));
-	assert.ok(result.files.includes('desktop/assistance-onnx-worker-common.js'));
-	assert.ok(result.files.includes('src/common/editor/mixer-signal-edge-v21.js'));
+	for (const input of [
+		'src/common/editor/track-folder-v12.js',
+		'src/common/editor/track-display-mode.js',
+		'src/common/editor/track-hierarchy-v12.js',
+		'src/common/editor/timeline-annotation.js',
+		'desktop/assistance-float32-mono-wave-file-reader.js',
+		'desktop/assistance-onnx-worker-common.js',
+		'src/common/editor/mixer-signal-edge-v21.js',
+	]) {
+		assert.ok(result.files.includes(input));
+	}
 	assert.ok(result.files.includes(
 		'src/common/editor/assistance/workflow-claim-correlation-v1.js',
 	));
@@ -102,9 +106,13 @@ test('desktop runtime compilation emits importable JavaScript with rewritten ext
 	const corrupt = bytes.slice(); corrupt[corrupt.length - 1] = 0;
 	assert.throws(() => motion.requireVideoMotionAnalysisBodyV1(reference, corrupt, expected), /digest|byte length/u);
 	assert.throws(() => motion.requireVideoMotionAnalysisBodyV1(reference, bytes, { ...expected, inputSha256: 'b'.repeat(64) }));
-	assert.equal(result.files.includes('src/common/editor/pffft.js'), true);
-	assert.equal(result.files.includes('src/common/editor/native-plugin-realtime-contract.js'), true);
-	assert.equal(result.files.includes('src/common/editor/native-plugin-realtime-worklet.js'), true);
+	for (const input of [
+		'src/common/editor/pffft.js',
+		'src/common/editor/native-plugin-realtime-contract.js',
+		'src/common/editor/native-plugin-realtime-worklet.js',
+	]) {
+		assert.equal(result.files.includes(input), true);
+	}
 	const riffText = await import(pathToFileURL(join(
 		outputRoot, 'src/common/editor/riff-metadata-text.js',
 	)).href);

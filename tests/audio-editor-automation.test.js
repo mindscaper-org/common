@@ -33,9 +33,13 @@ test('volume automation converts between frame-linear gain and design-system dB 
 	assert.equal(projected.length, 1);
 	assert.equal(projected[0].time, 0.125);
 
-	assert.equal(envelopeValueAtFrame(points, 0, 48_000), 1);
-	assert.equal(envelopeValueAtFrame(points, 12_000, 48_000), 0.5);
-	assert.equal(envelopeValueAtFrame(points, 18_000, 48_000), 0.75);
+	for (const [input, expected] of [
+		[0, 1],
+		[12_000, 0.5],
+		[18_000, 0.75],
+	]) {
+		assert.equal(envelopeValueAtFrame(points, input, 48_000), expected);
+	}
 	const evaluate = createEnvelopeValueEvaluator(points, 48_000);
 	assert.equal(evaluate(12_000), 0.5);
 	assert.equal(evaluate(18_000), 0.75);

@@ -208,8 +208,9 @@ async function mountPointerFinish(options: Readonly<{
 function installGlobalEventTarget() {
 	const restoreAddEventListener = captureTestProperty(globalThis, 'addEventListener');
 	const restoreRemoveEventListener = captureTestProperty(globalThis, 'removeEventListener');
-	Object.defineProperty(globalThis, 'addEventListener', { configurable: true, value: () => undefined });
-	Object.defineProperty(globalThis, 'removeEventListener', { configurable: true, value: () => undefined });
+	for (const value2 of ['addEventListener', 'removeEventListener'] as const) {
+		Object.defineProperty(globalThis, value2, { configurable: true, value: () => undefined });
+	}
 	return {
 		restore() {
 			restoreAddEventListener();

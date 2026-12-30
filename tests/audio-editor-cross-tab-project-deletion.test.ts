@@ -218,12 +218,11 @@ test('project save defers linked binding pruning held by another editor', async 
 			id: 'project-a', revision: 1, sources: [source], clips: [clip],
 			tracks: [createVideoTrack({ id: 'track-a', clipIds: [clip.id] })],
 		}), { protectedLinkedVideoSourceIds: [source.id] });
-		await second.saveProject(createCurrentAudioEditorProject({ id: 'project-a', revision: 2 }), {
-			protectedLinkedVideoSourceIds: [],
-		});
-		await second.saveProject(createCurrentAudioEditorProject({ id: 'project-a', revision: 3 }), {
-			protectedLinkedVideoSourceIds: [],
-		});
+		for (const input of [2, 3] as const) {
+			await second.saveProject(createCurrentAudioEditorProject({ id: 'project-a', revision: input }), {
+				protectedLinkedVideoSourceIds: [],
+			});
+		}
 		assert.ok(await first.getLinkedVideoOriginalBinding('project-a', source.id));
 		assert.deepEqual(released, []);
 		await first.close();

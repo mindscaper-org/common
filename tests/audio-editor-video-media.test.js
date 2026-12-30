@@ -9,11 +9,15 @@ import {
 } from '../src/common/editor/video-media.js';
 
 test('video-file detection accepts the initial MP4 and WebM containers', () => {
-	assert.equal(isAudioEditorVideoFile({ name: 'clip.mp4', type: '' }), true);
-	assert.equal(isAudioEditorVideoFile({ name: 'clip.M4V', type: 'application/octet-stream' }), true);
-	assert.equal(isAudioEditorVideoFile({ name: 'clip.webm', type: 'video/webm' }), true);
-	assert.equal(isAudioEditorVideoFile({ name: 'audio.webm', type: 'audio/webm' }), true);
-	assert.equal(isAudioEditorVideoFile({ name: 'voice.wav', type: 'audio/wav' }), false);
+	for (const [input, input2, expected] of [
+		['clip.mp4', '', true],
+		['clip.M4V', 'application/octet-stream', true],
+		['clip.webm', 'video/webm', true],
+		['audio.webm', 'audio/webm', true],
+		['voice.wav', 'audio/wav', false],
+	]) {
+		assert.equal(isAudioEditorVideoFile({ name: input, type: input2 }), expected);
+	}
 });
 
 test('video thumbnails use a five-second base grid and retain the final frame', () => {

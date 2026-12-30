@@ -118,11 +118,16 @@ test('every claimed target is recorded and macOS x64 is retired', () => {
 		NATIVE_HELPER_ADDON_TARGETS.map(({ id }) => id),
 		['linux-x64', 'linux-arm64', 'mac-arm64', 'win-x64', 'win-arm64'],
 	);
-	assert.equal(nativeHelperAddonTargetForRuntime('linux', 'x64')?.id, 'linux-x64');
-	assert.equal(nativeHelperAddonTargetForRuntime('darwin', 'arm64')?.id, 'mac-arm64');
-	assert.equal(nativeHelperAddonTargetForRuntime('win32', 'arm64')?.id, 'win-arm64');
-	assert.equal(nativeHelperAddonTargetForRuntime('darwin', 'x64'), null);
-	assert.equal(nativeHelperAddonTargetForRuntime('freebsd', 'x64'), null);
+	for (const [input, input2, expected] of [
+		['linux', 'x64', 'linux-x64'],
+		['darwin', 'arm64', 'mac-arm64'],
+		['win32', 'arm64', 'win-arm64'],
+	]) {
+		assert.equal(nativeHelperAddonTargetForRuntime(input, input2)?.id, expected);
+	}
+	for (const input of ['darwin', 'freebsd']) {
+		assert.equal(nativeHelperAddonTargetForRuntime(input, 'x64'), null);
+	}
 });
 
 test('a clean fixture audits with no findings', () => {

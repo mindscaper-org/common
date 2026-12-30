@@ -78,8 +78,9 @@ for (const changeAccount of [false, true]) test(`mounted original-download expir
 		await act(async () => { reactProps(dom.one('form')).onSubmit({ preventDefault() {} }); await setImmediate(); });
 		await act(async () => { reactProps(button('Add to project: Rain in the garden')).onClick(); await originalRequested; });
 		if (changeAccount) {
-			await act(async () => { reactProps(button('Disconnect')).onClick(); await setImmediate(); });
-			await act(async () => { reactProps(button('Connect to Freesound')).onClick(); await setImmediate(); });
+			for (const input of ['Disconnect', 'Connect to Freesound'] as const) {
+				await act(async () => { reactProps(button(input)).onClick(); await setImmediate(); });
+			}
 			assert.match(dom.container.textContent, /Connected as new-account/u);
 		}
 		await act(async () => {

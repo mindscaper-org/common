@@ -10,10 +10,13 @@ test('saved SAL source retains the language required to run it after reopening',
 		getItem: (key: string) => values.get(key) ?? null,
 		setItem: (key: string, value: string) => { values.set(key, value); },
 	};
-	storeNyquistPromptDraft({ source: 'return 42', language: 'sal' }, storage);
-	assert.deepEqual(loadNyquistPromptDraft('42', storage), { source: 'return 42', language: 'sal' });
-	storeNyquistPromptDraft({ source: '42', language: 'lisp' }, storage);
-	assert.deepEqual(loadNyquistPromptDraft('default', storage), { source: '42', language: 'lisp' });
+	for (const [input, input2, input3] of [
+		['return 42', 'sal', '42'],
+		['42', 'lisp', 'default'],
+	] as const) {
+		storeNyquistPromptDraft({ source: input, language: input2 }, storage);
+		assert.deepEqual(loadNyquistPromptDraft(input3, storage), { source: input, language: input2 });
+	}
 });
 
 test('existing saved Lisp prompts retain their source without a stored language', () => {

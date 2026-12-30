@@ -173,30 +173,28 @@ test('the D1 repository fences refresh writes and removes the last session grant
 			expiresAt: NOW + 86_400_000,
 		});
 
-		assert.equal(await repository.acquireRefreshLease({
-			grantId: 'audiocom-user-42', generation: 0, owner: 'worker-a', now: NOW, expiresAt: NOW + 15_000,
-		}), true);
-		assert.equal(await repository.acquireRefreshLease({
-			grantId: 'audiocom-user-42', generation: 0, owner: 'worker-b', now: NOW, expiresAt: NOW + 15_000,
-		}), false);
-		assert.equal(await repository.completeRefresh({
-			grantId: 'audiocom-user-42',
-			generation: 0,
-			owner: 'worker-b',
-			accessTokenCiphertext: 'bad-access',
-			refreshTokenCiphertext: 'bad-refresh',
-			accessExpiresAt: NOW + 86_400_000,
-			now: NOW,
-		}), false);
-		assert.equal(await repository.completeRefresh({
-			grantId: 'audiocom-user-42',
-			generation: 0,
-			owner: 'worker-a',
-			accessTokenCiphertext: 'access-v2',
-			refreshTokenCiphertext: 'refresh-v2',
-			accessExpiresAt: NOW + 86_400_000,
-			now: NOW,
-		}), true);
+		for (const [input, expected] of [
+			['worker-a', true],
+			['worker-b', false],
+		] as const) {
+			assert.equal(await repository.acquireRefreshLease({
+				grantId: 'audiocom-user-42', generation: 0, owner: input, now: NOW, expiresAt: NOW + 15_000,
+			}), expected);
+		}
+		for (const [input, input2, input3, expected] of [
+			['worker-b', 'bad-access', 'bad-refresh', false],
+			['worker-a', 'access-v2', 'refresh-v2', true],
+		] as const) {
+			assert.equal(await repository.completeRefresh({
+				grantId: 'audiocom-user-42',
+				generation: 0,
+				owner: input,
+				accessTokenCiphertext: input2,
+				refreshTokenCiphertext: input3,
+				accessExpiresAt: NOW + 86_400_000,
+				now: NOW,
+			}), expected);
+		}
 		assert.equal((await repository.findGrant('audiocom-user-42'))?.refreshGeneration, 1);
 
 		await repository.deleteSessionAndOrphanGrant('session-hash', NOW);

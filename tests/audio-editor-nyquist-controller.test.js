@@ -61,13 +61,17 @@ test('Nyquist processors receive selected PCM and persist their returned audio a
 		assert.deepEqual(evaluatorCall.request.properties.SELECTION.TRACKS, [1]);
 		assert.equal(evaluatorCall.request.properties.SELECTION.START, 100 / sampleRate);
 		assert.equal(evaluatorCall.request.properties.SELECTION.END, 500 / sampleRate);
-		assert.equal(evaluatorCall.request.properties.SELECTION.PEAK, 0.25);
-		assert.equal(evaluatorCall.request.properties.SELECTION.RMS, 0.25);
-		assert.equal(evaluatorCall.request.properties.SELECTION.LOW_HZ, 100);
-		assert.equal(evaluatorCall.request.properties.SELECTION.HIGH_HZ, 1_600);
-		assert.equal(evaluatorCall.request.properties.SELECTION.CENTER_HZ, 400);
-		assert.equal(evaluatorCall.request.properties.SELECTION.BANDWIDTH, 4);
-		assert.equal(evaluatorCall.request.properties.TRACK.INDEX, 1);
+		for (const [property, property2, expected] of [
+			['SELECTION', 'PEAK', 0.25],
+			['SELECTION', 'RMS', 0.25],
+			['SELECTION', 'LOW_HZ', 100],
+			['SELECTION', 'HIGH_HZ', 1_600],
+			['SELECTION', 'CENTER_HZ', 400],
+			['SELECTION', 'BANDWIDTH', 4],
+			['TRACK', 'INDEX', 1],
+		]) {
+			assert.equal(evaluatorCall.request.properties[property][property2], expected);
+		}
 		assert.equal(evaluatorCall.request.properties.TRACK.NAME, 'Process source');
 		assert.deepEqual(evaluatorCall.request.properties.TRACK.CLIPS, [[0, 0.1]]);
 		assert.deepEqual(evaluatorCall.request.properties.TRACK.INCLIPS, [[0, 0.1]]);
@@ -145,11 +149,15 @@ test('Nyquist analyzers receive Audacity track properties and offset returned la
 
 		assert.equal(result.type, 'labels');
 		assert.deepEqual(evaluatorRequest.properties.SELECTION.TRACKS, [3]);
-		assert.equal(evaluatorRequest.properties.SELECTION.START, 0.01);
-		assert.equal(evaluatorRequest.properties.SELECTION.END, 0.06);
-		assert.equal(evaluatorRequest.properties.SELECTION.PEAK, 0.5);
-		assert.equal(evaluatorRequest.properties.SELECTION.RMS, 0.5);
-		assert.equal(evaluatorRequest.properties.TRACK.INDEX, 1);
+		for (const [property, property2, expected] of [
+			['SELECTION', 'START', 0.01],
+			['SELECTION', 'END', 0.06],
+			['SELECTION', 'PEAK', 0.5],
+			['SELECTION', 'RMS', 0.5],
+			['TRACK', 'INDEX', 1],
+		]) {
+			assert.equal(evaluatorRequest.properties[property][property2], expected);
+		}
 		assert.equal(evaluatorRequest.properties.TRACK.NAME, 'Analyzed source');
 		assert.deepEqual(evaluatorRequest.properties.TRACK.CLIPS, [[0, 0.1]]);
 		assert.equal(evaluatorRequest.properties.PROJECT.NAME, 'Nyquist fixture');

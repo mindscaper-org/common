@@ -215,8 +215,9 @@ test('English and German catalogs own all keyframe interaction and target copy',
 		assert.equal(typeof ENGLISH_COPY[key], 'string', `English ${key}`);
 		assert.equal(typeof GERMAN_COPY[key], 'string', `German ${key}`);
 	}
-	assert.notEqual(ENGLISH_COPY.videoKeyframesDescription, GERMAN_COPY.videoKeyframesDescription);
-	assert.notEqual(ENGLISH_COPY.videoKeyframeTargetCropLeft, GERMAN_COPY.videoKeyframeTargetCropLeft);
+	for (const property of ['videoKeyframesDescription', 'videoKeyframeTargetCropLeft'] as const) {
+		assert.notEqual(ENGLISH_COPY[property], GERMAN_COPY[property]);
+	}
 });
 
 function project(locked = false) {

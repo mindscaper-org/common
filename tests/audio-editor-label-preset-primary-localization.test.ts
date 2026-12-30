@@ -35,10 +35,14 @@ test('TXT/SRT/VTT parser failures retain existing codes and details with a trans
 test('effect preset JSON syntax, schema and record errors keep canonical library custody intact', () => {
 	const library = createAudioEditorEffectPresets();
 	assert.equal(isCanonicalAudioEditorEffectPresets(library), true);
-	check(failed(() => importAudioEditorEffectPresets(library, '{')), 'effect-preset', 'JSON');
-	check(failed(() => importAudioEditorEffectPresets(library, '{"schemaVersion":99,"presets":[]}')), 'effect-preset', 'SCHEMA');
-	check(failed(() => importAudioEditorEffectPresets(library, '{"schemaVersion":1,"presets":[null]}')), 'effect-preset', 'RECORD');
-	check(failed(() => importAudioEditorEffectPresets(library, '{"schemaVersion":1,"presets":[]}')), 'effect-preset', 'EMPTY');
+	for (const [input, value] of [
+		['{', 'JSON'],
+		['{"schemaVersion":99,"presets":[]}', 'SCHEMA'],
+		['{"schemaVersion":1,"presets":[null]}', 'RECORD'],
+		['{"schemaVersion":1,"presets":[]}', 'EMPTY'],
+	] as const) {
+		check(failed(() => importAudioEditorEffectPresets(library, input)), 'effect-preset', value);
+	}
 	assert.deepEqual(library.presets, []); assert.equal(isCanonicalAudioEditorEffectPresets(library), true);
 });
 

@@ -362,12 +362,11 @@ test('licensing-derived distribution checks are reported without release approva
 	);
 	assert.equal(Object.hasOwn(release.manifest, 'review'), false);
 
-	assert.equal((await verifyFfmpegRuntimeManifest({
-		repositoryRoot: ROOT, purpose: 'runtime-publication',
-	})).manifestSha256, release.manifestSha256);
-	assert.equal((await verifyFfmpegRuntimeManifest({
-		repositoryRoot: ROOT, purpose: 'desktop-release',
-	})).manifestSha256, release.manifestSha256);
+	for (const input of ['runtime-publication', 'desktop-release']) {
+		assert.equal((await verifyFfmpegRuntimeManifest({
+			repositoryRoot: ROOT, purpose: input,
+		})).manifestSha256, release.manifestSha256);
+	}
 });
 
 test('desktop entry points enforce absence without consuming the browser FFmpeg manifest', async () => {

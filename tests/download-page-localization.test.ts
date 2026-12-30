@@ -26,8 +26,9 @@ for (const product of ['soundscaper', 'framescaper']) {
 			assert.equal(document.documentElement.dir, direction);
 			assert.equal(document.querySelector('link[rel="canonical"]')?.getAttribute('href'), `https://${product}.org/download/${locale}/`);
 			assert.equal(document.querySelectorAll('link[rel="alternate"]').length, ROUTE_LOCALES.length + 1);
-			assert.equal(document.querySelector('.brand')?.getAttribute('href'), `/${locale}/`);
-			assert.equal(document.querySelector('.browser-option a')?.getAttribute('href'), `/${locale}/`);
+			for (const input of ['.brand', '.browser-option a'] as const) {
+				assert.equal(document.querySelector(input)?.getAttribute('href'), `/${locale}/`);
+			}
 			assert.ok(document.querySelector(`a[href="/docs/${locale === 'en' ? '' : `${locale.toLowerCase()}/`}"]`), locale);
 			const peer = product === 'soundscaper' ? 'framescaper' : 'soundscaper';
 			assert.ok(document.querySelector(`a[href="https://${peer}.org/download/${locale}/"]`), locale);

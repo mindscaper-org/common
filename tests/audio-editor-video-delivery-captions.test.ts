@@ -202,12 +202,14 @@ test('the dialog asks one question and the request carries both plan decisions',
 	assert.deepEqual(request({ captionTrackId: 'labels-1' }).captions, {
 		trackId: 'labels-1', mux: true, sidecar: null, burnIn: false,
 	});
-	assert.deepEqual(request({ captionTrackId: 'labels-1', captionDelivery: 'vtt' }).captions, {
-		trackId: 'labels-1', mux: false, sidecar: 'vtt', burnIn: false,
-	});
-	assert.deepEqual(request({ captionTrackId: 'labels-1', captionDelivery: 'mux+srt' }).captions, {
-		trackId: 'labels-1', mux: true, sidecar: 'srt', burnIn: false,
-	});
+	for (const [input, expected, expected2] of [
+		['vtt', false, 'vtt'],
+		['mux+srt', true, 'srt'],
+	] as const) {
+		assert.deepEqual(request({ captionTrackId: 'labels-1', captionDelivery: input }).captions, {
+			trackId: 'labels-1', mux: expected, sidecar: expected2, burnIn: false,
+		});
+	}
 	// Burn-in is orthogonal to where the cue document goes, so it is its own
 	// control rather than five more entries in the delivery list.
 	assert.deepEqual(

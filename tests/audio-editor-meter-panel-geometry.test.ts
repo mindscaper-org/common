@@ -42,8 +42,9 @@ test('meter widths survive saving and narrow dock resizing without weakening oth
 	const resized = setWorkspacePanelDockExtent(restored.workspace.panels, 'right', { width: 72 });
 	assert.equal(resized['recording-meter']?.width, 72);
 	assert.equal(setWorkspacePanelFrameSize(resized, 'recording-meter', 72)['recording-meter']?.size, 72);
-	assert.throws(() => setWorkspacePanelDockExtent(resized, 'right', { width: 71 }), /between 72 and 4096/u);
-	assert.throws(() => setWorkspacePanelDockExtent(resized, 'left', { width: 71 }), /between 72 and 4096/u);
+	for (const input of ['right', 'left'] as const) {
+		assert.throws(() => setWorkspacePanelDockExtent(resized, input, { width: 71 }), /between 72 and 4096/u);
+	}
 	assert.throws(() => setWorkspacePanelFrameSize(resized, 'history', 72), /between 80 and 4096/u);
 	assert.throws(() => createAudioEditorPreferencesV1({ workspace: { panels: { history: { width: 72 } } } }), /between 80 and 4096/u);
 	const mixedDock = { ...resized, history: { ...resized.history, visible: true, dock: 'right' } };

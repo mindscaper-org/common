@@ -39,8 +39,9 @@ test('a V21 mix snapshot removes retained and dropped freeze authority without l
 
 	assert.deepEqual(snapshot.tracks.map(({ id }) => id), ['voice']);
 	assertTransientRenderRequirements(snapshot);
-	assert.equal(Object.hasOwn(project.tracks.find(({ id }) => id === 'voice')!, 'audioFreeze'), true);
-	assert.equal(Object.hasOwn(project.tracks.find(({ id }) => id === 'music')!, 'audioFreeze'), true);
+	for (const input of ['voice', 'music'] as const) {
+		assert.equal(Object.hasOwn(project.tracks.find(({ id }) => id === input)!, 'audioFreeze'), true);
+	}
 });
 
 test('an isolated V21 render removes retained and dropped freeze authority without losing publisher requirements', () => {
@@ -51,8 +52,9 @@ test('an isolated V21 render removes retained and dropped freeze authority witho
 
 	assert.deepEqual(snapshot.tracks.map(({ id }) => id), ['voice']);
 	assertTransientRenderRequirements(snapshot);
-	assert.equal(Object.hasOwn(project.tracks.find(({ id }) => id === 'voice')!, 'audioFreeze'), true);
-	assert.equal(Object.hasOwn(project.tracks.find(({ id }) => id === 'music')!, 'audioFreeze'), true);
+	for (const input of ['voice', 'music'] as const) {
+		assert.equal(Object.hasOwn(project.tracks.find(({ id }) => id === input)!, 'audioFreeze'), true);
+	}
 });
 
 function assertTransientRenderRequirements(project: Readonly<Record<string, unknown>>) {

@@ -24,8 +24,9 @@ test('worklet acknowledges audio packets delivered after the stream has already 
 	// The main thread stalls: the worklet drains its queue and advances the
 	// source playhead through silence until it reaches the end of the stream.
 	render(processor, 16);
-	assert.equal(port.messages.some((message) => message.type === 'stream-underrun'), true);
-	assert.equal(port.messages.some((message) => message.type === 'stream-ended'), true);
+	for (const input of ['stream-underrun', 'stream-ended']) {
+		assert.equal(port.messages.some((message) => message.type === input), true);
+	}
 	assert.deepEqual(consumed(port), [{ packetId: 'one', status: 'consumed' }]);
 
 	// The stall clears and the packets the worker had already emitted arrive.

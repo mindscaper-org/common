@@ -193,30 +193,46 @@ test('the direct video fixture records exact MP4 and WebM transport without code
 	assert.equal(fixture.specification.admittedMode, 'canonical-mp4-webm-final-video');
 	assert.equal(fixture.specification.planVersion, CANONICAL_VIDEO_EXPORT_PLAN_VERSION);
 	assert.deepEqual(fixture.specification.admittedFormatContracts, FORMAT_CONTRACTS);
-	assert.equal(fixture.specification.preparedDestinationMode, 'exact-size-stream');
-	assert.equal(fixture.specification.sourceVideoInputMode, 'WORKERFS-mounted-video-Blobs');
-	assert.equal(fixture.specification.optionalAudioInputMode, 'WORKERFS-mounted-staged-WAV-Blob');
-	assert.equal(fixture.specification.codecOutputMode, 'worker-MEMFS');
+	for (const [property, expected] of [
+		['preparedDestinationMode', 'exact-size-stream'],
+		['sourceVideoInputMode', 'WORKERFS-mounted-video-Blobs'],
+		['optionalAudioInputMode', 'WORKERFS-mounted-staged-WAV-Blob'],
+		['codecOutputMode', 'worker-MEMFS'],
+	]) {
+		assert.equal(fixture.specification[property], expected);
+	}
 	assert.equal(fixture.specification.maximumOutputRangeBytes, 1_048_576);
 	assert.equal(fixture.specification.transportBodyByteLength, 2_097_169);
 	assert.equal(fixture.specification.transportChunkCount, 3);
 	assert.deepEqual(fixture.specification.transportChunkByteLengths, [1_048_576, 1_048_576, 17]);
-	assert.equal(fixture.specification.ffmpegStatCalls, 1);
-	assert.equal(fixture.specification.wholeOutputReadFileCalls, 0);
-	assert.equal(fixture.specification.maximumConcurrentRangeReads, 1);
-	assert.equal(fixture.specification.maximumConcurrentSinkWrites, 1);
-	assert.equal(fixture.specification.renderedFallbackVerificationBeforePlanAndSelection, true);
-	assert.equal(fixture.specification.browserTargetPreparedBeforePreflightAndInputs, true);
-	assert.equal(fixture.specification.writerOpenedAfterFfmpegStat, true);
-	assert.equal(fixture.specification.desktopTargetPreparedInsideSinkOpen, true);
+	for (const [property, expected] of [
+		['ffmpegStatCalls', 1],
+		['wholeOutputReadFileCalls', 0],
+		['maximumConcurrentRangeReads', 1],
+		['maximumConcurrentSinkWrites', 1],
+	]) {
+		assert.equal(fixture.specification[property], expected);
+	}
+	for (const property of [
+		'renderedFallbackVerificationBeforePlanAndSelection',
+		'browserTargetPreparedBeforePreflightAndInputs',
+		'writerOpenedAfterFfmpegStat',
+		'desktopTargetPreparedInsideSinkOpen',
+	]) {
+		assert.equal(fixture.specification[property], true);
+	}
 	assert.equal(fixture.specification.desktopSaveTargetTtlMilliseconds, 900_000);
 	assert.equal(fixture.specification.closeBeforeCommitVerified, true);
 	assert.equal(fixture.specification.preparedBlobFallbackRetained, true);
 	assert.equal(fixture.specification.directFinalBlobCreated, false);
-	assert.equal(fixture.specification.directObjectUrlCalls, 0);
-	assert.equal(fixture.specification.directDownloadCalls, 0);
-	assert.equal(fixture.specification.retainedFinalOutputBytes, 0);
-	assert.equal(fixture.specification.partialPublishedOutputs, 0);
+	for (const property of [
+		'directObjectUrlCalls',
+		'directDownloadCalls',
+		'retainedFinalOutputBytes',
+		'partialPublishedOutputs',
+	]) {
+		assert.equal(fixture.specification[property], 0);
+	}
 	for (const field of [
 		'workerMemfsQualified',
 		'sourceVideoBlobResidencyQualified',

@@ -56,8 +56,9 @@ test('normalizes each displayed Freesound license to a stable owned contract', (
 	});
 	assert.equal(normalizeFreesoundLicense('Attribution').code, 'cc-by');
 	assert.equal(normalizeFreesoundLicense('Attribution NonCommercial').code, 'cc-by-nc');
-	assert.throws(() => normalizeFreesoundLicense('Sampling'), /unsupported license/u);
-	assert.throws(() => normalizeFreesoundLicense('Sampling+'), /unsupported license/u);
+	for (const input of ['Sampling', 'Sampling+'] as const) {
+		assert.throws(() => normalizeFreesoundLicense(input), /unsupported license/u);
+	}
 });
 
 test('normalizes Freesound deed URLs while preserving the attribution license version', () => {

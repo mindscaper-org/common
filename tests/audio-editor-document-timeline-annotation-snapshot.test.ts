@@ -49,8 +49,9 @@ test('document annotation snapshot does not traverse obsolete, Framescaper, futu
 			throw new Error('timelineAnnotations was traversed');
 		},
 	});
-	assert.deepEqual(createDocumentTimelineAnnotationSnapshot(hostile(10)), []);
-	assert.deepEqual(createDocumentTimelineAnnotationSnapshot(hostile(19)), []);
+	for (const input of [10, 19] as const) {
+		assert.deepEqual(createDocumentTimelineAnnotationSnapshot(hostile(input)), []);
+	}
 	assert.deepEqual(createDocumentTimelineAnnotationSnapshot(hostile(PROJECT_SCHEMA_VERSION + 1)), []);
 	assert.deepEqual(createDocumentTimelineAnnotationSnapshot({
 		schemaVersion: AUDIO_EDITOR_PROJECT_CURRENT_SCHEMA_VERSION,

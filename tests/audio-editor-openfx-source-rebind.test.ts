@@ -64,17 +64,16 @@ function effect(project: Record<string, unknown>) {
 	return effects[0];
 }
 
-test('an OpenFX input that names a source follows the import remap', () => {
-	const inputs = effect(importedProject()).inputs as readonly OpenFxInput[];
+for (const [name2, input, expected] of [
+	['an OpenFX input that names a source follows the import remap', 'Source', 'video-source-2'],
+	['an OpenFX input that names something other than a source is left alone', 'Mask', 'video-clip'],
+] as const) {
+	test(name2, () => {
+		const inputs = effect(importedProject()).inputs as readonly OpenFxInput[];
 
-	assert.equal(inputs.find(({ name }) => name === 'Source')?.sourceRef, 'video-source-2');
-});
-
-test('an OpenFX input that names something other than a source is left alone', () => {
-	const inputs = effect(importedProject()).inputs as readonly OpenFxInput[];
-
-	assert.equal(inputs.find(({ name }) => name === 'Mask')?.sourceRef, 'video-clip');
-});
+		assert.equal(inputs.find(({ name }) => name === input)?.sourceRef, expected);
+	});
+}
 
 test('a frozen fallback follows the import remap to its media', () => {
 	const fallback = effect(importedProject()).frozenFallback as { externalMediaSourceId: string };

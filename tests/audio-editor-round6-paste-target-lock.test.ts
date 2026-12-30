@@ -119,8 +119,9 @@ test('Paste detects both camera lanes and leaves fresh paired destinations writa
 		{ sourceTrackId: 'old-video', sourceTrackType: 'video', sourceLaneGroupId: 'old-camera', clips: [] },
 		{ sourceTrackId: 'old-audio', sourceTrackType: 'audio', sourceLaneGroupId: 'old-camera', clips: [] },
 	] };
-	assert.equal(hasLockedClipboardPasteTarget({ tracks }, clipboard, 'video'), true);
-	assert.equal(hasLockedClipboardPasteTarget({ tracks }, clipboard, 'audio'), true);
+	for (const input of ['video', 'audio'] as const) {
+		assert.equal(hasLockedClipboardPasteTarget({ tracks }, clipboard, input), true);
+	}
 	const pair = planClipboardPasteTargets(tracks, 'audio', clipboard.tracks);
 	assert.deepEqual(pair.map(group => group.map(entry => entry.target?.id)), [['video', 'audio']]);
 	const fresh = planClipboardPasteTargets(tracks, null, clipboard.tracks);

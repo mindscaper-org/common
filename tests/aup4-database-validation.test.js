@@ -139,10 +139,13 @@ test('Audacity editing import reads intact PCM with unreadable preview summaries
 		assert.deepEqual(readAup4ImportSamples(database, { blockId, frameCount: samples.length }, 0, samples.length), samples);
 		assert.throws(() => validateAup4Database(database), { code: 'INVALID_SAMPLE_BLOCK' });
 
-		database.run("UPDATE sampleblocks SET samples = x'00'");
-		assert.throws(() => validateAup4Database(database, options), { code: 'INVALID_SAMPLE_BLOCK' });
-		database.run("UPDATE sampleblocks SET samples = 'text'");
-		assert.throws(() => validateAup4Database(database, options), { code: 'INVALID_SAMPLE_BLOCK' });
+		for (const input of [
+			'UPDATE sampleblocks SET samples = x\'00\'',
+			'UPDATE sampleblocks SET samples = \'text\'',
+		]) {
+			database.run(input);
+			assert.throws(() => validateAup4Database(database, options), { code: 'INVALID_SAMPLE_BLOCK' });
+		}
 	} finally {
 		database.close();
 	}

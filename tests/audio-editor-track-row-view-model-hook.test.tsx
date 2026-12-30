@@ -263,25 +263,20 @@ test('audio row reuses visual models on unrelated publications and refreshes whe
 	}
 });
 
-test('frequency mode requests bounded data at moderate summary zoom before analysis exists', async () => {
-	const requests = await frequencyRequestsAtSummaryZoom({
-		sourceFrameCount: 25_600,
-		clipFrameCount: 25_600,
-		pixelsPerSecond: 480,
+for (const [name, input, input2] of [
+	['frequency mode requests bounded data at moderate summary zoom before analysis exists', 25_600, 480],
+	['frequency requests use the same minimum clip width as rendering', 100, 120],
+] as const) {
+	test(name, async () => {
+		const requests = await frequencyRequestsAtSummaryZoom({
+			sourceFrameCount: input,
+			clipFrameCount: input,
+			pixelsPerSecond: input2,
+		});
+
+		assert.deepEqual(requests, [['clip', { startFrame: 0, endFrame: input }]]);
 	});
-
-	assert.deepEqual(requests, [['clip', { startFrame: 0, endFrame: 25_600 }]]);
-});
-
-test('frequency requests use the same minimum clip width as rendering', async () => {
-	const requests = await frequencyRequestsAtSummaryZoom({
-		sourceFrameCount: 100,
-		clipFrameCount: 100,
-		pixelsPerSecond: 120,
-	});
-
-	assert.deepEqual(requests, [['clip', { startFrame: 0, endFrame: 100 }]]);
-});
+}
 
 test('frequency crossover changes request fresh analysis without discarding existing visual data', async () => {
 	const requests = await frequencyRequestsAtSummaryZoom({

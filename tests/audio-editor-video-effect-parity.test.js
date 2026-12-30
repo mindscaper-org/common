@@ -17,7 +17,7 @@ test('video effect parity metrics are normalized per channel and detect structur
 	const metrics = compareVideoEffectFrames(changed, fixture.bytes, fixture.width, fixture.height);
 	assert.ok(metrics.ssim < 0.95);
 	assert.ok(metrics.channelMae.red > 0.2);
-	assert.equal(metrics.channelMae.green, 0);
-	assert.equal(metrics.channelMae.blue, 0);
-	assert.equal(metrics.channelMae.alpha, 0);
+	for (const property of ['green', 'blue', 'alpha']) {
+		assert.equal(metrics.channelMae[property], 0);
+	}
 });

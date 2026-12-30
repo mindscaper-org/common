@@ -88,6 +88,7 @@ test('export ADM sections are flat while the project inspector keeps its own gro
 	assertFlatSection(sections);
 	assert.match(sections, /border:\s*0;/u);
 	assert.match(sections, /border-block-start:\s*1px solid var\(--line\);/u);
-	assert.match(rule(css, '.audio-editor-adm-routing'), /border:\s*1px solid var\(--line\);/u);
-	assert.match(rule(css, '.audio-editor-adm-objects'), /border:\s*1px solid var\(--line\);/u);
+	for (const input of ['.audio-editor-adm-routing', '.audio-editor-adm-objects']) {
+		assert.match(rule(css, input), /border:\s*1px solid var\(--line\);/u);
+	}
 });

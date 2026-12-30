@@ -55,9 +55,9 @@ async function loadPageModule(scope: FakeScope | null) {
 		opener: Reflect.get(globalThis, 'opener'),
 	};
 	if (scope) {
-		Reflect.set(globalThis, 'document', scope.document);
-		Reflect.set(globalThis, 'location', scope.location);
-		Reflect.set(globalThis, 'opener', scope.opener);
+		for (const value of ['document', 'location', 'opener'] as const) {
+			Reflect.set(globalThis, value, scope[value]);
+		}
 	} else {
 		Reflect.deleteProperty(globalThis, 'document');
 	}
@@ -226,14 +226,14 @@ test('the sender lists projects for confirmation and sends only what was ticked'
 });
 
 test('product classification keys off the family and never a bare version', () => {
-	assert.equal(transferProjectProduct({
-		id: 'a', schemaFamily: 'soundscaper', schemaVersion: 1,
-	}), 'soundscaper');
-	assert.equal(transferProjectProduct({
-		id: 'a', schemaFamily: 'framescaper', schemaVersion: 1,
-	}), 'framescaper');
-	assert.equal(transferProjectProduct({ id: 'a', schemaVersion: 30 }), null);
-	assert.equal(transferProjectProduct({ id: 'a', schemaVersion: 31 }), null);
+	for (const input of ['soundscaper', 'framescaper'] as const) {
+		assert.equal(transferProjectProduct({
+			id: 'a', schemaFamily: input, schemaVersion: 1,
+		}), input);
+	}
+	for (const input of [30, 31] as const) {
+		assert.equal(transferProjectProduct({ id: 'a', schemaVersion: input }), null);
+	}
 	assert.equal(transferProjectProduct({ id: 'a' }), null);
 	assert.equal(transferProductForOrigin('https://framescaper.org'), 'framescaper');
 	assert.equal(transferProductForOrigin('https://soundscaper.org'), 'soundscaper');

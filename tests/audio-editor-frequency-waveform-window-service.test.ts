@@ -99,14 +99,12 @@ test('48 kHz service padding keeps panned centroids equal to full-source analysi
 	assert.equal(padding, FREQUENCY_WAVEFORM_FFT_SIZE / 2 + FREQUENCY_WAVEFORM_HOP_SIZE - 1);
 	assert.deepEqual(edgeAligned.centroid.numerators.slice(1), panned.centroid.numerators);
 	assert.deepEqual(edgeAligned.centroid.weights.slice(1), panned.centroid.weights);
-	assert.deepEqual(edgeAligned.centroid.numerators, full.levels[0].centroid.numerators.slice(
-		firstBucket,
-		firstBucket + edgeAligned.centroid.numerators.length,
-	));
-	assert.deepEqual(edgeAligned.centroid.weights, full.levels[0].centroid.weights.slice(
-		firstBucket,
-		firstBucket + edgeAligned.centroid.weights.length,
-	));
+	for (const property of ['numerators', 'weights'] as const) {
+		assert.deepEqual(edgeAligned.centroid[property], full.levels[0].centroid[property].slice(
+			firstBucket,
+			firstBucket + edgeAligned.centroid[property].length,
+		));
+	}
 });
 
 test('worst-case padding settles a 20 Hz split to continuous-source parity', () => {

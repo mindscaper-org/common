@@ -76,10 +76,14 @@ test('a crop resolves continuously in displayed-source coordinates without reflo
 	});
 
 	assert.deepEqual(description.crop.normalized, { left: 0.1, top: 0.2, right: 0.3, bottom: 0.4 });
-	assertClose(description.crop.sourcePixels.x, 100.1);
-	assertClose(description.crop.sourcePixels.y, 100.6);
-	assertClose(description.crop.sourcePixels.width, 600.6);
-	assertClose(description.crop.sourcePixels.height, 201.2);
+	for (const [property, value] of [
+		['x', 100.1],
+		['y', 100.6],
+		['width', 600.6],
+		['height', 201.2],
+	] as const) {
+		assertClose(description.crop.sourcePixels[property], value);
+	}
 	assert.deepEqual(
 		description.sourceDisplayToCanvas,
 		[800 / 1_001, 0, 0, 402 / 503, 0, 99],

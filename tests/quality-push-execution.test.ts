@@ -39,8 +39,9 @@ test('a direct push publishes its matrix and must meet the real product coverage
 	copyFileSync(join(source, 'config/coverage-gates.json'), join(root, 'config/coverage-gates.json'));
 	mkdirSync(join(root, 'scripts'));
 	copyFileSync(join(source, 'scripts/check-shard-coverage.mjs'), join(root, 'scripts/check-shard-coverage.mjs'));
-	symlinkSync(join(source, 'scripts/lib'), join(root, 'scripts/lib'), 'dir');
-	symlinkSync(join(source, 'node_modules'), join(root, 'node_modules'), 'dir');
+	for (const input of ['scripts/lib', 'node_modules'] as const) {
+		symlinkSync(join(source, input), join(root, input), 'dir');
+	}
 	for (const product of products) {
 		write(`src/${product}/catalog.js`, 'export function catalog() { return 1; }');
 		write(`tests/${product}.test.js`, `import { catalog } from '../src/${product}/catalog.js'; catalog();`);

@@ -32,14 +32,15 @@ test('video effect numeric drafts retain prefixes through live preview and cance
 		assert.deepEqual(previews, [-0, -0, -0.5]);
 		await act(async () => reactProps(input).onKeyDown({ key: 'Escape', preventDefault() {}, stopPropagation() {} }));
 		assert.equal(input.value, '0');
-		assert.equal(commits, 0);
-		assert.equal(current, 0);
-		await act(async () => reactProps(input).onChange({ currentTarget: { value: '-0.5', valueAsNumber: -0.5 } }));
-		await act(async () => reactProps(input).onKeyDown({ key: 'Enter', preventDefault() {} }));
-		assert.equal(commits, 1);
-		assert.equal(current, -0.5);
-		await act(async () => reactProps(input).onChange({ currentTarget: { value: '2', valueAsNumber: 2 } }));
-		await act(async () => reactProps(input).onKeyDown({ key: 'Enter', preventDefault() {} }));
+		for (const [expected, expected2, input2, input3] of [
+			[0, 0, '-0.5', -0.5],
+			[1, -0.5, '2', 2],
+		] as const) {
+			assert.equal(commits, expected);
+			assert.equal(current, expected2);
+			await act(async () => reactProps(input).onChange({ currentTarget: { value: input2, valueAsNumber: input3 } }));
+			await act(async () => reactProps(input).onKeyDown({ key: 'Enter', preventDefault() {} }));
+		}
 		assert.equal(input.value, '1');
 		assert.equal(current, 1);
 	} finally {

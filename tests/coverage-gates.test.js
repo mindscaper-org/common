@@ -52,22 +52,26 @@ test('the local Node gate reports fresh coverage while CI checks the complete un
 });
 
 test('every maintained production tree has its own coverage scope', () => {
-	assert.equal(classifyProductionCoveragePath('src/common/editor/domain.ts'), 'editor');
-	assert.equal(classifyProductionCoveragePath('src/common/editor/ui/Dialog.tsx'), 'editor');
-	assert.equal(classifyProductionCoveragePath('src/common/editor/controller/transport.ts'), 'editor-core');
-	assert.equal(classifyProductionCoveragePath('src/common/editor/commands/select.ts'), 'editor-core');
-	assert.equal(classifyProductionCoveragePath('src/common/editor/engine/mixdown.ts'), 'editor-core');
-	assert.equal(classifyProductionCoveragePath('src/common/editor/controllers/legacy.ts'), 'editor');
-	assert.equal(classifyProductionCoveragePath('desktop/main.mjs'), 'desktop');
-	assert.equal(classifyProductionCoveragePath('src/framescaper/model.ts'), 'framescaper');
-	assert.equal(classifyProductionCoveragePath('src/soundscaper/model.ts'), 'soundscaper');
-	assert.equal(classifyProductionCoveragePath('src/lightscaper/model.ts'), 'lightscaper');
-	assert.equal(classifyProductionCoveragePath('src/common/transfer/session.ts'), 'common-transfer');
-	assert.equal(classifyProductionCoveragePath('src/common/site/App.jsx'), 'common-site');
-	assert.equal(classifyProductionCoveragePath('src/common/i18n/catalogs.js'), 'common-i18n');
-	assert.equal(classifyProductionCoveragePath('src/common/offline/application-shell.ts'), 'common-offline');
-	assert.equal(classifyProductionCoveragePath('src/common/url.ts'), 'shared-root');
-	assert.equal(classifyProductionCoveragePath('src/main.jsx'), 'shared-root');
+	for (const [input, expected] of [
+		['src/common/editor/domain.ts', 'editor'],
+		['src/common/editor/ui/Dialog.tsx', 'editor'],
+		['src/common/editor/controller/transport.ts', 'editor-core'],
+		['src/common/editor/commands/select.ts', 'editor-core'],
+		['src/common/editor/engine/mixdown.ts', 'editor-core'],
+		['src/common/editor/controllers/legacy.ts', 'editor'],
+		['desktop/main.mjs', 'desktop'],
+		['src/framescaper/model.ts', 'framescaper'],
+		['src/soundscaper/model.ts', 'soundscaper'],
+		['src/lightscaper/model.ts', 'lightscaper'],
+		['src/common/transfer/session.ts', 'common-transfer'],
+		['src/common/site/App.jsx', 'common-site'],
+		['src/common/i18n/catalogs.js', 'common-i18n'],
+		['src/common/offline/application-shell.ts', 'common-offline'],
+		['src/common/url.ts', 'shared-root'],
+		['src/main.jsx', 'shared-root'],
+	]) {
+		assert.equal(classifyProductionCoveragePath(input), expected);
+	}
 	assert.equal(classifyProductionCoveragePath('src/unknown-product/model.ts'), null);
 });
 

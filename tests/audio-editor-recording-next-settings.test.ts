@@ -118,10 +118,13 @@ test('choosing recording settings adopts an ordinary legacy route and preserves 
 			handle: 'mic', label: 'Native microphone', direction: 'input', channelCount: 2, isDefault: true,
 		}],
 	});
-	assert.equal(fixture.state.recordingRouting.routes.track.kind === 'device'
-		? fixture.state.recordingRouting.routes.track.deviceId : '', 'native:wasapi:in:mic');
-	assert.equal(fixture.state.recordingRouting.routes.other.kind === 'device'
-		? fixture.state.recordingRouting.routes.other.deviceId : '', 'default');
+	for (const [property, expected] of [
+		['track', 'native:wasapi:in:mic'],
+		['other', 'default'],
+	] as const) {
+		assert.equal(fixture.state.recordingRouting.routes[property].kind === 'device'
+			? fixture.state.recordingRouting.routes[property].deviceId : '', expected);
+	}
 });
 
 

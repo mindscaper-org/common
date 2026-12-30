@@ -74,10 +74,14 @@ for (const buttons of [4, 2]) test(`the actual video range publishes primary rel
 test('video range keeps owning preview through foreign, touch and auxiliary mouse transitions', async () => {
 	await mounted(async (move, change, up, calls) => {
 		await change(.21);
-		await move({ pointerId: 8, pointerType: 'mouse', button: 0, buttons: 4 });
-		await move({ pointerId: 7, pointerType: 'touch', button: 0, buttons: 4 });
-		await move({ pointerId: 7, pointerType: 'mouse', button: 1, buttons: 1 });
-		await move({ pointerId: 7, pointerType: 'mouse', button: -1, buttons: 4 });
+		for (const [input, input2, input3, input4] of [
+			[8, 'mouse', 0, 4],
+			[7, 'touch', 0, 4],
+			[7, 'mouse', 1, 1],
+			[7, 'mouse', -1, 4],
+		] as const) {
+			await move({ pointerId: input, pointerType: input2, button: input3, buttons: input4 });
+		}
 		assert.deepEqual(calls, []);
 		await change(.53);
 		await up();

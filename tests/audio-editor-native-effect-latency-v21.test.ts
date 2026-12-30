@@ -85,10 +85,13 @@ test('keeps the published revision authoritative until a block boundary accepts 
 
 test('resolves exactly one revision for every frame on either side of a swap', () => {
 	const ledger = createLedger();
-	ledger.report(INSTANCE.instanceId, 512);
-	assert.equal(ledger.commitAtBlockBoundary(1_280).status, 'swapped');
-	ledger.report(INSTANCE.instanceId, 96);
-	assert.equal(ledger.commitAtBlockBoundary(2_560).status, 'swapped');
+	for (const [value, input] of [
+		[512, 1_280],
+		[96, 2_560],
+	] as const) {
+		ledger.report(INSTANCE.instanceId, value);
+		assert.equal(ledger.commitAtBlockBoundary(input).status, 'swapped');
+	}
 	for (let frame = 0; frame <= 3_000; frame += 1) {
 		const revision = ledger.revisionAtFrame(frame);
 		assert.equal(revision.pdcErrorSamples, 0);

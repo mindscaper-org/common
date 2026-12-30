@@ -25,12 +25,16 @@ const PROJECT = {
 };
 
 test('Audacity selection layout stays mono across mono clips and gaps, but any overlapping stereo clip promotes the range', () => {
-	assert.equal(audacitySelectionChannelCount(PROJECT, 'target', 0, 250), 1);
-	assert.equal(audacitySelectionChannelCount(PROJECT, 'target', 0, 400), 2);
-	assert.equal(audacitySelectionChannelCount(PROJECT, 'target', 200, 320), 2);
-	assert.equal(audacitySelectionChannelCount(PROJECT, 'target', 100, 150), 0);
-	assert.equal(audacitySelectionChannelCount(PROJECT, 'target', 0, 100), 1);
-	assert.equal(audacitySelectionChannelCount(PROJECT, 'missing', 0, 400), 0);
+	for (const [input, input2, input3, expected] of [
+		['target', 0, 250, 1],
+		['target', 0, 400, 2],
+		['target', 200, 320, 2],
+		['target', 100, 150, 0],
+		['target', 0, 100, 1],
+		['missing', 0, 400, 0],
+	]) {
+		assert.equal(audacitySelectionChannelCount(PROJECT, input, input2, input3), expected);
+	}
 });
 
 test('Audacity selection renders are copied into their resolved mono or stereo layout', () => {

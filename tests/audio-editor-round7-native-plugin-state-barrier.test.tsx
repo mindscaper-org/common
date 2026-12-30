@@ -51,8 +51,9 @@ for (const outcome of ['applied', 'refused'] as const) test(`Store state waits f
 	try {
 		await act(async () => root.render(<Host parameters={parameters} runtime={runtime} />));
 		const range = dom.one('[data-native-plugin-parameter="gain"]');
-		await act(async () => reactProps(range).onChange({ currentTarget: { value: '.4' } }));
-		await act(async () => reactProps(range).onChange({ currentTarget: { value: '.9' } }));
+		for (const input of ['.4', '.9'] as const) {
+			await act(async () => reactProps(range).onChange({ currentTarget: { value: input } }));
+		}
 		await act(async () => reactProps(dom.one('button')).onClick());
 		assert.deepEqual(stored, [], 'Store state must not snapshot the old value while a write is pending');
 		if (outcome === 'refused') {

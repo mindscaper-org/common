@@ -28,9 +28,13 @@ test('default editor shortcuts use the complete mapped Audacity profile', () => 
 	assert.equal(AUDIO_EDITOR_DEFAULT_SHORTCUTS['action://playback/play'][0], 'P');
 	assert.deepEqual(AUDIO_EDITOR_DEFAULT_SHORTCUTS['action://delete'], ['Del', 'Backspace']);
 	assert.deepEqual(AUDIO_EDITOR_DEFAULT_SHORTCUTS['track-view-toggle-selection'], ['Ctrl+Enter', 'Ctrl+Return', 'Return', 'NUMPAD_ENTER']);
-	assert.deepEqual(AUDIO_EDITOR_DEFAULT_SHORTCUTS['split-tool'], ['C']);
-	assert.deepEqual(AUDIO_EDITOR_DEFAULT_SHORTCUTS.split, ['Ctrl+I']);
-	assert.deepEqual(AUDIO_EDITOR_DEFAULT_SHORTCUTS.fullscreen, ['F11']);
+	for (const [property, expected] of [
+		['split-tool', 'C'],
+		['split', 'Ctrl+I'],
+		['fullscreen', 'F11'],
+	]) {
+		assert.deepEqual(AUDIO_EDITOR_DEFAULT_SHORTCUTS[property], [expected]);
+	}
 	assert.equal(AUDACITY_ACTION_MANIFEST.fullscreen.shortcut, 'F11');
 	assert.deepEqual(findAudioEditorShortcutConflicts(AUDIO_EDITOR_DEFAULT_SHORTCUTS), []);
 });
@@ -138,15 +142,19 @@ test('shortcut conflicts distinguish the combined Ctrl+Meta chord from platform-
 });
 
 test('shortcut normalization understands every Audacity key spelling', () => {
-	assert.equal(normalizeAudioEditorShortcut('Del'), 'Delete');
-	assert.equal(normalizeAudioEditorShortcut('Esc'), 'Escape');
-	assert.equal(normalizeAudioEditorShortcut('Ctrl+Return'), 'Ctrl+Enter');
-	assert.equal(normalizeAudioEditorShortcut('PgUp'), 'PageUp');
-	assert.equal(normalizeAudioEditorShortcut('PgDown'), 'PageDown');
-	assert.equal(normalizeAudioEditorShortcut('NUMPAD_ENTER'), 'NumpadEnter');
-	assert.equal(normalizeAudioEditorShortcut('Ctrl++'), 'Ctrl++');
-	assert.equal(normalizeAudioEditorShortcut('Ctrl+Shift++'), 'Ctrl+Shift++');
-	assert.equal(normalizeAudioEditorShortcut('+'), '+');
+	for (const [input, expected] of [
+		['Del', 'Delete'],
+		['Esc', 'Escape'],
+		['Ctrl+Return', 'Ctrl+Enter'],
+		['PgUp', 'PageUp'],
+		['PgDown', 'PageDown'],
+		['NUMPAD_ENTER', 'NumpadEnter'],
+		['Ctrl++', 'Ctrl++'],
+		['Ctrl+Shift++', 'Ctrl+Shift++'],
+		['+', '+'],
+	]) {
+		assert.equal(normalizeAudioEditorShortcut(input), expected);
+	}
 	assert.equal(matchesAudioEditorShortcutBinding({
 		altKey: false,
 		code: 'Equal',
@@ -158,8 +166,9 @@ test('shortcut normalization understands every Audacity key spelling', () => {
 });
 
 test('shortcut normalization refuses unknown modifiers instead of silently dropping them', () => {
-	assert.throws(() => normalizeAudioEditorShortcut('Ctrll+S'), /modifier/iu);
-	assert.throws(() => normalizeAudioEditorShortcut('Ctrl+Hyper+S'), /modifier/iu);
+	for (const input of ['Ctrll+S', 'Ctrl+Hyper+S']) {
+		assert.throws(() => normalizeAudioEditorShortcut(input), /modifier/iu);
+	}
 });
 
 test('shortcut normalization refuses a modifier-only chord that can never match a key event', () => {

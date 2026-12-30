@@ -82,8 +82,9 @@ with aaf2.open(sys.argv[1], 'r', extensions=False) as f:
 `, (_path, stdout): unknown => JSON.parse(stdout), written.bytes);
 	assert.deepEqual(wire, [48000, 24000, 24000, 44100, 11025,
 		nonlinear ? null : [4800, 'FadeLinearAmp'], [7200, 'FadeLinearAmp']]);
-	assert.equal(written.report.items.some(item => item.code === 'aaf.clip-processing-omitted'), nonlinear);
-	assert.equal(written.report.items.some(item => item.code === 'aaf.clip-fades-omitted'), nonlinear);
+	for (const input of ['aaf.clip-processing-omitted', 'aaf.clip-fades-omitted'] as const) {
+		assert.equal(written.report.items.some(item => item.code === input), nonlinear);
+	}
 	const reopened = await controller.actions.project.openInterchange(new File([Uint8Array.from(written.bytes)], written.fileName));
 	assert.ok(reopened);
 	const restored = clipboardProject(reopened.project).clips[0];

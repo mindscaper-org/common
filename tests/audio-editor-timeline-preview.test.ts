@@ -40,8 +40,12 @@ test('recording preview plans fill every requested summary column', () => {
 });
 
 test('PCM coverage maps projected timeline windows into forward and reversed source ranges', () => {
-	assert.equal(pcmWindowCoversProjectedClip({ channels: [[0]], startFrame: 140, endFrame: 220 }, projectedClip), true);
-	assert.equal(pcmWindowCoversProjectedClip({ channels: [[0]], startFrame: 141, endFrame: 220 }, projectedClip), false);
+	for (const [input, expected] of [
+		[140, true],
+		[141, false],
+	] as const) {
+		assert.equal(pcmWindowCoversProjectedClip({ channels: [[0]], startFrame: input, endFrame: 220 }, projectedClip), expected);
+	}
 	assert.equal(pcmWindowCoversProjectedClip(
 		{ channels: [[0]], startFrame: 180, endFrame: 260 },
 		{ ...projectedClip, reversed: true },

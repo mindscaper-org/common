@@ -8,7 +8,7 @@ import {
 	createTakeCycleOpenRecoveryCoordinator,
 } from '../src/common/editor/controller/recording/internal/take-cycle/take-cycle-open-recovery-coordinator.ts';
 import { recoverySurfaceAfterClose } from '../src/common/editor/ui/recovery-surface-close.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { deferredResolution as deferred } from './helpers/async-test-control.ts';
 
 test('pending open freezes exact authority and defers every post-open mutation', async () => {
 	const fixture = coordinatorFixture(pending('project-a', 'token-a'));
@@ -84,8 +84,9 @@ test('explicit recovery consumes exact authority then resumes deferred mutations
 	await fixture.coordinator.deferRecordOpened(async () => { fixture.events.push('record-opened'); });
 	await fixture.coordinator.deferInitialSave(async () => { fixture.events.push('initial-save'); });
 	await fixture.coordinator.deferGarbageCollection(async () => { fixture.events.push('gc'); });
-	await fixture.coordinator.deferMaintenance(async () => { fixture.events.push('maintenance'); });
-	await fixture.coordinator.deferMaintenance(async () => { fixture.events.push('cleanup'); });
+	for (const input of ['maintenance', 'cleanup'] as const) {
+		await fixture.coordinator.deferMaintenance(async () => { fixture.events.push(input); });
+	}
 	await fixture.coordinator.resolve(authority, 'recover');
 
 	assert.deepEqual(fixture.events, [
@@ -135,8 +136,9 @@ test('recover and discard both refuse read-only authority without mutating durab
 	const fixture = coordinatorFixture(authority);
 	fixture.writable = false;
 	await fixture.coordinator.inspectOpenedProject('project-a');
-	await assert.rejects(fixture.coordinator.resolve(authority, 'recover'), /writable active project/u);
-	await assert.rejects(fixture.coordinator.resolve(authority, 'discard'), /writable active project/u);
+	for (const input of ['recover', 'discard'] as const) {
+		await assert.rejects(fixture.coordinator.resolve(authority, input), /writable active project/u);
+	}
 	assert.equal(fixture.recoveries, 0);
 	assert.strictEqual(fixture.state.takeCycleRecovery, authority);
 });
@@ -258,9 +260,4 @@ function pending(projectId: string, recoveryToken: string): TakeCyclePendingOpen
 		kind: 'take-cycle-pending-open-recovery', projectId,
 		publicationGeneration: 7, recoveryToken, draftCount: 2, requiresDecision: true,
 	});
-}
-
-function deferred<Value>() {
-	const { promise, resolve } = createTestDeferred<Value>();
-	return { promise, resolve };
 }

@@ -134,8 +134,9 @@ test('malformed selections are rejected before any processing', () => {
 		() => applyBitcrusher([new Float32Array(4), new Float32Array(5)], SAMPLE_RATE, {}),
 		RangeError,
 	);
-	assert.throws(() => createBitcrusherProcessor({ channelCount: 0, params: {} }), RangeError);
-	assert.throws(() => createBitcrusherProcessor({ channelCount: 33, params: {} }), RangeError);
+	for (const input of [0, 33]) {
+		assert.throws(() => createBitcrusherProcessor({ channelCount: input, params: {} }), RangeError);
+	}
 });
 
 test('the input selection is never mutated', () => {

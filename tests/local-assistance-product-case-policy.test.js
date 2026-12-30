@@ -39,6 +39,7 @@ test('real-model tests exercise the adapters packaged for each product', () => {
 		'soundscaper', modelCase.operation,
 	)).map(({ id }) => id).sort(), SOUNDSCAPER_CASES);
 	assert.throws(() => localAssistanceCaseRunsInProduct('launcher', 'speech-recognition'), /product/iu);
-	assert.equal(localAssistanceCaseRunsInProduct('soundscaper', 'optical-character-recognition'), false);
-	assert.equal(localAssistanceCaseRunsInProduct('soundscaper', 'editorial-generation'), false);
+	for (const input of ['optical-character-recognition', 'editorial-generation']) {
+		assert.equal(localAssistanceCaseRunsInProduct('soundscaper', input), false);
+	}
 });

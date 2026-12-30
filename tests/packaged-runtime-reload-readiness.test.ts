@@ -20,16 +20,16 @@ test('packaged coverage discovers its product only after the initial save releas
 			const restoreDispatchEvent = captureTestProperty(globalThis, 'dispatchEvent');
 			let blockUnload = false;
 			try {
-				Object.defineProperty(globalThis, 'document', {
-					configurable: true,
-					value: reloadReadinessDocument('true', 'false', 'saved'),
-				});
-				assert.equal(predicate(), false, 'an unready editor must not be reloaded');
-				Object.defineProperty(globalThis, 'document', {
-					configurable: true,
-					value: reloadReadinessDocument('true', 'true', 'saving'),
-				});
-				assert.equal(predicate(), false, 'a pending save must not be reloaded');
+				for (const [value2, value3, message] of [
+					['false', 'saved', 'an unready editor must not be reloaded'],
+					['true', 'saving', 'a pending save must not be reloaded'],
+				] as const) {
+					Object.defineProperty(globalThis, 'document', {
+						configurable: true,
+						value: reloadReadinessDocument('true', value2, value3),
+					});
+					assert.equal(predicate(), false, message);
+				}
 				Object.defineProperty(globalThis, 'document', {
 					configurable: true,
 					value: reloadReadinessDocument('true', 'true', 'saved'),

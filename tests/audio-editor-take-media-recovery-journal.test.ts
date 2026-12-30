@@ -79,12 +79,11 @@ test('publication transitions are ordered, evidence-bound, and replay-idempotent
 		event: 'project-committed', currentGeneration: 7, evidence: binding(),
 	});
 	assert.equal(projectCommitted.state, 'committed');
-	assert.deepEqual(transitionTakeMediaPublicationJournal(projectCommitted, {
-		event: 'project-committed', currentGeneration: 7, evidence: binding(),
-	}), projectCommitted);
-	assert.deepEqual(transitionTakeMediaPublicationJournal(projectCommitted, {
-		event: 'media-published', currentGeneration: 7, evidence: binding(),
-	}), projectCommitted);
+	for (const input of ['project-committed', 'media-published'] as const) {
+		assert.deepEqual(transitionTakeMediaPublicationJournal(projectCommitted, {
+			event: input, currentGeneration: 7, evidence: binding(),
+		}), projectCommitted);
+	}
 	assert.throws(
 		() => transitionTakeMediaPublicationJournal(initial, {
 			event: 'project-committed', currentGeneration: 7, evidence: binding(),

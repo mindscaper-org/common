@@ -58,14 +58,13 @@ async function openSession(context: TestContext, name: string, relativePath: str
 	return { result, folderPrompts };
 }
 
-test('MP25: SESX File Open resolves maintained audio filename aliases beside the session', async (context) => {
-	const { result, folderPrompts } = await openSession(context, 'take.wave', 'Audio/take.wave');
-	assert.equal(result?.project.clips.length, 1);
-	assert.equal(folderPrompts, 0);
-});
-
-test('MP26: SESX File Open retains the directory of a dot-prefixed relative media path', async (context) => {
-	const { result, folderPrompts } = await openSession(context, 'take.wav', './Audio/take.wav');
-	assert.equal(result?.project.clips.length, 1);
-	assert.equal(folderPrompts, 0);
-});
+for (const [name, input, input2] of [
+	['MP25: SESX File Open resolves maintained audio filename aliases beside the session', 'take.wave', 'Audio/take.wave'],
+	['MP26: SESX File Open retains the directory of a dot-prefixed relative media path', 'take.wav', './Audio/take.wav'],
+] as const) {
+	test(name, async (context) => {
+		const { result, folderPrompts } = await openSession(context, input, input2);
+		assert.equal(result?.project.clips.length, 1);
+		assert.equal(folderPrompts, 0);
+	});
+}

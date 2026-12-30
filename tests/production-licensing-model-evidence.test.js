@@ -305,8 +305,9 @@ test('records must answer every gate requirement and invent none', () => {
 });
 
 test('non-commercial and research-only weights are refused structurally', () => {
-	assertRefused([validRecord({ weightsLicense: 'CC-BY-NC-4.0' })], /example-model: weightsLicense is not redistributable/iu);
-	assertRefused([validRecord({ weightsLicense: 'Research use only' })], /example-model: weightsLicense is not redistributable/iu);
+	for (const input of ['CC-BY-NC-4.0', 'Research use only']) {
+		assertRefused([validRecord({ weightsLicense: input })], /example-model: weightsLicense is not redistributable/iu);
+	}
 	assertRefused([validRecord({ codeLicense: 'CC-BY-NC-SA-4.0' })], /example-model: codeLicense is not redistributable/iu);
 });
 

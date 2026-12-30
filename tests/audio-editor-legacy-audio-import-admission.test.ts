@@ -107,8 +107,9 @@ test('voice and ATRAC WAV admission checks the fmt tag and does not claim ordina
 	assert.equal(await inspectLegacyAudioImportFormat(wave(0x270)), 'atrac-wav');
 	assert.equal(await inspectLegacyAudioImportFormat(wave(0x28f)), 'voice-wav');
 	assert.equal(await inspectLegacyAudioImportFormat(wave(1)), null);
-	assert.equal(await inspectLegacyAudioImportFormat(wave(6)), 'voice-wav');
-	assert.equal(await inspectLegacyAudioImportFormat(wave(7)), 'voice-wav');
+	for (const input of [6, 7] as const) {
+		assert.equal(await inspectLegacyAudioImportFormat(wave(input)), 'voice-wav');
+	}
 	assert.equal(await inspectLegacyAudioImportFormat(file('recording.bin', wave(7))), 'voice-wav');
 });
 

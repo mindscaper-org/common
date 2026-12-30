@@ -48,8 +48,9 @@ test('cross-origin project transfer owns a bounded authenticated security bounda
 	assert.equal(risk.status, 'partial');
 	assert.equal(risk.surfaceDisposition, 'conditional');
 	assert.ok(control);
-	assert.ok(control.evidence.some(({ kind }: { kind: string }) => kind === 'implementation'));
-	assert.ok(control.evidence.some(({ kind }: { kind: string }) => kind === 'test'));
+	for (const input of ['implementation', 'test'] as const) {
+		assert.ok(control.evidence.some(({ kind }: { kind: string }) => kind === input));
+	}
 });
 
 test('project transfer download and import are closed milestone-2 publication rows', () => {

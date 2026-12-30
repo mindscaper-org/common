@@ -155,15 +155,19 @@ test('milestone-5 source packet pins and test-enables every native dependency', 
 	assert.deepEqual(requireMilestone5NativeSource(register, 'juce').uses, [
 		'native-audio-backends', 'vst3-host', 'vst2-host', 'audio-unit-host', 'lv2-host', 'ladspa-effect-host',
 	]);
-	assert.equal(requireMilestone5NativeSource(register, 'electron-node-api-headers').version, '45.2.3');
-	assert.equal(requireMilestone5NativeSource(register, 'clap').version, '1.2.4');
-	assert.equal(requireMilestone5NativeSource(register, 'vst3-sdk').version, '3.8.0_build_66');
-	assert.equal(requireMilestone5NativeSource(register, 'asio-sdk').version, '2.3.4');
-	assert.equal(requireMilestone5NativeSource(register, 'lv2').version, '1.18.10');
-	assert.equal(requireMilestone5NativeSource(register, 'x265').version, '4.2');
-	assert.equal(requireMilestone5NativeSource(register, 'libvpx').version, '1.16.0');
-	assert.equal(requireMilestone5NativeSource(register, 'libopus').version, '1.6');
-	assert.equal(requireMilestone5NativeSource(register, 'zlib').version, '1.3.1');
+	for (const [input, expected] of [
+		['electron-node-api-headers', '45.2.3'],
+		['clap', '1.2.4'],
+		['vst3-sdk', '3.8.0_build_66'],
+		['asio-sdk', '2.3.4'],
+		['lv2', '1.18.10'],
+		['x265', '4.2'],
+		['libvpx', '1.16.0'],
+		['libopus', '1.6'],
+		['zlib', '1.3.1'],
+	]) {
+		assert.equal(requireMilestone5NativeSource(register, input).version, expected);
+	}
 
 	assert.deepEqual(register.delegatedSources.map(({ id }) => id), [
 		'boost-multiprecision',

@@ -367,8 +367,9 @@ test('cut and delete accept clip selections without a time range', async (t) => 
 	const originalSources = new Map(controller.getSnapshot().project.clips.map((clip) => [clip.id, clip.sourceId]));
 	await controller.actions.edit.silenceSelection();
 	const silenced = new Map(controller.getSnapshot().project.clips.map((clip) => [clip.id, clip]));
-	assert.notEqual(silenced.get('clip-edit-target').sourceId, originalSources.get('clip-edit-target'));
-	assert.notEqual(silenced.get('clip-edit-companion').sourceId, originalSources.get('clip-edit-companion'));
+	for (const input of ['clip-edit-target', 'clip-edit-companion']) {
+		assert.notEqual(silenced.get(input).sourceId, originalSources.get(input));
+	}
 	assert.equal(silenced.get('clip-edit-gap').sourceId, originalSources.get('clip-edit-gap'));
 	assert.deepEqual(
 		new Set(controller.getSnapshot().project.selection.clipIds),

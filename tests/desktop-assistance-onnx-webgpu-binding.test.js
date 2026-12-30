@@ -38,8 +38,9 @@ test('binary architecture checks reject a host binary emitted for another target
 	const bytes = Buffer.alloc(64);
 	bytes.writeUInt32BE(0x7f454c46); bytes[4] = 2; bytes[5] = 1; bytes.writeUInt16LE(62, 18);
 	assert.doesNotThrow(() => assertOnnxBinaryArchitecture(bytes, 'linux-x64'));
-	assert.throws(() => assertOnnxBinaryArchitecture(bytes, 'linux-arm64'), /architecture/u);
-	assert.throws(() => assertOnnxBinaryArchitecture(bytes, 'win-x64'), /architecture/u);
+	for (const input of ['linux-arm64', 'win-x64']) {
+		assert.throws(() => assertOnnxBinaryArchitecture(bytes, input), /architecture/u);
+	}
 	assert.throws(() => assertOnnxBinaryArchitecture(Buffer.alloc(4), 'mac-arm64'), /architecture/u);
 });
 

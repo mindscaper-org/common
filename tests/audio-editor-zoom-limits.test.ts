@@ -38,8 +38,9 @@ test('dynamic fit zoom reaches Audacity minimum independently of the minutes pre
 		publishDocumentSnapshot: () => undefined,
 	} as unknown as SelectionViewServiceRuntime);
 
-	assert.equal(service.setZoom(0.001, { allowBelowProjectFit: true }), 0.001);
-	assert.equal(service.setZoom(0.0001, { allowBelowProjectFit: true }), 0.001);
+	for (const input of [0.001, 0.0001] as const) {
+		assert.equal(service.setZoom(input, { allowBelowProjectFit: true }), 0.001);
+	}
 	assert.equal(audioEditorZoomPresetPixelsPerSecond('minutes', {
 		currentPixelsPerSecond: 120,
 		sampleRate: 1_000,

@@ -91,8 +91,12 @@ test('the quality-budget fixture registration pins the shipped benchmark media',
 	));
 	const fixture = quality.fixtures.find(({ id }) => id === videoPreviewBenchmarkMedia.id);
 	assert.equal(fixture.kind, 'digest-pinned-media');
-	assert.equal(fixture.specification.sourceByteLength, videoPreviewBenchmarkMedia.byteLength);
-	assert.equal(fixture.specification.sourceSha256, videoPreviewBenchmarkMedia.sourceSha256);
-	assert.equal(fixture.specification.sourceFrameRate, videoPreviewBenchmarkMedia.frameRate);
-	assert.equal(fixture.specification.sourceFrameCount, videoPreviewBenchmarkMedia.frameCount);
+	for (const [property, expected] of [
+		['sourceByteLength', 'byteLength'],
+		['sourceSha256', 'sourceSha256'],
+		['sourceFrameRate', 'frameRate'],
+		['sourceFrameCount', 'frameCount'],
+	]) {
+		assert.equal(fixture.specification[property], videoPreviewBenchmarkMedia[expected]);
+	}
 });

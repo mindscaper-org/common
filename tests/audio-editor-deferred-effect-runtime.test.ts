@@ -66,8 +66,9 @@ test('effect implementations load only on invocation and cache their modules and
 	assert.deepEqual(await runtime.initializePffft(), ['pffft']);
 	assert.deepEqual(await runtime.loadParametricEqWasmModule(), ['eq']);
 	assert.deepEqual(await runtime.applySpectralGain([], { gainDb: 3 }), ['spectral', [], { gainDb: 3 }]);
-	assert.deepEqual(await nyquist.evaluate({ source: '(print 1)' }), { ok: true });
-	assert.deepEqual(await nyquist.evaluate({ source: '(print 2)' }), { ok: true });
+	for (const input of ['(print 1)', '(print 2)'] as const) {
+		assert.deepEqual(await nyquist.evaluate({ source: input }), { ok: true });
+	}
 	assert.equal(calls.nyquist, 1);
 	nyquist.dispose();
 	await Promise.resolve();

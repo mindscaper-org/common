@@ -11,8 +11,9 @@ import {
 const exactSession = Object.freeze({ renderExact: async () => ({}) });
 
 test('settled preview frames use the exact export-equivalent renderer', () => {
-	assert.equal(shouldRenderExactProductVideoPreview(exactSession, 'stopped'), true);
-	assert.equal(shouldRenderExactProductVideoPreview(exactSession, 'paused'), true);
+	for (const input of ['stopped', 'paused'] as const) {
+		assert.equal(shouldRenderExactProductVideoPreview(exactSession, input), true);
+	}
 });
 
 test('playing preview frames stay on the complete real-time shader path', () => {

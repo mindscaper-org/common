@@ -39,16 +39,16 @@ test('memory storage persists immutable media assets and timestamped video deriv
 		blob: new Blob(['five'], { type: 'image/webp' }),
 		metadata: { width: 160 },
 	});
-	await store.saveVideoDerivative('video-source', {
-		timestamp: 0,
-		type: 'poster',
-		blob: new Blob(['poster'], { type: 'image/webp' }),
-	});
-	await store.saveVideoDerivative('video-source', {
-		timestamp: 0,
-		type: 'thumbnail',
-		blob: new Blob(['zero'], { type: 'image/webp' }),
-	});
+	for (const [value, value2] of [
+		['poster', 'poster'],
+		['thumbnail', 'zero'],
+	]) {
+		await store.saveVideoDerivative('video-source', {
+			timestamp: 0,
+			type: value,
+			blob: new Blob([value2], { type: 'image/webp' }),
+		});
+	}
 
 	assert.deepEqual(
 		(await store.listVideoDerivatives('video-source')).map(({ timestamp, type }) => [timestamp, type]),
@@ -409,16 +409,16 @@ test('derivative cache trimming removes only derivative OPFS model blobs', async
 	await writer.write([Float32Array.of(0.5)]);
 	await writer.commit();
 	await store.writeMediaAsset('opfs-cache', new Blob(['container']));
-	await store.saveVideoDerivative('opfs-cache', {
-		timestamp: 0,
-		type: 'poster',
-		blob: new Blob(['poster']),
-	});
-	await store.saveVideoDerivative('opfs-cache', {
-		timestamp: 1,
-		type: 'thumbnail',
-		blob: new Blob(['thumbnail']),
-	});
+	for (const [value, value2] of [
+		[0, 'poster'],
+		[1, 'thumbnail'],
+	]) {
+		await store.saveVideoDerivative('opfs-cache', {
+			timestamp: value,
+			type: value2,
+			blob: new Blob([value2]),
+		});
+	}
 	assert.equal(files.size, 3, 'PCM and both derivatives use the model; the original is an IndexedDB Blob');
 
 	await store.trimVideoDerivativeCache({ maximumBytes: 0, maximumEntries: 0 });

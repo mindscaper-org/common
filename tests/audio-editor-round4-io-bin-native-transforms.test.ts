@@ -31,8 +31,8 @@ test('the complete source remains untrimmed at a different sequence rate and pla
 test('legacy audio source bounds retain their existing prefix and suffix badges', () => {
 	assert.deepEqual(projectBinTransformBadges({ id: 'audio', sourceStartFrame: 0, sourceDurationFrames: 48_000 },
 		{ frameCount: 48_000 }, {}), []);
-	assert.deepEqual(projectBinTransformBadges({ id: 'audio', sourceStartFrame: 12_000, sourceDurationFrames: 36_000 },
-		{ frameCount: 48_000 }, {}), ['trim']);
-	assert.deepEqual(projectBinTransformBadges({ id: 'audio', sourceStartFrame: 0, sourceDurationFrames: 36_000 },
-		{ frameCount: 48_000 }, {}), ['trim']);
+	for (const input of [12_000, 0] as const) {
+		assert.deepEqual(projectBinTransformBadges({ id: 'audio', sourceStartFrame: input, sourceDurationFrames: 36_000 },
+			{ frameCount: 48_000 }, {}), ['trim']);
+	}
 });

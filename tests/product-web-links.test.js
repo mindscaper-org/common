@@ -44,8 +44,12 @@ test('the Soundscaper and Framescaper editor menus only advertise each other', (
 });
 
 test('product web links fail closed on an unknown product on either side of the link', () => {
-	assert.throws(() => productHref('unknown', 'en', { builtProductId: 'soundscaper' }), /Unsupported editor product/u);
-	assert.throws(() => productHref('soundscaper', 'en', { builtProductId: 'unknown' }), /Unsupported editor product/u);
+	for (const [input, input2] of [
+		['unknown', 'soundscaper'],
+		['soundscaper', 'unknown'],
+	]) {
+		assert.throws(() => productHref(input, 'en', { builtProductId: input2 }), /Unsupported editor product/u);
+	}
 	assert.throws(() => productWebOrigin('unknown'), /Unsupported editor product/u);
 });
 

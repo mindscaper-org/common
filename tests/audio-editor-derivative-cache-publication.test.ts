@@ -68,9 +68,13 @@ for (const backend of ['memory', 'indexeddb', 'opfs'] as const) {
 		}));
 		await store.ready();
 		await publishTrustedOriginals(store, ['a', 'b', 'c', 'd']);
-		await store.saveVideoDerivative('a', { type: 'poster', blob: new Blob(['aa']) });
-		await store.saveVideoDerivative('b', { type: 'poster', blob: new Blob(['bb']) });
-		await store.saveVideoDerivative('c', { type: 'poster', blob: new Blob(['cc']) });
+		for (const [input, value] of [
+			['a', 'aa'],
+			['b', 'bb'],
+			['c', 'cc'],
+		] as const) {
+			await store.saveVideoDerivative(input, { type: 'poster', blob: new Blob([value]) });
+		}
 
 		assert.equal(await store.loadVideoDerivative('a', { type: 'poster' }), null, 'count-only pressure evicts');
 		assert.equal(await derivativeText(store, 'b'), 'bb');
@@ -118,8 +122,9 @@ test('the default 30-day age limit is active at its exact boundary', async () =>
 	}));
 	await store.ready();
 	await publishTrustedOriginals(store, ['old', 'fresh']);
-	await store.saveVideoDerivative('old', { type: 'poster', blob: new Blob(['old']) });
-	await store.saveVideoDerivative('fresh', { type: 'poster', blob: new Blob(['fresh']) });
+	for (const input of ['old', 'fresh'] as const) {
+		await store.saveVideoDerivative(input, { type: 'poster', blob: new Blob([input]) });
+	}
 
 	assert.equal(await store.loadVideoDerivative('old', { type: 'poster' }), null);
 	assert.equal(await derivativeText(store, 'fresh'), 'fresh');

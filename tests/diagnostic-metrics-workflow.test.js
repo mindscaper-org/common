@@ -18,10 +18,14 @@ test('diagnostic metrics run nightly and on demand, not on every pull request', 
 test('the hosted job builds all three browser products before collecting diagnostics', () => {
 	const job = extractJob(workflow, 'hosted-metrics');
 	const runs = npmScriptsRunBy(job);
-	assert.ok(runs.has('build'));
-	assert.ok(runs.has('build:browser:framescaper'));
-	assert.ok(runs.has('build:browser:lightscaper'));
-	assert.ok(runs.has('quality:collect:ci-diagnostics'));
+	for (const input of [
+		'build',
+		'build:browser:framescaper',
+		'build:browser:lightscaper',
+		'quality:collect:ci-diagnostics',
+	]) {
+		assert.ok(runs.has(input));
+	}
 	assert.match(
 		scripts['quality:collect:ci-diagnostics'],
 		/^node --import tsx scripts\/collect-ci-diagnostics\.mjs$/u,

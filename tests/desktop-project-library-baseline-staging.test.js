@@ -38,15 +38,15 @@ test('desktop staging contains only unversioned v1 project-library authorities',
 	assert.ok(DESKTOP_PROJECT_LIBRARY_BASELINE_RUNTIME_FILES.includes('desktop/project-library-path-layout.js'));
 	assert.ok(DESKTOP_EXPECTED_RUNTIME_FILES.includes('desktop/local-model-file-io.js'));
 	assert.ok(DESKTOP_EXPECTED_RUNTIME_FILES.includes('desktop/soundscaper-delivery-worker-port.js'));
-	assert.ok(DESKTOP_PROJECT_LIBRARY_BASELINE_RUNTIME_FILES.includes(
+	for (const input of [
 		'src/framescaper/editor-project-feature-manifest-context.js',
-	));
-	assert.ok(DESKTOP_PROJECT_LIBRARY_BASELINE_RUNTIME_FILES.includes(
 		'src/common/editor/video-drawable-interval.js',
-	));
-	assert.ok(DESKTOP_PROJECT_LIBRARY_BASELINE_RUNTIME_FILES.includes(
 		'src/framescaper/desktop-project-library-publication-identity.js',
-	));
+	]) {
+		assert.ok(DESKTOP_PROJECT_LIBRARY_BASELINE_RUNTIME_FILES.includes(
+			input,
+		));
+	}
 });
 
 test('desktop staging includes the shared durable asset authority', () => {

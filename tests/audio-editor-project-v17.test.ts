@@ -59,8 +59,9 @@ test('minimal musical labels receive the defaults required by V17', () => {
 
 test('active audio-authoring authority requires a complete internal project or v1 tuple', () => {
 	assert.equal(isActiveAudioEditorProjectSchema(createAudioEditorProjectV17(options([]))), true);
-	assert.equal(isActiveAudioEditorProjectSchema({ schemaFamily: 'soundscaper', schemaVersion: 1 }), true);
-	assert.equal(isActiveAudioEditorProjectSchema({ schemaFamily: 'framescaper', schemaVersion: 1 }), true);
+	for (const input of ['soundscaper', 'framescaper'] as const) {
+		assert.equal(isActiveAudioEditorProjectSchema({ schemaFamily: input, schemaVersion: 1 }), true);
+	}
 	for (const numeric of [1, 16, 17, 19, 21, 23]) {
 		assert.equal(isActiveAudioEditorProjectSchema(numeric), false);
 	}

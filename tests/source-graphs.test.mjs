@@ -95,12 +95,14 @@ test('focused dependency view keeps only edges touching its owner', () => {
 
 test('inheritance includes classes, interfaces, and implementation edges', () => {
 	const { inheritance, inheritanceOverview } = buildSourceGraphs(sources);
-	assert(inheritance.edges.some((edge) => edge.from.includes('ProjectGraph')
-		&& edge.to.includes('BaseGraph') && edge.label === 'extends'));
-	assert(inheritance.edges.some((edge) => edge.from.includes('ProjectGraph')
-		&& edge.to.includes('Bus') && edge.label === 'implements'));
-	assert(inheritance.edges.some((edge) => edge.from.includes('Bus')
-		&& edge.to.includes('Routable') && edge.label === 'extends'));
+	for (const [input, input2, input3] of [
+		['ProjectGraph', 'BaseGraph', 'extends'],
+		['ProjectGraph', 'Bus', 'implements'],
+		['Bus', 'Routable', 'extends'],
+	]) {
+		assert(inheritance.edges.some((edge) => edge.from.includes(input)
+			&& edge.to.includes(input2) && edge.label === input3));
+	}
 	assert.equal(inheritanceOverview.edges.length, 3);
 });
 

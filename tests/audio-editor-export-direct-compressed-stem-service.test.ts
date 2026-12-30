@@ -11,7 +11,7 @@ import { inspectZip32Layout } from '../src/common/editor/controller/export/inter
 import { createExportPlan } from '../src/common/editor/export.js';
 import { directCompressedStemProjectFixture as projectFixture } from
 	'./helpers/direct-compressed-stem-project-fixture.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { deferredResolution as deferred } from './helpers/async-test-control.ts';
 
 const FORMAT_CASES = Object.freeze([
 	{ format: 'mp3', extension: 'mp3', options: { bitRate: 320 } },
@@ -580,9 +580,4 @@ function concatenate(chunks: readonly Uint8Array[], byteLength: number): Uint8Ar
 		offset += chunk.byteLength;
 	}
 	return result;
-}
-
-function deferred<Value>() {
-	const { promise, resolve } = createTestDeferred<Value>();
-	return { promise, resolve };
 }

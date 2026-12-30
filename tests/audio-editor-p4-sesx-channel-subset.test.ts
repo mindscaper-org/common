@@ -77,8 +77,9 @@ for (const { label, channels, map } of [
 	assert.deepEqual(contribution.origin, { kind: 'local-file', originalFileName: 'Stereo.wav', byteLength: wave.byteLength,
 		mimeType: 'audio/wav', lastModified: null });
 	assert.equal(hardware.releasedSessions.length, 1); assert.equal(hardware.releasedReads.length, 2);
-	assert.ok(hardware.requests.some(request => request.url.endsWith('/Selection.sesx')));
-	assert.ok(hardware.requests.some(request => request.url.endsWith('/Stereo.wav')));
+	for (const input of ['/Selection.sesx', '/Stereo.wav'] as const) {
+		assert.ok(hardware.requests.some(request => request.url.endsWith(input)));
+	}
 	assert.ok(hardware.requests.every(request => request.status === 206 && /^bytes=\d+-\d+$/u.test(request.range ?? '')));
 	await controller.actions.project.flush(); assert.deepEqual(await store.loadProject(admitted.id), admitted);
 	const archive = await native.exportScapeProject(admitted, store); assert.ok(archive.blob);

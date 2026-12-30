@@ -21,8 +21,10 @@ import type { AudioEditorProjectV17 } from '../src/common/editor/project-v17.ts'
 import { validateAudioEditorProjectV17 } from '../src/common/editor/project-v17-validation.ts';
 import { serializeScapeProjectDocument } from '../src/common/editor/scape-project-document.ts';
 import type { TakeCycleRecoveryEnvelope } from '../src/common/editor/take-cycle-recovery-envelope.ts';
-import type { ProjectRepositoryPort } from '../src/common/editor/storage/project-repository.ts';
-import type { ProjectDocument } from '../src/common/editor/storage/project-repository.ts';
+import type {
+	ProjectRepositoryPort,
+	ProjectDocument,
+} from '../src/common/editor/storage/project-repository.ts';
 
 import { FIRST, NOW, SECOND, compositionFixture, createComposition, pcmEvidence, request, sourceDescription } from './helpers/take-cycle-repository-fixture.ts';
 

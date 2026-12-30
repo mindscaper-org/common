@@ -52,18 +52,17 @@ test('one-frame slip steps are absolute source targets owned by the video author
 test('one-frame slide steps resolve exact NTSC sequence boundaries to absolute samples', () => {
 	const project = commandProject();
 
-	assert.deepEqual(buildFrameCanonicalSlipSlideStepRequest(project, {
-		mode: 'slide', activeClipId: 'center-video', direction: 'earlier',
-	}), {
-		mode: 'slide', activeClipId: 'center-video',
-		requestedStartSample: boundary(0),
-	});
-	assert.deepEqual(buildFrameCanonicalSlipSlideStepRequest(project, {
-		mode: 'slide', activeClipId: 'center-video', direction: 'later',
-	}), {
-		mode: 'slide', activeClipId: 'center-video',
-		requestedStartSample: boundary(2),
-	});
+	for (const [input, expected] of [
+		['earlier', 0],
+		['later', 2],
+	] as const) {
+		assert.deepEqual(buildFrameCanonicalSlipSlideStepRequest(project, {
+			mode: 'slide', activeClipId: 'center-video', direction: input,
+		}), {
+			mode: 'slide', activeClipId: 'center-video',
+			requestedStartSample: boundary(expected),
+		});
+	}
 	assert.equal(boundary(2), 3_203);
 });
 

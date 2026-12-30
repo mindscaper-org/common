@@ -48,12 +48,16 @@ for (const [product, arch] of [['soundscaper', 'x64'], ['framescaper', 'arm64']]
 		assert.equal(basename(result.bundlePath), `${fixture.version}-linux-${arch}.flatpak`);
 		const manifest = JSON.parse(await readFile(result.manifestPath, 'utf8'));
 		assert.equal(manifest.id, `org.${product}.desktop`);
-		assert.equal(manifest.branch, 'nightly');
-		assert.equal(manifest.runtime, 'org.freedesktop.Platform');
-		assert.equal(manifest.sdk, 'org.freedesktop.Sdk');
-		assert.equal(manifest['runtime-version'], '25.08');
-		assert.equal(manifest.base, 'org.electronjs.Electron2.BaseApp');
-		assert.equal(manifest['base-version'], '25.08');
+		for (const [property, expected] of [
+			['branch', 'nightly'],
+			['runtime', 'org.freedesktop.Platform'],
+			['sdk', 'org.freedesktop.Sdk'],
+			['runtime-version', '25.08'],
+			['base', 'org.electronjs.Electron2.BaseApp'],
+			['base-version', '25.08'],
+		]) {
+			assert.equal(manifest[property], expected);
+		}
 		assert.deepEqual(manifest['build-options'], { strip: false, 'no-debuginfo': true });
 		for (const permission of ['--socket=pulseaudio', '--socket=x11',
 			'--device=dri', '--share=network', '--filesystem=host']) {

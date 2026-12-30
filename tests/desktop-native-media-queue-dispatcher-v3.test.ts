@@ -102,10 +102,10 @@ test('a resumed job waits for its previous attempt without blocking unrelated wo
 	try {
 		const finished = dispatcher.dispatch([record]);
 		await executing.promise;
-		queue.control(record.jobId, { kind: 'pause' }, lease, ++now);
-		await dispatcher.control(queue.read(record.jobId)!, 'pause');
-		queue.control(record.jobId, { kind: 'resume' }, lease, ++now);
-		await dispatcher.control(queue.read(record.jobId)!, 'resume');
+		for (const value of ['pause', 'resume'] as const) {
+			queue.control(record.jobId, { kind: value }, lease, ++now);
+			await dispatcher.control(queue.read(record.jobId)!, value);
+		}
 		queue.enqueue(unrelated, lease, ++now);
 		const both = Promise.all([finished, dispatcher.dispatch([unrelated])]);
 		await sampledAfterResume.promise;

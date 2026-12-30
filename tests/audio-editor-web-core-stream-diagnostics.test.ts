@@ -25,6 +25,7 @@ test('Web Core stream diagnostics count only observed streamed playback and real
 
 test('Web Core stream diagnostics reject invented or unsafe observations', () => {
 	assert.throws(() => recordWebCoreStreamPlayback(-1), /streamed clip count/iu);
-	assert.throws(() => recordWebCoreStreamUnderrun({ frames: -1 }), /underrun frames/iu);
-	assert.throws(() => recordWebCoreStreamUnderrun({ frames: 1.5 }), /underrun frames/iu);
+	for (const input of [-1, 1.5] as const) {
+		assert.throws(() => recordWebCoreStreamUnderrun({ frames: input }), /underrun frames/iu);
+	}
 });

@@ -5,7 +5,7 @@ import { rm, writeFile } from 'node:fs/promises';
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { createDesktopAudioStreamService } from '../desktop/desktop-audio-stream-service.ts';
 import type { DesktopAudioStreamPlan } from '../desktop/desktop-audio-stream-contract.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 const plan: DesktopAudioStreamPlan = { schemaVersion: 1, frameCount: 12,
 	tuple: { operation: 'audio-encode', format: 'mp3', sampleRate: 48_000, channelCount: 2,
@@ -53,7 +53,7 @@ test('native scratch admission reserves exact PCM plus encoded maximum before cr
 });
 
 function deferred<Value>(): { promise: Promise<Value>; resolve: (value: Value) => void } {
-	const { promise, resolve } = createTestDeferred<Value>(); return { promise, resolve };
+	return deferredResolution<Value>();
 }
 const nextTurn = (): Promise<void> => new Promise((resolve) => { setImmediate(resolve); });
 

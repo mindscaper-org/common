@@ -101,24 +101,20 @@ test('claim ids, job ids, roles, and media types are admitted from closed vocabu
 		role: 'frame-pack',
 		mediaType: 'application/vnd.soundscaper.frame-pack',
 	});
-	assert.deepEqual(validateAssistanceOutputReservation({
-		...RESERVATION,
-		role: 'enhanced-audio',
-		mediaType: 'audio/wav',
-	}), {
-		...RESERVATION,
-		role: 'enhanced-audio',
-		mediaType: 'audio/wav',
-	});
-	assert.deepEqual(validateAssistanceOutputReservation({
-		...RESERVATION,
-		role: 'embeddings',
-		mediaType: 'application/vnd.soundscaper.embedding-matrix-v1',
-	}), {
-		...RESERVATION,
-		role: 'embeddings',
-		mediaType: 'application/vnd.soundscaper.embedding-matrix-v1',
-	});
+	for (const [input, input2] of [
+		['enhanced-audio', 'audio/wav'],
+		['embeddings', 'application/vnd.soundscaper.embedding-matrix-v1'],
+	] as const) {
+		assert.deepEqual(validateAssistanceOutputReservation({
+			...RESERVATION,
+			role: input,
+			mediaType: input2,
+		}), {
+			...RESERVATION,
+			role: input,
+			mediaType: input2,
+		});
+	}
 	assert.throws(() => validateAssistanceOutputReservation({
 		...RESERVATION,
 		role: 'embeddings',

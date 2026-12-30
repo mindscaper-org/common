@@ -90,12 +90,11 @@ test('TTS script preserves multiline narration and refuses other controls', () =
 			artifactSha256s: original.body.artifactSha256s }, recipe: original.body.recipe,
 	};
 	assert.equal(createAssistanceTtsScriptBodyPublicationV1(request).body.text, request.text);
-	assert.throws(() => createAssistanceTtsScriptBodyPublicationV1({
-		...request, text: 'A\tB',
-	}), /bounded plain text/u);
-	assert.throws(() => createAssistanceTtsScriptBodyPublicationV1({
-		...request, text: 'A\rB',
-	}), /bounded plain text/u);
+	for (const input of ['A\tB', 'A\rB'] as const) {
+		assert.throws(() => createAssistanceTtsScriptBodyPublicationV1({
+			...request, text: input,
+		}), /bounded plain text/u);
+	}
 });
 
 test('TTS script references reject malformed source bindings', () => {

@@ -121,8 +121,9 @@ test('conflicting timing across the selection and offsets outside the limit are 
 	const moving = left.map((_, frame) => left[frame - (frame < RATE ? 12 : 30)] ?? 0);
 	assert.notEqual((await analyzePhaseCorrection([left, moving], RATE)).status, 'correctable');
 	const right = delayed(left, 120);
-	assert.deepEqual(await applyPhaseCorrection([left, right], RATE, { maximumShiftMs: 1 }), [left, right]);
-	assert.deepEqual(await applyPhaseCorrection([left, right], RATE, { maximumShiftMs: 0 }), [left, right]);
+	for (const input of [1, 0] as const) {
+		assert.deepEqual(await applyPhaseCorrection([left, right], RATE, { maximumShiftMs: input }), [left, right]);
+	}
 });
 
 test('a stable delay exactly at the maximum correction can be applied in either direction', async () => {

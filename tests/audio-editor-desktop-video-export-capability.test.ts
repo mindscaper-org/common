@@ -21,8 +21,9 @@ const EXPLICIT_CAPABILITIES = Object.freeze({
 test('desktop video export admits only explicit per-format execution capabilities', () => {
 	const capabilities = desktopVideoExportCapabilities(EXPLICIT_CAPABILITIES);
 
-	assert.equal(desktopVideoExportFormatAvailable('mp4', capabilities), true);
-	assert.equal(desktopVideoExportFormatAvailable('webm', capabilities), true);
+	for (const input of ['mp4', 'webm'] as const) {
+		assert.equal(desktopVideoExportFormatAvailable(input, capabilities), true);
+	}
 	assert.equal(desktopVideoExportFormatReason('mp4', capabilities), null);
 	assert.equal(capabilities.formats.mp4.provider, 'operating-system');
 	assert.equal(capabilities.formats.webm.provider, 'external-ffmpeg');
@@ -36,8 +37,9 @@ test('desktop video export fails closed for absent, malformed, and generic FFmpe
 		{ schemaVersion: 2, formats: EXPLICIT_CAPABILITIES.formats },
 	]) {
 		const capabilities = desktopVideoExportCapabilities(value);
-		assert.equal(desktopVideoExportFormatAvailable('mp4', capabilities), false);
-		assert.equal(desktopVideoExportFormatAvailable('webm', capabilities), false);
+		for (const input of ['mp4', 'webm'] as const) {
+			assert.equal(desktopVideoExportFormatAvailable(input, capabilities), false);
+		}
 		const reason = desktopVideoExportFormatReason('mp4', capabilities) ?? '';
 		assert.match(reason, /Edit > Preferences > General/u);
 		assert.match(reason, /execution-verified external FFmpeg/iu);

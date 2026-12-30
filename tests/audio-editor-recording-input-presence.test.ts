@@ -41,8 +41,9 @@ test('absent input-channel delivery recovers within grace and then stops a susta
 	fixture.process(true); fixture.process(false, 4); fixture.process(true);
 	assert.equal(fixture.messages.some(message => message.type === 'input-lost'), false);
 	fixture.process(false, 5);
-	assert.equal(fixture.messages.filter(message => message.type === 'input-lost').length, 1);
-	assert.equal(fixture.messages.filter(message => message.type === 'stopped').length, 1);
+	for (const input of ['input-lost', 'stopped'] as const) {
+		assert.equal(fixture.messages.filter(message => message.type === input).length, 1);
+	}
 	assert.deepEqual(fixture.messages.filter(message => message.type === 'input-status').map(message => message.available), [false, true, false]);
 });
 
@@ -61,10 +62,13 @@ test('terminal native capture flushes the good prefix before the recorder can ap
 
 test('the absence grace starts at scheduled capture and respects an earlier scheduled stop', () => {
 	const waiting = processorFixture(128 * 10);
-	waiting.process(false, 10);
-	assert.equal(waiting.messages.some(message => message.type === 'input-status'), false);
-	waiting.process(false, 4);
-	assert.equal(waiting.messages.some(message => message.type === 'input-lost'), false);
+	for (const [value, input] of [
+		[10, 'input-status'],
+		[4, 'input-lost'],
+	] as const) {
+		waiting.process(false, value);
+		assert.equal(waiting.messages.some(message => message.type === input), false);
+	}
 	waiting.process(false);
 	assert.equal(waiting.messages.filter(message => message.type === 'input-lost').length, 1);
 	const ending = processorFixture(0, 128 * 2); ending.process(false, 10);

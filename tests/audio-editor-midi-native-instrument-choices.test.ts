@@ -14,8 +14,12 @@ test('MIDI instrument selection includes synths and excludes every effect and au
 		{ ...instrument, entryId: 'effect', classification: 'effect', name: 'Reverb' }] };
 	assert.deepEqual(midiNativeInstrumentChoices(registry, track).map(choice => choice.label), ['Surge XT', 'Dexed']);
 	assert.deepEqual(midiNativeInstrumentChoices(registry, { type: 'audio' }), []);
-	assert.equal(hasSelectedMidiInstrumentTrack({ project: { tracks: [track] }, getSnapshot: () => ({ selectedTrackId: 'midi' }) }), true);
-	assert.equal(hasSelectedMidiInstrumentTrack({ project: { tracks: [track] }, getSnapshot: () => ({ selectedTrackId: 'other' }) }), false);
+	for (const [input, expected] of [
+		['midi', true],
+		['other', false],
+	] as const) {
+		assert.equal(hasSelectedMidiInstrumentTrack({ project: { tracks: [track] }, getSnapshot: () => ({ selectedTrackId: input }) }), expected);
+	}
 });
 
 test('disabled, quarantined and incompatible synth installations are absent', () => {

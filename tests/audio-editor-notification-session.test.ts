@@ -61,12 +61,14 @@ test('toast countdown preserves the remaining reading time over repeated pauses 
 	countdown.setPaused(true);
 	context.mock.timers.tick(20_000);
 	assert.equal(expirations, 0);
-	countdown.setPaused(false);
-	context.mock.timers.tick(2_000);
-	countdown.setPaused(true);
-	context.mock.timers.tick(30_000);
-	countdown.setPaused(false);
-	context.mock.timers.tick(3_999);
+	for (const [input, input2] of [
+		[false, 2_000],
+		[true, 30_000],
+		[false, 3_999],
+	] as const) {
+		countdown.setPaused(input);
+		context.mock.timers.tick(input2);
+	}
 	assert.equal(expirations, 0);
 	context.mock.timers.tick(1);
 	assert.equal(expirations, 1);

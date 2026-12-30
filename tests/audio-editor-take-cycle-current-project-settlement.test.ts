@@ -13,8 +13,10 @@ import {
 } from '../src/common/editor/controller/document/internal/project/project-retention-service.ts';
 import { createProjectSaveService } from '../src/common/editor/controller/document/project-save-service.ts';
 import { createTakeCycleAppComposition } from '../src/common/editor/controller/recording/internal/take-cycle/take-cycle-app-composition.ts';
-import type { TakeCyclePublicationSession } from '../src/common/editor/controller/recording/internal/take-cycle/take-cycle-current-project-publication-service.ts';
-import type { TakeCyclePublicationHistory } from '../src/common/editor/controller/recording/internal/take-cycle/take-cycle-current-project-publication-service.ts';
+import type {
+	TakeCyclePublicationSession,
+	TakeCyclePublicationHistory,
+} from '../src/common/editor/controller/recording/internal/take-cycle/take-cycle-current-project-publication-service.ts';
 import { createTakeCycleRecordingAppSession } from '../src/common/editor/controller/recording/internal/take-cycle/take-cycle-recording-app-session.ts';
 import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import type {

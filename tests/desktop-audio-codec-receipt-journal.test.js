@@ -24,9 +24,9 @@ function observation(requestId) {
 
 test('desktop audio receipt journal retains only the newest bounded observations', () => {
 	const journal = createDesktopAudioCodecReceiptJournal({ maximumEntries: 2 });
-	journal.record(observation('request-a'));
-	journal.record(observation('request-b'));
-	journal.record(observation('request-c'));
+	for (const input of ['request-a', 'request-b', 'request-c']) {
+		journal.record(observation(input));
+	}
 
 	const snapshot = journal.snapshot();
 	assert.deepEqual(snapshot.map(({ requestId }) => requestId), ['request-b', 'request-c']);

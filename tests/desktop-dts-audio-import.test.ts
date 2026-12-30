@@ -51,8 +51,9 @@ test('Coherent Acoustics framing chooses the demuxer regardless of the filename'
 	assert.equal(identifyDesktopAudioInput(new File([HEADER], 'surround.dts'), HEADER, undefined), 'dtshd');
 	assert.equal(identifyDesktopAudioInput(HEADER, HEADER, undefined), 'dtshd');
 	const junk = Uint8Array.of(0);
-	assert.throws(() => identifyDesktopAudioInput(new File([junk], 'surround.dts'), junk, undefined), /cannot determine/);
-	assert.throws(() => identifyDesktopAudioInput(new File([junk], 'reel.aud'), junk, undefined), /cannot determine/);
+	for (const input of ['surround.dts', 'reel.aud'] as const) {
+		assert.throws(() => identifyDesktopAudioInput(new File([junk], input), junk, undefined), /cannot determine/);
+	}
 });
 
 test('Coherent Acoustics is import-only and uses fixed input arguments with extension decode enabled', () => {

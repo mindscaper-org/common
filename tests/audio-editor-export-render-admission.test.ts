@@ -139,16 +139,16 @@ test('export strategy admission models mix and per-track stem graph latency', ()
 		planExportOfflineRenderStrategyAdmission(base).graphLatencyFrames,
 		1_536,
 	);
-	assert.equal(planExportOfflineRenderStrategyAdmission({
-		...base,
-		trackId: 'short',
-		includeMaster: false,
-	}).graphLatencyFrames, 144);
-	assert.equal(planExportOfflineRenderStrategyAdmission({
-		...base,
-		trackId: 'long',
-		includeMaster: false,
-	}).graphLatencyFrames, 576);
+	for (const [input, expected] of [
+		['short', 144],
+		['long', 576],
+	] as const) {
+		assert.equal(planExportOfflineRenderStrategyAdmission({
+			...base,
+			trackId: input,
+			includeMaster: false,
+		}).graphLatencyFrames, expected);
+	}
 });
 
 test('export strategy admission uses render-rate frames before encode-rate resampling', () => {

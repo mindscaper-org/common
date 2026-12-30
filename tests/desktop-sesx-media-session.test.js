@@ -122,8 +122,9 @@ test('SESX path and owner checks reject absolute, traversal, symlink, and cross-
 	await assert.rejects(() => store.resolve({ sessionReadId: SESSION_ID, relativePath: 'take.wav', owner: {} }), /session/i);
 	await writeFile(join(temporary, 'secret.wav'), 'secret');
 	await symlink(join(temporary, 'secret.wav'), join(sessionFolder, 'secret.wav'));
-	assert.deepEqual(await store.resolve({ sessionReadId: SESSION_ID, relativePath: 'secret.wav', owner }), { status: 'missing' });
-	assert.deepEqual(await store.resolve({ sessionReadId: SESSION_ID, relativePath: 'missing.wav', owner }), { status: 'missing' });
+	for (const input of ['secret.wav', 'missing.wav']) {
+		assert.deepEqual(await store.resolve({ sessionReadId: SESSION_ID, relativePath: input, owner }), { status: 'missing' });
+	}
 });
 
 test('SESX selected-folder scan has a bounded entry budget and owner revocation', async (context) => {

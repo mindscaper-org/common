@@ -76,9 +76,13 @@ async function stagedBuildTree(context) {
 
 test('the packaging context names the target electron-builder is packing', () => {
 	assert.equal(nativeAddonPayloadTargetForPackagingContext({ electronPlatformName: 'linux', arch: X64 }), 'linux-x64');
-	assert.equal(nativeAddonPayloadTargetForPackagingContext({ electronPlatformName: 'linux', arch: ARM64 }), 'linux-arm64');
-	assert.equal(nativeAddonPayloadTargetForPackagingContext({ electronPlatformName: 'darwin', arch: ARM64 }), 'mac-arm64');
-	assert.equal(nativeAddonPayloadTargetForPackagingContext({ electronPlatformName: 'mas', arch: ARM64 }), 'mac-arm64');
+	for (const [input, expected] of [
+		['linux', 'linux-arm64'],
+		['darwin', 'mac-arm64'],
+		['mas', 'mac-arm64'],
+	]) {
+		assert.equal(nativeAddonPayloadTargetForPackagingContext({ electronPlatformName: input, arch: ARM64 }), expected);
+	}
 	assert.equal(nativeAddonPayloadTargetForPackagingContext({ electronPlatformName: 'win32', arch: 'arm64' }), 'win-arm64');
 	assert.throws(
 		() => nativeAddonPayloadTargetForPackagingContext({ electronPlatformName: 'linux', arch: 0 }),

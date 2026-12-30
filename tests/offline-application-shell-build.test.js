@@ -137,12 +137,16 @@ test('offline shell generation inventories exact route URLs and emits installabl
 		'/embed/en/',
 		'/en/',
 	]);
-	assert.equal(urls.includes('/_headers'), false);
-	assert.equal(urls.includes('/assets/application-abc.js.map'), false);
-	assert.equal(urls.includes('/offline-shell.json'), false);
-	assert.equal(urls.includes('/service-worker.js'), false);
-	assert.equal(urls.includes('/framescaper/service-worker.js'), false);
-	assert.equal(urls.includes('/.offline-build-manifest.json'), false);
+	for (const input of [
+		'/_headers',
+		'/assets/application-abc.js.map',
+		'/offline-shell.json',
+		'/service-worker.js',
+		'/framescaper/service-worker.js',
+		'/.offline-build-manifest.json',
+	]) {
+		assert.equal(urls.includes(input), false);
+	}
 	assert.equal(urls.includes(`/${STARTUP_GRAPH_REPORT_FILE}`), false);
 	assert.equal(await readFile(join(outputRoot, '.offline-build-manifest.json'), 'utf8').catch(() => null), null);
 
@@ -152,9 +156,13 @@ test('offline shell generation inventories exact route URLs and emits installabl
 		soundWorker.installUrls.filter((url) => url.endsWith('.js')),
 		['/assets/application-abc.js', '/assets/shared.js', '/assets/soundscaper-core.js'],
 	);
-	assert.equal(soundWorker.installUrls.includes('/logo/framescaper.svg'), true);
-	assert.equal(soundWorker.installUrls.includes('/logo/motionscaper.svg'), true);
-	assert.equal(soundWorker.installUrls.includes('/assets/optional-dialog.js'), false);
+	for (const [input, expected] of [
+		['/logo/framescaper.svg', true],
+		['/logo/motionscaper.svg', true],
+		['/assets/optional-dialog.js', false],
+	]) {
+		assert.equal(soundWorker.installUrls.includes(input), expected);
+	}
 	for (const optionalAsset of [
 		'/assets/core-font.woff2',
 		'/assets/output-worklet.js',
@@ -198,8 +206,9 @@ test('offline shell generation inventories exact route URLs and emits installabl
 		assert.equal(appleIcon.subarray(1, 4).toString(), 'PNG');
 	}
 	assert.match(await readFile(join(outputRoot, 'service-worker.js'), 'utf8'), new RegExp(soundWorker.releaseId, 'u'));
-	assert.equal(await readFile(join(outputRoot, 'framescaper/service-worker.js'), 'utf8').catch(() => null), null);
-	assert.equal(await readFile(join(outputRoot, 'manifest-framescaper.webmanifest'), 'utf8').catch(() => null), null);
+	for (const input of ['framescaper/service-worker.js', 'manifest-framescaper.webmanifest']) {
+		assert.equal(await readFile(join(outputRoot, input), 'utf8').catch(() => null), null);
+	}
 	assert.equal(await readFile(join(outputRoot, 'logo/framescaper.svg'), 'utf8'), '<svg viewBox="0 0 1 1" />');
 
 	const second = await generateOfflineApplicationShell({ outputRoot, repositoryRoot: resolve('.') });
@@ -227,8 +236,9 @@ test('a Framescaper build installs one root-scoped worker and manifest for its o
 	);
 	assert.equal(worker.installUrls.includes('/assets/soundscaper-core.js'), false);
 	assert.equal(worker.installUrls.includes('/manifest-framescaper.webmanifest'), true);
-	assert.equal(await readFile(join(outputRoot, 'framescaper/service-worker.js'), 'utf8').catch(() => null), null);
-	assert.equal(await readFile(join(outputRoot, 'manifest-soundscaper.webmanifest'), 'utf8').catch(() => null), null);
+	for (const input of ['framescaper/service-worker.js', 'manifest-soundscaper.webmanifest']) {
+		assert.equal(await readFile(join(outputRoot, input), 'utf8').catch(() => null), null);
+	}
 	assert.match(await readFile(join(outputRoot, 'service-worker.js'), 'utf8'), new RegExp(worker.releaseId, 'u'));
 
 	const manifest = JSON.parse(await readFile(join(outputRoot, 'manifest-framescaper.webmanifest'), 'utf8'));
@@ -461,8 +471,9 @@ test('a single-product build retains peer navigation marks while dropping peer i
 	for (const name of stale) {
 		assert.equal(await readFile(join(outputRoot, `offline-icons/${name}.png`)).catch(() => null), null, name);
 	}
-	assert.equal(await readFile(join(outputRoot, 'logo/framescaper.svg'), 'utf8'), '<svg viewBox="0 0 1 1" />');
-	assert.equal(await readFile(join(outputRoot, 'logo/motionscaper.svg'), 'utf8'), '<svg viewBox="0 0 1 1" />');
+	for (const input of ['logo/framescaper.svg', 'logo/motionscaper.svg']) {
+		assert.equal(await readFile(join(outputRoot, input), 'utf8'), '<svg viewBox="0 0 1 1" />');
+	}
 
 	const routing = webBuildRouting({ SCAPE_PRODUCT: 'soundscaper' });
 	const assetPath = '/assets/site-entry-AbCd1234.js';

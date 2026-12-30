@@ -146,8 +146,9 @@ test('Alt plus a localized mnemonic opens its menu and suppresses the Alt releas
 test('an intervening modifier or other key cancels Alt until release', () => {
 	const { controller, focused } = fixture();
 	controller.onKeyDown(keyEvent('Alt', { altKey: true }).event);
-	controller.onKeyDown(keyEvent('Shift', { altKey: true, shiftKey: true }).event);
-	controller.onKeyDown(keyEvent('ArrowLeft', { altKey: true, shiftKey: true }).event);
+	for (const input of ['Shift', 'ArrowLeft'] as const) {
+		controller.onKeyDown(keyEvent(input, { altKey: true, shiftKey: true }).event);
+	}
 	controller.onKeyUp(keyEvent('Alt').event);
 	assert.deepEqual(focused, []);
 

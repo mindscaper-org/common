@@ -97,8 +97,12 @@ test('confirmed start can miss more than once and still retain the original reco
 	const harness = controllerHarness();
 	const controller = await harness.create();
 	const confirmation = controller.startConfirmed({ startFrame: 1_000, stopFrame: 2_000, retryLeadFrames: 128 });
-	harness.receive({ type: 'start-missed', requestId: harness.sent[0].requestId, firstAvailableFrame: 1_100 });
-	harness.receive({ type: 'start-missed', requestId: harness.sent[1].requestId, firstAvailableFrame: 1_300 });
+	for (const [input, input2] of [
+		[0, 1_100],
+		[1, 1_300],
+	]) {
+		harness.receive({ type: 'start-missed', requestId: harness.sent[input].requestId, firstAvailableFrame: input2 });
+	}
 	assert.deepEqual(harness.sent.slice(1).map(({ startFrame, stopFrame }) => [startFrame, stopFrame]), [
 		[1_228, 2_228], [1_556, 2_556],
 	]);

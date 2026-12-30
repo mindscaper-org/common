@@ -23,9 +23,9 @@ test('every recorded violation names its rule, its count, and why it is still op
 	const seen = new Set();
 	for (const row of baseline.known) {
 		assert.deepEqual(Object.keys(row).sort(), ['conditionId', 'nodes', 'reason', 'routeId', 'ruleId']);
-		assert.match(row.routeId, /^[a-z][a-z0-9-]*$/u);
-		assert.match(row.conditionId, /^[a-z][a-z0-9-]*$/u);
-		assert.match(row.ruleId, /^[a-z][a-z0-9-]*$/u);
+		for (const property of ['routeId', 'conditionId', 'ruleId']) {
+			assert.match(row[property], /^[a-z][a-z0-9-]*$/u);
+		}
 		assert.ok(Number.isSafeInteger(row.nodes) && row.nodes > 0, `${row.ruleId} must count its nodes`);
 		assert.ok(row.reason.trim().length >= 60,
 			`${row.routeId}/${row.conditionId}/${row.ruleId} needs a reason a reader can act on`);

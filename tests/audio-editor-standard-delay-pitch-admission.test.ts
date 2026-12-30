@@ -8,8 +8,12 @@ import { assertStandardDelayPitchNativeCapacity, reserveStandardDelayPitchNative
 test('native pitch admission rejects high-rate multichannel sessions before StaffPad allocation', () => {
 	assert.throws(() => assertStandardDelayPitchNativeCapacity(192000, 32, 3), /native.*memory limit.*echoes/);
 	assert.throws(() => assertStandardDelayPitchNativeCapacity(192000, 32, 4), /native.*memory/);
-	assert.equal(assertStandardDelayPitchNativeCapacity(192000, 32, 1), standardDelayPitchNativeBytes(192000, 32, 1));
-	assert.equal(assertStandardDelayPitchNativeCapacity(48000, 32, 4), standardDelayPitchNativeBytes(48000, 32, 4));
+	for (const [input, input2] of [
+		[192000, 1],
+		[48000, 4],
+	] as const) {
+		assert.equal(assertStandardDelayPitchNativeCapacity(input, 32, input2), standardDelayPitchNativeBytes(input, 32, input2));
+	}
 });
 
 test('native pitch estimates follow FFT scaling, paired sessions and a smaller final mono group', () => {

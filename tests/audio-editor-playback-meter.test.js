@@ -32,15 +32,23 @@ test('EBU +9/+18 rulers preserve the -23 LUFS target in absolute and relative un
 });
 
 test('playback meter scales match Audacity logarithmic, IEC dB, and amplitude models', () => {
-	assert.equal(playbackMeterPercent(-60, 'db-log', 60), 0);
-	assert.equal(playbackMeterPercent(-30, 'db-log', 60), 50);
-	assert.equal(playbackMeterPercent(-30, 'db-log', 120), 75);
-	assert.equal(playbackMeterPercent(0, 'db-log', 60), 100);
+	for (const [input, input2, expected] of [
+		[-60, 60, 0],
+		[-30, 60, 50],
+		[-30, 120, 75],
+		[0, 60, 100],
+	]) {
+		assert.equal(playbackMeterPercent(input, 'db-log', input2), expected);
+	}
 
-	assert.equal(playbackMeterPercent(-20, 'db-linear', 60), 50);
-	assert.equal(playbackMeterPercent(-30, 'db-linear', 60), 30);
-	assert.equal(playbackMeterPercent(-40, 'db-linear', 60), 15);
-	assert.equal(playbackMeterPercent(-50, 'db-linear', 60), 7.5);
+	for (const [input, expected] of [
+		[-20, 50],
+		[-30, 30],
+		[-40, 15],
+		[-50, 7.5],
+	]) {
+		assert.equal(playbackMeterPercent(input, 'db-linear', 60), expected);
+	}
 
 	assert.equal(playbackMeterPercent(-60, 'amplitude', 60), 0);
 	assert.ok(Math.abs(playbackMeterPercent(-6.020599913, 'amplitude', 60) - 50) < 0.000001);

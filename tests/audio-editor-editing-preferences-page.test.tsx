@@ -162,10 +162,14 @@ test('every editing control persists through the preferences action', async () =
 	try {
 		await clickCheckbox(mounted.dom.container, 'Apply effects to all audio when no selection is made');
 		await clickCheckbox(mounted.dom.container, 'Apply 2 ms fades to new clips');
-		await chooseRadio(mounted.dom.container, 'audio-editor-delete-behavior', 'leave-gap');
-		await chooseRadio(mounted.dom.container, 'audio-editor-close-gap-behavior', 'clip');
-		await chooseRadio(mounted.dom.container, 'audio-editor-paste-behavior', 'overlap');
-		await chooseRadio(mounted.dom.container, 'audio-editor-paste-insert-behavior', 'track');
+		for (const [value, value2] of [
+			['audio-editor-delete-behavior', 'leave-gap'],
+			['audio-editor-close-gap-behavior', 'clip'],
+			['audio-editor-paste-behavior', 'overlap'],
+			['audio-editor-paste-insert-behavior', 'track'],
+		] as const) {
+			await chooseRadio(mounted.dom.container, value, value2);
+		}
 		await clickCheckbox(mounted.dom.container, 'Always paste audio as a new clip');
 		await chooseRadio(mounted.dom.container, 'audio-editor-asymmetric-stereo-heights', 'always');
 		await clickCheckbox(mounted.dom.container, 'Classic');

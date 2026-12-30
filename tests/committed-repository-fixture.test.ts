@@ -31,11 +31,15 @@ test('repository fixture copies isolate tracked bytes, Git objects, index and re
 	assert.equal(repository.copyTo(second), revision);
 	const blob = git(first, 'rev-parse', 'HEAD:src/entry.js');
 
-	writeFileSync(join(first, 'src/entry.js'), 'tampered source');
-	writeFileSync(join(first, 'config/policy.json'), 'tampered policy');
-	writeFileSync(join(first, '.git/index'), 'tampered index');
-	writeFileSync(join(first, '.git/HEAD'), 'ref: refs/heads/missing\n');
-	writeFileSync(join(first, '.git/config'), 'tampered configuration');
+	for (const [input, value] of [
+		['src/entry.js', 'tampered source'],
+		['config/policy.json', 'tampered policy'],
+		['.git/index', 'tampered index'],
+		['.git/HEAD', 'ref: refs/heads/missing\n'],
+		['.git/config', 'tampered configuration'],
+	] as const) {
+		writeFileSync(join(first, input), value);
+	}
 	const objectPath = join(first, '.git/objects', blob.slice(0, 2), blob.slice(2));
 	chmodSync(objectPath, 0o644);
 	writeFileSync(objectPath, 'tampered object');

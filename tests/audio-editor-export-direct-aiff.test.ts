@@ -329,8 +329,12 @@ test('AIFF-C aliases carry exact headers and sample bytes in buffered and stream
 		stream.finalize();
 		assert.deepEqual(Buffer.concat(chunks), Buffer.from(result));
 	}
-	assert.throws(() => inspectAiffLayout({ sampleFormat: 'int16', aifcCompression: '42n1' }), /compression.*sample format/iu);
-	assert.throws(() => inspectAiffLayout({ sampleFormat: 'int32', aifcCompression: 'FL32' }), /compression.*sample format/iu);
+	for (const [input, input2] of [
+		['int16', '42n1'],
+		['int32', 'FL32'],
+	] as const) {
+		assert.throws(() => inspectAiffLayout({ sampleFormat: input, aifcCompression: input2 }), /compression.*sample format/iu);
+	}
 });
 
 test('exact realtime AIFF-C passes its original variant and size into the stream encoder', async () => {

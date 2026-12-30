@@ -78,11 +78,15 @@ test('the direct stem-archive fixture records native ZIP32/7z and compressed ZIP
 		'archive-protocol-markers-not-native-container-conformance',
 	);
 	assert.deepEqual(fixture.specification.admissionFixtureEntryBytes, [60, 60]);
-	assert.equal(fixture.specification.admissionFixtureArchiveBytes, 380);
-	assert.equal(fixture.specification.admissionFixtureLargestSequentialIntermediateBytes, 60);
-	assert.equal(fixture.specification.serviceDirectPreflightBytes, 4);
-	assert.equal(fixture.specification.serviceBlobFallbackPreflightBytes, 272);
-	assert.equal(fixture.specification.nativeDirectRouteBlobConstructions, 0);
+	for (const [property, expected] of [
+		['admissionFixtureArchiveBytes', 380],
+		['admissionFixtureLargestSequentialIntermediateBytes', 60],
+		['serviceDirectPreflightBytes', 4],
+		['serviceBlobFallbackPreflightBytes', 272],
+		['nativeDirectRouteBlobConstructions', 0],
+	]) {
+		assert.equal(fixture.specification[property], expected);
+	}
 	assert.equal(fixture.specification.directRouteBlobConstructions, undefined);
 	assert.equal(fixture.specification.directRouteLegacyArchiveCalls, 0);
 	assert.equal(fixture.specification.directRouteDownloadCalls, 0);
@@ -106,12 +110,16 @@ test('the direct stem-archive fixture records native ZIP32/7z and compressed ZIP
 	assert.equal(fixture.specification.sequentialArchiveBytes, 468);
 	assert.equal(fixture.specification.sourceSliceFixtureBytes, 262_144);
 	assert.equal(fixture.specification.inputSliceBytes, 65_536);
-	assert.equal(fixture.specification.destinationSelectedBeforeRender, true);
-	assert.equal(fixture.specification.serialSinkBackpressureVerified, true);
-	assert.equal(fixture.specification.closeBeforeCommitVerified, true);
-	assert.equal(fixture.specification.failureAndCancellationUnpublished, true);
-	assert.equal(fixture.specification.positiveFormatAdmissionVerified, true);
-	assert.equal(fixture.specification.browserBlobFallbackRetained, true);
+	for (const property of [
+		'destinationSelectedBeforeRender',
+		'serialSinkBackpressureVerified',
+		'closeBeforeCommitVerified',
+		'failureAndCancellationUnpublished',
+		'positiveFormatAdmissionVerified',
+		'browserBlobFallbackRetained',
+	]) {
+		assert.equal(fixture.specification[property], true);
+	}
 	assert.equal(fixture.specification.compressedRenderStrategy, undefined);
 	assert.equal(fixture.specification.compressedPreparedDestinationMode, 'maximum-size-stream');
 	assert.equal(fixture.specification.compressedMinimumEntryMaximumBytes, 1_048_576);
@@ -135,35 +143,52 @@ test('the direct stem-archive fixture records native ZIP32/7z and compressed ZIP
 	assert.equal(fixture.specification.compressedEntryMaximumIsRefusalBoundary, true);
 	assert.equal(Object.hasOwn(fixture.specification, 'compressedCodecExpansionBoundQualified'), false);
 	assert.equal(fixture.specification.compressedRawPerRenderPreflightVerified, undefined);
-	assert.equal(fixture.specification.compressedStrategyBoundPreflightVerified, true);
-	assert.equal(fixture.specification.compressedActualZip32LayoutRecomputed, true);
-	assert.equal(fixture.specification.compressedActualByteCountsAgree, true);
+	for (const property of [
+		'compressedStrategyBoundPreflightVerified',
+		'compressedActualZip32LayoutRecomputed',
+		'compressedActualByteCountsAgree',
+	]) {
+		assert.equal(fixture.specification[property], true);
+	}
 	assert.equal(fixture.specification.compressedMaximumOwnedEncodedStems, 1);
-	assert.equal(fixture.specification.compressedCompleteStagedWavRetained, true);
-	assert.equal(fixture.specification.compressedCompleteWorkerMemfsOutputRetained, true);
-	assert.equal(fixture.specification.compressedWholeEncodedStemResultRetained, true);
+	for (const property of [
+		'compressedCompleteStagedWavRetained',
+		'compressedCompleteWorkerMemfsOutputRetained',
+		'compressedWholeEncodedStemResultRetained',
+	]) {
+		assert.equal(fixture.specification[property], true);
+	}
 	assert.equal(fixture.specification.directRouteFinalZipBlobConstructions, 0);
 	assert.equal(fixture.specification.partialPublishedOutputs, 0);
-	assert.equal(fixture.specification.offlineCompressedStemDirectRouteVerified, true);
-	assert.equal(fixture.specification.offlineCompressedCentralAdmissionVerified, true);
-	assert.equal(fixture.specification.offlineCompressedInputWidthStagingVerified, true);
-	assert.equal(fixture.specification.offlineCompressedRealtimeRetryWidthBoundVerified, true);
-	assert.equal(fixture.specification.offlineCompressedCurrentStemRealtimeRetryVerified, true);
-	assert.equal(fixture.specification.offlineCompressedRetryCurrentnessRefusalVerified, true);
-	assert.equal(fixture.specification.offlineCompressedFfmpegMappingOwnershipVerified, true);
-	assert.equal(fixture.specification.customFfmpegStemDirectRouteVerified, false);
-	assert.equal(fixture.specification.nativeSevenZDirectRouteVerified, true);
-	assert.equal(fixture.specification.compressedSevenZDirectRouteVerified, false);
+	for (const [property, expected] of [
+		['offlineCompressedStemDirectRouteVerified', true],
+		['offlineCompressedCentralAdmissionVerified', true],
+		['offlineCompressedInputWidthStagingVerified', true],
+		['offlineCompressedRealtimeRetryWidthBoundVerified', true],
+		['offlineCompressedCurrentStemRealtimeRetryVerified', true],
+		['offlineCompressedRetryCurrentnessRefusalVerified', true],
+		['offlineCompressedFfmpegMappingOwnershipVerified', true],
+		['customFfmpegStemDirectRouteVerified', false],
+		['nativeSevenZDirectRouteVerified', true],
+		['compressedSevenZDirectRouteVerified', false],
+	]) {
+		assert.equal(fixture.specification[property], expected);
+	}
 	assert.equal(fixture.specification.sevenZDirectRouteVerified, undefined);
-	assert.equal(Object.hasOwn(fixture.specification, 'actualFfmpegCodecExecutionQualified'), false);
-	assert.equal(Object.hasOwn(fixture.specification, 'codecConformanceQualified'), false);
+	for (const input of ['actualFfmpegCodecExecutionQualified', 'codecConformanceQualified']) {
+		assert.equal(Object.hasOwn(fixture.specification, input), false);
+	}
 	assert.deepEqual(fixture.specification.compressedFixtureEntryNames, [
 		'01-Voice.mp3', '02-Music.mp3',
 	]);
-	assert.equal(fixture.specification.compressedFixtureRawPreflightBytes, 8);
-	assert.equal(fixture.specification.compressedFixtureAggregateLegacyClaimBytes, 16);
-	assert.equal(fixture.specification.compressedFixtureEntryMaximumBytes, 1_048_576);
-	assert.equal(fixture.specification.compressedFixtureMaximumZip32Bytes, 2_097_406);
+	for (const [property, expected] of [
+		['compressedFixtureRawPreflightBytes', 8],
+		['compressedFixtureAggregateLegacyClaimBytes', 16],
+		['compressedFixtureEntryMaximumBytes', 1_048_576],
+		['compressedFixtureMaximumZip32Bytes', 2_097_406],
+	]) {
+		assert.equal(fixture.specification[property], expected);
+	}
 	assert.deepEqual(fixture.specification.compressedFixtureActualEntryBytes, [3, 5]);
 	assert.equal(fixture.specification.compressedFixtureActualZip32Bytes, 262);
 	assert.doesNotMatch(JSON.stringify(fixture.specification), /qualified/iu);

@@ -56,10 +56,10 @@ for (const followsLoop of [false, true]) {
 test('ordinary loop toggle preserves its disabled range for later reuse', async () => {
 	const fixture = createTransportFixture();
 	fixture.setProject({ ...fixture.project(), loop: { enabled: true, startFrame: 100, endFrame: 400 } });
-	await fixture.service.handleTransport('loop');
-	assert.deepEqual(fixture.project().loop, { enabled: false, startFrame: 100, endFrame: 400 });
-	await fixture.service.handleTransport('loop');
-	assert.deepEqual(fixture.project().loop, { enabled: true, startFrame: 100, endFrame: 400 });
+	for (const expected of [false, true] as const) {
+		await fixture.service.handleTransport('loop');
+		assert.deepEqual(fixture.project().loop, { enabled: expected, startFrame: 100, endFrame: 400 });
+	}
 });
 
 function productionMenus(controller: Awaited<ReturnType<typeof controllerSession>>['controller'], fixture: ReturnType<typeof mountControllerDataDom>, parity: ReturnType<typeof createAudacityActionRuntime>) {

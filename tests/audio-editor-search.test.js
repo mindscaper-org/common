@@ -147,9 +147,9 @@ test('media entries preserve timeline clips and group paired Project Bin records
 	assert.deepEqual(entries.map(({ sourceOrder }) => sourceOrder), [10, 11, 12, 13]);
 
 	const timeline = entries[0];
-	assert.ok(timeline.terms.includes('Café ambience.wav'));
-	assert.ok(timeline.terms.includes('Atmosphère'));
-	assert.ok(timeline.terms.includes('audio'));
+	for (const input of ['Café ambience.wav', 'Atmosphère', 'audio']) {
+		assert.ok(timeline.terms.includes(input));
+	}
 	assert.deepEqual(timeline.target, {
 		clipId: 'shared-clip',
 		trackId: 'track-atmosphere',
@@ -158,11 +158,9 @@ test('media entries preserve timeline clips and group paired Project Bin records
 
 	const pairedBin = entries[2];
 	assert.equal(pairedBin.label, 'Interview take');
-	assert.ok(pairedBin.terms.includes('Interview audio'));
-	assert.ok(pairedBin.terms.includes('Interview.mov'));
-	assert.ok(pairedBin.terms.includes('Interview audio.wav'));
-	assert.ok(pairedBin.terms.includes('audio'));
-	assert.ok(pairedBin.terms.includes('video'));
+	for (const input of ['Interview audio', 'Interview.mov', 'Interview audio.wav', 'audio', 'video']) {
+		assert.ok(pairedBin.terms.includes(input));
+	}
 	assert.deepEqual(pairedBin.target, {
 		binItemId: 'bin-camera',
 		clipId: 'bin-camera-video',
@@ -200,9 +198,9 @@ test('weighted ranking handles natural-language aliases, localized labels, and f
 	const naturalLanguage = searchAudioEditorEntries(entries, 'I want to make this louder');
 	assert.equal(naturalLanguage[0].commandId, 'audacity-amplify');
 	assert.equal(naturalLanguage[0].disabled, true);
-	assert.equal(searchAudioEditorEntries(entries, 'lautstarke erhohen')[0].commandId, 'audacity-amplify');
-	assert.equal(searchAudioEditorEntries(entries, 'verstarken')[0].commandId, 'audacity-amplify');
-	assert.equal(searchAudioEditorEntries(entries, 'amplfy')[0].commandId, 'audacity-amplify');
+	for (const input of ['lautstarke erhohen', 'verstarken', 'amplfy']) {
+		assert.equal(searchAudioEditorEntries(entries, input)[0].commandId, 'audacity-amplify');
+	}
 });
 
 test('search ranking is stable, token aware, and hard-limited to fifty results', () => {

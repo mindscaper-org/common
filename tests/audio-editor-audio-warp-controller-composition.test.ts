@@ -19,7 +19,7 @@ import {
 	createAudioSource,
 	createAudioTrack,
 } from '../src/common/editor/project-media-factory.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { deferred as createTestDeferred, deferredSignal as deferred } from './helpers/async-test-control.ts';
 
 const NOW = '2026-08-12T18:00:00.000Z';
 const SOURCE_SHA256 = 'ab'.repeat(32);
@@ -27,11 +27,6 @@ const TEMPO_MAP = {
 	mode: 'musical' as const,
 	events: [{ id: 'tempo', beat: { num: 0, den: 1 }, bpm: { num: 120, den: 1 } }],
 };
-
-function deferred() {
-	const { promise, resolve } = createTestDeferred<void>();
-	return { promise, resolve };
-}
 
 test('selected digestless audio analyzes through the composed PCM and worker seams', async () => {
 	const fixture = compositionFixture();

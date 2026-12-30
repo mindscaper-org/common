@@ -56,9 +56,13 @@ test('static protocol resolution rejects traversal and escaping symlinks', async
 
 	const resolved = await resolveStaticFile(root, 'embed/en/');
 	assert.equal(resolved.size, 13);
-	await assert.rejects(() => resolveStaticFile(root, '../secret.txt'), (error) => error instanceof ProtocolError && error.status === 400);
-	await assert.rejects(() => resolveStaticFile(root, '%2e%2e/secret.txt'), (error) => error instanceof ProtocolError && error.status === 400);
-	await assert.rejects(() => resolveStaticFile(root, 'leak.txt'), (error) => error instanceof ProtocolError && error.status === 403);
+	for (const [input, expected] of [
+		['../secret.txt', 400],
+		['%2e%2e/secret.txt', 400],
+		['leak.txt', 403],
+	]) {
+		await assert.rejects(() => resolveStaticFile(root, input), (error) => error instanceof ProtocolError && error.status === expected);
+	}
 });
 
 test('protocol handler serves HTML with hashed inline scripts and blocks other methods', async (context) => {
@@ -122,8 +126,9 @@ test('CSP hashes exact inline script bodies and byte ranges are bounded', () => 
 	assert.doesNotMatch(framescaperCsp, /soundscaper\.org/u);
 	assert.deepEqual(parseSingleRange('bytes=2-5', 10), { start: 2, end: 5, length: 4 });
 	assert.deepEqual(parseSingleRange('bytes=-3', 10), { start: 7, end: 9, length: 3 });
-	assert.throws(() => parseSingleRange('bytes=20-30', 10), (error) => error.status === 416);
-	assert.throws(() => parseSingleRange('bytes=1-2,4-5', 10), (error) => error.status === 416);
+	for (const input of ['bytes=20-30', 'bytes=1-2,4-5']) {
+		assert.throws(() => parseSingleRange(input, 10), (error) => error.status === 416);
+	}
 });
 
 test('capability protocol abort destroys the active read stream and detaches its listener', async () => {

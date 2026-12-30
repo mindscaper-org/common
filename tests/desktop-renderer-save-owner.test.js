@@ -69,7 +69,7 @@ function assertOpaqueMainToken(owner, rendererIdentity) {
 		(isObjectValue(owner)) || typeof owner === 'symbol',
 		'the owner is an opaque main-process identity token',
 	);
-	assert.notEqual(owner, rendererIdentity.webContents);
-	assert.notEqual(owner, rendererIdentity.processId);
-	assert.notEqual(owner, rendererIdentity.frameId);
+	for (const expected of ['webContents', 'processId', 'frameId']) {
+		assert.notEqual(owner, rendererIdentity[expected]);
+	}
 }

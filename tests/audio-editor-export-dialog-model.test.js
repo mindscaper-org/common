@@ -269,9 +269,13 @@ test('the broadcast frame rates the dialog offers are delivered exactly', () => 
 	// 29.97 names 30000/1001. Passing the truncated decimal through gave 2997/100
 	// instead — a rate no broadcast delivery uses, in the milestone whose encode
 	// tier exists to keep the exact rational.
-	assert.deepEqual(rate('29.97'), { num: 30_000, den: 1_001 });
-	assert.deepEqual(rate('23.976'), { num: 24_000, den: 1_001 });
-	assert.deepEqual(rate('59.94'), { num: 60_000, den: 1_001 });
+	for (const [input, expected] of [
+		['29.97', 30_000],
+		['23.976', 24_000],
+		['59.94', 60_000],
+	]) {
+		assert.deepEqual(rate(input), { num: expected, den: 1_001 });
+	}
 	// A whole rate is still the whole number it says, and an unlisted one is
 	// still whatever the operator typed.
 	assert.equal(rate('25'), 25);

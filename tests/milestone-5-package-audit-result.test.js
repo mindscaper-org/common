@@ -21,9 +21,9 @@ test('non-audit metadata cannot change the Milestone 5 package-audit checks', ()
 	const second = assessMilestone5PackageAuditResult(reviewed);
 	assert.equal(first.passed, true);
 	assert.equal(first.status, 'passed');
-	assert.equal(Object.hasOwn(first, 'evidenceAuthenticated'), false);
-	assert.equal(Object.hasOwn(first, 'evidenceSha256'), false);
-	assert.equal(Object.hasOwn(first, 'evidence'), false);
+	for (const input of ['evidenceAuthenticated', 'evidenceSha256', 'evidence']) {
+		assert.equal(Object.hasOwn(first, input), false);
+	}
 	assert.deepEqual(second, first);
 });
 

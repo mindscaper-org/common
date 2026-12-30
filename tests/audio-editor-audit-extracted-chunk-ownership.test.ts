@@ -4,17 +4,15 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { chunkGroupForModulePath } from '../scripts/lib/build-chunk-groups.mjs';
 
-test('the extracted centroid stream retains its optional frequency analysis owner', () => {
-	assert.equal(chunkGroupForModulePath('src/common/editor/frequency-waveform-centroid-stream.ts'), 'editor-frequency-waveform');
-});
-
-test('shared component copy context retains the design-system foundation owner', () => {
-	assert.equal(chunkGroupForModulePath('vendor/audacity-design-system/components/src/component-copy.ts'), 'vendor-design-system');
-});
-
-test('project filename identity retains the shared product profile owner', () => {
-	assert.equal(chunkGroupForModulePath('src/common/project-file-extensions.ts'), 'product-profiles');
-});
+for (const [name, input, expected] of [
+	['the extracted centroid stream retains its optional frequency analysis owner', 'src/common/editor/frequency-waveform-centroid-stream.ts', 'editor-frequency-waveform'],
+	['shared component copy context retains the design-system foundation owner', 'vendor/audacity-design-system/components/src/component-copy.ts', 'vendor-design-system'],
+	['project filename identity retains the shared product profile owner', 'src/common/project-file-extensions.ts', 'product-profiles'],
+] as const) {
+	test(name, () => {
+		assert.equal(chunkGroupForModulePath(input), expected);
+	});
+}
 
 test('native project timing and render-plan construction retain their project foundation owner', () => {
 	for (const name of ['editor-native-plan-timing-authority', 'editor-native-render-plan-authority',

@@ -30,19 +30,17 @@ function entry() {
 	return { displayWidth: 0, displayHeight: 0 };
 }
 
-test('a decoder that ignored the pixel aspect ratio still presents display geometry', () => {
-	const cache: VideoPreviewDisplaySizeCache = new Map();
-	const target = entry();
-	applyVideoPreviewDisplaySize(cache, anamorphicSource(), target, { videoWidth: 720, videoHeight: 576 });
-	assert.deepEqual(target, { displayWidth: 1_024, displayHeight: 576 });
-});
-
-test('a decoder that already stretched is not stretched again', () => {
-	const cache: VideoPreviewDisplaySizeCache = new Map();
-	const target = entry();
-	applyVideoPreviewDisplaySize(cache, anamorphicSource(), target, { videoWidth: 1_024, videoHeight: 576 });
-	assert.deepEqual(target, { displayWidth: 1_024, displayHeight: 576 });
-});
+for (const [name, input] of [
+	['a decoder that ignored the pixel aspect ratio still presents display geometry', 720],
+	['a decoder that already stretched is not stretched again', 1_024],
+] as const) {
+	test(name, () => {
+		const cache: VideoPreviewDisplaySizeCache = new Map();
+		const target = entry();
+		applyVideoPreviewDisplaySize(cache, anamorphicSource(), target, { videoWidth: input, videoHeight: 576 });
+		assert.deepEqual(target, { displayWidth: 1_024, displayHeight: 576 });
+	});
+}
 
 test('an undecoded or unknown entry presents nothing rather than a guess', () => {
 	const cache: VideoPreviewDisplaySizeCache = new Map();
@@ -59,8 +57,9 @@ test('the cache keys on the decoded size and stays bounded', () => {
 	const cache: VideoPreviewDisplaySizeCache = new Map();
 	const target = entry();
 	const source = anamorphicSource();
-	applyVideoPreviewDisplaySize(cache, source, target, { videoWidth: 720, videoHeight: 576 });
-	applyVideoPreviewDisplaySize(cache, source, target, { videoWidth: 1_024, videoHeight: 576 });
+	for (const value of [720, 1_024] as const) {
+		applyVideoPreviewDisplaySize(cache, source, target, { videoWidth: value, videoHeight: 576 });
+	}
 	assert.equal(cache.size, 2);
 	applyVideoPreviewDisplaySize(cache, source, target, { videoWidth: 720, videoHeight: 576 });
 	assert.equal(cache.size, 2, 'a repeated question is answered from the cache');

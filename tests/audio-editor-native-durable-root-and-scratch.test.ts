@@ -212,12 +212,11 @@ test('an impossible volume report is refused rather than clamped', () => {
 });
 
 test('successful and cancelled scratch goes immediately, failed scratch waits a week', () => {
-	assert.deepEqual(nativeScratchRetention('succeeded', 1_000), {
-		removeImmediately: true, retainUntilMs: null,
-	});
-	assert.deepEqual(nativeScratchRetention('cancelled', 1_000), {
-		removeImmediately: true, retainUntilMs: null,
-	});
+	for (const input of ['succeeded', 'cancelled'] as const) {
+		assert.deepEqual(nativeScratchRetention(input, 1_000), {
+			removeImmediately: true, retainUntilMs: null,
+		});
+	}
 	const failed = nativeScratchRetention('failed', 1_000);
 	assert.deepEqual(failed, {
 		removeImmediately: false, retainUntilMs: 1_000 + NATIVE_SCRATCH_FAILED_RETENTION_MS,

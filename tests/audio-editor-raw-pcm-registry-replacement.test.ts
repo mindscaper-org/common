@@ -29,8 +29,9 @@ for (const manifest of [false, true]) {
 		const updated = await fixture.repository.replaceData(fixture.first, { owner: 'updated' });
 		assert.deepEqual(updated.data, { owner: 'updated' });
 		assert.equal(attempts, 2);
-		assert.equal(fixture.recoveryReads.filter((key) => key.startsWith('capture-spool-tail')).length, manifest ? 2 : 0);
-		assert.equal(fixture.recoveryReads.filter((key) => key.startsWith('framescaper-capture-spool-append')).length, manifest ? 2 : 0);
+		for (const input of ['capture-spool-tail', 'framescaper-capture-spool-append'] as const) {
+			assert.equal(fixture.recoveryReads.filter((key) => key.startsWith(input)).length, manifest ? 2 : 0);
+		}
 		assert.deepEqual((await fixture.repository.load('project', 'second'))?.data, { owner: 'concurrent' });
 	});
 

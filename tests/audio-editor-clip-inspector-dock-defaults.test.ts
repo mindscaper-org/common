@@ -59,8 +59,9 @@ test('old customized docks, resized geometry, and tab groups retain their placem
 		Object.assign(older.workspace.panels['clip-properties'], patch);
 		Object.assign(older.workspace.panels['source-monitor'], patch);
 		const restored = loadAudioEditorPreferencesV1(older).preferences;
-		assert.equal(restored.workspace.panels['clip-properties'].dock, older.workspace.panels['clip-properties'].dock, JSON.stringify(patch));
-		assert.equal(restored.workspace.panels['source-monitor'].dock, older.workspace.panels['source-monitor'].dock, JSON.stringify(patch));
+		for (const property of ['clip-properties', 'source-monitor'] as const) {
+			assert.equal(restored.workspace.panels[property].dock, older.workspace.panels[property].dock, JSON.stringify(patch));
+		}
 	}
 	const tabbed = oldGeneratedPreferences();
 	Object.assign(tabbed.workspace.panels['clip-properties'], { tabGroup: 'inspection', tabActive: true });

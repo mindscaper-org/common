@@ -84,8 +84,9 @@ test('restart during or after project publication settles without replaying or d
 		});
 		const plan = await fixture.service.recover({ currentGeneration: 7, decision: 'recover' });
 		assert.equal(plan.disposition, 'settle-committed');
-		assert.equal(fixture.events.some((event) => event.startsWith('replay-project:')), false);
-		assert.equal(fixture.events.some((event) => event.startsWith('cleanup-')), false);
+		for (const input of ['replay-project:', 'cleanup-'] as const) {
+			assert.equal(fixture.events.some((event) => event.startsWith(input)), false);
+		}
 		assert.equal(fixture.media.size, 2);
 		assert.equal(await fixture.repository.load('project-cycle'), null);
 	}

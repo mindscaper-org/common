@@ -84,10 +84,9 @@ test('shared block sources survive reopening, read across chunk boundaries, and 
 	assert.equal(edited.storage, 'copy-on-write');
 	assert.deepEqual(await readPcm(store, 'edited'), [[4, 5, 6, 1, 8, 8, 8, 8, 0]]);
 	assert.deepEqual(await readPcm(store, 'two'), [[4, 5, 6, 1, 2, 3, 0, 0, 0]]);
-	await store.deleteSource('edited');
-	await store.deleteSource('two');
-	await store.deleteSource('one');
-	await store.deleteSource('pool');
+	for (const input of ['edited', 'two', 'one', 'pool'] as const) {
+		await store.deleteSource(input);
+	}
 	assert.deepEqual(await store.listSources(), []);
 });
 

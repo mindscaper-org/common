@@ -21,8 +21,9 @@ test('OMF2 exports standard mobs, linked WAV media, sample positions and gaps', 
 	const bento = readOmfBento(result.bytes);
 	assert.equal(bento.text(1, 'OMFI:OOBJ:ObjClass'), 'HEAD');
 	assert.deepEqual([...bento.value(1, 'OMFI:HEAD:Version')!], [2, 0]);
-	assert.ok(bento.objects.some((id) => bento.text(id, 'OMFI:OOBJ:ObjClass') === 'CMOB'));
-	assert.ok(bento.objects.some((id) => bento.text(id, 'OMFI:OOBJ:ObjClass') === 'WAVD'));
+	for (const input of ['CMOB', 'WAVD'] as const) {
+		assert.ok(bento.objects.some((id) => bento.text(id, 'OMFI:OOBJ:ObjClass') === input));
+	}
 	const imported = parseOmfDocument(result.bytes);
 	assert.equal(imported.title, 'Sound edit');
 	assert.equal(imported.sampleRate, 48_000);

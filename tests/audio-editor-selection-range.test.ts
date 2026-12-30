@@ -132,14 +132,15 @@ test('a time range lifts its own pieces onto a copy of every track it covers', (
 
 test('a range over nothing liftable plans nothing', () => {
 	const value = project();
-	assert.equal(
-		prepareSplitRangeIntoNewTrackCommand(runtime(value), { startFrame: 400, endFrame: 500, trackIds: ['track-a'] }),
-		null,
-	);
-	assert.equal(
-		prepareSplitRangeIntoNewTrackCommand(runtime(value), { startFrame: 0, endFrame: 100, trackIds: ['track-missing'] }),
-		null,
-	);
+	for (const [input, input2, input3] of [
+		[400, 500, 'track-a'],
+		[0, 100, 'track-missing'],
+	] as const) {
+		assert.equal(
+			prepareSplitRangeIntoNewTrackCommand(runtime(value), { startFrame: input, endFrame: input2, trackIds: [input3] }),
+			null,
+		);
+	}
 	// An A/V linked clip is not something an audio edit lifts onto a track of
 	// its own: its picture would stay behind.
 	const linked = project({

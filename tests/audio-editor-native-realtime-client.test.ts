@@ -193,8 +193,12 @@ test('a requested format is normalized against the same bounds the wire enforces
 		frameCount: NATIVE_REALTIME_PACKET_FRAMES,
 		queueCapacity: NATIVE_REALTIME_MAX_QUEUE_PACKETS,
 	});
-	assert.throws(() => normalizeNativeRealtimeFormat({ sampleRate: 48_000, channelCount: 33 }), NativeRealtimeProtocolError);
-	assert.throws(() => normalizeNativeRealtimeFormat({ sampleRate: 0, channelCount: 2 }), NativeRealtimeProtocolError);
+	for (const [input, input2] of [
+		[48_000, 33],
+		[0, 2],
+	] as const) {
+		assert.throws(() => normalizeNativeRealtimeFormat({ sampleRate: input, channelCount: input2 }), NativeRealtimeProtocolError);
+	}
 
 	const expected = normalizeNativeRealtimeFormat(REQUEST);
 	assert.equal(describeNativeRealtimeFormatMismatch(expected, expected), null);

@@ -139,19 +139,17 @@ test('case 22: waveform visualization normalization returns an immutable detache
 	assert.ok(Object.isFrozen(result));
 });
 
-test('case 23: video proxy MIME admission accepts a canonical ordered codec list', () => {
-	assert.equal(
-		validateVideoProxyOriginalMimeType('video/webm;codecs=vp9,opus'),
-		'video/webm;codecs=vp9,opus',
-	);
-});
-
-test('case 24: video proxy MIME admission preserves case-insensitive browser spellings', () => {
-	assert.equal(
-		validateVideoProxyOriginalMimeType('Video/webm;codecs=VP9'),
-		'Video/webm;codecs=VP9',
-	);
-});
+for (const [name, input] of [
+	['case 23: video proxy MIME admission accepts a canonical ordered codec list', 'video/webm;codecs=vp9,opus'],
+	['case 24: video proxy MIME admission preserves case-insensitive browser spellings', 'Video/webm;codecs=VP9'],
+] as const) {
+	test(name, () => {
+		assert.equal(
+			validateVideoProxyOriginalMimeType(input),
+			input,
+		);
+	});
+}
 
 test('case 25: computed waveform peak block sizes expose an immutable contract', () => {
 	const sizes = waveformPeakBlockSizes(4_096, 2);

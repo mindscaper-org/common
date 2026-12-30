@@ -81,9 +81,9 @@ test('unrelated modal controls and disabled fields do not claim mouse gestures',
 			workspace.dom.one('[data-shortcut-binding="0"]'),
 		]) {
 			const event = mouseEvent(target, 4);
-			await workspace.dispatch('onMouseDownCapture', event);
-			await workspace.dispatch('onMouseUpCapture', event);
-			await workspace.dispatch('onAuxClickCapture', event);
+			for (const input of ['onMouseDownCapture', 'onMouseUpCapture', 'onAuxClickCapture'] as const) {
+				await workspace.dispatch(input, event);
+			}
 			assert.deepEqual([event.prevented, event.stopped, workspace.calls()], [0, 0, 0]);
 		}
 	});
@@ -113,9 +113,9 @@ test('a new unassigned press cannot inherit a claim whose auxiliary click never 
 		await workspace.dispatch('onMouseDownCapture', mouseEvent(target, 3, { ctrlKey: true }));
 		await workspace.dispatch('onMouseUpCapture', mouseEvent(target, 3));
 		const nextPress = mouseEvent(target, 3);
-		await workspace.dispatch('onMouseDownCapture', nextPress);
-		await workspace.dispatch('onMouseUpCapture', nextPress);
-		await workspace.dispatch('onAuxClickCapture', nextPress);
+		for (const input of ['onMouseDownCapture', 'onMouseUpCapture', 'onAuxClickCapture'] as const) {
+			await workspace.dispatch(input, nextPress);
+		}
 		assert.deepEqual([nextPress.prevented, nextPress.stopped, workspace.calls()], [0, 0, 1]);
 	});
 });

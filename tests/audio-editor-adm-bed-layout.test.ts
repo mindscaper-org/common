@@ -120,8 +120,9 @@ test('track UIDs stay hexadecimal past the ninth channel, and the CHNA agrees', 
 test('a layout names each speaker once and puts no two of them in the same place', () => {
 	for (const layout of ADM_BED_LAYOUTS) {
 		const speakers = admBedSpeakers(layout);
-		assert.equal(new Set(speakers.map((speaker) => speaker.channelRef)).size, speakers.length, layout);
-		assert.equal(new Set(speakers.map((speaker) => speaker.speakerLabel)).size, speakers.length, layout);
+		for (const property of ['channelRef', 'speakerLabel'] as const) {
+			assert.equal(new Set(speakers.map((speaker) => speaker[property])).size, speakers.length, layout);
+		}
 		assert.deepEqual(
 			[...admBedChannelOrder(layout)],
 			speakers.map((speaker) => speaker.channel),

@@ -20,7 +20,7 @@ import {
 	createBaselineAudioEditorProject as createCurrentAudioEditorProject,
 	inspectBaselineScapeProject as inspectScapeProject,
 } from './helpers/baseline-scape-runtime.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { deferredResolution as deferred } from './helpers/async-test-control.ts';
 
 interface InspectionOutcome {
 	readonly status: 'fulfilled' | 'rejected';
@@ -208,11 +208,6 @@ async function projectOnlyArchive(project: ReturnType<typeof createCurrentAudioE
 	});
 	assert.ok(exported.blob instanceof Blob);
 	return exported.blob;
-}
-
-function deferred<Value>() {
-	const { promise, resolve } = createTestDeferred<Value>();
-	return { promise, resolve };
 }
 
 async function settlesByNextTurn(promise: Promise<unknown>) {

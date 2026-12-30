@@ -53,44 +53,30 @@ const resolvedDependencies = new Map();
 test('nightly payload production modules have a closed local-import graph', () => {
 	const result = inspectLocalImportClosure(NIGHTLY_TEST_PAYLOAD_INPUTS);
 
-	assert.ok(result.visited.has('scripts/lib/desktop-nightly-tests-playwright-child.mjs'));
-	assert.ok(result.visited.has('scripts/lib/desktop-nightly-tests-progress-reporter.mjs'));
-	assert.ok(result.visited.has('scripts/lib/browser-coverage-profile.mjs'));
-	assert.ok(result.visited.has('scripts/lib/browser-dynamic-coverage-sources.mjs'));
-	assert.ok(result.visited.has('scripts/lib/browser-target-coverage-state.mjs'));
-	assert.ok(result.visited.has('scripts/lib/lightscaper-large-library-diagnostics-v1.ts'));
-	assert.ok(result.visited.has('scripts/lib/quality-budget-config.mjs'));
-	assert.ok(result.visited.has('scripts/vite-pffft-browser-shim.mjs'));
-	assert.ok(result.visited.has('desktop/lightscaper-native-photo-library-scopes-current-v1.ts'));
-	assert.ok(result.visited.has('desktop/lightscaper-native-photo-media-current-v1.ts'));
-	assert.ok(result.visited.has('tests/helpers/lightscaper-hdr-frame-current-fixture.ts'));
-	assert.ok(result.visited.has('tests/helpers/lightscaper-raster-export-process-crash-native-current.ts'));
-	assert.ok(result.visited.has('scripts/quality-budget-evaluator.mjs'));
-	assert.ok(result.visited.has('src/common/foundation/closed-domain-value.ts'));
-	assert.ok(result.visited.has('src/lightscaper/quality/large-library-workload-v1.ts'));
-	assert.ok(result.visited.has('src/common/editor/macro-script/dynamic-source-contract.js'));
-	assert.ok(result.visited.has('src/common/editor/native-plugin-realtime-worklet.js'));
-	assert.ok(result.visited.has('tests/helpers/aup4-database-harness.js'));
-	assert.ok(result.visited.has('tests/helpers/translation-catalogs.ts'));
-	assert.ok(result.visited.has('scripts/lib/editor-copy-audit-inventory.mjs'));
-	assert.ok(result.visited.has('vendor/audacity-design-system/components/src/utils/roseus-colormap.ts'));
-	assert.ok(result.visited.has('vendor/audacity-design-system/components/src/TimeCode/time-code-musical-context.ts'));
-	assert.ok(result.visited.has('tests/helpers/framescaper-native-sidecar-fixture.ts'));
-	assert.ok(result.visited.has('tests/helpers/framescaper-ordinary-animation-fixture.ts'));
-	assert.ok(result.visited.has('tests/helpers/framescaper-ordinary-high-precision-image-fixture.ts'));
-	assert.ok(result.visited.has('tests/helpers/interchange-reference.ts'));
-	assert.ok(result.visited.has('tests/helpers/scape-archive-rewrite.js'));
-	assert.ok(result.visited.has('desktop/main-file-capability-ipc.mjs'));
-	assert.ok(result.visited.has('desktop/save-target-preload.ts'));
-	assert.ok(result.visited.has('desktop/cpu-profile-preload.ts'));
-	assert.ok(result.visited.has('desktop/ai-denoise-preload.ts'));
-	assert.ok(result.visited.has('desktop/macro-batch-save.ts'));
-	assert.ok(result.visited.has('desktop/desktop-video-h264-encoder.ts'));
-	assert.ok(result.visited.has('desktop/ara-preload.ts'));
-	assert.ok(result.visited.has('desktop/blender-preload.ts'));
-	assert.ok(result.visited.has('desktop/assistance-keyed-video-preload.ts'));
-	assert.ok(result.visited.has('desktop/desktop-audio-codec-operation-contract.ts'));
-	assert.ok(result.visited.has('desktop/desktop-audio-codec-capability-contract.ts'));
+	for (const [input, input2] of [
+		['scripts/lib/desktop-nightly-tests-playwright-child.mjs', 'scripts/lib/desktop-nightly-tests-progress-reporter.mjs'],
+		['scripts/lib/browser-coverage-profile.mjs', 'scripts/lib/browser-dynamic-coverage-sources.mjs'],
+		['scripts/lib/browser-target-coverage-state.mjs', 'scripts/lib/lightscaper-large-library-diagnostics-v1.ts'],
+		['scripts/lib/quality-budget-config.mjs', 'scripts/vite-pffft-browser-shim.mjs'],
+		['desktop/lightscaper-native-photo-library-scopes-current-v1.ts', 'desktop/lightscaper-native-photo-media-current-v1.ts'],
+		['tests/helpers/lightscaper-hdr-frame-current-fixture.ts', 'tests/helpers/lightscaper-raster-export-process-crash-native-current.ts'],
+		['scripts/quality-budget-evaluator.mjs', 'src/common/foundation/closed-domain-value.ts'],
+		['src/lightscaper/quality/large-library-workload-v1.ts', 'src/common/editor/macro-script/dynamic-source-contract.js'],
+		['src/common/editor/native-plugin-realtime-worklet.js', 'tests/helpers/aup4-database-harness.js'],
+		['tests/helpers/translation-catalogs.ts', 'scripts/lib/editor-copy-audit-inventory.mjs'],
+		['vendor/audacity-design-system/components/src/utils/roseus-colormap.ts', 'vendor/audacity-design-system/components/src/TimeCode/time-code-musical-context.ts'],
+		['tests/helpers/framescaper-native-sidecar-fixture.ts', 'tests/helpers/framescaper-ordinary-animation-fixture.ts'],
+		['tests/helpers/framescaper-ordinary-high-precision-image-fixture.ts', 'tests/helpers/interchange-reference.ts'],
+		['tests/helpers/scape-archive-rewrite.js', 'desktop/main-file-capability-ipc.mjs'],
+		['desktop/save-target-preload.ts', 'desktop/cpu-profile-preload.ts'],
+		['desktop/ai-denoise-preload.ts', 'desktop/macro-batch-save.ts'],
+		['desktop/desktop-video-h264-encoder.ts', 'desktop/ara-preload.ts'],
+		['desktop/blender-preload.ts', 'desktop/assistance-keyed-video-preload.ts'],
+		['desktop/desktop-audio-codec-operation-contract.ts', 'desktop/desktop-audio-codec-capability-contract.ts'],
+	]) {
+		assert.ok(result.visited.has(input));
+		assert.ok(result.visited.has(input2));
+	}
 	assert.ok(result.queryImports.some(({ specifier }) => specifier.endsWith('?worker&url')));
 });
 

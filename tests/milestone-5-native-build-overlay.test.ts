@@ -27,10 +27,13 @@ test('CI native overlays bind exact HEAD receipts and allow only generated manif
 	const repositoryRoot = join(root, 'repository');
 	await mkdir(join(repositoryRoot, 'config'), { recursive: true });
 	await writeFile(join(repositoryRoot, MANIFEST), await readFile(MANIFEST));
-	await writeFile(join(repositoryRoot, 'config/milestone-5-native-source-acquisitions.json'),
-		await readFile('config/milestone-5-native-source-acquisitions.json'));
-	await writeFile(join(repositoryRoot, 'config/production-licensing-matrix.json'),
-		await readFile('config/production-licensing-matrix.json'));
+	for (const input of [
+		'config/milestone-5-native-source-acquisitions.json',
+		'config/production-licensing-matrix.json',
+	] as const) {
+		await writeFile(join(repositoryRoot, input),
+			await readFile(input));
+	}
 	await writeFile(join(repositoryRoot, 'source.ts'), 'export const source = true;\n');
 	const git = (args: string[]) => execFileSync('git', args, { cwd: repositoryRoot, encoding: 'utf8' }).trim();
 	git(['init', '--quiet']);

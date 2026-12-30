@@ -25,12 +25,14 @@ test('only selected V28 encoded and image-sequence exports can require renderer 
 });
 
 test('running carrier pause is atomic and generic resume/retry cannot consume an absent stage', () => {
-	assert.deepEqual(framescaperNativeQueueControlTransitionV3(record('encoded-export'), 'pause'), {
-		kind: 'await-carrier-regeneration',
-	}, 'capacity-deferred carrier pause also discards its one-shot renderer custody');
-	assert.deepEqual(framescaperNativeQueueControlTransitionV3(record('image-sequence-export'), 'pause'), {
-		kind: 'await-carrier-regeneration',
-	}, 'checkpointable image delivery also discards its process-local renderer carrier');
+	for (const [input, message] of [
+		['encoded-export', 'capacity-deferred carrier pause also discards its one-shot renderer custody'],
+		['image-sequence-export', 'checkpointable image delivery also discards its process-local renderer carrier'],
+	] as const) {
+		assert.deepEqual(framescaperNativeQueueControlTransitionV3(record(input), 'pause'), {
+			kind: 'await-carrier-regeneration',
+		}, message);
+	}
 	const running = Object.freeze({ ...record('encoded-export'), state: 'running', progress: 0.5 });
 	assert.deepEqual(framescaperNativeQueueControlTransitionV3(running, 'pause'), {
 		kind: 'await-carrier-regeneration',

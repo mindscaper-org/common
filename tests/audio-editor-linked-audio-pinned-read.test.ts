@@ -191,8 +191,9 @@ async function readFixture(
 		finally { database?.close(); }
 	});
 	assert.ok(linkedOriginals);
-	await linkedOriginals.bind('project-a', source, 'locator_binding_reader_001', { expectedLocatorRevision: revision });
-	await linkedOriginals.bind('project-z', source, 'locator_binding_reader_001', { expectedLocatorRevision: revision });
+	for (const input of ['project-a', 'project-z'] as const) {
+		await linkedOriginals.bind(input, source, 'locator_binding_reader_001', { expectedLocatorRevision: revision });
+	}
 	const expected = await sources.getMetadata(source.storageKey);
 	assert.ok(expected);
 	return {

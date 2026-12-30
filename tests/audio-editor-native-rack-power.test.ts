@@ -10,8 +10,9 @@ test('native rack power shares host bypass and repairs a disabled slot only when
 	const bridge = { setNativePluginBypassed: async (request: unknown) => { host.push(request); } } as unknown as SoundscaperNativePluginHostBridgeV1;
 	context.after(bindNativePluginPresetBridge(controller, bridge));
 	const effect = { id: 'slot', enabled: true, params: { instanceId: 'instance' } };
-	await setNativeRackEffectEnabled(controller, 'track', 'voice', effect, false, () => true);
-	await setNativeRackEffectEnabled(controller, 'track', 'voice', effect, true, () => true);
+	for (const value of [false, true] as const) {
+		await setNativeRackEffectEnabled(controller, 'track', 'voice', effect, value, () => true);
+	}
 	assert.deepEqual(host, [{ instanceId: 'instance', bypassed: true }, { instanceId: 'instance', bypassed: false }]);
 	assert.deepEqual(slots, [], 'ordinary native bypass must not add a competing rack enabled flag');
 	await setNativeRackEffectEnabled(controller, 'track', 'voice', { ...effect, enabled: false }, true, () => true);

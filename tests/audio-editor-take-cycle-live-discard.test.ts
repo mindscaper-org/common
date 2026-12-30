@@ -40,8 +40,9 @@ test('take-cycle recovery ignores every foreign raw PCM spool without parsing or
 	assert.deepEqual(await spool.inspect('project-cycle'), {
 		drafts: [], capturing: [], capturingCount: 0,
 	});
-	assert.deepEqual(await spool.resolve('project-cycle', 'recover', passIdentities), []);
-	assert.deepEqual(await spool.resolve('project-cycle', 'discard', passIdentities), []);
+	for (const input of ['recover', 'discard'] as const) {
+		assert.deepEqual(await spool.resolve('project-cycle', input, passIdentities), []);
+	}
 	assert.deepEqual(await repository.load('project-cycle', empty.spoolId), empty);
 	assert.deepEqual(await repository.load('project-cycle', sealed.spoolId), sealed);
 	assert.deepEqual(await repository.load('project-cycle', unknown.spoolId), unknown);
@@ -56,16 +57,13 @@ test('malformed take-cycle-owned intent and draft spools fail closed before disc
 		const spool = createTakeCycleLiveCaptureSpool(repository);
 
 		await assert.rejects(spool.inspect('project-cycle'), /take cycle|live capture/iu, kind);
-		await assert.rejects(
-			spool.resolve('project-cycle', 'recover', passIdentities),
-			/take cycle|live capture/iu,
-			kind,
-		);
-		await assert.rejects(
-			spool.resolve('project-cycle', 'discard', passIdentities),
-			/take cycle|live capture/iu,
-			kind,
-		);
+		for (const input of ['recover', 'discard'] as const) {
+			await assert.rejects(
+				spool.resolve('project-cycle', input, passIdentities),
+				/take cycle|live capture/iu,
+				kind,
+			);
+		}
 		assert.deepEqual(await repository.load('project-cycle', owned.spoolId), owned, kind);
 	}
 });

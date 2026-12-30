@@ -8,10 +8,13 @@ import { createVideoTimingAssetPublication, validateVideoTimingAssetBytes } from
 
 for (const state of ['paused', 'stopped']) test(`ordinary ${state} preview follows small forward and backward seeks`, () => {
 	const video = media();
-	synchronizeVideoPreviewMedia(video, { sourceTimeSeconds: 2 / 30 }, 1, state);
-	assert.equal(video.currentTime, 2 / 30, 'two sequence frames must not be discarded as playback drift');
-	synchronizeVideoPreviewMedia(video, { sourceTimeSeconds: 1 / 30 }, 1, state);
-	assert.equal(video.currentTime, 1 / 30, 'one frame backward must present the earlier picture');
+	for (const [value, message] of [
+		[2, 'two sequence frames must not be discarded as playback drift'],
+		[1, 'one frame backward must present the earlier picture'],
+	] as const) {
+		synchronizeVideoPreviewMedia(video, { sourceTimeSeconds: value / 30 }, 1, state);
+		assert.equal(video.currentTime, value / 30, message);
+	}
 	assert.equal(video.pauses, 2);
 	assert.equal(video.plays, 0);
 });
@@ -36,12 +39,14 @@ test('paused preview seeks early within the registered picture without retiming 
 		finalFrameDurationTicks: 1n, endTicks: 4n,
 	});
 	try {
-		synchronizeVideoPreviewMedia(video, { source, sourceTimeSeconds: 0.128 }, 1, 'playing');
-		assert.equal(video.currentTime, 0.128);
-		synchronizeVideoPreviewMedia(video, { source, sourceTimeSeconds: 0.064 }, 1, 'paused');
-		assert.equal(video.currentTime, 0.05);
-		synchronizeVideoPreviewMedia(video, { source, sourceTimeSeconds: 0.032 }, 1, 'stopped');
-		assert.equal(video.currentTime, 0.01);
+		for (const [value, value2, expected] of [
+			[0.128, 'playing', 0.128],
+			[0.064, 'paused', 0.05],
+			[0.032, 'stopped', 0.01],
+		] as const) {
+			synchronizeVideoPreviewMedia(video, { source, sourceTimeSeconds: value }, 1, value2);
+			assert.equal(video.currentTime, expected);
+		}
 	} finally { unregisterVideoTimingIndex(source); }
 });
 

@@ -109,12 +109,11 @@ test('the main bridge executes all seven closed transforms through authenticated
 		const reframeHandlers = createAssistanceWorkflowOwnedVideoHighlightStageRuntime({
 			custody: reframe.custody,
 		});
-		assert.deepEqual(await reframeHandlers['track-subjects'](
-			reframe.execution('track-subjects'),
-		), { outcome: 'completed' });
-		assert.deepEqual(await reframeHandlers['plan-crops'](
-			reframe.execution('plan-crops'),
-		), { outcome: 'completed' });
+		for (const input of ['track-subjects', 'plan-crops'] as const) {
+			assert.deepEqual(await reframeHandlers[input](
+				reframe.execution(input),
+			), { outcome: 'completed' });
+		}
 		assert.equal((await reframe.jsonOutput('plan-crops', 'reframe-path') as { kind: string }).kind,
 			'reframe-path');
 

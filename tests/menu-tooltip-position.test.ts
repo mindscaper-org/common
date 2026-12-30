@@ -12,8 +12,11 @@ test('menu explanations prefer the right and flip to the left when that side is 
 });
 
 test('small viewports and tall rich content stay within the viewport margins', () => {
-	assert.deepEqual(menuTooltipPosition(anchor, { width: 300, height: 120 }, { width: 390, height: 180 }),
-		{ left: 8, top: 52, side: 'left' });
-	assert.deepEqual(menuTooltipPosition(anchor, { width: 300, height: 500 }, { width: 390, height: 180 }),
-		{ left: 8, top: 8, side: 'left' });
+	for (const [input, expected] of [
+		[120, 52],
+		[500, 8],
+	] as const) {
+		assert.deepEqual(menuTooltipPosition(anchor, { width: 300, height: input }, { width: 390, height: 180 }),
+			{ left: 8, top: expected, side: 'left' });
+	}
 });

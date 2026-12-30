@@ -134,10 +134,9 @@ test('build plans authenticate exact Electron 45.2.3 headers and close the targe
 	const windowsPolicy = deriveOsAudioCodecHostPolicyIdentity({
 		repositoryRoot: ROOT, sourceManifestPath: fixture.manifestPath, target: 'win-x64',
 	});
-	assert.deepEqual(windowsPolicy.sourceIdentity, windows.sourceIdentity);
-	assert.deepEqual(windowsPolicy.electronHeaders, windows.electronHeaders);
-	assert.deepEqual(windowsPolicy.buildPlan, windows.buildPlan);
-	assert.deepEqual(windowsPolicy.codeSeal, windows.codeSeal);
+	for (const property of ['sourceIdentity', 'electronHeaders', 'buildPlan', 'codeSeal']) {
+		assert.deepEqual(windowsPolicy[property], windows[property]);
+	}
 	assert.deepEqual(windows.configure.argv.slice(4, 6), ['-A', 'x64']);
 	assert.equal(windows.configure.argv.includes('-G'), false,
 		'a pinned Visual Studio generator fails outright on the image that ships the other one.');
@@ -376,10 +375,13 @@ test('the codec toolchain admits every Visual Studio release the runner images s
 			},
 		});
 	};
-	assert.equal(built('vs2026', 'Visual Studio 18 2026').toolchainIdentity.generator,
-		'Visual Studio 18 2026');
-	assert.equal(built('vs2022', 'Visual Studio 17 2022').toolchainIdentity.generator,
-		'Visual Studio 17 2022');
+	for (const [input, input2] of [
+		['vs2026', 'Visual Studio 18 2026'],
+		['vs2022', 'Visual Studio 17 2022'],
+	]) {
+		assert.equal(built(input, input2).toolchainIdentity.generator,
+			input2);
+	}
 	assert.throws(() => built('mingw', 'MinGW Makefiles'),
 		/toolchain identity does not match/iu);
 });

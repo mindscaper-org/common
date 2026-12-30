@@ -374,12 +374,14 @@ test('a future-schema scape saves only as an exact unchanged archive copy', asyn
 test('native project validation and editing gates reject before starting work', async () => {
 	const blocked = createFixture({ editingBlocked: () => true });
 	const service = createNativeProjectService(blocked.runtime);
-	await assert.rejects(service.openScape(nativeFile('audio.wav')), /Choose a Scape project file/u);
-	await assert.rejects(service.openScape(nativeFile('disguised.sscape.zip')), /Choose a Scape project file/u);
+	for (const input of ['audio.wav', 'disguised.sscape.zip'] as const) {
+		await assert.rejects(service.openScape(nativeFile(input)), /Choose a Scape project file/u);
+	}
 	await assert.rejects(service.openAudacityProject(nativeFile('audio.wav')), /Choose an Audacity project/u);
 	assert.equal(await service.openScape(nativeFile('blocked.scape')), null);
-	assert.equal(await service.openAudacityProject(nativeFile('blocked.aup3')), undefined);
-	assert.equal(await service.openAudacityProject(nativeFile('blocked.AUP4')), undefined);
+	for (const input of ['blocked.aup3', 'blocked.AUP4'] as const) {
+		assert.equal(await service.openAudacityProject(nativeFile(input)), undefined);
+	}
 	assert.equal(await service.openAup4(nativeFile('blocked.aup4')), undefined);
 	assert.equal(blocked.publishes(), 0);
 });

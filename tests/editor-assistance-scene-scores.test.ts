@@ -107,14 +107,15 @@ test('malformed detector output is refused rather than interpreted', () => {
 	assert.throws(() => sceneScoresToBoundaries([{ frame: -1, score: 0.9 }]), /negative/iu);
 	assert.throws(() => sceneScoresToBoundaries([{ frame: 0, score: 1.4 }]), /unit interval/iu);
 	assert.throws(() => sceneScoresToBoundaries([{ frame: 0, score: Number.NaN }]), /unit interval/iu);
-	assert.throws(
-		() => sceneScoresToBoundaries([{ frame: 10, score: 0.1 }, { frame: 5, score: 0.1 }]),
-		/ascending/iu,
-	);
-	assert.throws(
-		() => sceneScoresToBoundaries([{ frame: 10, score: 0.1 }, { frame: 10, score: 0.2 }]),
-		/ascending/iu,
-	);
+	for (const [input, input2] of [
+		[5, 0.1],
+		[10, 0.2],
+	] as const) {
+		assert.throws(
+			() => sceneScoresToBoundaries([{ frame: 10, score: 0.1 }, { frame: input, score: input2 }]),
+			/ascending/iu,
+		);
+	}
 });
 
 test('a short source still detects, using whatever neighbourhood it has', () => {

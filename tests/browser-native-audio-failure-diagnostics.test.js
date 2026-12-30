@@ -79,11 +79,15 @@ test('the snapshot distinguishes the native clock from the scheduled transport o
 			querySelectorAll: () => [] },
 	});
 	assert.equal(snapshot.contexts[0].currentTime, 10);
-	assert.equal(snapshot.transport.nativeTime, 10);
-	assert.equal(snapshot.transport.playbackStartTime, 12);
-	assert.equal(snapshot.transport.positionFrame, 73_600);
-	assert.equal(snapshot.transport.playEndFrame, 96_000);
-	assert.equal(snapshot.transport.graphLatencyFrames, 128);
+	for (const [property, expected] of [
+		['nativeTime', 10],
+		['playbackStartTime', 12],
+		['positionFrame', 73_600],
+		['playEndFrame', 96_000],
+		['graphLatencyFrames', 128],
+	]) {
+		assert.equal(snapshot.transport[property], expected);
+	}
 	assert.equal(snapshot.preview.videoPreviewEvaluatedTimelineSample, '73600');
 	assert.equal(engine.state, 'playing');
 	assert.equal(native.state, 'running');

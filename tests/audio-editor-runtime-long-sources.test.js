@@ -55,9 +55,9 @@ test('engine streams persisted long sources live and schedules bounded chunks th
 		[0, 70_000],
 	);
 	assert.equal(streamClient.handles[0].plays[0].contextStartFrame, 3_840);
-	assert.ok(realtime.nodeKinds.includes('biquad'));
-	assert.ok(realtime.nodeKinds.includes('compressor'));
-	assert.ok(realtime.nodeKinds.includes('delay'));
+	for (const input of ['biquad', 'compressor', 'delay']) {
+		assert.ok(realtime.nodeKinds.includes(input));
+	}
 	engine.stop();
 	assert.equal(streamClient.handles[0].cancelled, true);
 
@@ -71,9 +71,9 @@ test('engine streams persisted long sources live and schedules bounded chunks th
 	assert.equal(offlineContexts.length, 1);
 	assert.deepEqual(offlineContexts[0].bufferSources.map((source) => source.buffer.length), [65_536, 4_464]);
 	assert.equal(offlineContexts[0].bufferSources.some((source) => source.buffer.length === 70_000), false);
-	assert.ok(offlineContexts[0].nodeKinds.includes('biquad'));
-	assert.ok(offlineContexts[0].nodeKinds.includes('compressor'));
-	assert.ok(offlineContexts[0].nodeKinds.includes('delay'));
+	for (const input of ['biquad', 'compressor', 'delay']) {
+		assert.ok(offlineContexts[0].nodeKinds.includes(input));
+	}
 	assert.equal(progress.at(-1), 1);
 	await engine.dispose();
 });

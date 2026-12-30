@@ -18,10 +18,10 @@ test('the workflow service derives the selected graph and emits main-owned stage
 		execute: async (_request, context) => {
 			operations = context.stages.map(({ operation }) => operation);
 			context.progress('detect-speech', 'finalizing');
-			context.progress('recognize-speech', 'queued');
-			context.progress('recognize-speech', 'finalizing');
-			context.progress('assemble-captions', 'queued');
-			context.progress('assemble-captions', 'finalizing');
+			for (const input of ['recognize-speech', 'assemble-captions'] as const) {
+				context.progress(input, 'queued');
+				context.progress(input, 'finalizing');
+			}
 			return { outcome: 'completed' };
 		},
 	});

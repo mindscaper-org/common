@@ -51,8 +51,9 @@ test('import metadata retains normalized and raw text while describing binary va
 	}, {
 		path: 'raw.PRIV', kind: undefined, mimeType: 'application/octet-stream', name: undefined, byteLength: 3,
 	}]);
-	assert.match(inspected.attachments[0]?.sha256 ?? '', /^[a-f0-9]{64}$/u);
-	assert.match(inspected.attachments[1]?.sha256 ?? '', /^[a-f0-9]{64}$/u);
+	for (const input of [0, 1] as const) {
+		assert.match(inspected.attachments[input]?.sha256 ?? '', /^[a-f0-9]{64}$/u);
+	}
 	assert.deepEqual(inspected.warnings, []);
 	assert.doesNotMatch(JSON.stringify(inspected), /"data"/u);
 });
@@ -222,8 +223,9 @@ test('AIFF embedded ID3 fields remain searchable metadata instead of only a bina
 			title: 'ID3 harbour',
 		},
 	});
-	assert.equal(inspected.attachments.some(({ path }) => path === 'raw.ID3 '), true);
-	assert.equal(inspected.attachments.some(({ path }) => path === 'raw.ID3.COMM'), true);
+	for (const input of ['raw.ID3 ', 'raw.ID3.COMM'] as const) {
+		assert.equal(inspected.attachments.some(({ path }) => path === input), true);
+	}
 });
 
 for (const [id, limit] of [['ID3 ', 17], ['ANNO', 4]] as const) test(`an oversized AIFF ${id.trim()} chunk does not erase earlier safe metadata`, async () => {

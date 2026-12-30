@@ -425,8 +425,9 @@ test('track ripple expands accepted cleanup ranges across linked audio and video
 	await session.accept([session.snapshot().proposals[0].id]);
 
 	assert.equal(fixture.commitCount, 1);
-	assert.equal(programmeEnd(fixture.history.present, 'audio'), DURATION_FRAMES - 9_600);
-	assert.equal(programmeEnd(fixture.history.present, 'video'), DURATION_FRAMES - 9_600);
+	for (const input of ['audio', 'video'] as const) {
+		assert.equal(programmeEnd(fixture.history.present, input), DURATION_FRAMES - 9_600);
+	}
 	const command = fixture.committed[0];
 	assert.equal(command?.type, 'range/ripple-delete');
 	if (command?.type !== 'range/ripple-delete') throw new TypeError('Expected one ripple command.');

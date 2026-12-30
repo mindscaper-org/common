@@ -45,8 +45,9 @@ for (const parameter of ['gain', 'pan'] as const) test(`track header ${parameter
 			await act(async () => { reactProps(control).onKeyUp({ key: 'ArrowRight' }); });
 		}
 		assert.equal(committed.length, 1); assert.deepEqual(published, []); assert.deepEqual(canceled, []);
-		await act(async () => { reactProps(control).onKeyDown({ key: 'ArrowRight', preventDefault() {}, stopPropagation() {} }); });
-		await act(async () => { reactProps(control).onKeyDown({ key: 'Escape', preventDefault() {}, stopPropagation() {} }); });
+		for (const input of ['ArrowRight', 'Escape'] as const) {
+			await act(async () => { reactProps(control).onKeyDown({ key: input, preventDefault() {}, stopPropagation() {} }); });
+		}
 		await act(async () => { reactProps(control).onKeyUp({ key: 'ArrowRight' }); });
 		assert.equal(committed.length, 1); assert.equal(canceled.length, 1);
 	} finally {

@@ -244,8 +244,9 @@ test('clip property validation, blocking, defaults, and single-clip paths are ex
 		analyze: async () => ({ peakAmplitude: 0, integratedLufs: Number.NaN }),
 	});
 
-	assert.throws(() => harness.service.setClipTimePitch('active', { pitchCents: -1_201 }), /Pitch/);
-	assert.throws(() => harness.service.setClipTimePitch('active', { pitchCents: 1_201 }), /Pitch/);
+	for (const input of [-1_201, 1_201] as const) {
+		assert.throws(() => harness.service.setClipTimePitch('active', { pitchCents: input }), /Pitch/);
+	}
 	assert.throws(() => harness.service.setClipTimePitch('active', { speedRatio: Number.NaN }), /Clip speed/u);
 	assert.throws(() => harness.service.setClipTimePitch('active', { speedRatio: 0 }), /Clip speed/u);
 	harness.service.setClipTimePitch('active');

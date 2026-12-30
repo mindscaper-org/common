@@ -172,6 +172,7 @@ test('legacy Audacity macros resolve factory presets and defaults for their own 
 	assert.deepEqual(macro.effects[0].params, { delaySeconds: 1, decay: 0.5 });
 	assert.deepEqual(macro.effects[1].params, audacityFactoryPresets('audacity-reverb').find(preset => preset.name === 'Acoustic').params);
 	assert.doesNotMatch(serializeAudacityEffectMacro(macro.effects), /Use_Preset/u);
-	assert.throws(() => parseAudacityEffectMacro('Echo:Use_Preset="Factory Preset:Acoustic"'), /unresolved Audacity preset/u);
-	assert.throws(() => parseAudacityEffectMacro('Reverb:Use_Preset="<Current Settings>"'), /unresolved Audacity preset/u);
+	for (const input of ['Echo:Use_Preset="Factory Preset:Acoustic"', 'Reverb:Use_Preset="<Current Settings>"']) {
+		assert.throws(() => parseAudacityEffectMacro(input), /unresolved Audacity preset/u);
+	}
 });

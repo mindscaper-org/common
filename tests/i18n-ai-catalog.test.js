@@ -28,17 +28,18 @@ const AUDACITY = {
 };
 
 test('a catalog serves any known canonical locale; the machine translator covers non-English locales', () => {
-	assert.equal(assertTranslationCatalogLocale('fr'), 'fr');
-	assert.equal(assertTranslationCatalogLocale('en-GB'), 'en-GB');
-	assert.equal(assertTranslationCatalogLocale('de'), 'de');
-	assert.throws(() => assertTranslationCatalogLocale('fr_FR'), /Unknown or non-canonical/u);
-	assert.throws(() => assertTranslationCatalogLocale('tlh'), /Unknown or non-canonical/u);
-	assert.throws(() => assertTranslationCatalogLocale('../fr'), /Unknown or non-canonical/u);
-	assert.equal(assertMachineTranslatableLocale('fr'), 'fr');
-	assert.equal(assertMachineTranslatableLocale('zh-CN'), 'zh-CN');
-	assert.equal(assertMachineTranslatableLocale('sr-Latn-BA'), 'sr-Latn-BA');
-	assert.throws(() => assertMachineTranslatableLocale('en'), /bundled human catalog/u);
-	assert.throws(() => assertMachineTranslatableLocale('en-GB'), /bundled human catalog/u);
+	for (const input of ['fr', 'en-GB', 'de']) {
+		assert.equal(assertTranslationCatalogLocale(input), input);
+	}
+	for (const input of ['fr_FR', 'tlh', '../fr']) {
+		assert.throws(() => assertTranslationCatalogLocale(input), /Unknown or non-canonical/u);
+	}
+	for (const input of ['fr', 'zh-CN', 'sr-Latn-BA']) {
+		assert.equal(assertMachineTranslatableLocale(input), input);
+	}
+	for (const input of ['en', 'en-GB']) {
+		assert.throws(() => assertMachineTranslatableLocale(input), /bundled human catalog/u);
+	}
 	assert.equal(assertMachineTranslatableLocale('de'), 'de');
 	assert.throws(() => assertMachineTranslatableLocale('fr_FR'), /Unknown or non-canonical/u);
 });
@@ -117,8 +118,12 @@ test('a catalog file is refused when its shape, order, provenance or entries are
 	assert.throws(() => assertTranslationCatalogFile({ ...valid, entries: { h: ['human', 'H', 'h'], a: ['machine', 'A', 'a'] } }, 'fr'), /sorted/u);
 	assert.throws(() => assertTranslationCatalogFile({ ...valid, entries: { a: ['A', 'a'] } }, 'fr'), /triple/u);
 	assert.throws(() => assertTranslationCatalogFile({ ...valid, entries: { a: ['elsewhere', 'A', 'a'] } }, 'fr'), /triple/u);
-	assert.throws(() => assertTranslationCatalogFile({ ...valid, entries: { a: ['machine', 'A {n}', 'a'] } }, 'fr'), /acceptable/u);
-	assert.throws(() => assertTranslationCatalogFile({ ...valid, entries: { a: ['machine', 'A', 'a…'] } }, 'fr'), /acceptable/u);
+	for (const [input, input2] of [
+		['A {n}', 'a'],
+		['A', 'a…'],
+	]) {
+		assert.throws(() => assertTranslationCatalogFile({ ...valid, entries: { a: ['machine', input, input2] } }, 'fr'), /acceptable/u);
+	}
 	assert.throws(() => assertTranslationCatalogFile({ ...valid, entries: {} }, 'fr'), /no entries/u);
 	assert.throws(() => assertTranslationCatalogFile({ ...valid, locale: 'tlh' }, 'tlh'), /Unknown or non-canonical/u);
 });

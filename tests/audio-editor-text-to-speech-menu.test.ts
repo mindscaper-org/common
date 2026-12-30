@@ -33,8 +33,9 @@ test('speech copy uses German and falls back to English for unsupported locales'
 	assert.equal(german['ui.textToSpeech.title'], 'Text zu Sprache');
 	assert.equal(english['ui.textToSpeech.modelPurpose'], 'Speech synthesis');
 	assert.equal(german['ui.textToSpeech.modelPurpose'], 'Sprachsynthese');
-	assert.equal(unsupported['ui.textToSpeech.title'], english['ui.textToSpeech.title']);
-	assert.equal(unsupported['ui.textToSpeech.modelPurpose'], english['ui.textToSpeech.modelPurpose']);
+	for (const property of ['ui.textToSpeech.title', 'ui.textToSpeech.modelPurpose'] as const) {
+		assert.equal(unsupported[property], english[property]);
+	}
 });
 
 test('Text to Speech stays absent in web builds and disabled during blocked editing', () => {

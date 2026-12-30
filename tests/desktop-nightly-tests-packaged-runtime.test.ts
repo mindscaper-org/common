@@ -360,9 +360,13 @@ test('nightly product staging builds isolated Soundscaper, Framescaper and Motio
 				sourceRevision,
 				target: { platform: 'linux', arch: 'x64' },
 			}));
-			await mkdir(join(root, '.desktop-build/app/desktop'), { recursive: true });
-			await mkdir(join(root, '.desktop-build/renderer/assets'), { recursive: true });
-			await mkdir(join(root, '.desktop-build/renderer-source-maps'), { recursive: true });
+			for (const input of [
+				'.desktop-build/app/desktop',
+				'.desktop-build/renderer/assets',
+				'.desktop-build/renderer-source-maps',
+			] as const) {
+				await mkdir(join(root, input), { recursive: true });
+			}
 			await writeFile(join(root, '.desktop-build/app/desktop/main.mjs'), `${productId} main`);
 			await writeFile(join(root, '.desktop-build/renderer/assets/editor.js'), `${productId} renderer`);
 			await writeFile(join(root, '.desktop-build/renderer-source-maps/editor.js.map'), '{}');

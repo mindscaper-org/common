@@ -11,8 +11,9 @@ test('speech helpers admit zero output, scratch and data-plane authority', () =>
 	assert.equal(policy.maximumInFlightChunks, 0);
 	assert.deepEqual(validateHelperWireResourcePolicy(policy, 'assistance-speech'), policy);
 	for (const key of ['maximumOutputBytes', 'maximumScratchBytes', 'maximumDataPlaneBytes', 'maximumInFlightChunks'] as const) {
-		assert.throws(() => normalizeHelperResourcePolicy({ [key]: -1 }, 'assistance-speech'), /lower-only/u);
-		assert.throws(() => normalizeHelperResourcePolicy({ [key]: .5 }, 'assistance-speech'), /lower-only/u);
+		for (const input of [-1, .5] as const) {
+			assert.throws(() => normalizeHelperResourcePolicy({ [key]: input }, 'assistance-speech'), /lower-only/u);
+		}
 	}
 	assert.throws(() => normalizeHelperResourcePolicy({ maximumDataPlaneBytes: 1 }, 'assistance-speech'), /lower-only/u);
 });

@@ -8,11 +8,15 @@ import { sourceLineCount } from '../scripts/lib/source-line-count.mjs';
 test('a trailing newline does not add a line', () => {
 	// The module-size tests once counted the empty string after the final newline, so a file
 	// exactly on the 600-line ceiling passed scripts/check-file-size.mjs and failed the test.
-	assert.equal(sourceLineCount('one\ntwo\n'), 2);
-	assert.equal(sourceLineCount('one\ntwo'), 2);
-	assert.equal(sourceLineCount('one\ntwo\n\n'), 3);
-	assert.equal(sourceLineCount('one'), 1);
-	assert.equal(sourceLineCount(''), 0);
+	for (const [input, expected] of [
+		['one\ntwo\n', 2],
+		['one\ntwo', 2],
+		['one\ntwo\n\n', 3],
+		['one', 1],
+		['', 0],
+	]) {
+		assert.equal(sourceLineCount(input), expected);
+	}
 });
 
 test('every newline convention counts the same way', () => {

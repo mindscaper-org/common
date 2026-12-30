@@ -71,23 +71,17 @@ async function assertManifestUnreadable(value: unknown) {
 	assert.equal(availability.reason, 'manifest-unreadable');
 }
 
-test('native addon admission rejects an empty addon version', async () => {
-	await assertManifestUnreadable(manifest({
-		addon: { version: '', napiVersion: 8, payloadName: 'soundscaper_helper.node' },
-	}));
-});
-
-test('native addon admission rejects a non-positive N-API version', async () => {
-	await assertManifestUnreadable(manifest({
-		addon: { version: '1.1.0', napiVersion: 0, payloadName: 'soundscaper_helper.node' },
-	}));
-});
-
-test('native addon admission rejects a payload name containing path traversal', async () => {
-	await assertManifestUnreadable(manifest({
-		addon: { version: '1.1.0', napiVersion: 8, payloadName: '../soundscaper_helper.node' },
-	}));
-});
+for (const [name, input, input2, input3] of [
+	['native addon admission rejects an empty addon version', '', 8, 'soundscaper_helper.node'],
+	['native addon admission rejects a non-positive N-API version', '1.1.0', 0, 'soundscaper_helper.node'],
+	['native addon admission rejects a payload name containing path traversal', '1.1.0', 8, '../soundscaper_helper.node'],
+] as const) {
+	test(name, async () => {
+		await assertManifestUnreadable(manifest({
+			addon: { version: input, napiVersion: input2, payloadName: input3 },
+		}));
+	});
+}
 
 test('native addon admission rejects duplicate target identities', async () => {
 	const target = (manifest() as { targets: unknown[] }).targets[0];

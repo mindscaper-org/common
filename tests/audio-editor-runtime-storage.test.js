@@ -133,8 +133,9 @@ test('source pruning preserves live history and retained revisions before removi
 
 	await store.saveProject(project(1, 'original', ['abandoned']));
 	await store.saveProject(project(2, 'effect-1'));
-	assert.equal((await store.getSourceMetadata('original')).pendingProjectUntil, undefined);
-	assert.equal((await store.getSourceMetadata('effect-1')).pendingProjectUntil, undefined);
+	for (const input of ['original', 'effect-1']) {
+		assert.equal((await store.getSourceMetadata(input)).pendingProjectUntil, undefined);
+	}
 	assert.equal(typeof (await store.getSourceMetadata('effect-2')).pendingProjectUntil, 'string');
 	let result = await store.pruneUnreferencedSources({
 		protectedProjects: [project(3, 'effect-2')],
@@ -142,13 +143,17 @@ test('source pruning preserves live history and retained revisions before removi
 		now: pruneNow,
 	});
 	assert.deepEqual(result.deletedSourceIds, ['abandoned']);
-	assert.equal(await store.getSourceMetadata('original') != null, true);
-	assert.equal(await store.getSourceMetadata('effect-1') != null, true);
-	assert.equal(await store.getSourceMetadata('effect-2') != null, true);
+	for (const input of ['original', 'effect-1', 'effect-2']) {
+		assert.equal(await store.getSourceMetadata(input) != null, true);
+	}
 	assert.equal(await store.getSourceMetadata('abandoned'), null);
-	assert.equal(await store.loadAnalysis('audio-editor-peaks-v1:abandoned'), null);
-	assert.equal(await store.loadAnalysis('audio-editor-peaks-v2:abandoned'), null);
-	assert.equal(await store.loadAnalysis('audio-editor-frequency-waveform-v1:abandoned'), null);
+	for (const input of [
+		'audio-editor-peaks-v1:abandoned',
+		'audio-editor-peaks-v2:abandoned',
+		'audio-editor-frequency-waveform-v1:abandoned',
+	]) {
+		assert.equal(await store.loadAnalysis(input), null);
+	}
 	assert.deepEqual((await store.loadProject('retained-project', { revision: 1 })).sources.map((source) => source.id), ['original']);
 
 	await store.saveProject(project(3, 'effect-2'));
@@ -156,9 +161,13 @@ test('source pruning preserves live history and retained revisions before removi
 	result = await store.pruneUnreferencedSources({ minimumAgeMs: 0, now: pruneNow });
 	assert.deepEqual(result.deletedSourceIds, ['original']);
 	assert.equal(await store.getSourceMetadata('original'), null);
-	assert.equal(await store.loadAnalysis('audio-editor-peaks-v1:original'), null);
-	assert.equal(await store.loadAnalysis('audio-editor-peaks-v2:original'), null);
-	assert.equal(await store.loadAnalysis('audio-editor-frequency-waveform-v1:original'), null);
+	for (const input of [
+		'audio-editor-peaks-v1:original',
+		'audio-editor-peaks-v2:original',
+		'audio-editor-frequency-waveform-v1:original',
+	]) {
+		assert.equal(await store.loadAnalysis(input), null);
+	}
 	await assert.rejects(async () => {
 		for await (const _chunk of store.readSourceChunks('original')) { /* consume */ }
 	}, /could not be found/);

@@ -41,8 +41,12 @@ const lanes = [lane('voice', 100, 220), lane('labels', 220, 260), lane('music', 
 const scrollRoot = { querySelectorAll: () => lanes };
 
 test('a selection drag includes every crossed lane in either direction, including label tracks', () => {
-	assert.deepEqual(timelineSelectionDragTrackIds(lanes[0], scrollRoot, 350), ['voice', 'labels', 'music']);
-	assert.deepEqual(timelineSelectionDragTrackIds(lanes[2], scrollRoot, 150), ['voice', 'labels', 'music']);
+	for (const [input, input2] of [
+		[0, 350],
+		[2, 150],
+	] as const) {
+		assert.deepEqual(timelineSelectionDragTrackIds(lanes[input], scrollRoot, input2), ['voice', 'labels', 'music']);
+	}
 });
 
 test('reversing a drag removes tracks outside its current span', () => {
@@ -52,8 +56,12 @@ test('reversing a drag removes tracks outside its current span', () => {
 });
 
 test('a drag beyond the track list keeps the crossed tracks without inventing a drop target', () => {
-	assert.deepEqual(timelineSelectionDragTrackIds(lanes[0], scrollRoot, 500), ['voice', 'labels', 'music']);
-	assert.deepEqual(timelineSelectionDragTrackIds(lanes[2], scrollRoot, 0), ['voice', 'labels', 'music']);
+	for (const [input, input2] of [
+		[0, 500],
+		[2, 0],
+	] as const) {
+		assert.deepEqual(timelineSelectionDragTrackIds(lanes[input], scrollRoot, input2), ['voice', 'labels', 'music']);
+	}
 });
 
 test('lane boundaries belong to the next track and a disconnected lane keeps its own scope', () => {

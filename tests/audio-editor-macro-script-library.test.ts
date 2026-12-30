@@ -51,8 +51,9 @@ test('a program is admitted with bounded fields', () => {
 test('legacy review metadata round-trips while all nonempty programs remain runnable', () => {
 	// Imported and authored programs share the same explicit sandboxed Run action.
 	assert.equal(macroScriptIsRunnable({ trust: 'authored', source: 'anything' }), true);
-	assert.equal(macroScriptIsRunnable({ trust: 'imported-untrusted', source: 'x', trustedSource: 'x' }), true);
-	assert.equal(macroScriptIsRunnable({ trust: 'imported-trusted', source: 'x', trustedSource: 'x' }), true);
+	for (const input of ['imported-untrusted', 'imported-trusted'] as const) {
+		assert.equal(macroScriptIsRunnable({ trust: input, source: 'x', trustedSource: 'x' }), true);
+	}
 	assert.equal(
 		macroScriptIsRunnable({ trust: 'imported-trusted', source: 'x ', trustedSource: 'x' }),
 		true,

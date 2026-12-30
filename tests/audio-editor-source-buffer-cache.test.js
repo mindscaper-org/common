@@ -113,9 +113,9 @@ test('lowering maxBytes evicts least-recently-used entries immediately', () => {
 		maxBytes: 24,
 		onEvict: (event) => evicted.push([event.key, event.reason]),
 	});
-	cache.set('first', audioBuffer(2, 1));
-	cache.set('second', audioBuffer(2, 1));
-	cache.set('third', audioBuffer(2, 1));
+	for (const input of ['first', 'second', 'third']) {
+		cache.set(input, audioBuffer(2, 1));
+	}
 	cache.get('first');
 
 	assert.equal(cache.setMaxBytes(16), cache);
@@ -149,8 +149,9 @@ test('a pressure trim walks the LRU order once even when it evicts many entries'
 });
 
 test('invalid budgets and byte estimates fail before mutating the cache', () => {
-	assert.throws(() => new SourceBufferCache({ maxBytes: -1 }), /maxBytes/);
-	assert.throws(() => new SourceBufferCache({ maxBytes: 1.5 }), /maxBytes/);
+	for (const input of [-1, 1.5]) {
+		assert.throws(() => new SourceBufferCache({ maxBytes: input }), /maxBytes/);
+	}
 	assert.throws(() => new SourceBufferCache({ estimateBytes: null }), /estimateBytes/);
 	assert.throws(() => estimateAudioBufferBytes({ length: 1.5, numberOfChannels: 2 }), /length/);
 	assert.throws(() => estimateAudioBufferBytes({ length: 1, numberOfChannels: -1 }), /numberOfChannels/);

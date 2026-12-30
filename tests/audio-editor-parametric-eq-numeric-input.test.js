@@ -16,18 +16,16 @@ test('parametric EQ numeric commits preserve valid input and restore invalid or 
 		commit: true,
 		value: 2.75,
 	});
-	assert.deepEqual(resolveParametricEqNumericCommit('', '1', false), {
-		commit: false,
-		replacement: '1',
-	});
-	assert.deepEqual(resolveParametricEqNumericCommit('not-a-number', '1', false), {
-		commit: false,
-		replacement: '1',
-	});
-	assert.deepEqual(resolveParametricEqNumericCommit('2.75', '1', true), {
-		commit: false,
-		replacement: '1',
-	});
+	for (const [input, input2] of [
+		['', false],
+		['not-a-number', false],
+		['2.75', true],
+	]) {
+		assert.deepEqual(resolveParametricEqNumericCommit(input, '1', input2), {
+			commit: false,
+			replacement: '1',
+		});
+	}
 });
 
 test('parametric EQ numeric control keeps its bounded decimal input contract', () => {

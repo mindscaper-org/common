@@ -241,9 +241,9 @@ test('one uncovered statement, function or branch fails the E2E union instead of
 		expectedRevision: fixture.inventory.sourceRevision,
 	});
 
-	assert.equal(result.metrics.statements.percentage < 100, true);
-	assert.equal(result.metrics.functions.percentage < 100, true);
-	assert.equal(result.metrics.branches.percentage < 100, true);
+	for (const property of ['statements', 'functions', 'branches']) {
+		assert.equal(result.metrics[property].percentage < 100, true);
+	}
 	assert.match(result.failures.join('\n'), /statements coverage is .* below the required 100%/u);
 	assert.match(result.failures.join('\n'), /functions coverage is .* below the required 100%/u);
 	assert.match(result.failures.join('\n'), /branches coverage is .* below the required 100%/u);

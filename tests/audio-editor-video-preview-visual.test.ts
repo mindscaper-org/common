@@ -26,8 +26,9 @@ test('video preview visuals prefer canonical clips and fall back to transient so
 	};
 
 	assert.strictEqual(resolveVideoPreviewVisual(controller, 'canonical-clip', 'original-video'), clip);
-	assert.strictEqual(resolveVideoPreviewVisual(controller, 'canonical-clip', 'fallback-video'), source);
-	assert.strictEqual(resolveVideoPreviewVisual(controller, 'transient-clip', 'fallback-video'), source);
+	for (const input of ['canonical-clip', 'transient-clip'] as const) {
+		assert.strictEqual(resolveVideoPreviewVisual(controller, input, 'fallback-video'), source);
+	}
 	assert.deepEqual(calls, [
 		'clip:canonical-clip',
 		'clip:canonical-clip',

@@ -117,13 +117,15 @@ test('linked video moves create crossfades with aligned audio and reject a third
 
 	controller.actions.clip.move('persisted-timeline-video', 'persisted-video-track', 24_000);
 	let snapshot = controller.getSnapshot();
-	assert.equal(runtimeClip(snapshot.project, 'persisted-timeline-video').timelineStartFrame, 24_000);
-	assert.equal(runtimeClip(snapshot.project, 'persisted-timeline-audio').timelineStartFrame, 24_000);
+	for (const input of ['persisted-timeline-video', 'persisted-timeline-audio']) {
+		assert.equal(runtimeClip(snapshot.project, input).timelineStartFrame, 24_000);
+	}
 
 	controller.actions.edit.undo();
 	snapshot = controller.getSnapshot();
-	assert.equal(runtimeClip(snapshot.project, 'persisted-timeline-video').timelineStartFrame, 0);
-	assert.equal(runtimeClip(snapshot.project, 'persisted-timeline-audio').timelineStartFrame, 0);
+	for (const input of ['persisted-timeline-video', 'persisted-timeline-audio']) {
+		assert.equal(runtimeClip(snapshot.project, input).timelineStartFrame, 0);
+	}
 	controller.actions.edit.redo();
 	assert.equal(
 		runtimeClip(controller.getSnapshot().project, 'persisted-timeline-video').timelineStartFrame,

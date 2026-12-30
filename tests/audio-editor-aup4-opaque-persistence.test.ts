@@ -59,14 +59,15 @@ test('opaque AUP4 int64 rehydration rejects noncanonical and out-of-range decima
 	for (const value of ['-0', '+1', '01', '9223372036854775808', '-9223372036854775809']) {
 		assert.equal(rehydrateAup4OpaqueInt64Attribute({ ...attribute, value }), null);
 	}
-	assert.deepEqual(
-		rehydrateAup4OpaqueInt64Attribute({ ...attribute, value: '-9223372036854775808' }),
-		{ ...attribute, value: -9_223_372_036_854_775_808n },
-	);
-	assert.deepEqual(
-		rehydrateAup4OpaqueInt64Attribute({ ...attribute, value: '9223372036854775807' }),
-		{ ...attribute, value: 9_223_372_036_854_775_807n },
-	);
+	for (const [input, expected] of [
+		['-9223372036854775808', -9_223_372_036_854_775_808n],
+		['9223372036854775807', 9_223_372_036_854_775_807n],
+	] as const) {
+		assert.deepEqual(
+			rehydrateAup4OpaqueInt64Attribute({ ...attribute, value: input }),
+			{ ...attribute, value: expected },
+		);
+	}
 });
 
 test('AUP4 conversion persists nested int64 attributes safely and re-exports exact values', async () => {

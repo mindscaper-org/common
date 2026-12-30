@@ -202,12 +202,11 @@ test('memory linked binding pruning retains another editor\'s unsaved history', 
 			id: 'project-a', revision: 2, sources: [source], clips: [clip],
 			tracks: [createVideoTrack({ id: 'track-a', clipIds: [clip.id] })],
 		}), { protectedLinkedVideoSourceIds: [source.id] });
-		await second.saveProject(createCurrentAudioEditorProject({ id: 'project-a', revision: 3 }), {
-			protectedLinkedVideoSourceIds: [],
-		});
-		await second.saveProject(createCurrentAudioEditorProject({ id: 'project-a', revision: 4 }), {
-			protectedLinkedVideoSourceIds: [],
-		});
+		for (const input of [3, 4] as const) {
+			await second.saveProject(createCurrentAudioEditorProject({ id: 'project-a', revision: input }), {
+				protectedLinkedVideoSourceIds: [],
+			});
+		}
 
 		assert.ok(await first.getLinkedVideoOriginalBinding('project-a', source.id));
 		assert.deepEqual(released, []);

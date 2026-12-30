@@ -103,10 +103,13 @@ test('full-range audition bypasses filtering and one-sided bands allocate only o
 		engine.setPlaybackFrequencyRange({ minimumFrequency: 0, maximumFrequency: 24_000 });
 		await engine.play();
 		assert.deepEqual(listeningPath(host).map((node) => node.kind), ['gain', 'destination']);
-		engine.setPlaybackFrequencyRange({ minimumFrequency: 0, maximumFrequency: 1_000 });
-		assert.deepEqual(listeningPath(host).slice(1, -1).map((node) => node.type), ['lowpass', 'lowpass']);
-		engine.setPlaybackFrequencyRange({ minimumFrequency: 1_000, maximumFrequency: 24_000 });
-		assert.deepEqual(listeningPath(host).slice(1, -1).map((node) => node.type), ['highpass', 'highpass']);
+		for (const [input, input2, expected] of [
+			[0, 1_000, 'lowpass'],
+			[1_000, 24_000, 'highpass'],
+		] as const) {
+			engine.setPlaybackFrequencyRange({ minimumFrequency: input, maximumFrequency: input2 });
+			assert.deepEqual(listeningPath(host).slice(1, -1).map((node) => node.type), [expected, expected]);
+		}
 		engine.setPlaybackFrequencyRange(null);
 		assert.deepEqual(listeningPath(host).map((node) => node.kind), ['gain', 'destination']);
 	} finally {

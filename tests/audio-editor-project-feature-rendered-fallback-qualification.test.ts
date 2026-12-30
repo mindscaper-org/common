@@ -75,13 +75,14 @@ test('video relationships admit only unavailable video effects', () => {
 });
 
 test('rendered fallback qualification requires both declared and effective dispositions', () => {
-	assert.equal(qualified(
-		'audio-playback', 'project-audio-mix-v1', 'org.example.future',
-		'unavailable', 'bypass', 'rendered-fallback',
-	), false);
-	assert.equal(qualified(
-		'audio-playback', 'project-audio-mix-v1', 'org.example.future',
-		'unavailable', 'rendered-fallback', 'bypassed',
-	), false);
+	for (const [input, input2] of [
+		['bypass', 'rendered-fallback'],
+		['rendered-fallback', 'bypassed'],
+	] as const) {
+		assert.equal(qualified(
+			'audio-playback', 'project-audio-mix-v1', 'org.example.future',
+			'unavailable', input, input2,
+		), false);
+	}
 	assert.equal(qualified('audio-playback', 'future-role', 'org.example.future'), false);
 });

@@ -388,10 +388,10 @@ test('Video publication, trim, listing and deletion leave other cache kinds unde
 		await f.cache.store(identity(), new Blob(['body']), hash('body'));
 		const video = new VideoDerivativeRepository({ memory: getMemoryDatabase(f.name), database: async () => f.database }, new OpfsRepository({ preferOpfs: false }),
 			{ cacheLimits: { maximumEntries: 1, maximumBytes: 4 } });
-		await video.saveDerivative('source', { type: 'thumbnail', blob: new Blob(['vid']) });
-		assert.equal((await f.cache.load(identity()))?.body.size, 4);
-		await video.saveDerivative('source', { type: 'poster', blob: new Blob(['vid']) });
-		assert.equal((await f.cache.load(identity()))?.body.size, 4);
+		for (const value of ['thumbnail', 'poster'] as const) {
+			await video.saveDerivative('source', { type: value, blob: new Blob(['vid']) });
+			assert.equal((await f.cache.load(identity()))?.body.size, 4);
+		}
 		assert.equal((await video.allDerivativeRecords()).length, 1);
 		assert.equal((await video.trimDerivatives({ maximumEntries: 0, maximumBytes: 0 })).removedEntries, 1);
 		assert.equal((await f.cache.load(identity()))?.body.size, 4);

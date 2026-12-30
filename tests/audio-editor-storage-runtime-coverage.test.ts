@@ -252,9 +252,13 @@ test('project repository rejects unstable IDs and prunes malformed memory revisi
 	}, 2);
 	await assert.rejects(repository.save({ id: '' }), /stable string id/u);
 
-	await repository.save({ id: 'project', revision: 0, updatedAt: '2026-01-01' });
-	await repository.save({ id: 'project', revision: 1, updatedAt: '2026-01-02' });
-	await repository.save({ id: 'project', revision: 2, updatedAt: '2026-01-03' });
+	for (const [input, input2] of [
+		[0, '2026-01-01'],
+		[1, '2026-01-02'],
+		[2, '2026-01-03'],
+	] as const) {
+		await repository.save({ id: 'project', revision: input, updatedAt: input2 });
+	}
 	assert.deepEqual((await repository.listRevisions('project')).map(({ revision }) => revision), [2, 1]);
 
 	memory.revisions.set('invalid-null', null);

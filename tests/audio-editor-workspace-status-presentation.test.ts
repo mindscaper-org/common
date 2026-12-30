@@ -15,10 +15,12 @@ test('errors move to toasts without expanding or duplicating the status toolbar'
 });
 
 test('ordinary progress and completion remain in the status toolbar', () => {
-	assert.deepEqual(workspaceStatusPresentation({ message: 'Exporting', state: 'info' }, null, 'Ready'), {
-		statusMessage: 'Exporting', statusState: 'info', statusError: null,
-	});
-	assert.deepEqual(workspaceStatusPresentation({ message: 'Saved', state: 'success' }, null, 'Ready'), {
-		statusMessage: 'Saved', statusState: 'success', statusError: null,
-	});
+	for (const [input, input2] of [
+		['Exporting', 'info'],
+		['Saved', 'success'],
+	] as const) {
+		assert.deepEqual(workspaceStatusPresentation({ message: input, state: input2 }, null, 'Ready'), {
+			statusMessage: input, statusState: input2, statusError: null,
+		});
+	}
 });

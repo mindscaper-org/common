@@ -17,13 +17,14 @@ test('project XML document limits measure encoded UTF-8 bytes', () => {
 	assert.throws(() => parseXmlDocument('<x>ééé</x>', { ...DAWPROJECT_XML_LIMITS, maximumBytes: 11 }), /byte limit/u);
 });
 
-test('project XML element text limits measure encoded UTF-8 bytes', () => {
-	assert.throws(() => parseXmlDocument('<x>ééé</x>', { ...DAWPROJECT_XML_LIMITS, maximumTextBytes: 5 }), /bytes of text/u);
-});
-
-test('CDATA consumes the same bounded element text budget as ordinary text', () => {
-	assert.throws(() => parseXmlDocument('<x><![CDATA[abcdef]]></x>', { ...DAWPROJECT_XML_LIMITS, maximumTextBytes: 5 }), /bytes of text/u);
-});
+for (const [name, input] of [
+	['project XML element text limits measure encoded UTF-8 bytes', '<x>ééé</x>'],
+	['CDATA consumes the same bounded element text budget as ordinary text', '<x><![CDATA[abcdef]]></x>'],
+] as const) {
+	test(name, () => {
+		assert.throws(() => parseXmlDocument(input, { ...DAWPROJECT_XML_LIMITS, maximumTextBytes: 5 }), /bytes of text/u);
+	});
+}
 
 test('exported clip names retain tabs and newlines when XML is read again', () => {
 	const name = 'First\tsecond\nthird\rfourth';

@@ -54,8 +54,9 @@ test('returning to a cached transfer page still allows a later large archive con
 			openStore: async () => ({ id: 'fake', label: 'Fake', store: new FakeStore(), close: async () => undefined }) as never,
 		},
 	});
-	lifecycle.dispatchEvent(Object.assign(new Event('pagehide'), { persisted: true }));
-	lifecycle.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }));
+	for (const input of ['pagehide', 'pageshow'] as const) {
+		lifecycle.dispatchEvent(Object.assign(new Event(input), { persisted: true }));
+	}
 
 	const input = receiver.document.body.querySelector('input[type=file]');
 	assert.ok(input);

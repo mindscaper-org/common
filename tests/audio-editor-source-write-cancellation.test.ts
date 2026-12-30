@@ -7,7 +7,7 @@ import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { SourceRepository } from '../src/common/editor/storage/source-repository.ts';
 import { SourceWriteLifecycleCoordinator } from '../src/common/editor/storage/source-write-lifecycle.ts';
 import { sourceMetadata, sourceWriterFixture, type FixtureHooks } from './helpers/source-writer-fixture.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { deferredResolution as deferred } from './helpers/async-test-control.ts';
 
 test('source maintenance can retry the same admission after staged body cleanup fails', async () => {
 	const failure = new Error('Temporary cleanup failure.');
@@ -423,9 +423,4 @@ test('base deletion fences a derived source whose replacement payload is still s
 
 function abortReason(message: string) {
 	return new DOMException(message, 'AbortError');
-}
-
-function deferred<Value>() {
-	const { promise, resolve } = createTestDeferred<Value>();
-	return { promise, resolve };
 }

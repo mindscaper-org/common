@@ -115,19 +115,27 @@ test('pending project dispatch stays serial and retries its visible head for a r
 });
 
 test('native file filters cover the editor import and export formats', () => {
-	assert.equal(acceptsFile('project', '/tmp/session.AUP3'), true);
-	assert.equal(acceptsFile('project', '/tmp/session.AUP4'), true);
-	assert.equal(acceptsFile('audio', '/tmp/session.AUP3'), false);
-	assert.equal(acceptsFile('media', '/tmp/session.AUP3'), false);
-	assert.equal(acceptsFile('audio', '/tmp/take.wv'), true);
-	assert.equal(acceptsFile('audio', '/tmp/large-master.rf64'), true);
-	assert.equal(acceptsFile('media', '/tmp/master.BW64'), true);
+	for (const [input, input2, expected] of [
+		['project', '/tmp/session.AUP3', true],
+		['project', '/tmp/session.AUP4', true],
+		['audio', '/tmp/session.AUP3', false],
+		['media', '/tmp/session.AUP3', false],
+		['audio', '/tmp/take.wv', true],
+		['audio', '/tmp/large-master.rf64', true],
+		['media', '/tmp/master.BW64', true],
+	]) {
+		assert.equal(acceptsFile(input, input2), expected);
+	}
 	assert.equal(mimeTypeForPath('/tmp/large-master.rf64'), 'audio/rf64');
 	assert.equal(mimeTypeForPath('/tmp/master.bw64'), 'audio/bw64');
-	assert.equal(acceptsFile('media', '/tmp/captions.srt'), true);
-	assert.equal(acceptsFile('media', '/tmp/labels.TXT'), true);
-	assert.equal(acceptsFile('labels', '/tmp/captions.vtt'), true);
-	assert.equal(acceptsFile('media', '/tmp/album.CUE'), true);
+	for (const [input, input2] of [
+		['media', '/tmp/captions.srt'],
+		['media', '/tmp/labels.TXT'],
+		['labels', '/tmp/captions.vtt'],
+		['media', '/tmp/album.CUE'],
+	]) {
+		assert.equal(acceptsFile(input, input2), true);
+	}
 	assert.equal(mimeTypeForPath('/tmp/album.cue'), 'application/x-cue');
 	assert.equal(acceptsFile('labels', '/tmp/captions.csv'), false);
 	assert.equal(validateSaveChoice({ purpose: 'audio', suggestedName: 'stems.zip' }).suggestedName, 'stems.zip');
@@ -206,10 +214,13 @@ test('sandbox preload exposes only the versioned narrow bridge', async () => {
 	assert.equal(Object.isFrozen(bridge.v1), true);
 	bridge.v1.signalReady();
 	assert.deepEqual(calls[0], { method: 'send', channel: 'soundscaper:v1:renderer:ready', value: undefined });
-	await bridge.v1.editText('copy');
-	assert.deepEqual(calls[1], { method: 'invoke', channel: 'soundscaper:v1:text:edit', value: 'copy' });
-	await bridge.v1.editText('selectAll');
-	assert.deepEqual(calls[2], { method: 'invoke', channel: 'soundscaper:v1:text:edit', value: 'selectAll' });
+	for (const [input, input2] of [
+		['copy', 1],
+		['selectAll', 2],
+	]) {
+		await bridge.v1.editText(input);
+		assert.deepEqual(calls[input2], { method: 'invoke', channel: 'soundscaper:v1:text:edit', value: input });
+	}
 	assert.throws(() => bridge.v1.editText('select-all'), /Unsupported text edit command/);
 	await bridge.v1.beginWrite({ targetId: 'a'.repeat(48), maximumSize: 123 });
 	assert.equal(calls[3].method, 'invoke');

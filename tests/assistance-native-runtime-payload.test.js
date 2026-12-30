@@ -33,11 +33,15 @@ for (const targetId of Object.keys(manifest.targets)) test(`package-generated ${
 });
 
 test('platform identities map only to the five release targets', () => {
-	assert.equal(assistanceNativeRuntimeTargetId({ platform: 'linux', arch: 'x64' }), 'linux-x64');
-	assert.equal(assistanceNativeRuntimeTargetId({ platform: 'linux', arch: 'arm64' }), 'linux-arm64');
-	assert.equal(assistanceNativeRuntimeTargetId({ platform: 'darwin', arch: 'arm64' }), 'mac-arm64');
-	assert.equal(assistanceNativeRuntimeTargetId({ platform: 'win32', arch: 'x64' }), 'win-x64');
-	assert.equal(assistanceNativeRuntimeTargetId({ platform: 'win32', arch: 'arm64' }), 'win-arm64');
+	for (const [input, input2, expected] of [
+		['linux', 'x64', 'linux-x64'],
+		['linux', 'arm64', 'linux-arm64'],
+		['darwin', 'arm64', 'mac-arm64'],
+		['win32', 'x64', 'win-x64'],
+		['win32', 'arm64', 'win-arm64'],
+	]) {
+		assert.equal(assistanceNativeRuntimeTargetId({ platform: input, arch: input2 }), expected);
+	}
 	assert.throws(() => assistanceNativeRuntimeTargetId({ platform: 'darwin', arch: 'x64' }), /unsupported/iu);
 });
 

@@ -61,8 +61,12 @@ test('actual authored nested keys remain editable and portable after MIDI refusa
 	const runtime = await midiImportArchiveCustody(context, { sourcePcmExpectation: source => initiallySilent.has(source.id) ? 'silent' : 'audible' });
 	const created = await runtime.controller.actions.midi.addTrack();
 	for (const source of midiProject(runtime.controller.project).sources) initiallySilent.add(source.id);
-	await runtime.controller.actions.midi.addNote(created.clipId, { id: 'first', pitch: 60, channel: 0, velocity: 100, startFrame: 0, durationFrames: 24_000 });
-	await runtime.controller.actions.midi.addNote(created.clipId, { id: 'nested', pitch: 60, channel: 0, velocity: 60, startFrame: 6000, durationFrames: 6000 });
+	for (const [value, value2, value3, value4] of [
+		['first', 100, 0, 24_000],
+		['nested', 60, 6000, 6000],
+	] as const) {
+		await runtime.controller.actions.midi.addNote(created.clipId, { id: value, pitch: 60, channel: 0, velocity: value2, startFrame: value3, durationFrames: value4 });
+	}
 	const recipient = await runtime.reopen();
 	assert.deepEqual(midiNotes(recipient.project).map(note => [note.startFrame, note.durationFrames, note.velocity]), [[0, 24_000, 100], [6000, 6000, 60]]);
 	const before = structuredClone(recipient.project), writes = recipient.sourceWriteCount(), saves = runtime.saved.length;

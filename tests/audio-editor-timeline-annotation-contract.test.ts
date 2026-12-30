@@ -209,8 +209,9 @@ test('annotation text, IDs, colors, and extensions use bounded canonical wire va
 	for (const color of AUDIO_EDITOR_TIMELINE_ANNOTATION_COLORS) {
 		assert.equal(validateTimelineAnnotationV11(sampleMarker({ color }), TEMPORAL_CONTEXT), true);
 	}
-	assert.equal(validateTimelineAnnotationV11(sampleMarker({ name: '' }), TEMPORAL_CONTEXT), true);
-	assert.equal(validateTimelineAnnotationV11(sampleMarker({ name: '音楽 🎵' }), TEMPORAL_CONTEXT), true);
+	for (const input of ['', '音楽 🎵'] as const) {
+		assert.equal(validateTimelineAnnotationV11(sampleMarker({ name: input }), TEMPORAL_CONTEXT), true);
+	}
 
 	for (const [field, value] of [
 		['id', ''],

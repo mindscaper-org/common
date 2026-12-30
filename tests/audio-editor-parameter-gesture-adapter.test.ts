@@ -113,14 +113,12 @@ test('generic gestures revoke write authority without reviving stale sessions', 
 		() => harness.adapter.preview('target-1', { amount: 7 }),
 		ParameterGestureAuthorityChangedError,
 	);
-	assert.throws(
-		() => harness.adapter.commit('target-1', { amount: 8 }),
-		ParameterGestureAuthorityChangedError,
-	);
-	assert.throws(
-		() => harness.adapter.commit('target-1', { amount: 9 }),
-		ParameterGestureAuthorityChangedError,
-	);
+	for (const input of [8, 9] as const) {
+		assert.throws(
+			() => harness.adapter.commit('target-1', { amount: input }),
+			ParameterGestureAuthorityChangedError,
+		);
+	}
 	assert.equal(harness.commits, 0);
 	assert.deepEqual(harness.runtimeValue, { amount: 1 });
 

@@ -75,8 +75,9 @@ test('temporary cleanup preserves projects, revisions, originals, canonical PCM,
 	await store.saveVideoDerivative('canonical', {
 		timestamp: 0, type: 'poster', blob: new Blob(['derivative']),
 	} as never);
-	await store.saveProject({ id: 'project', revision: 1, sources: [{ id: 'canonical' }] });
-	await store.saveProject({ id: 'project', revision: 2, sources: [{ id: 'canonical' }] });
+	for (const input of [1, 2] as const) {
+		await store.saveProject({ id: 'project', revision: input, sources: [{ id: 'canonical' }] });
+	}
 	const active = await store.beginSourceWrite('active', {
 		sampleRate: 48_000, channelCount: 1, chunkFrames: 1,
 	});

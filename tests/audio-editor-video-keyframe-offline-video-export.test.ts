@@ -10,8 +10,8 @@ import {
 } from '../src/common/editor/ui/video-keyframe-offline-video-export.ts';
 import type { FfmpegOutputSink } from '../src/common/editor/ffmpeg-output-stream.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
-import type { VideoKeyframeVideoEditorFfmpeg } from '../src/common/editor/video-keyframe-video-encoder.ts';
 import type {
+	VideoKeyframeVideoEditorFfmpeg,
 	VideoKeyframeVideoEncoderRequest,
 	VideoKeyframeVideoSinkEncoderResult,
 } from '../src/common/editor/video-keyframe-video-encoder.ts';

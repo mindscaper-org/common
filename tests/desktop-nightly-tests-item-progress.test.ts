@@ -43,9 +43,13 @@ test('the nightly reporter counts completed logical tests without counting retri
 	reporter.onTestBegin(explicitlySkipped, { retry: 0 });
 	reporter.onTestEnd(explicitlySkipped, { retry: 0, status: 'skipped' });
 	reporter.onTestBegin(tests[0], { retry: 1 });
-	reporter.onTestEnd(tests[0], { retry: 1, status: 'passed' });
-	reporter.onTestEnd(tests[0], { retry: 1, status: 'passed' });
-	reporter.onTestEnd(tests[2], { retry: 1, status: 'timedOut' });
+	for (const [input, value] of [
+		[0, 'passed'],
+		[0, 'passed'],
+		[2, 'timedOut'],
+	] as const) {
+		reporter.onTestEnd(tests[input], { retry: 1, status: value });
+	}
 	reporter.onEnd({ status: 'failed' });
 	const updates: DesktopNightlyTestsItemProgress[] = [];
 	const reader = createDesktopNightlyTestsItemProgressReader((value) => { updates.push(value); });

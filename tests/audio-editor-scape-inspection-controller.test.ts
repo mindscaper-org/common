@@ -6,7 +6,7 @@ import test from 'node:test';
 import { setImmediate as waitForImmediate } from 'node:timers/promises';
 
 import type { ScapeInspectionQuiescenceOptions } from '../src/common/editor/controller/document/internal/scape/scape-inspection-quiescence.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { deferredResolution as deferred } from './helpers/async-test-control.ts';
 
 const assetLoader = `
 	export async function resolve(specifier, context, nextResolve) {
@@ -28,11 +28,6 @@ const { createProjectStore } = await import('../src/common/editor/storage.js');
 const {
 	ScapeInspectionSettlementTimeoutError,
 } = await import('../src/common/editor/controller/document/internal/scape/scape-inspection-quiescence.ts');
-
-function deferred<Value>() {
-	const { promise, resolve } = createTestDeferred<Value>();
-	return { promise, resolve };
-}
 
 test('public Scape inspection is lifetime-owned and closes its reader on disposal', async () => {
 	const started = deferred<void>();

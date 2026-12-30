@@ -40,12 +40,14 @@ const COMPOSITIONS = PRODUCT_IDS.flatMap((productId) => [
 test('product substitutions resolve the imported file, not its relative spelling', () => {
 	const composition = { productId: 'soundscaper', desktopCodecComposition: false, repositoryRoot };
 	const owner = resolve(repositoryRoot, 'src/common/editor/ui/workspace/VideoPreviewPanel.jsx');
-	assert.equal(productSubstitutionForImport(
-		'./framescaper-video-proxy-pressure.ts', owner, composition,
-	), resolve(repositoryRoot, 'src/soundscaper/editor-video-preview-product-runtime.ts'));
-	assert.equal(productSubstitutionForImport(
-		'../workspace/framescaper-video-proxy-pressure.ts', owner, composition,
-	), resolve(repositoryRoot, 'src/soundscaper/editor-video-preview-product-runtime.ts'));
+	for (const input of [
+		'./framescaper-video-proxy-pressure.ts',
+		'../workspace/framescaper-video-proxy-pressure.ts',
+	] as const) {
+		assert.equal(productSubstitutionForImport(
+			input, owner, composition,
+		), resolve(repositoryRoot, 'src/soundscaper/editor-video-preview-product-runtime.ts'));
+	}
 	assert.equal(productSubstitutionForImport(
 		'./framescaper-video-proxy-pressure.ts',
 		resolve(repositoryRoot, 'src/common/editor/ui/other/AnotherPanel.jsx'), composition,

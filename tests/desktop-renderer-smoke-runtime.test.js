@@ -43,8 +43,9 @@ test('renderer smoke envelopes normalize synchronous, asynchronous, and thrown-v
 		operation, arguments: [],
 	}, operations);
 	assert.deepEqual(await run('fulfilled'), { status: 'fulfilled', value: 9 });
-	assert.deepEqual(await run('rejected'), { status: 'rejected', message: 'rejected' });
-	assert.deepEqual(await run('thrown'), { status: 'rejected', message: 'thrown' });
+	for (const input of ['rejected', 'thrown']) {
+		assert.deepEqual(await run(input), { status: 'rejected', message: input });
+	}
 	assert.deepEqual(await run('absent'), {
 		status: 'rejected', message: 'Desktop renderer smoke operation is unsupported.',
 	});

@@ -54,8 +54,12 @@ test('process2 shares original geometry and validates mask references against ev
 		maskBindings: [{ effectId: 'profile', maskId: 'mask' }] });
 	assert.deepEqual(state.maskBindings, [{ effectId: 'profile', maskId: 'mask' }]);
 	assert.equal(state.geometry.rotationDegrees, -37.125);
-	assert.throws(() => normalizeImageDevelopStateV2({ ...state, maskBindings: [{ effectId: 'missing', maskId: 'mask' }] }));
-	assert.throws(() => normalizeImageDevelopStateV2({ ...state, maskBindings: [{ effectId: 'profile', maskId: 'missing' }] }));
+	for (const [input, input2] of [
+		['missing', 'mask'],
+		['profile', 'missing'],
+	] as const) {
+		assert.throws(() => normalizeImageDevelopStateV2({ ...state, maskBindings: [{ effectId: input, maskId: input2 }] }));
+	}
 	assert.throws(() => normalizeImageDevelopStateV2({ ...state, geometry: { ...state.geometry, crop: { x: 0.75, y: 0, width: 0.5, height: 1 } } }));
 });
 

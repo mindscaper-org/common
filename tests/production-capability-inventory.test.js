@@ -99,9 +99,9 @@ test('production capability inventory records browser and desktop QA targets', a
 	const browsers = inventory.browserTargets;
 
 	assert.deepEqual(Object.keys(browsers), ['chromium', 'firefox', 'webkit']);
-	assert.equal(browsers.chromium.automated, true);
-	assert.equal(browsers.firefox.automated, true);
-	assert.equal(browsers.webkit.automated, true);
+	for (const property of ['chromium', 'firefox', 'webkit']) {
+		assert.equal(browsers[property].automated, true);
+	}
 	for (const [family, target] of Object.entries(browsers)) {
 		assert.ok(target.project.length > 0, `${family} must name a Playwright project`);
 		assert.equal(target.automationStatus, 'configured');
@@ -132,19 +132,23 @@ test('MIDI instruments remain separate from frozen product profiles and Framesca
 	assert.deepEqual(inventory.products.framescaper.applicationFeatures, {
 		framescaperCapture: true, framescaperWebVcr: true,
 	});
-	assert.equal(inventory.products.framescaper.projectFeatures.audioRecording, false);
-	assert.equal(inventory.products.soundscaper.projectFeatures.timelineAnnotations, true);
-	assert.equal(inventory.products.framescaper.projectFeatures.timelineAnnotations, true);
-	assert.equal(inventory.products.soundscaper.projectFeatures.trackFolders, true);
-	assert.equal(inventory.products.framescaper.projectFeatures.trackFolders, false);
-	assert.equal(inventory.products.soundscaper.projectFeatures.audioWarp, true);
-	assert.equal(inventory.products.soundscaper.projectFeatures.videoRetime, false);
-	assert.equal(inventory.products.framescaper.projectFeatures.audioWarp, false);
-	assert.equal(inventory.products.framescaper.projectFeatures.videoRetime, true);
-	assert.equal(inventory.products.soundscaper.projectFeatures.nestedSequences, false);
-	assert.equal(inventory.products.framescaper.projectFeatures.nestedSequences, true);
-	assert.equal(inventory.products.soundscaper.projectFeatures.multicamera, false);
-	assert.equal(inventory.products.framescaper.projectFeatures.multicamera, true);
+	for (const [property, property2, expected] of [
+		['framescaper', 'audioRecording', false],
+		['soundscaper', 'timelineAnnotations', true],
+		['framescaper', 'timelineAnnotations', true],
+		['soundscaper', 'trackFolders', true],
+		['framescaper', 'trackFolders', false],
+		['soundscaper', 'audioWarp', true],
+		['soundscaper', 'videoRetime', false],
+		['framescaper', 'audioWarp', false],
+		['framescaper', 'videoRetime', true],
+		['soundscaper', 'nestedSequences', false],
+		['framescaper', 'nestedSequences', true],
+		['soundscaper', 'multicamera', false],
+		['framescaper', 'multicamera', true],
+	]) {
+		assert.equal(inventory.products[property].projectFeatures[property2], expected);
+	}
 	for (const capability of [
 		'audioAutomation', 'audioMixerGraph',
 		'videoAdjustmentLayers', 'videoCaptions', 'videoColorManagement', 'videoDenoise',

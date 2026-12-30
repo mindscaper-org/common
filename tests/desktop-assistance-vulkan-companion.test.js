@@ -49,9 +49,13 @@ test('Vulkan companion builds use their own directory and preserve engine reprod
 	assert.deepEqual(built.environment, { LD_LIBRARY_PATH: '/pinned', PATH: '/pinned/bin:/system/bin', SOURCE_DATE_EPOCH: 'engine',
 		GIT_CEILING_DIRECTORIES: work });
 	assert.deepEqual(calls[0].args.slice(0, 4), ['-S', join(work, 'source'), '-B', join(work, 'build-vulkan')]);
-	assert.ok(calls[0].args.includes('-DGGML_VULKAN=ON'));
-	assert.ok(calls[0].args.includes('-DVulkan_LIBRARY=/pinned/libvulkan.so'));
-	assert.ok(calls[0].args.includes('-DCMAKE_CXX_FLAGS=-ffile-prefix-map=work=/usr/src/engine-build -fno-ident'));
+	for (const input of [
+		'-DGGML_VULKAN=ON',
+		'-DVulkan_LIBRARY=/pinned/libvulkan.so',
+		'-DCMAKE_CXX_FLAGS=-ffile-prefix-map=work=/usr/src/engine-build -fno-ident',
+	]) {
+		assert.ok(calls[0].args.includes(input));
+	}
 	assert.deepEqual(calls[1].args, ['--build', join(work, 'build-vulkan'), '--config', 'Release',
 		'--target', 'whisper-cli', '--parallel', '4']);
 });

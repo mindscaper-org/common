@@ -73,10 +73,13 @@ test('ordinary site preparation authenticates both peer products before copying 
 	const productionRedirect = '/framescaper/en/ https://framescaper.org/en/ 301\n';
 	try {
 		await writeBrowserProductFixture(resolve(soundscaperSource), 'soundscaper', productionRedirect);
-		await writeBrowserProductFixture(resolve(plan.sites[1].outputDirectory), 'framescaper');
-		await recordBrowserProductSiteEvidence(plan.sites[1]);
-		await writeBrowserProductFixture(resolve(plan.sites[2].outputDirectory), 'lightscaper');
-		await recordBrowserProductSiteEvidence(plan.sites[2]);
+		for (const [input, value] of [
+			[1, 'framescaper'],
+			[2, 'lightscaper'],
+		]) {
+			await writeBrowserProductFixture(resolve(plan.sites[input].outputDirectory), value);
+			await recordBrowserProductSiteEvidence(plan.sites[input]);
+		}
 		await writeFile(resolve(plan.sites[1].outputDirectory, '_headers'), 'corrupted\n', 'utf8');
 
 		await assert.rejects(

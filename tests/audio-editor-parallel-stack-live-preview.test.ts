@@ -50,8 +50,9 @@ function registeredEffect(type: string, params: Readonly<Record<string, unknown>
 
 test('parallel effect mailbox publishes the latest complete parameter frame once', () => {
 	const mailbox = createParallelStackEffectMailbox(1);
-	assert.equal(publishParallelStackEffectUpdate(mailbox, 0, { params: { frequency: 100 } }), true);
-	assert.equal(publishParallelStackEffectUpdate(mailbox, 0, { params: { frequency: 200 } }), true);
+	for (const input of [100, 200] as const) {
+		assert.equal(publishParallelStackEffectUpdate(mailbox, 0, { params: { frequency: input } }), true);
+	}
 	assert.equal(publishParallelStackEffectUpdate(mailbox, 0, {
 		params: { frequency: 300 }, transitionFrames: 64,
 	}), true);

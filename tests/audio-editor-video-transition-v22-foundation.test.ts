@@ -114,12 +114,11 @@ test('V22 freezes transition capabilities, protocol limits, allocation spelling,
 		assert.equal(product.capabilities.videoTransitions, product.id === 'framescaper', product.id);
 		assert.equal(product.capabilities.videoTransitionDissolve, product.id === 'framescaper', product.id);
 	}
-	assert.equal(PROJECT_FEATURE_VIDEO_CAPABILITY_IDS.includes(
-		PROJECT_FEATURE_CAPABILITY_IDS.videoTransitions as never,
-	), false);
-	assert.equal(PROJECT_FEATURE_VIDEO_CAPABILITY_IDS.includes(
-		PROJECT_FEATURE_CAPABILITY_IDS.videoTransitionDissolve as never,
-	), false);
+	for (const property of ['videoTransitions', 'videoTransitionDissolve'] as const) {
+		assert.equal(PROJECT_FEATURE_VIDEO_CAPABILITY_IDS.includes(
+			PROJECT_FEATURE_CAPABILITY_IDS[property] as never,
+		), false);
+	}
 	assert.deepEqual(VIDEO_TRANSITION_TYPE_REGISTRY_V1, [{
 		type: 'dissolve',
 		featureId: 'org.soundscaper.capability.video-transition.dissolve',

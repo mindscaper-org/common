@@ -28,8 +28,12 @@ test('actual pinned GEQ noise graph preserves the literal luma and signed-chroma
 	assert.deepEqual(execute(impulse, 3, [{ luminance: 100, luminanceDetail: 0 }]), [125,125,125,255,150,150,150,255,125,125,125,255]);
 	assert.deepEqual(execute(impulse, 3, [{ luminance: 100, luminanceDetail: 0, luminanceContrast: 100 }]), [115,115,115,255,170,170,170,255,115,115,115,255]);
 	const speckle = Uint8Array.of(110,110,150,255,130,130,90,255,110,110,150,255);
-	assert.deepEqual(execute(speckle, 3, [{ color: 100, colorDetail: 0, colorSmoothness: 0 }]), [115,115,135,255,120,120,120,255,115,115,135,255]);
-	assert.deepEqual(execute(speckle, 3, [{ color: 100, colorDetail: 0, colorSmoothness: 100 }]), [115,115,135,255,118,118,128,255,115,115,135,255]);
+	for (const [input, expected, expected2] of [
+		[0, 120, 120],
+		[100, 118, 128],
+	] as const) {
+		assert.deepEqual(execute(speckle, 3, [{ color: 100, colorDetail: 0, colorSmoothness: input }]), [115,115,135,255,expected,expected,expected2,255,115,115,135,255]);
+	}
 });
 
 test('owning compiled noise graphs refuse lookalikes and close neutral admission', () => {

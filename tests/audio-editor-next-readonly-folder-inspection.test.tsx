@@ -40,10 +40,13 @@ test('NP028: read-only folder inspection is local, respects busy ownership and r
 	await render(true, true);
 	assert.equal(reactProps(chevron()).disabled, true, 'busy read-only views still block the action');
 	await render();
-	await act(async () => reactProps(dom.one('[data-track-folder-row]')).onKeyDown?.({ key: 'ArrowLeft', preventDefault: noop, stopPropagation: noop }));
-	assert.equal(dom.container.querySelectorAll('[data-track-folder-row]').length, 1);
-	await act(async () => reactProps(dom.one('[data-track-folder-row]')).onKeyDown?.({ key: 'ArrowRight', preventDefault: noop, stopPropagation: noop }));
-	assert.equal(dom.container.querySelectorAll('[data-track-folder-row]').length, 2);
+	for (const [input, expected] of [
+		['ArrowLeft', 1],
+		['ArrowRight', 2],
+	] as const) {
+		await act(async () => reactProps(dom.one('[data-track-folder-row]')).onKeyDown?.({ key: input, preventDefault: noop, stopPropagation: noop }));
+		assert.equal(dom.container.querySelectorAll('[data-track-folder-row]').length, expected);
+	}
 	generation += 1; await render();
 	assert.equal(dom.container.querySelectorAll('[data-track-folder-row]').length, 1, 'activation retires local expansion');
 	await act(async () => reactProps(chevron()).onClick?.({ stopPropagation: noop }));

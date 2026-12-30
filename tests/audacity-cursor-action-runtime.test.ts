@@ -21,12 +21,14 @@ test('Audacity cursor periods convert the one- and fifteen-second defaults to pr
 	assert.equal(audacityTimelinePixelFrames(48_000, 120), 400);
 	assert.equal(audacityTimelinePixelFrames(48_000, 120, 10), 4_000);
 	assert.equal(audacityTimelinePixelFrames(48_000, 96_000), 1);
-	assert.equal(audacityTimelineStepFrame(130_000, -1, {
-		sampleRate: 48_000, snap: { enabled: true, unit: 'seconds' },
-	}, 120), 96_000);
-	assert.equal(audacityTimelineStepFrame(130_000, 1, {
-		sampleRate: 48_000, snap: { enabled: true, unit: 'seconds' },
-	}, 120), 192_000);
+	for (const [input, expected] of [
+		[-1, 96_000],
+		[1, 192_000],
+	] as const) {
+		assert.equal(audacityTimelineStepFrame(130_000, input, {
+			sampleRate: 48_000, snap: { enabled: true, unit: 'seconds' },
+		}, 120), expected);
+	}
 });
 
 test('an empty selection starts extending at the live editing cursor', () => {

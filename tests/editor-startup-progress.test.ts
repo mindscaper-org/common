@@ -25,10 +25,10 @@ const INVENTORY = {
 test('startup progress counts completed asset bytes once, including cached resources', () => {
 	const store = createEditorStartupProgressStore();
 	store.configure(parseEditorStartupAssetInventory(INVENTORY, 'framescaper'));
-	assert.deepEqual(store.getSnapshot(), { phase: 'loading', percent: 0 });
-	store.recordResource('/assets/entry.js', { decodedBodySize: 20, responseStatus: 200 });
-	assert.deepEqual(store.getSnapshot(), { phase: 'loading', percent: 20 });
-	store.recordResource('/assets/entry.js', { decodedBodySize: 20, responseStatus: 200 });
+	for (const expected of [0, 20] as const) {
+		assert.deepEqual(store.getSnapshot(), { phase: 'loading', percent: expected });
+		store.recordResource('/assets/entry.js', { decodedBodySize: 20, responseStatus: 200 });
+	}
 	store.recordResource('/assets/other.js', { decodedBodySize: 500, responseStatus: 200 });
 	store.recordResource('/assets/editor.css', { decodedBodySize: 10, responseStatus: 200, transferSize: 0 });
 	assert.deepEqual(store.getSnapshot(), { phase: 'loading', percent: 30 });
@@ -46,10 +46,13 @@ test('startup progress ignores failed resources and remains unnumbered without t
 	store.recordResource('/assets/entry.js', { decodedBodySize: 20, responseStatus: 200 });
 	assert.deepEqual(store.getSnapshot(), { phase: 'indeterminate', percent: null });
 	store.configure(parseEditorStartupAssetInventory(INVENTORY, 'framescaper'));
-	store.recordResource('/assets/entry.js', { decodedBodySize: 0, responseStatus: 404 });
-	assert.deepEqual(store.getSnapshot(), { phase: 'loading', percent: 0 });
-	store.recordResource('/assets/entry.js', { decodedBodySize: 20, responseStatus: 200 });
-	assert.deepEqual(store.getSnapshot(), { phase: 'loading', percent: 20 });
+	for (const [value, value2] of [
+		[0, 404],
+		[20, 200],
+	] as const) {
+		store.recordResource('/assets/entry.js', { decodedBodySize: value, responseStatus: value2 });
+		assert.deepEqual(store.getSnapshot(), { phase: 'loading', percent: value });
+	}
 });
 
 test('startup inventory refuses a peer product, duplicate path, and invented size', () => {

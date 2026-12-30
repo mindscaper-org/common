@@ -31,10 +31,14 @@ test('the maintainability gate recognizes native source and build-language files
 test('the maintainability gate walks nested native source directories', () => {
 	const directory = allocateTestTempDirectorySync('soundscaper-maintained-source-');
 	try {
-		mkdirSync(join(directory, 'codec', 'native'), { recursive: true });
-		mkdirSync(join(directory, 'node_modules', 'dependency'), { recursive: true });
-		mkdirSync(join(directory, '.venv', 'dependency'), { recursive: true });
-		mkdirSync(join(directory, 'test-results', 'fixture'), { recursive: true });
+		for (const [input, input2] of [
+			['codec', 'native'],
+			['node_modules', 'dependency'],
+			['.venv', 'dependency'],
+			['test-results', 'fixture'],
+		]) {
+			mkdirSync(join(directory, input, input2), { recursive: true });
+		}
 		writeFileSync(join(directory, 'codec', 'native', 'codec.c'), 'int codec(void);\n');
 		writeFileSync(join(directory, 'node_modules', 'dependency', 'ignored.c'), 'int ignored(void);\n');
 		writeFileSync(join(directory, '.venv', 'dependency', 'ignored.h'), 'int ignored(void);\n');

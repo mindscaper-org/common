@@ -141,12 +141,14 @@ test('releasing another mouse button keeps the primary note drag active until pr
 	await withGrid(async ({ dom, listeners, updated }) => {
 		await act(async () => { reactProps(dom.one('[data-note-id="1"]')).onMouseDown?.({ currentTarget: dom.one('[data-note-id="1"]'), button: 0, clientX: 10, clientY: 10, preventDefault() {}, stopPropagation() {} }); });
 		await act(async () => { for (const listener of listeners.get('mousemove') ?? []) listener({ clientX: 35, clientY: 10 } as MouseEvent); });
-		await act(async () => { for (const listener of [...listeners.get('mouseup') ?? []]) listener({ type: 'mouseup', button: 1, buttons: 1 } as MouseEvent); });
-		await act(async () => { for (const listener of listeners.get('mousemove') ?? []) listener({ clientX: 60, clientY: 10 } as MouseEvent); });
-		assert.equal(updated.length, 4, 'middle release must not finish the held primary drag');
-		await act(async () => { for (const listener of [...listeners.get('mouseup') ?? []]) listener({ type: 'mouseup', button: 0, buttons: 4 } as MouseEvent); });
-		await act(async () => { for (const listener of listeners.get('mousemove') ?? []) listener({ clientX: 85, clientY: 10 } as MouseEvent); });
-		assert.equal(updated.length, 4, 'primary release finishes even while another button remains held');
+		for (const [input, input2, input3, message] of [
+			[1, 1, 60, 'middle release must not finish the held primary drag'],
+			[0, 4, 85, 'primary release finishes even while another button remains held'],
+		] as const) {
+			await act(async () => { for (const listener of [...listeners.get('mouseup') ?? []]) listener({ type: 'mouseup', button: input, buttons: input2 } as MouseEvent); });
+			await act(async () => { for (const listener of listeners.get('mousemove') ?? []) listener({ clientX: input3, clientY: 10 } as MouseEvent); });
+			assert.equal(updated.length, 4, message);
+		}
 	});
 });
 

@@ -41,12 +41,11 @@ test('the active display receives the preview evaluator bytes once with exact ba
 	assert.equal(publishEvaluatedVideoPreviewFrame({
 		...preview, timelineFrame: 48_000,
 	}, dependencies), true);
-	assert.equal(publishEvaluatedVideoPreviewFrame({
-		...preview, timelineFrame: 48_001, requestFrame: () => { redraws.push(48_001); },
-	}, dependencies), false);
-	assert.equal(publishEvaluatedVideoPreviewFrame({
-		...preview, timelineFrame: 48_002, requestFrame: () => { redraws.push(48_002); },
-	}, dependencies), false);
+	for (const input of [48_001, 48_002] as const) {
+		assert.equal(publishEvaluatedVideoPreviewFrame({
+			...preview, timelineFrame: input, requestFrame: () => { redraws.push(input); },
+		}, dependencies), false);
+	}
 	assert.equal(captures.length, 1, 'a backpressured frame is dropped before framebuffer readback');
 	assert.deepEqual(redraws, []);
 	await waitFor(() => presented.length === 1, 'first clean-display submission');

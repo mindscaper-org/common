@@ -62,8 +62,9 @@ test('assistance derivative identities bind project, sources, timing, and exact 
 		() => { const value = workflow(); value.settingsVersion = 2; return value; },
 	]) assert.throws(() => createAssistanceDerivativeIdentityV1(changed(), 'embeddings'),
 		/unsupported|disagrees/iu);
-	assert.notEqual(createAssistanceDerivativeIdentityV1(base, 'recognized-text').key, identity.key);
-	assert.notEqual(createAssistanceDerivativeIdentityV1(base, 'visual-index').key, identity.key);
+	for (const input of ['recognized-text', 'visual-index'] as const) {
+		assert.notEqual(createAssistanceDerivativeIdentityV1(base, input).key, identity.key);
+	}
 	assert.match(identity.key, /^assistance-derivative-v1:[a-f0-9]{64}:[a-f0-9]{64}$/u);
 	assert.deepEqual({ derivativeVersion: identity.derivativeVersion,
 		schemaFamily: identity.schemaFamily, schemaVersion: identity.schemaVersion }, {

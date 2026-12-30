@@ -17,8 +17,9 @@ for (const space of ['srgb', 'rec709'] as const) {
 		const base = harnessDependencies(events);
 		const restoreVideoEncoder = captureTestProperty(globalThis, 'VideoEncoder');
 		const restoreVideoFrame = captureTestProperty(globalThis, 'VideoFrame');
-		Object.defineProperty(globalThis, 'VideoEncoder', { configurable: true, value: class {} });
-		Object.defineProperty(globalThis, 'VideoFrame', { configurable: true, value: class {} });
+		for (const value2 of ['VideoEncoder', 'VideoFrame'] as const) {
+			Object.defineProperty(globalThis, value2, { configurable: true, value: class {} });
+		}
 		try {
 			await encodeVideoKeyframeOfflineVideo({
 				project: fixture.project, timingBySourceId: fixture.timing, sources: [{ sourceId: SOURCE_ID, blob: fixture.blob }],

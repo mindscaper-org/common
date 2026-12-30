@@ -29,8 +29,9 @@ test('desktop Open and Import admit ADLs and package pickers without treating th
 		'voice.adl (01).zip', 'voice.adl (copy).zip', 'voice.adl (1) (2).zip', 'voice.adl (1).zip.tmp']) {
 		assert.equal(isTimelineInterchangeFile(filename), false, filename);
 		assert.equal(isImportFileName(filename), false, filename);
-		assert.equal(acceptsFile('project', `/sessions/${filename}`), false, filename);
-		assert.equal(acceptsFile('media', `/sessions/${filename}`), false, filename);
+		for (const input of ['project', 'media'] as const) {
+			assert.equal(acceptsFile(input, `/sessions/${filename}`), false, filename);
+		}
 	}
 	assert.equal(acceptsFile('project', '/sessions/voice.ADL'), true);
 	assert.equal(acceptsFile('audio-video', '/sessions/voice.adl'), false);

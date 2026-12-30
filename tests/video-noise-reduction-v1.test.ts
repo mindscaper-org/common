@@ -57,8 +57,12 @@ test('luma impulse, replicated edges, detail threshold and contrast protection h
 
 test('chroma-only reduction preserves reversible luma with literal 3x3 and 5x5 speckle goldens', async () => {
 	const speckle = [110,110,150,255,130,130,90,255,110,110,150,255];
-	assert.deepEqual(await render(speckle, 3, { color: 100, colorDetail: 0, colorSmoothness: 0 }), [115,115,135,255,120,120,120,255,115,115,135,255]);
-	assert.deepEqual(await render(speckle, 3, { color: 100, colorDetail: 0, colorSmoothness: 100 }), [115,115,135,255,118,118,128,255,115,115,135,255]);
+	for (const [input, expected, expected2] of [
+		[0, 120, 120],
+		[100, 118, 128],
+	] as const) {
+		assert.deepEqual(await render(speckle, 3, { color: 100, colorDetail: 0, colorSmoothness: input }), [115,115,135,255,expected,expected,expected2,255,115,115,135,255]);
+	}
 	assert.deepEqual(await render(speckle, 3, { color: 100, colorDetail: 100 }), speckle);
 	assert.deepEqual(await render(speckle, 3, { luminance: 100, luminanceDetail: 0 }), speckle, 'equal Y isolates chroma noise');
 });

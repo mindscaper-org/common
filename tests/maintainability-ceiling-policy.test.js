@@ -44,10 +44,14 @@ test('browser specs get their own ceiling', () => {
 });
 
 test('growth past a ceiling or a checked-in ratchet fails', () => {
-	assert.equal(assessFile('src/new.ts', 601, config).status, 'over-ceiling');
-	assert.equal(assessFile('src/legacy.js', 901, config).status, 'over-ratchet');
-	assert.equal(assessFile('src/crowded.ts', 576, config).status, 'over-warning-ratchet');
-	assert.equal(assessFile('src/untracked.ts', 550, config).status, 'unratcheted-warning-band');
+	for (const [input, input2, expected] of [
+		['src/new.ts', 601, 'over-ceiling'],
+		['src/legacy.js', 901, 'over-ratchet'],
+		['src/crowded.ts', 576, 'over-warning-ratchet'],
+		['src/untracked.ts', 550, 'unratcheted-warning-band'],
+	]) {
+		assert.equal(assessFile(input, input2, config).status, expected);
+	}
 	for (const status of ['over-ceiling', 'over-ratchet', 'over-warning-ratchet', 'unratcheted-warning-band']) {
 		assert.ok(FAILING_STATUSES.includes(status));
 	}
@@ -144,8 +148,9 @@ test('tightening writes both policy maps in canonical path order', () => {
 		},
 	};
 	const tightened = tightenMaintainabilityConfig(unordered, new Map(), new Map());
-	assert.deepEqual(Object.keys(tightened.warningBandRatchets), ['a-first.ts', 'z-last.ts']);
-	assert.deepEqual(Object.keys(tightened.allow), ['a-first.ts', 'z-last.ts']);
+	for (const property of ['warningBandRatchets', 'allow']) {
+		assert.deepEqual(Object.keys(tightened[property]), ['a-first.ts', 'z-last.ts']);
+	}
 });
 
 test('schema validation keeps the warning band below both ceilings and validates exceptions', () => {
@@ -256,9 +261,13 @@ test('schema-v1 bootstrap keeps ceilings and exceptions monotonic and seeds exac
 });
 
 test('warning-band source growth is compared to its actual Git-base size', () => {
-	assert.equal(describeMaintainedFileGrowth('src/crowded.ts', 575, 575, 550), null);
-	assert.equal(describeMaintainedFileGrowth('src/crowded.ts', 560, 575, 550), null);
-	assert.equal(describeMaintainedFileGrowth('src/crowded.ts', 549, 548, 550), null);
+	for (const [input, input2] of [
+		[575, 575],
+		[560, 575],
+		[549, 548],
+	]) {
+		assert.equal(describeMaintainedFileGrowth('src/crowded.ts', input, input2, 550), null);
+	}
 	assert.match(
 		describeMaintainedFileGrowth('src/crowded.ts', 576, 575, 550),
 		/grew from 575 to 576 lines/u,
@@ -270,10 +279,14 @@ test('warning-band source growth is compared to its actual Git-base size', () =>
 });
 
 test('browser specs retain their higher ceiling while growth-freezing their warning baseline', () => {
-	assert.equal(assessFile('tests/browser/new.spec.js', 749, config).status, 'ok');
-	assert.equal(assessFile('tests/browser/new.spec.js', 750, config).status, 'unratcheted-warning-band');
-	assert.equal(assessFile('tests/browser/crowded.spec.js', 774, config).status, 'at-warning-ratchet');
-	assert.equal(assessFile('tests/browser/crowded.spec.js', 775, config).status, 'over-warning-ratchet');
+	for (const [input, input2, expected] of [
+		['tests/browser/new.spec.js', 749, 'ok'],
+		['tests/browser/new.spec.js', 750, 'unratcheted-warning-band'],
+		['tests/browser/crowded.spec.js', 774, 'at-warning-ratchet'],
+		['tests/browser/crowded.spec.js', 775, 'over-warning-ratchet'],
+	]) {
+		assert.equal(assessFile(input, input2, config).status, expected);
+	}
 });
 
 test('one-time browser warning-band migration allows room below 750 while preserving higher ratchets', () => {

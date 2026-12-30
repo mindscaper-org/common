@@ -146,12 +146,11 @@ test('video effect gestures preview transient params, commit once, and cancel cl
 	const { service, state } = harness;
 
 	assert.deepEqual(service.beginVideoEffectGesture('clip-1', 'video-effect-1'), { blockSize: 16 });
-	assert.deepEqual(service.previewVideoEffectGesture('clip-1', 'video-effect-1', { blockSize: 24 }), {
-		blockSize: 24,
-	});
-	assert.deepEqual(service.previewVideoEffectGesture('clip-1', 'video-effect-1', { blockSize: 32 }), {
-		blockSize: 32,
-	});
+	for (const input of [24, 32] as const) {
+		assert.deepEqual(service.previewVideoEffectGesture('clip-1', 'video-effect-1', { blockSize: input }), {
+			blockSize: input,
+		});
+	}
 	assert.equal(harness.project.clips[0]?.videoEffects?.[0]?.params.blockSize, 16);
 	assert.equal(state.videoEffectGestures.get(videoEffectGestureKey('clip-1', 'video-effect-1'))?.params.blockSize, 32);
 
