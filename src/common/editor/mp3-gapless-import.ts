@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { leadingId3AudioOffset } from './leading-id3-tags.ts';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 export interface Mp3GaplessGeometry {
 	readonly sampleRate: number;
@@ -27,7 +28,7 @@ export async function inspectMp3GaplessGeometry(file: Blob): Promise<Mp3GaplessG
 	if (!(header[1]! & 1) && !['Xing', 'Info'].includes(text(header, xing, 4))
 		&& ['Xing', 'Info'].includes(text(header, xing + 2, 4))) xing += 2;
 	if (!['Xing', 'Info'].includes(text(header, xing, 4)) || header.length < xing + 12) return null;
-	const view = new DataView(header.buffer, header.byteOffset, header.byteLength);
+	const view = dataViewOf(header);
 	const flags = view.getUint32(xing + 4);
 	if (!(flags & 1) || flags & ~15) return null;
 	const packetCount = view.getUint32(xing + 8);

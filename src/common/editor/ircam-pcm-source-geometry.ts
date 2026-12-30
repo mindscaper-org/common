@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { dataViewOf } from '../foundation/data-view.ts';
+
 interface IrcamPcmSourceGeometry {
 	readonly sampleRate: number;
 	readonly channelCount: number;
@@ -9,7 +11,7 @@ interface IrcamPcmSourceGeometry {
 /** Complete libsndfile IRCAM little-endian PCM16 mono/stereo recordings. */
 export function inspectIrcamPcmSourceGeometry(bytes: Uint8Array): IrcamPcmSourceGeometry | null {
 	if (bytes.length <= 1024 || bytes[0] !== 0x64 || bytes[1] !== 0xa3 || bytes[2] !== 3 || bytes[3] !== 0) return null;
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	const sampleRate = view.getFloat32(4, true);
 	const channelCount = view.getUint32(8, true);
 	if (!Number.isSafeInteger(sampleRate) || sampleRate < 3000 || sampleRate > 384_000

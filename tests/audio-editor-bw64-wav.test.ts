@@ -7,6 +7,7 @@ import {
 	encodeWav,
 	inspectWavLayout,
 } from '../src/common/editor/wav.js';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 const UINT32_SENTINEL = 0xffff_ffff;
 
@@ -161,7 +162,7 @@ function findChunk(bytes: Uint8Array, id: string): number {
 }
 
 function dataView(bytes: Uint8Array): DataView {
-	return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	return dataViewOf(bytes);
 }
 
 function ascii(bytes: Uint8Array, offset: number, length: number): string {

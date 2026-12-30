@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
+import { dataViewOf } from '../../foundation/data-view.ts';
 /** Deterministic binary custody formats for assistance tensors and sampled frames. */
 
 export const ASSISTANCE_EMBEDDING_MATRIX_SCHEMA_VERSION = 1;
@@ -88,7 +89,7 @@ export function createAssistanceEmbeddingMatrixV1(
 	const byteLength = embeddingByteLength(draft.vectors.length, dimensions);
 	const result = new Uint8Array(byteLength);
 	result.set(EMBEDDING_MAGIC);
-	const header = new DataView(result.buffer, result.byteOffset, result.byteLength);
+	const header = dataViewOf(result);
 	header.setUint32(EMBEDDING_MAGIC.byteLength,
 		ASSISTANCE_EMBEDDING_MATRIX_SCHEMA_VERSION, true);
 	header.setUint32(EMBEDDING_MAGIC.byteLength + 4, draft.vectors.length, true);
@@ -125,7 +126,7 @@ export function reviewAssistanceEmbeddingMatrixV1(
 	if (bytes.byteLength < EMBEDDING_HEADER_BYTES || !hasMagic(bytes, EMBEDDING_MAGIC)) {
 		throw new TypeError('The embedding matrix magic or format is unsupported.');
 	}
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	const version = view.getUint32(EMBEDDING_MAGIC.byteLength, true);
 	const rowCount = view.getUint32(EMBEDDING_MAGIC.byteLength + 4, true);
 	const dimensions = view.getUint32(EMBEDDING_MAGIC.byteLength + 8, true);

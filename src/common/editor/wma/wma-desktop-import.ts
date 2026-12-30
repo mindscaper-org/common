@@ -10,6 +10,7 @@ import { raceAbortablePromise, raceAbortableRead } from '../../foundation/abort-
 import { assertBundledWmaSource, inspectWmaAsfHeader, UnsupportedWmaProfileError, wmaAsfHeaderByteLength } from './wma-asf.ts';
 import { WMA_MIME_TYPE } from './wma-export-profile.ts';
 import { readWmaPcmHeader, WMA_PCM_HEADER_BYTES } from './wma-pcm-layout.ts';
+import { dataViewOf } from '../../foundation/data-view.ts';
 
 export class DesktopWmaFallbackError extends Error {
 	constructor() { super('This WMA v2 file needs the external decoder.'); this.name = 'DesktopWmaFallbackError'; }
@@ -92,7 +93,7 @@ export async function openDesktopWmaImport(
 					for (let start = 0; start < frameCount;) {
 						const frames = Math.min(LARGE_AUDIO_PCM_CHUNK_FRAMES, frameCount - start);
 						const bytes = await read(WMA_PCM_HEADER_BYTES + start * channelCount * 4, frames * channelCount * 4);
-						const pcm = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+						const pcm = dataViewOf(bytes);
 						yield {
 							timestamp: start / sampleRate, duration: frames / sampleRate,
 							sampleRate, numberOfChannels: channelCount, numberOfFrames: frames,

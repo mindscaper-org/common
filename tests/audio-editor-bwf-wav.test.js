@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { inspectWavBlobPcm } from '../src/common/editor/wav-import.js';
 import { createWavHeader, createWavStreamEncoder, encodeWav } from '../src/common/editor/wav.js';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 test('Broadcast WAV writes a v2 bext before fmt and data while retaining trailing ID3 metadata', async () => {
 	const channels = [Float32Array.of(-1, 0, 1)];
@@ -70,7 +71,7 @@ test('Broadcast WAV word-aligns odd 24-bit mono data before optional ID3 metadat
 		metadata: { title: 'Odd-length broadcast master' },
 	};
 	const collected = encodeWav(channels, options);
-	const view = new DataView(collected.buffer, collected.byteOffset, collected.byteLength);
+	const view = dataViewOf(collected);
 	const bextBytes = view.getUint32(16, true);
 	const formatOffset = 20 + bextBytes + (bextBytes & 1);
 	const dataBytes = view.getUint32(formatOffset + 28, true);

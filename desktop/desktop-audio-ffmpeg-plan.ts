@@ -13,6 +13,7 @@ import {
 import { inspectWmaAsfHeader } from '../src/common/editor/wma/wma-asf.ts';
 import { hasAdtsAudioSync, type DesktopAudioDecodeFormat } from './desktop-audio-decode-formats.ts';
 import { desktopMatroskaAudioCapabilityDecoders, desktopMatroskaAudioProfile } from './desktop-matroska-audio-profile.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 export const DESKTOP_AUDIO_FFMPEG_INPUT_NAME = 'soundscaper-codec-input.media';
 export const DESKTOP_AUDIO_FFMPEG_OUTPUT_BASENAME = 'soundscaper-codec-output';
@@ -206,7 +207,7 @@ export function buildDesktopAudioFfmpegPlan(
 }
 
 function assertCompleteDtsHdContainer(input: Uint8Array): void {
-	const view = new DataView(input.buffer, input.byteOffset, input.byteLength);
+	const view = dataViewOf(input);
 	if (input.byteLength < 16 || view.getBigUint64(0) !== 0x4454534844484452n) {
 		throw new TypeError('The DTS-HD file is missing its DTSHDHDR chunk.');
 	}

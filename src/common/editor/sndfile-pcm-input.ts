@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { StreamedAudioImportStreamOptions } from './browser-streamed-audio-import.ts';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 export interface SndfilePcmImport {
 	readonly sampleRate: number;
@@ -30,7 +31,7 @@ export function sndfilePcmContainerMimeType(bytes: Uint8Array, byteLength: numbe
 	if (magic === 'Exte' && form === ' Ins') return 'audio/x-xi';
 	if (magic === 'ALaw' && form === 'dFil') return 'audio/x-wve';
 	if (form === 'WAVE' && ['RIFF', 'RIFX', 'RF64'].includes(magic)) return 'audio/wav';
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	const big = view.getUint32(0);
 	const little = view.getUint32(0, true);
 	if ((big & 0xfffff8ff) === 0x64a30000 || (little & 0xfffff8ff) === 0x64a30000) return 'audio/x-ircam';

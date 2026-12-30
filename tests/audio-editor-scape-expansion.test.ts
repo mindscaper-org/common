@@ -34,6 +34,7 @@ import {
 	inspectBaselineScapeProject as inspectScapeProject,
 } from './helpers/baseline-scape-runtime.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 const TEXT_ENCODER = new TextEncoder();
 
@@ -396,7 +397,7 @@ async function rewriteArchive(input: Blob, level: number): Promise<Blob> {
 
 function findCentralRecord(bytes: Uint8Array, filename: string): number {
 	const decoder = new TextDecoder();
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	for (let offset = 0; offset <= bytes.byteLength - 46; offset += 1) {
 		if (view.getUint32(offset, true) !== 0x02014b50) continue;
 		const filenameLength = view.getUint16(offset + 28, true);
@@ -407,7 +408,7 @@ function findCentralRecord(bytes: Uint8Array, filename: string): number {
 }
 
 function findSignature(bytes: Uint8Array, signature: number): number {
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	for (let offset = 0; offset <= bytes.byteLength - 4; offset += 1) {
 		if (view.getUint32(offset, true) === signature) return offset;
 	}

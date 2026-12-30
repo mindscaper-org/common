@@ -7,6 +7,7 @@ import { isNativeContainerAudioView, normalizeNativeContainerAudio } from '../sr
 import { nativeIff16svFixture } from './helpers/native-iff16sv-fixture.ts';
 import { inspectIff16svPcmSourceGeometry } from '../src/common/editor/iff16sv-pcm-source-geometry.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 function nativeBuffer(channels: readonly Float32Array[], frames = 5120, rate = 48_000): AudioBuffer {
 	const planes = channels.map(input => { const output = new Float32Array(frames); output.set(input.subarray(0, frames)); return output; });
@@ -48,7 +49,7 @@ function form(chunks: readonly Uint8Array[]): Uint8Array<ArrayBuffer> {
 }
 
 function chunks(bytes: Uint8Array): Uint8Array[] {
-	const result: Uint8Array[] = [], view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const result: Uint8Array[] = [], view = dataViewOf(bytes);
 	for (let offset = 12; offset < bytes.length;) {
 		const size = view.getUint32(offset + 4, false), next = offset + 8 + size + (size & 1);
 		result.push(bytes.slice(offset, next)); offset = next;

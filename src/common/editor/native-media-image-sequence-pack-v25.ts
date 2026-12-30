@@ -12,6 +12,7 @@ import type { NativeMediaImageSequenceRateV1 } from './native-media-image-sequen
 import { hasOnlyUnicodeScalars } from './unicode-scalar-text.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 export const NATIVE_MEDIA_IMAGE_SEQUENCE_PACK_VERSION = 1 as const;
 export const NATIVE_MEDIA_IMAGE_SEQUENCE_PACK_HEADER_BYTES = 128;
@@ -280,7 +281,7 @@ function parseHeader(
 	if (!MAGIC.every((value, index) => bytes[index] === value)) {
 		throw new NativeMediaImageSequenceSourcePackV25Error('Source-pack magic is unsupported.');
 	}
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	const payloadOffset = safeUnsigned(view.getBigUint64(56, true), 'payload offset');
 	if (view.getUint32(8, true) !== NATIVE_MEDIA_IMAGE_SEQUENCE_PACK_HEADER_BYTES
 		|| view.getUint32(12, true) !== NATIVE_MEDIA_IMAGE_SEQUENCE_PACK_INDEX_BYTES
@@ -310,7 +311,7 @@ function parseIndex(
 	bytes: Uint8Array,
 	entry: NativeMediaImageSequenceInventoryEntryV25,
 ): Readonly<{ offset: number; length: number }> {
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	const offset = safeUnsigned(view.getBigUint64(8, true), 'frame offset');
 	const length = safeUnsigned(view.getBigUint64(16, true), 'frame length');
 	if (view.getUint32(0, true) !== entry.frameNumber || view.getUint32(4, true) !== 0

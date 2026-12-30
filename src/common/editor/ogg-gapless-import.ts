@@ -3,6 +3,7 @@
 import { inspectOpusInitialGranule } from './opus-initial-granule.ts';
 import { inspectVorbisInitialGeometry, type VorbisPacketGeometry } from './vorbis-initial-granule.ts';
 import { CHAINED_AUDIO_MESSAGE, ChainedOpusAudioError } from './chained-opus-audio-error.ts';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 export interface OggGaplessGeometry {
 	readonly sampleRate: number;
@@ -30,7 +31,7 @@ export async function inspectOggGaplessGeometry(file: Blob, codec: 'opus' | 'vor
 		preSkip = body[10]! | (body[11]! << 8);
 	} else {
 		if (body.length < 30 || body[0] !== 1 || ascii(body, 1, 6) !== 'vorbis') return null;
-		sampleRate = new DataView(body.buffer, body.byteOffset, body.byteLength).getUint32(12, true);
+		sampleRate = dataViewOf(body).getUint32(12, true);
 	}
 	const serial = new DataView(first.buffer).getUint32(14, true);
 	const vorbis = codec === 'vorbis' && vorbisPackets
@@ -61,7 +62,7 @@ export async function inspectOggGaplessGeometry(file: Blob, codec: 'opus' | 'vor
 
 function endPageGeometry(page: Uint8Array, preSkip: number, sampleRate: number, origin: number, minimumEncodedFrames?: number): OggGaplessGeometry {
 	verifyPageChecksum(page);
-	const granule = new DataView(page.buffer, page.byteOffset, page.byteLength).getBigUint64(6, true);
+	const granule = dataViewOf(page).getBigUint64(6, true);
 	if (granule > BigInt(Number.MAX_SAFE_INTEGER)) throw new Error('The Ogg source granule exceeds the safe range.');
 	const sourceFrames = Number(granule) - origin - preSkip;
 	if (sourceFrames < 1 || sampleRate < 1) throw new Error('The Ogg source declares empty gapless geometry.');
@@ -149,7 +150,7 @@ function verifyPageChecksum(page: Uint8Array): void {
 		checksum ^= (index >= 22 && index < 26 ? 0 : page[index]!) << 24;
 		for (let bit = 0; bit < 8; bit += 1) checksum = (checksum << 1) ^ (checksum & 0x8000_0000 ? 0x04c1_1db7 : 0);
 	}
-	if ((checksum >>> 0) !== new DataView(page.buffer, page.byteOffset, page.byteLength).getUint32(22, true)) {
+	if ((checksum >>> 0) !== dataViewOf(page).getUint32(22, true)) {
 		throw new Error('The Ogg source page checksum failed.');
 	}
 }

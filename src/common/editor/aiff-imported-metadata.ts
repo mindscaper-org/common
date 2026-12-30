@@ -3,6 +3,7 @@
 import { decodeAiffMetadataText } from './aiff-metadata-text.ts';
 import { readImportedMetadataTags } from './imported-metadata-reader.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 const MAXIMUM_METADATA_ARRAY_LENGTH = 512;
 const MAXIMUM_AIFF_CHUNKS = 4_096;
@@ -44,7 +45,7 @@ export async function inspectAiffMetadata(file: Blob, signal?: AbortSignal): Pro
 		signal?.throwIfAborted();
 		const chunkHeader = new Uint8Array(await file.slice(offset, offset + 8).arrayBuffer());
 		const id = ascii(chunkHeader, 0, 4);
-		const size = new DataView(chunkHeader.buffer, chunkHeader.byteOffset, chunkHeader.byteLength).getUint32(4, false);
+		const size = dataViewOf(chunkHeader).getUint32(4, false);
 		const dataStart = offset + 8;
 		const dataEnd = Math.min(file.size, dataStart + size);
 		if (['NAME', 'AUTH', '(c) ', 'ANNO', 'COMT', 'ID3 '].includes(id)) {
@@ -169,7 +170,7 @@ function writeAscii(bytes: Uint8Array, offset: number, value: string): void {
 
 function parseAiffComments(bytes: Uint8Array): AiffComment[] {
 	if (bytes.byteLength < 2) return [];
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	const count = view.getUint16(0, false);
 	const comments: AiffComment[] = [];
 	let offset = 2;

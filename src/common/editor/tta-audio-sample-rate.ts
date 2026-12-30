@@ -1,9 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { dataViewOf } from '../foundation/data-view.ts';
+
 /** Authenticate an ordinary unencrypted TTA1 clock; native decoding still owns PCM and trailers. */
 export function inspectTtaAudioSampleRate(bytes: Uint8Array): number | null {
 	if (bytes.length < 30 || bytes[0] !== 84 || bytes[1] !== 84 || bytes[2] !== 65 || bytes[3] !== 49) return null;
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	const sampleRate = view.getUint32(10, true), frames = view.getUint32(14, true);
 	if (view.getUint16(4, true) !== 1 || ![1, 2].includes(view.getUint16(6, true)) || ![16, 24].includes(view.getUint16(8, true))
 		|| sampleRate < 3000 || sampleRate > 384_000 || frames === 0 || crc32(bytes.subarray(0, 18)) !== view.getUint32(18, true)) return null;

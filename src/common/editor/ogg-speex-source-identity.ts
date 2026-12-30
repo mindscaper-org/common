@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { raceAbortableRead } from '../foundation/abort-race.ts';
 import { oggPageCrc } from './ogg-page-crc.ts';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 const MAXIMUM_ENCODED_BYTES = 32 * 1024 ** 2;
 const MAXIMUM_PCM_BYTES = 128 * 1024 ** 2;
@@ -58,7 +59,7 @@ class SpeexInventory {
 	static create(page: Uint8Array): SpeexInventory | null {
 		if (page.length !== 108 || page[5] !== 2 || page[26] !== 1 || page[27] !== 80
 			|| ascii(page, 28, 8) !== 'Speex   ') return null;
-		const view = new DataView(page.buffer, page.byteOffset, page.byteLength), start = 28;
+		const view = dataViewOf(page), start = 28;
 		const sampleRate = view.getUint32(start + 36, true), mode = view.getUint32(start + 40, true);
 		const frameSize = view.getUint32(start + 56, true), framesPerPacket = view.getUint32(start + 64, true);
 		if (view.getUint32(start + 28, true) !== 1 || view.getUint32(start + 32, true) !== 80 || mode > 2
@@ -71,7 +72,7 @@ class SpeexInventory {
 	accept(page: Uint8Array): boolean {
 		if (this.#eos || this.#sequence >= 65_536 || page.length < 28 || ascii(page, 0, 4) !== 'OggS'
 			|| page[4] !== 0 || !page[26] || page[5]! & ~7 || pageSize(page) !== page.length) return false;
-		const view = new DataView(page.buffer, page.byteOffset, page.byteLength), flags = page[5]!;
+		const view = dataViewOf(page), flags = page[5]!;
 		if (view.getUint32(14, true) !== this.#profile.serial || view.getUint32(18, true) !== this.#sequence
 			|| Boolean(flags & 1) !== this.#continued || Boolean(flags & 2) !== (this.#sequence === 0)
 			|| view.getUint32(22, true) !== oggPageCrc(page)) return false;
@@ -104,7 +105,7 @@ function pageSize(bytes: Uint8Array): number | null {
 function ascii(bytes: Uint8Array, offset: number, length: number): string { return String.fromCharCode(...bytes.subarray(offset, offset + length)); }
 function completeComment(bytes: Uint8Array): boolean {
 	if (bytes.length < 8) return false;
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	let offset = 4 + view.getUint32(0, true);
 	if (offset > bytes.length - 4) return false;
 	const comments = view.getUint32(offset, true); offset += 4;

@@ -13,6 +13,7 @@ import { createAudioClip, createAudioSource, createAudioTrack } from '../src/com
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { clipboardProject } from './helpers/clipboard-source-custody.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 const SAMPLE_RATE = 48_000;
 const FIRST_END = 72_003;
@@ -134,7 +135,7 @@ function omfFillerTracks(bytes: Uint8Array): readonly [string, number][] {
 		assert.equal(file.text(segment, 'OMFI:OOBJ:ObjClass'), 'SEQU');
 		const rate = file.value(slot, 'OMFI:MSLT:EditRate');
 		assert.ok(rate);
-		const value = new DataView(rate.buffer, rate.byteOffset, rate.byteLength);
+		const value = dataViewOf(rate);
 		assert.deepEqual([value.getInt32(0, file.dataLittleEndian), value.getInt32(4, file.dataLittleEndian)], [SAMPLE_RATE, 1]);
 		const [filler] = file.refs(segment, 'OMFI:SEQU:Components', true);
 		assert.ok(filler);

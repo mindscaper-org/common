@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
+import { dataViewOf } from '../../src/common/foundation/data-view.ts';
 
 /**
  * @param {Blob} blob
@@ -10,7 +11,7 @@ import assert from 'node:assert/strict';
 export async function assertFloat32StereoWav(blob, expectedFrames, expectedSampleRate) {
 	assert.equal(blob.type, 'audio/wav');
 	const bytes = new Uint8Array(await blob.arrayBuffer());
-	const header = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const header = dataViewOf(bytes);
 	const decoder = new TextDecoder();
 	const expectedPcmBytes = expectedFrames * 2 * 4;
 	assert.equal(decoder.decode(bytes.subarray(0, 4)), 'RIFF');

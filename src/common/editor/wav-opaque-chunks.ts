@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { dataViewOf } from '../foundation/data-view.ts';
+
 export const WAV_OPAQUE_RIFF_MAX_BYTES = 16 * 1024 * 1024;
 export const WAV_ADM_RIFF_SEQUENCE_MAX_BYTES = WAV_OPAQUE_RIFF_MAX_BYTES;
 
@@ -149,7 +151,7 @@ function validateRawChunk(raw: Uint8Array, id: string, name: string, options: Re
 	if (raw.byteLength < 8) throw new RangeError(`${name} is truncated.`);
 	const rawId = String.fromCharCode(...raw.subarray(0, 4));
 	if (rawId !== id) throw new RangeError(`${name} ID disagrees with its raw header.`);
-	const payloadBytes = new DataView(raw.buffer, raw.byteOffset, raw.byteLength).getUint32(4, true);
+	const payloadBytes = dataViewOf(raw).getUint32(4, true);
 	if (payloadBytes === UINT32_SENTINEL) throw new RangeError(`${name} cannot use a ds64 sentinel size.`);
 	const expectedBytes = 8 + payloadBytes + (payloadBytes & 1);
 	if (raw.byteLength !== expectedBytes) throw new RangeError(`${name} byte length is invalid.`);

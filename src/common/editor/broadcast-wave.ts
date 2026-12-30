@@ -6,6 +6,7 @@ import { normalizeVersion, normalizeFixedText, normalizeDate, normalizeTime, val
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 export const BEXT_FIXED_BODY_BYTES = 602;
 export const BEXT_MAX_PAYLOAD_BYTES = 64 * 1024;
@@ -452,7 +453,7 @@ function bytesOf(value: ByteInput): Uint8Array {
 }
 
 function dataView(bytes: Uint8Array): DataView {
-	return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	return dataViewOf(bytes);
 }
 
 function ascii(bytes: Uint8Array): string {

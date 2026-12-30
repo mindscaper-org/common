@@ -24,6 +24,7 @@ import {
 import { SCAPE_ARCHIVE_LIMITS } from '../src/common/scape/archive-limits.ts';
 import { maximumScapeStoreArchiveBytes } from '../src/common/editor/scape-export-estimate.ts';
 import { withScapeArchiveReader } from '../src/common/editor/scape-archive-reader.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 const DATA_DESCRIPTOR_SIGNATURE = 0x08074b50;
 const LOCAL_SIGNATURE = 0x04034b50;
@@ -424,7 +425,7 @@ async function archiveBytes(blob: Blob): Promise<Uint8Array> {
 }
 
 function dataView(bytes: Uint8Array): DataView {
-	return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	return dataViewOf(bytes);
 }
 
 async function assertLayoutRejects(bytes: Uint8Array, pattern: RegExp): Promise<void> {

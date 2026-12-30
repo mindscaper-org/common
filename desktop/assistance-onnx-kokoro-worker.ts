@@ -28,6 +28,7 @@ import type { AssistanceRuntimeFamilyModelGrantV1 } from './assistance-runtime-f
 import { clamp as clampNumber } from '../src/common/foundation/number-clamp.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 type RuntimeLoader = (entrypoint: string) => PromiseLike<AssistanceOnnxRuntimeModuleV1>;
 
@@ -237,7 +238,7 @@ function reviewVoiceStyles(bytes: Uint8Array): readonly Float32Array[] {
 		|| bytes.byteLength > 1_024 * rowBytes) {
 		throw new RangeError('The Kokoro voice style blob is invalid.');
 	}
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	const styles: Float32Array[] = [];
 	for (let offset = 0; offset < bytes.byteLength; offset += rowBytes) {
 		const row = new Float32Array(STYLE_DIMENSIONS);

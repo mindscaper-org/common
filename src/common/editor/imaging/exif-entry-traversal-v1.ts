@@ -2,6 +2,7 @@
 
 import { checkedRange, failMetadata, MetadataBudget } from './image-metadata-binary.ts';
 import { IMAGE_METADATA_LIMITS_V1 } from './image-metadata-model-v1.ts';
+import { dataViewOf } from '../../foundation/data-view.ts';
 
 export interface ExifEntryV1 {
 	readonly scope: 'root' | 'exif' | 'interop' | 'other';
@@ -22,7 +23,7 @@ export function visitExifEntriesV1(bytes: Uint8Array,
 	checkedRange(bytes, 0, 8, 'malformed-exif');
 	const little = bytes[0] === 0x49 && bytes[1] === 0x49;
 	if (!little && !(bytes[0] === 0x4d && bytes[1] === 0x4d)) failMetadata('malformed-exif');
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	if (view.getUint16(2, little) !== 42) failMetadata('malformed-exif');
 	const pending: { offset: number; scope: ExifEntryV1['scope'] }[] = [{ offset: view.getUint32(4, little), scope: 'root' }];
 	const seen = new Set<number>(), budget = new MetadataBudget();

@@ -25,6 +25,7 @@ import {
 	withScapeArchiveReader,
 } from '../src/common/editor/scape-archive-reader.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 const END_SIGNATURE = 0x06054b50;
 const END_MAXIMUM_BYTES = 22 + 0xffff;
@@ -75,7 +76,7 @@ test('overlap-only checks do not prefetch from the start of a large leading entr
 	await writer.add(trailingName, new Uint8ArrayReader(Uint8Array.of(1)), { level: 0 });
 	const archive = await writer.close();
 	const archiveBytes = new Uint8Array(await archive.arrayBuffer());
-	const local = new DataView(archiveBytes.buffer, archiveBytes.byteOffset, archiveBytes.byteLength);
+	const local = dataViewOf(archiveBytes);
 	assert.equal(local.getUint32(0, true), 0x0403_4b50);
 	const firstPayloadStart = 30 + local.getUint16(26, true) + local.getUint16(28, true);
 	const firstPayloadEnd = firstPayloadStart + firstBody.byteLength;
@@ -308,7 +309,7 @@ test('byte-source and Blob layout validation reject the same malformed archive',
 	const archive = await writeArchive();
 	const bytes = new Uint8Array(await archive.arrayBuffer());
 	const endOffset = findLastSignature(bytes, END_SIGNATURE);
-	const bytesView = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const bytesView = dataViewOf(bytes);
 	bytesView.setUint32(endOffset + 16, bytesView.getUint32(endOffset + 16, true) + 1, true);
 	const malformed = new Blob([bytes]);
 
@@ -417,7 +418,7 @@ async function rejectionOf(operation: () => Promise<unknown>): Promise<unknown> 
 }
 
 function findLastSignature(bytes: Uint8Array, signature: number): number {
-	const bytesView = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const bytesView = dataViewOf(bytes);
 	for (let offset = bytes.byteLength - 4; offset >= 0; offset -= 1) {
 		if (bytesView.getUint32(offset, true) === signature) return offset;
 	}
@@ -426,5 +427,5 @@ function findLastSignature(bytes: Uint8Array, signature: number): number {
 
 function classicCentralOffset(bytes: Uint8Array): number {
 	const endOffset = findLastSignature(bytes, END_SIGNATURE);
-	return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(endOffset + 16, true);
+	return dataViewOf(bytes).getUint32(endOffset + 16, true);
 }

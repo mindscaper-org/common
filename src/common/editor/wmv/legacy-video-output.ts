@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { PAL_DV_BYTES_PER_PICTURE, type LegacyVideoDelivery } from './legacy-video-delivery.ts';
+import { dataViewOf } from '../../foundation/data-view.ts';
 
 export const LEGACY_VIDEO_VERIFICATION_PREFIX_BYTES = 16 * 1024;
 
@@ -23,7 +24,7 @@ export function validateLegacyVideoOutput(prefix: Uint8Array, byteLength: number
 	const matches = (offset: number, bytes: readonly number[]) => bytes.every((byte, index) => prefix[offset + index] === byte);
 	if (!Number.isSafeInteger(byteLength) || prefix.byteLength > byteLength || prefix.byteLength < 12
 		|| !matches(0, CONTAINER_MARKERS[format])) invalid();
-	const view = new DataView(prefix.buffer, prefix.byteOffset, prefix.byteLength);
+	const view = dataViewOf(prefix);
 	switch (format) {
 		case 'h261': if ((prefix[2]! & 0xf0) !== 0) invalid(); break;
 		case 'h263':

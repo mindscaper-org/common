@@ -1,9 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { dataViewOf } from '../foundation/data-view.ts';
+
 /** Apple version-zero uncompressed16-bit sound descriptions have no reconstructed clock. */
 export function readQuickTimePcmSampleDescription(bytes: Uint8Array): Readonly<{ sampleRate: number; channelCount: number }> | null {
 	if (bytes.length < 52 || bytes.length > 65_536) return null;
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	if (view.getUint32(0) !== bytes.length || ascii(bytes, 4) !== 'stsd' || view.getUint32(8) !== 0
 		|| view.getUint32(12) !== 1 || view.getUint32(16) !== bytes.length - 16
 		|| !['twos', 'sowt'].includes(ascii(bytes, 20)) || view.getUint32(32) !== 0 || view.getUint32(36) !== 0

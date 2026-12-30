@@ -2,6 +2,7 @@
 
 import { createAup4DatabaseAdapter } from './aup4-database-sql.js';
 import { inspectAudacityRecovery } from './audacity-recovery-inspection.ts';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 /** Mutate only a private worker copy, retaining its native dictionary and unrelated rows. */
 export function repairAudacityNativeCopy(database: unknown): Readonly<{ repairedReferences: number }> {
@@ -11,7 +12,7 @@ export function repairAudacityNativeCopy(database: unknown): Readonly<{ repaired
 	if (table !== 'project' && table !== 'autosave') throw new Error('No active Audacity document.');
 	const sql = createAup4DatabaseAdapter(database);
 	const [dictionary, original] = sql.rows(`SELECT dict, doc FROM ${table} WHERE id=1`)[0] as [Uint8Array, Uint8Array];
-	const document = original.slice(), view = new DataView(document.buffer, document.byteOffset, document.byteLength);
+	const document = original.slice(), view = dataViewOf(document);
 	for (const block of inspection.missing) {
 		const width = block.type === 'long-long' ? 8 : 4, offset = block.valueOffset;
 		if (offset < 3 || offset + width > document.length) throw new Error('Invalid Audacity block byte position.');

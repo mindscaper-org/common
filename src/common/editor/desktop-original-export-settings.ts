@@ -11,6 +11,7 @@ import { readOriginalWavPackHeader } from './desktop-original-wavpack-settings.t
 import { BIT_RATES } from './media-export-values.js';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 export type DesktopOriginalExportSettings = Readonly<Record<string, unknown>>;
@@ -206,7 +207,7 @@ function oggAudioFormat(bytes: Uint8Array): 'opus' | 'ogg-vorbis' | null {
 }
 
 function hasAacSampleEntry(bytes: Uint8Array): boolean {
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	let remainingWork = MAXIMUM_HEADER_BYTES;
 	// A sample entry proves its codec; an ftyp brand alone also names ALAC files.
 	// Apparent sample entries may overlap, so bound work as well as input bytes.

@@ -2,6 +2,7 @@
 
 import type { LegacyAudioFileFormat } from './legacy-audio-export.ts';
 import { parseHeader } from '../../../../desktop/bundled-mpeg-audio-stream.ts';
+import { dataViewOf } from '../../foundation/data-view.ts';
 
 interface LegacyAudioOutputExpectation {
 	readonly frameCount: number;
@@ -87,7 +88,7 @@ async function validateMp2Lsf(byteLength: number, expected: LegacyAudioOutputExp
 
 async function validateG711Wave(format: 'g711-alaw' | 'g711-mulaw', byteLength: number, frames: number, read: ReadHeader): Promise<void> {
 	const bytes = await read(0, 58);
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	const tag = format === 'g711-alaw' ? 6 : 7;
 	check(byteLength === 58 + frames + (frames & 1)
 		&& view.getUint32(0) === 0x52494646 && view.getUint32(4, true) === byteLength - 8
@@ -129,7 +130,7 @@ function eac3PacketLength(input: Uint8Array, rate: number, channels: number, bit
 }
 
 function dtsPacketLength(input: Uint8Array, channels: number): number {
-	const header = new DataView(input.buffer, input.byteOffset, input.byteLength);
+	const header = dataViewOf(input);
 	const blocks = ((input[4]! & 1) << 6) + (input[5]! >>> 2) + 1;
 	const length = ((input[5]! & 3) << 12) + (input[6]! << 4) + (input[7]! >>> 4) + 1;
 	const channelMode = ((input[7]! & 15) << 2) + (input[8]! >>> 6);
@@ -148,7 +149,7 @@ async function validateLossless(format: 'mlp' | 'truehd', byteLength: number, ex
 	let offset = 0;
 	while (offset < byteLength && count < packetCount) {
 		const input = await read(offset, Math.min(batchBytes, byteLength - offset));
-		const view = new DataView(input.buffer, input.byteOffset, input.byteLength);
+		const view = dataViewOf(input);
 		let cursor = 0;
 		while (cursor + 8 <= input.length && count < packetCount) {
 			const length = (view.getUint16(cursor) & 0xfff) * 2;

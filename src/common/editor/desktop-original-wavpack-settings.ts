@@ -2,6 +2,7 @@
 
 import { leadingApeTagEnd } from './ape-tag-location.ts';
 import type { MetadataByteSource } from './audio-metadata-values.ts';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 interface ChannelRoles { info: boolean; identities: boolean }
 
@@ -21,7 +22,7 @@ export async function readOriginalWavPackHeader(file: MetadataByteSource, prefix
 	for (let block = 0; block < 1_000_000; block++) {
 		const header = await read(offset, 32);
 		if (String.fromCharCode(...header.subarray(0, 4)) !== 'wvpk') return null;
-		const view = new DataView(header.buffer, header.byteOffset, header.byteLength);
+		const view = dataViewOf(header);
 		const size = view.getUint32(4, true) + 8;
 		if (size < 32 || size > 4 * 1024 ** 2 || offset + size > file.size) return null;
 		if (!await compatibleMetadata(read, offset + 32, offset + size, channels, roles)) return null;

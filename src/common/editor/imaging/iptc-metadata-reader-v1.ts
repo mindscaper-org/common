@@ -3,6 +3,7 @@
 import { checkedRange, failMetadata, matchesBytes, MetadataBudget } from './image-metadata-binary.ts';
 import { IMAGE_METADATA_LIMITS_V1, type ImageIptcMetadataV1 } from './image-metadata-model-v1.ts';
 import { validateIptcDateTextV1, validateIptcTimeTextV1 } from './iptc-capture-fields.ts';
+import { dataViewOf } from '../../foundation/data-view.ts';
 
 export { validateIptcDateTextV1, validateIptcTimeTextV1 } from './iptc-capture-fields.ts';
 
@@ -22,7 +23,7 @@ const TEXT_FIELDS = new Map<number, readonly [SingleField, number]>([
 
 /** APP13 may contain many resources, but ambiguous IPTC resources are never merged. */
 export function readPhotoshopIptcResources(bytes: Uint8Array, budget: MetadataBudget): readonly Uint8Array[] {
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	let offset = PHOTOSHOP_APP13_PREFIX.length;
 	const result: Uint8Array[] = [];
 	while (offset < bytes.length) {
@@ -44,7 +45,7 @@ export function readPhotoshopIptcResources(bytes: Uint8Array, budget: MetadataBu
 }
 
 export function readIptcMetadataV1(bytes: Uint8Array): Readonly<ImageIptcMetadataV1> {
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	const datasets: { record: number; tag: number; data: Uint8Array }[] = [];
 	let offset = 0;
 	let characterSet: Uint8Array | null = null;

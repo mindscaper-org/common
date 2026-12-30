@@ -15,6 +15,7 @@ import {
 	createDeliveryReportForPlan,
 } from '../src/common/editor/delivery-conversion-inventory.ts';
 import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 /**
  * The 6A-1b acceptance, end to end: a fixture sequence delivers with sample-exact
@@ -83,7 +84,7 @@ const RENDER_RUNTIME = {
 };
 
 function readChunks(bytes: Uint8Array) {
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	const chunks = new Map<string, Uint8Array[]>();
 	for (let offset = 12; offset + 8 <= bytes.byteLength;) {
 		const id = String.fromCharCode(...bytes.subarray(offset, offset + 4));

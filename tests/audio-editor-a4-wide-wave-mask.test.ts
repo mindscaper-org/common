@@ -4,6 +4,7 @@ import test from 'node:test';
 import { encodeWav, createWavHeader } from '../src/common/editor/wav.js';
 import { inspectWavBlobPcm } from '../src/common/editor/wav-import.js';
 import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 for (const channelCount of [19, 24, 31, 32]) test(`ordinary ${channelCount}-channel WAV declares direct output rather than reserved speaker positions`, async () => {
 	const channels = createFixtureArray(channelCount, (channel) => createFixtureSamples(16, () => (channel + 1) / 64));
@@ -11,7 +12,7 @@ for (const channelCount of [19, 24, 31, 32]) test(`ordinary ${channelCount}-chan
 	const geometry = await inspectWavBlobPcm(new Blob([bytes.buffer]));
 	assert.equal(geometry.channelCount, channelCount); assert.equal(geometry.channelMask, 0);
 	const header = createWavHeader({ sampleRate: 48000, channelCount, totalFrames: 16, bitDepth: 20, dither: false });
-	assert.equal(new DataView(header.buffer, header.byteOffset, header.byteLength).getUint32(40, true), 0);
+	assert.equal(dataViewOf(header).getUint32(40, true), 0);
 });
 
 test('defined speaker counts and explicit direct/custom masks retain their established headers', async () => {

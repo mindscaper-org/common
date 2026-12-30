@@ -11,6 +11,7 @@ import {
 	type FramescaperImageTimingModeV1,
 } from './timeline-image-model.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 export const FRAMESCAPER_IMAGE_FRAME_PACK_VERSION = 1 as const;
 export const FRAMESCAPER_IMAGE_FRAME_PACK_HEADER_BYTES = 256;
@@ -146,7 +147,7 @@ export function decodeFramescaperImageFramePackHeaderV1(
 	if (!MAGIC.every((value, index) => bytes[index] === value)) {
 		throw new FramescaperImageFramePackV1Error('The image frame-pack magic is unsupported.');
 	}
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	const originalOffset = safeUnsigned(view.getBigUint64(32, true), 'original offset');
 	const originalByteLength = safeUnsigned(view.getBigUint64(40, true), 'original length');
 	const receiptOffset = safeUnsigned(view.getBigUint64(48, true), 'receipt offset');
@@ -211,7 +212,7 @@ export function decodeFramescaperImageFramePackIndexesV1(
 	for (let index = 0; index < source.canonical.frameCount; index += 1) {
 		const offset = index * FRAMESCAPER_IMAGE_FRAME_PACK_INDEX_BYTES;
 		const entry = bytes.subarray(offset, offset + FRAMESCAPER_IMAGE_FRAME_PACK_INDEX_BYTES);
-		const view = new DataView(entry.buffer, entry.byteOffset, entry.byteLength);
+		const view = dataViewOf(entry);
 		const presentationTicks = view.getBigUint64(0, true);
 		const durationTicks = view.getBigUint64(8, true);
 		const frameOffset = safeUnsigned(view.getBigUint64(16, true), 'frame offset');

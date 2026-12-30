@@ -5,6 +5,7 @@
 // or guess the continuation of a broken chain from adjacent disk pages.
 import { AUP4_MAX_BLOCK_SAMPLES } from './aup4-profile-values.js';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 export class AudacitySqlitePageError extends Error {}
 
@@ -151,4 +152,4 @@ function varint(bytes: Uint8Array, cursor: { offset: number }): number {
 	}
 	throw new AudacitySqlitePageError('Invalid SQLite varint.');
 }
-function view(bytes: Uint8Array): DataView { return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength); }
+function view(bytes: Uint8Array): DataView { return dataViewOf(bytes); }

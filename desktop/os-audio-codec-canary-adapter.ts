@@ -16,6 +16,7 @@ import {
 	inspectOperatingSystemAudioSource,
 	inspectOperatingSystemMp3SourceProfile,
 } from './os-audio-codec-source-inspection.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 export const OPERATING_SYSTEM_MP3_CANARY_SHA256 =
 	'90971a846ba5d03488be96ada4f9ea6698aa47e7f487adfe65d606519b0270f2';
@@ -313,7 +314,7 @@ function encodeCanaryBytes(): Uint8Array {
 function finiteNonSilentFloat32(value: Uint8Array): boolean {
 	if (value.byteLength < Float32Array.BYTES_PER_ELEMENT
 		|| value.byteLength % Float32Array.BYTES_PER_ELEMENT !== 0) return false;
-	const view = new DataView(value.buffer, value.byteOffset, value.byteLength);
+	const view = dataViewOf(value);
 	let nonzero = false;
 	for (let offset = 0; offset < value.byteLength; offset += Float32Array.BYTES_PER_ELEMENT) {
 		const sample = view.getFloat32(offset, true);

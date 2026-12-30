@@ -10,6 +10,7 @@ import { createDesktopAudioRangeBlob, retireDesktopAudioRangeBlob } from '../src
 import { riffMetadataReadView } from '../src/common/editor/riff-metadata-read-view.ts';
 import { libsndfileRifxSamples } from './helpers/libsndfile-rifx-fixture.ts';
 import { prepareStreamedAudioImport } from '../src/common/editor/browser-streamed-audio-import.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 test('independent RIFF metadata view omits INFO while retaining owned ID3 bytes', async () => {
 	const info = new Uint8Array(22);
@@ -35,8 +36,8 @@ test('independent RIFX metadata view retains ID3 with normalized outer chunk siz
 	info.set(new TextEncoder().encode('INFOINAM'), 8);
 	new DataView(info.buffer).setUint32(16, 1, false);
 	const id3 = createRiffId3Chunk({ title: 'Recorded credit' });
-	const id3Size = new DataView(id3.buffer, id3.byteOffset, id3.byteLength).getUint32(4, true);
-	new DataView(id3.buffer, id3.byteOffset, id3.byteLength).setUint32(4, id3Size, false);
+	const id3Size = dataViewOf(id3).getUint32(4, true);
+	dataViewOf(id3).setUint32(4, id3Size, false);
 	const bytes = new Uint8Array(pcm.length + info.length + id3.length);
 	bytes.set(pcm); bytes.set(info, pcm.length); bytes.set(id3, pcm.length + info.length);
 	new DataView(bytes.buffer).setUint32(4, bytes.length - 8, false);

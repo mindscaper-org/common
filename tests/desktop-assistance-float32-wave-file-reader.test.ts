@@ -12,6 +12,7 @@ import {
 } from '../desktop/assistance-float32-mono-wave-file-reader.ts';
 import { createWavHeader, encodeWav } from '../src/common/editor/wav.js';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 test('the Float32 WAV file reader preserves exact samples through bounded positioned reads', async (context) => {
 	const samples = createFixtureSamples(400_000, (index) => Math.fround(
@@ -62,7 +63,7 @@ test('complete Float32 review detects a late invalid sample with bounded file re
 	assert.equal(source.maximumObservedFileReadBytes, ASSISTANCE_WAVE_MAXIMUM_FILE_READ_BYTES);
 	assert.deepEqual(await source.readSamples(sampleCount - 1, 1), Float32Array.of(0));
 
-	new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+	dataViewOf(bytes)
 		.setFloat32(bytes.byteLength - Float32Array.BYTES_PER_ELEMENT, Number.NaN, true);
 	const invalidPath = await writeFixture(context, bytes);
 	await assert.rejects(openAssistanceFloat32MonoWaveFileV1(invalidPath, sampleRate, bytes.byteLength,

@@ -33,6 +33,7 @@ import {
 	directPlan,
 	type TestPlan,
 } from './helpers/direct-pcm-export-fixture.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 interface Bw64AdmPlan {
 	readonly mode: 'authored';
@@ -445,7 +446,7 @@ function joinBytes(chunks: readonly Uint8Array[]): Uint8Array {
 }
 
 function byteView(bytes: Uint8Array): DataView {
-	return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	return dataViewOf(bytes);
 }
 
 function textAt(bytes: Uint8Array, offset: number): string {

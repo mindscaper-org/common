@@ -7,6 +7,7 @@ import {
 	streamWavBlobPcm,
 } from '../src/common/editor/wav-import.js';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 const UINT32_SENTINEL = 0xffff_ffff;
 const MAX_SAFE_BIGINT = BigInt(Number.MAX_SAFE_INTEGER);
@@ -396,7 +397,7 @@ function createChunk(id: string, bytes: Uint8Array, declaredSize = bytes.byteLen
 
 function writeChunk(output: Uint8Array, offset: number, id: string, bytes: Uint8Array, declaredSize: number): void {
 	writeAscii(output, offset, id);
-	new DataView(output.buffer, output.byteOffset, output.byteLength).setUint32(offset + 4, declaredSize, true);
+	dataViewOf(output).setUint32(offset + 4, declaredSize, true);
 	output.set(bytes, offset + 8);
 }
 

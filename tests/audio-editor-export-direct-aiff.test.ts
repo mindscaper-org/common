@@ -27,6 +27,7 @@ import {
 	directPlan,
 	type TestPlan,
 } from './helpers/direct-pcm-export-fixture.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 interface AiffEncoding extends Readonly<Record<string, unknown>> {
 	bitDepth: number;
@@ -120,7 +121,7 @@ test('direct AIFF encoder preserves exact FORM, padding, and metadata geometry',
 	const header = chunks[0];
 	assert.equal(String.fromCharCode(...header.subarray(0, 4)), 'FORM');
 	assert.equal(String.fromCharCode(...header.subarray(8, 12)), 'AIFF');
-	assert.equal(new DataView(header.buffer, header.byteOffset, header.byteLength).getUint32(4, false) + 8, layout.byteLength);
+	assert.equal(dataViewOf(header).getUint32(4, false) + 8, layout.byteLength);
 	assert.equal(chunks.at(-1)?.byteLength, layout.dataByteLength + layout.dataPadByteLength + layout.trailingByteLength);
 });
 

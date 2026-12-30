@@ -2,6 +2,7 @@
 
 import { decodeArtworkData, parseId3Artwork, type Id3Artwork } from './id3-artwork.ts';
 import { ID3_DESCRIPTIVE_FIELDS } from './id3-descriptive-fields.ts';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 const encoder = new TextEncoder();
 const CANONICAL_KEYS = new Set([...ID3_DESCRIPTIVE_FIELDS.map(field => field.key), 'year', 'tracksTotal', 'discsTotal']);
@@ -99,7 +100,7 @@ export async function metadataBlobBytes(blob: MetadataByteSource, start: number,
 }
 
 function pictureDimensions(bytes: Uint8Array, mime: string): Readonly<{ width: number; height: number; depth: number; colors: number }> {
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	if (mime === 'image/png' && bytes.length >= 29) {
 		const channels: Readonly<Record<number, number>> = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 };
 		const indexed = bytes[25] === 3;

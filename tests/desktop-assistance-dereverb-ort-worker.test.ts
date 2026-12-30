@@ -24,6 +24,7 @@ import { validateAssistanceRuntimeFamilyDescriptorV1 } from
 	'../desktop/assistance-runtime-family-process-protocol.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
 import { onnxGpuDescriptorFixture } from './helpers/desktop-assistance-onnx-gpu-fixture.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 type TensorValue = AssistanceOnnxTensorV1;
 
@@ -121,7 +122,7 @@ function fakeRuntime(
 function inspectFloatWave(value: Uint8Array): Readonly<{
 	sampleRate: number; channels: readonly Float32Array[];
 }> {
-	const view = new DataView(value.buffer, value.byteOffset, value.byteLength);
+	const view = dataViewOf(value);
 	assert.equal(Buffer.from(value.subarray(0, 4)).toString('ascii'), 'RIFF');
 	const channelCount = view.getUint16(22, true);
 	const sampleRate = view.getUint32(24, true);

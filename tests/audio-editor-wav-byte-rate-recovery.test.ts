@@ -11,6 +11,7 @@ import { storedChannel } from './helpers/audio-editor-multitrack-selection-harne
 import { clipboardProject } from './helpers/clipboard-source-custody.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { createReviewedAudioCodecRuntime } from './helpers/reviewed-audio-codec-runtime.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 type Controller = Awaited<ReturnType<typeof controllerSession>>['controller'];
 
@@ -64,7 +65,7 @@ test('a stale float WAV byte rate preserves exact PCM and trailing metadata', as
 		trailingChunks: createRiffBextChunk({ description: 'Recorder note' }),
 	});
 	assert.equal(Buffer.from(bytes.subarray(12, 16)).toString('ascii'), 'fmt ');
-	new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).setUint32(28, 0, true);
+	dataViewOf(bytes).setUint32(28, 0, true);
 	const blob = new Blob([new Uint8Array(bytes)]);
 	const descriptor = await inspectWavBlobPcm(blob);
 	assert.ok(descriptor);

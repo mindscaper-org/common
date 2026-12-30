@@ -5,6 +5,7 @@ import test from 'node:test';
 import { encodeImageExifTiffV1 } from '../src/common/editor/imaging/exif-metadata-writer-v1.ts';
 import { readExifMetadataV1 } from '../src/common/editor/imaging/exif-metadata-reader-v1.ts';
 import { IMAGE_METADATA_LIMITS_V1, type ImageExifMetadataV1 } from '../src/common/editor/imaging/image-metadata-model-v1.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 const EMPTY: Readonly<ImageExifMetadataV1> = Object.freeze({ orientation: null, cameraMake: null, cameraModel: null,
 	lensModel: null, artist: null, copyright: null, description: null, exposureSeconds: null, aperture: null,
@@ -19,7 +20,7 @@ function encode(facts: unknown = EMPTY, options: unknown = OPTIONS): Uint8Array<
 // Independent classic-TIFF parser: no production traversal, layout or fixture builder.
 interface Tag { readonly id: number; readonly type: number; readonly count: number; readonly offset: number; readonly data: Uint8Array; }
 function directory(bytes: Uint8Array, offset: number): Tag[] {
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	assert.deepEqual([...bytes.subarray(0, 8)], [73, 73, 42, 0, 8, 0, 0, 0]);
 	assert.equal(offset % 2, 0);
 	const count = view.getUint16(offset, true), tags: Tag[] = [];

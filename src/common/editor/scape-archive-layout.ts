@@ -14,6 +14,7 @@ import {
 } from './scape-archive-layout-witness.ts';
 import { SCAPE_ARCHIVE_LIMITS } from '../scape/archive-limits.ts';
 import { SCAPE_MAXIMUM_CENTRAL_DIRECTORY_BYTES } from '../scape/archive-zip-profile.ts';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 const LOCAL_SIGNATURE = 0x04034b50;
 const CENTRAL_SIGNATURE = 0x02014b50;
@@ -500,5 +501,5 @@ function equalBytes(left: Uint8Array, right: Uint8Array): boolean {
 }
 
 function view(bytes: Uint8Array): DataView {
-	return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	return dataViewOf(bytes);
 }

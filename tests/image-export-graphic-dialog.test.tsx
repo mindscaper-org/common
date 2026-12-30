@@ -15,6 +15,7 @@ import { settle } from './helpers/async-test-control.ts';
 import { inflateSync } from 'node:zlib';
 import { createFileSystemPreparedSave } from '../src/common/editor/file-save-stream.ts';
 import { captureImageExportGraphicRequest, imageExportGraphicPlacement } from '../src/common/editor/image-export-graphic-request.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 function photoProps(): PhotoPngExportDialogProps {
 	return { locale: 'en', photoId: 'photo', fileName: 'Original.png', preparationFailed: false,
@@ -127,7 +128,7 @@ test('the real PNG dialog sends its captured file through scoped compositing and
 		await mounted.event('[data-image-export-graphic-enabled]', 'onChange', { currentTarget: { checked: true } });
 		await mounted.event('[data-image-export-graphic-file]', 'onChange', { currentTarget: { files: [body], value: 'mark.png' } });
 		await act(async () => { reactProps(mounted.dom.one('[data-photo-png-export-save]')).onClick?.({}); assert.deepEqual(picked, ['Original.png']); await settle(); });
-		assert.equal(saved.length, 1); const bytes = saved[0]!, data = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), idat: Uint8Array[] = [];
+		assert.equal(saved.length, 1); const bytes = saved[0]!, data = dataViewOf(bytes), idat: Uint8Array[] = [];
 		for (let cursor = 8; cursor < bytes.length;) { const count = data.getUint32(cursor); if (Buffer.from(bytes.subarray(cursor + 4, cursor + 8)).toString('ascii') === 'IDAT') idat.push(bytes.subarray(cursor + 8, cursor + 8 + count)); cursor += count + 12; }
 		assert.deepEqual([...inflateSync(Buffer.concat(idat))], [0, 255, 0, 0, 255]); assert.ok(pixels.every(value => value === 0));
 	} finally { await mounted.dispose(); }

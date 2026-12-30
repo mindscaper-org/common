@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { dataViewOf } from '../../foundation/data-view.ts';
+
 /** Strict admission for the adapter-owned Float32 mono WAV preparation format. */
 
 const RIFF_HEADER_BYTES = 12;
@@ -22,7 +24,7 @@ export function reviewAssistanceFloat32MonoWaveV1(
 		|| expectedSampleRate > 192_000) {
 		throw new RangeError('The expected assistance WAV sample rate is invalid.');
 	}
-	const view = new DataView(value.buffer, value.byteOffset, value.byteLength);
+	const view = dataViewOf(value);
 	if (ascii(value, 0, 4) !== 'RIFF' || ascii(value, 8, 4) !== 'WAVE'
 		|| view.getUint32(4, true) !== value.byteLength - 8) {
 		throw new Error('Assistance audio requires one exact little-endian RIFF WAV payload.');

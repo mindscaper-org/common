@@ -9,6 +9,7 @@ import {
 	type VoiceActivityResult,
 } from './assistance-vad-runtime.ts';
 import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 const MAXIMUM_VOICE_ACTIVITY_BYTES = 16 * 1024 * 1024;
 const CANONICAL_WAVE_HEADER_BYTES = 44;
@@ -89,7 +90,7 @@ export async function inspectAssistanceSpeechWaveV1(
 }
 
 function assertCanonicalSpeechWaveHeader(header: Uint8Array, byteLength: number): void {
-	const view = new DataView(header.buffer, header.byteOffset, header.byteLength);
+	const view = dataViewOf(header);
 	if (ascii(header, 0) !== 'RIFF' || ascii(header, 8) !== 'WAVE'
 		|| view.getUint32(4, true) !== byteLength - 8
 		|| ascii(header, 12) !== 'fmt ' || view.getUint32(16, true) !== 16

@@ -3,6 +3,7 @@
 import { raceAbortableRead } from '../foundation/abort-race.ts';
 import { BROWSER_OPUS_WEB_CODECS_SAMPLE_RATE as VIDEO_OPUS_SAMPLE_RATE, browserWebCodecsAudioConfiguration } from './browser-webcodecs-audio-profile.ts';
 import type { VideoMediabunnyPcmChunk } from './video-mediabunny-muxer.ts';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 export const VIDEO_OPUS_PACKET_FRAMES = 960;
 const INPUT_BLOCK_FRAMES = 4_096;
@@ -26,7 +27,7 @@ export async function probeVideoOpusTail(
 			const description = metadata?.decoderConfig?.description;
 			if (description) {
 				const header = ArrayBuffer.isView(description)
-					? new DataView(description.buffer, description.byteOffset, description.byteLength) : new DataView(description);
+					? dataViewOf(description) : new DataView(description);
 				if (header.byteLength >= 19 && header.getUint32(0) === 0x4f707573 && header.getUint32(4) === 0x48656164) {
 					preSkip = header.getUint16(10, true);
 				}
@@ -99,7 +100,7 @@ export async function writeResampledVideoOpus(options: Readonly<{
 		for (let offset = 0; offset < sourceFrames;) {
 			const frames = Math.min(INPUT_BLOCK_FRAMES, sourceFrames - offset);
 			const block = await read(offset, frames);
-			const view = new DataView(block.buffer, block.byteOffset, block.byteLength);
+			const view = dataViewOf(block);
 			const channels = Array.from({ length: channelCount }, (_, channel) => {
 				const plane = new Float32Array(frames);
 				for (let frame = 0; frame < frames; frame++) plane[frame] = view.getFloat32(frame * frameBytes + channel * SAMPLE_BYTES, true);

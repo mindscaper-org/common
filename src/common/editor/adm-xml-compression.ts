@@ -2,6 +2,7 @@
 
 import { Gunzip } from 'fflate';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 const GZIP_INPUT_CHUNK_BYTES = 4_096;
 
@@ -16,7 +17,7 @@ export function gunzipAdmXmlBounded(input: Uint8Array, maximumBytes: number): Ui
 		throw new RangeError('The ADM XML expansion limit must be a non-negative safe integer.');
 	}
 	if (input.byteLength >= 4) {
-		const declaredBytes = new DataView(input.buffer, input.byteOffset, input.byteLength)
+		const declaredBytes = dataViewOf(input)
 			.getUint32(input.byteLength - 4, true);
 		if (declaredBytes > maximumBytes) throw new AdmXmlExpandedSizeError(maximumBytes);
 	}

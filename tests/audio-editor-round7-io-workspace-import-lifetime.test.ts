@@ -13,6 +13,7 @@ import { framescaperLifetimeController } from './helpers/framescaper-lifetime-co
 import { assertPcmSamplesEqual } from './helpers/assert-pcm-samples.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 for (const sameId of [false, true]) for (const changeAt of ['unchanged', 'choice', 'read'] as const) test(`desktop media choice retains its original session (${changeAt}; sameId=${sameId})`, async context => {
 	let projectId = 'original';
@@ -117,7 +118,7 @@ async function actualWorkspaceLifetime(context: test.TestContext): Promise<void>
 	const { controller, environment, persisted } = await framescaperLifetimeController(context, true);
 	// The exact browser fixture is .8 seconds of 48 kHz mono 440 Hz PCM16 at amplitude .35.
 	const bytes = encodeWav([new Float32Array(38_400)], { sampleRate: 48_000, bitDepth: 16, dither: 'none' });
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	const expected = createFixtureSamples(38_400, (frame) => {
 		const sample = Math.round(Math.sin(2 * Math.PI * 440 * frame / 48_000) * .35 * 32_767);
 		view.setInt16(44 + frame * 2, sample, true); return sample / 32_768 || 0;

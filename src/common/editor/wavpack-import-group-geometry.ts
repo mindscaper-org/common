@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { inspectBundledWavPackStream, type BundledWavPackStreamGeometry } from '../../../desktop/bundled-wavpack-stream.ts';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 // The bundled decoder owns float32. Integer lossless groups retain their encoded
 // representation so the desktop codec broker can select its qualified provider.
@@ -13,7 +14,7 @@ export function inspectWavPackImportGroup(encoded: Uint8Array): BundledWavPackSt
 	const inspection = inspectBundledWavPackStream(encoded);
 	if (inspection.disposition === 'rejected') throw new Error(inspection.reason);
 	if (inspection.disposition === 'supported') return inspection.geometry;
-	const view = new DataView(encoded.buffer, encoded.byteOffset, encoded.byteLength);
+	const view = dataViewOf(encoded);
 	for (const group of inspection.geometry.groups) {
 		for (const block of group.blocks) {
 			const flags = view.getUint32(block.offset + 24, true);

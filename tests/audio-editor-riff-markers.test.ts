@@ -5,6 +5,7 @@ import test from 'node:test';
 import { createRiffMarkerChunks, parseRiffMarkers } from '../src/common/editor/riff-markers.ts';
 import { inspectWavBlobPcm } from '../src/common/editor/wav-import.js';
 import { encodeWav } from '../src/common/editor/wav.js';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 test('RIFF cue and adtl chunks round-trip point markers, regions, labels, and notes', () => {
 	const bytes = createRiffMarkerChunks([
@@ -70,7 +71,7 @@ function findChunk(bytes: Uint8Array, id: string, listType?: string): number {
 }
 
 function view(bytes: Uint8Array): DataView {
-	return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	return dataViewOf(bytes);
 }
 
 function text(bytes: Uint8Array, offset: number, length: number): string {

@@ -5,6 +5,7 @@ import { audioStreamOperationId, audioStreamRecord, normalizeDesktopAudioStreamC
 import { raceAbortablePromise, raceAbortableRead } from '../foundation/abort-race.ts';
 import type { DesktopAudioStreamCommandBridge } from './desktop-audio-stream-encoder.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 export async function decodeDesktopVox(file: File, options: Readonly<{
 	sampleRate: number; offsetBytes: number; signal: AbortSignal;
@@ -59,7 +60,7 @@ export async function decodeDesktopVox(file: File, options: Readonly<{
 
 function assertVoxWave(bytes: Uint8Array, sampleRate: number, dataBytes: number): void {
 	const ascii = new TextDecoder('ascii');
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	if (ascii.decode(bytes.subarray(0, 4)) !== 'RIFF' || ascii.decode(bytes.subarray(8, 16)) !== 'WAVEfmt '
 		|| view.getUint32(16, true) !== 16 || view.getUint16(20, true) !== 1 || view.getUint16(22, true) !== 1
 		|| view.getUint32(24, true) !== sampleRate || view.getUint16(34, true) !== 16

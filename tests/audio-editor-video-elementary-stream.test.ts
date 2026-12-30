@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { createVideoElementaryStreamWriter } from '../src/common/editor/video-elementary-stream.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 test('an H.264 stream adds nothing, because Annex B chunks already frame themselves', () => {
 	const writer = writerFor('h264');
@@ -19,7 +20,7 @@ test('an IVF header states the picture and the exact rational rate', () => {
 	assert.equal(header.byteLength, 32);
 	assert.equal(new TextDecoder().decode(header.subarray(0, 4)), 'DKIF');
 	assert.equal(new TextDecoder().decode(header.subarray(8, 12)), 'VP90');
-	const view = new DataView(header.buffer, header.byteOffset, header.byteLength);
+	const view = dataViewOf(header);
 	assert.equal(view.getUint16(4, true), 0, 'version');
 	assert.equal(view.getUint16(6, true), 32, 'header length');
 	assert.equal(view.getUint16(12, true), 1_280);
@@ -34,7 +35,7 @@ test('an IVF header states the picture and the exact rational rate', () => {
 test('each IVF frame carries its own length and position', () => {
 	const writer = writerFor('vp9');
 	const frame = writer.frame(Uint8Array.of(1, 2, 3, 4, 5), 7);
-	const view = new DataView(frame.buffer, frame.byteOffset, frame.byteLength);
+	const view = dataViewOf(frame);
 
 	assert.equal(frame.byteLength, 12 + 5);
 	assert.equal(view.getUint32(0, true), 5);

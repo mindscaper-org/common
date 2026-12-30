@@ -6,6 +6,7 @@ import type { MotionSurface } from '../../motion-surface.ts';
 import { throwIfScapeAborted } from '../../../scape/abort.ts';
 import { compareRationals, divideRationals } from '../../timeline-time.ts';
 import { normalizeMotionRenderPlan, type MotionRenderFrame, type MotionRenderPlan, type MotionRenderSink } from './motion-render-pipeline.ts';
+import { dataViewOf } from '../../../foundation/data-view.ts';
 
 export interface MotionPngSequenceOptions extends Omit<MotionOutputDestinationOptions, 'mimeType'> {
 	readonly plan: MotionRenderPlan;
@@ -62,6 +63,6 @@ function assertPng(bytes: Uint8Array, plan: MotionRenderPlan): void {
 	const signature = [137, 80, 78, 71, 13, 10, 26, 10];
 	if (!(bytes instanceof Uint8Array) || bytes.byteLength < 33 || bytes.byteLength > plan.width * plan.height * 6 + 65536
 		|| signature.some((byte, index) => bytes[index] !== byte)) throw new Error('Motion PNG encoder returned invalid or excessive image bytes.');
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	if (view.getUint32(8) !== 13 || view.getUint32(12) !== 0x49484452 || view.getUint32(16) !== plan.width || view.getUint32(20) !== plan.height) throw new Error('Motion PNG encoded dimensions differ from the render plan.');
 }

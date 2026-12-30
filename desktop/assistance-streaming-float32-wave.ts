@@ -14,6 +14,7 @@ import type {
 	AssistanceRuntimeFamilyOutputGrantV1,
 } from './assistance-runtime-family-job-contract.ts';
 import { nativeChildFileIdentityFromStat } from './native-child-file-identity.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 export const ASSISTANCE_WAVE_RANGE_IO_MAXIMUM_BYTES = 1024 * 1024;
 export const ASSISTANCE_WAVE_PCM_WINDOW_MAXIMUM_BYTES = 192 * 1024 ** 2;
@@ -158,7 +159,7 @@ async function readFrames(
 		const position = HEADER_BYTES + (startFrame + completed) * blockAlign;
 		const bytes = await readExact(handle, path, position, frames * blockAlign,
 			'input-read', signal, onIo);
-		const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+		const view = dataViewOf(bytes);
 		for (let frame = 0; frame < frames; frame += 1) {
 			for (let selected = 0; selected < channelCount; selected += 1) {
 				const sample = view.getFloat32(
@@ -409,7 +410,7 @@ function reviewHeader(
 	byteLength: number,
 	expectedSampleRate: number,
 ): AssistanceFloat32WaveGeometryV1 {
-	const view = new DataView(header.buffer, header.byteOffset, header.byteLength);
+	const view = dataViewOf(header);
 	if (ascii(header, 0) !== 'RIFF' || ascii(header, 8) !== 'WAVE'
 		|| ascii(header, 12) !== 'fmt ' || view.getUint32(16, true) !== 16
 		|| view.getUint16(20, true) !== 3 || ascii(header, 36) !== 'data') {

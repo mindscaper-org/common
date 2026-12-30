@@ -10,6 +10,7 @@ import { surroundVorbisFixture, surroundVorbisReference } from './helpers/surrou
 import { prepareStreamedAudioImport, type PreparedStreamedAudioImport } from '../src/common/editor/browser-streamed-audio-import.ts';
 import { chunkGroupForModulePath } from '../scripts/lib/build-chunk-groups.mjs';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 const WEBKIT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.4 Safari/605.1.15';
 
@@ -72,7 +73,7 @@ async function changedPage(index: number, change: (page: Uint8Array<ArrayBuffer>
 		const size = 27 + laces.length + laces.reduce((sum, byte) => sum + byte, 0);
 		if (current === index) {
 			const page = bytes.subarray(offset, offset + size); change(page);
-			if (checksum) new DataView(page.buffer, page.byteOffset, page.byteLength).setUint32(22, oggPageCrc(page), true);
+			if (checksum) dataViewOf(page).setUint32(22, oggPageCrc(page), true);
 			return new File([bytes], original.name, { type: original.type });
 		}
 		offset += size;

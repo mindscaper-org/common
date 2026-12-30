@@ -7,10 +7,11 @@ import { readRiffChunks } from './helpers/read-riff-chunks.ts';
 import { createWavHeader, createWavStreamEncoder, encodeWav } from '../src/common/editor/wav.js';
 import { inspectWavBlobPcm } from '../src/common/editor/wav-import.js';
 import { createWavBlobPcmChunkReader } from '../src/common/editor/wav-pcm-chunk-reader.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 /** Read the WAVEFORMATEXTENSIBLE speaker field independently of import admission. */
 function waveFormat(bytes: Uint8Array): DataView {
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	for (let offset = 12; offset + 8 <= bytes.length;) {
 		const size = view.getUint32(offset + 4, true);
 		if (new TextDecoder().decode(bytes.subarray(offset, offset + 4)) === 'fmt ') return new DataView(bytes.buffer, bytes.byteOffset + offset + 8, size);

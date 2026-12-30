@@ -7,6 +7,7 @@ import { nativeSurroundOpusAdmission, assertNativeSurroundOpusGeometry } from '.
 import { oggPageCrc } from '../src/common/editor/ogg-page-crc.ts';
 import { ordinaryOggOpusFixture, surroundOggOpusFixture } from './helpers/ordinary-ogg-opus-fixture.ts';
 import { chunkGroupForModulePath } from '../scripts/lib/build-chunk-groups.mjs';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 function trackedInput(): Readonly<{ createInput: (file: Blob) => Input; disposed: () => number }> {
 	let disposed = 0;
@@ -94,7 +95,7 @@ test('encoded and declared decoded size limits leave larger files on the bounded
 test('an understated final granule cannot hide an oversized native allocation', async () => {
 	const bytes = new Uint8Array(await (await surroundOggOpusFixture(1500)).arrayBuffer());
 	const endPageOffset = Buffer.from(bytes).lastIndexOf('OggS'); assert.ok(endPageOffset > 0);
-	const page = bytes.subarray(endPageOffset), view = new DataView(page.buffer, page.byteOffset, page.byteLength);
+	const page = bytes.subarray(endPageOffset), view = dataViewOf(page);
 	view.setBigUint64(6, 3840n, true); view.setUint32(22, oggPageCrc(page), true);
 	let probes = 0;
 	assert.equal(await nativeSurroundOpusAdmission(new File([bytes], 'Understated.ogg'), {

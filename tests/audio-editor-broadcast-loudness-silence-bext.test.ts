@@ -6,6 +6,7 @@ import { measureBextLoudness } from '../src/common/editor/broadcast-loudness.ts'
 import { encodeBextPayload, normalizeBextMetadata } from '../src/common/editor/broadcast-wave.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 const SAMPLE_RATE = 48_000;
 const LOUDNESS_SENTINEL = 0x7fff;
@@ -46,7 +47,7 @@ test('a silent BWF delivery writes its file rather than failing after the render
 		sampleRate: SAMPLE_RATE, bitDepth: 24, bext: { ...measurement },
 		random: () => (++draws % 2 === 1 ? 0.875 : 0.125),
 	});
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	assert.equal(new TextDecoder().decode(bytes.subarray(0, 4)), 'RIFF');
 	assert.equal(new TextDecoder().decode(bytes.subarray(8, 12)), 'WAVE');
 	assert.equal(view.getUint32(4, true), bytes.byteLength - 8);
@@ -66,17 +67,17 @@ test('a measurable programme still carries its loudness numbers into the chunk',
 	const payload = encodeBextPayload({ ...measurement });
 	assert.notEqual(bextField(payload, 'maxTruePeakLevel'), LOUDNESS_SENTINEL);
 	assert.equal(
-		new DataView(payload.buffer, payload.byteOffset, payload.byteLength).getInt16(OFFSETS.loudnessValue, true),
+		dataViewOf(payload).getInt16(OFFSETS.loudnessValue, true),
 		Math.round(measurement.loudnessValue! * 100),
 	);
 });
 
 function bextField(payload: Uint8Array, field: keyof typeof OFFSETS): number {
-	return new DataView(payload.buffer, payload.byteOffset, payload.byteLength).getUint16(OFFSETS[field], true);
+	return dataViewOf(payload).getUint16(OFFSETS[field], true);
 }
 
 function riffChunk(bytes: Uint8Array, id: string): number {
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	for (let offset = 12; offset + 8 <= bytes.byteLength;) {
 		if (new TextDecoder().decode(bytes.subarray(offset, offset + 4)) === id) return offset;
 		offset += 8 + view.getUint32(offset + 4, true) + (view.getUint32(offset + 4, true) & 1);

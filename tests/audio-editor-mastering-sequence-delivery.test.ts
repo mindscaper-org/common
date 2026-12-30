@@ -17,6 +17,7 @@ import {
 	createDeliveryReportForPlan,
 } from '../src/common/editor/delivery-conversion-inventory.ts';
 import { createRiffMarkerChunks, parseRiffMarkers } from '../src/common/editor/riff-markers.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 const REGIONS = [
 	{ id: 'a', sequenceId: 'main', name: 'One', startFrame: 0, endFrame: 480_000 },
@@ -126,7 +127,7 @@ test('cues describe positions in the delivered file, and reopen where they were 
 
 	// Written and read back through the real chunk mechanics, not a mock.
 	const bytes = createRiffMarkerChunks(cues);
-	const header = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const header = dataViewOf(bytes);
 	const cueSize = header.getUint32(4, true);
 	const listOffset = 8 + cueSize + (cueSize & 1);
 	const reopened = parseRiffMarkers(

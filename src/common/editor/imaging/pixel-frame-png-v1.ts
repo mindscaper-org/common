@@ -4,6 +4,7 @@ import { Zlib } from 'fflate';
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../../foundation/closed-domain-value.ts';
 import { admitPixelFrameV1 } from './pixel-frame-admission-v1.ts';
 import { readPixelFrameV1, type PixelFrameLimitsV1 } from './pixel-frame-contract-v1.ts';
+import { dataViewOf } from '../../foundation/data-view.ts';
 
 export interface PixelFramePngOptionsV1 {
 	readonly signal?: AbortSignal;
@@ -102,7 +103,7 @@ export async function encodePixelFramePngV1(value: unknown, optionsValue: unknow
 }
 
 function writeChunk(output: Uint8Array, offset: number, type: string, data: Uint8Array): number {
-	const view = new DataView(output.buffer, output.byteOffset, output.byteLength);
+	const view = dataViewOf(output);
 	view.setUint32(offset, data.length);
 	for (let index = 0; index < 4; index++) output[offset + 4 + index] = type.charCodeAt(index);
 	output.set(data, offset + 8);

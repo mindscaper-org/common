@@ -13,6 +13,7 @@ import { voiceFixerMelFilterFixture } from './helpers/voicefixer-mel-filter-fixt
 import { encodeWav } from '../src/common/editor/wav.js';
 import { onnxGpuDescriptorFixture } from './helpers/desktop-assistance-onnx-gpu-fixture.ts';
 import { validateAssistanceRuntimeFamilyDescriptorV1 } from '../desktop/assistance-runtime-family-process-protocol.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 const hash = (bytes: Uint8Array) => fixtureSha256(bytes);
 const JOB = 'a'.repeat(40);
@@ -84,7 +85,7 @@ for (const frames of [1, 159, 239_999, 271_003]) test(`VoiceFixer streams ${fram
 	const result = await runAssistanceRuntimeFamilyWorkerJobV1({ job: f.job,
 		onProgress: value => progress.push(value),
 		execute: createAssistanceOnnxRuntimeWorkerAdapterV1({ loadRuntime: async () => r.module }) });
-	const bytes = await readFile(f.outputPath), view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const bytes = await readFile(f.outputPath), view = dataViewOf(bytes);
 	assert.equal(bytes.length, 44 + frames * 8); assert.equal(view.getUint32(24, true), 48_000);
 	for (let i = 0; i < frames; i += 1) for (let c = 0; c < 2; c += 1) {
 		assert.ok(Math.abs(view.getFloat32(44 + (2 * i + c) * 4, true) - (c === 0 ? 0.25 : -0.125)) < 1e-6);

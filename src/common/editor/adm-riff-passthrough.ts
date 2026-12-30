@@ -11,6 +11,7 @@ import {
 import { validateAdmSxmlPayload } from './adm-sxml.ts';
 import { inspectBxmlAdmPayload } from './wav-adm-import.ts';
 import { decodeWavOpaqueRiffChunk } from './wav-opaque-chunks.ts';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 type StoredAdmPayload = AdmPassthroughMetadata['payload']
 	| NonNullable<AdmPassthroughMetadata['serialPayload']>
@@ -183,7 +184,7 @@ function equalAdmId(left: string, right: string): boolean {
 }
 
 function riffChunkPayload(chunk: Uint8Array): Uint8Array {
-	const byteLength = new DataView(chunk.buffer, chunk.byteOffset, chunk.byteLength).getUint32(4, true);
+	const byteLength = dataViewOf(chunk).getUint32(4, true);
 	return chunk.subarray(8, 8 + byteLength);
 }
 

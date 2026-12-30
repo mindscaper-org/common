@@ -7,6 +7,7 @@ import { createRiffInfoChunk } from './riff-info.ts';
 import { createRiffIxmlChunk } from './ixml.ts';
 import { createRiffCartChunk } from './cart-metadata.ts';
 import { clamp as clampNumber } from '../foundation/number-clamp.ts';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 const UINT32_MAX = 0xffff_ffff;
 const MAX_SAFE_INTEGER_BIGINT = BigInt(Number.MAX_SAFE_INTEGER);
@@ -408,7 +409,7 @@ function normalizeRiffChunks(value, name) {
 		if (id === 'RIFF' || id === 'RF64' || id === 'BW64' || id === 'ds64' || id === 'fmt ' || id === 'data') {
 			throw new RangeError(`${name} cannot contain the structural RIFF chunk ${JSON.stringify(id)}.`);
 		}
-		const payloadBytes = new DataView(chunk.buffer, chunk.byteOffset, chunk.byteLength).getUint32(4, true);
+		const payloadBytes = dataViewOf(chunk).getUint32(4, true);
 		if (8 + payloadBytes + (payloadBytes & 1) !== chunk.byteLength) {
 			throw new RangeError(`${name} RIFF chunk ${JSON.stringify(id)} has an inconsistent size.`);
 		}

@@ -13,6 +13,7 @@ import {
 	normalizeBextMetadata,
 	parseBextPayload,
 } from '../src/common/editor/broadcast-wave.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 const UMID_32_BYTES = Array.from({ length: 32 }, (_, index) => index.toString(16).padStart(2, '0')).join('');
 const MAX_UINT64 = '18446744073709551615';
@@ -32,7 +33,7 @@ test('BEXT v2 encoding writes the exact fixed-field layout and preserves uint64 
 		maxMomentaryLoudness: -18.125,
 		maxShortTermLoudness: null,
 	});
-	const view = new DataView(payload.buffer, payload.byteOffset, payload.byteLength);
+	const view = dataViewOf(payload);
 
 	assert.equal(payload.byteLength, BEXT_FIXED_BODY_BYTES);
 	assert.equal(ascii(payload, 0, 16), 'Morning bulletin');
@@ -102,7 +103,7 @@ test('loudness normalization applies EBU ties-away rounding, sentinels, and fiel
 		maxMomentaryLoudness: 99.99,
 		maxShortTermLoudness: -99.99,
 	});
-	const view = new DataView(payload.buffer, payload.byteOffset, payload.byteLength);
+	const view = dataViewOf(payload);
 	assert.equal(view.getInt16(412, true), -2265);
 	assert.equal(view.getInt16(414, true), 1277);
 	assert.equal(view.getUint16(416, true), 0x7fff);
@@ -136,13 +137,13 @@ test('CodingHistory has an LF model, emits CRLF rows, and appends a canonical R 
 
 test('RIFF bext chunks carry their payload size, include odd padding, and enforce the 64 KiB bound', () => {
 	const chunk = createRiffBextChunk({ codingHistory: 'even row' });
-	const view = new DataView(chunk.buffer, chunk.byteOffset, chunk.byteLength);
+	const view = dataViewOf(chunk);
 	assert.equal(ascii(chunk, 0, 4), 'bext');
 	assert.equal(view.getUint32(4, true), 612);
 	assert.equal(chunk.byteLength, 620);
 
 	const oddChunk = createRiffBextChunk({ codingHistory: 'odd row!!' });
-	const oddView = new DataView(oddChunk.buffer, oddChunk.byteOffset, oddChunk.byteLength);
+	const oddView = dataViewOf(oddChunk);
 	assert.equal(oddView.getUint32(4, true), 613);
 	assert.equal(oddChunk.byteLength, 622);
 	assert.equal(oddChunk.at(-1), 0);

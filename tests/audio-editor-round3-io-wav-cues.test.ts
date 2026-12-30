@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { createRiffMarkerChunks, parseRiffMarkers } from '../src/common/editor/riff-markers.ts';
 import { inspectWavBlobPcm } from '../src/common/editor/wav-import.js';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 test('unchanged libsndfile zero-based cue indices retain both exact marker positions', async () => {
 	const encoded = await readFile(new URL('./fixtures/libsndfile-zero-based-cues.wav.base64', import.meta.url), 'ascii');
@@ -21,7 +22,7 @@ test('unchanged libsndfile zero-based cue indices retain both exact marker posit
 
 test('zero is a valid cue identity for labels and regions when writing RIFF metadata', () => {
 	const bytes = createRiffMarkerChunks([{ id: 0, sampleOffset: 1_200, sampleLength: 600, label: 'Pickup', note: 'First cue' }]);
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	const cueSize = view.getUint32(4, true);
 	const listStart = 8 + cueSize + cueSize % 2;
 	assert.deepEqual(parseRiffMarkers(bytes.subarray(8, 8 + cueSize), [bytes.subarray(listStart + 12)]), [

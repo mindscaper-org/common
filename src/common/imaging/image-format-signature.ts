@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { dataViewOf } from '../foundation/data-view.ts';
+
 /** Byte-only raster family classification. This grants no decoder authority. */
 
 export const REVIEWED_IMAGE_FORMATS = Object.freeze([
@@ -123,14 +125,14 @@ function validJpeg(bytes: Uint8Array): boolean {
 
 function validWebp(bytes: Uint8Array): boolean {
 	if (bytes.byteLength < 20 || !hasAscii(bytes, 0, 'RIFF') || !hasAscii(bytes, 8, 'WEBP')) return false;
-	const declared = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(4, true);
+	const declared = dataViewOf(bytes).getUint32(4, true);
 	if (declared + 8 !== bytes.byteLength || declared < 12) return false;
 	return hasAscii(bytes, 12, 'VP8 ') || hasAscii(bytes, 12, 'VP8L') || hasAscii(bytes, 12, 'VP8X');
 }
 
 function validBitmapFile(bytes: Uint8Array): boolean {
 	if (bytes.byteLength < 26 || !hasAscii(bytes, 0, 'BM') || !validDib(bytes, 14)) return false;
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	const declared = view.getUint32(2, true);
 	const pixelOffset = view.getUint32(10, true);
 	const dibBytes = view.getUint32(14, true);
@@ -160,7 +162,7 @@ function validBitmapDepth(value: number): boolean {
 
 function validIcon(bytes: Uint8Array): boolean {
 	if (bytes.byteLength < 22) return false;
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	const count = view.getUint16(4, true);
 	if (view.getUint16(0, true) !== 0 || view.getUint16(2, true) !== 1
 		|| count < 1 || count > 4_096 || 6 + count * 16 > bytes.byteLength) return false;
@@ -176,7 +178,7 @@ function validIcon(bytes: Uint8Array): boolean {
 
 function isoBmffBrands(bytes: Uint8Array): readonly string[] | null {
 	if (bytes.byteLength < 16 || !hasAscii(bytes, 4, 'ftyp')) return null;
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	const size = view.getUint32(0);
 	if (size < 16 || size > bytes.byteLength || (size - 16) % 4 !== 0) return null;
 	const brands = [ascii(bytes, 8, 4)];
@@ -193,7 +195,7 @@ function tiffFamily(bytes: Uint8Array): 'tiff' | 'bigtiff' | null {
 	const little = hasAscii(bytes, 0, 'II');
 	const big = hasAscii(bytes, 0, 'MM');
 	if (!little && !big) return null;
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	const order = little;
 	const version = view.getUint16(2, order);
 	if (version === 42 && view.getUint32(4, order) >= 8) return 'tiff';
@@ -209,14 +211,14 @@ function validCr2(bytes: Uint8Array): boolean {
 
 function validQoi(bytes: Uint8Array): boolean {
 	if (bytes.byteLength < 22 || !hasAscii(bytes, 0, 'qoif') || !hasSuffix(bytes, QOI_END)) return false;
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	return view.getUint32(4) > 0 && view.getUint32(8) > 0
 		&& (bytes[12] === 3 || bytes[12] === 4) && (bytes[13] === 0 || bytes[13] === 1);
 }
 
 function validTga(bytes: Uint8Array): boolean {
 	if (bytes.byteLength < 44 || !hasAscii(bytes, bytes.byteLength - 18, TGA_FOOTER_SIGNATURE)) return false;
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	return (bytes[1] === 0 || bytes[1] === 1)
 		&& [1, 2, 3, 9, 10, 11].includes(bytes[2]!)
 		&& view.getUint16(12, true) > 0 && view.getUint16(14, true) > 0
@@ -227,7 +229,7 @@ function validPcx(bytes: Uint8Array): boolean {
 	if (bytes.byteLength < 128 || bytes[0] !== 0x0a || ![0, 2, 3, 4, 5].includes(bytes[1]!)
 		|| ![0, 1].includes(bytes[2]!) || ![1, 2, 4, 8].includes(bytes[3]!) || bytes[64] !== 0
 		|| bytes[65]! < 1 || bytes[65]! > 4) return false;
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	return view.getUint16(8, true) >= view.getUint16(4, true)
 		&& view.getUint16(10, true) >= view.getUint16(6, true)
 		&& view.getUint16(66, true) > 0;
@@ -235,7 +237,7 @@ function validPcx(bytes: Uint8Array): boolean {
 
 function validPhotoshop(bytes: Uint8Array, version: 1 | 2): boolean {
 	if (bytes.byteLength < 26 || !hasAscii(bytes, 0, '8BPS')) return false;
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	return view.getUint16(4) === version && bytes.subarray(6, 12).every((value) => value === 0)
 		&& view.getUint16(12) >= 1 && view.getUint16(12) <= 56
 		&& view.getUint32(14) > 0 && view.getUint32(18) > 0

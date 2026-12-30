@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { dataViewOf } from '../foundation/data-view.ts';
+
 /** Bento 1/2 container syntax, independent of the OMF object model. */
 const MAGIC = Uint8Array.of(0xa4, 0x43, 0x4d, 0xa5, 0x48, 0x64, 0x72, 0xd7);
 const MAX_ENTRIES = 500_000;
@@ -27,7 +29,7 @@ export interface OmfBentoFile {
 export function readOmfBento(bytes: Uint8Array): OmfBentoFile {
 	const label = bytes.length - 24;
 	if (label < 0 || !MAGIC.every((byte, index) => bytes[label + index] === byte)) throw new TypeError('Invalid OMF Bento label.');
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	const little = bytes[label + 8] === 1 && bytes[label + 9] === 1;
 	const u16 = (offset: number) => view.getUint16(offset, little);
 	const u32 = (offset: number) => view.getUint32(offset, little);
@@ -101,7 +103,7 @@ export function readOmfBento(bytes: Uint8Array): OmfBentoFile {
 	const dataLittle = byteOrder ? byteOrder[0] === 0x49 && byteOrder[1] === 0x49 : little;
 	const integer = (data: Uint8Array): number => {
 		if (![1, 2, 4, 8].includes(data.length)) throw new TypeError('Invalid OMF integer width.');
-		const v = new DataView(data.buffer, data.byteOffset, data.byteLength);
+		const v = dataViewOf(data);
 		const n = data.length === 8 ? Number(v.getBigInt64(0, dataLittle)) : data.length === 4 ? v.getInt32(0, dataLittle) : data.length === 2 ? v.getInt16(0, dataLittle) : data[0] ?? 0;
 		if (!Number.isSafeInteger(n)) throw new RangeError('OMF integer exceeds the safe range.');
 		return n;
@@ -122,10 +124,10 @@ export function readOmfBento(bytes: Uint8Array): OmfBentoFile {
 			const references = new Map<number, number>();
 			if (mapping) {
 				if (mapping.length % 8 !== 0) throw new TypeError('Invalid Bento reference recording object.');
-				const m = new DataView(mapping.buffer, mapping.byteOffset, mapping.byteLength);
+				const m = dataViewOf(mapping);
 				for (let p = 0; p < mapping.length; p += 8) references.set(m.getUint32(p, little), m.getUint32(p + 4, little));
 			}
-			const values = new DataView(data.buffer, data.byteOffset, data.byteLength), result: number[] = [];
+			const values = dataViewOf(data), result: number[] = [];
 			for (let p = offset; p < data.length; p += 4) {
 				const key = values.getUint32(p, little), target = entry.referenceList ? references.get(key) : key;
 				if (!target || !objectIds.has(target)) throw new ReferenceError('Undefined OMF object reference.');

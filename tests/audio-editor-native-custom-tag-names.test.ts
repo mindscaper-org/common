@@ -19,6 +19,7 @@ import { readPcm } from './helpers/project-store-pcm-fixture.ts';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 for (const key of ['XSourceMedium', 'ALBUM ARTIST', 'SOURCE MEDIUM']) test(`native custom metadata remains exportable: ${key}`, async context => {
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
@@ -53,7 +54,7 @@ for (const key of ['XSourceMedium', 'ALBUM ARTIST', 'SOURCE MEDIUM']) test(`nati
 	const bytes = Uint8Array.from(encodeWav([Float32Array.from(pcm[0]!)], { sampleRate: 48_000, bitDepth: 16, dither: false, metadata: plan.metadata }));
 	const descriptor = await inspectWavBlobPcm(new Blob([bytes])); assert.ok(descriptor);
 	assert.deepEqual([descriptor.sampleRate, descriptor.frameCount, descriptor.channelCount], [48_000, 4800, 1]);
-	const samples = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const samples = dataViewOf(bytes);
 	for (let frame = 0; frame < expected.length; frame++) {
 		assert.equal(samples.getInt16(descriptor.dataOffset + frame * 2, true) / 32768, expected[frame]);
 	}

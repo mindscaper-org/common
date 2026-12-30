@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { leadingId3AudioOffset, type Id3PrefixByteSource } from './leading-id3-tags.ts';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 interface MpegFrame {
 	readonly offset: number;
@@ -74,7 +75,7 @@ function firstFrame(bytes: Uint8Array): MpegFrame | null {
 
 function xingLameSettings(bytes: Uint8Array, offset: number): Readonly<{ quality: number; averageBitRate: number | null }> | null {
 	if (offset + 8 > bytes.length) return null;
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	const flags = view.getUint32(offset + 4, false);
 	let cursor = offset + 8 + (flags & 1 ? 4 : 0) + (flags & 2 ? 4 : 0) + (flags & 4 ? 100 : 0);
 	if (!(flags & 8) || cursor + 8 > bytes.length) return null;

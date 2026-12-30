@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { dataViewOf } from '../foundation/data-view.ts';
+
 /** Bounded MS-CFB reader. AAF objects are storages; properties and essence are streams. */
 export interface CompoundEntry {
 	readonly path: string;
@@ -12,7 +14,7 @@ export const COMPOUND_SIGNATURE = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe
 
 export function readAafCompound(bytes: Uint8Array): CompoundEntry[] {
 	if (bytes.length < 512 || bytes.length > AAF_MAXIMUM_BYTES || !COMPOUND_SIGNATURE.every((v, i) => bytes[i] === v)) throw new TypeError('Invalid or excessive AAF compound file.');
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	const version = view.getUint16(26, true), shift = view.getUint16(30, true), sectorSize = 2 ** shift;
 	if (view.getUint16(28, true) !== 0xfffe || !((version === 3 && shift === 9) || (version === 4 && (shift === 9 || shift === 12)))
 		|| view.getUint16(32, true) !== 6 || view.getUint32(56, true) !== 4096 || bytes.length % sectorSize !== 0) throw new TypeError('Unsupported AAF compound geometry.');
@@ -22,7 +24,7 @@ export function readAafCompound(bytes: Uint8Array): CompoundEntry[] {
 		return bytes.subarray((id + 1) * sectorSize, (id + 2) * sectorSize);
 	};
 	const words = (data: Uint8Array): number[] => {
-		const v = new DataView(data.buffer, data.byteOffset, data.byteLength);
+		const v = dataViewOf(data);
 		return Array.from({ length: data.length / 4 }, (_, i) => v.getUint32(i * 4, true));
 	};
 	const fatIds = words(bytes.subarray(76, 512)).filter(id => id !== FREE);

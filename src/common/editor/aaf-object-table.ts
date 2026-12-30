@@ -2,6 +2,7 @@
 
 import type { CompoundEntry } from './aaf-compound-reader.ts';
 import type { Rational } from './timeline-time.ts';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 export interface AafProperty { readonly format: number; readonly data: Uint8Array }
 export interface AafObject { readonly path: string; readonly classCode: number; readonly properties: ReadonlyMap<number, AafProperty> }
@@ -53,7 +54,7 @@ export class AafObjectTable {
 		const cached = this.objects.get(path); if (cached) return cached;
 		const entry = this.entries.get(path);
 		if (!entry || entry.data) throw new ReferenceError(`Missing AAF object ${path}.`);
-		const bytes = this.stream(`${path === '/' ? '' : path}/properties`), view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+		const bytes = this.stream(`${path === '/' ? '' : path}/properties`), view = dataViewOf(bytes);
 		if (bytes.length < 4 || bytes[0] !== 0x4c || bytes[1] !== 0x20) throw new TypeError('Unsupported AAF property stream encoding.');
 		const count = view.getUint16(2, true), properties = new Map<number, AafProperty>();
 		let offset = 4 + count * 6;

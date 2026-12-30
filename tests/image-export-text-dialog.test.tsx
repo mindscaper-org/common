@@ -17,6 +17,7 @@ import { PhotoExportDestinations } from '../src/lightscaper/controller/photo-exp
 import { PhotoLibrarySessionV2 } from '../src/lightscaper/controller/photo-library-session-v2.ts';
 import type { PhotoLibrarySessionPortsV2 } from '../src/lightscaper/controller/photo-library-session-ports-v2.ts';
 import { currentDevelopFixture } from './helpers/lightscaper-current-develop-session-fixture.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 function photoProps(): PhotoPngExportDialogProps {
 	return { locale: 'en', photoId: 'photo', fileName: 'Original.png', preparationFailed: false,
@@ -67,7 +68,7 @@ test('Photo Save captures valid glyph settings before the native picker; unsuppo
 		await entered.promise; assert.deepEqual(seen, [TEXT]);
 		await m.event('[data-image-export-text-value]', 'onChange', { currentTarget: { value: 'Changed after picker' } });
 		release.resolve(); await act(async () => { await settle(); }); assert.deepEqual(seen, [TEXT]); assert.ok(mask.every(value => value === 0));
-		const bytes = outputs[0]!; const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), idat: Uint8Array[] = []; let cursor = 8;
+		const bytes = outputs[0]!; const view = dataViewOf(bytes), idat: Uint8Array[] = []; let cursor = 8;
 		while (cursor < bytes.length) { const size = view.getUint32(cursor), kind = Buffer.from(bytes.subarray(cursor + 4, cursor + 8)).toString('ascii');
 			if (kind === 'IDAT') idat.push(bytes.subarray(cursor + 8, cursor + 8 + size)); cursor += size + 12; }
 		// IEC sRGB: encode((decode(40 / 255) + 1) / 2) × 255 = 189.287…

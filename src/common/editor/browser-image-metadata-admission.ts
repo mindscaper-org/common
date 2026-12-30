@@ -2,10 +2,11 @@
 
 import type { ReviewedImageFormat } from '../imaging/image-format-signature.ts';
 import { IMAGE_IMPORT_LIMITS } from '../imaging/image-import-admission.ts';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 /** Inspect encoded metadata before granting the verified plain sRGB decode route. */
 export function assertBrowserNativeImageMetadata(bytes: Uint8Array, format: ReviewedImageFormat): void {
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	let metadataBytes = 0;
 	let iccBytes = 0;
 	let unsupportedColor = false;

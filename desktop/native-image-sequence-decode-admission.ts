@@ -22,6 +22,7 @@ import {
 } from '../src/common/editor/project-schema-identity.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 const MAGIC = new TextEncoder().encode('framescaper-rgba-frame-pack-v1\n');
 export const IMAGE_SEQUENCE_DECODE_HEADER_BYTES = 59;
@@ -143,7 +144,7 @@ export async function authenticateFramescaperDecodedImageSequencePack(
 		|| !MAGIC.every((byte, index) => header[index] === byte)) {
 		throw new Error('Native image-sequence decode returned an invalid RGBA-pack header.');
 	}
-	const view = new DataView(header.buffer, header.byteOffset, header.byteLength);
+	const view = dataViewOf(header);
 	const version = view.getUint32(31, true);
 	const width = view.getUint32(35, true);
 	const height = view.getUint32(39, true);
@@ -162,7 +163,7 @@ export async function authenticateFramescaperDecodedImageSequencePack(
 		if ((await handle.read(frameHeader, 0, frameHeader.byteLength, offset)).bytesRead !== frameHeader.byteLength) {
 			throw new Error('Native image-sequence decode truncated a frame header.');
 		}
-		const frame = new DataView(frameHeader.buffer, frameHeader.byteOffset, frameHeader.byteLength);
+		const frame = dataViewOf(frameHeader);
 		if (safeBigInt(frame.getBigUint64(0, true), 'decoded frame ordinal') !== ordinal
 			|| safeSignedBigInt(frame.getBigInt64(8, true), 'decoded frame timestamp') !== ordinal
 			|| safeSignedBigInt(frame.getBigInt64(16, true), 'decoded frame duration') !== 1

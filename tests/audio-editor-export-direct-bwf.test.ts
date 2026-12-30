@@ -25,6 +25,7 @@ import {
 	directPlan,
 	type TestPlan,
 } from './helpers/direct-pcm-export-fixture.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 interface BwfPlan extends TestPlan {
 	bext: BextMetadata;
@@ -207,10 +208,10 @@ test('exact realtime BWF forwards BEXT through the WAV encoder and publishes its
 	assert.deepEqual(destination.admissions, [[layout.byteLength, 'exact']]);
 	assert.equal(bytes.byteLength, layout.byteLength);
 	assert.equal(textAt(bytes, 0), 'RIFF');
-	assert.equal(new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(4, true) + 8, bytes.byteLength);
+	assert.equal(dataViewOf(bytes).getUint32(4, true) + 8, bytes.byteLength);
 	assert.equal(textAt(bytes, 8), 'WAVE');
 	assert.equal(textAt(bytes, 12), 'bext');
-	const bextPayloadBytes = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(16, true);
+	const bextPayloadBytes = dataViewOf(bytes).getUint32(16, true);
 	const formatOffset = 20 + bextPayloadBytes + (bextPayloadBytes & 1);
 	assert.equal(textAt(bytes, formatOffset), 'fmt ');
 	assert.equal(textAt(bytes, formatOffset + 24), 'data');

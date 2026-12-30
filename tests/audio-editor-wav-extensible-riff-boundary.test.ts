@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { createWavHeader, inspectWavLayout } from '../src/common/editor/wav.js';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 const UINT32_MAX = 0xffff_ffff;
 
@@ -89,5 +90,5 @@ function ascii(bytes: Uint8Array, offset: number, length: number): string {
 }
 
 function viewOf(bytes: Uint8Array): DataView {
-	return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	return dataViewOf(bytes);
 }

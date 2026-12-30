@@ -8,6 +8,7 @@ import { raceAbortablePromise, raceAbortableRead } from '../foundation/abort-rac
 import { sndfilePcmContainerMimeType, type SndfilePcmImport } from './sndfile-pcm-input.ts';
 import type { DesktopAudioStreamCommandBridge } from './desktop-audio-stream-encoder.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 export async function openDesktopSndfileImport(
 	file: Blob, send: DesktopAudioStreamCommandBridge, signal: AbortSignal,
@@ -76,7 +77,7 @@ export async function openDesktopSndfileImport(
 			return null;
 		}
 		const bytes = await read(0, DESKTOP_SNDFILE_PCM_HEADER_BYTES);
-		const header = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+		const header = dataViewOf(bytes);
 		const sampleRate = header.getUint32(4, true);
 		const channelCount = header.getUint32(8, true);
 		const frameCount = Number(header.getBigUint64(12, true));
@@ -99,7 +100,7 @@ export async function openDesktopSndfileImport(
 							assertCurrent();
 							const length = Math.min(packetFrames, frames - offset);
 							const data = await read(DESKTOP_SNDFILE_PCM_HEADER_BYTES + (start + offset) * frameBytes, length * frameBytes, requestSignal);
-							const pcm = new DataView(data.buffer, data.byteOffset, data.byteLength);
+							const pcm = dataViewOf(data);
 							channels.forEach((plane, channel) => {
 								for (let frame = 0; frame < length; frame++) plane[offset + frame] = pcm.getFloat32(frame * frameBytes + channel * 4, true);
 							});

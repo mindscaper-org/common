@@ -4,6 +4,7 @@ import { fftRadixTwoFloat64V1 } from './internal/radix-two-fft-v1.ts';
 import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { dataViewOf } from '../../foundation/data-view.ts';
 
 /** Owned DeepFilterNet3 analysis, feature normalization, filtering, and synthesis. */
 
@@ -136,7 +137,7 @@ export function reviewAssistanceDeepFilterAuxiliaryV1(value: Uint8Array): void {
 		|| value.byteLength !== AUXILIARY_FLOATS * Float32Array.BYTES_PER_ELEMENT) {
 		throw new RangeError('The DeepFilterNet3 auxiliary artifact has invalid geometry.');
 	}
-	const view = new DataView(value.buffer, value.byteOffset, value.byteLength);
+	const view = dataViewOf(value);
 	let frequencyStart = 0;
 	for (let band = 0; band < ERB_WIDTHS.length; band += 1) {
 		const width = ERB_WIDTHS[band]!;

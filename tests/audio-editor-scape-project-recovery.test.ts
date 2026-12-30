@@ -26,6 +26,7 @@ import { createDesktopScapeArchiveByteSource, createRetainedDesktopScapeArchiveB
 import { COPY, createAudioEditorController, createMemoryEngine } from './helpers/audio-editor-controller-harness.js';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 const encoder = new TextEncoder();
 type ControllerOptions = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
@@ -136,7 +137,7 @@ for (const damage of ['document', 'audio', 'missing-audio', 'pcm-geometry', 'aud
 					entries.set('manifest.json', encoder.encode(JSON.stringify(manifest)));
 				} else if (damage === 'pcm-geometry') {
 					const bytes = entries.get(name)!;
-					new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).setUint32(0, 1, true);
+					dataViewOf(bytes).setUint32(0, 1, true);
 					const digest = digestBytes(bytes);
 					const manifest = JSON.parse(new TextDecoder().decode(entries.get('manifest.json'))) as {
 						project: { size: number; sha256: string }; assets: { entry: string; sha256: string }[];

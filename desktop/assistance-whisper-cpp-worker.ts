@@ -29,6 +29,7 @@ import { isAssistanceGpuValidationEnabled } from './assistance-gpu-validation.ts
 import { recordAssistanceNativeGpuReceipt } from './assistance-native-gpu-receipt.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 interface AssistanceWhisperCppReadable {
 	on(event: 'data', listener: (chunk: unknown) => void): this;
@@ -326,7 +327,7 @@ function canonicalFloatWaveHeader(sampleCount: number): Uint8Array {
 }
 
 function assertFiniteFloatSamples(bytes: Uint8Array): void {
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	for (let offset = 0; offset < bytes.byteLength; offset += 4) {
 		if (!Number.isFinite(view.getFloat32(offset, true))) {
 			throw new RangeError('The authenticated speech WAV contains a non-finite sample.');

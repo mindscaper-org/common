@@ -14,6 +14,7 @@ import {
 	validatePcmGeometry,
 	WAVPACK_PCM_MAXIMUM_RAW_BYTES,
 } from './wavpack/pcm.js';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 export const SCAPE_PCM_AUDIO_ENCODING = 'audio-f32le-chunks-v1';
 export const SCAPE_MAXIMUM_PENDING_AUDIO_BYTES = 4 + WAVPACK_PCM_MAXIMUM_RAW_BYTES;
@@ -305,7 +306,7 @@ function float32LittleEndianBytes(channel: Float32Array): Uint8Array {
 
 function littleEndianBytesToFloat32(bytes: Uint8Array): Float32Array {
 	const result = new Float32Array(bytes.byteLength / 4);
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	for (let index = 0; index < result.length; index += 1) result[index] = view.getFloat32(index * 4, true);
 	return result;
 }

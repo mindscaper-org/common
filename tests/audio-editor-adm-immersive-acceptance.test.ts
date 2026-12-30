@@ -25,6 +25,7 @@ import { validateAudioEditorProject } from '../src/common/editor/project.js';
 import { encodeWav } from '../src/common/editor/wav.js';
 import { inspectWavBlobPcm } from '../src/common/editor/wav-import.js';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 /**
  * 6A-5's acceptance, run through the ordinary export path.
@@ -268,7 +269,7 @@ function digest(value: Uint8Array | readonly Uint8Array[] | undefined): string {
  * ds64 rather than the 32-bit sentinel it writes in its own header.
  */
 function chunkPayload(bytes: Uint8Array, id: string): Uint8Array {
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	const ascii = (offset: number) => new TextDecoder('ascii').decode(bytes.subarray(offset, offset + 4));
 	let dataBytes = 0;
 	let offset = 12;

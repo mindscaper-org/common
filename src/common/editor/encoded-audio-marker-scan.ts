@@ -6,6 +6,7 @@ import { riffMetadataCodePage } from './riff-metadata-text.ts';
 import { parseAiffMarkChunk } from './aiff-markers.ts';
 import { parseRiffMarkers, type RiffMarker, type RiffMarkerTextWarning } from './riff-markers.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 /**
  * Rescue markers from an encoded audio file the maintained PCM readers refused.
@@ -128,7 +129,7 @@ async function scanAiffMarkers(source: EncodedAudioMarkerScanSource): Promise<En
 		if (!Number.isSafeInteger(payloadEnd) || payloadEnd > source.size) break;
 		if (id === 'COMM' && size >= 18) {
 			const comm = await readBytes(source, payloadStart, payloadStart + 18);
-			sampleRate = extended80SampleRate(new DataView(comm.buffer, comm.byteOffset, comm.byteLength), 8);
+			sampleRate = extended80SampleRate(dataViewOf(comm), 8);
 		} else if (id === 'MARK' && !mark && size <= MAXIMUM_MARKER_PAYLOAD_BYTES) {
 			mark = await readBytes(source, payloadStart, payloadEnd);
 		}

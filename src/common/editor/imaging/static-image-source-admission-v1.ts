@@ -4,6 +4,7 @@ import { classifyImageFormatSignature } from '../../imaging/image-format-signatu
 import { admitImageDecodeWorkload } from '../../imaging/image-import-admission.ts';
 import { MetadataBudget, metadataCrc32, readMetadataInput } from './image-metadata-binary.ts';
 import { admitExifSrgbDeclarationsV1 } from './exif-color-admission-v1.ts';
+import { dataViewOf } from '../../foundation/data-view.ts';
 
 export type StaticImageNativeFormatV1 = 'jpeg' | 'png' | 'gif' | 'webp' | 'bmp';
 export interface StaticImageSourceAdmissionV1 { readonly format: StaticImageNativeFormatV1; readonly width: number; readonly height: number }
@@ -28,7 +29,7 @@ export function admitStaticImageSourceV1(value: unknown): Readonly<StaticImageSo
 }
 
 function png(bytes: Uint8Array): readonly [number, number] {
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	const budget = new MetadataBudget();
 	let offset = 8, width = 0, height = 0, data = false, endedData = false;
 	const seen = new Set<string>();
@@ -69,7 +70,7 @@ function png(bytes: Uint8Array): readonly [number, number] {
 }
 
 function jpeg(bytes: Uint8Array): readonly [number, number] {
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), budget = new MetadataBudget();
+	const view = dataViewOf(bytes), budget = new MetadataBudget();
 	let offset = 2, width = 0, height = 0, scan = false;
 	while (offset < bytes.length) {
 		if (scan && bytes[offset] !== 0xff) { offset++; continue; }
@@ -101,7 +102,7 @@ function jpeg(bytes: Uint8Array): readonly [number, number] {
 }
 
 function gif(bytes: Uint8Array): readonly [number, number] {
-	range(bytes, 0, 13); const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), budget = new MetadataBudget();
+	range(bytes, 0, 13); const view = dataViewOf(bytes), budget = new MetadataBudget();
 	const width = view.getUint16(6, true), height = view.getUint16(8, true);
 	let offset = 13, frames = 0;
 	if (bytes[10]! & 0x80) offset += 3 * (1 << ((bytes[10]! & 7) + 1));
@@ -137,7 +138,7 @@ function subblocks(bytes: Uint8Array, start: number, budget: MetadataBudget, met
 }
 
 function webp(bytes: Uint8Array): readonly [number, number] {
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), budget = new MetadataBudget();
+	const view = dataViewOf(bytes), budget = new MetadataBudget();
 	let offset = 12, width = 0, height = 0, images = 0;
 	while (offset < bytes.length) {
 		budget.addRecord(); range(bytes, offset, 8);
@@ -167,7 +168,7 @@ function webp(bytes: Uint8Array): readonly [number, number] {
 }
 
 function bmp(bytes: Uint8Array): readonly [number, number] {
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), header = view.getUint32(14, true);
+	const view = dataViewOf(bytes), header = view.getUint32(14, true);
 	if (header === 12) return [view.getUint16(18, true), view.getUint16(20, true)];
 	if (![40, 52, 56, 108, 124].includes(header)) refuse('BMP header is not admitted.');
 	if (view.getUint32(30, true) !== 0) refuse('Compressed/embedded BMP is not admitted.');

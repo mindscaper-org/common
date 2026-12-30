@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import {
 	createCurrentAudioEditorProject,
 } from '../../src/common/editor/project-current.ts';
+import { dataViewOf } from '../../src/common/foundation/data-view.ts';
 
 const TEXT_ENCODER = new TextEncoder();
 const LOGICAL_ARCHIVE_BYTES = 8 * 1024 ** 3;
@@ -537,5 +538,5 @@ function errorMessage(error: unknown): string {
 }
 
 function view(bytes: Uint8Array): DataView {
-	return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	return dataViewOf(bytes);
 }

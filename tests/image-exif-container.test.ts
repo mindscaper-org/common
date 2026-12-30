@@ -8,6 +8,7 @@ import { readImageMetadataV1 } from '../src/common/editor/imaging/image-metadata
 import type { ImageExifMetadataV1 } from '../src/common/editor/imaging/image-metadata-model-v1.ts';
 import { metadataCrc32 } from '../src/common/editor/imaging/image-metadata-binary.ts';
 import { deferredResolution as deferred } from './helpers/async-test-control.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 const EMPTY: Readonly<ImageExifMetadataV1> = Object.freeze({ orientation: null, cameraMake: null, cameraModel: null,
 	lensModel: null, artist: null, copyright: null, description: null, exposureSeconds: null, aperture: null,
@@ -51,7 +52,7 @@ async function compose(value: unknown, options: unknown = OPTIONS): Promise<Uint
 	return withImageExifContainerV1(value, bytes => bytes.slice(), options);
 }
 function pngChunks(bytes: Uint8Array): { type: string; data: Uint8Array; raw: Uint8Array }[] {
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), chunks = [];
+	const view = dataViewOf(bytes), chunks = [];
 	for (let offset = 8; offset < bytes.length;) {
 		const size = view.getUint32(offset), end = offset + size + 12;
 		assert.ok(end <= bytes.length); assert.equal(view.getUint32(end - 4), crc(bytes.subarray(offset + 4, end - 4)));

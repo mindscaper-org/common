@@ -16,6 +16,7 @@ import {
 } from '../project-schema-identity.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { dataViewOf } from '../../foundation/data-view.ts';
 
 export const ASSISTANCE_SEMANTIC_DERIVATIVE_BUNDLE_VERSION = 1 as const;
 export const ASSISTANCE_SEMANTIC_DERIVATIVE_MEDIA_TYPE =
@@ -107,7 +108,7 @@ export function reviewAssistanceSemanticDerivativeBundleV1(
 	if (bytes.byteLength < PREFIX_BYTES || !MAGIC.every((item, index) => bytes[index] === item)) {
 		throw new TypeError('The semantic derivative magic or format is unsupported.');
 	}
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	if (view.getUint16(8, true) !== ASSISTANCE_SEMANTIC_DERIVATIVE_BUNDLE_VERSION
 		|| view.getUint16(10, true) !== 0) {
 		throw new TypeError('The semantic derivative version or flags are unsupported.');

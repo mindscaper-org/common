@@ -6,6 +6,7 @@ import { promisify } from 'node:util';
 import { BlobSource, Input, MP3 } from 'mediabunny';
 import { prepareStreamedAudioImport } from '../src/common/editor/browser-streamed-audio-import.ts';
 import { apePreviewMp3Fixture, crcOffsetMp3Fixture } from './helpers/ordinary-cover-mp3-fixture.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 async function duration(file: Blob): Promise<number> {
 	const input = new Input({ source: new BlobSource(file), formats: [MP3] });
@@ -35,7 +36,7 @@ for (const field of [8, 12, 20, 24]) test(`a mismatching APE header field ${fiel
 test('a footer-looking sequence inside a complete audio frame cannot truncate that frame', async () => {
 	const file = await crcOffsetMp3Fixture('unprotected'); const bytes = new Uint8Array(await file.arrayBuffer());
 	const footer = bytes.subarray(bytes.length - 32); footer.fill(0); footer.set(new TextEncoder().encode('APETAGEX'));
-	const view = new DataView(footer.buffer, footer.byteOffset, footer.byteLength); view.setUint32(8, 2000, true); view.setUint32(12, 32, true);
+	const view = dataViewOf(footer); view.setUint32(8, 2000, true); view.setUint32(12, 32, true);
 	assert.equal(Math.round(await duration(new Blob([bytes])) * 48_000), 6912);
 });
 

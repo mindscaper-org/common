@@ -1,12 +1,14 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { dataViewOf } from '../foundation/data-view.ts';
+
 const DOS437 = 'ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒáíóúñÑªº¿⌐¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αßΓπΣσµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■\u00a0';
 const DOS850 = 'ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜø£Ø×ƒáíóúñÑªº¿®¬½¼¡«»░▒▓│┤ÁÂÀ©╣║╗╝¢¥┐└┴┬├─┼ãÃ╚╔╩╦╠═╬¤ðÐÊËÈıÍÎÏ┘┌█▄¦Ì▀ÓßÔÒõÕµþÞÚÛÙýÝ¯´\u00ad±‗¾¶§÷¸°¨·¹³²■\u00a0';
 
 /** CSET declares the encoding of RIFF text, even when it follows the INFO list. */
 export function riffMetadataCodePage(payload: Uint8Array, littleEndian = true): number {
 	if (payload.byteLength < 8) throw new RangeError('The RIFF CSET chunk must contain its four 16-bit fields.');
-	return new DataView(payload.buffer, payload.byteOffset, payload.byteLength).getUint16(0, littleEndian);
+	return dataViewOf(payload).getUint16(0, littleEndian);
 }
 
 /** Retain modern undeclared UTF-8 and the RIFF default ISO-8859-1 fallback. */

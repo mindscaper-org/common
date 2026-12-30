@@ -5,6 +5,7 @@ import { compileProjectPathPdcPlanV21 } from '../engine/project-path-pdc-plan-v2
 import type { EngineEffect, EngineProject, EngineTrack } from '../engine/types.ts';
 import type { MixerEdgeV21, MixerGraphV21, MixerStripV21 } from '../mixer-graph-v21.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { dataViewOf } from '../../foundation/data-view.ts';
 
 export const M4_PRODUCTION_PARITY_WORKLOAD_ID = 'm4-production-render-parity';
 export const M4_PRODUCTION_PARITY_FIXTURE_ID = 'm4-production-parity-v1';
@@ -294,7 +295,7 @@ export function createM4ProductionParityAudioFixture(): M4ProductionParityAudioF
 export function encodeM4ProductionParityAudio(channels: readonly Float32Array[]): Uint8Array {
 	const frameCount = validateAudioGeometry(channels);
 	const bytes = new Uint8Array(frameCount * channels.length * Float32Array.BYTES_PER_ELEMENT);
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	let offset = 0;
 	for (let frame = 0; frame < frameCount; frame += 1) {
 		for (const channel of channels) {
@@ -312,7 +313,7 @@ export function decodeM4ProductionParityAudio(bytes: Uint8Array): readonly Float
 		throw new RangeError(`Milestone 4 audio evidence must contain exactly ${expectedBytes} bytes.`);
 	}
 	const channels = Array.from({ length: CHANNEL_COUNT }, () => new Float32Array(FRAME_COUNT));
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	let offset = 0;
 	for (let frame = 0; frame < FRAME_COUNT; frame += 1) {
 		for (const channel of channels) {

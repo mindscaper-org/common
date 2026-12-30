@@ -10,6 +10,7 @@ import {
 	type BrowserDedicatedAudioFormat,
 } from '../src/common/editor/browser-dedicated-audio-codec.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 const PAYLOADS: Readonly<Record<BrowserDedicatedAudioFormat, URL>> = Object.freeze({
 	flac: new URL('../src/common/editor/flac/flac.wasm', import.meta.url),
@@ -231,7 +232,7 @@ function indexOfAscii(bytes: Uint8Array, text: string): number {
 }
 
 function readInterleaved(bytes: Uint8Array): number[] {
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	return createFixtureArray(bytes.byteLength / 4, (index) => view.getFloat32(index * 4, true));
 }
 

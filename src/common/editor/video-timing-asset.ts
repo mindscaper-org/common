@@ -12,6 +12,7 @@ import {
 	type VideoTimingAssetReference,
 } from './video-timing-asset-reference.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 export {
 	normalizeVideoTimingAssetReference,
@@ -130,7 +131,7 @@ export function decodeVideoTimingAsset(input: Uint8Array): VideoTimingIndex {
 		throw new RangeError('A complete timing asset header is required.');
 	}
 	if (!MAGIC.every((value, index) => input[index] === value)) throw new TypeError('The timing asset magic is invalid.');
-	const view = new DataView(input.buffer, input.byteOffset, input.byteLength);
+	const view = dataViewOf(input);
 	if (view.getUint16(4, true) !== VERSION) throw new RangeError('The timing asset version is unsupported.');
 	if (view.getUint16(6, true) !== VIDEO_TIMING_ASSET_HEADER_BYTES) throw new RangeError('The timing asset header length is invalid.');
 	if (view.getBigUint64(24, true) !== 0n) throw new TypeError('The timing asset reserved header bytes must be zero.');

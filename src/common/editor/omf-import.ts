@@ -5,6 +5,7 @@ import { addRationals, compareRationals, divideRationals, multiplyRationals, sub
 import { waveSummaryChannelCount } from './wav-format-summary.ts';
 import { timelineImportIssue, type TimelineInterchangeDocument, type TimelineInterchangeMedia, type TimelineInterchangeTrack, type TimelineInterchangeClip } from './timeline-interchange-types.ts';
 import type { DeliveryReportItem } from './delivery-report.ts';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 /** Read OMF2 audio compositions, following standard composition/master/source mob chains. */
 export function parseOmfDocument(bytes: Uint8Array): TimelineInterchangeDocument {
@@ -148,7 +149,7 @@ export function parseOmfDocument(bytes: Uint8Array): TimelineInterchangeDocument
 function rational(file: OmfBentoFile, object: number, property: string, fallback?: Rational): Rational {
 	const bytes = file.value(object, property); if (!bytes && fallback) return fallback;
 	if (!bytes || bytes.length !== 8) throw new TypeError('OMF edit rate requires an exact rational.');
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), num = view.getInt32(0, file.dataLittleEndian), den = view.getInt32(4, file.dataLittleEndian);
+	const view = dataViewOf(bytes), num = view.getInt32(0, file.dataLittleEndian), den = view.getInt32(4, file.dataLittleEndian);
 	if (num <= 0 || den <= 0) throw new RangeError('OMF edit rate must be positive.');
 	return multiplyRationals({ num, den }, 1);
 }

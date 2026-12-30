@@ -24,6 +24,7 @@ import {
 	createProjectImportService,
 	type ProjectImportRuntime,
 } from './helpers/project-import-runtime-fixture.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 const JOB_ID = '01'.repeat(20);
 
@@ -83,7 +84,7 @@ test('ordinary audio import reaches consent-ready aggregate assistance custody',
 	assert.equal(new TextDecoder().decode(staged.subarray(8, 12)), 'WAVE');
 	assert.equal(new TextDecoder().decode(staged.subarray(12, 16)), 'fmt ');
 	assert.equal(new TextDecoder().decode(staged.subarray(36, 40)), 'data');
-	const wave = new DataView(staged.buffer, staged.byteOffset, staged.byteLength);
+	const wave = dataViewOf(staged);
 	assert.equal(wave.getUint32(4, true), 52);
 	assert.equal(wave.getUint16(20, true), 3);
 	assert.equal(wave.getUint16(22, true), 1);

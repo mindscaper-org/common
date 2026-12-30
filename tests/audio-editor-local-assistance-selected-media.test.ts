@@ -12,6 +12,7 @@ import {
 } from '../src/common/editor/controller/assistance/internal/audio/local-assistance-audio-geometry.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 const SOURCE_SHA256 = 'ab'.repeat(32);
 
@@ -172,7 +173,7 @@ test('speech preparation reads only the selected occurrence and emits bounded 16
 	assert.equal(result.inputs[0]?.bytes.type, 'audio/wav');
 	const bytes = new Uint8Array(await result.inputs[0].bytes.arrayBuffer());
 	assert.equal(new TextDecoder().decode(bytes.slice(0, 4)), 'RIFF');
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	assert.equal(view.getUint16(22, true), 1);
 	assert.equal(view.getUint32(24, true), 16_000);
 	assert.equal(view.getUint16(34, true), 32);
@@ -204,7 +205,7 @@ test('audio preparation conforms each inference family without discarding requir
 			sourceId: 'voice-source', operation,
 		});
 		const bytes = new Uint8Array(await result.inputs[0]!.bytes.arrayBuffer());
-		const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+		const view = dataViewOf(bytes);
 		assert.equal(view.getUint16(22, true), channelCount, operation);
 		assert.equal(view.getUint32(24, true), sampleRate, operation);
 		assert.equal(view.getUint32(40, true), sampleRate * channelCount * 4, operation);

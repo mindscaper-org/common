@@ -3,6 +3,7 @@
 import { SES_BINARY_MAXIMUM_BYTES } from './ses-format.ts';
 import type { SesxAudioReference, SesxClip, SesxDocument, SesxTrack } from './sesx-import.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 /** The decoded subset of the legacy COOLNESS session, with explicit losses. */
 export interface SesImportWarning {
@@ -252,6 +253,6 @@ function latin1(bytes: Uint8Array): string {
 	return result;
 }
 
-function view(bytes: Uint8Array): DataView { return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength); }
+function view(bytes: Uint8Array): DataView { return dataViewOf(bytes); }
 function u32(bytes: Uint8Array, offset: number): number { return view(bytes).getUint32(offset, true); }
 function i32(bytes: Uint8Array, offset: number): number { return view(bytes).getInt32(offset, true); }

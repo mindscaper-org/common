@@ -4,6 +4,7 @@ import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
 import { normalizeMotionAsset, type MotionAsset } from './motion-asset.ts';
 import { motionId, motionString } from './motion-values.ts';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 /** Retain selected font bytes only after bounded format admission and the same native typeface decoder used by rendering. */
 export async function prepareMotionFont(body: Blob, options: Readonly<{ id: string; name: string; style: string }>, kit: CanvasKit, signal?: AbortSignal): Promise<Readonly<{ asset: Extract<MotionAsset, { kind: 'font' }>; body: Blob }>> {
@@ -18,7 +19,7 @@ export async function prepareMotionFont(body: Blob, options: Readonly<{ id: stri
 	return Object.freeze({ asset, body: new Blob([bytes], { type: mimeType }) });
 }
 function fontFormat(bytes: Uint8Array): string {
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength); const signature = view.getUint32(0); const decodedLimit = 32 * 1024 * 1024;
+	const view = dataViewOf(bytes); const signature = view.getUint32(0); const decodedLimit = 32 * 1024 * 1024;
 	if (signature === 0x774f4646 || signature === 0x774f4632) {
 		if (bytes.length < (signature === 0x774f4632 ? 48 : 44) || view.getUint32(8) !== bytes.length || view.getUint16(12) < 1 || view.getUint16(12) > 4096 || view.getUint32(16) > decodedLimit) throw new RangeError('Compressed font structure or decoded size exceeds its import budget.');
 		return signature === 0x774f4632 ? 'font/woff2' : 'font/woff';

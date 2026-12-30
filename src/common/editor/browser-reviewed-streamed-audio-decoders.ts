@@ -6,6 +6,7 @@ import opus from './opus/source-manifest.json';
 import vorbis from './vorbis/source-manifest.json';
 import mpg123 from './mpg123/source-manifest.json';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 type ReviewedCodec = 'flac' | 'opus' | 'vorbis' | 'mp3';
 interface Payload {
@@ -235,7 +236,7 @@ function compactVorbisDescription(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
 
 function validVorbisComment(bytes: Uint8Array): boolean {
 	if (bytes.length < 16 || bytes[0] !== 3 || String.fromCharCode(...bytes.subarray(1, 7)) !== 'vorbis') return false;
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	let offset = 11 + view.getUint32(7, true);
 	if (offset > bytes.length - 4) return false;
 	const count = view.getUint32(offset, true);

@@ -2,6 +2,7 @@
 
 import { confirmFileSizeWarning, type FileSizeWarningOptions } from './controller/shared/file-size-warning.ts';
 import type { VideoKeyframeFfmpegInputStream } from './video-keyframe-encoder-stream.ts';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 export const VIDEO_KEYFRAME_AUDIO_MAXIMUM_BYTES = 2 * 1024 * 1024 * 1024;
 export const VIDEO_KEYFRAME_DESKTOP_MAXIMUM_FILE_BYTES = Number.MAX_SAFE_INTEGER;
@@ -142,7 +143,7 @@ async function inspectCanonicalFloat32Wav(
 }
 
 function inspectFloatFormat(bytes: Uint8Array) {
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	const formatTag = view.getUint16(0, true);
 	const channelCount = view.getUint16(2, true);
 	const sampleRate = view.getUint32(4, true);

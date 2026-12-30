@@ -4,6 +4,7 @@ import { secondsToSampleFrame } from '../../../timeline-time.ts';
 import { readIsoAudioPresentationEnd } from '../../../iso-audio-presentation-edit.ts';
 import type { ImportedVideoDecodedAudio } from './video-import-audio-decode.ts';
 import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
+import { dataViewOf } from '../../../../foundation/data-view.ts';
 
 export const MAXIMUM_VIDEO_AUDIO_PCM_BYTES = 128 * 1024 ** 2;
 const MAXIMUM_MOVIE_BYTES = 1024 ** 2;
@@ -198,7 +199,7 @@ async function readMovie(file: Blob, signal?: AbortSignal): Promise<Uint8Array<A
 }
 
 function codedAacPacketCount(bytes: Uint8Array, trackId: number, rate: number, fileSize: number): number | null {
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	let headers = 0;
 	const children = (parent: Box): readonly Box[] => {
 		const result: Box[] = [];

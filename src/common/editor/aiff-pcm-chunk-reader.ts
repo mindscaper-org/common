@@ -6,6 +6,7 @@ import { parseAiffMarkChunk } from './aiff-markers.ts';
 import { aiffIntegerSampleFormat, parseAiffCommLayout, resolveAifcPcmCompression, validateAiffCommByteLength, type AiffCommLayout, type AiffPcmSampleFormat } from './aiff-comm-layout.ts';
 export type { AiffPcmSampleFormat } from './aiff-comm-layout.ts';
 import { normalizeRiffMarkers, type RiffMarker } from './riff-markers.ts';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 const FORM_HEADER_BYTES = 12;
 const CHUNK_HEADER_BYTES = 8;
@@ -510,7 +511,7 @@ function integerInRange(value: number, minimum: number, maximum: number, field: 
 }
 
 function dataView(bytes: Uint8Array): DataView {
-	return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	return dataViewOf(bytes);
 }
 
 function ascii(bytes: Uint8Array, offset: number, length: number): string {

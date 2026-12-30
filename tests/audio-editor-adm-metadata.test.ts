@@ -20,6 +20,7 @@ import {
 	validateAdmChnaConsistency,
 	type AdmBedLayout,
 } from '../src/common/editor/adm-metadata.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 const decoder = new TextDecoder();
 const encoder = new TextEncoder();
@@ -237,7 +238,7 @@ test('CHNA payload uses the exact four-byte header and forty-byte AudioID record
 	const payload = encodeChnaPayload(chna);
 	assert.equal(CHNA_ENTRY_BYTES, 40);
 	assert.equal(payload.byteLength, 4 + (2 * CHNA_ENTRY_BYTES));
-	const view = new DataView(payload.buffer, payload.byteOffset, payload.byteLength);
+	const view = dataViewOf(payload);
 	assert.equal(view.getUint16(0, true), 2);
 	assert.equal(view.getUint16(2, true), 2);
 	assert.equal(view.getUint16(4, true), 1);

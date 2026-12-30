@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { dataViewOf } from '../foundation/data-view.ts';
+
 interface ConfigurableAudioTrack {
 	readonly id?: number;
 	getDecoderConfig(): Promise<AudioDecoderConfig | null>;
@@ -29,5 +31,5 @@ export function hasReviewedContainerOpusPreSkip(config: AudioDecoderConfig): boo
 		? new Uint8Array(description.buffer, description.byteOffset, description.byteLength) : new Uint8Array(description);
 	return bytes[8] === 1 && bytes[9] === config.numberOfChannels && bytes[18] === 0
 		&& [79, 112, 117, 115, 72, 101, 97, 100].every((byte, index) => bytes[index] === byte)
-		&& new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint16(10, true) > 0;
+		&& dataViewOf(bytes).getUint16(10, true) > 0;
 }

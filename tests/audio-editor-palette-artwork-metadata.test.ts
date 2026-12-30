@@ -8,6 +8,7 @@ import { createId3Artwork } from '../src/common/editor/id3-artwork.ts';
 import { encodeDedicatedAudioPcm, type BrowserDedicatedAudioFormat } from '../src/common/editor/browser-dedicated-audio-codec.ts';
 import { embedAudioFileMetadata } from '../src/common/editor/audio-container-metadata.ts';
 import { flacPictureBytes } from '../src/common/editor/audio-metadata-values.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 // Valid two-color indexed PNG, independently decoded by libpng in the conformance proof.
 const PALETTE_PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACAQMAAABIeJ9nAAAABlBMVEX/AAAAAP9sof2OAAAADElEQVR4nGNwYGgAAAFEAME6ehxWAAAAAElFTkSuQmCC';
@@ -15,7 +16,7 @@ const GRAY_ALPHA_PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4
 const dependencies = { loadPayload: async (_format: BrowserDedicatedAudioFormat, url: URL) => new Uint8Array(await readFile(url)) };
 
 function descriptor(bytes: Uint8Array): readonly number[] {
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	let offset = 8 + view.getUint32(4);
 	offset += 4 + view.getUint32(offset);
 	return [0, 4, 8, 12].map(index => view.getUint32(offset + index));

@@ -9,6 +9,7 @@ import {
 	AUP4_SAMPLE_FORMAT_FLOAT32,
 	Aup4Error,
 } from './aup4-profile-values.js';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 const FLOAT32_MAX = 3.4028234663852886e38;
 
@@ -102,7 +103,7 @@ export function decodeAup4Float32Samples(input) {
 	const bytes = toBytes(input);
 	if (bytes.byteLength % 4) throw new Aup4Error('AUP4 Float32 sample data is not 4-byte aligned.', 'INVALID_SAMPLE_BLOCK');
 	const output = new Float32Array(bytes.byteLength / 4);
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	for (let index = 0; index < output.length; index += 1) {
 		const value = view.getFloat32(index * 4, true);
 		output[index] = Number.isFinite(value) ? value : 0;

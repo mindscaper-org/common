@@ -7,6 +7,7 @@ import {
 	reviewAssistanceVisualFramePack,
 	type ReviewedAssistanceVisualFramePack,
 } from './visual-frame-pack-v2.ts';
+import { dataViewOf } from '../../foundation/data-view.ts';
 
 export const ASSISTANCE_VISUAL_FRAME_PACK_SET_SCHEMA_VERSION = 1 as const;
 export const ASSISTANCE_VISUAL_FRAME_PACK_SET_MAXIMUM_PACKS = 64;
@@ -88,7 +89,7 @@ function reviewAssistanceVisualFramePackSetMembers(bytes: Uint8Array) {
 	if (bytes.byteLength < HEADER_BYTES || !startsWith(bytes, MAGIC)) {
 		throw new TypeError('The visual frame-pack set magic is unsupported.');
 	}
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	if (view.getUint32(MAGIC.byteLength, true)
 		!== ASSISTANCE_VISUAL_FRAME_PACK_SET_SCHEMA_VERSION) {
 		throw new TypeError('The visual frame-pack set version is unsupported.');

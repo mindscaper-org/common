@@ -24,6 +24,7 @@ import {
 	importBaselineScapeProject as importScapeProject,
 } from './helpers/baseline-scape-runtime.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 const TEXT_ENCODER = new TextEncoder();
 
@@ -473,7 +474,7 @@ function videoProject(id: string) {
 async function corruptEntryCrc(archive: Blob, filename: string, payloadBytes: number): Promise<Blob> {
 	const bytes = new Uint8Array(await archive.arrayBuffer());
 	const filenameBytes = TEXT_ENCODER.encode(filename);
-	const fields = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const fields = dataViewOf(bytes);
 	let localOffset = -1;
 	let centralOffset = -1;
 	for (let offset = 0; offset <= bytes.byteLength - 30; offset += 1) {

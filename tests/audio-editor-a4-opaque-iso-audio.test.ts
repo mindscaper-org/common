@@ -5,6 +5,7 @@ import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { inspectStreamedAudioImportFile } from '../src/common/editor/streamed-audio-content-admission.ts';
 import { aacLcM4a44_100Fixture, alacM4a48_000Fixture } from './helpers/os-audio-codec-fixtures.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 const original = (): Uint8Array<ArrayBuffer> => Uint8Array.from(aacLcM4a44_100Fixture());
 const generic = (bytes = original(), name = 'Recording.bin', type = 'application/octet-stream'): File => new File([bytes], name, { type });
@@ -24,7 +25,7 @@ test('opaque ISO discovery leaves explicit identities and non-AAC lossless files
 
 interface Box { readonly type: string; readonly offset: number; readonly size: number }
 function boxes(bytes: Uint8Array, start = 0, end = bytes.length): Box[] {
-	const result: Box[] = [], view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const result: Box[] = [], view = dataViewOf(bytes);
 	for (let offset = start; offset < end;) {
 		const size = view.getUint32(offset); assert.ok(size >= 8 && size <= end - offset);
 		result.push({ type: String.fromCharCode(...bytes.subarray(offset + 4, offset + 8)), offset, size }); offset += size;

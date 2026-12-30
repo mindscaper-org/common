@@ -6,6 +6,7 @@ import { readExifMetadataV1 } from './exif-metadata-reader-v1.ts';
 import { PHOTOSHOP_APP13_PREFIX, readIptcMetadataV1, readPhotoshopIptcResources } from './iptc-metadata-reader-v1.ts';
 import { type ImageExifMetadataV1, type ImageIptcMetadataV1, type ImageMetadataIssueV1,
 	type ImageMetadataV1 } from './image-metadata-model-v1.ts';
+import { dataViewOf } from '../../foundation/data-view.ts';
 
 export { IMAGE_METADATA_LIMITS_V1 } from './image-metadata-model-v1.ts';
 const PNG_SIGNATURE = [137, 80, 78, 71, 13, 10, 26, 10] as const;
@@ -64,7 +65,7 @@ class MetadataProfiles {
 }
 
 function readJpeg(bytes: Uint8Array, profile: MetadataProfiles): void {
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	const budget = new MetadataBudget();
 	let offset = 2;
 	while (offset < bytes.length) {
@@ -96,7 +97,7 @@ function readJpeg(bytes: Uint8Array, profile: MetadataProfiles): void {
 function readPng(bytes: Uint8Array, profile: MetadataProfiles): void {
 	// PNG third edition: eXIf is a direct TIFF profile; offsets are chunk-relative.
 	// https://www.w3.org/TR/png-3/
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	const budget = new MetadataBudget();
 	let offset = PNG_SIGNATURE.length;
 	let first = true;

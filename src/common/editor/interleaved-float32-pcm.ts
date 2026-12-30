@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { dataViewOf } from '../foundation/data-view.ts';
+
 /** Write mapped planar WAV samples into the codec bridge's frame-major f32le carrier. */
 
 const LITTLE_ENDIAN = new Uint8Array(Uint32Array.of(1).buffer)[0] === 1;
@@ -72,7 +74,7 @@ export function writeInterleavedFloat32Pcm(
 		}
 		return;
 	}
-	const view = new DataView(destination.buffer, destination.byteOffset, destination.byteLength);
+	const view = dataViewOf(destination);
 	for (let frame = 0; frame < frameCount; frame += 1) {
 		for (let channel = 0; channel < channelCount; channel += 1) {
 			const sample = channels[channel]![frame]!;

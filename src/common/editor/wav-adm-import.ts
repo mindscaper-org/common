@@ -16,6 +16,7 @@ import type {
 	WavOpaqueRiffChunk,
 	WavRiffChunkSequenceEntry,
 } from './wav-opaque-chunks.ts';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 export const WAV_ADM_PAYLOAD_MAX_BYTES = ADM_AXML_MAX_BYTES;
 export const WAV_ADM_CHNA_MAX_BYTES = CHNA_MAX_PAYLOAD_BYTES;
@@ -228,7 +229,7 @@ function decodeBxml(bytes: Uint8Array): BxmlDecodeResult {
 	if (bytes.byteLength < 2) {
 		return Object.freeze({ code: 'adm-bxml-invalid', error: 'The BXML payload has no two-byte compression format type.' });
 	}
-	const formatType = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint16(0, true);
+	const formatType = dataViewOf(bytes).getUint16(0, true);
 	if (formatType === 0) return Object.freeze({ bytes: bytes.subarray(2) });
 	if (formatType !== 1) {
 		return Object.freeze({

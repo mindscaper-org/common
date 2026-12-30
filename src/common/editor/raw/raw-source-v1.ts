@@ -3,6 +3,7 @@
 import { readMetadataInput } from '../imaging/image-metadata-binary.ts';
 import { IMAGE_METADATA_LIMITS_V1 } from '../imaging/image-metadata-model-v1.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { dataViewOf } from '../../foundation/data-view.ts';
 
 export type RawSourceAdmissionV1 = Readonly<{
 	format: 'dng'; mimeType: 'image/x-adobe-dng';
@@ -22,7 +23,7 @@ export function probeRawSourceV1(value: unknown): RawSourceAdmissionV1 | null {
 	if (bytes.length < 8) return null;
 	const little = bytes[0] === 0x49 && bytes[1] === 0x49;
 	if (!little && !(bytes[0] === 0x4d && bytes[1] === 0x4d)) return null;
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	if (bytes.length >= 14 && [72, 69, 65, 80, 67, 67, 68, 82].every((byte, at) => bytes[6 + at] === byte)) {
 		const header = view.getUint32(2, little);
 		if (header < 14 || header >= bytes.length) throw new RangeError('RAW CIFF header exceeds its container.');

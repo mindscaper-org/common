@@ -19,6 +19,7 @@ import {
 import { encodeWav } from '../src/common/editor/wav.js';
 import { inspectWavBlobPcm, streamWavBlobPcm } from '../src/common/editor/wav-import.js';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 const CHANNEL_ORDER = ['L', 'R', 'C', 'LFE', 'Ls', 'Rs'] as const;
 const UINT32_SENTINEL = 0xffff_ffff;
@@ -168,7 +169,7 @@ interface RiffChunkLocation {
 }
 
 function riffChunks(bytes: Uint8Array): RiffChunkLocation[] {
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	const dataBytes = Number(view.getBigUint64(28, true));
 	const chunks: RiffChunkLocation[] = [];
 	let offset = 12;
@@ -195,7 +196,7 @@ function replaceFormatWithExtensible20Bit(bytes: Uint8Array): Uint8Array {
 	const output = new Uint8Array(bytes.byteLength + 24);
 	output.set(bytes.subarray(0, format.offset), 0);
 	writeAscii(output, format.offset, 'fmt ');
-	const inputView = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const inputView = dataViewOf(bytes);
 	const outputView = new DataView(output.buffer);
 	outputView.setUint32(format.offset + 4, 40, true);
 	outputView.setUint16(format.offset + 8, 0xfffe, true);

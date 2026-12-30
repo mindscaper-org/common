@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { raceAbortableRead } from '../foundation/abort-race.ts';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 export type WavContainerSignature = 'RIFF' | 'RIFX' | 'RF64' | 'BW64' | null;
 
@@ -78,7 +79,7 @@ export function throwIfAborted(signal?: AbortSignal): void {
 }
 
 export function dataView(bytes: Uint8Array): DataView {
-	return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	return dataViewOf(bytes);
 }
 
 export function ascii(bytes: Uint8Array, offset: number, length: number): string {

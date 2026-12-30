@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { dataViewOf } from '../../foundation/data-view.ts';
+
 export const MAX_ALAC_PACKETS = 1_000_000;
 
 export interface AlacConfiguration {
@@ -47,6 +49,6 @@ export function alacLastPacketFrames(frameCount: number, packetCount: number, pa
 	return finalFrames;
 }
 
-export function dataView(bytes: Uint8Array): DataView { return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength); }
+export function dataView(bytes: Uint8Array): DataView { return dataViewOf(bytes); }
 
 export function invalidAlac(): never { throw new RangeError('The Apple Lossless container has unsupported or invalid packet geometry.'); }

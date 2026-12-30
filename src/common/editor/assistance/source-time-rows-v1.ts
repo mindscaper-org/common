@@ -4,6 +4,7 @@
 
 import { VIDEO_TIMING_ASSET_MAXIMUM_FRAMES } from '../video-timing-asset-reference.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { dataViewOf } from '../../foundation/data-view.ts';
 
 export const ASSISTANCE_SOURCE_TIME_ROWS_CHUNK_VERSION = 1 as const;
 export const ASSISTANCE_SOURCE_TIME_ROWS_PER_CHUNK = 65_536;
@@ -147,7 +148,7 @@ function decodeChunks(value: unknown[]): DecodedRows {
 		if (bytes.byteLength !== chunk.rowCount * ROW_BYTES) {
 			throw new RangeError(`Source-time chunk ${chunkIndex} has invalid byte geometry.`);
 		}
-		const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+		const view = dataViewOf(bytes);
 		for (let index = 0; index < chunk.rowCount; index += 1) {
 			const offset = index * ROW_BYTES;
 			sourceFrames[ordinal] = view.getUint32(offset, true);

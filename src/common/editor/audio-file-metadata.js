@@ -17,6 +17,7 @@ import { inspectVocPcmSampleRate } from './voc-pcm-sample-rate.ts';
 import { inspectAmrStorageSampleRate } from './amr/amr-storage.ts';
 import { inspectOggSpeexSampleRate } from './ogg-speex-source-identity.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 const MAX_SIGNATURE_SCAN_BYTES = 1024 * 1024;
 const MAX_CONTAINER_BOXES = 16_384;
@@ -435,7 +436,7 @@ function byteView(input) {
 }
 
 function dataView(bytes) {
-	return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	return dataViewOf(bytes);
 }
 
 function ascii(bytes, offset, length) {

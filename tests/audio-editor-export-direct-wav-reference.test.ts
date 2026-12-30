@@ -23,6 +23,7 @@ import {
 import { createStreamingWindowedSincResampler } from '../src/common/editor/resample.js';
 import { createWavStreamEncoder } from '../src/common/editor/wav.js';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 const CHANNEL_COUNT = 32;
 const DESKTOP_OUTPUT_THRESHOLD_BYTES = 384 * 1024 ** 2;
@@ -480,7 +481,7 @@ function exportSettings() {
 }
 
 function parseWavHeader(bytes: Uint8Array) {
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	const ascii = (offset: number) => String.fromCharCode(...bytes.subarray(offset, offset + 4));
 	return {
 		riffId: ascii(0),

@@ -3,6 +3,7 @@
 import { SaxesParser } from 'saxes';
 import { ADM_AXML_MAX_BYTES, ADM_AXML_MAX_DEPTH, ADM_AXML_MAX_ELEMENTS } from './adm-metadata.ts';
 import { AdmXmlExpandedSizeError, gunzipAdmXmlBounded } from './adm-xml-compression.ts';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 const SXML_FIXED_HEADER_BYTES = 10;
 const SXML_SUBCHUNK_COUNT_BYTES = 4;
@@ -25,7 +26,7 @@ export function validateAdmSxmlPayload(bytes: Uint8Array): AdmSxmlMetadata {
 	if (bytes.byteLength < SXML_FIXED_HEADER_BYTES + SXML_SUBCHUNK_COUNT_BYTES + SXML_ALIGNMENT_COUNT_BYTES) {
 		throw new Error('The SXML payload is truncated before its sub-chunk and alignment tables.');
 	}
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	const formatType = view.getUint16(0, true);
 	if (formatType !== 0 && formatType !== 1) {
 		throw new AdmSxmlFormatUnsupportedError(`The SXML compression format type 0x${formatType.toString(16).padStart(4, '0')} is not supported.`);

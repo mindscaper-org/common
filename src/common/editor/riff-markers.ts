@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { decodeRiffMetadataText } from './riff-metadata-text.ts';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 const MAX_MARKERS = 100_000;
 const UINT32_MAX = 0xffff_ffff;
@@ -81,7 +82,7 @@ export function createRiffMarkerChunks(input: readonly RiffMarkerInput[] = []): 
 export function parseRiffMarkers(cuePayload: Uint8Array | null, adtlPayloads: readonly Uint8Array[] = [], codePage = 0, littleEndian = true, onTextWarning?: MarkerTextWarningHandler): readonly RiffMarker[] {
 	if (!cuePayload) return Object.freeze([]);
 	if (cuePayload.byteLength < 4) throw new Error('The WAV cue chunk is truncated.');
-	const view = new DataView(cuePayload.buffer, cuePayload.byteOffset, cuePayload.byteLength);
+	const view = dataViewOf(cuePayload);
 	const count = view.getUint32(0, littleEndian);
 	if (count > MAX_MARKERS || 4 + count * 24 !== cuePayload.byteLength) throw new Error('The WAV cue table is malformed.');
 	const markers = new Map<number, RiffMarker>();

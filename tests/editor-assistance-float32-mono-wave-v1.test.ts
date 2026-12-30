@@ -7,6 +7,7 @@ import {
 	reviewAssistanceFloat32MonoWaveV1,
 } from '../src/common/editor/assistance/float32-mono-wave-v1.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 function wave(samples: readonly Float32Array[], sampleRate = 32_000): Uint8Array {
 	return encodeWav(samples, { sampleRate, bitDepth: 32, float: true, dither: false });
@@ -37,7 +38,7 @@ test('Float32 mono WAV admission refuses rate, channel, encoding, and sample sub
 		/Float32|format/iu);
 
 	const notFinite = wave([new Float32Array(4)]);
-	new DataView(notFinite.buffer, notFinite.byteOffset, notFinite.byteLength)
+	dataViewOf(notFinite)
 		.setFloat32(44, Number.NaN, true);
 	assert.throws(() => reviewAssistanceFloat32MonoWaveV1(notFinite, 32_000),
 		/finite|sample/iu);

@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { dataViewOf } from '../foundation/data-view.ts';
+
 export type AiffPcmSampleFormat = 'int8' | 'int16' | 'int24' | 'int32' | 'float32' | 'float64';
 
 export interface AiffCommLayout {
@@ -27,7 +29,7 @@ export function validateAiffCommByteLength(length: number, isAifc: boolean): voi
 /** Read bounded integer PCM and big-endian IEEE float PCM. */
 export function parseAiffCommLayout(bytes: Uint8Array, isAifc: boolean): AiffCommLayout {
 	validateAiffCommByteLength(bytes.byteLength, isAifc);
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	const channelCount = view.getUint16(0, false);
 	const frameCount = view.getUint32(2, false);
 	const bitDepth = view.getUint16(6, false);

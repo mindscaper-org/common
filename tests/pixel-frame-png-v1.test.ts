@@ -6,6 +6,7 @@ import { inflateSync } from 'node:zlib';
 import { Zlib } from 'fflate';
 import { encodePixelFramePngV1 } from '../src/common/editor/imaging/pixel-frame-png-v1.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 const RGBA = [255, 17, 31, 255, 9, 200, 37, 128, 73, 29, 240, 0, 0, 128, 255, 1];
 function frame(pixels: Uint8Array | Uint8ClampedArray = Uint8Array.from(RGBA), width = 2, height = 2) {
@@ -24,7 +25,7 @@ function noisyFrame() {
 function png(bytes: Uint8Array) {
 	assert.deepEqual([...bytes.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
 	const chunks: { type: string; data: Uint8Array }[] = [];
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	let offset = 8;
 	while (offset < bytes.length) {
 		assert.ok(offset + 12 <= bytes.length);

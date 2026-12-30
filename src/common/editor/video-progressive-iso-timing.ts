@@ -2,6 +2,7 @@
 
 import { VIDEO_TIMING_ASSET_MAXIMUM_FRAMES } from './video-timing-asset-reference.ts';
 import type { VideoTimingDemuxReader } from './video-timing-demux-reader.ts';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 interface ProgressiveTrack {
 	readonly trackId: number;
@@ -14,7 +15,7 @@ interface ProgressiveTrack {
 /** Bound the library's sample expansion using the independently declared sample count. */
 export function boundedTimingRuns(bytes: Uint8Array, sampleCount: number): boolean {
 	if (sampleCount < 1 || sampleCount > VIDEO_TIMING_ASSET_MAXIMUM_FRAMES || bytes.length < 8) return false;
-	const fields = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const fields = dataViewOf(bytes);
 	const runs = fields.getUint32(4);
 	const end = 8 + runs * 8;
 	if (end > bytes.length || runs > sampleCount) return false;

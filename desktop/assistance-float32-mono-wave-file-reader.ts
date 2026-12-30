@@ -7,6 +7,7 @@ import { open } from 'node:fs/promises';
 import type { AssistanceBeatThisPcmSourceV1 } from
 	'../src/common/editor/assistance/beat-this-log-mel-v1.ts';
 import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 const RIFF_HEADER_BYTES = 12;
 const CHUNK_HEADER_BYTES = 8;
@@ -211,5 +212,5 @@ function ascii(value: Uint8Array, offset: number, length: number): string {
 }
 
 function view(bytes: Uint8Array): DataView {
-	return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	return dataViewOf(bytes);
 }

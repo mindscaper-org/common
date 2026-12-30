@@ -2,6 +2,7 @@
 
 import { parseAiffCommLayout, type AiffCommLayout } from '../aiff-comm-layout.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { dataViewOf } from '../../foundation/data-view.ts';
 
 export const REX_MIME_TYPE = 'audio/x-rex';
 export const MAX_REX_INPUT_BYTES = 32 * 1024 * 1024;
@@ -152,5 +153,5 @@ function tag(bytes: Uint8Array, offset: number): string {
 }
 
 function dataView(bytes: Uint8Array): DataView {
-	return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	return dataViewOf(bytes);
 }

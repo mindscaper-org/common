@@ -26,6 +26,7 @@ import {
 	OWNER, STAGE_ID, SOURCE_BYTES, beginRequest, byteDescriptor, claimRequest,
 	liveFixture, openFxPlugin, queueRecord,
 } from './helpers/framescaper-native-live-openfx-fixture.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 test('OpenFX staging retains the independent carrier IPC contract and retires only the legacy transformer', () => {
 	assert.ok(DESKTOP_5B_TRANSITIVE_RUNTIME_FILES.includes('src/common/editor/native-media-v14-openfx-carrier.js'));
@@ -55,7 +56,7 @@ test('the current producer evaluates authored OpenFX once through the frame port
 	assert.deepEqual(bytes, new Uint8Array(Buffer.concat(harness.chunks)));
 	assert.equal(grant.sha256, byteDescriptor(bytes).sha256);
 	assert.equal(grant.bytes, fixture.carrierByteLength);
-	const header = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const header = dataViewOf(bytes);
 	assert.equal(header.getUint32(35, true), 2);
 	assert.equal(header.getUint32(39, true), 2);
 	assert.equal(header.getBigUint64(43, true), 1n);

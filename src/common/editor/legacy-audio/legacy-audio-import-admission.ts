@@ -9,6 +9,7 @@ import { isWmaImportCandidate } from '../streamed-audio-import-file.ts';
 import { isMusepackHeader } from '../musepack/musepack-profile.ts';
 import { readAfterLeadingId3Tags, readId3TagLength } from './legacy-audio-id3-prefix.ts';
 import type { LegacyAudioImportFormat } from './legacy-audio-profile.ts';
+import { dataViewOf } from '../../foundation/data-view.ts';
 
 export type BuiltInAudioImportFormat = LegacyAudioImportFormat | 'musepack';
 
@@ -149,7 +150,7 @@ function inspectMpegHeader(bytes: Uint8Array): FrameHeader | null {
 }
 
 async function inspectAea(file: Blob, first: Uint8Array, signal?: AbortSignal): Promise<LegacyAudioImportFormat | null> {
-	if (first.length < 4 || new DataView(first.buffer, first.byteOffset, first.byteLength).getUint32(0, true) !== 2048) return null;
+	if (first.length < 4 || dataViewOf(first).getUint32(0, true) !== 2048) return null;
 	const channels = (await readHeader(file, 264, 1, signal))[0];
 	return (channels === 1 || channels === 2) && file.size >= 2048 + channels * 212 ? 'atrac-aea' : null;
 }
@@ -181,7 +182,7 @@ async function inspectCodecWave(file: Blob, signal?: AbortSignal): Promise<Legac
 
 function inspectWaveFormat(bytes: Uint8Array): LegacyAudioImportFormat | null {
 	if (bytes.length < 16) return null;
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	const tag = view.getUint16(0, true);
 	const channels = view.getUint16(2, true), rate = view.getUint32(4, true);
 	if (channels < 1 || channels > 8 || rate < 8000 || rate > 192_000) return null;

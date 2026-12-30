@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { dataViewOf } from '../foundation/data-view.ts';
+
 interface ByteSource {
 	readonly size: number;
 	slice(start: number, end: number): Readonly<{ arrayBuffer(): PromiseLike<ArrayBuffer> }>;
@@ -23,7 +25,7 @@ export async function readDesktopOriginalM4aMovie(file: ByteSource, maximumBytes
 		if (++boxes > 1024 || end - offset < 8) return null;
 		const header = await bytes(offset, Math.min(16, end - offset));
 		if (!header) return null;
-		const view = new DataView(header.buffer, header.byteOffset, header.byteLength);
+		const view = dataViewOf(header);
 		const declaredSize = view.getUint32(0, false);
 		const headerSize = declaredSize === 1 ? 16 : 8;
 		if (header.length < headerSize) return null;

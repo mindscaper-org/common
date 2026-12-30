@@ -9,6 +9,7 @@ import {
 	type DesktopDecodedAudioGeometry,
 } from './desktop-audio-codec-operation-contract.ts';
 import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 export const DESKTOP_AUDIO_FFMPEG_WAVE_OVERHEAD_LIMIT_BYTES = 1024 * 1024;
 
@@ -57,7 +58,7 @@ export function parseDesktopAudioFfmpegWaveOutput(
 		throw invalid('The decoded FFmpeg WAV is outside its byte bound.');
 	}
 	const input = value;
-	const view = new DataView(input.buffer, input.byteOffset, input.byteLength);
+	const view = dataViewOf(input);
 	if (ascii(input, 0) !== 'RIFF' || ascii(input, 8) !== 'WAVE'
 		|| view.getUint32(4, true) + 8 !== input.byteLength) {
 		throw invalid('The decoded FFmpeg output is not one exact RIFF/WAVE file.');

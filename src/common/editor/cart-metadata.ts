@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { dataViewOf } from '../foundation/data-view.ts';
+
 export const CART_FIXED_PAYLOAD_BYTES = 2_048;
 const CART_URL_OFFSET = 1_024;
 const CART_URL_BYTES = 1_024;
@@ -75,7 +77,7 @@ export function createRiffCartChunk(input: CartMetadataInput | null | undefined)
 export function parseCartPayload(bytes: Uint8Array): CartMetadata {
 	if (bytes.byteLength < CART_FIXED_PAYLOAD_BYTES) throw new Error('The CART payload is shorter than its fixed body.');
 	if (bytes.byteLength > MAX_CART_TEXT_BYTES) throw new RangeError('The CART payload exceeds 1 MiB.');
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	const values = Object.fromEntries(FIELDS.map(([field, offset, width]) => [field, decode(bytes.subarray(offset, offset + width))]));
 	const timers = [];
 	for (let index = 0; index < 8; index += 1) {

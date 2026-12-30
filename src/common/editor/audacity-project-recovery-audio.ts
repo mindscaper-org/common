@@ -4,6 +4,7 @@ import { createAup4DatabaseAdapter } from './aup4-database-sql.js';
 import { decodeAudacitySampleBlock } from './audacity-sample-block.js';
 import { AUP4_IMPORT_CHUNK_FRAMES, type Aup4ImportBlock } from './aup4-import-plan.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 interface DatabaseAdapter { rows(sql: string, bind?: number[]): unknown[][] }
 export interface RecoveredAudacityBlock {
@@ -39,7 +40,7 @@ export function inspectRecoverableAudacityBlock(database: unknown, blockId: numb
 				[start * bytesPerSample + 1, (end - start) * bytesPerSample, blockId])[0]?.[0];
 			if (!(bytes instanceof Uint8Array) || bytes.byteLength !== (end - start) * bytesPerSample) throw new Error('Unreadable PCM range.');
 			if (sampleFormat === 0x0004000f) {
-				const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+				const view = dataViewOf(bytes);
 				for (let offset = 0; offset < bytes.byteLength; offset += 4) {
 					if (!Number.isFinite(view.getFloat32(offset, true))) nonFiniteSamples += 1;
 				}

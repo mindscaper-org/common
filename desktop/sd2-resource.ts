@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
+
 export const SD2_MAXIMUM_RESOURCE_BYTES = 16 * 1024 ** 2;
 export const SD2_MAXIMUM_AUDIO_BYTES = 65 * 1024 ** 3;
 const APPLE_DOUBLE_MAGIC = 0x00051607;
@@ -59,7 +61,7 @@ function parseGeometry(fork: DataView, refs: number, refsEnd: number, dataStart:
 }
 
 function resourceView(bytes: Uint8Array): DataView {
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	if (view.byteLength < 16 || view.byteLength > SD2_MAXIMUM_RESOURCE_BYTES) invalidFork();
 	if (view.getUint32(0) !== APPLE_DOUBLE_MAGIC) return view;
 	// RFC 1740. Entry offsets are relative to the wrapper, regardless of entry order.

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { LegacyAupError } from './aup-legacy-xml.ts';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 const MIB = 1024 * 1024;
 const FLOAT32_BYTES = Float32Array.BYTES_PER_ELEMENT;
@@ -200,7 +201,7 @@ export function decodeAuBlockFile(
 	if (!(bytes instanceof Uint8Array)) {
 		throw new LegacyAupError('Audacity AU block file is truncated.', 'CORRUPT_BLOCK_FILE');
 	}
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	const { dataOffset, bytesPerSample, littleEndian, encoding, frameCount } = readAuBlockLayout(view, bytes.byteLength, limits, allowTruncatedPayload);
 	const output = new Float32Array(frameCount);
 	for (let index = 0, offset = dataOffset; index < output.length; index += 1, offset += bytesPerSample) {
@@ -214,7 +215,7 @@ export function decodeAuBlockFile(
 }
 
 export function inspectAuBlockFrameCount(header: Uint8Array, byteLength: number): number {
-	const view = new DataView(header.buffer, header.byteOffset, header.byteLength);
+	const view = dataViewOf(header);
 	return readAuBlockLayout(view, byteLength, LEGACY_AUP_BLOCK_HARD_LIMITS, false).frameCount;
 }
 

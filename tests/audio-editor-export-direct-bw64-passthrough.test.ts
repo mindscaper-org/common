@@ -25,6 +25,7 @@ import {
 	createPreparedStream,
 	type TestPlan,
 } from './helpers/direct-pcm-export-fixture.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 const UINT32_SENTINEL = 0xffff_ffff;
 const STRUCTURAL_CHUNKS = new Set(['ds64', 'fmt ', 'data']);
@@ -446,7 +447,7 @@ interface RiffLocation {
 }
 
 function locateBw64Chunks(bytes: Uint8Array): readonly RiffLocation[] {
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	const dataBytes = Number(view.getBigUint64(28, true));
 	const result: RiffLocation[] = [];
 	let offset = 12;

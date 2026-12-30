@@ -11,6 +11,7 @@ import { readMidiClip, readMidiTrack } from './midi-model.ts';
 import { OmfObjectWriter, omfWaveSummary } from './omf-object-writer.ts';
 import { resolveSequenceTimingView } from './sequence-timing-model.ts';
 import { divideRationals, roundRational } from './timeline-time.ts';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 type Data = Readonly<Record<string, unknown>>;
 interface SourceMob {
@@ -210,7 +211,7 @@ function maximumSourceExtent(sourceId: string, clips: Iterable<Data>): number {
 	return length;
 }
 function waveSummary(bytes: Uint8Array, rate: number, channels: number, frames: number): { summary: Uint8Array; sampleFormat: string } {
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), decoder = new TextDecoder();
+	const view = dataViewOf(bytes), decoder = new TextDecoder();
 	if (bytes.length < 44 || decoder.decode(bytes.subarray(0, 4)) !== 'RIFF' || decoder.decode(bytes.subarray(8, 12)) !== 'WAVE') throw new TypeError('OMF embedded essence must be a RIFF WAVE file.');
 	let format = false, blockAlign = 0, sampleFormat = '';
 	for (let offset = 12; offset + 8 <= bytes.length;) {

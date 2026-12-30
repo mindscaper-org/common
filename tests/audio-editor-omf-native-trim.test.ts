@@ -10,6 +10,7 @@ import { createAudioClip, createAudioSource, createAudioTrack } from '../src/com
 import { createSoundscaperProject, validateSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 test('ordinary OMF export and import preserve off-grid 96 kHz trims at a 48 kHz composition rate', async context => {
 	const saves: File[] = [];
@@ -59,7 +60,7 @@ test('ordinary OMF export and import preserve off-grid 96 kHz trims at a 48 kHz 
 	const phaseSlot = bento.refs(phaseMob, 'OMFI:MOBJ:Slots', true)[0]!;
 	const phaseClip = bento.refs(phaseSlot, 'OMFI:MSLT:Segment')[0]!;
 	const phaseRate = bento.value(phaseSlot, 'OMFI:MSLT:EditRate')!;
-	assert.equal(new DataView(phaseRate.buffer, phaseRate.byteOffset, phaseRate.byteLength).getUint32(0, true), 96_000);
+	assert.equal(dataViewOf(phaseRate).getUint32(0, true), 96_000);
 	assert.equal(bento.integer(phaseClip, 'OMFI:SCLP:StartTime'), 1);
 	assert.equal(bento.refs(1, 'OMFI:HEAD:MediaData', true).length, 1);
 	await controller.actions.project.importFiles(saves);

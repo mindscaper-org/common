@@ -1,11 +1,13 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { dataViewOf } from '../foundation/data-view.ts';
+
 const MAGIC = 'Creative Voice File\u001a';
 
 /** Complete VOC1.20 recordings with one terminated type9 PCM16 mono/stereo block. */
 export function inspectVocPcmSampleRate(bytes: Uint8Array): number | null {
 	if (bytes.length < 45 || [...MAGIC].some((value, index) => bytes[index] !== value.charCodeAt(0))) return null;
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	const version = view.getUint16(22, true);
 	if (view.getUint16(20, true) !== 26 || version !== 0x0114
 		|| view.getUint16(24, true) !== ((~version + 0x1234) & 0xffff) || bytes[26] !== 9) return null;

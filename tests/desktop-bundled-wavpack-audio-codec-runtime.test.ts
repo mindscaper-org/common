@@ -32,6 +32,7 @@ import {
 	type DesktopCodecOperation,
 } from '../src/common/editor/desktop-codec-coordinator.ts';
 import { loadWavPackWasm } from '../src/common/editor/wavpack/runtime.js';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 const WASM_URL = new URL('../src/common/editor/wavpack/wavpack.wasm', import.meta.url);
 
@@ -446,7 +447,7 @@ function structuredInterleaved(frameCount: number, channelCount: number): Uint8A
 function metadata(input: Uint8Array, expectedId: number): Readonly<{
 	readonly headerOffset: number; readonly dataOffset: number; readonly dataLength: number;
 }> {
-	const blockEnd = new DataView(input.buffer, input.byteOffset, input.byteLength).getUint32(4, true) + 8;
+	const blockEnd = dataViewOf(input).getUint32(4, true) + 8;
 	let offset = 32;
 	while (offset < blockEnd) {
 		const headerOffset = offset;

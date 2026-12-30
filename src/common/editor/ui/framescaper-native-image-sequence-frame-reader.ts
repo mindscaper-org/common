@@ -5,6 +5,7 @@ import type {
 	FramescaperNativeImageSequenceDecodeClaim,
 } from './framescaper-native-image-sequence-bridge.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { dataViewOf } from '../../foundation/data-view.ts';
 
 type NativeDecodeReadPort = Required<Pick<FramescaperNativeImageSequenceBridge, 'readImageSequenceDecode'>>;
 
@@ -26,7 +27,7 @@ export async function readFramescaperNativeImageSequenceFrame(
 	const headerOffset = safeAdd(HEADER_BYTES,
 		safeProduct(ordinal, safeAdd(FRAME_HEADER_BYTES, frameBytes)));
 	const header = await readExactRange(bridge, claim.claimId, headerOffset, FRAME_HEADER_BYTES, signal);
-	const frame = new DataView(header.buffer, header.byteOffset, header.byteLength);
+	const frame = dataViewOf(header);
 	if (safeBigInt(frame.getBigUint64(0, true), 'frame ordinal') !== ordinal
 		|| safeSignedBigInt(frame.getBigInt64(8, true), 'frame timestamp') !== ordinal
 		|| safeSignedBigInt(frame.getBigInt64(16, true), 'frame duration') !== 1

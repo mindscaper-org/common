@@ -6,6 +6,7 @@ import { encodeImageExifTiffProfileCurrentV1 } from './exif-metadata-writer-prof
 import { matchesBytes, MetadataBudget, metadataCrc32 } from './image-metadata-binary.ts';
 import { IMAGE_METADATA_LIMITS_V1, type ImageExifMetadataV1 } from './image-metadata-model-v1.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { dataViewOf } from '../../foundation/data-view.ts';
 
 export interface ImageExifContainerInputV1 {
 	readonly format: 'png' | 'jpeg';
@@ -138,7 +139,7 @@ function readBytes(value: unknown, profiled: boolean): Uint8Array<ArrayBuffer> {
 }
 async function pngInsertion(bytes: Uint8Array, width: number, height: number, current: () => void,
 	policy: 'legacy1' | 'current1' | 'output1', color: 'srgb' | 'display-p3', depth: unknown): Promise<number> {
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), budget = new MetadataBudget();
+	const view = dataViewOf(bytes), budget = new MetadataBudget();
 	if (!matchesBytes(bytes, 0, SIGNATURE)) refuse();
 	let offset = 8, insertion = 0, header = false, tagged = false, image = false, nextYield = SPAN;
 	while (offset < bytes.length) {

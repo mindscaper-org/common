@@ -10,6 +10,7 @@ import {
 	type AdmBedLayout,
 } from './adm-bed-layout.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 export const CHNA_ENTRY_BYTES = 40;
 export const CHNA_HEADER_BYTES = 4;
@@ -149,7 +150,7 @@ export function parseChnaPayload(input: Uint8Array | ArrayBuffer | ArrayBufferVi
 	if (bytes.byteLength < CHNA_HEADER_BYTES || ((bytes.byteLength - CHNA_HEADER_BYTES) % CHNA_ENTRY_BYTES) !== 0) {
 		throw new Error('The CHNA payload must have a four-byte header followed by 40-byte entries.');
 	}
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	const numTracks = view.getUint16(0, true);
 	const numUids = view.getUint16(2, true);
 	const allocatedEntries = (bytes.byteLength - CHNA_HEADER_BYTES) / CHNA_ENTRY_BYTES;
@@ -188,7 +189,7 @@ export function parseRiffChnaChunk(input: Uint8Array | ArrayBuffer | ArrayBuffer
 	if (new TextDecoder('ascii').decode(bytes.subarray(0, 4)) !== 'chna') {
 		throw new Error('The RIFF chunk does not have the chna identifier.');
 	}
-	const payloadBytes = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(4, true);
+	const payloadBytes = dataViewOf(bytes).getUint32(4, true);
 	const expectedBytes = 8 + payloadBytes + (payloadBytes & 1);
 	if (bytes.byteLength < expectedBytes) throw new Error('The RIFF CHNA chunk is truncated.');
 	if (bytes.byteLength > expectedBytes) throw new Error('The RIFF CHNA chunk contains trailing bytes.');

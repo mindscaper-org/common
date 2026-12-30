@@ -5,6 +5,7 @@ import test from 'node:test';
 import { createAudioMetadataId3Tag } from '../src/common/editor/id3-metadata.js';
 import { ID3_DESCRIPTIVE_FIELDS, id3ProjectFieldValue, isId3ProjectTag, projectAudioMetadata, updateId3ProjectField } from '../src/common/editor/id3-descriptive-fields.ts';
 import { createExportDialogInitialSettings } from '../src/common/editor/ui/export-dialog-initial-settings.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 test('the descriptive catalog covers every ID3v2.4 text and URL frame', () => {
 	const expected = 'TALB TBPM TCOM TCON TCOP TDEN TDLY TDOR TDRC TDRL TDTG TENC TEXT TFLT TIPL TIT1 TIT2 TIT3 TKEY TLAN TLEN TMCL TMED TMOO TOAL TOFN TOLY TOPE TOWN TPE1 TPE2 TPE3 TPE4 TPOS TPRO TPUB TRCK TRSN TRSO TSOA TSOP TSOT TSRC TSSE TSST WCOM WCOP WOAF WOAR WOAS WORS WPAY WPUB';
@@ -77,7 +78,7 @@ test('ownership, offers, timed lyrics, counters and custom URLs use structured I
 	}));
 	for (const id of ['OWNE', 'COMR', 'SYLT', 'UFID', 'PCNT', 'POPM', 'WXXX']) assert.ok(frames.some(frame => frame.id === id), id);
 	const counter = frames.find(frame => frame.id === 'PCNT')!.payload;
-	assert.equal(new DataView(counter.buffer, counter.byteOffset, counter.byteLength).getUint32(0), 1234);
+	assert.equal(dataViewOf(counter).getUint32(0), 1234);
 	assert.equal(frames.filter(frame => frame.id === 'TXXX').length, 0);
 	assert.throws(() => createAudioMetadataId3Tag({ musicianCredits: 'piano Alice' }), /role=name/u);
 	assert.throws(() => createAudioMetadataId3Tag({ ownershipSeller: 'Alice', ownershipPrice: 'EUR1', ownershipDate: '20260230' }), /Invalid ownership/u);

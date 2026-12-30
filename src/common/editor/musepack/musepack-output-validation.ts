@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { crc32 } from '../wavpack/pcm.js';
+import { dataViewOf } from '../../foundation/data-view.ts';
 
 const RATES = [44_100, 48_000, 37_800, 32_000];
 const PRE_ROLL = 481;
@@ -19,7 +20,7 @@ export async function validateMusepackOutput(
 		if (block.key !== expectedKey || block.length > 32 || block.length < 1) throw invalidFile();
 		if (expectedKey === 'SH') {
 			const header = await read(block.body, block.length);
-			if (header.length < 9 || header[4] !== 8 || crc32(header.subarray(4)) !== new DataView(header.buffer, header.byteOffset, header.byteLength).getUint32(0)) {
+			if (header.length < 9 || header[4] !== 8 || crc32(header.subarray(4)) !== dataViewOf(header).getUint32(0)) {
 				throw invalidFile();
 			}
 			const frames = variableInteger(header, 5);

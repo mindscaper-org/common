@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { dataViewOf } from '../../foundation/data-view.ts';
+
 /** Builds an ephemeral exact WAV audition with checked cleanup ranges omitted. */
 
 export interface LocalAssistanceCleanupAuditionRange {
@@ -18,7 +20,7 @@ export async function createLocalAssistanceCleanupAuditionWave(
 		throw new TypeError('Cleanup audition requires one nonempty canonical Float32 mono WAV.');
 	}
 	const header = new Uint8Array(await body.slice(0, HEADER_BYTES).arrayBuffer());
-	const view = new DataView(header.buffer, header.byteOffset, header.byteLength);
+	const view = dataViewOf(header);
 	const dataBytes = body.size - HEADER_BYTES;
 	if (text(header, 0, 4) !== 'RIFF' || text(header, 8, 4) !== 'WAVE'
 		|| text(header, 12, 4) !== 'fmt ' || view.getUint32(16, true) !== 16

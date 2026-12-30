@@ -25,6 +25,7 @@ import type { DesktopAudioDecodeFormat } from '../desktop/desktop-audio-decode-f
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 const FORMAT_CASES = Object.freeze([
 	Object.freeze({ format: 'flac', settings: Object.freeze({ compressionLevel: 5 }), expected: Object.freeze({ compressionLevel: 5, bitDepth: 24 }) }),
@@ -409,7 +410,7 @@ function extension(format: DesktopAudioCodecFormat): string {
 }
 
 function readF32(bytes: Uint8Array): number[] {
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	return createFixtureArray(bytes.byteLength / 4, (index) => view.getFloat32(index * 4, true));
 }
 

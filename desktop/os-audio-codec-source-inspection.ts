@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
+
 /** Bounded source-side geometry/profile inspection before an exact OS tuple is selected. */
 
 export type OperatingSystemAudioSourceFormat = 'mp3' | 'aac-m4a';
@@ -430,7 +432,7 @@ function unsigned32(input: Uint8Array, offset: number): number {
 }
 
 function view(input: Uint8Array): DataView {
-	return new DataView(input.buffer, input.byteOffset, input.byteLength);
+	return dataViewOf(input);
 }
 
 function safeOffset(start: number, end: number, maximum: number): boolean {

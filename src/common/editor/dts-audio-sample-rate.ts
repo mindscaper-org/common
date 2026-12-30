@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { dataViewOf } from '../foundation/data-view.ts';
+
 const STANDARD_RATES = new Map([[3, 32_000], [8, 44_100], [13, 48_000]]);
 
 const CORE_SYNC_WORDS = new Set([0x7ffe8001, 0xfe7f0180, 0x1fffe800, 0xff1f00e8]);
@@ -8,7 +10,7 @@ export const DTS_CORE_HEADER_BYTES = 18;
 /** Raw core frames (16/14-bit, both byte orders), an extension substream, or a chunked file. */
 export function inspectDtsStorageFormat(bytes: Uint8Array): 'dts' | 'dtshd' | null {
 	if (bytes.byteLength < 4) return null;
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	const sync = view.getUint32(0);
 	if (CORE_SYNC_WORDS.has(sync) || sync === 0x64582025) return 'dts';
 	return sync === 0x44545348 && bytes.byteLength >= 8 && view.getUint32(4) === 0x44484452 ? 'dtshd' : null;

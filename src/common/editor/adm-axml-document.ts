@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { SaxesParser, type SaxesTagNS } from 'saxes';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 /**
  * Reading an ADM AXML document, and saying no to the ones that lie.
@@ -185,7 +186,7 @@ export function parseRiffAxmlChunk(input: Uint8Array | ArrayBuffer | ArrayBuffer
 	if (new TextDecoder('ascii').decode(bytes.subarray(0, 4)) !== 'axml') {
 		throw new Error('The RIFF chunk does not have the axml identifier.');
 	}
-	const payloadBytes = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(4, true);
+	const payloadBytes = dataViewOf(bytes).getUint32(4, true);
 	if (payloadBytes > ADM_AXML_MAX_BYTES) throw new RangeError('The RIFF AXML payload exceeds 16 MiB.');
 	const expectedBytes = 8 + payloadBytes + (payloadBytes & 1);
 	if (bytes.byteLength < expectedBytes) throw new Error('The RIFF AXML chunk is truncated.');

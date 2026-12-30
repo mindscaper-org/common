@@ -2,6 +2,7 @@
 
 import { decodeAiffMetadataText } from './aiff-metadata-text.ts';
 import { normalizeRiffMarkers, type RiffMarker, type RiffMarkerInput } from './riff-markers.ts';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 /**
  * The AIFF `MARK` chunk, spoken in the product's one marker vocabulary.
@@ -45,7 +46,7 @@ export function createAiffMarkChunk(input: readonly RiffMarkerInput[] = []): Uin
 /** Decode a `MARK` chunk payload (header excluded) into offset-ordered point markers. */
 export function parseAiffMarkChunk(payload: Uint8Array): readonly RiffMarker[] {
 	if (payload.byteLength < 2) throw new Error('The AIFF MARK chunk is truncated.');
-	const view = new DataView(payload.buffer, payload.byteOffset, payload.byteLength);
+	const view = dataViewOf(payload);
 	const count = view.getUint16(0, false);
 	const markers = new Map<number, RiffMarker>();
 	let offset = 2;

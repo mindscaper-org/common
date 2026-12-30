@@ -24,6 +24,7 @@ import {
 	createCurrentAudioEditorProject,
 } from '../src/common/editor/project-current.ts';
 import { encodeWav, inspectWavLayout } from '../src/common/editor/wav.js';
+import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 test('media export registry classifies native and compressed-file formats', () => {
 	assert.deepEqual(Object.keys(MEDIA_EXPORT_FORMATS), [
@@ -320,7 +321,7 @@ test('AIFF encoder writes big-endian integer PCM, extended sample rate, and even
 		Float32Array.of(-1, 1),
 		Float32Array.of(0.5, -0.5),
 	], { sampleRate: 44_100, bitDepth: 16, dither: false });
-	const view = new DataView(encoded.buffer, encoded.byteOffset, encoded.byteLength);
+	const view = dataViewOf(encoded);
 	assert.equal(ascii(encoded, 0, 4), 'FORM');
 	assert.equal(ascii(encoded, 8, 4), 'AIFF');
 	assert.equal(ascii(encoded, 12, 4), 'COMM');

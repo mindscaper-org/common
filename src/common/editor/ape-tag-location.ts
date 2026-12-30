@@ -1,11 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { metadataBlobBytes, type MetadataByteSource } from './audio-metadata-values.ts';
+import { dataViewOf } from '../foundation/data-view.ts';
 
 export function apeFooter(bytes: Uint8Array, inspectItems = true): Readonly<{ size: number; header: boolean }> | null {
 	if (new TextDecoder().decode(bytes.subarray(0, 8)) !== 'APETAGEX') return null;
 	if (bytes.length !== 32) throw new RangeError('Invalid APEv2 trailer.');
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	const size = view.getUint32(12, true);
 	if (view.getUint32(8, true) !== 2000 || size < 32) throw new RangeError('Invalid APEv2 trailer.');
 	if (inspectItems && (size > 16 * 1024 ** 2 || view.getUint32(16, true) > 256)) throw new RangeError('APEv2 metadata exceeds its bounded inspection limit.');

@@ -5,6 +5,7 @@ import type { LegacyAudioEncoder } from './legacy-audio-codec.ts';
 import { validateLegacyAudioExportProfile, type G711WaveFormat } from './legacy-audio-profile.ts';
 import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { dataViewOf } from '../../foundation/data-view.ts';
 
 export function openG711WaveEncoder({ format, frameCount, sampleRate, channelCount, bitrateKbps }: Readonly<{
 	format: G711WaveFormat;
@@ -32,7 +33,7 @@ export function openG711WaveEncoder({ format, frameCount, sampleRate, channelCou
 			const prefix = written === 0 ? header.byteLength : 0;
 			const result = new Uint8Array(prefix + frames);
 			if (prefix) result.set(header);
-			const bytes = new DataView(pcm.buffer, pcm.byteOffset, pcm.byteLength);
+			const bytes = dataViewOf(pcm);
 			for (let index = 0; index < frames; index++) {
 				const sample = bytes.getFloat32(index * 4, true);
 				if (!Number.isFinite(sample)) throw new RangeError('The export includes non-finite PCM.');

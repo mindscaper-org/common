@@ -2,6 +2,7 @@
 
 import { oggPageCrc } from '../../../ogg-page-crc.ts';
 import { raceAbortableRead } from '../../../../foundation/abort-race.ts';
+import { dataViewOf } from '../../../../foundation/data-view.ts';
 
 const MAX_PAGES = 65_536;
 const UNKNOWN_GRANULE = 0xffff_ffff_ffff_ffffn;
@@ -33,7 +34,7 @@ export async function streamedOggFlacFrameCount(file: Blob, identification: Uint
 	for (let sequence = 1; offset < file.size && sequence <= MAX_PAGES; sequence++) {
 		const page = await readPage(file, offset, signal);
 		if (!page) return 0;
-		const flags = page[5]!, view = new DataView(page.buffer, page.byteOffset, page.byteLength);
+		const flags = page[5]!, view = dataViewOf(page);
 		if (flags & ~5 || Boolean(flags & 1) !== (packet !== null)
 			|| view.getUint32(14, true) !== serial || view.getUint32(18, true) !== sequence
 			|| view.getUint32(22, true) !== oggPageCrc(page)) return 0;

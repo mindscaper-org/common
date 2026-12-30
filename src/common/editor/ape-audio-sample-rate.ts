@@ -1,9 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { dataViewOf } from '../foundation/data-view.ts';
+
 /** Authenticate an unprefixed modern APE clock; native decoding owns PCM, CRC and tags. */
 export function inspectApeAudioSampleRate(bytes: Uint8Array): number | null {
 	if (bytes.length < 84 || bytes[0] !== 77 || bytes[1] !== 65 || bytes[2] !== 67 || bytes[3] !== 32) return null;
-	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const view = dataViewOf(bytes);
 	if (view.getUint16(4, true) !== 3990 || view.getUint16(6, true) !== 0
 		|| view.getUint32(8, true) !== 52 || view.getUint32(12, true) !== 24 || view.getUint32(28, true) !== 0) return null;
 	const compression = view.getUint16(52, true), flags = view.getUint16(54, true);
