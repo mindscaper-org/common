@@ -63,7 +63,7 @@ async function useScapeArchiveReader<Value>(
 	reader: ScapeArchiveReader,
 	signal: AbortSignal | undefined,
 	action: (entries: readonly ScapeArchiveEntry[]) => Promise<Value>,
-): Promise<Value> {
+) {
 	let failure: unknown;
 	let failed = false;
 	try {
@@ -106,7 +106,7 @@ async function createZipArchiveReader(input: Blob, signal?: AbortSignal) {
 async function createZipArchiveByteSourceReader(
 	input: ScapeArchiveByteSource,
 	signal?: AbortSignal,
-): Promise<ScapeArchiveReader> {
+) {
 	assertScapeArchiveByteSource(input);
 	const layoutBoundInput = await bindScapeArchiveByteSourceLayout(input, signal);
 	throwIfScapeAborted(signal);

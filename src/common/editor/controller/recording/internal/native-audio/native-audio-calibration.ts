@@ -233,7 +233,7 @@ export function createNativeAudioCalibrationStore(
 	 * then the most recent measurement, then the key — so the same store always
 	 * names the same entry.
 	 */
-	function nearestEntry(identity: Readonly<NativeAudioCalibrationIdentity>): NativeAudioCalibrationEntry | null {
+	function nearestEntry(identity: Readonly<NativeAudioCalibrationIdentity>) {
 		let best: NativeAudioCalibrationEntry | null = null;
 		let bestChanged = Number.POSITIVE_INFINITY;
 		for (const entry of entries.values()) {

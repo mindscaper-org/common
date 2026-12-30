@@ -154,7 +154,7 @@ export class LightscaperDesktopArchiveOpenCurrentV1 {
 	}
 
 	#loaded(loading: Loading): void { if (this.#loading === loading) this.#loading = null; this.#pendingChanged(); this.tick(); }
-	#present(stage: Stage): void {
+	#present(stage: Stage) {
 		if (!this.#live || this.#closed || stage.presented || stage.dismissed || !this.#options.canPresent()) return;
 		stage.presented = true;
 		this.#options.onFile(stage.resource.file); this.#options.onPresent();
@@ -177,13 +177,13 @@ export class LightscaperDesktopArchiveOpenCurrentV1 {
 		this.#pendingChanged();
 		return stage.release;
 	}
-	#pendingChanged(): void {
+	#pendingChanged() {
 		const pending = this.isPending();
 		if (pending === this.#pending) return;
 		this.#pending = pending;
 		try { this.#options.onPendingChange?.(); } catch (error) { this.#report(error); }
 	}
-	#report(error: unknown): void { try { this.#options.reportError(error); } catch { /* Diagnostics cannot release custody. */ } }
+	#report(error: unknown) { try { this.#options.reportError(error); } catch { /* Diagnostics cannot release custody. */ } }
 }
 
 function retired() { return new DOMException('The desktop archive presentation is retired.', 'AbortError'); }

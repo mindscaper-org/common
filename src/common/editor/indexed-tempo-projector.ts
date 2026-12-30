@@ -67,7 +67,7 @@ export function createIndexedTempoClock(tempoMap: HoldTempoMap, sampleRate: numb
 }
 
 /** Convert the ratio itself to IEEE-754, without overflowing its exact numerator or denominator. */
-function fractionNumber(value: BigFraction): number {
+function fractionNumber(value: BigFraction) {
 	if (value.numerator === 0n) return 0;
 	const numerator = absoluteBigInt(value.numerator), denominator = value.denominator;
 	let exponent = numerator.toString(2).length - denominator.toString(2).length;
@@ -83,7 +83,7 @@ function fractionNumber(value: BigFraction): number {
 	return value.numerator < 0n ? -magnitude : magnitude;
 }
 
-function samplePositionAtBeat(events: readonly IndexedTempoEvent[], target: BigFraction, samplesPerMinute: bigint): BigFraction {
+function samplePositionAtBeat(events: readonly IndexedTempoEvent[], target: BigFraction, samplesPerMinute: bigint) {
 	const active = indexedTempoEvent(events, activeEventIndex(events, target));
 	return addFractions(active.samplePosition, tempoSegmentSamples(target, active.beat, active.bpm, samplesPerMinute));
 }
@@ -123,7 +123,7 @@ function activeEventIndex(events: readonly IndexedTempoEvent[], target: BigFract
 	return lower - 1;
 }
 
-function indexedTempoEvent(events: readonly IndexedTempoEvent[], index: number): IndexedTempoEvent {
+function indexedTempoEvent(events: readonly IndexedTempoEvent[], index: number) {
 	const event = events[index];
 	if (!event) throw new RangeError('The indexed tempo map is incomplete.');
 	return event;

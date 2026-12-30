@@ -346,7 +346,7 @@ export function v21StripLaneRemovalCommands(
 	return v21TrackAutomationRemovalCommands(project, trackId);
 }
 
-function cloneProject(project: ControllerProject): MutableControllerProject {
+function cloneProject(project: ControllerProject) {
 	if (typeof structuredClone === 'function') return structuredClone(project) as MutableControllerProject;
 	return JSON.parse(JSON.stringify(project)) as MutableControllerProject;
 }

@@ -100,7 +100,7 @@ function pannedSourceChannelMap(
 	map: readonly number[],
 	sourceWidth: number,
 	declaredWidth: number,
-): readonly number[] {
+) {
 	if (sourceWidth === declaredWidth) return map;
 	return map.map((source, destination) => (source === 0 && destination < sourceWidth ? destination : source));
 }

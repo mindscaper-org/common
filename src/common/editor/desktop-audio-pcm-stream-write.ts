@@ -15,7 +15,7 @@ export async function writeDesktopPcmStream(produce: DesktopPcmStreamProducer, p
 	const scratch = Array.from({ length: plan.tuple.channelCount }, () => new Float32Array(capacity));
 	let buffered = 0; let received = 0;
 	let pending: Promise<void> | null = null; let packetFailure: unknown; let failedPacket = false;
-	const flush = async (): Promise<void> => {
+	const flush = async () => {
 		if (!buffered) return;
 		assertFfmpegOutputReady(settings);
 		const bytes = new Uint8Array(buffered * scratch.length * 4);

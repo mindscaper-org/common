@@ -110,7 +110,7 @@ export function createLocalAssistanceTranscriptCleanupStore(
 			cleanup.usesVoiceActivity, null, cleanup.preset,
 		) });
 	};
-	const settle = async (decision: 'accept' | 'reject'): Promise<void> => {
+	const settle = async (decision: 'accept' | 'reject') => {
 		const cleanup = options.snapshot().cleanup;
 		const port = decision === 'accept'
 			? options.preparation?.acceptTranscriptCleanup

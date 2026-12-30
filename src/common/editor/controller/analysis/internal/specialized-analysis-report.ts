@@ -57,7 +57,7 @@ function identifySpectrumTrack(report: unknown, track: SpectrumTrack) {
 	return Object.freeze({ ...reportRecord(report), trackId: track.id, name: track.name, color: track.color });
 }
 
-function reportRecord(report: unknown): Record<string, unknown> {
+function reportRecord(report: unknown) {
 	if (!isNonArrayObject(report)) throw new TypeError('Invalid spectrum report.');
 	return report as Record<string, unknown>;
 }

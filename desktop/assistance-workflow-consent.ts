@@ -125,7 +125,7 @@ function sameGrant(left: AssistanceWorkflowConsentGrantV1, right: AssistanceWork
 		&& left.expiresAtMs === right.expiresAtMs;
 }
 
-function reference(value: unknown): object {
+function reference(value: unknown) {
 	const owner = optionalReference(value);
 	if (!owner) throw new TypeError('Assistance workflow consent requires a renderer owner.');
 	return owner;

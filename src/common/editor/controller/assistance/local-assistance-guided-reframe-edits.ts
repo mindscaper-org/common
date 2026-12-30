@@ -90,7 +90,7 @@ function assertTargetAspect(value: AssistanceOwnedReframePathV1, crop: Crop) {
 	}
 }
 
-function reframe(value: unknown): AssistanceOwnedReframePathV1 {
+function reframe(value: unknown) {
 	const reviewed = reviewAssistanceOwnedVideoHighlightTransformResultV1({
 		schemaVersion: 1, transformId: 'plan-crops', outputs: { 'reframe-path': value },
 	});

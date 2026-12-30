@@ -81,7 +81,7 @@ function videoPreparation(dependencies: LocalAssistanceSelectedPreparationDepend
 	} });
 }
 
-function selectedOrLinkedAudioClipId(projectValue: unknown, selectedId: string | null): string | null {
+function selectedOrLinkedAudioClipId(projectValue: unknown, selectedId: string | null) {
 	if (!isNonEmptyString(selectedId) || !isNonArrayObject(projectValue)) return selectedId;
 	const clipsValue = (projectValue as Readonly<Record<string, unknown>>).clips;
 	if (!Array.isArray(clipsValue)) return selectedId;

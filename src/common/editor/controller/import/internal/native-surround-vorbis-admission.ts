@@ -15,7 +15,7 @@ export async function nativeSurroundVorbisAdmission(file: Blob, signal?: AbortSi
 	signal?.throwIfAborted();
 	if (!admitsNativeSurroundVorbisBackend() || file.size < 58 || file.size > MAXIMUM_ENCODED_BYTES) return null;
 	let headers = 0;
-	const read = async (start: number, length: number): Promise<Uint8Array<ArrayBuffer>> => {
+	const read = async (start: number, length: number) => {
 		signal?.throwIfAborted(); headers += length;
 		if (headers > MAXIMUM_HEADER_BYTES) throw new RangeError('The native Vorbis source exceeds its bounded header inventory.');
 		const bytes = await raceAbortableRead(() => file.slice(start, start + length).arrayBuffer(), signal);

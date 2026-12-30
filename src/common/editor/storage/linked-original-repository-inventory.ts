@@ -257,7 +257,7 @@ export async function storedLinkedOriginalBindingsByStorageKey(
 	return exactStorageAliases(bindings);
 }
 
-function validateStoredBindingRecord(value: unknown, expectedKey: string): LinkedOriginalBinding {
+function validateStoredBindingRecord(value: unknown, expectedKey: string) {
 	const record = closedRecord(value);
 	if (record.key !== expectedKey) {
 		throw new Error('Stored linked original binding record does not match its authoritative key.');
@@ -270,7 +270,7 @@ function validateStoredBindingRecord(value: unknown, expectedKey: string): Linke
 	return binding;
 }
 
-function closedRecord(value: unknown): Record<string, unknown> {
+function closedRecord(value: unknown) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError('A linked original stored binding record must be an object.');
 	}
@@ -335,7 +335,7 @@ function frozenLocatorReferences(
 		)));
 }
 
-function exactStorageAliases(bindings: LinkedOriginalBinding[]): readonly LinkedOriginalBinding[] {
+function exactStorageAliases(bindings: LinkedOriginalBinding[]) {
 	bindings.sort((left, right) => (
 		compareCodeUnits(left.projectId, right.projectId) || compareCodeUnits(left.sourceId, right.sourceId)
 	));

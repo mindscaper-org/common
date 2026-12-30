@@ -321,7 +321,7 @@ function projectedAnnotationMarker(
 function reportAnnotationSemanticLosses(
 	annotation: RuntimeTimelineAnnotationProjection,
 	report: ReturnType<typeof createTimelineAnnotationInterchangeReport>,
-): void {
+) {
 	if (annotation.anchor === 'musical') addItem(
 		report,
 		'RIFF_ANNOTATION_MUSICAL_ANCHOR_PROJECTED',
@@ -480,7 +480,7 @@ function canonicalAnnotationName(value: string) {
 function unrepresentableOffset(
 	report: ReturnType<typeof createTimelineAnnotationInterchangeReport>,
 	annotationId: string,
-): null {
+) {
 	addItem(report, 'RIFF_ANNOTATION_OFFSET_UNREPRESENTABLE', 'omitted', annotationId,
 		'A timeline annotation exceeded the RIFF uint32 sample-offset field and was omitted.', {});
 	return null;
@@ -518,7 +518,7 @@ function riffMarker(value: RiffMarker, index: number): RiffMarker {
 	};
 }
 
-function exportRange(value: RiffAnnotationExportOptions['range']): Readonly<{ startFrame: number; endFrame: number }> {
+function exportRange(value: RiffAnnotationExportOptions['range']) {
 	if (!value || typeof value !== 'object') throw new TypeError('A RIFF annotation export range is required.');
 	const startFrame = nonNegativeSafeInteger(value.startFrame, 'export range startFrame');
 	const endFrame = nonNegativeSafeInteger(value.endFrame, 'export range endFrame');

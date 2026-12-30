@@ -105,7 +105,7 @@ export async function withDesktopProjectReadDescriptor<Value>(
 	});
 }
 
-function withDesktopProjectSession<Value>(fileService: Pick<DesktopProjectReadService<unknown>, 'releaseSesxSession'>, descriptor: DesktopProjectReadDescriptor, operation: () => Awaitable<Value>): Promise<Value> {
+function withDesktopProjectSession<Value>(fileService: Pick<DesktopProjectReadService<unknown>, 'releaseSesxSession'>, descriptor: DesktopProjectReadDescriptor, operation: () => Awaitable<Value>) {
 	const sessionReadId = typeof descriptor?.id === 'string' && /\.(?:sesx?|edl|otio|fcpxml|omfi?|aaf|nhsx|rpp)$/iu.test(String(descriptor?.name || ''))
 		? descriptor.id : null;
 	return withDesktopReadCleanup(sessionReadId ? [sessionReadId] : [], id => fileService.releaseSesxSession?.(id), operation);

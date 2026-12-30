@@ -231,7 +231,7 @@ function EdgeInspector(props: SoundscaperRoutingGraphInspectorProps & Readonly<{
 		}, onError);
 		state.pending = false; state.active = false; state.captured = false;
 	}, [edgeId, onError, onParameterGesture]);
-	const beginLevelGesture = (value: number): void => {
+	const beginLevelGesture = (value: number) => {
 		if (managed) return;
 		const state = levelGesture.current;
 		const request = state.request + 1;
@@ -280,7 +280,7 @@ function EdgeInspector(props: SoundscaperRoutingGraphInspectorProps & Readonly<{
 			phase: 'preview', address: edgeLevelAddress(edgeId), value,
 		}, onError);
 	};
-	const finishLevelGesture = (phase: 'release' | 'cancel', value: number): void => {
+	const finishLevelGesture = (phase: 'release' | 'cancel', value: number) => {
 		if (managed) return;
 		const state = levelGesture.current;
 		state.value = value;
@@ -405,7 +405,7 @@ function option(optionValue: Readonly<{ value: string; label: string }>) {
 	return <option key={optionValue.value} value={optionValue.value}>{optionValue.label}</option>;
 }
 
-function optionEndpoint<Endpoint>(options: readonly Readonly<{ value: string; endpoint: Endpoint }>[], value: string): Endpoint {
+function optionEndpoint<Endpoint>(options: readonly Readonly<{ value: string; endpoint: Endpoint }>[], value: string) {
 	const match = options.find((optionValue) => optionValue.value === value);
 	if (!match) throw new RangeError('The selected routing endpoint no longer exists.');
 	return match.endpoint;
@@ -466,7 +466,7 @@ function beginParameterGesture(
 	handler: SoundscaperRoutingParameterGestureHandler | undefined,
 	gesture: SoundscaperRoutingParameterGesture,
 	onError: (reason: unknown) => void,
-): boolean | Promise<boolean> {
+) {
 	if (!handler) return false;
 	try {
 		const result = handler(Object.freeze(gesture));

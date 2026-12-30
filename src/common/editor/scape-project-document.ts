@@ -213,7 +213,7 @@ function jsonStructureLimits(
 	};
 }
 
-function resolveOptions(options: ScapeProjectDocumentOptions): Readonly<ScapeProjectBinaryLimits> {
+function resolveOptions(options: ScapeProjectDocumentOptions) {
 	if (!isPlainObject(options)) throw new TypeError('Scape project document options must be an object.');
 	for (const name of Object.keys(options)) {
 		if (name !== 'limits' && name !== 'currentProjectSchemaFamily') {

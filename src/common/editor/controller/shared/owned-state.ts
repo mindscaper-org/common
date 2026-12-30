@@ -118,7 +118,7 @@ function readonlyObjectView(
 	readonlyView: ReadonlyView,
 	views: WeakMap<object, object>,
 	originals: WeakMap<object, object>,
-): object {
+) {
 	const shadow = Array.isArray(target)
 		? []
 		: Object.create(Object.getPrototypeOf(target)) as object;

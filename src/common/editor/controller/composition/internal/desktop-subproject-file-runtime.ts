@@ -12,7 +12,7 @@ export function createDesktopSubprojectFileRuntime(
 	const files = fileService.scapeFiles;
 	if (!files) return undefined;
 	type ReadResult = Awaited<ReturnType<typeof readScape>>;
-	function admit(result: ReadResult): SubprojectDocument {
+	function admit(result: ReadResult) {
 		if (result.readOnly || result.project.schemaFamily !== 'soundscaper') {
 			throw new RangeError('Choose an editable Soundscaper project file.');
 		}

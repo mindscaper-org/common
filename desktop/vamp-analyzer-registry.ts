@@ -287,7 +287,7 @@ export class DesktopVampAnalyzerRegistry {
 		return Object.freeze({ kind: 'analyzer-registry', format: 'vamp', entries: Object.freeze(entries) });
 	}
 
-	#locate(installationId: string): readonly [Entry, Installation] {
+	#locate(installationId: string) {
 		const located = this.#installations.get(installationId);
 		if (located) return located;
 		throw new VampAnalyzerRegistryError('unknown-installation', 'Unknown Vamp analyzer installation.');
@@ -372,7 +372,7 @@ function exactPath(value: unknown, platform: 'darwin' | 'linux' | 'win32'): stri
 
 function closedRecord<const Keys extends readonly string[]>(
 	value: unknown, keys: Keys, label: string,
-): Record<Keys[number], unknown> {
+) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${label} must be a record.`);
 	const prototype = Object.getPrototypeOf(value) as unknown;
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${label} must be a plain record.`);
@@ -390,7 +390,7 @@ function closedRecord<const Keys extends readonly string[]>(
 
 function enumeration<const Value extends string>(
 	value: unknown, values: readonly Value[], label: string,
-): Value {
+) {
 	if (typeof value !== 'string' || !values.includes(value as Value)) throw new TypeError(`Invalid Vamp ${label}.`);
 	return value as Value;
 }

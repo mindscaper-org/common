@@ -141,7 +141,7 @@ export class SourceWriteLifecycleCoordinator {
 		});
 	}
 
-	#assertAccepting(): void {
+	#assertAccepting() {
 		if (this.#maintenanceCount) throw new Error('PCM source storage is under maintenance.');
 	}
 }

@@ -21,7 +21,7 @@ interface WorkspaceMouseEvent extends MouseShortcutEvent {
 	stopPropagation(): void;
 }
 
-function workspaceMouseAction(event: MouseShortcutEvent, snapshot: ShortcutSnapshot, registry: ShortcutRegistry): string | null {
+function workspaceMouseAction(event: MouseShortcutEvent, snapshot: ShortcutSnapshot, registry: ShortcutRegistry) {
 	const key = mouseShortcutKey(event.button);
 	if (!key) return null;
 	const action = matchAudioEditorShortcut({

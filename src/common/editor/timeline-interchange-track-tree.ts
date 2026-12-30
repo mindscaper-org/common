@@ -6,7 +6,7 @@ import type { TrackNodeV12 } from './track-hierarchy-v12.ts';
 /** Group each imported subtree before emitting the canonical flat hierarchy. */
 export function timelineInterchangeTrackTree(document: TimelineInterchangeDocument,
 	trackIds: ReadonlyMap<string, string>, folderIds: ReadonlyMap<string, string>): TrackNodeV12[] {
-	const folderId = (id: string | null | undefined): string | null => {
+	const folderId = (id: string | null | undefined) => {
 		if (id == null) return null;
 		const resolved = folderIds.get(id);
 		if (!resolved) throw new ReferenceError(`Unknown imported parent folder: ${id}.`);

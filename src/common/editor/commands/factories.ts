@@ -380,14 +380,14 @@ function requireCanonicalCommandId(value: string, name: string) {
 	return value;
 }
 
-function cloneJsonSafeCommandValue<Value>(value: Value, name: string): Value {
+function cloneJsonSafeCommandValue<Value>(value: Value, name: string) {
 	assertJsonSafeCommandValue(value, name, new Set<object>());
 	const serialized = JSON.stringify(value);
 	if (serialized === undefined) throw new TypeError(`${name} must be JSON-safe.`);
 	return JSON.parse(serialized) as Value;
 }
 
-function assertJsonSafeCommandValue(value: unknown, name: string, ancestors: Set<object>): void {
+function assertJsonSafeCommandValue(value: unknown, name: string, ancestors: Set<object>) {
 	if (value === null || typeof value === 'string' || typeof value === 'boolean') return;
 	if (typeof value === 'number') {
 		if (!Number.isFinite(value) || Object.is(value, -0)) {

@@ -49,7 +49,7 @@ export function createFrequencyWaveformWorkerProtocol(
 	prepareTransform: PrepareFrequencyWaveformFft = preparePffftTransform,
 ): (request: FrequencyWaveformWorkerRequest) => Promise<void> {
 	let analyzer: FrequencyWaveformAnalyzer | null = null;
-	return async (request): Promise<void> => {
+	return async (request) => {
 		if (request.type === 'window') {
 			if (analyzer) throw new Error('Frequency waveform analysis is already started.');
 			const result = generateFrequencyWaveformWindowWithFft(
@@ -101,7 +101,7 @@ export function frequencyWaveformWindowTransferables(window: FrequencyWaveformWi
 	] as Transferable[];
 }
 
-async function preparePffftTransform(): Promise<FrequencyWaveformFft> {
+async function preparePffftTransform() {
 	await initializePffft();
 	return fft as FrequencyWaveformFft;
 }

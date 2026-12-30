@@ -282,7 +282,7 @@ function appraiseHdr(
 	requirements: NativeMediaProfileRequirementsV1,
 	refusals: NativeMediaProfileRefusal[],
 	disclosures: NativeMediaProfileDisclosure[],
-): void {
+) {
 	const claim = resolveVideoSourceHdrClaimV25(source);
 	const unreportedTransfer = claim.transfer === 'unreported';
 	if (unreportedTransfer) disclosures.push('transfer-unreported');

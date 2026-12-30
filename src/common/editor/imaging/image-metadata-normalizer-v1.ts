@@ -106,7 +106,7 @@ function member<const T extends readonly string[]>(value: unknown, values: T): T
 	return value;
 }
 
-function nullableString(value: unknown, maximum: number, encoding: 'ascii' | 'utf8', multiline = false): string | null {
+function nullableString(value: unknown, maximum: number, encoding: 'ascii' | 'utf8', multiline = false) {
 	if (value === null) return null;
 	if (typeof value !== 'string' || value.length > maximum || /[\uD800-\uDFFF]/u.test(value)
 		|| new TextEncoder().encode(value).byteLength > maximum) throw new TypeError('Metadata requires bounded text.');
@@ -127,7 +127,7 @@ function nullableNumber(value: unknown, minimum: number, maximum: number, intege
 	return value === 0 ? 0 : value;
 }
 
-function checkedCapture<T>(read: () => T): T {
+function checkedCapture<T>(read: () => T) {
 	try { return read(); }
 	catch (error) {
 		if (!(error instanceof MetadataReadError)) throw error;

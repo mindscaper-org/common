@@ -150,7 +150,7 @@ export function writePixelFrameWebGl2MaskPathEdgesCurrentV1(value: unknown, step
 	}
 	return written;
 }
-function children(node: Readonly<VideoMaskMatteNodeV1>): readonly string[] {
+function children(node: Readonly<VideoMaskMatteNodeV1>) {
 	if (node.kind === 'invert' || node.kind === 'feather') return [node.inputNodeId];
 	if (node.kind === 'boolean') return node.inputNodeIds;
 	return [];

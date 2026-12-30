@@ -298,12 +298,12 @@ function acceptedPlanVersion(value: unknown): NativeMediaPlanVersion {
 	return version;
 }
 
-function admitGraphPlan(plan: Readonly<Record<string, unknown>>): NativeMediaGraphPlan {
+function admitGraphPlan(plan: Readonly<Record<string, unknown>>) {
 	assertNativeMediaGraphPlan(plan);
 	return plan;
 }
 
-function admitV7(plan: Readonly<Record<string, unknown>>): VideoKeyframeExportPlanV7 {
+function admitV7(plan: Readonly<Record<string, unknown>>) {
 	assertVideoKeyframeExportPlanV7(plan);
 	return plan;
 }
@@ -312,7 +312,7 @@ function admitUnified(
 	plan: Readonly<Record<string, unknown>>,
 	version: Exclude<NativeMediaPlanVersion, 7 | 8>,
 	timingSidecars?: UnifiedExactRenderTimingSidecars,
-): UnifiedExactRenderPlanV9 | UnifiedExactRenderPlanV10 | UnifiedExactRenderPlanV11 | UnifiedExactRenderPlanV12 {
+) {
 	if (timingSidecars !== undefined) assertUnifiedExactRenderPlanWithTimingSidecars(plan, timingSidecars);
 	else if (version === 9) assertUnifiedExactRenderPlanV9(plan);
 	else if (version === 10) assertUnifiedExactRenderPlanV10(plan);
@@ -477,7 +477,7 @@ function summarizeUnified(
 	});
 }
 
-function greatestCommonDivisor(left: bigint, right: bigint): bigint {
+function greatestCommonDivisor(left: bigint, right: bigint) {
 	while (right !== 0n) [left, right] = [right, left % right];
 	return left;
 }
@@ -490,7 +490,7 @@ function sameSemantics(left: unknown, right: unknown) {
 }
 
 /** A value no canonical form can describe states nothing, so it agrees with nothing. */
-function semanticForm(value: unknown): string | null {
+function semanticForm(value: unknown) {
 	try {
 		return canonicalizeNativeMediaSummaryValue(value);
 	} catch {
@@ -498,14 +498,14 @@ function semanticForm(value: unknown): string | null {
 	}
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
+function record(value: unknown, label: string) {
 	if (!isNonArrayObject(value)) {
 		nativeMediaPlanViolation('malformed', `A ${label} must be a plain record.`);
 	}
 	return value as Record<string, unknown>;
 }
 
-function deepFreeze<Value>(value: Value): Value {
+function deepFreeze<Value>(value: Value) {
 	if (!isObjectValue(value)) return value;
 	for (const nested of Object.values(value as Record<string, unknown>)) deepFreeze(nested);
 	return Object.freeze(value);

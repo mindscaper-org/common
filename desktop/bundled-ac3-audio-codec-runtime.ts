@@ -67,7 +67,7 @@ function minimumAc3Bytes({ frameCount, sampleRate, bitrateKbps }: Ac3EncodeGeome
 	return packets * minimumPacketBytes;
 }
 
-function encodeAc3(codec: Ac3Codec, input: Uint8Array, geometry: Ac3EncodeGeometry, maximum: number): Uint8Array<ArrayBuffer> {
+function encodeAc3(codec: Ac3Codec, input: Uint8Array, geometry: Ac3EncodeGeometry, maximum: number) {
 	if (minimumAc3Bytes(geometry) > maximum) throw new RangeError(insufficientOutput.reason);
 	const session = createAc3EncodeSession(codec, geometry);
 	const stride = geometry.channelCount * 4;

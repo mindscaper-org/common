@@ -122,7 +122,7 @@ export function matchClipSpreadsheetSourceFiles<SourceFile extends ClipSpreadshe
 	if (referencesByFile.size !== selected.size) throw new RangeError('Some selected files do not match the requested source files.');
 	return matched;
 
-	function indexReference(reference: SourceReference, file: SourceFile): void {
+	function indexReference(reference: SourceReference, file: SourceFile) {
 		const lowercase = reference.basename.toLowerCase();
 		addMatch(exact, reference.path, file);
 		addMatch(basenames, reference.basename, file);

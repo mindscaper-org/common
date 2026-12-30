@@ -151,7 +151,7 @@ function quantizeLegacy(value: number, alpha: boolean, format: 'float32' | 'unor
 	const bounded = clampNumber(value, 0, 1);
 	return Math.round(65535 * (alpha ? bounded : bounded <= .0031308 ? bounded * 12.92 : 1.055 * bounded ** (1 / 2.4) - .055));
 }
-function writeChunk(output: Uint8Array<ArrayBuffer>, offset: number, type: string, data: Uint8Array): number {
+function writeChunk(output: Uint8Array<ArrayBuffer>, offset: number, type: string, data: Uint8Array) {
 	const view = new DataView(output.buffer); view.setUint32(offset, data.length);
 	for (let index = 0; index < 4; index++) output[offset + 4 + index] = type.charCodeAt(index);
 	Reflect.apply(SET, output, [data, offset + 8]); let crc = 0xffff_ffff;

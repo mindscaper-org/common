@@ -9,7 +9,7 @@ export function createLazyTextToSpeechProjectPort(
 	dependencies: TextToSpeechProjectDependencies,
 ): TextToSpeechProjectPort {
 	let loaded: Promise<TextToSpeechProjectPort> | null = null;
-	const implementation = (): Promise<TextToSpeechProjectPort> => {
+	const implementation = () => {
 		loaded ??= import('./local-assistance-text-to-speech-project-service.ts').then(
 			({ createTextToSpeechProjectPort }) => createTextToSpeechProjectPort(dependencies),
 		);

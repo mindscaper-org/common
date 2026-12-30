@@ -89,7 +89,7 @@ export function installStaleBuildDetection(options: InstallStaleBuildDetectionOp
 	target?.addEventListener('vite:preloadError', onPreloadError);
 	target?.addEventListener('unhandledrejection', onRejection);
 	let tornDown = false;
-	const teardown = (): void => {
+	const teardown = () => {
 		if (tornDown) return;
 		tornDown = true;
 		target?.removeEventListener('vite:preloadError', onPreloadError);

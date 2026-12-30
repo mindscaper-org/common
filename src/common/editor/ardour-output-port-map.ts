@@ -92,7 +92,7 @@ export function indexArdourOutputPorts(routes: readonly XmlElement[], playlists:
 		return computedPatches.get(source);
 	}
 
-	function canRestoreInputMonitor(route: XmlElement, target: string): boolean {
+	function canRestoreInputMonitor(route: XmlElement, target: string) {
 		if (routesByName.get(route.attributes.name ?? '')?.length !== 1) return false;
 		const sources = new Set<XmlElement>();
 		for (const port of targetInputs.get(route)!.index.keys()) {
@@ -145,7 +145,7 @@ export function indexArdourOutputPorts(routes: readonly XmlElement[], playlists:
 	}
 }
 
-function namedAudioPorts(route: XmlElement, direction: 'Input' | 'Output'): readonly XmlElement[] | undefined {
+function namedAudioPorts(route: XmlElement, direction: 'Input' | 'Output') {
 	const io = childElements(route, 'IO').filter(node => node.attributes.direction === direction);
 	const ports = io[0]?.children;
 	return io.length === 1 && ports?.length && ports.every(port => port.name === 'Port' && port.attributes.type === 'audio' && port.attributes.name)

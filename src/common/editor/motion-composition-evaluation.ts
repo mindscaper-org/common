@@ -61,7 +61,7 @@ export function createMotionSceneEvaluator(input: Readonly<{ compositions: reado
 		return Object.freeze(output);
 	} });
 
-	function evaluateAudioComposition(id: string, time: Rational, path: string, budget: { remaining: number; work: MotionSceneWorkBudget }, depth: number, rate: Rational | null, output: MotionEvaluatedAudio[], session: MotionExpressionSession): void {
+	function evaluateAudioComposition(id: string, time: Rational, path: string, budget: { remaining: number; work: MotionSceneWorkBudget }, depth: number, rate: Rational | null, output: MotionEvaluatedAudio[], session: MotionExpressionSession) {
 		budget.work.consume();
 		if (depth > 32 || --budget.remaining < 0) throw new RangeError('Motion audio evaluation exceeds its occurrence/depth budget.');
 		const prepared = compositions.get(id); if (!prepared) throw new ReferenceError(`Motion composition ${id} is missing.`);
@@ -103,7 +103,7 @@ export function createMotionSceneEvaluator(input: Readonly<{ compositions: reado
 		const requiredOperationIds = [`${path}/background`];
 		const states = new Map<string, EvaluatedMotionState<MotionLayer>>();
 		const matrices = new Map<string, MotionMatrix4>();
-		const stateFor = (layerId: string): EvaluatedMotionState<MotionLayer> => {
+		const stateFor = (layerId: string) => {
 			const cached = states.get(layerId);
 			if (cached) return cached;
 			budget.work.consume();
@@ -163,7 +163,7 @@ export function createMotionSceneEvaluator(input: Readonly<{ compositions: reado
 function active(value: Readonly<{ enabled: boolean; inFrame: Rational; outFrame: Rational }>, frame: Rational) {
 	return value.enabled && compareRationals(frame, value.inFrame) >= 0 && compareRationals(frame, value.outFrame) < 0;
 }
-function mapSourceTime(state: Readonly<{ sourceStart: Rational; timeScale: Rational; timeRemap: number | null }>, localFrame: Rational, rate: Rational): Rational {
+function mapSourceTime(state: Readonly<{ sourceStart: Rational; timeScale: Rational; timeRemap: number | null }>, localFrame: Rational, rate: Rational) {
 	if (state.timeRemap === null) return addRationals(state.sourceStart, multiplyRationals(divideRationals(localFrame, rate), state.timeScale));
 	// Nonlinear scalar solvers yield numbers: use the shared nearest bounded-rational policy at this boundary only.
 	const magnitude = approximateBoundedFraction(Math.abs(state.timeRemap));

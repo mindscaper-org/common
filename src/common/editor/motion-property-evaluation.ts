@@ -57,7 +57,7 @@ function isProperty(value: Readonly<Record<string, unknown>>): value is MotionPr
 	return ['scalar', 'vector2', 'vector3', 'color', 'path'].includes(String(value.kind)) && Object.hasOwn(value, 'expression');
 }
 
-function evaluatePath(property: MotionPathProperty, position: Rational, curves: readonly CompiledInterpolationCurve[]): MotionPath {
+function evaluatePath(property: MotionPathProperty, position: Rational, curves: readonly CompiledInterpolationCurve[]) {
 	const first = property.keyframes[0];
 	const last = property.keyframes.at(-1);
 	if (!first || !last) return property.value;

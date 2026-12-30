@@ -3,7 +3,7 @@ import { nativeCloudMetadata } from './audiocom-native-project.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 interface Rows { rows(sql: string, bind?: readonly unknown[]): readonly (readonly unknown[])[] }
-const bytes = (value: unknown): Uint8Array<ArrayBuffer> => {
+const bytes = (value: unknown) => {
 	if (!(value instanceof Uint8Array)) throw new Error('Invalid native cloud project data.');
 	return new Uint8Array(value);
 };

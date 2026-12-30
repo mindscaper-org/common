@@ -431,7 +431,7 @@ function validateInputBindings(nodes: readonly VideoMaskMatteNodeV1[], inputs: R
 	}
 }
 
-function validateTopology(nodes: readonly VideoMaskMatteNodeV1[], byId: ReadonlyMap<string, VideoMaskMatteNodeV1>): void {
+function validateTopology(nodes: readonly VideoMaskMatteNodeV1[], byId: ReadonlyMap<string, VideoMaskMatteNodeV1>) {
 	const unresolved = new Map<string, number>();
 	const depth = new Map<string, number>();
 	const dependents = new Map<string, string[]>();
@@ -467,7 +467,7 @@ function validateTopology(nodes: readonly VideoMaskMatteNodeV1[], byId: Readonly
 	if (visited !== nodes.length) throw new RangeError('The video mask/matte graph contains a cycle.');
 }
 
-function nodeReferences(node: VideoMaskMatteNodeV1): readonly string[] {
+function nodeReferences(node: VideoMaskMatteNodeV1) {
 	if (node.kind === 'feather' || node.kind === 'invert') return [node.inputNodeId];
 	if (node.kind === 'boolean') return node.inputNodeIds;
 	return [];

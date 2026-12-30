@@ -38,7 +38,7 @@ export class MotionSustainedProcessCustody {
 			this.#terminalStored = true; throw this.#failure;
 		}
 	}
-	#enqueue<T>(read: () => Promise<T>, final: boolean): Promise<T> {
+	#enqueue<T>(read: () => Promise<T>, final: boolean) {
 		this.#queued++;
 		const work = this.#tail.then(async () => {
 			if (this.#failure) throw this.#failure;

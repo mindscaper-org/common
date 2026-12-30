@@ -105,7 +105,7 @@ export function createAssistanceNativeKeyedVideoEncoder(options: Options) {
 }
 
 async function writeFrames(sink: HelperDataPlaneByteSink,
-	frames: Awaited<ReturnType<typeof openAssistanceKeyedVideoFrames>>, signal: AbortSignal): Promise<void> {
+	frames: Awaited<ReturnType<typeof openAssistanceKeyedVideoFrames>>, signal: AbortSignal) {
 	const magic = Buffer.from('framescaper-rgba-frame-pack-v1\n');
 	const header = Buffer.alloc(magic.length + 28); magic.copy(header);
 	const offset = magic.length;

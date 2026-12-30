@@ -17,7 +17,7 @@ export function ownsImmutableExportRenderInputs(plan: object, settings: object):
 }
 
 /** Detach only plain inert data; opaque injected inputs retain their original structural fences. */
-function capture<Value extends object>(value: Value): Value | null {
+function capture<Value extends object>(value: Value) {
 	const pending: unknown[] = [value], seen = new Set<object>();
 	while (pending.length) {
 		const item = pending.pop();

@@ -121,7 +121,7 @@ export function createLocalAssistanceAdvancedWorkflowSessionStore(
 		}
 		return () => { progressDisconnect?.(); progressDisconnect = null; };
 	};
-	const load = async (): Promise<void> => {
+	const load = async () => {
 		if (disposed) return;
 		pendingAcceptance = null;
 		pendingWorkflow = null;
@@ -302,7 +302,7 @@ export function createLocalAssistanceAdvancedWorkflowSessionStore(
 		controller?.abort(new AdvancedCancelledError());
 		if (activeJobId) await workflow.cancel(activeJobId).catch(() => undefined);
 	};
-	const accept = async (): Promise<void> => {
+	const accept = async () => {
 		const request = pendingAcceptance;
 		const workflowAuthority = pendingWorkflow;
 		const port = options.preparation?.acceptValidatedResult;
@@ -323,7 +323,7 @@ export function createLocalAssistanceAdvancedWorkflowSessionStore(
 				error: error instanceof Error ? error.message : 'The proposal could not be accepted.' });
 		}
 	};
-	const dispose = async (): Promise<void> => {
+	const dispose = async () => {
 		disposed = true;
 		pendingAcceptance = null;
 		pendingWorkflow = null;

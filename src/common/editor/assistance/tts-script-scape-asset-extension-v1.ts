@@ -235,7 +235,7 @@ function authenticateBody(bytes: Uint8Array,
 
 function reboundAsset(original: Readonly<AssistanceTtsScriptAssetReferenceV1>,
 	currentValue: Readonly<AssistanceTtsScriptAssetReferenceV1> | undefined,
-	sourceIdMap: ReadonlyMap<string, string>): Readonly<AssistanceTtsScriptAssetReferenceV1> {
+	sourceIdMap: ReadonlyMap<string, string>) {
 	if (!currentValue) throw new Error(`Rebound TTS script ${original.id} is missing.`);
 	const current = createTtsReference(currentValue);
 	if (current.sourceId !== (sourceIdMap.get(original.sourceId) ?? original.sourceId)
@@ -291,7 +291,7 @@ async function readArchiveBytes(entry: Parameters<typeof extractScapeVideo>[0],
 }
 
 async function stageBody(material: Readonly<ScriptMaterial>,
-	request: Readonly<ScapeProjectAssetExtensionImportRequest>): Promise<void> {
+	request: Readonly<ScapeProjectAssetExtensionImportRequest>) {
 	const existing = await awaitScapeOperation(
 		request.store.getMediaAssetMetadata(material.reference.storageKey), request.signal);
 	if (existing !== null && existing !== undefined) {
@@ -363,7 +363,7 @@ function assertStoredMetadata(value: unknown, reference: Readonly<AssistanceTtsS
 	}
 }
 
-function importValidation(value: unknown): ImportValidation {
+function importValidation(value: unknown) {
 	if (!isNonArrayObject(value)
 		|| (value as Partial<ImportValidation>)[VALIDATION] !== true
 		|| !Array.isArray((value as Partial<ImportValidation>).groups)
@@ -391,7 +391,7 @@ function sameBytes(left: Uint8Array, right: Uint8Array) {
 	return left.byteLength === right.byteLength && left.every((value, index) => value === right[index]);
 }
 
-function record(value: unknown, name: string): Readonly<Record<string, unknown>> {
+function record(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be a record.`);
 	}

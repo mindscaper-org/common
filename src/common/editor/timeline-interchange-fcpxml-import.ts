@@ -196,7 +196,7 @@ function fcpxmlFormat(format: XmlElement | undefined) {
 	};
 }
 
-function fcpxmlPixelAspectRatio(format: XmlElement | undefined): Rational | undefined {
+function fcpxmlPixelAspectRatio(format: XmlElement | undefined) {
 	const num = Number(format?.attributes.paspH), den = Number(format?.attributes.paspV);
 	const terms = [num, den];
 	if (terms.some(value => !isSafeIntegerInRange(value, 1) || value > VIDEO_SOURCE_MAXIMUM_ASPECT_TERM)) return undefined;
@@ -208,7 +208,7 @@ function audioRate(value: string) {
 	if (!isSafeIntegerInRange(rate, 1)) throw new RangeError('FCPXML audio rate must be positive.');
 	return rate;
 }
-function descendants(element: XmlElement, name: string): XmlElement[] {
+function descendants(element: XmlElement, name: string) {
 	const found: XmlElement[] = [];
 	const visit = (node: XmlElement) => { if (node.name === name) found.push(node); for (const child of node.children) visit(child); };
 	visit(element);

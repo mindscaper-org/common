@@ -201,7 +201,7 @@ async function tokenizerForTranscript(
 	request: AssistanceWorkflowV1,
 	signal: AbortSignal,
 	options: AssistanceWorkflowOwnedAudioCutStageRuntimeOptions,
-): Promise<AssistanceTokenizerV1 | null> {
+) {
 	const transcript = reviewOwnedAssistanceTranscriptV1(transcriptValue);
 	if (transcript.segments.length === 0) return null;
 	const model = request.models.find(({ stageId, slotId }) =>
@@ -225,7 +225,7 @@ async function publishOutputs(
 	spec: StageSpec,
 	execution: AssistanceWorkflowStageExecutionV1,
 	custody: AssistanceWorkflowOwnedAudioCutStageCustody,
-): Promise<void> {
+) {
 	const outputs = result.outputs as Readonly<Record<string, unknown>>;
 	const prepared = spec.outputs.map((slotId) => {
 		const claim = execution.outputs.find((candidate) => candidate.slotId === slotId);
@@ -270,7 +270,7 @@ async function publishOutputs(
 function validateExecution(
 	stageId: StageId,
 	execution: AssistanceWorkflowStageExecutionV1,
-): AssistanceWorkflowV1 {
+) {
 	const request = validateAssistanceWorkflow(execution?.request);
 	const spec = STAGE_SPECS[stageId];
 	const graphStage = assistanceWorkflowStageGraph(request.workflowId)
@@ -307,7 +307,7 @@ function assertCustodyCorrelation(
 
 function validateOptions(
 	value: AssistanceWorkflowOwnedAudioCutStageRuntimeOptions,
-): AssistanceWorkflowOwnedAudioCutStageRuntimeOptions {
+) {
 	if (!value?.custody || typeof value.custody.workflowCustodyClaim !== 'function'
 		|| typeof value.custody.resolveInput !== 'function' || typeof value.custody.openOutput !== 'function'
 		|| typeof value.custody.authenticateOutput !== 'function'

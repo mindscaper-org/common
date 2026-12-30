@@ -129,7 +129,7 @@ export class CheckAllDisplay {
 
 	finish(): void { this.render(); this.lines = 0; }
 
-	private clear(): void {
+	private clear() {
 		if (this.lines > 0) this.output.write(`\u001b[${this.lines}A\u001b[0J`);
 		this.lines = 0;
 	}

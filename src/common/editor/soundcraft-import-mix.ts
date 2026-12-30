@@ -25,7 +25,7 @@ export function soundcraftMixStrip(track: Readonly<Record<string, unknown>>, iss
 		issues.push(timelineImportIssue('soundcraft', 'effect-state-preserved', 'An insert retains its identity, parameters and opaque state in a bypassed rack entry.', 'converted'));
 		return [interchangeMissingEffect('soundcraft', `${id}:insert:${index}`, dawText(insert.plugin), insert, insert.active !== false && insert.bypass !== true)];
 	});
-	const route = (value: unknown): string | null | undefined => {
+	const route = (value: unknown) => {
 		if (value === undefined || value === 'Main') return undefined;
 		if (value === 'None') return null;
 		const object = dawRecord(value);

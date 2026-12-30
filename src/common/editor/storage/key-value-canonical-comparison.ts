@@ -19,7 +19,7 @@ function hashComparisonValue(
 	value: unknown,
 	ancestors: Set<object>,
 	arrayEntry: boolean,
-): void {
+) {
 	if (value === null || (arrayEntry && isJsonOmission(value))) {
 		writeComparisonText(digest, 'null', '');
 		return;

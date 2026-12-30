@@ -77,7 +77,7 @@ function closedRecord(
 	value: unknown,
 	keys: ReadonlySet<string>,
 	name: string,
-): Record<string, unknown> {
+) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 	const prototype = Object.getPrototypeOf(value) as unknown;
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${name} must be a plain object.`);

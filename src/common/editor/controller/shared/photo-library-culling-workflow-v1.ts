@@ -34,13 +34,13 @@ function data(value: unknown, key: string): unknown {
 	}
 	return undefined;
 }
-function pin<Method>(receiver: unknown, key: string): Method {
+function pin<Method>(receiver: unknown, key: string) {
 	const method = data(receiver, key);
 	if (typeof method !== 'function') throw new TypeError('Photo culling capability must be callable.');
 	return ((...args: unknown[]) => Reflect.apply(method, receiver, args) as unknown) as Method;
 }
 /** Detach scalar query/definition state without invoking JSON hooks or getters. */
-function snapshot<Value>(value: Value): Readonly<{ value: Value; text: string }> {
+function snapshot<Value>(value: Value) {
 	let nodes = 0, stringBytes = 0;
 	const encoder = new TextEncoder(), string = (value: string) => {
 		stringBytes += encoder.encode(value).byteLength;
@@ -74,7 +74,7 @@ function options(value: Readonly<PhotoLibraryCullEditOptionsV1>) {
 	const advance = requested === undefined ? undefined : capturePhotoLibraryCullAdvanceRequestV1(requested);
 	return Object.freeze({ signal: signal as AbortSignal | undefined, advance });
 }
-function ids(page: PhotoLibraryPageV1): readonly string[] {
+function ids(page: PhotoLibraryPageV1) {
 	const source = record(page, 'photo culling page', ['catalogName', 'totalCount', 'rows', 'cursor']);
 	return readPhotoLibrarySelectionIdsV1(array(field(source, 'rows', 'photo culling page'), 'photo culling rows', 0, 64).map(value => {
 		const row = record(value, 'photo culling row', ['id', 'fileName', 'width', 'height', 'rating', 'flag', 'colorLabel']);
@@ -119,7 +119,7 @@ export function createPhotoLibraryCullingWorkflowV1<Slot extends ScalarSlot>({ p
 			const readStack = destination && stackCollapsed ? pin<PhotoLibrarySessionPortV2['readStackSnapshot']>(owner, 'readStackSnapshot') : null;
 			const filter = query.value?.filter, readDefinition = destination && filter?.kind === 'collection' ? pin<PhotoLibrarySessionPortV2['readDefinition']>(owner, 'readDefinition') : null;
 			const originalIds = previous ? ids(previous) : Object.freeze([] as string[]);
-			const fence = async (): Promise<string> => {
+			const fence = async () => {
 				const proof: unknown[] = [];
 				if (readSaved) { const value = snapshot(await readSaved({ collectionId: savedCollectionId, signal })).value; check(signal);
 					if (value.collectionId !== savedCollectionId || !value.definition) throw new Error('Saved photo query is unavailable.');

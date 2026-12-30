@@ -331,7 +331,7 @@ export function assertUnifiedExactVisualReferences(
 
 function assertAcyclicGeneratorDependencies(
 	dependencies: ReadonlyMap<string, ReadonlySet<string>>,
-): void {
+) {
 	const incoming = new Map([...dependencies].map(([id, values]) => [id, values.size]));
 	const dependents = new Map([...dependencies.keys()].map((id) => [id, new Set<string>()]));
 	for (const [owner, values] of dependencies) {
@@ -385,7 +385,7 @@ function freshnessInput(value: unknown): VideoFreezeFreshnessInputV1 {
 	) as unknown as VideoFreezeFreshnessInputV1);
 }
 
-function visualKind(value: unknown): UnifiedExactVisualModelKind {
+function visualKind(value: unknown) {
 	if (typeof value !== 'string' || !VISUAL_KINDS.has(value as UnifiedExactVisualModelKind)) {
 		throw new RangeError('Unified visual model kind is unsupported.');
 	}

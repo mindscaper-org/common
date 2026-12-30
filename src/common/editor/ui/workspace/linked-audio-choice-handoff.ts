@@ -153,7 +153,7 @@ async function failureWithRelease(
 	release: (reference: LinkedAudioReference) => MaybePromise<boolean>,
 	reference: LinkedAudioReference,
 	message: string,
-): Promise<unknown> {
+) {
 	try {
 		await releaseChoice(release, reference);
 		return primary;

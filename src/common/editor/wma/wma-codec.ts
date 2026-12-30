@@ -117,7 +117,7 @@ export async function openWmaEncodeSession(
 		},
 		close,
 	});
-	function take(name: string): Uint8Array<ArrayBuffer> {
+	function take(name: string) {
 		const length = runtime.call(name, handle, outputPointer, PACKET_BYTES);
 		if (length < 0 || length > PACKET_BYTES) throw new Error('The WMA encoder exceeded its output packet bound.');
 		return new Uint8Array(runtime.memory.buffer, outputPointer, length).slice();

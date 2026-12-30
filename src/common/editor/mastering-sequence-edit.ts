@@ -125,7 +125,7 @@ function replaceEntry(
 	sequence: MasteringSequenceV23,
 	entryId: string,
 	update: (entry: MasteringSequenceEntryV23) => MasteringSequenceEntryV23,
-): MasteringSequenceV23 {
+) {
 	const at = indexOfEntry(sequence, entryId);
 	const entries = [...sequence.entries];
 	entries[at] = update(entries[at]);
@@ -141,7 +141,7 @@ function replaceEntry(
 function rebuild(
 	sequence: MasteringSequenceV23,
 	entries: readonly MasteringSequenceEntryV23[],
-): MasteringSequenceV23 {
+) {
 	const next = createMasteringSequenceV23({ ...sequence, entries });
 	return sameJsonRepresentation(next, sequence) ? sequence : next;
 }

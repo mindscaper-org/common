@@ -10,7 +10,7 @@ export async function inspectVorbisInitialGeometry(file: Blob, serial: number, s
 	packets: AsyncIterable<VorbisPacketGeometry>, signal?: AbortSignal): Promise<VorbisInitialGeometry> {
 	let offset = 0, metadataPackets = 3, decodedFrames = 0, audioPackets = 0;
 	const iterator = packets[Symbol.asyncIterator]();
-	const read = async (start: number, length: number): Promise<Uint8Array<ArrayBuffer>> => {
+	const read = async (start: number, length: number) => {
 		signal?.throwIfAborted();
 		if (start < 0 || length < 0 || length > file.size - start) throw new RangeError('The initial Vorbis page is truncated.');
 		const bytes = new Uint8Array(await raceAbortableRead(() => file.slice(start, start + length).arrayBuffer(), signal));

@@ -51,7 +51,7 @@ function writeSegment(
 	target: Float32Array,
 	source: Float32Array,
 	segment: MasteringSequenceDeliverySegment,
-): void {
+) {
 	const length = source.length;
 	const fadeIn = Math.min(segment.fadeInFrames, length);
 	const fadeOut = Math.min(segment.fadeOutFrames, length);

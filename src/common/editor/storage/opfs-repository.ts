@@ -88,7 +88,7 @@ export class OpfsRepository {
 		catch { return null; }
 	}
 
-	async #openDirectory(create: boolean, signal?: AbortSignal): Promise<FileSystemDirectoryHandle | null> {
+	async #openDirectory(create: boolean, signal?: AbortSignal) {
 		throwIfAborted(signal);
 		if (!this.#options.preferOpfs) throw unavailable();
 		if (this.#directoryHandle) return this.#directoryHandle;
@@ -381,7 +381,7 @@ export class OpfsRepository {
 		return index;
 	}
 
-	async #sourceFile(source: StorageRecord, signal?: AbortSignal): Promise<BlobLike> {
+	async #sourceFile(source: StorageRecord, signal?: AbortSignal) {
 		throwIfAborted(signal);
 		const path = source.path;
 		if (!path) throw missingPcmSource();
@@ -396,7 +396,7 @@ export class OpfsRepository {
 	}
 }
 
-function sourceWithContainerGeometry(source: StorageRecord, index: OpfsPcmContainerIndex): StorageRecord {
+function sourceWithContainerGeometry(source: StorageRecord, index: OpfsPcmContainerIndex) {
 	if (source.channelCount != null && source.sampleRate != null) return source;
 	return { ...source, channelCount: source.channelCount ?? index.channelCount, sampleRate: source.sampleRate ?? index.sampleRate };
 }

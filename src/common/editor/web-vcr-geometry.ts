@@ -384,7 +384,7 @@ function freezeRect(value: WebVcrPixelRect): Readonly<WebVcrPixelRect> {
 function intersectRects(
 	left: WebVcrPixelRect,
 	right: WebVcrPixelRect,
-): Readonly<WebVcrPixelRect> | null {
+) {
 	const x = Math.max(left.x, right.x);
 	const y = Math.max(left.y, right.y);
 	const farX = Math.min(left.x + left.width, right.x + right.width);

@@ -23,7 +23,7 @@ export async function saveProjectWithLinkedVideoOriginalReachability(
 	options: unknown = {},
 ): Promise<ProjectDocument> {
 	const protectedSourceIds = projectProtectedLinkedVideoSourceIds(options);
-	const save = async (postCommit?: () => Promise<void>): Promise<ProjectDocument> => {
+	const save = async (postCommit?: () => Promise<void>) => {
 		await admitProjectPublication(dependencies.store, project, options);
 		return dependencies.projects.save(project, postCommit);
 	};

@@ -28,7 +28,7 @@ export function reportOmittedDawprojectRouting(context: DawprojectExportContext)
 			: records(graph.outputs).some(output => output.id === destination.id && output.role === 'main');
 	};
 	const masterChannels = positiveWidth(context.project.masterChannels, 2);
-	const endpoint = (value: DataRecord): { name: string; width: number } | null => {
+	const endpoint = (value: DataRecord) => {
 		if (value.kind === 'master') return { name: 'Master', width: masterChannels };
 		if (value.kind === 'output') {
 			const id = ownEndpointId(value);
@@ -77,7 +77,7 @@ export function reportOmittedDawprojectRouting(context: DawprojectExportContext)
 	}
 }
 
-function ownEndpointId(value: DataRecord): string | undefined {
+function ownEndpointId(value: DataRecord) {
 	const descriptor = Object.getOwnPropertyDescriptor(value, 'id');
 	return isDataPropertyDescriptor(descriptor) && typeof descriptor.value === 'string' ? descriptor.value : undefined;
 }

@@ -145,7 +145,7 @@ function canonicalOfflineAdmission(
 	range: RecordValue,
 	inputChannelCount: number,
 	requestedRenderFrames: number,
-): boolean {
+) {
 	const admission = recordValue(value);
 	const geometry = recordValue(admission?.geometry);
 	if (!admission || !geometry
@@ -277,7 +277,7 @@ function addSafe(left: number, right: number) {
 	return left + right;
 }
 
-function addSafeOrNull(left: number, right: number): number | null {
+function addSafeOrNull(left: number, right: number) {
 	try { return addSafe(left, right); } catch { return null; }
 }
 
@@ -304,7 +304,7 @@ function ceilScaledFrames(frames: number, outputRate: number, inputRate: number)
 	return Number(result);
 }
 
-function exactPreRollFrames(rangeStartFrame: number, sampleRate: number): number | null {
+function exactPreRollFrames(rangeStartFrame: number, sampleRate: number) {
 	if (!safeInteger(rangeStartFrame, 0) || !safeInteger(sampleRate, 1)) return null;
 	const maximum = BigInt(sampleRate) * 10n;
 	return Number(BigInt(rangeStartFrame) < maximum ? BigInt(rangeStartFrame) : maximum);

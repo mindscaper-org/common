@@ -338,7 +338,7 @@ export class DesktopPluginRegistry {
 		});
 	}
 
-	#createEntry(entryId: string, observation: PluginScanObservation): Entry | null {
+	#createEntry(entryId: string, observation: PluginScanObservation) {
 		if (this.#entries.size >= MAXIMUM_PLUGIN_ENTRIES) return null;
 		const entry: Entry = {
 			entryId,
@@ -350,14 +350,14 @@ export class DesktopPluginRegistry {
 		return entry;
 	}
 
-	#locate(installationId: string): [Entry, Installation] {
+	#locate(installationId: string) {
 		const located = this.#installations.get(installationId);
 		if (located) return located;
 		throw new PluginRegistryError('unknown-installation', 'That plug-in installation is not registered.');
 	}
 
 	/** The installation an entry would use: the only one, or the selected one. */
-	#active(entry: Entry): Installation | null {
+	#active(entry: Entry) {
 		if (entry.selected !== null) return entry.installations.get(entry.selected) ?? null;
 		return entry.installations.size === 1 ? (entry.installations.values().next().value ?? null) : null;
 	}
@@ -384,7 +384,7 @@ export class DesktopPluginRegistry {
 	 * identity the machine already holds must not rename it in the very prompt
 	 * that asks which of the two to keep.
 	 */
-	#label(entry: Entry): PluginScanObservation {
+	#label(entry: Entry) {
 		const installation = this.#active(entry) ?? entry.installations.values().next().value;
 		if (!installation) throw new Error('A registered plug-in identity has no installation.');
 		return installation.observation;

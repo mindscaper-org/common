@@ -114,7 +114,7 @@ function captureIdentity(value: unknown): VideoProxyCandidateOriginalIdentity {
 	});
 }
 
-function closedRecord(value: unknown, allowed: readonly string[], name: string): Record<string, unknown> {
+function closedRecord(value: unknown, allowed: readonly string[], name: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be a closed object.`);
 	const prototype = Object.getPrototypeOf(value);
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${name} must be a closed object.`);

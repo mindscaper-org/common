@@ -15,7 +15,7 @@ export async function openMidiLibraryRenderer(data: MidiClipData, open: () => Pr
 	const events = midiAudioEvents(data);
 	const cursorAtStart = firstMidiAudioEventAtOrAfter(events, initialFrame);
 	const chased = initialFrame ? chaseMidiAudioEvents(events, initialFrame) : [];
-	async function prepareSynth(reopening = false): Promise<MidiLibrarySynth> {
+	async function prepareSynth(reopening = false) {
 		let next: MidiLibrarySynth;
 		try { next = await open(); }
 		catch (error) {
@@ -50,7 +50,7 @@ export async function openMidiLibraryRenderer(data: MidiClipData, open: () => Pr
 			}
 		}
 	};
-	async function renderWindow(start: number, frames: number): Promise<Float32Array<ArrayBuffer>[]> {
+	async function renderWindow(start: number, frames: number) {
 		if (start < initialFrame) throw new RangeError('MIDI read precedes its playback origin.');
 		if (start < position) closeSynth();
 		if (!synth) {

@@ -105,7 +105,7 @@ export function createLocalModelManagerStore(
 	};
 
 	const publishOperationState = (
-		error: LocalModelManagerError | null = snapshot.error,
+		error = snapshot.error,
 	) => publish({
 		busyModelIds: Object.freeze([...new Set([
 			...activeModels.keys(), ...cancellingModels,
@@ -365,7 +365,7 @@ function actionableModel(
 	models: readonly LocalModelManagerModel[],
 	modelId: string,
 	availability: LocalModelManagerModel['availability'],
-): LocalModelManagerModel | null {
+) {
 	const model = models.find((candidate) => candidate.modelId === modelId) ?? null;
 	return model?.availability === availability ? model : null;
 }

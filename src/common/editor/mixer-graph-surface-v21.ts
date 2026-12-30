@@ -389,7 +389,7 @@ function optionalBoolean(value: Record<string, unknown>, field: string, fallback
 	return value[field];
 }
 
-function optionalEffects(value: Record<string, unknown>): readonly Readonly<Record<string, unknown>>[] {
+function optionalEffects(value: Record<string, unknown>) {
 	if (!Object.hasOwn(value, 'effects')) return [];
 	if (!Array.isArray(value.effects)) throw new TypeError('Mixer bus effects must be an array.');
 	return structuredClone(value.effects) as readonly Readonly<Record<string, unknown>>[];
@@ -436,7 +436,7 @@ function requireStrip(
 	collection: readonly MixerStripV21[],
 	id: string,
 	kind: MixerNodeKindV21,
-): MixerStripV21 {
+) {
 	const strip = collection.find((candidate) => candidate.id === id);
 	if (!strip) throw new ReferenceError(`Unknown ${kind} mixer node: ${id}.`);
 	return strip;
@@ -447,7 +447,7 @@ function busKind(value: unknown): 'group' | 'send' {
 	return value;
 }
 
-function nullableId(value: unknown, name: string): string | null {
+function nullableId(value: unknown, name: string) {
 	if (value === null || value === '') return null;
 	return stableId(value, name);
 }
@@ -457,7 +457,7 @@ function stableId(value: unknown, name: string): string {
 	return value;
 }
 
-function dataRecord(value: unknown, name: string): Record<string, unknown> {
+function dataRecord(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Record<string, unknown>;
 }

@@ -85,7 +85,7 @@ export class DesktopAudioCodecIpcQueue<Owner extends object> {
 		return completion.promise;
 	}
 
-	#cancel(job: Job<Owner>, message: string): void {
+	#cancel(job: Job<Owner>, message: string) {
 		job.controller.abort(new DOMException(message, 'AbortError'));
 		if (!job.active) this.#finish(job, true, job.controller.signal.reason);
 	}

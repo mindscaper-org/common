@@ -285,7 +285,7 @@ function normalizeAuthority(value: LocalAssistanceBeatAuthority): NormalizedAuth
 function assertReviewWithinSelection(
 	review: AssistanceBeatGridV1,
 	authority: NormalizedAuthority,
-): void {
+) {
 	const frameCount = Number(scaleSampleFrame(
 		authority.timelineEndFrame - authority.timelineStartFrame,
 		authority.sampleRate,

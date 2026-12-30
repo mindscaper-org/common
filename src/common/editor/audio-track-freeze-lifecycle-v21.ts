@@ -388,7 +388,7 @@ function targetAudioTrack(project: DataRecord, trackId: string): { readonly trac
 	return { ...target, tracks };
 }
 
-function assertExpectedFreeze(track: DataRecord, expected: AudioTrackFreezeV1 | null, trackId: string): AudioTrackFreezeV1 | undefined {
+function assertExpectedFreeze(track: DataRecord, expected: AudioTrackFreezeV1 | null, trackId: string) {
 	const current = currentFreeze(track);
 	const matches = expected === null ? current === undefined
 		: current !== undefined && sameAudioTrackFreezeV1(current, expected);
@@ -412,7 +412,7 @@ function freezeSourceReferenced(tracks: readonly unknown[], sourceId: string) {
 	});
 }
 
-function clipSourceIds(clips: readonly unknown[]): Set<string> {
+function clipSourceIds(clips: readonly unknown[]) {
 	const result = new Set<string>();
 	for (const [index, candidate] of clips.entries()) {
 		const clip = inspectDataRecord(candidate, `project clip ${index}`);
@@ -421,7 +421,7 @@ function clipSourceIds(clips: readonly unknown[]): Set<string> {
 	return result;
 }
 
-function projectBinClipSourceIds(project: DataRecord): Set<string> {
+function projectBinClipSourceIds(project: DataRecord) {
 	if (!Object.hasOwn(project, 'projectBin')) return new Set<string>();
 	const projectBin = inspectDataRecord(project.projectBin, 'project.projectBin');
 	if (!Object.hasOwn(projectBin, 'clips')) return new Set<string>();
@@ -448,7 +448,7 @@ function recordId(value: unknown, name: string) {
 	return stableId(inspectDataRecord(value, name).id, name);
 }
 
-function replaceAt(values: readonly unknown[], index: number, replacement: unknown): unknown[] {
+function replaceAt(values: readonly unknown[], index: number, replacement: unknown) {
 	const result = [...values];
 	result[index] = replacement;
 	return result;
@@ -462,7 +462,7 @@ function updateRecord(value: DataRecord, fields: DataRecord, omitted: readonly s
 	return Object.freeze(output);
 }
 
-function snapshotJsonRecord(value: unknown, name: string): DataRecord {
+function snapshotJsonRecord(value: unknown, name: string) {
 	const snapshot = snapshotJson(value, name, { remaining: MAXIMUM_SNAPSHOT_NODES }, new Set<object>());
 	if (!isNonArrayObject(snapshot)) throw new TypeError(`${name} must be a record.`);
 	return snapshot as DataRecord;
@@ -515,7 +515,7 @@ function assertNoDocumentBodyFields(record: DataRecord, name: string): void {
 	}
 }
 
-function uniqueIds(value: unknown, name: string, minimum: number): readonly string[] {
+function uniqueIds(value: unknown, name: string, minimum: number) {
 	const input = readClosedDomainArray(value, name, minimum, MAXIMUM_COLLECTION_ENTRIES);
 	const output: string[] = [];
 	const seen = new Set<string>();

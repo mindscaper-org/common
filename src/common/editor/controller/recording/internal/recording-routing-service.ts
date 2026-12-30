@@ -50,7 +50,7 @@ export function createRecordingRoutingService<
 	let retainedNativeInventory: RecordingRoutingNativeInventory | null = null;
 	const setRecordingSampleRate = createRecordingRateSetting({ state, engine, lifetime,
 		persist: persistAudioDevicePreferences, publish: publishDocumentSnapshot });
-	async function loadRecordingRouting(currentProject: Project | null = getProject()) {
+	async function loadRecordingRouting(currentProject = getProject()) {
 		const generation = ++routingLoadGeneration;
 		if (!currentProject) {
 			state.recordingRouting = normalizeRecordingRouting();
@@ -412,7 +412,7 @@ export function createRecordingRoutingService<
 		});
 	}
 
-	function updateRecordingDeviceRows(discovered: readonly RecordingRoutingDeviceRow[] = state.recordingDevices) {
+	function updateRecordingDeviceRows(discovered = state.recordingDevices) {
 		const rows = new Map<string, RecordingRoutingDeviceRow>();
 		for (const device of discovered || []) {
 			if (!device?.deviceId) continue;
@@ -446,7 +446,7 @@ export function createRecordingRoutingService<
 		})));
 	}
 
-	function uniqueDeviceRows<Device extends RecordingRoutingDeviceRow>(devices: readonly Device[]): Device[] {
+	function uniqueDeviceRows<Device extends RecordingRoutingDeviceRow>(devices: readonly Device[]) {
 		const rows = new Map<string, Device>();
 		for (const device of devices) {
 			if (device?.deviceId && !rows.has(device.deviceId)) rows.set(device.deviceId, device);

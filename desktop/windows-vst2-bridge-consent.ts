@@ -5,7 +5,7 @@ export class WindowsVst2BridgeConsent {
 	readonly supported: boolean;
 	readonly #persist: (enabled: boolean) => Promise<void>;
 	#enabled: boolean;
-	#tail: Promise<void> = Promise.resolve();
+	#tail = Promise.resolve();
 	constructor(options: Readonly<{ target: string; state: unknown; persist: (enabled: boolean) => Promise<void> }>) {
 		this.supported = options.target === 'win-x64';
 		this.#enabled = this.supported && (options.state === undefined || options.state === true);

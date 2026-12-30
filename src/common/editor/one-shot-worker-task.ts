@@ -30,7 +30,7 @@ export function runOneShotWorkerTask<Result>(
 	const requestId = `worker-task-${++sequence}`;
 	return new Promise((resolve, reject) => {
 		let settled = false;
-		const settle = (action: () => void, completed = false): void => {
+		const settle = (action: () => void, completed = false) => {
 			if (settled) return;
 			settled = true;
 			client.signal?.removeEventListener('abort', abort);
@@ -46,7 +46,7 @@ export function runOneShotWorkerTask<Result>(
 		const failure = (event: WorkerEvent) => settle(() => reject(
 			transportError(event.error instanceof Error ? event.error : new Error(event.message || 'Worker task failed.')),
 		));
-		const message = (event: WorkerEvent): void => {
+		const message = (event: WorkerEvent) => {
 			const response = event.data as Readonly<{ requestId?: string; type?: string; result?: unknown; error?: unknown }> | null;
 			if (!response || typeof response !== 'object') {
 				if (client.wrapTransportError) unreadable();

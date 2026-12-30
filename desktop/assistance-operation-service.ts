@@ -166,7 +166,7 @@ export function createAssistanceOperationService(options: AssistanceOperationSer
 		return options.registry.reserveOutput(request);
 	}
 
-	async function run(value: unknown): Promise<AssistanceOperationOutcome> {
+	async function run(value: unknown) {
 		const request = validateAssistanceOperationRequest(value);
 		assertOwnedJob(request.jobId);
 		if (activeRuns.has(request.jobId)) throw new Error('This assistance operation job is already running.');
@@ -192,7 +192,7 @@ export function createAssistanceOperationService(options: AssistanceOperationSer
 	async function executeStaged(
 		value: unknown,
 		signal: AbortSignal,
-	): Promise<AssistanceOperationOutcome> {
+	) {
 		if (!(signal instanceof AbortSignal)) {
 			throw new TypeError('Main-owned staged execution requires one cancellation signal.');
 		}
@@ -321,7 +321,7 @@ export function createAssistanceOperationService(options: AssistanceOperationSer
 		});
 	}
 
-	async function cancel(jobId: string): Promise<AssistanceOperationCancellation> {
+	async function cancel(jobId: string) {
 		if (!jobs.has(jobId)) return cancellation(jobId, 'not-active');
 		const active = activeRuns.get(jobId);
 		active?.controller.abort(new AssistanceOperationCancelledError(jobId));
@@ -334,7 +334,7 @@ export function createAssistanceOperationService(options: AssistanceOperationSer
 		return cancellation(jobId, 'cancelled');
 	}
 
-	async function release(jobId: string): Promise<boolean> {
+	async function release(jobId: string) {
 		if (!jobs.has(jobId)) return false;
 		const active = activeRuns.get(jobId);
 		active?.controller.abort(new AssistanceOperationCancelledError(jobId));

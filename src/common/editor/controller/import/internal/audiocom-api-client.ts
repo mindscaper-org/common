@@ -168,7 +168,7 @@ function normalizeResult(value: unknown, requestUrl: (path: string) => string, p
 	});
 }
 
-function record(value: unknown): Record<string, unknown> {
+function record(value: unknown) {
 	if (!isNonArrayObject(value)) throw new Error('Invalid audio.com response.');
 	return value as Record<string, unknown>;
 }
@@ -180,7 +180,7 @@ function requiredString(value: unknown): string {
 function json(value: unknown, signal?: AbortSignal): RequestInit {
 	return { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(value), signal };
 }
-async function responseData(response: Response): Promise<unknown> {
+async function responseData(response: Response) {
 	try { return await parseResponseData(response); }
 	catch (error) {
 		if (!response.ok && !(error instanceof AudiocomApiError)) throw new AudiocomApiError(response.status, 'The audio.com request failed.');
@@ -188,7 +188,7 @@ async function responseData(response: Response): Promise<unknown> {
 	}
 }
 
-async function parseResponseData(response: Response): Promise<unknown> {
+async function parseResponseData(response: Response) {
 	if (response.status === 204) return null;
 	if (!response.body) throw new AudiocomApiError(response.status, 'audio.com returned an empty response.');
 	const reader = response.body.getReader();
@@ -219,7 +219,7 @@ function uploadMime(file: File) {
 }
 
 /** Keep the selected filename for display and send an endpoint-admitted disk basename. */
-function prepareUploadFile(file: File): File {
+function prepareUploadFile(file: File) {
 	const name = sanitizeSuggestedFileName(file.name.replaceAll('\u007f', '-'));
 	return name === file.name ? file : new File([file], name, { type: file.type, lastModified: file.lastModified });
 }

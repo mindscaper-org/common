@@ -352,7 +352,7 @@ function assertParentIsFolder(
 	sequences: readonly MutableHierarchySequenceV12[],
 	sequenceId: string,
 	parentFolderId: string,
-): void {
+) {
 	for (const sequence of sequences) {
 		const node = sequence.trackNodes.find((candidate) => candidate.id === parentFolderId);
 		if (node === undefined) continue;
@@ -400,7 +400,7 @@ function assertDepthWithinLimit(nodes: readonly TrackNodeV12[]) {
 	}
 }
 
-function requiredTrackNode<T extends TrackNodeV12>(nodes: readonly T[], index: number): T {
+function requiredTrackNode<T extends TrackNodeV12>(nodes: readonly T[], index: number) {
 	const node = nodes[index];
 	if (!node) {
 		throw new TrackFolderEditError(
@@ -411,7 +411,7 @@ function requiredTrackNode<T extends TrackNodeV12>(nodes: readonly T[], index: n
 	return node;
 }
 
-function requiredAncestorStack(stacks: readonly (readonly string[])[], index: number): readonly string[] {
+function requiredAncestorStack(stacks: readonly (readonly string[])[], index: number) {
 	const stack = stacks[index];
 	if (!stack) {
 		throw new TrackFolderEditError(
@@ -426,7 +426,7 @@ function assertBudgets(
 	sequences: readonly MutableHierarchySequenceV12[],
 	nextNodes: readonly TrackNodeV12[],
 	sequenceId: string,
-): void {
+) {
 	let nodes = 0;
 	let folders = 0;
 	for (const sequence of sequences) {
@@ -451,7 +451,7 @@ function assertBudgets(
 function requireSequence(
 	sequences: readonly MutableHierarchySequenceV12[],
 	sequenceId: string,
-): MutableHierarchySequenceV12 {
+) {
 	const sequence = sequences.find((candidate) => candidate.id === sequenceId);
 	if (sequence === undefined) {
 		throw new TrackFolderEditError(

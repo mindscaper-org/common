@@ -361,7 +361,7 @@ function bindingInput(
 	source: LinkedOriginalSource,
 	content: Readonly<Pick<LinkedOriginalBindingInput,
 		'locatorId' | 'locatorRevision' | 'byteLength' | 'sha256'>>,
-): LinkedOriginalBindingInput {
+) {
 	if (!source || typeof source !== 'object'
 		|| (source.kind !== 'audio' && source.kind !== 'video')) {
 		throw new TypeError('An audio or video project source is required for a linked original.');

@@ -42,7 +42,7 @@ function exactSources(
 	videoBlobs: ReadonlyMap<string, Blob>,
 	errors: VideoExportEncodeErrorText,
 	generatedIds: ReadonlySet<string>,
-): readonly Readonly<{ sourceId: string; blob: Blob }>[] {
+) {
 	if ([...generatedIds].some(id => !plan.activeSourceIds.includes(id)) || !(videoBlobs instanceof Map) || videoBlobs.size !== plan.activeSourceIds.length - generatedIds.size) {
 		throw new TypeError(errors.sourceSet);
 	}

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { normalizeAutomationLaneV21 } from '../../../../automation-lane-v21.ts';
-import type { MixerGraphV21, MixerVcaV21 } from '../../../../mixer-graph-v21.ts';
+import type { MixerGraphV21 } from '../../../../mixer-graph-v21.ts';
 import type { StripRef } from '../../../../parameter-address.ts';
 import type { ControllerTrack } from '../../track-domain-types.ts';
 
@@ -24,7 +24,7 @@ export function prepareMixRenderAudibility(
 		values.map(strip => ({ ...strip, mute: programmeNodeIds.has(strip.id) ? false : strip.mute, solo: false }));
 	const occupied = new Set(snapshot.mixer.vcas.map(vca => vca.id));
 	let sequence = 0;
-	const vcas = snapshot.mixer.vcas.flatMap((vca): MixerVcaV21[] => {
+	const vcas = snapshot.mixer.vcas.flatMap((vca) => {
 		if (!vca.mute) return [vca];
 		const targets = vca.members.filter(programme), controls = vca.members.filter(member => !programme(member));
 		if (!targets.length) return [vca];

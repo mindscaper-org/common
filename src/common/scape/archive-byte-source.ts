@@ -180,7 +180,7 @@ function safeNonNegativeInteger(value: number, message: string) {
 	return value;
 }
 
-function nativeUint8ArrayByteLength(value: unknown): number | null {
+function nativeUint8ArrayByteLength(value: unknown) {
 	if (!(value instanceof UINT8_ARRAY) || !TYPED_ARRAY_BYTE_LENGTH_GETTER) return null;
 	try {
 		return Reflect.apply(TYPED_ARRAY_BYTE_LENGTH_GETTER, value, []) as number;

@@ -78,7 +78,7 @@ export function createLabeledAudioEditService(runtime: LabeledAudioEditRuntime):
 	};
 
 	/** Resolve the regions and tracks, refusing the edit when there are none. */
-	function resolveTargets(markerId?: string): LabeledAudioTargets {
+	function resolveTargets(markerId?: string) {
 		const project = getProject();
 		const selectedTrackIds = [
 			...(project?.selection?.trackIds || []),
@@ -98,7 +98,7 @@ export function createLabeledAudioEditService(runtime: LabeledAudioEditRuntime):
 	}
 
 	/** Capture labelled regions before removal, and publish only after successful admission. */
-	function prepareRegionsClipboard(targets: LabeledAudioTargets, spans: readonly LabeledAudioRegion[], deferred: boolean): () => void {
+	function prepareRegionsClipboard(targets: LabeledAudioTargets, spans: readonly LabeledAudioRegion[], deferred: boolean) {
 		if (spans.length === 0) throw createLocalizedError(Error, copy, 'labeledAudioRequired');
 		const descriptor = labeledClipboard.create(spans, targets.trackIds);
 		if (!descriptor) throw createLocalizedError(Error, copy, 'labeledAudioRequired');
@@ -121,7 +121,7 @@ export function createLabeledAudioEditService(runtime: LabeledAudioEditRuntime):
 		targets: LabeledAudioTargets,
 		spans: readonly LabeledAudioRegion[],
 		collapseFrame: number | undefined,
-	): void {
+	) {
 		if (spans.length === 0) throw createLocalizedError(Error, copy, 'labeledAudioRequired');
 		const ripples = action === 'labeled-cut' || action === 'labeled-delete';
 		const command = runtime.prepareDisjointRangeDeleteCommand(getProject(), {

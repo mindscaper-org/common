@@ -42,7 +42,7 @@ export function createStoredProjectOpenActions<Project extends StoredProject>(
 	let requestGeneration = 0;
 	function openWithRecovery(projectId: string | null, operation: (
 		isCurrent: () => boolean, activate: (open: () => PromiseLike<unknown> | unknown) => Promise<unknown>,
-	) => Promise<unknown>): Promise<unknown> {
+	) => Promise<unknown>) {
 		const generation = ++requestGeneration;
 		let activationQueue = runtime.state.projectQueue, activationStarted = false;
 		const previousProjectId = runtime.getProjectId?.();
@@ -52,7 +52,7 @@ export function createStoredProjectOpenActions<Project extends StoredProject>(
 			return generation === requestGeneration && activationQueue === runtime.state.projectQueue
 				&& expectedProjectId === runtime.getProjectId?.();
 		};
-		const activate = async (open: () => PromiseLike<unknown> | unknown): Promise<unknown> => {
+		const activate = async (open: () => PromiseLike<unknown> | unknown) => {
 			activationStarted = true;
 			const result = await open();
 			if (runtime.onProjectOpenFailure && (!projectId || !runtime.getProjectId || runtime.getProjectId() === projectId)

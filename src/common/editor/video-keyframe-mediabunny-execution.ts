@@ -266,7 +266,7 @@ async function writeAudio(
 	workload: VideoKeyframeEncoderWorkload,
 	audio: NonNullable<VideoMediabunnyMuxRequest['audio']>,
 	request: Pick<VideoKeyframeMediabunnyExecutionRequest, 'signal' | 'assertCurrent'>,
-): Promise<void> {
+) {
 	const data = await locateWavData(source, request);
 	const opus = audio.codec === 'opus';
 	const codecFrames = opus ? VIDEO_OPUS_PACKET_FRAMES : 1_024;
@@ -308,7 +308,7 @@ async function writeAudio(
 async function locateWavData(
 	source: VideoKeyframeAudioInputSource,
 	request: Pick<VideoKeyframeMediabunnyExecutionRequest, 'signal' | 'assertCurrent'>,
-): Promise<Readonly<{ offset: number; byteLength: number }>> {
+) {
 	const header = await readExact(source, 0, WAV_HEADER_BYTES, request);
 	if (ascii(header, 0, 4) !== 'RIFF' || ascii(header, 8, 4) !== 'WAVE') invalidWav();
 	let offset = WAV_HEADER_BYTES;
@@ -333,7 +333,7 @@ async function readExact(
 	offset: number,
 	byteLength: number,
 	request: Pick<VideoKeyframeMediabunnyExecutionRequest, 'signal' | 'assertCurrent'>,
-): Promise<Uint8Array<ArrayBuffer>> {
+) {
 	assertReady(request);
 	if (byteLength < 1 || offset < 0 || offset + byteLength > source.byteLength) invalidWav();
 	const bytes = await source.read(offset, byteLength, request.signal ? { signal: request.signal } : {});

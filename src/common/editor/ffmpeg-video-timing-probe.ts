@@ -122,12 +122,12 @@ export function parseFfmpegVideoTimingLogs(
 	});
 }
 
-function requiredTick(value: bigint | undefined, position: string): bigint {
+function requiredTick(value: bigint | undefined, position: string) {
 	if (value === undefined) throw new Error(`FFmpeg did not report a ${position} video presentation timestamp.`);
 	return value;
 }
 
-function roundedPositiveRatio(numerator: bigint, denominator: bigint): bigint {
+function roundedPositiveRatio(numerator: bigint, denominator: bigint) {
 	if (numerator <= 0n || denominator <= 0n) throw new RangeError('A positive timing ratio is required.');
 	return (numerator * 2n + denominator) / (denominator * 2n);
 }

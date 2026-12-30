@@ -234,7 +234,7 @@ function inputRequest(value: unknown): Readonly<{
 		sha256: digest(row.sha256) });
 }
 
-function transferRequest(value: unknown): Readonly<{ jobId: string; streamId: string }> {
+function transferRequest(value: unknown) {
 	const row = exactRecord(value, ['jobId', 'streamId'], 'workflow input transfer identity');
 	return Object.freeze({ jobId: opaqueId(row.jobId, 'job'), streamId: opaqueId(row.streamId, 'stream') });
 }
@@ -284,7 +284,7 @@ function workflowOutputClaim(
 		claimId: opaqueId(row.claimId, 'claim'), jobId, stageId, slotId: claimSlotId });
 }
 
-function exactRecord(value: unknown, keys: readonly string[], label: string): Record<string, unknown> {
+function exactRecord(value: unknown, keys: readonly string[], label: string) {
 	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`The ${label} must be a plain record.`);
 	}

@@ -63,7 +63,7 @@ async function decodeCloudBlock(file: Blob, hash: string, signal: AbortSignal): 
 	return { id, pcm, samples, format };
 }
 
-function sampleBytes(floatBytes: Uint8Array<ArrayBuffer>, pcm: Float32Array, format: number): Uint8Array<ArrayBuffer> {
+function sampleBytes(floatBytes: Uint8Array<ArrayBuffer>, pcm: Float32Array, format: number) {
 	if (format === AUP4_SAMPLE_FORMAT_FLOAT32) return floatBytes;
 	if (format !== AUDACITY_CLOUD_INT16 && format !== AUDACITY_CLOUD_INT24) throw new Error('Unsupported cloud PCM sample format.');
 	const bytes = new Uint8Array(pcm.length * (format === AUDACITY_CLOUD_INT16 ? 2 : 4));

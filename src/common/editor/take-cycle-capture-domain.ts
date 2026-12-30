@@ -140,7 +140,7 @@ export function planExactTakeCycleCapture(value: unknown): ExactTakeCycleCapture
 		throw new RangeError(`Cycle capture requires exactly ${passCount} caller-supplied lane IDs.`);
 	}
 	const laneIdSet = new Set<string>();
-	const laneIds = laneIdValues.map((laneIdValue): TakeLaneId => {
+	const laneIds = laneIdValues.map((laneIdValue) => {
 		const passLaneId = normalizeTakeLaneId(laneIdValue);
 		if (laneIdSet.has(passLaneId)) throw new RangeError(`Duplicate cycle lane ID ${passLaneId}.`);
 		if (String(passLaneId) === String(groupId)) {
@@ -151,7 +151,7 @@ export function planExactTakeCycleCapture(value: unknown): ExactTakeCycleCapture
 	});
 	if (laneIds[0] !== laneId) throw new RangeError('The first cycle lane ID must equal laneId.');
 	const takeIdSet = new Set<string>();
-	const takeIds = takeIdValues.map((takeIdValue): TakeId => {
+	const takeIds = takeIdValues.map((takeIdValue) => {
 		const takeId = normalizeTakeId(takeIdValue);
 		if (takeIdSet.has(takeId)) throw new RangeError(`Duplicate cycle take ID ${takeId}.`);
 		if (String(takeId) === String(groupId) || laneIdSet.has(takeId)) {
@@ -247,7 +247,7 @@ function closedRecord(value: unknown, name: string, requiredKeys: readonly strin
 	return Object.freeze(result);
 }
 
-function denseArray(value: unknown, name: string, maximumLength: number): readonly unknown[] {
+function denseArray(value: unknown, name: string, maximumLength: number) {
 	if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype) {
 		throw new TypeError(`${name} must be a standard dense data array.`);
 	}

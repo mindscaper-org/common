@@ -25,7 +25,7 @@ export function createAudacityEditingProject(options: AudioEditorProjectCurrentO
 	return project;
 }
 
-function omitNativeXml(value: Readonly<Record<string, unknown>>, names: readonly string[]): Readonly<Record<string, unknown>> {
+function omitNativeXml(value: Readonly<Record<string, unknown>>, names: readonly string[]) {
 	const opaque = value.opaqueExtensions;
 	if (!isNonArrayObject(opaque)) return value;
 	return { ...value, opaqueExtensions: Object.fromEntries(Object.entries(opaque).filter(([name]) => !names.includes(name))) };

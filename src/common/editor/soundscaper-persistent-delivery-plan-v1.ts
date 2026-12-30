@@ -100,7 +100,7 @@ function validateBatch(value: unknown): SoundscaperPersistentDeliveryBatchAuthor
 	}) as SoundscaperPersistentDeliveryBatchAuthorityV1;
 }
 
-function validateTarget(value: unknown): DeliveryBatchTarget {
+function validateTarget(value: unknown) {
 	const candidate = closedRecord(
 		value,
 		Object.hasOwn((value ?? {}), 'id') ? ['kind', 'id'] as const : ['kind'] as const,
@@ -127,7 +127,7 @@ function batchMode(value: unknown): 'mix' | 'stems' {
 	return value;
 }
 
-function canonicalRecord(value: unknown, label: string): Readonly<Record<string, unknown>> {
+function canonicalRecord(value: unknown, label: string) {
 	const canonical = canonicalValue(value, label);
 	closedRecord(canonical, Reflect.ownKeys(canonical as object) as string[], label);
 	return canonical as Readonly<Record<string, unknown>>;
@@ -145,7 +145,7 @@ function closedRecord<const Field extends string>(
 	value: unknown,
 	fields: readonly Field[],
 	label: string,
-): Readonly<Record<Field, unknown>> {
+) {
 	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`The ${label} must be a plain record.`);

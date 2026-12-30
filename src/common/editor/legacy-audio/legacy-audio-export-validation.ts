@@ -129,7 +129,7 @@ function eac3PacketLength(input: Uint8Array, rate: number, channels: number, bit
 	return length;
 }
 
-function dtsPacketLength(input: Uint8Array, channels: number): number {
+function dtsPacketLength(input: Uint8Array, channels: number) {
 	const header = dataViewOf(input);
 	const blocks = ((input[4] & 1) << 6) + (input[5] >>> 2) + 1;
 	const length = ((input[5] & 3) << 12) + (input[6] << 4) + (input[7] >>> 4) + 1;
@@ -141,7 +141,7 @@ function dtsPacketLength(input: Uint8Array, channels: number): number {
 	return length;
 }
 
-async function validateLossless(format: 'mlp' | 'truehd', byteLength: number, expected: LegacyAudioOutputExpectation, read: ReadHeader): Promise<void> {
+async function validateLossless(format: 'mlp' | 'truehd', byteLength: number, expected: LegacyAudioOutputExpectation, read: ReadHeader) {
 	const samplesPerPacket = expected.sampleRate / 1200;
 	const packetCount = Math.max(16, Math.ceil(expected.frameCount / samplesPerPacket));
 	const batchBytes = 256 * 1024;

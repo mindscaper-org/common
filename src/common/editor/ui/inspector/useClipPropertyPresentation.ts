@@ -23,7 +23,7 @@ export function useImageClipPropertiesTarget(project: unknown, clipId: string) {
 	}, [clips, sources, sequences, tracks, sampleRate, clipId]);
 }
 
-function record(value: unknown): Readonly<Record<string, unknown>> {
+function record(value: unknown) {
 	if (!isNonArrayObject(value)) throw new TypeError('Image properties require a document record.');
 	return value as Readonly<Record<string, unknown>>;
 }

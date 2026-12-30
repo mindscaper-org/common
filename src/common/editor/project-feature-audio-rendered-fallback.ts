@@ -203,7 +203,7 @@ function fallbackSource(sources: readonly unknown[], sourceId: string): RecordVa
 	return source;
 }
 
-function assertAudioGeometry(project: RecordValue, source: RecordValue): void {
+function assertAudioGeometry(project: RecordValue, source: RecordValue) {
 	const projectRate = positiveSafeInteger(dataProperty(project, 'sampleRate', 'project'), 'Project sample rate');
 	const sourceRate = positiveSafeInteger(dataProperty(source, 'sampleRate', 'rendered fallback source'), 'Rendered fallback sample rate');
 	if (sourceRate !== projectRate) throw new RangeError('Rendered fallback sample rate must match the project sample rate.');
@@ -294,7 +294,7 @@ function renderedTrack(sampleRate: number): RecordValue {
 	});
 }
 
-function projectedTracks(values: readonly unknown[], fallback: RecordValue): readonly unknown[] {
+function projectedTracks(values: readonly unknown[], fallback: RecordValue) {
 	const output: unknown[] = [];
 	let inserted = false;
 	for (let index = 0; index < values.length; index += 1) {

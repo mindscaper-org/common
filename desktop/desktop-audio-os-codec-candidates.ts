@@ -112,7 +112,7 @@ function reviewedOperation(operation: DesktopCodecOperation, target: DesktopCode
 			&& operation.sampleRate === 48_000 && operation.channelCount === 2);
 }
 
-function canonicalAudioOperation(value: unknown): DesktopCodecOperation {
+function canonicalAudioOperation(value: unknown) {
 	const record = closedRecord(value, OPERATION_FIELDS, 'desktop OS audio operation');
 	if (record.direction !== 'encode' && record.direction !== 'decode') {
 		throw new TypeError('The desktop OS audio operation direction is unsupported.');
@@ -163,7 +163,7 @@ function capabilityId(
 	].join('-');
 }
 
-function desktopTarget(value: unknown): DesktopCodecTarget {
+function desktopTarget(value: unknown) {
 	if (value === 'mac-x64') throw new TypeError('macOS x64 is explicitly unsupported.');
 	if (typeof value !== 'string' || !TARGETS.has(value)) {
 		throw new TypeError('The desktop OS audio codec target is unsupported.');
@@ -173,7 +173,7 @@ function desktopTarget(value: unknown): DesktopCodecTarget {
 
 function closedRecord(
 	value: unknown, fields: readonly string[], label: string,
-): Record<string, unknown> {
+) {
 	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`The ${label} must be a plain record.`);

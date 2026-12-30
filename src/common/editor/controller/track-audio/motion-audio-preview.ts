@@ -72,7 +72,7 @@ export function createMotionAudioPreview(options: MotionAudioPreviewOptions) {
 	function valid(session: Playback) { return !disposed && session === current && session.generation === generation && !session.cancellation.signal.aborted; }
 	function cancel() { samplePosition(); generation++; current?.cancellation.abort(); current = null; for (const item of queued) item.handle.stop(); queued.clear(); }
 	function fail(value: unknown) { const error = asError(value); cancel(); status = 'error'; errorMessage = error.message; notify(); options.onError?.(error); }
-	async function mixNext(session: Playback): Promise<MotionAudioMixBlock> {
+	async function mixNext(session: Playback) {
 		const output = session.output;
 		const sampleCount = Math.min(blockSamples, session.total - session.cursor);
 		const block = await options.mixer.mixBlock({ compositionId: session.compositionId, startSample: addRationals(session.start, session.cursor), sampleRate: output.sampleRate, sampleCount, channels }, session.cancellation.signal);
@@ -80,7 +80,7 @@ export function createMotionAudioPreview(options: MotionAudioPreviewOptions) {
 			|| block.interleaved.length !== sampleCount * channels || compareRationals(block.startSample, addRationals(session.start, session.cursor)) !== 0) throw new Error('Motion audio preview received a stale or malformed mix block.');
 		session.cursor += sampleCount; return block;
 	}
-	async function prime(session: Playback, onStart?: () => void): Promise<void> {
+	async function prime(session: Playback, onStart?: () => void) {
 		const output = session.output;
 		await raceAbortableRead(() => output.resume(), session.cancellation.signal, 'immediate'); if (!valid(session)) return;
 		const ready: MotionAudioMixBlock[] = [];

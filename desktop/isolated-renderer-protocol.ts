@@ -15,7 +15,7 @@ const ATTRIBUTES = String.raw`(?:"[^"]*"|'[^']*'|[^"'>])*`;
 /** A renderer-only mount: no filesystem capabilities, native runtime, or sibling origin. */
 export function createIsolatedRendererProtocolHandler(rendererRoot: string, scheme: string) {
 	if (!isAbsolute(rendererRoot) || !/^[a-z][a-z0-9-]*$/u.test(scheme)) throw new TypeError('An absolute isolated renderer root and valid scheme are required.');
-	return async (request: Request): Promise<Response> => {
+	return async (request: Request) => {
 		try {
 			const url = new URL(request.url);
 			if (url.protocol !== `${scheme}:` || url.host !== 'bundle'

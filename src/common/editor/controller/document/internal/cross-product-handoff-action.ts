@@ -154,7 +154,7 @@ function savedFileName(value: unknown, fallback: string) {
 		&& descriptor.value.length > 0 ? descriptor.value : fallback;
 }
 
-async function blobSha256(blob: Blob, signal: AbortSignal): Promise<string> {
+async function blobSha256(blob: Blob, signal: AbortSignal) {
 	const digest = sha256.create();
 	const reader = blob.stream().getReader();
 	let byteLength = 0;

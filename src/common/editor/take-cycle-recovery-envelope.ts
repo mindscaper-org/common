@@ -468,7 +468,7 @@ function normalizeProjectFence(value: unknown): TakeCycleProjectPublicationFence
 function normalizeTargetProjectDocument(
 	value: unknown,
 	fence: TakeCycleProjectPublicationFence,
-): string {
+) {
 	if (typeof value !== 'string') throw new TypeError('Take cycle target project document must be JSON text.');
 	const parsed = parseScapeProjectDocument(value);
 	if (serializeScapeProjectDocument(parsed) !== value) {

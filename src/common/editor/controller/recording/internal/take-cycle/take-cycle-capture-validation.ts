@@ -59,7 +59,7 @@ export function normalizeTakeCycleCaptureSourceBase(
 	return Object.freeze(source);
 }
 
-function dataRecord(value: unknown, name: string): Readonly<Record<string, unknown>> {
+function dataRecord(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be a data record.`);
 	}

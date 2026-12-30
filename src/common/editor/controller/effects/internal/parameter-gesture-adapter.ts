@@ -113,7 +113,7 @@ export function createParameterGestureAdapter<Value, Result, Authority>(
 	} = options;
 	const revokedIdentities = new Set<string>();
 
-	function begin(identityValue: string): Value {
+	function begin(identityValue: string) {
 		const identity = stableIdentity(identityValue);
 		revokedIdentities.delete(identity);
 		const current = sessions.get(identity);
@@ -240,7 +240,7 @@ export function createParameterGestureAdapter<Value, Result, Authority>(
 	function assertDetachedCurrent(
 		identity: string,
 		session: ParameterGestureSession<Value, Authority>,
-	): ParameterGestureTarget<Value> {
+	) {
 		assertProject(session.project);
 		assertAuthority(session.authority);
 		const target = resolveTarget(identity);

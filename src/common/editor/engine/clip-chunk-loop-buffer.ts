@@ -39,7 +39,7 @@ export async function materializeClipChunkLoops(plans: ClipSchedulePlan[], conte
 	}
 }
 
-function loopCache(sources: ReadonlyMap<unknown, EngineChunkSource>): CachedLoop[] {
+function loopCache(sources: ReadonlyMap<unknown, EngineChunkSource>) {
 	let cache = buffers.get(sources);
 	if (!cache) { cache = []; buffers.set(sources, cache); }
 	return cache;
@@ -55,7 +55,7 @@ function retainLoop(cache: CachedLoop[], source: EngineChunkSource, key: string,
 
 async function readLoop(context: BaseAudioContext, source: EngineChunkSource,
 	{ startFrame, endFrame, outputFrames }: NonNullable<ClipSchedulePlan['chunkLoopRange']>,
-	reversed: boolean, signal: AbortSignal | null): Promise<AudioBuffer> {
+	reversed: boolean, signal: AbortSignal | null) {
 	const inputFrames = endFrame - startFrame;
 	if (inputFrames === outputFrames) {
 		const channels = await readChunkSourceRange(source, startFrame, endFrame, signal);

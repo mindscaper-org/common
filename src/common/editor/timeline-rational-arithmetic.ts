@@ -68,7 +68,7 @@ export function createExactRationalReader(): (value: RationalInput) => BigFracti
 	};
 }
 
-function numberFraction(value: number): BigFraction {
+function numberFraction(value: number) {
 	const number = finiteNumber(value, 'rational');
 	if (Number.isSafeInteger(number)) return { numerator: BigInt(number), denominator: 1n };
 	const match = /^(-?)(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/iu.exec(number.toString());

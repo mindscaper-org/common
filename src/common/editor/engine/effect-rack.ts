@@ -417,7 +417,7 @@ function registerEffectGraphNodes(
 	inputChannels: readonly SpectrumAnalyserNode[],
 	outputChannels: readonly SpectrumAnalyserNode[],
 	options: EffectRackOptions,
-): void {
+) {
 	if (typeof options.onParametricEqError === 'function') {
 		attachEffectProcessorErrorPort(processor, options.onParametricEqError, effectProcessorErrorContext(
 			options,

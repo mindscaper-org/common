@@ -12,7 +12,7 @@ export function fcpxmlChildWindows(ancestors: FcpxmlImportWindows, parent: Fcpxm
 }
 
 /** Contained items inherit their parent's trim; anchored items inherit only containing ancestors. */
-function fcpxmlChildWindow(ancestor: FcpxmlImportWindow, parentStart: Rational, parentDuration: Rational | undefined, contained: boolean): FcpxmlImportWindow {
+function fcpxmlChildWindow(ancestor: FcpxmlImportWindow, parentStart: Rational, parentDuration: Rational | undefined, contained: boolean) {
 	if (!contained || !parentDuration) return ancestor;
 	const parentEnd = addRationals(parentStart, parentDuration);
 	return { start: compareRationals(ancestor.start, parentStart) > 0 ? ancestor.start : parentStart,

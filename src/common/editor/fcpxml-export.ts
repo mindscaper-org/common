@@ -108,7 +108,7 @@ export function createFcpxmlExport(request: FcpxmlExportRequest): FcpxmlExportRe
 	// is one asset and a relink reaches every use of it.
 	const assets = new Map<string, AssetResource>();
 	const sourceFormats = new Map<string, Readonly<{ id: string; attributes: string }>>();
-	const formatIdFor = (source: Readonly<Record<string, unknown>>): string | null => {
+	const formatIdFor = (source: Readonly<Record<string, unknown>>) => {
 		if (source.kind !== 'video') return null;
 		const attributes = sourceFormatAttributes(source);
 		if (attributes === null) return 'r1';
@@ -118,7 +118,7 @@ export function createFcpxmlExport(request: FcpxmlExportRequest): FcpxmlExportRe
 		sourceFormats.set(attributes, { id, attributes });
 		return id;
 	};
-	const assetFor = (sourceId: string): AssetResource | null => {
+	const assetFor = (sourceId: string) => {
 		const source = sourceById.get(sourceId);
 		if (!source) return null;
 		const existing = assets.get(sourceId);
@@ -420,7 +420,7 @@ function formatName(rate: SequenceRationalRate) {
 }
 
 /** Original media keeps its own frame clock and coded geometry after relink. */
-function sourceFormatAttributes(source: Readonly<Record<string, unknown>>): string | null {
+function sourceFormatAttributes(source: Readonly<Record<string, unknown>>) {
 	const rate = source.frameRate as Readonly<Record<string, unknown>> | undefined;
 	const num = Number(rate?.num);
 	const den = Number(rate?.den);

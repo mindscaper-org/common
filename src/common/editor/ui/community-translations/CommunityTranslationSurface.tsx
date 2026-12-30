@@ -94,7 +94,7 @@ export default function CommunityTranslationSurface({ port, initialLocale, copy:
 	}, [pickedObject]);
 	useEffect(() => {
 		if (!picking) return undefined;
-		const inspect = (event: MouseEvent): void => {
+		const inspect = (event: MouseEvent) => {
 			if (!(event.target instanceof Element) || panelRef.current?.contains(event.target)) return;
 			event.preventDefault();
 			event.stopImmediatePropagation();

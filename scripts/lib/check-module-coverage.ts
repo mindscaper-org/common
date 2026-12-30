@@ -30,7 +30,7 @@ export interface ModuleCoverageAnalysis {
 	readonly failures: readonly string[];
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
+function record(value: unknown, label: string) {
 	if (value === null || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${label} must be an object.`);
 	return value as Record<string, unknown>;
 }

@@ -123,7 +123,7 @@ function hasVideoKeyframes(value: unknown): boolean {
 	return true;
 }
 
-function plainObject(value: unknown, name: string): Readonly<Record<string, unknown>> {
+function plainObject(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be a plain object.`);
 	}
@@ -157,7 +157,7 @@ function safeSum(left: number, right: number) {
 }
 
 /** The three fields a placement is resolved from, whatever else the caller carries. */
-function renderCanvas(canvas: VideoRenderCanvas): VideoRenderCanvas {
+function renderCanvas(canvas: VideoRenderCanvas) {
 	const record = canvas as unknown as Readonly<Record<string, unknown>>;
 	const fit = record?.fit;
 	return Object.freeze({

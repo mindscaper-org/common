@@ -424,7 +424,7 @@ function shotStructureScore(
 	return quantize(Math.min(1, segments * 5 * sampleRate / (end - start)));
 }
 
-function reviewDuplication(value: unknown, count: number): readonly number[] {
+function reviewDuplication(value: unknown, count: number) {
 	if (value === null) return Object.freeze(Array.from({ length: count }, () => 0));
 	if (!(value instanceof ArrayBuffer) && !ArrayBuffer.isView(value)) {
 		throw new TypeError('Highlight duplication requires a strict embedding matrix body.');
@@ -452,7 +452,7 @@ function canonicalEdges(
 	video: ReviewedVideo,
 	shots: readonly number[],
 	transcript: readonly number[],
-): readonly number[] {
+) {
 	const evidence = [...shots, ...transcript];
 	const fallback = evidence.length === 0
 		? video.windows.flatMap(({ startFrame, endFrame }) => [startFrame, endFrame])
@@ -462,7 +462,7 @@ function canonicalEdges(
 	])].sort((left, right) => left - right));
 }
 
-function nearest(values: readonly number[], target: number): number {
+function nearest(values: readonly number[], target: number) {
 	let low = 0;
 	let high = values.length;
 	while (low < high) {
@@ -522,7 +522,7 @@ function boundedTranscriptExcerpt(
 	ranges: readonly Readonly<{ start: number; end: number; text: string }>[],
 	start: number,
 	end: number,
-): string {
+) {
 	const excerpt = ranges.filter((range) => overlaps(start, end, range.start, range.end))
 		.map(({ text }) => text.trim()).filter(Boolean).join(' ').trim();
 	if (excerpt === '') throw new TypeError('Transcript evidence requires admitted nonempty text.');

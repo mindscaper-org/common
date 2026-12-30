@@ -223,7 +223,7 @@ export function startFramescaperNativeServicesRuntimeV3(
 			: null;
 		const updatePreference = options.setPreference;
 		const setPreference = updatePreference
-			? async (preference: FramescaperNativeServicePreference, enabled: boolean): Promise<boolean> => {
+			? async (preference: FramescaperNativeServicePreference, enabled: boolean) => {
 				const nativeMediaWasEnabled = options.nativeMediaEnabled();
 				const result = await updatePreference(preference, enabled);
 				if (preference === 'native-media' && result === true && nativeMediaWasEnabled !== options.nativeMediaEnabled()) {

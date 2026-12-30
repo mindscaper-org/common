@@ -297,7 +297,7 @@ function normalizeBaseName(baseName: string) {
 	return normalized;
 }
 
-function optionalByteLength(value: number | null): number | null {
+function optionalByteLength(value: number | null) {
 	if (value === null) return null;
 	if (!isSafeIntegerInRange(value, 0)) {
 		throw new RangeError('Fallback archive storage estimates must be nonnegative safe integers or null.');

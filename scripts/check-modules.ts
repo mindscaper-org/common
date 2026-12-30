@@ -40,7 +40,7 @@ export function parseModuleCommandArguments(args: readonly string[], defaultRoot
 	return result;
 }
 
-function command(root: string, args: string[], environment: NodeJS.ProcessEnv = process.env) {
+function command(root: string, args: string[], environment = process.env) {
 	const result = spawnSync(process.execPath, args, { cwd: root, env: environment, stdio: 'inherit' });
 	if (result.error) throw result.error;
 	if (result.signal || result.status !== 0) throw new Error(`Module check failed (${result.signal ?? result.status}): ${args.join(' ')}`);

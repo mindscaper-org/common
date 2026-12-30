@@ -31,7 +31,7 @@ function errorCode(error: unknown) {
 		: undefined;
 }
 
-async function discardDamagedManifests(store: FileLocalModelStore): Promise<number> {
+async function discardDamagedManifests(store: FileLocalModelStore) {
 	const directory = join(store.rootPath, 'manifests');
 	let entries;
 	try {
@@ -92,7 +92,7 @@ function offeredByDigest(
 async function discardNonResumablePartials(
 	store: FileLocalModelStore,
 	offered: ReadonlyMap<string, LocalModelArtifact>,
-): Promise<Readonly<{ count: number; bytes: number }>> {
+) {
 	const directory = join(store.rootPath, 'staging');
 	let entries;
 	try {

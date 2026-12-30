@@ -53,7 +53,7 @@ function dataMethod(
 	value: unknown,
 	key: 'abort' | 'close' | 'open' | 'write',
 	name: string,
-): (...arguments_: never[]) => unknown {
+) {
 	if (!value || (typeof value !== 'object' && typeof value !== 'function')) {
 		throw new TypeError(`${name} must be an object.`);
 	}

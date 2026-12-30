@@ -297,7 +297,7 @@ export function createRecordingSessionService(runtime: RecordingSessionServiceRu
 	runtime.signal?.addEventListener('abort', cancelResume, { once: true });
 	const cancelRecordingStart = () => { cancelResume(); return cancelStart(); };
 
-	function resumeOnAudibleClock(recorder: RecordingControllerLike): Promise<boolean> {
+	function resumeOnAudibleClock(recorder: RecordingControllerLike) {
 		if (resuming?.recorder === recorder) return resuming.promise;
 		const owned = { recorder, projectId: runtime.getProjectId(), generation: state.recordingStartGeneration,
 			abort: new AbortController(), promise: Promise.resolve(false) };
@@ -330,7 +330,7 @@ export function createRecordingSessionService(runtime: RecordingSessionServiceRu
 		return owned.promise;
 	}
 
-	function toggleRecordingPause(): boolean | Promise<boolean> {
+	function toggleRecordingPause() {
 		if (!state.recorder) return false;
 		if (state.recordingKind === 'take-cycle') return false;
 		if (state.recordingPaused) {
@@ -450,7 +450,7 @@ export function createRecordingSessionService(runtime: RecordingSessionServiceRu
 		}
 	}
 
-	function finalizeRecording(): Promise<void> {
+	function finalizeRecording() {
 		cancelResume();
 		if (state.recordingFinalizePromise) return state.recordingFinalizePromise;
 		if (!state.recorder || state.recordingFinishing) return Promise.resolve();
@@ -466,7 +466,7 @@ export function createRecordingSessionService(runtime: RecordingSessionServiceRu
 		return tracked;
 	}
 
-	async function stopRecording(): Promise<unknown> {
+	async function stopRecording() {
 		cancelResume();
 		if (state.timedRecording || state.timedRecordingPreparing) return runtime.cancelTimedRecording?.();
 		if (stopPromise) return stopPromise;

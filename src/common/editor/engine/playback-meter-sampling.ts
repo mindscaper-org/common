@@ -31,7 +31,7 @@ export function samplePlaybackMeters(owner: EngineRuntimeHost): EngineMeterSnaps
 function scalarReadings(
 	analysers: ReadonlyMap<string, AnalyserNode> | undefined,
 	kind: 'track' | 'mixer-node', demand: ReadonlySet<string> | null, measured: ReadonlySet<string>,
-): Record<string, MutableEngineMeterReading> {
+) {
 	const readings: Record<string, MutableEngineMeterReading> = {};
 	for (const [id, analyser] of analysers ?? []) {
 		const key = canonicalStripRefKey({ kind, id });

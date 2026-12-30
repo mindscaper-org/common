@@ -79,7 +79,7 @@ function exactOutputClaim(
 	claims: readonly AssistanceWorkflowOutputClaimV1[],
 	stageId: string,
 	slotId: string,
-): AssistanceWorkflowOutputClaimV1 {
+) {
 	const matches = claims.filter((claim) => claim.stageId === stageId && claim.slotId === slotId);
 	if (matches.length !== 1) throw new TypeError('The Guided audio-tags claim is missing or repeated.');
 	return matches[0];

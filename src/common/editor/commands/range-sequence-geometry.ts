@@ -108,12 +108,12 @@ function rationalRate(value: unknown, name: string): RationalRate {
 	return Object.freeze({ num, den });
 }
 
-function recordArray(value: unknown, name: string): DataRecord[] {
+function recordArray(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((candidate, index) => dataRecord(candidate, `${name}[${index}]`));
 }
 
-function canonicalStringArray(value: unknown, name: string): string[] {
+function canonicalStringArray(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	const seen = new Set<string>();
 	return value.map((candidate, index) => {
@@ -124,7 +124,7 @@ function canonicalStringArray(value: unknown, name: string): string[] {
 	});
 }
 
-function dataRecord(value: unknown, name: string): DataRecord {
+function dataRecord(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}

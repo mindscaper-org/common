@@ -388,7 +388,7 @@ function selectedVideo(project: DataRecord, selectedClipId: unknown): Readonly<E
 	});
 }
 
-function replaceCurve(model: EditableModel, index: number, curve: MutableRecord): VideoKeyframeCurves {
+function replaceCurve(model: EditableModel, index: number, curve: MutableRecord) {
 	const curves = wireCurves(model.keyframes);
 	curves[index] = curve;
 	return normalizeCandidate(model, curves);
@@ -424,7 +424,7 @@ function curveIndex(model: EditableModel, target: VideoKeyframeTarget) {
 	return model.keyframes.curves.findIndex((entry) => videoKeyframeTargetKey(entry.target) === key);
 }
 
-function authoredAnchor(model: EditableModel, value: VideoKeyframeVisibleAnchor): Readonly<{ position: Rational; value: number }> {
+function authoredAnchor(model: EditableModel, value: VideoKeyframeVisibleAnchor) {
 	const anchor = readClosedDomainRecord(value, 'visible video keyframe anchor', ['position', 'value']);
 	return Object.freeze({
 		position: mapVideoKeyframeVisiblePosition(
@@ -515,7 +515,7 @@ function compositionValue(composition: VideoClipComposition, id: VideoClipCompos
 	}
 }
 
-function editableModel(value: VideoKeyframeDialogModel): EditableModel {
+function editableModel(value: VideoKeyframeDialogModel) {
 	if (!value.clipId || !value.composition || !value.keyframes || value.sequenceFrameCount <= 0) {
 		throw new TypeError('An editable V20 video keyframe model is required.');
 	}
@@ -536,7 +536,7 @@ function emptyModel(blockReason: BlockReason): Readonly<VideoKeyframeDialogModel
 	});
 }
 
-function requiredSegment(value: VideoKeyframeVisibleSegment | undefined): VideoKeyframeVisibleSegment {
+function requiredSegment(value: VideoKeyframeVisibleSegment | undefined) {
 	if (!value) throw new TypeError('An explicit video keyframe segment is required.');
 	return value;
 }
@@ -548,7 +548,7 @@ function boundedIndex(value: number, length: number, name: string) {
 	return value;
 }
 
-function safeRational(value: RationalInput, name: string): Rational {
+function safeRational(value: RationalInput, name: string) {
 	if (typeof value === 'number') return normalizeRational(value);
 	const record = readClosedDomainRecord(value, name, ['num', 'den']);
 	return normalizeRational({

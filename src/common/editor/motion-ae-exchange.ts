@@ -132,7 +132,7 @@ export function normalizeMotionAeExchange(value: unknown): MotionAeExchange {
 export function admitMotionAeCustodyInput(value: unknown): void {
 	let units = 0;
 	const active = new Set<object>();
-	function inspect(item: unknown, depth: number): void {
+	function inspect(item: unknown, depth: number) {
 		if (depth > 64) throw new RangeError('AE exchange nesting budget exceeded.');
 		units += 1;
 		if (typeof item === 'string') units += item.length;

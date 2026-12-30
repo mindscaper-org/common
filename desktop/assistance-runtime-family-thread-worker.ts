@@ -197,7 +197,7 @@ function createResidentOnnxSpawner(
 		if (error) run.reject(error); else run.resolve(value);
 	}
 
-	function retire(thread: ResidentThread, cooperative = false): Promise<void> {
+	function retire(thread: ResidentThread, cooperative = false) {
 		if (thread.timer) clearTimeout(thread.timer);
 		thread.timer = null;
 		if (resident === thread) resident = null;
@@ -337,13 +337,13 @@ function requestFrom(value: AssistanceRuntimeFamilyAdmittedJob) {
 	});
 }
 
-function validateWorkerEntry(value: unknown): string | URL {
+function validateWorkerEntry(value: unknown) {
 	if (value instanceof URL && value.protocol === 'file:') return value;
 	if (typeof value === 'string' && isAbsolute(value) && !value.includes('\0')) return value;
 	throw new TypeError('The runtime-family thread entry must be one absolute local file.');
 }
 
-function inspectWorker(value: AssistanceRuntimeFamilyThreadPort): AssistanceRuntimeFamilyThreadPort {
+function inspectWorker(value: AssistanceRuntimeFamilyThreadPort) {
 	if (!value || typeof value.on !== 'function' || typeof value.once !== 'function'
 		|| typeof value.terminate !== 'function') {
 		throw new TypeError('The runtime-family thread factory returned an invalid worker.');

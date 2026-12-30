@@ -116,7 +116,7 @@ export function createAudioEditorWebRuntimeLifecycle<
 	type Runtime = Readonly<AudioEditorWebRuntime<Controller, FileService>>;
 	const metadata = new WeakMap<object, RuntimeMetadata<Projector>>();
 
-	const requireMetadata = (runtime: Runtime): RuntimeMetadata<Projector> => {
+	const requireMetadata = (runtime: Runtime) => {
 		const attached = metadata.get(runtime);
 		if (!attached) throw new TypeError(options.exactRuntimeMessage);
 		return attached;
@@ -126,7 +126,7 @@ export function createAudioEditorWebRuntimeLifecycle<
 		presentation: Presentation,
 		fileService: FileService,
 		environment: Environment,
-	): Promise<Runtime> => {
+	) => {
 		const monoConversionConfirmation = (
 			options.createMonoConversionConfirmation ?? createMonoConversionConfirmation
 		)();
@@ -174,12 +174,12 @@ export function createAudioEditorWebRuntimeLifecycle<
 			throw error;
 		}
 	};
-	const create = async (presentation: Presentation): Promise<Runtime> => {
+	const create = async (presentation: Presentation) => {
 		const fileService = options.createFileService();
 		const environment = await options.createEnvironment(fileService);
 		return createWithEnvironment(presentation, fileService, environment);
 	};
-	const createWhenReady = async (presentation: PromiseLike<Presentation>): Promise<Runtime> => {
+	const createWhenReady = async (presentation: PromiseLike<Presentation>) => {
 		const fileService = options.createFileService();
 		const environmentPromise = Promise.resolve(options.createEnvironment(fileService));
 		let environment: Environment;

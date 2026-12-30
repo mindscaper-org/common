@@ -36,7 +36,7 @@ class AiDenoiseWorklet extends AudioWorkletProcessor {
 		this.closed = true;
 		try { this.peer?.postMessage({ type: 'close' }); } finally { this.peer?.close(); this.peer = null; }
 	}
-	private fail(error: unknown): void {
+	private fail(error: unknown) {
 		this.dispose();
 		this.port.postMessage({ type: 'error', message: error instanceof Error ? error.message : 'AI denoising failed.' });
 	}

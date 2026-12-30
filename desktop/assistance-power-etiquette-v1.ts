@@ -189,7 +189,7 @@ export function applyAssistanceBackgroundPriority(
 	}
 }
 
-function validatePort(value: unknown): AssistancePowerEtiquettePort {
+function validatePort(value: unknown) {
 	const port = value as AssistancePowerEtiquettePort;
 	if (!port || typeof port.observe !== 'function' || typeof port.subscribe !== 'function') {
 		throw new TypeError('The assistance power etiquette port is invalid.');

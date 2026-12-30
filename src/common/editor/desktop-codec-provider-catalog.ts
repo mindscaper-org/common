@@ -358,7 +358,7 @@ function matchesInteger(
 		&& value % constraint.multipleOf === 0;
 }
 
-function validateBundledInventory(value: unknown): Readonly<Partial<Record<BundledDesktopCodecComponent, string>>> {
+function validateBundledInventory(value: unknown) {
 	if (!isNonArrayObject(value)) throw new TypeError('Bundled codec inventory is invalid.');
 	const known = new Set<BundledDesktopCodecComponent>([
 		'specialized-pcm', 'libflac', 'libogg', 'libvorbis', 'libopus', 'mpg123',
@@ -387,7 +387,7 @@ function validateExternalCapabilitySets(value: unknown): Readonly<Record<Externa
 
 function validateExternalRequirements(
 	value: unknown, direction: DesktopCodecOperation['direction'],
-): readonly Readonly<{ readonly kind: ExternalSetKind; readonly name: string }>[] {
+) {
 	if (!isNonArrayObject(value)) throw new TypeError('External FFmpeg requirements are invalid.');
 	const input = value as ExternalFfmpegCapabilityRequirements;
 	const requiredKinds: readonly ExternalSetKind[] = direction === 'encode' ? ['encoders', 'muxers']
@@ -420,7 +420,7 @@ function numericConstraint(
 	return Object.freeze({ minimum: lower, maximum: upper, multipleOf });
 }
 
-function externalFfmpegVersion(value: unknown): string {
+function externalFfmpegVersion(value: unknown) {
 	const version = token(value, 'external FFmpeg version');
 	const match = /^(\d{1,2})\.(\d{1,3})\.(\d{1,4})$/u.exec(version);
 	if (!match) throw new TypeError('External FFmpeg requires a normalized released version.');
@@ -432,7 +432,7 @@ function externalFfmpegVersion(value: unknown): string {
 	return version;
 }
 
-function desktopTarget(value: unknown): DesktopCodecTarget {
+function desktopTarget(value: unknown) {
 	if (typeof value !== 'string' || !TARGETS.has(value)) throw new TypeError('The desktop codec target is unsupported.');
 	return value as DesktopCodecTarget;
 }

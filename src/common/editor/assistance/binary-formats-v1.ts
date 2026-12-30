@@ -452,7 +452,7 @@ function safeProduct(left: number, middle: number, right: number, label: string)
 	return Number(result);
 }
 
-function canonicalTick(value: unknown, label: string): bigint {
+function canonicalTick(value: unknown, label: string) {
 	if (typeof value !== 'string' || !CANONICAL_TICK.test(value)) {
 		throw new RangeError(`The ${label} presentation tick is noncanonical.`);
 	}

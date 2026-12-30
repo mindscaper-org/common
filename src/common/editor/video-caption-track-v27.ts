@@ -304,7 +304,7 @@ function collection<Item extends Readonly<object>>(
 	name: string,
 	maximum: number,
 	normalize: (value: unknown) => Item,
-): Item[] {
+) {
 	const array = readClosedDomainArray(value, name, 0, maximum);
 	const identities = new Set<string>();
 	return array.map((item) => {
@@ -318,7 +318,7 @@ function collection<Item extends Readonly<object>>(
 	});
 }
 
-function exact<const Value extends string | number>(value: unknown, expected: Value, name: string): Value {
+function exact<const Value extends string | number>(value: unknown, expected: Value, name: string) {
 	if (value !== expected) throw new RangeError(`${name} is unsupported.`);
 	return expected;
 }

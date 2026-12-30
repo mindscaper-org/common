@@ -231,7 +231,7 @@ function validateManifestTarget(value: unknown, payloadName: string): ManifestTa
 	});
 }
 
-function manifestRecord(value: unknown, label: string): Record<string, unknown> {
+function manifestRecord(value: unknown, label: string) {
 	if (!isNonArrayObject(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError(`The native addon ${label} must be a plain record.`);

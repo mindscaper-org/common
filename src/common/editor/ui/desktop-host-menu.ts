@@ -143,7 +143,7 @@ export function createDesktopNativeTierControlsStore(
 	const publish = (
 		next: DesktopNativeTierControls,
 		generation: number,
-	): DesktopNativeTierControls | null => {
+	) => {
 		if (generation < publishedGeneration) return snapshot;
 		publishedGeneration = generation;
 		probedAt = clock();
@@ -153,7 +153,7 @@ export function createDesktopNativeTierControlsStore(
 		}
 		return snapshot;
 	};
-	const refresh = async (): Promise<DesktopNativeTierControls | null> => {
+	const refresh = async () => {
 		const generation = ++requestedGeneration;
 		// A read requested after a mutation must observe that mutation's committed state.
 		if (pendingMutations > 0) {

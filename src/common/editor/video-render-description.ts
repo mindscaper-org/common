@@ -179,7 +179,7 @@ export function resolveVideoRenderDescription(
 	});
 }
 
-function requestRecord(value: VideoRenderDescriptionRequest): VideoRenderDescriptionRequest {
+function requestRecord(value: VideoRenderDescriptionRequest) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError('A video render description request must be an object.');
 	}

@@ -36,7 +36,7 @@ export function withSourceStageOperation<Result>(sourceToken: string, operation:
 	return withStorageOperation(`scape:source-stage:${sourceToken}`, operation);
 }
 
-async function withStorageOperation<Result>(key: string, operation: () => Promise<Result>): Promise<Result> {
+async function withStorageOperation<Result>(key: string, operation: () => Promise<Result>) {
 	const locks = globalThis.origin === 'null' ? undefined : globalThis.navigator?.locks;
 	if (locks) return locks.request(key, operation);
 	const previous = localOperations.get(key) ?? Promise.resolve();
@@ -162,12 +162,12 @@ export class MediaAssetStagingLease {
 		this.#completeMemory(retireReceipt);
 	}
 
-	async #completeStore(store: IDBObjectStore, retireReceipt: boolean): Promise<void> {
+	async #completeStore(store: IDBObjectStore, retireReceipt: boolean) {
 		if (retireReceipt) await request(store.put(sourceStageRevocation(this.#record.sourceId)));
 		await request(store.delete(this.#record.key));
 	}
 
-	#completeMemory(retireReceipt: boolean): void {
+	#completeMemory(retireReceipt: boolean) {
 		const records = this.#port.memory.mediaAssetStaging;
 		if (retireReceipt) {
 			const revocation = sourceStageRevocation(this.#record.sourceId);
@@ -280,7 +280,7 @@ async function acquireStoreLease(
 	identity: MediaAssetStagingIdentity,
 	leaseId: string,
 	now: number,
-): Promise<MediaAssetStagingLeaseRecord> {
+) {
 	if (await request(store.get(sourceStageRevocationKey(sourceId))) !== undefined) {
 		throw new MediaAssetStagingLeaseError();
 	}
@@ -306,7 +306,7 @@ function acquireMemoryLease(
 	identity: MediaAssetStagingIdentity,
 	leaseId: string,
 	now: number,
-): MediaAssetStagingLeaseRecord {
+) {
 	const records = port.memory.mediaAssetStaging;
 	if (records.has(sourceStageRevocationKey(sourceId))) throw new MediaAssetStagingLeaseError();
 	if (identity.path) assertPathCapacityInMemory(records);
@@ -435,7 +435,7 @@ function identitiesFrom(values: Iterable<unknown>): ActiveMediaAssetStaging {
 	return { mediaChunkTokens, paths };
 }
 
-function stagingState(value: unknown): MediaAssetStagingStateRecord | null {
+function stagingState(value: unknown) {
 	if (!value || typeof value !== 'object') return null;
 	const record = value as Partial<MediaAssetStagingStateRecord>;
 	return record.key === MEDIA_ASSET_STAGING_STATE_KEY

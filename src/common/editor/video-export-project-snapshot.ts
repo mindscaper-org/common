@@ -31,7 +31,7 @@ export function cloneFrozenVideoExportProject<Value extends object>(
 	return freezeProjectSnapshot(snapshot, role) as Value;
 }
 
-function assertSnapshotPayloadBound(value: object, role: VideoExportSnapshotRole): void {
+function assertSnapshotPayloadBound(value: object, role: VideoExportSnapshotRole) {
 	const stack: unknown[] = [value];
 	const seen = new WeakSet<object>();
 	let textCodeUnits = 0;

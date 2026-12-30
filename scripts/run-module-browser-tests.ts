@@ -14,7 +14,7 @@ interface BrowserCollection {
 	readonly files: readonly string[];
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
+function record(value: unknown, label: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(`Playwright collection ${label} is invalid.`);
 	return value as Record<string, unknown>;
 }

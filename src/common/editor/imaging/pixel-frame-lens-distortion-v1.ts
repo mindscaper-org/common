@@ -65,7 +65,7 @@ export async function withLensDistortionPixelFrameV1<Result>(value: unknown,
 }
 
 function sample(source: Uint8Array<ArrayBuffer>, target: Uint8Array<ArrayBuffer>, offset: number,
-	width: number, height: number, x: number, y: number): void {
+	width: number, height: number, x: number, y: number) {
 	const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
 	let red = 0, green = 0, blue = 0, alpha = 0;
 	for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {

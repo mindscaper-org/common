@@ -154,7 +154,7 @@ async function rebaseFiniteVideoClock(
 	return new Blob(parts, { type: source.type });
 }
 
-async function onlyVideoTrack(reader: VideoTimingDemuxReader, tracks: Element): Promise<boolean> {
+async function onlyVideoTrack(reader: VideoTimingDemuxReader, tracks: Element) {
 	const entries = await sizedClockElements(reader, tracks);
 	if (entries?.length !== 1 || entries[0].id !== 0xae) return false;
 	const fields = await sizedClockElements(reader, entries[0]);
@@ -175,12 +175,12 @@ async function sizedClockElements(reader: VideoTimingDemuxReader, parent: Elemen
 	return fields;
 }
 
-function uniqueField(fields: readonly Element[] | null, id: number): Element | null {
+function uniqueField(fields: readonly Element[] | null, id: number) {
 	const matches = fields?.filter(field => field.id === id);
 	return matches?.length === 1 ? matches[0] : null;
 }
 
-async function clockInteger(reader: VideoTimingDemuxReader, field: Element): Promise<bigint | null> {
+async function clockInteger(reader: VideoTimingDemuxReader, field: Element) {
 	const width = field.end - field.body;
 	return width >= 1 && width <= 8
 		? bigEndianUnsigned(await reader.read(field.body, width), 0, width) : null;
@@ -341,7 +341,7 @@ function integer(bytes: Uint8Array, offset: number, keepMarker: boolean): Intege
 	return { value: keepMarker ? value : value & (1n << BigInt(width * 7)) - 1n, width };
 }
 
-function encodeSize(value: number, minimumWidth: number): Uint8Array<ArrayBuffer> {
+function encodeSize(value: number, minimumWidth: number) {
 	let width = minimumWidth;
 	while (width <= 8 && BigInt(value) >= (1n << BigInt(width * 7)) - 1n) width++;
 	if (width > 8) throw new RangeError('The WebM decoder duration exceeds its header size.');

@@ -43,7 +43,7 @@ export function captureSoundscaperNativeProjectOperation(
 		if (current !== project || projectIdentity(current) !== projectId) throw projectChangedError();
 	};
 	const isCurrent = () => isCurrentAssertion(assertCurrent);
-	const commit = <Value>(mutation: () => Value): Value => {
+	const commit = <Value>(mutation: () => Value) => {
 		assertCurrent();
 		const value = mutation();
 		assertGenerationCurrent();
@@ -90,7 +90,7 @@ export function assertRestoredNativePluginIdentity(
 	}
 }
 
-function projectIdentity(project: unknown): string | null {
+function projectIdentity(project: unknown) {
 	if (project === null) return null;
 	if (!isNonArrayObject(project)
 		|| typeof (project as { readonly id?: unknown }).id !== 'string'

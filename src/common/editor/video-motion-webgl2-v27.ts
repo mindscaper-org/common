@@ -279,7 +279,7 @@ function transformMatrices(neighbors: readonly VideoTemporalNeighborV1[]): Float
 	return result;
 }
 
-function createProgram(gl: WebGL2RenderingContext): WebGLProgram {
+function createProgram(gl: WebGL2RenderingContext) {
 	const vertex = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER);
 	const fragment = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
 	const program = gl.createProgram();
@@ -301,7 +301,7 @@ function createProgram(gl: WebGL2RenderingContext): WebGLProgram {
 	}
 }
 
-function compileShader(gl: WebGL2RenderingContext, kind: number, source: string): WebGLShader {
+function compileShader(gl: WebGL2RenderingContext, kind: number, source: string) {
 	const shader = gl.createShader(kind);
 	if (!shader) throw new Error('WebGL2 could not allocate a temporal-denoise shader.');
 	gl.shaderSource(shader, source);
@@ -314,13 +314,13 @@ function compileShader(gl: WebGL2RenderingContext, kind: number, source: string)
 	return shader;
 }
 
-function uniform(gl: WebGL2RenderingContext, program: WebGLProgram, name: string): WebGLUniformLocation {
+function uniform(gl: WebGL2RenderingContext, program: WebGLProgram, name: string) {
 	const result = gl.getUniformLocation(program, name);
 	if (!result) throw new Error(`WebGL2 temporal-denoise uniform ${name} is unavailable.`);
 	return result;
 }
 
-function webGl2Context(value: unknown): WebGL2RenderingContext {
+function webGl2Context(value: unknown) {
 	if (!value || typeof value !== 'object'
 		|| typeof (value as Partial<WebGL2RenderingContext>).texImage3D !== 'function'
 		|| typeof (value as Partial<WebGL2RenderingContext>).drawArrays !== 'function') {
@@ -345,17 +345,17 @@ function unavailable(
 	return Object.freeze({ accelerator: null, fallbackReason });
 }
 
-function requiredTexture(value: WebGLTexture | null, name: string): WebGLTexture {
+function requiredTexture(value: WebGLTexture | null, name: string) {
 	if (!value) throw new Error(`${name} could not be allocated.`);
 	return value;
 }
 
-function requiredFramebuffer(value: WebGLFramebuffer | null): WebGLFramebuffer {
+function requiredFramebuffer(value: WebGLFramebuffer | null) {
 	if (!value) throw new Error('The WebGL2 temporal-denoise framebuffer could not be allocated.');
 	return value;
 }
 
-function requiredVertexArray(value: WebGLVertexArrayObject | null): WebGLVertexArrayObject {
+function requiredVertexArray(value: WebGLVertexArrayObject | null) {
 	if (!value) throw new Error('The WebGL2 temporal-denoise vertex array could not be allocated.');
 	return value;
 }

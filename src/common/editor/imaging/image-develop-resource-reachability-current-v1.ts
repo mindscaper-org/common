@@ -67,7 +67,7 @@ export function createImageDevelopResourceReachabilityCurrentV1(): Readonly<Imag
 	states.set(collector, state); return collector;
 
 	function open() { if (state.sealed !== null) throw new Error('The Current resource collector is sealed.'); }
-	function mergeMaps(luts: ReadonlyMap<string, Readonly<VideoCubeLutReferenceV1>>, brushes: ReadonlyMap<string, Readonly<BrushMaskResourceReferenceV1>>): void {
+	function mergeMaps(luts: ReadonlyMap<string, Readonly<VideoCubeLutReferenceV1>>, brushes: ReadonlyMap<string, Readonly<BrushMaskResourceReferenceV1>>) {
 		const incomingLuts = new Map<string, Readonly<VideoCubeLutReferenceV1>>(), incomingBrushes = new Map<string, Readonly<BrushMaskResourceReferenceV1>>();
 		let charge = 0;
 		for (const reference of luts.values()) {

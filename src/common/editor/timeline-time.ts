@@ -323,7 +323,7 @@ export function validatedHoldTempoEvents(
 		visit?.(beat, bpm, sample);
 	}
 }
-function normalizeBreakpoint(point: Breakpoint, index: number): Readonly<{ outer: BigFraction; source: BigFraction; mode: BreakpointMode }> {
+function normalizeBreakpoint(point: Breakpoint, index: number) {
 	if (!point || typeof point !== 'object' || !['forward', 'freeze', 'reverse'].includes(point.mode)) {
 		throw new TypeError(`breakpoint[${index}] is invalid.`);
 	}
@@ -345,7 +345,7 @@ function evaluateIntegerRatio(
 	denominatorFactors: readonly number[],
 	policy: TimeRoundingPolicy,
 	direction?: TimeRoundingDirection,
-): number {
+) {
 	const numerators = numeratorFactors.map((factor, index) => safeInteger(factor, `numeratorFactors[${index}]`));
 	const denominators = denominatorFactors.map((factor, index) => positiveSafeInteger(factor, `denominatorFactors[${index}]`));
 	let sign = 1;
@@ -376,7 +376,7 @@ function roundNumberRatio(
 	numerator: number,
 	denominator: number,
 	policy: 'point' | 'floor' | 'ceil',
-): number {
+) {
 	if (denominator < 0) return roundNumberRatio(-numerator, -denominator, policy);
 	const quotient = Math.trunc(numerator / denominator);
 	const remainder = numerator - quotient * denominator;
@@ -390,7 +390,7 @@ function roundBigIntRatio(
 	numerator: bigint,
 	denominator: bigint,
 	policy: 'point' | 'floor' | 'ceil',
-): bigint {
+) {
 	if (denominator === 0n) throw new RangeError('denominator cannot be zero.');
 	if (denominator < 0n) return roundBigIntRatio(-numerator, -denominator, policy);
 	const quotient = numerator / denominator;
@@ -411,7 +411,7 @@ function fractionToInteger(
 	return roundRational(fraction.numerator, fraction.denominator, policy, direction);
 }
 
-function safeProduct(factors: readonly number[]): number | null {
+function safeProduct(factors: readonly number[]) {
 	let product = 1;
 	for (const factor of factors) {
 		if (factor && product > Number.MAX_SAFE_INTEGER / factor) return null;

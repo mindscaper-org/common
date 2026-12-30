@@ -151,7 +151,7 @@ function enteredDateTimeAfter(value: string, boundary: number) {
 		&& dateTimeMs(formatDateTimeLocalInput(repeated)) === first ? repeated : first;
 }
 
-function dateTimeMs(value: unknown, retainedTimeMs?: unknown): number {
+function dateTimeMs(value: unknown, retainedTimeMs?: unknown) {
 	if (typeof value === 'number') return Number.isFinite(value) ? value : Number.NaN;
 	if (value instanceof Date) return value.getTime();
 	if (!isNonEmptyString(value)) return Number.NaN;
@@ -176,7 +176,7 @@ export function timedRecordingLocalDateTimeValid(value: string): boolean {
 	return Number.isFinite(dateTimeMs(value));
 }
 
-function positiveDuration(value: unknown): number | null {
+function positiveDuration(value: unknown) {
 	const milliseconds = Math.round(Number(value) * 1_000);
 	return Number.isSafeInteger(milliseconds) && milliseconds > 0 ? milliseconds / 1_000 : null;
 }

@@ -105,7 +105,7 @@ export async function generateSpectrogramPcmTiles(
 	const fragmentedLoop = loop && (clip.sourceDurationFrames ?? clip.durationFrames) > sourceLimit;
 	let unwarpedGeometry: Parameters<typeof projectUnwarpedClipSourceRange>[0] | null = null;
 	let warpedGeometry: AudioWarpRuntimeClip | null = null;
-	const sourceSpan = (startFrame: number, endFrame: number): number => {
+	const sourceSpan = (startFrame: number, endFrame: number) => {
 		if (fragmentedLoop && loop) return Math.max(endFrame - startFrame,
 			Math.ceil((endFrame - startFrame) * (clip.sourceDurationFrames ?? clip.durationFrames) / loop.periodFrames) + 2);
 		const range = clip.warpMap == null
@@ -223,7 +223,7 @@ function analyzePffft(
 	view: SpectrogramSampleView,
 	width: number,
 	options: SpectrogramPcmTileAnalysisOptions,
-): readonly (readonly number[])[] | null {
+) {
 	const result: unknown = pffftSpectrogramBandEnergies(view, width, options);
 	return result === null ? null : result as readonly (readonly number[])[];
 }

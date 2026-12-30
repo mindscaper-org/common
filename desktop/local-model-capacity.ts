@@ -115,7 +115,7 @@ export class LocalModelCapacity {
 		});
 	}
 
-	#consume(state: ActiveReservation, byteLengthValue: number): number {
+	#consume(state: ActiveReservation, byteLengthValue: number) {
 		const byteLength = assertByteLength(byteLengthValue);
 		if (state.released) throw new Error('A released local-model reservation cannot be consumed.');
 		if (byteLength > state.remainingBytes) {
@@ -138,7 +138,7 @@ export class LocalModelCapacity {
 		return true;
 	}
 
-	#setReserved(rootPath: string, value: number): void {
+	#setReserved(rootPath: string, value: number) {
 		if (value > 0) this.#reservedByRoot.set(rootPath, value);
 		else this.#reservedByRoot.delete(rootPath);
 	}

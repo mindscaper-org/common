@@ -187,7 +187,7 @@ function normalizeOutputDeviceId(deviceId: unknown) {
 	return deviceId;
 }
 
-function outputDeviceError(name: string, message: string): Error | DOMException {
+function outputDeviceError(name: string, message: string) {
 	if (typeof globalThis.DOMException === 'function') return new DOMException(message, name);
 	const error = new Error(message);
 	error.name = name;
@@ -198,7 +198,7 @@ async function reconcilePhysicalOutputDevice(
 	engine: EngineRuntimeHost,
 	context: EngineAudioContext,
 	knownPhysicalDeviceId: string | null,
-): Promise<void> {
+) {
 	if (typeof context.setSinkId !== 'function') return;
 	const setSinkId = context.setSinkId.bind(context);
 	while (!engine.disposed && context === engine.context) {
@@ -226,7 +226,7 @@ async function initializePreferredOutputDevice(
 	engine: EngineRuntimeHost,
 	context: EngineAudioContext,
 	deviceId: string,
-): Promise<void> {
+) {
 	const lifecycleGeneration = engine.lifecycleGeneration;
 	const outputDeviceGeneration = engine.outputDeviceGeneration;
 	try {
@@ -253,7 +253,7 @@ async function initializePreferredOutputDevice(
 	}
 }
 
-function getOfflineAudioContextConstructor(): EngineOfflineContextFactory | null {
+function getOfflineAudioContextConstructor() {
 	const browser = globalThis as EngineAudioGlobal;
 	return browser.OfflineAudioContext || browser.webkitOfflineAudioContext
 		|| browser.window?.OfflineAudioContext || browser.window?.webkitOfflineAudioContext || null;

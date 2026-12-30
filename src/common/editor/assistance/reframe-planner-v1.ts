@@ -246,7 +246,7 @@ function normalizeSaliency(value: unknown, sampleIndex: number): AssistanceRefra
 	});
 }
 
-function subjectFocus(subjects: readonly AssistanceReframeSubjectV1[]): Readonly<{ x: number; y: number }> {
+function subjectFocus(subjects: readonly AssistanceReframeSubjectV1[]) {
 	let totalWeight = 0;
 	let x = 0;
 	let y = 0;

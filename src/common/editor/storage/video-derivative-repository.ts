@@ -428,7 +428,7 @@ export class VideoDerivativeRepository {
 		));
 	}
 
-	async #originalRecord(database: IDBDatabase | null, sourceId: string): Promise<StorageRecord | null> {
+	async #originalRecord(database: IDBDatabase | null, sourceId: string) {
 		const value = database
 			? await transact(database, 'mediaAssets', 'readonly', (stores) => request(cacheStore(stores, 'mediaAssets').get(sourceId)))
 			: this.#port.memory.mediaAssets.get(sourceId);

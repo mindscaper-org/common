@@ -96,7 +96,7 @@ export function isClipboardMediaTrack(track: ClipboardEditTrack): track is Clipb
 function findMediaTrack(
 	project: ClipboardEditProject,
 	trackId: string | null | undefined,
-): ClipboardEditMediaTrack | null {
+) {
 	const track = project.tracks.find((candidate) => candidate.id === trackId);
 	return track && isClipboardMediaTrack(track) ? track : null;
 }

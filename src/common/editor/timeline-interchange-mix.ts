@@ -136,7 +136,7 @@ export function timelineInterchangeMix(document: TimelineInterchangeDocument, tr
 
 /** Admit a strip's destinations together and retain its existing assignment if any fails. */
 function replaceOutputAssignments(edges: readonly MixerEdgeV21[], replacements: ReadonlyMap<number, OutputReplacement>,
-	createId: (prefix: string) => string, issues: DeliveryReportItem[]): readonly MixerEdgeV21[] {
+	createId: (prefix: string) => string, issues: DeliveryReportItem[]) {
 	if (!replacements.size) return edges;
 	const predecessors = new Map<string, Map<string, number>>();
 	for (const edge of edges) addEdge(edge, 1);

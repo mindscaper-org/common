@@ -422,13 +422,13 @@ export class OpfsSyncWorkerClient implements OpfsSyncStoragePort {
 		return { normal, terminal };
 	}
 
-	#settleWriterRequest(id: string, outcome: WorkerOutcome): void {
+	#settleWriterRequest(id: string, outcome: WorkerOutcome) {
 		const settle = this.#ownedWriterRequests.get(id);
 		this.#ownedWriterRequests.delete(id);
 		settle?.(outcome);
 	}
 
-	#retireWriterRequests(error: unknown): void {
+	#retireWriterRequests(error: unknown) {
 		for (const id of this.#ownedWriterRequests.keys()) this.#settleWriterRequest(id, { ok: false, error, nativeTerminal: false });
 	}
 
@@ -500,7 +500,7 @@ function exactBytes(value: unknown): Uint8Array {
 	throw new Error('OPFS worker returned invalid bytes.');
 }
 
-function copiedBuffer(bytes: Uint8Array): ArrayBuffer {
+function copiedBuffer(bytes: Uint8Array) {
 	if (!(bytes instanceof Uint8Array)) throw new TypeError('OPFS worker writes require Uint8Array bytes.');
 	return copyUint8ArrayToArrayBuffer(bytes);
 }
@@ -509,7 +509,7 @@ function closedWriterError() {
 	return new Error('The OPFS synchronous writer is closed.');
 }
 
-function abortError(signal?: AbortSignal): Error {
+function abortError(signal?: AbortSignal) {
 	if (signal?.reason instanceof Error) return signal.reason;
 	const error = new Error('OPFS worker request was cancelled.');
 	error.name = 'AbortError';

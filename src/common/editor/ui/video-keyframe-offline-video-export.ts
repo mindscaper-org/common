@@ -390,7 +390,7 @@ function normalizeRequest(value: unknown, rawFrames = false): NormalizedRequest 
 	});
 }
 
-function snapshotProject(value: unknown): Readonly<Record<string, unknown>> {
+function snapshotProject(value: unknown) {
 	const project = record(value, 'offline video export project');
 	return inheritTrackFolderMediaStateProjectionV12(
 		project,
@@ -459,7 +459,7 @@ function snapshotWebCodecs(value: unknown): VideoKeyframeOfflineWebCodecsDecisio
 	return Object.freeze({ codec, bitrate, ...(rgbaColorSpace !== undefined && { rgbaColorSpace }), ...(!!decision.hardwareAcceleration && { hardwareAcceleration: decision.hardwareAcceleration }) });
 }
 
-function snapshotEditorFfmpeg(value: unknown): VideoKeyframeVideoEditorFfmpeg {
+function snapshotEditorFfmpeg(value: unknown) {
 	const operation = ownFunction(value, 'runVideoKeyframeEncoderOperation', 'offline video export FFmpeg owner');
 	return Object.freeze({
 		runVideoKeyframeEncoderOperation(...arguments_: unknown[]) {
@@ -498,7 +498,7 @@ function normalizeDependencies(value: unknown): VideoKeyframeOfflineVideoExportD
 	});
 }
 
-function ownFunction(value: unknown, key: string, name: string): (...arguments_: never[]) => unknown {
+function ownFunction(value: unknown, key: string, name: string) {
 	if (!value || (typeof value !== 'object' && typeof value !== 'function')) {
 		throw new TypeError(`${name} must be an object.`);
 	}
@@ -514,7 +514,7 @@ function assertReady(request: Pick<NormalizedRequest, 'signal' | 'assertCurrent'
 	request.assertCurrent();
 }
 
-function closedRecord(value: unknown, name: string, allowed: readonly string[]): Readonly<Record<string, unknown>> {
+function closedRecord(value: unknown, name: string, allowed: readonly string[]) {
 	const source = record(value, name);
 	const keys = Reflect.ownKeys(source);
 	if (keys.some((key) => typeof key !== 'string' || !allowed.includes(key))) {

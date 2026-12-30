@@ -3,7 +3,6 @@
 import { EditorDisposedError, type EditorProjectToken } from '../shared/lifecycle.ts';
 
 import type { DeliveryReport } from '../../delivery-report.ts';
-import type { SoundscaperDeliveryProjectIdentityV1 } from '../../soundscaper-delivery-contract-v1.ts';
 import {
 	createSoundscaperPersistentDeliveryUiService,
 	type SoundscaperPersistentDeliveryRendererBridge,
@@ -113,7 +112,7 @@ export function createSoundscaperPersistentDeliveryControllerComposition(
 	const wakeWorker = () => {
 		if (!disposed && cancellations === 0) background(worker.wake());
 	};
-	const transitionProjectAuthority = async (): Promise<void> => {
+	const transitionProjectAuthority = async () => {
 		if (disposed) return;
 		await managedBridge.currentProjectIdentity({ projectId: null });
 		await worker.projectChanged();
@@ -143,7 +142,7 @@ export function createSoundscaperPersistentDeliveryControllerComposition(
 		return synchronizeOpenProject();
 	}
 
-	async function synchronizeOpenProject(): Promise<SoundscaperDeliveryProjectIdentityV1 | null> {
+	async function synchronizeOpenProject() {
 		const project = runtime.getProject();
 		if (!project || runtime.getSaveState() !== 'saved' || typeof project.id !== 'string'
 			|| !project.id || !Number.isSafeInteger(project.revision) || Number(project.revision) < 0
@@ -154,7 +153,7 @@ export function createSoundscaperPersistentDeliveryControllerComposition(
 		return managedBridge.currentProjectIdentity({ projectId: project.id });
 	}
 
-	async function prepareProjectForQueue(assertRequestCurrent: () => void): Promise<boolean> {
+	async function prepareProjectForQueue(assertRequestCurrent: () => void) {
 		const fileCurrent = await runtime.hasCurrentScapeFile?.();
 		assertRequestCurrent();
 		if (runtime.saveProjectFile && (fileCurrent === false || runtime.getSaveState() !== 'saved')) {

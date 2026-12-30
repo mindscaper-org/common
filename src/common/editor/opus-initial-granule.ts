@@ -62,7 +62,7 @@ export async function inspectOpusInitialGranule(file: Blob, serial: number, sign
 /** RFC 6716 section 3: TOC configuration determines samples per frame and
  * framing code determines the packet's frame count (at most 120 ms total).
  */
-function opusPacketSamples(header: Uint8Array, length: number): number {
+function opusPacketSamples(header: Uint8Array, length: number) {
 	if (!length) throw new RangeError('The initial Opus packet is empty.');
 	const toc = header[0];
 	const config = toc >>> 3;

@@ -242,7 +242,7 @@ function modelBinding(
 	workflow: AssistanceWorkflowV1,
 	stageId: string,
 	slotId: string,
-): AssistanceWorkflowModelBindingV1 {
+) {
 	const matches = workflow.models.filter((model) => model.stageId === stageId && model.slotId === slotId);
 	if (matches.length !== 1) throw new TypeError('Guided publication lost its exact model binding.');
 	return matches[0];

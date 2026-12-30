@@ -41,7 +41,7 @@ export async function generateAudioEditorSignalStream(
 	worker.addEventListener('messageerror', onError);
 	client.signal?.addEventListener('abort', onAbort, { once: true });
 	if (client.signal?.aborted) onAbort();
-	function close(reason: unknown = new DOMException('Generator stream closed.', 'AbortError')): void {
+	function close(reason: unknown = new DOMException('Generator stream closed.', 'AbortError')) {
 		if (closed) return;
 		closed = true;
 		const current = pending; pending = null; current?.reject(reason);

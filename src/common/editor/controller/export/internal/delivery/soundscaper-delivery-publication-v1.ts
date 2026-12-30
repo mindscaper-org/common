@@ -198,7 +198,7 @@ function ownedStagingChunk(value: unknown, maximumChunkBytes: number) {
 	});
 }
 
-function exactRecord(value: unknown, fields: readonly string[], label: string): Record<string, unknown> {
+function exactRecord(value: unknown, fields: readonly string[], label: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`A ${label} is required.`);
 	const row = value as Record<string, unknown>;
 	const prototype = Object.getPrototypeOf(row) as unknown;
@@ -218,7 +218,7 @@ function ownValue(row: Record<string, unknown>, field: string, label: string): u
 	return descriptor.value;
 }
 
-function assertWriter(value: unknown): MediaByteWriterPort {
+function assertWriter(value: unknown) {
 	if (!value || typeof value !== 'object') throw new TypeError('A delivery destination writer is required.');
 	const writer = value as MediaByteWriterPort;
 	if (!Number.isSafeInteger(writer.maximumChunkBytes) || writer.maximumChunkBytes < 1

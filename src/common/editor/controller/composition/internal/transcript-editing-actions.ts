@@ -82,7 +82,7 @@ export function createTranscriptEditingActions(dependencies: TranscriptEditingDe
 			clipIds: [], frequencyRange: null }] }));
 	}
 
-	async function splitBySpeaker(projectId: string, revision: number, trackId: string, clipId?: string): Promise<number> {
+	async function splitBySpeaker(projectId: string, revision: number, trackId: string, clipId?: string) {
 		const project = current(projectId, revision);
 		assertSpeakerSplitAvailable();
 		const track = project.tracks.find(track => track.id === trackId);

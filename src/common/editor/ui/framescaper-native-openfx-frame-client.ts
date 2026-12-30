@@ -218,7 +218,7 @@ async function sendInput(
 	binding: Readonly<Record<string, unknown>>,
 	bytes: Uint8Array,
 	signal: AbortSignal,
-): Promise<void> {
+) {
 	let sequence = 0;
 	for (let offset = 0; offset < bytes.byteLength; offset += MAXIMUM_CHUNK_BYTES) {
 		// Electron clones this chunk across the renderer/main port.
@@ -246,7 +246,7 @@ async function receiveOutput(
 	port: FramescaperOpenFxRendererMessagePort,
 	bindingValue: unknown,
 	signal: AbortSignal,
-): Promise<Uint8Array<ArrayBuffer>> {
+) {
 	const binding = bindingRecord(bindingValue);
 	const bytes = new Uint8Array(binding.byteLength);
 	let sequence = 0;
@@ -393,7 +393,7 @@ function offeredPort(
 	});
 }
 
-function message(port: FramescaperOpenFxRendererMessagePort, signal: AbortSignal): Promise<unknown> {
+function message(port: FramescaperOpenFxRendererMessagePort, signal: AbortSignal) {
 	signal.throwIfAborted();
 	return new Promise((resolve, reject) => {
 		const finish = (error: unknown, value?: unknown) => {
@@ -430,12 +430,12 @@ function randomOpaqueId() {
 	return [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
-function record(value: unknown, name: string): Record<string, unknown> {
+function record(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be a record.`);
 	return value as Record<string, unknown>;
 }
 
-function closed(value: unknown, fields: readonly string[], name: string, prefix = false): Record<string, unknown> {
+function closed(value: unknown, fields: readonly string[], name: string, prefix = false) {
 	const row = record(value, name);
 	const keys = Reflect.ownKeys(row);
 	if (fields.some((field) => !Object.hasOwn(row, field))
@@ -452,7 +452,7 @@ function closed(value: unknown, fields: readonly string[], name: string, prefix 
 	return row;
 }
 
-async function digest(value: Uint8Array<ArrayBuffer>): Promise<string> {
+async function digest(value: Uint8Array<ArrayBuffer>) {
 	const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', value));
 	return [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 }

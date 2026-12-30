@@ -48,7 +48,7 @@ export function admitAudioEditorProjectV17TakeGroups(project: unknown): readonly
 
 function validateFoundation(
 	project: unknown, options: AudioEditorProjectV17ValidationOptions, resourceV2: boolean,
-): readonly TakeCompDocumentGroup[] {
+) {
 	const candidate = validateV17ProjectBody(project, options, resourceV2);
 	return admitCanonicalTakeCompDocumentGroupsV17(dataValue(candidate, 'takeGroups', 'project'), candidate);
 }

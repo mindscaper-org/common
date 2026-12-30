@@ -150,7 +150,7 @@ export function createPreparedProjectSources<Buffer, Provider>(
 async function disposePreparedProviders<Provider>(
 	prepared: ReadonlyMap<string, PreparedProjectSourceEntry<unknown, Provider>>,
 	registry: SourceChunkProviderMap<Provider>,
-): Promise<void> {
+) {
 	const providers = new Set<Provider & object>();
 	for (const entry of prepared.values()) {
 		if (entry.kind === 'provider' && entry.value !== null && typeof entry.value === 'object') providers.add(entry.value);

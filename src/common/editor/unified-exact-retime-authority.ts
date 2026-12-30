@@ -345,12 +345,12 @@ function normalize(numerator: bigint, denominator: bigint) {
 	return { numerator: numerator / divisor, denominator: denominator / divisor };
 }
 
-function floor(value: ExactVideoRetimeRational): bigint {
+function floor(value: ExactVideoRetimeRational) {
 	const quotient = value.numerator / value.denominator;
 	return value.numerator % value.denominator < 0n ? quotient - 1n : quotient;
 }
 
-function ceiling(value: ExactVideoRetimeRational): bigint {
+function ceiling(value: ExactVideoRetimeRational) {
 	const quotient = value.numerator / value.denominator;
 	return value.numerator % value.denominator > 0n ? quotient + 1n : quotient;
 }
@@ -371,7 +371,7 @@ function required(value: number | null) {
 	return value;
 }
 
-function gcd(left: bigint, right: bigint): bigint {
+function gcd(left: bigint, right: bigint) {
 	while (right !== 0n) [left, right] = [right, left % right];
 	return left || 1n;
 }

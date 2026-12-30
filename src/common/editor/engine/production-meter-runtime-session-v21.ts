@@ -146,7 +146,7 @@ function scheduledBanks(
 function demandedSnapshots(
 	snapshots: readonly StripMeterSnapshot[], demand: ReadonlySet<string> | null,
 	banks: ReadonlyMap<string, StripMeterAnalyserBankV21> | null | undefined,
-): readonly StripMeterSnapshot[] {
+) {
 	const available = new Set([...(banks?.values() ?? [])].map(({ strip }) => canonicalStripRefKey(strip)));
 	const retained = snapshots.filter(({ strip }) => {
 		const key = canonicalStripRefKey(strip);
@@ -194,7 +194,7 @@ function readAnalyserFrames(analyser: AnalyserNode): Float32Array {
 	return buffer;
 }
 
-function readAnalyserFramesForWorker(analyser: AnalyserNode): Float32Array<ArrayBuffer> {
+function readAnalyserFramesForWorker(analyser: AnalyserNode) {
 	const buffer = new Float32Array(analyserFrameCount(analyser));
 	analyser.getFloatTimeDomainData(buffer);
 	return buffer;
@@ -216,7 +216,7 @@ function createLoudnessSnapshotHistory(capacity: number): LoudnessSnapshotHistor
 	let previousValue: unknown;
 	let sequence = 0;
 	let published: SessionLoudnessHistorySnapshot | null = null;
-	const snapshot = (): SessionLoudnessHistorySnapshot | null => {
+	const snapshot = () => {
 		if (!published && current) published = Object.freeze({
 			policy: METER_SESSION_POLICY, current,
 			history: Object.freeze(history.slice(size === capacity ? writeIndex : 0, (size === capacity ? writeIndex : 0) + size)),

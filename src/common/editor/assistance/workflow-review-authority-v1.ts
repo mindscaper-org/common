@@ -124,7 +124,7 @@ function audioAuthority(value: unknown): AssistanceWorkflowAudioReviewAuthorityV
 	});
 }
 
-function exactRecord(value: unknown, fields: readonly string[], label: string): Record<string, unknown> {
+function exactRecord(value: unknown, fields: readonly string[], label: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`The ${label} must be a record.`);
 	}

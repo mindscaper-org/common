@@ -120,7 +120,7 @@ function artworkMimeType(bytes: Uint8Array): string {
 }
 
 /** Older native tag writers zero the released tag extent instead of truncating it. */
-async function wavPackZeroPaddingStart(file: Blob, offset: number, end: number, signal?: AbortSignal): Promise<number> {
+async function wavPackZeroPaddingStart(file: Blob, offset: number, end: number, signal?: AbortSignal) {
 	let complete = false;
 	for (let blocks = 0; offset < end && blocks < 1_000_000; blocks++) {
 		const header = await metadataBlobBytes(file, offset, Math.min(offset + 32, end), signal);

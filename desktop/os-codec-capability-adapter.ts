@@ -312,7 +312,7 @@ async function invokeCanary(
 	request: OperatingSystemCodecCanaryRequest,
 	maximumDurationMs: number,
 	outerSignal?: AbortSignal,
-): Promise<CanaryInvocation> {
+) {
 	throwIfAborted(outerSignal);
 	const controller = new AbortController();
 	return await new Promise<CanaryInvocation>((resolve) => {
@@ -343,7 +343,7 @@ async function invokeCanary(
 	});
 }
 
-function canaryRunner(value: unknown): OperatingSystemCodecCanaryRunner | null {
+function canaryRunner(value: unknown) {
 	if (value === null) return null;
 	if (!value || typeof value !== 'object' || typeof (value as OperatingSystemCodecCanaryRunner).run !== 'function') {
 		throw new TypeError('The OS codec canary runner is invalid.');
@@ -353,7 +353,7 @@ function canaryRunner(value: unknown): OperatingSystemCodecCanaryRunner | null {
 
 function closedRecord(
 	value: unknown, fields: readonly string[], label: string,
-): Record<string, unknown> {
+) {
 	if (!isNonArrayObject(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) throw new TypeError(`${label} must be one plain record.`);
 	const descriptors = Object.getOwnPropertyDescriptors(value);
@@ -379,7 +379,7 @@ function numericConstraint(
 	return Object.freeze({ minimum: lower, maximum: upper, multipleOf });
 }
 
-function desktopTarget(value: unknown): DesktopCodecTarget {
+function desktopTarget(value: unknown) {
 	if (typeof value !== 'string' || !TARGETS.has(value)) throw new TypeError('The OS codec target is unsupported.');
 	return value as DesktopCodecTarget;
 }

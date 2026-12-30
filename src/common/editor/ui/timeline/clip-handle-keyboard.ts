@@ -78,7 +78,7 @@ function handleSelector(family: Family, edge: Edge) {
 const heldHandleRelease = new WeakMap<Document, () => void>();
 
 /** Hold a keyboard control through its menu, releasing it when focus leaves. */
-function holdKeyboardHandle(clipElement: HTMLElement, handle: HTMLElement): void {
+function holdKeyboardHandle(clipElement: HTMLElement, handle: HTMLElement) {
 	const document = handle.ownerDocument;
 	heldHandleRelease.get(document)?.();
 	const release = () => {

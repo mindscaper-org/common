@@ -73,7 +73,7 @@ function isPersistentTarget(value: unknown): value is SoundscaperPersistentDeliv
 		&& (value as Readonly<{ kind?: unknown }>).kind === SOUNDSCAPER_PERSISTENT_DELIVERY_SAVE_TARGET_KIND);
 }
 
-function validateTarget(value: unknown): SoundscaperPersistentDeliverySaveTargetV1 {
+function validateTarget(value: unknown) {
 	const keys = isNonArrayObject(value) ? Reflect.ownKeys(value) : [];
 	if (keys.length !== 2 || !keys.includes('kind') || !keys.includes('claimId')) {
 		throw new TypeError('A closed Soundscaper persistent delivery save target is required.');

@@ -68,7 +68,7 @@ export async function migrateDesktopProjectLibraries(
 	} finally { release(); }
 }
 
-async function readLegacyCopyStage(location: string, record: string, identity: string): Promise<string | undefined> {
+async function readLegacyCopyStage(location: string, record: string, identity: string) {
 	const previous = await lstat(record, { bigint: true }).catch((error: unknown) => {
 		if (missing(error)) return null;
 		throw error;
@@ -91,7 +91,7 @@ async function readLegacyCopyStage(location: string, record: string, identity: s
 	} finally { await handle.close(); }
 }
 
-async function registerLegacyCopyStage(location: string, record: string, identity: string): Promise<string | undefined> {
+async function registerLegacyCopyStage(location: string, record: string, identity: string) {
 	const id = randomBytes(16).toString('hex');
 	const temporary = join(location, `${LEGACY_COPY_RECORD}-${id}.tmp`);
 	await writeFile(temporary, `${id} ${identity}\n`, { mode: 0o600, flag: 'wx', flush: true });
@@ -106,7 +106,7 @@ async function registerLegacyCopyStage(location: string, record: string, identit
 	} finally { await unlink(temporary); }
 }
 
-async function legacyCopyDirectory(location: string, id: string): Promise<string> {
+async function legacyCopyDirectory(location: string, id: string) {
 	const path = join(location, `${LEGACY_COPY_RECORD}-${id}`);
 	await mkdir(path, { recursive: true, mode: 0o700 });
 	if (!(await lstat(path)).isDirectory()) throw new Error('The legacy project library copy stage must be a regular directory.');

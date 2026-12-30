@@ -51,7 +51,7 @@ export function openG711WaveEncoder({ format, frameCount, sampleRate, channelCou
 	};
 }
 
-function waveHeader(tag: number, frames: number): Uint8Array<ArrayBuffer> {
+function waveHeader(tag: number, frames: number) {
 	const bytes = new Uint8Array(58);
 	const ascii = new TextEncoder();
 	const view = new DataView(bytes.buffer);

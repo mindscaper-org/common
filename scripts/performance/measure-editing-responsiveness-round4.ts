@@ -55,7 +55,7 @@ function canonical(value: unknown): unknown {
 	if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).sort(([left], [right]) => compareCodeUnits(left, right)).map(([key, item]) => [key, canonical(item)]));
 	return value;
 }
-async function load(root: string, label: string): Promise<{ runtime: Runtime; bundledSourceSha256: string }> {
+async function load(root: string, label: string) {
 	const result = await build({ stdin: { contents: ENTRY, resolveDir: root, sourcefile: 'round4-editing-kernels.ts', loader: 'ts' },
 		bundle: true, platform: 'node', format: 'esm', target: 'node26.5', write: false, logLevel: 'warning' });
 	const source = result.outputFiles[0].text, path = resolve(temporary, `${label}.mjs`);

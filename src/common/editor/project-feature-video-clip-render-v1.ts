@@ -130,7 +130,7 @@ function assertSourceGeometry(
 	targetClip: RecordValue,
 	targetSource: RecordValue,
 	fallbackSource: RecordValue,
-): void {
+) {
 	if (dataProperty(targetSource, 'kind', 'target canonical source') !== 'video') {
 		throw new RangeError('A video clip rendered fallback target source must be video.');
 	}

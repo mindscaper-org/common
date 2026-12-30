@@ -140,7 +140,7 @@ function narrowMedia(
 	targetIds: ReadonlySet<string>,
 	renderTrackIds: ReadonlySet<string>,
 	renderEffects: boolean,
-): void {
+) {
 	if (!renderEffects) snapshot.clips = snapshot.clips.map(clip => ({ ...clip, effectsActive: false }));
 	snapshot.tracks = snapshot.tracks
 		.filter((track) => track.type === 'audio' && renderTrackIds.has(track.id))
@@ -180,7 +180,7 @@ function isolateIndividualGraph(
 	targetTracks: readonly ControllerTrack[],
 	detectors: MixRenderDetectorClosure,
 	renderEffects: boolean,
-): void {
+) {
 	const widths = resolveTerminalChannelWidths(snapshot, snapshot.masterChannels).tracks;
 	const direct = createDefaultMixerGraphV21(snapshot.tracks.map((track) => ({
 		id: track.id,
@@ -242,7 +242,7 @@ function controlAssignmentId(trackId: string, occupied: Set<string>) {
 function reachableMixerNodeIds(
 	graph: MixerGraphV21,
 	targetTrackIds: ReadonlySet<string>,
-): Set<string> {
+) {
 	const busIds = new Set([...graph.groups, ...graph.sends].map(({ id }) => id));
 	const forward = downstreamMixerNodes(graph, targetTrackIds, busIds);
 	const reachesMain = mixerNodesReachingMain(graph, busIds);
@@ -257,7 +257,7 @@ function edgeSurvivesCombined(
 	programmeNodeIds: ReadonlySet<string>,
 	detectorEdgeIds: ReadonlySet<string>,
 	renderEffects: boolean,
-): boolean {
+) {
 	if (edge.source.kind === 'track' && !renderTrackIds.has(edge.source.id)) return false;
 	if (edge.source.kind === 'track' && !targetTrackIds.has(edge.source.id)
 		&& !detectorEdgeIds.has(edge.id)) return false;
@@ -275,7 +275,7 @@ function edgeSurvivesCombined(
 
 function reconcileMixRenderRequirementsV21(
 	snapshot: MutableMixRenderProjectV21,
-): MutableMixRenderProjectV21 {
+) {
 	const owned = inheritTrackFolderMediaStateProjectionV12(snapshot, cloneProject(snapshot)) as MutableMixRenderProjectV21;
 	owned.mixer = normalizeMixerGraphV21(owned.mixer) as MutableMixRenderProjectV21['mixer'];
 	projectTransientRenderFeatures(owned);
@@ -287,7 +287,7 @@ function laneSurvivesMixSnapshot(
 	trackIds: ReadonlySet<string>,
 	nodeIds: ReadonlySet<string>,
 	edgeIds: ReadonlySet<string>,
-): boolean {
+) {
 	const address = dataRecord(dataRecord(value, 'automation lane').address, 'automation lane address');
 	if (address.kind === 'edge') return edgeIds.has(String(address.edgeId));
 	if (address.kind !== 'strip' && address.kind !== 'effect') return false;
@@ -308,12 +308,12 @@ function laneTargetsEffect(value: unknown) {
 	return dataRecord(dataRecord(value, 'automation lane').address, 'automation lane address').kind === 'effect';
 }
 
-function dataRecord(value: unknown, name: string): Record<string, unknown> {
+function dataRecord(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Record<string, unknown>;
 }
 
-function cloneProject(project: ControllerProject): MutableControllerProject {
+function cloneProject(project: ControllerProject) {
 	if (typeof structuredClone === 'function') return structuredClone(project) as MutableControllerProject;
 	return JSON.parse(JSON.stringify(project)) as MutableControllerProject;
 }

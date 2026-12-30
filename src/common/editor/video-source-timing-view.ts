@@ -369,7 +369,7 @@ function fraction(numerator: bigint, denominator: bigint): ExactSourceTime {
 	return { numerator, denominator };
 }
 
-function boundVideoSourceTimingState(value: unknown): BoundVideoSourceTimingState {
+function boundVideoSourceTimingState(value: unknown) {
 	if (!value || typeof value !== 'object') {
 		throw new TypeError('An authenticated bound video source timing token is required.');
 	}
@@ -421,7 +421,7 @@ function snapshotTimingReference(value: unknown, name: string) {
 	], name));
 }
 
-function snapshotData(value: unknown, keys: readonly string[], name: string): Readonly<Record<string, unknown>> {
+function snapshotData(value: unknown, keys: readonly string[], name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	const result: Record<string, unknown> = {};
 	for (const key of keys) result[key] = dataProperty(value as Record<string, unknown>, key, name);
@@ -525,7 +525,7 @@ function normalizeExact(numerator: bigint, denominator: bigint): InternalExact {
 	return result;
 }
 
-function checkedMultiply(left: bigint, right: bigint): bigint {
+function checkedMultiply(left: bigint, right: bigint) {
 	if (left === 0n || right === 0n) return 0n;
 	if (bitLength(left) + bitLength(right) - 1 > MAXIMUM_EXACT_BITS) {
 		throw exactComplexityError();
@@ -535,7 +535,7 @@ function checkedMultiply(left: bigint, right: bigint): bigint {
 	return result;
 }
 
-function checkedAdd(left: bigint, right: bigint): bigint {
+function checkedAdd(left: bigint, right: bigint) {
 	const result = left + right;
 	assertExactBigInt(result);
 	return result;
@@ -553,7 +553,7 @@ function bitLength(value: bigint) {
 	return absoluteBigInt(value).toString(2).length;
 }
 
-function greatestCommonDivisor(left: bigint, right: bigint): bigint {
+function greatestCommonDivisor(left: bigint, right: bigint) {
 	while (right !== 0n) {
 		const remainder = left % right;
 		left = right;

@@ -118,7 +118,7 @@ export function publishEvaluatedVideoPreviewFrame(
 	return true;
 }
 
-function stateFor(bridge: FramescaperNativeServicesBridge): PublisherState {
+function stateFor(bridge: FramescaperNativeServicesBridge) {
 	let state = STATES.get(bridge);
 	if (!state) {
 		state = { sequence: 0, inFlight: false, requestLatestFrame: null };

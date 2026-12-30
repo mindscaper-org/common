@@ -411,7 +411,7 @@ function formatDescriptor(format: unknown): {
  * definitions, or that ignores objects, gets a different programme than the one
  * that was authored, and the report is where that is stated.
  */
-function authoredAdmConversions(adm: unknown): readonly DeliveryConversion[] {
+function authoredAdmConversions(adm: unknown) {
 	if (!isRecord(adm)) return [];
 	const metadata = isRecord(adm.metadata) ? adm.metadata : adm;
 	if (metadata.mode !== 'authored') return [];

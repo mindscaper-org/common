@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import type { MotionAeText } from './motion-ae-exchange-types.ts';
 export type MotionAeImportText = MotionAeText & { readonly layout: { readonly kind: 'box'; readonly orientation: 'horizontal'; readonly size: readonly [number, number]; readonly position: readonly [number, number] } };
-function record(value: unknown): Record<string, unknown> { if (!value || typeof value !== 'object' || Object.prototype.toString.call(value) === '[object Array]') throw new Error('AE text expected an object.'); return value as Record<string, unknown>; }
+function record(value: unknown) { if (!value || typeof value !== 'object' || Object.prototype.toString.call(value) === '[object Array]') throw new Error('AE text expected an object.'); return value as Record<string, unknown>; }
 function array(value: unknown, maximum: number): readonly unknown[] { if (Object.prototype.toString.call(value) !== '[object Array]' || (value as unknown[]).length > maximum) throw new Error('AE text array budget exceeded.'); return value as unknown[]; }
 function number(value: unknown, minimum: number, maximum: number) { if (typeof value !== 'number' || !isFinite(value) || value < minimum || value > maximum) throw new Error('AE text numeric range is invalid.'); return value; }
 function text(value: unknown, maximum: number) { if (typeof value !== 'string' || value.length > maximum) throw new Error('AE text string budget exceeded.'); return value; }

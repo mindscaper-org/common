@@ -308,7 +308,7 @@ function assertFreesoundAuthorizationUrl(
 function validOAuthRedirectUri(
 	value: string,
 	applicationLocation: Readonly<Pick<Location, 'origin' | 'protocol'>> | undefined,
-): boolean {
+) {
 	if (value === 'https://soundscaper.org/api/freesound/oauth/callback') return true;
 	let redirect: URL;
 	try { redirect = new URL(value); }
@@ -439,12 +439,12 @@ function positiveInteger(value: unknown, label: string) {
 	return Number(value);
 }
 
-function normalizedStringList(value: unknown, label: string): readonly string[] {
+function normalizedStringList(value: unknown, label: string) {
 	if (!Array.isArray(value) || value.length > 32) throw new Error(`Freesound returned invalid ${label}.`);
 	return Object.freeze(value.map((entry) => requiredText(entry, label, 32)));
 }
 
-function normalizedLicenses(value: unknown): readonly FreesoundPublishLicense[] {
+function normalizedLicenses(value: unknown) {
 	const licenses = normalizedStringList(value, 'licenses');
 	if (licenses.some((license) => !['cc0', 'cc-by', 'cc-by-nc'].includes(license))) {
 		throw new Error('Freesound returned invalid licenses.');

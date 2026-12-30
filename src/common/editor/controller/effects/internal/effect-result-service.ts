@@ -450,7 +450,7 @@ export function createSelectionEffectResultService<Buffer extends AudioBufferLik
 	function prepareSilentAudacityRippleCommand(
 		target: EffectTarget,
 		outputFrameCount: number,
-	): AudioEditorCommand | null {
+	) {
 		const timelineDelta = outputFrameCount - target.durationFrames;
 		if (!timelineDelta) return null;
 		if (timelineDelta < 0) {

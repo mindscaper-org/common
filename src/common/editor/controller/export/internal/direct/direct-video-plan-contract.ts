@@ -110,7 +110,7 @@ function canonicalVideoGeometry(
 function canonicalVideoInputs(
 	plan: DirectVideoPlan,
 	descriptor: VideoFormatDescriptor,
-): boolean {
+) {
 	const inputs = plan.inputs as readonly unknown[];
 	const codecs = plan.codecs as Readonly<Record<string, unknown>>;
 	let audioInputs = 0;

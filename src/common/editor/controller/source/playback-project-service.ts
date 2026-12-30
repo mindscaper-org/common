@@ -228,7 +228,7 @@ export function createPlaybackProjectApplyService<Project extends object, Buffer
 ) {
 	return Object.freeze({ apply });
 
-	async function apply(project: Project): Promise<boolean> {
+	async function apply(project: Project) {
 		const task = runtime.lifetime.startTask(PLAYBACK_PROJECT_APPLY_TASK, {
 			scope: EDITOR_PROJECT_TASK_SCOPE,
 		});

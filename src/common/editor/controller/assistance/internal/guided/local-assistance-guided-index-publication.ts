@@ -186,7 +186,7 @@ function terminalSemantic(
 	workflowId: 'index-transcript' | 'index-video',
 	review: LocalAssistanceGuidedReviewedResult,
 	slotId: string,
-): Record<string, unknown> {
+) {
 	const output = review.outputs.find((candidate) => candidate.slotId === slotId);
 	if (!output) throw new TypeError('The Guided index review omitted its terminal semantic result.');
 	const wrapper = { schemaVersion: 1,
@@ -220,7 +220,7 @@ function assertReviewAuthority(
 
 function exactOutputClaim(
 	claims: readonly AssistanceWorkflowOutputClaimV1[], stageId: string, slotId: string,
-): AssistanceWorkflowOutputClaimV1 {
+) {
 	const matches = claims.filter((claim) => claim.stageId === stageId && claim.slotId === slotId);
 	if (matches.length !== 1) throw new TypeError('The Guided index output claim is missing or repeated.');
 	return matches[0];
@@ -270,7 +270,7 @@ function searchRows(value: unknown, label: string, projectFrame = (frame: number
 	}));
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
+function record(value: unknown, label: string) {
 	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`The ${label} is invalid.`);
 	}

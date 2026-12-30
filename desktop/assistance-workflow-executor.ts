@@ -181,7 +181,7 @@ export function createAssistanceWorkflowExecutor(
 			let active = true;
 			let determinateTotal: number | null = null;
 			let determinateCompleted = 0;
-			const progress = (completed: number, total: number): void => {
+			const progress = (completed: number, total: number) => {
 				if (!active) throw new Error('The assistance workflow stage is no longer active.');
 				executionContext.signal.throwIfAborted();
 				if (!Number.isFinite(completed) || completed < 0 || !Number.isFinite(total)
@@ -301,7 +301,7 @@ function validateCustodyResult(
 function validateCustodyToken(
 	value: unknown,
 	stage: AssistanceWorkflowStageBindingV1,
-): AssistanceWorkflowStageCustodyTokenV1 {
+) {
 	const record = exactOpenRecord(value, 'stage custody token');
 	exactKeys(record, CUSTODY_KEYS, 'stage custody token');
 	if (!Object.isFrozen(value) || !Object.isFrozen(record.inputClaimIds)
@@ -353,7 +353,7 @@ function unavailableStage(
 	return Object.freeze({ outcome: 'unavailable', reason });
 }
 
-function validateExecutionContext(value: AssistanceWorkflowExecutionContext): AssistanceWorkflowExecutionContext {
+function validateExecutionContext(value: AssistanceWorkflowExecutionContext) {
 	if (!value || typeof value !== 'object' || typeof value.progress !== 'function'
 		|| !isAbortSignal(value.signal)) {
 		throw new TypeError('The assistance workflow execution context is invalid.');
@@ -367,7 +367,7 @@ function isAbortSignal(value: unknown): value is AbortSignal {
 		&& typeof (value as AbortSignal).addEventListener === 'function');
 }
 
-function optionalFunction(value: unknown, label: string): ((...args: never[]) => unknown) | undefined {
+function optionalFunction(value: unknown, label: string) {
 	if (value === undefined) return undefined;
 	if (typeof value !== 'function') throw new TypeError(`The assistance workflow ${label} is invalid.`);
 	return value as (...args: never[]) => unknown;
@@ -378,7 +378,7 @@ function exactRecord(
 	admittedKeys: readonly string[],
 	label: string,
 	allowMissing: boolean,
-): Record<string, unknown> {
+) {
 	const record = exactOpenRecord(value, label);
 	const keys = Object.keys(record);
 	if (keys.some((key) => !admittedKeys.includes(key))
@@ -388,7 +388,7 @@ function exactRecord(
 	return record;
 }
 
-function exactOpenRecord(value: unknown, label: string): Record<string, unknown> {
+function exactOpenRecord(value: unknown, label: string) {
 	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`The assistance workflow ${label} must be a plain record.`);
 	}

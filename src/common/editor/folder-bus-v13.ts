@@ -234,7 +234,7 @@ function boundedNumber(value: unknown, fallback: number, minimum: number, maximu
 	return value;
 }
 
-function mixerRecord(project: Record<string, unknown>): Record<string, unknown> {
+function mixerRecord(project: Record<string, unknown>) {
 	const mixer = project.mixer;
 	if (!isNonArrayObject(mixer)) {
 		throw new TypeError('project.mixer must be an object.');
@@ -242,7 +242,7 @@ function mixerRecord(project: Record<string, unknown>): Record<string, unknown> 
 	return mixer as Record<string, unknown>;
 }
 
-function routeRecord(mixer: Record<string, unknown>): Record<string, unknown> {
+function routeRecord(mixer: Record<string, unknown>) {
 	if (!mixer.routes || typeof mixer.routes !== 'object' || Array.isArray(mixer.routes)) {
 		mixer.routes = {};
 	}

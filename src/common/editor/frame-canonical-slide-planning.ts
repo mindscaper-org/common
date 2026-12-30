@@ -118,10 +118,10 @@ export function planFrameCanonicalSlideCandidate(
 function assertFinalLaneTouch(
 	targets: FrameCanonicalSlideTargets,
 	planned: ReadonlyMap<string, PlannedSlideParticipant>,
-): void {
+) {
 	const tracks = new Set(targets.participants.map(({ trackId }) => trackId));
 	for (const trackId of tracks) {
-		const rolePreview = (role: FrameCanonicalSlipSlideRole): FrameCanonicalSlipSlidePreview => {
+		const rolePreview = (role: FrameCanonicalSlipSlideRole) => {
 			const item = targets.participants.find((candidate) => candidate.trackId === trackId
 				&& targets.roleByClipId.get(candidate.clipId) === role);
 			const preview = item ? planned.get(item.clipId)?.preview : undefined;

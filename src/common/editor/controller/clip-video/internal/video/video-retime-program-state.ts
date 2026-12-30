@@ -56,7 +56,7 @@ export function createVideoRetimeProgramStateResolver(
 	};
 }
 
-function record(value: unknown, name: string): DataRecord {
+function record(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be a record.`);
 	}

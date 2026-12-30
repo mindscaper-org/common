@@ -94,7 +94,7 @@ async function runDecoder(executable: string, args: readonly string[], directory
 	finally { await closed; }
 }
 
-async function executableDigest(path: string): Promise<string> {
+async function executableDigest(path: string) {
 	await access(path, fsConstants.X_OK);
 	return await sha256ExternalFfmpegRegularFile(path, { notRegularFile: () => new Error('The local decoder is not a regular file.') });
 }

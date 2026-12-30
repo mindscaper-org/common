@@ -16,7 +16,7 @@ export function createRecordingRouteHistory(port: RecordingRouteHistoryPort) {
 	let activation: number | undefined;
 	const clear = () => { retired.clear(); present.clear(); activation = undefined; };
 	port.signal?.addEventListener('abort', clear, { once: true });
-	return (tracks: readonly Track[], generation?: number): boolean => {
+	return (tracks: readonly Track[], generation?: number) => {
 		if (generation === undefined || port.signal?.aborted) { clear(); return port.reconcile(tracks); }
 		if (activation !== generation) { clear(); activation = generation; }
 		const nextIds = new Set(tracks.map(track => track.id));

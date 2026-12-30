@@ -107,7 +107,7 @@ export async function createSequentialZip32Archive<Output>(
 		return readerCancelPromise;
 	}
 
-	function abortSink(): Promise<void> {
+	function abortSink() {
 		if (sinkAbortPromise) return sinkAbortPromise;
 		const pendingWrites = writeQueue;
 		const pendingCancellation = cancelActiveReader(failure);
@@ -121,7 +121,7 @@ export async function createSequentialZip32Archive<Output>(
 		return sinkAbortPromise;
 	}
 
-	function failArchive(error: unknown): Promise<Error> {
+	function failArchive(error: unknown) {
 		if (failurePromise) return failurePromise;
 		const primary = normalizeError(error);
 		failure = primary;
@@ -186,7 +186,7 @@ export async function createSequentialZip32Archive<Output>(
 		entry: InstanceType<typeof fflate.ZipPassThrough>,
 		input: Blob,
 		signal: AbortSignal | null,
-	): Promise<void> {
+	) {
 		const reader = input.stream().getReader();
 		activeReader = reader;
 		readerCancelPromise = null;
@@ -283,7 +283,7 @@ function addSafeByteLengths(left: number, right: number) {
 async function abortAfterSetupFailure<Output>(
 	sink: SequentialZip32Sink<Output>,
 	primary: Error,
-): Promise<Error> {
+) {
 	try {
 		await sink.abort();
 		return primary;

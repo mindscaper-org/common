@@ -278,7 +278,7 @@ function parseHeader(
 	inventory: NativeMediaImageSequenceInventoryReferenceV25,
 	rate: NativeMediaImageSequenceRateV1,
 	reference: NativeMediaImageSequenceSourcePackReferenceV25,
-): Readonly<{ payloadOffset: number }> {
+) {
 	if (!MAGIC.every((value, index) => bytes[index] === value)) {
 		throw new NativeMediaImageSequenceSourcePackV25Error('Source-pack magic is unsupported.');
 	}
@@ -311,7 +311,7 @@ function parseHeader(
 function parseIndex(
 	bytes: Uint8Array,
 	entry: NativeMediaImageSequenceInventoryEntryV25,
-): Readonly<{ offset: number; length: number }> {
+) {
 	const view = dataViewOf(bytes);
 	const offset = safeUnsigned(view.getBigUint64(8, true), 'frame offset');
 	const length = safeUnsigned(view.getBigUint64(16, true), 'frame length');
@@ -465,7 +465,7 @@ function sha(value: unknown, label: string) {
 	return value;
 }
 
-function closedRecord(value: unknown, keys: readonly string[], label: string): Record<string, unknown> {
+function closedRecord(value: unknown, keys: readonly string[], label: string) {
 	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new NativeMediaImageSequenceSourcePackV25Error(`The ${label} is not a plain record.`);

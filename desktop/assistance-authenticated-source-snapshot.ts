@@ -82,7 +82,7 @@ async function copyExactSource(
 	snapshotPath: string,
 	identity: AssistanceAuthenticatedSourceIdentityV1,
 	signal: AbortSignal,
-): Promise<void> {
+) {
 	const source = await open(sourcePath, 'r');
 	let destination: Awaited<ReturnType<typeof open>> | null = null;
 	try {

@@ -169,7 +169,7 @@ export function videoPreviewBlendPixel(
 const IDENTITY_POSITION = new Float32Array([2, 0, 0, 0, 2, 0, -1, -1, 1]);
 const IDENTITY_TEXTURE = new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]);
 
-function createProgram(gl: WebGL2RenderingContext, vertex: WebGLShader): WebGLProgram {
+function createProgram(gl: WebGL2RenderingContext, vertex: WebGLShader) {
 	const fragment = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER_SOURCE);
 	const program = gl.createProgram();
 	if (!program) {
@@ -186,7 +186,7 @@ function createProgram(gl: WebGL2RenderingContext, vertex: WebGLShader): WebGLPr
 	throw new Error(message);
 }
 
-function compileShader(gl: WebGL2RenderingContext, type: number, source: string): WebGLShader {
+function compileShader(gl: WebGL2RenderingContext, type: number, source: string) {
 	const shader = gl.createShader(type);
 	if (!shader) throw new Error('Unable to allocate a video preview blend shader.');
 	gl.shaderSource(shader, source);

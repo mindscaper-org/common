@@ -52,7 +52,7 @@ export async function filterCurveResponse(
 	}));
 }
 
-function responseBasis(kernelLength: number, sampleRate: number, frequencies: readonly number[]): ResponseBasis | null {
+function responseBasis(kernelLength: number, sampleRate: number, frequencies: readonly number[]) {
 	const half = (kernelLength - 1) / 2;
 	if (!isSafeIntegerInRange(half, 0) || !Number.isFinite(sampleRate) || sampleRate <= 0
 		|| frequencies.length > 1_024 || frequencies.length * (half + 1) * Float64Array.BYTES_PER_ELEMENT > MAXIMUM_BASIS_BYTES

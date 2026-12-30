@@ -460,7 +460,7 @@ function normalizeInputModifiers(value: unknown): readonly WebVcrInputModifier[]
 	}));
 }
 
-function normalizeWebVcrUrl(value: unknown): string {
+function normalizeWebVcrUrl(value: unknown) {
 	const raw = canonicalString(value, 'Web VCR URL', 4_096);
 	let url: URL;
 	try {
@@ -538,7 +538,7 @@ function boundedInputString(value: unknown, name: string) {
 	return value;
 }
 
-function nullableRecordingToken(value: unknown): string | null {
+function nullableRecordingToken(value: unknown) {
 	if (value === null) return null;
 	if (typeof value !== 'string' || !/^[a-f0-9]{32}$/u.test(value)) {
 		throw new TypeError('Web VCR target-ended recording token is invalid.');
@@ -575,7 +575,7 @@ function nonNegativeFiniteNumber(value: unknown, name: string) {
 	return canonicalNumber(value);
 }
 
-function nullableFiniteNumber(value: unknown, name: string): number | null {
+function nullableFiniteNumber(value: unknown, name: string) {
 	if (value === null) return null;
 	if (typeof value !== 'number' || !Number.isFinite(value)) {
 		throw new RangeError(`${name} must be a finite number or null.`);

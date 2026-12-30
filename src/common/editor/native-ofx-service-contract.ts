@@ -146,7 +146,7 @@ function exactRecord(
 	value: unknown,
 	fields: readonly string[],
 	label: string,
-): Record<string, unknown> {
+) {
 	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype
 			&& Object.getPrototypeOf(value) !== null)) {

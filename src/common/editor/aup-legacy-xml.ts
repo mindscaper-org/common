@@ -104,7 +104,7 @@ export async function readLegacyAupXml(
 }
 
 /** Blob.text() is UTF-8 in Firefox; preserve XML's explicitly marked UTF-16. */
-async function readLegacyAupText(input: LegacyAupXmlFile): Promise<string> {
+async function readLegacyAupText(input: LegacyAupXmlFile) {
 	if (input instanceof Blob) {
 		const prefix = new Uint8Array(await input.slice(0, 2).arrayBuffer());
 		if ((prefix[0] === 0xff && prefix[1] === 0xfe) || (prefix[0] === 0xfe && prefix[1] === 0xff)) {
@@ -139,7 +139,7 @@ function assertLegacyAupXmlFile(input: unknown): asserts input is LegacyAupXmlFi
 	}
 }
 
-function assertUtf8ByteLimit(xml: string, maximumBytes: number): void {
+function assertUtf8ByteLimit(xml: string, maximumBytes: number) {
 	let byteLength = 0;
 	for (let index = 0; index < xml.length; index += 1) {
 		const first = xml.charCodeAt(index);
@@ -166,7 +166,7 @@ function assertUtf8ByteLimit(xml: string, maximumBytes: number): void {
 	}
 }
 
-function parseLegacyAupXml(xml: string, limits: Readonly<LegacyAupXmlLimits>): LegacyAupXmlNode {
+function parseLegacyAupXml(xml: string, limits: Readonly<LegacyAupXmlLimits>) {
 	const roots: LegacyAupXmlNode[] = [];
 	const stack: LegacyAupXmlNode[] = [];
 	let elementCount = 0;

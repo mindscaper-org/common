@@ -121,7 +121,7 @@ function assertChunkTiming(
 	expectedIndex: number,
 	sampleRate: number,
 	previousEndMicroseconds: number | null,
-): void {
+) {
 	if (chunk.index !== expectedIndex || !chunk.timing) {
 		throw new Error('Capture PCM spool emitted a missing or untimed chunk.');
 	}

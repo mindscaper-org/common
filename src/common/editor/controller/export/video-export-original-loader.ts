@@ -100,7 +100,7 @@ function dataProperty(record: DataRecord, key: string, name: string): unknown {
 	return descriptor.value;
 }
 
-function blob(value: unknown, name: string): Blob {
+function blob(value: unknown, name: string) {
 	if (!(value instanceof Blob)) throw new TypeError(`${name} must be a Blob.`);
 	return value;
 }

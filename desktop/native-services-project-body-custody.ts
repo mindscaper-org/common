@@ -97,7 +97,7 @@ export function prepareFramescaperNativeProjectBodyCustody(plan: unknown, bodies
 	} });
 }
 
-function record(value: unknown, name: string): Readonly<Record<string, unknown>> {
+function record(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`A ${name} is malformed.`);
 	}

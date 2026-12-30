@@ -127,7 +127,7 @@ function ownData(
 function uniqueById<Value extends Readonly<{ id: string }>>(
 	values: readonly Value[],
 	id: string,
-): Value | undefined {
+) {
 	const matches = values.filter((candidate) => candidate.id === id);
 	return matches.length === 1 ? matches[0] : undefined;
 }

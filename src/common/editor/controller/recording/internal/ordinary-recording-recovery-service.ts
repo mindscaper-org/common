@@ -32,7 +32,7 @@ interface Dependencies {
 export function createOrdinaryRecordingRecoveryService(dependencies: Dependencies) {
 	let active: RecordingRecoveryJournal | null = null;
 	let tail: Promise<unknown> = Promise.resolve();
-	const serial = <T>(operation: () => Promise<T>): Promise<T> => {
+	const serial = <T>(operation: () => Promise<T>) => {
 		const result = tail.then(operation);
 		tail = result.then(() => undefined, () => undefined);
 		return result;
@@ -119,11 +119,11 @@ export function createOrdinaryRecordingRecoveryService(dependencies: Dependencie
 		dependencies.assertWritable();
 		if (dependencies.getProjectId() !== projectId) throw new Error('Interrupted recording belongs to a different project.');
 	}
-	function requireActive(): RecordingRecoveryJournal {
+	function requireActive() {
 		if (!active) throw new Error('Recording recovery intent was not registered before capture.');
 		return active;
 	}
-	async function discard(journal: RecordingRecoveryJournal): Promise<void> {
+	async function discard(journal: RecordingRecoveryJournal) {
 		const current = await dependencies.loadProject(journal.projectId);
 		assertCurrent(journal.projectId);
 		if (!current) throw new Error('The interrupted recording origin project is unavailable.');

@@ -64,7 +64,7 @@ function readTrackAspect(bytes: Uint8Array, trackId: number): Readonly<{ num: nu
 	return null;
 }
 
-function find(bytes: Uint8Array, parent: Box, path: readonly string[]): Box | null {
+function find(bytes: Uint8Array, parent: Box, path: readonly string[]) {
 	let current = parent;
 	for (const type of path) {
 		const next = Array.from(children(bytes, current.body, current.end)).find(box => box.type === type);

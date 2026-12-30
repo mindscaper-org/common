@@ -86,7 +86,7 @@ export function browserAacMetadataFormat(metadata: Readonly<Record<string, strin
 	return browserAacMetadataTags(metadata).raw ? 'mdta' : 'mdir';
 }
 
-function assertValidIsoCalendarDate(value: string): void {
+function assertValidIsoCalendarDate(value: string) {
 	const parts = /^(\d{4})-(\d{2})-(\d{2})(?!\d)/u.exec(value);
 	if (!parts) return;
 	const year = Number(parts[1]);

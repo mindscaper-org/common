@@ -485,7 +485,7 @@ function exactRecord<const Field extends string>(
 	return record;
 }
 
-function optionalFrame(value: unknown, label: string): number | undefined {
+function optionalFrame(value: unknown, label: string) {
 	if (value === undefined) return undefined;
 	return frame(value, label);
 }

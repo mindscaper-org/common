@@ -73,7 +73,7 @@ export class MtcDecoder {
 		}
 		return readings;
 	}
-	private readFrame(hours: number, minutes: number, seconds: number, frames: number, rate: TimecodeRate): number | null {
+	private readFrame(hours: number, minutes: number, seconds: number, frames: number, rate: TimecodeRate) {
 		try { return timecodeToFrames({ hours, minutes, seconds, frames }, rate); } catch { return null; }
 	}
 }

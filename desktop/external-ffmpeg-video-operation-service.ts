@@ -172,7 +172,7 @@ export function createExternalFfmpegVideoOperationService<Owner extends object =
 	let disposed = false;
 	let disposal: Promise<void> | null = null;
 
-	const cleanup = (session: Session<Owner>): Promise<void> => {
+	const cleanup = (session: Session<Owner>) => {
 		if (session.cleanup) return session.cleanup;
 		session.state = 'deleted';
 		sessions.delete(session.id);
@@ -457,7 +457,7 @@ async function invalidate(
 	catch { throw operationError(reason, 'External FFmpeg identity quarantine failed.'); }
 }
 
-function executablePair(admission: ExternalFfmpegRuntimeAdmission): ExternalFfmpegExecutablePairAdmission {
+function executablePair(admission: ExternalFfmpegRuntimeAdmission) {
 	const pair = externalFfmpegExecutablePairFromRuntimeAdmission(admission);
 	if (pair === null) {
 		throw operationError('admission-invalid', 'The external FFmpeg executable admission is invalid.');
@@ -477,7 +477,7 @@ function ownedSession<Owner extends object>(
 	sessions: ReadonlyMap<string, Session<Owner>>,
 	ownerValue: Owner,
 	idValue: unknown,
-): Session<Owner> {
+) {
 	const id = operationIdValue(idValue);
 	const session = sessions.get(id);
 	if (!session) throw operationError('unknown', 'The desktop video operation is unknown.');
@@ -489,7 +489,7 @@ function optionalOwnedSession<Owner extends object>(
 	sessions: ReadonlyMap<string, Session<Owner>>,
 	ownerValue: Owner,
 	idValue: unknown,
-): Session<Owner> | null {
+) {
 	const id = operationIdValue(idValue);
 	const session = sessions.get(id);
 	return session?.owner === owned(ownerValue) ? session : null;
@@ -499,20 +499,20 @@ function executedSession<Owner extends object>(
 	sessions: ReadonlyMap<string, Session<Owner>>,
 	owner: Owner,
 	id: unknown,
-): Session<Owner> {
+) {
 	const session = ownedSession(sessions, owner, id);
 	if (session.state !== 'executed' || !session.output) throw operationError('state', 'Desktop video output is not ready.');
 	return session;
 }
 
-function sessionInput<Owner extends object>(session: Session<Owner>, role: unknown): InputState {
+function sessionInput<Owner extends object>(session: Session<Owner>, role: unknown) {
 	if (role !== 'video' && role !== 'audio') throw operationError('role', 'Desktop video input role is invalid.');
 	const input = session.inputs[role];
 	if (!input) throw operationError('role', 'The desktop video plan has no such input.');
 	return input;
 }
 
-function owned<Owner extends object>(value: Owner): Owner {
+function owned<Owner extends object>(value: Owner) {
 	if (!value || typeof value !== 'object') throw new TypeError('A desktop renderer owner is required.');
 	return value;
 }

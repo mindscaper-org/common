@@ -374,7 +374,7 @@ function assertShotModeAuthority(
 	settings: AssistanceWorkflowSettingsV1,
 	inputs: readonly AssistanceWorkflowInputClaimV1[],
 	models: readonly AssistanceWorkflowModelBindingV1[],
-): void {
+) {
 	const mode = settings.workflowId === 'mark-cuts' ? settings.mode
 		: settings.workflowId === 'index-video' ? settings.shotMode : null;
 	if (mode === null) return;
@@ -450,7 +450,7 @@ function assertRequiredModels(
 function assertWorkflowProgressAdvances(
 	previous: AssistanceWorkflowProgressV1,
 	next: AssistanceWorkflowProgressV1,
-): void {
+) {
 	if (next.sequence <= previous.sequence) {
 		throw new TypeError('Assistance workflow progress sequence must advance strictly.');
 	}
@@ -492,7 +492,7 @@ function assertProgressUnitsAdvance(
 	}
 }
 
-function exactRecord(value: unknown, keys: readonly string[], label: string): Record<string, unknown> {
+function exactRecord(value: unknown, keys: readonly string[], label: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`The ${label} must be a plain record.`);
 	}

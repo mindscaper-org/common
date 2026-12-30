@@ -228,7 +228,7 @@ function canaryPlan(format: DesktopVideoCodecFormat, hasAudio: boolean): Desktop
 	});
 }
 
-function executablePair(admission: ExternalFfmpegRuntimeAdmission): ExternalFfmpegExecutablePairAdmission {
+function executablePair(admission: ExternalFfmpegRuntimeAdmission) {
 	const pair = externalFfmpegExecutablePairFromRuntimeAdmission(admission);
 	if (pair === null) {
 		throw new ExternalFfmpegVideoVerificationIdentityError('executable-unavailable');

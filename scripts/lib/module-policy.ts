@@ -34,7 +34,7 @@ export interface ModulePolicy {
 	readonly browserTests?: readonly ModuleBrowserTarget[];
 }
 
-function object(value: unknown, label: string): Record<string, unknown> {
+function object(value: unknown, label: string) {
 	if (value === null || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${label} must be an object.`);
 	return value as Record<string, unknown>;
 }
@@ -52,7 +52,7 @@ export function normalizeModulePath(value: string): string {
 	return normalized;
 }
 
-function strings(value: unknown, label: string, paths = false): readonly string[] {
+function strings(value: unknown, label: string, paths = false) {
 	if (!Array.isArray(value) || value.some(entry => typeof entry !== 'string' || !entry.trim())) {
 		throw new TypeError(`${label} must be an array of nonempty strings.`);
 	}

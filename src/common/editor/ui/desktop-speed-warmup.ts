@@ -168,7 +168,7 @@ function safeAssetPath(path: string, pattern: RegExp) {
 		&& path.split('/').every((segment) => segment !== '.' && segment !== '..');
 }
 
-async function loadManifest(): Promise<unknown> {
+async function loadManifest() {
 	const response = await fetch(MANIFEST_PATH, { cache: 'no-store' });
 	if (!response.ok) throw new Error(`Desktop speed warmup manifest failed to load (${response.status}).`);
 	return await response.json() as unknown;

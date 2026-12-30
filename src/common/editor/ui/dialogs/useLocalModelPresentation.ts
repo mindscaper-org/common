@@ -29,7 +29,7 @@ export function useLocalModelActivity(progress: readonly LocalModelInstallProgre
 }
 
 // Progress publications carry fresh sorted arrays even when no operation starts or ends.
-function useModelMembership(ids: readonly string[]): ReadonlySet<string> {
+function useModelMembership(ids: readonly string[]) {
 	const retained = useRef<{ ids: readonly string[]; members: ReadonlySet<string> } | null>(null);
 	return useMemo(() => {
 		const previous = retained.current;

@@ -391,7 +391,7 @@ function assertPinnedBinding(
 
 function exactSubjectBindings(
 	bindings: readonly AssistanceOperationModelBinding[],
-): readonly AssistanceOperationModelBinding[] {
+) {
 	if (bindings.length !== SUBJECT_MODEL_REQUIREMENTS.length
 		|| SUBJECT_MODEL_REQUIREMENTS.some((requirement) =>
 			bindings.filter(({ modelId }) => modelId === requirement.modelId).length !== 1)) {
@@ -472,7 +472,7 @@ function taskForSingleModel(
 	request: AssistanceOperationModelSelection,
 	modelTask: string,
 	modelId: string,
-): AssistanceRuntimeFamilyTask {
+) {
 	if (request.operation === 'speech-recognition') {
 		if (modelTask === 'speech-recognition' && modelId.startsWith('whisper-')) return modelTask;
 		throw new TypeError('The whisper.cpp route requires an exact Whisper speech model role.');

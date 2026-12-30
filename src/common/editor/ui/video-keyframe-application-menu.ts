@@ -102,7 +102,7 @@ function stringList(value: unknown, budget: MenuBudget): readonly string[] | nul
 	return result;
 }
 
-function dataRecord(value: unknown): Readonly<Record<string, unknown>> | null {
+function dataRecord(value: unknown) {
 	if (!isNonArrayObject(value)) return null;
 	const prototype = Object.getPrototypeOf(value);
 	return prototype === Object.prototype || prototype === null

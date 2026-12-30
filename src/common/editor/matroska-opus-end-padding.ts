@@ -91,7 +91,7 @@ export async function readMatroskaOpusEndPadding(file: Blob, trackId: number, si
 	return paddingFrames(final);
 }
 
-function paddingFrames(final: FinalBlock | null): number {
+function paddingFrames(final: FinalBlock | null) {
 	if (!final) return 0;
 	if (final.invalid) throw new RangeError('The final Matroska audio padding is malformed.');
 	if (final.padding === null || final.padding <= 0n || final.block.laced) return 0;
@@ -109,7 +109,7 @@ function paddingFrames(final: FinalBlock | null): number {
 	return Math.round(Number(final.padding) * 48_000 / 1_000_000_000);
 }
 
-function unsigned(bytes: Uint8Array, start: number, length: number): bigint {
+function unsigned(bytes: Uint8Array, start: number, length: number) {
 	let value = 0n;
 	for (let index = start; index < start + length; index++) value = value * 256n + BigInt(bytes[index]);
 	return value;
@@ -142,7 +142,7 @@ export async function readMatroskaRoundedCodecDelay(file: Blob, trackId: number,
 		if (!Number.isSafeInteger(stop) || stop < body || stop > end) throw new RangeError('The Matroska codec-delay index is truncated.');
 		return { id: Number(id.value), body, end: stop, unknown };
 	}
-	async function integer(element: Element): Promise<number> {
+	async function integer(element: Element) {
 		const length = element.end - element.body;
 		if (element.unknown || length < 1 || length > 8) throw new RangeError('The Matroska codec delay is invalid.');
 		const bytes = await read(element.body, length), value = Number(unsigned(bytes, 0, length));

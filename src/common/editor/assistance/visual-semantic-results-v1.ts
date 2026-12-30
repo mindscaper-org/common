@@ -304,7 +304,7 @@ function boundFrame(
 	expected: AssistanceVisualFrameAuthorityFrameV1,
 	index: number,
 	label: string,
-): Readonly<Record<string, unknown>> {
+) {
 	const row = exactRecord(value, fields, `${label} frame ${index}`);
 	if (row.sourceFrame !== expected.sourceFrame || row.presentationTick !== expected.presentationTick) {
 		throw new RangeError(`The ${label} frame timing disagrees with its exact authority.`);
@@ -343,7 +343,7 @@ function crop(value: unknown, label: string): AssistanceReframePathKeyframeV1['c
 	return result;
 }
 
-function exactRecord(value: unknown, fields: readonly string[], label: string): Readonly<Record<string, unknown>> {
+function exactRecord(value: unknown, fields: readonly string[], label: string) {
 	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError(`The ${label} must be a plain record.`);

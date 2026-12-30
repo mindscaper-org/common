@@ -192,12 +192,12 @@ export function createControllerFileSavingRuntime<Project extends NativeProjectD
 	type ProjectView = Readonly<{ project: Project; readOnly: boolean }>;
 	type SnapshotViews = { readonly byId: Map<string, ProjectView>; all?: readonly ProjectView[] };
 	const projectViews = new WeakMap<Snapshot, SnapshotViews>();
-	function viewsFor(snapshot: Snapshot): SnapshotViews {
+	function viewsFor(snapshot: Snapshot) {
 		let views = projectViews.get(snapshot);
 		if (!views) { views = { byId: new Map() }; projectViews.set(snapshot, views); }
 		return views;
 	}
-	function projectView(views: SnapshotViews, tab: Tab): ProjectView {
+	function projectView(views: SnapshotViews, tab: Tab) {
 		let view = views.byId.get(tab.projectId);
 		if (!view) {
 			view = { project: d.session.getProject(tab.projectId), readOnly: Boolean(tab.readOnly) };
@@ -211,7 +211,7 @@ export function createControllerFileSavingRuntime<Project extends NativeProjectD
 		return views.all ??= snapshot.tabs.map(tab => projectView(views, tab));
 	};
 	const findTab = (snapshot: Snapshot, id: string) => snapshot.tabs.find(tab => tab.projectId === id);
-	const getWritableProject = (id: string): Project | null => {
+	const getWritableProject = (id: string) => {
 		const snapshot = d.session.getSnapshot();
 		const tab = findTab(snapshot, id);
 		return tab && !tab.readOnly ? projectView(viewsFor(snapshot), tab).project : null;

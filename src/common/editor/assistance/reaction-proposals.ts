@@ -75,7 +75,7 @@ function classRanges(
 	label: AssistanceReactionLabel,
 	scoreKey: ScoreKey,
 	threshold: number,
-): MutableRange[] {
+) {
 	const ranges: MutableRange[] = [];
 	let active: MutableRange | null = null;
 	for (const window of review.windows) {

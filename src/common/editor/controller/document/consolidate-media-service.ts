@@ -256,7 +256,7 @@ export function createConsolidateMediaPorts(request: ConsolidateProjectRequest):
 
 async function matchesManagedCopy(
 	store: ConsolidateMediaStore, source: ConsolidateSourcePlan, signal?: AbortSignal,
-): Promise<boolean> {
+) {
 	const existing = await store.loadMediaAsset(source.sourceId, signal ? { signal } : undefined);
 	throwIfAborted(signal);
 	if (!existing || existing.size !== source.byteLength) return false;
@@ -274,7 +274,7 @@ async function isOriginalReachable(
 	request: ConsolidateProjectRequest,
 	source: Readonly<Record<string, unknown>>,
 	binding: ConsolidateBinding,
-): Promise<boolean> {
+) {
 	throwIfAborted(request.signal);
 	try {
 		const resolved = binding.kind === 'video'

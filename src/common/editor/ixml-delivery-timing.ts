@@ -160,7 +160,7 @@ function transform(
 	return transformed === xml ? normalizeIxmlMetadata(input) : parseIxmlPayload(new TextEncoder().encode(transformed));
 }
 
-function replaceSpeedTimeReference(speed: XmlNode, timeReference: string, sampleRate: number, replacements: Replacement[]): void {
+function replaceSpeedTimeReference(speed: XmlNode, timeReference: string, sampleRate: number, replacements: Replacement[]) {
 	const highTag = 'TIMESTAMP_SAMPLES_SINCE_MIDNIGHT_HI';
 	const lowTag = 'TIMESTAMP_SAMPLES_SINCE_MIDNIGHT_LO';
 	if (!child(speed, highTag) && !child(speed, lowTag)) return;
@@ -218,11 +218,11 @@ function applyReplacements(xml: string, replacements: readonly Replacement[]) {
 	pieces.push(xml.slice(offset));
 	return pieces.join('');
 }
-function unsigned(node: XmlNode, maximum: bigint): bigint {
+function unsigned(node: XmlNode, maximum: bigint) {
 	const text = node.text.trim();
 	if (node.children.length > 0 || !/^\d+$/u.test(text) || BigInt(text) > maximum) throw new RangeError('iXML timing must be an unsigned sample count.');
 	return BigInt(text);
 }
-function bounded(value: bigint): bigint { if (value < 0n || value > MAX_UINT64) throw new RangeError('iXML sync position exceeds unsigned 64-bit samples.'); return value; }
-function safeFrame(value: number): bigint { if (!isSafeIntegerInRange(value, 0)) throw new RangeError('iXML timeline positions must be non-negative safe sample frames.'); return BigInt(value); }
+function bounded(value: bigint) { if (value < 0n || value > MAX_UINT64) throw new RangeError('iXML sync position exceeds unsigned 64-bit samples.'); return value; }
+function safeFrame(value: number) { if (!isSafeIntegerInRange(value, 0)) throw new RangeError('iXML timeline positions must be non-negative safe sample frames.'); return BigInt(value); }
 function scale(value: bigint, inputRate: number, outputRate: number) { return BigInt(scaleBextTimeReference(String(value), inputRate, outputRate)); }

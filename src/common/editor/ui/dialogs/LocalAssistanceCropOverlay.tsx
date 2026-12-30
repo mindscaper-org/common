@@ -12,7 +12,7 @@ export default function DraggableCropOverlay({ crop, label, onCrop }: Readonly<{
 	onCrop: (crop: ReviewCrop) => unknown;
 }>) {
 	const activePointer = useRef<number | null>(null);
-	const move = (event: ReactPointerEvent<HTMLDivElement>): void => {
+	const move = (event: ReactPointerEvent<HTMLDivElement>) => {
 		const bounds = event.currentTarget.getBoundingClientRect();
 		if (bounds.width <= 0 || bounds.height <= 0) return;
 		const width = 1 - crop.left - crop.right;

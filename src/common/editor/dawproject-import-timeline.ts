@@ -177,7 +177,7 @@ function visitTimeline(
 	state: WalkState,
 	document: DawprojectDocument,
 	resolver: DawprojectTimeResolver,
-): void {
+) {
 	const trackId = attribute(element, 'track');
 	if (trackId !== null) scope = { ...scope, trackId };
 	if (scope.depth > DAWPROJECT_MAXIMUM_TIMELINE_DEPTH) {
@@ -391,7 +391,7 @@ function visitAudio(
 	state: WalkState,
 	resolver: DawprojectTimeResolver,
 	warped: Pick<DawprojectAudioEvent, 'sourceOffsetSeconds' | 'contentSpanSeconds' | 'sourceAtProgrammeOriginSeconds' | 'warpPoints' | 'warpAnchors' | 'contentInBeats' | 'loop'> | null,
-): void {
+) {
 	if (!clip || !scope.window) {
 		state.unsupportedContent += 1;
 		return;

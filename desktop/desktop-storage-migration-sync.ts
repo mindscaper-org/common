@@ -73,7 +73,7 @@ function nested(parent: string, child: string) {
 	return path !== '' && !isAbsolute(path) && path !== '..' && !path.startsWith(`..${sep}`);
 }
 
-function migrationFailure(entry: DesktopStorageMigrationEntry, cause: unknown): Error {
+function migrationFailure(entry: DesktopStorageMigrationEntry, cause: unknown) {
 	const reason = thrownValueMessage(cause);
 	return new Error(
 		`Could not migrate desktop storage: source "${entry.source}", destination "${entry.destination}": ${reason} `
@@ -86,7 +86,7 @@ function errorCode(error: unknown) {
 	return error && typeof error === 'object' && 'code' in error ? String(error.code) : '';
 }
 
-function optionalStat(path: string): Stats | null {
+function optionalStat(path: string) {
 	try { return lstat(path); }
 	catch (error) {
 		if (errorCode(error) === 'ENOENT') return null;
@@ -142,7 +142,7 @@ function preflight(source: string, destination: string, io: MigrationOperations)
 	}
 }
 
-function migrate(source: string, destination: string, io: MigrationOperations): void {
+function migrate(source: string, destination: string, io: MigrationOperations) {
 	const sourceMetadata = lstat(source);
 	assertRegularEntry(source, sourceMetadata);
 	let destinationMetadata = optionalStat(destination);
@@ -214,7 +214,7 @@ function fingerprint(path: string, io: MigrationOperations): { metadata: Stats; 
 	} finally { closeSync(descriptor); }
 }
 
-function verifyIdentical(source: string, destination: string, io: MigrationOperations): Stats {
+function verifyIdentical(source: string, destination: string, io: MigrationOperations) {
 	const sourceMetadata = lstat(source);
 	const destinationMetadata = lstat(destination);
 	assertRegularEntry(source, sourceMetadata);

@@ -35,7 +35,7 @@ export function findStoredDependentSourceId(
 	});
 }
 
-function dependentId(value: unknown, primaryKey: IDBValidKey, baseSourceId: string): string | null {
+function dependentId(value: unknown, primaryKey: IDBValidKey, baseSourceId: string) {
 	if (!value || typeof value !== 'object') return null;
 	const candidate = value as StorageRecord;
 	return candidate.baseSourceId === baseSourceId

@@ -49,7 +49,7 @@ function isSafeAbsolutePath(path: string | undefined): path is string {
 	return typeof path === 'string' && !path.includes('\0') && isAbsolute(path);
 }
 
-function parseProjectsAssignment(line: string, homePath: string): string | undefined {
+function parseProjectsAssignment(line: string, homePath: string) {
 	const prefix = /^[ \t]*XDG_PROJECTS_DIR[ \t]*=[ \t]*"/u.exec(line);
 	if (prefix === null || line.includes('\0')) return undefined;
 	let position = prefix[0].length;

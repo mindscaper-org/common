@@ -23,7 +23,7 @@ function prepareTexts(texts: readonly string[]): readonly PreparedText[] {
 	const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 	const words = new Map<string, readonly PreparedGrapheme[]>();
 	const graphemes = new Map<string, PreparedGrapheme>();
-	const prepareGrapheme = (text: string): PreparedGrapheme => {
+	const prepareGrapheme = (text: string) => {
 		let retained = graphemes.get(text);
 		if (!retained) {
 			const characters = [...text.normalize('NFD')].filter(character => !/\p{M}/u.test(character));
@@ -51,7 +51,7 @@ function prepareTexts(texts: readonly string[]): readonly PreparedText[] {
 
 function wrapPreparedText(
 	text: PreparedText, maximumWidth: number, fontSize: number, widths: Map<PreparedGrapheme, number>,
-): string {
+) {
 	const width = (part: PreparedGrapheme) => {
 		let retained = widths.get(part);
 		if (retained === undefined) {

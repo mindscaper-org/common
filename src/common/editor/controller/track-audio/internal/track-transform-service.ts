@@ -129,9 +129,9 @@ export function createTrackTransformService(
 	return Object.freeze({ resampleTrack, swapTrackChannels, splitStereoTrack, makeStereoTrack });
 
 	async function resampleTrack(
-		trackId: string | null = dependencies.getSelectedTrackId(),
+		trackId = dependencies.getSelectedTrackId(),
 		requestedSampleRate: unknown = dependencies.projectSampleRate(),
-	): Promise<string | null> {
+	) {
 		dependencies.lifetime.assertActive();
 		if (dependencies.editingBlocked()) return null;
 		const project = dependencies.getProject();
@@ -192,8 +192,8 @@ export function createTrackTransformService(
 	}
 
 	async function swapTrackChannels(
-		trackId: string | null = dependencies.getSelectedTrackId(),
-	): Promise<string | null> {
+		trackId = dependencies.getSelectedTrackId(),
+	) {
 		dependencies.lifetime.assertActive();
 		if (dependencies.editingBlocked()) return null;
 		const project = dependencies.getProject();
@@ -434,7 +434,7 @@ export function createTrackTransformService(
 	async function runTransform<Result>(
 		status: keyof TrackTransformCopy,
 		operation: (ownership: TransformOwnership) => Promise<Result>,
-	): Promise<Result> {
+	) {
 		const ownership = {
 			project: dependencies.captureProject(),
 			task: dependencies.lifetime.startTask(TRACK_TRANSFORM_TASK),
@@ -457,7 +457,7 @@ export function createTrackTransformService(
 		return requireWritableAudioTransformTrack(project, trackId, dependencies.copy);
 	}
 
-	function requireStereoTrack(project: ControllerProject, trackId: string | null): ControllerTrack {
+	function requireStereoTrack(project: ControllerProject, trackId: string | null) {
 		const track = requireAudioTrack(project, trackId);
 		if (dependencies.audioTrackChannelCount(project, track) !== 2) {
 			throw createLocalizedError(Error, dependencies.copy, dependencies.copy.stereoTrackRequired ? 'stereoTrackRequired' : 'audioTrackRequired');
@@ -465,7 +465,7 @@ export function createTrackTransformService(
 		return track;
 	}
 
-	function requireMonoTrack(project: ControllerProject, trackId: string | null): ControllerTrack {
+	function requireMonoTrack(project: ControllerProject, trackId: string | null) {
 		const track = requireAudioTrack(project, trackId);
 		if (dependencies.audioTrackChannelCount(project, track) !== 1) {
 			throw createLocalizedError(Error, dependencies.copy, dependencies.copy.monoTrackRequired ? 'monoTrackRequired' : 'audioTrackRequired');
@@ -509,7 +509,7 @@ export function createTrackTransformService(
 		track: ControllerTrack,
 		trackIndex: number,
 		partnerTrackId: string | null,
-	): ControllerTrack | null {
+	) {
 		const members = sequenceTrackMembers(project, track.id);
 		const requested = findControllerTrack(project, partnerTrackId);
 		if (partnerTrackId !== null) return (!members || members.has(partnerTrackId)) && compatibleMonoPartner(project, track, requested)
@@ -532,7 +532,7 @@ export function createTrackTransformService(
 	}
 }
 
-function trackClips(project: ControllerProject, track: ControllerTrack): ControllerClip[] {
+function trackClips(project: ControllerProject, track: ControllerTrack) {
 	const clipById = new Map(project.clips.map(clip => [clip.id, clip]));
 	return (track.clipIds ?? []).map((clipId) => clipById.get(clipId))
 		.filter((clip): clip is ControllerClip => Boolean(clip));

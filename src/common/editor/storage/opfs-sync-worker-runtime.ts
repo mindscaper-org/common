@@ -354,7 +354,7 @@ export class OpfsSyncWorkerRuntime {
 		return undefined;
 	}
 
-	async #acquireOriginMutation(locks: OpfsMutationLockPort, scope: readonly string[], path: string): Promise<void> {
+	async #acquireOriginMutation(locks: OpfsMutationLockPort, scope: readonly string[], path: string) {
 		try {
 			this.#originMutations.set(path, await acquireOpfsMutation(locks, scope, path));
 		} catch (error) {
@@ -363,12 +363,12 @@ export class OpfsSyncWorkerRuntime {
 		}
 	}
 
-	#finishMutationPath(path: string): Promise<void> | undefined {
+	#finishMutationPath(path: string) {
 		this.#mutationPaths.delete(path);
 		return this.#releaseIdleOriginMutation(path);
 	}
 
-	#releaseIdleOriginMutation(path: string): Promise<void> | undefined {
+	#releaseIdleOriginMutation(path: string) {
 		if (this.#mutationPaths.has(path) || this.#closingOwners.has(path)) return;
 		const origin = this.#originMutations.get(path);
 		if (!origin) return;
@@ -380,7 +380,7 @@ export class OpfsSyncWorkerRuntime {
 		return syncFileHandle(await this.#directory!.getFileHandle(path));
 	}
 
-	#writer(value: unknown): WorkerWriter {
+	#writer(value: unknown) {
 		const id = stringOr(value, '');
 		const writer = this.#writers.get(id);
 		if (!writer) throw new Error('An unknown OPFS writer was requested.');
@@ -392,7 +392,7 @@ export class OpfsSyncWorkerRuntime {
 		if (!this.#directory) throw new Error('The OPFS worker is not initialized.');
 	}
 
-	#throwIfCancelled(id: string): void {
+	#throwIfCancelled(id: string) {
 		if (!this.#cancelled.has(id)) return;
 		const error = new Error('The OPFS worker request was cancelled.');
 		error.name = 'AbortError';
@@ -420,7 +420,7 @@ function writeOperation(value: unknown): OpfsSyncOperationId {
 	return value;
 }
 
-function requestRecord(value: unknown): WorkerRequest {
+function requestRecord(value: unknown) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError('An OPFS worker request object is required.');
 	}
@@ -464,7 +464,7 @@ function defaultSupportsSyncAccessHandles() {
 	return typeof scope.FileSystemFileHandle?.prototype?.createSyncAccessHandle === 'function';
 }
 
-function syncFileHandle(handle: FileSystemFileHandle): SyncFileHandleLike {
+function syncFileHandle(handle: FileSystemFileHandle) {
 	if (!handle || typeof (handle as unknown as SyncFileHandleLike).createSyncAccessHandle !== 'function') {
 		throw new Error('OPFS synchronous access is unavailable.');
 	}

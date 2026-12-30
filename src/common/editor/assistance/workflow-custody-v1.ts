@@ -266,7 +266,7 @@ function spec(role: string, mediaTypes: readonly string[]): SlotMediaSpec {
 	return Object.freeze({ role, mediaTypes: Object.freeze([...mediaTypes]) });
 }
 
-function exactRecord(value: unknown, keys: readonly string[], label: string): Record<string, unknown> {
+function exactRecord(value: unknown, keys: readonly string[], label: string) {
 	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`The ${label} must be a plain record.`);
 	}

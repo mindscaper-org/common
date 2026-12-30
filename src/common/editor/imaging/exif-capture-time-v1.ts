@@ -30,7 +30,7 @@ export function readExifCaptureTimeV1(date: string, offset: string | null, subse
 	return Object.freeze({ local: `${date.slice(0, 10).replaceAll(':', '-')}T${date.slice(11)}`, offsetMinutes, subsecond });
 }
 
-function timestampComponent(text: string, minimum: number, maximum: number): number | null {
+function timestampComponent(text: string, minimum: number, maximum: number) {
 	if (/^ +$/.test(text)) return null;
 	const value = Number(text);
 	if (value < minimum || value > maximum) failMetadata('malformed-exif');

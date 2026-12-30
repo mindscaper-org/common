@@ -43,7 +43,7 @@ export function createProjectFeatureCompatibilityService(
 	const availableFeatureIds = new Set(snapshot.availableFeatureIds);
 	return Object.freeze({ evaluate });
 
-	function evaluate(project: unknown): ProjectFeatureRequirementsReport | null {
+	function evaluate(project: unknown) {
 		if (!isNonArrayObject(project)) return null;
 		const candidate = project as ProjectWithFeatureRequirements;
 		if (currentProjectSchemaFamily === undefined && isMaintainedProjectFeatureSchema(candidate)) {

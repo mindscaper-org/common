@@ -175,7 +175,7 @@ function inspectBinary(bytes: Uint8Array, manifest: ReviewedEffectManifest): Bin
 	return memory;
 }
 
-function readTypes(cursor: Cursor): readonly FunctionType[] {
+function readTypes(cursor: Cursor) {
 	const count = cursor.u32();
 	const types: FunctionType[] = [];
 	for (let index = 0; index < count; index += 1) {
@@ -186,14 +186,14 @@ function readTypes(cursor: Cursor): readonly FunctionType[] {
 	return Object.freeze(types);
 }
 
-function readValueTypes(cursor: Cursor): readonly number[] {
+function readValueTypes(cursor: Cursor) {
 	const count = cursor.u32();
 	const values: number[] = [];
 	for (let index = 0; index < count; index += 1) values.push(cursor.byte());
 	return Object.freeze(values);
 }
 
-function readU32Vector(cursor: Cursor): readonly number[] {
+function readU32Vector(cursor: Cursor) {
 	const count = cursor.u32();
 	const values = Array.from({ length: count }, () => cursor.u32());
 	cursor.requireDone();
@@ -218,7 +218,7 @@ function readMemory(cursor: Cursor, manifest: ReviewedEffectManifest): BinaryIns
 	return Object.freeze({ minimumMemoryPages, maximumMemoryPages });
 }
 
-function readMetadataGlobals(cursor: Cursor): readonly number[] {
+function readMetadataGlobals(cursor: Cursor) {
 	const count = cursor.u32();
 	if (count !== 3) throw new RangeError('Reviewed effect WASM must declare exactly three metadata globals.');
 	const values: number[] = [];

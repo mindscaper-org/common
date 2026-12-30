@@ -408,7 +408,7 @@ function reconcileV12TrackHierarchy(
 	draft: DataRecord,
 	persistedBase: DataRecord,
 	sequences: readonly DataRecord[],
-): void {
+) {
 	if (draft[FOLDER_AWARE_TRACK_STRUCTURE_EDIT]) {
 		if (draft[LEGACY_TRACK_STRUCTURE_EDIT]) {
 			throw new RangeError('A batch cannot mix folder-aware and legacy structural track commands.');
@@ -448,7 +448,7 @@ function reconcileV12TrackHierarchy(
 	});
 }
 
-function assertLegacyV12SequenceBoundaries(trackIds: readonly string[], persistedBase: DataRecord): void {
+function assertLegacyV12SequenceBoundaries(trackIds: readonly string[], persistedBase: DataRecord) {
 	const sequenceIndexByTrackId = new Map<string, number>();
 	for (const [sequenceIndex, sequence] of recordArray(
 		persistedBase.sequences,
@@ -487,12 +487,12 @@ function projectBinClips(project: DataRecord) {
 	return recordArray(record(project.projectBin, 'project.projectBin').clips, 'project.projectBin.clips');
 }
 
-function recordArray(value: unknown, name: string): DataRecord[] {
+function recordArray(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item) => record(item, name));
 }
 
-function record(value: unknown, name: string): DataRecord {
+function record(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 	return value as DataRecord;
 }

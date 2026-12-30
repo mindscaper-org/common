@@ -120,7 +120,7 @@ export async function duplicateProjectWithLinkedOriginals<Alias>(
 async function duplicationSource(
 	port: Pick<LinkedOriginalProjectDuplicationPort<unknown>, 'loadProject' | 'listProjects'>,
 	request: ProjectDuplicationRequest,
-): Promise<ProjectDocument> {
+) {
 	const source = await port.loadProject(request.sourceProjectId);
 	if (!source) throw new Error('The project to duplicate could not be found.');
 	const projects = await port.listProjects();
@@ -143,7 +143,7 @@ function reachableOriginalSources(project: ProjectDocument) {
 	return reachableSources(project);
 }
 
-function reachableSources(project: ProjectDocument): readonly LinkedOriginalSource[] {
+function reachableSources(project: ProjectDocument) {
 	const sourceIds = collectProjectSourceIds(project) as Set<string>;
 	if (sourceIds.size > MAXIMUM_REACHABLE_SOURCE_COUNT) {
 		throw new RangeError('Project duplication source references exceed their limit.');

@@ -29,7 +29,7 @@ export function createParallelStackScheduler(
 		}
 		if (schedule.worker === workerIndex) assigned.push(task);
 	}
-	function runReady(): number {
+	function runReady() {
 		let completed = 0;
 		while (views.status() === ParallelStackStatus.Running) {
 			let selected = -1;

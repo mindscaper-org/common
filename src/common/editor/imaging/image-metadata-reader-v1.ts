@@ -55,7 +55,7 @@ class MetadataProfiles {
 		if (++this.iptcCount > 1) { this.iptc = null; this.issues.push('duplicate-metadata'); return; }
 		this.iptc = this.attempt(() => readIptcMetadataV1(bytes));
 	}
-	private attempt<T>(read: () => T): T | null {
+	private attempt<T>(read: () => T) {
 		try { return read(); }
 		catch (error) {
 			if (!(error instanceof MetadataReadError)) throw error;
@@ -64,7 +64,7 @@ class MetadataProfiles {
 	}
 }
 
-function readJpeg(bytes: Uint8Array, profile: MetadataProfiles): void {
+function readJpeg(bytes: Uint8Array, profile: MetadataProfiles) {
 	const view = dataViewOf(bytes);
 	const budget = new MetadataBudget();
 	let offset = 2;
@@ -94,7 +94,7 @@ function readJpeg(bytes: Uint8Array, profile: MetadataProfiles): void {
 	failMetadata('malformed-container');
 }
 
-function readPng(bytes: Uint8Array, profile: MetadataProfiles): void {
+function readPng(bytes: Uint8Array, profile: MetadataProfiles) {
 	// PNG third edition: eXIf is a direct TIFF profile; offsets are chunk-relative.
 	// https://www.w3.org/TR/png-3/
 	const view = dataViewOf(bytes);

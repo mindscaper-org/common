@@ -161,7 +161,7 @@ export function createSplitToolShortcutLifecycle(
 		cancelScheduled(holdHandle);
 		holdHandle = null;
 	};
-	const finishPress = (): SplitToolPress | null => {
+	const finishPress = () => {
 		const finished = press;
 		press = null;
 		clearHold();
@@ -293,7 +293,7 @@ export function installSplitToolShortcutListeners(
 function matchBinding(
 	event: Pick<SplitToolKeyEvent, 'altKey' | 'code' | 'ctrlKey' | 'key' | 'metaKey' | 'shiftKey'>,
 	binding: string,
-): boolean {
+) {
 	const parts = binding.split('+').map((part) => part.trim()).filter(Boolean);
 	const configuredKey = parts.pop();
 	if (!configuredKey) return false;
@@ -323,7 +323,7 @@ function keyIdentity(event: Pick<SplitToolKeyEvent, 'code' | 'key'>) {
 	return event.code ? `code:${event.code.toLowerCase()}` : `key:${normalizedKey(event.key)}`;
 }
 
-function normalizedKey(key: string): string {
+function normalizedKey(key: string) {
 	if (key === ' ' || /^space(?:bar)?$/iu.test(key)) return 'space';
 	if (/^numpad[_-]?enter$/iu.test(key)) return 'numpad-enter';
 	const value = key.toLowerCase();

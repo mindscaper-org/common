@@ -162,7 +162,7 @@ function scheduleGainAutomation(
 	segmentEnd: number,
 	startTime: number,
 	sampleRate: number,
-): void {
+) {
 	let window = curve.window;
 	if (!window || window.start !== segmentStart || window.end !== segmentEnd) {
 		const boundaries = curve.boundaries.filter(frame => frame > segmentStart && frame < segmentEnd);
@@ -189,7 +189,7 @@ function addCurvedGainPoints(
 	end: number,
 	points: number[],
 	depth: number,
-): void {
+) {
 	if (end <= start) return;
 	const midpoint = (start + end) / 2;
 	const first = evaluate(start);

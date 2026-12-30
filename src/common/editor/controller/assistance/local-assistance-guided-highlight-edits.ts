@@ -154,7 +154,7 @@ export function validateLocalAssistanceGuidedHighlightDraftV1(
 	return draft;
 }
 
-function proposals(value: unknown): AssistanceOwnedHighlightProposalsV1 {
+function proposals(value: unknown) {
 	const reviewed = reviewAssistanceOwnedVideoHighlightTransformResultV1({
 		schemaVersion: 1, transformId: 'assemble-highlights',
 		outputs: { 'highlight-proposals': value },
@@ -211,7 +211,7 @@ function mapSourceBoundary(
 function cropAt(
 	keyframes: readonly AssistanceOwnedHighlightCropKeyframeV1[],
 	sourceFrame: number,
-): AssistanceOwnedHighlightCropKeyframeV1 {
+) {
 	const exact = keyframes.find((keyframe) => keyframe.sourceFrame === sourceFrame);
 	if (exact) return exact;
 	const rightIndex = keyframes.findIndex((keyframe) => keyframe.sourceFrame > sourceFrame);

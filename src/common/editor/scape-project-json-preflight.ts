@@ -145,7 +145,7 @@ function startValue(
 	depth: number,
 	limits: Readonly<ScapeProjectJsonStructureLimits>,
 	admitNode: () => void,
-): ValueStart | null {
+) {
 	if (depth > limits.maximumTraversalDepth) {
 		throw new RangeError('The Scape project JSON exceeds the structural traversal depth limit.');
 	}
@@ -168,7 +168,7 @@ function startValue(
 	return result;
 }
 
-function quotedStringEnd(text: string, start: number): number | null {
+function quotedStringEnd(text: string, start: number) {
 	for (let index = start + 1; index < text.length; index += 1) {
 		const code = text.charCodeAt(index);
 		if (code === 0x22) return index + 1;

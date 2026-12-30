@@ -26,7 +26,7 @@ export function createFileSubprojectReader(runtime: SubprojectFileRuntime, repor
 	const documents = new Map<string, InspectedFile>();
 	const references = new WeakMap<SubprojectDocument, InspectedFile>();
 
-	async function load(fileId: string, expectedId: string, signal?: AbortSignal): Promise<SubprojectDocument | null> {
+	async function load(fileId: string, expectedId: string, signal?: AbortSignal) {
 		const version = await runtime.version(fileId);
 		signal?.throwIfAborted();
 		if (!version) {
@@ -52,10 +52,10 @@ export function createFileSubprojectReader(runtime: SubprojectFileRuntime, repor
 	}
 
 	async function withStagedGraph<Value>(root: ResolvedSubprojectNode, signal: AbortSignal | undefined,
-		consume: (node: ResolvedSubprojectNode) => Promise<Value>): Promise<Value> {
+		consume: (node: ResolvedSubprojectNode) => Promise<Value>) {
 		const staged = new Map<ResolvedSubprojectNode, ResolvedSubprojectNode>();
 		const cleanups: (() => Promise<void>)[] = [];
-		async function visit(node: ResolvedSubprojectNode): Promise<ResolvedSubprojectNode> {
+		async function visit(node: ResolvedSubprojectNode) {
 			signal?.throwIfAborted();
 			const stagedNode = staged.get(node);
 			if (stagedNode) return stagedNode;

@@ -348,7 +348,7 @@ async function stageBody(
 async function verifyStoredBody(
 	material: Readonly<TranscriptMaterial>,
 	request: Readonly<ScapeProjectAssetExtensionImportRequest>,
-): Promise<void> {
+) {
 	if (typeof request.store.loadMediaAsset !== 'function') {
 		throw new TypeError('Assistance transcript import requires immutable media-body reads.');
 	}
@@ -373,7 +373,7 @@ function authenticateTranscriptBody(
 	bytes: Uint8Array,
 	references: readonly Readonly<AssistanceTranscriptAssetReferenceV1>[],
 	sampleRate: number,
-): AssistanceTranscript {
+) {
 	let parsed: unknown;
 	try {
 		parsed = JSON.parse(UTF8_FATAL.decode(bytes));
@@ -471,7 +471,7 @@ function reboundAsset(
 	original: Readonly<AssistanceTranscriptAssetReferenceV1>,
 	currentValue: Readonly<AssistanceTranscriptAssetReferenceV1> | undefined,
 	sourceIdMap: ReadonlyMap<string, string>,
-): Readonly<AssistanceTranscriptAssetReferenceV1> {
+) {
 	if (!currentValue) throw new Error(`Rebound assistance asset ${original.id} is missing.`);
 	const current = createTranscriptReference(currentValue);
 	const expectedSourceId = sourceIdMap.get(original.sourceId) ?? original.sourceId;
@@ -536,7 +536,7 @@ async function cleanupWriter(
 	throw primary;
 }
 
-function importValidation(value: unknown): AssistanceTranscriptScapeValidationV1 {
+function importValidation(value: unknown) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)
 		|| (value as Partial<AssistanceTranscriptScapeValidationV1>)[VALIDATION] !== true
 		|| !Array.isArray((value as Partial<AssistanceTranscriptScapeValidationV1>).groups)
@@ -552,7 +552,7 @@ function sameBodyReference(left: Readonly<AssistanceTranscriptBodyReferenceV1>,
 		&& left.byteLength === right.byteLength && left.sha256 === right.sha256;
 }
 
-function createTranscriptReference(value: AssistanceTranscriptAssetReferenceV1): Readonly<AssistanceTranscriptAssetReferenceV1> {
+function createTranscriptReference(value: AssistanceTranscriptAssetReferenceV1) {
 	const reference = createAssistanceAssetReferenceV1(value);
 	if (reference.kind !== 'transcript-v1') throw new TypeError('An assistance transcript reference changed kind.');
 	return reference;
@@ -564,7 +564,7 @@ function sameBytes(left: Uint8Array, right: Uint8Array): boolean {
 	return true;
 }
 
-function dataRecord(value: unknown, name: string): Record<string, unknown> {
+function dataRecord(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Record<string, unknown>;
 }

@@ -240,7 +240,7 @@ function assertJobId(value: unknown) {
 	return value;
 }
 
-function assertOutcome(value: unknown): NativeMediaPublicationOutcome {
+function assertOutcome(value: unknown) {
 	if (!NATIVE_MEDIA_PUBLICATION_OUTCOMES.includes(value as NativeMediaPublicationOutcome)) {
 		throw new NativeMediaPublicationError('A native media publication requires a completed, cancelled, or failed outcome.');
 	}

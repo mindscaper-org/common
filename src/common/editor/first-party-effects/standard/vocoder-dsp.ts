@@ -75,7 +75,7 @@ export function createVocoderProcessor({ sampleRate, channelCount, params = {} }
 	let outputGain = 0;
 	let radarIncrement = 0;
 	let normalizationPeak = STANDARD_VOCODER_NORMALIZATION_FLOOR;
-	function configureBank(envelopesOnly = false): void {
+	function configureBank(envelopesOnly = false) {
 		const { ratio, firstFrequency, q } = standardVocoderBandGeometry(sampleRate, settings.bands);
 		for (let band = 0; band < settings.bands; band += 1) {
 			const frequency = firstFrequency * ratio ** band;

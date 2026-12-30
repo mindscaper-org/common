@@ -215,7 +215,7 @@ function spawnOptions(
 	});
 }
 
-function validateRequest(request: ExternalFfmpegInstallRunnerRequest): void {
+function validateRequest(request: ExternalFfmpegInstallRunnerRequest) {
 	const options = request?.options;
 	if (!request || typeof request !== 'object'
 		|| typeof request.executable !== 'string' || request.executable.length < 1
@@ -249,7 +249,7 @@ function launchFailure(
 	error: unknown,
 	stdout = '',
 	stderr = '',
-): ExternalFfmpegInstallRunnerResult {
+) {
 	const code = errorCode(error);
 	const detail = code === 'ENOENT'
 		? 'ENOENT: The package-manager executable was not found.'

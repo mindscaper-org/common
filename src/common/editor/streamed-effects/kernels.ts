@@ -70,7 +70,7 @@ function classic(params: Readonly<Record<string, unknown>>, sampleRate: number, 
 	} };
 }
 /** Isolate the hot section loop from packet iteration and processor dispatch. */
-function classicSection(input: Float32Array, output: Float32Array, coefficient: ClassicCoefficient, state: Float64Array): void {
+function classicSection(input: Float32Array, output: Float32Array, coefficient: ClassicCoefficient, state: Float64Array) {
 	let x1 = state[0], x2 = state[1], y1 = state[2], y2 = state[3];
 	const { b0, b1, b2, a1, a2 } = coefficient;
 	for (let frame = 0; frame < input.length; frame++) {

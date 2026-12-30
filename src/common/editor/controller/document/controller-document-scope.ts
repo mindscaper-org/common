@@ -25,12 +25,12 @@ export function createControllerDocumentScope<
 ): ControllerDocumentScope<Project> {
 	const get = () => state.project;
 	const set = (project: Project | null) => { state.project = project; };
-	const requireCurrent = (): Project => {
+	const requireCurrent = () => {
 		const project = get();
 		if (!project) throw new Error('The document services require an open project.');
 		return project;
 	};
-	const captureCurrent = (): EditorProjectToken => {
+	const captureCurrent = () => {
 		const project = requireCurrent();
 		return projectGeneration.capture(project.id);
 	};

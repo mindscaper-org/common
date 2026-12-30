@@ -100,7 +100,7 @@ export class LinkedOriginalLifecycleCoordinator {
 	readonly #transientSources = new Map<string, Map<string, LinkedOriginalTransientBindingReference>>();
 	readonly #blockedTransientProjects = new Set<string>();
 	#transientSourceCount = 0;
-	#tail: Promise<void> = Promise.resolve();
+	#tail = Promise.resolve();
 
 	constructor(
 		bindings: LinkedOriginalLifecycleBindingPort | null,
@@ -294,13 +294,13 @@ export class LinkedOriginalLifecycleCoordinator {
 		});
 	}
 
-	#enqueue<Value>(operation: () => PromiseLike<Value> | Value): Promise<Value> {
+	#enqueue<Value>(operation: () => PromiseLike<Value> | Value) {
 		const result = this.#tail.catch(() => undefined).then(operation);
 		this.#tail = result.then(() => undefined, () => undefined);
 		return result;
 	}
 
-	#canRelease(): boolean {
+	#canRelease() {
 		return Boolean(this.#bindings && this.#resolver?.canReleaseLocators());
 	}
 
@@ -338,7 +338,7 @@ export class LinkedOriginalLifecycleCoordinator {
 		return true;
 	}
 
-	#rememberTransientSource(projectId: string, source: LinkedOriginalTransientBindingReference): void {
+	#rememberTransientSource(projectId: string, source: LinkedOriginalTransientBindingReference) {
 		const sources = this.#transientSources.get(projectId) ?? new Map();
 		const key = linkedOriginalProjectSourceKey(source.kind, source.sourceId);
 		if (!sources.has(key) && this.#transientSourceCount >= MAXIMUM_TRANSIENT_SOURCE_IDS) {
@@ -350,7 +350,7 @@ export class LinkedOriginalLifecycleCoordinator {
 		this.#transientSources.set(projectId, sources);
 	}
 
-	#forgetTransientSource(projectId: string, source: LinkedOriginalTransientBindingReference): void {
+	#forgetTransientSource(projectId: string, source: LinkedOriginalTransientBindingReference) {
 		const sources = this.#transientSources.get(projectId);
 		const key = linkedOriginalProjectSourceKey(source.kind, source.sourceId);
 		if (sources?.get(key)?.bindingToken !== source.bindingToken || !sources.delete(key)) return;
@@ -358,13 +358,13 @@ export class LinkedOriginalLifecycleCoordinator {
 		if (!sources.size) this.#transientSources.delete(projectId);
 	}
 
-	#clearTransientSources(): void {
+	#clearTransientSources() {
 		this.#transientSources.clear();
 		this.#blockedTransientProjects.clear();
 		this.#transientSourceCount = 0;
 	}
 
-	#clearTransientProject(projectId: string): void {
+	#clearTransientProject(projectId: string) {
 		const sources = this.#transientSources.get(projectId);
 		if (sources) this.#transientSourceCount -= sources.size;
 		this.#transientSources.delete(projectId);
@@ -403,7 +403,7 @@ export class LinkedOriginalLifecycleCoordinator {
 		operation: LinkedOriginalCleanupOperation,
 		admittedPossible: readonly LinkedOriginalLocatorReference[],
 		releaseExclusions?: ReadonlySet<string>,
-	): Promise<void> {
+	) {
 		const live = await this.#bindings!.listLocatorReferences();
 		const liveIds = new Set(live.map(locatorReferenceKey));
 		for (const key of liveIds) this.#pending.delete(key);
@@ -441,7 +441,7 @@ export class LinkedOriginalLifecycleCoordinator {
 	#rememberPossible(
 		references: readonly LinkedOriginalLocatorReference[],
 		operation: LinkedOriginalCleanupOperation,
-	): void {
+	) {
 		let exceeded = false;
 		for (const reference of references) {
 			const key = locatorReferenceKey(reference);
@@ -460,7 +460,7 @@ export class LinkedOriginalLifecycleCoordinator {
 		));
 	}
 
-	#report(operation: LinkedOriginalCleanupOperation, cause: unknown): void {
+	#report(operation: LinkedOriginalCleanupOperation, cause: unknown) {
 		const error = new LinkedOriginalLocatorCleanupError(operation, this.#pending.size, cause);
 		try { this.#onCleanupError(error); } catch { /* Reporting cannot restore committed bindings. */ }
 	}
@@ -469,7 +469,7 @@ export class LinkedOriginalLifecycleCoordinator {
 		operation: LinkedOriginalProjectBindingCleanupOperation,
 		projectId: string,
 		cause: unknown,
-	): void {
+	) {
 		const error = new LinkedOriginalProjectBindingCleanupError(operation, projectId, cause);
 		try { this.#onCleanupError(error); } catch { /* Reporting cannot restore committed bindings. */ }
 	}

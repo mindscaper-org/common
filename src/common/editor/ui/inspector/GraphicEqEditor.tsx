@@ -76,7 +76,7 @@ export default function GraphicEqEditor({ name, label, descriptor, value, disabl
 		}
 		previous.current = next; if (deferred) draftFrame.publish(next); else setDraft(next);
 	};
-	const begin = (event: PointerEvent<HTMLDivElement>): void => {
+	const begin = (event: PointerEvent<HTMLDivElement>) => {
 		if (disabled || event.button !== 0 || pointer.current !== null) return;
 		const bounds = elements.current.map((element) => element!.querySelector('[role="slider"]')!.getBoundingClientRect());
 		if (!bounds.length || event.clientY < bounds[0].top || event.clientY > bounds[0].bottom) return;
@@ -88,7 +88,7 @@ export default function GraphicEqEditor({ name, label, descriptor, value, disabl
 		previous.current = values;
 		preview(gesture.current.begin(values, bounds, atEvent(event)));
 	};
-	const finish = (event: PointerEvent<HTMLDivElement>): void => {
+	const finish = (event: PointerEvent<HTMLDivElement>) => {
 		if (pointer.current !== event.pointerId) return;
 		draftFrame.cancel();
 		if (disabled) { cancel(); return; }
@@ -105,7 +105,7 @@ export default function GraphicEqEditor({ name, label, descriptor, value, disabl
 		}
 		routed.current.clear(); setDraft(null);
 	};
-	const atomic = (index: number, raw: number): void => {
+	const atomic = (index: number, raw: number) => {
 		if (disabled || pointer.current !== null) return;
 		const gain = Math.max(descriptor.minimum, Math.min(descriptor.maximum, Math.round(raw / descriptor.step) * descriptor.step));
 		const callbacks = gestureFor(name, elementId(index));

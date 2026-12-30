@@ -229,7 +229,7 @@ function reconcileOwnedFeatureRequirement(
 	manifest: ProjectFeatureRequirementsManifest,
 	owned: OwnedFeatureRequirement,
 	clips: ProjectClipInventory,
-): ProjectFeatureRequirementsManifest {
+) {
 	const requirement = owned.requirement;
 	const ownedIndex = manifest.requirements.findIndex(
 		(candidate) => candidate.id === requirement.id,

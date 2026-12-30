@@ -41,7 +41,7 @@ export function createParallelStackEffectMailbox(effectCount: number): SharedPar
 	};
 }
 
-function views(mailbox: SharedParallelStackEffectMailbox): MailboxViews {
+function views(mailbox: SharedParallelStackEffectMailbox) {
 	let result = cachedViews.get(mailbox);
 	if (result) return result;
 	const { effectCount, control, payload } = mailbox;

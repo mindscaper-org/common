@@ -234,7 +234,7 @@ async function supported(Decoder: BrowserImageDecoderConstructor, mimeType: stri
 	return typeof Decoder.isTypeSupported !== 'function' || await Decoder.isTypeSupported(mimeType);
 }
 
-function imageDecoderConstructor(): BrowserImageDecoderConstructor | null {
+function imageDecoderConstructor() {
 	const candidate = (globalThis as typeof globalThis & { ImageDecoder?: unknown }).ImageDecoder;
 	return typeof candidate === 'function' ? candidate as BrowserImageDecoderConstructor : null;
 }

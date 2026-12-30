@@ -161,7 +161,7 @@ type StageRequest = Readonly<{ operation: 'prepare'; jobId: unknown; workflowId:
 	stageId: unknown; slotId: unknown; mediaType: unknown; byteLength: unknown; sha256: unknown }>
 	| Readonly<{ operation: 'await'; jobId: unknown; streamId: unknown }>;
 
-function stageRequest(value: unknown): StageRequest {
+function stageRequest(value: unknown) {
 	const row = plainRecord(value, 'workflow stage request');
 	const keys = row.operation === 'prepare'
 		? ['operation', 'jobId', 'workflowId', 'stageId', 'slotId', 'mediaType', 'byteLength', 'sha256']
@@ -197,7 +197,7 @@ function outputReadRequest(value: unknown) {
 	return row;
 }
 
-function plainRecord(value: unknown, label: string): Record<string, unknown> {
+function plainRecord(value: unknown, label: string) {
 	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`The ${label} must be a plain record.`);
 	}
@@ -215,7 +215,7 @@ function ownerReference(value: unknown) {
 	return value && (typeof value === 'object' || typeof value === 'function') ? value : null;
 }
 
-async function pathless<T>(operation: () => PromiseLike<T> | T, message: string): Promise<T> {
+async function pathless<T>(operation: () => PromiseLike<T> | T, message: string) {
 	try { return await operation(); }
 	catch { throw new Error(message); }
 }

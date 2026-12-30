@@ -178,7 +178,7 @@ function audioWarpClipAuthorityContext(
 	return Object.freeze({ clip, track, authority });
 }
 
-function positiveRational(value: unknown, name: string): Rational {
+function positiveRational(value: unknown, name: string) {
 	const result = normalizeAudioWarpCoordinate(value, name);
 	if (result.num <= 0) throw new RangeError(`${name} must be positive.`);
 	return result;

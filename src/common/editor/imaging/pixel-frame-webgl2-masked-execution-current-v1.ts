@@ -30,7 +30,7 @@ function same(a: LinearKernelDescriptorV1, b: LinearKernelDescriptorV1) {
 	return a.schemaVersion === b.schemaVersion && a.width === b.width && a.height === b.height && a.sampleFormat === b.sampleFormat
 		&& a.primaries === b.primaries && a.transfer === b.transfer;
 }
-function current(value: unknown): State {
+function current(value: unknown) {
 	const state = isObjectValue(value) ? PREPARED.get(value) : undefined;
 	if (!state) throw new TypeError('Masked execution requires its private attempt token.'); return state;
 }

@@ -147,7 +147,7 @@ export function createProjectBinLinkedVideoRelinkService(
 		} finally { task.finish(); }
 	}
 
-	async function canRelinkLinkedVideo(clipId: string): Promise<boolean> {
+	async function canRelinkLinkedVideo(clipId: string) {
 		assertNotDisposed(disposed);
 		dependencies.lifetime.assertActive();
 		const project = dependencies.getProject();
@@ -373,7 +373,7 @@ export function createProjectBinLinkedVideoRelinkService(
 		projectToken: EditorProjectToken | null,
 		operationId: number,
 		restoreVisual: boolean,
-	): Promise<unknown> {
+	) {
 		const failures: unknown[] = [];
 		if (restoreVisual && source && projectToken
 			&& operationOwnsSource(projectToken, operationId, source)) {
@@ -436,7 +436,7 @@ export function createProjectBinLinkedVideoRelinkService(
 		return project.id === projectToken.projectId && projectOwnsVideoSource(project, source);
 	}
 
-	function dispose(): Promise<void> {
+	function dispose() {
 		if (disposal) return disposal;
 		disposed = true;
 		dependencies.lifetime.cancelTask(CLASSIFY_VIDEO_RELINK_TASK);

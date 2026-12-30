@@ -173,7 +173,7 @@ function errorStatus(error: unknown, prior: DesktopFfmpegStatus): DesktopFfmpegS
 	});
 }
 
-function nullableText(value: unknown, maximumLength: number): string | null {
+function nullableText(value: unknown, maximumLength: number) {
 	const normalized = text(value, maximumLength);
 	return normalized === '' ? null : normalized;
 }

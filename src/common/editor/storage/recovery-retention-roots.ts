@@ -53,7 +53,7 @@ function damagedShape(value: unknown, validate?: (project: unknown) => boolean) 
 	}
 	return project.revision !== undefined && (!Number.isSafeInteger(project.revision) || Number(project.revision) < 0);
 }
-function collectRawStorageReferences(value: unknown, target: Set<string>, includeMediaId = false): void {
+function collectRawStorageReferences(value: unknown, target: Set<string>, includeMediaId = false) {
 	const pending = [value]; const seen = new Set<object>();
 	let inspected = 0;
 	while (pending.length && inspected < 262_144) {

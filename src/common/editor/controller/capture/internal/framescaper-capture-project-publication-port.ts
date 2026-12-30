@@ -265,8 +265,8 @@ function deriveTargetHistory<
 	runtime: CapturePublicationProjectRuntime<Project, History>,
 	base: Project,
 	command: AudioEditorCommand,
-	baseHistory: History = runtime.createHistory(base),
-): History {
+	baseHistory = runtime.createHistory(base),
+) {
 	const targetHistory = runtime.executeCommand(baseHistory, command, deterministicCommandTime(base));
 	const target = targetHistory.present;
 	const revision = Number(base.revision);
@@ -315,7 +315,7 @@ export function framescaperCaptureProjectFence(
 async function loadExactBase<Project extends CapturePublicationProject>(
 	projects: CapturePublicationProjectRepository<Project>,
 	fence: FramescaperCaptureProjectFenceV1,
-): Promise<Project> {
+) {
 	const base = await projects.load(fence.projectId, { revision: fence.baseRevision });
 	if (!base || base.id !== fence.projectId || Number(base.revision) !== fence.baseRevision
 		|| projectDigest(base) !== fence.baseSha256) {

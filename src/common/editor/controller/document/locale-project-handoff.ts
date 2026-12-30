@@ -52,7 +52,7 @@ export function consumeLocaleProjectHandoff(resources: LocaleProjectHandoffResou
 	} catch { return null; }
 }
 
-function tabStorage(resources: LocaleProjectHandoffResources): HandoffStorage | null {
+function tabStorage(resources: LocaleProjectHandoffResources) {
 	try { return resources.storage() ?? null; }
 	catch { return null; }
 }

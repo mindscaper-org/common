@@ -358,7 +358,7 @@ function planVersionV1(value: unknown): number {
 	return value;
 }
 
-function planVersionV2(value: unknown): NativeQueuePlanVersionV2 {
+function planVersionV2(value: unknown) {
 	if (!(NATIVE_QUEUE_LEGACY_PLAN_VERSIONS as readonly unknown[]).includes(value)
 		&& !(NATIVE_QUEUE_ACTIVE_PLAN_VERSIONS as readonly unknown[]).includes(value)) {
 		throw new NativeQueueRecordError('A native queue record must name an exact executable canonical plan version.');
@@ -440,7 +440,7 @@ function assertLegacyPlanIsPermanentlyBlocked(record: NativeQueueRecordV2): void
 	}
 }
 
-function planAdmissionError(error: unknown): NativeQueueRecordError {
+function planAdmissionError(error: unknown) {
 	const detail = error instanceof Error ? error.message : String(error);
 	return new NativeQueueRecordError(`A native queue record must carry an exact executable canonical plan: ${detail}`);
 }
@@ -537,7 +537,7 @@ function relativeDestination(value: unknown) {
 	}
 }
 
-function progress(value: unknown): number | null {
+function progress(value: unknown) {
 	if (value === null) return null;
 	if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1) {
 		throw new NativeQueueRecordError('A native queue progress value must be null or a ratio in [0, 1].');
@@ -553,7 +553,7 @@ function attempt(value: unknown) {
 	return count;
 }
 
-function failureCode(value: unknown, state: NativeQueueState): string | null {
+function failureCode(value: unknown, state: NativeQueueState) {
 	if (value === null) {
 		if (state === 'failed') {
 			throw new NativeQueueRecordError('A failed native queue record must name why it failed.');
@@ -567,7 +567,7 @@ function member<Value extends string>(
 	value: unknown,
 	values: readonly Value[],
 	label: string,
-): Value {
+) {
 	if (typeof value !== 'string' || !(values as readonly string[]).includes(value)) {
 		throw new NativeQueueRecordError(`A native queue record ${label} must be a known member value.`);
 	}

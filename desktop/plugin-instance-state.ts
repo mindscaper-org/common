@@ -394,7 +394,7 @@ export class PluginInstanceStateStore {
 	}
 
 	/** Retention is bounded on its own, because a retained state is the 16 MiB. */
-	#retentionAtCapacity(instanceId: string): boolean {
+	#retentionAtCapacity(instanceId: string) {
 		return !this.#retained.has(instanceId)
 			&& this.#retained.size >= PLUGIN_OPAQUE_STATE_MAXIMUM_RETAINED_INSTANCES;
 	}
@@ -408,7 +408,7 @@ export class PluginInstanceStateStore {
 	 * prevent — and the released instance earns its verdict back from its next
 	 * oversize answer, so nothing is lost that cannot be re-observed.
 	 */
-	#recordIneligibility(instanceId: string): string | null {
+	#recordIneligibility(instanceId: string) {
 		if (this.#ineligible.has(instanceId)) return null;
 		let released: string | null = null;
 		while (this.#ineligible.size >= PLUGIN_OPAQUE_STATE_MAXIMUM_RETAINED_INSTANCES) {
@@ -559,7 +559,7 @@ function ordinaryBytes(value: unknown, maximumBytes: number, label: string): Uin
 	return value;
 }
 
-function plainRecord(value: unknown, label: string): Record<string, unknown> {
+function plainRecord(value: unknown, label: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
 		throw new HelperContractViolationError('malformed', `${label} must be a plain record.`);
 	}

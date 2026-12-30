@@ -158,7 +158,7 @@ export function createProjectBinLinkedAudioRelinkService(
 		} finally { task.finish(); }
 	}
 
-	async function canRelinkLinkedAudio(clipId: string): Promise<boolean> {
+	async function canRelinkLinkedAudio(clipId: string) {
 		assertNotDisposed(disposed);
 		dependencies.lifetime.assertActive();
 		const project = dependencies.getProject();
@@ -371,7 +371,7 @@ export function createProjectBinLinkedAudioRelinkService(
 		projectToken: EditorProjectToken | null,
 		operationId: number,
 		retirementStarted: boolean,
-	): Promise<unknown> {
+	) {
 		const failures: unknown[] = [];
 		if (retirementStarted && source && projectToken
 			&& operationOwnsSource(projectToken, operationId, source)) {
@@ -461,7 +461,7 @@ function assertNotDisposed(disposed: boolean) {
 	if (disposed) throw new DOMException('The linked-audio relink service is disposed.', 'AbortError');
 }
 
-function requiredSourceMetadata(value: unknown): object {
+function requiredSourceMetadata(value: unknown) {
 	if (!isNonArrayObject(value)) {
 		throw new Error('The linked Project Bin audio source has no stored metadata.');
 	}
@@ -470,7 +470,7 @@ function requiredSourceMetadata(value: unknown): object {
 
 function requiredAudioRelinkBinding(
 	binding: LinkedOriginalBinding,
-): ProjectBinLinkedAudioRelinkBinding {
+) {
 	if (binding.kind !== 'audio'
 		|| !Number.isSafeInteger(binding.byteLength) || Number(binding.byteLength) < 1
 		|| typeof binding.sha256 !== 'string' || !binding.sha256) {

@@ -111,7 +111,7 @@ export function parseAudacityShortcutImport(
 	};
 }
 
-function readRecords(root: XmlElement, legacy: boolean): ImportRecord[] {
+function readRecords(root: XmlElement, legacy: boolean) {
 	const records: ImportRecord[] = [];
 	for (const element of root.children) {
 		if (element.name !== (legacy ? 'command' : 'SC')) continue;
@@ -146,7 +146,7 @@ function boundedShortcutText(value: string) {
 	return value;
 }
 
-function normalizeImportBinding(raw: string, legacy: boolean): string | null {
+function normalizeImportBinding(raw: string, legacy: boolean) {
 	try {
 		// wx RawCtrl means physical Control on macOS, which this editor's portable
 		// primary modifier cannot express. Multi-step Qt sequences are also unsupported.

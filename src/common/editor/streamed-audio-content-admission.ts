@@ -62,7 +62,7 @@ function frame(bytes: Uint8Array): Frame | null {
 	const byteLength = Math.floor((version === 3 ? 144 : 72) * bitrate / sampleRate) + (bytes[2] >> 1 & 1);
 	return { byteLength, sampleRate, version, channels: bytes[3] >> 6 === 3 ? 1 : 2 };
 }
-async function read(file: Blob, start: number, count: number, signal?: AbortSignal): Promise<Uint8Array<ArrayBuffer>> {
+async function read(file: Blob, start: number, count: number, signal?: AbortSignal) {
 	signal?.throwIfAborted();
 	if (start < 0 || start > file.size) return new Uint8Array();
 	const bytes = await raceAbortableRead(() => file.slice(start, Math.min(file.size, start + count)).arrayBuffer(), signal);

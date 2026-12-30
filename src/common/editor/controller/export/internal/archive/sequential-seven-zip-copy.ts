@@ -91,7 +91,7 @@ export async function createSequentialSevenZipCopyArchive<Output>(
 		return sinkAbortPromise;
 	}
 
-	function failArchive(error: unknown): Promise<Error> {
+	function failArchive(error: unknown) {
 		if (failurePromise) return failurePromise;
 		const primary = normalizeError(error);
 		failure = primary;
@@ -134,7 +134,7 @@ export async function createSequentialSevenZipCopyArchive<Output>(
 		expectedByteLength: number,
 		signal: AbortSignal | null,
 		checksum: Crc32,
-	): Promise<void> {
+	) {
 		const reader = blob.stream().getReader();
 		activeReader = reader;
 		readerCancelPromise = null;
@@ -384,7 +384,7 @@ class SevenZipHeaderWriter {
 		return Uint8Array.from(this.#bytes);
 	}
 
-	#append(value: number): void {
+	#append(value: number) {
 		this.#byteLength = addSafeIntegers(this.#byteLength, 1);
 		this.#bytes?.push(value);
 	}
@@ -504,7 +504,7 @@ function addSafeIntegers(...values: readonly number[]) {
 	return sum;
 }
 
-function combinedCleanupError(errors: readonly Error[]): Error | null {
+function combinedCleanupError(errors: readonly Error[]) {
 	if (!errors.length) return null;
 	if (errors.length === 1) return errors[0];
 	return new AggregateError(errors, 'Multiple 7z Copy cleanup operations failed.');

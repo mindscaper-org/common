@@ -102,7 +102,7 @@ export async function encodePixelFramePngV1(value: unknown, optionsValue: unknow
 	}
 }
 
-function writeChunk(output: Uint8Array, offset: number, type: string, data: Uint8Array): number {
+function writeChunk(output: Uint8Array, offset: number, type: string, data: Uint8Array) {
 	const view = dataViewOf(output);
 	view.setUint32(offset, data.length);
 	for (let index = 0; index < 4; index++) output[offset + 4 + index] = type.charCodeAt(index);

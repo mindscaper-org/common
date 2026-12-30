@@ -48,7 +48,7 @@ function CorridorKeyRunDialog({ bridgeScope, controller, copy, onClose }: Props)
 	useEffect(() => () => { pending.current?.abort(); }, []);
 	const close = () => { pending.current?.abort(); onClose(); };
 	const available = bridge !== null && bridge.videoKeying !== undefined && runtime !== null && manager !== null;
-	async function runKeying(): Promise<void> {
+	async function runKeying() {
 		if (!available || !bridge || !runtime || !manager || pending.current) return;
 		const cancellation = new AbortController(); pending.current = cancellation;
 		setError(''); setProgress({ phase: 'decoding', completed: 0, total: null });

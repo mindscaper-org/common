@@ -285,7 +285,7 @@ export function createFrequencyWaveformSourceService<
 		});
 	}
 
-	function pumpGenerationQueue(): void {
+	function pumpGenerationQueue() {
 		while (activeGenerations < MAXIMUM_CONCURRENT_GENERATIONS && generationQueue.length) {
 			const job = generationQueue.shift()!;
 			if (job.settled || job.signal.aborted) {
@@ -345,7 +345,7 @@ export function createFrequencyWaveformSourceService<
 		return evicted;
 	}
 
-	function clearRuntime(): void {
+	function clearRuntime() {
 		runtimeGeneration += 1;
 		for (const request of requestAbortControllers.values()) request.controller.abort();
 		requestAbortControllers.clear();
@@ -384,7 +384,7 @@ export function createFrequencyWaveformSourceService<
 	function currentSource(
 		projectId: string,
 		source: RequiredFrequencyWaveformSource,
-	): RequiredFrequencyWaveformSource | null {
+	) {
 		const project = dependencies.getProject();
 		if (!project || project.id !== projectId) return null;
 		const current = requiredAudioSource(dependencies.findSource(project, source.id));
@@ -439,7 +439,7 @@ function matchingAnalysis(
 	value: unknown,
 	source: RequiredFrequencyWaveformSource,
 	crossovers: FrequencyWaveformCrossovers,
-): FrequencyWaveformAnalysis | null {
+) {
 	try {
 		const analysis = validateFrequencyWaveformAnalysis(value);
 		return analysis.frameCount === source.frameCount

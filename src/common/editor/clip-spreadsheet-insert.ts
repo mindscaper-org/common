@@ -189,12 +189,12 @@ function validateTrack(track: InsertTrack | undefined) {
 	if (track.type !== undefined && track.type !== 'audio') throw new RangeError('New audio clips require an audio track.');
 	if (track.locked) throw new RangeError('The destination track is locked.');
 }
-function insertProject(value: unknown): InsertProject {
+function insertProject(value: unknown) {
 	if (!value || typeof value !== 'object') throw new RangeError('An open project is required.');
 	return value as InsertProject;
 }
 interface NamedIndex<Value> { readonly ids: Map<string, Value>; readonly names: Map<string, Value[]> }
-function namedIndex<Value extends { readonly id: string; readonly name: string }>(values: readonly Value[]): NamedIndex<Value> {
+function namedIndex<Value extends { readonly id: string; readonly name: string }>(values: readonly Value[]) {
 	const index: NamedIndex<Value> = { ids: new Map(), names: new Map() };
 	for (const value of values) indexNamed(index, value);
 	return index;

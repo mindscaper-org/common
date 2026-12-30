@@ -186,7 +186,7 @@ function normalizeAudioTracks(value: unknown): readonly (ProjectTrackV21 & {
  * validateMixerGraphV21 report the edge as dangling and took play and export
  * down with it.
  */
-function rackEffects(host: ProjectEffectHostV21 | undefined): readonly EngineEffect[] {
+function rackEffects(host: ProjectEffectHostV21 | undefined) {
 	if (!Array.isArray(host?.effects)) return Object.freeze([])
 	return Object.freeze(host.effects.filter((effect): effect is EngineEffect => (
 		Boolean(effect) && typeof effect === 'object'
@@ -305,7 +305,7 @@ function createAutomationLatencyResolver(
 	compensationFrames: ReadonlyMap<string, number>,
 ): (address: unknown) => number {
 	const edges = new Map(graph.edges.map((edge) => [edge.id, edge]))
-	return (value: unknown): number => {
+	return (value: unknown) => {
 		const address = normalizeParameterAddress(value)
 		if (address.kind === 'strip') return outputFrames.get(mixerEndpointKeyV21(address.strip)) ?? 0
 		if (address.kind === 'edge') {

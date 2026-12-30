@@ -30,7 +30,7 @@ function superclockOnSegment(point: ArdourTempoPoint, tick: number) {
 }
 
 export function createArdourTempoClock(points: readonly ArdourTempoPoint[]) {
-	const segment = (axis: 'tick' | 'superclock', target: number): ArdourTempoPoint => {
+	const segment = (axis: 'tick' | 'superclock', target: number) => {
 		let low = 0, high = points.length;
 		while (low + 1 < high) {
 			const middle = Math.floor((low + high) / 2);
@@ -111,7 +111,7 @@ export function createArdourSessionTime(root: XmlElement, sampleRate: number) {
 		if (!tempo) throw new ArdourBeatClockUnavailableError(tempoProblem ?? 'Ardour beat positions require a tempo map.');
 		return tempo;
 	};
-	const position = (value: string | undefined): Rational => {
+	const position = (value: string | undefined) => {
 		const match = /^([ab])?(\d+)$/u.exec(value ?? '');
 		const count = Number(match?.[2]);
 		if (!Number.isSafeInteger(count)) throw new RangeError('Invalid Ardour time position.');

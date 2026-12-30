@@ -370,7 +370,7 @@ function createPreparedDirectSave(options: Readonly<{
 		}
 	}
 
-	async function requestAbort(reason?: unknown): Promise<void> {
+	async function requestAbort(reason?: unknown) {
 		if (committed) return;
 		abortRequested = true;
 		abortReason ??= reason ?? new DOMException('The file operation was cancelled.', 'AbortError');
@@ -398,7 +398,7 @@ function createPreparedDirectSave(options: Readonly<{
 		throw primary;
 	}
 
-	function savedFile(): DirectSavedFile {
+	function savedFile() {
 		if (!committed) throw new Error('The direct-save destination has not been committed.');
 		return committed;
 	}

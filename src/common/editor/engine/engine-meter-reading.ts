@@ -95,7 +95,7 @@ function readFrequencyData(analyser: AnalyserNode): Float32Array | null {
 	return values;
 }
 
-function readSpectrum(analyser: AnalyserNode, channelAnalysers?: readonly AnalyserNode[]): readonly number[] {
+function readSpectrum(analyser: AnalyserNode, channelAnalysers?: readonly AnalyserNode[]) {
 	const channels = (channelAnalysers?.length ? channelAnalysers : [analyser])
 		.map(readFrequencyData).filter((values): values is Float32Array => values !== null);
 	if (!channels.length) return EMPTY_VALUES;

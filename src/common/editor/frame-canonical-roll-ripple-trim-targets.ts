@@ -127,7 +127,7 @@ function rippleSuffixClosure(
 	project: FrameTrimDataRecord,
 	index: FrameTrimProjectIndex,
 	edgeParticipants: readonly FrameCanonicalTrimParticipant[],
-): readonly FrameCanonicalTrimParticipant[] {
+) {
 	const edgeVideo = edgeParticipants.find(({ video }) => video !== null)?.video ?? null;
 	const edgeIds = new Set(edgeParticipants.map(({ clipId }) => clipId));
 	const cutByTrackId = new Map(edgeParticipants.map((item) => [item.trackId, item.timelineEnd]));
@@ -175,7 +175,7 @@ function uniqueTouchingNeighbor(
 	active: FrameCanonicalTrimParticipant,
 	edge: FrameCanonicalTrimEdge,
 	editSample: number,
-): FrameCanonicalTrackSpan {
+) {
 	const candidates = frameCanonicalTrackSpans(index, active.trackId).filter((item) => (
 		item.clipId !== active.clipId
 		&& (edge === 'right' ? item.timelineStart === editSample : item.timelineEnd === editSample)

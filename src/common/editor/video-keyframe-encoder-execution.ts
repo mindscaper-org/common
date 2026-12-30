@@ -95,7 +95,7 @@ interface RgbaProduction {
 async function writeRgbaFrames(
 	context: VideoKeyframeExecutionProductionContext,
 	production: RgbaProduction,
-): Promise<void> {
+) {
 	const { frameSource, producer, target, workload, signal, assertCurrent } = production;
 	const ready = () => assertEncodingReady(signal, context.signal, assertCurrent);
 	for (let index = 0; index < workload.frameCount; index += 1) {

@@ -282,7 +282,7 @@ function exactRecord(
 	value: unknown,
 	keys: readonly string[],
 	label: string,
-): Record<string, unknown> {
+) {
 	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)
 		|| Reflect.ownKeys(value).length !== keys.length) {

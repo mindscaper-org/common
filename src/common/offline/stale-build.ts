@@ -211,7 +211,7 @@ function inventoryAssetPaths(audit: unknown): ReadonlySet<string> | null {
 	return paths;
 }
 
-function parseUrl(value: string, base?: string): URL | null {
+function parseUrl(value: string, base?: string) {
 	try {
 		return base === undefined ? new URL(value) : new URL(value, base);
 	} catch {

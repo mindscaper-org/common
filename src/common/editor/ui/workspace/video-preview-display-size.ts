@@ -48,7 +48,7 @@ function resolveCachedDisplaySize(
 	source: unknown,
 	video: DecodedVideo | null | undefined,
 	useSourceGeometry: boolean,
-): { width: number; height: number } | null {
+) {
 	const decodedWidth = Number(video?.videoWidth);
 	const decodedHeight = Number(video?.videoHeight);
 	if (!source || typeof source !== 'object' || !decodedWidth || !decodedHeight) return null;

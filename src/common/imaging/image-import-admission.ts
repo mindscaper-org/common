@@ -208,7 +208,7 @@ function closedRecord(
 	value: unknown,
 	allowedKeys: ReadonlySet<string>,
 	label: string,
-): Record<string, unknown> {
+) {
 	if (!isNonArrayObject(value)) {
 		refuse('invalid-request', `A ${label} must be a plain object.`);
 	}

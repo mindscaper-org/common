@@ -131,7 +131,7 @@ export function planModuleTests(options: ModuleTestPlanOptions): ModuleTestPlan 
 	return { mode: 'focused', modules: sorted(modules), nodeTests: sorted(selectedNode), browserTests: sorted(selectedBrowser), products: sorted(products), reasons: sorted(reasons) };
 }
 
-function moduleDependencies(policy: ModulePolicy, seeds: readonly string[]): string[] {
+function moduleDependencies(policy: ModulePolicy, seeds: readonly string[]) {
 	const found = new Set(seeds);
 	const pending = [...seeds];
 	for (let index = 0; index < pending.length; index++) {
@@ -142,7 +142,7 @@ function moduleDependencies(policy: ModulePolicy, seeds: readonly string[]): str
 	return [...found];
 }
 
-function testOwners(policy: ModulePolicy, file: string): string[] {
+function testOwners(policy: ModulePolicy, file: string) {
 	const owners = new Set<string>();
 	for (const module of policy.modules) {
 		if (matches(file, module.nodeTests) || matches(file, module.browserTests ?? [])) owners.add(module.id);
@@ -174,7 +174,7 @@ function changedTestCoverage(
 	return { modules: sorted(modules), failures, classified: changedTests.length > 0 };
 }
 
-function runtimeOwners(file: string, policy: ModulePolicy, current: ModuleSnapshot, base?: ModuleSnapshot): string[] {
+function runtimeOwners(file: string, policy: ModulePolicy, current: ModuleSnapshot, base?: ModuleSnapshot) {
 	const owners = new Set<string>();
 	for (const input of policy.runtimeInputs ?? []) {
 		if (!matches(file, input.dependencies)) continue;

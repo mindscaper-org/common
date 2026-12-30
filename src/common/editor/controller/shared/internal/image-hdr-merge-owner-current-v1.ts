@@ -79,7 +79,7 @@ async function stageSources(captured: Readonly<CapturedImageHdrMergeCurrentV1>, 
 }
 
 async function renderMaster(captured: Readonly<CapturedImageHdrMergeCurrentV1>, store: Readonly<ImageHdrPixelStagingStoreV1>,
-	handles: readonly Readonly<ImageHdrPixelStagingHandleV1>[], aligned: Readonly<ImageHdrAlignedMergePlanV1>, check: () => void): Promise<Readonly<ImageHdrMergeResultCurrentV1>> {
+	handles: readonly Readonly<ImageHdrPixelStagingHandleV1>[], aligned: Readonly<ImageHdrAlignedMergePlanV1>, check: () => void) {
 	const provenance = normalizeImageHdrOriginalProvenanceV1({ ...captured.facts, output: aligned.output,
 		inputs: captured.facts.inputs.map((input, index) => ({ ...input, offset: { x: aligned.offsets[index].x, y: aligned.offsets[index].y },
 			alignmentError: aligned.offsets[index].error, alignmentSupport: aligned.offsets[index].support })) });

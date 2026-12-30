@@ -309,7 +309,7 @@ function requiredDataProperty(value: DataRecord, key: string, name: string): unk
 	return descriptor.value;
 }
 
-function closedDataRecord(value: unknown, allowed: ReadonlySet<string>, name: string): DataRecord {
+function closedDataRecord(value: unknown, allowed: ReadonlySet<string>, name: string) {
 	if (!isPlainRecord(value)) throw new TypeError(`${name} must be a plain data object.`);
 	const snapshot = Object.create(null) as DataRecord;
 	const present = new Set<string>();

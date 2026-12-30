@@ -170,7 +170,7 @@ export class FramescaperCaptureSessionManifestRepository {
 	}
 }
 
-function inventoryManifest(key: string, value: unknown, projectId: string): FramescaperCaptureSessionManifestV1 | null {
+function inventoryManifest(key: string, value: unknown, projectId: string) {
 	if (hasFramescaperCaptureCreationKind(value)) {
 		normalizeFramescaperCaptureSessionCreation(value);
 		return null;
@@ -284,7 +284,7 @@ function assertStreamForward(
 	expected: FramescaperCaptureStreamManifestV1,
 	next: FramescaperCaptureStreamManifestV1,
 	prefixMayAdvance: boolean,
-): void {
+) {
 	if (!playabilityCanTransition(expected.playability, next.playability)) {
 		throw new Error('Framescaper capture playability evidence cannot move backward.');
 	}

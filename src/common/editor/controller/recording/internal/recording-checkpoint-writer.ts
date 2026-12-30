@@ -30,7 +30,7 @@ export function createRecordingCheckpointWriter(options: CheckpointWriterOptions
 	let finishing: Promise<RecordingWriterFinish> | null = null;
 
 	const snapshot = () => Object.freeze([...committed]);
-	const commitActive = async (metadata: Readonly<Record<string, unknown>>): Promise<void> => {
+	const commitActive = async (metadata: Readonly<Record<string, unknown>>) => {
 		const writer = active;
 		if (!writer || writer.framesWritten <= 0) return;
 		const frameCount = writer.framesWritten;

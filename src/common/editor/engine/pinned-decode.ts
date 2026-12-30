@@ -79,7 +79,7 @@ async function attemptPinnedDecode(
 	}
 }
 
-async function decodeWithDeadline(decode: NativeDecoder, encoded: ArrayBuffer, signal?: AbortSignal): Promise<AudioBuffer | typeof STALLED> {
+async function decodeWithDeadline(decode: NativeDecoder, encoded: ArrayBuffer, signal?: AbortSignal) {
 	// A native attempt can detach its input. Keep the bytes for retry or fallback.
 	const read = () => decode(encoded.slice(0));
 	if (encoded.byteLength > MAXIMUM_RETRY_BYTES) return raceAbortableRead(read, signal);

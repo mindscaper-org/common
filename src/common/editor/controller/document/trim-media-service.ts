@@ -202,7 +202,7 @@ async function runProjectTrim(request: TrimMediaProjectRequest, plan: TrimMediaP
 }
 
 /** Keep planner failures alongside the final cut and rebind outcomes. */
-function mergeTrimReports(planned: DeliveryReport, cut: DeliveryReport, moved: DeliveryReport): DeliveryReport {
+function mergeTrimReports(planned: DeliveryReport, cut: DeliveryReport, moved: DeliveryReport) {
 	const draft = createDeliveryReport({
 		format: 'trim-media', container: null, codec: null,
 		sampleRate: null, channelCount: null, lossless: null,
@@ -280,7 +280,7 @@ async function writeManaged(
 	bytes: Uint8Array,
 	sha256: string,
 	signal: AbortSignal | undefined,
-): Promise<void> {
+) {
 	let writer: MediaAssetWriterLike;
 	try {
 		writer = await request.store.beginMediaAssetWrite(storageKey, { mimeType: '' }, {
@@ -323,7 +323,7 @@ function hasPcmStore(store: TrimMediaStore): store is TrimMediaStore & TrimPcmSt
 		&& typeof store.discardSourceIfCurrent === 'function';
 }
 
-function rationalRate(value: unknown): Readonly<{ num: number; den: number }> {
+function rationalRate(value: unknown) {
 	if (isFiniteNumber(value) && value > 0) {
 		return Object.freeze({ num: Math.round(value * 1000), den: 1000 });
 	}
@@ -338,7 +338,7 @@ function rationalRate(value: unknown): Readonly<{ num: number; den: number }> {
 	throw new TypeError('Trimming a video source requires its frame rate.');
 }
 
-async function digestHex(bytes: Uint8Array): Promise<string> {
+async function digestHex(bytes: Uint8Array) {
 	const digest = await crypto.subtle.digest('SHA-256', bytes.slice().buffer);
 	return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 }

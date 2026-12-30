@@ -383,7 +383,7 @@ function Progress({ copy, progress }: Readonly<{
 	</div>;
 }
 
-function phaseMessage(copy: Copy, snapshot: LocalAssistanceSnapshot): string | null {
+function phaseMessage(copy: Copy, snapshot: LocalAssistanceSnapshot) {
 	if (snapshot.phase === 'idle' || snapshot.phase === 'loading') {
 		return text(copy, 'localAssistanceLoading', 'Preparing Local Assistance.');
 	}

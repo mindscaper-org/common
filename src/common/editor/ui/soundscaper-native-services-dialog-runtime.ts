@@ -41,8 +41,8 @@ export function createSoundscaperNativeServicesDialogRuntime(
 	};
 	const perform = (
 		action: SoundscaperNativeServicesDialogAction,
-	): Promise<SoundscaperNativeServicesDialogState> => {
-		const execute = async (): Promise<SoundscaperNativeServicesDialogState> => {
+	) => {
+		const execute = async () => {
 			const writes = 'instanceId' in action ? pendingNativePluginParameterWrites(action.instanceId) : null;
 			if (writes) {
 				try { await writes; }

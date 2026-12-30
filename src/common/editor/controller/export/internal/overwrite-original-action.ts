@@ -43,7 +43,7 @@ export function createOriginalOverwriteActions(runtime: OriginalOverwriteRuntime
 			&& !selectAudioEditorControllerEditBlock(runtime.state).blocked
 			&& Array.isArray(project?.clips) && project.clips.length > 0 && originalFile() !== null;
 	};
-	async function overwriteOriginal(): Promise<unknown> {
+	async function overwriteOriginal() {
 		if (!available()) return;
 		const original = originalFile();
 		if (!original || !runtime.fileService?.prepareOriginalOverwrite) return;

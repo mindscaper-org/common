@@ -45,7 +45,7 @@ function unavailableCapability(format: DesktopVideoExportFormat): DesktopVideoEx
 function normalizeFormatCapability(
 	format: DesktopVideoExportFormat,
 	value: unknown,
-): DesktopVideoExportFormatCapability {
+) {
 	if (isRecord(value) && value.available === false && value.provider === null
 		&& boundedReason(value.reason)) {
 		return Object.freeze({ available: false, provider: null, reason: value.reason });

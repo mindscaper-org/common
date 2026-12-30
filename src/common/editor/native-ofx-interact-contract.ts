@@ -266,7 +266,7 @@ function validateResultAuthority(
 	applyFramescaperOpenFxInteractMutationsV1(expected.effect, result.parameterMutations);
 }
 
-function acceptedSequenceList(value: unknown): readonly number[] {
+function acceptedSequenceList(value: unknown) {
 	if (!Array.isArray(value) || value.length > OFX_INTERACT_MAXIMUM_EVENTS_V1
 		|| Reflect.ownKeys(value).length !== value.length + 1) {
 		throw contractError('An OpenFX Interact result carries a malformed accepted sequence list.');
@@ -304,7 +304,7 @@ function standardParameter(context: OfxContext, name: string) {
 		|| (context === 'transition' && name === 'Transition');
 }
 
-function plainRecord(value: unknown, label: string): Record<string, unknown> {
+function plainRecord(value: unknown, label: string) {
 	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw contractError(`A ${label} must be a plain record.`);
@@ -325,7 +325,7 @@ function exactKeys(record: Record<string, unknown>, keys: readonly string[], lab
 	}
 }
 
-function deepFreeze<T>(value: T): T {
+function deepFreeze<T>(value: T) {
 	if (value && typeof value === 'object' && !ArrayBuffer.isView(value) && !Object.isFrozen(value)) {
 		for (const child of Object.values(value as Record<string, unknown>)) deepFreeze(child);
 		Object.freeze(value);

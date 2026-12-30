@@ -22,7 +22,7 @@ export function createMotionPreviewWorkerBackend(port: MotionPreviewWorkerPort, 
 	let loadAsset: MotionPreviewAssetLoader | null = null; let decodeFootage: MotionPreviewFootageDecoder | undefined;
 	const pending = new Map<number, Pending>();
 	let draining: MotionPreviewWorkerDrain | null = null;
-	const onMessage = (event: MessageEvent<MotionPreviewWorkerResponse>): void => {
+	const onMessage = (event: MessageEvent<MotionPreviewWorkerResponse>) => {
 		const message = event.data;
 		if (message.type === 'asset' || message.type === 'footage') { void provide(message).catch((error: unknown) => failAll(asError(error))); return; }
 		const request = pending.get(message.requestId); if (!request) return;
@@ -61,7 +61,7 @@ export function createMotionPreviewWorkerBackend(port: MotionPreviewWorkerPort, 
 					: new MotionPreviewWorkerUnavailableError('The motion preview worker exceeded its 30-second response deadline.')));
 			const request: Pending = { signal: resourceSignal, cancellation, drain, cancelled: false, resolve, reject, finish: drain.finish, progress: watchdog.progress,
 				cleanup() { watchdog.stop(); signal.removeEventListener('abort', cancel); } };
-			const cancel = (): void => {
+			const cancel = () => {
 				if (disposed || request.cancelled) return;
 				request.cancelled = true; watchdog.cancel(); draining = drain; cancellation.abort(); request.reject(new DOMException('Motion preview was cancelled.', 'AbortError'));
 				try { port.postMessage({ type: 'cancel', requestId: message.requestId }); }
@@ -91,7 +91,7 @@ export function createMotionPreviewWorkerBackend(port: MotionPreviewWorkerPort, 
 			}
 		} catch (value) { if (!disposed) { const error = asError(value); port.postMessage({ type: 'resource-error', resourceId: message.resourceId, message: error.message, name: error.name }); } }
 	}
-	function failAll(error: Error): void {
+	function failAll(error: Error) {
 		if (disposed) return; disposed = true;
 		for (const request of pending.values()) { request.cleanup(); request.cancellation.abort(); request.reject(error); request.finish(); } pending.clear(); draining = null;
 		port.removeEventListener('message', onMessage); port.removeEventListener('error', onFailure); port.removeEventListener('messageerror', onFailure); port.terminate();

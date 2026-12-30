@@ -112,7 +112,7 @@ export function flattenAup4MusicalMaps(
 	});
 }
 
-function rationalNumber(value: unknown, name: string): number {
+function rationalNumber(value: unknown, name: string) {
 	const rational = recordOrNull(value);
 	if (!rational) throw new TypeError(`${name} is invalid.`);
 	const numerator = Number(rational.num);

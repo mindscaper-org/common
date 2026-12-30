@@ -74,7 +74,7 @@ export function collectCustomToolbarButtonActions(
 		parents: readonly string[],
 		ancestorDisabled = false,
 		ancestorReason?: string,
-	): void => {
+	) => {
 		for (const input of items) {
 			if (input.divider) continue;
 			const item = materializeApplicationMenu(input);

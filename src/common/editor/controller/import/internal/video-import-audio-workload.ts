@@ -173,8 +173,8 @@ function resampledFrames(frames: number, from: number, to: number) {
 	return Math.ceil(frames * to / from);
 }
 
-async function readMovie(file: Blob, signal?: AbortSignal): Promise<Uint8Array<ArrayBuffer> | null> {
-	const read = async (start: number, length: number): Promise<Uint8Array<ArrayBuffer>> => {
+async function readMovie(file: Blob, signal?: AbortSignal) {
+	const read = async (start: number, length: number) => {
 		const bytes = await raceAbortableRead(() => file.slice(start, start + length).arrayBuffer(), signal);
 		signal?.throwIfAborted();
 		if (bytes.byteLength !== length) throw new RangeError('Incomplete movie metadata.');

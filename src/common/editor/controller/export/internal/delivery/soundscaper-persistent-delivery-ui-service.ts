@@ -163,7 +163,7 @@ export function createSoundscaperPersistentDeliveryUiService(
 		return refreshInFlight;
 	}
 
-	async function latestQueueSequence(): Promise<number> {
+	async function latestQueueSequence() {
 		let sequence = mirrorSequence;
 		for (;;) {
 			const page = await runtime.bridge.events({ afterSequence: sequence, limit: 250 });
@@ -359,7 +359,7 @@ async function savedProjectIdentity(
 function batchDeliveryReport(
 	entries: readonly SoundscaperPersistentDeliverySummary[],
 	batchIdValue: string,
-): DeliveryReport | null {
+) {
 	const batchId = text(batchIdValue, 'batch id');
 	const rows = entries.filter((entry) => entry.batchId === batchId && entry.batchMember !== null);
 	if (rows.length === 0) return null;
@@ -388,7 +388,7 @@ function summary(value: unknown): SoundscaperPersistentDeliverySummary {
 	return Object.freeze({ ...row });
 }
 
-function batchMember(value: unknown): DeliveryBatchMember {
+function batchMember(value: unknown) {
 	const row = record(value, 'persistent delivery batch member') as unknown as DeliveryBatchMember;
 	text(row.memberId, 'batch member id');
 	text(row.label, 'batch member label');
@@ -443,7 +443,7 @@ function assertExactLocalProject(
 	}
 }
 
-function record(value: unknown, label: string): Readonly<Record<string, unknown>> {
+function record(value: unknown, label: string) {
 	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`The ${label} must be a plain record.`);
@@ -451,7 +451,7 @@ function record(value: unknown, label: string): Readonly<Record<string, unknown>
 	return value as Readonly<Record<string, unknown>>;
 }
 
-function definedRecord(value: unknown, label: string): Readonly<Record<string, unknown>> {
+function definedRecord(value: unknown, label: string) {
 	const source = record(value, label);
 	const snapshot: Record<string, unknown> = {};
 	for (const [key, child] of Object.entries(source)) {

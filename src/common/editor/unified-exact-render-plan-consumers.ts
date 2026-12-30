@@ -163,7 +163,7 @@ function createUnifiedExactRenderTransitionResolver(
 	});
 }
 
-function clipById(plan: UnifiedExactRenderPlan, clipId: string): UnifiedExactRenderClipNode {
+function clipById(plan: UnifiedExactRenderPlan, clipId: string) {
 	const clip = plan.nodes.find((node): node is UnifiedExactRenderClipNode => (
 		node.kind === 'clip' && node.clipId === clipId
 	));

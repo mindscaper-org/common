@@ -50,7 +50,7 @@ function captureBinding(original: unknown, photoIdValue: unknown, revision: unkn
 	return {
 		read: <Result>(consume: (view: Readonly<PhotoLibraryDevelopOriginalFrameV1>) => Result | Promise<Result>, requestOptions?: Readonly<{ signal?: AbortSignal }>) =>
 			Reflect.apply(read, original, [request, consume, requestOptions]) as Promise<Result>,
-		frame: (view: Readonly<PhotoLibraryDevelopOriginalFrameV1>): Readonly<PixelFrameV1> => {
+		frame: (view: Readonly<PhotoLibraryDevelopOriginalFrameV1>) => {
 			const value = record(view, 'repair Original view', ['photoId', 'revision', 'frame']);
 			if (field(value, 'photoId', 'repair Original view') !== photoId || field(value, 'revision', 'repair Original view') !== revision) throw new Error('Repair Original changed Photo identity or revision.');
 			return field(value, 'frame', 'repair Original view') as Readonly<PixelFrameV1>;

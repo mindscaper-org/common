@@ -36,7 +36,7 @@ export async function copyBundledPluginPayload(options: Options) {
 	return Object.freeze({ code: Object.freeze(code), resources: validateBundledPluginResources(resources, 'payload/runtime/') });
 }
 
-async function regularFiles(root: string, directory: string): Promise<string[]> {
+async function regularFiles(root: string, directory: string) {
 	const result: string[] = [];
 	for (const entry of await readdir(join(root, directory), { withFileTypes: true })) {
 		const path = `${directory}/${entry.name}`;

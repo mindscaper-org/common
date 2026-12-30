@@ -119,12 +119,12 @@ function integer(value: unknown) {
 	return typeof value === 'number' && Number.isSafeInteger(value) ? value : null;
 }
 
-function nonNegativeInteger(value: unknown): number | null {
+function nonNegativeInteger(value: unknown) {
 	const result = integer(value);
 	return result !== null && result >= 0 ? result : null;
 }
 
-function positiveInteger(value: unknown): number | null {
+function positiveInteger(value: unknown) {
 	const result = integer(value);
 	return result !== null && result > 0 ? result : null;
 }

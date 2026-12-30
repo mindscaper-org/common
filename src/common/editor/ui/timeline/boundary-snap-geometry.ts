@@ -45,7 +45,7 @@ function intervalIndex<Value>(values: readonly Interval<Value>[]): SnapIntervalI
 	return {
 		query(start, end) {
 			const found: Value[] = [];
-			function visit(first: number, last: number): void {
+			function visit(first: number, last: number) {
 				if (first >= last) return;
 				const middle = first + Math.floor((last - first) / 2);
 				if (maximumEnds[middle] <= start) return;

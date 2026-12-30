@@ -65,10 +65,10 @@ export async function withPixelFrameWebGl2MaskOverlayCurrentV1<Result>(planValue
 		if (failures.length === 1) throw failures[0];
 		if (failures.length > 1) throw new AggregateError(failures, 'GPU overlay work failed.', { cause: failures[0] });
 	};
-	const join = <Output>(task: Promise<Output>): Promise<Output> => {
+	const join = <Output>(task: Promise<Output>) => {
 		const child = task.then(() => undefined, () => undefined); pending.add(child); void child.then(() => { pending.delete(child); }); return task;
 	};
-	const copyStripe = (top: number, rows: number, target: Uint8Array<ArrayBuffer>): void => {
+	const copyStripe = (top: number, rows: number, target: Uint8Array<ArrayBuffer>) => {
 		check(); const width = plan.finalExtent.width, count = width * rows;
 		if (!Number.isSafeInteger(top) || !Number.isSafeInteger(rows) || top < 0 || rows < 1 || top + rows > plan.finalExtent.height || count > 65536) throw new RangeError('GPU overlay canonical stripe has invalid extent.');
 		if (Reflect.apply(TAG, target, []) !== 'Uint8Array' || Reflect.apply(OFFSET, target, []) !== 0 || Reflect.apply(LENGTH, target, []) !== count) throw new TypeError('GPU overlay requires exact canonical stripe storage.');
@@ -178,7 +178,7 @@ export async function withPixelFrameWebGl2MaskOverlayCurrentV1<Result>(planValue
 	return result;
 }
 
-function upload(gl: WebGL2RenderingContext, program: WebGLProgram, step: Step, scratch: Float32Array<ArrayBuffer>): void {
+function upload(gl: WebGL2RenderingContext, program: WebGLProgram, step: Step, scratch: Float32Array<ArrayBuffer>) {
 	gl.uniform1i(gl.getUniformLocation(program, 'uOverlayKind'), step.kind === 'geometry' ? 1 : 2);
 	gl.uniform2i(gl.getUniformLocation(program, 'uSourceExtent'), step.source.width, step.source.height);
 	if (step.kind === 'lens-distortion') { gl.uniform1f(gl.getUniformLocation(program, 'uLensCoefficient'), step.lens.coefficient); return; }

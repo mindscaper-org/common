@@ -17,7 +17,7 @@ let pending = false;
 
 scope.addEventListener('message', ({ data }) => { void execute(data); });
 
-async function execute(request: RexImportRequest): Promise<void> {
+async function execute(request: RexImportRequest) {
 	if (pending) return;
 	pending = true;
 	try {

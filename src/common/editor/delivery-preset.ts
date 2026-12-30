@@ -226,7 +226,7 @@ export function resolveDeliveryPresetAvailability(
 	});
 }
 
-function findLicensingRow(matrix: unknown, rowId: string): Record<string, unknown> | null {
+function findLicensingRow(matrix: unknown, rowId: string) {
 	if (!isRecord(matrix)) return null;
 	for (const value of Object.values(matrix)) {
 		if (!Array.isArray(value)) continue;

@@ -95,7 +95,7 @@ export async function maintainOpenedProjectWithLinkedVideoOriginalReachability(
 	});
 }
 
-async function durableMaintenanceAvailable(dependencies: OpenMaintenanceAdmission): Promise<boolean> {
+async function durableMaintenanceAvailable(dependencies: OpenMaintenanceAdmission) {
 	try { return await dependencies.isDurable() === true; }
 	catch { return false; }
 }

@@ -99,7 +99,7 @@ export function createEqPreviewPlayback(options: EqPreviewPlaybackOptions) {
 		if (previous) retireEqPreviewSource(previous, now);
 	}
 
-	async function audition(bandId: string | null): Promise<boolean> {
+	async function audition(bandId: string | null) {
 		if (!source || !isCurrent() || (bandId !== null && !options.hasBand(bandId))) return false;
 		cancelPending();
 		if (bandId === auditionBandId) return true;

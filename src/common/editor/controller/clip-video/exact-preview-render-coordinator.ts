@@ -49,7 +49,7 @@ export function createExactPreviewRenderCoordinator(requestLatestFrame: () => vo
 		return true;
 	}
 
-	async function run<Frame>(request: ExactPreviewRenderRequest<Frame>): Promise<void> {
+	async function run<Frame>(request: ExactPreviewRenderRequest<Frame>) {
 		if (failure) throw failure.value;
 		if (retired) throw new Error('The exact preview renderer is retired.');
 		if (deferWhileActive()) return;
@@ -102,7 +102,7 @@ export function createExactPreviewRenderCoordinator(requestLatestFrame: () => vo
 		return join(held);
 	}
 
-	function retire(): Promise<void> {
+	function retire() {
 		if (retirement) return retirement;
 		retired = true; epoch = {}; pending = false;
 		const held = active;

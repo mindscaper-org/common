@@ -117,7 +117,7 @@ export function createSourceEditorEffects<Buffer extends AudioBufferLike>(depend
 		}
 		return buffer;
 	}
-	async function loadSourceAudio(clipId: string): Promise<Buffer> {
+	async function loadSourceAudio(clipId: string) {
 		const clip = dependencies.getProject().clips.find((item) => item.id === clipId);
 		if (!clip || clip.kind !== 'audio') throw new RangeError('Select an audio clip to load its source.');
 		return readSource(clip.sourceId);
@@ -156,7 +156,7 @@ export function createSourceEditorEffects<Buffer extends AudioBufferLike>(depend
 		startFrame: number,
 		endFrame: number,
 		signal?: AbortSignal | null,
-	): Promise<boolean> {
+	) {
 		signal?.throwIfAborted();
 		const loadSourceWindow = dependencies.loadSourceWindow;
 		if (!loadSourceWindow) return false;

@@ -49,7 +49,7 @@ export async function assertPagesBuildIdentity(directory: string, plan: PagesDep
 	if (!value || typeof value !== 'object' || !('workers' in value) || !value.workers || typeof value.workers !== 'object'
 		|| Object.keys(value.workers).join() !== plan.productId) throw new Error('Pages offline shell belongs to a different product.');
 }
-async function boundedText(path: string): Promise<string> {
+async function boundedText(path: string) {
 	const metadata = await lstat(path);
 	if (!metadata.isFile() || metadata.isSymbolicLink() || metadata.size < 1 || metadata.size > 8 * 1024 * 1024) throw new Error('Pages identity must be a bounded regular file.');
 	return readFile(path, 'utf8');

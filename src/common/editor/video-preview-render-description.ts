@@ -299,7 +299,7 @@ function viewportTextureCoordinates(
 	viewport: Readonly<{ x: number; y: number; width: number; height: number }>,
 	textureWidth: number,
 	textureHeight: number,
-): number[] {
+) {
 	for (const [name, value] of Object.entries(viewport)) {
 		if (!Number.isFinite(value) || value < 0) throw new RangeError(`textureViewport.${name} is invalid.`);
 	}
@@ -310,7 +310,7 @@ function viewportTextureCoordinates(
 	return [left, bottom, right, bottom, left, top, right, top];
 }
 
-function quadTransform(values: readonly number[] | undefined, name: string): readonly number[] {
+function quadTransform(values: readonly number[] | undefined, name: string) {
 	if (!Array.isArray(values) || values.length !== 8) {
 		throw new TypeError(`Video preview quad ${name} must contain four two-dimensional points.`);
 	}

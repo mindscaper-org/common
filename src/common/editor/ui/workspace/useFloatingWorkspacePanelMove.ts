@@ -32,7 +32,7 @@ export function useFloatingWorkspacePanelMove(input: Readonly<{
 		return retainFloatingPanelMoveLifecycle(window, sessionRef);
 	}, [dock]);
 
-	return (event: ReactPointerEvent<HTMLElement>, panelId: string): void => {
+	return (event: ReactPointerEvent<HTMLElement>, panelId: string) => {
 		if (dock !== 'floating' || event.button !== 0 || event.isPrimary === false
 			|| input.resizeSessionRef.current || sessionRef.current) return;
 		const target = event.target instanceof Element ? event.target : null;

@@ -85,7 +85,7 @@ export async function encodeDirectOfflinePcm(
 	});
 }
 
-function exactOfflinePcmPlan(value: unknown): DirectOfflinePcmPlan {
+function exactOfflinePcmPlan(value: unknown) {
 	if (!isDirectOfflineAudioMixPlan(value) || !value || typeof value !== 'object') {
 		throw new TypeError('The offline PCM render plan is not centrally admitted.');
 	}

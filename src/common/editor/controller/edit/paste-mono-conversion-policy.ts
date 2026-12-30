@@ -168,7 +168,7 @@ function stringArray(value: unknown, label: string): readonly string[] {
 	return value;
 }
 
-function record(value: unknown, label: string): DataRecord {
+function record(value: unknown, label: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${label} must be an object.`);
 	}

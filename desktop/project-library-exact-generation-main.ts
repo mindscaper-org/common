@@ -267,7 +267,7 @@ export class FramescaperDesktopProjectLibraryExactGenerationMain {
 		if (failures.length > 1) throw new AggregateError(failures, `${this.#configuration.label} close failed`);
 	}
 
-	#assertOpen(): void {
+	#assertOpen() {
 		if (this.#closed) throw new Error(`${this.#configuration.label} main is closed`);
 		this.#lifecycle?.assertCanUse();
 	}
@@ -539,12 +539,12 @@ class ExactGenerationSession implements FramescaperDesktopProjectLibraryExactGen
 		}
 	}
 
-	#assertOpen(): void { this.#admission.assertOpen(); this.#assertAdmitted(); }
+	#assertOpen() { this.#admission.assertOpen(); this.#assertAdmitted(); }
 
-	#admit<Result>(operation: () => Promise<Result>): Promise<Result> {
+	#admit<Result>(operation: () => Promise<Result>) {
 		this.#lifecycle?.assertCanUse();
 		return this.#admission.run(operation);
 	}
 
-	#assertAdmitted(): void { this.#lifecycle?.assertCanUse(); }
+	#assertAdmitted() { this.#lifecycle?.assertCanUse(); }
 }

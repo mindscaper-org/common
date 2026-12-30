@@ -124,7 +124,7 @@ function prepareFixed(type: string, options: Options, sampleRate: number, channe
 }
 
 function prepareConstantChirp(frameCount: number, channelCount: number, step: number, amplitude: number,
-	oscillate: (phase: number, cyclesPerFrame: number) => number): PreparedSignal {
+	oscillate: (phase: number, cyclesPerFrame: number) => number) {
 	let phase = 0;
 	return monoSignal(frameCount, channelCount, (frames) => {
 		const output = new Float32Array(frames);
@@ -348,7 +348,7 @@ function integerInRange(value: unknown, minimum: number, maximum: number, name: 
 	return number;
 }
 
-function enumValue<T extends string>(value: unknown, allowed: readonly T[], name: string): T {
+function enumValue<T extends string>(value: unknown, allowed: readonly T[], name: string) {
 	if (typeof value !== 'string' || !allowed.includes(value as T)) throw failure(new RangeError(`${name} must be one of: ${allowed.join(', ')}.`), 'generatorChoice', { field: generatorFieldMessage(name) });
 	return value as T;
 }

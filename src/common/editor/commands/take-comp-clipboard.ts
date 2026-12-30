@@ -280,7 +280,7 @@ export function stageTakeCompClipboardPasteFromAdmittedContent(
 
 function stageTakeGroups(
 	project: DataRecord, existing: readonly TakeCompDocumentGroup[], additions: readonly CommandObject[], geometry: PasteGeometry,
-): () => void {
+) {
 	const shifted = takeGroupsAfterInsert(existing, geometry.insertionSpansByTrackId);
 	if (!additions.length && !shifted) return () => undefined;
 	const next = createTakeCompDocumentGroupsV17([
@@ -453,7 +453,7 @@ function scaledTakeBoundaries(
 	return scaled;
 }
 
-function closedIdMap(value: unknown, name: string, expectedKeys: readonly string[]): Readonly<Record<string, string>> {
+function closedIdMap(value: unknown, name: string, expectedKeys: readonly string[]) {
 	const map = closedRecord(value, name, new Set(expectedKeys));
 	const result = Object.create(null) as Record<string, string>;
 	for (const key of expectedKeys) result[key] = stableId(map[key], `${name}.${key}`);
@@ -468,7 +468,7 @@ function identity(value: unknown, name: string, identities: Set<string>, count: 
 	return id;
 }
 
-function closedRecord(value: unknown, name: string, keys: ReadonlySet<string>): DataRecord {
+function closedRecord(value: unknown, name: string, keys: ReadonlySet<string>) {
 	const result = record(value, name);
 	const actual = Reflect.ownKeys(result);
 	if (actual.some((key) => typeof key !== 'string') || actual.length !== keys.size) {
@@ -492,7 +492,7 @@ function denseArray(value: unknown, name: string, maximum: number): unknown[] {
 	return value;
 }
 
-function record(value: unknown, name: string): DataRecord {
+function record(value: unknown, name: string) {
 	if (!isNonArrayObject(value)
 		|| ![Object.prototype, null].includes(Object.getPrototypeOf(value) as object | null)) {
 		throw new TypeError(`${name} must be a plain record.`);

@@ -100,7 +100,7 @@ function localMaxima(values: Float32Array): readonly number[] {
 	return result;
 }
 
-function collapseAdjacentPeaks(peaks: readonly number[]): readonly number[] {
+function collapseAdjacentPeaks(peaks: readonly number[]) {
 	if (peaks.length === 0) return Object.freeze([]);
 	const result: number[] = [];
 	let total = peaks[0]!;
@@ -120,7 +120,7 @@ function collapseAdjacentPeaks(peaks: readonly number[]): readonly number[] {
 	return Object.freeze(result);
 }
 
-function nearestFrame(target: number, candidates: readonly number[]): number | null {
+function nearestFrame(target: number, candidates: readonly number[]) {
 	if (!candidates.length) return null;
 	let low = 0;
 	let high = candidates.length;
@@ -143,7 +143,7 @@ function frameToSample(frame: number) {
 
 function mergeRoundedSamples(
 	values: readonly Readonly<{ sample: number; kind: AssistanceBeatPointV1['kind']; confidence: null }>[],
-): readonly AssistanceBeatPointV1[] {
+) {
 	const result: AssistanceBeatPointV1[] = [];
 	for (const value of values) {
 		const prior = result[result.length - 1];

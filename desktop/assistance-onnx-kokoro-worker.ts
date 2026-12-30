@@ -223,7 +223,7 @@ function reviewVocabulary(bytes: Uint8Array): ReadonlyMap<string, number> {
 function reviewPhonemeChunks(
 	value: unknown,
 	vocabulary: ReadonlyMap<string, number>,
-): readonly string[] {
+) {
 	if (!Array.isArray(value) || value.length < 1 || value.length > MAXIMUM_CHUNKS
 		|| value.some((chunk) => !isNonEmptyString(chunk)
 			|| [...chunk].length > MAXIMUM_TOKENS

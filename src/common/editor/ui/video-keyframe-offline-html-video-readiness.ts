@@ -8,7 +8,7 @@ export function waitForCurrentFrameData(
 	if (signal.aborted) return Promise.reject(abortError());
 	return new Promise((resolve, reject) => {
 		let settled = false;
-		const finish = (error?: Error): void => {
+		const finish = (error?: Error) => {
 			if (settled) return;
 			settled = true;
 			clearTimeout(timer);

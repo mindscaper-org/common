@@ -77,7 +77,7 @@ export function createNativePluginScanController(port: ScanPort, timers: ScanTim
 		stopPolling = null;
 		if (snapshot.status === 'running') publish({ status: 'cancelled', currentFolder: '' });
 	};
-	const execute = async (batch: number): Promise<void> => {
+	const execute = async (batch: number) => {
 		const alive = () => !disposed && generation === batch;
 		try {
 			const availability = await port.nativePluginAvailability();

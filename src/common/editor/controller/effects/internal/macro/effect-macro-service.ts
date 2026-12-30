@@ -303,7 +303,7 @@ export function createEffectMacroService<Buffer = MacroRenderBuffer>(runtime: Ef
 	function materializeStep(
 		effect: EffectMacroRequestEffect,
 		trackId: string,
-	): MaterializedMacroEffect {
+	) {
 		// The sequencer splits a macro at its command steps and hands this runner
 		// only runs of effects, because this runner resolves one target up front
 		// and carries one buffer to the end. A command reaching here would mean
@@ -345,7 +345,7 @@ export function createEffectMacroService<Buffer = MacroRenderBuffer>(runtime: Ef
 		target: EffectTarget,
 		sampleRate: number,
 		processingFrames: number,
-	): number {
+	) {
 		let peakBytes = 0;
 		let frames = target.durationFrames;
 		for (const effect of effects) {

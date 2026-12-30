@@ -17,7 +17,7 @@ interface BrowserShardRunPolicy {
 	readonly lightscaperTests: number;
 }
 
-function object(value: unknown): Record<string, unknown> {
+function object(value: unknown) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('Expected a Playwright list object.');
 	return value as Record<string, unknown>;
 }

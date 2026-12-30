@@ -299,7 +299,7 @@ export class FileLocalModelStore {
 		}
 	}
 
-	async #hasArtifact(artifact: LocalModelArtifact): Promise<boolean> {
+	async #hasArtifact(artifact: LocalModelArtifact) {
 		try {
 			const metadata = await lstat(this.blobPath(artifact.sha256));
 			return metadata.isFile()
@@ -391,7 +391,7 @@ export class FileLocalModelStore {
 		return Object.freeze(installed);
 	}
 
-	async #listReadableManifests(): Promise<readonly InstalledLocalModel[]> {
+	async #listReadableManifests() {
 		let entries: string[];
 		try {
 			entries = await readdir(join(this.#root, MANIFESTS_DIRECTORY));

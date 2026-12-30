@@ -109,7 +109,7 @@ export function registerAssistanceSemanticSearchMainIpc(
 			));
 		}
 	};
-	const owner = (event: unknown): object => {
+	const owner = (event: unknown) => {
 		if (disposed) throw new Error('Semantic-search IPC is disposed.');
 		pruneTrackedSessions();
 		const value = options.ownerFor(event);
@@ -196,7 +196,7 @@ export function registerAssistanceSemanticSearchMainIpc(
 		return true;
 	});
 
-	const revokeOwner = async (value: object): Promise<number> => {
+	const revokeOwner = async (value: object) => {
 		if (!value || typeof value !== 'object') {
 			throw new TypeError('Semantic-search renderer owner is invalid.');
 		}

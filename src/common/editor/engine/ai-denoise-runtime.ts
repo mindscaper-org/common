@@ -32,7 +32,7 @@ export async function prepareAiDenoise(context: BaseAudioContext, project: Engin
 }
 async function prepareOwned(context: BaseAudioContext, project: EngineProject,
 	options: Readonly<{ trackId?: unknown; includeMaster?: boolean }>,
-): Promise<void> {
+) {
 	let entries = prepared.get(context);
 	if (!entries) { entries = new Map(); prepared.set(context, entries); }
 	const effects = [...projectEffectRacks(project)].filter(rack =>
@@ -69,7 +69,7 @@ export function createAiDenoiseNode(context: BaseAudioContext, effectId: unknown
 }
 export function disposeAiDenoiseNode(node: AudioNode): void { nodes.get(node)?.dispose(); }
 
-async function openNode(context: BaseAudioContext, channels: number): Promise<Entry> {
+async function openNode(context: BaseAudioContext, channels: number) {
 	const node = new AudioWorkletNode(context, 'kw-ai-denoise', {
 		numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [channels], channelCount: channels,
 		channelCountMode: 'explicit', channelInterpretation: 'discrete', processorOptions: { channelCount: channels },
@@ -77,7 +77,7 @@ async function openNode(context: BaseAudioContext, channels: number): Promise<En
 	const pair = new MessageChannel();
 	let disposed = false;
 	let cancelInitialization: ((error: Error) => void) | undefined;
-	const dispose = (): void => {
+	const dispose = () => {
 		if (disposed) return;
 		disposed = true;
 		nodes.delete(node);
@@ -101,7 +101,7 @@ async function openNode(context: BaseAudioContext, channels: number): Promise<En
 		await new Promise<void>((resolve, reject) => {
 			let settled = false;
 			const timer = setTimeout(() => finish(new Error('AI denoising initialization timed out.')), 35_000);
-			const finish = (error?: Error): void => {
+			const finish = (error?: Error) => {
 				if (settled) return;
 				settled = true; cancelInitialization = undefined;
 				clearTimeout(timer); node.port.onmessage = null; pair.port2.onmessage = null;

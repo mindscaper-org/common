@@ -55,7 +55,7 @@ export function clipSourceTrimFields(project: ClipSourceTimingProject, clip: Cli
 	return { ...fields, warpMap: normalizeAudioWarpMap({ feature: 'audio-warp', points }), opaqueExtensions: clipSourceStretchExtensions(clip, source, map) };
 }
 
-function subSampleOuter(project: ClipSourceTimingProject, clip: ClipSourceTimingClip, frame: Rational): Rational {
+function subSampleOuter(project: ClipSourceTimingProject, clip: ClipSourceTimingClip, frame: Rational) {
 	if (!isMusicalAudioWarpClip(clip)) return frame;
 	const whole = Math.floor(frame.num / frame.den);
 	const position = clip.timelineStartFrame + whole;

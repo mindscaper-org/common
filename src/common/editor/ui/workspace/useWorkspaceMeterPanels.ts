@@ -50,7 +50,7 @@ export function useWorkspaceMeterPanels(input: Readonly<{
 		synchronize('playback-meter', playbackMeterSettings.position, playbackVisible, setPlaybackMeterSettings);
 		synchronize('recording-meter', recordingMeterSettings.position, recordingVisible, setRecordingMeterSettings);
 
-		function synchronize(panelId: string, position: MeterSettings['position'], visible: boolean, setSettings: MeterSettingsSetter): void {
+		function synchronize(panelId: string, position: MeterSettings['position'], visible: boolean, setSettings: MeterSettingsSetter) {
 			if (position !== 'panel') standaloneRef.current[panelId] = position;
 			// Old versions could open a panel while retaining the standalone meter
 			// position. Preserve that choice once the saved workspace has loaded.

@@ -84,7 +84,7 @@ export function createBrowserFfmpegRuntimeStore(
 	if (typeof randomUUID !== 'function') throw new Error('A secure runtime candidate identifier is unavailable.');
 	let streamCachePutSupported: Promise<boolean> | null = null;
 
-	async function supportsStreamBackedCachePut(cache: RuntimeCache): Promise<boolean> {
+	async function supportsStreamBackedCachePut(cache: RuntimeCache) {
 		if (!streamCachePutSupported) {
 			streamCachePutSupported = probeStreamBackedCachePut(cache, STREAM_CACHE_PROBE_URL).catch((error: unknown) => {
 				if (isUnsupportedStreamCachePut(error)) return false;
@@ -108,7 +108,7 @@ export function createBrowserFfmpegRuntimeStore(
 		}
 	}
 
-	async function isComplete(release: VerifiedRuntimeRelease | null, existingCache?: RuntimeCache): Promise<boolean> {
+	async function isComplete(release: VerifiedRuntimeRelease | null, existingCache?: RuntimeCache) {
 		if (!release) return false;
 		const cacheName = releaseCacheName(release.releaseId);
 		if (!existingCache && !(await cacheStorage.keys()).includes(cacheName)) return false;
@@ -273,7 +273,7 @@ export function createBrowserFfmpegRuntimeStore(
 async function holdRuntimeCandidateLock(
 	lockManager: BrowserRuntimeLockManager,
 	candidateName: string,
-): Promise<() => Promise<void>> {
+) {
 	let resolveAcquired: () => void = () => undefined;
 	let rejectAcquired: (error: unknown) => void = () => undefined;
 	let releaseHold: () => void = () => undefined;
@@ -299,7 +299,7 @@ async function holdRuntimeCandidateLock(
 	};
 }
 
-async function probeStreamBackedCachePut(cache: RuntimeCache, key: string): Promise<boolean> {
+async function probeStreamBackedCachePut(cache: RuntimeCache, key: string) {
 	let emitted = false;
 	let completed = false;
 	const response = new Response(new ReadableStream<Uint8Array>({
@@ -350,7 +350,7 @@ function isUnsupportedStreamCachePut(error: unknown) {
 async function byteBackedRuntimeResponse(
 	response: Response,
 	file: VerifiedRuntimeFile,
-): Promise<Response> {
+) {
 	if (!response.body) throw new Error(`${file.name} response has no readable body.`);
 	const bytes = new Uint8Array(file.byteLength);
 	const reader = response.body.getReader();
@@ -386,7 +386,7 @@ async function byteBackedRuntimeResponse(
 	});
 }
 
-async function cachedBodyMatches(response: Response, file: VerifiedRuntimeFile): Promise<boolean> {
+async function cachedBodyMatches(response: Response, file: VerifiedRuntimeFile) {
 	if (!response.body) return false;
 	const reader = response.body.getReader();
 	const hash = sha256.create();
@@ -560,7 +560,7 @@ function digest(value: unknown, label: string) {
 	return value;
 }
 
-function plainObject(value: unknown, label: string): Record<string, unknown> {
+function plainObject(value: unknown, label: string) {
 	if (value === null || typeof value !== 'object' || Array.isArray(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new Error(`${label} must be a plain object.`);

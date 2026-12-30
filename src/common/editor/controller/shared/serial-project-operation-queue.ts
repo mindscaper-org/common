@@ -19,7 +19,7 @@ export function createSerialProjectOperationQueue<Operation extends ProjectOpera
 			return Promise.reject(error);
 		}
 		scope = project;
-		const execute = (): Promise<Value> => {
+		const execute = () => {
 			project.assertCurrent();
 			return operation(project);
 		};

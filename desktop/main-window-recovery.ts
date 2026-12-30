@@ -93,7 +93,7 @@ export class DesktopMainWindowRecovery {
 		return this.#recovery;
 	}
 
-	async #run(): Promise<void> {
+	async #run() {
 		try {
 			await this.#cleanup();
 			await this.#reload();
@@ -130,7 +130,7 @@ export function attachDesktopMainWindowRecovery(
 	return recovery;
 }
 
-function requiredCallback<Value extends (...args: never[]) => unknown>(value: Value, label: string): Value {
+function requiredCallback<Value extends (...args: never[]) => unknown>(value: Value, label: string) {
 	if (typeof value !== 'function') throw new TypeError(`Desktop main-window recovery requires ${label}`);
 	return value;
 }

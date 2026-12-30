@@ -39,7 +39,7 @@ export function createAudioImportDerivativeScheduler(options: AudioImportDerivat
 	let tail = Promise.resolve();
 	return { schedule, whenIdle: async () => { await Promise.all([...pending]); } };
 
-	function schedule(request: AudioImportDerivativeRequest): void {
+	function schedule(request: AudioImportDerivativeRequest) {
 		const task = options.lifetime.startTask(`audio-import-derivatives:${request.source.id}`, { scope: 'project' });
 		const assertCurrent = () => {
 			task.assertCurrent();

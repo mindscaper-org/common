@@ -79,7 +79,7 @@ export function createScapeArchiveLayoutWitness(
 	});
 }
 
-function clusterWitnessRanges(input: WitnessRange[]): readonly WitnessCluster[] {
+function clusterWitnessRanges(input: WitnessRange[]) {
 	// Recording owns this array; bind clears it after the cluster snapshots are built.
 	const sorted = input.sort((left, right) => left.offset - right.offset || left.end - right.end);
 	const clusters: WitnessCluster[] = [];
@@ -145,7 +145,7 @@ async function fillWitnessGaps(
 	source: ScapeArchiveByteSource,
 	clusters: readonly WitnessCluster[],
 	first: number,
-): Promise<void> {
+) {
 	let cursor = request.offset;
 	for (let index = first; index < clusters.length && cursor < end; index += 1) {
 		const cluster = clusters[index]!;

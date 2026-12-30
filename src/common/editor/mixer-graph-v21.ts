@@ -181,7 +181,7 @@ function normalizeBoolean(value: unknown, name: string): boolean {
 	return value
 }
 
-function normalizeEffect(value: unknown, name: string): Readonly<Record<string, unknown>> {
+function normalizeEffect(value: unknown, name: string) {
 	const snapshot = snapshotInertJsonValue(value, name, {
 		maximumArrayLength: MIXER_GRAPH_V21_MAX_ITEMS,
 		maximumNodes: 16_384,
@@ -335,7 +335,7 @@ export function normalizeMixerGraphV21(value: unknown): MixerGraphV21 {
 	if (readClosedDomainField(record, 'schemaVersion', 'mixerGraphV21') !== MIXER_GRAPH_V21_SCHEMA_VERSION) {
 		throw new TypeError(`mixerGraphV21.schemaVersion must be ${MIXER_GRAPH_V21_SCHEMA_VERSION}`)
 	}
-	const normalizeArray = <T>(field: typeof TOP_FIELDS[number], mapper: (entry: unknown, name: string) => T): readonly T[] => {
+	const normalizeArray = <T>(field: typeof TOP_FIELDS[number], mapper: (entry: unknown, name: string) => T) => {
 		const entries = readClosedDomainArray(
 			readClosedDomainField(record, field, 'mixerGraphV21'),
 			`mixerGraphV21.${field}`,
@@ -359,7 +359,7 @@ function stripKey(strip: StripRef) {
 	return mixerEndpointKeyV21(strip)
 }
 
-function destinationKey(destination: MixerEdgeV21['destination']): string | null {
+function destinationKey(destination: MixerEdgeV21['destination']) {
 	if (destination.kind === 'effect-sidechain') return stripKey(destination.strip)
 	if (destination.kind === 'output') return null
 	return mixerEndpointKeyV21(destination)

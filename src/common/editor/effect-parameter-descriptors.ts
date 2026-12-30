@@ -331,7 +331,7 @@ function unitOf(definition: NumericMetadata) {
 	return typeof definition.unit === 'string' && definition.unit ? definition.unit : 'unitless';
 }
 
-function stepOf(definition: NumericMetadata): number | null {
+function stepOf(definition: NumericMetadata) {
 	if (definition.step == null) return null;
 	const step = Number(definition.step);
 	return Number.isFinite(step) && step > 0 ? step : null;

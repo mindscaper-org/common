@@ -361,7 +361,7 @@ function planSuffix(
 	programFrameDelta: number,
 	resolvedProgramSampleDelta: number,
 	result: Map<string, FrameCanonicalPlannedEdge>,
-): void {
+) {
 	const videos = participants.filter(({ video }) => video !== null);
 	const shiftedVideoByAvLinkId = new Map<string, FrameCanonicalPlannedEdge>();
 	for (const item of videos) {

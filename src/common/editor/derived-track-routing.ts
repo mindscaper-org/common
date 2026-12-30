@@ -200,7 +200,7 @@ function copiedRouteId(
 	edge: MixerEdgeV21,
 	sourceTrackId: string,
 	targetTrackId: string,
-): string | null {
+) {
 	if (edge.destination.kind === 'effect-sidechain') return null;
 	const destination = edge.destination.kind === 'master'
 		? 'master' : `${edge.destination.kind}:${edge.destination.id}`;
@@ -242,7 +242,7 @@ function edgeDestinationWidthReader(
 	};
 }
 
-function sidechainKey(edge: MixerEdgeV21): string | null {
+function sidechainKey(edge: MixerEdgeV21) {
 	if (edge.destination.kind !== 'effect-sidechain') return null;
 	const destination = edge.destination;
 	return JSON.stringify([mixerEndpointKeyV21(edge.source), destination.effectId,

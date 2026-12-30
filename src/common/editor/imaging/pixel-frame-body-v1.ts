@@ -69,7 +69,7 @@ export async function withPixelFrameBodyV1<T>(requestValue: PixelFrameBodyReques
 	}
 }
 
-function genuineBlob(value: unknown, length: number): Blob {
+function genuineBlob(value: unknown, length: number) {
 	let size: unknown;
 	try { if (!BLOB_SIZE) throw new TypeError(); size = Reflect.apply(BLOB_SIZE, value, []) as unknown; }
 	catch { throw new TypeError('Pixel frame body must be a genuine Blob or File.'); }

@@ -247,7 +247,7 @@ function binaryBytes(value: unknown): Uint8Array {
 	throw new TypeError('A semantic derivative requires one binary embedding matrix.');
 }
 
-function exactRecord(value: unknown, fields: readonly string[], label: string): Record<string, unknown> {
+function exactRecord(value: unknown, fields: readonly string[], label: string) {
 	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)
 		|| Reflect.ownKeys(value).length !== fields.length
 		|| Reflect.ownKeys(value).some((key) => typeof key !== 'string' || !fields.includes(key))) {
@@ -258,7 +258,7 @@ function exactRecord(value: unknown, fields: readonly string[], label: string): 
 
 function enumValue<const Values extends readonly string[]>(
 	value: unknown, values: Values, label: string,
-): Values[number] {
+) {
 	if (!values.includes(value as Values[number])) throw new TypeError(`The ${label} is invalid.`);
 	return value as Values[number];
 }

@@ -36,7 +36,7 @@ export function createManagedSdrLinearByteEncoderV1(
 	return encode;
 }
 
-function exactLinearByteBins(quantize: (channel: number) => number): Int16Array<ArrayBuffer> {
+function exactLinearByteBins(quantize: (channel: number) => number) {
 	const bins = new Int16Array(LINEAR_BYTE_STEPS + 1);
 	let lower = quantize(0);
 	for (let index = 0; index < LINEAR_BYTE_STEPS; index += 1) {

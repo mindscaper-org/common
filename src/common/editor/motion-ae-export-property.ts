@@ -15,7 +15,7 @@ const fallbackEase = (): MotionAeEase => ({ speed: 0, influence: 100 / 3 });
 function interpolation(shape: InterpolationShape | undefined): 'hold' | 'linear' | 'bezier' {
 	return !shape ? 'linear' : shape.kind === 'eased' || shape.kind === 'bezier' ? 'bezier' : shape.kind;
 }
-function ease(curve: CompiledInterpolationCurve | null, segment: number, incoming: boolean, factor: number, rate: number): MotionAeEase {
+function ease(curve: CompiledInterpolationCurve | null, segment: number, incoming: boolean, factor: number, rate: number) {
 	const shape = curve?.segments[segment]; if (!curve || !shape || shape.kind !== 'bezier') return fallbackEase();
 	const start = curve.anchors[segment], end = curve.anchors[segment + 1], control = incoming ? shape.control2 : shape.control1;
 	const span = valueOf(end.position) - valueOf(start.position);

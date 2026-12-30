@@ -103,7 +103,7 @@ export class OpfsSyncRepositoryBridge {
 		body: BlobLike | ArrayBuffer,
 		signal?: AbortSignal,
 		stagedAbort?: StageWriterAbort,
-	): Promise<boolean> {
+	) {
 		const writer = await this.openWriter(directory, operationId, path, signal);
 		if (!writer) return false;
 		let abort = () => writer.abort();
@@ -194,7 +194,7 @@ export class OpfsSyncRepositoryBridge {
 
 	close(): void { this.#client?.close(); }
 
-	#workerIsAvailable(): boolean {
+	#workerIsAvailable() {
 		return this.#client?.isAvailable?.() ?? true;
 	}
 }

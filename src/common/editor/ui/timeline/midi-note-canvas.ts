@@ -44,7 +44,7 @@ export function drawMidiNoteCanvas(canvas: HTMLCanvasElement, preview: TimelineM
 	return true;
 }
 
-function paintMidiNotes(context: CanvasRenderingContext2D, preview: TimelineMidiNotePreview, scaleY: number): void {
+function paintMidiNotes(context: CanvasRenderingContext2D, preview: TimelineMidiNotePreview, scaleY: number) {
 	const { period, windowStart, windowLength } = preview;
 	if (period !== null && period < windowLength) {
 		// Rasterize one period. Even a zoomed-out clip with millions of repeats
@@ -71,7 +71,7 @@ function paintMidiNotes(context: CanvasRenderingContext2D, preview: TimelineMidi
 }
 
 function paintNoteSpans(context: CanvasRenderingContext2D, preview: TimelineMidiNotePreview,
-	start: number, length: number, scaleY: number): void {
+	start: number, length: number, scaleY: number) {
 	const { width, height } = context.canvas;
 	const end = start + length;
 	const scaleX = width / length;

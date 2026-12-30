@@ -186,12 +186,12 @@ async function readDawprojectArchiveInput(
 			const lower = path.toLowerCase();
 			byLowerPath.set(lower, byLowerPath.has(lower) ? null : entry);
 		}
-		const find = (path: string): ArchiveEntry | null | undefined => {
+		const find = (path: string) => {
 			const normalized = normalizeEntryPath(path);
 			return byPath.get(normalized) ?? byLowerPath.get(normalized.toLowerCase());
 		};
 		let xmlMaximumBytes = DAWPROJECT_XML_LIMITS.maximumBytes;
-		const readText = async (path: string, required: boolean, onMetadataIssue?: DawprojectArchiveReadOptions['onMetadataIssue']): Promise<string | null> => {
+		const readText = async (path: string, required: boolean, onMetadataIssue?: DawprojectArchiveReadOptions['onMetadataIssue']) => {
 			const entry = find(path);
 			if (entry === null) {
 				if (!onMetadataIssue) throw new Error(`Ambiguous DAWproject entry path: ${path}.`);
@@ -266,7 +266,7 @@ async function readDawprojectArchiveInput(
 						let storageRefused = false;
 						let destinationFailed = false;
 						// Archive read errors can have the same names as destination errors.
-						const temporaryIo = async <Value>(action: () => Promise<Value>): Promise<Value> => {
+						const temporaryIo = async <Value>(action: () => Promise<Value>) => {
 							try { return await action(); }
 							catch (error) {
 								destinationFailed = true;
@@ -331,7 +331,7 @@ async function readDawprojectArchiveInput(
 	}
 }
 
-function discardDamagedPayload(entry: ArchiveEntry, error: unknown, notify: (() => void) | undefined): null {
+function discardDamagedPayload(entry: ArchiveEntry, error: unknown, notify: (() => void) | undefined) {
 	if (!notify || entry.encrypted || !(error instanceof Error) || (error.message !== ERR_INVALID_CRC32
 		&& error.message !== ERR_INVALID_UNCOMPRESSED_SIZE && error.message !== ERR_INVALID_COMPRESSED_DATA)) throw error;
 	notify();

@@ -389,7 +389,7 @@ export class DesktopPluginHostService {
 		})
 	}
 
-	#owned(owner: object, instanceId: unknown, allowBlocked = false): InstanceEntry {
+	#owned(owner: object, instanceId: unknown, allowBlocked = false) {
 		const id = opaqueId(instanceId, 'plug-in instance ID')
 		const entry = this.#instances.get(id)
 		if (!entry || entry.owner !== owner) throw new Error('That native plug-in instance belongs to another renderer.')
@@ -397,13 +397,13 @@ export class DesktopPluginHostService {
 		return entry
 	}
 
-	#assertFormatActivated(format: string): void {
+	#assertFormatActivated(format: string) {
 		if (!this.#isFormatActivated(format)) {
 			throw new Error('That plug-in format remains behind its production activation gate.')
 		}
 	}
 
-	#assertLive(): void {
+	#assertLive() {
 		if (this.#disposed) throw new Error('Native plug-in hosting is shut down.')
 	}
 }
@@ -424,7 +424,7 @@ function closedRecord<const Field extends string>(
 	value: unknown,
 	fields: readonly Field[],
 	label: string,
-): Readonly<Record<Field, unknown>> {
+) {
 	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`${label} must be a plain record.`)
@@ -461,7 +461,7 @@ function digest(value: unknown) {
 	return value
 }
 
-function pluginHostStopReason(value: unknown): PluginHostStopReason {
+function pluginHostStopReason(value: unknown) {
 	const values: readonly string[] = [
 		...PLUGIN_HOST_FAULT_REASONS,
 		...PLUGIN_HOST_BENIGN_STOP_REASONS,

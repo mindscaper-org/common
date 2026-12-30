@@ -213,7 +213,7 @@ async function publishSourcesBoundedly(
 	store: LocalAssistanceAudioPublicationStore,
 	plans: readonly PublicationPlan[],
 	onPublished: (plan: PublicationPlan) => void,
-): Promise<readonly PublicationPlan[]> {
+) {
 	const published = [...plans];
 	let next = 0;
 	let failed = false;
@@ -395,7 +395,7 @@ function assertAuthorityCurrent(
 function normalizeChoice(
 	value: LocalAssistanceAudioPublicationChoice,
 	operation: LocalAssistanceAudioOperation,
-): LocalAssistanceEnhancementPlacement | LocalAssistanceSeparationPlacement {
+) {
 	const choice = record(value, 'audio publication choice');
 	if (Object.keys(choice).some((key) => key !== 'placement')) {
 		throw new TypeError('Audio publication choice has an unsupported field.');
@@ -447,14 +447,14 @@ function uniqueId(value: unknown, occupied: Set<string>): string {
 	return value;
 }
 
-function record(value: unknown, label: string): DataRecord {
+function record(value: unknown, label: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`The ${label} must be a record.`);
 	}
 	return value as DataRecord;
 }
 
-function recordArray(value: unknown, label: string): readonly DataRecord[] {
+function recordArray(value: unknown, label: string) {
 	if (!Array.isArray(value) || value.some((candidate) => !isNonArrayObject(candidate))) {
 		throw new TypeError(`The ${label} must be a record array.`);
 	}

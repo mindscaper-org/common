@@ -71,7 +71,7 @@ export async function withPreferredNativeDevelopProxySourceCurrentV1<Result>(
 }
 
 async function withNativeProxySource<Result>(plan: Readonly<NativeDevelopProxySourcePlanCurrentV1>, preferredPeakBytes: number,
-	fallbackPeakBytes: number, consume: (frame: PixelFrameV1, preferred: boolean) => Result | Promise<Result>, strictPeak: boolean): Promise<Result> {
+	fallbackPeakBytes: number, consume: (frame: PixelFrameV1, preferred: boolean) => Result | Promise<Result>, strictPeak: boolean) {
 	const input = captured.get(plan);
 	if (!input) throw new TypeError('Native Develop proxy requires its original admitted plan.');
 	const check = () => { checkRepairSignalV1(input.signal); };

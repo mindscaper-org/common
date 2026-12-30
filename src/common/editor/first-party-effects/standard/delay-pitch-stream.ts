@@ -21,7 +21,7 @@ export function createDelayPitchStream(runtime: StaffPadWasmRuntime, sampleRate:
 	let available = write;
 	let required = 0;
 	const releaseNative = reserveStandardDelayPitchNativeCapacity(runtime, sampleRate, channelCount, 1);
-	function reset(): void {
+	function reset() {
 		for (const session of sessions) session.destroy();
 		sessions.length = 0;
 		try {

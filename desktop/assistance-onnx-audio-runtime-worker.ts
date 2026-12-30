@@ -309,7 +309,7 @@ function exactOutputs(
 	value: Readonly<Record<string, AssistanceOnnxTensorV1>>,
 	expected: readonly string[],
 	label: string,
-): Readonly<Record<string, AssistanceOnnxTensorV1>> {
+) {
 	if (!isNonArrayObject(value)
 		|| JSON.stringify(Object.keys(value).sort()) !== JSON.stringify([...expected].sort())) {
 		throw new TypeError(`The ${label} result tensor inventory is invalid.`);
@@ -336,7 +336,7 @@ function floatTensor(
 	return Object.freeze({ data: value.data });
 }
 
-function beatChunkStarts(frameCount: number): readonly number[] {
+function beatChunkStarts(frameCount: number) {
 	const starts: number[] = [];
 	for (let start = -BEAT_BORDER_FRAMES; start < frameCount - BEAT_BORDER_FRAMES;
 		start += BEAT_CHUNK_STEP) starts.push(start);

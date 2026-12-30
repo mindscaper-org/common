@@ -63,7 +63,7 @@ export function createMacroScriptLibraryService(runtime: MacroScriptLibraryServi
 		return listMacroScripts(runtime.state.macroScripts);
 	}
 
-	function save(script: unknown): MacroScriptRecord {
+	function save(script: unknown) {
 		assertWritable();
 		const result = saveMacroScript(runtime.state.macroScripts, {
 			script,
@@ -74,7 +74,7 @@ export function createMacroScriptLibraryService(runtime: MacroScriptLibraryServi
 	}
 
 	/** Import stores the program and its origin; execution requires an explicit Run action. */
-	function importFile(text: unknown, origin?: unknown): MacroScriptRecord {
+	function importFile(text: unknown, origin?: unknown) {
 		const envelope = parseMacroScriptEnvelope(text);
 		return save({
 			name: envelope.name,
@@ -90,7 +90,7 @@ export function createMacroScriptLibraryService(runtime: MacroScriptLibraryServi
 		return serializeMacroScriptEnvelope(script);
 	}
 
-	function trust(scriptId: string): MacroScriptRecord {
+	function trust(scriptId: string) {
 		assertWritable();
 		commit(trustMacroScript(runtime.state.macroScripts, scriptId));
 		const script = list().find((candidate) => candidate.id === String(scriptId ?? ''));

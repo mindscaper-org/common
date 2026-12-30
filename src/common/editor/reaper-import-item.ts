@@ -82,7 +82,7 @@ export function reaperItem(item: ReaperChunk, id: string, media: Map<string, Tim
 		muted: reaperNumber(common('MUTE')?.[0]) !== 0, fadeIn, fadeOut };
 }
 
-function monoSourceChannel(mode: number): number | undefined {
+function monoSourceChannel(mode: number) {
 	if (!Number.isInteger(mode)) return undefined;
 	if (mode >= 3 && mode <= 66) return mode - 3;
 	return undefined;

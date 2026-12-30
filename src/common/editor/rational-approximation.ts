@@ -36,14 +36,14 @@ export function approximatePositiveRational(value: number, maximumDenominator = 
 	return normalized(numerator, denominator, maximumDenominator);
 }
 
-function nearest(value: number, left: Rational, right: Rational, maximumDenominator: number): Rational {
+function nearest(value: number, left: Rational, right: Rational, maximumDenominator: number) {
 	const leftError = Math.abs(value - left.num / left.den);
 	const rightError = Math.abs(value - right.num / right.den);
 	const selected = leftError < rightError || (leftError === rightError && left.den < right.den) ? left : right;
 	return normalized(selected.num, selected.den, maximumDenominator);
 }
 
-function normalized(num: number, den: number, maximumDenominator: number): Rational {
+function normalized(num: number, den: number, maximumDenominator: number) {
 	if (!Number.isSafeInteger(num) || !isSafeIntegerInRange(den, 1)) {
 		throw new RangeError('The bounded rational exceeds the safe integer domain.');
 	}

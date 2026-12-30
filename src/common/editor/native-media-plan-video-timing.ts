@@ -70,7 +70,7 @@ export function nativeMediaPlanVideoTimingAssetInputs(
 	return Object.freeze(result);
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
+function record(value: unknown, label: string) {
 	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`A ${label} must be a plain record.`);
 	}

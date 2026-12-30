@@ -13,7 +13,7 @@ export function createProjectBinInstanceCountReader(accept: (clip: Clip) => bool
 	let sourceCounts = new Map<unknown, number>();
 	let clips = new Map<unknown, Clip>();
 	let groups = new Map<unknown, Set<unknown>>();
-	return (timelineValue: unknown, binValue: unknown, id: string, grouped = false): number | undefined => {
+	return (timelineValue: unknown, binValue: unknown, id: string, grouped = false) => {
 		const nextTimeline = array(timelineValue), nextBin = array(binValue);
 		if (timeline !== nextTimeline) {
 			timeline = nextTimeline;

@@ -76,7 +76,7 @@ export function createVideoKeyframeCarrierOwner(curves: CurveOwners) {
 		source: unknown,
 		destination: unknown,
 		name = 'video clip',
-	): Result {
+	) {
 		const target = dataRecord(destination, `${name} trim destination`);
 		const start = nonNegativeSafeInteger(
 			dataProperty(target, 'sequenceStartFrame', `${name} trim destination`),
@@ -118,7 +118,7 @@ export function createVideoKeyframeCarrierOwner(curves: CurveOwners) {
 		destination: unknown,
 		changes: unknown,
 		name = 'video clip',
-	): Result {
+	) {
 		const sourceClip = optionalKeyframedVideoClip(source, name);
 		if (!sourceClip) return result;
 		const target = dataRecord(destination, `${name} transform destination`);
@@ -327,7 +327,7 @@ export function createVideoKeyframeCarrierOwner(curves: CurveOwners) {
 		clip: unknown,
 		timelineFrame: number,
 		name = 'video clip',
-	): number | null {
+	) {
 		const source = optionalKeyframedVideoClip(clip, name);
 		if (!source) return null;
 		const projectRecord = dataRecord(project, 'project');
@@ -341,7 +341,7 @@ export function createVideoKeyframeCarrierOwner(curves: CurveOwners) {
 		return frame - nonNegativeSafeInteger(source.sequenceStartFrame, `${name}.sequenceStartFrame`);
 	}
 
-	function optionalKeyframedVideoClip(value: unknown, name: string): DataRecord | null {
+	function optionalKeyframedVideoClip(value: unknown, name: string) {
 		if (!isNonArrayObject(value)) return null;
 		const clip = value as DataRecord;
 		const keyframes = Object.getOwnPropertyDescriptor(clip, 'videoKeyframes');
@@ -420,7 +420,7 @@ export function createVideoKeyframeCarrierOwner(curves: CurveOwners) {
 		return cloneWithEffectIds(dataProperty(source, 'videoKeyframes', name), effectIds, name);
 	}
 
-	function uniqueSequence(project: DataRecord, id: unknown, name: string): DataRecord {
+	function uniqueSequence(project: DataRecord, id: unknown, name: string) {
 		const sequenceId = nonEmptyString(id, `${name}.sequenceId`);
 		const matches = dataArray(dataProperty(project, 'sequences', 'project'), 'project.sequences')
 			.filter((sequence) => dataProperty(sequence, 'id', 'sequence') === sequenceId);
@@ -428,11 +428,11 @@ export function createVideoKeyframeCarrierOwner(curves: CurveOwners) {
 		return matches[0]!;
 	}
 
-	function dataRecord(value: unknown, name: string): DataRecord {
+	function dataRecord(value: unknown, name: string) {
 		if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 		return value as DataRecord;
 	}
-	function dataArray(value: unknown, name: string): DataRecord[] {
+	function dataArray(value: unknown, name: string) {
 		if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 		return value.map((item, index) => dataRecord(item, `${name}[${index}]`));
 	}

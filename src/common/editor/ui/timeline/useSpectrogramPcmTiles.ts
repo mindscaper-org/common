@@ -228,7 +228,7 @@ export function useSpectrogramPcmTiles({
 	}, [requests, resultRevision]);
 }
 
-function pcmWindowOrNull(value: unknown): TimelinePcmWindow | null {
+function pcmWindowOrNull(value: unknown) {
 	if (!value || typeof value !== 'object') return null;
 	if (!('startFrame' in value) || !Number.isSafeInteger(value.startFrame)
 		|| !('endFrame' in value) || !Number.isSafeInteger(value.endFrame)

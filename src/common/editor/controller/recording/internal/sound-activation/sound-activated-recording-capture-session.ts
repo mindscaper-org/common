@@ -70,7 +70,7 @@ export function createSoundActivatedRecordingCaptureSession(
 	};
 	return Object.freeze(session);
 
-	function currentState(): SoundActivationGateState | null {
+	function currentState() {
 		if (!gate || gate.state === 'disarmed' || gate.state === 'cancelled') return gate?.state ?? null;
 		if (pendingPause && !pendingPause.flushed) return pendingPause.resumed ? 'armed' : 'paused';
 		return gate.state;
@@ -148,7 +148,7 @@ export function createSoundActivatedRecordingCaptureSession(
 		return filtered.segments;
 	}
 
-	function cancel(): boolean {
+	function cancel() {
 		if (!gate) return false;
 		const previous = currentState()!;
 		const changed = gate.cancel();
@@ -283,7 +283,7 @@ function normalizeSourceOffsetFrames(value: unknown) {
 	return Number(value);
 }
 
-function normalizeScheduledStartFrame(value: unknown, sourceOffsetFrames: number): number | null {
+function normalizeScheduledStartFrame(value: unknown, sourceOffsetFrames: number) {
 	if (value === undefined && sourceOffsetFrames === 0) return null;
 	if (!isSafeIntegerInRange(value, 0) || Object.is(value, -0)) {
 		throw new RangeError('The sound activation scheduled start frame is invalid.');

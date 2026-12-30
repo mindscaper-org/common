@@ -185,7 +185,7 @@ class ReviewedAudioImportDecoder extends CustomAudioDecoder {
 	}
 }
 
-function descriptionBytes(value: AllowSharedBufferSource | undefined, codec: AudioCodec): Uint8Array<ArrayBuffer> {
+function descriptionBytes(value: AllowSharedBufferSource | undefined, codec: AudioCodec) {
 	if (!value) return new Uint8Array();
 	const bytes = ArrayBuffer.isView(value)
 		? byteViewOf(value) : new Uint8Array(value);
@@ -199,7 +199,7 @@ function descriptionBytes(value: AllowSharedBufferSource | undefined, codec: Aud
 /** Xiph configurations include comments, but only identification/setup configure
  * PCM decoding. Keep album art outside the decoder's existing256KiB ABI bound.
  */
-function compactVorbisDescription(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
+function compactVorbisDescription(bytes: Uint8Array) {
 	if (bytes[0] !== 2) throw new Error('The Vorbis decoder configuration has invalid header lacing.');
 	let offset = 1;
 	const lengths: number[] = [];
@@ -234,7 +234,7 @@ function compactVorbisDescription(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
 	return result;
 }
 
-function validVorbisComment(bytes: Uint8Array): boolean {
+function validVorbisComment(bytes: Uint8Array) {
 	if (bytes.length < 16 || bytes[0] !== 3 || String.fromCharCode(...bytes.subarray(1, 7)) !== 'vorbis') return false;
 	const view = dataViewOf(bytes);
 	let offset = 11 + view.getUint32(7, true);
@@ -248,7 +248,7 @@ function validVorbisComment(bytes: Uint8Array): boolean {
 	return offset < bytes.length && Boolean(bytes[offset] & 1);
 }
 
-function exported(exports: WebAssembly.Exports, name: string): (...values: number[]) => number {
+function exported(exports: WebAssembly.Exports, name: string) {
 	const value = exports[name] ?? exports[`_${name}`];
 	if (typeof value !== 'function') throw new Error(`The reviewed decoder export ${name} is unavailable.`);
 	return value as (...values: number[]) => number;

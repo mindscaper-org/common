@@ -34,14 +34,14 @@ export function createClipSilenceWarpProjection(clip: ClipSilenceScanClip,
 		const value = evaluator.sourceAtTimelineFrame(frame);
 		return edge === 'start' ? Math.ceil(value.num / value.den) : Math.floor(value.num / value.den);
 	}
-	function timelineNumber(source: number): number | null {
+	function timelineNumber(source: number) {
 		const outer = evaluateAudioWarpMapAtSource(evaluator.map, source);
 		const frame = normalized.anchor === 'musical'
 			? beatToSampleFrame(addRationals(normalized.musicalStartBeat!, outer), authority.tempoMap, authority.sampleRate)
 			: Math.round(clip.timelineStartFrame + outer.num / outer.den);
 		return resolveAudioWarpEditFrame(authority, { ...normalized }, frame);
 	}
-	function toTimeline(regions: readonly ClipSilenceRegion[]): readonly ClipSilenceRegion[] {
+	function toTimeline(regions: readonly ClipSilenceRegion[]) {
 		const result: ClipSilenceRegion[] = [];
 		for (const [sourceStart, sourceEnd] of regions) {
 			const start = timelineNumber(sourceStart);

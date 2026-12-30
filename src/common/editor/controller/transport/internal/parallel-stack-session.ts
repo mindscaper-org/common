@@ -67,7 +67,7 @@ export async function createParallelStackSession(
 	let installed = false;
 	let disposed = false;
 	let failure: Error | null = null;
-	const dispose = (): void => {
+	const dispose = () => {
 		if (disposed) return;
 		disposed = true;
 		const status = views.status();

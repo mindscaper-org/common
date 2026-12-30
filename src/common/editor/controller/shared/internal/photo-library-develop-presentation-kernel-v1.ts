@@ -102,7 +102,7 @@ export function preparePhotoDevelopPresentationViewForProfileV1(profile: PhotoDe
 	PREPARED.set(result, profile); return result;
 }
 
-function pin<Callable extends (...args: never[]) => unknown>(value: unknown, receiver: unknown): Callable {
+function pin<Callable extends (...args: never[]) => unknown>(value: unknown, receiver: unknown) {
 	if (typeof value !== 'function') throw new TypeError('Develop presentation requires a callable port.');
 	return ((...args: unknown[]): unknown => Reflect.apply(value, receiver, args) as unknown) as unknown as Callable;
 }

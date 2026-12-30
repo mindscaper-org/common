@@ -30,7 +30,7 @@ const BROWSER_INFRASTRUCTURE = new Set([
 	'tests/browser/helpers/browser-coverage-fixture.js',
 ]);
 
-function declaredOwners(policy: ModulePolicy, file: string, browser: boolean): string[] {
+function declaredOwners(policy: ModulePolicy, file: string, browser: boolean) {
 	const candidates = browser ? (policy.browserTests ?? []).map(target => ({ patterns: target.files, modules: target.modules }))
 		: policy.modules.map(module => ({ patterns: module.nodeTests, modules: [module.id] }));
 	let best = -1;
@@ -60,7 +60,7 @@ export function buildModuleTestSuites(options: SuiteOptions): ModuleTestSuite[] 
 		const owners = new Set(declaredOwners(policy, file, browser));
 		const fixtures = new Set<string>();
 		const visited = new Set<string>();
-		const visit = (path: string, infrastructure: boolean): void => {
+		const visit = (path: string, infrastructure: boolean) => {
 			const identity = `${infrastructure}:${path}`;
 			if (visited.has(identity)) return;
 			visited.add(identity);

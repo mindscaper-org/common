@@ -154,7 +154,7 @@ function drawShape(
 }
 
 /** An inward outline has a constant Euclidean width, including on an eccentric ellipse. */
-function ellipseOutlineContains(x: number, y: number, a: number, b: number, radius: number, width: number): boolean {
+function ellipseOutlineContains(x: number, y: number, a: number, b: number, radius: number, width: number) {
 	if (a < b) return ellipseOutlineContains(y, x, b, a, radius, width);
 	// The radial gap bounds the shortest distance. Only the ambiguous band
 	// needs the bounded closest-point solve; ordinary fill pixels stay cheap.

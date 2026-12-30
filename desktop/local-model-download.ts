@@ -45,7 +45,7 @@ export interface LocalModelDownloadResult {
 	readonly transferredBytes: number;
 }
 
-function assertDownloadUrl(value: string): URL {
+function assertDownloadUrl(value: string) {
 	let url: URL;
 	try {
 		url = new URL(value);
@@ -66,7 +66,7 @@ async function fetchModelResponse(
 	headers: Readonly<Record<string, string>>,
 	connection: LocalModelDownloadConnection,
 	fetchImpl: typeof fetch,
-): Promise<Response> {
+) {
 	for (let redirects = 0; ; redirects += 1) {
 		const pending = Promise.resolve().then(() => fetchImpl(target, { headers, signal: connection.signal, redirect: 'manual' }));
 		void pending.then(response => {
@@ -89,7 +89,7 @@ async function fetchModelResponse(
 	}
 }
 
-async function existingPartialBytes(path: string, limit: number): Promise<number> {
+async function existingPartialBytes(path: string, limit: number) {
 	try {
 		const metadata = await lstat(path);
 		if (!metadata.isFile() || metadata.isSymbolicLink()) {
@@ -104,7 +104,7 @@ async function existingPartialBytes(path: string, limit: number): Promise<number
 	}
 }
 
-async function publishedPathExists(store: FileLocalModelStore, sha256: string): Promise<boolean> {
+async function publishedPathExists(store: FileLocalModelStore, sha256: string) {
 	try {
 		await lstat(store.blobPath(sha256));
 		return true;

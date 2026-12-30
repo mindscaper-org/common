@@ -90,7 +90,7 @@ function bindResultDataFields(value: unknown): Readonly<{
 	return output as ReturnType<typeof bindResultDataFields>;
 }
 
-function closedReferenceRecord(value: unknown): Record<string, unknown> {
+function closedReferenceRecord(value: unknown) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError('A linked original transient binding reference is required.');
 	}

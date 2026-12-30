@@ -117,7 +117,7 @@ function reviewedChoices(value: unknown): readonly ReviewedChoice[] {
 function selectedChoices(
 	value: unknown,
 	choices: readonly ReviewedChoice[],
-): readonly string[] {
+) {
 	if (!Array.isArray(value) || value.length < 1 || value.length > choices.length) {
 		throw new RangeError('Guided editorial acceptance requires a bounded selected proposal set.');
 	}
@@ -147,7 +147,7 @@ function exactRecord(
 	value: unknown,
 	fields: readonly string[],
 	label: string,
-): Record<string, unknown> {
+) {
 	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError(`The ${label} must be a plain record.`);

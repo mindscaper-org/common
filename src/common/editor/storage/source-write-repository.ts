@@ -147,7 +147,7 @@ export class SourceWriteRepository {
 			if (state !== 'open') throw new Error('The source writer was closed during an active write.');
 		};
 		let bodyDiscarded = false;
-		const abortOpenWriter = (): Promise<void> => {
+		const abortOpenWriter = () => {
 			if (abortPromise) return abortPromise;
 			if (state === 'committing' || state === 'committed' || state === 'aborted') return Promise.resolve();
 			state = 'aborting';
@@ -167,7 +167,7 @@ export class SourceWriteRepository {
 			});
 			return abortPromise;
 		};
-		const failClosed = async (error: Error): Promise<never> => {
+		const failClosed = async (error: Error) => {
 			try {
 				await abortOpenWriter();
 			} catch (cleanupError) {

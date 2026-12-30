@@ -76,12 +76,12 @@ export function createTakeCompPreviewService(
 
 	return Object.freeze({ auditionTake, auditionLane, stop, stopGroup, dispose });
 
-	async function auditionTake(groupId: string, takeId: string): Promise<Readonly<TakeCompPreviewState>> {
+	async function auditionTake(groupId: string, takeId: string) {
 		const plan = dependencies.service.auditionTake(groupId, takeId);
 		return startPreview(plan.groupId, plan.laneId, [plan.takeId], JSON.stringify(['take', plan.groupId, plan.takeId]));
 	}
 
-	async function auditionLane(groupId: string, laneId: string): Promise<Readonly<TakeCompPreviewState>> {
+	async function auditionLane(groupId: string, laneId: string) {
 		const plan = dependencies.service.auditionLane(groupId, laneId);
 		return startPreview(
 			plan.groupId,
@@ -96,7 +96,7 @@ export function createTakeCompPreviewService(
 		laneId: string,
 		takeIds: readonly string[],
 		key: string,
-	): Promise<Readonly<TakeCompPreviewState>> {
+	) {
 		dependencies.lifetime.assertActive();
 		if (active?.key === key && active.state !== 'stopped') return toggleActive();
 		const token = dependencies.captureProject();
@@ -160,7 +160,7 @@ export function createTakeCompPreviewService(
 		}
 	}
 
-	async function toggleActive(): Promise<Readonly<TakeCompPreviewState>> {
+	async function toggleActive() {
 		const current = active!;
 		if (current.state === 'playing') {
 			engine?.pause();
@@ -196,7 +196,7 @@ export function createTakeCompPreviewService(
 		if (activeGroupId === groupId) stopOwnedPreview();
 	}
 
-	function stopOwnedPreview(): boolean {
+	function stopOwnedPreview() {
 		previewGeneration += 1;
 		const task = activeTask;
 		releaseTask?.();
@@ -214,7 +214,7 @@ export function createTakeCompPreviewService(
 		await owned?.dispose?.();
 	}
 
-	function createOwnedPreviewEngine(): TakeCompPreviewEngine {
+	function createOwnedPreviewEngine() {
 		let owned: TakeCompPreviewEngine | null = null;
 		owned = dependencies.createPreviewEngine({
 			onState: (state) => { handleEngineState(owned, state); },

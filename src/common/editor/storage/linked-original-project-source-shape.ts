@@ -166,7 +166,7 @@ function rationalFrameRate(value: unknown) {
 	return Number(dataField(rational, 'num')) / Number(dataField(rational, 'den'));
 }
 
-function plainRecord(value: unknown, label: string): Record<string, unknown> {
+function plainRecord(value: unknown, label: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`A linked original ${label} must be an object.`);
 	}

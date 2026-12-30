@@ -325,7 +325,7 @@ function finiteNonSilentFloat32(value: Uint8Array): boolean {
 	return nonzero;
 }
 
-function inspectedRunner(value: unknown): OperatingSystemAudioCodecOperationRunner {
+function inspectedRunner(value: unknown) {
 	if (!value || typeof value !== 'object') throw new TypeError('The OS audio canary runner is invalid.');
 	const method = Object.getOwnPropertyDescriptor(value, 'execute');
 	if (!isDataPropertyDescriptor(method) || typeof method.value !== 'function') {

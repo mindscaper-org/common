@@ -82,7 +82,7 @@ function normalizeName(value: string | null) {
 	return value !== null && /^[A-Za-z][A-Za-z0-9]{0,63}$/u.test(value) ? value : null;
 }
 
-function ownDataString(value: unknown, key: string): string | null {
+function ownDataString(value: unknown, key: string) {
 	if ((typeof value !== 'object' && typeof value !== 'function') || value === null) return null;
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
 	return isDataPropertyDescriptor(descriptor) && typeof descriptor.value === 'string'

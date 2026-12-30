@@ -6,7 +6,6 @@ import { loadSourceProvenanceDerivation } from '../../../../source-provenance-de
 import type { SourceProvenanceV1 } from '../../../../source-provenance.ts';
 import {
 	createImportedAudioContentIdentityWriter,
-	type ImportedAudioContentIdentity,
 	type ImportedAudioContentIdentityWriter,
 } from '../../../import/imported-audio-content-identity.ts';
 import type { AudioBufferLike } from '../../../source/source-audio.ts';
@@ -86,7 +85,7 @@ export function createDerivedSourceService(
 		rollbackDerivedSources,
 	});
 
-	function uniqueClipSources(clips: readonly ControllerClip[]): ControllerSource[] {
+	function uniqueClipSources(clips: readonly ControllerClip[]) {
 		dependencies.lifetime.assertActive();
 		const project = dependencies.getProject();
 		const sourceById = new Map(project.sources.map(source => [source.id, source]));
@@ -178,7 +177,7 @@ export function createDerivedSourceService(
 		buffer: AudioBufferLike | null,
 		channels: Float32Array[],
 		token: EditorProjectToken,
-	): Promise<ImportedAudioContentIdentity> {
+	) {
 		let writer: ImportedAudioContentIdentityWriter | null = null;
 		let committed = false;
 		try {

@@ -50,7 +50,7 @@ export function createLocalAssistanceAudioEffectBatch(
 		dependencies.assertProject(token);
 		if (fingerprint() !== selectionFingerprint) throw new AssistanceProposalStaleError();
 	}
-	function track<Value>(work: () => Promise<Value>): Promise<Value> {
+	function track<Value>(work: () => Promise<Value>) {
 		const operation = Promise.resolve().then(work);
 		pending.add(operation);
 		return operation.finally(() => { pending.delete(operation); });
@@ -193,7 +193,7 @@ function recordCommands(command: DataRecord): readonly DataRecord[] {
 	if (command.type !== 'batch' || !Array.isArray(command.commands)) throw new Error('An audio effect requires an atomic command.');
 	return command.commands.map(record);
 }
-function record(value: unknown): DataRecord {
+function record(value: unknown) {
 	if (!isNonArrayObject(value)) throw new TypeError('Audio effect batching requires records.');
 	return value as DataRecord;
 }

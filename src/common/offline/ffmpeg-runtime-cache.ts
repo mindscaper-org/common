@@ -171,7 +171,7 @@ async function fetchRuntime(
 	url: URL,
 	signal: AbortSignal | undefined,
 	label: string,
-): Promise<Response> {
+) {
 	throwIfAborted(signal);
 	let response: Response;
 	try {
@@ -425,7 +425,7 @@ function descriptor(value: unknown, label: string): RuntimeDescriptor {
 	});
 }
 
-function normalizePointerUrl(value: string | URL): URL {
+function normalizePointerUrl(value: string | URL) {
 	const url = new URL(String(value));
 	if (url.origin !== FFMPEG_RUNTIME_PUBLIC_ORIGIN) {
 		throw new Error('Runtime release pointer must use the production asset origin.');
@@ -442,7 +442,7 @@ function publicPrefixFor(pointerUrl: URL) {
 	return FFMPEG_RUNTIME_PUBLIC_PREFIX;
 }
 
-function descriptorUrl(path: string, pointerUrl: URL): URL {
+function descriptorUrl(path: string, pointerUrl: URL) {
 	const url = new URL(`/${path}`, pointerUrl.origin);
 	if (url.origin !== pointerUrl.origin || url.username || url.password || url.search || url.hash) {
 		throw new Error('Runtime descriptor URL leaves its release origin.');
@@ -475,7 +475,7 @@ function parseJson(bytes: Uint8Array, label: string): unknown {
 	}
 }
 
-function plainObject(value: unknown, label: string): Record<string, unknown> {
+function plainObject(value: unknown, label: string) {
 	if (!isNonArrayObject(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new Error(`${label} must be a plain object.`);

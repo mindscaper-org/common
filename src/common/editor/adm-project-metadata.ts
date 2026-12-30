@@ -311,7 +311,7 @@ function resolveStripReference(
 	issues: AdmRoutingIssue[],
 	reference: Readonly<{ stripKind: AdmTerminalStripKind; stripId: string; sourceChannel: number }>,
 	subject: string,
-): string | null {
+) {
 	const { stripKind, stripId, sourceChannel } = reference;
 	const key = stripKey(stripKind, stripId);
 	const terminal = terminals.get(key);
@@ -478,7 +478,7 @@ function normalizePayload(input: Record<string, unknown>): AdmPassthroughMetadat
 	return Object.freeze({ kind, xml, rawBase64 });
 }
 
-function normalizeNamedElement(value: Record<string, unknown>, name: string): Readonly<{ name: string; language: string }> {
+function normalizeNamedElement(value: Record<string, unknown>, name: string) {
 	const language = text(value.language ?? '', `ADM ${name} language`, 128);
 	if (language && !/^[A-Za-z]{2,3}$/u.test(language)) {
 		throw new RangeError(`ADM ${name} language must be a two- or three-letter ISO 639 code.`);

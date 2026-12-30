@@ -66,7 +66,7 @@ function frameRanges(
 	values: readonly LocalAssistanceCleanupAuditionRange[],
 	sampleRate: number,
 	frameCount: number,
-): readonly Readonly<{ startFrame: number; endFrame: number }>[] {
+) {
 	const ranges = values.map((value) => {
 		if (!Number.isFinite(value?.startSeconds) || !Number.isFinite(value?.endSeconds)
 			|| value.startSeconds < 0 || value.endSeconds <= value.startSeconds) {

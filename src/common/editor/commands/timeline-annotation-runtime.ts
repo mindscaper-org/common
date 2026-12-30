@@ -372,7 +372,7 @@ function commitCandidate(
 function mutationContext(
 	project: MutableTimelineAnnotationProject,
 	context: TimelineAnnotationCollectionContext | undefined,
-): TimelineAnnotationCollectionContext {
+) {
 	if (context !== undefined) return context;
 	if (!Array.isArray(project.sequences)) throw new TypeError('project.sequences must be an array.');
 	return {
@@ -382,7 +382,7 @@ function mutationContext(
 	};
 }
 
-function annotationCollection(project: MutableTimelineAnnotationProject): TimelineAnnotationV11[] {
+function annotationCollection(project: MutableTimelineAnnotationProject) {
 	if (!project || typeof project !== 'object') throw new TypeError('A timeline annotation project is required.');
 	if (!Array.isArray(project.timelineAnnotations)) throw new TypeError('project.timelineAnnotations must be an array.');
 	return project.timelineAnnotations;
@@ -401,7 +401,7 @@ function targetIds(project: MutableTimelineAnnotationProject, value: unknown): R
 	return ids;
 }
 
-function requireAnnotation(project: MutableTimelineAnnotationProject, annotationId: string): TimelineAnnotationV11 {
+function requireAnnotation(project: MutableTimelineAnnotationProject, annotationId: string) {
 	const annotation = annotationCollection(project).find(({ id }) => id === annotationId);
 	if (!annotation) throw new ReferenceError(`Unknown timeline annotation: ${annotationId}.`);
 	return annotation;
@@ -482,21 +482,21 @@ function conversionCoordinates(value: unknown): TimelineAnnotationConversionCoor
 	throw new RangeError('Timeline annotation conversion coordinates require a supported kind and anchor.');
 }
 
-function canonicalCoordinate(value: unknown, name: string): Rational {
+function canonicalCoordinate(value: unknown, name: string) {
 	const candidate = assertOnlyKeys(commandRecord(value, name), ['num', 'den'], name);
 	const num = nonNegativeSafeInteger(candidate.num, `${name}.num`);
 	const den = positiveSafeInteger(candidate.den, `${name}.den`);
 	return exactNormalizedRational(num, den, name);
 }
 
-function canonicalDelta(value: unknown, name: string): Rational {
+function canonicalDelta(value: unknown, name: string) {
 	const candidate = assertOnlyKeys(commandRecord(value, name), ['num', 'den'], name);
 	const num = safeInteger(candidate.num, `${name}.num`);
 	const den = positiveSafeInteger(candidate.den, `${name}.den`);
 	return exactNormalizedRational(num, den, name);
 }
 
-function exactNormalizedRational(num: number, den: number, name: string): Rational {
+function exactNormalizedRational(num: number, den: number, name: string) {
 	const normalized = normalizeRational({ num, den }, {
 		maximumDenominator: AUDIO_EDITOR_COORDINATE_MAXIMUM_DENOMINATOR,
 	});
@@ -519,14 +519,14 @@ function stableId(value: unknown, name: string) {
 	return value;
 }
 
-function commandRecord(value: unknown, name: string): DataRecord {
+function commandRecord(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 	const prototype = Object.getPrototypeOf(value);
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${name} must be a plain object.`);
 	return value as DataRecord;
 }
 
-function assertOnlyKeys(value: DataRecord, keys: readonly string[], name: string): DataRecord {
+function assertOnlyKeys(value: DataRecord, keys: readonly string[], name: string) {
 	const allowed = new Set(keys);
 	const snapshot = Object.create(null) as DataRecord;
 	for (const key of Reflect.ownKeys(value)) {

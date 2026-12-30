@@ -54,7 +54,7 @@ export async function openAudiocomCloudProject(
 	let current = initial;
 	let renewed = false;
 	const readPart = async (part: ProjectPart, maximum: number): Promise<Blob> => {
-		const readUrl = (url: string): Promise<Blob> => {
+		const readUrl = (url: string) => {
 			signal.throwIfAborted();
 			ports.assertCurrent();
 			const params = new URLSearchParams({ phase: 'download-part', kind: part.kind, url });
@@ -131,7 +131,7 @@ function sameProjectParts(original: CloudProjectPlan, replacement: CloudProjectP
 		&& [...original.blocks.keys()].every(hash => replacement.blocks.has(hash));
 }
 
-function record(value: unknown): Readonly<Record<string, unknown>> {
+function record(value: unknown) {
 	if (!isNonArrayObject(value)) throw invalidPlan();
 	return value as Readonly<Record<string, unknown>>;
 }

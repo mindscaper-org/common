@@ -72,7 +72,7 @@ function closedRecord(
 	value: unknown,
 	name: string,
 	keys: readonly string[],
-): Readonly<Record<string, unknown>> {
+) {
 	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`${name} must be a plain JSON-compatible object.`);

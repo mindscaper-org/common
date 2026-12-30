@@ -9,7 +9,7 @@ interface Box { readonly type: string; readonly size: number; readonly headerSiz
 export async function hasOpaqueIsoAacIdentity(file: Blob, signal?: AbortSignal): Promise<boolean> {
 	signal?.throwIfAborted();
 	let boxes = 0;
-	const read = async (offset: number, count: number): Promise<Uint8Array<ArrayBuffer>> => {
+	const read = async (offset: number, count: number) => {
 		const bytes = await raceAbortableRead(() => file.slice(offset, offset + count).arrayBuffer(), signal);
 		signal?.throwIfAborted(); return new Uint8Array(bytes);
 	};

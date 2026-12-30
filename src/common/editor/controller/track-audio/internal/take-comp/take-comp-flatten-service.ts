@@ -97,7 +97,7 @@ export function createTakeCompFlattenService(dependencies: TakeCompFlattenServic
 		project: TakeCompProject,
 		preparation: PreparedTakeCompFlatten,
 		ownership: Readonly<{ project: EditorProjectToken; task: EditorTaskScope }>,
-	): Promise<TakeCompFlattenPublication> {
+	) {
 		const { renderTakeCompPublication } = await import('./take-comp-flatten-renderer.ts');
 		assertOwned(ownership);
 		return renderTakeCompPublication(project, preparation, dependencies, ownership.task.signal,

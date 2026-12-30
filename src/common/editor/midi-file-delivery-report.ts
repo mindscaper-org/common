@@ -47,7 +47,7 @@ export function midiFileDeliveryReport(document: MidiFileDocument, format: 'midi
 }
 
 /** Disclose clip pitch that was left out of the delivered note stream. */
-function addClipPitchOmissions(report: ReturnType<typeof createDeliveryReport>, project: MidiDeliveryProject, transposedClipId?: string): void {
+function addClipPitchOmissions(report: ReturnType<typeof createDeliveryReport>, project: MidiDeliveryProject, transposedClipId?: string) {
 	const clips = new Map(project.clips.map(clip => [clip.id, clip]));
 	const sources = new Map(project.sources?.map(source => [source.id, source]));
 	for (const track of project.tracks) {

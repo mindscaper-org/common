@@ -127,7 +127,7 @@ function unsignedInteger(value: unknown) {
 	if (typeof value === 'string' && /^(?:0|[1-9]\d*)$/u.test(value) && BigInt(value) <= 0x7fff_ffff_ffff_ffffn) return value;
 	throw new TypeError('Invalid keyed-video packet timestamp.');
 }
-function containerDurationTick(value: unknown, timescale: number): bigint {
+function containerDurationTick(value: unknown, timescale: number) {
 	if (typeof value !== 'string' || value.length > 32 || !/^(?:0|[1-9]\d*)\.\d{1,9}$/u.test(value)) {
 		throw new TypeError('Invalid keyed-video container duration.');
 	}
@@ -140,11 +140,11 @@ function containerDurationTick(value: unknown, timescale: number): bigint {
 	return numerator / denominator;
 }
 function optionalText(value: unknown) { return typeof value === 'string' && value !== 'unknown' ? value : null; }
-function record(value: unknown): Readonly<Record<string, unknown>> {
+function record(value: unknown) {
 	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) throw new TypeError('Invalid keyed-video record.');
 	return value as Readonly<Record<string, unknown>>;
 }
-function exact(value: unknown, keys: readonly string[]): Readonly<Record<string, unknown>> {
+function exact(value: unknown, keys: readonly string[]) {
 	const result = record(value);
 	if (Object.keys(result).length !== keys.length || Object.keys(result).some((key) => !keys.includes(key))) throw new TypeError('Unsupported keyed-video fields.');
 	return result;

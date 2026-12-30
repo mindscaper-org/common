@@ -82,7 +82,7 @@ export function superviseOneShotMessageChild<Result, Failure>(options: Readonly<
 			}, options.killWaitMs);
 		}
 
-		function finish(result: OneShotMessageChildResult<Result, Failure>): void {
+		function finish(result: OneShotMessageChildResult<Result, Failure>) {
 			if (settled) return;
 			settled = true;
 			clearTimeout(durationTimer);

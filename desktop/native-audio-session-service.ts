@@ -407,7 +407,7 @@ export class DesktopNativeAudioSessionService {
 		await this.closeAll()
 	}
 
-	#freshSessionId(): string {
+	#freshSessionId() {
 		const value = this.#mintId()
 		if (!SESSION_ID.test(value) || this.#sessions.has(value)) {
 			throw new Error('The native audio session ID factory returned an invalid or repeated ID.')
@@ -415,13 +415,13 @@ export class DesktopNativeAudioSessionService {
 		return value
 	}
 
-	#openStillAdmitted(owner: object, ownerEpoch: number, lifecycleEpoch: number): boolean {
+	#openStillAdmitted(owner: object, ownerEpoch: number, lifecycleEpoch: number) {
 		return !this.#disposed && lifecycleEpoch === this.#lifecycleEpoch
 			&& ownerEpoch === (this.#ownerEpochs.get(owner) ?? 0)
 	}
 
 	async #openAdapter(owner: object, candidate: Readonly<NativeAudioOpenCandidate>,
-		format: Readonly<NativeAudioExactFormat>): Promise<NativeAudioAdapterOpenOutcome> {
+		format: Readonly<NativeAudioExactFormat>) {
 		if (this.#sessions.size + this.#pendingOpens.size >= HELPER_SUPERVISOR_MAXIMUM_GATE_HOLDERS) {
 			return Object.freeze({
 				status: 'refused',
@@ -436,26 +436,26 @@ export class DesktopNativeAudioSessionService {
 		try { return await opening } finally { this.#pendingOpens.delete(pending) }
 	}
 
-	async #cancelPending(predicate: (entry: PendingOpen) => boolean): Promise<void> {
+	async #cancelPending(predicate: (entry: PendingOpen) => boolean) {
 		const pending = [...this.#pendingOpens].filter(predicate)
 		for (const entry of pending) entry.abort.abort()
 		await Promise.all(pending.map((entry) => entry.settled))
 	}
 
-	#ownedSession(owner: object, value: unknown): SessionEntry {
+	#ownedSession(owner: object, value: unknown) {
 		const session = this.#findOwnedSession(owner, value)
 		if (!session || session.closed) throw new Error('That native audio session is not open.')
 		return session
 	}
 
-	#findOwnedSession(owner: object, value: unknown): SessionEntry | undefined {
+	#findOwnedSession(owner: object, value: unknown) {
 		if (typeof value !== 'string' || !SESSION_ID.test(value)) throw new TypeError('A native audio session ID is required.')
 		const session = this.#sessions.get(value)
 		if (session && session.owner !== owner) throw new Error('That native audio session belongs to another renderer.')
 		return session
 	}
 
-	async #closeSession(session: SessionEntry): Promise<void> {
+	async #closeSession(session: SessionEntry) {
 		if (session.closed) return this.#closeAdapter(session)
 		session.closed = true
 		try {
@@ -466,7 +466,7 @@ export class DesktopNativeAudioSessionService {
 		}
 	}
 
-	#revokeRealtime(session: SessionEntry): void {
+	#revokeRealtime(session: SessionEntry) {
 		if (!session.realtimeOwner) return
 		if (session.realtimeGeneration !== null && this.#broker.revokeGeneration) this.#broker.revokeGeneration(session.realtimeGeneration)
 		else this.#broker.revokeOwner(session.realtimeOwner)
@@ -474,12 +474,12 @@ export class DesktopNativeAudioSessionService {
 		session.realtimeGeneration = null
 	}
 
-	#closeAdapter(session: SessionEntry): Promise<void> {
+	#closeAdapter(session: SessionEntry) {
 		session.adapterClose ??= Promise.resolve().then(() => session.adapter.close())
 		return session.adapterClose
 	}
 
-	#restoredCalibration(session: SessionEntry): number | null {
+	#restoredCalibration(session: SessionEntry) {
 		if (!this.#resolveCalibration || session.format.direction !== 'duplex') return null
 		try {
 			const value = this.#resolveCalibration(calibrationIdentity(session))

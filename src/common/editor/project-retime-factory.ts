@@ -192,12 +192,12 @@ function optionalArray(value: DataRecord, key: string): readonly unknown[] | nul
 	return candidate;
 }
 
-function recordArray(value: unknown, name: string): DataRecord[] {
+function recordArray(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((candidate, index) => dataRecord(candidate, `${name}[${index}]`));
 }
 
-function dataRecord(value: unknown, name: string): DataRecord {
+function dataRecord(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}

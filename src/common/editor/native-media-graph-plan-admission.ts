@@ -203,7 +203,7 @@ function assertRendererVisualSemantics(plan: Record<string, unknown>): void {
  * with its own caption decision, or carrying text past what a caption line is,
  * describes a delivery this build did not plan.
  */
-function assertBurnIn(value: unknown, captionsValue: unknown): void {
+function assertBurnIn(value: unknown, captionsValue: unknown) {
 	const wanted = Boolean(captionsValue) && typeof captionsValue === 'object'
 		&& (captionsValue as Record<string, unknown>).burnIn === true;
 	if (value === null) {
@@ -273,7 +273,7 @@ export function nativeMediaGraphPlanVideoEffectCount(plan: NativeMediaGraphPlan)
 	return total;
 }
 
-function assertCodecs(value: unknown): void {
+function assertCodecs(value: unknown) {
 	const codecs = record(value, 'video export graph plan codecs');
 	exactKeys(codecs, CODEC_KEYS, 'video export graph plan codecs');
 	nonEmptyText(codecs.video, 'codecs.video');
@@ -298,7 +298,7 @@ function assertCodecs(value: unknown): void {
  * decision has to be complete: a mux with no codec, or a delivery that is
  * neither muxed nor a sidecar, describes a caption track nothing would produce.
  */
-function assertCaptions(value: unknown): void {
+function assertCaptions(value: unknown) {
 	if (value === null) return;
 	const captions = record(value, 'video export graph plan captions');
 	exactKeys(captions, CAPTIONS_KEYS, 'video export graph plan captions');
@@ -331,7 +331,7 @@ function assertRange(value: unknown): NativeMediaGraphPlanRange {
 	return Object.freeze({ startFrame, endFrame, durationFrames });
 }
 
-function assertCanvas(value: unknown): void {
+function assertCanvas(value: unknown) {
 	const canvas = record(value, 'video export graph plan canvas');
 	exactKeys(canvas, CANVAS_KEYS, 'video export graph plan canvas');
 	const width = positiveInteger(canvas.width, 'canvas.width');
@@ -355,7 +355,7 @@ function assertCanvas(value: unknown): void {
 	optionalText(canvas.referenceSourceId, 'canvas.referenceSourceId');
 }
 
-function assertInputs(value: unknown, range: NativeMediaGraphPlanRange): void {
+function assertInputs(value: unknown, range: NativeMediaGraphPlanRange) {
 	const inputs = arrayValue(value, 'video export graph plan inputs');
 	if (inputs.length > NATIVE_MEDIA_GRAPH_PLAN_MAXIMUM_INPUTS) {
 		nativeMediaPlanViolation('oversized', 'Video export graph plan declares more inputs than the engine admits.');
@@ -410,7 +410,7 @@ function assertInputs(value: unknown, range: NativeMediaGraphPlanRange): void {
 	}
 }
 
-function assertIntervals(value: unknown, range: NativeMediaGraphPlanRange): void {
+function assertIntervals(value: unknown, range: NativeMediaGraphPlanRange) {
 	const intervals = arrayValue(value, 'video export graph plan intervals');
 	if (intervals.length > NATIVE_MEDIA_GRAPH_PLAN_MAXIMUM_INTERVALS) {
 		nativeMediaPlanViolation('oversized', 'Video export graph plan declares more intervals than the engine admits.');
@@ -473,7 +473,7 @@ function planFormat(value: unknown): NativeMediaGraphPlanFormat {
 	return value;
 }
 
-function arrayValue(value: unknown, label: string): readonly unknown[] {
+function arrayValue(value: unknown, label: string) {
 	if (!Array.isArray(value)) {
 		nativeMediaPlanViolation('malformed', `A ${label} must be an array.`);
 	}

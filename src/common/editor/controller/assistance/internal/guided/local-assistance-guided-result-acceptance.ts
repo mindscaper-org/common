@@ -299,7 +299,7 @@ async function publishSelection(
 	fence: AssistanceSelectionFence,
 	review: NormalizedReview,
 	selectedIds: readonly string[],
-): Promise<void> {
+) {
 	if (workflowId === 'transcribe-captions') {
 		await dependencies.acceptValidatedResult!(createGuidedTranscriptAcceptanceRequest(
 			workflow, fence, review.outputs,
@@ -438,7 +438,7 @@ function reviewSemantics(
 function expectedChoices(
 	workflowId: SupportedWorkflowId,
 	outputs: ReadonlyMap<string, ReviewedOutput>,
-): readonly Readonly<{ id: string; kind: string }>[] {
+) {
 	if (workflowId === 'transcribe-captions') return [{ id: 'captions', kind: 'captions' }];
 	if (workflowId === 'clean-filler-silence') {
 		const cleanup = outputs.get('cleanup-proposals')!.semantic as AssistanceCleanupProposalsV1;
@@ -494,7 +494,7 @@ function normalizeChoices(
 function normalizeDecision(
 	value: unknown,
 	choices: readonly LocalAssistanceGuidedAcceptanceChoice[],
-): readonly string[] {
+) {
 	if (!Array.isArray(value) || value.length > choices.length) {
 		throw new RangeError('The Guided acceptance decision exceeds its reviewed choices.');
 	}
@@ -529,7 +529,7 @@ function hasPort(
 	return Boolean(dependencies.acceptValidatedResult);
 }
 
-function workflowId(value: unknown): AssistanceWorkflowId {
+function workflowId(value: unknown) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError('Guided acceptance requires one workflow contract.');
 	}

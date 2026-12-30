@@ -202,7 +202,7 @@ export function resolveVideoSourceHdrClaimV25(
 function baseProjection(
 	candidate: Record<string, unknown>,
 	colour: Record<string, unknown> | null,
-): Record<string, unknown> {
+) {
 	const output: Record<string, unknown> = {};
 	for (const key of BASE_KEYS) {
 		if (key !== 'colour' && Object.hasOwn(candidate, key)) output[key] = candidate[key];
@@ -295,7 +295,7 @@ function lightLevel(value: unknown, name: string) {
 	return Number(value);
 }
 
-function optionalTag(value: unknown, name: string): string | null {
+function optionalTag(value: unknown, name: string) {
 	if (value == null) return null;
 	if (typeof value !== 'string' || !TAG.test(value)) {
 		throw new VideoSourceProfessionalCharacteristicsV25Error(`${name} must be a bounded probe tag.`);
@@ -315,7 +315,7 @@ function optionalMember(
 	return value as number | string;
 }
 
-function record(value: unknown, name: string): Record<string, unknown> {
+function record(value: unknown, name: string) {
 	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new VideoSourceProfessionalCharacteristicsV25Error(`${name} must be a plain record.`);

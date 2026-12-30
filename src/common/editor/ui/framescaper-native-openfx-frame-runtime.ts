@@ -50,7 +50,7 @@ function exactEnvelope(value: unknown): Readonly<{ readonly offer: unknown }> | 
 	return Object.freeze({ offer: offer.value });
 }
 
-function exactOffer(value: unknown): FramescaperOpenFxFramePortOfferV1 {
+function exactOffer(value: unknown) {
 	if (!isNonArrayObject(value)
 		|| Reflect.ownKeys(value).length !== 3
 		|| (value as Record<string, unknown>).protocolVersion !== 1

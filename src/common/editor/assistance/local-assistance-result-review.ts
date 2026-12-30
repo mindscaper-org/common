@@ -486,7 +486,7 @@ function boundedText(value: unknown, maximum: number, label: string): string {
 	return value;
 }
 
-function exactRecord(value: unknown, keys: readonly string[], label: string): Record<string, unknown> {
+function exactRecord(value: unknown, keys: readonly string[], label: string) {
 	const record = plainRecord(value, label);
 	const present = Object.keys(record);
 	if (present.length !== keys.length || present.some((key) => !keys.includes(key))) {
@@ -500,7 +500,7 @@ function admittedRecord(
 	keys: readonly string[],
 	required: readonly string[],
 	label: string,
-): Record<string, unknown> {
+) {
 	const record = plainRecord(value, label);
 	const present = Object.keys(record);
 	if (present.some((key) => !keys.includes(key)) || required.some((key) => !Object.hasOwn(record, key))) {
@@ -509,7 +509,7 @@ function admittedRecord(
 	return record;
 }
 
-function plainRecord(value: unknown, label: string): Record<string, unknown> {
+function plainRecord(value: unknown, label: string) {
 	if (!isNonArrayObject(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError(`The local-assistance ${label} must be a plain record.`);

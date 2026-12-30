@@ -99,7 +99,7 @@ export async function deleteIndexedDbRetentionCandidates(
 	});
 }
 
-async function unretainedMediaAssets(mediaAssets: IDBObjectStore, roots: IDBObjectStore): Promise<StorageRecord[]> {
+async function unretainedMediaAssets(mediaAssets: IDBObjectStore, roots: IDBObjectStore) {
 	const unretained: StorageRecord[] = [];
 	let afterPrimaryKey: IDBValidKey | undefined;
 	while (true) {

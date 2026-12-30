@@ -75,7 +75,7 @@ function hasEntries(value: unknown): boolean {
 	return isNonEmptyArray(value);
 }
 
-function ordinaryFileProvenance(value: unknown): boolean {
+function ordinaryFileProvenance(value: unknown) {
 	if (value == null) return true;
 	if (!isRecord(value) || value.schemaVersion !== 1 || value.classification !== 'imported') return false;
 	const contributions = projectTrimRecords(value.contributions);

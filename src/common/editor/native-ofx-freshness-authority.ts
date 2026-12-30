@@ -80,7 +80,7 @@ function assertDeferredOfxPlan(value: unknown): asserts value is UnifiedExactOfx
 function effectNode(
 	plan: UnifiedExactOfxPlan,
 	instanceId: string,
-): UnifiedExactRenderOpenFxNode {
+) {
 	const matches = plan.nodes.filter((node): node is UnifiedExactRenderOpenFxNode => (
 		node.kind === 'openfx' && node.state.instanceId === instanceId
 	));

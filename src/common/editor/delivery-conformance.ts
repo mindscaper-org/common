@@ -289,7 +289,7 @@ function loudnessFinding(
  * unit, as the writer rounds them. Null for anything that is not a number, so a
  * missing stamp never compares equal to a measured one.
  */
-function quantizeBextLoudness(value: unknown): number | null {
+function quantizeBextLoudness(value: unknown) {
 	if (!isFiniteNumber(value)) return null;
 	return Math.round(value * 100);
 }

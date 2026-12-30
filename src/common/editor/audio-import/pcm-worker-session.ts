@@ -84,7 +84,7 @@ export async function openPcmWorkerSession(
 		});
 	}
 
-	function dispose(error?: unknown): void {
+	function dispose(error?: unknown) {
 		if (closed) return;
 		closed = true;
 		signal?.removeEventListener('abort', abort);

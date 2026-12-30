@@ -16,7 +16,7 @@ export function prepareLinearCurvesV1(value: unknown): PreparedLinearCurvesV1 {
 	PREPARED.set(metadata.effect, metadata.channels); return metadata.effect;
 }
 
-function sample(curve: Curve, value: number): number {
+function sample(curve: Curve, value: number) {
 	if (curve.identity) return value;
 	const points = curve.points;
 	let right = 1;

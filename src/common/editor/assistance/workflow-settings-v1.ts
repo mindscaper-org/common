@@ -253,7 +253,7 @@ function advanced(row: JsonRecord, workflowId: AssistanceAdvancedWorkflowId): As
 		operationSettings: Object.freeze({}) });
 }
 
-function record(value: unknown): JsonRecord {
+function record(value: unknown) {
 	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError('Assistance workflow settings must be one plain record.');
@@ -267,7 +267,7 @@ function exact(row: JsonRecord, keys: readonly string[]) {
 	}
 }
 
-function literal<T extends string | number>(value: unknown, expected: T, label: string): T {
+function literal<T extends string | number>(value: unknown, expected: T, label: string) {
 	if (value !== expected) throw new TypeError(`The ${label} is invalid.`);
 	return expected;
 }

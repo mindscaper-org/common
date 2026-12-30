@@ -163,7 +163,7 @@ export function buildSesxProject(document: SesxDocument, options: SesxImportOpti
 		report: Object.freeze({ ...sealed, direction: 'import' }),
 	});
 
-	function offlineSourceId(clip: SesxClip, track: SesxTrack, info: SesxDecodedMediaInfo | null): string {
+	function offlineSourceId(clip: SesxClip, track: SesxTrack, info: SesxDecodedMediaInfo | null) {
 		const channels = clip.channelMap && clip.channelMap !== 'invalid' ? clip.channelMap : null;
 		const layoutKey = JSON.stringify([clip.fileId, clip.channelMap]);
 		const existing = offlineByLayout.get(layoutKey);
@@ -230,7 +230,7 @@ function usableMedia(
 	clip: SesxClip,
 	rejected: Set<string>,
 	draft: Draft,
-): SesxDecodedMediaInfo | null {
+) {
 	const info = options.media.get(clip.fileId);
 	if (!info) {
 		if (!rejected.has(clip.fileId)) {

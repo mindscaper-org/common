@@ -109,7 +109,7 @@ export class FramescaperNativeServicesLeaseCoordinator {
 		if (current !== null) releaseFramescaperNativeServicesWriterLease(this.#database, current);
 	}
 
-	#replaceTimer(): void {
+	#replaceTimer() {
 		this.#cancelTimer();
 		this.#timer = this.#schedule(() => {
 			this.#timer = null;
@@ -117,13 +117,13 @@ export class FramescaperNativeServicesLeaseCoordinator {
 		}, FRAMESCAPER_NATIVE_SERVICES_RENEW_INTERVAL_MS);
 	}
 
-	#cancelTimer(): void {
+	#cancelTimer() {
 		if (this.#timer === null) return;
 		this.#cancelSchedule(this.#timer);
 		this.#timer = null;
 	}
 
-	#fence(error: unknown): void {
+	#fence(error: unknown) {
 		if (this.#fenced !== null || this.#stopped) return;
 		this.#fenced = error;
 		this.#cancelTimer();

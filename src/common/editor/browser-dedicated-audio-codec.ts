@@ -296,7 +296,7 @@ function invokeFixed(
 	outputBytes: number,
 	expectedResult: number,
 	operation: (inputPointer: number, outputPointer: number) => number,
-): Uint8Array<ArrayBuffer> {
+) {
 	const inputPointer = allocate(reviewed, input.byteLength);
 	let outputPointer = 0;
 	try {
@@ -410,7 +410,7 @@ function invoke(
 	outputCapacity: number,
 	maximumResultBytes: number,
 	operation: (inputPointer: number, outputPointer: number) => number,
-): Uint8Array<ArrayBuffer> {
+) {
 	const inputPointer = allocate(reviewed, input.byteLength);
 	let outputPointer = 0;
 	try {
@@ -446,7 +446,7 @@ function initialize(exportsValue: WebAssembly.Exports, descriptor: PayloadDescri
 	}
 }
 
-function exportedFunction(exportsValue: WebAssembly.Exports, name: string): (...arguments_: number[]) => number {
+function exportedFunction(exportsValue: WebAssembly.Exports, name: string) {
 	const value = exportsValue[name] ?? exportsValue[`_${name}`];
 	if (typeof value !== 'function') throw new DedicatedAudioCodecError(`Codec export ${name} is unavailable.`);
 	return value as (...arguments_: number[]) => number;

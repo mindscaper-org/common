@@ -181,7 +181,7 @@ export class VideoProxyClaimStagingRepository {
 		return { database, input, claim };
 	}
 
-	async #assertStoredUnverified(state: ClaimState): Promise<void> {
+	async #assertStoredUnverified(state: ClaimState) {
 		await transact(
 			state.database,
 			['mediaAssets', MEDIA_ASSET_STAGING_STORE_NAME],
@@ -253,18 +253,18 @@ export class VideoProxyClaimStagingRepository {
 		await this.#renew(state);
 	}
 
-	async #renew(state: ClaimState): Promise<void> {
+	async #renew(state: ClaimState) {
 		state.claim = await this.#transitionClaim(state, null);
 	}
 
-	async #markVerified(state: ClaimState): Promise<Readonly<VideoProxyClaimRecord>> {
+	async #markVerified(state: ClaimState) {
 		return this.#transitionClaim(state, 'verified');
 	}
 
 	async #transitionClaim(
 		state: ClaimState,
 		status: VideoProxyClaimRecord['status'] | null,
-	): Promise<Readonly<VideoProxyClaimRecord>> {
+	) {
 		return transact(
 			state.database,
 			['mediaAssets', MEDIA_ASSET_STAGING_STORE_NAME],
@@ -290,7 +290,7 @@ export class VideoProxyClaimStagingRepository {
 		);
 	}
 
-	async #releaseIfCurrent(state: ClaimState): Promise<void> {
+	async #releaseIfCurrent(state: ClaimState) {
 		await transact(
 			state.database,
 			MEDIA_ASSET_STAGING_STORE_NAME,

@@ -131,7 +131,7 @@ function overlayY(
 	)) * options.bodyHeight).toPrecision(12));
 }
 
-function requiredTempoMap(value: HoldTempoMap | undefined): HoldTempoMap {
+function requiredTempoMap(value: HoldTempoMap | undefined) {
 	if (!value) throw new TypeError('A musical automation edit requires the tempo map.');
 	return value;
 }

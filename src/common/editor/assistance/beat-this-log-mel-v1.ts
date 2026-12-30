@@ -186,7 +186,7 @@ function reflectedIndex(index: number, length: number) {
 	return index;
 }
 
-function fftInPlace(real: Float32Array, imaginary: Float32Array): void {
+function fftInPlace(real: Float32Array, imaginary: Float32Array) {
 	const size = real.length;
 	for (let index = 1, reverse = 0; index < size; index += 1) {
 		let bit = size >> 1;

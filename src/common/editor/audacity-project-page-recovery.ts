@@ -106,7 +106,7 @@ export async function recoverAudacityProjectWithPages(database: unknown, file: R
 		return output;
 	}
 
-	async function readVerifiedPageBlock(blockId: number, page: PageBlock): Promise<AudacityPageSamples> {
+	async function readVerifiedPageBlock(blockId: number, page: PageBlock) {
 		context.checkCancelled();
 		const bytes = cached?.blockId === blockId ? cached.block : await raw!.readSampleBlock(blockId);
 		context.checkCancelled();

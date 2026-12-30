@@ -351,7 +351,7 @@ function forwardMapper(
 function timingViewFor(
 	views: ReadonlyMap<string, VideoSourceTimingView>,
 	source: DataRecord,
-): VideoSourceTimingView {
+) {
 	const sourceId = identifier(source.id, 'source ID');
 	const view = views.get(sourceId);
 	if (!view) {
@@ -362,7 +362,7 @@ function timingViewFor(
 	return view;
 }
 
-function mapUniformBoundary(state: TimingState, sourceFrame: number): number {
+function mapUniformBoundary(state: TimingState, sourceFrame: number) {
 	const start = videoSourceFrameTime(state.timing, position(state.sourceStartFrame));
 	const end = videoSourceFrameTime(state.timing, position(state.sourceEndFrame));
 	const target = videoSourceFrameTime(state.timing, position(sourceFrame));
@@ -397,7 +397,7 @@ function mapRetimedBoundary(mapper: VideoRetimeRuntimeMapper, sourceFrame: numbe
 		? occurrence.beforeOuterFrame : occurrence.afterOuterFrame;
 }
 
-function mapExactRetimedBoundary(mapper: VideoRetimeRuntimeMapper, sourceFrame: number): number | null {
+function mapExactRetimedBoundary(mapper: VideoRetimeRuntimeMapper, sourceFrame: number) {
 	const occurrences = mapper.invertSourceFrame({ num: sourceFrame, den: 1 }, { policy: 'all' });
 	if (occurrences.length === 0) return null;
 	if (occurrences.length !== 1) {
@@ -453,7 +453,7 @@ function position(frame: number): ExactSourcePosition {
 	return Object.freeze({ numerator: BigInt(frame), denominator: 1n });
 }
 
-function exactTick(value: ExactSourceTime, timescale: number): bigint {
+function exactTick(value: ExactSourceTime, timescale: number) {
 	const numerator = value.numerator * BigInt(timescale);
 	if (numerator < 0n || numerator % value.denominator !== 0n) {
 		throw new RangeError('Selected-video presentation time is not exactly representable in its timescale.');
@@ -473,14 +473,14 @@ function decimal(value: ExactSourcePosition | ExactSourceTime): DataRecord {
 	});
 }
 
-function record(value: unknown, label: string): DataRecord {
+function record(value: unknown, label: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`The selected ${label} is invalid.`);
 	}
 	return value as DataRecord;
 }
 
-function rational(value: unknown, label: string): Readonly<{ num: number; den: number }> {
+function rational(value: unknown, label: string) {
 	const valueRecord = record(value, label);
 	return Object.freeze({
 		num: integer(valueRecord.num, 1, `${label} numerator`),

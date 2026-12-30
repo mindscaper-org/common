@@ -72,7 +72,7 @@ export async function exportCommunityTranslationPo(locale: string, output: strin
 	await writeFile(output, archive);
 }
 
-async function readContribution(options: CommunityTranslationImportOptions): Promise<TranslationContribution> {
+async function readContribution(options: CommunityTranslationImportOptions) {
 	const contents = await readFile(options.file);
 	let contribution: TranslationContribution;
 	switch (extname(options.file).toLowerCase()) {

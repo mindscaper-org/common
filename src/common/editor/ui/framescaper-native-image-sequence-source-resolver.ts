@@ -283,7 +283,7 @@ export function createFramescaperNativeImageSequenceSourceResolver(
 		return source.release;
 	}
 
-	function dispose(): Promise<void> {
+	function dispose() {
 		if (disposePromise) return disposePromise;
 		if (disposed && sources.size === 0) return Promise.resolve();
 		disposed = true;
@@ -413,7 +413,7 @@ function bindEntry(value: unknown, assets: ReadonlyMap<string, AssetSnapshot>) {
 	return Object.freeze({ asset, entry, key: `${sourceId.length}:${sourceId}${clipId}` });
 }
 
-function exactClaim(value: unknown, asset: AssetSnapshot): FramescaperNativeImageSequenceDecodeClaim {
+function exactClaim(value: unknown, asset: AssetSnapshot) {
 	const claim = record(value, 'native image-sequence decode claim');
 	const fields = ['claimId', 'sourceId', 'byteLength', 'sha256', 'frameCount', 'width', 'height', 'frameRate'];
 	if (Reflect.ownKeys(claim).length !== fields.length
@@ -436,7 +436,7 @@ function exactClaim(value: unknown, asset: AssetSnapshot): FramescaperNativeImag
 	return value as FramescaperNativeImageSequenceDecodeClaim;
 }
 
-function returnedClaimId(value: unknown): string | null {
+function returnedClaimId(value: unknown) {
 	if (!isNonArrayObject(value)) return null;
 	const descriptor = Object.getOwnPropertyDescriptor(value, 'claimId');
 	return isEnumerableDataPropertyDescriptor(descriptor)
@@ -479,7 +479,7 @@ function track(set: Set<Promise<unknown>>, promise: Promise<unknown>) {
 	set.add(promise);
 	void promise.catch(() => undefined).finally(() => set.delete(promise));
 }
-function exactSignal(value: unknown): AbortSignal {
+function exactSignal(value: unknown) {
 	const request = record(value, 'native image-sequence source request');
 	const signal = data(request, 'signal', 'source request');
 	if (!(signal instanceof AbortSignal)) throw new TypeError('Native image-sequence source request requires an AbortSignal.');
@@ -491,7 +491,7 @@ function positiveRate(value: unknown): value is Readonly<{ num: number; den: num
 		&& Number.isSafeInteger((value as { num?: unknown }).num) && Number((value as { num: number }).num) > 0
 		&& Number.isSafeInteger((value as { den?: unknown }).den) && Number((value as { den: number }).den) > 0);
 }
-function record(value: unknown, name: string): Readonly<Record<string, unknown>> {
+function record(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be a record.`);
 	const prototype = Object.getPrototypeOf(value);
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${name} must be a plain record.`);

@@ -248,7 +248,7 @@ function snapshotSequence(value: unknown, name: string): Readonly<DataRecord> {
 	return snapshot;
 }
 
-function reconcileFeatureRequirements(project: DataRecord, input: DataRecord): void {
+function reconcileFeatureRequirements(project: DataRecord, input: DataRecord) {
 	const sources = recordArray(dataValue(project, 'sources', 'project'), 'project.sources');
 	const clips = recordArray(dataValue(project, 'clips', 'project'), 'project.clips');
 	const tracks = recordArray(dataValue(project, 'tracks', 'project'), 'project.tracks');
@@ -275,12 +275,12 @@ function withoutKeys(value: Readonly<DataRecord>, keys: readonly string[]): Data
 	return result;
 }
 
-function recordArray(value: unknown, name: string): DataRecord[] {
+function recordArray(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((candidate, index) => dataRecord(candidate, `${name}[${index}]`));
 }
 
-function dataRecord(value: unknown, name: string): DataRecord {
+function dataRecord(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}

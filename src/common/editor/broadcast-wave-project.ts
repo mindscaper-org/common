@@ -95,7 +95,7 @@ function scaleSampleCount(value: bigint, inputRate: number, outputRate: number) 
 	return scaled.toString();
 }
 
-function parseUint64(value: string, name: string): bigint {
+function parseUint64(value: string, name: string) {
 	if (!/^\d+$/u.test(value)) throw new RangeError(`${name} must be an unsigned 64-bit decimal string.`);
 	const parsed = BigInt(value);
 	if (parsed > MAX_UINT64) throw new RangeError(`${name} must be an unsigned 64-bit decimal string.`);

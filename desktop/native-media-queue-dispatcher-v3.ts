@@ -122,7 +122,7 @@ export class FramescaperNativeMediaQueueDispatcherV3 {
 		void this.dispatch([record]).catch((error: unknown) => this.#options.onError?.(error, record));
 	}
 
-	async #drain(): Promise<void> {
+	async #drain() {
 		for (;;) {
 			if (!this.#options.available() || !this.#options.nativeMediaEnabled()) return;
 			const activeAttempts = [...this.#active.values()].map(({ record }) => record);
@@ -172,7 +172,7 @@ export class FramescaperNativeMediaQueueDispatcherV3 {
 		}
 	}
 
-	async #execute(record: NativeQueueRecordV3): Promise<void> {
+	async #execute(record: NativeQueueRecordV3) {
 		let preparationPhase: 'plan' | 'root' | 'prepare' | 'execute' = 'plan';
 		let prepared: PreparedNativeMediaQueueJobV3 | null = null;
 		let outcome: 'succeeded' | 'paused' | 'cancelled' | 'failed' = 'failed';
@@ -276,7 +276,7 @@ export class FramescaperNativeMediaQueueDispatcherV3 {
 	#recordPreparationFailure(
 		record: NativeQueueRecordV3,
 		phase: 'plan' | 'root' | 'prepare',
-	): void {
+	) {
 		if (phase === 'plan') {
 			this.#options.queue.control(
 				record.jobId, { kind: 'block', code: 'plan-fingerprint-changed' },
@@ -304,7 +304,7 @@ export class FramescaperNativeMediaQueueDispatcherV3 {
 		);
 	}
 
-	#reportProgress(jobId: string, value: number): void {
+	#reportProgress(jobId: string, value: number) {
 		if (this.#options.queue.read(jobId)?.state !== 'running') return;
 		this.#options.queue.control(
 			jobId, { kind: 'report-progress', value }, this.#options.lease(), this.#options.now(),

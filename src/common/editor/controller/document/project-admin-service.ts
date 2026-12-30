@@ -444,7 +444,7 @@ export function createProjectAdminService<
 			.flatMap((tab) => editorHistoryProjects(tab.history));
 	}
 
-	function clearLocalData(): Promise<void> {
+	function clearLocalData() {
 		if (clearLocalDataOperation) return clearLocalDataOperation;
 		if (recoveryBlocked()) return Promise.resolve();
 		const interlock = beginCaptureInterlockedAdminOperation?.({ kind: 'clear', projectId: null });

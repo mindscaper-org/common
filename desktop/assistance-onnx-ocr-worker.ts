@@ -73,7 +73,7 @@ export function createAssistanceOnnxOcrWorkerAdapterV1(
 async function executeOcr(
 	context: AssistanceRuntimeFamilyWorkerExecutionContext,
 	loadRuntime: AssistanceOnnxVisualRuntimeLoaderV1,
-): Promise<unknown> {
+) {
 	assertAssistanceOnnxVisualRuntimeJobV1(context, 'optical-character-recognition');
 	assertSettingsAndGrants(context);
 	const models = exactAssistanceOnnxVisualArtifactsV1(context.grant.models,
@@ -130,7 +130,7 @@ async function detectText(
 	rgba: Uint8Array,
 	width: number,
 	height: number,
-): Promise<readonly Readonly<{ box: AssistanceOcrRegionV1['box']; confidence: number }>[]> {
+) {
 	const scale = Math.min(1, DETECTOR_LIMIT / Math.max(width, height));
 	const detectorWidth = multiple32(Math.max(32, Math.round(width * scale)));
 	const detectorHeight = multiple32(Math.max(32, Math.round(height * scale)));
@@ -148,7 +148,7 @@ function connectedTextRegions(
 	probabilities: Float32Array,
 	width: number,
 	height: number,
-): readonly Readonly<{ box: AssistanceOcrRegionV1['box']; confidence: number }>[] {
+) {
 	const visited = new Uint8Array(probabilities.length);
 	const queue = new Int32Array(probabilities.length);
 	const neighbors = new Int32Array(4);
@@ -264,7 +264,7 @@ function paddedRecognitionTensor(
 function decodeRecognition(
 	value: AssistanceOnnxTensorV1 | undefined,
 	dictionary: readonly string[],
-): Readonly<{ text: string; confidence: number }> | null {
+) {
 	const steps = value?.dims[1];
 	if (!value || value.type !== 'float32' || !(value.data instanceof Float32Array)
 		|| value.dims.length !== 3 || value.dims[0] !== 1 || value.dims[2] !== CHARACTER_CLASSES
@@ -301,7 +301,7 @@ function decodeRecognition(
 	return Object.freeze({ text, confidence: Math.fround(confidence) });
 }
 
-async function readDictionary(path: string): Promise<readonly string[]> {
+async function readDictionary(path: string) {
 	let text: string;
 	try { text = new TextDecoder('utf-8', { fatal: true }).decode(await readFile(path)); }
 	catch { throw new TypeError('The PP-OCR character dictionary is not canonical UTF-8.'); }

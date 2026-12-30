@@ -6,7 +6,7 @@ export class PhotoLibraryLinkedWatchCurrentV1{
  #poll:((signal:AbortSignal)=>Promise<void>)|undefined;#closed=false;#closing:Promise<void>|undefined;
  constructor(notice:(error:unknown)=>void){if(typeof notice!=='function')throw new TypeError('Linked watch requires its error observer.');this.#notice=notice;}
  start(poll:(signal:AbortSignal)=>Promise<void>):void{if(this.#closed)throw new Error('Linked watch is closed.');if(this.#poll||this.#active)throw new Error('Linked watch is already active.');if(typeof poll!=='function')throw new TypeError('Linked watch requires a bounded page callback.');this.#poll=poll;this.#tick();}
- #tick():void{
+ #tick(){
   const poll=this.#poll;if(!poll||this.#closed||this.#active)return;this.#timer=undefined;
   const stop=new AbortController();let finish!:()=>void;const joined=new Promise<void>(resolve=>{finish=resolve;}),entry=Object.freeze({stop,joined});this.#active=entry;
   void Promise.resolve().then(()=>{stop.signal.throwIfAborted();return poll(stop.signal);}).catch((error:unknown)=>{

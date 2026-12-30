@@ -19,7 +19,7 @@ export async function createInitialProjectSnapshot<Project extends Readonly<{ id
 	return requireSavedProjectSnapshot<Project>(await create(snapshot, options), snapshot.id);
 }
 
-function requireSavedProjectSnapshot<Project>(saved: unknown, projectId: string): Project | null {
+function requireSavedProjectSnapshot<Project>(saved: unknown, projectId: string) {
 	if (saved === null) return null;
 	if (!saved || typeof saved !== 'object' || (saved as { id?: unknown }).id !== projectId) {
 		throw new Error('Project storage returned an invalid saved snapshot.');

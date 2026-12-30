@@ -60,7 +60,7 @@ export default function PluginEffectPresetHeader(props: PluginEffectPresetHeader
 	const selectedId = selection?.session === session ? selection.id : '';
 	const presets = host?.actions.effects.presets.list(props.effectType) ?? [];
 	const selected = presets.find(preset => preset.id === selectedId);
-	const run = (operation: () => PromiseLike<unknown> | unknown): Promise<boolean> => {
+	const run = (operation: () => PromiseLike<unknown> | unknown) => {
 		const current = session;
 		setPending(true); setError('');
 		return Promise.resolve().then(operation).then(() => true).catch((failure: unknown) => {

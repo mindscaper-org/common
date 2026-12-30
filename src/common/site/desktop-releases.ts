@@ -140,7 +140,7 @@ export async function fetchDesktopReleases(fetchImpl: typeof fetch): Promise<unk
 	throw new Error(`GitHub release listing exceeded ${MAX_PAGES} pages.`);
 }
 
-async function readBoundedJson(response: Response): Promise<unknown> {
+async function readBoundedJson(response: Response) {
 	const contentLength = Number(response.headers.get('content-length'));
 	if (contentLength > MAX_RESPONSE_BYTES) throw new Error('GitHub release listing exceeded its size limit.');
 	if (response.body === null) throw new Error('GitHub release listing had no body.');
@@ -176,7 +176,7 @@ function desktopInstallerName(
 	productId: DesktopDownloadProductId,
 	tag: string,
 	target: DesktopDownloadTarget | null,
-): string | null {
+) {
 	if (!Array.isArray(assets)) return null;
 	const prefix = productId === 'soundscaper' ? 'Soundscaper-' : 'Framescaper-';
 	const version = tag.replace(/^(?:soundscaper-|framescaper-)?v/u, '');
@@ -195,7 +195,7 @@ function desktopInstallerName(
 	return null;
 }
 
-function newerRelease(tag: string, published: number, previousTag: string, previousPublished: number): boolean {
+function newerRelease(tag: string, published: number, previousTag: string, previousPublished: number) {
 	const next = parseReleaseVersion(tag), previous = parseReleaseVersion(previousTag);
 	if (next?.kind === 'calendar') return previous?.kind !== 'calendar' || compareVersions(next, previous) > 0;
 	if (previous?.kind === 'calendar') return false;

@@ -51,7 +51,7 @@ export async function openDesktopSndfileImport(
 	};
 	const onAbort = () => { void dispose().catch(() => undefined); };
 	signal.addEventListener('abort', onAbort, { once: true });
-	const failAndDispose = async (error: unknown, requestSignal: AbortSignal): Promise<never> => {
+	const failAndDispose = async (error: unknown, requestSignal: AbortSignal) => {
 		if (requestSignal.aborted) {
 			onAbort();
 			throw requestSignal.reason;

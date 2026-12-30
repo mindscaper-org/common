@@ -258,7 +258,7 @@ function refreshAfterSuccess(result: unknown, refresh: () => void): unknown {
 	});
 }
 
-function freezePort(value: FreezeControllerPort | undefined): Readonly<Record<FreezeOperation, FreezeAction>> | null {
+function freezePort(value: FreezeControllerPort | undefined) {
 	if (!value || !['freeze', 'refresh', 'unfreeze', 'commit'].every((name) => (
 		typeof value[name as FreezeOperation] === 'function'
 	))) return null;

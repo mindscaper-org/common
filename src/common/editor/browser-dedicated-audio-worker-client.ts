@@ -133,7 +133,7 @@ export function createBrowserDedicatedAudioCodecClient(
 		return result;
 	}
 
-	function pump(): void {
+	function pump() {
 		if (pumping || disposed || active) return;
 		pumping = true;
 		try {
@@ -170,7 +170,7 @@ export function createBrowserDedicatedAudioCodecClient(
 		if (!active && queued.length && !disposed) pump();
 	}
 
-	function acquirePort(item: QueuedOperation): WorkerPort | null {
+	function acquirePort(item: QueuedOperation) {
 		if (worker) return worker;
 		const candidate = createPort();
 		if (disposed || active !== item || !numericRequests.has(item.id)) {
@@ -181,7 +181,7 @@ export function createBrowserDedicatedAudioCodecClient(
 		return candidate;
 	}
 
-	function createPort(): WorkerPort {
+	function createPort() {
 		const port = createWorker();
 		if (!port || typeof port.postMessage !== 'function' || typeof port.terminate !== 'function'
 			|| typeof port.addEventListener !== 'function') {
@@ -227,7 +227,7 @@ export function createBrowserDedicatedAudioCodecClient(
 		pump();
 	}
 
-	function cancel(item: QueuedOperation): void {
+	function cancel(item: QueuedOperation) {
 		const index = queued.indexOf(item);
 		if (index >= 0) queued.splice(index, 1);
 		if (active !== item) return;
@@ -238,7 +238,7 @@ export function createBrowserDedicatedAudioCodecClient(
 		pump();
 	}
 
-	function failPort(reason: Error, port: WorkerPort): void {
+	function failPort(reason: Error, port: WorkerPort) {
 		if (port !== worker) return;
 		worker = null;
 		terminatePort(port);
@@ -264,7 +264,7 @@ function defaultWorker() {
 	}) as WorkerPort;
 }
 
-function workerError(response: Extract<WorkerResponse, { readonly status: 'error' }>): Error {
+function workerError(response: Extract<WorkerResponse, { readonly status: 'error' }>) {
 	const error = new Error(response.message);
 	error.name = response.name;
 	if (response.code !== undefined) Object.defineProperty(error, 'code', { value: response.code, enumerable: true });

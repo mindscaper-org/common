@@ -130,7 +130,7 @@ export function createSoundscaperNativeServicesMenuItems(
 function pluginUnavailableReason(
 	copy: SoundscaperNativeServicesCopy,
 	snapshot: SoundscaperNativeServicesSnapshot,
-): string | null {
+) {
 	if (snapshot.pluginQuarantined) return copy.pluginHelperQuarantined;
 	if (!snapshot.pluginPayloadAvailable) return snapshot.pluginPayloadDetail || copy.pluginRuntimeUnavailable;
 	if (!snapshot.pluginEnabled) return copy.discoveryDisabled;

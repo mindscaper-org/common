@@ -33,7 +33,7 @@ export function createImscXmlIdentitiesV1(
 ): ImscXmlIdentitiesV1 {
 	const used = new Set<string>();
 	const counts = new Map<IdentityKind, number>();
-	const reserve = (kind: IdentityKind, source: string, path: string): string => {
+	const reserve = (kind: IdentityKind, source: string, path: string) => {
 		if (IMSC_XML_ID_V1.test(source) && !used.has(source)) {
 			used.add(source);
 			return source;

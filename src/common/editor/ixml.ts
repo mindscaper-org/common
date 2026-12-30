@@ -233,7 +233,7 @@ function applyCapturedText(capture: TextCapture, document: Partial<Record<Docume
 
 class IxmlValidationError extends Error {}
 
-function sampleWord(value: string | undefined): bigint {
+function sampleWord(value: string | undefined) {
 	const word = BigInt(uint64(value?.trim() || '0'));
 	if (word > 0xffff_ffffn) throw new RangeError('iXML sample-count words must be unsigned 32-bit integers.');
 	return word;

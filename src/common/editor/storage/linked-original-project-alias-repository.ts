@@ -221,7 +221,7 @@ export class LinkedOriginalProjectAliasRepository {
 		destinationProjectId: string,
 		sources: ProjectOriginalSources,
 		options: Readonly<{ allowExistingDestination?: boolean }>,
-	): readonly LinkedOriginalBinding[] {
+	) {
 		if (!options.allowExistingDestination
 			&& inventory.bindings.some(({ projectId: owner }) => owner === destinationProjectId)) {
 			throw new Error('The linked original alias destination already contains a binding.');
@@ -284,7 +284,7 @@ function memoryInventory(
 	maximumReferences: number,
 	managedKindsValue: ReadonlySet<LinkedOriginalKind>,
 	onBinding: (key: string, binding: LinkedOriginalBinding) => void,
-): BindingInventory {
+) {
 	const accumulator = inventoryAccumulator();
 	for (const [key, value] of records) {
 		if (accumulator.recordCount >= maximumRecords) {
@@ -303,7 +303,7 @@ async function indexedDbInventory(
 	maximumReferences: number,
 	managedKindsValue: ReadonlySet<LinkedOriginalKind>,
 	onBinding: (key: string, binding: LinkedOriginalBinding) => void,
-): Promise<BindingInventory> {
+) {
 	const accumulator = inventoryAccumulator();
 	await visitBoundedLinkedOriginalBindings(store, maximumRecords, {
 		enumerationError: 'Could not enumerate linked original project aliases.',
@@ -337,7 +337,7 @@ function addInventoryBinding(
 	binding: LinkedOriginalBinding,
 	maximumReferences: number,
 	managedKindsValue: ReadonlySet<LinkedOriginalKind>,
-): void {
+) {
 	accumulator.recordCount += 1;
 	accumulator.bindingKeys.add(key);
 	accumulator.bindingTokens.add(binding.bindingToken);
@@ -368,7 +368,7 @@ function finishInventory(
 function rollbackBindings(
 	value: unknown,
 	maximumRecords: number,
-): readonly LinkedOriginalBinding[] {
+) {
 	if (!Array.isArray(value)) throw new TypeError('Linked original rollback aliases must be an array.');
 	if (value.length > maximumRecords) {
 		throw new RangeError('Linked original rollback aliases exceed the record limit.');
@@ -387,7 +387,7 @@ function rollbackBindings(
 function rollbackKeys(
 	inventory: BindingInventory,
 	aliases: readonly LinkedOriginalBinding[],
-): readonly string[] {
+) {
 	const currentByKey = new Map(inventory.bindings.map((binding) => [
 		linkedOriginalBindingKey(binding.projectId, binding.sourceId),
 		binding,

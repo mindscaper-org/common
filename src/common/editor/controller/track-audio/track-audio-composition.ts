@@ -37,7 +37,7 @@ import {
 import { createStreamingStemArchive } from '../export/stem-archive.ts';
 import { createTakeCompControllerComposition } from './internal/take-comp/take-comp-composition.ts';
 import { createTemporaryFileSink, stemProject } from '../export/temporary-export.ts';
-import type { TrackAudioCompositionDependencies, TrackAudioCompositionProject } from './track-audio-composition-types.ts';
+import type { TrackAudioCompositionDependencies } from './track-audio-composition-types.ts';
 import { createTrackActionAdapter } from './internal/track-action-adapter.ts';
 import { createEditorTrackService } from './internal/track-service.ts';
 import { generateWaveformPeaks, peakCacheKey } from '../source/waveform-analysis.ts';
@@ -66,7 +66,7 @@ type MixRender = ReturnType<typeof createMixRenderService>;
  */
 export function createTrackAudioComposition(dependencies: TrackAudioCompositionDependencies) {
 	const { state, copy, lifetime, engine, store, taskProgress, microphoneMeter } = dependencies;
-	const requireProject = (): TrackAudioCompositionProject => {
+	const requireProject = () => {
 		const project = dependencies.getProject();
 		if (!project) throw new Error('Track editing requires an open project.');
 		return project;

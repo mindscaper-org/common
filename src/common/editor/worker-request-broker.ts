@@ -150,7 +150,7 @@ export class WorkerRequestBroker {
 		this.rejectAll(error);
 	}
 
-	#arm(entry: MutableWorkerRequestEntry): void {
+	#arm(entry: MutableWorkerRequestEntry) {
 		if (entry.timer != null) this.clearTimeout(entry.timer);
 		entry.timer = this.setTimeout(() => {
 			if (!this.entries.has(entry.id)) return;
@@ -164,7 +164,7 @@ export class WorkerRequestBroker {
 		unrefTimer(entry.timer);
 	}
 
-	#abort(entry: MutableWorkerRequestEntry): void {
+	#abort(entry: MutableWorkerRequestEntry) {
 		if (!this.entries.has(entry.id)) return;
 		const settled = this.reject(entry.id, errorFrom(entry.abortError, createAbortError));
 		if (settled) {
@@ -197,7 +197,7 @@ function errorFrom<Arguments extends readonly unknown[]>(
 	factory: ErrorFactory<Arguments> | undefined,
 	fallback: (...args: Arguments) => Error,
 	...args: Arguments
-): Error {
+) {
 	if (typeof factory !== 'function') return fallback(...args);
 	try {
 		const error = factory(...args);

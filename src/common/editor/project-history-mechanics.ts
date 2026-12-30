@@ -375,8 +375,8 @@ function restore<Command, Options extends EditorHistoryCommandOptions>(
 	redoStack: readonly Entry<Command>[],
 	revision: Revision<Command, Options>,
 	options: Options,
-	dropped: number = droppedCount(history.dropped, revision),
-): State<Command> {
+	dropped = droppedCount(history.dropped, revision),
+) {
 	const present = revision.cloneProjectForRestore?.(entry.project) ?? revision.cloneProject(entry.project);
 	assertHistorySnapshotProjectId(present, String(history.present.id), revision.label);
 	const next = Number(history.present.revision) + 1;
@@ -397,7 +397,7 @@ function restore<Command, Options extends EditorHistoryCommandOptions>(
 
 function cloneAdmittedProject<Command, Options extends EditorHistoryCommandOptions>(
 	project: unknown, revision: Revision<Command, Options>,
-): EditorHistoryDocument {
+) {
 	const clone = revision.validatesHistory === false ? undefined : revision.cloneAdmittedProject;
 	return clone?.(project) ?? revision.cloneProject(project);
 }
@@ -444,7 +444,7 @@ function cloneEntry<Command, Options extends EditorHistoryCommandOptions>(
 function settle<Command, Options extends EditorHistoryCommandOptions>(
 	revision: Revision<Command, Options>,
 	state: State<Command> & Readonly<{ dropped: number }>,
-): State<Command> {
+) {
 	const settled: Record<string, unknown> = {
 		limit: state.limit,
 		present: state.present,

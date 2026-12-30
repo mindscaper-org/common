@@ -201,7 +201,7 @@ export function createMacroSandboxClient(runtime: MacroSandboxRuntime) {
 		callId: number,
 		method: string,
 		args: readonly MacroValue[],
-	): Promise<void> {
+	) {
 		try {
 			const value = await runtime.dispatch(method, args);
 			worker.postMessage({

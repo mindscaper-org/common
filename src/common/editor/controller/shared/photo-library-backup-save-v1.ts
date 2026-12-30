@@ -175,7 +175,7 @@ function readPrepared(value: unknown): PreparedBrowserSave {
 	const mode = field(source, 'mode', name);
 	if (mode === 'stream') {
 		readClosedDomainRecord(value, name, ['mode', 'createWritable', 'patchFinalPrefix', 'bytesWritten', 'commit', 'abort', 'savedFile']);
-		const method = <Key extends Exclude<keyof PreparedDirectSave, 'mode'>>(key: Key): PreparedDirectSave[Key] => {
+		const method = <Key extends Exclude<keyof PreparedDirectSave, 'mode'>>(key: Key) => {
 			const callback = field(source, key, name);
 			if (typeof callback !== 'function') throw new TypeError('Photo backup destination requires its native save methods.');
 			return Reflect.apply(Function.prototype.bind, callback, [value]) as PreparedDirectSave[Key];

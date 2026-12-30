@@ -6,7 +6,6 @@ import { VIDEO_TIMING_ASSET_MAXIMUM_FRAMES } from
 	'../src/common/editor/video-timing-asset-reference.ts';
 import {
 	reviewAssistanceSourceTimeRowsV1,
-	type AssistanceSourceTimeRowsInventoryV1,
 } from
 	'../src/common/editor/assistance/source-time-rows-v1.ts';
 import type { AssistanceVideoSourceTimeAuthorityV1 } from
@@ -92,7 +91,7 @@ export function materializeAssistanceSelectedVideoAuthorityV1(options: Readonly<
 function retainedFrames(
 	value: unknown,
 	rows: ReturnType<typeof reviewAssistanceSourceTimeRowsV1>,
-): AssistanceSourceTimeRowsInventoryV1 {
+) {
 	const activeCount = rows.rowCount - 1;
 	const compact = Array.isArray(value) && value[0] && typeof value[0] === 'object'
 		&& (value[0] as Record<string, unknown>).kind === 'source-time-rows';
@@ -104,7 +103,7 @@ function retainedFrames(
 
 function exactRecord<const Key extends string>(
 	value: unknown, fields: readonly Key[], label: string,
-): Record<Key, unknown> {
+) {
 	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`The ${label} must be a plain record.`);
 	}

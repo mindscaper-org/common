@@ -72,7 +72,7 @@ function normalizePropertyRecord(value: Readonly<Record<string, unknown>>): Moti
 	return freezeMotionValue({ kind, value: [vector[0], vector[1], vector[2], vector[3]] as const, curves: [curves[0]!, curves[1]!, curves[2]!, curves[3]!] as const, expression });
 }
 
-function normalizeCurve(value: unknown): CompiledInterpolationCurve | null {
+function normalizeCurve(value: unknown) {
 	if (value === null) return null;
 	const record = motionRecord(value, ['anchors', 'segments'], 'motion curve');
 	const anchors = motionArray(record.anchors, 4096, 'motion curve anchors', 1);

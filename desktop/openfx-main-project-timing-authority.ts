@@ -61,7 +61,7 @@ export async function authenticateOpenFxProjectTimingAssets(input: Readonly<{
 	)));
 }
 
-function planProject(value: unknown): Readonly<{ id: string; revision: number }> {
+function planProject(value: unknown) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError('An OpenFX timing request requires a V12 or V14 plan.');
 	}
@@ -83,7 +83,7 @@ function planProject(value: unknown): Readonly<{ id: string; revision: number }>
 function currentRecord(
 	port: OpenFxProjectTimingPort,
 	identity: Readonly<{ id: string; revision: number }>,
-): OpenFxProjectRecord {
+) {
 	const record = port.projectRecord(identity.id);
 	if (record === null || record.projectId !== identity.id
 		|| record.projectRevision !== identity.revision) {

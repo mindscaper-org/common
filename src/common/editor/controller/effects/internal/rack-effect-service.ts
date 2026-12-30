@@ -43,7 +43,7 @@ export function createRackEffectService(runtime: RackEffectServiceRuntime) {
 		handleError, publishDocumentSnapshot, setStatus, state,
 	} = runtime;
 
-	function requireProject(): RackEffectProject {
+	function requireProject() {
 		const project = getProject();
 		if (!project) throw new Error('Audio project not found.');
 		return project;
@@ -54,8 +54,8 @@ export function createRackEffectService(runtime: RackEffectServiceRuntime) {
 	function effectStack(
 		scope: string,
 		trackId: string | null,
-		snapshot: RackEffectProject | null = getProject(),
-	): readonly ControllerRackEffect[] {
+		snapshot = getProject(),
+	) {
 		if (scope === 'master') return snapshot?.master?.effects || [];
 		if (scope === 'clip') {
 			const clip = snapshot?.clips?.find(candidate => candidate.id === trackId && candidate.kind === 'audio');
@@ -300,7 +300,7 @@ export function createRackEffectService(runtime: RackEffectServiceRuntime) {
 		targetId: string | null,
 		effectId: string,
 		params: EffectParameters,
-	): number | false {
+	) {
 		const identity = effectGestureKey(scope, targetId, effectId);
 		requireWritableGesture(rackGestureAdapter, identity);
 		return rackGestureAdapter.preview(identity, params);
@@ -311,7 +311,7 @@ export function createRackEffectService(runtime: RackEffectServiceRuntime) {
 		targetId: string | null,
 		effectId: string,
 		params: EffectParameters,
-	): RackEffectProject {
+	) {
 		const identity = effectGestureKey(scope, targetId, effectId);
 		requireWritableGesture(rackGestureAdapter, identity);
 		return rackGestureAdapter.commit(identity, params);
@@ -336,7 +336,7 @@ export function createRackEffectService(runtime: RackEffectServiceRuntime) {
 		targetId: string | null,
 		effectId: string,
 		params: EffectParameters,
-	): number | false {
+	) {
 		const identity = effectGestureKey(scope, targetId, effectId);
 		requireWritableGesture(parametricEqGestureAdapter, identity);
 		return parametricEqGestureAdapter.preview(identity, params);
@@ -347,7 +347,7 @@ export function createRackEffectService(runtime: RackEffectServiceRuntime) {
 		targetId: string | null,
 		effectId: string,
 		params: EffectParameters,
-	): RackEffectProject {
+	) {
 		const identity = effectGestureKey(scope, targetId, effectId);
 		requireWritableGesture(parametricEqGestureAdapter, identity);
 		return parametricEqGestureAdapter.commit(identity, params);
@@ -361,7 +361,7 @@ export function createRackEffectService(runtime: RackEffectServiceRuntime) {
 		return parametricEqGestureAdapter.cancel(effectGestureKey(scope, targetId, effectId));
 	}
 
-	function copyEffectStack(scope: string, trackId: string | null = state.selectedTrackId): ControllerRackEffect[] {
+	function copyEffectStack(scope: string, trackId = state.selectedTrackId) {
 		const effects = effectStack(scope, trackId);
 		state.effectClipboard = effects.map((effect) => structuredClone(effect));
 		publishDocumentSnapshot();

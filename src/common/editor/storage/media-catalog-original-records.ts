@@ -37,7 +37,7 @@ export async function makeCatalogOriginalRoot(
 	return rootForMedia(media, catalogId, importId, reference);
 }
 
-function rootForMedia(media: StorageRecord | null, catalogId: string, importId: string | null, reference: CatalogOriginalReferenceV1): Readonly<CatalogOriginalRootV1> {
+function rootForMedia(media: StorageRecord | null, catalogId: string, importId: string | null, reference: CatalogOriginalReferenceV1) {
 	if (!media || !trustedMediaContentSha256(media)) throw new Error('A catalog original requires verified durable media.');
 	if (media.sourceId !== reference.assetId || media.size !== reference.size || media.sha256 !== reference.sha256) {
 		throw new Error('Catalog original media identity does not match its verified asset.');
@@ -137,7 +137,7 @@ export async function catalogCustodyTransaction<Result>(
 	} finally { if (abort) signal?.removeEventListener('abort', abort); }
 }
 
-async function readMediaAsset(store: IDBObjectStore, key: string): Promise<StorageRecord | null> {
+async function readMediaAsset(store: IDBObjectStore, key: string) {
 	const value: unknown = await request(store.get(key));
 	return value && typeof value === 'object' ? value as StorageRecord : null;
 }

@@ -22,7 +22,7 @@ export function createLocalAssistanceLazySemanticSearchSourceV1(
 		throw new TypeError('Lazy semantic-search source options are invalid.');
 	}
 	let loaded: Promise<AssistanceSemanticSearchMenuSourceV1> | null = null;
-	const resolve = (): Promise<AssistanceSemanticSearchMenuSourceV1> => {
+	const resolve = () => {
 		loaded ??= import('./local-assistance-semantic-search-source.ts').then((module) => (
 			module.createLocalAssistanceSemanticSearchSourceV1(options)
 		));

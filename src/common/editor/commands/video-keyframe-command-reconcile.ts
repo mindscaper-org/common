@@ -87,7 +87,7 @@ function hasCarrier(value: DataRecord) {
 	return Object.getOwnPropertyDescriptor(value, 'videoKeyframes') !== undefined;
 }
 
-function record(value: unknown, name: string): DataRecord {
+function record(value: unknown, name: string) {
 	if (!isRecord(value)) throw new TypeError(`${name} must be an object.`);
 	return value;
 }
@@ -96,7 +96,7 @@ function isRecord(value: unknown): value is DataRecord {
 	return isNonArrayObject(value);
 }
 
-function array(value: unknown, name: string): DataRecord[] {
+function array(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((candidate, index) => record(candidate, `${name}[${index}]`));
 }

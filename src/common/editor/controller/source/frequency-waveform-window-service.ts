@@ -204,7 +204,7 @@ export function createFrequencyWaveformWindowService<
 		range: Readonly<{ startFrame: number; endFrame: number }>,
 		crossovers: FrequencyWaveformCrossovers,
 		signal: AbortSignal,
-	): Promise<FrequencyWaveformWindow> {
+	) {
 		throwIfAborted(signal);
 		const pcm = await dependencies.requestPcmWindow(clipId, {
 			...range,
@@ -267,7 +267,7 @@ export function createFrequencyWaveformWindowService<
 		}
 	}
 
-	function clearRuntime(): void {
+	function clearRuntime() {
 		runtimeGeneration += 1;
 		for (const request of requests.values()) request.controller.abort();
 		requests.clear();

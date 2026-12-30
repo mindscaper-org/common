@@ -8,7 +8,7 @@ export interface MotionLinkBridgeSession { readonly closed: Promise<void>; dispo
 interface BridgeIntent { readonly cap: string; readonly session: string; readonly locale: string }
 export interface MotionLinkSendBridgeIntent extends BridgeIntent { readonly receiver: URL }
 export interface MotionLinkReceiveBridgeIntent extends BridgeIntent { readonly senderOrigin: string }
-function params(hash: string, keys: readonly string[]): URLSearchParams {
+function params(hash: string, keys: readonly string[]) {
 	if (hash.length > 8192) throw new Error('Motion bridge intent exceeds its bound.');
 	const value = new URLSearchParams(hash.slice(1)); const actual = [...value.keys()];
 	if (actual.length !== keys.length || keys.some((key) => !value.has(key))) throw new Error('Motion bridge intent is malformed.'); return value;
@@ -42,7 +42,7 @@ function waitWindow(scope: Window, peer: Window, origin: string, session: string
 		scope.addEventListener('message', message); signal.addEventListener('abort', abort, { once: true }); if (signal.aborted) abort();
 	});
 }
-function lifecycle(scope: Window, peer: Window, cancellation: AbortController): () => void {
+function lifecycle(scope: Window, peer: Window, cancellation: AbortController) {
 	const close = () => cancellation.abort(new Error('Motion bridge window closed.'));
 	const timer = setInterval(() => { if (peer.closed) close(); }, 500);
 	scope.addEventListener('pagehide', close, { once: true });

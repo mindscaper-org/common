@@ -285,7 +285,7 @@ function lucasKanadeLevel(
 	iterations: number,
 	epsilon: number,
 	referenceSamples: Float64Array,
-): Readonly<{ x: number; y: number; error: number }> | null {
+) {
 	if (!inside(previous, sourceX, sourceY, radius + 1) || !inside(next, initialX, initialY, radius + 1)) return null;
 	let offset = 0;
 	for (let oy = -radius; oy <= radius; oy += 1) {
@@ -336,7 +336,7 @@ function lucasKanadeLevel(
 	return Object.freeze({ x: targetX, y: targetY, error: meanError });
 }
 
-function buildPyramid(frame: GrayVideoFrameV1, maximumLevels: number): readonly GrayVideoFrameV1[] {
+function buildPyramid(frame: GrayVideoFrameV1, maximumLevels: number) {
 	const result = [frame];
 	while (result.length < maximumLevels) {
 		const previous = result[result.length - 1]!;
@@ -463,7 +463,7 @@ function fitSimilarity(
 	return Object.freeze({ ...transform, meanError: error / indices.length });
 }
 
-function frameValueChecked(value: unknown, name: string): GrayVideoFrameV1 {
+function frameValueChecked(value: unknown, name: string) {
 	if (!value || typeof value !== 'object') throw new TypeError(`${name} must be a gray frame.`);
 	return createGrayVideoFrameV1(value as GrayVideoFrameV1);
 }

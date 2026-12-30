@@ -64,7 +64,7 @@ export function createFramescaperNativeQueueCapacityProviderV3(
 		throw new TypeError('A native queue capacity provider requires exact observation ports.');
 	}
 
-	return async (context): Promise<NativeQueueCapacityV1> => {
+	return async (context) => {
 		const queue = queueRecords(context?.queue);
 		const scratch = scratchReservations(context?.scratch);
 		const byJob = new Map(queue.filter(({ state }) => state === 'running').map((record) => [record.jobId, record]));
@@ -105,13 +105,13 @@ export function createFramescaperNativeQueueCapacityProviderV3(
 	};
 }
 
-function queueRecords(value: unknown): readonly NativeQueueRecordV3[] {
+function queueRecords(value: unknown) {
 	if (!Array.isArray(value)) throw new TypeError('A native queue capacity context requires queue rows.');
 	for (const record of value) assertNativeQueueRecordV3(record);
 	return value as readonly NativeQueueRecordV3[];
 }
 
-function scratchReservations(value: unknown): readonly FramescaperNativeScratchReservation[] {
+function scratchReservations(value: unknown) {
 	if (!Array.isArray(value)) throw new TypeError('A native queue capacity context requires scratch rows.');
 	const seen = new Set<string>();
 	for (const row of value as readonly Partial<FramescaperNativeScratchReservation>[]) {

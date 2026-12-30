@@ -496,7 +496,7 @@ function preferenceRows(
 function queueActionLabel(
 	copy: FramescaperNativeServicesCopy,
 	action: FramescaperNativeQueueUiAction,
-): string {
+) {
 	if (action === 'pause') return copy.queuePause;
 	if (action === 'resume') return copy.queueResume;
 	if (action === 'cancel') return copy.queueCancel;
@@ -513,7 +513,7 @@ function reorderable(job: FramescaperNativeQueueProjection): boolean {
 function surfaceTitle(
 	copy: FramescaperNativeServicesCopy,
 	surface: FramescaperNativeServiceSurface,
-): string {
+) {
 	if (surface === 'image-sequence-import') return copy.importImageSequence;
 	if (surface === 'render-queue-enqueue') return copy.addToRenderQueue;
 	if (surface === 'background-jobs') return copy.backgroundJobs;

@@ -52,7 +52,7 @@ class Bits {
 	}
 }
 
-function hrd(bits: Bits): void {
+function hrd(bits: Bits) {
 	const count = bits.ue(31) + 1; bits.read(4); bits.read(4);
 	for (let i = 0; i < count; i += 1) { bits.ue(0xffff_fffe); bits.ue(0xffff_fffe); bits.read(1); }
 	bits.read(5); bits.read(5); bits.read(5); bits.read(5);

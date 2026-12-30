@@ -106,7 +106,7 @@ export async function runVideoKeyframeExecution(
 	let notifyFailure: ((outcome: OperationOutcome) => void) | null = null;
 	const failureOutcome = new Promise<OperationOutcome>((resolve) => { notifyFailure = resolve; });
 	const streams = audioStream ? [videoStream, audioStream] : [videoStream];
-	const fail = (error: unknown): void => {
+	const fail = (error: unknown) => {
 		if (!hasFailure) {
 			firstFailure = error;
 			hasFailure = true;

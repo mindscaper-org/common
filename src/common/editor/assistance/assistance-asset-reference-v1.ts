@@ -287,7 +287,7 @@ function validateVideoTimingBinding(
 	source: Readonly<Record<string, unknown>>,
 	kind: unknown,
 	asset: Readonly<AssistanceAssetReferenceV1>,
-): void {
+) {
 	if (kind === 'audio') {
 		if (asset.sourceVideoTimingSha256 !== null) {
 			throw new RangeError('An audio-only source cannot carry an assistance video timing digest.');
@@ -318,7 +318,7 @@ function videoSourceFrameCount(
 	);
 }
 
-function modelArtifactDigests(value: unknown): readonly string[] {
+function modelArtifactDigests(value: unknown) {
 	if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype) {
 		throw new TypeError('Assistance transcript modelArtifactSha256s must be a plain array.');
 	}
@@ -334,7 +334,7 @@ function modelArtifactDigests(value: unknown): readonly string[] {
 	return Object.freeze(values);
 }
 
-function dataRecord(value: unknown, name: string): Readonly<Record<string, unknown>> {
+function dataRecord(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}

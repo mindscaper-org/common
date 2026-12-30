@@ -98,7 +98,7 @@ export async function readEncodedAlacCaf(file: Blob, signal?: AbortSignal): Prom
 	if (padding.length > 3 || padding.some(byte => byte !== 0) || total !== data.length - 4) invalidAlac();
 	return { configuration, frameCount, packetSizes, ranges: [{ start: data.start + 4, end: data.start + data.length }] };
 
-	async function read(start: number, length: number): Promise<DataView<ArrayBuffer>> {
+	async function read(start: number, length: number) {
 		const bytes = await raceAbortableRead(() => file.slice(start, start + length).arrayBuffer(), signal);
 		if (bytes.byteLength !== length) invalidAlac();
 		return new DataView(bytes);

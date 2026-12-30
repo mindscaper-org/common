@@ -23,7 +23,7 @@ export function createRackWidthTopologyAdmission(base: unknown) {
 	});
 }
 
-function changesTopology(command: AudioEditorCommand): boolean {
+function changesTopology(command: AudioEditorCommand) {
 	switch (command.type) {
 		case 'clip/move': return command.trackId !== undefined;
 		case 'clip/transform-many': return command.transforms.some(item => item.trackId !== undefined || item.changes.sourceId !== undefined);

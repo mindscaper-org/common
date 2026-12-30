@@ -179,7 +179,7 @@ export function createAudioWarpControllerComposition(
 		return authoring.setWarpMap(preparation, deleteAudioWarpMarker(preparation.warpMap, pointIndex));
 	}
 
-	async function analyzeSelected(): Promise<Readonly<ClipTransientAnalysisOutcome>> {
+	async function analyzeSelected() {
 		const clipId = requireSelectedAudioClip();
 		const outcome = await analyzeWithProcessing(clipId);
 		assertStillSelected(clipId);
@@ -214,7 +214,7 @@ export function createAudioWarpControllerComposition(
 		);
 	}
 
-	async function quantizeSelected(options: AudioWarpQuantizeOptions): Promise<unknown> {
+	async function quantizeSelected(options: AudioWarpQuantizeOptions) {
 		const clipId = requireSelectedAudioClip();
 		const outcome = await analyzeWithProcessing(clipId);
 		assertStillSelected(clipId);
@@ -223,7 +223,7 @@ export function createAudioWarpControllerComposition(
 			preparation.warpMap === null ? identityWarpMap(preparation) : undefined);
 	}
 
-	async function applyGrooveSelected(options: AudioWarpGrooveApplicationOptions): Promise<unknown> {
+	async function applyGrooveSelected(options: AudioWarpGrooveApplicationOptions) {
 		const clipId = requireSelectedAudioClip();
 		const outcome = await analyzeWithProcessing(clipId);
 		assertStillSelected(clipId);
@@ -237,7 +237,7 @@ export function createAudioWarpControllerComposition(
 		return authoring.clearWarpMap(authoring.prepareClipEdit(clipId));
 	}
 
-	function preparedMap(): PreparedAudioWarpClipEdit & Readonly<{ warpMap: Readonly<AudioWarpMap> }> {
+	function preparedMap() {
 		const preparation = authoring.prepareClipEdit(requireSelectedAudioClip());
 		if (preparation.warpMap === null) throw new RangeError('Create an identity warp map before editing markers.');
 		return preparation as PreparedAudioWarpClipEdit & Readonly<{ warpMap: Readonly<AudioWarpMap> }>;

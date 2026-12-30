@@ -35,7 +35,7 @@ export function expandTimelineMarkerGroups(markers: readonly GroupableMarker[], 
 	return [...selected];
 }
 
-function groupKey(marker: GroupableMarker): string | null {
+function groupKey(marker: GroupableMarker) {
 	const id = timelineMarkerGroupId(marker);
 	return id === null ? null : JSON.stringify([marker.sequenceId, id]);
 }

@@ -318,7 +318,7 @@ export class DesktopPluginConsent {
 		});
 	}
 
-	#standardOffers(format: PluginFormat): readonly PluginRoot[] {
+	#standardOffers(format: PluginFormat) {
 		if (!this.supports(format)) return Object.freeze([]);
 		const key = `${this.#platform}:${format}`;
 		const templates = Object.hasOwn(STANDARD_PLUGIN_ROOTS, key) ? (STANDARD_PLUGIN_ROOTS[key] ?? []) : [];
@@ -346,7 +346,7 @@ export class DesktopPluginConsent {
 		return Object.freeze(roots);
 	}
 
-	#grantedState(format: PluginFormat): FormatState {
+	#grantedState(format: PluginFormat) {
 		const state = this.#supportedState(format);
 		if (!state?.granted) {
 			throw new PluginConsentError('consent-withheld',
@@ -355,7 +355,7 @@ export class DesktopPluginConsent {
 		return state;
 	}
 
-	#ensureState(format: PluginFormat): FormatState {
+	#ensureState(format: PluginFormat) {
 		const existing = this.#supportedState(format);
 		if (existing) return existing;
 		const created: FormatState = { granted: false, admitted: new Map() };
@@ -363,7 +363,7 @@ export class DesktopPluginConsent {
 		return created;
 	}
 
-	#supportedState(format: PluginFormat): FormatState | undefined {
+	#supportedState(format: PluginFormat) {
 		if (!this.supports(assertFormat(format))) {
 			throw new PluginConsentError('unsupported-format',
 				`The ${format} plug-in format is not available on ${this.#platform}.`);
@@ -371,7 +371,7 @@ export class DesktopPluginConsent {
 		return this.#formats.get(format);
 	}
 
-	#restore(state: PluginConsentState): void {
+	#restore(state: PluginConsentState) {
 		if (!plainRecord(state) || state.schemaVersion !== PLUGIN_CONSENT_STATE_VERSION || !Array.isArray(state.formats)) {
 			throw new PluginConsentError('malformed-state', 'The persisted plug-in consent state is not a supported record.');
 		}
@@ -442,7 +442,7 @@ function refused(error: unknown): PluginCustomRootOutcome {
 	return Object.freeze({ status: 'refused', code: error.code, message: error.message });
 }
 
-function assertFormat(value: unknown): PluginFormat {
+function assertFormat(value: unknown) {
 	if (typeof value !== 'string' || !(HELPER_PLUGIN_FORMATS as readonly string[]).includes(value)) {
 		throw new PluginConsentError('unknown-format', 'That plug-in format is not part of the supported set.');
 	}
@@ -470,7 +470,7 @@ function displayName(persisted: unknown, path: string) {
 	return sanitizeSegment(segments.at(-1) ?? '') ?? 'Chosen folder';
 }
 
-function sanitizeSegment(value: string): string | null {
+function sanitizeSegment(value: string) {
 	const cleaned = value.replace(/[\u0000-\u001f\u007f\\/]/gu, ' ').trim();
 	if (cleaned.length === 0 || /^[A-Za-z]:$/u.test(cleaned)) return null;
 	return cleaned.slice(0, 64);

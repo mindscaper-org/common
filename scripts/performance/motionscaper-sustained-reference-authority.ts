@@ -9,7 +9,7 @@ interface PrefixAuthority {
 	readonly schemaVersion: 1; readonly prefix: string; readonly nativeBuildReceiptSha256: string;
 	readonly trees: readonly Readonly<{ directory: string; files: readonly Pin[] }>[];
 }
-function record(value: unknown): Record<string, unknown> {
+function record(value: unknown) {
 	assert.ok(value && typeof value === 'object' && !Array.isArray(value)); return value as Record<string, unknown>;
 }
 /** The expected SHA is supplied by the reviewer, never minted from these observed prefix bytes. */

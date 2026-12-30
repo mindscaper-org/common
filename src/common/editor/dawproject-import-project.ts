@@ -196,7 +196,7 @@ export function buildDawprojectProject(document: DawprojectDocument, options: Da
 	});
 }
 
-function chooseSampleRate(options: DawprojectImportOptions): number {
+function chooseSampleRate(options: DawprojectImportOptions) {
 	if (options.sampleRate !== undefined) {
 		return normalizeProjectSampleRate(options.sampleRate);
 	}
@@ -299,7 +299,7 @@ function decodedAudio(event: DawprojectAudioEvent, options: DawprojectImportOpti
 	return event.external ? null : options.media.get(event.path);
 }
 
-function collectOfflineAudio(events: readonly DawprojectAudioEvent[], options: DawprojectImportOptions): Map<string, OfflineAudio> {
+function collectOfflineAudio(events: readonly DawprojectAudioEvent[], options: DawprojectImportOptions) {
 	const offline = new Map<string, OfflineAudio>();
 	for (const event of events) {
 		if (!event.enabled || decodedAudio(event, options)) continue;
@@ -395,7 +395,7 @@ function reportOmissions(
 	omitted: DawprojectFlattenedOmissions,
 	disabledClips: number,
 	build: Build,
-): void {
+) {
 	const { draft } = build;
 	if (omitted.loopedClips > 0) addDeliveryReportItem(draft, {
 		code: 'dawproject.clip-loops-converted', disposition: 'converted', severity: 'warning',
@@ -431,7 +431,7 @@ export function dawprojectImportedAudioMimeType(name: string): string {
 	}
 }
 
-function stripExtension(fileName: string): string | null {
+function stripExtension(fileName: string) {
 	const base = entryBaseName(fileName).replace(/\.dawproject$/iu, '').trim();
 	return base || null;
 }

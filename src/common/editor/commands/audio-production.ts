@@ -3,7 +3,6 @@
 import {
 	assertAutomationLaneIdentitiesUniqueV21,
 	normalizeAutomationLaneV21,
-	type AutomationLaneV21,
 } from '../automation-lane-v21.ts';
 import {
 	normalizeMixerGraphV21,
@@ -159,7 +158,7 @@ function replaceProjectState(
 	for (const [key, value] of Object.entries(candidate)) target[key] = value;
 }
 
-function laneArray(value: unknown): AutomationLaneV21[] {
+function laneArray(value: unknown) {
 	if (!Array.isArray(value)) throw new TypeError('project.automationLanes must be an array.');
 	return value.map((lane) => normalizeAutomationLaneV21(lane));
 }
@@ -173,7 +172,7 @@ function stableId(value: unknown, name: string) {
 	return value;
 }
 
-function dataRecord(value: unknown, name: string): Record<string, unknown> {
+function dataRecord(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}

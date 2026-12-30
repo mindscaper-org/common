@@ -506,14 +506,14 @@ export class LinkedOriginalStoreService {
 		return result;
 	}
 
-	#requiredOriginalResolver(): LinkedOriginalResolver {
+	#requiredOriginalResolver() {
 		if (!this.#repositories.linkedOriginals) {
 			throw new Error('Linked audio original resolution is unavailable.');
 		}
 		return this.#repositories.linkedOriginals;
 	}
 
-	#assertAudioSource(source: LinkedAudioOriginalSource): void {
+	#assertAudioSource(source: LinkedAudioOriginalSource) {
 		if (!source || typeof source !== 'object' || source.kind !== 'audio') {
 			throw new TypeError('A linked audio original source is required.');
 		}
@@ -530,7 +530,7 @@ export class LinkedOriginalStoreService {
 		return { resolver, lifecycle: this.linkedOriginalLifecycle };
 	}
 
-	#requiredVideoResolver(): LinkedVideoOriginalResolver {
+	#requiredVideoResolver() {
 		if (!this.#repositories.linkedVideoOriginals) {
 			throw new Error('Linked video original resolution is unavailable.');
 		}

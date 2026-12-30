@@ -106,7 +106,7 @@ function candidateLabel(candidate: Candidate, candidates: readonly Candidate[]) 
 	return `${candidate.title} — ${date && duplicates.every(other => candidateDate(other.updatedAt) !== date) ? date : candidate.id}`;
 }
 
-function candidateDate(value: string | null): string | null {
+function candidateDate(value: string | null) {
 	const time = value === null ? Number.NaN : Date.parse(value);
 	return Number.isFinite(time) ? new Date(time).toLocaleString() : null;
 }

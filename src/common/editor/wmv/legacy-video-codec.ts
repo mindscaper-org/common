@@ -42,7 +42,7 @@ export async function transcodeLegacyVideo(
 		return new Blob(blocks, { type: LEGACY_VIDEO_EDITING_MIME });
 	} finally { runtime.call('free', pointer); }
 
-	function writeIngest(memory: WebAssembly.Memory, pointer: number, offset: number, count: number): number {
+	function writeIngest(memory: WebAssembly.Memory, pointer: number, offset: number, count: number) {
 		const limit = offset + count;
 		if (count < 1 || count > MAX_WRITE_BYTES || pointer < 1 || pointer + count > memory.buffer.byteLength
 			|| offset < 0 || offset > length || limit > LEGACY_VIDEO_OUTPUT_LIMIT) return -1;

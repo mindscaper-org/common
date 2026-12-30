@@ -80,7 +80,7 @@ export function registerDesktopMcpMain(options: DesktopMcpMainOptions): DesktopM
 		});
 	}
 
-	function onResponse(event: unknown, value: unknown): void {
+	function onResponse(event: unknown, value: unknown) {
 		if (!value || typeof value !== 'object') return;
 		const response = value as { requestId?: unknown; success?: unknown; result?: unknown; error?: unknown };
 		if (typeof response.requestId !== 'string') return;

@@ -76,7 +76,7 @@ export function resolveVideoRetimeExactPictureOrdinal(
 	return matching[0]!;
 }
 
-function authorityState(value: unknown): AuthorityState {
+function authorityState(value: unknown) {
 	assertVideoRetimeExactOrdinalAuthority(value);
 	return AUTHORITY_STATES.get(value)!;
 }

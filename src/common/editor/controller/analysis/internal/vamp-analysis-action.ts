@@ -210,7 +210,7 @@ function configuredOutput(
 	return selected;
 }
 
-function admitBridge(value: unknown): NativeVampBridge | null {
+function admitBridge(value: unknown) {
 	if (!isObjectValue(value)) return null;
 	const candidate = value as Record<string, unknown>;
 	return BRIDGE_METHODS.every((method) => typeof candidate[method] === 'function')
@@ -251,7 +251,7 @@ function renderSelection(
 	input: Readonly<DesktopVampAnalysisInput>,
 	request: Readonly<VampAnalysisRequest>,
 	signal: AbortSignal,
-): Promise<RenderedAudio> {
+) {
 	const options = Object.freeze({
 		startFrame: request.startFrame, endFrame: request.endFrame, signal,
 		includeTail: false, preRollFrames: Math.min(request.startFrame, request.sampleRate * 10),
@@ -328,7 +328,7 @@ function inferredTimestamp(
 	index: number,
 	stepSize: number,
 	sampleRate: number,
-): Readonly<VampTimestamp> {
+) {
 	if (output.sampleType === 'variable-sample-rate') {
 		throw new TypeError('A variable-rate Vamp feature omitted its timestamp.');
 	}
@@ -393,7 +393,7 @@ function exactRecord<const Keys extends readonly string[]>(
 	return candidate;
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
+function record(value: unknown, label: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${label} must be a record.`);
 	}

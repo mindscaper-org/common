@@ -214,7 +214,7 @@ function stale(revision: number): AssistanceAsyncSearchSnapshot {
 	return Object.freeze({ disposition: 'stale', revision, entries: Object.freeze([]) });
 }
 
-function exactRecord(value: unknown, fields: readonly string[], label: string): Readonly<Record<string, unknown>> {
+function exactRecord(value: unknown, fields: readonly string[], label: string) {
 	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError(`The ${label} must be a plain record.`);

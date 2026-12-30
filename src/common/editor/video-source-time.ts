@@ -359,7 +359,7 @@ function videoTimingKey(source: DataRecord) {
 function timingIndexForClip(
 	clip: DataRecord,
 	sourceValue: unknown,
-): RuntimeVideoTimingIndex | undefined {
+) {
 	if (!Object.hasOwn(clip, 'sourceInFrame') || sourceValue == null) return undefined;
 	return VIDEO_TIMING_INDEXES.get(videoTimingKey(record(sourceValue, 'source')));
 }
@@ -367,7 +367,7 @@ function timingIndexForClip(
 function sourceTimingRange(
 	clip: DataRecord,
 	index: RuntimeVideoTimingIndex,
-): Readonly<{ startTick: bigint; endTick: bigint; startTimeSeconds: number; durationSeconds: number }> {
+) {
 	const sourceStartFrame = nonNegativeSafeInteger(clip.sourceStartFrame, 'clip.sourceStartFrame');
 	const sourceDurationFrames = positiveSafeInteger(clip.sourceDurationFrames, 'clip.sourceDurationFrames');
 	const sourceEndFrame = sourceStartFrame + sourceDurationFrames;
@@ -392,7 +392,7 @@ function sourceTimingRange(
 
 function sourceTickAtTimelineSample(
 	clipValue: unknown, timelineSample: number | undefined, index: RuntimeVideoTimingIndex,
-): bigint | null {
+) {
 	if (timelineSample === undefined || !Number.isSafeInteger(timelineSample)) return null;
 	const clip = optionalRecord(clipValue, 'clip');
 	if (!clip || !Object.hasOwn(clip, 'sourceInFrame')) return null;
@@ -404,7 +404,7 @@ function sourceTickAtTimelineSample(
 	return startTick + ((endTick - startTick) * BigInt(localSample)) / BigInt(duration);
 }
 
-function timingIndex(value: RuntimeVideoTimingIndex): RuntimeVideoTimingIndex {
+function timingIndex(value: RuntimeVideoTimingIndex) {
 	if (!value || typeof value !== 'object') throw new TypeError('A video timing index is required.');
 	positiveSafeInteger(value.timescale, 'timing.timescale');
 	const frameCount = positiveSafeInteger(value.frameCount, 'timing.frameCount');
@@ -419,7 +419,7 @@ function timingIndex(value: RuntimeVideoTimingIndex): RuntimeVideoTimingIndex {
 	return value;
 }
 
-function sourceFrameTimeSeconds(sourceFrame: number, index: RuntimeVideoTimingIndex | undefined): number | null {
+function sourceFrameTimeSeconds(sourceFrame: number, index: RuntimeVideoTimingIndex | undefined) {
 	if (!index) return null;
 	const bounded = Math.max(0, Math.min(index.frameCount, finiteNumber(sourceFrame, 'sourceFrame')));
 	if (bounded === index.frameCount) return Number(index.endTicks) / index.timescale;
@@ -433,7 +433,7 @@ function sourceFrameTimeSeconds(sourceFrame: number, index: RuntimeVideoTimingIn
 	return (Number(start) + Number(end - start) * progress) / index.timescale;
 }
 
-function sourceTimeSecondsToFrame(sourceTimeSeconds: number, index: RuntimeVideoTimingIndex): number {
+function sourceTimeSecondsToFrame(sourceTimeSeconds: number, index: RuntimeVideoTimingIndex) {
 	const target = finiteNumber(sourceTimeSeconds, 'sourceTimeSeconds');
 	const first = Number(index.presentationTicks[0]) / index.timescale;
 	const end = Number(index.endTicks) / index.timescale;
@@ -469,7 +469,7 @@ function boundedPosition(value: number, minimum: number, maximum: number, clamp:
 	throw new RangeError(`${name} must be inside the active clip range.`);
 }
 
-function record(value: unknown, name: string): DataRecord {
+function record(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 	return value as DataRecord;
 }

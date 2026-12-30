@@ -324,14 +324,14 @@ export function createTakeCycleCaptureOrchestrator(
 		});
 	}
 
-	function resolveLaneTarget(laneIdValue: string): TakeCycleLaneTarget {
+	function resolveLaneTarget(laneIdValue: string) {
 		const laneId = stableId(laneIdValue, 'take cycle laneId');
 		const entry = laneTargets.get(laneId);
 		if (!entry) throw new ReferenceError(`Unknown take cycle capture lane: ${laneId}.`);
 		return entry.target;
 	}
 
-	function describeSource(mediaIdValue: string): TakeCycleSourceDescription {
+	function describeSource(mediaIdValue: string) {
 		const mediaId = stableId(mediaIdValue, 'take cycle mediaId');
 		const source = sourceDescriptions.get(mediaId);
 		if (!source) throw new ReferenceError(`Unknown take cycle capture media: ${mediaId}.`);
@@ -352,7 +352,7 @@ export function createTakeCycleCaptureOrchestrator(
 		);
 	}
 
-	function indexDraft(draft: TakeCycleCaptureDraft): void {
+	function indexDraft(draft: TakeCycleCaptureDraft) {
 		const existing = drafts.get(draft.draftId);
 		if (existing && existing.draftToken !== draft.draftToken) {
 			throw new Error(`Take cycle draft ${draft.draftId} changed durable ownership.`);
@@ -480,7 +480,7 @@ function normalizeRecoveryRequest(value: RecoverTakeCycleOnOpenRequest): Readonl
 function exactDraftBindings(
 	draft: TakeCycleCaptureDraft,
 	bindings: readonly TakeMediaPublicationBinding[],
-): readonly TakeMediaPublicationBinding[] {
+) {
 	const matching: TakeMediaPublicationBinding[] = [];
 	for (const publication of draft.lane.publications) {
 		const binding = bindings.find((candidate) => candidate.mediaId === publication.mediaId);

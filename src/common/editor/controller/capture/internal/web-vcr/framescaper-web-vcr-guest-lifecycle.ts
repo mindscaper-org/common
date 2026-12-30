@@ -7,7 +7,7 @@ export function createFramescaperWebVcrGuestLifecycle() {
 	let generation = 0;
 	let pending: Promise<void> | null = null;
 	let pendingKind: GuestTransition | null = null;
-	function reserve(kind: GuestTransition, action: () => Promise<void>): Promise<void> {
+	function reserve(kind: GuestTransition, action: () => Promise<void>) {
 		let resolve!: () => void;
 		let reject!: (error: unknown) => void;
 		const operation = new Promise<void>((accept, decline) => { resolve = accept; reject = decline; });

@@ -62,7 +62,7 @@ export function createOpfsBlobWritePlan(
 		return writing = Promise.resolve().then(() => write(body));
 	}
 
-	async function write(body: BlobLike | ArrayBuffer): Promise<void> {
+	async function write(body: BlobLike | ArrayBuffer) {
 		throwIfAborted(signal);
 		if (await bridge.available(directory)) {
 			throwIfAborted(signal);

@@ -296,7 +296,7 @@ const WORKLOAD_OPTION_FIELDS = [
 
 function workloadRequest(
 	request: Readonly<Record<string, unknown>>,
-): VideoKeyframeEncoderWorkloadRequest {
+) {
 	const result: Record<string, unknown> = {
 		frameSource: dataProperty(request, 'frameSource', 'video keyframe encoder request'),
 		format: dataProperty(request, 'format', 'video keyframe encoder request'),
@@ -319,7 +319,7 @@ function workloadRequest(
 /** The probe's decision, admitted as a closed record like every other request field. */
 function validateWebCodecs(
 	request: Readonly<Record<string, unknown>>,
-): VideoKeyframeWebCodecsEncode | null {
+) {
 	if (!Object.hasOwn(request, 'webCodecs')) return null;
 	return validateVideoKeyframeWebCodecsDecision(
 		dataProperty(request, 'webCodecs', 'video keyframe encoder request'),
@@ -329,7 +329,7 @@ function validateWebCodecs(
 function validateProducer(
 	value: unknown,
 	workload: VideoKeyframeEncoderWorkload,
-): VideoKeyframeRgbaFrameProducer {
+) {
 	const producer = closedRecord(
 		value, new Set(['width', 'height', 'byteLength', 'produce', 'dispose']),
 		'video keyframe RGBA producer',
@@ -346,7 +346,7 @@ function validateProducer(
 	return producer as unknown as VideoKeyframeRgbaFrameProducer;
 }
 
-function validateFfmpeg(value: unknown): VideoKeyframeEncoderFfmpegPort {
+function validateFfmpeg(value: unknown) {
 	if (!value || (typeof value !== 'object' && typeof value !== 'function')) {
 		throw new TypeError('Video keyframe encoder FFmpeg port must be an object.');
 	}
@@ -361,7 +361,7 @@ function validateInputStream(
 	path: string,
 	capacityBytes: number,
 	kind: 'audio' | 'video',
-): VideoKeyframeFfmpegInputStream {
+) {
 	const stream = closedRecord(
 		value, new Set(['path', 'capacityBytes', 'write', 'close', 'abort', 'dispose']),
 		`FFmpeg video keyframe ${kind} input stream`,
@@ -394,7 +394,7 @@ function abortInputStreamCandidate(value: unknown, reason: unknown, failures: un
 	try { Reflect.apply(abort, value, [reason]); } catch (error) { failures.push(error); }
 }
 
-async function disposeInputStreamCandidate(value: unknown, failures: unknown[]): Promise<boolean> {
+async function disposeInputStreamCandidate(value: unknown, failures: unknown[]) {
 	const dispose = candidateMethod(value, 'dispose');
 	if (dispose === null) return false;
 	const failuresBefore = failures.length;
@@ -402,7 +402,7 @@ async function disposeInputStreamCandidate(value: unknown, failures: unknown[]):
 	return failures.length === failuresBefore;
 }
 
-function candidateMethod(value: unknown, key: string): ((...args: unknown[]) => unknown) | null {
+function candidateMethod(value: unknown, key: string) {
 	if (!value || (typeof value !== 'object' && typeof value !== 'function')) return null;
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
 	if (!isEnumerableDataPropertyDescriptor(descriptor)
@@ -410,7 +410,7 @@ function candidateMethod(value: unknown, key: string): ((...args: unknown[]) => 
 	return descriptor.value as (...args: unknown[]) => unknown;
 }
 
-function optionalSignal(record: object, key: string, name: string): AbortSignal | undefined {
+function optionalSignal(record: object, key: string, name: string) {
 	const value = optionalDataProperty(record, key, undefined, name);
 	if (value === undefined) return undefined;
 	if (typeof AbortSignal !== 'function' || !(value instanceof AbortSignal)) {
@@ -419,7 +419,7 @@ function optionalSignal(record: object, key: string, name: string): AbortSignal 
 	return value;
 }
 
-function optionalFunction(record: object, key: string, name: string): (() => void) | undefined {
+function optionalFunction(record: object, key: string, name: string) {
 	const value = optionalDataProperty(record, key, undefined, name);
 	if (value !== undefined && typeof value !== 'function') {
 		throw new TypeError(`${name}.${key} must be a function.`);
@@ -435,7 +435,7 @@ function closedRecord(
 	value: unknown,
 	allowed: ReadonlySet<string>,
 	name: string,
-): Readonly<Record<string, unknown>> {
+) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be a plain object.`);
 	}

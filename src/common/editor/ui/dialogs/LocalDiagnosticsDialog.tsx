@@ -48,7 +48,7 @@ export default function LocalDiagnosticsDialog({
 }: LocalDiagnosticsDialogProps) {
 	const [report, setReport] = useState<Readonly<LocalDiagnosticsReport> | null>(null);
 	const [phase, setPhase] = useState<Phase>('idle');
-	const generate = async (): Promise<void> => {
+	const generate = async () => {
 		setReport(null);
 		setPhase('generating');
 		try {

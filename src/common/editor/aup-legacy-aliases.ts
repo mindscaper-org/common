@@ -93,7 +93,7 @@ async function openPcmReader(source: WavBlobPcmSource, signature: string, filena
 	throw new LegacyAupError(`The aliased audio file ${filename} must contain WAV or AIFF PCM.`, 'UNSUPPORTED_ALIAS_FORMAT', { filename });
 }
 
-function aliasInteger(value: unknown): number | null {
+function aliasInteger(value: unknown) {
 	if (typeof value !== 'string' || !/^\d+$/u.test(value.trim())) return null;
 	const converted = Number(value);
 	return Number.isSafeInteger(converted) ? converted : null;

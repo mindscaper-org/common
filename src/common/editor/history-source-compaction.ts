@@ -17,7 +17,7 @@ export function createHistorySourceCompactor<Project extends object>(
 	compactProject: (project: Project, preserveSourceIds: Iterable<string>) => Project,
 ) {
 	const past = new WeakMap<Project, Project>();
-	function compactEntry<Entry extends HistoryEntry<Project>>(entry: Entry): Entry {
+	function compactEntry<Entry extends HistoryEntry<Project>>(entry: Entry) {
 		let project = past.get(entry.project);
 		if (!project) {
 			project = compactProject(entry.project, []);
@@ -29,7 +29,7 @@ export function createHistorySourceCompactor<Project extends object>(
 	return function compactHistory<Value extends History<Project>>(
 		history: Value,
 		{ preservePresentSourceIds = [] }: { readonly preservePresentSourceIds?: Iterable<string> } = {},
-	): Value {
+	) {
 		const present = compactProject(history.present, preservePresentSourceIds);
 		const undoStack = history.undoStack?.map(compactEntry);
 		const redoStack = history.redoStack?.map(compactEntry);

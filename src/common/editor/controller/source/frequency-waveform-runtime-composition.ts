@@ -150,7 +150,7 @@ export function createFrequencyWaveformRuntime(inputs: FrequencyWaveformRuntimeI
 				if (requestsWindow && --request.readers === 0 && viewportRequests.get(clipId) === request) viewportRequests.delete(clipId);
 			}
 		},
-		invalidateSource: async (sourceId: string): Promise<void> => {
+		invalidateSource: async (sourceId: string) => {
 			const removedAnalysis = sourceFrequencyAnalyses.delete(sourceId);
 			let removedWindow = false;
 			for (const [clipId, entry] of sourceFrequencyWindows) {

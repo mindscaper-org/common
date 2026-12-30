@@ -51,7 +51,7 @@ export function createDialogueAlignmentService(deps: DialogueAlignmentServiceDep
 	return Object.freeze({ prepare, apply, discard, previewAudio });
 
 	function discard() { prepared = null; activeCancellation?.abort(new DOMException('Dialogue review discarded.', 'AbortError')); }
-	function requirePreparation(id: string): Preparation {
+	function requirePreparation(id: string) {
 		if (!prepared || prepared.review.id !== id) throw fail('dialogueAlignmentStale');
 		assertOwned(prepared); return prepared;
 	}
@@ -99,7 +99,7 @@ export function createDialogueAlignmentService(deps: DialogueAlignmentServiceDep
 			throw cause;
 		} finally { task.finish(); preparing = false; activeCancellation = null; deps.setProcessing(false); deps.publish(); }
 	}
-	async function apply(id: string, signal?: AbortSignal): Promise<string> {
+	async function apply(id: string, signal?: AbortSignal) {
 		if (deps.editingBlocked() || publishing || preparing) throw fail('dialogueAlignmentBlocked');
 		const value = requirePreparation(id);
 		const task = deps.lifetime.startTask('publish-aligned-dialogue', { scope: EDITOR_PROJECT_TASK_SCOPE });

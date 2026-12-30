@@ -91,7 +91,7 @@ function indexKinds(
 	return result;
 }
 
-function composedValidation(value: unknown, expectedLength: number): ComposedValidation {
+function composedValidation(value: unknown, expectedLength: number) {
 	if (!isNonArrayObject(value)
 		|| (value as Partial<ComposedValidation>)[COMPOSED_VALIDATION] !== true
 		|| !Array.isArray((value as Partial<ComposedValidation>).values)

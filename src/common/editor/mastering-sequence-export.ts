@@ -100,7 +100,7 @@ export function resolveMasteringSequenceExport(
 	});
 }
 
-function readSequences(project: RuntimeTimelineAnnotationProject): readonly MasteringSequenceV23[] {
+function readSequences(project: RuntimeTimelineAnnotationProject) {
 	const sequences = (project as { masteringSequences?: unknown }).masteringSequences;
 	if (!Array.isArray(sequences)) {
 		throw new TypeError('This project revision does not carry mastering sequences.');
@@ -110,7 +110,7 @@ function readSequences(project: RuntimeTimelineAnnotationProject): readonly Mast
 
 function sourceSpan(
 	segments: readonly MasteringSequenceDeliverySegment[],
-): Readonly<{ startFrame: number; endFrame: number; durationFrames: number }> {
+) {
 	if (segments.length === 0) return Object.freeze({ startFrame: 0, endFrame: 0, durationFrames: 0 });
 	let startFrame = Number.POSITIVE_INFINITY;
 	let endFrame = 0;

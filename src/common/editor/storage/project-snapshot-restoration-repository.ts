@@ -48,7 +48,7 @@ async function replaceProjectSnapshot(
 	snapshot: ProjectSnapshotForRestore,
 	expected?: ProjectDocument,
 	writeFence?: string,
-): Promise<boolean> {
+) {
 	assertSnapshotProjectIdentity(projectId, snapshot);
 	const rows = revisionRows(projectId, snapshot.revisions);
 	const current = snapshot.current === null ? null : canonicalProject(snapshot.current);

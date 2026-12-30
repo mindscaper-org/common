@@ -91,7 +91,7 @@ export async function processSpatialDenoiseCooperativeV1(
 
 async function finishDenoiseRowsCooperatively(
 	work: Generator<void, GrayVideoFrameV1>, signal: AbortSignal | undefined,
-): Promise<GrayVideoFrameV1> {
+) {
 	throwIfAborted(signal);
 	let result = work.next();
 	if (result.done) return result.value;
@@ -230,7 +230,7 @@ function neighborValue(
 	return Object.freeze({ frame, transformToCurrent: Object.freeze({ ...value.transformToCurrent }) });
 }
 
-function frameValue(value: unknown, name: string): GrayVideoFrameV1 {
+function frameValue(value: unknown, name: string) {
 	if (!value || typeof value !== 'object') throw new TypeError(`${name} must be a gray frame.`);
 	return createGrayVideoFrameV1(value as GrayVideoFrameV1);
 }

@@ -102,7 +102,7 @@ function editSequence(
 	projectValue: unknown,
 	sequenceIdValue: unknown,
 	update: (sequence: MasteringSequenceV23) => MasteringSequenceV23,
-): void {
+) {
 	const project = dataRecord(projectValue, 'mastering sequence project');
 	const sequenceId = nonEmptyString(sequenceIdValue, 'mastering sequence ID');
 	const sequences = sequenceArray(project);
@@ -117,13 +117,13 @@ function editSequence(
 	project.masteringSequences = Object.freeze(replaced);
 }
 
-function sequenceArray(project: Record<string, unknown>): readonly MasteringSequenceV23[] {
+function sequenceArray(project: Record<string, unknown>) {
 	const value = project.masteringSequences;
 	if (!Array.isArray(value)) throw new TypeError('project.masteringSequences must be an array.');
 	return value as readonly MasteringSequenceV23[];
 }
 
-function dataRecord(value: unknown, name: string): Record<string, unknown> {
+function dataRecord(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}

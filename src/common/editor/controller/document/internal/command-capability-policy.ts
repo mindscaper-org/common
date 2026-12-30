@@ -173,7 +173,7 @@ function assertCommandCapabilities(
 }
 
 /** Cover generic carriers so an unavailable product cannot smuggle V19 geometry state. */
-function commandRequiresVideoGeometryCapability(command: AudioEditorCommand): boolean {
+function commandRequiresVideoGeometryCapability(command: AudioEditorCommand) {
 	switch (command.type) {
 		case 'clip/add':
 		case 'project-bin/add':
@@ -196,7 +196,7 @@ function commandRequiresVideoGeometryCapability(command: AudioEditorCommand): bo
 }
 
 /** Cover generic carriers so unavailable products cannot publish V20 state. */
-function commandRequiresVideoKeyframesCapability(command: AudioEditorCommand): boolean {
+function commandRequiresVideoKeyframesCapability(command: AudioEditorCommand) {
 	switch (command.type) {
 		case 'clip/add':
 		case 'project-bin/add':
@@ -360,7 +360,7 @@ function denseArrayDataValues(
 }
 
 /** Fail closed when a V4..V6 paste contains, or disguises, take group content. */
-function clipboardRequiresTakeCompCapability(value: unknown): boolean {
+function clipboardRequiresTakeCompCapability(value: unknown) {
 	if (!value || typeof value !== 'object') return false;
 	const schema = Object.getOwnPropertyDescriptor(value, 'schemaVersion');
 	if (!isEnumerableDataPropertyDescriptor(schema)) return Object.hasOwn(value, 'takeGroups');

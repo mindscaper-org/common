@@ -258,7 +258,7 @@ function rangeHeader(request: ScapeArchiveByteReadRequest, total?: number) {
 	return total === undefined ? range : `${range.replace('=', ' ')}/${total}`;
 }
 
-function readHeader(response: DesktopReadResponse, name: string): string | null {
+function readHeader(response: DesktopReadResponse, name: string) {
 	if (!response.headers || typeof response.headers.get !== 'function') {
 		throw new Error('Desktop Scape range read requires response headers.');
 	}
@@ -277,7 +277,7 @@ function readContentLength(response: DesktopReadResponse) {
 	return length;
 }
 
-function nativeUint8ArrayByteLength(value: unknown): number | null {
+function nativeUint8ArrayByteLength(value: unknown) {
 	if (!(value instanceof UINT8_ARRAY) || !TYPED_ARRAY_BYTE_LENGTH_GETTER) return null;
 	try {
 		return Reflect.apply(TYPED_ARRAY_BYTE_LENGTH_GETTER, value, []) as number;

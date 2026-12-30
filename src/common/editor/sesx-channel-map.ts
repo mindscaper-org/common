@@ -26,7 +26,7 @@ export function readSesxChannelMap(clip: XmlElement): SesxChannelMap {
 	return Object.freeze(channels.length === 1 ? [selection[0]] as const : [selection[0], selection[1]] as const);
 }
 
-function channelOrdinal(value: string | null): number | null {
+function channelOrdinal(value: string | null) {
 	if (value === null || !/^\d+$/u.test(value.trim())) return null;
 	const ordinal = Number(value);
 	return Number.isSafeInteger(ordinal) ? ordinal : null;

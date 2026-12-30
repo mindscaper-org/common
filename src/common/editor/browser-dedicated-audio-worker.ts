@@ -24,7 +24,7 @@ scope.addEventListener('message', ({ data }) => {
 	void execute(data);
 });
 
-async function execute(message: WorkerRequest): Promise<void> {
+async function execute(message: WorkerRequest) {
 	const id = message?.id;
 	try {
 		if (!Number.isSafeInteger(id) || !message.request || typeof message.request !== 'object') {

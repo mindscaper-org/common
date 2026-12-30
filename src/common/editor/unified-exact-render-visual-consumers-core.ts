@@ -238,7 +238,7 @@ function resolveTransitions(
 	position: Rational,
 	requested: Set<string>,
 	consumed: Set<string>,
-): readonly UnifiedExactRenderTransitionWeightV13[] {
+) {
 	const weights: UnifiedExactRenderTransitionWeightV13[] = [];
 	for (const node of index.plan.nodes) {
 		if (node.kind !== 'transition' || !trackRenders(index, node.edges.trackId)
@@ -302,7 +302,7 @@ function activeAdjustmentMemberEffects(plan: ExactConsumerPlanCore, position: Ra
 	return result;
 }
 
-function activeVideoSourceIds(index: ConsumerIndex, position: Rational): Set<string> {
+function activeVideoSourceIds(index: ConsumerIndex, position: Rational) {
 	const result = new Set<string>();
 	for (const node of index.plan.nodes) {
 		if (node.kind !== 'clip' || !trackRenders(index, node.trackId)
@@ -329,7 +329,7 @@ function trackRenders(index: ConsumerIndex, trackId: string) {
 function presentationState(
 	index: ConsumerIndex,
 	node: UnifiedExactRenderVisualNode,
-): UnifiedExactRenderVisualPresentationStateV13 {
+) {
 	const cache = index.staticFrame?.presentationStates;
 	const retained = cache?.get(node);
 	if (retained) return retained;
@@ -386,7 +386,7 @@ function maskNodeId(index: ConsumerIndex, modelId: string, requested: Set<string
 	return nodeId;
 }
 
-function maskState(node: UnifiedExactRenderVisualNode): VideoMaskMatteGraphV1 {
+function maskState(node: UnifiedExactRenderVisualNode) {
 	if (node.modelKind !== 'mask-matte' || !('inputs' in node.authoredState)) {
 		throw new TypeError('A V13 mask visual node is required.');
 	}

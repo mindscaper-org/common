@@ -66,7 +66,7 @@ export function parseSoundcraftDocument(text: string): TimelineInterchangeDocume
 				used.add(mediaId);
 				continue;
 			}
-			const fade = (value: unknown): Rational => {
+			const fade = (value: unknown) => {
 				if (value === undefined) return seconds(0);
 				const entry = dawRecord(value), length = seconds(entry.len);
 				if (length.num && (entry.shape !== 'Linear' || dawNumber(entry.curvature, 0) !== 0)) {

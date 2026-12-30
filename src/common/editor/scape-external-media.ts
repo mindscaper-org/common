@@ -79,7 +79,7 @@ async function persistExternalMedia(
 	request: Parameters<typeof importExternalScapeAsset>[0],
 	reference: ExternalMedia,
 	file: Blob,
-): Promise<void> {
+) {
 	const { source, store, transaction, signal } = request;
 	signal?.throwIfAborted();
 	if (file.size !== reference.byteLength || await digestMediaContent(file, { signal }) !== reference.sha256) {
@@ -120,7 +120,7 @@ async function persistExternalMedia(
 		await publishAudio(await decode(file, source, signal, { videoAudioTiming: 'import' }));
 	}
 
-	async function publishAudio(channels: readonly Float32Array[] | null | undefined): Promise<void> {
+	async function publishAudio(channels: readonly Float32Array[] | null | undefined) {
 		if (!pcm && !channels) throw new Error('The desktop external-audio decoder is unavailable.');
 		if (channels && (channels.length !== source.channelCount || channels.some((channel) => channel.length !== source.frameCount))) {
 			throw new ExternalAudioSampleMismatch(`External audio ${String(source.name)} does not match its recorded sample shape.`);

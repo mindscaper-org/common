@@ -49,7 +49,7 @@ function inventory(options: VerifiedTreeOptions): readonly TreeEntry[] {
 	if (!lstatSync(root).isDirectory()) throw new Error('Verified input root must be a regular directory.');
 	const entries: TreeEntry[] = [];
 	const roots = options.allowedLinkRoots?.map(path => resolve(path)) ?? [];
-	const visit = (directory: string): void => {
+	const visit = (directory: string) => {
 		for (const name of readdirSync(directory).sort()) {
 			const path = join(directory, name);
 			const metadata = lstatSync(path);

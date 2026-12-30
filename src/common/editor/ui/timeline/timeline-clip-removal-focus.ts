@@ -13,7 +13,7 @@ export function createTimelineClipRemovalFocus(readRoot: () => HTMLElement | nul
 		orderedClips = clipGroups(root);
 	}
 
-	function restore(): void {
+	function restore() {
 		const root = readRoot();
 		if (!root?.isConnected || !focused || focused.isConnected) return;
 		const active = root.ownerDocument.activeElement;

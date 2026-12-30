@@ -66,7 +66,7 @@ export function createProjectSessionService<
 		clearRecentProjects,
 	});
 
-	function sessionTab(projectId: string | null | undefined): Tab | null {
+	function sessionTab(projectId: string | null | undefined) {
 		if (!projectId) return null;
 		return dependencies.getTabs().find((tab) => tab.projectId === projectId) || null;
 	}
@@ -113,7 +113,7 @@ export function createProjectSessionService<
 		}
 	}
 
-	async function loadRecentProjectState(guard: ProjectSessionGuard): Promise<string | null> {
+	async function loadRecentProjectState(guard: ProjectSessionGuard) {
 		let storedRecentProjectIds = await guard(dependencies.loadSetting(dependencies.recentProjectsSettingKey, null));
 		if (!storedRecentProjectIds && dependencies.productId === 'soundscaper') {
 			storedRecentProjectIds = await guard(dependencies.loadSetting('audio-editor-recent-project-ids', []));
@@ -131,7 +131,7 @@ export function createProjectSessionService<
 		return lastProjectId;
 	}
 
-	async function recordOpenedProject(projectId: string, guard: ProjectSessionGuard): Promise<string[]> {
+	async function recordOpenedProject(projectId: string, guard: ProjectSessionGuard) {
 		await guard(dependencies.persistSetting(dependencies.lastProjectSettingKey, projectId));
 		if (dependencies.productId === 'soundscaper') {
 			await guard(dependencies.persistSetting('last-project-id', projectId));
@@ -159,7 +159,7 @@ export function createProjectSessionService<
 		return operation;
 	}
 
-	async function clearRecentProjects(): Promise<string[]> {
+	async function clearRecentProjects() {
 		const recentProjectIds: string[] = [];
 		dependencies.setRecentProjectIds(recentProjectIds);
 		await persistRecentProjects(recentProjectIds);

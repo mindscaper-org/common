@@ -43,7 +43,7 @@ export function createMotionCompositionLinkAudioSource(value: unknown, options: 
 	const duration = Object.freeze(divideRationals(offer.output.durationFrames, offer.output.frameRate)); const disposal = new AbortController();
 	let mixer: MotionAudioMixer | null = null, lease: MotionCompositionLinkAudioLease | null = null;
 	let active: Promise<MotionCompositionLinkAudioBlock> | null = null, closing: Promise<void> | null = null; let disposed = false;
-	async function prepare(signal: AbortSignal): Promise<MotionAudioMixer> {
+	async function prepare(signal: AbortSignal) {
 		if (mixer) return mixer;
 		const retained = await options.acquire(offer, signal);
 		try {

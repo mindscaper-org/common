@@ -12,7 +12,7 @@ interface Record { readonly path: Path; readonly style: EvaluatedMotionState<Mot
 export function drawMotionCanvasKitShapes(kit: CanvasKit, canvas: Canvas, state: EvaluatedMotionState<Extract<MotionLayer, { kind: 'shapes' }>>, signal?: AbortSignal): void {
 	planMotionShapeOperators(state);
 	const owned = new Set<Path>();
-	const own = (path: Path): Path => { owned.add(path); return path; };
+	const own = (path: Path) => { owned.add(path); return path; };
 	const drop = (path: Path) => { if (owned.delete(path)) path.delete(); };
 	try {
 		let records = state.shapes.map((style): Record => ({ path: own(motionCanvasKitPath(kit, style.path)), style, matrix: MOTION_SHAPE_IDENTITY, opacity: 1 }));
@@ -72,7 +72,7 @@ export function drawMotionCanvasKitShapes(kit: CanvasKit, canvas: Canvas, state:
 		}
 	} finally { for (const path of owned) path.delete(); }
 }
-function transformed(kit: CanvasKit, path: Path, m: MotionShapeMatrix): Path {
+function transformed(kit: CanvasKit, path: Path, m: MotionShapeMatrix) {
 	const [a, b, c, d, x, y] = m;
 	if (a === 1 && b === 0 && c === 0 && d === 1 && x === 0 && y === 0) {
 		const copy = path.copy();
@@ -86,7 +86,7 @@ function length(kit: CanvasKit, path: Path) {
 	const iterator = new kit.ContourMeasureIter(path, false, 1); let total = 0;
 	try { for (let contour = iterator.next(); contour; contour = iterator.next()) { try { total += contour.length(); } finally { contour.delete(); } } return total; } finally { iterator.delete(); }
 }
-function trim(kit: CanvasKit, path: Path, operator: Extract<MotionEvaluatedShapeOperator, { kind: 'trim-paths' }>, start: number, span: number): Path {
+function trim(kit: CanvasKit, path: Path, operator: Extract<MotionEvaluatedShapeOperator, { kind: 'trim-paths' }>, start: number, span: number) {
 	const lo = Math.min(operator.start, operator.end); const extent = Math.abs(operator.end - operator.start);
 	if (extent === 1) return path.copy();
 	const beginning = ((lo + operator.offset) % 1 + 1) % 1;

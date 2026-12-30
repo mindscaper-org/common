@@ -75,7 +75,7 @@ export class LimiterLiveProcessor {
 		};
 		return this.partial;
 	}
-	private createInner(): DynamicsLiveProcessor {
+	private createInner() {
 		return new DynamicsLiveProcessor(this.type, this.sampleRate * (this.params.limitTruePeaks ? TRUE_PEAK_FACTOR : 1),
 			{ ...this.params, limitTruePeaks: false });
 	}

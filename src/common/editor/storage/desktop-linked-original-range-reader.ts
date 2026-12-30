@@ -180,7 +180,7 @@ function assertResponse(value: unknown, label: string): asserts value is Desktop
 	}
 }
 
-function readHeader(response: DesktopReadResponse, name: string, label: string): string | null {
+function readHeader(response: DesktopReadResponse, name: string, label: string) {
 	if (!response.headers || typeof response.headers.get !== 'function') {
 		throw new Error(`Desktop ${label} range read requires response headers.`);
 	}
@@ -199,7 +199,7 @@ function readContentLength(response: DesktopReadResponse, label: string) {
 	return length;
 }
 
-function awaitWithAbort<Value>(operation: PromiseLike<Value>, signal?: AbortSignal, discardLateValue?: (value: Value) => void): Promise<Value> {
+function awaitWithAbort<Value>(operation: PromiseLike<Value>, signal?: AbortSignal, discardLateValue?: (value: Value) => void) {
 	if (!signal) return Promise.resolve(operation);
 	return new Promise<Value>((resolve, reject) => {
 		if (signal.aborted) {

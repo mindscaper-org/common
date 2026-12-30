@@ -204,7 +204,7 @@ export function validateHelperAudioDeviceInventoryResult(value: unknown): Helper
 	});
 }
 
-function plainRecord(value: unknown, label: string): Record<string, unknown> {
+function plainRecord(value: unknown, label: string) {
 	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new HelperContractViolationError('malformed', `${label} must be a plain record.`);
 	}

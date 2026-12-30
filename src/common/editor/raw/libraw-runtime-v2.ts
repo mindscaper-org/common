@@ -156,7 +156,7 @@ function readProfile(value: unknown): RawRecoveryProfileV2 {
 	if (value !== 'linear-headroom-v1' && value !== 'highlight-recovery-v1') throw new RangeError('RAW recovery requires an explicit supported fixed profile.');
 	return value;
 }
-function captureInput(value: unknown): Uint8Array<ArrayBuffer> {
+function captureInput(value: unknown) {
 	if (!(value instanceof NativeBytes) || Object.getPrototypeOf(value) !== NativeBytes.prototype) throw new TypeError('RAW recovery input requires native Uint8Array bytes.');
 	for (const name of ['buffer', 'byteLength', 'byteOffset', 'length']) if (Object.hasOwn(value, name)) throw new TypeError('RAW recovery input may not shadow its native geometry.');
 	const buffer = Reflect.apply(BUFFER, value, []) as ArrayBuffer, length = Number(Reflect.apply(LENGTH, value, []));
@@ -184,7 +184,7 @@ function privateOutput(view: Float32Array) {
 		throw new RangeError('RAW recovery output requires exact bounded private backing.');
 	}
 }
-function captureMethod(value: unknown, name: string): (...args: unknown[]) => unknown {
+function captureMethod(value: unknown, name: string) {
 	let current = value;
 	for (let depth = 0; isObjectValue(current) && depth < 16; depth++) {
 		const descriptor = Object.getOwnPropertyDescriptor(current, name);

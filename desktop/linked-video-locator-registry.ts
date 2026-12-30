@@ -154,7 +154,7 @@ export class FileDesktopLinkedVideoLocatorRegistry implements DesktopLinkedVideo
 		return current?.isFile() && samePersistedLinkedVideoFileIdentity(metadata, current) ? read.bytes : null;
 	}
 
-	async #openSnapshot(path: string, flags: number, expected: Stats): Promise<FileHandle> {
+	async #openSnapshot(path: string, flags: number, expected: Stats) {
 		const handle = await this.#openReadFile(path, flags | (fileConstants.O_NONBLOCK ?? 0));
 		try {
 			const opened = await handle.stat();
@@ -200,7 +200,7 @@ export class FileDesktopLinkedVideoLocatorRegistry implements DesktopLinkedVideo
 		});
 	}
 
-	#temporaryToken(): string {
+	#temporaryToken() {
 		const bytes = this.#randomBytes(16);
 		if (!(bytes instanceof Uint8Array) || bytes.byteLength !== 16) {
 			throw new Error('Secure linked-video registry staging token generation failed.');
@@ -380,7 +380,7 @@ function nonnegativeFinite(value: unknown, label: string): number {
 
 class LocatorRegistrySnapshotChangedError extends Error {}
 
-async function registryMetadata(path: string): Promise<Stats | null> {
+async function registryMetadata(path: string) {
 	try {
 		return await lstat(path);
 	} catch (error) {

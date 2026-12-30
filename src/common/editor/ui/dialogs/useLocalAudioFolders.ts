@@ -80,12 +80,12 @@ export function useLocalAudioFolders(copy: Copy) {
 		} finally { setChoosing(false); }
 	}
 
-	function selectionPath(tree: LocalAudioFolderSelection, path: readonly string[]): LocalAudioFolder[] | null {
+	function selectionPath(tree: LocalAudioFolderSelection, path: readonly string[]) {
 		const chain = path.map((_, index) => tree.find(path.slice(0, index + 1)));
 		return chain.every(node => node !== undefined) ? chain : null;
 	}
 
-	function receiveSelection(files: FileList | null): void {
+	function receiveSelection(files: FileList | null) {
 		const path = expectedPath.current;
 		expectedPath.current = null;
 		if (!files?.length) { if (path) setError(copy.favoriteUnavailable); return; }

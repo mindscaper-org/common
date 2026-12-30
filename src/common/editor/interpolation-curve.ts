@@ -305,14 +305,14 @@ function queryPosition(value: RationalInput, name: string) {
 	return inputPosition(value, name).exact;
 }
 
-function queryExactPosition(value: RationalInput, _name: string): ExactInterpolationFraction {
+function queryExactPosition(value: RationalInput, _name: string) {
 	const normalized = normalizeRational(value, {
 		maximumDenominator: AUDIO_EDITOR_COORDINATE_MAXIMUM_DENOMINATOR,
 	});
 	return exactFraction(normalized);
 }
 
-function segmentAt(curve: InternalCurve, position: ExactInterpolationFraction): InternalSegment {
+function segmentAt(curve: InternalCurve, position: ExactInterpolationFraction) {
 	let low = 0;
 	let high = curve.anchors.length;
 	while (low < high) {
@@ -323,7 +323,7 @@ function segmentAt(curve: InternalCurve, position: ExactInterpolationFraction): 
 	return nonNullable(curve.segments[Math.min(Math.max(0, low - 1), curve.segments.length - 1)]);
 }
 
-function evaluateSegment(segment: InternalSegment, position: ExactInterpolationFraction): number {
+function evaluateSegment(segment: InternalSegment, position: ExactInterpolationFraction) {
 	if (compareFractions(position, segment.start.position) === 0) return segment.start.value;
 	if (compareFractions(position, segment.end.position) === 0) return segment.end.value;
 	if (segment.shape.kind === 'hold') return segment.start.value;
@@ -360,7 +360,7 @@ function invertMovingSegment(
 	segment: InternalSegment,
 	target: number,
 	direction: -1 | 1,
-): InverseOccurrence {
+) {
 	const rationalCandidate = exactRationalCandidate(segment, target, direction);
 	if (rationalCandidate !== null) return pointOccurrence(rationalCandidate);
 	const minimum = roundRational(
@@ -401,7 +401,7 @@ function exactRationalCandidate(
 	segment: InternalSegment,
 	target: number,
 	direction: -1 | 1,
-): ExactInterpolationFraction | null {
+) {
 	if (segment.shape.kind === 'linear') return exactLinearCandidate(segment, target);
 	const parameter = inverseValueParameter(segment, target, direction);
 	const exactParameter = numberFraction(parameter);
@@ -423,7 +423,7 @@ function exactRationalCandidate(
 function exactLinearCandidate(
 	segment: InternalSegment,
 	target: number,
-): ExactInterpolationFraction | null {
+) {
 	const valueSpan = subtractFractions(numberFraction(segment.end.value), numberFraction(segment.start.value));
 	const amount = divideFractions(
 		subtractFractions(numberFraction(target), numberFraction(segment.start.value)),
@@ -438,7 +438,7 @@ function exactLinearCandidate(
 	return evaluateSegment(segment, admitted) === target ? admitted : null;
 }
 
-function inverseValueParameter(segment: InternalSegment, target: number, direction: -1 | 1): number {
+function inverseValueParameter(segment: InternalSegment, target: number, direction: -1 | 1) {
 	let low = 0;
 	let high = 1;
 	for (let iteration = 0; iteration < BISECTION_STEPS; iteration += 1) {
@@ -459,7 +459,7 @@ function inverseValueParameter(segment: InternalSegment, target: number, directi
 	return high;
 }
 
-function admittedCandidate(value: ExactInterpolationFraction): ExactInterpolationFraction | null {
+function admittedCandidate(value: ExactInterpolationFraction) {
 	try { return exactFraction(publicFraction(value)); } catch (error) {
 		if (error instanceof RangeError) return null;
 		throw error;
@@ -477,7 +477,7 @@ function valueDirection(start: number, end: number, shape: InternalShape): -1 | 
 	);
 }
 
-function normalizeOccurrences(values: readonly InverseOccurrence[]): InverseOccurrence[] {
+function normalizeOccurrences(values: readonly InverseOccurrence[]) {
 	const result: InverseOccurrence[] = [];
 	for (const occurrence of values) {
 		const previous = result.at(-1);
@@ -534,7 +534,7 @@ function normalizedTime(
 	));
 }
 
-function compiledCurve(value: unknown): InternalCurve {
+function compiledCurve(value: unknown) {
 	if (!value || typeof value !== 'object') throw new TypeError('A compiled interpolation curve is required.');
 	const curve = COMPILED_CURVES.get(value as CompiledInterpolationCurve);
 	if (!curve) throw new TypeError('The interpolation curve was not produced by compileInterpolationCurve.');

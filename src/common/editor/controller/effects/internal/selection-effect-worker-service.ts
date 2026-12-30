@@ -373,7 +373,7 @@ function executeWorker<Result>(options: ExecuteWorkerOptions<Result>): Promise<R
 			worker: options.worker,
 			cancel: (error) => settle(null, error),
 		};
-		function cleanup(success: boolean): void {
+		function cleanup(success: boolean) {
 			if (timer != null) options.clearScheduledTimeout(timer);
 			timer = null;
 			options.signal?.removeEventListener('abort', onAbort);
@@ -500,7 +500,7 @@ function intrinsicTypedArraySet(): (
 	return set as (this: Float32Array, source: ArrayLike<number>, offset?: number) => void;
 }
 
-function workerReportedError(data: Readonly<Record<string, unknown>>): Error {
+function workerReportedError(data: Readonly<Record<string, unknown>>) {
 	if (['effectMatchEqReferenceMissing', 'effectMatchEqTooShort', 'effectMatchEqSilent'].includes(String(data.code))) {
 		return createLocalizedError(Error, {}, String(data.code), undefined, { fallback: String(data.message) });
 	}

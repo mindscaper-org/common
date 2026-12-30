@@ -60,7 +60,7 @@ function findUnsafeRenderEffects(
 		scope: UnsafeAdmRenderEffect['scope'],
 		channelCount: number,
 	) => boolean,
-): readonly UnsafeAdmRenderEffect[] {
+) {
 	const widths = resolveTerminalChannelWidths(project);
 	const issues: UnsafeAdmRenderEffect[] = [];
 	for (const rack of projectEffectRacks(project)) {

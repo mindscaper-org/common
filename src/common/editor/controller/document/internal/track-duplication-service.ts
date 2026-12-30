@@ -67,7 +67,7 @@ export interface TrackDuplicationServiceDependencies {
 export function createTrackDuplicationService(dependencies: TrackDuplicationServiceDependencies) {
 	return Object.freeze({ duplicateTrack });
 
-	function duplicateTrack(track: DuplicableTrack | null | undefined): void {
+	function duplicateTrack(track: DuplicableTrack | null | undefined) {
 		dependencies.lifetime.assertActive();
 		if (dependencies.editingBlocked() || !track) return;
 		const project = dependencies.getProject();

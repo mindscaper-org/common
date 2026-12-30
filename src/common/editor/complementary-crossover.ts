@@ -25,7 +25,7 @@ export class ComplementaryCrossover {
 		this.smoothing = 1 - Math.exp(-1 / (0.005 * rate));
 	}
 
-	private design(frequency: number): number {
+	private design(frequency: number) {
 		if (!Number.isFinite(frequency) || frequency < 0) {
 			throw new RangeError('Crossover frequency must be finite and non-negative.');
 		}

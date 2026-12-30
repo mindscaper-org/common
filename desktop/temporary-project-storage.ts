@@ -124,24 +124,24 @@ export class TemporaryProjectStorage {
 		await this.#persist({ ...this.#state, selected, selectedId, moveStarted: false, copyStage: undefined });
 		return this.status();
 	}
-	async #sharesCurrentLibraryStorage(active: string, selected: string): Promise<boolean> {
+	async #sharesCurrentLibraryStorage(active: string, selected: string) {
 		return await sameDesktopStorageDirectory(active, selected)
 			|| await sameDesktopStorageDirectory(this.#libraryPath(active), this.#libraryPath(selected));
 	}
-	async #cancelAliasedSelection(): Promise<void> {
+	async #cancelAliasedSelection() {
 		if (this.#state.moveStarted) throw new TemporaryProjectStorageUnavailableError('selected');
 		await this.#resetFolderSelection();
 	}
-	async #refuseFolderSelection(error: Error, report?: (error: Error) => void): Promise<string> {
+	async #refuseFolderSelection(error: Error, report?: (error: Error) => void) {
 		await this.#resetFolderSelection();
 		report?.(error);
 		return this.#state.active;
 	}
-	async #resetFolderSelection(): Promise<void> {
+	async #resetFolderSelection() {
 		const { active, activeId, selected } = this.#state;
 		if (active !== selected) await this.#persist({ active, activeId, selected: active, selectedId: activeId, moveStarted: false });
 	}
-	async #openActiveFolder(): Promise<string> {
+	async #openActiveFolder() {
 		const state = this.#state;
 		if (state.activeId === undefined && state.active === resolve(this.defaultRoot)) return assertLocalDesktopStorage(state.active);
 		const root = await this.#availableFolder(state.active, state.activeId);
@@ -157,13 +157,13 @@ export class TemporaryProjectStorage {
 		await this.#persist({ ...state, activeId, selectedId: state.active === state.selected ? activeId : state.selectedId });
 		return root;
 	}
-	async #availableFolder(path: string, identity: string | undefined): Promise<string | null> {
+	async #availableFolder(path: string, identity: string | undefined) {
 		const root = await availableTemporaryFolder(path);
 		if (root === null || identity === undefined) return root;
 		return (await optionalMetadata(join(projectLibraryLocationDirectory(root, this.appName), identity)))?.isDirectory() ? root : null;
 	}
-	#libraryPath(root: string): string { return join(root, this.appName, 'project-library', 'v1'); }
-	async #rememberFolder(root: string): Promise<string | undefined> {
+	#libraryPath(root: string) { return join(root, this.appName, 'project-library', 'v1'); }
+	async #rememberFolder(root: string) {
 		if (root === resolve(this.defaultRoot)) return undefined;
 		const markerRoot = projectLibraryLocationDirectory(root, this.appName);
 		await mkdir(markerRoot, { recursive: true, mode: 0o700 });
@@ -174,7 +174,7 @@ export class TemporaryProjectStorage {
 		await mkdir(join(markerRoot, id), { mode: 0o700 });
 		return id;
 	}
-	async #createCopyStage(location: string): Promise<string> {
+	async #createCopyStage(location: string) {
 		await assertCopyStageParent(location);
 		const copyStage = `relocation-${randomBytes(16).toString('hex')}`;
 		const path = join(location, copyStage);
@@ -186,7 +186,7 @@ export class TemporaryProjectStorage {
 		}
 		return path;
 	}
-	async #persist(state: FolderState): Promise<void> {
+	async #persist(state: FolderState) {
 		await mkdir(dirname(this.configurationPath), { recursive: true, mode: 0o700 });
 		const temporary = `${this.configurationPath}.tmp`;
 		await writeFile(temporary, JSON.stringify(state), { mode: 0o600, flush: true });
@@ -202,13 +202,13 @@ async function optionalMetadata(path: string) {
 		throw error;
 	}
 }
-function folderId(value: object, key: 'activeId' | 'selectedId'): string | undefined {
+function folderId(value: object, key: 'activeId' | 'selectedId') {
 	const id: unknown = Reflect.get(value, key);
 	if (id === undefined) return undefined;
 	if (typeof id !== 'string' || !FOLDER_ID.test(id)) throw new TypeError('Invalid temporary data folder identity.');
 	return id;
 }
-function copyStageName(value: object): string | undefined {
+function copyStageName(value: object) {
 	const stage: unknown = Reflect.get(value, 'copyStage');
 	if (stage === undefined) return undefined;
 	if (typeof stage !== 'string' || !COPY_STAGE.test(stage)) throw new TypeError('Invalid temporary library copy stage.');
@@ -217,7 +217,7 @@ function copyStageName(value: object): string | undefined {
 async function assertCopyStageParent(path: string) {
 	if (!(await lstat(path)).isDirectory()) throw new Error('The temporary library copy stage must be inside its library location.');
 }
-async function availableTemporaryFolder(path: string): Promise<string | null> {
+async function availableTemporaryFolder(path: string) {
 	try {
 		const selected = assertLocalDesktopStorage(path);
 		return (await stat(selected)).isDirectory() ? selected : null;
@@ -227,7 +227,7 @@ async function availableTemporaryFolder(path: string): Promise<string | null> {
 		throw error;
 	}
 }
-async function temporaryFolderIsWritable(path: string): Promise<boolean> {
+async function temporaryFolderIsWritable(path: string) {
 	try {
 		if (process.platform === 'win32') {
 			// Windows access(W_OK) does not check the directory's ACL.

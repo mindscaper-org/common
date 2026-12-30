@@ -156,7 +156,7 @@ export function createTakeCycleAppComposition(
 		return appProject(project);
 	}
 
-	async function activateCommittedSource(mediaId: string): Promise<void> {
+	async function activateCommittedSource(mediaId: string) {
 		const captured = dependencies.getProject();
 		if (!captured) throw staleProjectError();
 		const source = dependencies.findAudioSource(captured, mediaId);
@@ -197,7 +197,7 @@ function appProject(project: TakeCycleProjectDocument): TakeCycleAppProject & Ta
 	return { ...project, takeGroups: createTakeCompDocumentGroupsV17(project.takeGroups, project) };
 }
 
-function staleProjectError(): Error {
+function staleProjectError() {
 	const error = new Error('Take cycle app composition belongs to a stale project.');
 	error.name = 'AbortError';
 	return error;

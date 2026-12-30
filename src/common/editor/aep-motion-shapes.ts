@@ -20,7 +20,7 @@ function transform(path: MotionPathProperty, matrix: Matrix): MotionPathProperty
 export function convertAepShapes(root: AepChunk, scope: string, context: AepConversionContext): MotionLayerContent {
 	const shapes: MotionShape[] = [];
 	const note = (path: string, message: string) => context.note(scope, path, 'shape', message);
-	const read = (entries: readonly AepNamedNode[], name: string, fallback: readonly number[]): readonly number[] => {
+	const read = (entries: readonly AepNamedNode[], name: string, fallback: readonly number[]) => {
 		const property = aepNumber(entries, name, context); if (!property) return fallback;
 		if (property.keys.length || property.expressionEnabled) note(name, 'Shape animation and expressions remain in the original AEP; this editable path uses its authored initial value.');
 		return property.value;

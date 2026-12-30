@@ -137,7 +137,7 @@ export function applyAudacityItemNavigationAction(
 function resolveInteractionClip(
 	project: ControllerProject,
 	selectedClipId: string | null | undefined,
-): ControllerClip | null {
+) {
 	if (selectedClipId == null) return null;
 	const focused = project.clips.find((clip) => clip.id === selectedClipId) ?? null;
 	if (!focused) return null;
@@ -146,7 +146,7 @@ function resolveInteractionClip(
 	return selectedInteractionClip(project) || focused;
 }
 
-function selectedInteractionClip(project: ControllerProject): ControllerClip | null {
+function selectedInteractionClip(project: ControllerProject) {
 	for (const id of project.selection?.clipIds ?? []) {
 		const clip = project.clips.find(clip => clip.id === id);
 		if (clip) return clip;

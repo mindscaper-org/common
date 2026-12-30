@@ -30,7 +30,7 @@ export function seekVideoFrameForCapture(video: CaptureVideo, timestamp: number,
 		let seekRequestedAt = Infinity;
 		let retryTimestamp = options.retryTimestamp;
 		let retryTimer: ReturnType<typeof setTimeout> | undefined;
-		const finish = (error?: Error): void => {
+		const finish = (error?: Error) => {
 			if (settled || (!error && !(seeked && presented))) return;
 			settled = true;
 			video.removeEventListener('seeked', onSeeked);
@@ -71,7 +71,7 @@ export function seekVideoFrameForCapture(video: CaptureVideo, timestamp: number,
 				video.currentTime = target;
 			} catch (error) { finish(error instanceof Error ? error : new Error(String(error))); }
 		};
-		const retry = (): void => {
+		const retry = () => {
 			retryTimer = undefined;
 			const target = retryTimestamp;
 			retryTimestamp = undefined;

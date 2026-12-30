@@ -245,7 +245,7 @@ function decode(
 	});
 }
 
-async function loadReviewedWasm(source: Uint8Array): Promise<VorbisExports> {
+async function loadReviewedWasm(source: Uint8Array) {
 	const exports = normalizeExports(await instantiateDirectBundledAudioCodecWasm(
 		source, ALLOWED_IMPORTS, (key) => new VorbisRuntimeError(
 			`The reviewed Vorbis payload imports forbidden authority ${key}.`,
@@ -265,7 +265,7 @@ async function loadReviewedWasm(source: Uint8Array): Promise<VorbisExports> {
 	return exports;
 }
 
-function normalizeExports(exports: WebAssembly.Exports): VorbisExports {
+function normalizeExports(exports: WebAssembly.Exports) {
 	const memory = exports.memory;
 	if (!(memory instanceof WebAssembly.Memory)) throw new VorbisRuntimeError('Vorbis memory is unavailable.');
 	const result: Record<string, WebAssembly.Memory | ((...arguments_: number[]) => number | void)> = { memory };
@@ -365,7 +365,7 @@ function allocate(exports: VorbisExports, byteLength: number) {
 	return pointer;
 }
 
-function verifyCanary(codec: VorbisCodec): void {
+function verifyCanary(codec: VorbisCodec) {
 	const frameCount = 4_800;
 	const channelCount = 2;
 	const sampleRate = 48_000;

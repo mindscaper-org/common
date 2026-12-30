@@ -15,7 +15,7 @@ export function createDefaultTrackViewPreferenceAction(dependencies: Readonly<{
 }>) {
 	let lastChange: ViewChange | null = null;
 	let pending = 0;
-	return (view: unknown): Promise<unknown> => {
+	return (view: unknown) => {
 		const previousView = dependencies.getTimelineView();
 		// Validation still throws synchronously before changing the live view.
 		const updated = dependencies.updatePreferences({ appearance: { defaultView: view } });

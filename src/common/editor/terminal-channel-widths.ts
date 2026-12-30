@@ -135,7 +135,7 @@ export function resolveTerminalChannelWidths(
  * the only one available on a graph whose routing lives in edges rather than in
  * a route map, so it wins and the inference fills the rest.
  */
-function initializeBusWidths(buses: readonly TerminalWidthBus[] | undefined): Map<string, number> {
+function initializeBusWidths(buses: readonly TerminalWidthBus[] | undefined) {
 	const widths = new Map<string, number>();
 	for (const bus of buses ?? []) {
 		const id = normalizedId(bus.id);

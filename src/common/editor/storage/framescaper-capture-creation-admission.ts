@@ -113,7 +113,7 @@ export class FramescaperCaptureCreationAdmissionRepository {
 		throw new Error('Framescaper capture creation admission release exceeded its bounded CAS retry limit.');
 	}
 
-	async #isReserved(identity: CaptureCreationAdmissionIdentity, journal: unknown): Promise<boolean> {
+	async #isReserved(identity: CaptureCreationAdmissionIdentity, journal: unknown) {
 		const [stored, inventoryValue] = await Promise.all([
 			this.#values.get(framescaperCaptureCreationJournalKey(identity.projectId, identity.sessionId)),
 			this.#values.get(CREATION_ADMISSION_KEY),
@@ -124,7 +124,7 @@ export class FramescaperCaptureCreationAdmissionRepository {
 
 	async #retainDiscoverable(
 		entries: readonly CaptureCreationAdmissionIdentity[],
-	): Promise<readonly CaptureCreationAdmissionIdentity[]> {
+	) {
 		const retained: CaptureCreationAdmissionIdentity[] = [];
 		for (const entry of entries) {
 			if (await this.#values.get(
@@ -185,7 +185,7 @@ function sameIdentity(left: CaptureCreationAdmissionIdentity, right: CaptureCrea
 	return left.projectId === right.projectId && left.sessionId === right.sessionId;
 }
 
-function closedRecord(value: unknown, keys: readonly string[], name: string): Readonly<Record<string, unknown>> {
+function closedRecord(value: unknown, keys: readonly string[], name: string) {
 	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)
 		|| Reflect.ownKeys(value).length !== keys.length) {
@@ -205,7 +205,7 @@ function closedRecord(value: unknown, keys: readonly string[], name: string): Re
 	return Object.freeze(record);
 }
 
-function closedArray(value: unknown, name: string): readonly unknown[] {
+function closedArray(value: unknown, name: string) {
 	if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype) {
 		throw new TypeError(`${name} must be a closed data array.`);
 	}

@@ -51,7 +51,7 @@ export async function loadWindowsManagedPolicy({ platform = process.platform, pr
 }
 
 /** Establish absence from successful parent listings. A failed query can also mean access was denied. */
-async function managedRegistryKeysAreAbsent(executable: string, product: string, execute: NonNullable<Options['execute']>): Promise<boolean> {
+async function managedRegistryKeysAreAbsent(executable: string, product: string, execute: NonNullable<Options['execute']>) {
 	const machine = 'HKEY_LOCAL_MACHINE\\Software';
 	const user = 'HKEY_CURRENT_USER\\Software';
 	const policy = ['Policies', 'Mindscaper', product];

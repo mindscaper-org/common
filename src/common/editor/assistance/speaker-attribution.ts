@@ -116,7 +116,7 @@ function speakersForSegments(
 	transcriptRate: number,
 	turnRate: number,
 	turnsBySpeaker: ReadonlyMap<number, readonly NormalizedTurn[]>,
-): readonly (string | null)[] {
+) {
 	const segmentScale = BigInt(turnRate);
 	const turnScale = BigInt(transcriptRate);
 	const scaledSegments = segments.map(({ startFrame, endFrame }): ScaledInterval => ({

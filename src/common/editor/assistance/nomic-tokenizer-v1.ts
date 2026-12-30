@@ -185,7 +185,7 @@ function validateAddedTokens(value: unknown) {
 	}
 }
 
-function validateTokenizerConfig(value: JsonObject): void {
+function validateTokenizerConfig(value: JsonObject) {
 	if (value.tokenizer_class !== 'BertTokenizer' || value.do_lower_case !== true
 		|| value.strip_accents !== null || value.tokenize_chinese_chars !== true
 		|| value.model_max_length !== 8192 || value.clean_up_tokenization_spaces !== true) {
@@ -288,7 +288,7 @@ function basicTokens(value: string): readonly string[] {
 	return tokens;
 }
 
-function appendWordPiece(target: number[], token: string, vocab: ReadonlyMap<string, number>): void {
+function appendWordPiece(target: number[], token: string, vocab: ReadonlyMap<string, number>) {
 	const boundaries = [0];
 	let offset = 0;
 	for (const character of token) { offset += character.length; boundaries.push(offset); }
@@ -329,7 +329,7 @@ function isChinese(code: number) {
 		|| code >= 0xf900 && code <= 0xfaff || code >= 0x2f800 && code <= 0x2fa1f;
 }
 
-function jsonObject(value: Uint8Array, maximum: number, label: string): JsonObject {
+function jsonObject(value: Uint8Array, maximum: number, label: string) {
 	if (!(value instanceof Uint8Array) || value.byteLength < 2 || value.byteLength > maximum) {
 		throw new RangeError(`The nomic ${label} artifact exceeds its exact byte bound.`);
 	}
@@ -342,7 +342,7 @@ function jsonObject(value: Uint8Array, maximum: number, label: string): JsonObje
 	return object(parsed, `nomic ${label}`);
 }
 
-function object(value: unknown, label: string): JsonObject {
+function object(value: unknown, label: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`The ${label} fields are invalid.`);
 	}

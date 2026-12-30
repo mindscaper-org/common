@@ -209,7 +209,7 @@ export async function decodeImportedVideoAudio(
 }
 
 function trimSelectedProgramme(decoded: ImportedVideoDecodedAudio, endSeconds: number | null,
-	requireCompleteProgramme: boolean): ImportedVideoDecodedAudio {
+	requireCompleteProgramme: boolean) {
 	if (endSeconds === null) return decoded;
 	const end = secondsToSampleFrame(endSeconds, decoded.sampleRate, 'point');
 	const channels = 'getChannelData' in decoded
@@ -224,7 +224,7 @@ async function decodeNativeVideoAudio(
 	{ decodeNative, signal }: ImportedVideoAudioDecodeOptions,
 	encoded: ArrayBuffer,
 	sampleRate?: number,
-): Promise<ImportedVideoDecodedAudio> {
+) {
 	// Web Audio may never settle. Retire this attempt so the existing fallback can run.
 	const deadline = new AbortController();
 	const timer = setTimeout(() => { deadline.abort(); }, NATIVE_VIDEO_AUDIO_DECODE_TIMEOUT_MS);

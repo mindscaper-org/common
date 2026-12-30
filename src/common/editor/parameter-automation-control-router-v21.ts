@@ -43,13 +43,13 @@ export function createParameterAutomationControlRouterV21(
 ): ParameterAutomationControlRouterV21 {
 	let context = initialContext;
 	let active: ActiveControlGesture | null = null;
-	const addressKey = (address: ParameterAddress): string | null => {
+	const addressKey = (address: ParameterAddress) => {
 		try { return canonicalParameterAddressKey(address); } catch { return null; }
 	};
 	const report = (error: unknown) => {
 		if (typeof context.onError === 'function') context.onError(error);
 	};
-	const matchingActive = (address?: ParameterAddress): ActiveControlGesture | null => {
+	const matchingActive = (address?: ParameterAddress) => {
 		if (!active) return null;
 		if (address === undefined) return active;
 		return addressKey(address) === active.addressKey ? active : null;
@@ -65,11 +65,11 @@ export function createParameterAutomationControlRouterV21(
 		gesture: ActiveControlGesture,
 		operation: () => unknown,
 		recoverWithCancellation: boolean,
-	): void => {
+	) => {
 		const clear = () => {
 			if (active === gesture) active = null;
 		};
-		const reject = (error: unknown): void => {
+		const reject = (error: unknown) => {
 			report(error);
 			if (!recoverWithCancellation) {
 				clear();

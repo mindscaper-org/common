@@ -413,7 +413,7 @@ export function createNativeAudioSession(options: NativeAudioSessionOptions): Na
 		return closing;
 	}
 
-	async function runClose(): Promise<void> {
+	async function runClose() {
 		if (live.state !== 'closed') live.state = 'closing';
 		awaitingChoice = null;
 		emit();
@@ -425,7 +425,7 @@ export function createNativeAudioSession(options: NativeAudioSessionOptions): Na
 	}
 
 	/** Takes both ports out of the session, so each one is closed exactly once. */
-	function takePorts(): readonly StreamPort[] {
+	function takePorts() {
 		const ports = [input, output].filter(Boolean) as readonly StreamPort[];
 		input = null; grants.input = null;
 		output = null; grants.output = null;
@@ -469,7 +469,7 @@ export function createNativeAudioSession(options: NativeAudioSessionOptions): Na
 	}
 
 	/** Close waits on everything in flight, so no port outlives the session. */
-	function track<Value>(work: Promise<Value>): Promise<Value> {
+	function track<Value>(work: Promise<Value>) {
 		const settled = work.then(() => { pending.delete(settled); }, () => { pending.delete(settled); });
 		pending.add(settled);
 		return work;

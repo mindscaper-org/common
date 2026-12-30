@@ -42,7 +42,7 @@ const TARGETS = new Set(['linux-x64', 'linux-arm64', 'mac-arm64', 'win-x64', 'wi
 const MAXIMUM_ARCHIVE_BYTES = 4 * 1024 ** 3;
 const MAXIMUM_FILE_BYTES = 4 * 1024 ** 3;
 
-function record(value: unknown, keys: readonly string[], label: string): Record<string, unknown> {
+function record(value: unknown, keys: readonly string[], label: string) {
 	if (!isNonArrayObject(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype
 		|| JSON.stringify(Object.keys(value).sort()) !== JSON.stringify([...keys].sort())) {

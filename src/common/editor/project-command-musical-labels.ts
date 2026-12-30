@@ -38,7 +38,7 @@ export function conformMusicalLabels(draft: DataRecord, persistedBase: DataRecor
 }
 
 
-function recordArray(value: unknown, name: string): DataRecord[] {
+function recordArray(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item: unknown) => {
 		if (!isNonArrayObject(item)) throw new TypeError(`${name} must be an object.`);

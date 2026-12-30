@@ -225,7 +225,7 @@ function validateResult(
 	return Object.freeze([...channels]);
 }
 
-function defaultWorkerFactory(): ReviewedEffectWorkerPort {
+function defaultWorkerFactory() {
 	if (typeof Worker !== 'function') throw new Error('Reviewed effects require dedicated Web Worker support.');
 	return new Worker(new URL('./offline-worker-entry.ts', import.meta.url), {
 		type: 'module',

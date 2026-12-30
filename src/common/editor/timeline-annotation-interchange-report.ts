@@ -74,7 +74,7 @@ export function finalizeTimelineAnnotationInterchangeReport(
 	});
 }
 
-function cloneJsonValue<Value>(value: Value, name: string): Value {
+function cloneJsonValue<Value>(value: Value, name: string) {
 	try {
 		assertJsonValue(value, name, new Set());
 		return structuredClone(value);
@@ -83,7 +83,7 @@ function cloneJsonValue<Value>(value: Value, name: string): Value {
 	}
 }
 
-function assertJsonValue(value: unknown, name: string, active: Set<object>): void {
+function assertJsonValue(value: unknown, name: string, active: Set<object>) {
 	if (value === null || typeof value === 'string' || typeof value === 'boolean') return;
 	if (isFiniteNumber(value)) return;
 	if (!value || typeof value !== 'object') throw new TypeError(`${name} has an unsupported scalar.`);
@@ -128,7 +128,7 @@ function canonicalArrayIndex(value: string, length: number) {
 	return Number.isInteger(index) && index >= 0 && index < length && String(index) === value;
 }
 
-function deepFreeze<Value>(value: Value): Value {
+function deepFreeze<Value>(value: Value) {
 	if (!value || typeof value !== 'object' || Object.isFrozen(value)) return value;
 	for (const nested of Object.values(value)) deepFreeze(nested);
 	return Object.freeze(value);

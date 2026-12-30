@@ -537,7 +537,7 @@ function normalizeRadians(value: number) {
 	return result === 0 ? 0 : result;
 }
 
-function trusted(description: VideoRenderDescription): RenderInternals {
+function trusted(description: VideoRenderDescription) {
 	const internals = TRUSTED_DESCRIPTIONS.get(description);
 	if (!internals) throw new TypeError('An FFmpeg V6 render description must be normalized before use.');
 	return internals;

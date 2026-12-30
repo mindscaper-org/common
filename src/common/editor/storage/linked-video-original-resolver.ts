@@ -460,7 +460,7 @@ async function verifyPlaybackBytes(
 	lease: LinkedVideoOriginalPlaybackLease,
 	expectedSha256: string,
 	signal?: AbortSignal,
-): Promise<void> {
+) {
 	const digest = sha256.create();
 	for (let offset = 0; offset < lease.byteLength;) {
 		throwIfAborted(signal);

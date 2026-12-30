@@ -45,7 +45,7 @@ export function audacityTrackRangeSelection(input: AudacityTrackSelectionInput):
 	return anchoredTrackRange(trackIds, anchorIndex, focusedIndex);
 }
 
-function anchoredTrackRange(trackIds: readonly string[], anchorIndex: number, focusedIndex: number): readonly string[] {
+function anchoredTrackRange(trackIds: readonly string[], anchorIndex: number, focusedIndex: number) {
 	const anchorId = trackIds[anchorIndex];
 	const range = trackIds.slice(Math.min(anchorIndex, focusedIndex), Math.max(anchorIndex, focusedIndex) + 1);
 	return Object.freeze([anchorId, ...range.filter((trackId) => trackId !== anchorId)]);

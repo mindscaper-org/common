@@ -117,7 +117,7 @@ function writeCanonicalValue(
 	depth: number,
 	ancestors: Set<object>,
 	sortKeys: boolean,
-): void {
+) {
 	if (depth > NATIVE_MEDIA_PLAN_CANONICAL_MAXIMUM_DEPTH) {
 		nativeMediaPlanViolation('malformed', 'A native media plan nests deeper than the canonical form allows.');
 	}
@@ -173,7 +173,7 @@ function writeCanonicalRecord(
 	depth: number,
 	ancestors: Set<object>,
 	sortKeys: boolean,
-): void {
+) {
 	const prototype = Object.getPrototypeOf(value) as unknown;
 	if (prototype !== Object.prototype && prototype !== null) {
 		nativeMediaPlanViolation('malformed', 'A native media plan must carry only plain records.');

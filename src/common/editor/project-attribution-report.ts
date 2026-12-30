@@ -341,7 +341,7 @@ function clipSequenceContexts(
 	project: Readonly<Record<string, unknown>>,
 	sequenceById: ReadonlyMap<string, SequenceContext>,
 	sequencesByTrack: ReadonlyMap<string, readonly SequenceContext[]>,
-): readonly SequenceContext[] {
+) {
 	if (clip.kind === 'video' && typeof clip.sequenceId === 'string') {
 		const sequence = sequenceById.get(clip.sequenceId);
 		if (!sequence) throw new ReferenceError('Video clip references missing sequence ' + clip.sequenceId + '.');
@@ -430,7 +430,7 @@ function strings(value: unknown, name: string): readonly string[] {
 	return value.map((entry, index) => requiredString(entry, name + '[' + String(index) + ']'));
 }
 
-function dataRecord(value: unknown, name: string): DataRecord {
+function dataRecord(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(name + ' must be an object.');
 	}

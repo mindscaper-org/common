@@ -130,7 +130,7 @@ function sha256(value: unknown, label: string) {
 	return value;
 }
 
-function exactRecord(value: unknown, fields: readonly string[], label: string): Record<string, unknown> {
+function exactRecord(value: unknown, fields: readonly string[], label: string) {
 	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) throw new TypeError(`${label} is invalid.`);
 	const descriptors = Object.getOwnPropertyDescriptors(value);

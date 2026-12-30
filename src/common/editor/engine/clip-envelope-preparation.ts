@@ -29,7 +29,7 @@ export function clipEnvelopeEvaluator(options: object, clip: EngineClip, duratio
 		: evaluateCurve(clip, duration);
 }
 
-function evaluateCurve(clip: EngineClip, duration: number): Evaluator {
+function evaluateCurve(clip: EngineClip, duration: number) {
 	const envelope: readonly EngineEnvelopePoint[] = Array.isArray(clip.envelope) ? clip.envelope : [];
 	if (!envelope.length && Number.isFinite(duration) && duration > 0) return unity;
 	const cached = curves.get(envelope);

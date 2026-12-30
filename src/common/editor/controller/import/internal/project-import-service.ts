@@ -55,7 +55,7 @@ export function createProjectImportService(
 		assertDestinationCurrent: (() => void) | null,
 		options: unknown,
 		importMedia: (loaded: ProjectImportServiceRuntime) => Promise<Result>,
-	): Promise<Result> {
+	) {
 		let loaded: ProjectImportServiceRuntime;
 		try {
 			loaded = await service();

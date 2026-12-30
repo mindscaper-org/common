@@ -198,7 +198,7 @@ export function createAssistanceRuntimeFamilyOperationAdapter(
 	});
 }
 
-function canonicalSettings(value: unknown): string {
+function canonicalSettings(value: unknown) {
 	let nodes = 0;
 	const normalize = (candidate: unknown, depth: number): unknown => {
 		if (depth > MAXIMUM_SETTINGS_DEPTH || ++nodes > MAXIMUM_SETTINGS_NODES) {

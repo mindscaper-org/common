@@ -58,7 +58,7 @@ export function createVideoTrimActionFacade(
 	dependencies: VideoTrimActionFacadeDependencies,
 ): Readonly<VideoTrimActionFacade> {
 	const guard = <Request, Result>(action: (request: Request) => Result) => (
-		(request: Request): Result => {
+		(request: Request) => {
 			if (!dependencies.videoCompositing) {
 				throw new RangeError(`${dependencies.productName} does not support videoCompositing.`);
 			}

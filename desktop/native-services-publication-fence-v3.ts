@@ -38,7 +38,7 @@ export class FramescaperNativePublicationFenceServiceV3 {
 			beforePublication: assert, afterPublication: assert });
 	}
 
-	async #assert(record: NativeQueueRecordV3, root: FramescaperNativeRootGrant): Promise<void> {
+	async #assert(record: NativeQueueRecordV3, root: FramescaperNativeRootGrant) {
 		this.#assertDurable(record, root);
 		if (!await this.#options.roots.revalidate(root.grantId, this.#options.probeRoot)) {
 			throw new Error('The native publication root changed identity at its physical fence.');
@@ -46,7 +46,7 @@ export class FramescaperNativePublicationFenceServiceV3 {
 		this.#assertDurable(record, root);
 	}
 
-	#assertDurable(record: NativeQueueRecordV3, root: FramescaperNativeRootGrant): void {
+	#assertDurable(record: NativeQueueRecordV3, root: FramescaperNativeRootGrant) {
 		const lease = this.#options.lease();
 		this.#options.queue.assertWriterLease(lease, this.#options.now());
 		const current = this.#options.queue.read(record.jobId);

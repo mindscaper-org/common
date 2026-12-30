@@ -147,7 +147,7 @@ function sampleLockedGrid(clock: DawprojectTempoClock, sampleRate: number, adapt
 		append(left.beat);
 		const right = source[index + 1];
 		if (!adaptive || !right || !left.slope) continue;
-		const addInterior = (from: number, to: number): void => {
+		const addInterior = (from: number, to: number) => {
 			const middle = (from + to) / 2;
 			if (middle <= from || middle >= to || clock.maximumTimingCurvature(left, from, to) * (to - from) ** 2 / 8 <= GRID_ERROR_SECONDS) return;
 			const frame = secondsToSampleFrame(clock.secondAtBeat(middle), sampleRate);

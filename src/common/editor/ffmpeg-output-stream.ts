@@ -250,7 +250,7 @@ export async function abortFfmpegOutputSink<Output>(
 	}
 }
 
-function dataMethod(value: unknown, key: string, name: string): (...arguments_: never[]) => unknown {
+function dataMethod(value: unknown, key: string, name: string) {
 	if (!value || (typeof value !== 'object' && typeof value !== 'function')) {
 		throw new TypeError(`${name} must be an object.`);
 	}

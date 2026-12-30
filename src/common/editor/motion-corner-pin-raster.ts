@@ -39,7 +39,7 @@ function inside(quad: MotionTrackingQuad, x: number, y: number): boolean {
 	}
 	return true;
 }
-function sample(source: MotionSurface, output: MotionSurface, index: number, x: number, y: number): void {
+function sample(source: MotionSurface, output: MotionSurface, index: number, x: number, y: number) {
 	const ix = Math.floor(x); const iy = Math.floor(y); const fx = x - ix; const fy = y - iy;
 	let red = 0; let green = 0; let blue = 0; let alpha = 0;
 	for (let dy = 0; dy <= 1; dy++) for (let dx = 0; dx <= 1; dx++) {

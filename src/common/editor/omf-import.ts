@@ -112,7 +112,7 @@ export function parseOmfDocument(bytes: Uint8Array): TimelineInterchangeDocument
 		}
 		if (rate.den === 1 && rate.num >= 8_000 && rate.num <= 384_000) sampleRate = rate.num;
 		const clips: TimelineInterchangeClip[] = [], trackId = `omf-track-${slot}`;
-		function walk(id: number, start: Rational, depth: number): Rational {
+		function walk(id: number, start: Rational, depth: number) {
 			visit(depth);
 			const duration = divideRationals(nonNegative(file.integer(id, 'OMFI:CPNT:Length'), 'component length'), rate), classId = objectClass(id);
 			if (classId === 'SEQU') {
@@ -146,7 +146,7 @@ export function parseOmfDocument(bytes: Uint8Array): TimelineInterchangeDocument
 		rate: sequenceRate, dropFrame, startFrameCount, tracks, media: [...media.values()], issues };
 }
 
-function rational(file: OmfBentoFile, object: number, property: string, fallback?: Rational): Rational {
+function rational(file: OmfBentoFile, object: number, property: string, fallback?: Rational) {
 	const bytes = file.value(object, property); if (!bytes && fallback) return fallback;
 	if (!bytes || bytes.length !== 8) throw new TypeError('OMF edit rate requires an exact rational.');
 	const view = dataViewOf(bytes), num = view.getInt32(0, file.dataLittleEndian), den = view.getInt32(4, file.dataLittleEndian);

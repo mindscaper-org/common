@@ -257,7 +257,7 @@ function assertCommonSlideVideoAuthority(
 function assertSlideAudioPhaseTopology(
 	participants: readonly FrameCanonicalTrimParticipant[],
 	roleByClipId: ReadonlyMap<string, 'left' | 'center' | 'right'>,
-): void {
+) {
 	const audioByTrack = new Map<string, FrameCanonicalTrimParticipant[]>();
 	for (const item of participants) {
 		if (item.video) continue;

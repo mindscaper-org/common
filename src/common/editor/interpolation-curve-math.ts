@@ -238,7 +238,7 @@ function exactFiniteDoubleFraction(value: number): ExactInterpolationFraction {
 
 function nonNullableFraction(
 	value: ExactInterpolationFraction | undefined,
-): ExactInterpolationFraction {
+) {
 	if (value === undefined) throw new RangeError('Expected a cubic interpolation value.');
 	return value;
 }
@@ -263,7 +263,7 @@ function absoluteFraction(value: ExactInterpolationFraction) {
 	return value.numerator < 0n ? normalizeFraction(-value.numerator, value.denominator) : value;
 }
 
-function gcd(left: bigint, right: bigint): bigint {
+function gcd(left: bigint, right: bigint) {
 	while (right !== 0n) { const remainder = left % right; left = right; right = remainder; }
 	return left || 1n;
 }

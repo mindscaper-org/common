@@ -472,7 +472,7 @@ function greatestCommonDivisor(left: number, right: number) {
 	return left;
 }
 
-function closedRecord(value: unknown, keys: readonly string[], name: string): Record<string, unknown> {
+function closedRecord(value: unknown, keys: readonly string[], name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new NativeMediaImageSequenceV25Error(`${name} must be a plain record.`);

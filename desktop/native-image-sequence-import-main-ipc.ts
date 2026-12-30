@@ -33,7 +33,7 @@ export function registerFramescaperNativeImageSequenceImportMainIpc(
 	const owners = new Set<object>();
 	const active = new Set<HelperDataPlaneIoPort>();
 	let disposed = false;
-	const owner = (event: unknown): object => {
+	const owner = (event: unknown) => {
 		if (disposed) throw new Error('Image-sequence import IPC is disposed.');
 		const authorization = options.authorizeOwner(event);
 		if (!authorization || typeof authorization !== 'object') {
@@ -75,7 +75,7 @@ export function registerFramescaperNativeImageSequenceImportMainIpc(
 	});
 }
 
-function eventPort(event: unknown): HelperDataPlaneIoPort | null {
+function eventPort(event: unknown) {
 	if (!event || typeof event !== 'object') return null;
 	const ports = (event as Readonly<{ ports?: unknown }>).ports;
 	if (!Array.isArray(ports) || ports.length !== 1) return null;

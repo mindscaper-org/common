@@ -85,7 +85,7 @@ export function createSequenceRulerTicks(options: SequenceRulerTickOptions): rea
 	return Object.freeze(ticks);
 }
 
-function labelStepFrames(nominalRate: number, pixelsPerFrame: number): number {
+function labelStepFrames(nominalRate: number, pixelsPerFrame: number) {
 	if (!Number.isFinite(pixelsPerFrame) || pixelsPerFrame <= 0) return 1;
 	const required = MINIMUM_LABEL_PIXELS / pixelsPerFrame;
 	for (const step of FRAME_STEPS) if (step >= required) return step;

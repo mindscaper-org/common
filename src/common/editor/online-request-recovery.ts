@@ -130,7 +130,7 @@ async function waitUntilOnline(signal: AbortSignal | undefined, options: OnlineR
 async function fetchAttempt(
 	fetchRequest: typeof fetch, input: RequestInfo | URL, init: RequestInit,
 	signal: AbortSignal | undefined, options: OnlineRequestRecoveryOptions, method: string,
-): Promise<Response> {
+) {
 	const controller = new AbortController();
 	const abort = () => controller.abort(signal?.reason);
 	if (signal?.aborted) abort(); else signal?.addEventListener('abort', abort, { once: true });
@@ -195,7 +195,7 @@ async function fetchAttempt(
 	}
 }
 
-async function bufferControlResponse(response: Response, maximum: number): Promise<Response> {
+async function bufferControlResponse(response: Response, maximum: number) {
 	if (!response.body) return response;
 	const reader = response.body.getReader(), chunks: Uint8Array<ArrayBuffer>[] = [];
 	let bytes = 0;
@@ -224,7 +224,7 @@ function responseRetryDelay(response: Response): number | undefined | null {
 	// A server's wait can exceed the automatic retry window.
 	return milliseconds > 30_000 ? null : Math.max(0, milliseconds);
 }
-function timeout(message: string): Error { const error = new Error(message); error.name = 'TimeoutError'; return error; }
+function timeout(message: string) { const error = new Error(message); error.name = 'TimeoutError'; return error; }
 function log(options: OnlineRequestRecoveryOptions, message: string) {
 	try { (options.log ?? (value => globalThis.console?.info(value)))(message); } catch { /* Logging cannot interrupt recovery. */ }
 }

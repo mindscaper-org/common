@@ -58,7 +58,7 @@ export class AssistanceOnnxSessionLeaseCacheV1 {
 	#active: AssistanceRuntimeFamilyWorkerExecutionContext | null = null;
 	#scopeKey: string | null = null;
 	#timer: ReturnType<typeof setTimeout> | null = null;
-	#retirement: Promise<void> = Promise.resolve();
+	#retirement = Promise.resolve();
 	#closed = false;
 
 	constructor(options: AssistanceOnnxSessionLeaseCacheOptionsV1) {
@@ -188,7 +188,7 @@ export class AssistanceOnnxSessionLeaseCacheV1 {
 
 	#clearTimer(): void { if (this.#timer) clearTimeout(this.#timer); this.#timer = null; }
 
-	#retire(): Promise<void> {
+	#retire() {
 		const creations = [...this.#creations.values()];
 		this.#retirement = this.#retirement.then(async () => {
 			await Promise.allSettled(creations);

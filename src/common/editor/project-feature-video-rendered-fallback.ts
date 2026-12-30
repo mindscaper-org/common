@@ -265,7 +265,7 @@ function projectedCollection(
 	target: string,
 	fallback: RecordValue,
 	name: string,
-): readonly unknown[] {
+) {
 	const output: unknown[] = [];
 	let inserted = false;
 	for (let index = 0; index < values.length; index += 1) {

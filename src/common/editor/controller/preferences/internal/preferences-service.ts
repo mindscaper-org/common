@@ -97,7 +97,7 @@ export function createEditorPreferencesService<Preferences extends EditorPrefere
 		deleteWorkspace,
 	});
 
-	async function load(guard: PreferenceGuard): Promise<Preferences> {
+	async function load(guard: PreferenceGuard) {
 		let saved = await guard(dependencies.loadSetting(dependencies.preferenceSettingKey, null));
 		if (!saved && dependencies.productId === 'soundscaper') {
 			saved = await guard(dependencies.loadSetting('audio-editor-preferences-v1', null));
@@ -125,7 +125,7 @@ export function createEditorPreferencesService<Preferences extends EditorPrefere
 		return preferences;
 	}
 
-	function persist(nextPreferences: Preferences, factoryReset = false): Promise<Preferences> {
+	function persist(nextPreferences: Preferences, factoryReset = false) {
 		if (dependencies.getReadOnly() && !factoryReset) throw createLocalizedError(Error, { preferencesNewerSchema: dependencies.newerSchemaMessage }, 'preferencesNewerSchema');
 		durablePreferences ??= dependencies.getPreferences();
 		dependencies.setPreferences(nextPreferences);
@@ -140,7 +140,7 @@ export function createEditorPreferencesService<Preferences extends EditorPrefere
 		);
 		return operation;
 
-		async function persistPublishedPreferences(): Promise<Preferences> {
+		async function persistPublishedPreferences() {
 			const write = dependencies.persistSettingRequired ?? dependencies.persistSetting;
 			const persistSnapshot = dependencies.persistPreferenceSnapshot;
 			let compatibilityPersisted = false;
@@ -187,7 +187,7 @@ export function createEditorPreferencesService<Preferences extends EditorPrefere
 		return persist(dependencies.updatePreferences(dependencies.getPreferences(), patch));
 	}
 
-	async function revertFactorySettings(): Promise<Preferences> {
+	async function revertFactorySettings() {
 		const preferences = await persist(dependencies.createPreferences(dependencies.defaultWorkspace), true);
 		dependencies.setReadOnly(false);
 		dependencies.publish();
@@ -198,13 +198,13 @@ export function createEditorPreferencesService<Preferences extends EditorPrefere
 		return persist(dependencies.applyWorkspace(dependencies.getPreferences(), workspaceId));
 	}
 
-	function toggleToolbar(toolbarId: string): Promise<Preferences> {
+	function toggleToolbar(toolbarId: string) {
 		const toolbar = dependencies.getPreferences().workspace.toolbars[toolbarId];
 		if (!toolbar) throw new ReferenceError(`Toolbar ${toolbarId} does not exist.`);
 		return update({ workspace: { toolbars: { [toolbarId]: { ...toolbar, visible: !toolbar.visible } } } });
 	}
 
-	function moveToolbar(toolbarId: string, requestedIndex: unknown): Promise<Preferences> {
+	function moveToolbar(toolbarId: string, requestedIndex: unknown) {
 		const toolbars = dependencies.getPreferences().workspace.toolbars;
 		if (!toolbars[toolbarId]) throw new ReferenceError(`Toolbar ${toolbarId} does not exist.`);
 		const orderedIds = Object.keys(toolbars)
@@ -216,29 +216,29 @@ export function createEditorPreferencesService<Preferences extends EditorPrefere
 		return update({ workspace: { toolbars: changes } });
 	}
 
-	function setToolbarButton(buttonId: string, visible: boolean): Promise<Preferences> {
+	function setToolbarButton(buttonId: string, visible: boolean) {
 		if (!isNonBlankString(buttonId)) throw new TypeError('Toolbar button ID is required.');
 		if (typeof visible !== 'boolean') throw new TypeError('Toolbar button visibility must be boolean.');
 		return update({ workspace: { toolbarButtons: { [buttonId]: visible } } });
 	}
 
-	function togglePanel(panelId: string): Promise<Preferences> {
+	function togglePanel(panelId: string) {
 		const panel = dependencies.getPreferences().workspace.panels[panelId];
 		if (!panel) throw new ReferenceError(`Panel ${panelId} does not exist.`);
 		return setPanelVisibility(panelId, !panel.visible);
 	}
 
-	function setPanelVisibility(panelId: string, visible: boolean): Promise<Preferences> {
+	function setPanelVisibility(panelId: string, visible: boolean) {
 		const panels = dependencies.getPreferences().workspace.panels;
 		return update({ workspace: { panels: setWorkspacePanelVisibility(panels, panelId, visible) } });
 	}
 
-	function setPanelFrameSize(panelId: string, size: number): Promise<Preferences> {
+	function setPanelFrameSize(panelId: string, size: number) {
 		const panels = dependencies.getPreferences().workspace.panels;
 		return update({ workspace: { panels: setWorkspacePanelFrameSize(panels, panelId, size) } });
 	}
 
-	function setPanelDockExtent(dock: WorkspacePanelDock, changes: WorkspacePanelDockExtent): Promise<Preferences> {
+	function setPanelDockExtent(dock: WorkspacePanelDock, changes: WorkspacePanelDockExtent) {
 		const panels = dependencies.getPreferences().workspace.panels;
 		return update({ workspace: { panels: setWorkspacePanelDockExtent(panels, dock, changes) } });
 	}
@@ -276,12 +276,12 @@ export function createEditorPreferencesService<Preferences extends EditorPrefere
 		return update({ workspace: { panels: placeWorkspacePanel(panels, panelId, placement) } });
 	}
 
-	function activatePanelTab(panelId: string): Promise<Preferences> {
+	function activatePanelTab(panelId: string) {
 		const panels = dependencies.getPreferences().workspace.panels;
 		return update({ workspace: { panels: activateWorkspacePanelTab(panels, panelId) } });
 	}
 
-	function setShortcut(actionId: string, bindings: string | string[]): Promise<Preferences> {
+	function setShortcut(actionId: string, bindings: string | string[]) {
 		if (!isNonBlankString(actionId)) {
 			throw createLocalizedError(TypeError, { shortcutActionRequired: dependencies.shortcutActionRequired || undefined }, 'shortcutActionRequired', undefined, { fallback: 'A shortcut action is required.' });
 		}

@@ -106,7 +106,7 @@ function expandRelations(
 function rolesByLane(
 	index: FrameTrimProjectIndex,
 	roleByClipId: ReadonlyMap<string, FrameCanonicalSlipSlideRole>,
-): Map<string, Map<FrameCanonicalSlipSlideRole, FrameCanonicalTrimParticipant[]>> {
+) {
 	const result = new Map<string, Map<FrameCanonicalSlipSlideRole, FrameCanonicalTrimParticipant[]>>();
 	for (const [clipId, role] of roleByClipId) {
 		const participant = frameCanonicalTrimParticipant(index, clipId);
@@ -170,7 +170,7 @@ function uniqueAtBoundary(
 	edge: 'start' | 'end',
 	excludedClipId: string,
 	label: string,
-): FrameCanonicalTrackSpan {
+) {
 	const candidates = lane.filter((item) => item.clipId !== excludedClipId
 		&& (edge === 'start' ? item.timelineStart : item.timelineEnd) === boundary);
 	if (candidates.length !== 1) {

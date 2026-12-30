@@ -308,7 +308,7 @@ export function createSoundscaperPersistentDeliveryWorker(
 
 	async function queuedEntries(
 		projectIdentity: SoundscaperDeliveryProjectIdentityV1,
-	): Promise<readonly PersistentDeliveryWorkerEntry[]> {
+	) {
 		const entries: PersistentDeliveryWorkerEntry[] = [];
 		let cursor: string | undefined;
 		do {
@@ -331,7 +331,7 @@ export function createSoundscaperPersistentDeliveryWorker(
 		await Promise.resolve(claim.release()).catch(() => undefined);
 	}
 
-	async function invalidate(): Promise<void> {
+	async function invalidate() {
 		generation += 1;
 		wakeRequested = false;
 		if (!activeClaimId) return;

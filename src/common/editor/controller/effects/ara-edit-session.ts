@@ -26,7 +26,7 @@ export function createAraEditSession(options: Readonly<{ bridge: AraBridge; clip
 		snapshot = Object.freeze({ phase, message, progress, failureCode })
 		for (const listener of listeners) listener()
 	}
-	const release = async (): Promise<void> => {
+	const release = async () => {
 		const id = sessionId
 		const clip = prepared
 		sessionId = null

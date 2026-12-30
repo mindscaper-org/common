@@ -13,7 +13,7 @@ export interface MotionAeGaussianProfile {
 	readonly blurrinessPerSigma: number; readonly blurrinessPath: readonly string[]; readonly effectOpacityPath: readonly string[];
 	readonly controls: Extract<MotionAeGaussianControl, { kind: 'group' }>;
 }
-function record(input: unknown, allowed: readonly string[]): Record<string, unknown> {
+function record(input: unknown, allowed: readonly string[]) {
 	if (!input || typeof input !== 'object' || Object.prototype.toString.call(input) === '[object Array]') throw new Error('Gaussian profile requires a record.');
 	const value = input as Record<string, unknown>; let count = 0;
 	for (const key in value) if (Object.hasOwn(value, key)) {
@@ -23,7 +23,7 @@ function record(input: unknown, allowed: readonly string[]): Record<string, unkn
 	}
 	if (count !== allowed.length) throw new Error('Gaussian profile is incomplete.'); return value;
 }
-function array(input: unknown, maximum: number): readonly unknown[] {
+function array(input: unknown, maximum: number) {
 	if (Object.prototype.toString.call(input) !== '[object Array]' || (input as unknown[]).length > maximum) throw new Error('Gaussian profile array budget exceeded.'); return input as readonly unknown[];
 }
 function text(input: unknown, maximum: number) {

@@ -38,7 +38,7 @@ function boundedText(value: unknown, maximum: number, label: string): string {
 	return value;
 }
 
-function provenanceSources(value: unknown): readonly string[] {
+function provenanceSources(value: unknown) {
 	if (!Array.isArray(value) || value.length === 0 || value.length > 32) {
 		throw new TypeError('Installed local-model provenance sources are invalid.');
 	}
@@ -80,7 +80,7 @@ function assertInstallationMatches(entry: LocalModelCatalogEntry, installed: Ins
 function evidenceFor(
 	entry: LocalModelCatalogEntry,
 	licensingEvidence: readonly unknown[],
-): Record<string, unknown> {
+) {
 	const matching = licensingEvidence.filter((value) => plainRecord(value) && value.id === entry.modelId);
 	if (matching.length !== 1) {
 		throw new Error(`Installed local model ${entry.modelId} needs exactly one licensing evidence row.`);

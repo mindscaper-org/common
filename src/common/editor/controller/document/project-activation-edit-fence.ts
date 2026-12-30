@@ -34,7 +34,7 @@ export function createProjectActivationEditFence(
 	function enqueue<Reservation extends ProjectActivationReservation>(
 		reserve: () => Reservation,
 		run: (reservation: Reservation) => PromiseLike<void> | void,
-	): Promise<void> {
+	) {
 		const publishPending = pending === 0;
 		pending += 1;
 		state.projectActivationPending = true;
@@ -83,7 +83,7 @@ export function createProjectActivationEditFence(
 		try { publish(); } catch (error) { published = false; throw error; }
 	}
 
-	function end(): void {
+	function end() {
 		if (pending < 1) throw new Error('Project activation edit fence is not held.');
 		pending -= 1;
 		if (pending !== 0) return;

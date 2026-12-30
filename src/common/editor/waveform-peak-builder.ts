@@ -49,7 +49,7 @@ export function createWaveformPeakBuilder(
 	let frames = 0;
 	let result: WaveformPeakPyramid | undefined;
 
-	function flush(levelIndex: number, channelIndex: number): void {
+	function flush(levelIndex: number, channelIndex: number) {
 		const channel = levels[levelIndex].channels[channelIndex];
 		if (!channel.count) return;
 		channel.minimums[channel.bucket] = channel.minimum;

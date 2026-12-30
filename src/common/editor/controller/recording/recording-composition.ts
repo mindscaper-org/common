@@ -88,7 +88,7 @@ type RecordingRouting = ReturnType<typeof createRecordingRoutingService<Recordin
  */
 export function createRecordingComposition(dependencies: RecordingCompositionDependencies) {
 	const { state, engine, copy, locale, store, microphoneMeter, soundActivation, capturePool, document } = dependencies;
-	const requireProject = (): RecordingCompositionProject => {
+	const requireProject = () => {
 		const project = document.get();
 		if (!project) throw new Error('Recording requires an open project.');
 		return project;

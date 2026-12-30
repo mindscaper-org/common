@@ -168,7 +168,7 @@ export default function VampAnalyzerDialog(props: Readonly<VampAnalyzerDialogPro
 		setResult(null);
 		setError('');
 	};
-	const submit = (): void => {
+	const submit = () => {
 		if (pending || publishing || !selectedAnalyzer || !selectedOutput
 			|| activeAnalysisRef.current !== null) return;
 		let request: Readonly<VampAnalysisRequest>;
@@ -213,7 +213,7 @@ export default function VampAnalyzerDialog(props: Readonly<VampAnalyzerDialogPro
 			setPending(false);
 		});
 	};
-	const publish = (destination: 'labels' | 'midi'): void => {
+	const publish = (destination: 'labels' | 'midi') => {
 		const authoredName = trackName.trim();
 		if (!result || result.features.length === 0 || destination === 'labels' && result.features.length > MAXIMUM_VAMP_LABELS
 			|| !authoredName || publishing || activePublicationRef.current !== null) return;

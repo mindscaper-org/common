@@ -59,7 +59,7 @@ function integer(value: unknown, minimum: number, maximum: number) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < minimum || value > maximum) throw new RangeError('Invalid music transcription note or sample geometry.');
 	return value;
 }
-function exact(value: unknown, keys: readonly string[]): Record<string, unknown> {
+function exact(value: unknown, keys: readonly string[]) {
 	if (!isNonArrayObject(value)
 		|| Reflect.ownKeys(value).length !== keys.length || !keys.every(key => Object.hasOwn(value, key))) throw new TypeError('Invalid music transcription record.');
 	return value as Record<string, unknown>;

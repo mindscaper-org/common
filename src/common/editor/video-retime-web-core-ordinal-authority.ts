@@ -128,7 +128,7 @@ function exactTiming(
 	return result;
 }
 
-function requestRecord(value: unknown): VideoRetimeWebCoreOrdinalAuthorityRequest {
+function requestRecord(value: unknown) {
 	const record_ = record(value, 'web-core video-retime authority request');
 	const required = ['project', 'timingBySourceId', 'outputRate'];
 	const allowed = new Set([...required, 'startFrame', 'endFrame', 'pictureCadence']);
@@ -146,7 +146,7 @@ function records(value: unknown, name: string): readonly Readonly<Record<string,
 	return value.map((entry, index) => record(entry, `${name}[${index}]`));
 }
 
-function record(value: unknown, name: string): Readonly<Record<string, unknown>> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be a record.`);
 	return value as Readonly<Record<string, unknown>>;
 }

@@ -41,7 +41,7 @@ export function createShortcutImportSession(options: ShortcutImportSessionOption
 	const current = (request: number) => !disposed && revision === request;
 	return { read, apply, cancel, dispose };
 
-	async function read(file: ShortcutImportFile): Promise<void> {
+	async function read(file: ShortcutImportFile) {
 		if (disposed || phase === 'saving') return;
 		const request = ++revision;
 		phase = 'reading';
@@ -68,7 +68,7 @@ export function createShortcutImportSession(options: ShortcutImportSessionOption
 		}
 	}
 
-	async function apply(plan: AudacityShortcutImportPlan): Promise<void> {
+	async function apply(plan: AudacityShortcutImportPlan) {
 		if (disposed || phase !== 'idle' || !plan.importedCount) return;
 		const request = ++revision;
 		phase = 'saving';
@@ -91,7 +91,7 @@ export function createShortcutImportSession(options: ShortcutImportSessionOption
 		}
 	}
 
-	function cancel(): void {
+	function cancel() {
 		if (disposed || phase === 'saving') return;
 		revision += 1;
 		phase = 'idle';

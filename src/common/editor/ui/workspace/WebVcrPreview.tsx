@@ -119,7 +119,7 @@ export default function WebVcrPreview({
 		}));
 	};
 	useNonPassiveWheel(interactionRef, forwardWheel);
-	const forwardKey = (event: KeyboardEvent<HTMLDivElement>, action: WebVcrKeyInput['action']): void => {
+	const forwardKey = (event: KeyboardEvent<HTMLDivElement>, action: WebVcrKeyInput['action']) => {
 		if (inputDisabled || !event.key || !event.code) return;
 		const disposition = webVcrPreviewKeyDisposition(event.key);
 		if (disposition === 'local-navigation') { if (action === 'down') releaseKeys(); return; }

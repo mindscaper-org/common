@@ -47,7 +47,7 @@ export function createAssistanceOnnxSaliencyWorkerAdapterV1(
 async function executeSaliency(
 	context: AssistanceRuntimeFamilyWorkerExecutionContext,
 	loadRuntime: AssistanceOnnxVisualRuntimeLoaderV1,
-): Promise<unknown> {
+) {
 	assertAssistanceOnnxVisualRuntimeJobV1(context, 'saliency-detection');
 	assertSettingsAndGrants(context);
 	const models = exactAssistanceOnnxVisualArtifactsV1(context.grant.models,

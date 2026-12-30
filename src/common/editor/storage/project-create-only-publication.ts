@@ -58,7 +58,7 @@ async function deleteProjectWithExpectedSnapshot(
 	lifecycle: LinkedOriginalStoreService,
 	project: ProjectDocument,
 	remove: () => Promise<boolean> | undefined,
-): Promise<boolean> {
+) {
 	try {
 		return await lifecycle.deleteProject(project.id, async () => {
 			const deleted = await remove();

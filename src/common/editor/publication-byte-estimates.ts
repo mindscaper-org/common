@@ -139,7 +139,7 @@ export function checkedPublicationByteSum(...values: readonly unknown[]): number
 	return Number(total);
 }
 
-function waveformPeakPayloadBytes(frames: bigint, channels: bigint): bigint {
+function waveformPeakPayloadBytes(frames: bigint, channels: bigint) {
 	let bucketCount = 0n;
 	for (const blockSize of WAVEFORM_PEAK_BLOCK_SIZES) {
 		bucketCount += ceilDiv(frames, BigInt(blockSize));

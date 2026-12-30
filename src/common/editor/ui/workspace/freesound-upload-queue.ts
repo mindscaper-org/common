@@ -169,7 +169,7 @@ export function createFreesoundUploadQueue(runtime: FreesoundUploadQueueRuntime)
 		}
 	};
 
-	const pump = async (): Promise<void> => {
+	const pump = async () => {
 		if (active) return;
 		const owner = generation;
 		active = true;
@@ -415,7 +415,7 @@ function validatePreparedFile(file: File) {
 }
 
 /** Supply a portable transfer filename and the proxy's extension-derived MIME. */
-function normalizeDirectUploadFile(file: File): File {
+function normalizeDirectUploadFile(file: File) {
 	const extension = /\.([^.]+)$/u.exec(file.name)?.[1]?.toLocaleLowerCase('en-US') ?? '';
 	const type = FREESOUND_DIRECT_MIME_BY_EXTENSION[
 		extension as keyof typeof FREESOUND_DIRECT_MIME_BY_EXTENSION
@@ -432,7 +432,7 @@ function assertQueueCapacity(current: number, addition: number) {
 	if (current + addition > MAXIMUM_QUEUE_ITEMS) throw failure(new RangeError('The Freesound queue accepts up to 100 items.'), 'queueFull', { maximum: 100 });
 }
 
-function findRecord(records: readonly QueueRecord[], id: string): QueueRecord {
+function findRecord(records: readonly QueueRecord[], id: string) {
 	const record = records.find(({ item }) => item.id === id);
 	if (!record) throw failure(new Error('The Freesound upload no longer exists.'), 'invalidState', {});
 	return record;

@@ -15,7 +15,7 @@ type ComparisonTable = { start: number; end: number; rows: string[][] };
 type Counterpart = { column: number; name: string; filename: string };
 
 /** Preserve Markdown cell content, including escaped pipes and inline markup. */
-function cells(line: string): string[] {
+function cells(line: string) {
 	const source = line.trim();
 	if (!source.endsWith('|')) throw new Error('Comparison table rows must end with a column delimiter.');
 	const result: string[] = [];
@@ -31,7 +31,7 @@ function cells(line: string): string[] {
 	return result;
 }
 
-function comparisonTables(lines: string[]): ComparisonTable[] {
+function comparisonTables(lines: string[]) {
 	const tables: ComparisonTable[] = [];
 	for (let index = 0; index < lines.length; index++) {
 		if (!lines[index].trimStart().startsWith('|')) continue;
@@ -80,7 +80,7 @@ function frontmatter(title: string, description: string) {
 	return `---\ntitle: ${JSON.stringify(title)}\ndescription: ${JSON.stringify(description)}\nsidebar:\n  label: ${JSON.stringify(title)}\n---\n`;
 }
 
-function renderPairwiseBody(lines: string[], tables: ComparisonTable[], desktop: number, counterpart: number): string {
+function renderPairwiseBody(lines: string[], tables: ComparisonTable[], desktop: number, counterpart: number) {
 	const firstTable = tables[0].start;
 	let sectionStart = firstTable;
 	for (let index = 0; index < firstTable; index++) if (/^## /u.test(lines[index])) sectionStart = index;

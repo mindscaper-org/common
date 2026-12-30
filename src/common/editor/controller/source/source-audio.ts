@@ -222,7 +222,7 @@ export function createStoredChunkProvider(
 	let disposed = false;
 	let opening: Promise<StoredSourceReadSession | null> | null = null;
 	let disposal: Promise<void> | null = null;
-	const openSession = (): Promise<StoredSourceReadSession | null> => {
+	const openSession = () => {
 		if (opening) return opening;
 		try {
 			opening = Promise.resolve(store.openSourceReadSession?.(sourceId, {
@@ -354,7 +354,7 @@ function waitForStoredSourceSession(
 	});
 }
 
-function validAbortSignal(value: unknown): AbortSignal | undefined {
+function validAbortSignal(value: unknown) {
 	if (!value || typeof value !== 'object') return undefined;
 	const signal = value as Partial<AbortSignal>;
 	return typeof signal.aborted === 'boolean'

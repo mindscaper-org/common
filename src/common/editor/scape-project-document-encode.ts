@@ -131,7 +131,7 @@ function encodeValue(value: unknown, depth: number, budget: EncodeBudget, emit?:
 	return encodeObject(value, depth, budget, emit);
 }
 
-function encodeArray(value: unknown[], depth: number, budget: EncodeBudget, emit?: EmitJsonToken): unknown[] | null {
+function encodeArray(value: unknown[], depth: number, budget: EncodeBudget, emit?: EmitJsonToken) {
 	if (Object.getPrototypeOf(value) !== Array.prototype) {
 		throw new TypeError('Scape project arrays must use the ordinary Array prototype.');
 	}
@@ -167,7 +167,7 @@ function encodeObject(
 	depth: number,
 	budget: EncodeBudget,
 	emit?: EmitJsonToken,
-): Record<string, unknown> | null {
+) {
 	if (!budget.literalKeys && Object.hasOwn(value, BINARY_TAG)) {
 		throw new TypeError(`The reserved ${BINARY_TAG} tag collides with ordinary project data.`);
 	}
@@ -244,7 +244,7 @@ function enumerableData(value: unknown): PropertyDescriptor {
 	return { value, enumerable: true, configurable: true, writable: true };
 }
 
-function encodeUint8Array(value: Uint8Array, budget: EncodeBudget): Record<string, BinaryDescriptor> {
+function encodeUint8Array(value: Uint8Array, budget: EncodeBudget) {
 	const byteLength = intrinsicByteLength(TYPED_ARRAY_BYTE_LENGTH_GETTER, value);
 	admitBinary(byteLength, budget);
 	const bytes = new Uint8Array(byteLength);
@@ -252,7 +252,7 @@ function encodeUint8Array(value: Uint8Array, budget: EncodeBudget): Record<strin
 	return encodedBinaryTag(bytes, 'Uint8Array', budget.payloadCount);
 }
 
-function encodeArrayBuffer(value: ArrayBuffer, budget: EncodeBudget): Record<string, BinaryDescriptor> {
+function encodeArrayBuffer(value: ArrayBuffer, budget: EncodeBudget) {
 	const byteLength = intrinsicByteLength(ARRAY_BUFFER_BYTE_LENGTH_GETTER, value);
 	admitBinary(byteLength, budget);
 	const bytes = new Uint8Array(byteLength);

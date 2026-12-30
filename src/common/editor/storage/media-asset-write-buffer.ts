@@ -70,7 +70,7 @@ export class MediaAssetWriteBuffer {
 		this.#length = 0;
 	}
 
-	async #continueWithRemainder(bytes: Uint8Array, remainder: Uint8Array, signal?: AbortSignal): Promise<void> {
+	async #continueWithRemainder(bytes: Uint8Array, remainder: Uint8Array, signal?: AbortSignal) {
 		await this.flush(signal);
 		// Each admitted emission is at most one chunk, so its remainder fits.
 		bytes.set(remainder);

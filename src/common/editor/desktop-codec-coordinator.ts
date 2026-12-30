@@ -245,7 +245,7 @@ function validateSettings(value: unknown): Readonly<Record<string, number | stri
 	return Object.freeze(result);
 }
 
-function validateProviders(value: unknown): readonly DesktopCodecProvider[] {
+function validateProviders(value: unknown) {
 	if (!Array.isArray(value) || value.length < 1 || value.length > 3) {
 		throw new TypeError('One to three desktop codec providers are required.');
 	}
@@ -365,7 +365,7 @@ function validateTiming(value: DesktopCodecTimingReceipt): DesktopCodecTimingRec
 	});
 }
 
-function validateDigests(value: unknown, label: string): readonly string[] {
+function validateDigests(value: unknown, label: string) {
 	if (!Array.isArray(value) || value.length > 4_096) throw new TypeError(`Desktop codec ${label} digests are invalid.`);
 	return Object.freeze(value.map((entry) => digest(entry, label)));
 }

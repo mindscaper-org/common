@@ -17,7 +17,7 @@ export async function findRepeatedSoundInWorker(
 }
 
 /** A failed constructor has not received PCM, so it is safe to try opening the worker once more. */
-function startSearchWorker(signal: AbortSignal, retryAvailable = true): Worker {
+function startSearchWorker(signal: AbortSignal, retryAvailable = true) {
 	try {
 		return new Worker(new URL('./repeated-sound-worker-entry.ts', import.meta.url), { type: 'module', name: 'find-repeated-sound' });
 	} catch (error) {

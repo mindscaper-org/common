@@ -197,7 +197,7 @@ export function parseRiffAxmlChunk(input: Uint8Array | ArrayBuffer | ArrayBuffer
 	return parseAdmAxml(bytes.subarray(8, 8 + payloadBytes));
 }
 
-function registerElementId(tag: SaxesTagNS, name: string, declaredIds: Map<string, string>): string {
+function registerElementId(tag: SaxesTagNS, name: string, declaredIds: Map<string, string>) {
 	const specification = Object.hasOwn(ELEMENT_IDS, name) ? ELEMENT_IDS[name] : undefined;
 	if (!specification) return '';
 	const [attributeName, pattern] = specification;

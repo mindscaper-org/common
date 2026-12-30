@@ -227,7 +227,7 @@ function messageData(value: unknown): unknown {
 	return value && typeof value === 'object' && 'data' in value ? (value as { data: unknown }).data : value
 }
 
-function plainRecord(value: unknown, label: string): Record<string, unknown> {
+function plainRecord(value: unknown, label: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${label} must be a record.`)
 	return value as Record<string, unknown>
 }

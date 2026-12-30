@@ -230,7 +230,7 @@ function dormantRuntime(
 	let disposed = false;
 	let generation = 0;
 	let reason: string | null = 'native-media-disabled';
-	const deactivate = (): boolean => {
+	const deactivate = () => {
 		if (disposed) return false;
 		generation += 1;
 		const changed = active !== null || activation !== null;
@@ -239,7 +239,7 @@ function dormantRuntime(
 		reason = 'native-media-disabled';
 		return changed;
 	};
-	const activate = async (): Promise<boolean> => {
+	const activate = async () => {
 		if (disposed) return false;
 		if (options.enabled?.() !== true) {
 			deactivate();

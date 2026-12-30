@@ -38,8 +38,6 @@ import {
 	NATIVE_MEDIA_IMAGE_SEQUENCE_MAXIMUM_INVENTORY_BYTES,
 	NATIVE_MEDIA_IMAGE_SEQUENCE_MAXIMUM_PACK_BYTES,
 	validateNativeMediaImageSequenceInventoryBytesV25,
-	type NativeMediaImageSequenceInventoryReferenceV25,
-	type NativeMediaImageSequenceSourcePackReferenceV25,
 } from '../src/common/editor/native-media-image-sequence-v25.ts';
 import {
 	NATIVE_MEDIA_IMAGE_SEQUENCE_PACK_MAXIMUM_CHUNK_BYTES,
@@ -281,7 +279,7 @@ export class FramescaperNativeImageSequenceImportAuthority {
 		return Object.freeze({ operation: 'write-prepared', transactionId: transaction.id, asset: asset.kind, offset: request.offset, binding });
 	}
 
-	async #awaitWrite(owner: object, request: Extract<FramescaperNativeImageSequenceImportRequest, { operation: 'await-write' }>): Promise<unknown> {
+	async #awaitWrite(owner: object, request: Extract<FramescaperNativeImageSequenceImportRequest, { operation: 'await-write' }>) {
 		const transaction = this.#owned(owner, request.transactionId);
 		const key = transferKey(transaction.id, request.asset, request.offset, request.streamId);
 		const pending = this.#pendingTransfers.get(key);
@@ -482,13 +480,13 @@ export class FramescaperNativeImageSequenceImportAuthority {
 		return Object.freeze({ operation: 'discarded', transactionId: transaction.id, discarded: true });
 	}
 
-	#owned(owner: object, id: string): Transaction {
+	#owned(owner: object, id: string) {
 		const transaction = this.#transactions.get(id);
 		if (!transaction || transaction.owner !== owner) throw new Error('The image-sequence transaction has the wrong owner.');
 		return transaction;
 	}
 
-	async #assertEnabled(): Promise<void> {
+	async #assertEnabled() {
 		const snapshot = await this.#options.capabilities();
 		assertNativeMediaCapabilitySnapshotV1(snapshot);
 		const ref = NATIVE_MEDIA_CAPABILITY_IDS.imageSequenceImport;
@@ -498,7 +496,7 @@ export class FramescaperNativeImageSequenceImportAuthority {
 		}
 	}
 
-	async #assertProject(id: string, revision: number): Promise<void> {
+	async #assertProject(id: string, revision: number) {
 		const project = await this.#options.projectState(id);
 		if (!project?.open || !project.writable || project.schemaFamily !== 'framescaper'
 			|| project.schemaVersion !== 1
@@ -507,7 +505,7 @@ export class FramescaperNativeImageSequenceImportAuthority {
 		}
 	}
 
-	async #assertCurrentProject(id: string): Promise<void> {
+	async #assertCurrentProject(id: string) {
 		const project = await this.#options.projectState(id);
 		if (!project?.open || !project.writable || project.schemaFamily !== 'framescaper'
 			|| project.schemaVersion !== 1) {
@@ -515,23 +513,23 @@ export class FramescaperNativeImageSequenceImportAuthority {
 		}
 	}
 
-	async #prepareRoots(): Promise<void> {
+	async #prepareRoots() {
 		await mkdir(this.#transactionRoot(), { recursive: true, mode: 0o700 });
 		await mkdir(join(this.#options.root, 'objects'), { recursive: true, mode: 0o700 });
 	}
 
-	#transactionRoot(): string { return join(this.#options.root, 'transactions'); }
+	#transactionRoot() { return join(this.#options.root, 'transactions'); }
 
-	#assetPath(reference: Pick<Reference, 'kind' | 'sha256'>): string {
+	#assetPath(reference: Pick<Reference, 'kind' | 'sha256'>) {
 		return framescaperNativeImageSequenceAssetPath(this.#options.root, reference);
 	}
 
-	async #removeAsset(reference: Reference): Promise<boolean> {
+	async #removeAsset(reference: Reference) {
 		try { await unlink(this.#assetPath(reference)); return true; }
 		catch (error) { if (imageSequenceFsErrorHasCode(error, 'ENOENT')) return false; throw error; }
 	}
 
-	async #persist(transaction: Transaction): Promise<void> {
+	async #persist(transaction: Transaction) {
 		const body = {
 			version: MANIFEST_VERSION, schemaFamily: transaction.schemaFamily,
 			schemaVersion: transaction.schemaVersion, transactionId: transaction.id,
@@ -550,18 +548,18 @@ function assetState(kind: AssetKind, directory: string): AssetState {
 	return { kind, temporaryPath: join(directory, `${kind}.partial`), handle: null, digest: createHash('sha256'), length: 0, reference: null };
 }
 
-function assetFor(transaction: Transaction, kind: unknown): AssetState {
+function assetFor(transaction: Transaction, kind: unknown) {
 	if (kind === 'pack') return transaction.pack;
 	if (kind === 'inventory') return transaction.inventory;
 	throw new TypeError('The image-sequence asset kind is unsupported.');
 }
 
-function committedPack(transaction: Transaction): NativeMediaImageSequenceSourcePackReferenceV25 {
+function committedPack(transaction: Transaction) {
 	if (transaction.pack.reference?.kind !== 'image-sequence-source-pack') throw new Error('The source pack is not committed.');
 	return transaction.pack.reference;
 }
 
-function committedInventory(transaction: Transaction): NativeMediaImageSequenceInventoryReferenceV25 {
+function committedInventory(transaction: Transaction) {
 	if (transaction.inventory.reference?.kind !== 'image-sequence-inventory') throw new Error('The inventory is not committed.');
 	return transaction.inventory.reference;
 }

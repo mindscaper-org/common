@@ -112,7 +112,7 @@ async function inspectOriginalSampleRate<
 	File extends StandaloneAudioFile,
 	Context,
 	Decoded extends DecodedAudio,
->(options: StandaloneAudioImportDecodeOptions<File, Context, Decoded>): Promise<number | null> {
+>(options: StandaloneAudioImportDecodeOptions<File, Context, Decoded>) {
 	try {
 		return options.inspectEncodedSampleRate(await raceAbortableRead(() => options.file.arrayBuffer(), options.signal));
 	} catch {

@@ -549,7 +549,7 @@ function captureRequest(value: unknown): Readonly<VideoProxyRelationshipRequest>
 		...(!!raw.signal && { signal: raw.signal }),
 	});
 }
-function authorityState(value: unknown): AuthorityState {
+function authorityState(value: unknown) {
 	if (!value || typeof value !== 'object') {
 		throw new TypeError('An authenticated video proxy relationship authority is required.');
 	}
@@ -557,7 +557,7 @@ function authorityState(value: unknown): AuthorityState {
 	if (!state) throw new TypeError('An authenticated video proxy relationship authority is required.');
 	return state;
 }
-function relationshipState(value: unknown): RelationshipState {
+function relationshipState(value: unknown) {
 	if (!value || typeof value !== 'object') {
 		throw new TypeError('An authenticated video proxy relationship proof is required.');
 	}
@@ -565,7 +565,7 @@ function relationshipState(value: unknown): RelationshipState {
 	if (!state) throw new TypeError('An authenticated video proxy relationship proof is required.');
 	return state;
 }
-function adoptionState(value: unknown): AdoptionState {
+function adoptionState(value: unknown) {
 	if (!value || typeof value !== 'object') throw new TypeError('An authentic adoption lease is required.');
 	const state = ADOPTIONS.get(value);
 	if (!state) throw new TypeError('The adoption lease is foreign or already released.');

@@ -92,7 +92,7 @@ export function iirReleaseBoundFrames(coefficients: readonly NormalizedIirCoeffi
 	if (!Number.isFinite(radius) || radius >= 1) throw new RangeError('The filter poles must be stable to estimate their release.');
 	const logRadius = Math.log(radius);
 	const logTarget = Math.log(.0001);
-	const logReleaseBound = (frames: number): number => {
+	const logReleaseBound = (frames: number) => {
 		const lag = frames + 1;
 		if (lag < degree) return Infinity;
 		const logRatio = logRadius + Math.log1p((poles - 1) / (lag + 1));

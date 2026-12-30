@@ -271,7 +271,7 @@ export function createEditorTrackService(
 		return trackId;
 	}
 
-	function reorderTrack(trackId: string, requestedIndex: unknown): string | null {
+	function reorderTrack(trackId: string, requestedIndex: unknown) {
 		dependencies.lifetime.assertActive();
 		if (dependencies.editingBlocked()) return null;
 		const project = dependencies.getProject();
@@ -284,7 +284,7 @@ export function createEditorTrackService(
 		return track.id;
 	}
 
-	function moveTrack(trackId: string | null, direction: TrackMoveDirection): string | null {
+	function moveTrack(trackId: string | null, direction: TrackMoveDirection) {
 		dependencies.lifetime.assertActive();
 		if (!trackId) return null;
 		const project = dependencies.getProject();
@@ -324,9 +324,9 @@ export function createEditorTrackService(
 	}
 
 	function setTrackRate(
-		trackId: string | null = dependencies.getSelectedTrackId(),
+		trackId = dependencies.getSelectedTrackId(),
 		requestedSampleRate: unknown = dependencies.getProject().sampleRate,
-	): Promise<string | null> {
+	) {
 		dependencies.lifetime.assertActive();
 		if (!dependencies.resampleTrack) throw new TypeError('Track resampling is unavailable.');
 		return dependencies.resampleTrack(trackId, requestedSampleRate);
@@ -386,7 +386,7 @@ function timeSelectionRegion(
  * using the one the project already has, above the focused track or not, and
  * create a track only for a project that has none.
  */
-function labelTrackFrom(project: ControllerProject, focused: ControllerTrack | null): ControllerTrack | null {
+function labelTrackFrom(project: ControllerProject, focused: ControllerTrack | null) {
 	const members = sequenceTrackMembers(project, focused?.id);
 	const labelTracks = project.tracks.filter((track) => track.type === 'label' && !track.locked && (!members || members.has(track.id)));
 	const start = focused ? project.tracks.indexOf(focused) : 0;

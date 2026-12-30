@@ -226,7 +226,7 @@ async function requestOptions(request: Request, route: ProxyRoute, appOrigin: st
 	return { method: request.method, headers, ...(body !== undefined && { body, duplex: 'half' }), redirect: 'error', signal: request.signal };
 }
 
-async function providerFromResponse(response: Response, selected: string, backendOrigin: string): Promise<AudiocomExternalProvider | null> {
+async function providerFromResponse(response: Response, selected: string, backendOrigin: string) {
 	const payload: unknown = JSON.parse(new TextDecoder().decode(await boundedBody(response.body)));
 	if (!isRecord(payload) || !isRecord(payload.data) || !isRecord(payload.data.provider)) throw new TypeError('Invalid audio provider configuration');
 	const provider = payload.data.provider;
@@ -238,7 +238,7 @@ async function providerFromResponse(response: Response, selected: string, backen
 	return assertAudiocomExternalProvider(provider, backendOrigin);
 }
 
-async function sanitizePoll(upstream: Response, sessionStore: SessionStore): Promise<Response> {
+async function sanitizePoll(upstream: Response, sessionStore: SessionStore) {
 	const payload: unknown = JSON.parse(new TextDecoder().decode(await boundedBody(upstream.body)));
 	if (!isRecord(payload)) throw new TypeError('Invalid OAuth response');
 	const data = isRecord(payload.data) ? payload.data : payload;
@@ -254,7 +254,7 @@ async function sanitizePoll(upstream: Response, sessionStore: SessionStore): Pro
 	return new Response(body, { status: upstream.status, statusText: upstream.statusText, headers });
 }
 
-async function boundedBody(stream: ReadableStream<Uint8Array> | null): Promise<Uint8Array<ArrayBuffer>> {
+async function boundedBody(stream: ReadableStream<Uint8Array> | null) {
 	if (!stream) return new Uint8Array();
 	const reader = stream.getReader();
 	const chunks: Uint8Array[] = [];
@@ -275,7 +275,7 @@ async function boundedBody(stream: ReadableStream<Uint8Array> | null): Promise<U
 	return bytes;
 }
 
-function responseHeaders(source: Headers): Headers {
+function responseHeaders(source: Headers) {
 	const headers = new Headers({ 'X-Content-Type-Options': 'nosniff' });
 	for (const name of RESPONSE_HEADERS) {
 		const value = source.get(name);

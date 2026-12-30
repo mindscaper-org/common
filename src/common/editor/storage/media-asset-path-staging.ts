@@ -190,7 +190,7 @@ function sameClosedRecord(value: unknown, expected: Readonly<Record<string, unkn
 		&& keys.every(key => Object.hasOwn(current, key) && Object.is(current[key], expected[key]));
 }
 
-async function assertPathSourceAvailable(store: IDBObjectStore, sourceId: string, generation: string, now: number): Promise<void> {
+async function assertPathSourceAvailable(store: IDBObjectStore, sourceId: string, generation: string, now: number) {
 	await new Promise<void>((resolve, reject) => {
 		let count = 0;
 		const cursor = store.index(MEDIA_ASSET_STAGING_KIND_INDEX_NAME).openCursor('lease');
@@ -221,7 +221,7 @@ function createId(prefix: string) {
 	return `${prefix}-${random}`;
 }
 
-function pathAdmissionError(error: Error): Error {
+function pathAdmissionError(error: Error) {
 	pathAdmissionErrors.add(error);
 	return error;
 }

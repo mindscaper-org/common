@@ -129,7 +129,7 @@ export function registerDesktopNativeTierControls(
 	});
 }
 
-function desktopNativeTierControlRequest(value: unknown): DesktopNativeTierControlRequest {
+function desktopNativeTierControlRequest(value: unknown) {
 	if (!isRecord(value) || typeof value.action !== 'string') {
 		throw new TypeError('A valid native-tier control request is required.');
 	}

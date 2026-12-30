@@ -127,7 +127,7 @@ async function withContainer<T>(policy: 'legacy1' | 'current1' | 'output1', valu
 	throw new Error('Image container scope has no outcome.');
 }
 
-function readBytes(value: unknown, profiled: boolean): Uint8Array<ArrayBuffer> {
+function readBytes(value: unknown, profiled: boolean) {
 	if (!ArrayBuffer.isView(value) || Object.getPrototypeOf(value) !== Uint8Array.prototype
 		|| ['buffer', 'length', 'byteLength', 'byteOffset'].some(key => Object.hasOwn(value, key))) throw new TypeError('Image container input requires intrinsic bytes.');
 	const bytes = value as Uint8Array, buffer = bytes.buffer;
@@ -139,7 +139,7 @@ function readBytes(value: unknown, profiled: boolean): Uint8Array<ArrayBuffer> {
 	positive(view.length, IMAGE_EXIF_CONTAINER_MAXIMUM_BYTES_V1); return view;
 }
 async function pngInsertion(bytes: Uint8Array, width: number, height: number, current: () => void,
-	policy: 'legacy1' | 'current1' | 'output1', color: 'srgb' | 'display-p3', depth: unknown): Promise<number> {
+	policy: 'legacy1' | 'current1' | 'output1', color: 'srgb' | 'display-p3', depth: unknown) {
 	const view = dataViewOf(bytes), budget = new MetadataBudget();
 	if (!matchesBytes(bytes, 0, SIGNATURE)) refuse();
 	let offset = 8, insertion = 0, header = false, tagged = false, image = false, nextYield = SPAN;
@@ -170,7 +170,7 @@ async function pngInsertion(bytes: Uint8Array, width: number, height: number, cu
 	}
 	refuse();
 }
-async function jpegInsertion(bytes: Uint8Array, width: number, height: number, current: () => void): Promise<number> {
+async function jpegInsertion(bytes: Uint8Array, width: number, height: number, current: () => void) {
 	if (!matchesBytes(bytes, 0, [255, 216])) refuse();
 	const budget = new MetadataBudget(), seenIcc = new Set<number>();
 	let offset = 2, insertion = 2, frame = false, scan = false, entropy = false, jfif = false, iccCount = 0, nextYield = SPAN;
@@ -218,7 +218,7 @@ async function jpegInsertion(bytes: Uint8Array, width: number, height: number, c
 	}
 	refuse();
 }
-async function crcSpan(bytes: Uint8Array, current: () => void): Promise<number> {
+async function crcSpan(bytes: Uint8Array, current: () => void) {
 	let crc = 0;
 	for (let offset = 0; offset < bytes.length; offset += SPAN) {
 		current(); crc = metadataCrc32(bytes.subarray(offset, Math.min(offset + SPAN, bytes.length)), crc);

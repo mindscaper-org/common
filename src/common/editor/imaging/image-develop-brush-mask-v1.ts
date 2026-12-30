@@ -93,7 +93,7 @@ function collectReferences(graphs: readonly Readonly<VideoMaskMatteGraphV1>[]): 
 	}
 	return Object.freeze([...unique.values()].sort((left, right) => left.storageKey < right.storageKey ? -1 : left.storageKey > right.storageKey ? 1 : 0));
 }
-function reachableStorageKeys(graph: Readonly<VideoMaskMatteGraphV1>): Set<string> {
+function reachableStorageKeys(graph: Readonly<VideoMaskMatteGraphV1>) {
 	const nodes = new Map(graph.nodes.map(node => [node.id, node])), seen = new Set<string>(), keys = new Set<string>();
 	const visit = (id: string) => {
 		if (seen.has(id)) return; seen.add(id); const node = nodes.get(id)!;
@@ -103,7 +103,7 @@ function reachableStorageKeys(graph: Readonly<VideoMaskMatteGraphV1>): Set<strin
 	};
 	visit(graph.outputNodeId); return keys;
 }
-function resourceWorkingBytes(references: readonly Readonly<BrushMaskResourceReferenceV1>[], retained: ReadonlySet<string>): bigint {
+function resourceWorkingBytes(references: readonly Readonly<BrushMaskResourceReferenceV1>[], retained: ReadonlySet<string>) {
 	let alpha = 0n, largestBody = 0n;
 	for (const reference of references) {
 		if (retained.has(reference.storageKey)) alpha += BigInt(reference.width) * BigInt(reference.height);

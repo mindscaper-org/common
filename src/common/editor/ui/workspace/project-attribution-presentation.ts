@@ -117,7 +117,7 @@ function presentContribution(
 	});
 }
 
-function presentOriginMetadata(origin: SourceImportOriginV1): AttributionMetadataPresentation[] {
+function presentOriginMetadata(origin: SourceImportOriginV1) {
 	if (origin.kind === 'local-file') {
 		return [
 			metadataField('origin.kind', origin.kind),

@@ -104,7 +104,7 @@ export function createWebVcrCroppedVideoTrack(options: Readonly<{
 		},
 	});
 
-	async function pumpFrames(): Promise<void> {
+	async function pumpFrames() {
 		while (!controller.signal.aborted) {
 			const result = await reader.read();
 			if (result.done) break;

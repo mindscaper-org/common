@@ -217,7 +217,7 @@ export function inspectBxmlAdmPayload(bytes: Uint8Array): AdmAxmlDocument | null
 	return inspectAdmAxml(decoded.bytes);
 }
 
-function decodeUtf8(bytes: Uint8Array): string | null {
+function decodeUtf8(bytes: Uint8Array) {
 	try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
 	catch { return null; }
 }

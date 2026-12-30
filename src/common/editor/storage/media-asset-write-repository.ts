@@ -252,7 +252,7 @@ export class MediaAssetWriteRepository {
 			cleanupPromise ??= abortPreparedMediaAssetStaging(prepared);
 			return cleanupPromise;
 		};
-		const abortWith = async (primary: unknown): Promise<never> => {
+		const abortWith = async (primary: unknown) => {
 			state = 'aborted';
 			try {
 				await cleanup();
@@ -445,7 +445,7 @@ export class MediaAssetWriteRepository {
 				return abortPromise;
 			},
 		};
-		const abortForMaintenance = (): Promise<void> => {
+		const abortForMaintenance = () => {
 			if (maintenanceAbortPromise) return maintenanceAbortPromise;
 			if (state === 'committed' || state === 'indeterminate') return Promise.resolve();
 			if (publicationStarted && commitPromise) {

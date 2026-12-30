@@ -291,7 +291,7 @@ function reserveMetadataNodes(context: CanonicalizationContext, count: number): 
 	return false;
 }
 
-async function sha256Hex(bytes: Uint8Array): Promise<string> {
+async function sha256Hex(bytes: Uint8Array) {
 	const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new Uint8Array(bytes).buffer));
 	return Array.from(digest, (value) => value.toString(16).padStart(2, '0')).join('');
 }
@@ -339,7 +339,7 @@ function boundedOptionalAttachmentText(
 	value: unknown,
 	path: string,
 	context: CanonicalizationContext,
-): string | undefined {
+) {
 	const text = stringValue(value);
 	return text ? boundedAttachmentText(text, MAXIMUM_METADATA_STRING_LENGTH, path, context) : undefined;
 }

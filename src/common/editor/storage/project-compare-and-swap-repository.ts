@@ -256,7 +256,7 @@ function publishMemory(
 	return true;
 }
 
-function canonicalProject(value: ProjectDocument): ProjectDocument {
+function canonicalProject(value: ProjectDocument) {
 	if (!value || typeof value.id !== 'string' || !value.id) {
 		throw new Error('A project with a stable string id is required.');
 	}

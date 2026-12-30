@@ -90,7 +90,7 @@ export async function hasLeadingIsobmffVideoEdit(reader: VideoTimingDemuxReader,
 			offset = box.end;
 		}
 	}
-	async function findIn(range: Pick<Box, 'body' | 'end'>, type: string): Promise<Box | null> {
+	async function findIn(range: Pick<Box, 'body' | 'end'>, type: string) {
 		for await (const box of scan(range)) if (box.type === type) return box;
 		return null;
 	}
@@ -275,7 +275,7 @@ function resolvePresentation(
 	});
 }
 
-function readFragmentDefaults(bytes: Uint8Array, extensions: Box, trackId: number): bigint | null {
+function readFragmentDefaults(bytes: Uint8Array, extensions: Box, trackId: number) {
 	for (const { body, end } of children(bytes, extensions.body, extensions.end, 'trex')) {
 		if (end - body >= 24 && bytes[body] === 0 && Number(bigEndianUnsigned(bytes, body + 4, body + 8)) === trackId) {
 			return bigEndianUnsigned(bytes, body + 12, body + 16);
@@ -426,7 +426,7 @@ function toMediaTicks(
 	movieTicks: bigint,
 	mediaTimescale: number,
 	movieTimescale: number | null,
-): bigint | null {
+) {
 	if (movieTicks <= 0n) return 0n;
 	if (movieTimescale === null) return null;
 	const divisor = BigInt(movieTimescale);
@@ -434,7 +434,7 @@ function toMediaTicks(
 }
 
 /** The timescale in `mvhd` or `mdhd`, or the track ID in `tkhd`. */
-function readHeaderValueAfterDates(bytes: Uint8Array, header: Box | null): number | null {
+function readHeaderValueAfterDates(bytes: Uint8Array, header: Box | null) {
 	if (header === null || header.end - header.body < 4) return null;
 	const version = bytes[header.body];
 	if (version !== 0 && version !== 1) return null;
@@ -444,7 +444,7 @@ function readHeaderValueAfterDates(bytes: Uint8Array, header: Box | null): numbe
 	return value > 0 ? value : null;
 }
 
-function readTimeToSample(bytes: Uint8Array, box: Box | null): bigint[] | null {
+function readTimeToSample(bytes: Uint8Array, box: Box | null) {
 	if (box === null || box.end - box.body < 8) return null;
 	const entries = Number(bigEndianUnsigned(bytes, box.body + 4, box.body + 8));
 	if (!Number.isSafeInteger(entries) || box.body + 8 + entries * 8 > box.end) return null;
@@ -464,7 +464,7 @@ function readCompositionOffsets(
 	bytes: Uint8Array,
 	box: Box | null,
 	sampleCount: number,
-): bigint[] | null {
+) {
 	if (box === null) return [];
 	if (box.end - box.body < 8) return null;
 	const version = bytes[box.body];
@@ -504,7 +504,7 @@ function* children(bytes: Uint8Array, start: number, end: number, type?: string)
 	}
 }
 
-function find(bytes: Uint8Array, box: Box, path: readonly string[]): Box | null {
+function find(bytes: Uint8Array, box: Box, path: readonly string[]) {
 	let current: Box | null = box;
 	for (const type of path) {
 		if (current === null) return null;
@@ -513,7 +513,7 @@ function find(bytes: Uint8Array, box: Box, path: readonly string[]): Box | null 
 	return current;
 }
 
-function firstChild(bytes: Uint8Array, start: number, end: number, type: string): Box | null {
+function firstChild(bytes: Uint8Array, start: number, end: number, type: string) {
 	for (const child of children(bytes, start, end, type)) return child;
 	return null;
 }

@@ -71,7 +71,7 @@ function ungradedBytePalette(prepared: PreparedManagedSdrGradeStackV1): Float32A
 	return palette;
 }
 
-function ungradedBytePaletteKey(prepared: PreparedManagedSdrGradeStackV1): number | null {
+function ungradedBytePaletteKey(prepared: PreparedManagedSdrGradeStackV1) {
 	if (Object.getPrototypeOf(prepared) !== Object.prototype || !Object.isFrozen(prepared)) return null;
 	for (const key of ['decoding', 'transfer', 'limitedRange', 'grades']) {
 		const descriptor = Object.getOwnPropertyDescriptor(prepared, key);

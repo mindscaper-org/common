@@ -85,7 +85,7 @@ export function aafApplyClipGain(clip: TimelineInterchangeClip, curve: AafImport
 		if (bounded !== product) clamped = true; return bounded;
 	};
 	const sorted = [...positions].sort(compareNumbersAscending), output = new Map(sorted.map(frame => [frame, valueAt(frame)]));
-	const subdivide = (a: number, b: number): void => {
+	const subdivide = (a: number, b: number) => {
 		if (b - a <= 1) return;
 		const av = valueAt(a), bv = valueAt(b), middle = a + Math.floor((b - a) / 2);
 		if ([.25, .5, .75].every(t => { const frame = Math.round(a + (b - a) * t); return Math.abs(valueAt(frame) - (av + (bv - av) * (frame - a) / (b - a))) <= 1e-5; })) return;
@@ -118,7 +118,7 @@ function rational(bytes: Uint8Array | undefined) {
 	return view.getInt32(0, true) / denominator;
 }
 function seconds(value: Rational) { return value.num / value.den; }
-function evaluate(curve: AafImportCurve, time: number): number {
+function evaluate(curve: AafImportCurve, time: number) {
 	const first = curve.points[0];
 	if (time <= first.time) return first.value;
 	const last = curve.points.at(-1)!;

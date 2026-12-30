@@ -20,14 +20,14 @@ export type MotionLinkPacket = Readonly<{ protocol: 'motion-link-port'; version:
 export function motionLinkNonce(value: unknown): string {
 	if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) throw new TypeError('Motion link session must be a 256-bit nonce.'); return value;
 }
-function record(value: unknown, keys: readonly string[]): Record<string, unknown> {
+function record(value: unknown, keys: readonly string[]) {
 	if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).length !== keys.length || keys.some((key) => !Object.hasOwn(value, key))) throw new TypeError('Malformed Motion link packet.');
 	return value as Record<string, unknown>;
 }
 function integer(value: unknown, maximum = Number.MAX_SAFE_INTEGER, minimum = 0) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < minimum || value > maximum) throw new RangeError('Motion link packet number is outside its range.'); return value;
 }
-function chunk(value: unknown): ArrayBuffer {
+function chunk(value: unknown) {
 	if (!(value instanceof ArrayBuffer) || value.byteLength < 1 || value.byteLength > MOTION_LINK_WIRE_CHUNK_BYTES || Reflect.get(value, 'resizable') === true) throw new RangeError('Motion link packet chunk exceeds its fixed byte bound.'); return value;
 }
 function request(value: unknown): MotionLinkRequest {

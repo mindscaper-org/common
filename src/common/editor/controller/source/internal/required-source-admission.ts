@@ -31,7 +31,7 @@ export function requiredVideoSourceIdSet(project: SourceInventory, options: Sour
 	return requiredSourceIdSet(project, options.requiredVideoSourceIds ?? [], 'video');
 }
 
-function requiredSourceIdSet(project: SourceInventory, requested: readonly string[], kind: 'audio' | 'video'): Set<string> {
+function requiredSourceIdSet(project: SourceInventory, requested: readonly string[], kind: 'audio' | 'video') {
 	const ids = sourceIdSet(requested, `required ${kind} source`);
 	if (!ids.size) return ids;
 	type SourceIdentity = Readonly<{ id?: unknown; kind?: unknown }>;

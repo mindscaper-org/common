@@ -428,7 +428,7 @@ function formatExtent(copy: Readonly<Record<string, string>>, start: number, end
 	return formatLocalizedTemplate(copy.takeCompExtent, { start, end });
 }
 
-function projectIdOf(value: unknown): string | null {
+function projectIdOf(value: unknown) {
 	if (!isNonArrayObject(value)) return null;
 	const id = (value as Readonly<Record<string, unknown>>).id;
 	return stringOr(id, null);

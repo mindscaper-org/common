@@ -90,7 +90,7 @@ export function hasLiveNativePluginState(project: unknown): boolean {
 	});
 }
 
-function liveInstanceIds(project: unknown): readonly string[] {
+function liveInstanceIds(project: unknown) {
 	const states = (project as { readonly nativePluginStates?: unknown } | null)?.nativePluginStates;
 	if (!Array.isArray(states)) return Object.freeze([]);
 	const ids = states.filter((state) => {

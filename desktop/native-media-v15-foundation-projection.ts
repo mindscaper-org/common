@@ -86,7 +86,7 @@ export function projectNativeMediaV15FoundationForV14Verification(
 	});
 }
 
-function v14Foundation(plan: UnifiedExactRenderPlanV15): UnifiedExactRenderPlanV14 {
+function v14Foundation(plan: UnifiedExactRenderPlanV15) {
 	const candidate = structuredClone(plan) as Record<string, unknown>;
 	candidate.version = 14;
 	delete candidate.captionDelivery;

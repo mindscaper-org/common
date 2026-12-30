@@ -76,7 +76,7 @@ export function createClipSourcePreviewService(dependencies: ClipSourcePreviewDe
 		for (const listener of listeners) listener();
 	}
 
-	function subscribe(listener: () => void): () => void {
+	function subscribe(listener: () => void) {
 		listeners.add(listener);
 		return () => { listeners.delete(listener); };
 	}
@@ -86,7 +86,7 @@ export function createClipSourcePreviewService(dependencies: ClipSourcePreviewDe
 		if (disposed) throw new Error('The clip source preview is disposed.');
 	}
 
-	function focus(clipId: string): Readonly<ClipSourcePreviewSnapshot> {
+	function focus(clipId: string) {
 		assertActive();
 		const { range } = sourcePreviewTarget(dependencies.getProject(), clipId);
 		const token = dependencies.captureProject();
@@ -126,7 +126,7 @@ export function createClipSourcePreviewService(dependencies: ClipSourcePreviewDe
 		if (snapshot.focused) update({ focused: false });
 	}
 
-	async function playPause(clipId: string): Promise<void> {
+	async function playPause(clipId: string) {
 		focus(clipId);
 		if (snapshot.state === 'playing' || snapshot.state === 'loading') { pause(); return; }
 		const resources = dependencies.resources;
@@ -250,7 +250,7 @@ export function createClipSourcePreviewService(dependencies: ClipSourcePreviewDe
 		focusTask = null;
 	}
 
-	function dispose(): Promise<void> {
+	function dispose() {
 		if (disposal) return disposal;
 		stop();
 		disposed = true;

@@ -86,7 +86,7 @@ export function createProjectFileSaving<Project extends FileSavingProject>(d: De
 		await remember(project.id);
 		if (previous?.originalFile && previous.originalFile.id !== target.originalFile?.id) await d.release?.(previous.originalFile);
 	}
-	async function saved(project: Project, target: ProjectFileTarget, baseline = fingerprint(project), saveAs?: { confirmAssociation?: ConfirmProjectFileAssociation }): Promise<boolean> {
+	async function saved(project: Project, target: ProjectFileTarget, baseline = fingerprint(project), saveAs?: { confirmAssociation?: ConfirmProjectFileAssociation }) {
 		const previous = entries.get(project.id);
 		const replacingMissingBrowserTarget = Boolean(saveAs && previous?.missingBrowserTarget);
 		const entry: Entry = { ...previous, ...target, baseline, confirmAssociation: saveAs?.confirmAssociation ?? previous?.confirmAssociation,
@@ -102,7 +102,7 @@ export function createProjectFileSaving<Project extends FileSavingProject>(d: De
 		if (previous?.originalFile && previous.originalFile.id !== entry.originalFile?.id) await d.release?.(previous.originalFile);
 		return remembered;
 	}
-	async function remember(id: string, retry = false): Promise<boolean> {
+	async function remember(id: string, retry = false) {
 		const entry = entries.get(id);
 		if (!entry?.baseline) return false;
 		const baseline = await entry.baseline;
@@ -118,12 +118,12 @@ export function createProjectFileSaving<Project extends FileSavingProject>(d: De
 		delete entry.confirmAssociation;
 		return true;
 	}
-	async function hasChanges(project: Project): Promise<boolean> {
+	async function hasChanges(project: Project) {
 		await load(project);
 		const baseline = entries.get(project.id)?.baseline;
 		return !baseline || await baseline !== await fingerprint(project);
 	}
-	async function hasCurrentScapeFile(): Promise<boolean> {
+	async function hasCurrentScapeFile() {
 		const project = d.getProject();
 		if (!project || !d.desktop) return false;
 		await load(project);
@@ -131,11 +131,11 @@ export function createProjectFileSaving<Project extends FileSavingProject>(d: De
 		return Boolean(entry?.originalFile && entry.baseline && !entry.confirmAssociation && await entry.baseline === await fingerprint(project)
 			&& entries.get(project.id) === entry && d.getProject() === project);
 	}
-	function enqueue<T>(operation: () => Promise<T>): Promise<T> {
+	function enqueue<T>(operation: () => Promise<T>) {
 		const result = tail.catch(() => undefined).then(operation);
 		tail = result; return result;
 	}
-	async function save(): Promise<boolean> {
+	async function save() {
 		const project = d.getProject();
 		if (!project || disposed) return false;
 		return enqueue(async () => {
@@ -145,7 +145,7 @@ export function createProjectFileSaving<Project extends FileSavingProject>(d: De
 			return latest ? write(latest, true) : false;
 		});
 	}
-	async function write(project: Project, explicit: boolean): Promise<boolean> {
+	async function write(project: Project, explicit: boolean) {
 		await load(project);
 		const entry = entries.get(project.id);
 		if (!entry) return false;
@@ -198,7 +198,7 @@ export function createProjectFileSaving<Project extends FileSavingProject>(d: De
 			throw error;
 		} finally { if (lease) await releaseProjectFileWriteLease(lease); }
 	}
-	function observe(): void {
+	function observe() {
 		if (disposed || closing) return;
 		const openIds = new Set(d.getOpenProjectIds());
 		for (const [id, entry] of entries) {
@@ -234,7 +234,7 @@ export function createProjectFileSaving<Project extends FileSavingProject>(d: De
 			}).catch(d.handleError);
 		}, 750));
 	}
-	async function prepareClose(projectId?: string): Promise<boolean> {
+	async function prepareClose(projectId?: string) {
 		if (closing) return false;
 		closing = true;
 		const paused: string[] = [];
@@ -334,7 +334,7 @@ function authoredTiming(project: FileSavingProject) {
 		|| (value.tempo?.timeSignature?.denominator ?? 4) !== 4
 		|| (value.tempoMap?.events?.length ?? 0) > 1 || (value.signatureMap?.events?.length ?? 0) > 1;
 }
-async function fingerprint(project: FileSavingProject): Promise<string> {
+async function fingerprint(project: FileSavingProject) {
 	const content = Object.fromEntries(Object.entries(project).filter(([key]) => !['revision', 'updatedAt', 'createdAt', 'selection', 'playheadFrame'].includes(key)));
 	const bytes = new TextEncoder().encode(JSON.stringify(content, (_key, value: unknown) => isNonArrayObject(value)
 		? Object.fromEntries(Object.entries(value).sort(([left], [right]) => compareCodeUnits(left, right))) : value));

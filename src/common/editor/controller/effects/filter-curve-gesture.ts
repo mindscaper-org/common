@@ -13,7 +13,7 @@ export function createFilterCurveGesture() {
 	let source: readonly FilterCurvePoint[] = [];
 	let selected = 0;
 	let viewport: FilterCurveViewport;
-	const move = (at: FilterCurvePosition): readonly FilterCurvePoint[] | null => {
+	const move = (at: FilterCurvePosition) => {
 		if (!snapshot) return null;
 		if (at.x < 0 || at.x > 1 || at.y < 0 || at.y > 1) {
 			working = source.filter((_, index) => index !== selected);

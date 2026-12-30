@@ -353,7 +353,7 @@ function ticks(time: Rational, rate: Rational, policy: 'point' | 'enclosingEnd' 
 
 function exactTime(time: Rational): ExactSourceTime { return { numerator: BigInt(time.num), denominator: BigInt(time.den) }; }
 
-function rebaseEdlCameraOrigin(clip: TimelineInterchangeClip, source: Readonly<Record<string, unknown>>): TimelineInterchangeClip {
+function rebaseEdlCameraOrigin(clip: TimelineInterchangeClip, source: Readonly<Record<string, unknown>>) {
 	const characteristics = source.characteristics as Readonly<Record<string, unknown>> | undefined;
 	const origin = characteristics?.startTimecode as Readonly<Record<string, unknown>> | undefined;
 	if (!origin) return clip;

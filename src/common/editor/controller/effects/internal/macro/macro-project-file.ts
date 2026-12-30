@@ -25,7 +25,7 @@ export function createMacroProjectFileService(runtime: ProjectFilesRuntime) {
 			if (!files) throw new RangeError('File selection is unavailable for this macro.');
 			const originalProject = runtime.getProject()?.id;
 			const expectedName = step.file.split(/[/\\]/u).at(-1)!;
-			const consume = async (input: readonly File[]): Promise<void> => {
+			const consume = async (input: readonly File[]) => {
 				signal.throwIfAborted();
 				if (runtime.getProject()?.id !== originalProject) throw new DOMException('The project changed during file selection.', 'AbortError');
 				const file = input[0];

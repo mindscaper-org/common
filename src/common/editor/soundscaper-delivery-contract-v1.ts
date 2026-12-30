@@ -366,7 +366,7 @@ function reportCounts(
 	return Object.freeze(observed);
 }
 
-function jsonRecord(value: unknown, label: string): Readonly<Record<string, unknown>> {
+function jsonRecord(value: unknown, label: string) {
 	plainRecord(value, label);
 	const snapshot = frozenCanonicalValue(value, label);
 	if (!isNonArrayObject(snapshot)) {
@@ -405,7 +405,7 @@ function boundedPlanPayload(value: unknown): string {
 	return value;
 }
 
-function boundedSnapshot<Value>(type: string, value: Value): Value {
+function boundedSnapshot<Value>(type: string, value: Value) {
 	try {
 		assertBoundedJsonStructureV1(value);
 		return createBoundedPortMessage(type, value, {
@@ -435,7 +435,7 @@ function closedRecord<const Field extends string>(
 	value: unknown,
 	fields: readonly Field[],
 	label: string,
-): Readonly<Record<Field, unknown>> {
+) {
 	const row = plainRecord(value, label);
 	const keys = Reflect.ownKeys(row);
 	if (keys.length !== fields.length || keys.some(
@@ -450,7 +450,7 @@ function closedRecord<const Field extends string>(
 	return row as Readonly<Record<Field, unknown>>;
 }
 
-function plainRecord(value: unknown, label: string): Record<string, unknown> {
+function plainRecord(value: unknown, label: string) {
 	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw violation('malformed', `${label} must be a plain record.`);
@@ -458,7 +458,7 @@ function plainRecord(value: unknown, label: string): Record<string, unknown> {
 	return value as Record<string, unknown>;
 }
 
-function member<const Value extends string>(value: unknown, values: readonly Value[], label: string): Value {
+function member<const Value extends string>(value: unknown, values: readonly Value[], label: string) {
 	if (typeof value !== 'string' || !(values as readonly string[]).includes(value)) {
 		throw violation('malformed', `${label} is invalid.`);
 	}

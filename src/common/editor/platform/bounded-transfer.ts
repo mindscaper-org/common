@@ -205,7 +205,7 @@ function assertJsonCompatible(value: unknown, ancestors = new Set<object>()): as
 	ancestors.delete(value);
 }
 
-function freezeJsonValue<Value extends JsonValue>(value: Value): Value {
+function freezeJsonValue<Value extends JsonValue>(value: Value) {
 	if (!isObjectValue(value)) return value;
 	const nestedValues = Array.isArray(value)
 		? value

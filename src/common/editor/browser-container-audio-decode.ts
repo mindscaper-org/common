@@ -184,7 +184,7 @@ export async function decodeBrowserContainerAudio(
 	}
 }
 
-function validateSample(sample: BrowserContainerAudioSample, sampleRate: number, channelCount: number): void {
+function validateSample(sample: BrowserContainerAudioSample, sampleRate: number, channelCount: number) {
 	if (!Number.isSafeInteger(sample.sampleRate) || sample.sampleRate < 1
 		|| sample.sampleRate > VIDEO_SOURCE_MAXIMUM_AUDIO_SAMPLE_RATE) {
 		throw new RangeError('The decoded container audio sample rate is unsupported.');

@@ -49,7 +49,7 @@ function captureEdit(value: unknown, signal?: AbortSignal): Prepared {
 	checkRepairSignalV1(signal); return Object.freeze({ next, original, method: method as PhotoLibraryDevelopOriginalPortCurrentV1['withDerivedFrame'],
 		photoId: binding.photoId, revision: binding.revision, profile });
 }
-async function execute(prepared: Prepared, signal?: AbortSignal): Promise<Readonly<ImageDevelopStateThroughV4>> {
+async function execute(prepared: Prepared, signal?: AbortSignal) {
 	const check = () => { checkRepairSignalV1(signal); };
 	if (!('method' in prepared)) { check(); return prepared.next; }
 	let proved = false;
@@ -80,7 +80,7 @@ export class PhotoLibraryRawDevelopmentAuthoringCurrentV1 {
 	readonly #binding: Binding;
 	#view: Readonly<PhotoLibraryRawDevelopmentAuthoringSnapshotCurrentV1>;
 	#listener: ((view: Readonly<PhotoLibraryRawDevelopmentAuthoringSnapshotCurrentV1>) => void) | null = null;
-	#pending: Promise<void> = Promise.resolve();
+	#pending = Promise.resolve();
 	#stop: AbortController | null = null;
 	#opened = false;
 	#sequence = 0;

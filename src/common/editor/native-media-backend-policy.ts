@@ -219,14 +219,14 @@ function plan(
 	});
 }
 
-function assertPlatform(value: unknown): NativeMediaPlatform {
+function assertPlatform(value: unknown) {
 	if (typeof value !== 'string' || !(NATIVE_MEDIA_PLATFORMS as readonly string[]).includes(value)) {
 		throw new NativeMediaBackendPolicyError('A native media backend plan must name a qualifying platform.');
 	}
 	return value as NativeMediaPlatform;
 }
 
-function assertOperation(value: unknown): NativeMediaOperation {
+function assertOperation(value: unknown) {
 	if (typeof value !== 'string' || !(NATIVE_MEDIA_OPERATIONS as readonly string[]).includes(value)) {
 		throw new NativeMediaBackendPolicyError('A native media backend plan must name a supported operation.');
 	}

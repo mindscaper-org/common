@@ -19,7 +19,7 @@ export function createCoalescingSettingPersistence<Value extends object>(
 		if (!writing) writing = drain();
 	}
 
-	async function drain(): Promise<void> {
+	async function drain() {
 		let retried: Value | null = null;
 		try {
 			while (pending) {

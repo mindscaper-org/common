@@ -91,7 +91,7 @@ export class MediaAssetChunkRecords {
 		await this.#persist(database, normalized);
 	}
 
-	async #persist(database: IDBDatabase, normalized: MediaAssetChunkData, lease?: MediaAssetStagingLease): Promise<void> {
+	async #persist(database: IDBDatabase, normalized: MediaAssetChunkData, lease?: MediaAssetStagingLease) {
 		const persisted = await encodePersistedChunk(normalized);
 		const storeNames = lease
 			? [MEDIA_ASSET_CHUNK_STORE_NAME, MEDIA_ASSET_STAGING_STORE_NAME]
@@ -200,7 +200,7 @@ export class MediaAssetChunkRecords {
 async function readStoredChunkPage(
 	store: IDBObjectStore, token: string, firstIndex: number, count: number,
 	signal?: AbortSignal, readAhead?: ExpectedChunkInventory['readAhead'],
-): Promise<MediaAssetChunkRead[]> {
+) {
 	const page: MediaAssetChunkRead[] = [];
 	const end = Math.min(count, firstIndex + (readAhead ? 2 : 1));
 	for (let index = firstIndex; index < end; index += 1) {
@@ -221,7 +221,7 @@ async function readStoredChunkPage(
 /** Remove one owned generation or its unacknowledged tail atomically. */
 async function deleteStoredOwnedMediaChunks(
 	database: IDBDatabase, token: string, sourceId: string, firstIndex = 0,
-): Promise<boolean> {
+) {
 	try {
 		await transact(database, MEDIA_ASSET_CHUNK_STORE_NAME, 'readwrite', stores =>
 			deleteOwnedChunks(stores[MEDIA_ASSET_CHUNK_STORE_NAME].index(MEDIA_ASSET_CHUNK_TOKEN_INDEX_NAME), token, sourceId, firstIndex));
@@ -269,7 +269,7 @@ export function mediaAssetChunkBlob(payload: Blob | ArrayBuffer): Blob {
 	return payload instanceof ArrayBuffer ? new Blob([payload]) : payload;
 }
 
-function materializeChunk(record: MediaAssetChunkData): MediaAssetChunkRecord {
+function materializeChunk(record: MediaAssetChunkData) {
 	if (!(record.payload instanceof ArrayBuffer)) return record as MediaAssetChunkRecord;
 	return { ...record, payload: mediaAssetChunkBlob(record.payload) };
 }
@@ -318,7 +318,7 @@ function hasValidChunkMetadata(record: Partial<MediaAssetChunkMetadata>, actualB
 		&& Number.isFinite(record.createdAt);
 }
 
-async function encodePersistedChunk(record: MediaAssetChunkData): Promise<Record<string, unknown>> {
+async function encodePersistedChunk(record: MediaAssetChunkData) {
 	const payloadBytes = record.payload instanceof ArrayBuffer ? record.payload : await record.payload.arrayBuffer();
 	if (!(payloadBytes instanceof ArrayBuffer) || payloadBytes.byteLength !== record.byteLength) {
 		throw new Error('Media asset chunk bytes changed before durable storage.');
@@ -337,7 +337,7 @@ function mediaAssetChunkMetadata(value: unknown): MediaAssetChunkMetadata | null
 	return hasPersistedChunkEncoding(value) ? encodedMediaAssetChunk(value) : blobMediaAssetChunkRecord(value);
 }
 
-function encodedMediaAssetChunk(value: object): EncodedMediaAssetChunk | null {
+function encodedMediaAssetChunk(value: object) {
 	if (Object.hasOwn(value, 'payload')) return null;
 	const record = value as Partial<MediaAssetChunkRecord> & { readonly payloadEncoding?: unknown; readonly payloadBytes?: unknown };
 	if (record.payloadEncoding !== MEDIA_ASSET_CHUNK_PAYLOAD_ENCODING || !(record.payloadBytes instanceof ArrayBuffer)) return null;

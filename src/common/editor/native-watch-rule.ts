@@ -174,7 +174,7 @@ function resolveDepth(value: number | undefined, recursive: boolean) {
 	return depth;
 }
 
-function extensions(value: unknown): readonly string[] {
+function extensions(value: unknown) {
 	if (!Array.isArray(value) || value.length === 0) {
 		throw new NativeWatchRuleError('A watch rule must name at least one extension to watch.');
 	}

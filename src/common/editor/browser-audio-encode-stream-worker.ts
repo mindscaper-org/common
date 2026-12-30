@@ -20,7 +20,7 @@ scope.addEventListener('message', ({ data }) => {
 	void execute(data);
 });
 
-async function execute(message: AudioEncodeStreamRequest): Promise<void> {
+async function execute(message: AudioEncodeStreamRequest) {
 	const id = message?.id;
 	active = true;
 	try {

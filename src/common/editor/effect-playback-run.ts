@@ -33,7 +33,7 @@ export class EffectPlaybackRun {
 		}
 	}
 
-	private processSpan(inputs: EffectInputs, output: EffectOutput, frames: number, run: number): void {
+	private processSpan(inputs: EffectInputs, output: EffectOutput, frames: number, run: number) {
 		if (run !== this.current) {
 			if (run) this.reset();
 			this.current = run;

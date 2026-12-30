@@ -33,7 +33,7 @@ export async function createRawPcmSpoolReadSession(values: GenerationValues, chu
 	const record = normalizeRawPcmSpoolRecord(recordValue);
 	if (record.state !== 'sealed' || record.appendProtocol !== undefined) throw new Error('A prepared raw PCM read requires a sealed capture.');
 	let generation: string | null = null;
-	const assertCurrent = async (): Promise<void> => {
+	const assertCurrent = async () => {
 		if (!values.captureGeneration || !values.getGeneration) { await assertFallbackCurrent(record); return; }
 		if (generation !== null && await values.getGeneration(registryKey) === generation) return;
 		const captured = await values.captureGeneration(registryKey);

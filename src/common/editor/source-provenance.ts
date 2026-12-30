@@ -458,7 +458,7 @@ function closedRecord(value: unknown, name: string, keys: readonly string[]): Da
 	return input;
 }
 
-function dataRecord(value: unknown, name: string): DataRecord {
+function dataRecord(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
@@ -530,7 +530,7 @@ function enumeration<Value extends string>(
 	value: unknown,
 	values: ReadonlySet<Value>,
 	name: string,
-): Value {
+) {
 	if (typeof value !== 'string' || !values.has(value as Value)) {
 		throw new RangeError(`${name} has an unsupported value.`);
 	}

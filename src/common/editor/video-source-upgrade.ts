@@ -180,7 +180,7 @@ function conformClips(
 	oldRate: RationalRate,
 	newRate: RationalRate,
 	newFrameCount: number,
-): VideoSourceUpgradeClipRange[] {
+) {
 	const conformed: VideoSourceUpgradeClipRange[] = [];
 	const seen = new Set<string>();
 	for (const value of clips) {
@@ -259,7 +259,7 @@ function upgradeCharacteristics(
 	probed: VideoSourceCharacteristics,
 	source: DataRecord,
 	rate: RationalRate,
-): VideoSourceCharacteristics {
+) {
 	const streams = probed.audioStreams;
 	const extractedAudioStreamIndex = source.hasAudio === true && streams?.length === 1
 		? streams[0].index

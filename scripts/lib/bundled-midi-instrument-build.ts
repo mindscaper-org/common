@@ -68,7 +68,7 @@ export function stageBundledMidiInstrument(engine: EngineBuild, installRoot: str
 		join(installRoot, 'runtime', BUNDLED_SURGE_DATA_PATH), engine.target);
 }
 
-function stageSurgeFactoryData(source: string, destination: string, target: string): void {
+function stageSurgeFactoryData(source: string, destination: string, target: string) {
 	// NSIS trims the leading space during installation. Stage the resulting name before hashing the payload.
 	const keys = join('patches_3rdparty', 'A.Liv', 'Keys');
 	const original = join(source, keys, ' Grant Me....fxp');

@@ -243,7 +243,7 @@ async function transformInputs(
 	options: AssistanceWorkflowOwnedVideoHighlightStageRuntimeOptionsV1,
 	framePlans: AssistanceHeldFramePlanStoreV1<AssistanceOwnedFramePackPlanV1>,
 	signal: AbortSignal,
-): Promise<Readonly<Record<string, unknown>>> {
+) {
 	const values = Object.fromEntries(Object.entries(resolved).map(([slotId, item]) =>
 		[slotId, item?.value ?? null])) as Record<string, unknown>;
 	if (stageId === 'sample-shot-frames') {
@@ -433,7 +433,7 @@ function fenceHighlightPublication(
 	});
 }
 
-function framePlan(result: AssistanceOwnedVideoHighlightTransformResultV1): AssistanceOwnedFramePackPlanV1 {
+function framePlan(result: AssistanceOwnedVideoHighlightTransformResultV1) {
 	if (result.transformId !== 'sample-shot-frames') {
 		throw new TypeError('The sampled-frame result changed its transform identity.');
 	}
@@ -502,7 +502,7 @@ function assertInputMedia(token: AssistanceWorkflowCustodyClaimV1, spec: InputSp
 
 function validateOptions(
 	value: AssistanceWorkflowOwnedVideoHighlightStageRuntimeOptionsV1,
-): AssistanceWorkflowOwnedVideoHighlightStageRuntimeOptionsV1 {
+) {
 	if (!value?.custody || typeof value.custody.workflowCustodyClaim !== 'function'
 		|| typeof value.custody.resolveInput !== 'function' || typeof value.custody.openOutput !== 'function'
 		|| typeof value.custody.authenticateOutput !== 'function') {
@@ -565,7 +565,7 @@ async function disposeResolvedInputs(
 	for (const input of Object.values(resolved).reverse()) await input?.dispose?.();
 }
 
-function requiredResolved(value: ResolvedInput | null | undefined, slotId: string): ResolvedInput {
+function requiredResolved(value: ResolvedInput | null | undefined, slotId: string) {
 	if (!value) throw new TypeError(`The owned stage omitted resolved ${slotId} custody.`);
 	return value;
 }

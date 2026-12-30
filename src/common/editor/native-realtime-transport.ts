@@ -155,7 +155,7 @@ export function createNativeRealtimePacketPool(options: NativeRealtimePacketPool
 
 export type NativeRealtimePacketPool = ReturnType<typeof createNativeRealtimePacketPool>;
 
-function createLease(slot: PoolSlot, channelCount: number, capacityFrames: number): MutableLease {
+function createLease(slot: PoolSlot, channelCount: number, capacityFrames: number) {
 	const lease: MutableLease = {
 		packetId: slot.packetId, channelCount, capacityFrames, detached: false,
 		channels() {
@@ -166,7 +166,7 @@ function createLease(slot: PoolSlot, channelCount: number, capacityFrames: numbe
 	return lease;
 }
 
-function slotForLease(state: PoolState, lease: NativeRealtimePacketLease, expected: PoolSlot['state']): PoolSlot {
+function slotForLease(state: PoolState, lease: NativeRealtimePacketLease, expected: PoolSlot['state']) {
 	const slot = state.slots[lease.packetId];
 	if (!slot || slot.lease !== lease || slot.state !== expected) throw fail('POOL_LEDGER', `Packet ${lease.packetId} is not ${expected} in this pool.`);
 	return slot;

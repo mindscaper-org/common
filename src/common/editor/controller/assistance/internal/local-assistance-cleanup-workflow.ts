@@ -34,7 +34,7 @@ export function createLocalAssistanceTranscriptCleanupWorkflow(
 
 	async function prepareTranscriptCleanup(
 		value: unknown,
-	): Promise<LocalAssistanceTranscriptCleanupSnapshot> {
+	) {
 		if (active?.snapshot().phase === 'review') await active.cancel();
 		active = null;
 		const request = preparationRequest(value);
@@ -89,7 +89,7 @@ function preparationRequest(value: unknown): LocalAssistanceTranscriptCleanupReq
 
 function activeSession(
 	value: LocalAssistanceTranscriptCleanupSession | null,
-): LocalAssistanceTranscriptCleanupSession {
+) {
 	if (!value || value.snapshot().phase !== 'review') {
 		throw new Error('No transcript cleanup proposal session is awaiting a decision.');
 	}

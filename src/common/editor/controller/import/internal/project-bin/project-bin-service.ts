@@ -193,7 +193,7 @@ export function createProjectBinService(
 		if (!missing.size) return placeReadyProjectBinClip(project, binClip, itemClips, requestedTrack, timelineStartFrame);
 		const recover = dependencies.recoverOfflineSources;
 		if (!recover) throw createLocalizedError(Error, dependencies.copy, 'localSourcesMissing');
-		const recoverAndPlace = async (): Promise<string> => {
+		const recoverAndPlace = async () => {
 			const token = dependencies.captureProject();
 			const task = dependencies.lifetime.startTask(dependencies.createId('project-bin-placement'), { scope: EDITOR_PROJECT_TASK_SCOPE });
 			try {
@@ -302,7 +302,7 @@ export function createProjectBinService(
 			? Promise.resolve(publication).then(() => selectedPlacement.clipId) : selectedPlacement.clipId;
 	}
 
-	function renameProjectBinClip(clipId: string, requestedName: unknown): string | null {
+	function renameProjectBinClip(clipId: string, requestedName: unknown) {
 		dependencies.lifetime.assertActive();
 		if (dependencies.editingBlocked()) return null;
 		if (!findProjectBinClip(dependencies.getProject(), clipId)) {
@@ -314,7 +314,7 @@ export function createProjectBinService(
 		return title;
 	}
 
-	function removeProjectBinClip(clipId: string): string | null {
+	function removeProjectBinClip(clipId: string) {
 		dependencies.lifetime.assertActive();
 		if (dependencies.editingBlocked()) return null;
 		if (!findProjectBinClip(dependencies.getProject(), clipId)) {
@@ -324,7 +324,7 @@ export function createProjectBinService(
 		return clipId;
 	}
 
-	function setProjectBinClipColor(clipId: string, color: string): string | null {
+	function setProjectBinClipColor(clipId: string, color: string) {
 		dependencies.lifetime.assertActive();
 		if (dependencies.editingBlocked()) return null;
 		if (!findProjectBinClip(dependencies.getProject(), clipId)) {
@@ -335,7 +335,7 @@ export function createProjectBinService(
 		return color;
 	}
 
-	function projectBinSourceIds(clipId: string, project = dependencies.getProject()): Set<string> {
+	function projectBinSourceIds(clipId: string, project = dependencies.getProject()) {
 		const clip = findProjectBinClip(project, clipId);
 		if (!clip) throw createLocalizedError(Error, dependencies.copy, 'audioClipNotFound');
 		const itemClips = hasProjectBinMediaAuthority(project)
@@ -344,7 +344,7 @@ export function createProjectBinService(
 		return new Set(itemClips.map((candidate) => candidate.sourceId));
 	}
 
-	function projectBinInstanceIds(clipId: string, project = dependencies.getProject()): string[] {
+	function projectBinInstanceIds(clipId: string, project = dependencies.getProject()) {
 		const sourceIds = projectBinSourceIds(clipId, project);
 		return project.clips.filter((clip) => sourceIds.has(clip.sourceId)).map((clip) => clip.id);
 	}
@@ -358,7 +358,7 @@ export function createProjectBinService(
 		return count;
 	}
 
-	function selectProjectBinInstances(clipId: string): readonly string[] {
+	function selectProjectBinInstances(clipId: string) {
 		dependencies.lifetime.assertActive();
 		const project = dependencies.getProject();
 		const clipIds = collectRelatedClipIds(project, projectBinInstanceIds(clipId, project));
@@ -385,7 +385,7 @@ export function createProjectBinService(
 		return Object.freeze(clipIds);
 	}
 
-	function removeProjectBinSource(clipId: string): readonly string[] | null {
+	function removeProjectBinSource(clipId: string) {
 		dependencies.lifetime.assertActive();
 		if (dependencies.editingBlocked()) return null;
 		const project = dependencies.getProject();
@@ -394,7 +394,7 @@ export function createProjectBinService(
 		return Object.freeze(instanceIds);
 	}
 
-	async function dispose(): Promise<void> {
+	async function dispose() {
 		const failures: unknown[] = [];
 		try {
 			await audioRelink.dispose();

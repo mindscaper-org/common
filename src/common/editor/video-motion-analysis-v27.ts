@@ -142,7 +142,7 @@ function analyzePair(
 	current: GrayVideoFrameV1,
 	tracking: VideoTrackingProcessorV1,
 	trackPair: ReturnType<typeof createAdjacentLucasKanadeTrackerV1>,
-): VideoSimilarityTransformV1 {
+) {
 	const features = detectShiTomasiFeaturesV1(previous, tracking);
 	const tracks = trackPair(previous, current, features, {
 		windowRadius: tracking.windowRadius,
@@ -182,7 +182,7 @@ function compareMotionMatch(left: VideoPointMatchV1, right: VideoPointMatchV1) {
 		|| left.target.y - right.target.y || left.target.x - right.target.x;
 }
 
-function trackingProcessor(stack: VideoProcessorStackV1): VideoTrackingProcessorV1 {
+function trackingProcessor(stack: VideoProcessorStackV1) {
 	const processors = stack.processors.filter((processor): processor is VideoTrackingProcessorV1 => (
 		processor.kind === 'tracking' && processor.enabled
 	));

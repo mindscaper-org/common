@@ -118,7 +118,7 @@ function remapProcessedLoop(clip: Clip, loop: ClipLoop, sourceStartFrame: number
 	const durationFrames = Math.max(1, roundRational(mappedEnd - BigInt(offsetFrames), 1n, 'point'));
 	return { loop: { periodFrames, offsetFrames }, durationFrames };
 
-	function mapPhase(phase: bigint): number {
+	function mapPhase(phase: bigint) {
 		if (phase === 0n) return 0;
 		const coordinate = oldOrigin * oldPeriod + direction * phase * oldSpan;
 		const local = coordinate - editStart;
@@ -130,7 +130,7 @@ function remapProcessedLoop(clip: Clip, loop: ClipLoop, sourceStartFrame: number
 	}
 }
 
-function remapWarpOuter(project: Project, clip: Clip, outer: Rational, durationFrames: number): Rational {
+function remapWarpOuter(project: Project, clip: Clip, outer: Rational, durationFrames: number) {
 	if (durationFrames === clip.durationFrames || compareRationals(outer, 0) === 0) return outer;
 	if (!isMusicalAudioWarpClip(clip)) return multiplyRationals(outer, { num: durationFrames, den: clip.durationFrames });
 	// Beat spacing can change across tempo events: scale elapsed samples before

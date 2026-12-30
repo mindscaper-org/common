@@ -108,7 +108,7 @@ function tailCleanup(value: CaptureSpoolTailCleanupIdentity): CaptureSpoolTailCl
 	});
 }
 
-function normalizeTailCleanup(value: unknown): CaptureSpoolTailCleanupV1 {
+function normalizeTailCleanup(value: unknown) {
 	const keys = ['version', 'kind', 'storageKind', 'projectId', 'spoolId', 'spoolToken', 'sourceId', 'firstIndex'];
 	const record = closedDataRecord(value, keys, 'capture spool tail cleanup');
 	if (record.version !== 1 || record.kind !== 'capture-spool-tail-cleanup'
@@ -122,7 +122,7 @@ function tailCleanupKey(value: CaptureSpoolTailCleanupIdentity) {
 	return `${KEY_PREFIX}${value.storageKind}:${encodeProjectIdKey(value.projectId)}:${encodeURIComponent(value.spoolId)}`;
 }
 
-function closedDataRecord(value: unknown, keys: readonly string[], name: string): Readonly<Record<string, unknown>> {
+function closedDataRecord(value: unknown, keys: readonly string[], name: string) {
 	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)
 		|| Reflect.ownKeys(value).length !== keys.length) throw new TypeError(`${name} must be a closed data record.`);

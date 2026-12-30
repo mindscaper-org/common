@@ -131,7 +131,7 @@ export function createSelectedLabelClipboardService(d: Dependencies) {
 		});
 	}
 
-	function requireProject(): Project {
+	function requireProject() {
 		const project = d.getProject();
 		if (!isRecord(project) || typeof project.id !== 'string' || typeof project.sampleRate !== 'number' || !Array.isArray(project.tracks)) {
 			throw new TypeError('A resolved project is required for label clipboard operations.');

@@ -211,7 +211,7 @@ export function createDesktopAudioCodecBroker(options: Readonly<{
 				inputDigests: Object.freeze([inputDigest]),
 				settings: request.settings,
 				...(!!executionOptions.signal && { signal: executionOptions.signal }),
-				run: async (selection): Promise<DesktopCodecExecutionResult<DesktopAudioCodecResult>> => {
+				run: async (selection) => {
 					const runtime = runtimesByProvider.get(selection.provider);
 					if (runtime === undefined) {
 						throw providerError(selection.provider, 'security-failed',
@@ -291,7 +291,7 @@ async function selectedRuntime(
 	request: DesktopAudioCodecRequest,
 	operation: DesktopCodecOperation,
 	signal: AbortSignal | undefined,
-): Promise<DesktopAudioCodecProviderRuntime> {
+) {
 	const selector = runtime.selectRequestRuntime;
 	if (selector === undefined) return runtime;
 	const selected = await selector.call(runtime, request, Object.freeze({
@@ -387,7 +387,7 @@ function operationFromRequest(request: DesktopAudioCodecRequest): DesktopCodecOp
 	});
 }
 
-function validateRuntimes(value: unknown): DesktopAudioCodecProviderRuntimeTuple {
+function validateRuntimes(value: unknown) {
 	if (!Array.isArray(value) || value.length !== PROVIDER_ORDER.length) throw runtimeOrderError();
 	for (let index = 0; index < PROVIDER_ORDER.length; index += 1) {
 		const runtime = value[index] as DesktopAudioCodecProviderRuntime | undefined;

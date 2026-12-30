@@ -287,7 +287,7 @@ function slots(required: readonly string[], optional: readonly string[] = []): r
 	]);
 }
 
-function graph(stages: readonly AssistanceWorkflowStageSpec[]): readonly AssistanceWorkflowStageSpec[] {
+function graph(stages: readonly AssistanceWorkflowStageSpec[]) {
 	const ids = new Set<string>();
 	for (const item of stages) {
 		if (ids.has(item.stageId)) throw new Error(`Duplicate assistance workflow stage ${item.stageId}.`);

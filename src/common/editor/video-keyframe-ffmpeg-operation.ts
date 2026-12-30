@@ -99,7 +99,7 @@ export function runVideoKeyframeEncoderOperation<Output>(
 				throw new Error('The video keyframe FFmpeg operation lease runtime was terminated.');
 			}
 		};
-		const track = <Value>(call: () => Awaitable<Value>): Promise<Value> => {
+		const track = <Value>(call: () => Awaitable<Value>) => {
 			assertUsable();
 			const pending = Promise.resolve().then(call);
 			pendingCalls.add(pending);
@@ -334,7 +334,7 @@ function normalizeInputStream(
 	return Object.freeze(admitted);
 }
 
-function ownDataFunction(value: unknown, key: string, name: string): (...args: never[]) => unknown {
+function ownDataFunction(value: unknown, key: string, name: string) {
 	if (!value || (typeof value !== 'object' && typeof value !== 'function')) {
 		throw new TypeError(`${name} must be an object.`);
 	}
@@ -353,7 +353,7 @@ function ownDataValue(value: object, key: string, name: string): unknown {
 	return descriptor.value;
 }
 
-function inheritedDataFunction(value: unknown, key: string, name: string): (...args: never[]) => unknown {
+function inheritedDataFunction(value: unknown, key: string, name: string) {
 	if (!value || (typeof value !== 'object' && typeof value !== 'function')) {
 		throw new TypeError(`${name} must be an object.`);
 	}

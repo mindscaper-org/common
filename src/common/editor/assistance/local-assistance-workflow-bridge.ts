@@ -256,7 +256,7 @@ function resolveCustody(value: unknown): LocalAssistanceWorkflowCustodyBridge | 
 	});
 }
 
-async function digestBlob(body: Blob, signal: AbortSignal): Promise<string> {
+async function digestBlob(body: Blob, signal: AbortSignal) {
 	const digest = sha256.create();
 	const reader = body.stream().getReader();
 	try {
@@ -415,7 +415,7 @@ function correlate(record: Record<string, unknown>, request: AssistanceWorkflowV
 	}
 }
 
-function exactRecord(value: unknown, fields: readonly string[], label: string): Record<string, unknown> {
+function exactRecord(value: unknown, fields: readonly string[], label: string) {
 	if (!isRecord(value) || Object.keys(value).length !== fields.length
 		|| Object.keys(value).some((key) => !fields.includes(key))) {
 		throw new TypeError(`The assistance workflow ${label} has invalid schema fields.`);

@@ -152,7 +152,7 @@ type StageRequest =
 		byteLength: unknown; sha256: unknown }>
 	| Readonly<{ operation: 'await'; jobId: unknown; streamId: unknown }>;
 
-function stageRequest(value: unknown): StageRequest {
+function stageRequest(value: unknown) {
 	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError('An assistance input stage request must be a plain record.');
 	}
@@ -171,7 +171,7 @@ async function pathless<T>(
 	operation: () => PromiseLike<T> | T,
 	message: string,
 	onError?: (error: unknown) => void,
-): Promise<T> {
+) {
 	try { return await operation(); }
 	catch (error) {
 		try { onError?.(error); }

@@ -283,7 +283,7 @@ function createEntry(value: unknown, name: string): MasteringSequenceEntryV23 {
 	});
 }
 
-function createMetadata(value: unknown, name: string): Readonly<Record<string, string>> {
+function createMetadata(value: unknown, name: string) {
 	const record = plainRecord(value, name);
 	const keys = Object.keys(record);
 	if (keys.length > MASTERING_SEQUENCE_LIMITS.maximumMetadataEntries) {
@@ -320,14 +320,14 @@ function issue(
 	return Object.freeze({ code, severity, entryId: entry.id, annotationId: entry.annotationId, message });
 }
 
-function plainRecord(value: unknown, name: string): Record<string, unknown> {
+function plainRecord(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
 	return value as Record<string, unknown>;
 }
 
-function cloneExtensions(value: unknown, name: string): Readonly<Record<string, unknown>> {
+function cloneExtensions(value: unknown, name: string) {
 	admitAudioEditorProjectValidationStructure(value, EXTENSION_VALIDATION_LIMITS);
 	const record = plainRecord(value, name);
 	try {

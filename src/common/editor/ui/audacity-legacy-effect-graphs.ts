@@ -80,7 +80,7 @@ function filterSections(parameters: Readonly<Record<string, unknown>>, sampleRat
 	}, sampleRate / 2);
 }
 
-function filterGainDb(sections: readonly BiquadSection[], frequency: number, sampleRate: number): number {
+function filterGainDb(sections: readonly BiquadSection[], frequency: number, sampleRate: number) {
 	const angle = 2 * Math.PI * frequency / sampleRate;
 	const cos = Math.cos(angle); const sin = Math.sin(angle);
 	const cos2 = Math.cos(2 * angle); const sin2 = Math.sin(2 * angle);

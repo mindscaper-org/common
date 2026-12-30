@@ -116,7 +116,7 @@ export function reviewOwnedVideoSourceTimeAuthorityV1(
 		presentationEndTick, frames });
 }
 
-function reviewVideoSourceFrames(value: unknown): ReviewedAssistanceSourceTimeRowsV1 {
+function reviewVideoSourceFrames(value: unknown) {
 	if (Array.isArray(value) && value[0] && typeof value[0] === 'object'
 		&& (value[0] as Record<string, unknown>).kind === 'source-time-rows') {
 		const reviewed = reviewAssistanceSourceTimeRowsV1(value);
@@ -151,7 +151,7 @@ function reviewVideoSourceFrames(value: unknown): ReviewedAssistanceSourceTimeRo
 
 function sourceFrameReader(rows: readonly AssistanceSourceTimeRowV1[]):
 	ReviewedAssistanceSourceTimeRowsV1 {
-	const row = (ordinal: number): AssistanceSourceTimeRowV1 => {
+	const row = (ordinal: number) => {
 		if (!isSafeIntegerInRange(ordinal, 0) || ordinal >= rows.length) {
 			throw new RangeError('The video source-time row ordinal is invalid.');
 		}
@@ -357,7 +357,7 @@ export function reviewOwnedHighlightProposalsV1(value: unknown): AssistanceOwned
 		proposals: Object.freeze(proposals) });
 }
 
-function editorialText(value: unknown, maximum: number, label: string): string | null {
+function editorialText(value: unknown, maximum: number, label: string) {
 	const reviewed = ownedNullableText(value, maximum, label);
 	if (reviewed !== null && (reviewed !== reviewed.trim() || INVALID_TITLE.test(reviewed))) {
 		throw new TypeError(`${label} must be inert, non-executable plain text.`);

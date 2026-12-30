@@ -39,7 +39,7 @@ export class FrequencyWaveformCentroidStream {
 	finish(frameCount: number): void {
 		while (this.nextCenterFrame < frameCount) this.appendSpectralSilence();
 	}
-	private appendSpectralFrame(channels: readonly Float32Array[], frame: number): void {
+	private appendSpectralFrame(channels: readonly Float32Array[], frame: number) {
 		let writeIndex = this.spectralStart + this.spectralLength;
 		if (writeIndex >= FREQUENCY_WAVEFORM_FFT_SIZE) writeIndex -= FREQUENCY_WAVEFORM_FFT_SIZE;
 		for (let channel = 0; channel < this.visualChannelCount; channel += 1) {
@@ -49,7 +49,7 @@ export class FrequencyWaveformCentroidStream {
 		this.analyzeFullSpectralBuffer();
 	}
 
-	private appendSpectralSilence(): void {
+	private appendSpectralSilence() {
 		let writeIndex = this.spectralStart + this.spectralLength;
 		if (writeIndex >= FREQUENCY_WAVEFORM_FFT_SIZE) writeIndex -= FREQUENCY_WAVEFORM_FFT_SIZE;
 		for (let channel = 0; channel < this.visualChannelCount; channel += 1) {
@@ -59,7 +59,7 @@ export class FrequencyWaveformCentroidStream {
 		this.analyzeFullSpectralBuffer();
 	}
 
-	private analyzeFullSpectralBuffer(): void {
+	private analyzeFullSpectralBuffer() {
 		if (this.spectralLength < FREQUENCY_WAVEFORM_FFT_SIZE) return;
 		let numerator = 0;
 		let weight = 0;

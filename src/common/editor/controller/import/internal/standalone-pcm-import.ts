@@ -53,7 +53,7 @@ export async function discardFailedStandalonePcm(decoder: SndfilePcmImport | nul
 	throw error;
 }
 
-async function openSndfile(file: unknown, runtime: unknown, signal?: AbortSignal): Promise<SndfilePcmImport | null> {
+async function openSndfile(file: unknown, runtime: unknown, signal?: AbortSignal) {
 	if (!(file instanceof Blob) || !runtime || typeof runtime !== 'object'
 		|| !('openSndfileImport' in runtime) || typeof runtime.openSndfileImport !== 'function') return null;
 	const opening = Promise.resolve(runtime.openSndfileImport(file, signal) as Promise<SndfilePcmImport | null>);

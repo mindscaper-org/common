@@ -234,7 +234,7 @@ function alignedFrameCounts(parent: SequenceRationalRate, source: SequenceRation
 	return { parent: Number(parentFrames), source: Number(sourceFrames) };
 }
 
-function greatestCommonDivisor(left: bigint, right: bigint): bigint {
+function greatestCommonDivisor(left: bigint, right: bigint) {
 	let a = left;
 	let b = right;
 	while (b !== 0n) [a, b] = [b, a % b];

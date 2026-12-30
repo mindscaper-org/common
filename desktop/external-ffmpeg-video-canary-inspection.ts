@@ -240,7 +240,7 @@ function assertExactCodecTuple(
 	streams: readonly InspectedStream[],
 	format: DesktopVideoCodecFormat,
 	pictureOnly: boolean,
-): void {
+) {
 	if (streams.length !== (pictureOnly ? 1 : 2)) {
 		throw inspectionError(pictureOnly ? 'External FFprobe does not contain one picture stream.'
 			: 'External FFprobe does not contain exactly two canary streams.');
@@ -329,7 +329,7 @@ function unavailable(
 	return Object.freeze({ status: 'unavailable', reason });
 }
 
-function launchFailure(error: unknown): ExternalFfmpegProcessResult {
+function launchFailure(error: unknown) {
 	const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : '';
 	if (code === 'ENOENT') return Object.freeze({ status: 'unavailable', reason: 'not-found' });
 	if (code === 'EACCES' || code === 'EPERM') {

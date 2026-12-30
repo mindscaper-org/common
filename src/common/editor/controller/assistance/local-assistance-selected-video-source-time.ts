@@ -309,7 +309,7 @@ function sourceTimescale(
 	return tick.timescale;
 }
 
-function rational(value: unknown, label: string): Readonly<{ num: number; den: number }> {
+function rational(value: unknown, label: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`The selected-video ${label} is invalid.`);
 	}

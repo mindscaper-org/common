@@ -72,7 +72,7 @@ export function createDeliveryQueueRunner(runtime: DeliveryQueueRunnerRuntime) {
 		runtime.onChange?.(queue);
 	}
 
-	async function drain(): Promise<void> {
+	async function drain() {
 		for (;;) {
 			const entry = nextDeliveryJob(queue);
 			if (!entry) break;

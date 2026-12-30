@@ -56,7 +56,7 @@ export function createSubprojectRenderer(runtime: SubprojectRendererRuntime) {
 		return { sampleRate, channelCount, frameCount };
 	}
 	async function retainUnavailableDescendants(node: ResolvedSubprojectNode, signal?: AbortSignal,
-		seen = new Map<ResolvedSubprojectNode, ResolvedSubprojectNode>()): Promise<ResolvedSubprojectNode> {
+		seen = new Map<ResolvedSubprojectNode, ResolvedSubprojectNode>()) {
 		const cached = seen.get(node);
 		if (cached) return cached;
 		const children: ResolvedSubprojectNode['children'][number][] = [];
@@ -89,19 +89,19 @@ export function createSubprojectRenderer(runtime: SubprojectRendererRuntime) {
 		seen.set(node, result);
 		return result;
 	}
-	async function requireSourceMetadata(source: SubprojectRenderSource): Promise<StoredSourceMetadata> {
+	async function requireSourceMetadata(source: SubprojectRenderSource) {
 		const metadata = await runtime.store.getSourceMetadata(source.storageKey);
 		if (!metadata || metadata.frameCount !== source.frameCount || metadata.channelCount !== source.channelCount || metadata.sampleRate !== source.sampleRate) {
 			throw new SubprojectRenderUnavailableError('Subproject source media is missing or has changed.');
 		}
 		return metadata;
 	}
-	async function render(node: ResolvedSubprojectNode, geometry: SubprojectGeometry, signal?: AbortSignal): Promise<SubprojectRenderedSource> {
+	async function render(node: ResolvedSubprojectNode, geometry: SubprojectGeometry, signal?: AbortSignal) {
 		const temporary = new Map<string, SubprojectRenderedSource>();
 		let result: SubprojectRenderedSource | undefined;
 		let failure: RenderFailure | undefined;
 		try {
-			async function visit(current: ResolvedSubprojectNode, output: SubprojectGeometry): Promise<SubprojectRenderedSource> {
+			async function visit(current: ResolvedSubprojectNode, output: SubprojectGeometry) {
 				signal?.throwIfAborted();
 				const project = structuredClone(current.project) as Record<string, unknown>;
 				const sources = project.sources as Record<string, unknown>[];
@@ -223,7 +223,7 @@ export function createSubprojectRenderer(runtime: SubprojectRendererRuntime) {
 	return Object.freeze({ plan, render, retainUnavailableDescendants });
 }
 
-function subprojectAudibleMedia(project: Readonly<Record<string, unknown>>): Readonly<Record<string, unknown>> {
+function subprojectAudibleMedia(project: Readonly<Record<string, unknown>>) {
 	const projected = projectTrackFolderMediaStateV12(project);
 	const engine = projected as EngineProject;
 	if (!engine.tracks?.some(track => track.mute === true)) return projected;
@@ -271,7 +271,7 @@ async function settleSubprojectRender(
 	output: SubprojectRenderedSource | undefined,
 	failure: RenderFailure | undefined,
 	cleanup: readonly (() => PromiseLike<void> | void)[],
-): Promise<void> {
+) {
 	const errors: unknown[] = [];
 	for (const operation of cleanup) {
 		try { await operation(); }

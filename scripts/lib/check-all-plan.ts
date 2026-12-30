@@ -57,7 +57,7 @@ export function createCheckAllPlan(root: string, npmCli: string, scripts: Record
 	return tasks;
 }
 
-function npmSteps(command: string | undefined, owner: string): string[] {
+function npmSteps(command: string | undefined, owner: string) {
 	if (!command) throw new Error(`Missing ${owner} script.`);
 	return command.split(' && ').map(step => {
 		const script = /^npm run ([\w:-]+)$/u.exec(step)?.[1];

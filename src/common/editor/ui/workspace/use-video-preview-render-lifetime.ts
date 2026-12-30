@@ -72,7 +72,7 @@ export function useVideoPreviewRenderLifetime<Value extends Compositor>(options:
 		const failures: unknown[] = [];
 		const add = (error: unknown) => { if (!failures.some(value => Object.is(value, error))) failures.push(error); };
 		let unsubscribe: () => void = () => undefined, resize: ResizeObserver | null = null, windowBound = false;
-		const close = (): Promise<void> => {
+		const close = () => {
 			if (record.close) return record.close;
 			record.retired = true;
 			if (generation.current === record) { coordinatorRef.current = null; options.compositorRef.current = null; }

@@ -68,7 +68,7 @@ function cropBounds(plan: ImageGeometryPlanV1): Bounds {
 		bottom: Math.min(plan.sourceHeight - 1, Math.ceil((plan.crop.y + plan.crop.height) * plan.sourceHeight) - 1) };
 }
 
-function sample(source: Uint8Array, target: Uint8Array, offset: number, width: number, x: number, y: number, bounds: Bounds): void {
+function sample(source: Uint8Array, target: Uint8Array, offset: number, width: number, x: number, y: number, bounds: Bounds) {
 	const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
 	let alpha = 0, red = 0, green = 0, blue = 0;
 	for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {

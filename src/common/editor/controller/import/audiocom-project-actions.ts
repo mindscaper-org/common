@@ -14,7 +14,7 @@ interface ProjectController {
 	};
 }
 
-function projectController(owner: object): ProjectController {
+function projectController(owner: object) {
 	const controller = owner as Partial<ProjectController>;
 	if (!controller.getSnapshot || !controller.actions) throw new Error('Open a project first.');
 	return controller as ProjectController;

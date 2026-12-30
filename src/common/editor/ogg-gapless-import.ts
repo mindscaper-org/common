@@ -92,7 +92,7 @@ async function findEarlierEndPage(file: Blob, serial: number, signal?: AbortSign
 }
 
 /** The maintained decoder selects a track from the first link, not a full chain. */
-async function rejectChainedAudio(file: Blob, start: number, codec: 'opus' | 'vorbis', signal?: AbortSignal): Promise<void> {
+async function rejectChainedAudio(file: Blob, start: number, codec: 'opus' | 'vorbis', signal?: AbortSignal) {
 	for (let offset = start, count = 0; offset < file.size; count++) {
 		signal?.throwIfAborted();
 		if (count >= MAXIMUM_SCAN_PAGES) throw new RangeError('The Ogg source exceeds its bounded page inspection count.');

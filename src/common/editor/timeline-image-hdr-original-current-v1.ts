@@ -48,7 +48,7 @@ export async function withFramescaperHdrImageOriginalCurrentV1<Result>(value: Fr
 	} catch (error) { check(); throw error; } })();
 	const source = plan.source;
 	const fence = async () => { check(); if (current) await Reflect.apply(current, value, []); check(); };
-	const read = async (offset: number, length: number): Promise<Uint8Array<ArrayBuffer>> => {
+	const read = async (offset: number, length: number) => {
 		await fence();
 		if (!Number.isSafeInteger(offset) || !Number.isSafeInteger(length) || offset < 0 || length < 1
 			|| length > FRAMESCAPER_IMAGE_FRAME_PACK_MAXIMUM_CHUNK_BYTES || offset + length > pack.assetByteLength) throw new RangeError('Frame HDR range exceeds its bounded plan.');

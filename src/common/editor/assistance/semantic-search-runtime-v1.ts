@@ -266,7 +266,7 @@ function exactRecord(
 	value: unknown,
 	fields: readonly string[],
 	label: string,
-): Readonly<Record<string, unknown>> {
+) {
 	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError(`The ${label} must be a plain record.`);

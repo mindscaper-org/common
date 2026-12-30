@@ -109,7 +109,7 @@ function validateOpusProfile(settings: Readonly<Record<string, number>>) {
 function validateMp3Profile(
 	geometry: Readonly<{ frameCount: number; channelCount: number; sampleRate: number }>,
 	settings: Readonly<Record<string, number>>,
-): void {
+) {
 	if (Object.hasOwn(settings, 'preset')) {
 		exactIntegerSetting(settings, 'preset', 0, MAXIMUM_MP3_PRESET);
 		return;
@@ -128,7 +128,7 @@ function validateMp3Profile(
 }
 
 /** Marshal the chosen strategy into the payload's rate-mode, rate-value pair. */
-function mp3RateArguments(settings: Readonly<Record<string, number>>): number[] {
+function mp3RateArguments(settings: Readonly<Record<string, number>>) {
 	if (Object.hasOwn(settings, 'preset')) return [MP3_RATE_MODE_PRESET, settings.preset!];
 	if (Object.hasOwn(settings, 'vbrQuality')) return [MP3_RATE_MODE_VARIABLE, settings.vbrQuality!];
 	if (Object.hasOwn(settings, 'averageBitrateKbps')) {

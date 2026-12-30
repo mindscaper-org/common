@@ -145,7 +145,7 @@ class ExternalScapeExportDestination implements ScapeExportDestination {
 		}
 	}
 
-	#release(): void {
+	#release() {
 		if (this.#released) return;
 		this.#released = true;
 		this.#writer.releaseLock();

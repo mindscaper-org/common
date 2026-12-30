@@ -56,7 +56,7 @@ declare function confirm(message: string): boolean;
 function closeOnError(file: AeFile, error: unknown): never {
 	if (!file.close()) { const failure = new Error(`AE read failed and its file could not close: ${String(error)}`, { cause: error }); failure.cause = error; throw failure; } throw error;
 }
-function mediaFile(root: AeFolder, item: MotionAeImportFootage): AeFile {
+function mediaFile(root: AeFolder, item: MotionAeImportFootage) {
 	const file = new File(`${root.fsName}/${item.path}`), media = new Folder(`${root.fsName}/media`);
 	if (root.alias || media.alias || file.alias || !file.exists || file.length !== item.byteLength) throw new Error(`Media is missing, aliased, or its byte length changed: ${item.name}`);
 	return file;
@@ -73,14 +73,14 @@ function verifyMedia(root: AeFolder, items: readonly MotionAeImportFootage[]) {
 		if (!file.close()) throw new Error(`Cannot close retained media: ${item.name}`);
 	}
 }
-function applyExpression(target: AeProperty, source: string | null, probeTime: number): void {
+function applyExpression(target: AeProperty, source: string | null, probeTime: number) {
 	if (source === null) return; if (!target.canSetExpression) throw new Error('This AE target cannot accept the reviewed scalar expression.');
 	target.expression = source; target.expressionEnabled = true;
 	if (!target.expressionEnabled || target.expressionError) throw new Error(`AE rejected the reviewed scalar expression: ${target.expressionError}`);
 	const value = target.valueAtTime(probeTime, false);
 	if (target.expressionError || typeof value !== 'number' || !isFinite(value)) throw new Error(`AE scalar expression probe failed or returned a nonfinite value: ${target.expressionError}`);
 }
-function applyProperty(target: AeProperty, property: MotionAeImportNumeric, probeTime: number): void {
+function applyProperty(target: AeProperty, property: MotionAeImportNumeric, probeTime: number) {
 	if (target.numKeys !== 0) throw new Error('New AE layer unexpectedly contains authored keys.');
 	const value = (input: readonly number[]) => input.length === 1 ? input[0] : input;
 	if (!property.keys.length) { target.setValue(value(property.value)); applyExpression(target, property.expression, probeTime); return; }

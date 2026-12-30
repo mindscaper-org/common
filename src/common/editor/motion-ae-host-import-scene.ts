@@ -2,13 +2,13 @@
 import type { MotionAeImportNumeric } from './motion-ae-host-import-plan.ts';
 import { isObjectValue } from '../foundation/object-value.ts';
 export interface MotionAeImportScene { readonly kind: 'camera' | 'ambient'; readonly properties: readonly MotionAeImportNumeric[] }
-function object(value: unknown): Record<string, unknown> {
+function object(value: unknown) {
 	if (!isObjectValue(value) || Object.prototype.toString.call(value) === '[object Array]') throw new Error('AE scene metadata requires an object.'); return value as Record<string, unknown>;
 }
 function array(value: unknown): readonly unknown[] {
 	if (Object.prototype.toString.call(value) !== '[object Array]' || (value as unknown[]).length > 65_536) throw new Error('AE scene property budget exceeded.'); return value as unknown[];
 }
-function lookup(properties: readonly MotionAeImportNumeric[], name: string): MotionAeImportNumeric {
+function lookup(properties: readonly MotionAeImportNumeric[], name: string) {
 	for (let index = 0; index < properties.length; index++) if (properties[index].matchName === name) return properties[index];
 	throw new Error(`AE scene requires captured ${name}`);
 }

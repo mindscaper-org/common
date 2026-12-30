@@ -99,7 +99,7 @@ export async function readVideoKeyframeAudioPcm(
 async function inspectCanonicalFloat32Wav(
 	blob: Blob,
 	signal: AbortSignal | undefined,
-): Promise<Readonly<{ sampleRate: number; channelCount: number; frameCount: number; dataOffset: number }>> {
+) {
 	const header = await readBlobRange(blob, 0, 12, signal);
 	if (ascii(header, 0, 4) !== 'RIFF' || ascii(header, 8, 4) !== 'WAVE'
 		|| uint32(header, 4) !== blob.size - 8) {
@@ -175,7 +175,7 @@ async function readBlobRange(
 	offset: number,
 	byteLength: number,
 	signal: AbortSignal | undefined,
-): Promise<Uint8Array<ArrayBuffer>> {
+) {
 	throwIfAborted(signal);
 	const part = Blob.prototype.slice.call(blob, offset, offset + byteLength);
 	const buffer = await part.arrayBuffer();
@@ -238,7 +238,7 @@ export async function writeVideoKeyframeAudioInput(
 	return Object.freeze({ byteLength: offset, chunkCount });
 }
 
-function snapshotWav(value: Blob, maximumBytes: number): Blob {
+function snapshotWav(value: Blob, maximumBytes: number) {
 	if (typeof Blob !== 'function' || !(value instanceof Blob)) {
 		throw new TypeError('Video keyframe audio input must be a Blob.');
 	}
@@ -294,7 +294,7 @@ function normalizeOptions(
 	});
 }
 
-function normalizeReadSignal(value: Readonly<{ signal?: AbortSignal }>): AbortSignal | undefined {
+function normalizeReadSignal(value: Readonly<{ signal?: AbortSignal }>) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError('Video keyframe audio input read options must be an object.');
 	}

@@ -8,7 +8,7 @@ function append(index: Map<string, string[]>, from: string, to: string) {
 	else index.set(from, [to]);
 }
 
-function visit(index: ReadonlyMap<string, readonly string[]>, pending: string[], seen: Set<string>): Set<string> {
+function visit(index: ReadonlyMap<string, readonly string[]>, pending: string[], seen: Set<string>) {
 	for (let cursor = 0; cursor < pending.length; cursor++) {
 		for (const id of index.get(pending[cursor]) ?? []) if (!seen.has(id)) {
 			seen.add(id);

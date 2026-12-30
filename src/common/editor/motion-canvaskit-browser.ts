@@ -38,7 +38,7 @@ export function motionDefaultFontAsset(runtime: MotionRasterRuntime): Readonly<{
 		sha256: pin.sha256, byteLength: pin.byteLength, storageKey: `motion-sha256:${pin.sha256}`, mimeType: 'font/woff2' }), bytes: new Uint8Array(font.bytes) });
 }
 
-async function loadPinned(id: string, url: string): Promise<Uint8Array<ArrayBuffer>> {
+async function loadPinned(id: string, url: string) {
 	const pin = manifest.assets.find((asset) => asset.id === id);
 	if (!pin) throw new Error(`Motion runtime asset ${id} has no retained digest.`);
 	const response = await fetch(url, { credentials: 'same-origin' });

@@ -45,7 +45,7 @@ function probeOwner(canvas: NativeCanvas | undefined): ProbeOwner | null {
 	return { key: constructor, kind: 'offscreen', create: () => Reflect.construct(constructor, [WIDTH, HEIGHT]) as OffscreenCanvas };
 }
 
-function probe(owner: ProbeOwner, attributes: CanvasRenderingContext2DSettings): boolean {
+function probe(owner: ProbeOwner, attributes: CanvasRenderingContext2DSettings) {
 	const surfaces: NativeCanvas[] = [];
 	let supported: boolean;
 	try {
@@ -67,7 +67,7 @@ function probe(owner: ProbeOwner, attributes: CanvasRenderingContext2DSettings):
 	return supported;
 }
 
-function paintProbe(context: NativeContext, batch: boolean): void {
+function paintProbe(context: NativeContext, batch: boolean) {
 	const samples = Float32Array.from({ length: 130 }, (_, index) => Math.sin(index) * 0.8);
 	const positions = Array.from(samples, (sample, index) => {
 		const x = -0.375 + index * 4.05;

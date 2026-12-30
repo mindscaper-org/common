@@ -15,7 +15,7 @@ import { normalizeOpfsWorkerPath, opfsNativeExceptionName } from './opfs-sync-wo
 const throwIfAborted = createAbortGuard('Audio storage was cancelled.');
 const scopeByDirectory = new WeakMap<FileSystemDirectoryHandle, Promise<readonly string[] | null>>();
 
-function mutationScope(directory: FileSystemDirectoryHandle): Promise<readonly string[] | null> {
+function mutationScope(directory: FileSystemDirectoryHandle) {
 	let scope = scopeByDirectory.get(directory);
 	if (!scope) {
 		scope = (async () => {
@@ -27,7 +27,7 @@ function mutationScope(directory: FileSystemDirectoryHandle): Promise<readonly s
 	return scope;
 }
 
-async function claim(directory: FileSystemDirectoryHandle, path: string): Promise<(() => Promise<void>) | undefined> {
+async function claim(directory: FileSystemDirectoryHandle, path: string) {
 	const locks = globalThis.navigator?.locks;
 	if (!locks) return undefined;
 	const scope = await mutationScope(directory);
@@ -172,7 +172,7 @@ async function abandonWritable(stream: FileSystemWritableFileStream, mayClose: b
 
 async function discardWritable(
 	stream: FileSystemWritableFileStream | undefined, remove: (() => Promise<unknown>) | undefined,
-): Promise<{ error: unknown } | undefined> {
+) {
 	let abort: { error: unknown } | undefined;
 	try {
 		if (stream) await abandonWritable(stream, Boolean(remove));

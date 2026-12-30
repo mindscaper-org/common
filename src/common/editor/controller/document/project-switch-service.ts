@@ -378,7 +378,7 @@ export function createProjectSwitchService<
 			const cleanup = async (
 				operation: () => PromiseLike<unknown> | unknown,
 				message: string,
-			): Promise<boolean> => {
+			) => {
 				try {
 					await operation();
 					return true;
@@ -528,7 +528,7 @@ export function createProjectSwitchService<
 		}
 	}
 
-	function resetProjectScopedState(): void {
+	function resetProjectScopedState() {
 		resetDesktopOriginal(runtime.state);
 		runtime.effectsState.resetScope();
 		runtime.state.analysisResult = null;

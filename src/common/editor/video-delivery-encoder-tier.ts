@@ -145,7 +145,7 @@ async function assertAudioEncoderSupport(
 	quality: unknown,
 	audio: NonNullable<VideoDeliveryEncoderTierRequest['audio']>,
 	encoder: AudioEncoderProbe | undefined,
-): Promise<void> {
+) {
 	const label = format === 'mp4' ? 'AAC' : 'Opus';
 	if (typeof (globalThis as Readonly<Record<string, unknown>>).AudioData !== 'function'
 		|| typeof encoder?.isConfigSupported !== 'function') {

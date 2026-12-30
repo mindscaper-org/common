@@ -25,7 +25,7 @@ export function inspectOggSpeexSampleRate(bytes: Uint8Array): number | null {
 export async function hasNativeOggSpeexIdentity(file: Blob, signal?: AbortSignal): Promise<boolean> {
 	signal?.throwIfAborted();
 	if (file.size < 108 || file.size > MAXIMUM_ENCODED_BYTES) return false;
-	const read = async (start: number, length: number): Promise<Uint8Array<ArrayBuffer>> => {
+	const read = async (start: number, length: number) => {
 		const bytes = await raceAbortableRead(() => file.slice(start, start + length).arrayBuffer(), signal);
 		signal?.throwIfAborted(); return new Uint8Array(bytes);
 	};
@@ -98,12 +98,12 @@ class SpeexInventory {
 	get complete(): boolean { return this.#eos && this.#metadata === 0 && this.#packets > 0; }
 }
 
-function pageSize(bytes: Uint8Array): number | null {
+function pageSize(bytes: Uint8Array) {
 	if (bytes.length < 27 || bytes.length < 27 + bytes[26]) return null;
 	return 27 + bytes[26] + bytes.subarray(27, 27 + bytes[26]).reduce((sum, byte) => sum + byte, 0);
 }
 function ascii(bytes: Uint8Array, offset: number, length: number) { return String.fromCharCode(...bytes.subarray(offset, offset + length)); }
-function completeComment(bytes: Uint8Array): boolean {
+function completeComment(bytes: Uint8Array) {
 	if (bytes.length < 8) return false;
 	const view = dataViewOf(bytes);
 	let offset = 4 + view.getUint32(0, true);

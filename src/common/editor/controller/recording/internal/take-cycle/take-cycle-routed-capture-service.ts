@@ -455,7 +455,7 @@ export function createTakeCycleRoutedCaptureService(
 	function rejectAfterRollback(
 		capture: ActiveCapture,
 		reason: unknown,
-	): Promise<TakeCycleRoutedCaptureResult> {
+	) {
 		stopPromise = rollbackCaptureOnce(capture, reason).then(() => { throw reason; }).finally(() => {
 			releaseInputs();
 			if (activeCapture === capture) activeCapture = null;

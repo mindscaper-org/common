@@ -215,7 +215,7 @@ function normalizePoint(value: unknown, index: number): Readonly<AudioWarpPoint>
 	});
 }
 
-function normalizeTransientSources(value: unknown, map: Readonly<AudioWarpMap>): readonly Rational[] {
+function normalizeTransientSources(value: unknown, map: Readonly<AudioWarpMap>) {
 	const values = readClosedDomainArray(value, 'audio warp transient sources', 0, MAXIMUM_AUDIO_WARP_TRANSIENTS);
 	const sources = Object.freeze(values.map((source, index) => (
 		normalizeAudioWarpRational(source, `audio warp transient source ${index}`)
@@ -239,7 +239,7 @@ function normalizeTransientSources(value: unknown, map: Readonly<AudioWarpMap>):
 	return sources;
 }
 
-function mergeTransientPoints(map: Readonly<AudioWarpMap>, transients: readonly Rational[]): readonly WorkingPoint[] {
+function mergeTransientPoints(map: Readonly<AudioWarpMap>, transients: readonly Rational[]) {
 	const result: WorkingPoint[] = [];
 	let pointIndex = 0;
 	let transientIndex = 0;
@@ -269,7 +269,7 @@ function mergeTransientPoints(map: Readonly<AudioWarpMap>, transients: readonly 
 	return Object.freeze(result);
 }
 
-function evaluateNormalizedAtSource(map: Readonly<AudioWarpMap>, source: Rational): Rational {
+function evaluateNormalizedAtSource(map: Readonly<AudioWarpMap>, source: Rational) {
 	const inverse = Object.freeze({
 		feature: 'audio-warp',
 		points: Object.freeze(map.points.map((point) => Object.freeze({

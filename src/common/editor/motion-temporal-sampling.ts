@@ -56,7 +56,7 @@ export function admitMotionTemporalWork(project: Readonly<{ compositions: readon
 	if (!root) throw new ReferenceError(`Motion composition ${compositionId} is missing.`);
 	const plan = planMotionTemporalSamples(root, { num: 0, den: 1 }, quality); const temporalSamples = plan.samples.length;
 	let pixelSamples = 0, sceneWork = 0, occurrences = 0;
-	const visit = (composition: MotionComposition, depth: number): void => {
+	const visit = (composition: MotionComposition, depth: number) => {
 		if (depth > 32 || ++occurrences > 16384) throw new RangeError('Temporal composition occurrence/depth budget exceeded.');
 		sceneWork += temporalSamples * (1 + composition.layers.length * 3 + composition.audio.length);
 		const planes = composition.layers.filter(layer => layer.enabled && layer.is3D && !['null', 'camera', 'light', 'adjustment'].includes(layer.kind));

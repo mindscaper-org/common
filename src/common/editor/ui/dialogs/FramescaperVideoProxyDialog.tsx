@@ -134,7 +134,7 @@ function ProjectVideoProxyDialog({
 		};
 	}, []);
 
-	const changeMode = (value: string): void => {
+	const changeMode = (value: string) => {
 		const next = previewMode(value);
 		setMode(next);
 		if (!runtime || !selectedSourceId) return;
@@ -160,7 +160,7 @@ function ProjectVideoProxyDialog({
 	const perform = (
 		kind: 'generate' | 'attach' | 'regenerate' | 'detach',
 		operation: (signal?: AbortSignal) => Promise<void>,
-	): void => {
+	) => {
 		const abort = kind === 'detach' ? null : new AbortController();
 		abortRef.current = abort;
 		setPending(kind);
@@ -210,7 +210,7 @@ function ProjectVideoProxyDialog({
 			onProgress: (next) => { setProgress(next); },
 		})));
 	};
-	const chooseExisting = (): void => {
+	const chooseExisting = () => {
 		if (!runtime || !selectedSourceId) return;
 		if (fileService.isDesktop) {
 			if (typeof fileService.chooseFiles !== 'function'
@@ -284,7 +284,7 @@ function ProjectVideoProxyDialog({
 			setPending(null);
 		});
 	};
-	const confirmChangedOriginal = (): void => {
+	const confirmChangedOriginal = () => {
 		const choice = changedRelinkRef.current;
 		if (!choice || mutationsDisabled) return;
 		changedRelinkRef.current = null;
@@ -467,7 +467,7 @@ async function applyOriginalRelink(
 		readonly allowChangedContent?: true;
 		readonly retain?: () => void;
 	}>,
-): Promise<'relinked' | 'confirmation-required'> {
+) {
 	let transferred = false;
 	try {
 		throwIfAborted(signal);

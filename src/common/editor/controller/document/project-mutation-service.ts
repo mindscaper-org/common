@@ -305,7 +305,7 @@ export function createProjectMutationService<
 		});
 	}
 
-	function updateSelection(command: AudioEditorCommand): Project {
+	function updateSelection(command: AudioEditorCommand) {
 		dependencies.lifetime.assertActive();
 		assertWritable();
 		assertEditorCommandCapabilities(command, dependencies.capabilities, dependencies.productName);
@@ -372,7 +372,7 @@ export function createProjectMutationService<
 		}
 	}
 
-	function publishProjectChange(projectId: string, settling: boolean): void {
+	function publishProjectChange(projectId: string, settling: boolean) {
 		const previousSettlement = autosaveSettlements;
 		let publicationFailure: { error: unknown } | undefined;
 		try {
@@ -417,7 +417,7 @@ export function createProjectMutationService<
 		return dependencies.saves.flushProject(options);
 	}
 
-	function queuePlaybackProject(project: Project): void {
+	function queuePlaybackProject(project: Project) {
 		const lifetimeToken = dependencies.lifetime.capture();
 		const projectToken = dependencies.captureProject(project.id);
 		const prepare = dependencies.getPlaybackState() === 'playing'
@@ -441,7 +441,7 @@ export function createProjectMutationService<
 			}
 		}
 
-		async function applyCurrent(): Promise<void> {
+		async function applyCurrent() {
 			dependencies.lifetime.assertActive(lifetimeToken);
 			dependencies.assertProject(projectToken);
 			if (dependencies.getProject() !== project) return;
@@ -488,7 +488,7 @@ export function createProjectMutationService<
 	 * the history would reject it, and a command is the wrong place to fail over
 	 * a transport reading.
 	 */
-	function commandMoment(): EditorCommandMoment {
+	function commandMoment() {
 		const moment: EditorCommandMoment = dependencies.getMicrofadeNewClips
 			? { microfadeNewClips: dependencies.getMicrofadeNewClips() } : {};
 		const frame = dependencies.getPlayheadFrame?.();
@@ -505,13 +505,13 @@ export function createProjectMutationService<
 		}
 	}
 
-	function requireHistory(): History {
+	function requireHistory() {
 		const history = dependencies.getHistory();
 		if (!history) throw new Error('An active project history is required.');
 		return history;
 	}
 
-	function requireProject(): Project {
+	function requireProject() {
 		const project = dependencies.getProject();
 		if (!project) throw new Error('An active project is required.');
 		return project;

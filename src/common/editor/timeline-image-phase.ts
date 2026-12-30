@@ -62,12 +62,12 @@ function advanced(phase: TimelineImageSourcePhase, frames: number, rate: Rationa
 		+ BigInt(frames) * 1_000_000n * BigInt(rate.den) * current.den, den: current.den * BigInt(rate.num) };
 }
 
-function integer(value: unknown): bigint {
+function integer(value: unknown) {
 	if (typeof value !== 'string' || !INTEGER.test(value)) throw new TypeError('An image phase fraction requires bounded canonical decimal strings.');
 	return BigInt(value);
 }
 
-function gcd(left: bigint, right: bigint): bigint {
+function gcd(left: bigint, right: bigint) {
 	while (right !== 0n) { const remainder = left % right; left = right; right = remainder; }
 	return left;
 }

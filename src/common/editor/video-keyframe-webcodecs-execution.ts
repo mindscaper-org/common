@@ -115,7 +115,7 @@ export async function executeVideoKeyframeWebCodecsEncoder(
 async function writeEncodedStream(
 	context: VideoKeyframeExecutionProductionContext,
 	request: VideoKeyframeWebCodecsExecutionRequest,
-): Promise<void> {
+) {
 	const { workload, webCodecs, frameSource, producer } = request;
 	await produceVideoWebCodecsStream({
 		frameSource: createAuthenticatedVideoKeyframeExecutionFrameSource(frameSource, workload),

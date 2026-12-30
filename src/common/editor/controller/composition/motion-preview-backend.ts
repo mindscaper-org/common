@@ -10,7 +10,7 @@ import type { MotionPreviewAssetLoader, MotionPreviewBackend, MotionPreviewFoota
 export function createMotionPreviewBackend(options: Pick<MotionPreviewOptions, 'maximumAssetBytes' | 'maximumWorkingBytes'>): MotionPreviewBackend {
 	const limits = { maximumAssetBytes: options.maximumAssetBytes ?? 64 * 1024 * 1024, maximumWorkingBytes: options.maximumWorkingBytes ?? MOTION_DEFAULT_WORKING_BYTES };
 	const host = () => createMotionPreviewRenderSession({ ...limits, backend: 'host-cpu' });
-	const create = (): MotionPreviewBackend => {
+	const create = () => {
 		try { return typeof Worker === 'function' ? createMotionPreviewWorkerBackend(new Worker(new URL('../../motion-preview-worker.ts', import.meta.url), { type: 'module', name: 'motionscaper-composition-preview' }), limits) : host(); }
 		catch { return host(); }
 	};

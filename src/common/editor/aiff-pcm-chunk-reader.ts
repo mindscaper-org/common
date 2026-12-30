@@ -220,7 +220,7 @@ export async function inspectAiffBlobPcm(
 }
 
 /** A malformed MARK chunk loses its markers, not the audio import that carries them. */
-function aiffMarkersFromChunk(mark: Uint8Array | null): readonly RiffMarker[] {
+function aiffMarkersFromChunk(mark: Uint8Array | null) {
 	if (!mark) return Object.freeze([]);
 	try { return parseAiffMarkChunk(mark); }
 	catch { return Object.freeze([]); }

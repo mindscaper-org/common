@@ -279,7 +279,7 @@ export class DesktopNativeRealtimeBroker {
 		this.#closeRetained('disposed');
 	}
 
-	#available(): boolean {
+	#available() {
 		return !this.#disposed && this.#isEnabled();
 	}
 
@@ -327,19 +327,19 @@ export class DesktopNativeRealtimeBroker {
 		if (this.#pending === admitted) this.#pending = null;
 	}
 
-	#closeGeneration(record: BrokeredGeneration | null, reason: NativeRealtimeBrokerCloseReason): void {
+	#closeGeneration(record: BrokeredGeneration | null, reason: NativeRealtimeBrokerCloseReason) {
 		if (!record) return;
 		const port = record.port;
 		record.port = null;
 		if (port) this.#close(port, record.generation, reason, null);
 	}
 
-	#closeRetained(reason: NativeRealtimeBrokerCloseReason): void {
+	#closeRetained(reason: NativeRealtimeBrokerCloseReason) {
 		for (const record of this.#retained.values()) this.#closeGeneration(record, reason);
 		this.#retained.clear();
 	}
 
-	#closeOffered(port: unknown, generation: number | null, refusal: NativeRealtimeBrokerRefusal): void {
+	#closeOffered(port: unknown, generation: number | null, refusal: NativeRealtimeBrokerRefusal) {
 		this.#close(port, generation, 'refused', refusal);
 	}
 
@@ -348,7 +348,7 @@ export class DesktopNativeRealtimeBroker {
 		generation: number | null,
 		reason: NativeRealtimeBrokerCloseReason,
 		refusal: NativeRealtimeBrokerRefusal | null,
-	): void {
+	) {
 		// A transfer list entry that is not a port never held a stream: it cannot
 		// be closed, and reporting a close for it would invent a generation that
 		// ended. Guarding here also keeps the catch below about a real port whose

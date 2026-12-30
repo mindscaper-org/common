@@ -322,7 +322,7 @@ function canonicalRackAutomation(
 	lanes: readonly AutomationLaneV21[],
 	trackId: string,
 	effectIds: ReadonlySet<string>,
-): readonly AutomationLaneV21[] {
+) {
 	const byAddress = new Map<string, AutomationLaneV21>();
 	for (const lane of lanes) {
 		if (!laneTargetsRackEffect(lane, trackId, effectIds)) continue;
@@ -393,7 +393,7 @@ function snapshotJson(value: unknown, name: string, budget: { remaining: number 
 	return Object.freeze(output);
 }
 
-function inspectDataRecord(value: unknown, name: string): Readonly<Record<string, unknown>> {
+function inspectDataRecord(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be a plain record.`);
 	const prototype = Object.getPrototypeOf(value) as unknown;
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${name} must be a plain record.`);
@@ -409,7 +409,7 @@ function inspectDataRecord(value: unknown, name: string): Readonly<Record<string
 	return Object.freeze(output);
 }
 
-function uniqueIds(value: unknown, name: string, minimum: number, maximum: number): readonly string[] {
+function uniqueIds(value: unknown, name: string, minimum: number, maximum: number) {
 	const input = readClosedDomainArray(value, name, minimum, maximum);
 	const result: string[] = [];
 	const seen = new Set<string>();

@@ -29,7 +29,7 @@ function setMidiTrack(projectValue: EditorCommandProject, command: Extract<Audio
 	Object.assign(track, withMidiTrackData(track, command.data));
 }
 
-function setMidiClip(projectValue: EditorCommandProject, command: Extract<AudioEditorCommand, { type: 'midi/clip-set' }>): void {
+function setMidiClip(projectValue: EditorCommandProject, command: Extract<AudioEditorCommand, { type: 'midi/clip-set' }>) {
 	const project = mutableProject(projectValue);
 	const clip = project.clips.find(candidate => candidate.id === command.clipId);
 	if (!clip || !readMidiClip(clip)) throw new ReferenceError(`MIDI clip ${command.clipId} is missing.`);

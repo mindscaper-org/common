@@ -42,7 +42,7 @@ export function createRecordingPunchAndRollService<Token>(runtime: PunchAndRollR
 		remembered = { target, token: runtime.captureCurrent() };
 		state.lastRecordingPunch = target;
 	}
-	function punchAgain(): Promise<boolean> {
+	function punchAgain() {
 		if (retry) return retry;
 		const current = remembered;
 		const project = runtime.getProject();
@@ -74,7 +74,7 @@ export function createRecordingPunchAndRollService<Token>(runtime: PunchAndRollR
 		retry = operation.finally(() => { retry = null; });
 		return retry;
 	}
-	async function setLeadInDurationSeconds(value: number): Promise<boolean> {
+	async function setLeadInDurationSeconds(value: number) {
 		const seconds = normalizeRecordingLeadInSeconds(value);
 		if (seconds === null) throw new RangeError('Choose a lead-in duration.');
 		if (blocked() || state.recorder) return false;

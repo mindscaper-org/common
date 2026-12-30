@@ -17,7 +17,7 @@ export function createVideoThumbnailKeyframeSelector(file: Blob,
 	const lifetime = new AbortController();
 	return { nearest, dispose };
 
-	async function nearest(timestamp: number, duration: number, signal?: AbortSignal): Promise<number> {
+	async function nearest(timestamp: number, duration: number, signal?: AbortSignal) {
 		signal?.throwIfAborted(); lifetime.signal.throwIfAborted();
 		if (unavailable) return timestamp;
 		const deadline = new AbortController();

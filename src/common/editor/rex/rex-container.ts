@@ -59,7 +59,7 @@ function collectChunks(bytes: Uint8Array, view: DataView, rex2: boolean): RexChu
 	for (const name of required) if (!fields.has(name)) throw invalidRex(`is missing its ${name} chunk`);
 	return { fields, slices };
 
-	function readGroup(start: number, end: number, depth: number): void {
+	function readGroup(start: number, end: number, depth: number) {
 		if (depth > 4) throw invalidRex('has too many nested chunk groups');
 		for (let offset = start; offset < end;) {
 			if (++count > 4096 || end - offset < 8) throw invalidRex('has an invalid chunk table');
@@ -125,7 +125,7 @@ function inspectLegacyRex({ fields }: RexChunks): RexGeometry {
 		frameCount: comm.frameCount, bitDepth: comm.bitDepth };
 }
 
-function checkPackedRexSlices(app: Uint8Array, frameCount: number): void {
+function checkPackedRexSlices(app: Uint8Array, frameCount: number) {
 	const table = 4 + 0x3f8;
 	const rowBytes = 12;
 	const view = dataView(app);

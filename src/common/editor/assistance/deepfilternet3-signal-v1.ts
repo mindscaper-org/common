@@ -433,7 +433,7 @@ function transformBluestein(
 	}
 }
 
-function createErbWidths(): number[] {
+function createErbWidths() {
 	const toErb = (frequency: number) => 9.265 * Math.log1p(frequency / (24.7 * 9.265));
 	const toFrequency = (erb: number) => 24.7 * 9.265 * Math.expm1(erb / 9.265);
 	const maximum = toErb(ASSISTANCE_DEEPFILTER_SAMPLE_RATE / 2);

@@ -60,7 +60,7 @@ function timeAt(value: Source, ordinal: number) {
 	return ordinal / rate;
 }
 
-function nearestBoundary(value: Source, seconds: number): number {
+function nearestBoundary(value: Source, seconds: number) {
 	const count = positiveInteger(value.sourceFrameCount, 'replacement video frame count');
 	const index = registeredVideoTimingIndex(value);
 	if (!index) return clampUpperFirst(Math.round(seconds * videoSourceCoordinateRate({ sourceInFrame: 0 }, value)), 0, count);
@@ -74,7 +74,7 @@ function nearestBoundary(value: Source, seconds: number): number {
 	return low > 0 && seconds - timeAt(value, low - 1) < timeAt(value, low) - seconds ? low - 1 : low;
 }
 
-function source(value: unknown): Source {
+function source(value: unknown) {
 	if (!isNonArrayObject(value)) throw new TypeError('Video replacement requires a source record.');
 	return value as Source;
 }

@@ -334,7 +334,7 @@ export function assertReady(signal: AbortSignal | undefined, assertCurrent: (() 
 	assertCurrent?.();
 }
 
-function optionalSignal(record: object, key: string): AbortSignal | undefined {
+function optionalSignal(record: object, key: string) {
 	const value = optional(record, key, undefined);
 	if (value === undefined) return undefined;
 	if (typeof AbortSignal !== 'function' || !(value instanceof AbortSignal)) {
@@ -343,7 +343,7 @@ function optionalSignal(record: object, key: string): AbortSignal | undefined {
 	return value;
 }
 
-function optionalFunction(record: object, key: string): (() => void) | undefined {
+function optionalFunction(record: object, key: string) {
 	const value = optional(record, key, undefined);
 	if (value !== undefined && typeof value !== 'function') {
 		throw new TypeError(`video keyframe video encoder request.${key} must be a function.`);
@@ -355,7 +355,7 @@ function closedRecord(
 	value: unknown,
 	allowed: ReadonlySet<string>,
 	name: string,
-): Readonly<Record<string, unknown>> {
+) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be a plain object.`);
 	}
@@ -384,7 +384,7 @@ function optional(value: object, key: string, fallback: unknown): unknown {
 	return Object.hasOwn(value, key) ? data(value, key, 'video keyframe video encoder request') : fallback;
 }
 
-function requiredFunction(value: object, key: string, name: string): (...args: never[]) => unknown {
+function requiredFunction(value: object, key: string, name: string) {
 	const member = data(value, key, name);
 	if (typeof member !== 'function') throw new TypeError(`${name}.${key} must be a function.`);
 	return member as (...args: never[]) => unknown;
@@ -394,7 +394,7 @@ function requiredOwnDataFunction(
 	value: object,
 	key: string,
 	name: string,
-): (...arguments_: never[]) => unknown {
+) {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
 	if (!isDataPropertyDescriptor(descriptor) || typeof descriptor.value !== 'function') {
 		throw new TypeError(`${name}.${key} must be an own data property function.`);

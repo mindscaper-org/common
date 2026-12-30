@@ -175,7 +175,7 @@ export function createVideoRetimeHtmlVideoSeekPort(
 			const seek = createActiveSeek(request, resolve, reject);
 			active = seek;
 			let retriedEarlier = false;
-			const requestPresentedFrame = (): void => {
+			const requestPresentedFrame = () => {
 				const mayPrecedeTargetAssignment = !seek.seekIssued;
 				const frameCallbackId = requestFrame((_now, metadata) => {
 					if (seek.settled || seek.failure !== null) return;
@@ -275,7 +275,7 @@ export function createVideoRetimeHtmlVideoSeekPort(
 		request: ActiveSeek['request'],
 		resolve: ActiveSeek['resolve'],
 		reject: ActiveSeek['reject'],
-	): ActiveSeek {
+	) {
 		const seek: ActiveSeek = {
 			request,
 			resolve,
@@ -496,7 +496,7 @@ function finiteNumber(value: unknown, name: string): number {
 	return value;
 }
 
-function functionValue(value: unknown, name: string): () => void {
+function functionValue(value: unknown, name: string) {
 	if (typeof value !== 'function') throw new TypeError(`${name} must be a function.`);
 	return value as () => void;
 }

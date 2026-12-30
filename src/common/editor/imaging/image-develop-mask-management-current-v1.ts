@@ -26,7 +26,7 @@ export function replaceImageDevelopLocalMasksCurrentV1(develop: unknown, replace
 		masks: field(input, 'masks', label), maskBindings: field(input, 'maskBindings', label) }));
 }
 
-function admitBindings(value: Readonly<ImageDevelopStateCurrentV1>): Readonly<ImageDevelopStateCurrentV1> {
+function admitBindings(value: Readonly<ImageDevelopStateCurrentV1>) {
 	const bound = new Set(value.maskBindings.map(binding => binding.effectId));
 	if (value.effects.some(effect => effect.type === LENS_DISTORTION_EFFECT_TYPE_V1 && bound.has(effect.id))) {
 		throw new RangeError('Lens distortion cannot receive a mask binding.');

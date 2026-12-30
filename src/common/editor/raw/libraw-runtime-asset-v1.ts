@@ -35,7 +35,7 @@ export function loadLibRawModuleV1(): Promise<WebAssembly.Module> {
 	return work;
 }
 
-async function fetchModule(): Promise<WebAssembly.Module> {
+async function fetchModule() {
 	const pin = manifest.runtime, url = new URL(pin.url);
 	if (url.origin !== 'https://assets.soundscaper.org' || url.pathname !== '/runtime/libraw/0.22.2/libraw.wasm' || url.search || url.hash) {
 		throw new TypeError('LibRaw runtime must use its versioned asset origin.');

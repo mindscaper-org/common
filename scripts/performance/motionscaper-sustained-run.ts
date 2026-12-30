@@ -36,9 +36,9 @@ function clean(revision: string) {
 	assert.equal(execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(), revision);
 	assert.equal(execFileSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8' }), '');
 }
-function record(value: unknown): Record<string, unknown> { assert.ok(value && typeof value === 'object' && !Array.isArray(value)); return value as Record<string, unknown>; }
+function record(value: unknown) { assert.ok(value && typeof value === 'object' && !Array.isArray(value)); return value as Record<string, unknown>; }
 function path(value: unknown): asserts value is string { assert.ok(typeof value === 'string' && isAbsolute(value) && resolve(value) === value && !value.includes('\0')); }
-function parse(value: unknown): Config {
+function parse(value: unknown) {
 	const config = record(value); assert.deepEqual(Object.keys(config).sort(), ['browser', 'mode', 'native', 'outputDirectory', 'planSha256', 'schemaVersion', 'sourceRevision']);
 	assert.equal(config.schemaVersion, 1); assert.ok(config.mode === 'browser' || config.mode === 'native');
 	assert.ok(typeof config.sourceRevision === 'string' && /^[a-f0-9]{40}$/u.test(config.sourceRevision));

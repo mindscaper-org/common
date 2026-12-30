@@ -205,7 +205,7 @@ class RegisteredScheduledParameterTarget implements ScheduledParameterTarget {
 			this.latencyFrames, this.descriptor.automationTolerance, this.#scheduledThroughTime, produce);
 	}
 
-	#assertActive(): void {
+	#assertActive() {
 		if (!this.#registry.owns(this.#key, this)) throw new StaleScheduledParameterTargetError();
 	}
 }
@@ -483,7 +483,7 @@ function boundedString(value: unknown, name: string): string {
 	return value;
 }
 
-function ownDataRecord(value: unknown, name: string): Readonly<Record<string, unknown>> {
+function ownDataRecord(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}

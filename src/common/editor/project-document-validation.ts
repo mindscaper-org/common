@@ -76,7 +76,7 @@ export function validateLegacyProjectAudioAuthority(project: ProjectDataRecord):
 	validateMixer(project.mixer, tracks);
 }
 
-function validateTempo(value: unknown): void {
+function validateTempo(value: unknown) {
 	const tempo = projectRecord(value, 'project.tempo');
 	projectFiniteInRange(tempo.bpm, 1, 1_000, 'tempo.bpm');
 	const signature = projectRecord(tempo.timeSignature, 'tempo.timeSignature');
@@ -88,7 +88,7 @@ function validateTempo(value: unknown): void {
 	projectBoolean(tempo.detected, 'tempo.detected');
 }
 
-function validateSnap(value: unknown): void {
+function validateSnap(value: unknown) {
 	const snap = projectRecord(value, 'project.snap');
 	projectBoolean(snap.enabled, 'snap.enabled');
 	projectString(snap.unit, 'snap.unit');
@@ -103,7 +103,7 @@ function validateTimeDisplay(value: unknown) {
 	projectString(display.format, 'timeDisplay.format');
 }
 
-function validateMetadata(value: unknown): ProjectDataRecord {
+function validateMetadata(value: unknown) {
 	const metadata = projectRecord(value, 'project.metadata');
 	for (const name of ['title', 'artist', 'album', 'trackNumber', 'year', 'comments']) {
 		projectString(metadata[name], `metadata.${name}`, true);
@@ -117,7 +117,7 @@ function validateMetadata(value: unknown): ProjectDataRecord {
 	return metadata;
 }
 
-function validateSelection(value: unknown, sampleRate: number): void {
+function validateSelection(value: unknown, sampleRate: number) {
 	const selection = projectRecord(value, 'project.selection');
 	const start = projectSafeInteger(selection.startFrame, 0, 'selection.startFrame');
 	const end = projectSafeInteger(selection.endFrame, 0, 'selection.endFrame');
@@ -150,7 +150,7 @@ function validateLoop(value: unknown) {
 	if (enabled && end === start) throw new RangeError('An enabled loop must have a positive duration.');
 }
 
-function validateView(value: unknown): void {
+function validateView(value: unknown) {
 	const view = projectRecord(value, 'project.view');
 	projectSafeInteger(view.scrollFrame, 0, 'view.scrollFrame');
 	projectFiniteInRange(view.pixelsPerSecond, 0.001, 1_000_000, 'view.pixelsPerSecond');
@@ -162,7 +162,7 @@ function validateView(value: unknown): void {
 	projectRecord(view.panelState, 'view.panelState');
 }
 
-function validateMaster(value: unknown, stripEnvelopeAuthority: 'required' | 'forbidden'): void {
+function validateMaster(value: unknown, stripEnvelopeAuthority: 'required' | 'forbidden') {
 	const master = projectRecord(value, 'project.master');
 	projectFiniteInRange(master.gain, 0, 4, 'master.gain');
 	projectFiniteInRange(master.pan, -1, 1, 'master.pan');
@@ -177,7 +177,7 @@ function validateMaster(value: unknown, stripEnvelopeAuthority: 'required' | 'fo
 	validatePersistedAudioEffects(master.effects, 'master.effects');
 }
 
-function validateMixer(value: unknown, tracks: readonly ProjectDataRecord[]): void {
+function validateMixer(value: unknown, tracks: readonly ProjectDataRecord[]) {
 	const mixer = projectRecord(value, 'project.mixer');
 	const groups = recordArray(mixer.groups, 'mixer.groups');
 	const sends = recordArray(mixer.sends, 'mixer.sends');
@@ -204,7 +204,7 @@ function validateMixer(value: unknown, tracks: readonly ProjectDataRecord[]): vo
 	}
 }
 
-function validateMixerBus(bus: ProjectDataRecord, type: 'group' | 'send'): void {
+function validateMixerBus(bus: ProjectDataRecord, type: 'group' | 'send') {
 	const prefix = `mixer.${type} ${String(bus.id)}`;
 	projectString(bus.id, `${prefix}.id`);
 	projectString(bus.name, `${prefix}.name`);

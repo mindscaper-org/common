@@ -156,7 +156,7 @@ function storedPayloadBytes(payload: StoredAdmPayload): Uint8Array {
 	return decodeBase64(payload.kind === 'axml' ? payload.rawBase64 : payload.base64);
 }
 
-function admChnaChannelOrder(chna: ReturnType<typeof parseChnaPayload> | null): readonly string[] {
+function admChnaChannelOrder(chna: ReturnType<typeof parseChnaPayload> | null) {
 	if (!chna) return Object.freeze([]);
 	const channelOrder = Array.from({ length: chna.numTracks }, () => '');
 	for (const { trackIndex, trackRef } of chna.entries) {

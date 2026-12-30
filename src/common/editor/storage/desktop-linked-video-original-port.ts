@@ -326,7 +326,7 @@ async function cleanupPlaybackAdmission(
 	throw error;
 }
 
-function possibleReadId(value: unknown): string | null {
+function possibleReadId(value: unknown) {
 	if (!isNonArrayObject(value)) return null;
 	const response = value as Readonly<Record<string, unknown>>;
 	const descriptorProperty = Object.getOwnPropertyDescriptor(response, 'descriptor');

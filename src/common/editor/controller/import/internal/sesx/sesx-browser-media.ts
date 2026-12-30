@@ -72,7 +72,7 @@ export async function resolveBrowserSesxMedia(
 	return Object.freeze([...companions]);
 }
 
-function mediaRequirements(document: SesxDocument): Map<string, BrowserMediaRequirement> {
+function mediaRequirements(document: SesxDocument) {
 	const result = new Map<string, BrowserMediaRequirement>();
 	for (const [id, clip] of sesxRequiredSourceClips(document)) {
 		const reference = document.files.get(id);
@@ -135,7 +135,7 @@ function mediaCandidates(
 	return { files: index.folded.get(foldedName) ?? noCompanions, attributed: claims.folded.get(foldedName)?.size === 1 };
 }
 
-function safeRelativePath(value: string | null | undefined): string | null {
+function safeRelativePath(value: string | null | undefined) {
 	if (!value || value.length > 4096 || /^[a-z]:/iu.test(value)) return null;
 	const parts = value.normalize('NFC').replaceAll('\\', '/').split('/').filter(part => part !== '.');
 	if (parts.length > 32 || !parts.length || parts.some(part => !part || part === '..' || part.length > 255

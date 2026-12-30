@@ -122,14 +122,14 @@ interface AnalysisWorkerMessage extends Record<string, unknown> {
 
 class AnalysisWorkerUnavailableError extends Error {}
 
-function createPeaksWorker(): Worker {
+function createPeaksWorker() {
 	try { return new Worker(new URL('../../peaks-worker.js', import.meta.url), { type: 'module' }); }
 	catch (cause) { throw new AnalysisWorkerUnavailableError('The waveform worker could not start.', { cause }); }
 }
 
 async function requestPeaksWorker(worker: Worker, message: Record<string, unknown>, expected: string, copy: WorkerCopy,
 	{ signal, transfer = [] }: { readonly signal?: AbortSignal; readonly transfer?: Transferable[] },
-): Promise<AnalysisWorkerMessage> {
+) {
 	try {
 		return await waitForAnalysisWorker(worker, expected, copy, { signal, send: () => { worker.postMessage(message, transfer); } });
 	} catch (cause) {

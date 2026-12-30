@@ -30,7 +30,7 @@ export function assertBrowserNativeImageResources(
 	});
 }
 
-function encodedCanvas(bytes: Uint8Array, format: ReviewedImageFormat): EncodedCanvas | null {
+function encodedCanvas(bytes: Uint8Array, format: ReviewedImageFormat) {
 	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 	if (format === 'png' && bytes.byteLength >= 33
 		&& view.getUint32(8) === 13 && view.getUint32(12) === 0x49484452) {
@@ -52,7 +52,7 @@ function encodedCanvas(bytes: Uint8Array, format: ReviewedImageFormat): EncodedC
 }
 
 // ITU-T T.81 B.2.2 frame headers; segment extents are checked before every read.
-function jpegCanvas(bytes: Uint8Array, view: DataView): EncodedCanvas | null {
+function jpegCanvas(bytes: Uint8Array, view: DataView) {
 	if (bytes[0] !== 0xff || bytes[1] !== 0xd8) return null;
 	let offset = 2;
 	while (offset + 1 < bytes.byteLength) {
@@ -73,7 +73,7 @@ function jpegCanvas(bytes: Uint8Array, view: DataView): EncodedCanvas | null {
 }
 
 // https://developers.google.com/speed/webp/docs/riff_container
-function webpCanvas(bytes: Uint8Array, view: DataView): EncodedCanvas | null {
+function webpCanvas(bytes: Uint8Array, view: DataView) {
 	if (bytes.byteLength < 20 || !ascii(bytes, 0, 'RIFF') || !ascii(bytes, 8, 'WEBP')) return null;
 	const length = view.getUint32(16, true);
 	if (length + 20 > bytes.byteLength) return null;

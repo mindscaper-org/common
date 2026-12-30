@@ -61,7 +61,7 @@ type ClipTimePitchRender = ReturnType<typeof createClipTimePitchRenderService>;
  */
 export function createClipVideoComposition(dependencies: ClipVideoCompositionDependencies) {
 	const { state, copy, engine, lifetime, taskProgress } = dependencies;
-	const requireProject = (): ClipVideoCompositionProject => {
+	const requireProject = () => {
 		const project = dependencies.getProject();
 		if (!project) throw new Error('Clip editing requires an open project.');
 		return project;

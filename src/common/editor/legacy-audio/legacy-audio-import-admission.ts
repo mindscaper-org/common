@@ -115,7 +115,7 @@ function inspectEac3Frame(bytes: Uint8Array, fileBytes: number) {
 	return streamType < 3 && (bytes[4] >>> 4) !== 15 && byteLength >= 7 && byteLength <= fileBytes;
 }
 
-async function provesDtsCore(file: Blob, littleEndian: boolean, signal?: AbortSignal): Promise<boolean> {
+async function provesDtsCore(file: Blob, littleEndian: boolean, signal?: AbortSignal) {
 	let window = new Uint8Array(), start = 0, offset = 0, rate: number | undefined;
 	while (offset + DTS_CORE_HEADER_BYTES <= file.size) {
 		if (offset - start + DTS_CORE_HEADER_BYTES > window.byteLength) {
@@ -205,7 +205,7 @@ async function inspectWmaProfessional(file: Blob, signal?: AbortSignal): Promise
 	} catch { return null; }
 }
 
-async function readHeader(file: Blob, offset: number, length: number, signal?: AbortSignal): Promise<Uint8Array<ArrayBuffer>> {
+async function readHeader(file: Blob, offset: number, length: number, signal?: AbortSignal) {
 	const count = clampUpperFirst(file.size - offset, 0, length);
 	const bytes = await raceAbortableRead(() => file.slice(offset, offset + count).arrayBuffer(), signal);
 	if (bytes.byteLength !== count) throw new RangeError('The selected audio source returned an incomplete header.');

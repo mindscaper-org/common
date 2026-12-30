@@ -26,7 +26,7 @@ export function planAudacityMacroReferences<Command extends Step>(
 	visit(steps);
 	return { effects: output, disabledPass: explicitBypass && output.length === 0 };
 
-	function visit(sequence: readonly Command[]): void {
+	function visit(sequence: readonly Command[]) {
 		// An empty definition or a skipped unavailable effect does not establish an authored bypass.
 		if (!sequence.length) explicitBypass = false;
 		for (const step of sequence) {

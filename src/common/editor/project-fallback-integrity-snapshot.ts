@@ -331,7 +331,7 @@ function snapshotVideoEffects(value: unknown, label: string): readonly unknown[]
 function snapshotEnumerableDataRecord(
 	value: Record<PropertyKey, unknown>,
 	label: string,
-): Record<PropertyKey, unknown> {
+) {
 	const output = Object.create(null) as Record<PropertyKey, unknown>;
 	for (const key of Object.keys(value)) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
@@ -348,7 +348,7 @@ function snapshotArray<Value>(
 	label: string,
 	snapshot: (item: unknown, index: number) => Value,
 	maximumLength = Number.MAX_SAFE_INTEGER,
-): readonly Value[] {
+) {
 	if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype) {
 		throw new TypeError(`${label} must be an ordinary array.`);
 	}
@@ -369,7 +369,7 @@ function snapshotArray<Value>(
 	return Object.freeze(output);
 }
 
-function objectRecord(value: unknown, label: string): Record<PropertyKey, unknown> {
+function objectRecord(value: unknown, label: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError(`${label} must be an object.`);
 	}
@@ -410,7 +410,7 @@ function defineData(record: Record<PropertyKey, unknown>, key: PropertyKey, valu
 	});
 }
 
-function fallbackTarget(claim: ScapeProjectFallbackClaim): string | null {
+function fallbackTarget(claim: ScapeProjectFallbackClaim) {
 	if (claim.role === 'video-clip-render-v1') return claim.targetClipId;
 	if (claim.role === 'audio-track-render-v1') return claim.targetTrackId;
 	return null;

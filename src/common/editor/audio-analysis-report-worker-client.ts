@@ -41,7 +41,7 @@ function isRequestedReport(request: AudioAnalysisReportRequest, result: unknown)
 		: 'regions' in result && Array.isArray(result.regions) && 'regionCount' in result;
 }
 
-function freezeReport<Value>(value: Value): Value {
+function freezeReport<Value>(value: Value) {
 	if (!value || typeof value !== 'object') return value;
 	for (const child of Object.values(value)) freezeReport(child);
 	return Object.freeze(value);

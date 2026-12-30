@@ -191,7 +191,7 @@ function compareText(left: string, right: string): number {
 	return 0;
 }
 
-function canonicalFileTimestamp(value: number): string | null {
+function canonicalFileTimestamp(value: number) {
 	if (!Number.isFinite(value) || value < 0) return null;
 	const timestamp = new Date(value);
 	return Number.isNaN(timestamp.getTime()) ? null : timestamp.toISOString();

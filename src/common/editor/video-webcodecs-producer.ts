@@ -369,7 +369,7 @@ function encoderTick(encoder: EncoderLike): Promise<void> {
 	});
 }
 
-function abortError(): Error {
+function abortError() {
 	const error = new Error('The video export was cancelled.');
 	error.name = 'AbortError';
 	return error;

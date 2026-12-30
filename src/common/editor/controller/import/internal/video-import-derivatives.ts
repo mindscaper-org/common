@@ -42,7 +42,7 @@ export function createVideoImportDerivativeScheduler(options: VideoImportDerivat
 	}>>();
 	return { schedule, awaitActivation, whenIdle: async () => { await Promise.all([...pending]); } };
 
-	async function awaitActivation(sourceId: string, { signal }: Readonly<{ signal: AbortSignal }>): Promise<void> {
+	async function awaitActivation(sourceId: string, { signal }: Readonly<{ signal: AbortSignal }>) {
 		signal.throwIfAborted();
 		const source = options.getProject()?.sources?.find(candidate => candidate.id === sourceId);
 		const activation = source && activations.get(source);
@@ -67,7 +67,7 @@ export function createVideoImportDerivativeScheduler(options: VideoImportDerivat
 		assertCurrent();
 	}
 
-	function schedule(request: VideoImportDerivativeRequest): void {
+	function schedule(request: VideoImportDerivativeRequest) {
 		const contentSha256 = request.source.contentSha256;
 		if (typeof contentSha256 !== 'string' || !/^[a-f0-9]{64}$/u.test(contentSha256)) {
 			throw new TypeError('Imported video activation requires a canonical content digest.');
@@ -81,7 +81,7 @@ export function createVideoImportDerivativeScheduler(options: VideoImportDerivat
 			contentSha256, storageKey: request.source.storageKey || request.source.id });
 		const sourceIds = [request.source.id, ...(request.audio ? [request.audio.sourceId] : [])];
 		const releaseProtection = claimProtectedSources(sourceIds, options.protectedSourceIds);
-		const assertCurrent = (sourceId = request.source.id): void => {
+		const assertCurrent = (sourceId = request.source.id) => {
 			task.assertCurrent();
 			options.assertProject(request.projectToken);
 			const sources = options.getProject()?.sources ?? [];
@@ -117,7 +117,7 @@ export function createVideoImportDerivativeScheduler(options: VideoImportDerivat
 		void operation.finally(() => { pending.delete(operation); });
 	}
 
-	async function generateAudio(request: VideoImportDerivativeRequest, signal: AbortSignal, assertCurrent: (sourceId?: string) => void): Promise<void> {
+	async function generateAudio(request: VideoImportDerivativeRequest, signal: AbortSignal, assertCurrent: (sourceId?: string) => void) {
 		if (!request.audio) return;
 		const { sourceId, channels } = request.audio;
 		assertCurrent(sourceId);
@@ -129,7 +129,7 @@ export function createVideoImportDerivativeScheduler(options: VideoImportDerivat
 		assertCurrent(sourceId);
 	}
 
-	async function generateVideo(request: VideoImportDerivativeRequest, signal: AbortSignal, assertCurrent: () => void, activated: (visual: unknown) => void): Promise<void> {
+	async function generateVideo(request: VideoImportDerivativeRequest, signal: AbortSignal, assertCurrent: () => void, activated: (visual: unknown) => void) {
 		assertCurrent();
 		const visual = await options.activateVideoSource(request.source, { signal });
 		try { assertCurrent(); }
@@ -142,7 +142,7 @@ export function createVideoImportDerivativeScheduler(options: VideoImportDerivat
 		activated(visual);
 		options.publish();
 		let consecutiveFailures = 0;
-		const capture = async (timestamp: number, poster: boolean): Promise<boolean> => {
+		const capture = async (timestamp: number, poster: boolean) => {
 			assertCurrent();
 			try {
 				const frame = await request.extractor.capture(timestamp, {

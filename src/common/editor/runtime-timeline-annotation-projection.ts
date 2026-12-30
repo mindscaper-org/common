@@ -159,7 +159,7 @@ export function assertRuntimeTimelineAnnotationsProjectionShape(
 	}
 }
 
-function ownAnnotationTiming(annotation: TimelineAnnotationV11): AnnotationTiming {
+function ownAnnotationTiming(annotation: TimelineAnnotationV11) {
 	const kind = own('kind'), anchor = own('anchor');
 	const timing: Record<string, unknown> = { sequenceId: own('sequenceId'), kind, anchor };
 	if (kind === 'marker') {
@@ -269,7 +269,7 @@ function resolveAnnotation<Annotation extends AnnotationTiming, Result>(
 	annotation: Annotation,
 	resolveBeatFrame: BeatFrameResolver,
 	read: (annotation: Annotation, startFrame: number, endFrame: number, durationFrames: number) => Result,
-): Result {
+) {
 	if (!annotation || typeof annotation !== 'object') throw new TypeError('A timeline annotation is required.');
 	let timelineStartFrame: number;
 	let timelineEndFrame: number;

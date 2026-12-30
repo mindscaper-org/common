@@ -11,7 +11,7 @@ import type { EngineRuntimeHost } from './runtime-types.ts';
 import type { EngineProject } from './types.ts';
 
 function compileConventionalMixer(engine: EngineRuntimeHost, context: AudioContext, project: EngineProject, output: GainNode,
-	onError = (error: unknown) => engine[ENGINE_EMIT_PARAMETRIC_EQ_ERROR](error)): ProjectGraph {
+	onError = (error: unknown) => engine[ENGINE_EMIT_PARAMETRIC_EQ_ERROR](error)) {
 	try {
 		return attachPlaybackGraphOutput(buildProjectGraph(context, output, project, {
 			metering: engine.meterListeners.size > 0,

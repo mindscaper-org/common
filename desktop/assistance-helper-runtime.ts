@@ -79,7 +79,7 @@ export function createAssistanceHelperRuntimeAdapter(
 		grant: AssistanceSpeechJobGrant,
 		runOptions?: AssistanceJobStartOptions,
 		jobId = mintJobId(),
-	): Promise<unknown> {
+	) {
 		if (grant.operation !== 'status') await options.ensureRuntime?.(runOptions?.signal);
 		return options.host.start({
 			protocolVersion: ASSISTANCE_JOB_PROTOCOL_VERSION,

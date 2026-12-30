@@ -69,7 +69,7 @@ export function createLocalAssistanceGuidedPublicationFenceResolver(
 	async function resolveCurrentFence(
 		workflowValue: AssistanceWorkflowV1,
 		signal: AbortSignal,
-	): Promise<AssistanceWorkflowFenceV1> {
+	) {
 		if (!(signal instanceof AbortSignal)) {
 			throw new TypeError('Guided publication fence resolution requires one cancellation signal.');
 		}
@@ -131,7 +131,7 @@ export function createLocalAssistanceGuidedPublicationFenceResolver(
 	async function resolveWorkflowFences(
 		workflow: AssistanceWorkflowV1,
 		signal: AbortSignal,
-	): Promise<readonly AssistanceSelectionFence[]> {
+	) {
 		const result: AssistanceSelectionFence[] = [];
 		for (const range of workflow.fence.sourceRanges) {
 			if (range.mediaKind === 'audio') {
@@ -176,7 +176,7 @@ export function createLocalAssistanceGuidedPublicationFenceResolver(
 	}
 }
 
-function videoMode(workflow: AssistanceWorkflowV1): 'fast' | 'accurate' {
+function videoMode(workflow: AssistanceWorkflowV1) {
 	if (workflow.workflowId === 'index-video' && workflow.settings.workflowId === 'index-video') {
 		return workflow.settings.shotMode;
 	}
@@ -189,7 +189,7 @@ function videoMode(workflow: AssistanceWorkflowV1): 'fast' | 'accurate' {
 	return 'fast';
 }
 
-function transcriptSourceIds(project: Record<string, unknown>, digest: string): Set<string> {
+function transcriptSourceIds(project: Record<string, unknown>, digest: string) {
 	const result = new Set<string>();
 	for (const asset of recordArray(project.assistanceAssets)) {
 		const body = recordValue(asset.body);
@@ -241,7 +241,7 @@ function recordValue(value: unknown) {
 		? value as Record<string, unknown> : null;
 }
 
-function dataRecord(value: unknown, label: string): Record<string, unknown> {
+function dataRecord(value: unknown, label: string) {
 	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`The ${label} must be one record.`);
 	}

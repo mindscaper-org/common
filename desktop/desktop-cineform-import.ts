@@ -189,7 +189,7 @@ async function stageSelectedFile(source: string, target: string, signal: AbortSi
 function runCineFormProcess(
 	executable: string, args: readonly string[], directory: string, environment: Readonly<Record<string, string>>,
 	maximumDurationMs: number, signal: AbortSignal,
-): Promise<string> {
+) {
 	signal.throwIfAborted();
 	const child = spawnExternalFfmpegProcess(executable, args, {
 		cwd: directory, env: environment, stdio: ['ignore', 'pipe', 'pipe'], detached: shouldDetachProcessTree(),

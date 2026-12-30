@@ -30,7 +30,7 @@ export function supportsDisplayAudioCapture(
 	return displayAudioCaptureUnsupportedReason(mediaDevices, userAgent) === null;
 }
 
-function createCaptureController(): RecordingCaptureController | undefined {
+function createCaptureController() {
 	const host = globalThis as typeof globalThis & {
 		CaptureController?: new () => RecordingCaptureController;
 	};

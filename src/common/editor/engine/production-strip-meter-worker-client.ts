@@ -283,7 +283,7 @@ function finiteRange(value: unknown, minimum: number, maximum: number): value is
 	return isFiniteNumber(value) && value >= minimum && value <= maximum;
 }
 
-function createWorker(): ProductionStripMeterWorkerPort {
+function createWorker() {
 	if (typeof Worker !== 'function') throw new Error('Production strip metering requires Web Worker support.');
 	return new Worker(new URL('./production-strip-meter-worker.ts', import.meta.url), {
 		type: 'module', name: 'soundscaper-production-strip-meter',

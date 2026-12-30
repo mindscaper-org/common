@@ -51,7 +51,7 @@ export function createSequenceTimingService(
 		if (!isSafeIntegerInRange(rate, 1)) throw new RangeError('A project sample rate is required.');
 		return rate;
 	};
-	const view = (sequenceId?: string): SequenceTimingView => {
+	const view = (sequenceId?: string) => {
 		dependencies.lifetime.assertActive();
 		return resolveSequenceTimingView(project(), sequenceId);
 	};

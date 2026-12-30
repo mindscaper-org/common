@@ -325,7 +325,7 @@ function ClipSpreadsheetSurface({ controller, snapshot, copy, fileService }: Cli
 		}
 		else if (event.key.length === 1 && !modifier && !event.altKey) { event.preventDefault(); beginEdit(active, event.key); }
 	}
-	function nextCell(cell: SpreadsheetCell, direction: 'horizontal' | 'vertical', step: number): SpreadsheetCell {
+	function nextCell(cell: SpreadsheetCell, direction: 'horizontal' | 'vertical', step: number) {
 		if (direction === 'vertical') return clampCell({ ...cell, row: cell.row + step });
 		const index = Math.max(0, Math.min(rows.length * columns.length - 1, cell.row * columns.length + cell.column + step));
 		return { row: Math.floor(index / columns.length), column: index % columns.length };

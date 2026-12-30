@@ -278,7 +278,7 @@ function assertCurrent(dependencies: LocalAssistanceVideoKeyingPublicationDepend
 }
 
 async function loadSourceTiming(store: VideoTimingMediaStore, source: Data,
-	options: Readonly<{ signal?: AbortSignal }>): Promise<VideoTimingIndex> {
+	options: Readonly<{ signal?: AbortSignal }>) {
 	const loaded = await loadVideoTimingAsset(store, source.timingAsset, {
 		...options, sourceSha256: digest(source.contentSha256),
 	});
@@ -344,7 +344,7 @@ function equalRate(left: Rate, right: Rate) {
 	return BigInt(left.num) * BigInt(right.den) === BigInt(right.num) * BigInt(left.den);
 }
 function abs(value: bigint) { return value < 0n ? -value : value; }
-function record(value: unknown, name: string): Data {
+function record(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${name} is unavailable.`);
 	return value as Data;
 }
@@ -366,7 +366,7 @@ function integer(value: unknown, minimum: number, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum) throw new RangeError(`Video keying ${name} is invalid.`);
 	return Number(value);
 }
-function freeze<Value>(value: Value): Value {
+function freeze<Value>(value: Value) {
 	if (value && typeof value === 'object') {
 		for (const child of Object.values(value)) freeze(child);
 		Object.freeze(value);

@@ -214,7 +214,7 @@ export class DesktopVampAnalyzerScanService {
 			: 0;
 	}
 
-	#cancelScans(detail: string): number {
+	#cancelScans(detail: string) {
 		const scans = [...this.#owners.entries()];
 		this.#owners.clear();
 		for (const [, controller] of scans) {
@@ -232,7 +232,7 @@ export class DesktopVampAnalyzerScanService {
 		}
 	}
 
-	#record(result: Readonly<HelperVampAnalyzerScanResult>): void {
+	#record(result: Readonly<HelperVampAnalyzerScanResult>) {
 		for (const observation of result.libraries) {
 			const admission = this.#options.registry.recordLibrary(observation);
 			if (admission.status === 'recorded') this.#options.onRecorded?.(observation, admission);
@@ -277,7 +277,7 @@ function failure(
 	});
 }
 
-function failureCode(error: unknown): PluginScanFailureCode {
+function failureCode(error: unknown) {
 	if (error instanceof ScanPreconditionError) return error.code;
 	if (error instanceof HelperSupervisionError) {
 		if (['cancelled', 'cancellation-timeout'].includes(error.cause_)) return 'helper-cancelled';
@@ -302,7 +302,7 @@ function scanFaultReason(error: unknown): string | null {
 	return null;
 }
 
-function errorCode(error: unknown): string | null {
+function errorCode(error: unknown) {
 	if (!isObjectValue(error)) return null;
 	const code = (error as { readonly code?: unknown }).code;
 	return stringOr(code, null);
@@ -310,7 +310,7 @@ function errorCode(error: unknown): string | null {
 
 function admitRequest(
 	value: unknown,
-): Readonly<{ owner: object; rootId: string; format: string }> | null {
+) {
 	if (!isNonArrayObject(value)) return null;
 	const record = value as Record<string, unknown>;
 	if (!sameKeys(record, ['owner', 'rootId', 'format'])) return null;
@@ -322,7 +322,7 @@ function admitRequest(
 
 function closedRecord<const Keys extends readonly string[]>(
 	value: unknown, keys: Keys, label: string,
-): Record<Keys[number], unknown> {
+) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${label} must be a record.`);
 	}

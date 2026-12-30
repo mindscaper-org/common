@@ -71,7 +71,7 @@ export function projectEffectTailFramesV21(
 
 	const cache = new Map<string, number>();
 	const visiting = new Set<string>();
-	const tailFrom = (key: string): number => {
+	const tailFrom = (key: string) => {
 		const cached = cache.get(key);
 		if (cached !== undefined) return cached;
 		if (visiting.has(key)) return NO_OUTPUT_PATH;

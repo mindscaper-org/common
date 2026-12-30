@@ -223,7 +223,7 @@ function exactRecord(
 	value: unknown,
 	fields: readonly string[],
 	label: string,
-): Readonly<Record<string, unknown>> {
+) {
 	if (!isRecord(value) || Reflect.ownKeys(value).length !== fields.length
 		|| Reflect.ownKeys(value).some((key) => typeof key !== 'string' || !fields.includes(key))) {
 		throw new TypeError(`The ${label} fields are invalid.`);

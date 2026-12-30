@@ -153,7 +153,7 @@ export function snapLocalAssistanceGuidedHighlightTrimBoundaryV1(
 		? candidate.timelineFrame : proposal.endFrame;
 }
 
-function seconds(presentationTick: string, timescale: number): number {
+function seconds(presentationTick: string, timescale: number) {
 	const tick = BigInt(presentationTick);
 	const scale = BigInt(timescale);
 	const whole = tick / scale;
@@ -165,7 +165,7 @@ function seconds(presentationTick: string, timescale: number): number {
 	return value;
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
+function record(value: unknown, label: string) {
 	if (!isNonArrayObject(value)
 		|| ArrayBuffer.isView(value) || Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError(`The ${label} must be one plain record.`);

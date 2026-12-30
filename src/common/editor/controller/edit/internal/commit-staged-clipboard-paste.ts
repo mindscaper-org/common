@@ -16,7 +16,7 @@ export function commitStagedClipboardPaste(request: Readonly<{
 	if (!pending) return request.commit();
 	return finish(pending);
 
-	async function finish(pendingStage: PromiseLike<ClipboardPasteBodyStage | null> | ClipboardPasteBodyStage): Promise<unknown> {
+	async function finish(pendingStage: PromiseLike<ClipboardPasteBodyStage | null> | ClipboardPasteBodyStage) {
 		const stage = await pendingStage;
 		try {
 			request.assertCurrent();

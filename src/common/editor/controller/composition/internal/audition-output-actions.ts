@@ -4,7 +4,7 @@ import type { EditorActionRuntime } from '../action-facade-runtime.ts';
 
 /** Browser and native preferences share one audition broadcast authority. */
 export function createAuditionOutputActions(scope: EditorActionRuntime) {
-	const publish = async <Result>(pending: Promise<Result>, wait = true): Promise<Result> => {
+	const publish = async <Result>(pending: Promise<Result>, wait = true) => {
 		const result = await pending;
 		const deviceId = scope.state.preferredOutputDeviceId ?? scope.engine.getOutputDeviceState?.().preferredDeviceId ?? '';
 		const routed = scope.playbackPreviews?.setOutput(deviceId);

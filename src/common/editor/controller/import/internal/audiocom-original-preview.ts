@@ -90,7 +90,7 @@ export async function prepareAudiocomPreview(
 	} };
 }
 
-async function boundedOriginal(response: Response, signal: AbortSignal): Promise<Blob> {
+async function boundedOriginal(response: Response, signal: AbortSignal) {
 	const length = response.headers.get('Content-Length');
 	if (length !== null && (!/^\d+$/u.test(length) || Number(length) > MAXIMUM_SOURCE_BYTES)) {
 		await response.body?.cancel(); throw new Error('Original previews are limited to 64 MiB of source audio.');

@@ -62,7 +62,7 @@ export function parseFirefoxDependencyInventory(result: DependencyResult): strin
 	return packages;
 }
 
-function readRecord(path: string): Record<string, unknown> {
+function readRecord(path: string) {
 	const parsed: unknown = JSON.parse(readFileSync(path, 'utf8'));
 	if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error(`Invalid dependency metadata: ${path}`);
 	return parsed as Record<string, unknown>;

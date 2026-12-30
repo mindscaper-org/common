@@ -97,7 +97,7 @@ function normalizeAuthored(value: AdmAuthoredMetadata) {
 	return normalizeAdmProjectMetadata(value) as AdmAuthoredMetadata;
 }
 
-function validNumberInput(input: HTMLInputElement): number | null {
+function validNumberInput(input: HTMLInputElement) {
 	if (!input.checkValidity() || input.value.trim() === '') return null;
 	const value = Number(input.value);
 	return finiteNumberOr(value, null);

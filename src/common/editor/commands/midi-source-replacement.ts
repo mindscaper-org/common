@@ -50,7 +50,7 @@ function sourceIndex(project: DataRecord): ReadonlyMap<unknown, DataRecord> {
 	return new Map(records(project.sources).map(source => [source.id, source]));
 }
 
-function allClips(project: DataRecord): DataRecord[] {
+function allClips(project: DataRecord) {
 	const bin = project.projectBin as DataRecord | undefined;
 	return [...records(project.clips), ...records(bin?.clips)];
 }

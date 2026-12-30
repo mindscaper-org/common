@@ -35,7 +35,7 @@ export function createBrowserTimecodeSyncIo(resources?: TimecodeBrowserResources
 	let midiRequest: Promise<MIDIAccess> | null = null;
 	const releasingPorts = new WeakMap<MIDIPort, Promise<MIDIPort>>();
 	let prepared: { context: EngineAudioContext; resumed: Promise<void>; claimed: boolean } | null = null;
-	async function requestMidi(): Promise<MIDIAccess> {
+	async function requestMidi() {
 		if (!r.navigator.requestMIDIAccess) throw new Error('MIDI Time Code requires Web MIDI with SysEx permission.');
 		if (midi) return midi;
 		midiRequest ??= r.navigator.requestMIDIAccess({ sysex: true }).then(access => {
@@ -85,7 +85,7 @@ export function createBrowserTimecodeSyncIo(resources?: TimecodeBrowserResources
 			const contextLost = () => { if (!closed && context?.state !== 'running') fail(new Error('The LTC audio clock stopped.')); };
 			const assertCurrent = () => { if (closed || signal?.aborted) throw new DOMException('Timecode connection canceled.', 'AbortError'); };
 			const abort = () => { void close().catch(() => {}); };
-			async function acquirePort(port: MIDIPort): Promise<void> {
+			async function acquirePort(port: MIDIPort) {
 				const releasing = releasingPorts.get(port);
 				if (releasing) await releasing.catch(() => {});
 				assertCurrent();
@@ -95,13 +95,13 @@ export function createBrowserTimecodeSyncIo(resources?: TimecodeBrowserResources
 				await opening;
 				assertCurrent();
 			}
-			function releasePort(port: MIDIPort, opening: Promise<MIDIPort>): Promise<MIDIPort> {
+			function releasePort(port: MIDIPort, opening: Promise<MIDIPort>) {
 				// Closing a port before its open settles can leave it open again.
 				const releasing = opening.catch(() => undefined).then(() => port.close());
 				releasingPorts.set(port, releasing);
 				return releasing.finally(() => { if (releasingPorts.get(port) === releasing) releasingPorts.delete(port); });
 			}
-			async function close(): Promise<void> {
+			async function close() {
 				if (closed) return;
 				closed = true;
 				signal?.removeEventListener('abort', abort);

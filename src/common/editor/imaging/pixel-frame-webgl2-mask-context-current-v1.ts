@@ -128,7 +128,7 @@ export async function withPixelFrameWebGl2MaskContextCurrentV1<Result>(value: Re
 									} catch (error) { localFail(error); throw error; }
 								},
 								withTexture<Projection>(projection: (texture: WebGLTexture) => Projection | Promise<Projection>): Promise<Projection> {
-									const task = (async (): Promise<Projection> => { try { active(); if (!admitting || projectionClaimed || !checkpoint.selected || typeof projection !== 'function') throw new TypeError('Projection requires selected live coverage.');
+									const task = (async () => { try { active(); if (!admitting || projectionClaimed || !checkpoint.selected || typeof projection !== 'function') throw new TypeError('Projection requires selected live coverage.');
 										projectionClaimed = true;
 										const view = Object.freeze({ gl, texture: output.texture, checkpoint, width: checkpoint.width, height: checkpoint.height });
 										SELECTED.set(output.texture, Object.freeze({ view, check: active }));

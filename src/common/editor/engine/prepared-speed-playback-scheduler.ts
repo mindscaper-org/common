@@ -137,7 +137,7 @@ export async function schedulePreparedSpeedPlayback(engine: EngineRuntimeHost, f
 
 /** Sample-scale loops need native looping; copying at most4096 frames stays bounded at32channels. */
 function smallSilentLoopBody(engine: EngineRuntimeHost, context: AudioContext,
-	prepared: NonNullable<EngineRuntimeHost['preparedSpeedPlayback']>): AudioBuffer | null {
+	prepared: NonNullable<EngineRuntimeHost['preparedSpeedPlayback']>) {
 	if (!isPlaybackLoopEnabled(engine) || engine.loop.endFrame <= prepared.durationFrames) return null;
 	const seconds = (engine.loop.endFrame - engine.loop.startFrame) / (engine.sampleRate * engine.playbackRate);
 	const frames = Math.ceil(seconds * prepared.sampleRate);

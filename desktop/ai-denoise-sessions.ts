@@ -43,7 +43,7 @@ export class AiDenoiseSessions {
 		let child: Child | undefined, timer: ReturnType<typeof setInterval> | undefined;
 		let derivedModel: StagedDpdfNet2WebGpuModel | undefined;
 		let closed = false, attached = false, lastHeartbeat = Date.now();
-		const close = (): void => {
+		const close = () => {
 			if (closed) return;
 			closed = true;
 			if (timer) clearInterval(timer);
@@ -132,8 +132,8 @@ export class AiDenoiseSessions {
 		} catch (error) { if (!closed) { this.fail(port, error, !attached); close(); } }
 	}
 	dispose(): void { if (this.disposed) return; this.disposed = true; for (const entry of this.sessions.values()) entry.close(); }
-	private report(error: unknown): void { try { this.options.onError(error); } catch { /* Diagnostics do not own the lease. */ } }
-	private fail(port: AiDenoisePort, error: unknown, ownsPort = true): void {
+	private report(error: unknown) { try { this.options.onError(error); } catch { /* Diagnostics do not own the lease. */ } }
+	private fail(port: AiDenoisePort, error: unknown, ownsPort = true) {
 		this.report(error);
 		if (!ownsPort) return;
 		try { port.postMessage({ type: 'error', message: 'AI denoising is unavailable. Install DPDFNet2 in Model Manager, or use Enhance Dialogue for offline processing.' }); }

@@ -273,7 +273,7 @@ function closedRecord(
 	return Object.freeze(result);
 }
 
-function denseArray(value: unknown, name: string, maximumLength = Number.MAX_SAFE_INTEGER): readonly unknown[] {
+function denseArray(value: unknown, name: string, maximumLength = Number.MAX_SAFE_INTEGER) {
 	if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype) {
 		throw new TypeError(`${name} must be a standard dense data array.`);
 	}
@@ -324,7 +324,7 @@ function nonEmptyString(value: unknown, name: string): string {
 	return value;
 }
 
-function greatestCommonDivisor(left: bigint, right: bigint): bigint {
+function greatestCommonDivisor(left: bigint, right: bigint) {
 	while (right !== 0n) { const remainder = left % right; left = right; right = remainder; }
 	return left || 1n;
 }

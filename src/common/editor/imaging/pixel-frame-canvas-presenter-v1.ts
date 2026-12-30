@@ -49,7 +49,7 @@ export function paintPixelFrameCanvasV1(canvas: HTMLCanvasElement, frameValue: P
 export function clearPixelFrameCanvasV1(canvas: HTMLCanvasElement): void { canvasGeometry(canvas).clear(); }
 
 /** Missing declarations qualify only when native creation ignores the newer color-space member. */
-function qualifyLegacyColorSpace(canvas: HTMLCanvasElement, check: () => void): void {
+function qualifyLegacyColorSpace(canvas: HTMLCanvasElement, check: () => void) {
 	if (typeof Node === 'undefined' || typeof Document === 'undefined') throw new RangeError('Legacy default-sRGB canvas qualification is unavailable.');
 	const owner = Object.getOwnPropertyDescriptor(Node.prototype, 'ownerDocument')?.get;
 	if (!owner) throw new RangeError('Legacy default-sRGB canvas ownership is unavailable.');

@@ -161,7 +161,7 @@ function linuxStorageMigrationPaths(paths: DesktopStoragePaths, legacyAppData: s
 	};
 }
 
-function findPortableSettingsDirectory(options: DesktopStorageBootstrapOptions): string | null {
+function findPortableSettingsDirectory(options: DesktopStorageBootstrapOptions) {
 	const { app, platform, environment } = options;
 	let executable = app.getPath('exe');
 	if (platform === 'linux' && environment.APPIMAGE) executable = environment.APPIMAGE;
@@ -180,7 +180,7 @@ function findPortableSettingsDirectory(options: DesktopStorageBootstrapOptions):
 	}
 }
 
-async function hasChosenLegacyModels(configRoot: string): Promise<boolean> {
+async function hasChosenLegacyModels(configRoot: string) {
 	try {
 		const settings: unknown = JSON.parse(await readFile(join(configRoot, 'desktop-settings.json'), 'utf8'));
 		if (!settings || typeof settings !== 'object' || !('schemaVersion' in settings)

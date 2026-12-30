@@ -95,7 +95,7 @@ export function createTakeCycleOpenRecoveryCoordinator(
 		}
 	}
 
-	async function defer(kind: DeferredKind, operation: DeferredOperation): Promise<boolean> {
+	async function defer(kind: DeferredKind, operation: DeferredOperation) {
 		if (!authority && !dependencies.state.takeCycleRecoveryInspecting) {
 			await operation();
 			return true;
@@ -140,7 +140,7 @@ export function createTakeCycleOpenRecoveryCoordinator(
 	async function settle(
 		pending: TakeCyclePendingOpenRecovery,
 		decision: TakeMediaRecoveryDecision,
-	): Promise<void> {
+	) {
 		try {
 			await dependencies.recover(pending, decision);
 		} catch (error) {
@@ -184,7 +184,7 @@ export function createTakeCycleOpenRecoveryCoordinator(
 	async function finishSettlement(
 		pending: TakeCyclePendingOpenRecovery,
 		resumeDeferred: boolean,
-	): Promise<void> {
+	) {
 		assertCurrentProject(pending.projectId);
 		if (authority !== pending || dependencies.state.takeCycleRecovery !== pending) {
 			throw new Error('Take cycle recovery authority changed during settlement.');

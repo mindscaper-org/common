@@ -259,11 +259,11 @@ export class PixelPreviewPresentationV1 {
 		return this.#closing;
 	}
 
-	#addStatus(id: string, tier: PhotoLibraryPreviewTierV1): void {
+	#addStatus(id: string, tier: PhotoLibraryPreviewTierV1) {
 		this.#statuses.set(targetKey(id, tier), { photoId: id, tier, status: 'pending', error: null, notices: Object.freeze([]) });
 	}
 	#cancel(): void { this.#generation += 1; this.#active?.controller.abort(); }
-	#clearAll(retained?: ReadonlyMap<string, PixelPreviewTargetStatusV1>): void {
+	#clearAll(retained?: ReadonlyMap<string, PixelPreviewTargetStatusV1>) {
 		const failures: unknown[] = [];
 		for (const [key, target] of this.#targets) {
 			if (retained?.has(key)) continue;
@@ -273,7 +273,7 @@ export class PixelPreviewPresentationV1 {
 		if (failures.length === 1) throw failures[0];
 		if (failures.length > 1) throw new AggregateError(failures, 'Preview backing cleanup failed.');
 	}
-	#assertOpen(): void { if (this.#closed) throw new Error('Pixel presentation is closed.'); }
+	#assertOpen() { if (this.#closed) throw new Error('Pixel presentation is closed.'); }
 	#notify(): void {
 		try { this.#listener?.(this.snapshot()); }
 		catch (error) { this.#recordCleanup(error); }
@@ -305,7 +305,7 @@ export class PixelPreviewPresentationV1 {
 		this.#notify();
 		void this.#run(job, readPreview).then(resolve, reject);
 	}
-	#current(job: Job): boolean {
+	#current(job: Job) {
 		return !this.#closed && job.generation === this.#generation && Reflect.apply(SIGNAL_ABORTED, job.controller.signal, []) === false
 			&& this.#targets.get(job.key)?.canvas === job.canvas;
 	}
@@ -369,7 +369,7 @@ export class PixelPreviewPresentationV1 {
 			this.#notify();
 		}
 	}
-	#assertBackingBudget(job: Job, bytes: number): void {
+	#assertBackingBudget(job: Job, bytes: number) {
 		let tierBytes = bytes, backingBytes = bytes;
 		for (const [key, target] of this.#targets) {
 			if (key === job.key) continue;

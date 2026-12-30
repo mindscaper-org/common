@@ -136,7 +136,7 @@ export function folderAwareReorderTrack(
 	}, laneGroups);
 }
 
-function markFolderAware(project: object): FolderedTrackProject {
+function markFolderAware(project: object) {
 	const candidate = project as FolderedTrackProject;
 	candidate[FOLDER_AWARE_TRACK_STRUCTURE_EDIT] = true;
 	return candidate;

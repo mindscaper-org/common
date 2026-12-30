@@ -63,7 +63,7 @@ export async function provideChunkStreamStorageChunk(
 	}
 }
 
-function normalizeStorageChannels(value: unknown, channelCount: number, frames: number): Float32Array<ArrayBuffer>[] {
+function normalizeStorageChannels(value: unknown, channelCount: number, frames: number) {
 	if (!Array.isArray(value) || value.length !== channelCount) {
 		throw new TypeError(`A storage chunk must contain ${channelCount} planar channels.`);
 	}

@@ -89,7 +89,7 @@ export function createExternalFfmpegShotOutputParser(limits: Readonly<{
 	const invalid = (message: string) => (
 		new ExternalFfmpegShotOutputError('metadata-invalid', message)
 	);
-	const finishPending = (): void => {
+	const finishPending = () => {
 		if (pending === null) return;
 		if (pending.frame !== expectedFrame) throw invalid('FFmpeg shot frames are not contiguous.');
 		if (pending.scorePercent === null) throw invalid('FFmpeg omitted a scene score for a source frame.');
@@ -226,7 +226,7 @@ class BoundedLineStream {
 		this.#pending = '';
 	}
 
-	#append(text: string): void {
+	#append(text: string) {
 		this.#pending += text;
 		let newline = this.#pending.indexOf('\n');
 		while (newline !== -1) {
@@ -239,7 +239,7 @@ class BoundedLineStream {
 		}
 	}
 
-	#acceptLine(value: string): void {
+	#acceptLine(value: string) {
 		const line = value.endsWith('\r') ? value.slice(0, -1) : value;
 		if (Buffer.byteLength(line, 'utf8') > MAXIMUM_LINE_BYTES) {
 			throw outputInvalid('FFmpeg shot output contains an oversized line.');

@@ -169,7 +169,7 @@ export class FramescaperNativeImageSequenceDecodeAuthority {
 	async #decode(
 		owner: object,
 		request: Extract<FramescaperNativeImageSequenceDecodeRequest, { operation: 'decode' }>,
-	): Promise<unknown> {
+	) {
 		if (request.schemaFamily !== 'framescaper' || request.schemaVersion !== 1) {
 			throw new TypeError('Image-sequence decode requires the current Framescaper project identity.');
 		}
@@ -221,14 +221,14 @@ export class FramescaperNativeImageSequenceDecodeAuthority {
 		return bytes;
 	}
 
-	async #release(owner: object, claimId: string): Promise<boolean> {
+	async #release(owner: object, claimId: string) {
 		const claim = this.#claims.get(claimId);
 		if (!claim || claim.owner !== owner) return false;
 		await this.#cleanupClaim(claim);
 		return true;
 	}
 
-	#cleanupClaim(claim: DecodeClaim): Promise<void> {
+	#cleanupClaim(claim: DecodeClaim) {
 		const existing = this.#claimCleanup.get(claim.claimId);
 		if (existing) return existing;
 		const cleanup = this.#removeClaim(claim).finally(() => { this.#claimCleanup.delete(claim.claimId); });
@@ -236,7 +236,7 @@ export class FramescaperNativeImageSequenceDecodeAuthority {
 		return cleanup;
 	}
 
-	async #removeClaim(claim: DecodeClaim): Promise<void> {
+	async #removeClaim(claim: DecodeClaim) {
 		if (!this.#closedClaimHandles.has(claim.claimId)) {
 			try { await claim.handle.close(); }
 			catch (error) {
@@ -422,7 +422,7 @@ export class FramescaperNativeImageSequenceDecodeAuthority {
 		}
 	}
 
-	#assertOpen(): void {
+	#assertOpen() {
 		if (this.#disposeRequested || this.#disposed) {
 			throw new Error('The image-sequence decode authority is disposed.');
 		}
@@ -468,7 +468,7 @@ function opaqueId(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{40}$/u.test(value)) throw new TypeError('An image-sequence opaque ID is invalid.');
 	return value;
 }
-function exactOwner(value: unknown): object {
+function exactOwner(value: unknown) {
 	if (!value || typeof value !== 'object') throw new TypeError('Image-sequence decode requires a renderer owner.');
 	return value;
 }

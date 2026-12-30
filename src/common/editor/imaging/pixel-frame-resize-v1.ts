@@ -60,7 +60,7 @@ function copyRows(pixels: Uint8Array | Uint8ClampedArray, output: Uint8Array, so
 }
 
 function admit(pixels: Uint8Array | Uint8ClampedArray, sourceWidth: number, sourceHeight: number,
-	targetWidth: number, targetHeight: number, signal?: AbortSignal): void {
+	targetWidth: number, targetHeight: number, signal?: AbortSignal) {
 	for (const value of [sourceWidth, sourceHeight, targetWidth, targetHeight]) dimension(value);
 	if (targetWidth * targetHeight > MAXIMUM_OUTPUT_PIXELS) throw new RangeError('Pixel resize output exceeds its pixel ceiling.');
 	if (!ArrayBuffer.isView(pixels) || !SAMPLE_PROTOTYPES.includes(Object.getPrototypeOf(pixels) as object)

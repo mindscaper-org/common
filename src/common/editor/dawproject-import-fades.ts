@@ -52,7 +52,7 @@ function importedClipFades(event: FadeEvent, startFrame: number, durationFrames:
 	return { fadeInFrames: 0, fadeOutFrames: 0,
 		envelope: [...frames].sort(compareNumbersAscending).map((frame) => ({ frame, value: valueAt(frame) })) };
 
-	function subdivide(left: number, right: number): void {
+	function subdivide(left: number, right: number) {
 		const middle = Math.floor((left + right) / 2);
 		if (middle <= left || middle >= right || frames.size >= 4096) return;
 		const leftValue = valueAt(left), rightValue = valueAt(right);

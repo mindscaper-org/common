@@ -77,7 +77,7 @@ export function externalFfmpegAdmissionSupportsDesktopAudioRequest(
 function substitutedArguments(
 	operation: DesktopAudioCodecRequest,
 	files: ExternalFfmpegAudioOperationFiles,
-): readonly string[] {
+) {
 	assertDesktopAudioCodecRequest(operation);
 	assertOperationFiles(files, operation.maximumOutputBytes);
 	const plan = buildDesktopAudioFfmpegPlan(operation);

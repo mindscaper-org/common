@@ -135,7 +135,7 @@ function createCapability(
 		tail = run.then(() => undefined, () => undefined);
 		return run;
 	};
-	const settle = async (operation: string, payload: unknown): Promise<unknown> => {
+	const settle = async (operation: string, payload: unknown) => {
 		try { return await request(operation, payload); }
 		finally { closed = true; port.close(); }
 	};
@@ -309,7 +309,7 @@ function safeClone<Value>(value: Value) {
 	return structuredClone(value);
 }
 
-function copiedChunk(value: unknown, maximum: number): Uint8Array<ArrayBuffer> {
+function copiedChunk(value: unknown, maximum: number) {
 	if (!(value instanceof Uint8Array) || value.byteLength < 1 || value.byteLength > maximum) {
 		throw new RangeError('Persistent delivery chunk is outside the negotiated bound.');
 	}
@@ -368,7 +368,7 @@ function safeFailureCode(value: unknown) {
 	return value;
 }
 
-function defaultScope(): RendererScope {
+function defaultScope() {
 	const scope = globalThis.window as RendererScope | undefined;
 	if (!scope) throw new Error('Persistent delivery private transport requires a renderer window.');
 	return scope;

@@ -241,7 +241,7 @@ function rankEmbedded(
 	index: ReviewedEmbeddedIndex,
 	query: Float32Array,
 	signal: AbortSignal,
-): readonly AssistanceProviderSearchHitV1[] {
+) {
 	const values = index.rows.map((row, indexValue) => {
 		if ((indexValue & 127) === 0) signal.throwIfAborted();
 		const score = index.matrix.dotProduct(indexValue, query);
@@ -300,7 +300,7 @@ function normalizedVector(value: ArrayLike<number>, dimensions: number, label: s
 	return result;
 }
 
-function exactRecord(value: unknown, fields: readonly string[], label: string): Record<string, unknown> {
+function exactRecord(value: unknown, fields: readonly string[], label: string) {
 	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`The ${label} must be a plain record.`);

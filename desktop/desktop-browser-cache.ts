@@ -102,12 +102,12 @@ function missing(error: unknown) {
 	return isObjectValue(error) && 'code' in error && error.code === 'ENOENT';
 }
 
-function optionalStatSync(path: string): Stats | null {
+function optionalStatSync(path: string) {
 	try { return lstatSync(path); }
 	catch (error) { if (missing(error)) return null; throw error; }
 }
 
-async function optionalStat(path: string): Promise<Stats | null> {
+async function optionalStat(path: string) {
 	try { return await lstat(path); }
 	catch (error) { if (missing(error)) return null; throw error; }
 }

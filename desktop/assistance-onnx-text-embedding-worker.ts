@@ -138,7 +138,7 @@ function assertRuntimeJob(context: AssistanceRuntimeFamilyWorkerExecutionContext
 
 function assertSettingsAndGrants(
 	context: AssistanceRuntimeFamilyWorkerExecutionContext,
-): 'transcript' | 'text' {
+) {
 	const { grant, settings } = context;
 	const input = grant.inputs[0];
 	if (grant.inputs.length !== 1 || input === undefined
@@ -185,7 +185,7 @@ function exactModelArtifacts(
 function transcriptRows(
 	bytes: Uint8Array,
 	tokenizer: ReturnType<typeof createAssistanceNomicTokenizerV1>,
-): readonly (readonly number[])[] {
+) {
 	const parsed = parseJson(bytes, 'transcript');
 	if (!isNonArrayObject(parsed)) {
 		throw new TypeError('The nomic transcript JSON root is invalid.');
@@ -198,7 +198,7 @@ function transcriptRows(
 function queryRows(
 	bytes: Uint8Array,
 	tokenizer: ReturnType<typeof createAssistanceNomicTokenizerV1>,
-): readonly (readonly number[])[] {
+) {
 	const text = decodeUtf8(bytes, 'query');
 	return Object.freeze([createAssistanceNomicQueryV1(text, tokenizer).inputIds]);
 }
@@ -311,7 +311,7 @@ function assertExactNames(actual: readonly string[], expected: readonly string[]
 
 function exactOutputs(
 	value: Readonly<Record<string, AssistanceOnnxTensorV1>>,
-): Readonly<Record<string, AssistanceOnnxTensorV1>> {
+) {
 	if (!isNonArrayObject(value)
 		|| JSON.stringify(Object.keys(value).sort()) !== JSON.stringify([...OUTPUT_NAMES].sort())) {
 		throw new TypeError('The nomic ONNX result tensor inventory is invalid.');

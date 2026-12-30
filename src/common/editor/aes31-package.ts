@@ -49,7 +49,7 @@ export async function readAdlPackage(blob: Blob, signal?: AbortSignal): Promise<
 		if (lists.length !== 1) throw new TypeError('An ADL package must contain exactly one ADL.');
 		const list = lists[0];
 		if (list.uncompressedSize > 32 * 1024 * 1024) throw new RangeError('ADL text exceeds its import limit.');
-		const extract = async (entry: (typeof entries)[number]): Promise<Blob> => {
+		const extract = async (entry: (typeof entries)[number]) => {
 			if (!('getData' in entry) || !entry.getData) throw new TypeError('Unreadable ADL package entry.');
 			let bytes = 0;
 			const chunks: Uint8Array<ArrayBuffer>[] = [];

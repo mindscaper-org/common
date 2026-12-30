@@ -28,7 +28,7 @@ export function composeArdourGainCurves(factors: readonly ArdourGainFactor[]): r
 		if (output.length >= 100000) throw new RangeError('Ardour composed gain automation exceeds its point limit.');
 		output.push({ frame, value, interpolation: holdPositions.has(frame) ? 'hold' : 'linear' });
 	};
-	const subdivide = (left: number, right: number): void => {
+	const subdivide = (left: number, right: number) => {
 		if (right - left <= 1) return;
 		const a = valueAt(left), b = valueAt(right);
 		if ([.25, .5, .75].every(fraction => {

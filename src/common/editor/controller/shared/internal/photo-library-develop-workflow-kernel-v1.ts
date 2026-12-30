@@ -147,7 +147,7 @@ export class PhotoLibraryDevelopWorkflowKernelV1<Profile extends PhotoDevelopPro
 		// Each branch proves the correlated fixed schema and command policy.
 		return request as PhotoDevelopApplyForProfileV1<Profile>;
 	}
-	async #apply(context: PhotoDevelopExecutionContextForProfileV1<Profile>, request: Readonly<PhotoDevelopApplyForProfileV1<Profile>>): Promise<PhotoDevelopAcknowledgementForProfileV1<Profile> | null> {
+	async #apply(context: PhotoDevelopExecutionContextForProfileV1<Profile>, request: Readonly<PhotoDevelopApplyForProfileV1<Profile>>) {
 		const port = await this.#acquire(context); if (!port) return null;
 		const receipt = await (Reflect.apply(port.apply, port, [request, { signal: context.signal }]) as Promise<PhotoDevelopAcknowledgementForProfileV1<Profile>>);
 		// A completed native ACK survives late cancellation and retired presentation.
@@ -158,7 +158,7 @@ export class PhotoLibraryDevelopWorkflowKernelV1<Profile extends PhotoDevelopPro
 		catch { if (this.#acknowledgedCurrent(context)) this.#publish({ notice: 'refresh-failed' }); }
 		return receipt;
 	}
-	async #acquire(context: PhotoDevelopExecutionContextForProfileV1<Profile>): Promise<Readonly<PhotoDevelopPortForProfileV1<Profile>> | null> {
+	async #acquire(context: PhotoDevelopExecutionContextForProfileV1<Profile>) {
 		if (!this.#admittedCurrent(context)) return null;
 		const value = await context.acquire(); if (!this.#admittedCurrent(context)) return null;
 		try { const port = capturePhotoDevelopPortForProfileV1(this.#profile, value); return this.#admittedCurrent(context) ? port : null; }
@@ -176,23 +176,23 @@ export class PhotoLibraryDevelopWorkflowKernelV1<Profile extends PhotoDevelopPro
 
 	get #schema(): 2 | 3 { return this.#profile === 'legacy2' ? 2 : 3; }
 	#editable(): boolean { return !this.#closed && !this.#retired && !this.#pending && this.#view.visible && this.#view.document !== null && this.#view.draft !== null; }
-	#current(context: PhotoDevelopExecutionContextForProfileV1<Profile>): boolean {
+	#current(context: PhotoDevelopExecutionContextForProfileV1<Profile>) {
 		const current = context.isCurrent(); return !this.#closed && !this.#retired && current;
 	}
-	#admittedCurrent(context: PhotoDevelopExecutionContextForProfileV1<Profile>): boolean {
+	#admittedCurrent(context: PhotoDevelopExecutionContextForProfileV1<Profile>) {
 		check(context.signal);
 		try { const current = this.#current(context); check(context.signal); return current; }
 		catch (error) { check(context.signal); throw error; }
 	}
-	#acknowledgedCurrent(context: PhotoDevelopExecutionContextForProfileV1<Profile>): boolean {
+	#acknowledgedCurrent(context: PhotoDevelopExecutionContextForProfileV1<Profile>) {
 		try { return this.#current(context); } catch { return false; }
 	}
-	#admit<Value>(admit: () => Value, signal: AbortSignal): Value {
+	#admit<Value>(admit: () => Value, signal: AbortSignal) {
 		check(signal);
 		try { const value = admit(); check(signal); return value; }
 		catch (error) { check(signal); throw error; }
 	}
-	#isCurrent(context: PhotoDevelopExecutionContextForProfileV1<Profile>, epoch: number): boolean {
+	#isCurrent(context: PhotoDevelopExecutionContextForProfileV1<Profile>, epoch: number) {
 		const current = context.isCurrent(); return epoch === this.#epoch && !this.#closed && !this.#retired && current;
 	}
 	#publish(update: Partial<PhotoDevelopWorkflowSnapshotForProfileV1<Profile>>): void {

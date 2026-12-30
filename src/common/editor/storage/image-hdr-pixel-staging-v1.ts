@@ -62,7 +62,7 @@ export async function withImageHdrPixelStagingV1<Result>(
 	} catch (error) { check(); throw error; } })();
 	const entries: Entry[] = [], handles = new WeakMap<object, Entry>(), pending = new Set<Promise<unknown>>(), background: unknown[] = [];
 	let closed = false, busy = false, declared = 0;
-	function launch<Value>(work: () => Promise<Value>): Promise<Value> {
+	function launch<Value>(work: () => Promise<Value>) {
 		const promise = work(); pending.add(promise);
 		void promise.then(() => { pending.delete(promise); }, (error: unknown) => { add(background, error); pending.delete(promise); });
 		return promise;
@@ -148,7 +148,7 @@ export async function withImageHdrPixelStagingV1<Result>(
 }
 
 async function writePixels(writer: OpfsBinaryWriter, byteLength: number,
-	produce: (writer: Readonly<ImageHdrPixelStagingWriterV1>) => void | Promise<void>, check: () => void): Promise<string> {
+	produce: (writer: Readonly<ImageHdrPixelStagingWriterV1>) => void | Promise<void>, check: () => void) {
 	const hash = sha256.create(), pending = new Set<Promise<void>>(), failures: unknown[] = [];
 	let written = 0, closed = false, writing = false;
 	const scoped = Object.freeze({ write(value: Uint8Array<ArrayBuffer>): Promise<void> {
@@ -175,7 +175,7 @@ async function writePixels(writer: OpfsBinaryWriter, byteLength: number,
 	} finally { closed = true; hash.destroy(); }
 }
 
-async function hashSnapshot(blob: Blob, length: number, check: () => void): Promise<string> {
+async function hashSnapshot(blob: Blob, length: number, check: () => void) {
 	const hash = sha256.create();
 	try {
 		for (let offset = 0; offset < length; offset += CHUNK) {
@@ -185,13 +185,13 @@ async function hashSnapshot(blob: Blob, length: number, check: () => void): Prom
 		const digest = hash.digest(); try { return bytesToHex(digest); } finally { Reflect.apply(FILL, digest, [0]); }
 	} finally { hash.destroy(); }
 }
-async function readRange(blob: Blob, offset: number, length: number): Promise<Uint8Array<ArrayBuffer>> {
+async function readRange(blob: Blob, offset: number, length: number) {
 	const slice = Reflect.apply(SLICE, blob, [offset, offset + length]);
 	const buffer = await Reflect.apply(ARRAY_BUFFER, slice, []);
 	if (Number(Reflect.apply(SIZE, buffer, [])) !== length || Reflect.apply(RESIZABLE, buffer, [])) throw new RangeError('HDR native range exceeds its dedicated physical bound.');
 	return new Bytes(buffer);
 }
-function snapshotChunk(value: unknown): Uint8Array<ArrayBuffer> {
+function snapshotChunk(value: unknown) {
 	if (Reflect.apply(TAG, value, []) !== 'Uint8Array') throw new TypeError('HDR staging accepts Uint8Array pixel chunks.');
 	const buffer = Reflect.apply(BUFFER, value, []) as ArrayBuffer;
 	const length = Number(Reflect.apply(LENGTH, value, [])), offset = Number(Reflect.apply(OFFSET, value, []));
@@ -199,7 +199,7 @@ function snapshotChunk(value: unknown): Uint8Array<ArrayBuffer> {
 	if (Number(Reflect.apply(SIZE, buffer, [])) > PLANE || Reflect.apply(RESIZABLE, buffer, [])) throw new RangeError('HDR pixel chunk exceeds its canonical-plane physical bound.');
 	const copy = new Bytes(length); Reflect.apply(SET, copy, [new Bytes(buffer, offset, length)]); return copy;
 }
-async function ownedBytes<Result>(bytes: Uint8Array<ArrayBuffer>, consume: () => Result | Promise<Result>): Promise<Result> {
+async function ownedBytes<Result>(bytes: Uint8Array<ArrayBuffer>, consume: () => Result | Promise<Result>) {
 	const buffer = bytes.buffer, length = bytes.byteLength;
 	let outcome: { value: Result } | { error: unknown };
 	try { outcome = { value: await consume() }; } catch (error) { outcome = { error }; }
@@ -233,7 +233,7 @@ function nativeBackend(): ImageHdrPixelStagingBackendV1 {
 		read: path => repository.loadBinaryRecord({ storage: 'opfs', path }, 'The staged HDR pixels are missing.'),
 		deletePathExact: repository.deletePathExact.bind(repository), close: repository.close.bind(repository) };
 }
-function captureSignal(value: unknown): AbortSignal | undefined {
+function captureSignal(value: unknown) {
 	if (value === undefined) return undefined;
 	Reflect.apply(ABORTED, value, []); return value as AbortSignal;
 }

@@ -21,7 +21,7 @@ export function createLocalAssistanceGuidedCustodyReleaseTracker(
 	const pending = new Set<string>();
 	const inFlight = new Map<string, Promise<boolean>>();
 	const track = (jobId: string): void => { pending.add(identifier(jobId)); };
-	const release = (jobIdValue: string): Promise<boolean> => {
+	const release = (jobIdValue: string) => {
 		const jobId = identifier(jobIdValue);
 		track(jobId);
 		const existing = inFlight.get(jobId);
@@ -30,7 +30,7 @@ export function createLocalAssistanceGuidedCustodyReleaseTracker(
 		inFlight.set(jobId, attempt);
 		return attempt;
 	};
-	const runRelease = async (jobId: string): Promise<boolean> => {
+	const runRelease = async (jobId: string) => {
 		await Promise.resolve();
 		try {
 			const released = await releasePort(jobId);
@@ -42,7 +42,7 @@ export function createLocalAssistanceGuidedCustodyReleaseTracker(
 			inFlight.delete(jobId);
 		}
 	};
-	const releaseMany = async (jobIds: readonly string[]): Promise<boolean> => {
+	const releaseMany = async (jobIds: readonly string[]) => {
 		const results = await Promise.all([...new Set(jobIds)].map(release));
 		return results.every(Boolean);
 	};

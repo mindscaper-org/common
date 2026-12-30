@@ -182,7 +182,7 @@ export class SourceRepository {
 		}
 	}
 
-	async #deleteAtomically(sourceId: string, repository: SourceDeletionRepository): Promise<void> {
+	async #deleteAtomically(sourceId: string, repository: SourceDeletionRepository) {
 		const deletion = await repository.detachIfUnreferenced(sourceId);
 		if (deletion.status === 'retained') {
 			throw new Error(`Source ${sourceId} is retained by derived source ${deletion.dependentSourceId}.`);
@@ -207,7 +207,7 @@ export class SourceRepository {
 	async #deleteDetachedMedia(
 		mediaAsset: StorageRecord | null,
 		derivatives: readonly StorageRecord[],
-	): Promise<void> {
+	) {
 		const disposable = mediaAsset
 			? await this.#options.media.prepareDetachedPayloadDisposal(mediaAsset)
 			: null;

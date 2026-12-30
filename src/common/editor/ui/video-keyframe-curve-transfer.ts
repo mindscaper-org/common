@@ -185,7 +185,7 @@ function context(model: EditableModel) {
 	});
 }
 
-function editableModel(value: VideoKeyframeDialogModel): EditableModel {
+function editableModel(value: VideoKeyframeDialogModel) {
 	if (!value.clipId || !value.composition || !value.keyframes || value.sequenceFrameCount <= 0) {
 		throw new TypeError('An editable V20 video keyframe model is required.');
 	}

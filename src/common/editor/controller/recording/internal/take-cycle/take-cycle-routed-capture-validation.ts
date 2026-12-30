@@ -248,7 +248,7 @@ function nonNegativeTakeCycleRoutedInteger(value: unknown, name: string) {
 	return Number(value);
 }
 
-function dataRecord(value: unknown, name: string): Readonly<Record<string, unknown>> {
+function dataRecord(value: unknown, name: string) {
 	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`${name} must be a data record.`);
@@ -260,7 +260,7 @@ function closedRecord(
 	value: unknown,
 	name: string,
 	keys: readonly string[],
-): Readonly<Record<string, unknown>> {
+) {
 	const record = dataRecord(value, name);
 	const ownKeys = Reflect.ownKeys(record);
 	if (ownKeys.length !== keys.length || ownKeys.some((key) => typeof key !== 'string' || !keys.includes(key))) {

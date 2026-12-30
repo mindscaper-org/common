@@ -87,7 +87,7 @@ export async function withMaskRasterSourceScopeV1<Result>(references: readonly R
 		retained.clear();
 	}
 
-	async function authenticate(reference: Readonly<BrushMaskResourceReferenceV1>): Promise<void> {
+	async function authenticate(reference: Readonly<BrushMaskResourceReferenceV1>) {
 		let live = true, claimed = false, child: Promise<void> | undefined, deliveryRefusal: TypeError | undefined;
 		const accept = (bytes: Uint8Array<ArrayBuffer>) => {
 			if (!live || claimed) {
@@ -168,12 +168,12 @@ export function scopedBrushMaskResourceV1(scope: unknown, storageKey: string): R
 	return entry.resource;
 }
 
-function currentScope(value: unknown): ScopeState {
+function currentScope(value: unknown) {
 	const state = SCOPES.get(value as object);
 	if (!state) throw new TypeError('Brush scope requires a genuine active owner identity.');
 	check(state.signal); return state;
 }
-function captureReferences(value: unknown): Map<string, Readonly<BrushMaskResourceReferenceV1>> {
+function captureReferences(value: unknown) {
 	const values = array(value, 'brush scope references', 0, MAX_REFERENCES), references = new Map<string, Readonly<BrushMaskResourceReferenceV1>>();
 	let bytes = 0;
 	for (const value of values) {
@@ -189,7 +189,7 @@ function captureReferences(value: unknown): Map<string, Readonly<BrushMaskResour
 	}
 	return references;
 }
-function captureKeys(value: unknown, references: ReadonlyMap<string, Readonly<BrushMaskResourceReferenceV1>>): Set<string> {
+function captureKeys(value: unknown, references: ReadonlyMap<string, Readonly<BrushMaskResourceReferenceV1>>) {
 	const size = Reflect.apply(SET_SIZE, value, []) as number;
 	if (size > MAX_REFERENCES) throw new RangeError('Brush retained selection exceeds its capacity.');
 	const iterator = Reflect.apply(SET_VALUES, value, []) as SetIterator<unknown>, keys = new Set<string>();
@@ -201,7 +201,7 @@ function captureKeys(value: unknown, references: ReadonlyMap<string, Readonly<Br
 	if (!(Reflect.apply(SET_NEXT, iterator, [])).done) throw new TypeError('Brush retained selection changed during capture.');
 	return keys;
 }
-function captureSignal(value: unknown): AbortSignal | undefined {
+function captureSignal(value: unknown) {
 	if (value === undefined) return undefined;
 	Reflect.apply(CHECK, value, []);
 	if (Object.getPrototypeOf(value) !== AbortSignal.prototype || ['aborted', 'reason', 'throwIfAborted', 'addEventListener', 'removeEventListener'].some(key => Object.hasOwn(value as object, key))) {

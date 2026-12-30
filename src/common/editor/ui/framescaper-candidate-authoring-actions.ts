@@ -86,7 +86,7 @@ function exactSurfaces(value: unknown): readonly FramescaperCandidateAuthoringSu
 	return Object.freeze(surfaces);
 }
 
-function exactSurface(value: unknown): FramescaperCandidateAuthoringSurface {
+function exactSurface(value: unknown) {
 	if (typeof value !== 'string' || !SURFACES.has(value)) {
 		throw new RangeError('The Framescaper candidate authoring surface is unsupported.');
 	}

@@ -132,7 +132,7 @@ export async function createLocalAssistanceGuidedHighlightAudioSignalsV1(request
 function createWindows(
 	authority: ReturnType<typeof reviewSourceTimeAuthority>,
 	settings: HighlightSettings,
-): readonly LocalAssistanceGuidedHighlightWindowV1[] {
+) {
 	const totalFrames = authority.selectionEndFrame - authority.selectionStartFrame;
 	const minimumFrames = safeMultiply(authority.sampleRate, settings.minimumDurationSeconds,
 		'highlight minimum duration');
@@ -171,7 +171,7 @@ function nearestAdmittedEndIndex(
 	target: number,
 	minimumDuration: number,
 	maximumDuration: number,
-): number | null {
+) {
 	const start = frames.row(startIndex).timelineFrame;
 	let first = lowerBoundTimeline(frames, start + minimumDuration);
 	if (first <= startIndex) first = startIndex + 1;
@@ -229,7 +229,7 @@ function windowDynamics(
 	window: LocalAssistanceGuidedHighlightWindowV1,
 	video: LocalAssistanceGuidedHighlightVideoSignalsV1,
 	envelope: Float64Array,
-): number {
+) {
 	const relativeStart = window.startFrame - video.selectionStartFrame;
 	const relativeEnd = window.endFrame - video.selectionStartFrame;
 	const audioStart = Number(scaleSampleFrame(

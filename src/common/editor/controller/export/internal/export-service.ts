@@ -460,7 +460,7 @@ export function createEditorExportService(runtime: ExportServiceRuntime) {
 	const cancelPersistentAudioDelivery = () => handleExportAction('cancel', null, null, 'persistent');
 	async function conformPersistentExport(
 		plan: RuntimeValue, encoded: RuntimeValue, start = 0, end = 1,
-	): Promise<readonly DeliveryConformanceFinding[]> {
+	) {
 		reportPersistentProgress(start + (end - start) * 0.92);
 		const findings = await conformDeliveredExport(plan, encoded);
 		reportPersistentProgress(start + (end - start) * 0.98);

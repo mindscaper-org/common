@@ -83,7 +83,7 @@ function dataRecord(
 	value: unknown,
 	name: string,
 	keys: readonly string[],
-): Record<string, unknown> {
+) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be a plain record.`);
 	}

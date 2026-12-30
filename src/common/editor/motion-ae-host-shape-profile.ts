@@ -9,7 +9,7 @@ export interface MotionAeShapeProfile {
 }
 const fields: readonly (keyof MotionAeShapeProfile['mapping'])[] = ['groupNormal', 'fillNormal', 'strokeNormal', 'fillNonzero', 'fillEvenodd',
 	'capButt', 'capRound', 'capSquare', 'joinMiter', 'joinRound', 'joinBevel', 'pathForward', 'pathReversed'];
-function record(value: unknown, keys: readonly string[]): Record<string, unknown> {
+function record(value: unknown, keys: readonly string[]) {
 	if (!value || typeof value !== 'object' || Object.prototype.toString.call(value) === '[object Array]') throw new Error('Shape profile requires a record.');
 	const input = value as Record<string, unknown>; let count = 0;
 	for (const key in input) if (Object.hasOwn(input, key)) {

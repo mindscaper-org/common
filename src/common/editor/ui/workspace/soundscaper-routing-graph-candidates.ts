@@ -398,7 +398,7 @@ function requiredEntry<Entry extends { readonly id: string }>(
 	entries: readonly Entry[],
 	id: string,
 	label: string,
-): Entry {
+) {
 	const entry = entries.find((candidate) => candidate.id === id);
 	if (!entry) throw new RangeError(`The ${label} ${id} no longer exists.`);
 	return entry;

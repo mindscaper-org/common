@@ -355,7 +355,7 @@ function analysisBody(
 	analysisId: string,
 	assets: ReadonlyMap<string, Uint8Array<ArrayBuffer> | VideoMotionAnalysisBodyV1> | undefined,
 	cache: Map<string, VideoMotionAnalysisBodyV1>,
-): VideoMotionAnalysisBodyV1 {
+) {
 	const cached = cache.get(analysisId);
 	if (cached) return cached;
 	const reference = authority.finishing.motionAnalyses.find(({ id }) => id === analysisId);
@@ -380,7 +380,7 @@ function requireAnalysis(
 	});
 }
 
-function adjacentMotion(body: VideoMotionAnalysisBodyV1, frame: number): VideoSimilarityTransformV1 {
+function adjacentMotion(body: VideoMotionAnalysisBodyV1, frame: number) {
 	if (frame === body.startFrame) return identityTransform();
 	if (frame < body.startFrame || frame >= body.endFrame) {
 		throw new RangeError('The V13 source frame is outside its motion analysis range.');
@@ -421,7 +421,7 @@ function rgbaFrame(value: unknown, name: string): UnifiedExactRenderRgbaFrameV13
 
 const cameraPaths = new WeakMap<VideoMotionAnalysisBodyV1, VideoSimilarityTransformV1[]>();
 
-function cameraPathAt(body: VideoMotionAnalysisBodyV1, sourceFrame: number): VideoSimilarityTransformV1 {
+function cameraPathAt(body: VideoMotionAnalysisBodyV1, sourceFrame: number) {
 	let path = cameraPaths.get(body);
 	if (!path) {
 		path = [identityTransform()];

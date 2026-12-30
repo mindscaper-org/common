@@ -67,7 +67,7 @@ export async function streamedOggFlacFrameCount(file: Blob, identification: Uint
 	return 0;
 }
 
-async function readPage(file: Blob, offset: number, signal?: AbortSignal): Promise<Uint8Array<ArrayBuffer> | null> {
+async function readPage(file: Blob, offset: number, signal?: AbortSignal) {
 	const prefix = new Uint8Array(await raceAbortableRead(() => file.slice(offset, offset + 282).arrayBuffer(), signal));
 	if (prefix.length < 27 || prefix[0] !== 0x4f || prefix[1] !== 0x67 || prefix[2] !== 0x67 || prefix[3] !== 0x53
 		|| prefix[4] !== 0 || !prefix[26] || prefix.length < 27 + prefix[26]) return null;
@@ -87,7 +87,7 @@ function describePacket(bytes: Uint8Array, geometry: FlacGeometry, metadata: boo
 	return frameCount ? { frameCount, metadataBytes: 0, lastMetadata: false } : null;
 }
 
-function flacFrameBlockSize(bytes: Uint8Array, geometry: FlacGeometry, frames: number, packets: number): number {
+function flacFrameBlockSize(bytes: Uint8Array, geometry: FlacGeometry, frames: number, packets: number) {
 	if (bytes.length < 6 || bytes[0] !== 0xff || (bytes[1] & 0xfe) !== 0xf8 || bytes[3] & 1) return 0;
 	const assignment = bytes[3] >> 4;
 	if ((assignment < 8 ? assignment + 1 : assignment <= 10 ? 2 : 0) !== geometry.channelCount) return 0;

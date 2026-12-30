@@ -60,7 +60,7 @@ function splitShape(start: InterpolationAnchor, end: InterpolationAnchor, shape:
 	return [{ kind: 'bezier', control1: anchor(ab), control2: anchor(abc, delta) }, { kind: 'bezier', control1: anchor(bcd, delta), control2: anchor(cd) }];
 }
 function lerp(a: readonly [number, number], b: readonly [number, number], amount: number): readonly [number, number] { return [a[0] + (b[0] - a[0]) * amount, a[1] + (b[1] - a[1]) * amount]; }
-function boundedPosition(value: number): Rational {
+function boundedPosition(value: number) {
 	// An inserted Bezier key may solve an irrational parameter; use the shared bounded-rational boundary policy.
 	const result = approximateBoundedFraction(Math.abs(value)); if (!result) throw new RangeError('Bezier key insertion exceeds the exact coordinate domain.');
 	const fraction = publicFraction(result); return value < 0 ? { num: -fraction.num, den: fraction.den } : fraction;

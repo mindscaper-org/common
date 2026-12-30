@@ -232,7 +232,7 @@ export function createVideoRetimePreviewExecutor(
 		start(next);
 	}
 
-	function terminalFault(work: Work, errorValue: unknown): void {
+	function terminalFault(work: Work, errorValue: unknown) {
 		const error = errorValue instanceof Error ? errorValue : new Error(String(errorValue));
 		terminalError = error;
 		presentedKey = null;
@@ -394,7 +394,7 @@ function normalizeExact(numerator: bigint, denominator: bigint, name: string): E
 	return result;
 }
 
-function exactToNumber(value: ExactValue): number {
+function exactToNumber(value: ExactValue) {
 	if (value.numerator === 0n) return 0;
 	const negative = value.numerator < 0n;
 	const numerator = absoluteBigInt(value.numerator);
@@ -428,7 +428,7 @@ function floorBinaryExponent(numerator: bigint, denominator: bigint) {
 	return exponent;
 }
 
-function roundedQuotient(numerator: bigint, denominator: bigint): bigint {
+function roundedQuotient(numerator: bigint, denominator: bigint) {
 	const quotient = numerator / denominator;
 	const remainder = numerator % denominator;
 	const doubled = remainder * 2n;
@@ -449,7 +449,7 @@ function nextRepresentableInside(lower: number, start: ExactValue, end: ExactVal
 	return exactNumberInside(candidate, start, end) ? candidate : Number.NaN;
 }
 
-function nextUp(value: number): number {
+function nextUp(value: number) {
 	if (!Number.isFinite(value)) return value;
 	if (Object.is(value, -0) || value === 0) return Number.MIN_VALUE;
 	const view = new DataView(new ArrayBuffer(8));
@@ -530,27 +530,27 @@ function closedDataSnapshot(value: unknown, name: string, keys: readonly string[
 	return Object.freeze(snapshot);
 }
 
-function modeValue(value: unknown): VideoRetimeFrameDescriptor['mode'] {
+function modeValue(value: unknown) {
 	if (typeof value !== 'string' || !MODES.has(value)) throw new RangeError('Invalid video retime frame mode.');
 	return value as VideoRetimeFrameDescriptor['mode'];
 }
 
-function functionValue(value: unknown, name: string): () => void {
+function functionValue(value: unknown, name: string) {
 	if (typeof value !== 'function') throw new TypeError(`${name} must be a function.`);
 	return value as () => void;
 }
 
-function presentFunction(value: unknown): VideoRetimePreviewMediaPort['present'] {
+function presentFunction(value: unknown) {
 	if (typeof value !== 'function') throw new TypeError('Video retime preview media port.present must be a function.');
 	return value as VideoRetimePreviewMediaPort['present'];
 }
 
-function presentedFunction(value: unknown): (descriptor: VideoRetimeFrameDescriptor) => void {
+function presentedFunction(value: unknown) {
 	if (typeof value !== 'function') throw new TypeError('Video retime preview onPresented must be a function.');
 	return value as (descriptor: VideoRetimeFrameDescriptor) => void;
 }
 
-function greatestCommonDivisor(left: bigint, right: bigint): bigint {
+function greatestCommonDivisor(left: bigint, right: bigint) {
 	left = absoluteBigInt(left);
 	right = absoluteBigInt(right);
 	while (right !== 0n) {

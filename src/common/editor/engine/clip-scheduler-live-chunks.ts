@@ -34,7 +34,7 @@ export async function prepareLiveChunkPlans(
 	const cancel = (item: PreparedLiveChunkPlan) => {
 		try { item.cancel(); } catch { /* Preserve the preparation failure. */ }
 	};
-	const worker = async (): Promise<void> => {
+	const worker = async () => {
 		try {
 			while (next < plans.length && !failed) {
 				throwIfAborted(signal);
@@ -100,7 +100,7 @@ export function startLiveChunkWindow({
 		rejectDone(error);
 	};
 	const onAbort = () => fail(signal?.reason ?? new DOMException('Audio scheduling was aborted.', 'AbortError'));
-	const finishOne = (failed: boolean, error?: unknown): void => {
+	const finishOne = (failed: boolean, error?: unknown) => {
 		if (settled) return;
 		if (failed) { fail(error); return; }
 		completed += 1;
@@ -109,7 +109,7 @@ export function startLiveChunkWindow({
 		cleanup();
 		resolveDone();
 	};
-	const pump = (): void => {
+	const pump = () => {
 		if (settled) return;
 		if (signal?.aborted) { onAbort(); return; }
 		if (timer !== null) clearTimeout(timer);

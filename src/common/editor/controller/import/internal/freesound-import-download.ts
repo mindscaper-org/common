@@ -114,7 +114,7 @@ async function readAdmittedBody(
 	approvedBytes: number,
 	variant: ResolvedFreesoundImportVariant,
 	options: FileSizeWarningOptions,
-): Promise<Blob> {
+) {
 	let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
 	try {
 		const declaredBytes = nullableNonNegativeInteger(response.headers.get('Content-Length'));
@@ -178,7 +178,7 @@ function originalMimeType(value: string, format: string) {
 	return formats[format.trim().toLowerCase()] ?? 'application/octet-stream';
 }
 
-function contentDispositionFileName(value: string | null): string | null {
+function contentDispositionFileName(value: string | null) {
 	if (!value) return null;
 	const encoded = /(?:^|;)\s*filename\*\s*=\s*UTF-8'[^']*'([^;]*)/iu.exec(value)?.[1];
 	if (encoded) {
@@ -204,7 +204,7 @@ function previewFileName(value: string, soundId: number) {
 	return sanitizeSuggestedFileName(safeName.toLowerCase().endsWith('.ogg') ? safeName : `${safeName}.ogg`);
 }
 
-function nullableNonNegativeInteger(value: string | null): number | null {
+function nullableNonNegativeInteger(value: string | null) {
 	if (value === null || value.trim() === '') return null;
 	const number = Number(value);
 	if (!/^\d+$/u.test(value) || !Number.isSafeInteger(number)) {
@@ -213,7 +213,7 @@ function nullableNonNegativeInteger(value: string | null): number | null {
 	return number;
 }
 
-async function responseError(response: Response, fallback: string): Promise<Error> {
+async function responseError(response: Response, fallback: string) {
 	let message = fallback;
 	try {
 		const text = (await response.text()).slice(0, 8_192);

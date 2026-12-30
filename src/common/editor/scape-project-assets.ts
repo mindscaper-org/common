@@ -318,7 +318,7 @@ export function assertScapeProjectFallbackAssets(
 	}
 }
 
-function projectSources(project: unknown): readonly unknown[] {
+function projectSources(project: unknown) {
 	if (!project || typeof project !== 'object' || !Array.isArray((project as Partial<ScapeProjectWithSources>).sources)) {
 		throw new TypeError('The admitted Scape project has invalid sources.');
 	}

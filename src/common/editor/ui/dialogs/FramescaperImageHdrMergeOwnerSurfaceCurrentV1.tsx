@@ -70,7 +70,7 @@ export default function FramescaperImageHdrMergeOwnerSurfaceCurrentV1(props: Pro
 	</AudioEditorDialogShell>;
 }
 
-function retire(scope: Scope): Promise<void> {
+function retire(scope: Scope) {
 	if (scope.closing) return scope.closing;
 	let resolve!: () => void, reject!: (error: unknown) => void;
 	scope.closing = new Promise((yes, no) => { resolve = yes; reject = no; }); scope.sealed = true; scope.stop.abort();

@@ -37,7 +37,7 @@ async function respond(job: Job) {
 	}
 }
 
-async function transcode(job: Job): Promise<number | Blob> {
+async function transcode(job: Job) {
 	const reader = new scope.FileReaderSync();
 	const bytes = await verifiedSndfileWasm();
 	const output = await job.handle?.createSyncAccessHandle?.().catch(() => null);

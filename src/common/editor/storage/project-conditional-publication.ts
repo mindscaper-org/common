@@ -32,7 +32,7 @@ export async function saveStoreProjectIfCurrent(
 				return async (
 					candidate: ProjectDocument,
 					postCommit?: ProjectPostCommitMaintenance,
-				): Promise<ProjectDocument> => {
+				) => {
 					const saved = writeFence === undefined
 						? await repository.saveIfCurrent!(expected, candidate, postCommit)
 						: await repository.saveIfCurrentAndFenced!(expected, candidate, writeFence, postCommit);

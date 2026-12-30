@@ -62,7 +62,7 @@ export function createNativeAacEncoder(request: NativeAacRequest, resources = na
 		if (request.signal?.aborted) fail(abortReason(request.signal));
 		if (failed) throw failure;
 	};
-	const wait = async <Value>(operation: PromiseLike<Value>): Promise<Value> => {
+	const wait = async <Value>(operation: PromiseLike<Value>) => {
 		const observed = Promise.resolve(operation);
 		void observed.catch(() => undefined);
 		assertCurrent();
@@ -136,7 +136,7 @@ export function createNativeAacEncoder(request: NativeAacRequest, resources = na
 		}
 		await wait(pending);
 	};
-	const flush = async (): Promise<number> => {
+	const flush = async () => {
 		assertCurrent();
 		try {
 			await wait(encoder.flush());

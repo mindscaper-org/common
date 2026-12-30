@@ -226,7 +226,7 @@ async function preflightVerification(
 	targets: readonly VerificationTarget[],
 	store: ProjectFallbackIntegrityStore,
 	options: ProjectFallbackIntegrityOptions,
-): Promise<readonly VerificationPlan[]> {
+) {
 	const signal = options.signal;
 	if (targets.some(({ claim }) => claim.kind === 'audio')
 		&& typeof store?.readSourceChunks !== 'function') {
@@ -272,7 +272,7 @@ async function verifyVideoFallback(
 	target: VerificationPlan,
 	store: ProjectFallbackIntegrityStore,
 	signal?: AbortSignal,
-): Promise<Blob> {
+) {
 	const storageKey = sourceStorageKey(target.source);
 	const loaded = await awaitScapeOperation(store.loadMediaAsset?.(storageKey, { signal }), signal);
 	if (loaded == null) {
@@ -302,7 +302,7 @@ function sameFallbackClaim(
 		&& fallbackClaimTarget(left) === fallbackClaimTarget(right);
 }
 
-function fallbackClaimTarget(claim: ScapeProjectFallbackClaim): string | null {
+function fallbackClaimTarget(claim: ScapeProjectFallbackClaim) {
 	if (claim.role === 'video-clip-render-v1') return claim.targetClipId;
 	if (claim.role === 'audio-track-render-v1') return claim.targetTrackId;
 	return null;
@@ -325,7 +325,7 @@ function mediaAssetSize(metadata: unknown, sourceId: string) {
 	return Number(size);
 }
 
-function objectRecord(value: unknown, label: string): Record<PropertyKey, unknown> {
+function objectRecord(value: unknown, label: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError(`${label} must be an object.`);
 	}

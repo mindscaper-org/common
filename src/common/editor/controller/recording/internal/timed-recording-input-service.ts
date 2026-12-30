@@ -115,7 +115,7 @@ export function createTimedRecordingInputService<Stream>(
 		trackId: string,
 		options: PrepareTimedRecordingInputsOptions,
 		scope: TimedRecordingPreparationScope,
-	): Promise<PreparedTimedRecordingInputs> {
+	) {
 		const track = runtime.findTrack(project, trackId);
 		if (!track || track.type !== 'audio') throw createLocalizedError(Error, { ['armTrackForRecording']: runtime.messages.armTrack }, 'armTrackForRecording');
 		const explicitRoute = recordingTrackRoute(routes, track.id);

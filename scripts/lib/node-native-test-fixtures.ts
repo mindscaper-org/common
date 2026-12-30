@@ -35,7 +35,7 @@ interface CopyOptions {
 type CompilerIdentity = (compiler: string) => string | null;
 const compilerIdentities = new Map<string, string | null>();
 
-function compilerIdentity(compiler: string): string | null {
+function compilerIdentity(compiler: string) {
 	if (!compilerIdentities.has(compiler)) {
 		const result = spawnSync(compiler, ['--version'], { encoding: 'utf8' });
 		compilerIdentities.set(compiler, result.status === 0 ? result.stdout : null);
@@ -143,7 +143,7 @@ function regularFileBytes(path: string): Buffer {
 	return readFileSync(path);
 }
 
-function readManifest(bytes: Buffer): FixtureManifest {
+function readManifest(bytes: Buffer) {
 	if (bytes.byteLength > 1024 * 1024) throw new Error('Native fixture manifest exceeds its bound.');
 	const value: unknown = JSON.parse(bytes.toString('utf8'));
 	if (typeof value !== 'object' || value === null || !('schemaVersion' in value) || value.schemaVersion !== 1

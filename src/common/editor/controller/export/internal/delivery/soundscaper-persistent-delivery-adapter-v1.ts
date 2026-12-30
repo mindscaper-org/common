@@ -12,7 +12,6 @@
 import {
 	PLATFORM_TRANSFER_HARD_LIMITS,
 	createBoundedPortMessage,
-	type BoundedPortMessage,
 } from '../../../../platform/bounded-transfer.ts';
 import { assertBoundedJsonStructureV1 } from '../../../../bounded-json-structure-v1.ts';
 import type { MediaWriteReceipt } from '../../../../platform/media-stream-port.ts';
@@ -336,7 +335,7 @@ function normalizedMessage(
 	value: unknown,
 	expectedType: string,
 	label: string,
-): BoundedPortMessage<unknown> {
+) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`The Soundscaper ${label} must be a bounded port message.`);
 	}
@@ -411,7 +410,7 @@ function boundedCursor(value: unknown): string {
 	return value;
 }
 
-function operationSignal(value: unknown): AbortSignal {
+function operationSignal(value: unknown) {
 	if (!value || typeof value !== 'object' || typeof (value as AbortSignal).aborted !== 'boolean'
 		|| typeof (value as AbortSignal).addEventListener !== 'function') {
 		throw new TypeError('A Soundscaper delivery operation requires an AbortSignal.');

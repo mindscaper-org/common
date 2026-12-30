@@ -119,7 +119,7 @@ export class FramescaperNativeWatchCoordinator {
 		for (const ruleId of this.#watchers.keys()) if (!retained.has(ruleId)) this.#closeWatcher(ruleId);
 	}
 
-	#closeWatcher(ruleId: string): void {
+	#closeWatcher(ruleId: string) {
 		const watcher = this.#watchers.get(ruleId);
 		this.#watchers.delete(ruleId);
 		try { watcher?.handle.close(); } catch (error) { this.#onError(error); }
@@ -153,7 +153,7 @@ export class FramescaperNativeWatchCoordinator {
 		return tracked;
 	}
 
-	#replaceSchedule(delayMs: number): void {
+	#replaceSchedule(delayMs: number) {
 		this.#cancelTimer();
 		this.#timer = this.#schedule(() => {
 			this.#timer = null;
@@ -161,7 +161,7 @@ export class FramescaperNativeWatchCoordinator {
 		}, delayMs);
 	}
 
-	#cancelTimer(): void {
+	#cancelTimer() {
 		if (this.#timer === null) return;
 		this.#cancelSchedule(this.#timer);
 		this.#timer = null;

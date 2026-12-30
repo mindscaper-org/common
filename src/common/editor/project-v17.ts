@@ -62,13 +62,13 @@ export function createSoundscaperEditorialDraft(options: AudioEditorProjectV17Op
 	return draft;
 }
 
-function createFoundation(options: AudioEditorProjectV17Options, resourceV2: boolean): AudioEditorProjectV17 {
+function createFoundation(options: AudioEditorProjectV17Options, resourceV2: boolean) {
 	const draft = createFoundationDraft(options, resourceV2);
 	validateV17ProjectBody(draft, {}, resourceV2);
 	return draft as AudioEditorProjectV17;
 }
 
-function createFoundationDraft(options: AudioEditorProjectV17Options, resourceV2: boolean): Record<string, unknown> {
+function createFoundationDraft(options: AudioEditorProjectV17Options, resourceV2: boolean) {
 	const { takeGroups: takeGroupInput = [], ...foundationOptions } = options;
 	const foundation = createProjectRetimeFoundation(
 		foundationOptions,
@@ -109,12 +109,12 @@ export function loadAudioEditorProjectV17(value: unknown): {
 	return { project: clone(candidate), readOnly: false, reason: null };
 }
 
-function dataRecord(value: unknown, name: string): Record<string, unknown> {
+function dataRecord(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Record<string, unknown>;
 }
 
-function clone<Value>(value: Value): Value {
+function clone<Value>(value: Value) {
 	if (value === undefined || value === null) return value;
 	if (typeof structuredClone === 'function') return structuredClone(value);
 	return JSON.parse(JSON.stringify(value)) as Value;

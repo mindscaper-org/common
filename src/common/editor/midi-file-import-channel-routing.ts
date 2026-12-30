@@ -50,7 +50,7 @@ export function routeMidiImportControls(tracks: readonly MidiFileTrack[]): reado
 	} : track);
 }
 
-function mergedEvents(track: MidiFileTrack, index: number, incoming: readonly RoutedEvent[]): MidiFileEvent[] {
+function mergedEvents(track: MidiFileTrack, index: number, incoming: readonly RoutedEvent[]) {
 	const entries: RoutedEvent[] = [...(track.events ?? []).map((event, order) => ({ source: index, order, event })), ...incoming]
 		.sort((left, right) => left.event.frame - right.event.frame || left.source - right.source || left.order - right.order);
 	const output: MidiFileEvent[] = [], delayed: RoutedEvent[] = [];

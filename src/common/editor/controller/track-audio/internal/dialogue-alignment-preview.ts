@@ -10,13 +10,13 @@ export function createDialogueAlignmentPreview(lifetime: EditorControllerLifetim
 	let engine: TakeCompPreviewEngine | null = null, generation = 0;
 	let release: (() => void) | null = null;
 	return { play, stop };
-	async function stop(): Promise<void> {
+	async function stop() {
 		generation++;
 		const previous = engine; engine = null;
 		previous?.stop?.(); release?.(); release = null;
 		await previous?.dispose?.();
 	}
-	async function play(audio: { sampleRate: number; channels: Float32Array[] }, assertCurrent: () => void): Promise<void> {
+	async function play(audio: { sampleRate: number; channels: Float32Array[] }, assertCurrent: () => void) {
 		const stopping = stop();
 		const request = generation;
 		await stopping;

@@ -187,7 +187,7 @@ export function createDawprojectExport(request: DawprojectExportRequest): Dawpro
 	});
 }
 
-function buildTransport(context: DawprojectExportContext): XmlElement {
+function buildTransport(context: DawprojectExportContext) {
 	const project = context.project;
 	const firstTempo = records(record(project.tempoMap).events)[0];
 	const bpm = firstTempo?.bpm ? rationalValue(firstTempo.bpm, 120) : finite(record(project.tempo).bpm, 120);
@@ -294,7 +294,7 @@ function channelRouting(context: DawprojectExportContext, route: DawprojectTrack
 	};
 }
 
-function buildVideoTrack(track: DataRecord, context: DawprojectExportContext): XmlElement {
+function buildVideoTrack(track: DataRecord, context: DawprojectExportContext) {
 	const trackId = String(track.id);
 	if (track.hidden === true) {
 		addDeliveryReportItem(context.draft, {
@@ -365,7 +365,7 @@ function buildMixerNodeTracks(context: DawprojectExportContext, structure: reado
 	return result;
 }
 
-function buildMasterTracks(context: DawprojectExportContext): XmlElement[] {
+function buildMasterTracks(context: DawprojectExportContext) {
 	const master = record(context.project.master);
 	const original = xmlElement('Track', {
 		contentType: 'audio', loaded: true, id: context.ids.id('master-track'), name: 'Master',
@@ -397,7 +397,7 @@ function buildMasterTracks(context: DawprojectExportContext): XmlElement[] {
 	})])];
 }
 
-function buildChannel(context: DawprojectExportContext, key: string, spec: ChannelSpec): XmlElement {
+function buildChannel(context: DawprojectExportContext, key: string, spec: ChannelSpec) {
 	if (spec.effects.length > 0) {
 		addDeliveryReportItem(context.draft, {
 			code: 'dawproject.effects-omitted',
@@ -439,11 +439,11 @@ function buildChannel(context: DawprojectExportContext, key: string, spec: Chann
 	]);
 }
 
-function buildMetadata(project: DataRecord, title: string): XmlElement {
+function buildMetadata(project: DataRecord, title: string) {
 	const metadata = record(project.metadata);
 	const tags = projectAudioMetadata(metadata);
 	let foldedTags: ReadonlyMap<string, string> | undefined;
-	const tag = (key: typeof METADATA_TAG_KEYS[number]): string | undefined => {
+	const tag = (key: typeof METADATA_TAG_KEYS[number]) => {
 		if (tags[key] !== undefined) return tags[key];
 		if (!foldedTags) {
 			const prepared = new Map<string, string>();
@@ -470,7 +470,7 @@ function buildMetadata(project: DataRecord, title: string): XmlElement {
 		.map(([name, value]) => xmlElement(name, {}, [], String(value))));
 }
 
-function reportProjectOmissions(context: DawprojectExportContext, sequenceId?: string): void {
+function reportProjectOmissions(context: DawprojectExportContext, sequenceId?: string) {
 	const { draft, project } = context;
 	reportInterchangeCaptionTrackOmission(draft, project, 'dawproject', sequenceId);
 	const sequences = records(project.sequences);
@@ -505,7 +505,7 @@ function reportProjectOmissions(context: DawprojectExportContext, sequenceId?: s
 	}
 }
 
-function tempoMapOf(project: DataRecord): HoldTempoMap | null {
+function tempoMapOf(project: DataRecord) {
 	const map = record(project.tempoMap);
 	if (!Array.isArray(map.events) || map.events.length === 0) return null;
 	return map as unknown as HoldTempoMap;

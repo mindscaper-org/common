@@ -351,7 +351,7 @@ function admitOutput(value: unknown): Readonly<VampAnalyzerOutputDescriptor> {
 	});
 }
 
-function admitExtents(value: unknown): Readonly<{ minimumValue: number; maximumValue: number }> {
+function admitExtents(value: unknown) {
 	const record = closedRecord(value, ['minimumValue', 'maximumValue'], 'Vamp output extents');
 	const minimumValue = finite(record.minimumValue, 'output minimum');
 	const maximumValue = finite(record.maximumValue, 'output maximum');
@@ -372,7 +372,7 @@ function admitTime(value: unknown, duration: boolean): Readonly<VampAnalyzerTime
 
 function admittedArray<T>(
 	value: unknown, maximum: number, label: string, admit: (entry: unknown) => T,
-): readonly T[] {
+) {
 	if (!Array.isArray(value) || value.length > maximum) throw new RangeError(`${label} exceed their admitted limit.`);
 	return Object.freeze(value.map(admit));
 }
@@ -384,7 +384,7 @@ function uniqueIdentifiers(values: readonly Readonly<{ identifier: string }>[], 
 
 function closedRecord<const Keys extends readonly string[]>(
 	value: unknown, keys: Keys, label: string,
-): Record<Keys[number], unknown> {
+) {
 	const record = openRecord(value, label);
 	const actual = Object.keys(record).sort();
 	const expected = [...keys].sort();
@@ -394,7 +394,7 @@ function closedRecord<const Keys extends readonly string[]>(
 	return record as Record<Keys[number], unknown>;
 }
 
-function openRecord(value: unknown, label: string): Record<string, unknown> {
+function openRecord(value: unknown, label: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${label} must be a record.`);
 	const prototype = Object.getPrototypeOf(value) as unknown;
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${label} must be a plain record.`);
@@ -446,7 +446,7 @@ function boolean(value: unknown, label: string): boolean {
 	return value;
 }
 
-function enumeration<const Value extends string>(value: unknown, values: readonly Value[], label: string): Value {
+function enumeration<const Value extends string>(value: unknown, values: readonly Value[], label: string) {
 	if (typeof value !== 'string' || !values.includes(value as Value)) throw new TypeError(`Invalid Vamp ${label}.`);
 	return value as Value;
 }

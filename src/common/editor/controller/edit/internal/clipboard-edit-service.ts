@@ -337,7 +337,7 @@ export function createClipboardEditService(
 	async function disjoinLabeledRegions(
 		regions: readonly Readonly<{ startFrame: number; endFrame: number }>[],
 		trackIds: readonly string[],
-	): Promise<boolean> {
+	) {
 		dependencies.lifetime.assertActive();
 		if (dependencies.editingBlocked()) return false;
 		const project = dependencies.getProject();
@@ -371,7 +371,7 @@ export function createClipboardEditService(
 	function detachCommandsForClip(
 		clip: ClipboardEditClip,
 		regions: readonly (readonly [number, number])[],
-	): AudioEditorCommand[] {
+	) {
 		if (!regions.length) return [];
 		const commands: AudioEditorCommand[] = [];
 		if (clip.avLinkId) commands.push({ type: 'clip/unlink-av', clipId: clip.id });
@@ -386,7 +386,7 @@ export function createClipboardEditService(
 	function collectSplitTargetClipIds(
 		project: ClipboardEditProject,
 		requestedTrackIds: string | readonly string[] | null,
-	): readonly string[] {
+	) {
 		if (requestedTrackIds != null) {
 			const trackIds = new Set(Array.isArray(requestedTrackIds) ? requestedTrackIds : [requestedTrackIds]);
 			return project.tracks

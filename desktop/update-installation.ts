@@ -131,7 +131,7 @@ export class DesktopUpdateInstallation {
 		if (this.#options.accepts && !this.#options.accepts(installer)) throw new Error('Update installer does not match this application.');
 		return installer;
 	}
-	async #clearPending(): Promise<void> { await rm(join(this.#options.root, 'pending.json'), { force: true }); }
+	async #clearPending() { await rm(join(this.#options.root, 'pending.json'), { force: true }); }
 }
 
 async function verifyInstaller(path: string, installer: UpdateInstaller) {

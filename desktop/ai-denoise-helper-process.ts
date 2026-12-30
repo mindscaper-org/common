@@ -68,7 +68,7 @@ parent?.on('message', event => {
 	} else fail(new TypeError('Invalid denoising helper initialization.'));
 });
 
-async function prepare(message: { request: unknown; grant: Grant; provider: SherpaExecutionProvider }): Promise<void> {
+async function prepare(message: { request: unknown; grant: Grant; provider: SherpaExecutionProvider }) {
 	const request = aiDenoiseRequest(message.request), grant = message.grant;
 	await authenticateAiDenoiseModel(grant.modelPath);
 	const verified = await verifyAssistanceNativeRuntimePayload({ manifest: grant.manifest, targetId: grant.targetId, outputRoot: grant.runtimeRoot });

@@ -48,7 +48,7 @@ export function bundledAudioCodecIdForOperation(
 	return null;
 }
 
-function operationMatches(codec: BundledAudioCodecId, operation: DesktopCodecOperation): boolean {
+function operationMatches(codec: BundledAudioCodecId, operation: DesktopCodecOperation) {
 	if (!operation || operation.mediaKind !== 'audio'
 		|| operation.pixelFormat !== null || operation.width !== null || operation.height !== null
 		|| operation.profile !== null || operation.direction !== 'decode' && operation.direction !== 'encode') {

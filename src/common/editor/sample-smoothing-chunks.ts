@@ -49,7 +49,7 @@ export async function* smoothSampleReplacementChunks(
 			for (let channelIndex = channel ?? 0; channelIndex < (channel === null ? channelCount : channel + 1); channelIndex += 1) {
 				const input = original[channelIndex];
 				const output = channels[channelIndex];
-				const readFrame = (frame: number): number | undefined => {
+				const readFrame = (frame: number) => {
 					const local = frame - start;
 					if (local >= 0 && local < input.length) return input[local];
 					const owner = Math.floor(frame / chunkFrames);
@@ -76,7 +76,7 @@ export async function* smoothSampleReplacementChunks(
 }
 
 /** Kernels always read original PCM, including at the edges of a replacement chunk. */
-function triangle(readFrame: (frame: number) => number | undefined, frame: number, sourceFrames: number, radius: number): number {
+function triangle(readFrame: (frame: number) => number | undefined, frame: number, sourceFrames: number, radius: number) {
 	let sum = 0;
 	let weights = 0;
 	const first = Math.max(-radius, -frame);

@@ -146,7 +146,7 @@ export function createFramescaperWebVcrController(
 		return guestLifecycle.activate(activateReserved);
 	}
 
-	async function activateReserved(isCurrent: () => boolean): Promise<void> {
+	async function activateReserved(isCurrent: () => boolean) {
 		assertAvailable();
 		if (recoveryOwned()) {
 			modeActive = true;
@@ -191,7 +191,7 @@ export function createFramescaperWebVcrController(
 		}
 	}
 
-	async function close(): Promise<void> {
+	async function close() {
 		assertOperational();
 		if (!modeActive && !recoveryOwned() && !host) return;
 		if (captureWorkActive(activeCapturePhase()) || recoveryOwned()) {
@@ -215,7 +215,7 @@ export function createFramescaperWebVcrController(
 		});
 	}
 
-	function record(): Promise<void> {
+	function record() {
 		assertOperational();
 		if (recordPromise) return recordPromise;
 		let resolve!: () => void;
@@ -279,7 +279,7 @@ export function createFramescaperWebVcrController(
 		return operation;
 	}
 
-	async function stopReserved(): Promise<void> {
+	async function stopReserved() {
 		if (!['countdown', 'recording', 'paused'].includes(activeCapturePhase())) {
 			throw new Error('Web VCR has no active recording to stop.');
 		}
@@ -377,7 +377,7 @@ export function createFramescaperWebVcrController(
 		return bridge.dispatch(command);
 	}
 
-	function receiveHostSnapshot(value: Readonly<WebVcrSnapshot>): void {
+	function receiveHostSnapshot(value: Readonly<WebVcrSnapshot>) {
 		if (disposal) return;
 		let next: Readonly<WebVcrSnapshot>;
 		try { next = normalizeWebVcrSnapshot(value); }
@@ -429,7 +429,7 @@ export function createFramescaperWebVcrController(
 	function warn(error: unknown) {
 		try { options.onWarning?.(error); } catch { /* Warning sinks cannot own capture. */ }
 	}
-	function attachMonitor(value: Readonly<WebVcrAudioMonitor>): () => void {
+	function attachMonitor(value: Readonly<WebVcrAudioMonitor>) {
 		value.setMuted(host?.monitorMuted ?? false);
 		monitor = value;
 		return () => { if (monitor === value) monitor = null; };
@@ -481,7 +481,7 @@ export function createFramescaperWebVcrController(
 		});
 	}
 
-	async function cleanupResolvedRecovery(): Promise<void> {
+	async function cleanupResolvedRecovery() {
 		const reference = sessionReference();
 		if (reference) {
 			await setHostCaptureState('ready').catch(warn);

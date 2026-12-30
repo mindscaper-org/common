@@ -204,7 +204,7 @@ function exposesRecognizer(value: unknown): value is SherpaRuntimeModule {
  * API while the namespace itself does not. Both shapes reach here depending on
  * how the caller loaded it, and guessing wrong fails only at the first job.
  */
-function resolveRuntimeModule(runtime: unknown): SherpaRuntimeModule {
+function resolveRuntimeModule(runtime: unknown) {
 	if (exposesRecognizer(runtime)) return runtime;
 	const withDefault = (runtime as { default?: unknown } | null)?.default;
 	if (exposesRecognizer(withDefault)) return withDefault;
@@ -327,7 +327,7 @@ function decodeRange(
 	recognizer: InstanceType<SherpaRuntimeModule['OfflineRecognizer']>,
 	samples: Float32Array,
 	sampleRate: number,
-): SpeechRecognitionResult {
+) {
 	const stream = callSherpaNativeV1(() => recognizer.createStream());
 	try {
 		callSherpaNativeV1(() => { stream.acceptWaveform({ sampleRate, samples }); });

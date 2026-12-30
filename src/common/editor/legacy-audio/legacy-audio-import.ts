@@ -31,7 +31,7 @@ export async function openLegacyAudioImport(file: Blob, format: LegacyAudioImpor
 }
 
 async function openLegacyAudioWorker(input: Blob | ArrayBuffer, format: LegacyAudioImportFormat,
-	signal?: AbortSignal, onDispose?: () => void): Promise<StreamedAudioImportSession> {
+	signal?: AbortSignal, onDispose?: () => void) {
 	const mimeType = await detectedMimeType(format, input, signal);
 	signal?.throwIfAborted();
 	const request: LegacyAudioImportRequest = { type: 'open', input, format };
@@ -39,7 +39,7 @@ async function openLegacyAudioWorker(input: Blob | ArrayBuffer, format: LegacyAu
 		request, mimeType, { signal, onDispose, transfer: input instanceof ArrayBuffer ? [input] : [] });
 }
 
-async function detectedMimeType(format: LegacyAudioImportFormat, input: Blob | ArrayBuffer, signal?: AbortSignal): Promise<string> {
+async function detectedMimeType(format: LegacyAudioImportFormat, input: Blob | ArrayBuffer, signal?: AbortSignal) {
 	if (format !== 'amr') return MIME_TYPES[format];
 	const header = input instanceof Blob
 		? new Uint8Array(await raceAbortableRead(() => input.slice(0, 9).arrayBuffer(), signal))

@@ -161,7 +161,7 @@ export function createMacroProgramService(runtime: MacroProgramServiceRuntime) {
 		return result === null ? 'blocked' : 'applied';
 	}
 
-	function blocked(transaction: ReturnType<MacroProgramServiceRuntime['beginMacroTransaction']> | null): null {
+	function blocked(transaction: ReturnType<MacroProgramServiceRuntime['beginMacroTransaction']> | null) {
 		transaction?.rollback();
 		return null;
 	}

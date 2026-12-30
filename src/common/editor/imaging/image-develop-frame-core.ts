@@ -87,7 +87,7 @@ export async function withImageDevelopFrameCore<Result>(value: unknown,
 	if (signal !== undefined) assertImageDevelopSignal(signal);
 	const check = () => { if (signal !== undefined) Reflect.apply(CHECK, signal, []); };
 	check(); if (typeof consume !== 'function') throw new TypeError('Photo develop proxy requires a scoped consumer.');
-	const metadata = <Output>(work: () => Output): Output => {
+	const metadata = <Output>(work: () => Output) => {
 		if (!policy.prepareOriginalStage) return work();
 		try { const result = work(); check(); return result; } catch (error) { check(); throw error; }
 	};
@@ -193,7 +193,7 @@ export async function withImageDevelopFrameCore<Result>(value: unknown,
 				wipe(next.pixels.buffer); throw error;
 			}
 		};
-		const render = async (scope?: Readonly<MaskRasterSourceScopeV1>): Promise<Result> => {
+		const render = async (scope?: Readonly<MaskRasterSourceScopeV1>) => {
 			activeMaskScope = scope;
 			const legacy = develop.geometry;
 			if (legacy.crop !== null || legacy.rotationDegrees !== 0 || legacy.flipHorizontal || legacy.flipVertical) {
@@ -248,7 +248,7 @@ function geometry(frame: ImageDevelopFramePixels, geometry: Readonly<ImageGeomet
 
 /** A kernel may cancel after its callback returns. Retain and wipe that staged
  * copy if delivery refuses, rather than abandoning an allocated output. */
-async function stage(run: (accept: (frame: ImageDevelopFrameStageInput) => void) => Promise<void>): Promise<ImageDevelopFramePixels> {
+async function stage(run: (accept: (frame: ImageDevelopFrameStageInput) => void) => Promise<void>) {
 	const staged: { frame: ImageDevelopFramePixels | null; buffer: ArrayBuffer | null } = { frame: null, buffer: null };
 	try {
 		await run(frame => {

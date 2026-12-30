@@ -128,7 +128,7 @@ function admitSupportedBinary(value: object): boolean {
 	return false;
 }
 
-function admitUint8Array(value: Uint8Array): void {
+function admitUint8Array(value: Uint8Array) {
 	if (Object.getPrototypeOf(value) !== Uint8Array.prototype) {
 		throw new TypeError('Audio editor project Uint8Array values must use the ordinary binary prototype.');
 	}
@@ -171,7 +171,7 @@ function intrinsicByteLength(getter: (this: object) => number, value: object) {
 	}
 }
 
-function intrinsicObject(getter: (this: object) => object, value: object): object {
+function intrinsicObject(getter: (this: object) => object, value: object) {
 	try {
 		return Reflect.apply(getter, value, []);
 	} catch (error) {
@@ -179,13 +179,13 @@ function intrinsicObject(getter: (this: object) => object, value: object): objec
 	}
 }
 
-function requiredGetter<Result>(target: object, key: string): (this: object) => Result {
+function requiredGetter<Result>(target: object, key: string) {
 	const getter = Object.getOwnPropertyDescriptor(target, key)?.get;
 	if (!getter) throw new Error(`Missing intrinsic ${key} getter.`);
 	return getter as (this: object) => Result;
 }
 
-function requiredMethod(target: object, key: string): (this: object, ...args: unknown[]) => unknown {
+function requiredMethod(target: object, key: string) {
 	const method = Object.getOwnPropertyDescriptor(target, key)?.value as unknown;
 	if (typeof method !== 'function') throw new Error(`Missing intrinsic ${key} method.`);
 	return method as (this: object, ...args: unknown[]) => unknown;
@@ -222,7 +222,7 @@ function admitObject(
 	value: Record<string, unknown>,
 	depth: number,
 	budget: ValidationStructureBudget,
-): void {
+) {
 	assertNoToJsonHook(value);
 	enterContainer(stack, value, budget);
 	for (const key in value) {

@@ -143,7 +143,7 @@ export function createNativePluginProcessLauncher(options: Readonly<{
 	});
 }
 
-async function authenticatedFile(artifact: NativeChildIsolationArtifactDescriptor): Promise<FileHandle> {
+async function authenticatedFile(artifact: NativeChildIsolationArtifactDescriptor) {
 	const handle = await open(artifact.path, 'r');
 	try {
 		const metadata = await handle.stat({ bigint: true });

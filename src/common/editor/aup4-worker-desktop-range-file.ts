@@ -12,7 +12,7 @@ export function createAup4DesktopRangeFile(descriptor: DesktopSelectedRangeDescr
 }> {
 	assertDesktopSelectedRangeDescriptor(descriptor);
 	if (!/\.(?:aup3|aup4|aup4unsaved)$/iu.test(descriptor.name)) throw new TypeError('An Audacity selected range is required.');
-	const read = async (offset: number, length: number): Promise<ArrayBuffer> => {
+	const read = async (offset: number, length: number) => {
 		if (!isSafeIntegerInRange(offset, 0) || !isSafeIntegerInRange(length, 0)
 			|| offset > descriptor.size - length || length > DESKTOP_LINKED_ORIGINAL_RANGE_MAXIMUM_BYTES) {
 			throw new RangeError('Audacity selected range reads must be bounded and within the file.');

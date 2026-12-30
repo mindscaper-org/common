@@ -44,7 +44,7 @@ function hasLargerNativeSelection(source: ReadonlySet<string>, localSize: number
 }
 
 function retainIntersection(previous: ReadonlySet<string>, source: ReadonlySet<string>,
-	local: ReadonlySet<string>, incoming: ReadonlySet<string>, belongs: (id: string) => boolean): ReadonlySet<string> {
+	local: ReadonlySet<string>, incoming: ReadonlySet<string>, belongs: (id: string) => boolean) {
 	let count = 0, changed = false;
 	// Mutable native Sets can be checked through the smaller private row
 	// membership. Changed results still follow the source's insertion order.

@@ -126,7 +126,7 @@ function desiredTempoMap(
 	return result;
 }
 
-function exactProjectSample(sample: number, projectRate: number): number {
+function exactProjectSample(sample: number, projectRate: number) {
 	if (!Number.isSafeInteger(sample) || sample < 0) {
 		throw new RangeError('A tempo change sample is invalid.');
 	}
@@ -183,7 +183,7 @@ function normalizeTempoMap(value: unknown, sampleRate: number): NormalizedTempoM
 	return result;
 }
 
-function normalizeRationalValue(value: unknown, maximumDenominator: number, label: string): Rational {
+function normalizeRationalValue(value: unknown, maximumDenominator: number, label: string) {
 	const input = record(value, label);
 	if (!Number.isSafeInteger(input.num) || !Number.isSafeInteger(input.den)
 		|| Number(input.den) <= 0) throw new RangeError(`The ${label} is invalid.`);
@@ -220,7 +220,7 @@ function disabled(reason: string): AssistanceBeatTempoMapPlan {
 	return Object.freeze({ enabled: false, disabledReason: reason, commands: Object.freeze([]) });
 }
 
-function record(value: unknown, label: string): DataRecord {
+function record(value: unknown, label: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`The ${label} is invalid.`);
 	}

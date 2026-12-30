@@ -25,7 +25,7 @@ const names = [
 const layerName = 'Review each named group; all Blend Modes must be Normal';
 export const MOTION_AE_SHAPE_REVIEW = 'In the new Motionscaper Shape Style Review composition, expand the five named groups. Set each group and its fill/stroke Blend Mode to Normal. Set Fill 1 to Non-Zero Winding and Fill 2 to Even-Odd. Leave Path 1 direction unchanged; click Reverse Path Direction once for Path 2. Set the three stroke Cap/Join choices exactly as their group names specify (Projecting Cap means square). Do not add, rename or delete groups. Then keep this composition active and run Motionscaper-Capture-Shape-Profile.jsx. Review against the labels in your installed AE UI; cancel if any control is unavailable. This calibrates dropdown meanings only, not rendering equivalence.';
 function marker(identity: MotionAeShapeProfileHost) { return `org.motionscaper.ae-shape-calibration/1\n${stringifyMotionAeHostJson(identity)}`; }
-function property(parent: { property(name: string | number): MotionAeCalibrationProperty | null }, name: string | number): MotionAeCalibrationProperty {
+function property(parent: { property(name: string | number): MotionAeCalibrationProperty | null }, name: string | number) {
 	const value = parent.property(name); if (!value) throw new Error(`Shape calibration control is unavailable: ${String(name)}`); return value;
 }
 function enabled(group: MotionAeCalibrationProperty) { if (!group.canSetEnabled) throw new Error('Shape calibration requires visible enable switches.'); group.enabled = true; }

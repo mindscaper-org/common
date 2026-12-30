@@ -497,7 +497,7 @@ export function timelineAnnotationConversionRequest(
 	});
 }
 
-function validateProjection(annotation: RuntimeTimelineAnnotationProjection): void {
+function validateProjection(annotation: RuntimeTimelineAnnotationProjection) {
 	if (!annotation || typeof annotation !== 'object') throw new TypeError('A projected timeline annotation is required.');
 	stableId(annotation.id, 'Annotation ID');
 	stableId(annotation.sequenceId, 'Annotation sequence ID');

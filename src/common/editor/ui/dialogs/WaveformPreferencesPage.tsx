@@ -112,7 +112,7 @@ export default function WaveformPreferencesPage({
 	);
 }
 
-function normalizedDraft(lowMid: string, midHigh: string): WaveformVisualizationPreferences | null {
+function normalizedDraft(lowMid: string, midHigh: string) {
 	try {
 		return normalizeWaveformVisualizationPreferences({
 			lowMidCrossoverHz: Number(lowMid),

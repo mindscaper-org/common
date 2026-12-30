@@ -97,7 +97,7 @@ function desktopAudioCodecBridge(options: unknown): DesktopAudioCodecRendererBri
 	});
 }
 
-function desktopVideoCodecBridge(options: unknown): DesktopVideoCodecRendererBridge | null {
+function desktopVideoCodecBridge(options: unknown) {
 	if (!isNonArrayObject(options)) return null;
 	const fileService = (options as { readonly fileService?: unknown }).fileService;
 	if (!isNonArrayObject(fileService)) return null;
@@ -116,7 +116,7 @@ function desktopVideoCodecBridge(options: unknown): DesktopVideoCodecRendererBri
 	return Object.freeze(result) as unknown as DesktopVideoCodecRendererBridge;
 }
 
-function callable(value: object, key: string): ((...arguments_: never[]) => unknown) | null {
+function callable(value: object, key: string) {
 	const candidate = (value as Record<string, unknown>)[key];
 	return typeof candidate === 'function' ? candidate as (...arguments_: never[]) => unknown : null;
 }

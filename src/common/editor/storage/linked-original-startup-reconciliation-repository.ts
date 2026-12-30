@@ -246,7 +246,7 @@ async function exactProjectRoots(
 	maximumRetainedRevisions: number,
 	maximumRoots: number,
 	validateProject: (value: unknown) => boolean,
-): Promise<ProjectRoots> {
+) {
 	let current: AudioEditorProjectCurrent;
 	const roots = new Set<string>();
 	try {

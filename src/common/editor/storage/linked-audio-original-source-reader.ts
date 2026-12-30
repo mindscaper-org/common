@@ -231,7 +231,7 @@ export class LinkedAudioOriginalSourceReader implements SourceReadFallback {
 		});
 	}
 
-	async #audioAliases(storageKey: string, requireUnowned = false): Promise<LinkedAudioAliasGroup | null> {
+	async #audioAliases(storageKey: string, requireUnowned = false) {
 		const aliases = await this.#options.bindings.listByStorageKey(storageKey, requireUnowned);
 		const binding = aliases?.[0];
 		// The repository admits exact alias groups, including one shared media kind.
@@ -244,7 +244,7 @@ export class LinkedAudioOriginalSourceReader implements SourceReadFallback {
 		expected: LinkedAudioAliasGroup,
 		requireUnowned: boolean,
 		signal?: AbortSignal,
-	): Promise<void> {
+	) {
 		throwIfAborted(signal);
 		const binding = expected[0];
 		const current = await this.#options.bindings.listByStorageKey(binding.storageKey, requireUnowned);
@@ -282,7 +282,7 @@ function createLinkedAudioPcmChunkReader(
 async function preserveCancellation<Value>(
 	operation: () => Promise<Value>,
 	signal?: AbortSignal,
-): Promise<Value> {
+) {
 	try {
 		return await operation();
 	} catch (error) {

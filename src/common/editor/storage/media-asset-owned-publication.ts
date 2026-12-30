@@ -54,7 +54,7 @@ export function matchesOwnedMediaAssetPublication(publication: OwnedMediaAssetPu
 async function detachIfCurrent(
 	expected: StorageRecord,
 	port: StorageRepositoryPort,
-): Promise<boolean> {
+) {
 	const sourceId = expected.sourceId as string;
 	const database = await port.database();
 	if (!database) {

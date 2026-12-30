@@ -169,7 +169,7 @@ function bindResidentOnnxThread(port: NonNullable<typeof parentPort>, initial: A
 		catch { exitCode = 1; }
 		finally { process.exitCode = exitCode; port.close(); }
 	}
-	async function run(job: AssistanceRuntimeFamilyAdmittedJob): Promise<void> {
+	async function run(job: AssistanceRuntimeFamilyAdmittedJob) {
 		if (busy || closed || job.familyId !== 'onnxruntime-node') throw new Error('Resident ONNX requests must be serial and task-bound.');
 		busy = true;
 		currentJobId = job.jobId;

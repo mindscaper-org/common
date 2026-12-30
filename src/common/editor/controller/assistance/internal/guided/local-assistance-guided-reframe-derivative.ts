@@ -127,7 +127,7 @@ function matches(
 	derivative: AssistanceAcceptedReframeDerivativeV1,
 	video: LocalAssistanceGuidedHighlightVideoSignalsV1,
 	fence: LocalAssistanceGuidedPrimitiveFence,
-): boolean {
+) {
 	const authority = derivative.authority;
 	const range = authority.sourceRange;
 	if (authority.projectId !== fence.projectId
@@ -160,7 +160,7 @@ function matches(
 async function assertAcceptedProject(
 	read: () => PromiseLike<unknown> | unknown,
 	workflow: AssistanceWorkflowV1,
-): Promise<number> {
+) {
 	const row = dataRecord(await read(), 'accepted Reframe project authority');
 	const identity = readProjectSchemaIdentity(row);
 	const acceptedRevision = workflow.fence.revision + 1;
@@ -174,7 +174,7 @@ async function assertAcceptedProject(
 	return acceptedRevision;
 }
 
-function dataRecord(value: unknown, label: string): Record<string, unknown> {
+function dataRecord(value: unknown, label: string) {
 	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`The ${label} must be one record.`);
 	}

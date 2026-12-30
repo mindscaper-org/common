@@ -2,7 +2,7 @@
 
 import type { AudioSampleSink, Input, InputAudioTrack, InputVideoTrack, VideoSampleSink } from 'mediabunny';
 import { normalizeMotionAsset, verifyMotionAssetBody, type MotionAsset } from './motion-asset.ts';
-import { normalizeMotionAudioFormat, MOTION_AUDIO_WINDOW_SAMPLES, type MotionAudioAsset, type MotionAudioFormat, type MotionAudioReadRequest, type MotionAudioSampleProvider } from './motion-audio-contract.ts';
+import { normalizeMotionAudioFormat, MOTION_AUDIO_WINDOW_SAMPLES, type MotionAudioAsset, type MotionAudioReadRequest, type MotionAudioSampleProvider } from './motion-audio-contract.ts';
 import { createMotionSurface, motionSurfaceFromRgba8, motionSurfaceLength, type MotionSurface } from './motion-surface.ts';
 import { compareRationals, normalizeRational, type Rational } from './timeline-time.ts';
 import { motionInteger } from './motion-values.ts';
@@ -38,7 +38,7 @@ export function createMotionMediaProvider(options: MotionMediaProviderOptions): 
 		tail = result.then(() => undefined, () => undefined).finally(() => { pending--; });
 		return result;
 	};
-	const source = async (value: MotionAudioAsset, signal: AbortSignal): Promise<MediaInput> => {
+	const source = async (value: MotionAudioAsset, signal: AbortSignal) => {
 		const asset = normalizeMotionAsset(value);
 		if (asset.kind !== 'audio' && asset.kind !== 'footage') throw new Error('A media decoder requires an audio or footage asset.');
 		if (asset.byteLength > MOTION_MEDIA_IMPORT_MAXIMUM_BYTES) throw new RangeError('Motion media decoding currently admits retained sources up to 64 MiB.');
@@ -54,7 +54,7 @@ export function createMotionMediaProvider(options: MotionMediaProviderOptions): 
 		} catch (error) { input.dispose(); throw error; }
 		finally { signal.removeEventListener('abort', abortInput); }
 	};
-	const audioFormat = async (asset: MotionAudioAsset, source: MediaInput, signal: AbortSignal): Promise<MotionAudioFormat> => {
+	const audioFormat = async (asset: MotionAudioAsset, source: MediaInput, signal: AbortSignal) => {
 		if (!source.audio || (asset.kind === 'footage' && !asset.hasAudio)) throw new Error('The retained media has no declared audio track.');
 		const sampleRate = await source.audio.getSampleRate(); const channels = await source.audio.getNumberOfChannels();
 		const end = await source.audio.computeDuration(); signal.throwIfAborted();

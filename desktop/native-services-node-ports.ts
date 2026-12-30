@@ -147,7 +147,7 @@ export function createFramescaperNativeServicesNodePorts(
 	const watchScan = async (
 		rule: WatchRuleV1,
 		root: FramescaperNativeRootGrant,
-	): Promise<readonly FramescaperNativeWatchEntry[]> => {
+	) => {
 		await assertDirectoryIdentity(root);
 		watchPaths.clear();
 		const entries: FramescaperNativeWatchEntry[] = [];
@@ -186,7 +186,7 @@ export function createFramescaperNativeServicesNodePorts(
 
 	const watchProbe = async (
 		entry: FramescaperNativeWatchEntry,
-	): Promise<FramescaperNativeWatchProbeResult> => {
+	) => {
 		const path = watchPaths.get(entry);
 		if (path === undefined) return failedProbe();
 		try {
@@ -320,7 +320,7 @@ async function assertDirectoryIdentity(grant: FramescaperNativeRootGrant) {
 	}
 }
 
-async function inspectRegularFile(path: string): Promise<Readonly<{ byteLength: number; sha256: string }>> {
+async function inspectRegularFile(path: string) {
 	const handle = await open(path, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
 	try {
 		const before = await handle.stat({ bigint: true });

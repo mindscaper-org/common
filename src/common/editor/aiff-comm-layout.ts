@@ -47,7 +47,7 @@ export function parseAiffCommLayout(bytes: Uint8Array, isAifc: boolean): AiffCom
 
 type AifcEncoding = Pick<AiffCommLayout, 'sampleFormat' | 'littleEndian'> & { readonly aifcCompression: string };
 
-function readAifcEncoding(bytes: Uint8Array, bitDepth: number): AifcEncoding {
+function readAifcEncoding(bytes: Uint8Array, bitDepth: number) {
 	const compression = String.fromCharCode(...bytes.subarray(18, 22));
 	const nameLength = bytes[22];
 	if (23 + nameLength + (1 + nameLength) % 2 !== bytes.byteLength) {
@@ -82,7 +82,7 @@ export function aiffIntegerSampleFormat(value: number): AiffPcmSampleFormat {
 	throw new RangeError(`AIFF integer PCM bit depth ${value} is unsupported.`);
 }
 
-function readExtended80(view: DataView, offset: number): number {
+function readExtended80(view: DataView, offset: number) {
 	const signAndExponent = view.getUint16(offset, false);
 	if ((signAndExponent & 0x8000) !== 0) throw new RangeError('AIFF sample rate must be positive.');
 	const exponent = signAndExponent & 0x7fff;

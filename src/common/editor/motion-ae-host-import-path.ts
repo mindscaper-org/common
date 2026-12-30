@@ -2,7 +2,7 @@
 import type { MotionAeKey, MotionAeShape } from './motion-ae-exchange-types.ts';
 import { isObjectValue } from '../foundation/object-value.ts';
 export interface MotionAeImportPath { readonly value: MotionAeShape; readonly keys: readonly MotionAeKey<MotionAeShape>[] }
-function record(input: unknown): Record<string, unknown> {
+function record(input: unknown) {
 	if (!isObjectValue(input) || Object.prototype.toString.call(input) === '[object Array]') throw new Error('AE path expected a record.'); return input as Record<string, unknown>;
 }
 function array(input: unknown, maximum: number): readonly unknown[] {

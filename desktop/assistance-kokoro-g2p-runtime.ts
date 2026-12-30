@@ -179,7 +179,7 @@ async function readManifestBytes(path: string, signal?: AbortSignal): Promise<Ui
 	} finally { await handle.close(); }
 }
 
-async function captureManifestArchive(path: string): Promise<(() => Promise<void>) | null> {
+async function captureManifestArchive(path: string) {
 	if (!process.versions.electron) return null;
 	let directory = dirname(path);
 	while (true) {
@@ -263,7 +263,7 @@ async function authenticateClosure(
 	directory: string,
 	manifest: Manifest,
 	signal?: AbortSignal,
-): Promise<void> {
+) {
 	signal?.throwIfAborted();
 	const root = await realpath(directory);
 	if (root !== directory || !(await lstat(directory)).isDirectory()) {
@@ -287,7 +287,7 @@ async function authenticateClosure(
 	signal?.throwIfAborted();
 }
 
-async function listFiles(directory: string, path: string, signal?: AbortSignal): Promise<string[]> {
+async function listFiles(directory: string, path: string, signal?: AbortSignal) {
 	signal?.throwIfAborted();
 	const entries = await readdir(resolve(directory, path), { withFileTypes: true });
 	const files: string[] = [];
@@ -313,7 +313,7 @@ async function listFiles(directory: string, path: string, signal?: AbortSignal):
 	return files.sort((left, right) => left.localeCompare(right, 'en'));
 }
 
-async function authenticateFile(path: string, pin: PinnedFile, signal?: AbortSignal): Promise<void> {
+async function authenticateFile(path: string, pin: PinnedFile, signal?: AbortSignal) {
 	signal?.throwIfAborted();
 	if (await realpath(path) !== path) {
 		throw new TypeError('The offline Kokoro G2P closure contains a noncanonical path.');
@@ -369,7 +369,7 @@ async function invoke(
 		let terminal: Error | null = null;
 		let settled = false;
 		let forceTimer: ReturnType<typeof setTimeout> | undefined;
-		const finish = (error: Error | null): void => {
+		const finish = (error: Error | null) => {
 			if (settled) return;
 			settled = true;
 			clearTimeout(timeout);
@@ -423,7 +423,7 @@ async function invoke(
 	});
 }
 
-function reviewResponse(bytes: Uint8Array): readonly string[] {
+function reviewResponse(bytes: Uint8Array) {
 	let value: unknown;
 	try { value = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)) as unknown; }
 	catch { throw new TypeError('Offline Kokoro G2P returned malformed JSON.'); }
@@ -452,7 +452,7 @@ function payloadPath(value: unknown) {
 	return value;
 }
 
-function record(value: unknown, keys: readonly string[], label: string): Record<string, unknown> {
+function record(value: unknown, keys: readonly string[], label: string) {
 	if (!isNonArrayObject(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype
 		|| JSON.stringify(Object.keys(value).sort()) !== JSON.stringify([...keys].sort())) {

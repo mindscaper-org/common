@@ -232,7 +232,7 @@ function labelTrackBoundaries(project: DataRecord, labelTrackId?: string): reado
  * collide inside the archive and fail the delivery at the point where the
  * second one is added. The index is what already distinguishes them.
  */
-function uniqueChapterName(name: string, index: number, used: Set<string>): string {
+function uniqueChapterName(name: string, index: number, used: Set<string>) {
 	const trimmed = name.trim();
 	const base = trimmed || `chapter-${index + 1}`;
 	if (!used.has(base)) {

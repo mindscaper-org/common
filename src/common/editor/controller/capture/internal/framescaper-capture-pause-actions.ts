@@ -24,7 +24,7 @@ export function createFramescaperCapturePauseActions(dependencies: PauseDependen
 	let pending = Promise.resolve();
 	let latest: Readonly<{ action: 'pause' | 'resume'; operation: Promise<void> }> | null = null;
 	const journal = dependencies.clockJournal ?? createFramescaperCaptureClockJournal(dependencies.durable, dependencies.setSession);
-	async function transition(action: 'pause' | 'resume'): Promise<void> {
+	async function transition(action: 'pause' | 'resume') {
 		dependencies.assertActive();
 		if (action === 'pause' && dependencies.machine.snapshot.phase === 'recording') {
 			const starting = dependencies.pendingStart?.();
@@ -60,7 +60,7 @@ export function createFramescaperCapturePauseActions(dependencies: PauseDependen
 			throw error;
 		}
 	}
-	function enqueue(action: 'pause' | 'resume'): Promise<void> {
+	function enqueue(action: 'pause' | 'resume') {
 		if (latest?.action === action) return latest.operation;
 		const operation = pending.then(() => transition(action));
 		const request = { action, operation }; latest = request;

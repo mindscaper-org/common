@@ -237,7 +237,7 @@ function openImscElement(tag: SaxesTagNS, state: ParseState): void {
 	state.stack.push(frame);
 }
 
-function closeImscElement(state: ParseState): void {
+function closeImscElement(state: ParseState) {
 	const frame = state.stack.pop();
 	if (!frame) throw interchangeError('IMSC has an unexpected closing element.', 'INVALID_XML');
 	const parent = state.stack.at(-1);
@@ -285,7 +285,7 @@ function appendImscText(text: string, state: ParseState): void {
 	if (text.trim() !== '') throw activeContent(`IMSC ${frame.kind} contains unsupported text.`);
 }
 
-function readRoot(tag: SaxesTagNS, state: ParseState): void {
+function readRoot(tag: SaxesTagNS, state: ParseState) {
 	if (state.rootSeen) throw interchangeError('IMSC must contain exactly one tt root.', 'INVALID_XML');
 	state.rootSeen = true;
 	const profile = attribute(tag, TTP, 'contentProfiles') ?? attribute(tag, TTP, 'profile');

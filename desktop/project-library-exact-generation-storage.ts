@@ -126,7 +126,7 @@ export async function readFramescaperDesktopExactProjectBundle(
 	});
 }
 
-async function readCataloguedDocument(database: DatabaseSync, root: string, file: string): Promise<string> {
+async function readCataloguedDocument(database: DatabaseSync, root: string, file: string) {
 	let reads = activeDocumentReads.get(database);
 	if (!reads) {
 		reads = new Map();
@@ -218,7 +218,7 @@ function referencedDeletionFiles(
 	paths: Readonly<FramescaperDesktopProjectLibraryPaths>,
 	cursor: number,
 	upper: number,
-): Set<string> {
+) {
 	const candidates = new Set<string>();
 	let includeBodies = false;
 	for (const row of database.prepare('SELECT root, file FROM deleted_project_files WHERE id > ? AND id <= ?').iterate(cursor, upper)) {
@@ -246,7 +246,7 @@ function storedBodyFiles(configuration: FramescaperDesktopProjectLibraryExactGen
 		.map(body => relative(paths.managedMediaRoot, framescaperDesktopExactMediaPath(paths, body)).split(sep).join('/'));
 }
 
-function removeDeletedFile(paths: Readonly<FramescaperDesktopProjectLibraryPaths>, root: string, file: string): boolean {
+function removeDeletedFile(paths: Readonly<FramescaperDesktopProjectLibraryPaths>, root: string, file: string) {
 	const document = root === 'document';
 	if (!document && root !== 'body') return false;
 	const parts = file.split('/');

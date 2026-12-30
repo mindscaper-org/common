@@ -99,7 +99,7 @@ function assertMapEndpoints(
 	project: AudioWarpAuthorityRuntimeProject,
 	clip: AudioWarpAuthorityRuntimeClip,
 	map: Readonly<AudioWarpMap>,
-): void {
+) {
 	const first = map.points[0]!;
 	const last = map.points.at(-1)!;
 	const expectedOuterEnd = isMusicalAudioWarpClip(clip)

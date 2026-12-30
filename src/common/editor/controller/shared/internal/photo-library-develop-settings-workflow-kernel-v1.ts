@@ -169,7 +169,7 @@ export class PhotoLibraryDevelopSettingsWorkflowKernelV1<Profile extends PhotoDe
 	protected deletePresetCurrent(catalogId: string, presetId: string, listRevision: number): Promise<PhotoLibraryDevelopPresetAcknowledgementCurrentV1 | null> {
 		this.#assertCurrent(); return this.#deletePreset(catalogId, presetId, listRevision) as Promise<PhotoLibraryDevelopPresetAcknowledgementCurrentV1 | null>;
 	}
-	#listPresets(catalogId: string): Promise<PresetSnapshotForProfileV1<Profile> | null> {
+	#listPresets(catalogId: string) {
 		return this.#run(() => id(catalogId), async (context, catalog) => {
 			const port = await this.#acquire(context); if (!port) return null;
 			const capability = presets(this.#profile, port);
@@ -221,12 +221,12 @@ export class PhotoLibraryDevelopSettingsWorkflowKernelV1<Profile extends PhotoDe
 		this.#closing = Promise.resolve().then(() => this.cancel()); return this.#closing;
 	}
 	get #schema(): 2 | 3 { return this.#profile === 'legacy2' ? 2 : 3; }
-	#assertLegacy(): void { if (this.#profile !== 'legacy2') throw new TypeError('Legacy presets require the legacy profile.'); }
-	#assertCurrent(): void { if (this.#profile !== 'current4') throw new TypeError('Current presets require the Current profile.'); }
-	#source(value: unknown): SettingsSourceForProfileV1<Profile> {
+	#assertLegacy() { if (this.#profile !== 'legacy2') throw new TypeError('Legacy presets require the legacy profile.'); }
+	#assertCurrent() { if (this.#profile !== 'current4') throw new TypeError('Current presets require the Current profile.'); }
+	#source(value: unknown) {
 		return (this.#profile === 'legacy2' ? source(value) : detachPhotoDevelopSettingsSourceCurrentV1(value)) as SettingsSourceForProfileV1<Profile>;
 	}
-	#selection(value: unknown): SettingsSelectionForProfileV1<Profile> {
+	#selection(value: unknown) {
 		return (this.#profile === 'legacy2' ? normalizeImageDevelopSelectionV2(value) : normalizeImageDevelopSelectionV4(value)) as SettingsSelectionForProfileV1<Profile>;
 	}
 	async #copy(context: PhotoDevelopExecutionContextForProfileV1<Profile>, port: Readonly<PhotoDevelopPortForProfileV1<Profile>>,
@@ -293,23 +293,23 @@ export class PhotoLibraryDevelopSettingsWorkflowKernelV1<Profile extends PhotoDe
 		try { const port = capturePhotoDevelopPortForProfileV1(this.#profile, value); return this.#admittedCurrent(context) ? port : null; }
 		catch (error) { check(context.signal); throw error; }
 	}
-	#current(context: PhotoDevelopExecutionContextForProfileV1<Profile>): boolean {
+	#current(context: PhotoDevelopExecutionContextForProfileV1<Profile>) {
 		const current = context.isCurrent(); return !this.#closed && !this.#retired && current;
 	}
-	#admittedCurrent(context: PhotoDevelopExecutionContextForProfileV1<Profile>): boolean {
+	#admittedCurrent(context: PhotoDevelopExecutionContextForProfileV1<Profile>) {
 		check(context.signal);
 		try { const current = this.#current(context); check(context.signal); return current; }
 		catch (error) { check(context.signal); throw error; }
 	}
-	#acknowledgedCurrent(context: PhotoDevelopExecutionContextForProfileV1<Profile>): boolean {
+	#acknowledgedCurrent(context: PhotoDevelopExecutionContextForProfileV1<Profile>) {
 		try { return this.#current(context); } catch { return false; }
 	}
-	#admit<Value>(admit: () => Value, signal: AbortSignal): Value {
+	#admit<Value>(admit: () => Value, signal: AbortSignal) {
 		check(signal);
 		try { const value = admit(); check(signal); return value; }
 		catch (error) { check(signal); throw error; }
 	}
-	#isCurrent(context: PhotoDevelopExecutionContextForProfileV1<Profile>, epoch: number): boolean {
+	#isCurrent(context: PhotoDevelopExecutionContextForProfileV1<Profile>, epoch: number) {
 		const current = context.isCurrent(); return epoch === this.#epoch && !this.#closed && !this.#retired && current;
 	}
 	#publish(update: Partial<PhotoDevelopSettingsWorkflowSnapshotForProfileV1<Profile>>): void {

@@ -104,7 +104,7 @@ export async function encodeDesktopAudioStreamFile(requestValue: DesktopAudioStr
 		const result = audioStreamRecord(await executeWithProgress(operationId, request, bridge), ['byteLength']);
 		assertFfmpegOutputReady(request.settings);
 		const byteLength = audioStreamInteger(result.byteLength, 1, request.plan.maximumOutputBytes, 'output length');
-		const read = async (offset: number, length: number): Promise<Uint8Array<ArrayBuffer>> => {
+		const read = async (offset: number, length: number) => {
 			if (released) throw new Error('The desktop encoded audio file was released.');
 			assertFfmpegOutputReady(request.settings);
 			const value = await bridge(normalizeDesktopAudioStreamCommand({ type: 'read', operationId, offset, maximumBytes: length }));
@@ -150,7 +150,7 @@ export async function encodeDesktopAudioStreamToSink<Output>(request: DesktopAud
 	return result!;
 }
 
-async function executeWithProgress(operationId: string, request: DesktopAudioStreamEncoderRequest, bridge: DesktopAudioStreamCommandBridge): Promise<unknown> {
+async function executeWithProgress(operationId: string, request: DesktopAudioStreamEncoderRequest, bridge: DesktopAudioStreamCommandBridge) {
 	let finished = false; let lastFraction = 0;
 	const execution = Promise.resolve().then(() => bridge(normalizeDesktopAudioStreamCommand({ type: 'execute', operationId })));
 	const outcome = execution.finally(() => { finished = true; });

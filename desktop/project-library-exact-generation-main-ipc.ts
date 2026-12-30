@@ -42,11 +42,11 @@ export function registerFramescaperDesktopProjectLibraryExactGenerationMainIpc(
 	const registered: string[] = [];
 	let disposed = false;
 
-	const owner = (event: unknown): object => {
+	const owner = (event: unknown) => {
 		if (disposed) throw new Error(`${configuration.label} main IPC is disposed`);
 		return objectReference(ownerFor(event));
 	};
-	const connection = (event: unknown): FramescaperDesktopProjectLibraryExactGenerationMainSession => {
+	const connection = (event: unknown) => {
 		const renderer = owner(event);
 		const session = connections.get(renderer);
 		if (session) return session;
@@ -120,14 +120,14 @@ async function closeSessions(
 	if (failures.length > 1) throw new AggregateError(failures, `${label} IPC cleanup failed`);
 }
 
-function objectReference(value: unknown): object {
+function objectReference(value: unknown) {
 	if ((!isObjectValue(value)) && typeof value !== 'function') {
 		throw new TypeError('Framescaper exact-generation renderer owner must be an object reference');
 	}
 	return value;
 }
 
-function closedRecord<const Field extends string>(value: unknown, fields: readonly Field[], label: string): Readonly<Record<Field, unknown>> {
+function closedRecord<const Field extends string>(value: unknown, fields: readonly Field[], label: string) {
 	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`${label} must be a plain record`);

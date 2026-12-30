@@ -437,7 +437,7 @@ function dataRecord(value: unknown) {
 		: null;
 }
 
-function projectClipTitle(snapshot: Readonly<Record<string, unknown>>, clipId: string): string | undefined {
+function projectClipTitle(snapshot: Readonly<Record<string, unknown>>, clipId: string) {
 	const project = dataRecord(snapshot.project);
 	const clips = Array.isArray(project?.clips) ? project.clips : [];
 	const clip = clips.map(dataRecord).find((candidate) => candidate?.id === clipId);

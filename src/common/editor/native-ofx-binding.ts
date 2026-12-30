@@ -190,7 +190,7 @@ function resolution(
 	});
 }
 
-function inputs(value: unknown): void {
+function inputs(value: unknown) {
 	if (!Array.isArray(value)) throw new OfxBindingError('An OFX effect binding must list its inputs.');
 	if (value.length > OFX_BINDING_MAXIMUM_INPUTS) {
 		throw new OfxBindingError('An OFX effect binding exceeds its input ceiling.');
@@ -240,7 +240,7 @@ function parameters(value: unknown): ReadonlyMap<string, OfxParameterType> {
 	return types;
 }
 
-function parameterValue(type: OfxParameterType, value: unknown): void {
+function parameterValue(type: OfxParameterType, value: unknown) {
 	if (OFX_VALUELESS_PARAMETER_TYPES.includes(type)) {
 		if (value !== null) {
 			throw new OfxBindingError(`An OFX ${type} parameter carries no value.`);
@@ -277,7 +277,7 @@ function componentCount(type: OfxParameterType): number {
 	throw new OfxBindingError('An OFX parameter type has no defined component count.');
 }
 
-function keyframes(value: unknown, type: OfxParameterType): void {
+function keyframes(value: unknown, type: OfxParameterType) {
 	if (!Array.isArray(value)) {
 		throw new OfxBindingError('An OFX parameter state must list its keyframes, even when empty.');
 	}

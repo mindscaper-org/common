@@ -63,7 +63,7 @@ export async function readProgressiveIsoSampleTiming(
 	}
 }
 
-function exactTick(seconds: number, timescale: number): bigint | null {
+function exactTick(seconds: number, timescale: number) {
 	const value = seconds * timescale;
 	const tick = Math.round(value);
 	// The adjacent integer must remain distinguishable after the packet API's float conversion.

@@ -44,7 +44,7 @@ export function createDesktopAudioStreamService<Owner extends object>(options: R
 	const revokedOwners = new WeakSet<Owner>();
 	const cleanups = new WeakMap<Session<Owner>, Promise<void>>();
 	let disposal: Promise<void> | null = null;
-	const cleanup = (id: string, session: Session<Owner>): Promise<void> => {
+	const cleanup = (id: string, session: Session<Owner>) => {
 		const existing = cleanups.get(session); if (existing) return existing;
 		const operation = (async () => {
 			session.controller.abort(new Error('The desktop audio stream session stopped.'));
@@ -208,7 +208,7 @@ async function authorizeDesktopAudioStream(
 		authorizeAac?: (tuple: DesktopAudioStreamPlan['tuple']) => Promise<boolean>;
 		authorizeSndfile?: () => Promise<boolean>;
 	}>,
-): Promise<boolean> {
+) {
 	if ('voxSampleRate' in plan || 'pcmFormat' in plan || 'pcmDecode' in plan) return await options.authorizeSndfile?.() === true;
 	const tuple = 'tuple' in plan ? plan.tuple : WMA_DECODE_CAPABILITY;
 	if (tuple.operation === 'audio-encode' && tuple.format === 'aac-m4a') {

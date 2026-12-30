@@ -169,7 +169,7 @@ function requireVideoSource(
 	project: unknown,
 	projectId: string,
 	sourceId: string,
-): VideoProxyOriginalSource {
+) {
 	const record = (project && typeof project === 'object' ? project : null) as
 		| Readonly<{ id?: unknown; sources?: readonly VideoProxyOriginalSource[] }>
 		| null;

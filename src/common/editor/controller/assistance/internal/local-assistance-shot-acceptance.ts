@@ -161,7 +161,7 @@ function createMarkers(
 	request: NormalizedRequest,
 	authority: NormalizedAuthority,
 	ownership: DataRecord,
-): readonly TimelineAnnotationV11[] {
+) {
 	const digest = fenceDigest(request.fence);
 	const batchId = `assistance-shot-batch:${digest}`;
 	const inSelection = request.review.boundaries.flatMap((boundary) => {
@@ -405,7 +405,7 @@ function assertSameFence(left: AssistanceSelectionFence, right: AssistanceSelect
 	if (!sameJsonRepresentation(left, right)) throw new AssistanceProposalStaleError();
 }
 
-function dataRecord(value: unknown, label: string): DataRecord {
+function dataRecord(value: unknown, label: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`The ${label} is invalid.`);
 	}

@@ -57,7 +57,7 @@ function dataField(owner: object, field: string) {
 	const descriptor = Object.getOwnPropertyDescriptor(owner, field);
 	return Boolean(descriptor && 'value' in descriptor && (field !== 'actionId' || typeof descriptor.value === 'string'));
 }
-function canonicalPathLength(path: readonly string[]): number | null {
+function canonicalPathLength(path: readonly string[]) {
 	if (!Array.isArray(path) || !Object.isFrozen(path) || Object.getPrototypeOf(path) !== Array.prototype
 		|| Object.hasOwn(path, Symbol.iterator) || Object.hasOwn(path, 'join')) return null;
 	let length = Math.max(0, path.length - 1);

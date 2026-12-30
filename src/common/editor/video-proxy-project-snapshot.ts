@@ -89,7 +89,7 @@ function snapshotUint8Array(value: Uint8Array, budget: SnapshotBudget): Uint8Arr
 	return result;
 }
 
-function snapshotArrayBuffer(value: ArrayBuffer, budget: SnapshotBudget): ArrayBuffer {
+function snapshotArrayBuffer(value: ArrayBuffer, budget: SnapshotBudget) {
 	const byteLength = intrinsicByteLength(ARRAY_BUFFER_BYTE_LENGTH, value);
 	admitBinary(byteLength, budget);
 	const result = new Uint8Array(byteLength);

@@ -147,7 +147,7 @@ export function createClipTimePitchCacheService<
 
 	function projectTimePitchPairs(
 		snapshot: ProjectVisualProject | null | undefined,
-	): readonly ClipTimePitchPair[] {
+	) {
 		if (!snapshot || !hasCoreEditingProjectAuthority(snapshot)) return Object.freeze([]);
 		const existing = inventories.get(snapshot);
 		if (existing) return existing;
@@ -174,7 +174,7 @@ export function createClipTimePitchCacheService<
 		return projectTimePitchPairs(snapshot).length > 0;
 	}
 
-	function createCacheAwareRenderEngine(): RenderEngine {
+	function createCacheAwareRenderEngine() {
 		dependencies.lifetime.assertActive();
 		const renderEngine = dependencies.createRenderEngine({
 			sourceResolver: dependencies.sourceResolver,
@@ -230,7 +230,7 @@ export function createClipTimePitchCacheService<
 		entry: ClipTimePitchCacheEntry,
 		signal: AbortSignal | null,
 		projectToken: EditorProjectToken,
-	): Promise<ClipTimePitchCacheEntry> {
+	) {
 		assertOwned(projectToken, signal);
 		const committed = dependencies.cache.getCommitted?.(entry.cacheKey) ?? entry;
 		if (committed.audioBuffer) return committed;
@@ -273,7 +273,7 @@ export function createClipTimePitchCacheService<
 	async function preparePlaybackTimePitchCaches(
 		snapshot: ProjectVisualProject,
 		signal: AbortSignal,
-	): Promise<readonly Promise<ClipTimePitchCacheEntry>[]> {
+	) {
 		dependencies.lifetime.assertActive();
 		const projectToken = dependencies.captureProject(snapshot.id);
 		return preparePlaybackOwned(snapshot, signal, projectToken);
@@ -283,7 +283,7 @@ export function createClipTimePitchCacheService<
 		snapshot: ProjectVisualProject,
 		signal: AbortSignal,
 		projectToken: EditorProjectToken,
-	): Promise<readonly Promise<ClipTimePitchCacheEntry>[]> {
+	) {
 		// The incoming snapshot can omit clips that the active graph or history
 		// still uses. Document/session retention owns their cache retirement.
 		const refreshes: Promise<ClipTimePitchCacheEntry>[] = [];

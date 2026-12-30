@@ -442,7 +442,7 @@ async function finalizeCapture(
 	durable: FramescaperCaptureDurablePortBinding | null,
 	canonical: ReturnType<typeof createFramescaperCaptureCanonicalPublicationService> | null,
 	request: FramescaperCaptureFinalizeRequest,
-): Promise<void> {
+) {
 	if (!durable || !canonical) throw new Error('Canonical Framescaper capture publication is unavailable.');
 	const coordinator = durable.coordinatorSession(request.session);
 	const manifest = coordinator.manifest;
@@ -466,7 +466,7 @@ async function finalizeCapture(
 function withWebVcrPageAudio(
 	base: CaptureRuntimeAvailability,
 	enabled: boolean,
-): CaptureRuntimeAvailability {
+) {
 	if (!enabled || base.status !== 'available' || base.sourceRoles.includes('system-audio')) return base;
 	return createCaptureRuntimeAvailability({
 		status: 'available', sourceRoles: [...base.sourceRoles, 'system-audio'],
@@ -553,12 +553,12 @@ function resolveWebVcrCropRuntime(
 }
 function requiredWebVcr(
 	value: Readonly<FramescaperWebVcrController> | null,
-): Readonly<FramescaperWebVcrController> {
+) {
 	if (!value) throw new Error('Web VCR controller is not ready.');
 	return value;
 }
 function unavailableDurablePort(): FramescaperCaptureDurablePort {
-	const reject = async (): Promise<never> => { throw new Error('Durable Framescaper capture is unavailable.'); };
+	const reject = async () => { throw new Error('Durable Framescaper capture is unavailable.'); };
 	return Object.freeze({
 		prepare: reject,
 		append: reject,

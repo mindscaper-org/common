@@ -216,7 +216,7 @@ function authoredName(value: string | null | undefined) {
 	return value?.trim() ? value : '';
 }
 
-function staticControls(element: XmlElement | null, scope: 'track' | 'clip'): Readonly<{ gain: number; pan: number; mute: boolean }> {
+function staticControls(element: XmlElement | null, scope: 'track' | 'clip') {
 	const components = element ? childElements(element, 'component') : [];
 	const find = (id: string) => components.find((component) => attribute(component, 'id') === id);
 	const fader = find(scope === 'track' ? 'trackFader' : 'clipGain');
@@ -234,7 +234,7 @@ function staticControls(element: XmlElement | null, scope: 'track' | 'clip'): Re
 	});
 }
 
-function parameter(component: XmlElement | undefined, name: string): number | null {
+function parameter(component: XmlElement | undefined, name: string) {
 	if (!component) return null;
 	const item = childElements(component, 'parameter').find((entry) => attribute(entry, 'name') === name);
 	return item ? numberAttribute(item, 'parameterValue') : null;

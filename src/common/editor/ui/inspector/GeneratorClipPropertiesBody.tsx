@@ -71,7 +71,7 @@ export default function GeneratorClipPropertiesBody({ controller, project, clipI
 	</div>;
 }
 
-function record(value: unknown): Readonly<Record<string, unknown>> {
+function record(value: unknown) {
 	if (!isNonArrayObject(value)) throw new TypeError('Generator properties require a document record.');
 	return value as Readonly<Record<string, unknown>>;
 }

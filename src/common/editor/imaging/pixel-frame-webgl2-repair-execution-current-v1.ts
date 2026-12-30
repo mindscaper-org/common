@@ -17,7 +17,7 @@ interface State {
 	claimed: boolean; started: boolean;
 }
 const OWNED = new WeakMap<object, State>();
-function own(value: unknown): State {
+function own(value: unknown) {
 	const state = isObjectValue(value) ? OWNED.get(value) : undefined;
 	if (!state) throw new TypeError('Repair native attempt requires its private execution token.'); return state;
 }

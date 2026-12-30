@@ -371,7 +371,7 @@ export class EncodedCaptureSpoolRepository {
 		}
 	}
 
-	async #assertCurrent(expected: EncodedCaptureSpoolRecord): Promise<void> {
+	async #assertCurrent(expected: EncodedCaptureSpoolRecord) {
 		const current = await this.load(expected.projectId, expected.spoolId);
 		if (!current || !sameRecord(current, expected)) throw new Error('Encoded capture spool ownership changed.');
 	}
@@ -379,7 +379,7 @@ export class EncodedCaptureSpoolRepository {
 	async #replace(
 		expected: EncodedCaptureSpoolRecord,
 		next: EncodedCaptureSpoolRecord,
-	): Promise<boolean> {
+	) {
 		return withCaptureSpoolOperationLock(operationIdentity(expected), async () => {
 			const key = spoolKey(expected.projectId, expected.spoolId);
 			const observed = await this.#values.get(key);

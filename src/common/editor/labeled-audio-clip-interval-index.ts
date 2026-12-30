@@ -18,7 +18,7 @@ export function createClipIntervalIndex(clips: readonly ClipInterval[], includeT
 		if (clips.length) visit(1, 0, clips.length - 1);
 		return selected;
 
-		function visit(node: number, first: number, last: number): void {
+		function visit(node: number, first: number, last: number) {
 			const end = maximumEnds[node];
 			if (includeTouching ? end < startFrame : end <= startFrame) return;
 			const start = clips[first].timelineStartFrame;

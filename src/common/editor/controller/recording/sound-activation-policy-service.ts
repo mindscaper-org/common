@@ -236,7 +236,7 @@ export function createSoundActivationPolicyService(
 		void commitPreference().then(complete, fail);
 		return operation;
 
-		async function commitPreference(): Promise<boolean> {
+		async function commitPreference() {
 			try {
 				publish();
 				await dependencies.updatePreferences(patch);
@@ -267,7 +267,7 @@ export function createSoundActivationPolicyService(
 		return true;
 	}
 
-	function readPreferences(): SoundActivationPreferences {
+	function readPreferences() {
 		if (pendingPreferences) return pendingPreferences;
 		return readPublishedPreferences();
 	}

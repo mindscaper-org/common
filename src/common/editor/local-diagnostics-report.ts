@@ -261,7 +261,7 @@ function normalizedApplicationVersion(value: unknown) {
 	return /^[0-9A-Za-z][0-9A-Za-z.+-]{0,63}$/u.test(version) ? version : 'unknown';
 }
 
-function normalizedVersion(value: unknown): string | null {
+function normalizedVersion(value: unknown) {
 	const version = stringValue(value)?.trim() ?? '';
 	return /^[0-9]+(?:\.[0-9]+){0,4}(?:[-+][0-9A-Za-z.-]+)?$/u.test(version)
 		&& version.length <= 64 ? version : null;
@@ -283,7 +283,7 @@ function normalizedTimestamp(value: unknown) {
 	return timestamp;
 }
 
-function optionalTimestamp(value: unknown): string | null {
+function optionalTimestamp(value: unknown) {
 	if (typeof value !== 'string') return null;
 	const date = new Date(value);
 	return Number.isFinite(date.getTime()) ? date.toISOString() : null;
@@ -360,7 +360,7 @@ function assertLocalDiagnosticsReport(value: unknown): asserts value is LocalDia
 	assertStreaming(data(report, 'streaming'));
 }
 
-function assertEnvironment(value: unknown): void {
+function assertEnvironment(value: unknown) {
 	const environment = exactRecord(
 		value, ['kind', 'platform', 'architecture', 'locale', 'browser', 'desktop'], 'environment',
 	);
@@ -413,7 +413,7 @@ function assertErrors(value: unknown) {
 	}
 }
 
-function assertStorage(value: unknown): void {
+function assertStorage(value: unknown) {
 	const storage = exactRecord(value, [
 		'state', 'backend', 'persistent', 'ephemeral', 'pressure', 'evictionProtection',
 		'usageBytes', 'quotaBytes', 'freeBytes', 'lastPreflightStatus',
@@ -428,7 +428,7 @@ function assertStorage(value: unknown): void {
 	assertEnum(data(storage, 'lastPreflightStatus'), PREFLIGHT_STATUSES, 'preflight status');
 }
 
-function assertLibrary(value: unknown): void {
+function assertLibrary(value: unknown) {
 	const library = exactRecord(value, ['projectCount', 'openProjectCount', 'current'], 'library');
 	assertCount(data(library, 'projectCount'), 'project count');
 	assertCount(data(library, 'openProjectCount'), 'open project count');

@@ -61,7 +61,7 @@ function assignWidePhase<Clip extends OverlapClip>(clips: readonly Clip[], curso
 }
 
 /** Exotic sorted collections retain their original iterator and validation order. */
-function assignLegacySorted<Clip extends OverlapClip>(clips: readonly Clip[]): Clip['id'][][] {
+function assignLegacySorted<Clip extends OverlapClip>(clips: readonly Clip[]) {
 	const lanes: Clip['id'][][] = [], ends: number[] = [];
 	for (const clip of clips) {
 		const start = nonNegativeFrame(clip.timelineStartFrame, `clip ${clip.id as string} timelineStartFrame`);
@@ -103,7 +103,7 @@ function worthWideIndex(clips: readonly OverlapClip[]): boolean {
 	return false;
 }
 
-function ownFrame(clips: readonly OverlapClip[], index: number, key: string): number | undefined {
+function ownFrame(clips: readonly OverlapClip[], index: number, key: string) {
 	const entry = Object.getOwnPropertyDescriptor(clips, String(index));
 	if (!isDataPropertyDescriptor(entry)) return undefined;
 	const clip = entry.value as unknown;

@@ -215,7 +215,7 @@ function renderCanvas(
 	});
 }
 
-function dimensions(value: unknown, name: string): Readonly<{ width: number; height: number }> {
+function dimensions(value: unknown, name: string) {
 	const record = readClosedDomainRecord(value, name, ['width', 'height']);
 	return Object.freeze({
 		width: positiveSafeInteger(field(record, 'width', name), `${name}.width`),
@@ -223,7 +223,7 @@ function dimensions(value: unknown, name: string): Readonly<{ width: number; hei
 	});
 }
 
-function exactPosition(value: unknown): Rational {
+function exactPosition(value: unknown) {
 	if (typeof value === 'number') {
 		if (Object.is(value, -0)) throw new RangeError('localSequencePosition must not be negative zero.');
 		return normalizeRational(value, {
@@ -241,7 +241,7 @@ function exactPosition(value: unknown): Rational {
 	});
 }
 
-function clipObject(value: unknown): object {
+function clipObject(value: unknown) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError('A video keyframe render clip must be an object.');
 	}

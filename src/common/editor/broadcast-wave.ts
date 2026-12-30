@@ -340,7 +340,7 @@ function parseFixedAscii(
 	length: number,
 	field: keyof BextMetadata,
 	warnings: BextWarning[],
-): string {
+) {
 	const fieldBytes = bytes.subarray(offset, offset + length);
 	const terminator = fieldBytes.indexOf(0);
 	const contentLength = terminator < 0 ? length : terminator;
@@ -369,7 +369,7 @@ function parseLoudness(
 	offset: number,
 	field: BextLoudnessField,
 	warnings: BextWarning[],
-): number | null {
+) {
 	if (view.getUint16(offset, true) === LOUDNESS_SENTINEL) return null;
 	const encoded = view.getInt16(offset, true);
 	const minimum = field === 'loudnessRange' ? 0 : -9_999;
@@ -380,7 +380,7 @@ function parseLoudness(
 	return encoded / 100;
 }
 
-function parseCodingHistory(bytes: Uint8Array, warnings: BextWarning[]): string {
+function parseCodingHistory(bytes: Uint8Array, warnings: BextWarning[]) {
 	let value = '';
 	for (let index = 0; index < bytes.byteLength; index += 1) {
 		const byte = bytes[index] ?? 0;

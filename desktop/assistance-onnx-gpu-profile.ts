@@ -31,7 +31,7 @@ export function reviewAssistanceOnnxGpuProfileV1(
 	return counts;
 }
 
-function reviewProfile(value: unknown, expectedProviderName: string): AssistanceOnnxGpuKernelCountsV1 {
+function reviewProfile(value: unknown, expectedProviderName: string) {
 	if (!Array.isArray(value)) throw new TypeError('The native ONNX GPU profile must be an event array.');
 	const counter = createKernelCounter(expectedProviderName);
 	for (const item of value as readonly unknown[]) counter.add(item);
@@ -83,7 +83,7 @@ async function reviewNativeProfile(path: string, byteLength: number, provider: s
 	const stream = createReadStream(path, { encoding: 'utf8', end: byteLength });
 	let remainder = '';
 	let state: State = 'opening';
-	function reviewLine(state: State, value: string): State {
+	function reviewLine(state: State, value: string) {
 		if (value.length > MAXIMUM_RECORD_SIZE) throw new Error('The native ONNX profile exceeds its record size bound.');
 		const line = value.trim();
 		if (!line) return state;
@@ -139,7 +139,7 @@ export async function readAssistanceOnnxGpuProfileDirectoryV1(
 	return kernelCounts(gpuKernelCount, cpuKernelCount, processIds);
 }
 
-async function readCompactProfile(path: string, byteLength: number): Promise<unknown> {
+async function readCompactProfile(path: string, byteLength: number) {
 	const bytes = await readFile(path);
 	if (bytes.length !== byteLength) throw new Error('The native ONNX profile changed during readback.');
 	return JSON.parse(bytes.toString('utf8')) as unknown;

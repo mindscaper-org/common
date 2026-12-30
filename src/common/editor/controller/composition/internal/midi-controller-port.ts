@@ -51,7 +51,7 @@ interface MidiPendingSnapshotPorts<Project extends object> {
 export function createMidiPendingSnapshotAdmission<Project extends object>(ports: MidiPendingSnapshotPorts<Project>) {
 	let queued: AbortController | null = null;
 	const retired = () => new DOMException('The pending audio operation was retired.', 'AbortError');
-	function beforeRead(): (() => Promise<() => void>) | undefined {
+	function beforeRead() {
 		if (!ports.hasPendingEdits()) return undefined;
 		const project = ports.getProject(), target = ports.captureTarget(), abort = queued ??= new AbortController();
 		const current = () => !abort.signal.aborted && ports.active() && ports.captureTarget() === target;

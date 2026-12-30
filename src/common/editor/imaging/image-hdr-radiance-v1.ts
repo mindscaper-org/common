@@ -92,7 +92,7 @@ export async function withImageHdrRadianceTileV1<Result>(value: Readonly<ImageHd
 		const pixels = owner.floats(value.descriptor.width * value.descriptor.height * 4), motion = owner.bytes(maskBytes);
 		const samples = new Float64Array(owner.bytes(inputs.length * 8).buffer), result = new Float64Array(owner.bytes(16).buffer);
 		const exposures = tile.plan.inputs.map(input => input.exposureMultiplier), budget = new RepairTaskBudgetV1(check);
-		const sample = (input: number, rx: number, ry: number, c: number): number | undefined => {
+		const sample = (input: number, rx: number, ry: number, c: number) => {
 			const offset = tile.plan.offsets[input], window = value.windows[input], x = rx - offset.x - window.x, y = ry - offset.y - window.y;
 			if (x < 0 || y < 0 || x >= window.descriptor.width || y >= window.descriptor.height) return undefined;
 			const source = inputs[input], n = source.pixels[(y * window.descriptor.width + x) * 4 + c] / source.maximum;

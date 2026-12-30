@@ -139,7 +139,7 @@ function validBitmapFile(bytes: Uint8Array): boolean {
 	return declared === bytes.byteLength && pixelOffset >= 14 + dibBytes && pixelOffset <= bytes.byteLength;
 }
 
-function validDib(bytes: Uint8Array, offset: number): boolean {
+function validDib(bytes: Uint8Array, offset: number) {
 	if (bytes.byteLength - offset < 12) return false;
 	const view = new DataView(bytes.buffer, bytes.byteOffset + offset, bytes.byteLength - offset);
 	const headerBytes = view.getUint32(0, true);
@@ -176,7 +176,7 @@ function validIcon(bytes: Uint8Array): boolean {
 	return true;
 }
 
-function isoBmffBrands(bytes: Uint8Array): readonly string[] | null {
+function isoBmffBrands(bytes: Uint8Array) {
 	if (bytes.byteLength < 16 || !hasAscii(bytes, 4, 'ftyp')) return null;
 	const view = dataViewOf(bytes);
 	const size = view.getUint32(0);

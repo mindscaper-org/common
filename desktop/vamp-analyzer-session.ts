@@ -270,7 +270,7 @@ export class DesktopVampAnalyzerSessions {
 		await this.cancelAll('service-disposed');
 	}
 
-	#owned(owner: object, value: unknown): Session {
+	#owned(owner: object, value: unknown) {
 		assertOwner(owner);
 		const session = this.#sessions.get(runtimeId(value, 'session ID'));
 		if (!session) throw new Error('Unknown Vamp analyzer session.');
@@ -278,18 +278,18 @@ export class DesktopVampAnalyzerSessions {
 		return session;
 	}
 
-	#available(session: Session, state: VampAnalyzerSessionState): void {
+	#available(session: Session, state: VampAnalyzerSessionState) {
 		if (session.operation !== null) throw new Error('That Vamp analyzer session is busy.');
 		if (session.state !== state) throw new Error(`The Vamp analyzer session is not ${state}.`);
 	}
 
-	#assertCurrent(session: Session): void {
+	#assertCurrent(session: Session) {
 		if (this.#sessions.get(session.sessionId) !== session) {
 			throw new Error('The Vamp analyzer session was cancelled during its operation.');
 		}
 	}
 
-	#admitFeatureCount(session: Session, added: number): void {
+	#admitFeatureCount(session: Session, added: number) {
 		if (session.featureCount + added > VAMP_ANALYZER_LIMITS.maximumSessionFeatures) {
 			throw new RangeError('The Vamp analyzer session exceeds its feature limit.');
 		}
@@ -311,7 +311,7 @@ export class DesktopVampAnalyzerSessions {
 		throw error;
 	}
 
-	async #reportFault(grant: Readonly<VampAnalyzerExecutionGrant>, error: unknown): Promise<void> {
+	async #reportFault(grant: Readonly<VampAnalyzerExecutionGrant>, error: unknown) {
 		try { await this.#onFault(grant, error); }
 		catch (reportError) {
 			throw new AggregateError([error, reportError], 'Vamp analyzer fault reporting failed.', {
@@ -320,7 +320,7 @@ export class DesktopVampAnalyzerSessions {
 		}
 	}
 
-	async #cancel(session: Session, cancellationReason: string): Promise<void> {
+	async #cancel(session: Session, cancellationReason: string) {
 		if (this.#sessions.get(session.sessionId) !== session) return;
 		this.#sessions.delete(session.sessionId);
 		session.state = 'cancelled';
@@ -328,7 +328,7 @@ export class DesktopVampAnalyzerSessions {
 		await closeBackend(session.backend, cancellationReason);
 	}
 
-	#assertLive(): void {
+	#assertLive() {
 		if (this.#disposed) throw new Error('The Vamp analyzer session service is disposed.');
 	}
 }
@@ -368,7 +368,7 @@ function assertBackend(value: unknown): asserts value is VampAnalyzerBackendInst
 
 function closedRecord<const Keys extends readonly string[]>(
 	value: unknown, keys: Keys, label: string,
-): Record<Keys[number], unknown> {
+) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${label} must be a record.`);
 	const prototype = Object.getPrototypeOf(value) as unknown;
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${label} must be a plain record.`);

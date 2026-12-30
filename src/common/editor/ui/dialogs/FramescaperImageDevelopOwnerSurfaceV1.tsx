@@ -185,7 +185,7 @@ function captureSession(value: Session): NativeSession {
 		close: () => { closing ??= Promise.resolve().then(() => Reflect.apply(close, value, [])); return closing; },
 	};
 }
-function retire(scope: Scope): Promise<void> {
+function retire(scope: Scope) {
 	if (scope.closing) return scope.closing;
 	let resolve!: () => void, reject!: (error: unknown) => void;
 	scope.closing = new Promise((accept, refuse) => { resolve = accept; reject = refuse; }); scope.sealed = true;

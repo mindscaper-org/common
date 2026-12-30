@@ -152,7 +152,7 @@ function renderSegment(tokens: readonly ProjectedTranscriptRenderToken[], origin
 	};
 }
 
-function partitionSegments(segments: readonly TranscriptSegment[]): TranscriptSegment[][] {
+function partitionSegments(segments: readonly TranscriptSegment[]) {
 	const layers: TranscriptSegment[][] = [];
 	for (const segment of segments) {
 		const layer = layers.find(layer => layer.at(-1)!.endFrame <= segment.startFrame);

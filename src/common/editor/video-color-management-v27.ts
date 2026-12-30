@@ -398,7 +398,7 @@ function applyGrade(
 	linearValue: readonly number[],
 	grade: VideoColorGradeV1,
 	lut: ParsedCubeLutV1 | null,
-): number[] {
+) {
 	const linear = applyLinearColorGradeChannels(linearValue, grade);
 	return lut ? sampleCubeLut(lut, linear) : linear;
 }
@@ -488,7 +488,7 @@ function triplet(value: unknown, minimum: number, maximum: number, name: string)
 	)) as [number, number, number]);
 }
 
-function exact<const Value extends string | number>(value: unknown, expected: Value, name: string): Value {
+function exact<const Value extends string | number>(value: unknown, expected: Value, name: string) {
 	if (value !== expected) throw new RangeError(`${name} is unsupported.`);
 	return expected;
 }

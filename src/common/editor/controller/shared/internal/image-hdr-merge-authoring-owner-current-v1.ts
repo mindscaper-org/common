@@ -29,7 +29,7 @@ export class ImageHdrMergeAuthoringCurrentV1<Acknowledgement = unknown> {
 	#port: Port<Acknowledgement> | null = null;
 	#view: Readonly<ImageHdrMergeAuthoringSnapshotCurrentV1<Acknowledgement>> = INITIAL;
 	#listeners = new Set<(value: Readonly<ImageHdrMergeAuthoringSnapshotCurrentV1<Acknowledgement>>) => void>();
-	#pending: Promise<void> = Promise.resolve();
+	#pending = Promise.resolve();
 	#active: AbortController | null = null;
 	#kind: OperationKind | null = null;
 	#opened = false;
@@ -214,7 +214,7 @@ function captureDiagnostics(value: unknown): Readonly<ImageHdrRadianceDiagnostic
 		inconsistentPixels: integer(field(input, 'inconsistentPixels', 'HDR result diagnostics'), 0, 16777216), referenceClippedPixels: integer(field(input, 'referenceClippedPixels', 'HDR result diagnostics'), 0, 16777216),
 		unresolvedPixels: integer(field(input, 'unresolvedPixels', 'HDR result diagnostics'), 0, 16777216), fallbackChannels: integer(field(input, 'fallbackChannels', 'HDR result diagnostics'), 0, 50331648) });
 }
-function readSignal(value: unknown): AbortSignal | undefined {
+function readSignal(value: unknown) {
 	const input = record(value, 'HDR authoring signal options', ['signal'], []);
 	return captureRepairSignalV1(Object.hasOwn(input, 'signal') ? field(input, 'signal', 'HDR authoring signal options') : undefined);
 }

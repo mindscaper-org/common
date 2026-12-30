@@ -17,7 +17,7 @@ interface PacketAdmission {
 }
 /** Observe capture timing before storage, and acknowledge only journal-owned packets. */
 export function createFramescaperCapturePacketAdmission(dependencies: PacketAdmission) {
-	return async (packet: Readonly<CapturePacket>): Promise<void> => {
+	return async (packet: Readonly<CapturePacket>) => {
 		const clock = dependencies.clock(), metrics = dependencies.metrics();
 		if (!dependencies.session() || !clock || !metrics) throw new Error('Capture packet arrived before durable admission.');
 		const phase = dependencies.phase();

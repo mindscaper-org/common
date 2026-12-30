@@ -375,7 +375,7 @@ function decimalTicks(value: unknown, name: string, positive = false) {
 	return value;
 }
 
-function boundedBigInt(value: unknown, positive: boolean, name: string): bigint {
+function boundedBigInt(value: unknown, positive: boolean, name: string) {
 	if (typeof value !== 'bigint' || value < (positive ? 1n : 0n)
 		|| value > BigInt(FRAMESCAPER_IMAGE_MODEL_LIMITS_V1.maximumDurationTicks)) {
 		throw new RangeError(`${name} ticks are outside the 24-hour domain.`);

@@ -110,7 +110,7 @@ function isNeutralStrip(value: unknown, envelopeMayBeOmitted = false): boolean {
 function isNeutralV21MixerGraph(
 	project: Readonly<Record<string, unknown>>,
 	mixer: Readonly<Record<string, unknown>>,
-): boolean {
+) {
 	if (!Array.isArray(project.automationLanes) || project.automationLanes.length !== 0
 		|| !Array.isArray(project.tracks)
 		|| !emptyArray(mixer.groups) || !emptyArray(mixer.sends)

@@ -467,7 +467,7 @@ function deletePrefixCursorPage(
 }
 
 /** The next UTF-16 namespace excludes every key that shares this prefix. */
-function keyValuePrefixUpperBound(prefix: string): string | undefined {
+function keyValuePrefixUpperBound(prefix: string) {
 	for (let index = prefix.length - 1; index >= 0; index -= 1) {
 		const unit = prefix.charCodeAt(index);
 		if (unit < 0xffff) return `${prefix.slice(0, index)}${String.fromCharCode(unit + 1)}`;
@@ -479,7 +479,7 @@ function keyValuePrefixRange(
 	prefix: string,
 	upperBound: string | undefined,
 	afterPrimaryKey: IDBValidKey | undefined,
-): IDBKeyRange | undefined {
+) {
 	const keyRange = globalThis.IDBKeyRange;
 	if (!keyRange) return undefined;
 	const lowerBound = afterPrimaryKey ?? prefix;

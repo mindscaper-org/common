@@ -53,7 +53,7 @@ export function selectProductVisualThumbnailPoints(options: Readonly<{
 	return Object.freeze(points);
 }
 
-function record(value: unknown, name: string): Readonly<Record<string, unknown>> {
+function record(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be a record.`);
 	return value as Readonly<Record<string, unknown>>;
 }

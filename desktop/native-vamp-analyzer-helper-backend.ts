@@ -185,7 +185,7 @@ class HelperVampAnalyzerInstance implements VampAnalyzerBackendInstance {
 		}
 	}
 
-	#terminate(): void {
+	#terminate() {
 		this.#closed = true;
 		this.#abort.abort();
 		remove(this.#port, this.#listener);
@@ -223,7 +223,7 @@ class HelperVampAnalyzerInstance implements VampAnalyzerBackendInstance {
 		return result;
 	}
 
-	#requestId(): string {
+	#requestId() {
 		const value = this.#mintRequestId();
 		if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u.test(value)) {
 			throw new Error('The Vamp analyzer request ID factory returned an invalid ID.');
@@ -261,7 +261,7 @@ class HelperVampAnalyzerInstance implements VampAnalyzerBackendInstance {
 	}
 }
 
-function plainRecord(value: unknown): Record<string, unknown> {
+function plainRecord(value: unknown) {
 	if (!isNonArrayObject(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError('The Vamp helper response must be a plain record.');

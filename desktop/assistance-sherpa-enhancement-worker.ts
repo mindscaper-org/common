@@ -134,7 +134,7 @@ function modelConfig(grant: SherpaEnhancementGrant, provider: string, voiceSampl
 }
 
 /** One shared voice for every channel, chosen from the loudest three-second window. */
-async function voiceReference(source: AssistanceFloat32WaveSourceV1, directory: string, sampleRate: number): Promise<string> {
+async function voiceReference(source: AssistanceFloat32WaveSourceV1, directory: string, sampleRate: number) {
 	const frames = Math.min(source.geometry.frameCount, 15 * RATE), window = 3 * RATE, hop = RATE / 100;
 	if (frames < window) throw new RangeError('VoxLock needs at least three seconds of selected audio.');
 	let bestEnergy = -1, reference: Float32Array | undefined;

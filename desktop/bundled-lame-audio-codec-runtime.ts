@@ -216,7 +216,7 @@ function encode(
 	return output;
 }
 
-async function loadReviewedWasm(source: Uint8Array): Promise<LameExports> {
+async function loadReviewedWasm(source: Uint8Array) {
 	const exports = normalizeExports(await instantiateDirectBundledAudioCodecWasm(
 		source, ALLOWED_IMPORTS, (key) => new LameRuntimeError(
 			`The reviewed LAME payload imports forbidden authority ${key}.`,
@@ -238,7 +238,7 @@ async function loadReviewedWasm(source: Uint8Array): Promise<LameExports> {
 	return exports;
 }
 
-function normalizeExports(exports: WebAssembly.Exports): LameExports {
+function normalizeExports(exports: WebAssembly.Exports) {
 	const memory = exports.memory;
 	if (!(memory instanceof WebAssembly.Memory)) throw new LameRuntimeError('LAME memory is unavailable.');
 	const result: Record<string, WebAssembly.Memory | ((...arguments_: number[]) => number | void)> = { memory };
@@ -302,7 +302,7 @@ function allocate(exports: LameExports, byteLength: number) {
 	return pointer;
 }
 
-function verifyCanary(codec: LameCodec): void {
+function verifyCanary(codec: LameCodec) {
 	const frameCount = 1_153;
 	const channelCount = 1;
 	const sampleRate = 48_000;

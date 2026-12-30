@@ -32,7 +32,7 @@ export interface MotionAeImportPlan {
 	readonly transferId: string; readonly muteAudio: boolean; readonly footage: readonly MotionAeImportFootage[]; readonly compositions: readonly MotionAeImportComposition[]; readonly warnings: readonly string[];
 	readonly color: { readonly workingSpace: string; readonly linearBlending: boolean; readonly bitsPerChannel: number };
 }
-function record(value: unknown): Record<string, unknown> {
+function record(value: unknown) {
 	if (!isObjectValue(value) || Object.prototype.toString.call(value) === '[object Array]') throw new Error('AE import expected an object.'); return value as Record<string, unknown>;
 }
 function array(value: unknown, maximum: number): readonly unknown[] {
@@ -108,7 +108,7 @@ function properties(input: unknown, warnings: string[], budget: { properties: nu
 	}
 	return result;
 }
-function verifyGraph(plan: MotionAeImportPlan): void {
+function verifyGraph(plan: MotionAeImportPlan) {
 	const all: Record<string, boolean> = {}, comps: Record<string, MotionAeImportComposition> = {}, footage: Record<string, boolean> = {};
 	const own = (map: object, key: string) => Object.prototype.hasOwnProperty.call(map, key);
 	function register(value: string) { if (own(all, value)) throw new Error('AE import duplicate identity.'); all[value] = true; }

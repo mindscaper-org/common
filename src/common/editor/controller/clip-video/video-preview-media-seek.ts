@@ -59,7 +59,7 @@ export function hasPendingVideoPreviewMediaSeek(source: object): boolean {
 	return PENDING_SEEKS.has(source);
 }
 
-function queueSeek(source: VideoPreviewMediaSeekSource, targetSeconds: number, tolerance: number): void {
+function queueSeek(source: VideoPreviewMediaSeekSource, targetSeconds: number, tolerance: number) {
 	const addListener = source.addEventListener!.bind(source);
 	const removeListener = source.removeEventListener!.bind(source);
 	const queued: PendingSeek = {

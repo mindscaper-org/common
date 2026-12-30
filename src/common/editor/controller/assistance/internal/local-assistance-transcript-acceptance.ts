@@ -366,7 +366,7 @@ function sameFence(left: AssistanceSelectionFence, right: AssistanceSelectionFen
 	return sameJsonRepresentation(left, right);
 }
 
-function exactRecord(value: unknown, fields: readonly string[], label: string): Record<string, unknown> {
+function exactRecord(value: unknown, fields: readonly string[], label: string) {
 	const record = dataRecord(value);
 	if (!record) throw new TypeError(`The ${label} must be a plain record.`);
 	const keys = Object.keys(record);
@@ -376,7 +376,7 @@ function exactRecord(value: unknown, fields: readonly string[], label: string): 
 	return record;
 }
 
-function dataRecord(value: unknown): Record<string, unknown> | null {
+function dataRecord(value: unknown) {
 	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) return null;
 	const prototype = Object.getPrototypeOf(value);
 	return prototype === Object.prototype || prototype === null

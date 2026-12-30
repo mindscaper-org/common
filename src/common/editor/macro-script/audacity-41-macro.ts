@@ -146,7 +146,7 @@ function selectionExportCommand(id: string, fields: ReadonlyMap<string, string>)
 	return id;
 }
 
-function nativeFields(codec: Codec, values: DataRecord, index: number): [string, Scalar][] {
+function nativeFields(codec: Codec, values: DataRecord, index: number) {
 	const entries = Object.entries(values);
 	if (entries.length > MAX_PARAMETERS) throw new RangeError('An Audacity macro step has too many parameters.');
 	const supplied = new Map<string, Scalar>();
@@ -193,7 +193,7 @@ function isScalar(value: unknown): value is Scalar {
 	return typeof value === 'string' || typeof value === 'boolean' || (isFiniteNumber(value));
 }
 
-function record(value: unknown, name: string): DataRecord {
+function record(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 	return value as DataRecord;
 }

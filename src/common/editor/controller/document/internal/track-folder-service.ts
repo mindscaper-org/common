@@ -68,7 +68,7 @@ export function createTrackFolderService(
 	let selectedFolderId: string | null = null;
 	let selectedProjectSession: unknown;
 
-	const project = (): FolderedProjectShape => {
+	const project = () => {
 		const value = dependencies.getProject();
 		const current = value && typeof value === 'object' ? value as FolderedProjectShape : {};
 		const session = dependencies.getProjectSessionKey ? dependencies.getProjectSessionKey() : current.id;
@@ -204,7 +204,7 @@ function locateNode(project: FolderedProjectShape, nodeId: string): NodeLocation
 	return null;
 }
 
-function locateSelectedSequenceId(project: FolderedProjectShape, folderId: string | null): string | null {
+function locateSelectedSequenceId(project: FolderedProjectShape, folderId: string | null) {
 	if (folderId === null) return null;
 	for (const sequence of project.sequences ?? []) {
 		if (sequence.trackNodes.some((node) => node.id === folderId)) return sequence.id;

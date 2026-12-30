@@ -93,7 +93,7 @@ function request(profile: Profile, value: unknown, fields: readonly string[]) {
 	if (field(input, 'schemaVersion') !== (profile === 'legacy2' ? 2 : profile === 'current3' ? 3 : 4)) throw new RangeError('Unsupported image Develop preset version.');
 	return input;
 }
-function bounded<Value>(value: Value): Value { checkBytes(JSON.stringify(value)); return value; }
+function bounded<Value>(value: Value) { checkBytes(JSON.stringify(value)); return value; }
 function checkBytes(value: string) {
 	if (value.length > IMAGE_DEVELOP_LIMITS_V1.maximumBytes || new TextEncoder().encode(value).byteLength > IMAGE_DEVELOP_LIMITS_V1.maximumBytes) {
 		throw new RangeError('Image Develop presets exceed their scalar byte budget.');

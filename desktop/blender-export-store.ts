@@ -230,7 +230,7 @@ export class BlenderExportStore {
 		return closing;
 	}
 
-	#run<Result>(owner: object, id: string, operation: (session: Session) => Promise<Result>): Promise<Result> {
+	#run<Result>(owner: object, id: string, operation: (session: Session) => Promise<Result>) {
 		const session = this.#session(owner, id);
 		if (session.pending >= 4) throw new Error('Blender publication queue is full');
 		session.pending++;
@@ -241,29 +241,29 @@ export class BlenderExportStore {
 		session.queue = result.then(() => { session.pending--; }, () => { session.pending--; });
 		return result;
 	}
-	#session(owner: object, id: string): Session {
+	#session(owner: object, id: string) {
 		this.#assertOwner(owner);
 		const session = this.#sessions.get(id);
 		if (!session || session.owner !== owner) throw new Error('Blender session is unavailable for this owner');
 		this.#assertSession(session);
 		return session;
 	}
-	#publication(session: Session, id: string): Publication {
+	#publication(session: Session, id: string) {
 		if (!session.publication || session.publication.id !== id) throw new Error('Blender publication is not active');
 		return session.publication;
 	}
-	#active(session: Session): boolean {
+	#active(session: Session) {
 		return !this.#disposed && !session.stopped && !this.#revoked.has(session.owner) && this.#isOwnerCurrent(session.owner);
 	}
-	#assertOwner(owner: object): void {
+	#assertOwner(owner: object) {
 		if (this.#disposed || this.#revoked.has(owner) || !this.#isOwnerCurrent(owner)) throw new Error('Blender renderer owner is no longer current');
 	}
-	#assertCapacity(owner: object): void {
+	#assertCapacity(owner: object) {
 		if (this.#sessions.size >= 16 || [...this.#sessions.values()].filter((session) => session.owner === owner).length >= 4) {
 			throw new Error('Stop an existing Blender connection before creating another');
 		}
 	}
-	#assertSession(session: Session): void {
+	#assertSession(session: Session) {
 		if (!this.#active(session)) throw new Error('Blender session owner is no longer current');
 	}
 	async #assertDirectory(session: Session, publication?: Publication): Promise<void> {

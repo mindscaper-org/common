@@ -147,7 +147,7 @@ function contractTimelineAnnotation(
 	return range ? { ...annotation, ...range } : null;
 }
 
-function contractSamplePoint(position: number, range: TimelineAnnotationRippleOperation['sampleRange']): number | null {
+function contractSamplePoint(position: number, range: TimelineAnnotationRippleOperation['sampleRange']) {
 	if (position < range.startFrame) return position;
 	if (position < range.endFrame) return null;
 	return position - (range.endFrame - range.startFrame);
@@ -156,7 +156,7 @@ function contractSamplePoint(position: number, range: TimelineAnnotationRippleOp
 function contractMusicalPoint(
 	position: Rational,
 	range: TimelineAnnotationRippleOperation['musicalRange'],
-): Rational | null {
+) {
 	if (compareRationals(position, range.startBeat) < 0) return position;
 	if (compareRationals(position, range.endBeat) < 0) return null;
 	return addRationals(position, subtractRationals(range.startBeat, range.endBeat));
@@ -227,7 +227,7 @@ function commandMusicalRange(value: unknown, name: string): TimelineAnnotationRi
 	return Object.freeze({ startBeat, endBeat });
 }
 
-function commandRational(value: unknown, name: string): Rational {
+function commandRational(value: unknown, name: string) {
 	const candidate = closedRecord(value, ['num', 'den'], name);
 	const num = nonNegativeSafeInteger(candidate.num, `${name}.num`);
 	const den = positiveSafeInteger(candidate.den, `${name}.den`);
@@ -280,7 +280,7 @@ function arrayIndex(value: string, length: number) {
 	return Number.isSafeInteger(index) && index < length && String(index) === value;
 }
 
-function closedRecord(value: unknown, keys: readonly string[], name: string): DataRecord {
+function closedRecord(value: unknown, keys: readonly string[], name: string) {
 	const candidate = dataRecord(value, name);
 	const allowed = new Set(keys);
 	for (const key of Reflect.ownKeys(candidate)) {
@@ -296,12 +296,12 @@ function closedRecord(value: unknown, keys: readonly string[], name: string): Da
 	return candidate;
 }
 
-function recordArray(value: unknown, name: string): DataRecord[] {
+function recordArray(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((candidate, index) => dataRecord(candidate, `${name}[${index}]`));
 }
 
-function canonicalStringArray(value: unknown, name: string): string[] {
+function canonicalStringArray(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	const seen = new Set<string>();
 	return value.map((candidate, index) => {
@@ -312,7 +312,7 @@ function canonicalStringArray(value: unknown, name: string): string[] {
 	});
 }
 
-function dataRecord(value: unknown, name: string): DataRecord {
+function dataRecord(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}

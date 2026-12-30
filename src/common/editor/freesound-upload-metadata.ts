@@ -232,7 +232,7 @@ export function validateFreesoundUploadMetadata(
 	});
 }
 
-function metadataLines(provenance: SourceProvenanceV1): string[] {
+function metadataLines(provenance: SourceProvenanceV1) {
 	const lines: string[] = [];
 	const seen = new Set<string>();
 	for (const contribution of provenance.contributions) {
@@ -248,7 +248,7 @@ function collectMetadataLines(
 	path: readonly string[],
 	lines: string[],
 	seen: Set<string>,
-): void {
+) {
 	if (lines.length >= 128) return;
 	if (value === null || typeof value === 'boolean' || typeof value === 'number' || typeof value === 'string') {
 		const key = path.at(-1) ?? '';
@@ -271,7 +271,7 @@ function collectMetadataLines(
 	for (const [key, entry] of Object.entries(value)) collectMetadataLines(entry, [...path, key], lines, seen);
 }
 
-function metadataTags(provenance: SourceProvenanceV1): string[] {
+function metadataTags(provenance: SourceProvenanceV1) {
 	const tags: string[] = [];
 	for (const contribution of provenance.contributions) {
 		for (const metadata of [contribution.metadata.normalized, contribution.metadata.raw, contribution.metadata.namespaces]) {
@@ -308,7 +308,7 @@ function collectTags(value: SourceMetadataValue, key: string, tags: string[]) {
 function technicalLines(
 	source: FreesoundUploadSourceMetadata | undefined,
 	clip: FreesoundUploadClipMetadata | undefined,
-): string[] {
+) {
 	if (!source) return [];
 	const sampleRate = positiveFinite(source.sampleRate);
 	const channels = positiveInteger(source.channelCount);
@@ -325,12 +325,12 @@ function technicalLines(
 	];
 }
 
-function recordingDeviceLines(provenance: SourceProvenanceV1 | undefined): string[] {
+function recordingDeviceLines(provenance: SourceProvenanceV1 | undefined) {
 	const labels = provenance?.extensions?.soundscaper.recordingDeviceLabels ?? [];
 	return labels.length ? [`Recording device: ${labels.map(singleLine).join(', ')}`] : [];
 }
 
-function clipEditLines(clip: FreesoundUploadClipMetadata | undefined): string[] {
+function clipEditLines(clip: FreesoundUploadClipMetadata | undefined) {
 	if (!clip) return [];
 	const edits = [
 		...(clip.gain !== undefined && clip.gain !== 1 ? [`Gain: ${clip.gain}`] : []),
@@ -401,7 +401,7 @@ function taxonomy(
 	return values.map(([id, subcategory]) => Object.freeze({ id, category, subcategory }));
 }
 
-function closedMetadataRecord(value: FreesoundUploadMetadataInput): Readonly<Record<string, unknown>> {
+function closedMetadataRecord(value: FreesoundUploadMetadataInput) {
 	if (!isNonArrayObject(value)) throw failure(new TypeError('Freesound metadata is required.'), 'metadataInvalid', {});
 	const allowed = new Set(['title', 'description', 'tags', 'categoryId', 'license', 'rightsConfirmed']);
 	for (const key of Object.keys(value)) {

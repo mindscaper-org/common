@@ -138,7 +138,7 @@ export interface EffectControlsServiceRuntime {
 export function createEffectControlsService(runtime: EffectControlsServiceRuntime) {
 	let presetMutationTail = Promise.resolve();
 
-	function enqueuePresetMutation<Result>(operation: () => Promise<Result>): Promise<Result> {
+	function enqueuePresetMutation<Result>(operation: () => Promise<Result>) {
 		const result = presetMutationTail.then(operation);
 		presetMutationTail = result.then(() => undefined, () => undefined);
 		return result;
@@ -190,7 +190,7 @@ export function createEffectControlsService(runtime: EffectControlsServiceRuntim
 		return result;
 	}
 
-	function setAudacityControlTrack(trackId: string | null): string | null {
+	function setAudacityControlTrack(trackId: string | null) {
 		if (trackId != null && !findTrack(runtime.getProject(), trackId)) {
 			throw createLocalizedError(Error, runtime.copy, 'controlTrackNotFound');
 		}
@@ -224,7 +224,7 @@ export function createEffectControlsService(runtime: EffectControlsServiceRuntim
 		}
 	}
 
-	async function commitEffectPresets(next: unknown): Promise<EffectPresetCollection> {
+	async function commitEffectPresets(next: unknown) {
 		assertEffectPresetsWritable();
 		const normalized = (createAudioEditorEffectPresets as (value: unknown) => unknown)(next) as EffectPresetCollection;
 		await runtime.persistSetting('audio-editor-effect-presets-v1', normalized, { policy: 'required' });
@@ -233,14 +233,14 @@ export function createEffectControlsService(runtime: EffectControlsServiceRuntim
 		return normalized;
 	}
 
-	async function persistEffectPresets(next: unknown): Promise<EffectPresetCollection> {
+	async function persistEffectPresets(next: unknown) {
 		const snapshot = (createAudioEditorEffectPresets as (value: unknown) => unknown)(
 			structuredClone(next),
 		) as EffectPresetCollection;
 		return await enqueuePresetMutation(() => commitEffectPresets(snapshot));
 	}
 
-	function applyEffectPreset(presetId: string): EffectPreset {
+	function applyEffectPreset(presetId: string) {
 		const preset = applyAudioEditorEffectPreset(runtime.state.effectPresets, presetId) as EffectPreset;
 		runtime.state.audacityEffectType = preset.effectType;
 		runtime.state.audacityEffectParams[preset.effectType] = structuredClone(preset.params);
@@ -270,7 +270,7 @@ export function createEffectControlsService(runtime: EffectControlsServiceRuntim
 		});
 	}
 
-	async function deleteEffectPreset(presetId: string): Promise<true> {
+	async function deleteEffectPreset(presetId: string) {
 		const id = presetId;
 		return await enqueuePresetMutation(async () => {
 			assertEffectPresetsWritable();

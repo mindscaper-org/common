@@ -65,7 +65,7 @@ export function connectProductNativeRenderInputAuthority(
 	state.begin = begin;
 }
 
-function operation(value: unknown): ProductNativeRenderInputOperation {
+function operation(value: unknown) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError('The controller returned an invalid native render-input operation.');
 	}

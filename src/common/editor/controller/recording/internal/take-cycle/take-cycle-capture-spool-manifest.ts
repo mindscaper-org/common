@@ -139,7 +139,7 @@ function normalizeSource(value: unknown, mediaId: string, expectedFrames: number
 	return Object.freeze(source);
 }
 
-function dataRecord(value: unknown, name: string): Readonly<Record<string, unknown>> {
+function dataRecord(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be a data record.`);
 	return value as Readonly<Record<string, unknown>>;
 }

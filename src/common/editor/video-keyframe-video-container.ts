@@ -30,7 +30,7 @@ export function assertFiniteVideoKeyframeContainer(
 	else assertFiniteWebm(bytes);
 }
 
-function assertFiniteMp4(bytes: Uint8Array): void {
+function assertFiniteMp4(bytes: Uint8Array) {
 	let offset = 0;
 	let boxes = 0;
 	let hasFtyp = false;
@@ -79,7 +79,7 @@ function assertFiniteWebm(bytes: Uint8Array) {
 	if (!hasTracks || !hasCluster) invalidWebm();
 }
 
-function countWebmElements(): () => void {
+function countWebmElements() {
 	let elements = 0;
 	return () => {
 		elements += 1;
@@ -118,7 +118,7 @@ export function repairDoubledWebmOpusCodecDelay(bytes: Uint8Array): void {
 	});
 }
 
-function repairOpusTrackDelay(bytes: Uint8Array, track: EbmlElement, count: () => void): void {
+function repairOpusTrackDelay(bytes: Uint8Array, track: EbmlElement, count: () => void) {
 	let isOpus = false;
 	let header: EbmlElement | undefined;
 	let delay: EbmlElement | undefined;
@@ -187,7 +187,7 @@ function ebmlVint(
 	offset: number,
 	limit: number,
 	isSize: boolean,
-): Readonly<{ length: number; value: number; unknown: boolean }> {
+) {
 	if (offset >= limit) invalidWebm();
 	const first = readByte(bytes, offset, invalidWebm);
 	let marker = 0x80;

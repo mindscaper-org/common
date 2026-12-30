@@ -53,7 +53,6 @@ import {
 	rawPcmSpoolGlobalEntry as globalEntry,
 	RAW_PCM_MAXIMUM_GLOBAL_ACTIVE_SPOOLS as MAXIMUM_GLOBAL_ACTIVE_SPOOLS,
 	RAW_PCM_SPOOL_GLOBAL_INVENTORY_KEY as GLOBAL_INVENTORY_KEY,
-	type RawPcmSpoolGlobalInventory,
 } from './raw-pcm-spool-global-inventory.ts';
 import { sameJsonRepresentation } from '../../foundation/json-representation.ts';
 
@@ -110,7 +109,7 @@ export class RawPcmSpoolRepository {
 		return this.#create(requestValue, true);
 	}
 
-	async #create(requestValue: CreateRawPcmSpoolRequest, framescaper: boolean): Promise<RawPcmSpoolRecord> {
+	async #create(requestValue: CreateRawPcmSpoolRequest, framescaper: boolean) {
 		const request = normalizeRawPcmSpoolCreateRequest(requestValue);
 		const record = freezeRecord({
 			version: 1,
@@ -370,15 +369,15 @@ export class RawPcmSpoolRepository {
 		return this.#removeRecord(expected);
 	}
 
-	async #assertCurrent(expected: RawPcmSpoolRecord): Promise<void> {
+	async #assertCurrent(expected: RawPcmSpoolRecord) {
 		const current = (await this.#loadRegistry(expected.projectId)).records
 			.find(({ spoolId }) => spoolId === expected.spoolId);
 		if (!current || !sameRecord(current, expected)) throw new Error('Raw PCM spool ownership changed.');
 	}
 
-	async #replace(expected: RawPcmSpoolRecord, replacement: RawPcmSpoolRecord): Promise<boolean> {
+	async #replace(expected: RawPcmSpoolRecord, replacement: RawPcmSpoolRecord) {
 		assertSameOwnership(expected, replacement);
-		const replaceRegistry = async (recoverAppends: boolean): Promise<boolean> => {
+		const replaceRegistry = async (recoverAppends: boolean) => {
 			for (let attempt = 0; attempt < MAXIMUM_CAS_ATTEMPTS; attempt += 1) {
 				const registry = await this.#loadRegistry(expected.projectId, recoverAppends);
 				const index = registry.records.findIndex(({ spoolId }) => spoolId === expected.spoolId);
@@ -398,7 +397,7 @@ export class RawPcmSpoolRepository {
 		return withCaptureSpoolOperationLock(operationIdentity(expected), () => replaceRegistry(false));
 	}
 
-	async #removeRecord(expected: RawPcmSpoolRecord): Promise<boolean> {
+	async #removeRecord(expected: RawPcmSpoolRecord) {
 		for (let attempt = 0; attempt < MAXIMUM_CAS_ATTEMPTS; attempt += 1) {
 			const registry = await this.#loadRegistry(expected.projectId);
 			const index = registry.records.findIndex(({ spoolId }) => spoolId === expected.spoolId);
@@ -424,7 +423,7 @@ export class RawPcmSpoolRepository {
 		throw new Error('Raw PCM spool removal exceeded its bounded CAS retry limit.');
 	}
 
-	async #reserveGlobal(record: RawPcmSpoolRecord, fence: CaptureSpoolCreationFence | undefined): Promise<void> {
+	async #reserveGlobal(record: RawPcmSpoolRecord, fence: CaptureSpoolCreationFence | undefined) {
 		for (let attempt = 0; attempt < MAXIMUM_CAS_ATTEMPTS; attempt += 1) {
 			const value = await this.#values.get(GLOBAL_INVENTORY_KEY);
 			const inventory = value == null ? await this.#repairGlobalInventory() : normalizeGlobalInventory(value);
@@ -444,11 +443,11 @@ export class RawPcmSpoolRepository {
 		throw new Error('Raw PCM spool global admission exceeded its bounded CAS retry limit.');
 	}
 
-	async #releaseGlobal(record: RawPcmSpoolRecord): Promise<void> {
+	async #releaseGlobal(record: RawPcmSpoolRecord) {
 		if (!await this.#releaseGlobalIdentity(record)) throw new Error('Raw PCM spool global reservation ownership changed.');
 	}
 
-	async #releaseGlobalIdentity(identity: RawPcmSpoolReservationIdentity): Promise<boolean> {
+	async #releaseGlobalIdentity(identity: RawPcmSpoolReservationIdentity) {
 		for (let attempt = 0; attempt < MAXIMUM_CAS_ATTEMPTS; attempt += 1) {
 			const value = await this.#values.get(GLOBAL_INVENTORY_KEY);
 			if (value == null) return true;
@@ -465,7 +464,7 @@ export class RawPcmSpoolRepository {
 		throw new Error('Raw PCM spool global release exceeded its bounded CAS retry limit.');
 	}
 
-	async #repairGlobalInventory(): Promise<RawPcmSpoolGlobalInventory> {
+	async #repairGlobalInventory() {
 		const entries = [];
 		for (const value of await this.#values.listByPrefix(KEY_PREFIX)) {
 			const record = dataRecord(value, 'raw PCM spool registry entry');

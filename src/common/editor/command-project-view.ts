@@ -31,7 +31,7 @@ export function projectForCommand(project: RuntimeClipProject): RuntimeClipProje
 	});
 }
 
-function record(value: unknown, name: string): DataRecord {
+function record(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 	return value as DataRecord;
 }

@@ -45,7 +45,7 @@ function exactNumber(value: unknown, name: string) {
 	return result;
 }
 
-function record(value: unknown, name: string): Readonly<Record<string, unknown>> {
+function record(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be a record.`);
 	}

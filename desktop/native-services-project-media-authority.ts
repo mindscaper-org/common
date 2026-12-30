@@ -391,19 +391,19 @@ export class FramescaperNativeProjectMediaAuthority {
 	#executeNative(attempt: NativeMediaV14ExecutionAttempt, loaded: LoadedBodies,
 		derivedInputs: FramescaperNativeMediaV14RuntimeRequest['derivedInputs'],
 		destination: FramescaperNativeMediaV14RuntimeRequest['destination'],
-		onProgress: (value: number | null) => void): Promise<unknown> {
+		onProgress: (value: number | null) => void) {
 		return this.#options.runtime.executeV14(requestFor(
 			attempt, loaded, derivedInputs, destination, onProgress,
 		));
 	}
 
-	#executeWeb(): Promise<never> {
+	#executeWeb() {
 		return Promise.reject(Object.assign(new Error(
 			'Native V14 execution requires the existing renderer-owned Web Core export route.',
 		), { code: 'web-core-required' as const }));
 	}
 
-	async #rootValid(root: FramescaperNativeRootGrant): Promise<boolean> {
+	async #rootValid(root: FramescaperNativeRootGrant) {
 		const observed = await this.#options.probeRoot(root);
 		return observed.exists && observed.directory && !observed.symbolicLink
 			&& observed.canonicalPath === root.rootPath
@@ -423,7 +423,7 @@ function requestFor(attempt: NativeMediaV14ExecutionAttempt, loaded: LoadedBodie
 	});
 }
 
-function storedV14Plan(record: NativeQueueRecordV3): UnifiedExactRenderPlanV14 {
+function storedV14Plan(record: NativeQueueRecordV3) {
 	let value: unknown;
 	try { value = JSON.parse(record.planPayload) as unknown; }
 	catch { throw new Error('The selected V14 queue plan is not JSON.'); }
@@ -528,7 +528,7 @@ function proxyReceipt(value: unknown, fingerprint: string) {
 	});
 }
 
-function v14ExecutionResult(value: unknown, fingerprint: string): NativeMediaV14ExecutionResult {
+function v14ExecutionResult(value: unknown, fingerprint: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('Selected V14 execution returned no result.');
 	const result = value as Partial<NativeMediaV14ExecutionResult>;
 	if (!['native', 'web-core'].includes(String(result.outcome))

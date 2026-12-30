@@ -91,7 +91,7 @@ function buildNodeLanes(node: DawprojectStructureNode, context: DawprojectExport
 	]);
 }
 
-function buildMixerNodeLanes(context: DawprojectExportContext, structure: readonly DawprojectStructureNode[]): XmlElement[] {
+function buildMixerNodeLanes(context: DawprojectExportContext, structure: readonly DawprojectStructureNode[]) {
 	const folderIds = new Set(records(context.project.trackFolders).map((folder) => String(folder.id)));
 	const additionalFolderBusIds = context.readAdditionalFolderBusIds?.() ?? dawprojectAdditionalFolderBusIds(context, structure);
 	const result: XmlElement[] = [];
@@ -107,7 +107,7 @@ function buildMixerNodeLanes(context: DawprojectExportContext, structure: readon
 	return result;
 }
 
-function wrapLanes(context: DawprojectExportContext, trackKey: readonly string[], points: readonly XmlElement[]): XmlElement | null {
+function wrapLanes(context: DawprojectExportContext, trackKey: readonly string[], points: readonly XmlElement[]) {
 	if (points.length === 0) return null;
 	return xmlElement('Lanes', { track: context.ids.id(...trackKey), id: context.ids.id('strip-lanes', ...trackKey) }, points);
 }
@@ -250,7 +250,7 @@ function buildWarps(
 	]);
 }
 
-function buildVideoClip(clip: DataRecord, context: DawprojectExportContext): XmlElement | null {
+function buildVideoClip(clip: DataRecord, context: DawprojectExportContext) {
 	const { sampleRate, draft } = context;
 	const clipId = String(clip.id);
 	const sourceId = String(clip.sourceId ?? '');
@@ -309,7 +309,7 @@ function buildVideoClip(clip: DataRecord, context: DawprojectExportContext): Xml
 	]);
 }
 
-function buildMarkers(context: DawprojectExportContext, structure: readonly DawprojectStructureNode[], sequenceId?: string): XmlElement | null {
+function buildMarkers(context: DawprojectExportContext, structure: readonly DawprojectStructureNode[], sequenceId?: string) {
 	const { project, sampleRate, draft } = context;
 	const sequence = dawprojectExportSequence(project, sequenceId);
 	const markers: MarkerEntry[] = [];
@@ -360,7 +360,7 @@ function buildMarkers(context: DawprojectExportContext, structure: readonly Dawp
 	)));
 }
 
-function buildTempoAutomation(context: DawprojectExportContext): XmlElement | null {
+function buildTempoAutomation(context: DawprojectExportContext) {
 	const events = records(record(context.project.tempoMap).events);
 	if (events.length < 2) return null;
 	addDeliveryReportItem(context.draft, {
@@ -380,7 +380,7 @@ function buildTempoAutomation(context: DawprojectExportContext): XmlElement | nu
 	]);
 }
 
-function buildSignatureAutomation(context: DawprojectExportContext): XmlElement | null {
+function buildSignatureAutomation(context: DawprojectExportContext) {
 	const events = records(record(context.project.signatureMap).events);
 	if (events.length < 2) return null;
 	const map = {

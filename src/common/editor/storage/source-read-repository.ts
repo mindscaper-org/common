@@ -147,7 +147,7 @@ export class SourceReadRepository {
 		sourceId: string,
 		expected: StorageRecord,
 		session: SourcePcmReadSession,
-	): SourcePcmReadSession {
+	) {
 		return createSourcePcmReadSession({
 			readChunk: async (chunkIndex, signal, options) => {
 				await this.#assertExpectedSourceCurrent(sourceId, expected, signal);
@@ -213,7 +213,7 @@ export class SourceReadRepository {
 		return buffer;
 	}
 
-	async #assertOwnedGenerations(generations: ReadonlyMap<string, StorageRecord>, signal?: AbortSignal): Promise<void> {
+	async #assertOwnedGenerations(generations: ReadonlyMap<string, StorageRecord>, signal?: AbortSignal) {
 		throwIfAborted(signal);
 		if (!generations.size) return;
 		const current = await this.#options.records.getGenerationFences([...generations.keys()]);
@@ -248,7 +248,7 @@ export class SourceReadRepository {
 		sourceId: string,
 		expected: StorageRecord,
 		signal?: AbortSignal,
-	): Promise<void> {
+	) {
 		throwIfAborted(signal);
 		const current = await this.getMetadata(sourceId);
 		throwIfAborted(signal);

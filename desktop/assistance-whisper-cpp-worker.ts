@@ -467,7 +467,7 @@ function boundedTerminationGrace(value: number | undefined) {
 	return admitted;
 }
 
-function inspectChild(value: AssistanceWhisperCppChild): AssistanceWhisperCppChild {
+function inspectChild(value: AssistanceWhisperCppChild) {
 	if (!value || typeof value.once !== 'function' || typeof value.kill !== 'function'
 		|| !value.stdout || typeof value.stdout.on !== 'function'
 		|| !value.stderr || typeof value.stderr.on !== 'function') {
@@ -518,7 +518,7 @@ function normalizeWhisperJson(
 	return Object.freeze({ language: result.language, segments: Object.freeze(segments) });
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
+function record(value: unknown, label: string) {
 	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`The ${label} is invalid.`);
 	}

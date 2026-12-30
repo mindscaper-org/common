@@ -96,12 +96,12 @@ export function structuredId3Payload(key: string, value: string, metadata: Reado
 	return null;
 }
 
-function asciiPrice(value: string, field: string): Uint8Array<ArrayBuffer> {
+function asciiPrice(value: string, field: string) {
 	if (!/^[A-Z]{3}\d+(?:\.\d+)?(?:\/[A-Z]{3}\d+(?:\.\d+)?)*$/u.test(value)) throw failure(new RangeError('A price requires a currency code and amount, for example EUR12.99.'), 'id3Price', field);
 	return encoder.encode(value);
 }
 
-function compactDate(value: string, field: string): Uint8Array<ArrayBuffer> {
+function compactDate(value: string, field: string) {
 	if (!/^\d{8}$/u.test(value)) throw failure(new RangeError('An ownership or offer date requires YYYYMMDD.'), 'id3Date', field);
 	const date = new Date(`${value.slice(0, 4)}-${value.slice(4, 6)}-${value.slice(6)}T00:00:00Z`);
 	if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10).replaceAll('-', '') !== value) throw failure(new RangeError('Invalid ownership or offer date.'), 'id3Date', field);
@@ -135,7 +135,7 @@ export function joinId3Bytes(...parts: readonly Uint8Array[]): Uint8Array<ArrayB
 	return bytes;
 }
 
-function counter(value: string): Uint8Array<ArrayBuffer> {
+function counter(value: string) {
 	if (!/^\d{1,20}$/u.test(value)) throw failure(new RangeError('Play count must be a non-negative integer.'), 'id3Counter', 'playCount');
 	let count = BigInt(value);
 	const bytes: number[] = [];

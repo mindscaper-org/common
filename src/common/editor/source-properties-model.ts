@@ -302,7 +302,7 @@ function sourceNotes(
 	characteristics: VideoSourceCharacteristics,
 	geometry: VideoDisplayGeometry,
 	decision: DataRecord,
-): readonly SourcePropertyNote[] {
+) {
 	const notes: SourcePropertyNote[] = [];
 	if (characteristics.fieldOrder && characteristics.fieldOrder !== 'progressive') {
 		notes.push('interlaced-presented-as-coded');

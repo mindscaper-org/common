@@ -166,7 +166,7 @@ export function subscribeSoundscaperNativeAudioCaptureLoss(
 	return () => current.listeners.delete(listener);
 }
 
-function revoke(current: CaptureRoute, reason: string): void {
+function revoke(current: CaptureRoute, reason: string) {
 	if (current.revoked) return;
 	current.revoked = true;
 	current.active = false;

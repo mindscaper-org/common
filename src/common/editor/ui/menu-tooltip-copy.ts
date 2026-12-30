@@ -8,7 +8,7 @@ function normalizedLabel(label: string) {
 }
 
 /** Dynamic entries retain a stable purpose regardless of their user-provided name. */
-function stableId(id: string): string {
+function stableId(id: string) {
 	if (id.startsWith('recent-project-')) return 'recent-project';
 	if (id.startsWith('window-project-')) return 'window-project';
 	if (id.startsWith('workspace-') && !MENU_TOOLTIP_COPY[id]) return 'workspace-custom';
@@ -33,7 +33,7 @@ export function createMenuTooltipResolver(copy: Readonly<Record<string, unknown>
 		const translated = copy[key];
 		if (id && typeof translated === 'string') byLabel.set(normalizedLabel(translated), id);
 	}
-	return (label: string, id = ''): string | null => {
+	return (label: string, id = '') => {
 		const key = Object.hasOwn(messages, stableId(id)) ? stableId(id) : byLabel.get(normalizedLabel(label));
 		return key ? messages[key] ?? null : null;
 	};

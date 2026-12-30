@@ -11,7 +11,7 @@ type RecordingRatePorts = Pick<RecordingRoutingServiceRuntime, 'state' | 'engine
 /** Only the current rate choice owns preference publication or a context-preparation error. */
 export function createRecordingRateSetting({ state, engine, lifetime, persist, publish }: RecordingRatePorts) {
 	let generation = 0;
-	return async function setRecordingSampleRate(sampleRate: number): Promise<number> {
+	return async function setRecordingSampleRate(sampleRate: number) {
 		if (state.recorder || state.recordingStarting || state.recordingAdmissionPending || state.timedRecordingPreparing || state.timedRecording) {
 			throw new Error('The recording sample rate cannot be changed while recording is active.');
 		}

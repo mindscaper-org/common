@@ -98,7 +98,7 @@ export async function writeDerivedSource(
 	try {
 		const writeChunk = async ({ index, frames, channels, createdAt }: Readonly<{
 			index: number; frames: number; channels: readonly Float32Array[]; createdAt: number;
-		}>): Promise<void> => {
+		}>) => {
 			signal?.throwIfAborted();
 			const stored = database ? await options.pcm.encode(packPlanarFloat32(channels), {
 				frames, channelCount, sampleRate, priority: 'foreground', allowRawOnFailure: true, signal,
@@ -202,7 +202,7 @@ async function sourceDependencies(
 	records: Pick<SourceRecordRepository, 'getMetadata'>,
 	base: StorageRecord,
 	signal?: AbortSignal,
-): Promise<StorageRecord[]> {
+) {
 	const dependencies = [base];
 	const seen = new Set<string>();
 	let source = base;

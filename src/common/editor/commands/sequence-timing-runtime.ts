@@ -72,7 +72,7 @@ function conformSequenceMedia(
 	sequenceId: string,
 	rate: RationalRate,
 	sampleRate: number,
-): void {
+) {
 	const primarySequenceId = String(project.primarySequenceId ?? '');
 	for (const clip of recordArray(project.clips, 'project.clips')) {
 		if (!ownsClip(clip, sequenceId, primarySequenceId)) continue;
@@ -92,7 +92,7 @@ function conformSequenceMedia(
 }
 
 /** Conform one video clip and report the resolved duration its new placement carries. */
-function conformVideoPlacement(clip: DataRecord, rate: RationalRate, sampleRate: number): number {
+function conformVideoPlacement(clip: DataRecord, rate: RationalRate, sampleRate: number) {
 	const start = nonNegativeSafeInteger(clip.timelineStartFrame, 'clip.timelineStartFrame');
 	const duration = positiveSafeInteger(clip.durationFrames, 'clip.durationFrames');
 	const sequenceStartFrame = sampleFrameToVideoFrame(start, rate, sampleRate, 'point');
@@ -163,12 +163,12 @@ function rationalRate(value: unknown, name: string): RationalRate {
 	};
 }
 
-function record(value: unknown, name: string): DataRecord {
+function record(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 	return value as DataRecord;
 }
 
-function recordArray(value: unknown, name: string): DataRecord[] {
+function recordArray(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item) => record(item, name));
 }

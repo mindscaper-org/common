@@ -237,7 +237,7 @@ function descriptorArtifact(descriptor: FramescaperMediaHostDescriptor) {
 	});
 }
 
-function requiredInput(value: Writable | null, label: string): Writable {
+function requiredInput(value: Writable | null, label: string) {
 	if (value === null) throw new Error(`The isolated media host exposed no ${label} input pipe.`);
 	return value;
 }

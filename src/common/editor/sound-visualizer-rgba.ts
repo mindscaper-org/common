@@ -76,7 +76,7 @@ export function renderSoundVisualizerRgba(request: SoundVisualizerRgbaRequest): 
 function drawWaveform(
 	pixels: Uint8Array<ArrayBuffer>, width: number, height: number,
 	channels: readonly Float32Array[], foreground: Rgba, blends: PixelBlends,
-): void {
+) {
 	const sampleCount = channels[0].length;
 	const rendering = prepareBoundedWaveformWindow(channels, {
 		sourceStartFrame: 0, durationFrames: sampleCount,
@@ -134,7 +134,7 @@ function interpolatedExtrema(channels: readonly Float32Array[], x: number, width
 function drawSpectrum(
 	pixels: Uint8Array<ArrayBuffer>, width: number, height: number,
 	channels: readonly Float32Array[], sampleRate: number, foreground: Rgba, blends: PixelBlends,
-): void {
+) {
 	const sampleCount = channels[0].length;
 	const starts = soundVisualizerSpectrumWindowStarts(sampleCount);
 	const powers = new Float64Array(SOUND_VISUALIZER_SPECTRUM_SIZE / 2 + 1);

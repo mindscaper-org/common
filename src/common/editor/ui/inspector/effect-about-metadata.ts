@@ -143,7 +143,7 @@ export function effectAboutMetadata(
 	return { title, fields };
 }
 
-function menuCategory(type: string, copyOrLocale: CopyOrLocale): string | undefined {
+function menuCategory(type: string, copyOrLocale: CopyOrLocale) {
 	const group = EFFECT_MENU_GROUPS.find(([, types]) => types.includes(type));
 	if (!group) return undefined;
 	const key = String(group[0]);
@@ -151,7 +151,7 @@ function menuCategory(type: string, copyOrLocale: CopyOrLocale): string | undefi
 		? copyOrLocale[key].trim() : MENU_CATEGORY_NAMES[key];
 }
 
-function nativeFormat(format: string | undefined): string | undefined {
+function nativeFormat(format: string | undefined) {
 	switch (format?.toLowerCase()) {
 		case 'vst3': return 'VST3';
 		case 'vst2': return 'VST2';

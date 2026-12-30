@@ -163,7 +163,7 @@ function sameGeometry(record: StorageRecord, geometry: PcmGeometry) {
 }
 
 async function streamRetainedPcm(input: SourcePcmReadSession, geometry: PcmGeometry, run: TrimMediaRetainedRun,
-	ready: () => void, onChunk: (channels: Float32Array[]) => Promise<void>, signal?: AbortSignal): Promise<void> {
+	ready: () => void, onChunk: (channels: Float32Array[]) => Promise<void>, signal?: AbortSignal) {
 	const { chunkFrames } = geometry;
 	const packets = createPlanarPcmChunkCoalescer({ chunkFrames, signal, onChunk });
 	for (let index = Math.floor(run.startFrame / chunkFrames); index < Math.ceil(run.endFrame / chunkFrames); index += 1) {

@@ -377,7 +377,7 @@ function validateAudioGeometry(channels: readonly Float32Array[]): number {
 	return frameCount;
 }
 
-function xorshift32(seed: number): () => number {
+function xorshift32(seed: number) {
 	let state = seed >>> 0;
 	return () => {
 		state ^= state << 13;

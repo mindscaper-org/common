@@ -409,7 +409,7 @@ function canonicalTrackMetadata(value: unknown): readonly CanonicalTrackMetadata
 function validateLaneGroups(
 	tracks: readonly CanonicalTrackMetadata[],
 	locations: ReadonlyMap<string, NodeLocation>,
-): void {
+) {
 	const groups = new Map<string, CanonicalTrackMetadata[]>();
 	for (const track of tracks) {
 		if (track.laneGroupId === null) continue;
@@ -497,7 +497,7 @@ function closedDataRecord(
 	allowed: ReadonlySet<string>,
 	required: ReadonlySet<string>,
 	name: string,
-): DataRecord {
+) {
 	if (!isPlainRecord(value)) throw new TypeError(`${name} must be a plain data object.`);
 	const snapshot = Object.create(null) as DataRecord;
 	const present = new Set<string>();

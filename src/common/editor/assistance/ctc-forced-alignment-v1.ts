@@ -228,7 +228,7 @@ function normalizeWords(
 	return Object.freeze({ words: Object.freeze(words), tokenIds: Object.freeze(tokenIds) });
 }
 
-function alignedWords(request: NormalizedCtcRequest, path: Uint32Array): AssistanceWordAlignmentV1 {
+function alignedWords(request: NormalizedCtcRequest, path: Uint32Array) {
 	const firstFrames = new Int32Array(request.tokenIds.length);
 	firstFrames.fill(-1);
 	const lastFrames = new Int32Array(request.tokenIds.length);

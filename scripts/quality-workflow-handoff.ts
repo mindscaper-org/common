@@ -133,7 +133,7 @@ function writeOutputs(values: Readonly<Record<string, string | number>>) {
 	appendFileSync(process.env.GITHUB_OUTPUT, Object.entries(values).map(([key, value]) => `${key}=${value}\n`).join(''));
 }
 
-async function main(command: string | undefined): Promise<void> {
+async function main(command: string | undefined) {
 	const env = process.env;
 	const context: HandoffContext = { repository: env.GITHUB_REPOSITORY ?? '', repositoryId: Number(env.GITHUB_REPOSITORY_ID),
 		headRepositoryId: Number(env.SCAPE_QUALITY_HEAD_REPOSITORY || env.GITHUB_REPOSITORY_ID), head: env.SCAPE_QUALITY_HEAD || env.GITHUB_SHA || '',

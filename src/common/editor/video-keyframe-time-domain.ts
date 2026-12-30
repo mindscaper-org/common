@@ -213,7 +213,7 @@ function ratesEqual(
 			* BigInt(leftView.den) * BigInt(leftDuration.num);
 }
 
-function persistedRational(value: unknown, name: string): Rational {
+function persistedRational(value: unknown, name: string) {
 	if (typeof value === 'number') throw new TypeError(`${name} must be a rational object.`);
 	const record = readClosedDomainRecord(value, name, ['num', 'den']);
 	for (const key of ['num', 'den'] as const) {
@@ -230,14 +230,14 @@ function persistedRational(value: unknown, name: string): Rational {
 	return normalized;
 }
 
-function persistedDerivedRational(value: RationalInput, name: string): Rational {
+function persistedDerivedRational(value: RationalInput, name: string) {
 	try { return normalizeRational(value); } catch (error) {
 		if (error instanceof RangeError) throw new RangeError(`${name} is outside the persisted rational domain.`, { cause: error });
 		throw error;
 	}
 }
 
-function coordinateRational(value: unknown, name: string): Rational {
+function coordinateRational(value: unknown, name: string) {
 	if (typeof value === 'number') {
 		if (Object.is(value, -0)) throw new RangeError(`${name} must not be negative zero.`);
 		return normalizeRational(value, { maximumDenominator: AUDIO_EDITOR_COORDINATE_MAXIMUM_DENOMINATOR });
@@ -252,7 +252,7 @@ function coordinateRational(value: unknown, name: string): Rational {
 	}, { maximumDenominator: AUDIO_EDITOR_COORDINATE_MAXIMUM_DENOMINATOR });
 }
 
-function positiveCoordinate(value: unknown, name: string): Rational {
+function positiveCoordinate(value: unknown, name: string) {
 	const result = coordinateRational(value, name);
 	if (compareRationals(result, 0) <= 0) throw new RangeError(`${name} must be positive.`);
 	return result;

@@ -120,7 +120,7 @@ function rangeClipsPerTrack(
 	runtime: SplitIntoNewTrackRuntime,
 	project: RuntimeValue,
 	range: SplitIntoNewTrackRange,
-): Map<string, PlannedClip[]> {
+) {
 	const perTrack = new Map<string, PlannedClip[]>();
 	const trackIds = new Set(range.trackIds);
 	const clipById = new Map<string, RuntimeValue>(project.clips.map((clip: RuntimeValue) => [clip.id, clip]));

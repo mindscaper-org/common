@@ -184,7 +184,7 @@ export class PhotoLibraryCompareV1 {
 		this.#idle(); if (!this.#view) throw new Error('Compare is closed.'); return this.#view;
 	}
 	#idle(): void { if (this.#pending) throw new Error('A Compare cull is already pending.'); }
-	#unchangedAdmission(revision: number): void {
+	#unchangedAdmission(revision: number) {
 		if (revision !== this.#revision) throw new Error('Compare ownership changed during admission.');
 	}
 	#join(): Promise<void> { return this.#pending?.then(() => undefined, () => undefined) ?? Promise.resolve(); }

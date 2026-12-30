@@ -209,7 +209,7 @@ function exactSurfaces(
 	return Object.freeze(surfaces);
 }
 
-function exactSurface(value: unknown): FramescaperNativeProjectActionSurface {
+function exactSurface(value: unknown) {
 	if (typeof value !== 'string' || !SURFACE_SET.has(value)) {
 		throw new RangeError('The Framescaper native project action surface is unsupported.');
 	}

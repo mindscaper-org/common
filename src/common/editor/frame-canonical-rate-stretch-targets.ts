@@ -92,7 +92,7 @@ function assertTrackUnlocked(
 	if (descriptor.value || isTrackLocked?.(trackId)) throw new RangeError(`Track ${trackId} is locked.`);
 }
 
-function assertNeutralAudio(item: FrameCanonicalTrimParticipant): void {
+function assertNeutralAudio(item: FrameCanonicalTrimParticipant) {
 	const clip = item.clip;
 	if (clip.pitchCents !== 0 || clip.speedRatio !== 1 || clip.stretchToTempo !== false
 		|| clip.warpMap != null) {

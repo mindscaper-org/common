@@ -433,7 +433,7 @@ const PASS_THROUGH_KEYS = Object.freeze([
 	'recordRetryableRecovery', 'scheduleDerivatives', 'onWarning', 'onChange',
 ] as const satisfies readonly (keyof FramescaperCaptureAppBindingOptions)[]);
 
-function projectIds(projects: readonly Readonly<{ readonly id: string }>[]): readonly string[] {
+function projectIds(projects: readonly Readonly<{ readonly id: string }>[]) {
 	if (!Array.isArray(projects)) throw new TypeError('Framescaper capture project inventory is invalid.');
 	return Object.freeze(projects.map(({ id }) => stableId(id, 'Framescaper capture project ID')));
 }
@@ -473,7 +473,7 @@ function nonNegativeInteger(value: unknown, name: string) {
 	return Number(value);
 }
 
-function assertBindingOptions(options: FramescaperCaptureAppBindingOptions): void {
+function assertBindingOptions(options: FramescaperCaptureAppBindingOptions) {
 	if (typeof options.isDesktop !== 'boolean' || typeof options.embedded !== 'boolean'
 		|| !options.store || typeof options.store !== 'object'
 		|| typeof options.store.listProjects !== 'function'

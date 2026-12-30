@@ -218,12 +218,12 @@ function trimSegment(segment: Segment, start: Rational, duration: Rational): Seg
 
 function schema(value: RecordValue) { return String(value.OTIO_SCHEMA ?? '').split('.')[0]; }
 function record(value: unknown): RecordValue { return isNonArrayObject(value) ? value as RecordValue : {}; }
-function time(value: RecordValue): Rational {
+function time(value: RecordValue) {
 	const amount = Number(value.value), rate = Number(value.rate);
 	if (!Number.isFinite(amount) || Math.abs(amount) > Number.MAX_SAFE_INTEGER || !Number.isFinite(rate) || rate <= 0) throw new RangeError('An OTIO RationalTime must have finite values and a positive rate.');
 	return divideRationals(rationalFromDouble(amount), rateFromDouble(rate));
 }
-function rateFromDouble(value: number): Rational {
+function rateFromDouble(value: number) {
 	if (!Number.isFinite(value) || value <= 0) throw new RangeError('An OTIO rate must be positive.');
 	for (const rate of [{ num: 24000, den: 1001 }, { num: 30000, den: 1001 }, { num: 60000, den: 1001 }, { num: 120000, den: 1001 }]) {
 		if (Math.abs(rate.num / rate.den - value) < 1e-9) return rate;

@@ -82,7 +82,7 @@ async function decode(request: DesktopAudioDecodeRequest, load: LoadWmaPayload, 
 	} finally { session.close(); }
 }
 
-async function encode(request: DesktopAudioEncodeRequest, load: LoadWmaPayload, signal?: AbortSignal): Promise<Uint8Array<ArrayBuffer>> {
+async function encode(request: DesktopAudioEncodeRequest, load: LoadWmaPayload, signal?: AbortSignal) {
 	const { input, channelCount, sampleRate } = request;
 	const frameCount = input.byteLength / (channelCount * 4);
 	const session = await openWmaEncodeSession({ frameCount, channelCount, sampleRate,
@@ -109,7 +109,7 @@ async function encode(request: DesktopAudioEncodeRequest, load: LoadWmaPayload, 
 	} finally { session.close(); }
 }
 
-function joinParts(parts: readonly Uint8Array[], length: number): Uint8Array<ArrayBuffer> {
+function joinParts(parts: readonly Uint8Array[], length: number) {
 	const output = new Uint8Array(length);
 	let offset = 0;
 	for (const part of parts) { output.set(part, offset); offset += part.byteLength; }

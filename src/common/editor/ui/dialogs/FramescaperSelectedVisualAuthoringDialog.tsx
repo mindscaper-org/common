@@ -123,7 +123,7 @@ function SelectedVisualAuthoringDialog(props: Props) {
 	const operationOwner = useMemo(() => ({ controller: props.controller, projectId: model.fence.projectId,
 		clipId: model.selectedClipId, surface: model.surface }), [props.controller, model.fence.projectId, model.selectedClipId, model.surface]);
 	const captureRemovalFocus = useAuthoringPresetRemovalFocus(authoringRef, operationOwner, pending, blocked);
-	const perform = (operation: string): void => {
+	const perform = (operation: string) => {
 		if (blocked || !runtime) return;
 		const request = requestFor(operation, model, {
 			pairId, durationFrames, brightness, adjustmentLayerId,

@@ -45,12 +45,12 @@ export class AutoTuneWorkletProcessor extends AudioWorkletProcessor {
 			} catch (error) { this.fail(error); }
 		};
 	}
-	private dispose(): void {
+	private dispose() {
 		if (this.disposed) return;
 		this.disposed = true;
 		this.processor.dispose();
 	}
-	private fail(error: unknown): void {
+	private fail(error: unknown) {
 		this.dispose();
 		this.port.postMessage({ type: 'error', message: error instanceof Error ? error.message : String(error) });
 	}

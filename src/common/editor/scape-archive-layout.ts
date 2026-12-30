@@ -102,7 +102,7 @@ async function validateByteSourceLayout(
 	source: ScapeArchiveByteSource,
 	signal?: AbortSignal,
 	witness?: ScapeArchiveLayoutWitness,
-): Promise<void> {
+) {
 	assertScapeArchiveByteSource(source);
 	throwIfScapeAborted(signal);
 	const size = source.size;

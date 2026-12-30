@@ -237,7 +237,7 @@ async function sourceMetadata(
 	store: TransientAnalysisPcmStore,
 	source: TransientAnalysisPcmSource,
 	signal: AbortSignal,
-): Promise<StorageRecord> {
+) {
 	throwIfAborted(signal);
 	const metadata = await store.getSourceMetadata(sourceStorageKey(source));
 	throwIfAborted(signal);
@@ -270,7 +270,7 @@ function canonicalSource(value: TransientAnalysisPcmSource): TransientAnalysisPc
 function canonicalRange(
 	value: Readonly<{ startFrame: number; endFrame: number }>,
 	sourceFrameCount: number,
-): Readonly<{ startFrame: number; endFrame: number }> {
+) {
 	const startFrame = nonNegativeSafeInteger(value?.startFrame, 'transient source range start');
 	const endFrame = positiveSafeInteger(value?.endFrame, 'transient source range end');
 	if (endFrame <= startFrame || endFrame > sourceFrameCount) {
@@ -283,7 +283,7 @@ function canonicalChunk(
 	value: SourcePcmChunk,
 	source: TransientAnalysisPcmSource,
 	chunkIndex: number,
-): SourcePcmChunk {
+) {
 	const expectedFrames = Math.min(
 		source.chunkFrames,
 		source.frameCount - chunkIndex * source.chunkFrames,

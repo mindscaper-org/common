@@ -168,7 +168,7 @@ export class ImageRepairSpotsAuthoringKernelV1<Original> {
 		void cleanup().then(resolve, reject); return this.#closing;
 	}
 
-	#metadata(view: Readonly<Original>): Readonly<{ width: number; height: number }> {
+	#metadata(view: Readonly<Original>) {
 		const frame = this.#frame(view);
 		const metadata = this.#currentNative ? readImageRepairSpotsOriginalMetadataCurrentV1(frame) : (() => {
 			const admitted = admitPixelFrameV1(field(frame, 'descriptor', 'repair Original frame'), { limits: PHOTO_DEVELOP_FULL_RESOLUTION_LIMITS_V1.source });
@@ -179,7 +179,7 @@ export class ImageRepairSpotsAuthoringKernelV1<Original> {
 		if (this.#view.ready && (width !== this.#view.width || height !== this.#view.height)) throw new Error('Repair Original dimensions changed.');
 		return Object.freeze({ width, height });
 	}
-	async #borrow<Result>(consume: (view: Readonly<Original>) => Result | Promise<Result>): Promise<Result> {
+	async #borrow<Result>(consume: (view: Readonly<Original>) => Result | Promise<Result>) {
 		let child: Promise<Result> | undefined, active = true, delivered = false;
 		const failures: unknown[] = [], repeated = new TypeError('The Original owner delivered more than one repair frame.');
 		const fail = (error: unknown) => { if (!failures.some(value => Object.is(value, error))) failures.push(error); };
@@ -202,15 +202,15 @@ export class ImageRepairSpotsAuthoringKernelV1<Original> {
 		if (failures.length > 1) throw new AggregateError(failures, 'Repair Original borrowing failed.', { cause: failures[0] });
 		this.#check(); return await child!;
 	}
-	#repairs(spots: readonly Readonly<ImageDevelopRepairSpotV1>[]): Readonly<ImageDevelopRepairSpotsV1> {
+	#repairs(spots: readonly Readonly<ImageDevelopRepairSpotV1>[]) {
 		const repairs = normalizeImageDevelopRepairSpotsV1({ schemaVersion: 1, spots });
 		planImageDevelopRepairSpotsV1(repairs, this.#view.width, this.#view.height); return repairs;
 	}
-	#find(id: string): Readonly<ImageDevelopRepairSpotV1> {
+	#find(id: string) {
 		const spot = this.#view.repairs.spots.find(candidate => candidate.id === id); if (!spot) throw new Error('The selected repair spot is missing.'); return spot;
 	}
-	#ready(): void { if (!this.#view.ready) throw new Error('Repair authoring requires an authenticated Original.'); }
-	#check(): void {
+	#ready() { if (!this.#view.ready) throw new Error('Repair authoring requires an authenticated Original.'); }
+	#check() {
 		Reflect.apply(CHECK, this.#stop.signal, []);
 		try { const current = this.#current(); Reflect.apply(CHECK, this.#stop.signal, []); if (!current) throw new Error('Repair authoring entry is stale.'); }
 		catch (error) { Reflect.apply(CHECK, this.#stop.signal, []); throw error; }
@@ -222,7 +222,7 @@ export class ImageRepairSpotsAuthoringKernelV1<Original> {
 		catch (error) { if (!this.#view.closed) this.#gesture = gesture; throw error; }
 		finally { this.#editing = false; }
 	}
-	#publish(update: Partial<ImageRepairSpotsAuthoringSnapshotV1>): void { this.#view = Object.freeze({ ...this.#view, ...update }); this.#notify(); }
+	#publish(update: Partial<ImageRepairSpotsAuthoringSnapshotV1>) { this.#view = Object.freeze({ ...this.#view, ...update }); this.#notify(); }
 	#notify(): void { try { this.#listener?.(this.#view); } catch { /* Observers cannot strand Original retirement. */ } }
 	#run<Input, Result>(admit: () => Input, operation: (input: Input) => Promise<Result>): Promise<Result> {
 		if (this.#view.closed || this.#pending || this.#editing) return Promise.reject(new Error('Repair authoring is retired or already has an Original demand.'));

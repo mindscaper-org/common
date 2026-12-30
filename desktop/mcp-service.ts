@@ -172,7 +172,7 @@ async function handleHttpRequest(
 	token: string,
 	isRevoked: () => boolean,
 	nodeHandler: ReturnType<typeof toNodeHandler>,
-): Promise<void> {
+) {
 	response.setHeader('Cache-Control', 'no-store');
 	if (isRevoked()) { reply(response, 401, 'Unauthorized'); return; }
 	if (request.url !== '/mcp') { reply(response, 404, 'Not found'); return; }

@@ -9,7 +9,7 @@ import {
 	compileInterpolationCurve,
 	type CompiledInterpolationCurve,
 } from './interpolation-curve.ts';
-import { normalizeRational, type Rational } from './timeline-time.ts';
+import { normalizeRational } from './timeline-time.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 import { compareCodeUnits as compareStrings } from './code-unit-order.ts';
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
@@ -310,7 +310,7 @@ function normalizeCurveAnchor(value: unknown, name: string): void {
 	unitValue(field(anchor, 'value', name), `${name}.value`);
 }
 
-function normalizeCurveSegment(value: unknown, name: string): void {
+function normalizeCurveSegment(value: unknown, name: string) {
 	const base = readClosedDomainRecord(value, name, BEZIER_SEGMENT_FIELDS, SIMPLE_SEGMENT_FIELDS);
 	const kind = field(base, 'kind', name);
 	if (kind === 'hold' || kind === 'linear' || kind === 'eased') {
@@ -323,7 +323,7 @@ function normalizeCurveSegment(value: unknown, name: string): void {
 	normalizeCurveAnchor(field(bezier, 'control2', name), `${name}.control2`);
 }
 
-function canonicalRational(value: unknown, name: string): Rational {
+function canonicalRational(value: unknown, name: string) {
 	const input = readClosedDomainRecord(value, name, RATIONAL_FIELDS);
 	const num = field(input, 'num', name);
 	const den = field(input, 'den', name);

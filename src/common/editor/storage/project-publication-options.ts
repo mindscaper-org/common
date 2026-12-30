@@ -141,7 +141,7 @@ export function projectProtectedLinkedVideoSourceIds(
 	);
 }
 
-function protectedLinkedVideoSourceIds(value: unknown): readonly string[] | null {
+function protectedLinkedVideoSourceIds(value: unknown) {
 	if (value === undefined) return null;
 	if (!Array.isArray(value) || value.length > MAXIMUM_PROTECTED_LINKED_VIDEO_SOURCE_IDS) {
 		throw new RangeError('Protected linked-video source IDs exceed their array limit.');
@@ -190,7 +190,7 @@ function projectLinkedOriginalSourceReferenceKey(
 	return `${reference.kind}:${reference.sourceId}`;
 }
 
-function projectSaveOptionRecord(options: unknown): Record<string, unknown> {
+function projectSaveOptionRecord(options: unknown) {
 	if (!isNonArrayObject(options)
 		|| Object.getPrototypeOf(options) !== Object.prototype) {
 		throw new TypeError('Project save options must be a plain object.');

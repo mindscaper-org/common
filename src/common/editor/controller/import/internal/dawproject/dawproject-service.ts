@@ -24,7 +24,6 @@ import { DAWPROJECT_BLOB_EXPORT_BYTE_LIMIT, dawprojectWavByteLength, dawprojectW
 import { assertDawprojectCompressedWorkingBudget, COMPRESSED_DECODER_RESERVE_BYTES, stageDawprojectCompressedSource } from './dawproject-import-compressed.ts';
 import { inspectWavBlobPcm } from '../../../../wav-import.js';
 import { createWavBlobPcmChunkReader, type WavBlobPcmChunkReader, type WavPcmDescriptor } from '../../../../wav-pcm-chunk-reader.ts';
-import type { BlobLike } from '../../../../storage/media-records.ts';
 import type { PreparedStreamedAudioImport } from '../../../../browser-streamed-audio-import.ts';
 import { confirmFileSizeWarning } from '../../../shared/file-size-warning.ts';
 import type { SourceProvenanceV1 } from '../../../../source-provenance.ts';
@@ -375,7 +374,7 @@ export function createDawprojectService(runtime: NativeProjectServiceRuntime, he
 		}
 	}
 
-	async function mediaBlob(source: NativeProjectDocument['sources'][number]): Promise<BlobLike> {
+	async function mediaBlob(source: NativeProjectDocument['sources'][number]) {
 		const unavailable = () => createLocalizedError(Error, runtime.copy, 'sourcePcmUnavailable', { source: source.name || source.id });
 		const blob = await runtime.store.loadMediaAsset?.(source.storageKey ?? source.id);
 		if (!blob) throw unavailable();

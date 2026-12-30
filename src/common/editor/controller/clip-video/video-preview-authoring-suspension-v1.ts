@@ -7,12 +7,12 @@ interface State {
 	readonly participants: Set<() => Promise<void>>;
 }
 const STATES = new WeakMap<object, State>(), CHECK = AbortSignal.prototype.throwIfAborted;
-function state(owner: object): State {
+function state(owner: object) {
 	let value = STATES.get(owner);
 	if (!value) { value = { paused: false, epoch: 0, listeners: new Set(), participants: new Set() }; STATES.set(owner, value); }
 	return value;
 }
-function publish(value: State): unknown[] {
+function publish(value: State) {
 	value.epoch++; const errors: unknown[] = [];
 	for (const listener of value.listeners) try { listener(); } catch (error) { if (!errors.some(value => Object.is(value, error))) errors.push(error); }
 	return errors;

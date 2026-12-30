@@ -39,7 +39,7 @@ export function useLocalAssistanceTaskExecution(
 		alive.current = true;
 		return () => { alive.current = false; cancellation.current?.abort(); };
 	}, []);
-	const run = useCallback(async (): Promise<void> => {
+	const run = useCallback(async () => {
 		if (!workflowId) return store.run();
 		started.current = true;
 		const controller = new AbortController();

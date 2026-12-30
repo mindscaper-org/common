@@ -183,14 +183,14 @@ export class DesktopNativeAudioService {
 		return next;
 	}
 
-	#abortOwners(reason: HelperSupervisionError): void {
+	#abortOwners(reason: HelperSupervisionError) {
 		for (const [owner, controller] of this.#owners) {
 			this.#owners.delete(owner);
 			controller.abort(reason);
 		}
 	}
 
-	#assertAuthorized(controller: AbortController): void {
+	#assertAuthorized(controller: AbortController) {
 		if (controller.signal.aborted) {
 			const { reason } = controller.signal;
 			if (reason instanceof Error) throw reason;

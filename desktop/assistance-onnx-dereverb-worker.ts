@@ -239,7 +239,7 @@ async function drainDereverbOverlaps(
 	plan: DereverbRoomChunkPlanV1,
 	sink: AssistanceFloat32WaveSinkV1,
 	signal?: AbortSignal,
-): Promise<void> {
+) {
 	const safePaddedEnd = overlaps[0]!.safePaddedEnd;
 	const sourceEnd = plan.borderFrames + plan.sourceFrameCount;
 	while (overlaps[0]!.paddedPosition < safePaddedEnd) {
@@ -270,7 +270,7 @@ async function drainDereverbOverlaps(
 async function publishSink(
 	context: AssistanceRuntimeFamilyWorkerExecutionContext,
 	sink: AssistanceFloat32WaveSinkV1,
-): Promise<AssistanceFloat32WaveSealedOutputV1> {
+) {
 	if (context.grant.outputs.length !== 1) {
 		throw new TypeError('The dereverberated WAV inventory does not satisfy its exact reservation.');
 	}
@@ -330,7 +330,7 @@ function assertSettings(context: AssistanceRuntimeFamilyWorkerExecutionContext) 
 
 function exactOutputs(
 	value: Readonly<Record<string, AssistanceOnnxTensorV1>>,
-): Readonly<Record<string, AssistanceOnnxTensorV1>> {
+) {
 	if (!isNonArrayObject(value)
 		|| JSON.stringify(Object.keys(value)) !== JSON.stringify(DEREVERB_OUTPUT_NAMES)) {
 		throw new TypeError('The dereverb-room result tensor inventory is invalid.');

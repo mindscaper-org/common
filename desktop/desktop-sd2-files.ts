@@ -175,7 +175,7 @@ async function requireStorage(directory: string, bytes: number) {
 
 async function publishPair(
 	directory: string, converted: string, target: string, sidecar: string, resource: Uint8Array, mode: number, assertCurrent: () => void,
-): Promise<void> {
+) {
 	await assertMissing(target);
 	const stagedSidecar = join(directory, 'resource');
 	await writeFile(stagedSidecar, appleDoubleSd2Resource(resource), { flag: 'wx', mode });
@@ -209,7 +209,7 @@ async function assertMissing(path: string) {
 	}
 }
 
-function missingPath(error: unknown): null {
+function missingPath(error: unknown) {
 	if (error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT') return null;
 	throw error;
 }

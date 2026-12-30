@@ -39,7 +39,7 @@ export function prepareIndividualPreFaderPrint(project: ControllerProject, prepa
 	const sources = new Map(project.sources.map(source => [source.id, source]));
 	const results = new Map<string, Map<boolean, number>>();
 	return { width, laneCommands: (sourceId, targetId, createId) => printLaneCommands(trackLanes.get(sourceId) ?? [], sourceId, targetId, createId) };
-	function width(track: ControllerTrack, renderEffects = true): number | null {
+	function width(track: ControllerTrack, renderEffects = true) {
 		if (!preTracks.has(track.id)) return null;
 		const cached = results.get(track.id)?.get(renderEffects);
 		if (cached !== undefined) return cached;
@@ -118,7 +118,7 @@ function isTrackStripLane(lane: AutomationLaneV21, trackId: string) {
 	return lane.address.kind === 'strip' && lane.address.strip.kind === 'track' && lane.address.strip.id === trackId;
 }
 
-function automationLanes(project: Readonly<Record<string, unknown>>): AutomationLaneV21[] {
+function automationLanes(project: Readonly<Record<string, unknown>>) {
 	if (!Array.isArray(project.automationLanes)) throw new TypeError('A native individual print requires automationLanes.');
 	return project.automationLanes.map(value => normalizeAutomationLaneV21(value));
 }

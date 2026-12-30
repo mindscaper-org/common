@@ -135,7 +135,7 @@ function positive(value: unknown, fallback: number) {
 	return Number.isFinite(number) && number > 0 ? number : fallback;
 }
 
-function optionalPositive(value: unknown): number | null {
+function optionalPositive(value: unknown) {
 	const number = Number(value);
 	return value != null && value !== '' && Number.isFinite(number) && number > 0 ? number : null;
 }

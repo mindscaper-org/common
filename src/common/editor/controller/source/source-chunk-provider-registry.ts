@@ -109,11 +109,11 @@ export class SourceChunkProviderRegistry<Key, Value> extends Map<Key, Value> {
 			|| (isObject(value) && this.#cleanedProviders.has(value));
 	}
 
-	#retain(value: Value): void {
+	#retain(value: Value) {
 		this.#liveProviders.set(value, (this.#liveProviders.get(value) ?? 0) + 1);
 	}
 
-	#release(value: Value): void {
+	#release(value: Value) {
 		const references = this.#liveProviders.get(value)!;
 		if (references > 1) {
 			this.#liveProviders.set(value, references - 1);
@@ -185,7 +185,7 @@ export class SourceChunkProviderRegistry<Key, Value> extends Map<Key, Value> {
 		await this.drain();
 	}
 
-	#retireStagedProviders(detachedProviders: ReadonlyMap<Value, number>): void {
+	#retireStagedProviders(detachedProviders: ReadonlyMap<Value, number>) {
 		const stagedValues = new Set(super.values());
 		super.clear();
 		this.#liveProviders.clear();

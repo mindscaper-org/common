@@ -228,7 +228,7 @@ export async function scheduleProjectClips({
 	} else if (chunkPlans.length) {
 		if (!chunkStreamClient) throw longSourceError('The long-source playback worker is unavailable.');
 		const client = chunkStreamClient;
-		const prepare = (plan: ClipSchedulePlan): Promise<PreparedLiveChunkPlan> => {
+		const prepare = (plan: ClipSchedulePlan) => {
 			throwIfAborted(signal);
 			return prepareLiveChunkPlan({
 				plan,

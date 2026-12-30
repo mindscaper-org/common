@@ -160,7 +160,7 @@ export function assertNativeContainerAudioGeometry(decoded: Readonly<{ sampleRat
 	}
 }
 
-async function headerAt(file: Blob, offset: number, signal?: AbortSignal): Promise<Uint8Array<ArrayBuffer>> {
+async function headerAt(file: Blob, offset: number, signal?: AbortSignal) {
 	signal?.throwIfAborted();
 	const bytes = new Uint8Array(await file.slice(offset, Math.min(file.size, offset + 9)).arrayBuffer());
 	signal?.throwIfAborted();

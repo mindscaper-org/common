@@ -11,7 +11,7 @@ function optionalBytes(value: unknown): MotionMemoryByteDetail {
 
 /** Preserve optional fields from the existing response; absence never means zero. */
 export function motionCdpMemoryDetails(heap: Readonly<Record<string, unknown>>) {
-	const read = (name: string): MotionMemoryByteDetail => {
+	const read = (name: string) => {
 		const descriptor = Object.getOwnPropertyDescriptor(heap, name);
 		if (!descriptor) return unavailable('not-reported');
 		return 'value' in descriptor ? optionalBytes(descriptor.value) : unavailable('invalid');
@@ -25,7 +25,7 @@ export type MotionCdpMemoryDetails = ReturnType<typeof motionCdpMemoryDetails>;
  */
 export function motionProcessMemoryDetails(text: string) {
 	const lines = text.split('\n').map(line => line.trimStart());
-	const read = (name: string): MotionMemoryByteDetail => {
+	const read = (name: string) => {
 		const prefix = new RegExp(`^${name}(?:\\s|:|$)`, 'u');
 		const reported = lines.filter(line => prefix.test(line));
 		if (!reported.length) return unavailable('not-reported');

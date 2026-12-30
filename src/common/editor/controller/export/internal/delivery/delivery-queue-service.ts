@@ -139,7 +139,7 @@ export function createDeliveryQueueService(runtime: DeliveryQueueServiceRuntime)
 		});
 	}
 
-	function requireBatch(batchId: string): DeliveryBatch {
+	function requireBatch(batchId: string) {
 		const batch = batches.get(batchId);
 		if (!batch) throw new Error(`Delivery batch ${batchId} is not queued.`);
 		return batch;

@@ -112,7 +112,7 @@ function preMasterMetadata(project: IsolatedTrackRenderProjectV21) {
 	return metadata?.adm ? { ...metadata, adm: null } : metadata;
 }
 
-function laneTargetsTrack(value: unknown, trackId: string): boolean {
+function laneTargetsTrack(value: unknown, trackId: string) {
 	if (!value || typeof value !== 'object') return false;
 	const address = (value as Readonly<{ address?: unknown }>).address;
 	if (!address || typeof address !== 'object') return false;

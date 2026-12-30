@@ -35,7 +35,7 @@ export function frequencyRulerWheelRange(
 	};
 }
 
-function inverseScale(value: number, scale: SpectrogramScale, nyquist: number): number {
+function inverseScale(value: number, scale: SpectrogramScale, nyquist: number) {
 	if (scale === 'linear') return value;
 	if (value <= 0) return 0;
 	if (value >= spectrogramScaleValue(nyquist, scale)) return nyquist;

@@ -48,11 +48,11 @@ function encode(value: string) { return new TextEncoder().encode(value); }
 function textAt(buffer: Uint8Array, offset: number, value: string) { buffer.set(encode(value).subarray(0, 19), offset); }
 function u16(buffer: Uint8Array, offset: number, value: number) { new DataView(buffer.buffer).setUint16(offset, value, true); }
 function u32(buffer: Uint8Array, offset: number, value: number) { new DataView(buffer.buffer).setUint32(offset, value, true); }
-function concat(...parts: Uint8Array[]): Uint8Array<ArrayBuffer> {
+function concat(...parts: Uint8Array[]) {
 	const result = bytes(parts.reduce((sum, part) => sum + part.length, 0)); let offset = 0;
 	for (const part of parts) { result.set(part, offset); offset += part.length; } return result;
 }
-function chunk(id: string, value: Uint8Array): Uint8Array<ArrayBuffer> {
+function chunk(id: string, value: Uint8Array) {
 	const header = bytes(8); header.set(encode(id)); u32(header, 4, value.length);
 	return concat(header, value, bytes(value.length % 2));
 }

@@ -162,7 +162,7 @@ export class DesktopPluginQuarantine {
 		return outcome;
 	}
 
-	async #read(): Promise<PluginQuarantineLoad> {
+	async #read() {
 		let contents: string;
 		try {
 			contents = await this.#fileSystem.readFile(this.#filePath);
@@ -309,7 +309,7 @@ export class DesktopPluginQuarantine {
 	 * table bounded by the window instead of by the number of digests that have
 	 * ever faulted in this process.
 	 */
-	#pruneFaults(): void {
+	#pruneFaults() {
 		const cutoff = this.#faultCutoff();
 		for (const [digest, timestamps] of this.#faults) {
 			const kept = timestamps.filter((timestamp) => timestamp > cutoff);
@@ -318,7 +318,7 @@ export class DesktopPluginQuarantine {
 		}
 	}
 
-	#faultCutoff(): number {
+	#faultCutoff() {
 		return this.#now() - PLUGIN_HOST_FAULT_WINDOW_MS;
 	}
 
@@ -343,7 +343,7 @@ export class DesktopPluginQuarantine {
 	 * whole file and loses every quarantine at once. A released digest is
 	 * quarantined again by its next fault.
 	 */
-	#releaseForCapacity(): string | null {
+	#releaseForCapacity() {
 		if (this.#records.size < MAXIMUM_QUARANTINED_DIGESTS) return null;
 		let oldest: PluginQuarantineRecord | null = null;
 		for (const record of this.#records.values()) {
@@ -369,7 +369,7 @@ export class DesktopPluginQuarantine {
 		return next;
 	}
 
-	#serialize(): string {
+	#serialize() {
 		const cutoff = this.#faultCutoff();
 		const faults: { digest: string; at: number }[] = [];
 		for (const [digest, timestamps] of this.#faults) {
@@ -384,7 +384,7 @@ export class DesktopPluginQuarantine {
 		});
 	}
 
-	#assertLoaded(): void {
+	#assertLoaded() {
 		if (!this.#loaded) {
 			throw new PluginQuarantineError('not-loaded',
 				'The durable plug-in quarantine must be loaded before it is consulted.');
@@ -417,7 +417,7 @@ function assertDigest(value: unknown) {
 	return value;
 }
 
-function assertScope(value: unknown): PluginFaultScope {
+function assertScope(value: unknown) {
 	if (typeof value !== 'string' || !(PLUGIN_FAULT_SCOPES as readonly string[]).includes(value)) {
 		throw new PluginQuarantineError('unknown-event', 'A plug-in fault must name the scanner or host scope.');
 	}

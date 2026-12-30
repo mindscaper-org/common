@@ -216,7 +216,7 @@ function projectionDataProperty(
 function assertActiveMetadata(
 	metadata: ProjectFeatureVideoRenderedFallbackMetadata,
 	requiredSourceIds: readonly string[],
-): void {
+) {
 	if (metadata.schemaVersion !== 1
 		|| typeof metadata.featureId !== 'string' || !FEATURE_ID_PATTERN.test(metadata.featureId)
 		|| typeof metadata.requirementId !== 'string' || !metadata.requirementId

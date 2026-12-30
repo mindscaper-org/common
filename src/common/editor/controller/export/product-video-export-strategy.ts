@@ -263,7 +263,7 @@ export function captureProductVideoExportActiveSourceIds(
 	return Object.freeze(result);
 }
 
-function captureSourceIdArray(value: unknown, name: string): readonly string[] {
+function captureSourceIdArray(value: unknown, name: string) {
 	if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype
 		|| value.length > 4_096) {
 		throw new TypeError(`Product video export ${name} must be a bounded ordinary array.`);
@@ -295,7 +295,7 @@ function dataMethod(
 	value: unknown,
 	key: 'createExportProject' | 'hasPicture' | 'hasAudio' | 'createPlan' | 'encode' | 'encodeToSink'
 		| 'captureTimingSourceIds' | 'captureGeneratedSources',
-): (...arguments_: never[]) => unknown {
+) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError('Product video export strategy must be an object.');
 	}

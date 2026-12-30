@@ -339,7 +339,7 @@ function prepareVideoBlobs(
 }
 
 
-function burnInStage(plan: VideoExportPlan): VideoBurnInStage | null {
+function burnInStage(plan: VideoExportPlan) {
 	const filterPlan = plan.filterPlan;
 	if (!filterPlan || typeof filterPlan !== 'object') return null;
 	const stage = (filterPlan as Record<string, unknown>).burnIn;
@@ -391,7 +391,7 @@ function stagedInputPaths(
 function mappedBlob(
 	mapping: ReadonlyMap<string, Blob> | Readonly<Record<string, Blob>>,
 	key: string,
-): Blob {
+) {
 	if (mapping instanceof Map) return mapping.get(key) as Blob;
 	if (mapping && typeof mapping === 'object' && Object.prototype.hasOwnProperty.call(mapping, key)) {
 		return (mapping as Readonly<Record<string, Blob>>)[key];

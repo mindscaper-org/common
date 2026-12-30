@@ -216,7 +216,7 @@ export function buildProjectGraph(
 		scope: 'track' | 'group' | 'send',
 		id: string,
 		channelCount: number,
-	): void => {
+	) => {
 		const compensationFrames = maximumBusLatency - latencyFrames;
 		if (compensationFrames <= 0) {
 			connectTerminal(output, scope, id, channelCount);
@@ -324,7 +324,7 @@ export function buildProjectGraph(
 		analysers: Map<string, AnalyserNode>,
 		gainParams: Map<string, ScheduledGainParam>,
 		scope: 'group' | 'send',
-	): void => {
+	) => {
 		let output = applyEffectRack(context, input, activeRackEffects(bus), nodes, {
 			sidechainInputs: trackInputs,
 			baseSidechainDelayFrames: maximumTrackLatency,

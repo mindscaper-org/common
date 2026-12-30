@@ -84,7 +84,7 @@ export default function ImageBrushMaskEditorV1<Receipt extends ImageBrushMaskRes
 	const selected = useRef({ form, identities }); selected.current = { form, identities };
 	const preview = useMemo(() => {
 		const renderer = generation.renderer, receiver = latest.current; if (!renderer) return null;
-		const withDraftFrame: WithImageDevelopDraftFrameV1 = async <Result,>(request: Readonly<ImageDevelopDraftFrameRequestV1>, consume: (value: Readonly<ImageDevelopFrameViewV1>) => Result | Promise<Result>, options?: Readonly<{ signal?: AbortSignal }>): Promise<Result> => {
+		const withDraftFrame: WithImageDevelopDraftFrameV1 = async <Result,>(request: Readonly<ImageDevelopDraftFrameRequestV1>, consume: (value: Readonly<ImageDevelopFrameViewV1>) => Result | Promise<Result>, options?: Readonly<{ signal?: AbortSignal }>) => {
 			const choice = selected.current, history = owner.snapshot().history, grid = canvas.current;
 			await opening.work;
 			if (!ownerCurrent() || !grid || owner.snapshot().history !== history) throw new Error('The brush presentation changed.');
@@ -344,7 +344,7 @@ function authoredRecipe(develop: ImageDevelopStateCurrentV1, form: Form, referen
 		maskBindings: [...develop.maskBindings.filter(binding => binding.maskId !== maskId && !form.bindings.includes(binding.effectId)), ...form.bindings.map(effectId => ({ effectId, maskId }))],
 		effects: develop.effects.map(effect => Object.hasOwn(form.enabled, effect.id) ? { ...effect, enabled: form.enabled[effect.id] } : effect) });
 }
-function paintGrid(target: HTMLCanvasElement, alpha: Uint8Array<ArrayBuffer>, width: number, height: number, signal: AbortSignal | undefined, qualified: boolean): void {
+function paintGrid(target: HTMLCanvasElement, alpha: Uint8Array<ArrayBuffer>, width: number, height: number, signal: AbortSignal | undefined, qualified: boolean) {
 	const bytes = new Uint8ClampedArray(width * height * 4), backing = bytes.buffer;
 	let operation: Readonly<{ error: unknown }> | null = null, cleanup: Readonly<{ error: unknown }> | null = null;
 	try {

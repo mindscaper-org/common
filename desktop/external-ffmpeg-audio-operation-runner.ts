@@ -226,7 +226,7 @@ async function executeActive<Operation>(options: Readonly<{
 	digestExecutable: (path: string) => Promise<string>;
 	launch: ExternalFfmpegAudioSpawn;
 	environment: Readonly<Record<string, string>>;
-}>): Promise<ExternalFfmpegAudioOperationResult> {
+}>) {
 	let maximumOutputBytes: number;
 	try {
 		maximumOutputBytes = options.contract.maximumOutputBytes?.(options.operation)

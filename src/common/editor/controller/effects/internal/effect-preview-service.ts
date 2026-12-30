@@ -440,7 +440,7 @@ async function addPreviewContext(
 	projectEndFrame: number,
 	render: RuntimeValue,
 	requireCurrent: () => void,
-): Promise<void> {
+) {
 	if (contextFrames <= 0) return;
 	const beforeStart = Math.max(0, target.startFrame - contextFrames);
 	context.beforeChannels = beforeStart < target.startFrame

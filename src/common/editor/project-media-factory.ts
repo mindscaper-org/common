@@ -36,7 +36,6 @@ import {
 	sampleFrameToVideoFrame,
 	type BreakpointMap,
 	type HoldTempoMap,
-	type Rational,
 	type RationalInput,
 	type RationalRate,
 	validateBreakpointMap,
@@ -433,7 +432,7 @@ function createFoundationVideoTrack(options: Record<string, unknown>): Record<st
 	};
 }
 
-function normalizeLabel(value: Record<string, unknown>): Record<string, unknown> {
+function normalizeLabel(value: Record<string, unknown>) {
 	const anchor = value.anchor === 'musical' ? 'musical' : 'sample';
 	const result: Record<string, unknown> = {
 		...clone(value),
@@ -468,7 +467,7 @@ function normalizeBreakpoint(
 	value: unknown,
 	feature: BreakpointMap['feature'],
 	name: string,
-): BreakpointMap | null {
+) {
 	if (value == null) return null;
 	const map = clone(object(value, name)) as unknown as BreakpointMap;
 	if (map.feature !== feature) throw new RangeError(`${name} has the wrong feature.`);
@@ -476,7 +475,7 @@ function normalizeBreakpoint(
 	return map;
 }
 
-function coordinateRational(value: RationalInput | unknown, name: string): Rational {
+function coordinateRational(value: RationalInput | unknown, name: string) {
 	if (typeof value !== 'number' && (!value || typeof value !== 'object' || Array.isArray(value))) {
 		throw new TypeError(`${name} must be rational.`);
 	}
@@ -485,13 +484,13 @@ function coordinateRational(value: RationalInput | unknown, name: string): Ratio
 	});
 }
 
-function positiveCoordinateRational(value: RationalInput | unknown, name: string): Rational {
+function positiveCoordinateRational(value: RationalInput | unknown, name: string) {
 	const result = coordinateRational(value, name);
 	if (result.num <= 0 || result.den <= 0) throw new RangeError(`${name} must be positive.`);
 	return result;
 }
 
-function rational(value: RationalInput | unknown, name: string): Rational {
+function rational(value: RationalInput | unknown, name: string) {
 	if (typeof value !== 'number' && (!value || typeof value !== 'object' || Array.isArray(value))) {
 		throw new TypeError(`${name} must be rational.`);
 	}
@@ -504,14 +503,14 @@ function rationalRate(value: unknown, name: string): RationalRate {
 	return { num: result.num, den: result.den };
 }
 
-function object(value: unknown, name: string): Record<string, unknown> {
+function object(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
 	return value as Record<string, unknown>;
 }
 
-function clone<Value>(value: Value): Value {
+function clone<Value>(value: Value) {
 	if (value === undefined || value === null) return value;
 	if (typeof structuredClone === 'function') return structuredClone(value);
 	return JSON.parse(JSON.stringify(value)) as Value;
@@ -521,7 +520,7 @@ function optionalId(value: unknown, name: string) {
 	return value == null ? null : nonEmptyString(value, name);
 }
 
-function optionalString(value: unknown, name: string): string | null {
+function optionalString(value: unknown, name: string) {
 	if (value == null || value === '') return null;
 	return nonEmptyString(value, name);
 }
@@ -545,7 +544,7 @@ function positiveFinite(value: unknown, name: string) {
 	return number;
 }
 
-function uniqueStrings(value: unknown, name: string): string[] {
+function uniqueStrings(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	const result = value.map((item, index) => nonEmptyString(item, `${name}[${index}]`));
 	if (new Set(result).size !== result.length) throw new RangeError(`${name} cannot contain duplicates.`);

@@ -503,7 +503,7 @@ function normalizeTimingMode(value: unknown): FramescaperImageTimingModeV1 {
 	return value;
 }
 
-function tick(value: unknown, positive: boolean, name: string): bigint {
+function tick(value: unknown, positive: boolean, name: string) {
 	if (typeof value !== 'bigint' || value < (positive ? 1n : 0n)
 		|| value > BigInt(FRAMESCAPER_IMAGE_MODEL_LIMITS_V1.maximumDurationTicks)) {
 		throw new FramescaperImageFramePackV1Error(`The image ${name} tick is outside its closed domain.`);

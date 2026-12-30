@@ -152,7 +152,7 @@ function TranscriptEditingSurface({ controller, snapshot, copy, locale, fileServ
 		}
 	}
 
-	function remove(direction: 'backward' | 'forward'): void {
+	function remove(direction: 'backward' | 'forward') {
 		if (disabled || !document || !root.current) return;
 		const native = selectedTranscriptWords(root.current, words, wordPositions);
 		const selection = root.current.ownerDocument.getSelection();

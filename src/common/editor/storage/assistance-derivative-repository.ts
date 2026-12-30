@@ -266,7 +266,7 @@ export class AssistanceDerivativeRepository {
 		record: AssistanceDerivativeRecordV1,
 		value: unknown,
 		protectedKeys: ReadonlySet<string>,
-	): Promise<boolean> {
+	) {
 		if (!this.#recordCurrent(record)
 			|| !await this.#ensureInventoryEntry(record, value, protectedKeys)
 			|| !await this.#maintain(protectedKeys)) {
@@ -279,7 +279,7 @@ export class AssistanceDerivativeRepository {
 	async #load(
 		workflowValue: unknown,
 		kindValue: unknown,
-	): Promise<AssistanceDerivativeRecordV1 | null> {
+	) {
 		const identity = createAssistanceDerivativeIdentityV1(workflowValue, kindValue);
 		const value = await this.#values.get(identity.key);
 		if (value === undefined) return null;
@@ -527,7 +527,7 @@ export class AssistanceDerivativeRepository {
 		return Object.freeze({ value: inventory, inventory });
 	}
 
-	#timestamp(): number {
+	#timestamp() {
 		return assistanceDerivativeTimestamp(this.#now());
 	}
 

@@ -59,7 +59,7 @@ function noEntry(error: unknown) {
 		&& error.code === 'ENOENT';
 }
 
-async function exists(path: string): Promise<boolean> {
+async function exists(path: string) {
 	try { await lstat(path); return true; }
 	catch (error) { if (noEntry(error)) return false; throw error; }
 }
@@ -69,7 +69,7 @@ async function exactClosure(
 	bundle: AssistanceRuntimeDistributionBundle,
 	signal?: AbortSignal,
 	withRelease = false,
-): Promise<boolean> {
+) {
 	try {
 		const metadata = await lstat(root);
 		if (!metadata.isDirectory() || metadata.isSymbolicLink()) return false;
@@ -127,7 +127,7 @@ export function createAssistanceRuntimeInstaller(options: AssistanceRuntimeInsta
 	const pending = new Map<AssistanceRuntimeDistributionFamily, Promise<number>>();
 	let distributionPromise: Promise<AssistanceRuntimeDistribution> | null = null;
 
-	function distribution(): Promise<AssistanceRuntimeDistribution> {
+	function distribution() {
 		distributionPromise ??= (async () => {
 			const value: unknown = options.distributionPath === undefined ? options.distribution
 				: JSON.parse(await readFile(options.distributionPath, 'utf8'));
@@ -136,7 +136,7 @@ export function createAssistanceRuntimeInstaller(options: AssistanceRuntimeInsta
 		return distributionPromise;
 	}
 
-	async function bundleFor(familyId: AssistanceRuntimeDistributionFamily): Promise<AssistanceRuntimeDistributionBundle> {
+	async function bundleFor(familyId: AssistanceRuntimeDistributionFamily) {
 		const bundle = (await distribution()).bundles.find((candidate) => candidate.familyId === familyId);
 		if (!bundle) throw new Error(`The ${familyId} runtime is unavailable for ${targetId}.`);
 		return bundle;
@@ -157,13 +157,13 @@ export function createAssistanceRuntimeInstaller(options: AssistanceRuntimeInsta
 			byteLength: bundle.archive.byteLength, sha256: bundle.archive.sha256 };
 	}
 
-	async function hasRuntime(bundle: AssistanceRuntimeDistributionBundle): Promise<boolean> {
+	async function hasRuntime(bundle: AssistanceRuntimeDistributionBundle) {
 		const destination = resolve(runtimeRoot, bundle.installPath);
 		const release = await installedRelease(bundle);
 		return release ? exactClosure(destination, release.bundle, undefined, true) : exactClosure(destination, bundle);
 	}
 
-	function pendingDownloadBytes(familyId: AssistanceRuntimeDistributionFamily): Promise<number> {
+	function pendingDownloadBytes(familyId: AssistanceRuntimeDistributionFamily) {
 		const current = pending.get(familyId);
 		if (current) return current;
 		const work = bundleFor(familyId).then(async (bundle) => {
@@ -184,7 +184,7 @@ export function createAssistanceRuntimeInstaller(options: AssistanceRuntimeInsta
 		packaged: AssistanceRuntimeDistributionBundle,
 		signal?: AbortSignal,
 		onProgress?: (progress: AssistanceRuntimeInstallProgress) => void,
-	): Promise<void> {
+	) {
 		signal?.throwIfAborted();
 		const destination = resolve(runtimeRoot, packaged.installPath);
 		const local = await installedRelease(packaged);
@@ -240,7 +240,7 @@ export function createAssistanceRuntimeInstaller(options: AssistanceRuntimeInsta
 		familyId: AssistanceRuntimeDistributionFamily,
 		signal?: AbortSignal,
 		onProgress?: (progress: AssistanceRuntimeInstallProgress) => void,
-	): Promise<void> {
+	) {
 		signal?.throwIfAborted();
 		let current = active.get(familyId);
 		if (current?.controller.signal.aborted) {

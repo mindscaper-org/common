@@ -13,7 +13,7 @@ export function withinHelpTooltipPointerPath(
 		{ x: bounds.left, y: bounds.top }, { x: bounds.right, y: bounds.top },
 		{ x: bounds.left, y: bounds.bottom }, { x: bounds.right, y: bounds.bottom },
 	]).sort((a, b) => a.x - b.x || a.y - b.y);
-	const half = (ordered: readonly Point[]): Point[] => {
+	const half = (ordered: readonly Point[]) => {
 		const result: Point[] = [];
 		for (const next of ordered) {
 			while (result.length >= 2 && cross(result[result.length - 2], result[result.length - 1], next) <= 0) result.pop();

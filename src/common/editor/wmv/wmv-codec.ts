@@ -98,24 +98,24 @@ export async function openBundledVideoEncodeSession(
 		close,
 	});
 
-	function write(operation: 'video' | 'audio', input: Uint8Array, count: number): Uint8Array<ArrayBuffer> {
+	function write(operation: 'video' | 'audio', input: Uint8Array, count: number) {
 		new Uint8Array(memory.buffer, inputPointer, input.byteLength).set(input);
 		if (call(operation, handle, inputPointer, count) !== 1) throw new Error(`The WMV encoder could not write ${operation}.`);
 		return readOutput();
 	}
-	function readOutput(): Uint8Array<ArrayBuffer> {
+	function readOutput() {
 		const bytes = take('read', WMV_MAXIMUM_OUTPUT_PACKET_BYTES);
 		writtenBytes += bytes.byteLength;
 		return bytes;
 	}
-	function runNative<Result>(operation: () => Result): Result {
+	function runNative<Result>(operation: () => Result) {
 		try { return operation(); }
 		catch (error) {
 			try { close(); } catch { /* Preserve the codec error if cleanup also fails. */ }
 			throw error;
 		}
 	}
-	function take(operation: 'read' | 'prefix', capacity: number): Uint8Array<ArrayBuffer> {
+	function take(operation: 'read' | 'prefix', capacity: number) {
 		const length = call(operation, handle, outputPointer, capacity);
 		if (length < 0 || length > capacity) throw new Error('The WMV encoder exceeded its output packet bound.');
 		return new Uint8Array(memory.buffer, outputPointer, length).slice();

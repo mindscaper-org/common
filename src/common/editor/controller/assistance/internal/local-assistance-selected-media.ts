@@ -281,7 +281,7 @@ export function resolveLocalAssistanceSelectedMediaAuthority(
 		endFrame: selectionEnd, sourceStartFrame: sourceStart, sourceEndFrame: sourceEnd, fence });
 }
 
-function selectedRangeClipId(project: SelectedMediaProject): string | null {
+function selectedRangeClipId(project: SelectedMediaProject) {
 	const targets = localAssistanceAudioEffectTargets(project, null);
 	return targets.length === 1 ? targets[0].clipId : null;
 }

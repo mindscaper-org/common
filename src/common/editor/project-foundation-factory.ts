@@ -22,7 +22,6 @@ import { createStableId } from './stable-id.js';
 import {
 	normalizeRational,
 	type HoldTempoMap,
-	type Rational,
 	type RationalInput,
 	type RationalRate,
 } from './timeline-time.ts';
@@ -294,20 +293,20 @@ function normalizeTimecode(value: unknown): DataRecord {
 	};
 }
 
-function rational(value: RationalInput | unknown, name: string): Rational {
+function rational(value: RationalInput | unknown, name: string) {
 	if (typeof value !== 'number' && (!isNonArrayObject(value))) {
 		throw new TypeError(`${name} must be rational.`);
 	}
 	return normalizeRational(value as RationalInput);
 }
 
-function positiveRational(value: RationalInput | unknown, name: string): Rational {
+function positiveRational(value: RationalInput | unknown, name: string) {
 	const result = rational(value, name);
 	if (result.num <= 0 || result.den <= 0) throw new RangeError(`${name} must be positive.`);
 	return result;
 }
 
-function coordinateRational(value: RationalInput | unknown, name: string): Rational {
+function coordinateRational(value: RationalInput | unknown, name: string) {
 	if (typeof value !== 'number' && (!isNonArrayObject(value))) {
 		throw new TypeError(`${name} must be rational.`);
 	}
@@ -327,7 +326,7 @@ function arrayOr(value: unknown, fallback: readonly unknown[]): readonly unknown
 	return value;
 }
 
-function uniqueStrings(value: readonly unknown[], name: string): string[] {
+function uniqueStrings(value: readonly unknown[], name: string) {
 	const result = value.map((item) => nonEmptyString(item, name));
 	if (new Set(result).size !== result.length) throw new RangeError(`${name} cannot contain duplicates.`);
 	return result;
@@ -338,12 +337,12 @@ function nonEmptyString(value: unknown, name: string): string {
 	return value;
 }
 
-function dataRecord(value: unknown, name: string): DataRecord {
+function dataRecord(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 	return value as DataRecord;
 }
 
-function clone<Value>(value: Value): Value {
+function clone<Value>(value: Value) {
 	if (value === undefined || value === null) return value;
 	if (typeof structuredClone === 'function') return structuredClone(value);
 	return JSON.parse(JSON.stringify(value)) as Value;

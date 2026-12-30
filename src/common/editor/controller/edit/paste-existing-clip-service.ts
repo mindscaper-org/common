@@ -281,7 +281,7 @@ function resolveSource(
 	lookup: PasteProjectLookup,
 	additions: ReadonlyMap<string, CommandObject>,
 	sourceId: string,
-): ControllerSource | null {
+) {
 	const added = additions.get(sourceId);
 	const inventory: readonly ControllerSourceInventory[] = added
 		? [{ ...added, id: sourceId }]

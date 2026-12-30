@@ -41,7 +41,7 @@ export function acquireWaveformGpuRenderer(owner: object, createCanvas: () => HT
 		}
 	}
 	function drawFrame(context: CanvasRenderingContext2D, plan: WaveformGpuPlan,
-		channels: readonly WaveformGpuDrawOptions[], backgroundColor?: string): boolean {
+		channels: readonly WaveformGpuDrawOptions[], backgroundColor?: string) {
 		if (released) return false;
 		if (!createDisplaySurface) return shared.runtime?.drawFrame(context, plan, channels, backgroundColor) ?? false;
 		const canvas = context.canvas;

@@ -81,7 +81,7 @@ export function snapshotProjectState(projectValue: unknown, snapshot: SessionSna
 	return makeSnapshotProjectState(project, snapshot, selected);
 }
 
-function makeSnapshotProjectState(project: Data, snapshot: SessionSnapshot, selected: readonly Data[]): SnapshotProjectState {
+function makeSnapshotProjectState(project: Data, snapshot: SessionSnapshot, selected: readonly Data[]) {
 	if (selected.length !== snapshot.sourceIds.length) throw new ReferenceError('A snapshot references missing source media.');
 	const sources = selected.map(source => ({
 		...source, id: sessionSnapshotLogicalSourceId(snapshot, String(source.id)),
@@ -150,7 +150,7 @@ function* snapshotProjectStates(projectValue: unknown): Generator<SnapshotProjec
 	}
 }
 
-function requireSnapshotProject(value: unknown): Data & { readonly sources: readonly Data[] } {
+function requireSnapshotProject(value: unknown) {
 	const project = record(value);
 	if (!project || !Array.isArray(project.sources)) throw new TypeError('A snapshot project is required.');
 	return project as Data & { readonly sources: readonly Data[] };

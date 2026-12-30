@@ -244,7 +244,7 @@ export function defaultCaptureCreationId(): string {
 function assertPublishedCreation(
 	creation: FramescaperCaptureSessionCreationV1,
 	manifest: FramescaperCaptureSessionManifestV1,
-): void {
+) {
 	const contract = {
 		sessionId: creation.sessionId,
 		generation: creation.generation,

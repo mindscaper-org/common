@@ -459,7 +459,7 @@ export function publishProjectView<Project extends object>(project: Project): Pr
 	return trusted;
 }
 
-function publishStableValue<Value extends object>(value: Value, cache: WeakMap<object, object>): Value {
+function publishStableValue<Value extends object>(value: Value, cache: WeakMap<object, object>) {
 	const published = cache.get(value);
 	if (published) return published as Value;
 	const detached = materializeSnapshotValue(value, new WeakMap<object, object>(), true);
@@ -497,7 +497,7 @@ function snapshotTrackChannelHeightRatios(
 function resolveVideoPreviewProject<Project extends SnapshotProject>(
 	runtime: EditorDocumentSnapshotRuntime<Project>,
 	project: Project | null,
-): Project | null {
+) {
 	if (!project) return null;
 	const sequenceId = focusedVideoPreviewSequenceId(project, runtime.state.selectedClipId);
 	const cached = VIDEO_PREVIEW_PROJECTS.get(project);

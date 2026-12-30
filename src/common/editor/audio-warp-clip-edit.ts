@@ -135,7 +135,7 @@ function audioWarpEditContext(
 	});
 }
 
-function nearestWholeSourceFrame(context: AudioWarpEditContext, requestedFrame: number): number | null {
+function nearestWholeSourceFrame(context: AudioWarpEditContext, requestedFrame: number) {
 	for (let offset = 0; offset <= MAXIMUM_EDIT_FRAME_SEARCH; offset += 1) {
 		const candidates = offset === 0 ? [requestedFrame] : [requestedFrame - offset, requestedFrame + offset];
 		for (const frame of candidates) {
@@ -147,7 +147,7 @@ function nearestWholeSourceFrame(context: AudioWarpEditContext, requestedFrame: 
 	return null;
 }
 
-function outerAtTimelineFrame(context: AudioWarpEditContext, timelineFrame: number): Rational {
+function outerAtTimelineFrame(context: AudioWarpEditContext, timelineFrame: number) {
 	const { clip, map, runtime } = context;
 	if (timelineFrame === runtime.timelineStartFrame) return map.points[0].outer;
 	if (timelineFrame === runtime.timelineEndFrame) return map.points.at(-1)!.outer;

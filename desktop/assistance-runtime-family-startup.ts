@@ -130,7 +130,7 @@ function manifestInventory(
 	return Object.freeze({ ...value });
 }
 
-function validateOptions(options: AssistanceRuntimeFamilyDesktopStartupOptions): void {
+function validateOptions(options: AssistanceRuntimeFamilyDesktopStartupOptions) {
 	if (!options || typeof options.runtimeRoot !== 'string'
 		|| !isAbsolute(options.runtimeRoot) || resolve(options.runtimeRoot) !== options.runtimeRoot
 		|| typeof options.helperPath !== 'string'

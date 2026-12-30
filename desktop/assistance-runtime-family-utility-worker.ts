@@ -66,7 +66,7 @@ export function createAssistanceRuntimeFamilyUtilityWorker(
 	let active: ActiveWorker | null = null;
 	let exited = false;
 
-	function handleMessage(value: unknown): void {
+	function handleMessage(value: unknown) {
 		if (isDisposed()) return;
 		let message;
 		try { message = validateAssistanceRuntimeFamilyHostMessageV1(value); }
@@ -114,7 +114,7 @@ export function createAssistanceRuntimeFamilyUtilityWorker(
 	function start(
 		request: AssistanceRuntimeFamilyJobRequestV1,
 		verified: AssistanceRuntimeFamilyDescriptor,
-	): void {
+	) {
 		phase = 'running';
 		let worker: AssistanceRuntimeFamilyInnerWorker;
 		try {
@@ -169,7 +169,7 @@ export function createAssistanceRuntimeFamilyUtilityWorker(
 		}
 	}
 
-	async function terminateActive(job: ActiveWorker): Promise<void> {
+	async function terminateActive(job: ActiveWorker) {
 		if (job.cancelling || job.settled || active !== job) return;
 		job.cancelling = true;
 		phase = 'terminating';

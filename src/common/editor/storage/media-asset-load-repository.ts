@@ -79,7 +79,7 @@ export class MediaAssetLoadRepository {
 
 	async #load(
 		sourceId: string, signal: AbortSignal, expectedSize?: number, ownedReadback?: MediaAssetLoadOptions['ownedReadback'],
-	): Promise<BlobLike | null> {
+	) {
 		const id = nonEmptyString(sourceId);
 		throwIfAborted(signal);
 		const database = await this.#port.database();
@@ -109,7 +109,7 @@ export class MediaAssetLoadRepository {
 		sourceId: string,
 		database: IDBDatabase | null,
 		signal?: AbortSignal,
-	): Promise<StorageRecord | null> {
+	) {
 		const current = !database
 			? storageRecord(this.#port.memory.mediaAssets.get(sourceId))
 			: await transact(database, 'mediaAssets', 'readonly', async ({ mediaAssets }) => (
@@ -124,7 +124,7 @@ export class MediaAssetLoadRepository {
 	}
 }
 
-function expectedMediaContentSize(value: unknown): number | undefined {
+function expectedMediaContentSize(value: unknown) {
 	if (value === undefined) return undefined;
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) {
 		throw new TypeError('Expected media asset size requires a nonnegative safe integer.');

@@ -219,7 +219,7 @@ function safeSum(total: number, value: number) {
 	return result;
 }
 
-function dataRecord(value: unknown, label: string): Record<string, unknown> {
+function dataRecord(value: unknown, label: string) {
 	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`${label} must be a record.`);
 	}

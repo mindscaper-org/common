@@ -7,7 +7,7 @@ export function createSerialLaneAllocator(initialLanes = 0): (start: number, end
 	let minimum = new Array<number>(capacity * 2).fill(Infinity);
 	for (let lane = 0; lane < count; lane++) minimum[capacity + lane] = 0;
 	rebuild();
-	return (start, end): number => {
+	return (start, end) => {
 		let lane: number;
 		if (minimum[1] <= start) {
 			let node = 1;

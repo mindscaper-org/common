@@ -191,7 +191,7 @@ function bindFinalizedStreams(
 function requiredStreamManifest(
 	streams: ReadonlyMap<string, FramescaperCaptureStreamManifestV1>,
 	streamId: string,
-): FramescaperCaptureStreamManifestV1 {
+) {
 	const stream = streams.get(streamId);
 	if (!stream) throw new Error(`Capture stream ${streamId} is not owned by the sealed manifest.`);
 	return stream;

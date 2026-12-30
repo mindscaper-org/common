@@ -24,7 +24,7 @@ const SECTION_Q_DB = [0.541196100146197, 1.306562964876377].map((q) => 20 * Math
 // Two unity-peak bandpass sections together reach -3 dB at the selected edges.
 const CASCADED_BANDPASS_Q_SCALE = Math.sqrt(Math.sqrt(2) - 1);
 
-function audition(engine: EngineRuntimeHost): FrequencyAudition {
+function audition(engine: EngineRuntimeHost) {
 	let state = auditions.get(engine);
 	if (!state) {
 		state = { range: null, output: null };

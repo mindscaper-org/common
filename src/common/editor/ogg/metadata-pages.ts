@@ -47,7 +47,7 @@ export function createOggMetadataPages() {
 		bytes.set(view(page, bytes.length).subarray(22, 26), 22);
 	}
 
-	function commentPages(serial: number, packet: Uint8Array): Uint8Array<ArrayBuffer>[] {
+	function commentPages(serial: number, packet: Uint8Array) {
 		if (!packet.length || packet.length > MAXIMUM_COMMENT_BYTES) throw new RangeError('The Ogg comment header exceeds its bound.');
 		const input = allocate(packet.length);
 		try {

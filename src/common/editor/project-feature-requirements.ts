@@ -64,7 +64,7 @@ const REQUIREMENT_ID_PATTERN = /^[a-z0-9][a-z0-9._:-]*$/u;
 const FEATURE_ID_PATTERN = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/u;
 const SHA_256_PATTERN = /^[0-9a-f]{64}$/u;
 
-function objectValue(value: unknown, name: string): Record<string, unknown> {
+function objectValue(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
@@ -227,7 +227,7 @@ function validateAudioTrackFallback(
 	fallbackSource: ProjectSourceReference,
 	clips: ReadonlyMap<unknown, ProjectTimelineClipReference | null>,
 	tracks: ReadonlyMap<unknown, ProjectTrackReference | null>,
-): void {
+) {
 	const target = tracks.get(targetTrackId);
 	if (!target) {
 		throw new ReferenceError(`An audio track rendered fallback requires exactly one target track ${targetTrackId}.`);
@@ -287,7 +287,7 @@ function validateAudioFreezeTrackFallback(
 	fallbackSha256: string,
 	fallbackSource: ProjectSourceReference,
 	clips: ReadonlyMap<unknown, ProjectTimelineClipReference | null>,
-): void {
+) {
 	const freeze = normalizeAudioTrackFreezeV1(target.audioFreeze);
 	if (freeze.derivedSourceId !== fallbackSourceId) {
 		throw new RangeError(`Frozen fallback target ${targetTrackId} must bind its exact derived source.`);
@@ -320,7 +320,7 @@ function validateVideoClipFallback(
 	sourcesById: ReadonlyMap<string, ProjectSourceReference>,
 	clips: ReadonlyMap<unknown, ProjectTimelineClipReference | null>,
 	options: NormalizeProjectFeatureRequirementsOptions,
-): void {
+) {
 	if (featureId !== PROJECT_FEATURE_CAPABILITY_IDS.videoEffects) {
 		throw new RangeError('A video clip rendered fallback requires the maintained video-effects feature.');
 	}
@@ -484,7 +484,7 @@ export function remapProjectFeatureRequirementSourceIds(
 	return normalizeProjectFeatureRequirements(remapped, options);
 }
 
-function featureIdSet(value: ReadonlySet<string>, name: string): Set<string> {
+function featureIdSet(value: ReadonlySet<string>, name: string) {
 	if (!value || typeof value.has !== 'function' || typeof value[Symbol.iterator] !== 'function') {
 		throw new TypeError(`${name} must be a set of feature IDs.`);
 	}

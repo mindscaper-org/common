@@ -40,7 +40,7 @@ export function commitPasteWithLinkedSourceAliases(request: LinkedSourcePasteReq
 	async function copyAndCommit(
 		store: PasteLinkedSourceAliasStore,
 		transferredSources: readonly LinkedOriginalSource[],
-	): Promise<unknown> {
+	) {
 		request.assertCurrent();
 		const aliases = await store.copyLinkedOriginalSourceAliases(
 			request.originProjectId!, request.projectId, transferredSources,

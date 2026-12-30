@@ -18,8 +18,8 @@ export function createMotionSavedFileAuthority(options: Readonly<{ chooseFile: (
 	const closeFile = options.closeFile ?? ((file: FileHandle) => file.close());
 	const watches = new Map<string, WatchEntry>(), snapshots = new Map<string, Snapshot>(); let closed = false, selecting = 0, openingSnapshots = 0;
 	const active = () => { if (closed) throw new Error('Motion saved file authority is closed.'); };
-	function watching(id: string): WatchEntry { active(); const entry = watches.get(id); if (!entry || entry.closed) throw new Error('Unknown Motion saved file watch.'); return entry; }
-	function reading(token: string): Snapshot { active(); const entry = snapshots.get(token); if (!entry || entry.closed) throw new Error('Unknown Motion saved file snapshot.'); return entry; }
+	function watching(id: string) { active(); const entry = watches.get(id); if (!entry || entry.closed) throw new Error('Unknown Motion saved file watch.'); return entry; }
+	function reading(token: string) { active(); const entry = snapshots.get(token); if (!entry || entry.closed) throw new Error('Unknown Motion saved file snapshot.'); return entry; }
 	function renewWatcher(entry: WatchEntry) {
 		if (entry.closed || entry.watcher) return;
 		try {
@@ -35,7 +35,7 @@ export function createMotionSavedFileAuthority(options: Readonly<{ chooseFile: (
 		entry.closing = (async () => { if (entry.reading) await Promise.allSettled([entry.reading]); await closeFile(entry.file); snapshots.delete(token); })();
 		try { await entry.closing; } finally { entry.closing = null; }
 	}
-	async function cancel(id: string): Promise<void> {
+	async function cancel(id: string) {
 		const entry = watches.get(id); if (!entry) throw new Error('Unknown Motion saved file watch.');
 		entry.closed = true; entry.watcher?.close(); entry.watcher = null;
 		const failures: unknown[] = [];
@@ -123,7 +123,7 @@ function assertPinned(expected: Fingerprint, actual: Fingerprint) {
 	if (expected.dev !== actual.dev || expected.ino !== actual.ino || expected.size !== actual.size || expected.mtimeMs !== actual.mtimeMs
 		|| expected.ctimeMs !== actual.ctimeMs && actual.nlink !== 0n) throw new Error('Pinned Motion saved file changed during read.');
 }
-async function selectedFile(path: string, required: boolean): Promise<Fingerprint | null> {
+async function selectedFile(path: string, required: boolean) {
 	try {
 		const stat = await lstat(path, { bigint: true });
 		if (!stat.isFile() || stat.isSymbolicLink() || stat.size < 1n || stat.size > BigInt(MOTION_SAVED_FILE_MAXIMUM_BYTES)) {

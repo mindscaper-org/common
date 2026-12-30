@@ -109,7 +109,7 @@ export function audacityResidualFilterTailFrames(
  * retain the caller's existing ten-second rack budget rather than claim a
  * stationary pole bound. A dry-only output has no audible release in either case.
  */
-function phaserReleaseFrames(params: Readonly<Record<string, unknown>>): number {
+function phaserReleaseFrames(params: Readonly<Record<string, unknown>>) {
 	const wet = Number(params.dryWet) / 255;
 	if (wet === 0) return 0;
 	if (Number(params.depth) !== 0) return Number.MAX_SAFE_INTEGER;

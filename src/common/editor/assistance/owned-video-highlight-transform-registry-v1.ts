@@ -123,7 +123,7 @@ function result<Id extends AssistanceOwnedVideoHighlightTransformIdV1>(
 function asSettings<Id extends AssistanceWorkflowSettingsV1['workflowId']>(
 	settings: AssistanceWorkflowSettingsV1,
 	workflowId: Id,
-): Extract<AssistanceWorkflowSettingsV1, { readonly workflowId: Id }> {
+) {
 	if (settings.workflowId !== workflowId) {
 		throw new TypeError('The owned transform settings belong to another workflow.');
 	}

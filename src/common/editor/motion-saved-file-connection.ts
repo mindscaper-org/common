@@ -28,7 +28,7 @@ export function createMotionSavedFileConnection(options: MotionSavedFileConnecti
 		clearTimer(); if (!watch || disposed || blocked || stopping || abort?.signal.aborted) return;
 		timer = setTimeout(() => { timer = null; void refresh(); }, interval);
 	}
-	async function refresh(): Promise<void> {
+	async function refresh() {
 		if (flight) return flight; if (!watch || !abort || abort.signal.aborted || disposed || blocked) return;
 		clearTimer(); const selected = watch, signal = abort.signal;
 		flight = (async () => {
@@ -55,7 +55,7 @@ export function createMotionSavedFileConnection(options: MotionSavedFileConnecti
 		})();
 		try { await flight; } finally { flight = null; schedule(); }
 	}
-	async function connect(): Promise<void> {
+	async function connect() {
 		if (disposed) throw new Error('Motion saved-file connection is disposed.');
 		if (watch || selecting || stopping) throw new Error('Disconnect the current Motion saved file before selecting another.');
 		abort = new AbortController(); generation = 0; blocked = false; interruptionFailure = null; compositionId = options.compositionId; update('connecting');

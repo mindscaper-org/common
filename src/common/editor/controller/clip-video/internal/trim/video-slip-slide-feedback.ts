@@ -21,7 +21,7 @@ export interface VideoSlipSlideFeedbackDependencies {
 export function createVideoSlipSlideResultReporter(
 	dependencies: VideoSlipSlideFeedbackDependencies,
 ): VideoSlipSlideResultReporter {
-	return (plan): void => {
+	return (plan) => {
 		if (plan.kind === 'noop') {
 			setLocalizedStatus(dependencies.setStatus, dependencies.copy, "noTrimAvailable", undefined, 'info');
 			return;

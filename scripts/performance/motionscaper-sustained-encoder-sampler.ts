@@ -18,7 +18,7 @@ export interface MotionSustainedEncoderMemory {
 interface EncoderObservation { readonly monotonicMs: number; readonly helpers: readonly MotionSustainedEncoderMemory[] }
 const missing = (error: unknown) => error && typeof error === 'object' && ['ENOENT', 'ESRCH'].includes(String(Reflect.get(error, 'code')));
 const same = (a: MotionProcessIdentity, b: MotionProcessIdentity) => a.pid === b.pid && a.startTicks === b.startTicks;
-async function text(path: string): Promise<string> {
+async function text(path: string) {
 	const value = await readFile(path, 'utf8');
 	if (Buffer.byteLength(value) > 65536) throw new Error('Encoder process observation exceeds64KiB.');
 	return value;
@@ -33,7 +33,7 @@ function signature(value: string) {
 	return { byteLength: Buffer.byteLength(value), sha256: createHash('sha256').update(value).digest('hex') };
 }
 const terminal = (state: string) => state === 'Z' || state === 'X';
-function ids(value: string, maximum: number): number[] {
+function ids(value: string, maximum: number) {
 	const fields = value.trim() ? value.trim().split(/\s+/u) : [];
 	if (fields.length > maximum || fields.some(field => !/^[1-9]\d*$/u.test(field) || !Number.isSafeInteger(Number(field)))) throw new Error('Encoder process enumeration exceeds admission.');
 	return [...new Set(fields.map(Number))];

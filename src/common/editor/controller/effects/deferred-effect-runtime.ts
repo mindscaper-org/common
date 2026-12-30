@@ -130,7 +130,7 @@ function createDeferredNyquistClient(
 	});
 }
 
-function cachedLoader<Module>(load: () => Promise<Module>): () => Promise<Module> {
+function cachedLoader<Module>(load: () => Promise<Module>) {
 	let pending: Promise<Module> | null = null;
 	return () => {
 		pending ??= Promise.resolve().then(load);

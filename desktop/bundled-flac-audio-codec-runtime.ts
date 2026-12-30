@@ -249,7 +249,7 @@ function decode(
 	}
 }
 
-async function loadReviewedWasm(source: Uint8Array): Promise<FlacExports> {
+async function loadReviewedWasm(source: Uint8Array) {
 	const exports = normalizeExports(await instantiateDirectBundledAudioCodecWasm(
 		source, ALLOWED_IMPORTS, (key) => new FlacRuntimeError(
 			`The reviewed FLAC payload imports forbidden authority ${key}.`,
@@ -267,7 +267,7 @@ async function loadReviewedWasm(source: Uint8Array): Promise<FlacExports> {
 	return exports;
 }
 
-function normalizeExports(exports: WebAssembly.Exports): FlacExports {
+function normalizeExports(exports: WebAssembly.Exports) {
 	const memory = exports.memory;
 	if (!(memory instanceof WebAssembly.Memory)) throw new FlacRuntimeError('FLAC memory is unavailable.');
 	const result: Record<string, WebAssembly.Memory | ((...arguments_: number[]) => number | void)> = { memory };

@@ -16,7 +16,7 @@ interface MemorySessionState {
 	tail: Promise<void>;
 }
 
-function memorySessionState(memory: EditorMemoryDatabase): MemorySessionState {
+function memorySessionState(memory: EditorMemoryDatabase) {
 	let state = memorySessions.get(memory);
 	if (!state) {
 		state = { owners: new Set(), tail: Promise.resolve() };
@@ -253,7 +253,7 @@ export class RetentionSessionGuard {
 		this.#lockRun = null;
 	}
 
-	async #withMemoryAdmission<Value>(operation: () => PromiseLike<Value> | Value): Promise<Value> {
+	async #withMemoryAdmission<Value>(operation: () => PromiseLike<Value> | Value) {
 		const prior = this.#memorySessions.tail;
 		let release!: () => void;
 		this.#memorySessions.tail = new Promise((resolve) => { release = resolve; });

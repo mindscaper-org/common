@@ -204,7 +204,7 @@ export class DesktopHelperProbeService {
 	 * and the characteristics record are each re-validated here in main before
 	 * the renderer sees a byte — the renderer then validates them all again.
 	 */
-	#validateProbeResult(value: unknown): HelperProbeResultPayload {
+	#validateProbeResult(value: unknown) {
 		const payload = validateHelperProbeResult(value);
 		decodeVideoTimingAsset(payload.timingAsset);
 		normalizeVideoSourceCharacteristics(
@@ -229,7 +229,7 @@ function probeRefusal(code: HelperProbeFailureCode, message: string) {
 	return new HelperProbeRefusalError(code, message);
 }
 
-function failureCode(error: unknown): HelperProbeFailureCode {
+function failureCode(error: unknown) {
 	if (error instanceof HelperProbeRefusalError) return error.code;
 	if (error instanceof HelperSupervisionError) {
 		if (error.cause_ === 'cancelled' || error.cause_ === 'cancellation-timeout') return 'helper-cancelled';

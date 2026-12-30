@@ -157,7 +157,7 @@ async function captureFileEvidence(
 	});
 }
 
-async function assertMp4(reader: Reader, size: number): Promise<void> {
+async function assertMp4(reader: Reader, size: number) {
 	let offset = 0;
 	let boxes = 0;
 	let hasFtyp = false;
@@ -190,7 +190,7 @@ async function assertMp4(reader: Reader, size: number): Promise<void> {
 	if (!hasFtyp || !hasMovie || !hasMedia || offset !== size) invalid('mp4');
 }
 
-async function assertWebm(reader: Reader, size: number): Promise<void> {
+async function assertWebm(reader: Reader, size: number) {
 	let elements = 0;
 	const count = () => {
 		elements += 1;

@@ -24,7 +24,7 @@ export function admChannelTransformCommands(
 	let changed = false;
 	const relocate = <Reference extends Readonly<{ stripKind: string; stripId: string; sourceChannel: number }>>(
 		reference: Reference,
-	): Reference => {
+	) => {
 		const relocation = reference.stripKind === 'track' ? relocations.find(candidate =>
 			candidate.trackId === reference.stripId && candidate.sourceChannel === reference.sourceChannel) : undefined;
 		if (!relocation) return reference;

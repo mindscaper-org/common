@@ -561,7 +561,7 @@ async function assertCanonicalPlan(path: string, fingerprint: string) {
 async function successfulResult(
 	completion: Promise<NativeMediaHostProcessResult>,
 	kind: NativeMediaHelperPoolJobKind,
-): Promise<NativeMediaHostProcessResult> {
+) {
 	const result = await completion;
 	if (Buffer.byteLength(result.stdout) > NATIVE_MEDIA_HOST_CONTROL_MAXIMUM_BYTES
 		|| Buffer.byteLength(result.stderr) > NATIVE_MEDIA_HOST_CONTROL_MAXIMUM_BYTES) {

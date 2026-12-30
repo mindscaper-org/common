@@ -162,7 +162,7 @@ function dimension(native: Native, name: FunctionName) {
 function pixelCount(width: number, height: number) {
 	const count = width * height; if (count < 1 || count > MAXIMUM_PIXELS) throw new RangeError('LibRaw output pixel count exceeds its admitted bounds.'); return count;
 }
-function span(native: Native, pointer: number, length: number, alignment: number): Uint8Array<ArrayBuffer> {
+function span(native: Native, pointer: number, length: number, alignment: number) {
 	boundedMemory(native.memory);
 	if (!isSafeIntegerInRange(pointer, 1) || pointer % alignment !== 0 || pointer + length > native.memory.buffer.byteLength) {
 		throw new RangeError('LibRaw native output pointer exceeds its admitted memory.');

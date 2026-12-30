@@ -117,11 +117,11 @@ function planTakeGraphRangeShift(
 	trackRanges: ReadonlyMap<string, TakeGraphRange>,
 	deltaOf: (range: TakeGraphRange) => number,
 	removeCovered = false,
-): (() => void) | null {
+) {
 	const groups = Array.isArray(project.takeGroups) ? project.takeGroups as readonly DataRecord[] : null;
 	if (!groups || groups.length === 0) return null;
 	let moved = false;
-	const next = groups.flatMap((group): DataRecord[] => {
+	const next = groups.flatMap((group) => {
 		const range = trackRanges.get(String(group?.trackId));
 		if (!range) return [group];
 		const startSample = Number(group.startSample);

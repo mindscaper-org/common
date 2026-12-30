@@ -119,7 +119,7 @@ export function createTakeCycleRecordingService(
 		lane: PreparedLane,
 		generation: number,
 		ownership: TakeCycleOperationOwnership,
-	): Promise<TakeCycleLaneFinalizationResult> {
+	) {
 		let envelope: TakeCycleRecoveryEnvelope;
 		try {
 			envelope = await prepareEnvelope(lane, generation, ownership);
@@ -182,7 +182,7 @@ export function createTakeCycleRecordingService(
 		lane: PreparedLane,
 		generation: number,
 		ownership: TakeCycleOperationOwnership,
-	): Promise<TakeCycleRecoveryEnvelope> {
+	) {
 		const base = Object.freeze({ ownership, laneIndex: lane.laneIndex, plan: lane.plan });
 		ownership.assertCurrent();
 		const project = await dependencies.prepareProjectPublication(Object.freeze({
@@ -235,7 +235,7 @@ export function createTakeCycleRecordingService(
 		envelope: TakeCycleRecoveryEnvelope,
 		primary: unknown,
 		ownership: TakeCycleOperationOwnership,
-	): Promise<TakeCycleLaneFinalizationResult> {
+	) {
 		try {
 			const observation = await inspectRecovery(envelope, ownership);
 			const recovered = planTakeCycleEnvelopeRecovery(envelope, {
@@ -294,7 +294,7 @@ export function createTakeCycleRecordingService(
 		plan: TakeCycleEnvelopeRecoveryPlan,
 		expectedEnvelope: TakeCycleRecoveryEnvelope,
 		ownership: TakeCycleOperationOwnership,
-	): Promise<void> {
+	) {
 		for (const action of plan.actions) {
 			if (action.kind === 'remove-recovery-envelope') {
 				await callOwned(
@@ -356,7 +356,7 @@ export function createTakeCycleRecordingService(
 async function callOwned<Value>(
 	ownership: TakeCycleOperationOwnership,
 	callback: () => MaybePromise<Value>,
-): Promise<Value> {
+) {
 	ownership.assertCurrent();
 	const result = await callback();
 	ownership.assertCurrent();

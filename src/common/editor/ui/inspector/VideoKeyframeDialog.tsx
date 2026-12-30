@@ -101,7 +101,7 @@ function VideoKeyframeDialogSession({
 			setError({ key: 'videoKeyframesInvalid', fallback: 'Check the exact positions, values, and curve shape.' });
 		}
 	};
-	const addCurve = (event: FormEvent<HTMLFormElement>): void => {
+	const addCurve = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
 		if (!selected || targetHasCurve) return;
 		const form = event.currentTarget;

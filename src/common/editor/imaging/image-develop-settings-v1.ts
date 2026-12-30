@@ -90,7 +90,7 @@ function request(value: unknown, fields: readonly string[]) {
 }
 
 export function checkImageDevelopSettingsBytesV1(value: unknown): void { bounded(value); }
-function bounded<Value>(value: Value): Value {
+function bounded<Value>(value: Value) {
 	const text = JSON.stringify(value);
 	if (text.length > IMAGE_DEVELOP_LIMITS_V1.maximumBytes
 		|| new TextEncoder().encode(text).byteLength > IMAGE_DEVELOP_LIMITS_V1.maximumBytes) {

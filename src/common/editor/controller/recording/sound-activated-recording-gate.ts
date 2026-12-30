@@ -126,7 +126,7 @@ export function createSoundActivatedRecordingGate(
 		return true;
 	}
 
-	function process(channels: readonly Float32Array[]): SoundActivationProcessResult {
+	function process(channels: readonly Float32Array[]) {
 		const frameCount = validateChannels(channels);
 		if (state === 'disarmed' || state === 'paused' || state === 'cancelled' || frameCount === 0) {
 			return result([], []);
@@ -180,7 +180,7 @@ export function createSoundActivatedRecordingGate(
 	}
 }
 
-function closedSettingsRecord(value: unknown): Record<(typeof SETTING_KEYS)[number], number> {
+function closedSettingsRecord(value: unknown) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError('The sound activation settings are invalid.');
 	}

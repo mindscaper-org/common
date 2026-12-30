@@ -71,7 +71,7 @@ function validateMedia(project: ProjectDataRecord, sampleRate: number, options: 
 	return { sources, clips, tracks, binClips };
 }
 
-function validateSource(source: ProjectDataRecord, foundation: boolean): void {
+function validateSource(source: ProjectDataRecord, foundation: boolean) {
 	projectString(source.id, 'source.id');
 	projectString(source.name, `source ${String(source.id)}.name`);
 	projectString(source.mimeType, `source ${String(source.id)}.mimeType`);
@@ -107,7 +107,7 @@ function validateSource(source: ProjectDataRecord, foundation: boolean): void {
 }
 
 /** Keep project admission structural; attribution consumers perform the deferred semantic validation. */
-function validateSourceProvenanceEnvelope(value: unknown, name: string): void {
+function validateSourceProvenanceEnvelope(value: unknown, name: string) {
 	const input = projectRecord(value, name);
 	const classification = String(input.classification);
 	const contributions = projectArray(input.contributions, `${name}.contributions`);
@@ -271,7 +271,7 @@ function validateLabel(label: ProjectDataRecord, trackName: string, foundation: 
 	projectString(label.color, `${prefix}.color`);
 }
 
-function validateSpectrogram(value: unknown, sampleRate: number, name: string): void {
+function validateSpectrogram(value: unknown, sampleRate: number, name: string) {
 	const spectrogram = projectRecord(value, name);
 	projectString(spectrogram.scale, `${name}.scale`);
 	const minimum = projectFiniteInRange(spectrogram.minimumFrequency, 0, sampleRate / 2, `${name}.minimumFrequency`);
@@ -287,7 +287,7 @@ function validateSpectrogram(value: unknown, sampleRate: number, name: string): 
 function validateMediaGraph(
 	collections: ProjectMediaCollections & { readonly project: ProjectDataRecord },
 	foundation: boolean,
-): void {
+) {
 	const { project, sources, clips, tracks, binClips } = collections;
 	const sourceById = new Map(sources.map((source) => [String(source.id), source]));
 	const clipById = new Map(clips.map((clip) => [String(clip.id), clip]));
@@ -315,7 +315,7 @@ function validateMediaGraph(
 function validateClipSourceBounds(
 	clip: ProjectDataRecord,
 	sourceById: ReadonlyMap<string, ProjectDataRecord>,
-): void {
+) {
 	const source = sourceById.get(String(clip.sourceId));
 	if (!source) throw new ReferenceError(`Clip ${String(clip.id)} references a missing source.`);
 	if (source.kind !== clip.kind) throw new RangeError(`Clip ${String(clip.id)} references a different source kind.`);
@@ -369,7 +369,7 @@ function validateLaneGroups(tracks: readonly ProjectDataRecord[]) {
 function validateAvLinks(
 	clips: readonly ProjectDataRecord[],
 	assigned: ReadonlyMap<string, ProjectDataRecord>,
-): void {
+) {
 	const links = new Map<string, ProjectDataRecord[]>();
 	for (const clip of clips) {
 		if (clip.avLinkId === null) continue;

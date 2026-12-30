@@ -75,7 +75,7 @@ export async function framescaperRawOriginalPixelsSha256V1(value: unknown, signa
 	} finally { bytes.fill(0); hash.destroy(); }
 }
 
-function nativeDescriptor(value: unknown): FramescaperRawOriginalDescriptorV1 {
+function nativeDescriptor(value: unknown) {
 	const descriptor = planPixelFrameV1(value, LIMITS).descriptor;
 	if (descriptor.sampleFormat !== 'unorm16' || descriptor.primaries !== 'srgb' || descriptor.transfer !== 'linear') {
 		throw new RangeError('Frame RAW Original requires the pinned linear sRGB UNORM16 native descriptor.');

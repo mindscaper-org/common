@@ -28,7 +28,7 @@ export function appearancePreview(skin: SkinId, mode: 'light' | 'dark'): string 
 	return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
-function retroPreview(theme: ReturnType<typeof resolveSkinTheme>): string {
+function retroPreview(theme: ReturnType<typeof resolveSkinTheme>) {
 	const panel = theme.background.surface.elevated;
 	const text = theme.foreground.text.primary;
 	const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 64" fill="none">

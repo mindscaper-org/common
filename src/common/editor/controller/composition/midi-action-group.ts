@@ -38,7 +38,7 @@ export function createMidiActionGroup(scope: EditorActionRuntime) {
 			scope.publishDocumentSnapshot();
 		},
 	}));
-	function edit<Result>(action: (service: Readonly<MidiService>) => Promise<Result>): Promise<Result> {
+	function edit<Result>(action: (service: Readonly<MidiService>) => Promise<Result>) {
 		const context = { project: scope.getProject() };
 		if (!owner) awaitingService.add(context);
 		const operation = owner ? action(owner) : service().then(loaded => {

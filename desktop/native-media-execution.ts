@@ -120,7 +120,7 @@ export async function executeNativeMediaWithCpuFallback(
 	});
 }
 
-function operationKind(value: unknown): NativeMediaExecutionJobKind {
+function operationKind(value: unknown) {
 	if (!(NATIVE_MEDIA_EXECUTION_JOB_KINDS as readonly unknown[]).includes(value)) {
 		throw new NativeMediaExecutionError(
 			'operation-mismatch',

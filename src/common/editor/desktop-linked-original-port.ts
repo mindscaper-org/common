@@ -285,7 +285,7 @@ export function createDesktopLinkedOriginalAccess(
 	async function releaseAudio(reference: Readonly<{
 		locatorId: string;
 		locatorRevision: string;
-	}>): Promise<boolean> {
+	}>) {
 		if (!port) return false;
 		return release({ kind: 'audio', ...reference });
 	}
@@ -408,7 +408,7 @@ function possibleAudioReference(value: unknown): LinkedOriginalReference | null 
 	});
 }
 
-function possibleReadId(value: unknown): string | null {
+function possibleReadId(value: unknown) {
 	if (!isNonArrayObject(value)) return null;
 	const descriptorProperty = Object.getOwnPropertyDescriptor(value, 'descriptor');
 	const descriptor = descriptorProperty?.value;
@@ -489,7 +489,7 @@ function audioName(value: unknown): string {
 	return value;
 }
 
-function audioMimeType(value: unknown, name: string): LinkedPcmMimeType {
+function audioMimeType(value: unknown, name: string) {
 	const mimeType = linkedPcmMimeTypeForName(name);
 	if (mimeType !== null && value === mimeType) return mimeType;
 	throw new TypeError('Linked-audio PCM MIME type is invalid.');

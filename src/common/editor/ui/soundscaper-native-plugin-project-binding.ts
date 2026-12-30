@@ -292,7 +292,7 @@ function effectOptions(
 function locateProjectEffect(
 	project: unknown,
 	instance: NativePluginInstanceProjectionV1,
-): Readonly<{ trackId: string; effectId: string }> {
+) {
 	const tracks = (project as { readonly tracks?: unknown } | null)?.tracks
 	if (!Array.isArray(tracks)) throw new Error('The restored project has no audio tracks.')
 	const matches: { trackId: string; effectId: string }[] = []

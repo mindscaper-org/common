@@ -265,7 +265,7 @@ export function createTakeCycleLiveCaptureSpool(
 		return Object.freeze(drafts);
 	}
 
-	async function remove(draftValue: TakeCycleCaptureDraft): Promise<boolean> {
+	async function remove(draftValue: TakeCycleCaptureDraft) {
 		const record = await repository.load(draftValue.projectId, draftValue.draftId);
 		if (!record) return true;
 		if (record.spoolToken !== draftValue.draftToken) return false;
@@ -342,17 +342,17 @@ export function createTakeCycleLiveCaptureSpool(
 		return admitDraft(persistent, next.spoolToken);
 	}
 
-	function admitDraft(value: unknown, token: string): TakeCycleCaptureDraft {
+	function admitDraft(value: unknown, token: string) {
 		const draft = normalizeDraft(value, token); admittedDrafts.add(draft); return draft;
 	}
 
-	async function ownedRecord(draft: TakeCycleCaptureDraft): Promise<RawPcmSpoolRecord> {
+	async function ownedRecord(draft: TakeCycleCaptureDraft) {
 		const record = await repository.load(draft.projectId, draft.draftId);
 		if (!record || record.spoolToken !== draft.draftToken) throw new Error('Live capture draft ownership changed.');
 		return record;
 	}
 
-	function draftFromRecord(record: RawPcmSpoolRecord): TakeCycleCaptureDraft {
+	function draftFromRecord(record: RawPcmSpoolRecord) {
 		if (record.state !== 'sealed') throw new Error('Live capture draft is not sealed.');
 		const data = dataRecord(record.data, 'take cycle live capture draft data');
 		if (data.kind !== DRAFT_KIND) throw new Error('Live capture spool has no finalization draft.');
@@ -466,7 +466,7 @@ function snapshotSpan(
 	});
 }
 
-function dataRecord(value: unknown, name: string): Readonly<Record<string, unknown>> {
+function dataRecord(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be a data record.`);
 	return value as Readonly<Record<string, unknown>>;
 }

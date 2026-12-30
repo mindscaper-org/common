@@ -70,7 +70,7 @@ export function createVideoPreviewSessionOwner<Session extends RetirableSession>
 		})().then(resolve, reject);
 		return result;
 	}
-	function close(): Promise<void> {
+	function close() {
 		if (closing) return closing;
 		sealed = true; epoch = {};
 		const predecessor = drain, previous = current; current = null;

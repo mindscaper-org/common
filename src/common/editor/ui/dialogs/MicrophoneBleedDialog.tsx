@@ -30,7 +30,7 @@ export default function MicrophoneBleedDialog({ controller, snapshot, copy, onCl
 	useEffect(() => () => { pending.current?.abort(); pending.current = null; }, [session]);
 	useEffect(() => { if (session !== openedSession) onClose(); }, [session, openedSession, onClose]);
 	const close = () => { pending.current?.abort(); onClose(); };
-	const apply = (): void => {
+	const apply = () => {
 		if (blocked || pending.current || session !== openedSession) return;
 		const cancellation = new AbortController();
 		pending.current = cancellation; setBusy(true); setError(''); setStatus('');

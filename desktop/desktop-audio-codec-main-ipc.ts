@@ -115,7 +115,7 @@ export function registerDesktopAudioCodecMainIpc<Owner extends object>(
 	});
 }
 
-function validateOptions<Owner extends object>(options: DesktopAudioCodecMainIpcOptions<Owner>): void {
+function validateOptions<Owner extends object>(options: DesktopAudioCodecMainIpcOptions<Owner>) {
 	if (!options || typeof options !== 'object' || !options.channels
 		|| typeof options.handle !== 'function' || typeof options.removeHandler !== 'function'
 		|| typeof options.ownerFor !== 'function' || !options.service
@@ -164,7 +164,7 @@ function requiredRequestId(value: unknown) {
 	return value;
 }
 
-function owned<Owner extends object>(value: Owner): Owner {
+function owned<Owner extends object>(value: Owner) {
 	if (!value || typeof value !== 'object') throw new TypeError('A desktop renderer owner is required.');
 	return value;
 }

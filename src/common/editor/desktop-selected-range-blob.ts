@@ -106,7 +106,7 @@ class SelectedRangeBlob extends Blob {
 			controller.enqueue(bytes);
 		} });
 	}
-	#readRange(offset: number, length: number): Promise<Uint8Array<ArrayBuffer>> {
+	#readRange(offset: number, length: number) {
 		return readDesktopLinkedOriginalRange(this.#descriptor, {
 			offset: this.#offset + offset, length, signal: this.#options.signal,
 		}, this.#options.fetch, 'selected');

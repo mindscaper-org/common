@@ -221,7 +221,7 @@ function assertProject(project: RegularIntervalProject) {
 	}
 }
 
-function assertOptions(options: RegularIntervalAnnotationOptions): void {
+function assertOptions(options: RegularIntervalAnnotationOptions) {
 	if (!isNonArrayObject(options)) {
 		throw new TypeError('Regular interval annotation options must be an object.');
 	}

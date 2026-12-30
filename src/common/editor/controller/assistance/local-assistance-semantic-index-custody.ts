@@ -119,7 +119,7 @@ function candidate(
 	}
 }
 
-function usesProjectTimelineClock(bundle: ReviewedAssistanceSemanticDerivativeBundleV1, project: unknown): boolean {
+function usesProjectTimelineClock(bundle: ReviewedAssistanceSemanticDerivativeBundleV1, project: unknown) {
 	if (bundle.provider !== 'transcript' || !project || typeof project !== 'object') return true;
 	const { sampleRate, sources } = project as Readonly<{ sampleRate?: unknown; sources?: unknown }>;
 	if (typeof sampleRate !== 'number' || !Number.isSafeInteger(sampleRate)) return true;

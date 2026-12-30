@@ -95,21 +95,21 @@ export function createSoundscaperVampAnalyzerSession(
 	const projectRevision = project.revision;
 	let catalogOperation: Promise<readonly Readonly<VampAnalyzerDescriptor>[]> | null = null;
 	const readCatalog = (): Promise<unknown> => Promise.resolve().then(() => port.list());
-	const loadCatalog = (): Promise<readonly Readonly<VampAnalyzerDescriptor>[]> => {
+	const loadCatalog = () => {
 		catalogOperation ??= readCatalog().catch(readCatalog).then(normalizeVampAnalyzerCatalog).catch((error: unknown) => {
 			catalogOperation = null;
 			throw error;
 		});
 		return catalogOperation;
 	};
-	const assertCurrent = (): VampWorkspaceProject => {
+	const assertCurrent = () => {
 		const current = admitProject(options.controller.project);
 		if (current === null || current.id !== projectId || current.revision !== projectRevision) {
 			throw new Error('The project changed during Vamp analysis.');
 		}
 		return current;
 	};
-	const admitSessionRequest = (requestValue: Readonly<VampAnalysisRequest>): Readonly<VampAnalysisRequest> => {
+	const admitSessionRequest = (requestValue: Readonly<VampAnalysisRequest>) => {
 		const request = normalizeVampAnalysisRequest(requestValue);
 		if (request.startFrame !== range.startFrame || request.endFrame !== range.endFrame
 			|| request.sampleRate !== project.sampleRate) {
@@ -188,7 +188,7 @@ export function createSoundscaperVampAnalyzerSession(
 	});
 }
 
-function admitProject(value: unknown): VampWorkspaceProject | null {
+function admitProject(value: unknown) {
 	if (!isNonArrayObject(value)) return null;
 	const project = value as Partial<VampWorkspaceProject>;
 	if (typeof project.id !== 'string' || project.id.length === 0

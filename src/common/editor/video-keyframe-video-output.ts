@@ -99,7 +99,7 @@ export async function streamVideoKeyframeVideoOutput<Output>(
 	);
 }
 
-function normalizeRequest(value: VideoKeyframeVideoOutputRequest): VideoKeyframeVideoOutputRequest {
+function normalizeRequest(value: VideoKeyframeVideoOutputRequest) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError('Video keyframe output request must be a plain object.');
 	}
@@ -173,7 +173,7 @@ function createOutputSink(
 	});
 }
 
-async function admitOutputBytes(request: VideoKeyframeVideoOutputRequest, threshold: number): Promise<number> {
+async function admitOutputBytes(request: VideoKeyframeVideoOutputRequest, threshold: number) {
 	request.signal?.throwIfAborted();
 	request.assertCurrent?.();
 	const stat = await request.source.statFile(request.path, request.signal ? { signal: request.signal } : undefined);

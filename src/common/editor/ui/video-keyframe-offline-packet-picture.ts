@@ -114,7 +114,7 @@ async function drawExactSample(
 	stream: AsyncGenerator<VideoSample, void, unknown>, timestamp: number, context: CanvasRenderingContext2D,
 	geometry: PacketPictureGeometry | null, signal: AbortSignal,
 	closeStream: () => Promise<void>,
-): Promise<void> {
+) {
 	const cancel = () => { void closeStream().catch(() => undefined); };
 	signal.addEventListener('abort', cancel, { once: true });
 	try {

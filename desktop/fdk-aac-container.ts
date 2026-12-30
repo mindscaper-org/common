@@ -210,10 +210,10 @@ export async function muxFdkAac(adtsPath: string, outputPath: string, geometry: 
 
 /** Core-clock samples are pairs of PCM frames. Use the movie clock for an odd presentation end. */
 async function writeHeAacPresentationDuration(file: FileHandle, path: string, frames: number, rate: number,
-	signal?: AbortSignal): Promise<void> {
+	signal?: AbortSignal) {
 	const movieFile = await openAsBlob(path);
 	const { boxes, read } = createIsoBoxReader(movieFile, signal);
-	const one = (fields: readonly IsoBox[], type: string): IsoBox => {
+	const one = (fields: readonly IsoBox[], type: string) => {
 		const matches = fields.filter(box => box.type === type);
 		if (matches.length !== 1) throw new Error(`The HE-AAC v1 output has an invalid ${type} box.`);
 		return matches[0]!;

@@ -418,7 +418,7 @@ function requiredBytes(value: unknown): Uint8Array {
 	return value;
 }
 
-function closedRecord(value: unknown, fields: ReadonlySet<string>, label: string): Record<string, unknown> {
+function closedRecord(value: unknown, fields: ReadonlySet<string>, label: string) {
 	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`The ${label} must be a plain record.`);

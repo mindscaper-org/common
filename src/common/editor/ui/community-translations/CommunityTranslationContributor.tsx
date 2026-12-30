@@ -28,11 +28,11 @@ export function CommunityTranslationContributor({ draft, label, onSave, onFailur
 		publishedContributor.current = next;
 		if (current.current.text === previous) setText(next);
 	}, [draft.contributor]);
-	function getDraft(): TranslationContribution {
+	function getDraft() {
 		const latest = current.current;
 		return latest.text === (latest.draft.contributor ?? '') ? latest.draft : { ...latest.draft, contributor: latest.text };
 	}
-	function flush(): Promise<void> {
+	function flush() {
 		const latest = current.current;
 		if (latest.text === (latest.draft.contributor ?? '')) return Promise.resolve();
 		if (scheduled.current?.draft === latest.draft && scheduled.current.text === latest.text) return scheduled.current.result;

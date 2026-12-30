@@ -386,13 +386,13 @@ function projectFrames(project: Readonly<Record<string, unknown>>) {
 	return frames;
 }
 
-function clipTrackId(project: Readonly<Record<string, unknown>>, clip: Record<string, unknown>): string | null {
+function clipTrackId(project: Readonly<Record<string, unknown>>, clip: Record<string, unknown>) {
 	const track = asArray(project.tracks)
 		.find((candidate) => asArray(candidate.clipIds).some((id) => String(id) === String(clip.id ?? '')));
 	return track ? String(track.id ?? '') : null;
 }
 
-function requireProject(runtime: MacroScriptHostRuntime): Readonly<Record<string, unknown>> {
+function requireProject(runtime: MacroScriptHostRuntime) {
 	const project = runtime.getProject();
 	if (!project) throw new Error('A macro needs an open project.');
 	return hasSequenceGeometryProjectAuthority(project) ? projectForRuntimeConsumers(project) : project;

@@ -78,7 +78,7 @@ function cacheableCutPreview(engine: EngineRuntimeHost, inputs: CutPreviewInputs
 	return true;
 }
 
-function sessionFor(engine: EngineRuntimeHost): CutPreviewSession | undefined {
+function sessionFor(engine: EngineRuntimeHost) {
 	const session = sessions.get(engine);
 	return session?.graph === engine.graph ? session : undefined;
 }
@@ -87,7 +87,7 @@ export function isCutPreviewActive(engine: EngineRuntimeHost): boolean {
 	return Boolean(sessionFor(engine));
 }
 
-function pausedSessionFor(engine: EngineRuntimeHost): CutPreviewSession | null {
+function pausedSessionFor(engine: EngineRuntimeHost) {
 	const session = sessions.get(engine);
 	return session && engine.state === 'paused' && engine.graph === null && engine.playRange === null
 		&& session.project === engine.project && session.pausedGeneration === engine.scrubGeneration

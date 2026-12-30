@@ -164,7 +164,7 @@ export async function withDecodedImageHdrOriginalV1<Result>(value: unknown,
 /** Only the private decoded allocation is consulted after delivery. A detached
  * plane is left to its one owning physical retirement check, avoiding duplicate
  * errors for the same lost allocation. Hash scratch never exceeds64KiB. */
-async function verifyDecoded(backing: ArrayBuffer, length: number, expected: string, signal?: AbortSignal): Promise<void> {
+async function verifyDecoded(backing: ArrayBuffer, length: number, expected: string, signal?: AbortSignal) {
 	if (Reflect.apply(SIZE, backing, []) !== length) return;
 	return withRepairPixelFrameLifetimeV1(async owner => {
 		const scratch = owner.bytes(HASH_SPAN), view = new NativeView(scratch.buffer), samples = new NativeFloats(backing);
@@ -217,7 +217,7 @@ function binary(value: unknown): Binary {
 	if (length < 64 || length > LIMITS.maximumEncodedBytes) throw new RangeError('HDR Original exceeds its encoded body limit.');
 	return { bytes: new NativeBytes(backing, offset, length), physicalBytes: Number(Reflect.apply(SIZE, backing, [])) };
 }
-function signalBeforeMetadata(value: unknown): AbortSignal | undefined {
+function signalBeforeMetadata(value: unknown) {
 	const own = isObjectValue(value) ? Object.getOwnPropertyDescriptor(value, 'signal') : undefined;
 	if (own && !Object.hasOwn(own, 'value')) throw new TypeError('HDR cancellation requires own signal data.');
 	const signal = captureRepairSignalV1(own?.value); checkRepairSignalV1(signal);

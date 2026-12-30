@@ -141,7 +141,7 @@ function prepareChannels(
 	return [...value];
 }
 
-function workerError(value: unknown): Error {
+function workerError(value: unknown) {
 	const candidate = value as Readonly<{ name?: unknown; message?: unknown }> | null;
 	const message = typeof candidate?.message === 'string' ? candidate.message : 'Transient analysis worker failed.';
 	const error = new Error(message);
@@ -151,7 +151,7 @@ function workerError(value: unknown): Error {
 	return error;
 }
 
-function defaultWorkerFactory(): TransientAnalysisWorkerPort {
+function defaultWorkerFactory() {
 	if (typeof Worker !== 'function') throw new Error('Transient analysis requires Web Worker support.');
 	return new Worker(new URL('./transient-analysis-worker-entry.ts', import.meta.url), {
 		type: 'module',

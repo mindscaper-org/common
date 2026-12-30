@@ -84,7 +84,7 @@ async function verifyOpaqueCopyBytes(archive: Blob | ScapeArchiveByteSource, sha
 }
 
 /** Use writer evidence to identify the destination before independently hashing its bodies. */
-function expectedCommittedMembers(manifest: unknown, entries: readonly ScapeArchiveEntry[]): ArchiveManifestMember[] {
+function expectedCommittedMembers(manifest: unknown, entries: readonly ScapeArchiveEntry[]) {
 	if (!isRecord(manifest) || manifest.format !== SCAPE_FORMAT || manifest.formatVersion !== SCAPE_FORMAT_VERSION
 		|| !isRecord(manifest.project) || manifest.project.entry !== SCAPE_PROJECT_ENTRY || !Array.isArray(manifest.assets)) {
 		throw new Error('The saved Scape archive has no recognized writer manifest.');

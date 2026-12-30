@@ -63,7 +63,7 @@ export function createDeliveryPresetService(runtime: DeliveryPresetServiceRuntim
 		}
 	}
 
-	async function commit<Result>(mutate: (current: DeliveryPresetState) => DeliveryPresetMutation<Result>): Promise<Result> {
+	async function commit<Result>(mutate: (current: DeliveryPresetState) => DeliveryPresetMutation<Result>) {
 		assertWritable();
 		let committed: DeliveryPresetMutation<Result> | undefined;
 		if (runtime.presetRepository) {

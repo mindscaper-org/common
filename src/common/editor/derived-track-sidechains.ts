@@ -63,7 +63,7 @@ function copiedEffectId(
 	copiedRacks: ReturnType<typeof trackRackReader>,
 	copy: TrackCopy,
 	effectId: string,
-): string | null {
+) {
 	const original = originalRacks(copy.sourceTrackId);
 	const index = original.indices.get(effectId);
 	if (index === undefined) return null;

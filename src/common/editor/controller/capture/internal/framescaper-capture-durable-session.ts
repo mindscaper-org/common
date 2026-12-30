@@ -199,7 +199,7 @@ export function createFramescaperCaptureDurableSessionCoordinator(
 		else if (session.manifest.state === 'discarded') await session.delete();
 	}
 
-	async function recoveryInventories(projectIds: readonly string[]): Promise<readonly FramescaperCaptureRecoveryInventoryEntry[]> {
+	async function recoveryInventories(projectIds: readonly string[]) {
 		await maintainCreations();
 		return readFramescaperCaptureRecoveryInventory(
 			options.manifests, projectIds, inspectAuthoritativeSession, retireSettledManifest, options.onCleanupWarning,
@@ -216,7 +216,7 @@ class DurableSession implements FramescaperCaptureDurableSession {
 	readonly #now: () => number;
 	readonly #spools: Map<string, OwnedCaptureSpool>;
 	#manifest: FramescaperCaptureSessionManifestV1;
-	#queue: Promise<void> = Promise.resolve();
+	#queue = Promise.resolve();
 	#synchronized = true;
 	#deleted = false;
 
@@ -359,7 +359,7 @@ class DurableSession implements FramescaperCaptureDurableSession {
 		});
 	}
 
-	async #append(packet: CapturePacket): Promise<FramescaperCaptureSessionManifestV1> {
+	async #append(packet: CapturePacket) {
 		this.#assertWritableCapture();
 		if (packet.sessionId !== this.#manifest.sessionId) {
 			throw new Error('Capture packet session ownership changed.');
@@ -430,7 +430,7 @@ class DurableSession implements FramescaperCaptureDurableSession {
 		));
 	}
 
-	async #seal(): Promise<FramescaperCaptureSessionManifestV1> {
+	async #seal() {
 		this.#assertSynchronized();
 		if (this.#manifest.state === 'sealed') return this.#manifest;
 		if (this.#manifest.state !== 'capturing') {
@@ -457,7 +457,7 @@ class DurableSession implements FramescaperCaptureDurableSession {
 		return this.#replaceManifest(sealed);
 	}
 
-	async #refreshStorage(allowMissing: boolean): Promise<void> {
+	async #refreshStorage(allowMissing: boolean) {
 		const inspection = await inspectCaptureStorage(this.#repositories, this.#manifest);
 		if (inspection.storageStatus === 'changed'
 			|| (!allowMissing && inspection.storageStatus === 'missing')) {
@@ -469,7 +469,7 @@ class DurableSession implements FramescaperCaptureDurableSession {
 
 	async #replaceManifest(
 		next: FramescaperCaptureSessionManifestV1,
-	): Promise<FramescaperCaptureSessionManifestV1> {
+	) {
 		try {
 			this.#manifest = await this.#repositories.manifests.replace(this.#manifest, next);
 			return this.#manifest;
@@ -489,7 +489,7 @@ class DurableSession implements FramescaperCaptureDurableSession {
 		streamId: string,
 		acknowledged: OwnedCaptureSpool,
 		advanced: OwnedCaptureSpool,
-	): Promise<FramescaperCaptureSessionManifestV1> {
+	) {
 		try {
 			this.#manifest = await this.#repositories.manifests.replace(this.#manifest, next);
 			this.#spools.set(streamId, await acknowledgeCaptureAppend(
@@ -533,27 +533,27 @@ class DurableSession implements FramescaperCaptureDurableSession {
 		}
 	}
 
-	#assertWritableCapture(): void {
+	#assertWritableCapture() {
 		this.#assertSynchronized();
 		if (this.#manifest.state !== 'capturing') {
 			throw new Error('Only a capturing Framescaper session can accept data.');
 		}
 	}
 
-	#assertSynchronized(): void {
+	#assertSynchronized() {
 		if (this.#deleted) throw new Error('Framescaper capture session storage was deleted.');
 		if (!this.#synchronized) throw new Error('Framescaper capture durable state lost synchronization.');
 	}
 
-	#updatedAt(): number {
+	#updatedAt() {
 		return Math.max(this.#manifest.updatedAt, timestamp(this.#now(), 'Framescaper capture update time'));
 	}
 
-	async #loadManifest(): Promise<FramescaperCaptureSessionManifestV1 | null> {
+	async #loadManifest() {
 		return this.#repositories.manifests.load(this.#manifest.projectFence.projectId, this.#manifest.sessionId);
 	}
 
-	#enqueue<Result>(operation: () => Promise<Result>, verifyManifest = true): Promise<Result> {
+	#enqueue<Result>(operation: () => Promise<Result>, verifyManifest = true) {
 		const result = this.#queue.then(() => withCaptureSessionOperationLock({
 			projectId: this.#manifest.projectFence.projectId,
 			sessionId: this.#manifest.sessionId,

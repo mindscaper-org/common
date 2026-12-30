@@ -12,7 +12,7 @@ interface Host {
 	shape(value: MotionAeShape): unknown;
 	readonly hold: unknown; readonly linear: unknown;
 }
-function property(parent: MotionAeShapeTarget, name: string | number): MotionAeShapeTarget { const value = parent.property(name); if (!value) throw new Error(`AE shape target control is unavailable: ${String(name)}`); return value; }
+function property(parent: MotionAeShapeTarget, name: string | number) { const value = parent.property(name); if (!value) throw new Error(`AE shape target control is unavailable: ${String(name)}`); return value; }
 function enable(target: MotionAeShapeTarget) { if (!target.canSetEnabled) throw new Error('AE shape target enable switch is unavailable.'); target.enabled = true; }
 function popup(parent: MotionAeShapeTarget, name: string, value: number) {
 	const target = property(parent, name); if (target.numKeys !== 0) throw new Error('New AE shape popup unexpectedly has keys.'); target.setValue(value);

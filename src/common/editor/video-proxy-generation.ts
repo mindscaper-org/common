@@ -135,7 +135,7 @@ function videoTrackTimescale(value: unknown) {
 	return value;
 }
 
-function encoderTimingArgs(timescale: number | null, duration: bigint | undefined): string[] {
+function encoderTimingArgs(timescale: number | null, duration: bigint | undefined) {
 	if (duration !== undefined && (timescale === null || typeof duration !== 'bigint' || duration <= 0n)) {
 		throw new RangeError('A positive final frame duration requires the original timescale.');
 	}

@@ -13,7 +13,7 @@ async function recoverAudioExportSources(
 	runtime: ExportServiceRuntime,
 	admission: AudioExportAdmission,
 	authority: SourceReadAuthority,
-): Promise<void> {
+) {
 	if (!admission.localSourcesMissing || !admission.sourceInventory) return;
 	const recover = runtime.recoverOfflineTimelineSources;
 	if (recover) {

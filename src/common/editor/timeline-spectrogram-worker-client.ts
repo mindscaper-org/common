@@ -9,7 +9,7 @@ const MAXIMUM_IDLE_WORKERS = 2;
 const WORKER_IDLE_TIMEOUT_MS = 10_000;
 const idleWorkers = new Map<OneShotWorkerPort, () => void>();
 
-function acquireWorker(): OneShotWorkerPort {
+function acquireWorker() {
 	const entry = idleWorkers.entries().next().value;
 	if (entry) {
 		const [worker, detach] = entry;
@@ -20,7 +20,7 @@ function acquireWorker(): OneShotWorkerPort {
 		{ type: 'module', name: 'soundscaper-timeline-spectrum' }) as OneShotWorkerPort;
 }
 
-function releaseWorker(worker: OneShotWorkerPort, completed: boolean): void {
+function releaseWorker(worker: OneShotWorkerPort, completed: boolean) {
 	if (!completed || idleWorkers.size >= MAXIMUM_IDLE_WORKERS) {
 		worker.terminate();
 		return;

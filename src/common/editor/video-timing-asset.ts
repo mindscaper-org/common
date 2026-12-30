@@ -353,14 +353,14 @@ function digest(value: unknown, label: string) {
 	return value;
 }
 
-function int64(value: unknown, name: string): bigint {
+function int64(value: unknown, name: string) {
 	if (typeof value !== 'bigint' || value < 0n || value > 0x7fff_ffff_ffff_ffffn) {
 		throw new RangeError(`${name} must be a non-negative signed 64-bit integer.`);
 	}
 	return value;
 }
 
-function positiveInt64(value: unknown, name: string): bigint {
+function positiveInt64(value: unknown, name: string) {
 	const result = int64(value, name);
 	if (result === 0n) throw new RangeError(`${name} must be positive.`);
 	return result;

@@ -155,7 +155,7 @@ function sequenceIdForTrack(project: DataRecord, trackId: string, plannedSequenc
 	return requiredId(sequence.id, `target sequence for track ${trackId}`);
 }
 
-function recordArray(value: unknown, name: string): DataRecord[] {
+function recordArray(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((candidate, index) => {
 		if (!isNonArrayObject(candidate)) {

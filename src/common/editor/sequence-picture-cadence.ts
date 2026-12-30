@@ -119,7 +119,7 @@ function exactFrameOffset(
 	index: number,
 	sampleRate: number,
 	frameRate: RationalRate,
-): Readonly<{ num: number; den: number }> {
+) {
 	const numerator = BigInt(index) * BigInt(sampleRate) * BigInt(frameRate.den);
 	const divisor = BigInt(frameRate.num);
 	const factor = greatestCommonDivisor(numerator, divisor);
@@ -160,7 +160,7 @@ function safeRational(numerator: bigint, denominator: bigint, name: string) {
 	return Object.freeze({ num: Number(numerator), den: Number(denominator) });
 }
 
-function greatestCommonDivisor(left: bigint, right: bigint): bigint {
+function greatestCommonDivisor(left: bigint, right: bigint) {
 	let a = left < 0n ? -left : left;
 	let b = right < 0n ? -right : right;
 	while (b !== 0n) [a, b] = [b, a % b];

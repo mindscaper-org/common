@@ -219,7 +219,7 @@ function normalizedCrop(
 	});
 }
 
-function aspectRatio(aspect: WebVcrAspect): number | null {
+function aspectRatio(aspect: WebVcrAspect) {
 	switch (aspect) {
 		case '16:9': return 16 / 9;
 		case '9:16': return 9 / 16;

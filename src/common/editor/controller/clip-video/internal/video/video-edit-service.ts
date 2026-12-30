@@ -15,7 +15,6 @@ import {
 	SOURCE_MONITOR_NO_MARKS,
 	resolveProgramFrame,
 	resolveSourceMonitorPoints,
-	type ProgramFrame,
 } from '../../../../source-monitor-model.ts';
 import {
 	resolveSourceTimecodeAtSample,
@@ -137,7 +136,7 @@ export function createVideoEditService(
 		value: SourceMonitorProgramAvailability;
 	}> | null = null;
 
-	function targets(sequenceId?: string | null): VideoEditTargets {
+	function targets(sequenceId?: string | null) {
 		dependencies.lifetime.assertActive();
 		const project = dependencies.getProject();
 		if (targetingProjectId !== project.id) {
@@ -245,7 +244,7 @@ export function createVideoEditService(
 	 * Match-frame only reads it; replace also has to place onto the lane it
 	 * lifts, so it requires the two to be the same lane.
 	 */
-	function readProgramFrame(resolvedTargets: VideoEditTargets, sample: number, allowNestedPlayback: boolean): ProgramFrame | null {
+	function readProgramFrame(resolvedTargets: VideoEditTargets, sample: number, allowNestedPlayback: boolean) {
 		const retimeState = dependencies.getVideoRetimeProgramState?.();
 		const project = retimeState?.project ?? dependencies.getProject();
 		const request = {
@@ -267,7 +266,7 @@ export function createVideoEditService(
 		return Math.max(0, Math.trunc(dependencies.getPositionFrames()));
 	}
 
-	function programFrame(resolvedTargets: VideoEditTargets, allowNestedPlayback = false): ProgramFrame {
+	function programFrame(resolvedTargets: VideoEditTargets, allowNestedPlayback = false) {
 		const frame = readProgramFrame(resolvedTargets, programSample(), allowNestedPlayback);
 		if (!frame) {
 			throw new ThreePointEditError(
@@ -282,7 +281,7 @@ export function createVideoEditService(
 		return targets(stringOr(sequenceId, null));
 	}
 
-	function availableProgramFrame(resolvedTargets: VideoEditTargets, sample: number, nested: boolean): ProgramFrame | null {
+	function availableProgramFrame(resolvedTargets: VideoEditTargets, sample: number, nested: boolean) {
 		try { return readProgramFrame(resolvedTargets, sample, nested); }
 		catch (error) {
 			if (!(error instanceof VideoRetimeProgramOrdinalUnavailableError)) throw error;
@@ -290,7 +289,7 @@ export function createVideoEditService(
 		}
 	}
 
-	function sourceMonitorProgramAvailability(): SourceMonitorProgramAvailability {
+	function sourceMonitorProgramAvailability() {
 		dependencies.lifetime.assertActive();
 		const project = dependencies.getProject();
 		const sample = programSample();
@@ -474,7 +473,7 @@ function requireSequence(project: DataRecord, sequenceId: string): DataRecord {
 }
 
 /** Resolve declared membership instead of treating the primary sequence as every visible lane's owner. */
-function trackSequenceId(project: DataRecord, trackId: string | null): string | undefined {
+function trackSequenceId(project: DataRecord, trackId: string | null) {
 	const sequence = arrayOf(project.sequences).find(candidate => (
 		Array.isArray(candidate.trackIds) && candidate.trackIds.includes(trackId)
 		|| arrayOf(candidate.trackNodes).some(node => node.kind === 'track' && node.id === trackId)

@@ -85,7 +85,7 @@ export function createTrackStructuralOperationMenuModel(options: Readonly<{
 function alignmentTargetLocked(
 	project: TrackStructuralMenuProject | null | undefined,
 	selectedTrackIds: readonly string[],
-): boolean {
+) {
 	if (!project) return false;
 	const selected = new Set(selectedTrackIds);
 	const laneGroups = new Set(project.tracks.flatMap(track => (

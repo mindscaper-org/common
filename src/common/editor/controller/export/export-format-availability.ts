@@ -45,7 +45,7 @@ export function createExportFormatAvailability(options: Options) {
 		snapshot = Object.freeze(value);
 		for (const listener of listeners) listener();
 	};
-	async function check(owner: object, probe: () => Promise<ExportFormatProbe>): Promise<void> {
+	async function check(owner: object, probe: () => Promise<ExportFormatProbe>) {
 		const epoch = ++generation;
 		selection = { owner, probe };
 		publish({ ...EMPTY, owner, checking: true });
@@ -73,7 +73,7 @@ export function createExportFormatAvailability(options: Options) {
 			detail: typeof status.detail === 'string' ? status.detail.slice(0, 2_048) : '',
 		}) });
 	}
-	async function install(): Promise<void> {
+	async function install() {
 		const problem = snapshot.problem;
 		const chosen = selection;
 		if (!problem?.canInstall || snapshot.installing || !chosen || !options.installFfmpeg) return;

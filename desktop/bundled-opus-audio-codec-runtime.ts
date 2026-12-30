@@ -251,7 +251,7 @@ function decode(
 	});
 }
 
-async function loadReviewedWasm(source: Uint8Array): Promise<OpusExports> {
+async function loadReviewedWasm(source: Uint8Array) {
 	const exports = normalizeExports(await instantiateDirectBundledAudioCodecWasm(
 		source, ALLOWED_IMPORTS, (key) => new OpusRuntimeError(
 			`The reviewed Opus payload imports forbidden authority ${key}.`,
@@ -270,7 +270,7 @@ async function loadReviewedWasm(source: Uint8Array): Promise<OpusExports> {
 	return exports;
 }
 
-function normalizeExports(exports: WebAssembly.Exports): OpusExports {
+function normalizeExports(exports: WebAssembly.Exports) {
 	const memory = exports.memory;
 	if (!(memory instanceof WebAssembly.Memory)) throw new OpusRuntimeError('Opus memory is unavailable.');
 	const result: Record<string, WebAssembly.Memory | ((...arguments_: number[]) => number | void)> = { memory };
@@ -345,7 +345,7 @@ function allocate(exports: OpusExports, byteLength: number) {
 	return pointer;
 }
 
-function verifyCanary(codec: OpusCodec): void {
+function verifyCanary(codec: OpusCodec) {
 	const frames = 4_800;
 	const channels = 2;
 	const source = new Float32Array(frames * channels);

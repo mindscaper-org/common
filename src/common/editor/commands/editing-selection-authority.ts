@@ -294,7 +294,7 @@ function firstTargets(
 function validUniqueIds<RecordValue>(
 	values: readonly unknown[] | null | undefined,
 	available: ReadonlyMap<string, RecordValue>,
-): string[] {
+) {
 	if (!Array.isArray(values)) return [];
 	return uniqueStrings(values.flatMap((value) => (
 		typeof value === 'string' && available.has(value) ? [value] : []

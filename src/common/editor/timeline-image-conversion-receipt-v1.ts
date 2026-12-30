@@ -96,7 +96,7 @@ function canonicalArray(
 	return `[${entries.join()}]`;
 }
 
-function deepFreeze<Value>(value: Value): Value {
+function deepFreeze<Value>(value: Value) {
 	if (value && typeof value === 'object') {
 		for (const child of Object.values(value)) deepFreeze(child);
 		Object.freeze(value);

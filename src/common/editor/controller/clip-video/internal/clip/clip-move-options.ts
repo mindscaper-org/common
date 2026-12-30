@@ -28,7 +28,7 @@ export function clipMoveSelection(
 	};
 }
 
-function selectedTrackIds(project: ClipTransformProject, clipIds: readonly string[]): string[] {
+function selectedTrackIds(project: ClipTransformProject, clipIds: readonly string[]) {
 	const tracks = project.tracks;
 	const selected = clipSelectionMembership(tracks, clipIds);
 	return tracks.filter(track => track.clipIds?.some(id => selected ? selected.has(id) : clipIds.includes(id)))

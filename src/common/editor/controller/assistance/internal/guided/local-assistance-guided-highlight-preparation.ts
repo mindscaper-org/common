@@ -297,7 +297,7 @@ function assertLinkedFence(
 function sourceTimeAuthority(
 	value: unknown,
 	fence: LocalAssistanceGuidedPrimitiveFence,
-): LocalAssistanceSelectedVideoSourceTimeDescriptorV1 {
+) {
 	const row = record(value, 'selected-video source-time authority');
 	if (!matchesLocalAssistanceSelectedVideoSourceTimeFenceV1(row, fence)) {
 		throw new Error('Highlight video timing authority changed during preparation.');
@@ -344,7 +344,7 @@ function records(value: unknown) {
 	)) : [];
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
+function record(value: unknown, label: string) {
 	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`The ${label} must be a record.`);
 	}

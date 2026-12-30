@@ -123,13 +123,13 @@ export function assertOfxHostInvocationV2(value: unknown): asserts value is OfxH
 	} else if (invocation.retimerSourceTime !== null) throw new Error('Only OFX Retimer may carry SourceTime.');
 }
 
-function ids(value: unknown): readonly string[] {
+function ids(value: unknown) {
 	if (!Array.isArray(value) || value.length > 16) throw new RangeError('OFX V2 input streams are invalid.');
 	const result = value.map((id) => pattern(id, ID, 'inputFrameStreamId'));
 	if (new Set(result).size !== result.length) throw new RangeError('OFX V2 input streams must be unique.');
 	return Object.freeze(result);
 }
-function deepFreeze<Value>(value: Value): Value {
+function deepFreeze<Value>(value: Value) {
 	if (value && typeof value === 'object' && !Object.isFrozen(value)) {
 		for (const child of Object.values(value as Record<string, unknown>)) deepFreeze(child);
 		Object.freeze(value);

@@ -39,7 +39,7 @@ export class MediaAssetDisposalRepository {
 		return await this.#hasBinaryPathReference(record.path) ? null : record;
 	}
 
-	async #deleteChunks(record: StorageRecord): Promise<void> {
+	async #deleteChunks(record: StorageRecord) {
 		const token = typeof record.mediaChunkToken === 'string' ? record.mediaChunkToken : '';
 		const sourceId = typeof record.sourceId === 'string' ? record.sourceId : '';
 		if (
@@ -64,7 +64,7 @@ export class MediaAssetDisposalRepository {
 		));
 	}
 
-	async #hasBinaryPathReference(path: string): Promise<boolean> {
+	async #hasBinaryPathReference(path: string) {
 		if (this.#activePaths().has(path)) return true;
 		if (await this.#isActiveStaging({ path })) return true;
 		const database = await this.#port.database();

@@ -112,7 +112,7 @@ function visitSampleLockedTempoBeats<Event extends SampleLockedTempoEvent>(
 	sampleRate: number,
 	visit: (event: Event, beat: ExactRational, index: number, increment: ExactRational) => void,
 	first = 0,
-): void {
+) {
 	if (!isSafeIntegerInRange(sampleRate, 1)) throw new RangeError('sampleRate must be positive.');
 	if (!Array.isArray(events) || !events.length) throw new TypeError('Sample-locked tempo events are required.');
 	assertTempoEventBound(events.length);
@@ -180,7 +180,7 @@ function assertTempoEventBound(count: number) {
 	if (count > HOLD_TEMPO_MAXIMUM_EVENTS) throw new RangeError('A tempo map requires a bounded non-empty event list.');
 }
 
-function invertTempoFrames(frames: readonly number[], map: HoldTempoMap, sampleRate: number): Rational[] {
+function invertTempoFrames(frames: readonly number[], map: HoldTempoMap, sampleRate: number) {
 	const queries = frames.map((targetFrame): {
 		targetFrame: number; eventFrame: number; beat?: ExactRational; bpm?: ExactRational;
 	} => {
@@ -224,7 +224,7 @@ export function createSampleFrameBeatProjector(
 		assertSafeRational(increment);
 		facts.push({ frame, beat, increment });
 	});
-	return (frame): Rational => {
+	return (frame) => {
 		validateInverseFrame(frame);
 		let lower = 1;
 		let upper = facts.length;
@@ -261,7 +261,7 @@ function visitTempoEventPositions(
 	map: HoldTempoMap,
 	samplesPerMinute: bigint,
 	visit: (position: number | ExactRational, beat: ExactRational, bpm: ExactRational) => void,
-): ExactRational {
+) {
 	let position = normalizeBigFraction(0n, 1n);
 	let previousBeat = position;
 	let previousBpm: typeof position | undefined;

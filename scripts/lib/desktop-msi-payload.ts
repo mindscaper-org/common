@@ -50,11 +50,11 @@ function text(value: unknown) {
 	if (typeof value !== 'string' || value.length > 4096) throw new Error('Invalid MSI table field.');
 	return value;
 }
-function record(value: unknown): Row {
+function record(value: unknown) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid MSI database projection.');
 	return value as Row;
 }
-function rows(value: unknown): Row[] {
+function rows(value: unknown) {
 	if (!Array.isArray(value) || value.length > 100_000) throw new Error('Invalid MSI database table.');
 	return value.map(record);
 }

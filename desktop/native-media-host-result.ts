@@ -163,7 +163,7 @@ function probe(record: Record<string, unknown>): NativeMediaHostProbeControl {
 	});
 }
 
-function assertExactProfessionalCharacteristics(value: unknown): void {
+function assertExactProfessionalCharacteristics(value: unknown) {
 	const characteristics = nestedRecord(value);
 	exactKeys(characteristics, CHARACTERISTIC_KEYS);
 	optionalExactRecord(characteristics.pixelAspectRatio, ['num', 'den']);
@@ -200,7 +200,7 @@ function optionalExactRecord(
 	exactKeys(nestedRecord(value), keys);
 }
 
-function nestedRecord(value: unknown): Record<string, unknown> {
+function nestedRecord(value: unknown) {
 	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) invalid();
 	return value as Record<string, unknown>;
 }
@@ -252,7 +252,7 @@ function proxy(record: Record<string, unknown>): NativeMediaHostProxyControl {
 	});
 }
 
-function parsedRecord(stdout: string): Record<string, unknown> {
+function parsedRecord(stdout: string) {
 	let parsed: unknown;
 	try { parsed = JSON.parse(stdout) as unknown; }
 	catch { return invalid(); }

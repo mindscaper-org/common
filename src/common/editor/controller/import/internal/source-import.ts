@@ -25,7 +25,7 @@ import { digestImportedVideoFile, publishImportedVideo } from './source-import-v
 import type { EditorProjectToken } from '../../shared/lifecycle.ts';
 import type {
 	ImportVideoFile, ImportVideoFrameExtractor, ImportVideoOptions, ImportVideoRuntime,
-	ImportVideoProject, ImportVideoSource, PreparedVideoImport,
+	ImportVideoSource, PreparedVideoImport,
 } from './source-import-types.d.ts';
 
 export type { ImportVideoFile, ImportVideoFileInput, ImportVideoOptions, ImportVideoResult, ImportVideoRuntime } from './source-import-types.d.ts';
@@ -43,7 +43,7 @@ export function createImportVideoFile(runtime: ImportVideoRuntime): ImportVideoF
 		store, stripExtension, warnEnvelope, writeBuffer,
 	} = runtime;
 
-	function requireImportProject(token: EditorProjectToken, projectId: string, signal?: AbortSignal): ImportVideoProject {
+	function requireImportProject(token: EditorProjectToken, projectId: string, signal?: AbortSignal) {
 		throwIfImportAborted(signal);
 		try { assertProject(token); } catch (error) {
 			throw new Error('The project changed during video import.', { cause: error });

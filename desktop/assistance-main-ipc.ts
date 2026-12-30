@@ -73,7 +73,7 @@ function assertModelId(value: unknown) {
 	return value;
 }
 
-function selectedDirectory(value: unknown): string | null {
+function selectedDirectory(value: unknown) {
 	if (value === null) return null;
 	if (!isNonEmptyString(value) || value.length > 4_096
 		|| value.includes('\0') || !isAbsolute(value)) {
@@ -124,7 +124,7 @@ function statusView(status: AssistanceStatusView): AssistanceStatusView {
 }
 
 async function pathlessOperation<T>(operation: () => PromiseLike<T>, message: string,
-	onError?: (error: unknown) => void): Promise<T> {
+	onError?: (error: unknown) => void) {
 	try {
 		return await operation();
 	} catch (error) {

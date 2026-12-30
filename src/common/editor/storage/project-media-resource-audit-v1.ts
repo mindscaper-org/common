@@ -78,7 +78,7 @@ export async function authenticateFramescaperProjectMediaResourcesV1(port: Stora
 		if (previous && !sameProjectSnapshot(previous, identity)) throw new Error('Frame resource body changed between declared owners.');
 		pins.set(key, identity); return identity;
 	}
-	async function bodyFor(key: string, size: number): Promise<Blob> {
+	async function bodyFor(key: string, size: number) {
 		const body = canonicalMediaContentBlob(await native.loadAsset(key, { expectedSize: size }));
 		if (body.size !== size) throw new Error('Frame resource body has a stale native size.'); return body;
 	}
@@ -102,7 +102,7 @@ export function assertProjectMediaResourceAuditRowV1(audit: Readonly<ProjectMedi
 	const expected = state(audit).pins.get(key), row = asRecord(value);
 	if (!expected || !row || !sameProjectSnapshot(rowIdentity(row), expected)) throw new Error('Frame resource body changed before the atomic project ACK.');
 }
-function state(audit: Readonly<ProjectMediaResourceAuditV1>): State { const value = STATES.get(audit); if (!value) throw new TypeError('Native resource audit requires its actual body owner.'); return value; }
+function state(audit: Readonly<ProjectMediaResourceAuditV1>) { const value = STATES.get(audit); if (!value) throw new TypeError('Native resource audit requires its actual body owner.'); return value; }
 function canonical(value: ProjectDocument) { return serializeScapeProjectDocument(compactProjectSourceMetadata(structuredClone(value))); }
 function rowIdentity(value: Record<string, unknown>): Readonly<Record<string, unknown>> {
 	const { blob, ...identity } = value;

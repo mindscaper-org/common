@@ -274,7 +274,7 @@ function resolutionOptions(
 	return Object.freeze(values.sort(([left], [right]) => left - right));
 }
 
-function numericOptions(capability: unknown, candidates: readonly number[], current?: number): number[] {
+function numericOptions(capability: unknown, candidates: readonly number[], current?: number) {
 	let values: number[] = [];
 	if (Array.isArray(capability)) {
 		values = capability.filter((value): value is number => isFiniteNumber(value));

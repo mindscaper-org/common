@@ -386,7 +386,7 @@ function resolveModelBindings(
 	stages: readonly AssistanceWorkflowStageSpec[],
 	modelsValue: readonly LocalAssistanceModel[],
 	settings: AssistanceWorkflowSettingsV1,
-): readonly AssistanceWorkflowModelBindingV1[] | null {
+) {
 	const models = modelsValue.map(normalizeModel);
 	const result: AssistanceWorkflowModelBindingV1[] = [];
 	for (const stage of stages) {
@@ -433,7 +433,7 @@ function assertHandle(
 
 function bindingKey(stageId: string, slotId: string) { return `${stageId}\0${slotId}`; }
 
-function normalizeModel(model: LocalAssistanceModel): LocalAssistanceModel {
+function normalizeModel(model: LocalAssistanceModel) {
 	if (!model || typeof model !== 'object' || !MODEL_ID.test(model.modelId)
 		|| typeof model.version !== 'string' || model.version.length < 1 || model.version.length > 128
 		|| typeof model.task !== 'string' || model.task.length < 1
@@ -451,7 +451,7 @@ function optionalModelEnabled(stageId: string, settings: AssistanceWorkflowSetti
 		|| (settings.workflowId === 'index-video' && settings.shotMode === 'accurate');
 }
 
-function shotMode(settings: AssistanceWorkflowSettingsV1): 'fast' | 'accurate' {
+function shotMode(settings: AssistanceWorkflowSettingsV1) {
 	if (settings.workflowId === 'mark-cuts') return settings.mode;
 	if (settings.workflowId === 'index-video') return settings.shotMode;
 	return 'fast';

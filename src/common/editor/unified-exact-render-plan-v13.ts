@@ -219,7 +219,7 @@ function assertAutomationOwners(
 	tracks: readonly UnifiedExactRenderAudioTrackV1[],
 	masterEffectIds: readonly string[],
 	mixer: MixerGraphV21,
-): void {
+) {
 	const trackEffects = new Map(tracks.map((track) => [track.id, new Set(track.effectIds)]));
 	const mixerEffects = new Map(
 		[...mixer.groups, ...mixer.sends, ...mixer.cues]
@@ -256,7 +256,7 @@ function assertMotionClosure(
 	stacks: readonly VideoProcessorStackV1[],
 	analyses: readonly VideoMotionAnalysisReferenceV1[],
 	sources: ReadonlyMap<string, UnifiedExactRenderPlanSource>,
-): void {
+) {
 	const stackById = new Map(stacks.map((stack) => [stack.id, stack]));
 	const analysisById = new Map(analyses.map((analysis) => [analysis.id, analysis]));
 	for (const stack of stacks) {
@@ -291,7 +291,7 @@ function uniqueSortedCollection<Item extends Readonly<{ id: string }>>(
 	name: string,
 	normalize: (item: unknown) => Item,
 	maximum: number,
-): Item[] {
+) {
 	const values = normalizedCollection(value, name, normalize, maximum);
 	const ids = new Set<string>();
 	for (const item of values) {
@@ -301,14 +301,14 @@ function uniqueSortedCollection<Item extends Readonly<{ id: string }>>(
 	return values.sort((left, right) => compareCodeUnits(left.id, right.id));
 }
 
-function sortedIds(value: unknown, name: string): string[] {
+function sortedIds(value: unknown, name: string) {
 	const result = readClosedDomainArray(value, name, 0, 100_000)
 		.map((item) => stableId(item, name)).sort(compareCodeUnits);
 	if (new Set(result).size !== result.length) throw new RangeError(`${name} must be unique.`);
 	return result;
 }
 
-function exact<const Value extends string>(value: unknown, expected: Value, name: string): Value {
+function exact<const Value extends string>(value: unknown, expected: Value, name: string) {
 	if (value !== expected) throw new RangeError(`${name} must be ${expected}.`);
 	return expected;
 }

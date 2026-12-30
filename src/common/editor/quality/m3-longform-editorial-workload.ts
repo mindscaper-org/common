@@ -313,7 +313,7 @@ export function createM3LongformEditorialWorkload(): Readonly<{
 	});
 }
 
-function initialExpectedPositions(): Map<string, M3LongformEditorialExpectedClipPosition> {
+function initialExpectedPositions() {
 	const result = new Map<string, M3LongformEditorialExpectedClipPosition>();
 	for (let index = 0; index < AUDIO_TRACK_COUNT; index += 1) {
 		result.set(audioClipId(index), {
@@ -328,7 +328,7 @@ function initialExpectedPositions(): Map<string, M3LongformEditorialExpectedClip
 	return result;
 }
 
-function xorshift32(seed: number): () => number {
+function xorshift32(seed: number) {
 	let state = seed >>> 0;
 	return () => {
 		state ^= state << 13;

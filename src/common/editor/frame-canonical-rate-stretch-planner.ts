@@ -507,7 +507,7 @@ function reducedScale(numerator: number, denominator: number): Rational {
 	return { num: Number(BigInt(numerator) / divisor), den: Number(BigInt(denominator) / divisor) };
 }
 
-function greatestCommonDivisor(left: bigint, right: bigint): bigint {
+function greatestCommonDivisor(left: bigint, right: bigint) {
 	let a = left;
 	let b = right;
 	while (b !== 0n) [a, b] = [b, a % b];

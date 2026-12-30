@@ -151,7 +151,7 @@ function closedRecord(value: unknown, name: string, required: readonly string[],
 	return Object.freeze(snapshot);
 }
 
-function dataRecord(value: unknown, name: string): Readonly<Record<string, unknown>> {
+function dataRecord(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be a record.`);
 	const prototype = Object.getPrototypeOf(value);
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${name} must be a plain record.`);
@@ -166,7 +166,7 @@ function data(value: object, key: string, name: string): unknown {
 	return descriptor.value;
 }
 
-function denseArray(value: unknown, name: string, maximum: number): readonly unknown[] {
+function denseArray(value: unknown, name: string, maximum: number) {
 	if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype
 		|| value.length > maximum) throw new RangeError(`${name} must be a bounded ordinary array.`);
 	const result: unknown[] = [];
@@ -193,7 +193,7 @@ function digest(value: unknown, name: string) {
 	return value;
 }
 
-function canonicalBlob(value: unknown): Blob {
+function canonicalBlob(value: unknown) {
 	try {
 		if (!NATIVE_BLOB_SIZE || !NATIVE_BLOB_TYPE) throw new TypeError();
 		const size = Reflect.apply(NATIVE_BLOB_SIZE, value, []) as unknown;

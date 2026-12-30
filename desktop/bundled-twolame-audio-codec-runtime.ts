@@ -205,7 +205,7 @@ function encode(
 	return output;
 }
 
-async function loadReviewedWasm(source: Uint8Array): Promise<TwolameExports> {
+async function loadReviewedWasm(source: Uint8Array) {
 	const exports = normalizeExports(await instantiateDirectBundledAudioCodecWasm(
 		source, ALLOWED_IMPORTS, (key) => new TwolameRuntimeError(
 			`The reviewed TwoLAME payload imports forbidden authority ${key}.`,
@@ -230,7 +230,7 @@ async function loadReviewedWasm(source: Uint8Array): Promise<TwolameExports> {
 	return exports;
 }
 
-function normalizeExports(exports: WebAssembly.Exports): TwolameExports {
+function normalizeExports(exports: WebAssembly.Exports) {
 	const memory = exports.memory;
 	if (!(memory instanceof WebAssembly.Memory)) throw new TwolameRuntimeError('TwoLAME memory is unavailable.');
 	const result: Record<string, WebAssembly.Memory | ((...arguments_: number[]) => number | void)> = { memory };
@@ -284,7 +284,7 @@ function allocate(exports: TwolameExports, byteLength: number) {
 	return pointer;
 }
 
-function verifyCanary(codec: TwolameCodec): void {
+function verifyCanary(codec: TwolameCodec) {
 	const frameCount = 1_153;
 	const channelCount = 1;
 	const sampleRate = 48_000;

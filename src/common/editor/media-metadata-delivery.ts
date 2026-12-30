@@ -20,7 +20,7 @@ export function createMediaMetadataDelivery(metadata: Readonly<Record<string, st
 		const lyrics = parseTimedLyrics(value);
 		return lyrics ? [{ key, lyrics: lyrics.sort((a, b) => a.milliseconds - b.milliseconds) }] : [];
 	});
-	return (range: MetadataRange | null, sequence?: readonly MetadataSegment[]): Readonly<Record<string, string>> => {
+	return (range: MetadataRange | null, sequence?: readonly MetadataSegment[]) => {
 		if (fields.length === 0 || (!range && !sequence)) return metadata;
 		const segments = sequence ?? [{ sourceStartFrame: range!.startFrame, sourceEndFrame: range!.endFrame, outputStartFrame: 0 }];
 		const result = { ...metadata }, inputRate = BigInt(inputSampleRate), outputRate = BigInt(outputSampleRate);
@@ -46,7 +46,7 @@ export function createMediaMetadataDelivery(metadata: Readonly<Record<string, st
 	};
 }
 
-function parseTimedLyrics(value: string): TimedLyric[] | null {
+function parseTimedLyrics(value: string) {
 	const lyrics: TimedLyric[] = [];
 	for (const line of value.split(/\r?\n/u).filter(Boolean)) {
 		const match = /^\[(\d+):([0-5]\d)(?:\.(\d{1,3}))?\](.*)$/u.exec(line);

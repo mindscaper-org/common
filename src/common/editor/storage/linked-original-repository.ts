@@ -117,7 +117,7 @@ export class LinkedOriginalRepository {
 
 	async #listLocatorReferences(
 		kind: LinkedOriginalBinding['kind'] | null,
-	): Promise<readonly LinkedOriginalLocatorReference[]> {
+	) {
 		const database = await this.#port.database();
 		if (!database) {
 			return memoryLinkedOriginalLocatorReferences(
@@ -372,7 +372,7 @@ export class LinkedOriginalRepository {
 	#nextBinding(
 		input: LinkedOriginalBindingInput,
 		current: LinkedOriginalBinding | null,
-	): LinkedOriginalBinding {
+	) {
 		const bindingToken = this.#createBindingToken();
 		if (current?.bindingToken === bindingToken) {
 			throw new Error('Linked original binding-token creation repeated the current fence.');
@@ -388,11 +388,11 @@ export class LinkedOriginalRepository {
 		});
 	}
 
-	#records(): Map<string, unknown> {
+	#records() {
 		return this.#port.memory.linkedVideoOriginalBindings;
 	}
 
-	#roots(): Map<string, unknown> {
+	#roots() {
 		return this.#port.memory.linkedOriginalProvisionalRoots;
 	}
 }
@@ -401,7 +401,7 @@ export class LinkedOriginalRepository {
 function bindingFromProvisionalInventory(
 	inventory: LinkedOriginalProvisionalRootInventory,
 	key: string,
-): LinkedOriginalBinding | null | undefined {
+) {
 	const paired = inventory.pairs.find(({ root }) => root.key === key);
 	return paired ? paired.binding : inventory.orphanRootKeys.includes(key) ? null : undefined;
 }

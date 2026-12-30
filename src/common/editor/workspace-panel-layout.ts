@@ -63,7 +63,7 @@ function groupIdOf(panel: WorkspacePanelPreference) {
 	return typeof panel.tabGroup === 'string' && panel.tabGroup.trim() ? panel.tabGroup : null;
 }
 
-function withoutGroup<Panel extends WorkspacePanelPreference>(panel: Panel): Panel {
+function withoutGroup<Panel extends WorkspacePanelPreference>(panel: Panel) {
 	const next: Record<string, unknown> = { ...panel };
 	delete next.tabGroup;
 	delete next.tabActive;
@@ -78,7 +78,7 @@ function withGroup<Panel extends WorkspacePanelPreference>(
 	return { ...panel, tabGroup: groupId, tabActive: active };
 }
 
-function withFrameGeometry<Panel extends WorkspacePanelPreference>(panel: Panel, anchor: Panel, minimum = 80): Panel {
+function withFrameGeometry<Panel extends WorkspacePanelPreference>(panel: Panel, anchor: Panel, minimum = 80) {
 	const next: Record<string, unknown> = { ...panel };
 	for (const field of ['size', 'width'] as const) {
 		if (Object.hasOwn(anchor, field)) next[field] = Math.max(minimum, Number(anchor[field]));
@@ -91,7 +91,7 @@ function withDockExtent<Panel extends WorkspacePanelPreference>(
 	anchor: Panel,
 	dock: unknown,
 	minimum = 80,
-): Panel {
+) {
 	panel = withWorkspacePanelColumn(panel, anchor, dock);
 	const field = dock === 'top' || dock === 'bottom' ? 'size' : dock === 'left' || dock === 'right' ? 'width' : null;
 	// Compact meter docks cannot dictate an ordinary panel's remembered width.
@@ -243,7 +243,7 @@ export function canonicalizeWorkspacePanelGroups<Panel extends WorkspacePanelPre
 
 function mutableGroups<Panel extends WorkspacePanelPreference>(
 	panels: Readonly<Record<string, Panel>>,
-): MutablePanelGroup[] {
+) {
 	const docks = new Map<unknown, IndexedPanel<Panel>[] >();
 	Object.entries(panels).forEach(([id, panel], index) => {
 		const entries = docks.get(panel.dock) ?? [];
@@ -269,7 +269,7 @@ function nextVisibleMember<Panel extends WorkspacePanelPreference>(
 	panels: Readonly<Record<string, Panel>>,
 	memberIds: readonly string[],
 	removedIndex: number,
-): string | null {
+) {
 	for (let offset = 0; offset < memberIds.length; offset += 1) {
 		const id = memberIds[(removedIndex + offset) % memberIds.length];
 		if (id && panels[id]?.visible) return id;
@@ -281,7 +281,7 @@ function detachPanel<Panel extends WorkspacePanelPreference>(
 	panels: Readonly<Record<string, Panel>>,
 	groups: MutablePanelGroup[],
 	panelId: string,
-): void {
+) {
 	const groupIndex = groups.findIndex((group) => group.memberIds.includes(panelId));
 	const group = groups[groupIndex];
 	if (!group) return;
@@ -311,7 +311,7 @@ function writeGroups<Panel extends WorkspacePanelPreference>(
 	panels: Readonly<Record<string, Panel>>,
 	groups: readonly MutablePanelGroup[],
 	changedDocks: ReadonlySet<unknown>,
-): Record<string, Panel> {
+) {
 	const next = { ...panels };
 	const docks = new Map<unknown, MutablePanelGroup[]>();
 	for (const group of groups) {
@@ -343,7 +343,7 @@ function writeGroups<Panel extends WorkspacePanelPreference>(
 function requirePanel<Panel extends WorkspacePanelPreference>(
 	panels: Readonly<Record<string, Panel>>,
 	panelId: string,
-): Panel {
+) {
 	const panel = panels[panelId];
 	if (!panel) throw new ReferenceError(`Panel ${panelId} does not exist.`);
 	return panel;

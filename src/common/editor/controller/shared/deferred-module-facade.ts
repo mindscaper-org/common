@@ -75,7 +75,7 @@ export function createDeferredModuleFacade<
 	options: DeferredModuleFacadeOptions<Eager, Covered> = {},
 ): Readonly<DeferredModuleFacade<Service, Names[number]> & Eager> {
 	let pending: Promise<Service> | null = null;
-	const loadService = (): Promise<Service> => {
+	const loadService = () => {
 		// The wrapper starts the load in this turn, so a facade that reports on its
 		// own loading sees the request the moment a method is called.
 		pending ??= (async () => load())().catch((error: unknown) => {

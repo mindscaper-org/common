@@ -47,7 +47,7 @@ export function resolveApplicationMenuAccessKeys(
 	}));
 }
 
-function firstUnusedAccessKey(values: readonly string[], used: ReadonlySet<string>): string | null {
+function firstUnusedAccessKey(values: readonly string[], used: ReadonlySet<string>) {
 	for (const value of values) {
 		const normalized = value.normalize('NFKD').replace(/\p{Mark}/gu, '');
 		for (const character of normalized) {
@@ -58,7 +58,7 @@ function firstUnusedAccessKey(values: readonly string[], used: ReadonlySet<strin
 	return null;
 }
 
-function normalizeAccessKey(value: string): string | null {
+function normalizeAccessKey(value: string) {
 	const normalized = value.normalize('NFKD').replace(/\p{Mark}/gu, '').toLowerCase();
 	const [character] = normalized;
 	return character && /[\p{Letter}\p{Number}]/u.test(character) ? character : null;
@@ -75,7 +75,7 @@ export function createApplicationMenuAccessKeyController(
 		altPress = 'idle';
 	};
 
-	const onKeyDown = (event: ApplicationMenuAccessKeyEvent): void => {
+	const onKeyDown = (event: ApplicationMenuAccessKeyEvent) => {
 		if (event.key === 'Alt') {
 			if (altPress === 'cancelled') return;
 			const plainAlt = hasNoAccessKeyModifiers(event);

@@ -395,7 +395,7 @@ function exactRecord(
 	value: unknown,
 	fields: readonly string[],
 	label: string,
-): Readonly<Record<string, unknown>> {
+) {
 	const record = plainRecord(value, label);
 	const keys = Reflect.ownKeys(record);
 	if (keys.length !== fields.length
@@ -405,7 +405,7 @@ function exactRecord(
 	return record;
 }
 
-function plainRecord(value: unknown, label: string): Readonly<Record<string, unknown>> {
+function plainRecord(value: unknown, label: string) {
 	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError(`The ${label} must be a plain record.`);

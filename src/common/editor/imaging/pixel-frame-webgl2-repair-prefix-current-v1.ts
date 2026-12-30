@@ -51,7 +51,7 @@ export async function executePixelFrameWebGl2RepairPrefixCurrentV1(gl: WebGL2Ren
 function sample(gl: WebGL2RenderingContext, program: WebGLProgram, name: string, unit: number, texture: MaskTextureCurrentV1) {
 	gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, texture.texture); gl.uniform1i(gl.getUniformLocation(program, name), unit);
 }
-function controls(gl: WebGL2RenderingContext, program: WebGLProgram, spot: ImageDevelopRepairSpotPlanV1, width: number, height: number): void {
+function controls(gl: WebGL2RenderingContext, program: WebGLProgram, spot: ImageDevelopRepairSpotPlanV1, width: number, height: number) {
 	gl.uniform2i(gl.getUniformLocation(program, 'uExtent'), width, height); gl.uniform2f(gl.getUniformLocation(program, 'uTarget'), spot.target.x, spot.target.y);
 	gl.uniform2f(gl.getUniformLocation(program, 'uDelta'), spot.sourceDelta.x, spot.sourceDelta.y); gl.uniform1f(gl.getUniformLocation(program, 'uRadius'), spot.radius);
 	gl.uniform1f(gl.getUniformLocation(program, 'uFeather'), spot.spot.feather); gl.uniform1f(gl.getUniformLocation(program, 'uOpacity'), spot.spot.opacity);
@@ -74,7 +74,7 @@ async function heal(gl: WebGL2RenderingContext, original: MaskTextureCurrentV1, 
 			native.draw(program.boundary, bank, () => { sample(gl, program.boundary, 'uOriginal', 0, original); sample(gl, program.boundary, 'uDonor', 1, donor);
 				sample(gl, program.boundary, 'uMember', 2, member); extent(program.boundary); gl.uniform1i(gl.getUniformLocation(program.boundary, 'uBoundaryMode'), mode); }); draws.boundary++;
 		}
-		const reduce = async (banks: readonly [MaskTextureCurrentV1, MaskTextureCurrentV1]): Promise<MaskTextureCurrentV1> => {
+		const reduce = async (banks: readonly [MaskTextureCurrentV1, MaskTextureCurrentV1]) => {
 			let current = banks[0], width = halo.width, height = halo.height;
 			while (width > 1 || height > 1) {
 				check(); const next = current === banks[0] ? banks[1] : banks[0], w = Math.ceil(width / 2), h = Math.ceil(height / 2);

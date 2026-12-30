@@ -246,7 +246,7 @@ function resolveAudioSource(
 	project: PasteMonoProject,
 	additions: ReadonlyMap<string, CommandObject>,
 	sourceId: string,
-): ControllerSource {
+) {
 	const added = additions.get(sourceId);
 	const inventory = added
 		? [added as ControllerSourceInventory]

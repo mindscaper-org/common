@@ -66,7 +66,7 @@ export function inspectAudacityRecovery(database: unknown): AudacityRecoveryInsp
 				summary.missingBlocks = absent.size;
 				if (active) validateAup4References(database, root, { includeNestedWaveClips: true, allowMissingSampleBlocks: false });
 
-				function visit(clip: Node, track: Node, rate: number, parentOffset: number, root: Node): void {
+				function visit(clip: Node, track: Node, rate: number, parentOffset: number, root: Node) {
 					const offset = parentOffset + Number(attr(clip, 'offset', 0));
 					let stretch = Number(attr(clip, 'clipStretchRatio', 1));
 					const rawTempo = Number(attr(clip, 'rawAudioTempo', 0));

@@ -192,7 +192,7 @@ function effectHost(host: DataRecord, key: string, sampleRate: number): Referenc
 	return Object.freeze({ key, rackLatencyFrames: latency, effectPrefixFrames: prefixes });
 }
 
-function independentEffectLatency(effect: DataRecord, sampleRate: number): number {
+function independentEffectLatency(effect: DataRecord, sampleRate: number) {
 	const type = String(optionalData(effect, 'type') ?? optionalData(effect, 'kind') ?? '').toLowerCase();
 	if (type !== 'limiter') {
 		if (type.startsWith('audacity-')) {
@@ -362,7 +362,7 @@ function createAutomationReference(
 	solution: ReferenceSolution,
 ): (address: unknown) => number {
 	const edges = new Map(model.edges.map((edge) => [edge.id, edge]));
-	return (value: unknown): number => {
+	return (value: unknown) => {
 		const address = record(value, 'V21 PDC reference automation address');
 		const kind = data(address, 'kind');
 		if (kind === 'edge') {
@@ -412,7 +412,7 @@ function array(value: unknown, name: string): readonly unknown[] {
 	return value;
 }
 
-function record(value: unknown, name: string): DataRecord {
+function record(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 	const prototype = Object.getPrototypeOf(value);
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${name} must be a plain object.`);

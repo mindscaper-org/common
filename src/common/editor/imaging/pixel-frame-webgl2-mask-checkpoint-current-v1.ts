@@ -35,7 +35,7 @@ const SIZE = Object.getOwnPropertyDescriptor(ArrayBuffer.prototype, 'byteLength'
 const RESIZABLE = Object.getOwnPropertyDescriptor(ArrayBuffer.prototype, 'resizable')!.get!;
 const FILL = Uint8Array.prototype.fill, SET = Uint8Array.prototype.set;
 
-function state(value: unknown): State {
+function state(value: unknown) {
 	const owned = isObjectValue(value) ? STATES.get(value) : undefined;
 	if (!owned) throw new TypeError('Mask receipts require their live private owner.');
 	return owned;
@@ -47,7 +47,7 @@ function check(s: State) {
 	if (s.failures.length > 1) throw new AggregateError(s.failures, 'Mask checkpoint work failed.', { cause: s.failures[0] });
 	if (Reflect.apply(SIZE, s.scratch.buffer, []) !== STRIPE_BYTES) throw new TypeError('Mask receipt stripe detached.');
 }
-function checkpoint(s: State, value: unknown, index: number): Readonly<Checkpoint> {
+function checkpoint(s: State, value: unknown, index: number) {
 	const expected = s.plan.executedCheckpoints[index];
 	if (!expected || value !== expected || expected.executionIndex !== index) throw new TypeError('Mask checkpoint identity/order is incomplete or changed.');
 	return expected;
@@ -74,7 +74,7 @@ function extent(value: unknown, width: number, height: number) {
 	}
 }
 
-function selected(s: State, value: unknown): Readonly<Checkpoint> {
+function selected(s: State, value: unknown) {
 	const index = s.plan.selectedExecutionIndex;
 	if (index === undefined) throw new RangeError('Mask pipeline has no selected overlay checkpoint.');
 	const c = checkpoint(s, value, index);
@@ -94,7 +94,7 @@ function same(a: Uint8Array, b: Uint8Array) {
 /** Claim before any await, latch even caught/ignored child failures, and join
  * children before retirement. Readback adapters must perform synchronous native
  * reads; their own integer scratch/format validation is separately charged. */
-function operation(value: unknown, work: (s: State) => Promise<void>): Promise<void> {
+function operation(value: unknown, work: (s: State) => Promise<void>) {
 	const s = state(value); let claimed = false;
 	const task = (async () => {
 		try {
@@ -109,7 +109,7 @@ function operation(value: unknown, work: (s: State) => Promise<void>): Promise<v
 	return task;
 }
 async function digest(s: State, c: Readonly<Checkpoint>, overlay: boolean,
-	read: PixelFrameWebGl2MaskStripeReaderCurrentV1): Promise<Uint8Array<ArrayBuffer>> {
+	read: PixelFrameWebGl2MaskStripeReaderCurrentV1) {
 	if (typeof read !== 'function') throw new TypeError('Mask receipt requires a synchronous canonical-byte stripe reader.');
 	const width = overlay ? s.plan.finalDescriptor.width : c.width;
 	const height = overlay ? s.plan.finalDescriptor.height : c.height;

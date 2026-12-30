@@ -185,7 +185,7 @@ function createView(value: unknown): DataRecord {
 	};
 }
 
-function uniqueStrings(value: unknown, name: string): string[] {
+function uniqueStrings(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	const result = value.map((item, index) => nonEmptyString(item, `${name}[${index}]`));
 	if (new Set(result).size !== result.length) throw new RangeError(`${name} cannot contain duplicate IDs.`);
@@ -217,7 +217,7 @@ function recordOrEmpty(value: unknown, name: string) {
 	return value == null ? {} : dataRecord(value, name);
 }
 
-function dataRecord(value: unknown, name: string): DataRecord {
+function dataRecord(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
@@ -230,7 +230,7 @@ function isoTimestamp(value: unknown = new Date()) {
 	return date.toISOString();
 }
 
-function clone<Value>(value: Value): Value {
+function clone<Value>(value: Value) {
 	if (value === undefined || value === null) return value;
 	if (typeof structuredClone === 'function') return structuredClone(value);
 	return JSON.parse(JSON.stringify(value)) as Value;

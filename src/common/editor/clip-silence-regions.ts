@@ -113,7 +113,7 @@ function scanBounds(
 	sourceDurationFrames: number,
 	timelineFramesPerSourceFrame: number,
 	bounds: ClipSilenceScanBounds | null,
-): Readonly<{ start: number; end: number }> | null {
+) {
 	if (!bounds) return Object.freeze({ start: 0, end: sourceDurationFrames });
 	const clipEndFrame = clip.timelineStartFrame + clip.durationFrames;
 	const startFrame = Math.max(bounds.startFrame, clip.timelineStartFrame);

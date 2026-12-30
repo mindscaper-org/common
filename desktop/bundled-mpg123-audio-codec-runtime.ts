@@ -171,7 +171,7 @@ function createRuntime(
 	});
 }
 
-async function loadReviewedWasm(source: Uint8Array): Promise<Mpg123Exports> {
+async function loadReviewedWasm(source: Uint8Array) {
 	const exports = normalizeExports(await instantiateDirectBundledAudioCodecWasm(
 		source, ALLOWED_IMPORTS, (key) => new Mpg123RuntimeError(
 			`The reviewed mpg123 payload imports forbidden authority ${key}.`,
@@ -187,7 +187,7 @@ async function loadReviewedWasm(source: Uint8Array): Promise<Mpg123Exports> {
 	return exports;
 }
 
-function normalizeExports(exports: WebAssembly.Exports): Mpg123Exports {
+function normalizeExports(exports: WebAssembly.Exports) {
 	const memory = exports.memory;
 	if (!(memory instanceof WebAssembly.Memory)) throw new Mpg123RuntimeError('mpg123 memory is unavailable.');
 	const result: Record<string, WebAssembly.Memory | ((...arguments_: number[]) => number | void)> = { memory };

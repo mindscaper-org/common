@@ -99,7 +99,7 @@ function reportLosses(
 	annotations: readonly RuntimeTimelineAnnotationProjection[],
 	flattened: readonly RuntimeTimelineAnnotationProjection[],
 	report: DataRecord,
-): void {
+) {
 	const musicalAnchorCount = annotations.filter(({ anchor }) => anchor === 'musical').length;
 	const batchIdentityCount = flattened.filter(({ batchId }) => batchId !== null).length;
 	const colorCount = annotations.filter(({ color }) => color !== 'auto').length;
@@ -164,7 +164,7 @@ function addItem(report: DataRecord, item: DataRecord) {
 	addAup4CompatibilityItem(report, item);
 }
 
-function recordArray(value: unknown, name: string): DataRecord[] {
+function recordArray(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((candidate, index) => {
 		if (!isNonArrayObject(candidate)) {

@@ -33,7 +33,7 @@ export async function createMotionDesktopDeliverySink(delivery: MotionDesktopDel
 		cleanupFailure ??= new MotionDeliveryCleanupFailure(errors, message, async () => { await cancel(); cleanup(); });
 		return cleanupFailure;
 	};
-	const fail = async (primary: unknown): Promise<never> => {
+	const fail = async (primary: unknown) => {
 		try { await cancel(); } catch (failure) { throw retainCleanup([primary, failure], 'Motionscaper native delivery failed and cancellation failed.'); }
 		cleanup(); throw primary;
 	};

@@ -28,7 +28,7 @@ export function createPlaybackPreviewEngines<Args extends readonly unknown[], En
 	const playRequests = new Map<Engine, number>();
 	const desiredOutputs = new Map<Engine, string>();
 	const playRanges = new Map<Engine, NormalizedPlayRange | null>();
-	const routeOutput = (engine: Engine, deviceId: string): Promise<void> => {
+	const routeOutput = (engine: Engine, deviceId: string) => {
 		desiredOutputs.set(engine, deviceId);
 		controllers.get(engine)?.abort();
 		const controller = new AbortController(); controllers.set(engine, controller);
@@ -53,7 +53,7 @@ export function createPlaybackPreviewEngines<Args extends readonly unknown[], En
 		void work.catch(() => undefined);
 		return work;
 	};
-	const create = (...args: Args): Engine => {
+	const create = (...args: Args) => {
 		const native = nativeOutput && createNativePreviewOutput(lease => nativeOutput.createEngine(lease, ...args),
 			nativeOutput.getAudioContext, () => { void routeOutput(engine, getOutputDevice()); });
 		const engine = native?.engine ?? createEngine(...args);

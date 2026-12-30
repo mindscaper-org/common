@@ -36,7 +36,7 @@ export function createAudiocomUploadQueue(
 		entry.item = Object.freeze({ ...entry.item, status: 'cancelled', errorMessage: undefined, uploadFailure: undefined });
 		changed();
 	};
-	async function pump(): Promise<void> {
+	async function pump() {
 		if (running || disposed) return;
 		running = true;
 		try {

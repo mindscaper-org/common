@@ -81,7 +81,7 @@ export async function openBrowserSndfileImport(file: Blob, mimeType: string, sig
 		},
 	} satisfies SndfilePcmImport);
 
-	function close(cause?: unknown): void {
+	function close(cause?: unknown) {
 		if (requests.disposed) return;
 		requests.dispose(cause instanceof Error ? cause : undefined);
 		signal.removeEventListener('abort', onAbort);

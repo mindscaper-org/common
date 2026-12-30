@@ -215,7 +215,7 @@ function recordArray(value: unknown, name: string): readonly Record<string, unkn
 	));
 }
 
-function dataRecord(value: unknown, name: string): Record<string, unknown> {
+function dataRecord(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}

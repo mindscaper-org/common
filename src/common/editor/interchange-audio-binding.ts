@@ -94,7 +94,7 @@ interface NativeSourceWindow {
 	readonly trimEndFrames: number;
 }
 
-function exactSourceFrames(frame: number, oldRate: number, newRate: number): number | null {
+function exactSourceFrames(frame: number, oldRate: number, newRate: number) {
 	const scaled = BigInt(frame) * BigInt(newRate);
 	const previous = BigInt(oldRate);
 	const result = Number(scaled / previous);

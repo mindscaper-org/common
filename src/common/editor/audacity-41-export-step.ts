@@ -54,7 +54,7 @@ function records(value: unknown) {
 	return Array.isArray(value) ? value.filter(entry => entry && typeof entry === 'object') as readonly Readonly<Record<string, unknown>>[] : [];
 }
 
-function readOptions(value: unknown): Readonly<Record<string, unknown>> {
+function readOptions(value: unknown) {
 	if (!isNonArrayObject(value)) throw new TypeError('Audacity audio export needs a settings object.');
 	return value as Readonly<Record<string, unknown>>;
 }
@@ -65,7 +65,7 @@ function exportChannels(channels: unknown, stereo: boolean): 'mono' | 'stereo' {
 	throw new RangeError('Unsupported Audacity audio export channel layout.');
 }
 
-function exportRate(value: unknown, mp3: boolean, projectRate?: number): number | undefined {
+function exportRate(value: unknown, mp3: boolean, projectRate?: number) {
 	const rates = mp3 ? MP3_SAMPLE_RATES : SAMPLE_RATES;
 	if (value === 'project') return mp3 && projectRate !== undefined
 		? rates.reduce((nearest, rate) => Math.abs(rate - projectRate) < Math.abs(nearest - projectRate) ? rate : nearest) : undefined;

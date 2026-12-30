@@ -102,7 +102,7 @@ export async function encodeDirectOfflineCompressed(
 	});
 }
 
-function exactOfflineCompressedPlan(value: DirectCompressedPlan): OfflineCompressedPlan {
+function exactOfflineCompressedPlan(value: DirectCompressedPlan) {
 	const contract = captureDirectCompressedContract(value);
 	if (!contract || contract.renderStrategy !== 'offline'
 		|| !value.encoding || typeof value.encoding !== 'object'

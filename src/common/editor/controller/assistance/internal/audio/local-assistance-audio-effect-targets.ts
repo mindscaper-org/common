@@ -78,7 +78,7 @@ export function localAssistanceAudioEffectTargets(
 	return Object.freeze(targets);
 }
 
-function record(value: unknown): DataRecord {
+function record(value: unknown) {
 	if (!isNonArrayObject(value)) throw new TypeError('Audio selection requires project records.');
 	return value as DataRecord;
 }

@@ -133,7 +133,7 @@ function hasExactWavLayout(
 	plan: DirectBwfPlan,
 	bitDepth: 16 | 20 | 24,
 	bext: BextMetadata,
-): boolean {
+) {
 	try {
 		const layout = inspectWavLayout({
 			container: 'auto',

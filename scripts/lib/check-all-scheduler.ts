@@ -58,7 +58,7 @@ function validateTasks(tasks: readonly CheckTask[]) {
 	if (byId.size !== tasks.length) throw new Error('Duplicate check-all task id.');
 	const visited = new Set<string>();
 	const visiting = new Set<string>();
-	const visit = (id: string): void => {
+	const visit = (id: string) => {
 		if (visited.has(id)) return;
 		const task = byId.get(id);
 		if (!task) throw new Error(`Unknown check-all dependency: ${id}.`);

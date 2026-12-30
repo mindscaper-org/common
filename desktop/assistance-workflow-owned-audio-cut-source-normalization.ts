@@ -44,7 +44,7 @@ export function normalizeAssistanceWorkflowOwnedAudioCutInputV1(
 	}
 }
 
-function normalizeTranscript(value: unknown, request: AssistanceWorkflowV1): AssistanceTranscript {
+function normalizeTranscript(value: unknown, request: AssistanceWorkflowV1) {
 	try {
 		const transcript = reviewOwnedAssistanceTranscriptV1(value);
 		assertTranscriptAuthority(transcript, request);
@@ -138,7 +138,7 @@ function assertTranscriptAuthority(transcript: AssistanceTranscript, request: As
 	}
 }
 
-function soleAudioRange(request: AssistanceWorkflowV1): AssistanceWorkflowSourceRangeV1 {
+function soleAudioRange(request: AssistanceWorkflowV1) {
 	const ranges = request.fence.sourceRanges.filter(({ mediaKind }) => mediaKind === 'audio');
 	if (ranges.length !== 1 || ranges[0]!.sourceSampleRate === null) {
 		throw new AssistanceWorkflowOwnedStageUnavailableError(
@@ -153,7 +153,7 @@ function matchingAudioRange(
 	sampleRateValue: unknown,
 	startValue: unknown,
 	endValue?: unknown,
-): AssistanceWorkflowSourceRangeV1 {
+) {
 	const ranges = request.fence.sourceRanges.filter(({ mediaKind, sourceSampleRate, sourceStartFrame,
 		sourceEndFrame }) => mediaKind === 'audio' && sourceSampleRate === sampleRateValue
 		&& sourceStartFrame === startValue && (endValue === undefined || sourceEndFrame === endValue));
@@ -190,7 +190,7 @@ function assertAlignmentExtent(
 	}
 }
 
-function offsetTranscript(transcript: AssistanceTranscript, offset: number): AssistanceTranscript {
+function offsetTranscript(transcript: AssistanceTranscript, offset: number) {
 	if (offset === 0) return transcript;
 	return createAssistanceTranscript({ ...transcript, segments: transcript.segments.map((segment) => ({
 		...segment, startFrame: addFrames(segment.startFrame, offset),
@@ -254,7 +254,7 @@ function exactRecord(value: unknown, keys: readonly string[], label: string) {
 
 function openRecord(
 	value: unknown, keys: readonly string[], label: string, required: readonly string[],
-): Record<string, unknown> {
+) {
 	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`The ${label} must be a plain record.`);
 	}

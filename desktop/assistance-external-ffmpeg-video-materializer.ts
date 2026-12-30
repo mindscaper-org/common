@@ -205,12 +205,12 @@ function hasCapabilities(value: ExternalFfmpegRuntimeAdmission['capabilities']) 
 async function matchesIdentity(
 	pair: ExternalFfmpegExecutablePairAdmission,
 	digestExecutable: (path: string) => Promise<string>,
-): Promise<boolean> {
+) {
 	try { return await externalFfmpegExecutablePairMatches(pair, digestExecutable); }
 	catch { return false; }
 }
 
-function rasterGeometry(width: number, height: number): Readonly<{ width: number; height: number }> {
+function rasterGeometry(width: number, height: number) {
 	const scale = Math.min(1, MAXIMUM_RASTER_DIMENSION / Math.max(width, height));
 	return Object.freeze({ width: Math.max(1, Math.floor(width * scale)),
 		height: Math.max(1, Math.floor(height * scale)) });
@@ -307,7 +307,7 @@ function bytes(value: unknown): Uint8Array {
 	throw new DecodeError('process', 'External FFmpeg returned a malformed byte stream.');
 }
 
-async function sha256File(path: string): Promise<string> {
+async function sha256File(path: string) {
 	const handle = await open(path, 'r');
 	const hash = createHash('sha256');
 	try {

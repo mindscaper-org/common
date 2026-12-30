@@ -117,7 +117,7 @@ export class PhotoLibraryDevelopWorkflowV1 {
 	close(): Promise<void> { const joined = this.retire(); this.#closed = true; this.#listener = null; return joined; }
 
 	#editable(): boolean { return !this.#closed && !this.#retired && !this.#pending && this.#view.visible && this.#view.document !== null && this.#view.draft !== null; }
-	#current(context: PhotoDevelopExecutionContextV1): boolean { return !this.#closed && !this.#retired && context.isCurrent(); }
+	#current(context: PhotoDevelopExecutionContextV1) { return !this.#closed && !this.#retired && context.isCurrent(); }
 	#publish(update: Partial<PhotoDevelopWorkflowSnapshotV1>): void {
 		if (this.#closed) return; this.#view = Object.freeze({ ...this.#view, ...update });
 		try { this.#listener?.(this.#view); } catch { /* An observer cannot strand joined work or erase an ACK. */ }

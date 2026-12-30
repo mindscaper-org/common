@@ -34,7 +34,7 @@ export function nativeMediaEvaluatedCarrierCadenceV1(
 	});
 }
 
-function exactPositiveDecimal(value: number): Readonly<{ numerator: bigint; denominator: bigint }> {
+function exactPositiveDecimal(value: number) {
 	if (!Number.isFinite(value) || value <= 0) {
 		throw new RangeError('An evaluated RGBA carrier cadence must be positive and finite.');
 	}
@@ -51,7 +51,7 @@ function exactPositiveDecimal(value: number): Readonly<{ numerator: bigint; deno
 	return Object.freeze({ numerator: numerator / divisor, denominator: denominator / divisor });
 }
 
-function greatestCommonDivisor(left: bigint, right: bigint): bigint {
+function greatestCommonDivisor(left: bigint, right: bigint) {
 	let a = left;
 	let b = right;
 	while (b !== 0n) [a, b] = [b, a % b];

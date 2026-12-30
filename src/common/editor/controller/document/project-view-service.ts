@@ -58,7 +58,7 @@ export function createProjectViewService<
 ): Readonly<ProjectViewService<Project>> {
 	return Object.freeze({ publishProjectState, setTimelineView, setAllTracksView });
 
-	function publishProjectState(): void {
+	function publishProjectState() {
 		dependencies.lifetime.assertActive();
 		const project = dependencies.getProject();
 		if (!project) {

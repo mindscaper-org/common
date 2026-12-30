@@ -49,7 +49,7 @@ export function createSoundActivationTimestampCommands(input: TimestampCommandIn
 	return commands;
 }
 
-function formatWallClockTime(occurredAtMs: number): string {
+function formatWallClockTime(occurredAtMs: number) {
 	const date = new Date(occurredAtMs);
 	if (Number.isNaN(date.getTime())) throw new RangeError('The sound activation wall-clock time is invalid.');
 	const twoDigits = (value: number) => String(value).padStart(2, '0');

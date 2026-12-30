@@ -102,7 +102,7 @@ export function parseRiffMarkers(cuePayload: Uint8Array | null, adtlPayloads: re
 	return Object.freeze([...markers.values()].sort((left, right) => left.sampleOffset - right.sampleOffset || left.id - right.id));
 }
 
-function parseAdtl(payload: Uint8Array, markers: Map<number, RiffMarker>, codePage: number, littleEndian: boolean, onTextWarning?: MarkerTextWarningHandler): void {
+function parseAdtl(payload: Uint8Array, markers: Map<number, RiffMarker>, codePage: number, littleEndian: boolean, onTextWarning?: MarkerTextWarningHandler) {
 	let offset = 0;
 	while (offset < payload.byteLength) {
 		if (payload.byteLength - offset < 8) throw new Error('The WAV adtl list ends inside a subchunk header.');
@@ -136,7 +136,7 @@ function parseAdtl(payload: Uint8Array, markers: Map<number, RiffMarker>, codePa
 }
 
 /** Optional marker text cannot invalidate independently parsed cue/region geometry. */
-function markerText(payload: Uint8Array, codePage: number, cueId: number, field: 'label' | 'note', onWarning?: MarkerTextWarningHandler): string | undefined {
+function markerText(payload: Uint8Array, codePage: number, cueId: number, field: 'label' | 'note', onWarning?: MarkerTextWarningHandler) {
 	if (payload.length === 0) return '';
 	try { return decodeRiffMetadataText(payload, codePage); }
 	catch (error) {

@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react';
 
 export function useTrackAutomationEditFeedback() {
 	const [feedback, setFeedback] = useState('');
-	const attempt = useCallback(<Result,>(operation: () => Result): Result | undefined => {
+	const attempt = useCallback(<Result,>(operation: () => Result) => {
 		try {
 			const result = operation();
 			setFeedback('');

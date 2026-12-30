@@ -81,7 +81,7 @@ function assertCompatibleAuthorities(
 	}
 }
 
-function assertLinkMembership(project: Record<string, unknown>, occurrenceIds: readonly string[]): void {
+function assertLinkMembership(project: Record<string, unknown>, occurrenceIds: readonly string[]) {
 	const clips = records(project.clips);
 	const admitted = occurrenceIds.map((occurrenceId) => {
 		const matches = clips.filter(({ id }) => id === occurrenceId);
@@ -210,7 +210,7 @@ function records(value: unknown) {
 		isNonArrayObject(item)
 	)) : [];
 }
-function record(value: unknown, label: string): Record<string, unknown> {
+function record(value: unknown, label: string) {
 	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`The ${label} must be a record.`);
 	}

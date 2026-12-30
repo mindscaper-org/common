@@ -201,7 +201,7 @@ async function generateVideoDerivatives(
 	options: FramescaperCaptureDerivativeSchedulerOptions,
 	source: FramescaperCaptureDerivativeSource,
 	failures: unknown[],
-): Promise<void> {
+) {
 	let extractor: FramescaperCaptureVideoFrameExtractor | null = null;
 	try {
 		const media = await options.store.loadMediaAsset(sourceStorageKey(source));
@@ -289,7 +289,7 @@ async function generateThumbnail(
 function boundedThumbnailTimes(
 	options: FramescaperCaptureDerivativeSchedulerOptions,
 	extractor: FramescaperCaptureVideoFrameExtractor,
-): readonly number[] {
+) {
 	const durationSeconds = nonNegativeFinite(
 		extractor.metadata.durationSeconds,
 		'Video duration',
@@ -333,7 +333,7 @@ function normalizeFrame(value: FramescaperCaptureVideoFrame): FramescaperCapture
 
 function normalizeExtractor(
 	value: FramescaperCaptureVideoFrameExtractor,
-): FramescaperCaptureVideoFrameExtractor {
+) {
 	if (!value || typeof value !== 'object' || typeof value.capture !== 'function'
 		|| typeof value.dispose !== 'function' || !value.metadata
 		|| typeof value.metadata !== 'object') {
@@ -342,7 +342,7 @@ function normalizeExtractor(
 	return value;
 }
 
-function committedCaptureSources(request: FramescaperCaptureDerivativeRequest): readonly FramescaperCaptureDerivativeSource[] {
+function committedCaptureSources(request: FramescaperCaptureDerivativeRequest) {
 	if (!request || typeof request !== 'object') {
 		throw new TypeError('A capture derivative request is required.');
 	}
@@ -394,7 +394,7 @@ function ownedProjectSource(
 	project: FramescaperCaptureDerivativeProject,
 	committed: FramescaperCaptureDerivativeSource,
 	failures: unknown[],
-): FramescaperCaptureDerivativeSource | null {
+) {
 	const sourceId = committed.id;
 	const matches = project.sources.filter((source): source is Record<string, unknown> => isRecord(source) && source.id === sourceId);
 	if (matches.length !== 1) {

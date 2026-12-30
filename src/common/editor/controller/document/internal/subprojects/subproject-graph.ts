@@ -89,7 +89,7 @@ interface InspectedBranch {
 async function inspectSubprojectGraph(
 	projectId: string, libraryId: string, load: LoadProject, ancestors: readonly string[], signal: AbortSignal | undefined,
 	digestProject: DigestProject, fileId: string | undefined, desktopFiles: boolean, includePinned: boolean,
-): Promise<ResolvedSubprojectNode | null> {
+) {
 	const branches = new Map<string, InspectedBranch>();
 	let projects = 0, links = 0;
 	function cycle(): never { throw new RangeError('Subproject dependency cycle detected.'); }

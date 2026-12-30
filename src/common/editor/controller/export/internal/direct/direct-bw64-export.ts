@@ -207,7 +207,7 @@ function directAuthoredBw64Plan(
 	encoding: DirectBw64Encoding,
 	bitDepth: 16 | 20 | 24,
 	adm: NonNullable<ReturnType<typeof canonicalAuthoredAdmPlan>>,
-): boolean {
+) {
 	if (!isCanonicalBextV2(plan.bext)
 		|| !isCanonicalBextV2(encoding.bext)
 		|| !sameCanonicalBext(plan.bext, encoding.bext)) return false;
@@ -288,7 +288,7 @@ function hasExactWavLayout(
 	bext: BextMetadata | undefined,
 	preDataChunks: DirectRiffChunks,
 	trailingChunks: DirectRiffChunks,
-): boolean {
+) {
 	try {
 		const options: Parameters<typeof inspectWavLayout>[0] = {
 			container: 'bw64' as const,
@@ -398,7 +398,7 @@ function canonicalAuthoredAdmPlan(value: unknown): (DirectBw64AdmPlan & {
 	};
 }
 
-function isCanonicalPreserveMapping(value: unknown, channelCount: number): boolean {
+function isCanonicalPreserveMapping(value: unknown, channelCount: number) {
 	if (!isNonArrayObject(value)) return false;
 	const mapping = value as Readonly<Record<string, unknown>>;
 	if (!sameKeys(mapping, ['inputChannelCount', 'outputChannelCount', 'mode', 'channels'])

@@ -406,7 +406,7 @@ function snapshotOptions(value: unknown): NormalizedOptions {
 function mountOffscreenVideo(
 	video: OfflineHtmlVideoElement,
 	document: OfflineHtmlVideoDocument,
-): void {
+) {
 	video.style.position = 'fixed';
 	// WebKit culls decoded pixels outside the viewport despite frame callbacks.
 	// Keep the private decoder paintable while opacity hides its one-pixel surface.
@@ -451,7 +451,7 @@ function cleanupLifecycle(lifecycle: SourceLifecycle, url: OfflineObjectUrlPort)
 	return cleanupMedia(lifecycle.cleanup, url);
 }
 
-function cleanupMedia(cleanup: MediaCleanup, url: OfflineObjectUrlPort): Error | null {
+function cleanupMedia(cleanup: MediaCleanup, url: OfflineObjectUrlPort) {
 	const failures: Error[] = [];
 	if (!cleanup.paused) try { cleanup.video.pause(); cleanup.paused = true; } catch (error) { failures.push(errorValue(error)); }
 	if (!cleanup.sourceCleared) try {
@@ -483,7 +483,7 @@ function closedRecord(
 	return Object.freeze(snapshot);
 }
 
-function dataRecord(value: unknown, name: string): Readonly<Record<string, unknown>> {
+function dataRecord(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be a record.`);
 	const prototype = Object.getPrototypeOf(value);
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${name} must be a plain record.`);

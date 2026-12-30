@@ -106,7 +106,7 @@ export function createBundledDesktopAudioCodecRuntime(options: Readonly<{
 function runtimeList(
 	value: unknown,
 	target: DesktopCodecTarget,
-): readonly DesktopAudioCodecProviderRuntime[] {
+) {
 	if (!Array.isArray(value) || value.length < 1 || value.length > BUNDLED_AUDIO_CODEC_IDS.length) {
 		throw new TypeError('The bundled audio codec runtime list is invalid.');
 	}
@@ -136,7 +136,7 @@ function failed(
 	return Object.freeze({ status: 'failed', reason, detail });
 }
 
-function desktopTarget(value: unknown): DesktopCodecTarget {
+function desktopTarget(value: unknown) {
 	if (typeof value !== 'string' || !TARGETS.has(value)) {
 		throw new TypeError('The bundled audio codec desktop target is unsupported.');
 	}

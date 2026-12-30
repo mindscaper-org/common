@@ -5,7 +5,7 @@ import { dirname, join, resolve } from 'node:path';
 import type { PagesDeploymentCommand } from './pages-deployment-plan.ts';
 
 /** npm run supplies npm_execpath; direct Node invocations use the installed Node prefix. */
-async function npmEntry(environment: NodeJS.ProcessEnv): Promise<string> {
+async function npmEntry(environment: NodeJS.ProcessEnv) {
 	const candidates = environment.npm_execpath ? [environment.npm_execpath] : [
 		join(dirname(process.execPath), 'node_modules/npm/bin/npm-cli.js'),
 		resolve(dirname(process.execPath), '../lib/node_modules/npm/bin/npm-cli.js'),

@@ -44,7 +44,7 @@ function appendPreserveAlpha(
 	inputLabel: string,
 	outputLabel: string,
 	expression: string,
-): void {
+) {
 	const color = `${outputLabel}_color`;
 	const alphaSource = `${outputLabel}_alpha_source`;
 	const alpha = `${outputLabel}_alpha`;
@@ -91,7 +91,7 @@ function appendMultiplyAlphaMatte(context: VideoEffectGraphContext): void {
 	filters.push(`[${outputLabel}_rgb][${combinedAlpha}]alphamerge,format=pix_fmts=rgba[${outputLabel}]`);
 }
 
-function appendBloom(context: VideoEffectGraphContext): void {
+function appendBloom(context: VideoEffectGraphContext) {
 	const { filters, inputLabel, outputLabel, operation } = context;
 	const original = `${outputLabel}_original`;
 	const alphaSource = `${outputLabel}_alpha_source`;
@@ -117,7 +117,7 @@ function appendBloom(context: VideoEffectGraphContext): void {
 	filters.push(`[${blurred}][${alpha}]alphamerge,format=pix_fmts=rgba[${outputLabel}]`);
 }
 
-function appendAlphaUnderlay(context: VideoEffectGraphContext): void {
+function appendAlphaUnderlay(context: VideoEffectGraphContext) {
 	const { filters, inputLabel, outputLabel, operation } = context;
 	const original = `${outputLabel}_original`;
 	const maskSource = `${outputLabel}_mask_source`;

@@ -128,7 +128,7 @@ export function trimMediaConcatListText(paths: readonly string[]): string {
 	}).join('\n')}\n`;
 }
 
-function rational(value: TrimMediaRational | undefined): TrimMediaRational {
+function rational(value: TrimMediaRational | undefined) {
 	if (!value || !Number.isSafeInteger(value.num) || !Number.isSafeInteger(value.den)
 		|| value.num <= 0 || value.den <= 0) {
 		throw new TypeError('A trim cut requires an exact rational frame rate.');

@@ -132,7 +132,7 @@ export function resolveDeliveredProject(
 
 async function deliver<T extends {
 	text: string; fileName: string; mimeType: string; report: DeliveryReport;
-}>(runtime: InterchangeRuntime, result: T, omissions: readonly InterchangeVisualOmission[], project: Readonly<Record<string, unknown>>, original: Readonly<Record<string, unknown>>): Promise<T> {
+}>(runtime: InterchangeRuntime, result: T, omissions: readonly InterchangeVisualOmission[], project: Readonly<Record<string, unknown>>, original: Readonly<Record<string, unknown>>) {
 	const report = reportInterchangeMidiConversion(reportInterchangeMulticameraConversion(reportInterchangePictureOmissions(
 		reportInterchangeAudioOmissions(reportInterchangeVisualOmissions(result.report, omissions), project), project), original, project, runtime.sequenceId,
 	), project);

@@ -117,7 +117,7 @@ export function createTakeCompService(
 		return dependencies.commit({ type: 'take-comp/group-remove', groupId: group.id });
 	}
 
-	function auditionTake(groupId: string, takeId: string): TakeAuditionPlan {
+	function auditionTake(groupId: string, takeId: string) {
 		const group = readableGroup(groupId);
 		return planTakeAudition(projectTakeCompDocumentGroupToCore(group), takeId);
 	}
@@ -209,7 +209,7 @@ export function createTakeCompService(
 		});
 	}
 
-	function readableGroup(groupId: string): TakeCompDocumentGroup {
+	function readableGroup(groupId: string) {
 		dependencies.lifetime.assertActive();
 		return requireGroup(readDocument().groups, groupId);
 	}
@@ -232,7 +232,7 @@ export function createTakeCompService(
 	}
 }
 
-function requireGroup(groups: readonly TakeCompDocumentGroup[], groupIdValue: string): TakeCompDocumentGroup {
+function requireGroup(groups: readonly TakeCompDocumentGroup[], groupIdValue: string) {
 	const groupId = normalizeTakeCompGroupId(groupIdValue);
 	const index = groupIndex(groups, groupId);
 	return groups[index];

@@ -333,7 +333,7 @@ async function openVerified(
 	identity: AssistanceRuntimeFamilyFileIdentityV1,
 	expectedBytes: number | null,
 	label: string,
-): Promise<FileHandle> {
+) {
 	if (await realpath(path) !== path) throw new TypeError(`The ${label} path changed.`);
 	const noFollow = process.platform === 'win32' ? 0 : constants.O_NOFOLLOW;
 	const handle = await open(path, flags | noFollow);

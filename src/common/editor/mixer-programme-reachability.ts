@@ -3,7 +3,7 @@
 import type { MixerSignalTopologyV21 } from './mixer-signal-topology-v21.ts';
 
 /** One directed traversal from all seeds, with no per-query graph searches. */
-function closure(seeds: Iterable<string>, successors: (key: string) => readonly string[]): Set<string> {
+function closure(seeds: Iterable<string>, successors: (key: string) => readonly string[]) {
 	const seen = new Set(seeds), pending = [...seen];
 	for (let cursor = 0; cursor < pending.length; cursor++) {
 		for (const next of successors(pending[cursor]!)) if (!seen.has(next)) {
@@ -14,7 +14,7 @@ function closure(seeds: Iterable<string>, successors: (key: string) => readonly 
 	return seen;
 }
 
-function predecessors(topology: MixerSignalTopologyV21, seeds: Iterable<string>, allowed: (from: string, to: string) => boolean): Map<string, string[]> {
+function predecessors(topology: MixerSignalTopologyV21, seeds: Iterable<string>, allowed: (from: string, to: string) => boolean) {
 	const reverse = new Map<string, string[]>();
 	const seen = new Set(seeds), pending = [...seen];
 	for (let cursor = 0; cursor < pending.length; cursor++) {

@@ -144,7 +144,7 @@ function SearchResult({ result, copy, previewing, onPreview, onStopPreview, onOp
 	</li>;
 }
 
-function creativeCommonsLicenseUrl(license: string): string | undefined {
+function creativeCommonsLicenseUrl(license: string) {
 	if (license === 'cc-0') return 'https://creativecommons.org/publicdomain/zero/1.0/';
 	if (/^cc-by(?:-nc)?(?:-sa|-nd)?$/u.test(license)) return `https://creativecommons.org/licenses/${license.slice(3)}/4.0/`;
 	return undefined;

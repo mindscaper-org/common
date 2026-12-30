@@ -72,7 +72,7 @@ function classify(matches: readonly MotionTrackingMatch[], matrix: MotionTrackin
 	});
 	return { indices, error };
 }
-function fit(matches: readonly MotionTrackingMatch[]): MotionTrackingHomography {
+function fit(matches: readonly MotionTrackingMatch[]) {
 	const source = coordinates(matches.map(match => match.source)); const target = coordinates(matches.map(match => match.target));
 	const normal = Array.from({ length: 8 }, () => Array<number>(9).fill(0));
 	const row = (coefficients: readonly number[], value: number, weight: number) => {

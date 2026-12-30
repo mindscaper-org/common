@@ -118,7 +118,7 @@ export function reviewedEffectResponseTransferables(
 	return Object.freeze(response.channels.map((channel) => channel.buffer as ArrayBuffer));
 }
 
-function closedRecord(value: unknown, keys: ReadonlySet<string>, name: string): Record<string, unknown> {
+function closedRecord(value: unknown, keys: ReadonlySet<string>, name: string) {
 	if (!isNonArrayObject(value)) {
 		throw reviewedEffectError('WORKER_PROTOCOL', `${name} must be an object.`);
 	}

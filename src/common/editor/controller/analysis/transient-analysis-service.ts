@@ -188,7 +188,7 @@ export function createTransientAnalysisService(
 		authority: Readonly<ClipAnalysisAuthority>,
 		source: TransientAnalysisControllerSource,
 		signal: AbortSignal,
-	): Promise<string> {
+	) {
 		if (!dependencies.resolveSourceSha256) {
 			throw new Error(`Audio source ${source.id} requires a verified source SHA-256 digest.`);
 		}
@@ -214,7 +214,7 @@ export function createTransientAnalysisService(
 }
 
 /** Cache storage is disposable. Callers still validate results and recheck clip ownership. */
-async function tryTransientCache<Result>(operation: () => Promise<Result>): Promise<Result | undefined> {
+async function tryTransientCache<Result>(operation: () => Promise<Result>) {
 	try { return await operation(); }
 	catch { return undefined; }
 }

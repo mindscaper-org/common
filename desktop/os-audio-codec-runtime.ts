@@ -366,7 +366,7 @@ function decodedGeometry(value: unknown): Readonly<{
 	});
 }
 
-function runtimeTarget(value: unknown): OperatingSystemAudioCodecRuntimeTarget {
+function runtimeTarget(value: unknown) {
 	if (typeof value !== 'string' || !NATIVE_TARGETS.has(value) && !NON_NATIVE_TARGETS.has(value)) {
 		throw new TypeError('The OS audio codec runtime target is unsupported.');
 	}

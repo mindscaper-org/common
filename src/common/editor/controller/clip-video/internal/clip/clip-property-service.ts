@@ -139,8 +139,8 @@ export function createClipPropertyService(
 
 	async function handleClipAction(
 		action: ClipPropertyAction | string,
-		clipId: string | null = dependencies.getSelectedClipId(),
-	): Promise<unknown> {
+		clipId = dependencies.getSelectedClipId(),
+	) {
 		dependencies.lifetime.assertActive();
 		if (dependencies.editingBlocked()) return undefined;
 		const project = dependencies.getProject();

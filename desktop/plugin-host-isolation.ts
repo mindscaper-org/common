@@ -434,11 +434,11 @@ export class PluginHostIsolationRegistry {
 	}
 
 	/** Either ledger holding the digest withholds it, so they cannot disagree. */
-	#isQuarantined(digest: string): boolean {
+	#isQuarantined(digest: string) {
 		return this.#quarantined.has(digest) || this.#isDigestQuarantined(digest);
 	}
 
-	#ownerEntry(owner: object): OwnerEntry {
+	#ownerEntry(owner: object) {
 		const existing = this.#owners.get(owner);
 		if (existing) return existing;
 		const entry: OwnerEntry = { ownerId: this.#mintId(), generation: 1 };
@@ -468,7 +468,7 @@ export class PluginHostIsolationRegistry {
 		// authority that asked for it, and the next request attaches to it anyway.
 		this.#hosts.set(hostKey, entry);
 		this.#hostsById.set(hostId, entry);
-		const started = (async (): Promise<HostEntry> => {
+		const started = (async () => {
 			const launch = Object.freeze({ hostId, ownerId: owner.ownerId, binarySha256, format });
 			let process: PluginHostProcess;
 			try {
@@ -500,7 +500,7 @@ export class PluginHostIsolationRegistry {
 		return host.stopped ? 'host-start-failed' : null;
 	}
 
-	#attach(host: HostEntry, requestedId: string | null): PluginInstanceRecord {
+	#attach(host: HostEntry, requestedId: string | null) {
 		const instanceId = requestedId ?? this.#mintId();
 		const entry = this.#instances.get(instanceId) ?? {
 			instanceId, ownerId: host.ownerId, binarySha256: host.binarySha256, format: host.format,
@@ -514,7 +514,7 @@ export class PluginHostIsolationRegistry {
 		return instanceRecord(entry);
 	}
 
-	#stopHostsWhere(matches: (host: HostEntry) => boolean, instanceState: PluginInstanceState | null): string[] {
+	#stopHostsWhere(matches: (host: HostEntry) => boolean, instanceState: PluginInstanceState | null) {
 		const affected: string[] = [];
 		for (const host of [...this.#hosts.values()]) {
 			if (!matches(host)) continue;
@@ -523,7 +523,7 @@ export class PluginHostIsolationRegistry {
 		return affected;
 	}
 
-	#stopHost(host: HostEntry, instanceState: PluginInstanceState | null): string[] {
+	#stopHost(host: HostEntry, instanceState: PluginInstanceState | null) {
 		const instanceIds = [...host.instanceIds];
 		if (host.stopped) return instanceIds;
 		host.stopped = true;
@@ -547,7 +547,7 @@ export class PluginHostIsolationRegistry {
 		return instanceIds;
 	}
 
-	#closeWindows(host: HostEntry, matches: (open: PluginVendorUiWindow) => boolean): void {
+	#closeWindows(host: HostEntry, matches: (open: PluginVendorUiWindow) => boolean) {
 		const process = host.process;
 		for (const open of [...this.#vendorWindows.values()]) {
 			if (open.hostId !== host.hostId || !matches(open)) continue;
@@ -556,13 +556,13 @@ export class PluginHostIsolationRegistry {
 		}
 	}
 
-	#windowFor(instanceId: string): PluginVendorUiWindow | null {
+	#windowFor(instanceId: string) {
 		for (const open of this.#vendorWindows.values()) if (open.instanceId === instanceId) return open;
 		return null;
 	}
 
 	/** The durable store's window, applied here so the two never disagree. */
-	#recentFaults(digest: string): number[] {
+	#recentFaults(digest: string) {
 		const cutoff = this.#now() - PLUGIN_HOST_FAULT_WINDOW_MS;
 		return (this.#faults.get(digest) ?? []).filter((timestamp) => timestamp > cutoff);
 	}

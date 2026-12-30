@@ -92,7 +92,7 @@ export async function encodePixelFrameJpegV1(value: unknown, optionsValue: unkno
 	return output;
 }
 
-function createCanvas(width: number, height: number): OffscreenCanvas | HTMLCanvasElement {
+function createCanvas(width: number, height: number) {
 	if (typeof OffscreenCanvas === 'function') return new OffscreenCanvas(width, height);
 	if (typeof document === 'undefined') throw new TypeError('Native JPEG canvas encoding is unavailable.');
 	const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height; return canvas;
@@ -105,7 +105,7 @@ function encodeCanvas(canvas: OffscreenCanvas | HTMLCanvasElement, quality: numb
 /** Header/geometry admission, not a replacement for a JPEG decoder. Native
  * baseline or progressive streams require one 8-bit frame and a scan; entropy
  * data remains codec-owned and is not interpreted as marker/header records. */
-function assertJpegGeometry(bytes: Uint8Array, width: number, height: number): void {
+function assertJpegGeometry(bytes: Uint8Array, width: number, height: number) {
 	const refuse = () => { throw new RangeError('Native JPEG markers or frame dimensions are invalid.'); };
 	if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes.at(-2) !== 0xff || bytes.at(-1) !== 0xd9) refuse();
 	let cursor = 2, found = false;

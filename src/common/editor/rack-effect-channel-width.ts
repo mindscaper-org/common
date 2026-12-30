@@ -92,7 +92,7 @@ export function unavailableRackEffectTypes(project: RackChannelProject | null | 
 	return project && rackEffectChannelCount(project, scope, targetId) > 2 ? STEREO_LIMITED_RENDER_EFFECT_TYPES : [];
 }
 
-function rackOwner(project: RackChannelProject | null | undefined, scope: string, targetId: string | null): RackChannelOwner | undefined {
+function rackOwner(project: RackChannelProject | null | undefined, scope: string, targetId: string | null) {
 	if (scope === 'master') return project?.master;
 	if (scope === 'clip') return project?.clips?.find(owner => owner.id === targetId);
 	if (scope === 'track') return project?.tracks?.find(owner => owner.id === targetId);

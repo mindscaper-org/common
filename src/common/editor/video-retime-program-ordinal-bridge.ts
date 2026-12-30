@@ -123,7 +123,7 @@ export function resolveVideoRetimeProgramOrdinal(
 	return ordinal;
 }
 
-function bridgeState(value: unknown): BridgeState {
+function bridgeState(value: unknown) {
 	if (!value || typeof value !== 'object' || !BRIDGES.has(value)) {
 		throw new TypeError('An authentic video retime program-ordinal bridge is required.');
 	}
@@ -143,7 +143,7 @@ function refreshBridgeState(state: BridgeState) {
 	}
 }
 
-function record(value: unknown, name: string): DataRecord {
+function record(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be a record.`);
 	return value as DataRecord;
 }

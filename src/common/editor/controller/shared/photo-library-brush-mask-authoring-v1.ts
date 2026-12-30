@@ -57,7 +57,7 @@ export class PhotoLibraryBrushMaskAuthoringV1 {
 	cancelAndJoin(): Promise<void> { return this.#owner.cancelAndJoin(); }
 }
 
-function admitReference(value: unknown): Readonly<BrushMaskResourceReferenceV1> {
+function admitReference(value: unknown) {
 	if (typeof value === 'string') return normalizeBrushMaskResourceReferenceV1(value);
 	const input = record(value, 'brush authoring reference', REF_FIELDS);
 	const canonical = normalizeBrushMaskResourceReferenceV1(field(input, 'storageKey', 'brush authoring reference'));

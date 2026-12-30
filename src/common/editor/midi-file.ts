@@ -44,7 +44,7 @@ export function parseMidiFile(input: Uint8Array | ArrayBuffer, options: MidiFile
 		if (segment.tick === previous.tick) { tickSegments[tickSegments.length - 1] = segment; tempos[tempos.length - 1] = tempo; }
 		else { tickSegments.push(segment); tempos.push(tempo); }
 	}
-	const tickToFrame = (tick: number): number => {
+	const tickToFrame = (tick: number) => {
 		if (options.tickToFrame) return midiFileInteger(options.tickToFrame(tick, division), 0, Number.MAX_SAFE_INTEGER, 'session event frame');
 		if (division & 0x8000) return smpteFrame(tick, division, sampleRate);
 		let low = 0;
@@ -120,7 +120,7 @@ function smpteFrame(tick: number, division: number, sampleRate: number) {
 }
 
 function writeTrack(events: readonly TickEvent[], endTick: number | undefined, paddingBudget: { remaining: number },
-	observe?: (event: TickEvent) => void): MidiEvent[] {
+	observe?: (event: TickEvent) => void) {
 	const result: MidiEvent[] = [];
 	let previous = 0;
 	let multipartSysex = false;

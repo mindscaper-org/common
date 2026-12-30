@@ -29,7 +29,7 @@ export function createSourceControlTrackRenderer(getProject: () => EffectSelecti
 			timingClip, { sampleRate: source.sampleRate, frameCount: source.frameCount });
 		const points = warp?.points.map(point => ({ source: point.source.num / point.source.den, outer: point.outer.num / point.outer.den }));
 		const sourceEnd = clip.sourceStartFrame + clip.sourceDurationFrames;
-		const timelineAt = (frame: number): number => {
+		const timelineAt = (frame: number) => {
 			if (frame < clip.sourceStartFrame) return clip.timelineStartFrame + (frame - clip.sourceStartFrame) * rate;
 			if (frame >= sourceEnd) return clip.timelineStartFrame + clip.durationFrames + (frame - sourceEnd) * rate;
 			let offset: number;

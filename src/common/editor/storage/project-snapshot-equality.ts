@@ -6,7 +6,7 @@ export function sameProjectSnapshot(left: unknown, right: unknown): boolean {
 	return sameSnapshotValue(left, right, new WeakMap<object, WeakSet<object>>());
 }
 
-function sameSnapshotValue(left: unknown, right: unknown, seen: WeakMap<object, WeakSet<object>>): boolean {
+function sameSnapshotValue(left: unknown, right: unknown, seen: WeakMap<object, WeakSet<object>>) {
 	if (Object.is(left, right)) return true;
 	if (!left || !right || typeof left !== 'object' || typeof right !== 'object') return false;
 	if (left instanceof Date || right instanceof Date) {

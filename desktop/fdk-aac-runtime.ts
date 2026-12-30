@@ -43,7 +43,7 @@ export async function loadFdkAacRuntime(options: Readonly<{ desktopRoot: string;
 	});
 
 	async function encodeFile(directory: string, input: string, output: string, geometry: EncodedInput,
-		maximumBytes: number, timeout: number, he: boolean, signal?: AbortSignal): Promise<number> {
+		maximumBytes: number, timeout: number, he: boolean, signal?: AbortSignal) {
 		const adts = 'encoded.aac';
 		const limit = Math.min(maximumBytes, MAXIMUM_FILE_BYTES);
 		const delayText = await runFdkAac(admittedIdentity, [

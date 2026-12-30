@@ -99,7 +99,7 @@ export async function refreshPlayingProject(engine: EngineRuntimeHost, project: 
 				await abortable(prepareExactAudioWarpPlayback(candidate, fromFrame, signal), signal);
 				current();
 			}
-			const onReady = async (requested: number): Promise<number> => {
+			const onReady = async (requested: number) => {
 				current();
 				const actualLatency = candidate.graph?.latencyFrames ?? 0;
 				if (requested > sourceTime + 1 / context.sampleRate || sourceTime <= context.currentTime

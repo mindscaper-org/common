@@ -86,7 +86,7 @@ export function validateAdmSxmlPayload(bytes: Uint8Array): AdmSxmlMetadata {
 	});
 }
 
-function validateXmlDocument(bytes: Uint8Array, index: number): void {
+function validateXmlDocument(bytes: Uint8Array, index: number) {
 	let xml: string;
 	try {
 		xml = new TextDecoder('utf-8', { fatal: true }).decode(bytes);

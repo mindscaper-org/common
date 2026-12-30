@@ -226,7 +226,7 @@ export function recoverDeliveryQueueAfterRestart(queue: DeliveryQueue): Delivery
 	});
 }
 
-function requireEntry(queue: DeliveryQueue, jobId: string): DeliveryQueueEntry {
+function requireEntry(queue: DeliveryQueue, jobId: string) {
 	assertQueue(queue);
 	const entry = queue.entries.find((candidate) => candidate.jobId === jobId);
 	if (!entry) throw new DeliveryQueueError(`Delivery job ${jobId} is not queued.`);

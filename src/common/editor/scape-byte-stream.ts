@@ -31,7 +31,7 @@ export function safeScapeEntryId(value: unknown): string {
 	return encoded;
 }
 
-function exactArrayBuffer(bytes: Uint8Array): ArrayBuffer {
+function exactArrayBuffer(bytes: Uint8Array) {
 	const copy = new Uint8Array(bytes.byteLength);
 	copy.set(bytes);
 	return copy.buffer;

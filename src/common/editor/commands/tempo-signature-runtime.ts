@@ -107,7 +107,7 @@ function setLegacyTempo(
 	project: DataRecord,
 	command: Readonly<{ bpm?: number; numerator?: number; denominator?: number }>,
 	reconcile: ReconcileTempoCommand,
-): void {
+) {
 	const legacy = legacyTempo(project);
 	const bpm = command.bpm == null ? legacy.bpm : Number(command.bpm);
 	if (!Number.isFinite(bpm) || bpm < 1 || bpm > 1_000) {
@@ -224,7 +224,7 @@ function updateTempoEvent(project: DataRecord, eventId: string, value: TempoEven
 
 function removeTempoEvent(
 	project: DataRecord, eventId: string, reconcile: ReconcileTempoCommand, eventIds: DraftEventIds,
-): void {
+) {
 	const tempoMap = requireTempoMap(project);
 	const index = requireEventIndex(tempoMap.events, eventId, 'tempo');
 	if (index === 0) throw new RangeError('The tempo event at beat zero cannot be removed.');
@@ -354,7 +354,7 @@ function tempoBeat(value: unknown, name: string) {
 	return exactRational(value, name, false, Number.MAX_SAFE_INTEGER);
 }
 
-function tempoBpm(value: unknown, name: string): Rational {
+function tempoBpm(value: unknown, name: string) {
 	const bpm = exactRational(value, name, true, MAXIMUM_BPM_DENOMINATOR);
 	if (bpm.num / bpm.den > 1_000) throw new RangeError(`${name} cannot exceed 1000 BPM.`);
 	return bpm;
@@ -365,7 +365,7 @@ function exactRational(
 	name: string,
 	positive: boolean,
 	maximumDenominator: number,
-): Rational {
+) {
 	if (!isRecord(value)) throw new TypeError(`${name} must be an exact rational object.`);
 	assertOnlyKeys(value, ['num', 'den'], name);
 	if (!Number.isSafeInteger(value.num) || Number(value.num) < (positive ? 1 : 0)) {
@@ -400,7 +400,7 @@ function placeOrderedEvent<Event>(
 	compare: (left: Event, right: Event) => number,
 	coordinate: string,
 	previous = -1,
-): number {
+) {
 	if (previous >= 0 && compare(events[previous]!, value) === 0) {
 		events[previous] = value;
 		return previous;

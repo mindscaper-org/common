@@ -82,7 +82,7 @@ function validateParametricEq(
 	if (effect.state !== undefined) validateJsonSafeMetadata(effect.state, `${name}.state`);
 }
 
-function validateParametricEqBands(bands: readonly unknown[], effectId: string): void {
+function validateParametricEqBands(bands: readonly unknown[], effectId: string) {
 	const explicitIds = new Set<string>();
 	const sourceIds = bands.map((value, index) => {
 		const name = `eq.bands[${index}]`;
@@ -127,7 +127,7 @@ function validateJsonSafeMetadata(value: unknown, name: string) {
 	validateJsonSafeValue(value, name, new Set<object>());
 }
 
-function validateJsonSafeValue(value: unknown, name: string, ancestors: Set<object>): void {
+function validateJsonSafeValue(value: unknown, name: string, ancestors: Set<object>) {
 	if (value === null || typeof value === 'string' || typeof value === 'boolean') return;
 	if (typeof value === 'number') {
 		if (!Number.isFinite(value)) throw new RangeError(`${name} numbers must be finite.`);
@@ -167,7 +167,7 @@ function assertCloneable(value: unknown, name: string) {
 	}
 }
 
-function objectValue(value: unknown, name: string): Readonly<Record<string, unknown>> {
+function objectValue(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}

@@ -56,7 +56,7 @@ export class ImageDevelopDraftPresentationV1 {
 	#listener: ((snapshot: ImageDevelopDraftPresentationSnapshotV1) => void) | null = null;
 	constructor(value: ImageDevelopDraftPresentationPortsV1) {
 		const input = record(value, 'image draft presentation ports', ['withDraftFrame', 'isCurrent', 'beforePresent', 'paint', 'clear'], ['withDraftFrame', 'isCurrent']);
-		const pin = <Method extends (...args: never[]) => unknown>(method: unknown): Method => {
+		const pin = <Method extends (...args: never[]) => unknown>(method: unknown) => {
 			if (typeof method !== 'function') throw new TypeError('Image draft presentation requires callable ports.');
 			return ((...args: Parameters<Method>) => Reflect.apply(method, value, args)) as Method;
 		};
@@ -120,7 +120,7 @@ export class ImageDevelopDraftPresentationV1 {
 		Reflect.apply(CHECK, signal, []);
 		if (this.#closed || this.#view !== view || !this.#ports.isCurrent()) throw new DOMException('Image draft presentation changed.', 'AbortError');
 	}
-	async #run(view: Readonly<ImageDevelopDraftPresentationViewV1>, signal: AbortSignal): Promise<void> {
+	async #run(view: Readonly<ImageDevelopDraftPresentationViewV1>, signal: AbortSignal) {
 		await this.#ports.beforePresent; this.#check(view, signal);
 		let extent: ImageDevelopDraftPresentationSnapshotV1['extent'] = null;
 		await this.#ports.withDraftFrame({ develop: view.develop, ...(!!view.maskOverlay && { maskOverlay: view.maskOverlay }) }, async output => {
@@ -140,7 +140,7 @@ export class ImageDevelopDraftPresentationV1 {
 		if (!extent) throw new Error('Image draft rendering produced no display frame.');
 		this.#publish({ status: 'ready', extent, error: null });
 	}
-	#paint(canvas: HTMLCanvasElement, frame: Parameters<typeof paintPixelFrameCanvasV1>[1], signal: AbortSignal): void {
+	#paint(canvas: HTMLCanvasElement, frame: Parameters<typeof paintPixelFrameCanvasV1>[1], signal: AbortSignal) {
 		const { width, height } = frame.descriptor, bytes = width * height * 4;
 		const receipt = this.#ports.paint(canvas, frame, { limits: DISPLAY, signal });
 		if (receipt.width !== width || receipt.height !== height || receipt.byteLength !== bytes || bytes > DISPLAY.maximumBytes) throw new RangeError('Image draft canvas differs from its bounded display plane.');

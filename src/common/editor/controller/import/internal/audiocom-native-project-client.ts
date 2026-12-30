@@ -11,7 +11,7 @@ interface Transport {
 	data(response: Response): Promise<unknown>;
 }
 interface Manifest { metadata: Uint8Array<ArrayBuffer>; blocks: readonly { id: number; size: number }[] }
-const record = (value: unknown): Record<string, unknown> => {
+const record = (value: unknown) => {
 	if (!isNonArrayObject(value)) throw new Error('Invalid native project response.');
 	return value as Record<string, unknown>;
 };

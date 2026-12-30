@@ -23,7 +23,7 @@ export function lazyAssistanceWorkflowBridge(value: unknown): LocalAssistanceWor
 			key as typeof custodyMethods[number],
 		)) || custodyMethods.some((method) => typeof rawCustody[method] !== 'function'))) return null;
 	let loaded: Promise<LocalAssistanceWorkflowBridge> | null = null;
-	const resolve = (): Promise<LocalAssistanceWorkflowBridge> => {
+	const resolve = () => {
 		loaded ??= import('./local-assistance-workflow-bridge.ts').then((module) => {
 			const bridge = module.resolveLocalAssistanceWorkflowBridge(value);
 			if (!bridge) throw new TypeError('The assistance workflow bridge is invalid.');

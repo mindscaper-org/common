@@ -33,7 +33,7 @@ export function createClipControlTopologyAdmission(base: unknown) {
 	};
 }
 
-function controlGraph(value: unknown): Map<string, Set<string>> {
+function controlGraph(value: unknown) {
 	const project = value as EngineProject;
 	const clips = new Map(project.clips?.map(clip => [clip.id, clip]));
 	const graph = new Map<string, Set<string>>();

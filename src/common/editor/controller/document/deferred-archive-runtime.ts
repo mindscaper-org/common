@@ -98,7 +98,7 @@ function createDeferredAup4Client(
 	options: Readonly<Record<string, unknown>>,
 ): NativeAup4Client {
 	let clientPromise: Promise<NativeAup4Client> | null = null;
-	const loadClient = (): Promise<NativeAup4Client> => {
+	const loadClient = () => {
 		const pending = clientPromise ?? loadModule().then(
 			(module) => module.createAup4Client(options) as unknown as NativeAup4Client,
 		);
@@ -140,7 +140,7 @@ function createDeferredAup4Client(
 	} as unknown as NativeAup4Client);
 }
 
-function cachedLoader<Module>(load: () => Promise<Module>): () => Promise<Module> {
+function cachedLoader<Module>(load: () => Promise<Module>) {
 	let pending: Promise<Module> | null = null;
 	return () => {
 		pending ??= Promise.resolve().then(load);

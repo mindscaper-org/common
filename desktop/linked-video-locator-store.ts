@@ -124,7 +124,7 @@ export class DesktopLinkedVideoLocatorStore {
 	readonly #startupReconciledKinds = new Set<LinkedOriginalMediaKind>();
 	#bytes = 0;
 	#disposed = false;
-	#mutationTail: Promise<void> = Promise.resolve();
+	#mutationTail = Promise.resolve();
 	#readyPromise: Promise<void> | null = null;
 
 	constructor(options: DesktopLinkedVideoLocatorStoreOptions) {
@@ -390,7 +390,7 @@ export class DesktopLinkedVideoLocatorStore {
 		return removed;
 	}
 
-	async #initialize(): Promise<void> {
+	async #initialize() {
 		const records = this.#registry ? await this.#registry.read() : [];
 		const entries = admitLinkedVideoLocatorInventory(records, this.#maximumCount, this.#maximumBytes);
 		for (const entry of entries) {
@@ -399,18 +399,18 @@ export class DesktopLinkedVideoLocatorStore {
 		}
 	}
 
-	#drop(entry: LocatorEntry): void {
+	#drop(entry: LocatorEntry) {
 		if (this.#entries.get(entry.locatorId) !== entry) return;
 		this.#entries.delete(entry.locatorId);
 		this.#bytes -= entry.size;
 	}
 
-	#add(entry: LocatorEntry): void {
+	#add(entry: LocatorEntry) {
 		this.#entries.set(entry.locatorId, entry);
 		this.#bytes += entry.size;
 	}
 
-	#mutate<Value>(operation: () => Promise<Value>): Promise<Value> {
+	#mutate<Value>(operation: () => Promise<Value>) {
 		this.#assertActive();
 		const result = this.#mutationTail.then(operation);
 		this.#mutationTail = result.then(() => undefined, () => undefined);
@@ -419,7 +419,7 @@ export class DesktopLinkedVideoLocatorStore {
 
 	async #publishChange(
 		added: readonly LocatorEntry[], removed: readonly LocatorEntry[], owner: OwnerState,
-	): Promise<boolean> {
+	) {
 		const previous = [...this.#entries.values()];
 		this.#applyChange(added, removed);
 		try {
@@ -439,12 +439,12 @@ export class DesktopLinkedVideoLocatorStore {
 		return false;
 	}
 
-	#applyChange(added: readonly LocatorEntry[], removed: readonly LocatorEntry[]): void {
+	#applyChange(added: readonly LocatorEntry[], removed: readonly LocatorEntry[]) {
 		for (const entry of removed) this.#drop(entry);
 		for (const entry of added) this.#add(entry);
 	}
 
-	async #persist(entries = [...this.#entries.values()]): Promise<void> {
+	async #persist(entries = [...this.#entries.values()]) {
 		const publication = await this.#registry?.write(entries.map(persistedEntry));
 		if (publication) {
 			try {
@@ -453,7 +453,7 @@ export class DesktopLinkedVideoLocatorStore {
 		}
 	}
 
-	#newToken(): string {
+	#newToken() {
 		for (let attempt = 0; attempt < 8; attempt += 1) {
 			const bytes = this.#randomBytes(32);
 			if (!(bytes instanceof Uint8Array) || bytes.byteLength !== 32) {
@@ -465,7 +465,7 @@ export class DesktopLinkedVideoLocatorStore {
 		throw new Error('Could not allocate a unique linked-video locator token.');
 	}
 
-	#ownerState(owner: object): OwnerState {
+	#ownerState(owner: object) {
 		let state = this.#ownerStates.get(owner);
 		if (!state) {
 			state = { revoked: false };
@@ -474,7 +474,7 @@ export class DesktopLinkedVideoLocatorStore {
 		return state;
 	}
 
-	#assertActive(): void {
+	#assertActive() {
 		if (this.#disposed) throw new Error('The linked-video locator store is disposed.');
 	}
 }

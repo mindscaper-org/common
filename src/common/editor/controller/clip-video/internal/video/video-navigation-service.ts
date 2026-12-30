@@ -369,7 +369,7 @@ export function createVideoNavigationService(
 		dependencies.endScrub();
 	}
 
-	function dispose(): void {
+	function dispose() {
 		if (disposed) return;
 		disposed = true;
 		generation += 1;

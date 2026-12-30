@@ -182,7 +182,7 @@ async function readJson(
 	slotId: string,
 	readOutput: LocalAssistanceGuidedReusableDerivativeRequest['readOutput'],
 	signal: AbortSignal,
-): Promise<unknown> {
+) {
 	const claim = exactOutputClaim(workflow, stageId, slotId);
 	const spec = assistanceWorkflowCustodySlotSpec(
 		workflow.workflowId, stageId, 'output', slotId,
@@ -207,7 +207,7 @@ function exactOutputClaim(
 	workflow: AssistanceWorkflowV1,
 	stageId: string,
 	slotId: string,
-): AssistanceWorkflowOutputClaimV1 {
+) {
 	const matches = workflow.outputs.filter((claim) => claim.stageId === stageId
 		&& claim.slotId === slotId);
 	if (matches.length !== 1) throw new TypeError(`The reusable ${slotId} claim is missing or repeated.`);

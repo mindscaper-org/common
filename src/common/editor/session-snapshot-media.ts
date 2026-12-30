@@ -47,7 +47,7 @@ export function restoreSessionSnapshotState(project: Record<string, unknown>, sn
 	coalesceRestoredMedia(project, savedSources);
 }
 
-function coalesceRestoredMedia(project: Record<string, unknown>, activeSources: readonly Record<string, unknown>[]): void {
+function coalesceRestoredMedia(project: Record<string, unknown>, activeSources: readonly Record<string, unknown>[]) {
 	const active = new Map(activeSources.map(source => [sourceIdentity(source), String(source.id)]));
 	const activeIds = new Set(activeSources.map(source => String(source.id)));
 	const snapshots = readSessionSnapshots(project);

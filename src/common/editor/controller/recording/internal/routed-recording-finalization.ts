@@ -45,7 +45,7 @@ function requireNumber(value: unknown, field: string) {
 	return number;
 }
 
-function requireWriter(value: unknown): RecordingSourceWriter {
+function requireWriter(value: unknown) {
 	if (!isObject(value)
 		|| typeof value.framesWritten !== 'number'
 		|| typeof value.write !== 'function'

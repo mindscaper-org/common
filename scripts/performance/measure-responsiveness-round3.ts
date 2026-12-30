@@ -120,7 +120,7 @@ function timed(operation: Operation): { ms: number; result: unknown } {
 function hostSnapshot(): HostSnapshot {
 	return { sampledAt: new Date().toISOString(), freeMemoryBytes: freemem(), loadAverage: loadavg() };
 }
-async function load(root: string, label: string): Promise<{ runtime: KernelRuntime; sha256: string }> {
+async function load(root: string, label: string) {
 	const bundled = await build({ stdin: { contents: ENTRY, resolveDir: root, sourcefile: 'round3-kernel-entry.js', loader: 'js' },
 		bundle: true, platform: 'node', format: 'esm', target: 'node26.5', write: false, logLevel: 'warning' });
 	const source = bundled.outputFiles[0].text;

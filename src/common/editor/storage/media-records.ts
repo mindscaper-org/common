@@ -123,7 +123,7 @@ export function sourceStorageCandidates(
 	videoDerivatives: readonly StorageRecord[] = [],
 ): Map<string, SourceStorageCandidate> {
 	const candidates = new Map<string, SourceStorageCandidate>();
-	const candidateFor = (sourceId: string): SourceStorageCandidate => {
+	const candidateFor = (sourceId: string) => {
 		let candidate = candidates.get(sourceId);
 		if (!candidate) {
 			candidate = { source: null, mediaAsset: null, derivatives: [] };

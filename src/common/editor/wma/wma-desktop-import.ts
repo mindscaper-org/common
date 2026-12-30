@@ -21,7 +21,7 @@ export async function openDesktopWmaImport(
 	file: Blob, bridge: DesktopAudioStreamCommandBridge, admit: () => Promise<boolean>, signal?: AbortSignal,
 ): Promise<StreamedAudioImportSession> {
 	const assertCurrent = () => signal?.throwIfAborted();
-	const readFile = async (offset: number, length: number): Promise<Uint8Array<ArrayBuffer>> => {
+	const readFile = async (offset: number, length: number) => {
 		const bytes = new Uint8Array(await raceAbortableRead(() => file.slice(offset, offset + length).arrayBuffer(), signal));
 		assertCurrent();
 		if (bytes.byteLength !== length) throw new Error('The WMA source changed while reading.');

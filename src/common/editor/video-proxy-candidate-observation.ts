@@ -243,7 +243,7 @@ export function consumeVideoProxyCandidateObservation(
 	return material;
 }
 
-function observerState(value: unknown): CandidateObserverState {
+function observerState(value: unknown) {
 	if (!value || typeof value !== 'object') {
 		throw new TypeError('An authenticated video proxy candidate observer is required.');
 	}
@@ -383,7 +383,7 @@ function closedDataRecord(
 	allowed: readonly (string | symbol)[],
 	required: readonly (string | symbol)[],
 	name: string,
-): Record<string | symbol, unknown> {
+) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be a closed object.`);
 	}

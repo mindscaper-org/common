@@ -38,7 +38,7 @@ export function readPreparedMotionExpressionAudio(reader: MotionPreparedExpressi
 	if (!revisionDigest || reader.revisionDigest !== revisionDigest) throw new MotionExpressionError('unavailable', 'Prepared audio amplitude belongs to a different or unpinned project revision.', { start: 0, end: 0 });
 	const window = motionAmplitudeWindow(asset, request); const value = values.get(window.key); if (value === undefined) throw new MotionExpressionAudioNeeded(window); return value;
 }
-function rational(value: number): Rational {
+function rational(value: number) {
 	const magnitude = approximateBoundedFraction(Math.abs(value)); if (!magnitude) throw new RangeError('Amplitude time exceeds its exact coordinate domain.');
 	const fraction = publicFraction(magnitude); return value < 0 ? { num: -fraction.num, den: fraction.den } : fraction;
 }

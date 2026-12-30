@@ -59,7 +59,7 @@ export function createGeneratedSourcePlayback<T>(options: Options<T>): Generated
 			if (next.frame === sourceFrame) schedule(); else request(next.frame);
 		} catch (error) { failed(error); }
 	}
-	function request(frame: number): void {
+	function request(frame: number) {
 		if (!active && sourceFrame === frame) { if (playing) schedule(); return; }
 		pending = frame; if (driving) return;
 		driving = true;

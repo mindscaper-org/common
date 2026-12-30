@@ -165,12 +165,12 @@ export class BinaryDerivativeCacheRepositoryV1 implements BinaryDerivativeCacheP
 			.finally(() => { admission.complete(); admission.release(); });
 	}
 
-	async #database(admission: MediaAssetWriteAdmission): Promise<IDBDatabase> {
+	async #database(admission: MediaAssetWriteAdmission) {
 		const database = await this.#port.database(); admission.throwIfCancelled();
 		if (!database) throw new Error('Binary derivative cache requires durable IndexedDB.'); return database;
 	}
 
-	async #stage(database: IDBDatabase, blob: Blob, admission: MediaAssetWriteAdmission): Promise<string | null> {
+	async #stage(database: IDBDatabase, blob: Blob, admission: MediaAssetWriteAdmission) {
 		const plan = await this.#binary.planBinaryWriter(`binary-cache-${this.#profile.kind}`, { signal: admission.signal });
 		if (!plan) return null;
 		admission.setIdentity({ path: plan.path });
@@ -204,7 +204,7 @@ export class BinaryDerivativeCacheRepositoryV1 implements BinaryDerivativeCacheP
 		}
 	}
 
-	async #dispose(database: IDBDatabase, records: readonly StorageRecord[]): Promise<unknown[]> {
+	async #dispose(database: IDBDatabase, records: readonly StorageRecord[]) {
 		const errors: unknown[] = [], paths = new Set(records.filter(record => record.storage === 'opfs' && record.path).map(record => String(record.path)));
 		for (const path of paths) {
 			try {
@@ -216,7 +216,7 @@ export class BinaryDerivativeCacheRepositoryV1 implements BinaryDerivativeCacheP
 	}
 }
 
-async function readInventory(store: IDBObjectStore, profile: BinaryDerivativeCacheProfileV1, admission: MediaAssetWriteAdmission): Promise<BinaryDerivativeCacheRecordV1[]> {
+async function readInventory(store: IDBObjectStore, profile: BinaryDerivativeCacheProfileV1, admission: MediaAssetWriteAdmission) {
 	const records: BinaryDerivativeCacheRecordV1[] = [];
 	let after = profile.keyPrefix;
 	while (records.length <= 1_024) {
@@ -245,7 +245,7 @@ async function deletePair(stores: Readonly<Record<string, IDBObjectStore>>, key:
 	await Promise.all([request(cacheStore(stores, PAYLOAD).delete(key)), request(cacheStore(stores, INVENTORY).delete(key))]);
 }
 
-function readOriginal(value: unknown, identity: BinaryDerivativeCacheIdentityV1): string | null {
+function readOriginal(value: unknown, identity: BinaryDerivativeCacheIdentityV1) {
 	if (!value || typeof value !== 'object') return null;
 	const record = value as Record<string, unknown>;
 	const pick = (key: string) => readClosedDomainField(record, key, 'binary cache original');
@@ -255,7 +255,7 @@ function readOriginal(value: unknown, identity: BinaryDerivativeCacheIdentityV1)
 }
 
 async function cacheTransaction<Value>(database: IDBDatabase, names: string | readonly string[], mode: IDBTransactionMode, signal: AbortSignal,
-	operation: (stores: Readonly<Record<string, IDBObjectStore>>) => Promise<Value>): Promise<Value> {
+	operation: (stores: Readonly<Record<string, IDBObjectStore>>) => Promise<Value>) {
 	signal.throwIfAborted(); let abort: (() => void) | undefined;
 	try {
 		return await transact(database, names, mode, (stores, transaction) => {

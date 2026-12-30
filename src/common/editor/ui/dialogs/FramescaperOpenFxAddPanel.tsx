@@ -171,7 +171,7 @@ function CompatibleFramescaperOpenFxAddForm({ model, onAuthor, copy }: Required<
 
 function compatibleAuthoringModel(
 	model: FramescaperOpenFxAuthoringModelNativeMedia,
-): FramescaperOpenFxAuthoringModelNativeMedia {
+) {
 	const contexts = new Set(model.targets.map(({ context }) => context));
 	const plugins = model.plugins.filter(({ supportedContexts }) => (
 		supportedContexts.some((context) => contexts.has(context))
@@ -308,7 +308,7 @@ function parseValue(parameter: OfxParameterDescriptorV1, value: string | boolean
 function parseKeyframes(
 	parameter: OfxParameterDescriptorV1,
 	value: string | undefined,
-): readonly Readonly<{ frame: number; value: number }>[] {
+) {
 	if (!parameter.animates) return Object.freeze([]);
 	const parsed = parseJson(requiredText(value, `${parameter.name} keyframes`), `${parameter.name} keyframes`);
 	if (!Array.isArray(parsed)) throw new TypeError(`${parameter.name} keyframes must be a JSON array.`);

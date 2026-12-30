@@ -89,7 +89,7 @@ export function createMotionWebGlCompositor(canvas: HTMLCanvasElement | Offscree
 	function assertHealthy() { assertActive(); const error = gl.getError(); if (error !== gl.NO_ERROR) throw new Error(`Motion WebGL2 failed (${error}); retry with the CPU compositor.`); }
 }
 
-function createProgram(gl: WebGL2RenderingContext): WebGLProgram {
+function createProgram(gl: WebGL2RenderingContext) {
 	const program = gl.createProgram(); if (!program) throw new Error('Program allocation failed.');
 	const shaders: WebGLShader[] = [];
 	try {

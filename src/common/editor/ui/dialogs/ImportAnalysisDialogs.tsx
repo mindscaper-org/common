@@ -76,7 +76,7 @@ export function RawPcmImportDialog({ controller, snapshot, copy, run, onClose, f
 		pendingOperation.current?.abort();
 		onClose();
 	};
-	const chooseFile = (next: File | null): void => {
+	const chooseFile = (next: File | null) => {
 		pendingOperation.current?.abort();
 		pendingOperation.current = null;
 		busyRef.current = false;
@@ -85,7 +85,7 @@ export function RawPcmImportDialog({ controller, snapshot, copy, run, onClose, f
 		setDetectionMessage(null);
 		setFile(next);
 	};
-	const detect = (): void => {
+	const detect = () => {
 		if (!file || busyRef.current || blockedRef.current) return;
 		const cancellation = new AbortController();
 		pendingOperation.current = cancellation;
@@ -119,7 +119,7 @@ export function RawPcmImportDialog({ controller, snapshot, copy, run, onClose, f
 	// The import button sits in the shared footer, outside the form, so the
 	// import path is a named handler the footer click and the form's Enter
 	// submit both enter through.
-	const importRawPcm = (): void => {
+	const importRawPcm = () => {
 		if (!file || busyRef.current || blockedRef.current) return;
 		const cancellation = new AbortController();
 		pendingOperation.current = cancellation;

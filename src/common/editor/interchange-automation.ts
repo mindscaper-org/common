@@ -67,7 +67,7 @@ export function interchangeAutomationPoints(points: readonly InterchangeAutomati
 		if (output.length >= AUTOMATION_LANE_MAXIMUM_CAPTURE_POINTS_V21) throw new AutomationLaneCapacityError('Imported automation exceeds its point budget.');
 		output.push({ frame, value, interpolation });
 	}
-	function subdivide(a: number, b: number, av: number, bv: number, valueAt: (frame: number) => number): void {
+	function subdivide(a: number, b: number, av: number, bv: number, valueAt: (frame: number) => number) {
 		if (b - a <= 1) return;
 		const inaccurate = [.25, .5, .75].some(fraction => {
 			const frame = Math.round(a + (b - a) * fraction);

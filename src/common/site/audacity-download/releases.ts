@@ -64,7 +64,7 @@ export async function currentDownloadReleases(fetchImpl: typeof fetch): Promise<
 		audacity4: audacity4.status === 'fulfilled' ? audacity4.value : fallback.audacity4, audacity3: fallback.audacity3 };
 }
 
-async function fetchAudacityRelease(fetchImpl: typeof fetch): Promise<DownloadRelease> {
+async function fetchAudacityRelease(fetchImpl: typeof fetch) {
 	const response = await fetchImpl(AUDACITY_RELEASES_URL, { signal: AbortSignal.timeout(8000), redirect: 'manual' });
 	if (!response.ok || !response.body) throw new Error(`Audacity release lookup returned ${response.status}.`);
 	const reader = response.body.getReader();

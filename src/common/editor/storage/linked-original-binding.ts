@@ -373,7 +373,7 @@ function linkedOriginalKind(value: unknown): LinkedOriginalKind {
 	return value;
 }
 
-function plainRecord(value: unknown, label: string): Record<string, unknown> {
+function plainRecord(value: unknown, label: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${label} must be an object.`);
 	}
@@ -389,7 +389,7 @@ function closedDataRecordForFields(
 	fields: readonly string[],
 	fieldSet: ReadonlySet<string>,
 	label: string,
-): Record<string, unknown> {
+) {
 	const record = plainRecord(value, label);
 	const keys = Reflect.ownKeys(record);
 	if (keys.length !== fields.length

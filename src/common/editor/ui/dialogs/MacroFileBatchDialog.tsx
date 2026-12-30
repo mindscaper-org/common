@@ -99,7 +99,7 @@ export default function MacroFileBatchDialog({ controller, fileService, snapshot
 			await releaseDirectory(previous);
 		} finally { if (!adopted) await releaseDirectory(chosen); }
 	});
-	const run = (): void => {
+	const run = () => {
 		const folder = destination.current;
 		if (!macro || !retained.current.length || !folder) return;
 		perform(async signal => {
@@ -175,7 +175,7 @@ function previewNativeFormats(macro: MacroFileBatchDefinition, format: MacroFile
 function isInput(value: unknown): value is Input {
 	return isObjectValue(value) && typeof Reflect.get(value, 'id') === 'string' && typeof Reflect.get(value, 'name') === 'string';
 }
-function directoryResult(value: unknown): Directory | null {
+function directoryResult(value: unknown) {
 	if (value === null) return null;
 	if (!value || typeof value !== 'object' || typeof Reflect.get(value, 'id') !== 'string' || typeof Reflect.get(value, 'name') !== 'string'
 		|| typeof Reflect.get(value, 'displayPath') !== 'string' || !Array.isArray(Reflect.get(value, 'files'))

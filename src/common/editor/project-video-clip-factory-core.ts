@@ -44,7 +44,7 @@ function createClip(options: Record<string, unknown>, resourceV2: boolean): Reco
 }
 
 
-function clone<Value>(value: Value): Value {
+function clone<Value>(value: Value) {
 	if (value === undefined || value === null) return value;
 	if (typeof structuredClone === 'function') return structuredClone(value);
 	return JSON.parse(JSON.stringify(value)) as Value;

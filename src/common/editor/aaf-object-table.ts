@@ -108,7 +108,7 @@ export class AafObjectTable {
 		if (p.format !== 0x42 || p.data[0] !== 0x55) throw new TypeError('Unsupported AAF essence stream format.');
 		return this.stream(this.childPath(object, aafText(p.data.subarray(1))));
 	}
-	private childPath(object: AafObject, name: string): string {
+	private childPath(object: AafObject, name: string) {
 		if (!name || /[/\\\0]/u.test(name) || name === '.' || name === '..') throw new TypeError('Invalid AAF storage reference.');
 		return `${object.path === '/' ? '' : object.path}/${name}`;
 	}

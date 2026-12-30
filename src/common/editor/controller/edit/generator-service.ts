@@ -197,7 +197,7 @@ export function createAudioGeneratorService<Context, Target extends AudioGenerat
 		repeatLast,
 	});
 
-	function repeatLast(): Promise<string | null> {
+	function repeatLast() {
 		const request = dependencies.state.lastGeneratorRequest;
 		return request ? generateSignal(request.type, request.options) : Promise.resolve(null);
 	}

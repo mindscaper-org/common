@@ -35,7 +35,7 @@ export function createFramescaperCaptureDurablePortBinding(
 	const live = new WeakMap<FramescaperCaptureDurableSession, () => Promise<void>>();
 	const scanProjects = options.coordinator.recoveryInventories?.bind(options.coordinator);
 
-	function wrap(session: CoordinatorSession): FramescaperCaptureDurableSession {
+	function wrap(session: CoordinatorSession) {
 		const { manifest } = session;
 		const value: FramescaperCaptureDurableSession = Object.freeze({
 			sessionId: manifest.sessionId,
@@ -50,13 +50,13 @@ export function createFramescaperCaptureDurablePortBinding(
 		return value;
 	}
 
-	function coordinatorSession(session: FramescaperCaptureDurableSession): CoordinatorSession {
+	function coordinatorSession(session: FramescaperCaptureDurableSession) {
 		const value = owned.get(session);
 		if (!value) throw new Error('Framescaper capture durable-session ownership is invalid.');
 		return value;
 	}
 
-	async function refresh(session: FramescaperCaptureDurableSession): Promise<CoordinatorSession> {
+	async function refresh(session: FramescaperCaptureDurableSession) {
 		coordinatorSession(session);
 		const loaded = await options.coordinator.load(session.projectFence.projectId, session.sessionId);
 		if (!loaded) throw new Error('Framescaper capture durable session disappeared during refresh.');
@@ -83,7 +83,7 @@ export function createFramescaperCaptureDurablePortBinding(
 
 	async function admitRecovery(
 		entries: readonly FramescaperCaptureRecoveryInventoryEntry[],
-	): Promise<FramescaperCaptureDurableSession | null> {
+	) {
 		let selected: { session: CoordinatorSession; release: () => Promise<void> } | null = null;
 		try {
 			for (const entry of entries) {

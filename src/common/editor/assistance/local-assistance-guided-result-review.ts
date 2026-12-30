@@ -199,7 +199,7 @@ async function loadOutput(
 		sha256: digest, json });
 }
 
-async function digestBlob(body: Blob, signal?: AbortSignal): Promise<string> {
+async function digestBlob(body: Blob, signal?: AbortSignal) {
 	const digest = sha256.create();
 	const reader = body.stream().getReader();
 	try {
@@ -336,7 +336,7 @@ function exactTerminalClaim(
 	workflow: AssistanceWorkflowV1,
 	stageId: string,
 	slotId: string,
-): AssistanceWorkflowOutputClaimV1 {
+) {
 	const matches = workflow.outputs.filter((claim) => claim.stageId === stageId && claim.slotId === slotId);
 	if (matches.length !== 1) throw new TypeError('A Guided terminal output claim is missing or repeated.');
 	return matches[0];
@@ -373,7 +373,7 @@ function terminal(
 	return Object.freeze({ stageId, slotIds: Object.freeze([...slotIds]), reviewer });
 }
 
-function exactRecord(value: unknown, fields: readonly string[], label: string): Record<string, unknown> {
+function exactRecord(value: unknown, fields: readonly string[], label: string) {
 	const row = record(value, label);
 	const keys = Object.keys(row);
 	if (keys.length !== fields.length || keys.some((key) => !fields.includes(key))) {
@@ -382,7 +382,7 @@ function exactRecord(value: unknown, fields: readonly string[], label: string): 
 	return row;
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
+function record(value: unknown, label: string) {
 	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`The ${label} must be a record.`);
 	}

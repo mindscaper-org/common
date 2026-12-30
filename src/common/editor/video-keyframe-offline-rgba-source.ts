@@ -221,7 +221,7 @@ export class VideoKeyframeOfflineSourceCache {
 		return this.#disposePromise;
 	}
 
-	#assertAuthority(sourceId: string, presentation: PresentationSnapshot): SourceAuthority | undefined {
+	#assertAuthority(sourceId: string, presentation: PresentationSnapshot) {
 		const authority = this.#authorities.get(sourceId);
 		if (authority === undefined) {
 			if (this.#authorities.size >= VIDEO_KEYFRAME_OFFLINE_MAXIMUM_SOURCE_AUTHORITIES) {
@@ -235,7 +235,7 @@ export class VideoKeyframeOfflineSourceCache {
 		return authority;
 	}
 
-	#assertDistinctDrawable(occurrenceKey: string, drawable: TexImageSource): void {
+	#assertDistinctDrawable(occurrenceKey: string, drawable: TexImageSource) {
 		for (const record of this.#records.values()) {
 			if (record.occurrenceKey !== occurrenceKey && record.presentation.drawable === drawable) {
 				throw new Error('Offline video source occurrences must own distinct drawable lifecycles.');
@@ -267,13 +267,13 @@ export class VideoKeyframeOfflineSourceCache {
 		return aggregateFailure(primary, cleanup.error);
 	}
 
-	#touch(record: SourceRecord): void {
+	#touch(record: SourceRecord) {
 		if (this.#records.get(record.occurrenceKey) !== record) return;
 		this.#records.delete(record.occurrenceKey);
 		this.#records.set(record.occurrenceKey, record);
 	}
 
-	#remove(record: SourceRecord): void {
+	#remove(record: SourceRecord) {
 		if (this.#records.get(record.occurrenceKey) !== record) return;
 		this.#records.delete(record.occurrenceKey);
 		this.#retainedRgbaBytes -= record.decodedRgbaBytes;
@@ -386,7 +386,7 @@ async function failureWithRejectedCleanup(primary: unknown, value: unknown): Pro
 	return cleanup.ok ? primary : aggregateFailure(primary, cleanup.error);
 }
 
-function candidateDisposer(value: unknown): (() => PromiseLike<void> | void) | null {
+function candidateDisposer(value: unknown) {
 	if (!value || (typeof value !== 'object' && typeof value !== 'function')) return null;
 	const descriptor = Object.getOwnPropertyDescriptor(value, 'dispose');
 	if (!isEnumerableDataPropertyDescriptor(descriptor)
@@ -411,7 +411,7 @@ function aggregateFailure(primary: unknown, cleanup: unknown) {
 	);
 }
 
-function record(value: unknown, name: string): Readonly<Record<string, unknown>> {
+function record(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be a record.`);
 	}
@@ -444,7 +444,7 @@ function dimension(value: unknown, name: string) {
 	return Number(value);
 }
 
-function functionValue<Value extends (...args: never[]) => unknown>(value: unknown, name: string): Value {
+function functionValue<Value extends (...args: never[]) => unknown>(value: unknown, name: string) {
 	if (typeof value !== 'function') throw new TypeError(`Offline video source ${name} must be a function.`);
 	return value as Value;
 }

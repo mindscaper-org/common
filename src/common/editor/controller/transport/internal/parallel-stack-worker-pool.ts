@@ -34,7 +34,7 @@ function createWorkerPool(owner: AbortSignal) {
 			if (owner.aborted || retained.size >= MAXIMUM_RETAINED_WORKERS) { worker.terminate(); return; }
 			let timer: ReturnType<typeof setTimeout>;
 			const terminate = () => entry.detach(true);
-			const receive = (event: MessageEvent<unknown>): void => {
+			const receive = (event: MessageEvent<unknown>) => {
 				const data = event.data;
 				if (!data || typeof data !== 'object' || !('type' in data)) return;
 				if (data.type === 'error' || data.type === 'fault') { terminate(); return; }

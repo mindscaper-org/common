@@ -103,7 +103,7 @@ function signatureSections(origin: Rational, map: SignatureMap): readonly Signat
 	return sections;
 }
 
-function projectBeat(frame: number, options: ClipSourceRulerTickOptions): Rational {
+function projectBeat(frame: number, options: ClipSourceRulerTickOptions) {
 	if (frame >= 0) return sampleFrameToBeat(Math.round(frame), options.tempoMap, options.sampleRate);
 	const first = options.tempoMap.events[0];
 	if (!first) throw new RangeError('A source ruler requires a project tempo.');

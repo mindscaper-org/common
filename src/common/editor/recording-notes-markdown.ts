@@ -142,7 +142,7 @@ function blockPrefix(line: string): { indent: string; prefix: string; content: s
 }
 
 function formatLines(value: string, start: number, end: number,
-	format: 'heading' | 'bullets' | 'numbered-list', placeholder: string): RecordingNotesSelection {
+	format: 'heading' | 'bullets' | 'numbered-list', placeholder: string) {
 	const first = start === 0 ? 0 : value.lastIndexOf('\n', start - 1) + 1;
 	const finalSelectionOffset = end > start && value[end - 1] === '\n' ? end - 1 : end;
 	const nextNewline = value.indexOf('\n', finalSelectionOffset);
@@ -218,7 +218,7 @@ function appendUnmatchedFrame(stack: InlineFrame[]): void {
 	}
 }
 
-function parseInline(text: string): InlineFrame {
+function parseInline(text: string) {
 	const root: InlineFrame = { marker: '', content: [] };
 	const stack = [root];
 	const readCode = recordingNotesCodeReader(text);

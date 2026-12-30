@@ -111,7 +111,7 @@ async function reconcilePublication(
 	claim: Readonly<VideoProxyClaimRecord> | null,
 	primary: unknown,
 	database: IDBDatabase | null,
-): Promise<boolean> {
+) {
 	let currentRow: unknown;
 	let currentClaim: unknown;
 	try {

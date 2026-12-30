@@ -233,7 +233,7 @@ function requiredChunk(chunks: ReadonlyMap<string, Uint8Array>, id: string): Uin
 	return body;
 }
 
-function readMediaPath(bytes: Uint8Array): string | null {
+function readMediaPath(bytes: Uint8Array) {
 	const end = bytes.subarray(0, MAXIMUM_TEXT_BYTES + 1).indexOf(0);
 	if (end < 0 && bytes.length > MAXIMUM_TEXT_BYTES) throw new RangeError('The SES media path exceeds its length limit.');
 	if (end <= 0) return null;

@@ -71,7 +71,7 @@ export function assertFramescaperNativeImageSequenceDecodeRequest(
 	}
 }
 
-function exactRecord(value: unknown, label: string): Record<string, unknown> {
+function exactRecord(value: unknown, label: string) {
 	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`An image-sequence ${label} must be a plain record.`);

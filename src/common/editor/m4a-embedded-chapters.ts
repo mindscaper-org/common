@@ -82,7 +82,7 @@ export async function embedM4aChapters(
 	return assembleAudioExportBlob(blob, parts, blob.type || 'audio/mp4');
 }
 
-function neroChapterBox(chapters: readonly EmbeddedExportChapter[], sampleRate: number): Uint8Array<ArrayBuffer> {
+function neroChapterBox(chapters: readonly EmbeddedExportChapter[], sampleRate: number) {
 	// Nero's count and UTF-8 title length fields are each one byte. Reject names
 	// that do not fit instead of silently dropping chapters or truncating UTF-8.
 	if (chapters.length > 255) throw new RangeError('M4A Nero chapters support at most 255 chapters.');
@@ -105,7 +105,7 @@ function neroChapterBox(chapters: readonly EmbeddedExportChapter[], sampleRate: 
 	return atom('chpl', body);
 }
 
-function atom(type: string, body: Uint8Array): Uint8Array<ArrayBuffer> {
+function atom(type: string, body: Uint8Array) {
 	const bytes = new Uint8Array(body.length + 8);
 	new DataView(bytes.buffer).setUint32(0, bytes.length);
 	bytes.set(new TextEncoder().encode(type), 4);
@@ -113,7 +113,7 @@ function atom(type: string, body: Uint8Array): Uint8Array<ArrayBuffer> {
 	return bytes;
 }
 
-async function metadataBytes(blob: Blob, box: Box, signal?: AbortSignal): Promise<Uint8Array<ArrayBuffer>> {
+async function metadataBytes(blob: Blob, box: Box, signal?: AbortSignal) {
 	const length = box.end - box.start;
 	if (length > MAXIMUM_METADATA_BYTES) throw new RangeError('M4A movie metadata exceeds its bounded chapter rewrite size.');
 	const bytes = new Uint8Array(length);

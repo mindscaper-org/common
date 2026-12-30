@@ -380,7 +380,7 @@ export function createMacroCommandService(runtime: MacroCommandServiceRuntime) {
 		return (target as () => unknown)();
 	}
 
-	async function runOnSelectedTracks(command: string, run: (id: string) => unknown): Promise<void> {
+	async function runOnSelectedTracks(command: string, run: (id: string) => unknown) {
 		const project = runtime.getProject();
 		const selected = new Set(project.selection?.trackIds ?? []);
 		const trackIds = project.tracks.filter(track => selected.has(track.id)).map(track => track.id);
@@ -463,7 +463,7 @@ function actionPath(action: Exclude<Audacity41EditorAction, { kind: 'select-time
 	return action.play ? 'transport.seekAndPlay' : 'transport.seek';
 }
 
-function resolveAction(actions: Readonly<Record<string, unknown>> | null | undefined, path: string): ((...args: unknown[]) => unknown) | null {
+function resolveAction(actions: Readonly<Record<string, unknown>> | null | undefined, path: string) {
 	let target: unknown = actions;
 	for (const segment of path.split('.')) {
 		if (!target || typeof target !== 'object' || !Object.hasOwn(target, segment)) return null;

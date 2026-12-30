@@ -73,7 +73,7 @@ export async function deleteSourceChunkTail(database: IDBDatabase, token: string
 
 async function readChunkPage(
 	store: IDBObjectStore, database: IDBDatabase, token: string, afterPrimaryKey: IDBValidKey | undefined, selective: boolean,
-): Promise<SourceChunkPageEntry[]> {
+) {
 	const geometry = selective && await readIndexedGeometryPage(store, database, token, afterPrimaryKey);
 	if (geometry) return geometry;
 	return readCursorPage(store.index('sourceToken'), {
@@ -87,7 +87,7 @@ async function readChunkPage(
 
 async function readIndexedGeometryPage(
 	store: IDBObjectStore, database: IDBDatabase, token: string, afterPrimaryKey?: IDBValidKey,
-): Promise<SourceChunkPageEntry[] | null> {
+) {
 	const range = globalThis.IDBKeyRange;
 	if (!range || (afterPrimaryKey !== undefined && typeof afterPrimaryKey !== 'string')
 		|| !store.indexNames.contains(SOURCE_CHUNK_GEOMETRY_INDEX_NAME)) return null;
@@ -120,7 +120,7 @@ async function readIndexedGeometryPage(
 
 async function loadIndexedChunk(
 	database: IDBDatabase, token: string, key: string, index: number, frames: number, signal?: AbortSignal,
-): Promise<SourceChunkRecord> {
+) {
 	throwIfAborted(signal);
 	const record = await transact(database, 'sourceChunks', 'readonly', ({ sourceChunks }) =>
 		request(sourceChunks.get(key))) as SourceChunkRecord | undefined;
@@ -223,7 +223,7 @@ async function readOwnerPage(
 	return locateSourceChunk(record, key, tokens[ownerIndex], index, ownerIndex, true, detachChunk);
 }
 
-function countMemorySourceChunks(rows: Iterable<unknown>): Map<string, number> {
+function countMemorySourceChunks(rows: Iterable<unknown>) {
 	const counts = new Map<string, number>();
 	for (const row of rows) {
 		const token = (row as Partial<SourceChunkRecord> | null)?.sourceToken;

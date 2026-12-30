@@ -2,7 +2,7 @@
 
 import { signatureChangeBeats } from './musical-grid.ts';
 import { createIndexedBeatFrameProjector } from './indexed-tempo-projector.ts';
-import { normalizeRational, type HoldTempoMap, type Rational, type SampleFrame } from './timeline-time.ts';
+import { normalizeRational, type HoldTempoMap, type SampleFrame } from './timeline-time.ts';
 import type { MidiFileSignature, MidiFileTempo } from './midi-file-types.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
@@ -41,7 +41,7 @@ function record(value: unknown) {
 	return isNonArrayObject(value) ? value as Readonly<Record<string, unknown>> : {};
 }
 
-function rational(value: unknown): Rational {
+function rational(value: unknown) {
 	const options = { maximumDenominator: Number.MAX_SAFE_INTEGER };
 	if (typeof value === 'number') return normalizeRational(value, options);
 	const candidate = record(value);

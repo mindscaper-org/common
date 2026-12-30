@@ -238,7 +238,7 @@ function alignedBlockStarts(
 	});
 }
 
-function structuralBlocks(project: ControllerProject, lookups: StructuralLookups): readonly StructuralBlock[] {
+function structuralBlocks(project: ControllerProject, lookups: StructuralLookups) {
 	const candidate = project as StructuralProject;
 	const sequences = candidate.sequences;
 	if (!hasSequenceHierarchyProjectAuthority(project) || !sequences || sequences.length === 0) {
@@ -288,7 +288,7 @@ function structuralBlocks(project: ControllerProject, lookups: StructuralLookups
 	return Object.freeze(blocks);
 }
 
-function legacyStructuralBlocks(tracks: readonly ControllerTrack[]): readonly StructuralBlock[] {
+function legacyStructuralBlocks(tracks: readonly ControllerTrack[]) {
 	const consumed = new Set<string>();
 	const blocks: StructuralBlock[] = [];
 	for (const track of tracks) {

@@ -72,19 +72,19 @@ export function createVideoRateStretchService(
 		);
 	}
 
-	function preview(request: FrameCanonicalRateStretchRequest): FrameCanonicalRateStretchPlan {
+	function preview(request: FrameCanonicalRateStretchRequest) {
 		dependencies.lifetime.assertActive();
 		return plan(request).result;
 	}
 
-	function commit(request: FrameCanonicalRateStretchRequest): FrameCanonicalRateStretchPlan {
+	function commit(request: FrameCanonicalRateStretchRequest) {
 		dependencies.lifetime.assertActive();
 		if (dependencies.editingBlocked()) throw new RangeError('Editing is blocked.');
 		const { project, result } = plan(request);
 		return commitPlan(project, result);
 	}
 
-	function commitStep(step: FrameCanonicalClipFocusStep): FrameCanonicalRateStretchPlan {
+	function commitStep(step: FrameCanonicalClipFocusStep) {
 		dependencies.lifetime.assertActive();
 		if (dependencies.editingBlocked()) throw new RangeError('Editing is blocked.');
 		const project = dependencies.getProject();
@@ -95,7 +95,7 @@ export function createVideoRateStretchService(
 	function commitPlan(
 		project: unknown,
 		result: FrameCanonicalRateStretchPlan,
-	): FrameCanonicalRateStretchPlan {
+	) {
 		if (result.kind !== 'noop') {
 			dependencies.commit(prepareTransformClipsCommand(project, result.transforms));
 		}

@@ -129,7 +129,7 @@ export function normalizeAudioWarpCoordinate(value: unknown, name: string): Rati
 	return readWarpRational(value, name, AUDIO_EDITOR_COORDINATE_MAXIMUM_DENOMINATOR);
 }
 
-function readWarpRational(value: unknown, name: string, maximumDenominator?: number): Rational {
+function readWarpRational(value: unknown, name: string, maximumDenominator?: number) {
 	const bound = maximumDenominator === undefined ? {} : { maximumDenominator };
 	if (typeof value === 'number') return normalizeRational(value, bound);
 	const record = readClosedDomainRecord(value, name, ['num', 'den']);

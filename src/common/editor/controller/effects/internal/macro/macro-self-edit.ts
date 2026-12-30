@@ -18,7 +18,7 @@ export function createMacroSelfEdit(library: Library, source: string, scriptId?:
 	let published: MacroScriptRecord | null = null;
 	return Object.freeze({ source: () => staged, replaceSource, commit, rollback });
 
-	function replaceSource(value: unknown): null {
+	function replaceSource(value: unknown) {
 		if (!original) throw new Error('Only a saved program can replace its own source.');
 		if (typeof value !== 'string') throw new TypeError('Program source must be a string.');
 		staged = normalizeMacroScript({ ...original, source: value }).source;

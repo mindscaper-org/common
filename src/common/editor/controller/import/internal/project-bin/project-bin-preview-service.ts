@@ -293,7 +293,7 @@ export function createProjectBinPreviewService(
 		return changed;
 	}
 
-	function createOwnedPreviewEngine(): ProjectBinPreviewEngine {
+	function createOwnedPreviewEngine() {
 		let engine: ProjectBinPreviewEngine | null = null;
 		engine = dependencies.createPreviewEngine({
 			onState: (state) => { handlePreviewState(engine, state); },
@@ -301,7 +301,7 @@ export function createProjectBinPreviewService(
 		return engine;
 	}
 
-	function handlePreviewState(engine: ProjectBinPreviewEngine | null, state: string): void {
+	function handlePreviewState(engine: ProjectBinPreviewEngine | null, state: string) {
 		const active = dependencies.getPreview();
 		if (!engine || previewEngine !== engine || dependencies.lifetime.inactive) return;
 		if (state === 'playing' && !playbackRequested) { engine.pause(); return; }

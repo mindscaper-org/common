@@ -272,12 +272,12 @@ function edgeDestinationLabel(mixer: DataRecord | null, destination: DataRecord 
 	return 'Route';
 }
 
-function namedMixerItem(mixer: DataRecord | null, collection: string, id: string): string | null {
+function namedMixerItem(mixer: DataRecord | null, collection: string, id: string) {
 	const item = records(own(mixer, collection)).find((candidate) => own(candidate, 'id') === id);
 	return text(own(item ?? null, 'name'));
 }
 
-function effectValueForDescriptor(effect: DataRecord, descriptor: ParameterDescriptor): number {
+function effectValueForDescriptor(effect: DataRecord, descriptor: ParameterDescriptor) {
 	if (descriptor.address.kind !== 'effect') return descriptor.defaultValue;
 	const address = descriptor.address;
 	const params = record(own(effect, 'params'));

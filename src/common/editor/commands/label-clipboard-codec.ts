@@ -56,7 +56,7 @@ export function normalizeLabelClipboardDescriptor(value: unknown): LabelClipboar
 		tracks: [], annotations: [], takeGroups: [], labels };
 }
 
-function exactRecord(value: unknown, fields: readonly string[]): Record<string, unknown> {
+function exactRecord(value: unknown, fields: readonly string[]) {
 	if (!isNonArrayObject(value)
 		|| ![Object.prototype, null].includes(Object.getPrototypeOf(value) as object | null)) throw new TypeError('A label clipboard plain record is required.');
 	const keys = Reflect.ownKeys(value);

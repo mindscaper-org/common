@@ -55,7 +55,7 @@ export function videoMotionAnalysisSettingsMatchV1(settingsSha256: string, stack
 		|| (tracking !== stack && settingsSha256 === settingsDigest(stack));
 }
 
-function trackingStack(stack: VideoProcessorStackV1): VideoProcessorStackV1 {
+function trackingStack(stack: VideoProcessorStackV1) {
 	const processors = stack.processors.filter(({ kind, enabled }) => kind === 'tracking' && enabled);
 	return processors.length === stack.processors.length ? stack : { ...stack, processors };
 }
@@ -101,7 +101,7 @@ export function requireVideoMotionAnalysisBodyV1(
 	return body;
 }
 
-function decodeAnalysisBody(bytesValue: Uint8Array, reference: VideoMotionAnalysisReferenceV1): VideoMotionAnalysisBodyV1 {
+function decodeAnalysisBody(bytesValue: Uint8Array, reference: VideoMotionAnalysisReferenceV1) {
 	const bytes = wholeBytes(bytesValue);
 	if (bytes.byteLength !== reference.byteLength
 		|| bytesToHex(sha256(bytes)) !== reference.sha256) {
@@ -174,7 +174,7 @@ export function encodeVideoMotionAnalysisBodyV1(body: VideoMotionAnalysisBodyV1)
 	return Uint8Array.from(UTF8.encode(JSON.stringify(body)));
 }
 
-function wholeBytes(value: unknown): Uint8Array<ArrayBuffer> {
+function wholeBytes(value: unknown) {
 	if (!(value instanceof Uint8Array) || value.byteOffset !== 0
 		|| value.byteLength !== value.buffer.byteLength) {
 		throw new TypeError('The motion analysis body requires one whole Uint8Array.');
@@ -182,7 +182,7 @@ function wholeBytes(value: unknown): Uint8Array<ArrayBuffer> {
 	return Uint8Array.from(value);
 }
 
-function exactRecord(value: unknown, fields: readonly string[], name: string): Record<string, unknown> {
+function exactRecord(value: unknown, fields: readonly string[], name: string) {
 	if (!isNonArrayObject(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) throw new TypeError(`${name} must be a plain record.`);
 	const record = value as Record<string, unknown>;

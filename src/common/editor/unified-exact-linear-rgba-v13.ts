@@ -296,7 +296,7 @@ function place(
 	displayHeight: number,
 	opacity: number,
 	mask?: Uint8Array,
-): void {
+) {
 	const [a, b, c, d, e, f] = geometry.sourceDisplayToCanvas;
 	const determinant = a * d - b * c;
 	if (!Number.isFinite(determinant) || Math.abs(determinant) < 1e-15) {
@@ -364,7 +364,7 @@ function placeAxisAligned(
 	opacity: number,
 	determinant: number,
 	mask?: Uint8Array,
-): void {
+) {
 	const [a, b, c, d, e, f] = geometry.sourceDisplayToCanvas;
 	const crop = geometry.sourcePixels;
 	const pixels = source.pixels;
@@ -457,7 +457,7 @@ function bilinearChannel(a: number, b: number, c: number, d: number, mixX: numbe
 }
 
 
-function blend(backdrop: number, source: number, mode: UnifiedExactLinearBlendModeV13): number {
+function blend(backdrop: number, source: number, mode: UnifiedExactLinearBlendModeV13) {
 	if (mode === 'add') return Math.min(1, backdrop + source);
 	if (mode === 'multiply') return backdrop * source;
 	if (mode === 'screen') return backdrop + source - backdrop * source;
@@ -470,7 +470,7 @@ function blend(backdrop: number, source: number, mode: UnifiedExactLinearBlendMo
 	return source;
 }
 
-function rgbaFrame(value: unknown, name: string): UnifiedExactRenderRgbaFrameV13 | UnifiedExactLinearSourceFrame {
+function rgbaFrame(value: unknown, name: string) {
 	if (!value || typeof value !== 'object') throw new TypeError(`${name} must be an RGBA frame.`);
 	const frame = value as Partial<UnifiedExactRenderRgbaFrameV13 | UnifiedExactLinearSourceFrame>;
 	const width = dimension(frame.width, `${name} width`);
@@ -491,7 +491,7 @@ function rgbaFrame(value: unknown, name: string): UnifiedExactRenderRgbaFrameV13
 function premultipliedFrame(
 	value: unknown,
 	name: string,
-): UnifiedExactLinearPremultipliedFrameV13 {
+) {
 	if (!value || typeof value !== 'object') throw new TypeError(`${name} must be a working frame.`);
 	const frame = value as Partial<UnifiedExactLinearPremultipliedFrameV13>;
 	const width = dimension(frame.width, `${name} width`);

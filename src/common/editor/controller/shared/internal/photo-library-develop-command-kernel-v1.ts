@@ -118,7 +118,7 @@ export function capturePhotoDevelopPortForProfileV1<Profile extends PhotoDevelop
 }
 type Presets<Profile extends PhotoDevelopProfileV1> = Profile extends 'current4' ? PhotoLibraryDevelopPresetsPortCurrentV1 : PhotoLibraryDevelopPresetsPortV3;
 type Settings<Profile extends PhotoDevelopProfileV1> = Profile extends 'current4' ? PhotoLibraryDevelopSettingsPortCurrentV1 : PhotoLibraryDevelopSettingsPortV3;
-function capturePresetsCurrent<Profile extends PhotoDevelopProfileV1>(_profile: Profile, value: unknown): Readonly<Presets<Profile>> | undefined {
+function capturePresetsCurrent<Profile extends PhotoDevelopProfileV1>(_profile: Profile, value: unknown) {
 	if (value === undefined) return undefined;
 	const input = record(value, 'Current presets capability', ['create', 'parse', 'serialize', 'list', 'read', 'write']);
 	return Object.freeze({ create: pin(field(input, 'create', 'Current presets capability') as Presets<Profile>['create'], value),
@@ -128,7 +128,7 @@ function capturePresetsCurrent<Profile extends PhotoDevelopProfileV1>(_profile: 
 		read: pin(field(input, 'read', 'Current presets capability') as Presets<Profile>['read'], value),
 		write: pin(field(input, 'write', 'Current presets capability') as Presets<Profile>['write'], value) }) as Readonly<Presets<Profile>>;
 }
-function captureSettingsCurrent<Profile extends PhotoDevelopProfileV1>(_profile: Profile, value: unknown): Readonly<Settings<Profile>> | undefined {
+function captureSettingsCurrent<Profile extends PhotoDevelopProfileV1>(_profile: Profile, value: unknown) {
 	if (value === undefined) return undefined;
 	const input = record(value, 'Current settings capability', ['copy', 'copySelected', 'merge', 'adjust', 'applyBatch']);
 	return Object.freeze({ copy: pin(field(input, 'copy', 'Current settings capability') as Settings<Profile>['copy'], value),
@@ -144,7 +144,7 @@ function captureOriginal(value: unknown, derived: boolean): Readonly<PhotoLibrar
 	return Object.freeze({ withFrame: pin(field(input, 'withFrame', 'Develop Original capability') as PhotoLibraryDevelopOriginalPortV1['withFrame'], value),
 		...(withDerivedFrame !== undefined && { withDerivedFrame: pin(withDerivedFrame as NonNullable<PhotoLibraryDevelopOriginalCapabilityCurrentV1['withDerivedFrame']>, value) }) });
 }
-function pin<Method extends (...args: never[]) => unknown>(method: Method, receiver: unknown): Method {
+function pin<Method extends (...args: never[]) => unknown>(method: Method, receiver: unknown) {
 	if (typeof method !== 'function') throw new TypeError('Current Develop requires callable capabilities.');
 	return ((...args: unknown[]) => Reflect.apply(method, receiver, args)) as unknown as Method;
 }

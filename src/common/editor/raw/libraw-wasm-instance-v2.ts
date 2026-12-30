@@ -100,7 +100,7 @@ function decode(native: Native, profile: RawRecoveryProfileV2, mode: 1 | 3): Rea
 	} catch (error) { new NativeBytes(pixels.buffer).fill(0); throw error; }
 }
 
-function privateInput(value: Uint8Array<ArrayBuffer>): Uint8Array<ArrayBuffer> {
+function privateInput(value: Uint8Array<ArrayBuffer>) {
 	if (!(value instanceof NativeBytes) || Object.getPrototypeOf(value) !== NativeBytes.prototype) throw new TypeError('LibRaw recovery requires native RAW bytes.');
 	for (const name of ['buffer', 'byteLength', 'byteOffset', 'length']) if (Object.hasOwn(value, name)) throw new TypeError('RAW recovery input may not shadow its native geometry.');
 	const buffer = Reflect.apply(BUFFER, value, []) as ArrayBuffer, length = Number(Reflect.apply(LENGTH, value, []));
@@ -140,7 +140,7 @@ function integer(native: Native, name: FunctionName) {
 function dimension(native: Native, name: FunctionName) {
 	const value = integer(native, name); if (value < 16 || value > 8192) throw new RangeError('LibRaw recovery output dimension exceeds its declared profile.'); return value;
 }
-function span(native: Native, pointer: number, length: number, alignment: number): Uint8Array<ArrayBuffer> {
+function span(native: Native, pointer: number, length: number, alignment: number) {
 	boundedMemory(native.memory);
 	if (!isSafeIntegerInRange(pointer, 1) || pointer % alignment !== 0 || pointer + length > native.memory.buffer.byteLength) {
 		throw new RangeError('LibRaw recovery pointer exceeds its admitted native memory.');

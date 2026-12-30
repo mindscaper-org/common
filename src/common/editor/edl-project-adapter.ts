@@ -267,7 +267,7 @@ function describeOmissions(
 	tracks: readonly ProjectTrack[],
 	selected: ProjectTrack,
 	isVisible: (track: ProjectTrack) => boolean,
-): readonly EdlOmission[] {
+) {
 	const items: EdlOmission[] = [];
 	for (const track of tracks) {
 		if (track.id === selected.id) continue;

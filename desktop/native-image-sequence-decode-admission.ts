@@ -180,7 +180,7 @@ export async function authenticateFramescaperDecodedImageSequencePack(
 	return Object.freeze({ width, height, frameCount });
 }
 
-async function digestHandle(handle: FileHandle, byteLength: number): Promise<string> {
+async function digestHandle(handle: FileHandle, byteLength: number) {
 	const hash = createHash('sha256');
 	const bytes = Buffer.allocUnsafe(Math.min(MAXIMUM_DIGEST_CHUNK_BYTES, byteLength));
 	for (let offset = 0; offset < byteLength;) {
@@ -212,7 +212,7 @@ function exactProjectBundle(value: unknown, projectId: string, revision: number)
 	return Object.freeze({ document: document as Record<string, unknown>, bodies: row.bodies as readonly unknown[] });
 }
 
-function exactProjectSequenceSource(document: Record<string, unknown>, sourceId: string): NativeMediaImageSequenceSourceV25 {
+function exactProjectSequenceSource(document: Record<string, unknown>, sourceId: string) {
 	if (!Array.isArray(document.sources)) throw new TypeError('The baseline project has no source inventory.');
 	const matches = document.sources.filter((value) => value && typeof value === 'object' && !Array.isArray(value)
 		&& (value as Record<string, unknown>).id === sourceId);

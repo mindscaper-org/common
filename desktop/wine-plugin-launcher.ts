@@ -93,7 +93,7 @@ export function createWinePluginLauncher(options: Readonly<{
 	});
 }
 
-async function authenticate(artifact: NativeChildIsolationArtifactDescriptor): Promise<FileHandle> {
+async function authenticate(artifact: NativeChildIsolationArtifactDescriptor) {
 	const handle = await open(artifact.path, constants.O_RDONLY | constants.O_NOFOLLOW);
 	try {
 		const metadata = await handle.stat({ bigint: true });
@@ -108,7 +108,7 @@ async function authenticate(artifact: NativeChildIsolationArtifactDescriptor): P
 	} catch (error) { await handle.close(); throw error; }
 }
 
-function wineEnvironment(wine: string, bridge: string, server: string): NodeJS.ProcessEnv {
+function wineEnvironment(wine: string, bridge: string, server: string) {
 	const environment: NodeJS.ProcessEnv = {};
 	for (const key of ['HOME', 'USER', 'LOGNAME', 'LANG', 'LC_ALL', 'DISPLAY', 'XAUTHORITY', 'WAYLAND_DISPLAY',
 		'XDG_RUNTIME_DIR', 'DBUS_SESSION_BUS_ADDRESS', 'WINEPREFIX', 'WINEDLLOVERRIDES', 'WINEESYNC', 'WINEFSYNC']) {

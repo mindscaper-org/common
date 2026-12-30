@@ -12,7 +12,7 @@ export function createVideoTimelineIndex<Clip extends TimelineClip, Source exten
 	const sourceById = new Map((project.sources ?? []).map(source => [source.id, source]));
 	const tracks = Array.isArray(project.tracks) ? project.tracks : [];
 	const byTrack = new Map<Track, readonly Clip[]>();
-	function ordered(track: Track): readonly Clip[] {
+	function ordered(track: Track) {
 		let clips = byTrack.get(track);
 		if (!clips) { clips = prepareTrack(track, clipById); byTrack.set(track, clips); }
 		return clips;

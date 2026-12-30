@@ -34,7 +34,7 @@ export function createMacroViewService(runtime: Runtime) {
 	let restorationOwner: object | null = null;
 	return Object.freeze({ snapshot, set, zoom, bindViewport, captureTransient, restoreTransient });
 
-	function bindViewport(port: MacroViewportPort): () => void {
+	function bindViewport(port: MacroViewportPort) {
 		const binding = { projectId: project().id, port };
 		viewport = binding;
 		return () => { if (viewport === binding) viewport = null; };
@@ -149,7 +149,7 @@ function trackUpdates(value: unknown, tracks: readonly ViewTrack[]) {
 	});
 }
 
-function object(value: unknown): Readonly<Record<string, unknown>> {
+function object(value: unknown) {
 	if (!isNonArrayObject(value)) throw new TypeError('A view needs an options object.');
 	return value as Readonly<Record<string, unknown>>;
 }

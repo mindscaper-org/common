@@ -11,7 +11,7 @@ export function localizeTrackAutomationTargets(targets: readonly TrackAutomation
 	const local = resolveEditorCopyScope('trackAutomation', TRACK_AUTOMATION_COPY_BY_LOCALE.en, copy);
 	return targets.map(target => localizeTarget(target, copy, local));
 }
-function localizeTarget(target: TrackAutomationTargetV21, copy: Copy, local: Readonly<Record<keyof typeof TRACK_AUTOMATION_COPY_BY_LOCALE.en, string>>): TrackAutomationTargetV21 {
+function localizeTarget(target: TrackAutomationTargetV21, copy: Copy, local: Readonly<Record<keyof typeof TRACK_AUTOMATION_COPY_BY_LOCALE.en, string>>) {
 	const presentation = target.presentation;
 	if (!presentation) return target;
 	let label = target.label, groupLabel = target.groupLabel;

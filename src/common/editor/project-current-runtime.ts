@@ -86,7 +86,7 @@ export function isFoundationProjectAuthority(
 	return isBaselineFoundationProject(project) || isFoundationProjectSchema(project);
 }
 
-function recordArray(value: unknown, name: string): DataRecord[] {
+function recordArray(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((candidate, index) => {
 		if (!isNonArrayObject(candidate)) {

@@ -32,7 +32,7 @@ export function evaluateMotionIntrinsic(name: MotionExpressionIntrinsic, args: r
 	if (name === 'ease') t = t * t * (3 - 2 * t); else if (name === 'easeIn') t *= t; else if (name === 'easeOut') t = 1 - (1 - t) ** 2;
 	return zip(args[3], args[4], (a, b) => a + (b - a) * t, span);
 }
-function capability(name: 'reference' | 'valueAtTime' | 'loopIn' | 'loopOut' | 'audioAmplitude', args: readonly MotionExpressionValue[], context: MotionExpressionContext, span: MotionExpressionSpan): MotionExpressionValue {
+function capability(name: 'reference' | 'valueAtTime' | 'loopIn' | 'loopOut' | 'audioAmplitude', args: readonly MotionExpressionValue[], context: MotionExpressionContext, span: MotionExpressionSpan) {
 	const unavailable = (): never => { throw new MotionExpressionError('unavailable', `${name} has no prepared motion evaluation capability.`, span); };
 	if (name === 'reference') return context.reference ? context.reference(args[0] as string) : unavailable();
 	if (name === 'valueAtTime') return args.length === 1 ? context.valueAtTime ? context.valueAtTime(number(args[0], span)) : unavailable() : context.reference ? context.reference(args[0] as string, number(args[1], span)) : unavailable();

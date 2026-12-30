@@ -53,7 +53,7 @@ export function validateLegacyVideoOutput(prefix: Uint8Array, byteLength: number
 	function invalid(): never { throw new Error(`The legacy video encoder returned invalid ${format} output.`); }
 }
 
-function hasMotionJpegStream(view: DataView): boolean {
+function hasMotionJpegStream(view: DataView) {
 	if (view.byteLength < 24 || view.getUint32(12) !== 0x4c495354 || view.getUint32(20) !== 0x6864726c) return false;
 	const headerEnd = 20 + view.getUint32(16, true);
 	if (headerEnd > view.byteLength) return false;

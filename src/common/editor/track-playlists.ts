@@ -69,7 +69,7 @@ function reservePlaylistIdentity(original: string, used: Set<string>) {
 }
 
 /** A recalled copy keeps its own group when the moved original still occupies that group. */
-function forkRecalledGroups(project: Data, current: readonly Data[], recalled: readonly Data[], groups: ReadonlySet<string>): void {
+function forkRecalledGroups(project: Data, current: readonly Data[], recalled: readonly Data[], groups: ReadonlySet<string>) {
 	const reserved = new Set<string>();
 	const reserveGroups = (clips: readonly Data[]) => {
 		for (const clip of clips) if (typeof clip.groupId === 'string') reserved.add(clip.groupId);

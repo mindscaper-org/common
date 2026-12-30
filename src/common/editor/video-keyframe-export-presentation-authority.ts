@@ -333,7 +333,7 @@ function uniformDescriptor(
 function localPosition(
 	value: unknown,
 	outerFrameCount: number,
-): Readonly<{ num: number; den: number; outerCell: number }> {
+) {
 	const position = closedRecord(value, 'video keyframe export local sequence position', ['num', 'den']);
 	const num = nonNegativeSafeInteger(position.num, 'localSequencePosition.num');
 	const den = positiveSafeInteger(position.den, 'localSequencePosition.den');
@@ -449,7 +449,7 @@ function compareExact(left: ExactSourceTime, right: ExactSourceTime): -1 | 0 | 1
 	return difference < 0n ? -1 : difference > 0n ? 1 : 0;
 }
 
-function checkedMultiply(left: bigint, right: bigint): bigint {
+function checkedMultiply(left: bigint, right: bigint) {
 	if (left !== 0n && right !== 0n && bitLength(left) + bitLength(right) - 1 > MAXIMUM_EXACT_BITS) {
 		throw new RangeError('Video keyframe export exact presentation complexity exceeds its limit.');
 	}
@@ -458,7 +458,7 @@ function checkedMultiply(left: bigint, right: bigint): bigint {
 	return result;
 }
 
-function checkedAdd(left: bigint, right: bigint): bigint {
+function checkedAdd(left: bigint, right: bigint) {
 	const result = left + right;
 	assertExact(result);
 	return result;
@@ -478,14 +478,14 @@ function absolute(value: bigint) {
 	return value < 0n ? -value : value;
 }
 
-function greatestCommonDivisor(left: bigint, right: bigint): bigint {
+function greatestCommonDivisor(left: bigint, right: bigint) {
 	left = absolute(left);
 	right = absolute(right);
 	while (right !== 0n) [left, right] = [right, left % right];
 	return left || 1n;
 }
 
-function closedRecord(value: unknown, name: string, fields: readonly string[]): Readonly<Record<string, unknown>> {
+function closedRecord(value: unknown, name: string, fields: readonly string[]) {
 	const source = record(value, name);
 	const keys = Reflect.ownKeys(source);
 	if (keys.length !== fields.length
@@ -498,7 +498,7 @@ function closedRecord(value: unknown, name: string, fields: readonly string[]): 
 	return Object.freeze(result);
 }
 
-function record(value: unknown, name: string): Readonly<Record<string, unknown>> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be a record.`);
 	const prototype = Object.getPrototypeOf(value);
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${name} must be a plain record.`);
@@ -513,7 +513,7 @@ function data(value: object, key: string, name: string): unknown {
 	return descriptor.value;
 }
 
-function denseArray(value: unknown, name: string, maximum: number): readonly unknown[] {
+function denseArray(value: unknown, name: string, maximum: number) {
 	if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype || value.length > maximum) {
 		throw new RangeError(`${name} must be a bounded ordinary array.`);
 	}

@@ -244,7 +244,7 @@ function videoClipsOnTracks(
 	return result;
 }
 
-function videoClipRange(clip: DataRecord, sequenceId: string): Readonly<{ start: number; end: number }> {
+function videoClipRange(clip: DataRecord, sequenceId: string) {
 	const id = nonEmptyId(clip.id, 'clip.id');
 	if (String(clip.sequenceId ?? sequenceId) !== sequenceId) {
 		throw new RangeError(`Video clip ${id} does not belong to sequence ${sequenceId}.`);

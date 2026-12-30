@@ -31,7 +31,7 @@ export function useEffectPluginHeaderHost(value: unknown) {
 	return { host, snapshot: useSyncExternalStore(ports.subscribe, ports.snapshot, ports.snapshot) };
 }
 
-function resolveHost(value: unknown): EffectPluginHeaderHost | null {
+function resolveHost(value: unknown) {
 	if (!value || typeof value !== 'object') return null;
 	const host = value as Partial<EffectPluginHeaderHost>;
 	return typeof host.subscribe === 'function' && typeof host.getSnapshot === 'function'

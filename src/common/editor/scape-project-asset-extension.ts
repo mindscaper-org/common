@@ -137,7 +137,7 @@ function extensionKinds(
 	value: unknown,
 	reserved: ReadonlySet<string>,
 	label: string,
-): readonly string[] {
+) {
 	if (!Array.isArray(value) || value.length < 1 || value.length > 64) {
 		throw new TypeError(`The Scape extension ${label} kinds must be a bounded array.`);
 	}

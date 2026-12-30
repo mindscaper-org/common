@@ -84,7 +84,7 @@ function snapshotWire(value: unknown, name: string): VideoKeyframeCommandWire {
 }
 
 /** Reject binary and negative zero before structuredClone can allocate or alter JSON meaning. */
-function assertExactJsonWire(value: object): void {
+function assertExactJsonWire(value: object) {
 	const pending: unknown[] = [value];
 	while (pending.length > 0) {
 		const candidate = pending.pop();

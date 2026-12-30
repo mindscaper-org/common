@@ -33,13 +33,13 @@ export function createMotionSavePublication(input: Input): MotionSavePublication
 		name: basename(input.path), byteLength: input.byteLength, sha256: input.sha256, publication, transactionId: input.transactionId,
 		...(cleanupError !== undefined && { cleanupError }),
 	});
-	async function owned(): Promise<MotionReadSaveJournal> {
+	async function owned() {
 		await assertMotionSaveDirectory(input.path, input.parent);
 		const current = await readMotionSaveJournal(input.path);
 		if (!current || current.journal.transactionId !== input.transactionId) throw new Error('Motion Save transaction ownership changed.');
 		return current;
 	}
-	async function prepare(): Promise<MotionSaveFileReceipt> {
+	async function prepare() {
 		if (published) return published;
 		if (stopped) throw new Error('Motion Save transaction was cancelled.');
 		await assertMotionSaveDirectory(input.path, input.parent);
@@ -79,7 +79,7 @@ export function createMotionSavePublication(input: Input): MotionSavePublication
 		await rm(input.temporary, { force: true });
 		await syncMotionSaveDirectory(input.path, input.parent);
 	}
-	async function publish(): Promise<MotionSaveFileReceipt> {
+	async function publish() {
 		if (published) return published;
 		if (!prepared || stopped) throw new Error('Prepare the complete Motion Save before publication.');
 		const current = await owned();
@@ -161,7 +161,7 @@ export async function acknowledgeMotionSaveRecovery(path: string, transactionId:
 	await syncMotionSaveDirectory(path, selectedParent);
 	await removeMotionSaveJournal(path, transactionId, selectedParent); await syncMotionSaveDirectory(path, selectedParent);
 }
-async function rollbackMotionSavePublication(path: string, captured: MotionReadSaveJournal, parent: MotionSaveDirectoryIdentity, options: MotionSavePublicationOptions, retainRecovery = false): Promise<MotionSaveFingerprint | null | undefined> {
+async function rollbackMotionSavePublication(path: string, captured: MotionReadSaveJournal, parent: MotionSaveDirectoryIdentity, options: MotionSavePublicationOptions, retainRecovery = false) {
 	await assertMotionSaveDirectory(path, parent);
 	const current = await readMotionSaveJournal(path);
 	if (!current || current.checksum !== captured.checksum || current.journal.phase !== 'pending') throw new Error('Motion Save transaction changed before rollback.');

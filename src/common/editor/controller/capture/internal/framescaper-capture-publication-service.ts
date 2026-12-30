@@ -264,7 +264,7 @@ async function retainRetryable(
 async function rollbackOwned(
 	owned: readonly FramescaperOwnedCaptureAssetPublication[],
 	cause: unknown,
-): Promise<void> {
+) {
 	const failures: unknown[] = [];
 	for (let index = owned.length - 1; index >= 0; index -= 1) {
 		try {
@@ -314,7 +314,7 @@ function resolvedTimelineDuration(
 	return Number(value);
 }
 
-function normalizePublication(value: FramescaperOwnedCaptureAssetPublication): FramescaperOwnedCaptureAssetPublication {
+function normalizePublication(value: FramescaperOwnedCaptureAssetPublication) {
 	if (!isNonArrayObject(value)
 		|| !value.source || typeof value.source !== 'object' || Array.isArray(value.source)
 		|| typeof value.discardIfCurrent !== 'function') {
@@ -324,7 +324,7 @@ function normalizePublication(value: FramescaperOwnedCaptureAssetPublication): F
 	return value;
 }
 
-function normalizeCommitResult(value: FramescaperCaptureAtomicCommitResult): FramescaperCaptureAtomicCommitResult {
+function normalizeCommitResult(value: FramescaperCaptureAtomicCommitResult) {
 	if (!isNonArrayObject(value)
 		|| (value.status !== 'committed' && value.status !== 'cas-mismatch')) {
 		throw new TypeError('Capture atomic commit returned an invalid status.');

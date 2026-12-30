@@ -147,7 +147,7 @@ function createCollector(
 function validateRawChunk(raw: Uint8Array, id: string, name: string, options: Readonly<{
 	accept: (id: string, listType: string | null) => boolean;
 	rejection: (id: string) => string;
-}>): void {
+}>) {
 	if (raw.byteLength < 8) throw new RangeError(`${name} is truncated.`);
 	const rawId = String.fromCharCode(...raw.subarray(0, 4));
 	if (rawId !== id) throw new RangeError(`${name} ID disagrees with its raw header.`);
@@ -183,7 +183,7 @@ function encodeBase64(value: Uint8Array) {
 	return btoa(binary);
 }
 
-function record(value: unknown, name: string): Record<string, unknown> {
+function record(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Record<string, unknown>;
 }

@@ -53,7 +53,7 @@ function movieBox({ configuration, frameCount, packetSizes }: AlacPackets): Uint
 	return box('moov', movieHeader, box('trak', trackHeader, box('mdia', mediaHeader, handler, box('minf', information, reference, table))));
 }
 
-function box(type: string, ...parts: readonly Uint8Array[]): Uint8Array<ArrayBuffer> {
+function box(type: string, ...parts: readonly Uint8Array[]) {
 	const bytes = new Uint8Array(parts.reduce((size, part) => size + part.byteLength, 8));
 	dataView(bytes).setUint32(0, bytes.byteLength);
 	bytes.set(textEncoder.encode(type), 4);
@@ -65,7 +65,7 @@ function box(type: string, ...parts: readonly Uint8Array[]): Uint8Array<ArrayBuf
 	return bytes;
 }
 
-function words(...values: number[]): Uint8Array<ArrayBuffer> {
+function words(...values: number[]) {
 	const bytes = new Uint8Array(values.length * 4);
 	const view = dataView(bytes);
 	for (const [index, value] of values.entries()) view.setUint32(index * 4, value);

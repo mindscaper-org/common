@@ -374,7 +374,7 @@ function exact(value: unknown, name: string, fields: readonly string[], schemaVe
 	return record;
 }
 
-function timelineRange(record: ClosedDomainRecord, name: string): Readonly<{ sequenceStartFrame: number; sequenceFrameCount: number }> {
+function timelineRange(record: ClosedDomainRecord, name: string) {
 	const sequenceStartFrame = nonNegativeSafeInteger(field(record, 'sequenceStartFrame', name), `${name}.sequenceStartFrame`);
 	const sequenceFrameCount = boundedPositiveInteger(field(record, 'sequenceFrameCount', name), VIDEO_VISUAL_MODEL_LIMITS_V1.maximumFrameCount, `${name}.sequenceFrameCount`);
 	if (!Number.isSafeInteger(sequenceStartFrame + sequenceFrameCount)) throw new RangeError(`The ${name} sequence range must end at a safe integer.`);
@@ -390,7 +390,7 @@ function frameRate(value: unknown): Rational {
 	return Object.freeze({ num, den });
 }
 
-function idCollection(value: unknown, name: string, minimum: number, maximum: number): readonly string[] {
+function idCollection(value: unknown, name: string, minimum: number, maximum: number) {
 	const candidates = readClosedDomainArray(value, name, minimum, maximum);
 	const seen = new Set<string>();
 	const result = candidates.map((candidate, index) => {

@@ -96,7 +96,7 @@ function assertFrames(
 	}
 }
 
-function videoSource(request: AssistanceWorkflowV1, sourceId: string): AssistanceWorkflowSourceRangeV1 {
+function videoSource(request: AssistanceWorkflowV1, sourceId: string) {
 	const matches = request.fence.sourceRanges.filter((source) =>
 		source.mediaKind === 'video' && source.sourceId === sourceId);
 	if (matches.length !== 1) {
@@ -105,7 +105,7 @@ function videoSource(request: AssistanceWorkflowV1, sourceId: string): Assistanc
 	return matches[0]!;
 }
 
-function soleVideoSource(request: AssistanceWorkflowV1): AssistanceWorkflowSourceRangeV1 {
+function soleVideoSource(request: AssistanceWorkflowV1) {
 	const matches = request.fence.sourceRanges.filter(({ mediaKind }) => mediaKind === 'video');
 	if (matches.length !== 1) {
 		throw new TypeError('Owned video geometry has ambiguous aggregate source authority.');
@@ -117,7 +117,7 @@ function occurrenceSource(
 	request: AssistanceWorkflowV1,
 	mediaKind: 'audio' | 'video',
 	occurrenceId: string,
-): AssistanceWorkflowSourceRangeV1 {
+) {
 	const matches = request.fence.sourceRanges.filter((source) => source.mediaKind === mediaKind
 		&& source.occurrenceIds.includes(occurrenceId));
 	if (matches.length !== 1) {

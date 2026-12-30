@@ -46,7 +46,7 @@ export async function apeTagEnd(file: Blob, audioStart: number, signal?: AbortSi
 	return file.size;
 }
 
-async function isExternalWavPackTrailer(file: Blob, offset: number, position: number, signal?: AbortSignal): Promise<boolean> {
+async function isExternalWavPackTrailer(file: Blob, offset: number, position: number, signal?: AbortSignal) {
 	while (offset < position) {
 		const header = await metadataBlobBytes(file, offset, offset + 32, signal);
 		if (new TextDecoder().decode(header.subarray(0, 4)) !== 'wvpk') return true;

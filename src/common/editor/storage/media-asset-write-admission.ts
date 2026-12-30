@@ -66,7 +66,7 @@ export class MediaAssetWriteAdmission {
 
 	failCleanup(error: unknown): void { this.#finish({ error, ok: false }); }
 
-	#finish(settlement: MediaAssetWriteSettlement): void {
+	#finish(settlement: MediaAssetWriteSettlement) {
 		if (this.#completed) return;
 		this.#completed = true;
 		if (this.#externalListening) {

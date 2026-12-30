@@ -176,7 +176,7 @@ export function compareNativeAudioText(first: string, second: string): number {
 	return compareCodeUnits(first, second);
 }
 
-function plainRecord(value: unknown, label: string): Readonly<Record<string, unknown>> {
+function plainRecord(value: unknown, label: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${label} must be a plain record.`);
 	return value as Readonly<Record<string, unknown>>;
 }

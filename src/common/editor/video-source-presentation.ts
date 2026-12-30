@@ -6,7 +6,6 @@ import {
 } from './video-display-geometry.ts';
 import {
 	VIDEO_SOURCE_MAXIMUM_CODED_DIMENSION,
-	type VideoSourceCharacteristics,
 } from './video-source-characteristics.ts';
 import { normalizeVideoSourceCharacteristicsForConsumer } from './video-source-characteristics-consumer.ts';
 
@@ -91,7 +90,7 @@ export function resolveVideoSourceDisplaySize(source: unknown): { width: number;
 	return { width: geometry.displayWidth, height: geometry.displayHeight };
 }
 
-function readCharacteristics(source: unknown): VideoSourceCharacteristics | null {
+function readCharacteristics(source: unknown) {
 	if (!source || typeof source !== 'object') return null;
 	const record = source as Record<string, unknown>;
 	const candidate = record.characteristics;
@@ -107,7 +106,7 @@ function readCharacteristics(source: unknown): VideoSourceCharacteristics | null
 	}
 }
 
-function sourceRate(value: unknown): { num: number; den: number } | undefined {
+function sourceRate(value: unknown) {
 	if (!value || typeof value !== 'object') return undefined;
 	const rate = value as Record<string, unknown>;
 	const num = Number(rate.num);

@@ -148,7 +148,7 @@ function errorCode(error: unknown) {
 	return error && typeof error === 'object' && 'code' in error ? String(error.code) : '';
 }
 
-async function optionalStat(path: string): Promise<Stats | null> {
+async function optionalStat(path: string) {
 	try { return await lstat(path); }
 	catch (error) {
 		if (errorCode(error) === 'ENOENT') return null;
@@ -186,7 +186,7 @@ async function assertSafeAncestors(path: string) {
 
 async function preflight(
 	source: string, destination: string, purpose: PreflightPurpose, stage?: DesktopStorageCopyStage,
-): Promise<void> {
+) {
 	const destinationMetadata = await optionalStat(destination);
 	if (destinationMetadata === null && purpose === 'selection') return;
 	const sourceMetadata = await lstat(source);
@@ -208,7 +208,7 @@ async function preflight(
 	}
 }
 
-async function migrate(source: string, destination: string, io: MigrationOperations, stage?: DesktopStorageCopyStage): Promise<void> {
+async function migrate(source: string, destination: string, io: MigrationOperations, stage?: DesktopStorageCopyStage) {
 	const sourceMetadata = await lstat(source);
 	assertRegularEntry(source, sourceMetadata);
 	let destinationMetadata = await optionalStat(destination);
@@ -264,7 +264,7 @@ async function migrate(source: string, destination: string, io: MigrationOperati
 
 async function copyWithReceipt(
 	source: string, destination: string, sourceMetadata: Stats, io: MigrationOperations, copies: DesktopStorageCopyStage,
-): Promise<Stats | null> {
+) {
 	const staged = await copies.prepareFile(destination);
 	if (staged === null) return null;
 	await io.copyFile(source, staged, fsConstants.COPYFILE_EXCL);
@@ -290,7 +290,7 @@ function sameSnapshot(first: Stats, second: Stats) {
 		&& first.size === second.size && first.mtimeMs === second.mtimeMs && first.ctimeMs === second.ctimeMs;
 }
 
-async function fingerprint(path: string): Promise<{ metadata: Stats; sha256: string }> {
+async function fingerprint(path: string) {
 	const handle = await open(path, fsConstants.O_RDONLY | fsConstants.O_NOFOLLOW);
 	try {
 		const metadata = await handle.stat();
@@ -311,7 +311,7 @@ async function fingerprint(path: string): Promise<{ metadata: Stats; sha256: str
 	} finally { await handle.close(); }
 }
 
-async function verifyIdentical(source: string, destination: string): Promise<Stats> {
+async function verifyIdentical(source: string, destination: string) {
 	const sourceMetadata = await lstat(source);
 	const destinationMetadata = await lstat(destination);
 	assertRegularEntry(source, sourceMetadata);

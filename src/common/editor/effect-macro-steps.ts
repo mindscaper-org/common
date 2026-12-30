@@ -39,7 +39,7 @@ export interface EffectMacroStepOptions {
 	readonly context?: unknown;
 }
 
-function macroStepDefinitions(): Readonly<Record<string, unknown>> {
+function macroStepDefinitions() {
 	const definitions: Record<string, unknown> = { ...AUDIO_RACK_EFFECT_DEFINITIONS };
 	for (const [type, definition] of Object.entries(AUDIO_SELECTION_EFFECT_DEFINITIONS)) {
 		if (!Object.hasOwn(definitions, type)) definitions[type] = definition;

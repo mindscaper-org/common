@@ -37,7 +37,7 @@ export function remapTakeGroupSourceIds(
 	}
 }
 
-function takeSourceReferences(project: unknown): Record<string, unknown>[] {
+function takeSourceReferences(project: unknown) {
 	if (!isRecord(project) || !Array.isArray(project.takeGroups)) return [];
 	const references: Record<string, unknown>[] = [];
 	for (const group of project.takeGroups) {

@@ -90,7 +90,7 @@ export function thinAutomationLaneCaptureV21(
 	return normalizeAutomationLaneV21(result, { descriptor: options.descriptor });
 }
 
-function protectedPointIndexes(lane: AutomationLaneV21): Set<number> {
+function protectedPointIndexes(lane: AutomationLaneV21) {
 	const last = lane.points.length - 1;
 	const result = new Set([0, last]);
 	for (const [index, segment] of lane.segments.entries()) {
@@ -149,7 +149,7 @@ function coalescedSegment(
 	segments: readonly InterpolationShape[],
 	left: number,
 	right: number,
-): InterpolationShape {
+) {
 	const first = segments[left];
 	if (right === left + 1) return first;
 	for (let index = left + 1; index < right; index += 1) {

@@ -17,7 +17,7 @@ export function realtimeSampleRate(engine: EngineRuntimeHost): number | undefine
 	return sampleRates.get(engine);
 }
 
-function automaticProjectRate(engine: EngineRuntimeHost): number | undefined {
+function automaticProjectRate(engine: EngineRuntimeHost) {
 	const rate = engine.project?.sampleRate;
 	return isSafeIntegerInRange(rate, 8_000, 768_000) ? rate : undefined;
 }
@@ -86,7 +86,7 @@ export async function prepareRealtimeSampleRate(engine: EngineRuntimeHost, sampl
 	if (!previous || previous.sampleRate === sampleRate) sampleRates.set(engine, sampleRate);
 }
 
-async function retireRealtimeContext(engine: EngineRuntimeHost, previous: EngineAudioContext): Promise<void> {
+async function retireRealtimeContext(engine: EngineRuntimeHost, previous: EngineAudioContext) {
 	discardWarmPlaybackMixer(engine);
 	engine.masterLoudnessMeter?.dispose();
 	engine.masterLoudnessMeter = null;

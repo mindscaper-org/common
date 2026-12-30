@@ -16,7 +16,7 @@ import { createStableId, findClip, findClipTrack, findTrack } from '../../projec
 import { createAbsentAudioGeneratorService } from './internal/absent-audio-generator-service.ts';
 import { saveLabelExport } from '../shared/app-helpers.ts';
 import { createClipboardEditService } from './internal/clipboard-edit-service.ts';
-import type { EditCompositionDependencies, EditCompositionProject } from './edit-composition-types.ts';
+import type { EditCompositionDependencies } from './edit-composition-types.ts';
 import { createEditorEditService, type HandleEditorEdit } from './internal/edit-service.ts';
 import { createAudioGeneratorService, type AudioGeneratorService } from './generator-service.ts';
 import { createLabelService } from './internal/label-service.ts';
@@ -55,7 +55,7 @@ export type {
  */
 export function createEditComposition<History extends ControllerRuntimeHistory>(dependencies: EditCompositionDependencies<History>) {
 	const { state, copy, lifetime, projectGeneration, projectRuntime, engine, taskProgress } = dependencies;
-	const requireProject = (): EditCompositionProject => {
+	const requireProject = () => {
 		const project = dependencies.getProject();
 		if (!project) throw new Error('Editing requires an open project.');
 		return project;

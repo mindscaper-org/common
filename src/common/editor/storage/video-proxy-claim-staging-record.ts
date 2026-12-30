@@ -259,7 +259,7 @@ function safeNow(value: unknown) {
 	return Number(value);
 }
 
-function dataRecord(value: unknown, label: string): Record<string, unknown> {
+function dataRecord(value: unknown, label: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${label} must be a plain record.`);
 	const prototype = Object.getPrototypeOf(value);
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${label} must be a plain record.`);

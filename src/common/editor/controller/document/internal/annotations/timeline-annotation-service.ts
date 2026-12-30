@@ -189,7 +189,7 @@ export function createTimelineAnnotationService(
 		return annotationId;
 	}
 
-	function clearFocus(): null {
+	function clearFocus() {
 		dependencies.lifetime.assertActive();
 		setFocus(null, true);
 		return null;
@@ -326,7 +326,7 @@ export function createTimelineAnnotationService(
 		return navigate(1, sequenceId);
 	}
 
-	function navigate(direction: -1 | 1, sequenceId?: string): RuntimeTimelineAnnotationProjection | null {
+	function navigate(direction: -1 | 1, sequenceId?: string) {
 		dependencies.lifetime.assertActive();
 		const project = requireCurrentProject(dependencies.getProject());
 		const ownerId = sequenceId ?? project.primarySequenceId;
@@ -404,7 +404,7 @@ export function createTimelineAnnotationService(
 		annotationIds: readonly string[],
 		focusId: string | null,
 		projected: RuntimeTimelineAnnotationProjection | null,
-	): readonly string[] {
+	) {
 		const ids = Object.freeze([...annotationIds]);
 		withFocus(focusId, () => dependencies.updateSelection(selectionCommand(
 			project,
@@ -417,7 +417,7 @@ export function createTimelineAnnotationService(
 		return ids;
 	}
 
-	function withFocus<Result>(annotationId: string | null, action: () => Result): Result {
+	function withFocus<Result>(annotationId: string | null, action: () => Result) {
 		const previous = dependencies.state.selectedAnnotationId;
 		dependencies.state.selectedAnnotationId = annotationId;
 		try {
@@ -468,7 +468,7 @@ function selectionCommand(
 	};
 }
 
-function requireCurrentProject(value: unknown): TimelineAnnotationControllerProject {
+function requireCurrentProject(value: unknown) {
 	if (!hasTimelineAnnotationSchema(value)) {
 		throw new RangeError('Timeline annotations require schema V11 or V12.');
 	}

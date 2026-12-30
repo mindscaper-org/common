@@ -28,7 +28,7 @@ export function audacity41NativeStepName(step: Audacity41NativeStep): string {
 	return 'macro' in step ? step.macro : 'command' in step ? step.command : step.custom;
 }
 
-function record(value: unknown): Readonly<Record<string, unknown>> {
+function record(value: unknown) {
 	if (!isNonArrayObject(value)) throw new TypeError('Audacity macro data must be an object.');
 	return value as Readonly<Record<string, unknown>>;
 }

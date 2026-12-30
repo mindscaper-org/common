@@ -71,7 +71,7 @@ export function compileParallelStackPlan(project: EngineProject, options: Parall
 	const stripTaps: ParallelStackTap[] = [];
 	const outputs: ParallelStackOutput[] = [];
 	const keys = new Map<string, number>();
-	const addStack = (ref: StripRef, owner: EngineGainOwner, channels: number): void => {
+	const addStack = (ref: StripRef, owner: EngineGainOwner, channels: number) => {
 		const key = mixerEndpointKeyV21(ref);
 		const inputPlanes = ref.kind === 'track' ? reserve(channels) : [];
 		const prePlanes = reserve(channels);
@@ -142,7 +142,7 @@ export function compileParallelStackPlan(project: EngineProject, options: Parall
 }
 
 /** Fixed ingress width changes mono panner behavior when another clip on the track is stereo. */
-function assertStableTrackInputWidths(project: EngineProject): void {
+function assertStableTrackInputWidths(project: EngineProject) {
 	const sourceWidths = new Map<string, number>();
 	for (const source of project.sources ?? []) {
 		const width = source.channelCount;

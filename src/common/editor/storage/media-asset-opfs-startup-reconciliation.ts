@@ -94,12 +94,12 @@ export async function reconcileMediaAssetOpfsStartup(input: StartupRequest): Pro
 	} finally { maintenance.release(); }
 }
 
-async function bindingCurrent(database: IDBDatabase, lease: Lease, admission: MediaAssetOpfsDirectoryBindingAdmission): Promise<boolean> {
+async function bindingCurrent(database: IDBDatabase, lease: Lease, admission: MediaAssetOpfsDirectoryBindingAdmission) {
 	const binding = await transact(database, 'settings', 'readonly', stores => readMediaAssetOpfsDirectoryBinding(stores.settings, lease));
 	return binding !== null && await matchesMediaAssetOpfsDirectoryBinding(admission, binding);
 }
 
-async function ownersCurrent(scope: MediaAssetOpfsStartupNamespace, inspect: (database: IDBDatabase) => Promise<boolean>): Promise<boolean> {
+async function ownersCurrent(scope: MediaAssetOpfsStartupNamespace, inspect: (database: IDBDatabase) => Promise<boolean>) {
 	for (const database of scope.databases) if (!await inspect(database)) return false;
 	return true;
 }

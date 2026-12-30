@@ -107,7 +107,7 @@ function queueNote(queue: KeyQueue, note: NoteStart) {
 	else queue.tracks.set(note.track, { first: entry, last: entry });
 }
 
-function takeNote(queue: KeyQueue, track: number): QueuedNote {
+function takeNote(queue: KeyQueue, track: number) {
 	const note = queue.tracks.get(track)?.first ?? queue.first!;
 	if (note.previous) note.previous.next = note.next; else queue.first = note.next;
 	if (note.next) note.next.previous = note.previous; else queue.last = note.previous;

@@ -5,7 +5,7 @@ const MAXIMUM_HEADERS = 8192;
 
 export function createIsoBoxReader(file: Blob, signal?: AbortSignal) {
 	let headers = 0;
-	const read = async (start: number, length: number, end: number): Promise<DataView<ArrayBuffer>> => {
+	const read = async (start: number, length: number, end: number) => {
 		signal?.throwIfAborted();
 		if (start < 0 || length < 1 || length > 32 || start + length > end || end > file.size) invalid();
 		const bytes = await file.slice(start, start + length).arrayBuffer();
@@ -29,7 +29,7 @@ export function createIsoBoxReader(file: Blob, signal?: AbortSignal) {
 		}
 		return result;
 	};
-	const trackId = async (header: IsoBox): Promise<number> => {
+	const trackId = async (header: IsoBox) => {
 		const version = (await read(header.start, 1, header.end)).getUint8(0);
 		if (version > 1) invalid();
 		return (await read(header.start + (version === 1 ? 20 : 12), 4, header.end)).getUint32(0);
@@ -53,7 +53,7 @@ export function createIsoBoxReader(file: Blob, signal?: AbortSignal) {
 		], { type: file.type }) : null;
 		return { initialCount, tail };
 	};
-	const singleVisualSampleEntry = async (description: IsoBox, type: 'avc1' | 'av01'): Promise<number | null> => {
+	const singleVisualSampleEntry = async (description: IsoBox, type: 'avc1' | 'av01') => {
 		const stsd = await read(description.start, 16, description.end);
 		const extensionStart = description.start + 16 + 78;
 		const tag = type === 'avc1' ? 0x61766331 : 0x61763031;

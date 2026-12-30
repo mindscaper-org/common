@@ -120,7 +120,7 @@ export function admitProjectFoundation(
 	return timing;
 }
 
-function validateLegacyMusicalProjection(project: ProjectDataRecord): void {
+function validateLegacyMusicalProjection(project: ProjectDataRecord) {
 	const legacy = projectRecord(project.tempo, 'project.tempo');
 	const legacySignature = projectRecord(legacy.timeSignature, 'project.tempo.timeSignature');
 	const tempoMap = projectRecord(project.tempoMap, 'project.tempoMap');
@@ -136,7 +136,7 @@ function validateLegacyMusicalProjection(project: ProjectDataRecord): void {
 	}
 }
 
-function validateFoundationBinItems(clips: readonly FoundationClip[]): void {
+function validateFoundationBinItems(clips: readonly FoundationClip[]) {
 	const byItem = new Map<string, FoundationClip[]>();
 	for (const clip of clips) {
 		const id = String(clip.binItemId);
@@ -199,7 +199,7 @@ function validateStartTimecode(
 	rate: { num: number; den: number },
 	dropFrame: boolean,
 	prefix: string,
-): void {
+) {
 	const timecode = projectRecord(value, `${prefix}.startTimecode`);
 	projectBoolean(timecode.negative, `${prefix}.startTimecode.negative`);
 	projectSafeInteger(timecode.hours, 0, `${prefix}.startTimecode.hours`);
@@ -254,7 +254,7 @@ export function validateSignatureMap(value: unknown): void {
 	}
 }
 
-function validateFoundationSource(source: ProjectDataRecord): void {
+function validateFoundationSource(source: ProjectDataRecord) {
 	if (source.kind !== 'video') return;
 	const prefix = `source ${String(source.id)}`;
 	forbidDerived(source, ['frameCount'], prefix);
@@ -331,7 +331,7 @@ function validateFoundationClip(
 	return resolved;
 }
 
-function validateAudioAuthority(clip: ProjectDataRecord, prefix: string): void {
+function validateAudioAuthority(clip: ProjectDataRecord, prefix: string) {
 	if (clip.anchor === 'sample') {
 		projectSafeInteger(clip.timelineStartFrame, 0, `${prefix}.timelineStartFrame`);
 		projectSafeInteger(clip.durationFrames, 1, `${prefix}.durationFrames`);
@@ -357,7 +357,7 @@ function validateAudioAuthority(clip: ProjectDataRecord, prefix: string): void {
 
 function validateFoundationTrack(
 	track: ProjectDataRecord, tempoMap: HoldTempoMap, sampleRate: number, timing: FoundationTiming,
-): void {
+) {
 	if (track.type !== 'label') return;
 	for (const label of recordArray(track.labels, `track ${String(track.id)}.labels`)) {
 		const prefix = `label ${String(label.id)}`;
@@ -383,7 +383,7 @@ function validateFoundationTrack(
 function validateDerivedAvLinks(
 	clips: readonly FoundationClip[],
 	tracks: readonly ProjectDataRecord[],
-): void {
+) {
 	const links = new Map<string, FoundationClip[]>();
 	for (const clip of clips) {
 		const id = projectOptionalId(clip.avLinkId, `clip ${String(clip.id)}.avLinkId`);
@@ -450,7 +450,7 @@ function validateOptionalBreakpoint(value: unknown, feature: BreakpointMap['feat
 	}
 }
 
-function canonicalBreakpointCoordinate(value: unknown, name: string): void {
+function canonicalBreakpointCoordinate(value: unknown, name: string) {
 	if (typeof value === 'number') {
 		projectSafeInteger(value, Number.MIN_SAFE_INTEGER, name);
 		return;

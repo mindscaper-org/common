@@ -29,11 +29,11 @@ function draftStoreForSession(port: CommunityTranslationPresentationPort) {
 	let store = sessionStores.get(port);
 	if (store) return store;
 	store = createTranslationDraftStore({
-		loadSetting: async (key, fallback: unknown): Promise<unknown> => {
+		loadSetting: async (key, fallback: unknown) => {
 			const raw = globalThis.localStorage.getItem(key);
 			return raw === null ? fallback : JSON.parse(raw) as unknown;
 		},
-		persistSetting: async (key, value: unknown): Promise<unknown> => {
+		persistSetting: async (key, value: unknown) => {
 			globalThis.localStorage.setItem(key, JSON.stringify(value));
 			return value;
 		},
@@ -86,7 +86,7 @@ export function useCommunityTranslationDraft(port: CommunityTranslationPresentat
 		const latest = currentLoaded.current;
 		if (latest?.snapshot === current.snapshot && latest.draft === draft) publishLoaded({ ...latest, ...result });
 	}, [store, publishLoaded]);
-	const importContributionFile = useCallback(async (file: { text(): Promise<string> }): Promise<boolean> => {
+	const importContributionFile = useCallback(async (file: { text(): Promise<string> }) => {
 		const started = currentLoaded.current;
 		if (!started || started.snapshot.locale !== currentLocale.current) return false;
 		const sequence = activeLoad.current;

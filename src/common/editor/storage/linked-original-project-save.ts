@@ -27,7 +27,7 @@ export async function saveProjectWithLinkedOriginalReachability(
 	options: unknown = {},
 ): Promise<ProjectDocument> {
 	const protectedReferences = projectProtectedLinkedOriginalSourceReferences(options);
-	const save = async (postCommit?: () => Promise<void>): Promise<ProjectDocument> => {
+	const save = async (postCommit?: () => Promise<void>) => {
 		await admitProjectPublication(dependencies.store, project, options);
 		return dependencies.projects.save(project, postCommit);
 	};
@@ -64,7 +64,7 @@ export async function saveProjectWithLinkedOriginalReachability(
 function frozenReferenceUnion(
 	left: readonly LinkedOriginalProjectSourceReference[],
 	right: readonly LinkedOriginalProjectSourceReference[],
-): readonly LinkedOriginalProjectSourceReference[] {
+) {
 	const merged: LinkedOriginalProjectSourceReference[] = [];
 	let leftIndex = 0;
 	let rightIndex = 0;

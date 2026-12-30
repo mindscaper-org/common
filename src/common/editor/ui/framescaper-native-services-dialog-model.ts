@@ -177,7 +177,7 @@ async function perform(
 	store: FramescaperNativeServicesStore,
 	action: Exclude<FramescaperNativeServicesDialogAction, { type: 'queue-reauthorize-root' }>,
 	projectActions: FramescaperNativeProjectActionRuntime | null,
-): Promise<FramescaperNativeServicesRendererSnapshot> {
+) {
 	if (action.type === 'refresh') return store.refresh();
 	if (action.type === 'queue-regenerate-carrier') {
 		if (projectActions === null) throw new Error('The current project cannot regenerate this renderer carrier.');

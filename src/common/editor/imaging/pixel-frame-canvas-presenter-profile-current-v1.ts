@@ -79,7 +79,7 @@ function geometry(native: Native, canvas: HTMLCanvasElement) {
 }
 type Geometry = ReturnType<typeof geometry>;
 
-function contextFor(native: Native, canvas: HTMLCanvasElement): CanvasRenderingContext2D {
+function contextFor(native: Native, canvas: HTMLCanvasElement) {
 	const context = Reflect.apply(native.get, canvas, ['2d', { colorSpace: 'display-p3', alpha: true }]) as CanvasRenderingContext2D | null;
 	if (!context) throw new RangeError('A native Display P3 2D context is unavailable.');
 	const attributes = record(Reflect.apply(native.attributes, context, []), 'P3 context attributes',

@@ -70,7 +70,7 @@ export function exactRational(value: unknown, name: string): Rational {
 	return normalizeRational(value as RationalInput);
 }
 
-function inspectPersistedRational(value: unknown, name: string): void {
+function inspectPersistedRational(value: unknown, name: string) {
 	if (typeof value === 'number') throw new TypeError(`${name} must be a rational object.`);
 	inspectRationalNegativeZero(value, name);
 	const rational = readClosedDomainRecord(value, name, ['num', 'den']);

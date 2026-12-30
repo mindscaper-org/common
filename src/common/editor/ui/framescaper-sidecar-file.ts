@@ -26,7 +26,7 @@ export async function withFramescaperSidecarFile<Value>(
 	return await consume(fileBody(await service.openReadDescriptor(descriptor, options)));
 }
 
-function fileBody(value: unknown): Blob {
+function fileBody(value: unknown) {
 	if (!(value instanceof Blob)) throw new TypeError('The selected sidecar is not a pathless file body.');
 	return value;
 }

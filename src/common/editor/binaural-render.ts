@@ -191,7 +191,7 @@ function mixShadowedEar(
 	alpha: number,
 	distanceGain: number,
 	sampleRate: number,
-): void {
+) {
 	// Bilinear transform of H(s) = (1 + a·s/2w0) / (1 + s/2w0), w0 = c / headRadius.
 	const k = sampleRate / (SPEED_OF_SOUND_METRES_PER_SECOND / HEAD_RADIUS_METRES);
 	const b0 = (1 + alpha * k) / (1 + k);

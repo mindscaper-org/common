@@ -25,7 +25,7 @@ export function drawableVideoIntervalInteriorSeconds(
 	return browserVideoFrameSeekSeconds(start, end);
 }
 
-function optionalExactSeconds(value: unknown, allowArrayRationals: boolean): number | null {
+function optionalExactSeconds(value: unknown, allowArrayRationals: boolean) {
 	if (!value || typeof value !== 'object' || (!allowArrayRationals && Array.isArray(value))) return null;
 	const rational = value as Readonly<{ numerator?: unknown; denominator?: unknown }>;
 	if (typeof rational.numerator !== 'bigint' || typeof rational.denominator !== 'bigint'

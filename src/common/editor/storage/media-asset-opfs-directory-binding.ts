@@ -23,7 +23,7 @@ export async function captureMediaAssetOpfsDirectoryBinding(directory: FileSyste
 	catch { return null; }
 	if (typeof sameEntry !== 'function') return null;
 	const compareEntry = sameEntry;
-	const compare = async (candidate: unknown): Promise<boolean> => {
+	const compare = async (candidate: unknown) => {
 		try { return await Reflect.apply(compareEntry, directory, [candidate]) === true; }
 		catch { return false; }
 	};

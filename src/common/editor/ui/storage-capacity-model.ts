@@ -142,7 +142,7 @@ function preflightLabel(
 	return `${copy.operation[preflight.operation]}: ${formatBytes(preflight.requiredBytes, locale) ?? '—'} ${copy.requested} · ${formatBytes(preflight.requiredFreeBytes, locale) ?? '—'} ${copy.requiredFree} · ${copy.preflightStatus[preflight.status]}`;
 }
 
-function formatBytes(value: number | null, locale: string): string | null {
+function formatBytes(value: number | null, locale: string) {
 	if (!Number.isFinite(value) || Number(value) < 0) return null;
 	const units = ['B', 'KB', 'MB', 'GB', 'TB'];
 	let amount = Number(value);

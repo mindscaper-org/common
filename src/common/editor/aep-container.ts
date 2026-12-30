@@ -42,7 +42,7 @@ export function parseAepContainer(input: Uint8Array, signal?: AbortSignal): read
 		}
 		return cursor === finish;
 	}
-	function sequence(start: number, finish: number, depth: number): readonly AepChunk[] {
+	function sequence(start: number, finish: number, depth: number) {
 		if (depth > AEP_LIMITS.depth) throw new RangeError('AEP nesting depth budget exceeded.');
 		const chunks: AepChunk[] = [];
 		for (let cursor = start; cursor < finish;) {

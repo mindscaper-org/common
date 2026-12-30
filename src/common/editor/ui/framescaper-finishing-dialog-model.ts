@@ -241,7 +241,7 @@ function collectionCommands(
 function indexed(
 	values: readonly Record<string, unknown>[],
 	entry: CollectionSpec,
-): Map<string, Record<string, unknown>> {
+) {
 	if (values.length > MAXIMUM_COLLECTION_ITEMS) {
 		throw new RangeError(`${entry.field} exceeds its finishing-dialog item limit.`);
 	}
@@ -281,7 +281,7 @@ function parseDocument(value: string, maximum: number): unknown {
 	}
 }
 
-function exactDocument(value: unknown, fields: readonly string[]): Record<string, unknown> {
+function exactDocument(value: unknown, fields: readonly string[]) {
 	const result = record(value, 'finishing document');
 	const keys = Reflect.ownKeys(result);
 	if (keys.length !== fields.length
@@ -291,7 +291,7 @@ function exactDocument(value: unknown, fields: readonly string[]): Record<string
 	return result;
 }
 
-function projectRecord(value: unknown): Record<string, unknown> {
+function projectRecord(value: unknown) {
 	const project = record(value, 'Framescaper project');
 	const identity = readProjectSchemaIdentity(project);
 	if (identity.schemaFamily !== FRAMESCAPER_PROJECT_SCHEMA_FAMILY
@@ -306,14 +306,14 @@ function positiveInteger(value: unknown, name: string) {
 	return Number(value);
 }
 
-function record(value: unknown, name: string): Record<string, unknown> {
+function record(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
 	return value as Record<string, unknown>;
 }
 
-function records(value: unknown, name: string): Record<string, unknown>[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => record(item, `${name}[${index}]`));
 }

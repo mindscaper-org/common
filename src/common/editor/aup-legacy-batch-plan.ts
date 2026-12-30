@@ -35,7 +35,7 @@ export async function planSelectedLegacyAupBatch(
 	return unclaimed.size ? null : packages;
 }
 
-function groupSelectedBlocks(projects: readonly File[], blocks: readonly File[]): Map<string, File[]> {
+function groupSelectedBlocks(projects: readonly File[], blocks: readonly File[]) {
 	const directories = new Map<string, File[]>();
 	for (const project of projects) {
 		const parent = parentPath(project.webkitRelativePath);

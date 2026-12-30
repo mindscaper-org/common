@@ -151,7 +151,7 @@ function assertStorageEvidence(
 	contentSha256: string,
 	byteLength: number,
 	frameCount: number,
-): void {
+) {
 	if (value === null || value === undefined) return;
 	if (typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError('Imported audio storage evidence is invalid.');

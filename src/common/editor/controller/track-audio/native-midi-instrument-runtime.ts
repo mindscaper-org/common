@@ -183,7 +183,7 @@ export function withSoundscaperNativeMidiBridge<T extends Core>(options: Options
 	async function closeFailedOpen(instanceId: string) {
 		await raw.closeNativePluginInstance({ instanceId }); failedOpenIds.delete(instanceId);
 	}
-	async function updateAssignment(instanceId: string, state: string): Promise<void> {
+	async function updateAssignment(instanceId: string, state: string) {
 		const assignment = assignments.get(instanceId)!;
 		const project = controller?.project as { id?: unknown; tracks?: readonly { id: string }[] } | undefined;
 		const current = readMidiTrack(project?.tracks?.find(track => track.id === assignment.trackId))?.instrument;

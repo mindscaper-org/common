@@ -301,13 +301,13 @@ function readOutput(reader: VampPeerReader): Record<string, unknown> {
 		sampleType, sampleRate, hasDuration: duration === 1 };
 }
 
-function optionalUnsigned32(reader: VampPeerReader): number | null {
+function optionalUnsigned32(reader: VampPeerReader) {
 	const present = reader.byte();
 	if (present > 1) throw new TypeError('Invalid optional Vamp integer.');
 	return present === 0 ? null : reader.unsigned32();
 }
 
-function optionalNumber(reader: VampPeerReader): number | null {
+function optionalNumber(reader: VampPeerReader) {
 	const present = reader.byte();
 	if (present > 1) throw new TypeError('Invalid optional Vamp number.');
 	return present === 0 ? null : reader.number();

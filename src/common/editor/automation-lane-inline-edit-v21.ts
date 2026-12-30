@@ -260,7 +260,7 @@ function positionAtFrame(
 	lane: AutomationLaneV21,
 	frame: number,
 	options: Readonly<{ sampleRate: number; tempoMap?: HoldTempoMap }>,
-): Rational {
+) {
 	if (lane.timebase === 'absolute-samples') return Object.freeze({ num: frame, den: 1 });
 	if (!options.tempoMap) throw new TypeError('A musical automation edit requires the tempo map.');
 	return sampleFrameToBeat(frame, options.tempoMap, options.sampleRate);
@@ -275,7 +275,7 @@ function authoredPosition(
 		: point.position as Rational;
 }
 
-function publicPosition(position: Rational, timebase: AutomationLaneV21['timebase']): number | Rational {
+function publicPosition(position: Rational, timebase: AutomationLaneV21['timebase']) {
 	if (timebase === 'absolute-samples') {
 		if (position.den !== 1) throw new RangeError('An absolute automation point requires an integer frame.');
 		return position.num;

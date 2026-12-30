@@ -172,7 +172,7 @@ async function spawnFamily(
 		}
 	};
 
-	const onExit = (value: unknown): void => {
+	const onExit = (value: unknown) => {
 		if (exited) return;
 		exited = true;
 		exitCode = Number.isSafeInteger(value) ? Number(value) : null;
@@ -241,7 +241,7 @@ async function spawnFamily(
 		});
 	}
 
-	function terminateWorker(job: ActiveJob): Promise<void> {
+	function terminateWorker(job: ActiveJob) {
 		if (job.settled || active !== job) return Promise.resolve();
 		if (job.termination) return job.termination;
 		job.terminating = true;
@@ -287,7 +287,7 @@ async function spawnFamily(
 		job.terminationTimer = null;
 	}
 
-	function terminateProcess(): Promise<void> {
+	function terminateProcess() {
 		if (exited) return Promise.resolve();
 		if (processTermination) return processTermination;
 		processTermination = new Promise<void>((resolveTermination, rejectTermination) => {
@@ -310,7 +310,7 @@ async function spawnFamily(
 		return processTermination;
 	}
 
-	function shutdownProcess(): Promise<void> {
+	function shutdownProcess() {
 		if (processShutdown) return processShutdown;
 		if (exited) return Promise.resolve();
 		processShutdown = awaitGracefulHelperShutdown({
@@ -367,7 +367,7 @@ async function spawnFamily(
 	return await handshake;
 }
 
-function inspectChild(value: AssistanceRuntimeFamilyElectronChild): AssistanceRuntimeFamilyElectronChild {
+function inspectChild(value: AssistanceRuntimeFamilyElectronChild) {
 	if (!value || typeof value.postMessage !== 'function' || typeof value.on !== 'function'
 		|| typeof value.off !== 'function' || typeof value.kill !== 'function') {
 		throw new TypeError('Electron returned an invalid runtime-family utility process.');

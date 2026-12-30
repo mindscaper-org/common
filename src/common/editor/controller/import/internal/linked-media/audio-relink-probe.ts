@@ -62,7 +62,7 @@ function candidateKind(
 	throw new TypeError('The selected linked audio original has an unsupported file identity.');
 }
 
-function audioDescriptor(value: unknown): AudioRelinkDescriptor {
+function audioDescriptor(value: unknown) {
 	if (!value || typeof value !== 'object') {
 		throw new TypeError('The selected linked audio original has no PCM descriptor.');
 	}

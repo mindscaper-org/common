@@ -81,7 +81,7 @@ function pixelPosition(frame: number, pixelsPerSecond: number, sampleRate: numbe
 	return Math.round(frame * pixelsPerSecond / sampleRate);
 }
 
-function collectPoints(project: BoundaryProject, excludedClipIds: readonly string[], clipById: ReadonlyMap<string, BoundaryClip>): SnapPoint[] {
+function collectPoints(project: BoundaryProject, excludedClipIds: readonly string[], clipById: ReadonlyMap<string, BoundaryClip>) {
 	const excluded = new Set(excludedClipIds);
 	const points: SnapPoint[] = [{ frame: 0, trackId: null }];
 	for (const track of project.tracks) {
@@ -211,7 +211,7 @@ function microfadeOverlapFrames(
 	moving: BoundaryClip,
 	boundary: number,
 	edge: 'left' | 'right',
-): number {
+) {
 	if (!input.microfadeNewClips || moving.kind !== 'audio' || input.movingClipIds.length !== 1) return 0;
 	const trackId = input.destinationTrackId ?? input.currentTrackId;
 	const geometry = trackId === null ? undefined : index.trackGeometry.get(trackId);

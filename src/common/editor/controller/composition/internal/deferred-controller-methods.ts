@@ -35,7 +35,7 @@ export function deferAsyncControllerMethods<Service extends object, Key extends 
 	names: readonly Key[],
 ): AsyncMethods<Service, Key> {
 	const methods = deferControllerMethods(getService, names);
-	const entries = names.map((name) => [name, async (...args: unknown[]): Promise<unknown> => {
+	const entries = names.map((name) => [name, async (...args: unknown[]) => {
 		const method = methods[name];
 		if (typeof method !== 'function') throw new TypeError(`Controller method ${String(name)} is unavailable.`);
 		return Reflect.apply(method, undefined, args) as unknown;

@@ -14,7 +14,7 @@ export function lazyLocalAssistanceSemanticSearchBridge(
 	if (!isRecord(value) || Reflect.ownKeys(value).length !== METHODS.length
 		|| METHODS.some((method) => typeof value[method] !== 'function')) return null;
 	let loaded: Promise<AssistanceSemanticSearchSessionPortV1> | null = null;
-	const resolve = (): Promise<AssistanceSemanticSearchSessionPortV1> => {
+	const resolve = () => {
 		loaded ??= import('./local-assistance-semantic-search-bridge.ts').then((module) => {
 			const bridge = module.resolveLocalAssistanceSemanticSearchBridge(value);
 			if (!bridge) throw new TypeError('The assistance semantic-search bridge is invalid.');

@@ -481,7 +481,7 @@ function safeEntryName(value: unknown, field: string): string {
 	return entry;
 }
 
-function snapshotScapeExportRecord(value: Record<string, unknown>, label: string): Record<string, unknown> {
+function snapshotScapeExportRecord(value: Record<string, unknown>, label: string) {
 	const snapshot = Object.create(null) as Record<string, unknown>;
 	for (const key of Object.keys(value)) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);

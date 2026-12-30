@@ -376,7 +376,7 @@ function assertCreationTransition(
 function assertCreationMatchesManifest(
 	creation: FramescaperCaptureSessionCreationV1,
 	manifest: FramescaperCaptureSessionManifestV1,
-): void {
+) {
 	const contract = (stream: FramescaperCaptureCreationStreamV1 | FramescaperCaptureStreamManifestV1) => {
 		const storage = 'storage' in stream ? stream.storage : stream;
 		return storage.kind === 'encoded-media' ? {
@@ -481,7 +481,7 @@ function creationProjectPrefix(projectId: string) {
 	return framescaperCaptureCreationProjectPrefix(projectId);
 }
 
-function dataRecord(value: unknown, name: string, allowedKeys?: readonly string[]): Readonly<Record<string, unknown>> {
+function dataRecord(value: unknown, name: string, allowedKeys?: readonly string[]) {
 	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`${name} must be a closed data record.`);
@@ -498,7 +498,7 @@ function dataRecord(value: unknown, name: string, allowedKeys?: readonly string[
 	return Object.freeze(result);
 }
 
-function dataArray(value: unknown, name: string): readonly unknown[] {
+function dataArray(value: unknown, name: string) {
 	if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype) {
 		throw new TypeError(`${name} must be a closed data array.`);
 	}

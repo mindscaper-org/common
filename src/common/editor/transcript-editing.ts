@@ -234,7 +234,7 @@ function firstTranscriptCoverageAfter(covered: readonly TranscriptCoverageRange[
 	return covered[low];
 }
 
-function mergeTranscriptCoverage(previous: readonly TranscriptCoverageRange[], current: readonly TranscriptCoverageRange[]): readonly TranscriptCoverageRange[] {
+function mergeTranscriptCoverage(previous: readonly TranscriptCoverageRange[], current: readonly TranscriptCoverageRange[]) {
 	if (previous.length === 0) return current;
 	if (current.length === 0) return previous;
 	const merged: TranscriptCoverageRange[] = [];

@@ -54,7 +54,7 @@ export function createBundledVideoWorkerClient(signal: AbortSignal, options: Bun
 		});
 	}
 
-	function receive(event: Event): void {
+	function receive(event: Event) {
 		const envelope = event instanceof MessageEvent ? record(event.data) : null;
 		const active = pending;
 		const response = envelope?.result;
@@ -71,7 +71,7 @@ export function createBundledVideoWorkerClient(signal: AbortSignal, options: Bun
 		active.resolve(response);
 	}
 
-	function dispose(reason?: unknown): void {
+	function dispose(reason?: unknown) {
 		if (stopped.signal.aborted) return;
 		stopped.abort(reason);
 		signal.removeEventListener('abort', cancel);

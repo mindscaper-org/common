@@ -48,7 +48,7 @@ export function createCrossProductHandoffActionFacade(
 		const operationCancellation = new AbortController();
 		cancellation = operationCancellation;
 		try {
-			const operation = async (): Promise<Readonly<CrossProductHandoffActionResult>> => {
+			const operation = async () => {
 				const saveCrossProductEditableCopy = dependencies.loadAction
 					? await dependencies.loadAction()
 					: (await import('./internal/cross-product-handoff-action.ts')).saveCrossProductEditableCopy;

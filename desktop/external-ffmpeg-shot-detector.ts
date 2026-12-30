@@ -323,7 +323,7 @@ function normalizeRequest(
 	return Object.freeze({ sourcePath, ...(!!value.signal && { signal: value.signal }) });
 }
 
-function verificationSignal(value: Readonly<{ readonly signal?: AbortSignal }>): AbortSignal | undefined {
+function verificationSignal(value: Readonly<{ readonly signal?: AbortSignal }>) {
 	if (!isNonArrayObject(value)
 		|| !exactKeys(value, value.signal === undefined ? [] : ['signal'])
 		|| value.signal !== undefined && !(value.signal instanceof AbortSignal)) {
@@ -360,7 +360,7 @@ function validateFactoryOptions(options: ExternalFfmpegShotDetectorOptions) {
 function readableAt(
 	child: ExternalFfmpegShotChildProcess,
 	index: number,
-): Readonly<{ on(event: 'data', listener: (chunk: unknown) => void): unknown }> {
+) {
 	const stream = child.stdio[index] as Partial<{
 		on(event: 'data', listener: (chunk: unknown) => void): unknown;
 	}> | undefined;
@@ -371,7 +371,7 @@ function readableAt(
 	return stream as Readonly<{ on(event: 'data', listener: (chunk: unknown) => void): unknown }>;
 }
 
-function outputError(error: unknown): ExternalFfmpegShotDetectorError {
+function outputError(error: unknown) {
 	if (error instanceof ExternalFfmpegShotDetectorError) return error;
 	if (error instanceof ExternalFfmpegShotOutputError) {
 		return detectorError(error.reason, error.message);

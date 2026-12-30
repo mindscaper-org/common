@@ -83,7 +83,7 @@ export function createEffectMacroLibraryService(runtime: EffectMacroLibraryServi
 		return listEffectMacros(runtime.state.effectMacros) as readonly EffectMacroLibraryEntry[];
 	}
 
-	function saveMacro(macro: unknown): EffectMacroLibraryEntry {
+	function saveMacro(macro: unknown) {
 		assertWritable();
 		const result = (ownsEffectLibraries(runtime.state) ? saveOwnedEffectMacro : saveEffectMacro)(runtime.state.effectMacros, {
 			macro,

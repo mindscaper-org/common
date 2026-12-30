@@ -75,7 +75,7 @@ async function decodesAudio(
 	{ sampleRate, sampleFrameCount }: ChangedContentVideoCandidateSource,
 	runtime: ChangedContentVideoCandidateRuntime,
 	signal?: AbortSignal,
-): Promise<boolean> {
+) {
 	let decoded: ImportedVideoDecodedAudio | null = null;
 	try {
 		({ decodedAudio: decoded } = await decodeImportedVideoAudio({

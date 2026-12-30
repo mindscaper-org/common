@@ -63,7 +63,7 @@ export function disposeSherpaNativeV1(value: Readonly<{ free?: () => void; dispo
 	else if (typeof value.dispose === 'function') value.dispose();
 }
 
-function executionProviders(options: SherpaAccelerationOptions): readonly SherpaExecutionProvider[] {
+function executionProviders(options: SherpaAccelerationOptions) {
 	const supplied = options.executionProviders;
 	if (supplied !== undefined && (!Array.isArray(supplied) || supplied.length < 1 || supplied.length > 3
 		|| !supplied.includes('cpu') || new Set(supplied).size !== supplied.length

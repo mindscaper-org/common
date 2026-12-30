@@ -204,7 +204,7 @@ function exactKeys(row: Record<string, unknown>, fields: readonly string[]) {
 		throw new TypeError('Native queue V3 record has missing or unsupported fields.');
 	}
 }
-function member<Value extends string>(value: unknown, values: readonly Value[], name: string): Value {
+function member<Value extends string>(value: unknown, values: readonly Value[], name: string) {
 	if (typeof value !== 'string' || !(values as readonly string[]).includes(value)) throw new TypeError(`${name} is invalid.`);
 	return value as Value;
 }
@@ -216,7 +216,7 @@ function text(value: unknown, pattern: RegExp, name: string) {
 	if (typeof value !== 'string' || !pattern.test(value)) throw new TypeError(`${name} is invalid.`);
 	return value;
 }
-function record(value: unknown, name: string): Record<string, unknown> {
+function record(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Record<string, unknown>;
 }

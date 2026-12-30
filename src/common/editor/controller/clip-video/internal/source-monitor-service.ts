@@ -9,7 +9,6 @@ import {
 	normalizeSourceMonitorMarks,
 	resolveSourceMonitorPoints,
 	stepSourceFrame,
-	type SourceMonitorMarks,
 	type SourceMonitorPoints,
 } from '../../../source-monitor-model.ts';
 import { normalizeSourceFrameRate } from '../../../sequence-timecode.ts';
@@ -140,7 +139,7 @@ export function createSourceMonitorService(
 		return source;
 	}
 
-	function liveBinItemId(project: DataRecord, itemId: string | null, monitoredSourceId: string): string | null {
+	function liveBinItemId(project: DataRecord, itemId: string | null, monitoredSourceId: string) {
 		const clips: unknown = isRecord(project.projectBin) ? project.projectBin.clips : null;
 		if (itemId === null || !Array.isArray(clips)) { binBinding = null; return null; }
 		if (binBinding?.clips === clips && binBinding.itemId === itemId && binBinding.sourceId === monitoredSourceId) {
@@ -153,7 +152,7 @@ export function createSourceMonitorService(
 		return present ? itemId : null;
 	}
 
-	function clearOpenSource(): void {
+	function clearOpenSource() {
 		binItemId = null;
 		sourceId = null;
 		projectId = undefined;
@@ -310,7 +309,7 @@ export function createSourceMonitorService(
 function normalizedOpenMarks(
 	options: SourceMonitorOpenOptions,
 	sourceFrameCount: number,
-): SourceMonitorMarks {
+) {
 	if (options.markIn == null && options.markOut == null) return SOURCE_MONITOR_NO_MARKS;
 	const withIn = options.markIn == null
 		? SOURCE_MONITOR_NO_MARKS

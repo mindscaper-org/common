@@ -154,7 +154,7 @@ export function createSampleEditService<Project extends ControllerRuntimeProject
 		sourceBuffers, sourcePeaks, state, store, throwIfAborted,
 	} = runtime;
 
-	function sampleEditingAvailable(clipId: string | null = state.selectedClipId) {
+	function sampleEditingAvailable(clipId = state.selectedClipId) {
 		const project = getProject();
 		if (!project || !hasCoreEditingProjectAuthority(project) || !clipId) return false;
 		const clip = findClip(project, clipId);
@@ -321,7 +321,7 @@ export function createSampleEditService<Project extends ControllerRuntimeProject
 		source: SampleEditSource,
 		edits: readonly SamplePencilEdit[] | null,
 		smooth: SmoothSampleRange | null,
-	): number {
+	) {
 		const bytesPerFrame = source.channelCount * Float32Array.BYTES_PER_ELEMENT;
 		const segments = smooth?.segments ?? (smooth ? [smooth] : []);
 		const frames = segments.reduce((count, segment) => count + (segment.endFrame - segment.startFrame), 0);

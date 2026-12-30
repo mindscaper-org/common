@@ -104,7 +104,7 @@ export function createAdmProgrammeRouter(
 	});
 }
 
-function authoredMetadata(value: unknown): AdmAuthoredMetadata | null {
+function authoredMetadata(value: unknown) {
 	if (!isNonArrayObject(value) || !('mode' in value) || value.mode !== 'authored') {
 		return null;
 	}

@@ -18,7 +18,7 @@ function readAppearance() {
 	const editor = document.querySelector<HTMLElement>('[data-audio-editor]');
 	return `${document.documentElement.dataset.theme ?? 'light'}:${editor?.dataset.editorSkin ?? document.body.dataset.editorSkin ?? 'default'}`;
 }
-function subscribe(onChange: () => void): () => void {
+function subscribe(onChange: () => void) {
 	if (typeof MutationObserver === 'undefined' || !document.documentElement) return () => undefined;
 	const observer = new MutationObserver(onChange);
 	for (const element of [document.documentElement, document.body, document.querySelector('[data-audio-editor]')]) {

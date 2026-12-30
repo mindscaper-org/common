@@ -55,7 +55,7 @@ function changedOwners(options: ModuleTestPlanOptions, graphs: readonly ModuleDe
 	return ownership;
 }
 
-function productConsumers(options: ModuleTestPlanOptions, consumers: ReadonlySet<string>): string[] {
+function productConsumers(options: ModuleTestPlanOptions, consumers: ReadonlySet<string>) {
 	const affected = new Set<string>();
 	for (const file of consumers) {
 		const owner = ownerOfModulePath(options.policy, file)?.id;

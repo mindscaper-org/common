@@ -288,7 +288,7 @@ function burnedUndrawableCharacters(value: unknown): readonly string[] {
 	return characters;
 }
 
-function subtitleCodec(format: string): string | null {
+function subtitleCodec(format: string) {
 	const descriptor = (VIDEO_EXPORT_FORMATS as Record<string, unknown>)[format];
 	if (!isRecord(descriptor)) return null;
 	return typeof descriptor.subtitleCodec === 'string' ? descriptor.subtitleCodec : null;
@@ -321,7 +321,7 @@ function numberOrNull(value: unknown): number | null {
  * rate at all — on exactly the deliveries whose stop condition is that the exact
  * rational survives.
  */
-function frameRateOrNull(value: unknown): number | null {
+function frameRateOrNull(value: unknown) {
 	const direct = numberOrNull(value);
 	if (direct !== null) return direct;
 	if (!isRecord(value)) return null;

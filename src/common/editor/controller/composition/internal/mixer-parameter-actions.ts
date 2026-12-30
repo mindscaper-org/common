@@ -6,7 +6,6 @@ import { projectForRuntimeConsumers } from '../../../project-current-runtime.ts'
 import { canonicalParameterAddressKey, normalizeParameterAddress, type ParameterAddress } from '../../../parameter-address.ts';
 import { createParameterGestureAdapter, type ParameterGestureSession } from '../../effects/effect-gesture-safety.ts';
 import { createLocalizedError } from '../../../../i18n/presentation-message.ts';
-import type { EditorProjectToken } from '../../shared/lifecycle.ts';
 import { projectStripPanAvailable } from '../../../terminal-channel-widths.ts';
 import type { AutomationLaneV21 } from '../../../automation-lane-v21.ts';
 import { clamp } from '../../../../foundation/number-clamp.ts';
@@ -33,7 +32,7 @@ export function createMixerParameterActions(runtime: Runtime) {
 	let previewRevision = 0;
 	const projectGenerations = new WeakMap<object, number>();
 	let generation = 0;
-	const captureProject = (): EditorProjectToken => {
+	const captureProject = () => {
 		if (runtime.captureProjectGeneration && runtime.assertProjectGeneration) return runtime.captureProjectGeneration();
 		const project = runtime.getProject();
 		if (!project) throw createLocalizedError(Error, runtime.copy, 'projectNotFound');

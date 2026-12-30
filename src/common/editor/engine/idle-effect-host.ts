@@ -16,7 +16,7 @@ const engines = new WeakMap<object, IdleSettings>();
 const contexts = new WeakMap<BaseAudioContext, IdleContext>();
 const registrations = new WeakMap<AudioNode, { state: IdleContext; node: WeakRef<AudioWorkletNode>; key: string }>();
 
-function contextState(context: BaseAudioContext): IdleContext {
+function contextState(context: BaseAudioContext) {
 	let state = contexts.get(context);
 	if (!state) {
 		// Offline/export contexts do not inherit a playback preference implicitly.

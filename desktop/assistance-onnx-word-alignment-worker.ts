@@ -304,7 +304,7 @@ function assertSettings(context: AssistanceRuntimeFamilyWorkerExecutionContext) 
 
 function exactOutputs(
 	value: Readonly<Record<string, AssistanceOnnxTensorV1>>,
-): Readonly<Record<string, AssistanceOnnxTensorV1>> {
+) {
 	if (!isNonArrayObject(value)
 		|| JSON.stringify(Object.keys(value)) !== JSON.stringify(OUTPUT_NAMES)) {
 		throw new TypeError('The wav2vec2 result tensor inventory is invalid.');
@@ -331,7 +331,7 @@ function exactRecord<const Field extends string>(
 	value: unknown,
 	fields: readonly Field[],
 	label: string,
-): Record<Field, unknown> {
+) {
 	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`The ${label} must be a plain record.`);
 	}

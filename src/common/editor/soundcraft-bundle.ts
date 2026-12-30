@@ -39,7 +39,7 @@ export async function openSoundcraftBundle(blob: Blob, signal?: AbortSignal): Pr
 		const sessions = [...entries.keys()].filter(path => !path.includes('/') && /\.scraft$/iu.test(path));
 		if (sessions.length !== 1) throw new SyntaxError('A SoundCraft bundle requires exactly one root session.');
 		let closed = false;
-		const read = async (path: string, limit: number): Promise<Blob | null> => {
+		const read = async (path: string, limit: number) => {
 			signal?.throwIfAborted();
 			if (closed) throw new Error('The SoundCraft bundle is closed.');
 			const entry = entries.get(path);
@@ -59,7 +59,7 @@ export async function openSoundcraftBundle(blob: Blob, signal?: AbortSignal): Pr
 	}
 }
 
-function safePath(value: string): string | null {
+function safePath(value: string) {
 	if (value.length > 4096 || value.includes('\\') || value.includes(':')
 		|| [...value].some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)) return null;
 	const parts = value.split('/');

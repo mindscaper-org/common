@@ -432,7 +432,7 @@ export class AssistanceWorkflowCustody {
 		return released;
 	}
 
-	#output(value: unknown): OutputRecord {
+	#output(value: unknown) {
 		const custody = validateAssistanceWorkflowCustodyClaimV1(value);
 		if (custody.direction !== 'output') throw new TypeError('Workflow output custody is required.');
 		const job = this.#boundJob(custody.jobId, custody.workflowId);
@@ -443,7 +443,7 @@ export class AssistanceWorkflowCustody {
 		return output;
 	}
 
-	#boundJob(jobIdValue: unknown, workflowId: AssistanceWorkflowId): JobRecord {
+	#boundJob(jobIdValue: unknown, workflowId: AssistanceWorkflowId) {
 		const job = this.#job(jobIdValue);
 		if (job.workflowId !== null && job.workflowId !== workflowId) {
 			throw new Error('The workflow custody job is already bound to another recipe.');
@@ -452,7 +452,7 @@ export class AssistanceWorkflowCustody {
 		return job;
 	}
 
-	#job(jobIdValue: unknown): JobRecord {
+	#job(jobIdValue: unknown) {
 		const jobId = opaqueId(jobIdValue);
 		const job = this.#jobs.get(jobId);
 		if (!job) throw new Error('The workflow custody job is unknown or released.');
@@ -573,7 +573,7 @@ function opaqueId(value: unknown) {
 	return value;
 }
 
-function dataRecord(value: unknown, label: string): Record<string, unknown> {
+function dataRecord(value: unknown, label: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`The ${label} must be a plain record.`);
 	}

@@ -44,7 +44,7 @@ export function createPanelSession(options: AudiocomPanelSessionOptions): Audioc
 	};
 	const connected = () => snapshot.auth.status === 'connected' && !disposed;
 	const queue = createAudiocomUploadQueue(client, connected, () => emit({ uploadQueue: queue.snapshot() }), expire);
-	const stopPreview = (): void => {
+	const stopPreview = () => {
 		previewAbort?.abort(); previewAbort = null;
 		const audio = previewAudio;
 		previewAudio = null;
@@ -61,7 +61,7 @@ export function createPanelSession(options: AudiocomPanelSessionOptions): Audioc
 		previewOutput = output;
 		return output;
 	};
-	function expire(error: unknown): void {
+	function expire(error: unknown) {
 		if (!(error instanceof AudiocomApiError) || error.status !== 401 || disposed) return;
 		++accountGeneration;
 		accountAbort?.abort(); searchAbort?.abort(); stopPreview(); queue.reset();
@@ -70,7 +70,7 @@ export function createPanelSession(options: AudiocomPanelSessionOptions): Audioc
 	const applyAccount = (account: AudiocomAccount) => {
 		emit({ auth: { status: account.connected ? 'connected' : 'disconnected', ...(!!account.user && { user: account.user }) } });
 	};
-	const initialize = (): Promise<void> => {
+	const initialize = () => {
 		if (initialized || disposed) return initialization ?? Promise.resolve();
 		initialized = true;
 		const generation = accountGeneration;

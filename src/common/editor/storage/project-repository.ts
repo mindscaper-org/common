@@ -326,7 +326,7 @@ export class ProjectRepository implements ProjectRepositoryPort {
 		return deleteExactProject(this.#port, project, this.#sessionGuard);
 	}
 
-	#rememberCreation(snapshot: ProjectDocument, creationFence: string): ProjectDocument {
+	#rememberCreation(snapshot: ProjectDocument, creationFence: string) {
 		const created = clone(snapshot);
 		this.#creationFences.set(created, creationFence);
 		return created;
@@ -365,7 +365,7 @@ export class ProjectRepository implements ProjectRepositoryPort {
 		return this.#delete(project.id, compactProjectSourceMetadata(clone(project)));
 	}
 
-	async #delete(projectId: string, expected?: ProjectDocument): Promise<boolean> {
+	async #delete(projectId: string, expected?: ProjectDocument) {
 		const database = await this.#port.database();
 		if (!database) {
 			if (expected && !sameProjectSnapshot(this.#port.memory.projects.get(projectId), expected)) return false;
@@ -424,7 +424,7 @@ export class ProjectRepository implements ProjectRepositoryPort {
 		});
 	}
 
-	async #assertDeleteAllowed(settings: IDBObjectStore): Promise<void> {
+	async #assertDeleteAllowed(settings: IDBObjectStore) {
 		if (await this.#sessionGuard?.hasOtherOrLostSession(settings)) {
 			throw new Error('Another editor session still owns local project history.');
 		}
@@ -463,7 +463,7 @@ async function readProjectRecord(
 	storeName: 'projects' | 'revisions',
 	key: string,
 	signal?: AbortSignal,
-): Promise<unknown> {
+) {
 	throwIfProjectLoadAborted(signal);
 	const transaction = database.transaction(storeName, 'readonly');
 	const completion = transactionCompletion(transaction).then(

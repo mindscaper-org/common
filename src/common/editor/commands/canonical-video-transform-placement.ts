@@ -99,7 +99,7 @@ function canonicalPlacement(value: unknown): CanonicalVideoPlacementCommandValue
 	return { sequenceStartFrame, sequenceFrameCount };
 }
 
-function uniqueTargetSequence(project: DataRecord, trackId: string): DataRecord {
+function uniqueTargetSequence(project: DataRecord, trackId: string) {
 	if (!Array.isArray(project.sequences)) throw new TypeError('project.sequences must be an array.');
 	const matches = project.sequences
 		.map((value, index) => record(value, `project.sequences[${index}]`))
@@ -109,7 +109,7 @@ function uniqueTargetSequence(project: DataRecord, trackId: string): DataRecord 
 	return matches[0];
 }
 
-function record(value: unknown, name: string): DataRecord {
+function record(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}

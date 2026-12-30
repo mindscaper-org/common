@@ -228,7 +228,7 @@ function trackAudibilityFingerprint(tracks: readonly unknown[]) {
 	}));
 }
 
-function lineagePrimitive(value: unknown, name: string): string | number | boolean | null {
+function lineagePrimitive(value: unknown, name: string) {
 	if (value === null || typeof value === 'string' || typeof value === 'boolean') return value;
 	if (typeof value === 'number' && Number.isSafeInteger(value) && !Object.is(value, -0)) return value;
 	throw new TypeError(`${name} must be a canonical folder-lineage primitive.`);
@@ -296,7 +296,7 @@ function ownDescriptor(value: DataRecord, key: string) {
 	return Object.getOwnPropertyDescriptor(value, key);
 }
 
-function dataRecord(value: unknown, name: string): DataRecord {
+function dataRecord(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be a data object.`);
 	}

@@ -34,7 +34,7 @@ export function parametricCurvesTransferV1(params: ParametricCurvesParamsV1): Ui
 	return transfer(curves, scale);
 }
 
-function transfer(curves: readonly (readonly Point[])[], scale: bigint): Uint8Array<ArrayBuffer> {
+function transfer(curves: readonly (readonly Point[])[], scale: bigint) {
 	const bytes = new Uint8Array(1024);
 	for (let byte = 0; byte < 256; byte++) {
 		const master = sample(byte, curves[0]!, scale);
@@ -54,7 +54,7 @@ function sample(byte: number, points: readonly Point[], scale: bigint) {
 }
 
 /** Every finite[0,1] Float64 is an integer multiple of2^-1074, including subnormals. */
-function binary(value: number): bigint {
+function binary(value: number) {
 	Reflect.apply(SET, BITS, [0, value, false]);
 	const bits = Reflect.apply(GET, BITS, [0, false]);
 	const fraction = bits & ((1n << 52n) - 1n), exponent = Number((bits >> 52n) & 2047n);

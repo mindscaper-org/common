@@ -516,7 +516,7 @@ function positiveNumber(value: unknown, fallback: number) {
 	return Number.isFinite(number) && number > 0 ? number : fallback;
 }
 
-function optionalPositiveNumber(value: unknown): number | null {
+function optionalPositiveNumber(value: unknown) {
 	const number = Number(value);
 	return value != null && value !== '' && Number.isFinite(number) && number > 0 ? number : null;
 }

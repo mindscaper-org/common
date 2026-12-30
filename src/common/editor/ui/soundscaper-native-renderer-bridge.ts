@@ -362,7 +362,7 @@ function createNativeEffectRendererBridge(options: Readonly<{
 		},
 	});
 
-	async function closeOwnedAudioSessions(): Promise<void> {
+	async function closeOwnedAudioSessions() {
 		const closing = [...audioSessionIds];
 		const localSettlements = await Promise.allSettled([
 			audio.release(),
@@ -388,7 +388,7 @@ function createNativeEffectRendererBridge(options: Readonly<{
 		if (failures.length > 1) throw new AggregateError(failures, 'Native audio session cleanup failed.');
 	}
 
-	async function closeOwnedPluginInstance(instanceId: string): Promise<boolean> {
+	async function closeOwnedPluginInstance(instanceId: string) {
 		const closed = await options.bridge.closeNativePluginInstance({ instanceId });
 		if (!closed) return false;
 		releaseRendererPluginRuntime(instanceId);
@@ -400,7 +400,7 @@ function createNativeEffectRendererBridge(options: Readonly<{
 		return true;
 	}
 
-	async function disposeRenderer(): Promise<void> {
+	async function disposeRenderer() {
 		await ownershipOperations.settle();
 		unregisterStateQuiescence();
 		unsubscribe();

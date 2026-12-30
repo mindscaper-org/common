@@ -206,7 +206,7 @@ function oggAudioFormat(bytes: Uint8Array): 'opus' | 'ogg-vorbis' | null {
 	return null;
 }
 
-function hasAacSampleEntry(bytes: Uint8Array): boolean {
+function hasAacSampleEntry(bytes: Uint8Array) {
 	const view = dataViewOf(bytes);
 	let remainingWork = MAXIMUM_HEADER_BYTES;
 	// A sample entry proves its codec; an ftyp brand alone also names ALAC files.
@@ -234,19 +234,19 @@ function hasAacSampleEntry(bytes: Uint8Array): boolean {
 	return false;
 }
 
-function flacOffset(bytes: Uint8Array): number | null {
+function flacOffset(bytes: Uint8Array) {
 	const offset = id3Offset(bytes);
 	return offset !== null && ascii(bytes, offset, 4) === 'fLaC' && bytes.byteLength >= offset + 42
 		&& (bytes[offset + 4] & 0x7f) === 0 ? offset : null;
 }
 
-function flacBitDepth(bytes: Uint8Array): number | null {
+function flacBitDepth(bytes: Uint8Array) {
 	const offset = flacOffset(bytes);
 	if (offset === null) return null;
 	return ((bytes[offset + 20] & 1) << 4 | bytes[offset + 21] >>> 4) + 1;
 }
 
-function id3Offset(bytes: Uint8Array): number | null {
+function id3Offset(bytes: Uint8Array) {
 	if (ascii(bytes, 0, 3) !== 'ID3') return 0;
 	if (bytes.byteLength < 10) return null;
 	let size = 0;
@@ -270,7 +270,7 @@ function isRecord(value: unknown): value is DataRecord {
 	return isNonArrayObject(value);
 }
 
-function byteSource(value: unknown): NamedByteSource | null {
+function byteSource(value: unknown) {
 	if (!isRecord(value) || typeof value.name !== 'string' || !positiveInteger(value.size)
 		|| typeof value.slice !== 'function') return null;
 	return value as unknown as NamedByteSource;

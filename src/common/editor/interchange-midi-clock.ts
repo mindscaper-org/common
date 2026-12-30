@@ -16,7 +16,7 @@ export function createInterchangeMidiClock(tempos: readonly InterchangeMidiTempo
 			divideRationals(60, rationalFromDouble(tempos[index - 1].bpm))));
 		return { ...tempo, seconds, secondsPerBeat: divideRationals(60, rationalFromDouble(tempo.bpm)) };
 	});
-	function atBeat(beat: number): Rational {
+	function atBeat(beat: number) {
 		if (!Number.isFinite(beat)) throw new RangeError('Invalid MIDI beat.');
 		const point = points[find(point => point.beat <= beat)];
 		return addRationals(point.seconds, multiplyRationals(rationalFromDouble(beat - point.beat), point.secondsPerBeat));

@@ -4,7 +4,7 @@ import { MOTION_SUSTAINED_PLAN as plan } from './motionscaper-sustained-plan.ts'
 import { motionCdpMemoryDetails, type MotionCdpMemoryDetails } from './motionscaper-sustained-memory-details.ts';
 
 type Fields = Readonly<Record<string, unknown>>;
-function fields(value: unknown): Fields {
+function fields(value: unknown) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid CDP observation.');
 	return value as Fields;
 }
@@ -126,7 +126,7 @@ export class MotionSustainedCdp {
 			catch (error) { clearTimeout(timer); this.#pending.delete(id); reject(error); }
 		});
 	}
-	#rejectPending(error: unknown): void {
+	#rejectPending(error: unknown) {
 		for (const pending of this.#pending.values()) { clearTimeout(pending.timer); pending.reject(error); }
 		this.#pending.clear();
 	}
@@ -162,7 +162,7 @@ export class MotionSustainedCdp {
 		if (this.#closed) return Promise.resolve();
 		this.#closeTask ??= this.#closeWithinDeadline(); return this.#closeTask;
 	}
-	async #closeWithinDeadline(): Promise<void> {
+	async #closeWithinDeadline() {
 		const errors: unknown[] = [];
 		const requestClose = () => {
 			if (this.#closed || this.#closeRequested) return;

@@ -67,7 +67,7 @@ export async function createMotionPreviewClient(options: MotionPreviewOptions): 
 	function update(patch: Partial<MotionPreviewState>) {
 		state = Object.freeze({ ...state, ...patch, generation, cacheBytes: cache.byteLength }); options.onState(state);
 	}
-	function invalidate(): void {
+	function invalidate() {
 		generation++; playback = null;
 		if (timer !== null) { clock.cancel(timer); timer = null; }
 		loadingAbort?.abort(); renderAbort?.abort(); pending?.resolve(); pending = null;
@@ -107,7 +107,7 @@ export async function createMotionPreviewClient(options: MotionPreviewOptions): 
 	function report(value: unknown) {
 		const error = value instanceof Error ? value : new Error(String(value)); update({ status: 'error', error: error.message }); options.onError?.(error);
 	}
-	function schedulePlayback(): void {
+	function schedulePlayback() {
 		const current = playback; if (!current || disposed || flight || pending) return;
 		const elapsed = Math.max(0, clock.now() - current.startedMs);
 		if (elapsed >= current.durationMs || clock.hasEnded?.()) { playback = null; update({ status: 'paused' }); return; }

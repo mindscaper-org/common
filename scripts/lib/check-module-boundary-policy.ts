@@ -12,7 +12,7 @@ function extracted(module: ModuleDefinition | undefined): module is ModuleDefini
 	return module?.publicFiles !== undefined && module.dependencies !== undefined;
 }
 
-function externalAndBarrelFindings(file: string, content: string): string[] {
+function externalAndBarrelFindings(file: string, content: string) {
 	const failures: string[] = [];
 	const kind = file.endsWith('.tsx') ? ts.ScriptKind.TSX : file.endsWith('.jsx') ? ts.ScriptKind.JSX : ts.ScriptKind.TS;
 	const source = ts.createSourceFile(file, content, ts.ScriptTarget.Latest, true, kind);
@@ -36,12 +36,12 @@ function externalAndBarrelFindings(file: string, content: string): string[] {
 	return failures;
 }
 
-function cycleFindings(dependencies: ReadonlyMap<string, ReadonlySet<string>>, files: ReadonlySet<string>): string[] {
+function cycleFindings(dependencies: ReadonlyMap<string, ReadonlySet<string>>, files: ReadonlySet<string>) {
 	const failures = new Set<string>();
 	const visited = new Set<string>();
 	const active = new Set<string>();
 	const chain: string[] = [];
-	const visit = (file: string): void => {
+	const visit = (file: string) => {
 		if (active.has(file)) {
 			const cycle = [...chain.slice(chain.indexOf(file)), file];
 			failures.add(`Extracted module dependency cycle: ${cycle.join(' -> ')}.`);

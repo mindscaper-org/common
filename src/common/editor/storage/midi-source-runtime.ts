@@ -42,7 +42,7 @@ export class MidiSourceRuntime {
 			}
 		}, release: async () => { released = true; } };
 	}
-	#trim(): void {
+	#trim() {
 		let bytes = [...this.#entries.values()].reduce((sum, value) => sum + value.renderer.cachedBytes, 0);
 		for (const [key, entry] of this.#entries) {
 			if (bytes > 32 * 1024 * 1024) { bytes -= entry.renderer.cachedBytes; entry.renderer.clearCache(); }

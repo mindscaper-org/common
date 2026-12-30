@@ -98,7 +98,7 @@ export function createLocalAssistanceGuidedCleanupAcceptance(
 function selectedIds(
 	value: unknown,
 	proposals: readonly Readonly<{ readonly id: string }>[],
-): readonly string[] {
+) {
 	if (!Array.isArray(value) || value.length > proposals.length) {
 		throw new RangeError('The selected Guided cleanup subset is out of range.');
 	}

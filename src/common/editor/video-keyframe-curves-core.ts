@@ -297,7 +297,7 @@ export function createVideoKeyframeCurveOwner(owners: CurveOwners) {
 		firstBase: number,
 		secondBase: number,
 		name: string,
-	): void {
+	) {
 		const first = compositionCurve(entries, firstId);
 		const second = compositionCurve(entries, secondId);
 		if (!first && !second) return;
@@ -329,7 +329,7 @@ export function createVideoKeyframeCurveOwner(owners: CurveOwners) {
 		}
 	}
 
-	function assertMatchingCropGeometry(first: CompiledInterpolationCurve, second: CompiledInterpolationCurve, name: string): void {
+	function assertMatchingCropGeometry(first: CompiledInterpolationCurve, second: CompiledInterpolationCurve, name: string) {
 		if (first.anchors.length !== second.anchors.length || first.segments.length !== second.segments.length) {
 			throw new RangeError(`${name} crop curves must have matching anchor and segment geometry.`);
 		}
@@ -370,7 +370,7 @@ export function createVideoKeyframeCurveOwner(owners: CurveOwners) {
 	function collectionSnapshot(
 		source: VideoKeyframeCurves,
 		timeDomain: VideoKeyframeTimeDomain,
-		offset: Rational = normalizeRational(0),
+		offset = normalizeRational(0),
 	): Record<string, unknown> {
 		return {
 			schemaVersion: VIDEO_KEYFRAME_CURVES_SCHEMA_VERSION,

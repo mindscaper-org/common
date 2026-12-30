@@ -260,7 +260,7 @@ export function createScapeInspectionQuiescence(
 		throw reason;
 	}
 
-	async function waitFor(inspections: readonly ActiveInspection[]): Promise<void> {
+	async function waitFor(inspections: readonly ActiveInspection[]) {
 		for (const inspection of inspections) inspection.armDeadline();
 		const results = await Promise.all(inspections.map<Promise<InspectionWaitResult>>((inspection) => {
 			if (inspection.deadlineExpired()) {

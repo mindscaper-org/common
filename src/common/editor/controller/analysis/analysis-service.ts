@@ -343,7 +343,7 @@ export function createAudioAnalysisService(dependencies: AnalysisDependencies) {
 	 * already reads for delivery facts, with `loudness-measurement` as its
 	 * subject so nothing mistakes it for a delivery that happened.
 	 */
-	async function measureLoudness(): Promise<DeliveryReport | null> {
+	async function measureLoudness() {
 		const project = dependencies.getProject();
 		if (!project.clips.length) return null;
 		const projectToken = dependencies.captureProject();
@@ -453,7 +453,7 @@ export function createAudioAnalysisService(dependencies: AnalysisDependencies) {
 		}
 	}
 
-	function begin(key: keyof AnalysisCopy): EditorTaskScope {
+	function begin(key: keyof AnalysisCopy) {
 		const task = lifetime.startTask('analysis', { scope: EDITOR_PROJECT_TASK_SCOPE });
 		const update = () => {
 			dependencies.setProcessing(true);

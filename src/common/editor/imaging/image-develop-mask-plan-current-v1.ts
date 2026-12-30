@@ -83,7 +83,7 @@ export function assertImageDevelopMaskOverlayBudgetCurrentV1(binding: Readonly<I
 		throw new RangeError('Current mask overlay projection exceeds its 64 MiB working byte budget.');
 	}
 }
-function projectionScratch(binding: Readonly<ImageDevelopMaskBindingPlanV1>): bigint {
+function projectionScratch(binding: Readonly<ImageDevelopMaskBindingPlanV1>) {
 	const transforms = imageDevelopMaskTransformsCurrentV1(binding);
 	let width = binding.width, height = binding.height, largest = BigInt(width) * BigInt(height);
 	for (const transform of transforms) {

@@ -111,7 +111,7 @@ export function copyOpenFxTestFixture(options: {
 	return { artifacts, digests, exactRetimeAvailable: manifest.exactRetimeAvailable };
 }
 
-function readManifest(source: string): FixtureManifest {
+function readManifest(source: string) {
 	const value: unknown = JSON.parse(source);
 	if (typeof value !== 'object' || value === null
 		|| !('repositoryRoot' in value) || typeof value.repositoryRoot !== 'string'

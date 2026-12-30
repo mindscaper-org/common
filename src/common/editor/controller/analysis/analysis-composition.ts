@@ -79,7 +79,7 @@ export function createAnalysisComposition<Project extends AnalysisProject, Buffe
 ): AnalysisActions {
 	const { state, copy } = dependencies;
 	const analyzeChannels = dependencies.analyzeChannels;
-	const requireProject = (): Project => {
+	const requireProject = () => {
 		const project = dependencies.getProject();
 		if (!project) throw new Error('Analysis requires an open project.');
 		return project;

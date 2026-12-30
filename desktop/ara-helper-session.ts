@@ -36,7 +36,7 @@ export async function openAraHelperSession(options: Readonly<{
 		analysisWait.abort(error)
 		if (!closed) options.onFault?.(error)
 	}
-	const listener = (event: unknown): void => {
+	const listener = (event: unknown) => {
 		const value = event && typeof event === 'object' && 'data' in event ? event.data : event
 		if (!value || typeof value !== 'object' || !('kind' in value)) return fail(new Error('Malformed ARA helper response.'))
 		const answer = value as Record<string, unknown>
@@ -67,7 +67,7 @@ export async function openAraHelperSession(options: Readonly<{
 			catch (error) { fail(error instanceof Error ? error : new Error(String(error))) }
 		})
 	}
-	const close = async (): Promise<void> => {
+	const close = async () => {
 		if (closed) return
 		closed = true
 		fail(new Error('ARA session is closed.'))

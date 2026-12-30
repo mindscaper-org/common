@@ -27,7 +27,7 @@ export async function chooseBrowserProjectFiles(scope: Readonly<{
 	}
 }
 
-async function canSaveBrowserProject(handle: BrowserProjectHandle): Promise<boolean> {
+async function canSaveBrowserProject(handle: BrowserProjectHandle) {
 	if (typeof handle.createWritable !== 'function') return false;
 	try { return !handle.requestPermission || await handle.requestPermission({ mode: 'readwrite' }) === 'granted'; }
 	catch { return false; }

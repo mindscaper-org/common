@@ -88,7 +88,7 @@ function normalizationContext(clip: DataRecord, clipId: string): Readonly<Record
 	});
 }
 
-function uniqueClip(project: DataRecord, clipId: string): DataRecord {
+function uniqueClip(project: DataRecord, clipId: string) {
 	const timeline = dataArray(dataProperty(project, 'clips', 'project'), 'project.clips');
 	const projectBin = dataRecord(dataProperty(project, 'projectBin', 'project'), 'project.projectBin');
 	const bin = dataArray(
@@ -103,7 +103,7 @@ function uniqueClip(project: DataRecord, clipId: string): DataRecord {
 	return matches[0];
 }
 
-function dataArray(value: unknown, name: string): DataRecord[] {
+function dataArray(value: unknown, name: string) {
 	if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype) {
 		throw new TypeError(`${name} must be an ordinary array.`);
 	}
@@ -128,7 +128,7 @@ function dataArray(value: unknown, name: string): DataRecord[] {
 	return result;
 }
 
-function dataRecord(value: unknown, name: string): DataRecord {
+function dataRecord(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be a plain object.`);
 	}

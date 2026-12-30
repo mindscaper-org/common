@@ -91,7 +91,7 @@ export function planSelectedClipFadeCommand(request: SelectedClipFadeRequest): B
 	return clipFadeEditsCommand(planSelectedClipFadeEdits(request));
 }
 
-function changesForClip(clip: ClipFadeTarget, edit: SelectedClipFadeEdit, sampleRate: number): SelectedClipFadeChanges {
+function changesForClip(clip: ClipFadeTarget, edit: SelectedClipFadeEdit, sampleRate: number) {
 	if (edit.kind === 'shape') return {
 		...((clip[fadeField(edit.edge)] ?? 0) > 0 ? {} : clipFadeLengthChange(clip, edit.edge,
 			Math.max(1, Math.min(Math.round(sampleRate * 0.5), Math.floor(clip.durationFrames / 4))))),

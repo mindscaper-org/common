@@ -90,7 +90,7 @@ function intrinsicLength(value: Uint8Array) {
 	return Number(Reflect.apply(LENGTH,value,[]));
 }
 
-function fixedView(value: Uint8Array, length: number): Uint8Array<ArrayBuffer> {
+function fixedView(value: Uint8Array, length: number) {
 	if (intrinsicLength(value) !== length) throw new RangeError('I420 frame view has the wrong byte length.');
 	const buffer = Reflect.apply(BUFFER,value,[]) as ArrayBuffer;
 	let size: unknown;

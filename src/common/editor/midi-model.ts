@@ -168,7 +168,7 @@ function midiReleaseId(value: unknown): string {
 	if (!isNonEmptyString(value) || value.length > 2048) throw new RangeError('Invalid MIDI onset-stop release ID.');
 	return value;
 }
-function editedMidiNote(previous: MidiNote, changes: Partial<MidiNote>): MidiNote {
+function editedMidiNote(previous: MidiNote, changes: Partial<MidiNote>) {
 	const next = { ...previous, ...changes, id: previous.id };
 	next.onsetStop = next.startFrame === previous.startFrame && next.channel === previous.channel
 		? previous.onsetStop : undefined;
@@ -353,7 +353,7 @@ function versionedData(value: unknown, name: string): Carrier {
 	return data;
 }
 
-function record(value: unknown, name: string): Carrier {
+function record(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Carrier;
 }

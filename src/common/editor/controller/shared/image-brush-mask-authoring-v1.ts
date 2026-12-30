@@ -190,7 +190,7 @@ export class ImageBrushMaskAuthoringV1<Receipt extends ImageBrushMaskResourceAck
 		if (this.#view.closed) throw new Error('Brush authoring is closed.');
 		if (this.#pending) throw new Error('A brush authoring operation is pending.'); this.#check(); this.#ready();
 	}
-	#check(): void {
+	#check() {
 		Reflect.apply(CHECK, this.#stop.signal, []);
 		const current = this.#current(); Reflect.apply(CHECK, this.#stop.signal, []);
 		if (!current) throw new Error('Brush authoring entry is stale.');
@@ -216,14 +216,14 @@ function dimension(value: unknown) {
 	}
 	return value;
 }
-function admitReference(value: unknown): Readonly<BrushMaskResourceReferenceV1> {
+function admitReference(value: unknown) {
 	if (typeof value === 'string') return normalizeBrushMaskResourceReferenceV1(value);
 	const input = record(value, 'brush authoring reference', REF_FIELDS);
 	const canonical = normalizeBrushMaskResourceReferenceV1(field(input, 'storageKey', 'brush authoring reference'));
 	for (const key of REF_FIELDS) if (field(input, key, 'brush authoring reference') !== canonical[key as keyof BrushMaskResourceReferenceV1]) throw new TypeError('Brush reference differs from its canonical identity.');
 	return canonical;
 }
-function captureSignal(value: unknown): AbortSignal | undefined {
+function captureSignal(value: unknown) {
 	if (value === undefined) return undefined;
 	if (value === null || typeof value !== 'object') throw new TypeError('Brush authoring requires a native cancellation signal.');
 	Reflect.apply(CHECK, value, []);

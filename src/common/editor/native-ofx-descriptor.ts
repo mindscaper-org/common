@@ -223,7 +223,7 @@ function version(value: unknown) {
 	}
 }
 
-function parameters(value: unknown): void {
+function parameters(value: unknown) {
 	if (!Array.isArray(value)) {
 		throw new OfxDescriptorError('An OFX descriptor must list its parameters.');
 	}
@@ -249,7 +249,7 @@ function parameters(value: unknown): void {
 	}
 }
 
-function requestedSuites(value: unknown): void {
+function requestedSuites(value: unknown) {
 	if (!Array.isArray(value) || value.length === 0) {
 		throw new OfxDescriptorError('An OFX descriptor must list the suites it requests.');
 	}

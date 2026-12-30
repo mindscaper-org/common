@@ -24,7 +24,7 @@ export function createApeFileMetadata(metadata: Readonly<Record<string, string>>
 		little32(body.length + 32), little32(entries.length), little32(header ? 0xa000_0000 : 0x8000_0000), new Uint8Array(8));
 	return metadataBytes(record(true), body, record(false));
 
-	function item(key: string, value: Uint8Array, binary: boolean): Uint8Array<ArrayBuffer> {
+	function item(key: string, value: Uint8Array, binary: boolean) {
 		if (key.length < 2 || key.length > 255 || ['ID3', 'TAG', 'OGGS', 'MP+'].includes(key.toUpperCase())) throw new RangeError(`Invalid APEv2 field name: ${key}.`);
 		return metadataBytes(little32(value.length), little32(binary ? 2 : 0), encoder.encode(key), Uint8Array.of(0), value);
 	}

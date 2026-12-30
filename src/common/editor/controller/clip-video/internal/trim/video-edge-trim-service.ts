@@ -50,20 +50,20 @@ export interface VideoEdgeTrimService {
 export function createVideoEdgeTrimService(
 	dependencies: VideoEdgeTrimServiceDependencies,
 ): Readonly<VideoEdgeTrimService> {
-	function preview(request: FrameCanonicalEdgeTrimRequest): FrameCanonicalEdgeTrimPlan {
+	function preview(request: FrameCanonicalEdgeTrimRequest) {
 		dependencies.lifetime.assertActive();
 		const project = dependencies.getProject();
 		return plan(project, request);
 	}
 
-	function commit(request: FrameCanonicalEdgeTrimRequest): FrameCanonicalEdgeTrimPlan {
+	function commit(request: FrameCanonicalEdgeTrimRequest) {
 		dependencies.lifetime.assertActive();
 		if (dependencies.editingBlocked()) throw new RangeError('Editing is blocked.');
 		const project = dependencies.getProject();
 		return commitPlan(project, plan(project, request));
 	}
 
-	function commitStep(step: FrameCanonicalClipFocusStep): FrameCanonicalEdgeTrimPlan {
+	function commitStep(step: FrameCanonicalClipFocusStep) {
 		dependencies.lifetime.assertActive();
 		if (dependencies.editingBlocked()) throw new RangeError('Editing is blocked.');
 		const project = dependencies.getProject();
@@ -78,7 +78,7 @@ export function createVideoEdgeTrimService(
 		return planFrameCanonicalEdgeTrim(project, persistedLockRequest(project, request));
 	}
 
-	function commitPlan(project: unknown, result: FrameCanonicalEdgeTrimPlan): FrameCanonicalEdgeTrimPlan {
+	function commitPlan(project: unknown, result: FrameCanonicalEdgeTrimPlan) {
 		if (result.kind !== 'noop') {
 			dependencies.commit(prepareTransformClipsCommand(project, result.transforms));
 		}

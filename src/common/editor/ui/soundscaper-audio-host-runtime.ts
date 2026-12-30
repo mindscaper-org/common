@@ -240,7 +240,7 @@ export function createSoundscaperAudioHostRuntime(options: Readonly<{
 		const failed = results.find((result) => result.status === 'rejected');
 		if (failed?.status === 'rejected') throw failed.reason;
 	}
-	async function preparePinnedRecordingInput(request: NativeRecordingInputRequest): Promise<void> {
+	async function preparePinnedRecordingInput(request: NativeRecordingInputRequest) {
 		const settings = preferences(), report = inventory;
 		const before = preferenceKey();
 		const assertCurrent = () => {
@@ -281,7 +281,7 @@ export function createSoundscaperAudioHostRuntime(options: Readonly<{
 			throw error;
 		}
 	}
-	async function changeRecordingSampleRate(sampleRate: number): Promise<void> {
+	async function changeRecordingSampleRate(sampleRate: number) {
 		assertCanReplaceDevices();
 		const previous = preferences();
 		if (sampleRate === previous.recordingSampleRate) return;
@@ -342,12 +342,12 @@ export function createSoundscaperAudioHostRuntime(options: Readonly<{
 			publishFailure(failure);
 		}
 	}
-	async function prepareRate(sampleRate: number): Promise<AudioContext> {
+	async function prepareRate(sampleRate: number) {
 		const context = await audioHostOperation('rate-mismatch', () => options.engine.getAudioContext({ resume: true, sampleRate }));
 		if (context.sampleRate !== sampleRate) throw new AudioHostError('rate-mismatch', 'The audio host could not use the selected recording sample rate. Choose another sample rate.');
 		return context;
 	}
-	async function restoreRateRoutes(requests: readonly NativeAudioSessionOpenRequestV1[]): Promise<string[]> {
+	async function restoreRateRoutes(requests: readonly NativeAudioSessionOpenRequestV1[]) {
 		const failures: string[] = [];
 		for (const request of requests) {
 			const retained = new Set(sessions.keys());
@@ -470,7 +470,7 @@ export function createSoundscaperAudioHostRuntime(options: Readonly<{
 			publishFailure(partialFailure);
 		}
 	}
-	async function openSelectedRoutes(requests: readonly NativeAudioSessionOpenRequestV1[], unavailable: AudioHostError | null): Promise<AudioHostError | null> {
+	async function openSelectedRoutes(requests: readonly NativeAudioSessionOpenRequestV1[], unavailable: AudioHostError | null) {
 		const failures = unavailable ? [unavailable.message] : [];
 		for (const request of requests) {
 			const retained = new Set(sessions.keys());
@@ -503,7 +503,7 @@ export function createSoundscaperAudioHostRuntime(options: Readonly<{
 		const session = sessions.get(sessionId);
 		if (session?.state === 'open') session.state = 'bound';
 	}
-	async function connectAutomaticAsio(report: NativeAudioInventoryReport, alternatives: readonly NativeAudioDeviceDefaults[]): Promise<void> {
+	async function connectAutomaticAsio(report: NativeAudioInventoryReport, alternatives: readonly NativeAudioDeviceDefaults[]) {
 		const settings = preferences(), originalKey = preferenceKey();
 		const assertCurrent = () => {
 			assertCanReplaceDevices();

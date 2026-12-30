@@ -41,7 +41,7 @@ function invalidateFont() {
 	for (const listener of listeners) listener();
 }
 
-function resolveDocument(): void {
+function resolveDocument() {
 	const current = typeof document === 'undefined' ? null : document;
 	if (ownerDocument === current && ownerFonts === current?.fonts) return;
 	ownerFonts?.removeEventListener('loadingdone', invalidateFont);

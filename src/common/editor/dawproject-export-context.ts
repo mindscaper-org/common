@@ -367,7 +367,7 @@ export function finite(value: unknown, fallback: number): number {
 	return finiteNumberOr(number, fallback);
 }
 
-function videoExtension(source: DataRecord): string {
+function videoExtension(source: DataRecord) {
 	const name = String(source.name ?? '');
 	const match = /\.([a-z0-9]{2,5})$/iu.exec(name);
 	if (match) return `.${match[1].toLowerCase()}`;

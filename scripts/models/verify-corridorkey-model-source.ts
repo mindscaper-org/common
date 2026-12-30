@@ -33,7 +33,7 @@ const C_RADIO_SOURCE_PATHS = Object.freeze([
 	'siglip2_adaptor.py', 'utils.py', 'vit_patch_generator.py', 'vitdet.py',
 ].map(name => `vfms/cradio/C-RADIOv4-SO400M/${name}`));
 
-function record(value: unknown, label: string): Record<string, unknown> {
+function record(value: unknown, label: string) {
 	assert.ok(value !== null && typeof value === 'object' && !Array.isArray(value), `${label} must be an object.`);
 	return value as Record<string, unknown>;
 }
@@ -157,7 +157,7 @@ export async function verifyCorridorKeySourceFiles(candidate: unknown, directory
 	}
 }
 
-async function snapshotFiles(root: string, prefix: string): Promise<string[]> {
+async function snapshotFiles(root: string, prefix: string) {
 	const path = resolve(root, prefix);
 	assert.equal(await realpath(path), path, `${prefix} source path must not traverse a symlink.`);
 	const result: string[] = [];

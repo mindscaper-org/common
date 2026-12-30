@@ -239,7 +239,7 @@ function existingClipPresentation(project: Data, clipId: string): VideoVisualPre
 	return values[0] ?? null;
 }
 
-function selectedId(value: unknown, project: Data): string | null {
+function selectedId(value: unknown, project: Data) {
 	if (isNonEmptyString(value)) return value;
 	const selection = data(project.selection, 'project selection');
 	return Array.isArray(selection.clipIds) && selection.clipIds.length === 1
@@ -286,7 +286,7 @@ function optionalRecords(value: unknown): Data[] {
 	)) : [];
 }
 
-function blendMode(value: unknown): VideoVisualPresentationV1['blendMode'] {
+function blendMode(value: unknown) {
 	if (!['normal', 'multiply', 'screen', 'overlay', 'add'].includes(String(value))) {
 		throw new RangeError('The visual blend mode is unsupported.');
 	}
@@ -311,7 +311,7 @@ function data(value: unknown, _name: string): Data {
 	return isNonArrayObject(value) ? value as Data : Object.freeze({});
 }
 
-function record(value: unknown, name: string): Data {
+function record(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Data;
 }

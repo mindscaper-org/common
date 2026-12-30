@@ -170,7 +170,7 @@ function writeAscii(bytes: Uint8Array, offset: number, value: string) {
 	}
 }
 
-function parseAiffComments(bytes: Uint8Array): AiffComment[] {
+function parseAiffComments(bytes: Uint8Array) {
 	if (bytes.byteLength < 2) return [];
 	const view = dataViewOf(bytes);
 	const count = view.getUint16(0, false);

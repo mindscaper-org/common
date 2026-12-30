@@ -85,7 +85,7 @@ export function assertConvertedPositionsOrderedV21(
 	return true;
 }
 
-function canonicalRational(value: unknown): Rational {
+function canonicalRational(value: unknown) {
 	if (typeof value === 'number') return normalizeRational(value);
 	if (!value || typeof value !== 'object') throw new RangeError('An automation position must be rational.');
 	const record = value as Readonly<{ num?: unknown; den?: unknown }>;

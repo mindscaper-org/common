@@ -405,7 +405,7 @@ function canonicalStoredChunk(
 async function closeSelectedIterator(
 	iterator: AsyncIterator<readonly Float32Array[] | StoredSourceChunk>,
 	signal?: AbortSignal,
-): Promise<unknown> {
+) {
 	if (typeof iterator.return !== 'function') return undefined;
 	let operation: PromiseLike<IteratorResult<readonly Float32Array[] | StoredSourceChunk>> | IteratorResult<readonly Float32Array[] | StoredSourceChunk>;
 	try {
@@ -426,7 +426,7 @@ async function closeSelectedIterator(
 	}
 }
 
-async function drainStream(stream: ReadableStream<Uint8Array>, signal?: AbortSignal): Promise<void> {
+async function drainStream(stream: ReadableStream<Uint8Array>, signal?: AbortSignal) {
 	const reader = stream.getReader();
 	try {
 		while (true) {
@@ -516,7 +516,7 @@ function assertProviderChunkIndex(chunkIndex: number, chunkCount: number) {
 function providerSignal(
 	operationSignal?: AbortSignal,
 	requestSignal?: AbortSignal,
-): AbortSignal | undefined {
+) {
 	if (!operationSignal) return requestSignal;
 	if (!requestSignal || requestSignal === operationSignal) return operationSignal;
 	return AbortSignal.any([operationSignal, requestSignal]);

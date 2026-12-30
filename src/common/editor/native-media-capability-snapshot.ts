@@ -324,7 +324,7 @@ function resolution(
 	return Object.freeze({ state, reason });
 }
 
-function capabilityDomain(value: unknown): NativeMediaCapabilityDomain {
+function capabilityDomain(value: unknown) {
 	if (typeof value !== 'string'
 		|| !(NATIVE_MEDIA_CAPABILITY_DOMAINS as readonly string[]).includes(value)) {
 		throw new NativeMediaCapabilityError('A native media capability entry must name a known domain.');
@@ -339,7 +339,7 @@ function capabilityId(value: unknown) {
 	return value;
 }
 
-function optionalFingerprint(value: unknown): string | null {
+function optionalFingerprint(value: unknown) {
 	if (value === null || value === undefined) return null;
 	if (typeof value !== 'string' || !NATIVE_SHA256_HEX_PATTERN.test(value)) {
 		throw new NativeMediaCapabilityError('A native media build fingerprint must be a lowercase SHA-256 digest.');

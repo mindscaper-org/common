@@ -197,7 +197,7 @@ export class PhotoLibraryDevelopSettingsWorkflowV1 {
 	async #acquire(context: PhotoDevelopExecutionContextV1) {
 		const port = await context.acquire(); check(context.signal); return this.#current(context) ? port : null;
 	}
-	#current(context: PhotoDevelopExecutionContextV1): boolean { return !this.#closed && !this.#retired && context.isCurrent(); }
+	#current(context: PhotoDevelopExecutionContextV1) { return !this.#closed && !this.#retired && context.isCurrent(); }
 	#publish(update: Partial<PhotoDevelopSettingsWorkflowSnapshotV1>): void {
 		if (this.#closed) return; this.#view = Object.freeze({ ...this.#view, ...update });
 		try { this.#listener?.(this.#view); } catch { /* Scalar observers cannot erase ACK or strand a demand. */ }

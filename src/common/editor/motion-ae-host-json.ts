@@ -73,7 +73,7 @@ export function stringifyMotionAeHostJson(input: unknown): string {
 		}
 		append('"');
 	}
-	function value(item: unknown, depth: number): void {
+	function value(item: unknown, depth: number) {
 		if (depth > 64) throw new Error('AE JSON depth budget exceeded.'); if (++nodes > 1_048_576) throw new Error('AE JSON value budget exceeded.');
 		if (item === null) { append('null'); return; }
 		if (typeof item === 'string') { string(item); return; }

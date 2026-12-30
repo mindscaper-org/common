@@ -123,10 +123,10 @@ function bindDeferredClipUpload(
 	session: FreesoundPanelSession,
 	key: string,
 	request: DeferredClipUpload,
-): void {
+) {
 	if (request.bound || request.settled) return;
 	request.bound = true;
-	const advance = (): void => {
+	const advance = () => {
 		if (request.settled) return;
 		const status = session.getSnapshot().auth.status;
 		if (status === 'loading' || status === 'connecting') return;
@@ -228,7 +228,7 @@ export function createFreesoundPanelSession(
 		return initialized;
 	};
 
-	const connect = (): Promise<void> => {
+	const connect = () => {
 		if (connecting) return connecting;
 		connectAbort?.abort();
 		const generation = ++accountGeneration;
@@ -288,7 +288,7 @@ export function createFreesoundPanelSession(
 		if (auth.status === 'connected') queue.resume();
 	}
 
-	async function authenticatedOperation<Value>(operation: () => Promise<Value>): Promise<Value> {
+	async function authenticatedOperation<Value>(operation: () => Promise<Value>) {
 		const generation = accountGeneration;
 		try { return await operation(); }
 		catch (error) {

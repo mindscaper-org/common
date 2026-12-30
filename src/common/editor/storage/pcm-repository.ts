@@ -279,7 +279,7 @@ export class PcmRepository {
 		return { payload, pcmCrc32: checksum, owned: false };
 	}
 
-	#codecInstance(): PcmCodec {
+	#codecInstance() {
 		if (!this.#codec) this.#codec = this.#codecFactory();
 		if (!this.#codec?.encode || !this.#codec?.decode) {
 			throw new TypeError('pcmCodec must provide encode() and decode() methods.');
@@ -315,7 +315,7 @@ function isRetryableCodecFailure(error: unknown) {
 		|| wavPackBackendRetryability(error) === true;
 }
 
-function errorCode(error: unknown): string | null {
+function errorCode(error: unknown) {
 	if (!error || typeof error !== 'object' || !('code' in error)) return null;
 	return typeof error.code === 'string' ? error.code : null;
 }

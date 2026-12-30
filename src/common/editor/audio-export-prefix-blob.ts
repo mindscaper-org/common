@@ -52,11 +52,11 @@ class ComposedAudioBlob extends Blob {
 			controller.enqueue(await this.read(offset, length)); offset += length;
 		} });
 	}
-	private bound(value: number): number {
+	private bound(value: number) {
 		const integer = Math.trunc(value) || 0;
 		return Math.min(this.size, Math.max(0, integer < 0 ? this.size + integer : integer));
 	}
-	private async read(offset: number, length: number): Promise<Uint8Array<ArrayBuffer>> {
+	private async read(offset: number, length: number) {
 		const start = this.#offset + offset, end = start + length;
 		const bytes = new Uint8Array(length);
 		for (const range of this.#parts) {

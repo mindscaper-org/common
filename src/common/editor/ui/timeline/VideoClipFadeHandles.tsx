@@ -27,7 +27,7 @@ interface Gesture {
 }
 
 const canonicalClipIndices = new WeakMap<readonly ProjectClip[], ReadonlyMap<string, ProjectClip>>();
-function canonicalClip(clips: readonly ProjectClip[], id: string): ProjectClip | undefined {
+function canonicalClip(clips: readonly ProjectClip[], id: string) {
 	let index = canonicalClipIndices.get(clips);
 	if (!index) {
 		const prepared = new Map<string, ProjectClip>();

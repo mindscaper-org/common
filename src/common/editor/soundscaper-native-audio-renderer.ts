@@ -110,7 +110,7 @@ export function createSoundscaperNativeAudioRenderer(options: Readonly<{
 	const directionGenerations = new Map<'input' | 'output', number>();
 	const preparations = new Set<Promise<void>>();
 
-	const receive = (event: Event): void => {
+	const receive = (event: Event) => {
 		const message = event as MessageEvent<unknown>;
 		// The preload relay posts to its own window; a message from any other
 		// source — an embedded frame above all — must not attach audio
@@ -156,7 +156,7 @@ export function createSoundscaperNativeAudioRenderer(options: Readonly<{
 		windowValue.addEventListener('message', receive);
 	};
 
-	const release = async (sessionId?: string): Promise<void> => {
+	const release = async (sessionId?: string) => {
 		let outputReleased = false;
 		for (const current of [...prepared.values()]) {
 			if (sessionId !== undefined && current.sessionId !== sessionId) continue;
@@ -180,7 +180,7 @@ export function createSoundscaperNativeAudioRenderer(options: Readonly<{
 
 	const prepare = (sessionId: string, request: NativeAudioSessionOpenRequestV1, route?: Readonly<{
 		backend: string; deviceHandle: string;
-	}>): Promise<void> => {
+	}>) => {
 		assertOpen();
 		if (request.direction !== 'input' && lastOutputContext && OUTPUT_FAILURES.delete(lastOutputContext)) {
 			publishOutputRoute(lastOutputContext);
@@ -201,7 +201,7 @@ export function createSoundscaperNativeAudioRenderer(options: Readonly<{
 		request: NativeAudioSessionOpenRequestV1,
 		route: Readonly<{ backend: string; deviceHandle: string }> | undefined,
 		generation: number,
-	): Promise<void> {
+	) {
 		for (const current of [...prepared.values()]) {
 			if (request.direction === 'duplex' || current.direction === 'duplex' || current.direction === request.direction) {
 				await release(current.sessionId);

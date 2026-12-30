@@ -343,7 +343,7 @@ export class SourceDeletionRepository {
 }
 
 /** Fence publication and retain the OPFS ownership evidence for a failed or restarted discard. */
-function revokeSourceStageInMemory(records: Map<string, unknown>, sourceToken: string): MediaAssetStagingLeaseRecord | null {
+function revokeSourceStageInMemory(records: Map<string, unknown>, sourceToken: string) {
 	const lease = findSourceStage(records.values(), sourceToken);
 	if (lease && !lease.path) records.delete(lease.key);
 	const revocation = sourceStageRevocation(sourceToken);
@@ -352,14 +352,14 @@ function revokeSourceStageInMemory(records: Map<string, unknown>, sourceToken: s
 }
 
 /** Called in the same transaction that checks source metadata and deletes its stage chunks. */
-async function revokeSourceStageInStore(store: IDBObjectStore, sourceToken: string): Promise<MediaAssetStagingLeaseRecord | null> {
+async function revokeSourceStageInStore(store: IDBObjectStore, sourceToken: string) {
 	const lease = findSourceStage(await storedLeases(store), sourceToken);
 	if (lease && !lease.path) await request(store.delete(lease.key));
 	await request(store.put(sourceStageRevocation(sourceToken)));
 	return lease?.path ? lease : null;
 }
 
-function findSourceStage(values: Iterable<unknown>, sourceToken: string): MediaAssetStagingLeaseRecord | null {
+function findSourceStage(values: Iterable<unknown>, sourceToken: string) {
 	let stage: MediaAssetStagingLeaseRecord | null = null;
 	for (const value of values) {
 		const lease = stagingLease(value);
@@ -407,7 +407,7 @@ function publishedDiscardLease(values: Iterable<unknown>, owner: string, path: s
 }
 
 /** Recover old detached paths without treating active stages or prefix-related source ids as authority. */
-function publishedDiscardForSource(value: unknown, sourceId: string): MediaAssetStagingLeaseRecord | null {
+function publishedDiscardForSource(value: unknown, sourceId: string) {
 	const lease = stagingLease(value);
 	if (!lease?.path || lease.key !== publishedDiscardKey(lease.sourceId)) return null;
 	if (lease.retiredSourceId !== undefined) return lease.retiredSourceId === sourceId ? lease : null;

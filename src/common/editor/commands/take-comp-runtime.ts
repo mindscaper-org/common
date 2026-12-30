@@ -47,7 +47,7 @@ export function createTakeCompRuntimeHandlers(
 	});
 }
 
-function takeProject(project: EditorCommandProject): MutableTakeCompProject {
+function takeProject(project: EditorCommandProject) {
 	const candidate = project as MutableTakeCompProject;
 	if (!isTakeCompProjectSchema(candidate)) {
 		throw new RangeError('Take comp commands require a schema-V17 project.');
@@ -121,7 +121,7 @@ function assertPublication(
 	outputId: string,
 	source: CommandObject,
 	clip: CommandObject,
-): void {
+) {
 	const duration = group.endSample - group.startSample;
 	if (ownData(source, 'kind', 'flatten source') !== 'audio'
 		|| ownData(source, 'frameCount', 'flatten source') !== duration

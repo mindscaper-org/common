@@ -25,7 +25,7 @@ export function createProjectArchives(options: AudiocomProjectArchiveOptions): A
 		++generation; abort?.abort(); abort = null;
 		emit({ status: snapshot.supported ? 'ready' : 'idle', ...(snapshot.status === 'uploading' && { requestFailure: onlineMediaFailure('archive-cancelled'), errorMessage: 'The upload was cancelled. The server may retain an unfinished project. Refresh the archive list before trying again.' }) });
 	};
-	const operation = async (status: AudiocomArchiveSnapshot['status'], task: (signal: AbortSignal) => Promise<Partial<AudiocomArchiveSnapshot>>): Promise<void> => {
+	const operation = async (status: AudiocomArchiveSnapshot['status'], task: (signal: AbortSignal) => Promise<Partial<AudiocomArchiveSnapshot>>) => {
 		if (!connected || disposed) return;
 		cancel(); const current = generation; const selected = new AbortController(); abort = selected;
 		emit({ status, requestFailure: undefined, errorMessage: undefined, completedFileName: undefined });

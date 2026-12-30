@@ -105,7 +105,7 @@ export async function digestMediaContentBytes(
 	return digestMediaBuffer(bytes, subtle, signal, joinOnAbort ? undefined : signal);
 }
 
-function nativeMediaDigest(size: number, limit: number): SubtleCrypto | undefined {
+function nativeMediaDigest(size: number, limit: number) {
 	const subtle = size >= NATIVE_DIGEST_MIN_BYTES && size <= Math.min(limit, NATIVE_DIGEST_MAX_BYTES)
 		? globalThis.crypto?.subtle : undefined;
 	return typeof subtle?.digest === 'function' ? subtle : undefined;
@@ -113,7 +113,7 @@ function nativeMediaDigest(size: number, limit: number): SubtleCrypto | undefine
 
 async function digestMediaBuffer(
 	bytes: ArrayBuffer, subtle: SubtleCrypto | undefined, signal: AbortSignal | undefined, raceSignal: AbortSignal | undefined,
-): Promise<string> {
+) {
 	if (subtle) {
 		try {
 			const digest = await raceAbortableRead(() => subtle.digest('SHA-256', bytes), raceSignal, 'immediate');
@@ -124,7 +124,7 @@ async function digestMediaBuffer(
 	return bytesToHex(sha256(new Uint8Array(bytes)));
 }
 
-async function readDigestChunk(blob: MediaContentDigestBlob, start: number, end: number, signal?: AbortSignal, raceSignal?: AbortSignal): Promise<ArrayBuffer> {
+async function readDigestChunk(blob: MediaContentDigestBlob, start: number, end: number, signal?: AbortSignal, raceSignal?: AbortSignal) {
 	throwIfAborted(signal);
 	const part = blob.slice(start, end);
 	if (!part || typeof part.arrayBuffer !== 'function') {

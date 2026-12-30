@@ -340,7 +340,7 @@ function splitAmount(
 	end: ExactInterpolationFraction,
 	handles: Readonly<{ control1: EditablePoint; control2: EditablePoint }>,
 	position: ExactInterpolationFraction,
-): ExactInterpolationFraction {
+) {
 	const linearAmount = divideFractions(
 		subtractFractions(position, start), subtractFractions(end, start),
 	);
@@ -430,7 +430,7 @@ function positionAtFrame(
 	frame: number,
 	sampleRate: number,
 	options: AutomationLaneFrameOptionsV21,
-): ExactInterpolationFraction {
+) {
 	if (lane.timebase === 'absolute-samples') return integerFraction(frame);
 	if (!options.tempoMap) throw new TypeError('A musical automation interval edit requires the authoritative tempo map.');
 	return exactFraction(sampleFrameToBeat(frame, options.tempoMap, sampleRate));

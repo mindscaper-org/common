@@ -541,7 +541,7 @@ function assertOccurrenceInsideClip(interval: VideoRetimeExportTopologyInterval,
 }
 
 
-function deepFreeze<Value>(value: Value, seen = new Set<object>()): Value {
+function deepFreeze<Value>(value: Value, seen = new Set<object>()) {
 	if (!value || typeof value !== 'object' || seen.has(value)) return value;
 	seen.add(value);
 	for (const nested of Object.values(value)) deepFreeze(nested, seen);

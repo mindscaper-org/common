@@ -65,7 +65,7 @@ export function createTrackFolderRuntimeHandlers(): Readonly<TrackFolderCommandH
  * hierarchy preorder and folder bus ownership instead of applying the legacy
  * root-track rules.
  */
-function folderProject(project: EditorCommandProject): MutableTrackFolderProject {
+function folderProject(project: EditorCommandProject) {
 	const candidate = project as MutableTrackFolderProject;
 	if (!isTrackFolderProjectSchema(candidate)) {
 		throw new RangeError('Track folder commands require a track folder document schema.');
@@ -119,7 +119,7 @@ function removeTrackFolder(
 	project: MutableTrackFolderProject,
 	folderId: string,
 	disposition: 'promote' | 'delete-contents',
-): void {
+) {
 	if (disposition !== 'promote' && disposition !== 'delete-contents') {
 		throw new RangeError('Track folder removal requires an explicit promote or delete-contents disposition.');
 	}

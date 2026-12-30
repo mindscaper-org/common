@@ -69,7 +69,7 @@ function assertCurrent(
 	}
 }
 
-async function encodePng(frame: CaptureFrame): Promise<Blob> {
+async function encodePng(frame: CaptureFrame) {
 	if (!Number.isSafeInteger(frame.width) || frame.width < 1
 		|| !Number.isSafeInteger(frame.height) || frame.height < 1
 		|| !(frame.rgba instanceof Uint8Array)
@@ -101,7 +101,7 @@ async function encodePng(frame: CaptureFrame): Promise<Blob> {
 	return blob;
 }
 
-function record(value: unknown, name: string): Readonly<Record<string, unknown>> {
+function record(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Readonly<Record<string, unknown>>;
 }

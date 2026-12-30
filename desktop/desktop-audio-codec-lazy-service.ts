@@ -11,7 +11,7 @@ export function createLazyDesktopAudioCodecService(create: () => Promise<Desktop
 	const stopped = new AbortController();
 	let loading: Promise<DesktopAudioCodecMainIpcService> | null = null;
 	let disposal: Promise<void> | null = null;
-	function prepare(signal?: AbortSignal): Promise<DesktopAudioCodecMainIpcService> {
+	function prepare(signal?: AbortSignal) {
 		stopped.signal.throwIfAborted();
 		signal?.throwIfAborted();
 		loading ??= Promise.resolve().then(create).catch((error: unknown) => {

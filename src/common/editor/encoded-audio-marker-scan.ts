@@ -142,7 +142,7 @@ async function scanAiffMarkers(source: EncodedAudioMarkerScanSource): Promise<En
 }
 
 /** The COMM sample rate is an 80-bit extended float; anything irregular scans as unknown. */
-function extended80SampleRate(view: DataView, offset: number): number | null {
+function extended80SampleRate(view: DataView, offset: number) {
 	const signAndExponent = view.getUint16(offset, false);
 	if ((signAndExponent & 0x8000) !== 0) return null;
 	const exponent = signAndExponent & 0x7fff;

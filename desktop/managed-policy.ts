@@ -74,7 +74,7 @@ function assertSafePreferences(value: unknown, depth: number) {
 	}
 }
 
-function record(value: unknown): Record<string, unknown> {
+function record(value: unknown) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('Launch preference policy must contain objects.');
 	return value as Record<string, unknown>;
 }

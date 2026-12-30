@@ -325,7 +325,7 @@ async function preparedDestination(
 async function prepareLateCompressedTarget(
 	prepare: (() => Awaitable<unknown>) | null,
 	label: string,
-): Promise<PreparedCompressedStream> {
+) {
 	if (!prepare) throw new Error(`The direct ${label} destination has no prepared target.`);
 	const selected = await prepare();
 	if (!selected || typeof selected !== 'object') {
@@ -360,7 +360,7 @@ function saveRequest(
 function assertPreparedPlan(
 	destination: DirectCompressedDestination,
 	plan: DirectCompressedPlan,
-): DirectCompressedContract {
+) {
 	const expected = preparedContracts.get(destination);
 	const current = captureContract(plan);
 	if (!expected || !current || expected.fingerprint !== current.fingerprint) {
@@ -376,7 +376,7 @@ function assertSamePlan(contract: DirectCompressedContract, plan: DirectCompress
 	}
 }
 
-function assertActive(options: Pick<DirectCompressedEncodeOptions, 'destination' | 'plan' | 'signal' | 'assertCurrent'>): DirectCompressedContract {
+function assertActive(options: Pick<DirectCompressedEncodeOptions, 'destination' | 'plan' | 'signal' | 'assertCurrent'>) {
 	if (options.signal.aborted) throw options.signal.reason ?? createAbortError('The compressed-audio export was aborted.');
 	options.assertCurrent();
 	return assertPreparedPlan(options.destination, options.plan);
@@ -428,7 +428,7 @@ function safeByteLength(value: unknown, field: string) {
 	return Number(value);
 }
 
-async function abortWithPrimary(destination: DirectCompressedDestination, primary: unknown): Promise<Error> {
+async function abortWithPrimary(destination: DirectCompressedDestination, primary: unknown) {
 	const label = preparedContracts.get(destination)?.label || 'compressed audio';
 	try {
 		await destination.abort(primary);
@@ -438,7 +438,7 @@ async function abortWithPrimary(destination: DirectCompressedDestination, primar
 	}
 }
 
-function combineErrors(primary: unknown, cleanup: unknown, message: string): AggregateError {
+function combineErrors(primary: unknown, cleanup: unknown, message: string) {
 	const primaryError = normalizeError(primary);
 	return new AggregateError([primaryError, normalizeError(cleanup)], `${primaryError.message} ${message}`);
 }

@@ -63,7 +63,7 @@ export function createEditorTransportService<Project extends TransportProject = 
 		prepare: (project, abortController) => beginPlaybackCachePreparation(project, { abortController }),
 	});
 
-	function requireProject(): Project {
+	function requireProject() {
 		const project = getProject();
 		if (!project) throw new Error('The transport requires an open project.');
 		return project;

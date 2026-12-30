@@ -326,7 +326,7 @@ export function createLocalAssistanceGuidedSessionStore(
 		running = execute().finally(() => { running = null; });
 		return running;
 	};
-	const review = async (): Promise<void> => {
+	const review = async () => {
 		if (!snapshot.canReview || snapshot.result?.outcome !== 'completed'
 			|| !workflow?.readOutput) throw new Error('The Guided result is not ready for review.');
 		const retained = retainedJobs.get(snapshot.result.jobId);
@@ -399,7 +399,7 @@ export function createLocalAssistanceGuidedSessionStore(
 			draft, proposalId, sourceFrame, crop, snapshot.highlightSourceTimeAuthority,
 		) });
 	};
-	const executeAcceptance = async (): Promise<void> => {
+	const executeAcceptance = async () => {
 		if (!snapshot.canAccept || !snapshot.review || !workflow?.readOutput
 			|| !options.preparation?.acceptGuidedWorkflowResult) {
 			throw new Error('The Guided result has no selected publication ready for acceptance.');
@@ -445,7 +445,7 @@ export function createLocalAssistanceGuidedSessionStore(
 		}
 		await running;
 	};
-	const dispose = async (): Promise<void> => {
+	const dispose = async () => {
 		disposed = true;
 		cancelRequested = true;
 		controller?.abort(new GuidedCancelledError());
@@ -471,7 +471,7 @@ export function createLocalAssistanceGuidedSessionStore(
 
 function reframeResult(
 	review: LocalAssistanceGuidedReviewedResult,
-): AssistanceOwnedReframePathV1 | null {
+) {
 	if (review.workflowId !== 'reframe') return null;
 	return createLocalAssistanceGuidedReframeDraftV1(reframeOriginal(review));
 }
@@ -484,7 +484,7 @@ function reframeOriginal(review: LocalAssistanceGuidedReviewedResult): unknown {
 	return matches[0].semantic;
 }
 
-function openReframeDraft(value: LocalAssistanceGuidedSnapshot): AssistanceOwnedReframePathV1 {
+function openReframeDraft(value: LocalAssistanceGuidedSnapshot) {
 	if (value.phase !== 'review-ready' || value.review?.workflowId !== 'reframe'
 		|| !value.reframeDraft) {
 		throw new Error('The Guided Reframe review is not open.');
@@ -494,7 +494,7 @@ function openReframeDraft(value: LocalAssistanceGuidedSnapshot): AssistanceOwned
 
 function highlightResult(
 	review: LocalAssistanceGuidedReviewedResult,
-): AssistanceOwnedHighlightProposalsV1 | null {
+) {
 	if (review.workflowId !== 'make-highlights') return null;
 	return createLocalAssistanceGuidedHighlightDraftV1(highlightOriginal(review));
 }
@@ -509,7 +509,7 @@ function highlightOriginal(review: LocalAssistanceGuidedReviewedResult): unknown
 
 function openHighlightDraft(
 	value: LocalAssistanceGuidedSnapshot,
-): AssistanceOwnedHighlightProposalsV1 {
+) {
 	if (value.phase !== 'review-ready' || value.review?.workflowId !== 'make-highlights'
 		|| !value.highlightDraft) {
 		throw new Error('The Guided highlight review is not open.');

@@ -75,21 +75,21 @@ export function createVideoSlipSlideService(
 		};
 	}
 
-	function preview(request: FrameCanonicalSlipSlideRequest): FrameCanonicalSlipSlidePlan {
+	function preview(request: FrameCanonicalSlipSlideRequest) {
 		dependencies.lifetime.assertActive();
 		return plan(request).result;
 	}
 
 	function buildStepRequest(
 		step: FrameCanonicalSlipSlideStep,
-	): Readonly<FrameCanonicalSlipSlideRequest> {
+	) {
 		dependencies.lifetime.assertActive();
 		return buildFrameCanonicalSlipSlideStepRequest(dependencies.getProject(), step);
 	}
 
 	function capturePointerAuthority(
 		capture: FrameCanonicalSlipSlidePointerCapture,
-	): FrameCanonicalSlipSlidePointerAuthority {
+	) {
 		dependencies.lifetime.assertActive();
 		const project = dependencies.getProject();
 		return captureFrameCanonicalSlipSlidePointerAuthority(

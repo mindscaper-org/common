@@ -157,7 +157,7 @@ function appendIntentKey(value: CaptureSpoolAppendIdentity) {
 	return `${KEY_PREFIX}${value.storageKind}:${encodeProjectIdKey(value.projectId)}:${encodeURIComponent(value.spoolId)}`;
 }
 
-function exactDataRecord(value: unknown, keys: readonly string[], name: string): Readonly<Record<string, unknown>> {
+function exactDataRecord(value: unknown, keys: readonly string[], name: string) {
 	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`${name} must be a data record.`);
@@ -175,7 +175,7 @@ function exactDataRecord(value: unknown, keys: readonly string[], name: string):
 	return record;
 }
 
-function assertCanonicalData(value: unknown, name: string): void {
+function assertCanonicalData(value: unknown, name: string) {
 	if (value === null || typeof value === 'string' || typeof value === 'boolean'
 		|| (isFiniteNumber(value))) return;
 	if (Array.isArray(value)) {

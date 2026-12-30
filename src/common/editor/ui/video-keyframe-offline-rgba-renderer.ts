@@ -109,7 +109,7 @@ export function createVideoKeyframeOfflineRgbaRenderer(
 		frame: VideoKeyframeExportFrame,
 		reusable: Uint8Array,
 		produceOptions: Readonly<{ readonly signal: AbortSignal }>,
-	): Promise<void> {
+	) {
 		if (disposed) throw new Error('The offline video RGBA renderer is closed.');
 		if (active) throw new Error('The offline video RGBA renderer cannot overlap frames.');
 		active = true;
@@ -206,7 +206,7 @@ async function resolveDrawableLayers(
 	snapshots: readonly OfflineLayerSnapshot[],
 	cache: VideoKeyframeOfflineSourceCache,
 	signal: AbortSignal,
-): Promise<readonly Readonly<Record<string, unknown>>[]> {
+) {
 	const layers: Readonly<Record<string, unknown>>[] = [];
 	for (const { layer, entries: entrySnapshots } of snapshots) {
 		const entries: Readonly<Record<string, unknown>>[] = [];
@@ -241,7 +241,7 @@ async function resolveDrawableLayers(
 	return Object.freeze(layers);
 }
 
-function snapshotDrawableLayers(layersValue: readonly unknown[]): readonly OfflineLayerSnapshot[] {
+function snapshotDrawableLayers(layersValue: readonly unknown[]) {
 	if (!Array.isArray(layersValue)) throw new TypeError('An offline video frame requires layers.');
 	const occurrences = new Set<string>();
 	const snapshots: OfflineLayerSnapshot[] = [];
@@ -320,7 +320,7 @@ function snapshotOptions(value: unknown): NormalizedVideoKeyframeOfflineRgbaRend
 	});
 }
 
-function requiredAbortSignal(value: unknown): AbortSignal {
+function requiredAbortSignal(value: unknown) {
 	const options = record(value, 'offline video RGBA produce options');
 	if (Reflect.ownKeys(options).length !== 1 || !Object.hasOwn(options, 'signal')) {
 		throw new TypeError('Offline video RGBA produce options must contain only signal.');
@@ -361,7 +361,7 @@ function entryCount(layers: readonly Readonly<Record<string, unknown>>[]) {
 	return layers.reduce((count, layer) => count + (layer.entries as readonly unknown[]).length, 0);
 }
 
-function record(value: unknown, name: string): Readonly<Record<string, unknown>> {
+function record(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be a record.`);
 	return value as Readonly<Record<string, unknown>>;
 }

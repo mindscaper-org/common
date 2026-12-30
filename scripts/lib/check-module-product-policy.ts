@@ -12,12 +12,12 @@ export function productModuleOwner(policy: ModulePolicy, path: string): string |
 	return owner !== undefined && PRODUCT_IDS.includes(owner) ? owner : undefined;
 }
 
-function readProductBoundaries(): Record<string, unknown> {
+function readProductBoundaries() {
 	const value: unknown = JSON.parse(readFileSync(new URL('../../config/product-boundaries.json', import.meta.url), 'utf8'));
 	return record(value, 'Product boundaries');
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
+function record(value: unknown, label: string) {
 	if (value === null || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError(`${label} must be an object.`);
 	}
@@ -48,7 +48,7 @@ export function readProductRendererApprovals(policy: ModulePolicy, product: stri
 		throw new TypeError('Product renderer approvals reference an unknown product.');
 	}
 	const configuration = record(renderer[product] ?? {}, `${product} renderer approvals`);
-	const readPaths = (key: 'shared' | RendererPlatform): string[] => {
+	const readPaths = (key: 'shared' | RendererPlatform) => {
 		const paths = configuration[key] ?? [];
 		if (!Array.isArray(paths)) throw new TypeError(`${product} renderer approvals for ${key} must be an array.`);
 		return paths.map(exactPath);

@@ -90,7 +90,7 @@ export function createProjectSessionSelectionService<
 				: durableSelectionId(project, 'annotationIds', (id) => existingActiveAnnotationId(project, id) !== null));
 	}
 
-	function firstDurableSelectedClipId(project: Project): string | null {
+	function firstDurableSelectedClipId(project: Project) {
 		const selection = project.selection;
 		if (!isNonArrayObject(selection)) return null;
 		const clipIds = (selection as Readonly<{ clipIds?: unknown }>).clipIds;
@@ -104,7 +104,7 @@ export function createProjectSessionSelectionService<
 	}
 }
 
-function durableSelectionId(project: ProjectSessionSelectionProject, key: 'trackIds' | 'annotationIds', exists: (id: string) => boolean): string | null {
+function durableSelectionId(project: ProjectSessionSelectionProject, key: 'trackIds' | 'annotationIds', exists: (id: string) => boolean) {
 	if (!project.selection || typeof project.selection !== 'object' || Array.isArray(project.selection)) return null;
 	const ids = (project.selection as Readonly<Record<string, unknown>>)[key];
 	return Array.isArray(ids) ? ids.find((id): id is string => typeof id === 'string' && exists(id)) ?? null : null;

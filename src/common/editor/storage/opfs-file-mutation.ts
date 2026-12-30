@@ -18,7 +18,7 @@ const localReceipts = new WeakMap<FileSystemDirectoryHandle, Map<string, string>
 
 async function receiptDirectory(
 	directory: FileSystemDirectoryHandle, create: boolean,
-): Promise<FileSystemDirectoryHandle | null | undefined> {
+) {
 	if (typeof directory.getDirectoryHandle !== 'function') return null;
 	try {
 		const receipts = await directory.getDirectoryHandle(OPFS_WRITE_RECEIPT_DIRECTORY, { create });
@@ -87,7 +87,7 @@ async function storeOpfsWriteReceipt(
 	}
 }
 
-async function currentReceipt(directory: FileSystemDirectoryHandle, path: string): Promise<string | undefined> {
+async function currentReceipt(directory: FileSystemDirectoryHandle, path: string) {
 	const receipts = await receiptDirectory(directory, false);
 	if (receipts === null) return localReceipts.get(directory)?.get(path);
 	if (!receipts) return undefined;

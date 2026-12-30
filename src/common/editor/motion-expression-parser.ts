@@ -20,7 +20,7 @@ export function parseMotionExpression(source: string, options: MotionExpressionP
 	const peek = () => tokens[index]; const take = () => tokens[index++];
 	const fail = (message: string, token = peek(), code: 'syntax' | 'name' | 'budget' = 'syntax'): never => { throw new MotionExpressionError(code, message, token); };
 	const expect = (text: string) => { const token = peek(); if (token.text !== text) fail(`Expected ${text} in motion expression.`, token); return take(); };
-	const node = (value: MotionExpressionNode): MotionExpressionNode => { if (++nodeCount > maximumNodes) fail('Expression node budget exceeded.', peek(), 'budget'); return value; };
+	const node = (value: MotionExpressionNode) => { if (++nodeCount > maximumNodes) fail('Expression node budget exceeded.', peek(), 'budget'); return value; };
 	const expression = (minimum = 0): MotionExpressionNode => {
 		if (++depth > maximumDepth) fail('Expression nesting depth budget exceeded.', peek(), 'budget');
 		let left = primary();

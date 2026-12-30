@@ -19,7 +19,7 @@ export class DesktopStorageCopyStage {
 	constructor(path: string | undefined, private readonly create: (() => Promise<string | undefined>) | undefined,
 		private readonly linkFile: typeof link) { this.#path = path; }
 
-	async #metadata(path: string): Promise<BigIntStats> {
+	async #metadata(path: string) {
 		this.#directory ??= lstat(path, { bigint: true }).then((entry) => {
 			if (!entry.isDirectory()) throw new Error('The migration copy stage is no longer a directory.');
 			return entry;
@@ -27,7 +27,7 @@ export class DesktopStorageCopyStage {
 		return this.#directory;
 	}
 
-	#filePath(path: string, destination: string): string {
+	#filePath(path: string, destination: string) {
 		return join(path, createHash('sha256').update(destination).digest('hex'));
 	}
 
@@ -78,7 +78,7 @@ export class DesktopStorageCopyStage {
 		if (this.#path !== undefined) await removeStageFile(this.#filePath(this.#path, destination));
 	}
 
-	async #probe(path: string): Promise<boolean> {
+	async #probe(path: string) {
 		const from = join(path, PROBE);
 		const to = join(path, PROBE_LINK);
 		await removeStageFile(from);
@@ -111,7 +111,7 @@ export async function clearDesktopStorageCopyStage(path: string): Promise<void> 
 	}
 }
 
-async function optionalFile(path: string): Promise<BigIntStats | null> {
+async function optionalFile(path: string) {
 	let entry: BigIntStats;
 	try { entry = await lstat(path, { bigint: true }); }
 	catch (error) {

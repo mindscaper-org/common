@@ -107,7 +107,7 @@ function scalarTransfer(prepared: ScalarColorWheelsGradeV1): Uint8Array<ArrayBuf
 	} catch (error) { bytes.fill(0); throw error; }
 }
 
-function state(value: unknown): PreparedState {
+function state(value: unknown) {
 	const own = value && typeof value === 'object' ? PREPARED.get(value) : undefined;
 	if (!own?.live) throw new TypeError('Color wheels require their live owning prepared effect.'); return own;
 }

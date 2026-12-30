@@ -38,7 +38,7 @@ const ENTRY_FIELDS_WITH_PLAYHEAD = Object.freeze([...ENTRY_FIELDS, 'playheadFram
 /** The fields a stored history of this product carries, without allocating per read. */
 function historyFields<Command, Options extends EditorHistoryCommandOptions>(
 	revision: Revision<Command, Options>,
-): readonly string[] {
+) {
 	if (revision.tracksDropped === true) {
 		return revision.tracksPlayhead === true
 			? HISTORY_FIELDS_WITH_DROPPED_AND_PLAYHEAD
@@ -127,7 +127,7 @@ function readStack<Command, Options extends EditorHistoryCommandOptions>(
 	name: 'undoStack' | 'redoStack',
 	limit: number,
 	revision: Revision<Command, Options>,
-): readonly unknown[] {
+) {
 	if (revision.shape === 'closed') {
 		return readClosedDomainArray(value, `${revision.label} history ${name}`, 0, limit);
 	}
@@ -141,7 +141,7 @@ function readEntry<Command, Options extends EditorHistoryCommandOptions>(
 	value: unknown,
 	name: 'undoStack' | 'redoStack',
 	revision: Revision<Command, Options>,
-): Entry<Command> {
+) {
 	const entryName = `${revision.label} history ${name} entry`;
 	if (revision.shape === 'closed') {
 		return readClosedDomainRecord(value, entryName, entryFields(revision)) as unknown as Entry<Command>;

@@ -85,7 +85,7 @@ export function createAc3EncodeSession(codec: Codec, geometry: Ac3EncodeGeometry
 	let closed = false;
 	let finished = false;
 	codec.open(geometry);
-	const write = (input: Uint8Array): Uint8Array<ArrayBuffer> => {
+	const write = (input: Uint8Array) => {
 		const maxFrames = Math.floor((buffered + input.byteLength) / pcm.byteLength);
 		const output = new Uint8Array(maxFrames * AC3_MAX_FRAME_BYTES);
 		let written = 0;

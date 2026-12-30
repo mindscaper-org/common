@@ -417,7 +417,7 @@ function assistanceTransNetV2BatchCount(frameCount: number) {
 	return Math.ceil(frameCount / ASSISTANCE_TRANSNET_V2_WINDOW_STEP_FRAMES);
 }
 
-function timing(value: unknown): readonly string[] {
+function timing(value: unknown) {
 	if (!Array.isArray(value) || value.length < 1 || value.length > MAXIMUM_SOURCE_FRAMES) {
 		throw new RangeError('The TransNetV2 presentation timing exceeds its frame bound.');
 	}
@@ -435,7 +435,7 @@ function timing(value: unknown): readonly string[] {
 	}));
 }
 
-function sourceOrdinals(value: unknown, frameCount: number): readonly number[] {
+function sourceOrdinals(value: unknown, frameCount: number) {
 	if (!Array.isArray(value) || value.length !== frameCount) {
 		throw new RangeError('The TransNetV2 source-frame authority disagrees with its frame count.');
 	}

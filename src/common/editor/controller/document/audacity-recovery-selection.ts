@@ -28,7 +28,7 @@ export function createAudacityRecoverySelection(files: AudacityRecoveryFiles, cl
 		const previous = selection; selection = null;
 		if (previous && !(previous instanceof Blob)) await files.releaseRead(previous.id);
 	};
-	async function withFile<T>(consume: (file: File) => Promise<T>): Promise<T> {
+	async function withFile<T>(consume: (file: File) => Promise<T>) {
 		assertActive();
 		if (!selection) throw new Error('Choose an Audacity project first.');
 		if (selection instanceof Blob) return consume(selection);

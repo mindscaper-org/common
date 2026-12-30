@@ -136,7 +136,7 @@ export function createProjectBinReplacementService(
 		cancelAllProjectBinReplacements,
 	});
 
-	async function prepareProjectBinReplacement(clipId: string, file: unknown, target?: ReplacementTarget): Promise<ProjectBinReplacementPreparation | null> {
+	async function prepareProjectBinReplacement(clipId: string, file: unknown, target?: ReplacementTarget) {
 		dependencies.lifetime.assertActive();
 		if (!file || dependencies.editingBlocked()) return null;
 		const projectToken = dependencies.captureProject();
@@ -278,7 +278,7 @@ export function createProjectBinReplacementService(
 		function onImported(result: ProjectBinImportResult) {
 			if (isCurrentAssertion(() => dependencies.assertProject(projectToken))) recordImport(result);
 		}
-		function recordImport(result: ProjectBinImportResult): ReplacementImport {
+		function recordImport(result: ProjectBinImportResult) {
 			if (admission.receipt) return admission.receipt;
 			const checkpoint = dependencies.captureActiveDocument();
 			const importedClip = findProjectBinClip(checkpoint.project, result.clipId);
@@ -301,7 +301,7 @@ export function createProjectBinReplacementService(
 			const retained = new Set(dependencies.getProject().sources.map(({ id }) => id));
 			await discardImportedReplacement(sources.filter(({ id }) => !retained.has(id)));
 		}
-		function settleActiveDocument(): void {
+		function settleActiveDocument() {
 			const projectIsCurrent = isCurrentAssertion(() => dependencies.assertProject(projectToken));
 			const checkpoint = admission.receipt?.checkpoint;
 			if (projectIsCurrent && checkpoint) {
@@ -389,7 +389,7 @@ export function createProjectBinReplacementService(
 		return stage.clipId;
 	}
 
-	async function cancelProjectBinReplacement(token: string, retained?: ReadonlySet<string>): Promise<boolean> {
+	async function cancelProjectBinReplacement(token: string, retained?: ReadonlySet<string>) {
 		const stage = stages.get(token);
 		if (!stage) return false;
 		stages.delete(token);
@@ -412,7 +412,7 @@ export function createProjectBinReplacementService(
 	async function discardImportedReplacement(
 		sources: readonly ProjectBinSource[],
 		releaseClaims?: () => void,
-	): Promise<void> {
+	) {
 		try {
 			for (const source of sources) {
 				if (source.kind === 'video') {
@@ -457,7 +457,7 @@ export function createProjectBinReplacementService(
 function requireImportedKind(
 	clips: ReadonlyMap<ProjectBinMediaKind, ProjectBinClip>,
 	kind: ProjectBinMediaKind,
-): ProjectBinClip {
+) {
 	const clip = clips.get(kind);
 	if (!clip) throw new Error(`The imported Project Bin item is missing its ${kind} clip.`);
 	return clip;

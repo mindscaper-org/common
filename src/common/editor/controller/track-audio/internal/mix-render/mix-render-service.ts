@@ -314,7 +314,7 @@ export function createMixRenderService(
 		outputChannelCount: number,
 		outputFrames: number,
 		ownership: MixOwnership,
-	): Promise<AudioBufferLike> {
+	) {
 		const channels = bufferChannels(rendered);
 		if (!channels.length || channels.length > 32 || !channels[0]?.length
 			|| channels.some((channel) => channel.length !== channels[0].length)
@@ -358,7 +358,7 @@ export function createMixRenderService(
 		records: readonly DerivedSourceRecord[],
 		transcripts: readonly OwnedMediaAssetPublication[],
 		primaryError: unknown,
-	): Promise<unknown> {
+	) {
 		const cleanupErrors: unknown[] = [];
 		for (const transcript of [...transcripts].reverse()) {
 			try {

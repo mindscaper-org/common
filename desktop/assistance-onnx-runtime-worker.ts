@@ -350,7 +350,7 @@ async function inspectFramePacks(
 	}
 	const locatePack = createAssistanceFramePackOrdinalRangeIndex(indexes);
 	const cache = new Map<number, ReviewedAssistanceFramePackV1>();
-	const load = async (pack: TransNetFramePackIndex): Promise<ReviewedAssistanceFramePackV1> => {
+	const load = async (pack: TransNetFramePackIndex) => {
 		const cached = cache.get(pack.inputIndex);
 		if (cached) {
 			cache.delete(pack.inputIndex);
@@ -410,7 +410,7 @@ function rgbaToRgb(rgba: Uint8Array): Uint8Array {
 function tensor(
 	runtime: AssistanceOnnxRuntimeModuleV1,
 	batch: AssistanceTransNetV2CpuInputBatchV1,
-): AssistanceOnnxTensorV1 {
+) {
 	if (!(batch.data instanceof Uint8Array) || batch.elementType !== 'uint8') {
 		throw new TypeError('The reviewed TransNetV2 graph requires uint8 CPU input.');
 	}
@@ -425,7 +425,7 @@ function outputTensorFields(value: AssistanceOnnxTensorV1 | undefined): Assistan
 	return Object.freeze({ type: value.type, dims: value.dims, data: value.data });
 }
 
-async function loadOnnxRuntime(entrypoint: string): Promise<AssistanceOnnxRuntimeModuleV1> {
+async function loadOnnxRuntime(entrypoint: string) {
 	const loaded = await import(pathToFileURL(entrypoint).href) as unknown;
 	if (loaded && typeof loaded === 'object' && 'default' in loaded) {
 		const candidate = (loaded as Readonly<{ default: unknown }>).default;

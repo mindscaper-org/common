@@ -152,7 +152,7 @@ function quantize(value: number) {
 	return Math.round(value * 1_000_000_000_000) / 1_000_000_000_000;
 }
 
-function dataRecord(value: unknown, label: string): Record<string, unknown> {
+function dataRecord(value: unknown, label: string) {
 	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`The ${label} must be a record.`);
 	}

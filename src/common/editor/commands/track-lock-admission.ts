@@ -124,7 +124,7 @@ export function createTrackLockAdmission(
 		}));
 	}
 
-	function beforeCommand(projectValue: unknown, command: CurrentAudioEditorMutationCommandV2): void {
+	function beforeCommand(projectValue: unknown, command: CurrentAudioEditorMutationCommandV2) {
 		if (command.type === 'batch' || baselines.size === 0) return;
 		const project = record(projectValue, 'command project');
 		let lockedId: string | null = null;
@@ -374,7 +374,7 @@ function firstLockedLaneMember(
 	project: DataRecord,
 	trackId: string,
 	baselines: ReadonlyMap<string, TrackLockBaseline>,
-): string | null {
+) {
 	const tracks = records(project.tracks, 'project.tracks');
 	const requested = tracks.find((track) => track.id === trackId);
 	if (!requested) return null;
@@ -390,7 +390,7 @@ function firstLockedNodeDescendant(
 	nodeId: string,
 	baselines: ReadonlyMap<string, TrackLockBaseline>,
 	sequenceId?: string,
-): string | null {
+) {
 	for (const sequence of records(project.sequences, 'project.sequences')) {
 		if (sequenceId !== undefined && sequence.id !== sequenceId) continue;
 		const nodes = records(sequence.trackNodes, `sequence ${String(sequence.id)}.trackNodes`);
@@ -415,7 +415,7 @@ function firstLockedTakeCompTrack(
 	project: DataRecord,
 	command: Extract<AudioEditorCommand, { readonly type: `take-comp/${string}` }>,
 	baselines: ReadonlyMap<string, TrackLockBaseline>,
-): string | null {
+) {
 	const affected: string[] = [];
 	if (command.type === 'take-comp/group-add' || command.type === 'take-comp/group-update') {
 		const group = record(command.group, 'take comp command group');
@@ -436,7 +436,7 @@ function firstLockedClipOwner(
 	project: DataRecord,
 	clipId: string,
 	baselines: ReadonlyMap<string, TrackLockBaseline>,
-): string | null {
+) {
 	for (const track of records(project.tracks, 'project.tracks')) {
 		const clipIds = stringArray(track.clipIds, `track ${String(track.id)}.clipIds`);
 		const trackId = stableId(track.id, 'track ID');
@@ -487,17 +487,17 @@ function dataValue(value: DataRecord, key: string): unknown {
 	return descriptor.value;
 }
 
-function record(value: unknown, name: string): DataRecord {
+function record(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 	return value as DataRecord;
 }
 
-function records(value: unknown, name: string): DataRecord[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((candidate, index) => record(candidate, `${name}[${index}]`));
 }
 
-function stringArray(value: unknown, name: string): string[] {
+function stringArray(value: unknown, name: string) {
 	if (value === undefined) return [];
 	if (!Array.isArray(value) || value.some((candidate) => typeof candidate !== 'string')) {
 		throw new TypeError(`${name} must be an array of strings.`);

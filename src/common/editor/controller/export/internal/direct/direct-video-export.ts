@@ -264,7 +264,7 @@ function directVideoDestination(
 
 async function prepareLateVideoTarget(
 	prepare: (() => Awaitable<unknown>) | null,
-): Promise<PreparedVideoStream> {
+) {
 	if (!prepare) throw new Error('The direct video destination has no prepared target.');
 	const selected = await prepare();
 	if (!selected || typeof selected !== 'object') {
@@ -309,7 +309,7 @@ function assertPreparedPlan(
 	destination: DirectVideoDestination,
 	plan: DirectVideoPlan,
 	fileName: string,
-): DirectVideoContract {
+) {
 	const expected = preparedContracts.get(destination);
 	const current = captureDirectVideoContract(plan, fileName);
 	if (!expected || !current || !sameContract(expected, current)) {

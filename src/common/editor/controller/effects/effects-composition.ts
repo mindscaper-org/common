@@ -51,7 +51,7 @@ import {
 import { createEffectSelectionService } from './effect-selection-service.ts';
 import { createSourceEditorEffects } from './internal/source-editor-effects.ts';
 import { loadSourceEditorAudioWindow } from './internal/source-editor-audio-window.ts';
-import type { EffectsCompositionDependencies, EffectsCompositionProject } from './effects-composition-types.ts';
+import type { EffectsCompositionDependencies } from './effects-composition-types.ts';
 import {
 	audacityEffectMemoryError,
 	freezeNyquistResult,
@@ -104,7 +104,7 @@ type SelectionEffectResult = ReturnType<typeof createSelectionEffectResultServic
  */
 export function createEffectsComposition(dependencies: EffectsCompositionDependencies) {
 	const { state, copy, engine, store, taskProgress, absentSubsystem } = dependencies;
-	const requireProject = (): EffectsCompositionProject => {
+	const requireProject = () => {
 		const project = dependencies.getProject();
 		if (!project) throw new Error('Effects require an open project.');
 		return project;

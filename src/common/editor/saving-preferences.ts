@@ -12,7 +12,7 @@ export interface TemporaryDataPreferences {
 	readonly maximumProjects: number;
 }
 
-function record(value: unknown): Record<string, unknown> {
+function record(value: unknown) {
 	if (value === undefined) return {};
 	if (!isNonArrayObject(value)) throw new TypeError('Saving preferences must be an object.');
 	return value as Record<string, unknown>;

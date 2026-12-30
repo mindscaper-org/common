@@ -91,7 +91,7 @@ function assertActive(session: ParameterAutomationGestureSessionV21) {
 	if (FINISHED.has(session)) throw new RangeError('The parameter automation gesture is already complete.');
 }
 
-function matchingLaneId(context: ParameterAutomationGestureContextV21): string | null {
+function matchingLaneId(context: ParameterAutomationGestureContextV21) {
 	const runtimeLaneId = context.runtime?.snapshot.laneId;
 	if (!runtimeLaneId) return null;
 	let requestedKey: string;

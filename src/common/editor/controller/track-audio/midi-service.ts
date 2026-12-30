@@ -188,7 +188,7 @@ export function createMidiService(dependencies: MidiServiceDependencies): Readon
 	};
 	return Object.freeze(service);
 
-	function requireProject(): MidiProject {
+	function requireProject() {
 		const project = dependencies.getProject();
 		if (!project) throw new Error('MIDI requires an open project.');
 		return project;
@@ -205,7 +205,7 @@ export function createMidiService(dependencies: MidiServiceDependencies): Readon
 		for (const request of [...requests, ...waiters]) if (request.expected === previous) request.expected = next;
 		return result;
 	}
-	function enqueue<Result>(operation: (project: MidiProject) => Promise<Result>): Promise<Result> {
+	function enqueue<Result>(operation: (project: MidiProject) => Promise<Result>) {
 		const request = { expected: requireProject() };
 		requests.add(request);
 		const work = pending.then(async () => {

@@ -103,7 +103,7 @@ async function embedFramesAndTagPrototypes(
 
 function assertSettingsAndGrants(
 	context: AssistanceRuntimeFamilyWorkerExecutionContext,
-): 'frame-pack' | 'text' {
+) {
 	const { grant, settings } = context;
 	const role = grant.inputs[0]?.role;
 	if (role !== 'frame-pack' && role !== 'text') {

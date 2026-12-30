@@ -449,7 +449,7 @@ function normalizeRunModels(value: unknown, operation: AssistanceOperation) {
 	}));
 }
 
-async function blobSha256(value: Blob): Promise<string> {
+async function blobSha256(value: Blob) {
 	const digest = sha256.create();
 	const reader = value.stream().getReader();
 	try {
@@ -483,7 +483,7 @@ function contract(record: Record<string, unknown>) {
 	if (record.contractVersion !== 1) throw new TypeError('The assistance contract version is unsupported.');
 }
 
-function exactRecord(value: unknown, fields: readonly string[], label: string): Record<string, unknown> {
+function exactRecord(value: unknown, fields: readonly string[], label: string) {
 	if (!isRecord(value)) throw new TypeError(`The assistance ${label} must be a record.`);
 	const keys = Object.keys(value);
 	if (keys.length !== fields.length || keys.some((key) => !fields.includes(key))) {
@@ -528,7 +528,7 @@ function bytes(value: unknown) {
 	return Number(value);
 }
 
-function nullableUnit(value: unknown, label: string): number | null {
+function nullableUnit(value: unknown, label: string) {
 	if (value === null) return null;
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new TypeError(`The ${label} is invalid.`);
 	return Number(value);

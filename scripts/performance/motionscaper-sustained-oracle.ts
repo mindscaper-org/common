@@ -35,7 +35,7 @@ export interface MotionSustainedNativeMetadata {
 	readonly maximumReadBytes: number; readonly maximumPacketBytes: number;
 	readonly audio: Readonly<{ sampleRate: number; channels: number; sampleCount: number; contiguous: true }>;
 }
-function record(value: unknown): Record<string, unknown> {
+function record(value: unknown) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Missing sustained native metadata.');
 	return value as Record<string, unknown>;
 }

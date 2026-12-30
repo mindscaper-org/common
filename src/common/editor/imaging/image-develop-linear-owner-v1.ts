@@ -12,8 +12,8 @@ export class LinearDevelopOwnerV1 {
 	constructor(readonly borrowedBytes: number, readonly maximumBytes: number) {}
 	floats(length: number): Float32Array<ArrayBuffer> { this.#admit(length * 4); const values = new Float32Array(length); this.#own(values.buffer); return values; }
 	bytes(length: number): Uint8Array<ArrayBuffer> { this.#admit(length); const values = new Uint8Array(length); this.#own(values.buffer); return values; }
-	#own(buffer: ArrayBuffer): void { const size = Number(Reflect.apply(SIZE, buffer, [])); this.#backings.set(buffer, size); this.#liveBytes += size; }
-	#admit(length: number): void {
+	#own(buffer: ArrayBuffer) { const size = Number(Reflect.apply(SIZE, buffer, [])); this.#backings.set(buffer, size); this.#liveBytes += size; }
+	#admit(length: number) {
 		if (!Number.isSafeInteger(length) || length < 0 || this.borrowedBytes + this.#liveBytes + length > this.maximumBytes) throw new RangeError('Current linear Develop exceeds its planned working byte budget.');
 	}
 	retire(buffer: ArrayBuffer): void {

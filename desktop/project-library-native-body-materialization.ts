@@ -203,7 +203,7 @@ async function openVerifiedProjectLibraryBody(
 	}
 }
 
-function exactIdentity(value: ProjectLibraryNativeBodyIdentity): ProjectLibraryNativeBodyIdentity {
+function exactIdentity(value: ProjectLibraryNativeBodyIdentity) {
 	if (!Number.isSafeInteger(value?.byteLength) || value.byteLength < 1 || !SHA256.test(value.sha256)) {
 		throw new TypeError('A managed project body requires exact identity.');
 	}

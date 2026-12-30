@@ -20,7 +20,7 @@ function collect(
 	messages: string[],
 	seen: Set<object>,
 	depth: number,
-): void {
+) {
 	if (depth > 16 || messages.length >= 32) return;
 	if (!value || typeof value !== 'object') {
 		const text = String(value ?? '').trim();
@@ -50,7 +50,7 @@ function dataProperty(value: object, key: keyof ErrorLike): unknown {
 	return descriptor && 'value' in descriptor ? descriptor.value : undefined;
 }
 
-function safeOwnPropertyDescriptor(value: object, key: PropertyKey): PropertyDescriptor | undefined {
+function safeOwnPropertyDescriptor(value: object, key: PropertyKey) {
 	try { return Object.getOwnPropertyDescriptor(value, key); }
 	catch { return undefined; }
 }

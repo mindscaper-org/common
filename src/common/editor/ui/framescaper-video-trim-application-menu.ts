@@ -178,7 +178,7 @@ function rollRippleRequest(
 	});
 }
 
-function livePlayheadSample(input: FramescaperVideoTrimApplicationMenuInput): number | null {
+function livePlayheadSample(input: FramescaperVideoTrimApplicationMenuInput) {
 	const value = input.currentPlayheadSample();
 	return isSafeIntegerInRange(value, 0) ? Number(value) : null;
 }

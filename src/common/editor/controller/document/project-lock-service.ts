@@ -149,7 +149,7 @@ export function createProjectLockService(runtime: ProjectLockServiceRuntime) {
 	});
 
 	async function releaseProjectLock(
-		lock: ProjectLifecycleLock | null = runtime.state.projectLock,
+		lock = runtime.state.projectLock,
 	) {
 		clearTimer(runtime.state.projectLockRetryTimer);
 		runtime.state.projectLockRetryTimer = 0;
@@ -210,7 +210,7 @@ export function createProjectLockService(runtime: ProjectLockServiceRuntime) {
 		}).catch((error: unknown) => handleProjectLockRecoveryError(projectId, lock, error));
 	}
 
-	async function claimProjectLock(): Promise<boolean> {
+	async function claimProjectLock() {
 		const projectId = runtime.getProjectId();
 		const previousLock = runtime.state.projectLock;
 		const metadata = projectId ? runtime.getProjectMetadata(projectId) : {};
@@ -303,7 +303,7 @@ export function createProjectLockService(runtime: ProjectLockServiceRuntime) {
 		await publishRecoveredLock(projectId, nextLock);
 	}
 
-	async function publishRecoveredLock(projectId: string, lock: ProjectLifecycleLock): Promise<boolean> {
+	async function publishRecoveredLock(projectId: string, lock: ProjectLifecycleLock) {
 		if (!ownsLock(projectId, lock) || lock.readOnly) return false;
 		if (runtime.isPersistedSnapshotCurrent && !await mayResumeWritable(projectId, lock)) return false;
 		const metadata = runtime.getProjectMetadata(projectId);
@@ -335,7 +335,7 @@ export function createProjectLockService(runtime: ProjectLockServiceRuntime) {
 		runtime.handleError(error);
 	}
 
-	async function mayResumeWritable(projectId: string, lock: ProjectLifecycleLock): Promise<boolean> {
+	async function mayResumeWritable(projectId: string, lock: ProjectLifecycleLock) {
 		let current: boolean;
 		try { current = await runtime.isPersistedSnapshotCurrent?.(projectId) ?? true; }
 		catch (error) {

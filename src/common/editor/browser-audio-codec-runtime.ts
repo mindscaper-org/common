@@ -6,7 +6,7 @@ import type { BrowserDedicatedAudioFormat, DedicatedAudioDecodeRequest,
 	DedicatedAudioDecodeResult, DedicatedAudioEncodeRequest } from './browser-dedicated-audio-codec.ts';
 import { createLazyBrowserTrimMediaRuntime } from './browser-trim-media-codec-runtime.ts';
 import type { BrowserAacEncodeRequest } from './browser-webcodecs-aac.ts';
-import { browserAudioCapabilities, isBrowserAudioFileFormat, isBrowserOnlyStreamedAudioFormat, type BrowserAudioCapabilities, type BrowserAudioFileFormat } from './browser-audio-export-capabilities.ts';
+import { browserAudioCapabilities, isBrowserAudioFileFormat, isBrowserOnlyStreamedAudioFormat, type BrowserAudioCapabilities } from './browser-audio-export-capabilities.ts';
 import { browserAacMetadataTags } from './browser-aac-metadata.ts';
 import {
 	probeBrowserWebCodecsAudioEncoding,
@@ -248,7 +248,7 @@ export function createBrowserAudioCodecRuntime(options: BrowserAudioCodecRuntime
 function createLazyBrowserDedicatedAudioCodecClient(): BrowserDedicatedAudioCodecClient {
 	let loaded: Promise<BrowserDedicatedAudioCodecClient> | null = null;
 	let disposed = false;
-	const load = async (): Promise<BrowserDedicatedAudioCodecClient> => {
+	const load = async () => {
 		if (disposed) throw new BrowserCodecRuntimeDisposedError();
 		loaded ??= import('./browser-dedicated-audio-worker-client.ts').then((module) => {
 			const client = module.createBrowserDedicatedAudioCodecClient();
@@ -323,7 +323,7 @@ async function stagedPcm(
 	return Object.freeze({ input, frameCount: descriptor.frameCount, media });
 }
 
-function admittedFormat(formatValue: string, capabilities: BrowserAudioCapabilities): BrowserAudioFileFormat {
+function admittedFormat(formatValue: string, capabilities: BrowserAudioCapabilities) {
 	const format = canonicalMediaExportFormat(formatValue) as string;
 	if (format === 'custom-ffmpeg') throw new BrowserCodecRuntimeUnsupportedError(
 		'Custom FFmpeg export is not available in the browser-native codec runtime.',
@@ -391,7 +391,7 @@ function hasWebCodecsAac() {
 		&& typeof (globalThis as Readonly<Record<string, unknown>>).AudioData === 'function';
 }
 
-async function compressedInput(value: Blob | ArrayBuffer | ArrayBufferView): Promise<Uint8Array<ArrayBuffer>> {
+async function compressedInput(value: Blob | ArrayBuffer | ArrayBufferView) {
 	if (value instanceof Blob) {
 		if (value.size < 1 || value.size > 32 * 1024 * 1024) {
 			throw new RangeError('The dedicated compressed-audio input exceeds 32 MiB.');
@@ -476,7 +476,7 @@ function containsAscii(bytes: Uint8Array, expected: string): boolean {
 	return false;
 }
 
-function wavBlob(value: Blob | ArrayBuffer | ArrayBufferView): Blob {
+function wavBlob(value: Blob | ArrayBuffer | ArrayBufferView) {
 	if (value instanceof Blob) return value;
 	if (value instanceof ArrayBuffer) return new Blob([value.slice(0)], { type: 'audio/wav' });
 	if (ArrayBuffer.isView(value)) {

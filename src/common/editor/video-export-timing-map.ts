@@ -71,7 +71,7 @@ class ImmutableVideoExportTimingMap implements ReadonlyMap<string, BoundVideoSou
 
 	clear(): never { throw new TypeError('Video export timing tokens are immutable.'); }
 
-	private store(): ReadonlyMap<string, BoundVideoSourceTimingView> {
+	private store() {
 		const values = TIMING_MAPS.get(this);
 		if (!values) throw new TypeError('The video export timing map is not authenticated.');
 		return values;

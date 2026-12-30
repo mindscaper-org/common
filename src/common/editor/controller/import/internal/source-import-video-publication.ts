@@ -82,7 +82,7 @@ export async function publishImportedVideo(
 	}
 }
 
-function importByteSource(value: unknown): ImportByteSource {
+function importByteSource(value: unknown) {
 	if (!value || typeof value !== 'object' || typeof Reflect.get(value, 'arrayBuffer') !== 'function') {
 		throw new TypeError('Video media must provide bytes for digest binding.');
 	}

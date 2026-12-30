@@ -66,10 +66,10 @@ export function createSubprojectActions(runtime: SubprojectRuntime) {
 	const currentLibraryId = () => desktopFiles ? Promise.resolve('') : runtime.getLibraryId();
 	const loadProject = (signal?: AbortSignal) => cacheSubprojectDocumentReads((id, fileId) =>
 		files ? (fileId ? files.load(fileId, id, signal) : Promise.resolve(null)) : runtime.loadProject(id));
-	const enqueue = <Result>(operation: () => Promise<Result>): Promise<Result> => {
+	const enqueue = <Result>(operation: () => Promise<Result>) => {
 		const next = queue.then(operation); queue = next.catch(() => undefined); return next;
 	};
-	function requireProject(): SubprojectDocument {
+	function requireProject() {
 		runtime.assertWritable();
 		const project = runtime.getProject();
 		if (project?.schemaFamily !== 'soundscaper') throw new RangeError('Subprojects require an editable Soundscaper project.');
@@ -78,7 +78,7 @@ export function createSubprojectActions(runtime: SubprojectRuntime) {
 	function captureFence(signal?: AbortSignal) {
 		const projectId = requireProject().id;
 		const generation = runtime.captureGeneration?.();
-		return (expected?: SubprojectDocument): SubprojectDocument => {
+		return (expected?: SubprojectDocument) => {
 			signal?.throwIfAborted();
 			if (generation) runtime.assertGeneration?.(generation);
 			const current = requireProject();
@@ -87,7 +87,7 @@ export function createSubprojectActions(runtime: SubprojectRuntime) {
 			return current;
 		};
 	}
-	async function admitGraph(id: string, libraryId: string, parentId: string, signal?: AbortSignal, fileId?: string): Promise<ResolvedSubprojectNode> {
+	async function admitGraph(id: string, libraryId: string, parentId: string, signal?: AbortSignal, fileId?: string) {
 		const load = loadProject(signal);
 		await assertSubprojectGraphAcyclic(id, libraryId, load, [parentId], signal, fileId, desktopFiles);
 		return resolveSubprojectGraph(id, libraryId, load, [parentId], signal, files?.digest, fileId, desktopFiles);
@@ -95,7 +95,7 @@ export function createSubprojectActions(runtime: SubprojectRuntime) {
 	async function publish(project: SubprojectDocument, expected: SubprojectLink | null,
 		node: ResolvedSubprojectNode, geometry: SubprojectGeometry, libraryId: string, assertCurrent: ReturnType<typeof captureFence>,
 		options: Readonly<{ signal?: AbortSignal; relink?: boolean; force?: boolean; observedDigest?: string; fileId?: string;
-			reuseSource?: Readonly<Record<string, unknown>> }> = {}): Promise<Readonly<Record<string, unknown>>> {
+			reuseSource?: Readonly<Record<string, unknown>> }> = {}) {
 		const { signal, relink, force, observedDigest = node.digest, fileId, reuseSource } = options;
 		const rendered = reuseSource ? null : await runtime.render(node, geometry, signal);
 		const source = reuseSource ?? rendered!.source;

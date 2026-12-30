@@ -70,7 +70,7 @@ export class MediaCatalogOriginalRepositoryV1 {
 		return this.#run((signal) => this.#findDigestPage(sha256, afterAssetId, { signal }), options.signal);
 	}
 
-	async #promote(catalogId: string, importId: string, photoIds: unknown, { signal }: CustodyOptions): Promise<void> {
+	async #promote(catalogId: string, importId: string, photoIds: unknown, { signal }: CustodyOptions) {
 		const catalog = catalogOriginalId(catalogId);
 		const imported = catalogOriginalId(importId);
 		const photos = catalogOriginalPhotoIds(photoIds);
@@ -137,14 +137,14 @@ export class MediaCatalogOriginalRepositoryV1 {
 		});
 	}
 
-	async #retain(catalogId: string, importId: string | null, input: unknown, { signal }: CustodyOptions): Promise<void> {
+	async #retain(catalogId: string, importId: string | null, input: unknown, { signal }: CustodyOptions) {
 		const references = catalogOriginalReferences(input);
 		catalogOriginalPhotoIds(references.map(({ photoId }) => photoId));
 		const database = await this.#database(signal);
 		await catalogCustodyTransaction(database, stores => retainCatalogOriginalRoots(stores, catalogId, importId, references, signal), signal);
 	}
 
-	async #release(catalogId: string, importId: string | null, input: unknown, { signal }: CustodyOptions): Promise<void> {
+	async #release(catalogId: string, importId: string | null, input: unknown, { signal }: CustodyOptions) {
 		const photoIds = catalogOriginalPhotoIds(input);
 		const database = await this.#database(signal);
 		await catalogCustodyTransaction(database, async (stores) => {
@@ -155,7 +155,7 @@ export class MediaCatalogOriginalRepositoryV1 {
 		}, signal);
 	}
 
-	async #database(signal?: AbortSignal): Promise<IDBDatabase> {
+	async #database(signal?: AbortSignal) {
 		throwIfCatalogCustodyAborted(signal);
 		const database = await this.#port.database();
 		throwIfCatalogCustodyAborted(signal);
@@ -163,7 +163,7 @@ export class MediaCatalogOriginalRepositoryV1 {
 		return database;
 	}
 
-	async #run<Result>(operation: (signal: AbortSignal) => Promise<Result>, signal?: AbortSignal): Promise<Result> {
+	async #run<Result>(operation: (signal: AbortSignal) => Promise<Result>, signal?: AbortSignal) {
 		const admission = new MediaAssetWriteAdmission(this.#lifecycle, signal);
 		try {
 			admission.throwIfCancelled();

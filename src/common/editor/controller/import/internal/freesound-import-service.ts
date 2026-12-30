@@ -135,7 +135,7 @@ export function createFreesoundImportService(runtime: FreesoundImportServiceRunt
 		if (!runtime.enabled) throw new Error('Freesound is unavailable for this product.');
 	};
 
-	const soundUrl = (soundId: number, suffix = ''): URL => {
+	const soundUrl = (soundId: number, suffix = '') => {
 		const id = normalizeSoundId(soundId);
 		return new URL(`/api/freesound/sounds/${id}${suffix}`, apiBaseUrl);
 	};
@@ -392,7 +392,7 @@ function normalizeSoundId(value: unknown) {
 	return id;
 }
 
-function normalizeApiBaseUrl(value: string): URL {
+function normalizeApiBaseUrl(value: string) {
 	const url = new URL(value);
 	if (url.protocol !== 'https:' && !(url.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(url.hostname))) {
 		throw new TypeError('The Freesound API proxy base URL must use HTTPS.');
@@ -408,7 +408,7 @@ function normalizeEnum<const Value extends string>(
 	value: unknown,
 	values: readonly Value[],
 	name: string,
-): Value {
+) {
 	if (typeof value !== 'string' || !values.includes(value as Value)) throw new RangeError(`Invalid Freesound ${name}.`);
 	return value as Value;
 }
@@ -447,7 +447,7 @@ function requiredNonNegativeInteger(value: unknown, name: string) {
 	return number;
 }
 
-function nullableNonNegativeInteger(value: unknown): number | null {
+function nullableNonNegativeInteger(value: unknown) {
 	if (value === null) return null;
 	const number = Number(value);
 	return Number.isSafeInteger(number) && number >= 0 ? number : null;
@@ -472,7 +472,7 @@ function requiredHttpsUrl(value: unknown, name: string, hostname?: string) {
 	return url.href;
 }
 
-function requiredRecord(value: unknown, name: string): Record<string, unknown> {
+function requiredRecord(value: unknown, name: string) {
 	const record = dataRecord(value);
 	if (!record) throw new TypeError(`${name} must be an object.`);
 	return record;

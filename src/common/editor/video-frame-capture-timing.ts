@@ -40,7 +40,7 @@ export async function createVideoFrameCaptureTiming(
 	options.signal?.throwIfAborted();
 	const starts = timing.presentationTicks.map(ticks => Number(ticks) / timing.timescale);
 	const end = Number(timing.presentationTicks.at(-1)! + timing.finalFrameDurationTicks) / timing.timescale;
-	const frameAt = (timestamp: number): number | null => {
+	const frameAt = (timestamp: number) => {
 		if (!Number.isFinite(timestamp) || !starts.length || timestamp < starts[0] || timestamp >= end) return null;
 		let low = 0, high = starts.length;
 		while (low + 1 < high) {

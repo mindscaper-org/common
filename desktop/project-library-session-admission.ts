@@ -29,7 +29,7 @@ export class DesktopProjectLibrarySessionAdmission {
 		return this.#closePromise;
 	}
 
-	async #drain(operation: () => Promise<void>): Promise<void> {
+	async #drain(operation: () => Promise<void>) {
 		await Promise.allSettled([...this.#operations]);
 		await operation();
 	}

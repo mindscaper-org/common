@@ -108,7 +108,7 @@ export function assertOwnedHighlightReframeVideoAuthorityV1(
 function sourcePresentationTick(
 	authority: ReviewedAssistanceSourceTimeRowsV1,
 	sourceFrame: number,
-): string | undefined {
+) {
 	const index = authority.firstAtOrAfterSource(sourceFrame);
 	return index < authority.rowCount && authority.row(index).sourceFrame === sourceFrame
 		? authority.row(index).presentationTick : undefined;

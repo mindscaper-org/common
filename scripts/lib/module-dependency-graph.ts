@@ -20,7 +20,7 @@ export interface ModuleDependencyGraph {
 const SOURCE_FILE = /\.(?:[cm]?[jt]s|[jt]sx)$/u;
 const EXTENSIONS = ['.ts', '.tsx', '.mts', '.cts', '.js', '.jsx', '.mjs', '.cjs', '.json'];
 
-function moduleCandidate(snapshot: ModuleSnapshot, importer: string, specifier: string): string | undefined {
+function moduleCandidate(snapshot: ModuleSnapshot, importer: string, specifier: string) {
 	const path = posix.normalize(posix.join(posix.dirname(importer), specifier.split(/[?#]/u)[0]));
 	if (path.startsWith('../') || path === '..') return undefined;
 	const candidates = [path];
@@ -39,7 +39,7 @@ function kind(file: string): ts.ScriptKind {
 	return /\.[cm]?js$/u.test(file) ? ts.ScriptKind.JS : ts.ScriptKind.TS;
 }
 
-function declaredInputs(snapshot: ModuleSnapshot, file: string, rows: readonly ModuleRuntimeInput[]): Set<string> {
+function declaredInputs(snapshot: ModuleSnapshot, file: string, rows: readonly ModuleRuntimeInput[]) {
 	const dependencies = new Set<string>();
 	for (const input of rows) {
 		if (!input.files.some(pattern => matchesModulePattern(file, pattern))) continue;
@@ -83,7 +83,7 @@ export function buildModuleGraph(snapshot: ModuleSnapshot, options: ModuleGraphO
 			if (node && ts.isStringLiteralLike(node)) add(node.text);
 			else unknown.push('computed module dependency cannot be resolved statically');
 		};
-		const visit = (node: ts.Node): void => {
+		const visit = (node: ts.Node) => {
 			if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier) literal(node.moduleSpecifier);
 			if (ts.isImportEqualsDeclaration(node) && ts.isExternalModuleReference(node.moduleReference)) literal(node.moduleReference.expression);
 			if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument)) literal(node.argument.literal);

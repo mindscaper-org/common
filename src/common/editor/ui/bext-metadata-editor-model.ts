@@ -43,7 +43,7 @@ function originationTimeValue(value: unknown) {
 	return /^(?:[01]\d|2[0-3]):[0-5]\d$/u.test(text) ? `${text}:00` : text;
 }
 
-function optionalNumber(value: unknown): number | null {
+function optionalNumber(value: unknown) {
 	if (value == null || value === '') return null;
 	const number = typeof value === 'number' ? value : Number(value);
 	return finiteNumberOr(number, null);

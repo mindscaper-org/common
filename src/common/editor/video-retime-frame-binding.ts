@@ -194,7 +194,7 @@ export function createVideoRetimeFrameBindingFromSnapshot(
 	let cachedOuterCell: number | null = null;
 	let cachedDescriptor: VideoRetimeFrameDescriptor | null = null;
 
-	const ownedFrameAt = (outerCell: number): VideoRetimeFrameDescriptor => {
+	const ownedFrameAt = (outerCell: number) => {
 		assertDrawableOuterCell(outerCell, mapper.outerFrameCount);
 		if (outerCell === cachedOuterCell && cachedDescriptor !== null) return cachedDescriptor;
 		const segment = segmentForOuterCell(segments, outerCell);
@@ -273,7 +273,7 @@ function createBindingSegments(
 function segmentForOuterCell(
 	segments: readonly VideoRetimeFrameBindingSegment[],
 	outerCell: number,
-): VideoRetimeFrameBindingSegment {
+) {
 	let lower = 0;
 	let upper = segments.length;
 	while (lower + 1 < upper) {
@@ -361,7 +361,7 @@ function snapshotDenseArray<Value>(
 	name: string,
 	length: number,
 	snapshotItem: (item: unknown, name: string) => Value,
-): readonly Value[] {
+) {
 	const array = value as readonly unknown[];
 	const keys = Reflect.ownKeys(array);
 	const keySet = new Set(keys);
@@ -421,7 +421,7 @@ function snapshotRequiredProperties(
 	value: Record<string, unknown>,
 	keys: readonly string[],
 	name: string,
-): Readonly<Record<string, unknown>> {
+) {
 	const snapshot = Object.create(null) as Record<string, unknown>;
 	for (const key of keys) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
@@ -433,14 +433,14 @@ function snapshotRequiredProperties(
 	return Object.freeze(snapshot);
 }
 
-function frameClipSnapshotState(value: unknown): VideoRetimeFrameClipSnapshotState {
+function frameClipSnapshotState(value: unknown) {
 	if (!value || typeof value !== 'object') throw new TypeError('An authenticated video retime frame clip snapshot is required.');
 	const state = VIDEO_RETIME_FRAME_CLIP_SNAPSHOTS.get(value);
 	if (!state) throw new TypeError('A forged video retime frame clip snapshot is not accepted.');
 	return state;
 }
 
-function plainRecord(value: unknown, name: string): Record<string, unknown> {
+function plainRecord(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be a plain record.`);
 	const prototype = Object.getPrototypeOf(value);
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${name} must have a plain record prototype.`);
@@ -451,12 +451,12 @@ function exactInputRational(value: VideoRetimeCurveRational): ExactVideoRetimeRa
 	return Object.freeze({ numerator: BigInt(value.num), denominator: BigInt(value.den) });
 }
 
-function floor(position: ExactSourcePosition): bigint {
+function floor(position: ExactSourcePosition) {
 	const quotient = position.numerator / position.denominator;
 	return position.numerator % position.denominator < 0n ? quotient - 1n : quotient;
 }
 
-function ceiling(position: ExactSourcePosition): bigint {
+function ceiling(position: ExactSourcePosition) {
 	const quotient = position.numerator / position.denominator;
 	return position.numerator % position.denominator > 0n ? quotient + 1n : quotient;
 }

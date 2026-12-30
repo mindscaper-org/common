@@ -141,7 +141,7 @@ function RoutingGraphProjectSession({
 		onRequestedSelectionConsumed?.();
 	}, [layout.nodes, onRequestedSelectionConsumed, requestedSelection, setSelection, setStatus]);
 
-	const applyCandidate = useCallback((kind: RoutingCommitKind, candidate: RoutingGraphCandidate): void => {
+	const applyCandidate = useCallback((kind: RoutingCommitKind, candidate: RoutingGraphCandidate) => {
 		if (graphDisabled) return;
 		captureOperationFocus(); setPending(true); setError(''); setToast(null);
 		const commit: SoundscaperRoutingGraphCommit = Object.freeze({
@@ -167,7 +167,7 @@ function RoutingGraphProjectSession({
 		setError(feedbackFailure(reason)); setStatus(''); setToast({ type: 'error', id: ++toastIdRef.current });
 	}, [setError, setStatus]);
 
-	const chooseSource = (source: MixerEdgeV21['source'], sourceLabel: string): void => {
+	const chooseSource = (source: MixerEdgeV21['source'], sourceLabel: string) => {
 		if (graphDisabled) return;
 		setConnecting(source);
 		hover.cancel();
@@ -503,7 +503,7 @@ function nodeSource(node: RoutingLayoutNode): MixerEdgeV21['source'] | null {
 	return null;
 }
 
-function selectionKey(selection: RoutingSelection | null): string | null {
+function selectionKey(selection: RoutingSelection | null) {
 	if (!selection || selection.kind === 'edge') return null;
 	if (selection.kind === 'master') return 'master';
 	if (selection.kind === 'node') return `mixer-node:${selection.id}`;

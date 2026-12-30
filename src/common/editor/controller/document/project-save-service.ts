@@ -198,7 +198,7 @@ export function createProjectSaveService<Project extends ProjectSaveSnapshot>(
 		recordPersistedSnapshot(project as Project);
 	}
 
-	function getPersistedSnapshot(projectId: string): Project | null {
+	function getPersistedSnapshot(projectId: string) {
 		const snapshot = persistedSnapshots.get(projectId);
 		return snapshot ? structuredClone(snapshot) : null;
 	}
@@ -206,7 +206,7 @@ export function createProjectSaveService<Project extends ProjectSaveSnapshot>(
 	async function isPersistedSnapshotCurrent(
 		projectId: string,
 		loadProject: (projectId: string) => Promise<unknown>,
-	): Promise<boolean> {
+	) {
 		const expected = persistedSnapshots.get(projectId);
 		if (!expected) return false;
 		const stored = await loadProject(projectId);

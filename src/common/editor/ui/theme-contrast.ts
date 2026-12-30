@@ -22,7 +22,7 @@ function channelLuminance(channel: number) {
 	return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
 }
 
-function parseHexColor(color: string): readonly [number, number, number] | null {
+function parseHexColor(color: string) {
 	const match = /^#([0-9a-f]{3}|[0-9a-f]{6})$/iu.exec(String(color).trim());
 	if (!match) return null;
 	const digits = match[1].length === 3

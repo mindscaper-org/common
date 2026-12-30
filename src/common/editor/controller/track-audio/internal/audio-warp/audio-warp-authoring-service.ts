@@ -211,14 +211,14 @@ export function createAudioWarpAuthoringService(
 		});
 	}
 
-	function prepared(value: PreparedAudioWarpClipEdit): PreparedAudioWarpClipEdit {
+	function prepared(value: PreparedAudioWarpClipEdit) {
 		if (!value || typeof value !== 'object' || !preparations.has(value)) {
 			throw new TypeError('An audio warp edit must be prepared by this service.');
 		}
 		return value;
 	}
 
-	function writableProject(): AudioWarpAuthoringProject {
+	function writableProject() {
 		dependencies.lifetime.assertActive();
 		if (dependencies.editingBlocked()) throw new RangeError('Editing is blocked.');
 		const project = dependencies.getProject();

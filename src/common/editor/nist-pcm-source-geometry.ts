@@ -27,7 +27,7 @@ export function inspectNistPcmSourceGeometry(bytes: Uint8Array): NistPcmSourceGe
 			? !/^[+-]?[0-9]{1,16}$/u.test(value) : !Number.isFinite(Number(value)) || value.trim() === '') return null;
 		fields.set(match[1], { type, value });
 	}
-	const integer = (name: string): number | null => {
+	const integer = (name: string) => {
 		const field = fields.get(name);
 		return field?.type === 'i' && Number.isSafeInteger(Number(field.value)) ? Number(field.value) : null;
 	};

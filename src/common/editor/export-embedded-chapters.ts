@@ -193,7 +193,7 @@ function sampleRate(value: unknown) {
 	return value;
 }
 
-function plainRecord(value: unknown): DataRecord {
+function plainRecord(value: unknown) {
 	if (!isNonArrayObject(value)) {
 		throw new RangeError('Each embedded chapter must be a plain object.');
 	}

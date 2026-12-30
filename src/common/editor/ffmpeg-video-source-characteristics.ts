@@ -151,7 +151,7 @@ function readShowinfoGeometry(line: string, reported: Record<string, unknown>): 
 	return true;
 }
 
-function readVideoStream(line: string, codec: string, reported: Record<string, unknown>): void {
+function readVideoStream(line: string, codec: string, reported: Record<string, unknown>) {
 	if (reported.videoCodec === undefined) reported.videoCodec = codec;
 	const detail = PIXEL_FORMAT_DETAIL.exec(line);
 	const detailText = detail?.[1];
@@ -198,7 +198,7 @@ function readAudioStream(
 	});
 }
 
-function channelCount(line: string): number | null {
+function channelCount(line: string) {
 	const counted = CHANNEL_COUNT.exec(line);
 	if (counted) return Number(counted[1]);
 	for (const [layout, channels] of Object.entries(CHANNEL_LAYOUTS)) {
@@ -231,7 +231,7 @@ function isReadableSourceTimecode(
  * the clockwise rotation a surface applies is its negation. Anything that is
  * not a quarter turn stays unreported rather than being rounded into one.
  */
-function clockwiseRotation(value: number): number | null {
+function clockwiseRotation(value: number) {
 	if (!Number.isFinite(value)) return null;
 	const clockwise = ((-value % 360) + 360) % 360;
 	const quarter = Math.round(clockwise / 90) % 4;

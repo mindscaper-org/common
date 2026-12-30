@@ -149,12 +149,12 @@ export class DesktopAraSessions {
 
 	async dispose(): Promise<void> { this.#disposed = true; await this.disable() }
 
-	#assertEnabled(owner: object): void {
+	#assertEnabled(owner: object) {
 		if (this.#revoked.has(owner)) throw new AraOperationError('revoked', 'ARA owner has been revoked.')
 		if (this.#disposed || !this.#options.isEnabled()) throw new AraOperationError('unavailable', 'ARA plug-in discovery is disabled.')
 	}
 
-	async #run<T>(owner: object, id: unknown, operation: (session: Session) => Promise<T>): Promise<T> {
+	async #run<T>(owner: object, id: unknown, operation: (session: Session) => Promise<T>) {
 		this.#assertEnabled(owner)
 		const session = this.#sessions.get(araId(id))
 		if (!session || session.owner !== owner) throw new AraOperationError('closed', 'ARA session belongs to another owner or is closed.')

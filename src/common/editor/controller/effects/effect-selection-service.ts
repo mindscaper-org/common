@@ -158,7 +158,7 @@ export interface SpectralBoxOptions {
 }
 
 export function createEffectSelectionService(runtime: EffectSelectionServiceRuntime) {
-	function effectEditingSelection(project: EffectSelectionProject): EditingSelection | null {
+	function effectEditingSelection(project: EffectSelectionProject) {
 		const selection = project.selection;
 		// A clip-authored spectral band needs a positive display range alongside
 		// its exact clip targets. Ordinary time selections keep range precedence.
@@ -344,7 +344,7 @@ export function createEffectSelectionService(runtime: EffectSelectionServiceRunt
 
 	function setSpectralBrushSelection(
 		options: SpectralBrushSelectionOptions,
-	): EffectSelection | null {
+	) {
 		if (runtime.editingBlocked()) return null;
 		const project = runtime.getProject();
 		if (!hasCoreEditingProjectAuthority(project)) throw createLocalizedError(Error, runtime.copy, 'v2Required');

@@ -38,7 +38,7 @@ export class WineVst3Preferences {
 	#wine: Readonly<ExternalWineInstallation> = Object.freeze({ state: 'unavailable', location: null, version: null, sha256: null });
 	#payload: Readonly<{ manifest: unknown; runtimeRoot: string }> | null = null;
 	#ready: Promise<void> | null = null;
-	#tail: Promise<void> = Promise.resolve();
+	#tail = Promise.resolve();
 
 	constructor(options: Readonly<WineVst3PreferenceOptions>) {
 		this.#options = options;

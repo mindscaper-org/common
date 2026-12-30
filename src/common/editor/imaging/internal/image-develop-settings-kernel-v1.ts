@@ -165,7 +165,7 @@ function request(profile: Profile, value: unknown, fields: readonly string[]) {
 function normalizeState(profile: 'legacy2' | 'current3', value: unknown): Readonly<ImageDevelopStateThroughV3> {
 	return profile === 'legacy2' ? normalizeImageDevelopStateV1OrV2(value) : normalizeImageDevelopStateThroughV3(value);
 }
-function bounded<Value>(value: Value): Value { checkImageDevelopSettingsBytesV1(value); return value; }
+function bounded<Value>(value: Value) { checkImageDevelopSettingsBytesV1(value); return value; }
 
 function assertProfile(value: unknown): asserts value is Profile {
 	if (value !== 'legacy2' && value !== 'current3' && value !== 'current4') throw new RangeError('Unsupported fixed Develop profile.');

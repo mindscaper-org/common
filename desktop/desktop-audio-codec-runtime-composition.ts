@@ -206,7 +206,7 @@ export function createDesktopAudioCodecRuntimeComposition(
 		},
 	});
 
-	function bundledRuntimeFor(format: DesktopAudioCodecRequest['format']): DesktopAudioCodecProviderRuntime {
+	function bundledRuntimeFor(format: DesktopAudioCodecRequest['format']) {
 		if (format === 'amr-wbplus-core') return options.bundledWbPlusRuntime ?? bundled;
 		return format === 'aac-m4a' || format === 'he-aac-m4a' ? options.bundledAacRuntime ?? bundled : bundled;
 	}
@@ -451,7 +451,7 @@ function fixedFfmpegContract(
 function adaptedArguments(
 	request: DesktopAudioCodecRequest,
 	files: ExternalFfmpegAudioOperationFiles,
-): readonly string[] {
+) {
 	const plan = buildDesktopAudioFfmpegPlan(request);
 	if (!PLAN_PREFIX.every((entry, index) => plan.arguments[index] === entry)) {
 		throw new TypeError('The fixed FFmpeg plan prefix changed.');
@@ -509,7 +509,7 @@ function unavailableProvider(
 function runtimeForTier(
 	runtime: DesktopAudioCodecProviderRuntime,
 	kind: 'bundled' | 'operating-system',
-): DesktopAudioCodecProviderRuntime {
+) {
 	if (!runtime || typeof runtime !== 'object' || runtime.provider?.kind !== kind
 		|| typeof runtime.execute !== 'function') {
 		throw new TypeError(`The ${kind} desktop audio codec runtime is invalid.`);

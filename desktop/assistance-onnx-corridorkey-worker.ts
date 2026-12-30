@@ -10,7 +10,6 @@ import { validateAssistanceSelectionFence } from '../src/common/editor/assistanc
 import {
 	createAssistanceVisualFramePackV2,
 	reviewAssistanceVisualFramePackV2,
-	type ReviewedAssistanceVisualFramePackV2,
 	type AssistanceVisualFramePackV2FrameDraft,
 } from '../src/common/editor/assistance/visual-frame-pack-v2.ts';
 import {
@@ -95,7 +94,7 @@ export function createAssistanceOnnxCorridorKeyWorkerAdapterV1(
 	};
 }
 
-function assertSettingsAndGrants(context: AssistanceRuntimeFamilyWorkerExecutionContext): void {
+function assertSettingsAndGrants(context: AssistanceRuntimeFamilyWorkerExecutionContext) {
 	const { settings, grant } = context;
 	if (settings.schemaVersion !== 1 || settings.operation !== 'video-keying'
 		|| Object.keys(settings).sort().join(',') !== (Object.hasOwn(settings, 'hint')
@@ -154,7 +153,7 @@ async function inspectStream(context: AssistanceRuntimeFamilyWorkerExecutionCont
 	return Object.freeze({ width, height, timescale, frameCount });
 }
 
-async function readPack(input: AssistanceRuntimeFamilyInputGrantV1, signal?: AbortSignal): Promise<ReviewedAssistanceVisualFramePackV2> {
+async function readPack(input: AssistanceRuntimeFamilyInputGrantV1, signal?: AbortSignal) {
 	signal?.throwIfAborted();
 	const bytes = await readFile(input.path);
 	signal?.throwIfAborted();

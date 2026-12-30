@@ -124,7 +124,7 @@ export function createAssistanceNomicQueryV1(
 	});
 }
 
-function normalizeTranscript(value: AssistanceTranscript): AssistanceTranscript {
+function normalizeTranscript(value: AssistanceTranscript) {
 	if (!value || value.schemaVersion !== ASSISTANCE_TRANSCRIPT_SCHEMA_VERSION) {
 		throw new RangeError('Transcript indexing requires a schema-v1 transcript.');
 	}
@@ -137,7 +137,7 @@ function normalizeTranscript(value: AssistanceTranscript): AssistanceTranscript 
 	});
 }
 
-function normalizeTokenizer(value: AssistanceTokenizerV1): AssistanceTokenizerV1 {
+function normalizeTokenizer(value: AssistanceTokenizerV1) {
 	if (!value || typeof value !== 'object' || typeof value.encode !== 'function') {
 		throw new TypeError('Transcript indexing requires a tokenizer adapter.');
 	}

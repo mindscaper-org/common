@@ -164,7 +164,7 @@ export function createFramescaperNativeServicesLifecycleStore<Snapshot>(
 		method: FramescaperNativeServicesLifecycleMethod,
 		request: unknown,
 		admit: (result: unknown) => Result,
-	): Promise<Snapshot> => {
+	) => {
 		const operation = bridge[method];
 		if (typeof operation !== 'function') {
 			throw new Error(`This desktop build cannot perform Framescaper ${method}.`);
@@ -304,7 +304,7 @@ function watchCreateRequest(value: unknown): FramescaperNativeWatchCreateRendere
 	});
 }
 
-function watchEnabledRequest(value: unknown): Readonly<{ ruleId: string; enabled: boolean }> {
+function watchEnabledRequest(value: unknown) {
 	const row = closedRecord(value, ['ruleId', 'enabled'], 'watch enabled request');
 	if (typeof row.enabled !== 'boolean') throw new TypeError('A watch enabled request must be boolean.');
 	return Object.freeze({ ruleId: pattern(row.ruleId, OPAQUE_ID, 'watch rule id'), enabled: row.enabled });
@@ -314,7 +314,7 @@ function idRequest<Field extends 'grantId' | 'ruleId' | 'jobId'>(
 	value: unknown,
 	field: Field,
 	matcher: RegExp,
-): Readonly<Record<Field, string>> {
+) {
 	const row = closedRecord(value, [field], `${field} request`);
 	const label = field === 'grantId' ? 'grant id' : field === 'ruleId' ? 'rule id' : 'job id';
 	return Object.freeze({ [field]: pattern(row[field], matcher, label) }) as Readonly<Record<Field, string>>;
@@ -375,7 +375,7 @@ function jobIdsResult(value: unknown) {
 		.map((entry) => pattern(entry, JOB_ID, 'scratch job id')));
 }
 
-function recordResult(value: unknown): Readonly<Record<string, unknown>> {
+function recordResult(value: unknown) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError('A Framescaper native lifecycle result must be a record.');
 	}
@@ -414,7 +414,7 @@ function closedRecord<const Field extends string>(
 	value: unknown,
 	fields: readonly Field[],
 	label: string,
-): Readonly<Record<Field, unknown>> {
+) {
 	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`A Framescaper ${label} must be a plain record.`);
@@ -439,7 +439,7 @@ function member<const Value extends string>(
 	value: unknown,
 	values: readonly Value[],
 	label: string,
-): Value {
+) {
 	if (typeof value !== 'string' || !(values as readonly string[]).includes(value)) {
 		throw new TypeError(`A Framescaper ${label} is invalid.`);
 	}
@@ -479,7 +479,7 @@ function nonNegative(value: unknown, label: string) {
 function framescaperProjectIdentity(
 	value: unknown,
 	label: string,
-): Readonly<{ schemaFamily: 'framescaper'; schemaVersion: 1 }> {
+) {
 	const identity = readProjectSchemaIdentity(value);
 	if (identity.schemaFamily !== FRAMESCAPER_PROJECT_SCHEMA_FAMILY
 		|| identity.schemaVersion !== PROJECT_SCHEMA_VERSION) {

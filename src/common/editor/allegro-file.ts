@@ -81,7 +81,7 @@ function parseLines(lines: readonly string[], sampleRate: number, knownTempos: r
 	let offsetSeen = false;
 	let noteCount = 0;
 	let eventCount = 0;
-	const ensureTrack = (): AllegroTrack => {
+	const ensureTrack = () => {
 		for (let index = tracks.size; index <= trackIndex; index += 1) {
 			tracks.set(index, { name: `MIDI ${index + 1}`, notes: [], events: [] });
 		}

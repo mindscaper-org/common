@@ -48,7 +48,7 @@ export function convertAudacityEnvelopeInterpolation(
 		return interpolate(left.value, right.value, (frame - left.frame) / (right.frame - left.frame), nativeInput);
 	}
 
-	function subdivide(left: number, right: number, leftValue: number, rightValue: number, depth: number): void {
+	function subdivide(left: number, right: number, leftValue: number, rightValue: number, depth: number) {
 		if (right - left <= 1 || depth >= 20 || values.size >= 65_536) return;
 		const probes = [1 / 4, 1 / 2, 3 / 4].map((fraction) => Math.round(left + (right - left) * fraction))
 			.filter((frame) => frame > left && frame < right);

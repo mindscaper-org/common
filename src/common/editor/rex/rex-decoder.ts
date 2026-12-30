@@ -113,7 +113,7 @@ function i32(api: RexExports, pointer: number, count: number): Int32Array {
 	return new Int32Array(api.memory.buffer, pointer, count);
 }
 
-async function instantiate(wasm: Uint8Array<ArrayBuffer>): Promise<RexExports> {
+async function instantiate(wasm: Uint8Array<ArrayBuffer>) {
 	if (wasm.byteLength !== manifest.wasm.byteLength
 		|| bytesToHex(new Uint8Array(await crypto.subtle.digest('SHA-256', wasm))) !== manifest.wasm.sha256) {
 		throw new Error('The REX codec failed its integrity check.');

@@ -146,7 +146,7 @@ function idRequest(value: unknown, action: string) {
 	return operationId(closedRecord(value, ['operationId'], action).operationId);
 }
 
-function closedRecord(value: unknown, fields: readonly string[], action: string): Record<string, unknown> {
+function closedRecord(value: unknown, fields: readonly string[], action: string) {
 	if (!isNonArrayObject(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null
 		|| Reflect.ownKeys(value).some((key) => typeof key !== 'string' || !fields.includes(key))
@@ -183,7 +183,7 @@ function assertCall(arguments_: readonly unknown[], count: number, action: strin
 	if (arguments_.length !== count) throw new TypeError(`Desktop video IPC ${action} requires ${count} arguments.`);
 }
 
-function owned<Owner extends object>(value: Owner): Owner {
+function owned<Owner extends object>(value: Owner) {
 	if (!value || typeof value !== 'object') throw new TypeError('A desktop renderer owner is required.');
 	return value;
 }

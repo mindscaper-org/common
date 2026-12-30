@@ -283,7 +283,7 @@ const MP3_PRESET_ARGUMENTS = Object.freeze([
 	Object.freeze(['-q:a', '2']), Object.freeze(['-q:a', '4']),
 ]);
 
-function mp3RateArguments(settings: DesktopAudioMp3EncodeSettings): readonly string[] {
+function mp3RateArguments(settings: DesktopAudioMp3EncodeSettings) {
 	const record = settings as Readonly<Record<string, number>>;
 	if (Object.hasOwn(record, 'preset')) return MP3_PRESET_ARGUMENTS[record.preset!]!;
 	if (Object.hasOwn(record, 'vbrQuality')) {

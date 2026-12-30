@@ -259,7 +259,7 @@ function processorBase<const Kind extends VideoProcessorV1['kind']>(
 	record: ClosedDomainRecord,
 	name: string,
 	kind: Kind,
-): Readonly<{ schemaVersion: 1; id: string; kind: Kind; enabled: boolean }> {
+) {
 	exact(field(record, 'schemaVersion', name), 1, `${name} schema`);
 	exact(field(record, 'kind', name), kind, `${name} kind`);
 	const enabled = field(record, 'enabled', name);
@@ -276,7 +276,7 @@ function motionProvider(value: unknown): VideoMotionProviderV1 {
 	return exact(value, 'pyramidal-lucas-kanade', 'video motion provider');
 }
 
-function exact<const Value extends string | number>(value: unknown, expected: Value, name: string): Value {
+function exact<const Value extends string | number>(value: unknown, expected: Value, name: string) {
 	if (value !== expected) throw new RangeError(`${name} is unsupported.`);
 	return expected;
 }

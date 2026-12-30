@@ -161,7 +161,7 @@ function capturedMode(
 function capturedAuthority(
 	session: TimelineSlipSlidePointerSession,
 	mode: FrameCanonicalSlipSlideMode,
-): FrameCanonicalSlipSlidePointerAuthority | null {
+) {
 	const authority = session.slipSlidePointerAuthority;
 	if (!authority) return null;
 	if (authority.mode !== mode || authority.activeClipId !== session.clipId) {

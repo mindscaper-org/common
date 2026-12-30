@@ -363,7 +363,7 @@ function hasMethods(value: unknown, methods: readonly string[]) {
 
 function normalizeProjectStoreProbe(
 	probe: PlatformProjectStoreProbe | undefined,
-): PlatformProjectStoreProbe | null {
+) {
 	if (probe?.ready !== true) return null;
 	if (probe.backend !== 'indexeddb' && probe.backend !== 'memory') return null;
 	return probe;
@@ -375,7 +375,7 @@ function supportStatus(evidence: readonly boolean[]): PlatformTierStatus {
 	return supported === evidence.length ? 'available' : 'partial';
 }
 
-function deepFreeze<Value>(value: Value, seen = new WeakSet<object>()): Value {
+function deepFreeze<Value>(value: Value, seen = new WeakSet<object>()) {
 	if ((!isObjectValue(value)) && typeof value !== 'function') return value;
 	const object = value as object;
 	if (seen.has(object)) return value;

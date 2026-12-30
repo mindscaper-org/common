@@ -2,7 +2,6 @@
 
 import {
 	normalizeMixerGraphV21,
-	type MixerGraphV21,
 } from '../../../mixer-graph-v21.ts';
 import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
@@ -43,7 +42,7 @@ export function createBw64RenderProject<Project extends object>(
 	};
 }
 
-function createAuthoredBw64MixerProjection(value: unknown, channelCount: number): MixerGraphV21 {
+function createAuthoredBw64MixerProjection(value: unknown, channelCount: number) {
 	const mixer = normalizeMixerGraphV21(value);
 	const mainOutput = mixer.outputs.find(({ role }) => role === 'main');
 	if (!mainOutput) throw new TypeError('The BW64 render mixer has no main output.');
@@ -68,7 +67,7 @@ function positiveChannelCount(value: unknown) {
 	return Number(value);
 }
 
-function record(value: unknown, label: string): Readonly<Record<string, unknown>> {
+function record(value: unknown, label: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${label} must be a record.`);
 	}

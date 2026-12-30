@@ -65,7 +65,7 @@ export class PcmEvidenceAccumulator {
 		return Object.freeze({ byteLength: this.#byteLength, sha256: scapeHex(this.#digest.digest()) });
 	}
 
-	#flush(): void {
+	#flush() {
 		const channels = this.#buffers.map((channel) => channel.subarray(0, this.#bufferedFrames));
 		const header = new Uint8Array(4);
 		new DataView(header.buffer).setUint32(0, this.#bufferedFrames, true);

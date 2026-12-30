@@ -116,7 +116,7 @@ export function applyAssistanceAssetUpsertCommandV1(
 
 function snapshotOrdinaryCommands(
 	command: Readonly<Record<string, unknown>>,
-): readonly AudioEditorCommand[] {
+) {
 	const descriptor = Object.getOwnPropertyDescriptor(command, 'commands');
 	if (descriptor === undefined) return Object.freeze([]);
 	const values = readClosedDomainArray(

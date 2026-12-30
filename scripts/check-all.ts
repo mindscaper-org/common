@@ -114,7 +114,7 @@ async function checkAll(): Promise<void> {
 	}
 	process.exitCode = exitCode;
 
-	function openLog(file: string): Writable {
+	function openLog(file: string) {
 		const log = createCheckAllLog(file);
 		openLogs.add(log);
 		log.once('error', error => {
@@ -124,7 +124,7 @@ async function checkAll(): Promise<void> {
 		return log;
 	}
 
-	async function execute(task: CheckTask): Promise<number> {
+	async function execute(task: CheckTask) {
 		const file = resolve(logs, `${task.id.replaceAll('/', '-')}.log`);
 		const log = openLog(file);
 		let tail = '';

@@ -269,7 +269,7 @@ function parseRealParameter(element: XmlElement): DawprojectParameter {
 }
 
 function parseMetadata(root: XmlElement | null): DawprojectMetadata {
-	const text = (elementName: string): string | null => {
+	const text = (elementName: string) => {
 		if (!root || root.name !== 'MetaData') return null;
 		const value = childElement(root, elementName)?.text ?? '';
 		return value.trim() ? value : null;

@@ -68,7 +68,7 @@ export class RecordingRecoveryJournalRepository {
 	async remove(expected: RecordingRecoveryJournal): Promise<void> {
 		if (!await this.#port.deleteIfCurrent(key(expected.projectId), expected)) throw new Error('Recording recovery ownership changed before removal.');
 	}
-	async #replace(expected: RecordingRecoveryJournal, value: unknown): Promise<RecordingRecoveryJournal> {
+	async #replace(expected: RecordingRecoveryJournal, value: unknown) {
 		const next = normalizeRecordingRecoveryJournal(value);
 		if (expected.id !== next.id || expected.projectId !== next.projectId) throw new Error('Recording recovery ownership cannot change.');
 		if (!await this.#port.replaceIfCurrent(key(expected.projectId), expected, next)) throw new Error('Recording recovery ownership changed before checkpoint publication.');
@@ -129,11 +129,11 @@ function integer(value: unknown, label: string, minimum = 0) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum) throw new TypeError(`Recording recovery ${label} is invalid.`);
 	return Number(value);
 }
-function record(value: unknown, label: string): Readonly<Record<string, unknown>> {
+function record(value: unknown, label: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`Recording recovery ${label} is invalid.`);
 	return value as Readonly<Record<string, unknown>>;
 }
-function project(value: unknown, projectId: string): ProjectDocument {
+function project(value: unknown, projectId: string) {
 	const row = record(value, 'project');
 	if (row.id !== projectId) throw new TypeError('Recording recovery project identity changed.');
 	return cloneStorageValue(row) as ProjectDocument;

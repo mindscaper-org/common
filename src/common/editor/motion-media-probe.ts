@@ -19,7 +19,7 @@ export function motionMediaTime(seconds: number, resolution: number): Rational {
 	if (!isSafeIntegerInRange(resolution, 1) || !isSafeIntegerInRange(ticks, 1) || Math.abs(ticks - seconds * resolution) > 0.001) throw new RangeError('Media time cannot be represented on its declared source tick grid.');
 	return normalizeRational({ num: ticks, den: resolution });
 }
-function nominalFrameRate(value: number): Rational {
+function nominalFrameRate(value: number) {
 	for (const num of [24000, 30000, 60000, 120000]) if (Math.abs(value - num / 1001) < 1e-6) return normalizeRational({ num, den: 1001 });
 	return normalizeRational({ num: Math.round(value * 1000000), den: 1000000 });
 }

@@ -158,7 +158,7 @@ function selectedEncodeSettings(
 	return Object.freeze({ [format]: encodeDesktopAudioSettings(format as DesktopAudioCodecFormat, media) });
 }
 
-function outputChannelCount(settings: DesktopExportCodecSettings, projectChannelCount: unknown): number {
+function outputChannelCount(settings: DesktopExportCodecSettings, projectChannelCount: unknown) {
 	if (settings.earLayout) {
 		const channels = earOutputChannelCount(settings.earLayout);
 		if (channels === null) throw new TypeError('The EBU EAR output layout is unsupported.');

@@ -387,7 +387,7 @@ export class RetentionRepository {
 		return { deletedSourceIds, deferredSourceIds, retainedSourceIds: [...protectedIds], nextEligibleAt };
 	}
 
-	#collectMemoryRoots(protectedIds: Set<string>): void {
+	#collectMemoryRoots(protectedIds: Set<string>) {
 		collectRecordingRecoveryRoots(this.#options.port.memory.analysis.values(), protectedIds);
 		for (const [id, project] of this.#options.port.memory.projects) {
 			const compacted = compactRecoverableProjectMetadata(project, this.#options.port.validateProjectForRetention);
@@ -406,7 +406,7 @@ export class RetentionRepository {
 	#deleteMemoryCandidate(
 		sourceId: string,
 		derivatives: readonly StorageRecord[],
-	): void {
+	) {
 		const memory = this.#options.port.memory;
 		memory.sources.delete(sourceId);
 		memory.mediaAssets.delete(sourceId);

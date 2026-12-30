@@ -55,7 +55,7 @@ export function verifiedQualityRun(sha: string, jobs: readonly WorkflowJob[], su
 		products: verifiedQualityProducts(jobs, productionPush) };
 }
 
-function verifiedBranchRuns(repo: string, branch: string, isEligible: (sha: string) => boolean): QualityVerification[] {
+function verifiedBranchRuns(repo: string, branch: string, isEligible: (sha: string) => boolean) {
 	const query = <T>(endpoint: string, filters: readonly string[]) => JSON.parse(execFileSync('gh',
 		['api', '--method', 'GET', endpoint, ...filters], { encoding: 'utf8', maxBuffer: 8 * 1024 ** 2 })) as T;
 	const endpoint = `repos/${repo}/actions/workflows/quality.yml/runs`;

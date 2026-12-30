@@ -410,7 +410,7 @@ function ownDataValue(value: DataRecord, key: string, name: string): unknown {
 	return descriptor.value;
 }
 
-function record(value: unknown, name: string): DataRecord {
+function record(value: unknown, name: string) {
 	if (!isRecord(value)) throw new TypeError(`${name} must be an object.`);
 	return value;
 }
@@ -449,7 +449,7 @@ function nonNegativeInteger(value: unknown, name: string) {
 	return result;
 }
 
-function clone<Value>(value: Value): Value {
+function clone<Value>(value: Value) {
 	try {
 		return structuredClone(value);
 	} catch {

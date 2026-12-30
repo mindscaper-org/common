@@ -372,7 +372,7 @@ async function drainTigerOverlap(
 	safePaddedEnd: number,
 	sinks: readonly AssistanceFloat32WaveSinkV1[],
 	signal?: AbortSignal,
-): Promise<void> {
+) {
 	const sourceEnd = plan.cropStartFrame + plan.sourceFrameCount;
 	while (overlap.paddedPosition < safePaddedEnd) {
 		signal?.throwIfAborted();
@@ -400,7 +400,7 @@ async function drainTigerOverlap(
 async function publishSinks(
 	context: AssistanceRuntimeFamilyWorkerExecutionContext,
 	sinks: readonly AssistanceFloat32WaveSinkV1[],
-): Promise<readonly AssistanceFloat32WaveSealedOutputV1[]> {
+) {
 	if (sinks.length !== context.grant.outputs.length) {
 		throw new TypeError('The enhanced WAV inventory does not satisfy its exact reservations.');
 	}
@@ -477,7 +477,7 @@ function assertSettings(
 
 function exactOutputs(
 	value: Readonly<Record<string, AssistanceOnnxTensorV1>>,
-): Readonly<Record<string, AssistanceOnnxTensorV1>> {
+) {
 	if (!isNonArrayObject(value)
 		|| JSON.stringify(Object.keys(value)) !== JSON.stringify(DEEPFILTER_OUTPUT_NAMES)) {
 		throw new TypeError('The DeepFilterNet3 result tensor inventory is invalid.');
@@ -487,7 +487,7 @@ function exactOutputs(
 
 function exactTigerOutputs(
 	value: Readonly<Record<string, AssistanceOnnxTensorV1>>,
-): Readonly<Record<string, AssistanceOnnxTensorV1>> {
+) {
 	if (!isNonArrayObject(value)
 		|| JSON.stringify(Object.keys(value)) !== JSON.stringify(TIGER_OUTPUT_NAMES)) {
 		throw new TypeError('The TIGER-DnR result tensor inventory is invalid.');

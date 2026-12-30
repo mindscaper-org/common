@@ -80,7 +80,7 @@ export function createOpfsPcmWriterLifecycle(options: OpfsPcmWriterLifecycleOpti
 		});
 	}
 
-	async function discard(): Promise<void> {
+	async function discard() {
 		const closed = closing ? await closing.then(() => true, () => false) : false;
 		await container?.settleWrites();
 		let releaseFailure: { readonly error: unknown } | undefined;

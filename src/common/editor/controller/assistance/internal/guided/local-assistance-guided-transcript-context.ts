@@ -129,7 +129,7 @@ async function loadSelectedTranscript(
 	return Object.freeze({ bytes });
 }
 
-async function immutableBytes(value: unknown): Promise<Uint8Array<ArrayBuffer>> {
+async function immutableBytes(value: unknown) {
 	if (value instanceof Blob) return new Uint8Array(await value.arrayBuffer());
 	if (value instanceof Uint8Array && !(value.buffer instanceof SharedArrayBuffer)) {
 		return Uint8Array.from(value);
@@ -137,7 +137,7 @@ async function immutableBytes(value: unknown): Promise<Uint8Array<ArrayBuffer>> 
 	throw new TypeError('Assistance transcript storage returned no immutable body.');
 }
 
-function boundedExcerpt(values: readonly string[]): string | null {
+function boundedExcerpt(values: readonly string[]) {
 	const joined = values.map((value) => value.trim()).filter(Boolean).join(' ').trim();
 	if (joined === '') return null;
 	const characters = [...joined];

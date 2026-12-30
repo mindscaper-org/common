@@ -68,7 +68,7 @@ export async function cleanupStaleSourceChunks(
 	});
 }
 
-function rawSpoolTokens(entry: unknown): string[] {
+function rawSpoolTokens(entry: unknown) {
 	const inventory = entry && typeof entry === 'object' && 'value' in entry ? entry.value : undefined;
 	return inventory == null ? [] : normalizeRawPcmSpoolGlobalInventory(inventory).entries.map(({ spoolToken }) => spoolToken);
 }

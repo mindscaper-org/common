@@ -80,7 +80,7 @@ function wrapped<Id extends AssistanceOwnedAudioCutTransformIdV1, Output>(
 	outputsValue: unknown,
 	fields: readonly string[],
 	review: (outputs: Record<string, unknown>) => Output,
-): AssistanceOwnedAudioCutTransformResultV1 {
+) {
 	const outputs = ownedExactRecord(outputsValue, fields, `${transformId} outputs`);
 	return Object.freeze({ schemaVersion: 1, transformId, outputs: review(outputs) }) as
 		AssistanceOwnedAudioCutTransformResultV1;

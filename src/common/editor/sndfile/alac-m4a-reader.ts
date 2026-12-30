@@ -76,7 +76,7 @@ async function readDescription(file: Blob, reader: BoxReader, table: IsoBox, sig
 	return alacConfiguration(new Uint8Array(data.buffer, 4), layoutBytes);
 }
 
-function requiredBox(boxes: readonly IsoBox[], ...types: string[]): IsoBox {
+function requiredBox(boxes: readonly IsoBox[], ...types: string[]) {
 	const matches = boxes.filter(box => types.includes(box.type));
 	if (matches.length !== 1) invalidAlac();
 	return matches[0];
@@ -179,7 +179,7 @@ function inMediaData(media: readonly IsoBox[], start: number, end: number) {
 	return false;
 }
 
-async function headerTimescale(reader: BoxReader, header: IsoBox): Promise<number> {
+async function headerTimescale(reader: BoxReader, header: IsoBox) {
 	const version = (await reader.read(header.start, 1, header.end)).getUint8(0);
 	if (version > 1) invalidAlac();
 	const timescale = (await reader.read(header.start + (version ? 20 : 12), 4, header.end)).getUint32(0);

@@ -135,7 +135,7 @@ async function ensureAudacityWorkletReady(context: BaseAudioContext) {
 	}
 }
 
-async function loadAudacityPffftWasmModule(context: BaseAudioContext): Promise<WebAssembly.Module> {
+async function loadAudacityPffftWasmModule(context: BaseAudioContext) {
 	const existing = audacityPffftWasmModules.get(context);
 	if (existing) return existing;
 	const module = await loadPffftWasmModule();
@@ -172,7 +172,7 @@ export function warmAudacityWorklet(
 			() => finish(new Error('The Audacity real-time processor timed out while initializing.')),
 			timeoutMs,
 		) : undefined;
-		const finish = (error?: Error): void => {
+		const finish = (error?: Error) => {
 			if (settled) return;
 			settled = true;
 			if (timeout !== undefined) clearTimeout(timeout);

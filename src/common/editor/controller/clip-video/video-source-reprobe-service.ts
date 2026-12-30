@@ -158,7 +158,7 @@ async function loadSourceMedia(
 	project: DataRecord,
 	source: VideoSource,
 	signal?: AbortSignal,
-): Promise<Blob> {
+) {
 	const storageKey = String(source.storageKey || source.id);
 	const stored = await dependencies.store.loadMediaAsset(storageKey, { signal });
 	if (stored) return canonicalMediaContentBlob(stored);
@@ -180,7 +180,7 @@ async function loadSourceMedia(
 async function presentedSize(
 	dependencies: VideoSourceReprobeDependencies,
 	media: Blob,
-): Promise<Readonly<{ width: number; height: number }> | null> {
+) {
 	let extractor: FrameExtractor | null = null;
 	try {
 		extractor = await dependencies.createAudioEditorVideoFrameExtractor(media);
@@ -204,13 +204,13 @@ function allProjectClips(project: DataRecord): readonly unknown[] {
 	return [...timeline, ...bin];
 }
 
-function requireVideoSource(project: DataRecord, sourceId: string): VideoSource {
+function requireVideoSource(project: DataRecord, sourceId: string) {
 	const source = findVideoSource(project, sourceId);
 	if (!source) throw new ReferenceError(`Unknown video source: ${sourceId}.`);
 	return source;
 }
 
-function findVideoSource(project: DataRecord, sourceId: string): VideoSource | null {
+function findVideoSource(project: DataRecord, sourceId: string) {
 	const sources = Array.isArray(project?.sources) ? project.sources : [];
 	const source = sources.find((candidate) => isRecord(candidate)
 		&& candidate.id === sourceId && candidate.kind === 'video');

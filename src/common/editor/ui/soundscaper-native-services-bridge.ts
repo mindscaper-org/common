@@ -289,7 +289,7 @@ export function createSoundscaperNativeServicesStore(
 	let requestedGeneration = 0;
 	let publishedGeneration = 0;
 	const listeners = new Set<() => void>();
-	const refresh = async (): Promise<SoundscaperNativeServicesSnapshot | null> => {
+	const refresh = async () => {
 		const generation = ++requestedGeneration;
 		const [audio, plugins] = await Promise.all([
 			bridge.nativeAudioHelperAvailability(),

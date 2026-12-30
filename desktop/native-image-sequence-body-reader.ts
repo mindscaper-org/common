@@ -64,7 +64,7 @@ export class NativeImageSequenceVerifiedBodyReader {
 		} finally { await handle.close(); }
 	}
 
-	async #authenticateCurrentBody(path: string, before: FileIdentity): Promise<string> {
+	async #authenticateCurrentBody(path: string, before: FileIdentity) {
 		const actual = await this.#authenticate(path);
 		const after = await identity(path);
 		if (!sameIdentity(before, after) || actual.length !== after.size) {
@@ -74,7 +74,7 @@ export class NativeImageSequenceVerifiedBodyReader {
 	}
 }
 
-async function identity(path: string): Promise<Readonly<FileIdentity>> {
+async function identity(path: string) {
 	const value = await lstat(path);
 	if (!value.isFile() || value.isSymbolicLink()) {
 		throw new Error('A durable image-sequence asset is not a regular file.');

@@ -229,7 +229,7 @@ export class TransientAnalysisCacheRepository {
 	async #applyMaintenance(
 		inventory: Readonly<CacheInventory>,
 		removals: readonly Readonly<DerivativeCacheRecord>[],
-	): Promise<void> {
+	) {
 		const removalKeys = new Set(removals.map(({ key }) => String(key)));
 		for (const row of inventory.discard) {
 			await this.#values.deleteIfCurrent(row.key, row.value);
@@ -271,24 +271,24 @@ export class TransientAnalysisCacheRepository {
 		return Object.freeze({ pairs: Object.freeze(pairs), discard: Object.freeze(discard) });
 	}
 
-	async #compareAndDeletePair(pair: Readonly<ValidatedPair>): Promise<void> {
+	async #compareAndDeletePair(pair: Readonly<ValidatedPair>) {
 		if (!await this.#values.deleteIfCurrent(pair.payload.key, pair.payloadValue)) return;
 		await this.#values.deleteIfCurrent(pair.entry.key, pair.entryValue);
 	}
 
-	async #deletePair(key: string): Promise<void> {
+	async #deletePair(key: string) {
 		await this.#values.delete(key);
 		await this.#values.delete(transientAnalysisCacheEntryKey(key));
 	}
 
-	async #discardSnapshot(key: string, payloadValue: unknown, entryValue: unknown): Promise<void> {
+	async #discardSnapshot(key: string, payloadValue: unknown, entryValue: unknown) {
 		if (payloadValue !== undefined) await this.#values.deleteIfCurrent(key, payloadValue);
 		if (entryValue !== undefined) {
 			await this.#values.deleteIfCurrent(transientAnalysisCacheEntryKey(key), entryValue);
 		}
 	}
 
-	#timestamp(): number {
+	#timestamp() {
 		const value = Number(this.#now());
 		if (!Number.isSafeInteger(value) || value < 0 || value > MAXIMUM_TIMESTAMP) {
 			throw new RangeError('The transient analysis cache timestamp is outside the supported Date range.');

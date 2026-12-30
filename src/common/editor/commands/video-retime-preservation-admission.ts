@@ -110,7 +110,7 @@ export function createVideoRetimePreservationAdmission(
 	return Object.freeze({ beforeCommand, afterCommand, assertPersistedResult });
 }
 
-function commandIntroducesRetimeState(command: CurrentAudioEditorMutationCommandV2): boolean {
+function commandIntroducesRetimeState(command: CurrentAudioEditorMutationCommandV2) {
 	switch (command.type) {
 		case 'clip/add':
 		case 'project-bin/add':
@@ -133,7 +133,7 @@ function commandIntroducesRetimeState(command: CurrentAudioEditorMutationCommand
 	}
 }
 
-function hasV2RetimeMap(value: unknown): boolean {
+function hasV2RetimeMap(value: unknown) {
 	if (!isNonArrayObject(value)) return false;
 	const descriptor = Object.getOwnPropertyDescriptor(value, 'retimeMap');
 	if (!isDataPropertyDescriptor(descriptor)) return false;
@@ -246,12 +246,12 @@ function addMember(index: Map<string, string[]>, id: string, member: string) {
 	else index.set(id, [member]);
 }
 
-function orderedMembers(index: ReadonlyMap<string, string[]>, id: string): readonly string[] {
+function orderedMembers(index: ReadonlyMap<string, string[]>, id: string) {
 	const members = index.get(id);
 	return !members ? EMPTY_MEMBERS : Object.isFrozen(members) ? members : Object.freeze(members.sort());
 }
 
-function clipEntries(project: DataRecord): readonly ClipEntry[] {
+function clipEntries(project: DataRecord) {
 	const bin = record(project.projectBin, 'project.projectBin');
 	const entries: ClipEntry[] = [];
 	const seen = new Set<string>();
@@ -279,7 +279,7 @@ function protectedCommandSubject(
 	command: CurrentAudioEditorMutationCommandV2,
 	clips: ReadonlyMap<string, RetimeBaseline>,
 	sources: ReadonlyMap<string, SnapshotValue>,
-): string | null {
+) {
 	const protectedClip = (id: unknown) => typeof id === 'string' && clips.has(id) ? id : null;
 	const protectedClips = (ids: readonly string[] | undefined) => (
 		ids?.find((id) => clips.has(id)) ?? null
@@ -339,17 +339,17 @@ function dataValue(value: DataRecord, key: string): unknown {
 	return descriptor.value;
 }
 
-function record(value: unknown, name: string): DataRecord {
+function record(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 	return value as DataRecord;
 }
 
-function records(value: unknown, name: string): DataRecord[] {
+function records(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((candidate, index) => record(candidate, `${name}[${index}]`));
 }
 
-function stringArray(value: unknown): string[] {
+function stringArray(value: unknown) {
 	if (!Array.isArray(value) || value.some((candidate) => typeof candidate !== 'string')) return [];
 	return value as string[];
 }

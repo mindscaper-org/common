@@ -118,7 +118,7 @@ function readReceipt(value: unknown, photoId: string): Readonly<{ receipt: Photo
 	// Keep the already-published page identity; only its detached IDs enter selection state.
 	return { receipt: Object.freeze({ outcome: 'saved', photoId: id, page: page as Readonly<PhotoLibraryPageV1> | null, notice }), ids };
 }
-function readPageIds(value: unknown): readonly string[] {
+function readPageIds(value: unknown) {
 	const input = record(value, 'culling page', ['catalogName', 'totalCount', 'rows', 'cursor']);
 	text(field(input, 'catalogName', 'culling page'), 256, 'catalog name');
 	const count = field(input, 'totalCount', 'culling page');

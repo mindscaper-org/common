@@ -406,7 +406,7 @@ export function normalizeExportDialogAudioSettings(
 	return Object.keys(patch).length > 0 ? Object.freeze({ ...settings, ...patch }) : settings;
 }
 
-function normalizeBw64DialogSettings(settings: Readonly<Record<string, unknown>>): Readonly<Record<string, unknown>> {
+function normalizeBw64DialogSettings(settings: Readonly<Record<string, unknown>>) {
 	const patch: Record<string, unknown> = {};
 	setChanged(patch, settings, 'mode', 'mix');
 	setChanged(patch, settings, 'channelMapping', 'preserve');
@@ -429,7 +429,7 @@ function normalizeBw64DialogSettings(settings: Readonly<Record<string, unknown>>
 
 function normalizeDesktopDialogBitRate(
 	settings: Readonly<Record<string, unknown>>, format: string, inputChannelCount: unknown,
-): Readonly<Record<string, unknown>> {
+) {
 	const mode = settings.bitRateMode;
 	const key = format === 'aac-m4a' || (format === 'mp3' && mode === 'constant') ? 'bitRate'
 		: format === 'mp3' && mode === 'average' ? 'averageBitRate' : null;
@@ -440,7 +440,7 @@ function normalizeDesktopDialogBitRate(
 	return settings[key] === bitRate ? settings : Object.freeze({ ...settings, [key]: bitRate });
 }
 
-function normalizeExportDialogChannelMatrix(settings: Readonly<Record<string, unknown>>): Readonly<Record<string, unknown>> {
+function normalizeExportDialogChannelMatrix(settings: Readonly<Record<string, unknown>>) {
 	if (!settings.channelMapping || typeof settings.channelMapping !== 'object') return settings;
 	try {
 		return { ...settings, channelMapping: 'custom', channelMatrix: JSON.stringify(settings.channelMapping) };
@@ -463,7 +463,7 @@ export function exportDialogMetadata(
 	return exportDialogMetadataAvailable(format, desktop) ? metadata : Object.freeze({});
 }
 
-function exactSampleRates(format: unknown, desktop: boolean): readonly number[] {
+function exactSampleRates(format: unknown, desktop: boolean) {
 	const profile = exportDialogLegacyAudioProfile(format);
 	if (profile) return profile.sampleRates;
 	const audioFormat = String(format);

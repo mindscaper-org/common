@@ -175,7 +175,7 @@ export function createTimelineInterchangeService(runtime: NativeProjectServiceRu
 					const path = lookupPath(reference, document.format === 'reaper');
 					if (!path) continue;
 					const paths = new Set([path, ...(reference.aliases ?? []).filter(safeBasename)]);
-					const trySessionMedia = async (selectedRoot?: string): Promise<boolean> => {
+					const trySessionMedia = async (selectedRoot?: string) => {
 						for (const relativePath of paths) {
 							assertCurrent();
 							const resolved = await runtime.fileService.resolveSesxMedia!({ sessionReadId, relativePath,
@@ -255,7 +255,7 @@ function companionCandidates(reference: TimelineInterchangeMedia, files: readonl
 	return aliases.length === 1 ? [...exact, ...aliases] : exact;
 }
 
-function lookupPath(reference: TimelineInterchangeMedia, nativePath = false): string | null {
+function lookupPath(reference: TimelineInterchangeMedia, nativePath = false) {
 	let path = reference.path.replaceAll('\\', '/');
 	try { if (path.startsWith('file:')) path = decodeURIComponent(new URL(path).pathname); } catch { return null; }
 	const parts = path.split('/').filter(part => part !== '.');
@@ -265,7 +265,7 @@ function lookupPath(reference: TimelineInterchangeMedia, nativePath = false): st
 	return safeBasename(basename) ? basename : safeBasename(reference.name) ? reference.name : null;
 }
 
-async function readTimelineText(file: NativeProjectFile, signal: AbortSignal | undefined, assertCurrent: () => void): Promise<string> {
+async function readTimelineText(file: NativeProjectFile, signal: AbortSignal | undefined, assertCurrent: () => void) {
 	const prefix = new Uint8Array(await raceAbortableRead(() => file.slice(0, 2).arrayBuffer(), signal));
 	assertCurrent();
 	if ((prefix[0] === 0xff && prefix[1] === 0xfe) || (prefix[0] === 0xfe && prefix[1] === 0xff)) {

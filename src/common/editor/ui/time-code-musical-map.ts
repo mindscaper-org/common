@@ -89,7 +89,7 @@ export function createMusicalEndingDurationTimeCodeMap(project: MusicalTimeCodeP
 	};
 }
 
-function signatureAtBar(bar: number, map: SignatureMap): SignatureEvent {
+function signatureAtBar(bar: number, map: SignatureMap) {
 	let signature: SignatureEvent | undefined;
 	for (const event of map.events) {
 		if (event.bar > bar) break;

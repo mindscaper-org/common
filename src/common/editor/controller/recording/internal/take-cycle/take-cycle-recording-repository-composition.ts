@@ -186,7 +186,7 @@ export function createTakeCycleRecordingRepositoryComposition(
 		});
 	}
 
-	function createMediaStageReceipt(operation: TakeCycleStageReceiptOperation): AudioSourceStageReceipt {
+	function createMediaStageReceipt(operation: TakeCycleStageReceiptOperation) {
 		const receipt = dependencies.sources.createStageReceipt(operation.publication.mediaId);
 		dependencies.onStageReceipt?.(receipt);
 		return receipt;
@@ -226,7 +226,7 @@ export function createTakeCycleRecordingRepositoryComposition(
 		readonly entryIndex: number;
 		readonly binding: TakeMediaPublicationBinding;
 		readonly ownership: { readonly signal: AbortSignal };
-	}): Promise<TakeMediaPublicationBinding | null> {
+	}) {
 		const receipt = envelope.entries[entryIndex]?.stageReceipt;
 		if (!receipt) throw new RangeError('Take cycle media inspection entry is missing.');
 		const metadata = await dependencies.sources.getMetadata(binding.mediaId);
@@ -254,7 +254,7 @@ export function createTakeCycleRecordingRepositoryComposition(
 	async function cleanupStagedMedia({ action, envelope }: {
 		readonly action: Readonly<{ stageReceipt: AudioSourceStageReceipt }>;
 		readonly envelope: TakeCycleRecoveryEnvelope;
-	}): Promise<boolean> {
+	}) {
 		const { sourceId, sourceToken } = action.stageReceipt;
 		await abortStagedWriter(sourceToken);
 		const metadata = await dependencies.sources.getMetadata(sourceId);
@@ -271,7 +271,7 @@ export function createTakeCycleRecordingRepositoryComposition(
 		readonly envelope: TakeCycleRecoveryEnvelope;
 		readonly action: Readonly<{ entryIndex: number; binding: TakeMediaPublicationBinding }>;
 		readonly ownership: { readonly signal: AbortSignal };
-	}): Promise<boolean> {
+	}) {
 		const receipt = envelope.entries[action.entryIndex]?.stageReceipt;
 		if (!receipt) return false;
 		const metadata = await dependencies.sources.getMetadata(action.binding.mediaId);
@@ -327,7 +327,7 @@ export function createTakeCycleRecordingRepositoryComposition(
 		return token;
 	}
 
-	async function authorizePublishedTarget(project: ProjectDocument): Promise<ProjectDocument> {
+	async function authorizePublishedTarget(project: ProjectDocument) {
 		if (!dependencies.saveProjectIfCurrentWithWriteFence) return project;
 		const saved = await dependencies.saveProjectIfCurrentWithWriteFence(
 			project, project, requireWriteFence(project.id),
@@ -340,7 +340,7 @@ export function createTakeCycleRecordingRepositoryComposition(
 		targetValue: ProjectDocument,
 		envelope: TakeCycleRecoveryEnvelope,
 		reason: 'finalize' | 'recovery',
-	): Promise<void> {
+	) {
 		const targetSha256 = envelope.projectFence.targetSha256;
 		try {
 			validateProject(targetValue);
@@ -371,7 +371,7 @@ export function createTakeCycleRecordingRepositoryComposition(
 		}
 	}
 
-	async function loadProject(projectId: string, signal?: AbortSignal): Promise<TakeCycleProjectDocument> {
+	async function loadProject(projectId: string, signal?: AbortSignal) {
 		const value = dependencies.loadCurrentProject
 			? await dependencies.loadCurrentProject(projectId, signal)
 			: await dependencies.projects.load(projectId, signal ? { signal } : {});
@@ -395,7 +395,7 @@ export function createTakeCycleRecordingRepositoryComposition(
 		metadata: StorageRecord,
 		binding: TakeMediaPublicationBinding,
 		signal?: AbortSignal,
-	): Promise<boolean> {
+	) {
 		const frameCount = positiveInteger(metadata.frameCount ?? metadata.frameLength, 'stored source frameCount');
 		const channelCount = positiveInteger(metadata.channelCount, 'stored source channelCount');
 		const chunkFrames = positiveInteger(metadata.chunkFrames, 'stored source chunkFrames');
@@ -418,7 +418,7 @@ export function createTakeCycleRecordingRepositoryComposition(
 			&& scapeHex(digest.digest()) === binding.sha256;
 	}
 
-	function preparedSource(envelope: TakeCycleRecoveryEnvelope, mediaId: string): PreparedSource {
+	function preparedSource(envelope: TakeCycleRecoveryEnvelope, mediaId: string) {
 		const source = preparedProjects.get(envelope.projectFence.targetSha256)?.sources.get(mediaId);
 		if (!source) throw new Error('Prepared take cycle source geometry is unavailable.');
 		return source;

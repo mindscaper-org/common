@@ -133,7 +133,7 @@ export function localAssistanceReplaceSelectedModel(
 function operationModelTaskSlots(
 	operation: AssistanceOperation,
 	shotDetectionMode?: LocalAssistanceShotDetectionMode,
-): readonly LocalAssistanceModelTaskSlot[] {
+) {
 	if (operation !== 'shot-detection') {
 		if (shotDetectionMode !== undefined) throw new TypeError('Only Mark Cuts has a detection mode.');
 		return MODEL_TASK_SLOTS[operation];

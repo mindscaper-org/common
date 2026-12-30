@@ -20,7 +20,7 @@ function review(options: MotionAeSceneReview): 'linear-rec709-d65' | 'srgb' {
 	const value = motionRecord(options.scene, ['colorSpace'], 'AE scene review');
 	return motionEnum(value.colorSpace, ['linear-rec709-d65', 'srgb'], 'AE scene light color space');
 }
-function issue(report: MotionAeReportEntry[], id: string, message: string): null { report.push({ scopeId: id, propertyPath: '', status: 'unsupported', code: 'scene-mapping', message }); return null; }
+function issue(report: MotionAeReportEntry[], id: string, message: string) { report.push({ scopeId: id, propertyPath: '', status: 'unsupported', code: 'scene-mapping', message }); return null; }
 function identity(): MotionTransform { return { anchor: motionVector([0, 0, 0]), position: motionVector([0, 0, 0]), scale: motionVector([1, 1, 1]), rotation: motionVector([0, 0, 0]), opacity: motionScalar(1) }; }
 function group(name: string, children: readonly MotionAeProperty[]): MotionAeProperty { return { kind: 'group', matchName: name, name, children }; }
 function numeric(name: string, value: readonly number[]): Numeric { return { kind: 'numeric', matchName: name, name, value, keys: [], expression: null, spatial: false }; }
@@ -39,7 +39,7 @@ function required(values: Map<string, Numeric>, name: string, size: number): Num
 function fixed(value: Numeric, expected?: readonly number[]) {
 	return !value.keys.length && !value.samples && !value.expression?.enabled && (!expected || value.value.length === expected.length && value.value.every((number, axis) => number === expected[axis]));
 }
-function scalar(source: Numeric, rate: Rational, scale: number, minimum: number, maximum: number): MotionScalarProperty {
+function scalar(source: Numeric, rate: Rational, scale: number, minimum: number, maximum: number) {
 	if (source.value.length !== 1 || source.samples || source.expression?.enabled || [source.value, ...source.keys.map(key => key.value)].some(value => value[0] * scale < minimum || value[0] * scale > maximum)) throw new Error('This scene scalar requires finite in-range values and authored hold/linear keys; expressions and frame samples need a separate reviewed mapping.');
 	const converted = convertMotionAeNumericProperty(source, { frameRate: rate, axes: [0], defaults: [0], scale });
 	if (converted.property?.kind !== 'scalar') throw new Error(converted.message); return converted.property;

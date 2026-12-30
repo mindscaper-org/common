@@ -46,7 +46,7 @@ export function createSnapshotComposition<Project extends SnapshotProject & Gest
 		}
 		return catalogs;
 	}
-	function getPresets(): readonly unknown[] {
+	function getPresets() {
 		const { effectPresets, audacityEffectType } = d.document.state;
 		if (!presets || effectPresets !== presetState || audacityEffectType !== presetType) {
 			presets = Object.freeze(listAudioEditorEffectPresets(effectPresets, audacityEffectType));

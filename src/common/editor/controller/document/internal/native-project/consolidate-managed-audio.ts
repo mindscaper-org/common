@@ -145,7 +145,7 @@ export async function prepareManagedAudioConsolidation(
 async function verifyCopy(
 	store: ConsolidateManagedAudioStore, original: SourcePcmReadSession, replacement: StorageRecord,
 	chunkCount: number, assertCurrent: () => void, signal?: AbortSignal,
-): Promise<void> {
+) {
 	const copy = await store.openSourceReadSession?.(String(replacement.id), { expectedSource: replacement, signal });
 	if (!copy) throw new Error('Consolidation requires a fresh read of its published PCM.');
 	await withConsolidationCleanup(async () => {

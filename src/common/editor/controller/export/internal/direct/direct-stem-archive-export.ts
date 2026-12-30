@@ -252,7 +252,7 @@ function captureContract(plan: DirectStemArchivePlan): DirectStemArchiveContract
 	return captureDirectNativeStemArchiveContract(plan);
 }
 
-function ownStringField(value: unknown, field: string): string | null {
+function ownStringField(value: unknown, field: string) {
 	if (!isNonArrayObject(value)) return null;
 	const descriptor = Object.getOwnPropertyDescriptor(value, field);
 	return descriptor?.enumerable === true && 'value' in descriptor && typeof descriptor.value === 'string'
@@ -384,7 +384,7 @@ function assertArchiveResult(
 	contract: DirectStemArchiveContract,
 	destination: DirectStemArchiveDestination,
 	result: DirectSequentialStemArchiveResult,
-): void {
+) {
 	if (directSevenZipContract(contract)) {
 		if (result.output !== destination
 			|| result.zip32 !== null
@@ -428,7 +428,7 @@ async function commitBoundedStemArchiveDestination(
 	contract: DirectCompressedStemContract,
 	emittedByteLength: number,
 	assertReadyToCommit: () => void,
-): Promise<Readonly<Record<string, unknown>>> {
+) {
 	if (!Number.isSafeInteger(emittedByteLength) || emittedByteLength <= 0
 		|| emittedByteLength > contract.archiveByteLength) {
 		throw new Error('The streamed ZIP archive byte count exceeds its admitted maximum.');
@@ -453,7 +453,7 @@ async function commitBoundedStemArchiveDestination(
 async function abortWithPrimary(
 	destination: DirectStemArchiveDestination,
 	primary: unknown,
-): Promise<Error> {
+) {
 	try {
 		await destination.abort(primary);
 		return normalizeError(primary);
@@ -462,7 +462,7 @@ async function abortWithPrimary(
 	}
 }
 
-function combineErrors(primary: unknown, cleanup: unknown, message: string): AggregateError {
+function combineErrors(primary: unknown, cleanup: unknown, message: string) {
 	const primaryError = normalizeError(primary);
 	return new AggregateError([primaryError, normalizeError(cleanup)], `${primaryError.message} ${message}`);
 }

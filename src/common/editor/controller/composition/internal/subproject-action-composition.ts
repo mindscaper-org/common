@@ -15,7 +15,7 @@ type Bindings = ReturnType<typeof createControllerBindings>;
 export function createSubprojectActionComposition(runtime: EditorActionRuntime, bindings: Bindings) {
 	let service: Promise<SubprojectActions> | null = null;
 	let preparingExport: AbortController | null = null;
-	function captureOrigin(): () => void {
+	function captureOrigin() {
 		const id = runtime.getProject()?.id;
 		const generation = id ? runtime.captureProjectGeneration?.() : undefined;
 		return () => {

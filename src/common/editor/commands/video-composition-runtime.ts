@@ -19,7 +19,7 @@ export function createVideoCompositionRuntimeHandlers(): VideoCompositionCommand
 function setVideoComposition(
 	projectValue: EditorCommandProject,
 	command: Parameters<VideoCompositionCommandHandlers['video-composition/set']>[1],
-): void {
+) {
 	const project = dataRecord(projectValue, 'project');
 	const clipId = nonEmptyString(command.clipId, 'video composition clipId');
 	const matches = clipCollections(project).filter((clip) => (
@@ -41,7 +41,7 @@ function setVideoComposition(
 	);
 }
 
-function clipCollections(project: DataRecord): DataRecord[] {
+function clipCollections(project: DataRecord) {
 	const timeline = recordArray(dataProperty(project, 'clips', 'project'), 'project.clips');
 	const projectBin = dataRecord(dataProperty(project, 'projectBin', 'project'), 'project.projectBin');
 	return [
@@ -50,12 +50,12 @@ function clipCollections(project: DataRecord): DataRecord[] {
 	];
 }
 
-function recordArray(value: unknown, name: string): DataRecord[] {
+function recordArray(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item, index) => dataRecord(item, `${name}[${index}]`));
 }
 
-function dataRecord(value: unknown, name: string): DataRecord {
+function dataRecord(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}

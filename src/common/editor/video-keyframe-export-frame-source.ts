@@ -363,7 +363,7 @@ export function resolveVideoKeyframeExportFrameCount(
 	}, pictureCadence?.marker);
 }
 
-function positiveRational(value: unknown, name: string): Rational {
+function positiveRational(value: unknown, name: string) {
 	let candidate = value;
 	if (isObjectValue(value)) {
 		const record = closedRecord(value, new Set(['num', 'den']), name);
@@ -388,7 +388,7 @@ function positiveRational(value: unknown, name: string): Rational {
 	return result;
 }
 
-function plainRecord(value: unknown, name: string): Readonly<Record<string, unknown>> {
+function plainRecord(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be a plain object.`);
 	}
@@ -403,7 +403,7 @@ function closedRecord(
 	value: unknown,
 	allowed: ReadonlySet<string>,
 	name: string,
-): Readonly<Record<string, unknown>> {
+) {
 	const record = plainRecord(value, name);
 	for (const key of Reflect.ownKeys(record)) {
 		if (typeof key !== 'string' || !allowed.has(key)) {
@@ -439,7 +439,7 @@ function optionalFunction(
 	value: object,
 	key: string,
 	name: string,
-): ((...args: unknown[]) => unknown) | undefined {
+) {
 	if (!Object.hasOwn(value, key)) return undefined;
 	const candidate = dataProperty(value, key, name);
 	if (typeof candidate !== 'function') throw new TypeError(`${name}.${key} must be a function.`);
@@ -452,7 +452,7 @@ function positiveSafeInteger(value: unknown, name: string) {
 	return result;
 }
 
-function immutableProjectSnapshot(project: ExportProject): ExportProject {
+function immutableProjectSnapshot(project: ExportProject) {
 	const inherited = inheritTrackFolderMediaStateProjectionV12(
 		project,
 		cloneFrozenVideoExportProject(project, 'keyframe'),

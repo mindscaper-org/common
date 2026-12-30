@@ -35,7 +35,7 @@ function readOptions(input: ReflowOptions, field: 'lineHeight' | 'leading'): Ref
 		spacing: motionNumber(r[field], field === 'lineHeight' ? 'Motion line height' : 'AE leading', 0.01, field === 'lineHeight' ? 100 : 1e6) };
 }
 function unavailable(message: string): readonly MotionAeTextMessage[] { return [{ status: 'unsupported', code: 'text-mapping', message }]; }
-function normalizedText(document: MotionTextDocument): MotionTextDocument {
+function normalizedText(document: MotionTextDocument) {
 	const content = normalizeMotionLayerContent({ kind: 'text', document });
 	if (content.kind !== 'text') throw new TypeError('Expected a Motion text document.'); return content.document;
 }

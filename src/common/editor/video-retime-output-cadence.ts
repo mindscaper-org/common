@@ -111,7 +111,7 @@ export function createVideoRetimeOutputCadence(
 		indexValue: number,
 		sequenceStartFrameValue: number,
 		outerFrameCountValue: number,
-	): number | null => {
+	) => {
 		const sequenceStartFrame = nonNegativeSafeInteger(
 			sequenceStartFrameValue,
 			'video retime clip sequenceStartFrame',
@@ -193,7 +193,7 @@ function exactTime(numerator: bigint, denominator: bigint): VideoRetimeOutputTim
 	return Object.freeze({ numerator: numerator / divisor, denominator: denominator / divisor });
 }
 
-function ceilingRatio(numerator: bigint, denominator: bigint): bigint {
+function ceilingRatio(numerator: bigint, denominator: bigint) {
 	if (numerator < 0n || denominator <= 0n) throw new RangeError('A cadence ratio must be positive.');
 	return (numerator + denominator - 1n) / denominator;
 }
@@ -222,7 +222,7 @@ function positiveSafeInteger(value: unknown, name: string) {
 	return result;
 }
 
-function greatestCommonDivisor(left: bigint, right: bigint): bigint {
+function greatestCommonDivisor(left: bigint, right: bigint) {
 	while (right !== 0n) {
 		const remainder = left % right;
 		left = right;

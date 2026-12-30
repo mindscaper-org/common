@@ -190,7 +190,7 @@ export class PhotoLibrarySurveyV1 {
 	}
 	#editable(): View { this.#idle(); if (!this.#view) throw new Error('Survey is closed.'); return this.#view; }
 	#idle(): void { if (this.#pending) throw new Error('A Survey cull is already pending.'); }
-	#unchangedAdmission(revision: number): void {
+	#unchangedAdmission(revision: number) {
 		if (revision !== this.#revision) throw new Error('Survey ownership changed during admission.');
 	}
 	#join(): Promise<void> { return this.#pending?.then(() => undefined, () => undefined) ?? Promise.resolve(); }

@@ -36,13 +36,13 @@ function createSourceLookup(sources: readonly ProjectVisualSource[]) {
 	return (id: string) => (byId ??= indexById(sources)).get(id) ?? null;
 }
 
-function indexById<Item extends { readonly id: string }>(items: readonly Item[]): Map<string, Item> {
+function indexById<Item extends { readonly id: string }>(items: readonly Item[]) {
 	const byId = new Map<string, Item>();
 	for (const item of items) if (!byId.has(item.id)) byId.set(item.id, item);
 	return byId;
 }
 
-function indexTrackMembership(tracks: readonly ProjectVisualTrack[]): Map<string, ProjectVisualTrack> {
+function indexTrackMembership(tracks: readonly ProjectVisualTrack[]) {
 	const byClip = new Map<string, ProjectVisualTrack>();
 	for (const track of tracks) {
 		for (const id of track.clipIds ?? []) if (!byClip.has(id)) byClip.set(id, track);

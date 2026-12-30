@@ -244,7 +244,7 @@ export function projectedClipVisibleSourceSamples(
 function projectedClipSourceRange(
 	clip: Parameters<typeof pcmWindowCoversProjectedClip>[1],
 	project: AudioWarpRuntimeProject | null | undefined,
-): Readonly<{ startFrame: number; endFrame: number }> | null {
+) {
 	const sourceDurationFrames = clip.sourceDurationFrames || clip.durationFrames;
 	if (clip.warpMap != null) {
 		if (!project) return null;

@@ -44,7 +44,7 @@ export function normalizeMotionSavedFileDiscovery(value: unknown): MotionSavedFi
 	if (state === 'unchanged' || state === 'unavailable') { const record = closed(value, ['state', 'generation']); return Object.freeze({ state, generation: count(record.generation, Number.MAX_SAFE_INTEGER, 0) }); }
 	throw new TypeError('Unsupported Motion saved-file discovery state.');
 }
-function closed(value: unknown, fields: readonly string[]): Record<string, unknown> {
+function closed(value: unknown, fields: readonly string[]) {
 	if (!value || typeof value !== 'object' || Array.isArray(value) || Reflect.ownKeys(value).length !== fields.length) throw new TypeError('Motion saved-file response has unsupported fields.');
 	const result: Record<string, unknown> = {};
 	for (const field of fields) { const descriptor = Object.getOwnPropertyDescriptor(value, field); if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) throw new TypeError('Motion saved-file response requires own data fields.'); result[field] = descriptor.value; }

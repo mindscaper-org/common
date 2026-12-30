@@ -217,7 +217,7 @@ export function stereoCorrelation(channels: readonly Float32Array[]): number | n
 	return correlationOf(cross, leftSquares, rightSquares);
 }
 
-function correlationOf(cross: number, leftSquares: number, rightSquares: number): number | null {
+function correlationOf(cross: number, leftSquares: number, rightSquares: number) {
 	const denominator = Math.sqrt(leftSquares * rightSquares);
 	if (denominator === 0) return null;
 	return clampNumber(cross / denominator, -1, 1);
@@ -253,7 +253,7 @@ function stableLabel(value: unknown, name: string): string {
 	return value;
 }
 
-function deepFreeze<T>(value: T): T {
+function deepFreeze<T>(value: T) {
 	if (!value || typeof value !== 'object' || Object.isFrozen(value)) return value;
 	for (const child of Object.values(value)) deepFreeze(child);
 	return Object.freeze(value);

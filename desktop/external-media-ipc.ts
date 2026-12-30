@@ -94,7 +94,7 @@ export function registerExternalMediaIpc(options: ExternalMediaIpcOptions): void
 	});
 }
 
-async function readText(entries: readonly ScapeArchiveEntry[], name: string, maximum: number): Promise<string> {
+async function readText(entries: readonly ScapeArchiveEntry[], name: string, maximum: number) {
 	const entry = entries.find((entry) => entry.filename === name);
 	if (!entry?.getData || entry.directory || entry.uncompressedSize > maximum) {
 		throw new Error(`The project metadata ${name} is unavailable or too large.`);

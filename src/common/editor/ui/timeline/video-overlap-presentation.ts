@@ -89,7 +89,7 @@ export function analyzeVideoClipOverlaps(clips: readonly VideoOverlapClip[]): Vi
 }
 
 /** Every three-way intersection invalidates its active clips; mark each only once. */
-function invalidOverlapClipIds(ordered: readonly OrderedClip[]): Set<string> {
+function invalidOverlapClipIds(ordered: readonly OrderedClip[]) {
 	const ends = ordered.map((_clip, index) => index).sort((left, right) => ordered[left].end - ordered[right].end);
 	const active = new Set<number>();
 	const unmarked = new Set<number>();
@@ -127,7 +127,7 @@ function collectOverlaps(
 	limit: number,
 	viewportStart = -Infinity,
 	viewportEnd = Infinity,
-): VideoOverlap[] | null {
+) {
 	const overlaps: VideoOverlap[] = [];
 	for (let leftIndex = 0; leftIndex < ordered.length; leftIndex += 1) {
 		const left = ordered[leftIndex];

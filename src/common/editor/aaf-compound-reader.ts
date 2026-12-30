@@ -23,7 +23,7 @@ export function readAafCompound(bytes: Uint8Array): CompoundEntry[] {
 		if (id >= sectorCount) throw new RangeError('AAF compound sector is outside the file.');
 		return bytes.subarray((id + 1) * sectorSize, (id + 2) * sectorSize);
 	};
-	const words = (data: Uint8Array): number[] => {
+	const words = (data: Uint8Array) => {
 		const v = dataViewOf(data);
 		return Array.from({ length: data.length / 4 }, (_, i) => v.getUint32(i * 4, true));
 	};
@@ -41,7 +41,7 @@ export function readAafCompound(bytes: Uint8Array): CompoundEntry[] {
 	if (difatCount && difat !== END || fatIds.length !== fatCount || new Set(fatIds).size !== fatCount) throw new TypeError('Invalid AAF compound FAT inventory.');
 	const fat = fatIds.flatMap(id => words(sector(id)));
 	const claimed = new Set([...fatIds, ...difatIds]);
-	function chain(start: number, table: readonly number[], limit: number, used: Set<number>): number[] {
+	function chain(start: number, table: readonly number[], limit: number, used: Set<number>) {
 		const result: number[] = [];
 		if (start === FREE) return result;
 		for (let id = start; id !== END;) {

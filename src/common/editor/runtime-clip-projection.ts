@@ -238,7 +238,7 @@ export function resolveRuntimeProjectProjection<Project extends RuntimeClipProje
 	return projection as RuntimeProjectProjection<Project>;
 }
 
-function assertRuntimeClipAndTrackProjectionShape(project: RuntimeClipProject): void {
+function assertRuntimeClipAndTrackProjectionShape(project: RuntimeClipProject) {
 	if (project.runtimeProjectionVersion !== RUNTIME_CLIP_PROJECTION_VERSION) {
 		throw new TypeError('A resolved runtime projection requires the exact projection version.');
 	}
@@ -413,7 +413,7 @@ export function createRuntimeProjectionContext(project: RuntimeClipProject): Run
 	return context;
 }
 
-function internalProjectionContext(context: RuntimeProjectionContext): RuntimeProjectionContext {
+function internalProjectionContext(context: RuntimeProjectionContext) {
 	if (!RUNTIME_PROJECTION_CONTEXTS.has(context)) {
 		throw new TypeError('A runtime projection context must be created by this module.');
 	}
@@ -451,7 +451,7 @@ function projectSequence(
 	project: RuntimeClipProject,
 	sequenceId: string,
 	context?: RuntimeProjectionContext,
-): Readonly<Record<string, unknown>> {
+) {
 	if (!sequenceId) throw new TypeError('A video clip requires a sequenceId.');
 	const sequence = context ? context.lookupSequence(sequenceId) : project.sequences?.find((candidate) => candidate.id === sequenceId);
 	if (!sequence) throw new ReferenceError(`Video clip sequence ${sequenceId} is missing.`);

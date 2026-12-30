@@ -136,7 +136,7 @@ function rowsForProject(project: SpreadsheetProject, sources: ReadonlyMap<string
 	return rows;
 }
 
-function spreadsheetOwners(tracks: readonly SpreadsheetTrack[], requested?: ReadonlySet<string>): Map<string, string> {
+function spreadsheetOwners(tracks: readonly SpreadsheetTrack[], requested?: ReadonlySet<string>) {
 	const owners = new Map<string, string>();
 	for (const track of tracks) {
 		for (const id of track.clipIds ?? []) if (!requested || requested.has(id)) owners.set(id, track.id);
@@ -389,7 +389,7 @@ function validateSource(source: SpreadsheetSource) {
 	}
 }
 
-function runtimeProject(project: unknown): SpreadsheetProject {
+function runtimeProject(project: unknown) {
 	if (!project || typeof project !== 'object') throw new RangeError('An open project is required.');
 	return projectForRuntimeConsumers(project as RuntimeClipProject) as unknown as SpreadsheetProject;
 }

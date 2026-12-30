@@ -109,7 +109,7 @@ export default function LocalAssistanceGuidedPanel({
 	</section>;
 }
 
-function statusMessage(copy: Copy, snapshot: LocalAssistanceGuidedSnapshot): string | null {
+function statusMessage(copy: Copy, snapshot: LocalAssistanceGuidedSnapshot) {
 	if (snapshot.error) return `${text(copy, 'assistanceTaskFailed', 'Processing could not finish.')} ${snapshot.error}`;
 	if (snapshot.phase === 'selection-required') {
 		return text(copy, 'localAssistanceGuidedChoose', LOCAL_ASSISTANCE_ADDITIONAL_COPY.localAssistanceGuidedChoose);

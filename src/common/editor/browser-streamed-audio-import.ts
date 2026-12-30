@@ -176,7 +176,7 @@ async function streamSession(
 	options: StreamedAudioImportStreamOptions,
 	assertCurrent: () => void,
 	signals: readonly (AbortSignal | undefined)[],
-): Promise<void> {
+) {
 	assertCurrent();
 	const { chunkFrames } = options;
 	if (!isSafeIntegerInRange(chunkFrames, 1) || chunkFrames > MAXIMUM_SAMPLE_FRAMES) {

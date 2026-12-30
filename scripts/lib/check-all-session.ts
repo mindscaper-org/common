@@ -76,14 +76,14 @@ export async function prepareCheckAllSession(options: SessionOptions): Promise<N
 	if (diagnostic !== undefined) throw new Error(`Cannot enforce the 8 GiB shard limit after systemd user-session setup. No checks were started.\n${diagnostic}`);
 	return env;
 
-	async function probe(): Promise<string | undefined> {
+	async function probe() {
 		options.signal?.throwIfAborted();
 		const result = await options.probe(env);
 		options.signal?.throwIfAborted();
 		return result;
 	}
 
-	async function run(args: string[], privileged = false): Promise<string> {
+	async function run(args: string[], privileged = false) {
 		options.signal?.throwIfAborted();
 		const result = await host.run(args, env, privileged);
 		options.signal?.throwIfAborted();

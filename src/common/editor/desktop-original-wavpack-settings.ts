@@ -40,7 +40,7 @@ export async function readOriginalWavPackHeader(file: MetadataByteSource, prefix
 async function compatibleMetadata(
 	read: (start: number, length: number) => Promise<Uint8Array>, start: number, end: number,
 	channels: number, roles: ChannelRoles,
-): Promise<boolean> {
+) {
 	let offset = start, count = 0;
 	while (offset < end) {
 		if (++count > 4096 || offset + 2 > end) return false;

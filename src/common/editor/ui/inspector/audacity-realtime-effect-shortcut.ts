@@ -79,7 +79,7 @@ function shortcutDirection(event: RealtimeEffectShortcutEvent, shortcuts: Shortc
 	return null;
 }
 
-function closestCapable(target: EventTarget | null): ClosestElement | null {
+function closestCapable(target: EventTarget | null) {
 	if (!target || typeof (target as Partial<ClosestElement>).closest !== 'function') return null;
 	return target as unknown as ClosestElement;
 }

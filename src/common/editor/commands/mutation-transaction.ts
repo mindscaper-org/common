@@ -123,7 +123,7 @@ function mutateCommand(
 	handlers: Readonly<EditorCommandHandlerRegistry>,
 	admission: Readonly<CommandAdmission>,
 	resourceV2: boolean,
-): void {
+) {
 	if (resourceV2 && command.type === 'batch') {
 		dispatchTimelineAnnotationAppendRuns(project, command.commands,
 			(draft, child) => mutateCommand(projectRecord(draft, 'command project'), child, handlers, admission, true));
@@ -175,14 +175,14 @@ function commandTimingSignature(clip: DataRecord) {
 	].map((value) => `${typeof value}:${String(value)}`).join('|');
 }
 
-function projectRecord(value: unknown, name: string): DataRecord {
+function projectRecord(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
 	return value as DataRecord;
 }
 
-function recordArray(value: unknown, name: string): DataRecord[] {
+function recordArray(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((candidate, index) => projectRecord(candidate, `${name}[${index}]`));
 }

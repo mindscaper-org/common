@@ -9,7 +9,7 @@ export function createVideoPicturePlaybackUrls(urls: ObjectUrlPort) {
 	let reservedBytes = 0;
 	return Object.freeze({ create, revoke });
 
-	async function create(blob: Blob, timing: VideoTimingIndex, signal = new AbortController().signal): Promise<string | null> {
+	async function create(blob: Blob, timing: VideoTimingIndex, signal = new AbortController().signal) {
 		if (!/^video\/(?:mp4|quicktime|x-m4v)(?:;|$)/iu.test(blob.type)) return null;
 		let reservation = 0;
 		try {

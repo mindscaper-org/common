@@ -94,7 +94,7 @@ export function planPixelFrameWebGl2LutsCurrentV1(value: unknown): Readonly<Pixe
 	return plan(capture(value));
 }
 
-function uploadBank(value: unknown, minimum: number): Float32Array<ArrayBuffer> {
+function uploadBank(value: unknown, minimum: number) {
 	if (Reflect.apply(TAG, value, []) !== 'Float32Array') throw new TypeError('Native GPU LUT upload requires a Float32 bank.');
 	for (const name of ['buffer', 'byteOffset', 'byteLength', 'length']) if (Object.hasOwn(value as object, name)) throw new TypeError('Native GPU LUT upload may not shadow native geometry.');
 	const buffer = Reflect.apply(BUFFER, value, []) as ArrayBuffer, length = Number(Reflect.apply(LENGTH, value, []));
@@ -117,7 +117,7 @@ export async function withPixelFrameWebGl2LutsCurrentV1<Result>(value: unknown, 
 	const source = metadata.references.length ? captureCubeLutSourceV1(sourceValue) : undefined;
 	const tables = new Map<string, Table>(), owned = new Map<ArrayBuffer, number>(), enrolled = new Set(passes);
 	let live = true;
-	const tableFor = (value: unknown): Table => {
+	const tableFor = (value: unknown) => {
 		if (!live) throw new TypeError('Native GPU LUT resources are retired.'); check();
 		const pass = readPixelFrameWebGl2LutCurrentV1(value);
 		if (!enrolled.has(pass)) throw new TypeError('Native GPU LUT pass is not enrolled in this resource scope.');
@@ -176,7 +176,7 @@ export async function withPixelFrameWebGl2LutsCurrentV1<Result>(value: unknown, 
 }
 
 async function captureTable(reference: Readonly<VideoCubeLutReferenceV1>, source: Readonly<CubeLutSourcePortV1>,
-	copy: (reference: Readonly<VideoCubeLutReferenceV1>, bytes: Uint8Array<ArrayBuffer>) => Promise<void>, signal?: AbortSignal): Promise<void> {
+	copy: (reference: Readonly<VideoCubeLutReferenceV1>, bytes: Uint8Array<ArrayBuffer>) => Promise<void>, signal?: AbortSignal) {
 	let live = true, called = false, child: Promise<void> | undefined;
 	const failures: unknown[] = [], fail = (error: unknown) => { if (!failures.some(reason => Object.is(reason, error))) failures.push(error); };
 	try {

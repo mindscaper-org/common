@@ -216,7 +216,7 @@ function parityCase(
 	});
 }
 
-function parityDefinition(caseId: string): M4B2KeyframeParityCase {
+function parityDefinition(caseId: string) {
 	const definition = CASES.find(({ id }) => id === caseId);
 	if (!definition) throw new RangeError(`Unknown M4B2 keyframe parity case ${caseId}.`);
 	return definition;

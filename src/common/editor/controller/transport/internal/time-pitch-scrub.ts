@@ -39,7 +39,7 @@ export function createTimePitchScrub<Project>(dependencies: Dependencies<Project
 		return active === request && !request.abort.signal.aborted && !dependencies.blocked()
 			&& dependencies.getProject() === request.project;
 	}
-	function request(frame: number): number | Promise<number> {
+	function request(frame: number) {
 		if (dependencies.blocked()) return engine.getPositionFrames();
 		const next = dependencies.normalizeFrame(frame);
 		if (!scrub) return engine.seek(next);
@@ -57,7 +57,7 @@ export function createTimePitchScrub<Project>(dependencies: Dependencies<Project
 		owned.pending = prepare(owned);
 		return owned.pending;
 	}
-	async function prepare(owned: ScrubRequest<Project>): Promise<number> {
+	async function prepare(owned: ScrubRequest<Project>) {
 		try {
 			// Begin context activation in the initiating pointer event, before the cache await.
 			const activation = engine.getAudioContext?.();

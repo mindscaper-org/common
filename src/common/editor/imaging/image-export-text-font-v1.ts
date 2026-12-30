@@ -41,7 +41,7 @@ export async function withImageExportTextFontV1<Result>(consume: (family: string
 	return result as Result;
 }
 
-async function readPinnedFont(response: Response, signal?: AbortSignal): Promise<Uint8Array<ArrayBuffer>> {
+async function readPinnedFont(response: Response, signal?: AbortSignal) {
 	const check = () => { if (signal !== undefined) Reflect.apply(CHECK, signal, []); };
 	if (!response.ok || !response.body) throw new Error('The pinned export text font is unavailable.');
 	const reader = response.body.getReader(), bytes = new Uint8Array(IMAGE_EXPORT_TEXT_FONT_V1.byteLength);
@@ -104,7 +104,7 @@ export function wipeImageExportTextBytesV1(value: Uint8Array<ArrayBuffer> | Uint
 	const buffer = Reflect.apply(BUFFER, value, []) as ArrayBuffer;
 	if (Number(Reflect.apply(SIZE, buffer, []))) Reflect.apply(FILL, value, [0]);
 }
-function capture<Owner extends object, Key extends keyof Owner>(owner: Owner, key: Key): Owner[Key] {
+function capture<Owner extends object, Key extends keyof Owner>(owner: Owner, key: Key) {
 	let current: object | null = owner;
 	for (let depth = 0; current && depth < 32; depth++) {
 		const descriptor = Object.getOwnPropertyDescriptor(current, key);

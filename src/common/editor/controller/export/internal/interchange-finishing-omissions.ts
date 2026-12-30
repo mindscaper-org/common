@@ -33,7 +33,7 @@ export function createInterchangeFinishingOmissions(project: Data, tracks: reado
 	};
 }
 
-function applies(presentation: Data, clip: Data, trackId: unknown, layers: ReadonlyMap<unknown, Data>): boolean {
+function applies(presentation: Data, clip: Data, trackId: unknown, layers: ReadonlyMap<unknown, Data>) {
 	const owner = isRecord(presentation.owner) ? presentation.owner : {};
 	if (owner.kind === 'clip') return owner.id === clip.id;
 	if (owner.kind === 'source') return owner.id === clip.sourceId;

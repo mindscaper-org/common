@@ -157,7 +157,7 @@ function planSourceAuthoring(state: MotionEvaluatedLayer['state']): number {
 	return 0;
 }
 
-function decodeImage(kit: CanvasKit, bytes: Uint8Array, asset: Extract<MotionAsset, { kind: 'image' }>): MotionSurface {
+function decodeImage(kit: CanvasKit, bytes: Uint8Array, asset: Extract<MotionAsset, { kind: 'image' }>) {
 	const image = kit.MakeImageFromEncoded(bytes);
 	if (!image) throw new Error('Motion image format could not be decoded.');
 	try {

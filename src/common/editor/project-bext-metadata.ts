@@ -27,7 +27,7 @@ const BEXT_FIELDS = Object.freeze([
 	'codingHistory',
 ] as const satisfies readonly (keyof ProjectBextMetadata)[]);
 
-function objectValue(value: unknown, name: string): Record<string, unknown> {
+function objectValue(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}

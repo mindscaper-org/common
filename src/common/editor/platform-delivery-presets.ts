@@ -269,7 +269,7 @@ export function resolvePlatformDeliveryExecution(
 	return preset.execution;
 }
 
-function findLicensingRow(matrix: unknown, rowId: string): Record<string, unknown> | null {
+function findLicensingRow(matrix: unknown, rowId: string) {
 	if (!matrix || typeof matrix !== 'object') return null;
 	for (const value of Object.values(matrix as Record<string, unknown>)) {
 		if (!Array.isArray(value)) continue;

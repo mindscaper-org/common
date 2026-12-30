@@ -93,7 +93,7 @@ function requestEnvelope(value: unknown): Readonly<{ generation: number; request
 	return { generation: request.generation, requestId: request.requestId };
 }
 
-function normalizeRequest(value: unknown): ProductionStripMeterWorkerRequest {
+function normalizeRequest(value: unknown) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError('A meter worker request must be an object.');
 	}

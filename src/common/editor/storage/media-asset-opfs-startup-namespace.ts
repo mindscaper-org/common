@@ -136,7 +136,7 @@ async function isMediaDatabase(database: IDBDatabase) {
 		stores => matchesEditorMediaStoreLayout(database.version, stores));
 }
 
-async function isNonBinaryDatabase(database: IDBDatabase, profiles: readonly MediaAssetNonBinaryDatabaseProfile[]): Promise<boolean> {
+async function isNonBinaryDatabase(database: IDBDatabase, profiles: readonly MediaAssetNonBinaryDatabaseProfile[]) {
 	for (const profile of profiles) {
 		const names = Object.keys(profile.stores);
 		if (database.version !== profile.version || !sameStores(database, names)) continue;

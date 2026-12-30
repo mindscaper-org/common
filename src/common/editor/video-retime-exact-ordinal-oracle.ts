@@ -244,7 +244,7 @@ function wallClockPicture(
 }
 
 /** Exact lower-bound ownership using only the authenticated timing token's boundary oracle. */
-function exactPictureOrdinalAtTime(timing: BoundVideoSourceTimingView, time: Exact): number {
+function exactPictureOrdinalAtTime(timing: BoundVideoSourceTimingView, time: Exact) {
 	const info = boundVideoSourceTimingViewInfo(timing);
 	const first = videoSourceFrameTime(timing, integer(0));
 	const end = videoSourceFrameTime(timing, integer(info.frameCount));
@@ -506,11 +506,11 @@ function compare(left: Exact, right: Exact): -1 | 0 | 1 {
 	const difference = left.numerator * right.denominator - right.numerator * left.denominator;
 	return difference < 0n ? -1 : difference > 0n ? 1 : 0;
 }
-function floor(value: Exact): bigint {
+function floor(value: Exact) {
 	const quotient = value.numerator / value.denominator;
 	return value.numerator % value.denominator < 0n ? quotient - 1n : quotient;
 }
-function ceiling(value: Exact): bigint {
+function ceiling(value: Exact) {
 	const quotient = value.numerator / value.denominator;
 	return value.numerator % value.denominator > 0n ? quotient + 1n : quotient;
 }
@@ -528,9 +528,9 @@ function boundWorking(value: bigint) {
 	}
 }
 function abs(value: bigint) { return value < 0n ? -value : value; }
-function gcd(left: bigint, right: bigint): bigint { while (right !== 0n) [left, right] = [right, left % right]; return left || 1n; }
+function gcd(left: bigint, right: bigint) { while (right !== 0n) [left, right] = [right, left % right]; return left || 1n; }
 
-function rate(value: unknown, name: string): Readonly<{ num: number; den: number }> {
+function rate(value: unknown, name: string) {
 	const record = closedRecord(value, RATE_KEYS, name);
 	const num = positiveInteger(record.num, `${name}.num`);
 	const den = positiveInteger(record.den, `${name}.den`);
@@ -538,7 +538,7 @@ function rate(value: unknown, name: string): Readonly<{ num: number; den: number
 	return Object.freeze({ num, den });
 }
 
-function closedRecord(value: unknown, keys: readonly string[], name: string): Record<string, unknown> {
+function closedRecord(value: unknown, keys: readonly string[], name: string) {
 	const record = plainRecord(value, name);
 	const actual = Reflect.ownKeys(record);
 	if (actual.length !== keys.length || actual.some((key) => typeof key !== 'string' || !keys.includes(key))
@@ -546,7 +546,7 @@ function closedRecord(value: unknown, keys: readonly string[], name: string): Re
 	for (const key of keys) ownData(record, key, name);
 	return record;
 }
-function plainRecord(value: unknown, name: string): Record<string, unknown> {
+function plainRecord(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) throw new TypeError(`${name} must be a plain record.`);
 	return value as Record<string, unknown>;

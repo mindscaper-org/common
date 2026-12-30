@@ -229,7 +229,7 @@ async function prepareFollowingWindow(
 	prepared: PreparedAudioWarpPlayback,
 	requestedTime: number,
 	playbackRate: number,
-): Promise<ScheduledExactWarpWindow | null> {
+) {
 	if (!engine.context || !engine.project || engine.graph !== graph || graph.abortController.signal.aborted) return null;
 	const boundary = engine.playEndFrame;
 	const nextStart = prepared.endFrame < boundary
@@ -247,7 +247,7 @@ async function prepareFollowingWindow(
 function exactAudioBuffer(
 	context: BaseAudioContext,
 	prepared: PreparedAudioWarpPlayback,
-): AudioBuffer {
+) {
 	const buffer = context.createBuffer(prepared.channels.length, prepared.frameCount, prepared.sampleRate);
 	for (let channel = 0; channel < prepared.channels.length; channel += 1) {
 		if (typeof buffer.copyToChannel === 'function') {

@@ -146,7 +146,7 @@ export function reviewAssistanceVisualFramePackMembers(
 
 function validateReviewedPacks(
 	packs: readonly ReviewedAssistanceVisualFramePack[],
-): Readonly<{ frameCount: number }> {
+) {
 	let sourceWidth: number | null = null;
 	let sourceHeight: number | null = null;
 	let rasterWidth: number | null = null;

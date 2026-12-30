@@ -158,7 +158,7 @@ async function metadataCommitObserved(
 	next: RawPcmSpoolRecord,
 	normalizeRecord: (value: unknown) => RawPcmSpoolRecord,
 	loadRecord: (registryValue: unknown) => RawPcmSpoolRecord | null,
-): Promise<boolean> {
+) {
 	if (!sameObservedRecord(await values.get(registryKey), next, loadRecord)) return false;
 	const observed = await loadCaptureSpoolAppendIntent(values, identity(next), normalizeRecord);
 	return observed !== null && observed.operationId === intent.operationId
@@ -169,7 +169,7 @@ async function validatedIntent(
 	values: Pick<CaptureSpoolAppendIntentValues, 'get'>,
 	current: RawPcmSpoolRecord,
 	normalizeRecord: (value: unknown) => RawPcmSpoolRecord,
-): Promise<CaptureSpoolAppendIntent<RawPcmSpoolRecord> | null> {
+) {
 	const intent = await loadCaptureSpoolAppendIntent(values, identity(current), normalizeRecord);
 	if (!intent) return null;
 	assertSameOwnership(intent.previous, intent.next);

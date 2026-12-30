@@ -33,7 +33,7 @@ export function midiImportDestinationAt(events: readonly MidiFileEvent[]) {
 		if (next !== destination) selectors.push({ frame: event.frame, destination: next });
 		destination = next;
 	}
-	return (frame: number): MidiImportDestination => {
+	return (frame: number) => {
 		let low = 0, high = selectors.length;
 		while (low < high) {
 			const middle = (low + high) >>> 1;

@@ -51,7 +51,7 @@ export function createBrowserFfmpegRuntimeManager(
 	let initialized = false;
 	let runtimeStore: VerifiedRuntimeStore | null = null;
 
-	function store(): VerifiedRuntimeStore | null {
+	function store() {
 		if (initialized) return runtimeStore;
 		initialized = true;
 		try {

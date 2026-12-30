@@ -139,7 +139,7 @@ function exactRequest(value: AssistanceWorkflowOwnedAudioCutTokenizerRequestV1):
 function exactInstallation(
 	installedValue: readonly InstalledLocalModel[],
 	binding: AssistanceWorkflowModelBindingV1,
-): InstalledLocalModel | null {
+) {
 	if (!Array.isArray(installedValue)) return null;
 	const matches = installedValue.filter((candidate) => isRecord(candidate)
 		&& candidate.modelId === MODEL_ID && candidate.version === MODEL_VERSION);
@@ -242,7 +242,7 @@ function isAbortSignal(value: unknown): value is AbortSignal {
 		&& typeof value.throwIfAborted === 'function';
 }
 
-function unavailableOrThrow(error: unknown, signal: AbortSignal): null {
+function unavailableOrThrow(error: unknown, signal: AbortSignal) {
 	signal.throwIfAborted();
 	if (!(error instanceof Error)) throw error;
 	return null;

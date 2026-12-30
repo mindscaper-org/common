@@ -72,7 +72,7 @@ export function createTimecodeSyncSession(d: Dependencies) {
 		publish({ error: thrownValueMessage(error), locked: false });
 		void configure(DEFAULT_TIMECODE_SYNC_SETTINGS, true).catch(() => {});
 	}
-	async function close(stopChase = false): Promise<void> {
+	async function close(stopChase = false) {
 		admission?.abort(); admission = null;
 		cancelTimer?.(); cancelTimer = null;
 		const session = devices; devices = null;
@@ -96,7 +96,7 @@ export function createTimecodeSyncSession(d: Dependencies) {
 		const position = d.read();
 		return position.projectId === ownedProjectId && !position.blocked && !position.receiveBlocked;
 	}
-	async function configure(requestedSettings: TimecodeSyncSettings, retainError = false): Promise<void> {
+	async function configure(requestedSettings: TimecodeSyncSettings, retainError = false) {
 		if (disposed) return;
 		const settings = { ...requestedSettings };
 		if (settings.receive !== 'ltc' && !validLtcChannel(settings.inputChannel)) settings.inputChannel = snapshot.settings.inputChannel;
@@ -147,7 +147,7 @@ export function createTimecodeSyncSession(d: Dependencies) {
 			throw error;
 		} finally { await releasePreparation?.(); }
 	}
-	function pump(): void {
+	function pump() {
 		if (pumping) return;
 		pumping = true;
 		const ownGeneration = generation, ownProjectId = projectId;
@@ -187,7 +187,7 @@ export function createTimecodeSyncSession(d: Dependencies) {
 			}
 		})().catch(error => { if (ownGeneration === generation) fail(error); }).finally(() => { pumping = false; if (pending) pump(); });
 	}
-	function tick(): void {
+	function tick() {
 		if (!devices || !snapshot.active) return;
 		try {
 			const position = d.read(), time = now();

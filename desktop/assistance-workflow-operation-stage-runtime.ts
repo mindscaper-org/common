@@ -33,7 +33,7 @@ export function createAssistanceWorkflowOperationStageRuntime(
 		|| typeof options.custody.recordAuthenticatedOutputForClaim !== 'function') {
 		throw new TypeError('Workflow primitive stages require exact operation and custody ports.');
 	}
-	return async (stageValue): Promise<AssistanceWorkflowStageResultV1> => {
+	return async (stageValue) => {
 		const stage = assertStage(stageValue);
 		const operation = stage.stage.operation;
 		if (!operation) throw new TypeError('A deterministic workflow stage cannot enter operation-v1.');
@@ -135,7 +135,7 @@ function selectionFence(
 
 function operationSourceRange(
 	stage: AssistanceWorkflowStageExecutionV1,
-): AssistanceWorkflowSourceRangeV1 | null {
+) {
 	const inputSlots = new Set(stage.inputs.map(({ slotId }) => slotId));
 	const hasAudio = inputSlots.has('audio');
 	const hasVideo = inputSlots.has('video') || inputSlots.has('frame-pack');
@@ -149,7 +149,7 @@ function operationSourceRange(
 	return matches.length === 1 ? matches[0]! : null;
 }
 
-function assertStage(value: AssistanceWorkflowStageExecutionV1): AssistanceWorkflowStageExecutionV1 {
+function assertStage(value: AssistanceWorkflowStageExecutionV1) {
 	if (!value || typeof value !== 'object' || !(value.signal instanceof AbortSignal)
 		|| typeof value.progress !== 'function') {
 		throw new TypeError('The workflow primitive stage execution is invalid.');

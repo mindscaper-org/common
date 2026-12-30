@@ -65,7 +65,7 @@ export function updateNativePluginEffect(
 	})
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
+function record(value: unknown, label: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${label} must be a record.`)
 	return value as Record<string, unknown>
 }

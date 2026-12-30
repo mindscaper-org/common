@@ -259,7 +259,7 @@ async function metadataCommitObserved(
 	key: string,
 	next: EncodedCaptureSpoolRecord,
 	normalizeRecord: (value: unknown) => EncodedCaptureSpoolRecord,
-): Promise<boolean> {
+) {
 	if (!sameObservedRecord(await values.get(key), next, normalizeRecord)) return false;
 	const observed = await loadCaptureSpoolAppendIntent(values, identity(next), normalizeRecord);
 	return observed !== null && sameRecord(observed.previous, intent.previous)
@@ -270,7 +270,7 @@ async function validatedIntent(
 	values: Pick<CaptureSpoolAppendIntentValues, 'get'>,
 	current: EncodedCaptureSpoolRecord,
 	normalizeRecord: (value: unknown) => EncodedCaptureSpoolRecord,
-): Promise<CaptureSpoolAppendIntent<EncodedCaptureSpoolRecord> | null> {
+) {
 	const intent = await loadCaptureSpoolAppendIntent(values, identity(current), normalizeRecord);
 	if (!intent) return null;
 	assertSameOwnership(intent.previous, intent.next);

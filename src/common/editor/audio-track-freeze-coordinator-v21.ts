@@ -479,7 +479,7 @@ function stringArray(value: unknown, name: string, minimum: number): readonly st
 	return value.map((candidate, index) => stableId(candidate, `${name}[${index}]`));
 }
 
-function dataRecord(value: unknown, name: string): DataRecord {
+function dataRecord(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
@@ -498,7 +498,7 @@ function digest(value: unknown, name: string) {
 	return value;
 }
 
-function optionalSignal(value: AbortSignal | undefined): AbortSignal | undefined {
+function optionalSignal(value: AbortSignal | undefined) {
 	if (value !== undefined && !(value instanceof AbortSignal)) {
 		throw new TypeError('Audio freeze operation signal must be an AbortSignal.');
 	}

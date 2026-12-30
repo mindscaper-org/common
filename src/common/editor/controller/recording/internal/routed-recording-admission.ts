@@ -29,7 +29,7 @@ export function createPunchInputAdmission(project: RecordingProject, targets: re
 	});
 }
 
-function displayNames(project: RecordingProject, tracks: readonly RecordingTrack[]): string | null {
+function displayNames(project: RecordingProject, tracks: readonly RecordingTrack[]) {
 	const nameOf = (track: RecordingTrack) => typeof track.name === 'string' ? track.name.trim() : '';
 	const counts = new Map<string, number>();
 	for (const track of project.tracks) {

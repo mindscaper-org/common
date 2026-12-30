@@ -21,7 +21,7 @@ export function createVideoPreviewHardEpochOwner(port: ExactRetirementPort, requ
 		failure = { value: failures.length === 1 ? failures[0] : new AggregateError([...failures], 'Exact preview retirement failed.') };
 	}
 	function check() { if (failure) throw failure.value; }
-	function start(method: ExactRetirementPort['supersede'], terminal: boolean): Promise<void> {
+	function start(method: ExactRetirementPort['supersede'], terminal: boolean) {
 		const ticket = {}, predecessor = drain; epoch = ticket; blocked = true;
 		let resolve!: () => void, reject!: (error: unknown) => void;
 		const result = new Promise<void>((yes, no) => { resolve = yes; reject = no; });

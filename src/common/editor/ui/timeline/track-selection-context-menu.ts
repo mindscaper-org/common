@@ -85,7 +85,7 @@ function trackChannelMenuFacts(project: TrackSelectionContextProject | null, aud
 	// The menu owns one media lookup, discarded as soon as its items are built.
 	let clips: ReadonlyMap<string, TrackSelectionContextProject['clips'][number]> | undefined;
 	let sources: ReadonlyMap<string, NonNullable<TrackSelectionContextProject['sources']>[number]> | undefined;
-	const channelCountFor = (candidate: TrackSelectionContextTrack | null): number => {
+	const channelCountFor = (candidate: TrackSelectionContextTrack | null) => {
 		let maximum = 0;
 		if (candidate?.type !== 'audio') return maximum;
 		if (!candidate.clipIds?.length) return maximum;

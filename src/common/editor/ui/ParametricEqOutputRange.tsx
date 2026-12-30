@@ -28,7 +28,7 @@ export function ParametricEqOutputRange({ disabled, value, minimum, maximum, onB
 	callbacks.current = { onFinish, onCancel };
 	const retireMouse = () => { mouseCustody.current?.(); mouseCustody.current = null; };
 	useEffect(() => () => { mouseCustody.current?.(); mouseCustody.current = null; owner.current = null; }, []);
-	const finishMouse = (cancel: boolean): void => {
+	const finishMouse = (cancel: boolean) => {
 		const pointer = owner.current;
 		owner.current = null;
 		canceled.current = cancel; keyboard.current = false;
@@ -36,7 +36,7 @@ export function ParametricEqOutputRange({ disabled, value, minimum, maximum, onB
 		if (pointer !== null && input.current?.hasPointerCapture?.(pointer)) input.current.releasePointerCapture(pointer);
 		if (cancel) callbacks.current.onCancel(); else callbacks.current.onFinish();
 	};
-	const finish = (event: PointerEvent<HTMLInputElement>, cancel: boolean): void => {
+	const finish = (event: PointerEvent<HTMLInputElement>, cancel: boolean) => {
 		if (owner.current !== event.pointerId) return;
 		owner.current = null;
 		canceled.current = cancel; keyboard.current = false;

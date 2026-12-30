@@ -154,7 +154,7 @@ function readableBarStride(barPixels: number, minimumPixels: number) {
 	return barPixels >= minimumPixels ? 1 : 2 ** Math.ceil(Math.log2(minimumPixels / barPixels));
 }
 
-function slowestTempoBpm(map: HoldTempoMap, startBeat: Rational, endBeat: Rational): Rational {
+function slowestTempoBpm(map: HoldTempoMap, startBeat: Rational, endBeat: Rational) {
 	const root = map.events[0]?.bpm;
 	if (!root) throw new TypeError('A tempo map is required.');
 	let slowest = root;

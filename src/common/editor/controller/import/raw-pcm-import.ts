@@ -131,7 +131,7 @@ class RawPcmWaveBlob extends Blob {
 			controller.enqueue(await this.#read(this.#offset + offset, length)); offset += length;
 		} });
 	}
-	async #read(offset: number, length: number): Promise<Uint8Array<ArrayBuffer>> {
+	async #read(offset: number, length: number) {
 		const bytes = new Uint8Array(length);
 		const headerEnd = Math.min(offset + length, this.#header.byteLength);
 		if (offset < headerEnd) bytes.set(this.#header.subarray(offset, headerEnd));

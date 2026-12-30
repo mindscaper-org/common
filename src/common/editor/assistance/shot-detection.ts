@@ -60,7 +60,7 @@ function throwIfAborted(signal?: AbortSignal) {
 	throw new DOMException('Shot detection was cancelled.', 'AbortError');
 }
 
-function assertResult(result: ShotDetectorResult): ShotDetectorResult {
+function assertResult(result: ShotDetectorResult) {
 	if (!Number.isInteger(result?.durationFrames) || result.durationFrames <= 0) {
 		throw new RangeError('A shot detector must report a positive integer source duration in frames');
 	}

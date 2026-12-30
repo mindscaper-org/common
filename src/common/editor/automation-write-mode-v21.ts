@@ -139,7 +139,7 @@ function mergeCaptureIntoLane(
 	lane: AutomationLaneV21,
 	entries: readonly CapturedEntry[],
 	options: AutomationWriteCommitOptionsV21,
-): AutomationLaneV21 {
+) {
 	const first = entries[0];
 	const last = entries.at(-1);
 	if (!first || !last) throw new RangeError('A changed automation commit requires captured points.');

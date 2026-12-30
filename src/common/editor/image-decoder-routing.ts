@@ -207,7 +207,7 @@ function routeKey(
 	return `${decoder}\u0000${format}\u0000${colour}\u0000${topology}`;
 }
 
-function closedVerifiedRoute(value: unknown): Record<string, unknown> {
+function closedVerifiedRoute(value: unknown) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError('A verified image decoder route must be a plain object.');
 	}
@@ -227,7 +227,7 @@ function closedVerifiedRoute(value: unknown): Record<string, unknown> {
 	return value as Record<string, unknown>;
 }
 
-function closedRequest(value: unknown): Record<string, unknown> {
+function closedRequest(value: unknown) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError('An image decoder routing request must be a plain object.');
 	}

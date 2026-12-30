@@ -19,7 +19,7 @@ export function createGraphicEqGesture(range: Readonly<{ minimum: number; maximu
 	let lastPainting: number | null = null;
 	let painting = false;
 	let previous: GraphicEqPointer;
-	const under = (at: GraphicEqPointer): number | null => {
+	const under = (at: GraphicEqPointer) => {
 		const index = bands.findIndex((band) => at.x >= band.left && at.x <= band.right
 			&& at.y >= band.top && at.y <= band.bottom);
 		return index < 0 ? null : index;
@@ -31,7 +31,7 @@ export function createGraphicEqGesture(range: Readonly<{ minimum: number; maximu
 		const gain = Math.max(range.minimum, Math.min(range.maximum, Math.round(raw / range.step) * range.step));
 		gains = gains.map((value, entry) => entry === index ? gain : value);
 	};
-	const move = (at: GraphicEqPointer): readonly number[] | null => {
+	const move = (at: GraphicEqPointer) => {
 		if (!snapshot) return null;
 		const index = under(at);
 		if (!painting && index !== null && index !== pressed) painting = true;

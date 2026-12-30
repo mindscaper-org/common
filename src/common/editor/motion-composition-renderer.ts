@@ -63,7 +63,7 @@ export async function renderMotionCompositionFrame(frame: MotionCompositionFrame
 		const lighting = planMotionLighting(current, depth);
 		consumed.push(current.requiredOperationIds[0]);
 		const mark = (layer: MotionEvaluatedLayer) => { if (!processed.has(layer.state.id)) { processed.add(layer.state.id); consumed.push(...layer.operations.map((operation) => operation.id)); } };
-		const sourceFor = async (layer: MotionEvaluatedLayer): Promise<MotionSurface> => {
+		const sourceFor = async (layer: MotionEvaluatedLayer) => {
 			const cached = matteCache.get(layer.state.id); if (cached) return cached;
 			const plane = depthPlans.get(layer.state.id);
 			let source = plane ? await compositeMotionDepthPlanes(createMotionSurface(current.width, current.height), depth.camera,

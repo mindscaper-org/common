@@ -24,7 +24,7 @@ function errorCode(error: unknown) {
 		: undefined;
 }
 
-async function existingPublishedPath(store: FileLocalModelStore, sha256: string): Promise<boolean> {
+async function existingPublishedPath(store: FileLocalModelStore, sha256: string) {
 	try {
 		await lstat(store.blobPath(sha256));
 		return true;
@@ -34,7 +34,7 @@ async function existingPublishedPath(store: FileLocalModelStore, sha256: string)
 	}
 }
 
-async function resumableBytes(store: FileLocalModelStore, artifact: LocalModelArtifact): Promise<number> {
+async function resumableBytes(store: FileLocalModelStore, artifact: LocalModelArtifact) {
 	const path = await store.partialPath(artifact.sha256);
 	try {
 		const metadata = await lstat(path);

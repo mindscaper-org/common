@@ -178,7 +178,7 @@ function primaryLaneRanges(clips: readonly (ProjectClip | undefined)[]): readonl
 	return (primary ?? []).map(id => byId.get(id)!);
 }
 
-function overlapsPrimaryLane(binding: Binding, lane: readonly FrameRange[]): boolean {
+function overlapsPrimaryLane(binding: Binding, lane: readonly FrameRange[]) {
 	const { projectSampleRate, sampleRate, frameCount, stretchRatio, offsetSeconds, trimLeftSeconds, trimRightSeconds } = binding;
 	if (projectSampleRate === undefined) return true;
 	const start = offsetSeconds + trimLeftSeconds;

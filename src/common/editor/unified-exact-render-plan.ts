@@ -147,7 +147,7 @@ export function createUnifiedExactRenderPlanWithTimingSidecars(
 function createPlan(
 	value: unknown,
 	timingSidecars?: UnifiedExactRenderTimingSidecars,
-): UnifiedExactRenderPlan {
+) {
 	const normalized = normalizePlan(value, timingSidecars);
 	const canonical = canonicalizeNativeMediaPlan(normalized);
 	const detached = normalizePlan(JSON.parse(canonical) as unknown, timingSidecars);

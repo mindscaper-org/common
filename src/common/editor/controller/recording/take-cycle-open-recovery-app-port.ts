@@ -33,7 +33,7 @@ export function createTakeCycleOpenRecoveryAppPort(): Readonly<{
 	bind(coordinator: Readonly<TakeCycleOpenRecoveryCoordinator>): void;
 }> {
 	let coordinator: Readonly<TakeCycleOpenRecoveryCoordinator> | null = null;
-	const requireCoordinator = (): Readonly<TakeCycleOpenRecoveryCoordinator> => {
+	const requireCoordinator = () => {
 		if (!coordinator) throw new Error('Take cycle open recovery is not composed.');
 		return coordinator;
 	};

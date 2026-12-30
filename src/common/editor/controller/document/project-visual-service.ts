@@ -320,7 +320,7 @@ export function createProjectVisualService(
 		sourceId: string,
 		expectedMediaUrl?: string | null,
 		options?: VideoVisualRetirementOptions,
-	): Promise<boolean> {
+	) {
 		const current = videoVisuals.get(sourceId);
 		if (expectedMediaUrl !== undefined && current?.visual.mediaUrl !== expectedMediaUrl
 			&& current?.picturePlaybackUrl !== expectedMediaUrl) return false;
@@ -334,7 +334,7 @@ export function createProjectVisualService(
 		return cleanup;
 	}
 
-	async function revokeVideoVisuals(): Promise<void> {
+	async function revokeVideoVisuals() {
 		retainedLookup = null;
 		previewDemand.clear();
 		const operations = [...activeVideoReads.values()];
@@ -344,13 +344,13 @@ export function createProjectVisualService(
 		await joinCleanups([...pendingRetirements, ...records.map(cleanupRecord), ...operations.flatMap(retireCandidate)]);
 	}
 	function projectBinClips(
-		project: ProjectVisualProject | null = dependencies.getProject(),
+		project = dependencies.getProject(),
 	) {
 		return readProjectBinClips(project);
 	}
 
 	function allProjectClips(
-		project: ProjectVisualProject | null = dependencies.getProject(),
+		project = dependencies.getProject(),
 	) {
 		return Object.freeze([...(project?.clips || []), ...projectBinClips(project)]);
 	}
@@ -440,7 +440,7 @@ export function createProjectVisualService(
 		return disposePromise;
 	}
 
-	async function dropVisual(sourceId: string, preserveDerivatives = false): Promise<boolean> {
+	async function dropVisual(sourceId: string, preserveDerivatives = false) {
 		const record = videoVisuals.get(sourceId);
 		if (!record) return false;
 		const retained = preserveDerivatives ? retainVideoVisualDerivatives(record) : null;
@@ -465,14 +465,14 @@ export function createProjectVisualService(
 		void cleanup.catch(() => undefined);
 	}
 
-	function takeCandidateCleanups(operation: VideoActivationRead): Promise<void>[] {
+	function takeCandidateCleanups(operation: VideoActivationRead) {
 		startCandidateCleanup(operation);
 		const cleanups = operation.cleanups ?? [];
 		delete operation.cleanups;
 		return cleanups;
 	}
 
-	function retireCandidate(operation: VideoActivationRead): Promise<void>[] {
+	function retireCandidate(operation: VideoActivationRead) {
 		operation.retirement.abort();
 		return takeCandidateCleanups(operation);
 	}

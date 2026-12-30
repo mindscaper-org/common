@@ -89,7 +89,7 @@ async function readPage(pages: OggMetadataPages, blob: Blob, offset: number, sig
 	return { bytes, end, serial: view.getUint32(14, true), sequence: view.getUint32(18, true), laces, body: bytes.subarray(27 + laces.length) };
 }
 
-function makePage(pages: OggMetadataPages, serial: number, sequence: number, flags: number, granule: bigint, laces: Uint8Array, body: Uint8Array): Uint8Array<ArrayBuffer> {
+function makePage(pages: OggMetadataPages, serial: number, sequence: number, flags: number, granule: bigint, laces: Uint8Array, body: Uint8Array) {
 	const bytes = metadataBytes(new Uint8Array(27), laces, body);
 	bytes.set(new TextEncoder().encode('OggS'));
 	bytes[5] = flags;

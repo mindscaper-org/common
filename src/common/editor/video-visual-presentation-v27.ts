@@ -152,7 +152,7 @@ function assertUnique(values: readonly string[], name: string) {
 	}
 }
 
-function exact<const Value extends string | number>(value: unknown, expected: Value, name: string): Value {
+function exact<const Value extends string | number>(value: unknown, expected: Value, name: string) {
 	if (value !== expected) throw new RangeError(`${name} is unsupported.`);
 	return expected;
 }

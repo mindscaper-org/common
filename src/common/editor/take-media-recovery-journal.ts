@@ -386,7 +386,7 @@ function closedRecord(value: unknown, name: string, requiredKeys: readonly strin
 	return Object.freeze(result);
 }
 
-function denseArray(value: unknown, name: string, maximumLength: number): readonly unknown[] {
+function denseArray(value: unknown, name: string, maximumLength: number) {
 	if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype) {
 		throw new TypeError(`${name} must be a standard dense data array.`);
 	}

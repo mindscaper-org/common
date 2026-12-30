@@ -34,7 +34,7 @@ export function createMidiTempoTimeline(tempos: readonly MidiFileTempo[], sample
 	};
 }
 
-function findSegment(segments: readonly TempoSegment[], value: number, key: 'frame' | 'beat'): TempoSegment {
+function findSegment(segments: readonly TempoSegment[], value: number, key: 'frame' | 'beat') {
 	let low = 0;
 	let high = segments.length;
 	while (low + 1 < high) {

@@ -190,7 +190,7 @@ function metricSnapshot(stream: MutableCaptureStreamMetrics): Readonly<CaptureSt
 	});
 }
 
-function normalizeObservation(value: unknown, name: string): CaptureMetricObservation {
+function normalizeObservation(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be a data record.`);
 	}
@@ -216,7 +216,7 @@ function unavailable(): CaptureMetricObservation {
 
 function measuredConfidence(
 	value: 'exact' | 'estimated' | 'unavailable',
-): 'exact' | 'estimated' {
+) {
 	if (value === 'unavailable') throw new Error('Unavailable capture evidence has no measured confidence.');
 	return value;
 }

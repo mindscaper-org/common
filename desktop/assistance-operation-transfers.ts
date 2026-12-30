@@ -241,14 +241,14 @@ export class AssistanceOperationTransfers {
 		await Promise.all([...jobs].map((jobId) => this.cancelJob(jobId)));
 	}
 
-	#failInput(streamId: string, error: Error): void {
+	#failInput(streamId: string, error: Error) {
 		const pending = this.#inputs.get(streamId);
 		if (!pending) return;
 		clearTimeout(pending.timeout); pending.reject(error);
 		if (!pending.attached) this.#inputs.delete(streamId);
 	}
 
-	#assertCapacity(): void {
+	#assertCapacity() {
 		if (this.#inputs.size + this.#outputs.size >= MAXIMUM_PENDING_TRANSFERS) {
 			throw new Error('The assistance transfer negotiation bound is exhausted.');
 		}
@@ -323,7 +323,7 @@ function inputPortRequest(value: unknown): Readonly<{
 		reservation: validateHelperDataPlaneInputReservation(record.reservation) });
 }
 
-function outputRequest(value: unknown): Readonly<{ jobId: string; claim: AssistanceOutputClaim }> {
+function outputRequest(value: unknown) {
 	const record = exactRecord(value, ['jobId', 'claim'], 'output read request');
 	const jobId = opaqueId(record.jobId, 'job'); const claim = validateAssistanceOutputClaim(record.claim);
 	if (claim.jobId !== jobId) throw new Error('The assistance output claim belongs to another job.');
@@ -338,7 +338,7 @@ function outputPortRequest(value: unknown): Readonly<{
 		binding: validateHelperDataPlaneBinding(record.binding) });
 }
 
-function transferIdRequest(value: unknown): Readonly<{ jobId: string; streamId: string }> {
+function transferIdRequest(value: unknown) {
 	const record = exactRecord(value, ['jobId', 'streamId'], 'transfer identity');
 	return Object.freeze({ jobId: opaqueId(record.jobId, 'job'), streamId: opaqueId(record.streamId, 'stream') });
 }
@@ -360,7 +360,7 @@ function sameInputReservation(left: HelperDataPlaneInputReservation, right: Help
 function sameBinding(left: HelperDataPlaneBinding, right: HelperDataPlaneBinding) {
 	return sameJsonRepresentation(left, right);
 }
-function exactRecord(value: unknown, keys: readonly string[], label: string): Record<string, unknown> {
+function exactRecord(value: unknown, keys: readonly string[], label: string) {
 	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`The assistance ${label} must be a plain record.`);
 	}

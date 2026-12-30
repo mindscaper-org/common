@@ -238,7 +238,7 @@ function uniqueById(
 function freezeRecords(
 	values: readonly Readonly<Record<string, unknown>>[],
 	name: string,
-): readonly Readonly<Record<string, unknown>>[] {
+) {
 	let snapshot: unknown;
 	try {
 		snapshot = structuredClone(values);
@@ -248,7 +248,7 @@ function freezeRecords(
 	return deepFreeze(snapshot) as readonly Readonly<Record<string, unknown>>[];
 }
 
-function deepFreeze<Value>(value: Value): Value {
+function deepFreeze<Value>(value: Value) {
 	if (!value || typeof value !== 'object') return value;
 	const stack: object[] = [value];
 	const seen = new WeakSet<object>();
@@ -271,7 +271,7 @@ function records(value: unknown, name: string, maximum: number): readonly Readon
 	return denseArray(value, name, maximum).map((entry, index) => record(entry, `${name}[${index}]`));
 }
 
-function denseArray(value: unknown, name: string, maximum: number): readonly unknown[] {
+function denseArray(value: unknown, name: string, maximum: number) {
 	if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype || value.length > maximum) {
 		throw new RangeError(`${name} must be a bounded ordinary array.`);
 	}
@@ -287,7 +287,7 @@ function denseArray(value: unknown, name: string, maximum: number): readonly unk
 	return Object.freeze(result);
 }
 
-function closedRecord(value: unknown, name: string, fields: readonly string[]): Readonly<Record<string, unknown>> {
+function closedRecord(value: unknown, name: string, fields: readonly string[]) {
 	const result = record(value, name);
 	const allowed = new Set(fields);
 	for (const key of Reflect.ownKeys(result)) {
@@ -300,7 +300,7 @@ function closedRecord(value: unknown, name: string, fields: readonly string[]): 
 	return result;
 }
 
-function record(value: unknown, name: string): Readonly<Record<string, unknown>> {
+function record(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be a plain record.`);
 	const prototype = Object.getPrototypeOf(value);
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${name} must be a plain record.`);

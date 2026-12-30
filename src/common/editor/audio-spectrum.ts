@@ -22,14 +22,14 @@ interface SpectrumWorkspace {
 }
 // One private workspace per accepted geometry, less than 3 MiB in total.
 const workspaces = new Map<number, SpectrumWorkspace>();
-function acquireWorkspace(size: number): SpectrumWorkspace {
+function acquireWorkspace(size: number) {
 	const existing = workspaces.get(size);
 	if (existing && !existing.busy) { existing.busy = true; existing.powers.fill(0); return existing; }
 	const workspace = { real: new Float64Array(size), imaginary: new Float64Array(size), powers: new Float64Array(size / 2 + 1), busy: true };
 	if (!existing) workspaces.set(size, workspace);
 	return workspace;
 }
-function hannWindow(size: number): HannWindow {
+function hannWindow(size: number) {
 	const existing = hannWindows.get(size);
 	if (existing) return existing;
 	let sum = 0;

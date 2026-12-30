@@ -41,7 +41,7 @@ export async function executeDirectStemRenderArchive(options: Readonly<{
 		if (renderInputs() !== capturedInputs) throw new Error('The admitted stem rendering inputs changed during export.');
 	};
 	const findings: DeliveryConformanceFinding[] = [];
-	const outputFor = (output: DirectStemArchiveOutput, index: number): StemOutput => {
+	const outputFor = (output: DirectStemArchiveOutput, index: number) => {
 		const rendered = plan.outputs[index];
 		if (!rendered || rendered.trackId !== output.trackId || rendered.fileName !== output.fileName) throw new Error('The direct stem archive output changed before rendering.');
 		return rendered;

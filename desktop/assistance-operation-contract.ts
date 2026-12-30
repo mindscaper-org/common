@@ -224,7 +224,7 @@ function validateOperationSettings(
 	return Object.freeze({ settingsVersion: 1, language: record.language });
 }
 
-function sourceFreeFence(value: unknown): null {
+function sourceFreeFence(value: unknown) {
 	if (value !== null) throw new TypeError('Text-to-speech requires a null source-free selection fence.');
 	return null;
 }
@@ -293,7 +293,7 @@ function assertOperationRoles(
 	operation: AssistanceOperation,
 	inputs: readonly AssistanceStagedInputClaim[],
 	outputs: readonly AssistanceOutputReservation[],
-): void {
+) {
 	const operationSpec = resolveLocalAssistanceOperationMediaContract(operation, 'operation-request');
 	if (operation === 'video-keying' && inputs.reduce((sum, input) => sum + input.byteLength, 0) > 8 * 1024 ** 3) {
 		throw new RangeError('Video keying input claims exceed their aggregate 8 GiB frame-pack bound.');
@@ -328,7 +328,7 @@ function operationRecord(
 	value: unknown,
 	keys: readonly string[],
 	label: string,
-): Record<string, unknown> {
+) {
 	assertHelperWireEnvelope(value);
 	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`${label} must be a plain record.`);
@@ -395,7 +395,7 @@ function exactRecord(
 	value: unknown,
 	keys: readonly string[],
 	label: string,
-): Record<string, unknown> {
+) {
 	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`${label} must be a plain record.`);
 	}
@@ -470,7 +470,7 @@ function enumValue<const Values extends readonly string[]>(
 	value: unknown,
 	values: Values,
 	message: string,
-): Values[number] {
+) {
 	if (typeof value !== 'string' || !(values as readonly string[]).includes(value)) {
 		throw new TypeError(message);
 	}

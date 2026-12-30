@@ -112,7 +112,7 @@ async function storedBytes(value: unknown): Promise<Uint8Array> {
 }
 
 
-function dataRecord(value: unknown): Readonly<Record<string, unknown>> | null {
+function dataRecord(value: unknown) {
 	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) return null;
 	const prototype = Object.getPrototypeOf(value);
 	return prototype === Object.prototype || prototype === null

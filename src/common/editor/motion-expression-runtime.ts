@@ -38,7 +38,7 @@ export function createMotionExpressionRuntime(compositions: readonly MotionCompo
 	const bases = new WeakMap<MotionProperty, (position: Rational) => MotionPropertyValue>();
 	const programs = new WeakMap<MotionProperty, CompiledProgram>();
 	let registryBytes = 0, registryEntries = 0, sourceBytes = 0, programNodes = 0, programCount = 0;
-	function registry(id: string): ReadonlyMap<string, Binding> {
+	function registry(id: string) {
 		const existing = registries.get(id); if (existing) return existing;
 		const composition = compositionMap.get(id); if (!composition) throw new ReferenceError(`Expression composition ${id} is missing.`);
 		const entries = new Map<string, Binding>(); let bytes = 0, count = 0;
@@ -53,7 +53,7 @@ export function createMotionExpressionRuntime(compositions: readonly MotionCompo
 		}
 		registryBytes += bytes; registryEntries += count; registries.set(id, entries); return entries;
 	}
-	function programFor(binding: Binding): MotionExpressionProgram {
+	function programFor(binding: Binding) {
 		const property = binding.property; let compiled = programs.get(property);
 		if (!compiled) {
 			const source = property.expression!.source;
@@ -67,7 +67,7 @@ export function createMotionExpressionRuntime(compositions: readonly MotionCompo
 		}
 		if (compiled.error) throw compiled.error; return compiled.program!;
 	}
-	function baseFor(property: MotionProperty): (position: Rational) => MotionPropertyValue {
+	function baseFor(property: MotionProperty) {
 		let base = bases.get(property); if (!base) { base = compileMotionProperty({ ...property, expression: null }); bases.set(property, base); } return base;
 	}
 	return Object.freeze({ createSession(options: MotionExpressionQueryOptions = {}): MotionExpressionSession {
@@ -133,7 +133,7 @@ export function createMotionExpressionRuntime(compositions: readonly MotionCompo
 	} });
 }
 function numeric(value: Rational) { return value.num / value.den; }
-function expressionTime(value: number, span: MotionExpressionSpan): Rational {
+function expressionTime(value: number, span: MotionExpressionSpan) {
 	const magnitude = approximateBoundedFraction(Math.abs(expressionNumber(value, span)));
 	if (!magnitude) throw new MotionExpressionError('type', 'Expression sample time exceeds its exact coordinate domain.', span);
 	const rational = publicFraction(magnitude); return value < 0 ? { num: -rational.num, den: rational.den } : rational;

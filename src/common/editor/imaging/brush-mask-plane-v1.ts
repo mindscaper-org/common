@@ -146,7 +146,7 @@ function dimension(value: unknown) {
 	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1) || value > BRUSH_MASK_RESOURCE_LIMITS_V1.maximumSide) throw new RangeError('Brush dimensions require integers from 1 through 1024.');
 	return value;
 }
-function captureSignal(input: Readonly<Record<string, unknown>>): AbortSignal | undefined {
+function captureSignal(input: Readonly<Record<string, unknown>>) {
 	const value = Object.hasOwn(input, 'signal') ? field(input, 'signal', 'brush replay') : undefined;
 	if (value === undefined) return undefined;
 	if (typeof value !== 'object' || value === null) throw new TypeError('Brush replay requires a native cancellation signal.');

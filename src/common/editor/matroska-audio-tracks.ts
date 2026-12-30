@@ -129,7 +129,7 @@ function matroskaTrackParser(bytes: Uint8Array) {
 		const end = size === null ? limit : Math.min(limit, start + size);
 		return { id, start, end, complete: size !== null && start + size <= limit };
 	}
-	function unsigned(field: Element): number | null {
+	function unsigned(field: Element) {
 		if (field.end - field.start > 8) return null;
 		let value = 0;
 		for (let offset = field.start; offset < field.end; offset++) value = value * 256 + bytes[offset]!;

@@ -54,7 +54,7 @@ export function createEmbeddedMp3ChapterTag(
 	return concatenate([Uint8Array.of(73, 68, 51, 4, 0, 0), synchsafe(body.length), body]);
 }
 
-function tableOfContents(chapterIds: readonly string[]): Uint8Array<ArrayBuffer>[] {
+function tableOfContents(chapterIds: readonly string[]) {
 	let children = chapterIds;
 	const groups: Uint8Array<ArrayBuffer>[] = [];
 	let groupIndex = 0;
@@ -85,14 +85,14 @@ function terminated(value: string) {
 	return concatenate([textEncoder.encode(value), Uint8Array.of(0)]);
 }
 
-function synchsafe(value: number): Uint8Array<ArrayBuffer> {
+function synchsafe(value: number) {
 	if (!Number.isSafeInteger(value) || value < 0 || value > 0x0fff_ffff) {
 		throw new RangeError('The embedded MP3 chapter tag exceeds the ID3 size limit.');
 	}
 	return Uint8Array.of((value >>> 21) & 127, (value >>> 14) & 127, (value >>> 7) & 127, value & 127);
 }
 
-function concatenate(parts: readonly Uint8Array[]): Uint8Array<ArrayBuffer> {
+function concatenate(parts: readonly Uint8Array[]) {
 	const bytes = new Uint8Array(parts.reduce((length, part) => length + part.length, 0));
 	let offset = 0;
 	for (const part of parts) { bytes.set(part, offset); offset += part.length; }

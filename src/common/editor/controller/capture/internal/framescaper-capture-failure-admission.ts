@@ -16,7 +16,7 @@ interface FailureDependencies {
 /** A failed setup has no recoverable media; join it before releasing its origin. */
 export function createFramescaperCaptureFailureAdmission(dependencies: FailureDependencies) {
 	let failedPreparation: Promise<void> | null = null;
-	return (error: unknown): void => {
+	return (error: unknown) => {
 		if (dependencies.blocked() || failedPreparation) return;
 		if (!['countdown', 'recording', 'paused', 'finalizing'].includes(dependencies.phase())) return;
 		if (dependencies.hasDurableSession()) {

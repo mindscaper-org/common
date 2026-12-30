@@ -128,7 +128,7 @@ export function AraClipEditorDialog({ bridge, clipEditing, controller, copy: hos
 				if (!owner.signal.aborted) setDiscoveryBusy(false)
 			})
 	}
-	const scan = async (custom: boolean, signal: AbortSignal): Promise<void> => {
+	const scan = async (custom: boolean, signal: AbortSignal) => {
 		const scanNativePlugins = bridge.scanNativePlugins?.bind(bridge)
 		if (!bridge.applyNativeTierControl || !bridge.setNativePluginConsent || !scanNativePlugins) {
 			throw new AraOperationError('unavailable', copy.unavailable)

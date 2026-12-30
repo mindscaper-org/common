@@ -157,7 +157,7 @@ function requireDesktopMedia(files: NativeProjectFileService, sessionReadId: str
 	return { sessionReadId, resolveMedia, chooseFolder, withRead };
 }
 
-async function readSesxText(file: NativeProjectFile): Promise<string> {
+async function readSesxText(file: NativeProjectFile) {
 	const prefix = new Uint8Array(await file.slice(0, 2).arrayBuffer());
 	if ((prefix[0] === 0xff && prefix[1] === 0xfe) || (prefix[0] === 0xfe && prefix[1] === 0xff)) {
 		const decoded = decodeBomMarkedUtf16(await file.arrayBuffer());
@@ -210,7 +210,7 @@ async function resolveReferences(
 	}
 }
 
-function mediaLookupPath(reference: SesxAudioReference): string | null {
+function mediaLookupPath(reference: SesxAudioReference) {
 	const relative = reference.relativePath?.replaceAll('\\', '/').split('/')
 		.filter((part) => part !== '.').join('/');
 	const parts = relative?.split('/') ?? [];

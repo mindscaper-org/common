@@ -426,7 +426,7 @@ function detachChunk(record: SourceChunkRecord, ownsRecord: boolean) {
 	return ownsRecord && !ArrayBuffer.isView(record.payload) ? record : cloneChunk(record) as SourceChunkRecord;
 }
 
-function asChunk(value: unknown): SourceChunkRecord | null {
+function asChunk(value: unknown) {
 	if (!value || typeof value !== 'object') return null;
 	return value as SourceChunkRecord;
 }

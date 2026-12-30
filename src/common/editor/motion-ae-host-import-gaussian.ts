@@ -4,7 +4,7 @@ import type { MotionAeImportNumeric } from './motion-ae-host-import-plan.ts';
 export interface MotionAeImportGaussian { readonly enabled: boolean; readonly blur: MotionAeImportNumeric }
 type Budget = { properties: number; keys: number };
 type Numeric = (input: Record<string, unknown>, warnings: string[], budget: Budget) => MotionAeImportNumeric;
-function object(input: unknown): Record<string, unknown> { if (!input || typeof input !== 'object' || Object.prototype.toString.call(input) === '[object Array]') throw new Error('Gaussian controls require objects.'); return input as Record<string, unknown>; }
+function object(input: unknown) { if (!input || typeof input !== 'object' || Object.prototype.toString.call(input) === '[object Array]') throw new Error('Gaussian controls require objects.'); return input as Record<string, unknown>; }
 function array(input: unknown, maximum: number): readonly unknown[] { if (Object.prototype.toString.call(input) !== '[object Array]' || (input as unknown[]).length > maximum) throw new Error('Gaussian control budget exceeded.'); return input as unknown[]; }
 function same(path: readonly string[], other: readonly string[]): boolean { if (path.length !== other.length) return false; for (let index = 0; index < path.length; index++) if (path[index] !== other[index]) return false; return true; }
 /** Admits exact closed Gaussian intent before the installed importer creates any object. */

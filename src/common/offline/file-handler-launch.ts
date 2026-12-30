@@ -201,7 +201,7 @@ async function routeLaunch(
 	deliver: LaunchedFilesHandler,
 	onError: (error: unknown) => void,
 	isReleased: () => boolean,
-): Promise<void> {
+) {
 	if (isReleased()) return;
 	const handles = launchHandles(params);
 	if (handles.length === 0) return;
@@ -215,7 +215,7 @@ async function routeLaunch(
 	await deliverLaunchedFiles(files, deliver);
 }
 
-function launchHandles(params: FileHandlerLaunchParams): readonly unknown[] {
+function launchHandles(params: FileHandlerLaunchParams) {
 	const files = params?.files;
 	if (Array.isArray(files)) return files as readonly unknown[];
 	if (files && typeof files === 'object' && Symbol.iterator in files) {
@@ -232,7 +232,7 @@ function launchHandles(params: FileHandlerLaunchParams): readonly unknown[] {
  * editor that assumed every launched handle was a file would fail with a
  * missing-method error the user cannot read.
  */
-async function resolveLaunchedFile(handle: unknown, onError: (error: unknown) => void): Promise<File | null> {
+async function resolveLaunchedFile(handle: unknown, onError: (error: unknown) => void) {
 	const candidate = handle as LaunchFileHandle | null;
 	if (!candidate || typeof candidate !== 'object'
 		|| (candidate.kind !== undefined && candidate.kind !== 'file')
@@ -265,7 +265,7 @@ function notify(handler: LaunchedFilesHandler, files: LaunchedFiles) {
 	}
 }
 
-function defaultLaunchQueue(): FileHandlerLaunchQueue | null {
+function defaultLaunchQueue() {
 	const queue = (globalThis as typeof globalThis & {
 		launchQueue?: FileHandlerLaunchQueue;
 	}).launchQueue;

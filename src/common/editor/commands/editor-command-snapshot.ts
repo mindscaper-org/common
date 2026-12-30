@@ -160,7 +160,7 @@ function snapshotInertCommandGraph(value: unknown, name: string): unknown {
 	return result;
 }
 
-function cloneArrayBuffer(source: ArrayBuffer, name: string): ArrayBuffer {
+function cloneArrayBuffer(source: ArrayBuffer, name: string) {
 	if (INTRINSIC_OWN_KEYS(source).length !== 0) {
 		throw new TypeError(`${name} binary value contains an unsupported own field.`);
 	}
@@ -181,7 +181,7 @@ function cloneUint8Array(source: Uint8Array, name: string): Uint8Array {
 	return clone;
 }
 
-function intrinsicLength(getter: () => unknown, value: object): number | null {
+function intrinsicLength(getter: () => unknown, value: object) {
 	try {
 		const length = INTRINSIC_APPLY(getter, value, []);
 		return Number.isSafeInteger(length) && Number(length) >= 0 ? Number(length) : null;
@@ -199,7 +199,7 @@ function requiredGetter(descriptor: PropertyDescriptor | undefined, name: string
 function requiredValueFunction(
 	descriptor: PropertyDescriptor | undefined,
 	name: string,
-): (...args: unknown[]) => unknown {
+) {
 	if (typeof descriptor?.value !== 'function') throw new Error(`Missing intrinsic ${name} function.`);
 	return descriptor.value as (...args: unknown[]) => unknown;
 }
@@ -251,7 +251,7 @@ function objectDataValues(value: object, name: string): ReadonlyArray<readonly [
 	return values;
 }
 
-function assertCommandTree(value: unknown, name: string): void {
+function assertCommandTree(value: unknown, name: string) {
 	const seen = new Set<object>();
 	const stack: Array<readonly [unknown, string]> = [[value, name]];
 	while (stack.length > 0) {

@@ -8,9 +8,9 @@ export interface MotionAeImportShapeGroup {
 }
 interface Budget { properties: number; keys: number }
 type NumericReader = (value: Record<string, unknown>, warnings: string[], budget: Budget) => MotionAeImportNumeric;
-function record(value: unknown): Record<string, unknown> { if (!value || typeof value !== 'object' || Object.prototype.toString.call(value) === '[object Array]') throw new Error('AE shape requires a record.'); return value as Record<string, unknown>; }
+function record(value: unknown) { if (!value || typeof value !== 'object' || Object.prototype.toString.call(value) === '[object Array]') throw new Error('AE shape requires a record.'); return value as Record<string, unknown>; }
 function array(value: unknown, maximum: number): readonly unknown[] { if (Object.prototype.toString.call(value) !== '[object Array]' || (value as unknown[]).length > maximum) throw new Error('AE shape array budget exceeded.'); return value as unknown[]; }
-function group(value: unknown, matchName: string, budget: Budget, active = false): Record<string, unknown> {
+function group(value: unknown, matchName: string, budget: Budget, active = false) {
 	const item = record(value); if (++budget.properties > 65_536) throw new Error('AE import property budget exceeded.');
 	if (item.kind !== 'group' || item.matchName !== matchName || (active && item.enabled !== true)) throw new Error(`AE shape requires captured active ${matchName}`); return item;
 }
@@ -22,7 +22,7 @@ function fields(value: Record<string, unknown>, allowed: readonly string[], budg
 		if (name === undefined || result[name]) throw new Error('AE shape has unsupported or duplicated controls.'); result[name] = child;
 	} return result;
 }
-function style(value: Record<string, unknown>, normal = true): Record<string, unknown> {
+function style(value: Record<string, unknown>, normal = true) {
 	const result = record(value.vectorStyle); if (normal && result.blendMode !== 'normal') throw new Error('AE shape needs reviewed normal vector blending.'); return result;
 }
 /** Only explicit named semantics are admitted. Raw popup values never become host write authority. */
@@ -30,7 +30,7 @@ export function readMotionAeImportShapes(input: unknown, warnings: string[], bud
 	const roots = array(input, 65_536); let root: Record<string, unknown> | undefined;
 	for (let i = 0; i < roots.length; i++) { const item = record(roots[i]); if (item.matchName !== 'ADBE Root Vectors Group') continue; if (root) throw new Error('AE shape has duplicate roots.'); root = group(item, 'ADBE Root Vectors Group', budget); }
 	if (!root) throw new Error('AE shape root is missing.'); const rawGroups = array(root.children, 1024), result: MotionAeImportShapeGroup[] = [];
-	function numeric(field: Record<string, unknown> | undefined, dimensions: number, animated: boolean, min = -1e12, max = 1e12): MotionAeImportNumeric {
+	function numeric(field: Record<string, unknown> | undefined, dimensions: number, animated: boolean, min = -1e12, max = 1e12) {
 		if (!field || field.kind !== 'numeric' || field.samples !== undefined || (field.expression !== null && record(field.expression).enabled !== false)) throw new Error('AE shape numeric control requires authored values without samples or enabled expressions.');
 		const value = readNumeric(field, warnings, budget); if (value.spatial || value.value.length !== dimensions || (!animated && value.keys.length)) throw new Error('AE shape numeric control dimensions/animation are unsupported.');
 		const check = (values: readonly number[]) => { for (let i = 0; i < values.length; i++) if (values[i] < min || values[i] > max) throw new Error('AE shape value is outside its supported range.'); };

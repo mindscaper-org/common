@@ -40,7 +40,7 @@ export function createVideoPreviewPresentedFrameGate(): VideoPreviewPresentedFra
 		source: VideoPreviewPresentedFrameSource,
 		presentationKey: object,
 		onPresented: () => void,
-	): void => {
+	) => {
 		if (pending?.source === source && pending.presentationKey === presentationKey) return;
 		cancel();
 		const requestPresentedFrame = source.requestVideoFrameCallback;

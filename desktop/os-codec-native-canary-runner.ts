@@ -149,7 +149,7 @@ async function invokeBounded(
 	adapter: OperatingSystemCodecNativeHostAdapter,
 	request: OperatingSystemCodecCanaryRequest,
 	outerSignal: AbortSignal,
-): Promise<unknown> {
+) {
 	outerSignal.throwIfAborted();
 	const deadline = new AbortController();
 	const nativeSignal = AbortSignal.any([outerSignal, deadline.signal]);
@@ -212,7 +212,7 @@ function inspectNativeResult(
 	});
 }
 
-function nativeHostAdapter(value: unknown): OperatingSystemCodecNativeHostAdapter {
+function nativeHostAdapter(value: unknown) {
 	if (!value || typeof value !== 'object') {
 		throw new TypeError('An injected OS codec native host adapter is required.');
 	}
@@ -223,14 +223,14 @@ function nativeHostAdapter(value: unknown): OperatingSystemCodecNativeHostAdapte
 	return value as OperatingSystemCodecNativeHostAdapter;
 }
 
-function supportedTarget(value: unknown): DesktopCodecTarget {
+function supportedTarget(value: unknown) {
 	if (typeof value !== 'string' || !SUPPORTED_TARGETS.has(value)) {
 		throw new TypeError('The OS codec native canary target is unsupported.');
 	}
 	return value as DesktopCodecTarget;
 }
 
-function nativeImplementation(value: unknown): OperatingSystemCodecImplementation {
+function nativeImplementation(value: unknown) {
 	if (typeof value !== 'string' || !IMPLEMENTATIONS.has(value)) {
 		throw new TypeError('The OS codec native canary implementation is unsupported.');
 	}
@@ -257,7 +257,7 @@ function closedRecord(
 	value: unknown,
 	fields: readonly string[],
 	label: string,
-): Record<string, unknown> {
+) {
 	if (!isNonArrayObject(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError(`${label} must be one plain record.`);
@@ -291,7 +291,7 @@ function dataProperty(value: unknown, name: string, label: string): unknown {
 	return descriptor.value;
 }
 
-function requiredSignal(value: unknown): AbortSignal {
+function requiredSignal(value: unknown) {
 	if (!(value instanceof AbortSignal)) throw new TypeError('An OS codec native canary AbortSignal is required.');
 	return value;
 }

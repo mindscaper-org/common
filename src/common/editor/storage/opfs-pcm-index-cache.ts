@@ -99,7 +99,7 @@ export class OpfsPcmIndexCache {
 		this.#retainedPackets = 0;
 	}
 
-	#retain(path: string, entry: SettledIndex): void {
+	#retain(path: string, entry: SettledIndex) {
 		const packets = entry.index.entries.length;
 		if (packets > MAXIMUM_CACHED_PACKETS) return;
 		while (this.#settled.size >= MAXIMUM_CACHED_FILES || this.#retainedPackets + packets > MAXIMUM_CACHED_PACKETS) {
@@ -109,7 +109,7 @@ export class OpfsPcmIndexCache {
 		this.#retainedPackets += packets;
 	}
 
-	#removeSettled(path: string): void {
+	#removeSettled(path: string) {
 		const entry = this.#settled.get(path);
 		if (!entry) return;
 		this.#settled.delete(path);

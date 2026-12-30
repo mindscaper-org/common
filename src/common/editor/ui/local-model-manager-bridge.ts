@@ -158,7 +158,7 @@ export function normalizeLocalModelInstallCancellation(value: unknown): LocalMod
 	});
 }
 
-function modelIds(value: unknown, label: string): readonly string[] {
+function modelIds(value: unknown, label: string) {
 	if (!Array.isArray(value) || value.length > 256) {
 		throw new TypeError(`The local-model ${label} are invalid.`);
 	}
@@ -271,7 +271,7 @@ function boundedText(value: unknown, maximum: number, label: string): string {
 	return value;
 }
 
-function nullableText(value: unknown, maximum: number, label: string): string | null {
+function nullableText(value: unknown, maximum: number, label: string) {
 	if (value === null || value === undefined) return null;
 	return boundedText(value, maximum, label);
 }

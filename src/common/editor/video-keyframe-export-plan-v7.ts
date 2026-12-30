@@ -472,7 +472,7 @@ function captureSources(value: unknown, activeSourceIds: readonly string[]) {
 	return result;
 }
 
-function captureIds(value: unknown, name: string, maximum: number): readonly string[] {
+function captureIds(value: unknown, name: string, maximum: number) {
 	const values = denseArray(value, name, maximum);
 	const result = values.map((value, index) => id(value, `${name}[${index}]`));
 	if (new Set(result).size !== result.length) throw new RangeError(`${name} must contain unique IDs.`);
@@ -492,7 +492,7 @@ function reducedFraction(numerator: number, denominator: number) {
 	return Object.freeze({ num: Number(BigInt(numerator) / factor), den: Number(BigInt(denominator) / factor) });
 }
 
-function gcd(left: bigint, right: bigint): bigint {
+function gcd(left: bigint, right: bigint) {
 	let a = left;
 	let b = right;
 	while (b !== 0n) [a, b] = [b, a % b];

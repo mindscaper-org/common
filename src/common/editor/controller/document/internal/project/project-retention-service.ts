@@ -133,7 +133,7 @@ export function createProjectRetentionService<
 
 	function synchronizeLiveHistory<NextHistory extends RetentionHistory<Project>>(
 		nextHistory: NextHistory,
-	): NextHistory {
+	) {
 		const projectId = nextHistory.present.id;
 		const tab = dependencies.sessionTab(projectId);
 		if (!tab) throw new Error('The active project session history is unavailable.');
@@ -182,7 +182,7 @@ export function createProjectRetentionService<
 		return project;
 	}
 
-	function liveSessionSourceIds(): Set<string> {
+	function liveSessionSourceIds() {
 		const sourceIds = new Set(Object.keys(dependencies.getSourceReferenceCounts()));
 		if (dependencies.getSessionRetentionRoots) {
 			for (const sourceId of dependencies.getSessionRetentionRoots().assistanceSourceIds) sourceIds.add(sourceId);
@@ -255,7 +255,7 @@ export function createProjectRetentionService<
 		)));
 	}
 
-	function transientAudioSourceIds(): Set<string> {
+	function transientAudioSourceIds() {
 		const sourceIds = new Set<string>();
 		if (dependencies.state.recordingSourceId) sourceIds.add(dependencies.state.recordingSourceId);
 		for (const sourceId of dependencies.clipCache.getProtectedSourceIds?.() || []) {
@@ -264,7 +264,7 @@ export function createProjectRetentionService<
 		return sourceIds;
 	}
 
-	function liveSessionClipIds(): Set<string> {
+	function liveSessionClipIds() {
 		if (dependencies.getSessionRetentionRoots) {
 			return new Set(dependencies.getSessionRetentionRoots().clipIds);
 		}

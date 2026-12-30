@@ -218,7 +218,7 @@ function indexEntries(
 	entries: readonly ScapeArchiveEntry[],
 	limits: ScapeArchiveLimits,
 	signal?: AbortSignal,
-): Map<string, ScapeArchiveEntry> {
+) {
 	if (entries.length > limits.maximumEntryCount) {
 		throw new RangeError('The Scape archive contains too many entries.');
 	}
@@ -366,7 +366,7 @@ function validateManifestOwnership(
 	manifest: ScapeManifest,
 	entryByName: ReadonlyMap<string, ScapeArchiveEntry>,
 	limits: ScapeArchiveLimits,
-): void {
+) {
 	if (manifest.project.entry !== SCAPE_PROJECT_ENTRY) {
 		throw new Error(`The Scape project descriptor must own ${SCAPE_PROJECT_ENTRY}.`);
 	}
@@ -407,7 +407,7 @@ function claimDescriptor(
 function requiredFileEntry(
 	entryByName: ReadonlyMap<string, ScapeArchiveEntry>,
 	filename: string,
-): ScapeArchiveEntry {
+) {
 	const entry = entryByName.get(filename);
 	if (!entry || entry.directory || typeof entry.getData !== 'function') {
 		throw new Error(`The Scape archive is missing ${filename}.`);

@@ -113,7 +113,7 @@ export function createLocalAssistanceAdvancedSelectedContextPreparation<
 
 	async function prepareSelectedMedia(
 		request: Parameters<Selected['prepareSelectedMedia']>[0],
-	): Promise<unknown> {
+	) {
 		if (!request || typeof request !== 'object') {
 			throw new TypeError('Advanced context preparation requires one selected-media request.');
 		}
@@ -211,7 +211,7 @@ function assertDependencies(
 	}
 }
 
-function dataRecord(value: unknown, label: string): Record<string, unknown> {
+function dataRecord(value: unknown, label: string) {
 	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`${label} must be a record.`);
 	}

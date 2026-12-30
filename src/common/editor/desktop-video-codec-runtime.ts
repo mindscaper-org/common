@@ -288,7 +288,7 @@ function normalizeBridge(value: DesktopVideoCodecRendererBridge): DesktopVideoCo
 	return Object.freeze(result) as unknown as DesktopVideoCodecRendererBridge;
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
+function record(value: unknown, label: string) {
 	if (!isNonArrayObject(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null) {
 		throw new TypeError(`Desktop video ${label} is invalid.`);

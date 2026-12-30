@@ -41,7 +41,7 @@ function exposesDiarizer(value: unknown): value is SherpaDiarizerModule {
 		&& typeof candidate.readWave === 'function';
 }
 
-function resolveRuntimeModule(runtime: unknown): SherpaDiarizerModule {
+function resolveRuntimeModule(runtime: unknown) {
 	if (exposesDiarizer(runtime)) return runtime;
 	const withDefault = (runtime as { default?: unknown } | null)?.default;
 	if (exposesDiarizer(withDefault)) return withDefault;

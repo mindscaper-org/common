@@ -107,7 +107,7 @@ export default function TextToSpeechDialog({
 		generation.current?.abort();
 		onClose();
 	};
-	const generate = async (): Promise<void> => {
+	const generate = async () => {
 		if (!port || !canGenerate(state)) return;
 		if (/[\p{Cc}\p{Cf}]/u.test(state.text.replace(/\r\n|\n/gu, ''))) {
 			setState(current => ({ ...current, phase: 'error', reviewed: null, failureCode: 'scriptInvalid', error: 'The speech script contains unsupported control characters.' }));

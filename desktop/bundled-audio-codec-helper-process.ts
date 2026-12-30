@@ -325,7 +325,7 @@ function decodedGeometry(value: unknown, outputBytes: number) {
 function inspectedRuntime(
 	value: unknown,
 	configuration: BundledAudioCodecHelperConfiguration,
-): DesktopAudioCodecProviderRuntime {
+) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError('The isolated bundled codec runtime is unavailable.');
 	}
@@ -365,7 +365,7 @@ function codecRequest(value: unknown, codec: BundledAudioCodecId) {
 	});
 }
 
-function codecOperation(value: unknown): DesktopCodecOperation {
+function codecOperation(value: unknown) {
 	const record = exactRecord(value, OPERATION_FIELDS, 'bundled audio codec operation');
 	if ((record.direction !== 'decode' && record.direction !== 'encode') || record.mediaKind !== 'audio'
 		|| !boundedToken(record.container) || !boundedToken(record.codec)
@@ -380,7 +380,7 @@ function codecOperation(value: unknown): DesktopCodecOperation {
 	return Object.freeze({ ...record }) as unknown as DesktopCodecOperation;
 }
 
-function codecMatches(codec: BundledAudioCodecId, operation: string, format: string): boolean {
+function codecMatches(codec: BundledAudioCodecId, operation: string, format: string) {
 	if (codec === 'lame') return operation === 'audio-encode' && format === 'mp3';
 	if (codec === 'mpg123') return operation === 'audio-decode' && (format === 'mp3' || format === 'mp2');
 	if (codec === 'amr') return format === 'amr-nb' || format === 'amr-wb';
@@ -432,7 +432,7 @@ async function assertAbsent(path: string, inspect: typeof lstat) {
 	throw new Error('The bundled audio codec output path already exists.');
 }
 
-function exactRecord(value: unknown, fields: readonly string[], label: string): Record<string, unknown> {
+function exactRecord(value: unknown, fields: readonly string[], label: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) throw new TypeError(`${label} is invalid.`);
 	const descriptors = Object.getOwnPropertyDescriptors(value);

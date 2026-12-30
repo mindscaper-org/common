@@ -28,9 +28,9 @@ export function projectArdourTempo(tempo: ArdourTempoClock, sampleRate: number):
 		return { map };
 	}
 
-	const build = (subdivide: boolean): HoldTempoMap => {
+	const build = (subdivide: boolean) => {
 		const events: (HoldTempoEvent & { id: string })[] = [];
-		const addInterval = (point: ArdourTempoPoint, start: number, end: number): void => {
+		const addInterval = (point: ArdourTempoPoint, start: number, end: number) => {
 			const startFrame = tempo.frameAt(start, sampleRate);
 			const endFrame = tempo.frameAt(end, sampleRate);
 			const middle = start + Math.floor((end - start) / 2);

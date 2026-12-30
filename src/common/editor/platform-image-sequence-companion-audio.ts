@@ -59,7 +59,7 @@ export function snapshotPlatformImageSequenceCompanionAudioChoiceV1(
 	});
 }
 
-function format(value: unknown): PlatformImageSequenceCompanionAudioFormatV1 {
+function format(value: unknown) {
 	if (typeof value !== 'string'
 		|| !(PLATFORM_IMAGE_SEQUENCE_COMPANION_AUDIO_FORMATS_V1 as readonly string[]).includes(value)) {
 		throw new RangeError('Image-sequence companion audio must use a built-in non-ADM format.');
@@ -67,7 +67,7 @@ function format(value: unknown): PlatformImageSequenceCompanionAudioFormatV1 {
 	return value as PlatformImageSequenceCompanionAudioFormatV1;
 }
 
-function closedChoice(value: unknown): Readonly<Record<string, unknown>> {
+function closedChoice(value: unknown) {
 	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError('Image-sequence companion audio choice must be a closed plain record.');

@@ -131,7 +131,7 @@ function addAsset(
 	assets: Readonly<ScapeVideoProxyArchiveAssetDescriptor>[],
 	assetBySourceId: Map<string, Readonly<ScapeVideoProxyArchiveAssetDescriptor>>,
 	assetByEntry: Map<string, Readonly<ScapeVideoProxyArchiveAssetDescriptor>>,
-): void {
+) {
 	const priorSource = assetBySourceId.get(asset.sourceId);
 	const priorEntry = assetByEntry.get(asset.entry);
 	if (priorSource || priorEntry) {

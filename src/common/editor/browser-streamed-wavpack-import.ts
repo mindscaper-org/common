@@ -115,7 +115,7 @@ async function readNextAudioGroup(file: Blob, start: number, signal?: AbortSigna
 }
 
 /** An unseekable encoder cannot rewrite its first total; block indexes still prove EOF. */
-async function inferUnknownWavPackFrames(file: Blob, signal?: AbortSignal): Promise<number | undefined> {
+async function inferUnknownWavPackFrames(file: Blob, signal?: AbortSignal) {
 	const first = await read(file, 0, HEADER_BYTES, signal);
 	if (new DataView(first.buffer).getUint32(12, true) !== 0xffff_ffff) return undefined;
 	let offset = 0;
@@ -180,7 +180,7 @@ async function readGroup(file: Blob, offset: number, signal?: AbortSignal, sourc
 	throw new Error('The WavPack original has an incomplete bounded channel group.');
 }
 
-async function read(file: Blob, offset: number, length: number, signal?: AbortSignal): Promise<Uint8Array<ArrayBuffer>> {
+async function read(file: Blob, offset: number, length: number, signal?: AbortSignal) {
 	signal?.throwIfAborted();
 	if (offset < 0 || length < 1 || offset + length > file.size) throw new Error('The WavPack original is truncated.');
 	const bytes = new Uint8Array(await file.slice(offset, offset + length).arrayBuffer());
@@ -190,7 +190,7 @@ async function read(file: Blob, offset: number, length: number, signal?: AbortSi
 }
 
 /** Authenticate the original header and metadata before rebasing its sample indexes. */
-function verifyOriginalBlockChecksum(bytes: Uint8Array, flags: number): void {
+function verifyOriginalBlockChecksum(bytes: Uint8Array, flags: number) {
 	let position = HEADER_BYTES;
 	let checksums = 0;
 	let entries = 0;

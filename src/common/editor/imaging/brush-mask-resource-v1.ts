@@ -87,7 +87,7 @@ export async function withPreparedBrushMaskResourceV1<Result>(value: unknown,
 	} finally { wipe(alpha, alphaBacking); if (bytes && backing) wipe(bytes, backing); }
 }
 
-function admitReference(value: unknown): Readonly<BrushMaskResourceReferenceV1> {
+function admitReference(value: unknown) {
 	if (typeof value === 'string') return normalizeBrushMaskResourceReferenceV1(value);
 	const input = record(value, 'brush reference', REF_FIELDS), canonical = normalizeBrushMaskResourceReferenceV1(field(input, 'storageKey', 'brush reference'));
 	for (const key of REF_FIELDS) if (field(input, key, 'brush reference') !== canonical[key as keyof BrushMaskResourceReferenceV1]) {
@@ -99,7 +99,7 @@ function dimension(value: unknown) {
 	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1, 1024)) throw new RangeError('Brush dimensions require integers from 1 through 1024.');
 	return value;
 }
-function captureSignal(input: Readonly<Record<string, unknown>>): AbortSignal | undefined {
+function captureSignal(input: Readonly<Record<string, unknown>>) {
 	const value = Object.hasOwn(input, 'signal') ? field(input, 'signal', 'brush request') : undefined;
 	if (value === undefined) return undefined;
 	if (typeof value !== 'object' || value === null) throw new TypeError('Brush work requires a native cancellation signal.');
@@ -110,7 +110,7 @@ function captureSignal(input: Readonly<Record<string, unknown>>): AbortSignal | 
 	return value as AbortSignal;
 }
 function check(signal: AbortSignal | undefined) { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }
-function copyBytes(value: unknown, length: number): Uint8Array<ArrayBuffer> {
+function copyBytes(value: unknown, length: number) {
 	if (Reflect.apply(TAG, value, []) !== 'Uint8Array') throw new TypeError('Brush bytes require a native Uint8Array.');
 	for (const key of ['buffer', 'byteLength', 'byteOffset', 'length']) if (Object.hasOwn(value as object, key)) throw new TypeError('Brush byte geometry may not be shadowed.');
 	const buffer = Reflect.apply(BUFFER, value, []) as ArrayBuffer;

@@ -45,7 +45,7 @@ function exposesVad(value: unknown): value is SherpaVadModule {
 	return typeof candidate?.Vad === 'function';
 }
 
-function resolveRuntimeModule(runtime: unknown): SherpaVadModule {
+function resolveRuntimeModule(runtime: unknown) {
 	if (exposesVad(runtime)) return runtime;
 	const withDefault = (runtime as { default?: unknown } | null)?.default;
 	if (exposesVad(withDefault)) return withDefault;

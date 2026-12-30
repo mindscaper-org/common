@@ -104,12 +104,12 @@ export async function withPixelFrameWebGl2MaskedHostCurrentV1<Result>(value: unk
 			if (maskSource) await withMaskRasterSourceScopeV1(metadata.masks.references, new Set(phase.retainedStorageKeys), maskSource, scope => luts(scope), signal);
 			else await luts();
 		};
-		const deliver = async (overlay?: Readonly<ImageDevelopMaskOverlayViewV1>): Promise<Result> => {
+		const deliver = async (overlay?: Readonly<ImageDevelopMaskOverlayViewV1>) => {
 			checkSource(); if (!context) throw new TypeError('Masked GPU has no completed native context.'); context.assertCurrent(); entered = true;
 			const result = await consume(Object.freeze({ backend: 'webgl2', frame: Object.freeze({ descriptor: checkpoints.finalDescriptor, pixels: context.pixels }), ...(!!overlay && { overlay }) }));
 			checkSource(); context.assertCurrent(); return result;
 		};
-		const inside = async (storage?: Readonly<PixelFrameWebGl2MaskOverlayStorageCurrentV1>): Promise<Result> => {
+		const inside = async (storage?: Readonly<PixelFrameWebGl2MaskOverlayStorageCurrentV1>) => {
 			await resources(storage); checkSource();
 			if (!storage) return deliver();
 			const selected = checkpoints.executedCheckpoints[checkpoints.selectedExecutionIndex!];

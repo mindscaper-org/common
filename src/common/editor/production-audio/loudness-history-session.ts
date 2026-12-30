@@ -119,7 +119,7 @@ export function createSessionLoudnessHistory(optionsValue: unknown): SessionLoud
 		size = Math.min(capacity, size + 1);
 	}
 
-	function historySnapshot(): readonly LoudnessHistoryEntry[] {
+	function historySnapshot() {
 		const entries: LoudnessHistoryEntry[] = [];
 		const start = size === capacity ? writeIndex : 0;
 		for (let offset = 0; offset < size; offset += 1) {

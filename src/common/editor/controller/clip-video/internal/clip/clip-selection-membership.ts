@@ -14,7 +14,7 @@ function dataArray(value: unknown): value is readonly unknown[] {
 	return true;
 }
 
-function ownData(value: unknown, key: string): PropertyDescriptor | null {
+function ownData(value: unknown, key: string) {
 	if (!isNonArrayObject(value)) return null;
 	const prototype = Object.getPrototypeOf(value) as unknown;
 	if (prototype !== Object.prototype && prototype !== null) return null;

@@ -421,7 +421,7 @@ function ownDataValue(value: DataRecord, key: string, name: string): unknown {
 	return descriptor.value;
 }
 
-function plainRecord(value: unknown, name: string): DataRecord {
+function plainRecord(value: unknown, name: string) {
 	const candidate = dataRecord(value, name);
 	const prototype = Object.getPrototypeOf(candidate);
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${name} must be a plain object.`);
@@ -440,12 +440,12 @@ function projectRecord(value: unknown) {
 	return dataRecord(value, 'project') as ClipboardAnnotationProject;
 }
 
-function dataRecord(value: unknown, name: string): DataRecord {
+function dataRecord(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 	return value as DataRecord;
 }
 
-function canonicalIdArray(value: readonly unknown[], name: string): string[] {
+function canonicalIdArray(value: readonly unknown[], name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	const seen = new Set<string>();
 	return value.map((candidate, index) => {

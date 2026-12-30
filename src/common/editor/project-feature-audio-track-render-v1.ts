@@ -226,7 +226,7 @@ function assertSourceGeometry(
 	project: RecordValue,
 	fallbackSource: RecordValue,
 	extentFrames: number,
-): void {
+) {
 	if (dataProperty(fallbackSource, 'kind', 'fallback source') !== 'audio') {
 		throw new RangeError('An audio track rendered fallback source must be audio.');
 	}
@@ -319,7 +319,7 @@ function renderedLaneClip(
 	});
 }
 
-function projectedAutomationLanes(project: RecordValue, targetTrackId: string): readonly unknown[] {
+function projectedAutomationLanes(project: RecordValue, targetTrackId: string) {
 	const lanes = arrayValue(dataProperty(project, 'automationLanes', 'project'), 'project.automationLanes');
 	return Object.freeze(lanes.filter((candidate, index) => {
 		const lane = recordValue(candidate, `project.automationLanes[${index}]`);

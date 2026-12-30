@@ -121,7 +121,7 @@ export function createRegisteredVideoRetimeWebCorePreviewResolver(
 	return createVideoRetimeWebCorePreviewResolver({ project, timingBySourceId: timing });
 }
 
-function requestRecord(value: unknown): VideoRetimeWebCorePreviewRequest {
+function requestRecord(value: unknown) {
 	const result = record(value, 'web-core retime preview request');
 	const keys = Reflect.ownKeys(result);
 	if (keys.length !== 2 || !keys.includes('project') || !keys.includes('timingBySourceId')) {
@@ -137,7 +137,7 @@ function records(value: unknown, name: string): readonly Readonly<Record<string,
 	return value.map((entry, index) => record(entry, `${name}[${index}]`));
 }
 
-function record(value: unknown, name: string): Readonly<Record<string, unknown>> {
+function record(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be a record.`);
 	return value as Readonly<Record<string, unknown>>;
 }

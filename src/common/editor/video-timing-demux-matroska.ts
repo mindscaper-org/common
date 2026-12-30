@@ -166,7 +166,7 @@ async function readElement(
 	element: Element,
 	state: ScanState,
 	signal: AbortSignal | undefined,
-): Promise<boolean> {
+) {
 	if (CONTAINERS.has(element.id)) {
 		const blockIndex = element.id === ELEMENT.blockGroup ? state.blocks.length : -1;
 		if (element.id === ELEMENT.trackEntry) {

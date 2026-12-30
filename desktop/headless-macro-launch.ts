@@ -77,7 +77,7 @@ export function prepareHeadlessMacroLaunch(options: Readonly<{
 	const onInterrupt = () => interrupt?.(130);
 	const onTerminate = () => interrupt?.(143);
 
-	const needsInteraction = async (): Promise<never> => { throw new Error('This operation requires an interactive desktop session.'); };
+	const needsInteraction = async () => { throw new Error('This operation requires an interactive desktop session.'); };
 	return {
 		dialog: { showMessageBox: needsInteraction, showOpenDialog: needsInteraction, showSaveDialog: needsInteraction },
 		files: {

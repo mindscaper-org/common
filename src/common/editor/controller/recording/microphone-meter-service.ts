@@ -67,7 +67,7 @@ export function createMicrophoneMeterService(
 		state.inputMeter = null;
 	}
 
-	function getRoute(): RecordingDeviceRoute {
+	function getRoute() {
 		const selectedRoute = recordingTrackRoute(state.recordingRouting.routes, state.selectedTrackId);
 		const route = selectedRoute?.kind === 'device'
 			? selectedRoute
@@ -76,7 +76,7 @@ export function createMicrophoneMeterService(
 		return normalizeRoute(route ?? dependencies.getPreferredInput?.(), dependencies.defaultDeviceId);
 	}
 
-	function getRouteKey(route: RecordingDeviceRoute = getRoute()) {
+	function getRouteKey(route = getRoute()) {
 		return `${route.deviceId}:${route.channelStart}:${route.channelCount}`;
 	}
 
@@ -87,7 +87,7 @@ export function createMicrophoneMeterService(
 		return generation;
 	}
 
-	async function setMicrophoneMetering(enabled: unknown): Promise<boolean> {
+	async function setMicrophoneMetering(enabled: unknown) {
 		const next = Boolean(enabled);
 		if (!next) {
 			state.microphoneMetering = false;
@@ -151,7 +151,7 @@ export function createMicrophoneMeterService(
 		let loudnessMeter: NodeLoudnessMeter | null = null;
 		let releaseContext = (): void => undefined;
 		const analysers: AnalyserNodePort[] = [];
-		const discardPendingGraph = (): void => {
+		const discardPendingGraph = () => {
 			releaseContext();
 			if (pendingContextRelease === releaseContext) pendingContextRelease = null;
 			disconnectSource();
@@ -269,7 +269,7 @@ export function createMicrophoneMeterService(
 			}
 			session = nextSession;
 			if (pendingContextRelease === releaseContext) pendingContextRelease = null;
-			const update = (): void => {
+			const update = () => {
 				if (session !== nextSession || routedCaptureOwnsMeter()
 					|| (!state.microphoneMetering && !state.recorder && !(state.recordingStarting || state.recordingAdmissionPending))
 					|| state.disposed) return;
@@ -318,7 +318,7 @@ export function createMicrophoneMeterService(
 			releaseInput?: boolean;
 			preserveReading?: boolean;
 		}> = {},
-	): void {
+	) {
 		const stoppedSession = session;
 		session = null;
 		stoppedSession?.releaseContext?.();
@@ -448,7 +448,7 @@ export function createMicrophoneMeterService(
 		clearRoutedLoudnessMeter();
 	}
 
-	function createAnalyser(context: MeterAudioContext): AnalyserNodePort {
+	function createAnalyser(context: MeterAudioContext) {
 		const analyser = context.createAnalyser();
 		if (typeof analyser?.getFloatTimeDomainData !== 'function') {
 			throw new Error('Microphone metering is not supported by this AudioContext.');

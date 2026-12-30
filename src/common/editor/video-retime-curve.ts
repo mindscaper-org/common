@@ -324,7 +324,7 @@ function evaluateSegment(segment: InternalSegment, outerFrame: Fraction): Fracti
 		: subtract(segment.startSourceFrame, magnitude);
 }
 
-function normalizeOccurrences(values: readonly VideoRetimeInverseOccurrence[]): VideoRetimeInverseOccurrence[] {
+function normalizeOccurrences(values: readonly VideoRetimeInverseOccurrence[]) {
 	const result: VideoRetimeInverseOccurrence[] = [];
 	for (const value of values) {
 		const previous = result.at(-1);
@@ -361,14 +361,14 @@ function occurrenceEnd(value: VideoRetimeInverseOccurrence) {
 		: value.kind === 'range' ? value.endOuterFrame : value.afterOuterFrame;
 }
 
-function occurrenceDistance(value: VideoRetimeInverseOccurrence, hint: number): bigint {
+function occurrenceDistance(value: VideoRetimeInverseOccurrence, hint: number) {
 	const start = BigInt(occurrenceStart(value));
 	const end = BigInt(occurrenceEnd(value));
 	const target = BigInt(hint);
 	return target < start ? start - target : target > end ? target - end : 0n;
 }
 
-function compiledCurve(value: unknown): InternalCurve {
+function compiledCurve(value: unknown) {
 	if (!value || typeof value !== 'object') throw new TypeError('A compiled video-retime curve is required.');
 	const curve = COMPILED_CURVES.get(value as CompiledVideoRetimeCurve);
 	if (!curve) throw new TypeError('The video-retime curve was not produced by compileVideoRetimeCurve.');
@@ -386,7 +386,7 @@ function dataRecord(
 	name: string,
 	keys: readonly string[],
 	allowMissing = false,
-): Record<string, unknown> {
+) {
 	const result = plainRecord(value, name);
 	assertKeys(result, keys, name, allowMissing);
 	for (const key of Reflect.ownKeys(result)) {
@@ -395,7 +395,7 @@ function dataRecord(
 	return result;
 }
 
-function plainRecord(value: unknown, name: string): Record<string, unknown> {
+function plainRecord(value: unknown, name: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be a plain record.`);
 	const prototype = Object.getPrototypeOf(value);
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${name} must have a plain record prototype.`);
@@ -418,7 +418,7 @@ function dataProperty(value: Record<string, unknown>, key: string, name: string)
 	return descriptor.value;
 }
 
-function denseArray(value: unknown, name: string, maximumLength: number): unknown[] {
+function denseArray(value: unknown, name: string, maximumLength: number) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	if (Object.getPrototypeOf(value) !== Array.prototype) {
 		throw new TypeError(`${name} must have the standard array prototype.`);
@@ -547,7 +547,7 @@ function bitLength(value: bigint) {
 	return absoluteBigInt(value).toString(2).length;
 }
 
-function gcd(left: bigint, right: bigint): bigint {
+function gcd(left: bigint, right: bigint) {
 	while (right !== 0n) { const remainder = left % right; left = right; right = remainder; }
 	return left || 1n;
 }

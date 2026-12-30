@@ -158,7 +158,7 @@ function snapshotClosedDefinition(value: unknown): Readonly<Record<string, unkno
 	return snapshot;
 }
 
-function scapeFormats(value: unknown): readonly number[] {
+function scapeFormats(value: unknown) {
 	const values = snapshotDenseArray(value, 'scapeFormatVersions', 1, 16);
 	const formats: number[] = [];
 	let previous = 0;
@@ -173,7 +173,7 @@ function scapeFormats(value: unknown): readonly number[] {
 	return Object.freeze(formats);
 }
 
-function desktopScope(value: unknown): readonly string[] {
+function desktopScope(value: unknown) {
 	const values = snapshotDenseArray(value, 'desktopLibraryScope', 1, 8);
 	const scope: string[] = [];
 	for (const candidate of values) {
@@ -190,7 +190,7 @@ function snapshotDenseArray(
 	name: string,
 	minimum: number,
 	maximum: number,
-): readonly unknown[] {
+) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be a plain dense array.`);
 	const prototype = Object.getPrototypeOf(value);
 	if (prototype !== Array.prototype) throw new TypeError(`${name} must be a plain dense array.`);
@@ -238,7 +238,7 @@ function exactPolicy<const Value extends 'reimport-required' | 'opaque-read-only
 	value: unknown,
 	expected: Value,
 	name: string,
-): Value {
+) {
 	if (value !== expected) throw new TypeError(`${name} is unsupported.`);
 	return expected;
 }

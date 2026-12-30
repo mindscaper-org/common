@@ -259,7 +259,7 @@ export function createTakeCycleCaptureSourceSpool(
 		projectId: string,
 		decision: 'recover' | 'discard',
 		createPassIdentities: (passIndex: number, firstLaneId: string) => TakeCycleCapturePassIdentities,
-	): Promise<readonly TakeCycleCaptureDraft[]> {
+	) {
 		const drafts = await live.resolve(projectId, decision, createPassIdentities);
 		for (const draft of drafts) origins.set(draft.draftId, 'live');
 		return drafts;
@@ -343,7 +343,7 @@ export function createTakeCycleCaptureSourceSpool(
 		}
 	}
 
-	async function remove(draftValue: TakeCycleCaptureDraft): Promise<boolean> {
+	async function remove(draftValue: TakeCycleCaptureDraft) {
 		const draft = normalizeDraft(draftValue, draftValue.draftToken);
 		if (origins.get(draft.draftId) === 'live') {
 			const removed = await live.remove(draft);
@@ -392,7 +392,7 @@ function normalizeSeed(value: TakeCycleCaptureDraftSeed): NormalizedSeed {
 	});
 }
 
-function dataRecord(value: unknown, name: string): Readonly<Record<string, unknown>> {
+function dataRecord(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be a data record.`);
 	return value as Readonly<Record<string, unknown>>;
 }

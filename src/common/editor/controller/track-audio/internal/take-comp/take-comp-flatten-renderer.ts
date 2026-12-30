@@ -141,7 +141,7 @@ function flattenSegmentClip(
 function requireTake(
 	takeById: ReadonlyMap<string, TakeCompDocumentTake>,
 	takeId: string,
-): TakeCompDocumentTake {
+) {
 	const take = takeById.get(takeId);
 	if (!take) throw new ReferenceError(`Unknown take: ${takeId}.`);
 	return take;

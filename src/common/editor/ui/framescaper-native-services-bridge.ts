@@ -417,7 +417,7 @@ function normalizeWatchProjection(value: unknown): FramescaperNativeWatchProject
 	});
 }
 
-function normalizeCapabilitySnapshot(value: unknown): NativeMediaCapabilitySnapshotV1 | null {
+function normalizeCapabilitySnapshot(value: unknown) {
 	if (value === null) return null;
 	const clone = structuredClone(value);
 	assertNativeMediaCapabilitySnapshotV1(clone);
@@ -482,7 +482,7 @@ function controlRequest(value: unknown): Readonly<{
 	});
 }
 
-function reorderRequest(value: unknown): Readonly<{ jobId: string; index: number }> {
+function reorderRequest(value: unknown) {
 	const row = closedRecord(value, ['jobId', 'index'], 'Framescaper queue reorder request');
 	return Object.freeze({
 		jobId: exactJobId(row.jobId),
@@ -490,7 +490,7 @@ function reorderRequest(value: unknown): Readonly<{ jobId: string; index: number
 	});
 }
 
-function removeRequest(value: unknown): Readonly<{ jobId: string }> {
+function removeRequest(value: unknown) {
 	const row = closedRecord(value, ['jobId'], 'Framescaper queue removal request');
 	return Object.freeze({ jobId: exactJobId(row.jobId) });
 }

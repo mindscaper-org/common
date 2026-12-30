@@ -162,7 +162,7 @@ async function readAv1Configuration(
 	return new Uint8Array((await reader.read(configuration.start, length, configuration.end)).buffer);
 }
 
-async function matchesProjectedAv1Header(view: Blob, expected: Uint8Array, signal: AbortSignal): Promise<boolean> {
+async function matchesProjectedAv1Header(view: Blob, expected: Uint8Array, signal: AbortSignal) {
 	const { boxes, trackSampleTable, singleVisualSampleEntry, read } = createIsoBoxReader(view, signal);
 	const movie = (await boxes(0, view.size)).find(box => box.type === 'moov');
 	const track = movie && (await boxes(movie.start, movie.end)).find(box => box.type === 'trak');

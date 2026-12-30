@@ -182,7 +182,7 @@ export function captureDirectCompressedContract(
 	}
 }
 
-function canonicalDescriptor(value: unknown): DirectCompressedDescriptor | null {
+function canonicalDescriptor(value: unknown) {
 	if (typeof value !== 'string') return null;
 	const descriptor = getMediaExportFormat(value) as Readonly<Record<string, unknown>>;
 	if (descriptor.id !== value || descriptor.backend !== 'ffmpeg'
@@ -252,7 +252,7 @@ function canonicalRender(
 	render: Readonly<Record<string, unknown>>,
 	strategy: DirectAudioRenderStrategy | null,
 	plan: DirectCompressedPlan,
-): boolean {
+) {
 	if (strategy === 'offline') return true;
 	if (strategy !== 'realtime-stream'
 		|| render.strategy !== 'realtime-stream'
@@ -276,7 +276,7 @@ function canonicalRender(
 function canonicalRenderGeometry(
 	render: Readonly<Record<string, unknown>>,
 	outputBytesPerRender: number,
-): boolean {
+) {
 	const actualThresholds = render.thresholds;
 	const renderFields = Object.hasOwn(render, 'offlineRenderAdmission')
 		? [...REALTIME_RENDER_FIELDS, 'offlineRenderAdmission']
@@ -301,7 +301,7 @@ function canonicalRenderGeometry(
 function canonicalRealtimeOfflineRefusal(
 	value: unknown,
 	plan: DirectCompressedPlan,
-): boolean {
+) {
 	const admission = isRecord(value) ? value : null;
 	const geometry = admission && isRecord(admission.geometry) ? admission.geometry : null;
 	const range = plan.range!;

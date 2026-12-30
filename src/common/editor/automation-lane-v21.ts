@@ -239,7 +239,7 @@ function normalizePoint(
 	});
 }
 
-function inspectSegment(value: unknown, name: string): void {
+function inspectSegment(value: unknown, name: string) {
 	const base = readClosedDomainRecord(value, name, ['kind', 'control1', 'control2'], ['kind']);
 	const kind = field(base, 'kind', name);
 	if (kind === 'hold' || kind === 'linear' || kind === 'eased') {
@@ -282,7 +282,7 @@ function validateDescriptor(
 	points: readonly Readonly<AutomationLanePointV21>[],
 	segments: readonly InterpolationShape[],
 	name: string,
-): void {
+) {
 	const input = readClosedDomainRecord(descriptor, 'automation descriptor', [
 		'id', 'address', 'unit', 'minimum', 'maximum', 'defaultValue', 'step', 'taper',
 		'automationTolerance', 'automatable', 'automationBlockReason', 'latencyFrames', 'tailFrames',
@@ -326,7 +326,7 @@ function assertValueInRange(value: number, minimum: number, maximum: number, nam
  * cache is shared with capture normalization, whose cap is far higher, so a cached
  * lane still has to clear the persisted point cap before the sweep may trust it.
  */
-function persistedLane(value: unknown): AutomationLaneV21 {
+function persistedLane(value: unknown) {
 	if (value && typeof value === 'object' && NORMALIZED_CURVES.has(value)) {
 		const lane = value as AutomationLaneV21;
 		if (lane.points.length <= AUTOMATION_LANE_MAXIMUM_POINTS_V21) return lane;
@@ -334,7 +334,7 @@ function persistedLane(value: unknown): AutomationLaneV21 {
 	return normalizeAutomationLaneV21(value);
 }
 
-function normalizedLane(value: unknown): AutomationLaneV21 {
+function normalizedLane(value: unknown) {
 	if (value && typeof value === 'object' && NORMALIZED_CURVES.has(value)) return value as AutomationLaneV21;
 	return normalizeAutomationLaneV21(value);
 }
@@ -348,7 +348,7 @@ function authoredRational(
 		: position as Rational;
 }
 
-function persistedRational(value: unknown, name: string): Rational {
+function persistedRational(value: unknown, name: string) {
 	const record = readClosedDomainRecord(value, name, ['num', 'den']);
 	const num = field(record, 'num', name);
 	const den = field(record, 'den', name);
@@ -363,7 +363,7 @@ function persistedRational(value: unknown, name: string): Rational {
 	return normalized;
 }
 
-function requiredTempoMap(value: HoldTempoMap | undefined): HoldTempoMap {
+function requiredTempoMap(value: HoldTempoMap | undefined) {
 	if (!value) throw new TypeError('A musical automation lane requires the project tempo map.');
 	return value;
 }

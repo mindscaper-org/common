@@ -172,7 +172,7 @@ export function planExportOfflineRenderStrategyAdmission(
 	}
 }
 
-function requireProject(value: unknown): EngineProject {
+function requireProject(value: unknown) {
 	if (!value || typeof value !== 'object') {
 		throw new TypeError('Export offline render project is required.');
 	}

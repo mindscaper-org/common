@@ -221,18 +221,18 @@ function sameSemantics(left: unknown, right: unknown) {
 	const declared = semantic(left);
 	return declared !== null && declared === semantic(right);
 }
-function semantic(value: unknown): string | null {
+function semantic(value: unknown) {
 	try { return canonicalizeNativeMediaSummaryValue(value); } catch { return null; }
 }
-function greatestCommonDivisor(left: bigint, right: bigint): bigint {
+function greatestCommonDivisor(left: bigint, right: bigint) {
 	while (right !== 0n) [left, right] = [right, left % right];
 	return left;
 }
-function record(value: unknown, label: string): Record<string, unknown> {
+function record(value: unknown, label: string) {
 	if (!isNonArrayObject(value)) nativeMediaPlanViolation('malformed', `${label} must be an object.`);
 	return value as Record<string, unknown>;
 }
-function deepFreeze<Value>(value: Value): Value {
+function deepFreeze<Value>(value: Value) {
 	if (value && typeof value === 'object' && !Object.isFrozen(value)) {
 		for (const nested of Object.values(value as Record<string, unknown>)) deepFreeze(nested);
 		Object.freeze(value);

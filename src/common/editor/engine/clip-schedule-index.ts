@@ -21,7 +21,7 @@ const projects = new WeakMap<EngineProject, ProjectIndex>();
 const uncachedProjects = new WeakSet<EngineProject>();
 
 /** Retain only immutable data-owned clip geometry; generic mutable documents stay uncached. */
-function projectIndex(project: EngineProject): ProjectIndex | null {
+function projectIndex(project: EngineProject) {
 	const existing = projects.get(project); if (existing) return existing;
 	if (uncachedProjects.has(project)) return null;
 	const descriptor = Object.getOwnPropertyDescriptor(project, 'clips');

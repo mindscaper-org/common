@@ -374,7 +374,7 @@ function dataRecord(
 	value: unknown,
 	name: string,
 	allowedKeys?: readonly string[],
-): Readonly<Record<string, unknown>> {
+) {
 	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype
 			&& Object.getPrototypeOf(value) !== null)) {

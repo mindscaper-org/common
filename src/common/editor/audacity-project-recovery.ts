@@ -88,7 +88,7 @@ function inspectRecoveryDatabase(database: unknown, overrides: ReadonlyMap<numbe
 	return recoverDocument(database, salvage, { applicationId, userVersion, schemaObjects, failures, sqliteIssue }, overrides);
 }
 
-function readCandidates(adapter: Adapter, tables: ReadonlySet<string>, failures: Failure[]): Candidate[] {
+function readCandidates(adapter: Adapter, tables: ReadonlySet<string>, failures: Failure[]) {
 	const output: Candidate[] = [];
 	for (const source of ['autosave', 'project', 'history'] as const) {
 		if (!tables.has(source === 'history' ? 'project_history' : source)) continue;
@@ -118,7 +118,7 @@ function recoverDocument(database: unknown,
 	const root = document.root as XmlNode;
 	const audio = new Map<number, RecoveredAudacityBlock>();
 	const unavailable = new Set<number>();
-	const readBlock = (blockId: number): RecoveredAudacityBlock | undefined => {
+	const readBlock = (blockId: number) => {
 		if (blockId <= 0 || unavailable.has(blockId)) return undefined;
 		const block = audio.get(blockId) ?? overrides.get(blockId) ?? inspectRecoverableAudacityBlock(database, blockId) ?? undefined;
 		if (block) audio.set(blockId, block);
@@ -129,7 +129,7 @@ function recoverDocument(database: unknown,
 		const block = readBlock(blockId);
 		return !block || block.nonFiniteSamples + block.unreadableRanges.reduce((total, range) => total + range.end - range.start, 0) >= block.usableFrames;
 	};
-	const storedSamples = (blockId: number): number | undefined => {
+	const storedSamples = (blockId: number) => {
 		const block = context.sqliteIssue ? overrides.get(blockId) : readBlock(blockId);
 		if (!block || context.sqliteIssue && !block.verifiedPageExtent || block.byteLength % (block.sampleFormat >>> 16)) return undefined;
 		return block.usableFrames || undefined;

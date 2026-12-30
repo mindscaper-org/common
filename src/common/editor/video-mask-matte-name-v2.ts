@@ -48,7 +48,7 @@ export function renameVideoMaskMatteGraphV2(value: unknown, nameValue: unknown):
 	return Object.freeze({ ...computation(graph), schemaVersion: 2, name: canonicalName(name) });
 }
 
-function computation(graph: VideoMaskMatteGraphV1OrV2): VideoMaskMatteGraphV1 {
+function computation(graph: VideoMaskMatteGraphV1OrV2) {
 	if (graph.schemaVersion === 1) return graph;
 	return Object.freeze({ schemaVersion: 1, id: graph.id, kind: graph.kind, inputs: graph.inputs,
 		nodes: graph.nodes, outputNodeId: graph.outputNodeId });

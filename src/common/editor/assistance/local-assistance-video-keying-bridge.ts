@@ -78,7 +78,7 @@ export function lazyLocalAssistanceVideoKeyingBridge(value: unknown): LocalAssis
 				frameRate: request.frameRate, timing, characteristics: normalized, sha256: claim.sha256 }) });
 	} });
 }
-function record(value: unknown): Readonly<Record<string, unknown>> {
+function record(value: unknown) {
 	if (!isNonArrayObject(value)) throw new TypeError('The keyed-video bridge returned an invalid record.');
 	return value as Readonly<Record<string, unknown>>;
 }

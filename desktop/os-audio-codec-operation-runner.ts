@@ -138,7 +138,7 @@ type ReviewedAudioCodecRequest = ReviewedAudioDecodeRequest | ReviewedAudioEncod
  * encoders admit one exact tuple per format, so an MP3 request whose strategy
  * varies the rate states none and never reaches them.
  */
-function encodeBitrateKbps(request: ReviewedAudioCodecRequest): number | null {
+function encodeBitrateKbps(request: ReviewedAudioCodecRequest) {
 	if (request.operation !== 'audio-encode') return null;
 	return request.format === 'mp3'
 		? desktopAudioMp3ConstantBitrateKbps(request.settings)
@@ -480,7 +480,7 @@ function addonDescriptor(value: unknown): OperatingSystemAudioCodecAddonDescript
 	return Object.freeze({ target: target as OperatingSystemAudioCodecTarget, path, sha256 });
 }
 
-function inspectedChild(value: unknown): OperatingSystemAudioCodecChild {
+function inspectedChild(value: unknown) {
 	if (!value || typeof value !== 'object') throw new TypeError('The OS audio codec helper child is invalid.');
 	const child = value as OperatingSystemAudioCodecChild;
 	if (typeof child.postMessage !== 'function' || typeof child.onMessage !== 'function'
@@ -490,7 +490,7 @@ function inspectedChild(value: unknown): OperatingSystemAudioCodecChild {
 	return child;
 }
 
-function exactRecord(value: unknown, fields: readonly string[], label: string): Record<string, unknown> {
+function exactRecord(value: unknown, fields: readonly string[], label: string) {
 	if (!isNonArrayObject(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) throw new TypeError(`${label} is invalid.`);
 	const descriptors = Object.getOwnPropertyDescriptors(value);
@@ -509,7 +509,7 @@ function dataProperty(value: unknown, name: string, label: string): unknown {
 	return descriptor.value;
 }
 
-function executionSignal(value: unknown): AbortSignal | undefined {
+function executionSignal(value: unknown) {
 	if (value === undefined) return undefined;
 	if (!(value instanceof AbortSignal)) throw new TypeError('The OS audio codec AbortSignal is invalid.');
 	return value;

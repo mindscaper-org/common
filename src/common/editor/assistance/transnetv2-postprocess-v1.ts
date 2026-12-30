@@ -101,7 +101,7 @@ export function createAssistanceTransNetV2BoundariesV1(
 	});
 }
 
-function sourceOrdinals(value: unknown, frameCount: number): readonly number[] {
+function sourceOrdinals(value: unknown, frameCount: number) {
 	if (!Array.isArray(value) || value.length !== frameCount) {
 		throw new RangeError('The TransNetV2 source-frame authority disagrees with its timing.');
 	}
@@ -117,7 +117,7 @@ function sourceOrdinals(value: unknown, frameCount: number): readonly number[] {
 	}));
 }
 
-function timing(value: unknown): readonly string[] {
+function timing(value: unknown) {
 	if (!Array.isArray(value) || value.length < 1 || value.length > MAXIMUM_SOURCE_FRAMES) {
 		throw new RangeError('The TransNetV2 timing authority exceeds its frame bound.');
 	}

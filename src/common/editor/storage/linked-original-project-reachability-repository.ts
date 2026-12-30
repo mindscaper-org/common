@@ -334,7 +334,7 @@ function storedProjectRevision(
 	primaryKey: IDBValidKey,
 	projectId: string,
 	validateProject: (value: unknown) => boolean,
-): StoredProjectRevision {
+) {
 	const record = closedRevisionRecord(value);
 	if (typeof record.key !== 'string' || record.key !== primaryKey
 		|| record.projectId !== projectId || record.key !== projectRevisionKey(projectId, record.revision)) {
@@ -352,7 +352,7 @@ function storedProjectRevision(
 	return { ...record, project: validatedProject } as StoredProjectRevision;
 }
 
-function closedRevisionRecord(value: unknown): Record<string, unknown> {
+function closedRevisionRecord(value: unknown) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError('A stored project revision must be an object.');
 	}
@@ -432,7 +432,7 @@ function canonicalOwnedTransientBindings(
 	value: unknown,
 	managedKindsValue: ReadonlySet<LinkedOriginalKind>,
 	maximumRoots: number,
-): readonly LinkedOriginalTransientBindingReference[] | null {
+) {
 	if (!Array.isArray(value) || value.length > maximumRoots) return null;
 	const references = new Map<string, LinkedOriginalTransientBindingReference>();
 	try {

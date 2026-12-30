@@ -418,12 +418,12 @@ async function boundedInputBytes(value: Blob | ArrayBuffer | ArrayBufferView, si
 	return bytes;
 }
 
-function wavBlob(value: Blob | ArrayBuffer | ArrayBufferView): Blob {
+function wavBlob(value: Blob | ArrayBuffer | ArrayBufferView) {
 	if (value instanceof Blob) return value;
 	return new Blob([ownedBytes(value)], { type: 'audio/wav' });
 }
 
-function ownedBytes(value: ArrayBuffer | ArrayBufferView): Uint8Array<ArrayBuffer> {
+function ownedBytes(value: ArrayBuffer | ArrayBufferView) {
 	if (value instanceof ArrayBuffer) return new Uint8Array(value.slice(0));
 	if (ArrayBuffer.isView(value)) {
 		return Uint8Array.from(byteViewOf(value));
@@ -437,7 +437,7 @@ function desktopAudioOutputBound(format: string, requested?: number) {
 		? Math.min(maximum, DESKTOP_AUDIO_CODEC_OUTPUT_LIMIT_BYTES) : maximum;
 }
 
-function desktopFormat(value: unknown): DesktopAudioCodecFormat {
+function desktopFormat(value: unknown) {
 	const canonical = canonicalMediaExportFormat(value) as string;
 	if (canonical === 'custom-ffmpeg') {
 		throw new DesktopAudioCodecRuntimeUnsupportedError(
@@ -494,7 +494,7 @@ function rendererBridge(value: unknown): DesktopAudioCodecRendererBridge {
 	});
 }
 
-function dataMethod(value: unknown, key: string, label: string): (...arguments_: never[]) => unknown {
+function dataMethod(value: unknown, key: string, label: string) {
 	if (!value || (typeof value !== 'object' && typeof value !== 'function')) {
 		throw new TypeError(`The ${label} is invalid.`);
 	}

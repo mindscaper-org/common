@@ -224,7 +224,7 @@ export class OwnedSourcePcmReadSessionRepository {
 	async #assertGenerationCurrent(
 		{ sources, sourceIds }: Pick<OwnedSourceGeneration, 'sources' | 'sourceIds'>,
 		signal?: AbortSignal,
-	): Promise<void> {
+	) {
 		throwIfAborted(signal);
 		const current = await this.#options.records.getGenerationFences(sourceIds);
 		throwIfAborted(signal);

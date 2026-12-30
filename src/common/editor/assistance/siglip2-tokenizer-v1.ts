@@ -127,7 +127,7 @@ function validatePipeline(root: Record<string, unknown>): void {
 	}
 }
 
-function initialPieces(value: string, vocabulary: ReadonlyMap<string, number>): string[] {
+function initialPieces(value: string, vocabulary: ReadonlyMap<string, number>) {
 	const result: string[] = [];
 	const encoder = new TextEncoder();
 	for (const character of value) {
@@ -143,7 +143,7 @@ function initialPieces(value: string, vocabulary: ReadonlyMap<string, number>): 
 	return result;
 }
 
-function mergePieces(initial: readonly string[], ranks: ReadonlyMap<string, number>): string[] {
+function mergePieces(initial: readonly string[], ranks: ReadonlyMap<string, number>) {
 	let pieces = [...initial];
 	while (pieces.length > 1) {
 		let bestRank = Number.POSITIVE_INFINITY;
@@ -184,7 +184,7 @@ function boundedText(value: unknown) {
 	return value;
 }
 
-function jsonObject(bytes: Uint8Array): Record<string, unknown> {
+function jsonObject(bytes: Uint8Array) {
 	if (!(bytes instanceof Uint8Array) || bytes.byteLength < 2
 		|| bytes.byteLength > MAXIMUM_TOKENIZER_BYTES) {
 		throw new RangeError('The SigLIP2 tokenizer artifact exceeds its exact byte bound.');
@@ -195,7 +195,7 @@ function jsonObject(bytes: Uint8Array): Record<string, unknown> {
 	return object(value, 'SigLIP2 tokenizer artifact');
 }
 
-function object(value: unknown, label: string): Record<string, unknown> {
+function object(value: unknown, label: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError(`The ${label} is invalid.`);
 	}

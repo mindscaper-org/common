@@ -16,7 +16,7 @@ let pending = false;
 
 scope.addEventListener('message', ({ data }) => { void execute(data); });
 
-async function execute(request: LegacyAudioImportRequest): Promise<void> {
+async function execute(request: LegacyAudioImportRequest) {
 	if (pending) return;
 	pending = true;
 	try {

@@ -142,7 +142,7 @@ export function readPhotoLibrarySelectionIdV1(value: unknown): string {
 	}
 	return value;
 }
-function readModifiers(value: PhotoLibrarySelectionModifiersV1): Readonly<{ toggle: boolean; range: boolean }> {
+function readModifiers(value: PhotoLibrarySelectionModifiersV1) {
 	const input = record(value, 'selection modifiers', ['toggle', 'range'], []);
 	for (const key of ['toggle', 'range']) if (Object.hasOwn(input, key) && typeof field(input, key, 'selection modifiers') !== 'boolean') {
 		throw new TypeError('Selection modifiers must be explicit booleans.');

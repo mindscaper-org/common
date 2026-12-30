@@ -259,7 +259,7 @@ export function admitVideoKeyframeEncoderWorkload(
 	});
 }
 
-function validateFrameSource(value: unknown): VideoKeyframeExportFrameSource {
+function validateFrameSource(value: unknown) {
 	const source = closedRecord(value, new Set([
 		'frameCount', 'startFrame', 'endFrame', 'sampleRate', 'canvas', 'frame',
 	]), 'video keyframe export frame source');
@@ -401,7 +401,7 @@ function closedRecord(
 	value: unknown,
 	allowed: ReadonlySet<string>,
 	name: string,
-): Readonly<Record<string, unknown>> {
+) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be a plain object.`);
 	}

@@ -276,7 +276,7 @@ export function createNyquistHostService(runtime: NyquistHostServiceRuntime) {
 		setLocalizedStatus(runtime.setStatus, runtime.copy, (runtime.copy.audacityPreviewPlaying ? "audacityPreviewPlaying" : "playing"), undefined, 'success');
 	}
 
-	function persistNyquistLabels(labels: readonly NyquistLabel[], name: unknown = null): string | null {
+	function persistNyquistLabels(labels: readonly NyquistLabel[], name: unknown = null) {
 		if (!labels.length) return null;
 		const project = runtime.getProject();
 		const members = sequenceTrackMembers(project, runtime.state.selectedTrackId);

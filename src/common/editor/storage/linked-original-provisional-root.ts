@@ -273,7 +273,7 @@ function rootPair(
 	return Object.freeze({ root, binding });
 }
 
-function storedRoot(value: unknown, primaryKey: IDBValidKey): LinkedOriginalProvisionalRoot {
+function storedRoot(value: unknown, primaryKey: IDBValidKey) {
 	if (typeof primaryKey !== 'string') {
 		throw new Error('Stored linked original provisional root does not have a string primary key.');
 	}
@@ -290,7 +290,7 @@ function optionalStoredBinding(value: unknown, key: string) {
 		: storedBinding(value, key);
 }
 
-function storedBinding(value: unknown, expectedKey: string): LinkedOriginalBinding {
+function storedBinding(value: unknown, expectedKey: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError('A provisionally rooted linked original stored binding must be an object.');
 	}
@@ -336,7 +336,7 @@ function frozenInventory(
 	});
 }
 
-function closedRootRecord(value: unknown): Record<string, unknown> {
+function closedRootRecord(value: unknown) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError('A linked original provisional root must be an object.');
 	}

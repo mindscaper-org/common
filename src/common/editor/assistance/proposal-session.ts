@@ -228,7 +228,7 @@ function normalizeProposals(value: unknown): readonly AssistanceProposal[] {
 	return Object.freeze(proposals);
 }
 
-function normalizeAssets(value: unknown): readonly Readonly<Record<string, unknown>>[] {
+function normalizeAssets(value: unknown) {
 	if (!Array.isArray(value) || value.length > MAX_ASSISTANCE_ASSETS) {
 		throw new RangeError('An assistance proposal session carries too many assets.');
 	}

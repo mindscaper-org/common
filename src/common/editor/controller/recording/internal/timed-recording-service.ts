@@ -173,7 +173,7 @@ export function createTimedRecordingService<TimerHandle>(
 			|| projectId !== runtime.getProjectId()) throw abortError();
 	}
 
-	function missedRecordingError(): Error {
+	function missedRecordingError() {
 		const missed = runtime.messages.missed;
 		const key = missed ? 'timedRecordingMissed' : 'timedRecordingPast';
 		return createLocalizedError(Error, { [key]: missed || runtime.messages.past }, key);
@@ -194,7 +194,7 @@ export function createTimedRecordingService<TimerHandle>(
 		}, delay);
 	}
 
-	function armActiveRecordingDeadline(scheduled: TimedRecordingDescriptor, recorder: RecordingControllerLike): void {
+	function armActiveRecordingDeadline(scheduled: TimedRecordingDescriptor, recorder: RecordingControllerLike) {
 		const { endTimeMs } = scheduled.options;
 		if (endTimeMs === undefined) return;
 		// Prefer the sample-aligned stop. If the audio clock stalls, the wall
@@ -276,9 +276,9 @@ export function createTimedRecordingService<TimerHandle>(
 	}
 
 	async function settleTimedRecorder(
-		recorder: RecordingControllerLike | null = state.recorder,
+		recorder = state.recorder,
 		checkOutcome = false,
-	): Promise<boolean | void> {
+	) {
 		let stopFailure: { reason: unknown } | null = null;
 		try {
 			if (!recorder) return;

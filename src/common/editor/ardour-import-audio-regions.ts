@@ -23,7 +23,7 @@ export function readArdourAudioRegion(region: XmlElement, regionId: string, time
 	}
 	if (duration.num <= 0) throw new RangeError('Ardour region length must be positive.');
 	const end = addRationals(start, duration);
-	const readControl = <T>(control: string, read: () => T, fallback: T): T => {
+	const readControl = <T>(control: string, read: () => T, fallback: T) => {
 		try { return read(); }
 		catch (error) {
 			if (!(error instanceof ArdourBeatClockUnavailableError)) throw error;
@@ -56,7 +56,7 @@ function regionGain(value: string | undefined) {
 	return Number(value);
 }
 
-function fadeLength(region: XmlElement, name: string, time: (value: string) => Rational): Rational {
+function fadeLength(region: XmlElement, name: string, time: (value: string) => Rational) {
 	if (['0', 'no', 'false'].includes(region.attributes[name === 'FadeIn' ? 'fade-in-active' : 'fade-out-active'] ?? '')) return { num: 0, den: 1 };
 	const fade = childElement(region, name), events = fade && childElement(childElement(fade, 'AutomationList') ?? fade, 'events');
 	if (['0', 'no', 'false'].includes(fade?.attributes.active ?? '')) return { num: 0, den: 1 };

@@ -237,7 +237,7 @@ function prepareIndividualOutput(
 function renderedOriginalRemovalCommands(
 	project: ControllerProject,
 	track: ControllerTrack,
-): AudioEditorCommand[] {
+) {
 	const clipIds = track.clipIds ?? [];
 	const targets = new Set(clipIds);
 	const groupedIds = project.clips.filter(clip => targets.has(clip.id) && clip.groupId).map(clip => clip.id);
@@ -250,7 +250,7 @@ function renderedOriginalRemovalCommands(
 function freezeRemovalCommands(
 	project: ControllerProject,
 	track: ControllerTrack,
-): AudioEditorCommand[] {
+) {
 	if (!isSoundscaperProductionProject(project) || track.audioFreeze == null) return [];
 	return [{
 		type: 'audio-freeze/remove',
@@ -264,7 +264,7 @@ function renderedTrack(
 	id: string,
 	name: string,
 	project: ControllerProject,
-): Record<string, unknown> {
+) {
 	const rendered: Record<string, unknown> = {
 		...template,
 		id,
@@ -400,7 +400,7 @@ function combinedPlacement(
 function topLevelFolderId(
 	node: Record<string, unknown>,
 	parentById: ReadonlyMap<string, unknown>,
-): string | null {
+) {
 	if (typeof node.parentFolderId !== 'string') return null;
 	let parentId = node.parentFolderId;
 	while (typeof parentById.get(parentId) === 'string') parentId = String(parentById.get(parentId));

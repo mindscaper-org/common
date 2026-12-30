@@ -4,7 +4,6 @@ import { throwIfScapeAborted } from '../scape/abort.ts';
 import {
 	assertScapeArchiveByteSource,
 	createBlobScapeArchiveByteSource,
-	type ScapeArchiveByteSource,
 } from '../scape/archive-byte-source.ts';
 import { readScapeArchiveEnvelope } from './scape-archive-envelope.ts';
 import { type ScapeArchiveLimits } from '../scape/archive-limits.ts';
@@ -88,7 +87,7 @@ export async function copyFutureScapeArchive(
 	});
 }
 
-function archiveByteSource(input: ScapeProjectInput): ScapeArchiveByteSource {
+function archiveByteSource(input: ScapeProjectInput) {
 	if (input instanceof Blob) return createBlobScapeArchiveByteSource(input);
 	assertScapeArchiveByteSource(input);
 	return input;

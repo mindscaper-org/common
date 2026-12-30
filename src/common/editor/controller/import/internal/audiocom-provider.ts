@@ -37,7 +37,7 @@ function providerOrigin(value: unknown, location?: Pick<Location, 'origin' | 'pr
 	return url.origin;
 }
 
-function canonicalOrigin(value: unknown): URL {
+function canonicalOrigin(value: unknown) {
 	if (typeof value !== 'string') throw new Error('Invalid audio provider origin.');
 	const url = new URL(value);
 	const local = url.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);

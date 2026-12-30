@@ -29,7 +29,7 @@ function isObject(value: unknown): value is Readonly<Record<string, unknown>> {
 	return Boolean(value) && typeof value === 'object';
 }
 
-function requireWriter(value: unknown): RecordingSourceWriter {
+function requireWriter(value: unknown) {
 	if (!isObject(value)
 		|| typeof value.framesWritten !== 'number'
 		|| typeof value.write !== 'function'
@@ -50,7 +50,7 @@ function optionalSelection(value: unknown): RecordingSelection | null {
 	return Object.freeze({ startFrame: Number(value.startFrame), endFrame: Number(value.endFrame) });
 }
 
-function optionalResampler(value: unknown): RecordingPreviewResampler | null {
+function optionalResampler(value: unknown) {
 	if (value == null) return null;
 	if (!isObject(value) || typeof value.push !== 'function') {
 		throw new TypeError('The recording finalization resampler is invalid.');
@@ -58,7 +58,7 @@ function optionalResampler(value: unknown): RecordingPreviewResampler | null {
 	return value as unknown as RecordingPreviewResampler;
 }
 
-function optionalPreview(value: unknown): RecordingPreview | null {
+function optionalPreview(value: unknown) {
 	if (value == null) return null;
 	if (!isObject(value)) throw new TypeError('The recording finalization preview is invalid.');
 	return value as unknown as RecordingPreview;

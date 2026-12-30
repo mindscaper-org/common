@@ -165,7 +165,7 @@ function timelineFrame(
 
 function videoSignals(
 	value: LocalAssistanceGuidedHighlightVideoSignalsV1,
-): LocalAssistanceGuidedHighlightVideoSignalsV1 {
+) {
 	if (!value || value.schemaVersion !== 1 || value.kind !== 'highlight-video-signals'
 		|| !Number.isSafeInteger(value.sampleRate) || value.sampleRate < 1
 		|| !Number.isSafeInteger(value.selectionStartFrame) || value.selectionStartFrame < 0

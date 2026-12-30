@@ -47,7 +47,7 @@ export function readPcmWorkerInput(input: Blob | ArrayBuffer): { size: number; r
 		return window.subarray(offset - start, offset - start + length);
 	} };
 
-	function readExact(offset: number, length: number): Uint8Array<ArrayBuffer> {
+	function readExact(offset: number, length: number) {
 		const bytes = reader.readAsArrayBuffer(source.slice(offset, offset + length));
 		if (bytes.byteLength !== length) throw new RangeError('The compressed audio source returned an incomplete worker read.');
 		return new Uint8Array(bytes);

@@ -99,7 +99,7 @@ function incrementRenderCacheRevision(clip: DataRecord) {
 	clip.renderCacheRevision = Number(current) + 1;
 }
 
-function warpProject(project: EditorCommandProject): MutableAudioWarpProject {
+function warpProject(project: EditorCommandProject) {
 	const candidate = project as MutableAudioWarpProject;
 	if (!isAudioWarpProjectSchema(candidate)) {
 		throw new RangeError('Audio warp commands require an exact audio-warp project schema.');

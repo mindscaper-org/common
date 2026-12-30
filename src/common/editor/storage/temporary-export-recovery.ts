@@ -25,7 +25,7 @@ export function createTemporaryExportRecoveryLoop(
 	});
 	let running = false;
 	let scheduled = false;
-	const start = (): Promise<void> | undefined => {
+	const start = () => {
 		if (running || scheduled) return;
 		running = true;
 		return Promise.resolve().then(scan).then(

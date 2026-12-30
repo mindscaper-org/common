@@ -120,7 +120,7 @@ function dimension(value: unknown) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1 || value > 65_536) throw new RangeError('Export text delivery dimensions are invalid.');
 	return value;
 }
-function capture<Key extends keyof ImageExportTextCanvasV1>(canvas: ImageExportTextCanvasV1, key: Key): ImageExportTextCanvasV1[Key] {
+function capture<Key extends keyof ImageExportTextCanvasV1>(canvas: ImageExportTextCanvasV1, key: Key) {
 	let owner: object | null = canvas;
 	for (let depth = 0; owner && depth < 32; depth++) {
 		const descriptor = Object.getOwnPropertyDescriptor(owner, key);

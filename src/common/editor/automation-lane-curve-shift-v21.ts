@@ -34,11 +34,11 @@ export function shiftAutomationLaneCurveV21(curve: EditableAutomationCurveV21, t
 		beat: exactFraction(event.beat), frame: integerFraction(project(event.beat)),
 		samplesPerBeat: divideFractions(integerFraction(60 * options.sampleRate), exactFraction(event.bpm)),
 	}));
-	const toFrame = (beat: ExactInterpolationFraction): ExactInterpolationFraction => {
+	const toFrame = (beat: ExactInterpolationFraction) => {
 		const event = active(facts, beat, 'beat');
 		return addFractions(event.frame, multiplyFractions(subtractFractions(beat, event.beat), event.samplesPerBeat));
 	};
-	const toBeat = (frame: ExactInterpolationFraction): ExactInterpolationFraction => {
+	const toBeat = (frame: ExactInterpolationFraction) => {
 		const event = active(facts, frame, 'frame');
 		return addFractions(event.beat, divideFractions(subtractFractions(frame, event.frame), event.samplesPerBeat));
 	};
@@ -55,7 +55,7 @@ export function shiftAutomationLaneCurveV21(curve: EditableAutomationCurveV21, t
 	return mapCurve(curve, position => toBeat(addFractions(toFrame(position), delta)));
 }
 
-function active(events: readonly ClockEvent[], position: ExactInterpolationFraction, key: 'beat' | 'frame'): ClockEvent {
+function active(events: readonly ClockEvent[], position: ExactInterpolationFraction, key: 'beat' | 'frame') {
 	let lower = 1, upper = events.length;
 	while (lower < upper) {
 		const middle = (lower + upper) >>> 1;

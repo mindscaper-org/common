@@ -206,7 +206,7 @@ export function createAssistanceRuntimeFamilyRouter(options: AssistanceRuntimeFa
 		slot: FamilySlot,
 		request: AssistanceRuntimeFamilyJobRequestV1,
 		runOptions: AssistanceRuntimeFamilyRunOptions,
-	): Promise<unknown> {
+	) {
 		idleUnloads.cancel(slot.familyId);
 		await admitPower(request, runOptions);
 		if (disposed) throw failure('disposed', request, 'The runtime-family router is disposed.');
@@ -305,7 +305,7 @@ export function createAssistanceRuntimeFamilyRouter(options: AssistanceRuntimeFa
 		slot: FamilySlot,
 		request: AssistanceRuntimeFamilyJobRequestV1,
 		signal?: AbortSignal,
-	): Promise<AssistanceRuntimeFamilyProcess> {
+	) {
 		if (slot.process) return slot.process;
 		if (slot.starting) return slot.starting;
 		const starting = (async () => {
@@ -372,7 +372,7 @@ export function createAssistanceRuntimeFamilyRouter(options: AssistanceRuntimeFa
 	function descriptorFor(
 		slot: FamilySlot,
 		process: AssistanceRuntimeFamilyProcess,
-	): AssistanceRuntimeFamilyDescriptor {
+	) {
 		const descriptor = descriptors.get(process);
 		if (!descriptor || descriptor.familyId !== slot.familyId) {
 			throw new Error('The runtime-family process lost its authenticated descriptor.');
@@ -414,13 +414,13 @@ export function createAssistanceRuntimeFamilyRouter(options: AssistanceRuntimeFa
 		slot.crashes.record();
 	}
 
-	async function cancelActive(slot: FamilySlot): Promise<void> {
+	async function cancelActive(slot: FamilySlot) {
 		const active = slot.active;
 		if (!active || active.settled || active.cancelling) return;
 		active.cancelling = true;
 		let deadline: ReturnType<typeof setTimeout> | null = null;
 		let containment: Promise<boolean> | null = null;
-		const containProcess = (): Promise<boolean> => {
+		const containProcess = () => {
 			containment ??= terminateProcess(slot, active.process);
 			return containment;
 		};
@@ -469,7 +469,7 @@ export function createAssistanceRuntimeFamilyRouter(options: AssistanceRuntimeFa
 	async function terminateProcess(
 		slot: FamilySlot,
 		process: AssistanceRuntimeFamilyProcess,
-	): Promise<boolean> {
+	) {
 		expectedTerminations.add(process);
 		if (slot.process === process) slot.process = null;
 		try { await process.terminate(); return true; }
@@ -481,7 +481,7 @@ export function createAssistanceRuntimeFamilyRouter(options: AssistanceRuntimeFa
 		await process.shutdown();
 	}
 
-	function settle(slot: FamilySlot, active: ActiveJob, error: Error | null, value?: unknown): void {
+	function settle(slot: FamilySlot, active: ActiveJob, error: Error | null, value?: unknown) {
 		if (active.settled) return;
 		active.settled = true;
 		if (active.durationTimer) clearTimeoutImpl(active.durationTimer);
@@ -519,7 +519,7 @@ export function createAssistanceRuntimeFamilyRouter(options: AssistanceRuntimeFa
 		slots[familyId].crashes.clear();
 	}
 
-	function beginDisposal(): AssistanceRuntimeFamilyProcess[] {
+	function beginDisposal() {
 		if (disposed) return [];
 		disposed = true;
 		idleUnloads.dispose();

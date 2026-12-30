@@ -192,7 +192,7 @@ function closedDataRecord(
 	allowed: ReadonlySet<string>,
 	required: ReadonlySet<string>,
 	name: string,
-): DataRecord {
+) {
 	if (!isPlainRecord(value)) throw new TypeError(`${name} must be a plain data object.`);
 	const snapshot = Object.create(null) as DataRecord;
 	const present = new Set<string>();

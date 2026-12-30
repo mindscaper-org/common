@@ -23,7 +23,7 @@ function boundedFrames(value: unknown, durationFrames: number) {
 	return Math.min(value as number, Math.floor((durationFrames - 1) / 2));
 }
 
-function uniqueBoundaryClip(clips: readonly PunchTransitionClip[], frame: number): PunchTransitionClip | null {
+function uniqueBoundaryClip(clips: readonly PunchTransitionClip[], frame: number) {
 	let candidate: PunchTransitionClip | null = null;
 	for (const clip of clips) {
 		if (clip.timelineStartFrame >= frame || clip.timelineStartFrame + clip.durationFrames <= frame) continue;

@@ -269,7 +269,7 @@ export function detectOwnedPcmTransients(
 
 function detectTransientPcm(
 	channels: readonly Float32Array[], options: Readonly<DetectPcmTransientsOptions>, owned: boolean,
-): Readonly<TransientAnalysisResult> {
+) {
 	const frameCount = validatePcmChannels(channels);
 	const sourceStartFrame = nonNegativeSafeInteger(options.sourceStartFrame ?? 0, 'sourceStartFrame');
 	const sourceEndFrame = safeAdd(sourceStartFrame, frameCount, 'Transient analysis source range');
@@ -337,7 +337,7 @@ function detectTransientPcm(
 	return result(channelPolicy, parameters, sourceRange, candidates);
 }
 
-function validatePcmChannels(channels: readonly Float32Array[]): number {
+function validatePcmChannels(channels: readonly Float32Array[]) {
 	if (!Array.isArray(channels) || channels.length < 1
 		|| channels.length > TRANSIENT_ANALYSIS_LIMITS.maximumChannels) {
 		throw new RangeError(

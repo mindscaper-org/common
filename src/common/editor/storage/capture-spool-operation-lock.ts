@@ -71,7 +71,7 @@ export async function acquireCaptureSessionLifetime(
 async function withCrossContextLock<Result>(
 	name: string,
 	operation: () => Promise<Result>,
-): Promise<Result> {
+) {
 	const locks = globalThis.navigator?.locks;
 	if (locks && typeof locks.request === 'function') {
 		return locks.request(name, { mode: 'exclusive' }, operation);
@@ -89,7 +89,7 @@ function isNodeTestRuntime() {
 	return processValue?.release?.name === 'node';
 }
 
-async function withLocalLock<Result>(name: string, operation: () => Promise<Result>): Promise<Result> {
+async function withLocalLock<Result>(name: string, operation: () => Promise<Result>) {
 	const previous = localQueues.get(name) ?? Promise.resolve();
 	let release!: () => void;
 	const held = new Promise<void>((resolve) => { release = resolve; });

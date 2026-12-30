@@ -7,7 +7,7 @@ export function createStreamedPcmWriter(writer: EffectResultSourceWriter, width:
 	assertCurrent: () => void, append?: (channels: Float32Array[]) => void) {
 	const pending = Array.from({ length: width }, () => new Float32Array(chunkFrames));
 	let fill = 0, frames = 0;
-	async function flush(): Promise<void> {
+	async function flush() {
 		if (!fill) return;
 		assertCurrent(); const packet = pending.map(channel => channel.subarray(0, fill)); append?.(packet);
 		await writer.write(packet); assertCurrent(); frames += fill; fill = 0;

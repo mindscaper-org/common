@@ -256,7 +256,7 @@ function exportSrtCue(
 	style: VideoCaptionStyleV1 | undefined,
 	sampleRate: number,
 	losses: VideoCaptionInterchangeLossV1[],
-): string {
+) {
 	losses.push(captionLoss('cue-identity-omitted', `cues.${cue.id}.id`, 'SRT uses a numeric cue sequence.', { id: cue.id }));
 	const timing = exportMillisecondTiming(cue, sampleRate, 'srt', losses);
 	if (style) losses.push(captionLoss('style-properties-omitted', `cues.${cue.id}.styleId`, 'SRT preserves whole-cue emphasis and omits the remaining style information.', { id: style.id }));
@@ -280,7 +280,7 @@ function exportWebVttCue(
 		speakers: ReadonlyMap<string, VideoCaptionTrackV1['speakers'][number]> }>,
 	sampleRate: number,
 	losses: VideoCaptionInterchangeLossV1[],
-): string {
+) {
 	const style = cue.styleId === null ? null : definitions.styles.get(cue.styleId) ?? null;
 	const speaker = cue.speakerId === null ? null : definitions.speakers.get(cue.speakerId) ?? null;
 	const settings = style === null ? '' : ` align:${style.textAlign}`;
@@ -318,7 +318,7 @@ function exportMillisecondTiming(
 	sampleRate: number,
 	format: 'srt' | 'webvtt',
 	losses: VideoCaptionInterchangeLossV1[],
-): string {
+) {
 	const start = frameToMilliseconds(cue.startFrame, sampleRate);
 	const end = frameToMilliseconds(cue.endFrame, sampleRate);
 	let endMilliseconds = end.milliseconds;
@@ -397,7 +397,7 @@ function textStyleId(
 	markup: { bold: boolean; italic: boolean; underline: boolean },
 	align: VideoCaptionStyleV1['textAlign'] | null,
 	state: TextImportState,
-): string {
+) {
 	const signature = `${Number(markup.bold)}${Number(markup.italic)}${Number(markup.underline)}:${align ?? 'center'}`;
 	const existing = state.styleIds.get(signature);
 	if (existing) return existing;
@@ -428,7 +428,7 @@ function textSpeakerId(name: string, state: TextImportState) {
 	return id;
 }
 
-function uniqueCueId(preferred: string | null, index: number, state: TextImportState): string {
+function uniqueCueId(preferred: string | null, index: number, state: TextImportState) {
 	if (preferred !== null && STABLE_ID.test(preferred) && !state.cueIds.has(preferred)) {
 		state.cueIds.add(preferred);
 		return preferred;
@@ -453,12 +453,12 @@ function parseVttSettings(value: string): VideoCaptionStyleV1['textAlign'] | nul
 	return align;
 }
 
-function subtitleBlocks(text: string): string[] {
+function subtitleBlocks(text: string) {
 	const trimmed = text.replace(/^\n+/u, '').replace(/\n+$/u, '');
 	return trimmed === '' ? [] : trimmed.split(/\n{2,}/u);
 }
 
-function webVttBlocks(lines: readonly string[], firstLine: number): string[] {
+function webVttBlocks(lines: readonly string[], firstLine: number) {
 	const blocks: string[] = [];
 	let start = firstLine;
 	for (let index = firstLine; index < lines.length; index++) {
@@ -492,7 +492,7 @@ function vttClockParts(match: RegExpMatchArray, offset: number) {
 		+ BigInt(match[offset + 2] ?? 0)) * 1_000n + BigInt(match[offset + 3] ?? 0);
 }
 
-function formatMilliseconds(value: number, format: 'srt' | 'webvtt'): string {
+function formatMilliseconds(value: number, format: 'srt' | 'webvtt') {
 	const milliseconds = value % 1_000;
 	const totalSeconds = Math.floor(value / 1_000);
 	const seconds = totalSeconds % 60;

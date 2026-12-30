@@ -197,7 +197,7 @@ export class VideoProxyClaimRepository {
 	}
 }
 
-function requiredStagingStore(store: IDBObjectStore | undefined): IDBObjectStore {
+function requiredStagingStore(store: IDBObjectStore | undefined) {
 	if (!store) throw new Error('The media asset staging store is unavailable.');
 	return store;
 }
@@ -363,7 +363,7 @@ function closedRecord<const Fields extends readonly string[]>(
 	value: unknown,
 	fields: Fields,
 	label: string,
-): Record<Fields[number], unknown> {
+) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${label} must be a plain record.`);
 	const prototype = Object.getPrototypeOf(value);
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${label} must be a plain record.`);

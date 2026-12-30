@@ -192,7 +192,7 @@ function positiveInteger(value: unknown, name: string) {
 	return value;
 }
 
-function pixelValue<T extends string>(value: unknown, values: readonly T[], name: string): T {
+function pixelValue<T extends string>(value: unknown, values: readonly T[], name: string) {
 	if (typeof value !== 'string' || !values.includes(value as T)) {
 		throw new RangeError(`Unsupported pixel frame ${name}.`);
 	}

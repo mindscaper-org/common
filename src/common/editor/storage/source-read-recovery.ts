@@ -75,7 +75,7 @@ function boundedRead<Value>(
 	timeoutMs: number,
 	parent?: AbortSignal,
 	discardLateValue?: (value: Value) => PromiseLike<unknown> | unknown,
-): Promise<Value> {
+) {
 	const controller = new AbortController();
 	const relayAbort = () => controller.abort(parent?.reason);
 	parent?.addEventListener('abort', relayAbort, { once: true });

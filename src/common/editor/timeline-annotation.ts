@@ -311,7 +311,7 @@ function annotationArray(value: unknown, name: string): readonly unknown[] {
 	return value;
 }
 
-function annotationRecord(value: unknown, name: string): DataRecord {
+function annotationRecord(value: unknown, name: string) {
 	if (!isPlainRecord(value)) throw new TypeError(`${name} must be an object.`);
 	return value;
 }
@@ -341,7 +341,7 @@ function annotationAnchor(value: unknown, name: string): TimelineAnnotationV11['
 	return value;
 }
 
-function annotationColor(value: unknown, name: string): TimelineAnnotationColor {
+function annotationColor(value: unknown, name: string) {
 	if (typeof value !== 'string' || !COLOR_SET.has(value)) throw new RangeError(`${name} is unsupported.`);
 	return value as TimelineAnnotationColor;
 }
@@ -373,7 +373,7 @@ function canonicalString(value: unknown, name: string, maximumLength: number, al
 	return value;
 }
 
-function normalizeCoordinate(value: unknown, name: string): Rational {
+function normalizeCoordinate(value: unknown, name: string) {
 	if (typeof value === 'object') assertClosedRational(value, name);
 	if (typeof value !== 'number' && !isPlainRecord(value)) throw new TypeError(`${name} must be rational.`);
 	const result = normalizeRational(value as RationalInput, {
@@ -383,7 +383,7 @@ function normalizeCoordinate(value: unknown, name: string): Rational {
 	return result;
 }
 
-function canonicalCoordinate(value: unknown, name: string): Rational {
+function canonicalCoordinate(value: unknown, name: string) {
 	if (!isPlainRecord(value)) throw new TypeError(`${name} must be a canonical rational wire object.`);
 	assertClosedRational(value, name);
 	const num = requireNonNegativeSafeInteger(value.num, `${name}.num`, true);

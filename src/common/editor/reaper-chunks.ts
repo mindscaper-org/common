@@ -64,7 +64,7 @@ export function reaperChildren(entries: readonly ReaperEntry[], name: string): r
 	return entries.filter((entry): entry is ReaperChunk => entry.kind === 'chunk' && entry.name === name);
 }
 
-function tokenize(line: string): string[] {
+function tokenize(line: string) {
 	const tokens: string[] = [];
 	let index = 0;
 	while (index < line.length) {

@@ -187,7 +187,7 @@ export default function FramescaperFinishingDialog({
 		});
 	};
 	let captionImportSummary: PresentationFeedback = '';
-	const commitSidecar = async (current: () => boolean, format: VideoCaptionInterchangeFormatV1, sidecar: string, prefix?: string): Promise<void> => {
+	const commitSidecar = async (current: () => boolean, format: VideoCaptionInterchangeFormatV1, sidecar: string, prefix?: string) => {
 		const imported = importFramescaperCaptionSidecar({
 			project, format, text: sidecar,
 			trackId: captionTrackId, sequenceId: captionSequenceId,
@@ -209,7 +209,7 @@ export default function FramescaperFinishingDialog({
 	const importSidecar = () => {
 		if (!captionDraftDirty) perform(current => commitSidecar(current, captionFormat, captionSidecar), () => captionImportSummary);
 	};
-	const applyCaptionFile = (file?: Blob): void => {
+	const applyCaptionFile = (file?: Blob) => {
 		if (captionDraftDirty) return;
 		if (!file && !fileService.isDesktop) {
 			captionFileRef.current?.click();
@@ -246,7 +246,7 @@ export default function FramescaperFinishingDialog({
 		captionImportSummary = cancelled ? { key: 'captionFileSaveCancelled' } : lossSummary(exported.losses.length);
 	}, () => captionImportSummary, true);
 	let cubeLutSummary: PresentationFeedback = '';
-	const importCubeLutFile = (file?: Blob): void => {
+	const importCubeLutFile = (file?: Blob) => {
 		if (blocked || finishingDraftDirty) return;
 		if (!file && !fileService.isDesktop) {
 			cubeLutFileRef.current?.click();

@@ -156,7 +156,7 @@ export async function inspectFramescaperGrantedFile(
 async function inspectGrantedOutputTree(
 	grant: FramescaperNativeRootGrant,
 	relativePath: string,
-): Promise<NativeMediaAuthenticatedOutputTree | null> {
+) {
 	const path = await grantedPath(grant, relativePath, false);
 	let stat: Awaited<ReturnType<typeof lstat>>;
 	try {
@@ -178,7 +178,7 @@ async function publicationSiblings(
 	grant: FramescaperNativeRootGrant,
 	temporaryRelativePath: string,
 	relativeDestination: string,
-): Promise<Readonly<{ temporary: string; destination: string }>> {
+) {
 	const temporary = await grantedPath(grant, temporaryRelativePath, true);
 	const destination = await grantedPath(grant, relativeDestination, false);
 	if (dirname(temporary) !== dirname(destination)) {
@@ -191,7 +191,7 @@ async function grantedPath(
 	grant: FramescaperNativeRootGrant,
 	relativePath: string,
 	requireTarget: boolean,
-): Promise<string> {
+) {
 	await assertDirectoryIdentity(grant);
 	const relativeDestination = publicationRelativePath(relativePath);
 	const target = resolve(grant.rootPath, ...relativeDestination.split('/'));

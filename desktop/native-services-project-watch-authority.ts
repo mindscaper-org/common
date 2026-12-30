@@ -164,7 +164,7 @@ function bundleRecord(value: unknown): Readonly<{
 	return Object.freeze({ document, projectRevision: Number(projectRevision), sha256 });
 }
 
-function domainRecord(value: unknown, label: string): Readonly<Record<string, unknown>> {
+function domainRecord(value: unknown, label: string) {
 	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`Baseline watch ${label} must be a plain record.`);

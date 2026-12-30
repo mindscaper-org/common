@@ -204,7 +204,7 @@ function readOutcome(value: unknown): PhotoLibraryOriginalBodyInspectionV1 {
 	if (status === 'corrupt' && (reason === 'size' || reason === 'digest')) return Object.freeze({ status, reason });
 	throw new TypeError('Unsupported original body inspection outcome.');
 }
-function readCursor(value: unknown): string | null | undefined {
+function readCursor(value: unknown) {
 	if (value === undefined || value === null) return value;
 	if (typeof value !== 'string' || new TextEncoder().encode(value).byteLength > CURSOR_BYTES) throw new RangeError('Original inspection cursor exceeds2KiB.');
 	return value;
@@ -218,7 +218,7 @@ function text(value: unknown, maximum: number) {
 	if (typeof value !== 'string' || value.length > maximum) throw new TypeError('Original recovery text exceeds its scalar bound.');
 	return value;
 }
-function callback(value: unknown): (...args: never[]) => unknown {
+function callback(value: unknown) {
 	if (typeof value !== 'function') throw new TypeError('Original recovery requires its borrowed Session callback.');
 	return value as (...args: never[]) => unknown;
 }

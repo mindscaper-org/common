@@ -203,7 +203,7 @@ function isDirectClipMaterial(clip: NativeClip, source: NativeSource, allowNativ
 		&& clip.sourceStartFrame + clip.sourceDurationFrames + clip.trimEndFrames === source.frameCount;
 }
 
-function hasDirectProgrammeRoutes(mixer: unknown, tracks: ReadonlyMap<string, DirectTrack>): boolean {
+function hasDirectProgrammeRoutes(mixer: unknown, tracks: ReadonlyMap<string, DirectTrack>) {
 	let graph;
 	try { graph = normalizeMixerGraphV21(mixer); } catch { return false; }
 	if (graph.groups.length || graph.sends.length || graph.cues.length || graph.vcas.length || graph.outputs.length !== 1

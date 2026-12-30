@@ -192,7 +192,7 @@ function selectVisibleVideoSources(
 	}));
 }
 
-function normalizeRequiredSourceIds(value: readonly string[] | undefined): readonly string[] | null {
+function normalizeRequiredSourceIds(value: readonly string[] | undefined) {
 	if (value === undefined) return null;
 	if (!Array.isArray(value) || value.length > 4_096) {
 		throw new RangeError('requiredSourceIds must be a bounded array.');
@@ -228,7 +228,7 @@ function assertTimingLoadCurrent(options: VideoExportTimingOptions) {
 	options.assertCurrent();
 }
 
-function record(value: unknown, name: string): DataRecord {
+function record(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 	return value as DataRecord;
 }
@@ -250,14 +250,14 @@ function stringId(value: unknown, name: string): string {
 	return value;
 }
 
-function rationalRate(value: unknown, name: string): Readonly<{ num: number; den: number }> {
+function rationalRate(value: unknown, name: string) {
 	const rate = record(value, name);
 	const num = positiveSafeInteger(rate.num, `${name}.num`);
 	const den = positiveSafeInteger(rate.den, `${name}.den`);
 	return Object.freeze({ num, den });
 }
 
-function deepFreeze<Value>(value: Value): Value {
+function deepFreeze<Value>(value: Value) {
 	if (!value || typeof value !== 'object') return value;
 	for (const nested of Object.values(value)) deepFreeze(nested);
 	return Object.isFrozen(value) ? value : Object.freeze(value);

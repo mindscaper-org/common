@@ -65,7 +65,7 @@ export function createEditorEditService(runtime: EditServiceRuntime): HandleEdit
 	}
 
 	/** A restored exact selection owns the primary clip and its track. */
-	function restoreClipFocus(project: EditingAuthorityProject): void {
+	function restoreClipFocus(project: EditingAuthorityProject) {
 		const clipIds = project.selection?.clipIds;
 		if (!clipIds?.length) return;
 		const current: unknown = state.selectedClipId;
@@ -80,7 +80,7 @@ export function createEditorEditService(runtime: EditServiceRuntime): HandleEdit
 	}
 
 	/** Where the transport's playhead sits, for a runtime that has a transport. */
-	function playheadFrame(): number | undefined {
+	function playheadFrame() {
 		if (typeof engine?.getPositionFrames !== 'function') return undefined;
 		const frame = engine.getPositionFrames();
 		if (!isFiniteNumber(frame) || frame < 0) return undefined;

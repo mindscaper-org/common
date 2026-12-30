@@ -43,7 +43,7 @@ export function shadeMotionPlaneFragment(lighting: MotionLighting, camera: Motio
 	pixels[slot] = Math.min(alpha, r); pixels[slot + 1] = Math.min(alpha, g); pixels[slot + 2] = Math.min(alpha, b);
 }
 
-function shadowTransmission(camera: MotionCamera, receiver: MotionDepthPlane, planes: readonly MotionDepthPlane[], x: number, y: number, z: number, dx: number, dy: number, dz: number, scratch: Float64Array, lens: MotionVector2): number {
+function shadowTransmission(camera: MotionCamera, receiver: MotionDepthPlane, planes: readonly MotionDepthPlane[], x: number, y: number, z: number, dx: number, dy: number, dz: number, scratch: Float64Array, lens: MotionVector2) {
 	let transmission = 1;
 	for (const caster of planes) {
 		if (caster === receiver || !caster.layer.state.material.castsShadows) continue;

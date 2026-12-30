@@ -104,7 +104,7 @@ function captureBrushCurrentFrame(request: ReturnType<typeof prepareBrushRequest
 		? captureVideoMaskLuminanceFrameV1(field(request.input, 'currentFrame', 'scoped brush mask request'), request.width, request.height) : undefined;
 }
 async function runBrushGraph<Result>(request: ReturnType<typeof prepareBrushRequest>, consume: (coverage: Plane) => Result | Promise<Result>,
-	scope: unknown, source?: Readonly<CapturedVideoMaskLuminanceFrameV1>): Promise<Result> {
+	scope: unknown, source?: Readonly<CapturedVideoMaskLuminanceFrameV1>) {
 	admitBrushScopeWorkingBytes(request, scope);
 	const brushInputs = new Map<string, Readonly<BrushMaskResourceV1>>();
 	for (const key of request.prepared.retainedStorageKeys) brushInputs.set(key, scopedBrushMaskResourceV1(scope, key));

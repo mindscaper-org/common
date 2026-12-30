@@ -151,7 +151,7 @@ function readOriginal(value: unknown): Readonly<RawDecodedOriginalV1> {
 	const input = readResponse(value, 'original') as Readonly<Record<string, unknown>>;
 	return Object.freeze({ frame: readNativeFrame(field(input, 'frame', 'RAW Original')), rawFlip: scalar(input, 'rawFlip', 0, 7) });
 }
-function readNativeFrame(value: unknown): RawDecodedFrameV1 {
+function readNativeFrame(value: unknown) {
 	const frame = readPixelFrameV1(value, FRAME_LIMITS);
 	if (frame.descriptor.sampleFormat !== 'unorm16' || frame.descriptor.primaries !== 'srgb' || frame.descriptor.transfer !== 'linear'
 		|| !(frame.pixels instanceof Uint16Array)) throw new TypeError('RAW worker requires linear sRGB RGBA16.');
@@ -179,7 +179,7 @@ function scalar(input: Readonly<Record<string, unknown>>, name: string, low: num
 	const value = field(input, name, 'RAW embedded preview');
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < low || value > high) throw new RangeError('RAW preview requires bounded integer metadata.'); return value;
 }
-function captureInput(value: unknown): Uint8Array<ArrayBuffer> {
+function captureInput(value: unknown) {
 	if (!(value instanceof NativeBytes) || Object.getPrototypeOf(value) !== NativeBytes.prototype) throw new TypeError('RAW input requires a native Uint8Array.');
 	for (const name of ['buffer', 'byteLength', 'byteOffset', 'length']) if (Object.hasOwn(value, name)) throw new TypeError('RAW input may not shadow its native geometry.');
 	const buffer = Reflect.apply(BUFFER, value, []) as ArrayBuffer, length = Number(Reflect.apply(LENGTH, value, [])), offset = Number(Reflect.apply(OFFSET, value, []));
@@ -208,7 +208,7 @@ function privateOutput(view: Uint8Array | Uint16Array) {
 		throw new RangeError('RAW output requires exact bounded private backing storage.');
 	}
 }
-function captureMethod(value: unknown, name: string): (...args: unknown[]) => unknown {
+function captureMethod(value: unknown, name: string) {
 	let current = value;
 	for (let depth = 0; isObjectValue(current) && depth < 16; depth++) {
 		const descriptor = Object.getOwnPropertyDescriptor(current, name);

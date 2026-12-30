@@ -28,7 +28,7 @@ export function compositeLinearPremultipliedRgbaSpanV1(target: Float64Array<Arra
 	}
 }
 
-function blend(backdrop: number, source: number, mode: LinearRgbaBlendModeV1): number {
+function blend(backdrop: number, source: number, mode: LinearRgbaBlendModeV1) {
 	if (mode === 'add') return Math.min(1, backdrop + source);
 	if (mode === 'multiply') return backdrop * source;
 	if (mode === 'screen') return backdrop + source - backdrop * source;

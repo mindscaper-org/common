@@ -71,11 +71,11 @@ function normalizeProject(value: unknown): AudiocomProjectArchive {
 		|| (data.snapshotId !== null && (typeof data.snapshotId !== 'string' || !ID.test(data.snapshotId)))) throw new Error('Invalid project archive metadata.');
 	return { id: data.id, name: data.name, format: data.format, size: data.size, snapshotId: data.snapshotId };
 }
-function record(value: unknown): Record<string, unknown> {
+function record(value: unknown) {
 	if (!isNonArrayObject(value)) throw new Error('Invalid project archive response.');
 	return value as Record<string, unknown>;
 }
-async function dataResponse(response: Response): Promise<unknown> {
+async function dataResponse(response: Response) {
 	try {
 		const body = await boundedBlob(response, 1048576, false);
 		const parsed = record(JSON.parse(await body.text()) as unknown);
@@ -90,7 +90,7 @@ async function dataResponse(response: Response): Promise<unknown> {
 		throw error;
 	}
 }
-async function boundedBlob(response: Response, maximum: number, exact = true): Promise<Blob> {
+async function boundedBlob(response: Response, maximum: number, exact = true) {
 	if (!response.body) throw new Error('The project archive response is empty.');
 	const reader = response.body.getReader(); const chunks: Uint8Array<ArrayBuffer>[] = []; let size = 0;
 	try {

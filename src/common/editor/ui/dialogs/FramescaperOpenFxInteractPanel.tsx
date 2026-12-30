@@ -150,7 +150,7 @@ export default function FramescaperOpenFxInteractPanel({ bridge, runtime, copy }
 		if (surfaceInstanceId !== null) resetSurface();
 	}, [surfaceInstanceId, targetValue]);
 
-	const event = useCallback((value: UnsequencedOfxInteractEvent): void => {
+	const event = useCallback((value: UnsequencedOfxInteractEvent) => {
 		if (!Number.isSafeInteger(sequenceRef.current) || sequenceRef.current < 0) {
 			setStatus({ key: 'ofxInteractSequenceExhausted' }); return;
 		}

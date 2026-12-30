@@ -55,7 +55,7 @@ function errorCode(error: unknown) {
 		: undefined;
 }
 
-function validateEntry(store: FileLocalModelStore, entry: PreseededLocalModelEntry): void {
+function validateEntry(store: FileLocalModelStore, entry: PreseededLocalModelEntry) {
 	store.manifestPath(entry.modelId);
 	if (typeof entry.version !== 'string' || entry.version.trim() === '' || entry.version.length > 64) {
 		throw new TypeError('A pre-seeded local model needs a short non-empty version.');
@@ -77,7 +77,7 @@ function validateEntry(store: FileLocalModelStore, entry: PreseededLocalModelEnt
 	}
 }
 
-async function publishedPathExists(store: FileLocalModelStore, artifact: LocalModelArtifact): Promise<boolean> {
+async function publishedPathExists(store: FileLocalModelStore, artifact: LocalModelArtifact) {
 	try {
 		await lstat(store.blobPath(artifact.sha256));
 		return true;

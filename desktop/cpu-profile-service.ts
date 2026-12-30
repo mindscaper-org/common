@@ -87,7 +87,7 @@ export function registerCpuProfiler(options: {
 	});
 }
 
-async function boundedCommand<Value>(command: Promise<Value>): Promise<Value> {
+async function boundedCommand<Value>(command: Promise<Value>) {
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	try {
 		return await Promise.race([command, new Promise<never>((_resolve, reject) => {
@@ -96,7 +96,7 @@ async function boundedCommand<Value>(command: Promise<Value>): Promise<Value> {
 	} finally { clearTimeout(timer); }
 }
 
-function processCpu(metrics: readonly ProcessMetric[], pids: readonly number[]): number | null {
+function processCpu(metrics: readonly ProcessMetric[], pids: readonly number[]) {
 	let seconds = 0;
 	for (const pid of pids) {
 		const value = metrics.find(metric => metric.pid === pid)?.cpu.cumulativeCPUUsage;

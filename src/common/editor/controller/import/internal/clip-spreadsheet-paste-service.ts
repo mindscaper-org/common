@@ -192,7 +192,7 @@ export function createClipSpreadsheetPasteService(dependencies: ClipSpreadsheetP
 	};
 }
 
-async function validatedFiles(files: readonly ClipSpreadsheetImportFile[]): Promise<Map<string, File>> {
+async function validatedFiles(files: readonly ClipSpreadsheetImportFile[]) {
 	const result = new Map<string, File>();
 	for (const { reference, file } of files) {
 		const key = reference;

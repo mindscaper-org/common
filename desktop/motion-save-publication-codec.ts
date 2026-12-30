@@ -87,7 +87,7 @@ function digest(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) throw new Error('Invalid Motion Save digest.');
 	return value;
 }
-function record(value: unknown, fields: readonly string[]): Record<string, unknown> {
+function record(value: unknown, fields: readonly string[]) {
 	if (!isNonArrayObject(value) || Object.keys(value).length !== fields.length || fields.some(field => !Object.hasOwn(value, field))) throw new Error('Motion Save journal has unsupported fields.');
 	return value as Record<string, unknown>;
 }

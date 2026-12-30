@@ -27,7 +27,7 @@ export interface VideoBurnInFontSubset {
 	readonly ranges: readonly (readonly [number, number])[];
 }
 
-const range = (from: number, to: number = from) => Object.freeze([from, to] as const);
+const range = (from: number, to = from) => Object.freeze([from, to] as const);
 
 /**
  * The subsets, in the order a tie is broken.

@@ -400,7 +400,7 @@ function CaptureSessionStatus({
 function captureStatusText(
 	capture: FramescaperCaptureUiSnapshot | undefined,
 	copy: Readonly<Record<string, string | undefined>>,
-): string | undefined {
+) {
 	if (!capture || capture.availability.status === 'checking') return copy.captureRuntimeChecking;
 	if (capture.availability.status === 'unavailable') return copy.captureRuntimeUnavailable;
 	const labels: Record<CapturePhase, string | undefined> = {

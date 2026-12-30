@@ -20,7 +20,6 @@ import {
 import {
 	assistanceWorkflowStageGraph,
 	validateAssistanceWorkflow,
-	type AssistanceWorkflowSourceRangeV1,
 } from '../src/common/editor/assistance/workflow.ts';
 
 export interface AssistanceWorkflowPrimitiveStageCustody {
@@ -144,7 +143,7 @@ function operationFence(stage: AssistanceWorkflowStageExecutionV1) {
 	});
 }
 
-function primaryRange(stage: AssistanceWorkflowStageExecutionV1): AssistanceWorkflowSourceRangeV1 {
+function primaryRange(stage: AssistanceWorkflowStageExecutionV1) {
 	const inputSlots = new Set(stage.inputs.map(({ slotId }) => slotId));
 	const preferredKind = inputSlots.has('audio') ? 'audio'
 		: inputSlots.has('video') || inputSlots.has('frame-pack') ? 'video' : null;

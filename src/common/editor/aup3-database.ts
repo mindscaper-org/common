@@ -267,7 +267,7 @@ function assertPinnedPageSize(adapter: SqliteAdapter) {
 	}
 }
 
-function validateAup3SchemaObjects(objects: readonly Aup3SchemaObject[]): void {
+function validateAup3SchemaObjects(objects: readonly Aup3SchemaObject[]) {
 	for (const object of objects) {
 		if (object.type === 'table' && ['project', 'autosave', 'sampleblocks', 'sqlite_sequence'].includes(object.name)) continue;
 		if (object.type === 'index' && object.name.startsWith('sqlite_autoindex_')
@@ -382,7 +382,7 @@ function hasBytes(value: unknown): value is ArrayBuffer | ArrayBufferView {
 	return (value instanceof ArrayBuffer || ArrayBuffer.isView(value)) && value.byteLength > 0;
 }
 
-function asAup3Error(error: unknown): Aup3Error {
+function asAup3Error(error: unknown) {
 	if (error instanceof Aup3Error) return error;
 	if (error instanceof Error) {
 		const code = 'code' in error && typeof error.code === 'string' ? error.code : 'INVALID_PROJECT_XML';

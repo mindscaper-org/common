@@ -143,7 +143,7 @@ function snapshotClosedRecord(
 	value: unknown,
 	fields: readonly string[],
 	name: string,
-): Readonly<Record<string, unknown>> {
+) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be a plain record.`);
 	}
@@ -171,7 +171,7 @@ function exactLiteral<const Value extends string | number>(
 	value: unknown,
 	expected: Value,
 	name: string,
-): Value {
+) {
 	if (value !== expected) throw new RangeError(`${name} is unsupported.`);
 	return expected;
 }

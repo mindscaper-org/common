@@ -207,7 +207,7 @@ function isInsideFolder(trackId: string, folderId: string, build: Build): boolea
 	return false;
 }
 
-function createAudioTrack(name: string, channel: DawprojectChannel | null, build: Build, rgb?: string | null, inactive = false): TrackBuild {
+function createAudioTrack(name: string, channel: DawprojectChannel | null, build: Build, rgb?: string | null, inactive = false) {
 	const id = build.createStableId('track');
 	const color = dawprojectImportColor(rgb, build.draft, { kind: 'track', id });
 	const built: TrackBuild = {
@@ -249,7 +249,7 @@ function registerParameters(channel: DawprojectChannel, target: Readonly<{ kind:
 }
 
 export function resolveRouting(document: DawprojectDocument, build: Build): void {
-	const visit = (track: DawprojectTrack): void => {
+	const visit = (track: DawprojectTrack) => {
 		for (const child of track.children) visit(child);
 		const built = track.id ? build.trackByDawId.get(track.id) : undefined;
 		const channel = track.channel;
@@ -285,7 +285,7 @@ export function resolveRouting(document: DawprojectDocument, build: Build): void
 }
 
 /** Bus-origin routing is independent of the audio-track map. */
-function resolveBusRouting(channel: DawprojectChannel, build: Build): void {
+function resolveBusRouting(channel: DawprojectChannel, build: Build) {
 	const busId = channel.id ? build.busByChannelId.get(channel.id) : undefined;
 	if (!busId) return;
 	const destination = channel.destination ? build.stripByChannelId.get(channel.destination) : undefined;

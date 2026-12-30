@@ -20,7 +20,7 @@ export function createTranslationDraftStore(storage: TranslationDraftStorage) {
 	let tail = Promise.resolve();
 	return Object.freeze({ load, save, clear });
 
-	async function load(snapshot: ContributionSnapshot): Promise<TranslationDraftState> {
+	async function load(snapshot: ContributionSnapshot) {
 		const cached = memory.get(snapshot.locale);
 		if (cached) return cached;
 		let state: TranslationDraftState;

@@ -199,7 +199,7 @@ export function assertAudioRenderedFallbackDeliveryProjection(
 function assertActiveMetadata(
 	metadata: ProjectFeatureAudioRenderedFallbackMetadata,
 	requiredSourceIds: readonly string[],
-): void {
+) {
 	if (metadata.schemaVersion !== 1
 		|| typeof metadata.featureId !== 'string' || !FEATURE_ID_PATTERN.test(metadata.featureId)
 		|| typeof metadata.requirementId !== 'string' || !metadata.requirementId
@@ -361,7 +361,7 @@ function assertChunkProvider(
 	}
 }
 
-function audioSourceDescriptor(project: unknown, sourceId: string): AudioSourceDescriptor {
+function audioSourceDescriptor(project: unknown, sourceId: string) {
 	const projectRecord = recordValue(project, 'Audio rendered-fallback delivery project');
 	const sources = ownData(projectRecord, 'sources', 'Audio rendered-fallback delivery project');
 	if (!Array.isArray(sources)) {
@@ -403,7 +403,7 @@ function positiveSafeInteger(value: unknown): value is number {
 	return Number.isSafeInteger(value) && Number(value) > 0;
 }
 
-function recordValue(value: unknown, name: string): RecordValue {
+function recordValue(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}

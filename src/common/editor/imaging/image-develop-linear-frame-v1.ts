@@ -108,7 +108,7 @@ export async function withImageDevelopLinearFrameV1<Result>(value: unknown,
 	throw new Error('Linear Develop has no operation outcome.');
 }
 
-function captureSignal(value: unknown): AbortSignal | undefined {
+function captureSignal(value: unknown) {
 	if (value === undefined) return undefined;
 	if (typeof value !== 'object' || value === null) throw new TypeError('Linear Develop requires a native cancellation signal.');
 	Reflect.apply(CHECK, value, []);

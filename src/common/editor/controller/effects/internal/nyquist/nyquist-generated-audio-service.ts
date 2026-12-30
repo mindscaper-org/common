@@ -301,7 +301,7 @@ function createOwnershipAssertion(
 	runtime: Pick<NyquistGeneratedAudioServiceRuntime, 'captureProject' | 'assertProject'>,
 	signal: AbortSignal | null,
 	callerAssertCurrent: (() => void) | null | undefined,
-): () => void {
+) {
 	const assertCaller = typeof callerAssertCurrent === 'function' ? callerAssertCurrent : null;
 	const projectToken = runtime.captureProject();
 	return () => {

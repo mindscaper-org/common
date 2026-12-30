@@ -386,7 +386,7 @@ export class DesktopPluginScanService {
 	 * per-binary case of the same rule that quarantines a faulting scan: the
 	 * digest becomes ineligible until the user rescans it deliberately.
 	 */
-	#quarantineUnusableEntries(result: HelperPluginScanResult): void {
+	#quarantineUnusableEntries(result: HelperPluginScanResult) {
 		for (const entry of result.entries) {
 			if (entry.compatibility === 'malformed') {
 				this.#quarantine.quarantine(entry.binarySha256, 'malformed-plugin');
@@ -424,7 +424,7 @@ const SCAN_FAULT_MESSAGES: Readonly<Record<PluginScanFaultReason, string>> = Obj
 	'oversize-answer': 'The plug-in scan exceeded its result limit. Clear this scan location in Plugin Manager, then scan again.',
 });
 
-function admitRequest(request: PluginScanRequest): Readonly<{ owner: object; rootId: string; format: string }> | null {
+function admitRequest(request: PluginScanRequest) {
 	if (!isNonArrayObject(request)) return null;
 	const record = request as unknown as Record<string, unknown>;
 	const present = Object.keys(record);
@@ -447,7 +447,7 @@ function failure(
 	return Object.freeze({ status: 'failed', code, message, fault });
 }
 
-function failureCode(error: unknown): PluginScanFailureCode {
+function failureCode(error: unknown) {
 	if (error instanceof ScanPreconditionError) return error.code;
 	if (error instanceof HelperSupervisionError) {
 		if (error.cause_ === 'cancelled' || error.cause_ === 'cancellation-timeout') return 'helper-cancelled';

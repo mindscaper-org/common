@@ -136,7 +136,7 @@ function summarize(
 	});
 }
 
-function v14Foundation(plan: UnifiedExactRenderPlanV15): UnifiedExactRenderPlanV14 {
+function v14Foundation(plan: UnifiedExactRenderPlanV15) {
 	const candidate = structuredClone(plan) as Record<string, unknown>;
 	candidate.version = 14;
 	delete candidate.captionDelivery;
@@ -144,7 +144,7 @@ function v14Foundation(plan: UnifiedExactRenderPlanV15): UnifiedExactRenderPlanV
 	return candidate as UnifiedExactRenderPlanV14;
 }
 
-function planVersion(value: unknown): NativeMediaPlanVersionV3 {
+function planVersion(value: unknown) {
 	const version = record(value, 'native media plan').version;
 	if (!(NATIVE_MEDIA_PLAN_V3_ACCEPTED_VERSIONS as readonly unknown[]).includes(version)) {
 		nativeMediaPlanViolation('unsupported-version', 'Envelope V3 admits only exact V13, V14, and V15 plans.');
@@ -157,18 +157,18 @@ function sameSemantics(left: unknown, right: unknown) {
 	const declared = semantic(left);
 	return declared !== null && declared === semantic(right);
 }
-function semantic(value: unknown): string | null {
+function semantic(value: unknown) {
 	try { return canonicalizeNativeMediaSummaryValue(value); } catch { return null; }
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
+function record(value: unknown, label: string) {
 	if (!isNonArrayObject(value)) {
 		nativeMediaPlanViolation('malformed', `${label} must be an object.`);
 	}
 	return value as Record<string, unknown>;
 }
 
-function deepFreeze<Value>(value: Value): Value {
+function deepFreeze<Value>(value: Value) {
 	if (value && typeof value === 'object' && !Object.isFrozen(value)) {
 		for (const nested of Object.values(value as Record<string, unknown>)) deepFreeze(nested);
 		Object.freeze(value);

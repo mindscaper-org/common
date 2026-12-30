@@ -83,7 +83,7 @@ export class LightscaperDesktopLifecycle {
 		return this.#disposal;
 	}
 
-	#request(value: unknown): void {
+	#request(value: unknown) {
 		if (!this.#live) return;
 		const requestId = requestIdFrom(value);
 		if (requestId === null || this.#requests.has(requestId)) return;
@@ -130,12 +130,12 @@ export class LightscaperDesktopLifecycle {
 		if (this.#live) await this.#options.bridge.respondToClose(Object.freeze({ requestId, allow }));
 	}
 
-	#report(error: unknown): void {
+	#report(error: unknown) {
 		try { this.#options.reportError(error); } catch { /* A diagnostic observer cannot authorize closing. */ }
 	}
 }
 
-function requestIdFrom(value: unknown): string | null {
+function requestIdFrom(value: unknown) {
 	if (!isNonArrayObject(value)) return null;
 	let fields: PropertyDescriptorMap;
 	try {

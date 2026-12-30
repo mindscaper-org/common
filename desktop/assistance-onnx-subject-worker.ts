@@ -72,7 +72,7 @@ export function createAssistanceOnnxSubjectWorkerAdapterV1(
 async function executeSubjects(
 	context: AssistanceRuntimeFamilyWorkerExecutionContext,
 	loadRuntime: AssistanceOnnxVisualRuntimeLoaderV1,
-): Promise<unknown> {
+) {
 	assertAssistanceOnnxVisualRuntimeJobV1(context, 'subject-detection');
 	assertSettingsAndGrants(context);
 	const yunet = exactAssistanceOnnxVisualArtifactsV1(context.grant.models.filter(
@@ -174,7 +174,7 @@ async function detectObjects(
 	width: number,
 	height: number,
 	labels: readonly string[],
-): Promise<readonly AssistanceSubjectDetectionV1[]> {
+) {
 	const input = resizeAssistanceRgbaToChwFloatV1(rgba, width, height,
 		SIZE, SIZE, DFINE_NORMALIZATION);
 	const outputs = exactAssistanceOnnxOutputsV1(await session.run({
@@ -212,7 +212,7 @@ function nonMaximumSuppression(
 	values: readonly AssistanceSubjectDetectionV1[],
 	threshold: number,
 	maximum: number,
-): readonly AssistanceSubjectDetectionV1[] {
+) {
 	const sorted = [...values].sort(compareSubjects);
 	const result: AssistanceSubjectDetectionV1[] = [];
 	for (const candidate of sorted) {
@@ -224,7 +224,7 @@ function nonMaximumSuppression(
 	return Object.freeze(result);
 }
 
-async function readDfineConfiguration(configPath: string, preprocessorPath: string): Promise<readonly string[]> {
+async function readDfineConfiguration(configPath: string, preprocessorPath: string) {
 	const [config, preprocessor] = await Promise.all([
 		readJson(configPath, 'D-FINE config'), readJson(preprocessorPath, 'D-FINE preprocessor'),
 	]);
@@ -272,14 +272,14 @@ function clampUnit(value: number) {
 	return value;
 }
 
-async function readJson(path: string, label: string): Promise<Record<string, unknown>> {
+async function readJson(path: string, label: string) {
 	let value: unknown;
 	try { value = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(await readFile(path))); }
 	catch { throw new TypeError(`The ${label} is not canonical UTF-8 JSON.`); }
 	return record(value, label);
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
+function record(value: unknown, label: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`The ${label} is invalid.`);
 	}

@@ -179,7 +179,7 @@ function normalizeDocumentGroup(
 	return group;
 }
 
-function readTakeSourceFrames(context: DocumentContext, sourceId: string, takeName: string): number {
+function readTakeSourceFrames(context: DocumentContext, sourceId: string, takeName: string) {
 	const source = context.sources.get(sourceId);
 	if (!source) throw new ReferenceError(`${takeName} references missing source ${stableId(sourceId, `${takeName}.sourceId`)}.`);
 	const name = `source ${sourceId}`;
@@ -213,7 +213,7 @@ function documentContext(project: Readonly<Record<string, unknown>>, indexTrackR
 	return { sources: sourceMap, sourceFrames: new Map(), tracks: trackMap, sequences: sequenceIndex };
 }
 
-function validateGlobalGraph(groups: readonly TakeCompDocumentGroup[]): void {
+function validateGlobalGraph(groups: readonly TakeCompDocumentGroup[]) {
 	const identities = new Set<string>();
 	const previousByTrack = new Map<string, TakeCompDocumentGroup>();
 	function admitIdentity(id: string) {
@@ -260,7 +260,7 @@ function uniqueRecordMap(values: readonly DataRecord[], label: string): Readonly
 	return result;
 }
 
-function dataRecords(value: unknown, name: string): readonly DataRecord[] {
+function dataRecords(value: unknown, name: string) {
 	const records = denseArray(value, name, 'document');
 	for (let index = 0; index < records.length; index += 1) {
 		const entry = records[index];

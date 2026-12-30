@@ -211,7 +211,7 @@ function normalizeAudioStreams(value: unknown): readonly VideoSourceAudioStream[
 function normalizeExtractedIndex(
 	value: unknown,
 	streams: readonly VideoSourceAudioStream[] | null,
-): number | null {
+) {
 	if (value == null) return null;
 	const index = boundedInteger(
 		value, 'characteristics.extractedAudioStreamIndex', VIDEO_SOURCE_MAXIMUM_AUDIO_STREAMS, 0,
@@ -269,12 +269,12 @@ function rejectUnknownKeys(value: Record<string, unknown>, allowed: readonly str
 	}
 }
 
-function record(value: unknown, name: string): Record<string, unknown> {
+function record(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Record<string, unknown>;
 }
 
-function optionalBoolean(value: unknown, name: string): boolean | null {
+function optionalBoolean(value: unknown, name: string) {
 	if (value == null) return null;
 	if (typeof value !== 'boolean') throw new TypeError(`${name} must be a boolean when reported.`);
 	return value;
@@ -286,7 +286,7 @@ function optionalMember(value: unknown, allowed: ReadonlySet<unknown>, name: str
 	return value;
 }
 
-function optionalTag(value: unknown, name: string): string | null {
+function optionalTag(value: unknown, name: string) {
 	if (value == null) return null;
 	if (typeof value !== 'string') throw new TypeError(`${name} must be text when reported.`);
 	if (!value.length || value.length > VIDEO_SOURCE_MAXIMUM_TAG_LENGTH || !TAG.test(value)) {
@@ -295,7 +295,7 @@ function optionalTag(value: unknown, name: string): string | null {
 	return value;
 }
 
-function optionalLanguage(value: unknown, name: string): string | null {
+function optionalLanguage(value: unknown, name: string) {
 	if (value == null) return null;
 	if (typeof value !== 'string') throw new TypeError(`${name} must be text when reported.`);
 	if (!LANGUAGE.test(value)) throw new RangeError(`${name} must be a language tag.`);

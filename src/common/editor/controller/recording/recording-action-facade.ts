@@ -112,7 +112,7 @@ export function createRecordingPreferenceActionFacade(
 	});
 }
 
-function ownsSoundActivationPreference(value: unknown): boolean {
+function ownsSoundActivationPreference(value: unknown) {
 	if ((typeof value !== 'object' && typeof value !== 'function') || value === null) return false;
 	const recording = Object.getOwnPropertyDescriptor(value, 'recording');
 	if (!recording) return false;

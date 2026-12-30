@@ -34,7 +34,7 @@ export function prepareTimelineInterchangeMidi(document: TimelineInterchangeDocu
 	const midiSources: TimelineInterchangeMidiSource[] = [];
 	const declared = new Map(document.media.map(reference => [reference.id, reference.duration]));
 	let availableEvents = MIDI_FILE_MAX_EVENTS;
-	const decode = (clip: TimelineInterchangeClip): TimelineInterchangeClip => {
+	const decode = (clip: TimelineInterchangeClip) => {
 		let data = clip.midi;
 		const bytes = options.midiFiles?.get(clip.mediaId), timing = clip.midiFileTiming;
 		if (!data && bytes && timing) {
@@ -76,7 +76,7 @@ export function prepareTimelineInterchangeMidi(document: TimelineInterchangeDocu
 		media, midiSources, problems };
 }
 
-function resampleMidiData(data: MidiClipData, sourceRate: number, sampleRate: number): MidiClipData {
+function resampleMidiData(data: MidiClipData, sourceRate: number, sampleRate: number) {
 	const frame = (value: number) => roundRational(BigInt(value) * BigInt(sampleRate), BigInt(sourceRate), 'point');
 	return normalizeMidiClipData({ ...data, notes: data.notes.map(note => ({ ...note, startFrame: frame(note.startFrame),
 		durationFrames: Math.max(1, frame(note.startFrame + note.durationFrames) - frame(note.startFrame)),

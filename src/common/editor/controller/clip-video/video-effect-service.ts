@@ -143,7 +143,7 @@ export function createVideoEffectService(runtime: VideoEffectServiceRuntime) {
 		clipId: string,
 		effectId: string,
 		toIndex: number,
-	): VideoEffectProject | null {
+	) {
 		if (editingBlocked()) return null;
 		videoClipEffect(clipId, effectId);
 		return commit(
@@ -152,7 +152,7 @@ export function createVideoEffectService(runtime: VideoEffectServiceRuntime) {
 		);
 	}
 
-	function removeVideoClipEffect(clipId: string, effectId: string): VideoEffectProject | null {
+	function removeVideoClipEffect(clipId: string, effectId: string) {
 		if (editingBlocked()) return null;
 		videoClipEffect(clipId, effectId);
 		state.videoEffectGestures.delete(videoEffectGestureKey(clipId, effectId));
@@ -182,7 +182,7 @@ export function createVideoEffectService(runtime: VideoEffectServiceRuntime) {
 	function beginVideoEffectGesture(
 		clipId: string,
 		effectId: string,
-	): Readonly<Record<string, VideoEffectParameterV1>> | null {
+	) {
 		if (editingBlocked()) return null;
 		const { effect: currentEffect } = videoClipEffect(clipId, effectId);
 		if (currentEffect.type === 'cube-lut-profile-v1') throw new RangeError('A LUT resource changes discretely; numeric gestures are unsupported.');

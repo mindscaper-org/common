@@ -376,7 +376,7 @@ function snapshotSourceTime(value: unknown): OfxRetimerSourceTimeWireV1 | null {
 	});
 }
 
-function snapshotIds(value: unknown, label: string, maximum: number): readonly string[] {
+function snapshotIds(value: unknown, label: string, maximum: number) {
 	if (!Array.isArray(value) || value.length > maximum) {
 		throw new OfxHostContractError(`An OFX host invocation ${label} must be a bounded array.`);
 	}
@@ -394,7 +394,7 @@ function snapshotBackends(value: unknown, label: string): readonly OfxRenderBack
 	return Object.freeze(values);
 }
 
-function backend(value: unknown, label: string): OfxRenderBackendV1 {
+function backend(value: unknown, label: string) {
 	if (!(OFX_RENDER_BACKENDS_V1 as readonly unknown[]).includes(value)) {
 		throw new OfxHostContractError(`An OFX ${label} value is unsupported.`);
 	}
@@ -426,7 +426,7 @@ function normalizedCoordinate(value: unknown, label: string): number {
 	return value;
 }
 
-function deepFreeze<T>(value: T): T {
+function deepFreeze<T>(value: T) {
 	if (value && typeof value === 'object' && !Object.isFrozen(value)) {
 		for (const item of Object.values(value as Record<string, unknown>)) deepFreeze(item);
 		Object.freeze(value);

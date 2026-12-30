@@ -87,7 +87,7 @@ export async function loadStoredVideoVisualDerivatives(options: Readonly<{
 		return readVideoVisualResource(() => raceAbortableRead(read, signal, 'immediate'), isCurrent);
 	}
 
-	function allocateBody(blob: unknown): string | null {
+	function allocateBody(blob: unknown) {
 		if (!blob) return null;
 		const objectUrl = url.createObjectURL(requireVisualBlob(blob));
 		if (objectUrl) ownedUrls.push(objectUrl);

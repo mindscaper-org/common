@@ -192,7 +192,7 @@ export function createStorageCapacityService(
 		throw createLocalizedError(Error, dependencies.copy, 'insufficientStorage', { operation: operationLabel(operation), required: dependencies.copy.formatBytes(requirement.requiredBytes) });
 	}
 
-	async function requestStoragePersistence(): Promise<Readonly<StorageCapacitySnapshot> | null> {
+	async function requestStoragePersistence() {
 		if (!dependencies.requestPersistentStorage || !canRequestPersistence()) {
 			return update({ evictionProtection: 'unavailable', persistenceRequestAvailable: false });
 		}
@@ -205,7 +205,7 @@ export function createStorageCapacityService(
 		});
 	}
 
-	async function cleanupDisposableStorage(): Promise<Readonly<StorageCapacitySnapshot> | null> {
+	async function cleanupDisposableStorage() {
 		if (!dependencies.cleanupDisposableStorage || !canCleanupDisposableStorage()) {
 			return update({ cleanupAvailable: false });
 		}
@@ -221,7 +221,7 @@ export function createStorageCapacityService(
 		}
 	}
 
-	async function cleanupDerivativeCache(): Promise<Readonly<StorageCapacitySnapshot> | null> {
+	async function cleanupDerivativeCache() {
 		if (!dependencies.cleanupDerivativeCache || !canCleanupDerivativeCache()) {
 			return update({ derivativeCleanupAvailable: false });
 		}
@@ -241,7 +241,7 @@ export function createStorageCapacityService(
 		}
 	}
 
-	function update(changes: Partial<StorageCapacitySnapshot>): Readonly<StorageCapacitySnapshot> {
+	function update(changes: Partial<StorageCapacitySnapshot>) {
 		snapshot = Object.freeze({ ...snapshot, ...changes });
 		dependencies.setSnapshot(snapshot);
 		dependencies.publish();
@@ -252,7 +252,7 @@ export function createStorageCapacityService(
 		requirement: StoragePreflightSnapshot,
 		status: StoragePreflightStatus,
 		generation: number,
-	): Readonly<StorageCapacitySnapshot> {
+	) {
 		if (generation !== preflightGeneration) return snapshot;
 		lastSettledPreflight = withStatus(requirement, status);
 		return update({ lastPreflight: lastSettledPreflight });
@@ -263,7 +263,7 @@ export function createStorageCapacityService(
 		requirement: StoragePreflightSnapshot,
 		status: StoragePreflightStatus,
 		generation: number,
-	): Readonly<StorageCapacitySnapshot> {
+	) {
 		if (generation !== preflightGeneration) return snapshot;
 		lastSettledPreflight = withStatus(requirement, status);
 		return update({

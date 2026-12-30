@@ -58,7 +58,7 @@ export function createNativeStreamedAacImport(options: Readonly<{
 		returned = true;
 		try { void packets?.return?.().catch(() => undefined); } catch { /* Preserve the original failure. */ }
 	};
-	const release = (): void => {
+	const release = () => {
 		options.signal?.removeEventListener('abort', onAbort);
 		const active = decoder; decoder = null;
 		active?.removeEventListener('dequeue', onDequeue);

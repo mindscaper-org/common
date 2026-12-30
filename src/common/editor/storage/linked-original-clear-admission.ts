@@ -35,7 +35,7 @@ export function admitLocalStoreClear(port: LocalStoreClearPort, options?: LocalS
 	});
 }
 
-function beginLocalStoreClear(port: LocalStoreClearPort): LocalStoreClearOperation {
+function beginLocalStoreClear(port: LocalStoreClearPort) {
 	if (typeof port.beginClear === 'function') return port.beginClear();
 	const completion = Promise.resolve().then(() => port.clear());
 	return Object.freeze({

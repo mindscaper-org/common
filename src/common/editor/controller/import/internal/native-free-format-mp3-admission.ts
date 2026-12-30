@@ -44,7 +44,7 @@ function freeHeader(bytes: Uint8Array) {
 	return bytes.length >= 4 && bytes[0] === 255 && bytes[1] === 251 && bytes[2] >> 4 === 0
 		&& (bytes[2] >> 2 & 3) !== 3 && (bytes[3] & 3) !== 2;
 }
-async function read(file: Blob, start: number, end: number, signal?: AbortSignal): Promise<Uint8Array<ArrayBuffer>> {
+async function read(file: Blob, start: number, end: number, signal?: AbortSignal) {
 	signal?.throwIfAborted();
 	const bytes = await raceAbortableRead(() => file.slice(start, end).arrayBuffer(), signal);
 	signal?.throwIfAborted();

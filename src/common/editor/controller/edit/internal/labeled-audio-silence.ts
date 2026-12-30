@@ -165,7 +165,7 @@ function coveredSpans(
 	clipById: ReadonlyMap<string, AudioGeneratorClip>,
 	track: AudioGeneratorTrack,
 	labels: readonly LabeledAudioRegion[],
-): readonly LabeledAudioRegion[] {
+) {
 	const clips = (track.clipIds ?? [])
 		.map((clipId) => clipById.get(clipId))
 		.filter((clip): clip is AudioGeneratorClip => Boolean(clip));
@@ -184,7 +184,7 @@ function coveredSpans(
 	return Object.freeze(overlaps);
 }
 
-function mergeTouching(regions: readonly LabeledAudioRegion[]): readonly LabeledAudioRegion[] {
+function mergeTouching(regions: readonly LabeledAudioRegion[]) {
 	const sorted = [...regions].sort((left, right) => left.startFrame - right.startFrame || left.endFrame - right.endFrame);
 	const merged: LabeledAudioRegion[] = [];
 	for (const span of sorted) {

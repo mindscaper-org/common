@@ -104,7 +104,7 @@ export async function createLocalAssistanceSelectedVideoModelFramePack(
 async function createInjectedFramePacks(
 	create: NonNullable<LocalAssistanceSelectedVideoModelFramePackDependencies['createFramePack']>,
 	request: LocalAssistanceSelectedVideoVisualFramePackRequest,
-): Promise<readonly Blob[]> {
+) {
 	const count = Math.ceil(request.timing.frames.length / LOCAL_ASSISTANCE_VISUAL_FRAMES_PER_PACK);
 	if (count < 1 || count > LOCAL_ASSISTANCE_VIDEO_MAXIMUM_FRAME_PACKS) {
 		throw new RangeError('Selected-video model frame custody exceeds its bounded pack inventory.');

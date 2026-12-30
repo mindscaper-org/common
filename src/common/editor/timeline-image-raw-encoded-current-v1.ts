@@ -81,7 +81,7 @@ export async function withFramescaperRawImageEncodedOriginalCurrentV1<Result>(va
 		if (bytesToHex(sha256(new Uint8Array(originalBacking))) !== pack.original.sha256) throw new Error('Frame RAW consumer changed its retained Original snapshot.');
 	};
 	const fence = async () => { check(); if (current) await Reflect.apply(current, value, []); check(); if (original) authenticate(); };
-	const read = async (offset: number, length: number): Promise<Uint8Array<ArrayBuffer>> => {
+	const read = async (offset: number, length: number) => {
 		await fence(); const bytes: unknown = await Reflect.apply(reader, value, [offset, length]); check();
 		if (!(bytes instanceof Uint8Array) || Object.getPrototypeOf(bytes) !== Uint8Array.prototype || Reflect.apply(LENGTH, bytes, []) !== length) {
 			throw new TypeError('Frame RAW pack requires an exact intrinsic byte range.');

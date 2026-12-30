@@ -364,7 +364,7 @@ export function trimMediaMapFrameInRuns(
  * would invite a caller to write a boundary between frames the project treats
  * as contiguous.
  */
-function mergeRanges(ranges: readonly TrimMediaRange[]): readonly TrimMediaRange[] {
+function mergeRanges(ranges: readonly TrimMediaRange[]) {
 	const sorted = [...ranges]
 		.filter((range) => range.endFrame > range.startFrame)
 		.sort((left, right) => left.startFrame - right.startFrame || left.endFrame - right.endFrame);
@@ -397,7 +397,7 @@ function videoReferencedDuration(clip: Readonly<Record<string, unknown>>) {
 	return referencedDuration(clip);
 }
 
-function referencedDuration(clip: Readonly<Record<string, unknown>>): number {
+function referencedDuration(clip: Readonly<Record<string, unknown>>) {
 	const explicit = Number(clip.sourceDurationFrames);
 	if (isSafeIntegerInRange(explicit, 1)) return explicit;
 	const duration = Number(clip.durationFrames);

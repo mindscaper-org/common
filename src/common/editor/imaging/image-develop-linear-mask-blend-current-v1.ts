@@ -21,7 +21,7 @@ export async function blendLinearMaskCurrentV1(source: Readonly<LinearWorkingPix
 
 /** Exact extraction of Current's existing unchanged-component finisher. */
 async function blendUnchanged(source: Readonly<LinearWorkingPixelFrameV1>, target: Float32Array<ArrayBuffer>,
-	coverage: Uint8Array<ArrayBuffer>, signal?: AbortSignal): Promise<void> {
+	coverage: Uint8Array<ArrayBuffer>, signal?: AbortSignal) {
 	if (target.length !== source.pixels.length || coverage.length * 4 !== target.length) throw new RangeError('Current unchanged-component mask geometry changed.');
 	const backings = [source.pixels, target, coverage].map(view => {
 		const buffer = Reflect.apply(BUFFER, view, []) as ArrayBuffer;

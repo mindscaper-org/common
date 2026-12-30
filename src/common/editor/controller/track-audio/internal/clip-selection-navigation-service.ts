@@ -168,7 +168,7 @@ export function createClipSelectionNavigationService<
 	 */
 	function skipToSelectionBoundary(
 		boundary: 'startFrame' | 'endFrame',
-	): number | null {
+	) {
 		const project = dependencies.getProject();
 		if (!project) return null;
 		const authority = resolveEditingSelectionAuthority({
@@ -220,7 +220,7 @@ function nearestClipBoundary(
 	selection: ClipSelectionNavigationSelection,
 	pivot: number,
 	next: boolean,
-): number | null {
+) {
 	let result: number | null = null;
 	for (const clip of projectedAudioClips(project, selection)) {
 		result = nearerBoundary(result, clip.startFrame, pivot, next);
@@ -235,7 +235,7 @@ function adjacentClip(
 	startFrame: number,
 	endFrame: number,
 	next: boolean,
-): ProjectedAudioClipCandidate | null {
+) {
 	const selectedIds = new Set(selection.clipIds ?? []);
 	const direction = next ? 1 : -1;
 	let closest: ProjectedAudioClipCandidate | null = null;
@@ -266,7 +266,7 @@ function projectedAudioClips(
 	project: RuntimeClipProject,
 	selection: ClipSelectionNavigationSelection,
 	includeHidden = false,
-): ProjectedAudioClipCandidate[] {
+) {
 	const selectedTrackIds = new Set(selectionIds(selection.trackIds, 'selection.trackIds'));
 	const tracks = (project.tracks ?? []).map(track => {
 		const record = track as Readonly<Record<string, unknown>>;
@@ -323,7 +323,7 @@ function nearerBoundary(
 	candidate: number,
 	pivot: number,
 	next: boolean,
-): number | null {
+) {
 	if (next) {
 		if (candidate <= pivot) return current;
 		return current === null || candidate < current ? candidate : current;
@@ -384,7 +384,7 @@ function exactClipSelectionCommand(
 	});
 }
 
-function selectionIds(value: unknown, name: string): string[] {
+function selectionIds(value: unknown, name: string) {
 	if (value === undefined) return [];
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((candidate, index) => nonEmptyId(candidate, `${name}[${index}]`));

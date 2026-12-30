@@ -447,7 +447,7 @@ function positiveSafeInteger(value: unknown, name: string) {
 	return result;
 }
 
-function gcd(left: bigint, right: bigint): bigint {
+function gcd(left: bigint, right: bigint) {
 	while (right !== 0n) { const remainder = left % right; left = right; right = remainder; }
 	return left || 1n;
 }

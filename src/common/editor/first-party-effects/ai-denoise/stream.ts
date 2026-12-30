@@ -61,7 +61,7 @@ export class AiDenoiseStream {
 			for (let c = 0; c < this.channels; c++) output[c][i] = read < 0 ? 0 : this.ring[c][read % this.capacity];
 		}
 	}
-	private collect(input: readonly Float32Array[]): void {
+	private collect(input: readonly Float32Array[]) {
 		for (let i = 0; i < input[0].length; i++) {
 			if (!this.filling) {
 				this.filling = this.free.pop();

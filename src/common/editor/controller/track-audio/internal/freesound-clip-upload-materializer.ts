@@ -315,7 +315,7 @@ function locateClip(
 	});
 }
 
-function materializerProject(value: object): FreesoundClipMaterializerProject {
+function materializerProject(value: object) {
 	if (!isRecord(value)) throw new TypeError('A Freesound clip upload requires a project object.');
 	if (typeof value.id !== 'string' || !value.id) throw new TypeError('The upload project ID is invalid.');
 	positiveInteger(value.sampleRate, 'project sample rate');

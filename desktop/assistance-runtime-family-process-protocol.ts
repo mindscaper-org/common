@@ -295,7 +295,7 @@ function wireError(value: unknown): AssistanceRuntimeFamilyWireErrorV1 {
 	});
 }
 
-function family(value: unknown): AssistanceRuntimeFamilyId {
+function family(value: unknown) {
 	if (typeof value !== 'string' || !Object.hasOwn(ASSISTANCE_RUNTIME_FAMILY_DEFINITIONS, value)) {
 		throw new TypeError('The runtime-family process family is invalid.');
 	}
@@ -340,7 +340,7 @@ function serializeBoundedText(
 	fallback: string,
 	maximumBytes: number,
 	redactPaths = false,
-): string {
+) {
 	let text = isNonEmptyString(value) ? value : fallback;
 	text = text.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/gu, ' ');
 	if (redactPaths) {
@@ -358,7 +358,7 @@ function serializeBoundedText(
 	return text.slice(0, low).replace(/[\uD800-\uDBFF]$/u, '') || fallback;
 }
 
-function exactRecord(value: unknown, keys: readonly string[], label: string): Record<string, unknown> {
+function exactRecord(value: unknown, keys: readonly string[], label: string) {
 	if (!plainRecord(value)) throw new TypeError(`The ${label} must be a plain record.`);
 	exactKeys(value, keys, label);
 	return value;

@@ -204,7 +204,7 @@ function appendCurvedInterval(
 	tolerance: number,
 	evaluate: (frame: number) => number,
 	append: (kind: ScheduledParameterEvent['kind'], frame: number, value: number) => void,
-): void {
+) {
 	if (end <= start + 1) {
 		append('linear', end, endValue);
 		return;
@@ -236,7 +236,7 @@ function appendCurvedInterval(
 	appendCurvedInterval(split, end, splitValue, endValue, tolerance, evaluate, append);
 }
 
-function tempoWindow(boundaries: readonly number[], start: number, end: number): number[] {
+function tempoWindow(boundaries: readonly number[], start: number, end: number) {
 	let low = 0;
 	let high = boundaries.length;
 	while (low < high) {

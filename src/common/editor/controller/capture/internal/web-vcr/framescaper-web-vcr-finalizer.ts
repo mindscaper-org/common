@@ -83,7 +83,7 @@ function captureSettled(phase: CapturePhase) {
 	return phase !== 'recovery' && !ACTIVE_CAPTURE_PHASES.has(phase);
 }
 
-function finalizationFailure(failures: readonly unknown[]): Error | null {
+function finalizationFailure(failures: readonly unknown[]) {
 	if (failures.length === 0) return null;
 	if (failures.length === 1) {
 		const failure = failures[0];

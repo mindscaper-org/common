@@ -107,7 +107,7 @@ async function executeRequest(controller: McpController, operation: string, args
 	throw new Error('Unknown MCP operation.');
 }
 
-function currentProject(project: McpProject | null): CurrentMcpProject {
+function currentProject(project: McpProject | null) {
 	if (!project) throw new Error('No project is open.');
 	if (typeof project.id !== 'string' || !project.id
 		|| typeof project.title !== 'string'
@@ -124,7 +124,7 @@ function assertCurrentProject(project: CurrentMcpProject, args: Record<string, u
 	}
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
+function record(value: unknown, label: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${label} must be an object.`);
 	return value as Record<string, unknown>;
 }

@@ -331,7 +331,7 @@ function reference(
 function plannedReference(
 	asset: PlannedScapeExportAsset,
 	label: FramescaperDurableScapeAssetPlanLabel,
-): FramescaperDurableScapeAssetReference {
+) {
 	const source = record(asset.source, `${label} planned archive source`);
 	const referenceValue = source.archiveReference;
 	if (!isNonArrayObject(referenceValue)) {
@@ -387,7 +387,7 @@ function positiveInteger(value: unknown, name: string) {
 	return Number(value);
 }
 
-function record(value: unknown, name: string): Record<string, unknown> {
+function record(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) throw new TypeError(`${name} is missing.`);
 	return value as Record<string, unknown>;
 }

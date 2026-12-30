@@ -155,7 +155,7 @@ export function createBundledAudioCodecOperationRunner(options: Readonly<{
 			reason === 'cancelled' ? 'cancelled' : 'unavailable', DETAILS[reason]) });
 	}
 
-	async function canary(codecValue: BundledAudioCodecId): Promise<boolean> {
+	async function canary(codecValue: BundledAudioCodecId) {
 		const codec = codecId(codecValue);
 		return jobs.run(() => runCanary({
 			codec, target: options.target, verifyPayload: options.verifyPayload, spawn: options.spawn,
@@ -193,7 +193,7 @@ async function runCanary(options: Readonly<{
 	spawn: (configuration: BundledAudioCodecHelperConfiguration) => BundledAudioCodecChild;
 	maximumDurationMs: number;
 	killWaitMs: number;
-}>): Promise<boolean> {
+}>) {
 	let configuration: BundledAudioCodecHelperConfiguration;
 	try {
 		configuration = normalizeBundledAudioCodecHelperConfiguration(await options.verifyPayload(options.codec));
@@ -477,7 +477,7 @@ function validateOptions(options: Readonly<{
 	}
 }
 
-function inspectedChild(value: unknown): BundledAudioCodecChild {
+function inspectedChild(value: unknown) {
 	if (!value || typeof value !== 'object' || typeof (value as BundledAudioCodecChild).postMessage !== 'function'
 		|| typeof (value as BundledAudioCodecChild).onMessage !== 'function'
 		|| typeof (value as BundledAudioCodecChild).onExit !== 'function'
@@ -487,21 +487,21 @@ function inspectedChild(value: unknown): BundledAudioCodecChild {
 	return value as BundledAudioCodecChild;
 }
 
-function codecId(value: unknown): BundledAudioCodecId {
+function codecId(value: unknown) {
 	if (typeof value !== 'string' || !CODECS.has(value)) {
 		throw new TypeError('The bundled audio codec ID is invalid.');
 	}
 	return value as BundledAudioCodecId;
 }
 
-function executionSignal(value: unknown): AbortSignal | undefined {
+function executionSignal(value: unknown) {
 	if (value !== undefined && !(value instanceof AbortSignal)) {
 		throw new TypeError('The bundled audio codec abort signal is invalid.');
 	}
 	return value;
 }
 
-function exactRecord(value: unknown, fields: readonly string[], label: string): Record<string, unknown> {
+function exactRecord(value: unknown, fields: readonly string[], label: string) {
 	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) throw new TypeError(`${label} is invalid.`);
 	const descriptors = Object.getOwnPropertyDescriptors(value);

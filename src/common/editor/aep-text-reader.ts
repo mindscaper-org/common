@@ -8,7 +8,7 @@ export interface AepTextDocument {
 	readonly runs: readonly AepTextRun[]; readonly align: number; readonly lineHeight: number;
 	readonly box: readonly [number, number, number, number] | null; readonly limitations: readonly string[];
 }
-function numbers(value: AepTextValue | undefined, count?: number): readonly number[] {
+function numbers(value: AepTextValue | undefined, count?: number) {
 	if (!Array.isArray(value) || (count !== undefined && value.length !== count) || value.some(item => typeof item !== 'number')) throw new TypeError('AEP text numeric array is malformed.'); return value as readonly number[];
 }
 function number(value: AepTextValue | undefined, fallback?: number) {

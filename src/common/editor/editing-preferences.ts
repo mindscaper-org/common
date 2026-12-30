@@ -106,7 +106,7 @@ export const DEFAULT_AUDIO_EDITOR_EDITING_PREFERENCES = Object.freeze({
 } satisfies AudioEditorEditingPreferences);
 Object.freeze(DEFAULT_AUDIO_EDITOR_EDITING_PREFERENCES.asymmetricStereoHeightWorkspaces);
 
-function preferenceRecord(value: unknown): Record<string, unknown> {
+function preferenceRecord(value: unknown) {
 	if (value === undefined) return {};
 	if (!isNonArrayObject(value)) {
 		throw new TypeError('preferences.editing must be an object.');
@@ -119,7 +119,7 @@ function enumPreference<const Values extends readonly string[]>(
 	fallback: Values[number],
 	values: Values,
 	name: string,
-): Values[number] {
+) {
 	if (value === undefined) return fallback;
 	if (!values.includes(value as Values[number])) {
 		throw new RangeError(`${name} has an unsupported value: ${String(value)}.`);
@@ -151,7 +151,7 @@ function zoomPrecisionPreference(value: unknown) {
 	return number;
 }
 
-function workspaceIdentities(value: unknown): string[] {
+function workspaceIdentities(value: unknown) {
 	if (value === undefined) {
 		return [...DEFAULT_AUDIO_EDITOR_EDITING_PREFERENCES.asymmetricStereoHeightWorkspaces];
 	}
@@ -275,7 +275,7 @@ function nonNegativeFinite(value: number, name: string) {
 	return value;
 }
 
-function validatedZoomContext(context: AudioEditorZoomToggleContext): AudioEditorZoomToggleContext {
+function validatedZoomContext(context: AudioEditorZoomToggleContext) {
 	positiveFinite(context.currentPixelsPerSecond, 'currentPixelsPerSecond');
 	positiveFinite(context.sampleRate, 'sampleRate');
 	nonNegativeFinite(context.projectDurationFrames, 'projectDurationFrames');

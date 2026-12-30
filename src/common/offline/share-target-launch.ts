@@ -302,7 +302,7 @@ async function readStashedFileBody(
 	response: Response,
 	expectedBytes: number,
 	budget: { consumedBytes: number },
-): Promise<Blob | null> {
+) {
 	if (!response.body) return expectedBytes === 0 ? new Blob() : null;
 	const reader = response.body.getReader();
 	const chunks: ArrayBuffer[] = [];
@@ -385,7 +385,7 @@ function sharedFilesManifest(value: unknown): readonly SharedFileEntry[] | null 
 	return entries;
 }
 
-function sharedFilesAddress(href: string | null | undefined): URL | null {
+function sharedFilesAddress(href: string | null | undefined) {
 	if (!isNonEmptyString(href)) return null;
 	try {
 		return new URL(href, 'http://localhost/');

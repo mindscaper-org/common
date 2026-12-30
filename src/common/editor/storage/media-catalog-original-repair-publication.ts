@@ -84,7 +84,7 @@ export async function publishCatalogOriginalRepair(
 	} finally { if (abort) signal?.removeEventListener('abort', abort); }
 }
 
-async function readSelectedRoot(store: IDBObjectStore, binding: CatalogOriginalRepairBindingV1): Promise<Readonly<CatalogOriginalRootV1>> {
+async function readSelectedRoot(store: IDBObjectStore, binding: CatalogOriginalRepairBindingV1) {
 	const value: unknown = await request(store.get(catalogOriginalKey(binding.catalogId, binding.importId, binding.photoId)));
 	if (value === undefined) throw new Error('The selected catalog original root is missing.');
 	const root = normalizeCatalogOriginalRoot(value);
@@ -95,7 +95,7 @@ async function readSelectedRoot(store: IDBObjectStore, binding: CatalogOriginalR
 	return root;
 }
 
-async function countMatchingRoots(store: IDBObjectStore, expected: CatalogOriginalRootV1, signal?: AbortSignal): Promise<number> {
+async function countMatchingRoots(store: IDBObjectStore, expected: CatalogOriginalRootV1, signal?: AbortSignal) {
 	const index = store.index(CATALOG_ORIGINAL_ASSET_INDEX_NAME);
 	let afterPrimaryKey: IDBValidKey | undefined, count = 0;
 	while (true) {
@@ -114,7 +114,7 @@ async function countMatchingRoots(store: IDBObjectStore, expected: CatalogOrigin
 	}
 }
 
-async function readRow(store: IDBObjectStore, assetId: string): Promise<StorageRecord | null> {
+async function readRow(store: IDBObjectStore, assetId: string) {
 	const value: unknown = await request(store.get(assetId));
 	if (value === undefined) return null;
 	if (!isNonArrayObject(value)) throw new TypeError('Original media metadata is corrupt.');

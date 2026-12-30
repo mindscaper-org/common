@@ -15,10 +15,10 @@ export interface MotionSavedFileIpcOptions {
 export function registerMotionSavedFileIpc(options: MotionSavedFileIpcOptions): Readonly<{ revokeOwner(owner: object): Promise<void>; dispose(): Promise<void> }> {
 	if (options.productId !== 'framescaper' || options.framescaperLine !== 'successor') throw new Error('Motion saved-file discovery requires the explicit Framescaper successor profile.');
 	const owners = new Map<object, MotionSavedFileAuthority>(); let disposed = false;
-	function ownerFor(event: unknown): object {
+	function ownerFor(event: unknown) {
 		const owner = options.ownerFor(event); if (disposed || !options.isOwnerCurrent(owner)) throw new Error('Motion saved-file renderer owner is no longer current.'); return owner;
 	}
-	function authority(event: unknown, create = false): MotionSavedFileAuthority {
+	function authority(event: unknown, create = false) {
 		const owner = ownerFor(event); let result = owners.get(owner);
 		if (!result && create) {
 			if (owners.size >= 4) throw new RangeError('Motion saved-file renderer owner admission is full.');

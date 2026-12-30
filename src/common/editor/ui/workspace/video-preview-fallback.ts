@@ -93,12 +93,12 @@ export function shouldHideVideoPreviewIdentityFallback(
 	return rendererState === 'fallback' && renderDescription != null;
 }
 
-function renderDescriptionBlendMode(value: unknown): string | null {
+function renderDescriptionBlendMode(value: unknown) {
 	const record = objectRecord(value);
 	return typeof record?.blendMode === 'string' ? record.blendMode : null;
 }
 
-function requestedCompositionIds(value: unknown): readonly string[] {
+function requestedCompositionIds(value: unknown) {
 	if (!Array.isArray(value)) return Object.freeze([]);
 	return uniqueStrings(value.flatMap((item) => {
 		const record = objectRecord(item);
@@ -114,7 +114,7 @@ export function boundedOmissionSummary(effectIds: readonly string[]): string {
 		: visible.join(', ');
 }
 
-function stringArray(value: unknown): readonly string[] {
+function stringArray(value: unknown) {
 	if (!Array.isArray(value)) return Object.freeze([]);
 	return uniqueStrings(value.filter((item): item is string => typeof item === 'string'));
 }

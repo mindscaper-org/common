@@ -147,7 +147,7 @@ export function assistanceBoxIouV1(
 	return union <= 0 ? 0 : intersection / union;
 }
 
-function normalizedCrop(value: AssistanceVisualCropV1): AssistanceVisualCropV1 {
+function normalizedCrop(value: AssistanceVisualCropV1) {
 	if (![value?.left, value?.top, value?.right, value?.bottom].every((candidate) =>
 		Number.isFinite(candidate)
 		&& candidate >= 0 && candidate <= 1)

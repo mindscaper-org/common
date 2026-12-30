@@ -98,7 +98,7 @@ export default function FilterCurveEqEditor({
 			y: ((event.clientY - rect.top) * 300 / rect.height - BOX.y) / BOX.height,
 		};
 	};
-	const begin = (event: PointerEvent<SVGSVGElement>): void => {
+	const begin = (event: PointerEvent<SVGSVGElement>) => {
 		if (disabled || event.button !== 0 || pointer.current !== null) return;
 		const rect = event.currentTarget.getBoundingClientRect();
 		const at = atEvent(event, rect);
@@ -114,7 +114,7 @@ export default function FilterCurveEqEditor({
 		event.currentTarget.setPointerCapture(event.pointerId);
 		setDraft(gesture.current.begin(points, index < 0 ? null : index, at, viewport));
 	};
-	const finish = (event: PointerEvent<SVGSVGElement>): void => {
+	const finish = (event: PointerEvent<SVGSVGElement>) => {
 		if (pointer.current !== event.pointerId) return;
 		draftFrame.cancel();
 		if (disabled) { cancel(); return; }
@@ -125,7 +125,7 @@ export default function FilterCurveEqEditor({
 		if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
 		if (next) onCommit(next);
 	};
-	const keyPoint = (event: KeyboardEvent<SVGCircleElement>, index: number): void => {
+	const keyPoint = (event: KeyboardEvent<SVGCircleElement>, index: number) => {
 		if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
 		if (disabled || pointer.current !== null) return;
 		if (event.key === 'Delete' || event.key === 'Backspace') {

@@ -247,7 +247,7 @@ function modelBindings(value: unknown): readonly AssistanceWorkflowModelBindingV
 
 function exactRecord<const Field extends string>(
 	value: unknown, fields: readonly Field[], label: string,
-): Record<Field, unknown> {
+) {
 	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError(`The ${label} must be one plain record.`);
