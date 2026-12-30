@@ -10,6 +10,7 @@ import type {
 	FramescaperOpenFxFrameExecutionRequestNativeMedia,
 	FramescaperOpenFxFrameExecutionResultNativeMedia,
 } from '../../../framescaper/editor-openfx-frame-graph-native-media.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 const MAXIMUM_CHUNK_BYTES = 16 * 1024 * 1024;
 const MAXIMUM_FRAME_SET_BYTES = 512 * 1024 * 1024;
@@ -429,7 +430,7 @@ function randomOpaqueId(): string {
 }
 
 function record(value: unknown, name: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be a record.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be a record.`);
 	return value as Record<string, unknown>;
 }
 

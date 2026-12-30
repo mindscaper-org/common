@@ -12,6 +12,7 @@ import { createFramescaperProjectFeatureCompatibilityService } from
 	'../../framescaper/editor-project-feature-requirements.ts';
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE } from
 	'../../framescaper/editor-project-runtime-profile.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export interface CrossProductHandoffAuthorityRefusal {
 	readonly root: string;
@@ -118,7 +119,7 @@ function records(value: unknown, label: string): Record<string, unknown>[] {
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${label} must be a record.`);
 	}
 	return value as Record<string, unknown>;

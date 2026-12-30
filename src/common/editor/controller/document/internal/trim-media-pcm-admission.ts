@@ -5,6 +5,7 @@ import { readSessionSnapshots } from '../../../session-snapshots.ts';
 import { SOURCE_CHUNK_FRAMES } from '../../../source-pcm-contract.ts';
 import { collectTrackPlaylistSourceIds } from '../../../track-playlist-media.ts';
 import type { TrimMediaSourcePlan } from '../../../trim-media-plan.ts';
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
 type Data = Readonly<Record<string, unknown>>;
 
@@ -13,7 +14,7 @@ export function projectTrimRecords(value: unknown): readonly Data[] {
 }
 
 export function isRecord(value: unknown): value is Data {
-	return !!value && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }
 
 export function authoredExternalTrimSource(source: Data): boolean {

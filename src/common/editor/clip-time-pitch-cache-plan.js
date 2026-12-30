@@ -31,6 +31,7 @@ import {
 	positiveFinite,
 	positiveInteger,
 } from './clip-time-pitch-cache-validation.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const CLIP_TIME_PITCH_CACHE_SCHEMA_VERSION = 1;
 export const CLIP_TIME_PITCH_CACHE_ALGORITHM_REVISION = STAFFPAD_ALGORITHM_VERSION;
@@ -48,10 +49,10 @@ export function clipNeedsTimePitchRender(clip) {
  * the browser model keeps accepting any finite positive clip speed.
  */
 export function describeClipTimePitchRender(clip, source, options = {}) {
-	if (!clip || typeof clip !== 'object' || Array.isArray(clip)) {
+	if (!isNonArrayObject(clip)) {
 		throw new TypeError('A V2 audio clip is required.');
 	}
-	if (!source || typeof source !== 'object' || Array.isArray(source)) {
+	if (!isNonArrayObject(source)) {
 		throw new TypeError('A V2 audio source is required.');
 	}
 	const sourceId = nonEmptyString(source.id, 'source.id');

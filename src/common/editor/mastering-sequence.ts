@@ -4,6 +4,7 @@ import {
 	admitAudioEditorProjectValidationStructure,
 	resolveAudioEditorProjectValidationLimits,
 } from './project-validation-budget.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 /**
  * Mastering sequences: the order an album's regions are delivered in.
@@ -319,7 +320,7 @@ function issue(
 }
 
 function plainRecord(value: unknown, name: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
 	return value as Record<string, unknown>;

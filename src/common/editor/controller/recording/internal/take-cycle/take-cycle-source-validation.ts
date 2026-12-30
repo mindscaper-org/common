@@ -4,13 +4,14 @@ import { WAVPACK_PCM_MAXIMUM_FRAMES } from '../../../../wavpack/pcm.js';
 import { recordingDeviceProvenanceLabel } from '../../../../source-provenance-extensions.ts';
 import type { TakeCycleSourceDescription } from './take-cycle-recording-repository-composition.ts';
 import { takeCycleStableName } from '../../take-cycle-value-validation.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 export function normalizeTakeCycleSourceDescription(
 	value: TakeCycleSourceDescription,
 	expectedFrames: number,
 	projectSampleRate: number,
 ): TakeCycleSourceDescription {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('Take cycle source description is required.');
 	}
 	const frameCount = positiveInteger(value.frameCount, 'take cycle source frameCount');

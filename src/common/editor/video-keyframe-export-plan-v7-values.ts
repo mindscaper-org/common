@@ -18,6 +18,7 @@ import {
 	normalizeVideoDeliveryColor,
 	videoDeliveryColorChannels,
 } from './video-delivery-color.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 const SHA256 = /^[a-f0-9]{64}$/u;
 const VIDEO_MIME = /^video\/[a-z0-9][a-z0-9.+-]{0,126}$/u;
@@ -109,7 +110,7 @@ export function projectSampleRate(value: unknown): number {
 }
 
 export function record(value: unknown, name: string): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be a plain record.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be a plain record.`);
 	const prototype = Object.getPrototypeOf(value) as unknown;
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${name} must be a plain record.`);
 	return value as Readonly<Record<string, unknown>>;

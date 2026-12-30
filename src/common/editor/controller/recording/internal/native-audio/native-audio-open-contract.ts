@@ -11,6 +11,7 @@
 import { PLATFORM_TRANSFER_HARD_LIMITS } from '../../../../platform/bounded-transfer.ts';
 import { NATIVE_AUDIO_CALIBRATION_LIMITS as LIMITS, NATIVE_AUDIO_MODES, type NativeAudioMode } from './native-audio-calibration.ts';
 import { isOpaqueNativeAudioHandle, type NativeAudioDirection } from '../../native-audio-inventory.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 /** A device reports the latency it really has, so its bound is real time at the clock it was granted. */
 export const NATIVE_AUDIO_MAXIMUM_DEVICE_LATENCY_SECONDS = 2;
@@ -34,7 +35,7 @@ export type NativeAudioOpenRequest = Readonly<{
 }>;
 
 export function parseOpenRequest(request: NativeAudioOpenRequest): NativeAudioOpenRequest {
-	if (!request || typeof request !== 'object' || Array.isArray(request)) refuse('A native audio open request must be a plain record.');
+	if (!isNonArrayObject(request)) refuse('A native audio open request must be a plain record.');
 	const record = request as Readonly<Record<string, unknown>>;
 	const backend = typeof record.backend === 'string' ? record.backend : '';
 	if (!backend || backend.length > LIMITS.maximumBackendLength) refuse('A native audio open request must name a bounded backend.');
@@ -58,7 +59,7 @@ export function parseOpenRequest(request: NativeAudioOpenRequest): NativeAudioOp
  * the substitution the session exists to prevent.
  */
 export function admitGrant(value: unknown, parsed: NativeAudioOpenRequest, direction: NativeAudioDirection): NativeAudioStreamGrant {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new NativeAudioSessionError('contract-violation', `A native audio ${direction} grant must be a plain record.`);
 	}
 	const grant = value as Readonly<Record<string, unknown>>;

@@ -13,6 +13,7 @@ import {
 	videoBoundaryTime,
 	type VideoSourceTimingView,
 } from './video-source-timing-view.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 /**
  * Three-point editing: which frames of a source land where in a sequence.
@@ -297,7 +298,7 @@ function safeNonNegative(value: number, name: string): number {
 }
 
 function rationalRate(value: unknown, name: string): RationalRate {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 	const rate = value as Record<string, unknown>;
 	return Object.freeze({
 		num: positiveSafeInteger(rate.num, `${name}.num`),

@@ -7,6 +7,7 @@ import {
 	resolveRuntimeTimelineAnnotationsProjection,
 	type RuntimeTimelineAnnotationProject,
 } from './runtime-timeline-annotation-projection.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 
@@ -256,7 +257,7 @@ function nonNegativeFrame(value: unknown, name: string): number {
 }
 
 function dataRecord(value: unknown): DataRecord {
-	return value && typeof value === 'object' && !Array.isArray(value)
+	return isNonArrayObject(value)
 		? value as DataRecord
 		: {};
 }
@@ -276,7 +277,7 @@ export function createExportChapterPlan<Plan extends DataRecord>(
 	// the whole delivery was derived at — in both the copy the writer embeds and
 	// the copy the encoding settings hold, which the direct writers compare.
 	const declared: unknown = output.bext;
-	const bext = declared && typeof declared === 'object' && !Array.isArray(declared)
+	const bext = isNonArrayObject(declared)
 		? declared as DataRecord
 		: null;
 	const metadata = Object.hasOwn(output, 'metadata') ? { metadata: output.metadata } : {};

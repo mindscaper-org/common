@@ -16,6 +16,7 @@ import type {
 } from '../../local-diagnostics-error-journal.ts';
 import AudioEditorDialogShell from '../AudioEditorDialogShell.tsx';
 import { readWebCoreStreamDiagnostics } from '../../web-core-stream-diagnostics.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 type Copy = Readonly<Record<string, string | undefined>>;
 type Phase = 'idle' | 'generating' | 'ready' | 'exporting' | 'saved' | 'error';
@@ -210,7 +211,7 @@ function SummarySection({ title, children }: Readonly<{
 }
 
 function diagnosticCapabilities(snapshot: unknown): unknown {
-	if (!snapshot || typeof snapshot !== 'object' || Array.isArray(snapshot)) return {};
+	if (!isNonArrayObject(snapshot)) return {};
 	const descriptor = Object.getOwnPropertyDescriptor(snapshot, 'capabilities');
 	return descriptor && Object.hasOwn(descriptor, 'value') ? descriptor.value : {};
 }

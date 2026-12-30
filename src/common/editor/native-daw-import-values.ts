@@ -1,9 +1,10 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { TIMELINE_INTERCHANGE_MAXIMUM_DEPTH, TIMELINE_INTERCHANGE_MAXIMUM_ITEMS } from './timeline-interchange-types.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export function dawRecord(value: unknown): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('A project object is required.');
+	if (!isNonArrayObject(value)) throw new TypeError('A project object is required.');
 	return value as Record<string, unknown>;
 }
 

@@ -26,6 +26,7 @@ import {
 	type ScapeProjectJsonToken,
 	type BinaryDescriptor,
 } from './scape-project-document-encode.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 const MIB = 1024 * 1024;
 const BINARY_TAG_JSON_NODE_OVERHEAD = 6;
@@ -235,7 +236,7 @@ function hasBaselineProjectIdentity(
 	value: unknown,
 	currentFamily?: ProjectSchemaFamily,
 ): value is Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+	if (!isNonArrayObject(value)) return false;
 	if (!Object.getOwnPropertyDescriptor(value, 'schemaFamily')) return false;
 	const identity = readProjectSchemaIdentity(value);
 	if (identity.schemaVersion !== PROJECT_SCHEMA_VERSION
@@ -404,7 +405,7 @@ function decodeBase64(value: string, byteLength: number): Uint8Array {
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+	if (!isNonArrayObject(value)) return false;
 	const prototype = Object.getPrototypeOf(value);
 	return prototype === Object.prototype || prototype === null;
 }

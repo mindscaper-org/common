@@ -18,6 +18,7 @@ import {
 import {
 	takeCycleStableId as stableId,
 } from '../../take-cycle-value-validation.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 const DRAFT_VERSION = 1 as const;
 const DRAFT_MARKER = 'take-cycle-capture-draft-v1';
@@ -138,7 +139,7 @@ function normalizeSource(value: unknown, mediaId: string, expectedFrames: number
 }
 
 function dataRecord(value: unknown, name: string): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be a data record.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be a data record.`);
 	return value as Readonly<Record<string, unknown>>;
 }
 

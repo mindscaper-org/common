@@ -5,6 +5,7 @@ import {
 	type VideoRetimeWebCorePreviewResolver,
 } from './video-retime-web-core-preview.ts';
 import { videoTimingRegistryToken } from './video-source-time.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 
@@ -141,7 +142,7 @@ function refreshBridgeState(state: BridgeState): void {
 }
 
 function record(value: unknown, name: string): DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be a record.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be a record.`);
 	return value as DataRecord;
 }
 

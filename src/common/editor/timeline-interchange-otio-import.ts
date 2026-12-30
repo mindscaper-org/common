@@ -8,6 +8,7 @@ import { isAudioEditorProjectSampleRate } from './project-sample-rate.ts';
 import { AUDIO_EDITOR_TIMELINE_ANNOTATION_LIMITS, isTimelineAnnotationNameValid } from './timeline-annotation.ts';
 import { timelineImportIssue, timelineInterchangeMediaName, TIMELINE_INTERCHANGE_MAXIMUM_DEPTH, TIMELINE_INTERCHANGE_MAXIMUM_ITEMS,
 	type TimelineInterchangeDocument, type TimelineInterchangeMedia, type TimelineInterchangeTrack, type TimelineInterchangeClip } from './timeline-interchange-types.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 type RecordValue = Readonly<Record<string, unknown>>;
 interface Segment { tracks: TimelineInterchangeTrack[]; duration: Rational }
@@ -215,7 +216,7 @@ function trimSegment(segment: Segment, start: Rational, duration: Rational): Seg
 }
 
 function schema(value: RecordValue): string { return String(value.OTIO_SCHEMA ?? '').split('.')[0]!; }
-function record(value: unknown): RecordValue { return value && typeof value === 'object' && !Array.isArray(value) ? value as RecordValue : {}; }
+function record(value: unknown): RecordValue { return isNonArrayObject(value) ? value as RecordValue : {}; }
 function time(value: RecordValue): Rational {
 	const amount = Number(value.value), rate = Number(value.rate);
 	if (!Number.isFinite(amount) || Math.abs(amount) > Number.MAX_SAFE_INTEGER || !Number.isFinite(rate) || rate <= 0) throw new RangeError('An OTIO RationalTime must have finite values and a positive rate.');

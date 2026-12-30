@@ -19,6 +19,7 @@ import {
 	sameAudioTrackFreezeV1,
 	type AudioTrackFreezeV1,
 } from './audio-track-freeze-v21.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export interface InstallAudioTrackFreezeCandidateV21 {
 	readonly trackId: string;
@@ -463,7 +464,7 @@ function updateRecord(value: DataRecord, fields: DataRecord, omitted: readonly s
 
 function snapshotJsonRecord(value: unknown, name: string): DataRecord {
 	const snapshot = snapshotJson(value, name, { remaining: MAXIMUM_SNAPSHOT_NODES }, new Set<object>());
-	if (!snapshot || typeof snapshot !== 'object' || Array.isArray(snapshot)) throw new TypeError(`${name} must be a record.`);
+	if (!isNonArrayObject(snapshot)) throw new TypeError(`${name} must be a record.`);
 	return snapshot as DataRecord;
 }
 

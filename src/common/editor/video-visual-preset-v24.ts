@@ -5,6 +5,7 @@ import {
 	readClosedDomainRecord,
 } from '../foundation/closed-domain-value.ts';
 import { fingerprintNativeMediaPlan } from './native-media-plan-canonical-form.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export interface VideoVisualPresetV1 {
 	readonly schemaVersion: 1;
@@ -58,7 +59,7 @@ export function collectVisualPresetGeneratorSourceIds(project: unknown, target: 
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-	return value !== null && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }
 
 function field(record: Readonly<Record<string, unknown>>, key: string): unknown {

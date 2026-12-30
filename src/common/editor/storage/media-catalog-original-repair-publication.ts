@@ -11,6 +11,7 @@ import { CATALOG_ORIGINAL_ASSET_INDEX_NAME, CATALOG_ORIGINAL_PAGE_SIZE, CATALOG_
 	catalogOriginalKey, normalizeCatalogOriginalRoot, type CatalogOriginalRootV1 } from './media-catalog-original-schema.ts';
 import type { CatalogOriginalRepairBindingV1 } from './media-catalog-original-repair-contract.ts';
 import type { StorageRecord } from './media-records.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export interface CatalogOriginalRepairCaptureV1 {
 	readonly root: Readonly<CatalogOriginalRootV1>;
@@ -116,7 +117,7 @@ async function countMatchingRoots(store: IDBObjectStore, expected: CatalogOrigin
 async function readRow(store: IDBObjectStore, assetId: string): Promise<StorageRecord | null> {
 	const value: unknown = await request(store.get(assetId));
 	if (value === undefined) return null;
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('Original media metadata is corrupt.');
+	if (!isNonArrayObject(value)) throw new TypeError('Original media metadata is corrupt.');
 	return value as StorageRecord;
 }
 

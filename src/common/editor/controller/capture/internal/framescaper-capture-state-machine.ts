@@ -14,6 +14,7 @@ import {
 	type CaptureSelectedSource,
 	type CaptureSourceRole,
 } from '../../../framescaper-capture-domain.ts';
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
 export const FRAMESCAPER_CAPTURE_DEFAULT_COUNTDOWN_MS = 3_000;
 export const FRAMESCAPER_CAPTURE_MAXIMUM_COUNTDOWN_MS = 10_000;
@@ -383,7 +384,7 @@ export function createFramescaperCaptureStateMachine(
 }
 
 function normalizeArmOptions(value: unknown): Readonly<FramescaperCaptureArmOptions> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError('Capture arm options must be a closed data record.');
 	}

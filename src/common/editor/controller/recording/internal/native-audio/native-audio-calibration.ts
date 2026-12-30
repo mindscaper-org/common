@@ -23,6 +23,7 @@ import {
 	recordingRouteSourceKey,
 	setRecordingSourceOffset,
 } from '../../../../recording-routing.js';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 export const NATIVE_AUDIO_MODES = Object.freeze(['shared', 'exclusive'] as const);
 export type NativeAudioMode = (typeof NATIVE_AUDIO_MODES)[number];
@@ -98,7 +99,7 @@ export interface RecordingRoutingLike {
 export function normalizeNativeAudioCalibrationIdentity(
 	value: unknown,
 ): Readonly<NativeAudioCalibrationIdentity> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('A native audio calibration identity must be an object.');
 	}
 	const record = value as Readonly<Record<string, unknown>>;
@@ -159,7 +160,7 @@ export function nativeAudioCalibrationDrift(
 export function createNativeAudioCalibrationStore(
 	options: NativeAudioCalibrationStoreOptions = {},
 ): NativeAudioCalibrationStore {
-	if (!options || typeof options !== 'object' || Array.isArray(options)) {
+	if (!isNonArrayObject(options)) {
 		throw new TypeError('Native audio calibration store options must be an object.');
 	}
 	const clock = options.now ?? (() => Date.now());
@@ -290,7 +291,7 @@ export function nativeAudioCalibrationSourceKey(identity: unknown): string {
 }
 
 function admitEntry(value: unknown): NativeAudioCalibrationEntry {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('A persisted native audio calibration entry must be an object.');
 	}
 	const record = value as Readonly<Record<string, unknown>>;

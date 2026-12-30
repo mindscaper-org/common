@@ -16,6 +16,7 @@ import { createVideoRateStretchResultReporter, type VideoRateStretchFeedbackCopy
 import { createVideoRateStretchService, type VideoRateStretchService } from './video-rate-stretch-service.ts';
 import { createVideoSlipSlideResultReporter, type VideoSlipSlideFeedbackCopy } from './video-slip-slide-feedback.ts';
 import { createVideoSlipSlideService, type VideoSlipSlideService } from './video-slip-slide-service.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 export interface VideoTrimCompositionCopy
 	extends VideoEdgeTrimFeedbackCopy,
@@ -84,15 +85,13 @@ export function createVideoTrimServices(
 }
 
 function liveSourceLabel(projectValue: unknown, sourceId: string, sourceFrame: number): string {
-	if (!projectValue || typeof projectValue !== 'object' || Array.isArray(projectValue)) {
+	if (!isNonArrayObject(projectValue)) {
 		throw new TypeError('A project is required to label a slip source frame.');
 	}
 	const project = projectValue as Readonly<Record<string, unknown>>;
 	if (!Array.isArray(project.sources)) throw new TypeError('project.sources must be an array.');
 	const source = project.sources.find((value) => (
-		value !== null
-		&& typeof value === 'object'
-		&& !Array.isArray(value)
+		isNonArrayObject(value)
 		&& (value as Readonly<Record<string, unknown>>).id === sourceId
 	));
 	if (!source) throw new ReferenceError(`Video source ${sourceId} is unavailable.`);

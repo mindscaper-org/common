@@ -11,6 +11,7 @@ import {
 	masteringSequenceRegionViews,
 } from '../../mastering-sequence-regions.ts';
 import type { RuntimeTimelineAnnotationProject } from '../../runtime-timeline-annotation-projection.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 /**
  * What the surfaces need to know about a project's mastering sequences.
@@ -142,9 +143,7 @@ function snapshotSequence(
 function holdsMasteringSequences(
 	value: unknown,
 ): value is Readonly<Record<string, unknown>> & { masteringSequences: readonly unknown[] } {
-	return value !== null
-		&& typeof value === 'object'
-		&& !Array.isArray(value)
+	return isNonArrayObject(value)
 		&& Array.isArray((value as Readonly<{ masteringSequences?: unknown }>).masteringSequences)
 		// Sequences point at annotations, so a document holding one without the
 		// collection it points into is not one this can resolve.

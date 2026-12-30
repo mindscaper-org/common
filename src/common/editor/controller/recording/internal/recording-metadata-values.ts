@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import type { RecordingSourceMetadata } from '../recording-transaction-types.ts';
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
 /** Small persisted values shared by startup recovery and lazy capture finalization. */
 export function readRecordingSourceMetadata(value: unknown): RecordingSourceMetadata {
@@ -7,7 +8,7 @@ export function readRecordingSourceMetadata(value: unknown): RecordingSourceMeta
 	return value;
 }
 function isRecordingSourceMetadata(value: unknown): value is RecordingSourceMetadata {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| !('name' in value) || typeof value.name !== 'string' || value.name.length === 0) return false;
 	return !('channelCount' in value) || value.channelCount === undefined
 		|| (typeof value.channelCount === 'number' && Number.isSafeInteger(value.channelCount) && value.channelCount > 0);

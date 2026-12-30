@@ -4,6 +4,7 @@ import {
 	defaultVideoSourceColorInterpretationV1,
 	type VideoSourceColorInterpretationV1,
 } from './video-color-management-v27.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 type UnreportedProvenanceV1 =
 	| 'default-source-assumption'
@@ -107,16 +108,15 @@ function normalizedTag(value: unknown): string {
 }
 
 function colorRecord(characteristicsValue: unknown): Readonly<Record<string, unknown>> | null {
-	if (!characteristicsValue || typeof characteristicsValue !== 'object'
-		|| Array.isArray(characteristicsValue)) return null;
+	if (!isNonArrayObject(characteristicsValue)) return null;
 	const colour = (characteristicsValue as Readonly<Record<string, unknown>>).colour;
-	return colour && typeof colour === 'object' && !Array.isArray(colour)
+	return isNonArrayObject(colour)
 		? colour as Readonly<Record<string, unknown>>
 		: null;
 }
 
 function record(value: unknown): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('A video color source must be an object.');
 	}
 	return value as Readonly<Record<string, unknown>>;

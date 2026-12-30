@@ -2,6 +2,7 @@
 
 import { createStableId } from './stable-id.js';
 import { normalizeVideoGeneratorClipV1, normalizeVideoGeneratorSourceV1 } from './video-visual-model-v24.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 type Data = Readonly<Record<string, unknown>>;
 
@@ -33,5 +34,5 @@ export function createSelectedGeneratorSourceCommands(
 
 function optionalRecords(value: unknown): Data[] {
 	return Array.isArray(value) ? value.filter((entry): entry is Data =>
-		entry !== null && typeof entry === 'object' && !Array.isArray(entry)) : [];
+		isNonArrayObject(entry)) : [];
 }

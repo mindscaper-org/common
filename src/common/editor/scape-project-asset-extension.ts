@@ -9,6 +9,7 @@ import type { ScapeExpandedByteBudget } from '../scape/expanded-byte-budget.ts';
 import type { PlannedScapeExportAsset } from './scape-export-plan.ts';
 import type { ScapeImportStore, ScapeImportTransaction } from './scape-import-transaction.ts';
 import { SourceAlreadyExistsError } from './storage/source-write-repository.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 type Awaitable<Value> = PromiseLike<Value> | Value;
 
@@ -52,7 +53,7 @@ const KIND = /^[a-z][a-z0-9-]{0,63}$/u;
 
 export function resolveScapeProjectAssetExtension(value: unknown): ScapeProjectAssetExtension | null {
 	if (value === undefined || value === null) return null;
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('The Scape project asset extension must be a record.');
 	}
 	const candidate = value as Partial<ScapeProjectAssetExtension>;
@@ -104,7 +105,7 @@ export async function prepareScapeImportSourceIdentities(
 	const sourceIdMap = new Map<string, string>();
 	for (const value of sources) {
 		throwIfScapeAborted(signal);
-		if (!value || typeof value !== 'object' || Array.isArray(value)) {
+		if (!isNonArrayObject(value)) {
 			throw new TypeError('The admitted Scape project contains an invalid source.');
 		}
 		const source = value as Record<string, unknown>;

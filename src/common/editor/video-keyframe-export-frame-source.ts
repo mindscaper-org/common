@@ -33,6 +33,7 @@ import {
 	brandRuntimeProjectProjection,
 	isRuntimeProjectProjection,
 } from './runtime-clip-projection.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 interface ExportProject extends Readonly<Record<string, unknown>> {
 	readonly sampleRate?: unknown;
@@ -385,7 +386,7 @@ function positiveRational(value: unknown, name: string): Rational {
 }
 
 function plainRecord(value: unknown, name: string): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be a plain object.`);
 	}
 	const prototype = Object.getPrototypeOf(value) as unknown;

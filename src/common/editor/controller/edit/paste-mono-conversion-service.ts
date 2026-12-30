@@ -25,6 +25,7 @@ import {
 	type SourceAddCommand,
 } from './internal/paste-command-tree.ts';
 import { rollbackDerivedSourcesAfterFailure } from './internal/paste-derived-source-failure.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 type PasteMonoProject = Pick<ControllerProject, 'id' | 'sources' | 'tracks' | 'clips'>;
 
@@ -269,7 +270,7 @@ function estimatedMonoBytes(sources: readonly ControllerSource[]): number {
 }
 
 function confirmationDecision(value: unknown): PasteMonoConfirmationDecision {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('Mono paste confirmation must return a decision object.');
 	}
 	const decision = value as Readonly<Record<string, unknown>>;

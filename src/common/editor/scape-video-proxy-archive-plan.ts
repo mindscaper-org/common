@@ -6,6 +6,7 @@ import {
 	VIDEO_TIMING_ASSET_MIME_TYPE,
 	type VideoTimingAssetReference,
 } from './video-timing-asset-reference.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export interface ScapeVideoProxyArchiveReference {
 	readonly storageKey: string;
@@ -204,7 +205,7 @@ function snapshotClosedRecord<const Field extends string>(
 	fields: readonly Field[],
 	name: string,
 ): Readonly<Record<Field, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be a plain record.`);
 	}
 	const prototype = Object.getPrototypeOf(value);

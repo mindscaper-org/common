@@ -2,6 +2,7 @@
 
 import type { ProjectDocument } from './project-document-types.ts';
 import { duplicatedAdmRevision } from './project-duplication-adm.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 /** Give a copied document its own project identity while retaining its authored media identities. */
 export function createProjectCopyDocument(
@@ -28,5 +29,5 @@ function copiedMulticameraOwnership(source: ProjectDocument, projectId: string):
 }
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-	return value !== null && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }

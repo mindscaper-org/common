@@ -6,6 +6,7 @@ import {
 	type RuntimeTimelineAnnotationProject,
 	type RuntimeTimelineAnnotationProjection,
 } from '../../../../runtime-timeline-annotation-projection.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 /** Project annotations only from active audio-authoring documents that own the collection. */
 export function createDocumentTimelineAnnotationSnapshot(
@@ -16,9 +17,7 @@ export function createDocumentTimelineAnnotationSnapshot(
 }
 
 function isActiveAnnotationProject(value: unknown): value is Readonly<Record<string, unknown>> {
-	return value !== null
-		&& typeof value === 'object'
-		&& !Array.isArray(value)
+	return isNonArrayObject(value)
 		&& isActiveAudioEditorProjectSchema(value)
 		&& Array.isArray((value as Readonly<{ timelineAnnotations?: unknown }>).timelineAnnotations);
 }

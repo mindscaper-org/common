@@ -2,13 +2,14 @@
 
 import type { LinkedOriginalKind } from './linked-original-binding.ts';
 import { linkedOriginalCanonicalIdentity } from './linked-original-schema.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 /** Read a closed source reference without invoking ordinary property access. */
 export function readLinkedOriginalProjectSource<Result>(
 	value: unknown,
 	read: (kind: LinkedOriginalKind, sourceId: string) => Result,
 ): Result {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('A linked original project source reference is required.');
 	}
 	const keys = Reflect.ownKeys(value);

@@ -3,6 +3,7 @@
 import { serializeGeneratorFailure } from './generator-validation-failure.ts';
 import { createAudioEditorSignalRenderer } from './generators.js';
 import { createWaveformPeakBuilder, type WaveformPeakBuilder, type WaveformPeakPyramid } from './waveform-peak-builder.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 /** One renderer owns phase, RNG and keying state until its last acknowledged block. */
 export function createSignalGeneratorStreamRuntime(buildPeaks = createWaveformPeakBuilder) {
@@ -12,7 +13,7 @@ export function createSignalGeneratorStreamRuntime(buildPeaks = createWaveformPe
 	return (value: unknown) => {
 		let requestId: string | null = null;
 		try {
-			if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('A generator stream request is required.');
+			if (!isNonArrayObject(value)) throw new TypeError('A generator stream request is required.');
 			const request = value as Record<string, unknown>;
 			if (typeof request.requestId !== 'string' || !request.requestId || request.requestId.length > 160) throw new TypeError('A bounded request id is required.');
 			requestId = request.requestId;

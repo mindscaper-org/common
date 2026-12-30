@@ -10,6 +10,7 @@ import {
 	inheritTrackFolderMediaStateProjectionV12,
 	projectTrackFolderMediaStateV12,
 } from './track-folder-media-runtime.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export interface VideoKeyframeExportInventoryRequest {
 	readonly project: Readonly<Record<string, unknown>>;
@@ -297,7 +298,7 @@ function closedRecord(value: unknown, name: string, fields: readonly string[]): 
 }
 
 function record(value: unknown, name: string): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be a plain record.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be a plain record.`);
 	const prototype = Object.getPrototypeOf(value);
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${name} must be a plain record.`);
 	return value as Readonly<Record<string, unknown>>;

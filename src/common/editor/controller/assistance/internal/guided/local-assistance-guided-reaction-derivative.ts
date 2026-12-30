@@ -15,6 +15,7 @@ import type { AssistanceDerivativeRecordV1 } from
 	'../../../../storage/assistance-derivative-repository.ts';
 import type { AssistanceDerivativeRepositoryPort } from
 	'../../../../storage/deferred-assistance-derivative-repository.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 const AUDIO_TAGS_MEDIA_TYPE = LOCAL_ASSISTANCE_OUTPUT_MEDIA_TYPES['audio-tags'][1];
 const MAXIMUM_AUDIO_TAGS_BYTES = 8 * 1024 * 1024;
@@ -89,7 +90,7 @@ async function assertCurrentProject(
 	fence: AssistanceWorkflowFenceV1,
 ): Promise<void> {
 	const value = await read();
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('Guided reaction retention requires current project authority.');
 	}
 	const row = value as Readonly<Record<string, unknown>>;

@@ -14,6 +14,7 @@ import {
 import {
 	reconcileFramescaperCapturePublicationPlan, type FramescaperCaptureReconciliationSource,
 } from './framescaper-capture-publication-reconciliation.ts';
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
 export interface FramescaperCaptureAssetStream extends Omit<
 	FramescaperFinalizedCaptureStream,
@@ -221,7 +222,7 @@ export function createFramescaperCapturePublicationService(
 
 function normalizeFenceAssertion(value: FramescaperCaptureFenceAssertion): CaptureFenceEvidence {
 	if (value === undefined) return Object.freeze({ status: 'base-current' });
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (value.status !== 'base-current' && value.status !== 'reconcile-only')) {
 		throw new TypeError('Capture project fence assertion returned an invalid status.');
 	}
@@ -313,7 +314,7 @@ function resolvedTimelineDuration(
 }
 
 function normalizePublication(value: FramescaperOwnedCaptureAssetPublication): FramescaperOwnedCaptureAssetPublication {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| !value.source || typeof value.source !== 'object' || Array.isArray(value.source)
 		|| typeof value.discardIfCurrent !== 'function') {
 		throw new TypeError('Capture asset publication has an invalid ownership contract.');
@@ -323,7 +324,7 @@ function normalizePublication(value: FramescaperOwnedCaptureAssetPublication): F
 }
 
 function normalizeCommitResult(value: FramescaperCaptureAtomicCommitResult): FramescaperCaptureAtomicCommitResult {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (value.status !== 'committed' && value.status !== 'cas-mismatch')) {
 		throw new TypeError('Capture atomic commit returned an invalid status.');
 	}

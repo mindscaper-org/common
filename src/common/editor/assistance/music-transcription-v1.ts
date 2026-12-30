@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import type { MidiFileDocument } from '../midi-file-types.ts';
 import { scaleSampleFrame } from '../timeline-time.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export type MusicMidiImporter = (document: MidiFileDocument,
 	options: Readonly<{ timelineStartFrame: number }>) => Promise<unknown>;
@@ -59,7 +60,7 @@ function integer(value: unknown, minimum: number, maximum: number): number {
 	return value;
 }
 function exact(value: unknown, keys: readonly string[]): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| Reflect.ownKeys(value).length !== keys.length || !keys.every(key => Object.hasOwn(value, key))) throw new TypeError('Invalid music transcription record.');
 	return value as Record<string, unknown>;
 }

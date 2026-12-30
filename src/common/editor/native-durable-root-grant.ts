@@ -21,6 +21,7 @@ import {
 	assertNativeMediaRelativeDestination,
 } from './native-media-atomic-publication.ts';
 import { createNativeValidators } from './native-validation.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const DURABLE_ROOT_GRANT_VERDICTS = Object.freeze([
 	'valid',
@@ -81,7 +82,7 @@ const { nonNegativeInteger, pattern } = createNativeValidators({
  * The two are different capabilities and only one of them survives a restart.
  */
 export function assertNotOneUseSaveToken(candidate: unknown): void {
-	const record = candidate && typeof candidate === 'object' && !Array.isArray(candidate)
+	const record = isNonArrayObject(candidate)
 		? candidate as Record<string, unknown>
 		: null;
 	if (!record) return;

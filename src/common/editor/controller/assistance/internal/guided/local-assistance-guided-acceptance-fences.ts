@@ -7,6 +7,7 @@ import {
 	type AssistanceSelectionFence,
 } from '../../../../assistance/proposal-session.ts';
 import type { AssistanceWorkflowV1 } from '../../../../assistance/workflow.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 export type LocalAssistanceGuidedSupportedWorkflowId = 'transcribe-captions' | 'clean-filler-silence'
 	| 'identify-speakers' | 'enhance-dialogue' | 'reduce-reverb' | 'separate-dialogue-music-effects'
@@ -58,7 +59,7 @@ export function exactRecord(
 	fields: readonly string[],
 	label: string,
 ): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError(`The ${label} must be a plain record.`);
 	}

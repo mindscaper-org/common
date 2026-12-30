@@ -22,6 +22,7 @@ import { normalizeWorkspacePanelColumn } from './workspace-panel-columns.ts';
 import { normalizeWorkspacePanelAutoSize } from './video-workspace-layout.ts';
 import { canonicalizeWorkspacePanelGroups, normalizeWorkspacePanelGroupFields } from './workspace-panel-layout.ts';
 import { clone, finiteInRange, integer, nonEmptyString, oneOf } from './preferences-validators.js';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const BUILT_IN_WORKSPACE_SET = new Set(AUDIO_EDITOR_BUILT_IN_WORKSPACES);
 const DOCK_SET = new Set(['left', 'right', 'top', 'bottom', 'floating']);
@@ -32,7 +33,7 @@ export function workspaceLayout(activeId, custom) {
 }
 
 export function normalizeToolbarEntries(value = {}) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('workspace.toolbars must be an object.');
+	if (!isNonArrayObject(value)) throw new TypeError('workspace.toolbars must be an object.');
 	const entries = {};
 	for (const [id, defaults] of Object.entries(DEFAULT_TOOLBARS)) {
 		const entry = value[id] || {};
@@ -55,7 +56,7 @@ export function normalizeToolbarEntries(value = {}) {
 }
 
 export function normalizeToolbarButtonEntries(value = {}) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('workspace.toolbarButtons must be an object.');
+	if (!isNonArrayObject(value)) throw new TypeError('workspace.toolbarButtons must be an object.');
 	const entries = { ...DEFAULT_TOOLBAR_BUTTONS };
 	for (const [id, visible] of Object.entries(value)) {
 		if (id === 'timecode-format') continue;
@@ -67,7 +68,7 @@ export function normalizeToolbarButtonEntries(value = {}) {
 }
 
 export function normalizePanelEntries(value = {}) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('workspace.panels must be an object.');
+	if (!isNonArrayObject(value)) throw new TypeError('workspace.panels must be an object.');
 	const entries = {};
 	const retiredPanels = new Set(['spectrogram', 'spectrum', 'clipping', 'contrast', 'ebu-r128']);
 	const inheritedAnalysisVisibility = [...retiredPanels].some((id) => value[id]?.visible === true);

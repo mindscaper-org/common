@@ -18,6 +18,7 @@ import {
 	type VideoSourceCharacteristicsOptions,
 	type VideoSourceColour,
 } from './video-source-characteristics.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const VIDEO_SOURCE_V25_BIT_DEPTHS: readonly number[] = Object.freeze([8, 10, 12, 16, 32]);
 export const VIDEO_SOURCE_V25_CHROMA_FORMATS: readonly string[] = Object.freeze([
@@ -174,7 +175,7 @@ export function normalizeVideoSourceCharacteristicsV25(
 }
 
 export function videoSourceCharacteristicsV25AreReported(value: unknown): boolean {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+	if (!isNonArrayObject(value)) return false;
 	const candidate = value as Record<string, unknown>;
 	const colour = candidate.colour as Record<string, unknown> | null | undefined;
 	return videoSourceCharacteristicsAreReported(value)
@@ -313,7 +314,7 @@ function optionalMember(
 }
 
 function record(value: unknown, name: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new VideoSourceProfessionalCharacteristicsV25Error(`${name} must be a plain record.`);
 	}

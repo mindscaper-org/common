@@ -13,6 +13,7 @@ import {
 import { audiocomProjectArchives, createAudiocomProjectArchives } from '../../controller/import/audiocom-project-archives.ts';
 import { enqueueAudiocomProjectAudio, saveAudiocomEditorProject } from '../../controller/import/audiocom-project-actions.ts';
 import AudiocomPanel from './AudiocomPanel.tsx';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 export interface AudiocomPanelContainerProps {
 	readonly controller?: object;
@@ -98,5 +99,5 @@ export default function AudiocomPanelContainer({
 }
 
 function record(value: unknown): Readonly<Record<string, unknown>> | null {
-	return value && typeof value === 'object' && !Array.isArray(value) ? value as Readonly<Record<string, unknown>> : null;
+	return isNonArrayObject(value) ? value as Readonly<Record<string, unknown>> : null;
 }

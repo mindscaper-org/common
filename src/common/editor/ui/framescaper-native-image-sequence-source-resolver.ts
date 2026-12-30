@@ -17,6 +17,7 @@ import {
 	readFramescaperNativeImageSequenceFrame,
 	throwIfNativeImageSequenceAborted as throwIfAborted,
 } from './framescaper-native-image-sequence-frame-reader.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 const MAXIMUM_SOURCE_COUNT = 4_096;
 const MAXIMUM_CLIP_REFERENCES = 100_000;
@@ -433,7 +434,7 @@ function exactClaim(value: unknown, asset: AssetSnapshot): FramescaperNativeImag
 }
 
 function returnedClaimId(value: unknown): string | null {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+	if (!isNonArrayObject(value)) return null;
 	const descriptor = Object.getOwnPropertyDescriptor(value, 'claimId');
 	return descriptor?.enumerable && Object.hasOwn(descriptor, 'value')
 		&& typeof descriptor.value === 'string' && OPAQUE_ID.test(descriptor.value)
@@ -488,7 +489,7 @@ function positiveRate(value: unknown): value is Readonly<{ num: number; den: num
 		&& Number.isSafeInteger((value as { den?: unknown }).den) && Number((value as { den: number }).den) > 0);
 }
 function record(value: unknown, name: string): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be a record.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be a record.`);
 	const prototype = Object.getPrototypeOf(value);
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${name} must be a plain record.`);
 	return value as Readonly<Record<string, unknown>>;

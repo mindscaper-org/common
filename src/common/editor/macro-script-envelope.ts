@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { fileValidationFailure as failure } from './file-validation-failure.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 /**
  * The file a macro program travels in.
@@ -64,7 +65,7 @@ export function parseMacroScriptEnvelope(text: unknown): MacroScriptEnvelope {
 			{ cause },
 		), 'macro', 'json', 'macroInvalidJson');
 	}
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw failure(new TypeError('A macro program file holds one program.'), 'macro', 'macroInvalidProgram', 'macroInvalidProgram');
 	}
 	const envelope = value as Record<string, unknown>;

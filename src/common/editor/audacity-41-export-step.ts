@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { Audacity41NativeStep } from './audacity-41-macro-step.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const AUDACITY_41_EXPORT_HANDLER = 'importexport/export/audio';
 const EXPORT_COMMAND_PREFIX = 'command://importexport/export/settings/';
@@ -54,7 +55,7 @@ function records(value: unknown): readonly Readonly<Record<string, unknown>>[] {
 }
 
 function readOptions(value: unknown): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('Audacity audio export needs a settings object.');
+	if (!isNonArrayObject(value)) throw new TypeError('Audacity audio export needs a settings object.');
 	return value as Readonly<Record<string, unknown>>;
 }
 

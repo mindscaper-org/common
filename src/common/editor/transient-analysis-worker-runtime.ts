@@ -5,6 +5,7 @@ import {
 	type DetectPcmTransientsOptions,
 	type TransientAnalysisResult,
 } from './transient-analysis.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const TRANSIENT_ANALYSIS_WORKER_REQUEST = 'transient-analysis/v1' as const;
 
@@ -74,7 +75,7 @@ function closedRecord(
 	keys: ReadonlySet<string>,
 	name: string,
 ): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 	const prototype = Object.getPrototypeOf(value) as unknown;
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${name} must be a plain object.`);
 	for (const key of Reflect.ownKeys(value)) {

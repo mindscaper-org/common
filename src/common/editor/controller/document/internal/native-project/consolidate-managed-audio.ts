@@ -8,6 +8,7 @@ import type { SourcePcmReadSession, SourceReadOptions } from '../../../../storag
 import type { ConsolidateAudioCacheStore } from './consolidate-linked-audio-cache.ts';
 import { cleanupConsolidation, withConsolidationCleanup, type ConsolidationFailure } from './consolidation-cleanup.ts';
 import { addDeliveryReportItem, createDeliveryReport, sealDeliveryReport, type DeliveryReport } from '../../../../delivery-report.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 export interface ConsolidateManagedAudioStore extends ConsolidateAudioCacheStore {
 	getSourceMetadata?(id: string): Promise<unknown>;
@@ -166,7 +167,7 @@ async function verifyCopy(
 }
 
 function record(value: unknown): Record<string, unknown> | null {
-	return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : null;
+	return isNonArrayObject(value) ? value as Record<string, unknown> : null;
 }
 function records(value: unknown): Record<string, unknown>[] {
 	return Array.isArray(value) ? value.flatMap((entry) => { const result = record(entry); return result ? [result] : []; }) : [];

@@ -6,6 +6,7 @@ import {
 	type TimeCodeFormat,
 } from '@soundscaper/design-system/TimeCode';
 import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export type AudioEditorTimeUnit = 'seconds' | 'milliseconds' | 'samples' | 'frames';
 
@@ -201,13 +202,13 @@ export function clampAudioEditorTimeValue(value: number, minimum: number, maximu
 }
 
 export function audioEditorProjectSampleRate(value: unknown): number {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return DEFAULT_SAMPLE_RATE;
+	if (!isNonArrayObject(value)) return DEFAULT_SAMPLE_RATE;
 	const sampleRate = (value as Readonly<Record<string, unknown>>).sampleRate;
 	return Number.isSafeInteger(sampleRate) && Number(sampleRate) > 0 ? Number(sampleRate) : DEFAULT_SAMPLE_RATE;
 }
 
 export function audioEditorProjectFrameRate(value: unknown): number {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return DEFAULT_FRAME_RATE;
+	if (!isNonArrayObject(value)) return DEFAULT_FRAME_RATE;
 	const project = value as Readonly<Record<string, unknown>>;
 	const sequences = Array.isArray(project.sequences) ? project.sequences : [];
 	const selected = sequences.find((sequence) => isRecord(sequence)
@@ -242,5 +243,5 @@ function finiteTimeValue(value: number): void {
 }
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-	return value !== null && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }

@@ -42,13 +42,14 @@ import { isStandardEffect } from '../first-party-effects/standard/definition.ts'
 import { standardEffectStateBytes } from '../first-party-effects/standard/selection-contract.ts';
 import { effectMessageHandler } from './effect-message-dispatch.ts';
 import { canRetainAdditionalAudacityState, isAdditionalContinuousAudacityEffect } from '../audacity-effects/live-update-geometry.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 /** Rack effects whose processors accept a live parameter frame over their port. */
 const CONFIGURABLE_RACK_EFFECT_TYPES = new Set(['auto-tune', 'delay', 'bitcrusher', 'deesser', 'multiband-compressor']);
 
 export const engineEffectControlMethods = {
 configureRackEffect(scope, targetId, effectId, params, options = {}) {
-		if (!params || typeof params !== 'object' || Array.isArray(params)) {
+		if (!isNonArrayObject(params)) {
 			throw new TypeError('Rack effect parameters must be an object.');
 		}
 		const effect = projectRackEffect(this.project, scope, targetId, effectId);
@@ -128,7 +129,7 @@ configureRackEffect(scope, targetId, effectId, params, options = {}) {
 	},
 
 configureParametricEq(scope, targetId, effectId, params, options = {}) {
-		if (!params || typeof params !== 'object' || Array.isArray(params)) {
+		if (!isNonArrayObject(params)) {
 			throw new TypeError('Parametric EQ parameters must be an object.');
 		}
 		designParametricEqWasmConfiguration(

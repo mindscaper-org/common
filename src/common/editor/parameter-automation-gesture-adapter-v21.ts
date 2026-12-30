@@ -6,6 +6,7 @@ import {
 	type TrackAutomationRuntime,
 } from './track-automation-runtime.ts';
 import type { TrackAutomationTargetV21 } from './track-automation-targets-v21.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export interface ParameterAutomationGestureContextV21 {
 	readonly runtime?: Readonly<TrackAutomationRuntime> | null;
@@ -148,7 +149,7 @@ function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
 }
 
 function record(value: unknown): value is Readonly<Record<string, unknown>> {
-	return value !== null && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }
 
 function finite(value: unknown): number {

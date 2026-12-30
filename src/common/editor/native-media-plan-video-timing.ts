@@ -6,6 +6,7 @@ import {
 	normalizeVideoTimingAssetReference,
 	type VideoTimingAssetReference,
 } from './video-timing-asset-reference.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export interface NativeMediaPlanVideoTimingAssetInput {
 	readonly inputIndex: number;
@@ -70,7 +71,7 @@ export function nativeMediaPlanVideoTimingAssetInputs(
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`A ${label} must be a plain record.`);
 	}
 	return value as Record<string, unknown>;

@@ -32,6 +32,7 @@ import { publishedCopyFor } from '../../controller/shared/presentation-localizat
 import { resolveSupportedEffectType, safeEffectLabel } from './effect-helpers.ts';
 import { downloadTextFile, macroFileName } from './inspector-helpers.ts';
 import EditorControlLabel from '../EditorControlLabel.tsx';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 const EMPTY_EFFECTS = Object.freeze([]);
 const EMPTY_MACROS = Object.freeze([]);
@@ -300,7 +301,7 @@ export function AudioEditorMacroManagerDialog({
 			if (!effect || effect.type !== 'audacity-noise-reduction') return;
 			const profile = await controller.actions.effects.captureNoiseProfile(effect.params);
 			if (!ownsOperation(activeProfileRef, operation)) return;
-			if (!profile || typeof profile !== 'object' || Array.isArray(profile)) {
+			if (!isNonArrayObject(profile)) {
 				throw new Error(copy.audacitySelectionHint || copy.rackNoiseProfileMissing);
 			}
 			setEffects((current) => current.map((effect) => effect.id === effectId

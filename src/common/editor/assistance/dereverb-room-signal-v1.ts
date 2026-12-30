@@ -8,6 +8,7 @@ import {
 	centeredPeriodicHannStftChannelV1,
 	reflectedFloat32SampleV1,
 } from './internal/centered-periodic-hann-stft-v1.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 /**
  * Owned deterministic signal geometry for the pinned dereverb-room reference.
@@ -323,7 +324,7 @@ function exactRecord<const Field extends string>(
 	fields: readonly Field[],
 	label: string,
 ): Record<Field, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError(`The ${label} must be a plain record.`);
 	}

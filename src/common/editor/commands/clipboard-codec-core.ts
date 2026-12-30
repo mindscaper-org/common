@@ -21,6 +21,7 @@ import type {
 	AudioEditorClipboard,
 	AudioEditorClipboardAnnotation,
 } from './protocol.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 const AUDIO_EDITOR_COMMAND_CLIPBOARD_SCHEMA_VERSION = 6;
 
@@ -415,7 +416,7 @@ function record(value: unknown, name: string): DataRecord {
 }
 
 function isRecord(value: unknown): value is DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+	if (!isNonArrayObject(value)) return false;
 	const prototype = Object.getPrototypeOf(value);
 	return prototype === Object.prototype || prototype === null;
 }

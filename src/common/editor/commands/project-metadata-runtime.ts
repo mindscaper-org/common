@@ -7,6 +7,7 @@ import { normalizeProjectBextMetadata } from '../project-bext-metadata.ts';
 import {
 	hasAdmMetadataProjectAuthority, hasBextMetadataProjectAuthority, hasCoreEditingProjectAuthority,
 } from '../project-schema-version.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 /** Apply both authored fields and the structured namespaces promoted by normal media imports. */
 export function updateProjectMetadata(project: unknown, changes: unknown = {}): void {
@@ -55,5 +56,5 @@ export function updateProjectMetadata(project: unknown, changes: unknown = {}): 
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-	return value !== null && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }

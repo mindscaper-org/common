@@ -8,6 +8,7 @@ import {
 	type AssistanceShotV1,
 	type AssistanceShotSampleAnchorV1,
 } from './visual-indexing-v1.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export const ASSISTANCE_VISUAL_SEARCH_RECORDS_SCHEMA_VERSION = 1 as const;
 export const ASSISTANCE_VISUAL_SEARCH_RECORD_VERSION = 1 as const;
@@ -279,7 +280,7 @@ function exactRecord(
 	fields: readonly string[],
 	label: string,
 ): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError(`The ${label} must be a plain record.`);
 	}

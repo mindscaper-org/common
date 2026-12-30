@@ -5,6 +5,7 @@ import { isMacroCommandStep } from '../../../../macro-command-steps.ts';
 import { sequenceTrackMembers } from '../../../../sequence-track-members.ts';
 import { selectionEffectChangesLength } from '../selection-effect-length.ts';
 import type { EffectMacroRequestEffect } from './effect-macro-service.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 /** Time insertion affects selected silent lanes just as it does in ordinary Apply. */
 export function macroNeedsSilentTargets(effects: readonly EffectMacroRequestEffect[]): boolean {
@@ -67,5 +68,5 @@ function nativeAutoDuckContext(effect: MacroEffect): Readonly<Record<string, unk
 		&& (context.controlTrackId == null || context.controlTrackId === '') ? context : null;
 }
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-	return value !== null && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }

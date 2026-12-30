@@ -5,6 +5,7 @@ import type { TimeCodeFormat } from '@soundscaper/design-system/TimeCode';
 import AudioEditorTimeCodeInput from '../AudioEditorTimeCodeInput.tsx';
 import EditorControlLabel from '../EditorControlLabel.tsx';
 import { isNativeSourceFrameFormat, sourceFrameTimeCodeClock } from '../source-frame-timecode-clock.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 interface ClipSourceInTimeCodeFieldProps {
 	readonly label: string;
@@ -41,7 +42,7 @@ export default function ClipSourceInTimeCodeField({
 }
 
 function isNativeVideoSource(value: unknown): value is Readonly<Record<string, unknown>> {
-	return value !== null && typeof value === 'object' && !Array.isArray(value)
+	return isNonArrayObject(value)
 		&& (value as Readonly<Record<string, unknown>>).kind === 'video'
 		&& Number.isSafeInteger((value as Readonly<Record<string, unknown>>).sourceFrameCount)
 		&& Number((value as Readonly<Record<string, unknown>>).sourceFrameCount) > 0;

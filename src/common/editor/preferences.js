@@ -55,6 +55,7 @@ import {
 	normalizeToolbarEntries,
 	workspaceLayout,
 } from './workspace-preference-normalization.js';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export { AUDIO_EDITOR_THEMES, AUDIO_EDITOR_CLIP_STYLES, AUDIO_EDITOR_LAYOUTS, AUDIO_EDITOR_DEFAULT_VIEWS } from './appearance-preferences.ts';
 
@@ -196,7 +197,7 @@ const FORBIDDEN_TOP_LEVEL_KEYS = new Set([
  */
 
 function normalizeShortcuts(value = {}) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('shortcuts must be an object.');
+	if (!isNonArrayObject(value)) throw new TypeError('shortcuts must be an object.');
 	const shortcuts = {};
 	for (const [actionId, bindings] of Object.entries(value)) {
 		nonEmptyString(actionId, 'shortcut action ID');
@@ -316,7 +317,7 @@ export function createAudioEditorPreferencesV1(options = {}) {
 
 export function updateAudioEditorPreferencesV1(preferences, patch = {}) {
 	validateAudioEditorPreferencesV1(preferences);
-	if (!patch || typeof patch !== 'object' || Array.isArray(patch)) throw new TypeError('Preference changes must be an object.');
+	if (!isNonArrayObject(patch)) throw new TypeError('Preference changes must be an object.');
 	return createAudioEditorPreferencesV1(mergePreferences(preferences, patch));
 }
 

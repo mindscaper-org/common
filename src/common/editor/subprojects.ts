@@ -3,6 +3,7 @@
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
 import { readClosedDomainArray, readClosedDomainRecord } from '../foundation/closed-domain-value.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const SUBPROJECT_LIMIT = 64;
 export const SUBPROJECT_DEPTH_LIMIT = 8;
@@ -124,5 +125,5 @@ function dataProperty(value: Record<string, unknown> | null, key: string): unkno
 	return descriptor.value;
 }
 function record(value: unknown): Record<string, unknown> | null {
-	return value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : null;
+	return isNonArrayObject(value) ? value as Record<string, unknown> : null;
 }

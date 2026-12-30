@@ -3,6 +3,7 @@
 /** Closed source-free renderer request fields shared with the pathless assistance bridge. */
 
 import { isKokoroLanguage, isKokoroVoiceForLanguage } from './kokoro-voices-v1.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export interface TextToSpeechBridgeSettings {
 	readonly settingsVersion: 1;
@@ -17,7 +18,7 @@ export function sourceFreeTextToSpeechFence(value: unknown): null {
 }
 
 export function normalizeTextToSpeechBridgeSettings(value: unknown): TextToSpeechBridgeSettings {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError('Text-to-speech settings must be a closed plain object.');
 	}

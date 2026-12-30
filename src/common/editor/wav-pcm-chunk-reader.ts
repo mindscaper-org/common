@@ -7,6 +7,7 @@ import {
 } from './broadcast-wave.ts';
 import { AUDIO_EDITOR_PCM_CHUNK_FRAMES } from './pcm-chunks.js';
 import { dataView, readBlobBytes, throwIfAborted } from './wav-import-io.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const WAV_PCM_MINIMUM_FORMAT_BYTES = 16;
 export const WAV_PCM_EXTENSIBLE_FORMAT_BYTES = 40;
@@ -245,7 +246,7 @@ export function validateWavPcmDescriptor(
 	source: WavBlobPcmSource,
 	descriptorValue: unknown,
 ): WavPcmDescriptor {
-	if (!descriptorValue || typeof descriptorValue !== 'object' || Array.isArray(descriptorValue)) {
+	if (!isNonArrayObject(descriptorValue)) {
 		throw new TypeError('A WAV PCM descriptor is required.');
 	}
 	const descriptor = descriptorValue as Readonly<Record<string, unknown>>;
@@ -406,7 +407,7 @@ function validateBextMetadata(value: unknown): void {
 		const input = value as BextMetadataInput;
 		const normalized = normalizeBextMetadata(input, { version: input.version });
 		const keys = Object.keys(normalized) as (keyof BextMetadata)[];
-		if (!value || typeof value !== 'object' || Array.isArray(value)
+		if (!isNonArrayObject(value)
 			|| Object.keys(value).length !== keys.length
 			|| keys.some((key) => !Object.hasOwn(value, key)
 				|| !Object.is((value as Readonly<Record<keyof BextMetadata, unknown>>)[key], normalized[key]))) {

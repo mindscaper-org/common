@@ -4,6 +4,7 @@ import {
 	normalizeCaptureDestination,
 	type CaptureDestination,
 } from '../../../framescaper-capture-domain.ts';
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
 export interface FramescaperCaptureSetupDefaults {
 	readonly destination: CaptureDestination;
@@ -24,7 +25,7 @@ export function createFramescaperCaptureSetupDefaults(
 	return Object.freeze({
 		get snapshot() { return snapshot; },
 		update(changes: Readonly<Partial<FramescaperCaptureSetupDefaults>>) {
-			if (!changes || typeof changes !== 'object' || Array.isArray(changes)) {
+			if (!isNonArrayObject(changes)) {
 				throw new TypeError('Capture setup default changes are invalid.');
 			}
 			const keys = Object.keys(changes);
@@ -40,7 +41,7 @@ export function createFramescaperCaptureSetupDefaults(
 export function normalizeFramescaperCaptureSetupDefaults(
 	value: unknown,
 ): Readonly<FramescaperCaptureSetupDefaults> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('Capture setup defaults are invalid.');
 	}
 	const record = value as Readonly<Record<string, unknown>>;

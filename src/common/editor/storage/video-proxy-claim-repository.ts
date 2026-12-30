@@ -11,6 +11,7 @@ import {
 import { MEDIA_ASSET_CHUNK_STORAGE_TYPE } from './media-asset-chunk-schema.ts';
 import type { StorageRepositoryPort } from './repository-port.ts';
 import { videoProxyCleanupTombstoneKey } from './video-proxy-cleanup-tombstone-schema.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export const VIDEO_PROXY_CLAIM_SCHEMA_VERSION = 1 as const;
 export const VIDEO_PROXY_CLAIM_KIND = 'video-proxy-claim' as const;
@@ -361,7 +362,7 @@ function closedRecord<const Fields extends readonly string[]>(
 	fields: Fields,
 	label: string,
 ): Record<Fields[number], unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${label} must be a plain record.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${label} must be a plain record.`);
 	const prototype = Object.getPrototypeOf(value);
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${label} must be a plain record.`);
 	const descriptors = Object.getOwnPropertyDescriptors(value);

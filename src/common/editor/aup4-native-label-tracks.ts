@@ -3,6 +3,7 @@
 import { audacityAnnotationGeometry } from './audacity-annotation-interchange.ts';
 import { audacityXmlAttribute, audacityXmlChildren } from './audacity-binary-xml.js';
 import type { RuntimeTimelineAnnotationProjection } from './runtime-timeline-annotation-projection.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 type Annotation = RuntimeTimelineAnnotationProjection;
 type DataRecord = Readonly<Record<string, unknown>>;
@@ -102,5 +103,5 @@ function audacityNode(entry: DataRecord | null, name: string): DataRecord | null
 }
 
 function record(value: unknown): DataRecord | null {
-	return value && typeof value === 'object' && !Array.isArray(value) ? value as DataRecord : null;
+	return isNonArrayObject(value) ? value as DataRecord : null;
 }

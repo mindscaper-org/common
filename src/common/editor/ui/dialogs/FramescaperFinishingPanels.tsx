@@ -16,6 +16,7 @@ import type {
 import type { FramescaperCubeLutTarget } from '../../../../framescaper/editor-cube-lut-actions-finishing.ts';
 import EditorControlLabel from '../EditorControlLabel.tsx';
 import { formatLocalizedTemplate } from '../localization-template.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 /**
  * The field panels the Framescaper finishing dialog composes, split out of the
@@ -278,7 +279,7 @@ export function records(value: unknown): Array<Record<string, unknown>> {
 }
 
 export function record(value: unknown): Record<string, unknown> {
-	return value && typeof value === 'object' && !Array.isArray(value)
+	return isNonArrayObject(value)
 		? value as Record<string, unknown> : {};
 }
 

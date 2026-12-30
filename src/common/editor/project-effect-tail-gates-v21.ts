@@ -3,6 +3,7 @@
 import type { MixerGraphV21, MixerEndpointV21 } from './mixer-graph-v21.ts';
 import { mixerEndpointKeyV21 } from './mixer-signal-edge-v21.ts';
 import { createProjectSoloGainResolverV21, createProjectVcaGainResolverV21 } from './engine/project-strip-control-index-v21.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export interface EffectTailGateOwner {
 	readonly id?: unknown;
@@ -54,5 +55,5 @@ export function audibleEffectTailGraphV21(project: EffectTailGateProject, graph:
 }
 
 function record(value: unknown): Readonly<Record<string, unknown>> {
-	return value && typeof value === 'object' && !Array.isArray(value) ? value as Readonly<Record<string, unknown>> : {};
+	return isNonArrayObject(value) ? value as Readonly<Record<string, unknown>> : {};
 }

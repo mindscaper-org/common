@@ -5,6 +5,7 @@ import {
 	admitAudioEditorProjectValidationStructure,
 } from './project-validation-budget.ts';
 import { normalizeVideoKeyframeCurves } from './video-keyframe-curves.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export class VideoKeyframeExportUnavailableError extends Error {
 	readonly code = 'VIDEO_KEYFRAME_EXPORT_UNAVAILABLE' as const;
@@ -60,7 +61,7 @@ export function animatedVideoKeyframeClipIdsForExport(
 }
 
 function dataRecord(value: unknown, name: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be a plain object.`);
 	}
 	const prototype = Object.getPrototypeOf(value);

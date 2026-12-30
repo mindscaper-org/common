@@ -10,6 +10,7 @@ import { createMidiClipEventProjection } from './midi-project-event-projection.t
 import { createMidiClipNoteProjection } from './midi-project-note-projection.ts';
 import { assertMidiClipTailBoundaries, type MidiClipTailBoundary } from './midi-project-clip-tail-boundaries.ts';
 import type { MidiSilentNoteOmission } from './midi-file-delivery-report.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 interface MidiExportProject extends Readonly<Record<string, unknown>> {
 	readonly sampleRate: number;
@@ -132,5 +133,5 @@ export function midiDocumentFromProject(project: MidiExportProject,
 function byFrame(a: Readonly<{ frame: number }>, b: Readonly<{ frame: number }>): number { return a.frame - b.frame; }
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-	return value !== null && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }

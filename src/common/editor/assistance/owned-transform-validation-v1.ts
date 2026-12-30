@@ -9,6 +9,7 @@ import {
 	MAX_TRANSCRIPT_WORDS_PER_SEGMENT,
 	type AssistanceTranscript,
 } from './transcript.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export const ASSISTANCE_OWNED_TRANSFORM_MAXIMUM_ITEMS = 100_000;
 export const ASSISTANCE_OWNED_TRANSFORM_MAXIMUM_PROPOSALS = 10_000;
@@ -21,7 +22,7 @@ export function ownedExactRecord<const Field extends string>(
 	fields: readonly Field[],
 	label: string,
 ): Record<Field, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError(`The ${label} must be a plain record.`);
 	}

@@ -4,6 +4,7 @@ import {
 	REVIEWED_IMAGE_FORMATS,
 	type ReviewedImageFormat,
 } from '../imaging/image-format-signature.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 /** A candidate is not usable until its exact runtime/format route is verified. */
 export const IMAGE_DECODER_IDS = Object.freeze([
@@ -206,7 +207,7 @@ function routeKey(
 }
 
 function closedVerifiedRoute(value: unknown): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('A verified image decoder route must be a plain object.');
 	}
 	const prototype = Object.getPrototypeOf(value) as unknown;
@@ -226,7 +227,7 @@ function closedVerifiedRoute(value: unknown): Record<string, unknown> {
 }
 
 function closedRequest(value: unknown): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('An image decoder routing request must be a plain object.');
 	}
 	const prototype = Object.getPrototypeOf(value) as unknown;

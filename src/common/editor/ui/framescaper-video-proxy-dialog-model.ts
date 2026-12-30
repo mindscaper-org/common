@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isFramescaperVideoProxyProjectSchema } from '../project-schema-version.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export interface FramescaperVideoProxyDialogModelInput {
 	readonly project: unknown;
@@ -100,7 +101,7 @@ function unsupported(): Readonly<FramescaperVideoProxyDialogModel> {
 }
 
 function record(value: unknown): DataRecord | null {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+	if (!isNonArrayObject(value)) return null;
 	return value as DataRecord;
 }
 

@@ -7,6 +7,7 @@ import {
 	normalizeVideoClipComposition,
 	type VideoClipComposition,
 } from '../video-clip-composition.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 
@@ -281,7 +282,7 @@ function displayNumber(value: number): string {
 }
 
 function dataRecord(value: unknown): DataRecord | null {
-	return value !== null && typeof value === 'object' && !Array.isArray(value) ? value as DataRecord : null;
+	return isNonArrayObject(value) ? value as DataRecord : null;
 }
 
 function dataRecords(value: unknown): readonly DataRecord[] {

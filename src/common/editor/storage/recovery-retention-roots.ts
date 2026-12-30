@@ -3,6 +3,7 @@ import { collectProjectStorageKeys, compactProjectSourceMetadata } from '../rete
 import { RECORDING_RECOVERY_KEY_PREFIX } from './recording-recovery-journal-repository.ts';
 import { TAKE_CYCLE_RECOVERY_KEY_PREFIX } from './take-cycle-recovery-key.ts';
 import { request } from '../../media/indexeddb.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 /** Malformed snapshots remain byte-for-byte candidates and retain every identifiable source. */
 export function collectRecoverableProjectStorageKeys(project: unknown, target: Set<string>, validate?: (project: unknown) => boolean): void {
@@ -76,5 +77,5 @@ function collectRawStorageReferences(value: unknown, target: Set<string>, includ
 	if (pending.length) throw new Error('Recovery source inventory exceeds its safe traversal limit.');
 }
 function record(value: unknown): Readonly<Record<string, unknown>> | null {
-	return value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Readonly<Record<string, unknown>> : null;
+	return isNonArrayObject(value) ? value as Readonly<Record<string, unknown>> : null;
 }

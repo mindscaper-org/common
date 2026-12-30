@@ -2,6 +2,7 @@
 
 import type { VideoRetimeProgramOrdinalBridge } from '../../../../video-retime-program-ordinal-bridge.ts';
 import type { VideoRetimeProgramState } from './video-edit-service.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 type BridgeFactory = (
@@ -56,7 +57,7 @@ export function createVideoRetimeProgramStateResolver(
 }
 
 function record(value: unknown, name: string): DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be a record.`);
 	}
 	return value as DataRecord;

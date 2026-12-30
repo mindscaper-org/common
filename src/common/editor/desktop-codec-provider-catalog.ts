@@ -8,6 +8,7 @@ import type {
 	DesktopCodecProvider,
 	DesktopCodecProviderKind,
 } from './desktop-codec-coordinator.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const DESKTOP_CODEC_TARGETS = Object.freeze([
 	'linux-x64', 'linux-arm64', 'mac-arm64', 'win-x64', 'win-arm64',
@@ -291,7 +292,7 @@ function validateVerifiedCapabilities(value: unknown, label: string): readonly C
 function closedDataRecord(
 	value: unknown, fields: readonly string[], label: string,
 ): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError(`${label} must be one plain record with closed fields.`);
 	}
@@ -306,7 +307,7 @@ function closedDataRecord(
 }
 
 function cloneCapability(value: DesktopCodecCapability): DesktopCodecCapability {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('A codec capability is invalid.');
+	if (!isNonArrayObject(value)) throw new TypeError('A codec capability is invalid.');
 	const direction = value.direction;
 	const mediaKind = value.mediaKind;
 	if (!['probe', 'decode', 'encode', 'transform'].includes(direction)
@@ -358,7 +359,7 @@ function matchesInteger(
 }
 
 function validateBundledInventory(value: unknown): Readonly<Partial<Record<BundledDesktopCodecComponent, string>>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('Bundled codec inventory is invalid.');
+	if (!isNonArrayObject(value)) throw new TypeError('Bundled codec inventory is invalid.');
 	const known = new Set<BundledDesktopCodecComponent>([
 		'specialized-pcm', 'libflac', 'libogg', 'libvorbis', 'libopus', 'mpg123',
 		'lame', 'twolame', 'wavpack',
@@ -374,7 +375,7 @@ function validateBundledInventory(value: unknown): Readonly<Partial<Record<Bundl
 type ExternalSetKind = keyof ExternalFfmpegCapabilitySets;
 
 function validateExternalCapabilitySets(value: unknown): Readonly<Record<ExternalSetKind, ReadonlySet<string>>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('External FFmpeg capability sets are invalid.');
+	if (!isNonArrayObject(value)) throw new TypeError('External FFmpeg capability sets are invalid.');
 	const input = value as ExternalFfmpegCapabilitySets;
 	const result = {} as Record<ExternalSetKind, ReadonlySet<string>>;
 	for (const kind of ['encoders', 'decoders', 'muxers', 'demuxers', 'filters'] as const) {
@@ -387,7 +388,7 @@ function validateExternalCapabilitySets(value: unknown): Readonly<Record<Externa
 function validateExternalRequirements(
 	value: unknown, direction: DesktopCodecOperation['direction'],
 ): readonly Readonly<{ readonly kind: ExternalSetKind; readonly name: string }>[] {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('External FFmpeg requirements are invalid.');
+	if (!isNonArrayObject(value)) throw new TypeError('External FFmpeg requirements are invalid.');
 	const input = value as ExternalFfmpegCapabilityRequirements;
 	const requiredKinds: readonly ExternalSetKind[] = direction === 'encode' ? ['encoders', 'muxers']
 		: direction === 'decode' ? ['decoders', 'demuxers']
@@ -411,7 +412,7 @@ function numericConstraint(
 ): DesktopCodecIntegerConstraint | null {
 	if (value === null) return null;
 	if (typeof value === 'number') return integer(value, minimum, maximum, label);
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${label} is invalid.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${label} is invalid.`);
 	const lower = integer(value.minimum, minimum, maximum, `${label} minimum`);
 	const upper = integer(value.maximum, minimum, maximum, `${label} maximum`);
 	const multipleOf = integer(value.multipleOf, 1, maximum, `${label} multiple`);

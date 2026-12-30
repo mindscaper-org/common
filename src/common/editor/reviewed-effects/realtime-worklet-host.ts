@@ -8,6 +8,7 @@ import {
 } from './manifest.ts';
 import { loadReviewedEffectPackage } from './runtime.ts';
 import { createAudioWorkletLoadOnce } from '../audio-worklet-load-once.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export const REVIEWED_EFFECT_WORKLET_NAME = 'soundscaper-reviewed-effect-v1';
 
@@ -85,7 +86,7 @@ function normalizeParameters(
 	value: Readonly<Record<string, number>> | undefined,
 ): readonly number[] {
 	const candidate: unknown = value ?? {};
-	if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)
+	if (!isNonArrayObject(candidate)
 		|| (Object.getPrototypeOf(candidate) !== Object.prototype && Object.getPrototypeOf(candidate) !== null)) {
 		throw reviewedEffectError('INPUT_LIMIT', 'Reviewed realtime effect parameters must be a plain object.');
 	}

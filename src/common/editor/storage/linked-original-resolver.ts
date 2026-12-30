@@ -28,6 +28,7 @@ import {
 	canonicalMediaContentBlob,
 	digestMediaContent,
 } from '../../media/content-digest.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export const LINKED_ORIGINAL_STORAGE_TYPE = 'linked-original-v2' as const;
 const throwIfAborted = createAbortGuard('Linked original access was cancelled.');
@@ -404,7 +405,7 @@ function foundationVideoSampleFrameCount(source: LinkedVideoOriginalSourceV2): n
 
 function foundationVideoFrameRate(source: LinkedVideoOriginalSourceV2): number {
 	const value = (source as Readonly<Record<string, unknown>>).frameRate;
-	return value && typeof value === 'object' && !Array.isArray(value)
+	return isNonArrayObject(value)
 		? Number((value as Readonly<Record<string, unknown>>).num)
 			/ Number((value as Readonly<Record<string, unknown>>).den)
 		: source.frameRate;
@@ -431,7 +432,7 @@ function snapshotValue(value: LinkedOriginalSnapshot | null): Readonly<{
 	blob: unknown;
 	locatorRevision: string;
 }> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new Error('The linked original is unavailable or changed.');
 	}
 	const keys = Reflect.ownKeys(value);
@@ -464,7 +465,7 @@ function linkedMetadata(binding: LinkedOriginalBinding): LinkedOriginalMetadata 
 }
 
 function locatorReference(value: unknown): Readonly<LinkedOriginalLocatorReference> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('A linked original locator reference is required.');
 	}
 	const fields = ['kind', 'locatorId', 'locatorRevision'];

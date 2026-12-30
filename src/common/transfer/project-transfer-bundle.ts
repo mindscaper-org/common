@@ -70,6 +70,7 @@ import {
 	type ProjectTransferImportStore,
 	type ProjectTransferProject,
 } from './project-transfer-bundle-admission.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export {
 	PROJECT_TRANSFER_DEFAULT_MAXIMUM_ENTRIES,
@@ -400,7 +401,7 @@ function conversionDestinationRootsMatch(
 	report: NonNullable<AdmittedProjectTransferEntry['conversionReportSidecar']>['report'],
 	value: unknown,
 ): boolean {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+	if (!isNonArrayObject(value)) return false;
 	const digests = value as Readonly<Record<string, unknown>>;
 	return report.roots.every(({ root, destinationSha256 }) => {
 		const destinationOwnsRoot = Object.hasOwn(digests, root);

@@ -2,6 +2,7 @@
 
 import { createCurrentAudioEditorProject, type AudioEditorProjectCurrentOptions } from './project-current.ts';
 import { addAup4CompatibilityItem, type createAup4CompatibilityReport } from './aup4-profile.js';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 /** Keep the editable timeline when native-only XML exhausts the document budget. */
 export function createAudacityEditingProject(options: AudioEditorProjectCurrentOptions,
@@ -26,6 +27,6 @@ export function createAudacityEditingProject(options: AudioEditorProjectCurrentO
 
 function omitNativeXml(value: Readonly<Record<string, unknown>>, names: readonly string[]): Readonly<Record<string, unknown>> {
 	const opaque = value.opaqueExtensions;
-	if (!opaque || typeof opaque !== 'object' || Array.isArray(opaque)) return value;
+	if (!isNonArrayObject(opaque)) return value;
 	return { ...value, opaqueExtensions: Object.fromEntries(Object.entries(opaque).filter(([name]) => !names.includes(name))) };
 }

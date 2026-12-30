@@ -4,6 +4,7 @@ import { createAup4Client } from '../../../aup4-client.js';
 import { WavPackCodecClient } from '../../../wavpack/client.js';
 import { nativeCloudHash, tagNativeCloudBlock } from '../../../audiocom-native-project.ts';
 import type { AudiocomProjectArchive } from '../audiocom-project-archives.ts';
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
 interface Transport {
 	request(path: string, init?: RequestInit): Promise<Response>;
@@ -11,7 +12,7 @@ interface Transport {
 }
 interface Manifest { metadata: Uint8Array<ArrayBuffer>; blocks: readonly { id: number; size: number }[] }
 const record = (value: unknown): Record<string, unknown> => {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid native project response.');
+	if (!isNonArrayObject(value)) throw new Error('Invalid native project response.');
 	return value as Record<string, unknown>;
 };
 const ID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/iu;

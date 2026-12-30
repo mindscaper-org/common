@@ -44,6 +44,7 @@ import {
 	isFramescaperNativeProjectActionRuntime,
 	type FramescaperNativeProjectActionRuntime,
 } from '../framescaper-native-project-actions.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 const FramescaperNativeServicesDialog = React.lazy(() => (
 	import('../dialogs/FramescaperNativeServicesDialog.tsx')
@@ -267,7 +268,7 @@ export function framescaperNativeServicesDialogContextForProject(
 		writable: false, videoImportAvailable: false, proxyGenerationAvailable: false,
 	}),
 ): FramescaperNativeServicesDialogContext {
-	const row = project !== null && typeof project === 'object' && !Array.isArray(project)
+	const row = isNonArrayObject(project)
 		? project as Readonly<Record<string, unknown>> : null;
 	const idValue = ownData(row, 'id');
 	const projectId = typeof idValue === 'string' && /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u.test(idValue)

@@ -8,6 +8,7 @@ import {
 	admitDesktopLinkedAudioRange,
 	type DesktopReadRelease,
 } from './desktop-linked-audio-range-adapter.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export type LinkedOriginalKind = 'audio' | 'video';
 
@@ -390,7 +391,7 @@ function assertChoiceSnapshot(
 }
 
 function possibleAudioReference(value: unknown): LinkedOriginalReference | null {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+	if (!isNonArrayObject(value)) return null;
 	const record = value as Readonly<Record<string, unknown>>;
 	for (const field of ['locatorId', 'locatorRevision']) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, field);
@@ -405,11 +406,11 @@ function possibleAudioReference(value: unknown): LinkedOriginalReference | null 
 }
 
 function possibleReadId(value: unknown): string | null {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+	if (!isNonArrayObject(value)) return null;
 	const descriptorProperty = Object.getOwnPropertyDescriptor(value, 'descriptor');
 	const descriptor = descriptorProperty?.value;
 	if (!descriptorProperty?.enumerable || !Object.hasOwn(descriptorProperty, 'value')
-		|| !descriptor || typeof descriptor !== 'object' || Array.isArray(descriptor)) return null;
+		|| !isNonArrayObject(descriptor)) return null;
 	const idProperty = Object.getOwnPropertyDescriptor(descriptor, 'id');
 	return idProperty?.enumerable && Object.hasOwn(idProperty, 'value')
 		&& typeof idProperty.value === 'string' && /^[a-f0-9]{64}$/u.test(idProperty.value)
@@ -442,7 +443,7 @@ function closedRecord(
 	fields: readonly string[],
 	label: string,
 ): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${label} must be an object.`);
 	}
 	const keys = Reflect.ownKeys(value);

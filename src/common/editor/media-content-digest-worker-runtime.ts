@@ -1,11 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { canonicalMediaContentBlob, digestMediaContent } from '../media/content-digest.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export async function executeMediaContentDigestRequest(value: unknown) {
 	let requestId: string | null = null;
 	try {
-		if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('A media digest request is required.');
+		if (!isNonArrayObject(value)) throw new TypeError('A media digest request is required.');
 		const request = value as Readonly<Record<string, unknown>>;
 		if (typeof request.requestId !== 'string' || !request.requestId || request.requestId.length > 160) throw new TypeError('A bounded request id is required.');
 		requestId = request.requestId;

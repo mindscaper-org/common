@@ -16,6 +16,7 @@ import type {
 	SoundActivationGateState,
 	SoundActivationSettings,
 } from './sound-activated-recording-gate.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 type MaybePromise<T> = T | PromiseLike<T>;
 
@@ -315,7 +316,7 @@ function normalizeSource(value: unknown): RecordingSoundActivationSource {
 function closedSourceRecord(
 	value: unknown,
 ): Record<(typeof SOURCE_KEYS)[number], unknown> {
-	if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('The sound activation source must be a plain data record.');
 	}
 	const prototype = Object.getPrototypeOf(value);

@@ -10,6 +10,7 @@ import type {
 	VideoRenderCanvas,
 	VideoRenderDisplaySize,
 } from './video-render-description.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export interface VideoKeyframePreviewStateRequest {
 	readonly clip: unknown;
@@ -111,7 +112,7 @@ export function videoKeyframeLocalSequencePositionAtTimelineSample(
 }
 
 function hasVideoKeyframes(value: unknown): boolean {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+	if (!isNonArrayObject(value)) return false;
 	const descriptor = Object.getOwnPropertyDescriptor(value, 'videoKeyframes');
 	if (!descriptor) return false;
 	if (!descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) {
@@ -121,7 +122,7 @@ function hasVideoKeyframes(value: unknown): boolean {
 }
 
 function plainObject(value: unknown, name: string): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be a plain object.`);
 	}
 	const prototype = Object.getPrototypeOf(value) as unknown;

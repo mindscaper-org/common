@@ -28,6 +28,7 @@ import type { LocalAssistanceSelectedVideoSourceTimeDescriptorV1 } from
 import AudioEditorTimeCodeInput from '../AudioEditorTimeCodeInput.tsx';
 import { AudioEditorListeningPreview, useAudioEditorListeningMedia } from '../audio-editor-listening-preview.tsx';
 import EditorControlLabel from '../EditorControlLabel.tsx';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 type Copy = Readonly<Record<string, string | undefined>>;
 type ReviewCrop = Readonly<{ left: number; top: number; right: number; bottom: number }>;
@@ -362,14 +363,14 @@ function EditorialProposals({ review, copy, number }: Readonly<{ review: LocalAs
 
 function editorialCandidates(review: LocalAssistanceGuidedReviewedResult): readonly EditorialCandidate[] {
 	const semantic = review.outputs.find(({ slotId }) => slotId === 'editorial-proposal')?.semantic;
-	if (!semantic || typeof semantic !== 'object' || Array.isArray(semantic)) return [];
+	if (!isNonArrayObject(semantic)) return [];
 	const values = (semantic as Readonly<Record<string, unknown>>).candidates;
 	if (!Array.isArray(values)) return [];
 	return values.filter(isEditorialCandidate);
 }
 
 function isEditorialCandidate(value: unknown): value is EditorialCandidate {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+	if (!isNonArrayObject(value)) return false;
 	const row = value as Readonly<Record<string, unknown>>;
 	return typeof row.candidateId === 'string'
 		&& nullableString(row.title) && nullableString(row.hook) && nullableString(row.explanation)
@@ -389,12 +390,12 @@ function cleanupSkipRanges(
 	if (review.workflowId !== 'clean-filler-silence' || sourceStartFrame === null
 		|| sourceSampleRate === null || sourceSampleRate < 1) return [];
 	const semantic = review.outputs.find(({ slotId }) => slotId === 'cleanup-proposals')?.semantic;
-	if (!semantic || typeof semantic !== 'object' || Array.isArray(semantic)) return [];
+	if (!isNonArrayObject(semantic)) return [];
 	const proposals = (semantic as Readonly<Record<string, unknown>>).proposals;
 	if (!Array.isArray(proposals)) return [];
 	const selected = new Set(selectedIds);
 	return proposals.flatMap((value) => {
-		if (!value || typeof value !== 'object' || Array.isArray(value)) return [];
+		if (!isNonArrayObject(value)) return [];
 		const row = value as Readonly<Record<string, unknown>>;
 		if (typeof row.id !== 'string' || !selected.has(row.id)
 			|| !Number.isSafeInteger(row.startFrame) || !Number.isSafeInteger(row.endFrame)
@@ -441,7 +442,7 @@ function parseAuditionRanges(
 	const parsed: unknown = JSON.parse(value);
 	if (!Array.isArray(parsed)) return [];
 	return parsed.flatMap((candidate) => {
-		if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) return [];
+		if (!isNonArrayObject(candidate)) return [];
 		const row = candidate as Readonly<Record<string, unknown>>;
 		return typeof row.startSeconds === 'number' && typeof row.endSeconds === 'number'
 			? [Object.freeze({ startSeconds: row.startSeconds, endSeconds: row.endSeconds })] : [];

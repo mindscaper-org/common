@@ -5,6 +5,7 @@ import { createInterchangeVisibility } from '../../../interchange-track-visibili
 import { createMixerSignalTopologyV21 } from '../../../mixer-signal-topology-v21.ts';
 import { isMixerGraphV21Surface } from '../../../mixer-graph-surface-v21.ts';
 import { reportInterchangeMixOmissions } from '../../../interchange-mix-omissions.ts';
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 
@@ -84,9 +85,9 @@ function createTrackAutomationFields(project: DataRecord, topology: ReturnType<t
 }
 
 function record(value: unknown): DataRecord {
-	return value !== null && typeof value === 'object' && !Array.isArray(value) ? value as DataRecord : {};
+	return isNonArrayObject(value) ? value as DataRecord : {};
 }
 
 function records(value: unknown): readonly DataRecord[] {
-	return Array.isArray(value) ? value.filter((item): item is DataRecord => item !== null && typeof item === 'object' && !Array.isArray(item)) : [];
+	return Array.isArray(value) ? value.filter((item): item is DataRecord => isNonArrayObject(item)) : [];
 }

@@ -18,6 +18,7 @@ import {
 	admitCrossProductHandoffReportSidecar,
 	type CrossProductHandoffReportSidecarV1,
 } from './cross-product-handoff-report-sidecar.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const PROJECT_TRANSFER_PROTOCOL_ID = 'kw-project-transfer';
 export const PROJECT_TRANSFER_PROTOCOL_VERSION = 3;
@@ -171,7 +172,7 @@ const CONTROL_CHARACTERS_GLOBAL = /[\u0000-\u001f\u007f]/gu;
  * schema below is a named protocol failure.
  */
 export function admitProjectTransferMessage(value: unknown): ProjectTransferMessage | null {
-	if (typeof value !== 'object' || value === null || Array.isArray(value)) return null;
+	if (!isNonArrayObject(value)) return null;
 	const prototype: unknown = Object.getPrototypeOf(value);
 	if (prototype !== Object.prototype && prototype !== null) return null;
 	const record = value as Readonly<Record<string, unknown>>;
@@ -430,7 +431,7 @@ function asClosedRecord(
 	subject: string,
 	keys: readonly string[],
 ): Readonly<Record<string, unknown>> {
-	if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw projectTransferError('INVALID_FIELD', `A ${subject} must be a plain object, received ${describeProjectTransferValue(value)}.`, subject);
 	}
 	const prototype: unknown = Object.getPrototypeOf(value);

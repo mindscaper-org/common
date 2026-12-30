@@ -7,6 +7,7 @@ import type {
 } from '../audiocom-panel-session.ts';
 import { audiocomProvider, DEFAULT_AUDIOCOM_PROVIDER, selectedAudiocomApiOrigin, type AudiocomProvider } from './audiocom-provider.ts';
 import { sanitizeSuggestedFileName } from '../../../portable-save-file-name.ts';
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
 const PREFIX = '/api/audiocom/';
 const DESKTOP_PREFIX = 'soundscaper-app://bundle/_desktop/audiocom';
@@ -167,7 +168,7 @@ function normalizeResult(value: unknown, requestUrl: (path: string) => string, p
 }
 
 function record(value: unknown): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid audio.com response.');
+	if (!isNonArrayObject(value)) throw new Error('Invalid audio.com response.');
 	return value as Record<string, unknown>;
 }
 function text(value: unknown): string { return typeof value === 'string' ? value : ''; }

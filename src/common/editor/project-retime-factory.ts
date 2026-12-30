@@ -3,6 +3,7 @@
 import { normalizeProjectFeatureRequirements, type ProjectFeatureRequirementsManifest } from './project-feature-requirements.ts';
 import { reconcileProjectOwnedFeatureRequirements } from './project-owned-feature-requirements.ts';
 import { normalizeVideoRetimeCurveV16 } from './video-retime-v16.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 type DataRecord = Record<string, unknown>;
 
@@ -196,7 +197,7 @@ function recordArray(value: unknown, name: string): DataRecord[] {
 }
 
 function dataRecord(value: unknown, name: string): DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
 	return value as DataRecord;

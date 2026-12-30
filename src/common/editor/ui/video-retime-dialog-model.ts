@@ -2,6 +2,7 @@
 
 import { isFramescaperVideoRetimeProjectSchema } from '../project-schema-version.ts';
 import { resolveSelectedTimelineVideoAuthority } from '../selected-timeline-video-authority.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export type VideoRetimeDialogBlockReason = 'unsupported' | 'no-video-clip' | 'locked' | 'busy';
 
@@ -101,7 +102,7 @@ function cloneAndFreeze(value: unknown): unknown {
 }
 
 function record(value: unknown): DataRecord | null {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+	if (!isNonArrayObject(value)) return null;
 	const prototype = Object.getPrototypeOf(value);
 	return prototype === Object.prototype || prototype === null ? value as DataRecord : null;
 }

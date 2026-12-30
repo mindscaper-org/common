@@ -4,9 +4,10 @@ import { raceAbortableRead } from '../../../../foundation/abort-race.ts';
 import type { ObjectUrlPort, ProjectVisualSource, ProjectVisualStore, VideoDerivative, VideoThumbnail, VideoVisual } from '../project-visual-types.ts';
 import { requireVisualBlob } from './video-visual-derivatives.ts';
 import { readVideoVisualResource } from './video-visual-resource-read.ts';
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
 function readPreviewDerivative(value: unknown): VideoDerivative | null {
-	if (typeof value !== 'object' || value === null || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| !('type' in value) || typeof value.type !== 'string') {
 		throw new TypeError('Stored video derivative metadata is invalid.');
 	}

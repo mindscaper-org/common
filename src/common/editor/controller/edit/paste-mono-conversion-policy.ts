@@ -2,6 +2,7 @@
 
 import type { AudioEditorClipboardTrack } from '../../commands/protocol.ts';
 import type { CurrentAudioEditorClipboardDescriptor as AudioEditorClipboard } from '../../commands/clipboard-command-v2.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 
@@ -166,7 +167,7 @@ function stringArray(value: unknown, label: string): readonly string[] {
 }
 
 function record(value: unknown, label: string): DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${label} must be an object.`);
 	}
 	return value as DataRecord;

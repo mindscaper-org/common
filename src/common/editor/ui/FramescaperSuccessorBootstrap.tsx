@@ -9,6 +9,7 @@ import { snapshotBootstrapCopyFields } from './audio-editor-bootstrap-copy-snaps
 import { bundledCatalogForLocale, resolveCatalog } from '../../i18n/runtime.js';
 import { createFramescaperSuccessorEnvironment, type FramescaperSuccessorEnvironment } from '../../../framescaper/editor-project-successor-environment.ts';
 import { createFramescaperSuccessorController } from '../../../framescaper/editor-successor-controller.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 interface Presentation { readonly locale: string; readonly copy: Readonly<Record<string, unknown>> }
 type FileService = ReturnType<typeof createAudioEditorFileService>;
 type Controller = ReturnType<typeof createFramescaperSuccessorController>;
@@ -26,7 +27,7 @@ const lifecycle = createAudioEditorWebRuntimeLifecycle<Presentation, FileService
 	controllerAndEnvironmentDisposalCause: true, exactRuntimeMessage: 'An exact successor runtime is required.',
 });
 function copy(value: unknown): Readonly<Record<string, string>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('Successor editor copy is required.');
+	if (!isNonArrayObject(value)) throw new TypeError('Successor editor copy is required.');
 	const snapshot = snapshotBootstrapCopyFields(value as Record<string, unknown>, 'Successor copy', 'own data property', new Set(Object.keys(bundledCatalogForLocale('en'))));
 	const result: Record<string, string> = {}; for (const [key, text] of Object.entries(snapshot)) { if (typeof text !== 'string') throw new TypeError('Successor copy entries must be strings.'); result[key] = text; }
 	return Object.freeze({ ...result, title: result.framescaperTitle ?? 'Framescaper', eyebrow: result.framescaperEyebrow ?? 'Framescaper', intro: result.framescaperIntro ?? '', metaDescription: result.framescaperMetaDescription ?? '' });

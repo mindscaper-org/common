@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { exportSequenceMixer } from './export-sequence-mixer.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 type Data = Readonly<Record<string, unknown>>;
 
@@ -32,5 +33,5 @@ export function exportSequenceProject<Project extends object>(
 }
 
 function records(value: unknown): readonly Data[] {
-	return Array.isArray(value) ? value.filter((item): item is Data => item !== null && typeof item === 'object' && !Array.isArray(item)) : [];
+	return Array.isArray(value) ? value.filter((item): item is Data => isNonArrayObject(item)) : [];
 }

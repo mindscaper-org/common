@@ -8,6 +8,7 @@ import {
 } from './clipboard-time-runtime.js';
 import type { CurrentAudioEditorClipboardDescriptor } from './clipboard-command-v2.ts';
 import type { TimelineAnnotationClipboardPasteGeometry } from './timeline-annotation-clipboard.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 type DataRecord = Record<string, unknown>;
 type IdFactory = (prefix: string) => string;
@@ -157,7 +158,7 @@ function sequenceIdForTrack(project: DataRecord, trackId: string, plannedSequenc
 function recordArray(value: unknown, name: string): DataRecord[] {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((candidate, index) => {
-		if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) {
+		if (!isNonArrayObject(candidate)) {
 			throw new TypeError(`${name}[${index}] must be an object.`);
 		}
 		return candidate as DataRecord;
@@ -165,7 +166,7 @@ function recordArray(value: unknown, name: string): DataRecord[] {
 }
 
 function snapshotDataRecord(value: unknown, name: string): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 	const prototype = Object.getPrototypeOf(value);
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${name} must be a plain object.`);
 	const entries: Array<readonly [string, unknown]> = [];

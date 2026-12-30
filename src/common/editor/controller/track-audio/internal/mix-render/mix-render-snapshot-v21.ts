@@ -26,6 +26,7 @@ import {
 	type ControllerTrack,
 	type MutableControllerProject,
 } from '../../track-domain-types.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 interface SnapshotOptions {
 	readonly mixDown?: boolean;
@@ -308,7 +309,7 @@ function laneTargetsEffect(value: unknown): boolean {
 }
 
 function dataRecord(value: unknown, name: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Record<string, unknown>;
 }
 

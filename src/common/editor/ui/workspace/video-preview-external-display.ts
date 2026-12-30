@@ -12,6 +12,7 @@ import {
 	resolveFramescaperNativeServicesBridge,
 	type FramescaperNativeServicesBridge,
 } from '../framescaper-native-services-bridge.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 interface EvaluatedPreviewFrame {
 	readonly width: number;
@@ -127,7 +128,7 @@ function stateFor(bridge: FramescaperNativeServicesBridge): PublisherState {
 
 function capturedFrame(value: unknown): EvaluatedPreviewFrame | null {
 	if (value === null) return null;
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| Reflect.ownKeys(value).length !== 3) {
 		throw new TypeError('An evaluated preview frame must be an exact record.');
 	}
@@ -144,7 +145,7 @@ function capturedFrame(value: unknown): EvaluatedPreviewFrame | null {
 }
 
 function projectIdentity(value: unknown): ExternalDisplayProjectIdentity {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('External display publication requires an active project.');
 	}
 	const project = value as Partial<ExternalDisplayProjectIdentity>;

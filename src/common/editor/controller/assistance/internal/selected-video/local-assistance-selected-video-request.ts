@@ -2,6 +2,7 @@
 
 import { normalizeAssistanceOperation, type AssistanceOperation } from '../../../../assistance/operation.ts';
 import { normalizeLocalAssistanceShotDetectionMode, type LocalAssistanceShotDetectionMode } from '../../../../assistance/shot-detection-mode.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 export interface LocalAssistanceSelectedVideoPreparationRequest {
 	readonly sourceId: string;
@@ -22,7 +23,7 @@ export function localAssistanceSelectedVideoPreparationRequest(value: unknown): 
 	signal?: AbortSignal;
 }> {
 	const fields = ['sourceId', 'operation', 'shotDetectionMode', 'inputRole', 'publicationTarget', 'signal'];
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| !Object.hasOwn(value, 'sourceId') || !Object.hasOwn(value, 'operation')
 		|| Reflect.ownKeys(value).some(key => typeof key !== 'string' || !fields.includes(key))) {
 		throw new TypeError('Selected-video preparation requires its exact request.');

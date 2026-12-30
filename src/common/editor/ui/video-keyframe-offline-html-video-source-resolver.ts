@@ -17,6 +17,7 @@ import {
 	type VideoKeyframeOfflineHtmlVideoSourceAssetSnapshot,
 } from './video-keyframe-offline-html-video-source-admission.ts';
 import { abortError, waitForCurrentFrameData } from './video-keyframe-offline-html-video-readiness.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export type { VideoKeyframeOfflineHtmlVideoSourceAsset } from './video-keyframe-offline-html-video-source-admission.ts';
 
@@ -480,7 +481,7 @@ function closedRecord(
 }
 
 function dataRecord(value: unknown, name: string): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be a record.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be a record.`);
 	const prototype = Object.getPrototypeOf(value);
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${name} must be a plain record.`);
 	return value as Readonly<Record<string, unknown>>;

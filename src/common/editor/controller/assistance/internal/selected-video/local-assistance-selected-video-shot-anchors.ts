@@ -4,6 +4,7 @@
 
 import type { AssistanceSelectionFence } from '../../../../assistance/proposal-session.ts';
 import { sequenceFrameBoundarySample } from '../../../../sequence-frame-navigation.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 
@@ -101,7 +102,7 @@ function exactFields(value: DataRecord, fields: readonly string[]): boolean {
 }
 
 function record(value: unknown): DataRecord | null {
-	return value && typeof value === 'object' && !Array.isArray(value)
+	return isNonArrayObject(value)
 		? value as DataRecord : null;
 }
 

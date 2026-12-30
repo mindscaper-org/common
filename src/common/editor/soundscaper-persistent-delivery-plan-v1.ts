@@ -6,6 +6,7 @@ import {
 	type DeliveryBatchMember,
 	type DeliveryBatchTarget,
 } from './delivery-batch.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export interface SoundscaperPersistentDeliveryBatchAuthorityV1 {
 	readonly batchId: string;
@@ -144,7 +145,7 @@ function closedRecord<const Field extends string>(
 	fields: readonly Field[],
 	label: string,
 ): Readonly<Record<Field, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`The ${label} must be a plain record.`);
 	}

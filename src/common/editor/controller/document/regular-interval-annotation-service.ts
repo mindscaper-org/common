@@ -19,6 +19,7 @@ import {
 	type Rational,
 	type RationalInput,
 } from '../../timeline-time.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 interface RegularIntervalProject {
 	readonly schemaVersion: number;
@@ -219,7 +220,7 @@ function assertProject(project: RegularIntervalProject): void {
 }
 
 function assertOptions(options: RegularIntervalAnnotationOptions): void {
-	if (!options || typeof options !== 'object' || Array.isArray(options)) {
+	if (!isNonArrayObject(options)) {
 		throw new TypeError('Regular interval annotation options must be an object.');
 	}
 	const prototype = Object.getPrototypeOf(options);

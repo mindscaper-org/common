@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { projectString } from '../project-validation-primitives.ts';
 import { linkedOriginalCanonicalIdentity } from './linked-original-schema.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export const LINKED_ORIGINAL_BINDING_SCHEMA_VERSION = 2 as const;
 export const LEGACY_LINKED_VIDEO_ORIGINAL_BINDING_SCHEMA_VERSION = 1 as const;
@@ -370,7 +371,7 @@ function linkedOriginalKind(value: unknown): LinkedOriginalKind {
 }
 
 function plainRecord(value: unknown, label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${label} must be an object.`);
 	}
 	const prototype = Object.getPrototypeOf(value) as unknown;

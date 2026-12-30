@@ -3,6 +3,7 @@
 import type { DesktopDownloadProductId } from '../editor/desktop-download-links.ts';
 import { DESKTOP_DOWNLOAD_TARGETS, type DesktopDownloadTarget } from '../editor/desktop-download-target.ts';
 import { compareVersions, parseReleaseVersion } from '../release/release-version.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 // GitHub redirects owner/name URLs after a transfer; repository IDs stay fixed.
 const RELEASES_API = 'https://api.github.com/repositories/1299822768/releases';
@@ -55,7 +56,7 @@ export function selectLatestDesktopRc(releases: unknown, productId: DesktopDownl
 	const rcTag = new RegExp(String.raw`^${productId}-v${VERSION_CORE}-rc\.${PRERELEASE_IDENTIFIER}(?:\.${PRERELEASE_IDENTIFIER})*$`, 'u');
 	let latest: (DesktopReleaseCandidate & { readonly tag: string }) | null = null;
 	for (const value of releases as unknown[]) {
-		if (value === null || typeof value !== 'object' || Array.isArray(value)) continue;
+		if (!isNonArrayObject(value)) continue;
 		const release = value as GitHubRelease;
 		const named = parseReleaseVersion(release.tag_name);
 		const namedRc = named?.kind === 'calendar' && named.product.toLowerCase() === productId && named.channel === 'rc';
@@ -89,7 +90,7 @@ export function selectLatestDesktopRelease(
 	if (!Array.isArray(releases)) return null;
 	let latest: ReleaseCandidate | null = null;
 	for (const value of releases as unknown[]) {
-		if (value === null || typeof value !== 'object' || Array.isArray(value)) continue;
+		if (!isNonArrayObject(value)) continue;
 		const release = value as GitHubRelease;
 		if (release.draft !== false || typeof release.tag_name !== 'string'
 			|| !productReleaseTag(productId, release.tag_name)
@@ -180,7 +181,7 @@ function desktopInstallerName(
 	const version = tag.replace(/^(?:soundscaper-|framescaper-)?v/u, '');
 	const named = parseReleaseVersion(tag)?.kind === 'calendar';
 	for (const value of assets as unknown[]) {
-		if (value === null || typeof value !== 'object' || Array.isArray(value)) continue;
+		if (!isNonArrayObject(value)) continue;
 		const asset = value as Readonly<{ name?: unknown; state?: unknown }>;
 		if (asset.state !== 'uploaded' || typeof asset.name !== 'string') continue;
 		if (target !== null) {

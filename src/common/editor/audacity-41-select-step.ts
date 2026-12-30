@@ -1,12 +1,13 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { createMacroCommandStep } from './macro-command-steps.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const AUDACITY_41_SELECT_HANDLER = 'trackedit/select';
 
 /** Audacity's UI stores signed offsets and one-based track numbers. */
 export function audacity41SelectCommand(data: unknown, projectTrackCount: number) {
-	if (!data || typeof data !== 'object' || Array.isArray(data)) throw new TypeError('Audacity Select needs a settings object.');
+	if (!isNonArrayObject(data)) throw new TypeError('Audacity Select needs a settings object.');
 	const { time, tracks, start, end, relativeTo, firstTrack, trackCount, mode } = data as Readonly<Record<string, unknown>>;
 	const timeParams = time === 'WholeProject' ? { start: 0, end: 0, relativeTo: 'Project' }
 		: time === 'Range' ? relativeRange(start, end, relativeTo) : null;

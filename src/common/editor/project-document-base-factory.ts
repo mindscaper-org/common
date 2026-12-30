@@ -17,6 +17,7 @@ import { normalizeProjectBextMetadata } from './project-bext-metadata.ts';
 import { AUDIO_EDITOR_PROJECT_CURRENT_SCHEMA_VERSION } from './project-schema-version.ts';
 import { recordingNotesValue } from './recording-notes.ts';
 import { createStableId } from './stable-id.js';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 type DataRecord = Record<string, unknown>;
 
@@ -216,7 +217,7 @@ function recordOrEmpty(value: unknown, name: string): DataRecord {
 }
 
 function dataRecord(value: unknown, name: string): DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
 	return value as DataRecord;

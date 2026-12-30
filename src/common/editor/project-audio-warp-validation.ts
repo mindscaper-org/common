@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { normalizeAudioWarpMapForClip } from './audio-warp-clip-authority.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 /** Current native warp state must be consumable by the exact audio runtime. */
 export function validateProjectAudioWarpRuntimeAuthority(project: unknown): void {
@@ -56,7 +57,7 @@ function dataArray(
 }
 
 function dataRecord(value: unknown, name: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
 	return value as Record<string, unknown>;

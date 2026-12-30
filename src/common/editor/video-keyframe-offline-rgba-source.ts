@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { planVideoPreviewCapture } from './video-preview-capture-admission.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export interface VideoKeyframeOfflineDrawableSource {
 	readonly drawable: TexImageSource;
@@ -408,7 +409,7 @@ function aggregateFailure(primary: unknown, cleanup: unknown): AggregateError {
 }
 
 function record(value: unknown, name: string): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be a record.`);
 	}
 	const prototype = Object.getPrototypeOf(value) as unknown;

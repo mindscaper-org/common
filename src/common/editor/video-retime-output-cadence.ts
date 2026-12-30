@@ -3,6 +3,7 @@
 import { requireSequencePictureCadence, type SequencePictureCadence, type SequencePictureCadenceVersion } from './sequence-picture-cadence.ts';
 import { sequenceFrameAtSample } from './sequence-frame-navigation.ts';
 import type { RationalRate } from './timeline-time.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 const MAXIMUM_OUTPUT_FRAMES = 2_000_000;
 
@@ -163,7 +164,7 @@ function closedDataRecord(
 	requiredKeys: readonly string[],
 	optionalKeys: readonly string[] = [],
 ): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be a closed data record.`);
 	}
 	const record = value as Record<string, unknown>;

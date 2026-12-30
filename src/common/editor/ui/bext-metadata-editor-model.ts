@@ -1,4 +1,5 @@
 import { deriveProjectBextDefaults } from '../broadcast-wave-project.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export interface BextMetadataEditorValue {
 	readonly version: 2;
@@ -26,7 +27,7 @@ interface BextProjectLike {
 const UINT64_MAX = 18_446_744_073_709_551_615n;
 
 function objectValue(value: unknown): Readonly<Record<string, unknown>> {
-	return value && typeof value === 'object' && !Array.isArray(value)
+	return isNonArrayObject(value)
 		? value as Readonly<Record<string, unknown>>
 		: {};
 }

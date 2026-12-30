@@ -10,6 +10,7 @@ import type {
 } from './native-media-image-sequence-v25.ts';
 import type { NativeMediaImageSequenceRateV1 } from './native-media-image-sequence.ts';
 import { hasOnlyUnicodeScalars } from './unicode-scalar-text.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const NATIVE_MEDIA_IMAGE_SEQUENCE_PACK_VERSION = 1 as const;
 export const NATIVE_MEDIA_IMAGE_SEQUENCE_PACK_HEADER_BYTES = 128;
@@ -462,7 +463,7 @@ function sha(value: unknown, label: string): string {
 }
 
 function closedRecord(value: unknown, keys: readonly string[], label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new NativeMediaImageSequenceSourcePackV25Error(`The ${label} is not a plain record.`);
 	}

@@ -5,6 +5,7 @@ import {
 	AUDIO_EDITOR_TRANSFER_CHUNK_FRAMES,
 } from './chunk-stream.js';
 import { PLATFORM_TRANSFER_HARD_LIMITS } from './platform/bounded-transfer.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 /**
  * The wire half of the milestone 5A real-time data plane: the vocabulary a
@@ -135,7 +136,7 @@ export function validateNativeRealtimeMessage(value: unknown): NativeRealtimeMes
  * is the only thing the handshake path needs to say differently.
  */
 export function asPlainNativeRealtimeRecord(value: unknown, subject: string): Readonly<Record<string, unknown>> {
-	if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw nativeRealtimeError('INVALID_FIELD', `A ${subject} must be a plain object, received ${describeNativeRealtimeValue(value)}.`);
 	}
 	const prototype: unknown = Object.getPrototypeOf(value);

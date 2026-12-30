@@ -5,6 +5,7 @@ import type { LocalAssistanceOutputClaim } from './local-assistance-bridge.ts';
 import type { LocalAssistanceKeyedVideoInspection } from '../controller/assistance/local-assistance-video-keying.ts';
 import { createUnreportedVideoSourceCharacteristicsV25, normalizeVideoSourceCharacteristicsV25 } from '../video-source-professional-characteristics-v25.ts';
 import { decodeVideoTimingAsset, encodeVideoTimingAsset } from '../video-timing-asset.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export interface LocalAssistanceVideoKeyingEncodeRequest {
 	readonly contractVersion: 1;
@@ -78,6 +79,6 @@ export function lazyLocalAssistanceVideoKeyingBridge(value: unknown): LocalAssis
 	} });
 }
 function record(value: unknown): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('The keyed-video bridge returned an invalid record.');
+	if (!isNonArrayObject(value)) throw new TypeError('The keyed-video bridge returned an invalid record.');
 	return value as Readonly<Record<string, unknown>>;
 }

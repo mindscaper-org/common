@@ -2,6 +2,7 @@
 
 import type { EngineRenderToSinkOptions } from '../../engine/public-api.ts';
 import type { ProductNativeRenderInputOperation } from './product-native-render-input-authority.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 type Sink = Parameters<NonNullable<ProductNativeRenderInputOperation['renderAudioToSink']>>[2];
 type Result = Awaited<ReturnType<NonNullable<ProductNativeRenderInputOperation['renderAudioToSink']>>>;
@@ -32,8 +33,8 @@ export async function renderProductNativeAudioToSink<Buffers>(
 	if (!(dependencies.signal instanceof AbortSignal) || typeof dependencies.assertCurrent !== 'function'
 		|| typeof dependencies.createRenderEngine !== 'function'
 		|| typeof dependencies.prepareCommittedTimePitchCaches !== 'function'
-		|| !project || typeof project !== 'object' || Array.isArray(project)
-		|| !range || typeof range !== 'object' || Array.isArray(range) || typeof sink !== 'function') {
+		|| !isNonArrayObject(project)
+		|| !isNonArrayObject(range) || typeof sink !== 'function') {
 		throw new TypeError('Native PCM streaming requires exact controller render authorities.');
 	}
 	dependencies.assertCurrent();
@@ -67,7 +68,7 @@ export async function renderProductNativeAudioToSink<Buffers>(
 }
 
 function exactResult(value: unknown): Result {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('Native PCM streaming returned an invalid result.');
 	}
 	const row = value as Readonly<Record<string, unknown>>;

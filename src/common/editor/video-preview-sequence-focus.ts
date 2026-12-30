@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { FRAMESCAPER_PROJECT_SCHEMA_FAMILY, isCurrentProjectSchemaIdentity } from './project-schema-identity.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 type Data = Readonly<Record<string, unknown>>;
 
@@ -29,5 +30,5 @@ export function canonicalProjectForVideoPreviewSequence<Project extends Data>(pr
 }
 
 function isRecord(value: unknown): value is Data {
-	return value !== null && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }

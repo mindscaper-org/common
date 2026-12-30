@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { normalizeFramescaperImageClipV1 } from '../../timeline-image-model.ts';
 import { normalizeSourceFrameRate } from '../../sequence-timecode.ts';
 import { clipPropertiesSelection, type ClipPropertiesSelectionSnapshot } from './clip-properties-selection.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 export function useClipPropertiesSelection(snapshot: ClipPropertiesSelectionSnapshot, fallbackLabel: string) {
 	const project = snapshot.project;
@@ -23,7 +24,7 @@ export function useImageClipPropertiesTarget(project: unknown, clipId: string) {
 }
 
 function record(value: unknown): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('Image properties require a document record.');
+	if (!isNonArrayObject(value)) throw new TypeError('Image properties require a document record.');
 	return value as Readonly<Record<string, unknown>>;
 }
 function records(value: unknown): readonly Readonly<Record<string, unknown>>[] {

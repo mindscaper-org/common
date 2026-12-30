@@ -14,6 +14,7 @@ import {
 	readProjectSchemaIdentity,
 	type ProjectSchemaFamily,
 } from '../project-schema-identity.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export const ASSISTANCE_SEMANTIC_DERIVATIVE_BUNDLE_VERSION = 1 as const;
 export const ASSISTANCE_SEMANTIC_DERIVATIVE_MEDIA_TYPE =
@@ -244,7 +245,7 @@ function binaryBytes(value: unknown): Uint8Array {
 }
 
 function exactRecord(value: unknown, fields: readonly string[], label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)
 		|| Reflect.ownKeys(value).length !== fields.length
 		|| Reflect.ownKeys(value).some((key) => typeof key !== 'string' || !fields.includes(key))) {
 		throw new TypeError(`The ${label} fields are invalid.`);

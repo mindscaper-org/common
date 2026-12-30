@@ -8,6 +8,7 @@ import { normalizeAudioEditorClipboardDescriptorV7, collectAudioEditorClipboardS
 import { normalizeAudioEditorSessionClipboard, type AudioEditorSessionClipboard,
 	type AudioEditorSessionClipboardSource } from './session-clipboard-codec.ts';
 import { collectCubeLutProfileProjectReferencesV1 } from './video-cube-lut-project-references-v1.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export interface AudioEditorSessionClipboardV2 {
 	readonly schemaVersion: 2;
@@ -37,7 +38,7 @@ export function normalizeAudioEditorSessionClipboardV2(value: unknown): AudioEdi
 	if (!Array.isArray(copy.sources)) throw new TypeError('Current session clipboard sources must be an array.');
 	const sourcesById = new Map<string, AudioEditorSessionClipboardSource>();
 	for (const source of copy.sources as unknown[]) {
-		if (!source || typeof source !== 'object' || Array.isArray(source)) throw new TypeError('Current session clipboard source metadata is required.');
+		if (!isNonArrayObject(source)) throw new TypeError('Current session clipboard source metadata is required.');
 		const sourceId = id((source as Record<string, unknown>).id, 'Current session clipboard source');
 		if (sourcesById.has(sourceId)) throw new RangeError(`Duplicate current session clipboard source ID: ${sourceId}.`);
 		sourcesById.set(sourceId, source as AudioEditorSessionClipboardSource);

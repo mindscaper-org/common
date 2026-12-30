@@ -4,6 +4,7 @@ import type { AudioEditorCommand } from './commands/protocol.ts';
 import { CLIP_SPREADSHEET_COLUMNS, type ClipSpreadsheetColumnId } from './clip-spreadsheet.ts';
 import { spreadsheetBoolean, spreadsheetDurationFrames, spreadsheetFrames, spreadsheetGain, spreadsheetNumber, spreadsheetSourceDurationFrames } from './clip-spreadsheet-values.ts';
 import { createAudioClip, createAudioTrack } from './project-media-factory.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export type ClipSpreadsheetNewRow = Readonly<Partial<Record<ClipSpreadsheetColumnId, string>>>;
 export interface ClipSpreadsheetInsertSource extends Readonly<Record<string, unknown>> {
@@ -149,7 +150,7 @@ function timelineFields(project: InsertProject, row: ParsedRow) {
 }
 
 function parseRow(row: ClipSpreadsheetNewRow): ParsedRow {
-	if (!row || typeof row !== 'object' || Array.isArray(row)) throw new TypeError('A spreadsheet row must contain clip properties.');
+	if (!isNonArrayObject(row)) throw new TypeError('A spreadsheet row must contain clip properties.');
 	for (const [key, value] of Object.entries(row)) {
 		if (!CLIP_SPREADSHEET_COLUMNS.some(column => column.id === key) || typeof value !== 'string') throw new TypeError('Spreadsheet rows require known columns with text values.');
 	}

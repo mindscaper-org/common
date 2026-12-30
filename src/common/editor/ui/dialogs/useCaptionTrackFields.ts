@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { useEffect, useRef, useState } from 'react';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 /** Keep the sidecar's destination fields on the chosen saved caption track. */
 export function useCaptionTrackFields(project: unknown) {
@@ -40,7 +41,7 @@ export function useCaptionTrackFields(project: unknown) {
 }
 
 function object(value: unknown): Record<string, unknown> {
-	return value !== null && typeof value === 'object' && !Array.isArray(value)
+	return isNonArrayObject(value)
 		? value as Record<string, unknown> : {};
 }
 

@@ -4,6 +4,7 @@ import { signatureChangeBeats } from './musical-grid.ts';
 import { createIndexedBeatFrameProjector } from './indexed-tempo-projector.ts';
 import { normalizeRational, type HoldTempoMap, type Rational, type SampleFrame } from './timeline-time.ts';
 import type { MidiFileSignature, MidiFileTempo } from './midi-file-types.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 interface TimingProject extends Readonly<Record<string, unknown>> {
 	readonly sampleRate: number;
@@ -36,7 +37,7 @@ export function midiProjectTiming(project: TimingProject) {
 }
 
 function record(value: unknown): Readonly<Record<string, unknown>> {
-	return value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Readonly<Record<string, unknown>> : {};
+	return isNonArrayObject(value) ? value as Readonly<Record<string, unknown>> : {};
 }
 
 function rational(value: unknown): Rational {

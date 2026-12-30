@@ -6,6 +6,7 @@
  */
 
 import { AUDIO_EDITOR_MINUTES_PRESET_PIXELS_PER_SECOND } from './timeline-zoom-limits.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const AUDIO_EDITOR_RIPPLE_MODES = Object.freeze([
 	'off',
@@ -106,7 +107,7 @@ Object.freeze(DEFAULT_AUDIO_EDITOR_EDITING_PREFERENCES.asymmetricStereoHeightWor
 
 function preferenceRecord(value: unknown): Record<string, unknown> {
 	if (value === undefined) return {};
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('preferences.editing must be an object.');
 	}
 	return value as Record<string, unknown>;

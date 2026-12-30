@@ -3,6 +3,7 @@
 import { VIDEO_PROXY_ADDITIONAL_COPY } from '../../i18n/editor-video-proxy-additional-copy.ts';
 
 import { isFramescaperVideoProxyProjectSchema } from '../project-schema-version.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export interface FramescaperVideoProxyApplicationMenuInput {
 	readonly productId: string;
@@ -34,7 +35,7 @@ export function createFramescaperVideoProxyApplicationMenuItems(
 }
 
 function supportedProject(value: unknown): boolean {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+	if (!isNonArrayObject(value)) return false;
 	const project = value as Readonly<Record<string, unknown>>;
 	if (!isFramescaperVideoProxyProjectSchema(project)) return false;
 	return Array.isArray(project.sources) && project.sources.some((source) => (

@@ -5,6 +5,7 @@ import { videoFrameToSampleFrame, type RationalRate } from '../timeline-time.ts'
 import { CONFORMED_SEQUENCE_PLACEMENT } from './command-projection-transients.ts';
 import { nonNegativeSafeInteger, positiveSafeInteger } from './scalar-guards.ts';
 import type { CanonicalVideoPlacementCommandValue } from './protocol.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 type DataRecord = Record<string | symbol, unknown>;
 
@@ -109,7 +110,7 @@ function uniqueTargetSequence(project: DataRecord, trackId: string): DataRecord 
 }
 
 function record(value: unknown, name: string): DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
 	return value as DataRecord;

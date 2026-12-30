@@ -5,6 +5,7 @@ import { DawprojectIdAllocator, mediaEntryName } from './dawproject-format.ts';
 import type { HoldTempoMap } from './timeline-time.ts';
 import type { DawprojectRoutingIndex } from './dawproject-export-routing-index.ts';
 import { frozenRecordIdIndex, hasOwnDataValue } from './frozen-record-id-index.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 /**
  * State the two halves of the DAWproject writer share.
@@ -356,7 +357,7 @@ export function records(value: unknown): readonly DataRecord[] {
 }
 
 export function record(value: unknown): DataRecord {
-	return value && typeof value === 'object' && !Array.isArray(value) ? value as DataRecord : {};
+	return isNonArrayObject(value) ? value as DataRecord : {};
 }
 
 export function finite(value: unknown, fallback: number): number {

@@ -10,6 +10,7 @@ import {
 } from '../foundation/closed-domain-value.ts';
 import { normalizeAutomationLaneV21, type AutomationLaneV21 } from './automation-lane-v21.ts';
 import { canonicalParameterAddressKey } from './parameter-address.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const AUDIO_TRACK_FREEZE_SCHEMA_VERSION_V1 = 1 as const;
 export const AUDIO_TRACK_FREEZE_CAPTURE_POSITION_V1 = 'post-insert-pre-strip' as const;
@@ -392,7 +393,7 @@ function snapshotJson(value: unknown, name: string, budget: { remaining: number 
 }
 
 function inspectDataRecord(value: unknown, name: string): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be a plain record.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be a plain record.`);
 	const prototype = Object.getPrototypeOf(value) as unknown;
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${name} must be a plain record.`);
 	const output: Record<string, unknown> = Object.create(null) as Record<string, unknown>;

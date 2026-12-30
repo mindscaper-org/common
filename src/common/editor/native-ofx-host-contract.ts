@@ -11,6 +11,7 @@ import {
 } from './native-ofx-descriptor.ts';
 import { createNativeValidators } from './native-validation.ts';
 import { assertAuthenticatedOfxRetimerSourceTimeV1 } from './native-ofx-retimer-source-time.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const OFX_HOST_ACTIONS_V1 = Object.freeze([
 	'load', 'unload', 'describe', 'describe-in-context',
@@ -62,7 +63,7 @@ export function parseOfxRetryableNativeGpuErrorV1(stderr: string): OfxRetryableG
 	let value: unknown;
 	try { value = JSON.parse(stderr) as unknown; }
 	catch { return null; }
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| Object.keys(value).length !== 2 || !Object.hasOwn(value, 'error')
 		|| !Object.hasOwn(value, 'message')) return null;
 	const { error, message } = value as Record<string, unknown>;

@@ -37,6 +37,7 @@ import type {
 	VideoKeyframeVideoEncoderRequest,
 	VideoKeyframeVideoRgbaProducer,
 } from './video-keyframe-video-encoder.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 type Awaitable<Value> = PromiseLike<Value> | Value;
 
@@ -355,7 +356,7 @@ function closedRecord(
 	allowed: ReadonlySet<string>,
 	name: string,
 ): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be a plain object.`);
 	}
 	const prototype = Object.getPrototypeOf(value) as unknown;

@@ -21,6 +21,7 @@ import { createMacroNeighbourPcmCache, type MacroNeighbourPcmCache } from './mac
 import { independentTrackEffectParams } from '../independent-track-effect-params.ts';
 import { composeMacroSpectralResult, macroStepUsesSpectralSelection, type MacroSpectralSelection } from './macro-spectral-context.ts';
 import { macroRackHistoryFrames, prependMacroRackHistory } from './macro-rack-history.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 const selectionEffectDefinitions = AUDIO_SELECTION_EFFECT_DEFINITIONS as unknown as
 	Readonly<Record<string, SelectionEffectDefinition | undefined>>;
@@ -360,5 +361,5 @@ export function createEffectMacroChainRunner<Buffer = MacroRenderBuffer>(runtime
 }
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-	return value !== null && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }

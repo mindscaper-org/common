@@ -24,6 +24,7 @@ import {
 import {
 	PROJECT_SCHEMA_VERSION, isTimelineProjectSchemaFamily, readProjectSchemaIdentity,
 } from '../../../project-schema-identity.ts';
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
 const MAXIMUM_OUTPUT_BYTES = 64 * 1024 * 1024;
 type AdvancedInventory = ReturnType<typeof normalizeLocalAssistanceSelectedMediaInventory>;
@@ -211,7 +212,7 @@ function assertDependencies(
 }
 
 function dataRecord(value: unknown, label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`${label} must be a record.`);
 	}
 	return value as Record<string, unknown>;

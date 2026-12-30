@@ -19,6 +19,7 @@ import {
 	type FrameCanonicalTrackSpan,
 	type FrameCanonicalTrimParticipant,
 } from './frame-canonical-trim-planning.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export interface FrameCanonicalRollRippleTrimTargets {
 	readonly edge: readonly FrameCanonicalTrimParticipant[];
@@ -202,7 +203,7 @@ function assertNoRollStraddler(
 
 function selectionClipIds(project: FrameTrimDataRecord): readonly string[] {
 	const selection = project.selection;
-	if (!selection || typeof selection !== 'object' || Array.isArray(selection)) return [];
+	if (!isNonArrayObject(selection)) return [];
 	const clipIds = (selection as FrameTrimDataRecord).clipIds;
 	if (!Array.isArray(clipIds)) return [];
 	return clipIds.map((value) => nonEmptyString(value, 'selection clip ID'));

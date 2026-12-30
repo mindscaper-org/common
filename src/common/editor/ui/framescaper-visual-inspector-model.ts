@@ -21,6 +21,7 @@ import {
 	PROJECT_SCHEMA_VERSION,
 	readProjectSchemaIdentity,
 } from '../project-schema-identity.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 type Data = Readonly<Record<string, unknown>>;
 
@@ -279,7 +280,7 @@ function selectedGeneratorEditable(project: Data, clipId: string): boolean {
 
 function optionalRecords(value: unknown): Data[] {
 	return Array.isArray(value) ? value.filter((entry): entry is Data => (
-		entry !== null && typeof entry === 'object' && !Array.isArray(entry)
+		isNonArrayObject(entry)
 	)) : [];
 }
 
@@ -307,11 +308,11 @@ function stableId(value: unknown, name: string): string {
 }
 
 function data(value: unknown, _name: string): Data {
-	return value && typeof value === 'object' && !Array.isArray(value) ? value as Data : Object.freeze({});
+	return isNonArrayObject(value) ? value as Data : Object.freeze({});
 }
 
 function record(value: unknown, name: string): Data {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Data;
 }
 

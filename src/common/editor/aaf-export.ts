@@ -11,6 +11,7 @@ import { AafObjectWriter, AafWriteObject } from './aaf-object-writer.ts';
 import { aafUnhex, aafUtf16 } from './aaf-object-table.ts';
 import { aafWaveSummary, inspectAafWave } from './aaf-wave.ts';
 import { reportInterchangeMixOmissions } from './interchange-mix-omissions.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 type Data = Readonly<Record<string, unknown>>;
 export interface AafExportRequest {
@@ -160,7 +161,7 @@ function writeSourceClipFades(segment: AafWriteObject, clip: Data, duration: num
 	return omitted;
 }
 
-function records(value: unknown): Data[] { return Array.isArray(value) ? value.filter((item): item is Data => item !== null && typeof item === 'object' && !Array.isArray(item)) : []; }
+function records(value: unknown): Data[] { return Array.isArray(value) ? value.filter((item): item is Data => isNonArrayObject(item)) : []; }
 function integer(value: unknown, name: string, minimum = 0): number {
 	const n = Number(value);
 	if (!Number.isSafeInteger(n) || n < minimum) throw new RangeError(`AAF ${name} must be a non-negative exact integer.`);

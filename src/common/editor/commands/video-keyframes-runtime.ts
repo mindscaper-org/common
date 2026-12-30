@@ -17,6 +17,7 @@ import {
 } from './video-keyframes.ts';
 import { isRuntimeProjectProjection } from '../runtime-clip-projection.ts';
 import { VIDEO_KEYFRAME_CARRIER_EDITED } from './command-projection-transients.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 type DataRecord = Record<string, unknown>;
 const MAXIMUM_CLIP_COLLECTION_LENGTH = 100_000;
@@ -126,7 +127,7 @@ function dataArray(value: unknown, name: string): DataRecord[] {
 }
 
 function dataRecord(value: unknown, name: string): DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be a plain object.`);
 	}
 	const prototype = Object.getPrototypeOf(value);

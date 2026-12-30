@@ -15,6 +15,7 @@ import { scaleSampleFrame } from '../timeline-time.ts';
 import { exportSequenceProject } from '../export-sequence-project.ts';
 import { resolveSelectionRange } from '../selection-range.ts';
 import { inheritTrackFolderMediaStateProjectionV12 } from '../track-folder-media-runtime.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 type Data = Readonly<Record<string, unknown>>;
 type ChapterAvailability = 'available' | 'outside-range' | 'incompatible';
@@ -146,5 +147,5 @@ function resolveDialogChapterDelivery(selectedProject: RuntimeClipProject, setti
 }
 
 function record(value: unknown): Data {
-	return value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Data : {};
+	return isNonArrayObject(value) ? value as Data : {};
 }

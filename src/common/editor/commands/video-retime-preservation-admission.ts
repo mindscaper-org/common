@@ -9,6 +9,7 @@ import {
 } from '../runtime-clip-projection.ts';
 import { isVideoRetimeCurveProjectSchema } from '../project-schema-version.ts';
 import { createRecursiveBinarySnapshotAuthority } from './recursive-binary-snapshot.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 type DataRecord = Record<string, unknown>;
 type SnapshotValue = unknown;
@@ -131,11 +132,11 @@ function commandIntroducesRetimeState(command: CurrentAudioEditorMutationCommand
 }
 
 function hasV2RetimeMap(value: unknown): boolean {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+	if (!isNonArrayObject(value)) return false;
 	const descriptor = Object.getOwnPropertyDescriptor(value, 'retimeMap');
 	if (!descriptor || !Object.hasOwn(descriptor, 'value')) return false;
 	const retimeMap = descriptor.value;
-	if (!retimeMap || typeof retimeMap !== 'object' || Array.isArray(retimeMap)) return false;
+	if (!isNonArrayObject(retimeMap)) return false;
 	const feature = Object.getOwnPropertyDescriptor(retimeMap, 'feature');
 	const version = Object.getOwnPropertyDescriptor(retimeMap, 'version');
 	return Object.hasOwn(feature ?? {}, 'value') && feature?.value === 'video-retime'
@@ -267,7 +268,7 @@ function clipEntries(project: DataRecord): readonly ClipEntry[] {
 function isV2VideoRetime(clip: DataRecord): boolean {
 	if (dataValue(clip, 'kind') !== 'video') return false;
 	const value = dataValue(clip, 'retimeMap');
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+	if (!isNonArrayObject(value)) return false;
 	const candidate = value as DataRecord;
 	return dataValue(candidate, 'feature') === 'video-retime' && dataValue(candidate, 'version') === 2;
 }
@@ -337,7 +338,7 @@ function dataValue(value: DataRecord, key: string): unknown {
 }
 
 function record(value: unknown, name: string): DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 	return value as DataRecord;
 }
 

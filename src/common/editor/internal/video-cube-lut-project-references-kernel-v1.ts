@@ -8,6 +8,7 @@ import { normalizeFramescaperImageSourceCurrentV1, framescaperImageSourceResourc
 import type { BrushMaskResourceReferenceV1 } from '../imaging/brush-mask-resource-v1.ts';
 import { createImageDevelopResourceReachabilityCurrentV1 } from '../imaging/image-develop-resource-reachability-current-v1.ts';
 import { defaultImageDevelopStateV2 } from '../imaging/image-develop-state-v2.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 const MAXIMUM_REFERENCES = 16_384;
 
@@ -74,7 +75,7 @@ export function collectCubeLutProjectResourcesForProfileV1(profile: 'legacy2' | 
 }
 
 function object(value: unknown, name: string): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Readonly<Record<string, unknown>>;
 }
 function optional(value: Readonly<Record<string, unknown>>, key: string): unknown {

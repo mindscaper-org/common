@@ -5,6 +5,7 @@ import {
 	type StripMeterSnapshot,
 } from '../production-audio/strip-meter-session.ts';
 import type { StripRef } from '../parameter-address.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export const PRODUCTION_STRIP_METER_WORKER_PROTOCOL_VERSION = 1;
 export const PRODUCTION_STRIP_METER_WORKER_MAXIMUM_STRIPS = 128;
@@ -92,7 +93,7 @@ function requestEnvelope(value: unknown): Readonly<{ generation: number; request
 }
 
 function normalizeRequest(value: unknown): ProductionStripMeterWorkerRequest {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('A meter worker request must be an object.');
 	}
 	const request = value as Partial<ProductionStripMeterWorkerRequest>;

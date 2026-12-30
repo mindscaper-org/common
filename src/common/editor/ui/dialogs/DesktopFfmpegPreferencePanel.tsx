@@ -8,6 +8,7 @@ import { resolveEditorCopyScope } from '../../../i18n/editor-copy-scope.ts';
 import { DESKTOP_FFMPEG_COPY } from '../../../i18n/editor-desktop-ffmpeg-copy.ts';
 import './DesktopFfmpegPreferencePanel.css';
 import EditorControlLabel from '../EditorControlLabel.tsx';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 type DesktopFfmpegPreferenceCopy = Readonly<{ [Key in keyof typeof DESKTOP_FFMPEG_COPY]: string }>;
 
@@ -140,7 +141,7 @@ function isBusy(status: DesktopFfmpegStatus): boolean {
 }
 
 export function normalizeDesktopFfmpegStatus(value: unknown): DesktopFfmpegStatus {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return unavailableStatus();
+	if (!isNonArrayObject(value)) return unavailableStatus();
 	const candidate = value as Readonly<Record<string, unknown>>;
 	if (typeof candidate.state !== 'string' || !STATES.has(candidate.state as DesktopFfmpegState)) {
 		return unavailableStatus();

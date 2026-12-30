@@ -21,6 +21,7 @@ import { reviewAssistanceSourceTimeRowsV1,
 	type AssistanceSourceTimeRowsInventoryV1,
 	type ReviewedAssistanceSourceTimeRowsV1 } from '../../../../assistance/source-time-rows-v1.ts';
 import { clamp as clampNumber } from '../../../../../foundation/number-clamp.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 type HighlightSettings = Extract<AssistanceWorkflowSettingsV1,
 	{ readonly workflowId: 'make-highlights' }>;
@@ -301,7 +302,7 @@ function reviewVideoSignals(value: unknown): LocalAssistanceGuidedHighlightVideo
 function exactRecord<const Key extends string>(
 	value: unknown, fields: readonly Key[], label: string,
 ): Record<Key, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError(`The ${label} must be one plain record.`);
 	}

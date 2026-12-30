@@ -2,6 +2,7 @@
 
 import type { VideoRetimeFrameDescriptor } from '../video-retime-frame-dispatch.ts';
 import { planVideoPreviewCapture } from '../video-preview-capture-admission.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export interface VideoKeyframeOfflineHtmlVideoSourceAsset {
 	readonly sourceId: string;
@@ -148,7 +149,7 @@ function closedRecord(value: unknown, name: string, required: readonly string[],
 }
 
 function dataRecord(value: unknown, name: string): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be a record.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be a record.`);
 	const prototype = Object.getPrototypeOf(value);
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${name} must be a plain record.`);
 	return value as Readonly<Record<string, unknown>>;

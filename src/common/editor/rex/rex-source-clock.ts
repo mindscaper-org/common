@@ -2,6 +2,7 @@
 
 import { scaleSampleFrame } from '../timeline-time.ts';
 import { REX_LOOP_EXTENSION } from './rex-loop-metadata.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 /** Slice positions are source frames and follow the same clock rewrite as clip trims. */
 export function remappedRexLoopExtensions(
@@ -20,5 +21,5 @@ export function remappedRexLoopExtensions(
 }
 
 function record(value: unknown): Readonly<Record<string, unknown>> | null {
-	return value && typeof value === 'object' && !Array.isArray(value) ? value as Readonly<Record<string, unknown>> : null;
+	return isNonArrayObject(value) ? value as Readonly<Record<string, unknown>> : null;
 }

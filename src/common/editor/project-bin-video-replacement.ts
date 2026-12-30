@@ -3,6 +3,7 @@
 import { resolveRuntimeClipProjection, type RuntimeClipProject, type RuntimePersistedClip } from './runtime-clip-projection.ts';
 import { registeredVideoTimingIndex, videoSourceCoordinateRate } from './video-source-time.ts';
 import { videoFrameToSampleFrame } from './timeline-time.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 type Source = Readonly<Record<string, unknown>>;
 
@@ -72,7 +73,7 @@ function nearestBoundary(value: Source, seconds: number): number {
 }
 
 function source(value: unknown): Source {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('Video replacement requires a source record.');
+	if (!isNonArrayObject(value)) throw new TypeError('Video replacement requires a source record.');
 	return value as Source;
 }
 

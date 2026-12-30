@@ -2,6 +2,7 @@
 
 import { normalizeEffectMemoryLimitGiB } from './effect-memory-budget.ts';
 import { normalizeEffectAutoIdleOverrides, type EffectAutoIdleOverride } from './effect-auto-idle-preferences.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const AUDIO_COM_DEFAULT_SERVER_URL = 'https://api.audio.com';
 
@@ -36,7 +37,7 @@ export function normalizeAudioComServerUrl(value: unknown): string {
 
 export function normalizeAudioEditorAdvancedPreferences(value: unknown): AudioEditorAdvancedPreferences {
 	if (value === undefined) value = {};
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| ![Object.prototype, null].includes(Object.getPrototypeOf(value) as object | null)) {
 		throw new TypeError('advanced preferences must be a plain data object.');
 	}

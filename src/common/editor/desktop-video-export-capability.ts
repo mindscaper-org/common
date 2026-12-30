@@ -2,6 +2,7 @@
 
 import { desktopCodecMessage, type DesktopCodecCopy } from './desktop-codec-presentation.ts';
 import { videoExportPlanFormat } from './video-export-request-format.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export type DesktopVideoExportFormat = 'mp4' | 'webm' | 'mov' | 'cineform';
 export type DesktopVideoExportProvider = 'bundled' | 'operating-system' | 'external-ffmpeg' | 'webcodecs';
@@ -41,7 +42,7 @@ function unavailableCapability(format: DesktopVideoExportFormat): DesktopVideoEx
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-	return value !== null && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }
 
 function normalizeFormatCapability(

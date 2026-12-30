@@ -6,6 +6,7 @@ import {
 } from './linked-original-project-source-reference.ts';
 import type { LinkedOriginalProjectBindingPruneResult } from './linked-original-project-reachability-repository.ts';
 import { normalizeLinkedOriginalTransientBindingReference } from './linked-original-transient-binding-reference.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 type CleanupResult = Pick<LinkedOriginalProjectBindingPruneResult, 'removedLocatorReferences' | 'settledTransientBindings'>;
 
@@ -14,7 +15,7 @@ export function normalizeProjectBindingPruneResult(
 	value: LinkedOriginalProjectBindingPruneResult | null,
 ): CleanupResult | null {
 	if (value === null) return null;
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| !Array.isArray(value.durableSourceReferences)
 		|| !Array.isArray(value.removedLocatorReferences)
 		|| !Array.isArray(value.settledTransientBindings)) {

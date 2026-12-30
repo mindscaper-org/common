@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { audioEditorProjectFrameRate } from '../AudioEditorTimeCodeInput.tsx';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 /** A local inspector follows its clip's sequence, including audio track ownership. */
 export function clipPropertiesFrameRate(project: unknown, clipId: string | null | undefined): number {
@@ -22,11 +23,10 @@ export function clipPropertiesSourceFrameRate(source: unknown, fallback: number)
 }
 
 function record(value: unknown): Readonly<Record<string, unknown>> {
-	return value !== null && typeof value === 'object' && !Array.isArray(value)
+	return isNonArrayObject(value)
 		? value as Readonly<Record<string, unknown>> : {};
 }
 
 function records(value: unknown): readonly Readonly<Record<string, unknown>>[] {
-	return Array.isArray(value) ? value.filter((item): item is Readonly<Record<string, unknown>> => item !== null
-		&& typeof item === 'object' && !Array.isArray(item)) : [];
+	return Array.isArray(value) ? value.filter((item): item is Readonly<Record<string, unknown>> => isNonArrayObject(item)) : [];
 }

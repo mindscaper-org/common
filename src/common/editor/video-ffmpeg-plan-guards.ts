@@ -2,6 +2,7 @@
 
 import { readClosedDomainField, type ClosedDomainRecord } from '../foundation/closed-domain-value.ts';
 import { nearlyEqualVideoFfmpegScalar } from './video-ffmpeg-scale-admission.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export type DataRecord = Record<string, unknown>;
 
@@ -94,7 +95,7 @@ export function nonEmptyString(value: unknown, name: string): string {
 }
 
 export function dataRecord(value: unknown, name: string): DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
 	return value as DataRecord;

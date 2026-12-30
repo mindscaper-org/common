@@ -9,6 +9,7 @@ import {
 	type TrackAutomationRuntime,
 } from '../../track-automation-runtime.ts';
 import type { SoundscaperFreezeStatus } from '../soundscaper-workflow-application-menu.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 type FreezeOperation = 'freeze' | 'refresh' | 'unfreeze' | 'commit';
 type FreezeAction = (trackId: string) => unknown;
@@ -270,7 +271,7 @@ function workflowProjectIdentity(project: unknown): unknown {
 }
 
 function dataRecord(value: unknown): Readonly<Record<string, unknown>> | null {
-	return value !== null && typeof value === 'object' && !Array.isArray(value)
+	return isNonArrayObject(value)
 		? value as Readonly<Record<string, unknown>>
 		: null;
 }

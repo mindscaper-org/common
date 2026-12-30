@@ -2,6 +2,7 @@
 
 import { fftRadixTwoFloat64V1 } from './internal/radix-two-fft-v1.ts';
 import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 /** Owned DeepFilterNet3 analysis, feature normalization, filtering, and synthesis. */
 
@@ -109,7 +110,7 @@ export function reviewAssistanceDeepFilterConfigurationV1(value: Uint8Array): vo
 	} catch (error) {
 		throw new TypeError('The DeepFilterNet3 configuration is malformed UTF-8 JSON.', { cause: error });
 	}
-	if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)
+	if (!isNonArrayObject(parsed)
 		|| Object.keys(parsed).length !== CONFIG_FIELDS.length
 		|| Object.keys(parsed).some((key) => !CONFIG_FIELDS.includes(key))) {
 		throw new TypeError('The DeepFilterNet3 configuration fields are invalid.');

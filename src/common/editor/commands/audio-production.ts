@@ -22,6 +22,7 @@ import {
 	defineDomainCommandHandlerRegistry,
 	type DomainCommandHandlerRegistry,
 } from './domain-registry.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export const AUDIO_PRODUCTION_COMMAND_TYPES = [
 	'automation-lane/set',
@@ -173,7 +174,7 @@ function stableId(value: unknown, name: string): string {
 }
 
 function dataRecord(value: unknown, name: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
 	return value as Record<string, unknown>;

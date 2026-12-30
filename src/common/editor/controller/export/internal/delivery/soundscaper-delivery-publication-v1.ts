@@ -15,6 +15,7 @@ import {
 	type SoundscaperDeliveryPublicationV1,
 	type SoundscaperDeliveryResultV1,
 } from '../../../../soundscaper-delivery-contract-v1.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 export interface SoundscaperDeliveryDestinationV1 {
 	readonly destinationGrantId: string;
@@ -195,7 +196,7 @@ function ownedStagingChunk(value: unknown, maximumChunkBytes: number) {
 }
 
 function exactRecord(value: unknown, fields: readonly string[], label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`A ${label} is required.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`A ${label} is required.`);
 	const row = value as Record<string, unknown>;
 	const prototype = Object.getPrototypeOf(row) as unknown;
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`The ${label} must be plain data.`);

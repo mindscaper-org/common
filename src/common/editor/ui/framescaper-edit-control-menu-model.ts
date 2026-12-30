@@ -7,6 +7,7 @@ import {
 	isCurrentProjectSchemaIdentity,
 } from '../project-schema-identity.ts';
 import type { RuntimeClipProject } from '../runtime-clip-projection.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 
@@ -251,7 +252,7 @@ function mediaKind(value: unknown): value is 'audio' | 'video' {
 }
 
 function record(value: unknown): DataRecord | null {
-	return value !== null && typeof value === 'object' && !Array.isArray(value)
+	return isNonArrayObject(value)
 		? value as DataRecord
 		: null;
 }

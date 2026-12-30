@@ -23,6 +23,7 @@ import {
 	PROJECT_SCHEMA_VERSION,
 	readProjectSchemaIdentity,
 } from './project-schema-identity.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const OFX_INTERACT_SURFACE_DIMENSION_V1 = 64;
 export const OFX_INTERACT_SURFACE_BYTES_V1 = 64 * 64 * 4;
@@ -302,7 +303,7 @@ function standardParameter(context: OfxContext, name: string): boolean {
 }
 
 function plainRecord(value: unknown, label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw contractError(`A ${label} must be a plain record.`);
 	}

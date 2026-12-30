@@ -32,6 +32,7 @@ import { createDigest, digestBytes, hex } from '../media/bytes.ts';
 import { SCAPE_FORMAT, SCAPE_FORMAT_VERSION, SCAPE_MANIFEST_ENTRY, SCAPE_PROJECT_ENTRY, type ScapeArchiveEntry } from '../scape/archive-envelope.ts';
 import { createBlobScapeArchiveByteSource, type ScapeArchiveByteSource } from '../scape/archive-byte-source.ts';
 import { withScapeArchiveByteSource, withScapeArchiveReader } from './scape-archive-reader.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export type ScapeArchiveWriteEvidence = Readonly<{
 	readonly byteLength: number;
@@ -116,7 +117,7 @@ function expectedCommittedMembers(manifest: unknown, entries: readonly ScapeArch
 }
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-	return typeof value === 'object' && value !== null && !Array.isArray(value);
+	return isNonArrayObject(value);
 }
 
 async function* memberStreams(

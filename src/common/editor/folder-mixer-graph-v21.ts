@@ -9,6 +9,7 @@ import {
 	type MixerGraphV21,
 	type MixerStripV21,
 } from './mixer-graph-v21.ts'
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 interface FolderMixerProjectV21 {
 	readonly masterChannels: number
@@ -125,7 +126,7 @@ export function validateFolderMixerGraphV21(
 	for (const sequence of project.sequences) {
 		if (!Array.isArray(sequence.trackNodes)) throw new TypeError('V21 sequence.trackNodes must be an array')
 		for (const value of sequence.trackNodes) {
-			if (!value || typeof value !== 'object' || Array.isArray(value)) {
+			if (!isNonArrayObject(value)) {
 				throw new TypeError('V21 sequence track node must be an object')
 			}
 			const node = value as Readonly<Record<string, unknown>>
@@ -209,7 +210,7 @@ function deriveAuthority(project: FolderMixerProjectV21): FolderMixerAuthorityV2
 	for (const sequence of project.sequences) {
 		if (!Array.isArray(sequence.trackNodes)) throw new TypeError('V21 sequence.trackNodes must be an array')
 		for (const value of sequence.trackNodes) {
-			if (!value || typeof value !== 'object' || Array.isArray(value)) {
+			if (!isNonArrayObject(value)) {
 				throw new TypeError('V21 sequence track node must be an object')
 			}
 			const node = value as Readonly<Record<string, unknown>>

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { MEDIA_EXPORT_FORMATS, type MediaExportSampleFormat } from './media-export.js';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 /**
  * Built-in audio deliveries an image sequence may publish beside its frames.
@@ -66,7 +67,7 @@ function format(value: unknown): PlatformImageSequenceCompanionAudioFormatV1 {
 }
 
 function closedChoice(value: unknown): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError('Image-sequence companion audio choice must be a closed plain record.');
 	}

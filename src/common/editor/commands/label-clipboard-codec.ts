@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { admitAudioEditorProjectValidationStructure, AUDIO_EDITOR_PROJECT_VALIDATION_HARD_LIMITS } from '../project-validation-budget.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 /** A label-only wire leaves the V1–V6 media/annotation descriptor formats unchanged. */
 export const AUDIO_EDITOR_LABEL_CLIPBOARD_SCHEMA_VERSION = 7;
@@ -56,7 +57,7 @@ export function normalizeLabelClipboardDescriptor(value: unknown): LabelClipboar
 }
 
 function exactRecord(value: unknown, fields: readonly string[]): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| ![Object.prototype, null].includes(Object.getPrototypeOf(value) as object | null)) throw new TypeError('A label clipboard plain record is required.');
 	const keys = Reflect.ownKeys(value);
 	if (keys.length !== fields.length || keys.some(key => typeof key !== 'string' || !fields.includes(key))) {

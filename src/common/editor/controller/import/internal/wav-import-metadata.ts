@@ -7,6 +7,7 @@ import { ixmlAtImportOrigin } from '../../../ixml-delivery-timing.ts';
 import { isNeutralAdmSignalPath } from '../../../adm-passthrough-project.ts';
 import { normalizeAdmProjectMetadata } from '../../../adm-project-metadata.ts';
 import { promoteImportedBextOrigin } from './bext-import-promotion.ts';
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
 // Legacy controller values are narrowed as the owning import service migrates.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -169,7 +170,7 @@ function admPcmPrecision(descriptor: Readonly<Record<string, unknown>>): number 
 }
 
 function isEmptyAudioTrack(track: unknown): boolean {
-	if (!track || typeof track !== 'object' || Array.isArray(track)) return false;
+	if (!isNonArrayObject(track)) return false;
 	const candidate = track as Readonly<Record<string, unknown>>;
 	return candidate.type === 'audio' && Array.isArray(candidate.clipIds) && candidate.clipIds.length === 0;
 }

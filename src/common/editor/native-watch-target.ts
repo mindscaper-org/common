@@ -4,6 +4,7 @@ import {
 	classifyProjectSchemaIdentity,
 	FRAMESCAPER_PROJECT_SCHEMA_FAMILY,
 } from './project-schema-identity.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 /** Framescaper 1.0 has one exact writable media destination: its project bin. */
 export const FRAMESCAPER_PROJECT_WATCH_BIN_ID = 'project-bin' as const;
@@ -19,14 +20,14 @@ export function framescaperProjectWatchTargetAvailable(
 	authority: FramescaperProjectWatchContextAuthority,
 ): boolean {
 	if (!authority.writable || !authority.videoImportAvailable
-		|| !project || typeof project !== 'object' || Array.isArray(project)) return false;
+		|| !isNonArrayObject(project)) return false;
 	const row = project as Readonly<Record<string, unknown>>;
 	try {
 		if (classifyProjectSchemaIdentity(row, FRAMESCAPER_PROJECT_SCHEMA_FAMILY).disposition
 			!== 'current') return false;
 	} catch { return false; }
 	const bin = data(row, 'projectBin');
-	if (!bin || typeof bin !== 'object' || Array.isArray(bin)
+	if (!isNonArrayObject(bin)
 		|| Reflect.ownKeys(bin).length !== 1) return false;
 	return Array.isArray(data(bin as Readonly<Record<string, unknown>>, 'clips'));
 }

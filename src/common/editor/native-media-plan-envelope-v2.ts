@@ -26,6 +26,7 @@ import {
 	type UnifiedExactRenderTimingSidecars,
 } from './unified-exact-render-plan.ts';
 import { unifiedExactClipUsesRetime } from './unified-exact-render-plan-v9.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const NATIVE_MEDIA_PLAN_ENVELOPE_V2_VERSION = 2 as const;
 export const NATIVE_MEDIA_PLAN_V2_ACCEPTED_VERSIONS = Object.freeze([13, 14] as const);
@@ -227,7 +228,7 @@ function greatestCommonDivisor(left: bigint, right: bigint): bigint {
 	return left;
 }
 function record(value: unknown, label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) nativeMediaPlanViolation('malformed', `${label} must be an object.`);
+	if (!isNonArrayObject(value)) nativeMediaPlanViolation('malformed', `${label} must be an object.`);
 	return value as Record<string, unknown>;
 }
 function deepFreeze<Value>(value: Value): Value {

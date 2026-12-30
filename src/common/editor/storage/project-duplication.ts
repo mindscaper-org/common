@@ -9,6 +9,7 @@ import type { LinkedVideoOriginalSource } from './linked-video-original-resolver
 import type { ProjectDocument } from './project-repository.ts';
 import { createProjectCopyDocument } from './project-copy-document.ts';
 import { sameProjectSnapshot } from './project-snapshot-equality.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 const MAXIMUM_REACHABLE_SOURCE_COUNT = SCAPE_ARCHIVE_LIMITS.maximumEntryCount - 2;
 
@@ -149,7 +150,7 @@ function reachableSources(project: ProjectDocument): readonly LinkedOriginalSour
 	}
 	const sourceById = new Map<string, Readonly<Record<string, unknown>>>();
 	for (const value of Array.isArray(project.sources) ? project.sources : []) {
-		if (!value || typeof value !== 'object' || Array.isArray(value)) continue;
+		if (!isNonArrayObject(value)) continue;
 		const source = value as Readonly<Record<string, unknown>>;
 		if (typeof source.id !== 'string' || !source.id) continue;
 		if (sourceById.has(source.id)) throw new Error('Project duplication source identities must be unique.');

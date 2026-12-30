@@ -5,6 +5,7 @@ import { normalizeSourceFrameRate } from '../sequence-timecode.ts';
 import { videoTimingRegistryToken } from '../video-source-time.ts';
 import { videoBoundaryTime, videoSourceTimingView } from '../video-source-timing-view.ts';
 import { resolveVideoSourceTimingViews } from '../video-source-timing-views.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 const sourceClocks = new WeakMap<object, Readonly<{ token: object; clock: ReturnType<typeof createSourceFrameTimeCodeClock> }>>();
 
@@ -13,7 +14,7 @@ export function isNativeSourceFrameFormat(format: TimeCodeFormat): boolean {
 }
 
 export function sourceFrameTimeCodeClock(sourceValue: unknown) {
-	if (!sourceValue || typeof sourceValue !== 'object' || Array.isArray(sourceValue)) {
+	if (!isNonArrayObject(sourceValue)) {
 		throw new TypeError('Source timecode fields require their native video source.');
 	}
 	const source = sourceValue as Readonly<Record<string, unknown>>;

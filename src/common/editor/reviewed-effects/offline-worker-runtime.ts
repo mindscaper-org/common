@@ -6,6 +6,7 @@ import {
 	loadReviewedEffectPackage,
 	type ReviewedEffectProcessRequest,
 } from './runtime.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export const REVIEWED_EFFECT_WORKER_REQUEST = 'reviewed-effect-process/v1' as const;
 export const REVIEWED_EFFECT_WORKER_PREPARE = 'reviewed-effect-prepare/v1' as const;
@@ -102,7 +103,7 @@ export function createReviewedEffectWorkerRuntime(): ReviewedEffectWorkerRuntime
 }
 
 function closedRecordType(value: unknown): unknown {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw reviewedEffectError('WORKER_PROTOCOL', 'reviewed effect worker request must be an object.');
 	}
 	return Object.getOwnPropertyDescriptor(value, 'type')?.value;
@@ -116,7 +117,7 @@ export function reviewedEffectResponseTransferables(
 }
 
 function closedRecord(value: unknown, keys: ReadonlySet<string>, name: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw reviewedEffectError('WORKER_PROTOCOL', `${name} must be an object.`);
 	}
 	const prototype = Object.getPrototypeOf(value) as unknown;

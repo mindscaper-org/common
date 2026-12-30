@@ -17,6 +17,7 @@ import {
 	defineMasteringSequenceCommandHandlers,
 	type MasteringSequenceCommandHandlers,
 } from './mastering-sequence.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 /**
  * Applying mastering-sequence commands to a project draft.
@@ -123,7 +124,7 @@ function sequenceArray(project: Record<string, unknown>): readonly MasteringSequ
 }
 
 function dataRecord(value: unknown, name: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
 	return value as Record<string, unknown>;

@@ -5,6 +5,7 @@ import type {
 	ProjectFeatureFallbackKind,
 	ProjectFeatureRequirement,
 } from './project-feature-requirements.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export interface ProjectFallbackSelectorIdentity<Kind extends ProjectFeatureFallbackKind> {
 	readonly requirementId: string;
@@ -46,7 +47,7 @@ export function snapshotProjectFallbackSelector<
 	value: unknown,
 	options: SnapshotProjectFallbackSelectorOptions<Kind, TargetKey>,
 ): Selector {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(options.invalidMessage);
 	}
 	const selector = value as Record<PropertyKey, unknown>;

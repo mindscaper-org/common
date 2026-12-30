@@ -95,6 +95,7 @@ import { UNIFIED_EXACT_RENDER_PLAN_VERSIONS } from './unified-exact-render-plan-
 
 import { normalizeUnifiedExactRenderClipNodeV2, type UnifiedExactRenderClipNodeV2 } from './unified-exact-render-clip-picture-v2.ts';
 import type { UnifiedExactRenderPlanV16 } from './unified-exact-render-plan-v16.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 type AnyNode = UnifiedExactRenderNode | UnifiedExactRenderClipNodeV2;
 type AnyPlan = UnifiedExactRenderPlan | UnifiedExactRenderPlanV16;
 
@@ -134,7 +135,7 @@ function normalizePlanCore(
 	deferTiming = false,
 	resourceV2 = false,
 ): AnyPlan {
-	const candidate = value && typeof value === 'object' && !Array.isArray(value)
+	const candidate = isNonArrayObject(value)
 		? value as Readonly<Record<string, unknown>> : null;
 	const candidateVersion = resourceV2 ? 16 : candidate?.version;
 	const input = readClosedDomainRecord(

@@ -4,6 +4,7 @@ import type {
 	FramescaperCaptureDerivativeRequest,
 } from './internal/framescaper-capture-canonical-publication.ts';
 import type { VideoProxyAttachmentV18 } from '../../video-proxy-attachment-v18.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 export const FRAMESCAPER_CAPTURE_MAXIMUM_FILMSTRIP_THUMBNAILS = 2_000;
 
@@ -422,7 +423,7 @@ function ownedProjectSource(
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-	return typeof value === 'object' && value !== null && !Array.isArray(value);
+	return isNonArrayObject(value);
 }
 
 function isCapturedSource(value: Record<string, unknown>): value is FramescaperCaptureDerivativeSource {

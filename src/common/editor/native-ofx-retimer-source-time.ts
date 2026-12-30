@@ -5,6 +5,7 @@ import {
 	resolveVideoRetimeExactPictureOrdinal,
 	type VideoRetimeExactOrdinalAuthority,
 } from './video-retime-exact-ordinal-authority.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export interface OfxRetimerSourceTimeV1 {
 	readonly parameter: 'SourceTime';
@@ -60,7 +61,7 @@ export function assertAuthenticatedOfxRetimerSourceTimeV1(
 function closedRequest(value: unknown): Readonly<{
 	readonly outputOrdinal: number; readonly clipId: string; readonly sourceId: string;
 }> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('OFX Retimer SourceTime request must be a closed data record.');
 	}
 	const record = value as Record<string, unknown>;

@@ -23,6 +23,7 @@ import {
 	type FramescaperOwnedFinishingCommand,
 } from '../../../framescaper/editor-project-finishing-finishing-command.ts';
 import type { FramescaperFinishingSurface } from './framescaper-finishing-menu.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export interface FramescaperFinishingDialogModel {
 	readonly surface: FramescaperFinishingSurface;
@@ -304,7 +305,7 @@ function positiveInteger(value: unknown, name: string): number {
 }
 
 function record(value: unknown, name: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
 	return value as Record<string, unknown>;

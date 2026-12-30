@@ -2,6 +2,7 @@
 
 import type { MediaAssetWriter, OwnedMediaAssetPublication } from '../storage/media-asset-write-contract.ts';
 import type { AssistanceTranscriptAssetReferenceV1 } from './assistance-asset-reference-v1.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 const BODY_KIND = 'assistance-transcript';
 const BODY_ENCODING = 'canonical-json-v1';
@@ -112,7 +113,7 @@ async function storedBytes(value: unknown): Promise<Uint8Array> {
 
 
 function dataRecord(value: unknown): Readonly<Record<string, unknown>> | null {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) return null;
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) return null;
 	const prototype = Object.getPrototypeOf(value);
 	return prototype === Object.prototype || prototype === null
 		? value as Readonly<Record<string, unknown>> : null;

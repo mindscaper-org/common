@@ -28,6 +28,7 @@ import type {
 	TimelineAnnotationUpdateChanges,
 } from './protocol.ts';
 import { snapshotVideoKeyframesSetCommand } from './video-keyframes.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 type CommandFor<Type extends AudioEditorCommandType> = Extract<AudioEditorCommand, { readonly type: Type }>;
 
@@ -265,7 +266,7 @@ export function createUpdateSequenceTimingCommand(
 export function createAddTimelineAnnotationCommand(
 	annotation: TimelineAnnotationV11,
 ): CommandFor<'timeline-annotation/add'> {
-	if (!annotation || typeof annotation !== 'object' || Array.isArray(annotation)) {
+	if (!isNonArrayObject(annotation)) {
 		throw new TypeError('Timeline annotation must be an object.');
 	}
 	requireCanonicalCommandId(annotation.id, 'timeline annotation');

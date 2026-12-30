@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isAudioWarpProjectSchema } from './project-schema-version.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export type AudioWarpSelectionRecord = Readonly<Record<string, unknown>>;
 
@@ -45,7 +46,7 @@ export function resolveSelectedAudioWarpAuthority(
 }
 
 function dataRecord(value: unknown): AudioWarpSelectionRecord | null {
-	return value !== null && typeof value === 'object' && !Array.isArray(value)
+	return isNonArrayObject(value)
 		? value as AudioWarpSelectionRecord
 		: null;
 }

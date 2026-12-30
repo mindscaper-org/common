@@ -3,6 +3,7 @@
 import type { SavingPreferences } from '../../../saving-preferences.ts';
 import { MissingBrowserProjectSaveTargetError, type ProjectFileReference, type ProjectFileTarget } from '../../../file-save-stream.ts';
 import type { ConfirmProjectFileAssociation } from './project-file-association-save.ts';
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
 type Awaitable<T> = PromiseLike<T> | T;
 export type SaveDecision = 'save' | 'discard' | 'cancel';
@@ -334,7 +335,7 @@ function authoredTiming(project: FileSavingProject): boolean {
 }
 async function fingerprint(project: FileSavingProject): Promise<string> {
 	const content = Object.fromEntries(Object.entries(project).filter(([key]) => !['revision', 'updatedAt', 'createdAt', 'selection', 'playheadFrame'].includes(key)));
-	const bytes = new TextEncoder().encode(JSON.stringify(content, (_key, value: unknown) => value && typeof value === 'object' && !Array.isArray(value)
+	const bytes = new TextEncoder().encode(JSON.stringify(content, (_key, value: unknown) => isNonArrayObject(value)
 		? Object.fromEntries(Object.entries(value).sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0)) : value));
 	const digest = await crypto.subtle.digest('SHA-256', bytes);
 	return [...new Uint8Array(digest)].map(value => value.toString(16).padStart(2, '0')).join('');

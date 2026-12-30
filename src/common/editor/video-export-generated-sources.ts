@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import type { VideoKeyframeOfflineSourceResolver } from './video-keyframe-offline-rgba-source.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 /** Injected product authority; these capabilities never enter persisted project intent. */
 export interface VideoExportGeneratedSources {
@@ -8,7 +9,7 @@ export interface VideoExportGeneratedSources {
 }
 export function snapshotVideoExportGeneratedSources(value: unknown): VideoExportGeneratedSources | undefined {
 	if (value === undefined) return undefined;
-	if (!value || typeof value !== 'object' || Array.isArray(value) || Reflect.ownKeys(value).length !== 2
+	if (!isNonArrayObject(value) || Reflect.ownKeys(value).length !== 2
 		|| !Object.hasOwn(value, 'sourceIds') || !Object.hasOwn(value, 'resolveSource')) throw new TypeError('Generated video sources require a closed capability record.');
 	const ids = data(value, 'sourceIds'); const resolveSource = data(value, 'resolveSource');
 	if (typeof resolveSource !== 'function' || !Array.isArray(ids) || Object.getPrototypeOf(ids) !== Array.prototype

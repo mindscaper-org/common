@@ -24,6 +24,7 @@ import {
 	PLATFORM_TRANSFER_HARD_LIMITS,
 	createBoundedPortMessage,
 } from './platform/bounded-transfer.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const SOUNDSCAPER_DELIVERY_CONTRACT_VERSION = 1 as const;
 export const SOUNDSCAPER_DELIVERY_DESCRIPTION_MESSAGE_TYPE =
@@ -364,7 +365,7 @@ function reportCounts(
 function jsonRecord(value: unknown, label: string): Readonly<Record<string, unknown>> {
 	plainRecord(value, label);
 	const snapshot = frozenCanonicalValue(value, label);
-	if (!snapshot || typeof snapshot !== 'object' || Array.isArray(snapshot)) {
+	if (!isNonArrayObject(snapshot)) {
 		throw violation('malformed', `${label} must be a record.`);
 	}
 	return snapshot as Readonly<Record<string, unknown>>;
@@ -446,7 +447,7 @@ function closedRecord<const Field extends string>(
 }
 
 function plainRecord(value: unknown, label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw violation('malformed', `${label} must be a plain record.`);
 	}

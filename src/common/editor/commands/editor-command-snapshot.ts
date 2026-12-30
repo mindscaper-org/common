@@ -2,6 +2,7 @@
 
 import { AUDIO_EDITOR_PROJECT_VALIDATION_HARD_LIMITS } from '../project-validation-budget.ts';
 import type { AudioEditorCommand } from './protocol.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 type DataRecord = Record<string, unknown>;
 type SnapshotTarget = DataRecord | unknown[] | null;
@@ -255,7 +256,7 @@ function assertCommandTree(value: unknown, name: string): void {
 	const stack: Array<readonly [unknown, string]> = [[value, name]];
 	while (stack.length > 0) {
 		const [candidate, commandName] = stack.pop()!;
-		if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) {
+		if (!isNonArrayObject(candidate)) {
 			throw new TypeError(`${commandName} must be a plain object.`);
 		}
 		if (seen.has(candidate)) continue;

@@ -4,6 +4,7 @@ import { addDeliveryReportItem, createDeliveryReport, sealDeliveryReport, type D
 import { createInterchangeVisibility } from '../../../interchange-track-visibility.ts';
 import { isDefaultVideoClipComposition } from '../../../video-clip-composition.ts';
 import { createInterchangeFinishingOmissions } from './interchange-finishing-omissions.ts';
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 
@@ -69,5 +70,5 @@ function records(value: unknown): readonly DataRecord[] {
 }
 
 function isRecord(value: unknown): value is DataRecord {
-	return value !== null && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }

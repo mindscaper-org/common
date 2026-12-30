@@ -9,6 +9,7 @@ import {
 	type TakeId,
 	type TakeLaneId,
 } from './take-comp-domain.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const TAKE_MEDIA_RECOVERY_MAXIMUM_JOURNALS = 64;
 
@@ -368,7 +369,7 @@ function positiveSafeInteger(value: unknown, name: string): number {
 }
 
 function closedRecord(value: unknown, name: string, requiredKeys: readonly string[]): DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`${name} must be a closed data record.`);
 	}

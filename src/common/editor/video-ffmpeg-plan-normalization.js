@@ -27,9 +27,10 @@ import {
 	positiveFiniteNumber,
 	positiveSafeInteger,
 } from './video-ffmpeg-values.js';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export function normalizeVideoExportPlan(plan) {
-	if (!plan || typeof plan !== 'object' || Array.isArray(plan)) {
+	if (!isNonArrayObject(plan)) {
 		throw new TypeError('Expected a video export plan.');
 	}
 	if (!SUPPORTED_VIDEO_EXPORT_PLAN_VERSIONS.includes(plan.version)) {

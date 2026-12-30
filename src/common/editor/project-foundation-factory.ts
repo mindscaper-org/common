@@ -28,6 +28,7 @@ import {
 } from './timeline-time.ts';
 import { validateTempoMapGeometry } from './timeline-tempo-inverse.ts';
 import { assertHoldTempoMapWireKeys, HOLD_TEMPO_MAXIMUM_BPM, HOLD_TEMPO_MAXIMUM_EVENTS } from './musical-map-contract.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 type DataRecord = Record<string, unknown>;
 
@@ -292,7 +293,7 @@ function normalizeTimecode(value: unknown): DataRecord {
 }
 
 function rational(value: RationalInput | unknown, name: string): Rational {
-	if (typeof value !== 'number' && (!value || typeof value !== 'object' || Array.isArray(value))) {
+	if (typeof value !== 'number' && (!isNonArrayObject(value))) {
 		throw new TypeError(`${name} must be rational.`);
 	}
 	return normalizeRational(value as RationalInput);
@@ -305,7 +306,7 @@ function positiveRational(value: RationalInput | unknown, name: string): Rationa
 }
 
 function coordinateRational(value: RationalInput | unknown, name: string): Rational {
-	if (typeof value !== 'number' && (!value || typeof value !== 'object' || Array.isArray(value))) {
+	if (typeof value !== 'number' && (!isNonArrayObject(value))) {
 		throw new TypeError(`${name} must be rational.`);
 	}
 	return normalizeRational(value as RationalInput, {
@@ -350,7 +351,7 @@ function positiveSafeInteger(value: unknown, name: string): number {
 }
 
 function dataRecord(value: unknown, name: string): DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 	return value as DataRecord;
 }
 

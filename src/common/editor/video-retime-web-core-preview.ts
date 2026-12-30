@@ -14,6 +14,7 @@ import {
 } from './video-source-timing-view.ts';
 import type { VideoTimingAssetReference, VideoTimingIndex } from './video-timing-asset.ts';
 import { videoTimelineDurationFrames } from './video-timeline.js';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export interface VideoRetimeWebCorePreviewRequest {
 	readonly project: Readonly<Record<string, unknown>>;
@@ -135,7 +136,7 @@ function records(value: unknown, name: string): readonly Readonly<Record<string,
 }
 
 function record(value: unknown, name: string): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be a record.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be a record.`);
 	return value as Readonly<Record<string, unknown>>;
 }
 

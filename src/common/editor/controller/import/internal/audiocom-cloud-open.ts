@@ -5,6 +5,7 @@ import { sanitizeSuggestedFileName } from '../../../portable-save-file-name.ts';
 import { AudiocomApiError } from './audiocom-api-client.ts';
 import type { NativeCloudPart } from './audiocom-native-project-download.ts';
 import { createAudiocomProjectArchiveTransport } from './audiocom-project-archive-client.ts';
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
 interface CloudProjectOpenPorts {
 	readonly apiOrigin: string;
@@ -130,7 +131,7 @@ function sameProjectParts(original: CloudProjectPlan, replacement: CloudProjectP
 }
 
 function record(value: unknown): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw invalidPlan();
+	if (!isNonArrayObject(value)) throw invalidPlan();
 	return value as Readonly<Record<string, unknown>>;
 }
 

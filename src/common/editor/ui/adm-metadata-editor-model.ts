@@ -14,6 +14,7 @@ import {
 	type AdmTerminalStripKind,
 	type RoutingProject,
 } from '../adm-project-metadata.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 type UnknownRecord = Readonly<Record<string, unknown>>;
 
@@ -34,7 +35,7 @@ export interface AdmEditorAssignmentChange {
 }
 
 function record(value: unknown): UnknownRecord {
-	return value && typeof value === 'object' && !Array.isArray(value) ? value as UnknownRecord : {};
+	return isNonArrayObject(value) ? value as UnknownRecord : {};
 }
 
 function records(value: unknown): readonly UnknownRecord[] {

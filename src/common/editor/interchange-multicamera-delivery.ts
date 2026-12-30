@@ -3,6 +3,7 @@
 import { addDeliveryReportItem, createDeliveryReport, sealDeliveryReport, type DeliveryReport } from './delivery-report.ts';
 import { createInterchangeVisibility } from './interchange-track-visibility.ts';
 import type { RuntimeClipProject } from './runtime-clip-projection.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 export type InterchangeProductProjection = (project: RuntimeClipProject) => DataRecord;
@@ -49,5 +50,5 @@ export function reportInterchangeMulticameraConversion(report: DeliveryReport, o
 }
 
 function records(value: unknown): readonly DataRecord[] {
-	return Array.isArray(value) ? value.filter((item): item is DataRecord => item !== null && typeof item === 'object' && !Array.isArray(item)) : [];
+	return Array.isArray(value) ? value.filter((item): item is DataRecord => isNonArrayObject(item)) : [];
 }

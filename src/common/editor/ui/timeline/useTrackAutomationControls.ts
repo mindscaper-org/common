@@ -14,6 +14,7 @@ import {
 	toggleTrackAutomationControls,
 } from './track-automation-controls-state.ts';
 import type { TrackAutomationRuntime } from '../../track-automation-runtime.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 type ProjectRecord = Readonly<Record<string, unknown>>;
 
@@ -108,5 +109,5 @@ export function useTrackAutomationControls(
 }
 
 function record(value: unknown): value is Readonly<Record<string, unknown>> {
-	return value !== null && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }

@@ -6,6 +6,7 @@ import type {
 	CaptureSourceRole,
 	CaptureStreamMetrics,
 } from '../../../framescaper-capture-domain.ts';
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
 interface CaptureMetricStreamIdentity {
 	readonly streamId: string;
@@ -188,7 +189,7 @@ function metricSnapshot(stream: MutableCaptureStreamMetrics): Readonly<CaptureSt
 }
 
 function normalizeObservation(value: unknown, name: string): CaptureMetricObservation {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be a data record.`);
 	}
 	const candidate = value as Partial<CaptureMetricObservation>;

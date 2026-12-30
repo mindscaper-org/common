@@ -5,6 +5,7 @@ import {
 	normalizeAdmProjectMetadata,
 	type AdmProjectMetadataInput,
 } from './adm-project-metadata.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 const CANONICAL_7_1_WEIGHTS = Object.freeze([
 	1, 1, 1, 0, Math.SQRT2, Math.SQRT2, 1, 1,
@@ -23,8 +24,7 @@ export function resolveAdmEbuChannelWeights(
 	metadataValue: unknown,
 	channelCount: number,
 ): readonly number[] | null {
-	if (channelCount !== 8 || !metadataValue || typeof metadataValue !== 'object'
-		|| Array.isArray(metadataValue) || !('mode' in metadataValue)
+	if (channelCount !== 8 || !isNonArrayObject(metadataValue) || !('mode' in metadataValue)
 		|| metadataValue.mode !== 'authored') return null;
 	try {
 		const metadata = normalizeAdmProjectMetadata(metadataValue as AdmProjectMetadataInput);

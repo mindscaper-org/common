@@ -5,6 +5,7 @@ import {
 	type BextMetadata,
 	type BextMetadataInput,
 } from './broadcast-wave.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export type ProjectBextMetadata = Omit<BextMetadata, 'version'> & Readonly<{ version: 2 }>;
 export type ProjectBextMetadataInput = Omit<BextMetadataInput, 'version'> & Readonly<{ version?: 2 }>;
@@ -27,7 +28,7 @@ const BEXT_FIELDS = Object.freeze([
 ] as const satisfies readonly (keyof ProjectBextMetadata)[]);
 
 function objectValue(value: unknown, name: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
 	return value as Record<string, unknown>;

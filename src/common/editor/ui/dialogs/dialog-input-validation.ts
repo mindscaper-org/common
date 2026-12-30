@@ -5,6 +5,7 @@ import { FILE_VALIDATION_COPY } from '../../../i18n/editor-file-validation-copy.
 import { VIDEO_RETIME_ADDITIONAL_COPY } from '../../../i18n/editor-video-retime-additional-copy.ts';
 import { fileValidationFailure as failure } from '../../file-validation-failure.ts';
 import { formatFileFailureMessage } from '../../format-file-failure.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 type WarpField = 'marker outer' | 'marker source' | 'groove offset';
 export function parseAudioWarpRational(value: string, name: WarpField): RationalInput {
@@ -42,7 +43,7 @@ export function parseFinishingNoiseProfile(value: string): Readonly<Record<strin
 	try { parsed = JSON.parse(value) as unknown; } catch (cause) {
 		throw failure(new SyntaxError('The noise profile must be valid JSON.', { cause }), 'editor-input', 'noise-profile-json', 'noiseProfileJson');
 	}
-	if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw failure(new TypeError('The noise profile must be a JSON object.'), 'editor-input', 'noise-profile-object', 'noiseProfileInvalid');
+	if (!isNonArrayObject(parsed)) throw failure(new TypeError('The noise profile must be a JSON object.'), 'editor-input', 'noise-profile-object', 'noiseProfileInvalid');
 	return parsed as Readonly<Record<string, unknown>>;
 }
 export function noiseProfileFailure(error: unknown): unknown {

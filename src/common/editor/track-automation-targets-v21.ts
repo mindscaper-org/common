@@ -13,6 +13,7 @@ import {
 } from './parameter-address.ts';
 import { projectStripPanAvailable } from './terminal-channel-widths.ts';
 import { clamp as clampNumber } from '../foundation/number-clamp.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 
@@ -338,7 +339,7 @@ function unit(value: number): number {
 }
 
 function record(value: unknown): DataRecord | null {
-	return value !== null && typeof value === 'object' && !Array.isArray(value)
+	return isNonArrayObject(value)
 		? value as DataRecord
 		: null;
 }

@@ -10,6 +10,7 @@ import {
 	normalizeVideoClipComposition,
 	type VideoClipComposition,
 } from './video-clip-composition.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 /** Positive, integer dimensions after source rotation and pixel-aspect reconciliation. */
 export interface VideoRenderDisplaySize {
@@ -177,7 +178,7 @@ export function resolveVideoRenderDescription(
 }
 
 function requestRecord(value: VideoRenderDescriptionRequest): VideoRenderDescriptionRequest {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('A video render description request must be an object.');
 	}
 	return value;

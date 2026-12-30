@@ -3,6 +3,7 @@
 import { createLocalizedError } from '../../i18n/presentation-message.ts';
 import { activeRackWidthViolations, type RackChannelProject } from '../rack-effect-channel-width.ts';
 import type { AudioEditorCommand } from './protocol.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 /** Check the reconciled transaction, permitting passive legacy state and atomic repairs. */
 export function createRackWidthTopologyAdmission(base: unknown) {
@@ -66,7 +67,7 @@ function changesTopology(command: AudioEditorCommand): boolean {
 }
 
 function record(value: unknown): value is Readonly<Record<string, unknown>> {
-	return value !== null && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }
 function records(value: unknown): boolean {
 	return value === undefined || (Array.isArray(value) && value.every(record));

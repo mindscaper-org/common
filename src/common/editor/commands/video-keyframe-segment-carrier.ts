@@ -5,6 +5,7 @@ import { isRuntimeProjectProjection } from '../runtime-clip-projection.ts';
 import { VIDEO_KEYFRAME_CARRIER_EDITED } from './command-projection-transients.ts';
 import { applyCanonicalVideoTransformPlacement } from './canonical-video-transform-placement.ts';
 import { positiveSafeInteger, safeInteger } from './scalar-guards.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 type DataRecord = Record<string, unknown>;
 
@@ -143,7 +144,7 @@ function normalizeSequenceTrimRange(
 	sequenceFrameCount: number,
 	name: string,
 ): SequenceTrimRange {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} sequence trim range must be an object.`);
 	}
 	const candidate = value as Record<string, unknown>;

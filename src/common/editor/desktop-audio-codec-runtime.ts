@@ -40,6 +40,7 @@ import type { FileSizeWarningOptions } from './controller/shared/file-size-warni
 import type { SndfilePcmImport } from './sndfile-pcm-input.ts';
 import type { StreamedAudioImportSession } from './browser-streamed-audio-import.ts';
 import type { EmbeddedExportChapter } from './export-embedded-chapters.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 export interface DesktopAudioCodecRendererBridge {
 	capabilities(query: DesktopAudioCodecCapabilityQuery): unknown | Promise<unknown>;
 	execute(request: DesktopAudioCodecRequest): unknown | Promise<unknown>;
@@ -446,7 +447,7 @@ function desktopFormat(value: unknown): DesktopAudioCodecFormat {
 
 function settingsRecord(value: unknown, permitted: ReadonlySet<string>, operation: string,
 ): DesktopAudioCodecRuntimeSettings {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError(`Desktop audio ${operation} settings must be a plain record.`);
 	}

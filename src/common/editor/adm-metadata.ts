@@ -33,6 +33,7 @@ import {
 	isAdmBedLayout,
 	type AdmBedSpeaker,
 } from './adm-bed-layout.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export * from './adm-chna.ts';
 export {
@@ -68,7 +69,7 @@ export interface AdmBedMetadata {
 export type AdmBedMetadataInput = Partial<AdmBedMetadata>;
 
 export function normalizeAdmBedMetadata(input: AdmBedMetadataInput = {}): AdmBedMetadata {
-	if (!input || typeof input !== 'object' || Array.isArray(input)) throw new TypeError('ADM bed metadata must be an object.');
+	if (!isNonArrayObject(input)) throw new TypeError('ADM bed metadata must be an object.');
 	const layout = input.layout ?? 'stereo';
 	if (!isAdmBedLayout(layout)) throw new RangeError(`Unsupported ADM bed layout: ${String(layout)}.`);
 	const sharedLanguage = normalizedLanguage(input.language ?? '');

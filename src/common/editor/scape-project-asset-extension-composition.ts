@@ -6,6 +6,7 @@ import {
 	type ScapeProjectAssetExtension,
 	type ScapeProjectAssetExtensionImportRequest,
 } from './scape-project-asset-extension.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 const COMPOSED_VALIDATION = Symbol('composed Scape asset-extension validation');
 
@@ -91,7 +92,7 @@ function indexKinds(
 }
 
 function composedValidation(value: unknown, expectedLength: number): ComposedValidation {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (value as Partial<ComposedValidation>)[COMPOSED_VALIDATION] !== true
 		|| !Array.isArray((value as Partial<ComposedValidation>).values)
 		|| (value as ComposedValidation).values.length !== expectedLength) {

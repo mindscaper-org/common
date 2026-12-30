@@ -13,6 +13,7 @@ import {
 	frameCanonicalTrimParticipant,
 	type FrameCanonicalTrimParticipant,
 } from './frame-canonical-trim-planning.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export interface FrameCanonicalRateStretchTargets {
 	readonly participants: readonly FrameCanonicalTrimParticipant[];
@@ -98,7 +99,7 @@ function assertNeutralAudio(item: FrameCanonicalTrimParticipant): void {
 	if (!Array.isArray(clip.envelope)) throw new TypeError(`Audio clip ${item.clipId}.envelope must be an array.`);
 	let priorFrame = -1;
 	for (const [index, value] of clip.envelope.entries()) {
-		if (!value || typeof value !== 'object' || Array.isArray(value)) {
+		if (!isNonArrayObject(value)) {
 			throw new TypeError(`Audio clip ${item.clipId}.envelope[${index}] must be an object.`);
 		}
 		const point = value as FrameTrimDataRecord;

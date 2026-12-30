@@ -7,6 +7,7 @@ import {
 } from '../timeline-time.ts';
 import { hasSequenceGeometryProjectAuthority } from '../project-schema-version.ts';
 import { nonNegativeSafeInteger, positiveSafeInteger } from './scalar-guards.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 type DataRecord = Record<string, unknown>;
 
@@ -124,7 +125,7 @@ function canonicalStringArray(value: unknown, name: string): string[] {
 }
 
 function dataRecord(value: unknown, name: string): DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
 	return value as DataRecord;

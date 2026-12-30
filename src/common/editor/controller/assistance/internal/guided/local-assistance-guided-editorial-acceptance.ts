@@ -9,6 +9,7 @@ import {
 	validateAssistanceWorkflow,
 	type AssistanceWorkflowOutputClaimV1,
 } from '../../../../assistance/workflow.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 const EDITORIAL_STAGE_ID = 'generate-editorial-text';
 const EDITORIAL_SLOT_ID = 'editorial-proposal';
@@ -134,7 +135,7 @@ function selectedChoices(
 }
 
 function sameClaim(value: unknown, expected: AssistanceWorkflowOutputClaimV1): boolean {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+	if (!isNonArrayObject(value)) return false;
 	const claim = value as Readonly<Record<string, unknown>>;
 	return Reflect.ownKeys(claim).length === 6 && claim.claimVersion === expected.claimVersion
 		&& claim.direction === expected.direction && claim.claimId === expected.claimId
@@ -147,7 +148,7 @@ function exactRecord(
 	fields: readonly string[],
 	label: string,
 ): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError(`The ${label} must be a plain record.`);
 	}

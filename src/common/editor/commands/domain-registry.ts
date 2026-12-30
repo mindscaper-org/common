@@ -4,6 +4,7 @@ import type {
 	AudioEditorCommandType,
 	EditorCommandHandler,
 } from './protocol.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export type DomainCommandHandlerRegistry<
 	Types extends readonly AudioEditorCommandType[],
@@ -19,7 +20,7 @@ export function defineDomainCommandHandlerRegistry<
 	commandTypes: Types,
 	handlers: DomainCommandHandlerRegistry<Types>,
 ): Readonly<DomainCommandHandlerRegistry<Types>> {
-	if (!handlers || typeof handlers !== 'object' || Array.isArray(handlers)) {
+	if (!isNonArrayObject(handlers)) {
 		throw new TypeError(`${domainName} command handlers must be an object.`);
 	}
 	const expected = new Set<string>(commandTypes);

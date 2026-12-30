@@ -29,6 +29,7 @@ import {
 	type VideoSourceV25MasteringDisplay,
 	type VideoSourceV25Rational,
 } from './video-source-professional-characteristics-v25.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export {
 	VideoSourceProfessionalCharacteristicsV25Error as NativeMediaCharacteristicsError,
@@ -67,7 +68,7 @@ export function normalizeNativeMediaProfessionalCharacteristics(
 	value: unknown,
 ): NativeMediaProfessionalCharacteristicsV1 {
 	if (value == null) return createUnreportedVideoSourceCharacteristicsV25();
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		return normalizeVideoSourceCharacteristicsV25(value);
 	}
 	const candidate = value as Record<string, unknown>;

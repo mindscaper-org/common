@@ -8,6 +8,7 @@ import {
 import type { HoldTempoMap, Rational } from './timeline-time.ts';
 import { createMixerSignalTopologyV21 } from './mixer-signal-topology-v21.ts';
 import { isMixerGraphV21Surface } from './mixer-graph-surface-v21.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 type Data = Readonly<Record<string, unknown>>;
 type StripKind = 'track' | 'mixer-node';
@@ -98,7 +99,7 @@ function isRational(value: unknown): value is Rational {
 	return Number.isSafeInteger(rational.num) && Number.isSafeInteger(rational.den) && Number(rational.den) > 0;
 }
 function record(value: unknown): Data {
-	return value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Data : {};
+	return isNonArrayObject(value) ? value as Data : {};
 }
 function records(value: unknown): readonly Data[] {
 	return Array.isArray(value) ? value.map((item: unknown) => record(item)) : [];

@@ -27,6 +27,7 @@ import { AUDACITY_41_SELECT_HANDLER } from '../../../../audacity-41-select-step.
 import { expandAudacityMacroReferences } from './audacity-macro-references.ts';
 import type { MacroValue } from '../../../../macro-script/protocol.ts';
 import { admitMacroAudioInput, macroAudioInputKey, type MacroAudioInput, type MacroAudioInputResolver } from '../../../../macro-audio-input.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 export interface MacroScriptTrack extends Readonly<Record<string, unknown>> {
 	readonly id: string;
@@ -408,7 +409,7 @@ function numericParams(
 }
 
 function optionsOf(value: unknown): Readonly<Record<string, unknown>> {
-	return value && typeof value === 'object' && !Array.isArray(value)
+	return isNonArrayObject(value)
 		? value as Readonly<Record<string, unknown>>
 		: {};
 }

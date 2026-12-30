@@ -7,6 +7,7 @@ import type {
 	NativePluginProjectStateV1,
 } from './soundscaper-native-services-bridge.ts';
 import { isCurrentAssertion, type EditorProjectToken } from '../controller/shared/lifecycle.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 interface NativeProjectController {
 	readonly project?: unknown;
@@ -91,7 +92,7 @@ export function assertRestoredNativePluginIdentity(
 
 function projectIdentity(project: unknown): string | null {
 	if (project === null) return null;
-	if (!project || typeof project !== 'object' || Array.isArray(project)
+	if (!isNonArrayObject(project)
 		|| typeof (project as { readonly id?: unknown }).id !== 'string'
 		|| !(project as { readonly id: string }).id) {
 		throw new TypeError('A native plug-in project operation requires an exact project identity.');

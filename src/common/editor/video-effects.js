@@ -2,6 +2,7 @@ import { CLOSED_VIDEO_EFFECT_DEFINITIONS_V1, isClosedVideoEffectTypeV1, hasClose
 	normalizeClosedVideoEffectParamsV1, normalizeClosedVideoEffectV1, createClosedVideoEffectFamilyV1,
 	serializeClosedVideoEffectV1 } from './video-effect-closed-families-v1.ts';
 import { createStableId } from './stable-id.js';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 function parameter(label, labelKey, defaultValue, minimum, maximum, step, options = {}) {
 	return Object.freeze({
@@ -136,7 +137,7 @@ export function videoEffectDefaults(type) {
  */
 export function validateVideoEffectParams(type, params, name = 'videoEffect.params') {
 	if (isClosedVideoEffectTypeV1(type)) { normalizeClosedVideoEffectParamsV1(type, params); return true; }
-	if (!params || typeof params !== 'object' || Array.isArray(params)) {
+	if (!isNonArrayObject(params)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
 	const definitionValue = videoEffectDefinition(type);
@@ -161,7 +162,7 @@ export function validateVideoEffectParams(type, params, name = 'videoEffect.para
 function normalizeVideoEffectParams(type, params, name) {
 	if (isClosedVideoEffectTypeV1(type)) return normalizeClosedVideoEffectParamsV1(type, params);
 	if (params === undefined) params = {};
-	if (!params || typeof params !== 'object' || Array.isArray(params)) {
+	if (!isNonArrayObject(params)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
 	const definitionValue = videoEffectDefinition(type);
@@ -210,7 +211,7 @@ export function normalizeVideoEffect(effect, name = 'videoEffect', options = {})
 		if (options.allowedTypes && !options.allowedTypes.includes(normalized.type)) throw new RangeError(`${name}.type is not supported by this schema.`);
 		return normalized;
 	}
-	if (!effect || typeof effect !== 'object' || Array.isArray(effect)) {
+	if (!isNonArrayObject(effect)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
 	const allowed = new Set(['id', 'type', 'enabled', 'params']);
@@ -407,7 +408,7 @@ function ffmpegNumber(value, name) {
 }
 
 export function updateVideoEffect(effect, changes = {}) {
-	if (!changes || typeof changes !== 'object' || Array.isArray(changes)) {
+	if (!isNonArrayObject(changes)) {
 		throw new TypeError('Video effect changes must be an object.');
 	}
 	const allowed = new Set(['enabled', 'params']);

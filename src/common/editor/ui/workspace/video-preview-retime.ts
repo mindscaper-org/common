@@ -8,6 +8,7 @@ import {
 	type VideoRetimeWebCorePreviewResolver,
 } from '../../video-retime-web-core-preview.ts';
 import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 export interface VideoPreviewRetimeResolution {
 	readonly resolver: VideoRetimeWebCorePreviewResolver | null;
@@ -67,6 +68,6 @@ export function synchronizeVideoPreviewMedia(
 }
 
 function record(value: unknown): Readonly<Record<string, unknown>> | null {
-	return value && typeof value === 'object' && !Array.isArray(value)
+	return isNonArrayObject(value)
 		? value as Readonly<Record<string, unknown>> : null;
 }

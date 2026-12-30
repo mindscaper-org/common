@@ -3,6 +3,7 @@
 import type { EditorProjectToken } from '../shared/lifecycle.ts';
 
 import { isDeliveryReport, type DeliveryReport } from '../../delivery-report.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 export interface SoundscaperPersistentDeliveryExportRuntime {
 	readonly exportService: Readonly<{
@@ -47,7 +48,7 @@ export function bindSoundscaperPersistentDeliveryRuntime(
 	options: SoundscaperPersistentDeliveryRuntimeOptions | unknown,
 	runtime: PersistentDeliveryRuntimeInput,
 ): void {
-	if (!options || typeof options !== 'object' || Array.isArray(options)) return;
+	if (!isNonArrayObject(options)) return;
 	const descriptor = Object.getOwnPropertyDescriptor(options, 'bindSoundscaperPersistentDeliveryRuntime');
 	if (!descriptor) return;
 	if (!descriptor.enumerable || !Object.hasOwn(descriptor, 'value')

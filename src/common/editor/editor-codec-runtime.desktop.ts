@@ -10,6 +10,7 @@ import type {
 	DesktopVideoCodecRendererBridge,
 } from './desktop-video-codec-runtime.ts';
 import type { FileSizeWarningConfirmation } from './controller/shared/file-size-warning.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export class DesktopCodecRuntimeUnavailableError extends Error {
 	readonly code = 'DESKTOP_CODEC_RUNTIME_UNAVAILABLE';
@@ -76,9 +77,9 @@ function unavailableRuntime() {
 }
 
 function desktopAudioCodecBridge(options: unknown): DesktopAudioCodecRendererBridge | null {
-	if (!options || typeof options !== 'object' || Array.isArray(options)) return null;
+	if (!isNonArrayObject(options)) return null;
 	const fileService = (options as { readonly fileService?: unknown }).fileService;
-	if (!fileService || typeof fileService !== 'object' || Array.isArray(fileService)) return null;
+	if (!isNonArrayObject(fileService)) return null;
 	const execute = callable(fileService, 'runDesktopAudioCodecOperation');
 	const cancel = callable(fileService, 'cancelDesktopAudioCodecOperation');
 	const capabilities = callable(fileService, 'getDesktopAudioCodecCapabilities');
@@ -97,9 +98,9 @@ function desktopAudioCodecBridge(options: unknown): DesktopAudioCodecRendererBri
 }
 
 function desktopVideoCodecBridge(options: unknown): DesktopVideoCodecRendererBridge | null {
-	if (!options || typeof options !== 'object' || Array.isArray(options)) return null;
+	if (!isNonArrayObject(options)) return null;
 	const fileService = (options as { readonly fileService?: unknown }).fileService;
-	if (!fileService || typeof fileService !== 'object' || Array.isArray(fileService)) return null;
+	if (!isNonArrayObject(fileService)) return null;
 	const names = Object.freeze({
 		begin: 'beginDesktopVideoCodecOperation', write: 'writeDesktopVideoCodecInput',
 		close: 'closeDesktopVideoCodecInput', execute: 'executeDesktopVideoCodecOperation',

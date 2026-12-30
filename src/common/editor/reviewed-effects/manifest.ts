@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { reviewedEffectError } from './errors.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export const REVIEWED_EFFECT_MANIFEST_SCHEMA = 'soundscaper-reviewed-effect/v1' as const;
 export const REVIEWED_EFFECT_ABI_SCHEMA = 'soundscaper-planar-f32/v1' as const;
@@ -222,7 +223,7 @@ function normalizeResources(value: unknown, parameterCount: number): ReviewedEff
 }
 
 function closedRecord(value: unknown, keys: ReadonlySet<string>, name: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 	const prototype = Object.getPrototypeOf(value) as unknown;
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${name} must be a plain object.`);
 	const ownKeys = Reflect.ownKeys(value);

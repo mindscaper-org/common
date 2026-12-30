@@ -2,6 +2,7 @@
 import { BINAURAL_RENDERER_ID, BINAURAL_RENDERER_LIMITATIONS } from './binaural-render.ts';
 import type { DeliveryConversion } from './delivery-conversion-inventory.ts';
 import manifest from './ear/source-manifest.json';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export function spatialDeliveryConversions(plan: Readonly<{ binaural?: unknown; ear?: unknown }>): readonly DeliveryConversion[] {
 	const ear = plan.ear;
@@ -45,5 +46,5 @@ function binauralConversions(binaural: unknown): readonly DeliveryConversion[] {
 }
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-	return value !== null && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }

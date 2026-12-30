@@ -2,6 +2,7 @@
 
 import { isActiveAudioEditorProjectSchema } from '../../../../project-schema-version.ts';
 import { selectedLabelsForProject, type SelectedLabelRef, type SelectedLabelState } from '../../../../label-clipboard-selection.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 export interface ProjectSessionSelectionState extends SelectedLabelState {
 	selectedTrackId: string | null;
@@ -90,7 +91,7 @@ export function createProjectSessionSelectionService<
 
 	function firstDurableSelectedClipId(project: Project): string | null {
 		const selection = project.selection;
-		if (selection === null || typeof selection !== 'object' || Array.isArray(selection)) return null;
+		if (!isNonArrayObject(selection)) return null;
 		const clipIds = (selection as Readonly<{ clipIds?: unknown }>).clipIds;
 		if (!Array.isArray(clipIds)) return null;
 		for (const clipId of clipIds) {
@@ -120,7 +121,7 @@ function existingActiveAnnotationId(
 		if (!Array.isArray(annotations)) return null;
 		let found = false;
 		for (const annotation of annotations) {
-			if (annotation === null || typeof annotation !== 'object' || Array.isArray(annotation)) return null;
+			if (!isNonArrayObject(annotation)) return null;
 			const id = Object.getOwnPropertyDescriptor(annotation, 'id');
 			if (!id || !('value' in id) || typeof id.value !== 'string' || !id.value) return null;
 			if (id.value === requestedAnnotationId) found = true;

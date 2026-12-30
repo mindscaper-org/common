@@ -13,6 +13,7 @@ import { createMotionExpressionBudget, evaluateMotionExpression, type MotionExpr
 import { evaluateMotionExpressionLoop } from './motion-expression-loop.ts';
 import { expressionNumber, expressionVector } from './motion-expression-values.ts';
 import { clamp as clampNumber } from '../foundation/number-clamp.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export interface MotionExpressionQueryOptions { readonly expressionBudget?: MotionExpressionBudget; readonly signal?: AbortSignal; readonly preparedAudio?: MotionPreparedExpressionAudio }
 export interface MotionExpressionSession {
@@ -140,7 +141,7 @@ function expressionTime(value: number, span: MotionExpressionSpan): Rational {
 function outputValue(value: MotionExpressionValue, property: MotionProperty, span: MotionExpressionSpan): MotionPropertyValue {
 	if (property.kind === 'scalar') return expressionNumber(value, span);
 	if (property.kind === 'path') {
-		if (!value || typeof value !== 'object' || Array.isArray(value)) throw new MotionExpressionError('type', 'Expression path output requires an authored path.', span);
+		if (!isNonArrayObject(value)) throw new MotionExpressionError('type', 'Expression path output requires an authored path.', span);
 		const path = normalizeMotionPath(value);
 		if (path.closed !== property.value.closed || path.vertices.length !== property.value.vertices.length) throw new MotionExpressionError('type', 'Expression path output must retain the property topology.', span); return path;
 	}

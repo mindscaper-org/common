@@ -5,6 +5,7 @@ import { firstPopulatedEdlPictureTrack } from '../../edl-track-selection.ts';
 import { loadVideoTimingAsset } from '../../video-timing-storage.ts';
 import { acquireVideoTimingIndex, registeredVideoTimingIndex, type VideoTimingIndexLease } from '../../video-source-time.ts';
 import { isVideoTimingIndexVerifiedForReference } from '../../video-timing-asset.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 type Data = Readonly<Record<string, unknown>>;
 
@@ -59,9 +60,9 @@ export async function withInterchangeExportTiming<Result>(
 }
 
 function record(value: unknown): Data {
-	return value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Data : {};
+	return isNonArrayObject(value) ? value as Data : {};
 }
 
 function records(value: unknown): readonly Data[] {
-	return Array.isArray(value) ? value.filter((item): item is Data => item !== null && typeof item === 'object' && !Array.isArray(item)) : [];
+	return Array.isArray(value) ? value.filter((item): item is Data => isNonArrayObject(item)) : [];
 }

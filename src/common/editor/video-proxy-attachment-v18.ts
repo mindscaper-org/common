@@ -4,6 +4,7 @@ import {
 	normalizeVideoTimingAssetReference,
 	type VideoTimingAssetReference,
 } from './video-timing-asset-reference.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const VIDEO_PROXY_MAXIMUM_BODY_BYTES = 512 * 1024 * 1024;
 
@@ -141,7 +142,7 @@ function snapshotClosedRecord(
 	fields: readonly string[],
 	name: string,
 ): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be a plain record.`);
 	}
 	const prototype = Object.getPrototypeOf(value);

@@ -21,6 +21,7 @@ import type {
 	LinkedOriginalBindingPublicationResult,
 	LinkedOriginalTransientBindingReference,
 } from './linked-original-transient-binding-reference.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export {
 	admitLocalStoreClear,
@@ -173,7 +174,7 @@ function genericReferenceFromLegacy(value: unknown): Readonly<{
 	locatorId: string;
 	locatorRevision: string;
 }> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('A linked video original locator reference is required.');
 	}
 	const fields = ['locatorId', 'locatorRevision'];
@@ -227,7 +228,7 @@ function genericVideoReference(value: unknown): Readonly<{
 	locatorId: unknown;
 	locatorRevision: unknown;
 }> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('A linked video original locator reference is required.');
 	}
 	const fields = ['kind', 'locatorId', 'locatorRevision'];

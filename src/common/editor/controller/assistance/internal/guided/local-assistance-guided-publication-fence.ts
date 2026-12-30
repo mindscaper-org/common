@@ -19,6 +19,7 @@ import { prepareLocalAssistanceGuidedTranscriptInput } from
 import {
 	PROJECT_SCHEMA_VERSION, isTimelineProjectSchemaFamily, readProjectSchemaIdentity,
 } from '../../../../project-schema-identity.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 interface SelectedPublicationAuthorityPort {
 	listSelectedMedia(): Promise<unknown>;
@@ -235,12 +236,12 @@ function recordArray(value: unknown): Record<string, unknown>[] {
 }
 
 function recordValue(value: unknown): Record<string, unknown> | null {
-	return value && typeof value === 'object' && !Array.isArray(value) && !ArrayBuffer.isView(value)
+	return isNonArrayObject(value) && !ArrayBuffer.isView(value)
 		? value as Record<string, unknown> : null;
 }
 
 function dataRecord(value: unknown, label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`The ${label} must be one record.`);
 	}
 	return value as Record<string, unknown>;

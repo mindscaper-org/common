@@ -2,6 +2,7 @@
 import { addDeliveryReportItem, createDeliveryReport, sealDeliveryReport, type DeliveryReport } from './delivery-report.ts';
 import { readMidiClip, readMidiTrack } from './midi-model.ts';
 import { createInterchangeVisibility } from './interchange-track-visibility.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 
@@ -36,5 +37,5 @@ export function reportInterchangeMidiConversion(report: DeliveryReport, project:
 }
 
 function records(value: unknown): readonly DataRecord[] {
-	return Array.isArray(value) ? value.filter((item): item is DataRecord => item !== null && typeof item === 'object' && !Array.isArray(item)) : [];
+	return Array.isArray(value) ? value.filter((item): item is DataRecord => isNonArrayObject(item)) : [];
 }

@@ -46,6 +46,7 @@ import {
 	CANONICAL_VIDEO_EXPORT_PLAN_VERSION,
 	VIDEO_KEYFRAME_EXPORT_PLAN_VERSION,
 } from './video-export-plan-version.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export {
 	NativeMediaPlanViolationError,
@@ -251,7 +252,7 @@ export function divergentNativeMediaPlanSummaryFields(
 	left: unknown,
 	right: NativeMediaPlanSummaryV1,
 ): readonly string[] {
-	const candidate = left === null || typeof left !== 'object' || Array.isArray(left)
+	const candidate = !isNonArrayObject(left)
 		? null
 		: left as Readonly<Record<string, unknown>>;
 	if (!candidate) return Object.freeze(['summary']);
@@ -496,7 +497,7 @@ function semanticForm(value: unknown): string | null {
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		nativeMediaPlanViolation('malformed', `A ${label} must be a plain record.`);
 	}
 	return value as Record<string, unknown>;

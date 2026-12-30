@@ -21,6 +21,7 @@ import {
 	type ReviewedEffectManifest,
 } from './manifest.ts';
 import { compileReviewedEffectWasm } from './wasm-abi.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 const WASM_PAGE_BYTES = 65_536;
 const MINIMUM_SAMPLE_RATE = 8_000;
@@ -222,7 +223,7 @@ function normalizeParameterValues(
 	value: Readonly<Record<string, number>> | undefined,
 ): Float32Array {
 	const candidate: unknown = value ?? {};
-	if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) {
+	if (!isNonArrayObject(candidate)) {
 		throw reviewedEffectError('INPUT_LIMIT', 'Reviewed effect parameters must be a plain object.');
 	}
 	const prototype = Object.getPrototypeOf(candidate) as unknown;

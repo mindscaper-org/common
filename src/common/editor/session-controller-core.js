@@ -7,6 +7,7 @@ import { createProjectActivationReservations, projectHistoryChangedError } from 
 import { adoptImmutableHistory, clone, createHistory, nonEmptyString, normalizeProject, positiveInteger, validateProject } from './session-history.js';
 import { deferSessionClipboardSnapshot } from './session-clipboard-codec.ts';
 import { normalizeTab, countsFor, countsObject, releasedBetween } from './session-controller-support.js';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 /**
  * In-memory multi-project session coordinator. Persistence, source deletion,
@@ -242,7 +243,7 @@ export function createAudioEditorSessionControllerCore(options = {}, owner) {
 		activationReservations.assertExclusiveMutable();
 		const tab = requireTab(projectId);
 		const candidate = typeof update === 'function' ? update(clone(tab.metadata)) : update;
-		if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) {
+		if (!isNonArrayObject(candidate)) {
 			throw new TypeError('Project tab metadata must be an object.');
 		}
 		tab.metadata = freezeProjectFeatureReportMetadata(metadataOptions.replace ? clone(candidate) : { ...tab.metadata, ...clone(candidate) });

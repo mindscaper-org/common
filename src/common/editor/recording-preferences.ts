@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { normalizeRecordingSoundActivationPreferences, type SoundActivationPreferences } from './sound-activation-preferences.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export interface RecordingPreferences {
 	readonly retainInputs: boolean;
@@ -9,7 +10,7 @@ export interface RecordingPreferences {
 }
 
 export function validateRecordingPreferences(value: unknown): void {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('preferences.recording must be an object.');
 	}
 	const recording = value as Record<string, unknown>;

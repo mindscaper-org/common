@@ -7,6 +7,7 @@
  */
 
 import { canonicalJsonSha256 } from '../canonical-json-sha256.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const CROSS_PRODUCT_HANDOFF_PROVENANCE_KEY =
 	'org.soundscaper.cross-product-handoff.v1' as const;
@@ -224,7 +225,7 @@ function exactRecord<const Fields extends readonly string[]>(
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`${label} must be a plain record.`);
 	}

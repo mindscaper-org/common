@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { retainedClipEffectRacks } from './retained-clip-effect-racks.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 type Data = Record<string, unknown>;
 export interface RemovedTrackDuckSlot {
@@ -11,7 +12,7 @@ export interface RemovedTrackDuckSlot {
 }
 
 function dataRecord(value: unknown): value is Data {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+	if (!isNonArrayObject(value)) return false;
 	const prototype = Object.getPrototypeOf(value) as object | null;
 	if (prototype !== Object.prototype && prototype !== null) return false;
 	return Reflect.ownKeys(value).every(key => Object.hasOwn(Object.getOwnPropertyDescriptor(value, key)!, 'value'));

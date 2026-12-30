@@ -3,6 +3,7 @@
 import type { NativeAudioSessionOpenRequestV1 } from './soundscaper-native-services-bridge.ts';
 import { isNativeAudioDeviceSelection, nativeAudioDeviceId, type NativeAudioDeviceDefaults, type NativeAudioDeviceReport, type NativeAudioInventoryReport } from '../controller/recording/native-audio-inventory.ts';
 import { AudioHostError } from './audio-host-failure.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export type NativeAudioStreamingUiBackend = Exclude<
 	NativeAudioSessionOpenRequestV1['candidates'][number]['backend'], 'jack'
@@ -15,7 +16,7 @@ export function isNativeAudioStreamingBackend(value: string): value is NativeAud
 /** A pin to input N needs all physical planes through N, independently of its mono/stereo output width. */
 export function nativeAudioInputChannelDemand(preferredWidth: number, deviceId: string, routes: unknown): number {
 	let required = preferredWidth || 1;
-	if (!routes || typeof routes !== 'object' || Array.isArray(routes)) return required;
+	if (!isNonArrayObject(routes)) return required;
 	for (const candidate of Object.values(routes)) {
 		const route: unknown = candidate;
 		if (!route || typeof route !== 'object' || !('kind' in route) || route.kind !== 'device'

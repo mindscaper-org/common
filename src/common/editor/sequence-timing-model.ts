@@ -13,6 +13,7 @@ import {
 	type SequenceRationalRate,
 	type SequenceTimecode,
 } from './sequence-timecode.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 /**
  * Project-facing sequence timing: resolve a document's sequence into the view
@@ -98,7 +99,7 @@ export function sampleAtSequenceTimecodeLabel(
 }
 
 function rationalRate(value: unknown): SequenceRationalRate {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('A sequence rate must be rational.');
+	if (!isNonArrayObject(value)) throw new TypeError('A sequence rate must be rational.');
 	const candidate = value as Record<string, unknown>;
 	return Object.freeze({
 		num: positiveSafeInteger(candidate.num, 'rate.num'),

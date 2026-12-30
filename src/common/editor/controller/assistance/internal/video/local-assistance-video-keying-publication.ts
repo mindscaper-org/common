@@ -18,6 +18,7 @@ import { loadVideoTimingAsset, publishVideoTimingAsset,
 	type VideoTimingMediaStore } from '../../../../video-timing-storage.ts';
 import { normalizeVideoSourceCharacteristicsV25,
 	type VideoSourceCharacteristicsV25 } from '../../../../video-source-professional-characteristics-v25.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 type Data = Readonly<Record<string, unknown>>;
 type Rate = Readonly<{ readonly num: number; readonly den: number }>;
@@ -314,7 +315,7 @@ function validateInspection(value: LocalAssistanceKeyedVideoInspection, run: Loc
 }
 
 function sourceLanded(value: unknown, run: LocalAssistanceVideoKeyingRun, sourceId: string): boolean {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+	if (!isNonArrayObject(value)) return false;
 	const project = value as Data;
 	return project.id === run.projectId && Array.isArray(project.sources) && Array.isArray(project.clips)
 		&& (project.sources as readonly Data[]).some((source) => source.id === sourceId && source.storageKey === sourceId)
@@ -343,7 +344,7 @@ function equalRate(left: Rate, right: Rate): boolean {
 }
 function abs(value: bigint): bigint { return value < 0n ? -value : value; }
 function record(value: unknown, name: string): Data {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} is unavailable.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${name} is unavailable.`);
 	return value as Data;
 }
 function records(value: unknown): readonly Data[] {

@@ -33,6 +33,7 @@ import { videoFrameToSampleFrame } from './timeline-time.ts';
 import { trimMediaMapFrameInRuns, type TrimMediaRetainedRun } from './trim-media-plan.ts';
 import type { TrimMediaSourceResult } from './trim-media-operation.ts';
 import type { AudioEditorCommand } from './commands/protocol.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export interface TrimMediaProjectEditRequest {
 	readonly project: Readonly<Record<string, unknown>>;
@@ -191,7 +192,7 @@ function referenceDuration(clip: Readonly<Record<string, unknown>>, video: boole
 }
 
 function asRecord(value: unknown): Readonly<Record<string, unknown>> | null {
-	return value && typeof value === 'object' && !Array.isArray(value)
+	return isNonArrayObject(value)
 		? value as Readonly<Record<string, unknown>>
 		: null;
 }

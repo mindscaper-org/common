@@ -4,6 +4,7 @@ import {
 	FRAMESCAPER_IMAGE_FRAME_PACK_MAXIMUM_RECEIPT_BYTES,
 	FramescaperImageFramePackV1Error,
 } from './timeline-image-frame-pack-v1-layout.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 const UTF8 = new TextEncoder();
 const UTF8_FATAL = new TextDecoder('utf-8', { fatal: true });
@@ -14,7 +15,7 @@ export type FramescaperImageReceiptJsonV1 = JsonPrimitive
 	| Readonly<{ [key: string]: FramescaperImageReceiptJsonV1 }>;
 
 export function encodeFramescaperImageConversionReceiptV1(value: unknown): Uint8Array {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new FramescaperImageFramePackV1Error('The image conversion receipt must be an object.');
 	}
 	let encoded: Uint8Array;
@@ -37,7 +38,7 @@ export function decodeFramescaperImageConversionReceiptV1(
 	try {
 		text = UTF8_FATAL.decode(bytes);
 		parsed = JSON.parse(text);
-		if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)
+		if (!isNonArrayObject(parsed)
 			|| canonicalJson(parsed, new Set<object>()) !== text) throw new TypeError('noncanonical');
 	} catch (cause) {
 		throw new FramescaperImageFramePackV1Error('The image conversion receipt JSON is invalid or noncanonical.', { cause });

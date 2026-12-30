@@ -2,6 +2,7 @@
 
 import { addAup4CompatibilityItem } from './aup4-profile.js';
 import { isActiveAudioEditorProjectSchema } from './project-schema-version.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 type DataRecord = Record<string, unknown>;
 
@@ -136,5 +137,5 @@ function recordArray<Value extends DataRecord>(value: unknown): readonly Value[]
 }
 
 function recordOrNull(value: unknown): DataRecord | null {
-	return value && typeof value === 'object' && !Array.isArray(value) ? value as DataRecord : null;
+	return isNonArrayObject(value) ? value as DataRecord : null;
 }

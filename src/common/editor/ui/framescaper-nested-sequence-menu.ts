@@ -4,6 +4,7 @@ import { isFramescaperSequenceProjectSchema } from '../project-schema-version.ts
 import { sequenceFrameAtSample } from '../sequence-frame-navigation.ts';
 import type { SequenceRationalRate, SequenceTimecode } from '../sequence-timecode.ts';
 import { formatLocalizedTemplate } from './localization-template.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 
@@ -290,7 +291,7 @@ function safeInteger(value: unknown, minimum: number): number | null {
 }
 
 function record(value: unknown): DataRecord | null {
-	return value !== null && typeof value === 'object' && !Array.isArray(value) ? value as DataRecord : null;
+	return isNonArrayObject(value) ? value as DataRecord : null;
 }
 
 function records(value: unknown): readonly DataRecord[] {

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { iirReleaseBoundFrames, type NormalizedIirCoefficients } from './first-party-effects/standard/filters-coefficients.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 interface NativeFilterEffect {
 	readonly id: string;
@@ -63,6 +64,6 @@ function appendValue(values: number[], value: unknown): void {
 }
 
 function record(value: unknown): Readonly<Record<string, unknown>> | null {
-	return value && typeof value === 'object' && !Array.isArray(value)
+	return isNonArrayObject(value)
 		? value as Readonly<Record<string, unknown>> : null;
 }

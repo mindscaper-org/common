@@ -14,6 +14,7 @@ import AudioEditorTimeCodeInput from '../AudioEditorTimeCodeInput.tsx';
 import EditorHelpTooltip from '../EditorHelpTooltip.tsx';
 import type { MasteringSequenceDialogOperation } from './soundscaper-mastering-sequence-operation.ts';
 import EditorControlLabel from '../EditorControlLabel.tsx';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 /**
  * Authoring the order a delivery realizes.
@@ -298,7 +299,7 @@ function parseMetadata(value: FormDataEntryValue | null): Readonly<Record<string
 	if (text === '') return Object.freeze({});
 	try {
 		const parsed: unknown = JSON.parse(text);
-		if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+		if (!isNonArrayObject(parsed)) return null;
 		const entries = Object.entries(parsed as Record<string, unknown>);
 		if (entries.some(([, entryValue]) => typeof entryValue !== 'string')) return null;
 		return Object.freeze(Object.fromEntries(entries) as Record<string, string>);

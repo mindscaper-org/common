@@ -11,6 +11,7 @@ import {
 	takeCycleStableId as stableId,
 	takeCycleStableName as stableName,
 } from '../../take-cycle-value-validation.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 export interface TakeCycleCapturePassIdentities {
 	readonly laneId: string;
@@ -58,7 +59,7 @@ export function normalizeTakeCycleCaptureSourceBase(
 }
 
 function dataRecord(value: unknown, name: string): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be a data record.`);
 	}
 	return value as Readonly<Record<string, unknown>>;

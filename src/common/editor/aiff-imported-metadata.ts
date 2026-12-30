@@ -2,6 +2,7 @@
 
 import { decodeAiffMetadataText } from './aiff-metadata-text.ts';
 import { readImportedMetadataTags } from './imported-metadata-reader.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 const MAXIMUM_METADATA_ARRAY_LENGTH = 512;
 const MAXIMUM_AIFF_CHUNKS = 4_096;
@@ -196,7 +197,7 @@ function ascii(bytes: Uint8Array, start: number, end: number): string {
 }
 
 function dataRecord(value: unknown): Record<string, unknown> | null {
-	return value && typeof value === 'object' && !Array.isArray(value)
+	return isNonArrayObject(value)
 		? value as Record<string, unknown>
 		: null;
 }

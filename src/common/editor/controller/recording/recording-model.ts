@@ -8,6 +8,7 @@ import { countInSampleFrames, scaleSampleFrame, secondsToSampleFrame } from '../
 import { calculateAudioEditorCountInFrames } from '../transport/transport-model.ts';
 import type { RecordingProject } from './recording-transaction-types.ts';
 import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 const LIVE_RECORDING_WAVEFORM_BUCKET_FRAMES = 64;
 const LIVE_RECORDING_WAVEFORM_MAXIMUM_BUCKETS = 2_048;
@@ -102,7 +103,7 @@ export function scaleRecordingFrames(
 export const AUDIO_DEVICE_PREFERENCES_SETTING_KEY = 'audio-device-preferences-v1';
 
 export function normalizeAudioDevicePreferences(value: unknown): Readonly<AudioDevicePreferences> {
-	const source = value && typeof value === 'object' && !Array.isArray(value)
+	const source = isNonArrayObject(value)
 		? value as Readonly<Record<string, unknown>>
 		: {};
 	return Object.freeze({

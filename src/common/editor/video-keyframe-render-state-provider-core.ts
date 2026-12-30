@@ -19,6 +19,7 @@ import {
 	type VideoRenderDisplaySize,
 } from './video-render-description.ts';
 import { isVideoCanvasFit, type VideoCanvasFit } from './video-canvas-fit.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export interface VideoKeyframeRenderStateRequest {
 	/** One video occurrence from the provider's immutable project snapshot. */
@@ -237,7 +238,7 @@ function exactPosition(value: unknown): Rational {
 }
 
 function clipObject(value: unknown): object {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('A video keyframe render clip must be an object.');
 	}
 	const prototype = Object.getPrototypeOf(value) as unknown;

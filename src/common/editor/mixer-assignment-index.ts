@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { MixerEdgeV21 } from './mixer-graph-v21.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 /** Raw typed graphs can still contain getters; admit only inert assignment fields. */
 export function mixerAssignmentIndex(edges: readonly MixerEdgeV21[]): ReadonlySet<string> | null {
@@ -30,7 +31,7 @@ export function assignmentKey(kind: string, source: string, destination: string)
 }
 
 function inert(value: unknown, fields: readonly string[]): value is Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| ![Object.prototype, null].includes(Object.getPrototypeOf(value) as object | null)) return false;
 	return fields.every(field => {
 		const descriptor = Object.getOwnPropertyDescriptor(value, field);

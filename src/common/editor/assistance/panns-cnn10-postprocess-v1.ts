@@ -11,6 +11,7 @@ import {
 	type AssistanceAudioTagWindowV1,
 	type AssistanceExcitementScoresV1,
 } from './m7-semantic-results.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export const ASSISTANCE_PANNS_CNN10_POSTPROCESS_SCHEMA_VERSION = 1 as const;
 export const ASSISTANCE_PANNS_CNN10_AUDIOSET_CLASS_COUNT = 527 as const;
@@ -244,7 +245,7 @@ function exactRecord<const Field extends string>(
 	fields: readonly Field[],
 	label: string,
 ): Record<Field, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError(`The ${label} must be a plain record.`);
 	}

@@ -4,6 +4,7 @@ import { projectDataPropertyDescriptor } from './published-project-binary.ts';
 
 import type { ScapeProjectBinaryLimits } from './scape-project-document.ts';
 import { SCAPE_BINARY_TAG, encodeScapeLiteralKey } from './scape-literal-json-keys.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const BINARY_TAG = SCAPE_BINARY_TAG;
 export const BINARY_DESCRIPTOR_SCHEMA_VERSION = 1;
@@ -311,7 +312,7 @@ function encodeBase64(bytes: Uint8Array): string {
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+	if (!isNonArrayObject(value)) return false;
 	const prototype = Object.getPrototypeOf(value) as unknown;
 	return prototype === Object.prototype || prototype === null;
 }

@@ -5,6 +5,7 @@ import { clipSourceDisplayRange, clipSourceFrameToDisplay, type ClipSourceTiming
 import { MAX_REX_SLICES } from '../../rex/rex-container.ts';
 import { REX_LOOP_EXTENSION } from '../../rex/rex-loop-metadata.ts';
 import { firstLoopDisplayFrame } from './clip-source-selection.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 interface Guide {
 	readonly sourceFrame: number;
@@ -53,5 +54,5 @@ export function projectRexSliceGuides(project: ClipSourceTimingProject, clip: Cl
 }
 
 function objectRecord(value: unknown): Readonly<Record<string, unknown>> | null {
-	return value && typeof value === 'object' && !Array.isArray(value) ? value as Readonly<Record<string, unknown>> : null;
+	return isNonArrayObject(value) ? value as Readonly<Record<string, unknown>> : null;
 }

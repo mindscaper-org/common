@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isSoundscaperProductionProject } from './project-schema-version.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export interface AdmPassthroughTimelineSource {
 	readonly id: string;
@@ -178,7 +179,7 @@ function sameArray(value: unknown, expected: readonly unknown[]): boolean {
 }
 
 function record(value: unknown): Readonly<Record<string, unknown>> | null {
-	return value && typeof value === 'object' && !Array.isArray(value)
+	return isNonArrayObject(value)
 		? value as Readonly<Record<string, unknown>>
 		: null;
 }

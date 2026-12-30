@@ -3,6 +3,7 @@
 import { clippingReport, spectrumReport } from '../../../specialized-audio-analysis.ts';
 import { createLocalizedError } from '../../../../i18n/presentation-message.ts';
 import type { AnalysisDependencies, AnalysisRange } from '../analysis-service.ts';
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
 export interface SpectrumTrack {
 	readonly id: string;
@@ -57,6 +58,6 @@ function identifySpectrumTrack(report: unknown, track: SpectrumTrack) {
 }
 
 function reportRecord(report: unknown): Record<string, unknown> {
-	if (!report || typeof report !== 'object' || Array.isArray(report)) throw new TypeError('Invalid spectrum report.');
+	if (!isNonArrayObject(report)) throw new TypeError('Invalid spectrum report.');
 	return report as Record<string, unknown>;
 }

@@ -10,6 +10,7 @@ import type { DeferredLocalAssistanceRuntimeDependencies } from '../../deferred-
 import { resolveLocalAssistanceSelectedMediaAuthority } from '../local-assistance-selected-media.ts';
 import { localAssistanceAudioEffectTargets } from './local-assistance-audio-effect-targets.ts';
 import type { LocalAssistanceAudioPublicationStore, LocalAssistanceAudioSourceWriter } from './local-assistance-audio-publication.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 type CommitSelection = Readonly<{ selectClipId: string; selectTrackId: string }>;
@@ -193,6 +194,6 @@ function recordCommands(command: DataRecord): readonly DataRecord[] {
 	return command.commands.map(record);
 }
 function record(value: unknown): DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('Audio effect batching requires records.');
+	if (!isNonArrayObject(value)) throw new TypeError('Audio effect batching requires records.');
 	return value as DataRecord;
 }

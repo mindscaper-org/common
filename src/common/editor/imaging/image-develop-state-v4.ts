@@ -6,6 +6,7 @@ import { normalizeImageDevelopStateV3, type ImageDevelopStateV3 } from './image-
 import { normalizeImageDevelopStateThroughV3, type ImageDevelopStateThroughV3 } from './image-develop-state-through-v3.ts';
 import { normalizeImageDevelopRawDevelopmentV1, type ImageDevelopRawDevelopmentV1 } from './image-develop-raw-development-v1.ts';
 import { field, record } from './image-develop-value.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 /** An explicit source-processing successor; Original identity and the native
  * canonical receipt remain outside this scalar, non-authoritative recipe. */
@@ -34,7 +35,7 @@ export function normalizeImageDevelopStateV4(value: unknown): Readonly<ImageDeve
 /** Explicit additive admission. The central Current alias remains through3
  * until each owning call chain opts into source-processing semantics. */
 export function normalizeImageDevelopStateThroughV4(value: unknown): Readonly<ImageDevelopStateThroughV4> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('Photo develop requires an own process version.');
+	if (!isNonArrayObject(value)) throw new TypeError('Photo develop requires an own process version.');
 	const version = readClosedDomainField(value as ClosedDomainRecord, 'processVersion', 'photo develop version');
 	if (version === 4) return normalizeImageDevelopStateV4(value);
 	if (version === 1 || version === 2 || version === 3) return normalizeImageDevelopStateThroughV3(value);

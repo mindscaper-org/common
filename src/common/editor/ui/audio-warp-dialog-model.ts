@@ -2,6 +2,7 @@
 
 import { selectAudioEditorEditBlock, type AudioEditorEditBlockingSnapshot } from '../edit-blocking.ts';
 import { resolveSelectedAudioWarpAuthority } from '../selected-audio-warp-authority.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 
@@ -70,7 +71,7 @@ function rationalLabel(value: unknown): string {
 }
 
 function dataRecord(value: unknown): DataRecord | null {
-	return value !== null && typeof value === 'object' && !Array.isArray(value) ? value as DataRecord : null;
+	return isNonArrayObject(value) ? value as DataRecord : null;
 }
 
 function dataRecords(value: unknown): readonly DataRecord[] {

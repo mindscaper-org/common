@@ -7,6 +7,7 @@ import {
 	hasMasteringSequenceProjectAuthority,
 	isSoundscaperProductionProject,
 } from '../project-schema-version.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export type SoundscaperFreezeStatus = 'none' | 'fresh' | 'stale' | 'verifying' | 'unknown';
 
@@ -189,7 +190,7 @@ function hasFreezableRealtimeEffects(track: DataRecord | null): boolean {
 }
 
 function dataRecord(value: unknown): DataRecord | null {
-	return value !== null && typeof value === 'object' && !Array.isArray(value)
+	return isNonArrayObject(value)
 		? value as DataRecord
 		: null;
 }

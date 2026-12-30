@@ -2,6 +2,7 @@
 
 import type { SourceProvenanceV1 } from '../../../source-provenance.ts';
 import type { ExternalMediaReference } from '../../../desktop-external-media.ts';
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
 type ImportOptionsRecord = Record<string, unknown>;
 
@@ -163,7 +164,7 @@ function linkedLocatorReferenceFromImportOptions(
 	value: unknown,
 	kind: 'audio' | 'video',
 ): Readonly<LinkedOriginalImportLocatorReference> | null {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+	if (!isNonArrayObject(value)) return null;
 	const prefix = kind === 'audio' ? 'linkedAudio' : 'linkedVideo';
 	const locatorId = Object.getOwnPropertyDescriptor(value, `${prefix}LocatorId`);
 	const locatorRevision = Object.getOwnPropertyDescriptor(value, `${prefix}LocatorRevision`);

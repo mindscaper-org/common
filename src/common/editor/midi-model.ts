@@ -3,6 +3,7 @@
 import type { MidiFileEvent, MidiFileSignature, MidiFileTempo } from './midi-file-types.ts';
 import { normalizeMidiNativeInstrument, type MidiNativeInstrument } from './midi-native-instrument.ts';
 import { MIDI_COMPACT_SCORE_KEY, packMidiScore, unpackMidiScore } from './midi-compact-score.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const MIDI_EXTENSION_KEY = 'soundscaper.midi';
 export const MIDI_INSTRUMENTS = ['sine', 'triangle', 'square', 'sawtooth', 'libadlmidi', 'fluidsynth'] as const;
@@ -276,9 +277,9 @@ function legacyCarrierData(extensions: Carrier | null): unknown {
 }
 
 function carrierExtensions(value: unknown): Carrier | null {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+	if (!isNonArrayObject(value)) return null;
 	const extensions = (value as Carrier).opaqueExtensions;
-	return extensions && typeof extensions === 'object' && !Array.isArray(extensions) ? extensions as Carrier : null;
+	return isNonArrayObject(extensions) ? extensions as Carrier : null;
 }
 
 function withCarrierData<Value extends Carrier>(value: Value, data: MidiTrackData): Value {
@@ -351,7 +352,7 @@ function versionedData(value: unknown, name: string): Carrier {
 }
 
 function record(value: unknown, name: string): Carrier {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Carrier;
 }
 

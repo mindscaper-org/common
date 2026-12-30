@@ -3,6 +3,7 @@
 /** Deterministic execution of the tokenizer shipped with nomic-embed-text-v1.5. */
 
 import type { AssistanceTokenizerV1 } from './transcript-indexing-v1.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export const ASSISTANCE_NOMIC_EMBEDDING_DIMENSIONS = 768 as const;
 
@@ -340,7 +341,7 @@ function jsonObject(value: Uint8Array, maximum: number, label: string): JsonObje
 }
 
 function object(value: unknown, label: string): JsonObject {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`The ${label} fields are invalid.`);
 	}
 	return value as JsonObject;

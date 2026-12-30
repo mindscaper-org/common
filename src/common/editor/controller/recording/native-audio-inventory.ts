@@ -16,6 +16,7 @@
 
 import { PLATFORM_TRANSFER_HARD_LIMITS } from '../../platform/bounded-transfer.ts';
 import type { AudioDeviceKind } from '../../platform/audio-device-port.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 export const NATIVE_AUDIO_DEVICE_ID_PREFIX = 'native';
 export const NATIVE_AUDIO_MAXIMUM_DEVICES = 128;
@@ -86,7 +87,7 @@ export function adaptNativeAudioInventory(value: unknown): NativeAudioInventory 
 	const rejected: NativeAudioRejectedDevice[] = [];
 	const admitted: AdmittedNativeAudioDevice[] = [];
 	for (const candidate of report.devices as readonly unknown[]) {
-		const device = candidate && typeof candidate === 'object' && !Array.isArray(candidate)
+		const device = isNonArrayObject(candidate)
 			? candidate as Readonly<Record<string, unknown>> : null;
 		const labelValue = device?.label;
 		const label = typeof labelValue === 'string'
@@ -175,7 +176,7 @@ export function compareNativeAudioText(first: string, second: string): number {
 }
 
 function plainRecord(value: unknown, label: string): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${label} must be a plain record.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${label} must be a plain record.`);
 	return value as Readonly<Record<string, unknown>>;
 }
 

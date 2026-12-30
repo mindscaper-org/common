@@ -3,6 +3,7 @@ import { fileValidationFailure as failure } from './file-validation-failure.ts';
 import { normalizeVersion, normalizeFixedText, normalizeDate, normalizeTime, validDate, validTime,
 	normalizeTimeReference, normalizeUmid, normalizeLoudness, loudnessMinimum, roundLoudness, normalizeCodingHistory,
 } from './broadcast-wave-normalization.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const BEXT_FIXED_BODY_BYTES = 602;
 export const BEXT_MAX_PAYLOAD_BYTES = 64 * 1024;
@@ -142,7 +143,7 @@ export function normalizeBextMetadata(
 	input: BextMetadataInput = {},
 	options: BextNormalizationOptions = {},
 ): BextMetadata {
-	if (!input || typeof input !== 'object' || Array.isArray(input)) {
+	if (!isNonArrayObject(input)) {
 		throw failure(new TypeError('BEXT metadata must be an object.'), 'bext', 'bextObject', 'bextObject');
 	}
 	const version = normalizeVersion(options.version ?? input.version ?? 2);

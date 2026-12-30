@@ -12,6 +12,7 @@ import {
 	reviewLocalAssistanceSelectedVideoSourceTimeDescriptorV1,
 	type LocalAssistanceSelectedVideoSourceTimeDescriptorV1,
 } from './local-assistance-selected-video-source-time.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 type Proposal = AssistanceOwnedHighlightProposalsV1['proposals'][number];
 
@@ -165,7 +166,7 @@ function seconds(presentationTick: string, timescale: number): number {
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| ArrayBuffer.isView(value) || Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError(`The ${label} must be one plain record.`);
 	}

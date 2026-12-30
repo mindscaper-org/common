@@ -32,6 +32,7 @@ import {
 	type LocalAssistanceSelectedVideoSourceTimeDescriptorV1,
 } from
 	'../../local-assistance-selected-video-source-time.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 const VIDEO_SIGNALS_MEDIA_TYPE =
 	'application/vnd.soundscaper.highlight-video-signals+json';
@@ -343,7 +344,7 @@ function records(value: unknown): Record<string, unknown>[] {
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`The ${label} must be a record.`);
 	}
 	return value as Record<string, unknown>;

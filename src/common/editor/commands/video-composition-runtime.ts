@@ -6,6 +6,7 @@ import {
 } from '../video-clip-composition.ts';
 import type { EditorCommandProject } from './protocol.ts';
 import type { VideoCompositionCommandHandlers } from './video-composition.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 type DataRecord = Record<string, unknown>;
 
@@ -53,7 +54,7 @@ function recordArray(value: unknown, name: string): DataRecord[] {
 }
 
 function dataRecord(value: unknown, name: string): DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
 	return value as DataRecord;

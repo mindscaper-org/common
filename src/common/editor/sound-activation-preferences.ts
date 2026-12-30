@@ -5,6 +5,7 @@ import {
 	SOUND_ACTIVATION_LIMITS,
 	type SoundActivationSettings,
 } from './controller/recording/sound-activated-recording-gate.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export interface SoundActivationPreferences {
 	readonly enabled: boolean;
@@ -111,7 +112,7 @@ export function soundActivationSettingsFromPreferences(
 }
 
 function closedPreferenceRecord(value: unknown): Record<PreferenceKey, unknown> {
-	if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('The sound activation preferences must be a plain data record.');
 	}
 	const prototype = Object.getPrototypeOf(value);

@@ -2,6 +2,7 @@
 import { motionLinkNonce } from '../../../motion-link-wire.ts';
 import { motionLinkOrigin } from '../../../motion-link-connection-urls.ts';
 import { relayMotionLinkBroadcast } from './motion-link-broadcast-relay.ts';
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
 export interface MotionLinkBroadcastConnection { readonly session: string; readonly port: MessagePort; readonly closed: Promise<void>; dispose(): void }
 interface Options { readonly cap: string; readonly peerOrigin: string; readonly session?: string; readonly signal?: AbortSignal; readonly timeoutMs?: number }
@@ -25,7 +26,7 @@ function rendezvous(options: Options, initiate: boolean) {
 	function message(event: MessageEvent<unknown>) {
 		try {
 			const value = event.data;
-			if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Malformed Motion bridge handshake.');
+			if (!isNonArrayObject(value)) throw new Error('Malformed Motion bridge handshake.');
 			if ('kind' in value && value.kind === 'refused') throw new Error('Motion bridge peer refused the connection.');
 			if (Object.keys(value).length !== 4 || !('kind' in value) || value.kind !== (initiate ? 'connected' : 'connect') || !('version' in value) || value.version !== 1 || !('peerOrigin' in value) || value.peerOrigin !== peerOrigin || !('session' in value)) throw new Error('Motion bridge peer origin or handshake changed.');
 			const receivedSession = motionLinkNonce(value.session); if (session && receivedSession !== session) throw new Error('Motion bridge session changed.');

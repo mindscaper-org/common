@@ -6,6 +6,7 @@ import { resolveRuntimeProjectProjection, type RuntimeClipProject, type RuntimeC
 import { evaluateAudioWarpMapAtSource } from './audio-warp-domain.ts';
 import { addRationals, beatToSampleFrame, roundRational, scaleSampleFrame, type RationalInput } from './timeline-time.ts';
 import { readClipLoop } from './audio-clip-loop.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export interface TranscriptEditingBody {
 	readonly assetId: string;
@@ -325,7 +326,7 @@ function indexAudioOccurrences(project: EditingProject, trackIds?: ReadonlySet<u
 }
 
 function record(value: unknown): RecordValue {
-	return value && typeof value === 'object' && !Array.isArray(value) ? value as RecordValue : {};
+	return isNonArrayObject(value) ? value as RecordValue : {};
 }
 
 function records(value: unknown): readonly RecordValue[] {

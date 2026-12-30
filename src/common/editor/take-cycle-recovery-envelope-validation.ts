@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { takeCycleStableId as stableId } from './controller/recording/take-cycle-value-validation.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export { stableId };
 
@@ -13,7 +14,7 @@ export function closedRecord(
 	name: string,
 	requiredKeys: readonly string[],
 ): TakeCycleDataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`${name} must be a closed data record.`);
 	}

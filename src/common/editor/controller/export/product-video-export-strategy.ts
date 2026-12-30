@@ -13,6 +13,7 @@ import type {
 	BoundVideoSourceTimingView,
 	VideoSourceTimingView,
 } from '../../video-source-timing-view.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 export interface ProductVideoExportPlan extends Readonly<Record<string, unknown>> {
 	readonly version: number;
@@ -124,7 +125,7 @@ export interface ProductVideoExportStrategy {
 
 /** Read one product-owned strategy without importing a product from common code. */
 export function resolveProductVideoExportStrategy(options: unknown): ProductVideoExportStrategy | null {
-	if (!options || typeof options !== 'object' || Array.isArray(options)) return null;
+	if (!isNonArrayObject(options)) return null;
 	const descriptor = Object.getOwnPropertyDescriptor(options, 'productVideoExportStrategy');
 	if (!descriptor) return null;
 	if (!descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) {
@@ -226,7 +227,7 @@ export function captureProductVideoExportTimingSourceIds(
 export function captureProductVideoExportActiveSourceIds(
 	plan: ProductVideoExportPlan,
 ): readonly string[] {
-	if (!plan || typeof plan !== 'object' || Array.isArray(plan)) {
+	if (!isNonArrayObject(plan)) {
 		throw new TypeError('Product video export plan must be an object.');
 	}
 	const descriptor = Object.getOwnPropertyDescriptor(plan, 'activeSourceIds');
@@ -293,7 +294,7 @@ function dataMethod(
 	key: 'createExportProject' | 'hasPicture' | 'hasAudio' | 'createPlan' | 'encode' | 'encodeToSink'
 		| 'captureTimingSourceIds' | 'captureGeneratedSources',
 ): (...arguments_: never[]) => unknown {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('Product video export strategy must be an object.');
 	}
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);

@@ -2,6 +2,7 @@
 
 import type { VideoProxyCandidateOriginalIdentity } from './video-proxy-candidate-observation.ts';
 import { validateVideoProxyOriginalMimeType } from './video-proxy-original-mime-type.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 type Awaitable<Value> = PromiseLike<Value> | Value;
 
@@ -111,7 +112,7 @@ function captureIdentity(value: unknown): VideoProxyCandidateOriginalIdentity {
 }
 
 function closedRecord(value: unknown, allowed: readonly string[], name: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be a closed object.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be a closed object.`);
 	const prototype = Object.getPrototypeOf(value);
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${name} must be a closed object.`);
 	const keys = Reflect.ownKeys(value);

@@ -2,6 +2,7 @@
 import type { AudioEditorSessionClipboard } from '../../../../session-clipboard-codec.ts';
 import type { SourcePcmReadSession, SourceReadOptions } from '../../../../storage/source-read-repository.ts';
 import type { AudioSourceWriter } from '../../../../storage/source-write-repository.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 /** Optional only for administration fixtures without a media clipboard. */
 export interface DeletedProjectClipboardStore {
@@ -66,7 +67,7 @@ export async function preserveDeletedProjectClipboardMedia(
 }
 
 function record(value: unknown): Record<string, unknown> | null {
-	return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : null;
+	return isNonArrayObject(value) ? value as Record<string, unknown> : null;
 }
 function positiveInteger(value: unknown): number {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value <= 0) throw new Error('Linked clipboard audio geometry is invalid.');

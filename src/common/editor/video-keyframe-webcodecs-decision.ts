@@ -2,13 +2,14 @@
 
 import { captureVideoWebCodecsRgbaColorSpace } from './video-webcodecs-producer.ts';
 import type { VideoKeyframeWebCodecsEncode } from './video-keyframe-webcodecs-execution.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 const NAME = 'video keyframe WebCodecs decision';
 const FIELDS = new Set(['codec', 'bitrate', 'encoderClass', 'videoFrameClass', 'hardwareAcceleration', 'rgbaColorSpace']);
 
 /** Capture the exact encoder decision before any native or streamed execution. */
 export function validateVideoKeyframeWebCodecsDecision(value: unknown): VideoKeyframeWebCodecsEncode {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${NAME} must be a plain object.`);
 	}
 	const prototype = Object.getPrototypeOf(value) as unknown;

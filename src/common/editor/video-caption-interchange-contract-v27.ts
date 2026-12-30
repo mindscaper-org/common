@@ -2,6 +2,7 @@
 
 import type { VideoCaptionTrackV1 } from './video-caption-track-v27.ts';
 import { hasOnlyUnicodeScalars } from './unicode-scalar-text.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const VIDEO_CAPTION_INTERCHANGE_FORMATS_V1 = Object.freeze([
 	'srt', 'webvtt', 'imsc1.1',
@@ -113,7 +114,7 @@ export function resolveCaptionInterchangeLimits(
 	value: unknown,
 ): Readonly<VideoCaptionInterchangeLimitsV1> {
 	if (value === undefined) return VIDEO_CAPTION_INTERCHANGE_HARD_LIMITS_V1;
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('Caption interchange limits must be an object.');
 	}
 	for (const key of Object.keys(value)) {

@@ -4,6 +4,7 @@
 
 import { requestNativePluginRuntimeControl } from '../../native-plugin-realtime-node.js';
 import { NATIVE_PLUGIN_CONTROL } from '../../native-plugin-realtime-contract.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 export interface NativePluginParameterCapabilities {
 	readonly parameterCount: number;
@@ -133,6 +134,6 @@ function pluginParameterText(value: unknown, allowEmpty: boolean): value is stri
 }
 
 function record(value: unknown): Record<string, unknown> {
-	return value !== null && typeof value === 'object' && !Array.isArray(value)
+	return isNonArrayObject(value)
 		? value as Record<string, unknown> : {};
 }

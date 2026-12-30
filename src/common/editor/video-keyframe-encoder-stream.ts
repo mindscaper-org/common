@@ -22,6 +22,7 @@ import {
 	executeVideoKeyframeWebCodecsEncoder,
 	type VideoKeyframeWebCodecsEncode,
 } from './video-keyframe-webcodecs-execution.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export { VideoKeyframeEncoderExitError } from './video-keyframe-encoder-execution.ts';
 
@@ -433,7 +434,7 @@ function closedRecord(
 	allowed: ReadonlySet<string>,
 	name: string,
 ): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be a plain object.`);
 	}
 	const prototype = Object.getPrototypeOf(value) as unknown;

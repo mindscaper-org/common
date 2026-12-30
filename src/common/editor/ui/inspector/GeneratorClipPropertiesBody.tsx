@@ -5,6 +5,7 @@ import { videoFrameToSampleFrame } from '../../timeline-time.ts';
 import AudioEditorTimeCodeInput, { audioEditorProjectSampleRate } from '../AudioEditorTimeCodeInput.tsx';
 import { feedbackFailure, usePresentationFeedback } from '../presentation-feedback.ts';
 import EditorControlLabel from '../EditorControlLabel.tsx';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 interface Props {
 	readonly controller: object;
@@ -71,7 +72,7 @@ export default function GeneratorClipPropertiesBody({ controller, project, clipI
 }
 
 function record(value: unknown): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('Generator properties require a document record.');
+	if (!isNonArrayObject(value)) throw new TypeError('Generator properties require a document record.');
 	return value as Readonly<Record<string, unknown>>;
 }
 function records(value: unknown): readonly Readonly<Record<string, unknown>>[] {

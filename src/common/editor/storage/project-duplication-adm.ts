@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { ProjectDocument } from './project-document-types.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 /** Carry an ADM eligibility fence into a copy's independent revision history. */
 export function duplicatedAdmRevision(source: ProjectDocument): Readonly<{ revision: number; metadata?: unknown }> {
@@ -23,5 +24,5 @@ export function duplicatedAdmRevision(source: ProjectDocument): Readonly<{ revis
 }
 
 function record(value: unknown): Readonly<Record<string, unknown>> | null {
-	return value && typeof value === 'object' && !Array.isArray(value) ? value as Readonly<Record<string, unknown>> : null;
+	return isNonArrayObject(value) ? value as Readonly<Record<string, unknown>> : null;
 }

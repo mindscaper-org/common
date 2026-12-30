@@ -12,6 +12,7 @@ import {
 	type ProjectSchemaFamily,
 } from './project-schema-identity.ts';
 import { isMaintainedProjectFeatureSchema } from './project-schema-version.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 interface ProjectWithFeatureRequirements {
 	readonly schemaFamily?: unknown;
@@ -43,7 +44,7 @@ export function createProjectFeatureCompatibilityService(
 	return Object.freeze({ evaluate });
 
 	function evaluate(project: unknown): ProjectFeatureRequirementsReport | null {
-		if (!project || typeof project !== 'object' || Array.isArray(project)) return null;
+		if (!isNonArrayObject(project)) return null;
 		const candidate = project as ProjectWithFeatureRequirements;
 		if (currentProjectSchemaFamily === undefined && isMaintainedProjectFeatureSchema(candidate)) {
 			return evaluateMaintainedProject(candidate);

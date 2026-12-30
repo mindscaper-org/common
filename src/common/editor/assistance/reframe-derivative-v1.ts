@@ -26,6 +26,7 @@ import {
 	readProjectSchemaIdentity,
 	type ProjectSchemaFamily,
 } from '../project-schema-identity.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export const ASSISTANCE_ACCEPTED_REFRAME_DERIVATIVE_MEDIA_TYPE =
 	'application/vnd.soundscaper.accepted-reframe-path+json';
@@ -246,7 +247,7 @@ function modelBindings(value: unknown): readonly AssistanceWorkflowModelBindingV
 function exactRecord<const Field extends string>(
 	value: unknown, fields: readonly Field[], label: string,
 ): Record<Field, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError(`The ${label} must be one plain record.`);
 	}

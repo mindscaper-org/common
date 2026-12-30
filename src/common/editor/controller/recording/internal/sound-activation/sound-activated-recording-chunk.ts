@@ -5,6 +5,7 @@ import type {
 	SoundActivationGateState,
 	SoundActivationTransition,
 } from '../../sound-activated-recording-gate.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 export interface SoundActivationRecorderChunk {
 	readonly frameStart: number;
@@ -66,7 +67,7 @@ export function filterSoundActivatedRecordingChunk(
 export function validateSoundActivationRecorderChunk(
 	value: SoundActivationRecorderChunk,
 ): SoundActivationRecorderChunk {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('The sound activation recorder chunk is invalid.');
 	}
 	const prototype = Object.getPrototypeOf(value);

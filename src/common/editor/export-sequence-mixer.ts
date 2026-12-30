@@ -5,6 +5,7 @@ import { isMixerGraphV21Surface } from './mixer-graph-surface-v21.ts';
 import { createMixerRoutingClosureIndex } from './mixer-routing-closure.ts';
 import { mixerEndpointKeyV21, normalizeMixerGraphV21, type MixerEdgeV21 } from './mixer-graph-v21.ts';
 import type { StripRef } from './parameter-address.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 type Data = Readonly<Record<string, unknown>>;
 
@@ -68,5 +69,5 @@ function sequenceMixer(project: Data, trackIds: ReadonlySet<string>, strict: boo
 	}) };
 }
 
-function record(value: unknown): Data { return value && typeof value === 'object' && !Array.isArray(value) ? value as Data : {}; }
+function record(value: unknown): Data { return isNonArrayObject(value) ? value as Data : {}; }
 function records(value: unknown): readonly Data[] { return Array.isArray(value) ? value.map(record) : []; }

@@ -19,6 +19,7 @@ import {
 	VideoKeyframeOfflineSourceCache,
 	type VideoKeyframeOfflineSourceResolver,
 } from '../video-keyframe-offline-rgba-source.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export type {
 	VideoKeyframeOfflineRgbaCompositor,
@@ -359,7 +360,7 @@ function entryCount(layers: readonly Readonly<Record<string, unknown>>[]): numbe
 }
 
 function record(value: unknown, name: string): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be a record.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be a record.`);
 	return value as Readonly<Record<string, unknown>>;
 }
 

@@ -6,6 +6,7 @@ import {
 	type LinkedOriginalBinding,
 	type LinkedOriginalKind,
 } from './linked-original-binding.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export interface ProjectOriginalSource {
 	readonly kind: LinkedOriginalKind;
@@ -165,7 +166,7 @@ function rationalFrameRate(value: unknown): number {
 }
 
 function plainRecord(value: unknown, label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`A linked original ${label} must be an object.`);
 	}
 	const prototype = Object.getPrototypeOf(value) as unknown;

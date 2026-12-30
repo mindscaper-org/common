@@ -12,6 +12,7 @@ import {
 } from
 	'../../local-assistance-selected-video-source-time.ts';
 import { localAssistanceAudioEffectTargets } from '../audio/local-assistance-audio-effect-targets.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 /**
  * What a guided workflow will and will not prepare from.
@@ -131,7 +132,7 @@ export function positiveFrame(value: unknown, minimum: number): number {
 }
 
 export function dataRecord(value: unknown, label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`The ${label} must be a record.`);
 	}
 	return value as Record<string, unknown>;

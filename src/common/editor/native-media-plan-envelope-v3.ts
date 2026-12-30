@@ -25,6 +25,7 @@ import {
 	type UnifiedExactRenderPlanV15,
 	type UnifiedExactRenderTimingSidecars,
 } from './unified-exact-render-plan.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const NATIVE_MEDIA_PLAN_ENVELOPE_V3_VERSION = 3 as const;
 export const NATIVE_MEDIA_PLAN_V3_ACCEPTED_VERSIONS = Object.freeze([13, 14, 15] as const);
@@ -161,7 +162,7 @@ function semantic(value: unknown): string | null {
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		nativeMediaPlanViolation('malformed', `${label} must be an object.`);
 	}
 	return value as Record<string, unknown>;

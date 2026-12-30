@@ -3,6 +3,7 @@ import { createRecoveringOnlineFetch, OnlineMutationOutcomeUnknownError, onlineR
 import type { AudiocomProjectArchive, AudiocomProjectArchiveClient } from '../audiocom-project-archives.ts';
 import { AudiocomApiError } from './audiocom-api-client.ts';
 import { audiocomProvider, selectedAudiocomApiOrigin } from './audiocom-provider.ts';
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
 const PREFIX = '/api/audiocom/';
 const MAXIMUM = 100000000;
@@ -71,7 +72,7 @@ function normalizeProject(value: unknown): AudiocomProjectArchive {
 	return { id: data.id, name: data.name, format: data.format, size: data.size, snapshotId: data.snapshotId };
 }
 function record(value: unknown): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid project archive response.');
+	if (!isNonArrayObject(value)) throw new Error('Invalid project archive response.');
 	return value as Record<string, unknown>;
 }
 async function dataResponse(response: Response): Promise<unknown> {

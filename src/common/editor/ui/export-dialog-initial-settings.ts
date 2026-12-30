@@ -3,6 +3,7 @@
 import { createProjectAdmEditorValue } from './adm-metadata-editor-model.ts';
 import { createBextMetadataEditorValue } from './bext-metadata-editor-model.ts';
 import { projectAudioMetadata } from '../id3-descriptive-fields.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 
@@ -79,7 +80,7 @@ export function createExportDialogInitialSettings(projectValue: unknown, range: 
 }
 
 function dataRecord(value: unknown): DataRecord {
-	return value && typeof value === 'object' && !Array.isArray(value)
+	return isNonArrayObject(value)
 		? value as DataRecord
 		: {};
 }

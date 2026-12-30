@@ -20,6 +20,7 @@ import {
 	VIDEO_PROXY_CLEANUP_TOMBSTONE_KIND,
 	videoProxyCleanupTombstoneKey,
 } from './video-proxy-cleanup-tombstone.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 const CLAIM_LEASE_MS = 24 * 60 * 60 * 1000;
 const MAX_TIMING_BYTES = 16_000_032;
@@ -257,7 +258,7 @@ function safeNow(value: unknown): number {
 }
 
 function dataRecord(value: unknown, label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${label} must be a plain record.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${label} must be a plain record.`);
 	const prototype = Object.getPrototypeOf(value);
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${label} must be a plain record.`);
 	const descriptors = Object.getOwnPropertyDescriptors(value);

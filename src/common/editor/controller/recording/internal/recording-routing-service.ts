@@ -14,6 +14,7 @@ import { preferredRecordingRoutes } from './preferred-recording-routes.ts';
 import { supportsDisplayAudioCapture } from '../../../recording-display-input.ts';
 import type { RecordingInputAccessOptions } from '../../../recording-input-options.ts';
 import { raceAbortableRead } from '../../../../foundation/abort-race.ts';
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
 export type {
 	PersistedRecordingRouting,
@@ -64,7 +65,7 @@ export function createRecordingRoutingService<
 			// Local routing is optional and must never prevent a project from opening.
 		}
 		if (generation !== routingLoadGeneration || getProject()?.id !== currentProject.id) return state.recordingRouting;
-		const storedRouting = saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
+		const storedRouting = isNonArrayObject(saved) ? saved : {};
 		state.recordingRouting = normalizeRecordingRouting(storedRouting, getProject()?.tracks ?? currentProject.tracks);
 		state.recordingRouteHealth = Object.fromEntries(Object.keys(state.recordingRouting.routes)
 			.map((trackId) => [trackId, 'unavailable']));

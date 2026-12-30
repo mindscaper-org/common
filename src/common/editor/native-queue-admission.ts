@@ -16,6 +16,7 @@
  */
 
 import type { NativeQueueRecordV1 } from './native-queue-record.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const NATIVE_QUEUE_MINIMUM_CONCURRENCY = 1;
 export const NATIVE_QUEUE_MAXIMUM_CONCURRENCY = 4;
@@ -77,7 +78,7 @@ const MAXIMUM_BUSY_HARDWARE_BACKENDS = 1_024;
 
 /** Close and freeze one main-owned capacity observation before queue admission. */
 export function nativeQueueCapacitySnapshotV1(value: unknown): NativeQueueCapacityV1 {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new NativeQueueAdmissionError('A native queue capacity snapshot must be a plain record.');
 	}

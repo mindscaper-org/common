@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { ControllerRuntimeHistory, ControllerRuntimeProject } from './project-runtime.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 type AdmittedHistory<Project extends ControllerRuntimeProject> = ControllerRuntimeHistory<Project>
@@ -63,7 +64,7 @@ export function admitControllerSessionHistory<Project extends ControllerRuntimeP
 }
 
 function dataRecord(value: unknown, name: string): DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} is required.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${name} is required.`);
 	const result: Record<string, unknown> = {};
 	for (const [key, descriptor] of Object.entries(Object.getOwnPropertyDescriptors(value))) {
 		if (!('value' in descriptor)) throw new TypeError(`${name} must contain data properties.`);

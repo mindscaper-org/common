@@ -9,6 +9,7 @@ import type {
 	FramescaperCaptureSourceSettings,
 } from '../framescaper-capture-session-types.ts';
 import { clamp as clampNumber } from '../../../../foundation/number-clamp.ts';
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
 const sourceSettingWrites = new WeakMap<object, Promise<void>>();
 
@@ -64,7 +65,7 @@ export function currentCaptureTrackRecord(
 	if (typeof operation !== 'function') return fallback;
 	try {
 		const value = operation.call(track);
-		if (!value || typeof value !== 'object' || Array.isArray(value)) return fallback;
+		if (!isNonArrayObject(value)) return fallback;
 		return Object.freeze({ ...(value as Record<string, unknown>) });
 	} catch {
 		return fallback;
@@ -104,7 +105,7 @@ export async function applyCaptureSourceSettings(
 	track: unknown,
 	value: Readonly<FramescaperCaptureSourceSettings>,
 ): Promise<void> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError('Capture source settings must be a closed data record.');
 	}

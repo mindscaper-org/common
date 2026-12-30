@@ -16,6 +16,7 @@ import type { LocalAssistanceGuidedPrimitiveFence } from
 	'./local-assistance-guided-transcript-context.ts';
 import { readProjectSchemaIdentity } from '../../../../project-schema-identity.ts';
 import { clamp as clampNumber } from '../../../../../foundation/number-clamp.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 const MAXIMUM_INDEX_RECORDS = 64;
 const MAXIMUM_MULTIPLY_ADDS = 10_000_000;
@@ -152,7 +153,7 @@ function quantize(value: number): number {
 }
 
 function dataRecord(value: unknown, label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`The ${label} must be a record.`);
 	}
 	return value as Record<string, unknown>;

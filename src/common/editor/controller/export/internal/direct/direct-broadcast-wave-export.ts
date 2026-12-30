@@ -4,6 +4,7 @@ import {
 	normalizeBextMetadata,
 	type BextMetadata,
 } from '../../../../broadcast-wave.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 const BEXT_FIELDS = Object.freeze([
 	'description',
@@ -23,7 +24,7 @@ const BEXT_FIELDS = Object.freeze([
 ] as const satisfies readonly (keyof BextMetadata)[]);
 
 export function isCanonicalBextV2(value: unknown): value is BextMetadata {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+	if (!isNonArrayObject(value)) return false;
 	const candidate = value as Readonly<Record<string, unknown>>;
 	if (Object.keys(candidate).length !== BEXT_FIELDS.length) return false;
 	let normalized: BextMetadata;

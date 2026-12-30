@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { normalizeMotionLinkPacket, motionLinkPacketTransfers, type MotionLinkPacket } from '../../../motion-link-wire.ts';
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
 /** Heartbeats tolerate throttled background tabs; pagehide/cancel closes immediately.
  * Two bounded RPC directions. BroadcastChannel copies at most one admitted chunk per direction; it never queues a second request before its ACK. */
@@ -26,7 +27,7 @@ export function relayMotionLinkBroadcast(port: MessagePort, channel: BroadcastCh
 	function incoming(event: MessageEvent<unknown>) {
 		try {
 			const value = event.data;
-			if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).length !== 2) throw new Error('Malformed Motion broadcast envelope.');
+			if (!isNonArrayObject(value) || Object.keys(value).length !== 2) throw new Error('Malformed Motion broadcast envelope.');
 			if ('kind' in value && value.kind === 'heartbeat' && 'session' in value && value.session === session) { lastPeer = performance.now(); return; }
 			if (!('kind' in value) || value.kind !== 'packet' || !('packet' in value)) throw new Error('Malformed Motion broadcast packet.');
 			const packet = normalizeMotionLinkPacket(value.packet, session); admit(packet, false); lastPeer = performance.now();

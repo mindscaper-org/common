@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isTrackDisplayMode, type TrackDisplayMode } from '../../../../track-display-mode.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 export interface MacroViewportPosition { readonly scrollX: number; readonly scrollY: number }
 export interface MacroViewportPort {
@@ -148,7 +149,7 @@ function trackUpdates(value: unknown, tracks: readonly ViewTrack[]) {
 }
 
 function object(value: unknown): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('A view needs an options object.');
+	if (!isNonArrayObject(value)) throw new TypeError('A view needs an options object.');
 	return value as Readonly<Record<string, unknown>>;
 }
 

@@ -8,6 +8,7 @@ import type {
 	EditorProjectHistoryRevision,
 	EditorProjectHistoryState,
 } from './project-history-mechanics.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 /**
  * Reading a stored history back, for the mechanics that move its stacks.
@@ -91,7 +92,7 @@ export function readHistory<Command, Options extends EditorHistoryCommandOptions
 			history, `${revision.label} history`, fields,
 		) as unknown as Partial<State<Command>>;
 	}
-	if (!history || typeof history !== 'object' || Array.isArray(history)) {
+	if (!isNonArrayObject(history)) {
 		throw new TypeError(`A ${revision.label} history is required.`);
 	}
 	if (revision.shape === 'exact') assertExactFields(history, fields, `${revision.label} history`);
@@ -144,7 +145,7 @@ function readEntry<Command, Options extends EditorHistoryCommandOptions>(
 	if (revision.shape === 'closed') {
 		return readClosedDomainRecord(value, entryName, entryFields(revision)) as unknown as Entry<Command>;
 	}
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${entryName} is invalid.`);
 	}
 	if (revision.shape === 'exact') assertExactFields(value, entryFields(revision), entryName);

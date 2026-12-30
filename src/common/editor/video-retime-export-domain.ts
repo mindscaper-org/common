@@ -10,6 +10,7 @@ import type {
 	ExactSourcePosition,
 	ExactSourceTime,
 } from './video-source-timing-view.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const VIDEO_RETIME_EXPORT_MAXIMUM_TOPOLOGY_RECORDS = 16_384;
 const MAXIMUM_EXACT_BITS = 4_096;
@@ -247,7 +248,7 @@ function closedRecord(
 	requiredKeys: readonly string[],
 	optionalKeys: readonly string[] = [],
 ): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`${name} must be a closed plain data record.`);
 	}

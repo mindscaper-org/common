@@ -5,6 +5,7 @@ import type {
 	FramescaperCapturePublicationPlanRequest,
 	FramescaperCaptureRecoveryProvenance,
 } from './framescaper-capture-publication-plan.ts';
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
 export interface FramescaperCaptureReconciliationSource {
 	readonly sourceId: string;
@@ -76,5 +77,5 @@ function numberOrNull(value: unknown): value is number | null {
 }
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-	return value !== null && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }

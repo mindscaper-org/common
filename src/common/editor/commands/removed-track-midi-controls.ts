@@ -2,6 +2,7 @@
 
 import { updateEffect } from '../effects.js';
 import { retainedClipEffectRacks } from './retained-clip-effect-racks.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 /** Losing a MIDI guide must not stop the remaining programme or silently select another scale. */
 export function retireRemovedMidiControls(project: unknown, removed: ReadonlySet<string>): void {
@@ -24,6 +25,6 @@ export function retireRemovedMidiControls(project: unknown, removed: ReadonlySet
 }
 
 function record(value: unknown): Readonly<Record<string, unknown>> | null {
-	return value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Readonly<Record<string, unknown>> : null;
+	return isNonArrayObject(value) ? value as Readonly<Record<string, unknown>> : null;
 }
 function array(value: unknown): readonly unknown[] { return Array.isArray(value) ? value : []; }

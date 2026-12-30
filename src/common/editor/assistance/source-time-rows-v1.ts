@@ -3,6 +3,7 @@
 /** Compact exact source/VFR/timeline rows for long bounded assistance selections. */
 
 import { VIDEO_TIMING_ASSET_MAXIMUM_FRAMES } from '../video-timing-asset-reference.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export const ASSISTANCE_SOURCE_TIME_ROWS_CHUNK_VERSION = 1 as const;
 export const ASSISTANCE_SOURCE_TIME_ROWS_PER_CHUNK = 65_536;
@@ -268,7 +269,7 @@ function reviewChunk(value: unknown, index: number): AssistanceSourceTimeRowsChu
 }
 
 function reviewRow(value: unknown, label: string): AssistanceSourceTimeRowV1 {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| ArrayBuffer.isView(value) || Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError(`The ${label} must be one plain record.`);
 	}

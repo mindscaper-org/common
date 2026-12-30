@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { MixerEdgeV21 } from './mixer-graph-v21.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 type RoutingProject = Readonly<Record<string, unknown>>;
 type TrackCopy = Readonly<{ sourceTrackId: string; targetTrackId: string }>;
@@ -94,5 +95,5 @@ function trackRackReader(project: RoutingProject, indexEffects = false) {
 }
 
 function isRecord(value: unknown): value is RoutingProject {
-	return value !== null && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }

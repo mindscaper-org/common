@@ -25,6 +25,7 @@ import {
 	PROJECT_SCHEMA_VERSION,
 	readProjectSchemaIdentity,
 } from '../project-schema-identity.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 const OPAQUE_ID = /^[a-f0-9]{16,64}$/u;
 const JOB_ID = /^[a-f0-9]{40}$/u;
@@ -374,7 +375,7 @@ function jobIdsResult(value: unknown): readonly string[] {
 }
 
 function recordResult(value: unknown): Readonly<Record<string, unknown>> {
-	if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('A Framescaper native lifecycle result must be a record.');
 	}
 	return value as Readonly<Record<string, unknown>>;
@@ -413,7 +414,7 @@ function closedRecord<const Field extends string>(
 	fields: readonly Field[],
 	label: string,
 ): Readonly<Record<Field, unknown>> {
-	if (value === null || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`A Framescaper ${label} must be a plain record.`);
 	}

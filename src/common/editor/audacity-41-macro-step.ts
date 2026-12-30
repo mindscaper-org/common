@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { snapshotInertJsonValue } from './inert-json-snapshot.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const AUDACITY_41_NATIVE_STEP = 'Audacity41Step';
 
@@ -27,6 +28,6 @@ export function audacity41NativeStepName(step: Audacity41NativeStep): string {
 }
 
 function record(value: unknown): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('Audacity macro data must be an object.');
+	if (!isNonArrayObject(value)) throw new TypeError('Audacity macro data must be an object.');
 	return value as Readonly<Record<string, unknown>>;
 }

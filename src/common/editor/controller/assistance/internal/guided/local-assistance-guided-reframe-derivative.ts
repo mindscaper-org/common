@@ -25,6 +25,7 @@ import type { LocalAssistanceGuidedHighlightVideoSignalsV1 } from
 	'./local-assistance-guided-highlight-signals.ts';
 import type { LocalAssistanceGuidedPrimitiveFence } from
 	'./local-assistance-guided-transcript-context.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 const MAXIMUM_REFRAME_RECORDS = 64;
 const MAXIMUM_REFRAME_BYTES = 64 * 1024 * 1024;
@@ -174,7 +175,7 @@ async function assertAcceptedProject(
 }
 
 function dataRecord(value: unknown, label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`The ${label} must be one record.`);
 	}
 	return value as Record<string, unknown>;

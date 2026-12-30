@@ -2,6 +2,7 @@
 
 import { isFramescaperVideoKeyframeProjectSchema } from '../project-schema-version.ts';
 import { resolveSelectedTimelineVideoAuthority } from '../selected-timeline-video-authority.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export interface VideoKeyframeApplicationMenuInput {
 	readonly productId: string;
@@ -100,7 +101,7 @@ function stringList(value: unknown, budget: MenuBudget): readonly string[] | nul
 }
 
 function dataRecord(value: unknown): Readonly<Record<string, unknown>> | null {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+	if (!isNonArrayObject(value)) return null;
 	const prototype = Object.getPrototypeOf(value);
 	return prototype === Object.prototype || prototype === null
 		? value as Readonly<Record<string, unknown>> : null;

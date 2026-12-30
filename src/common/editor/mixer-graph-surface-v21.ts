@@ -12,6 +12,7 @@ import {
 	type MixerNodeKindV21,
 	type MixerStripV21,
 } from './mixer-graph-v21.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export interface MixerTrackSurfaceRouteV21 {
 	readonly groupId: string | null;
@@ -456,7 +457,7 @@ function stableId(value: unknown, name: string): string {
 }
 
 function dataRecord(value: unknown, name: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Record<string, unknown>;
 }
 

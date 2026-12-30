@@ -2,6 +2,7 @@
 
 import { MUSESCORE_ICON_CODES } from './audacity-iconcodes.js';
 import { isCustomToolbarButtonImage } from './custom-toolbar-button-image.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export interface CustomToolbarButton {
 	readonly id: string;
@@ -16,7 +17,7 @@ export function normalizeCustomToolbarButtons(value: unknown = []): CustomToolba
 	if (!Array.isArray(value)) throw new TypeError('workspace.customButtons must be an array.');
 	const buttons = (value as unknown[]).map((button, index) => {
 		const path = `workspace.customButtons[${index}]`;
-		if (!button || typeof button !== 'object' || Array.isArray(button)) {
+		if (!isNonArrayObject(button)) {
 			throw new TypeError(`${path} must be a plain data object.`);
 		}
 		const prototype = Object.getPrototypeOf(button) as unknown;

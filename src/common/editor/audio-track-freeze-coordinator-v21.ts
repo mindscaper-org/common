@@ -13,6 +13,7 @@ import {
 	type AudioTrackFreezeV1,
 } from './audio-track-freeze-v21.ts';
 import type { AudioProductionCommandPayloads } from './commands/audio-production.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 type Awaitable<Value> = Value | Promise<Value>;
@@ -401,7 +402,7 @@ async function rollbackOrAggregate<Project, Ticket, Body, Stage extends object>(
 function assertPorts<Project, Ticket, Body, Stage extends object>(
 	value: AudioTrackFreezeCoordinatorPortsV21<Project, Ticket, Body, Stage>,
 ): AudioTrackFreezeCoordinatorPortsV21<Project, Ticket, Body, Stage> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('Audio freeze coordinator ports must be an object.');
 	}
 	const functions = [
@@ -477,7 +478,7 @@ function stringArray(value: unknown, name: string, minimum: number): readonly st
 }
 
 function dataRecord(value: unknown, name: string): DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
 	return value as DataRecord;

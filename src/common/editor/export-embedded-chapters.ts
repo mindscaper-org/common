@@ -3,6 +3,7 @@
 import { exportChapterLabelTracks, type EmbeddedChapterTrack } from './export-chapter-track.ts';
 import { isTimelineAnnotationProjectSchema } from './project-schema-version.ts';
 import { resolveRuntimeTimelineAnnotationsProjection } from './runtime-timeline-annotation-projection.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 
@@ -198,7 +199,7 @@ function nonNegativeFrame(value: unknown, name: string): number {
 }
 
 function plainRecord(value: unknown): DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new RangeError('Each embedded chapter must be a plain object.');
 	}
 	const prototype: unknown = Object.getPrototypeOf(value);
@@ -217,7 +218,7 @@ function ownValue(record: object, key: string): unknown {
 }
 
 function dataRecord(value: unknown): DataRecord {
-	return value && typeof value === 'object' && !Array.isArray(value)
+	return isNonArrayObject(value)
 		? value as DataRecord
 		: {};
 }

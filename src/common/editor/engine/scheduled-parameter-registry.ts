@@ -8,6 +8,7 @@ import {
 } from '../parameter-address.ts';
 import { roundScheduledParameterContextFrameOffset } from './scheduled-parameter-frame-projector.ts';
 import { writeScheduledAudioParamEvents } from './scheduled-parameter-audio-param-writer.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 export { roundScheduledParameterContextFrameOffset } from './scheduled-parameter-frame-projector.ts';
 
 export const STALE_SCHEDULED_PARAMETER_TARGET_CODE = 'STALE_SCHEDULED_PARAMETER_TARGET' as const;
@@ -481,7 +482,7 @@ function boundedString(value: unknown, name: string): string {
 }
 
 function ownDataRecord(value: unknown, name: string): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
 	const prototype = Object.getPrototypeOf(value);

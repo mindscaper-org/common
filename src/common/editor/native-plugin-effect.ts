@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { createStableId } from './stable-id.js'
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export interface NativePluginRackEffect {
 	readonly id: string
@@ -64,7 +65,7 @@ export function updateNativePluginEffect(
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${label} must be a record.`)
+	if (!isNonArrayObject(value)) throw new TypeError(`${label} must be a record.`)
 	return value as Record<string, unknown>
 }
 function recordOrEmpty(value: unknown): Record<string, unknown> { return value === undefined ? {} : record(value, 'native plug-in metadata') }

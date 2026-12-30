@@ -8,6 +8,7 @@ import { interchangeAnnotationOmission, interchangeCaptionTrackOmission, interch
 import { resolveSequenceTimingView } from './sequence-timing-model.ts';
 import { portableFileStem } from './portable-file-stem.ts';
 import { readMidiClip, readMidiTrack } from './midi-model.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 type Data = Readonly<Record<string, unknown>>;
 export interface AdlExportMedia {
@@ -114,11 +115,11 @@ export function createAdlExport(request: Readonly<{ project: Data; sequenceId?: 
 }
 
 function records(value: unknown): readonly Data[] {
-	return Array.isArray(value) ? value.filter((entry): entry is Data => entry !== null && typeof entry === 'object' && !Array.isArray(entry)) : [];
+	return Array.isArray(value) ? value.filter((entry): entry is Data => isNonArrayObject(entry)) : [];
 }
 
 function hasMixProcessing(project: Data): boolean {
-	const record = (value: unknown): Data => value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Data : {};
+	const record = (value: unknown): Data => isNonArrayObject(value) ? value as Data : {};
 	const master = record(project.master), mixer = record(project.mixer);
 	if (master.gain !== undefined && master.gain !== 1 || master.pan || master.mute || master.solo
 		|| records(master.envelope).length || master.effectsActive !== false && records(master.effects).some(effect => effect.enabled !== false)) return true;

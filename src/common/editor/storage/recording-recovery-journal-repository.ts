@@ -5,6 +5,7 @@ import type { TakeCycleRecoveryEnvelopeKeyValuePort } from './take-cycle-recover
 import { normalizePlayAtSpeedRate } from '../engine/buffer-math.ts';
 import { cloneStorageValue } from './storage-clone.ts';
 import { encodeProjectIdKey, projectString } from '../project-validation-primitives.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 export const RECORDING_RECOVERY_KEY_PREFIX = 'recording-recovery-v1:';
 export interface RecordingRecoveryDestination {
 	readonly trackId: string;
@@ -129,7 +130,7 @@ function integer(value: unknown, label: string, minimum = 0): number {
 	return Number(value);
 }
 function record(value: unknown, label: string): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`Recording recovery ${label} is invalid.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`Recording recovery ${label} is invalid.`);
 	return value as Readonly<Record<string, unknown>>;
 }
 function project(value: unknown, projectId: string): ProjectDocument {

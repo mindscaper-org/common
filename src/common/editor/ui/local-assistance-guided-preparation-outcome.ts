@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { validateAssistanceWorkflowReviewAuthorityV1, type AssistanceWorkflowReviewAuthorityV1 } from '../assistance/workflow-review-authority-v1.ts';
 import { LOCAL_ASSISTANCE_GUIDED_PREPARATION_UNAVAILABLE_REASONS, type LocalAssistanceGuidedPreparationUnavailableReason } from '../assistance/local-assistance-preparation.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 /** Admit only the exact preparation result before the session retains custody. */
 export function normalizePreparationOutcome(value: unknown): Readonly<{
@@ -8,7 +9,7 @@ export function normalizePreparationOutcome(value: unknown): Readonly<{
 }> | Readonly<{
 	outcome: 'unavailable'; reason: LocalAssistanceGuidedPreparationUnavailableReason;
 }> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError('Guided preparation returned an invalid outcome.');
 	}
 	const row = value as Record<string, unknown>;

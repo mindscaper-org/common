@@ -20,6 +20,7 @@
 import {
 	VIDEO_KEYFRAME_ENCODER_MAXIMUM_FRAME_COUNT,
 } from './video-keyframe-encoder-admission.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const NATIVE_MEDIA_IMAGE_SEQUENCE_EXTENSIONS: readonly string[] = Object.freeze([
 	'png', 'tif', 'tiff', 'exr',
@@ -262,7 +263,7 @@ function resolveFrameNumberWidth(parsed: readonly ParsedName[]): number {
 }
 
 function exactFrameRate(value: unknown): NativeMediaImageSequenceRateV1 {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new NativeMediaImageSequenceError(
 			'frame-rate-not-exact',
 			'An image sequence requires the user-selected exact rational frame rate.',

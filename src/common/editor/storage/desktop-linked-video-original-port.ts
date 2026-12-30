@@ -15,6 +15,7 @@ import {
 import { readDesktopLinkedVideoRange } from './desktop-linked-video-range-reader.ts';
 import { readSourceWithRecovery } from './source-read-recovery.ts';
 import { readLinkedOriginalBridgeResult } from './linked-original-registry-unavailable.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 const throwIfAborted = createAbortGuard('Linked-video access was cancelled.');
 
@@ -324,12 +325,12 @@ async function cleanupPlaybackAdmission(
 }
 
 function possibleReadId(value: unknown): string | null {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+	if (!isNonArrayObject(value)) return null;
 	const response = value as Readonly<Record<string, unknown>>;
 	const descriptorProperty = Object.getOwnPropertyDescriptor(response, 'descriptor');
 	const descriptor = descriptorProperty?.value;
 	if (!descriptorProperty?.enumerable || !Object.hasOwn(descriptorProperty, 'value')
-		|| !descriptor || typeof descriptor !== 'object' || Array.isArray(descriptor)) return null;
+		|| !isNonArrayObject(descriptor)) return null;
 	const idProperty = Object.getOwnPropertyDescriptor(descriptor, 'id');
 	return idProperty?.enumerable && Object.hasOwn(idProperty, 'value')
 		&& typeof idProperty.value === 'string' && /^[a-f0-9]{64}$/u.test(idProperty.value)
@@ -368,7 +369,7 @@ function linkedPlaybackUrl(value: unknown, descriptor: Readonly<{ id: string; na
 }
 
 function possibleLocatorReference(value: unknown): LinkedVideoOriginalLocatorReference | null {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+	if (!isNonArrayObject(value)) return null;
 	const output: Record<string, string> = Object.create(null) as Record<string, string>;
 	for (const field of ['locatorId', 'locatorRevision']) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, field);
@@ -416,7 +417,7 @@ function closedRecord(
 	fields: readonly string[],
 	label: string,
 ): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${label} must be an object.`);
 	}
 	const keys = Reflect.ownKeys(value);

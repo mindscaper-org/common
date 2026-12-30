@@ -2,6 +2,7 @@
 
 import type { RawPcmSpoolRecord } from './raw-pcm-spool-repository.ts';
 import type { SourceChunkRecord } from './source-record-repository.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export const FRAMESCAPER_CAPTURE_PCM_MAXIMUM_GAP_FRAMES = 1_048_576;
 
@@ -22,7 +23,7 @@ export function normalizeRawPcmSpoolChunkTiming(
 	value: unknown,
 ): Readonly<RawPcmSpoolChunkTiming> | null {
 	if (value === undefined || value === null) return null;
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('Raw PCM spool chunk timing must be a data record.');
 	}
 	const timing = value as Readonly<Record<string, unknown>>;

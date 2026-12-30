@@ -3,6 +3,7 @@
 import { useState } from 'react';
 
 import { useOwnedDialogOperation } from './useOwnedDialogOperation.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export interface ProjectOwnedDialogOperationState<Operation> {
 	readonly disabled: boolean;
@@ -76,7 +77,7 @@ export function useProjectOwnedDialogOperation<Operation>(options: Readonly<{
 }
 
 function projectIdentityOf(project: unknown): unknown {
-	if (project === null || typeof project !== 'object' || Array.isArray(project)) return null;
+	if (!isNonArrayObject(project)) return null;
 	const id = (project as Readonly<Record<string, unknown>>).id;
 	return typeof id === 'string' ? id : project;
 }

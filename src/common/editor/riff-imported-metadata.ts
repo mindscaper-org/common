@@ -7,6 +7,7 @@ import { ascii, dataView, readBlobBytes } from './wav-import-io.ts';
 import { consumeDs64TableSize, readDs64Directory } from './wav-ds64.js';
 import { createRiffStreamingSizeResolver } from './riff-streaming-size.ts';
 import { riffMetadataReadView } from './riff-metadata-read-view.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 const MAXIMUM_CHUNKS = 4096;
 const MAXIMUM_INFO_BYTES = 4 * 1024 * 1024;
@@ -103,7 +104,7 @@ async function readRiffInfoFields(file: Blob, signal?: AbortSignal,
 }
 
 function record(value: unknown): value is MetadataRecord {
-	return value !== null && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }
 
 interface Ds64Directory {

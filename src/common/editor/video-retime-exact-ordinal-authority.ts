@@ -7,6 +7,7 @@ import {
 	type VideoRetimeExactPictureOrdinal,
 } from './video-retime-exact-ordinal-oracle.ts';
 import type { BoundVideoSourceTimingView } from './video-source-timing-view.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 /** Opaque capability shared by every candidate preview, export, and Retimer consumer. */
 export interface VideoRetimeExactOrdinalAuthority {
@@ -79,7 +80,7 @@ function authorityState(value: unknown): AuthorityState {
 }
 
 function pictureRequest(value: unknown): VideoRetimeExactPictureRequest {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError('An exact picture request must be a closed plain-data record.');
 	}

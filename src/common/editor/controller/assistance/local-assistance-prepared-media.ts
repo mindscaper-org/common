@@ -31,6 +31,7 @@ import type {
 	LocalAssistancePreparedMedia,
 	LocalAssistancePreparedOutput,
 } from '../../assistance/local-assistance-preparation.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 const SOURCE_ID = /^[A-Za-z\d][A-Za-z\d._:-]{0,255}$/u;
 const MEDIA_TYPE = /^[a-z\d][a-z\d!#$&^_.+-]{0,126}\/[a-z\d][a-z\d!#$&^_.+-]{0,126}$/u;
@@ -155,7 +156,7 @@ function admittedMediaType<Role extends string>(
 }
 
 export function exactRecord(value: unknown, fields: readonly string[], label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`The ${label} must be a record.`);
 	}
 	const record = value as Record<string, unknown>;

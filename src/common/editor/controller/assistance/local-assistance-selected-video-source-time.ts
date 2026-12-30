@@ -20,6 +20,7 @@ import {
 	PROJECT_SCHEMA_VERSION,
 	readProjectSchemaIdentity,
 } from '../../project-schema-identity.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 export type LocalAssistanceSelectedVideoSourceTimeFrameV1 = AssistanceSourceTimeRowV1;
 
 export interface LocalAssistanceSelectedVideoSourceTimeDescriptorV1 {
@@ -68,7 +69,7 @@ export function matchesLocalAssistanceSelectedVideoSourceTimeFenceV1(
 	descriptor: unknown,
 	fence: LocalAssistanceSelectedVideoSourceTimeFenceV1,
 ): boolean {
-	if (!descriptor || typeof descriptor !== 'object' || Array.isArray(descriptor)
+	if (!isNonArrayObject(descriptor)
 		|| ArrayBuffer.isView(descriptor)) return false;
 	const row = descriptor as Readonly<Record<string, unknown>>;
 	return row.descriptorVersion === 1
@@ -188,7 +189,7 @@ export function reviewLocalAssistanceSelectedVideoSourceTimeDescriptorV1(
 	if (value !== null && typeof value === 'object' && REVIEWED_ROWS.has(value)) {
 		return value as LocalAssistanceSelectedVideoSourceTimeDescriptorV1;
 	}
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| ArrayBuffer.isView(value) || Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError('The selected-video source-time descriptor must be one plain record.');
 	}
@@ -307,7 +308,7 @@ function sourceTimescale(
 }
 
 function rational(value: unknown, label: string): Readonly<{ num: number; den: number }> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`The selected-video ${label} is invalid.`);
 	}
 	const row = value as Readonly<Record<string, unknown>>;

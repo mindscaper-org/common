@@ -38,6 +38,7 @@ import {
 	PROJECT_SCHEMA_VERSION, isTimelineProjectSchemaFamily, readProjectSchemaIdentity,
 } from '../../../project-schema-identity.ts';
 import { createLocalAssistancePreparedAudioScope } from './audio/local-assistance-prepared-audio-scope.ts';
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
 export interface LocalAssistanceAdvancedWorkflowPreparationRequest {
 	readonly jobId: string;
@@ -219,7 +220,7 @@ function safeSum(total: number, value: number): number {
 }
 
 function dataRecord(value: unknown, label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`${label} must be a record.`);
 	}
 	return value as Record<string, unknown>;

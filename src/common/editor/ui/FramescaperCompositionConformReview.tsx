@@ -4,8 +4,9 @@ import type { FramescaperCompositionConformPlan } from '../../../framescaper/edi
 import type { FramescaperCompositionConformWindow } from '../../../framescaper/editor-composition-link-conform-core.ts';
 import type { framescaperSuccessorCopy } from '../../i18n/framescaper-successor-copy.ts';
 import type { FramescaperSuccessorProject } from '../../../framescaper/editor-project-successor.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 type Copy = ReturnType<typeof framescaperSuccessorCopy>;
-function record(value: unknown): Readonly<Record<string, unknown>> { return value && typeof value === 'object' && !Array.isArray(value) ? value as Readonly<Record<string, unknown>> : {}; }
+function record(value: unknown): Readonly<Record<string, unknown>> { return isNonArrayObject(value) ? value as Readonly<Record<string, unknown>> : {}; }
 function names(value: unknown, key: 'title' | 'name'): ReadonlyMap<string, string> {
 	const result = new Map<string, string>();
 	if (Array.isArray(value)) for (const entry of value as readonly unknown[]) { const item = record(entry), label = item[key]; if (typeof item.id === 'string' && typeof label === 'string' && label) result.set(item.id, label); }

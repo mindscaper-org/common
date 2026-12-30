@@ -4,6 +4,7 @@ import { normalizeEffect } from './effects.js';
 import { isClipFadeShape } from './clip-fade-shape.ts';
 import { createStableId } from './stable-id.js';
 import { AUDIO_EDITOR_TRACK_DISPLAY_MODES } from './track-display-mode.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const AUDIO_EDITOR_PROJECT_DEFAULT_SAMPLE_RATE = 48_000;
 export const AUDIO_EDITOR_PROJECT_DEFAULT_MASTER_CHANNELS = 2;
@@ -151,7 +152,7 @@ export function createAudioMaster(value = {}) {
 }
 
 export function normalizeAudioMixer(value = {}) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('project.mixer must be an object.');
 	}
 	const groups = (value.groups || []).map((bus, index) => createAudioMixerBus(bus, 'group', index));
@@ -164,7 +165,7 @@ export function normalizeAudioMixer(value = {}) {
 		if (value.routes != null) throw new TypeError('project.mixer.routes must be an object.');
 	} else for (const [trackId, route] of Object.entries(value.routes)) {
 		nonEmptyString(trackId, 'mixer route track ID');
-		if (!route || typeof route !== 'object' || Array.isArray(route)) {
+		if (!isNonArrayObject(route)) {
 			throw new TypeError(`mixer.routes.${trackId} must be an object.`);
 		}
 		const groupId = route.groupId == null

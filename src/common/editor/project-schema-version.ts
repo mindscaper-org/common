@@ -5,6 +5,7 @@ import {
 	SOUNDSCAPER_PROJECT_SCHEMA_FAMILY,
 	isCurrentProjectSchemaIdentity,
 } from './project-schema-identity.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export { PROJECT_SCHEMA_VERSION } from './project-schema-identity.ts';
 
@@ -200,7 +201,7 @@ function isInternalFoundationProject(value: unknown): boolean {
 }
 
 function isRecord(value: unknown): value is Record<PropertyKey, unknown> {
-	return value !== null && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }
 
 function dataValue(value: Record<PropertyKey, unknown>, key: PropertyKey): unknown {

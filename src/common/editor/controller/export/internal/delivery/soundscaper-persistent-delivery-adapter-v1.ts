@@ -37,6 +37,7 @@ import {
 	type SoundscaperDeliveryDestinationV1,
 	type SoundscaperDeliveryPublicationFenceV1,
 } from './soundscaper-delivery-publication-v1.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 export type {
 	SoundscaperDeliveryDestinationV1,
@@ -333,7 +334,7 @@ function normalizedMessage(
 	expectedType: string,
 	label: string,
 ): BoundedPortMessage<unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`The Soundscaper ${label} must be a bounded port message.`);
 	}
 	const row = value as Record<string, unknown>;

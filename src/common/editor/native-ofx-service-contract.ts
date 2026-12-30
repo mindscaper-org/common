@@ -19,6 +19,7 @@ import {
 	OFX_CONSENT_STATES,
 	type OfxConsentState,
 } from './native-ofx-consent.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const FRAMESCAPER_OPENFX_PLUGIN_ACTIONS = Object.freeze([
 	'enable', 'revoke', 'clear-quarantine',
@@ -145,7 +146,7 @@ function exactRecord(
 	fields: readonly string[],
 	label: string,
 ): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype
 			&& Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`A pathless ${label} must be a plain record.`);

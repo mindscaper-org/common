@@ -3,6 +3,7 @@
 import { checkedPublicationByteSum } from './publication-byte-estimates.ts';
 import { serializeScapeProjectDocument } from './scape-project-document.ts';
 import { confirmFileSizeWarning, type FileSizeWarningOptions } from './controller/shared/file-size-warning.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 const MIB = 1024 * 1024;
 
@@ -150,7 +151,7 @@ function maximumDocumentBytes(options: ProjectRevisionPublicationOptions): numbe
 }
 
 function knownStorageEstimate(value: unknown): Readonly<{ usage: number; quota: number }> | null {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+	if (!isNonArrayObject(value)) return null;
 	const candidate = value as Readonly<{ usage?: unknown; quota?: unknown }>;
 	if (!isKnownByteEstimate(candidate.usage) || !isKnownByteEstimate(candidate.quota)) return null;
 	return { usage: candidate.usage, quota: candidate.quota };

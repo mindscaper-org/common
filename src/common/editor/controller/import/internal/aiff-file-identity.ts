@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { isImportFileName } from '../../../import-file-extensions.ts';
 import { isProjectFileName } from '../../../../project-file-extensions.ts';
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
 const CANONICAL_AIFF_MIME_TYPE = 'audio/aiff';
 
@@ -22,7 +23,7 @@ interface NamedAudioFile {
 
 /** The canonical MIME type of one maintained AIFF file identity, or null. */
 export function maintainedAiffMimeType(value: unknown): 'audio/aiff' | null {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+	if (!isNonArrayObject(value)) return null;
 	const file = value as NamedAudioFile;
 	if (typeof file.name !== 'string') return null;
 	const namedAiff = /\.(?:aif|aiff|aifc)$/iu.test(file.name);

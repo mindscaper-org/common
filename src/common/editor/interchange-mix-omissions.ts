@@ -2,6 +2,7 @@
 
 import { addDeliveryReportItem } from './delivery-report.ts';
 import { defaultMixerChannelMapV21 } from './mixer-graph-v21.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 type Data = Readonly<Record<string, unknown>>;
 
@@ -68,5 +69,5 @@ function endpointWidths(project: Data, mixer: Data, nodes: readonly Data[]): (en
 	return endpoint => endpoint.kind === 'master' ? fallback : widths.get(`${String(endpoint.kind)}:${String(endpoint.id)}`) ?? fallback;
 }
 
-function record(value: unknown): Data { return value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Data : {}; }
-function records(value: unknown): readonly Data[] { return Array.isArray(value) ? value.filter((item): item is Data => item !== null && typeof item === 'object' && !Array.isArray(item)) : []; }
+function record(value: unknown): Data { return isNonArrayObject(value) ? value as Data : {}; }
+function records(value: unknown): readonly Data[] { return Array.isArray(value) ? value.filter((item): item is Data => isNonArrayObject(item)) : []; }

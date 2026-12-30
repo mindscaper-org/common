@@ -3,6 +3,7 @@ import { createRecoveringOnlineFetch, onlineReadResponseError, recoverOnlineRead
 
 import { confirmFileSizeWarning, type FileSizeWarningOptions } from '../../shared/file-size-warning.ts';
 import { sanitizeSuggestedFileName } from '../../../portable-save-file-name.ts';
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
 export const DEFAULT_MAXIMUM_FREESOUND_IMPORT_BYTES = 128 * 1024 * 1024;
 
@@ -216,9 +217,9 @@ async function responseError(response: Response, fallback: string): Promise<Erro
 	try {
 		const text = (await response.text()).slice(0, 8_192);
 		const value = JSON.parse(text) as unknown;
-		if (value && typeof value === 'object' && !Array.isArray(value)) {
+		if (isNonArrayObject(value)) {
 			const error = (value as Readonly<Record<string, unknown>>).error;
-			if (error && typeof error === 'object' && !Array.isArray(error)) {
+			if (isNonArrayObject(error)) {
 				const upstream = (error as Readonly<Record<string, unknown>>).message;
 				if (typeof upstream === 'string' && upstream) message = upstream;
 			}

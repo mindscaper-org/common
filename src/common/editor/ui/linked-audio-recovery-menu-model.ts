@@ -4,6 +4,7 @@ import { projectForRuntimeConsumers } from '../project-current-runtime.ts';
 import { isCurrentProjectSchemaIdentity, SOUNDSCAPER_PROJECT_SCHEMA_FAMILY }
 	from '../project-schema-identity.ts';
 import type { RuntimeClipProject } from '../runtime-clip-projection.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 
@@ -103,6 +104,6 @@ function validRange(clip: DataRecord): boolean {
 
 function recordArray(value: unknown): readonly DataRecord[] {
 	return Array.isArray(value) ? value.filter((item): item is DataRecord => (
-		item !== null && typeof item === 'object' && !Array.isArray(item)
+		isNonArrayObject(item)
 	)) : [];
 }

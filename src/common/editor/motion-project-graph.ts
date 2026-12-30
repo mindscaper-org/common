@@ -5,6 +5,7 @@ import type { MotionLayer, MotionAudioPlacement } from './motion-composition.ts'
 import type { MotionProperty } from './motion-property.ts';
 import { uniqueMotionIds } from './motion-values.ts';
 import type { MotionscaperProject } from './motion-project-types.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 /** Relationships are composition-local; composition and asset identity are project-local. */
 export function validateMotionscaperProjectGraph(project: MotionscaperProject): void {
@@ -66,7 +67,7 @@ export function motionLayerProperties(layer: MotionLayer | MotionAudioPlacement)
 			}
 		}
 		for (const [key, item] of Object.entries(value)) {
-			const id = Array.isArray(value) && item && typeof item === 'object' && !Array.isArray(item) ? (item as Record<string, unknown>).id : undefined;
+			const id = Array.isArray(value) && isNonArrayObject(item) ? (item as Record<string, unknown>).id : undefined;
 			const token = typeof id === 'string' ? `@${encodeURIComponent(id).replaceAll('.', '%2E')}` : key;
 			walk(item, path ? `${path}.${key}` : key, stablePath ? `${stablePath}.${token}` : token);
 		}

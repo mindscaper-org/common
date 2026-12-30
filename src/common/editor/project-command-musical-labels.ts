@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { CommandTempoProjection } from './project-command-tempo-projection.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 type DataRecord = Record<string, unknown>;
 
@@ -39,7 +40,7 @@ export function conformMusicalLabels(draft: DataRecord, persistedBase: DataRecor
 function recordArray(value: unknown, name: string): DataRecord[] {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((item: unknown) => {
-		if (!item || typeof item !== 'object' || Array.isArray(item)) throw new TypeError(`${name} must be an object.`);
+		if (!isNonArrayObject(item)) throw new TypeError(`${name} must be an object.`);
 		return item as DataRecord;
 	});
 }

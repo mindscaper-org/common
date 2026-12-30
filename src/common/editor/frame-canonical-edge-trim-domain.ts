@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { RationalRate } from './timeline-time.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export type FrameCanonicalTrimEdge = 'left' | 'right';
 export type FrameCanonicalTrackLockPredicate = (trackId: string) => boolean;
@@ -128,7 +129,7 @@ export function requireFrameTrimTrack(
 }
 
 export function frameTrimRecord(value: unknown, name: string): FrameTrimDataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 	return value as FrameTrimDataRecord;
 }
 

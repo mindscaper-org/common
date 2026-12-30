@@ -9,6 +9,7 @@ import {
 	VIDEO_PROXY_CLEANUP_TOMBSTONE_SCHEMA_VERSION,
 	videoProxyCleanupTombstoneKey,
 } from './video-proxy-cleanup-tombstone-schema.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export {
 	VIDEO_PROXY_CLEANUP_TOMBSTONE_KIND,
@@ -159,7 +160,7 @@ function dataProperty(value: Record<string, unknown>, key: string, name: string)
 }
 
 function dataRecord(value: unknown, name: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be a plain record.`);
 	}
 	const prototype = Object.getPrototypeOf(value);

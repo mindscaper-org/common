@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { productStorageKey } from './meter-settings.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 /**
  * The one-time "Getting started" record. Only the fact that setup finished is
@@ -33,7 +34,7 @@ export function readFirstLaunchSetup(
 		const raw = storage?.getItem(firstLaunchSetupStorageKey(productId));
 		if (!raw) return null;
 		const parsed: unknown = JSON.parse(raw);
-		if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+		if (!isNonArrayObject(parsed)) return null;
 		const candidate = parsed as Readonly<Record<string, unknown>>;
 		if (candidate.completed !== true) return null;
 		return Object.freeze({

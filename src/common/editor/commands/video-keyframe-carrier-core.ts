@@ -4,6 +4,7 @@ import type * as LegacyCurves from '../video-keyframe-curves.ts';
 import type { VideoKeyframeCurves } from '../video-keyframe-curves.ts';
 import { multiplyDivideRationals, sampleFrameToVideoFrame } from '../timeline-time.ts';
 import { nonNegativeSafeInteger, positiveSafeInteger } from './scalar-guards.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 type DataRecord = Record<PropertyKey, unknown>;
 
@@ -339,7 +340,7 @@ export function createVideoKeyframeCarrierOwner(curves: CurveOwners) {
 	}
 
 	function optionalKeyframedVideoClip(value: unknown, name: string): DataRecord | null {
-		if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+		if (!isNonArrayObject(value)) return null;
 		const clip = value as DataRecord;
 		const keyframes = Object.getOwnPropertyDescriptor(clip, 'videoKeyframes');
 		if (!keyframes) return null;
@@ -426,7 +427,7 @@ export function createVideoKeyframeCarrierOwner(curves: CurveOwners) {
 	}
 
 	function dataRecord(value: unknown, name: string): DataRecord {
-		if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
+		if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 		return value as DataRecord;
 	}
 	function dataArray(value: unknown, name: string): DataRecord[] {

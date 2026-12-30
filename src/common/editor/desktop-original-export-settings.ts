@@ -9,6 +9,7 @@ import { readDesktopOriginalAudioBitRate } from './desktop-original-audio-bit-ra
 import { readOriginalFlacHeader } from './desktop-original-flac-settings.ts';
 import { readOriginalWavPackHeader } from './desktop-original-wavpack-settings.ts';
 import { BIT_RATES } from './media-export-values.js';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 export type DesktopOriginalExportSettings = Readonly<Record<string, unknown>>;
@@ -264,7 +265,7 @@ function positiveInteger(value: unknown): number | null {
 }
 
 function isRecord(value: unknown): value is DataRecord {
-	return !!value && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }
 
 function byteSource(value: unknown): NamedByteSource | null {

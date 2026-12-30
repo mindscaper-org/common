@@ -9,6 +9,7 @@ import {
 	type AdmTerminalStripKind,
 } from '../adm-project-metadata.ts';
 import { addNode, connect, setParam } from './audio-node-utils.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 /**
  * Routing an authored ADM programme: terminal strips in, delivered channels out.
@@ -104,7 +105,7 @@ export function createAdmProgrammeRouter(
 }
 
 function authoredMetadata(value: unknown): AdmAuthoredMetadata | null {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || !('mode' in value) || value.mode !== 'authored') {
+	if (!isNonArrayObject(value) || !('mode' in value) || value.mode !== 'authored') {
 		return null;
 	}
 	return normalizeAdmProjectMetadata(

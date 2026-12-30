@@ -4,6 +4,7 @@ import { clippingReport, clippingReportSteps, spectrumReport, spectrumReportStep
 import { measureBextLoudness, measureBextLoudnessSteps } from './broadcast-loudness.ts';
 import { createLoudnessMeasurementReport, loudnessMeasurementScope } from './loudness-measurement-report.ts';
 import { finishAnalysisStepsCooperatively } from './analysis-processing-steps.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 interface Range { readonly startFrame: number; readonly endFrame: number }
 export interface AudioAnalysisReportRequest {
@@ -43,7 +44,7 @@ function createMeasuredLoudnessReport(request: AudioAnalysisReportRequest, measu
 export function executeAudioAnalysisReportRequest(value: unknown) {
 	let requestId: string | null = null;
 	try {
-		if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('Analysis request must be an object.');
+		if (!isNonArrayObject(value)) throw new TypeError('Analysis request must be an object.');
 		const request = value as Record<string, unknown>;
 		if (typeof request.requestId !== 'string' || !request.requestId || request.requestId.length > 160) throw new TypeError('Analysis request id is required.');
 		requestId = request.requestId;

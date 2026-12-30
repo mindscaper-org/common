@@ -6,6 +6,7 @@ import {
 	type VideoSourceCharacteristicsOptions,
 } from './video-source-characteristics.ts';
 import { normalizeVideoSourceCharacteristicsV25 } from './video-source-professional-characteristics-v25.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 const PROFESSIONAL_KEYS = Object.freeze([
 	'bitDepth', 'pixelFormat', 'chromaFormat', 'alphaMode', 'alphaInterpretation',
@@ -24,7 +25,7 @@ export function normalizeVideoSourceCharacteristicsForConsumer(
 
 /** Whether a persisted record uses V25's in-place professional extension. */
 export function videoSourceCharacteristicsCarryProfessionalFields(value: unknown): boolean {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+	if (!isNonArrayObject(value)) return false;
 	const candidate = value as Readonly<Record<string, unknown>>;
 	if (PROFESSIONAL_KEYS.some((key) => Object.hasOwn(candidate, key))) return true;
 	const colour = candidate.colour;

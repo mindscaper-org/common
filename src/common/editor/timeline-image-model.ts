@@ -8,6 +8,7 @@ import {
 import type { Rational } from './timeline-time.ts';
 import { timelineImageSourceTickAtFrame, normalizeTimelineImageSourceFraction,
 	type TimelineImageSourceFraction } from './timeline-image-phase.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const FRAMESCAPER_IMAGE_ASSET_MAGIC = 'FSCIAB01' as const;
 export const FRAMESCAPER_IMAGE_ASSET_MIME_TYPE = 'application/vnd.framescaper.image-asset' as const;
@@ -300,7 +301,7 @@ function normalizedTimings(value: unknown): readonly FramescaperImageFrameTiming
 	}
 	let end = 0n;
 	const result = value.map((candidate, index) => {
-		if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) {
+		if (!isNonArrayObject(candidate)) {
 			throw new TypeError(`Framescaper image timing ${index} must be an object.`);
 		}
 		const timing = candidate as Record<string, unknown>;

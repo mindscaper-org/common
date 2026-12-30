@@ -2,6 +2,7 @@
 
 import { AUDIO_EDITOR_COMMAND_TYPES, type AudioEditorCommand } from './commands/protocol.ts';
 import { snapshotInertEditorCommand } from './commands/editor-command-snapshot.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 const MAXIMUM_PAGE_BYTES = 64 * 1024;
 const MAXIMUM_DOCUMENT_NODES = 100_000;
@@ -122,7 +123,7 @@ function assertCurrentProject(project: CurrentMcpProject, args: Record<string, u
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${label} must be an object.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${label} must be an object.`);
 	return value as Record<string, unknown>;
 }
 
@@ -139,7 +140,7 @@ function documentCursor(value: unknown): number {
 }
 
 function selectionRecord(value: unknown): Record<string, unknown> {
-	return value && typeof value === 'object' && !Array.isArray(value)
+	return isNonArrayObject(value)
 		? sanitizeProjectDocument(value) as Record<string, unknown> : {};
 }
 

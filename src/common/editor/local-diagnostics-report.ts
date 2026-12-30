@@ -12,6 +12,7 @@ import {
 	type LocalDiagnosticsRuntimeIdentity, type Platform, type ProductId, type RecoveryState,
 	type SerializedLocalDiagnosticsReport,
 } from './local-diagnostics-contract.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export {
 	LOCAL_DIAGNOSTICS_CAPABILITY_IDS,
@@ -307,7 +308,7 @@ function stringValue(value: unknown): string | null {
 }
 
 function record(value: unknown): Readonly<Record<string, unknown>> | null {
-	return value !== null && typeof value === 'object' && !Array.isArray(value)
+	return isNonArrayObject(value)
 		? value as Readonly<Record<string, unknown>>
 		: null;
 }
@@ -469,7 +470,7 @@ function assertProjectVersion(value: unknown): void {
 }
 
 function exactRecord(value: unknown, keys: readonly string[], label: string) {
-	if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`Diagnostic ${label} must be a plain record.`);
 	}
 	const prototype = Object.getPrototypeOf(value);
