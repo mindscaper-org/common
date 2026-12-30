@@ -20,7 +20,7 @@ class MemorySink implements SequentialZip32Sink<Uint8Array> {
 	abortCount = 0;
 	closeCount = 0;
 
-	async write(chunk: Uint8Array): Promise<void> {
+	async write(chunk: Uint8Array) {
 		this.chunks.push(Uint8Array.from(chunk));
 	}
 
@@ -29,7 +29,7 @@ class MemorySink implements SequentialZip32Sink<Uint8Array> {
 		return concatenate(this.chunks);
 	}
 
-	async abort(): Promise<void> {
+	async abort() {
 		this.abortCount += 1;
 	}
 }
@@ -94,8 +94,8 @@ test('sequential ZIP32 streams apply sink backpressure and reject overlapping ad
 			if (readCount === 2) return { done: false, value: Uint8Array.of(2) };
 			return { done: true, value: undefined };
 		},
-		async cancel(): Promise<void> {},
-		releaseLock(): void {},
+		async cancel() {},
+		releaseLock() {},
 	});
 	const archive = await createSequentialZip32Archive(sink);
 	const firstAdd = archive.add('first.raw', input);
@@ -176,8 +176,8 @@ test('sequential ZIP32 streams cancel a pending Blob read and abort the sink', a
 			readStarted = true;
 			return new Promise(() => undefined);
 		},
-		async cancel(): Promise<void> { cancelled = true; },
-		releaseLock(): void { released = true; },
+		async cancel() { cancelled = true; },
+		releaseLock() { released = true; },
 	});
 	const sink = new MemorySink();
 	const archive = await createSequentialZip32Archive(sink);
@@ -213,8 +213,8 @@ test('sequential ZIP32 write failures abort once and remain safe to abort again'
 			writeCount += 1;
 			throw new Error('write failed');
 		},
-		async close(): Promise<void> {},
-		async abort(): Promise<void> { abortCount += 1; },
+		async close() {},
+		async abort() { abortCount += 1; },
 	});
 	await assert.rejects(() => archive.add('partial.raw', Uint8Array.of(1, 2)), /write failed/u);
 	assert.equal(writeCount, 1);
@@ -229,7 +229,7 @@ test('sequential ZIP32 finalization reports close and cleanup failures without r
 	let closeCount = 0;
 	let abortCount = 0;
 	const archive = await createSequentialZip32Archive({
-		async write(): Promise<void> {},
+		async write() {},
 		async close(): Promise<never> {
 			closeCount += 1;
 			throw new Error('close failed');
@@ -312,8 +312,8 @@ test('aborting ZIP32 while its sink closes suppresses the late finalized output'
 test('sequential ZIP32 abort is idempotent and surfaces a sink abort failure', async () => {
 	let abortCount = 0;
 	const archive = await createSequentialZip32Archive({
-		async write(): Promise<void> {},
-		async close(): Promise<void> {},
+		async write() {},
+		async close() {},
 		async abort(): Promise<void> {
 			abortCount += 1;
 			throw new Error('abort failed');

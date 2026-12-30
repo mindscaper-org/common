@@ -257,10 +257,10 @@ class RecordingSink implements FfmpegOutputSink<TestSinkOutput> {
 	readonly events: string[] = [];
 	readonly output = Object.freeze({ sealed: true });
 
-	async open(exactByteLength: number): Promise<void> { this.events.push(`open:${exactByteLength}`); }
-	async write(chunk: Uint8Array): Promise<void> { this.events.push(`write:${chunk.byteLength}`); }
+	async open(exactByteLength: number) { this.events.push(`open:${exactByteLength}`); }
+	async write(chunk: Uint8Array) { this.events.push(`write:${chunk.byteLength}`); }
 	async close(): Promise<TestSinkOutput> { this.events.push('close'); return this.output; }
-	async abort(reason?: unknown): Promise<void> { this.abortReasons.push(reason); }
+	async abort(reason?: unknown) { this.abortReasons.push(reason); }
 }
 
 class VideoJobRuntime {
@@ -311,8 +311,8 @@ class MockVideoInstance implements FfmpegVideoJobInstance {
 
 	constructor(readonly outputBytes: Uint8Array) {}
 
-	async createDir(): Promise<void> {}
-	async mount(fsType: unknown, options: { blobs: Array<{ name: string; data: Blob }> }, mountPoint: string): Promise<void> {
+	async createDir() {}
+	async mount(fsType: unknown, options: { blobs: Array<{ name: string; data: Blob }> }, mountPoint: string) {
 		this.mounts.push({ fsType, options, mountPoint });
 	}
 	async exec(args: string[]): Promise<number> {
@@ -327,12 +327,12 @@ class MockVideoInstance implements FfmpegVideoJobInstance {
 		if (this.rangeFailure) throw this.rangeFailure;
 		return this.outputBytes.slice(offset, offset + maximumBytes);
 	}
-	async deleteFile(path: string): Promise<void> {
+	async deleteFile(path: string) {
 		this.deletedFiles.push(path);
 		if (this.outputDeleteFailure && path === this.lastExec.at(-1)) throw this.outputDeleteFailure;
 	}
-	async unmount(path: string): Promise<void> { this.unmounted.push(path); }
-	async deleteDir(path: string): Promise<void> { this.deletedDirectories.push(path); }
+	async unmount(path: string) { this.unmounted.push(path); }
+	async deleteDir(path: string) { this.deletedDirectories.push(path); }
 }
 
 function patternedBytes(byteLength: number): Uint8Array {

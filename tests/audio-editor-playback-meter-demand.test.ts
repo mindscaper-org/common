@@ -141,15 +141,15 @@ function countedAnalyser(peak: number) {
 	let reads = 0, sizeReads = 0;
 	return { reads: () => reads, sizeReads: () => sizeReads, value: {
 		get fftSize() { sizeReads++; return 256; },
-		getFloatTimeDomainData(output: Float32Array): void { reads++; output.fill(peak); },
+		getFloatTimeDomainData(output: Float32Array) { reads++; output.fill(peak); },
 	} as AnalyserNode };
 }
 
 class MeterWorker implements ProductionStripMeterWorkerPort {
 	private readonly posts: unknown[] = [];
 	private readonly listeners = new Map<string, Set<(event: { data?: unknown }) => void>>();
-	postMessage(message: unknown): void { this.posts.push(message); }
-	terminate(): void {}
+	postMessage(message: unknown) { this.posts.push(message); }
+	terminate() {}
 	addEventListener(type: string, listener: (event: { data?: unknown }) => void): void {
 		const listeners = this.listeners.get(type) ?? new Set();
 		listeners.add(listener); this.listeners.set(type, listeners);

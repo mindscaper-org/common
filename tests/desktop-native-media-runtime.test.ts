@@ -295,28 +295,28 @@ class Channel implements HelperChannel {
 	#message: ((message: unknown) => void) | null = null;
 	#exit: ((code: number | null) => void) | null = null;
 
-	postMessage(message: unknown): void {
+	postMessage(message: unknown) {
 		const record = message as Readonly<{ type?: unknown; jobId?: unknown }>;
 		if (record.type === 'job') queueMicrotask(() => this.#message?.({
 			contractVersion: 1, type: 'result', jobId: record.jobId, result: { probed: true },
 		}));
 	}
-	onMessage(listener: (message: unknown) => void): void {
+	onMessage(listener: (message: unknown) => void) {
 		this.#message = listener;
 		queueMicrotask(() => listener({
 			contractVersion: 1, type: 'hello',
 			kinds: ['probe-video-source', 'media-decode', 'media-encode', 'media-render', 'media-proxy'],
 		}));
 	}
-	onExit(listener: (code: number | null) => void): void { this.#exit = listener; }
-	kill(): void { this.#exit?.(0); }
+	onExit(listener: (code: number | null) => void) { this.#exit = listener; }
+	kill() { this.#exit?.(0); }
 }
 
 class FailedChannel implements HelperChannel {
-	postMessage(): void {}
-	onMessage(): void {}
-	onExit(listener: (code: number | null) => void): void { queueMicrotask(() => listener(1)); }
-	kill(): void {}
+	postMessage() {}
+	onMessage() {}
+	onExit(listener: (code: number | null) => void) { queueMicrotask(() => listener(1)); }
+	kill() {}
 }
 
 async function runtimeFixture() {
