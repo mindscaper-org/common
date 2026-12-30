@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { createRecordingController } from '../src/common/editor/recording.js';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('recording disposal is bounded when the worklet never acknowledges stop', async () => {
 	const fixture = await createFixture({ stopTimeoutMs: 5 });
@@ -123,11 +124,5 @@ function createMockNode(postMessage) {
 }
 
 function deferred() {
-	let resolve;
-	let reject;
-	const promise = new Promise((resolvePromise, rejectPromise) => {
-		resolve = resolvePromise;
-		reject = rejectPromise;
-	});
-	return { promise, resolve, reject };
+	return createTestDeferred();
 }

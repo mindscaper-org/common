@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
 import { setImmediate as waitForImmediate } from 'node:timers/promises';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const assetLoader = `
 	export async function resolve(specifier, context, nextResolve) {
@@ -417,13 +418,7 @@ function createCache() {
 }
 
 function deferred() {
-	let resolve;
-	let reject;
-	const promise = new Promise((onResolve, onReject) => {
-		resolve = onResolve;
-		reject = onReject;
-	});
-	return { promise, resolve, reject };
+	return createTestDeferred();
 }
 
 function unrefTimeout(delay, value) {

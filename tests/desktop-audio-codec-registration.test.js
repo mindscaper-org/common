@@ -10,6 +10,7 @@ import {
 	desktopAudioCodecTargetFor,
 	registerDesktopAudioCodecs,
 } from '../desktop/desktop-audio-codec-registration.mjs';
+import { deferredResolution as createTestDeferredResolution } from './helpers/async-test-control.ts';
 
 const CHANNELS = Object.freeze({
 	desktopAudioCodecExecute: 'soundscaper:v1:codecs:audio:execute',
@@ -332,9 +333,7 @@ function externalPreferences() {
 }
 
 function deferred() {
-	let resolve;
-	const promise = new Promise((resolvePromise) => { resolve = resolvePromise; });
-	return { promise, resolve };
+	return createTestDeferredResolution();
 }
 
 function emptyStream() {

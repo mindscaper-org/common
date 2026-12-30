@@ -5,6 +5,7 @@ import { ClipTimePitchRenderCacheCoordinator } from '../src/common/editor/clip-t
 import { createAudioClip, createAudioSource } from '../src/common/editor/project-media-factory.ts';
 import { createProjectStore } from '../src/common/editor/storage.js';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { deferredResolution as createTestDeferredResolution } from './helpers/async-test-control.ts';
 
 test('clearing during a late cache commit drains the job without republishing it', async () => {
 	const store = await sourceStore('clear-late-commit');
@@ -108,7 +109,5 @@ class FakeStaffPadClient {
 }
 
 function deferred() {
-	let resolve;
-	const promise = new Promise((accept) => { resolve = accept; });
-	return { promise, resolve };
+	return createTestDeferredResolution();
 }

@@ -10,6 +10,7 @@ import {
 	requestHardwareInput,
 } from '../src/common/editor/recording.js';
 import { StreamingRecorderProcessor } from '../src/common/editor/recording-worklet.js';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('hardware input requests exact devices with bounded multichannel constraints and speech processing disabled', async () => {
 	let received = null;
@@ -532,11 +533,5 @@ function createMockNode() {
 }
 
 function deferred() {
-	let resolve;
-	let reject;
-	const promise = new Promise((resolvePromise, rejectPromise) => {
-		resolve = resolvePromise;
-		reject = rejectPromise;
-	});
-	return { promise, resolve, reject };
+	return createTestDeferred();
 }

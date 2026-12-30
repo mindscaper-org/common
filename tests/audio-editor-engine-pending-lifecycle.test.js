@@ -11,6 +11,7 @@ import {
 	MockNode,
 } from './helpers/mock-audio-context.js';
 import { createMockAudioWorkletNodeClass } from './helpers/mock-audio-worklet-node.js';
+import { deferredResolution as createTestDeferredResolution } from './helpers/async-test-control.ts';
 
 const MockAudioWorkletNode = createMockAudioWorkletNodeClass(MockNode);
 
@@ -263,7 +264,5 @@ function authoredEightChannelProject(layout) {
 }
 
 function deferred() {
-	let resolve;
-	const promise = new Promise((accept) => { resolve = accept; });
-	return { promise, resolve };
+	return createTestDeferredResolution();
 }

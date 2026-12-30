@@ -16,6 +16,7 @@ import { installChunkStreamWorker } from '../src/common/editor/chunk-stream-work
 import { createImmutablePcmChunks } from '../src/common/editor/pcm-chunks.js';
 import { createStreamingWindowedSincResampler } from '../src/common/editor/resample.js';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('chunk stream worklet loading coalesces per context and remains retryable', async () => {
 	const pending = deferred();
@@ -493,13 +494,7 @@ function createThrowingEndpoint({ throwTypes = new Set() } = {}) {
 }
 
 function deferred() {
-	let resolve;
-	let reject;
-	const promise = new Promise((resolvePromise, rejectPromise) => {
-		resolve = resolvePromise;
-		reject = rejectPromise;
-	});
-	return { promise, resolve, reject };
+	return createTestDeferred();
 }
 
 function createLinkedWorker() {

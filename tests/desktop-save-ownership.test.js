@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { AtomicSaveManager, SaveTargetStore } from '../desktop/save-targets.js';
+import { deferredResolution as createTestDeferredResolution } from './helpers/async-test-control.ts';
 
 const OWNER_A = Object.freeze({ name: 'renderer-owner-a' });
 const OWNER_B = Object.freeze({ name: 'renderer-owner-b' });
@@ -507,7 +508,5 @@ test('a save dialog result cannot register a target after its renderer owner is 
 });
 
 function deferred() {
-	let resolve;
-	const promise = new Promise((complete) => { resolve = complete; });
-	return { promise, resolve };
+	return createTestDeferredResolution();
 }

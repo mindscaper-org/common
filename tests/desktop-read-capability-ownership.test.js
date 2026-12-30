@@ -8,6 +8,7 @@ import {
 	MAX_READ_CAPABILITY_BYTES_PER_OWNER,
 } from '../desktop/constants.js';
 import { ReadCapabilityStore, throwAfterReadCapabilityRollback } from '../desktop/file-capabilities.js';
+import { deferredResolution as createTestDeferredResolution } from './helpers/async-test-control.ts';
 
 const OWNER_A = Object.freeze({ name: 'renderer-owner-a' });
 const OWNER_B = Object.freeze({ name: 'renderer-owner-b' });
@@ -460,7 +461,5 @@ function regularFileDetails(size) {
 }
 
 function deferred() {
-	let resolve;
-	const promise = new Promise((complete) => { resolve = complete; });
-	return { promise, resolve };
+	return createTestDeferredResolution();
 }

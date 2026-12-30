@@ -12,6 +12,7 @@ import {
 import { ReadCapabilityStore } from '../desktop/file-capabilities.js';
 import { createProtocolHandler } from '../desktop/protocol.js';
 import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
+import { deferredResolution as createTestDeferredResolution } from './helpers/async-test-control.ts';
 
 const OWNER = Object.freeze({ renderer: 'linked-video' });
 const FOUR_MIB = 4 * 1024 ** 2;
@@ -171,9 +172,7 @@ function fakeHandle(size, options = {}) {
 }
 
 function deferred() {
-	let resolve;
-	const promise = new Promise((fulfill) => { resolve = fulfill; });
-	return { promise, resolve };
+	return createTestDeferredResolution();
 }
 
 async function remainsPending(promise) {

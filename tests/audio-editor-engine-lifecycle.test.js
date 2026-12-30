@@ -5,6 +5,7 @@ import {
 	AudioEditorEngineDisposedError,
 	createAudioEditorEngine,
 } from '../src/common/editor/engine.js';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('engine disposal is terminal and cannot create a later AudioContext', async () => {
 	let contextCreations = 0;
@@ -162,11 +163,5 @@ function createContext(overrides = {}) {
 }
 
 function deferred() {
-	let resolve;
-	let reject;
-	const promise = new Promise((onResolve, onReject) => {
-		resolve = onResolve;
-		reject = onReject;
-	});
-	return { promise, resolve, reject };
+	return createTestDeferred();
 }
