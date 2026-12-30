@@ -176,17 +176,17 @@ function assertSuperseded(outcome: LoadOutcome) {
 	assert.ok(outcome.error instanceof Error); assert.match(outcome.error.message, /superseded/u);
 }
 
-test('a held read cannot republish catalog parts after a new build starts', async () => {
-	await withHeldRead(async ({ plugin, path, root, load, release, outcome }) => {
+test('a held read cannot republish catalog parts after a new build starts', async () =>
+	withHeldRead(async ({ plugin, path, root, load, release, outcome }) => {
 		plugin.buildStart(); release(); assertSuperseded(await outcome);
 		const part = translationCatalogPartId(path, 0);
 		assert.equal(plugin.resolveId(part, root), null); assert.equal(await load(part), null);
 		await load(root); assert.equal(plugin.resolveId(part, root), part);
-	});
-});
+	})
+);
 
-test('a held older read cannot replace or clear the newer parts of its own catalog', async () => {
-	await withHeldRead(async ({ plugin, path, root, load, release, outcome }) => {
+test('a held older read cannot replace or clear the newer parts of its own catalog', async () =>
+	withHeldRead(async ({ plugin, path, root, load, release, outcome }) => {
 		const newer = partitionedCatalog(), entries = newer.entries as Record<string, unknown>;
 		entries.key0 = ['human', 'New source English', 'New translated text'];
 		await writeFile(path, JSON.stringify(newer)); await load(root);
@@ -195,5 +195,5 @@ test('a held older read cannot replace or clear the newer parts of its own catal
 		assert.equal(plugin.resolveId(part, root), part); assert.equal(await load(part), fresh);
 		const module = await loadBundledTranslationCatalogModule(plugin, fresh, part) as { entries: Record<string, unknown> };
 		assert.deepEqual(module.entries.key0, entries.key0);
-	});
-});
+	})
+);

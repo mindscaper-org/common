@@ -20,11 +20,11 @@ for (const shortChannel of [0, 1]) test(`reversed offline resampling rejects a s
 	}), /channel geometry/iu);
 });
 
-test('a partial read rejects secondary-channel truncation instead of returning zero-filled audio', async () => {
-	await assert.rejects(readChunkSourceRange({ channelCount: 2, frameCount: 8, sampleRate: 48_000, chunkFrames: 8,
+test('a partial read rejects secondary-channel truncation instead of returning zero-filled audio', async () =>
+	assert.rejects(readChunkSourceRange({ channelCount: 2, frameCount: 8, sampleRate: 48_000, chunkFrames: 8,
 		readStorageChunk: () => [new Float32Array(8).fill(1), new Float32Array(4).fill(2)],
-	}, 3, 7), /channel geometry/iu);
-});
+	}, 3, 7), /channel geometry/iu)
+);
 
 test('reversed ranges retain every channel across storage boundaries and a short final chunk', async () => {
 	const channels = [createFixtureSamples(11, (frame) => frame), createFixtureSamples(11, (frame) => frame + 100)];

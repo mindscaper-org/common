@@ -7,8 +7,8 @@ import { createAudioEditorEngine } from '../src/common/editor/engine.js';
 import { waitForRealtimeCaptureReady } from '../src/common/editor/engine/realtime-capture-ready.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
-test('the renderer freezes automatic startup and waits for the audio thread before scheduling', async () => {
-	await withReadyRender(async ({ context, capture, rendering }) => {
+test('the renderer freezes automatic startup and waits for the audio thread before scheduling', async () =>
+	withReadyRender(async ({ context, capture, rendering }) => {
 		assert.equal(context.state, 'suspended', 'construction can queue an automatic start while reporting suspended');
 		assert.equal(context.resumeCalls, 0);
 		assert.equal(capture.startCalls, 0);
@@ -20,11 +20,11 @@ test('the renderer freezes automatic startup and waits for the audio thread befo
 		await rendering;
 		assert.equal(capture.startCalls, 1);
 		assert.equal(context.resumeCalls, 1);
-	});
-});
+	})
+);
 
-test('cancellation in the same turn as capture arming never resumes the audio clock', async () => {
-	await withReadyRender(async ({ context, capture, rendering, abort }) => {
+test('cancellation in the same turn as capture arming never resumes the audio clock', async () =>
+	withReadyRender(async ({ context, capture, rendering, abort }) => {
 		capture.emit({ type: 'capture-ready' });
 		await capture.startRequested;
 		capture.arm();
@@ -32,8 +32,8 @@ test('cancellation in the same turn as capture arming never resumes the audio cl
 		await assert.rejects(rendering, { name: 'AbortError' });
 		assert.equal(context.resumeCalls, 0);
 		assert.equal(context.state, 'closed');
-	});
-});
+	})
+);
 
 for (const failure of ['cancellation', 'processor failure', 'timeout'] as const) {
 	test(`capture arm ${failure} cleans up without resuming the scheduled clock`, async (testContext) => {

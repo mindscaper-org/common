@@ -72,8 +72,8 @@ test('effect loading has an accessible indeterminate progress bar and cancellati
 	assert.match(markup, />Cancel</u);
 });
 
-test('model preflight stays responsive and never mounts processing before the catalog resolves', async () => {
-	await mounted(async (dom, root) => {
+test('model preflight stays responsive and never mounts processing before the catalog resolves', async () =>
+	mounted(async (dom, root) => {
 		const value = fixture();
 		let closes = 0;
 		await act(async () => root.render(<AssistanceModelGate title="Enhance Dialogue"
@@ -86,11 +86,11 @@ test('model preflight stays responsive and never mounts processing before the ca
 		assert.ok(cancel);
 		await act(async () => { reactProps(cancel).onClick(); });
 		assert.equal(closes, 1);
-	});
-});
+	})
+);
 
-test('missing models prompt lists related names and sizes before processing mounts', async () => {
-	await mounted(async (dom, root) => {
+test('missing models prompt lists related names and sizes before processing mounts', async () =>
+	mounted(async (dom, root) => {
 		const value = fixture();
 		await act(async () => root.render(<AssistanceModelGate title="Enhance Dialogue"
 			copy={{}} locale="en" bridge={value.bridge} modelFilter={filter} requiresModel
@@ -102,11 +102,11 @@ test('missing models prompt lists related names and sizes before processing moun
 		assert.doesNotMatch(dom.container.textContent, /unrelated-model/u);
 		assert.match(dom.container.textContent, /Cancel.*Open Model Manager.*Download all/u);
 		assert.equal(dom.find('[data-processing]'), null);
-	});
-});
+	})
+);
 
-test('model downloads show the byte progress bar as soon as the transfer reports its size', async () => {
-	await mounted(async (dom, root) => {
+test('model downloads show the byte progress bar as soon as the transfer reports its size', async () =>
+	mounted(async (dom, root) => {
 		let report: ((value: unknown) => void) | undefined;
 		let finishInstall: () => void = () => undefined;
 		const value = fixture();
@@ -131,11 +131,11 @@ test('model downloads show the byte progress bar as soon as the transfer reports
 		assert.equal(dom.one('[aria-label="DeepFilterNet 3"]').getAttribute('value'), '512');
 		assert.equal(dom.find('[aria-label="Installing"]'), null);
 		await act(async () => finishInstall());
-	});
-});
+	})
+);
 
-test('an installed related model admits processing after a fresh catalog check', async () => {
-	await mounted(async (dom, root) => {
+test('an installed related model admits processing after a fresh catalog check', async () =>
+	mounted(async (dom, root) => {
 		const value = fixture();
 		await act(async () => root.render(<AssistanceModelGate title="Enhance Dialogue"
 			copy={{}} locale="en" bridge={value.bridge} modelFilter={filter} requiresModel
@@ -151,22 +151,22 @@ test('an installed related model admits processing after a fresh catalog check',
 		});
 		assert.equal(dom.one('[data-processing]'), processing, 'a Model Manager refresh must preserve the admitted dialog');
 		assert.equal(dom.find('[data-assistance-loading]'), null);
-	});
-});
+	})
+);
 
-test('model-free tasks open without a model catalog request', async () => {
-	await mounted(async (dom, root) => {
+test('model-free tasks open without a model catalog request', async () =>
+	mounted(async (dom, root) => {
 		const value = fixture();
 		await act(async () => root.render(<AssistanceModelGate title="Mark Cuts"
 			copy={{}} locale="en" bridge={value.bridge} modelFilter={filter} requiresModel={false}
 			onClose={() => undefined}><p data-processing>Processing runtime</p></AssistanceModelGate>));
 		assert.ok(dom.find('[data-processing]'));
 		assert.equal(value.lists(), 0);
-	});
-});
+	})
+);
 
-test('a failed catalog remains runtime-free and offers retry', async () => {
-	await mounted(async (dom, root) => {
+test('a failed catalog remains runtime-free and offers retry', async () =>
+	mounted(async (dom, root) => {
 		const value = fixture();
 		await act(async () => root.render(<AssistanceModelGate title="Enhance Dialogue"
 			copy={{}} locale="en" bridge={value.bridge} modelFilter={filter} requiresModel
@@ -175,11 +175,11 @@ test('a failed catalog remains runtime-free and offers retry', async () => {
 		assert.ok(dom.find('[role="alert"]'));
 		assert.match(dom.container.textContent, /Retry/u);
 		assert.equal(dom.find('[data-processing]'), null);
-	});
-});
+	})
+);
 
-test('a model lost after admission returns to an explicit re-download before resuming processing', async () => {
-	await mounted(async (dom, root) => {
+test('a model lost after admission returns to an explicit re-download before resuming processing', async () =>
+	mounted(async (dom, root) => {
 		let models: readonly LocalModelManagerModel[] = [{ ...MODEL, availability: 'installed', installedBytes: 4_096 }];
 		const installs: string[] = [];
 		const removals: string[] = [];
@@ -210,11 +210,11 @@ test('a model lost after admission returns to an explicit re-download before res
 		assert.deepEqual(installs, [MODEL.modelId]);
 		assert.deepEqual(removals, []);
 		assert.ok(dom.find('[data-processing]'));
-	});
-});
+	})
+);
 
-test('a stale installed manifest cannot loop back into processing without explicit recovery', async () => {
-	await mounted(async (dom, root) => {
+test('a stale installed manifest cannot loop back into processing without explicit recovery', async () =>
+	mounted(async (dom, root) => {
 		let models: readonly LocalModelManagerModel[] = [{ ...MODEL, availability: 'installed', installedBytes: 4_096 }];
 		const calls: string[] = [];
 		let recover = (): void => undefined;
@@ -241,11 +241,11 @@ test('a stale installed manifest cannot loop back into processing without explic
 		await act(async () => { await reactProps(download).onClick(); });
 		assert.deepEqual(calls, [`remove:${MODEL.modelId}`, `install:${MODEL.modelId}`]);
 		assert.ok(dom.find('[data-processing]'));
-	});
-});
+	})
+);
 
-test('installing a missing model through the shared Model Manager resumes the pending task', async () => {
-	await mounted(async (dom, root) => {
+test('installing a missing model through the shared Model Manager resumes the pending task', async () =>
+	mounted(async (dom, root) => {
 		let models: readonly LocalModelManagerModel[] = [{ ...MODEL, availability: 'installed', installedBytes: 4_096 }];
 		let recover = (): void => undefined;
 		const bridge: LocalModelManagerBridge = { ...fixture().bridge,
@@ -265,5 +265,5 @@ test('installing a missing model through the shared Model Manager resumes the pe
 		await act(async () => { await localModelManagerStoreFor(bridge).install(MODEL.modelId); });
 		assert.ok(dom.find('[data-processing]'));
 		assert.equal(dom.find('[data-assistance-model-prerequisites]'), null);
-	});
-});
+	})
+);

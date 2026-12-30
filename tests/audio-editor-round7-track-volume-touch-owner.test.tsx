@@ -45,20 +45,20 @@ async function mounted(check: (props: Props, calls: string[]) => void) {
 	}
 }
 
-test('the actual vendor Volume slider prevents a second native pointer default', async () => {
-	await mounted((props, calls) => {
+test('the actual vendor Volume slider prevents a second native pointer default', async () =>
+	mounted((props, calls) => {
 		props.onPointerDown(pointer(4));
 		props.onChange({ target: { value: '60' } });
 		let prevented = false;
 		props.onPointerDown({ ...pointer(5, false), preventDefault() { prevented = true; } });
 		assert.equal(prevented, true);
 		assert.deepEqual(calls, ['start:80', 'change:60']);
-	});
-});
+	})
+);
 
 for (const finish of ['onPointerUp', 'onPointerCancel'] as const) {
-	test(`the vendor Volume slider retains its accepted pointer through a foreign ${finish}`, async () => {
-		await mounted((props, calls) => {
+	test(`the vendor Volume slider retains its accepted pointer through a foreign ${finish}`, async () =>
+		mounted((props, calls) => {
 			props.onPointerDown(pointer(4));
 			props.onChange({ target: { value: '60' } });
 			props[finish](pointer(5, false));
@@ -67,12 +67,12 @@ for (const finish of ['onPointerUp', 'onPointerCancel'] as const) {
 			props.onPointerUp(pointer(4));
 			props.onPointerUp(pointer(4));
 			assert.deepEqual(calls, ['start:80', 'change:60', 'change:40', 'end:40']);
-		});
-	});
+		})
+	);
 }
 
-test('the vendor Volume slider retains native primary, keyboard, blur and cancellation completion', async () => {
-	await mounted((props, calls) => {
+test('the vendor Volume slider retains native primary, keyboard, blur and cancellation completion', async () =>
+	mounted((props, calls) => {
 		props.onPointerDown(pointer(4));
 		props.onChange({ target: { value: '60' } });
 		props.onPointerUp(pointer(4));
@@ -87,5 +87,5 @@ test('the vendor Volume slider retains native primary, keyboard, blur and cancel
 		props.onPointerCancel(pointer(7));
 		assert.deepEqual(calls, ['start:80', 'change:60', 'end:60', 'start:80', 'change:81', 'end:81',
 			'start:80', 'change:79', 'end:79', 'start:80', 'change:70', 'cancel']);
-	});
-});
+	})
+);

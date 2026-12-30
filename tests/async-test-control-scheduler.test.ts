@@ -74,13 +74,13 @@ test('a wait accepts an asynchronous predicate', async () => {
 	assert.equal(ready, true);
 });
 
-test('a wait that runs out of turns names the condition and its bound', async () => {
-	await assert.rejects(
+test('a wait that runs out of turns names the condition and its bound', async () =>
+	assert.rejects(
 		waitFor(() => false, 'the queued flush', { turns: 3 }),
 		(error: unknown) => error instanceof assert.AssertionError
 			&& error.message === 'Timed out after 3 turns waiting for the queued flush.',
-	);
-});
+	)
+);
 
 test('a wait spends every turn it is given before it fails', async () => {
 	let evaluations = 0;

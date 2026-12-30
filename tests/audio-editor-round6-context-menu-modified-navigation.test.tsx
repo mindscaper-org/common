@@ -11,8 +11,8 @@ import { createReactTestRoot, installReactTestDom, reactProps, type ReactTestEle
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const ownership of ['ctrlKey', 'altKey', 'metaKey', 'defaultPrevented'] as const) {
-	test(`context-menu navigation leaves ${ownership} events with their owner`, async context => {
-		await withMenu(context, async (dom, dispatch) => {
+	test(`context-menu navigation leaves ${ownership} events with their owner`, async context =>
+		withMenu(context, async (dom, dispatch) => {
 			const menu = dom.one('[role="menu"]');
 			const [first, last] = menu.querySelectorAll('[role="menuitem"]');
 			assert.ok(first && last);
@@ -29,11 +29,11 @@ for (const ownership of ['ctrlKey', 'altKey', 'metaKey', 'defaultPrevented'] as 
 			await dispatch({ ...event, [ownership]: false });
 			assert.equal(first.ownerDocument.activeElement, last);
 			assert.equal(prevented, 1);
-		});
-	});
+		})
+	);
 
-	test(`submenu entry leaves ${ownership} arrows with their owner`, async context => {
-		await withMenu(context, async dom => {
+	test(`submenu entry leaves ${ownership} arrows with their owner`, async context =>
+		withMenu(context, async dom => {
 			const parent = dom.one('[role="menuitem"]');
 			parent.focus();
 			let prevented = 0;
@@ -47,8 +47,8 @@ for (const ownership of ['ctrlKey', 'altKey', 'metaKey', 'defaultPrevented'] as 
 			await act(async () => { reactProps(parent).onKeyDown?.({ ...event, [ownership]: false }); });
 			assert.ok(dom.find('.context-menu-submenu'));
 			assert.equal(prevented, 1);
-		}, true);
-	});
+		}, true)
+	);
 }
 
 async function withMenu(

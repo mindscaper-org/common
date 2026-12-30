@@ -179,8 +179,8 @@ test('browser lock release proves a crashed session stopped and permits reclamat
 	});
 });
 
-test('without browser locks, an unprovable crashed session remains protective', async () => {
-	await withBrowserLocks(null, async () => {
+test('without browser locks, an unprovable crashed session remains protective', async () =>
+	withBrowserLocks(null, async () => {
 		const database = createInstrumentedIndexedDB();
 		const databaseName = `cross-tab-unprovable-${crypto.randomUUID()}`;
 		const store = createProjectStore({
@@ -205,11 +205,11 @@ test('without browser locks, an unprovable crashed session remains protective', 
 		} finally {
 			await store.close();
 		}
-	});
-});
+	})
+);
 
-test('clear can reclaim a crashed browser-lock session before erasing data', async () => {
-	await withBrowserLocks(new FakeBrowserLocks(), async () => {
+test('clear can reclaim a crashed browser-lock session before erasing data', async () =>
+	withBrowserLocks(new FakeBrowserLocks(), async () => {
 		const backing = createInstrumentedIndexedDB();
 		const databaseName = `cross-tab-crash-clear-${crypto.randomUUID()}`;
 		const store = createProjectStore({
@@ -230,8 +230,8 @@ test('clear can reclaim a crashed browser-lock session before erasing data', asy
 		} finally {
 			await store.close();
 		}
-	});
-});
+	})
+);
 
 test('session release rejects and drains an earlier database admission', async () => {
 	const { promise: pendingDatabase, resolve: resolveDatabase } = createTestDeferred<IDBDatabase | null>();

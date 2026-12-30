@@ -46,17 +46,17 @@ async function withField(check: (fixture: Fixture) => Promise<void>) {
 	}
 }
 
-test('a native spinner claims keyboard focus for Escape cancellation', async () => {
-	await withField(async field => {
+test('a native spinner claims keyboard focus for Escape cancellation', async () =>
+	withField(async field => {
 		assert.equal(field.focused(), false);
 		await field.pointer('Down');
 		assert.equal(field.focused(), true);
 		await field.pointer('Up');
-	});
-});
+	})
+);
 
-test('Nyquist Escape rejects the remainder of a held native spinner until its release', async () => {
-	await withField(async field => {
+test('Nyquist Escape rejects the remainder of a held native spinner until its release', async () =>
+	withField(async field => {
 		await field.pointer('Down'); await field.change(2); await field.key('Escape');
 		assert.equal(field.value(), 0);
 		await field.change(3); await field.change(4);
@@ -64,24 +64,24 @@ test('Nyquist Escape rejects the remainder of a held native spinner until its re
 		assert.equal(field.value(), 0, 'native repeats cannot restart the canceled edit');
 		await field.change(1); await field.key('Enter');
 		assert.equal(field.value(), 1, 'fresh keyboard entry remains available after release');
-	});
-});
+	})
+);
 
-test('a foreign contact cannot retire the canceled Nyquist spinner owner', async () => {
-	await withField(async field => {
+test('a foreign contact cannot retire the canceled Nyquist spinner owner', async () =>
+	withField(async field => {
 		await field.pointer('Down'); await field.change(2); await field.key('Escape');
 		await field.pointer('Up', 8); await field.change(3);
 		assert.equal(field.value(), 0);
 		await field.pointer('Up'); await field.change(1); await field.key('Enter');
 		assert.equal(field.value(), 1);
-	});
-});
+	})
+);
 
-test('ordinary pointer release and caret clicks retain the existing Nyquist focus-session rollback', async () => {
-	await withField(async field => {
+test('ordinary pointer release and caret clicks retain the existing Nyquist focus-session rollback', async () =>
+	withField(async field => {
 		await field.pointer('Down'); await field.change(2); await field.pointer('Up');
 		await field.pointer('Down', 8); await field.pointer('Up', 8); await field.change(3);
 		await field.key('Escape'); await field.blur();
 		assert.equal(field.value(), 0, 'caret repositioning does not commit the in-progress draft');
-	});
-});
+	})
+);

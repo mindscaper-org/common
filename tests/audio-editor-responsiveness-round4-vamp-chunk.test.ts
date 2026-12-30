@@ -19,8 +19,8 @@ const externalModules: Readonly<Record<string, string>> = {
 	'../AudioEditorDialogShell.tsx': 'export default function DialogShell() {}',
 };
 
-test('the actual Vamp dialog and lookup hook cold-import without an owner-entry initializer cycle', async () => {
-	await withTestTempDirectory('soundscaper-round4-vamp-chunk-', async (directory) => {
+test('the actual Vamp dialog and lookup hook cold-import without an owner-entry initializer cycle', async () =>
+	withTestTempDirectory('soundscaper-round4-vamp-chunk-', async (directory) => {
 		// Keep the real dialog/hook source and production owner rules. External
 		// rendering/native dependencies are never invoked by this cold import.
 		const bundle = await rolldown({
@@ -56,5 +56,5 @@ test('the actual Vamp dialog and lookup hook cold-import without an owner-entry 
 			assert.equal(typeof loaded.default, 'function');
 			assert.ok(Object.hasOwn(owner.modules, hook), 'the lookup hook belongs with its actual lazy dialog owner');
 		} finally { await bundle.close(); }
-	});
-});
+	})
+);

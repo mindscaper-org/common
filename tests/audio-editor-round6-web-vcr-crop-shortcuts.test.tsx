@@ -13,21 +13,21 @@ import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const modifier of ['ctrlKey', 'metaKey', 'altKey', 'defaultPrevented'] as const) {
 	for (const handle of ['move', 'top-left'] as const) {
-		test(`${handle} crop keeps ${modifier} arrow ownership`, async () => {
-			await withPreview(async (dom, crops) => {
+		test(`${handle} crop keeps ${modifier} arrow ownership`, async () =>
+			withPreview(async (dom, crops) => {
 				let prevented = false;
 				const control = dom.one(`.kw-web-vcr__crop-handle--${handle}`);
 				await act(async () => reactProps(control).onKeyDown({ key: 'ArrowRight', [modifier]: true,
 					preventDefault() { prevented = true; } }));
 				assert.equal(prevented, false, 'modified or already handled input remains owned by its caller');
 				assert.deepEqual(crops, []);
-			});
-		});
+			})
+		);
 	}
 }
 for (const shiftKey of [false, true]) {
-	test(`${shiftKey ? 'Shift' : 'plain'} crop arrows retain ordinary authored movement`, async () => {
-		await withPreview(async (dom, crops) => {
+	test(`${shiftKey ? 'Shift' : 'plain'} crop arrows retain ordinary authored movement`, async () =>
+		withPreview(async (dom, crops) => {
 			let prevented = false;
 			await act(async () => reactProps(dom.one('.kw-web-vcr__crop-handle--move')).onKeyDown({ key: 'ArrowRight', shiftKey,
 				preventDefault() { prevented = true; } }));
@@ -35,8 +35,8 @@ for (const shiftKey of [false, true]) {
 			assert.equal(crops.length, 1);
 			assert.equal(crops[0].x, 0.1 + (shiftKey ? 10 : 1) / 1920);
 			assert.equal(crops[0].y, 0.2);
-		});
-	});
+		})
+	);
 }
 
 async function withPreview(check: (dom: ReturnType<typeof installReactTestDom>, crops: WebVcrCrop[]) => Promise<void>) {

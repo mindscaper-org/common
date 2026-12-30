@@ -62,27 +62,27 @@ async function withFlyout(context: TestContext, closeOnEscape: boolean,
 	}
 }
 
-test('shared flyout leaves native composing Escape with the unfinished search', async context => {
-	await withFlyout(context, true, async ({ dom, key, closed }) => {
+test('shared flyout leaves native composing Escape with the unfinished search', async context =>
+	withFlyout(context, true, async ({ dom, key, closed }) => {
 		const search = dom.one('[data-search]');
 		assert.equal(await key('Escape', true), 0);
 		assert.equal(closed(), 0);
 		assert.equal(search.isConnected, true);
 		assert.equal(search.value, 'とう');
 		assert.equal(search.ownerDocument.activeElement === search, true);
-	});
-});
+	})
+);
 
-test('shared flyout retains completed Escape, trigger focus and listener cleanup', async context => {
-	await withFlyout(context, true, async ({ dom, listeners, key, closed }) => {
+test('shared flyout retains completed Escape, trigger focus and listener cleanup', async context =>
+	withFlyout(context, true, async ({ dom, listeners, key, closed }) => {
 		const search = dom.one('[data-search]');
 		assert.equal(await key('Escape', false), 1);
 		assert.equal(closed(), 1);
 		assert.equal(search.isConnected, false);
 		assert.equal(listeners.size, 0);
 		assert.equal(dom.container.ownerDocument.activeElement === dom.one('[data-trigger]'), true);
-	});
-});
+	})
+);
 
 test('shared flyout retains unrelated keys and disabled Escape dismissal', async context => {
 	await withFlyout(context, true, async ({ key, closed }) => {

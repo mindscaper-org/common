@@ -195,8 +195,8 @@ test('startup recovery skips files still owned by a live export', async () => {
 	});
 });
 
-test('temporary memory sinks copy all buffer view types and reject writes after closing', async () => {
-	await withNavigator({ storage: { getDirectory: async () => { throw new Error('not supported'); } } }, async () => {
+test('temporary memory sinks copy all buffer view types and reject writes after closing', async () =>
+	withNavigator({ storage: { getDirectory: async () => { throw new Error('not supported'); } } }, async () => {
 		const sink = await createTemporaryFileSink('mix.wav', copy);
 		assert.equal(sink.persistent, false);
 		const data = Uint8Array.of(1, 2, 3, 4);
@@ -213,8 +213,8 @@ test('temporary memory sinks copy all buffer view types and reject writes after 
 		await assert.rejects(() => sink.close('audio/wav'), /temporary export closed/u);
 		await sink.remove();
 		await sink.abort();
-	});
-});
+	})
+);
 
 test('a finalized in-memory export drops the staging chunks while keeping its Blob readable', async (context) => {
 	const RealBlob = globalThis.Blob;
@@ -292,8 +292,8 @@ test('temporary persistent sinks serialize writes, close handles, and tolerate c
 	assert.equal(events.includes('abort'), true);
 });
 
-test('streaming ZIP archives accept blobs and typed bytes, then become immutable', async () => {
-	await withNavigator({ storage: {} }, async () => {
+test('streaming ZIP archives accept blobs and typed bytes, then become immutable', async () =>
+	withNavigator({ storage: {} }, async () => {
 		const archive = await createStreamingZipArchive('stems.zip', 0, copy);
 		await archive.add('blob.raw', new Blob([Uint8Array.of(1, 2, 3)]));
 		await archive.add('empty.raw', new Uint8Array(0));
@@ -305,27 +305,27 @@ test('streaming ZIP archives accept blobs and typed bytes, then become immutable
 		await assert.rejects(() => archive.add('late.raw', Uint8Array.of(9)), /stem archive closed/u);
 		await first.cleanup();
 		await archive.abort();
-	});
-});
+	})
+);
 
-test('streaming ZIP archives require persistent storage for large stem sets', async () => {
-	await withNavigator({ storage: {} }, async () => {
+test('streaming ZIP archives require persistent storage for large stem sets', async () =>
+	withNavigator({ storage: {} }, async () => {
 		await assert.rejects(
 			() => createStreamingZipArchive('large.zip', 97 * 1024 ** 2, copy),
 			/size warning threshold/u,
 		);
-	});
-});
+	})
+);
 
-test('aborted ZIP archives reject additions and allow repeated aborts', async () => {
-	await withNavigator({ storage: {} }, async () => {
+test('aborted ZIP archives reject additions and allow repeated aborts', async () =>
+	withNavigator({ storage: {} }, async () => {
 		const archive = await createStreamingZipArchive('cancelled.zip', 0, copy);
 		await archive.abort();
 		await archive.abort();
 		await assert.rejects(() => archive.add('late.raw', Uint8Array.of(1)), /stem archive closed/u);
 		await assert.rejects(() => archive.finish(), /stem archive closed/u);
-	});
-});
+	})
+);
 
 test('ZIP finalization failures abort and remove partial OPFS archives', async () => {
 	const events: string[] = [];

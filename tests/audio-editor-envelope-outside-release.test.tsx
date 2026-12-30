@@ -15,8 +15,8 @@ import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const existingPoint of [false, true]) for (const release of ['mouseup', 'blur', 'lost primary'] as const) {
-	test(`clip-gain ${existingPoint ? 'point' : 'segment'} completes once after ${release}`, async context => {
-		await withEnvelope(context, existingPoint, async f => {
+	test(`clip-gain ${existingPoint ? 'point' : 'segment'} completes once after ${release}`, async context =>
+		withEnvelope(context, existingPoint, async f => {
 			await f.begin();
 			await f.move(12, 1);
 			assert.equal(f.updates(), 0, 'the held preview stays out of history');
@@ -33,12 +33,12 @@ for (const existingPoint of [false, true]) for (const release of ['mouseup', 'bl
 			assert.deepEqual(f.envelope(), existingPoint ? [{ frame: 24_000, value: 1 }] : []);
 			await f.begin(); await f.move(18, 1); await f.release('mouseup');
 			assert.equal(f.updates(), 2, 'a fresh drag still works after the retired gesture');
-		});
-	});
+		})
+	);
 }
 
-for (const auxiliary of [1, 2]) test(`clip gain retains the primary drag through auxiliary release ${auxiliary}`, async context => {
-	await withEnvelope(context, true, async f => {
+for (const auxiliary of [1, 2]) test(`clip gain retains the primary drag through auxiliary release ${auxiliary}`, async context =>
+	withEnvelope(context, true, async f => {
 		await f.begin(); await f.move(8, 1);
 		await f.dispatch('mouseup', { button: auxiliary, buttons: 1 });
 		assert.equal(f.updates(), 0);
@@ -47,28 +47,28 @@ for (const auxiliary of [1, 2]) test(`clip gain retains the primary drag through
 		assert.notDeepEqual(f.displayed(), previous, 'rerendering a held preview does not end its gesture');
 		await f.release('mouseup');
 		assert.equal(f.updates(), 1);
-	});
-});
+	})
+);
 
-test('Escape cancellation stays unpublished through blur and a missing-release move', async context => {
-	await withEnvelope(context, true, async f => {
+test('Escape cancellation stays unpublished through blur and a missing-release move', async context =>
+	withEnvelope(context, true, async f => {
 		await f.begin(); await f.move(12, 1);
 		await f.dispatch('keydown', { key: 'Escape' });
 		await f.release('blur'); await f.move(-25, 0); await f.release('mouseup');
 		assert.equal(f.updates(), 0);
 		assert.deepEqual(f.envelope(), [{ frame: 24_000, value: 1 }]);
-	});
-});
+	})
+);
 
-test('a replacement authored envelope retires the old preview before outside completion', async context => {
-	await withEnvelope(context, true, async f => {
+test('a replacement authored envelope retires the old preview before outside completion', async context =>
+	withEnvelope(context, true, async f => {
 		await f.begin(); await f.move(12, 1);
 		await f.replaceEnvelope();
 		await f.release('blur'); await f.move(-25, 0); await f.release('mouseup');
 		assert.equal(f.updates(), 0);
 		assert.deepEqual(f.envelope(), [{ frame: 24_000, value: .5 }]);
-	});
-});
+	})
+);
 
 type Release = 'mouseup' | 'blur' | 'lost primary';
 function assertPointsClose(actual: readonly EnvelopePoint[], expected: readonly EnvelopePoint[]) {

@@ -189,8 +189,8 @@ test('V7 staging rejects wrong owners, replayed streams, and tampered durable by
 	}
 });
 
-test('V7 staging refuses missing audio and plan/input identity substitution', async () => {
-	await withTestTempDirectory('framescaper-render-stage-refusal-', async (root) => {
+test('V7 staging refuses missing audio and plan/input identity substitution', async () =>
+	withTestTempDirectory('framescaper-render-stage-refusal-', async (root) => {
 		const audioPlan = createNativeMediaPlanEnvelopeV1(keyedPlan(true));
 		const carrier = framePack(audioPlan);
 		const staging = new FramescaperNativeRenderInputStaging({ root, mintStageId: () => STAGE_ID });
@@ -204,8 +204,8 @@ test('V7 staging refuses missing audio and plan/input identity substitution', as
 			]),
 			planFingerprint: 'ff'.repeat(32),
 		}), /plan identity|fingerprint/iu);
-	});
-});
+	})
+);
 
 test('V7 staging bounds pending stages and aggregate declared durable bytes before transfer', async () => {
 	const root = await allocateTestTempDirectory('framescaper-render-stage-quota-');
@@ -405,8 +405,8 @@ test('paused V7 cleanup preserves the durable stage while cancellation removes i
 	}
 });
 
-test('V7 startup reclamation refuses a forged ownership sidecar without deleting its directory', async () => {
-	await withTestTempDirectory('framescaper-render-stage-forged-owner-', async (root) => {
+test('V7 startup reclamation refuses a forged ownership sidecar without deleting its directory', async () =>
+	withTestTempDirectory('framescaper-render-stage-forged-owner-', async (root) => {
 		const envelope = createNativeMediaPlanEnvelopeV1(keyedPlan(false));
 		const carrier = framePack(envelope);
 		const staging = new FramescaperNativeRenderInputStaging({ root, mintStageId: () => STAGE_ID });
@@ -424,8 +424,8 @@ test('V7 startup reclamation refuses a forged ownership sidecar without deleting
 		});
 		await assert.rejects(() => restarted.reclaim([]), /authentication/iu);
 		await access(join(root, `stage-${STAGE_ID}`));
-	});
-});
+	})
+);
 
 function keyedPlan(includeAudio: boolean) {
 	return createVideoKeyframeExportPlanV7({

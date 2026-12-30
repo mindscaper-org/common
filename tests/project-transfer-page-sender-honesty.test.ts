@@ -53,8 +53,8 @@ const SENDING = Object.freeze({
 	loopback: false,
 });
 
-test('a transfer the protocol cut short still tells the sender which projects crossed', async () => {
-	await withCutShortSend(({ sender, sendingStore }) => {
+test('a transfer the protocol cut short still tells the sender which projects crossed', async () =>
+	withCutShortSend(({ sender, sendingStore }) => {
 		const summary = sender.document.summaryText();
 		const rows = sender.document.rowText();
 		assert.ok(
@@ -69,8 +69,8 @@ test('a transfer the protocol cut short still tells the sender which projects cr
 		assert.match(summary, /1 of 3|of 3 projects/u, `and it has to say how far it got; saw ${summary}`);
 		assert.equal(sender.document.completeFlag(), 'false');
 		assert.deepEqual(sendingStore.deletions, [], 'the sending origin still loses nothing');
-	});
-});
+	})
+);
 
 test('the sending page never describes an archive it never posted as one that may have crossed', async () => {
 	// One run, three states. The peer dies while importing the second archive:

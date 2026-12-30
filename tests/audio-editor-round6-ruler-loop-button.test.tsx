@@ -8,25 +8,25 @@ import { TimelineRuler } from '../vendor/audacity-design-system/components/src/T
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
-for (const button of [0, 1, 2]) test(`playback loop ruler admission, mouse button ${button}`, async () => {
-	await mounted(async (surface, toggles) => {
+for (const button of [0, 1, 2]) test(`playback loop ruler admission, mouse button ${button}`, async () =>
+	mounted(async (surface, toggles) => {
 		await act(async () => reactProps(surface).onMouseDown?.(mouse(button)));
 		await act(async () => reactProps(surface).onMouseUp?.(mouse(button)));
 		assert.equal(toggles.length, button === 0 ? 1 : 0);
 		await act(async () => reactProps(surface).onMouseUp?.(mouse(0)));
 		assert.equal(toggles.length, button === 0 ? 1 : 0, 'the completed click cannot be reused');
-	});
-});
+	})
+);
 
-test('a secondary release cannot complete an active primary ruler click', async () => {
-	await mounted(async (surface, toggles) => {
+test('a secondary release cannot complete an active primary ruler click', async () =>
+	mounted(async (surface, toggles) => {
 		await act(async () => reactProps(surface).onMouseDown?.(mouse(0)));
 		await act(async () => reactProps(surface).onMouseUp?.(mouse(2)));
 		assert.equal(toggles.length, 0);
 		await act(async () => reactProps(surface).onMouseUp?.(mouse(0)));
 		assert.equal(toggles.length, 1);
-	});
-});
+	})
+);
 
 function mouse(button: number) { return { button, clientX: 112, clientY: 5 }; }
 

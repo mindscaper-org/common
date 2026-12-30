@@ -48,7 +48,5 @@ function archiveEntries(invalidMember: 'manifest.json' | 'project.json') {
 }
 
 for (const member of ['manifest.json', 'project.json'] as const) {
-	test(`Scape envelope rejects invalid UTF-8 in ${member}`, async () => {
-		await assert.rejects(readScapeArchiveEnvelope(archiveEntries(member)), /UTF-8|encoded data/iu);
-	});
+	test(`Scape envelope rejects invalid UTF-8 in ${member}`, async () => assert.rejects(readScapeArchiveEnvelope(archiveEntries(member)), /UTF-8|encoded data/iu));
 }

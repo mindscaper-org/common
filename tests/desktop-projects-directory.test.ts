@@ -127,8 +127,8 @@ test('non-Linux platforms keep the native chooser directory without reading XDG 
 	}
 });
 
-test('Projects reads the user-dirs file without creating directories', async () => {
-	await withTestTempDirectory('soundscaper-projects-directory-', async (fixture) => {
+test('Projects reads the user-dirs file without creating directories', async () =>
+	withTestTempDirectory('soundscaper-projects-directory-', async (fixture) => {
 		const configBase = join(fixture, 'config');
 		await mkdir(configBase);
 		await writeFile(join(configBase, 'user-dirs.dirs'),
@@ -141,5 +141,5 @@ test('Projects reads the user-dirs file without creating directories', async () 
 			...defaults, homePath: fixture, configHomePath: join(fixture, 'missing-config'),
 		}), join(fixture, 'Projects'));
 		await assert.rejects(stat(join(fixture, 'Projects')), { code: 'ENOENT' });
-	});
-});
+	})
+);

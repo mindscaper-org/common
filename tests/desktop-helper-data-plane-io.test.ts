@@ -30,8 +30,8 @@ const LIVE_INPUT: HelperDataPlaneInputReservation = Object.freeze({
 	byteLength: 1, maximumChunkBytes: 1, maximumInFlightChunks: 1,
 });
 
-test('data-plane file IO preserves exact bytes with sequence, digest, and acknowledgement backpressure', async () => {
-	await withTestTempDirectory('framescaper-plane-', async (directory) => {
+test('data-plane file IO preserves exact bytes with sequence, digest, and acknowledgement backpressure', async () =>
+	withTestTempDirectory('framescaper-plane-', async (directory) => {
 		const source = join(directory, 'source.bin');
 		const destination = join(directory, 'destination.bin');
 		await writeFile(source, BYTES);
@@ -42,11 +42,11 @@ test('data-plane file IO preserves exact bytes with sequence, digest, and acknow
 		assert.deepEqual(await Promise.all([sent, received]), [completion(transfer), completion(transfer)]);
 		assert.deepEqual(await readFile(destination), BYTES);
 		assert.equal(host.maximumUnacknowledged, 1, 'the implementation uses strict one-chunk backpressure');
-	});
-});
+	})
+);
 
-test('a receive refused by an existing spool leaves that existing file alone', async () => {
-	await withTestTempDirectory('framescaper-plane-', async (directory) => {
+test('a receive refused by an existing spool leaves that existing file alone', async () =>
+	withTestTempDirectory('framescaper-plane-', async (directory) => {
 		const destination = join(directory, 'destination.bin');
 		const preexisting = Buffer.from('bytes a previous attempt already spooled');
 		await writeFile(destination, preexisting);
@@ -60,8 +60,8 @@ test('a receive refused by an existing spool leaves that existing file alone', a
 		);
 		assert.deepEqual(await readFile(destination), preexisting,
 			'a no-clobber refusal must not become data loss');
-	});
-});
+	})
+);
 
 test('tamper, reordering, oversize chunks, and early completion remove the partial spool', async () => {
 	for (const message of [
@@ -91,8 +91,8 @@ test('tamper, reordering, oversize chunks, and early completion remove the parti
 	}
 });
 
-test('a cancel arriving on a full in-flight window is a cancellation, not backpressure', async () => {
-	await withTestTempDirectory('framescaper-plane-cancel-', async (directory) => {
+test('a cancel arriving on a full in-flight window is a cancellation, not backpressure', async () =>
+	withTestTempDirectory('framescaper-plane-cancel-', async (directory) => {
 		const destination = join(directory, 'partial.bin');
 		const [, helper] = portPair();
 		const receive = receiveHelperDataPlaneFile({
@@ -110,11 +110,11 @@ test('a cancel arriving on a full in-flight window is a cancellation, not backpr
 		});
 		await assert.rejects(receive, /cancelled the stream/u,
 			'the failure must name the cancellation, not an invented backpressure violation');
-	});
-});
+	})
+);
 
-test('abort propagates a typed cancellation and closes both stream ends', async () => {
-	await withTestTempDirectory('framescaper-plane-abort-', async (directory) => {
+test('abort propagates a typed cancellation and closes both stream ends', async () =>
+	withTestTempDirectory('framescaper-plane-abort-', async (directory) => {
 		const [, helper] = portPair();
 		const abort = new AbortController();
 		const receive = receiveHelperDataPlaneFile({
@@ -131,8 +131,8 @@ test('abort propagates a typed cancellation and closes both stream ends', async 
 		assert.equal(helper.messages.some((message) => (
 			typeOf(message) === 'cancel' && streamOf(message) === 'ab'.repeat(20)
 		)), true);
-	});
-});
+	})
+);
 
 test('a closed peer settles an incomplete data-plane receive', async () => {
 	const { port1, port2 } = new MessageChannel();

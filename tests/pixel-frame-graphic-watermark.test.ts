@@ -173,11 +173,11 @@ test('pre-abort and later source or graphic detachment refuse without publishing
 	}
 });
 
-test('output detachment during the scoped consumer refuses successful delivery', async () => {
-	await assert.rejects(withGraphicWatermarkPixelFrameV1(request(), result => {
+test('output detachment during the scoped consumer refuses successful delivery', async () =>
+	assert.rejects(withGraphicWatermarkPixelFrameV1(request(), result => {
 		structuredClone(result.pixels.buffer, { transfer: [result.pixels.buffer] });
-	}, options), /detached/u);
-});
+	}, options), /detached/u)
+);
 
 test('Rec.709 delivery keeps its declared transfer while blending an sRGB graphic in shared linear light', async () => {
 	const source = { descriptor: { ...descriptor(2, 1), primaries: 'bt709', transfer: 'bt709' },

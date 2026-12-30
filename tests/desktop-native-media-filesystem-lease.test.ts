@@ -29,8 +29,8 @@ test('one small native file is hashed with a size-matched buffer and no EOF read
 	assert.equal(buffer.byteLength, 5);
 });
 
-test('leased output cleanup refuses to unlink a replacement identity', async () => {
-	await withTestTempDirectory('framescaper-output-lease-', async (root) => {
+test('leased output cleanup refuses to unlink a replacement identity', async () =>
+	withTestTempDirectory('framescaper-output-lease-', async (root) => {
 		const path = join(root, '.output.tmp');
 		const displaced = join(root, '.output.displaced');
 		await writeFile(path, 'host output');
@@ -42,11 +42,11 @@ test('leased output cleanup refuses to unlink a replacement identity', async () 
 			/authenticated identity, length, or digest/u,
 		);
 		assert.equal(String(await readFile(path)), 'replacement output');
-	});
-});
+	})
+);
 
-test('leased reservation cleanup refuses to remove a replacement directory identity', async () => {
-	await withTestTempDirectory('framescaper-directory-lease-', async (root) => {
+test('leased reservation cleanup refuses to remove a replacement directory identity', async () =>
+	withTestTempDirectory('framescaper-directory-lease-', async (root) => {
 		const path = join(root, 'reservation');
 		const displaced = join(root, 'reservation-displaced');
 		await mkdir(path);
@@ -60,5 +60,5 @@ test('leased reservation cleanup refuses to remove a replacement directory ident
 		);
 		assert.equal((await stat(path)).isDirectory(), true);
 		assert.equal(String(await readFile(join(path, 'belongs-to-replacement'))), 'keep');
-	});
-});
+	})
+);

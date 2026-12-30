@@ -86,6 +86,4 @@ test('EAR renders the full bed and object programme without changing input or du
 	assert.throws(() => gains.object({ azimuth: 0, elevation: 0, distance: 1 }), /closed/u);
 });
 
-test('a corrupt renderer is rejected before instantiation', async () => {
-	await assert.rejects(createEarGainCalculator(Uint8Array.of(0, 1, 2), '5.1'), /integrity/u);
-});
+test('a corrupt renderer is rejected before instantiation', async () => assert.rejects(createEarGainCalculator(Uint8Array.of(0, 1, 2), '5.1'), /integrity/u));

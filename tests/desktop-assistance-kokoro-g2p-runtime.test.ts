@@ -278,10 +278,10 @@ test('a missing manifest fails before process launch', async (t) => {
 });
 
 test('cancelling the runtime-family thread waits for its hanging G2P child to exit',
-	async (t) => await assertThreadStopsG2pChild(t, false));
+	async (t) => assertThreadStopsG2pChild(t, false));
 
 test('a runtime-family thread protocol violation stops its hanging G2P child',
-	async (t) => await assertThreadStopsG2pChild(t, true));
+	async (t) => assertThreadStopsG2pChild(t, true));
 
 async function assertThreadStopsG2pChild(
 	t: { after(callback: () => Promise<void>): void },

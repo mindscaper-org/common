@@ -95,18 +95,18 @@ function footerButton(dom: MountedDialog['dom'], label: string) {
 	return button;
 }
 
-test('Fades dialog mounts in its owning editor overlay outside the timeline row', async () => {
-	await withDialog(clip, async ({ dom, host, row }) => {
+test('Fades dialog mounts in its owning editor overlay outside the timeline row', async () =>
+	withDialog(clip, async ({ dom, host, row }) => {
 		const dialog = dom.one('.audio-editor-fades-dialog');
 		assert.equal(host.contains(dialog), true, 'the explicit editor overlay owns the modal');
 		assert.equal(row.contains(dialog), false, 'the modal escapes the track row stacking context');
 		assert.equal(dialog.getAttribute('role'), 'dialog');
 		assert.equal(dialog.getAttribute('aria-modal'), 'true');
-	});
-});
+	})
+);
 
-test('Fades footer pointer and click events never reach the originating timeline row', async () => {
-	await withDialog(clip, async ({ dom, dispatch, row, rowEvents, closed, applied }) => {
+test('Fades footer pointer and click events never reach the originating timeline row', async () =>
+	withDialog(clip, async ({ dom, dispatch, row, rowEvents, closed, applied }) => {
 		await dispatch(row, 'pointerdown');
 		assert.equal(rowEvents(), 1, 'the originating row handler receives ordinary timeline events');
 		for (const label of ['Apply', 'Cancel']) {
@@ -116,31 +116,31 @@ test('Fades footer pointer and click events never reach the originating timeline
 		assert.equal(closed(), 2, 'both footer actions still work');
 		assert.equal(rowEvents(), 1, 'React portal bubbling must not activate clip selection or dragging');
 		assert.deepEqual(applied, []);
-	});
-});
+	})
+);
 
 for (const fades of [{}, { fadeInFrames: 0, fadeOutFrames: 0 }]) {
-	test(`unchanged Fades Apply does not publish with ${Object.keys(fades).length ? 'explicit zero' : 'absent'} fades`, async () => {
-		await withDialog({ ...clip, ...fades }, async ({ dom, dispatch, applied, closed }) => {
+	test(`unchanged Fades Apply does not publish with ${Object.keys(fades).length ? 'explicit zero' : 'absent'} fades`, async () =>
+		withDialog({ ...clip, ...fades }, async ({ dom, dispatch, applied, closed }) => {
 			await dispatch(footerButton(dom, 'Apply'), 'click');
 			assert.deepEqual(applied, []);
 			assert.equal(closed(), 1);
-		});
-	});
+		})
+	);
 }
 
-test('typing zero for an absent fade remains an unchanged Apply', async () => {
-	await withDialog(clip, async ({ dom, dispatch, previews, applied, closed }) => {
+test('typing zero for an absent fade remains an unchanged Apply', async () =>
+	withDialog(clip, async ({ dom, dispatch, previews, applied, closed }) => {
 		await act(async () => { reactProps(dom.one('.number-stepper__input')).onChange({ target: { value: '0.000' } }); });
 		assert.equal(previews.at(-1)?.fadeInFrames, 0, 'the input really produced an explicit zero preview');
 		await dispatch(footerButton(dom, 'Apply'), 'click');
 		assert.deepEqual(applied, [], 'missing optional fade lengths and zero have the same meaning');
 		assert.equal(closed(), 1);
-	});
-});
+	})
+);
 
-test('edited Fades Apply publishes once and retains footer event isolation', async () => {
-	await withDialog(clip, async ({ dom, dispatch, applied, previews, rowEvents, closed }) => {
+test('edited Fades Apply publishes once and retains footer event isolation', async () =>
+	withDialog(clip, async ({ dom, dispatch, applied, previews, rowEvents, closed }) => {
 		await act(async () => { reactProps(dom.one('.number-stepper__input')).onChange({ target: { value: '0.500' } }); });
 		assert.deepEqual(previews.at(-1), { fadeInShape: 2, fadeInFrames: 24_000 });
 		const button = footerButton(dom, 'Apply');
@@ -149,12 +149,12 @@ test('edited Fades Apply publishes once and retains footer event isolation', asy
 		assert.deepEqual(applied, [{ fadeInShape: 2, fadeInFrames: 24_000 }]);
 		assert.equal(closed(), 1);
 		assert.equal(rowEvents(), 0);
-	});
-});
+	})
+);
 
 for (const preset of [{ id: 'exponential', shape: 3 }, { id: 'linear', shape: undefined }]) {
-	test(`editing a new fade length preserves its selected ${preset.id} shape`, async () => {
-		await withDialog(clip, async ({ dom, dispatch, applied, previews }) => {
+	test(`editing a new fade length preserves its selected ${preset.id} shape`, async () =>
+		withDialog(clip, async ({ dom, dispatch, applied, previews }) => {
 			await act(async () => { reactProps(dom.one('.number-stepper__input')).onChange({ target: { value: '0.300' } }); });
 			await act(async () => { reactProps(dom.one('select')).onChange({ currentTarget: { value: preset.id } }); });
 			assert.equal(previews.at(-1)?.fadeInShape, preset.shape);
@@ -162,6 +162,6 @@ for (const preset of [{ id: 'exponential', shape: 3 }, { id: 'linear', shape: un
 			assert.deepEqual(previews.at(-1), { fadeInShape: preset.shape, fadeInFrames: 24_000 });
 			await dispatch(footerButton(dom, 'Apply'), 'click');
 			assert.deepEqual(applied, [{ fadeInShape: preset.shape, fadeInFrames: 24_000 }]);
-		});
-	});
+		})
+	);
 }

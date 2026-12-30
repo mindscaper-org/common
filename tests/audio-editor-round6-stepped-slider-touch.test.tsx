@@ -49,19 +49,19 @@ async function mounted(run: (props: InputProps, calls: string[]) => void) {
 
 const pointer = (pointerId: number, primary = true, button = 0): Pointer => ({ pointerId, isPrimary: primary, button, preventDefault() {} });
 
-test('the shared native slider prevents a second pointer default before it can steal the held range', async () => {
-	await mounted((props, calls) => {
+test('the shared native slider prevents a second pointer default before it can steal the held range', async () =>
+	mounted((props, calls) => {
 		props.onPointerDown(pointer(7));
 		let prevented = false;
 		props.onPointerDown({ ...pointer(8, false), preventDefault() { prevented = true; } });
 		assert.equal(prevented, true);
 		assert.deepEqual(calls, ['begin']);
-	});
-});
+	})
+);
 
 for (const end of ['onPointerUp', 'onPointerCancel'] as const) {
-	test(`the shared native slider ignores another pointer's ${end}`, async () => {
-		await mounted((props, calls) => {
+	test(`the shared native slider ignores another pointer's ${end}`, async () =>
+		mounted((props, calls) => {
 			props.onPointerDown(pointer(7));
 			props.onChange({ currentTarget: { value: '.6' } });
 			props[end](pointer(8, false));
@@ -69,33 +69,33 @@ for (const end of ['onPointerUp', 'onPointerCancel'] as const) {
 			props.onChange({ currentTarget: { value: '.8' } });
 			props.onPointerUp(pointer(7));
 			assert.deepEqual(calls, ['begin', 'change:0.6', 'change:0.8', 'end:0.8']);
-		});
-	});
+		})
+	);
 }
 
-test('the shared native slider refuses nonprimary buttons without starting a transaction', async () => {
-	await mounted((props, calls) => {
+test('the shared native slider refuses nonprimary buttons without starting a transaction', async () =>
+	mounted((props, calls) => {
 		let prevented = false;
 		props.onPointerDown({ ...pointer(7, true, 2), preventDefault() { prevented = true; } });
 		assert.equal(prevented, true);
 		assert.deepEqual(calls, []);
-	});
-});
+	})
+);
 
-test('the shared native slider completes the owning primary range gesture once', async () => {
-	await mounted((props, calls) => {
+test('the shared native slider completes the owning primary range gesture once', async () =>
+	mounted((props, calls) => {
 		props.onPointerDown(pointer(7));
 		props.onChange({ currentTarget: { value: '.6' } });
 		props.onChange({ currentTarget: { value: '.8' } });
 		props.onPointerUp(pointer(7));
 		props.onPointerUp(pointer(7));
 		assert.deepEqual(calls, ['begin', 'change:0.6', 'change:0.8', 'end:0.8']);
-	});
-});
+	})
+);
 
 
-test('canceling the owning pointer restores the held draft before a later healthy gesture', async () => {
-	await mounted((props, calls) => {
+test('canceling the owning pointer restores the held draft before a later healthy gesture', async () =>
+	mounted((props, calls) => {
 		props.onPointerDown(pointer(7));
 		props.onChange({ currentTarget: { value: '.6' } });
 		props.onPointerCancel(pointer(7));
@@ -107,11 +107,11 @@ test('canceling the owning pointer restores the held draft before a later health
 		props.onChange({ currentTarget: { value: '.7' } });
 		props.onPointerUp(pointer(9));
 		assert.deepEqual(calls, ['begin', 'change:0.6', 'cancel', 'begin', 'change:0.7', 'end:0.7']);
-	});
-});
+	})
+);
 
-test('Escape keeps restoring a canceled held pointer after another finger releases', async () => {
-	await mounted((props, calls) => {
+test('Escape keeps restoring a canceled held pointer after another finger releases', async () =>
+	mounted((props, calls) => {
 		props.onPointerDown(pointer(7));
 		props.onChange({ currentTarget: { value: '.6' } });
 		props.onKeyDown({ key: 'Escape', preventDefault() {}, stopPropagation() {} });
@@ -120,5 +120,5 @@ test('Escape keeps restoring a canceled held pointer after another finger releas
 		props.onChange(late);
 		assert.equal(late.currentTarget.value, '0.5');
 		assert.deepEqual(calls, ['begin', 'change:0.6', 'cancel']);
-	});
-});
+	})
+);

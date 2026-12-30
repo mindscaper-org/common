@@ -41,8 +41,8 @@ test('pixel task yield preserves the native scheduler receiver and joins its con
 });
 
 for (const [name, value] of [['absent scheduler', undefined], ['absent yield method', {}], ['noncallable yield method', { yield: 7 }]] as const) {
-	test(`pixel task yield joins one real timer for ${name}`, OPTIONS, async () => {
-		await withScheduler(value, async timerCalls => {
+	test(`pixel task yield joins one real timer for ${name}`, OPTIONS, async () =>
+		withScheduler(value, async timerCalls => {
 			let completed = false;
 			const work = yieldPixelFrameTaskV1().then(() => { completed = true; return { outcome: 'success' as const }; },
 				(failure: unknown) => ({ outcome: 'failure' as const, failure }));
@@ -52,8 +52,8 @@ for (const [name, value] of [['absent scheduler', undefined], ['absent yield met
 				const result = await work; if (result.outcome === 'failure') throw result.failure;
 				assert.equal(completed, true); assert.equal(timerCalls(), 1);
 			} finally { await work; }
-		});
-	});
+		})
+	);
 }
 
 for (const mode of ['synchronous throw', 'promise rejection'] as const) {

@@ -103,8 +103,8 @@ async function fixture(run: (value: Fixture) => Promise<void>) {
 	}
 }
 
-test('native parameter drag serializes writes and delivers its latest position after a pending response', async () => {
-	await fixture(async ({ change, writes, settle, input }) => {
+test('native parameter drag serializes writes and delivers its latest position after a pending response', async () =>
+	fixture(async ({ change, writes, settle, input }) => {
 		await change('gain', .4)
 		await change('gain', .6)
 		await change('gain', .9)
@@ -116,10 +116,10 @@ test('native parameter drag serializes writes and delivers its latest position a
 		await settle(1)
 		assert.equal(reactProps(input('gain')).value, .9)
 	})
-})
+)
 
-test('another native parameter remains editable while a host write is pending', async () => {
-	await fixture(async ({ change, writes, settle, input }) => {
+test('another native parameter remains editable while a host write is pending', async () =>
+	fixture(async ({ change, writes, settle, input }) => {
 		await change('gain', .4)
 		await change('invert', true)
 		await settle(0)
@@ -127,18 +127,18 @@ test('another native parameter remains editable while a host write is pending', 
 		await settle(1)
 		assert.equal(reactProps(input('invert')).checked, true)
 	})
-})
+)
 
-test('disabled native parameter controls admit no host writes', async () => {
-	await fixture(async ({ render, change, writes }) => {
+test('disabled native parameter controls admit no host writes', async () =>
+	fixture(async ({ render, change, writes }) => {
 		await render('gain-1', true)
 		await change('gain', .9)
 		assert.equal(writes.length, 0)
 	})
-})
+)
 
-test('a disabled native parameter owner discards queued writes before the first response arrives', async () => {
-	await fixture(async ({ render, change, settle, writes, input }) => {
+test('a disabled native parameter owner discards queued writes before the first response arrives', async () =>
+	fixture(async ({ render, change, settle, writes, input }) => {
 		await change('gain', .4)
 		await change('gain', .9)
 		await change('invert', true)
@@ -148,10 +148,10 @@ test('a disabled native parameter owner discards queued writes before the first 
 		assert.equal(writes.length, 1)
 		assert.equal(reactProps(input('gain')).value, .4)
 	})
-})
+)
 
-test('changing native instances retires pending writes without modifying the replacement controls', async () => {
-	await fixture(async ({ render, change, settle, writes, input }) => {
+test('changing native instances retires pending writes without modifying the replacement controls', async () =>
+	fixture(async ({ render, change, settle, writes, input }) => {
 		await change('gain', .4)
 		await change('gain', .9)
 		await render('gain-2')
@@ -159,20 +159,20 @@ test('changing native instances retires pending writes without modifying the rep
 		assert.equal(writes.length, 1)
 		assert.equal(reactProps(input('gain')).value, .25)
 	})
-})
+)
 
-test('disposing native controls retires queued host writes', async () => {
-	await fixture(async ({ root, change, settle, writes }) => {
+test('disposing native controls retires queued host writes', async () =>
+	fixture(async ({ root, change, settle, writes }) => {
 		await change('gain', .4)
 		await change('gain', .9)
 		await act(async () => root.unmount())
 		await settle(0)
 		assert.equal(writes.length, 1)
 	})
-})
+)
 
-test('ordinary native Close waits for every accepted parameter position and completes once', async () => {
-	await fixture(async ({ change, settle, writes, close, closes }) => {
+test('ordinary native Close waits for every accepted parameter position and completes once', async () =>
+	fixture(async ({ change, settle, writes, close, closes }) => {
 		await change('gain', .4)
 		await change('gain', .9)
 		await close()
@@ -184,20 +184,20 @@ test('ordinary native Close waits for every accepted parameter position and comp
 		await settle(1)
 		assert.equal(closes(), 1)
 	})
-})
+)
 
-test('a pending native Close loses authority when the selected instance is replaced', async () => {
-	await fixture(async ({ change, settle, close, closes, render }) => {
+test('a pending native Close loses authority when the selected instance is replaced', async () =>
+	fixture(async ({ change, settle, close, closes, render }) => {
 		await change('gain', .4)
 		await close()
 		await render('gain-2')
 		await settle(0)
 		assert.equal(closes(), 0)
 	})
-})
+)
 
-test('double-click reset remains the last native parameter request during an earlier write', async () => {
-	await fixture(async ({ change, settle, writes, input }) => {
+test('double-click reset remains the last native parameter request during an earlier write', async () =>
+	fixture(async ({ change, settle, writes, input }) => {
 		await change('gain', .9)
 		await act(async () => { reactProps(input('gain')).onDoubleClick({ preventDefault() {}, stopPropagation() {} }) })
 		await settle(0)
@@ -205,10 +205,10 @@ test('double-click reset remains the last native parameter request during an ear
 		await settle(1)
 		assert.equal(reactProps(input('gain')).value, .25)
 	})
-})
+)
 
-test('an actual native host rejection reports failure and discards later queued changes', async () => {
-	await fixture(async ({ change, writes, text, close, closes }) => {
+test('an actual native host rejection reports failure and discards later queued changes', async () =>
+	fixture(async ({ change, writes, text, close, closes }) => {
 		await change('gain', .4)
 		await change('gain', .9)
 		await close()
@@ -219,4 +219,4 @@ test('an actual native host rejection reports failure and discards later queued 
 		await close()
 		assert.equal(closes(), 1)
 	})
-})
+)

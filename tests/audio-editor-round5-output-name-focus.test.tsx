@@ -75,8 +75,8 @@ async function mountedEditor(run: (editor: {
 }
 
 for (const key of ['Enter', 'Escape']) {
-	test(`output name ${key} completes once and returns keyboard continuation to its header`, async () => {
-		await mountedEditor(async editor => {
+	test(`output name ${key} completes once and returns keyboard continuation to its header`, async () =>
+		mountedEditor(async editor => {
 			await editor.change('Keyboard return');
 			await editor.key(key);
 			assert.equal(editor.input.isConnected, false);
@@ -85,17 +85,17 @@ for (const key of ['Enter', 'Escape']) {
 			await editor.blur();
 			assert.deepEqual(editor.committed, key === 'Enter' ? ['Keyboard return'] : [],
 				'a late native blur cannot publish the completed or canceled draft');
-		});
-	});
+		})
+	);
 }
 
-test('ordinary output name blur commits once and preserves the deliberately focused control', async () => {
-	await mountedEditor(async editor => {
+test('ordinary output name blur commits once and preserves the deliberately focused control', async () =>
+	mountedEditor(async editor => {
 		await editor.change('  Dialogue send  ');
 		editor.other.focus();
 		await editor.blur();
 		assert.equal(editor.input.isConnected, false);
 		assert.deepEqual(editor.committed, ['Dialogue send']);
 		assert.equal(editor.other.ownerDocument.activeElement === editor.other, true);
-	});
-});
+	})
+);

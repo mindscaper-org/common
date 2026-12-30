@@ -82,29 +82,29 @@ async function withDialog(
 	}
 }
 
-test('a nonmodal dialog initially focuses its control while its opener retains focus', async context => {
-	await withDialog(context, async fixture => {
+test('a nonmodal dialog initially focuses its control while its opener retains focus', async context =>
+	withDialog(context, async fixture => {
 		await fixture.open();
 		assert.equal(document.activeElement, fixture.opener);
 		assert.equal(fixture.pendingFrames(), 1);
 		await fixture.flushFrames();
 		assert.equal(document.activeElement, fixture.control('[data-first-control]'));
-	});
-});
+	})
+);
 
-test('a nonmodal dialog does not reclaim focus moved to an outside control before its initial frame', async context => {
-	await withDialog(context, async fixture => {
+test('a nonmodal dialog does not reclaim focus moved to an outside control before its initial frame', async context =>
+	withDialog(context, async fixture => {
 		await fixture.open();
 		fixture.outside.focus();
 		assert.equal(document.activeElement, fixture.outside);
 		await fixture.flushFrames();
 		assert.equal(document.activeElement, fixture.outside);
-	});
-});
+	})
+);
 
 for (const fallback of ['body', 'documentElement'] as const) {
-	test(`a nonmodal dialog takes initial focus after its removed opener leaves ${fallback} focused`, async context => {
-		await withDialog(context, async fixture => {
+	test(`a nonmodal dialog takes initial focus after its removed opener leaves ${fallback} focused`, async context =>
+		withDialog(context, async fixture => {
 			await fixture.open();
 			await fixture.removeOpener();
 			assert.equal(fixture.opener.isConnected, false);
@@ -112,40 +112,40 @@ for (const fallback of ['body', 'documentElement'] as const) {
 			document[fallback].focus();
 			await fixture.flushFrames();
 			assert.equal(document.activeElement, fixture.control('[data-first-control]'));
-		});
-	});
+		})
+	);
 }
 
-test('a dialog preserves a chosen control inside it before its initial frame', async context => {
-	await withDialog(context, async fixture => {
+test('a dialog preserves a chosen control inside it before its initial frame', async context =>
+	withDialog(context, async fixture => {
 		await fixture.open();
 		const chosen = fixture.control('[data-other-control]');
 		chosen.focus();
 		await fixture.flushFrames();
 		assert.equal(document.activeElement, chosen);
-	});
-});
+	})
+);
 
-test('a modal dialog still takes initial focus after focus moves outside it', async context => {
-	await withDialog(context, async fixture => {
+test('a modal dialog still takes initial focus after focus moves outside it', async context =>
+	withDialog(context, async fixture => {
 		await fixture.open({ modal: true });
 		fixture.outside.focus();
 		await fixture.flushFrames();
 		assert.equal(document.activeElement, fixture.control('[data-first-control]'));
-	});
-});
+	})
+);
 
-test('only the newest modal dialog takes initial focus when their frames are pending together', async context => {
-	await withDialog(context, async fixture => {
+test('only the newest modal dialog takes initial focus when their frames are pending together', async context =>
+	withDialog(context, async fixture => {
 		await fixture.open({ modal: true, stacked: true });
 		assert.equal(fixture.pendingFrames(), 2);
 		await fixture.flushFrames();
 		assert.equal(document.activeElement, fixture.control('[data-stacked-control]'));
-	});
-});
+	})
+);
 
-test('closing a dialog cancels its pending initial focus frame', async context => {
-	await withDialog(context, async fixture => {
+test('closing a dialog cancels its pending initial focus frame', async context =>
+	withDialog(context, async fixture => {
 		await fixture.open();
 		assert.equal(fixture.pendingFrames(), 1);
 		await fixture.close();
@@ -153,5 +153,5 @@ test('closing a dialog cancels its pending initial focus frame', async context =
 		fixture.outside.focus();
 		await fixture.flushFrames();
 		assert.equal(document.activeElement, fixture.outside);
-	});
-});
+	})
+);

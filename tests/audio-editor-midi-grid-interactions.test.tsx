@@ -22,17 +22,17 @@ interface GridFixture {
 	readonly pan: (pixels: number) => void;
 }
 
-test('clicking a piano-roll note gives its grid keyboard focus for note shortcuts', async () => {
-	await withGrid(async ({ dom, document }) => {
+test('clicking a piano-roll note gives its grid keyboard focus for note shortcuts', async () =>
+	withGrid(async ({ dom, document }) => {
 		await act(async () => {
 			reactProps(dom.one('[data-note-id="1"]')).onMouseDown?.({ currentTarget: dom.one('[data-note-id="1"]'), button: 0, clientX: 10, clientY: 10, preventDefault() {}, stopPropagation() {} });
 		});
 		assert.strictEqual(document.activeElement, dom.one('[tabindex="0"]'), 'note shortcuts must follow the clicked note');
-	});
-});
+	})
+);
 
-test('Caps Lock does not change the piano-roll Select All shortcut', async () => {
-	await withGrid(async ({ dom, deleted }) => {
+test('Caps Lock does not change the piano-roll Select All shortcut', async () =>
+	withGrid(async ({ dom, deleted }) => {
 		const grid = dom.one('[tabindex="0"]');
 		await act(async () => { reactProps(grid).onKeyDown?.({ key: 'A', ctrlKey: true, preventDefault() {}, stopPropagation() {} }); });
 		await act(async () => { reactProps(grid).onKeyDown?.({ key: 'Delete', stopPropagation() {} }); });
@@ -40,22 +40,22 @@ test('Caps Lock does not change the piano-roll Select All shortcut', async () =>
 	}, [
 		{ id: 1, pitch: 60, velocity: 100, startTime: 0, duration: 0.5, selected: true },
 		{ id: 2, pitch: 64, velocity: 100, startTime: 1, duration: 0.5, selected: false },
-	]);
-});
+	])
+);
 
-test('MIDI Select All releases distinct modified A shortcuts', async () => {
-	await withGrid(async ({ dom }) => {
+test('MIDI Select All releases distinct modified A shortcuts', async () =>
+	withGrid(async ({ dom }) => {
 		for (const modifier of ['shiftKey', 'altKey']) {
 			let prevented = false;
 			await act(async () => { reactProps(dom.one('[tabindex="0"]')).onKeyDown?.({ key: 'A', ctrlKey: true, [modifier]: true,
 				preventDefault() { prevented = true; }, stopPropagation() {} }); });
 			assert.equal(prevented, false);
 		}
-	});
-});
+	})
+);
 
-test('resizing a selected note keeps the complete resized selection for the next Delete', async () => {
-	await withGrid(async ({ dom, listeners, resized, deleted }) => {
+test('resizing a selected note keeps the complete resized selection for the next Delete', async () =>
+	withGrid(async ({ dom, listeners, resized, deleted }) => {
 		const note = dom.one('[data-note-id="1"]');
 		await act(async () => { reactProps(note).onMouseMove?.({ currentTarget: note, clientX: 47 }); });
 		await act(async () => { reactProps(note).onMouseDown?.({ currentTarget: note, button: 0, clientX: 47, clientY: 10, preventDefault() {}, stopPropagation() {} }); });
@@ -66,22 +66,22 @@ test('resizing a selected note keeps the complete resized selection for the next
 		assert.deepEqual(resized, [{ id: 1, duration: 0.75 }, { id: 2, duration: 0.75 }]);
 		await act(async () => { reactProps(dom.one('[tabindex="0"]')).onKeyDown?.({ key: 'Delete', stopPropagation() {} }); });
 		assert.deepEqual(deleted, [[1, 2]]);
-	});
-});
+	})
+);
 
-test('moving a note group against time and pitch limits preserves its offsets and intervals', async () => {
-	await withGrid(async ({ dom, listeners, updated }) => {
+test('moving a note group against time and pitch limits preserves its offsets and intervals', async () =>
+	withGrid(async ({ dom, listeners, updated }) => {
 		await act(async () => { reactProps(dom.one('[data-note-id="2"]')).onMouseDown?.({ currentTarget: dom.one('[data-note-id="2"]'), button: 0, clientX: 10, clientY: 10, preventDefault() {}, stopPropagation() {} }); });
 		await act(async () => { for (const listener of listeners.get('mousemove') ?? []) listener({ clientX: -90, clientY: -1190 } as MouseEvent); });
 		assert.deepEqual(updated, [{ id: 1, changes: { startTime: 0, pitch: 125 } }, { id: 2, changes: { startTime: 0.5, pitch: 127 } }]);
 	}, [
 		{ id: 1, pitch: 60, velocity: 100, startTime: 0.5, duration: 0.5, selected: true },
 		{ id: 2, pitch: 62, velocity: 100, startTime: 1, duration: 0.5, selected: true },
-	]);
-});
+	])
+);
 
-test('a held note drag follows the current source clock after a horizontal pan', async () => {
-	await withGrid(async ({ dom, listeners, updated, pan }) => {
+test('a held note drag follows the current source clock after a horizontal pan', async () =>
+	withGrid(async ({ dom, listeners, updated, pan }) => {
 		const note = dom.one('[data-note-id="2"]');
 		await act(async () => { reactProps(note).onMouseDown?.({ currentTarget: note, button: 0, clientX: 10, clientY: 10, preventDefault() {}, stopPropagation() {} }); });
 		await act(async () => { pan(50); });
@@ -90,20 +90,20 @@ test('a held note drag follows the current source clock after a horizontal pan',
 		updated.length = 0;
 		await act(async () => { for (const listener of listeners.get('mousemove') ?? []) listener({ clientX: 35, clientY: 10 } as MouseEvent); });
 		assert.deepEqual(updated, [{ id: 1, changes: { startTime: 0.75, pitch: 60 } }, { id: 2, changes: { startTime: 1.75, pitch: 64 } }]);
-	});
-});
+	})
+);
 
-test('a secondary-button note gesture does not move or resize authored notes', async () => {
-	await withGrid(async ({ dom, listeners, updated, resized }) => {
+test('a secondary-button note gesture does not move or resize authored notes', async () =>
+	withGrid(async ({ dom, listeners, updated, resized }) => {
 		await act(async () => { reactProps(dom.one('[data-note-id="1"]')).onMouseDown?.({ currentTarget: dom.one('[data-note-id="1"]'), button: 2, clientX: 10, clientY: 10, preventDefault() {}, stopPropagation() {} }); });
 		await act(async () => { for (const listener of listeners.get('mousemove') ?? []) listener({ clientX: 60, clientY: 10 } as MouseEvent); });
 		assert.deepEqual(updated, []);
 		assert.deepEqual(resized, []);
-	});
-});
+	})
+);
 
-test('drawing after a minimum-length resize reuses the positive audible length', async () => {
-	await withGrid(async ({ dom, listeners, added, resized }) => {
+test('drawing after a minimum-length resize reuses the positive audible length', async () =>
+	withGrid(async ({ dom, listeners, added, resized }) => {
 		const note = dom.one('[data-note-id="1"]');
 		await act(async () => { reactProps(note).onMouseMove?.({ currentTarget: note, clientX: 47 }); });
 		await act(async () => { reactProps(note).onMouseDown?.({ currentTarget: note, button: 0, clientX: 47, clientY: 10, preventDefault() {}, stopPropagation() {} }); });
@@ -114,32 +114,32 @@ test('drawing after a minimum-length resize reuses the positive audible length',
 		await act(async () => { reactProps(grid).onMouseDown?.({ button: 0, currentTarget: grid, clientX: 200, clientY: 32 }); });
 		await act(async () => { for (const listener of [...listeners.get('mouseup') ?? []]) listener({} as MouseEvent); });
 		assert.equal(added[0]?.duration, 1 / 64);
-	});
-});
+	})
+);
 
-test('leaving the window finishes a piano-roll drag before later pointer movement', async () => {
-	await withGrid(async ({ dom, listeners, windowListeners, updated }) => {
+test('leaving the window finishes a piano-roll drag before later pointer movement', async () =>
+	withGrid(async ({ dom, listeners, windowListeners, updated }) => {
 		await act(async () => { reactProps(dom.one('[data-note-id="1"]')).onMouseDown?.({ currentTarget: dom.one('[data-note-id="1"]'), button: 0, clientX: 10, clientY: 10, preventDefault() {}, stopPropagation() {} }); });
 		await act(async () => { for (const listener of listeners.get('mousemove') ?? []) listener({ clientX: 35, clientY: 10 } as MouseEvent); });
 		assert.equal(updated.length, 2);
 		await act(async () => { for (const listener of [...windowListeners.get('blur') ?? []]) listener({ type: 'blur' } as FocusEvent); });
 		await act(async () => { for (const listener of listeners.get('mousemove') ?? []) listener({ clientX: 60, clientY: 10 } as MouseEvent); });
 		assert.equal(updated.length, 2, 'returning to the window must not resume the retired drag');
-	});
-});
+	})
+);
 
-test('closing a piano roll during note placement prevents a later mouseup from adding a note', async () => {
-	await withGrid(async ({ dom, listeners, added, unmount }) => {
+test('closing a piano roll during note placement prevents a later mouseup from adding a note', async () =>
+	withGrid(async ({ dom, listeners, added, unmount }) => {
 		const grid = dom.one('[tabindex="0"]');
 		await act(async () => { reactProps(grid).onMouseDown?.({ button: 0, currentTarget: grid, clientX: 200, clientY: 32 }); });
 		await unmount();
 		await act(async () => { for (const listener of [...listeners.get('mouseup') ?? []]) listener({} as MouseEvent); });
 		assert.deepEqual(added, []);
-	});
-});
+	})
+);
 
-test('releasing another mouse button keeps the primary note drag active until primary release', async () => {
-	await withGrid(async ({ dom, listeners, updated }) => {
+test('releasing another mouse button keeps the primary note drag active until primary release', async () =>
+	withGrid(async ({ dom, listeners, updated }) => {
 		await act(async () => { reactProps(dom.one('[data-note-id="1"]')).onMouseDown?.({ currentTarget: dom.one('[data-note-id="1"]'), button: 0, clientX: 10, clientY: 10, preventDefault() {}, stopPropagation() {} }); });
 		await act(async () => { for (const listener of listeners.get('mousemove') ?? []) listener({ clientX: 35, clientY: 10 } as MouseEvent); });
 		for (const [input, input2, input3, message] of [
@@ -150,8 +150,8 @@ test('releasing another mouse button keeps the primary note drag active until pr
 			await act(async () => { for (const listener of listeners.get('mousemove') ?? []) listener({ clientX: input3, clientY: 10 } as MouseEvent); });
 			assert.equal(updated.length, 4, message);
 		}
-	});
-});
+	})
+);
 
 async function withGrid(action: (fixture: GridFixture) => Promise<void>, initialNotes?: readonly MidiNote[]): Promise<void> {
 	const dom = installReactTestDom();

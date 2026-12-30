@@ -50,6 +50,4 @@ test('AppX retains native packaging guards and file associations without modifyi
 	assert.equal(config.appx.addAutoLaunchExtension, false);
 });
 
-test('the pinned electron-builder accepts the complete AppX configuration', async () => {
-	await validateConfiguration(createDesktopAppxConfig(require('../config/electron/electron-builder.config.cjs'), environment), new DebugLogger());
-});
+test('the pinned electron-builder accepts the complete AppX configuration', async () => validateConfiguration(createDesktopAppxConfig(require('../config/electron/electron-builder.config.cjs'), environment), new DebugLogger()));

@@ -29,8 +29,8 @@ async function withGraph(run: (dom: ReturnType<typeof installReactTestDom>) => P
 }
 
 for (const modifier of ['ctrlKey', 'metaKey', 'altKey', 'defaultPrevented']) {
-	test(`routing graph releases ${modifier} navigation, deletion and port commands`, async () => {
-		await withGraph(async dom => {
+	test(`routing graph releases ${modifier} navigation, deletion and port commands`, async () =>
+		withGraph(async dom => {
 			let prevented = false;
 			for (const [selector, keys] of [
 				['[data-routing-node="track:voice"]', ['ArrowRight', 'Delete']],
@@ -45,12 +45,12 @@ for (const modifier of ['ctrlKey', 'metaKey', 'altKey', 'defaultPrevented']) {
 			assert.equal(prevented, false);
 			assert.equal(dom.find('[data-routing-inspector]'), null);
 			assert.match(dom.one('[role="status"]').textContent, /Routing graph ready/u);
-		});
-	});
+		})
+	);
 }
 
-test('routing graph keeps plain navigation, port connection and Escape cancellation', async () => {
-	await withGraph(async dom => {
+test('routing graph keeps plain navigation, port connection and Escape cancellation', async () =>
+	withGraph(async dom => {
 		const node = dom.one('[data-routing-node="track:voice"]').querySelector('button')!;
 		await act(async () => reactProps(node).onKeyDown?.({ key: 'ArrowRight', preventDefault() {} }));
 		assert.equal(dom.one('[data-routing-node="master"]').querySelector('button')!.getAttribute('tabindex'), '0');
@@ -67,5 +67,5 @@ test('routing graph keeps plain navigation, port connection and Escape cancellat
 		}
 		await act(async () => reactProps(dom.one('[data-soundscaper-routing-graph]')).onKeyDown?.({ key: 'Escape', preventDefault() {} }));
 		assert.match(dom.one('[role="status"]').textContent, /Connection cancelled/u);
-	});
-});
+	})
+);

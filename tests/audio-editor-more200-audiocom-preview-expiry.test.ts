@@ -10,11 +10,11 @@ const result = { id: '123', title: 'Session recording', authorName: 'Recorder', 
 	url: 'https://audio.com/recorder/audio/recording', description: '', license: 'arr', isDownloadable: false,
 	durationSeconds: 1, previewUrl: '/api/audiocom/preview?url=https%3A%2F%2Faudio.com%2Frecording.aiff', previewMime: 'audio/aiff' };
 
-for (const status of [401, 500]) test(`a downloaded original preview HTTP${status} preserves its authorization status`, async () => {
-	await assert.rejects(prepareAudiocomPreview(result, new AbortController().signal, {
+for (const status of [401, 500]) test(`a downloaded original preview HTTP${status} preserves its authorization status`, async () =>
+	assert.rejects(prepareAudiocomPreview(result, new AbortController().signal, {
 		fetch: async () => new Response('unavailable', { status }),
-	}), (error: unknown) => { assert.ok(error instanceof AudiocomApiError); assert.equal(error.status, status); return true; });
-});
+	}), (error: unknown) => { assert.ok(error instanceof AudiocomApiError); assert.equal(error.status, status); return true; })
+);
 
 for (const status of [401, 500]) test(`the actual account session settles original preview HTTP${status}`, async context => {
 	const requests: string[] = [];

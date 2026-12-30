@@ -102,15 +102,11 @@ async function overlappingShares(handler: ShareHandler, failFirstBody = false) {
 	}
 }
 
-test('overlapping OS shares retain both complete recordings until their documents collect them', async () => {
-	await overlappingShares(handleShareTargetSubmission);
-});
+test('overlapping OS shares retain both complete recordings until their documents collect them', async () => overlappingShares(handleShareTargetSubmission));
 
 test('the serialized production worker retains overlapping shares', async () => {
 	const handler = new Function(`${shareTargetFunctionSources()}\nreturn handleShareTargetSubmission;`)() as ShareHandler;
 	await overlappingShares(handler);
 });
 
-test('a refused cache write releases the next queued operating-system share', async () => {
-	await overlappingShares(handleShareTargetSubmission, true);
-});
+test('a refused cache write releases the next queued operating-system share', async () => overlappingShares(handleShareTargetSubmission, true));

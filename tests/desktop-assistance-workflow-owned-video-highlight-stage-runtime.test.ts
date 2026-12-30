@@ -140,8 +140,8 @@ test('the main bridge executes all seven closed transforms through authenticated
 	});
 });
 
-test('shot sampling is typed unavailable without real RGBA materialization', async () => {
-	await withDirectory(async (directory) => {
+test('shot sampling is typed unavailable without real RGBA materialization', async () =>
+	withDirectory(async (directory) => {
 		const harness = await workflowHarness(directory, 'index-video', { bodies: {
 			'sample-shot-frames:video': Uint8Array.of(1, 2, 3),
 			'sample-shot-frames:video-authority': selectedVideoAuthority(
@@ -158,8 +158,8 @@ test('shot sampling is typed unavailable without real RGBA materialization', asy
 		assert.equal(harness.openCount, 0);
 		assert.deepEqual(harness.authenticated, []);
 		await assert.rejects(stat(harness.outputPath('sample-shot-frames', 'frame-pack')));
-	});
-});
+	})
+);
 
 test('held frame-plan custody is one-shot, abort-safe, and evicts stale capacity', () => {
 	const store = createAssistanceHeldFramePlanStoreV1<object>(2);
@@ -187,8 +187,8 @@ test('held frame-plan custody is one-shot, abort-safe, and evicts stale capacity
 	assert.deepEqual(store.take('job-d', 'identity-d'), { plan: 'd' });
 });
 
-test('failed video-index publication consumes its exact held frame plan', async () => {
-	await withDirectory(async (directory) => {
+test('failed video-index publication consumes its exact held frame plan', async () =>
+	withDirectory(async (directory) => {
 		const video = Uint8Array.of(0, 0, 0, 20, 102, 116, 121, 112);
 		const settings = defaultAssistanceWorkflowSettingsV1('index-video');
 		if (settings.workflowId !== 'index-video') assert.fail('Index settings changed identity.');
@@ -219,11 +219,11 @@ test('failed video-index publication consumes its exact held frame plan', async 
 		assert.deepEqual(await handlers['publish-video-index'](
 			harness.execution('publish-video-index')),
 		{ outcome: 'unavailable', reason: 'stage-unavailable' });
-	});
-});
+	})
+);
 
-test('guided dense-shot sampling crosses one producer as ordered strict frame packs', async () => {
-	await withDirectory(async (directory) => {
+test('guided dense-shot sampling crosses one producer as ordered strict frame packs', async () =>
+	withDirectory(async (directory) => {
 		const shotCount = 342;
 		const shotFrames = 13;
 		const sourceEndFrame = shotCount * shotFrames;
@@ -278,11 +278,11 @@ test('guided dense-shot sampling crosses one producer as ordered strict frame pa
 			assert.ok((await source.readFrame(1_024)).sourceFrame
 				> (await source.readFrame(1_023)).sourceFrame);
 		} finally { source.release(); }
-	});
-});
+	})
+);
 
-test('the bridge rechecks bounds, digests, and output reservations before publication', async () => {
-	await withDirectory(async (directory) => {
+test('the bridge rechecks bounds, digests, and output reservations before publication', async () =>
+	withDirectory(async (directory) => {
 		const corrupt = await workflowHarness(directory, 'reframe', { bodies: {
 			'track-subjects:subject-tracks': subjectDetections(),
 		} });
@@ -308,11 +308,11 @@ test('the bridge rechecks bounds, digests, and output reservations before public
 		assert.equal(tooSmall.openCount, 0);
 		assert.deepEqual(tooSmall.authenticated, []);
 
-	});
-});
+	})
+);
 
-test('materialized semantics remain inside the exact aggregate source fence', async () => {
-	await withDirectory(async (directory) => {
+test('materialized semantics remain inside the exact aggregate source fence', async () =>
+	withDirectory(async (directory) => {
 		const harness = await workflowHarness(directory, 'index-video', { bodies: {
 			'sample-shot-frames:video': Uint8Array.of(1, 2, 3),
 			'sample-shot-frames:video-authority': {
@@ -336,11 +336,11 @@ test('materialized semantics remain inside the exact aggregate source fence', as
 		/source|fence|authority/iu);
 		assert.equal(harness.openCount, 0);
 		assert.deepEqual(harness.authenticated, []);
-	});
-});
+	})
+);
 
-test('cancellation cannot publish', async () => {
-	await withDirectory(async (directory) => {
+test('cancellation cannot publish', async () =>
+	withDirectory(async (directory) => {
 		const cancelled = await workflowHarness(directory, 'reframe', { bodies: {
 			'track-subjects:subject-tracks': subjectDetections(),
 		} });
@@ -352,5 +352,5 @@ test('cancellation cannot publish', async () => {
 		await assert.rejects(async () => await handlers['track-subjects'](
 			cancelled.execution('track-subjects', controller.signal)), /cancelled/iu);
 		assert.equal(cancelled.openCount, 0);
-	});
-});
+	})
+);

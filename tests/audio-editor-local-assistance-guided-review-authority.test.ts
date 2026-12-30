@@ -33,14 +33,14 @@ test('cleanup review accepts byte-identical adapter inputs and binds the VAD cla
 	assert.match(authority.media.audio?.sha256 ?? '', /^[a-f\d]{64}$/u);
 });
 
-test('cleanup review refuses adapter inputs with ambiguous byte custody', async () => {
-	await assert.rejects(deriveLocalAssistanceGuidedReviewAuthority('clean-filler-silence', [
+test('cleanup review refuses adapter inputs with ambiguous byte custody', async () =>
+	assert.rejects(deriveLocalAssistanceGuidedReviewAuthority('clean-filler-silence', [
 		{ stageId: 'detect-speech', slotId: 'audio', claimId: '11'.repeat(20),
 			mediaType: 'audio/wav', bytes: speechWave(0.25) },
 		{ stageId: 'recognize-speech', slotId: 'audio', claimId: '22'.repeat(20),
 			mediaType: 'audio/wav', bytes: speechWave(0.5) },
-	]), /ambiguous/iu);
-});
+	]), /ambiguous/iu)
+);
 
 test('highlight review retains the exact staged video-signal authority claim', async () => {
 	const body = new Blob([JSON.stringify({ schemaVersion: 1,

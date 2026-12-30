@@ -45,8 +45,8 @@ function key(target: EventTarget, key: string, changes: Partial<Event> = {}): Ev
 		preventDefault() {}, stopPropagation() {}, ...changes };
 }
 
-test('F starts at the fade nearest the playhead, cycles the other edge, then returns to the clip', async () => {
-	await mounted((dom, ports, calls) => {
+test('F starts at the fade nearest the playhead, cycles the other edge, then returns to the clip', async () =>
+	mounted((dom, ports, calls) => {
 		const clipElement = dom.one('[data-clip-id]');
 		assert.equal(routeClipHandleKeyboard(key(clipElement as unknown as EventTarget, 'f'), ports), true);
 		for (const expected of ['[data-clip-fade-handle="out"]', '[data-clip-fade-handle="in"]'] as const) {
@@ -55,11 +55,11 @@ test('F starts at the fade nearest the playhead, cycles the other edge, then ret
 		}
 		assert.equal(dom.container.ownerDocument.activeElement, clipElement);
 		assert.deepEqual(calls, []);
-	});
-});
+	})
+);
 
-test('handle arrows edit their named edge and Delete removes a fade without deleting the clip', async () => {
-	await mounted((dom, ports, calls) => {
+test('handle arrows edit their named edge and Delete removes a fade without deleting the clip', async () =>
+	mounted((dom, ports, calls) => {
 		const target = dom.one('[data-clip-fade-handle="in"]') as unknown as EventTarget;
 		for (const [input, expected] of [
 			['ArrowRight', 16_800],
@@ -72,11 +72,11 @@ test('handle arrows edit their named edge and Delete removes a fade without dele
 		assert.equal(dom.container.ownerDocument.activeElement, dom.one('.clip-display__handle--trim-left'));
 		routeClipHandleKeyboard(key(dom.container.ownerDocument.activeElement as unknown as EventTarget, 'ArrowRight', { shiftKey: true }), ports);
 		assert.deepEqual(calls.pop(), { id: 'one', edge: 'left', seconds: 1, kind: 'trim' });
-	});
-});
+	})
+);
 
-test('cursor edits target the clip under the cursor and direct clip shortcuts seek the focused clip', async () => {
-	await mounted((dom, ports, calls) => {
+test('cursor edits target the clip under the cursor and direct clip shortcuts seek the focused clip', async () =>
+	mounted((dom, ports, calls) => {
 		const target = dom.one('[data-clip-id]') as unknown as EventTarget;
 		routeClipHandleKeyboard(key(target, 't', { altKey: true }), { ...ports, playheadFrame: 108_000 });
 		assert.deepEqual(calls.pop(), { id: 'two', edge: 'left', frame: 108_000, kind: 'trim' });
@@ -86,21 +86,21 @@ test('cursor edits target the clip under the cursor and direct clip shortcuts se
 		assert.deepEqual(calls.pop(), { seek: 48_000 });
 		routeClipHandleKeyboard(key(target, 'Enter'), ports);
 		assert.deepEqual(calls.pop(), { seek: 0 });
-	});
-});
+	})
+);
 
-test('Enter leaves clip indicator buttons available for their native activation', async () => {
-	await mounted((dom, ports, calls) => {
+test('Enter leaves clip indicator buttons available for their native activation', async () =>
+	mounted((dom, ports, calls) => {
 		const target = dom.one('[data-clip-indicator]') as unknown as EventTarget;
 		let prevented = false;
 		assert.equal(routeClipHandleKeyboard(key(target, 'Enter', { preventDefault: () => { prevented = true; } }), ports), false);
 		assert.equal(prevented, false);
 		assert.deepEqual(calls, []);
-	});
-});
+	})
+);
 
-test('IME, editable inputs, modified keys and locked clips retain their owning behavior', async () => {
-	await mounted((dom, ports, calls) => {
+test('IME, editable inputs, modified keys and locked clips retain their owning behavior', async () =>
+	mounted((dom, ports, calls) => {
 		const target = dom.one('[data-clip-id]') as unknown as EventTarget;
 		assert.equal(routeClipHandleKeyboard(key(target, 'f', { isComposing: true }), ports), false);
 		assert.equal(routeClipHandleKeyboard(key(dom.one('input') as unknown as EventTarget, 'f'), ports), false);
@@ -108,12 +108,12 @@ test('IME, editable inputs, modified keys and locked clips retain their owning b
 		assert.equal(clipInteractionOwnsKey(key(target, 's', { shiftKey: true })), false);
 		routeClipHandleKeyboard(key(target, 'f'), { ...ports, blocked: true });
 		assert.deepEqual(calls, []);
-	});
-});
+	})
+);
 
 
-test('F skips a fade edge owned by an automatic crossfade and returns to the clip', async () => {
-	await mounted((dom, ports) => {
+test('F skips a fade edge owned by an automatic crossfade and returns to the clip', async () =>
+	mounted((dom, ports) => {
 		const clipElement = dom.one('[data-clip-id]');
 		const outgoing = dom.one('[data-clip-fade-handle="out"]') as unknown as HTMLButtonElement;
 		outgoing.disabled = true;
@@ -121,5 +121,5 @@ test('F skips a fade edge owned by an automatic crossfade and returns to the cli
 		assert.equal(dom.container.ownerDocument.activeElement, dom.one('[data-clip-fade-handle="in"]'));
 		routeClipHandleKeyboard(key(dom.container.ownerDocument.activeElement as unknown as EventTarget, 'f'), ports);
 		assert.equal(dom.container.ownerDocument.activeElement, clipElement);
-	});
-});
+	})
+);

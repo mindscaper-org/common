@@ -58,33 +58,33 @@ async function withFader(check: (actions: FaderActions) => Promise<void>): Promi
 	}
 }
 
-for (const y of [111, 137]) test(`a no-motion fader grab at handle coordinate ${y} keeps its gain`, async () => {
-	await withFader(async ({ calls, down, up }) => {
+for (const y of [111, 137]) test(`a no-motion fader grab at handle coordinate ${y} keeps its gain`, async () =>
+	withFader(async ({ calls, down, up }) => {
 		await down(y); await up(y);
 		assert.ok(calls.length > 0);
 		assert.ok(calls.every(call => call.value === 0), 'the handle must remain under the grabbed point');
-	});
-});
+	})
+);
 
-test('an off-center handle drag changes gain only by its physical movement', async () => {
-	await withFader(async ({ calls, down, move, up }) => {
+test('an off-center handle drag changes gain only by its physical movement', async () =>
+	withFader(async ({ calls, down, move, up }) => {
 		await down(111); await move(119); await up(119);
 		assert.deepEqual(calls, [{ phase: 'start', value: 0 }, { phase: 'preview', value: 0 },
 			{ phase: 'preview', value: -4 }, { phase: 'commit', value: -4 }]);
-	});
-});
+	})
+);
 
-test('an exposed-track click retains its absolute setting behavior', async () => {
-	await withFader(async ({ calls, down, up }) => {
+test('an exposed-track click retains its absolute setting behavior', async () =>
+	withFader(async ({ calls, down, up }) => {
 		await down(200); await up(200);
 		assert.deepEqual(calls, [{ phase: 'start', value: 0 }, { phase: 'preview', value: -38 }, { phase: 'commit', value: -38 }]);
-	});
-});
+	})
+);
 
-test('another contact cannot replace the admitted handle grab offset', async () => {
-	await withFader(async ({ calls, down, move, up }) => {
+test('another contact cannot replace the admitted handle grab offset', async () =>
+	withFader(async ({ calls, down, move, up }) => {
 		await down(111); await down(220, { pointerId: 8, isPrimary: false });
 		await move(119); await up(119);
 		assert.equal(calls.at(-1)?.value, -4);
-	});
-});
+	})
+);

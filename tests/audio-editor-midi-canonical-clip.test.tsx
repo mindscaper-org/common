@@ -15,8 +15,8 @@ const placements = ['sample', 'musical', 'fixed samples', 'reversed', 'stretched
 type Placement = typeof placements[number];
 interface Resize { readonly timelineStartFrame: number; readonly sourceStartFrame: number; readonly durationFrames: number }
 
-for (const placement of placements) test(`${placement} canonical MIDI clip publishes resolved strip resize coordinates`, async () => {
-	await withPanel(placement, async fixture => {
+for (const placement of placements) test(`${placement} canonical MIDI clip publishes resolved strip resize coordinates`, async () =>
+	withPanel(placement, async fixture => {
 		const { dom, requests, sourceRate } = fixture;
 		const cursor = dom.find('.kw-audio-editor__piano-roll-playhead');
 		const cursorX = cursor ? String(Reflect.get(cursor.style, 'left')) : null;
@@ -29,15 +29,15 @@ for (const placement of placements) test(`${placement} canonical MIDI clip publi
 		await fixture.addNote();
 		assert.equal(fixture.added[0]?.startFrame, 0, 'source editing stays local after timeline placement and transforms');
 		assert.equal(fixture.added[0]?.durationFrames, sourceRate / 8);
-	});
-});
+	})
+);
 
-test('left resizing an admitted musical clip keeps its existing timeline right edge', async () => {
-	await withPanel('musical', async fixture => {
+test('left resizing an admitted musical clip keeps its existing timeline right edge', async () =>
+	withPanel('musical', async fixture => {
 		await fixture.resize('left', 25);
 		assert.deepEqual(fixture.requests, [{ timelineStartFrame: 60_000, sourceStartFrame: 12_000, durationFrames: 36_000 }]);
-	});
-});
+	})
+);
 
 async function withPanel(placement: Placement, check: (fixture: Awaited<ReturnType<typeof mount>>) => Promise<void>) {
 	const fixture = await mount(placement);

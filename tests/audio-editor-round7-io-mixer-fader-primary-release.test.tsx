@@ -55,8 +55,8 @@ async function mounted(check: (props: Props, calls: string[], released: number[]
 	}
 }
 
-for (const buttons of [4, 2]) test(`MixerFader commits the owning primary release with buttons ${buttons} remaining`, async () => {
-	await mounted((props, calls, released) => {
+for (const buttons of [4, 2]) test(`MixerFader commits the owning primary release with buttons ${buttons} remaining`, async () =>
+	mounted((props, calls, released) => {
 		props.onPointerDown(pointer());
 		props.onPointerMove(pointer({ clientY: 156 }));
 		assert.deepEqual(calls, ['start:0', 'preview:0', 'preview:-16']);
@@ -71,12 +71,12 @@ for (const buttons of [4, 2]) test(`MixerFader commits the owning primary releas
 		props.onPointerMove(pointer({ pointerId: 9, clientY: 140 }));
 		props.onPointerUp(pointer({ pointerId: 9, clientY: 140, buttons: 0 }));
 		assert.deepEqual(calls.slice(-2), ['end:-8', 'commit:-8']);
-	});
-});
+	})
+);
 
 for (const phase of ['foreign', 'touch', 'pen', 'auxiliary'] as const)
-	test(`MixerFader preserves ${phase} motion without prematurely completing the owning gesture`, async () => {
-		await mounted((props, calls) => {
+	test(`MixerFader preserves ${phase} motion without prematurely completing the owning gesture`, async () =>
+		mounted((props, calls) => {
 			const contact = phase === 'touch' || phase === 'pen' ? { pointerType: phase } : {};
 			props.onPointerDown(pointer(contact));
 			props.onPointerMove(pointer({ ...contact, clientY: 156 }));
@@ -86,20 +86,20 @@ for (const phase of ['foreign', 'touch', 'pen', 'auxiliary'] as const)
 			assert.equal(calls.some(call => call.startsWith('end:')), false);
 			props.onPointerUp(pointer({ ...contact, clientY: 156, buttons: 0 }));
 			assert.deepEqual(calls.slice(-2), ['end:-16', 'commit:-16']);
-		});
-	});
+		})
+	);
 
-test('MixerFader commits the final native primary-release coordinates', async () => {
-	await mounted((props, calls) => {
+test('MixerFader commits the final native primary-release coordinates', async () =>
+	mounted((props, calls) => {
 		props.onPointerDown(pointer());
 		props.onPointerMove(pointer({ clientY: 156 }));
 		props.onPointerMove(pointer({ clientY: 140, buttons: 4 }));
 		assert.deepEqual(calls.slice(-2), ['end:-8', 'commit:-8']);
-	});
-});
+	})
+);
 
-test('MixerFader preserves owning cancellation without a late primary-release commit', async () => {
-	await mounted((props, calls) => {
+test('MixerFader preserves owning cancellation without a late primary-release commit', async () =>
+	mounted((props, calls) => {
 		props.onPointerDown(pointer());
 		props.onPointerMove(pointer({ clientY: 156 }));
 		props.onPointerCancel(pointer());
@@ -108,5 +108,5 @@ test('MixerFader preserves owning cancellation without a late primary-release co
 		props.onPointerMove(pointer({ clientY: 180, buttons: 4 }));
 		props.onPointerUp(pointer({ clientY: 180, buttons: 0 }));
 		assert.deepEqual(calls, cancelled);
-	});
-});
+	})
+);

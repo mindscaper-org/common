@@ -97,17 +97,17 @@ test('fallback metadata cannot select a different release, name, URL, or duplica
 	}
 });
 
-test('bootstrap downloads retain their byte ceiling after release-API fallback', async () => {
-	await assert.rejects(downloadCiBytes(url, { maximumBytes: 4, fetchImpl: async input => {
+test('bootstrap downloads retain their byte ceiling after release-API fallback', async () =>
+	assert.rejects(downloadCiBytes(url, { maximumBytes: 4, fetchImpl: async input => {
 		if (String(input) === url) return new Response(null, { status: 504 });
 		if (String(input) === metadataUrl) return Response.json({ tag_name: 'tool@1.0', assets: [asset] });
 		assert.equal(String(input), assetUrl);
 		return new Response('oversized');
-	} }), /pinned 4 bytes/u);
-});
+	} }), /pinned 4 bytes/u)
+);
 
-test('release metadata is bounded before JSON parsing', async () => {
-	await assert.rejects(fetchGithubReleaseAsset(url, {}, { fetchImpl: async input =>
+test('release metadata is bounded before JSON parsing', async () =>
+	assert.rejects(fetchGithubReleaseAsset(url, {}, { fetchImpl: async input =>
 		String(input) === url ? new Response(null, { status: 504 }) : new Response('x'.repeat(2 * 1024 * 1024 + 1)),
-	}), /metadata.*limit/u);
-});
+	}), /metadata.*limit/u)
+);

@@ -45,8 +45,8 @@ const ownedKeys: readonly [string, string, KeyOptions][] = [
 	['composing Escape', 'Escape', { isComposing: true }],
 	['already handled arrow', 'ArrowUp', { defaultPrevented: true }],
 ];
-for (const [name, keyName, options] of ownedKeys) test(`shared number stepper releases ${name}`, async () => {
-	await withStepper(async (key, value, editing) => {
+for (const [name, keyName, options] of ownedKeys) test(`shared number stepper releases ${name}`, async () =>
+	withStepper(async (key, value, editing) => {
 		assert.equal(await key('ArrowUp'), true);
 		assert.equal(value(), '1001');
 		assert.equal(await key(keyName, options), false);
@@ -54,11 +54,11 @@ for (const [name, keyName, options] of ownedKeys) test(`shared number stepper re
 		assert.equal(editing(), true);
 		assert.equal(await key('ArrowDown'), true);
 		assert.equal(value(), '1000');
-	});
-});
+	})
+);
 
-test('shared number stepper retains plain and Shift edits and completed mode keys', async () => {
-	await withStepper(async (key, value, editing) => {
+test('shared number stepper retains plain and Shift edits and completed mode keys', async () =>
+	withStepper(async (key, value, editing) => {
 		assert.equal(await key('ArrowUp', { shiftKey: true }), true);
 		for (const [input, expected] of [
 			['Escape', false],
@@ -70,5 +70,5 @@ test('shared number stepper retains plain and Shift edits and completed mode key
 			assert.equal(await key('ArrowDown'), expected);
 		}
 		assert.equal(value(), '1000');
-	});
-});
+	})
+);

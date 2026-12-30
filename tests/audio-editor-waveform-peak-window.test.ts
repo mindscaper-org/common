@@ -144,13 +144,13 @@ test('peak summaries finalize buckets without a second array per channel and pas
 	}
 });
 
-test('waveform peak windows reject a scale that requires individual PCM samples', async () => {
-	await assert.rejects(readWaveformPeakWindow({
+test('waveform peak windows reject a scale that requires individual PCM samples', async () =>
+	assert.rejects(readWaveformPeakWindow({
 		channelCount: 1,
 		chunkFrames: 4,
 		readStorageChunk: () => ({ channels: [new Float32Array(4)] }),
-	}, { startFrame: 0, endFrame: 4 }, { pixelWidth: 8 }), /individual PCM samples/iu);
-});
+	}, { startFrame: 0, endFrame: 4 }, { pixelWidth: 8 }), /individual PCM samples/iu)
+);
 
 test('waveform peak windows honor the exact projected block limit for fractional ranges', async () => {
 	const window = await readWaveformPeakWindow({
@@ -162,8 +162,8 @@ test('waveform peak windows honor the exact projected block limit for fractional
 	assert.equal(window.blockSize, 2);
 });
 
-test('waveform peak windows reject allocation beyond the viewport bucket budget', async () => {
-	await assert.rejects(readWaveformPeakWindow({
+test('waveform peak windows reject allocation beyond the viewport bucket budget', async () =>
+	assert.rejects(readWaveformPeakWindow({
 		channelCount: 1,
 		chunkFrames: MAXIMUM_WAVEFORM_PEAK_WINDOW_BUCKETS + 1,
 		readStorageChunk: () => ({
@@ -174,8 +174,8 @@ test('waveform peak windows reject allocation beyond the viewport bucket budget'
 		endFrame: MAXIMUM_WAVEFORM_PEAK_WINDOW_BUCKETS + 1,
 	}, {
 		pixelWidth: MAXIMUM_WAVEFORM_PEAK_WINDOW_BUCKETS + 1,
-	}), /bucket budget/iu);
-});
+	}), /bucket budget/iu)
+);
 
 test('waveform peak windows explicitly bound retained channels and total transient memory', async () => {
 	const channels = createFixtureArray(4, (channel) => new Float32Array(100).fill(channel));

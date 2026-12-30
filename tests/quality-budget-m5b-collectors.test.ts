@@ -169,8 +169,8 @@ test('native diagnostics cannot be collected on a hosted CI runner', () => {
 	}
 });
 
-test('all five collectors can derive one validated measurement from a bounded workload diagnostic', async () => {
-	await withTestTempDirectory('soundscaper-m5b-workload-', async (directory) => {
+test('all five collectors can derive one validated measurement from a bounded workload diagnostic', async () =>
+	withTestTempDirectory('soundscaper-m5b-workload-', async (directory) => {
 		for (const profileId of Object.keys(M5B_QUALITY_PIPELINES)) {
 			const diagnostic = makeWorkloadDiagnostic(profileId);
 			const collected = await collectM5bQuality(profileId, {
@@ -185,11 +185,11 @@ test('all five collectors can derive one validated measurement from a bounded wo
 			const raw = JSON.parse(await readFile(collected.rawPath, 'utf8')) as { profileId: string };
 			assert.equal(raw.profileId, profileId);
 		}
-	});
-});
+	})
+);
 
-test('workload collection rejects hostile output before it can become evidence', async () => {
-	await withTestTempDirectory('soundscaper-m5b-workload-', async (directory) => {
+test('workload collection rejects hostile output before it can become evidence', async () =>
+	withTestTempDirectory('soundscaper-m5b-workload-', async (directory) => {
 		await assert.rejects(
 			collectM5bQuality('native-media', {
 				outputDirectory: directory,
@@ -199,8 +199,8 @@ test('workload collection rejects hostile output before it can become evidence',
 			}, { config, processEnvironment: {} }),
 			/output limit/iu,
 		);
-	});
-});
+	})
+);
 
 test('workload collection binds the measured runner to the executable bytes', async () => {
 	const diagnostic = makeWorkloadDiagnostic('native-media');
@@ -218,8 +218,8 @@ test('workload collection binds the measured runner to the executable bytes', as
 	});
 });
 
-test('workload collection terminates a command that exceeds its exact time bound', async () => {
-	await withTestTempDirectory('soundscaper-m5b-workload-', async (directory) => {
+test('workload collection terminates a command that exceeds its exact time bound', async () =>
+	withTestTempDirectory('soundscaper-m5b-workload-', async (directory) => {
 		await assert.rejects(
 			collectM5bQuality('native-media', {
 				outputDirectory: directory,
@@ -229,8 +229,8 @@ test('workload collection terminates a command that exceeds its exact time bound
 			}, { config, processEnvironment: {} }),
 			/time limit/iu,
 		);
-	});
-});
+	})
+);
 
 test('a timed-out workload cannot leave a descendant process running', {
 	skip: process.platform === 'win32' ? 'POSIX process-group contract' : false,
@@ -259,8 +259,8 @@ test('a timed-out workload cannot leave a descendant process running', {
 	}
 });
 
-test('workload collection rejects duplicate and wrong-pipeline diagnostics', async () => {
-	await withTestTempDirectory('soundscaper-m5b-workload-', async (directory) => {
+test('workload collection rejects duplicate and wrong-pipeline diagnostics', async () =>
+	withTestTempDirectory('soundscaper-m5b-workload-', async (directory) => {
 		const diagnostic = makeWorkloadDiagnostic('native-media');
 		const encoded = JSON.stringify(diagnostic);
 		await assert.rejects(
@@ -283,8 +283,8 @@ test('workload collection rejects duplicate and wrong-pipeline diagnostics', asy
 			}, { config, processEnvironment: {} }),
 			/wrong pipeline|profileId/iu,
 		);
-	});
-});
+	})
+);
 
 test('the CLI exposes mutually exclusive offline and exact-command modes', () => {
 	assert.deepEqual(parseM5bQualityCollectorCliArguments([

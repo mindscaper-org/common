@@ -9,8 +9,8 @@ import { captureTestProperty, restoreTestProperty } from './helpers/test-propert
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
-test('continuous native AAC export binds its exact source frames to the padded MP4 packets', async () => {
-	await withNativeAacFixture(1_024, async (seen) => {
+test('continuous native AAC export binds its exact source frames to the padded MP4 packets', async () =>
+	withNativeAacFixture(1_024, async (seen) => {
 		const frameCount = 5_123;
 		const blob = await encodeFixture(frameCount);
 		const input = new Input({ source: new BlobSource(blob), formats: [MP4] });
@@ -26,32 +26,32 @@ test('continuous native AAC export binds its exact source frames to the padded M
 			await validateStreamedAudioOutput(blob, { format: 'aac-m4a', sampleRate: 48_000, channelCount: 2, frameCount });
 			await assert.rejects(validateStreamedAudioOutput(blob, { format: 'aac-m4a', sampleRate: 48_000, channelCount: 2, frameCount: frameCount - 1 }), /source|duration|geometry/iu);
 		} finally { input.dispose(); }
-	});
-});
+	})
+);
 
-test('native AAC export refuses an encoder whose padding is outside the qualified profile', async () => {
-	await withNativeAacFixture(3_072, async () => {
+test('native AAC export refuses an encoder whose padding is outside the qualified profile', async () =>
+	withNativeAacFixture(3_072, async () => {
 		await assert.rejects(encodeFixture(5_123), /padding|geometry|priming/iu);
-	});
-});
+	})
+);
 
-test('native AAC export refuses missing, overlapping, and excess source PCM before publication', async () => {
-	await withNativeAacFixture(1_024, async () => {
+test('native AAC export refuses missing, overlapping, and excess source PCM before publication', async () =>
+	withNativeAacFixture(1_024, async () => {
 		for (const offsets of [[0], [0, 0], [0, 2_048, 4_096]] as const) {
 			await assert.rejects(encodeFixture(4_096, offsets), /PCM|source|geometry/iu);
 		}
-	});
-});
+	})
+);
 
-test('native AAC export gives each WebKit access unit its own complete PCM timing', async () => {
-	await withNativeAacFixture(0, async (seen) => {
+test('native AAC export gives each WebKit access unit its own complete PCM timing', async () =>
+	withNativeAacFixture(0, async (seen) => {
 		const frameCount = 5_123;
 		const blob = await encodeFixture(frameCount);
 		assert.deepEqual(seen.chunks, createFixtureArray(6, () => 1_024));
 		assert.equal(seen.closed, 1);
 		await validateStreamedAudioOutput(blob, { format: 'aac-m4a', sampleRate: 48_000, channelCount: 2, frameCount });
-	}, { reuseInputTiming: true });
-});
+	}, { reuseInputTiming: true })
+);
 
 test('native streamed AAC cancellation settles while its capability probe is pending', async () => {
 	const restoreAudioEncoder = captureTestProperty(globalThis, 'AudioEncoder');
@@ -78,16 +78,16 @@ test('native streamed AAC cancellation settles and closes an encoder awaiting de
 	}, { stallQueue: true, onEncode: () => { queueMicrotask(() => controller.abort(reason)); } });
 });
 
-test('native AAC preserves source PCM across arbitrary reader chunks and pads only the final unit', async () => {
-	await withNativeAacFixture(0, async (seen) => {
+test('native AAC preserves source PCM across arbitrary reader chunks and pads only the final unit', async () =>
+	withNativeAacFixture(0, async (seen) => {
 		await encodeFixture(5_123, undefined, undefined, { chunkFrames: 137, pcmFill: 63 });
 		assert.equal(seen.data.length, 6);
 		for (const bytes of seen.data.slice(0, -1)) assert.ok(bytes.every((byte) => byte === 63));
 		const final = seen.data.at(-1)!;
 		assert.ok(final.subarray(0, 3 * 8).every((byte) => byte === 63));
 		assert.ok(final.subarray(3 * 8).every((byte) => byte === 0));
-	}, { reuseInputTiming: true });
-});
+	}, { reuseInputTiming: true })
+);
 
 test('native streamed AAC cancellation during a stuck flush settles and closes resources', async () => {
 	const controller = new AbortController();

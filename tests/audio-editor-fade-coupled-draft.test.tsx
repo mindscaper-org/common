@@ -21,8 +21,8 @@ type Edge = 'in' | 'out';
 type Changes = Parameters<React.ComponentProps<typeof ClipFadesDialog>['onApply']>[0];
 
 for (const edited of ['in', 'out'] as const) for (const oppositeDraft of ['0.800', '0,8 s']) {
-	test(`editing fade-${edited} reports the pushed opposite length after its valid ${oppositeDraft} draft`, async () => {
-		await withDialog(async f => {
+	test(`editing fade-${edited} reports the pushed opposite length after its valid ${oppositeDraft} draft`, async () =>
+		withDialog(async f => {
 			const opposite = edited === 'in' ? 'out' : 'in';
 			await f.edit(opposite, oppositeDraft);
 			assert.equal(f.text(edited), '0.002', 'a non-overlapping edit retains the initial microfade');
@@ -33,13 +33,13 @@ for (const edited of ['in', 'out'] as const) for (const oppositeDraft of ['0.800
 			assert.equal(f.applied.length, 1);
 			assert.equal(f.applied[0]?.[edited === 'in' ? 'fadeInFrames' : 'fadeOutFrames'], 38_400);
 			assert.equal(f.applied[0]?.[opposite === 'in' ? 'fadeInFrames' : 'fadeOutFrames'], 9_600);
-		});
-	});
+		})
+	);
 }
 
 for (const incomplete of ['', '-', '1e', '1.001']) {
-	test(`pushing fade-out preserves its incomplete or rejected draft ${JSON.stringify(incomplete)}`, async () => {
-		await withDialog(async f => {
+	test(`pushing fade-out preserves its incomplete or rejected draft ${JSON.stringify(incomplete)}`, async () =>
+		withDialog(async f => {
 			await f.edit('out', '0.8');
 			await f.edit('out', incomplete);
 			await f.edit('in', '0.8');
@@ -50,12 +50,12 @@ for (const incomplete of ['', '-', '1e', '1.001']) {
 			assert.equal(f.applyDisabled(), false, 'completing the existing field remains possible');
 			await f.apply();
 			assert.equal(f.applied[0]?.fadeOutFrames, 4_800);
-		});
-	});
+		})
+	);
 }
 
-test('ordinary non-overlapping typing retains both raw valid drafts', async () => {
-	await withDialog(async f => {
+test('ordinary non-overlapping typing retains both raw valid drafts', async () =>
+	withDialog(async f => {
 		await f.edit('out', '0.200 s');
 		for (const draft of ['0', '0.', '0.1']) {
 			await f.edit('in', draft);
@@ -65,8 +65,8 @@ test('ordinary non-overlapping typing retains both raw valid drafts', async () =
 		await f.apply();
 		assert.equal(f.applied[0]?.fadeInFrames, 4_800);
 		assert.equal(f.applied[0]?.fadeOutFrames, 9_600);
-	});
-});
+	})
+);
 
 test('imported fade drafts publish both coupled edges through the real command, history, store and Scape', async context => {
 	type Options = NonNullable<Parameters<typeof controllerSession>[1]>;

@@ -40,13 +40,9 @@ async function heldOperation(nativeFailure?: Error, callbackFailure?: unknown) {
 	}
 }
 
-test('transact observes native abort immediately while joining a held successful callback', async () => {
-	await heldOperation();
-});
+test('transact observes native abort immediately while joining a held successful callback', async () => heldOperation());
 
-test('transact propagates native completion failure after joining a held successful callback', async () => {
-	await heldOperation(new Error('native put refused'));
-});
+test('transact propagates native completion failure after joining a held successful callback', async () => heldOperation(new Error('native put refused')));
 
 test('a held callback failure remains primary after an earlier native completion failure', async () => {
 	let inspected = 0;

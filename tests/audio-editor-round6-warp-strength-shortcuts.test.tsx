@@ -76,8 +76,8 @@ function key(key: string, modifiers: Partial<Pick<RangeKey, 'ctrlKey' | 'metaKey
 }
 
 for (const modifier of ['ctrlKey', 'metaKey', 'altKey'] as const) {
-	test(`ordinary Audio warp strength inputs refuse ${modifier} native navigation`, async () => {
-		await withSliders(async ({ sliders, capture }) => {
+	test(`ordinary Audio warp strength inputs refuse ${modifier} native navigation`, async () =>
+		withSliders(async ({ sliders, capture }) => {
 			for (const slider of sliders) {
 				const before = Number(reactProps(slider).value);
 				const event = key('End', { [modifier]: true });
@@ -89,12 +89,12 @@ for (const modifier of ['ctrlKey', 'metaKey', 'altKey'] as const) {
 				await act(async () => { capture(slider, release, 'up'); });
 				assert.equal(release.stopped, true, 'modified release must not finish an unrelated parameter gesture');
 			}
-		});
-	});
+		})
+	);
 }
 
-test('both Audio warp strength inputs retain ordinary/Shift navigation and pointer changes', async () => {
-	await withSliders(async ({ sliders, capture }) => {
+test('both Audio warp strength inputs retain ordinary/Shift navigation and pointer changes', async () =>
+	withSliders(async ({ sliders, capture }) => {
 		for (const slider of sliders) {
 			for (const event of [key('ArrowRight'), key('Home'), key('End'), key('ArrowRight', { shiftKey: true }), key('a', { ctrlKey: true })]) {
 				await act(async () => { capture(slider, event); });
@@ -105,8 +105,8 @@ test('both Audio warp strength inputs retain ordinary/Shift navigation and point
 			await act(async () => { reactProps(slider).onDoubleClick({ preventDefault() {}, stopPropagation() {} }); });
 			assert.equal(reactProps(slider).value, 50);
 		}
-	});
-});
+	})
+);
 
 test('modal native-range guard leaves nonmodal, text, number and already-owned keys intact', () => {
 	const dom = installReactTestDom();

@@ -132,8 +132,8 @@ test('small catalogs keep one lazy module and preserve an explicitly empty entri
 	});
 });
 
-test('production preloading keeps locale entry-part filenames out of the eager loader graph', async () => {
-	await withBuiltCatalogs([await hindiCatalog(), grownCatalog()], async ({ output }) => {
+test('production preloading keeps locale entry-part filenames out of the eager loader graph', async () =>
+	withBuiltCatalogs([await hindiCatalog(), grownCatalog()], async ({ output }) => {
 		assert.ok(!Array.isArray(output) && 'output' in output);
 		const chunks = output.output.filter(chunk => chunk.type === 'chunk');
 		const entry = chunks.find(chunk => chunk.isEntry); assert.ok(entry);
@@ -152,5 +152,5 @@ test('production preloading keeps locale entry-part filenames out of the eager l
 			assert.ok(chunks.some(chunk => !initial.has(chunk.fileName) && chunk.imports.includes(part.fileName)),
 				'The native module graph still requires every part before resolving its catalog import.');
 		}
-	}, productionViteConfig.build?.modulePreload ?? true);
-});
+	}, productionViteConfig.build?.modulePreload ?? true)
+);

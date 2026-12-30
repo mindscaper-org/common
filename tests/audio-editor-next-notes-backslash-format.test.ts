@@ -30,7 +30,7 @@ test('formatting a selected path leaves neighbouring notes and existing escapes 
 });
 
 
-test('the real notes workspace preserves a trailing Windows path through Bold, Preview, Undo, Redo and native Scape', async context => {
-	await assertNotesControllerCustody(context, 'C:\\Takes\\', [{ action: 'bold', formatted: '**C:\\Takes\\\\**',
-		element: 'strong', children: ['C:\\Takes\\'], toggle: false }]);
-});
+test('the real notes workspace preserves a trailing Windows path through Bold, Preview, Undo, Redo and native Scape', async context =>
+	assertNotesControllerCustody(context, 'C:\\Takes\\', [{ action: 'bold', formatted: '**C:\\Takes\\\\**',
+		element: 'strong', children: ['C:\\Takes\\'], toggle: false }])
+);

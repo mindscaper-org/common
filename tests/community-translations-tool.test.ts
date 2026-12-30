@@ -9,8 +9,8 @@ import { importCommunityTranslationFile, exportCommunityTranslationPo } from '..
 import { createContributionSnapshot, createTranslationDraft, updateTranslationDraft } from '../src/common/i18n/community-translations.ts';
 import { withTestTempDirectory } from './helpers/test-temp-directory.ts';
 
-test('JSON dry-run leaves catalogs untouched; applying writes only selected human keys and index', async () => {
-	await withTestTempDirectory('scape-community-', async (directory) => {
+test('JSON dry-run leaves catalogs untouched; applying writes only selected human keys and index', async () =>
+	withTestTempDirectory('scape-community-', async (directory) => {
 		const catalogDirectory = join(directory, 'catalogs');
 		await mkdir(catalogDirectory);
 		const englishCopy = { save: 'Save', open: 'Open' };
@@ -38,11 +38,11 @@ test('JSON dry-run leaves catalogs untouched; applying writes only selected huma
 		assert.equal(catalog.community.save?.note, 'Verb');
 		assert.match(await readFile(join(catalogDirectory, 'index.js'), 'utf8'), /fr: \(\) => import/u);
 		assert.deepEqual((await importCommunityTranslationFile(options)).conflicts, ['save']);
-	});
-});
+	})
+);
 
-test('PO ZIP round-trip imports only changed entries and supports German JSON catalog baselines', async () => {
-	await withTestTempDirectory('scape-community-po-', async (directory) => {
+test('PO ZIP round-trip imports only changed entries and supports German JSON catalog baselines', async () =>
+	withTestTempDirectory('scape-community-po-', async (directory) => {
 		const englishCopy = { save: 'Save' };
 		await writeTranslationCatalog({ locale: 'de', entries: { save: ['human', 'Save', 'Speichern'] } }, directory);
 		const options = { englishCopy, catalogDirectory: directory };
@@ -57,5 +57,5 @@ test('PO ZIP round-trip imports only changed entries and supports German JSON ca
 		assert.deepEqual(report.clean, ['save']);
 		const raw: unknown = JSON.parse(await readFile(join(directory, 'de.json'), 'utf8'));
 		assert.deepEqual((raw as { entries: Record<string, unknown> }).entries, { save: ['human', 'Save', 'Sichern'] });
-	});
-});
+	})
+);

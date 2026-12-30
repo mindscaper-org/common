@@ -25,8 +25,8 @@ void test('neutral desktop runtime modules close every bare package import into 
 	}
 });
 
-void test('the extracted media digest runs from a staged module without any node_modules', async () => {
-	await withTestTempDirectory('neutral-desktop-runtime-', async (directory) => {
+void test('the extracted media digest runs from a staged module without any node_modules', async () =>
+	withTestTempDirectory('neutral-desktop-runtime-', async (directory) => {
 		const result = await build({ entryPoints: [resolve(root, 'src/common/media/bytes.ts')],
 			bundle: true, platform: 'node', format: 'esm', target: 'node26', write: false, logLevel: 'silent' });
 		assert.equal(result.outputFiles.length, 1);
@@ -35,5 +35,5 @@ void test('the extracted media digest runs from a staged module without any node
 		await assertStagedDesktopImportsResolve(directory);
 		const staged = await import(pathToFileURL(destination).href) as { digestBytes(bytes: Uint8Array): string };
 		assert.equal(staged.digestBytes(Uint8Array.of(97, 98, 99)), 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
-	});
-});
+	})
+);

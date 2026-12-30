@@ -30,16 +30,16 @@ test('desktop selection replays companion WAL into an owned copy, retaining all 
 	} finally { db.close(); await rm(folder, { recursive: true, force: true }); }
 });
 
-test('desktop WAL preparation leaves standalone files alone and refuses unsafe companion symlinks', async () => {
-	await withTestTempDirectory('audacity-wal-test-', async (folder) => {
+test('desktop WAL preparation leaves standalone files alone and refuses unsafe companion symlinks', async () =>
+	withTestTempDirectory('audacity-wal-test-', async (folder) => {
 		const path = join(folder, 'project.aup3');
 		await writeFile(path, 'original');
 		assert.equal(await prepareAudacityWalSnapshot(path), null);
 		await symlink(path, `${path}-wal`);
 		await assert.rejects(prepareAudacityWalSnapshot(path), /regular file/u);
 		assert.deepEqual((await readdir(folder)).sort(), ['project.aup3', 'project.aup3-wal']);
-	});
-});
+	})
+);
 
 test('desktop selection opens a standalone Audacity project beside an unused SHM entry', async () => {
 	const folder = await allocateTestTempDirectory('audacity-wal-test-');

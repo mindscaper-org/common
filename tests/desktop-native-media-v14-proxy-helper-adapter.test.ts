@@ -76,8 +76,8 @@ test('the encode output ceiling budgets audio alongside raw video', () => {
 		'the ten-second export reserves eight-channel float32 PCM and its rounding margin');
 });
 
-test('V14 proxy adapter grants one exact original and ProRes Proxy MOV recipe to the helper', async () => {
-	await withTestTempDirectory('framescaper-v14-proxy-adapter-', async (directory) => {
+test('V14 proxy adapter grants one exact original and ProRes Proxy MOV recipe to the helper', async () =>
+	withTestTempDirectory('framescaper-v14-proxy-adapter-', async (directory) => {
 		const descriptor = await mediaHostDescriptor(directory);
 		const root = join(directory, 'exports');
 		await mkdir(root);
@@ -143,11 +143,11 @@ test('V14 proxy adapter grants one exact original and ProRes Proxy MOV recipe to
 			id: 'framescaper-native-prores-proxy-mov-v1', width: 1_280, height: 720,
 		});
 		assert.equal(grant.plan.sha256, envelope.fingerprint);
-	});
-});
+	})
+);
 
-test('a plan transfer failure cancels and settles the helper before removing its staging files', async () => {
-	await withTestTempDirectory('framescaper-v14-transfer-failure-', async (directory) => {
+test('a plan transfer failure cancels and settles the helper before removing its staging files', async () =>
+	withTestTempDirectory('framescaper-v14-transfer-failure-', async (directory) => {
 		const descriptor = await mediaHostDescriptor(directory);
 		const root = join(directory, 'exports'); await mkdir(root);
 		const rootDetails = await lstat(root, { bigint: true });
@@ -188,11 +188,11 @@ test('a plan transfer failure cancels and settles the helper before removing its
 		assert.equal(helperSettled, true);
 		assert.equal(stagingPresentWhenAborted, true);
 		await assert.rejects(lstat(stagedSource), /ENOENT/u);
-	});
-});
+	})
+);
 
-test('V14 evaluated-carrier execution never materializes whole project originals into helper scratch', async () => {
-	await withTestTempDirectory('framescaper-v14-live-adapter-', async (directory) => {
+test('V14 evaluated-carrier execution never materializes whole project originals into helper scratch', async () =>
+	withTestTempDirectory('framescaper-v14-live-adapter-', async (directory) => {
 		const descriptor = await mediaHostDescriptor(directory);
 		const root = join(directory, 'exports'); await mkdir(root);
 		const rootDetails = await lstat(root, { bigint: true });
@@ -264,11 +264,11 @@ test('V14 evaluated-carrier execution never materializes whole project originals
 		assert.equal((observedGrant as HelperMediaEncodeJobGrant).backend, 'vaapi');
 		assert.equal(receipt.sha256, digest(OUTPUT_BYTES));
 		liveHost.close();
-	});
-});
+	})
+);
 
-test('V14 hardware refusal replays one authenticated live carrier exactly once on native CPU', async () => {
-	await withTestTempDirectory('framescaper-v14-live-retry-', async (directory) => {
+test('V14 hardware refusal replays one authenticated live carrier exactly once on native CPU', async () =>
+	withTestTempDirectory('framescaper-v14-live-retry-', async (directory) => {
 		const fixture = liveRetryFixture();
 		const staging = new FramescaperNativeLiveRenderInputStaging({
 			root: join(directory, 'render-inputs'), mintStageId: () => LIVE_JOB_ID,
@@ -392,8 +392,8 @@ test('V14 hardware refusal replays one authenticated live carrier exactly once o
 		await staging.settle(record, 'succeeded');
 		await assert.rejects(() => derivedInputs.materialize(join(directory, 'stale')),
 			/stage|input|file|exist|resident/iu, 'settled carrier authority cannot be replayed');
-	});
-});
+	})
+);
 
 async function mediaHostDescriptor(directory: string) {
 	const path = join(directory, 'framescaper-media-host');

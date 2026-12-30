@@ -48,8 +48,8 @@ async function withEditor(run: (dom: ReturnType<typeof installReactTestDom>, rea
 }
 
 for (const modifier of ['ctrlKey', 'metaKey', 'altKey', 'defaultPrevented']) {
-	test(`parametric EQ leaves ${modifier} band commands to their owner`, async () => {
-		await withEditor(async (dom, read, commits) => {
+	test(`parametric EQ leaves ${modifier} band commands to their owner`, async () =>
+		withEditor(async (dom, read, commits) => {
 			const before = read();
 			const handle = dom.one('.audio-editor-parametric-eq__handle');
 			let prevented = false;
@@ -63,12 +63,12 @@ for (const modifier of ['ctrlKey', 'metaKey', 'altKey', 'defaultPrevented']) {
 			assert.equal(commits.length, 0);
 			assert.equal(prevented, false);
 			assert.equal(stopped, false);
-		});
-	});
+		})
+	);
 }
 
-test('plain and Shift parametric EQ arrows retain exact editing and keyboard deletion', async () => {
-	await withEditor(async (dom, read, commits) => {
+test('plain and Shift parametric EQ arrows retain exact editing and keyboard deletion', async () =>
+	withEditor(async (dom, read, commits) => {
 		const handle = () => dom.one('.audio-editor-parametric-eq__handle');
 		for (const [key, shiftKey] of [['ArrowUp', false], ['ArrowUp', true]] as const) {
 			await act(async () => reactProps(handle()).onKeyDown({ key, currentTarget: handle(), shiftKey,
@@ -82,5 +82,5 @@ test('plain and Shift parametric EQ arrows retain exact editing and keyboard del
 			preventDefault() {}, stopPropagation() {} }));
 		assert.deepEqual(read().bands.map(band => band.id), ['high']);
 		assert.equal(commits.length, 4);
-	});
-});
+	})
+);

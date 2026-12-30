@@ -123,7 +123,7 @@ test('macOS x64 is rejected before discovery or process execution', () => {
 	}), /unsupported.*darwin-x64/iu);
 });
 
-test('a preference rescan admits an unlinked Homebrew Cellar installation without PATH', { skip: process.platform === 'win32' }, async () => await withTestTempDirectory('soundscaper-ffmpeg-rescan-', async (prefix) => {
+test('a preference rescan admits an unlinked Homebrew Cellar installation without PATH', { skip: process.platform === 'win32' }, async () => withTestTempDirectory('soundscaper-ffmpeg-rescan-', async (prefix) => {
 	const bin = join(prefix, 'Cellar', 'ffmpeg', '8.1.2', 'bin');
 	await mkdir(bin, { recursive: true });
 	for (const name of ['ffmpeg', 'ffprobe']) await writeFile(join(bin, name), name, { mode: 0o700 });

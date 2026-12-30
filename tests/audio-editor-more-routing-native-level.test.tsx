@@ -81,39 +81,39 @@ async function withInspector(capture: boolean | Promise<boolean>, run: (fixture:
 	}
 }
 
-test('saving a routing position preserves an untouched imported level below the displayed floor', async () => {
-	await withInspector(false, async ({ submit, levels }) => {
+test('saving a routing position preserves an untouched imported level below the displayed floor', async () =>
+	withInspector(false, async ({ submit, levels }) => {
 		await submit();
 		assert.deepEqual(levels, [], 'unchanged exact native data must not create a destructive zero-gain edit');
-	});
-});
+	})
+);
 
-test('focusing a quiet imported connection does not record zero into automation', async () => {
-	await withInspector(true, async ({ level, gestures }) => {
+test('focusing a quiet imported connection does not record zero into automation', async () =>
+	withInspector(true, async ({ level, gestures }) => {
 		await act(async () => reactProps(level).onFocus({ currentTarget: level }));
 		await act(async () => reactProps(level).onBlur({ currentTarget: level }));
 		assert.deepEqual(gestures.map(gesture => gesture.value), [savedLevel, savedLevel]);
-	});
-});
+	})
+);
 
-test('an explicitly edited level can still choose the silent floor', async () => {
-	await withInspector(false, async ({ level, submit, levels }) => {
+test('an explicitly edited level can still choose the silent floor', async () =>
+	withInspector(false, async ({ level, submit, levels }) => {
 		await act(async () => reactProps(level).onFocus({ currentTarget: level }));
 		level.value = '-60';
 		await act(async () => reactProps(level).onChange({ currentTarget: level }));
 		await act(async () => reactProps(level).onBlur({ currentTarget: level }));
 		await submit();
 		assert.deepEqual(levels, [0]);
-	});
-});
+	})
+);
 
-test('cancelling an incomplete level restores the exact imported value for a later save', async () => {
-	await withInspector(false, async ({ level, submit, levels }) => {
+test('cancelling an incomplete level restores the exact imported value for a later save', async () =>
+	withInspector(false, async ({ level, submit, levels }) => {
 		await act(async () => reactProps(level).onFocus({ currentTarget: level }));
 		level.value = '';
 		await act(async () => reactProps(level).onChange({ currentTarget: level }));
 		await act(async () => reactProps(level).onBlur({ currentTarget: level }));
 		await submit();
 		assert.deepEqual(levels, []);
-	});
-});
+	})
+);

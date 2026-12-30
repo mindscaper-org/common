@@ -83,8 +83,8 @@ async function withDialog(operation: (fixture: GeometryFixture) => Promise<void>
 }
 
 for (const change of ['browser viewport', 'dialog body'] as const) {
-	test(`a completed dialog move keeps its header reachable after the ${change} changes`, async () => {
-		await withDialog(async fixture => {
+	test(`a completed dialog move keeps its header reachable after the ${change} changes`, async () =>
+		withDialog(async fixture => {
 			if (change === 'dialog body') await act(async () => { fixture.bodyHeight(160); });
 			await act(async () => { fixture.begin(); fixture.move(1, 1); });
 			await act(async () => { fixture.windowEvents.dispatchEvent(new Event('mouseup')); });
@@ -96,12 +96,12 @@ for (const change of ['browser viewport', 'dialog body'] as const) {
 			assert.deepEqual(fixture.position(), { x: 8, y: 8 });
 			await act(async () => { fixture.bodyHeight(219); });
 			assert.deepEqual(fixture.position(), { x: 8, y: 8 }, 'repeated geometry publication must not overcorrect');
-		});
-	});
+		})
+	);
 }
 
-test('body growth during a title move preserves its pointer anchor and Escape restores the original offset', async () => {
-	await withDialog(async fixture => {
+test('body growth during a title move preserves its pointer anchor and Escape restores the original offset', async () =>
+	withDialog(async fixture => {
 		await act(async () => { fixture.begin(); fixture.move(640, 280); });
 		assert.equal(fixture.position().y, 266);
 		await act(async () => { fixture.bodyHeight(278); fixture.move(640, 300); });
@@ -110,5 +110,5 @@ test('body growth during a title move preserves its pointer anchor and Escape re
 		assert.deepEqual(fixture.position(), { x: 331, y: 222 });
 		await act(async () => { fixture.move(1, 1); fixture.windowEvents.dispatchEvent(new Event('mouseup')); });
 		assert.deepEqual(fixture.position(), { x: 331, y: 222 }, 'release cannot finish a canceled drag');
-	});
-});
+	})
+);

@@ -74,44 +74,44 @@ function key(target: EventTarget, value: string, modifiers: { readonly altKey?: 
 }
 
 for (const edge of ['left', 'right'] as const) for (const right of [false, true]) {
-	test(`${right ? 'Right' : 'Left'} arrow moves the ${edge} stretch edge in that direction`, async () => {
-		await withNavigation({}, ({ dom, navigation, stretches }) => {
+	test(`${right ? 'Right' : 'Left'} arrow moves the ${edge} stretch edge in that direction`, async () =>
+		withNavigation({}, ({ dom, navigation, stretches }) => {
 			navigation.handleClipKeyDownCapture(key(dom.one(`.clip-display__handle--stretch-${edge}`) as unknown as EventTarget,
 				right ? 'ArrowRight' : 'ArrowLeft'));
 			const delta = right ? 4_800 : -4_800;
 			assert.deepEqual(stretches, [edge === 'right' ? { durationFrames: 96_000 + delta }
 				: { timelineStartFrame: 48_000 + delta, durationFrames: 96_000 - delta }]);
-		});
-	});
+		})
+	);
 }
 
-for (const linked of [false, true]) test(`Alt+S moves the right audio edge to the playhead${linked ? ' with a non-canonical link' : ''}`, async () => {
-	await withNavigation({ linked }, ({ dom, navigation, stretches, canonicalStretches }) => {
+for (const linked of [false, true]) test(`Alt+S moves the right audio edge to the playhead${linked ? ' with a non-canonical link' : ''}`, async () =>
+	withNavigation({ linked }, ({ dom, navigation, stretches, canonicalStretches }) => {
 		navigation.handleClipKeyDownCapture(key(dom.one('[data-clip-id]') as unknown as EventTarget, 's', { altKey: true }));
 		assert.deepEqual(stretches, [{ durationFrames: 72_000 }]);
 		assert.deepEqual(canonicalStretches, []);
-	});
-});
+	})
+);
 
-for (const shortcut of ['t', 's', '[', ']']) test(`linked Alt+${shortcut} retains the absolute playhead boundary`, async () => {
-	await withNavigation({ linked: true, canonical: true }, ({ dom, navigation, canonicalTrims, canonicalStretches, stretches, trims }) => {
+for (const shortcut of ['t', 's', '[', ']']) test(`linked Alt+${shortcut} retains the absolute playhead boundary`, async () =>
+	withNavigation({ linked: true, canonical: true }, ({ dom, navigation, canonicalTrims, canonicalStretches, stretches, trims }) => {
 		navigation.handleClipKeyDownCapture(key(dom.one('[data-clip-id]') as unknown as EventTarget, shortcut, { altKey: true }));
 		const requests = shortcut === 's' ? canonicalStretches : canonicalTrims;
 		assert.deepEqual(requests, [{ activeClipId: 'clip', edge: shortcut === '[' ? 'left' : 'right', requestedBoundarySample: 120_000 }]);
 		assert.deepEqual(stretches, []); assert.deepEqual(trims, []);
-	});
-});
+	})
+);
 
-for (const shortcut of ['t', 's', '[']) test(`linked Alt+${shortcut} at the clip start is unchanged`, async () => {
-	await withNavigation({ linked: true, canonical: true, playhead: 48_000 }, ({ dom, navigation, canonicalTrims, canonicalStretches }) => {
+for (const shortcut of ['t', 's', '[']) test(`linked Alt+${shortcut} at the clip start is unchanged`, async () =>
+	withNavigation({ linked: true, canonical: true, playhead: 48_000 }, ({ dom, navigation, canonicalTrims, canonicalStretches }) => {
 		navigation.handleClipKeyDownCapture(key(dom.one('[data-clip-id]') as unknown as EventTarget, shortcut, { altKey: true }));
 		assert.deepEqual(canonicalTrims, []); assert.deepEqual(canonicalStretches, []);
-	});
-});
+	})
+);
 
-test('absolute linked edit refusal does not fall back to legacy audio mutation', async () => {
-	await withNavigation({ linked: true, canonical: true, rejected: true }, ({ dom, navigation, stretches, trims }) => {
+test('absolute linked edit refusal does not fall back to legacy audio mutation', async () =>
+	withNavigation({ linked: true, canonical: true, rejected: true }, ({ dom, navigation, stretches, trims }) => {
 		assert.throws(() => navigation.handleClipKeyDownCapture(key(dom.one('[data-clip-id]') as unknown as EventTarget, 's', { altKey: true })), /Native trim refused/u);
 		assert.deepEqual(stretches, []); assert.deepEqual(trims, []);
-	});
-});
+	})
+);

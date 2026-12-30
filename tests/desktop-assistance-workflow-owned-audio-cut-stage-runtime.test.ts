@@ -84,8 +84,8 @@ test('the main-owned runtime executes all eight transforms through exact authent
 	});
 });
 
-test('nonempty transcript chunking is unavailable until its exact tokenizer resolves', async () => {
-	await withTempDirectory('workflow-owned-tokenizer-', async (directory) => {
+test('nonempty transcript chunking is unavailable until its exact tokenizer resolves', async () =>
+	withTempDirectory('workflow-owned-tokenizer-', async (directory) => {
 		const source = transcript([{ startFrame: 100, endFrame: 200, text: 'hello world',
 			words: [], speaker: null }]);
 		const missing = await createHarness(directory, 'index-transcript', 'chunk-transcript',
@@ -111,11 +111,11 @@ test('nonempty transcript chunking is unavailable until its exact tokenizer reso
 		assert.deepEqual(await handlers['chunk-transcript'](available.stage), { outcome: 'completed' });
 		assert.equal(resolvedModel, 'text-embedder');
 		assert.deepEqual(available.authenticated, ['text-chunks']);
-	});
-});
+	})
+);
 
-test('raw source-bound results use only exact audio source-rate authority', async () => {
-	await withTempDirectory('workflow-owned-origin-', async (directory) => {
+test('raw source-bound results use only exact audio source-rate authority', async () =>
+	withTempDirectory('workflow-owned-origin-', async (directory) => {
 		const audio = await createHarness(directory, 'transcribe-captions', 'assemble-captions', {
 			transcript: { language: 'en', segments: [{ startSeconds: 0, endSeconds: 1,
 				text: 'hello', words: [] }] },
@@ -137,11 +137,11 @@ test('raw source-bound results use only exact audio source-rate authority', asyn
 			outcome: 'unavailable', reason: 'stage-unavailable',
 		});
 		assert.deepEqual(video.authenticated, []);
-	});
-});
+	})
+);
 
-test('byte bounds and digests are revalidated before output paths open', async () => {
-	await withTempDirectory('workflow-owned-refusal-', async (directory) => {
+test('byte bounds and digests are revalidated before output paths open', async () =>
+	withTempDirectory('workflow-owned-refusal-', async (directory) => {
 		const corrupt = await createHarness(directory, 'mark-reactions', 'merge-reaction-ranges', {
 			'audio-tags': { schemaVersion: 1, sampleRate: 32_000, windowSamples: 32_000, windows: [] },
 		});
@@ -169,8 +169,8 @@ test('byte bounds and digests are revalidated before output paths open', async (
 		await assert.rejects(async () => preflighted['propose-tempo-map'](outputBound.stage),
 			/reservation|exceeds/iu);
 		assert.equal(outputBound.openedOutputs, 0);
-	});
-});
+	})
+);
 
 interface HarnessOptions {
 	readonly mediaKind?: 'audio' | 'video';

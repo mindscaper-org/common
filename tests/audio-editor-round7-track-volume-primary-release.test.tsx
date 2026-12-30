@@ -46,8 +46,8 @@ async function mounted(check: (props: Props, calls: string[]) => void) {
 	}
 }
 
-for (const buttons of [4, 2]) test(`the actual Volume slider publishes primary release with buttons ${buttons} still held`, async () => {
-	await mounted((props, calls) => {
+for (const buttons of [4, 2]) test(`the actual Volume slider publishes primary release with buttons ${buttons} still held`, async () =>
+	mounted((props, calls) => {
 		props.onPointerDown(pointer());
 		props.onChange({ target: { value: '38' } });
 		assert.deepEqual(calls, ['start:75', 'preview:38']);
@@ -60,11 +60,11 @@ for (const buttons of [4, 2]) test(`the actual Volume slider publishes primary r
 		props.onChange({ target: { value: '60' } });
 		props.onPointerUp(pointer({ buttons: 0 }));
 		assert.deepEqual(calls.slice(-3), ['start:75', 'preview:60', 'commit:60']);
-	});
-});
+	})
+);
 
-test('Volume retains its own primary preview through foreign, touch and auxiliary release transitions', async () => {
-	await mounted((props, calls) => {
+test('Volume retains its own primary preview through foreign, touch and auxiliary release transitions', async () =>
+	mounted((props, calls) => {
 		props.onPointerDown(pointer());
 		props.onChange({ target: { value: '38' } });
 		props.onPointerMove?.(pointer({ pointerId: 8, buttons: 4 }));
@@ -74,16 +74,16 @@ test('Volume retains its own primary preview through foreign, touch and auxiliar
 		assert.deepEqual(calls, ['start:75', 'preview:38']);
 		props.onPointerUp(pointer({ buttons: 0 }));
 		assert.deepEqual(calls, ['start:75', 'preview:38', 'commit:38']);
-	});
-});
+	})
+);
 
-test('Volume preserves browser cancellation without publishing a later mouse release', async () => {
-	await mounted((props, calls) => {
+test('Volume preserves browser cancellation without publishing a later mouse release', async () =>
+	mounted((props, calls) => {
 		props.onPointerDown(pointer());
 		props.onChange({ target: { value: '38' } });
 		props.onPointerCancel(pointer());
 		props.onPointerMove?.(pointer({ buttons: 4 }));
 		props.onPointerUp(pointer({ button: 1, buttons: 0 }));
 		assert.deepEqual(calls, ['start:75', 'preview:38', 'cancel']);
-	});
-});
+	})
+);

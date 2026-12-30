@@ -50,8 +50,8 @@ test('download copy preserves missing placeholders and accepts empty parameter v
 	assert.equal(formatDownloadCopy('Download{name}', { name: '' }), 'Download');
 });
 
-test('translation CLI packets and replay use the supplied source inventory and catalog directory', async () => {
-	await withTestTempDirectory('download-translations-', async (root) => {
+test('translation CLI packets and replay use the supplied source inventory and catalog directory', async () =>
+	withTestTempDirectory('download-translations-', async (root) => {
 		const englishCopy = { downloadOnly: 'Download {name}' };
 		const scopedDirectory = join(root, 'catalogs');
 		const io = { directory: scopedDirectory, englishCopy, stdout: { write() {} }, stderr: { write() {} } };
@@ -69,5 +69,5 @@ const { default: catalog } = await TRANSLATION_CATALOG_LOADERS.fr();
 process.stdout.write(JSON.stringify(catalog.entries));
 `], { encoding: 'utf8' });
 		assert.deepEqual(JSON.parse(loaded), catalog.entries);
-	});
-});
+	})
+);

@@ -50,13 +50,13 @@ test('delivery-only verification proves live HEAD, CORS, and range without a sec
 	]);
 });
 
-test('an identity HEAD still requires the exact catalog byte length', async () => {
-	await assert.rejects(verifyMirroredArtifactDelivery({
+test('an identity HEAD still requires the exact catalog byte length', async () =>
+	assert.rejects(verifyMirroredArtifactDelivery({
 		url,
 		artifact,
 		fetchImpl: delivery({ headLength: bytes.length - 1 }),
-	}), /HEAD Content-Length is not/iu);
-});
+	}), /HEAD Content-Length is not/iu)
+);
 
 test('a cold CDN full response is cancelled and retried once before requiring a valid partial response', async () => {
 	let ranges = 0;

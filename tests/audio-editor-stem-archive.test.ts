@@ -122,8 +122,8 @@ test('stem archive planning keeps exact small exports in ZIP and routes ZIP32 ov
 	);
 });
 
-test('streaming 7z Copy archives contain deterministic streams, CRCs, folders, and UTF-16LE names', async () => {
-	await withMemoryStorage(async () => {
+test('streaming 7z Copy archives contain deterministic streams, CRCs, folders, and UTF-16LE names', async () =>
+	withMemoryStorage(async () => {
 		const plan = createSevenZipStemArchivePlan('session', [
 			{ fileName: 'lead.wav', expectedByteLength: 3 },
 			{ fileName: 'Bäs.wav', expectedByteLength: 2 },
@@ -154,11 +154,11 @@ test('streaming 7z Copy archives contain deterministic streams, CRCs, folders, a
 			SEVEN_ZIP_COPY_GOLDEN_SHA256,
 		);
 		await first.cleanup();
-	});
-});
+	})
+);
 
-test('planned archives enforce ordered names, exact sizes, completion, and cancellation', async () => {
-	await withMemoryStorage(async () => {
+test('planned archives enforce ordered names, exact sizes, completion, and cancellation', async () =>
+	withMemoryStorage(async () => {
 		const plan = createSevenZipStemArchivePlan('session', [
 			{ fileName: 'first.wav', expectedByteLength: 1 },
 		]);
@@ -220,8 +220,8 @@ test('planned archives enforce ordered names, exact sizes, completion, and cance
 			(error: Error) => error.name === 'AbortError',
 		);
 		assert.equal(readerCancelled, true);
-	});
-});
+	})
+);
 
 test('7z startup write failures abort and remove partial OPFS files', async () => {
 	const events: string[] = [];
@@ -256,8 +256,8 @@ test('7z startup write failures abort and remove partial OPFS files', async () =
 	}
 });
 
-test('nullable ZIP plans enforce order while accepting runtime entry sizes', async () => {
-	await withMemoryStorage(async () => {
+test('nullable ZIP plans enforce order while accepting runtime entry sizes', async () =>
+	withMemoryStorage(async () => {
 		const plan = createStemArchivePlan('encoded', [
 			{ fileName: 'lead.flac', expectedByteLength: null },
 			{ fileName: 'drums.flac', expectedByteLength: null },
@@ -269,19 +269,19 @@ test('nullable ZIP plans enforce order while accepting runtime entry sizes', asy
 		const { blob } = await archive.finish();
 		assert.equal(blob.type, 'application/zip');
 		assert.deepEqual(Array.from(new Uint8Array(await blob.arrayBuffer()).subarray(0, 4)), [0x50, 0x4b, 3, 4]);
-	});
-});
+	})
+);
 
-test('nullable ZIP plans preserve the fallback memory-storage threshold', async () => {
-	await withMemoryStorage(async () => {
+test('nullable ZIP plans preserve the fallback memory-storage threshold', async () =>
+	withMemoryStorage(async () => {
 		const plan = createStemArchivePlan(
 			'encoded',
 			[{ fileName: 'lead.flac', expectedByteLength: null }],
 			97 * 1024 ** 2,
 		);
 		await assert.rejects(() => createStreamingStemArchive(plan, copy), /size warning threshold/u);
-	});
-});
+	})
+);
 
 test('ZIP stem failures retain the write error when disposable sink cleanup also fails', async () => {
 	const primary = new Error('OPFS stem write failed');
@@ -318,8 +318,8 @@ test('ZIP stem failures retain the write error when disposable sink cleanup also
 	}
 });
 
-test('native stem plans require persistent storage when archive plus staging exceeds the memory limit', async () => {
-	await withMemoryStorage(async () => {
+test('native stem plans require persistent storage when archive plus staging exceeds the memory limit', async () =>
+	withMemoryStorage(async () => {
 		const plan = createStemArchivePlan('session', [{
 			fileName: 'lead.wav',
 			expectedByteLength: 50 * 1024 ** 2,
@@ -330,19 +330,19 @@ test('native stem plans require persistent storage when archive plus staging exc
 			() => createStreamingStemArchive(plan, copy),
 			/size warning threshold/u,
 		);
-	});
-});
+	})
+);
 
-test('legacy streaming ZIP rejects an entry before a ZIP32 sentinel is written', async () => {
-	await withMemoryStorage(async () => {
+test('legacy streaming ZIP rejects an entry before a ZIP32 sentinel is written', async () =>
+	withMemoryStorage(async () => {
 		const archive = await createStreamingZipArchive('too-large.zip', 0, copy);
 		const virtualBlob = new Blob([Uint8Array.of(1)]);
 		Object.defineProperty(virtualBlob, 'size', { configurable: true, value: ZIP32_UINT32_SENTINEL });
 		await assert.rejects(() => archive.add('huge.wav', virtualBlob), /ZIP32 limits exceeded/u);
 		await assert.rejects(() => archive.finish(), /ZIP32 limits exceeded/u);
 		await archive.abort();
-	});
-});
+	})
+);
 
 interface ExpectedSevenZipEntry {
 	readonly name: string;

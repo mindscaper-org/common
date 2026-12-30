@@ -55,8 +55,8 @@ async function withWorker(operation: () => Promise<void>) {
 	}
 }
 
-test('the real streaming analysis worker measures only sample peak with bounded copied PCM transfers', async () => {
-	await withWorker(async () => {
+test('the real streaming analysis worker measures only sample peak with bounded copied PCM transfers', async () =>
+	withWorker(async () => {
 		const frames = 65_536 * 2 + 17, channels = [new Float32Array(frames).fill(-0.75), new Float32Array(frames).fill(0.25)];
 		assert.deepEqual(await analyzeClipNormalizationChannels(channels, 48_000, ENGLISH_COPY, new AbortController().signal, true), { peakAmplitude: 0.75, integratedLufs: null });
 		const worker = StreamingWorker.instances[0];
@@ -66,11 +66,11 @@ test('the real streaming analysis worker measures only sample peak with bounded 
 		assert.equal(channels[0].length, frames); assert.equal(channels[0][0], -0.75);
 		assert.ok(worker.termination);
 		await assert.rejects(analyzeClipNormalizationChannels([Float32Array.of(Infinity)], 48_000, ENGLISH_COPY, new AbortController().signal, true), /finite/);
-	});
-});
+	})
+);
 
-test('cancelling real peak worker I/O retires its job before another PCM packet transfers', async () => {
-	await withWorker(async () => {
+test('cancelling real peak worker I/O retires its job before another PCM packet transfers', async () =>
+	withWorker(async () => {
 		const controller = new AbortController();
 		StreamingWorker.afterChunk = () => { controller.abort(); };
 		const channels = [new Float32Array(65_536 * 4).fill(0.5)];
@@ -78,5 +78,5 @@ test('cancelling real peak worker I/O retires its job before another PCM packet 
 		assert.deepEqual(StreamingWorker.instances[0].chunkFrames, [65_536]);
 		assert.ok(StreamingWorker.instances[0].termination);
 		assert.equal(channels[0].length, 65_536 * 4);
-	});
-});
+	})
+);

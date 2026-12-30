@@ -36,8 +36,8 @@ async function fixture(run: (directory: string) => Promise<void>) {
 	}
 }
 
-test('GPU diagnostics require both trusted test flags and an absolute evidence directory', async () => {
-	await fixture(async () => {
+test('GPU diagnostics require both trusted test flags and an absolute evidence directory', async () =>
+	fixture(async () => {
 		assert.equal(isAssistanceGpuValidationEnabled(), true);
 		process.env.SOUNDSCAPER_LOCAL_ASSISTANCE_REAL_MODELS = '0';
 		assert.equal(isAssistanceGpuValidationEnabled(), false);
@@ -45,11 +45,11 @@ test('GPU diagnostics require both trusted test flags and an absolute evidence d
 		process.env.SOUNDSCAPER_LOCAL_ASSISTANCE_REAL_MODELS = '1';
 		process.env.SOUNDSCAPER_ASSISTANCE_GPU_EVIDENCE_ROOT = 'relative';
 		assert.throws(isAssistanceGpuValidationEnabled, /absolute/u);
-	});
-});
+	})
+);
 
-test('GPU evidence binds completed work to the current authenticated job without leaking concurrent contexts', async () => {
-	await fixture(async directory => {
+test('GPU evidence binds completed work to the current authenticated job without leaking concurrent contexts', async () =>
+	fixture(async directory => {
 		assert.equal(currentAssistanceGpuValidationJob(), undefined);
 		await Promise.all([job, { ...job, jobId: 'model-job-2', modelIds: ['silero-vad'] }].map(async entry =>
 			withAssistanceGpuValidationJob(entry, async () => {
@@ -65,11 +65,11 @@ test('GPU evidence binds completed work to the current authenticated job without
 		for (const entry of [job, { ...job, jobId: 'model-job-2', modelIds: ['silero-vad'] }]) {
 			assert.equal(records.filter(record => JSON.stringify(record) === JSON.stringify({ schemaVersion: 1, ...entry, ...proof })).length, 2);
 		}
-	});
-});
+	})
+);
 
-test('GPU evidence rejects unbound, CPU, empty, and nonfinite work rather than manufacturing proof', async () => {
-	await fixture(async directory => {
+test('GPU evidence rejects unbound, CPU, empty, and nonfinite work rather than manufacturing proof', async () =>
+	fixture(async directory => {
 		await assert.rejects(recordAssistanceGpuValidation(proof), /job/u);
 		await withAssistanceGpuValidationJob(job, async () => {
 			for (const invalid of [{ ...proof, gpuWorkCount: 0 }, { ...proof, cpuWorkCount: NaN },
@@ -81,21 +81,21 @@ test('GPU evidence rejects unbound, CPU, empty, and nonfinite work rather than m
 		});
 		assert.deepEqual(await readdir(directory), []);
 		await assert.rejects(withAssistanceGpuValidationJob({ ...job, jobId: '../escape' }, async () => {}), /job/u);
-	});
-});
+	})
+);
 
-test('GPU evidence retains observed native process IDs for physical adapter correlation', async () => {
-	await fixture(async directory => {
+test('GPU evidence retains observed native process IDs for physical adapter correlation', async () =>
+	fixture(async directory => {
 		await withAssistanceGpuValidationJob(job, async () =>
 			recordAssistanceGpuValidation({ ...proof, processIds: [4312] }));
 		const [file] = await readdir(directory);
 		const receipt = JSON.parse(await readFile(join(directory, file), 'utf8')) as Record<string, unknown>;
 		assert.deepEqual(receipt.processIds, [4312]);
-	});
-});
+	})
+);
 
-test('GPU evidence refuses a symbolic-link destination', async () => {
-	await fixture(async directory => {
+test('GPU evidence refuses a symbolic-link destination', async () =>
+	fixture(async directory => {
 		const link = `${directory}-link`;
 		await symlink(directory, link, 'dir');
 		process.env.SOUNDSCAPER_ASSISTANCE_GPU_EVIDENCE_ROOT = link;
@@ -104,5 +104,5 @@ test('GPU evidence refuses a symbolic-link destination', async () => {
 				assert.rejects(recordAssistanceGpuValidation(proof), /directory/u));
 			assert.deepEqual(await readdir(directory), []);
 		} finally { await rm(link, { force: true }); }
-	});
-});
+	})
+);

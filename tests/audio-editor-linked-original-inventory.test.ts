@@ -64,15 +64,15 @@ test('bounded linked-original enumeration validates, freezes, and keys every row
 	);
 });
 
-test('bounded linked-original enumeration preserves caller-specific transport wording', async () => {
-	await assert.rejects(
+test('bounded linked-original enumeration preserves caller-specific transport wording', async () =>
+	assert.rejects(
 		readBoundedLinkedOriginalBindingRows(failingStore(), 1, {
 			enumerationError: 'startup binding enumeration failed',
 			limitError: 'startup inventory limit exceeded',
 		}),
 		/startup binding enumeration failed/u,
-	);
-});
+	)
+);
 
 test('bounded binding enumeration reuses the already validated primary key', async context => {
 	const stringify = JSON.stringify;

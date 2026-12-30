@@ -9,10 +9,10 @@ import { nativeDtsFixture } from './helpers/dts-native-audio-fixture.ts';
 
 const payload = () => readFile(new URL('../src/common/editor/legacy-audio/legacy-audio.wasm', import.meta.url));
 
-test('an invalid decode profile performs no payload load', async () => {
-	await assert.rejects(() => openLegacyAudioDecoder(40, 'unknown' as LegacyAudioImportFormat,
-		() => assert.fail('Unexpected source read'), () => assert.fail('Unexpected payload load')), /unsupported.*profile/u);
-});
+test('an invalid decode profile performs no payload load', async () =>
+	assert.rejects(() => openLegacyAudioDecoder(40, 'unknown' as LegacyAudioImportFormat,
+		() => assert.fail('Unexpected source read'), () => assert.fail('Unexpected payload load')), /unsupported.*profile/u)
+);
 
 test('measuring and replaying a decode authenticates the payload once for isolated decoder instances', async context => {
 	const compile = context.mock.method(WebAssembly, 'compile');

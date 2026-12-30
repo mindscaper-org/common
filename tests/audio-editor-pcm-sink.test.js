@@ -439,8 +439,8 @@ test('realtime engine reserves hard-bound capacity while suspension is pending',
 	});
 });
 
-test('realtime engine never resumes a backpressure cycle after its worklet finishes', async () => {
-	await withMockRealtimeRenderer((context) => {
+test('realtime engine never resumes a backpressure cycle after its worklet finishes', async () =>
+	withMockRealtimeRenderer((context) => {
 		context.emit({
 			type: 'audio-chunk', frameOffset: 0, frames: 1,
 			channels: [Float32Array.of(1), Float32Array.of(-1)],
@@ -457,8 +457,8 @@ test('realtime engine never resumes a backpressure cycle after its worklet finis
 		assert.equal(contexts[0].suspendCalls, 1);
 		assert.equal(contexts[0].resumeCalls, 1, 'worklet completion owns the final transition to close');
 		assert.equal(contexts[0].closed, true);
-	});
-});
+	})
+);
 
 test('realtime engine never resumes a backpressure cycle after cancellation', async () => {
 	const cancellation = new AbortController();

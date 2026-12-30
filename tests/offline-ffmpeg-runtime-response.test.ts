@@ -91,12 +91,12 @@ test('encoded wire length is not mistaken for the decoded body length', async ()
 	})), false);
 });
 
-test('a response without a readable body is rejected explicitly', async () => {
-	await assert.rejects(() => readBoundedResponse(new Response(null), {
+test('a response without a readable body is rejected explicitly', async () =>
+	assert.rejects(() => readBoundedResponse(new Response(null), {
 		label: 'Runtime pointer',
 		maximumBytes: 16,
-	}), /no readable body/u);
-});
+	}), /no readable body/u)
+);
 
 test('empty stream chunks are refused instead of obscuring stream progress', async () => {
 	const response = new Response(new ReadableStream<Uint8Array>({

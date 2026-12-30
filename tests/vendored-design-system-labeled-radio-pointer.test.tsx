@@ -11,8 +11,8 @@ import { captureTestProperty } from './helpers/test-property-override.ts';
 import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const target of ['label', 'description', 'circle', 'checked', 'disabled'] as const) {
-	test(`labeled radio pointer activation preserves one choice callback: ${target}`, async () => {
-		await mounted(async dom => {
+	test(`labeled radio pointer activation preserves one choice callback: ${target}`, async () =>
+		mounted(async dom => {
 			const changes: boolean[] = [];
 			function View() {
 				const [checked, setChecked] = useState(target === 'checked');
@@ -27,12 +27,12 @@ for (const target of ['label', 'description', 'circle', 'checked', 'disabled'] a
 			assert.deepEqual(changes, target === 'checked' || target === 'disabled' ? [] : [true]);
 			assert.equal(radio.getAttribute('aria-checked'), target === 'disabled' ? 'false' : 'true');
 			if (target !== 'circle' && target !== 'disabled') assert.strictEqual(document.activeElement, radio);
-		});
-	});
+		})
+	);
 }
 
-test('the generator label selects once through the shared radio wrapper', async () => {
-	await mounted(async dom => {
+test('the generator label selects once through the shared radio wrapper', async () =>
+	mounted(async dom => {
 		const changes: string[] = [];
 		function View() {
 			const [value, setValue] = useState('logarithmic');
@@ -46,8 +46,8 @@ test('the generator label selects once through the shared radio wrapper', async 
 		await act(async () => bubbleClick(label));
 		assert.deepEqual(changes, ['linear']);
 		assert.equal(dom.one('[aria-label="Linear"]').getAttribute('aria-checked'), 'true');
-	});
-});
+	})
+);
 
 function bubbleClick(target: ReactTestElement) {
 	let stopped = false;

@@ -55,8 +55,8 @@ function keyEvent(target: unknown, key: string, modifiers: Readonly<{ ctrlKey?: 
 }
 
 for (const direction of ['ltr', 'rtl']) {
-	test(`ordinary horizontal arrows follow the mounted ${direction} grid`, async () => {
-		await mountedGrid(async dom => {
+	test(`ordinary horizontal arrows follow the mounted ${direction} grid`, async () =>
+		mountedGrid(async dom => {
 			const name = dom.one('[data-column="name"]');
 			const track = dom.one('[data-column="track"]');
 			await act(async () => { reactProps(name).onMouseDown({ button: 0, shiftKey: false, preventDefault() {} }); });
@@ -64,10 +64,10 @@ for (const direction of ['ltr', 'rtl']) {
 			assert.equal(name.ownerDocument.activeElement, track);
 			await act(async () => { reactProps(dom.one('table')).onKeyDown(keyEvent(track, direction === 'rtl' ? 'ArrowRight' : 'ArrowLeft')); });
 			assert.equal(name.ownerDocument.activeElement, name);
-		}, direction);
-	});
-	test(`logical Tab and Home stay stable in the ${direction} grid`, async () => {
-		await mountedGrid(async dom => {
+		}, direction)
+	);
+	test(`logical Tab and Home stay stable in the ${direction} grid`, async () =>
+		mountedGrid(async dom => {
 			const name = dom.one('[data-column="name"]');
 			const track = dom.one('[data-column="track"]');
 			await act(async () => { reactProps(name).onMouseDown({ button: 0, shiftKey: false, preventDefault() {} }); });
@@ -75,6 +75,6 @@ for (const direction of ['ltr', 'rtl']) {
 			assert.equal(name.ownerDocument.activeElement, track);
 			await act(async () => { reactProps(dom.one('table')).onKeyDown(keyEvent(track, 'Home')); });
 			assert.equal(name.ownerDocument.activeElement, name);
-		}, direction);
-	});
+		}, direction)
+	);
 }

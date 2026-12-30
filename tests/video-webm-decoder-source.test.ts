@@ -107,9 +107,7 @@ test('declared Duration returns the original decoder body without indexing packe
  assert.equal(await prepareVideoWebmDecoderSource(declared,{maximumTotalBytes:512}),declared);
 });
 
-test('bounded header and timing reads reject their shared exhausted budget', async () => {
- await assert.rejects(prepareVideoWebmDecoderSource(recording(),{maximumTotalBytes:8}),/budget/u);
-});
+test('bounded header and timing reads reject their shared exhausted budget', async () => assert.rejects(prepareVideoWebmDecoderSource(recording(),{maximumTotalBytes:8}),/budget/u));
 
 test('aborted preparation retains its cancellation', async () => {
  const c=new AbortController();c.abort(new DOMException('Stopped','AbortError'));

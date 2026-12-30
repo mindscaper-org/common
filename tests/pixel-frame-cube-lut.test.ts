@@ -47,12 +47,12 @@ test('numeric grade precedes LUT in linear Rec709 and uses the existing V27 tran
 	assert.deepEqual(await bytes(request(linearQuarter, frame([255, 128, 64, 175]))), [137, 0, 0, 175]);
 });
 
-test('output descriptor remains truthful encoded sRGB UNORM8 and exactly the natural source extent', async () => {
-	await withCubeLutPixelFrameV1(request(), rendered => {
+test('output descriptor remains truthful encoded sRGB UNORM8 and exactly the natural source extent', async () =>
+	withCubeLutPixelFrameV1(request(), rendered => {
 		assert.deepEqual(rendered.descriptor, frame().descriptor);
 		assert.equal(Object.isFrozen(rendered.descriptor), true);
-	}, { limits: LIMITS });
-});
+	}, { limits: LIMITS })
+);
 
 test('unsupported profile, byte geometry, grade and output extent refuse before a consumer', async () => {
 	const input = request();

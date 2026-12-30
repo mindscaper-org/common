@@ -60,10 +60,10 @@ test('Vulkan companion builds use their own directory and preserve engine reprod
 		'--target', 'whisper-cli', '--parallel', '4']);
 });
 
-test('Vulkan companion compilation failures fail packaging instead of silently shipping CPU only', async () => {
-	await assert.rejects(buildDesktopVulkanCompanion({ plan: { targetId: 'linux-arm64',
+test('Vulkan companion compilation failures fail packaging instead of silently shipping CPU only', async () =>
+	assert.rejects(buildDesktopVulkanCompanion({ plan: { targetId: 'linux-arm64',
 		executable: 'llama-completion', target: 'llama-completion', vulkanConfigureArgs: ['-DGGML_VULKAN=ON'] },
 		source: '/source', work: '/work', cacheRoot: '/cache', platform: 'linux', architecture: 'arm64',
 		environment: {}, prepare: async () => ({ configureArgs: [], environment: {} }),
-		run: () => Promise.reject(new Error('shader compilation failed')) }), /shader compilation failed/u);
-});
+		run: () => Promise.reject(new Error('shader compilation failed')) }), /shader compilation failed/u)
+);

@@ -139,8 +139,8 @@ test('WinGet nested discovery is shallow and deterministic', async () => {
 	assert.ok(checked.every((path) => !path.includes('nested\\nested\\nested')));
 });
 
-test('the real filesystem scanner finds an unlinked Homebrew Cellar pair and ignores non-executable files', { skip: process.platform === 'win32' }, async () => {
-	await withTestTempDirectory('soundscaper-ffmpeg-discovery-', async (prefix) => {
+test('the real filesystem scanner finds an unlinked Homebrew Cellar pair and ignores non-executable files', { skip: process.platform === 'win32' }, async () =>
+	withTestTempDirectory('soundscaper-ffmpeg-discovery-', async (prefix) => {
 		const bin = join(prefix, 'Cellar', 'ffmpeg', '8.0_1', 'bin');
 		await mkdir(bin, { recursive: true });
 		for (const name of ['ffmpeg', 'ffprobe']) {
@@ -152,8 +152,8 @@ test('the real filesystem scanner finds an unlinked Homebrew Cellar pair and ign
 		assert.ok((await locator.discover()).some((candidate) => candidate.ffmpegPath === join(bin, 'ffmpeg')));
 		await chmod(join(bin, 'ffprobe'), 0o600);
 		assert.ok(!(await locator.discover()).some((candidate) => candidate.ffmpegPath === join(bin, 'ffmpeg')));
-	});
-});
+	})
+);
 
 function executablePairs(platform: NodeJS.Platform, directories: readonly string[]): ReadonlySet<string> {
 	const paths = platform === 'win32' ? win32 : posix;

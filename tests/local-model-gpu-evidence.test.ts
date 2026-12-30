@@ -88,8 +88,8 @@ test('private GPU receipts preserve optional exact inference process identities 
 	}
 });
 
-test('GPU evidence reader selects the exact job from private per-host records and rejects oversized records', async () => {
-	await withTestTempDirectory('scape-gpu-evidence-test-', async (root) => {
+test('GPU evidence reader selects the exact job from private per-host records and rejects oversized records', async () =>
+	withTestTempDirectory('scape-gpu-evidence-test-', async (root) => {
 		const observed = { ...receipt(), processIds: [1234, 5678] };
 		await writeFile(join(root, 'first.json'), JSON.stringify(observed));
 		await writeFile(join(root, 'another.json'), JSON.stringify({ ...receipt(), jobId: 'other-job' }));
@@ -97,8 +97,8 @@ test('GPU evidence reader selects the exact job from private per-host records an
 		assert.deepEqual(await readModelGpuEvidence(root, context.jobId), [observed]);
 		await writeFile(join(root, 'large.json'), ' '.repeat(32_769));
 		await assert.rejects(readModelGpuEvidence(root, context.jobId), /bound/u);
-	});
-});
+	})
+);
 
 test('GPU evidence reader does not follow a symbolic link into another host directory', async (t) => {
 	if (process.platform === 'win32') { t.skip('Creating a Windows symlink requires optional OS privilege.'); return; }

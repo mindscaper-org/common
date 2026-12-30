@@ -25,8 +25,8 @@ interface MediaFixture {
 	fault(mode: PublicationMode, reconciliationError?: Error): PublicationFault;
 }
 
-void test('ordinary streamed OPFS media commit reconciles a committed row after terminal acknowledgement fails', { timeout: 15_000 }, async context => {
-	await withMediaFixture(context, 'committed', true, async fixture => {
+void test('ordinary streamed OPFS media commit reconciles a committed row after terminal acknowledgement fails', { timeout: 15_000 }, async context =>
+	withMediaFixture(context, 'committed', true, async fixture => {
 		const fault = fixture.fault('streamed');
 		const metadata = await fixture.streamOriginal();
 		fault.assertFault();
@@ -35,11 +35,11 @@ void test('ordinary streamed OPFS media commit reconciles a committed row after 
 		assert.equal(metadata.size, ORIGINAL.byteLength);
 		assert.equal(fixture.files.size, 1);
 		assert.equal(await readMedia(fixture), 'original');
-	});
-});
+	})
+);
 
-void test('ordinary Blob-backed media write reconciles a committed row after terminal acknowledgement fails', { timeout: 15_000 }, async context => {
-	await withMediaFixture(context, 'blob-committed', false, async fixture => {
+void test('ordinary Blob-backed media write reconciles a committed row after terminal acknowledgement fails', { timeout: 15_000 }, async context =>
+	withMediaFixture(context, 'blob-committed', false, async fixture => {
 		const fault = fixture.fault('blob');
 		const metadata = await fixture.store.writeMediaAsset('video-source', new Blob([ORIGINAL]), {}, { signal: fixture.signal });
 		fault.assertFault();
@@ -48,11 +48,11 @@ void test('ordinary Blob-backed media write reconciles a committed row after ter
 		assert.equal(metadata.size, ORIGINAL.byteLength);
 		assert.equal(fixture.files.size, 0);
 		assert.equal(await readMedia(fixture), 'original');
-	});
-});
+	})
+);
 
-void test('ordinary streamed OPFS media commit retains its file when publication reconciliation cannot read the row', { timeout: 15_000 }, async context => {
-	await withMediaFixture(context, 'indeterminate', true, async fixture => {
+void test('ordinary streamed OPFS media commit retains its file when publication reconciliation cannot read the row', { timeout: 15_000 }, async context =>
+	withMediaFixture(context, 'indeterminate', true, async fixture => {
 		const reconciliationError = new Error('media reconciliation unavailable');
 		const fault = fixture.fault('streamed', reconciliationError);
 		await assert.rejects(fixture.streamOriginal(), (error: unknown) => error instanceof AggregateError
@@ -60,8 +60,8 @@ void test('ordinary streamed OPFS media commit retains its file when publication
 		fault.assertFault();
 		assert.equal(fixture.files.size, 1);
 		assert.equal(await readMedia(fixture), 'original');
-	});
-});
+	})
+);
 
 async function withMediaFixture(
 	context: TestContext,

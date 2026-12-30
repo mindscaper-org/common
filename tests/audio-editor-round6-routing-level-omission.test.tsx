@@ -82,16 +82,16 @@ async function withInspector(capture: boolean | Promise<boolean>, run: (fixture:
 	}
 }
 
-test('routing form refuses an omitted level rather than replacing its quiet feed with unity', async () => {
-	await withInspector(false, async ({ level, submit, levels }) => {
+test('routing form refuses an omitted level rather than replacing its quiet feed with unity', async () =>
+	withInspector(false, async ({ level, submit, levels }) => {
 		level.value = '';
 		await submit();
 		assert.deepEqual(levels, []);
-	});
-});
+	})
+);
 
-test('an omitted routing level cancels captured automation without previewing or releasing unity', async () => {
-	await withInspector(true, async ({ level, gestures }) => {
+test('an omitted routing level cancels captured automation without previewing or releasing unity', async () =>
+	withInspector(true, async ({ level, gestures }) => {
 		await act(async () => reactProps(level).onFocus({ currentTarget: level }));
 		level.value = '';
 		await act(async () => reactProps(level).onChange({ currentTarget: level }));
@@ -99,32 +99,32 @@ test('an omitted routing level cancels captured automation without previewing or
 		assert.deepEqual(gestures.map(gesture => gesture.phase), ['begin', 'cancel']);
 		assert.equal(gestures[1]?.value, savedLevel);
 		assert.equal(level.value, '-12');
-	});
-});
+	})
+);
 
-test('completed zero and negative routing levels retain their native explicit commits', async () => {
-	await withInspector(false, async ({ level, submit, levels }) => {
+test('completed zero and negative routing levels retain their native explicit commits', async () =>
+	withInspector(false, async ({ level, submit, levels }) => {
 		level.value = '0';
 		await submit();
 		level.value = '-6';
 		await submit();
 		assert.deepEqual(levels, [1, 10 ** (-6 / 20)]);
-	});
-});
+	})
+);
 
-test('a completed captured level previews and releases the authored value', async () => {
-	await withInspector(true, async ({ level, gestures }) => {
+test('a completed captured level previews and releases the authored value', async () =>
+	withInspector(true, async ({ level, gestures }) => {
 		await act(async () => reactProps(level).onFocus({ currentTarget: level }));
 		level.value = '-6';
 		await act(async () => reactProps(level).onChange({ currentTarget: level }));
 		await act(async () => reactProps(level).onBlur({ currentTarget: level }));
 		assert.deepEqual(gestures.map(gesture => gesture.phase), ['begin', 'preview', 'release']);
 		assert.equal(gestures[2]?.value, 10 ** (-6 / 20));
-	});
-});
+	})
+);
 
-test('empty routing text can be replaced by a completed quiet level before committing', async () => {
-	await withInspector(false, async ({ level, submit, levels }) => {
+test('empty routing text can be replaced by a completed quiet level before committing', async () =>
+	withInspector(false, async ({ level, submit, levels }) => {
 		await act(async () => reactProps(level).onFocus({ currentTarget: level }));
 		level.value = '';
 		await act(async () => reactProps(level).onChange({ currentTarget: level }));
@@ -133,8 +133,8 @@ test('empty routing text can be replaced by a completed quiet level before commi
 		await act(async () => reactProps(level).onBlur({ currentTarget: level }));
 		await submit();
 		assert.deepEqual(levels, [10 ** (-18 / 20)]);
-	});
-});
+	})
+);
 
 test('omitting a routing level cancels an automation capture that completes after blur', async () => {
 	const { promise: capture, resolve: resolveCapture } = createTestDeferred<boolean>();

@@ -15,8 +15,8 @@ import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 
-for (const host of ['browser', 'electron'] as const) test(`opening Audio setup with a selected display on ${host} leaves microphone access to the user's choice`, async context => {
-	await withAudioSetup(context.name, { host, microphone: 'denied', selectDisplay: true }, async setup => {
+for (const host of ['browser', 'electron'] as const) test(`opening Audio setup with a selected display on ${host} leaves microphone access to the user's choice`, async context =>
+	withAudioSetup(context.name, { host, microphone: 'denied', selectDisplay: true }, async setup => {
 		await setup.toggle();
 		assert.equal(setup.hardwareRequests(), 0);
 		assert.deepEqual(setup.failures, []);
@@ -28,11 +28,11 @@ for (const host of ['browser', 'electron'] as const) test(`opening Audio setup w
 		await setup.toggle();
 		await setup.toggle();
 		assert.equal(setup.hardwareRequests(), 1);
-	});
-});
+	})
+);
 
-test('Audio setup supports a display-only host and rechecks microphone capability when reopened', async context => {
-	await withAudioSetup(context.name, { host: 'browser', microphone: 'missing' }, async setup => {
+test('Audio setup supports a display-only host and rechecks microphone capability when reopened', async context =>
+	withAudioSetup(context.name, { host: 'browser', microphone: 'missing' }, async setup => {
 		await setup.toggle();
 		assert.deepEqual(setup.failures, []);
 		assert.equal(setup.button(ENGLISH_COPY.recordingAllowInputs), undefined);
@@ -47,16 +47,16 @@ test('Audio setup supports a display-only host and rechecks microphone capabilit
 		await setup.selectInput('default');
 		assert.equal(setup.hardwareRequests(), 1, 'selecting the microphone opens it');
 		assert.deepEqual(setup.failures, []);
-	});
-});
+	})
+);
 
-test('Audio setup still requests access to the available default microphone', async context => {
-	await withAudioSetup(context.name, { host: 'browser', microphone: 'available' }, async setup => {
+test('Audio setup still requests access to the available default microphone', async context =>
+	withAudioSetup(context.name, { host: 'browser', microphone: 'available' }, async setup => {
 		await setup.toggle();
 		assert.equal(setup.hardwareRequests(), 1);
 		assert.deepEqual(setup.failures, []);
-	});
-});
+	})
+);
 
 interface OptionsUnderTest {
 	readonly host: 'browser' | 'electron';

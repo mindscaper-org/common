@@ -15,8 +15,8 @@ type Kind = 'graphic' | 'curve';
 type Commits = Array<readonly number[] | readonly FilterCurvePoint[]>;
 
 for (const kind of ['graphic', 'curve'] as const) {
-	test(`${kind} publishes its final primary position before owning capture loss and ignores late auxiliary movement`, async () => {
-		await mounted(kind, async (target, commits, invoke) => {
+	test(`${kind} publishes its final primary position before owning capture loss and ignores late auxiliary movement`, async () =>
+		mounted(kind, async (target, commits, invoke) => {
 			await invoke(down(kind));
 			await invoke(move(kind), position(kind, 5));
 			await invoke(move(kind), { ...position(kind, 15), buttons: 4 });
@@ -29,36 +29,36 @@ for (const kind of ['graphic', 'curve'] as const) {
 			await invoke(up(kind), { ...position(kind, 10), buttons: 0 });
 			assert.equal(commits.length, 2, 'the next ordinary primary gesture is independently accepted');
 			assert.equal(target.ownerDocument.activeElement, target);
-		});
-	});
-	test(`${kind} preserves held primary plus middle until ordinary completion`, async () => {
-		await mounted(kind, async (_target, commits, invoke) => {
+		})
+	);
+	test(`${kind} preserves held primary plus middle until ordinary completion`, async () =>
+		mounted(kind, async (_target, commits, invoke) => {
 			await invoke(down(kind));
 			await invoke(move(kind), { ...position(kind, 15), buttons: 5 });
 			assert.equal(commits.length, 0);
 			await invoke(up(kind), { ...position(kind, 10), buttons: 0 });
 			assertGain(commits, kind, 10);
-		});
-	});
-	test(`${kind} ignores foreign released mouse and retains its native touch completion`, async () => {
-		await mounted(kind, async (_target, commits, invoke) => {
+		})
+	);
+	test(`${kind} ignores foreign released mouse and retains its native touch completion`, async () =>
+		mounted(kind, async (_target, commits, invoke) => {
 			await invoke(down(kind), { pointerType: 'touch' });
 			await invoke(move(kind), { ...position(kind, -15), pointerId: 2, buttons: 4 });
 			await invoke(move(kind), { ...position(kind, 15), pointerType: 'touch', buttons: 0 });
 			assert.equal(commits.length, 0);
 			await invoke(up(kind), { ...position(kind, 10), pointerType: 'touch', buttons: 0 });
 			assertGain(commits, kind, 10);
-		});
-	});
-	test(`${kind} still cancels an unfinished owning gesture before primary completion`, async () => {
-		await mounted(kind, async (_target, commits, invoke) => {
+		})
+	);
+	test(`${kind} still cancels an unfinished owning gesture before primary completion`, async () =>
+		mounted(kind, async (_target, commits, invoke) => {
 			await invoke(down(kind));
 			await invoke(move(kind), position(kind, 15));
 			await invoke('onLostPointerCapture');
 			await invoke(up(kind), { ...position(kind, 10), buttons: 0 });
 			assert.equal(commits.length, 0);
-		});
-	});
+		})
+	);
 }
 
 test('graphic routed band completes one automation gesture at primary release', async () => {

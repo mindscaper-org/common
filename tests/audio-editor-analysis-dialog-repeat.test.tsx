@@ -10,24 +10,24 @@ import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
-test('repeat opens the remembered spectrum result in its analysis dialog', async () => {
-	await checkRepeatedDialog(
+test('repeat opens the remembered spectrum result in its analysis dialog', async () =>
+	checkRepeatedDialog(
 		{ type: 'spectrum', scope: 'master', options: {} },
 		{ type: 'spectrum', scope: 'master', startFrame: 10, endFrame: 30,
 			bins: [{ frequency: 0, db: -120 }, { frequency: 440, db: -12 }],
 			peak: { frequency: 440, db: -12 }, size: 32, sampleRate: 48_000 },
 		'spectrum',
-	);
-});
+	)
+);
 
-test('repeat captures the remembered contrast role and shows its result', async () => {
-	await checkRepeatedDialog(
+test('repeat captures the remembered contrast role and shows its result', async () =>
+	checkRepeatedDialog(
 		{ type: 'contrast', role: 'background', scope: 'master', options: {} },
 		{ type: 'contrast', foreground: { rmsDb: -10 }, background: { rmsDb: -35 },
 			differenceDb: 25, passes: true },
 		'contrast',
-	);
-});
+	)
+);
 
 async function checkRepeatedDialog(request: Readonly<Record<string, unknown>>, report: Readonly<Record<string, unknown>>, mode: string) {
 	const dom = installReactTestDom();

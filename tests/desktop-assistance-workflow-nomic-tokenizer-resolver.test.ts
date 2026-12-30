@@ -26,18 +26,18 @@ const STAGES = Object.freeze([
 	'chunk-transcript', 'embed-transcript', 'publish-transcript-index',
 ]);
 
-test('resolves the exact installed nomic tokenizer through authenticated model paths', async () => {
-	await withHarness(async (harness) => {
+test('resolves the exact installed nomic tokenizer through authenticated model paths', async () =>
+	withHarness(async (harness) => {
 		const tokenizer = await harness.resolve();
 		assert.ok(tokenizer);
 		assert.deepEqual(tokenizer.encode('Hello world'), [7592, 2088]);
 		assert.equal(Object.isFrozen(tokenizer), true);
 		assert.deepEqual(harness.resolvedModelIds, [MODEL_ID]);
-	});
-});
+	})
+);
 
-test('rejects foreign workflow authority and nomic model substitution before model lookup', async () => {
-	await withHarness(async (harness) => {
+test('rejects foreign workflow authority and nomic model substitution before model lookup', async () =>
+	withHarness(async (harness) => {
 		const foreignId = binding({ modelId: 'different-embedder' }, harness.binding.artifactSha256s);
 		await assert.rejects(harness.resolve({ requestBinding: foreignId, callbackModel: foreignId }),
 			/exact|nomic|identity/iu);
@@ -46,11 +46,11 @@ test('rejects foreign workflow authority and nomic model substitution before mod
 			requestBinding: foreignVersion, callbackModel: foreignVersion,
 		}), /exact|nomic|version|identity/iu);
 		assert.deepEqual(harness.resolvedModelIds, []);
-	});
-});
+	})
+);
 
-test('returns unavailable for absent, ambiguous, or binding-mismatched installed inventory', async () => {
-	await withHarness(async (harness) => {
+test('returns unavailable for absent, ambiguous, or binding-mismatched installed inventory', async () =>
+	withHarness(async (harness) => {
 		harness.installed = [];
 		assert.equal(await harness.resolve(), null);
 		harness.installed = [harness.installation, harness.installation];
@@ -62,11 +62,11 @@ test('returns unavailable for absent, ambiguous, or binding-mismatched installed
 		})];
 		assert.equal(await harness.resolve(), null);
 		assert.deepEqual(harness.resolvedModelIds, []);
-	});
-});
+	})
+);
 
-test('admits exactly the model graph plus four tokenizer/config artifact roles', async () => {
-	await withHarness(async (harness) => {
+test('admits exactly the model graph plus four tokenizer/config artifact roles', async () =>
+	withHarness(async (harness) => {
 		harness.installed = [Object.freeze({
 			...harness.installation,
 			artifacts: Object.freeze(harness.installation.artifacts.map((artifact) =>
@@ -75,8 +75,8 @@ test('admits exactly the model graph plus four tokenizer/config artifact roles',
 		})];
 		assert.equal(await harness.resolve(), null);
 
-	});
-});
+	})
+);
 
 test('turns authenticated path staleness, deletion, and digest drift into typed unavailability', async () => {
 	await withHarness(async (harness) => {
@@ -126,8 +126,8 @@ test('returns unavailable when authenticated bytes violate pinned tokenizer sema
 	});
 });
 
-test('propagates cancellation before lookup and after authenticated path resolution', async () => {
-	await withHarness(async (harness) => {
+test('propagates cancellation before lookup and after authenticated path resolution', async () =>
+	withHarness(async (harness) => {
 		const before = new AbortController();
 		before.abort();
 		await assert.rejects(harness.resolve({ signal: before.signal }), { name: 'AbortError' });
@@ -136,8 +136,8 @@ test('propagates cancellation before lookup and after authenticated path resolut
 		const during = new AbortController();
 		harness.afterResolve = () => during.abort();
 		await assert.rejects(harness.resolve({ signal: during.signal }), { name: 'AbortError' });
-	});
-});
+	})
+);
 
 interface ResolveOverrides {
 	readonly requestBinding?: AssistanceWorkflowModelBindingV1;

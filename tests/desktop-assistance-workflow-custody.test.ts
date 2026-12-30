@@ -11,8 +11,8 @@ import { assistanceWorkflowStageGraph } from '../src/common/editor/assistance/wo
 import { assistanceWorkflowFixture } from './helpers/assistance-workflow-fixture.ts';
 import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
-test('workflow jobs own one pathless namespace with authenticated external and producer custody', async () => {
-	await withTempDirectory('workflow-custody-', async (directory) => {
+test('workflow jobs own one pathless namespace with authenticated external and producer custody', async () =>
+	withTempDirectory('workflow-custody-', async (directory) => {
 		let ordinal = 0;
 		const mintId = () => (++ordinal).toString(16).padStart(40, '0');
 		const staging = new AssistanceStagingRegistry({ root: join(directory, 'private'), mintId });
@@ -112,11 +112,11 @@ test('workflow jobs own one pathless namespace with authenticated external and p
 			/already authenticated/iu);
 		assert.equal(await custody.releaseJob(jobId), true);
 		assert.equal(await custody.releaseJob(jobId), false);
-	});
-});
+	})
+);
 
-test('workflow custody keys repeated external frame packs by claim and preserves staged order', async () => {
-	await withTempDirectory('workflow-frame-pack-custody-', async (directory) => {
+test('workflow custody keys repeated external frame packs by claim and preserves staged order', async () =>
+	withTempDirectory('workflow-frame-pack-custody-', async (directory) => {
 		let ordinal = 0;
 		const staging = new AssistanceStagingRegistry({ root: join(directory, 'private'),
 			mintId: () => (++ordinal).toString(16).padStart(40, '0') });
@@ -168,11 +168,11 @@ test('workflow custody keys repeated external frame packs by claim and preserves
 			stageId: 'enhance-dialogue', slotId: 'audio', mediaType: 'audio/wav',
 			byteLength: audio.byteLength, bytes: chunks(audio) }), /slot|repeat|custody/iu);
 		await custody.releaseJob(audioJob);
-	});
-});
+	})
+);
 
-test('workflow custody rejects renderer-minted, cross-job, stale, and unreserved producer claims', async () => {
-	await withTempDirectory('workflow-custody-refusal-', async (directory) => {
+test('workflow custody rejects renderer-minted, cross-job, stale, and unreserved producer claims', async () =>
+	withTempDirectory('workflow-custody-refusal-', async (directory) => {
 		let ordinal = 0;
 		const staging = new AssistanceStagingRegistry({ root: join(directory, 'private'),
 			mintId: () => (++ordinal).toString(16).padStart(40, '0') });
@@ -203,11 +203,11 @@ test('workflow custody rejects renderer-minted, cross-job, stale, and unreserved
 			transcript.custody, new AbortController().signal,
 		),
 			/job|released|unknown/iu);
-	});
-});
+	})
+);
 
-test('primitive projection re-stages a producer output with its consumer role', async () => {
-	await withTempDirectory('workflow-custody-projection-', async (directory) => {
+test('primitive projection re-stages a producer output with its consumer role', async () =>
+	withTempDirectory('workflow-custody-projection-', async (directory) => {
 		let ordinal = 0;
 		const staging = new AssistanceStagingRegistry({ root: join(directory, 'private'),
 			mintId: () => (++ordinal).toString(16).padStart(40, '0') });
@@ -234,8 +234,8 @@ test('primitive projection re-stages a producer output with its consumer role', 
 		assert.equal(projected.mediaType, 'application/json');
 		assert.equal(projected.sha256, authenticated.sha256);
 		await custody.releaseJob(jobId);
-	});
-});
+	})
+);
 
 async function* chunks(bytes: Uint8Array): AsyncIterable<Uint8Array> {
 	yield bytes.slice();

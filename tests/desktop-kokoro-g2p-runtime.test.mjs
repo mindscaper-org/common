@@ -117,8 +117,8 @@ async function fixture(run) {
 	}
 }
 
-test('stages and authenticates an exact target-specific offline G2P closure', async () => {
-	await fixture(async ({ bundleRoot, runtimeRoot }) => {
+test('stages and authenticates an exact target-specific offline G2P closure', async () =>
+	fixture(async ({ bundleRoot, runtimeRoot }) => {
 		const result = await stageDesktopKokoroG2pRuntime({
 			targetId: 'linux-x64', bundleRoot, runtimeRoot,
 		});
@@ -137,8 +137,8 @@ test('stages and authenticates an exact target-specific offline G2P closure', as
 		await assert.rejects(verifyDesktopKokoroG2pRuntime({
 			manifest: result.manifest, targetId: 'linux-x64', runtimeRoot,
 		}), /digest|length/u);
-	});
-});
+	})
+);
 
 test('manifest validation enforces the runtime path-segment bound', () => {
 	assert.equal(KOKORO_G2P_MAXIMUM_PATH_SEGMENTS, 32);
@@ -166,8 +166,8 @@ test('manifest validation enforces the runtime path-segment bound', () => {
 
 test('describes a large G2P bundle within a restricted file descriptor limit', {
 	skip: process.platform === 'win32',
-}, async () => {
-	await fixture(async ({ bundleRoot }) => {
+}, async () =>
+	fixture(async ({ bundleRoot }) => {
 		await Promise.all(createFixtureArray(128, (index) => (
 			writeFile(join(bundleRoot, 'data', `entry-${String(index).padStart(3, '0')}.txt`), `${index}\n`)
 		)));
@@ -184,11 +184,11 @@ test('describes a large G2P bundle within a restricted file descriptor limit', {
 			process.execPath, '--input-type=module', '--eval', program, bundleRoot,
 		], { windowsHide: true });
 		assert.equal(stdout, '132');
-	});
-});
+	})
+);
 
-test('rejects extra staged files and a target mismatch', async () => {
-	await fixture(async ({ bundleRoot, runtimeRoot }) => {
+test('rejects extra staged files and a target mismatch', async () =>
+	fixture(async ({ bundleRoot, runtimeRoot }) => {
 		const { manifest } = await stageDesktopKokoroG2pRuntime({
 			targetId: 'linux-x64', bundleRoot, runtimeRoot,
 		});
@@ -200,11 +200,11 @@ test('rejects extra staged files and a target mismatch', async () => {
 		await assert.rejects(verifyDesktopKokoroG2pRuntime({
 			manifest, targetId: 'linux-x64', runtimeRoot,
 		}), /inventory/u);
-	});
-});
+	})
+);
 
-test('refuses symlinks and missing executable in a build bundle', async () => {
-	await fixture(async ({ bundleRoot, runtimeRoot }) => {
+test('refuses symlinks and missing executable in a build bundle', async () =>
+	fixture(async ({ bundleRoot, runtimeRoot }) => {
 		await symlink(join(bundleRoot, 'data', 'lexicon.txt'), join(bundleRoot, 'data', 'linked.txt'));
 		await assert.rejects(stageDesktopKokoroG2pRuntime({
 			targetId: 'linux-x64', bundleRoot, runtimeRoot,
@@ -214,11 +214,11 @@ test('refuses symlinks and missing executable in a build bundle', async () => {
 		await assert.rejects(stageDesktopKokoroG2pRuntime({
 			targetId: 'linux-x64', bundleRoot, runtimeRoot,
 		}), /executable/u);
-	});
-});
+	})
+);
 
-test('materializes only symlinks whose targets stay in the frozen bundle', async () => {
-	await fixture(async ({ bundleRoot, runtimeRoot }) => {
+test('materializes only symlinks whose targets stay in the frozen bundle', async () =>
+	fixture(async ({ bundleRoot, runtimeRoot }) => {
 		await symlink('lexicon.txt', join(bundleRoot, 'data', 'alias.txt'));
 		const materialized = await materializeKokoroG2pSymlinks(bundleRoot);
 		assert.equal(materialized.materializedLinks, 1);
@@ -228,11 +228,11 @@ test('materializes only symlinks whose targets stay in the frozen bundle', async
 		assert(manifest.files.some(({ path }) => path === 'data/alias.txt'));
 		await symlink('/etc/hosts', join(bundleRoot, 'data', 'outside.txt'));
 		await assert.rejects(materializeKokoroG2pSymlinks(bundleRoot), /escapes/u);
-	});
-});
+	})
+);
 
-test('normalizes only empty Python and package marker files', async () => {
-	await fixture(async ({ bundleRoot, runtimeRoot }) => {
+test('normalizes only empty Python and package marker files', async () =>
+	fixture(async ({ bundleRoot, runtimeRoot }) => {
 		await writeFile(join(bundleRoot, 'data', '__init__.py'), '');
 		await writeFile(join(bundleRoot, 'data', 'py.typed'), '');
 		const receipt = await normalizeKokoroG2pEmptyFiles(bundleRoot);
@@ -241,11 +241,11 @@ test('normalizes only empty Python and package marker files', async () => {
 		await stageDesktopKokoroG2pRuntime({ targetId: 'linux-x64', bundleRoot, runtimeRoot });
 		await writeFile(join(bundleRoot, 'data', 'binary.bin'), '');
 		await assert.rejects(normalizeKokoroG2pEmptyFiles(bundleRoot), /unexpected empty file/u);
-	});
-});
+	})
+);
 
-test('requires every installed Python package to carry a verified license notice', async () => {
-	await fixture(async ({ bundleRoot, runtimeRoot }) => {
+test('requires every installed Python package to carry a verified license notice', async () =>
+	fixture(async ({ bundleRoot, runtimeRoot }) => {
 		const inventoryPath = join(bundleRoot, 'python-license-inventory.json');
 		const inventory = JSON.parse(await readFile(inventoryPath, 'utf8'));
 		inventory.packages[0].notices = [];
@@ -265,20 +265,20 @@ test('requires every installed Python package to carry a verified license notice
 		await assert.rejects(stageDesktopKokoroG2pRuntime({
 			targetId: 'linux-x64', bundleRoot, runtimeRoot,
 		}), /license notice.*espeakng-loader@0\.2\.5/u);
-	});
-});
+	})
+);
 
-test('rejects a license inventory whose declared wheel notice was modified', async () => {
-	await fixture(async ({ bundleRoot, runtimeRoot }) => {
+test('rejects a license inventory whose declared wheel notice was modified', async () =>
+	fixture(async ({ bundleRoot, runtimeRoot }) => {
 		await writeFile(join(bundleRoot, 'licenses/python/example/LICENSE'), 'changed notice\n');
 		await assert.rejects(stageDesktopKokoroG2pRuntime({
 			targetId: 'linux-x64', bundleRoot, runtimeRoot,
 		}), /license notice.*digest|license notice.*length/u);
-	});
-});
+	})
+);
 
-test('rejects a noncanonical manifest path before reading files', async () => {
-	await fixture(async ({ bundleRoot, runtimeRoot }) => {
+test('rejects a noncanonical manifest path before reading files', async () =>
+	fixture(async ({ bundleRoot, runtimeRoot }) => {
 		const { manifest } = await stageDesktopKokoroG2pRuntime({
 			targetId: 'linux-x64', bundleRoot, runtimeRoot,
 		});
@@ -287,8 +287,8 @@ test('rejects a noncanonical manifest path before reading files', async () => {
 			manifest, targetId: 'linux-x64', runtimeRoot,
 		}), /path/u);
 		assert.equal(await readFile(join(bundleRoot, 'data', 'lexicon.txt'), 'utf8'), 'bonjour\n');
-	});
-});
+	})
+);
 
 test('legacy stage skips G2P only while receipt, config, and runtime are all absent', async () => {
 	const root = await allocateTestTempDirectory('soundscaper-g2p-stage-legacy-');
@@ -344,8 +344,8 @@ test('legacy package skips G2P only while receipt, ASAR config, and runtime are 
 	}
 });
 
-test('G2P bundle inventory explicitly marks its nested GPU probe executable', async () => {
-	await fixture(async ({ bundleRoot, runtimeRoot }) => {
+test('G2P bundle inventory explicitly marks its nested GPU probe executable', async () =>
+	fixture(async ({ bundleRoot, runtimeRoot }) => {
 		const relative = '_internal/scape-gpu/onnx-webgpu-device-probe';
 		await mkdir(join(bundleRoot, '_internal/scape-gpu'), { recursive: true });
 		await writeFile(join(bundleRoot, relative), '#!/bin/sh\nexit 0\n', { mode: 0o644 });
@@ -355,5 +355,5 @@ test('G2P bundle inventory explicitly marks its nested GPU probe executable', as
 		const foreign = manifest.files.find(({ path }) => path === 'data/lexicon.txt');
 		foreign.executable = true;
 		assert.throws(() => validateDesktopKokoroG2pManifest(manifest, 'linux-x64'), /file path or digest/iu);
-	});
-});
+	})
+);

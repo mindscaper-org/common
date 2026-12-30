@@ -12,8 +12,8 @@ import { captureTestProperty } from './helpers/test-property-override.ts';
 import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const handle of ['move', 'top-left'] as const) {
-	test(`${handle} crop keeps the first pointer when a second finger arrives`, async () => {
-		await withPreview(async (dom, crops) => {
+	test(`${handle} crop keeps the first pointer when a second finger arrives`, async () =>
+		withPreview(async (dom, crops) => {
 			const control = dom.one(`.kw-web-vcr__crop-handle--${handle}`);
 			const props = reactProps(control);
 			const captured: number[] = [];
@@ -33,8 +33,8 @@ for (const handle of ['move', 'top-left'] as const) {
 			await act(async () => props.onPointerUp(event(1, 30)));
 			await act(async () => props.onPointerMove(event(1, 40)));
 			assert.equal(crops.length, 3, 'completed owning gesture stops publishing');
-		});
-	});
+		})
+	);
 }
 
 async function withPreview(check: (dom: ReturnType<typeof installReactTestDom>, crops: WebVcrCrop[]) => Promise<void>) {

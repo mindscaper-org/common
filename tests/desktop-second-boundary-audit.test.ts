@@ -76,11 +76,11 @@ for (const [name, input, input2, input3] of [
 	['native addon admission rejects a non-positive N-API version', '1.1.0', 0, 'soundscaper_helper.node'],
 	['native addon admission rejects a payload name containing path traversal', '1.1.0', 8, '../soundscaper_helper.node'],
 ] as const) {
-	test(name, async () => {
-		await assertManifestUnreadable(manifest({
+	test(name, async () =>
+		assertManifestUnreadable(manifest({
 			addon: { version: input, napiVersion: input2, payloadName: input3 },
-		}));
-	});
+		}))
+	);
 }
 
 test('native addon admission rejects duplicate target identities', async () => {
@@ -88,9 +88,7 @@ test('native addon admission rejects duplicate target identities', async () => {
 	await assertManifestUnreadable(manifest({ targets: [target, target] }));
 });
 
-test('native addon admission reports a null target record as an unreadable manifest', async () => {
-	await assertManifestUnreadable(manifest({ targets: [null] }));
-});
+test('native addon admission reports a null target record as an unreadable manifest', async () => assertManifestUnreadable(manifest({ targets: [null] })));
 
 test('native addon admission rejects an unknown target build status', async () => {
 	const target = (manifest() as { targets: Record<string, unknown>[] }).targets[0];

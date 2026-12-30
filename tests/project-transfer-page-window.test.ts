@@ -45,8 +45,8 @@ const CONFIGURATION = Object.freeze({
 /* The popup answers while the page is still loading its own machinery. */
 /* ------------------------------------------------------------------ */
 
-test('a ready that lands while the sender is still loading is not dropped', async () => {
-	await withUnreferencedTimers(async () => {
+test('a ready that lands while the sender is still loading is not dropped', async () =>
+	withUnreferencedTimers(async () => {
 		const sender = new FakeWindow(SOUNDSCAPER);
 		const popup = new FakeWindow(FRAMESCAPER);
 		sender.peer = popup;
@@ -120,11 +120,11 @@ test('a ready that lands while the sender is still loading is not dropped', asyn
 			`the sending page must report the transfer it actually made; saw ${sender.document.summaryText()}`,
 		);
 		assert.deepEqual(sendingStore.deletions, [], 'and the sending origin still loses nothing');
-	});
-});
+	})
+);
 
-test('re-listing projects cannot replace the selection named by a pending confirmation', async () => {
-	await withUnreferencedTimers(async () => {
+test('re-listing projects cannot replace the selection named by a pending confirmation', async () =>
+	withUnreferencedTimers(async () => {
 		const sender = new FakeWindow(SOUNDSCAPER);
 		const popup = new FakeWindow(FRAMESCAPER);
 		sender.peer = popup;
@@ -172,8 +172,8 @@ test('re-listing projects cannot replace the selection named by a pending confir
 		await settle();
 		assert.match(sender.document.querySelector('[data-transfer-confirm]')?.textContent ?? '', /Relisted cut/u);
 		await sender.document.clickButton('Cancel');
-	});
-});
+	})
+);
 
 test('one sender confirmation owns the popup until its run settles and always releases its port', async () => {
 	const sender = new FakeWindow(SOUNDSCAPER);

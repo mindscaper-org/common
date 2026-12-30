@@ -106,8 +106,8 @@ async function withMountedTooltips(operation: (fixture: MountedTooltipFixture) =
 	}
 }
 
-test('a Close hover with the pointer held cannot take Escape from the active resize', async () => {
-	await withMountedTooltips(async ({ dom, documentEvents, pointer }) => {
+test('a Close hover with the pointer held cannot take Escape from the active resize', async () =>
+	withMountedTooltips(async ({ dom, documentEvents, pointer }) => {
 		let width = 900, closed = 0, finished = 0;
 		let active = true;
 		const releaseModal = retainAudioEditorDialogEscapeOwner(document, () => { closed += 1; });
@@ -137,23 +137,23 @@ test('a Close hover with the pointer held cannot take Escape from the active res
 			});
 			assert.ok(dom.find('[role="tooltip"]'), 'hover resumes when the pointer is released');
 		} finally { releaseResize(); releaseModal(); }
-	});
-});
+	})
+);
 
 for (const target of ['resize grip', 'editor background'] as const) {
-	test(`pressing the ${target} clears an existing button tooltip before a gesture can own Escape`, async () => {
-		await withMountedTooltips(async ({ dom, pointer }) => {
+	test(`pressing the ${target} clears an existing button tooltip before a gesture can own Escape`, async () =>
+		withMountedTooltips(async ({ dom, pointer }) => {
 			await act(async () => { pointer('pointerover', dom.one('[aria-label="Play"]')); });
 			assert.ok(dom.find('[role="tooltip"]'));
 			const pressed = target === 'resize grip' ? dom.one('[aria-label="Resize: Editor preferences"]') : dom.container;
 			await act(async () => { pointer('pointerdown', pressed, 1); });
 			assert.equal(dom.find('[role="tooltip"]'), null);
-		});
-	});
+		})
+	);
 }
 
-test('a queued new button tooltip survives the preceding hover owner\'s pointermove callback', async () => {
-	await withMountedTooltips(async ({ dom, documentEvents, pointer }) => {
+test('a queued new button tooltip survives the preceding hover owner\'s pointermove callback', async () =>
+	withMountedTooltips(async ({ dom, documentEvents, pointer }) => {
 		await act(async () => { pointer('pointerover', dom.one('[aria-label="Play"]')); });
 		assert.equal(dom.one('[role="tooltip"]').getAttribute('aria-label'), 'Play');
 		await act(async () => {
@@ -162,5 +162,5 @@ test('a queued new button tooltip survives the preceding hover owner\'s pointerm
 		});
 		assert.ok(dom.find('[role="tooltip"]'), 'the old Play corridor must not clear the queued Mixer label');
 		assert.equal(dom.one('[role="tooltip"]').getAttribute('aria-label'), 'Mixer');
-	});
-});
+	})
+);

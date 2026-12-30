@@ -60,15 +60,9 @@ async function measureMixer(check: (counts: { sourceReads: number; edgeReads: nu
 	finally { await act(async () => root.unmount()); restoreActEnvironment(); restoreReact(); dom.restore(); }
 }
 
-void test('U01 real mixer render resolves terminal strip widths once for every pan control', async t => {
-	await measureMixer((counts, channels) => { t.diagnostic(JSON.stringify(counts)); assert.equal(channels.length, 101); assert.equal(channels[0]?.channelProps.panDisabled, false); assert.ok(counts.sourceReads <= 2, JSON.stringify(counts)); });
-});
-void test('U02 real mixer send controls resolve addresses without repeated graph scans', async t => {
-	await measureMixer(counts => { t.diagnostic(JSON.stringify(counts)); assert.equal(counts.sendReads, 0, JSON.stringify(counts)); });
-});
-void test('U03 real mixer route projection normalizes and partitions graph edges once per render', async t => {
-	await measureMixer(counts => { t.diagnostic(JSON.stringify(counts)); assert.equal(counts.normalizationReads, 201, JSON.stringify(counts)); assert.equal(counts.baselineNormalizationReads, 20100); }, true);
-});
+void test('U01 real mixer render resolves terminal strip widths once for every pan control', async t => measureMixer((counts, channels) => { t.diagnostic(JSON.stringify(counts)); assert.equal(channels.length, 101); assert.equal(channels[0]?.channelProps.panDisabled, false); assert.ok(counts.sourceReads <= 2, JSON.stringify(counts)); }));
+void test('U02 real mixer send controls resolve addresses without repeated graph scans', async t => measureMixer(counts => { t.diagnostic(JSON.stringify(counts)); assert.equal(counts.sendReads, 0, JSON.stringify(counts)); }));
+void test('U03 real mixer route projection normalizes and partitions graph edges once per render', async t => measureMixer(counts => { t.diagnostic(JSON.stringify(counts)); assert.equal(counts.normalizationReads, 201, JSON.stringify(counts)); assert.equal(counts.baselineNormalizationReads, 20100); }, true));
 
 void test('batch mixer routing matches compact-route authority for advanced, disabled and duplicate edges', () => {
 	const tracks = [{ id: 'a', clipIds: ['c'], type: 'audio' }, { id: '__proto__', clipIds: [], type: 'audio' }];

@@ -31,8 +31,8 @@ import { createFramescaperProjectNativeMedia } from '../src/framescaper/editor-p
 import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
 import { deferred } from './helpers/async-test-control.ts';
 
-test('completed native proxy output is reopened, authenticated, range-read, and owner-revoked pathlessly', async () => {
-	await withTestTempDirectory('framescaper-proxy-output-', async (directory) => {
+test('completed native proxy output is reopened, authenticated, range-read, and owner-revoked pathlessly', async () =>
+	withTestTempDirectory('framescaper-proxy-output-', async (directory) => {
 		const bytes = Uint8Array.of(1, 2, 3, 4, 5);
 		const relativeDestination = 'proxies/source.mov';
 		await mkdir(join(directory, 'proxies'));
@@ -64,8 +64,8 @@ test('completed native proxy output is reopened, authenticated, range-read, and 
 		assert.equal(await broker.disposeOwner(owner), 1);
 		assert.equal(await broker.release(owner, { claimId: claim.claimId }), false);
 		assert.equal(await broker.dispose(), true);
-	});
-});
+	})
+);
 
 test('completed proxy receipts survive database reopen without adopting legacy files or replacements', async (context) => {
 	const directory = await createTestTempDirectory(context, 'framescaper-proxy-restart-');
@@ -150,8 +150,8 @@ test('completed proxy receipts survive database reopen without adopting legacy f
 	assert.equal(queue.readProxyOutput(running.jobId), null);
 });
 
-test('proxy claims deduplicate an owner/job and reserve a bounded concurrent global capacity', async () => {
-	await withTestTempDirectory('framescaper-proxy-capacity-', async (directory) => {
+test('proxy claims deduplicate an owner/job and reserve a bounded concurrent global capacity', async () =>
+	withTestTempDirectory('framescaper-proxy-capacity-', async (directory) => {
 		const bytes = Uint8Array.of(6, 7, 8);
 		const relativeDestination = 'proxies/source.mov';
 		await mkdir(join(directory, 'proxies'));
@@ -190,8 +190,8 @@ test('proxy claims deduplicate an owner/job and reserve a bounded concurrent glo
 		assert.equal(replacement.byteLength, bytes.byteLength);
 		await broker.dispose();
 		assert.equal(await broker.release(firstOwner, { claimId: first.claimId }), false);
-	});
-});
+	})
+);
 
 test('publication admission accepts outputs within the plan-scaled proxy ceiling', async () => {
 	const root = rootGrant('/private/proxy-root');

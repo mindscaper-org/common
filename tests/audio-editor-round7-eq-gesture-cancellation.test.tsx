@@ -16,8 +16,8 @@ type Commits = Array<readonly number[] | readonly FilterCurvePoint[]>;
 
 for (const kind of ['graphic', 'curve'] as const) {
 	for (const cancellation of ['onPointerCancel', 'onLostPointerCapture']) {
-		test(`${kind} preserves the accepted pointer after a foreign ${cancellation}`, async () => {
-			await mounted(kind, async (target, commits) => {
+		test(`${kind} preserves the accepted pointer after a foreign ${cancellation}`, async () =>
+			mounted(kind, async (target, commits) => {
 				await invoke(target, down(kind), event(target, kind));
 				await invoke(target, down(kind), event(target, kind, { pointerId: 2 }));
 				await invoke(target, cancellation, event(target, kind, { pointerId: 2 }));
@@ -30,16 +30,16 @@ for (const kind of ['graphic', 'curve'] as const) {
 					assert.equal(point.gain, 15);
 					assert.equal(commits[0]?.length, 1);
 				}
-			});
-		});
-		test(`${kind} cancels its own pointer on ${cancellation}`, async () => {
-			await mounted(kind, async (target, commits) => {
+			})
+		);
+		test(`${kind} cancels its own pointer on ${cancellation}`, async () =>
+			mounted(kind, async (target, commits) => {
 				await invoke(target, down(kind), event(target, kind));
 				await invoke(target, cancellation, event(target, kind));
 				await invoke(target, up(kind), event(target, kind, finalPosition(kind)));
 				assert.equal(commits.length, 0, 'the cancelled first gesture cannot publish');
-			});
-		});
+			})
+		);
 	}
 }
 

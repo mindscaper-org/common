@@ -46,8 +46,8 @@ test('MOV availability requires its own successful H264/AAC execution canary', a
 	} finally { await rm(root, { recursive: true, force: true }); }
 });
 
-test('a picture-only MP4 canary admits H.264 without external AAC', async () => {
-	await withTestTempDirectory('soundscaper-picture-verification-', async (root) => {
+test('a picture-only MP4 canary admits H.264 without external AAC', async () =>
+	withTestTempDirectory('soundscaper-picture-verification-', async (root) => {
 		const registered = admission({ webm: false, encoders: ['libx264'] });
 		const result = await verifyExternalFfmpegVideoAdmission({
 			scratchRoot: root, environment: {}, digestExecutable: exactDigest,
@@ -64,8 +64,8 @@ test('a picture-only MP4 canary admits H.264 without external AAC', async () => 
 		assert.equal(result.pictureOnlyMp4, true);
 		assert.equal(result.pictureOnlyH264Encoder, 'libx264');
 		assert.deepEqual(await readdir(root), []);
-	});
-});
+	})
+);
 
 test('verification executes exact shell-free A/V plans and cleans private output', async () => {
 	const root = await allocateTestTempDirectory('soundscaper-video-verification-');
@@ -178,8 +178,8 @@ test('verification rejects executable identity drift instead of advertising stal
 	} finally { await rm(root, { recursive: true, force: true }); }
 });
 
-test('verification rejects an oversized canary output within its private bound', async () => {
-	await withTestTempDirectory('soundscaper-video-verification-output-limit-', async (root) => {
+test('verification rejects an oversized canary output within its private bound', async () =>
+	withTestTempDirectory('soundscaper-video-verification-output-limit-', async (root) => {
 		const result = await verifyExternalFfmpegVideoAdmission({
 			scratchRoot: root, admission: admission({ webm: false }), environment: {},
 			digestExecutable: exactDigest, inspectOutput: acceptInspection,
@@ -200,11 +200,11 @@ test('verification rejects an oversized canary output within its private bound',
 		assert.equal(result.formats.mp4.available, false);
 		assert.match(result.formats.mp4.reason ?? '', /execution verification/iu);
 		assert.deepEqual(await readdir(root), []);
-	});
-});
+	})
+);
 
-test('verification refuses a finite container when exact track inspection fails', async () => {
-	await withTestTempDirectory('soundscaper-video-verification-tracks-', async (root) => {
+test('verification refuses a finite container when exact track inspection fails', async () =>
+	withTestTempDirectory('soundscaper-video-verification-tracks-', async (root) => {
 		const result = await verifyExternalFfmpegVideoAdmission({
 			scratchRoot: root, admission: admission({ webm: false }), environment: {},
 			digestExecutable: exactDigest,
@@ -214,8 +214,8 @@ test('verification refuses a finite container when exact track inspection fails'
 		assert.equal(result.formats.mp4.available, false);
 		assert.match(result.formats.mp4.reason ?? '', /execution verification/iu);
 		assert.deepEqual(await readdir(root), []);
-	});
-});
+	})
+);
 
 test('verification prefers only the current OS native H264 encoder and accepts native-only FFmpeg', async () => {
 	for (const [platform, encoder] of [['darwin', 'h264_videotoolbox'], ['win32', 'h264_mf']] as const) {

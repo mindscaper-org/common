@@ -40,8 +40,8 @@ async function withMarker(runCase: (marker: ReactTestElement, calls: string[]) =
 }
 
 for (const modifier of ['ctrlKey', 'metaKey', 'altKey', 'defaultPrevented']) {
-	test(`native marker releases ${modifier} local key candidates to their owner`, async () => {
-		await withMarker(async (marker, calls) => {
+	test(`native marker releases ${modifier} local key candidates to their owner`, async () =>
+		withMarker(async (marker, calls) => {
 			for (const key of ['Enter', 'F2', 'Delete', 'Backspace']) {
 				let consumed = 0;
 				await act(async () => { reactProps(marker).onKeyDown({ key, [modifier]: true,
@@ -49,12 +49,12 @@ for (const modifier of ['ctrlKey', 'metaKey', 'altKey', 'defaultPrevented']) {
 				assert.deepEqual(calls, []);
 				assert.equal(consumed, 0);
 			}
-		});
-	});
+		})
+	);
 }
 
-test('ordinary native marker rename and removal keys retain their exact callbacks', async () => {
-	await withMarker(async (marker, calls) => {
+test('ordinary native marker rename and removal keys retain their exact callbacks', async () =>
+	withMarker(async (marker, calls) => {
 		for (const key of ['Enter', 'F2', 'Delete', 'Backspace']) {
 			let prevented = 0;
 			await act(async () => { reactProps(marker).onKeyDown({ key,
@@ -62,5 +62,5 @@ test('ordinary native marker rename and removal keys retain their exact callback
 			assert.equal(prevented, 1);
 		}
 		assert.deepEqual(calls, ['edit', 'edit', 'remove', 'remove']);
-	});
-});
+	})
+);

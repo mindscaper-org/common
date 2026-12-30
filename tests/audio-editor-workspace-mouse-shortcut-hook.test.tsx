@@ -24,8 +24,8 @@ interface WorkspaceFixture {
 	dispatch(name: string, event: ReturnType<typeof mouseEvent>): Promise<void>;
 }
 
-test('a modified mouse press still cancels release after the modifier is released', async () => {
-	await withWorkspace(async (workspace) => {
+test('a modified mouse press still cancels release after the modifier is released', async () =>
+	withWorkspace(async (workspace) => {
 		const target = workspace.dom.one('[data-timeline]');
 		const pointer = mouseEvent(target, 3, { ctrlKey: true });
 		await workspace.dispatch('onPointerDownCapture', pointer);
@@ -38,11 +38,11 @@ test('a modified mouse press still cancels release after the modifier is release
 		const auxiliary = mouseEvent(target, 3);
 		await workspace.dispatch('onAuxClickCapture', auxiliary);
 		assert.deepEqual([release.prevented, auxiliary.prevented, workspace.calls()], [1, 1, 1]);
-	});
-});
+	})
+);
 
-test('opening a modal and replacing preferences during a press preserves release suppression', async () => {
-	await withWorkspace(async (workspace) => {
+test('opening a modal and replacing preferences during a press preserves release suppression', async () =>
+	withWorkspace(async (workspace) => {
 		await workspace.dispatch('onMouseDownCapture', mouseEvent(workspace.dom.one('[data-timeline]'), 4));
 		assert.equal(workspace.calls(), 1);
 		await workspace.render({ bindings: [], modal: true });
@@ -52,11 +52,11 @@ test('opening a modal and replacing preferences during a press preserves release
 		const auxiliary = mouseEvent(target, 4);
 		await workspace.dispatch('onAuxClickCapture', auxiliary);
 		assert.deepEqual([release.prevented, auxiliary.prevented, workspace.calls()], [1, 1, 1]);
-	});
-});
+	})
+);
 
-test('assigning a field cancels browser navigation when the mouse is released elsewhere in Preferences', async () => {
-	await withWorkspace(async (workspace) => {
+test('assigning a field cancels browser navigation when the mouse is released elsewhere in Preferences', async () =>
+	withWorkspace(async (workspace) => {
 		await workspace.render({ modal: true });
 		const field = workspace.dom.one('[data-shortcut-binding="0"]');
 		const down = mouseEvent(field, 4);
@@ -70,11 +70,11 @@ test('assigning a field cancels browser navigation when the mouse is released el
 		const auxiliary = mouseEvent(otherTarget, 4);
 		await workspace.dispatch('onAuxClickCapture', auxiliary);
 		assert.deepEqual([release.prevented, auxiliary.prevented, workspace.calls()], [1, 1, 0]);
-	});
-});
+	})
+);
 
-test('unrelated modal controls and disabled fields do not claim mouse gestures', async () => {
-	await withWorkspace(async (workspace) => {
+test('unrelated modal controls and disabled fields do not claim mouse gestures', async () =>
+	withWorkspace(async (workspace) => {
 		await workspace.render({ modal: true, disabledField: true });
 		for (const target of [
 			workspace.dom.one('[data-release-target]'),
@@ -87,11 +87,11 @@ test('unrelated modal controls and disabled fields do not claim mouse gestures',
 			}
 			assert.deepEqual([event.prevented, event.stopped, workspace.calls()], [0, 0, 0]);
 		}
-	});
-});
+	})
+);
 
-test('standard buttons and unassigned extra-button presses preserve native behavior', async () => {
-	await withWorkspace(async (workspace) => {
+test('standard buttons and unassigned extra-button presses preserve native behavior', async () =>
+	withWorkspace(async (workspace) => {
 		for (const target of [workspace.dom.one('[data-timeline]'), workspace.dom.one('[data-shortcut-binding="0"]')]) {
 			for (const button of [0, 1, 2]) {
 				const event = mouseEvent(target, button);
@@ -105,11 +105,11 @@ test('standard buttons and unassigned extra-button presses preserve native behav
 		await workspace.dispatch('onMouseDownCapture', unassigned);
 		await workspace.dispatch('onMouseUpCapture', unassigned);
 		assert.deepEqual([unassigned.prevented, unassigned.stopped, workspace.calls()], [0, 0, 0]);
-	});
-});
+	})
+);
 
-test('a new unassigned press cannot inherit a claim whose auxiliary click never arrived', async () => {
-	await withWorkspace(async (workspace) => {
+test('a new unassigned press cannot inherit a claim whose auxiliary click never arrived', async () =>
+	withWorkspace(async (workspace) => {
 		const target = workspace.dom.one('[data-timeline]');
 		await workspace.dispatch('onMouseDownCapture', mouseEvent(target, 3, { ctrlKey: true }));
 		await workspace.dispatch('onMouseUpCapture', mouseEvent(target, 3));
@@ -118,11 +118,11 @@ test('a new unassigned press cannot inherit a claim whose auxiliary click never 
 			await workspace.dispatch(input, nextPress);
 		}
 		assert.deepEqual([nextPress.prevented, nextPress.stopped, workspace.calls()], [0, 0, 1]);
-	});
-});
+	})
+);
 
-test('unmounting clears a pending claim and a new mount remains usable under StrictMode', async () => {
-	await withWorkspace(async (workspace) => {
+test('unmounting clears a pending claim and a new mount remains usable under StrictMode', async () =>
+	withWorkspace(async (workspace) => {
 		const target = workspace.dom.one('[data-timeline]');
 		await workspace.dispatch('onMouseDownCapture', mouseEvent(target, 4));
 		const oldRelease = reactProps(workspace.dom.one('[data-editor-root]')).onMouseUpCapture;
@@ -139,8 +139,8 @@ test('unmounting clears a pending claim and a new mount remains usable under Str
 		const completedRelease = mouseEvent(newTarget, 4);
 		await workspace.dispatch('onMouseUpCapture', completedRelease);
 		assert.deepEqual([completedRelease.prevented, workspace.calls()], [1, 2]);
-	});
-});
+	})
+);
 
 async function withWorkspace(operation: (workspace: WorkspaceFixture) => Promise<void>): Promise<void> {
 	const dom = installReactTestDom();

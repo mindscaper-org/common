@@ -52,8 +52,8 @@ async function mounted(run: (props: Props, calls: string[]) => void) {
 	}
 }
 
-for (const buttons of [4, 0]) test(`the native range completes primary release with buttons=${buttons} and admits the next drag`, async () => {
-	await mounted((props, calls) => {
+for (const buttons of [4, 0]) test(`the native range completes primary release with buttons=${buttons} and admits the next drag`, async () =>
+	mounted((props, calls) => {
 		props.onPointerDown(pointer());
 		props.onChange({ currentTarget: { value: '.6' } });
 		props.onPointerMove?.(pointer(7, buttons));
@@ -67,11 +67,11 @@ for (const buttons of [4, 0]) test(`the native range completes primary release w
 		props.onChange({ currentTarget: { value: '.7' } });
 		props.onPointerUp(pointer(9, 0));
 		assert.deepEqual(calls, ['begin', 'change:0.6', 'end:0.6', 'begin', 'change:0.7', 'end:0.7']);
-	});
-});
+	})
+);
 
-test('unexpected owning capture loss cancels the range and releases its next pointer admission', async () => {
-	await mounted((props, calls) => {
+test('unexpected owning capture loss cancels the range and releases its next pointer admission', async () =>
+	mounted((props, calls) => {
 		props.onPointerDown(pointer());
 		props.onChange({ currentTarget: { value: '.6' } });
 		props.onLostPointerCapture?.(pointer());
@@ -83,12 +83,12 @@ test('unexpected owning capture loss cancels the range and releases its next poi
 		props.onChange({ currentTarget: { value: '.7' } });
 		props.onPointerUp(pointer(9, 0));
 		assert.deepEqual(calls, ['begin', 'change:0.6', 'cancel', 'begin', 'change:0.7', 'end:0.7']);
-	});
-});
+	})
+);
 
 for (const variant of ['foreign-pointer', 'touch', 'held-primary'] as const) {
-	test(`native range primary-release cleanup retains the healthy ${variant} gesture`, async () => {
-		await mounted((props, calls) => {
+	test(`native range primary-release cleanup retains the healthy ${variant} gesture`, async () =>
+		mounted((props, calls) => {
 			props.onPointerDown(pointer());
 			props.onChange({ currentTarget: { value: '.6' } });
 			props.onPointerMove?.(variant === 'foreign-pointer' ? pointer(8, 0)
@@ -98,12 +98,12 @@ for (const variant of ['foreign-pointer', 'touch', 'held-primary'] as const) {
 			props.onChange({ currentTarget: { value: '.7' } });
 			props.onPointerUp(pointer(7, 0));
 			assert.deepEqual(calls, ['begin', 'change:0.6', 'change:0.7', 'end:0.7']);
-		});
-	});
+		})
+	);
 }
 
-test('Escape remains canceled through primary release and late input before a fresh keyboard edit', async () => {
-	await mounted((props, calls) => {
+test('Escape remains canceled through primary release and late input before a fresh keyboard edit', async () =>
+	mounted((props, calls) => {
 		props.onPointerDown(pointer());
 		props.onChange({ currentTarget: { value: '.6' } });
 		props.onKeyDown({ key: 'Escape', preventDefault() {}, stopPropagation() {} });
@@ -116,5 +116,5 @@ test('Escape remains canceled through primary release and late input before a fr
 		props.onKeyDown({ key: 'ArrowRight', preventDefault() {}, stopPropagation() {} });
 		props.onChange({ currentTarget: { value: '.7' } });
 		assert.deepEqual(calls, ['begin', 'change:0.6', 'cancel', 'begin', 'change:0.7']);
-	});
-});
+	})
+);

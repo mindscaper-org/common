@@ -71,9 +71,7 @@ test('a finite native duration keeps its existing no-container-read path', async
 	assert.deepEqual(ports.revoked, ['blob:recording']);
 });
 
-test('the duration fallback retains its bounded metadata read budget', async () => {
-	await assert.rejects(demuxVideoDuration(recording(), { maximumTotalBytes: 8 }), /bounded.*budget/u);
-});
+test('the duration fallback retains its bounded metadata read budget', async () => assert.rejects(demuxVideoDuration(recording(), { maximumTotalBytes: 8 }), /bounded.*budget/u));
 
 test('container timing does not bypass a native decoder failure', async () => {
 	const ports = fixture(Infinity, true);

@@ -109,12 +109,12 @@ test('a configured Framescaper site overrides the default origin without disturb
 	);
 });
 
-test('an unknown build product is refused rather than silently served as Soundscaper', async (context) => {
-	await assert.rejects(
+test('an unknown build product is refused rather than silently served as Soundscaper', async (context) =>
+	assert.rejects(
 		() => generateRoutes(context, { SCAPE_PRODUCT: 'unknown-editor' }),
 		/Unsupported web build product: unknown-editor/u,
-	);
-});
+	)
+);
 
 test('a Lightscaper route installs its own branding at its origin root with capture sealed', async (context) => {
 	const outputRoot = await generateRoutes(context, { SCAPE_PRODUCT: 'lightscaper' });

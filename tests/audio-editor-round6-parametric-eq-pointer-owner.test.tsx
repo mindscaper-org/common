@@ -67,58 +67,58 @@ async function withEditor(run: (fixture: { handle(index?: number): ReactTestElem
 	}
 }
 
-test('one primary EQ drag commits once and retains the other band', async () => {
-	await withEditor(async f => {
+test('one primary EQ drag commits once and retains the other band', async () =>
+	withEditor(async f => {
 		await f.begin(0, 1); await f.move(0, 1); await f.end(0, 1);
 		assert.equal(f.commits.length, 1); assert.equal(f.starts.length, 1);
 		assert.equal(f.commits[0].bands[1].frequency, 500);
 		assert.equal(f.commits[0].bands[1].gain, 0);
 		assert.notEqual(f.commits[0].bands[0].frequency, 100);
-	});
-});
+	})
+);
 
-test('a second EQ touch cannot replace the primary drag', async () => {
-	await withEditor(async f => {
+test('a second EQ touch cannot replace the primary drag', async () =>
+	withEditor(async f => {
 		await f.begin(0, 1); await f.move(0, 1); await f.begin(1, 2, false);
 		await f.move(0, 1); await f.end(0, 1);
 		assert.equal(f.starts.length, 1); assert.equal(f.commits.length, 1);
 		assert.equal(f.commits[0].bands[1].frequency, 500);
 		assert.equal(f.commits[0].bands[1].gain, 0);
-	});
-});
+	})
+);
 
-test('another pointer moving over the active EQ handle cannot change its draft', async () => {
-	await withEditor(async f => {
+test('another pointer moving over the active EQ handle cannot change its draft', async () =>
+	withEditor(async f => {
 		await f.begin(0, 1); const before = f.handle().getAttribute('aria-label');
 		await f.move(0, 2);
 		assert.equal(f.handle().getAttribute('aria-label'), before);
 		await f.move(0, 1); await f.end(0, 1); assert.equal(f.commits.length, 1);
-	});
-});
+	})
+);
 
-test('another EQ pointer release cannot finish the active drag', async () => {
-	await withEditor(async f => {
+test('another EQ pointer release cannot finish the active drag', async () =>
+	withEditor(async f => {
 		await f.begin(0, 1); await f.move(0, 1); await f.end(1, 2);
 		assert.equal(f.commits.length, 0);
 		await f.move(0, 1); await f.end(0, 1); assert.equal(f.commits.length, 1);
-	});
-});
+	})
+);
 
-test('another EQ pointer cancellation cannot cancel the primary draft', async () => {
-	await withEditor(async f => {
+test('another EQ pointer cancellation cannot cancel the primary draft', async () =>
+	withEditor(async f => {
 		await f.begin(0, 1); await f.move(0, 1);
 		await act(async () => reactProps(f.handle(1)).onPointerCancel({ pointerId: 2 }));
 		assert.equal(f.cancellations.length, 0);
 		await f.end(0, 1); assert.equal(f.commits.length, 1);
-	});
-});
+	})
+);
 
-test('loss of the owning EQ capture restores the draft and does not commit', async () => {
-	await withEditor(async f => {
+test('loss of the owning EQ capture restores the draft and does not commit', async () =>
+	withEditor(async f => {
 		const before = f.handle().getAttribute('aria-label');
 		await f.begin(0, 1); await f.move(0, 1);
 		await act(async () => reactProps(f.handle()).onLostPointerCapture?.({ pointerId: 1 }));
 		assert.equal(f.handle().getAttribute('aria-label'), before);
 		assert.equal(f.cancellations.length, 1); await f.end(0, 1); assert.equal(f.commits.length, 0);
-	});
-});
+	})
+);

@@ -85,38 +85,38 @@ async function withEditor(options: Options, run: (f: Readonly<{
 	}
 }
 
-for (const name of ['bassDb', 'trebleDb'] as const) test(`linked ${name} publishes one atomic tone/volume edit with complete Undo and Redo`, async () => {
-	await withEditor({}, async f => {
+for (const name of ['bassDb', 'trebleDb'] as const) test(`linked ${name} publishes one atomic tone/volume edit with complete Undo and Redo`, async () =>
+	withEditor({}, async f => {
 		await f.link(); await f.edit(name, 12);
 		assert.equal(f.params()[name], 12); assert.equal(f.params().volumeDb, -6);
 		assert.equal(f.depth(), 1, 'one linked user edit must publish one history entry');
 		f.undo(); assert.equal(f.params()[name], 0); assert.equal(f.params().volumeDb, 0);
 		f.redo(); assert.equal(f.params()[name], 12); assert.equal(f.params().volumeDb, -6);
-	});
-});
+	})
+);
 
-test('an unlinked ordinary tone edit retains one history entry without compensation', async () => {
-	await withEditor({}, async f => {
+test('an unlinked ordinary tone edit retains one history entry without compensation', async () =>
+	withEditor({}, async f => {
 		await f.edit('bassDb', 12); assert.equal(f.depth(), 1);
 		assert.equal(f.params().bassDb, 12); assert.equal(f.params().volumeDb, 0);
-	});
-});
+	})
+);
 
-test('a refused linked publication preserves both parameters and reports the refusal', async () => {
-	await withEditor({ reject: true }, async f => {
+test('a refused linked publication preserves both parameters and reports the refusal', async () =>
+	withEditor({ reject: true }, async f => {
 		await f.link(); await f.edit('bassDb', 12);
 		assert.equal(f.depth(), 0); assert.equal(f.params().bassDb, 0); assert.equal(f.params().volumeDb, 0);
 		assert.deepEqual(f.alerts(), ['Ordinary write refused']);
-	});
-});
+	})
+);
 
-for (const automation of ['bassDb', 'volumeDb'] as const) test(`linked edits preserve the independently owned ${automation} live automation lane`, async () => {
-	await withEditor({ automation }, async f => {
+for (const automation of ['bassDb', 'volumeDb'] as const) test(`linked edits preserve the independently owned ${automation} live automation lane`, async () =>
+	withEditor({ automation }, async f => {
 		await f.link(); await f.edit('bassDb', 12);
 		assert.deepEqual(f.automationCalls.map(call => call[0]), ['begin', 'preview', 'release']);
 		assert.deepEqual(f.automationCalls.map(call => call.at(-1)), Array(3).fill(automation === 'bassDb' ? 12 : -6));
 		assert.equal(f.params().bassDb, automation === 'bassDb' ? 0 : 12);
 		assert.equal(f.params().volumeDb, automation === 'volumeDb' ? 0 : -6);
 		assert.equal(f.depth(), 1); assert.deepEqual(f.alerts(), []);
-	});
-});
+	})
+);

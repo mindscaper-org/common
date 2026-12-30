@@ -37,8 +37,8 @@ test('keyed video accepts only closed, same-job keyed frame claims and fixed pri
 	assert.ok(args.includes('-an'));
 });
 
-test('full-raster frame claims are read one frame at a time with exact ordinal and digest custody', async () => {
-	await withTestTempDirectory('keyed-frames-', async (root) => {
+test('full-raster frame claims are read one frame at a time with exact ordinal and digest custody', async () =>
+	withTestTempDirectory('keyed-frames-', async (root) => {
 		const rgba = Uint8Array.of(1, 2, 3, 0, 4, 5, 6, 127, 7, 8, 9, 255, 10, 11, 12, 62);
 		const bytes = Buffer.concat(createAssistanceVisualFramePackV2({ sourceWidth: 2, sourceHeight: 2,
 			rasterWidth: 2, rasterHeight: 2, timescale: 30000,
@@ -55,8 +55,8 @@ test('full-raster frame claims are read one frame at a time with exact ordinal a
 		const corrupt = Buffer.from(bytes); corrupt[corrupt.length - 1] ^= 1; await writeFile(path, corrupt);
 		const changed = await openAssistanceKeyedVideoFrames([output], async () => ({ path }), rate, new AbortController().signal);
 		await assert.rejects(changed.consume(async () => {}), /digest/u); await changed.close();
-	});
-});
+	})
+);
 
 test('probe inspection rejects dropped frames, audio and alpha loss while retaining millisecond WebM timing', () => {
 	const plan = { width: 2, height: 2, frameCount: 3, frameRate: rate, timescale: 30000,

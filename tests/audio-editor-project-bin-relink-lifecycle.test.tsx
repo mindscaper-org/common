@@ -104,8 +104,8 @@ async function withRelinkPanel(exercise: (fixture: {
 	}
 }
 
-test('a replaced Project Bin confirmation releases its original chosen locator', async () => {
-	await withRelinkPanel(async ({ startChoice, released, relinked, confirm }) => {
+test('a replaced Project Bin confirmation releases its original chosen locator', async () =>
+	withRelinkPanel(async ({ startChoice, released, relinked, confirm }) => {
 		const first = await startChoice();
 		await first.finish(FIRST_CHOICE);
 		const second = await startChoice();
@@ -114,11 +114,11 @@ test('a replaced Project Bin confirmation releases its original chosen locator',
 		await confirm();
 		assert.deepEqual(relinked, ['second']);
 		assert.deepEqual(released, ['first']);
-	});
-});
+	})
+);
 
-test('a late Project Bin chooser cannot replace a newer confirmation', async () => {
-	await withRelinkPanel(async ({ startChoice, released, relinked, confirm }) => {
+test('a late Project Bin chooser cannot replace a newer confirmation', async () =>
+	withRelinkPanel(async ({ startChoice, released, relinked, confirm }) => {
 		const first = await startChoice();
 		const second = await startChoice();
 		await second.finish(SECOND_CHOICE);
@@ -126,28 +126,28 @@ test('a late Project Bin chooser cannot replace a newer confirmation', async () 
 		assert.deepEqual(released, ['first']);
 		await confirm();
 		assert.deepEqual(relinked, ['second']);
-	});
-});
+	})
+);
 
 for (const change of ['revision', 'activation'] as const) {
-	test(`Project Bin confirmation rechecks ${change} before the mounted snapshot catches up`, async () => {
-		await withRelinkPanel(async ({ startChoice, retireTarget, released, relinked, confirm }) => {
+	test(`Project Bin confirmation rechecks ${change} before the mounted snapshot catches up`, async () =>
+		withRelinkPanel(async ({ startChoice, retireTarget, released, relinked, confirm }) => {
 			const request = await startChoice();
 			await request.finish(FIRST_CHOICE);
 			retireTarget(change);
 			await assert.rejects(confirm(), { name: 'AbortError' });
 			assert.deepEqual(relinked, []);
 			assert.deepEqual(released, ['first']);
-		});
-	});
+		})
+	);
 }
 
-test('cancelling a Project Bin audio confirmation reports a refused locator release', async () => {
-	await withRelinkPanel(async ({ startChoice, cancel, released, relinked }) => {
+test('cancelling a Project Bin audio confirmation reports a refused locator release', async () =>
+	withRelinkPanel(async ({ startChoice, cancel, released, relinked }) => {
 		const request = await startChoice();
 		await request.finish(FIRST_CHOICE);
 		await assert.rejects(cancel(), /locator was not released/u);
 		assert.deepEqual(relinked, []);
 		assert.deepEqual(released, ['first']);
-	}, { kind: 'audio', releaseSucceeds: false });
-});
+	}, { kind: 'audio', releaseSucceeds: false })
+);

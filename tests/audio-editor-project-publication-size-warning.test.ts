@@ -47,8 +47,8 @@ test('project size cancellation and stale approval prevent publication admission
 	await assert.rejects(admitProjectPublication(storage, project), /confirmation is required/);
 });
 
-test('approved project document sizes remain subject to actual publication storage capacity', async () => {
-	await assert.rejects(admitProjectPublication(store('indexeddb', 1), project,
+test('approved project document sizes remain subject to actual publication storage capacity', async () =>
+	assert.rejects(admitProjectPublication(store('indexeddb', 1), project,
 		{ confirmFileSizeWarning: async () => true }), (error: unknown) => (
-		(error as { code?: string }).code === 'QUOTA_EXCEEDED'));
-});
+		(error as { code?: string }).code === 'QUOTA_EXCEEDED'))
+);

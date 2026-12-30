@@ -23,8 +23,8 @@ interface Fixture {
 }
 
 for (const kind of ['band', 'output'] as const) {
-	test(`Parametric ${kind} retires its held draft when authored history changes`, async () => {
-		await withEditor(kind, async f => {
+	test(`Parametric ${kind} retires its held draft when authored history changes`, async () =>
+		withEditor(kind, async f => {
 			await begin(f); await update(f, kind);
 			assert.ok(f.value() > 4);
 			await f.author(0);
@@ -40,10 +40,10 @@ for (const kind of ['band', 'output'] as const) {
 			await f.send('onPointerUp', { pointerId: 2 });
 			assert.equal(f.commits.length, 1);
 			assert.ok(valueOf(f.commits[0], kind) > 0);
-		});
-	});
-	for (const echo of [false, true]) test(`Parametric ${kind} retains ${echo ? 'acknowledged preview' : 'unchanged authored snapshot'}`, async () => {
-		await withEditor(kind, async f => {
+		})
+	);
+	for (const echo of [false, true]) test(`Parametric ${kind} retains ${echo ? 'acknowledged preview' : 'unchanged authored snapshot'}`, async () =>
+		withEditor(kind, async f => {
 			await begin(f); await update(f, kind);
 			const preview = f.value();
 			if (echo) { await f.flush(); await f.echo(); } else await f.author(4);
@@ -51,8 +51,8 @@ for (const kind of ['band', 'output'] as const) {
 			await f.send('onPointerUp', { pointerId: 1 });
 			assert.equal(f.cancellations.length, 0);
 			assert.equal(valueOf(f.commits[0], kind), preview);
-		});
-	});
+		})
+	);
 }
 
 async function begin(f: Fixture, pointerId = 1) {

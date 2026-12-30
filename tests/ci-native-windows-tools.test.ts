@@ -32,11 +32,11 @@ test('native executable admission rejects x86, x64, corrupt, and truncated PE fi
 	}
 });
 
-test('an emulated Node process fails before any tools can be installed', async () => {
-	await assert.rejects(prepareCiNativeTooling({
+test('an emulated Node process fails before any tools can be installed', async () =>
+	assert.rejects(prepareCiNativeTooling({
 		platform: 'win32', arch: 'x64', env: { RUNNER_ARCH: 'ARM64' },
-	}), /native Node/u);
-});
+	}), /native Node/u)
+);
 
 test('other native runners need no Windows downloads or environment changes', async () => {
 	for (const [platform, arch, runnerArch] of [

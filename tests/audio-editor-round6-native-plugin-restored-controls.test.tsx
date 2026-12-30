@@ -51,18 +51,18 @@ async function fixture(run: (value: Fixture) => Promise<void>) {
 	}
 }
 
-test('restored same-instance native state republishes every generated parameter', async () => {
-	await fixture(async ({ values, render, gain, dom }) => {
+test('restored same-instance native state republishes every generated parameter', async () =>
+	fixture(async ({ values, render, gain, dom }) => {
 		assert.equal(gain(), .25)
 		values[0] = .75; values[1] = 1
 		await render(2)
 		assert.equal(gain(), .75)
 		assert.equal(reactProps(dom.one('[data-native-plugin-parameter="invert"]')).checked, true)
 	})
-})
+)
 
-test('an unrelated disabled presentation update does not reread a native parameter draft', async () => {
-	await fixture(async ({ values, render, gain, reads }) => {
+test('an unrelated disabled presentation update does not reread a native parameter draft', async () =>
+	fixture(async ({ values, render, gain, reads }) => {
 		assert.deepEqual(reads, [0, 1])
 		values[0] = .75
 		await render(1, true)
@@ -70,4 +70,4 @@ test('an unrelated disabled presentation update does not reread a native paramet
 		assert.equal(gain(), .25)
 		assert.deepEqual(reads, [0, 1])
 	})
-})
+)

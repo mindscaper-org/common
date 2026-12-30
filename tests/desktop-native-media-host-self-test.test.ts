@@ -39,8 +39,8 @@ const READY_V28_V14_OPERATION = JSON.stringify(Object.freeze({
 
 test('the selected-V20 operation self-test accepts only status-consistent verified results', {
 	skip: process.platform === 'win32' ? 'Executable script fixture is POSIX-only.' : false,
-}, async () => {
-	await withTestTempDirectory('framescaper-selected-v20-self-test-', async (root) => {
+}, async () =>
+	withTestTempDirectory('framescaper-selected-v20-self-test-', async (root) => {
 		const ready = await executableDescriptor(root, 'ready-host', operationScript(READY_OPERATION, 0));
 		const result = await runFramescaperMediaHostSelectedV20RenderSelfTest(ready, {
 			invokeControl: directControl,
@@ -70,13 +70,13 @@ test('the selected-V20 operation self-test accepts only status-consistent verifi
 			}),
 			/exit status does not match/u,
 		);
-	});
-});
+	})
+);
 
 test('selected V28 activation requires its separate exact V14 carrier operation receipt', {
 	skip: process.platform === 'win32' ? 'Executable script fixture is POSIX-only.' : false,
-}, async () => {
-	await withTestTempDirectory('framescaper-selected-v28-v14-self-test-', async (root) => {
+}, async () =>
+	withTestTempDirectory('framescaper-selected-v28-v14-self-test-', async (root) => {
 		const ready = await executableDescriptor(
 			root, 'ready-v14-host', v14OperationScript(READY_V28_V14_OPERATION, 0),
 		);
@@ -88,8 +88,8 @@ test('selected V28 activation requires its separate exact V14 carrier operation 
 		assert.throws(() => assertFramescaperMediaHostSelectedV28V14RenderSelfTest({
 			...result, planVersion: 8,
 		}));
-	});
-});
+	})
+);
 
 function operationScript(json: string, status: number) {
 	return `#!/bin/sh\n[ "$1" = "--self-test-operation" ] || exit 64\n`

@@ -20,62 +20,62 @@ const crossingCases = [
 	{ title: 'noncrossing', point: 0, moves: [.3], remaining: [.3, .4, .8] },
 ];
 
-for (const scenario of crossingCases) test(`${scenario.title} gain-point drag preserves its identity when points sort`, async () => {
-	await withEnvelope(original, async fixture => {
+for (const scenario of crossingCases) test(`${scenario.title} gain-point drag preserves its identity when points sort`, async () =>
+	withEnvelope(original, async fixture => {
 		await fixture.begin(scenario.point);
 		for (const time of scenario.moves) await fixture.move(time);
 		await fixture.release();
 		assert.deepEqual(fixture.points().map(point => point.time), scenario.remaining);
 		assert.deepEqual(fixture.hidden(), []);
-	});
-});
+	})
+);
 
-test('crossing several gain points removes all crossed neighbors and keeps the moved point', async () => {
-	await withEnvelope([{ time: .1, db: 0 }, { time: .3, db: -6 }, { time: .5, db: -12 }, { time: .9, db: 0 }], async fixture => {
+test('crossing several gain points removes all crossed neighbors and keeps the moved point', async () =>
+	withEnvelope([{ time: .1, db: 0 }, { time: .3, db: -6 }, { time: .5, db: -12 }, { time: .9, db: 0 }], async fixture => {
 		await fixture.begin(0); await fixture.move(.7); await fixture.release();
 		assert.deepEqual(fixture.points().map(point => point.time), [.7, .9]);
-	});
-});
+	})
+);
 
-test('the hidden-point projection follows the sorted preview instead of hiding the moved point', async () => {
-	await withEnvelope(original, async fixture => {
+test('the hidden-point projection follows the sorted preview instead of hiding the moved point', async () =>
+	withEnvelope(original, async fixture => {
 		await fixture.begin(0); await fixture.move(.6);
 		assert.deepEqual(fixture.hidden(), [0]);
 		assert.equal(fixture.points()[fixture.hidden()[0]].time, .4);
-	});
-});
+	})
+);
 
-test('a zero-gain point stays owned through further movement after sorting', async () => {
-	await withEnvelope(original, async fixture => {
+test('a zero-gain point stays owned through further movement after sorting', async () =>
+	withEnvelope(original, async fixture => {
 		await fixture.begin(0); await fixture.move(.6, -Infinity); await fixture.move(.7, -Infinity); await fixture.release();
 		assert.deepEqual(fixture.points(), [{ time: .7, db: -Infinity }, { time: .8, db: 0 }]);
-	});
-});
+	})
+);
 
-test('an auxiliary release cannot finish a sorted point drag', async () => {
-	await withEnvelope(original, async fixture => {
+test('an auxiliary release cannot finish a sorted point drag', async () =>
+	withEnvelope(original, async fixture => {
 		await fixture.begin(0); await fixture.move(.6); await fixture.release(2);
 		assert.equal(fixture.points().length, 3);
 		await fixture.move(.61); await fixture.release();
 		assert.deepEqual(fixture.points().map(point => point.time), [.61, .8]);
-	});
-});
+	})
+);
 
-test('Escape restores the original points after a sorted drag and leaves later unheld movement idle', async () => {
-	await withEnvelope(original, async fixture => {
+test('Escape restores the original points after a sorted drag and leaves later unheld movement idle', async () =>
+	withEnvelope(original, async fixture => {
 		await fixture.begin(0); await fixture.move(.6); await fixture.escape();
 		assert.deepEqual(fixture.points(), original);
 		await fixture.move(.7); await fixture.release();
 		assert.deepEqual(fixture.points(), original);
-	});
-});
+	})
+);
 
-test('disabled gain editing leaves authored points untouched', async () => {
-	await withEnvelope(original, async fixture => {
+test('disabled gain editing leaves authored points untouched', async () =>
+	withEnvelope(original, async fixture => {
 		await fixture.begin(0); await fixture.move(.6); await fixture.release();
 		assert.deepEqual(fixture.points(), original);
-	}, false);
-});
+	}, false)
+);
 
 test('an admitted 10000-point envelope keeps sorted-reference scans bounded during a large crossing', async () => {
 	const count = 10_000, sampleRate = 48_000;

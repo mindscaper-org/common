@@ -57,8 +57,8 @@ function keyEvent(currentTarget: ReactTestElement, key: string, modifiers: Reado
 
 for (const direction of ['ltr', 'rtl'] as const) {
 	for (const dock of ['top', 'bottom']) {
-		test(`${dock} panel reorder follows physical ${direction} horizontal direction`, async () => {
-			await mountedGroup(direction, dock, 1, async (grip, moves) => {
+		test(`${dock} panel reorder follows physical ${direction} horizontal direction`, async () =>
+			mountedGroup(direction, dock, 1, async (grip, moves) => {
 				const forward = keyEvent(grip, direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight');
 				await act(async () => { reactProps(grip).onKeyDown(forward); });
 				assert.deepEqual(moves, [{ panelId: 'history', kind: 'after', targetPanelId: 'labels' }]);
@@ -66,11 +66,11 @@ for (const direction of ['ltr', 'rtl'] as const) {
 				const backward = keyEvent(grip, direction === 'rtl' ? 'ArrowRight' : 'ArrowLeft');
 				await act(async () => { reactProps(grip).onKeyDown(backward); });
 				assert.deepEqual(moves[1], { panelId: 'history', kind: 'before', targetPanelId: 'markers' });
-			});
-		});
+			})
+		);
 	}
-	test(`vertical panel reorder remains independent of ${direction} writing direction`, async () => {
-		await mountedGroup(direction, 'right', 1, async (grip, moves) => {
+	test(`vertical panel reorder remains independent of ${direction} writing direction`, async () =>
+		mountedGroup(direction, 'right', 1, async (grip, moves) => {
 			for (const input of ['ArrowDown', 'ArrowUp'] as const) {
 				await act(async () => { reactProps(grip).onKeyDown(keyEvent(grip, input)); });
 			}
@@ -78,16 +78,16 @@ for (const direction of ['ltr', 'rtl'] as const) {
 				{ panelId: 'history', kind: 'after', targetPanelId: 'labels' },
 				{ panelId: 'history', kind: 'before', targetPanelId: 'markers' },
 			]);
-		});
-	});
+		})
+	);
 }
 
-test('panel reordering preserves claimed commands, modifiers and edge admission', async () => {
-	await mountedGroup('rtl', 'bottom', 0, async (grip, moves) => {
+test('panel reordering preserves claimed commands, modifiers and edge admission', async () =>
+	mountedGroup('rtl', 'bottom', 0, async (grip, moves) => {
 		for (const modifiers of [{ ctrlKey: true }, { metaKey: true }, { altKey: true }, { defaultPrevented: true }]) {
 			await act(async () => { reactProps(grip).onKeyDown(keyEvent(grip, 'ArrowLeft', modifiers)); });
 		}
 		await act(async () => { reactProps(grip).onKeyDown(keyEvent(grip, 'ArrowRight')); });
 		assert.deepEqual(moves, []);
-	});
-});
+	})
+);

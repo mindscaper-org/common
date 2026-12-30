@@ -100,18 +100,18 @@ function denominator(dom: Harness['dom']) {
 	return field;
 }
 
-test('the signature denominator exposes every safe power of two and no refused next steps', async () => {
-	await withToolbar(async ({ dom }) => {
+test('the signature denominator exposes every safe power of two and no refused next steps', async () =>
+	withToolbar(async ({ dom }) => {
 		assert.deepEqual(denominator(dom).querySelectorAll('option').map(option => Number(option.getAttribute('value'))),
 			createFixtureArray(53, (exponent) => 2 ** exponent));
 		const numerator = dom.container.querySelectorAll('input').find(element => element.getAttribute('aria-label') === 'Time signature: numerator');
 		assert.ok(numerator);
 		assert.equal(numerator.type, 'number', 'ordinary integer stepping remains native');
-	});
-});
+	})
+);
 
-test('a denominator choice commits once on Enter and later blur preserves that project value', async () => {
-	await withToolbar(async ({ dom, commits, render }) => {
+test('a denominator choice commits once on Enter and later blur preserves that project value', async () =>
+	withToolbar(async ({ dom, commits, render }) => {
 		const field = denominator(dom);
 		field.focus(); field.value = '8';
 		assert.deepEqual(commits, []);
@@ -119,11 +119,11 @@ test('a denominator choice commits once on Enter and later blur preserves that p
 		await render();
 		await act(async () => reactProps(denominator(dom)).onBlur!({ currentTarget: denominator(dom) }));
 		assert.deepEqual(commits, [8]);
-	});
-});
+	})
+);
 
-test('Escape restores the saved choice and composing confirmation does not publish it', async () => {
-	await withToolbar(async ({ dom, commits }) => {
+test('Escape restores the saved choice and composing confirmation does not publish it', async () =>
+	withToolbar(async ({ dom, commits }) => {
 		const field = denominator(dom);
 		field.focus(); field.value = '8';
 		await act(async () => reactProps(field).onKeyDown!({ key: 'Enter', nativeEvent: { isComposing: true }, currentTarget: field, preventDefault() { assert.fail('native composition must remain untouched'); } }));
@@ -132,15 +132,13 @@ test('Escape restores the saved choice and composing confirmation does not publi
 		await act(async () => reactProps(field).onKeyDown!({ key: 'Escape', nativeEvent: { isComposing: false }, currentTarget: field }));
 		assert.equal(field.value, '4');
 		assert.deepEqual(commits, []);
-	});
-});
+	})
+);
 
-test('read-only editing disables denominator navigation', async () => {
-	await withToolbar(async ({ dom }) => { assert.equal(denominator(dom).hasAttribute('disabled'), true); }, true);
-});
+test('read-only editing disables denominator navigation', async () => withToolbar(async ({ dom }) => { assert.equal(denominator(dom).hasAttribute('disabled'), true); }, true));
 
-test('the authored signature event form offers the same named denominator choices', async () => {
-	await withToolbar(async ({ dom }) => {
+test('the authored signature event form offers the same named denominator choices', async () =>
+	withToolbar(async ({ dom }) => {
 		const trigger = dom.container.querySelectorAll('button').find(element => element.getAttribute('aria-label') === 'Musical timeline');
 		assert.ok(trigger);
 		await act(async () => reactProps(trigger).onClick!({ nativeEvent: { detail: 1 } }));
@@ -151,11 +149,11 @@ test('the authored signature event form offers the same named denominator choice
 		assert.equal(field.value, '4');
 		assert.deepEqual(field.querySelectorAll('option').map(option => Number(option.getAttribute('value'))),
 			createFixtureArray(53, (exponent) => 2 ** exponent));
-	});
-});
+	})
+);
 
-test('accepted form choices survive native reset, undo and redo without replacing the focused control', async () => {
-	await withToolbar(async ({ dom, commits, render, setDenominator }) => {
+test('accepted form choices survive native reset, undo and redo without replacing the focused control', async () =>
+	withToolbar(async ({ dom, commits, render, setDenominator }) => {
 		const trigger = dom.container.querySelectorAll('button').find(element => element.getAttribute('aria-label') === 'Musical timeline'); assert.ok(trigger);
 		await act(async () => reactProps(trigger).onClick!({ nativeEvent: { detail: 1 } }));
 		const form = dom.container.querySelectorAll('form').find(element => element.getAttribute('aria-label') === 'Time signature event 1'); assert.ok(form);
@@ -173,5 +171,5 @@ test('accepted form choices survive native reset, undo and redo without replacin
 		await setDenominator(8);
 		assert.equal(field.value, '8');
 		assert.strictEqual(dom.container.ownerDocument.activeElement, save);
-	});
-});
+	})
+);

@@ -110,13 +110,13 @@ test('speech packaging builds and authenticates a GPU-capable Sherpa closure for
 	}
 });
 
-test('new speech packaging refuses to substitute a legacy CPU build when the GPU build is unavailable', async () => {
-	await assert.rejects(stageDesktopAssistanceSpeechRuntime({
+test('new speech packaging refuses to substitute a legacy CPU build when the GPU build is unavailable', async () =>
+	assert.rejects(stageDesktopAssistanceSpeechRuntime({
 		repositoryRoot: '/fixture', targetId: 'linux-x64', nodeModulesRoot: '/fixture/modules',
 		runtimeRoot: '/fixture/runtime', cacheRoot: '/fixture/cache',
 		buildRuntime: async () => ({ manifest: base, nodeModulesRoot: '/fixture/modules', summary: {} }),
-	}), /did not provide a GPU option/u);
-});
+	}), /did not provide a GPU option/u)
+);
 
 test('distributed Windows GPU probes retain executable archive mode without POSIX source permissions', async (context) => {
 	const targetId = 'win-arm64';

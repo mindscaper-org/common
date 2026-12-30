@@ -182,8 +182,8 @@ test('the frame materializer propagates cancellation without publishing partial 
 	}), (error) => error === reason);
 });
 
-test('the frame materializer rejects decoded bytes when its authenticated source changes', async () => {
-	await withDirectory(async (directory) => {
+test('the frame materializer rejects decoded bytes when its authenticated source changes', async () =>
+	withDirectory(async (directory) => {
 		const sourcePath = join(directory, 'video.input');
 		const source = Uint8Array.of(0, 0, 0, 20, 102, 116, 121, 112);
 		await writeFile(sourcePath, source);
@@ -199,8 +199,8 @@ test('the frame materializer rejects decoded bytes when its authenticated source
 			path: sourcePath, claim: { byteLength: source.byteLength,
 				sha256: fixtureSha256(source) } as never,
 		} }), null);
-	});
-});
+	})
+);
 
 function frameRequest() {
 	return { request: {} as AssistanceWorkflowV1, plan: PLAN,

@@ -39,8 +39,8 @@ test('browser-decodable uploads are encoded as 24-bit PCM WAV before admission',
 	assert.equal(encoderOptions?.sampleRate, 48_000);
 });
 
-test('preflight rejects a decoded WAV that would exceed the upload limit', async () => {
-	await assert.rejects(prepareFreesoundUploadFile(
+test('preflight rejects a decoded WAV that would exceed the upload limit', async () =>
+	assert.rejects(prepareFreesoundUploadFile(
 		new File(['compressed'], 'long.webm', { type: 'audio/webm' }),
 		undefined,
 		{
@@ -55,8 +55,8 @@ test('preflight rejects a decoded WAV that would exceed the upload limit', async
 				close: async () => undefined,
 			}),
 		},
-	), /100 MB/u);
-});
+	), /100 MB/u)
+);
 
 test('oversized compressed input is rejected before buffering or decoder creation', async () => {
 	let buffered = false;

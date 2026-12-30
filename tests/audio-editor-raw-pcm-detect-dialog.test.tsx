@@ -9,8 +9,8 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
-test('Detect fills encoding, byte order and channels without submitting or replacing rate and offset', async () => {
-	await withDialog(async h => {
+test('Detect fills encoding, byte order and channels without submitting or replacing rate and offset', async () =>
+	withDialog(async h => {
 		assert.equal(h.button('Detect').hasAttribute('disabled'), true);
 		await h.choose(stereoFile());
 		await h.number(0, '48000'); await h.number(2, '4');
@@ -25,34 +25,34 @@ test('Detect fills encoding, byte order and channels without submitting or repla
 		assert.equal(header.getUint16(34, true), 24);
 		assert.equal(header.getUint32(24, true), 48000);
 		assert.equal(h.closes(), 1);
-	});
-});
+	})
+);
 
-test('inconclusive detection keeps manual settings and reports the result', async () => {
-	await withDialog(async h => {
+test('inconclusive detection keeps manual settings and reports the result', async () =>
+	withDialog(async h => {
 		await h.choose(new File([new Uint8Array(4096)], 'silence.raw'));
 		const before = h.settings();
 		await h.click('Detect');
 		assert.deepEqual(h.settings(), before);
 		assert.match(h.dom.one('[role="status"]').textContent, /could not detect/iu);
 		assert.equal(h.button('Detect').hasAttribute('disabled'), false);
-	});
-});
+	})
+);
 
-test('changing the raw byte offset clears detection feedback for the old sample window', async () => {
-	await withDialog(async h => {
+test('changing the raw byte offset clears detection feedback for the old sample window', async () =>
+	withDialog(async h => {
 		await h.choose(stereoFile());
 		await h.number(2, '4');
 		await h.click('Detect');
 		assert.equal(h.dom.one('[role="status"]').textContent, ENGLISH_COPY.rawPcmDetected);
 		await h.number(2, '5');
 		assert.equal(h.dom.find('[role="status"]'), null);
-	});
-});
+	})
+);
 
 for (const retire of ['cancel', 'file', 'project', 'unmount'] as const) {
-	test(`pending detection is single-flight and cannot publish after ${retire}`, async () => {
-		await withDialog(async h => {
+	test(`pending detection is single-flight and cannot publish after ${retire}`, async () =>
+		withDialog(async h => {
 			const source = stereoFile();
 			const body = await source.slice(4).arrayBuffer();
 			const { promise: read, resolve: release } = createTestDeferred<ArrayBuffer>();
@@ -79,30 +79,30 @@ for (const retire of ['cancel', 'file', 'project', 'unmount'] as const) {
 			assert.equal(h.imports.length, 0);
 			assert.equal(h.closes(), retire === 'cancel' ? 1 : 0);
 			if (retire !== 'unmount') assert.deepEqual(h.settings(), ['int16', 'little', '44100', '1', '0']);
-		});
-	});
+		})
+	);
 }
 
-test('read failures are reported by the runner and release the Detect button', async () => {
-	await withDialog(async h => {
+test('read failures are reported by the runner and release the Detect button', async () =>
+	withDialog(async h => {
 		await h.choose({ size: 4096, slice() { throw new Error('Read failed'); } } as unknown as File);
 		await act(async () => { reactProps(h.button('Detect')).onClick(); await Promise.allSettled(h.running); });
 		assert.equal((await Promise.allSettled(h.running))[0]?.status, 'rejected');
 		assert.equal(h.button('Detect').hasAttribute('disabled'), false);
 		assert.deepEqual(h.settings(), ['int16', 'little', '44100', '1', '0']);
-	});
-});
+	})
+);
 
-test('Detect respects an edit block even when its handler is invoked directly', async () => {
-	await withDialog(async h => {
+test('Detect respects an edit block even when its handler is invoked directly', async () =>
+	withDialog(async h => {
 		await h.choose(stereoFile());
 		await h.blockEdits();
 		assert.equal(h.button('Detect').hasAttribute('disabled'), true);
 		await h.click('Detect');
 		assert.equal(h.running.length, 0);
 		assert.deepEqual(h.settings(), ['int16', 'little', '44100', '1', '0']);
-	});
-});
+	})
+);
 
 async function withDialog(operation: (h: Awaited<ReturnType<typeof mountDialog>>) => Promise<void>) {
 	const h = await mountDialog();

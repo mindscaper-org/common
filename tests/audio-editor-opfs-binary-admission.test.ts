@@ -54,9 +54,7 @@ test('a modeled NotFoundError on the file API proves no absence', async context 
 	await assert.rejects(store.readMediaAssetVerificationSnapshot(record.sourceId), error => error === failure);
 });
 
-test('absence of an OPFS API for a retained row is an unavailable backend', async () => {
-	await assert.rejects(repository({ preferOpfs: false }).loadBinaryRecord(record, 'Missing content.'), /storage is unavailable/u);
-});
+test('absence of an OPFS API for a retained row is an unavailable backend', async () => assert.rejects(repository({ preferOpfs: false }).loadBinaryRecord(record, 'Missing content.'), /storage is unavailable/u));
 
 test('a NotFoundError from obtaining the storage root proves no missing media', async () => {
 	const failure = missing();

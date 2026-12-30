@@ -51,20 +51,20 @@ async function mounted(check: (props: Props, calls: string[], captures: number[]
 	}
 }
 
-test('the actual Mixer fader keeps the admitted capture when another finger starts', async () => {
-	await mounted((props, calls, captures) => {
+test('the actual Mixer fader keeps the admitted capture when another finger starts', async () =>
+	mounted((props, calls, captures) => {
 		props.onPointerDown(pointer());
 		let prevented = false;
 		props.onPointerDown(pointer({ pointerId: 8, isPrimary: false, preventDefault() { prevented = true; } }));
 		assert.equal(prevented, true);
 		assert.deepEqual(captures, [7]);
 		assert.deepEqual(calls, ['start:0', 'preview:0']);
-	});
-});
+	})
+);
 
 for (const event of ['onPointerMove', 'onPointerUp', 'onPointerCancel'] as const) {
-	test(`the actual Mixer fader rejects foreign ${event} without ending its admitted edit`, async () => {
-		await mounted((props, calls) => {
+	test(`the actual Mixer fader rejects foreign ${event} without ending its admitted edit`, async () =>
+		mounted((props, calls) => {
 			props.onPointerDown(pointer());
 			props.onPointerMove(pointer({ clientY: 156 }));
 			props[event](pointer({ pointerId: 8, isPrimary: false, clientY: 220 }));
@@ -72,12 +72,12 @@ for (const event of ['onPointerMove', 'onPointerUp', 'onPointerCancel'] as const
 			props.onPointerMove(pointer({ clientY: 180 }));
 			props.onPointerUp(pointer({ clientY: 180 }));
 			assert.deepEqual(calls.slice(-3), ['preview:-28', 'end:-28', 'commit:-28']);
-		});
-	});
+		})
+	);
 }
 
-test('the actual Mixer fader retains ordinary owning completion, cancellation and later capture', async () => {
-	await mounted((props, calls, captures) => {
+test('the actual Mixer fader retains ordinary owning completion, cancellation and later capture', async () =>
+	mounted((props, calls, captures) => {
 		props.onPointerDown(pointer());
 		props.onPointerMove(pointer({ clientY: 156 }));
 		props.onPointerUp(pointer({ clientY: 156 }));
@@ -88,5 +88,5 @@ test('the actual Mixer fader retains ordinary owning completion, cancellation an
 		props.onPointerUp(pointer({ pointerId: 9 }));
 		assert.deepEqual(calls.slice(-3), ['start:0', 'preview:0', 'cancel']);
 		assert.deepEqual(captures, [7, 9]);
-	});
-});
+	})
+);

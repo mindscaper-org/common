@@ -28,6 +28,4 @@ test('notes inline code preserves selected whitespace inside code delimiters', (
 	});
 });
 
-test('the mounted notes panel restores the trimmed content selection and renders the authored emphasis', async context => {
-	await assertNotesControllerCustody(context, ' First take ', [{ action: 'bold', formatted: ' **First take** ', element: 'strong', children: ['First take'], selection: [3, 13] }]);
-});
+test('the mounted notes panel restores the trimmed content selection and renders the authored emphasis', async context => assertNotesControllerCustody(context, ' First take ', [{ action: 'bold', formatted: ' **First take** ', element: 'strong', children: ['First take'], selection: [3, 13] }]));

@@ -49,8 +49,8 @@ const UNREADABLE_REASON = 'The database is held open by another tab.';
 /* Every ticked row is accounted for.                                  */
 /* ------------------------------------------------------------------ */
 
-test('a ticked row that cannot be exported still appears in the report', async () => {
-	await withSendingPage(async ({ sender, tickEverything }) => {
+test('a ticked row that cannot be exported still appears in the report', async () =>
+	withSendingPage(async ({ sender, tickEverything }) => {
 		tickEverything();
 		await sender.document.clickButton('Download the ticked archives');
 		await settle();
@@ -78,11 +78,11 @@ test('a ticked row that cannot be exported still appears in the report', async (
 			'false',
 			'three of the four ticked rows did not cross, so the run did not finish',
 		);
-	});
-});
+	})
+);
 
-test('a run made entirely of rows that cannot be exported never reads as a finished transfer', async () => {
-	await withSendingPage(async ({ sender, tick }) => {
+test('a run made entirely of rows that cannot be exported never reads as a finished transfer', async () =>
+	withSendingPage(async ({ sender, tick }) => {
 		tick(['Nameless take', 'Interview cut (older)', 'Framescaper V24 storage']);
 		await sender.document.clickButton('Download the ticked archives');
 		await settle();
@@ -109,8 +109,8 @@ test('a run made entirely of rows that cannot be exported never reads as a finis
 			3,
 			`every ticked row still gets its own row; saw ${JSON.stringify(sender.document.rowText())}`,
 		);
-	});
-});
+	})
+);
 
 test('a project deleted after finding projects still gets an individual download result', async () => {
 	const sender = new FakeWindow(SOUNDSCAPER);
@@ -176,8 +176,8 @@ test('a blocked popup still reports the rows this page had already refused', asy
 /* The count sentence counts projects.                                 */
 /* ------------------------------------------------------------------ */
 
-test('the page counts projects and names an unreadable store on its own', async () => {
-	await withSendingPage(async ({ sender }) => {
+test('the page counts projects and names an unreadable store on its own', async () =>
+	withSendingPage(async ({ sender }) => {
 		const status = sender.document.statusText();
 		assert.match(
 			status,
@@ -196,8 +196,8 @@ test('the page counts projects and names an unreadable store on its own', async 
 			'error',
 			'a store this origin could not read is not an informational aside',
 		);
-	});
-});
+	})
+);
 
 /* ------------------------------------------------------------------ */
 

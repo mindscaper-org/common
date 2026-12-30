@@ -12,8 +12,8 @@ import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const Header = WorkspacePanelHeader as unknown as React.ComponentType<Record<string, unknown>>;
 
-test('workspace tabs leave modified navigation keys for configured editor shortcuts', async () => {
-	await mountedTabs(async ({ tabs, selected }) => {
+test('workspace tabs leave modified navigation keys for configured editor shortcuts', async () =>
+	mountedTabs(async ({ tabs, selected }) => {
 		for (const modifier of ['ctrlKey', 'metaKey', 'altKey'] as const) {
 			for (const key of ['ArrowLeft', 'ArrowRight', 'Home', 'End']) {
 				let prevented = false;
@@ -23,11 +23,11 @@ test('workspace tabs leave modified navigation keys for configured editor shortc
 				assert.deepEqual(selected, []);
 			}
 		}
-	});
-});
+	})
+);
 
-test('unmodified workspace navigation retains arrow and endpoint selection', async () => {
-	await mountedTabs(async ({ tabs, selected }) => {
+test('unmodified workspace navigation retains arrow and endpoint selection', async () =>
+	mountedTabs(async ({ tabs, selected }) => {
 		for (const key of ['ArrowRight', 'ArrowLeft', 'End', 'Home']) {
 			let prevented = false;
 			await act(async () => { reactProps(tabs[0]).onKeyDown?.({ key,
@@ -35,8 +35,8 @@ test('unmodified workspace navigation retains arrow and endpoint selection', asy
 			assert.equal(prevented, true);
 		}
 		assert.deepEqual(selected, ['markers', 'markers', 'markers', 'history']);
-	});
-});
+	})
+);
 
 async function mountedTabs(check: (fixture: {
 	readonly tabs: ReturnType<typeof installReactTestDom>['container'][];

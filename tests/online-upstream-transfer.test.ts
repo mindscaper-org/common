@@ -4,9 +4,7 @@ import test from 'node:test';
 import { fetchUpstreamWithDeadline } from '../functions/api/_shared/upstream-transfer.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
-test('upstream connection deadline settles an adapter that ignores abort', async () => {
-	await assert.rejects(fetchUpstreamWithDeadline(() => new Promise(() => undefined), new URL('https://example.test'), {}, 5), { name: 'TimeoutError' });
-});
+test('upstream connection deadline settles an adapter that ignores abort', async () => assert.rejects(fetchUpstreamWithDeadline(() => new Promise(() => undefined), new URL('https://example.test'), {}, 5), { name: 'TimeoutError' }));
 test('upstream response idle deadline cancels a stalled authenticated transfer', async () => {
 	let cancelled = false;
 	const response = await fetchUpstreamWithDeadline(async () => new Response(new ReadableStream({ cancel() { cancelled = true; } })), new URL('https://example.test'), {}, 5);

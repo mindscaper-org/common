@@ -20,6 +20,4 @@ for (const [format, kind, literal] of [
 	});
 }
 
-test('the mounted Bold action renders an ordinary wildcard reminder without exposing its outer markers', async context => {
-	await assertNotesControllerCustody(context, 'Use *.wav files', [{ action: 'bold', formatted: '**Use *.wav files**', element: 'strong', children: ['Use *.wav files'] }]);
-});
+test('the mounted Bold action renders an ordinary wildcard reminder without exposing its outer markers', async context => assertNotesControllerCustody(context, 'Use *.wav files', [{ action: 'bold', formatted: '**Use *.wav files**', element: 'strong', children: ['Use *.wav files'] }]));

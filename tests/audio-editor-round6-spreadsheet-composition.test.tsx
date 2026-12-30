@@ -50,8 +50,8 @@ function keyEvent(target: unknown, key: string, modifiers: Readonly<{ ctrlKey?: 
 		preventDefault() { prevented = true; }, stopPropagation() { stopped = true; } };
 }
 
-for (const key of ['Enter', 'Escape', 'Tab'] as const) test(`spreadsheet native name editing releases composing ${key}`, async () => {
-	await mountedGrid(async (dom, commits) => {
+for (const key of ['Enter', 'Escape', 'Tab'] as const) test(`spreadsheet native name editing releases composing ${key}`, async () =>
+	mountedGrid(async (dom, commits) => {
 		const table = dom.one('table');
 		const cell = dom.one('[data-column="name"]');
 		await act(async () => reactProps(table).onKeyDown(keyEvent(cell, 'F2')));
@@ -70,5 +70,5 @@ for (const key of ['Enter', 'Escape', 'Tab'] as const) test(`spreadsheet native 
 		await act(async () => reactProps(table).onKeyDown(keyEvent(input, 'Enter')));
 		assert.equal(commits.length, 1, 'completed confirmation publishes exactly one edit');
 		assert.equal(dom.find('[aria-label="Name"]'), null);
-	});
-});
+	})
+);

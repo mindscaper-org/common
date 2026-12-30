@@ -84,8 +84,8 @@ test('the complete Vulkan production toolchain has immutable archive pins and no
 });
 
 // A cached archive is still untrusted input; reject it before invoking any compiler.
-test('Vulkan preparation authenticates cached source bytes before extraction or compilation', async () => {
-	await withTestTempDirectory('desktop-vulkan-pins-', async (fixture) => {
+test('Vulkan preparation authenticates cached source bytes before extraction or compilation', async () =>
+	withTestTempDirectory('desktop-vulkan-pins-', async (fixture) => {
 		const cacheRoot = join(fixture, 'cache');
 		const work = join(fixture, 'work');
 		const commit = 'e3b1eec08173d6b825cd3ac88c885a63b621504a';
@@ -95,8 +95,8 @@ test('Vulkan preparation authenticates cached source bytes before extraction or 
 		await assert.rejects(prepareDesktopVulkanBuild({
 			targetId: 'linux-x64', platform: 'linux', architecture: 'x64', cacheRoot, work,
 		}), /source archive length/iu);
-	});
-});
+	})
+);
 
 test('Vulkan compiler provenance reads the actual host or target CMake identity', async (context) => {
 	const work = await createTestTempDirectory(context, 'desktop-vulkan-compilers-');

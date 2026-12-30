@@ -12,8 +12,8 @@ import { withTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const localeStatement = 'wif.imbue(std::locale(std::locale::empty(), new std::codecvt_utf8<wchar_t>));';
 
-test('the pinned resource editor builds with native Ninja and is admitted before use', async () => {
-	await withTestTempDirectory('scape-native-rcedit-', async (root) => {
+test('the pinned resource editor builds with native Ninja and is admitted before use', async () =>
+	withTestTempDirectory('scape-native-rcedit-', async (root) => {
 		const source = Buffer.from('pinned source archive');
 		const pin = { url: 'https://fixture.invalid/rcedit', byteLength: source.length,
 			sha256: fixtureSha256(source) };
@@ -58,8 +58,8 @@ test('the pinned resource editor builds with native Ninja and is admitted before
 		await assert.rejects(build(0xaa64, 'changed upstream source'), /exact source context/u);
 		assert.equal(commands.length, commandCount + 1, 'source drift stops before CMake configuration');
 		await assert.rejects(readFile(env.GITHUB_ENV), /ENOENT/u);
-	});
-});
+	})
+);
 
 test('the locale compatibility patch rejects missing, repeated, and already patched source', () => {
 	for (const source of ['', `${localeStatement}\n${localeStatement}`, patchRceditLocale(localeStatement)]) {

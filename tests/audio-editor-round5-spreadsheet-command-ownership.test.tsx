@@ -49,8 +49,8 @@ function keyEvent(target: unknown, key: string, modifiers: Readonly<{ ctrlKey?: 
 		preventDefault() { prevented = true; }, stopPropagation() { stopped = true; } };
 }
 
-test('the production grid and its docked wrapper release an unrelated accepted project command', async () => {
-	await mountedGrid(async dom => {
+test('the production grid and its docked wrapper release an unrelated accepted project command', async () =>
+	mountedGrid(async dom => {
 		const cell = dom.one('[data-column="name"]');
 		for (const owner of [dom.one('table'), dom.one('.audio-editor-clip-spreadsheet__content')]) {
 			const event = keyEvent(cell, 'l', { ctrlKey: true, altKey: true });
@@ -58,11 +58,11 @@ test('the production grid and its docked wrapper release an unrelated accepted p
 			assert.equal(event.stopped, false, 'an unhandled project chord must reach its workspace owner');
 			assert.equal(event.defaultPrevented, false);
 		}
-	});
-});
+	})
+);
 
-test('the production grid keeps its navigation, clipboard and scoped history inside the spreadsheet', async () => {
-	await mountedGrid(async (dom, history) => {
+test('the production grid keeps its navigation, clipboard and scoped history inside the spreadsheet', async () =>
+	mountedGrid(async (dom, history) => {
 		const cell = dom.one('[data-column="name"]');
 		for (const [key, modifiers] of [['ArrowRight', {}], ['a', { ctrlKey: true }], ['c', { ctrlKey: true }],
 			['v', { metaKey: true }], ['z', { ctrlKey: true }], ['z', { ctrlKey: true, shiftKey: true }]] as const) {
@@ -71,11 +71,11 @@ test('the production grid keeps its navigation, clipboard and scoped history ins
 			assert.equal(event.stopped, true);
 		}
 		assert.deepEqual(history, ['undo', 'redo']);
-	});
-});
+	})
+);
 
-test('a native cell draft retains editing ownership and Escape restores its cell', async () => {
-	await mountedGrid(async dom => {
+test('a native cell draft retains editing ownership and Escape restores its cell', async () =>
+	mountedGrid(async dom => {
 		const cell = dom.one('[data-column="name"]');
 		await act(async () => { reactProps(dom.one('table')).onKeyDown(keyEvent(cell, 'F2')); });
 		const input = dom.one('[aria-label="Name"]');
@@ -88,11 +88,11 @@ test('a native cell draft retains editing ownership and Escape restores its cell
 		await act(async () => { reactProps(dom.one('table')).onKeyDown(keyEvent(input, 'Escape')); });
 		assert.equal(dom.find('[aria-label="Name"]'), null);
 		assert.equal(cell.ownerDocument.activeElement, cell);
-	});
-});
+	})
+);
 
-test('native spreadsheet copying still serializes its selected cell', async () => {
-	await mountedGrid(async dom => {
+test('native spreadsheet copying still serializes its selected cell', async () =>
+	mountedGrid(async dom => {
 		const cell = dom.one('[data-column="name"]');
 		await act(async () => { reactProps(dom.one('table')).onKeyDown(keyEvent(cell, 'F2')); });
 		await act(async () => { reactProps(dom.one('table')).onKeyDown(keyEvent(dom.one('[aria-label="Name"]'), 'Escape')); });
@@ -102,5 +102,5 @@ test('native spreadsheet copying still serializes its selected cell', async () =
 		} };
 		await act(async () => { reactProps(dom.one('table')).onCopy(event); });
 		assert.deepEqual(clipboard, ['text/plain', 'Voice']);
-	});
-});
+	})
+);

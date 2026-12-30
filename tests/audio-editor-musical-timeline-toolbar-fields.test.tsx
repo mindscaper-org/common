@@ -191,8 +191,8 @@ function isPowerOfTwo(value: number) {
 	return isSafeIntegerInRange(value, 1) && (value & (value - 1)) === 0;
 }
 
-test('clearing the time signature numerator neither errors nor appends to the old digit', async () => {
-	await withMusicalToolbar(async (harness) => {
+test('clearing the time signature numerator neither errors nor appends to the old digit', async () =>
+	withMusicalToolbar(async (harness) => {
 		const numerator = () => harness.field('Time signature: numerator');
 		assert.equal(numerator().value, '4');
 		harness.focus(numerator);
@@ -202,11 +202,11 @@ test('clearing the time signature numerator neither errors nor appends to the ol
 		await harness.blur(numerator);
 		assert.deepEqual(harness.commits, ['signature 3/4']);
 		assert.equal(harness.signature().numerator, 3);
-	});
-});
+	})
+);
 
-test('retyping the project tempo commits the finished value once', async () => {
-	await withMusicalToolbar(async (harness) => {
+test('retyping the project tempo commits the finished value once', async () =>
+	withMusicalToolbar(async (harness) => {
 		const tempo = () => harness.actionField('playback-bpm');
 		assert.equal(tempo().value, '120');
 		harness.focus(tempo);
@@ -216,11 +216,11 @@ test('retyping the project tempo commits the finished value once', async () => {
 		assert.deepEqual(harness.commits, ['tempo 90/1'], 'intermediate digits are not separate undo entries');
 		assert.deepEqual(harness.errors, []);
 		assert.equal(harness.tempo().bpm.num / harness.tempo().bpm.den, 90);
-	});
-});
+	})
+);
 
-test('unusable time signature values stay out of project authoring', async () => {
-	await withMusicalToolbar(async (harness) => {
+test('unusable time signature values stay out of project authoring', async () =>
+	withMusicalToolbar(async (harness) => {
 		for (const [label, drafts] of [
 			['Time signature: numerator', ['0', '1001']],
 			['Time signature: denominator', ['3', '0']],
@@ -240,5 +240,5 @@ test('unusable time signature values stay out of project authoring', async () =>
 		}
 		assert.deepEqual(harness.commits, []);
 		assert.deepEqual(harness.errors, [], 'invalid final drafts are handled before domain admission');
-	});
-});
+	})
+);

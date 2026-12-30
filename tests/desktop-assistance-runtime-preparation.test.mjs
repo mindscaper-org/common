@@ -59,13 +59,13 @@ test('offline handoff consumers never start a second neural engine build', async
 	assert.equal(result, imported);
 });
 
-test('a failed neural family stops preparation before any archives can be published', async () => {
-	await assert.rejects(prepareDesktopAssistanceRuntimeSet(options, {
+test('a failed neural family stops preparation before any archives can be published', async () =>
+	assert.rejects(prepareDesktopAssistanceRuntimeSet(options, {
 		stageSpeech: async () => { throw new Error('GPU build failed'); },
 		stageDistribution: async () => { throw new Error('must not seal a partial runtime set'); },
 		report: () => {},
-	}), /GPU build failed/u);
-});
+	}), /GPU build failed/u)
+);
 
 test('standalone AI preparation writes only authenticated handoff metadata and no desktop application build', async context => {
 	const repositoryRoot = await allocateTestTempDirectory('assistance-only-');

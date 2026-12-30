@@ -39,15 +39,15 @@ test('a qualified browser encodes the keyed delivery and the decision carries no
 	}]);
 });
 
-test('a composed-graph delivery refuses instead of falling back to browser FFmpeg', async () => {
-	await assert.rejects(
+test('a composed-graph delivery refuses instead of falling back to browser FFmpeg', async () =>
+	assert.rejects(
 		withVideoFrame(() => resolveVideoDeliveryEncoderTier({
 			format: 'mp4', canvas: CANVAS, quality: 'balanced', eligible: false,
 		}, supportingEncoder())),
 		(error: unknown) => error instanceof BrowserVideoEncoderUnavailableError
 			&& /browser-native.*keyed/iu.test(error.message),
-	);
-});
+	)
+);
 
 test('an unqualified browser refuses instead of falling back to browser FFmpeg', async () => {
 	for (const [encoder, match] of [
@@ -65,15 +65,15 @@ test('an unqualified browser refuses instead of falling back to browser FFmpeg',
 	}
 });
 
-test('a browser with an encoder but no frame constructor refuses', async () => {
-	await assert.rejects(
+test('a browser with an encoder but no frame constructor refuses', async () =>
+	assert.rejects(
 		resolveVideoDeliveryEncoderTier({
 			format: 'mp4', canvas: CANVAS, quality: 'high', eligible: true,
 		}, supportingEncoder()),
 		(error: unknown) => error instanceof BrowserVideoEncoderUnavailableError
 			&& /video frame/u.test(error.message),
-	);
-});
+	)
+);
 
 test('the WebM delivery is probed and reported as VP9, not as the container', async () => {
 	const probes: Readonly<Record<string, unknown>>[] = [];
@@ -121,8 +121,8 @@ test('an audio delivery probes the exact browser codec tuple before rendering', 
 	}]);
 });
 
-test('an audio delivery refuses when the browser lacks its matching WebCodecs encoder', async () => {
-	await assert.rejects(
+test('an audio delivery refuses when the browser lacks its matching WebCodecs encoder', async () =>
+	assert.rejects(
 		withWebCodecsMedia(() => resolveVideoDeliveryEncoderTier({
 			format: 'webm', canvas: CANVAS, quality: 'draft', eligible: true,
 			audio: { sampleRate: 48_000, channelCount: 1 },
@@ -131,8 +131,8 @@ test('an audio delivery refuses when the browser lacks its matching WebCodecs en
 		})),
 		(error: unknown) => error instanceof BrowserVideoEncoderUnavailableError
 			&& /Opus audio/u.test(error.message),
-	);
-});
+	)
+);
 
 test('a plan the probe cannot describe refuses without an FFmpeg fallback', async () => {
 	for (const request of [

@@ -19,8 +19,8 @@ interface Fixture {
 	value(): number;
 }
 
-for (const kind of ['band', 'output'] as const) test(`Parametric ${kind} completes one owning primary-release transition before capture loss`, async () => {
-	await withEditor(kind, async f => {
+for (const kind of ['band', 'output'] as const) test(`Parametric ${kind} completes one owning primary-release transition before capture loss`, async () =>
+	withEditor(kind, async f => {
 		await begin(f);
 		await update(f, kind);
 		const accepted = f.value();
@@ -40,11 +40,11 @@ for (const kind of ['band', 'output'] as const) test(`Parametric ${kind} complet
 		await update(f, kind, 2);
 		await f.send('onPointerUp', { pointerId: 2 });
 		assert.equal(f.commits.length, 2, 'A later ordinary gesture remains usable.');
-	});
-});
+	})
+);
 
-test('Parametric modifier-Q completion retains its final accepted value', async () => {
-	await withEditor('band', async f => {
+test('Parametric modifier-Q completion retains its final accepted value', async () =>
+	withEditor('band', async f => {
 		await begin(f);
 		await f.send('onPointerMove', { pointerType: 'mouse', pointerId: 1, button: 0, buttons: 4,
 			clientX: 100, clientY: 40, ctrlKey: true });
@@ -52,12 +52,12 @@ test('Parametric modifier-Q completion retains its final accepted value', async 
 		assert.equal(f.commits[0].bands[0].q, 2 ** .25);
 		await f.send('onLostPointerCapture', { pointerId: 1 });
 		assert.equal(f.cancellations.length, 0);
-	});
-});
+	})
+);
 
 for (const kind of ['band', 'output'] as const) for (const control of ['held-primary', 'native-touch', 'foreign-pointer', 'own-cancel'] as const) {
-	test(`Parametric ${kind} preserves ${control} admission`, async () => {
-		await withEditor(kind, async f => {
+	test(`Parametric ${kind} preserves ${control} admission`, async () =>
+		withEditor(kind, async f => {
 			await begin(f);
 			await update(f, kind);
 			if (control === 'own-cancel') {
@@ -75,8 +75,8 @@ for (const kind of ['band', 'output'] as const) for (const control of ['held-pri
 			assert.equal(f.cancellations.length, 0);
 			await f.send('onPointerUp', { pointerId: 1 });
 			assert.equal(f.commits.length, 1);
-		});
-	});
+		})
+	);
 }
 
 async function begin(f: Fixture, pointerId = 1) {

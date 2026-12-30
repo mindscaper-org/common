@@ -100,8 +100,8 @@ async function mounted(workflowId: AssistanceGuidedWorkflowId,
 	}
 }
 
-test('Transcribe Captions keeps missing required recognizer downloads ahead of runtime activation', async () => {
-	await mounted('transcribe-captions', [SILERO, PARAKEET], async (dom, installs) => {
+test('Transcribe Captions keeps missing required recognizer downloads ahead of runtime activation', async () =>
+	mounted('transcribe-captions', [SILERO, PARAKEET], async (dom, installs) => {
 		assert.ok(dom.find('[data-assistance-model-prerequisites]'),
 			'installed speech detection alone must not bypass the missing recognizer');
 		assert.match(dom.container.textContent, /Parakeet TDT/u);
@@ -112,11 +112,11 @@ test('Transcribe Captions keeps missing required recognizer downloads ahead of r
 		await act(async () => { await reactProps(download).onClick(); });
 		assert.deepEqual(installs, [PARAKEET.modelId]);
 		assert.equal(dom.find('[data-assistance-model-prerequisites]'), null);
-	});
-});
+	})
+);
 
-test('re-downloading a lost recognizer preserves its healthy installed speech-detection model', async () => {
-	await mounted('transcribe-captions', [SILERO, { ...PARAKEET, availability: 'installed' }],
+test('re-downloading a lost recognizer preserves its healthy installed speech-detection model', async () =>
+	mounted('transcribe-captions', [SILERO, { ...PARAKEET, availability: 'installed' }],
 		async (dom, installs, removals) => {
 			for (let attempt = 0; attempt < 100 && !dom.find('[data-assistance-model-prerequisites]'); attempt += 1) {
 				await act(async () => delay(10));
@@ -130,30 +130,30 @@ test('re-downloading a lost recognizer preserves its healthy installed speech-de
 			assert.deepEqual(installs, [PARAKEET.modelId]);
 			assert.deepEqual(removals, []);
 			assert.equal(dom.find('[data-assistance-model-prerequisites]'), null);
-		}, true);
-});
+		}, true)
+);
 
-test('a sole installed alternative recognizer satisfies the task without a download or picker', async () => {
-	await mounted('transcribe-captions', [SILERO, PARAKEET, WHISPER, ALIGNMENT], async (dom, installs) => {
+test('a sole installed alternative recognizer satisfies the task without a download or picker', async () =>
+	mounted('transcribe-captions', [SILERO, PARAKEET, WHISPER, ALIGNMENT], async (dom, installs) => {
 		assert.equal(dom.find('[data-assistance-model-prerequisites]'), null);
 		assert.deepEqual(installs, []);
 		assert.equal(dom.container.querySelectorAll('[role="group"]')
 			.some(group => group.getAttribute('aria-label') === 'Model'), false);
-	});
-});
+	})
+);
 
-test('installing another recognizer preserves the admitted task settings', async () => {
-	await mounted('transcribe-captions', [SILERO, PARAKEET, WHISPER], async (dom, _installs, _removals, bridge) => {
+test('installing another recognizer preserves the admitted task settings', async () =>
+	mounted('transcribe-captions', [SILERO, PARAKEET, WHISPER], async (dom, _installs, _removals, bridge) => {
 		const whisperAlignment = () => dom.container.querySelectorAll('[role="checkbox"]')
 			.find(node => node.getAttribute('aria-label') === 'Improve English word timing when available');
 		assert.ok(whisperAlignment());
 		await act(async () => { await localModelManagerStoreFor(bridge).install(PARAKEET.modelId); });
 		assert.ok(whisperAlignment(), 'an installed alternative must not reset the current Whisper settings');
-	});
-});
+	})
+);
 
-test('recovery requests the sole recognizer admitted before it disappears from runtime inventory', async () => {
-	await mounted('transcribe-captions', [SILERO, WHISPER], async (dom, installs, removals) => {
+test('recovery requests the sole recognizer admitted before it disappears from runtime inventory', async () =>
+	mounted('transcribe-captions', [SILERO, WHISPER], async (dom, installs, removals) => {
 		for (let attempt = 0; attempt < 100 && !dom.find('[data-assistance-model-prerequisites]'); attempt += 1) {
 			await act(async () => delay(10));
 		}
@@ -167,11 +167,11 @@ test('recovery requests the sole recognizer admitted before it disappears from r
 		assert.deepEqual(installs, [WHISPER.modelId]);
 		assert.deepEqual(removals, []);
 		assert.equal(dom.find('[data-assistance-model-prerequisites]'), null);
-	}, true, WHISPER.modelId);
-});
+	}, true, WHISPER.modelId)
+);
 
-test('a model lost while configuration is open offers re-download after typed preparation refusal', async () => {
-	await mounted('transcribe-captions', [SILERO, { ...PARAKEET, availability: 'installed' }], async (dom, installs) => {
+test('a model lost while configuration is open offers re-download after typed preparation refusal', async () =>
+	mounted('transcribe-captions', [SILERO, { ...PARAKEET, availability: 'installed' }], async (dom, installs) => {
 		let analyze = dom.container.querySelectorAll('button').find(button => button.textContent === 'Analyze');
 		for (let attempt = 0; attempt < 100 && (!analyze || analyze.disabled); attempt += 1) {
 			await act(async () => delay(10));
@@ -189,15 +189,15 @@ test('a model lost while configuration is open offers re-download after typed pr
 			'fresh runtime inventory must preserve healthy dependencies after a cached-model refusal');
 		assert.ok(prerequisite.querySelectorAll('button').find(button => button.textContent === 'Re-download'));
 		assert.deepEqual(installs, [], 'preparation refusal must ask before downloading anything');
-	}, true, PARAKEET.modelId, true);
-});
+	}, true, PARAKEET.modelId, true)
+);
 
-test('optional alignment alone does not replace the required task recognizer', async () => {
-	await mounted('transcribe-captions', [SILERO, PARAKEET, { ...ALIGNMENT, availability: 'installed' }], async dom => {
+test('optional alignment alone does not replace the required task recognizer', async () =>
+	mounted('transcribe-captions', [SILERO, PARAKEET, { ...ALIGNMENT, availability: 'installed' }], async dom => {
 		assert.ok(dom.find('[data-assistance-model-prerequisites]'));
 		assert.equal(dom.find('[data-local-assistance]'), null);
-	});
-});
+	})
+);
 
 test('Identify Speakers waits for both required model roles', async () => {
 	const segmentation = model('pyannote-segmentation-3.0', '3.0.0', 'speaker-segmentation', 'installed');
@@ -208,12 +208,12 @@ test('Identify Speakers waits for both required model roles', async () => {
 	});
 });
 
-test('a ready default transcript task admits without requiring optional models or alternate recognizers', async () => {
-	await mounted('transcribe-captions', [SILERO, { ...PARAKEET, availability: 'installed' },
+test('a ready default transcript task admits without requiring optional models or alternate recognizers', async () =>
+	mounted('transcribe-captions', [SILERO, { ...PARAKEET, availability: 'installed' },
 		{ ...WHISPER, availability: 'installable' }, ALIGNMENT], async dom => {
 		assert.equal(dom.find('[data-assistance-model-prerequisites]'), null);
-	});
-});
+	})
+);
 
 test('installed exact editorial model admits its default opt-in control without requiring another download', async () => {
 	const qwen = model('qwen3-4b-q4-k-m', '1.0.0', 'editorial-generation', 'installed');

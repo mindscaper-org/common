@@ -174,8 +174,8 @@ test('pressing an extra mouse button captures its chord and keeps focus on the s
 	assert.deepEqual(assigned, [{ id: ACTION_ID, bindings: ['Ctrl+Shift+Mouse5'] }]);
 });
 
-test('mouse capture leaves the three standard buttons alone and suppresses extra button release', async () => {
-	await withMountedRow(async (dom) => {
+test('mouse capture leaves the three standard buttons alone and suppresses extra button release', async () =>
+	withMountedRow(async (dom) => {
 		const field = dom.one('[data-shortcut-binding="0"]');
 		let prevented = 0;
 		let stopped = 0;
@@ -205,11 +205,11 @@ test('mouse capture leaves the three standard buttons alone and suppresses extra
 		await act(async () => { reactProps(field).onAuxClick?.(event(3)); });
 		assert.equal(prevented, 3, 'press, release and auxclick all suppress browser navigation');
 		assert.equal(stopped, 4);
-	});
-});
+	})
+);
 
-test('a captured mouse binding can still be replaced by typed shortcut text', async () => {
-	await withMountedRow(async (dom) => {
+test('a captured mouse binding can still be replaced by typed shortcut text', async () =>
+	withMountedRow(async (dom) => {
 		const field = dom.one('[data-shortcut-binding="0"]');
 		await act(async () => {
 			reactProps(field).onMouseDown?.({
@@ -222,8 +222,8 @@ test('a captured mouse binding can still be replaced by typed shortcut text', as
 			reactProps(field).onChange?.({ currentTarget: { value: 'Ctrl+K' } });
 		});
 		assert.equal(field.value, 'Ctrl+K');
-	});
-});
+	})
+);
 
 async function withMountedRow(
 	operation: (dom: ReactTestDom) => Promise<void>,

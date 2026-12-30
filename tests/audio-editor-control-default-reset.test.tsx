@@ -20,8 +20,8 @@ for (const [name, Component, selector, defaultValue] of [
 	['fractional slider', SteppedSlider, 'input', 0.75],
 	['mixer fader', MixerFader, '.mixer-fader', 0],
 ] as const) {
-	test(`double-clicking a ${name} resets its explicit default in one complete gesture`, async () => {
-		await withMounted(async (root, dom) => {
+	test(`double-clicking a ${name} resets its explicit default in one complete gesture`, async () =>
+		withMounted(async (root, dom) => {
 			const events: [string, number][] = [];
 			let stopped = 0;
 			await act(async () => root.render(<Component
@@ -38,11 +38,11 @@ for (const [name, Component, selector, defaultValue] of [
 			});
 			assert.deepEqual(events, [['start', 30], ['change', defaultValue], ['end', defaultValue]]);
 			assert.equal(stopped, 1);
-		});
-	});
+		})
+	);
 
-	test(`${name} resets clamp to their bounds and leave disabled controls unchanged`, async () => {
-		await withMounted(async (root, dom) => {
+	test(`${name} resets clamp to their bounds and leave disabled controls unchanged`, async () =>
+		withMounted(async (root, dom) => {
 			const changes: number[] = [];
 			const event = { preventDefault() {}, stopPropagation() {} };
 			await act(async () => root.render(<Component
@@ -61,21 +61,21 @@ for (const [name, Component, selector, defaultValue] of [
 			/>));
 			await act(async () => { reactProps(dom.one(selector)).onDoubleClick(event); });
 			assert.deepEqual(changes, [100]);
-		});
-	});
+		})
+	);
 }
 
-test('pan knobs reset to the center by default', async () => {
-	await withMounted(async (root, dom) => {
+test('pan knobs reset to the center by default', async () =>
+	withMounted(async (root, dom) => {
 		const changes: number[] = [];
 		await act(async () => root.render(<PanKnob value={-25} onChange={value => changes.push(value)} />));
 		await act(async () => { reactProps(dom.one('button')).onDoubleClick({ preventDefault() {}, stopPropagation() {} }); });
 		assert.deepEqual(changes, [0]);
-	});
-});
+	})
+);
 
-test('effect sliders restore the registered default without rounding it to their edit step', async () => {
-	await withMounted(async (root, dom) => {
+test('effect sliders restore the registered default without rounding it to their edit step', async () =>
+	withMounted(async (root, dom) => {
 		const changes: number[] = [];
 		await act(async () => root.render(<ParameterNumber
 			label="Q" value={3} range={[0.1, 10]} step={0.01} defaultValue={0.707}
@@ -86,8 +86,8 @@ test('effect sliders restore the registered default without rounding it to their
 		/>));
 		await act(async () => { reactProps(dom.one('input')).onDoubleClick({ preventDefault() {}, stopPropagation() {} }); });
 		assert.deepEqual(changes, [0.707]);
-	});
-});
+	})
+);
 
 async function withMounted(
 	run: (

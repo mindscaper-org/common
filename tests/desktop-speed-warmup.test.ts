@@ -188,8 +188,8 @@ test('desktop speed bounds concurrent imports while completing the full manifest
 	assert.ok(maximumActive > 1 && maximumActive <= 8);
 });
 
-test('the desktop app protocol serves the packaged dotfile manifest', async () => {
-	await withTestTempDirectory('scape-desktop-speed-manifest-', async (root) => {
+test('the desktop app protocol serves the packaged dotfile manifest', async () =>
+	withTestTempDirectory('scape-desktop-speed-manifest-', async (root) => {
 		const content = JSON.stringify(manifest());
 		await writeFile(join(root, '.offline-build-manifest.json'), content);
 		const handler = createProtocolHandler({
@@ -199,5 +199,5 @@ test('the desktop app protocol serves the packaged dotfile manifest', async () =
 		assert.equal(response.status, 200);
 		assert.match(response.headers.get('content-type') ?? '', /application\/json/u);
 		assert.equal(await response.text(), content);
-	});
-});
+	})
+);

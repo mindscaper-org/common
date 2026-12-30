@@ -27,8 +27,8 @@ import { withTestTempDirectory } from './helpers/test-temp-directory.ts';
 const STAGE_ID = 'ab'.repeat(20);
 const OWNER = Object.freeze({ renderer: 28 });
 
-test('live V14 staging durably authenticates one bounded carrier for repeat native attempts', async () => {
-	await withTestTempDirectory('framescaper-live-v14-', async (root) => {
+test('live V14 staging durably authenticates one bounded carrier for repeat native attempts', async () =>
+	withTestTempDirectory('framescaper-live-v14-', async (root) => {
 		const fixture = liveFixture();
 		const staging = new FramescaperNativeLiveRenderInputStaging({
 			createMessageChannel,
@@ -81,11 +81,11 @@ test('live V14 staging durably authenticates one bounded carrier for repeat nati
 		assert.equal((await readFile(firstGrant.path)).byteLength, fixture.carrierByteLength);
 		await staging.settle(record, 'succeeded');
 		assert.equal(await staging.revalidate(record), false);
-	});
-});
+	})
+);
 
-test('baseline image-sequence delivery revalidates its live carrier', async () => {
-	await withTestTempDirectory('framescaper-live-v14-image-sequence-', async (root) => {
+test('baseline image-sequence delivery revalidates its live carrier', async () =>
+	withTestTempDirectory('framescaper-live-v14-image-sequence-', async (root) => {
 		const fixture = liveFixture(Object.freeze({
 			kind: 'image-sequence', format: 'png',
 			frameRate: Object.freeze({ num: 1, den: 1 }), preserveAlpha: true,
@@ -118,11 +118,11 @@ test('baseline image-sequence delivery revalidates its live carrier', async () =
 		assert.equal(grant?.type, 'file');
 		assert.equal(grant.sha256, trailer.sha256);
 		await staging.settle(imageSequence, 'succeeded');
-	});
-});
+	})
+);
 
-test('live V14 owner revocation cancels a pending replay', async () => {
-	await withTestTempDirectory('framescaper-live-v14-cancel-', async (root) => {
+test('live V14 owner revocation cancels a pending replay', async () =>
+	withTestTempDirectory('framescaper-live-v14-cancel-', async (root) => {
 		const fixture = liveFixture();
 		const staging = new FramescaperNativeLiveRenderInputStaging({
 			createMessageChannel,
@@ -141,11 +141,11 @@ test('live V14 owner revocation cancels a pending replay', async () => {
 		assert.equal(await staging.abandonOwner(OWNER), 1);
 		await refused;
 
-	});
-});
+	})
+);
 
-test('live V14 regeneration reuses only its explicit paused durable job identity', async () => {
-	await withTestTempDirectory('framescaper-live-v14-regenerate-', async (root) => {
+test('live V14 regeneration reuses only its explicit paused durable job identity', async () =>
+	withTestTempDirectory('framescaper-live-v14-regenerate-', async (root) => {
 		const fixture = liveFixture();
 		const restartJobId = 'cd'.repeat(20);
 		const staging = new FramescaperNativeLiveRenderInputStaging({
@@ -158,11 +158,11 @@ test('live V14 regeneration reuses only its explicit paused durable job identity
 		});
 		assert.equal(admission.stageId, restartJobId);
 		await staging.abandon(OWNER, { stageId: restartJobId });
-	});
-});
+	})
+);
 
-test('live V14 replay invokes full main storage admission before creating its spool', async () => {
-	await withTestTempDirectory('framescaper-live-v14-admission-', async (root) => {
+test('live V14 replay invokes full main storage admission before creating its spool', async () =>
+	withTestTempDirectory('framescaper-live-v14-admission-', async (root) => {
 		const fixture = liveFixture();
 		let calls = 0;
 		const staging = new FramescaperNativeLiveRenderInputStaging({
@@ -183,11 +183,11 @@ test('live V14 replay invokes full main storage admission before creating its sp
 			/full working reservation/iu);
 		assert.equal(calls, 1);
 		assert.equal((await staging.reclaim([])).scannedStages, 0);
-	});
-});
+	})
+);
 
-test('live V14 replay reauthenticates digest and identity before every attempt', async () => {
-	await withTestTempDirectory('framescaper-live-v14-tamper-', async (root) => {
+test('live V14 replay reauthenticates digest and identity before every attempt', async () =>
+	withTestTempDirectory('framescaper-live-v14-tamper-', async (root) => {
 		const { staging, record, derived, completion } = await claimedCarrierWithBytes(root);
 		await staging.completeLive(OWNER, completion);
 		const grant = (await derived.materialize(root))[0];
@@ -195,11 +195,11 @@ test('live V14 replay reauthenticates digest and identity before every attempt',
 		await writeFile(grant.path, new Uint8Array(grant.bytes), { flag: 'w' });
 		await assert.rejects(() => derived.materialize(root), /digest|changed/iu);
 		await staging.settle(record, 'failed');
-	});
-});
+	})
+);
 
-test('a concurrent live V14 trailer leaves the first completion usable', async () => {
-	await withTestTempDirectory('framescaper-live-v14-trailer-', async (root) => {
+test('a concurrent live V14 trailer leaves the first completion usable', async () =>
+	withTestTempDirectory('framescaper-live-v14-trailer-', async (root) => {
 		const { staging, record, derived, completion } = await claimedCarrierWithBytes(root);
 		const [first, duplicate] = await Promise.allSettled([
 			staging.completeLive(OWNER, completion), staging.completeLive(OWNER, completion),
@@ -213,11 +213,11 @@ test('a concurrent live V14 trailer leaves the first completion usable', async (
 		assert.equal(grant?.type, 'file');
 		assert.equal(grant.sha256, completion.sha256);
 		await staging.settle(record, 'succeeded');
-	});
-});
+	})
+);
 
-test('a cancelled live V14 grant stops reading and allows a later replay', async (context) => {
-	await withTestTempDirectory('framescaper-live-v14-read-abort-', async (root) => {
+test('a cancelled live V14 grant stops reading and allows a later replay', async (context) =>
+	withTestTempDirectory('framescaper-live-v14-read-abort-', async (root) => {
 		const { staging, record, derived, completion } = await claimedCarrierWithBytes(root);
 		await staging.completeLive(OWNER, completion);
 		const entered = deferred<void>();
@@ -239,11 +239,11 @@ test('a cancelled live V14 grant stops reading and allows a later replay', async
 		assert.equal(grant?.type, 'file');
 		assert.equal(grant.sha256, completion.sha256);
 		await staging.settle(record, 'succeeded');
-	});
-});
+	})
+);
 
-test('ending a live V14 stage cancels an active replay read', async (context) => {
-	await withTestTempDirectory('framescaper-live-v14-read-dispose-', async (root) => {
+test('ending a live V14 stage cancels an active replay read', async (context) =>
+	withTestTempDirectory('framescaper-live-v14-read-dispose-', async (root) => {
 		const { staging, record, derived, completion } = await claimedCarrierWithBytes(root);
 		await staging.completeLive(OWNER, completion);
 		const entered = deferred<void>();
@@ -258,11 +258,11 @@ test('ending a live V14 stage cancels an active replay read', async (context) =>
 		release.resolve();
 		await Promise.all([assert.rejects(attempt, { name: 'AbortError' }), settled]);
 		assert.equal(await staging.revalidate(record), false);
-	});
-});
+	})
+);
 
-test('authenticating a live V14 replay reads the full carrier once', async (context) => {
-	await withTestTempDirectory('framescaper-live-v14-read-once-', async (root) => {
+test('authenticating a live V14 replay reads the full carrier once', async (context) =>
+	withTestTempDirectory('framescaper-live-v14-read-once-', async (root) => {
 		const { staging, record, derived, completion } = await claimedCarrierWithBytes(root);
 		const fullReads: number[] = [];
 		await observeReads(context, root, (length) => {
@@ -275,8 +275,8 @@ test('authenticating a live V14 replay reads the full carrier once', async (cont
 		assert.equal(grant.sha256, completion.sha256);
 		assert.deepEqual(fullReads, [completion.byteLength], 'one full read per native attempt');
 		await staging.settle(record, 'succeeded');
-	});
-});
+	})
+);
 
 async function claimedCarrierWithBytes(root: string) {
 	const fixture = liveFixture();

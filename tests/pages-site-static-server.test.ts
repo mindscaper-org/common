@@ -61,8 +61,8 @@ async function withSite(run: (baseURL: string) => Promise<void>) {
 	});
 }
 
-test('documents receive the wildcard isolation headers and route rules join as Cloudflare joins them', async () => {
-	await withSite(async (baseURL) => {
+test('documents receive the wildcard isolation headers and route rules join as Cloudflare joins them', async () =>
+	withSite(async (baseURL) => {
 		const home = await fetch(`${baseURL}/en/`);
 		assert.equal(home.status, 200);
 		assert.equal(await home.text(), '<h1>en</h1>');
@@ -85,11 +85,11 @@ test('documents receive the wildcard isolation headers and route rules join as C
 
 		const receiver = await fetch(`${baseURL}/transfer/receive/`);
 		assert.equal(receiver.headers.get('cross-origin-opener-policy'), 'same-origin');
-	});
-});
+	})
+);
 
-test('assets carry their content type, the wildcard headers and the asset cache rule', async () => {
-	await withSite(async (baseURL) => {
+test('assets carry their content type, the wildcard headers and the asset cache rule', async () =>
+	withSite(async (baseURL) => {
 		const wasm = await fetch(`${baseURL}/assets/codec.wasm`);
 		assert.equal(wasm.status, 200);
 		assert.equal(wasm.headers.get('content-type'), 'application/wasm');
@@ -101,32 +101,32 @@ test('assets carry their content type, the wildcard headers and the asset cache 
 		assert.equal(head.headers.get('content-type'), 'text/javascript; charset=utf-8');
 		assert.equal(head.headers.get('content-length'), String(CHUNK.length));
 		assert.equal(await head.text(), '');
-	});
-});
+	})
+);
 
 // The wrangler dev server this replaced answered exactly this shape of request,
 // a module chunk it had already served, with a 500 in the middle of a page load.
-test('a burst of concurrent requests for one module chunk all succeed with the same bytes', async () => {
-	await withSite(async (baseURL) => {
+test('a burst of concurrent requests for one module chunk all succeed with the same bytes', async () =>
+	withSite(async (baseURL) => {
 		const responses = await Promise.all(createFixtureArray(200, () => (
 			fetch(`${baseURL}/assets/rolldown-runtime.js`)
 		)));
 		assert.deepEqual([...new Set(responses.map((response) => response.status))], [200]);
 		const bodies = await Promise.all(responses.map((response) => response.text()));
 		assert.deepEqual([...new Set(bodies)], [CHUNK]);
-	});
-});
+	})
+);
 
-test('exact redirects answer with their configured status and location', async () => {
-	await withSite(async (baseURL) => {
+test('exact redirects answer with their configured status and location', async () =>
+	withSite(async (baseURL) => {
 		const retired = await fetch(`${baseURL}/framescaper/en/`, { redirect: 'manual' });
 		assert.equal(retired.status, 301);
 		assert.equal(retired.headers.get('location'), 'https://framescaper.org/en/');
-	});
-});
+	})
+);
 
-test('directory documents canonicalise to a trailing slash and index.html folds onto its directory', async () => {
-	await withSite(async (baseURL) => {
+test('directory documents canonicalise to a trailing slash and index.html folds onto its directory', async () =>
+	withSite(async (baseURL) => {
 		const bare = await fetch(`${baseURL}/en?project=p1`, { redirect: 'manual' });
 		assert.equal(bare.status, 308);
 		assert.equal(bare.headers.get('location'), '/en/?project=p1');
@@ -138,24 +138,24 @@ test('directory documents canonicalise to a trailing slash and index.html folds 
 		const rootIndex = await fetch(`${baseURL}/index.html`, { redirect: 'manual' });
 		assert.equal(rootIndex.status, 308);
 		assert.equal(rootIndex.headers.get('location'), '/');
-	});
-});
+	})
+);
 
 // A doubled leading slash used to survive into the canonicalising redirect, so
 // `//en` answered `Location: //en/` — a protocol-relative URL a browser follows
 // to the host `en` rather than to this site's own `/en/`.
-test('a canonicalising redirect stays on this origin however the request doubles its slashes', async () => {
-	await withSite(async (baseURL) => {
+test('a canonicalising redirect stays on this origin however the request doubles its slashes', async () =>
+	withSite(async (baseURL) => {
 		for (const path of ['//en', '///en', '/%2f%2fen']) {
 			const response = await rawHttpRequest(baseURL, path);
 			assert.equal(response.statusCode, 308, path);
 			assert.equal(response.headers.location, '/en/', path);
 		}
-	});
-});
+	})
+);
 
-test('unknown paths serve the 404 document with a 404 status, and bad requests are refused', async () => {
-	await withSite(async (baseURL) => {
+test('unknown paths serve the 404 document with a 404 status, and bad requests are refused', async () =>
+	withSite(async (baseURL) => {
 		const missing = await fetch(`${baseURL}/nowhere/`);
 		assert.equal(missing.status, 404);
 		assert.equal(await missing.text(), '<h1>missing</h1>');
@@ -167,8 +167,8 @@ test('unknown paths serve the 404 document with a 404 status, and bad requests a
 		const posted = await fetch(`${baseURL}/en/`, { method: 'POST' });
 		assert.equal(posted.status, 405);
 		assert.equal(posted.headers.get('allow'), 'GET, HEAD');
-	});
-});
+	})
+);
 
 test('redirect rules accept the generator grammar and refuse what the server does not serve', () => {
 	const rules = parseRedirectRules('# note\n/a /b\n/c https://example.org/ 301\n');

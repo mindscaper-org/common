@@ -36,8 +36,8 @@ test('CFR fallback materializes new media bytes at the exact requested rational 
 	assert.ok(events.includes('rmdir'));
 });
 
-test('CFR fallback never publishes an empty or failed FFmpeg output', async () => {
-	await assert.rejects(conformFfmpegVideoToCfr({
+test('CFR fallback never publishes an empty or failed FFmpeg output', async () =>
+	assert.rejects(conformFfmpegVideoToCfr({
 		file: new Blob(['video']),
 		rate: { num: 25, den: 1 },
 		workerFsType: () => null,
@@ -49,8 +49,8 @@ test('CFR fallback never publishes an empty or failed FFmpeg output', async () =
 				async exec() { return 0; },
 			});
 		},
-	}), /no media bytes/iu);
-});
+	}), /no media bytes/iu)
+);
 
 test('CFR fallback refuses cancellation received while its runtime lease is queued', async () => {
 	const { promise: gate, resolve: release } = createTestDeferred<void>();

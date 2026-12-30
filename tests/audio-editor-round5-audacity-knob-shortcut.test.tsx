@@ -64,8 +64,8 @@ async function mountedKnob(run: (control: {
 	}
 }
 
-test('the actual-unit knob releases modified and already handled navigation without a gesture', async () => {
-	await mountedKnob(async control => {
+test('the actual-unit knob releases modified and already handled navigation without a gesture', async () =>
+	mountedKnob(async control => {
 		for (const options of [{ ctrlKey: true }, { altKey: true }, { metaKey: true }, { defaultPrevented: true }]) {
 			for (const key of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End']) {
 				assert.equal(await control.key('onKeyDown', key, options), false);
@@ -76,11 +76,11 @@ test('the actual-unit knob releases modified and already handled navigation with
 		assert.deepEqual(control.starts, []);
 		assert.deepEqual(control.changes, []);
 		assert.deepEqual(control.ends, []);
-	});
-});
+	})
+);
 
-test('the actual-unit knob keeps plain and Shift gestures with cancellation and owned release', async () => {
-	await mountedKnob(async control => {
+test('the actual-unit knob keeps plain and Shift gestures with cancellation and owned release', async () =>
+	mountedKnob(async control => {
 		assert.equal(await control.key('onKeyDown', 'ArrowDown'), true);
 		assert.equal(control.value(), '74');
 		await control.key('onKeyUp', 'ArrowDown', { ctrlKey: true });
@@ -98,5 +98,5 @@ test('the actual-unit knob keeps plain and Shift gestures with cancellation and 
 			await control.key('onKeyUp', key);
 		}
 		assert.deepEqual(control.ends, [0, 100]);
-	});
-});
+	})
+);

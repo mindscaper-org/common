@@ -59,8 +59,8 @@ async function mounted(check: (move: (event: Readonly<Record<string, unknown>>) 
 	}
 }
 
-for (const buttons of [4, 2]) test(`the actual video range publishes primary release while buttons ${buttons} remain`, async () => {
-	await mounted(async (move, change, up, calls) => {
+for (const buttons of [4, 2]) test(`the actual video range publishes primary release while buttons ${buttons} remain`, async () =>
+	mounted(async (move, change, up, calls) => {
 		await change(.53);
 		assert.deepEqual(calls, []);
 		await move({ pointerId: 7, pointerType: 'mouse', button: 0, buttons });
@@ -68,11 +68,11 @@ for (const buttons of [4, 2]) test(`the actual video range publishes primary rel
 		await move({ pointerId: 7, pointerType: 'mouse', button: -1, buttons });
 		await up();
 		assert.deepEqual(calls, [.53]);
-	});
-});
+	})
+);
 
-test('video range keeps owning preview through foreign, touch and auxiliary mouse transitions', async () => {
-	await mounted(async (move, change, up, calls) => {
+test('video range keeps owning preview through foreign, touch and auxiliary mouse transitions', async () =>
+	mounted(async (move, change, up, calls) => {
 		await change(.21);
 		for (const [input, input2, input3, input4] of [
 			[8, 'mouse', 0, 4],
@@ -86,5 +86,5 @@ test('video range keeps owning preview through foreign, touch and auxiliary mous
 		await change(.53);
 		await up();
 		assert.deepEqual(calls, [.53]);
-	});
-});
+	})
+);

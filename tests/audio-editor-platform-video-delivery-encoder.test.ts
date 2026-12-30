@@ -55,8 +55,8 @@ test('desktop retries ordinary WebCodecs when the hardware preference is unsuppo
 	});
 });
 
-test('desktop falls back only to an execution-verified host and records the WebCodecs refusal', async () => {
-	await withEncoder(async () => ({ supported: false }), async () => {
+test('desktop falls back only to an execution-verified host and records the WebCodecs refusal', async () =>
+	withEncoder(async () => ({ supported: false }), async () => {
 		const decision = await resolvePlatformVideoDeliveryEncoder({
 			isDesktop: true, getDesktopVideoExportCapabilities: () => HOST_CAPABILITIES,
 		}, REQUEST);
@@ -64,37 +64,37 @@ test('desktop falls back only to an execution-verified host and records the WebC
 		assert.match(decision.reason ?? '', /does not encode/u);
 		await assert.rejects(resolvePlatformVideoDeliveryEncoder({ isDesktop: true }, REQUEST),
 			/execution-verified external FFmpeg/u);
-	});
-});
+	})
+);
 
-test('desktop audio support is checked before selecting WebCodecs', async () => {
-	await withEncoder(async () => ({ supported: true }), async () => {
+test('desktop audio support is checked before selecting WebCodecs', async () =>
+	withEncoder(async () => ({ supported: true }), async () => {
 		const decision = await resolvePlatformVideoDeliveryEncoder({
 			isDesktop: true, getDesktopVideoExportCapabilities: () => HOST_CAPABILITIES,
 		}, { ...REQUEST, audio: { sampleRate: 48_000, channelCount: 2 } });
 		assert.equal(decision.tier, 'ffmpeg');
 		assert.match(decision.reason ?? '', /AAC audio encoder/u);
-	});
-});
+	})
+);
 
-test('browser still refuses unavailable codecs without consulting a desktop host', async () => {
-	await withEncoder(async () => ({ supported: false }), async () => {
+test('browser still refuses unavailable codecs without consulting a desktop host', async () =>
+	withEncoder(async () => ({ supported: false }), async () => {
 		await assert.rejects(resolvePlatformVideoDeliveryEncoder({
 			getDesktopVideoExportCapabilities: () => { throw new Error('unexpected host call'); },
 		}, REQUEST), BrowserVideoEncoderUnavailableError);
-	});
-});
+	})
+);
 
-test('desktop format discovery admits WebCodecs formats independently of a host provider', async () => {
-	await withEncoder(async () => ({ supported: true }), async () => {
+test('desktop format discovery admits WebCodecs formats independently of a host provider', async () =>
+	withEncoder(async () => ({ supported: true }), async () => {
 		const capabilities = await resolveDesktopRendererVideoExportCapabilities({ isDesktop: true });
 		assert.equal(capabilities.formats.mp4.available, true);
 		assert.equal(capabilities.formats.webm.available, true);
 		assert.equal(capabilities.formats.mp4.provider, 'webcodecs');
 		assert.equal(capabilities.formats.mov.available, false);
 		assert.match(capabilities.notice ?? '', /MOV/u);
-	});
-});
+	})
+);
 
 async function withEncoder(
 	probe: (config: Readonly<Record<string, unknown>>) => Promise<{ supported: boolean }>,
