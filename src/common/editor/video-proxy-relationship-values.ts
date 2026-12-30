@@ -3,6 +3,7 @@
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 import { isNonBlankString } from '../foundation/scalar-admission.ts';
+import { requireRecordValue } from '../foundation/required-value.ts';
 
 /** Descriptor-safe value helpers owned by the dormant proxy relationship seam. */
 export function closedDataRecord(
@@ -30,10 +31,7 @@ export function closedDataRecord(
 }
 
 export function dataRecord(value: unknown, name: string): Record<string, unknown> {
-	if (!isNonArrayObject(value)) {
-		throw new TypeError(`${name} must be an object.`);
-	}
-	return value as Record<string, unknown>;
+	return requireRecordValue(value, name);
 }
 
 export function deepFreeze<Value>(value: Value, seen = new Set<object>()): Value {

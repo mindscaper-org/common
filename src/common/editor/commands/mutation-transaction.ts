@@ -30,7 +30,7 @@ import { dispatchTimelineAnnotationAppendRuns } from './timeline-annotation-add-
 import { createRackWidthTopologyAdmission } from './rack-width-topology-admission.ts';
 import { createClipControlTopologyAdmission } from './clip-control-topology-admission.ts';
 import { prepareMidiSourceReplacement } from './midi-source-replacement.ts';
-import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { requireRecordValue } from '../../foundation/required-value.ts';
 
 type DataRecord = Record<PropertyKey, unknown>;
 
@@ -176,10 +176,7 @@ function commandTimingSignature(clip: DataRecord) {
 }
 
 function projectRecord(value: unknown, name: string) {
-	if (!isNonArrayObject(value)) {
-		throw new TypeError(`${name} must be an object.`);
-	}
-	return value as DataRecord;
+	return requireRecordValue(value, name) as DataRecord;
 }
 
 function recordArray(value: unknown, name: string) {

@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { isSafeIntegerInRange, requireNonNegativeSafeInteger, requirePositiveSafeInteger, requireSafeInteger } from '../src/common/foundation/safe-integer-range.ts';
+import { addSafeIntegers, isSafeIntegerInRange, requireNonNegativeSafeInteger, requirePositiveSafeInteger, requireSafeInteger } from '../src/common/foundation/safe-integer-range.ts';
 
 test('safe integer bounds are inclusive and retain signed zero', () => {
 	assert.equal(isSafeIntegerInRange(-1, 0), false);
@@ -42,4 +42,15 @@ test('required safe integers preserve their bounds, messages and signed-zero rul
 	assert.equal(requireNonNegativeSafeInteger(-0, 'Offset'), -0);
 	assert.equal(requireNonNegativeSafeInteger(0, 'Offset', true), 0);
 	assert.throws(() => requireNonNegativeSafeInteger(-0, 'Offset', true), { name: 'RangeError', message: 'Offset must be a non-negative safe integer.' });
+});
+
+test('checked addition validates the sum and preserves signed zero', () => {
+	assert.equal(addSafeIntegers(-0, -0, 'Offset'), -0);
+	assert.equal(addSafeIntegers(0.5, 0.5, 'Offset'), 1);
+	assert.equal(addSafeIntegers(Number.MAX_SAFE_INTEGER, -1, 'Offset'), Number.MAX_SAFE_INTEGER - 1);
+	for (const left of [Number.MAX_SAFE_INTEGER, Infinity, NaN, 0.5]) {
+		assert.throws(() => addSafeIntegers(left, 1, 'Offset'), {
+			name: 'RangeError', message: 'Offset exceeds the safe integer range.',
+		});
+	}
 });

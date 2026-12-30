@@ -12,7 +12,7 @@ import {
 	type Rational,
 	type RationalInput,
 } from './timeline-time.ts';
-import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { requirePositiveSafeInteger as positiveSafeInteger, requireNonNegativeSafeInteger as nonNegativeSafeInteger } from '../foundation/safe-integer-range.ts';
 
 export interface AudioWarpAuthorityRuntimeProject {
 	readonly sampleRate: number;
@@ -126,20 +126,6 @@ function assertMapEndpoints(
 		clip,
 		safeAdd(clip.timelineStartFrame, clip.durationFrames, 'audio warp clip extent'),
 	);
-}
-
-function positiveSafeInteger(value: unknown, name: string) {
-	if (!isSafeIntegerInRange(value, 1)) {
-		throw new RangeError(`${name} must be a positive safe integer.`);
-	}
-	return Number(value);
-}
-
-function nonNegativeSafeInteger(value: unknown, name: string) {
-	if (!isSafeIntegerInRange(value, 0)) {
-		throw new RangeError(`${name} must be a non-negative safe integer.`);
-	}
-	return Number(value);
 }
 
 function safeAdd(left: number, right: number, name: string) {

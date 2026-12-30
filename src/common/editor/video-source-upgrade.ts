@@ -15,10 +15,10 @@ import {
 } from './video-source-professional-characteristics-v25.ts';
 import { normalizeVideoTimingAssetReference } from './video-timing-asset-reference.ts';
 import type { ResolvedVideoTimingProbe } from './video-timing-probe.ts';
-import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { requireNonNegativeSafeInteger as nonNegativeSafeInteger, requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
 import { clamp } from '../foundation/number-clamp.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
-import { isNonEmptyString } from '../foundation/scalar-admission.ts';
+import { requireNonEmptyString as nonEmptyString } from '../foundation/required-value.ts';
 
 /**
  * What re-reading an already-imported video source changes, and what that costs
@@ -361,19 +361,4 @@ function record(value: unknown, name: string): DataRecord {
 
 function isRecord(value: unknown): value is DataRecord {
 	return isNonArrayObject(value);
-}
-
-function nonEmptyString(value: unknown, name: string): string {
-	if (!isNonEmptyString(value)) throw new TypeError(`${name} must be a non-empty string.`);
-	return value;
-}
-
-function nonNegativeSafeInteger(value: unknown, name: string) {
-	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`${name} must be a non-negative safe integer.`);
-	return Number(value);
-}
-
-function positiveSafeInteger(value: unknown, name: string) {
-	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`${name} must be a positive safe integer.`);
-	return Number(value);
 }

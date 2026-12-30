@@ -43,7 +43,8 @@ import {
 } from './timeline-time.ts';
 import { createFoundationVideoClip, createFoundationVideoClipV2 } from './project-video-clip-factory-core.ts';
 import { normalizeVideoTimingAssetReference } from './video-timing-asset-reference.ts';
-import { requireNonNegativeSafeInteger as nonNegativeSafeInteger, requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
+import { requireNonNegativeSafeInteger as nonNegativeSafeInteger, requirePositiveSafeInteger as positiveSafeInteger, addSafeIntegers as safeAdd } from '../foundation/safe-integer-range.ts';
+import { requireRecordValue as object } from '../foundation/required-value.ts';
 
 export {
 	AUDIO_EDITOR_DISPLAY_MODES,
@@ -503,13 +504,6 @@ function rationalRate(value: unknown, name: string): RationalRate {
 	return { num: result.num, den: result.den };
 }
 
-function object(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
-		throw new TypeError(`${name} must be an object.`);
-	}
-	return value as Record<string, unknown>;
-}
-
 function clone<Value>(value: Value) {
 	if (value === undefined || value === null) return value;
 	return typeof structuredClone === 'function' ? structuredClone(value) : JSON.parse(JSON.stringify(value)) as Value;
@@ -546,11 +540,5 @@ function uniqueStrings(value: unknown, name: string) {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	const result = value.map((item, index) => nonEmptyString(item, `${name}[${index}]`));
 	if (new Set(result).size !== result.length) throw new RangeError(`${name} cannot contain duplicates.`);
-	return result;
-}
-
-function safeAdd(left: number, right: number, name: string) {
-	const result = left + right;
-	if (!Number.isSafeInteger(result)) throw new RangeError(`${name} exceeds the safe integer range.`);
 	return result;
 }

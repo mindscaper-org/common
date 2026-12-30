@@ -2,8 +2,8 @@
 
 import type { FramescaperSelectedFreezeCaptureRequest } from '../../../../framescaper/editor-selected-finishing-visual-authoring-commands.ts';
 import { captureVideoPreviewProgramFreezeFrame, type VideoPreviewFreezeCompositor } from './video-preview-freeze-program.ts';
-import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 import { isNonEmptyString } from '../../../foundation/scalar-admission.ts';
+import { requireRecordValue } from '../../../foundation/required-value.ts';
 
 interface EvaluatedFrame {
 	readonly projectId: string;
@@ -102,6 +102,5 @@ async function encodePng(frame: CaptureFrame) {
 }
 
 function record(value: unknown, name: string) {
-	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Readonly<Record<string, unknown>>;
+	return requireRecordValue(value, name) as Readonly<Record<string, unknown>>;
 }

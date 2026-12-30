@@ -1,9 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { RationalRate } from './timeline-time.ts';
-import { isNonArrayObject } from '../foundation/non-array-object.ts';
-import { requireSafeInteger } from '../foundation/safe-integer-range.ts';
-import { isNonEmptyString } from '../foundation/scalar-admission.ts';
+import { requireSafeInteger, addSafeIntegers } from '../foundation/safe-integer-range.ts';
+import { requireRecordValue, requireNonEmptyString } from '../foundation/required-value.ts';
 
 export type FrameCanonicalTrimEdge = 'left' | 'right';
 export type FrameCanonicalTrackLockPredicate = (trackId: string) => boolean;
@@ -131,8 +130,7 @@ export function requireFrameTrimTrack(
 }
 
 export function frameTrimRecord(value: unknown, name: string): FrameTrimDataRecord {
-	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
-	return value as FrameTrimDataRecord;
+	return requireRecordValue(value, name) as FrameTrimDataRecord;
 }
 
 export function frameTrimRationalRate(value: unknown, name: string): RationalRate {
@@ -148,8 +146,7 @@ export function sameFrameTrimRate(left: RationalRate, right: RationalRate) {
 }
 
 export function nonEmptyString(value: unknown, name: string): string {
-	if (!isNonEmptyString(value)) throw new TypeError(`${name} must be a non-empty string.`);
-	return value;
+	return requireNonEmptyString(value, name);
 }
 
 export function safeInteger(value: unknown, name: string) {
@@ -169,9 +166,7 @@ export function positiveSafeInteger(value: unknown, name: string) {
 }
 
 export function safeAdd(left: number, right: number, name: string) {
-	const value = left + right;
-	if (!Number.isSafeInteger(value)) throw new RangeError(`${name} exceeds the safe integer range.`);
-	return value;
+	return addSafeIntegers(left, right, name);
 }
 
 export function safeDifference(left: number, right: number, name: string) {

@@ -26,7 +26,7 @@ import {
 	type ControllerTrack,
 	type MutableControllerProject,
 } from '../../track-domain-types.ts';
-import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
+import { requireRecordValue as dataRecord } from '../../../../../foundation/required-value.ts';
 
 interface SnapshotOptions {
 	readonly mixDown?: boolean;
@@ -304,11 +304,6 @@ function laneTargetsTrack(value: unknown, trackId: string) {
 
 function laneTargetsEffect(value: unknown) {
 	return dataRecord(dataRecord(value, 'automation lane').address, 'automation lane address').kind === 'effect';
-}
-
-function dataRecord(value: unknown, name: string) {
-	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Record<string, unknown>;
 }
 
 function cloneProject(project: ControllerProject) {

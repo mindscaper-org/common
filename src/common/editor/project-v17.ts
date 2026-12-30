@@ -25,7 +25,7 @@ import {
 	admitAudioEditorProjectValidationStructure,
 	AUDIO_EDITOR_PROJECT_VALIDATION_HARD_LIMITS,
 } from './project-validation-budget.ts';
-import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { requireRecordValue as dataRecord } from '../foundation/required-value.ts';
 
 export { AUDIO_EDITOR_PROJECT_CURRENT_SCHEMA_VERSION } from './project-schema-version.ts';
 export const AUDIO_EDITOR_PROJECT_SCHEMA_VERSION = AUDIO_EDITOR_PROJECT_V17_SCHEMA_VERSION;
@@ -107,11 +107,6 @@ export function loadAudioEditorProjectV17(value: unknown): {
 	}
 	validateAudioEditorProjectV17(candidate);
 	return { project: clone(candidate), readOnly: false, reason: null };
-}
-
-function dataRecord(value: unknown, name: string) {
-	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Record<string, unknown>;
 }
 
 function clone<Value>(value: Value) {

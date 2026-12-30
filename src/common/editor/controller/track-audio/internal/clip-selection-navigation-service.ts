@@ -12,6 +12,7 @@ import { visibleNavigationTracks } from '../../../audacity-visible-navigation-tr
 import { createDocumentTrackFolderSnapshot } from '../../document/document-track-folder-snapshot.ts';
 import { requireNonNegativeSafeInteger as selectionFrame } from '../../../../foundation/safe-integer-range.ts';
 import { isFiniteNumber } from '../../../../foundation/scalar-admission.ts';
+import { requireNonEmptyString as nonEmptyId } from '../../../../foundation/required-value.ts';
 
 export interface ClipSelectionNavigationFrequencyRange {
 	readonly minimumFrequency: number;
@@ -406,10 +407,5 @@ function finiteNumber(value: unknown, name: string): number {
 	if (!isFiniteNumber(value)) {
 		throw new TypeError(`${name} must be finite.`);
 	}
-	return value;
-}
-
-function nonEmptyId(value: unknown, name: string) {
-	if (typeof value !== 'string' || !value.length) throw new TypeError(`${name} must be a non-empty string.`);
 	return value;
 }

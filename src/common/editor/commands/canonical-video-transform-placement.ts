@@ -5,7 +5,8 @@ import { videoFrameToSampleFrame, type RationalRate } from '../timeline-time.ts'
 import { CONFORMED_SEQUENCE_PLACEMENT } from './command-projection-transients.ts';
 import { nonNegativeSafeInteger, positiveSafeInteger } from './scalar-guards.ts';
 import type { CanonicalVideoPlacementCommandValue } from './protocol.ts';
-import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { requireRecordValue, requireNonEmptyString as nonEmptyString } from '../../foundation/required-value.ts';
+import { addSafeIntegers as safeAdd } from '../../foundation/safe-integer-range.ts';
 
 type DataRecord = Record<string | symbol, unknown>;
 
@@ -110,15 +111,7 @@ function uniqueTargetSequence(project: DataRecord, trackId: string) {
 }
 
 function record(value: unknown, name: string) {
-	if (!isNonArrayObject(value)) {
-		throw new TypeError(`${name} must be an object.`);
-	}
-	return value as DataRecord;
-}
-
-function nonEmptyString(value: unknown, name: string) {
-	if (typeof value !== 'string' || !value) throw new TypeError(`${name} must be a non-empty string.`);
-	return value;
+	return requireRecordValue(value, name) as DataRecord;
 }
 
 function rationalRate(value: unknown, name: string): RationalRate {
@@ -127,10 +120,4 @@ function rationalRate(value: unknown, name: string): RationalRate {
 		num: positiveSafeInteger(rate.num, `${name}.num`),
 		den: positiveSafeInteger(rate.den, `${name}.den`),
 	};
-}
-
-function safeAdd(left: number, right: number, name: string) {
-	const value = left + right;
-	if (!Number.isSafeInteger(value)) throw new RangeError(`${name} exceeds the safe integer range.`);
-	return value;
 }

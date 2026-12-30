@@ -10,6 +10,7 @@ import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 import { sameJsonRepresentation } from '../foundation/json-representation.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { addSafeIntegers as safeAdd } from '../foundation/safe-integer-range.ts';
 
 export const VAMP_ANALYSIS_SCHEMA_VERSION = 1;
 export const VAMP_ANALYSIS_CACHE_KEY_PREFIX = 'vamp-analysis-v1:';
@@ -502,12 +503,6 @@ function nonNegativeSafeInteger(value: unknown, name: string) {
 function positiveSafeInteger(value: unknown, name: string) {
 	const result = safeInteger(value, name);
 	if (result <= 0) throw new RangeError(`${name} must be positive.`);
-	return result;
-}
-
-function safeAdd(left: number, right: number, name: string) {
-	const result = left + right;
-	if (!Number.isSafeInteger(result)) throw new RangeError(`${name} exceeds the safe integer range.`);
 	return result;
 }
 

@@ -5,7 +5,7 @@ import { bytesToHex } from '@noble/hashes/utils.js';
 
 import { normalizeChannels } from '../../storage/media-records.ts';
 import { packPlanarFloat32 } from '../../wavpack/index.js';
-import { requirePositiveSafeInteger as positiveSafeInteger } from '../../../foundation/safe-integer-range.ts';
+import { requirePositiveSafeInteger as positiveSafeInteger, addSafeIntegers as safeAdd } from '../../../foundation/safe-integer-range.ts';
 
 const SHA256 = /^[a-f0-9]{64}$/u;
 
@@ -176,10 +176,4 @@ function assertStorageEvidence(
 	if (Object.hasOwn(record, 'frameCount') && record.frameCount !== frameCount) {
 		throw new Error('Imported audio storage frame count disagrees with committed PCM.');
 	}
-}
-
-function safeAdd(left: number, right: number, label: string) {
-	const result = left + right;
-	if (!Number.isSafeInteger(result)) throw new RangeError(`${label} exceeds the safe integer range.`);
-	return result;
 }

@@ -16,6 +16,7 @@ import {
 	isSoundscaperProductionProject,
 } from './project-schema-version.ts';
 import { snapshotInertJsonValue } from './inert-json-snapshot.ts';
+import { requireRecordValue } from '../foundation/required-value.ts';
 
 export interface ProjectFallbackIntegritySource extends ProjectAudioFallbackSource {
 	readonly contentSha256?: string;
@@ -370,10 +371,7 @@ function snapshotArray<Value>(
 }
 
 function objectRecord(value: unknown, label: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
-		throw new TypeError(`${label} must be an object.`);
-	}
-	return value as Record<PropertyKey, unknown>;
+	return requireRecordValue(value, label) as Record<PropertyKey, unknown>;
 }
 
 function ownDataValue(

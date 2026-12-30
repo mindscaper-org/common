@@ -38,6 +38,7 @@ import {
 	writeExactTakeCyclePcm,
 } from './take-cycle-recording-pcm-staging.ts';
 import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
+import { requirePositiveSafeInteger as positiveInteger, requireNonNegativeSafeInteger as nonNegativeInteger } from '../../../../../foundation/safe-integer-range.ts';
 const TEXT_ENCODER = new TextEncoder();
 export interface TakeCycleLaneTarget {
 	readonly sequenceId: string;
@@ -471,14 +472,4 @@ function documentDigest(document: string) {
 
 function stableId(value: unknown, name: string) {
 	return takeCycleStableId(value, name, 160);
-}
-
-function positiveInteger(value: unknown, name: string) {
-	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`${name} must be a positive safe integer.`);
-	return Number(value);
-}
-
-function nonNegativeInteger(value: unknown, name: string) {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be a non-negative safe integer.`);
-	return Number(value);
 }

@@ -16,7 +16,7 @@ import {
 import { CONFORMED_SEQUENCE_PLACEMENT } from './command-projection-transients.ts';
 import { defineSequenceTimingCommandHandlers } from './sequence-timing.ts';
 import type { SequenceTimingCommandChanges } from './protocol.ts';
-import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { requireRecordValue } from '../../foundation/required-value.ts';
 
 const MAXIMUM_RATE_DENOMINATOR = 1_000_000;
 
@@ -164,8 +164,7 @@ function rationalRate(value: unknown, name: string): RationalRate {
 }
 
 function record(value: unknown, name: string) {
-	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
-	return value as DataRecord;
+	return requireRecordValue(value, name) as DataRecord;
 }
 
 function recordArray(value: unknown, name: string) {

@@ -26,8 +26,8 @@ import {
 	PROJECT_SCHEMA_VERSION,
 	readProjectSchemaIdentity,
 } from './project-schema-identity.ts';
-import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { requireRecordValue } from '../foundation/required-value.ts';
 
 export const NATIVE_QUEUE_RECORD_V3_VERSION = 3 as const;
 export const NATIVE_QUEUE_V3_CUSTODY_PLAN_VERSIONS = Object.freeze([6, 7, 8, 9, 10, 11, 12, 13] as const);
@@ -217,6 +217,5 @@ function text(value: unknown, pattern: RegExp, name: string) {
 	return value;
 }
 function record(value: unknown, name: string) {
-	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Record<string, unknown>;
+	return requireRecordValue(value, name);
 }

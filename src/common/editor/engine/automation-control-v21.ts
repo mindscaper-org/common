@@ -8,7 +8,7 @@ import { isPlaybackLoopEnabled } from './playback-frequency-range.ts';
 import { normalizeParameterAddress, type ParameterAddress } from '../parameter-address.ts';
 import type { EngineGainOwner, EngineProject } from './types.ts';
 import { inheritTrackFolderMediaStateProjectionV12 } from '../track-folder-media-runtime.ts';
-import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { requireNonNegativeSafeInteger as nonNegativeSafeInteger, requirePositiveSafeInteger as positiveSafeInteger } from '../../foundation/safe-integer-range.ts';
 import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 export interface AutomationControlPreviewInputV21 {
@@ -125,18 +125,4 @@ function positiveFiniteNumber(value: unknown, name: string): number {
 	const number = finiteNumber(value, name);
 	if (number <= 0) throw new RangeError(`${name} must be positive.`);
 	return number;
-}
-
-function nonNegativeSafeInteger(value: unknown, name: string) {
-	if (!isSafeIntegerInRange(value, 0)) {
-		throw new RangeError(`${name} must be a non-negative safe integer.`);
-	}
-	return Number(value);
-}
-
-function positiveSafeInteger(value: unknown, name: string) {
-	if (!isSafeIntegerInRange(value, 1)) {
-		throw new RangeError(`${name} must be a positive safe integer.`);
-	}
-	return Number(value);
 }

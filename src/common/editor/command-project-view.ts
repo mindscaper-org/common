@@ -4,7 +4,7 @@ import {
 	resolveRuntimeProjectProjection,
 	type RuntimeClipProject, type RuntimeProjectProjection,
 } from './runtime-clip-projection.ts';
-import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { requireRecordValue } from '../foundation/required-value.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 type SourceOf<Project> = Project extends { readonly sources: readonly (infer Source)[] } ? Source : DataRecord;
@@ -32,6 +32,5 @@ export function projectForCommand(project: RuntimeClipProject): RuntimeClipProje
 }
 
 function record(value: unknown, name: string) {
-	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
-	return value as DataRecord;
+	return requireRecordValue(value, name) as DataRecord;
 }

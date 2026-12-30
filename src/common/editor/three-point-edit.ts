@@ -14,7 +14,7 @@ import {
 	type VideoSourceTimingView,
 } from './video-source-timing-view.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
-import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isSafeIntegerInRange, requireNonNegativeSafeInteger as nonNegativeSafeInteger, requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
 
 /**
  * Three-point editing: which frames of a source land where in a sequence.
@@ -305,14 +305,4 @@ function rationalRate(value: unknown, name: string): RationalRate {
 		num: positiveSafeInteger(rate.num, `${name}.num`),
 		den: positiveSafeInteger(rate.den, `${name}.den`),
 	});
-}
-
-function nonNegativeSafeInteger(value: unknown, name: string) {
-	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`${name} must be a non-negative safe integer.`);
-	return Number(value);
-}
-
-function positiveSafeInteger(value: unknown, name: string) {
-	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`${name} must be a positive safe integer.`);
-	return Number(value);
 }

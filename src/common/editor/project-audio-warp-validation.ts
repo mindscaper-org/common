@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { normalizeAudioWarpMapForClip } from './audio-warp-clip-authority.ts';
-import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { requireRecordValue as dataRecord } from '../foundation/required-value.ts';
 
 /** Current native warp state must be consumable by the exact audio runtime. */
 export function validateProjectAudioWarpRuntimeAuthority(project: unknown) {
@@ -55,13 +55,6 @@ function dataArray(
 	const candidate = dataValue(value, key, name);
 	if (!Array.isArray(candidate)) throw new TypeError(`${name}.${key} must be an array.`);
 	return candidate;
-}
-
-function dataRecord(value: unknown, name: string) {
-	if (!isNonArrayObject(value)) {
-		throw new TypeError(`${name} must be an object.`);
-	}
-	return value as Record<string, unknown>;
 }
 
 function dataValue(value: Record<string, unknown>, key: string, name: string): unknown {

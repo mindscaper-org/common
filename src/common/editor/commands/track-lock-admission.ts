@@ -14,8 +14,8 @@ import {
 import { isTrackLockProjectSchema } from '../project-schema-version.ts';
 import { createRecursiveBinarySnapshotAuthority } from './recursive-binary-snapshot.ts';
 import { isDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
-import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
+import { requireRecordValue, requireNonEmptyString as stableId } from '../../foundation/required-value.ts';
 
 type DataRecord = Record<string, unknown>;
 type SnapshotValue = unknown;
@@ -488,8 +488,7 @@ function dataValue(value: DataRecord, key: string): unknown {
 }
 
 function record(value: unknown, name: string) {
-	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
-	return value as DataRecord;
+	return requireRecordValue(value, name) as DataRecord;
 }
 
 function records(value: unknown, name: string) {
@@ -503,11 +502,6 @@ function stringArray(value: unknown, name: string) {
 		throw new TypeError(`${name} must be an array of strings.`);
 	}
 	return value as string[];
-}
-
-function stableId(value: unknown, name: string): string {
-	if (!isNonEmptyString(value)) throw new TypeError(`${name} must be a non-empty string.`);
-	return value;
 }
 
 function optionalId(value: unknown): string | null {

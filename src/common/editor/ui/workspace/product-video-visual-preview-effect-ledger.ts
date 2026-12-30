@@ -2,8 +2,8 @@
 
 import { compareCodeUnits } from '../../code-unit-order.ts';
 import type { ProductVideoVisualPreviewFrame } from './product-video-visual-preview-runtime.ts';
-import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 import { isNonEmptyString } from '../../../foundation/scalar-admission.ts';
+import { requireRecordValue } from '../../../foundation/required-value.ts';
 
 type Data = Readonly<Record<string, unknown>>;
 
@@ -40,8 +40,7 @@ function collectEffects(value: unknown, result: Set<string>): void {
 }
 
 function record(value: unknown, name: string) {
-	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Data;
+	return requireRecordValue(value, name) as Data;
 }
 
 function stableId(value: unknown, name: string): string {

@@ -23,9 +23,9 @@ import {
 	type FramescaperOwnedFinishingCommand,
 } from '../../../framescaper/editor-project-finishing-finishing-command.ts';
 import type { FramescaperFinishingSurface } from './framescaper-finishing-menu.ts';
-import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
+import { requireRecordValue as record } from '../../foundation/required-value.ts';
 
 export interface FramescaperFinishingDialogModel {
 	readonly surface: FramescaperFinishingSurface;
@@ -302,13 +302,6 @@ function projectRecord(value: unknown) {
 function positiveInteger(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`${name} must be positive.`);
 	return Number(value);
-}
-
-function record(value: unknown, name: string) {
-	if (!isNonArrayObject(value)) {
-		throw new TypeError(`${name} must be an object.`);
-	}
-	return value as Record<string, unknown>;
 }
 
 function records(value: unknown, name: string) {

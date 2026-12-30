@@ -17,7 +17,7 @@ import {
 	defineMasteringSequenceCommandHandlers,
 	type MasteringSequenceCommandHandlers,
 } from './mastering-sequence.ts';
-import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { requireRecordValue as dataRecord, requireNonEmptyString as nonEmptyString } from '../../foundation/required-value.ts';
 
 /**
  * Applying mastering-sequence commands to a project draft.
@@ -121,18 +121,6 @@ function sequenceArray(project: Record<string, unknown>) {
 	const value = project.masteringSequences;
 	if (!Array.isArray(value)) throw new TypeError('project.masteringSequences must be an array.');
 	return value as readonly MasteringSequenceV23[];
-}
-
-function dataRecord(value: unknown, name: string) {
-	if (!isNonArrayObject(value)) {
-		throw new TypeError(`${name} must be an object.`);
-	}
-	return value as Record<string, unknown>;
-}
-
-function nonEmptyString(value: unknown, name: string) {
-	if (typeof value !== 'string' || value.length === 0) throw new TypeError(`${name} must be a non-empty string.`);
-	return value;
 }
 
 function stringValue(value: unknown, name: string) {

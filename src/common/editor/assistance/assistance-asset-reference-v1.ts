@@ -5,9 +5,10 @@ import {
 	readClosedDomainField,
 	readClosedDomainRecord,
 } from '../../foundation/closed-domain-value.ts';
-import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
+import { requireRecordValue } from '../../foundation/required-value.ts';
+import { requireNonNegativeSafeInteger as nonNegativeInteger, requirePositiveSafeInteger as positiveInteger } from '../../foundation/safe-integer-range.ts';
 
 export const ASSISTANCE_TRANSCRIPT_BODY_MIME_TYPE_V1 =
 	'application/vnd.soundscaper.assistance-transcript+json' as const;
@@ -335,10 +336,7 @@ function modelArtifactDigests(value: unknown) {
 }
 
 function dataRecord(value: unknown, name: string) {
-	if (!isNonArrayObject(value)) {
-		throw new TypeError(`${name} must be an object.`);
-	}
-	return value as Readonly<Record<string, unknown>>;
+	return requireRecordValue(value, name) as Readonly<Record<string, unknown>>;
 }
 
 function data(record: Readonly<Record<string, unknown>>, field: string, name: string): unknown {
@@ -368,18 +366,4 @@ function boundedText(value: unknown, name: string): string {
 		throw new TypeError(`${name} must be bounded canonical text.`);
 	}
 	return value;
-}
-
-function nonNegativeInteger(value: unknown, name: string) {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) {
-		throw new RangeError(`${name} must be a non-negative safe integer.`);
-	}
-	return Number(value);
-}
-
-function positiveInteger(value: unknown, name: string) {
-	if (!Number.isSafeInteger(value) || Number(value) < 1) {
-		throw new RangeError(`${name} must be a positive safe integer.`);
-	}
-	return Number(value);
 }

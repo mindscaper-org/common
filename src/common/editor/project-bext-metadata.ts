@@ -5,7 +5,7 @@ import {
 	type BextMetadata,
 	type BextMetadataInput,
 } from './broadcast-wave.ts';
-import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { requireRecordValue as objectValue } from '../foundation/required-value.ts';
 
 export type ProjectBextMetadata = Omit<BextMetadata, 'version'> & Readonly<{ version: 2 }>;
 export type ProjectBextMetadataInput = Omit<BextMetadataInput, 'version'> & Readonly<{ version?: 2 }>;
@@ -26,13 +26,6 @@ const BEXT_FIELDS = Object.freeze([
 	'maxShortTermLoudness',
 	'codingHistory',
 ] as const satisfies readonly (keyof ProjectBextMetadata)[]);
-
-function objectValue(value: unknown, name: string) {
-	if (!isNonArrayObject(value)) {
-		throw new TypeError(`${name} must be an object.`);
-	}
-	return value as Record<string, unknown>;
-}
 
 export function normalizeProjectBextMetadata(input: BextMetadataInput): ProjectBextMetadata {
 	objectValue(input, 'project.metadata.bext');

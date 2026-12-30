@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
-import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { requireRecordValue as dataRecord } from '../foundation/required-value.ts';
 
 export interface ProjectTrackLock extends Readonly<Record<string, unknown>> {
 	readonly locked: boolean;
@@ -38,13 +38,6 @@ function dataArray(
 	const candidate = dataValue(value, key, name);
 	if (!Array.isArray(candidate)) throw new TypeError(`${name}.${key} must be an array.`);
 	return candidate;
-}
-
-function dataRecord(value: unknown, name: string) {
-	if (!isNonArrayObject(value)) {
-		throw new TypeError(`${name} must be an object.`);
-	}
-	return value as Record<string, unknown>;
 }
 
 function dataValue(value: Record<string, unknown>, key: string, name: string): unknown {

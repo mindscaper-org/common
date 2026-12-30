@@ -2,9 +2,9 @@
 
 import type { AudioEditorClipboardTrack } from '../../commands/protocol.ts';
 import type { CurrentAudioEditorClipboardDescriptor as AudioEditorClipboard } from '../../commands/clipboard-command-v2.ts';
-import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 import { isNonEmptyString } from '../../../foundation/scalar-admission.ts';
+import { requireArray, requireRecordValue, requireNonEmptyString as nonEmptyString } from '../../../foundation/required-value.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 
@@ -157,8 +157,7 @@ function clipboardTrackType(track: AudioEditorClipboardTrack): 'audio' | 'video'
 }
 
 function array(value: unknown, label: string): readonly unknown[] {
-	if (!Array.isArray(value)) throw new TypeError(`${label} must be an array.`);
-	return value;
+	return requireArray(value, label);
 }
 
 function stringArray(value: unknown, label: string): readonly string[] {
@@ -169,13 +168,5 @@ function stringArray(value: unknown, label: string): readonly string[] {
 }
 
 function record(value: unknown, label: string) {
-	if (!isNonArrayObject(value)) {
-		throw new TypeError(`${label} must be an object.`);
-	}
-	return value as DataRecord;
-}
-
-function nonEmptyString(value: unknown, label: string): string {
-	if (!isNonEmptyString(value)) throw new TypeError(`${label} must be a non-empty string.`);
-	return value;
+	return requireRecordValue(value, label) as DataRecord;
 }

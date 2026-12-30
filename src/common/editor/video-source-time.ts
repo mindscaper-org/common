@@ -4,8 +4,8 @@ import { browserVideoFrameSeekSeconds } from './video-drawable-interval.ts';
 import { resolveRuntimeClipProjection, type RuntimeClipProject, type RuntimePersistedClip } from './runtime-clip-projection.ts';
 import { isVideoTimingIndexVerifiedForReference } from './video-timing-asset.ts';
 import { clamp as clampNumber } from '../foundation/number-clamp.ts';
-import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isNonEmptyString } from '../foundation/scalar-admission.ts';
+import { requireRecordValue } from '../foundation/required-value.ts';
 
 export const VIDEO_THUMBNAIL_BASE_INTERVAL_SECONDS = 5;
 export const VIDEO_THUMBNAIL_MINIMUM_SPACING_PIXELS = 80;
@@ -470,8 +470,7 @@ function boundedPosition(value: number, minimum: number, maximum: number, clamp:
 }
 
 function record(value: unknown, name: string) {
-	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
-	return value as DataRecord;
+	return requireRecordValue(value, name) as DataRecord;
 }
 
 function optionalRecord(value: unknown, name: string): DataRecord | null {

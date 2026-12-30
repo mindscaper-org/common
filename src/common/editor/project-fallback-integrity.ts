@@ -54,6 +54,7 @@ import {
 	canonicalMediaContentBlob,
 	digestMediaContent,
 } from '../media/content-digest.ts';
+import { requireRecordValue } from '../foundation/required-value.ts';
 
 type ProjectFallbackSource = ProjectFallbackIntegritySource;
 
@@ -326,10 +327,7 @@ function mediaAssetSize(metadata: unknown, sourceId: string) {
 }
 
 function objectRecord(value: unknown, label: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
-		throw new TypeError(`${label} must be an object.`);
-	}
-	return value as Record<PropertyKey, unknown>;
+	return requireRecordValue(value, label) as Record<PropertyKey, unknown>;
 }
 
 function ownDataValue(

@@ -11,7 +11,7 @@ import {
 	type Rational,
 	type RationalInput,
 } from './timeline-time.ts';
-import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isSafeIntegerInRange, addSafeIntegers as safeAdd } from '../foundation/safe-integer-range.ts';
 
 export interface SignatureEvent {
 	readonly id?: string;
@@ -120,10 +120,4 @@ function isPowerOfTwo(value: number) {
 	if (!isSafeIntegerInRange(value, 1)) return false;
 	const bits = BigInt(value);
 	return (bits & (bits - 1n)) === 0n;
-}
-
-function safeAdd(left: number, right: number, name: string) {
-	const result = left + right;
-	if (!Number.isSafeInteger(result)) throw new RangeError(`${name} exceeds the safe integer range.`);
-	return result;
 }

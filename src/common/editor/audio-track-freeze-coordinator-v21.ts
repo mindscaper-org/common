@@ -16,6 +16,7 @@ import type { AudioProductionCommandPayloads } from './commands/audio-production
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 import { isNonEmptyString } from '../foundation/scalar-admission.ts';
+import { requireArray, requireRecordValue } from '../foundation/required-value.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 type Awaitable<Value> = Value | Promise<Value>;
@@ -470,8 +471,7 @@ function exactRecordById(values: readonly unknown[], id: string, name: string): 
 }
 
 function dataArray(value: unknown, name: string): readonly unknown[] {
-	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value;
+	return requireArray(value, name);
 }
 
 function stringArray(value: unknown, name: string, minimum: number): readonly string[] {
@@ -480,10 +480,7 @@ function stringArray(value: unknown, name: string, minimum: number): readonly st
 }
 
 function dataRecord(value: unknown, name: string) {
-	if (!isNonArrayObject(value)) {
-		throw new TypeError(`${name} must be an object.`);
-	}
-	return value as DataRecord;
+	return requireRecordValue(value, name) as DataRecord;
 }
 
 function stableId(value: unknown, name: string): string {

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { dataViewOf } from '../foundation/data-view.ts';
+import { requireRecordValue as record } from '../foundation/required-value.ts';
 
 export const WAV_OPAQUE_RIFF_MAX_BYTES = 16 * 1024 * 1024;
 export const WAV_ADM_RIFF_SEQUENCE_MAX_BYTES = WAV_OPAQUE_RIFF_MAX_BYTES;
@@ -180,11 +181,6 @@ function encodeBase64(value: Uint8Array) {
 	let binary = '';
 	for (const byte of value) binary += String.fromCharCode(byte);
 	return btoa(binary);
-}
-
-function record(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Record<string, unknown>;
 }
 
 function warning(message: string): WavOpaqueRiffCaptureWarning {

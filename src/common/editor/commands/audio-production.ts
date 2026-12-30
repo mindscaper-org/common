@@ -21,7 +21,7 @@ import {
 	defineDomainCommandHandlerRegistry,
 	type DomainCommandHandlerRegistry,
 } from './domain-registry.ts';
-import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { requireRecordValue as dataRecord } from '../../foundation/required-value.ts';
 
 export const AUDIO_PRODUCTION_COMMAND_TYPES = [
 	'automation-lane/set',
@@ -170,13 +170,6 @@ function equivalent(left: unknown, right: unknown) {
 function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || value.length === 0) throw new TypeError(`${name} is required.`);
 	return value;
-}
-
-function dataRecord(value: unknown, name: string) {
-	if (!isNonArrayObject(value)) {
-		throw new TypeError(`${name} must be an object.`);
-	}
-	return value as Record<string, unknown>;
 }
 
 export type { MixerGraphV21 };

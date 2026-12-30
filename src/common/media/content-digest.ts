@@ -4,7 +4,7 @@ import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
 import { createAbortGuard } from '../foundation/abort-error.ts';
 import { raceAbortableRead } from '../foundation/abort-race.ts';
-import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isSafeIntegerInRange, requirePositiveSafeInteger as positiveSafeInteger, requireNonNegativeSafeInteger as nonNegativeSafeInteger } from '../foundation/safe-integer-range.ts';
 
 const nativeBlobSlice = Blob.prototype.slice;
 const nativeBlobSize = Object.getOwnPropertyDescriptor(Blob.prototype, 'size')?.get;
@@ -146,18 +146,4 @@ async function readDigestChunk(blob: MediaContentDigestBlob, start: number, end:
 		throw new Error(`Media content Blob slice returned ${buffer.byteLength} bytes; expected ${requestedBytes}.`);
 	}
 	return buffer;
-}
-
-function positiveSafeInteger(value: unknown, label: string) {
-	if (!isSafeIntegerInRange(value, 1)) {
-		throw new RangeError(`${label} must be a positive safe integer.`);
-	}
-	return Number(value);
-}
-
-function nonNegativeSafeInteger(value: unknown, label: string) {
-	if (!isSafeIntegerInRange(value, 0)) {
-		throw new RangeError(`${label} must be a non-negative safe integer.`);
-	}
-	return Number(value);
 }

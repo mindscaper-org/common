@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { TAKE_COMP_MAXIMUM_ENTITIES, closedRecord, denseArray, stableId } from './internal/take-comp-validation.ts';
+import { requireNonNegativeSafeInteger as nonNegativeSafeInteger } from '../foundation/safe-integer-range.ts';
 
 export { TAKE_COMP_MAXIMUM_ENTITIES, TAKE_COMP_MAXIMUM_ID_CHARACTERS } from './internal/take-comp-validation.ts';
 
@@ -482,11 +483,4 @@ function assertExtent(group: TakeCompGroup, startSample: number, endSample: numb
 
 function compareIds(left: string, right: string): number {
 	return left < right ? -1 : left > right ? 1 : 0;
-}
-
-function nonNegativeSafeInteger(value: unknown, name: string) {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) {
-		throw new RangeError(`${name} must be a non-negative safe integer.`);
-	}
-	return Number(value);
 }

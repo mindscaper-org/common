@@ -32,7 +32,7 @@ import { VideoRetimeProgramOrdinalUnavailableError, type VideoRetimeProgramOrdin
 import { videoTimingRegistryToken } from '../../../../video-source-time.ts';
 import { resolveVideoSourceTimingViews } from '../../../../video-source-timing-views.ts';
 import { sourceTimeToAudioFrame, videoBoundaryTime, videoSourceTimingView } from '../../../../video-source-timing-view.ts';
-import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-range.ts';
+import { requireNonNegativeSafeInteger as nonNegativeSafeInteger, requirePositiveSafeInteger as positiveSafeInteger } from '../../../../../foundation/safe-integer-range.ts';
 import { stringOr } from '../../../../../foundation/scalar-admission.ts';
 import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
@@ -501,14 +501,4 @@ function rationalRate(value: unknown, name: string): RationalRate {
 		num: positiveSafeInteger(value.num, `${name}.num`),
 		den: positiveSafeInteger(value.den, `${name}.den`),
 	});
-}
-
-function nonNegativeSafeInteger(value: unknown, name: string) {
-	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`${name} must be a non-negative safe integer.`);
-	return Number(value);
-}
-
-function positiveSafeInteger(value: unknown, name: string) {
-	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`${name} must be a positive safe integer.`);
-	return Number(value);
 }

@@ -15,6 +15,7 @@ import {
 import { isFiniteNumber } from '../../../../foundation/scalar-admission.ts';
 import { isObjectValue } from '../../../../foundation/object-value.ts';
 import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
+import { requireArray as array } from '../../../../foundation/required-value.ts';
 
 const BRIDGE_METHODS = Object.freeze([
 	'listNativeVampAnalyzers', 'startNativeVampAnalyzer', 'configureNativeVampAnalyzer',
@@ -398,11 +399,6 @@ function record(value: unknown, label: string) {
 		throw new TypeError(`${label} must be a record.`);
 	}
 	return value as Record<string, unknown>;
-}
-
-function array(value: unknown, label: string): unknown[] {
-	if (!Array.isArray(value)) throw new TypeError(`${label} must be an array.`);
-	return value;
 }
 
 function appendNativeFeatures(target: unknown[], value: unknown, label: string) {

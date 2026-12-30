@@ -18,7 +18,8 @@ import {
 	normalizeAudioWarpCoordinate,
 } from './audio-groove-template.ts';
 import type { HoldTempoMap, Rational } from './timeline-time.ts';
-import { isNonEmptyString } from '../foundation/scalar-admission.ts';
+import { requireNonEmptyString as stableId } from '../foundation/required-value.ts';
+import { requireNonNegativeSafeInteger as nonNegativeSafeInteger, requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 
@@ -182,25 +183,6 @@ function positiveRational(value: unknown, name: string) {
 	const result = normalizeAudioWarpCoordinate(value, name);
 	if (result.num <= 0) throw new RangeError(`${name} must be positive.`);
 	return result;
-}
-
-function stableId(value: unknown, name: string): string {
-	if (!isNonEmptyString(value)) throw new TypeError(`${name} must be a non-empty string.`);
-	return value;
-}
-
-function nonNegativeSafeInteger(value: unknown, name: string) {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) {
-		throw new RangeError(`${name} must be a non-negative safe integer.`);
-	}
-	return Number(value);
-}
-
-function positiveSafeInteger(value: unknown, name: string) {
-	if (!Number.isSafeInteger(value) || Number(value) <= 0) {
-		throw new RangeError(`${name} must be a positive safe integer.`);
-	}
-	return Number(value);
 }
 
 function sameData(left: unknown, right: unknown): boolean {

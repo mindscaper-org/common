@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { addSafeIntegers } from '../../foundation/safe-integer-range.ts';
 
 /** Canonical text grammar shared by durable capture-spool identities and metadata. */
 export function captureSpoolStableText(
@@ -30,9 +31,7 @@ export function captureSpoolDataRecord(
 }
 
 export function captureSpoolExactSum(left: number, right: number, name: string) {
-	const result = left + right;
-	if (!Number.isSafeInteger(result)) throw new RangeError(`${name} exceeds the safe integer range.`);
-	return result;
+	return addSafeIntegers(left, right, name);
 }
 
 export function captureSpoolPositiveInteger(value: unknown, name: string) {

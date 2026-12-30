@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isFiniteNumber, isNonBlankString } from '../foundation/scalar-admission.ts';
-import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { requireRecordValue } from '../foundation/required-value.ts';
 /** The persisted fields admitted without loading an executable effect registry. */
 export interface PersistedAudioEffect extends Readonly<Record<string, unknown>> {
 	readonly id: string;
@@ -168,10 +168,7 @@ function assertCloneable(value: unknown, name: string) {
 }
 
 function objectValue(value: unknown, name: string) {
-	if (!isNonArrayObject(value)) {
-		throw new TypeError(`${name} must be an object.`);
-	}
-	return value as Readonly<Record<string, unknown>>;
+	return requireRecordValue(value, name) as Readonly<Record<string, unknown>>;
 }
 
 function nonEmptyString(value: unknown, name: string): string {

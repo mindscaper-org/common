@@ -22,8 +22,8 @@ import {
 	FOUNDATION_EDIT_OPERATION,
 	LEGACY_TRACK_STRUCTURE_EDIT,
 } from './commands/command-projection-transients.ts';
-import { requireNonNegativeSafeInteger as nonNegativeSafeInteger, requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
-import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { requireNonNegativeSafeInteger as nonNegativeSafeInteger, requirePositiveSafeInteger as positiveSafeInteger, addSafeIntegers as safeAdd } from '../foundation/safe-integer-range.ts';
+import { requireRecordValue } from '../foundation/required-value.ts';
 
 type EditOperation = object;
 type DataRecord = Record<string, unknown> & {
@@ -493,8 +493,7 @@ function recordArray(value: unknown, name: string) {
 }
 
 function record(value: unknown, name: string) {
-	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
-	return value as DataRecord;
+	return requireRecordValue(value, name) as DataRecord;
 }
 
 function rationalRate(value: unknown, name: string): RationalRate {
@@ -502,10 +501,4 @@ function rationalRate(value: unknown, name: string): RationalRate {
 	const num = positiveSafeInteger(candidate.num, `${name}.num`);
 	const den = positiveSafeInteger(candidate.den, `${name}.den`);
 	return { num, den };
-}
-
-function safeAdd(left: number, right: number, name: string) {
-	const result = left + right;
-	if (!Number.isSafeInteger(result)) throw new RangeError(`${name} exceeds the safe integer range.`);
-	return result;
 }

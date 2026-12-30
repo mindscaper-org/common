@@ -4,8 +4,8 @@ import {
 	admitAudioEditorProjectValidationStructure,
 	resolveAudioEditorProjectValidationLimits,
 } from './project-validation-budget.ts';
-import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { requireRecordValue as plainRecord } from '../foundation/required-value.ts';
 
 /**
  * Mastering sequences: the order an album's regions are delivered in.
@@ -318,13 +318,6 @@ function issue(
 	message: string,
 ): MasteringSequenceIssue {
 	return Object.freeze({ code, severity, entryId: entry.id, annotationId: entry.annotationId, message });
-}
-
-function plainRecord(value: unknown, name: string) {
-	if (!isNonArrayObject(value)) {
-		throw new TypeError(`${name} must be an object.`);
-	}
-	return value as Record<string, unknown>;
 }
 
 function cloneExtensions(value: unknown, name: string) {

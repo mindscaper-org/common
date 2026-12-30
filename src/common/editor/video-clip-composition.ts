@@ -5,6 +5,7 @@ import {
 	readClosedDomainField as field,
 } from '../foundation/closed-domain-value.ts';
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
+import { requireBoolean as booleanValue } from '../foundation/required-value.ts';
 
 export const VIDEO_CLIP_COMPOSITION_SCHEMA_VERSION = 1 as const;
 
@@ -226,11 +227,6 @@ function boundedSafeInteger(value: unknown, name: string, minimum: number, maxim
 	if (Object.is(value, -0)) throw new RangeError(`${name} must not be negative zero.`);
 	if (!Number.isSafeInteger(value)) throw new TypeError(`${name} must be a safe integer.`);
 	if (value < minimum || value > maximum) throw new RangeError(`${name} is outside its range.`);
-	return value;
-}
-
-function booleanValue(value: unknown, name: string): boolean {
-	if (typeof value !== 'boolean') throw new TypeError(`${name} must be a boolean.`);
 	return value;
 }
 

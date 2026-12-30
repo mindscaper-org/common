@@ -10,9 +10,9 @@ import {
 	type VideoRetimeInverseOccurrence,
 } from './video-retime-curve.ts';
 import { compileVideoRetimeCurveV16 } from './video-retime-v16.ts';
-import { requireNonNegativeSafeInteger as nonNegativeSafeInteger, requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
-import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { requireNonNegativeSafeInteger as nonNegativeSafeInteger, requirePositiveSafeInteger as positiveSafeInteger, addSafeIntegers as safeAdd } from '../foundation/safe-integer-range.ts';
 import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { requireRecordValue as record } from '../foundation/required-value.ts';
 
 export type VideoRetimeRuntimeQuery =
 	| number
@@ -129,25 +129,12 @@ function createPartitions(
 	}));
 }
 
-function record(value: unknown, name: string) {
-	if (!isNonArrayObject(value)) {
-		throw new TypeError(`${name} must be an object.`);
-	}
-	return value as Record<string, unknown>;
-}
-
 function dataProperty(value: Record<string, unknown>, key: string, name: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
 	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property, not an accessor.`);
 	}
 	return descriptor.value;
-}
-
-function safeAdd(left: number, right: number, name: string) {
-	const result = left + right;
-	if (!Number.isSafeInteger(result)) throw new RangeError(`${name} exceeds the safe integer range.`);
-	return result;
 }
 
 function required<Value>(value: Value | null | undefined): Value {

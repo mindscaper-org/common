@@ -6,7 +6,7 @@ import type { CaptureDestination, CaptureSourceRole } from '../../../framescaper
 import { sampleFrameToVideoFrame, videoFrameRangeToSampleRange, type RationalRate } from '../../../timeline-time.ts';
 import { normalizeFramescaperCaptureExactPresentationRange, type FramescaperCaptureExactPresentationRange } from './framescaper-capture-exact-presentation-range.ts';
 import { alignExactCaptureAvPairs } from './framescaper-capture-publication-links.ts';
-import { requireSafeInteger as safeInteger } from '../../../../foundation/safe-integer-range.ts';
+import { requireSafeInteger as safeInteger, addSafeIntegers as exactSum } from '../../../../foundation/safe-integer-range.ts';
 
 const ROLE_ORDER = Object.freeze([
 	'camera', 'microphone', 'display', 'system-audio',
@@ -583,10 +583,4 @@ function positiveInteger(value: unknown, name: string) {
 function requireInteger(value: number | null) {
 	if (value === null) throw new TypeError('Capture video placement is unavailable.');
 	return value;
-}
-
-function exactSum(left: number, right: number, name: string) {
-	const result = left + right;
-	if (!Number.isSafeInteger(result)) throw new RangeError(`${name} exceeds the safe integer range.`);
-	return result;
 }

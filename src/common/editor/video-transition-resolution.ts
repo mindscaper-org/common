@@ -22,6 +22,7 @@ import {
 	normalizeVideoTransitionV1,
 	type VideoTransitionV1,
 } from './video-transition-v1.ts';
+import { addSafeIntegers as safeAdd } from '../foundation/safe-integer-range.ts';
 
 export interface CanonicalTransitionClipEdgeV1 {
 	readonly clipId: string;
@@ -262,12 +263,6 @@ function positiveInteger(value: unknown, name: string) {
 		throw new RangeError(`${name} must be a positive safe integer without negative zero.`);
 	}
 	return Number(value);
-}
-
-function safeAdd(left: number, right: number, name: string) {
-	const result = left + right;
-	if (!Number.isSafeInteger(result)) throw new RangeError(`${name} exceeds the safe integer range.`);
-	return result;
 }
 
 function stableId(value: unknown, name: string) {

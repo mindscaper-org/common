@@ -7,6 +7,7 @@ import { applyCanonicalVideoTransformPlacement } from './canonical-video-transfo
 import { positiveSafeInteger, safeInteger } from './scalar-guards.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { addSafeIntegers as safeAdd } from '../../foundation/safe-integer-range.ts';
 
 type DataRecord = Record<string, unknown>;
 
@@ -171,11 +172,4 @@ function rangeField(value: Record<string, unknown>, key: string, name: string) {
 		throw new TypeError(`${name} sequence trim range fields must be enumerable data properties.`);
 	}
 	return safeInteger(descriptor.value, `${name} sequence trim range.${key}`);
-}
-
-
-function safeAdd(left: number, right: number, name: string) {
-	const result = left + right;
-	if (!Number.isSafeInteger(result)) throw new RangeError(`${name} exceeds the safe integer range.`);
-	return result;
 }

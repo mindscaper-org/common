@@ -15,8 +15,8 @@ import { audacity41StepForCommand, createMacroCommandStep, isMacroCommandStep } 
 import { normalizeEffectMacroStep } from '../effect-macro-steps.ts';
 import { createStableId } from '../project.js';
 import { createAudacityMacroPresetStep, formatMacroLine, parseAudacityEffectMacro, serializeAudacityEffectMacro } from '../effect-macros.js';
-import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isFiniteNumber, isNonBlankString, isNonEmptyString } from '../../foundation/scalar-admission.ts';
+import { requireRecordValue } from '../../foundation/required-value.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 type Scalar = string | number | boolean;
@@ -193,8 +193,7 @@ function isScalar(value: unknown): value is Scalar {
 }
 
 function record(value: unknown, name: string) {
-	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
-	return value as DataRecord;
+	return requireRecordValue(value, name) as DataRecord;
 }
 
 function macroName(value: unknown) {

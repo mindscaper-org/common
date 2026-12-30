@@ -34,6 +34,7 @@ import {
 	type TranscriptDraft,
 } from './transcript.ts';
 import { requirePositiveSafeInteger as positiveInteger } from '../../foundation/safe-integer-range.ts';
+import { requireRecordValue as dataRecord } from '../../foundation/required-value.ts';
 
 export const ASSISTANCE_TRANSCRIPT_SCAPE_KIND_V1 = 'assistance-transcript';
 export const ASSISTANCE_TRANSCRIPT_SCAPE_ENCODING_V1 = 'canonical-json-v1';
@@ -562,9 +563,4 @@ function sameBytes(left: Uint8Array, right: Uint8Array): boolean {
 	if (left.byteLength !== right.byteLength) return false;
 	for (let index = 0; index < left.byteLength; index += 1) if (left[index] !== right[index]) return false;
 	return true;
-}
-
-function dataRecord(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Record<string, unknown>;
 }

@@ -11,10 +11,11 @@ import {
 } from './sequence-frame-navigation.ts';
 import type { RationalRate } from './timeline-time.ts';
 import type { VideoEditTargets } from './video-edit-targeting.ts';
-import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { requireNonNegativeSafeInteger as nonNegativeSafeInteger, requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
 import { isFiniteNumber, trimmedStringOr } from '../foundation/scalar-admission.ts';
 import { clampUpperFirst } from '../foundation/number-clamp.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { requireArray as arrayValues } from '../foundation/required-value.ts';
 
 /** The professional J/K/L rate ladder, ordered from reverse to forward. */
 export const VIDEO_SHUTTLE_RATES = Object.freeze([
@@ -291,11 +292,6 @@ function arrayOf(value: unknown): DataRecord[] {
 	return Array.isArray(value) ? value.filter(isRecord) : [];
 }
 
-function arrayValues(value: unknown, name: string): unknown[] {
-	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value;
-}
-
 function record(value: unknown, name: string): DataRecord {
 	if (!isRecord(value)) throw new TypeError(`${name} must be an object.`);
 	return value;
@@ -314,18 +310,4 @@ function nonEmptyId(value: unknown, name: string) {
 function finiteNumber(value: unknown, name: string): number {
 	if (!isFiniteNumber(value)) throw new RangeError(`${name} must be finite.`);
 	return value;
-}
-
-function nonNegativeSafeInteger(value: unknown, name: string) {
-	if (!isSafeIntegerInRange(value, 0)) {
-		throw new RangeError(`${name} must be a non-negative safe integer.`);
-	}
-	return Number(value);
-}
-
-function positiveSafeInteger(value: unknown, name: string) {
-	if (!isSafeIntegerInRange(value, 1)) {
-		throw new RangeError(`${name} must be a positive safe integer.`);
-	}
-	return Number(value);
 }

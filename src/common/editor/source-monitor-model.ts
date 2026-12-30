@@ -14,7 +14,7 @@ import {
 	VideoRetimeProgramOrdinalUnavailableError,
 	type VideoRetimeProgramOrdinalBridge,
 } from './video-retime-program-ordinal-bridge.ts';
-import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isSafeIntegerInRange, requireSafeInteger as safeInteger, requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
 import { clamp } from '../foundation/number-clamp.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
@@ -318,14 +318,4 @@ function frameRate(value: unknown): RationalRate {
 		num: positiveSafeInteger(value.num, 'rate.num'),
 		den: positiveSafeInteger(value.den, 'rate.den'),
 	});
-}
-
-function safeInteger(value: unknown, name: string) {
-	if (!Number.isSafeInteger(value)) throw new RangeError(`${name} must be a safe integer.`);
-	return Number(value);
-}
-
-function positiveSafeInteger(value: unknown, name: string) {
-	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`${name} must be a positive safe integer.`);
-	return Number(value);
 }

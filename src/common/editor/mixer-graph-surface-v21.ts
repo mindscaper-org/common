@@ -14,6 +14,7 @@ import {
 } from './mixer-graph-v21.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isNonEmptyString } from '../foundation/scalar-admission.ts';
+import { requireRecordValue as dataRecord } from '../foundation/required-value.ts';
 
 export interface MixerTrackSurfaceRouteV21 {
 	readonly groupId: string | null;
@@ -452,11 +453,6 @@ function nullableId(value: unknown, name: string) {
 function stableId(value: unknown, name: string): string {
 	if (!isNonEmptyString(value)) throw new TypeError(`${name} must be nonempty.`);
 	return value;
-}
-
-function dataRecord(value: unknown, name: string) {
-	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Record<string, unknown>;
 }
 
 /** Admit exactly the existing compact mixer commands to the canonical graph. */

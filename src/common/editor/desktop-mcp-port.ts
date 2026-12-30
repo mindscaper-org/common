@@ -5,6 +5,7 @@ import { snapshotInertEditorCommand } from './commands/editor-command-snapshot.t
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isObjectValue } from '../foundation/object-value.ts';
 import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { requireRecordValue as record } from '../foundation/required-value.ts';
 
 const MAXIMUM_PAGE_BYTES = 64 * 1024;
 const MAXIMUM_DOCUMENT_NODES = 100_000;
@@ -122,11 +123,6 @@ function assertCurrentProject(project: CurrentMcpProject, args: Record<string, u
 	if (nonNegativeInteger(args.expectedRevision, 'expectedRevision') !== project.revision) {
 		throw new Error('The project revision changed.');
 	}
-}
-
-function record(value: unknown, label: string) {
-	if (!isNonArrayObject(value)) throw new TypeError(`${label} must be an object.`);
-	return value as Record<string, unknown>;
 }
 
 function nonNegativeInteger(value: unknown, label: string) {

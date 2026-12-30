@@ -11,6 +11,7 @@ import type {
 	RawPcmSpoolRecord,
 	RawPcmSpoolRepository,
 } from '../../../storage/raw-pcm-spool-repository.ts';
+import { addSafeIntegers as exactSum } from '../../../../foundation/safe-integer-range.ts';
 
 type RawPcmTimelinePort = Pick<RawPcmSpoolRepository, 'chunks'>;
 
@@ -169,12 +170,6 @@ function boundedGapSum(left: number, right: number) {
 
 function frameTimeMicroseconds(frames: number, sampleRate: number) {
 	return Math.round(frames * 1_000_000 / sampleRate);
-}
-
-function exactSum(left: number, right: number, name: string) {
-	const result = left + right;
-	if (!Number.isSafeInteger(result)) throw new RangeError(`${name} exceeds the safe integer range.`);
-	return result;
 }
 
 function throwIfAborted(signal: AbortSignal | null) {

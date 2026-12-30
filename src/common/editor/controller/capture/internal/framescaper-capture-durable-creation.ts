@@ -18,7 +18,7 @@ import {
 	type FramescaperCaptureStreamRegistration,
 	type OwnedCaptureSpool,
 } from './framescaper-capture-durable-storage.ts';
-import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
+import { isSafeIntegerInRange, addSafeIntegers as exactSum } from '../../../../foundation/safe-integer-range.ts';
 import { sameJsonRepresentation } from '../../../../foundation/json-representation.ts';
 
 export type CaptureCreationManifestPort = Pick<FramescaperCaptureSessionManifestRepository,
@@ -342,10 +342,4 @@ function sameCreation(
 	right: FramescaperCaptureSessionCreationV1,
 ) {
 	return sameJsonRepresentation(left, right);
-}
-
-function exactSum(left: number, right: number, name: string) {
-	const value = left + right;
-	if (!Number.isSafeInteger(value)) throw new RangeError(`${name} exceeds the safe integer range.`);
-	return value;
 }

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { isNonArrayObject, isRecordValue, nonArrayRecordOrNull } from '../src/common/foundation/non-array-object.ts';
+import { requireRecordValue } from '../src/common/foundation/required-value.ts';
 
 test('object shape excludes arrays, null, and scalar values', () => {
 	for (const value of [undefined, null, [], [1], '', 0, NaN, false, 1n, Symbol(), () => ({})]) {
@@ -35,4 +36,17 @@ test('record admission returns the same non-array value without inspecting it', 
 	assert.equal(isRecordValue(() => ({})), false);
 	assert.equal(nonArrayRecordOrNull([]), null);
 	assert.equal(nonArrayRecordOrNull(null), null);
+});
+
+test('required records retain object identity and preserve named errors', () => {
+	const value = new Proxy(Object.create(null), {
+		get() { throw new Error('Unexpected property read.'); },
+		getPrototypeOf() { throw new Error('Unexpected prototype read.'); },
+	});
+	assert.equal(requireRecordValue(value, 'Metadata'), value);
+	for (const invalid of [[], null, 0, 'value', () => ({})]) {
+		assert.throws(() => requireRecordValue(invalid, 'Metadata'), {
+			name: 'TypeError', message: 'Metadata must be an object.',
+		});
+	}
 });

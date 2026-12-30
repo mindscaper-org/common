@@ -25,6 +25,7 @@ import { normalizeVideoEffects } from './video-effects.js';
 import { resolveRuntimeClipProjection } from './runtime-clip-projection.ts';
 import { normalizeAudioTrackFreezeV1 } from './audio-track-freeze-v21.ts';
 import { exactRecordIdIndex } from './exact-record-id-index.ts';
+import { requireRecordValue as objectValue } from '../foundation/required-value.ts';
 
 export type {
 	EvaluateProjectFeatureRequirementsOptions,
@@ -63,13 +64,6 @@ const TRACK_FALLBACK_V2_KEYS = new Set([...FALLBACK_V2_KEYS, 'targetTrackId']);
 const REQUIREMENT_ID_PATTERN = /^[a-z0-9][a-z0-9._:-]*$/u;
 const FEATURE_ID_PATTERN = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/u;
 const SHA_256_PATTERN = /^[0-9a-f]{64}$/u;
-
-function objectValue(value: unknown, name: string) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
-		throw new TypeError(`${name} must be an object.`);
-	}
-	return value as Record<string, unknown>;
-}
 
 function assertClosedKeys(value: Record<string, unknown>, allowed: ReadonlySet<string>, name: string) {
 	const unexpected = Object.keys(value).find((key) => !allowed.has(key));

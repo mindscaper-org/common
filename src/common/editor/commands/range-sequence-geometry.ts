@@ -7,7 +7,7 @@ import {
 } from '../timeline-time.ts';
 import { hasSequenceGeometryProjectAuthority } from '../project-schema-version.ts';
 import { nonNegativeSafeInteger, positiveSafeInteger } from './scalar-guards.ts';
-import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { requireRecordValue } from '../../foundation/required-value.ts';
 
 type DataRecord = Record<string, unknown>;
 
@@ -125,10 +125,7 @@ function canonicalStringArray(value: unknown, name: string) {
 }
 
 function dataRecord(value: unknown, name: string) {
-	if (!isNonArrayObject(value)) {
-		throw new TypeError(`${name} must be an object.`);
-	}
-	return value as DataRecord;
+	return requireRecordValue(value, name) as DataRecord;
 }
 
 function stableId(value: unknown, name: string) {

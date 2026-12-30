@@ -28,7 +28,7 @@ import type {
 	AudioEditorClipboardAnnotation,
 } from './protocol.ts';
 import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
-import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { requireRecordValue } from '../../foundation/required-value.ts';
 
 // foundation-edit-matrix: paste
 // foundation-edit-matrix: duplicate
@@ -440,8 +440,7 @@ function projectRecord(value: unknown) {
 }
 
 function dataRecord(value: unknown, name: string) {
-	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
-	return value as DataRecord;
+	return requireRecordValue(value, name) as DataRecord;
 }
 
 function canonicalIdArray(value: readonly unknown[], name: string) {

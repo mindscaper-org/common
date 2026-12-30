@@ -3,6 +3,7 @@
 import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { requireBoolean as folderBoolean } from '../foundation/required-value.ts';
 export const TRACK_FOLDER_V12_LIMITS = Object.freeze({
 	maximumFolders: 4_096,
 	maximumIdCodeUnits: 256,
@@ -166,11 +167,6 @@ function canonicalText(value: unknown, name: string, maximumCodeUnits: number): 
 	if (INVALID_CANONICAL_TEXT.test(value)) {
 		throw new TypeError(`${name} must be single-line and contain no control or formatting characters.`);
 	}
-	return value;
-}
-
-function folderBoolean(value: unknown, name: string): boolean {
-	if (typeof value !== 'boolean') throw new TypeError(`${name} must be a boolean.`);
 	return value;
 }
 

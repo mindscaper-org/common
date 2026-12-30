@@ -6,6 +6,7 @@ import test from 'node:test';
 import {
 	booleanOr, finiteNumberOr, isFiniteNumber, isNonBlankString, isNonEmptyString, stringOr, trimmedStringOr,
 } from '../src/common/foundation/scalar-admission.ts';
+import { requireBoolean, requireNonEmptyString } from '../src/common/foundation/required-value.ts';
 
 test('finite number admission preserves signed zero and avoids coercion', () => {
 	const numbers = [-0, 0, Number.MIN_VALUE, -Number.MAX_VALUE];
@@ -83,4 +84,15 @@ test('nonblank admission accepts text with surrounding whitespace and rejects wh
 	assert.ok(isNonEmptyString(whitespace));
 	if (isNonBlankString(whitespace)) assert.fail('Whitespace alone is blank.');
 	assert.equal(whitespace.length, 1);
+});
+
+test('required scalars retain false and whitespace with the original error labels', () => {
+	assert.equal(requireBoolean(false, 'Enabled'), false);
+	assert.equal(requireNonEmptyString('  ', 'Name'), '  ');
+	assert.throws(() => requireBoolean('false', 'Enabled'), {
+		name: 'TypeError', message: 'Enabled must be a boolean.',
+	});
+	assert.throws(() => requireNonEmptyString('', 'Name'), {
+		name: 'TypeError', message: 'Name must be a non-empty string.',
+	});
 });

@@ -1,19 +1,15 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { requireRecordValue, requireArray, requireBoolean } from '../foundation/required-value.ts';
 
 export type ProjectDataRecord = Record<string, unknown>;
 
 export function projectRecord(value: unknown, name: string): ProjectDataRecord {
-	if (!isNonArrayObject(value)) {
-		throw new TypeError(`${name} must be an object.`);
-	}
-	return value as ProjectDataRecord;
+	return requireRecordValue(value, name) as ProjectDataRecord;
 }
 
 export function projectArray(value: unknown, name: string): readonly unknown[] {
-	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value;
+	return requireArray(value, name);
 }
 
 export function projectString(value: unknown, name: string, allowEmpty = false) {
@@ -45,8 +41,7 @@ export function projectOptionalId(value: unknown, name: string): string | null {
 }
 
 export function projectBoolean(value: unknown, name: string): boolean {
-	if (typeof value !== 'boolean') throw new TypeError(`${name} must be a boolean.`);
-	return value;
+	return requireBoolean(value, name);
 }
 
 export function projectSafeInteger(value: unknown, minimum: number, name: string) {

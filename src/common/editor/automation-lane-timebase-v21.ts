@@ -4,7 +4,7 @@ import type { AutomationLaneTimebaseV21 } from './automation-lane-v21.ts';
 import { createIndexedBeatFrameProjector } from './indexed-tempo-projector.ts';
 import { sampleFrameToBeat } from './timeline-tempo-inverse.ts';
 import { compareRationals, normalizeRational, type HoldTempoMap, type Rational } from './timeline-time.ts';
-import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { requireNonNegativeSafeInteger as nonNegativeSafeInteger, requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
 
 export interface AutomationLaneTimebaseOptionsV21 {
 	readonly sampleRate: number;
@@ -93,18 +93,4 @@ function canonicalRational(value: unknown) {
 		throw new RangeError('An automation position must be a canonical safe-integer rational.');
 	}
 	return normalizeRational({ num: Number(record.num), den: Number(record.den) });
-}
-
-function nonNegativeSafeInteger(value: unknown, name: string) {
-	if (!isSafeIntegerInRange(value, 0)) {
-		throw new RangeError(`${name} must be a non-negative safe integer.`);
-	}
-	return Number(value);
-}
-
-function positiveSafeInteger(value: unknown, name: string) {
-	if (!isSafeIntegerInRange(value, 1)) {
-		throw new RangeError(`${name} must be a positive safe integer.`);
-	}
-	return Number(value);
 }

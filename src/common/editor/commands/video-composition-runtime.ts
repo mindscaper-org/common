@@ -6,9 +6,8 @@ import {
 } from '../video-clip-composition.ts';
 import type { EditorCommandProject } from './protocol.ts';
 import type { VideoCompositionCommandHandlers } from './video-composition.ts';
-import { isNonArrayObject } from '../../foundation/non-array-object.ts';
-import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { requireRecordValue, requireNonEmptyString as nonEmptyString } from '../../foundation/required-value.ts';
 
 type DataRecord = Record<string, unknown>;
 
@@ -56,10 +55,7 @@ function recordArray(value: unknown, name: string) {
 }
 
 function dataRecord(value: unknown, name: string) {
-	if (!isNonArrayObject(value)) {
-		throw new TypeError(`${name} must be an object.`);
-	}
-	return value as DataRecord;
+	return requireRecordValue(value, name) as DataRecord;
 }
 
 function dataProperty(value: DataRecord, key: string, name: string): unknown {
@@ -68,11 +64,4 @@ function dataProperty(value: DataRecord, key: string, name: string): unknown {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;
-}
-
-function nonEmptyString(value: unknown, name: string): string {
-	if (!isNonEmptyString(value)) {
-		throw new TypeError(`${name} must be a non-empty string.`);
-	}
-	return value;
 }

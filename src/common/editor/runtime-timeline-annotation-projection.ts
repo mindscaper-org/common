@@ -13,6 +13,7 @@ import {
 	type HoldTempoMap,
 	type RationalInput,
 } from './timeline-time.ts';
+import { requireNonNegativeSafeInteger as nonNegativeSafeInteger, requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
 
 export interface RuntimeTimelineAnnotationProject extends Readonly<Record<string, unknown>> {
 	readonly sampleRate: number;
@@ -350,18 +351,4 @@ function stableId(value: unknown, name: string) {
 		throw new TypeError(`${name} must be a canonical non-empty string.`);
 	}
 	return value;
-}
-
-function nonNegativeSafeInteger(value: unknown, name: string) {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) {
-		throw new RangeError(`${name} must be a non-negative safe integer.`);
-	}
-	return Number(value);
-}
-
-function positiveSafeInteger(value: unknown, name: string) {
-	if (!Number.isSafeInteger(value) || Number(value) <= 0) {
-		throw new RangeError(`${name} must be a positive safe integer.`);
-	}
-	return Number(value);
 }

@@ -8,6 +8,7 @@ import {
 } from './sequence-timecode.ts';
 import { requireNonNegativeSafeInteger as nonNegativeInteger } from '../foundation/safe-integer-range.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { requireRecordValue as record } from '../foundation/required-value.ts';
 
 /**
  * The wire contract for what an ingest probe reports about a video source.
@@ -267,11 +268,6 @@ function rejectUnknownKeys(value: Record<string, unknown>, allowed: readonly str
 	for (const key of Object.keys(value)) {
 		if (!allowed.includes(key)) throw new RangeError(`${name} carries the unsupported key ${key}.`);
 	}
-}
-
-function record(value: unknown, name: string) {
-	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
-	return value as Record<string, unknown>;
 }
 
 function optionalBoolean(value: unknown, name: string) {

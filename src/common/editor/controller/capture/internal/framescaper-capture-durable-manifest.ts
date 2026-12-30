@@ -5,7 +5,7 @@ import type {
 	FramescaperCaptureStreamManifestV1,
 } from '../../../framescaper-capture-session-manifest.ts';
 import type { FramescaperCaptureSessionManifestRepository } from '../../../storage/framescaper-capture-session-manifest-repository.ts';
-import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
+import { isSafeIntegerInRange, addSafeIntegers } from '../../../../foundation/safe-integer-range.ts';
 import { sameJsonRepresentation } from '../../../../foundation/json-representation.ts';
 
 export function timestamp(value: number, name: string) {
@@ -53,9 +53,7 @@ export function packetTiming(
 }
 
 export function exactSum(left: number, right: number, name: string) {
-	const result = left + right;
-	if (!Number.isSafeInteger(result)) throw new RangeError(`${name} exceeds the safe integer range.`);
-	return result;
+	return addSafeIntegers(left, right, name);
 }
 
 export async function removeCaptureManifest(
