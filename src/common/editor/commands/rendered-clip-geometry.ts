@@ -50,7 +50,7 @@ export function* renderedClipGeometrySteps<Clip extends RenderedGeometryClip, Tr
 		const targets = [...relatedIds].flatMap(id => entryById.get(id) ?? [])
 			.sort((left, right) => left.index - right.index).map(item => item.entry);
 		for (const { clip } of targets) remaining.delete(clip.id);
-		const ratio = targets[0]!.ratio;
+		const ratio = targets[0].ratio;
 		if (targets.some(target => Math.abs(target.ratio - ratio) > 1 / Math.max(1, target.clip.durationFrames))) {
 			throw new RangeError('Related clips produced inconsistent effect duration ratios.');
 		}

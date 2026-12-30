@@ -156,7 +156,7 @@ async function validate(sourceValue: Readonly<LinearWorkingPixelFrameV1>,
 		const matched = await owner.run(async () => {
 			const initial = owner.floats(plan.source.width * plan.source.height * 4), budget = new RepairTaskBudgetV1(check);
 			Reflect.apply(SET, initial, [source.pixels]);
-			let current: Readonly<LinearWorkingPixelFrameV1> = Object.freeze({ descriptor: maskPlan?.sourceDescriptor ?? plan.source, pixels: initial }), backing = initial.buffer;
+			let current = Object.freeze({ descriptor: maskPlan?.sourceDescriptor ?? plan.source, pixels: initial }), backing = initial.buffer;
 			check();
 			if (masks) current = await replayPixelFrameWebGl2MaskReferenceCurrentV1(masks.plan, current, owner, masks.receipts, check, resources, masks.scope, signal, repairPhaseValue);
 			else {

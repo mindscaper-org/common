@@ -71,7 +71,7 @@ interface StageSpec {
 const MAXIMUM_SLOT_BYTES = 64 * 1024 * 1024;
 const JSON_MEDIA = 'application/json';
 const MATRIX_MEDIA = 'application/vnd.soundscaper.embedding-matrix-v1';
-const STAGE_SPECS: Readonly<Record<StageId, StageSpec>> = Object.freeze({
+const STAGE_SPECS = Object.freeze({
 	'assemble-captions': stage('transcribe-captions', [slot('transcript', 'transcript'),
 		slot('word-alignment', 'word-alignment', true)], ['captions']),
 	'propose-cleanup': stage('clean-filler-silence', [slot('voice-activity', 'voice-activity'),

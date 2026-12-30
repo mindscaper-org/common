@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import type { CaptureDestination, CapturePhase } from '../../../../framescaper-capture-domain.ts';
+import type { CapturePhase } from '../../../../framescaper-capture-domain.ts';
 import { constrainWebVcrCropToAspect } from '../../../../web-vcr-geometry.ts';
 import {
 	normalizeWebVcrAspect,
@@ -241,7 +241,7 @@ export function createFramescaperWebVcrController(
 			frozen = freezeFramescaperWebVcrTake(host, requiredSessionReference());
 			options.adapter.freezeCrop(host.crop);
 			const defaults = capture().snapshot.setupDefaults;
-			const destination: CaptureDestination = defaults?.destination ?? 'both';
+			const destination = defaults?.destination ?? 'both';
 			hostRecoveryRequested = false;
 			notify();
 			await admission.prepare();

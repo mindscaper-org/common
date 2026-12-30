@@ -28,7 +28,7 @@ const AUDIO_RATE = Object.freeze({
 	'enhance-dialogue': 48_000,
 	'reduce-reverb': 44_100,
 	'separate-dialogue-music-effects': 44_100,
-} as const);
+});
 
 export async function deriveLocalAssistanceGuidedReviewAuthority(
 	workflowId: AssistanceGuidedWorkflowId,

@@ -114,12 +114,12 @@ export function parseCrossProductHandoffLaunchIntent(
 	if (handoffs.length !== 1 || entries.length !== 1) {
 		throw new TypeError('A cross-product handoff URL must carry exactly one handoff parameter.');
 	}
-	if (handoffs[0]![1].length > MAXIMUM_HANDOFF_VALUE_LENGTH) {
+	if (handoffs[0][1].length > MAXIMUM_HANDOFF_VALUE_LENGTH) {
 		throw new RangeError('The cross-product handoff value exceeds its JSON budget.');
 	}
 	let decoded: unknown;
 	try {
-		decoded = JSON.parse(handoffs[0]![1]);
+		decoded = JSON.parse(handoffs[0][1]);
 	} catch (error) {
 		throw new SyntaxError('The cross-product handoff intent is not valid JSON.', { cause: error });
 	}

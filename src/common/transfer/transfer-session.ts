@@ -356,14 +356,14 @@ function refusedImportRecord(
 ): TransferImportRecord {
 	return Object.freeze({
 		index,
-		outcome: 'failed' as const,
+		outcome: 'failed',
 		projectId: entry.entryId,
 		title: transferArchiveTitle(entry.name),
 		byteLength: entry.byteLength,
 		reasonCode: stopped?.code ?? null,
 		reason: stopped?.reason ?? 'The archive import reported no outcome for this entry.',
 		// The refusal came before the write, so there is nothing to have left.
-		residue: 'none' as const,
+		residue: 'none',
 		conversionReport: null,
 	});
 }

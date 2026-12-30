@@ -89,7 +89,7 @@ export function describeTransferDownload(
 	report: TransferDownloadReport,
 	failures: readonly TransferExportFailure[] = report.exportFailures ?? [],
 ): TransferResultReport {
-	const rows: TransferResultRow[] = [
+	const rows = [
 		...report.records.map((record) => ({
 			label: record.title || record.projectId,
 			detail: record.outcome === 'saved'
@@ -164,7 +164,7 @@ export function describeTransferSend(report: TransferSendReport): TransferResult
 	const stopped = report.stopped ?? null;
 	const unanswered = report.unanswered ?? [];
 	const unsent = report.unsent ?? [];
-	const rows: TransferResultRow[] = [
+	const rows = [
 		...report.outcomes.map((outcome) => {
 			const label = sendRowLabel(report, outcome);
 			if (outcome.status === 'stored') {
@@ -311,7 +311,7 @@ export function withRefusedTransferChoices(
 			complete: false,
 		});
 	}
-	const rows: TransferResultRow[] = [
+	const rows = [
 		...report?.rows ?? [],
 		...refused.map((choice) => ({
 			label: choice.label,

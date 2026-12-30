@@ -194,5 +194,5 @@ function resolution(
 	mode: OfxEffectResolutionV26['mode'],
 	reportsDegradation: boolean,
 ): OfxEffectResolutionV26 {
-	return Object.freeze({ mode, authoredStatePreserved: true as const, reportsDegradation });
+	return Object.freeze({ mode, authoredStatePreserved: true, reportsDegradation });
 }

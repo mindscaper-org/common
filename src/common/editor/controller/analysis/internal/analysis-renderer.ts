@@ -71,7 +71,7 @@ export function createAnalysisRenderer<Project extends AnalysisRenderProject, Bu
 		scope: string,
 		range: AnalysisRange,
 		signal: AbortSignal | null = null,
-		selectedTrackId: string | null = dependencies.getSelectedTrackId(),
+		selectedTrackId = dependencies.getSelectedTrackId(),
 	): Promise<AnalysisAudioBuffer> => {
 		const project = dependencies.getProject();
 		const masterInputs = scope === 'master' ? projectAnalysisMasterRangeInputs(project, range.endFrame) : null;

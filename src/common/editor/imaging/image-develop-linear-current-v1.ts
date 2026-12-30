@@ -55,7 +55,7 @@ export async function withImageDevelopLinearCurrentV1<Result>(value: unknown,
 		const initial = owner.floats(prepared.descriptor.width * prepared.descriptor.height * 4);
 		if (source.pixels instanceof Float32Array) Float32Array.prototype.set.call(initial, source.pixels);
 		else for (let index = 0; index < initial.length; index++) initial[index] = source.pixels[index] / 65535;
-		let current: Readonly<LinearWorkingPixelFrameV1> = Object.freeze({ descriptor: prepared.descriptor, pixels: initial });
+		let current = Object.freeze({ descriptor: prepared.descriptor, pixels: initial });
 		let currentBacking = initial.buffer, overlay: Readonly<ImageDevelopMaskOverlayViewV1> | undefined;
 		const replace = (pixels: Float32Array<ArrayBuffer>, descriptor = current.descriptor) => {
 			owner.retire(currentBacking); currentBacking = pixels.buffer; current = Object.freeze({ descriptor, pixels });

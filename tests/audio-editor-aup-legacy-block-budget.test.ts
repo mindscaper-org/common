@@ -419,7 +419,7 @@ function projectFile(xml: string, calls: { text: number }): {
 function trackedFile(
 	name: string,
 	bytes: Uint8Array,
-	calls: { block: number } = { block: 0 },
+	calls = { block: 0 },
 	options: { actualBytes?: Uint8Array; declaredSize?: number } = {},
 ) {
 	return {

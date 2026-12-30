@@ -16,7 +16,7 @@ type DataRecord = Readonly<Record<string, unknown>>;
 type CommitSelection = Readonly<{ selectClipId: string; selectTrackId: string }>;
 interface StagedEdit { readonly commands: readonly DataRecord[]; readonly selection: CommitSelection }
 const OPERATIONS = Object.freeze({ 'enhance-dialogue': 'speech-enhancement',
-	'reduce-reverb': 'dereverberation', 'separate-dialogue-music-effects': 'source-separation' } as const);
+	'reduce-reverb': 'dereverberation', 'separate-dialogue-music-effects': 'source-separation' });
 
 /** All inference keeps per-occurrence fences; only the final batch gains document authority. */
 export function createLocalAssistanceAudioEffectBatch(

@@ -28,7 +28,7 @@ const ROUTE_CONTROL = Object.freeze({
 	'video-browser-blob': 'bounded-browser-export-blob-publication',
 	'video-direct-mp4': 'exact-direct-mp4-webm-video-save',
 	'video-direct-webm': 'exact-direct-mp4-webm-video-save',
-} as const);
+});
 
 const BROWSER_BLOB_ROUTES = Object.freeze([
 	'scape-browser-blob',

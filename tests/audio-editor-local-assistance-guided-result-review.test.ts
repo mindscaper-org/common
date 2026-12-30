@@ -146,6 +146,6 @@ function beatWorkflow(publishBeatLabels: boolean, applyTempoMap: boolean) {
 function workflowClaim(
 	direction: 'input' | 'output', stageId: string, slotId: string, index: number,
 ) {
-	return Object.freeze({ claimVersion: 1 as const, direction,
+	return Object.freeze({ claimVersion: 1, direction,
 		claimId: index.toString(16).padStart(40, '0'), jobId: WORKFLOW_JOB_ID, stageId, slotId });
 }

@@ -42,7 +42,7 @@ function fixture() {
 	});
 	const service = createSelectionEffectExecutionService({ state, audacityEffectTargets: planner.audacityEffectTargets,
 		normalizeAudioSelectionEffectParams,
-		currentAudacityEffectParams: (type: string = state.audacityEffectType) => parameters[type] ??= {},
+		currentAudacityEffectParams: (type = state.audacityEffectType) => parameters[type] ??= {},
 		AUDIO_SELECTION_EFFECT_DEFINITIONS: { 'audacity-amplify': {}, 'audacity-repeat': { lengthChanging: true }, 'multi-tap-delay': {} },
 	});
 	return { state, service, sourceEditor, get project() { return project; },

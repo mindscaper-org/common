@@ -14,7 +14,7 @@ import {
 	createEffect,
 } from '../src/common/editor/effects.js';
 
-const TRACK = Object.freeze({ kind: 'track' as const, id: 'track-1' });
+const TRACK = Object.freeze({ kind: 'track', id: 'track-1' });
 
 test('strip and edge descriptors expose the exact schema-neutral inventory', () => {
 	const descriptors = [

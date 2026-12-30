@@ -27,7 +27,7 @@ class FakeCanvas extends FakeElement {
 	}
 }
 
-function probe(canvases: FakeCanvas[] = [new FakeCanvas()]) {
+function probe(canvases = [new FakeCanvas()]) {
 	let time = 1, surfaceVisible = true, state = 'working';
 	let scheduled: ((timestamp: number) => void)[] = [];
 	let changed: (() => void) | undefined;

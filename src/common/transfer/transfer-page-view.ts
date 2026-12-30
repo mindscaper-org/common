@@ -183,7 +183,7 @@ export function createTransferView(document: Document, title: string, summary: s
 			chooser.replaceChildren(listing);
 			return {
 				selected: () => boxes.filter((box) => box.checked).map((box) => box.value),
-				freeze: (frozen: boolean) => {
+				freeze: (frozen) => {
 					for (const box of boxes) box.disabled = frozen;
 				},
 			};

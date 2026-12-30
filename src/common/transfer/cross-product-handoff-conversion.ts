@@ -260,10 +260,10 @@ function framescaperSoundProjection(source: Record<string, unknown>): Record<str
 	const sources = records(materialized.sources, 'Framescaper sources');
 	const clips = records(materialized.clips, 'Framescaper clips');
 	const tracks = records(materialized.tracks, 'Framescaper tracks');
-	const audioClips: Record<string, unknown>[] = clips.filter(({ kind }) => kind === 'audio')
+	const audioClips = clips.filter(({ kind }) => kind === 'audio')
 		.map((clip) => ({ ...clone(clip), avLinkId: null } as Record<string, unknown>));
 	const retainedClipIds = new Set(audioClips.map(({ id }) => String(id)));
-	const retainedTracks: Record<string, unknown>[] = tracks
+	const retainedTracks = tracks
 		.filter(({ type }) => type === 'audio' || type === 'label')
 		.map((track) => ({
 			...clone(track),
@@ -352,21 +352,21 @@ function classifyRoots(
 		if (policy.root === 'opaqueExtensions' && hasOnlyPriorHandoffProvenance(source)) {
 			return Object.freeze({
 				...policy,
-				disposition: 'omit-with-report' as const,
+				disposition: 'omit-with-report',
 				reason: 'The prior editable-copy invocation identity is replaced by this invocation.',
 			});
 		}
 		if (policy.disposition === 'refuse' && empty(value)) return Object.freeze({
-			...policy, disposition: 'omit-with-report' as const,
+			...policy, disposition: 'omit-with-report',
 			reason: `${policy.root} is empty; no unsupported authority is carried into the copy.`,
 		});
 		if (policy.disposition === 'materialize-fallback' && empty(value)) return Object.freeze({
-			...policy, disposition: 'omit-with-report' as const,
+			...policy, disposition: 'omit-with-report',
 			reason: `${policy.root} is empty; no fallback needs to be materialized.`,
 		});
 		if (family === SOUNDSCAPER_PROJECT_SCHEMA_FAMILY
 			&& policy.disposition === 'materialize-fallback') return Object.freeze({
-			...policy, disposition: 'refuse' as const,
+			...policy, disposition: 'refuse',
 			reason: `${policy.reason} No authenticated repository-owned materializer is available, so the copy is refused.`,
 		});
 		return policy;
@@ -406,8 +406,8 @@ function conversionReport(
 		});
 	});
 	return Object.freeze({
-		kind: 'cross-product-editable-copy-report' as const,
-		version: 1 as const,
+		kind: 'cross-product-editable-copy-report',
+		version: 1,
 		invocationId: intent.invocationId,
 		refused,
 		source: Object.freeze({ ...intent.source, sha256: canonicalJsonSha256(source) }),
@@ -465,12 +465,12 @@ function reconcileConvertedRoots(
 			&& canonicalJsonSha256(sourceValue) === canonicalJsonSha256(destinationValue)) return decision;
 		if (nonempty(sourceValue) && empty(destinationValue)) return Object.freeze({
 			...decision,
-			disposition: 'omit-with-report' as const,
+			disposition: 'omit-with-report',
 			reason: 'The source root has no destination-supported editable members and is omitted.',
 		});
 		return Object.freeze({
 			...decision,
-			disposition: 'materialize-fallback' as const,
+			disposition: 'materialize-fallback',
 			reason: 'The destination owner projected this root to its supported editable semantics.',
 		});
 	}));

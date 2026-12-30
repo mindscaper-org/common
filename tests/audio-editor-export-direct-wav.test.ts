@@ -77,7 +77,7 @@ function wavLayout(plan: WavPlan): ReturnType<typeof inspectWavLayout> {
 }
 
 function createFixture(
-	plan: WavPlan = directWavPlan(),
+	plan = directWavPlan(),
 	options: DirectExportFixtureOptions = {},
 ) {
 	return createDirectPcmExportFixture(plan, {

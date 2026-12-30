@@ -94,12 +94,12 @@ function nativeExecution(
 	}> = {},
 ): PlatformNativeMediaV15Execution {
 	return Object.freeze({
-		kind: 'native-media-v15' as const,
+		kind: 'native-media-v15',
 		profileId,
 		hardwarePolicy: options.hardware
 			? 'hardware-first-identical-cpu-retry' as const : 'native-cpu' as const,
 		captionPolicy: options.imageSequence
-			? Object.freeze({ muxCodec: null, burnIn: 'supported-alpha-composite' as const })
+			? Object.freeze({ muxCodec: null, burnIn: 'supported-alpha-composite' })
 			: options.alpha ? ALPHA_CAPTIONS : MOV_TEXT_CAPTIONS,
 		companionAudio: options.imageSequence ? IMAGE_SEQUENCE_AUDIO : null,
 	});

@@ -173,7 +173,7 @@ test('every installed Audacity binding round-trips through the browser matcher',
 });
 
 test('workspace shortcut resolution rejects product-disabled actions and submenu containers', () => {
-	const disabledActionIds: readonly string[] = Object.freeze(['record']);
+	const disabledActionIds = Object.freeze(['record']);
 	const runtime = {
 		recording: { startNewTrack: () => 'recorded' },
 		track: { openAlignMenu: () => 'aligned', openSortMenu: () => 'sorted' },

@@ -72,7 +72,7 @@ export function createEffectPresetActions(
 	const { effectLibraryState: state } = scope;
 	const list = createOwnedEffectPresetCatalog(state, scope.listAudioEditorEffectPresets);
 	return Object.freeze({
-		list: (effectType: string = state.audacityEffectType) => (
+		list: (effectType = state.audacityEffectType) => (
 			list(effectType)
 		),
 		apply: restricted('audioEffects', writableLibraryAction(scope, scope.applyEffectPreset)),

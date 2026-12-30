@@ -17,7 +17,7 @@ const VISUAL_CAPABILITIES = Object.freeze({
 	videoGenerators: 'org.soundscaper.capability.video-generators',
 	videoMasksMattes: 'org.soundscaper.capability.video-masks-mattes',
 	videoStills: 'org.soundscaper.capability.video-stills',
-} as const);
+});
 
 test('V24 visual capabilities are exact globally known identities without generic fallback authority', () => {
 	for (const [key, featureId] of Object.entries(VISUAL_CAPABILITIES)) {

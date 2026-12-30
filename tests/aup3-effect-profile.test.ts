@@ -140,7 +140,7 @@ for (const rackScope of ['track', 'master'] as const) {
 		}, createEffect('audacity-compressor', { id: 'compressor' })];
 		const project = projectWithEffects(rackScope === 'track' ? modeledEffects : []);
 		if (rackScope === 'track') {
-			(project.tracks[0] as Record<string, unknown>).opaqueExtensions = { effects: [opaqueRack] };
+			(project.tracks[0]).opaqueExtensions = { effects: [opaqueRack] };
 		} else {
 			project.master = { effects: modeledEffects };
 			(project as Record<string, unknown>).opaqueExtensions = { aup4MasterEffects: opaqueRack };

@@ -71,7 +71,7 @@ const COLLECTIONS = Object.freeze({
 		'video-caption-track/set', 'captionTrackId', 'expectedCaptionTrack', 'captionTrack'),
 	automationLanes: collection('automationLanes', 'id',
 		'automation-lane/set', 'laneId', 'expected', 'lane'),
-} as const);
+});
 
 
 export function createFramescaperFinishingDialogModel(input: Readonly<{

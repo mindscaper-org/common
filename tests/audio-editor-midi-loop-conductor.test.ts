@@ -40,7 +40,7 @@ test('constant-clock MIDI repeats retain their compact conductor and note delive
 
 function at<Value extends Readonly<{ frame: number }>>(events: readonly Value[], frame: number) {
 	for (let index = events.length - 1; index >= 0; index -= 1) {
-		const event = events[index]!;
+		const event = events[index];
 		if (event.frame <= frame) return event;
 	}
 	return undefined;

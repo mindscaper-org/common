@@ -31,10 +31,8 @@ for (const required of ['target', 'headers-archive', 'headers-root', 'output', '
 if (!OS_AUDIO_CODEC_HOST_TARGETS.includes(argumentsByName.target)) {
 	throw new TypeError('The build target must be mac-arm64, win-x64, or win-arm64.');
 }
-if (argumentsByName.target === 'mac-arm64') {
-	if (!argumentsByName['macos-sdk']) {
-		throw new TypeError('--macos-sdk=... is required for mac-arm64.');
-	}
+if (argumentsByName.target === 'mac-arm64' && !argumentsByName['macos-sdk']) {
+	throw new TypeError('--macos-sdk=... is required for mac-arm64.');
 }
 const repositoryRoot = resolve(argumentsByName.root || process.cwd());
 const outputRoot = exclusiveDirectory(absolutePath(argumentsByName.output, 'Build output root'));

@@ -65,8 +65,8 @@ export async function executeVideoKeyframeEncoder(
 		...(!!assertCurrent && { assertCurrent }),
 	});
 	return Object.freeze({
-		exitCode: 0 as const,
-		videoEncoder: 'ffmpeg' as const,
+		exitCode: 0,
+		videoEncoder: 'ffmpeg',
 		frameCount: workload.frameCount,
 		frameBytes: workload.frameBytes,
 		totalRgbaBytes: workload.totalRgbaBytes,

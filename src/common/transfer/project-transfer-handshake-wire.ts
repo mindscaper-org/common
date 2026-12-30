@@ -288,7 +288,7 @@ export function admitProjectTransferPayload(
 	if (!(value instanceof Uint8Array) || Object.getPrototypeOf(value) !== Uint8Array.prototype) {
 		throw projectTransferError('INVALID_FIELD', `${field} must be an ordinary Uint8Array.`, field);
 	}
-	const buffer: ArrayBufferLike = value.buffer;
+	const buffer = value.buffer;
 	if (typeof SharedArrayBuffer !== 'undefined' && buffer instanceof SharedArrayBuffer) {
 		throw projectTransferError('SHARED_MEMORY_FORBIDDEN', `${field} must not be backed by SharedArrayBuffer.`, field);
 	}
@@ -437,7 +437,7 @@ function asClosedRecord(
 	}
 	const record = value as Readonly<Record<string, unknown>>;
 	assertClosedKeySet(record, new Set(keys));
-	const fields: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+	const fields = Object.create(null) as Record<string, unknown>;
 	for (const key of keys) fields[key] = requireProjectTransferField(record, key);
 	return fields;
 }

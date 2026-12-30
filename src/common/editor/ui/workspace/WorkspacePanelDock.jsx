@@ -301,12 +301,10 @@ export default function WorkspacePanelDock({
 			else if (event.key === 'ArrowRight') next.width += step;
 			else if (event.key === 'ArrowUp') next.height -= step;
 			else next.height += step;
-		} else {
-			if (event.key === 'ArrowLeft') next.x -= step;
-			else if (event.key === 'ArrowRight') next.x += step;
-			else if (event.key === 'ArrowUp') next.y -= step;
-			else next.y += step;
-		}
+		} else if (event.key === 'ArrowLeft') next.x -= step;
+		else if (event.key === 'ArrowRight') next.x += step;
+		else if (event.key === 'ArrowUp') next.y -= step;
+		else next.y += step;
 		const geometry = clampFloatingPanelGeometry(next, workspaceBounds, panelId);
 		setActiveFloatingPanelId(panelId);
 		run(() => controller.actions.preferences.setPanel(panelId, {

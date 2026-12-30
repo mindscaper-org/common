@@ -32,7 +32,7 @@ const rangeArbitrary: fc.Arbitrary<EditingRange> = fc
 const rangesArbitrary = fc.array(rangeArbitrary, { minLength: 1, maxLength: 10, size: 'max' });
 
 function merge(ranges: readonly EditingRange[]) {
-	return mergeEditingRanges(ranges) as EditingRange[];
+	return mergeEditingRanges(ranges);
 }
 
 /** The same union, worked out one frame at a time. */

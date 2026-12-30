@@ -67,7 +67,7 @@ interface Harness {
 	clock: number;
 }
 
-function createStore(disk: Disk = createDisk(), startAt = 1_700_000_000_000): Harness {
+function createStore(disk = createDisk(), startAt = 1_700_000_000_000): Harness {
 	const harness = { disk, clock: startAt } as Harness;
 	return Object.assign(harness, {
 		store: new DesktopPluginQuarantine({

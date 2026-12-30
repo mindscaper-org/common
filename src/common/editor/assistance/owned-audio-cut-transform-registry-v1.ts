@@ -60,7 +60,7 @@ const WORKFLOW_BY_TRANSFORM = Object.freeze({
 	'publish-transcript-index': 'index-transcript',
 	'propose-tempo-map': 'detect-beats-tempo',
 	'normalize-cuts': 'mark-cuts',
-} as const);
+});
 
 export function createAssistanceOwnedAudioCutTransformRegistryV1(
 	optionsValue: AssistanceOwnedAudioCutTransformRegistryOptionsV1,

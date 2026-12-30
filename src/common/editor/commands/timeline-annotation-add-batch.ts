@@ -29,8 +29,8 @@ export function dispatchTimelineAnnotationAppendRuns<Command extends TypedComman
 			try { for (const child of additions) dispatchChild(project, child); }
 			finally { if (prior) ownedRuns.set(project, prior); else ownedRuns.delete(project); }
 		} else if (index > first) {
-			for (let child = first; child < index; child += 1) dispatchChild(project, commands[child]!);
-		} else { dispatchChild(project, commands[index]!); index += 1; }
+			for (let child = first; child < index; child += 1) dispatchChild(project, commands[child]);
+		} else { dispatchChild(project, commands[index]); index += 1; }
 	}
 }
 

@@ -90,7 +90,7 @@ export function createVideoEffectService(runtime: VideoEffectServiceRuntime) {
 	}
 
 	function addVideoClipEffect(
-		clipId: string | null = state.selectedClipId,
+		clipId = state.selectedClipId,
 		type: string,
 		options: AddVideoEffectOptions = {},
 	): string | null {

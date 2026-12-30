@@ -99,7 +99,7 @@ export function createSelectionEffectPreviewService(runtime: SelectionEffectPrev
 			fullIndex,
 			spectralSelection: audacitySpectralEffectContext(full, definition),
 		}));
-		const targets: PreviewTarget[] = fullPreviewTargets.map(({ full, fullIndex, spectralSelection }) => {
+		const targets = fullPreviewTargets.map(({ full, fullIndex, spectralSelection }) => {
 			if (placeExactClips || analyzePhaseOnly) return { full, fullIndex, spectralSelection, preview: full, input: full, offsetFrames: full.startFrame - previewStartFrame };
 			if (matchEq && (request.matchEq?.analyzeOnly || request.matchEq?.captureReference)) return {
 				full, fullIndex, spectralSelection, preview: full, input: full, offsetFrames: full.startFrame - previewStartFrame,

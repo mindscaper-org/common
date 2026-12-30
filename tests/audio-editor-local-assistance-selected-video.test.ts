@@ -445,7 +445,7 @@ function videoFixture(
 		assertCurrent: () => void;
 	}>> = [];
 	const visualRequests: Array<Readonly<{ timing: Readonly<{ frames: readonly unknown[] }> }>> = [];
-	const resolvedStore: VideoOriginalStoreFixture = store ?? {
+	const resolvedStore = store ?? {
 		async loadMediaAsset(storageKey) {
 			events.push(`owned:${storageKey}`);
 			return videoBlob();

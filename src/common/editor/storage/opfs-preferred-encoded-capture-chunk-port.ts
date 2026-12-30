@@ -239,7 +239,7 @@ export class OpfsPreferredEncodedCaptureChunkPort {
 		const backend: EncodedCaptureChunkBackend = await this.#opfs.directory()
 			? 'opfs'
 			: 'chunk-fallback';
-		const selected = Object.freeze({ version: 1, token, sourceId, backend } as const);
+		const selected = Object.freeze({ version: 1, token, sourceId, backend });
 		if (await this.#values.putIfAbsent(selectionKey(token), selected)) return selected;
 		const raced = await this.#selection(token);
 		if (!raced || raced.sourceId !== sourceId) {

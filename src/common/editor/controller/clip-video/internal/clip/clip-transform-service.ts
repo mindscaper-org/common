@@ -89,7 +89,7 @@ export function createClipTransformService(
 	}
 
 	function moveClips(
-		clipId: string | null = dependencies.getSelectedClipId(),
+		clipId = dependencies.getSelectedClipId(),
 		trackId?: string | null,
 		timelineStartFrame?: unknown,
 		options: ClipMoveOptions = {},
@@ -159,7 +159,7 @@ export function createClipTransformService(
 	}
 
 	function moveClipsToNewTrack(
-		clipId: string | null = dependencies.getSelectedClipId(),
+		clipId = dependencies.getSelectedClipId(),
 		timelineStartFrame: unknown = 0,
 		options: ClipMoveOptions = {},
 	): string | null {
@@ -428,7 +428,7 @@ export function createClipTransformService(
 	}
 
 	function overwriteClips(
-		clipId: string | null = dependencies.getSelectedClipId(),
+		clipId = dependencies.getSelectedClipId(),
 		trackId?: string | null,
 		changes: ClipTransformChanges = {},
 	): unknown {

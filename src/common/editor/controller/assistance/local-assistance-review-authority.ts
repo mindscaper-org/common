@@ -19,7 +19,7 @@ const OUTPUT_AUDIO_RATES = Object.freeze({
 	'speech-enhancement': 48_000,
 	'dereverberation': 44_100,
 	'source-separation': 44_100,
-} as const);
+});
 
 const REVIEW_AUTHORITY_BY_MEDIA = new WeakMap<object, LocalAssistanceReviewAuthority>();
 

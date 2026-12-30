@@ -32,7 +32,7 @@ export function assignAup4OverlapLanes<Clip extends OverlapClip>(clips: readonly
 
 function assignLinearPhase<Clip extends OverlapClip>(clips: readonly Clip[], cursor: number, lanes: Clip['id'][][], ends: number[]) {
 	for (; cursor < clips.length; cursor++) {
-		const clip = clips[cursor]!;
+		const clip = clips[cursor];
 		const start = nonNegativeFrame(clip.timelineStartFrame, `clip ${clip.id as string} timelineStartFrame`);
 		const end = start + positiveFrame(clip.durationFrames, `clip ${clip.id as string} durationFrames`);
 		let lane = ends.findIndex(previous => previous <= start);
@@ -47,7 +47,7 @@ function assignLinearPhase<Clip extends OverlapClip>(clips: readonly Clip[], cur
 function assignWidePhase<Clip extends OverlapClip>(clips: readonly Clip[], cursor: number, lanes: Clip['id'][][], ends: number[]) {
 	const available = new AvailableOverlapLanes(ends);
 	for (; cursor < clips.length; cursor++) {
-		const clip = clips[cursor]!;
+		const clip = clips[cursor];
 		const start = nonNegativeFrame(clip.timelineStartFrame, `clip ${clip.id as string} timelineStartFrame`);
 		const end = start + positiveFrame(clip.durationFrames, `clip ${clip.id as string} durationFrames`);
 		let lane = available.take(start);

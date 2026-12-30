@@ -207,7 +207,7 @@ export function createTimelineAnnotationService(
 
 	function selectAnnotations(
 		annotationIds: readonly string[],
-		focusedAnnotationId: string | null = annotationIds.at(-1) ?? null,
+		focusedAnnotationId = annotationIds.at(-1) ?? null,
 	): readonly string[] | null {
 		dependencies.lifetime.assertActive();
 		if (dependencies.editingBlocked()) return null;

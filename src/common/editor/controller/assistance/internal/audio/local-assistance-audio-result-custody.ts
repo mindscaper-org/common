@@ -92,7 +92,7 @@ const OUTPUT_PROFILES = Object.freeze({
 		modelId: 'tiger-dnr', version: '1.0.0', role: 'separated-audio',
 		sampleRate: 44_100, slots: Object.freeze(['dialogue', 'music', 'effects']),
 	}),
-} as const);
+});
 const SLOT_ORDER = new Map<LocalAssistanceAudioOutputSlot, number>([
 	['enhanced-audio', 0], ['dereverberated-audio', 0],
 	['dialogue', 0], ['music', 1], ['effects', 2],
@@ -116,7 +116,7 @@ export function assertLocalAssistanceAudioResultCurrent(
 ): void {
 	const current = normalizeDescriptor(value);
 	if (current.fingerprint !== expected.fingerprint
-		|| current.outputs.some((output, index) => output.bytes !== expected.outputs[index]!.bytes)) {
+		|| current.outputs.some((output, index) => output.bytes !== expected.outputs[index].bytes)) {
 		throw new Error('The reviewed assistance audio result changed before publication.');
 	}
 }
@@ -252,7 +252,7 @@ function normalizeOutput(
 		throw new RangeError(`${label} Blob custody disagrees with its exact byte claim.`);
 	}
 	const claim = Object.freeze({
-		claimVersion: 1 as const, claimId: String(claimRecord.claimId), jobId: String(claimRecord.jobId),
+		claimVersion: 1, claimId: String(claimRecord.claimId), jobId: String(claimRecord.jobId),
 		role: profile.role, mediaType: 'audio/wav', byteLength: Number(claimRecord.byteLength),
 		sha256: String(claimRecord.sha256),
 	}) as LocalAssistanceAudioOutputClaim;
@@ -265,9 +265,9 @@ function normalizeOutput(
 		throw new TypeError(`${label} has invalid reviewed Float32 WAV geometry.`);
 	}
 	const review = Object.freeze({
-		kind: 'audio-wave' as const, role: profile.role,
+		kind: 'audio-wave', role: profile.role,
 		sampleRate: profile.sampleRate, channelCount: Number(reviewRecord.channelCount),
-		frameCount: Number(reviewRecord.frameCount), sampleFormat: 'float32' as const,
+		frameCount: Number(reviewRecord.frameCount), sampleFormat: 'float32',
 	});
 	if (claim.byteLength !== localAssistanceCanonicalWaveByteLength(
 		review.sampleRate, review.channelCount, review.frameCount,

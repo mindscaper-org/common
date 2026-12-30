@@ -106,7 +106,7 @@ function desktopVideoCodecBridge(options: unknown) {
 		close: 'closeDesktopVideoCodecInput', execute: 'executeDesktopVideoCodecOperation',
 		stat: 'statDesktopVideoCodecOutput', read: 'readDesktopVideoCodecOutput',
 		delete: 'deleteDesktopVideoCodecOperation', cancel: 'cancelDesktopVideoCodecOperation',
-	} as const);
+	});
 	const result: Record<string, (...arguments_: unknown[]) => unknown> = {};
 	for (const [name, fileServiceName] of Object.entries(names)) {
 		const method = callable(fileService, fileServiceName);

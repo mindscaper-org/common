@@ -387,7 +387,7 @@ export function createRackEffectService(runtime: RackEffectServiceRuntime) {
 
 	function pasteEffectStack(
 		scope: string,
-		trackId: string | null = state.selectedTrackId,
+		trackId = state.selectedTrackId,
 	): ControllerRackEffect[] | null {
 		if (editingBlocked()) return null;
 		if (state.effectClipboard === null) throw createLocalizedError(Error, copy, 'pasteEffectsClipboardRequired', undefined, { fallback: 'Copy an effect stack before pasting.' });

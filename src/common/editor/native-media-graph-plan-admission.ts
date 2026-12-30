@@ -137,7 +137,7 @@ const LAYER_KEYS = Object.freeze(['trackId', 'trackIndex', 'clips']);
 const FORMAT_MIME_TYPES = Object.freeze({
 	mp4: 'video/mp4',
 	webm: 'video/webm',
-} as const);
+});
 
 // A plan arrives as re-parsed JSON, so an exotic prototype is never legitimate
 // here even though the other native contracts admit one.

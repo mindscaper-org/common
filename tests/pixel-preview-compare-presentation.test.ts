@@ -13,7 +13,7 @@ const samples = Object.freeze({ reference: [255, 0, 0, 255, 0, 255, 0, 127, 0, 0
 	candidate: [7, 11, 13, 255, 17, 19, 23, 0, 29, 31, 37, 127, 41, 43, 47, 255] });
 function ready(photoId: string, width = 2, height = 2) {
 	const pixels = width === 2 && height === 2 ? new Uint8Array(samples[photoId === 'candidate' ? 'candidate' : 'reference']) : new Uint8Array(width * height * 4);
-	const descriptor = Object.freeze({ schemaVersion: 1, width, height, sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' } as const);
+	const descriptor = Object.freeze({ schemaVersion: 1, width, height, sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' });
 	return Object.freeze({ outcome: 'ready', cache: 'hit', notices: Object.freeze([]),
 		preview: Object.freeze({ photoId, tier: 'fit-screen', descriptor, byteLength: pixels.byteLength,
 			outputSha256: fixtureSha256(pixels), body: new Blob([pixels]) }) });

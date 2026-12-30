@@ -43,7 +43,7 @@ export function commandFixture(count = 120, tracks = 1): CommandFixture {
 export function countPropertyReads<T extends object, Key extends keyof T>(items: T[], key: Key): () => number {
 	let reads = 0;
 	for (let index = 0; index < items.length; index += 1) {
-		items[index] = new Proxy(items[index]!, {
+		items[index] = new Proxy(items[index], {
 			get: (item, property, receiver) => {
 				if (property === key) reads += 1;
 				return Reflect.get(item, property, receiver) as unknown;

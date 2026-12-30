@@ -98,7 +98,7 @@ export function createNativeProjectOwnership(runtime: NativeProjectServiceRuntim
 		importBusy = null;
 	}
 
-	function beginSave(task: EditorTaskScope, token: EditorProjectToken, snapshot: NativeProjectDocument = requireProject()) {
+	function beginSave(task: EditorTaskScope, token: EditorProjectToken, snapshot = requireProject()) {
 		assertOwnership(task, token);
 		saveOwner = task;
 		saveRevision = snapshot.revision;

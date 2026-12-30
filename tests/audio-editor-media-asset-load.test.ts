@@ -458,7 +458,7 @@ function seedChunkedMedia(
 	store: ReturnType<typeof memoryStore>,
 	sourceId: string,
 	chunks: readonly Readonly<Record<string, unknown>>[],
-	record: Readonly<Record<string, unknown>> = chunkedMediaRecord(sourceId),
+	record = chunkedMediaRecord(sourceId),
 ) {
 	store.memory.mediaAssets.set(sourceId, structuredClone(record));
 	for (const chunk of chunks) {

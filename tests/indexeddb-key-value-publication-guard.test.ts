@@ -20,7 +20,7 @@ async function fixture() {
 		transactions++; const current = transaction(...args), objectStore = current.objectStore.bind(current);
 		current.objectStore = key => {
 			const store = objectStore(key), put = store.put.bind(store);
-			store.put = ((...values: Parameters<IDBObjectStore['put']>) => { if (key === 'settings') puts++; return put(...values); }) as IDBObjectStore['put'];
+			store.put = ((...values: Parameters<IDBObjectStore['put']>) => { if (key === 'settings') puts++; return put(...values); });
 			return store;
 		}; return current;
 	}) as IDBDatabase['transaction'];

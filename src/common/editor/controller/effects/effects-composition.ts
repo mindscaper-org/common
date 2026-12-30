@@ -211,7 +211,7 @@ export function createEffectsComposition(dependencies: EffectsCompositionDepende
 		setStatus: dependencies.setStatus,
 		publishDocumentSnapshot: dependencies.publishDocumentSnapshot,
 	});
-	const result: SelectionEffectResult = createSelectionEffectResultService<AudioBuffer>({
+	const result = createSelectionEffectResultService<AudioBuffer>({
 		activateSource: (source, signal) => dependencies.activateStoredSource(createAudioSource(source), signal ?? new AbortController().signal),
 		releaseSource: dependencies.releaseStoredSource,
 		expandSourceResult: sourceEditor.expandResult,

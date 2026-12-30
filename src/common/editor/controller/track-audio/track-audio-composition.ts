@@ -260,7 +260,7 @@ export function createTrackAudioComposition(dependencies: TrackAudioCompositionD
 		setAnalysisProcessing: (processing) => { state.analysisProcessing = processing; },
 		publish: dependencies.publishDocumentSnapshot,
 	});
-	const mixRender: MixRender = createMixRenderService({
+	const mixRender = createMixRenderService({
 		lifetime,
 		copy,
 		derivedSources: derivedAudio.derivedSources,

@@ -36,7 +36,7 @@ for (const row of MIXED_SESSION_CASES) test(`mixed ${row.action} preserves indep
 		for (const point of clip.envelope) {
 			const frame: number = clip.sourceStartFrame - I + point.frame;
 			const right: typeof ENVELOPE[number] | undefined = ENVELOPE.find(point => point.frame >= frame); assert.ok(right);
-			const left: typeof ENVELOPE[number] | undefined = [...ENVELOPE].reverse().find(point => point.frame <= frame); assert.ok(left);
+			const left = [...ENVELOPE].reverse().find(point => point.frame <= frame); assert.ok(left);
 			const expected: number = left.frame === right.frame ? left.value : left.value + (right.value - left.value) * (frame - left.frame) / (right.frame - left.frame);
 			assert.ok(Math.abs(point.value - expected) < 1e-9);
 		}

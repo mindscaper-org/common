@@ -169,7 +169,7 @@ const ENCODERS: readonly NativeMediaV14EncodeDispatchV1[] = Object.freeze([
 export const NATIVE_MEDIA_V14_NATIVE_PROFILE_DISPATCH:
 	readonly NativeMediaV14NativeProfileDispatchV1[] = Object.freeze([...DECODERS, ...ENCODERS]);
 
-const HARDWARE_ENCODERS: readonly NativeMediaV14HardwareEncodeDispatchV1[] = Object.freeze([
+const HARDWARE_ENCODERS = Object.freeze([
 	...hardwareRows('win32', 'media-foundation', 'd3d11va', false, [
 		['encode-mp4-h264', 'h264_mf', 'nv12'],
 		['encode-hevc-main10-hdr10', 'hevc_mf', 'p010le'],

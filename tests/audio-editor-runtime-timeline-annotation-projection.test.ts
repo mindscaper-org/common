@@ -283,7 +283,7 @@ test('maximum annotation and tempo maps project through one indexed timing pass'
 
 function annotationProject(
 	timelineAnnotations: readonly TimelineAnnotationV11[],
-	tempoMap: HoldTempoMap = TEMPO_MAP,
+	tempoMap = TEMPO_MAP,
 	sequenceOrder: readonly string[] = [...new Set(timelineAnnotations.map(({ sequenceId }) => sequenceId))],
 ): RuntimeTimelineAnnotationProject {
 	return {

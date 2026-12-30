@@ -147,7 +147,7 @@ const FRAME_MEDIA = 'application/vnd.soundscaper.frame-pack';
 const MAXIMUM_JSON_BYTES = 64 * 1024 * 1024;
 const MAXIMUM_SOURCE_BYTES = 16 * 1024 ** 3;
 const MAXIMUM_HELD_FRAME_PLANS = 128;
-const STAGE_SPECS: Readonly<Record<StageId, StageSpec>> = Object.freeze({
+const STAGE_SPECS = Object.freeze({
 	'sample-shot-frames': stage('index-video', [input('video', 'video'),
 		input('video-authority', 'json'), input('shot-boundaries', 'json')], 'frame-pack'),
 	'publish-video-index': stage('index-video', [input('visual-embeddings', 'matrix'),

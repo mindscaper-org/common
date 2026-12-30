@@ -57,10 +57,10 @@ interface StagedInput {
 }
 
 const CLAIMS: readonly ManifestClaim[] = Object.freeze([
-	...DESKTOP_5B_TRANSITIVE_RUNTIME_FILES.map((path: string) => ({
+	...DESKTOP_5B_TRANSITIVE_RUNTIME_FILES.map((path) => ({
 		list: 'DESKTOP_5B_TRANSITIVE_RUNTIME_FILES', path, kind: 'file' as const,
 	})),
-	...DESKTOP_RUNTIME_BUNDLED_LEAF_FILES.map((path: string) => ({
+	...DESKTOP_RUNTIME_BUNDLED_LEAF_FILES.map((path) => ({
 		list: 'DESKTOP_RUNTIME_BUNDLED_LEAF_FILES', path, kind: 'file' as const,
 	})),
 	...NIGHTLY_TEST_PAYLOAD_INPUTS.map((input: { source: string; kind: string }) => ({

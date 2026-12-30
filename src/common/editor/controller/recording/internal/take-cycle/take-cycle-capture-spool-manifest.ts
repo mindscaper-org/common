@@ -21,7 +21,7 @@ import {
 import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-range.ts';
 
-const DRAFT_VERSION = 1 as const;
+const DRAFT_VERSION = 1;
 const DRAFT_MARKER = 'take-cycle-capture-draft-v1';
 
 export function normalizeStoredDraft(record: StorageRecord): TakeCycleCaptureDraft {

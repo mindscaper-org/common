@@ -18,7 +18,7 @@ test('the versioned geometry effect is a menu-authorable numeric recipe with own
 	assert.ok(EFFECT_PROGRAM_COUNT > 20, 'The owning geometry program remains linked when other effects are added.');
 	assert.throws(() => normalizeVideoEffect(createVideoEffect(IMAGE_GEOMETRY_VIDEO_EFFECT_TYPE_V1), 'old', { allowedTypes: VIDEO_EFFECT_V5_TYPES }), /not supported/u);
 	for (const copy of await Promise.all([resolveCatalog('en'), resolveCatalog('de')])) {
-		const messages: Readonly<Record<string, string>> = copy;
+		const messages = copy;
 		assert.ok(copy[IMAGE_GEOMETRY_VIDEO_EFFECT_DEFINITION_V1.labelKey]);
 		for (const parameter of Object.values(IMAGE_GEOMETRY_VIDEO_EFFECT_DEFINITION_V1.params)) assert.ok(messages[parameter.labelKey]);
 	}

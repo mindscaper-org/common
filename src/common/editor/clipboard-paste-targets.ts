@@ -146,7 +146,7 @@ function createPasteDestinationReader<Track extends PasteTargetTrack>(
 	const bySequence = new Map<MediaType, Map<string | undefined, PasteDestinationQueue<Track>>>();
 	const anchor = selected ? tracks.indexOf(selected) : -1;
 	for (let index = anchor; index >= 0 && index < tracks.length; index++) {
-		const track = tracks[index]!;
+		const track = tracks[index];
 		const type = track.type === 'video' ? 'video' : 'audio';
 		append(byType, type, track);
 		if (sequences) {
@@ -161,7 +161,7 @@ function createPasteDestinationReader<Track extends PasteTargetTrack>(
 			? bySequence.get(type)?.get(sequences.targetSequenceBySourceTrackId.get(source.sourceTrackId))
 			: byType.get(type);
 		if (queue) while (queue.cursor < queue.tracks.length) {
-			const track = queue.tracks[queue.cursor++]!;
+			const track = queue.tracks[queue.cursor++];
 			if (!used.has(track.id)) return track;
 		}
 		return null;

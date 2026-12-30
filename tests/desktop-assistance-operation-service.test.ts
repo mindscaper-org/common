@@ -299,7 +299,7 @@ test('speaker diarization executes exact Pyannote and ERes2Net bindings through 
 			{ modelId: embedding.modelId, version: embedding.version, totalBytes: 1,
 				artifacts: [{ fileName: '3dspeaker.onnx', byteLength: 1, sha256: embedding.digest }] },
 		],
-		resolveModelPaths: async (modelId: string): Promise<Record<string, string>> => modelId === segmentation.modelId
+		resolveModelPaths: async (modelId): Promise<Record<string, string>> => modelId === segmentation.modelId
 			? { model: '/models/pyannote.onnx' }
 			: { '3dspeaker_speech_eres2net_sv_en_voxceleb_16k': '/models/eres2net.onnx' },
 	});

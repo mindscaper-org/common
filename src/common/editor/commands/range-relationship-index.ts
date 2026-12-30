@@ -62,7 +62,7 @@ export function collectRangeLinkedTrackTargets<Clip extends RangeClip, Track ext
 	const pending = project.tracks.filter(track => trackIds.has(track.id));
 	const seenLinks = new Set<unknown>();
 	for (let cursor = 0; cursor < pending.length; cursor += 1) {
-		const track = pending[cursor]!;
+		const track = pending[cursor];
 		if (!Array.isArray(track.clipIds)) throw new RangeError(`Track ${track.id} does not contain media clips.`);
 		for (const id of track.clipIds) {
 			clipIds.add(id);

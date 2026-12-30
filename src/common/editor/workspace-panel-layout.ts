@@ -397,7 +397,7 @@ export function placeWorkspacePanel<Panel extends WorkspacePanelPreference>(
 			groups.splice(absoluteIndex, 0, sourceGroup);
 		}
 		const columnAnchor = canonical[(nextVisible ?? previousVisible ?? visibleGroups[0])?.memberIds[0] ?? ''];
-		const extentAnchor = canonical[visibleGroups.find((group) => workspacePanelColumn(canonical[group.memberIds[0]]!) === (columnAnchor ? workspacePanelColumn(columnAnchor) : 0))?.memberIds[0] ?? ''];
+		const extentAnchor = canonical[visibleGroups.find((group) => workspacePanelColumn(canonical[group.memberIds[0]]) === (columnAnchor ? workspacePanelColumn(columnAnchor) : 0))?.memberIds[0] ?? ''];
 		const next = extentAnchor
 			? { ...canonical, [panelId]: withDockExtent(source, extentAnchor, placement.dock, isMeterWorkspacePanel(panelId) ? METER_PANEL_MIN_WIDTH : 80) }
 			: { ...canonical, [panelId]: withWorkspacePanelColumn(source, source, null) };

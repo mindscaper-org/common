@@ -185,7 +185,7 @@ test('a one-sample mastering region remains audible and cueable at a lower expor
 		annotation({ id: 'r-two', startFrame: 48, endFrame: 48_048 }, 'main-sequence'),
 	] });
 	const plan = createExportPlan(project, { format: 'wav', masteringSequenceId: 'album-order', sampleRate: 16_000 });
-	assert.equal(plan.masteringSequence?.segments[0]!.outputEndFrame, 1);
+	assert.equal(plan.masteringSequence?.segments[0].outputEndFrame, 1);
 	assert.equal(plan.masteringSequence?.segments[1].outputStartFrame, 32_001);
 	assert.deepEqual(plan.markers.map(({ sampleOffset, sampleLength }) => [sampleOffset, sampleLength]), [[0, 1], [32_001, 16_000]]);
 });

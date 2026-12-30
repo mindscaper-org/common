@@ -218,7 +218,7 @@ export function createClipPropertyService(
 	}
 
 	function setClipTimePitch(
-		clipId: string | null = dependencies.getSelectedClipId(),
+		clipId = dependencies.getSelectedClipId(),
 		changes: ClipTimePitchChanges = {},
 	): unknown {
 		dependencies.lifetime.assertActive();
@@ -273,7 +273,7 @@ export function createClipPropertyService(
 	}
 
 	function stretchClip(
-		clipId: string | null = dependencies.getSelectedClipId(),
+		clipId = dependencies.getSelectedClipId(),
 		changes: ClipStretchChanges = {},
 	): unknown {
 		dependencies.lifetime.assertActive();
@@ -349,11 +349,11 @@ export function createClipPropertyService(
 		}], dependencies.createId), { selectTrackId: track.id, selectClipId: clip.id });
 	}
 
-	function resetClipPitchSpeed(clipId: string | null = dependencies.getSelectedClipId()): unknown {
+	function resetClipPitchSpeed(clipId = dependencies.getSelectedClipId()): unknown {
 		return setClipTimePitch(clipId, { pitchCents: 0, speedRatio: 1, preserveFormants: false });
 	}
 
-	function toggleStretchToTempo(clipId: string | null = dependencies.getSelectedClipId()): unknown {
+	function toggleStretchToTempo(clipId = dependencies.getSelectedClipId()): unknown {
 		dependencies.lifetime.assertActive();
 		if (dependencies.editingBlocked()) return null;
 		const clip = findTimePitchClip(dependencies.getProject(), clipId);

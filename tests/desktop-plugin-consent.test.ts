@@ -314,7 +314,7 @@ test('only custom folder display paths reach preferences; scan authority stays w
 	for (const target of platforms) {
 		const picker = createPicker(...target.picks);
 		const { consent } = createConsent({ platform: target.platform, homeDirectory: target.home, picker });
-		const rawPaths: string[] = [...target.picks];
+		const rawPaths = [...target.picks];
 		for (const format of PLUGIN_FORMATS) {
 			if (!consent.supports(format)) continue;
 			consent.grant(format);

@@ -247,7 +247,7 @@ export function projectTransferImportStop(
 	if (error instanceof TransferManualImportRefusalError) {
 		return Object.freeze({ code: error.code, index, reason: describeProjectTransferError(error) });
 	}
-	return signal?.aborted ? Object.freeze({ code: 'aborted' as const, index, reason: describeProjectTransferError(error) }) : null;
+	return signal?.aborted ? Object.freeze({ code: 'aborted', index, reason: describeProjectTransferError(error) }) : null;
 }
 
 export interface AdmittedProjectTransferExportRequest {
@@ -332,7 +332,7 @@ export function admitProjectTransferImportRequest(
 		inspectProject: value.inspectProject as ProjectTransferArchiveInspect,
 		entries,
 		toArchiveInput: (value.toArchiveInput as ((bytes: Uint8Array<ArrayBuffer>) => unknown) | undefined)
-			?? ((bytes: Uint8Array<ArrayBuffer>) => new Blob([bytes], { type: PROJECT_TRANSFER_ENTRY_MIME_TYPE })),
+			?? ((bytes) => new Blob([bytes], { type: PROJECT_TRANSFER_ENTRY_MIME_TYPE })),
 		maximumEntries: admitEntryCount(value.maximumEntries),
 		maximumEntryBytes: admitEntryBytes(value.maximumEntryBytes),
 		signal: admitSignal(value.signal),

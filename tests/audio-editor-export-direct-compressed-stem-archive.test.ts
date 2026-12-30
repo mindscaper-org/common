@@ -132,7 +132,7 @@ test('noncanonical and forged compressed stem routes remain direct-ineligible', 
 	const realtime = actualPlan('mp3', { bitRate: 320 });
 	const offline = actualPlan('mp3', { bitRate: 320, livePcmBytes: 0 });
 	assert.equal(record(offline.render).strategy, 'offline');
-	const cases: Array<Readonly<{ label: string; plan: unknown }>> = [
+	const cases = [
 		changedPlan(offline, 'forged offline admission', (plan) => {
 			const admission = record(record(plan.render).offlineRenderAdmission);
 			admission.peakUsefulBinaryBytes = Number(admission.peakUsefulBinaryBytes) + 1;

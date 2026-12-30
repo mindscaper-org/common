@@ -231,7 +231,7 @@ async function pairManualSidecars(selected: Readonly<{
 	});
 	const digests = new Map<string, string>();
 	for (const { source, candidates } of unresolved) {
-		const archive = candidates.length === 1 ? candidates[0]! : await verifyUniqueArchive(
+		const archive = candidates.length === 1 ? candidates[0] : await verifyUniqueArchive(
 			source, candidates, digests, confirmArchiveRead, signal,
 		);
 		assign(archive.name, source);

@@ -40,7 +40,7 @@ const FONT_TO_TTML = Object.freeze({
 	'soundscaper-sans': 'sansSerif',
 	'soundscaper-serif': 'serif',
 	'soundscaper-mono': 'monospace',
-} as const);
+});
 const TTML_TO_FONT: Readonly<Record<string, VideoCaptionStyleV1['fontFamily']>> = Object.freeze({
 	sansSerif: 'soundscaper-sans',
 	serif: 'soundscaper-serif',

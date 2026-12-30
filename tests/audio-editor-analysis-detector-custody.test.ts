@@ -28,7 +28,7 @@ function fixture(mode: 'track' | 'group' | 'send' | 'recursive' | 'master' | 'pr
 			? { kind: 'effect-sidechain', strip: { kind: 'mixer-node', id: bus.id }, effectId: 'bus-gate' }
 			: { kind: 'effect-sidechain', strip: { kind: 'track', id: 'programme' }, effectId: 'programme-gate' },
 		position: 'post-fader', level: .75, enabled: true, channelMap: [0] };
-	const edges: MixerEdgeV21[] = [...base.mixer.edges.map(edge => mode === 'master' && edge.source.kind === 'track' && edge.source.id === 'programme'
+	const edges = [...base.mixer.edges.map(edge => mode === 'master' && edge.source.kind === 'track' && edge.source.id === 'programme'
 		? { ...edge, destination: { kind: 'output' as const, id: 'main' } }
 		: mode === 'programme-bus' && edge.source.kind === 'track' && edge.source.id === 'programme'
 			? { ...edge, destination: { kind: 'mixer-node' as const, id: bus.id } } : edge), key];

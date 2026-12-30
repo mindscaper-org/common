@@ -15,7 +15,6 @@ import type { FramescaperDesktopProjectLibraryPaths } from './framescaper-projec
 import type {
 	FramescaperDesktopProjectLibraryExactGenerationLifecycle,
 	FramescaperDesktopProjectLibraryExactPublicationBody,
-	FramescaperDesktopProjectLibraryExactPublicationDeclaration,
 } from './project-library-exact-generation-lifecycle.ts';
 import type { ExactGenerationProject } from './project-library-exact-generation-body-configuration.ts';
 import type { FramescaperDesktopProjectLibraryExactGenerationConfiguration } from './project-library-exact-generation-main.ts';
@@ -279,7 +278,7 @@ export async function persistFramescaperDesktopExactPublication(
 	await mkdir(projectDirectory, { recursive: true, mode: 0o700 });
 	const documentFile = `${entryId}/${publication.project.revision}-${contentDigest}.json`;
 	const documentPath = join(paths.projectsRoot, documentFile);
-	const declaration: Readonly<FramescaperDesktopProjectLibraryExactPublicationDeclaration> = Object.freeze({
+	const declaration = Object.freeze({
 		publicationId: publication.publicationId,
 		projectId: String(publication.project.id),
 		projectRevision: publication.project.revision,

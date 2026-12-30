@@ -25,7 +25,7 @@ import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 const FILE_FIELDS = Object.freeze(['inputPath', 'outputPath', 'maximumOutputBytes'] as const);
 const MAXIMUM_PATH_LENGTH = 4_096;
 const CONTROL_CHARACTER = /[\u0000-\u001f\u007f]/u;
-const REJECTED = Object.freeze({ status: 'rejected' } as const);
+const REJECTED = Object.freeze({ status: 'rejected' });
 
 export function createDesktopAudioExternalFfmpegOperationContract(
 ): ExternalFfmpegAudioOperationContract<DesktopAudioCodecRequest> {

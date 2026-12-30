@@ -173,7 +173,7 @@ export function createClipVideoComposition(dependencies: ClipVideoCompositionDep
 		createAudioEditorVideoFrameExtractor,
 		activateVideoSource: (source, options) => dependencies.activateVideoSource(source, options),
 	});
-	const sampleEdit: SampleEdit = createSampleEditService<ClipVideoCompositionProject>({
+	const sampleEdit = createSampleEditService<ClipVideoCompositionProject>({
 		lifetime,
 		activeSelection: dependencies.activeSelection,
 		activateStoredSource: dependencies.activateStoredSource,
@@ -258,7 +258,7 @@ export function createClipVideoComposition(dependencies: ClipVideoCompositionDep
 		createId: createStableId,
 		commit: dependencies.commit,
 	});
-	const clipTimePitchRender: ClipTimePitchRender = createClipTimePitchRenderService({
+	const clipTimePitchRender = createClipTimePitchRenderService({
 		renderLinkedOutput: (project, clip, source, signal) => {
 			if (!dependencies.sourcePreview) throw new Error('Linked clip rendering requires source audio resources.');
 			return renderLinkedClipAudio({ ...dependencies.sourcePreview, createEngine: dependencies.createLinkedRenderEngine ?? dependencies.sourcePreview.createEngine }, project, clip, source, signal);

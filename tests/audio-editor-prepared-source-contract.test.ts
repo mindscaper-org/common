@@ -36,7 +36,7 @@ void test('stored source reads retain the context buffer model through the wrapp
 	const context = { createBuffer: () => buffer };
 	const store = { async loadSourceAudioBuffer(_id: string, input: typeof context) { return input.createBuffer(); } };
 	const loaded = await readStoredAudioBuffer(store, { id: 'source' }, context);
-	const owner: 'test-context' | undefined = loaded?.owner;
+	const owner = loaded?.owner;
 	assert.equal(owner, 'test-context');
 	assert.equal(loaded, buffer);
 });

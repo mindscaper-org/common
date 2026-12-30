@@ -124,7 +124,7 @@ export async function* exportProjectTransferBundle(
 		throwIfScapeAborted(signal);
 		const title = admittedProjectTransferTitle(project.title);
 		onProgress?.(Object.freeze({
-			stage: 'export' as const, completed: index, total, projectId: project.id, title,
+			stage: 'export', completed: index, total, projectId: project.id, title,
 		}));
 		let entry: ProjectTransferEntry;
 		try {
@@ -133,7 +133,7 @@ export async function* exportProjectTransferBundle(
 			throwIfScapeAborted(signal);
 			failed += 1;
 			yield Object.freeze({
-				kind: 'failed' as const,
+				kind: 'failed',
 				index,
 				total,
 				projectId: project.id,
@@ -144,13 +144,13 @@ export async function* exportProjectTransferBundle(
 			continue;
 		}
 		exported += 1;
-		yield Object.freeze({ kind: 'entry' as const, index, total, entry });
+		yield Object.freeze({ kind: 'entry', index, total, entry });
 	}
 	throwIfScapeAborted(signal);
 	onProgress?.(Object.freeze({
-		stage: 'export' as const, completed: total, total, projectId: null, title: null,
+		stage: 'export', completed: total, total, projectId: null, title: null,
 	}));
-	yield Object.freeze({ kind: 'summary' as const, total, exported, failed });
+	yield Object.freeze({ kind: 'summary', total, exported, failed });
 }
 
 async function exportOneProject(
@@ -250,7 +250,7 @@ export async function importProjectTransferBundle(
 			const entry = admitProjectTransferEntry(raw, admitted.confirmFileSizeWarning ? Number.MAX_SAFE_INTEGER : admitted.maximumEntryBytes, index);
 			if (admitted.confirmFileSizeWarning) await confirmFileSizeWarning(entry.bytes.byteLength, admitted.maximumEntryBytes, 'Project transfer archive', admitted);
 			onProgress?.(Object.freeze({
-				stage: 'import' as const,
+				stage: 'import',
 				completed: index,
 				total: null,
 				projectId: entry.projectId,
@@ -268,7 +268,7 @@ export async function importProjectTransferBundle(
 		return projectTransferImportResult(records, stopped);
 	}
 	onProgress?.(Object.freeze({
-		stage: 'import' as const, completed: index, total: index, projectId: null, title: null,
+		stage: 'import', completed: index, total: index, projectId: null, title: null,
 	}));
 	return projectTransferImportResult(records, null);
 }

@@ -8,7 +8,7 @@ import { PixelPreviewPresentationV1 } from '../src/common/editor/controller/shar
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 import { deferredResolution as deferred } from './helpers/async-test-control.ts';
 
-const descriptor = Object.freeze({ schemaVersion: 1, width: 1, height: 1, sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' } as const);
+const descriptor = Object.freeze({ schemaVersion: 1, width: 1, height: 1, sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' });
 function ready(photoId: string, tier: 'thumbnail' | 'fit-screen' = 'thumbnail') {
 	const bytes = Uint8Array.of(11, 29, 43, 255);
 	return Object.freeze({ outcome: 'ready', cache: 'hit', notices: Object.freeze([]),

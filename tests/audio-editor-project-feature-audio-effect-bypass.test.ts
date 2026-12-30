@@ -90,7 +90,7 @@ test('declared unavailable first-party audio effects are bypassed only in a boun
 		scope: 'master', ownerId: null, effectId: 'master-effect', effectType: 'limiter',
 	}]);
 
-	const projected = result.project as ReturnType<typeof project>;
+	const projected = result.project;
 	assert.equal(projected.tracks[0]?.effects[0]?.bypassed, true);
 	assert.equal(projected.tracks[0]?.effects[0]?.enabled, true);
 	assert.deepEqual(projected.tracks[0]?.effects[0]?.params, {});
@@ -127,7 +127,7 @@ test('the projector ignores unsupported dispositions, unknown IDs, future schema
 		report({ featureId: 'org.example.unregistered' }),
 		null,
 	]) {
-		const result = projectFeatureAudioEffectPlaybackBypass(input, candidate as ProjectFeatureRequirementsReport | null);
+		const result = projectFeatureAudioEffectPlaybackBypass(input, candidate);
 		assert.strictEqual(result.project, input);
 		assert.equal(result.metadata, null);
 	}
@@ -163,7 +163,7 @@ test('placeholder inventory never reads effect payload state or silently truncat
 	};
 	const projected = projectFeatureAudioEffectPlaybackBypass(input, report());
 	assert.equal(payloadReads, 0);
-	assert.equal((projected.project as typeof input).tracks[0]?.effects[0]?.bypassed, true);
+	assert.equal((projected.project).tracks[0]?.effects[0]?.bypassed, true);
 
 	assert.throws(() => projectFeatureAudioEffectPlaybackBypass(input, report(), {
 		maximumAffectedEffects: 0,

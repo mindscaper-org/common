@@ -192,7 +192,7 @@ function decodeRequest(input: Uint8Array, channelCount: number): DesktopAudioCod
 
 function operation(direction: 'decode' | 'encode') {
 	return Object.freeze({
-		direction, mediaKind: 'audio' as const, container: 'flac', codec: 'flac', profile: null,
+		direction, mediaKind: 'audio', container: 'flac', codec: 'flac', profile: null,
 		sampleFormat: direction === 'encode' ? 's24' : 'f32', pixelFormat: null,
 		sampleRate: 48_000, channelCount: 2, width: null, height: null,
 	});

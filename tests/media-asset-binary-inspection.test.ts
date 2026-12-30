@@ -152,7 +152,7 @@ test('zero byte chunked media has an empty body only when no chunks exist', asyn
 
 test('OPFS and inline outcomes and backend failure identities are forwarded unchanged', async () => {
 	for (const storage of ['opfs', 'indexeddb-blob']) {
-		const missing = Object.freeze({ status: 'missing', reason: 'file' } as const);
+		const missing = Object.freeze({ status: 'missing', reason: 'file' });
 		const { ports, calls } = fixture([], async () => missing);
 		assert.equal(await inspectMediaAssetBinaryRecord({ storage }, ports), missing);
 		assert.deepEqual(calls, ['probe']);

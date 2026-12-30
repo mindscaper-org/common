@@ -52,8 +52,8 @@ test('stepping a VFR source never renders a neighboring source ordinal', () => {
 	try {
 		for (let ordinal = 0; ordinal < recording.presentationTicks.length; ordinal += 1) {
 			const view = ordinal === 0 ? service.view() : service.step(1);
-			const start: number = Number(recording.presentationTicks[ordinal]) / recording.timescale;
-			const end: number = Number(recording.presentationTicks[ordinal + 1]
+			const start = Number(recording.presentationTicks[ordinal]) / recording.timescale;
+			const end = Number(recording.presentationTicks[ordinal + 1]
 				?? recording.presentationTicks.at(-1)! + recording.finalFrameDurationTicks) / recording.timescale;
 			assert.ok(view.mediaSeconds >= start && view.mediaSeconds < end, `source frame ${ordinal}`);
 		}

@@ -239,7 +239,7 @@ export class PluginHostIsolationRegistry {
 		let host: HostEntry | null;
 		try {
 			host = await this.#ensureHost(pluginHostIsolationKey(owner.ownerId, digest), owner, generation, digest, format);
-		} catch (_error) {
+		} catch {
 			// The cause is main's to log. Its message names the binary path main
 			// resolved, and no renderer-facing refusal may carry a raw path.
 			return refused('host-start-failed', 'The plug-in host process could not be started.');
@@ -377,7 +377,7 @@ export class PluginHostIsolationRegistry {
 				process, rawWindowId: this.#mintId(), instanceId: entry.instanceId,
 				hostId: host.hostId, ownerGeneration: entry.ownerGeneration,
 			});
-		} catch (_error) {
+		} catch {
 			// A window the helper never opened must not be published as open,
 			// and the helper's own message is not renderer-facing text.
 			return refused('vendor-ui-unavailable', 'The plug-in host could not open its vendor window.');

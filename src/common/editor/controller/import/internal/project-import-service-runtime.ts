@@ -246,7 +246,7 @@ export function createProjectImportServiceRuntime(runtime: ProjectImportRuntime)
 		importOptions: RuntimeValue,
 		projectBext: RuntimeValue = null,
 		wavMarkers: readonly RuntimeValue[] = [],
-		sourceSampleRate: number = projectSampleRate(),
+		sourceSampleRate = projectSampleRate(),
 		projectIxml: RuntimeValue = null,
 		projectCart: RuntimeValue = null,
 		projectAdmCandidate: RuntimeValue = null,

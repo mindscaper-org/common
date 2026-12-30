@@ -62,7 +62,7 @@ export function normalizeVideoVisualPresentationV1(value: unknown): VideoVisualP
 	).map((item) => stableId(item, 'presentation mask/matte ID'));
 	assertUnique(masks, 'presentation mask/matte');
 	return Object.freeze({
-		schemaVersion: 1 as const,
+		schemaVersion: 1,
 		id: stableId(field(record, 'id', name), 'visual presentation ID'),
 		owner: normalizeOwner(field(record, 'owner', name)),
 		enabled: boolean(field(record, 'enabled', name), 'visual presentation enabled'),

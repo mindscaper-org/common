@@ -16,8 +16,8 @@ import { withOwnedPrivateScratchInput } from './private-scratch-directory.ts';
 const launch = promisify(execFile);
 const CORE_RATE = 12_800;
 const SUPERFRAME_BYTES = 1024 * Float32Array.BYTES_PER_ELEMENT;
-const UNSUPPORTED = Object.freeze({ disposition: 'unsupported', reason: 'The local Rust decoder only admits raw AMR-WB+ core audio.' } as const);
-const SUPPORTED = Object.freeze({ disposition: 'supported', reason: null } as const);
+const UNSUPPORTED = Object.freeze({ disposition: 'unsupported', reason: 'The local Rust decoder only admits raw AMR-WB+ core audio.' });
+const SUPPORTED = Object.freeze({ disposition: 'supported', reason: null });
 
 export async function loadWbPlusCoreRuntime(options: Readonly<{
 	readonly executable: string;

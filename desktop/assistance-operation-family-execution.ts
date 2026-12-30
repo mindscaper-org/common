@@ -95,7 +95,7 @@ const VISUAL_SINGLE_MODEL_REQUIREMENTS = Object.freeze({
 		artifactSha256s: Object.freeze([
 			'309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8',
 		]) }),
-} as const);
+});
 type ModelStatus = Awaited<ReturnType<AssistanceRuntimeFamilyModelService['status']>>;
 type InstalledModels = Awaited<ReturnType<AssistanceRuntimeFamilyModelService['listInstalled']>>;
 

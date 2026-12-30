@@ -164,8 +164,8 @@ export function buildTransferStoreInventory(
 				refusal: exportable
 					? null
 					: shadowed === null
-						? Object.freeze({ code: 'unidentified' as const })
-						: Object.freeze({ code: 'shadowed' as const, holder: shadowed }),
+						? Object.freeze({ code: 'unidentified' })
+						: Object.freeze({ code: 'shadowed', holder: shadowed }),
 			}));
 			index += 1;
 		}

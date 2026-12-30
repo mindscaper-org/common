@@ -185,14 +185,14 @@ export async function* streamTransferArchives(
 			}
 			if (maximumTotalBytes !== null) await confirmFileSizeWarning(byteLength, maximumTotalBytes, 'Project transfer archives', options);
 			exported += 1;
-			yield Object.freeze({ kind: 'entry' as const, entry: event.entry, index: event.index, total });
+			yield Object.freeze({ kind: 'entry', entry: event.entry, index: event.index, total });
 			continue;
 		}
 		if (event.kind === 'failed') {
 			total = event.total;
 			failed += 1;
 			yield Object.freeze({
-				kind: 'failed' as const,
+				kind: 'failed',
 				index: event.index,
 				total,
 				failure: Object.freeze({
@@ -214,7 +214,7 @@ export async function* streamTransferArchives(
 		}
 	}
 	if (!summarized) throw new Error('The transfer export ended without a summary.');
-	yield Object.freeze({ kind: 'summary' as const, total, exported, failed, byteLength });
+	yield Object.freeze({ kind: 'summary', total, exported, failed, byteLength });
 }
 
 /**
@@ -264,15 +264,15 @@ async function* replayTransferCollection(
 ): AsyncGenerator<TransferStreamEvent, void> {
 	let index = 0;
 	for (const entry of collection.entries) {
-		yield Object.freeze({ kind: 'entry' as const, entry, index, total: collection.total });
+		yield Object.freeze({ kind: 'entry', entry, index, total: collection.total });
 		index += 1;
 	}
 	for (const failure of collection.failures) {
-		yield Object.freeze({ kind: 'failed' as const, failure, index, total: collection.total });
+		yield Object.freeze({ kind: 'failed', failure, index, total: collection.total });
 		index += 1;
 	}
 	yield Object.freeze({
-		kind: 'summary' as const,
+		kind: 'summary',
 		total: collection.total,
 		exported: collection.entries.length,
 		failed: collection.failures.length,

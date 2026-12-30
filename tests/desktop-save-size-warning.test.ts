@@ -51,7 +51,7 @@ test('canceled and revoked save-size decisions create no staged file and cannot 
 		const targets = new SaveTargetStore();
 		let opened = false;
 		let revoke: Promise<unknown> | undefined;
-		const manager: AtomicSaveManager = new AtomicSaveManager({
+		const manager = new AtomicSaveManager({
 			targets, maximumSaveBytes: 10, maximumAdmittedBytes: 10,
 			confirmFileSizeWarning: async () => {
 				if (mode === 'revoke') revoke = manager.revokeOwner(owner);

@@ -67,7 +67,7 @@ test('a zero-range gate response remains unattenuated instead of falling back to
 		/>);
 		const match = /audio-editor-audacity-layout__response-curve" d="([^"]+)/u.exec(markup);
 		assert.ok(match);
-		return match[1]!;
+		return match[1];
 	};
 
 	const unattenuated = responsePath(0);

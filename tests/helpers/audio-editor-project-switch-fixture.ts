@@ -248,7 +248,7 @@ export function createFixture(
 		revokeOutputUrl: (url) => { revokedUrls.push(url); },
 		revokeVideoVisuals: () => { events.push('revoke-video'); },
 		clearWaveformPcmWindows: () => { events.push('clear-waveform'); },
-		loadProjectSources: async (value: TestProject) => {
+		loadProjectSources: async (value) => {
 			events.push(`load-sources:${value.id}`);
 			return loadSources(value).then(() => new Map());
 		},

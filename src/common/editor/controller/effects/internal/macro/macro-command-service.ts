@@ -69,7 +69,7 @@ export interface MacroCommandServiceRuntime {
 	readonly fileService?: Parameters<typeof createMacroProjectFileService>[0]['files'];
 }
 
-const TRACK_MODES = Object.freeze({ set: 'set', add: 'add', remove: 'remove' } as const);
+const TRACK_MODES = Object.freeze({ set: 'set', add: 'add', remove: 'remove' });
 const EDIT_ACTIONS: Readonly<Record<string, string>> = Object.freeze({
 	Cut: 'cut', Copy: 'copy', Paste: 'paste', Delete: 'delete', Duplicate: 'duplicate',
 	Split: 'split', SplitNew: 'split-new-track', Join: 'join', Trim: 'trim-outside-selection',

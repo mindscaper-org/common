@@ -200,7 +200,7 @@ function transformPlan(): FrameCanonicalRateStretchPlan {
 	]);
 	return Object.freeze({
 		...diagnostics(),
-		kind: 'transform' as const,
+		kind: 'transform',
 		transforms: Object.freeze(previews.map(({ clipId, trackId }) => Object.freeze({
 			clipId, trackId, changes: Object.freeze({ durationFrames: 24_000 }),
 		}))),
@@ -211,7 +211,7 @@ function transformPlan(): FrameCanonicalRateStretchPlan {
 function noopPlan(): FrameCanonicalRateStretchPlan {
 	return Object.freeze({
 		...diagnostics(),
-		kind: 'noop' as const,
+		kind: 'noop',
 		transforms: [] as const,
 		previews: [] as const,
 	});

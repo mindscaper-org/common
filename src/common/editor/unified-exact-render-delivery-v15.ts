@@ -222,7 +222,7 @@ function normalizeCompanionAudio(
 		authorityFingerprint: sha256(
 			field(row, 'authorityFingerprint', name), `${name}.authorityFingerprint`,
 		),
-		recoveryClass: 'atomic-restart' as const,
+		recoveryClass: 'atomic-restart',
 	});
 }
 

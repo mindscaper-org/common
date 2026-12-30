@@ -91,7 +91,7 @@ test('declared unavailable first-party video effects are bypassed only in a boun
 		}],
 	});
 
-	const projected = result.project as ReturnType<typeof project>;
+	const projected = result.project;
 	assert.equal(projected.clips[0]?.videoEffects[0]?.enabled, false);
 	assert.deepEqual(projected.clips[0]?.videoEffects[0]?.params, {});
 	for (const input2 of [1, 2] as const) {
@@ -129,7 +129,7 @@ test('the video projector ignores unsupported reports and returns before future-
 	]) {
 		const result = projectFeatureVideoEffectPlaybackBypass(
 			input,
-			candidate as ProjectFeatureRequirementsReport | null,
+			candidate,
 		);
 		assert.strictEqual(result.project, input);
 		assert.equal(result.metadata, null);
@@ -167,7 +167,7 @@ test('video placeholder inventory never reads effect payload state or silently t
 	};
 	const projected = projectFeatureVideoEffectPlaybackBypass(input, report());
 	assert.equal(payloadReads, 0);
-	assert.equal((projected.project as typeof input).clips[0]?.videoEffects[0]?.enabled, false);
+	assert.equal((projected.project).clips[0]?.videoEffects[0]?.enabled, false);
 
 	assert.throws(() => projectFeatureVideoEffectPlaybackBypass(input, report(), {
 		maximumAffectedEffects: 0,

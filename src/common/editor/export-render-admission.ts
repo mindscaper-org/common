@@ -133,7 +133,7 @@ export function planExportOfflineRenderStrategyAdmission(
 		BigInt(captureOffsetFrames) + BigInt(requestedFrames),
 		'Export offline render context frames',
 	);
-	const geometry: Readonly<OfflineRenderOutputGeometry> = Object.freeze({
+	const geometry = Object.freeze({
 		channelCount,
 		sampleRate,
 		contextFrames,

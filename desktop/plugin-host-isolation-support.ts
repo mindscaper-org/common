@@ -50,7 +50,7 @@ export function safely(operation: () => void) {
 	// teardown was the point, and there is no reply left to act on.
 	try {
 		operation();
-	} catch (_error) { /* deliberately not surfaced */ }
+	} catch { /* deliberately not surfaced */ }
 }
 
 export function describeError(error: unknown) {

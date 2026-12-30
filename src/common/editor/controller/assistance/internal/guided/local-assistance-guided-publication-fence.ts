@@ -144,7 +144,7 @@ export function createLocalAssistanceGuidedPublicationFenceResolver(
 				signal.throwIfAborted();
 				continue;
 			}
-			const operation = 'shot-detection' as const;
+			const operation = 'shot-detection';
 			const mode = videoMode(workflow);
 			const prepared = dataRecord(await dependencies.selected.prepareSelectedMedia({
 				sourceId: range.sourceId, operation,

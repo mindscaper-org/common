@@ -11,7 +11,7 @@ export function createClipEditIndex<Clip extends Identified>(clips: Clip[], requ
 	const remaining = requested ? new Set(requested) : null;
 	for (let index = 0; index < clips.length; index += 1) {
 		if (remaining && !remaining.size) break;
-		const id = clips[index]!.id;
+		const id = clips[index].id;
 		if (remaining && !remaining.delete(id)) continue;
 		if (!slots.has(id)) slots.set(id, index);
 		if (remaining && !remaining.size) break;
@@ -20,7 +20,7 @@ export function createClipEditIndex<Clip extends Identified>(clips: Clip[], requ
 		require: id => {
 			const slot = slots.get(id);
 			if (slot === undefined) throw new ReferenceError(`Unknown clip: ${id}.`);
-			return clips[slot]!;
+			return clips[slot];
 		},
 		replace: clip => {
 			const slot = slots.get(clip.id);

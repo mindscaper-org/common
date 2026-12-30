@@ -331,13 +331,13 @@ test('measurement admission rejects cross-pipeline, incomplete, extra, and non-f
 		/workload/iu,
 	);
 	const missing = structuredClone(baseline);
-	Reflect.deleteProperty(missing.metrics, Object.keys(missing.metrics)[0]!);
+	Reflect.deleteProperty(missing.metrics, Object.keys(missing.metrics)[0]);
 	assert.throws(() => validateM5bQualityMeasurement('openfx', missing), /exact metric/iu);
 	const extra = structuredClone(baseline);
 	extra.metrics.extra = 0;
 	assert.throws(() => validateM5bQualityMeasurement('openfx', extra), /exact metric/iu);
 	const nonFinite = structuredClone(baseline);
-	nonFinite.metrics[Object.keys(nonFinite.metrics)[0]!] = Number.POSITIVE_INFINITY;
+	nonFinite.metrics[Object.keys(nonFinite.metrics)[0]] = Number.POSITIVE_INFINITY;
 	assert.throws(() => validateM5bQualityMeasurement('openfx', nonFinite), /finite/iu);
 	assert.throws(
 		() => validateM5bQualityMeasurement('openfx', { ...baseline, authority: 'qualify' }),

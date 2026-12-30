@@ -52,7 +52,7 @@ export function loadPhotoLibraryDevelopProxyForProfileV1<Session extends Selecte
 			const maskSource = selectedMaskSource === undefined ? undefined : captureMaskRasterSourceV1(selectedMaskSource);
 			const source = owner.cubeLuts.source, withBytes = source.withBytes;
 			if (typeof withBytes !== 'function') throw new TypeError('The selected library LUT source is unavailable.');
-			const captured: Readonly<CubeLutSourcePortV1> = Object.freeze({
+			const captured = Object.freeze({
 				withBytes<Result>(reference: Parameters<CubeLutSourcePortV1['withBytes']>[0], consume: (bytes: Uint8Array<ArrayBuffer>) => Result | Promise<Result>,
 					options?: Readonly<{ signal?: AbortSignal }>) { return Reflect.apply(withBytes, source, [reference, consume, options]); },
 			});

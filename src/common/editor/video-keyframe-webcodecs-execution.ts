@@ -93,8 +93,8 @@ export async function executeVideoKeyframeWebCodecsEncoder(
 		...(!!request.assertCurrent && { assertCurrent: request.assertCurrent }),
 	});
 	return Object.freeze({
-		exitCode: 0 as const,
-		videoEncoder: 'webcodecs' as const,
+		exitCode: 0,
+		videoEncoder: 'webcodecs',
 		frameCount: workload.frameCount,
 		frameBytes: workload.frameBytes,
 		totalRgbaBytes: workload.totalRgbaBytes,

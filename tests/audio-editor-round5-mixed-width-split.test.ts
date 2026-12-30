@@ -50,7 +50,7 @@ for (const mode of ['mixed left/right', 'mixed centered', 'pure stereo'] as cons
 			const target = projection.tracks.find(track => track.id === targetId);
 			assert.ok(target);
 			assert.equal(target.pan, mode === 'mixed centered' ? 0 : side === 0 ? -1 : 1);
-			const originalClipIds: readonly string[] = originalTrack.clipIds ?? [];
+			const originalClipIds = originalTrack.clipIds ?? [];
 			for (const clipId of originalClipIds) {
 				const clip = findControllerClip(original, clipId);
 				assert.ok(clip);

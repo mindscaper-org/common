@@ -17,7 +17,7 @@ export function parseProToolsDocument(bytes: Uint8Array, options: Readonly<{ fil
 	const seconds = (samples: number) => divideRationals(samples, sampleRate);
 	const files = readProToolsAudioFiles(container), regions = readProToolsRegions(container);
 	const lanes = readProToolsTracks(container, regions);
-	const issues: TimelineInterchangeDocument['issues'][number][] = [
+	const issues = [
 		timelineImportIssue('protools', 'session-read', 'Native Pro Tools audio session blocks were read.', 'preserved', { version, bigEndian: reader.bigEndian }),
 		timelineImportIssue('protools', 'mix-settings-omitted', 'Pro Tools gain, pan, mute/solo, plug-ins, automation and routing are not imported. Audio cuts use neutral controls.'),
 		timelineImportIssue('protools', 'tempo-markers-omitted', 'Pro Tools tempo, meter and marker authoring is not imported.'),

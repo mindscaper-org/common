@@ -46,7 +46,7 @@ export function createTrackActionAdapter(
 		moveTrack: (trackId: string | null, direction: TrackMoveDirection) => service.moveTrack(trackId, direction),
 		setTrackDisplayMode: (trackId: string | null, displayMode: string) => service.setTrackDisplayMode(trackId, displayMode),
 		setTrackRate: (
-			trackId: string | null = dependencies.getSelectedTrackId(),
+			trackId = dependencies.getSelectedTrackId(),
 			requestedSampleRate: unknown = dependencies.projectSampleRate(),
 		) => service.setTrackRate(trackId, requestedSampleRate),
 	});

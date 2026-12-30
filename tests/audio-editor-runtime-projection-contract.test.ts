@@ -54,7 +54,7 @@ void test('clip projection retains owner identity without intersecting forbidden
 	assert.deepEqual([id, sourceId, kind, duration], ['authored', 'audio', 'audio', 48_000]);
 	const entry = resolveRuntimeProjectProjection(project).clips[0];
 	assert.ok(entry);
-	const projectClipId: string = entry.id;
+	const projectClipId = entry.id;
 	assert.equal(projectClipId, id);
 	assert.equal(entry.timelineStartFrame, 48_000);
 });
@@ -74,11 +74,11 @@ void test('project projection retains track and bin ownership while resolving mu
 		] },
 	};
 	const projected = resolveRuntimeProjectProjection(project);
-	const name: string = projected.tracks[0].name;
-	const labelTitle: string = projected.tracks[0].labels[0].title;
-	const startFrame: number = projected.tracks[0].labels[0].startFrame;
-	const sourceId: string = projected.projectBin.clips[0].sourceId;
-	const selectedClipId: string = projected.projectBin.selectedClipId;
+	const name = projected.tracks[0].name;
+	const labelTitle = projected.tracks[0].labels[0].title;
+	const startFrame = projected.tracks[0].labels[0].startFrame;
+	const sourceId = projected.projectBin.clips[0].sourceId;
+	const selectedClipId = projected.projectBin.selectedClipId;
 	assert.deepEqual([name, labelTitle, startFrame, sourceId, selectedClipId], ['Cues', 'Verse', 48_000, 'audio', 'bin-clip']);
 	assert.equal(Object.hasOwn(label, 'startFrame'), false);
 	assert.equal(Object.hasOwn(clip, 'coordinateDomain'), false);
@@ -94,13 +94,13 @@ void test('command projection preserves source identity and supplies only the vi
 	const id = view.id;
 	assert.equal(id, project.id);
 	for (const source of view.sources) {
-		const sourceId: string = source.id;
+		const sourceId = source.id;
 		if (source.kind === 'video') {
-			const frameCount: number = source.frameCount;
+			const frameCount = source.frameCount;
 			assert.equal(frameCount, 96_000);
 			assert.equal(sourceId, 'video');
 		} else {
-			const width: number = source.width;
+			const width = source.width;
 			assert.equal(width, 1920);
 			assert.equal(Object.hasOwn(source, 'frameCount'), false);
 		}

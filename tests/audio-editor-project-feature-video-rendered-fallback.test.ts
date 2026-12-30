@@ -216,7 +216,7 @@ test('Soundscaper v1 can project the maintained whole-project video fallback con
 	const projected = projectFeatureVideoRenderedFallbackPlayback(input, report());
 
 	assert.equal(projected.metadata?.role, 'project-video-render-v1');
-	assert.equal((projected.project as typeof input).clips[1]?.sourceId, 'fallback-video');
+	assert.equal((projected.project).clips[1]?.sourceId, 'fallback-video');
 });
 
 test('a known non-video feature cannot bind the closed whole-project video role', () => {

@@ -198,7 +198,7 @@ export async function listTransferProjects(
 		offers.push(Object.freeze({
 			projectId: row.selectionKey,
 			storeProjectId: row.projectId,
-			kind: 'project' as const,
+			kind: 'project',
 			storeId: row.storeId,
 			storeLabel: row.storeLabel,
 			title: title ?? row.projectId ?? UNTITLED_PROJECT,
@@ -215,7 +215,7 @@ export async function listTransferProjects(
 		offers.push(Object.freeze({
 			projectId: `${fault.storeId}#unreadable`,
 			storeProjectId: null,
-			kind: 'store' as const,
+			kind: 'store',
 			storeId: fault.storeId,
 			storeLabel: fault.storeLabel,
 			title: fault.storeLabel,
@@ -313,8 +313,8 @@ function singleStoreInventory(listed: readonly unknown[]): TransferStoreInventor
 			refusal: exportable
 				? null
 				: shadowed
-					? Object.freeze({ code: 'shadowed' as const, holder: UNNAMED_STORE.label })
-					: Object.freeze({ code: 'unidentified' as const }),
+					? Object.freeze({ code: 'shadowed', holder: UNNAMED_STORE.label })
+					: Object.freeze({ code: 'unidentified' }),
 		}));
 	}
 	return Object.freeze({ rows: Object.freeze(rows), unreadable: Object.freeze([]) });

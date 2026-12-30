@@ -12,9 +12,9 @@ import type { DesktopAudioCodecRequest, DesktopAudioEncodeRequest } from './desk
 
 const support = createBundledAudioCodecRuntimeSupport('AC-3');
 const payloadUrl = new URL('../src/common/editor/ac3/ac3.wasm', import.meta.url);
-const supported = Object.freeze({ disposition: 'supported', reason: null } as const);
-const rejected = Object.freeze({ disposition: 'rejected', reason: 'The input is not a complete baseline AC-3 stream.' } as const);
-const insufficientOutput = Object.freeze({ disposition: 'rejected', reason: 'The AC-3 output exceeds its byte limit.' } as const);
+const supported = Object.freeze({ disposition: 'supported', reason: null });
+const rejected = Object.freeze({ disposition: 'rejected', reason: 'The input is not a complete baseline AC-3 stream.' });
+const insufficientOutput = Object.freeze({ disposition: 'rejected', reason: 'The AC-3 output exceeds its byte limit.' });
 
 export async function loadBundledAc3AudioCodecRuntime(options: AuthenticatedBundledAudioCodecRuntimeLoadOptions<DesktopCodecTarget>): Promise<DesktopAudioCodecProviderRuntime | null> {
 	return await loadAuthenticatedBundledAudioCodecRuntime(options, {

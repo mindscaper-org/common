@@ -67,7 +67,7 @@ export function preparePixelFrameWebGl2SpatialCurrentV1(effectValue: unknown, de
 		policy: PixelFrameWebGl2SpatialInputPolicyCurrentV1 = 'neighborhood'): Pass => {
 		const active = plan.enabled && !plan.neutral, params1 = tuple(x, y, 0, active ? 1 : 0);
 		const supported = [...params0, ...params1].every(value => Number.isFinite(value) && Math.fround(value) === value);
-		const pass: Pass = Object.freeze({ id: effect.id, type: effect.type, kind, sourceDescriptor: descriptor, descriptor,
+		const pass = Object.freeze({ id: effect.id, type: effect.type, kind, sourceDescriptor: descriptor, descriptor,
 			enabled: plan.enabled, neutral: plan.neutral, inputPolicy: active ? policy : 'copy', params0, params1, supported });
 		PREPARED.set(pass, Object.freeze({ pass, plan })); return pass;
 	};

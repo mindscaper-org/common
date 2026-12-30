@@ -167,7 +167,7 @@ export function createEffectSelectionService(runtime: EffectSelectionServiceRunt
 		return runtime.resolveEditingSelection(scoped, { selectedClipId: runtime.state.selectedClipId });
 	}
 
-	function audacityEffectTarget(requestedTrackId: string | null = runtime.state.selectedTrackId): EffectTarget | null {
+	function audacityEffectTarget(requestedTrackId = runtime.state.selectedTrackId): EffectTarget | null {
 		const source = runtime.sourceTarget?.();
 		if (source) return source;
 		const project = runtime.getProject();

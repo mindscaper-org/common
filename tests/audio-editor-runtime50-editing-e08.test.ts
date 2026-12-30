@@ -15,7 +15,7 @@ test('E08 derived folder mixer restores VCA memberships with indexed original VC
 	// The graph normalizer retains two identity checks per VCA.
 	assert.equal(count, 200, `original VCA search visits ${count}`);
 	context.diagnostic(`E08 folder find visits: ${count}`);
-	assert.deepEqual(result.value?.graph.vcas[99]!.members, [{ kind: 'mixer-node', id: 'folder' }]);
+	assert.deepEqual(result.value?.graph.vcas[99].members, [{ kind: 'mixer-node', id: 'folder' }]);
 	assert.deepEqual(staged.vcas[99].members, []);
 	const retained = preserveDerivedFolderMixer(project, project, original, original);
 	assert.deepEqual(retained.graph.vcas[0].members, original.vcas[0].members);

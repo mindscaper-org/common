@@ -175,20 +175,20 @@ function projectFixture(attributedSourceIds: ReadonlySet<string>) {
 		tracks: Object.freeze([]),
 		projectBin: Object.freeze({ clips: Object.freeze([
 			Object.freeze({
-				id: 'bin-audio', sourceId: 'audio-source', kind: 'audio' as const, binItemId: 'compound-item',
+				id: 'bin-audio', sourceId: 'audio-source', kind: 'audio', binItemId: 'compound-item',
 			}),
 			Object.freeze({
-				id: 'bin-video', sourceId: 'video-source', kind: 'video' as const, binItemId: 'compound-item',
+				id: 'bin-video', sourceId: 'video-source', kind: 'video', binItemId: 'compound-item',
 			}),
 			Object.freeze({
-				id: 'bin-solo-audio', sourceId: 'audio-source', kind: 'audio' as const, binItemId: 'solo-item',
+				id: 'bin-solo-audio', sourceId: 'audio-source', kind: 'audio', binItemId: 'solo-item',
 			}),
 			Object.freeze({
-				id: 'bin-solo-video', sourceId: 'video-solo-source', kind: 'video' as const,
+				id: 'bin-solo-video', sourceId: 'video-solo-source', kind: 'video',
 				binItemId: 'solo-video-item',
 			}),
 			Object.freeze({
-				id: 'bin-audible-video', sourceId: 'video-audible-source', kind: 'video' as const,
+				id: 'bin-audible-video', sourceId: 'video-audible-source', kind: 'video',
 				binItemId: 'audible-video-item',
 			}),
 		]) }),

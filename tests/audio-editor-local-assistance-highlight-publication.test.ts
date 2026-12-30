@@ -137,7 +137,7 @@ function cropKeyframe(
 	return { sourceFrame, authority: 'center', trackIds: [], crop };
 }
 
-function harness(initial = project(), createId: (prefix: string) => string = incrementalIds()) {
+function harness(initial = project(), createId = incrementalIds()) {
 	let history = createFramescaperProjectHistoryAssistance(PROFILE, initial);
 	let currentFence = fence(initial);
 	let commits = 0;

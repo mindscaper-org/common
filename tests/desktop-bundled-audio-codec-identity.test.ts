@@ -61,7 +61,7 @@ test('shared descriptor preflight keeps exact caller policy and cancellation', a
 		direction: 'encode', mediaKind: 'audio', container: 'flac', codec: 'flac',
 		profile: null, sampleFormat: 's24', pixelFormat: null, sampleRate: 48_000,
 		channelCount: 2, width: null, height: null,
-	} as const);
+	});
 	const supported = await provider.preflight(operation, {});
 	assert.deepEqual(supported, { disposition: 'supported', reason: null });
 	assert.ok(Object.isFrozen(supported));

@@ -511,7 +511,7 @@ export function choosePluginInstanceContinuity(request: PluginContinuityRequest)
 function freezeFreshness(authored: unknown, currentDigests: unknown): string {
 	try {
 		return classifyAudioTrackFreezeFreshnessV1(authored, currentDigests).status;
-	} catch (_error) {
+	} catch {
 		return 'unverifiable';
 	}
 }

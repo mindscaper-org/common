@@ -56,7 +56,7 @@ void test('resolved command readers retain product fields and resolve musical ti
 	const read = createResolvedCommandProjectReader(() => project, (value) => ({ ...value, productField: 'retained' }));
 	const resolved = read();
 	const start = resolved.clips[0].timelineStartFrame;
-	const field: string = resolved.productField;
+	const field = resolved.productField;
 	assert.deepEqual([start, field], [48_000, 'retained']);
 	assert.equal(Object.hasOwn(project.clips[0], 'timelineStartFrame'), false);
 	const readAgain = createResolvedCommandProjectReader(() => project, () => resolved);

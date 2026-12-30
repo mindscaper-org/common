@@ -46,9 +46,9 @@ export async function runMacroTargetPlans<Plan extends TargetPlan>(
 		}
 		for (const group of groups.values()) {
 			const first = group[0];
-			const effect = plans[first]!.effects[barrier];
+			const effect = plans[first].effects[barrier];
 			if (group.length === 1) {
-				channels[first] = await runtime.runEffects(plans[first]!, [effect], channels[first]);
+				channels[first] = await runtime.runEffects(plans[first], [effect], channels[first]);
 				continue;
 			}
 			const linked = group.flatMap(index => [...channels[index]!]);

@@ -304,11 +304,9 @@ export class SourceDeletionRepository {
 		const derivatives = selectStorageRecords(memory.videoDerivatives.values(), candidate => candidate.sourceId === sourceId);
 		let sourceCleanup: MediaAssetStagingLease | undefined;
 		if (source) {
-			if (isOpfsPcmStorage(source.storage) && source.path) {
-				if (!hasOtherMemoryPathOwner(memory.sources, sourceId, source.path)) {
-					const lease = retirePublishedSourceInMemory(memory.mediaAssetStaging, sourceDisposalOwner(source), source.path, sourceId);
-					if (lease) sourceCleanup = new MediaAssetStagingLease(this.#port, null, lease);
-				}
+			if (isOpfsPcmStorage(source.storage) && source.path && !hasOtherMemoryPathOwner(memory.sources, sourceId, source.path)) {
+				const lease = retirePublishedSourceInMemory(memory.mediaAssetStaging, sourceDisposalOwner(source), source.path, sourceId);
+				if (lease) sourceCleanup = new MediaAssetStagingLease(this.#port, null, lease);
 			}
 			memory.sources.delete(sourceId);
 			if (!isOpfsPcmStorage(source.storage) || !source.path) {

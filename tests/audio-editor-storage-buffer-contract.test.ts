@@ -14,7 +14,7 @@ void test('stored PCM retains the destination buffer type and context-owned iden
 		const destination = { sampleRate: 48000, length: 2, numberOfChannels: 1,
 			owner: 'test-context' as const, getChannelData: () => data };
 		const restored = await store.loadSourceAudioBuffer('source', { createBuffer: () => destination });
-		const owner: 'test-context' = restored.owner;
+		const owner = restored.owner;
 		assert.equal(owner, 'test-context');
 		assert.equal(restored, destination);
 		assert.deepEqual([...restored.getChannelData()], [0.25, -0.5]);

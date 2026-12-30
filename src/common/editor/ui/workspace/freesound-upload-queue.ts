@@ -130,7 +130,7 @@ const FREESOUND_DIRECT_MIME_BY_EXTENSION = Object.freeze({
 	mp3: 'audio/mpeg',
 	ogg: 'audio/ogg',
 	wav: 'audio/wav',
-} as const);
+});
 
 export function createFreesoundUploadQueue(runtime: FreesoundUploadQueueRuntime): FreesoundUploadQueue {
 	const records: QueueRecord[] = [];

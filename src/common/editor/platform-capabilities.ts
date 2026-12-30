@@ -162,7 +162,7 @@ export function createPlatformCapabilitiesSnapshot(
 		videoEncode: isFunction(scope.VideoEncoder),
 	};
 
-	const apis: PlatformCapabilities['apis'] = {
+	const apis = {
 		storage: {
 			indexedDb: hasMethod(scope.indexedDB, 'open'),
 			storageEstimate: hasMethod(storageManager, 'estimate'),
@@ -221,7 +221,7 @@ export function createPlatformCapabilitiesSnapshot(
 		&& apis.audio.audioContext;
 
 	const desktop = detectDesktopAdapter(desktopBridge);
-	const adapters: PlatformCapabilities['adapters'] = {
+	const adapters = {
 		storage: {
 			projectStoreReady,
 			backend,

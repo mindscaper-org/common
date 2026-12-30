@@ -49,7 +49,7 @@ function desktopOffers({ productId, copy, locale, organization, onUnavailable }:
 		leaf('desktop-discover-native-effects', copy.discoverNativeEffects),
 		...(soundscaper ? [leaf('desktop-mcp-connection', copy['ui.desktopMcp.connection'] || 'MCP connection')] : []),
 	];
-	const menus: Entry[] = [
+	const menus = [
 		branch('file', copy.fileMenu, [
 			leaf('overwrite-original-file', resolveOriginalFileOverwriteCopy(copy).overwriteOriginal),
 			...native.fileImport,

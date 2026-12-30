@@ -340,14 +340,14 @@ export function createNativeEffectLatencyLedgerV21(options: NativeEffectLatencyL
 		try {
 			pending = buildRevision(next).revision
 			return STAGED
-		} catch (_error) {
+		} catch {
 			if (state === null || state.fault !== null) return discardPending()
 			state.fault = 'plan-rejected'
 		}
 		try {
 			pending = buildRevision(next).revision
 			return REJECTED
-		} catch (_error) {
+		} catch {
 			return discardPending()
 		}
 	}

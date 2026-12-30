@@ -54,7 +54,7 @@ const WORKFLOW_BY_TRANSFORM = Object.freeze({
 	'gather-signals': 'make-highlights',
 	'rank-highlights': 'make-highlights',
 	'assemble-highlights': 'make-highlights',
-} as const);
+});
 
 export function createAssistanceOwnedVideoHighlightTransformRegistryV1():
 	AssistanceOwnedVideoHighlightTransformRegistryV1 {

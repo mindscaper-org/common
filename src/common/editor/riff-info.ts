@@ -5,7 +5,7 @@ import { decodeRiffMetadataText } from './riff-metadata-text.ts';
 const FIELD_IDS = Object.freeze({
 	title: 'INAM', artist: 'IART', album: 'IPRD', comments: 'ICMT', comment: 'ICMT', copyright: 'ICOP',
 	year: 'ICRD', date: 'ICRD', genre: 'IGNR', software: 'ISFT',
-} as const);
+});
 const ID_FIELDS: Readonly<Record<string, string>> = Object.freeze({ INAM: 'title', IART: 'artist', IPRD: 'album', ICMT: 'comments', ICOP: 'copyright', ICRD: 'year', IGNR: 'genre', ISFT: 'software' });
 
 export function createRiffInfoChunk(metadata: Readonly<Record<string, unknown>> = {}): Uint8Array {

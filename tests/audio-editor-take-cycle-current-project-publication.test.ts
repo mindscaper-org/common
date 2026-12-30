@@ -137,7 +137,7 @@ function publicationFixture(options: Readonly<{
 function livePublication(base: ReturnType<typeof createAudioEditorProjectV17>): TakeCyclePublishedProject {
 	const command = { type: 'project/rename' as const, title: 'Cycle captured' };
 	return Object.freeze({
-		reason: 'finalize' as const,
+		reason: 'finalize',
 		base,
 		target: applyDefaultTakeCycleProjectCommand(base, command, { now: NOW }),
 		command,

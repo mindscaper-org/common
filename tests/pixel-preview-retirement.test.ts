@@ -6,7 +6,7 @@ import { PixelPreviewPresentationV1 } from '../src/common/editor/controller/shar
 import type { PhotoLibraryPreviewOutcomeV1 } from '../src/common/editor/photo-library-session-port-v1.ts';
 import { deferred, remainsPending, settle } from './helpers/async-test-control.ts';
 
-const descriptor = Object.freeze({ schemaVersion: 1, width: 1, height: 1, sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' } as const);
+const descriptor = Object.freeze({ schemaVersion: 1, width: 1, height: 1, sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' });
 const ready = (photoId: string): PhotoLibraryPreviewOutcomeV1 => ({ outcome: 'ready', cache: 'hit', notices: [],
 	preview: { photoId, tier: 'thumbnail', descriptor, byteLength: 4, outputSha256: 'a'.repeat(64), body: new Blob([new Uint8Array(4)]) } });
 const canvas = () => ({ width: 0, height: 0 }) as HTMLCanvasElement;

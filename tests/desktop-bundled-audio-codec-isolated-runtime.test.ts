@@ -42,7 +42,7 @@ function configuration(codec: BundledAudioCodecId) { return configurations[codec
 function request(format: DesktopAudioCodecFormat, operation: 'audio-decode' | 'audio-encode') {
 	if (operation === 'audio-decode') return Object.freeze({
 		operation, format, input: Uint8Array.of(1), sampleRate: null, channelCount: null,
-		settings: Object.freeze({ sampleFormat: 'f32le' as const }), maximumOutputBytes: 1_024,
+		settings: Object.freeze({ sampleFormat: 'f32le' }), maximumOutputBytes: 1_024,
 	}) as DesktopAudioCodecRequest;
 	const amr = isAmrFormat(format) ? amrProfile(format) : null;
 	const settings = amr ? { bitrateKbps: amr.defaultBitrate } : format === 'flac' ? { compressionLevel: 5, bitDepth: 24 as const }

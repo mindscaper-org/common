@@ -16,13 +16,13 @@ export async function runOfflineSelectionSegment<Step extends OfflineChainStep>(
 	for (let index = 0; index < steps.length;) {
 		let end = index;
 		if (runChain) while (end < steps.length && end - index < SELECTION_EFFECT_CHAIN_STEP_LIMIT
-			&& isBatchableSelectionEffectStep({ effectType: steps[end]!.type, params: steps[end]!.params })) end++;
+			&& isBatchableSelectionEffectStep({ effectType: steps[end].type, params: steps[end].params })) end++;
 		if (runChain && end - index > 1) {
 			assertCurrent();
 			const result = await runChain({ operation: 'apply-chain', channels, sampleRate,
 				steps: steps.slice(index, end).map((step) => ({ effectType: step.type, params: step.params })) });
 			assertCurrent(); channels = result.channels; index = end;
-		} else { channels = await applyOne(steps[index]!, channels); index++; }
+		} else { channels = await applyOne(steps[index], channels); index++; }
 	}
 	return channels;
 }

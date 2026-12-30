@@ -142,7 +142,7 @@ test('A14 production noise reduction retains a typed input ring and avoids boxed
 		if (values.length === 1 && typeof values[0] === 'number') boxed++;
 		return original.apply(this, values);
 	};
-	Array.prototype.splice = function (this: unknown[], start: number, count: number, ...values: unknown[]): unknown[] {
+	Array.prototype.splice = function (this: unknown[], start, count: number, ...values: unknown[]): unknown[] {
 		if (start === 0 && count > 1024) retired++;
 		return originalSplice.call(this, start, count, ...values);
 	};

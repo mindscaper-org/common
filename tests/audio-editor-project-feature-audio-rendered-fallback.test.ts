@@ -182,7 +182,7 @@ test('Framescaper v1 can project the maintained whole-mix fallback contract', ()
 	const projected = projectFeatureAudioRenderedFallbackPlayback(input, report());
 
 	assert.equal(projected.metadata?.role, 'project-audio-mix-v1');
-	assert.equal((projected.project as typeof input).clips[0]?.sourceId, 'fallback-source');
+	assert.equal((projected.project).clips[0]?.sourceId, 'fallback-source');
 });
 
 test('Framescaper v1 projects a neutral production mixer for whole-mix fallback playback', () => {
@@ -195,7 +195,7 @@ test('Framescaper v1 projects a neutral production mixer for whole-mix fallback 
 		mixer: createDefaultMixerGraphV21([{ id: 'track-a', channelCount: 2 }], 2),
 	};
 	const projected = projectFeatureAudioRenderedFallbackPlayback(input, report());
-	const playback = projected.project as typeof input;
+	const playback = projected.project;
 
 	assert.equal(projected.metadata?.role, 'project-audio-mix-v1');
 	assert.doesNotThrow(() => normalizeMixerGraphV21(playback.mixer));

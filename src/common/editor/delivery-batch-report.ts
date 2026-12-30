@@ -47,21 +47,21 @@ const STATE_DISPOSITION = Object.freeze({
 	failed: 'missing',
 	cancelled: 'missing',
 	'not-started': 'missing',
-} as const);
+});
 
 const STATE_SEVERITY = Object.freeze({
 	delivered: 'info',
 	failed: 'error',
 	cancelled: 'warning',
 	'not-started': 'warning',
-} as const);
+});
 
 const STATE_MESSAGE = Object.freeze({
 	delivered: 'The member was delivered.',
 	failed: 'The member failed and produced no output.',
 	cancelled: 'The member was cancelled and produced no output.',
 	'not-started': 'The member never started, so nothing was delivered for it.',
-} as const);
+});
 
 /** Seal the batch manifest: one item per member, in batch order. */
 export function createDeliveryBatchReport(
