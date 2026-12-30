@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isObjectValue } from '../foundation/object-value.ts';
+
 /**
  * Which origin a transfer document talks to, and on whose say-so.
  *
@@ -98,7 +100,7 @@ export function admitTransferOrigin(value: unknown, field: string): string {
  * treats absent, empty and whitespace-only alike as "not configured".
  */
 export function readConfiguredPeerOrigin(source: unknown): string | null {
-	if (source === null || typeof source !== 'object') return null;
+	if (!isObjectValue(source)) return null;
 	const value = (source as Record<string, unknown>)[TRANSFER_PEER_ORIGIN_SETTING];
 	if (value === undefined || value === null) return null;
 	if (typeof value === 'string' && !value.trim()) return null;
@@ -117,7 +119,7 @@ export interface ResolveTransferOriginsOptions {
 export function resolveTransferOrigins(
 	options: ResolveTransferOriginsOptions,
 ): TransferOriginConfiguration {
-	if (options === null || typeof options !== 'object') {
+	if (!isObjectValue(options)) {
 		throw new TransferConfigurationError('Transfer origin options must be a record.', 'options');
 	}
 	const selfOrigin = admitTransferOrigin(options.selfOrigin, 'selfOrigin');

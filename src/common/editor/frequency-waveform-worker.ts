@@ -5,6 +5,7 @@ import {
 	type FrequencyWaveformWorkerRequest,
 	type FrequencyWaveformWorkerResponse,
 } from './frequency-waveform-worker-protocol.ts';
+import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
 
 interface WorkerScope {
 	addEventListener(type: 'message', listener: (event: MessageEvent<FrequencyWaveformWorkerRequest>) => void): void;
@@ -21,7 +22,7 @@ scope.addEventListener('message', ({ data }) => {
 	queue = queue.then(() => execute(data)).catch((error: unknown) => {
 		scope.postMessage({
 			type: 'error',
-			message: error instanceof Error ? error.message : String(error),
+			message: thrownValueMessage(error),
 		}, []);
 	});
 });

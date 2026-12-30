@@ -42,6 +42,7 @@ import type { MaskRasterSourcePortV1 } from './mask-raster-source-port-v1.ts';
 import { captureImageDevelopFrameProfileV3, ImageDevelopFrameOwnedPixelsV1, retireImageDevelopFrameFailureV1 } from './image-develop-frame-owned-pixels-v1.ts';
 import { admitImageDevelopMaskAuthorityCurrentV1, prepareImageDevelopBrushMasksCurrentV1, assertImageDevelopMaskOverlayBudgetCurrentV1 } from './image-develop-mask-plan-current-v1.ts';
 import { withProjectedImageDevelopMaskCoverageCurrentV1 } from './image-develop-mask-overlay-current-v1.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 export interface ImageDevelopFrameStageInput {
 	readonly descriptor: Readonly<PixelFrameDescriptorV1>;
@@ -121,7 +122,7 @@ export async function withImageDevelopFrameCore<Result>(value: unknown,
 	let raw = usesOriginalStage ? undefined : record(rawValue, 'photo proxy source', ['descriptor', 'pixels']);
 	const descriptor = metadata(() => {
 		if (raw) return field(raw, 'descriptor', 'photo proxy source');
-		if (typeof rawValue !== 'object' || rawValue === null) throw new TypeError('Photo proxy source must be an object.');
+		if (!isObjectValue(rawValue)) throw new TypeError('Photo proxy source must be an object.');
 		return field(rawValue as Readonly<Record<string, unknown>>, 'descriptor', 'photo proxy source');
 	});
 	const admitted = metadata(() => admitPixelFrameV1(descriptor, { limits: capturedProfile.source }));
@@ -265,7 +266,7 @@ function wipe(buffer: ArrayBuffer): void {
 
 /** Keep cancellation admission identical to the existing photo recipe owner. */
 function assertImageDevelopSignal(value: unknown): asserts value is AbortSignal {
-	if (typeof value !== 'object' || value === null) throw new TypeError('Collapsed queries require a native cancellation signal.');
+	if (!isObjectValue(value)) throw new TypeError('Collapsed queries require a native cancellation signal.');
 	Reflect.apply(CHECK, value, []);
 	if (Object.getPrototypeOf(value) !== SIGNAL_PROTOTYPE
 		|| ['aborted', 'reason', 'throwIfAborted', 'addEventListener', 'removeEventListener'].some(key => Object.hasOwn(value, key))) {

@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isObjectValue } from '../../foundation/object-value.ts';
+
 /**
  * Desktop Speed warms the renderer's built feature modules after preferences
  * load. The build manifest names exactly the files Vite emitted for this
@@ -157,7 +159,7 @@ export async function warmDesktopSpeedFeatures(
 }
 
 function plainRecord(value: unknown): value is Record<string, unknown> {
-	return value !== null && typeof value === 'object' && !Array.isArray(value)
+	return isObjectValue(value) && !Array.isArray(value)
 		&& (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
 }
 

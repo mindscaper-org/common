@@ -8,6 +8,7 @@ import { withMaskNativeCurrentV1 } from './pixel-frame-webgl2-mask-context-nativ
 import { createMaskProgramsCurrentV1 } from './pixel-frame-webgl2-mask-context-programs-current-v1.ts';
 import { executeMaskGraphCurrentV1 } from './pixel-frame-webgl2-mask-context-execute-current-v1.ts';
 import { probeMaskContextCurrentV1 } from './pixel-frame-webgl2-mask-context-probe-current-v1.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 export interface PixelFrameWebGl2MaskImageCurrentV1 { readonly texture: WebGLTexture; readonly width: number; readonly height: number; }
 export interface PixelFrameWebGl2MaskSelectedTextureCurrentV1 extends PixelFrameWebGl2MaskImageCurrentV1 {
@@ -18,7 +19,7 @@ const SELECTED = new WeakMap<object, Readonly<{ view: Readonly<PixelFrameWebGl2M
  * callback. Native texture shape/liveness or matching scalar IDs are no proof. */
 export function readPixelFrameWebGl2MaskSelectedTextureCurrentV1(textureValue: unknown, glValue: unknown,
 	checkpointValue: unknown): Readonly<PixelFrameWebGl2MaskSelectedTextureCurrentV1> {
-	const state = textureValue !== null && typeof textureValue === 'object' ? SELECTED.get(textureValue) : undefined;
+	const state = isObjectValue(textureValue) ? SELECTED.get(textureValue) : undefined;
 	if (!state || state.view.gl !== glValue || state.view.checkpoint !== checkpointValue) throw new TypeError('Selected mask texture requires its live exact checkpoint borrow.');
 	state.check(); return state.view;
 }

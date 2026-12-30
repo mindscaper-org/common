@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import { createGroupedEditorActions } from '../src/common/editor/controller/composition/action-facade.ts';
 import { createActionFacadeRuntime } from './helpers/action-facade-runtime-fixture.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 /**
  * The facade's `video` group, which is capability-gated end to end.
@@ -46,7 +47,7 @@ test('Framescaper video navigation actions share one capability-gated service', 
 		},
 	});
 	const navigation = createGroupedEditorActions(runtime).video.navigation;
-	if (typeof navigation !== 'object' || navigation === null) {
+	if (!isObjectValue(navigation)) {
 		throw new TypeError('The video navigation action group is unavailable.');
 	}
 	for (const name of ['view', 'shuttleBackward', 'shuttleStop', 'shuttleForward', 'previousEdit', 'nextEdit'] as const) {
@@ -69,7 +70,7 @@ test('Framescaper video navigation actions share one capability-gated service', 
 			return Reflect.get(target, name, receiver);
 		},
 	})).video.navigation;
-	const unavailableForward = typeof unavailable === 'object' && unavailable !== null
+	const unavailableForward = isObjectValue(unavailable)
 		? unavailable.shuttleForward
 		: null;
 	if (typeof unavailableForward !== 'function') {

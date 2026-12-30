@@ -17,6 +17,8 @@ import type {
 	NativeChildIsolationLaunchRequest, NativeChildIsolationSpawn,
 } from './native-child-isolation-contract.ts';
 import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
+import { thrownValueMessage } from '../src/common/foundation/thrown-value-message.ts';
 
 export interface SupervisedNativePluginEnforcement {
 	readonly kind: 'native-plugin-process-supervised';
@@ -35,7 +37,7 @@ export type NativePluginProcessLaunch = Omit<NativeChildIsolationLaunch, 'enforc
 
 const supervised = new WeakSet<object>();
 export function isSupervisedNativePluginLaunch(value: unknown): value is SupervisedNativePluginEnforcement {
-	return value !== null && typeof value === 'object' && supervised.has(value);
+	return isObjectValue(value) && supervised.has(value);
 }
 
 export function createNativePluginProcessLauncher(options: Readonly<{
@@ -81,7 +83,7 @@ export function createNativePluginProcessLauncher(options: Readonly<{
 		machineReady: async () => {
 			try { await verify(); return Object.freeze({ status: 'ready' as const, target }); }
 			catch (error) { return Object.freeze({ status: 'unavailable' as const, target,
-				detail: error instanceof Error ? error.message : String(error) }); }
+				detail: thrownValueMessage(error) }); }
 		},
 		launch: async (request: NativeChildIsolationLaunchRequest): Promise<NativePluginProcessLaunch> => {
 			await verify();

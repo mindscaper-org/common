@@ -11,6 +11,7 @@ import {
 import { changedContentRelinkClassification } from './internal/linked-media/changed-content-relink-attribution.ts';
 import { PROJECT_BIN_LINKED_ORIGINAL_RELINK_TASK } from './internal/project-bin/project-bin-linked-original-relink-task.ts';
 import { compoundVideoItem, projectOwnsVideoSource, requireMatchingVideoItem, sameVideoSource, type ProjectBinLinkedVideoRelinkProject, type VideoSource } from './internal/project-bin/project-bin-linked-video-source.ts';
+import { isObjectValue } from '../../../foundation/object-value.ts';
 export const PROJECT_BIN_LINKED_VIDEO_RELINK_TASK = PROJECT_BIN_LINKED_ORIGINAL_RELINK_TASK;
 const CLASSIFY_VIDEO_RELINK_TASK = 'project-bin-classify-linked-video';
 const RECOVER_VIDEO_RELINK_TASK = 'project-bin-recover-linked-video';
@@ -467,7 +468,7 @@ function assertChangedContentInvalidation(
 	value: ProjectBinLinkedVideoRelinkOptions['changedContentProxyInvalidation'],
 ): void {
 	if (value !== undefined
-		&& (typeof value !== 'object' || value === null
+		&& (!isObjectValue(value)
 			|| typeof value.commit !== 'function'
 			|| typeof value.confirmBindingPublished !== 'function')) {
 		throw new TypeError('Changed-content project invalidation requires its exact synchronous callbacks.');

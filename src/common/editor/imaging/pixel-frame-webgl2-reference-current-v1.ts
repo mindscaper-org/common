@@ -21,6 +21,7 @@ import type { MaskRasterSourceScopeV1 } from './mask-raster-source-scope-v1.ts';
 import { readImageDevelopGpuMaskPhasePlanCurrentV1 } from './image-develop-gpu-mask-phase-plan-current-v1.ts';
 import { readPixelFrameWebGl2RepairCurrentV1 } from './pixel-frame-webgl2-repair-current-v1.ts';
 import { replayPixelFrameWebGl2RepairPrefixCurrentV1 } from './pixel-frame-webgl2-repair-reference-current-v1.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 interface MaskContext {
 	readonly plan: unknown;
 	readonly receipts: Readonly<PixelFrameWebGl2MaskReceiptsCurrentV1>;
@@ -41,7 +42,7 @@ function same(a: LinearKernelDescriptorV1, b: LinearKernelDescriptorV1): boolean
 	return a.width === b.width && a.height === b.height && a.primaries === b.primaries;
 }
 function descriptor(value: unknown): LinearKernelDescriptorV1 {
-	if (typeof value !== 'object' || value === null) throw new TypeError('Native GPU reference requires a frame.');
+	if (!isObjectValue(value)) throw new TypeError('Native GPU reference requires a frame.');
 	return captureLinearKernelDescriptorV1(field(value as Readonly<Record<string, unknown>>, 'descriptor', 'native GPU reference frame'));
 }
 

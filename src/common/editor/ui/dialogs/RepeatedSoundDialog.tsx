@@ -8,6 +8,7 @@ import type { RepeatedSoundOptions } from '../../repeated-sound.ts';
 import AudioEditorDialogShell from '../AudioEditorDialogShell.tsx';
 import { editorProjectEditSessionKey } from '../project-edit-session-key.ts';
 import EditorControlLabel from '../EditorControlLabel.tsx';
+import { thrownValueMessage } from '../../../foundation/thrown-value-message.ts';
 
 interface Props {
 	readonly controller: {
@@ -41,7 +42,7 @@ export default function RepeatedSoundDialog({ controller, snapshot, copy, repeat
 		pending.current = cancellation; setBusy(true); setError('');
 		void Promise.resolve().then(() => controller.actions.analysis.findRepeatedSound({ similarityThreshold: Number(threshold) / 100 }, cancellation.signal))
 			.then(() => { if (!cancellation.signal.aborted) onClose(); })
-			.catch((cause: unknown) => { if (!cancellation.signal.aborted) setError(cause instanceof Error ? cause.message : String(cause)); })
+			.catch((cause: unknown) => { if (!cancellation.signal.aborted) setError(thrownValueMessage(cause)); })
 			.finally(() => {
 				if (pending.current === cancellation) { pending.current = null; setBusy(false); }
 			});

@@ -14,6 +14,7 @@ import {
 	exportDialogOutputValue,
 	type ExportDialogOutputContext,
 } from './export-dialog-output-options.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 type MasteringSequence = ExportDialogOutputContext['masteringSequences'][number];
@@ -37,9 +38,9 @@ export function useExportDialogOutput<Settings extends DataRecord>({
 	// Choosing a mastering sequence selects mix mode. Programme/video formats
 	// still cannot deliver the spliced order.
 	const masteringSequences = useMemo(() => singleFileOnly ? [] : sequences ?? [], [sequences, singleFileOnly]);
-	const deliveredProject = useMemo(() => project !== null && typeof project === 'object'
+	const deliveredProject = useMemo(() => isObjectValue(project)
 		? exportSequenceProject(project) : project, [project]);
-	const labelTracks = useMemo(() => typeof deliveredProject === 'object' && deliveredProject !== null
+	const labelTracks = useMemo(() => isObjectValue(deliveredProject)
 		? listLabelExportTracks(deliveredProject).filter(({ labelCount }) => labelCount > 0).map((track, index) => ({
 			...track, number: index + 1, chapters: exportChapterCount(deliveredProject, 'labels', track.id),
 		})) : [], [deliveredProject]);

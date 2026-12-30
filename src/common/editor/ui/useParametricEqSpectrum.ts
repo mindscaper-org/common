@@ -3,6 +3,7 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import { createSpectrumIntervalCache } from './spectrum-bin-intervals.ts';
 import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 const SPECTRUM_BIN_COUNT = 2_048;
 
@@ -87,7 +88,7 @@ function createSpectrumCanvasPainter() {
 		context.clearRect(0, 0, width, height);
 		if (!values) { empty.add(canvas); return; }
 		empty.delete(canvas);
-		const nativeRate = typeof metadata === 'object' && metadata !== null && 'sampleRate' in metadata
+		const nativeRate = isObjectValue(metadata) && 'sampleRate' in metadata
 			&& typeof metadata.sampleRate === 'number' && Number.isFinite(metadata.sampleRate) && metadata.sampleRate > 0
 			? metadata.sampleRate : sampleRate;
 		const projection = intervals(width, sampleRate, nativeRate, values.length);

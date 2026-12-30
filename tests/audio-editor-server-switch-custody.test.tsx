@@ -11,6 +11,7 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { mountControllerDataDom, waitForControllerDataState } from './helpers/controller-data-dom.ts';
 import { reactProps } from './helpers/react-test-dom.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 type Controller = Awaited<ReturnType<typeof controllerSession>>['controller'];
 type Fixture = ReturnType<typeof mountControllerDataDom>;
@@ -85,7 +86,7 @@ test('real preference changes select the Request origin and retire previous acco
 		const preferences = loadAudioEditorPreferencesV1(controller.getSnapshot().preferences).preferences;
 		assert.equal(preferences.advanced.audioComServerUrl, CUSTOM);
 		const stored: unknown = await store.loadSetting('soundscaper:audio-editor-preferences-v1');
-		assert.ok(stored !== null && typeof stored === 'object', 'selected server preferences reach the actual product setting');
+		assert.ok(isObjectValue(stored), 'selected server preferences reach the actual product setting');
 		assert.equal(loadAudioEditorPreferencesV1(stored).preferences.advanced.audioComServerUrl, CUSTOM);
 		assert.ok(requests.slice(0, priorRequestCount).every(request => request.origin === OFFICIAL));
 		assert.ok(requests.every(request => request.origin === CUSTOM || request.origin === OFFICIAL));

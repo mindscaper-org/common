@@ -4,6 +4,7 @@ import createSndfileModule from './native/sndfile-codec.mjs';
 import { createSndfileWasmPcmDecoder, UnsupportedSndfilePcmError, type SndfileWasmPcmSession } from '../sndfile-wasm-pcm.ts';
 import type { SndfileImportRequest, SndfileImportResponse } from './sndfile-import-protocol.ts';
 import { verifiedSndfileWasm } from './verified-sndfile-wasm.ts';
+import { thrownValueMessage } from '../../foundation/thrown-value-message.ts';
 
 const scope = globalThis as unknown as {
 	FileReaderSync: new () => { readAsArrayBuffer(blob: Blob): ArrayBuffer };
@@ -33,7 +34,7 @@ async function execute(request: SndfileImportRequest): Promise<void> {
 		session?.close();
 		session = null;
 		const reply: SndfileImportResponse = error instanceof UnsupportedSndfilePcmError ? { type: 'declined' }
-			: { type: 'error', message: error instanceof Error ? error.message : String(error) };
+			: { type: 'error', message: thrownValueMessage(error) };
 		scope.postMessage(reply, []);
 	} finally { busy = false; }
 }

@@ -11,6 +11,7 @@ import {
 	resolveAudacityActionId,
 } from '../../audacity-action-parity.js';
 import { materializeApplicationMenu, type ApplicationMenuResolution } from '../application-menu-materialization.ts';
+import { isObjectValue } from '../../../foundation/object-value.ts';
 
 export interface CustomToolbarButtonMenuItem {
 	readonly id?: string;
@@ -130,7 +131,7 @@ export function collectCustomToolbarButtonActions(
 }
 
 function currentActionContext(runtime: unknown): unknown {
-	if (runtime === null || typeof runtime !== 'object') return undefined;
+	if (!isObjectValue(runtime)) return undefined;
 	const candidate = runtime as { getActionContext?: unknown };
 	if (typeof candidate.getActionContext !== 'function') return undefined;
 	try {

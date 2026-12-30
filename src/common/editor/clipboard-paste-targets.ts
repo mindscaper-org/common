@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isObjectValue } from '../foundation/object-value.ts';
+
 export interface ClipboardPasteTrack {
 	readonly sourceTrackId: string;
 	readonly sourceTrackType?: unknown;
@@ -188,5 +190,5 @@ function isMediaTrack<Track extends PasteTargetTrack>(track: Track): boolean {
 }
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-	return value !== null && typeof value === 'object' && !Array.isArray(value);
+	return isObjectValue(value) && !Array.isArray(value);
 }

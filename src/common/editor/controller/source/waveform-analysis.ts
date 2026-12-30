@@ -9,6 +9,7 @@ import { abortError, throwIfAborted } from '../shared/app-helpers.ts';
 import { requireWaveformPcmChunk, requireWaveformPcmGeometry } from './internal/waveform-pcm-chunk.ts';
 import { raceAbortableRead } from '../../../foundation/abort-race.ts';
 import { clampUpperFirst } from '../../../foundation/number-clamp.ts';
+import { isObjectValue } from '../../../foundation/object-value.ts';
 
 // Avoid worker startup for at most 64 KiB of PCM, counted across all channels.
 const MAXIMUM_LOCAL_WAVEFORM_SAMPLES = 16_384;
@@ -437,7 +438,7 @@ function previousPeakBlockSize(value: unknown): number {
 }
 
 function hasArrayLikeLength(value: unknown): value is Readonly<{ readonly length: number }> {
-	return typeof value === 'object' && value !== null
+	return isObjectValue(value)
 		&& 'length' in value && typeof value.length === 'number'
 		&& Number.isSafeInteger(value.length) && value.length >= 0;
 }

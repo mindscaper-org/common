@@ -14,6 +14,7 @@ import {
 import { AUDIO_EDITOR_COORDINATE_MAXIMUM_DENOMINATOR } from '../src/common/editor/project-foundation-validation.ts';
 import type { HoldTempoMap } from '../src/common/editor/timeline-time.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 const TEMPO_MAP: HoldTempoMap = {
 	mode: 'musical',
@@ -74,7 +75,7 @@ test('sample-only collections validate tempo events without allocating a beat in
 	let indexedRows = 0;
 	const freeze = Object.freeze;
 	context.mock.method(Object, 'freeze', (value: unknown) => {
-		if (value !== null && typeof value === 'object' && 'beat' in value && 'bpm' in value && 'samplePosition' in value) {
+		if (isObjectValue(value) && 'beat' in value && 'bpm' in value && 'samplePosition' in value) {
 			indexedRows++;
 		}
 		return freeze(value);
@@ -98,7 +99,7 @@ test('collection creation checks each canonical musical row only once', context 
 	let canonicalBeats = 0;
 	const freeze = Object.freeze;
 	context.mock.method(Object, 'freeze', (value: unknown) => {
-		if (value !== null && typeof value === 'object' && 'num' in value && value.num === 3
+		if (isObjectValue(value) && 'num' in value && value.num === 3
 			&& 'den' in value && value.den === 2) canonicalBeats++;
 		return freeze(value);
 	});

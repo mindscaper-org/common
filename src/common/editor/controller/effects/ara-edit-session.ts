@@ -3,6 +3,7 @@
 import { araFailureInfo, AraOperationError, type AraFailureCode } from '../../ara-failure.ts'
 import { admitAraPcm, admitAraSource, araSourceDisplayName, ARA_CHUNK_FRAMES, type AraBridge } from '../../ara-contract.ts'
 import type { AraClipEditingRuntime, AraPreparedClipEdit } from '../../ara-clip-editing-runtime.ts'
+import { thrownValueMessage } from '../../../foundation/thrown-value-message.ts';
 
 export interface AraEditSnapshot {
 	readonly phase: 'idle' | 'opening' | 'editing' | 'rendering' | 'applied' | 'error' | 'closed'
@@ -37,7 +38,7 @@ export function createAraEditSession(options: Readonly<{ bridge: AraBridge; clip
 	}
 	const current = (token: number): void => {
 		if (disposed || token !== generation) throw new AraOperationError('cancelled', 'ARA clip editing was cancelled.')
-		try { prepared?.assertCurrent() } catch (error) { throw new AraOperationError('selection-changed', error instanceof Error ? error.message : String(error)) }
+		try { prepared?.assertCurrent() } catch (error) { throw new AraOperationError('selection-changed', thrownValueMessage(error)) }
 	}
 	const failure = async (error: unknown, token: number, fallback: AraFailureCode = 'operation-failed'): Promise<void> => {
 		if (disposed || token !== generation) return

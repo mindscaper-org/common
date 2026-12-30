@@ -12,6 +12,7 @@ import { normalizeRecordingRouting, type RecordingRouting } from '../src/common/
 import { COPY } from './helpers/audio-editor-controller-harness.js';
 import { createAudioEditorController, createProjectStore, createRecordingCapturePool, createMockStream, createMockTrack,
 	createRecordingEngine, createRecordingControllerFactory, createFfmpegStub } from './helpers/audio-editor-recording-controller-harness.js';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 async function fixture(context: TestContext) {
@@ -65,7 +66,7 @@ test('P3-016: a surviving track taking the retired channel wins over restoring i
 	await controller.actions.recording.setTrackInput('other', { kind: 'device', deviceId: 'default', channelStart: 1, channelCount: 1 });
 	controller.actions.edit.undo();
 	const routes: unknown = controller.getSnapshot().recordingInputs.routes;
-	assert.ok(routes !== null && typeof routes === 'object');
+	assert.ok(isObjectValue(routes));
 	assert.equal(Object.hasOwn(routes, 'voice'), false);
 	assert.equal(Object.hasOwn(routes, 'other'), true);
 });
@@ -77,7 +78,7 @@ test('P3-016: a native File Open activation cannot inherit a retired input from 
 	controller.actions.track.update('voice', { name: 'Incoming voice' });
 	controller.actions.edit.undo();
 	const routes: unknown = controller.getSnapshot().recordingInputs.routes;
-	assert.ok(routes !== null && typeof routes === 'object');
+	assert.ok(isObjectValue(routes));
 	assert.equal(Object.hasOwn(routes, 'voice'), false);
 });
 
@@ -90,7 +91,7 @@ test('P3-016: a later explicit user assignment survives unrelated Undo and the n
 	await controller.actions.recording.start({ trackId: 'voice' });
 	await controller.actions.recording.stop();
 	const routes: unknown = controller.getSnapshot().recordingInputs.routes;
-	assert.ok(routes !== null && typeof routes === 'object' && 'voice' in routes);
+	assert.ok(isObjectValue(routes) && 'voice' in routes);
 	assert.deepEqual(routes.voice, { kind: 'device', deviceId: 'default', deviceLabel: '', channelStart: 0, channelCount: 1 });
 });
 

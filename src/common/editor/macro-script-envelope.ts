@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { fileValidationFailure as failure } from './file-validation-failure.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
 
 /**
  * The file a macro program travels in.
@@ -61,7 +62,7 @@ export function parseMacroScriptEnvelope(text: unknown): MacroScriptEnvelope {
 		value = JSON.parse(text);
 	} catch (cause) {
 		throw failure(new SyntaxError(
-			`That is not a macro program file: ${cause instanceof Error ? cause.message : String(cause)}`,
+			`That is not a macro program file: ${thrownValueMessage(cause)}`,
 			{ cause },
 		), 'macro', 'json', 'macroInvalidJson');
 	}

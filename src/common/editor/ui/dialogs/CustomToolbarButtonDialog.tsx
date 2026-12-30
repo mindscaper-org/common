@@ -15,6 +15,7 @@ import CustomToolbarActionPicker from './CustomToolbarActionPicker.tsx';
 import { prepareCustomToolbarSymbolSearch } from './custom-toolbar-button-search.ts';
 import './CustomToolbarButtonDialog.css';
 import EditorControlLabel from '../EditorControlLabel.tsx';
+import { thrownValueMessage } from '../../../foundation/thrown-value-message.ts';
 
 interface Props {
 	readonly button?: CustomToolbarButton | null;
@@ -50,7 +51,7 @@ export default function CustomToolbarButtonDialog({ button, copy, actions, onSav
 		setSaving(true);
 		setFailure('');
 		void Promise.resolve().then(operation).then(onClose).catch((error: unknown) => {
-			setFailure(error instanceof Error ? error.message : String(error));
+			setFailure(thrownValueMessage(error));
 			savingRef.current = false;
 			setSaving(false);
 		});

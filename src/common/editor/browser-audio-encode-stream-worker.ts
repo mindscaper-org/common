@@ -3,6 +3,7 @@ import type { DedicatedAudioEncodeSession } from './dedicated-audio-encode-sessi
 import { openBrowserAudioEncodeWorkerSession } from './browser-audio-encode-stream-session.ts';
 import type { AudioEncodeStreamRequest } from './browser-audio-encode-stream-client.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
 interface WorkerScope {
 	addEventListener(type: 'message', listener: (event: MessageEvent<AudioEncodeStreamRequest>) => void): void;
 	postMessage(message: unknown, transfer: Transferable[]): void;
@@ -41,7 +42,7 @@ async function execute(message: AudioEncodeStreamRequest): Promise<void> {
 		}, [bytes.buffer, ...(prefixPatch ? [prefixPatch.buffer] : [])]);
 	} catch (error) {
 		try { releaseSession(); } catch { /* Preserve the operation error in the response. */ }
-		scope.postMessage({ id, status: 'error', message: error instanceof Error ? error.message : String(error) }, []);
+		scope.postMessage({ id, status: 'error', message: thrownValueMessage(error) }, []);
 	} finally { active = false; }
 }
 

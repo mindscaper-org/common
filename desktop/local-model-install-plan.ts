@@ -5,6 +5,7 @@
 import { lstat } from 'node:fs/promises';
 
 import type { FileLocalModelStore, LocalModelArtifact } from './local-model-store.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 export interface LocalModelArtifactTransferPlan {
 	readonly artifact: LocalModelArtifact;
@@ -18,7 +19,7 @@ export interface LocalModelTransferPlan {
 }
 
 function errorCode(error: unknown): string | undefined {
-	return typeof error === 'object' && error !== null && 'code' in error
+	return isObjectValue(error) && 'code' in error
 		? String((error as { code?: unknown }).code)
 		: undefined;
 }

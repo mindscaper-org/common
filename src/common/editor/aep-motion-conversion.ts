@@ -16,6 +16,7 @@ import { convertAepShapes } from './aep-motion-shapes.ts';
 import { convertAepText, offsetAepTextAnchor, type NativeAepFontBinding } from './aep-motion-text.ts';
 import { convertAepMasks } from './aep-motion-masks.ts';
 import { materializeAepMattes } from './aep-motion-mattes.ts';
+import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
 export interface NativeAepMediaBinding { readonly sourceId: number; readonly asset: MotionAsset }
 export interface NativeAepConversionOptions {
 	readonly projectId: string; readonly title: string; readonly source: Extract<MotionAsset, { kind: 'attachment' }>;
@@ -68,7 +69,7 @@ export function convertNativeAep(document: NativeAepDocument, options: NativeAep
 			const vectors = aepNamed(layer.properties, 'ADBE Root Vectors Group');
 			if (layer.kind === 4 && vectors) {
 				try { return convertAepShapes(vectors, owner, context); }
-				catch (error) { context.note(owner, 'ADBE Root Vectors Group', 'shape', error instanceof Error ? error.message : String(error)); return { kind: 'null' }; }
+				catch (error) { context.note(owner, 'ADBE Root Vectors Group', 'shape', thrownValueMessage(error)); return { kind: 'null' }; }
 			}
 			if (layer.adjustment) { context.note(owner, '', 'adjustment', 'The adjustment layer and its effects remain in the source AEP. A named null preserves its hierarchy.'); return { kind: 'null' }; }
 			if (layer.kind === 0 && ids.has(layer.sourceId)) return { kind: 'precomp', compositionId: ids.get(layer.sourceId)! };

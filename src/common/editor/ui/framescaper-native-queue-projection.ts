@@ -4,6 +4,7 @@ import { assertNativeMediaRelativeDestination } from '../native-media-atomic-pub
 import { NATIVE_QUEUE_STATES, NATIVE_QUEUE_TASK_KINDS, type NativeQueueState, type NativeQueueTaskKind } from '../native-queue-record.ts';
 import { FRAMESCAPER_PROJECT_SCHEMA_FAMILY, PROJECT_SCHEMA_VERSION, readProjectSchemaIdentity } from '../project-schema-identity.ts';
 import { boundedArray, boundedText, closedRecord, exactJobId, exactOpaqueId, member, nonNegativeInteger } from './framescaper-native-services-value-validation.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 export interface FramescaperNativeQueueProjection {
 	readonly jobId: string;
@@ -40,7 +41,7 @@ export function normalizeQueue(value: unknown, previous?: readonly FramescaperNa
 
 function exactQueueRowMatch(value: unknown, previous: FramescaperNativeQueueProjection): boolean {
 	if (value === previous) return true;
-	if (value === null || typeof value !== 'object') return false;
+	if (!isObjectValue(value)) return false;
 	const prototype = Object.getPrototypeOf(value);
 	const fields = previous.rootGrantId === undefined ? QUEUE_ROW_FIELDS : QUEUE_ROW_FIELDS_WITH_ROOT;
 	if (prototype !== Object.prototype && prototype !== null || Reflect.ownKeys(value).length !== fields.length) return false;
@@ -56,7 +57,7 @@ export function normalizeQueueProjection(value: unknown): FramescaperNativeQueue
 		|| identity.schemaVersion !== PROJECT_SCHEMA_VERSION) {
 		throw new RangeError('A Framescaper native queue row requires the current project schema.');
 	}
-	const hasRoot = value !== null && typeof value === 'object' && Object.hasOwn(value, 'rootGrantId');
+	const hasRoot = isObjectValue(value) && Object.hasOwn(value, 'rootGrantId');
 	const row = closedRecord(value, hasRoot ? QUEUE_ROW_FIELDS_WITH_ROOT : QUEUE_ROW_FIELDS, 'Framescaper native queue row');
 	const jobId = exactJobId(row.jobId);
 	const taskKind = member(row.taskKind, NATIVE_QUEUE_TASK_KINDS, 'queue task kind');

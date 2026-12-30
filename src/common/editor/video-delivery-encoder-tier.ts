@@ -27,6 +27,7 @@ import {
 	type VideoWebCodecsCanvas,
 } from './video-webcodecs-capability.ts';
 import { BROWSER_OPUS_WEB_CODECS_SAMPLE_RATE, browserWebCodecsAudioConfiguration } from './browser-webcodecs-audio-profile.ts';
+import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
 
 export interface VideoDeliveryEncoderDecision {
 	readonly tier: 'webcodecs' | 'ffmpeg' | 'bundled-wmv' | 'bundled-legacy-video';
@@ -135,7 +136,7 @@ export async function resolveVideoDeliveryEncoderTier(
 		});
 	} catch (error) {
 		if (error instanceof BrowserVideoEncoderUnavailableError) throw error;
-		throw unavailable(`this delivery could not be described to a WebCodecs encoder: ${errorText(error)}`);
+		throw unavailable(`this delivery could not be described to a WebCodecs encoder: ${thrownValueMessage(error)}`);
 	}
 }
 
@@ -170,10 +171,6 @@ function positiveInteger(value: unknown, label: string): number {
 		throw new RangeError(`Browser-native video ${label} must be a positive integer.`);
 	}
 	return value;
-}
-
-function errorText(error: unknown): string {
-	return error instanceof Error ? error.message : String(error);
 }
 
 /** The decision a delivery carries when nothing was chosen against it. */

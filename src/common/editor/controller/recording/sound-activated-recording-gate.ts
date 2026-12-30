@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isObjectValue } from '../../../foundation/object-value.ts';
+
 export const SOUND_ACTIVATION_LIMITS = Object.freeze({
 	minimumThresholdDb: -100,
 	maximumThresholdDb: 0,
@@ -179,7 +181,7 @@ export function createSoundActivatedRecordingGate(
 }
 
 function closedSettingsRecord(value: unknown): Record<(typeof SETTING_KEYS)[number], number> {
-	if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+	if (!isObjectValue(value) || Array.isArray(value)) {
 		throw new TypeError('The sound activation settings are invalid.');
 	}
 	const prototype = Object.getPrototypeOf(value);

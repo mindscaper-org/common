@@ -73,6 +73,7 @@ import EditorControlLabel from '../EditorControlLabel.tsx';
 import { isSndfileExportFormat, sndfileFixedSampleRate } from '../../sndfile-formats.ts';
 import { ExportRawByteOrder } from './ExportRawByteOrder.tsx';
 import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
+import { thrownValueMessage } from '../../../foundation/thrown-value-message.ts';
 export function ExportDialog({
 	isOpen, controller, snapshot, copy: editorCopy, productId, fileService, locale = snapshot.locale, onClose,
 	clipExportRequest = /** @type {Readonly<{ projectSession: string, range: import('../../clip-content-range.ts').ClipContentRange }> | null} */ (null),
@@ -401,7 +402,7 @@ export function ExportDialog({
 						}),
 					))}
 					onError={(cause) => currentOperationOwner.current === operationOwner && ownsProjectSession() && setError(
-						cause == null ? '' : (cause instanceof Error ? cause.message : String(cause)),
+						cause == null ? '' : (thrownValueMessage(cause)),
 					)}
 					{...presetActions}
 				/>

@@ -11,6 +11,7 @@ import { createSoundscaperProjectHistory, executeSoundscaperProjectCommand } fro
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 for (const button of [1, 2]) {
 	test(`native clip-gain publication waits for the primary release after hardware ${button}`, async context => {
@@ -66,7 +67,7 @@ for (const button of [1, 2]) {
 			assert.equal(updates.length, 1);
 			const envelope: unknown = history.present.clips[0]!.envelope;
 			assert.ok(Array.isArray(envelope));
-			assert.ok(envelope.some((point: unknown) => point !== null && typeof point === 'object'
+			assert.ok(envelope.some((point: unknown) => isObjectValue(point)
 				&& 'value' in point && typeof point.value === 'number' && point.value < .3));
 		} finally {
 			await act(async () => { root.unmount(); context.mock.timers.runAll(); });

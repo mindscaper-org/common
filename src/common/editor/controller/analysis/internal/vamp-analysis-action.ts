@@ -13,6 +13,7 @@ import {
 	type VampTimestamp,
 } from '../../../vamp-analysis.ts';
 import { isFiniteNumber } from '../../../../foundation/scalar-admission.ts';
+import { isObjectValue } from '../../../../foundation/object-value.ts';
 
 const BRIDGE_METHODS = Object.freeze([
 	'listNativeVampAnalyzers', 'startNativeVampAnalyzer', 'configureNativeVampAnalyzer',
@@ -209,7 +210,7 @@ function configuredOutput(
 }
 
 function admitBridge(value: unknown): NativeVampBridge | null {
-	if (value === null || typeof value !== 'object') return null;
+	if (!isObjectValue(value)) return null;
 	const candidate = value as Record<string, unknown>;
 	return BRIDGE_METHODS.every((method) => typeof candidate[method] === 'function')
 		? value as NativeVampBridge : null;
@@ -369,7 +370,7 @@ function admitInput(value: unknown): Readonly<DesktopVampAnalysisInput> {
 
 function assertProject(value: unknown, projectId: string, revision: number): void {
 	const project = value as Partial<VampActionProject> | null;
-	if (project === null || typeof project !== 'object'
+	if (!isObjectValue(project)
 		|| project.id !== projectId || project.revision !== revision) {
 		throw new Error('The project changed during Vamp analysis.');
 	}
@@ -392,7 +393,7 @@ function exactRecord<const Keys extends readonly string[]>(
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {
-	if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isObjectValue(value) || Array.isArray(value)) {
 		throw new TypeError(`${label} must be a record.`);
 	}
 	return value as Record<string, unknown>;

@@ -3,6 +3,7 @@
 // Platform transport for reviewed repository fixtures, not an untrusted Node sandbox.
 import nodeProcess from 'node:process';
 import { parentPort, workerData, type Transferable } from 'node:worker_threads';
+import { thrownValueMessage } from '../../src/common/foundation/thrown-value-message.ts';
 
 interface ScopeEvent { readonly data?: unknown; readonly error?: unknown; readonly message?: string; readonly reason?: unknown }
 type Listener = (event: ScopeEvent) => void;
@@ -15,7 +16,7 @@ const emit = (type: string, event: ScopeEvent): boolean => {
 	for (const listener of current) listener(event);
 	return current.length > 0;
 };
-const failure = (error: unknown): ScopeEvent => ({ error, message: error instanceof Error ? error.message : String(error) });
+const failure = (error: unknown): ScopeEvent => ({ error, message: thrownValueMessage(error) });
 nodeProcess.on('uncaughtException', error => {
 	if (!emit('error', failure(error))) throw error;
 });

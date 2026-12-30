@@ -29,6 +29,7 @@ import {
 } from '../src/common/editor/project-current.ts';
 import { resolveRuntimeProjectProjection } from '../src/common/editor/runtime-clip-projection.ts';
 import type { TimelineAnnotationV11 } from '../src/common/editor/timeline-annotation.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 const NOW = '2026-08-09T12:00:00.000Z';
 const MAIN_SEQUENCE = 'main-sequence';
@@ -208,8 +209,7 @@ test('disjoint preparation reuses one isolated project for right-to-left annotat
 		trackIds: ['main-track'],
 		rippleMode: 'track',
 	}) as AudioEditorCommand;
-	const projectClones = cloning.mock.calls.filter(({ arguments: [value] }) => value !== null
-		&& typeof value === 'object' && 'tracks' in value && 'clips' in value);
+	const projectClones = cloning.mock.calls.filter(({ arguments: [value] }) => isObjectValue(value) && 'tracks' in value && 'clips' in value);
 	cloning.mock.restore();
 
 	assert.equal(projectClones.length, 1);

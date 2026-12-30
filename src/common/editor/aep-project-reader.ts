@@ -2,6 +2,7 @@
 import { AEP_LIMITS, aepChild, aepFourCC, aepText, aepView, parseAepContainer, type AepChunk } from './aep-container.ts';
 import { parseAepxContainer } from './aepx-container.ts';
 import { normalizeRational, type Rational } from './timeline-time.ts';
+import { isObjectValue } from '../foundation/object-value.ts';
 export interface AepNamedNode { readonly name: string; readonly chunk: AepChunk }
 export interface AepFootage {
 	readonly id: number; readonly name: string; readonly width: number; readonly height: number;
@@ -51,7 +52,7 @@ function readFootage(item: AepChunk, id: number): AepFootage {
 		const alias = aepChild(pin, 'Als2'), raw = alias && aepChild(alias, 'alas');
 		if (raw) {
 			const value: unknown = JSON.parse(aepText(raw.data));
-			if (value !== null && typeof value === 'object') {
+			if (isObjectValue(value)) {
 				const object = value as Record<string, unknown>, path = object.fullpath;
 				if (typeof path === 'string') fileName = path.replaceAll('\\', '/').split('/').at(-1) || null;
 				sequence = object.target_is_folder === true || object.target_is_folder === 1 || object.target_is_folder === '1';

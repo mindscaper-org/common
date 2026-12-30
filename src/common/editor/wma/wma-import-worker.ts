@@ -6,6 +6,7 @@ import { prepareWmaImportDecoder } from './wma-import-decoder.ts';
 
 import { readPcmWorkerInput } from '../audio-import/pcm-worker-input.ts';
 import type { PcmWorkerResponse } from '../audio-import/pcm-worker-session.ts';
+import { thrownValueMessage } from '../../foundation/thrown-value-message.ts';
 
 export type WmaImportRequest = { type: 'open'; input: Blob | ArrayBuffer } | { type: 'read' };
 
@@ -40,6 +41,6 @@ async function execute(request: WmaImportRequest): Promise<void> {
 	} catch (error) {
 		decoder?.close();
 		decoder = null;
-		scope.postMessage({ type: 'error', message: error instanceof Error ? error.message : String(error) }, []);
+		scope.postMessage({ type: 'error', message: thrownValueMessage(error) }, []);
 	} finally { pending = false; }
 }

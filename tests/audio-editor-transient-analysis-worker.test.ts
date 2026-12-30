@@ -9,6 +9,7 @@ import {
 } from '../src/common/editor/transient-analysis-worker-client.ts';
 import { executeTransientAnalysisWorkerRequest } from '../src/common/editor/transient-analysis-worker-runtime.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 test('worker requests return the deterministic transient recipe', async () => {
 	const worker = new LinkedWorker();
@@ -160,5 +161,5 @@ class LinkedWorker implements TransientAnalysisWorkerPort {
 }
 
 function requestId(value: unknown): unknown {
-	return typeof value === 'object' && value !== null && 'requestId' in value ? value.requestId : null;
+	return isObjectValue(value) && 'requestId' in value ? value.requestId : null;
 }

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import test from 'node:test';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 // A quality collector that no `npm run` entry names cannot be invoked from a
 // workflow file, so its numbers are only ever produced by somebody typing the
@@ -20,9 +21,9 @@ function collectorScripts(): readonly string[] {
 
 function packageScripts(): Readonly<Record<string, string>> {
 	const manifest: unknown = JSON.parse(readFileSync(resolve(ROOT, 'package.json'), 'utf8'));
-	assert.ok(manifest !== null && typeof manifest === 'object', 'package.json must parse to an object.');
+	assert.ok(isObjectValue(manifest), 'package.json must parse to an object.');
 	const scripts = (manifest as { scripts?: unknown }).scripts;
-	assert.ok(scripts !== null && typeof scripts === 'object', 'package.json must declare scripts.');
+	assert.ok(isObjectValue(scripts), 'package.json must declare scripts.');
 	return scripts as Readonly<Record<string, string>>;
 }
 

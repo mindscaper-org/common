@@ -3,6 +3,7 @@ import {
 	createTranslationDraft, parseTranslationContribution,
 	type ContributionSnapshot, type TranslationContribution,
 } from '../../../i18n/community-translations.ts';
+import { thrownValueMessage } from '../../../foundation/thrown-value-message.ts';
 
 export interface TranslationDraftState {
 	readonly draft: TranslationContribution;
@@ -29,7 +30,7 @@ export function createTranslationDraftStore(storage: TranslationDraftStorage) {
 			if (draft.locale !== snapshot.locale) throw new TypeError('Saved draft language does not match.');
 			state = Object.freeze({ draft, persistenceError: null });
 		} catch (error) {
-			state = Object.freeze({ draft: createTranslationDraft(snapshot), persistenceError: errorMessage(error) });
+			state = Object.freeze({ draft: createTranslationDraft(snapshot), persistenceError: thrownValueMessage(error) });
 		}
 		const newer = memory.get(snapshot.locale);
 		if (newer) return newer;
@@ -45,7 +46,7 @@ export function createTranslationDraftStore(storage: TranslationDraftStorage) {
 			try {
 				await storage.persistSetting(settingKey(draft.locale), draft);
 			} catch (error) {
-				persistenceError = errorMessage(error);
+				persistenceError = thrownValueMessage(error);
 			}
 			const state = Object.freeze({ draft, persistenceError });
 			if (memory.get(draft.locale)?.draft === draft) memory.set(draft.locale, state);
@@ -62,8 +63,4 @@ export function createTranslationDraftStore(storage: TranslationDraftStorage) {
 
 function settingKey(locale: string): string {
 	return `soundscaper-community-translations-v1:${locale}`;
-}
-
-function errorMessage(error: unknown): string {
-	return error instanceof Error ? error.message : String(error);
 }

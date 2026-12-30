@@ -7,6 +7,7 @@ import { imageDevelopMaskTransformsCurrentV1, assertImageDevelopMaskOverlayBudge
 import { preparePixelFrameWebGl2GeometryCurrentV1, type PreparedPixelFrameWebGl2GeometryCurrentV1 } from './pixel-frame-webgl2-geometry-current-v1.ts';
 import { planImageLensDistortionV1, type ImageLensDistortionPlanV1 } from './image-lens-distortion-plan-v1.ts';
 import type { ImageDevelopMaskBindingPlanV1 } from './image-develop-mask-plan-v1.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 type Extent = Readonly<{ width: number; height: number }>;
 type Transform = ImageDevelopMaskTransformCurrentV1;
@@ -81,7 +82,7 @@ export function preparePixelFrameWebGl2MaskOverlayCurrentV1(value: unknown): Rea
 	PREPARED.set(plan, plan); return plan;
 }
 export function isPixelFrameWebGl2MaskOverlayCurrentV1(value: unknown): value is Readonly<PreparedPixelFrameWebGl2MaskOverlayCurrentV1> {
-	return typeof value === 'object' && value !== null && PREPARED.has(value);
+	return isObjectValue(value) && PREPARED.has(value);
 }
 export function readPixelFrameWebGl2MaskOverlayCurrentV1(value: unknown): Readonly<PreparedPixelFrameWebGl2MaskOverlayCurrentV1> {
 	if (!isPixelFrameWebGl2MaskOverlayCurrentV1(value)) throw new TypeError('GPU overlay requires its private selected plan.');

@@ -2,6 +2,7 @@
 import { createAutoTuneControlLookup, type AutoTuneControlNote } from './first-party-effects/auto-tune/control-notes.ts';
 import type { PhaseCorrectionContext } from './first-party-effects/phase-correction/selection.ts';
 import type { MatchEqContext } from './first-party-effects/match-eq/selection.ts';
+import { isObjectValue } from '../foundation/object-value.ts';
 
 export interface SelectionEffectWorkerRuntimeContext extends PhaseCorrectionContext, MatchEqContext {
 	controlNotes?: readonly AutoTuneControlNote[];
@@ -47,5 +48,5 @@ export function asFloat32Array(value: unknown): Float32Array {
 }
 
 function isRecord(value: unknown): value is Record<PropertyKey, unknown> {
-	return value !== null && typeof value === 'object';
+	return isObjectValue(value);
 }

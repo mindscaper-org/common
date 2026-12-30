@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { UTILITY_GAIN_MANIFEST } from './utility-gain-package.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 const FLOAT32_BYTES = Float32Array.BYTES_PER_ELEMENT;
 const MEMORY_ESTIMATE_OVERHEAD_BYTES = 2 * 1024 ** 2;
@@ -56,7 +57,7 @@ export function estimateReviewedUtilityGainPeakBytes(
 }
 
 export function normalizeReviewedUtilityGainParams(value: unknown): Readonly<{ gain: number }> {
-	if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isObjectValue(value) || Array.isArray(value)) {
 		throw new TypeError('Reviewed Utility Gain parameters must be a plain object.');
 	}
 	const prototype = Object.getPrototypeOf(value);

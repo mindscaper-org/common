@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readDesktopPreloadSource } from './helpers/desktop-preload-source.mjs';
 import test from 'node:test';
 import vm from 'node:vm';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 interface ExternalMediaBridge {
 	captureExternalMedia(fileOrReadId: File | string): Promise<string | null>;
@@ -34,7 +35,7 @@ test('preload captures native picker grants and resolves only through selected p
 	assert.deepEqual({ ...resolved }, raw);
 	assert.equal(Object.isFrozen(resolved), true);
 	assert.deepEqual(fixture.invocations.map(([channel, request]) => [channel,
-		typeof request === 'object' && request !== null ? { ...request } : request]), [
+		isObjectValue(request) ? { ...request } : request]), [
 		['soundscaper:v1:external-media:capture', id],
 		['soundscaper:v1:external-media:resolve', { projectReadId: id, sourceId: 'audio' }],
 	]);

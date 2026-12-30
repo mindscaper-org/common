@@ -1,10 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 /** Closed renderer-value validation shared by the native-services projections. */
 
 export function recordOrNull(value: unknown): Record<string, unknown> | null {
-	return value !== null && typeof value === 'object' && !Array.isArray(value)
+	return isObjectValue(value) && !Array.isArray(value)
 		? value as Record<string, unknown>
 		: null;
 }

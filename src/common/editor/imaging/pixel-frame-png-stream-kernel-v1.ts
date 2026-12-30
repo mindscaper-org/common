@@ -8,6 +8,7 @@ import { captureRepairSignalV1, checkRepairSignalV1 } from './pixel-frame-repair
 import { prepareImageOutputColorProfileV1, writeImageOutputColorPixelV1 } from './image-output-color-profile-v1.ts';
 import { Png16StreamOwnerV1, appendPng16FailureV1 as append, throwPng16FailuresV1 } from './pixel-frame-png16-stream-owner-v1.ts';
 import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 export const PIXEL_FRAME_PNG_STREAM_MAXIMUM_OUTPUT_BYTES_V1 = 256 * 1024 * 1024;
 export const PIXEL_FRAME_PNG16_PROFILES_V1 = Object.freeze([
@@ -35,7 +36,7 @@ type Policy = 'srgb16' | 'p3-8' | 'p3-16';
  * P3 conversion runs directly into that scratch while feeding PNG scanlines;
  * no full encoded or Float32 intermediate plane is allocated. */
 export async function encodePixelFramePngStreamV1(policy: Policy, value: unknown, optionsValue: unknown = {}): Promise<Uint8Array<ArrayBuffer>> {
-	const signalData = typeof optionsValue === 'object' && optionsValue !== null ? Object.getOwnPropertyDescriptor(optionsValue, 'signal') : undefined;
+	const signalData = isObjectValue(optionsValue) ? Object.getOwnPropertyDescriptor(optionsValue, 'signal') : undefined;
 	if (signalData && !Object.hasOwn(signalData, 'value')) throw new TypeError('PNG16 signal requires an own data property.');
 	const signal = captureRepairSignalV1(signalData?.value), check = () => { checkRepairSignalV1(signal); }; check();
 	if (policy !== 'srgb16' && policy !== 'p3-8' && policy !== 'p3-16') throw new RangeError('Unsupported fixed PNG stream profile.');

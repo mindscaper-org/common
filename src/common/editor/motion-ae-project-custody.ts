@@ -4,6 +4,7 @@ import type { MotionAeExchange, MotionAeReportEntry } from './motion-ae-exchange
 import { motionAeTextFontNames } from './motion-ae-text-font-references.ts';
 import type { MotionAsset } from './motion-asset.ts';
 import { freezeMotionValue, motionArray, motionDigest, motionId, motionInteger, motionRecord, motionString } from './motion-values.ts';
+import { isObjectValue } from '../foundation/object-value.ts';
 
 /** Inert source intent and original media links, carried by normal saved revisions and .mscape archives. */
 export interface MotionAeProjectCustody {
@@ -15,7 +16,7 @@ export interface MotionAeProjectCustody {
 
 /** Inspect a data descriptor without invoking a getter, before the generic project traversal. */
 export function admitMotionProjectCustody(value: unknown): void {
-	if (value === null || typeof value !== 'object') return;
+	if (!isObjectValue(value)) return;
 	const field = Object.getOwnPropertyDescriptor(value, 'interchangeCustody');
 	if (field && Object.hasOwn(field, 'value')) admitMotionAeCustodyInput(field.value as unknown);
 }

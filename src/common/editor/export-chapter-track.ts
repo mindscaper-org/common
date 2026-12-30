@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isObjectValue } from '../foundation/object-value.ts';
+
 export type EmbeddedChapterTrack = 'markers' | 'all-label-tracks' | `label:${string}`;
 type Data = Readonly<Record<string, unknown>>;
 
@@ -20,6 +22,6 @@ export function readEmbedChapters(value: unknown): boolean | undefined {
 
 export function exportChapterLabelTracks(project: Data): readonly Data[] {
 	return Array.isArray(project.tracks) ? project.tracks.filter((track): track is Data => (
-		track !== null && typeof track === 'object' && !Array.isArray(track) && track.type === 'label'
+		isObjectValue(track) && !Array.isArray(track) && track.type === 'label'
 	)) : [];
 }

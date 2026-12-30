@@ -3,6 +3,7 @@
 import {
 	FRAMESCAPER_PROJECT_SCHEMA_FAMILY, PROJECT_SCHEMA_VERSION, readProjectSchemaIdentity,
 } from '../../../project-schema-identity.ts';
+import { isObjectValue } from '../../../../foundation/object-value.ts';
 
 export interface FramescaperCaptureAppProject extends Record<string, unknown> {
 	readonly id: string;
@@ -49,7 +50,7 @@ export function admitFramescaperCaptureProject(value: unknown, expectedId?: stri
 }
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-	return value !== null && typeof value === 'object' && !Array.isArray(value);
+	return isObjectValue(value) && !Array.isArray(value);
 }
 
 function stableId(value: unknown, name: string): void {

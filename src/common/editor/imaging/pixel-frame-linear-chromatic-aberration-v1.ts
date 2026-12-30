@@ -5,6 +5,7 @@ import { planImageChromaticAberrationV1, writeImageChromaticAberrationTapsV1, ty
 import { captureLinearKernelDescriptorV1, captureLinearKernelPlanesV1, writeLinearKernelPixelV1, type LinearKernelDescriptorV1 } from './linear-kernel-planes-v1.ts';
 import { planPixelFrameV1, type PixelFrameDescriptorV1, type PixelFrameLimitsV1 } from './pixel-frame-contract-v1.ts';
 import { captureRepairSignalV1, checkRepairSignalV1, RepairTaskBudgetV1 } from './pixel-frame-repair-lifetime-v1.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 export interface PreparedLinearChromaticAberrationV1 {
 	readonly descriptor: LinearKernelDescriptorV1;
@@ -32,7 +33,7 @@ export async function writeLinearChromaticAberrationV1(plan: PreparedLinearChrom
 		const admitted = PLANS.get(plan);
 		if (!admitted) throw new TypeError('Linear chromatic aberration requires its original prepared plan.');
 		state = admitted;
-		if (typeof sourceValue !== 'object' || sourceValue === null) throw new TypeError('Linear chromatic aberration requires a source frame.');
+		if (!isObjectValue(sourceValue)) throw new TypeError('Linear chromatic aberration requires a source frame.');
 		const descriptor = captureLinearKernelDescriptorV1(field(sourceValue as Readonly<Record<string, unknown>>, 'descriptor', 'linear CA source'));
 		if (descriptor.width !== state.descriptor.width || descriptor.height !== state.descriptor.height || descriptor.primaries !== state.descriptor.primaries) {
 			throw new RangeError('Linear chromatic aberration source differs from its prepared descriptor.');

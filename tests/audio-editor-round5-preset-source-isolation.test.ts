@@ -9,6 +9,7 @@ import { prepareFramescaperSelectedVisualAuthoringFinishing } from '../src/frame
 import { applyFramescaperOwnedVisualCommandVisual, snapshotFramescaperOwnedVisualCommandVisual } from '../src/framescaper/editor-project-visual-visual-command.ts';
 import type { AudioEditorProjectStore } from '../src/common/editor/storage.js';
 import { chunkGroupForModulePath } from '../scripts/lib/build-chunk-groups.mjs';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 test('selected generator source editing keeps its shared producer in the optional surface owner', () => {
 	const path = 'src/common/editor/selected-generator-source-command.ts';
@@ -65,7 +66,7 @@ async function preparePreset(project: ReturnType<typeof projectFor>) {
 }
 
 function apply(project: Record<string, unknown>, command: unknown): void {
-	const children = command !== null && typeof command === 'object' && 'type' in command && command.type === 'batch'
+	const children = isObjectValue(command) && 'type' in command && command.type === 'batch'
 		&& 'commands' in command && Array.isArray(command.commands) ? command.commands as unknown[] : [command];
 	for (const child of children) applyFramescaperOwnedVisualCommandVisual(project, snapshotFramescaperOwnedVisualCommandVisual(child));
 }

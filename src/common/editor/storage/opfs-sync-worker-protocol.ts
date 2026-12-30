@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isObjectValue } from '../../foundation/object-value.ts';
+
 export const OPFS_SYNC_OPERATION_IDS = Object.freeze([
 	'canonical-pcm-chunk-read',
 	'canonical-pcm-chunk-write',
@@ -75,13 +77,13 @@ export function isOpfsOwnershipConflict(error: unknown): boolean {
 const releasedOpfsOpens = new WeakSet<object>();
 
 export function markOpfsOpenReleased(cause: unknown): object {
-	const error = cause !== null && typeof cause === 'object' ? cause : new Error('OPFS writer did not open.', { cause });
+	const error = isObjectValue(cause) ? cause : new Error('OPFS writer did not open.', { cause });
 	releasedOpfsOpens.add(error);
 	return error;
 }
 
 export function hasOpfsOpenRelease(error: unknown): boolean {
-	return error !== null && typeof error === 'object' && releasedOpfsOpens.has(error);
+	return isObjectValue(error) && releasedOpfsOpens.has(error);
 }
 
 export function serializeOpfsWorkerError(error: unknown): Readonly<{

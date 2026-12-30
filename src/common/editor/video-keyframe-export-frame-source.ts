@@ -35,6 +35,7 @@ import {
 } from './runtime-clip-projection.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isObjectValue } from '../foundation/object-value.ts';
 
 interface ExportProject extends Readonly<Record<string, unknown>> {
 	readonly sampleRate?: unknown;
@@ -363,7 +364,7 @@ export function resolveVideoKeyframeExportFrameCount(
 
 function positiveRational(value: unknown, name: string): Rational {
 	let candidate = value;
-	if (typeof value === 'object' && value !== null) {
+	if (isObjectValue(value)) {
 		const record = closedRecord(value, new Set(['num', 'den']), name);
 		candidate = {
 			num: dataProperty(record, 'num', name),
@@ -377,7 +378,7 @@ function positiveRational(value: unknown, name: string): Rational {
 		throw new RangeError(`${name} must be a canonical positive rational.`, { cause });
 	}
 	if (result.num <= 0) throw new RangeError(`${name} must be positive.`);
-	if (typeof candidate === 'object' && candidate !== null) {
+	if (isObjectValue(candidate)) {
 		const record = candidate as Readonly<Record<string, unknown>>;
 		if (record.num !== result.num || record.den !== result.den) {
 			throw new RangeError(`${name} must be a canonical reduced rational.`);

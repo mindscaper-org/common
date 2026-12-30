@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { inspectPlanarPcmSinkPacket } from '../pcm-sink-admission.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 interface RealtimeCaptureGeometry {
 	readonly channelCount: number;
@@ -27,7 +28,7 @@ export function validateRealtimeCaptureMessage(
 	value: unknown,
 	geometry: RealtimeCaptureGeometry,
 ): RealtimeCaptureMessage | null {
-	if (value === null || typeof value !== 'object' || Array.isArray(value)) return null;
+	if (!isObjectValue(value) || Array.isArray(value)) return null;
 	const message = value as Readonly<Record<string, unknown>>;
 	if (message.type === 'capture-error') throw captureWorkletError(message.code);
 	if (message.type === 'audio-chunk') {

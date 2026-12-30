@@ -6,6 +6,7 @@ import { admitPixelFrameV1 } from './pixel-frame-admission-v1.ts';
 import { readPixelFrameV1, type PixelFrameDescriptorV1, type PixelFrameLimitsV1 } from './pixel-frame-contract-v1.ts';
 import { assertImageDefringeGeometryV1, writeImageDefringeKernelPixelV1, type ImageDefringeKernelPixelV1 } from './image-defringe-kernel-v1.ts';
 import { captureRepairSignalV1, checkRepairSignalV1, RepairTaskBudgetV1, withRepairPixelFrameLifetimeV1 } from './pixel-frame-repair-lifetime-v1.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 export interface DefringePixelFrameV1 {
 	readonly descriptor: Readonly<PixelFrameDescriptorV1 & { sampleFormat: 'unorm8' }>;
@@ -25,7 +26,7 @@ const encoded = (value: number) => value / 255;
 export async function withDefringePixelFrameV1<Result>(value: unknown,
 	consume: (frame: Readonly<DefringePixelFrameV1>) => Result | Promise<Result>,
 	optionsValue: Readonly<{ limits: PixelFrameLimitsV1 }>): Promise<Result> {
-	const signalField = typeof value === 'object' && value !== null ? Object.getOwnPropertyDescriptor(value, 'signal') : undefined;
+	const signalField = isObjectValue(value) ? Object.getOwnPropertyDescriptor(value, 'signal') : undefined;
 	if (signalField && !Object.hasOwn(signalField, 'value')) throw new TypeError('Defringe cancellation must be own data.');
 	const signal = captureRepairSignalV1(signalField?.value), checkSignal = () => { checkRepairSignalV1(signal); };
 	const prepared = (() => { try {
@@ -34,7 +35,7 @@ export async function withDefringePixelFrameV1<Result>(value: unknown,
 		const options = record(optionsValue, 'Defringe frame options', ['limits']), limits = field(options, 'limits', 'Defringe frame options');
 		const effect = prepareDefringeEffectV1(field(input, 'effect', 'Defringe frame request'));
 		const raw = field(input, 'frame', 'Defringe frame request');
-		if (typeof raw !== 'object' || raw === null) throw new TypeError('Defringe requires a source frame.');
+		if (!isObjectValue(raw)) throw new TypeError('Defringe requires a source frame.');
 		const metadata = admitPixelFrameV1(field(raw as Readonly<Record<string, unknown>>, 'descriptor', 'Defringe source frame'), { limits });
 		assertImageDefringeGeometryV1(metadata.descriptor.width, metadata.descriptor.height);
 		if (metadata.byteLength * 2 > MAXIMUM_WORKING_BYTES) throw new RangeError('Defringe exceeds its declared working byte budget.');

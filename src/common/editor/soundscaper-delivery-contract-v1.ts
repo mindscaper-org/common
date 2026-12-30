@@ -27,6 +27,7 @@ import {
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 import { isFiniteNumber, isNonEmptyString } from '../foundation/scalar-admission.ts';
+import { isObjectValue } from '../foundation/object-value.ts';
 
 export const SOUNDSCAPER_DELIVERY_CONTRACT_VERSION = 1 as const;
 export const SOUNDSCAPER_DELIVERY_DESCRIPTION_MESSAGE_TYPE =
@@ -386,7 +387,7 @@ function frozenCanonicalValue(value: unknown, label: string): unknown {
 }
 
 function deepFreeze(value: unknown): unknown {
-	if (value === null || typeof value !== 'object') return value;
+	if (!isObjectValue(value)) return value;
 	for (const nested of Array.isArray(value)
 		? value
 		: Object.values(value as Record<string, unknown>)) deepFreeze(nested);

@@ -8,6 +8,7 @@ import { withCubeLutResourceV1 } from './cube-lut-resource-v1.ts';
 import { LINEAR_LUT_TRANSIENT_RESERVE_BYTES_V1, sampleLinearCubeLutChannelCurrentV1, type LinearCubeLutSamplingTableCurrentV1 } from './linear-cube-lut-sampling-current-v1.ts';
 import type { LinearColorChannelsV1 } from './pixel-frame-linear-chroma-v1.ts';
 import { captureRepairSignalV1, checkRepairSignalV1, RepairTaskBudgetV1 } from './pixel-frame-repair-lifetime-v1.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 export interface PreparedPixelFrameWebGl2LutCurrentV1 {
 	readonly id: string;
@@ -55,7 +56,7 @@ export function preparePixelFrameWebGl2LutCurrentV1(value: unknown): Readonly<Pr
 	PREPARED.set(pass, pass); return pass;
 }
 export function isPixelFrameWebGl2LutCurrentV1(value: unknown): value is Readonly<PreparedPixelFrameWebGl2LutCurrentV1> {
-	return typeof value === 'object' && value !== null && PREPARED.has(value);
+	return isObjectValue(value) && PREPARED.has(value);
 }
 export function readPixelFrameWebGl2LutCurrentV1(value: unknown): Readonly<PreparedPixelFrameWebGl2LutCurrentV1> {
 	if (!isPixelFrameWebGl2LutCurrentV1(value)) throw new TypeError('Native GPU LUT requires an owning prepared pass.');

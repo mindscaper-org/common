@@ -11,6 +11,7 @@ import { formatLocalizedTemplate } from '../localization-template.ts';
 import SpectrumResult from '../inspector/SpectrumResult.tsx';
 import './analysis-dialog.css';
 import RepeatedSoundDialog from './RepeatedSoundDialog.tsx';
+import { thrownValueMessage } from '../../../foundation/thrown-value-message.ts';
 
 const MODES = Object.freeze({ levels: 'analyzeSelection', spectrum: 'plotSpectrum', clipping: 'findClipping', contrast: 'contrast' });
 
@@ -46,7 +47,7 @@ function ReportAnalysisDialog({ mode, requestId = 0, controller, snapshot, copy,
 			setPayload(toPayload(value));
 		}).catch((cause) => {
 			if (operationRef.current !== operationId) return;
-			setError(cause instanceof Error ? cause.message : String(cause));
+			setError(thrownValueMessage(cause));
 		}).finally(() => {
 			if (operationRef.current === operationId) {
 				operationRef.current = null;
@@ -99,7 +100,7 @@ function ReportAnalysisDialog({ mode, requestId = 0, controller, snapshot, copy,
 			purpose: 'report', suggestedName: `${macroFileName(project?.title || 'soundscaper')}-analysis.json`,
 			mimeType: 'application/json', text,
 		})).catch((cause) => {
-			if (reportSaveRef.current === submission) setError(cause instanceof Error ? cause.message : String(cause));
+			if (reportSaveRef.current === submission) setError(thrownValueMessage(cause));
 		}).finally(() => {
 			if (reportSaveRef.current === submission) {
 				reportSaveRef.current = null;

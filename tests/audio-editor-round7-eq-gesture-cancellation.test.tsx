@@ -8,6 +8,7 @@ import FilterCurveEqEditor from '../src/common/editor/ui/inspector/FilterCurveEq
 import type { FilterCurvePoint } from '../src/common/editor/audacity-effects/filter-curve.ts';
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 type Kind = 'graphic' | 'curve';
 type Commits = Array<readonly number[] | readonly FilterCurvePoint[]>;
@@ -24,7 +25,7 @@ for (const kind of ['graphic', 'curve'] as const) {
 				if (kind === 'graphic') assert.deepEqual(commits[0], [15, 0]);
 				else {
 					const point = commits[0]?.[0];
-					assert.ok(typeof point === 'object' && point !== null);
+					assert.ok(isObjectValue(point));
 					assert.equal(point.gain, 15);
 					assert.equal(commits[0]?.length, 1);
 				}

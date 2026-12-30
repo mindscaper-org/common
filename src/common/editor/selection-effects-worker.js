@@ -7,6 +7,7 @@ import {
 import { runSelectionEffectChain } from './selection-effect-chain.ts';
 import { initializePffft } from './pffft.js';
 import { registerSelectionWorkerPcm } from './selection-effect-pcm-ownership.ts';
+import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
 
 globalThis.onmessage = async ({ data }) => {
 	try {
@@ -54,7 +55,7 @@ globalThis.onmessage = async ({ data }) => {
 			requestId: data.requestId,
 			name: error instanceof Error ? error.name : 'Error',
 			code: typeof error?.code === 'string' ? error.code : null,
-			message: error instanceof Error ? error.message : String(error),
+			message: thrownValueMessage(error),
 		});
 	}
 };

@@ -18,6 +18,7 @@ import {
 } from './project-library-exact-generation-storage.ts';
 import { verifyProjectLibraryNativeBody } from './project-library-native-body-materialization.ts';
 import { DesktopProjectWriteFenceConflict, type DesktopProjectWriteFences } from './project-library-write-fence.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 const BEGIN_FIELDS = ['publicationId', 'expectedMetadataRevision', 'expectedProject', 'project', 'bodies'] as const;
 const FENCED_BEGIN_FIELDS = [...BEGIN_FIELDS, 'expectedDocument', 'writeFence'] as const;
@@ -42,7 +43,7 @@ export async function prepareExactGenerationPublication(options: Readonly<{
 	admission: Readonly<Record<string, unknown>>;
 }> | null> {
 	const { value, configuration, database, paths, writeFences, maximumChunkBytes } = options;
-	const fenced = typeof value === 'object' && value !== null && Object.hasOwn(value, 'writeFence');
+	const fenced = isObjectValue(value) && Object.hasOwn(value, 'writeFence');
 	const record = closedRecord(value, fenced ? FENCED_BEGIN_FIELDS : BEGIN_FIELDS, `${configuration.label} publication begin`);
 	const publicationId = exactPublicationId(record.publicationId);
 	const expectedMetadataRevision = nonNegative(record.expectedMetadataRevision, 'metadata revision');

@@ -8,6 +8,7 @@ import {
 	type AssistanceRuntimeFamilyId,
 } from './assistance-runtime-family-manifest.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { thrownValueMessage } from '../src/common/foundation/thrown-value-message.ts';
 
 export type AssistanceRuntimeFamilyErrorCode =
 	| 'invalid-request'
@@ -73,5 +74,5 @@ function plainRecord(value: unknown): value is Record<string, unknown> {
 }
 
 export function assistanceRuntimeErrorMessage(error: unknown): string {
-	return error instanceof Error ? error.message : String(error);
+	return thrownValueMessage(error);
 }

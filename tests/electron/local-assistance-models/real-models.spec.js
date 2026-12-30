@@ -16,6 +16,7 @@ import { modelTestCleanupDiagnostic, withModelTestElectron } from './model-test-
 import { createModelTestElectronFixture } from './model-test-fixture.ts';
 import { assertModelGpuEvidence } from './model-gpu-evidence.ts';
 import { ModelFixtureMismatchError } from './model-fixture-semantics.ts';
+import { thrownValueMessage } from '../../../src/common/foundation/thrown-value-message.ts';
 
 const test = base.extend({
 	launchModelHost: [createModelTestElectronFixture((testInfo) => launchModelTestElectron({
@@ -133,9 +134,9 @@ async function runKokoroLanguageCanaries({ electron, model, modelCase, modelDeli
 			results.push({ language: canary.language, voice: canary.voice, sourceSha256,
 				outputSha256: claim.sha256, validation, gpuExecution });
 		} catch (error) {
-			failures.push(`${canary.language}/${canary.voice}: ${error instanceof Error ? error.message : String(error)}`);
+			failures.push(`${canary.language}/${canary.voice}: ${thrownValueMessage(error)}`);
 			results.push({ language: canary.language, voice: canary.voice, sourceSha256,
-				failure: error instanceof Error ? error.message : String(error) });
+				failure: thrownValueMessage(error) });
 		}
 	}
 	await testInfo.attach('kokoro-nine-language-summary.json', {

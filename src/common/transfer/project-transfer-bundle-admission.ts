@@ -19,6 +19,7 @@ import { TransferManualImportRefusalError } from './transfer-manual-refusal.ts';
 import { admittedProjectTransferId, MAXIMUM_PROJECT_ID_LENGTH } from './project-transfer-record.ts';
 import type { FileSizeWarningConfirmation } from '../editor/controller/shared/file-size-warning.ts';
 import { isNonEmptyString } from '../foundation/scalar-admission.ts';
+import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
 
 export { admittedProjectTransferId, asProjectTransferRecord } from './project-transfer-record.ts';
 export {
@@ -503,7 +504,7 @@ export function projectTransferFileName(title: string, projectId: string): strin
 }
 
 export function describeProjectTransferError(error: unknown): string {
-	const message = error instanceof Error ? error.message : String(error);
+	const message = thrownValueMessage(error);
 	return message.slice(0, MAXIMUM_REASON_LENGTH) || 'The .scape transfer step failed without a message.';
 }
 

@@ -12,6 +12,7 @@ import { PLATFORM_TRANSFER_HARD_LIMITS } from '../../../../platform/bounded-tran
 import { NATIVE_AUDIO_CALIBRATION_LIMITS as LIMITS, NATIVE_AUDIO_MODES, type NativeAudioMode } from './native-audio-calibration.ts';
 import { isOpaqueNativeAudioHandle, type NativeAudioDirection } from '../../native-audio-inventory.ts';
 import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
+import { thrownValueMessage } from '../../../../../foundation/thrown-value-message.ts';
 
 /** A device reports the latency it really has, so its bound is real time at the clock it was granted. */
 export const NATIVE_AUDIO_MAXIMUM_DEVICE_LATENCY_SECONDS = 2;
@@ -91,7 +92,7 @@ export function codeOf(error: unknown, fallbackCode: NativeAudioFailureCode): Na
 }
 
 export function messageOf(error: unknown): string {
-	return error instanceof Error ? error.message : String(error);
+	return thrownValueMessage(error);
 }
 
 function refuse(message: string): never {

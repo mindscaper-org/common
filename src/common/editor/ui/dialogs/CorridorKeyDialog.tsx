@@ -12,6 +12,7 @@ import { resolveLocalModelManagerBridge } from '../local-model-manager-availabil
 import { localModelManagerStoreFor } from '../local-model-manager-store.ts';
 import { framescaperCorridorKeyRuntimeFor } from '../framescaper-corridorkey-runtime.ts';
 import AssistanceModelGate from './AssistanceModelGate.tsx';
+import { thrownValueMessage } from '../../../foundation/thrown-value-message.ts';
 
 interface Props {
 	readonly bridgeScope: unknown;
@@ -64,7 +65,7 @@ function CorridorKeyRunDialog({ bridgeScope, controller, copy, onClose }: Props)
 			});
 			if (!cancellation.signal.aborted) onClose();
 		} catch (failure) {
-			if (!cancellation.signal.aborted) setError(failure instanceof Error ? failure.message : String(failure));
+			if (!cancellation.signal.aborted) setError(thrownValueMessage(failure));
 		} finally {
 			if (pending.current === cancellation) { pending.current = null;
 				if (!cancellation.signal.aborted) setProgress(null); }

@@ -3,11 +3,12 @@
 /** Digest primitives for the local-model catalog and its licensing evidence. */
 
 import { createHash } from 'node:crypto';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 type JsonRecord = Record<string, unknown>;
 
 function plainRecord(value: unknown): value is JsonRecord {
-	if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+	if (!isObjectValue(value) || Array.isArray(value)) return false;
 	const prototype = Object.getPrototypeOf(value) as unknown;
 	return prototype === Object.prototype || prototype === null;
 }

@@ -22,6 +22,7 @@ import type {
 } from '../shared/lifecycle.ts';
 import { EDITOR_PROJECT_TASK_SCOPE, EditorProjectChangedError, isEditorDisposedError } from '../shared/lifecycle.ts';
 import { isFiniteNumber } from '../../../foundation/scalar-admission.ts';
+import { isObjectValue } from '../../../foundation/object-value.ts';
 
 export interface AnalysisRange {
 	readonly startFrame: number;
@@ -515,7 +516,7 @@ function levelsReport(scope: string, range: AnalysisRange) {
 }
 
 function isAbortError(error: unknown): boolean {
-	return typeof error === 'object' && error !== null && 'name' in error && error.name === 'AbortError';
+	return isObjectValue(error) && 'name' in error && error.name === 'AbortError';
 }
 
 /** Cache records are shared with other analysis kinds and may predate this schema. */
@@ -525,7 +526,7 @@ function readStoredAnalysis(value: unknown): StoredAnalysis | null {
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-	return typeof value === 'object' && value !== null && !Array.isArray(value);
+	return isObjectValue(value) && !Array.isArray(value);
 }
 
 function contrastDifferenceDb(foreground: ContrastSelection, background: ContrastSelection): number {

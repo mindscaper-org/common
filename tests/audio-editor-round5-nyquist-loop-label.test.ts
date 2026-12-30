@@ -17,6 +17,7 @@ import { assertAudioProjectArchivePcm } from './helpers/audio-project-archive-pc
 import { assertPcmChannelsEqual } from './helpers/assert-pcm-samples.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { createSoundscaperProjectStore } from '../src/soundscaper/editor-project-store.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 for (const sourceRate of [32_000, 48_000]) {
 	for (const scenario of [
@@ -73,7 +74,7 @@ test('shipping Nyquist reads the real looped source window and publishes source-
 	assert.equal(before.clips[0]?.durationFrames, 76_800);
 	const reads = () => {
 		const requests: readonly unknown[] = indexedDB.stats.getRequests;
-		return requests.filter(request => request !== null && typeof request === 'object' && Reflect.get(request, 'store') === 'sourceChunks').length;
+		return requests.filter(request => isObjectValue(request) && Reflect.get(request, 'store') === 'sourceChunks').length;
 	};
 	const previousReads = reads();
 	await controller.actions.nyquist.evaluate({ source: '\'((0.2 0.4 "Source cue"))', role: 'prompt', name: 'Nyquist prompt' });

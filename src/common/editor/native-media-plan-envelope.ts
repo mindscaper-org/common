@@ -47,6 +47,7 @@ import {
 	VIDEO_KEYFRAME_EXPORT_PLAN_VERSION,
 } from './video-export-plan-version.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isObjectValue } from '../foundation/object-value.ts';
 
 export {
 	NativeMediaPlanViolationError,
@@ -504,7 +505,7 @@ function record(value: unknown, label: string): Record<string, unknown> {
 }
 
 function deepFreeze<Value>(value: Value): Value {
-	if (value === null || typeof value !== 'object') return value;
+	if (!isObjectValue(value)) return value;
 	for (const nested of Object.values(value as Record<string, unknown>)) deepFreeze(nested);
 	return Object.freeze(value);
 }

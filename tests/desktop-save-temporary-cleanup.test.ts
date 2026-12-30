@@ -8,6 +8,7 @@ import test from 'node:test';
 import { AtomicSaveManager, SaveTargetStore } from '../desktop/save-targets.js';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
+import { thrownValueMessage } from '../src/common/foundation/thrown-value-message.ts';
 
 const TEST_OWNER = Object.freeze({ name: 'renderer-test-owner' });
 
@@ -148,7 +149,7 @@ test('save-session disposal reports every unacknowledged close and unlink', asyn
 		assert.ok(error instanceof AggregateError);
 		assert.match(error.message, /save staging cleanup failed/u);
 		assert.deepEqual(
-			new Set(error.errors.map((failure: unknown) => failure instanceof Error ? failure.message : String(failure))),
+			new Set(error.errors.map((failure: unknown) => thrownValueMessage(failure))),
 			new Set(['Could not close the temporary save file', 'Could not remove the temporary save file']),
 		);
 		return true;

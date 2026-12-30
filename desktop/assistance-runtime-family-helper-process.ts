@@ -19,6 +19,7 @@ import {
 	createAssistanceLlamaCppWorkerSpawnerV1,
 } from './assistance-llama-cpp-worker.ts';
 import { isAssistanceGpuValidationEnabled } from './assistance-gpu-validation.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 export interface AssistanceRuntimeFamilyHelperProcessOptions {
 	readonly post: (message: unknown) => void;
@@ -103,7 +104,7 @@ if (utilityParentPort && typeof utilityParentPort.postMessage === 'function'
 }
 
 function strictEventData(value: unknown): unknown {
-	if (typeof value !== 'object' || value === null || !('data' in value)) {
+	if (!isObjectValue(value) || !('data' in value)) {
 		throw new TypeError('The runtime-family utility process received no message event.');
 	}
 	const event = value as { readonly data: unknown; readonly ports?: unknown };

@@ -9,6 +9,7 @@ import { createLocalizedError } from '../../../../i18n/presentation-message.ts';
 	type WorkspacePanelDock,
 	type WorkspacePanelPlacement,
 } from '../../../workspace-panel-layout.ts';
+import { isObjectValue } from '../../../../foundation/object-value.ts';
 
 export interface ToolbarPreference extends Record<string, unknown> {
 	readonly visible: boolean;
@@ -264,7 +265,7 @@ export function createEditorPreferencesService<Preferences extends EditorPrefere
 		requestedIndex?: unknown,
 	): Promise<Preferences> {
 		const panels = dependencies.getPreferences().workspace.panels;
-		const placement = placementOrDock !== null && typeof placementOrDock === 'object'
+		const placement = isObjectValue(placementOrDock)
 			? placementOrDock as WorkspacePanelPlacement
 			: {
 				kind: 'dock' as const,
@@ -349,7 +350,7 @@ export function createEditorPreferenceActionDelegates<Result>(
 	function movePanelPreference(panelId: string, placement: WorkspacePanelPlacement): Result;
 	function movePanelPreference(panelId: string, dock: unknown, requestedIndex: unknown): Result;
 	function movePanelPreference(panelId: string, placementOrDock: unknown, requestedIndex?: unknown): Result {
-		return placementOrDock !== null && typeof placementOrDock === 'object'
+		return isObjectValue(placementOrDock)
 			? preferences.movePanel(panelId, placementOrDock as WorkspacePanelPlacement)
 			: preferences.movePanel(panelId, placementOrDock, requestedIndex);
 	}

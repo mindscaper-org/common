@@ -1,10 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isObjectValue } from '../foundation/object-value.ts';
+
 type DataRecord = Readonly<Record<string, unknown>>;
 
 /** Canonical JSON used only for normalized source-characteristics equality. */
 export function canonicalSourceCharacteristicsJson(value: unknown): string {
-	if (value === null || typeof value !== 'object') return JSON.stringify(value) ?? 'null';
+	if (!isObjectValue(value)) return JSON.stringify(value) ?? 'null';
 	if (Array.isArray(value)) {
 		return `[${value.map(canonicalSourceCharacteristicsJson).join(',')}]`;
 	}

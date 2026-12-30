@@ -12,6 +12,7 @@ import { captureMaskRasterSourceV1, withMaskRasterSourceScopeV1, scopedBrushMask
 import type { MaskRasterSourcePortV1 } from './imaging/mask-raster-source-port-v1.ts';
 import type { BrushMaskResourceV1 } from './imaging/brush-mask-resource-v1.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isObjectValue } from '../foundation/object-value.ts';
 
 export interface VideoMaskMatteRgbaInputV13 {
 	readonly width: number;
@@ -131,7 +132,7 @@ function dimension(value: unknown, name: string): number {
 function wipe(bytes: Plane): void { if (Number(Reflect.apply(BUFFER_SIZE, bytes.buffer, []))) Uint8Array.prototype.fill.call(bytes, 0); }
 function wipeBacking(backing: ArrayBuffer): void { if (Number(Reflect.apply(BUFFER_SIZE, backing, []))) Uint8Array.prototype.fill.call(new Uint8Array(backing), 0); }
 function assertSignal(value: unknown): asserts value is AbortSignal {
-	if (typeof value !== 'object' || value === null) throw new TypeError('Mask evaluation requires a native signal.');
+	if (!isObjectValue(value)) throw new TypeError('Mask evaluation requires a native signal.');
 	Reflect.apply(CHECK, value, []);
 	if (Object.getPrototypeOf(value) !== AbortSignal.prototype || ['aborted', 'reason', 'throwIfAborted', 'addEventListener', 'removeEventListener'].some(key => Object.hasOwn(value, key))) throw new TypeError('Mask evaluation requires unmodified native cancellation.');
 }

@@ -6,6 +6,7 @@ import { normalizeVideoColorContextV1 } from '../../../../video-color-management
 import { PIXEL_FRAME_HARD_LIMITS_V1 } from '../../../../imaging/pixel-frame-contract-v1.ts';
 import type { withImageExportGraphicFrameV1 } from '../../../../imaging/image-export-graphic-source-v1.ts';
 import type { ProductVideoExportStrategyEncodeRequest } from '../../product-video-export-strategy.ts';
+import { isObjectValue } from '../../../../../foundation/object-value.ts';
 
 const MAXIMUM_WORKING_BYTES = 268_435_456;
 
@@ -31,7 +32,7 @@ export async function withVideoExportGraphicRequest<Result>(request: ProductVide
 	const canonical = request.canonicalProject, primary = field(canonical, 'primarySequenceId', 'graphic export project');
 	const contexts = field(canonical, 'videoColorContexts', 'graphic export project');
 	if (!Array.isArray(contexts)) throw new TypeError('Graphic export requires the captured sequence color contexts.');
-	const matches = contexts.filter((value: unknown) => value !== null && typeof value === 'object'
+	const matches = contexts.filter((value: unknown) => isObjectValue(value)
 		&& field(value as Record<string, unknown>, 'sequenceId', 'graphic color context') === primary);
 	if (matches.length !== 1) throw new Error('Graphic export requires one captured primary sequence color context.');
 	const context = normalizeVideoColorContextV1(matches[0]);

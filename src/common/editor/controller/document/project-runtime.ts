@@ -27,6 +27,7 @@ import { projectForCommandConsumers, projectForRuntimeConsumers } from '../../pr
 import { createOpaqueProjectConsumer } from '../../project-opaque-consumer.ts';
 import { validateAudioEditorProjectV17 } from '../../project-v17-validation.ts';
 import { AUDIO_EDITOR_PROJECT_V17_SCHEMA_VERSION } from '../../project-schema-version.ts';
+import { isObjectValue } from '../../../foundation/object-value.ts';
 
 const METHOD_NAMES = [
 	'createProject', 'cloneProject', 'projectForCommandConsumers',
@@ -237,7 +238,7 @@ const DEFAULT_RUNTIME = Object.freeze({
 });
 
 function createDefaultControllerHistory(project: unknown) {
-	const descriptor = typeof project === 'object' && project !== null
+	const descriptor = isObjectValue(project)
 		? Object.getOwnPropertyDescriptor(project, 'schemaVersion') : undefined;
 	const version: unknown = descriptor && 'value' in descriptor ? descriptor.value : undefined;
 	if (typeof version === 'number' && Number.isSafeInteger(version) && version > AUDIO_EDITOR_PROJECT_V17_SCHEMA_VERSION) {

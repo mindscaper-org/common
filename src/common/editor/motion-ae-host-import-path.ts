@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import type { MotionAeKey, MotionAeShape } from './motion-ae-exchange-types.ts';
+import { isObjectValue } from '../foundation/object-value.ts';
 export interface MotionAeImportPath { readonly value: MotionAeShape; readonly keys: readonly MotionAeKey<MotionAeShape>[] }
 function record(input: unknown): Record<string, unknown> {
-	if (input === null || typeof input !== 'object' || Object.prototype.toString.call(input) === '[object Array]') throw new Error('AE path expected a record.'); return input as Record<string, unknown>;
+	if (!isObjectValue(input) || Object.prototype.toString.call(input) === '[object Array]') throw new Error('AE path expected a record.'); return input as Record<string, unknown>;
 }
 function array(input: unknown, maximum: number): readonly unknown[] {
 	if (Object.prototype.toString.call(input) !== '[object Array]' || (input as unknown[]).length > maximum) throw new Error('AE path array budget exceeded.'); return input as unknown[];

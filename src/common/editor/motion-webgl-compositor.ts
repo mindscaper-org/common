@@ -6,6 +6,7 @@ import { createMotionSurface, motionSurfaceLength, validateMotionSurface, type M
 import type { MotionColor } from './motion-property.ts';
 import { motionCompositeFragmentShader, motionCompositeVertexShader } from './motion-webgl-shaders.ts';
 import { clamp as clampNumber } from '../foundation/number-clamp.ts';
+import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
 
 export interface MotionWebGlCompositor extends MotionCompositor { dispose(): void }
 export type MotionWebGlAdmission = Readonly<{ compositor: MotionWebGlCompositor; fallbackReason: null } | { compositor: null; fallbackReason: string }>;
@@ -18,7 +19,7 @@ export function createMotionWebGlCompositor(canvas: HTMLCanvasElement | Offscree
 	if (!gl.getExtension('EXT_color_buffer_float')) return { compositor: null, fallbackReason: 'Motion WebGL2 floating-point surfaces are unavailable; use the CPU compositor.' };
 	let program: WebGLProgram;
 	try { program = createProgram(gl); }
-	catch (error) { return { compositor: null, fallbackReason: `Motion WebGL2 initialization failed: ${error instanceof Error ? error.message : String(error)}` }; }
+	catch (error) { return { compositor: null, fallbackReason: `Motion WebGL2 initialization failed: ${thrownValueMessage(error)}` }; }
 	const vao = gl.createVertexArray();
 	if (!vao) { gl.deleteProgram(program); return { compositor: null, fallbackReason: 'Motion WebGL2 vertex allocation failed; use the CPU compositor.' }; }
 	let disposed = false;

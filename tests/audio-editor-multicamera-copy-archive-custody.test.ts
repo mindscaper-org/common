@@ -9,6 +9,7 @@ import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE as PROFILE } from '../src/framescap
 import { videoTimingProbeMedia } from './browser/fixtures/video-timing-probe-media.js';
 import { videoSourceGeometryMedia } from './browser/fixtures/video-source-geometry-media.js';
 import { reviewedVideoProjectCustody, currentReviewedVideoProject, type ReviewedVideoBytes } from './helpers/reviewed-video-project-custody.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 const files: readonly ReviewedVideoBytes[] = [videoTimingProbeMedia.find(media => media.id === 'cfr-25fps-mp4-v1'),
 	videoSourceGeometryMedia.find(media => media.id === 'geometry-anamorphic-mp4-v1')].map((media, index) => {
@@ -79,7 +80,7 @@ function sourcePayload(source: Readonly<Record<string, unknown>>) {
 	return Object.fromEntries(Object.entries(source).filter(([key]) => key !== 'id' && key !== 'storageKey'));
 }
 function isMulticameraActions(value: unknown): value is FramescaperMulticameraActionsSequence {
-	return value !== null && typeof value === 'object' && ['createMulticamera', 'updateMulticamera', 'removeMulticamera', 'switchMulticamera']
+	return isObjectValue(value) && ['createMulticamera', 'updateMulticamera', 'removeMulticamera', 'switchMulticamera']
 		.every(name => typeof Reflect.get(value, name) === 'function');
 }
 function multicameraActions(value: unknown): FramescaperMulticameraActionsSequence {

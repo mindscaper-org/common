@@ -6,6 +6,7 @@ import { loadLibRawRecoveryModuleV2 } from './libraw-runtime-asset-v2.ts';
 import type { RawRecoveryFrameV2, RawRecoveryPixelFrameV2, RawRecoveryProfileV2 } from './libraw-wasm-instance-v2.ts';
 import { withRawRecoveryFrameAuthorityV1 } from './internal/raw-recovery-frame-authority-v1.ts';
 import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 export type { RawRecoveryFrameV2, RawRecoveryPixelFrameV2, RawRecoveryProfileV2 } from './libraw-wasm-instance-v2.ts';
 type WorkerEvent = Readonly<{ data?: unknown }>;
@@ -40,7 +41,7 @@ const INPUT_LIMIT = 64 * 1024 * 1024;
  * 64 MiB input snapshot = 896 MiB, inside the existing one-GiB decode policy. */
 export async function withDecodedRawRecoveryFrameV2<Result>(value: unknown,
 	consume: (view: Readonly<RawRecoveryFrameV2>) => Result | Promise<Result>, options: Readonly<LibRawRuntimeOptionsV2> = {}): Promise<Result> {
-	const signalField = typeof value === 'object' && value !== null ? Object.getOwnPropertyDescriptor(value, 'signal') : undefined;
+	const signalField = isObjectValue(value) ? Object.getOwnPropertyDescriptor(value, 'signal') : undefined;
 	if (signalField && !Object.hasOwn(signalField, 'value')) throw new TypeError('RAW recovery cancellation must be own data.');
 	const signal = signalField?.value as unknown;
 	const check = () => { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }; check();
@@ -164,9 +165,9 @@ function captureInput(value: unknown): Uint8Array<ArrayBuffer> {
 	return new NativeBytes(new NativeBytes(buffer, Number(Reflect.apply(OFFSET, value, [])), length));
 }
 function transferredPlane(value: unknown): Plane | undefined {
-	if (typeof value !== 'object' || value === null) return undefined;
+	if (!isObjectValue(value)) return undefined;
 	const frame: unknown = Object.getOwnPropertyDescriptor(value, 'frame')?.value;
-	if (typeof frame !== 'object' || frame === null) return undefined;
+	if (!isObjectValue(frame)) return undefined;
 	const pixels: unknown = Object.getOwnPropertyDescriptor(frame, 'pixels')?.value;
 	if (!ArrayBuffer.isView(pixels)) return undefined;
 	const buffer = Reflect.apply(BUFFER, pixels, []) as ArrayBuffer;
@@ -185,7 +186,7 @@ function privateOutput(view: Float32Array): void {
 }
 function captureMethod(value: unknown, name: string): (...args: unknown[]) => unknown {
 	let current = value;
-	for (let depth = 0; typeof current === 'object' && current !== null && depth < 16; depth++) {
+	for (let depth = 0; isObjectValue(current) && depth < 16; depth++) {
 		const descriptor = Object.getOwnPropertyDescriptor(current, name);
 		if (descriptor) {
 			if (!Object.hasOwn(descriptor, 'value') || typeof descriptor.value !== 'function') throw new TypeError(`RAW recovery worker requires an inert ${name} method.`);

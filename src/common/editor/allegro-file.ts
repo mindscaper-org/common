@@ -13,6 +13,7 @@ import { offsetAllegroFrame, offsetAllegroNotes, offsetAllegroTiming } from './a
 import { allegroTempoDeclarations, type AllegroBeatAnchor, type AllegroTempoDeclaration } from './allegro-file-anchors.ts';
 import { createAllegroEventClockValidation, sameAllegroTempoClock } from './allegro-file-tempo-clock.ts';
 import { allegroKeySignatures, type AllegroKeyPart } from './allegro-file-key-signatures.ts';
+import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
 
 // Current Audacity/PortSMF Allegro grammar: numeric T/U values are seconds.
 // https://github.com/rbdannenberg/portsmf/blob/master/allegrord.cpp
@@ -192,7 +193,7 @@ function parseLines(lines: readonly string[], sampleRate: number, knownTempos: r
 			else if (isNote) currentFrame += duration;
 			if ((next !== null && hasEventField) || isNote) currentBeat = null;
 		} catch (error) {
-			throw new RangeError(`Allegro line ${lineIndex + 1}: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
+			throw new RangeError(`Allegro line ${lineIndex + 1}: ${thrownValueMessage(error)}`, { cause: error });
 		}
 	}
 	if (!tracks.size) throw new RangeError('Allegro file contains no tracks or events.');

@@ -27,6 +27,7 @@ import {
 import {
 	createVideoKeyframeExportPlanV7,
 } from '../src/common/editor/video-keyframe-export-plan-v7.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 test('the accepted plan union is exactly the legacy plans and unified exact V9-V12 plans', () => {
 	assert.deepEqual(
@@ -352,7 +353,7 @@ function interval(startFrame: number, endFrame: number) {
 /** How a foreign producer that shares no field order would emit the same value. */
 function reverseKeys(value: unknown): unknown {
 	if (Array.isArray(value)) return value.map(reverseKeys);
-	if (value === null || typeof value !== 'object') return value;
+	if (!isObjectValue(value)) return value;
 	return Object.fromEntries(Object.entries(value)
 		.reverse()
 		.map(([key, nested]) => [key, reverseKeys(nested)]));

@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
+
 /** The five former native-menu actions, now exposed through one closed main API. */
 export const DESKTOP_NATIVE_TIER_CONTROL_ACTIONS = Object.freeze([
 	'set-probe-helper-enabled',
@@ -173,5 +175,5 @@ function sameFields(value: Readonly<Record<string, unknown>>, expected: readonly
 }
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-	return value !== null && typeof value === 'object' && !Array.isArray(value);
+	return isObjectValue(value) && !Array.isArray(value);
 }

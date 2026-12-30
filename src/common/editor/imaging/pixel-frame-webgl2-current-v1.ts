@@ -11,6 +11,7 @@ import { planPixelFrameWebGl2PipelineCurrentV1 } from './pixel-frame-webgl2-pipe
 import { planPixelFrameWebGl2LutsCurrentV1, withPixelFrameWebGl2LutsCurrentV1, isPixelFrameWebGl2LutCurrentV1,
 	type PixelFrameWebGl2LutResourcesCurrentV1 } from './pixel-frame-webgl2-lut-current-v1.ts';
 import { captureCubeLutSourceV1 } from './cube-lut-source-scope-v1.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 const MAXIMUM = 768 * 1024 * 1024;
 const BUFFER = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(Float32Array.prototype), 'buffer')!.get!;
@@ -23,7 +24,7 @@ export type PixelFrameWebGl2ViewCurrentV1 = Readonly<{ backend: 'webgl2'; frame:
 export function planPixelFrameWebGl2CurrentV1(value: unknown) {
 	const input = record(value, 'Native GPU request', ['frame', 'passes', 'signal', 'lutSource'], ['frame', 'passes']);
 	const raw = field(input, 'frame', 'Native GPU request');
-	if (typeof raw !== 'object' || raw === null) throw new TypeError('Native GPU requires a pixel frame.');
+	if (!isObjectValue(raw)) throw new TypeError('Native GPU requires a pixel frame.');
 	const sourcePlan = admitPixelFrameV1(field(raw as Readonly<Record<string, unknown>>, 'descriptor', 'Native GPU frame'), {
 		profiles: ['float32', 'unorm16'].flatMap(sampleFormat => ['srgb', 'bt709'].map(primaries => ({ sampleFormat, primaries, transfer: 'linear' }))), limits: LINEAR_KERNEL_LIMITS_V1,
 	});
@@ -46,7 +47,7 @@ export function planPixelFrameWebGl2CurrentV1(value: unknown) {
  * CPU recipe without reopening mutable inputs. Delivery is never replayed. */
 export async function withPixelFrameWebGl2CurrentV1<Result>(value: unknown,
 	consume: (view: PixelFrameWebGl2ViewCurrentV1) => Result | Promise<Result>): Promise<Result> {
-	const ownSignal = typeof value === 'object' && value !== null ? Object.getOwnPropertyDescriptor(value, 'signal') : undefined;
+	const ownSignal = isObjectValue(value) ? Object.getOwnPropertyDescriptor(value, 'signal') : undefined;
 	if (ownSignal && !Object.hasOwn(ownSignal, 'value')) throw new TypeError('Native GPU signal requires own data.');
 	const signal = captureRepairSignalV1(ownSignal?.value), check = () => { checkRepairSignalV1(signal); }; check();
 	if (typeof consume !== 'function') throw new TypeError('Native GPU requires a scoped consumer.');

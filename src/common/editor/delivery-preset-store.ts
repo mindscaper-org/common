@@ -2,6 +2,8 @@
 
 import { fileValidationFailure as failure } from './file-validation-failure.ts';
 import { type DeliveryPreset, DeliveryPresetError, validateDeliveryPreset } from './delivery-preset.ts';
+import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
+import { isObjectValue } from '../foundation/object-value.ts';
 
 /**
  * The saved delivery-preset collection.
@@ -115,7 +117,7 @@ export function importDeliveryPresets(state: unknown, input: unknown, options: {
 		parsed = typeof input === 'string' ? JSON.parse(input) : input;
 	} catch (cause) {
 		throw failure(new SyntaxError(
-			`Invalid delivery preset JSON: ${cause instanceof Error ? cause.message : String(cause)}`,
+			`Invalid delivery preset JSON: ${thrownValueMessage(cause)}`,
 		), 'export-preset', 'json', 'exportPresetJson');
 	}
 	let imported: readonly DeliveryPreset[];
@@ -136,7 +138,7 @@ export function importDeliveryPresets(state: unknown, input: unknown, options: {
 }
 
 function canonicalJson(value: unknown): string {
-	if (value === null || typeof value !== 'object') return JSON.stringify(value) ?? String(value);
+	if (!isObjectValue(value)) return JSON.stringify(value) ?? String(value);
 	if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
 	const row = value as Readonly<Record<string, unknown>>;
 	return `{${Object.keys(row).sort().map(

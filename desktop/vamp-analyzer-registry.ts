@@ -7,6 +7,8 @@ import {
 	admitVampAnalyzerDescriptor,
 	type VampAnalyzerDescriptor,
 } from './vamp-analyzer-contract.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
+import { thrownValueMessage } from '../src/common/foundation/thrown-value-message.ts';
 
 export const VAMP_ANALYZER_COMPATIBILITY = Object.freeze([
 	'compatible', 'incompatible-platform', 'incompatible-architecture',
@@ -152,7 +154,7 @@ export class DesktopVampAnalyzerRegistry {
 		try {
 			observation = admitVampAnalyzerLibraryObservation(value);
 		} catch (error) {
-			return rejected('malformed', describeError(error));
+			return rejected('malformed', thrownValueMessage(error));
 		}
 		if (this.#isQuarantined(observation.librarySha256)) {
 			return rejected('quarantined', 'That Vamp analyzer library is quarantined.');
@@ -370,7 +372,7 @@ function exactPath(value: unknown, platform: 'darwin' | 'linux' | 'win32'): stri
 function closedRecord<const Keys extends readonly string[]>(
 	value: unknown, keys: Keys, label: string,
 ): Record<Keys[number], unknown> {
-	if (value === null || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${label} must be a record.`);
+	if (!isObjectValue(value) || Array.isArray(value)) throw new TypeError(`${label} must be a record.`);
 	const prototype = Object.getPrototypeOf(value) as unknown;
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${label} must be a plain record.`);
 	for (const property of Object.values(Object.getOwnPropertyDescriptors(value))) {
@@ -419,10 +421,6 @@ function rejected(
 	reason: 'malformed' | 'identity-change' | 'quarantined' | 'capacity', detail: string,
 ): VampAnalyzerRegistryAdmission {
 	return Object.freeze({ status: 'rejected', reason, detail });
-}
-
-function describeError(error: unknown): string {
-	return error instanceof Error ? error.message : String(error);
 }
 
 function ineligibleMessage(reason: VampAnalyzerIneligibleReason): string {

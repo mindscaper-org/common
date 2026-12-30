@@ -11,6 +11,7 @@ import { assertMaskRasterSourceScopeV1, type MaskRasterSourceScopeV1 } from './m
 import { captureRepairSignalV1, checkRepairSignalV1 } from './pixel-frame-repair-lifetime-v1.ts';
 import type { LinearKernelDescriptorV1 } from './linear-kernel-descriptor-v1.ts';
 import type { PreparedPixelFrameWebGl2PassCurrentV1 as Pass } from './pixel-frame-webgl2-pass-current-v1.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 export interface PixelFrameWebGl2MaskedExecutionCurrentV1 { readonly kind: 'native-masked-execution-current-v1'; }
 interface State {
@@ -30,7 +31,7 @@ function same(a: LinearKernelDescriptorV1, b: LinearKernelDescriptorV1): boolean
 		&& a.primaries === b.primaries && a.transfer === b.transfer;
 }
 function current(value: unknown): State {
-	const state = value !== null && typeof value === 'object' ? PREPARED.get(value) : undefined;
+	const state = isObjectValue(value) ? PREPARED.get(value) : undefined;
 	if (!state) throw new TypeError('Masked execution requires its private attempt token.'); return state;
 }
 function authorities(state: State): void {

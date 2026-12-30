@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isObjectValue } from '../../foundation/object-value.ts';
+
 /** Renderer-owned, pathless projection of the optional desktop model manager. */
 
 export const LOCAL_MODEL_AVAILABILITIES = Object.freeze([
@@ -279,5 +281,5 @@ function boolean(value: unknown, label: string): boolean {
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-	return typeof value === 'object' && value !== null && !Array.isArray(value);
+	return isObjectValue(value) && !Array.isArray(value);
 }

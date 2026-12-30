@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { linearGlobalDevelopChannelV1, prepareLinearGlobalEffectsV1, type PreparedLinearGlobalEffectV1 } from './pixel-frame-linear-global-v1.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 export interface PreparedPixelFrameWebGl2GlobalCurrentV1 {
 	readonly id: string;
@@ -23,7 +24,7 @@ export function preparePixelFrameWebGl2GlobalsCurrentV1(value: unknown): readonl
 
 /** No reflection of unowned values occurs at the uniform authority boundary. */
 export function readPixelFrameWebGl2GlobalCurrentV1(value: unknown): Readonly<PreparedPixelFrameWebGl2GlobalCurrentV1> {
-	if (typeof value !== 'object' || value === null || !PREPARED.has(value)) {
+	if (!isObjectValue(value) || !PREPARED.has(value)) {
 		throw new TypeError('Native WebGL2 globals require an owning prepared identity.');
 	}
 	return value as Readonly<PreparedPixelFrameWebGl2GlobalCurrentV1>;

@@ -3,6 +3,7 @@
 import type { WebVcrHandshake } from '../../framescaper-web-vcr-controller-types.ts';
 import type { CapturePhase } from '../../../../framescaper-capture-domain.ts';
 import { WEB_VCR_RESOLUTIONS, type WebVcrCapability } from '../../../../web-vcr-domain.ts';
+import { thrownValueMessage } from '../../../../../foundation/thrown-value-message.ts';
 
 export async function settleFramescaperWebVcrGuestClose(options: Readonly<{
 	phase: string;
@@ -29,7 +30,7 @@ export function framescaperCaptureWorkActive(phase: CapturePhase): boolean {
 }
 
 export function webVcrErrorMessage(error: unknown): string {
-	return error instanceof Error ? error.message : String(error);
+	return thrownValueMessage(error);
 }
 
 export function acceptedWebVcrCapability(handshake: Readonly<WebVcrHandshake>): WebVcrCapability {

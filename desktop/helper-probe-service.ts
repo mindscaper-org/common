@@ -18,6 +18,7 @@ import {
 	validateHelperProbeResult,
 } from './helper-contract.ts';
 import { HelperSupervisionError, type HelperJobRequest } from './helper-supervisor.ts';
+import { thrownValueMessage } from '../src/common/foundation/thrown-value-message.ts';
 
 export const MAXIMUM_PENDING_HELPER_PROBES = 4;
 
@@ -141,7 +142,7 @@ export class DesktopHelperProbeService {
 				(error: unknown) => Object.freeze({
 					status: 'failed' as const,
 					code: failureCode(error),
-					message: error instanceof Error ? error.message : String(error),
+					message: thrownValueMessage(error),
 				}),
 			);
 			this.#pending.set(probeId, { owner, controller, completion, awaited: false });

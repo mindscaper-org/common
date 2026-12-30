@@ -11,6 +11,7 @@ import type { EditorProjectToken } from '../../controller/shared/lifecycle.ts';
 import { editorProjectEditSessionKey } from '../project-edit-session-key.ts';
 import { isExpectedWorkspaceCancellation } from './scape-open-decision-continuation.ts';
 import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
+import { thrownValueMessage } from '../../../foundation/thrown-value-message.ts';
 
 interface RoutedImportController {
 	readonly project?: Readonly<{ id?: unknown; sampleRate?: unknown }> | null;
@@ -195,5 +196,5 @@ function completedLegacyProjectImport(result: unknown): boolean {
 function throwImportFailures(failures: unknown[]): void {
 	if (failures.length === 1) throw failures[0];
 	if (failures.length) throw new AggregateError(failures,
-		failures.map(error => error instanceof Error ? error.message : String(error)).join('\n'));
+		failures.map(error => thrownValueMessage(error)).join('\n'));
 }

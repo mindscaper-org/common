@@ -10,6 +10,7 @@ import {
 import { sampleGrayVideoFrameBilinearV1 } from './gray-video-frame-sampling-v1.ts';
 import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
+import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
 
 export interface VideoTemporalNeighborV1 {
 	readonly frame: GrayVideoFrameV1;
@@ -60,7 +61,7 @@ export async function processTemporalDenoiseV1(request: Readonly<{
 		return accelerated;
 	} catch (error) {
 		throwIfAborted(request.signal);
-		request.onAcceleratorFallback?.(`WebGL2 temporal denoise was unavailable; deterministic CPU fallback was used: ${errorMessage(error)}`);
+		request.onAcceleratorFallback?.(`WebGL2 temporal denoise was unavailable; deterministic CPU fallback was used: ${thrownValueMessage(error)}`);
 	}
 	return processCpu();
 }
@@ -260,8 +261,4 @@ function throwIfAborted(signal?: AbortSignal): void {
 	if (!signal?.aborted) return;
 	if (signal.reason instanceof Error) throw signal.reason;
 	throw new DOMException('The motion operation was aborted.', 'AbortError');
-}
-
-function errorMessage(value: unknown): string {
-	return value instanceof Error ? value.message : String(value);
 }

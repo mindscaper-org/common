@@ -2,6 +2,7 @@
 
 import { isCanonicalAudioEditorEffectPresets, listAudioEditorEffectPresets } from '../../../effect-presets.js';
 import { ownsEffectLibraries } from './owned-effect-library-state.ts';
+import { isObjectValue } from '../../../../foundation/object-value.ts';
 
 export function createOwnedEffectPresetCatalog<State extends { readonly effectPresets: unknown }, Preset>(
 	state: State, list: (collection: State['effectPresets'], type: string) => Preset[],
@@ -24,7 +25,7 @@ export function createOwnedEffectPresetCatalog<State extends { readonly effectPr
 
 /** Public catalogs retain their existing frozen shapes and detached mutable curve arrays. */
 function detach<Value>(value: Value): Value {
-	if (value === null || typeof value !== 'object') return value;
+	if (!isObjectValue(value)) return value;
 	const copy = Array.isArray(value) ? value.map((entry: unknown) => detach(entry))
 		: Object.fromEntries(Object.entries(value).map(([key, entry]: [string, unknown]) => [key, detach(entry)]));
 	return (Object.isFrozen(value) ? Object.freeze(copy) : copy) as Value;

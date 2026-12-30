@@ -6,6 +6,7 @@ import type { VideoCubeLutReferenceV1 } from '../../imaging/cube-lut-reference-c
 import { normalizeBrushMaskResourceReferenceV1, type BrushMaskResourceReferenceV1 } from './brush-mask-resource-v1.ts';
 import { normalizeImageDevelopStateThroughV4 } from './image-develop-state-v4.ts';
 import { compareCodeUnits as compare } from '../code-unit-order.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 export const IMAGE_DEVELOP_RESOURCE_REACHABILITY_LIMITS_CURRENT_V1 = Object.freeze({
 	maximumReferences: SCAPE_ARCHIVE_LIMITS.maximumEntryCount - 2, maximumIdentityBytes: 16_777_216,
@@ -51,7 +52,7 @@ export function createImageDevelopResourceReachabilityCurrentV1(): Readonly<Imag
 		mergeMaps(luts, brushes);
 	}, merge(value: unknown): void {
 		open();
-		const packet = value !== null && typeof value === 'object' ? states.get(value) : undefined;
+		const packet = isObjectValue(value) ? states.get(value) : undefined;
 		if (!packet) throw new TypeError('Resource merge requires a genuine scalar collector.');
 		if (packet.sealed === null) throw new TypeError('Resource merge requires a finished scalar collector.');
 		mergeMaps(packet.luts, packet.brushes);

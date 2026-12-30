@@ -10,6 +10,7 @@ import { decodeFramescaperImageFramePackHeaderV1, FRAMESCAPER_IMAGE_FRAME_PACK_H
 	FRAMESCAPER_IMAGE_FRAME_PACK_MAXIMUM_CHUNK_BYTES } from './timeline-image-frame-pack-v1-layout.ts';
 import { withDecodedImageHdrOriginalV1, type ImageHdrOriginalDecodedV1 } from './imaging/image-hdr-original-v1.ts';
 import { captureRepairSignalV1, checkRepairSignalV1, withRepairPixelFrameLifetimeV1 } from './imaging/pixel-frame-repair-lifetime-v1.ts';
+import { isObjectValue } from '../foundation/object-value.ts';
 
 export interface FramescaperHdrImageOriginalRequestCurrentV1 {
 	readonly source: unknown;
@@ -29,7 +30,7 @@ const SET = Uint8Array.prototype.set, FILL = Uint8Array.prototype.fill;
  * native pixels. Both encoded owners retire before the external float scope. */
 export async function withFramescaperHdrImageOriginalCurrentV1<Result>(value: FramescaperHdrImageOriginalRequestCurrentV1,
 	consume: (view: Readonly<ImageHdrOriginalDecodedV1>) => Result | Promise<Result>): Promise<Result> {
-	const ownSignal = typeof value === 'object' && value !== null ? Object.getOwnPropertyDescriptor(value, 'signal') : undefined;
+	const ownSignal = isObjectValue(value) ? Object.getOwnPropertyDescriptor(value, 'signal') : undefined;
 	if (ownSignal && !Object.hasOwn(ownSignal, 'value')) throw new TypeError('Frame HDR signal must be own data.');
 	const signal = captureRepairSignalV1(ownSignal?.value), check = () => { checkRepairSignalV1(signal); };
 	const { plan, reader, current, pack } = (() => { try {

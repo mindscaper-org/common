@@ -2,6 +2,7 @@
 
 import { canonicalMediaContentBlob, digestMediaContent } from '../media/content-digest.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
 
 export async function executeMediaContentDigestRequest(value: unknown) {
 	let requestId: string | null = null;
@@ -14,7 +15,7 @@ export async function executeMediaContentDigestRequest(value: unknown) {
 		return { type: 'result' as const, requestId, result };
 	} catch (error) {
 		return { type: 'error' as const, requestId, error: {
-			name: error instanceof Error ? error.name : 'Error', message: error instanceof Error ? error.message : String(error),
+			name: error instanceof Error ? error.name : 'Error', message: thrownValueMessage(error),
 		} };
 	}
 }

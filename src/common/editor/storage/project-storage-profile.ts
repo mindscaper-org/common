@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isObjectValue } from '../../foundation/object-value.ts';
+
 export interface EditorProjectStorageProfileNames {
 	readonly databaseName: string;
 	readonly opfsDirectoryName: string;
@@ -44,7 +46,7 @@ export function editorProjectStorageProfileNames(
 }
 
 function snapshotProfileNames(value: unknown): Readonly<EditorProjectStorageProfileNames> {
-	if (value === null || typeof value !== 'object') {
+	if (!isObjectValue(value)) {
 		throw new TypeError('Editor project storage profile names must be a plain record.');
 	}
 	const prototype = Object.getPrototypeOf(value);

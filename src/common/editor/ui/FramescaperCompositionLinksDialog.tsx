@@ -8,6 +8,7 @@ import { createFramescaperNativeCompositionConnection, framescaperNativeMotionFi
 import FramescaperCompositionConformReview from './FramescaperCompositionConformReview.tsx';
 import type { FramescaperCompositionConformPlan } from '../../../framescaper/editor-composition-link-conform.ts';
 import { createFramescaperCompositionOwnerReader } from './framescaper-composition-owner-reader.ts';
+import { thrownValueMessage } from '../../foundation/thrown-value-message.ts';
 type Connection = ReturnType<typeof createFramescaperCompositionConnection>;
 type NativeConnection = ReturnType<typeof createFramescaperNativeCompositionConnection>;
 const connections = new WeakMap<object, Connection>();
@@ -74,4 +75,4 @@ function LinksDialog({ controller, context, connection, native, close }: { contr
 		<button type="button" onClick={close}>{copy.close}</button>
 	</dialog>;
 }
-function message(error: unknown) { return error instanceof Error ? error.message : String(error); }
+function message(error: unknown) { return thrownValueMessage(error); }

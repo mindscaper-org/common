@@ -13,6 +13,7 @@ import { prepareImageDevelopGpuPlanCurrentV1 } from './image-develop-gpu-plan-cu
 import { prepareImageDevelopGpuMaskPhasePlanCurrentV1 } from './image-develop-gpu-mask-phase-plan-current-v1.ts';
 import { withPixelFrameWebGl2MaskedHostCurrentV1 } from './pixel-frame-webgl2-masked-host-current-v1.ts';
 import { captureRepairSignalV1, checkRepairSignalV1 } from './pixel-frame-repair-lifetime-v1.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 export interface ImageDevelopGpuExecutionCurrentV1 { readonly backend: 'webgl2' | 'cpu'; readonly reason?: string }
 const BUFFER = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(Float32Array.prototype), 'buffer')!.get!;
@@ -24,7 +25,7 @@ const SIZE = Object.getOwnPropertyDescriptor(ArrayBuffer.prototype, 'byteLength'
 export async function withImageDevelopGpuCurrentV1<Result>(value: unknown,
 	consume: (frame: Readonly<LinearWorkingPixelFrameV1>, execution: Readonly<ImageDevelopGpuExecutionCurrentV1>, overlay?: Readonly<ImageDevelopMaskOverlayViewV1>) => Result | Promise<Result>,
 	profile: ImageDevelopFrameProfile, options: ImageDevelopFrameOptionsV3 = {}): Promise<Result> {
-	const ownSignal = typeof value === 'object' && value !== null ? Object.getOwnPropertyDescriptor(value, 'signal') : undefined;
+	const ownSignal = isObjectValue(value) ? Object.getOwnPropertyDescriptor(value, 'signal') : undefined;
 	if (ownSignal && !Object.hasOwn(ownSignal, 'value')) throw new TypeError('GPU Develop signal requires own data.');
 	const signal = captureRepairSignalV1(ownSignal?.value), check = () => { checkRepairSignalV1(signal); }; check();
 	if (typeof consume !== 'function') throw new TypeError('GPU Develop requires a scoped consumer.');

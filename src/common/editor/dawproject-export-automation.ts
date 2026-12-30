@@ -5,6 +5,7 @@ import { addDeliveryReportItem } from './delivery-report.ts';
 import { panToNormalized, rationalToNumber } from './dawproject-format.ts';
 import { xmlElement, type XmlElement } from './dawproject-xml.ts';
 import { type DataRecord, type DawprojectExportContext, finite, parameterIdFor, record, records, stripKey } from './dawproject-export-context.ts';
+import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
 
 /**
  * Volume, pan, and mute automation for one strip as `Points` timelines.
@@ -133,7 +134,7 @@ function lanePoints(lane: DataRecord, context: DawprojectExportContext): readonl
 			disposition: 'omitted',
 			severity: 'warning',
 			scope: { kind: 'automation-lane', id: laneId },
-			data: { reason: error instanceof Error ? error.message : String(error) },
+			data: { reason: thrownValueMessage(error) },
 			message: 'The automation lane could not be resolved to sample positions and is not written.',
 		});
 		return null;

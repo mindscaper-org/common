@@ -2,11 +2,12 @@
 
 import { desktopOriginalForProject } from '../../../desktop-overwrite-original.ts';
 import { selectAudioEditorControllerEditBlock, type AudioEditorControllerEditState } from '../../../edit-blocking.ts';
+import { isObjectValue } from '../../../../foundation/object-value.ts';
 
 const originalOverwriteSettings = new WeakSet<object>();
 /** Identity authority exists only during the adapter's authorized same-file write. */
 export function isOriginalOverwriteSettings(value: unknown): boolean {
-	return value !== null && typeof value === 'object' && originalOverwriteSettings.has(value);
+	return isObjectValue(value) && originalOverwriteSettings.has(value);
 }
 
 export interface OriginalOverwriteState extends AudioEditorControllerEditState {

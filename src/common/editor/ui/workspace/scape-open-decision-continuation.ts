@@ -6,6 +6,7 @@ import type {
 	ScapeOpenDecisionRequest,
 	ScapeOpenInspection,
 } from '../../controller/document/scape-open-request-service.ts';
+import { isObjectValue } from '../../../foundation/object-value.ts';
 
 export interface ScapeOpenDecisionPrompt<Inspection extends ScapeOpenInspection> {
 	readonly requestId: number;
@@ -125,7 +126,7 @@ function assertChoiceForKind(kind: ScapeOpenDecisionKind, choice: ScapeOpenDecis
 }
 
 export function isExpectedWorkspaceCancellation(error: unknown): boolean {
-	if (typeof error !== 'object' || error === null) return false;
+	if (!isObjectValue(error)) return false;
 	const candidate = error as Readonly<{ code?: unknown; name?: unknown }>;
 	return candidate.name === 'AbortError'
 		|| candidate.code === 'PROJECT_CHANGED'

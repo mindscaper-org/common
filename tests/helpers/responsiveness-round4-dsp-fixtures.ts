@@ -12,6 +12,7 @@ import { applyStandardEffect, createStandardEffectProcessor, type StandardEffect
 import { paintSpectrogram, pffftSpectrogramBandEnergies, preparePffftSpectrogram } from '../../src/common/editor/pffft-spectrogram.js';
 import { createFixtureArray, createFixtureSamples } from './generated-fixture-arrays.ts';
 import { byteViewOf } from '../../src/common/foundation/data-view.ts';
+import { isObjectValue } from '../../src/common/foundation/object-value.ts';
 
 export function round4Audio(frames: number, channel = 0): Float32Array {
 	return createFixtureSamples(frames, (frame) => frame % 43 === 0 ? -0
@@ -27,7 +28,7 @@ export function round4Digest(value: unknown): string {
 			hash.update(byteViewOf(item));
 		} else if (Array.isArray(item)) {
 			hash.update('['); for (const entry of item) visit(entry); hash.update(']');
-		} else if (item !== null && typeof item === 'object') {
+		} else if (isObjectValue(item)) {
 			for (const [key, entry] of Object.entries(item)) { hash.update(key); visit(entry); }
 		} else hash.update(typeof item === 'number' && Object.is(item, -0) ? '-0' : String(item));
 	}

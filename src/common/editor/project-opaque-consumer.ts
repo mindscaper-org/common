@@ -5,6 +5,7 @@ import type { ProjectSchemaIdentity } from './project-schema-identity.ts';
 import type { ProjectDocumentBody } from './project-document-body-types.ts';
 import type { TakeCompDocumentGroup } from './take-comp-document-v17.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isObjectValue } from '../foundation/object-value.ts';
 
 export type OpaqueProjectConsumer = ProjectDocumentBody & Readonly<{
 	sources: readonly never[];
@@ -35,7 +36,7 @@ export function createOpaqueProjectConsumer<Identity extends Readonly<{
 }
 
 function envelopeValue(value: unknown, field: string): unknown {
-	if (typeof value !== 'object' || value === null) return undefined;
+	if (!isObjectValue(value)) return undefined;
 	const descriptor = Object.getOwnPropertyDescriptor(value, field);
 	return descriptor?.enumerable && 'value' in descriptor ? descriptor.value : undefined;
 }

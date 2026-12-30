@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isObjectValue } from '../../../foundation/object-value.ts';
+
 export interface SourceChunkProviderDisposable {
 	dispose(): PromiseLike<void> | void;
 }
@@ -200,5 +202,5 @@ export class SourceChunkProviderRegistry<Key, Value> extends Map<Key, Value> {
 }
 
 function isObject(value: unknown): value is object {
-	return (typeof value === 'object' && value !== null) || typeof value === 'function';
+	return (isObjectValue(value)) || typeof value === 'function';
 }

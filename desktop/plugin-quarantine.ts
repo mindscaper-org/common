@@ -1,5 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
+import { thrownValueMessage } from '../src/common/foundation/thrown-value-message.ts';
+
 /**
  * The durable, digest-keyed plug-in quarantine.
  *
@@ -167,7 +170,7 @@ export class DesktopPluginQuarantine {
 				return frozenLoad('empty', 0, 0, '');
 			}
 			this.#degraded = true;
-			return frozenLoad('reset', 0, 0, `The plug-in quarantine could not be read: ${describeError(error)}`);
+			return frozenLoad('reset', 0, 0, `The plug-in quarantine could not be read: ${thrownValueMessage(error)}`);
 		}
 		if (contents.length > MAXIMUM_QUARANTINE_FILE_BYTES) {
 			this.#degraded = true;
@@ -178,7 +181,7 @@ export class DesktopPluginQuarantine {
 			parsed = JSON.parse(contents);
 		} catch (error) {
 			this.#degraded = true;
-			return frozenLoad('reset', 0, 0, `The plug-in quarantine file is not JSON: ${describeError(error)}`);
+			return frozenLoad('reset', 0, 0, `The plug-in quarantine file is not JSON: ${thrownValueMessage(error)}`);
 		}
 		const document = plainRecord(parsed);
 		if (!document || document.schemaVersion !== PLUGIN_QUARANTINE_SCHEMA_VERSION) {
@@ -436,11 +439,7 @@ function frozenLoad(
 }
 
 function errorCode(error: unknown): string | undefined {
-	return typeof error === 'object' && error !== null && 'code' in error
+	return isObjectValue(error) && 'code' in error
 		? String((error as { code?: unknown }).code)
 		: undefined;
-}
-
-function describeError(error: unknown): string {
-	return error instanceof Error ? error.message : String(error);
 }

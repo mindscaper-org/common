@@ -12,6 +12,7 @@ import type { LinearColorChannelsV1 } from './pixel-frame-linear-chroma-v1.ts';
 import { prepareLinearCurveMetadataCurrentV1, type LinearCurveMetadataCurrentV1 } from './linear-curve-metadata-current-v1.ts';
 import { preparePixelFrameWebGl2GlobalsCurrentV1, readPixelFrameWebGl2GlobalCurrentV1,
 	pixelFrameWebGl2GlobalChannelCurrentV1, type PreparedPixelFrameWebGl2GlobalCurrentV1 } from './pixel-frame-webgl2-global-current-v1.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 type Tuple = readonly [number, number, number, number];
 type Bands = readonly [Tuple, Tuple, Tuple, Tuple, Tuple, Tuple, Tuple, Tuple];
@@ -122,7 +123,7 @@ export function preparePixelFrameWebGl2ColorsCurrentV1(value: unknown): readonly
 /** An old owning global remains admissible without exposing or reflecting its
  * scalar authority. Its expanded descriptor is private and cached once. */
 export function readPixelFrameWebGl2ColorCurrentV1(value: unknown): Readonly<PreparedPixelFrameWebGl2ColorCurrentV1> {
-	if (typeof value === 'object' && value !== null && PREPARED.has(value)) return value as Readonly<PreparedPixelFrameWebGl2ColorCurrentV1>;
+	if (isObjectValue(value) && PREPARED.has(value)) return value as Readonly<PreparedPixelFrameWebGl2ColorCurrentV1>;
 	const global = readPixelFrameWebGl2GlobalCurrentV1(value);
 	let pass = OLD.get(global);
 	if (!pass) {

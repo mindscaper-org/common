@@ -3,6 +3,7 @@
 
 import { applySpectralGain } from './spectral-edit.js';
 import { initializePffft } from './pffft.js';
+import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
 
 globalThis.onmessage = handleWorkerMessage;
 
@@ -23,7 +24,7 @@ async function handleMessage(data) {
 			type: 'error',
 			requestId: request.requestId,
 			name: error instanceof Error ? error.name : 'Error',
-			message: error instanceof Error ? error.message : String(error),
+			message: thrownValueMessage(error),
 		});
 	}
 }

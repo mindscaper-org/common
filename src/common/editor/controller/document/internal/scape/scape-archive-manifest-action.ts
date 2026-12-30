@@ -21,6 +21,7 @@ import type { LocalizedPresentationMessage } from '../../../../../i18n/presentat
 import { PROJECT_MEDIA_COPY_BY_LOCALE } from '../../../../../i18n/editor-project-media-copy.ts';
 import type { ScapeArchiveByteSource } from '../../../../../scape/archive-byte-source.ts';
 import type { ScapeArchiveWriteEvidence } from '../../../../scape-archive-manifest.ts';
+import { thrownValueMessage } from '../../../../../foundation/thrown-value-message.ts';
 
 export interface ScapeArchiveManifestRuntime {
 	/** Session state; the manifest is recorded on it like the delivery report. */
@@ -147,16 +148,12 @@ async function manifestRecord(
 		// recorded, never a failed save of a file that is already on disk.
 		return Object.freeze({
 			manifest: null,
-			unavailable: `The written archive could not be read back: ${errorText(error)}`,
-			unavailableLocalization: { key: 'ui.projectMedia.archiveUnreadable', parameters: { message: errorText(error) },
+			unavailable: `The written archive could not be read back: ${thrownValueMessage(error)}`,
+			unavailableLocalization: { key: 'ui.projectMedia.archiveUnreadable', parameters: { message: thrownValueMessage(error) },
 				fallback: PROJECT_MEDIA_COPY_BY_LOCALE.en.archiveUnreadable },
 			fileName: request.fileName,
 		});
 	}
-}
-
-function errorText(error: unknown): string {
-	return error instanceof Error ? error.message : String(error);
 }
 
 /** Save the recorded manifest as a report document. */

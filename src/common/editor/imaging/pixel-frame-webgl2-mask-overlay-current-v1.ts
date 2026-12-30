@@ -6,6 +6,7 @@ import { PIXEL_FRAME_WEBGL2_MASK_OVERLAY_FRAGMENT_CURRENT_V1 as FRAGMENT } from 
 import { withMaskNativeCurrentV1, type MaskTextureCurrentV1 } from './pixel-frame-webgl2-mask-context-native-current-v1.ts';
 import { readPixelFrameWebGl2MaskSelectedTextureCurrentV1 } from './pixel-frame-webgl2-mask-context-current-v1.ts';
 import { captureRepairSignalV1, checkRepairSignalV1 } from './pixel-frame-repair-lifetime-v1.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 interface Projection {
 	readonly gl: WebGL2RenderingContext; readonly texture: WebGLTexture;
@@ -35,7 +36,7 @@ const STORAGES = new WeakMap<object, Readonly<{ plan: unknown; checkEntry: () =>
  * owner/plan. A's token separately checks captured source currentness before
  * GL exists; project later installs its GL fence for subsequent checks. */
 export function assertPixelFrameWebGl2MaskOverlayStorageCurrentV1(value: unknown, planValue: unknown): void {
-	const owned = typeof value === 'object' && value !== null ? STORAGES.get(value) : undefined;
+	const owned = isObjectValue(value) ? STORAGES.get(value) : undefined;
 	if (!owned) throw new TypeError('GPU overlay storage requires a live private owner.');
 	try {
 		owned.checkEntry();

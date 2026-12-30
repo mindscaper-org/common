@@ -5,6 +5,7 @@ import { annotateFormatFileFailure } from './format-file-parser-failure.ts';
 import { SaxesParser } from 'saxes';
 import { decodeBomMarkedUtf16 } from './bom-marked-text.ts';
 import { confirmFileSizeWarning, type FileSizeWarningOptions } from './controller/shared/file-size-warning.ts';
+import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
 
 export interface LegacyAupXmlLimits {
 	readonly maximumBytes: number;
@@ -229,7 +230,7 @@ function parseLegacyAupXml(xml: string, limits: Readonly<LegacyAupXmlLimits>): L
 		parser.write(xml).close();
 	} catch (error) {
 		if (error instanceof LegacyAupError) throw error;
-		const message = error instanceof Error ? error.message : String(error);
+		const message = thrownValueMessage(error);
 		throw invalidXml(`Legacy AUP XML is not well formed: ${message}`);
 	}
 	if (roots.length !== 1 || stack.length !== 0) {

@@ -6,6 +6,7 @@ import { framescaperSuccessorNativeDelivery } from '../../../framescaper/editor-
 import { createFramescaperNativeDeliverySession } from '../../../framescaper/editor-successor-native-delivery-session.ts';
 import { exportFramescaperSuccessorNative } from '../../../framescaper/editor-successor-native-export.ts';
 import type { createFramescaperSuccessorController, framescaperSuccessorControllerContext } from '../../../framescaper/editor-successor-controller.ts';
+import { thrownValueMessage } from '../../foundation/thrown-value-message.ts';
 type Controller = ReturnType<typeof createFramescaperSuccessorController>;
 type Context = ReturnType<typeof framescaperSuccessorControllerContext>;
 interface Session { owner: Controller; operation: ReturnType<typeof createFramescaperNativeDeliverySession>; close(): void }
@@ -66,5 +67,5 @@ function NativeDialog({ context, session }: { context: Context; session: Session
 }
 function message(value: unknown): string {
 	if (value instanceof AggregateError) return `${value.message} ${(value.errors as unknown[]).map(message).join(' ')}`;
-	return value instanceof Error ? value.message : String(value);
+	return thrownValueMessage(value);
 }

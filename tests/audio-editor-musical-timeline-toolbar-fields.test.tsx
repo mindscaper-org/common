@@ -7,6 +7,7 @@ import React, { act } from 'react';
 import { MusicalTimelineControls } from '../src/common/editor/ui/toolbar/MusicalTimelineControls.jsx';
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
 import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
+import { thrownValueMessage } from '../src/common/foundation/thrown-value-message.ts';
 
 // The .jsx modules compile against the global React the browser build provides.
 (globalThis as { React: unknown }).React = React;
@@ -105,7 +106,7 @@ async function withMusicalToolbar(
 		try {
 			command();
 		} catch (error) {
-			errors.push(error instanceof Error ? error.message : String(error));
+			errors.push(thrownValueMessage(error));
 		}
 	};
 	const view = (): React.ReactElement => <MusicalTimelineControls

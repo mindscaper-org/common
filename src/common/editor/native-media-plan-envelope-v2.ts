@@ -27,6 +27,7 @@ import {
 } from './unified-exact-render-plan.ts';
 import { unifiedExactClipUsesRetime } from './unified-exact-render-plan-v9.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isObjectValue } from '../foundation/object-value.ts';
 
 export const NATIVE_MEDIA_PLAN_ENVELOPE_V2_VERSION = 2 as const;
 export const NATIVE_MEDIA_PLAN_V2_ACCEPTED_VERSIONS = Object.freeze([13, 14] as const);
@@ -115,7 +116,7 @@ export function createNativeMediaPlanEnvelopeWithDeferredTimingReferencesV2(valu
 
 /** Reuse only detached immutable snapshots issued by this module; external plans still admit fully. */
 export function prepareNativeMediaPlanEnvelopeWithDeferredTimingReferencesV2(value: unknown): NativeMediaPlanEnvelopeV2 {
-	return value !== null && typeof value === 'object' && OWNED_PLANS.get(value)
+	return isObjectValue(value) && OWNED_PLANS.get(value)
 		|| createNativeMediaPlanEnvelopeWithDeferredTimingReferencesV2(value);
 }
 

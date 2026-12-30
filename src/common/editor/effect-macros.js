@@ -25,6 +25,7 @@ import {
 	normalizeMacroCommandStep,
 } from './macro-command-steps.ts';
 import { createStableId } from './project.js';
+import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
 
 const MAX_MACRO_CODE_UNITS = 1024 * 1024;
 const MAX_MACRO_LINES = 4_096;
@@ -138,7 +139,7 @@ export function parseAudacityEffectMacro(text, options = {}) {
 					: parseAudacityEffect(effectType, command, fields));
 		} catch (error) {
 			if (error instanceof SyntaxError && /^Invalid effect macro line \d+:/.test(error.message)) throw error;
-			const message = error instanceof Error ? error.message : String(error);
+			const message = thrownValueMessage(error);
 			throw macroSyntaxError(lineNumber, message, error);
 		}
 		if (parsed.length > MAX_MACRO_EFFECTS) throw audacityMacroParserFailure(new RangeError('An effect macro has too many steps.'), 'LINES');
@@ -338,7 +339,7 @@ function parseSoundscaperEffect(fields) {
 	try {
 		params = JSON.parse(json);
 	} catch (cause) {
-		throw new SyntaxError(`Invalid SoundscaperEffect Params JSON: ${cause instanceof Error ? cause.message : String(cause)}`);
+		throw new SyntaxError(`Invalid SoundscaperEffect Params JSON: ${thrownValueMessage(cause)}`);
 	}
 	if (!isPlainObject(params)) throw new TypeError('SoundscaperEffect Params must be a JSON object.');
 	const knownNames = new Set(Object.keys(createEffectMacroStep(type, { id: 'macro-extension-defaults' }).params));
@@ -358,7 +359,7 @@ function parseSoundscaperEffect(fields) {
 		try {
 			context = JSON.parse(contextJson);
 		} catch (cause) {
-			throw new SyntaxError(`Invalid SoundscaperEffect Context JSON: ${cause instanceof Error ? cause.message : String(cause)}`);
+			throw new SyntaxError(`Invalid SoundscaperEffect Context JSON: ${thrownValueMessage(cause)}`);
 		}
 		effectOptions.context = normalizeNoiseReductionContext(context);
 	}

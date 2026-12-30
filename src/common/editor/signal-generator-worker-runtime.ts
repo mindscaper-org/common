@@ -2,6 +2,7 @@
 
 import { generateAudioEditorSignal } from './generators.js';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
 
 export interface GeneratedWorkerSignal {
 	readonly type: string;
@@ -36,7 +37,7 @@ export function executeSignalGeneratorRequest(value: unknown): SignalGeneratorRe
 	} catch (error) {
 		return { type: 'error', requestId, error: {
 			name: error instanceof Error ? error.name : 'Error',
-			message: error instanceof Error ? error.message : String(error),
+			message: thrownValueMessage(error),
 		} };
 	}
 }

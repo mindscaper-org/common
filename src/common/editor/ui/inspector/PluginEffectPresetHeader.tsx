@@ -10,6 +10,7 @@ import type { EffectAboutSubject } from './effect-about-metadata.ts';
 import EffectPresetBar from './EffectPresetBar.jsx';
 import { useEffectPluginHeaderHost } from './effect-plugin-header-host.ts';
 import { useEffectAutoIdleOption } from './useEffectAutoIdleOption.ts';
+import { thrownValueMessage } from '../../../foundation/thrown-value-message.ts';
 
 export interface PluginEffectPresetHeaderProps {
 	readonly controller?: unknown;
@@ -63,7 +64,7 @@ export default function PluginEffectPresetHeader(props: PluginEffectPresetHeader
 		const current = session;
 		setPending(true); setError('');
 		return Promise.resolve().then(operation).then(() => true).catch((failure: unknown) => {
-			if (owner.current === current) setError(failure instanceof Error ? failure.message : String(failure));
+			if (owner.current === current) setError(thrownValueMessage(failure));
 			return false;
 		}).finally(() => { if (owner.current === current) setPending(false); });
 	};

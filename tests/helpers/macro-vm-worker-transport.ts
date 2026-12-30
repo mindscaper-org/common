@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import type { BrowserMacroSandboxOptions } from '../../src/common/editor/macro-script/browser-sandbox.ts';
 import { createMacroSandboxClient, type MacroSandboxWorker } from '../../src/common/editor/macro-script/sandbox-client.ts';
+import { thrownValueMessage } from '../../src/common/foundation/thrown-value-message.ts';
 
 const preludeSource = readFileSync(new URL('../../src/common/editor/macro-script/sandbox-prelude.js', import.meta.url), 'utf8');
 
@@ -31,7 +32,7 @@ function createVmWorker(source: string): MacroSandboxWorker {
 	// __macroBoot returns its existing promise when called again without a program.
 	const boot: unknown = vm.runInContext(`(() => {'use strict';${source}\nreturn globalThis.__macroBoot();})();`, context);
 	void Promise.resolve(boot).catch((error: unknown) => {
-		if (active) host.get('error')?.({ message: error instanceof Error ? error.message : String(error) } as never);
+		if (active) host.get('error')?.({ message: thrownValueMessage(error) } as never);
 	});
 	return {
 		postMessage(message) {

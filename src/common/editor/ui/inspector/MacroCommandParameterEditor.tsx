@@ -7,6 +7,7 @@ import {
 import { readAudacity41NativeStep, type Audacity41NativeStep } from '../../audacity-41-macro-step.ts';
 import type { MacroCommandParameterDescriptor } from '../../audacity-macro-select-commands.ts';
 import EditorControlLabel from '../EditorControlLabel.tsx';
+import { thrownValueMessage } from '../../../foundation/thrown-value-message.ts';
 
 interface Props {
 	readonly step: MacroCommandStep;
@@ -59,7 +60,7 @@ function NativeStepData({ step, label, onChange }: Readonly<{
 				try {
 					onChange(readAudacity41NativeStep(JSON.parse(draft) as unknown));
 					setError('');
-				} catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)); }
+				} catch (cause) { setError(thrownValueMessage(cause)); }
 			}} />
 		</label>
 		{error && <p role="alert" className="audio-editor-field-error">{error}</p>}

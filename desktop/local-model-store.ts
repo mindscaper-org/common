@@ -30,6 +30,7 @@ import {
 	digestLocalModelFile,
 	syncLocalModelPath,
 } from './local-model-file-io.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 export { isLocalModelDirectorySyncErrorBenign } from './local-model-file-io.ts';
 
@@ -70,7 +71,7 @@ export interface LocalModelStoreOptions {
 }
 
 function errorCode(error: unknown): string | undefined {
-	return typeof error === 'object' && error !== null && 'code' in error
+	return isObjectValue(error) && 'code' in error
 		? String((error as { code?: unknown }).code)
 		: undefined;
 }
@@ -128,7 +129,7 @@ export function resolveLocalModelRoot(options: {
 }
 
 function normalizeArtifact(value: unknown): LocalModelArtifact {
-	if (typeof value !== 'object' || value === null) {
+	if (!isObjectValue(value)) {
 		throw new TypeError('A local model artifact must be an object.');
 	}
 	const candidate = value as Partial<LocalModelArtifact>;
@@ -148,7 +149,7 @@ function normalizeArtifact(value: unknown): LocalModelArtifact {
 }
 
 function normalizeInstallation(value: unknown): InstalledLocalModel {
-	if (typeof value !== 'object' || value === null) {
+	if (!isObjectValue(value)) {
 		throw new TypeError('A local model manifest must be an object.');
 	}
 	const candidate = value as Partial<LocalModelInstallation> & { schemaVersion?: unknown };

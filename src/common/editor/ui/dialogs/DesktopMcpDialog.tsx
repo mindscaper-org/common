@@ -8,6 +8,7 @@ import AudioEditorDialogShell from '../AudioEditorDialogShell.tsx';
 import { resolveDesktopMcpCopy } from '../desktop-mcp-copy.ts';
 import './DesktopMcpDialog.css';
 import EditorControlLabel from '../EditorControlLabel.tsx';
+import { thrownValueMessage } from '../../../foundation/thrown-value-message.ts';
 
 export interface DesktopMcpStatus {
 	readonly enabled: boolean;
@@ -45,7 +46,7 @@ export default function DesktopMcpDialog({ copy, fileService, onClose }: {
 			}
 		}).catch((cause: unknown) => {
 			if (mounted) {
-				setError(errorText(cause));
+				setError(thrownValueMessage(cause));
 				setPhase('ready');
 			}
 		});
@@ -61,7 +62,7 @@ export default function DesktopMcpDialog({ copy, fileService, onClose }: {
 		try {
 			setStatus(await (status?.enabled ? fileService.stopMcp() : fileService.startMcp()));
 		} catch (cause) {
-			setError(errorText(cause));
+			setError(thrownValueMessage(cause));
 		} finally {
 			busy.current = false;
 			setPhase('ready');
@@ -114,8 +115,4 @@ export default function DesktopMcpDialog({ copy, fileService, onClose }: {
 			{status?.enabled ? mcpCopy.stop : mcpCopy.start}
 		</Button>
 	</AudioEditorDialogShell>;
-}
-
-function errorText(cause: unknown): string {
-	return cause instanceof Error ? cause.message : String(cause);
 }

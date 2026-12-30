@@ -12,6 +12,7 @@ import type { PixelFrameDescriptorV1 } from './pixel-frame-contract-v1.ts';
 import type { MaskRasterSourcePortV1 } from './mask-raster-source-port-v1.ts';
 import { captureMaskRasterSourceV1, withMaskRasterSourceScopeV1 } from './mask-raster-source-scope-v1.ts';
 import { admitImageDevelopBrushMaskAuthorityV1, prepareImageDevelopBrushMasksV1 } from './image-develop-brush-mask-v1.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 export interface ImageDevelopMaskOverlaySelectionV1 { readonly maskId: string; readonly effectId: string }
 export interface ImageDevelopMaskOverlayOptionsV1 { readonly maskSource?: MaskRasterSourcePortV1 }
@@ -59,7 +60,7 @@ export async function withImageDevelopMaskOverlayV1<Result>(value: unknown,
 	const request = record(value, 'Develop mask overlay', ['develop', 'source', 'maskId', 'effectId', 'signal', 'currentFrame'], ['develop', 'source', 'maskId', 'effectId']);
 	const signal = Object.hasOwn(request, 'signal') ? field(request, 'signal', 'Develop mask overlay') : undefined;
 	if (signal !== undefined) {
-		if (typeof signal !== 'object' || signal === null) throw new TypeError('Mask overlay requires a native cancellation signal.');
+		if (!isObjectValue(signal)) throw new TypeError('Mask overlay requires a native cancellation signal.');
 		Reflect.apply(CHECK, signal, []);
 		if (Object.getPrototypeOf(signal) !== AbortSignal.prototype || ['aborted', 'reason', 'throwIfAborted', 'addEventListener', 'removeEventListener'].some(key => Object.hasOwn(signal, key))) {
 			throw new TypeError('Mask overlay requires native cancellation behavior without overrides.');

@@ -50,6 +50,7 @@ import {
 } from './transfer-family-owned-runtime.ts';
 import { convertCrossProductEditableCopy } from './cross-product-handoff-conversion.ts';
 import { projectTransferWitnessedHomeStore } from './project-transfer-bundle-admission.ts';
+import { isObjectValue } from '../foundation/object-value.ts';
 
 export interface TransferStoreSource {
 	/** Stable identifier, used in the page's own reporting. */
@@ -478,7 +479,7 @@ async function openStoreHandle(
 	options: TransferStoreOpenOptions,
 ): Promise<unknown> {
 	const store = await open(options);
-	if (store === null || typeof store !== 'object') {
+	if (!isObjectValue(store)) {
 		throw new TypeError('A project store constructor did not produce a store.');
 	}
 	await (store as { ready?: () => Promise<unknown> }).ready?.();

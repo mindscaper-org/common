@@ -1,7 +1,9 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isObjectValue } from '../../../../../foundation/object-value.ts';
+
 export function inputId(value: unknown): string | null {
-	if (typeof value !== 'object' || value === null) return null;
+	if (!isObjectValue(value)) return null;
 	const descriptor = Object.getOwnPropertyDescriptor(value, 'id');
 	return descriptor && 'value' in descriptor && typeof descriptor.value === 'string'
 		&& descriptor.value.length > 0 ? descriptor.value : null;

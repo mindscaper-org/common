@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { HEADLESS_MACRO_USAGE, parseHeadlessMacroArguments, readHeadlessMacroSource } from './headless-macro-arguments.ts';
 import { HEADLESS_MACRO_CHANNELS } from './headless-macro-ipc.ts';
+import { thrownValueMessage } from '../src/common/foundation/thrown-value-message.ts';
 
 interface HeadlessApplication {
 	setPath(name: 'appData' | 'userData' | 'sessionData' | 'crashDumps', value: string): void;
@@ -26,7 +27,7 @@ const CANCELLATION_TIMEOUT_MS = 20_000;
 const ROW_STATUSES = new Set(['started', 'completed', 'failed', 'cancelled', 'skipped']);
 
 function errorText(value: unknown): string {
-	return (value instanceof Error ? value.message : String(value)).slice(0, 1000);
+	return (thrownValueMessage(value)).slice(0, 1000);
 }
 
 function writeLine(fd: number, line: string): void {

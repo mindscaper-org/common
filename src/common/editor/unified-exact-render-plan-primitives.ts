@@ -5,6 +5,7 @@ import {
 	readClosedDomainRecord,
 	type ClosedDomainRecord,
 } from '../foundation/closed-domain-value.ts';
+import { isObjectValue } from '../foundation/object-value.ts';
 
 const RATE_FIELDS = Object.freeze(['num', 'den']);
 const ID = /^[A-Za-z0-9][A-Za-z0-9._:/-]{0,4095}$/u;
@@ -56,7 +57,7 @@ export function exactRenderRequired<Value>(value: Value | undefined): Value {
 }
 
 export function deepFreezeExactRenderValue<Value>(value: Value): Value {
-	if (value === null || typeof value !== 'object' || Object.isFrozen(value)) return value;
+	if (!isObjectValue(value) || Object.isFrozen(value)) return value;
 	for (const nested of Object.values(value as Record<string, unknown>)) deepFreezeExactRenderValue(nested);
 	return Object.freeze(value);
 }

@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isObjectValue } from '../../foundation/object-value.ts';
+
 export type ParallelStackWorkerLimit = 'auto' | 1 | 2 | 4 | 8;
 export interface ParallelStackPreferences {
 	readonly enabled: boolean;
@@ -29,7 +31,7 @@ function browserStorage(): Pick<Storage, 'getItem' | 'setItem'> | null {
 }
 
 function validPreferences(value: unknown): value is ParallelStackPreferences {
-	if (typeof value !== 'object' || value === null) return false;
+	if (!isObjectValue(value)) return false;
 	const record = value as Record<string, unknown>;
 	return typeof record.enabled === 'boolean'
 		&& ['auto', 1, 2, 4, 8].includes(record.workerLimit as string | number)

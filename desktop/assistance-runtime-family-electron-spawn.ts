@@ -24,6 +24,7 @@ import {
 } from './assistance-runtime-family-process-protocol.ts';
 import { awaitGracefulHelperShutdown } from './graceful-helper-shutdown.ts';
 import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
+import { thrownValueMessage } from '../src/common/foundation/thrown-value-message.ts';
 
 export interface AssistanceRuntimeFamilyElectronChild {
 	/** Electron publishes this only after the asynchronous `spawn` event. */
@@ -166,7 +167,7 @@ async function spawnFamily(
 			if (message.type === 'result') settleJob(job, null, message.result);
 			else settleJob(job, reviveWireError(message.error));
 		} catch (error) {
-			fault(new Error(`The ${familyId} utility process violated its protocol: ${errorMessage(error)}`));
+			fault(new Error(`The ${familyId} utility process violated its protocol: ${thrownValueMessage(error)}`));
 		}
 	};
 
@@ -231,7 +232,7 @@ async function spawnFamily(
 				protocolVersion: 1, type: 'job', request,
 			}));
 		} catch (error) {
-			fault(new Error(`The runtime-family job could not be posted: ${errorMessage(error)}`));
+			fault(new Error(`The runtime-family job could not be posted: ${thrownValueMessage(error)}`));
 		}
 		return Object.freeze({
 			completion,
@@ -254,7 +255,7 @@ async function spawnFamily(
 				protocolVersion: 1, type: 'terminate-worker', jobId: job.request.jobId,
 			}));
 		} catch (error) {
-			fault(new Error(`The runtime-family worker termination could not be posted: ${errorMessage(error)}`));
+			fault(new Error(`The runtime-family worker termination could not be posted: ${thrownValueMessage(error)}`));
 		}
 		return job.termination;
 	}
@@ -303,7 +304,7 @@ async function spawnFamily(
 			});
 			exitWaiters.add(waiter);
 			try { child.kill(); }
-			catch (error) { waiter.reject(new Error(errorMessage(error))); }
+			catch (error) { waiter.reject(new Error(thrownValueMessage(error))); }
 		});
 		return processTermination;
 	}
@@ -360,7 +361,7 @@ async function spawnFamily(
 			protocolVersion: 1, type: 'initialize', descriptor,
 		}));
 	} catch (error) {
-		fault(new Error(`The runtime-family initialize message could not be posted: ${errorMessage(error)}`));
+		fault(new Error(`The runtime-family initialize message could not be posted: ${thrownValueMessage(error)}`));
 	}
 	return await handshake;
 }
@@ -408,8 +409,4 @@ function reviveWireError(value: Readonly<{ name: string; message: string; code: 
 	const error = new Error(value.message) as Error & { code?: string };
 	error.name = value.name; error.code = value.code;
 	return error;
-}
-
-function errorMessage(error: unknown): string {
-	return error instanceof Error ? error.message : String(error);
 }

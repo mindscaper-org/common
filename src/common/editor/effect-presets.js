@@ -11,6 +11,7 @@ import {
 	isAudacityFactoryPresetId,
 } from './audacity-effects/factory-presets.js';
 import { parseAudacityEffectPreset } from './audacity-effect-preset-import.ts';
+import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
 
 export const AUDIO_EDITOR_EFFECT_PRESETS_SCHEMA_VERSION = 1;
 const CANONICAL_PRESET_STATES = new WeakSet();
@@ -110,7 +111,7 @@ export function importAudioEditorEffectPresets(state, input, options = {}) {
 			parsed = JSON.parse(input);
 		} catch (cause) {
 			if (!looksLikeAudacityEffectPreset(input)) {
-				throw effectPresetImportFailure(new SyntaxError(`Invalid effect preset JSON: ${cause instanceof Error ? cause.message : String(cause)}`), 'JSON');
+				throw effectPresetImportFailure(new SyntaxError(`Invalid effect preset JSON: ${thrownValueMessage(cause)}`), 'JSON');
 			}
 			const converted = parseAudacityEffectPreset(input, options.effectType || null);
 			const now = timestamp(options.now);

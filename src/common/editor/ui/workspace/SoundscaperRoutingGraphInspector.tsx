@@ -35,6 +35,7 @@ import {
 	type RoutingSelection,
 } from './soundscaper-routing-graph-candidates.ts';
 import EditorControlLabel from '../EditorControlLabel.tsx';
+import { isObjectValue } from '../../../foundation/object-value.ts';
 
 export interface SoundscaperRoutingGraphInspectorProps {
 	readonly project: unknown;
@@ -511,7 +512,7 @@ interface EdgeLevelGestureState {
 type DataRecord = Readonly<Record<string, unknown>>;
 
 function record(value: unknown): DataRecord | null {
-	return value !== null && typeof value === 'object' && !Array.isArray(value) ? value as DataRecord : null;
+	return isObjectValue(value) && !Array.isArray(value) ? value as DataRecord : null;
 }
 
 function records(value: unknown): DataRecord[] {

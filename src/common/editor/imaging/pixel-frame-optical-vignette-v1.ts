@@ -7,6 +7,7 @@ import { readPixelFrameV1, type PixelFrameDescriptorV1, type PixelFrameLimitsV1 
 import { prepareImageOpticalVignetteKernelV1, imageOpticalVignetteGainV1 } from './image-optical-vignette-kernel-v1.ts';
 import { captureRepairSignalV1, checkRepairSignalV1, RepairTaskBudgetV1, withRepairPixelFrameLifetimeV1 } from './pixel-frame-repair-lifetime-v1.ts';
 import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 export interface OpticalVignettePixelFrameV1 {
 	readonly descriptor: Readonly<PixelFrameDescriptorV1 & { sampleFormat: 'unorm8' }>;
@@ -35,7 +36,7 @@ function encodeGainedByte(value: number, gain: number): number {
 export async function withOpticalVignettePixelFrameV1<Result>(value: unknown,
 	consume: (frame: Readonly<OpticalVignettePixelFrameV1>) => Result | Promise<Result>,
 	optionsValue: Readonly<{ limits: PixelFrameLimitsV1 }>): Promise<Result> {
-	const signalField = typeof value === 'object' && value !== null ? Object.getOwnPropertyDescriptor(value, 'signal') : undefined;
+	const signalField = isObjectValue(value) ? Object.getOwnPropertyDescriptor(value, 'signal') : undefined;
 	if (signalField && !Object.hasOwn(signalField, 'value')) throw new TypeError('Optical vignette cancellation must be own data.');
 	const signal = captureRepairSignalV1(signalField?.value), checkSignal = () => { checkRepairSignalV1(signal); };
 	const prepared = (() => { try {
@@ -44,7 +45,7 @@ export async function withOpticalVignettePixelFrameV1<Result>(value: unknown,
 		const options = record(optionsValue, 'Optical vignette frame options', ['limits']), limits = field(options, 'limits', 'Optical vignette frame options');
 		const effect = prepareOpticalVignetteEffectV1(field(input, 'effect', 'Optical vignette frame request'));
 		const raw = field(input, 'frame', 'Optical vignette frame request');
-		if (typeof raw !== 'object' || raw === null) throw new TypeError('Optical vignette requires a source frame.');
+		if (!isObjectValue(raw)) throw new TypeError('Optical vignette requires a source frame.');
 		const metadata = admitPixelFrameV1(field(raw as Readonly<Record<string, unknown>>, 'descriptor', 'Optical vignette source frame'), { limits });
 		const kernel = prepareImageOpticalVignetteKernelV1(effect.amount, metadata.descriptor.width, metadata.descriptor.height);
 		if (metadata.byteLength * 2 > MAXIMUM_WORKING_BYTES) throw new RangeError('Optical vignette exceeds its declared working byte budget.');

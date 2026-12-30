@@ -10,6 +10,7 @@ import { cleanupConsolidation, withConsolidationCleanup, type ConsolidationFailu
 import { addDeliveryReportItem, createDeliveryReport, sealDeliveryReport, type DeliveryReport } from '../../../../delivery-report.ts';
 import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-range.ts';
+import { thrownValueMessage } from '../../../../../foundation/thrown-value-message.ts';
 
 export interface ConsolidateManagedAudioStore extends ConsolidateAudioCacheStore {
 	getSourceMetadata?(id: string): Promise<unknown>;
@@ -38,7 +39,7 @@ export function reportConsolidatedPcm(
 	const { failure } = options;
 	if (failure !== undefined) addDeliveryReportItem(draft, {
 		code: 'consolidate.pcm-conversion-failed', disposition: 'missing', severity: 'error',
-		data: { reason: failure instanceof Error ? failure.message : String(failure) },
+		data: { reason: thrownValueMessage(failure) },
 		message: 'PCM consolidation could not finish. The project still references its original audio.',
 	});
 	return sealDeliveryReport(draft);

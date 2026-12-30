@@ -9,6 +9,7 @@ import { readMotionAeImportText, type MotionAeImportText } from './motion-ae-hos
 import { parseMotionAeHostJson } from './motion-ae-host-json.ts';
 import type { MotionAeKey, MotionAeLayer } from './motion-ae-exchange-types.ts';
 import { readMotionAeImportMasks, type MotionAeImportMask } from './motion-ae-host-import-mask.ts';
+import { isObjectValue } from '../foundation/object-value.ts';
 export interface MotionAeImportNumeric {
 	readonly matchName: string; readonly expression: string | null; readonly value: readonly number[]; readonly spatial: boolean; readonly keys: readonly MotionAeKey<readonly number[]>[];
 }
@@ -32,7 +33,7 @@ export interface MotionAeImportPlan {
 	readonly color: { readonly workingSpace: string; readonly linearBlending: boolean; readonly bitsPerChannel: number };
 }
 function record(value: unknown): Record<string, unknown> {
-	if (value === null || typeof value !== 'object' || Object.prototype.toString.call(value) === '[object Array]') throw new Error('AE import expected an object.'); return value as Record<string, unknown>;
+	if (!isObjectValue(value) || Object.prototype.toString.call(value) === '[object Array]') throw new Error('AE import expected an object.'); return value as Record<string, unknown>;
 }
 function array(value: unknown, maximum: number): readonly unknown[] {
 	if (Object.prototype.toString.call(value) !== '[object Array]' || (value as unknown[]).length > maximum) throw new Error('AE import array budget exceeded.'); return value as unknown[];

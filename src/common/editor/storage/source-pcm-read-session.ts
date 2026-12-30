@@ -7,6 +7,7 @@ import type {
 } from './source-read-repository.ts';
 import { createAbortGuard } from '../../foundation/abort-error.ts';
 import { raceAbortablePromise } from '../../foundation/abort-race.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 const NO_PRIMARY_FAILURE = Symbol('no source PCM read failure');
 const throwIfAborted = createAbortGuard('Source PCM reading was cancelled.');
@@ -26,7 +27,7 @@ export function sourceGenerationChangedError(): Error {
 }
 
 export function isSourcePcmReadSessionReleasedError(error: unknown): boolean {
-	return typeof error === 'object' && error !== null
+	return isObjectValue(error)
 		&& (error as Readonly<{ name?: unknown }>).name === SOURCE_PCM_READ_SESSION_RELEASED_ERROR_NAME;
 }
 
@@ -204,8 +205,7 @@ function isRequestCancellation(error: unknown, signal?: AbortSignal): boolean {
 }
 
 function isAbortError(error: unknown): boolean {
-	return typeof error === 'object'
-		&& error !== null
+	return isObjectValue(error)
 		&& 'name' in error
 		&& error.name === 'AbortError';
 }

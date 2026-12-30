@@ -5,6 +5,7 @@ import { admitPixelFrameV1 } from './pixel-frame-admission-v1.ts';
 import { readPixelFrameV1, type PixelFrameDescriptorV1, type PixelFrameLimitsV1 } from './pixel-frame-contract-v1.ts';
 import { planImageLensDistortionV1, writeImageLensDistortionPointV1 } from './image-lens-distortion-plan-v1.ts';
 import { captureRepairSignalV1, checkRepairSignalV1, RepairTaskBudgetV1, withRepairPixelFrameLifetimeV1 } from './pixel-frame-repair-lifetime-v1.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 export interface LensDistortionPixelFrameV1 {
 	readonly descriptor: Readonly<PixelFrameDescriptorV1 & { sampleFormat: 'unorm8' }>;
@@ -23,7 +24,7 @@ const SET = Uint8Array.prototype.set;
 export async function withLensDistortionPixelFrameV1<Result>(value: unknown,
 	consume: (frame: Readonly<LensDistortionPixelFrameV1>) => Result | Promise<Result>,
 	optionsValue: Readonly<{ limits: PixelFrameLimitsV1 }>): Promise<Result> {
-	const signalField = typeof value === 'object' && value !== null ? Object.getOwnPropertyDescriptor(value, 'signal') : undefined;
+	const signalField = isObjectValue(value) ? Object.getOwnPropertyDescriptor(value, 'signal') : undefined;
 	if (signalField && !Object.hasOwn(signalField, 'value')) throw new TypeError('Lens cancellation must be own data.');
 	const signal = captureRepairSignalV1(signalField?.value), checkSignal = () => { checkRepairSignalV1(signal); };
 	const prepared = (() => { try {
@@ -31,7 +32,7 @@ export async function withLensDistortionPixelFrameV1<Result>(value: unknown,
 		const input = record(value, 'lens frame request', ['frame', 'amount', 'signal'], ['frame', 'amount']);
 		const options = record(optionsValue, 'lens frame options', ['limits']), limits = field(options, 'limits', 'lens frame options');
 		const raw = field(input, 'frame', 'lens frame request');
-		if (typeof raw !== 'object' || raw === null) throw new TypeError('Lens distortion requires a source frame.');
+		if (!isObjectValue(raw)) throw new TypeError('Lens distortion requires a source frame.');
 		const metadata = admitPixelFrameV1(field(raw as Readonly<Record<string, unknown>>, 'descriptor', 'lens source frame'), { limits });
 		const mapping = planImageLensDistortionV1(field(input, 'amount', 'lens frame request'), metadata.descriptor.width, metadata.descriptor.height);
 		const captured = record(raw, 'lens source frame', ['descriptor', 'pixels']);

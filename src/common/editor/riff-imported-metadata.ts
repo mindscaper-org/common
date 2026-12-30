@@ -9,6 +9,7 @@ import { createRiffStreamingSizeResolver } from './riff-streaming-size.ts';
 import { riffMetadataReadView } from './riff-metadata-read-view.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
 
 const MAXIMUM_CHUNKS = 4096;
 const MAXIMUM_INFO_BYTES = 4 * 1024 * 1024;
@@ -97,7 +98,7 @@ async function readRiffInfoFields(file: Blob, signal?: AbortSignal,
 	const fields = parseRiffInfoFields(payloads, codePage ?? 0, littleEndian, (id, error) => {
 		if (!onWarning) throw error;
 		invalid = true;
-		onWarning(`RIFF INFO ${id} text was omitted: ${error instanceof Error ? error.message : String(error)}`);
+		onWarning(`RIFF INFO ${id} text was omitted: ${thrownValueMessage(error)}`);
 	});
 	const needsIndependent = invalid || Object.entries(fields).some(([id, text]) => Object.hasOwn(INFO_TAG_FIELDS, id) && text === '');
 	const withoutInfo = needsIndependent ? await riffMetadataReadView(file, header, signal, { omitInfo: true }) : null;

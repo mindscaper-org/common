@@ -2,6 +2,7 @@
 
 import { createStreamingAudioAnalyzer } from './analysis.js';
 import { createStreamingSamplePeakAnalyzer } from './sample-peak-analysis.ts';
+import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
 
 /** @typedef {Parameters<typeof createStreamingAudioAnalyzer>[0] & {samplePeakOnly?: boolean, sampleRate?: unknown, channelCount?: unknown}} AudioAnalyzerOptions */
 /** @typedef {ArrayBuffer | ArrayLike<number>} SerializedAudioChannel */
@@ -32,7 +33,7 @@ self.onmessage = (event) => {
 	} catch (error) {
 		self.postMessage({
 			type: 'error',
-			message: error instanceof Error ? error.message : String(error),
+			message: thrownValueMessage(error),
 		});
 	}
 };

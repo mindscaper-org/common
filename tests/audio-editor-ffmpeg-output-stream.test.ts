@@ -12,6 +12,7 @@ import {
 } from '../src/common/editor/ffmpeg-output-stream.ts';
 import { planOfflineRenderOutputAdmission } from '../src/common/editor/engine/offline-render-admission.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { thrownValueMessage } from '../src/common/foundation/thrown-value-message.ts';
 
 const MEBIBYTE = 1024 * 1024;
 
@@ -42,7 +43,7 @@ class TestSink<Output = string> implements FfmpegOutputSink<Output> {
 
 	async abort(reason?: unknown): Promise<void> {
 		this.abortCount += 1;
-		this.events.push(`abort:${errorMessage(reason)}`);
+		this.events.push(`abort:${thrownValueMessage(reason)}`);
 	}
 }
 
@@ -348,10 +349,6 @@ function deferred<T>(): {
 } {
 	const { promise, resolve } = createTestDeferred<T>();
 	return { promise, resolve };
-}
-
-function errorMessage(error: unknown): string {
-	return error instanceof Error ? error.message : String(error);
 }
 
 async function waitFor(predicate: () => boolean): Promise<void> {

@@ -48,6 +48,7 @@ import {
 	normalizeVideoDeliveryAudioLayout,
 	type VideoDeliveryAudioLayout,
 } from './video-delivery-audio-layout.ts';
+import { isObjectValue } from '../foundation/object-value.ts';
 
 const RGBA_BYTES_PER_PIXEL = 4;
 
@@ -267,7 +268,7 @@ export function createVideoKeyframeExportPlanV7(
 export function assertVideoKeyframeExportPlanV7(
 	value: unknown,
 ): asserts value is VideoKeyframeExportPlanV7 {
-	const hasPictureCadence = typeof value === 'object' && value !== null && Object.hasOwn(value, 'pictureCadence');
+	const hasPictureCadence = isObjectValue(value) && Object.hasOwn(value, 'pictureCadence');
 	const plan = closedRecord(value, hasPictureCadence ? [...PLAN_FIELDS, 'pictureCadence'] : PLAN_FIELDS, 'video keyframe export plan V7', true);
 	if (data(plan, 'version', 'video keyframe export plan V7') !== VIDEO_KEYFRAME_EXPORT_PLAN_VERSION
 		|| data(plan, 'strategy', 'video keyframe export plan V7') !== 'framescaper-keyframed-rgba-v1') {

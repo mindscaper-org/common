@@ -24,6 +24,7 @@ import { useOwnedDialogOperation } from '../useOwnedDialogOperation.ts';
 import { useTakeCompRemovalFocus } from './useTakeCompRemovalFocus.ts';
 import { takePromotionBounds, reconcileTakePromotionRange, type TakePromotionRange } from './take-comp-promotion-range.ts';
 import EditorControlLabel from '../EditorControlLabel.tsx';
+import { isObjectValue } from '../../../foundation/object-value.ts';
 
 interface TakeCompDialogActions {
 	auditionTake(groupId: string, takeId: string): unknown;
@@ -427,7 +428,7 @@ function formatExtent(copy: Readonly<Record<string, string>>, start: number, end
 }
 
 function projectIdOf(value: unknown): string | null {
-	if (value === null || typeof value !== 'object' || Array.isArray(value)) return null;
+	if (!isObjectValue(value) || Array.isArray(value)) return null;
 	const id = (value as Readonly<Record<string, unknown>>).id;
 	return typeof id === 'string' ? id : null;
 }

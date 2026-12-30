@@ -8,6 +8,7 @@ import type { PixelFrameWebGl2MaskImageCurrentV1 } from './pixel-frame-webgl2-ma
 import type { LinearKernelDescriptorV1 } from './linear-kernel-descriptor-v1.ts';
 import type { PreparedPixelFrameWebGl2PassCurrentV1 as Pass } from './pixel-frame-webgl2-pass-current-v1.ts';
 import { captureRepairSignalV1, checkRepairSignalV1 } from './pixel-frame-repair-lifetime-v1.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 export interface PixelFrameWebGl2RepairExecutionCurrentV1 { readonly kind: 'native-repair-execution-current-v1'; }
 interface State {
 	readonly phaseValue: unknown; readonly phase: ReturnType<typeof readImageDevelopGpuMaskPhasePlanCurrentV1>;
@@ -17,7 +18,7 @@ interface State {
 }
 const OWNED = new WeakMap<object, State>();
 function own(value: unknown): State {
-	const state = value !== null && typeof value === 'object' ? OWNED.get(value) : undefined;
+	const state = isObjectValue(value) ? OWNED.get(value) : undefined;
 	if (!state) throw new TypeError('Repair native attempt requires its private execution token.'); return state;
 }
 const same = (a: LinearKernelDescriptorV1, b: LinearKernelDescriptorV1) => a.schemaVersion === b.schemaVersion && a.width === b.width && a.height === b.height

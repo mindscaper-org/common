@@ -13,6 +13,7 @@ import { acceptableTranslation } from '../../../i18n/translation-catalog.js';
 import { isTranslatableMessageKey } from '../../../i18n/translation-scope.ts';
 import { feedbackFailure, usePresentationFeedback } from '../presentation-feedback.ts';
 import type { CommunityTranslationPresentationPort } from './community-translation-presentation.ts';
+import { thrownValueMessage } from '../../../foundation/thrown-value-message.ts';
 
 export interface CommunityTranslationLoadedDraft {
 	readonly snapshot: ContributionSnapshot;
@@ -109,5 +110,5 @@ export function useCommunityTranslationDraft(port: CommunityTranslationPresentat
 }
 
 export function errorText(failure: unknown): string {
-	return failure instanceof Error ? failure.message : String(failure);
+	return thrownValueMessage(failure);
 }

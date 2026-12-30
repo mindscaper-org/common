@@ -5,6 +5,7 @@ import { admitPixelFrameV1 } from './pixel-frame-admission-v1.ts';
 import { readPixelFrameV1, type PixelFrameDescriptorV1, type PixelFrameLimitsV1 } from './pixel-frame-contract-v1.ts';
 import { planImageChromaticAberrationV1, writeImageChromaticAberrationTapsV1, type ImageChromaticAberrationTapsV1 } from './image-chromatic-aberration-plan-v1.ts';
 import { captureRepairSignalV1, checkRepairSignalV1, RepairTaskBudgetV1, withRepairPixelFrameLifetimeV1 } from './pixel-frame-repair-lifetime-v1.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 export interface ChromaticAberrationPixelFrameV1 {
 	readonly descriptor: Readonly<PixelFrameDescriptorV1 & { sampleFormat: 'unorm8' }>;
@@ -23,7 +24,7 @@ const SET = Uint8Array.prototype.set;
 export async function withChromaticAberrationPixelFrameV1<Result>(value: unknown,
 	consume: (frame: Readonly<ChromaticAberrationPixelFrameV1>) => Result | Promise<Result>,
 	optionsValue: Readonly<{ limits: PixelFrameLimitsV1 }>): Promise<Result> {
-	const signalField = typeof value === 'object' && value !== null ? Object.getOwnPropertyDescriptor(value, 'signal') : undefined;
+	const signalField = isObjectValue(value) ? Object.getOwnPropertyDescriptor(value, 'signal') : undefined;
 	if (signalField && !Object.hasOwn(signalField, 'value')) throw new TypeError('Chromatic aberration cancellation must be own data.');
 	const signal = captureRepairSignalV1(signalField?.value), checkSignal = () => { checkRepairSignalV1(signal); };
 	const prepared = (() => { try {
@@ -31,7 +32,7 @@ export async function withChromaticAberrationPixelFrameV1<Result>(value: unknown
 		const input = record(value, 'CA frame request', ['frame', 'red', 'blue', 'signal'], ['frame', 'red', 'blue']);
 		const options = record(optionsValue, 'CA frame options', ['limits']), limits = field(options, 'limits', 'CA frame options');
 		const raw = field(input, 'frame', 'CA frame request');
-		if (typeof raw !== 'object' || raw === null) throw new TypeError('Chromatic aberration requires a source frame.');
+		if (!isObjectValue(raw)) throw new TypeError('Chromatic aberration requires a source frame.');
 		const metadata = admitPixelFrameV1(field(raw as Readonly<Record<string, unknown>>, 'descriptor', 'CA source frame'), { limits });
 		const mapping = planImageChromaticAberrationV1(field(input, 'red', 'CA frame request'), field(input, 'blue', 'CA frame request'), metadata.descriptor.width, metadata.descriptor.height);
 		const captured = record(raw, 'CA source frame', ['descriptor', 'pixels']);

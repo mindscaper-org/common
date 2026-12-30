@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isObjectValue } from '../foundation/object-value.ts';
+
 /** The finest block used until a full-source analysis reports its geometry. */
 export const DEFAULT_FREQUENCY_WAVEFORM_FINEST_BLOCK_SIZE = 256;
 
@@ -20,7 +22,7 @@ export function frequencyWaveformFinestBlockSize(analysis: unknown): number {
 }
 
 function dataProperty(value: unknown, key: PropertyKey): unknown {
-	if (value === null || typeof value !== 'object') return undefined;
+	if (!isObjectValue(value)) return undefined;
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
 	return descriptor && 'value' in descriptor ? descriptor.value : undefined;
 }

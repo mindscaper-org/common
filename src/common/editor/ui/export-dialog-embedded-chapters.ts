@@ -16,6 +16,7 @@ import { exportSequenceProject } from '../export-sequence-project.ts';
 import { resolveSelectionRange } from '../selection-range.ts';
 import { inheritTrackFolderMediaStateProjectionV12 } from '../track-folder-media-runtime.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 type Data = Readonly<Record<string, unknown>>;
 type ChapterAvailability = 'available' | 'outside-range' | 'incompatible';
@@ -135,7 +136,7 @@ function resolveDialogChapterDelivery(selectedProject: RuntimeClipProject, setti
 	const span = record(selected);
 	const range = settings.range === 'selection' ? resolveSelectionRange(project)
 		: settings.range === 'loop' && !span.enabled ? null
-		: typeof selected === 'object' && selected !== null
+		: isObjectValue(selected)
 			? { startFrame: Number(span.startFrame), endFrame: Number(span.endFrame) }
 			: { startFrame: 0, endFrame: projectDurationFrames(project) };
 	const outputFrameCount = (frames: number) => scaleSampleFrame(frames, Number(project.sampleRate), sampleRate, 'enclosingEnd');

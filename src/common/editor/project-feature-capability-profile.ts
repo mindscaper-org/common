@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isObjectValue } from '../foundation/object-value.ts';
+
 export interface EditorProjectFeatureCapabilityProfileDefinition {
 	readonly owner: string;
 	readonly registrations: readonly Readonly<{
@@ -135,7 +137,7 @@ function snapshotClosedRecord<const Field extends string>(
 	fields: readonly Field[],
 	name: string,
 ): Readonly<Record<Field, unknown>> {
-	if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isObjectValue(value) || Array.isArray(value)) {
 		throw new TypeError(`Editor project feature ${name} must be a plain record.`);
 	}
 	const prototype = Object.getPrototypeOf(value);

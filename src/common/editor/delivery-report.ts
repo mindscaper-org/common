@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
+import { isObjectValue } from '../foundation/object-value.ts';
 /**
  * The delivery report vocabulary.
  *
@@ -176,7 +177,7 @@ function isDeliveryItem(value: unknown): value is DeliveryReportItem {
 }
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-	return value !== null && typeof value === 'object' && !Array.isArray(value);
+	return isObjectValue(value) && !Array.isArray(value);
 }
 
 function numberOrNull(value: unknown): number | null {

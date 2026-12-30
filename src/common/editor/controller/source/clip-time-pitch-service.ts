@@ -16,6 +16,7 @@ import type {
 	EditorControllerLifetime,
 	EditorProjectToken,
 } from '../shared/lifecycle.ts';
+import { isObjectValue } from '../../../foundation/object-value.ts';
 
 export interface ClipTimePitchCacheEntry extends Readonly<Record<string, unknown>> {
 	readonly cacheKey: string;
@@ -403,5 +404,5 @@ function clipNeedsTimePitchRender(clip: ProjectVisualClip): boolean {
 }
 
 function isAbortError(error: unknown): boolean {
-	return typeof error === 'object' && error !== null && 'name' in error && error.name === 'AbortError';
+	return isObjectValue(error) && 'name' in error && error.name === 'AbortError';
 }

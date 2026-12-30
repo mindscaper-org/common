@@ -5,6 +5,7 @@ import type { LinearWorkingPixelFrameV1 } from './image-develop-linear-frame-v1.
 import { planImageDevelopRepairSpotsV1, type ImageDevelopRepairSpotPlanV1 } from './image-develop-repair-plan-v1.ts';
 import { prepareLinearRepairsV1, writeLinearRepairsV1 } from './pixel-frame-linear-repair-v1.ts';
 import { captureRepairSignalV1, checkRepairSignalV1 } from './pixel-frame-repair-lifetime-v1.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 export interface PreparedPixelFrameWebGl2RepairCurrentV1 {
 	readonly descriptor: LinearKernelDescriptorV1;
@@ -37,7 +38,7 @@ export function preparePixelFrameWebGl2RepairCurrentV1(value: unknown, descripto
 	OWNED.set(prepared, Object.freeze({ value: prepared, cpu })); return prepared;
 }
 export function isPixelFrameWebGl2RepairCurrentV1(value: unknown): value is Readonly<PreparedPixelFrameWebGl2RepairCurrentV1> {
-	return typeof value === 'object' && value !== null && OWNED.has(value);
+	return isObjectValue(value) && OWNED.has(value);
 }
 export function readPixelFrameWebGl2RepairCurrentV1(value: unknown): Readonly<PreparedPixelFrameWebGl2RepairCurrentV1> {
 	if (!isPixelFrameWebGl2RepairCurrentV1(value)) throw new TypeError('GPU repair requires its owning prefix identity.');

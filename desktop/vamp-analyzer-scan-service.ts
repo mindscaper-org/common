@@ -17,6 +17,8 @@ import {
 	vampAnalyzerInstallationIdFor,
 } from './vamp-analyzer-registry.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
+import { thrownValueMessage } from '../src/common/foundation/thrown-value-message.ts';
 
 export const VAMP_ANALYZER_SCAN_STATUSES = Object.freeze([
 	'scanned', 'root-oversized', 'unsupported-format', 'root-unreadable',
@@ -113,7 +115,7 @@ export function validateHelperVampAnalyzerScanResult(value: unknown): HelperVamp
 		return Object.freeze({ format: 'vamp', status, detail: record.detail, libraries });
 	} catch (error) {
 		if (error instanceof HelperContractViolationError) throw error;
-		throw new HelperContractViolationError('malformed', describeError(error));
+		throw new HelperContractViolationError('malformed', thrownValueMessage(error));
 	}
 }
 
@@ -300,7 +302,7 @@ function scanFaultReason(error: unknown): string | null {
 }
 
 function errorCode(error: unknown): string | null {
-	if (error === null || typeof error !== 'object') return null;
+	if (!isObjectValue(error)) return null;
 	const code = (error as { readonly code?: unknown }).code;
 	return typeof code === 'string' ? code : null;
 }
@@ -334,8 +336,4 @@ function sameKeys(record: Record<string, unknown>, expected: readonly string[]):
 	const actual = Object.keys(record).sort();
 	const sorted = [...expected].sort();
 	return actual.length === sorted.length && actual.every((key, index) => key === sorted[index]);
-}
-
-function describeError(error: unknown): string {
-	return error instanceof Error ? error.message : String(error);
 }

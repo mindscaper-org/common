@@ -14,6 +14,7 @@ import {
 	readMediaAssetOpfsDirectoryBinding,
 } from './media-asset-opfs-directory-binding.ts';
 import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 const pathAdmissionErrors = new WeakSet<object>();
 
@@ -31,7 +32,7 @@ export interface MediaAssetPathLeaseSnapshot {
 }
 
 export function isMediaAssetPathLeaseAdmissionError(value: unknown): boolean {
-	return value !== null && typeof value === 'object' && pathAdmissionErrors.has(value);
+	return isObjectValue(value) && pathAdmissionErrors.has(value);
 }
 
 /** Complete native path inventory; expiry never erases an owned file's evidence. */

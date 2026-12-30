@@ -14,6 +14,7 @@ import {
 	normalizeNyquistResult,
 } from './protocol.js';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { thrownValueMessage } from '../../foundation/thrown-value-message.ts';
 
 export const NYQUIST_WASM_URL = new URL('./nyquist.wasm', import.meta.url);
 
@@ -209,7 +210,7 @@ function evaluateWithExports(request, runtime, hooks) {
 		if (error?.name === 'AbortError' || error instanceof NyquistRuntimeError || error instanceof TypeError || error instanceof RangeError) {
 			throw error;
 		}
-		throw new NyquistRuntimeError(error instanceof Error ? error.message : String(error), {
+		throw new NyquistRuntimeError(thrownValueMessage(error), {
 			code: 'NYQUIST_WASM_TRAP',
 			cause: error,
 		});

@@ -12,6 +12,7 @@ import {
 import type { MediaAssetStagingLease } from './media-asset-staging-repository.ts';
 import { MEDIA_ASSET_STAGING_STORE_NAME } from './media-asset-staging-schema.ts';
 import type { StorageRepositoryPort } from './repository-port.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 export { MEDIA_ASSET_CHUNK_STORE_NAME, MEDIA_ASSET_CHUNK_TOKEN_INDEX_NAME };
 
@@ -209,7 +210,7 @@ async function readStoredChunkPage(
 		page.push({ primaryKey, value });
 		if (readAhead && index + 1 < end) {
 			// Only a validated byte-backed row can authorize opening another body in this page.
-			const record = value !== null && typeof value === 'object' ? encodedMediaAssetChunk(value) : null;
+			const record = isObjectValue(value) ? encodedMediaAssetChunk(value) : null;
 			const byteLength = Math.min(MEDIA_ASSET_STREAM_CHUNK_BYTES, readAhead.size - index * MEDIA_ASSET_STREAM_CHUNK_BYTES);
 			if (!record || !matchesMediaAssetChunk(record, primaryKey, readAhead.sourceId, token, index, byteLength)) break;
 		}

@@ -18,6 +18,7 @@ import {
 	LocalModelConnectionError, recoverLocalModelDownload,
 	type LocalModelDownloadConnection, type LocalModelDownloadRecoveryOptions,
 } from './local-model-download-recovery.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 /** Refuses a body that claims more than this multiple of the recorded length. */
 const MAX_OVERSHOOT_BYTES = 1024;
@@ -97,7 +98,7 @@ async function existingPartialBytes(path: string, limit: number): Promise<number
 		// A partial longer than the artifact cannot be a prefix of it.
 		return metadata.size > limit ? 0 : metadata.size;
 	} catch (error) {
-		if (typeof error === 'object' && error !== null && 'code' in error
+		if (isObjectValue(error) && 'code' in error
 			&& String((error as { code?: unknown }).code) === 'ENOENT') return 0;
 		throw error;
 	}
@@ -108,7 +109,7 @@ async function publishedPathExists(store: FileLocalModelStore, sha256: string): 
 		await lstat(store.blobPath(sha256));
 		return true;
 	} catch (error) {
-		if (typeof error === 'object' && error !== null && 'code' in error
+		if (isObjectValue(error) && 'code' in error
 			&& String((error as { code?: unknown }).code) === 'ENOENT') return false;
 		throw error;
 	}

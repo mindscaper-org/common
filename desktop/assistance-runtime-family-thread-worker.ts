@@ -16,6 +16,7 @@ import {
 	validateAssistanceRuntimeFamilyProcessMessageV1,
 } from './assistance-runtime-family-process-protocol.ts';
 import type { AssistanceRuntimeFamilyInnerWorker } from './assistance-runtime-family-utility-worker.ts';
+import { thrownValueMessage } from '../src/common/foundation/thrown-value-message.ts';
 
 export interface AssistanceRuntimeFamilyThreadPort {
 	on(event: string, listener: (...values: unknown[]) => void): this;
@@ -118,7 +119,7 @@ export function createAssistanceRuntimeFamilyThreadWorkerSpawner(
 			if (terminal !== null || terminating || exited) return;
 			terminal = Object.freeze({
 				kind: 'error',
-				error: new Error(`The runtime-family thread violated its protocol: ${errorMessage(value)}`),
+				error: new Error(`The runtime-family thread violated its protocol: ${thrownValueMessage(value)}`),
 			});
 			try { termination = stopWorker().catch(() => undefined); }
 			catch { /* The captured protocol error remains authoritative. */ }
@@ -254,7 +255,7 @@ function createResidentOnnxSpawner(
 				else if (message.type === 'error') fail(thread, reviveWireError(message.error));
 				else throw new Error('The resident thread sent a process-only message.');
 			} catch (error) {
-				fail(thread, new Error(`The resident ONNX thread violated its protocol: ${errorMessage(error)}`, { cause: error }));
+				fail(thread, new Error(`The resident ONNX thread violated its protocol: ${thrownValueMessage(error)}`, { cause: error }));
 			}
 		});
 		port.once('error', (error: unknown) => fail(thread, error instanceof Error ? error : new Error(String(error))));
@@ -354,8 +355,4 @@ function reviveWireError(value: Readonly<{ name: string; message: string; code: 
 	const error = new Error(value.message) as Error & { code?: string };
 	error.name = value.name; error.code = value.code;
 	return error;
-}
-
-function errorMessage(value: unknown): string {
-	return value instanceof Error ? value.message : String(value);
 }

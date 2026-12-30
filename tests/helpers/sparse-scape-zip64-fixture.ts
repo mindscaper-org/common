@@ -7,6 +7,7 @@ import {
 	createCurrentAudioEditorProject,
 } from '../../src/common/editor/project-current.ts';
 import { dataViewOf } from '../../src/common/foundation/data-view.ts';
+import { thrownValueMessage } from '../../src/common/foundation/thrown-value-message.ts';
 
 const TEXT_ENCODER = new TextEncoder();
 const LOGICAL_ARCHIVE_BYTES = 8 * 1024 ** 3;
@@ -125,7 +126,7 @@ export async function probeSparseFileSupport(directory: string): Promise<SparseF
 			await handle.close().catch(() => undefined);
 		}
 	} catch (error) {
-		return { supported: false, reason: errorMessage(error) };
+		return { supported: false, reason: thrownValueMessage(error) };
 	} finally {
 		await rm(path, { force: true }).catch(() => undefined);
 	}
@@ -243,7 +244,7 @@ export async function createSparseEightGiBScapeFixture(
 	} catch (error) {
 		await handle?.close().catch(() => undefined);
 		if (error instanceof SparseFixturePlatformError) throw error;
-		throw new SparseFixturePlatformError(`could not create the sparse archive: ${errorMessage(error)}`, error);
+		throw new SparseFixturePlatformError(`could not create the sparse archive: ${thrownValueMessage(error)}`, error);
 	}
 
 	return Object.freeze({
@@ -531,10 +532,6 @@ function physicalAllocationBytes(details: Readonly<{ blocks?: number }>): number
 		return null;
 	}
 	return (details.blocks as number) * 512;
-}
-
-function errorMessage(error: unknown): string {
-	return error instanceof Error ? error.message : String(error);
 }
 
 function view(bytes: Uint8Array): DataView {

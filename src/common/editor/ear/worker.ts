@@ -2,6 +2,7 @@
 import { createEarGainCalculator } from './gain-calculator.ts';
 import { renderEarProgramme } from './render.ts';
 import type { EarDeliveryPlan } from '../ear-delivery.ts';
+import { thrownValueMessage } from '../../foundation/thrown-value-message.ts';
 
 interface WorkerScope {
 	addEventListener(type: 'message', listener: (event: MessageEvent<{
@@ -11,7 +12,7 @@ interface WorkerScope {
 }
 const scope = globalThis as WorkerScope;
 scope.addEventListener('message', ({ data }) => { void execute(data).catch((error: unknown) => {
-	scope.postMessage({ error: error instanceof Error ? error.message : String(error) });
+	scope.postMessage({ error: thrownValueMessage(error) });
 }); });
 
 async function execute(data: Readonly<{ plan: EarDeliveryPlan; channels: readonly Float32Array[] }>): Promise<void> {

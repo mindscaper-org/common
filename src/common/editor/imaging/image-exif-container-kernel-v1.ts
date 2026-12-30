@@ -7,6 +7,7 @@ import { matchesBytes, MetadataBudget, metadataCrc32 } from './image-metadata-bi
 import { IMAGE_METADATA_LIMITS_V1, type ImageExifMetadataV1 } from './image-metadata-model-v1.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 import { dataViewOf } from '../../foundation/data-view.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 export interface ImageExifContainerInputV1 {
 	readonly format: 'png' | 'jpeg';
@@ -54,7 +55,7 @@ async function withContainer<T>(policy: 'legacy1' | 'current1' | 'output1', valu
 	const signal = Object.hasOwn(options, 'signal') ? field(options, 'signal', 'Image container options') : undefined;
 	if (signal !== undefined) {
 		Reflect.apply(CHECK, signal, []);
-		if (typeof signal !== 'object' || signal === null || Object.getPrototypeOf(signal) !== AbortSignal.prototype
+		if (!isObjectValue(signal) || Object.getPrototypeOf(signal) !== AbortSignal.prototype
 			|| ['aborted', 'reason', 'throwIfAborted'].some(key => Object.hasOwn(signal, key))) throw new TypeError('Image container composition requires native cancellation.');
 	}
 	const check = () => { if (signal !== undefined) Reflect.apply(CHECK, signal, []); };

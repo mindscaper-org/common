@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import { createGroupedEditorActions } from '../src/common/editor/controller/composition/action-facade.ts';
 import { createActionFacadeRuntime } from './helpers/action-facade-runtime-fixture.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 test('project actions dispatch stable-ID musical map commands', () => {
 	const commands: unknown[] = [];
@@ -145,7 +146,7 @@ test('recording actions expose one capability-guarded sound activation preferenc
 		},
 	});
 	const soundActivation = createGroupedEditorActions(runtime).recording.soundActivation;
-	if (typeof soundActivation !== 'object' || soundActivation === null) {
+	if (!isObjectValue(soundActivation)) {
 		throw new TypeError('The sound activation action group is unavailable.');
 	}
 	for (const [name, value] of [
@@ -169,7 +170,7 @@ test('recording actions expose one capability-guarded sound activation preferenc
 			return Reflect.get(target, name, receiver);
 		},
 	})).recording.soundActivation;
-	if (typeof blocked !== 'object' || blocked === null) {
+	if (!isObjectValue(blocked)) {
 		throw new TypeError('The blocked sound activation action group is unavailable.');
 	}
 	const setEnabled: unknown = (blocked as Readonly<Record<string, unknown>>).setEnabled;

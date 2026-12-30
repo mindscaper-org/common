@@ -12,6 +12,7 @@ import { fingerprintNativeMediaPlan } from '../src/common/editor/native-media-pl
 import type { AudioEditorProjectStore } from '../src/common/editor/storage.js';
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 for (const kind of ['visual', 'finishing'] as const) for (const selected of [false, true]) {
 	test(`production ${kind} library removes a saved preset ${selected ? 'with' : 'without'} a selected generator`, async () => {
@@ -91,7 +92,7 @@ test('completed preset Save canonicalizes accented names without changing the ty
 		assert.equal(fixture.commits(), 1);
 		const presets = fixture.project().videoVisualPresets;
 		assert.ok(Array.isArray(presets));
-		assert.ok(presets.some((entry: unknown) => entry !== null && typeof entry === 'object'
+		assert.ok(presets.some((entry: unknown) => isObjectValue(entry)
 			&& 'name' in entry && entry.name === 'Café review'));
 		assert.equal(name.value, 'Cafe\u0301 review', 'composition stays local until a completed action');
 	} finally { await fixture.cleanup(); }
@@ -136,7 +137,7 @@ async function mountPresets(options: Readonly<{
 		getSnapshot: () => ({ selectedClipId: options.selected ? 'picture' : null }),
 		getTelemetrySnapshot: () => ({ positionFrame: 0 }), actions: { edit: { commit(value: unknown) {
 			const next = structuredClone(project);
-			const children = value !== null && typeof value === 'object' && 'type' in value && value.type === 'batch'
+			const children = isObjectValue(value) && 'type' in value && value.type === 'batch'
 				&& 'commands' in value && Array.isArray(value.commands) ? value.commands as unknown[] : [value];
 			for (const child of children) {
 				if (options.kind === 'visual') applyFramescaperOwnedVisualCommandVisual(next, snapshotFramescaperOwnedVisualCommandVisual(child));

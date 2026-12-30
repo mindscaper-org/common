@@ -6,6 +6,7 @@ import { openFramescaperSuccessorRepository, type FramescaperSuccessorRepository
 import { createAudioEditorFileService } from '../file-service.js';
 import { saveFramescaperRetainedOriginal } from '../../../framescaper/editor-project-successor-original-save.ts';
 import { exportFramescaperSuccessorArchive, type FramescaperMigrationRecord } from '../../../framescaper/editor-project-successor-archive.ts';
+import { thrownValueMessage } from '../../foundation/thrown-value-message.ts';
 
 let closeActiveDialog: (() => void) | null = null;
 
@@ -40,7 +41,7 @@ function MigrationDialog({ close, openProject }: { readonly close: () => void; r
 		setBusy(true); setFailed(false);
 		void operation().catch((error: unknown) => {
 			if (controller.current.signal.aborted) return;
-			setStatus(error instanceof Error ? error.message : String(error)); setFailed(true);
+			setStatus(thrownValueMessage(error)); setFailed(true);
 		}).finally(() => { if (!controller.current.signal.aborted) setBusy(false); });
 	}
 	useEffect(() => {
@@ -53,7 +54,7 @@ function MigrationDialog({ close, openProject }: { readonly close: () => void; r
 			await store.recover(abort.signal); await refresh(store); setReady(true);
 		})().catch((error: unknown) => {
 			if (abort.signal.aborted) return;
-			setStatus(error instanceof Error ? error.message : String(error)); setFailed(true);
+			setStatus(thrownValueMessage(error)); setFailed(true);
 		}).finally(() => { if (!abort.signal.aborted) setBusy(false); });
 		return () => { abort.abort(); repository.current?.close(); };
 	}, [refresh]);
@@ -79,7 +80,7 @@ function MigrationDialog({ close, openProject }: { readonly close: () => void; r
 				const retained = await saveFramescaperRetainedOriginal(record.originalArchive, record.archiveDigest, `${record.project.title}-original.fscape`, createAudioEditorFileService({ bridge: null }), controller.current.signal);
 				if (retained) void retained.cleanup().catch((error: unknown) => {
 					console.error('Retained original download cleanup failed.', error);
-					if (!controller.current.signal.aborted) { setStatus(error instanceof Error ? error.message : String(error)); setFailed(true); }
+					if (!controller.current.signal.aborted) { setStatus(thrownValueMessage(error)); setFailed(true); }
 				});
 			})}>{copy.original}</button>
 			<button type="button" disabled={busy} onClick={() => run(async () => {

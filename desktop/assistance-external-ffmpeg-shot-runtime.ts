@@ -26,6 +26,7 @@ import {
 	type ExternalFfmpegShotDetectorErrorReason,
 	type ExternalFfmpegShotDetectorOptions,
 } from './external-ffmpeg-shot-detector.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 export const ASSISTANCE_EXTERNAL_FFMPEG_SHOT_RUNTIME_MODULE_ID = 'external-ffmpeg-scdet';
 
@@ -244,7 +245,7 @@ function validateOptions(options: ExternalFfmpegAssistanceShotRuntimeOptions): v
 }
 
 function plainObject(value: unknown): value is Record<string, unknown> {
-	if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+	if (!isObjectValue(value) || Array.isArray(value)) return false;
 	const prototype = Object.getPrototypeOf(value) as unknown;
 	return prototype === Object.prototype || prototype === null;
 }

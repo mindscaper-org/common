@@ -6,13 +6,14 @@ import type { StorageRecord } from './media-records.ts';
 import type { SourceRecordRepository } from './source-record-repository.ts';
 import { createId, PENDING_SOURCE_RETENTION_MS } from './source-write-common.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 export const MIDI_SOURCE_STORAGE = 'midi-generated-v1';
 export const MIDI_SOURCE_CHUNK_FRAMES = 1024;
 export interface MidiSourceRecipe { readonly data: MidiClipData; readonly instrument: MidiInstrument; readonly sampleRate: number }
 
 export function isGeneratedMidiSource(value: unknown): value is StorageRecord & { readonly midiRecipe: MidiSourceRecipe } {
-	return value !== null && typeof value === 'object' && 'storage' in value && value.storage === MIDI_SOURCE_STORAGE;
+	return isObjectValue(value) && 'storage' in value && value.storage === MIDI_SOURCE_STORAGE;
 }
 
 /** Publish the durable score and instrument identity without synthesizing the source. */

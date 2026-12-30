@@ -53,6 +53,7 @@ import {
 import { frequencyWaveformCacheKey } from '../../source-analysis-cache.ts';
 import { processedSpectrogramPreparation } from './internal/processed-spectrogram-pcm.ts';
 import { createWaveformPcmWindowCache } from './internal/waveform-pcm-window-cache.ts';
+import { isObjectValue } from '../../../foundation/object-value.ts';
 
 export type {
 	SourceRuntimeCompositionCopy,
@@ -103,7 +104,7 @@ function audioBufferContext(value: unknown): AudioBufferContext<AudioBuffer> | n
 }
 
 function isAudioBufferContext(value: unknown): value is AudioBufferContext<AudioBuffer> {
-	return typeof value === 'object' && value !== null
+	return isObjectValue(value)
 		&& (!('createBuffer' in value) || value.createBuffer === undefined
 			|| typeof value.createBuffer === 'function');
 }

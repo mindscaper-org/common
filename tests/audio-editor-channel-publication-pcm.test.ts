@@ -15,6 +15,7 @@ import { COPY, createAudioEditorController, createMemoryEngine } from './helpers
 import { createMemoryProjectStore } from './helpers/memory-project-store.ts';
 import { readPcm } from './helpers/project-store-pcm-fixture.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 type Operation = 'split' | 'track-resample' | 'clip-resample';
 
@@ -41,9 +42,9 @@ for (const operation of ['split', 'track-resample', 'clip-resample'] as const) {
 		await controller.ready;
 		await controller.actions.preferences.update({ editing: { applyMicrofadesToNewClips: microfades } });
 		const preferences = controller.getSnapshot().preferences;
-		assert.ok(typeof preferences === 'object' && preferences !== null && 'editing' in preferences);
+		assert.ok(isObjectValue(preferences) && 'editing' in preferences);
 		const editing = preferences.editing;
-		assert.ok(typeof editing === 'object' && editing !== null && 'applyMicrofadesToNewClips' in editing);
+		assert.ok(isObjectValue(editing) && 'applyMicrofadesToNewClips' in editing);
 		assert.equal(editing.applyMicrofadesToNewClips, microfades);
 		await controller.actions.project.open(project);
 		const before = structuredClone(controller.project);

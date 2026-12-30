@@ -12,6 +12,7 @@ import { encodeWav } from '../src/common/editor/wav.js';
 import { exportScapeProject } from '../src/common/editor/scape-project.js';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 test('NP053: Paste creates a valid new destination track below the default project rate', async context => {
@@ -43,7 +44,7 @@ test('NP053: Paste creates a valid new destination track below the default proje
 	assert.equal(pasted.sampleRate, 24_000); assert.equal(clip.durationFrames, 24_000);
 	const track = pasted.tracks.find(track => Array.isArray(track.clipIds) && track.clipIds.includes(clip.id)); assert.ok(track);
 	const spectrogram = track.spectrogram;
-	assert.ok(spectrogram !== null && typeof spectrogram === 'object' && 'maximumFrequency' in spectrogram);
+	assert.ok(isObjectValue(spectrogram) && 'maximumFrequency' in spectrogram);
 	assert.equal(spectrogram.maximumFrequency, 12_000);
 	controller.actions.edit.undo(); assert.equal(controller.project?.clips.length, 0);
 	controller.actions.edit.redo(); assert.deepEqual(controller.project?.clips, pasted.clips);

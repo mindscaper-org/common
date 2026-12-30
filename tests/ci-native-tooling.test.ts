@@ -7,13 +7,14 @@ import { resolve } from 'node:path';
 import test from 'node:test';
 
 import { selectDesktopNightlyTestTargets } from '../scripts/lib/desktop-nightly-tests-target-matrix.mjs';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 const root = resolve(import.meta.dirname, '..');
 const require = createRequire(import.meta.url);
 const { load } = require('js-yaml') as { load: (source: string) => unknown };
 
 function record(value: unknown): Record<string, unknown> {
-	assert.ok(value !== null && typeof value === 'object' && !Array.isArray(value));
+	assert.ok(isObjectValue(value) && !Array.isArray(value));
 	return value as Record<string, unknown>;
 }
 

@@ -6,6 +6,7 @@ import type { MotionAsset } from './motion-asset.ts';
 import type { MotionLayerContent } from './motion-composition.ts';
 import { motionColor, motionScalar, motionVector, type MotionVector3Property } from './motion-property.ts';
 import { decodeMotionChannel } from './motion-surface.ts';
+import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
 export interface NativeAepFontBinding { readonly postScriptName: string; readonly asset: Extract<MotionAsset, { kind: 'font' }> }
 export function offsetAepTextAnchor(anchor: MotionVector3Property, offset: readonly [number, number]): MotionVector3Property {
 	const value = anchor.value.map((value, axis) => value - (offset[axis] ?? 0)) as unknown as MotionVector3Property['value'];
@@ -31,6 +32,6 @@ export function convertAepText(layer: AepLayer, comp: AepComposition, fonts: rea
 		context.note(scope, 'Source Text', 'editable-text', 'Native text characters and basic style runs use explicitly selected font files.', 'editable');
 		return { content: { kind: 'text', document: { runs, align: ({ 0: 'left', 1: 'right', 2: 'center' } as const)[text.align as 0] ?? 'justify', lineHeight: motionScalar(text.lineHeight), boxSize: motionVector([box[2] - box[0], box[3] - box[1]]) } }, offset: [box[0], box[1]] };
 	} catch (error) {
-		context.note(scope, 'Source Text', 'text', error instanceof Error ? error.message : String(error)); return { content: { kind: 'null' }, offset: [0, 0] };
+		context.note(scope, 'Source Text', 'text', thrownValueMessage(error)); return { content: { kind: 'null' }, offset: [0, 0] };
 	}
 }

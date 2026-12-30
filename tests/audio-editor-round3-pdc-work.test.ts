@@ -5,6 +5,7 @@ import test, { type TestContext } from 'node:test';
 import { compileProjectPathPdcPlanV21 } from '../src/common/editor/engine/project-path-pdc-plan-v21.ts';
 import { createDefaultMixerGraphV21, type MixerEdgeV21, type MixerStripV21 } from '../src/common/editor/mixer-graph-v21.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 function project(count: number) {
 	const tracks = createFixtureArray(count, (index) => ({
@@ -47,7 +48,7 @@ test('production path PDC groups output routes without whole-edge filter project
 	replaceArrayMethod(context, 'filter', function (
 		this: unknown[], predicate: (item: unknown, index: number, array: unknown[]) => unknown, thisArg?: unknown,
 	): unknown[] {
-		if (this.some(item => typeof item === 'object' && item !== null && Object.hasOwn(item, 'destination'))) {
+		if (this.some(item => isObjectValue(item) && Object.hasOwn(item, 'destination'))) {
 			throw new Error('Scanned and copied every edge for one output');
 		}
 		return Reflect.apply(original, this, [predicate, thisArg]) as unknown[];

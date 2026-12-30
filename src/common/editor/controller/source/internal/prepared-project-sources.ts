@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { SourceChunkProviderRegistryPort } from './source-chunk-provider-registration.ts';
+import { isObjectValue } from '../../../../foundation/object-value.ts';
 
 export interface PreparedProjectSourceInputs<Buffer = unknown, Provider = unknown> {
 	readonly sourceBuffers: ReadonlyMap<string, Buffer>;
@@ -163,7 +164,7 @@ async function disposePreparedProviders<Provider>(
 	if (providers.size === 0) return;
 	if (!registry.hasLiveProvider) {
 		for (const [, provider] of registry) {
-			if (provider !== null && typeof provider === 'object') providers.delete(provider);
+			if (isObjectValue(provider)) providers.delete(provider);
 			if (providers.size === 0) return;
 		}
 	}

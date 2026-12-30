@@ -13,6 +13,7 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { COPY, createAudioEditorController, createMemoryEngine } from './helpers/audio-editor-controller-harness.js';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 type Controller = ReturnType<typeof createAudioEditorController>;
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
@@ -77,7 +78,7 @@ test('actual macro file import owns empty-stem names and fresh-controller global
 			assert.equal(imported.effects[0]?.type, 'audacity-invert');
 			assert.equal(input.value, ''); assert.equal(file.name, filename); assert.equal(await file.text(), 'Invert:\n');
 			const setting: unknown = await donor.store.loadSetting(EFFECT_MACRO_LIBRARY_SETTING_KEY);
-			assert.ok(setting !== null && typeof setting === 'object');
+			assert.ok(isObjectValue(setting));
 			assert.deepEqual(Reflect.get(setting, 'macros'), library.list());
 			assert.deepEqual(donor.controller.project, initialProject);
 			assert.deepEqual(donor.controller.getSnapshot().history, initialHistory);

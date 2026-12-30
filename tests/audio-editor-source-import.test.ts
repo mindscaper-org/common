@@ -11,6 +11,7 @@ import {
 	videoFile,
 } from './helpers/audio-editor-source-import-fixture.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 function isSourceAddCommand(value: unknown): value is Readonly<{
 	type: 'source/add';
@@ -50,7 +51,7 @@ test('video import extracts linked audio and creates a new timeline lane pair', 
 	assert.equal(audioSource?.byteLength, 36);
 	assert.equal(fixture.commits.length, 1);
 	assert.deepEqual(fixture.commits[0]?.command.commands.map((command) => {
-		if (typeof command !== 'object' || command === null) return command;
+		if (!isObjectValue(command)) return command;
 		const type = 'type' in command ? command.type : undefined;
 		if ('source' in command) return [type, (command.source as { id: string }).id];
 		if ('track' in command) return [type, (command.track as { id: string }).id];

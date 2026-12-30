@@ -18,6 +18,7 @@ import type {
 	FreesoundUploadClipMetadata,
 	FreesoundUploadSourceMetadata,
 } from '../../../freesound-upload-metadata.ts';
+import { isObjectValue } from '../../../../foundation/object-value.ts';
 
 const MAXIMUM_UPLOAD_BYTES = 100_000_000;
 
@@ -254,7 +255,7 @@ function projectedOutputChannelCount(
 }
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-	return value !== null && typeof value === 'object' && !Array.isArray(value);
+	return isObjectValue(value) && !Array.isArray(value);
 }
 
 function cleanTrack(

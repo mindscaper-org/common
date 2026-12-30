@@ -7,6 +7,7 @@ import { createAudioSource, createAudioTrack, createVideoSource } from '../src/c
 import { createEditorExportService } from '../src/common/editor/controller/export/internal/export-service.ts';
 import { createVideoExportPlan } from '../src/common/editor/video-export.js';
 import { createFixture, defaultPlan } from './helpers/export-service-fixture.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 test('MI05 extension: audio export plans and renders only the primary sequence tracks', async () => {
 	const fixture = createFixture();
@@ -33,14 +34,14 @@ test('MI05 extension: audio export plans and renders only the primary sequence t
 	const tracks = planned[0];
 	assert.ok(Array.isArray(tracks));
 	assert.deepEqual(tracks.map((track: unknown) => {
-		assert.ok(track !== null && typeof track === 'object' && 'id' in track);
+		assert.ok(isObjectValue(track) && 'id' in track);
 		return track.id;
 	}), ['main']);
 	assert.equal(rendered.length, 1);
 	const snapshot = rendered[0];
-	assert.ok(snapshot !== null && typeof snapshot === 'object' && 'clips' in snapshot && Array.isArray(snapshot.clips));
+	assert.ok(isObjectValue(snapshot) && 'clips' in snapshot && Array.isArray(snapshot.clips));
 	assert.deepEqual(snapshot.clips.map((clip: unknown) => {
-		assert.ok(clip !== null && typeof clip === 'object' && 'id' in clip);
+		assert.ok(isObjectValue(clip) && 'id' in clip);
 		return clip.id;
 	}), ['main-clip']);
 });
@@ -71,7 +72,7 @@ test('MI05 extension: movie export encodes only the primary sequence picture', a
 	const delivered = clips[0];
 	assert.ok(Array.isArray(delivered));
 	assert.deepEqual(delivered.map((clip: unknown) => {
-		assert.ok(clip !== null && typeof clip === 'object' && 'id' in clip);
+		assert.ok(isObjectValue(clip) && 'id' in clip);
 		return clip.id;
 	}), ['main-clip']);
 });

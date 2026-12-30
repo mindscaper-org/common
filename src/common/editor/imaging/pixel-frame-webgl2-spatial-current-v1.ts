@@ -13,6 +13,7 @@ import type { LinearWorkingPixelFrameV1 } from './image-develop-linear-frame-v1.
 import { captureLinearKernelDescriptorV1, type LinearKernelDescriptorV1 } from './linear-kernel-descriptor-v1.ts';
 import { prepareLinearSpatialEffectV1, writeLinearSpatialEffectV1 } from './pixel-frame-linear-spatial-v1.ts';
 import { captureRepairSignalV1, checkRepairSignalV1 } from './pixel-frame-repair-lifetime-v1.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 type Vec4 = readonly [number, number, number, number];
 type Effect = ReturnType<typeof normalizeDetailSharpenEffectV1> | ReturnType<typeof normalizePostCropVignetteEffectV1>
@@ -100,7 +101,7 @@ export function preparePixelFrameWebGl2SpatialCurrentV1(effectValue: unknown, de
 
 /** Identity-only admission does not reflect forged objects or revoked proxies. */
 export function isPixelFrameWebGl2SpatialCurrentV1(value: unknown): value is Pass {
-	return typeof value === 'object' && value !== null && PREPARED.has(value);
+	return isObjectValue(value) && PREPARED.has(value);
 }
 export function readPixelFrameWebGl2SpatialCurrentV1(value: unknown): Pass {
 	if (!isPixelFrameWebGl2SpatialCurrentV1(value)) throw new TypeError('Native GPU spatial effect requires an owning prepared identity.');
@@ -116,7 +117,7 @@ export async function writePixelFrameWebGl2SpatialCurrentV1(value: unknown, sour
 	const pass = readPixelFrameWebGl2SpatialCurrentV1(value), plan = PREPARED.get(pass)!.plan;
 	let pixels: unknown;
 	try {
-		if (typeof source !== 'object' || source === null) throw new TypeError('Native GPU spatial effect requires a source frame.');
+		if (!isObjectValue(source)) throw new TypeError('Native GPU spatial effect requires a source frame.');
 		const slot = Object.getOwnPropertyDescriptor(source, 'descriptor');
 		if (!slot || !Object.hasOwn(slot, 'value') || slot.enumerable !== true) throw new TypeError('Native GPU spatial source requires an own descriptor.');
 		const descriptorValue: unknown = slot.value, descriptor = captureLinearKernelDescriptorV1(descriptorValue);

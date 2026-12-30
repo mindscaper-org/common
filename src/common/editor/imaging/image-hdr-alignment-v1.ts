@@ -6,6 +6,7 @@ import { IMAGE_HDR_INPUT_LIMITS_V1, IMAGE_HDR_INPUT_PROFILES_V1, type ImageHdrAl
 import { LinearDevelopOwnerV1 } from './image-develop-linear-owner-v1.ts';
 import { captureRepairSignalV1, checkRepairSignalV1, RepairTaskBudgetV1 } from './pixel-frame-repair-lifetime-v1.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 export interface ImageHdrAlignmentGuideV1 { readonly width: number; readonly height: number; readonly pixels: Uint8Array<ArrayBuffer>; }
 const NativeBytes = Uint8Array, TYPED = Object.getPrototypeOf(NativeBytes.prototype) as object;
@@ -48,7 +49,7 @@ export async function withImageHdrAlignmentGuideV1<Result>(value: unknown,
  * level scores actual supported pixels; flat/ambiguous results never become0. */
 export async function alignImageHdrGuidesV1(referenceValue: unknown, candidateValue: unknown,
 	optionsValue: Readonly<{ maximumShiftPixels?: number; signal?: AbortSignal }> = {}): Promise<Readonly<ImageHdrAlignmentV1>> {
-	const ownSignal = typeof optionsValue === 'object' && optionsValue !== null ? Object.getOwnPropertyDescriptor(optionsValue, 'signal') : undefined;
+	const ownSignal = isObjectValue(optionsValue) ? Object.getOwnPropertyDescriptor(optionsValue, 'signal') : undefined;
 	if (ownSignal && !Object.hasOwn(ownSignal, 'value')) throw new TypeError('HDR alignment cancellation requires own data.');
 	const signal = captureRepairSignalV1(ownSignal?.value); checkRepairSignalV1(signal);
 	const options = record(optionsValue, 'HDR alignment options', ['maximumShiftPixels', 'signal'], []);

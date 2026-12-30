@@ -4,6 +4,7 @@ import { GENERATOR_COPY_BY_LOCALE } from '../i18n/generator-copy.js';
 import { FILE_VALIDATION_COPY } from '../i18n/editor-file-validation-copy.ts';
 import { fileValidationFailure } from './file-validation-failure.ts';
 import { formatFileFailure, withFormatFileFailure, type FormatFileFailure } from './format-file-failure.ts';
+import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
 const FIELDS: Readonly<Record<string, readonly [string, string]>> = {
 	sampleRate: ['sampleRate', 'Sample rate'], channelCount: ['rawPcmChannelCount', 'Channels'],
 	durationSeconds: ['generatorDuration', GENERATOR_COPY_BY_LOCALE.en.generatorDuration], amplitude: ['generatorAmplitude', GENERATOR_COPY_BY_LOCALE.en.generatorAmplitude],
@@ -26,7 +27,7 @@ export interface GeneratorWorkerFailure {
 }
 export function serializeGeneratorFailure(error: unknown): GeneratorWorkerFailure {
 	const failure = formatFileFailure(error);
-	return { name: error instanceof Error ? error.name : 'Error', message: error instanceof Error ? error.message : String(error), ...(!!failure && { failure }) };
+	return { name: error instanceof Error ? error.name : 'Error', message: thrownValueMessage(error), ...(!!failure && { failure }) };
 }
 export function restoreGeneratorFailure(data: Partial<GeneratorWorkerFailure> | undefined): Error {
 	const Constructor = data?.name === 'RangeError' ? RangeError : data?.name === 'TypeError' ? TypeError : data?.name === 'SyntaxError' ? SyntaxError : Error;

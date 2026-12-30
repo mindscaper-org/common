@@ -4,6 +4,7 @@ import { transposeMidiFileClip } from '../../../midi-file-clip-transpose.ts';
 import { midiFileDeliveryReport, type MidiSilentNoteOmission } from '../../../midi-file-delivery-report.ts';
 import type { MidiProject, MidiServiceDependencies } from '../midi-service-types.ts';
 import { EditorProjectChangedError } from '../../shared/lifecycle.ts';
+import { isObjectValue } from '../../../../foundation/object-value.ts';
 
 export async function deliverMidiFile(dependencies: Pick<MidiServiceDependencies, 'saveFile' | 'publishDeliveryReport'>,
 	document: MidiFileDocument, format: 'midi' | 'allegro', name: string, isCurrent: () => boolean, project: MidiProject,
@@ -16,7 +17,7 @@ export async function deliverMidiFile(dependencies: Pick<MidiServiceDependencies
 	const report = midiFileDeliveryReport(prepared.document, format, project, silentNoteOmissions, prepared.transposition);
 	if (!isCurrent()) throw new EditorProjectChangedError();
 	const result: unknown = await dependencies.saveFile(request);
-	const canceled = result !== null && typeof result === 'object' && 'cancelled' in result && result.cancelled === true;
+	const canceled = isObjectValue(result) && 'cancelled' in result && result.cancelled === true;
 	if (!canceled && isCurrent()) dependencies.publishDeliveryReport?.(report);
 	return result;
 }

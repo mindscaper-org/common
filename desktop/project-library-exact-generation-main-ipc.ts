@@ -3,6 +3,7 @@
 import type { FRAMESCAPER_DESKTOP_PROJECT_LIBRARY_MAIN_CHANNELS } from './framescaper-project-library-main-channels.ts';
 import type { FramescaperDesktopProjectLibraryExactGenerationMainSession } from './project-library-exact-generation-main.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 const OPTION_FIELDS = ['handle', 'removeHandler', 'ownerFor', 'main'] as const;
 type Handler = (event: unknown, value?: unknown) => Promise<unknown> | unknown;
@@ -120,7 +121,7 @@ async function closeSessions(
 }
 
 function objectReference(value: unknown): object {
-	if ((typeof value !== 'object' || value === null) && typeof value !== 'function') {
+	if ((!isObjectValue(value)) && typeof value !== 'function') {
 		throw new TypeError('Framescaper exact-generation renderer owner must be an object reference');
 	}
 	return value;

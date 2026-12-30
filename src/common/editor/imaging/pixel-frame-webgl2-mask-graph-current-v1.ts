@@ -7,6 +7,7 @@ import { prepareVideoMaskMatteBrushInputsV1 } from './image-develop-brush-mask-v
 import type { BrushMaskResourceReferenceV1 } from './brush-mask-resource-v1.ts';
 import { preparePixelFrameWebGl2MaskNodeUniformsCurrentV1, type PixelFrameWebGl2MaskNodeUniformsCurrentV1 } from './pixel-frame-webgl2-mask-node-current-v1.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 export interface PixelFrameWebGl2MaskGraphStepCurrentV1 {
 	readonly nodeId: string;
@@ -116,7 +117,7 @@ export function preparePixelFrameWebGl2MaskGraphCurrentV1(graphValue: unknown,
 }
 
 export function isPixelFrameWebGl2MaskGraphCurrentV1(value: unknown): value is Readonly<PreparedPixelFrameWebGl2MaskGraphCurrentV1> {
-	return typeof value === 'object' && value !== null && PREPARED.has(value);
+	return isObjectValue(value) && PREPARED.has(value);
 }
 export function readPixelFrameWebGl2MaskGraphCurrentV1(value: unknown): Readonly<PreparedPixelFrameWebGl2MaskGraphCurrentV1> {
 	if (!isPixelFrameWebGl2MaskGraphCurrentV1(value)) throw new TypeError('GPU mask graph requires a private prepared identity.');

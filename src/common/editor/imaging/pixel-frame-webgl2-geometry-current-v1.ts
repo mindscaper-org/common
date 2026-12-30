@@ -8,6 +8,7 @@ import { planImageGeometryV1, type ImageGeometryPlanV1 } from './image-geometry-
 import { captureLinearKernelDescriptorV1, LINEAR_KERNEL_LIMITS_V1, type LinearKernelDescriptorV1 } from './linear-kernel-descriptor-v1.ts';
 import { prepareLinearGeometryV1, writeLinearGeometryV1, type PreparedLinearGeometryV1 } from './pixel-frame-linear-geometry-v1.ts';
 import { captureRepairSignalV1, checkRepairSignalV1 } from './pixel-frame-repair-lifetime-v1.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 type IntegerTransform = readonly [number, number, number, number, number, number];
 export interface PreparedPixelFrameWebGl2GeometryCurrentV1 {
@@ -60,7 +61,7 @@ export function preparePixelFrameWebGl2GeometryCurrentV1(geometryValue: unknown,
 
 /** Private identity checks never inspect caller properties, including proxies. */
 export function isPixelFrameWebGl2GeometryCurrentV1(value: unknown): value is Readonly<PreparedPixelFrameWebGl2GeometryCurrentV1> {
-	return typeof value === 'object' && value !== null && PREPARED.has(value);
+	return isObjectValue(value) && PREPARED.has(value);
 }
 export function readPixelFrameWebGl2GeometryCurrentV1(value: unknown): Readonly<PreparedPixelFrameWebGl2GeometryCurrentV1> {
 	if (!isPixelFrameWebGl2GeometryCurrentV1(value)) throw new TypeError('Native GPU geometry requires an owning prepared identity.');

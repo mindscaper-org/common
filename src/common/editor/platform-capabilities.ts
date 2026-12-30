@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isObjectValue } from '../foundation/object-value.ts';
+
 export type PlatformRuntime = 'web' | 'electron';
 export type PlatformTierStatus = 'unavailable' | 'partial' | 'available';
 export type PlatformStorageBackend = 'indexeddb' | 'memory';
@@ -288,7 +290,7 @@ export function createPlatformCapabilitiesSnapshot(
 type UnknownRecord = Readonly<Record<string, unknown>>;
 
 function asRecord(value: unknown): UnknownRecord | null {
-	if ((typeof value !== 'object' || value === null) && typeof value !== 'function') return null;
+	if ((!isObjectValue(value)) && typeof value !== 'function') return null;
 	return value as UnknownRecord;
 }
 
@@ -374,7 +376,7 @@ function supportStatus(evidence: readonly boolean[]): PlatformTierStatus {
 }
 
 function deepFreeze<Value>(value: Value, seen = new WeakSet<object>()): Value {
-	if ((typeof value !== 'object' || value === null) && typeof value !== 'function') return value;
+	if ((!isObjectValue(value)) && typeof value !== 'function') return value;
 	const object = value as object;
 	if (seen.has(object)) return value;
 	seen.add(object);

@@ -13,6 +13,7 @@ import {
 } from '../src/common/editor/controller/export/internal/direct/direct-stem-archive-export.ts';
 import { inspectZip32Layout } from '../src/common/editor/controller/export/internal/archive/zip32.ts';
 import { createExportPlan } from '../src/common/editor/export.js';
+import { thrownValueMessage } from '../src/common/foundation/thrown-value-message.ts';
 
 test('streams variable compressed entries through one retained stem and commits their actual ZIP size', async (context) => {
 	const plan = actualPlan();
@@ -385,7 +386,7 @@ function flattenErrorMessages(error: unknown): string[] {
 	if (error instanceof AggregateError) {
 		return [error.message, ...error.errors.flatMap(flattenErrorMessages)];
 	}
-	return [error instanceof Error ? error.message : String(error)];
+	return [thrownValueMessage(error)];
 }
 
 function record(value: unknown): Record<string, unknown> {

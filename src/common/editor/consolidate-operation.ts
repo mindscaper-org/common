@@ -30,6 +30,7 @@ import {
 } from './delivery-report.ts';
 import type { ConsolidatePlan, ConsolidateSourcePlan } from './consolidate-plan.ts';
 import { createDigest as createScapeDigest, hex as scapeHex } from '../media/bytes.ts';
+import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
 
 export type ConsolidateOutcome =
 	| 'copied'
@@ -158,7 +159,7 @@ export async function runConsolidate(
 				disposition: 'missing',
 				severity: 'error',
 				scope: { kind: 'source', id: source.sourceId },
-				data: { reason: errorText(error) },
+				data: { reason: thrownValueMessage(error) },
 				message: 'This source could not be copied into managed storage.',
 			});
 		}
@@ -310,10 +311,6 @@ function frozen(
 function assertReady(options: ConsolidateOperationOptions): void {
 	if (options.signal?.aborted) throw options.signal.reason ?? abortError();
 	options.assertCurrent?.();
-}
-
-function errorText(error: unknown): string {
-	return error instanceof Error ? error.message : String(error);
 }
 
 function abortError(): Error {

@@ -7,6 +7,7 @@ import { createAudioSource, createAudioTrack } from '../src/common/editor/projec
 import { validateSoundscaperProject } from '../src/soundscaper/editor-project-validation.ts';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 async function fixture(context: test.TestContext, locked = false) {
@@ -57,7 +58,7 @@ test('NP031: removing another take group preserves the current audition', async 
 	controller.actions.takeComp.removeGroup('second');
 	assert.equal(previews[0]?.state, 'playing');
 	const paused: unknown = await controller.actions.takeComp.auditionTake('first', 'take-first');
-	assert.ok(paused !== null && typeof paused === 'object' && 'state' in paused);
+	assert.ok(isObjectValue(paused) && 'state' in paused);
 	assert.equal(paused.state, 'paused');
 });
 

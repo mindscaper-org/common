@@ -7,6 +7,7 @@ import { createCaptureRuntimeAvailability, type CapturePhase, type CaptureDestin
 import type { FramescaperCaptureSessionSnapshot } from '../../src/common/editor/controller/capture/framescaper-capture-session-types.ts';
 import type { FramescaperWebVcrCaptureController } from '../../src/common/editor/controller/capture/framescaper-web-vcr-controller-types.ts';
 import { deferred as createTestDeferred } from './async-test-control.ts';
+import { thrownValueMessage } from '../../src/common/foundation/thrown-value-message.ts';
 
 export function harness(options: Readonly<{
 	enabled?: boolean; host?: Readonly<WebVcrSnapshot>; openGate?: Promise<void>;
@@ -162,7 +163,7 @@ export function harness(options: Readonly<{
 		cropRuntimeAvailable: true,
 		showPanel: () => { calls.push('show-panel'); options.onShowPanel?.(); },
 		hidePanel: () => { calls.push('hide-panel'); },
-		onWarning: (error) => { warnings.push(error instanceof Error ? error.message : String(error)); },
+		onWarning: (error) => { warnings.push(thrownValueMessage(error)); },
 		startAdmission: {
 			begin() {
 				return {

@@ -2,6 +2,7 @@
 import { createMotionLinkReceiverConnection, type MotionLinkReceiverConnection } from '../controller/composition/motion-link-connection.ts';
 import { resolveMotionLinkOrigins } from '../motion-link-connection-urls.ts';
 import type { createFramescaperSuccessorController, framescaperSuccessorControllerContext } from '../../../framescaper/editor-successor-controller.ts';
+import { thrownValueMessage } from '../../foundation/thrown-value-message.ts';
 export type SuccessorController = ReturnType<typeof createFramescaperSuccessorController>;
 export type SuccessorContext = ReturnType<typeof framescaperSuccessorControllerContext>;
 interface State { readonly status: 'idle' | 'pending' | 'ready' | 'received'; readonly url: string | null; readonly error: string | null }
@@ -22,7 +23,7 @@ export function createFramescaperCompositionConnection(controller: SuccessorCont
 			} }); connection = current; emit({ status: 'pending', url: current.url, error: null });
 			void current.ready.then(() => { if (connection === current) emit({ status: 'ready' }); }).catch(() => undefined);
 			void current.completion.then(() => { if (connection === current) disconnect(); }).catch((error: unknown) => {
-				if (connection !== current) return; disconnect(); emit({ error: error instanceof Error ? error.message : String(error) });
+				if (connection !== current) return; disconnect(); emit({ error: thrownValueMessage(error) });
 			});
 		},
 		dispose() { disconnect(); unsubscribe(); listeners.clear(); },

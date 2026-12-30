@@ -2,6 +2,7 @@
 
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../../foundation/closed-domain-value.ts';
 import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 export const IMAGE_OUTPUT_COLOR_PROFILES_V1 = Object.freeze(['srgb', 'display-p3'] as const);
 export type ImageOutputColorProfileV1 = (typeof IMAGE_OUTPUT_COLOR_PROFILES_V1)[number];
@@ -59,7 +60,7 @@ export function writeImageOutputColorWorkingV1(profile: ImageOutputColorProfileV
  * transform. There is no tuple allocation or byte working plane per pixel. */
 export function writeImageOutputColorPixelV1(plan: Readonly<PreparedImageOutputColorProfileV1>, red: number, green: number, blue: number,
 	alpha: number, target: Float64Array<ArrayBuffer>): void {
-	const state = typeof plan === 'object' && plan !== null ? prepared.get(plan) : undefined;
+	const state = isObjectValue(plan) ? prepared.get(plan) : undefined;
 	if (!state) throw new TypeError('Image output color writing requires its original prepared profile.');
 	channels(red, green, blue); storage(target, 4);
 	const maximum = state.bitDepth === 8 ? 255 : 65535;

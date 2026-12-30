@@ -3,6 +3,7 @@ import { createVideoPreviewCompositorFallbackReport } from '../video-preview-com
 import { areVideoPreviewMediaLayersReadyForExactRender } from './video-preview-exact-render-policy.ts';
 import type { createExactPreviewRenderCoordinator } from '../../controller/clip-video/exact-preview-render-coordinator.ts';
 import type { ProductVideoVisualPreviewFrame, ProductVideoVisualPreviewSession } from './product-video-visual-preview-runtime.ts';
+import { thrownValueMessage } from '../../../foundation/thrown-value-message.ts';
 
 type Result = Awaited<ReturnType<NonNullable<ProductVideoVisualPreviewSession['renderExact']>>>;
 type CpuFrame = NonNullable<Result['cpuFrame']>;
@@ -34,7 +35,7 @@ export function renderProductVideoCpuPreview(options: Options): void {
 	}
 	let logical: ProductVideoVisualPreviewFrame;
 	try { logical = session.resolve(options.timelineSample); options.updateFrame(logical); }
-	catch (error) { options.updateFrame(null, message(error)); fallback(fallbackReport(options.mediaLayers, null)); return; }
+	catch (error) { options.updateFrame(null, thrownValueMessage(error)); fallback(fallbackReport(options.mediaLayers, null)); return; }
 	// The media pool is mutable: retain the requested frame's intent before awaiting exact output.
 	const report = fallbackReport(options.mediaLayers, logical);
 	if (!canvas || session.requiresAsyncFrames !== true || !session.renderExact) { fallback(report); return; }
@@ -53,7 +54,7 @@ export function renderProductVideoCpuPreview(options: Options): void {
 			options.updateOpenFx(result.openFxDispositions ?? [], result.reportsOpenFxDegradation ?? false);
 			options.updateState('cpu'); options.onPublished();
 		},
-		onError(error) { fallback(report); options.updateFrame(null, message(error)); },
+		onError(error) { fallback(report); options.updateFrame(null, thrownValueMessage(error)); },
 	});
 }
 
@@ -98,4 +99,3 @@ export function presentProductVideoCpuFrame(canvas: Pick<HTMLCanvasElement, 'wid
 	if (canvas.width !== width) canvas.width = width; if (canvas.height !== height) canvas.height = height;
 	context.putImageData(new ImageData(new Uint8ClampedArray(pixels.buffer, pixels.byteOffset, pixels.byteLength), width, height), 0, 0);
 }
-function message(error: unknown): string { return error instanceof Error ? error.message : String(error); }

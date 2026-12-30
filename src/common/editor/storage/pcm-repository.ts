@@ -25,6 +25,7 @@ import {
 } from './media-records.ts';
 import type { AudioEditorOptimizationMode } from '../performance-preferences.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { thrownValueMessage } from '../../foundation/thrown-value-message.ts';
 
 interface DecodedPcmChunk {
 	readonly index: number;
@@ -40,7 +41,7 @@ export interface PcmRepositoryOptions {
 /** A required encoding failed after the source PCM geometry was admitted. */
 export class RequiredWavPackEncodingError extends Error {
 	constructor(cause: unknown) {
-		super(cause instanceof Error ? cause.message : String(cause), { cause });
+		super(thrownValueMessage(cause), { cause });
 		this.name = 'RequiredWavPackEncodingError';
 	}
 }

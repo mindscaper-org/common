@@ -7,6 +7,7 @@ import { encodePixelFramePng16V1 } from './pixel-frame-png16-v1.ts';
 import { encodePixelFramePngStreamV1 } from './pixel-frame-png-stream-kernel-v1.ts';
 import { captureRepairSignalV1, checkRepairSignalV1 } from './pixel-frame-repair-lifetime-v1.ts';
 import type { PixelFrameLimitsV1 } from './pixel-frame-contract-v1.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 export interface PixelFramePngProfileOptionsCurrentV1 {
 	readonly profile: ImageOutputColorProfileV1;
@@ -20,7 +21,7 @@ export interface PixelFramePngProfileOptionsCurrentV1 {
  * recipe or canonical source declaration. Existing sRGB requests delegate to
  * the permanent encoders; P3 shares their bounded streaming storage owner. */
 export async function encodePixelFramePngProfileCurrentV1(value: unknown, optionsValue: unknown): Promise<Uint8Array<ArrayBuffer>> {
-	const signalData = typeof optionsValue === 'object' && optionsValue !== null ? Object.getOwnPropertyDescriptor(optionsValue, 'signal') : undefined;
+	const signalData = isObjectValue(optionsValue) ? Object.getOwnPropertyDescriptor(optionsValue, 'signal') : undefined;
 	if (signalData && !Object.hasOwn(signalData, 'value')) throw new TypeError('Profiled PNG signal requires own data.');
 	const signal = captureRepairSignalV1(signalData?.value); checkRepairSignalV1(signal);
 	const options = record(optionsValue, 'profiled PNG options', ['profile', 'bitDepth', 'signal', 'limits', 'maximumOutputBytes'], ['profile', 'bitDepth']);

@@ -6,6 +6,7 @@ import {
 } from './chunk-stream.js';
 import { PLATFORM_TRANSFER_HARD_LIMITS } from './platform/bounded-transfer.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isObjectValue } from '../foundation/object-value.ts';
 
 /**
  * The wire half of the milestone 5A real-time data plane: the vocabulary a
@@ -259,6 +260,6 @@ export function asNativeRealtimeError(error: unknown): NativeRealtimeProtocolErr
 
 export function describeNativeRealtimeValue(value: unknown): string {
 	if (typeof value === 'string') return JSON.stringify(value);
-	if (typeof value === 'object' && value !== null) return Object.prototype.toString.call(value);
+	if (isObjectValue(value)) return Object.prototype.toString.call(value);
 	return String(value);
 }

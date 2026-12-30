@@ -13,6 +13,7 @@ import VideoEffectCubeLut from './VideoEffectCubeLut.tsx';
 import { createNativeInputPointerCancellation } from './native-input-pointer-cancellation.ts';
 import { useVideoEffectRemovalFocus } from './useVideoEffectRemovalFocus.ts';
 import EditorControlLabel from '../EditorControlLabel.tsx';
+import { thrownValueMessage } from '../../../foundation/thrown-value-message.ts';
 
 export function VideoEffectRack({ clip, controller, copy, disabled, onError }) {
 	const effects = clip.videoEffects || [];
@@ -268,6 +269,6 @@ function parameterValue(value, parameter, copy) {
 	const unit = parameterUnit(parameter, copy);
 	return unit ? `${formatted} ${unit}` : formatted;
 }
-function errorText(cause) { return cause instanceof Error ? cause.message : String(cause); }
+function errorText(cause) { return thrownValueMessage(cause); }
 
 export default VideoEffectRack;

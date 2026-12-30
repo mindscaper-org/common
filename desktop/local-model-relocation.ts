@@ -15,6 +15,7 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { LocalModelCapacity } from './local-model-capacity.ts';
 import { FileLocalModelStore } from './local-model-store.ts';
 import { digestLocalModelFile, syncLocalModelPath } from './local-model-file-io.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 const STORE_DIRECTORIES = Object.freeze(['blobs', 'manifests', 'staging'] as const);
 const BLOB_NAME_PATTERN = /^sha256-([a-f\d]{64})$/u;
@@ -58,7 +59,7 @@ interface StoreSnapshot {
 const DEFAULT_CAPACITY = new LocalModelCapacity();
 
 function errorCode(error: unknown): string | undefined {
-	return typeof error === 'object' && error !== null && 'code' in error
+	return isObjectValue(error) && 'code' in error
 		? String((error as { code?: unknown }).code)
 		: undefined;
 }

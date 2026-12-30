@@ -20,6 +20,7 @@ import { downloadLocalModelArtifact } from './local-model-download.ts';
 import { FileLocalModelStore } from './local-model-store.ts';
 import { fetchAssistanceRuntimeRelease, readInstalledAssistanceRuntimeRelease } from './assistance-runtime-release.ts';
 import { ASSISTANCE_RUNTIME_RELEASE_FILE } from './assistance-runtime-release-path.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 export interface AssistanceRuntimeInstallerOptions {
 	readonly runtimeRoot: string;
@@ -54,7 +55,7 @@ function absoluteRoot(value: string): string {
 }
 
 function noEntry(error: unknown): boolean {
-	return error !== null && typeof error === 'object' && 'code' in error
+	return isObjectValue(error) && 'code' in error
 		&& error.code === 'ENOENT';
 }
 

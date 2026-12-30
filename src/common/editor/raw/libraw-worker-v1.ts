@@ -2,6 +2,7 @@
 
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../../foundation/closed-domain-value.ts';
 import { decodeLibRawOriginalWasmV1, decodeLibRawWasmV1, readLibRawEmbeddedPreviewWasmV1 } from './libraw-wasm-instance-v1.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 const scope = globalThis as {
 	onmessage: ((event: Readonly<{ data: unknown }>) => void) | null;
@@ -34,7 +35,7 @@ scope.onmessage = event => {
 	} catch (error) {
 		let message = 'LibRaw native operation failed.';
 		try {
-			const detail: unknown = typeof error === 'object' && error !== null ? Object.getOwnPropertyDescriptor(error, 'message')?.value : undefined;
+			const detail: unknown = isObjectValue(error) ? Object.getOwnPropertyDescriptor(error, 'message')?.value : undefined;
 			if (typeof detail === 'string' && detail.length <= 1024) message = detail;
 		} catch { /* Foreign error values never become property/coercion authority. */ }
 		response = { schemaVersion: 1, kind: 'error', error: { name: 'Error', message } };

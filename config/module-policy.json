@@ -13,9 +13,11 @@
 				"tests/foundation-abort-contracts.test.ts",
 				"tests/foundation-number-clamp.test.ts",
 				"tests/foundation-non-array-object.test.ts",
+				"tests/foundation-object-value.test.ts",
 				"tests/foundation-safe-integer-range.test.ts",
 				"tests/foundation-scalar-admission.test.ts",
-				"tests/foundation-data-view.test.ts"
+				"tests/foundation-data-view.test.ts",
+				"tests/foundation-thrown-value-message.test.ts"
 			],
 			"products": [
 				"soundscaper",
@@ -31,8 +33,10 @@
 				"src/common/foundation/data-view.ts",
 				"src/common/foundation/non-array-object.ts",
 				"src/common/foundation/number-clamp.ts",
+				"src/common/foundation/object-value.ts",
 				"src/common/foundation/safe-integer-range.ts",
-				"src/common/foundation/scalar-admission.ts"
+				"src/common/foundation/scalar-admission.ts",
+				"src/common/foundation/thrown-value-message.ts"
 			],
 			"coverageScope": "editor"
 		},

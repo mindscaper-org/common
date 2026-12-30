@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { validateAssistanceRuntimeDistribution, type AssistanceRuntimeDistributionBundle,
 	type AssistanceRuntimeDistributionFamily } from './assistance-runtime-distribution.ts';
 import { ASSISTANCE_RUNTIME_RELEASE_FILE } from './assistance-runtime-release-path.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 const PUBLIC_BASE = 'https://assets.soundscaper.org/';
 const MAXIMUM_BYTES = 16 * 1024 * 1024;
@@ -41,7 +42,7 @@ export function assistanceRuntimeReleaseKey(identity: AssistanceRuntimeReleaseId
 }
 
 function record(value: unknown): value is Record<string, unknown> {
-	return value !== null && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype;
+	return isObjectValue(value) && Object.getPrototypeOf(value) === Object.prototype;
 }
 
 export function verifyAssistanceRuntimeRelease(bytes: Buffer, identity: AssistanceRuntimeReleaseIdentity,

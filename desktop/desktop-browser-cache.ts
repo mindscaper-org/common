@@ -5,6 +5,7 @@ import { lstat, mkdir, readdir, readlink, symlink } from 'node:fs/promises';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 
 import { migrateDesktopStorageEntries, type DesktopStorageMigrationEntry } from './desktop-storage-migration.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 const CACHE_NAMES = Object.freeze([
 	'Cache', 'Code Cache', 'GPUCache', 'DawnGraphiteCache', 'DawnWebGPUCache',
@@ -98,7 +99,7 @@ function assertDirectory(path: string, metadata: Stats): void {
 }
 
 function missing(error: unknown): boolean {
-	return error !== null && typeof error === 'object' && 'code' in error && error.code === 'ENOENT';
+	return isObjectValue(error) && 'code' in error && error.code === 'ENOENT';
 }
 
 function optionalStatSync(path: string): Stats | null {

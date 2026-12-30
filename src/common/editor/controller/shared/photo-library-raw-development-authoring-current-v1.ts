@@ -10,6 +10,7 @@ import type { PhotoLibraryDevelopOriginalPortCurrentV1 } from '../../photo-libra
 import type { ImageDevelopRawDevelopmentModeV1 } from '../../imaging/image-develop-raw-development-v1.ts';
 import type { RawRecoveryProfileV2 } from '../../raw/libraw-runtime-v2.ts';
 import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
+import { isObjectValue } from '../../../foundation/object-value.ts';
 
 type Binding = Readonly<{ photoId: string; revision: number; develop: Readonly<ImageDevelopStateThroughV4>; original: unknown }>;
 type Prepared = Readonly<{ next: Readonly<ImageDevelopStateThroughV4> }> | Readonly<{ next: Readonly<ImageDevelopStateThroughV4>;
@@ -20,7 +21,7 @@ type Prepared = Readonly<{ next: Readonly<ImageDevelopStateThroughV4> }> | Reado
  * before its scalar recipe becomes ready for the existing Save writer. */
 export async function preparePhotoLibraryRawDevelopmentEditCurrentV1(value: unknown,
 	options: Readonly<{ signal?: AbortSignal }> = {}): Promise<Readonly<ImageDevelopStateThroughV4>> {
-	const own = typeof options === 'object' && options !== null ? Object.getOwnPropertyDescriptor(options, 'signal') : undefined;
+	const own = isObjectValue(options) ? Object.getOwnPropertyDescriptor(options, 'signal') : undefined;
 	if (own && !Object.hasOwn(own, 'value')) throw new TypeError('RAW mode cancellation must be own data.');
 	const signal = captureRepairSignalV1(own?.value), check = () => { checkRepairSignalV1(signal); }; check();
 	const prepared = (() => { try { record(options, 'RAW mode options', ['signal'], []); return captureEdit(value, signal); }

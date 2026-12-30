@@ -13,6 +13,7 @@ import type {
 	PluginHostRefusalCode,
 	PluginHostStopOutcome,
 } from './plugin-host-isolation.ts';
+import { thrownValueMessage } from '../src/common/foundation/thrown-value-message.ts';
 
 const SHA256 = /^[a-f0-9]{64}$/u;
 
@@ -53,5 +54,5 @@ export function safely(operation: () => void): void {
 }
 
 export function describeError(error: unknown): string {
-	return error instanceof Error ? error.message : String(error);
+	return thrownValueMessage(error);
 }

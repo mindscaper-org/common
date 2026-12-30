@@ -14,6 +14,7 @@ import { createIdleEffectWorkerSlot } from './idle-effect-worker.ts';
 import type { PhaseCorrectionAnalysis } from '../../../first-party-effects/phase-correction/selection.ts';
 import type { MatchEqAnalysis } from '../../../first-party-effects/match-eq/selection.ts';
 import { clamp as clampNumber } from '../../../../foundation/number-clamp.ts';
+import { isObjectValue } from '../../../../foundation/object-value.ts';
 
 const DEFAULT_EFFECT_WORKER_TIMEOUT_MS = 120_000;
 const INTRINSIC_TYPED_ARRAY_SET = intrinsicTypedArraySet();
@@ -536,7 +537,7 @@ function abortReason(signal: AbortSignal | null | undefined): Error {
 }
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-	return typeof value === 'object' && value !== null;
+	return isObjectValue(value);
 }
 
 function unrefTimer(timer: ReturnType<typeof globalThis.setTimeout>): void {

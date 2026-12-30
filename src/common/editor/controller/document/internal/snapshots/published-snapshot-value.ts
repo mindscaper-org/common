@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { definePublishedBinaryProperty } from '../../../../published-project-binary.ts';
+import { isObjectValue } from '../../../../../foundation/object-value.ts';
 
 /** Detach plain snapshot data from recursive read-only state proxies. */
 export function materializeSnapshotValue<Value>(
@@ -8,7 +9,7 @@ export function materializeSnapshotValue<Value>(
 	seen = new WeakMap<object, object>(),
 	strict = false,
 ): Value {
-	if (value === null || typeof value !== 'object') return value;
+	if (!isObjectValue(value)) return value;
 	const existing = seen.get(value);
 	if (existing) return existing as Value;
 	if (Array.isArray(value)) {

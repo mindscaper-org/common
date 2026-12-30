@@ -6,6 +6,7 @@ import { writeKeyValueRecord, type KeyValueStoreName, type KeyValueWriteOptions 
 import { publishPreferenceSnapshot } from './preference-snapshot-write.ts';
 import type { StorageRepositoryPort } from './repository-port.ts';
 import { cloneStorageValue as clone } from './storage-clone.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 export type KeyValueWriteAdmission = (durable: boolean) => void;
 export type KeyValueEntry = Readonly<{ present: false }> | Readonly<{ present: true; value: unknown }>;
@@ -305,7 +306,7 @@ export class KeyValueRepository {
 			value = await transact(database, this.#storeName, 'readonly', stores => request(stores[this.#storeName].get(key)));
 			if (value === undefined) return Object.freeze({ present: false });
 		}
-		const descriptor = value !== null && typeof value === 'object' ? Object.getOwnPropertyDescriptor(value, 'value') : undefined;
+		const descriptor = isObjectValue(value) ? Object.getOwnPropertyDescriptor(value, 'value') : undefined;
 		if (descriptor && !Object.hasOwn(descriptor, 'value')) throw new TypeError('A stored key/value wrapper requires an own data value.');
 		return Object.freeze({ present: true, value: clone(descriptor?.value as unknown) });
 	}

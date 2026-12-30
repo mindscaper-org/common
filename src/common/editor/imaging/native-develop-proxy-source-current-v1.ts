@@ -6,6 +6,7 @@ import { admitPixelFrameV1 } from './pixel-frame-admission-v1.ts';
 import { planPixelFrameV1, readPixelFrameV1, type PixelFramePlanV1, type PixelFrameV1 } from './pixel-frame-contract-v1.ts';
 import { captureRepairSignalV1, checkRepairSignalV1, withRepairPixelFrameLifetimeV1 } from './pixel-frame-repair-lifetime-v1.ts';
 import { fitPixelSizeV1 } from './pixel-frame-resize-v1.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 export interface NativeDevelopProxySourcePlanCurrentV1 {
 	readonly sourcePlan: Readonly<PixelFramePlanV1>;
@@ -35,7 +36,7 @@ export function prepareNativeDevelopProxySourceCurrentV1(
 ): Readonly<NativeDevelopProxySourcePlanCurrentV1> {
 	const signal = captureRepairSignalV1(signalValue);
 	try {
-		if (typeof frameValue !== 'object' || frameValue === null) throw new TypeError('Native Develop proxy requires a frame.');
+		if (!isObjectValue(frameValue)) throw new TypeError('Native Develop proxy requires a frame.');
 		const sourcePlan = admitPixelFrameV1(field(frameValue as Readonly<Record<string, unknown>>, 'descriptor', 'native Develop proxy frame'),
 			{ profiles: PROFILES, limits: SOURCE_LIMITS });
 		const size = fitPixelSizeV1(sourcePlan.descriptor.width, sourcePlan.descriptor.height, 2048, 2048);

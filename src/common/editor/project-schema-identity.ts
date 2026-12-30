@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isObjectValue } from '../foundation/object-value.ts';
+
 export const SOUNDSCAPER_PROJECT_SCHEMA_FAMILY = 'soundscaper' as const;
 export const FRAMESCAPER_PROJECT_SCHEMA_FAMILY = 'framescaper' as const;
 export const LIGHTSCAPER_PROJECT_SCHEMA_FAMILY = 'lightscaper' as const;
@@ -69,7 +71,7 @@ export class ProjectReimportRequiredError extends RangeError {
 
 /** Read only the closed identity tuple; no product-owned field is traversed. */
 export function readProjectSchemaIdentity(value: unknown): Readonly<ProjectSchemaIdentity> {
-	if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isObjectValue(value) || Array.isArray(value)) {
 		throw new TypeError('A project schema identity requires an object.');
 	}
 	const schemaFamilyDescriptor = Object.getOwnPropertyDescriptor(value, 'schemaFamily');

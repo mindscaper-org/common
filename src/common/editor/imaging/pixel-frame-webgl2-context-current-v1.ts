@@ -16,13 +16,14 @@ import { validatePixelFrameWebGl2MaskedReferenceCurrentV1, validatePixelFrameWeb
 import { claimPixelFrameWebGl2MaskedExecutionCurrentV1, executePixelFrameWebGl2MaskedSlotsCurrentV1, type PixelFrameWebGl2MaskedExecutionCurrentV1 } from './pixel-frame-webgl2-masked-execution-current-v1.ts';
 import { sealPixelFrameWebGl2MaskCheckpointsCurrentV1 } from './pixel-frame-webgl2-mask-checkpoint-current-v1.ts';
 import { claimPixelFrameWebGl2RepairExecutionCurrentV1, executePixelFrameWebGl2RepairExecutionCurrentV1, type PixelFrameWebGl2RepairExecutionCurrentV1 } from './pixel-frame-webgl2-repair-execution-current-v1.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 const UNAVAILABLE = new WeakMap<object, string>();
 export class PixelFrameWebGl2UnavailableCurrentV1 extends Error {
 	constructor(reason: string) { super(`Native GPU unavailable: ${reason}.`); UNAVAILABLE.set(this, reason); }
 }
 export function pixelFrameWebGl2UnavailableReasonCurrentV1(value: unknown): string | null {
-	return typeof value === 'object' && value !== null ? UNAVAILABLE.get(value) ?? null : null;
+	return isObjectValue(value) ? UNAVAILABLE.get(value) ?? null : null;
 }
 const MINIMUM_NORMAL = 2 ** -126;
 const unavailable = (reason: string): never => { throw new PixelFrameWebGl2UnavailableCurrentV1(reason); };

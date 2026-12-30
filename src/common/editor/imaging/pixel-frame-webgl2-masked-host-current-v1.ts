@@ -13,6 +13,7 @@ import { withPixelFrameWebGl2LutsCurrentV1, isPixelFrameWebGl2LutCurrentV1, type
 import { withPixelFrameWebGl2MaskReceiptsCurrentV1 } from './pixel-frame-webgl2-mask-checkpoint-current-v1.ts';
 import { captureRepairSignalV1, checkRepairSignalV1 } from './pixel-frame-repair-lifetime-v1.ts';
 import type { PixelFrameWebGl2MaskOverlayStorageCurrentV1 } from './pixel-frame-webgl2-mask-overlay-current-v1.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 type Context = Awaited<ReturnType<typeof import('./pixel-frame-webgl2-context-current-v1.ts')['openPixelFrameWebGl2ContextCurrentV1']>>;
 export type PixelFrameWebGl2MaskedViewCurrentV1 = Readonly<{ backend: 'cpu'; reason: string; source: Readonly<LinearWorkingPixelFrameV1> }>
@@ -33,7 +34,7 @@ function distinct(primary: unknown, cleanup: unknown): unknown {
  * The external callback is admitted once, after auth/proof scopes retire. */
 export async function withPixelFrameWebGl2MaskedHostCurrentV1<Result>(value: unknown,
 	consume: (view: PixelFrameWebGl2MaskedViewCurrentV1) => Result | Promise<Result>): Promise<Result> {
-	const ownSignal = typeof value === 'object' && value !== null ? Object.getOwnPropertyDescriptor(value, 'signal') : undefined;
+	const ownSignal = isObjectValue(value) ? Object.getOwnPropertyDescriptor(value, 'signal') : undefined;
 	if (ownSignal && !Object.hasOwn(ownSignal, 'value')) throw new TypeError('Masked GPU signal requires own data.');
 	const signal = captureRepairSignalV1(ownSignal?.value), check = () => { checkRepairSignalV1(signal); }; check();
 	if (typeof consume !== 'function') throw new TypeError('Masked GPU requires one joined consumer.');

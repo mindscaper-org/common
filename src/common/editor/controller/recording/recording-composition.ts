@@ -62,6 +62,8 @@ import type {
 	RecordingCompositionEngine,
 	RecordingCompositionProject,
 } from './internal/recording-composition-types.ts';
+import { thrownValueMessage } from '../../../foundation/thrown-value-message.ts';
+import { isObjectValue } from '../../../foundation/object-value.ts';
 
 export type {
 	RecordingCompositionCopy,
@@ -434,7 +436,7 @@ export function createRecordingComposition(dependencies: RecordingCompositionDep
 		activatePreparedRecording: async (_scheduled, scope) => {
 			const backingStarted = await playTimedRecordingBacking(engine, scope,
 				() => state.recorder?.state === 'recording' && !state.recordingFinishing && !state.recordingFatalError,
-				error => setLocalizedStatus(dependencies.setStatus, copy, 'timedRecordingBackingPlaybackFailed', { reason: localizedErrorMessage(error) ?? (error instanceof Error ? error.message : String(error)) }, 'error'));
+				error => setLocalizedStatus(dependencies.setStatus, copy, 'timedRecordingBackingPlaybackFailed', { reason: localizedErrorMessage(error) ?? (thrownValueMessage(error)) }, 'error'));
 			scope.assertCurrent();
 			for (const entry of state.recordingEntries || []) state.recordingRouteHealth[entry.trackId] = 'recording';
 			if (backingStarted) setLocalizedStatus(dependencies.setStatus, copy, "recording");
@@ -540,7 +542,7 @@ export function createRecordingComposition(dependencies: RecordingCompositionDep
 export type RecordingComposition = ReturnType<typeof createRecordingComposition>;
 
 function isRecordingSelection(value: unknown): value is RecordingSelection {
-	return typeof value === 'object' && value !== null
+	return isObjectValue(value)
 		&& typeof (value as RecordingSelection).startFrame === 'number'
 		&& typeof (value as RecordingSelection).endFrame === 'number';
 }

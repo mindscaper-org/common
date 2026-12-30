@@ -28,6 +28,7 @@ import {
 } from './effect-helpers.ts';
 import { downloadTextFile, macroFileName } from './inspector-helpers.ts';
 import { useTrackAutomationRuntime } from '../soundscaper-workflow-product-runtime.tsx';
+import { thrownValueMessage } from '../../../foundation/thrown-value-message.ts';
 const EMPTY_EFFECTS = Object.freeze([]);
 // The master fader spans silence to the +12 dB ceiling the master gain accepts.
 export function AudioEditorEffectsOverlay({
@@ -330,7 +331,7 @@ export function AudioEditorEffectsOverlay({
 						{message && <p className="audio-editor-field-error" role="alert">{message}</p>}
 						{scope !== 'clip' && <MasterGainControl actions={controller.actions.mixer} projectId={projectIdentity}
 							gain={project?.master?.gain ?? 1} label={copy.masterGain} disabled={blocked || !project}
-							onError={(error) => setMessage(error instanceof Error ? error.message : String(error))} />}
+							onError={(error) => setMessage(thrownValueMessage(error))} />}
 					</div>
 				)}
 				<EffectStackMenu

@@ -6,6 +6,7 @@ import { captureRepairSignalV1, checkRepairSignalV1 } from '../../../imaging/pix
 import { withImageHdrPixelStagingV1, type ImageHdrPixelStagingStoreV1 } from '../../../storage/image-hdr-pixel-staging-v1.ts';
 import type { PixelFrameV1 } from '../../../imaging/pixel-frame-contract-v1.ts';
 import type { ImageHdrMergePortsCurrentV1 } from '../image-hdr-merge-current-v1.ts';
+import { isObjectValue } from '../../../../foundation/object-value.ts';
 
 export interface CapturedImageHdrMergeCurrentV1 {
 	readonly plan: Readonly<ImageHdrMergePlanV1>;
@@ -19,7 +20,7 @@ export interface CapturedImageHdrMergeCurrentV1 {
  * provisional zero placements validate identities only; execution replaces
  * them with actual registration and intersection before encoding. */
 export function captureImageHdrMergeCurrentV1(value: unknown, portsValue: Readonly<ImageHdrMergePortsCurrentV1>): Readonly<CapturedImageHdrMergeCurrentV1> {
-	const ownSignal = typeof value === 'object' && value !== null ? Object.getOwnPropertyDescriptor(value, 'signal') : undefined;
+	const ownSignal = isObjectValue(value) ? Object.getOwnPropertyDescriptor(value, 'signal') : undefined;
 	if (ownSignal && !Object.hasOwn(ownSignal, 'value')) throw new TypeError('HDR merge signal requires own data.');
 	const signal = captureRepairSignalV1(ownSignal?.value), check = () => { checkRepairSignalV1(signal); }; check();
 	try {

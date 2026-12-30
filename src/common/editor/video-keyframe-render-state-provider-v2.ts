@@ -2,6 +2,7 @@
 
 import { createVideoKeyframeRenderStateProviderCore, type VideoKeyframeRenderStateCore, type VideoKeyframeRenderStateProviderCore } from './video-keyframe-render-state-provider-core.ts';
 import { compileVideoKeyframedClipStateV2, evaluateVideoKeyframedClipStateV2, type VideoKeyframedClipStateV2 } from './video-keyframe-state-v2.ts';
+import { isObjectValue } from '../foundation/object-value.ts';
 export type { VideoKeyframeRenderStateRequest, VideoKeyframeRenderTransitionWeights } from './video-keyframe-render-state-provider-core.ts';
 export type VideoKeyframeRenderStateV2 = VideoKeyframeRenderStateCore<VideoKeyframedClipStateV2['videoEffects'][number]>;
 export type VideoKeyframeRenderStateProviderV2 = VideoKeyframeRenderStateProviderCore<VideoKeyframedClipStateV2['videoEffects'][number]>;
@@ -12,5 +13,5 @@ export function createVideoKeyframeRenderStateProviderV2(): VideoKeyframeRenderS
 	PROVIDERS.add(provider); return provider;
 }
 export function isVideoKeyframeRenderStateProviderV2(value: unknown): value is VideoKeyframeRenderStateProviderV2 {
-	return value !== null && typeof value === 'object' && PROVIDERS.has(value);
+	return isObjectValue(value) && PROVIDERS.has(value);
 }

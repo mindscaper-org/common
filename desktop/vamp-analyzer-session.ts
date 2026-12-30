@@ -18,6 +18,7 @@ import {
 	type VampAnalyzerExecutionGrant,
 	vampAnalyzerIdFor,
 } from './vamp-analyzer-registry.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 export interface VampAnalyzerBackendInstance {
 	configure(configuration: Readonly<VampAnalyzerConfiguration>): Promise<Readonly<{ outputs: unknown }>>;
@@ -357,7 +358,7 @@ async function closeBackend(backend: VampAnalyzerBackendInstance, cancellationRe
 }
 
 function assertBackend(value: unknown): asserts value is VampAnalyzerBackendInstance {
-	if (value === null || typeof value !== 'object') throw new TypeError('The Vamp backend did not open an instance.');
+	if (!isObjectValue(value)) throw new TypeError('The Vamp backend did not open an instance.');
 	const record = value as Record<string, unknown>;
 	for (const method of ['configure', 'process', 'finish', 'cancel', 'close']) {
 		if (typeof record[method] !== 'function') throw new TypeError(`The Vamp backend lacks ${method}.`);
@@ -367,7 +368,7 @@ function assertBackend(value: unknown): asserts value is VampAnalyzerBackendInst
 function closedRecord<const Keys extends readonly string[]>(
 	value: unknown, keys: Keys, label: string,
 ): Record<Keys[number], unknown> {
-	if (value === null || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${label} must be a record.`);
+	if (!isObjectValue(value) || Array.isArray(value)) throw new TypeError(`${label} must be a record.`);
 	const prototype = Object.getPrototypeOf(value) as unknown;
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${label} must be a plain record.`);
 	for (const property of Object.values(Object.getOwnPropertyDescriptors(value))) {

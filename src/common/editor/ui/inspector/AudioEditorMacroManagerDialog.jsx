@@ -33,6 +33,7 @@ import { resolveSupportedEffectType, safeEffectLabel } from './effect-helpers.ts
 import { downloadTextFile, macroFileName } from './inspector-helpers.ts';
 import EditorControlLabel from '../EditorControlLabel.tsx';
 import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
+import { thrownValueMessage } from '../../../foundation/thrown-value-message.ts';
 
 const EMPTY_EFFECTS = Object.freeze([]);
 const EMPTY_MACROS = Object.freeze([]);
@@ -314,7 +315,7 @@ export function AudioEditorMacroManagerDialog({
 				: effect));
 		} catch (cause) {
 			if (!ownsOperation(activeProfileRef, operation)) return;
-			const detail = cause instanceof Error ? cause.message : String(cause);
+			const detail = thrownValueMessage(cause);
 			showMessage({ key: 'effectProcessingFailed', suffix: ` ${detail}`, fallback: 'Noise profile capture failed.' }, 'error');
 		} finally {
 			if (ownsOperation(activeProfileRef, operation)) {
@@ -345,7 +346,7 @@ export function AudioEditorMacroManagerDialog({
 			showMessage({ key: 'macroImported', append: parsed.warning ? [' ', parsed.warning] : [] }, parsed.warning ? 'warning' : 'success');
 		} catch (cause) {
 			if (!ownsOperation(activeImportRef, operation)) return;
-			const detail = cause instanceof Error ? cause.message : String(cause);
+			const detail = thrownValueMessage(cause);
 			showMessage(/no supported effects/i.test(detail)
 				? { key: 'macroImportEmpty' }
 				: { key: 'macroImportFailed', parameters: { message: feedbackErrorParameter(cause) } }, 'error');

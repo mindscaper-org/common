@@ -6,10 +6,10 @@ import { normalizeMotionAeProperties } from './motion-ae-property-custody.ts';
 import { convertMotionAeNumericProperty } from './motion-ae-property-conversion.ts';
 import { exportMotionAeNumeric } from './motion-ae-export-property.ts';
 import type { Rational } from './timeline-time.ts';
+import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
 type Group = Extract<MotionAeProperty, { kind: 'group' }>;
 type Numeric = Extract<MotionAeProperty, { kind: 'numeric' }>;
 const explanation = 'Editable Gaussian controls use only the reviewed declared unit scale. Installed AE kernel, bounds, color and alpha parity remain unqualified; complete rendered fallback is available. Original values remain in source custody.';
-function failure(error: unknown): string { return error instanceof Error ? error.message : String(error); }
 function validateNumeric(property: Numeric, minimum: number, maximum: number): void {
 	if (property.spatial || property.value.length !== 1 || property.samples || property.expression?.enabled) throw new Error('Gaussian blur requires an authored scalar without sampling or enabled expressions.');
 	const check = (values: readonly number[]) => { if (values.length !== 1 || !Number.isFinite(values[0]) || values[0]! < minimum || values[0]! > maximum) throw new Error('Gaussian blur value exceeds reviewed host or Motion sigma bounds.'); };
@@ -68,7 +68,7 @@ export function convertMotionAeGaussianEffects(layer: MotionAeLayer, rate: Ratio
 				result.push({ id: allocateId(), type: 'gaussian-blur', enabled: source.enabled && layer.effectsActive, parameters: [{ id: 'sigma', value: converted.property }] });
 				report.push({ scopeId: layer.id, propertyPath: location, code: 'effect-mapping', status: 'editable', message: explanation });
 				if (converted.quantizedClock) report.push({ scopeId: layer.id, propertyPath: location, code: 'clock-quantization', status: 'sampled', message: 'Gaussian key times were rounded to one millionth of a Motion frame. Exact AE times remain in custody.' });
-			} catch (error) { issue(location, failure(error)); }
+			} catch (error) { issue(location, thrownValueMessage(error)); }
 		}
 	}
 	return result;
@@ -93,7 +93,7 @@ export function exportMotionAeGaussianEffects(layer: MotionLayer, rate: Rational
 			}
 			const group = build(profile.controls, []); if (group.kind !== 'group') throw new Error('Gaussian profile root is invalid.');
 			children.push({ ...group, name: effect.id, enabled: effect.enabled }); report.push({ scopeId: layer.id, propertyPath, code: 'effect-mapping', status: 'editable', message: explanation });
-		} catch (error) { report.push({ scopeId: layer.id, propertyPath, code: 'effect-mapping', status: 'unsupported', message: failure(error) }); }
+		} catch (error) { report.push({ scopeId: layer.id, propertyPath, code: 'effect-mapping', status: 'unsupported', message: thrownValueMessage(error) }); }
 	}
 	return children.length ? [{ kind: 'group', name: 'Effects', matchName: 'ADBE Effect Parade', children }] : [];
 }

@@ -4,6 +4,7 @@ import { readPcmWorkerInput } from '../audio-import/pcm-worker-input.ts';
 import type { PcmWorkerResponse } from '../audio-import/pcm-worker-session.ts';
 import type { MusepackImportRequest } from './musepack-import.ts';
 import { createMusepackDecoder } from './musepack-runtime.ts';
+import { thrownValueMessage } from '../../foundation/thrown-value-message.ts';
 
 const scope = globalThis as {
 	addEventListener(type: 'message', listener: (event: MessageEvent<MusepackImportRequest>) => void): void;
@@ -35,6 +36,6 @@ async function execute(request: MusepackImportRequest): Promise<void> {
 	} catch (error) {
 		decoder?.close();
 		decoder = null;
-		scope.postMessage({ type: 'error', message: error instanceof Error ? error.message : String(error) }, []);
+		scope.postMessage({ type: 'error', message: thrownValueMessage(error) }, []);
 	} finally { pending = false; }
 }

@@ -78,6 +78,7 @@ import {
 	type VideoTimingProbePort,
 } from '../../video-timing-probe.ts';
 import { createContainerVideoTimingProbe } from '../../video-timing-demux.ts';
+import { thrownValueMessage } from '../../../foundation/thrown-value-message.ts';
 type EncodedCaptureRepositories = Pick<EncodedCaptureSpoolRepository,
 	'create' | 'load' | 'append' | 'reconcileAppend' | 'seal' | 'delete' | 'read'
 	| 'releaseAdopted' | 'restoreAcknowledgedPrefix'>;
@@ -316,7 +317,7 @@ export function createFramescaperCaptureAppComposition(
 	const captureSnapshot = () => initializationFailure === null ? service.snapshot : Object.freeze({
 		...service.snapshot,
 		availability: createCaptureRuntimeAvailability({
-			status: 'unavailable', reason: 'runtime-error', detail: errorMessage(initializationFailure),
+			status: 'unavailable', reason: 'runtime-error', detail: thrownValueMessage(initializationFailure),
 		}),
 	});
 	const dispose = () => disposePromise ??= disposeComposition(service, desktop, webVcr);
@@ -585,5 +586,4 @@ function settle(operation: Promise<void>): Promise<PromiseSettledResult<void>> {
 	return operation.then((value) => ({ status: 'fulfilled', value }),
 		(reason: unknown) => ({ status: 'rejected', reason }));
 }
-function errorMessage(error: unknown): string { return error instanceof Error ? error.message : String(error); }
 function defaultId(prefix: string): string { return `${prefix}-${globalThis.crypto.randomUUID()}`; }

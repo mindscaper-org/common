@@ -5,6 +5,7 @@ import type {
 	DesktopVampAnalysisAction,
 } from './vamp-analysis-action.ts';
 import { createDeferredModuleFacade } from '../../shared/deferred-module-facade.ts';
+import { isObjectValue } from '../../../../foundation/object-value.ts';
 
 const BRIDGE_METHODS = Object.freeze([
 	'listNativeVampAnalyzers', 'startNativeVampAnalyzer', 'configureNativeVampAnalyzer',
@@ -29,7 +30,7 @@ export function createDeferredDesktopVampAnalysisAction(
 }
 
 function hasVampBridge(value: unknown): boolean {
-	if (value === null || typeof value !== 'object') return false;
+	if (!isObjectValue(value)) return false;
 	const candidate = value as Record<string, unknown>;
 	return BRIDGE_METHODS.every((method) => typeof candidate[method] === 'function');
 }

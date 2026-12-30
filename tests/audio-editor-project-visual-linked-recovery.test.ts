@@ -9,6 +9,7 @@ import { EditorProjectGeneration } from '../src/common/editor/controller/shared/
 import { createProjectStore } from '../src/common/editor/storage.js';
 import type { LinkedVideoOriginalPort } from '../src/common/editor/storage/linked-video-original-resolver.ts';
 import { deferred, remainsPending, deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 const source = {
 	kind: 'video', id: 'recovered-video', storageKey: 'saved-video-storage', mimeType: 'video/mp4',
@@ -54,7 +55,7 @@ test('a torn managed video body falls through to the current linked original', a
 	assert.equal((await service.activateVideoSource(source))?.mediaUrl, 'blob:visual-1');
 	assert.equal(linkedReads, bindingReads, 'a working managed body is used before the linked original');
 	const managed = store.memory.mediaAssets.get(source.storageKey);
-	assert.ok(typeof managed === 'object' && managed !== null);
+	assert.ok(isObjectValue(managed));
 	store.memory.mediaAssets.set(source.storageKey, { ...managed, blob: null });
 	await assert.rejects(store.loadMediaAsset(source.storageKey), /local media asset is missing/u);
 

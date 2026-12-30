@@ -38,6 +38,7 @@ import {
 	usableWaveformPeakLevel,
 } from './waveform-peak-preview.ts';
 import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
+import { thrownValueMessage } from '../../../foundation/thrown-value-message.ts';
 
 // The clip header writes the pitch badge as semitones rounded to two decimals,
 // so anything finer than half a cent reads as a bare '+0'. A shift that small
@@ -516,7 +517,7 @@ export function createTimelineClipViewModel({
 		if (previewWidth) output.waveformPending = true;
 	} catch (error) {
 		if (error instanceof WaveformPeakResolutionError) output.waveformPending = true;
-		else output.waveformError = error instanceof Error ? error.message : String(error);
+		else output.waveformError = thrownValueMessage(error);
 	}
 	return output;
 }

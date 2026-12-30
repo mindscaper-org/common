@@ -3,6 +3,7 @@
 import type { BundledVideoWorkerRequest, BundledVideoWorkerResponse } from './wmv-worker.ts';
 import { MAXIMUM_LEGACY_VIDEO_PREFIX_BYTES, WMV_MAXIMUM_OUTPUT_PACKET_BYTES } from './wmv-profile.ts';
 import { LEGACY_VIDEO_EDITING_MIME, LEGACY_VIDEO_OUTPUT_LIMIT } from './legacy-video-format.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 export interface BundledVideoWorkerPort extends Pick<EventTarget, 'addEventListener' | 'removeEventListener'> {
 	postMessage(message: unknown, transfer: Transferable[]): void;
@@ -105,7 +106,7 @@ function validResponse(value: unknown, pending: Pending): value is BundledVideoW
 }
 
 function record(value: unknown): Record<string, unknown> | null {
-	return value !== null && typeof value === 'object' ? value as Record<string, unknown> : null;
+	return isObjectValue(value) ? value as Record<string, unknown> : null;
 }
 
 function exactAllocation(value: Uint8Array): boolean {

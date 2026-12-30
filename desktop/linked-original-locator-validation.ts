@@ -2,6 +2,7 @@
 
 import { isAbsolute } from 'node:path';
 import { linkedPcmMimeTypeForName } from '../src/common/editor/linked-pcm-file-identity.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 export type LinkedOriginalMediaKind = 'audio' | 'video';
 
@@ -52,7 +53,7 @@ export function boundedLimit(value: number, maximum: number, label: string): num
 }
 
 export function requiredLocatorOwner(value: unknown): object {
-	if ((typeof value !== 'object' || value === null) && typeof value !== 'function') {
+	if ((!isObjectValue(value)) && typeof value !== 'function') {
 		throw new TypeError('A linked-video locator owner is required.');
 	}
 	return value;

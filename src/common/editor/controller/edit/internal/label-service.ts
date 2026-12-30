@@ -25,6 +25,7 @@ import {
 	type EditorProjectToken,
 	type EditorTaskScope,
 } from '../../shared/lifecycle.ts';
+import { isObjectValue } from '../../../../foundation/object-value.ts';
 
 export interface LabelValue extends Readonly<Record<string, unknown>> {
 	readonly id: string;
@@ -326,5 +327,5 @@ async function readLabelFile(file: LabelInputFile): Promise<ArrayBuffer | string
 }
 
 function isCancelledSave(value: unknown): value is Readonly<{ cancelled: true }> {
-	return typeof value === 'object' && value !== null && 'cancelled' in value && value.cancelled === true;
+	return isObjectValue(value) && 'cancelled' in value && value.cancelled === true;
 }

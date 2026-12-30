@@ -21,6 +21,7 @@ import {
 	readProjectSchemaIdentity,
 } from '../../project-schema-identity.ts';
 import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
+import { isObjectValue } from '../../../foundation/object-value.ts';
 export type LocalAssistanceSelectedVideoSourceTimeFrameV1 = AssistanceSourceTimeRowV1;
 
 export interface LocalAssistanceSelectedVideoSourceTimeDescriptorV1 {
@@ -186,7 +187,7 @@ function* canonicalRows(
 export function reviewLocalAssistanceSelectedVideoSourceTimeDescriptorV1(
 	value: unknown,
 ): LocalAssistanceSelectedVideoSourceTimeDescriptorV1 {
-	if (value !== null && typeof value === 'object' && REVIEWED_ROWS.has(value)) {
+	if (isObjectValue(value) && REVIEWED_ROWS.has(value)) {
 		return value as LocalAssistanceSelectedVideoSourceTimeDescriptorV1;
 	}
 	if (!isNonArrayObject(value)

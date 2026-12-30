@@ -9,6 +9,7 @@ import { planPixelFrameWebGl2LutsCurrentV1, isPixelFrameWebGl2LutCurrentV1 } fro
 import { PIXEL_FRAME_WEBGL2_COLOR_SCRATCH_BYTES_CURRENT_V1 } from './pixel-frame-webgl2-color-current-v1.ts';
 import { preparePixelFrameWebGl2RepairCurrentV1, type PreparedPixelFrameWebGl2RepairCurrentV1 } from './pixel-frame-webgl2-repair-current-v1.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 const COMPONENT = 64 * 1024 * 1024, TOTAL = 768 * 1024 * 1024;
 const HAS = Set.prototype.has;
@@ -177,6 +178,6 @@ export function prepareImageDevelopGpuMaskPhasePlanCurrentV1(checkpointValue: un
 	PLANS.set(plan, plan); return plan;
 }
 export function readImageDevelopGpuMaskPhasePlanCurrentV1(value: unknown): Readonly<Prepared> {
-	const plan = typeof value === 'object' && value !== null ? PLANS.get(value) : undefined;
+	const plan = isObjectValue(value) ? PLANS.get(value) : undefined;
 	if (!plan) throw new TypeError('GPU phase requires its enrolled complete scalar ledger.'); return plan;
 }

@@ -13,6 +13,7 @@ import {
 	runFramescaperNativeCarrierRegeneration,
 	type FramescaperNativeProjectActionRuntime,
 } from './framescaper-native-project-actions.ts';
+import { thrownValueMessage } from '../../foundation/thrown-value-message.ts';
 
 export type FramescaperNativeQueueUiAction =
 	| FramescaperNativeQueueRendererAction
@@ -140,7 +141,7 @@ export async function runFramescaperNativeServicesAction(
 		return Object.freeze({
 			type: 'failed' as const,
 			action,
-			message: error instanceof Error ? error.message : String(error),
+			message: thrownValueMessage(error),
 		});
 	}
 }

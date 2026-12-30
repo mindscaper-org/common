@@ -14,6 +14,7 @@ import {
 	project,
 } from './helpers/native-project-service-fixture.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 interface Deferred<Value> {
 	readonly promise: Promise<Value>;
@@ -277,10 +278,10 @@ test('disposing during AUP4 initialization is terminal and cannot resurrect the 
 	initialization.resolve({ opfs: true });
 
 	await assert.rejects(client, (error: unknown) => (
-		typeof error === 'object' && error !== null && 'code' in error && error.code === 'DISPOSED'
+		isObjectValue(error) && 'code' in error && error.code === 'DISPOSED'
 	));
 	await assert.rejects(service.getAup4Client(), (error: unknown) => (
-		typeof error === 'object' && error !== null && 'code' in error && error.code === 'DISPOSED'
+		isObjectValue(error) && 'code' in error && error.code === 'DISPOSED'
 	));
 	assert.equal(createCalls, 1);
 	assert.equal(disposeCalls, 1);

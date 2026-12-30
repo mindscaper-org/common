@@ -3,6 +3,7 @@
 import { createFileSystemPreparedSave, withProjectFileTarget, type PreparedDirectSave } from './file-save-stream.ts';
 import { releaseDownloadObjectUrl } from './object-url-revoke.ts';
 import { sanitizeSuggestedFileName } from './portable-save-file-name.ts';
+import { isObjectValue } from '../foundation/object-value.ts';
 
 type FileSystemSaveTarget = Parameters<typeof createFileSystemPreparedSave>[0]['target'];
 type FileSystemSaveWriter = Awaited<ReturnType<FileSystemSaveTarget['createWritable']>>;
@@ -178,7 +179,7 @@ function assertSavePurpose(value: unknown): void {
 	}
 }
 function isWritableTarget(target: BrowserSaveTarget): target is BrowserSaveTarget & FileSystemSaveTarget { return typeof target.createWritable === 'function'; }
-function isPickerDismissal(error: unknown): boolean { return error !== null && typeof error === 'object' && 'name' in error && error.name === 'AbortError'; }
+function isPickerDismissal(error: unknown): boolean { return isObjectValue(error) && 'name' in error && error.name === 'AbortError'; }
 function toBlob(input: BlobPart, mimeType?: string): Blob { return input instanceof Blob ? input : new Blob([input], { type: mimeType || 'application/octet-stream' }); }
 function throwIfAborted(signal?: AbortSignal): void {
 	if (!signal?.aborted) return;

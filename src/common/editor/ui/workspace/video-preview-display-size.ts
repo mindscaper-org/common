@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { resolveVideoSourceDisplaySize } from '../../video-source-presentation.ts';
+import { isObjectValue } from '../../../foundation/object-value.ts';
 
 /**
  * The size a preview entry should present: what the browser decoded, plus
@@ -80,7 +81,7 @@ function displayFacts(source: Readonly<Record<string, unknown>>): string {
 }
 
 function immutableJson(value: unknown, seen = new Set<object>()): boolean {
-	if (value === null || typeof value !== 'object') return typeof value !== 'function';
+	if (!isObjectValue(value)) return typeof value !== 'function';
 	if (!Object.isFrozen(value) || 'toJSON' in value) return false;
 	const prototype: unknown = Object.getPrototypeOf(value);
 	if (Array.isArray(value) ? prototype !== Array.prototype : prototype !== Object.prototype && prototype !== null) return false;

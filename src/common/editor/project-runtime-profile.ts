@@ -8,6 +8,7 @@ import {
 	editorProjectRuntimeProfilePrerequisiteDefinition,
 	type EditorProjectRuntimeProfilePrerequisite,
 } from './project-runtime-profile-prerequisite.ts';
+import { isObjectValue } from '../foundation/object-value.ts';
 
 export interface EditorProjectRuntimeProfileDefinition {
 	readonly prerequisite: EditorProjectRuntimeProfilePrerequisite;
@@ -48,7 +49,7 @@ export function editorProjectRuntimeProfileDefinition(
 function snapshotDefinition(
 	value: unknown,
 ): Readonly<EditorProjectRuntimeProfileDefinition> {
-	if (value === null || typeof value !== 'object') {
+	if (!isObjectValue(value)) {
 		throw new TypeError('Editor project runtime profile must be a plain record.');
 	}
 	const prototype = Object.getPrototypeOf(value);

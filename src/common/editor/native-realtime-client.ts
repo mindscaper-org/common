@@ -14,6 +14,8 @@ import {
 	readNativeRealtimeField as readField,
 } from './native-realtime-protocol.ts';
 import { PLATFORM_TRANSFER_HARD_LIMITS, type AudioTransferFormat } from './platform/bounded-transfer.ts';
+import { isObjectValue } from '../foundation/object-value.ts';
+import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
 
 /**
  * The renderer's whole share of the 5A-0c data plane: take the MessagePort main
@@ -50,7 +52,7 @@ export interface NativeRealtimeTransferredPort {
  * method either side may ever name on a brokered port.
  */
 export function isNativeRealtimeTransferredPort(value: unknown): value is NativeRealtimeTransferredPort {
-	return typeof value === 'object' && value !== null
+	return isObjectValue(value)
 		&& typeof (value as NativeRealtimeTransferredPort).close === 'function';
 }
 
@@ -240,7 +242,7 @@ export function createNativeRealtimeClient(options: NativeRealtimeClientOptions)
 			try {
 				handshake = validateNativeRealtimeHandshake(offer);
 			} catch (error) {
-				return refuse(port, 'malformed-handshake', error instanceof Error ? error.message : String(error));
+				return refuse(port, 'malformed-handshake', thrownValueMessage(error));
 			}
 			const mismatch = describeNativeRealtimeFormatMismatch(format, handshake);
 			if (mismatch !== null) {
@@ -253,7 +255,7 @@ export function createNativeRealtimeClient(options: NativeRealtimeClientOptions)
 			try {
 				generation = transport.attach(port, { generation: handshake.generation });
 			} catch (error) {
-				return refuse(port, 'attach-failed', error instanceof Error ? error.message : String(error));
+				return refuse(port, 'attach-failed', thrownValueMessage(error));
 			}
 			// `attach` hands control to the worklet seam, which tears the graph
 			// down on its own errors. Recording the generation after it disposed

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { clamp } from '../../../foundation/number-clamp.ts';
+import { thrownValueMessage } from '../../../foundation/thrown-value-message.ts';
 
 /** One background folder batch, independent of any preferences dialog. */
 export interface NativePluginScanAvailability {
@@ -138,7 +139,7 @@ export function createNativePluginScanController(port: ScanPort, timers: ScanTim
 			if (alive()) publish({ status: snapshot.detail ? 'failed' : 'complete', currentFolder: '', progress: 1 });
 		} catch (cause) {
 			if (alive()) publish({ generation: batch, status: 'failed', currentFolder: '',
-				detail: cause instanceof Error ? cause.message : String(cause) });
+				detail: thrownValueMessage(cause) });
 		} finally {
 			stopPolling?.();
 			stopPolling = null;

@@ -27,6 +27,7 @@ import { COPY, createAudioEditorController, createMemoryEngine } from './helpers
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { dataViewOf } from '../src/common/foundation/data-view.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 const encoder = new TextEncoder();
 type ControllerOptions = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
@@ -96,7 +97,7 @@ for (const decision of ['collision', 'recovery'] as const) {
 			assert.equal(request.kind, decision);
 			return 'copy';
 		});
-		assert.ok(typeof opened === 'object' && opened !== null && 'project' in opened);
+		assert.ok(isObjectValue(opened) && 'project' in opened);
 		assert.notEqual(controller.project?.id, project.id);
 		assert.equal(await controller.actions.project.saveFile(), true);
 		assert.equal(newDestinations, 1);

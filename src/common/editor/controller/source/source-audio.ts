@@ -9,6 +9,7 @@ import { abortError, throwIfAborted } from '../shared/app-helpers.ts';
 
 import { SOURCE_CHUNK_FRAMES } from '../../source-pcm-contract.ts';
 import { clamp } from '../../../foundation/number-clamp.ts';
+import { isObjectValue } from '../../../foundation/object-value.ts';
 export { SOURCE_CHUNK_FRAMES, SHORT_SOURCE_AUDIO_BUFFER_MAX_BYTES } from '../../source-pcm-contract.ts';
 
 export interface AudioBufferLike {
@@ -67,7 +68,7 @@ export interface StoredSourceMetadata extends Record<string, unknown> {
 }
 
 export function isStoredSourceMetadata(value: unknown): value is StoredSourceMetadata {
-	return typeof value === 'object' && value !== null;
+	return isObjectValue(value);
 }
 
 export interface StoredSourceReader {
@@ -297,7 +298,7 @@ export const STORED_CHUNK_PROVIDER_DISPOSED_ERROR_NAME = 'StoredSourceChunkProvi
 const storedChunkProviderKeys = new WeakMap<object, string>();
 
 export function storedChunkProviderStorageKey(provider: unknown): string | undefined {
-	return provider !== null && typeof provider === 'object' ? storedChunkProviderKeys.get(provider) : undefined;
+	return isObjectValue(provider) ? storedChunkProviderKeys.get(provider) : undefined;
 }
 
 /**
@@ -310,7 +311,7 @@ export function storedChunkProviderStorageKey(provider: unknown): string | undef
  */
 export function isRetiredSourceReadError(error: unknown): boolean {
 	if (isSourcePcmReadSessionReleasedError(error)) return true;
-	return typeof error === 'object' && error !== null
+	return isObjectValue(error)
 		&& (error as Readonly<{ name?: unknown }>).name === STORED_CHUNK_PROVIDER_DISPOSED_ERROR_NAME;
 }
 

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, u
 import { macroScriptIsRunnable } from '../../macro-script-library.ts';
 import MacroScriptEditor from './MacroScriptEditor.jsx';
 import { createMacroAudioInputResolver } from '../../controller/effects/macro-audio-input-service.ts';
+import { thrownValueMessage } from '../../../foundation/thrown-value-message.ts';
 
 /**
  * One macro program: the editor, the run, and what the run said.
@@ -63,7 +64,7 @@ export default function MacroScriptPanel({ controller, copy, script, blocked, on
 			}
 			setLog(precedingLog);
 			setFailure({
-				message: cause instanceof Error ? cause.message : String(cause),
+				message: thrownValueMessage(cause),
 				line: typeof cause?.line === 'number' ? cause.line : null,
 			});
 		} finally {

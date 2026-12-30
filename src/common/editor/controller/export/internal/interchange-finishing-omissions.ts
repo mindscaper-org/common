@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isObjectValue } from '../../../../foundation/object-value.ts';
+
 type Data = Readonly<Record<string, unknown>>;
 
 /** Inventory native finishing attached to a retained cut, rather than dormant project assets. */
@@ -50,5 +52,5 @@ function records(value: unknown): readonly Data[] {
 	return Array.isArray(value) ? value.filter(isRecord) : [];
 }
 function isRecord(value: unknown): value is Data {
-	return value !== null && typeof value === 'object' && !Array.isArray(value);
+	return isObjectValue(value) && !Array.isArray(value);
 }

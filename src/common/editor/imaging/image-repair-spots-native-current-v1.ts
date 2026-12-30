@@ -16,6 +16,7 @@ import { captureRepairSignalV1, checkRepairSignalV1, RepairTaskBudgetV1, withRep
 import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 import { byteViewOf } from '../../foundation/data-view.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 const WORKING_BYTES = 768 * 1024 * 1024;
 // The full Original canvas can remain visible during Apply's serial demand.
@@ -76,7 +77,7 @@ export async function validateImageRepairSpotsCurrentV1(frame: Readonly<PixelFra
  * Native edge diagnostics read linear source luma before any byte conversion. */
 export async function withImageRepairSpotsDisplayCurrentV1<Result>(value: unknown,
 	consume: (frame: Readonly<PixelFrameV1>) => Result | Promise<Result>): Promise<Result> {
-	const signalData = typeof value === 'object' && value !== null ? Object.getOwnPropertyDescriptor(value, 'signal') : undefined;
+	const signalData = isObjectValue(value) ? Object.getOwnPropertyDescriptor(value, 'signal') : undefined;
 	if (signalData && !Object.hasOwn(signalData, 'value')) throw new TypeError('Current repair display signal must be own data.');
 	const signal = captureRepairSignalV1(signalData?.value), check = () => { checkRepairSignalV1(signal); };
 	const prepared = (() => { try {

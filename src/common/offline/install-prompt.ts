@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { takeEarlyApplicationInstallPrompt } from './install-prompt-preload.ts';
+import { isObjectValue } from '../foundation/object-value.ts';
 
 /**
  * The event a Chromium browser fires once a document meets its installability
@@ -125,7 +126,7 @@ export function resetApplicationInstallPromptCapture(): void {
 }
 
 function isInstallPromptEvent(value: unknown): value is InstallPromptEvent {
-	if (value === null || typeof value !== 'object') return false;
+	if (!isObjectValue(value)) return false;
 	const candidate = value as Partial<InstallPromptEvent>;
 	return typeof candidate.prompt === 'function' && typeof candidate.preventDefault === 'function';
 }

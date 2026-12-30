@@ -15,6 +15,7 @@ import { claimProjectBinVideoPreviewPosition, createProjectBinRetimePlayback } f
 import { videoTimingRegistryToken } from '../../video-source-time.ts';
 import { useSourceMonitorPresentation } from './source-monitor-presentation.tsx';
 import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
+import { thrownValueMessage } from '../../../foundation/thrown-value-message.ts';
 
 const EMPTY_THUMBNAIL = Object.freeze({ pending: false, value: null, error: null });
 const EMPTY_THUMBNAIL_INPUTS = Object.freeze([]);
@@ -415,7 +416,7 @@ function useProductVisualThumbnail({ controller, project, clip, source }) {
 			})
 			.catch((cause) => {
 				if (!abort.signal.aborted) setState({ pending: false, value: null,
-					error: cause instanceof Error ? cause.message : String(cause) });
+					error: thrownValueMessage(cause) });
 			});
 		return () => { abort.abort(new DOMException('Project Bin thumbnail was replaced.', 'AbortError')); };
 	}, [clipId, thumbnailInputs, runtime]);

@@ -4,6 +4,7 @@ import { readExactSafeVisualText } from '../safe-visual-text.ts';
 
 import { IMAGE_HDR_ORIGINAL_LIMITS_V1 } from './image-hdr-original-profile-v1.ts';
 import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 export { IMAGE_HDR_ORIGINAL_MIME_TYPE_V1, IMAGE_HDR_ORIGINAL_FORMAT_V1, IMAGE_HDR_ORIGINAL_SUFFIX_V1,
 	IMAGE_HDR_ORIGINAL_MAGIC_V1, IMAGE_HDR_ORIGINAL_LIMITS_V1 } from './image-hdr-original-profile-v1.ts';
 
@@ -101,6 +102,6 @@ function choice<const Values extends readonly string[]>(value: unknown, values: 
 }
 function canonical(value: unknown): string {
 	if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`;
-	if (value !== null && typeof value === 'object') return `{${Object.keys(value).sort().map(key => `${JSON.stringify(key)}:${canonical(Reflect.get(value, key))}`).join(',')}}`;
+	if (isObjectValue(value)) return `{${Object.keys(value).sort().map(key => `${JSON.stringify(key)}:${canonical(Reflect.get(value, key))}`).join(',')}}`;
 	const text = JSON.stringify(value); if (text === undefined) throw new TypeError('HDR provenance requires closed JSON values.'); return text;
 }

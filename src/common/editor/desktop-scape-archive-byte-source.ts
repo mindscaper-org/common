@@ -13,6 +13,7 @@ import {
 	type ScapeArchiveByteSource,
 } from '../scape/archive-byte-source.ts';
 import { PLATFORM_TRANSFER_HARD_LIMITS } from './platform/bounded-transfer.ts';
+import { isObjectValue } from '../foundation/object-value.ts';
 
 const UINT8_ARRAY = Uint8Array;
 const UINT8_ARRAY_SET = Uint8Array.prototype.set;
@@ -27,7 +28,7 @@ export const DESKTOP_SCAPE_RANGE_MAXIMUM_READ_BYTES =
 const desktopSources = new WeakSet<ScapeArchiveByteSource>();
 
 export function isDesktopScapeArchiveByteSource(source: unknown): source is ScapeArchiveByteSource {
-	return typeof source === 'object' && source !== null && desktopSources.has(source as ScapeArchiveByteSource);
+	return isObjectValue(source) && desktopSources.has(source as ScapeArchiveByteSource);
 }
 
 /** Preserve an admitted native archive's limits after copying it to owned staging. */

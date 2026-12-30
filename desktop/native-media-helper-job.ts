@@ -50,6 +50,7 @@ import {
 	NATIVE_MEDIA_HOST_CONTROL_MAXIMUM_BYTES,
 } from './native-media-host-process.ts';
 import { createIsolatedNativeMediaHostProcessInvoker } from './native-media-isolated-host-process.ts';
+import { thrownValueMessage } from '../src/common/foundation/thrown-value-message.ts';
 export {
 	nativeMediaHostArguments, NATIVE_MEDIA_HOST_CONTROL_MAXIMUM_BYTES,
 } from './native-media-host-process.ts';
@@ -395,7 +396,7 @@ export class NativeMediaHelperJobRunner {
 			catch (cleanupError) {
 				throw new AggregateError(
 					[error, cleanupError],
-					`${errorMessage(error)} Native media cleanup also refused drifted authority.`,
+					`${thrownValueMessage(error)} Native media cleanup also refused drifted authority.`,
 				);
 			}
 			throw error;
@@ -582,10 +583,6 @@ function hostFailureCode(stdout: string, exitCode: number): string {
 		}
 	} catch { /* A malformed host refusal stays fatal and retains only its exit identity. */ }
 	return `native-host-exit-${exitCode}`;
-}
-
-function errorMessage(error: unknown): string {
-	return error instanceof Error ? error.message : String(error);
 }
 
 function assertOutputControl(

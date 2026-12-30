@@ -17,6 +17,7 @@ import {
 } from '../src/common/editor/engine/scheduled-parameter-registry.ts';
 import type { EngineProject } from '../src/common/editor/engine/types.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 const ADDRESS: ParameterAddress = {
 	kind: 'effect',
@@ -159,7 +160,7 @@ test('short absolute automation windows use authored samples without projecting 
 		fromFrame: 2505, toFrame: 2510, sampleRate: 48_000, descriptor: descriptor(),
 	}), [{ kind: 'set', frame: 2505, value: .5 }, { kind: 'linear', frame: 2510, value: 1 }]);
 	assert.equal(frozen.mock.calls.filter(({ arguments: [entry] }) => (
-		entry !== null && typeof entry === 'object' && 'id' in entry && 'frame' in entry
+		isObjectValue(entry) && 'id' in entry && 'frame' in entry
 	)).length, 0);
 });
 
@@ -283,7 +284,7 @@ test('musical points and tempo changes share one forward tempo projection per co
 	const first = compileAutomationLaneEventsV21(musical, options);
 	assert.deepEqual(compileAutomationLaneEventsV21(musical, options), first);
 	assert.equal(frozen.mock.calls.filter(({ arguments: [entry] }) => (
-		entry !== null && typeof entry === 'object' && 'beat' in entry && 'bpm' in entry && 'samplePosition' in entry
+		isObjectValue(entry) && 'beat' in entry && 'bpm' in entry && 'samplePosition' in entry
 	)).length, 2 * tempoMap.events.length);
 	assert.deepEqual(first, [
 		{ kind: 'set', frame: 0, value: 0 },

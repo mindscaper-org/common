@@ -18,6 +18,7 @@ import {
 import { externalMediaFileReference } from '../../../desktop-external-media.ts';
 import { digestMediaContent } from '../../../../media/content-digest.ts';
 import { raceAbortableRead } from '../../../../foundation/abort-race.ts';
+import { isObjectValue } from '../../../../foundation/object-value.ts';
 
 export type ImportedMediaMetadataInspector = (
 	file: Blob,
@@ -181,7 +182,7 @@ function metadataValuesEqual(left: SourceMetadataValue, right: SourceMetadataVal
 }
 
 function isMetadataRecord(value: SourceMetadataValue): value is SourceMetadataRecord {
-	return value !== null && typeof value === 'object' && !Array.isArray(value);
+	return isObjectValue(value) && !Array.isArray(value);
 }
 
 function compareText(left: string, right: string): number {

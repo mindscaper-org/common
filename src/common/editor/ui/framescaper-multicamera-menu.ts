@@ -6,6 +6,7 @@ import { multicameraSampleRange, resolveMulticameraMemberRange, type Multicamera
 import { videoSourceTimingView, type VideoSourceTimingView } from '../video-source-timing-view.ts';
 import { resolveVideoSourceTimingViews } from '../video-source-timing-views.ts';
 import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 
@@ -307,7 +308,7 @@ function integer(value: unknown, minimum: number): number | null {
 }
 
 function record(value: unknown): DataRecord | null {
-	return value !== null && typeof value === 'object' && !Array.isArray(value) ? value as DataRecord : null;
+	return isObjectValue(value) && !Array.isArray(value) ? value as DataRecord : null;
 }
 
 function records(value: unknown): readonly DataRecord[] {

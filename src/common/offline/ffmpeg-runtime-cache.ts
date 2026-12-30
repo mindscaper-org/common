@@ -15,6 +15,7 @@ import {
 	readBoundedResponse,
 	throwIfAborted,
 } from './ffmpeg-runtime-response.ts';
+import { isObjectValue } from '../foundation/object-value.ts';
 
 const SHA256_PATTERN = /^[a-f\d]{64}$/u;
 const RUNTIME_FILE_NAMES = Object.freeze(FFMPEG_RUNTIME_FILES.map(({ name }) => name));
@@ -474,7 +475,7 @@ function parseJson(bytes: Uint8Array, label: string): unknown {
 }
 
 function plainObject(value: unknown, label: string): Record<string, unknown> {
-	if (value === null || typeof value !== 'object' || Array.isArray(value)
+	if (!isObjectValue(value) || Array.isArray(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new Error(`${label} must be a plain object.`);
 	}

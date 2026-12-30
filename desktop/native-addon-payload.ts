@@ -19,6 +19,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
+import { thrownValueMessage } from '../src/common/foundation/thrown-value-message.ts';
 
 export const NATIVE_ADDON_RUNTIME_TARGETS = Object.freeze({
 	'linux-x64': 'linux-x64',
@@ -110,7 +111,7 @@ export async function describeNativeAddonAvailability(
 		manifest = validateNativeAddonManifest(parsed);
 	} catch (error) {
 		return unavailable('manifest-unreadable',
-			`The native addon payload manifest could not be read: ${describeError(error)}`);
+			`The native addon payload manifest could not be read: ${thrownValueMessage(error)}`);
 	}
 	const record = manifest.targets.find((entry) => entry.id === target);
 	if (!record) {
@@ -127,7 +128,7 @@ export async function describeNativeAddonAvailability(
 	try {
 		bytes = await readFileImpl(path);
 	} catch (error) {
-		return unavailable('payload-missing', `The native addon payload is missing at ${path}: ${describeError(error)}`);
+		return unavailable('payload-missing', `The native addon payload is missing at ${path}: ${thrownValueMessage(error)}`);
 	}
 	if (bytes.byteLength !== record.payload.byteLength
 		|| createHash('sha256').update(bytes).digest('hex') !== record.payload.sha256) {
@@ -268,8 +269,4 @@ function relativeManifestPath(value: unknown): string {
 		throw new TypeError('The native addon payload path must be relative and traversal-free.');
 	}
 	return path;
-}
-
-function describeError(error: unknown): string {
-	return error instanceof Error ? error.message : String(error);
 }

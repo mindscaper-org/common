@@ -17,6 +17,7 @@ import {
 	isPlainObject,
 	mergeAttributes,
 } from './aup4-effect-xml-values.js';
+import { isObjectValue } from '../foundation/object-value.ts';
 
 export const BROWSER_EFFECT_FAMILY = 'kw.media';
 export const BROWSER_EFFECT_VENDOR = 'kw.media';
@@ -239,7 +240,7 @@ function legacyBrowserEffectId(effect, rackIndex) {
 }
 
 function canonicalJson(value) {
-	if (value === null || typeof value !== 'object') return JSON.stringify(value);
+	if (!isObjectValue(value)) return JSON.stringify(value);
 	if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
 	return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${canonicalJson(value[key])}`).join(',')}}`;
 }

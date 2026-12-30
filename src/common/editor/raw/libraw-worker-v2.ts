@@ -2,6 +2,7 @@
 
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../../foundation/closed-domain-value.ts';
 import { decodeLibRawRecoveryWasmV2 } from './libraw-wasm-instance-v2.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 const scope = globalThis as {
 	onmessage: ((event: Readonly<{ data: unknown }>) => void) | null;
@@ -43,7 +44,7 @@ scope.onmessage = event => {
 	} catch (error) {
 		let message = 'LibRaw recovery native operation failed.';
 		try {
-			const detail: unknown = typeof error === 'object' && error !== null ? Object.getOwnPropertyDescriptor(error, 'message')?.value : undefined;
+			const detail: unknown = isObjectValue(error) ? Object.getOwnPropertyDescriptor(error, 'message')?.value : undefined;
 			if (typeof detail === 'string' && detail.length <= 1024) message = detail;
 		} catch { /* Opaque errors never become coercion or accessor authority. */ }
 		response = { schemaVersion: 2, kind: 'error', error: { name: 'Error', message } };

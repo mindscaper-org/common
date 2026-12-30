@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isObjectValue } from '../foundation/object-value.ts';
+
 /**
  * Recognising, confirming and discarding a build that moved on under a live tab.
  *
@@ -194,12 +196,12 @@ export async function discardStaleBuild(options: DiscardStaleBuildOptions): Prom
 
 /** The set of asset paths a published `/offline-shell.json` says the origin is serving. */
 function inventoryAssetPaths(audit: unknown): ReadonlySet<string> | null {
-	if (typeof audit !== 'object' || audit === null) return null;
+	if (!isObjectValue(audit)) return null;
 	const { schemaVersion, assets } = audit as { schemaVersion?: unknown; assets?: unknown };
 	if (schemaVersion !== 2 || !Array.isArray(assets) || assets.length === 0) return null;
 	const paths = new Set<string>();
 	for (const asset of assets as readonly unknown[]) {
-		if (typeof asset !== 'object' || asset === null) return null;
+		if (!isObjectValue(asset)) return null;
 		const { url, byteLength, sha256 } = asset as { url?: unknown; byteLength?: unknown; sha256?: unknown };
 		if (typeof url !== 'string' || !url.startsWith('/') || url.startsWith('//')
 			|| typeof byteLength !== 'number' || !Number.isSafeInteger(byteLength) || byteLength < 0

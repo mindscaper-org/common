@@ -40,6 +40,7 @@ import {
 	type TrimMediaRetainedRun,
 	type TrimMediaSourcePlan,
 } from './trim-media-plan.ts';
+import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
 
 export type TrimMediaOutcome =
 	| 'trimmed'
@@ -237,7 +238,7 @@ export async function runTrimMedia(
 				disposition: 'missing',
 				severity: 'error',
 				scope: { kind: 'source', id: source.sourceId },
-				data: { reason: errorText(error) },
+				data: { reason: thrownValueMessage(error) },
 				message: 'This source could not be trimmed, so it is unchanged.',
 			});
 		}
@@ -356,10 +357,6 @@ function result(
 		writtenFrames: copy?.frameCount ?? null,
 		byteLength: copy?.byteLength ?? null,
 	});
-}
-
-function errorText(error: unknown): string {
-	return error instanceof Error ? error.message : String(error);
 }
 
 function assertReady(options: TrimMediaOperationOptions): void {

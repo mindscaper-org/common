@@ -12,6 +12,7 @@ import { videoTimingProbeMedia } from '../browser/fixtures/video-timing-probe-me
 import { videoSourceGeometryMedia } from '../browser/fixtures/video-source-geometry-media.js';
 import { deterministicSilentVideoMedia } from '../browser/fixtures/deterministic-av-media.js';
 import { reviewedVideoProjectCustody, currentReviewedVideoProject, type ReviewedVideoBytes } from './reviewed-video-project-custody.ts';
+import { isObjectValue } from '../../src/common/foundation/object-value.ts';
 
 export const reviewedCameraFiles: readonly ReviewedVideoBytes[] = [videoTimingProbeMedia.find(media => media.id === 'cfr-25fps-mp4-v1'),
 	videoSourceGeometryMedia.find(media => media.id === 'geometry-anamorphic-mp4-v1')].map((media, index) => {
@@ -51,7 +52,7 @@ export async function reviewedVideoReportCustody(context: TestContext, files: re
 
 type ReportSequenceActions = FramescaperMulticameraActionsSequence & Readonly<{ retimeFreeze: FramescaperVideoRetimeActionsRetime['freeze'] }>;
 function isReportSequenceActions(value: unknown): value is ReportSequenceActions {
-	return value !== null && typeof value === 'object'
+	return isObjectValue(value)
 		&& ['createMulticamera', 'updateMulticamera', 'removeMulticamera', 'switchMulticamera', 'retimeFreeze']
 			.every(name => typeof Reflect.get(value, name) === 'function');
 }

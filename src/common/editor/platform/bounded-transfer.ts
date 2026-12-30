@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isObjectValue } from '../../foundation/object-value.ts';
+
 const BOUNDED_BYTE_CHUNK = Symbol('bounded-byte-chunk');
 const BOUNDED_AUDIO_CHUNK = Symbol('bounded-audio-chunk');
 const BOUNDED_PORT_MESSAGE = Symbol('bounded-port-message');
@@ -210,7 +212,7 @@ function assertJsonCompatible(value: unknown, ancestors = new Set<object>()): as
 }
 
 function freezeJsonValue<Value extends JsonValue>(value: Value): Value {
-	if (value === null || typeof value !== 'object') return value;
+	if (!isObjectValue(value)) return value;
 	const nestedValues = Array.isArray(value)
 		? value
 		: Object.values(value as JsonObject);

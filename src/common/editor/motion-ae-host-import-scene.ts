@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import type { MotionAeImportNumeric } from './motion-ae-host-import-plan.ts';
+import { isObjectValue } from '../foundation/object-value.ts';
 export interface MotionAeImportScene { readonly kind: 'camera' | 'ambient'; readonly properties: readonly MotionAeImportNumeric[] }
 function object(value: unknown): Record<string, unknown> {
-	if (value === null || typeof value !== 'object' || Object.prototype.toString.call(value) === '[object Array]') throw new Error('AE scene metadata requires an object.'); return value as Record<string, unknown>;
+	if (!isObjectValue(value) || Object.prototype.toString.call(value) === '[object Array]') throw new Error('AE scene metadata requires an object.'); return value as Record<string, unknown>;
 }
 function array(value: unknown): readonly unknown[] {
 	if (Object.prototype.toString.call(value) !== '[object Array]' || (value as unknown[]).length > 65_536) throw new Error('AE scene property budget exceeded.'); return value as unknown[];

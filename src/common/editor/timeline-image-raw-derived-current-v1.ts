@@ -8,6 +8,7 @@ import { withDecodedRawRecoveryFrameV2, type RawRecoveryFrameV2, type RawRecover
 import { prepareFramescaperRawImageEncodedCurrentV1, withFramescaperRawImageEncodedOriginalCurrentV1, verifyFramescaperRawOriginalBindingViewCurrentV1,
 	type FramescaperRawImageEncodedRequestCurrentV1 } from './timeline-image-raw-encoded-current-v1.ts';
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
+import { isObjectValue } from '../foundation/object-value.ts';
 
 export interface FramescaperRawImageDerivedRequestCurrentV1 extends FramescaperRawImageEncodedRequestCurrentV1 {
 	readonly profile: RawRecoveryProfileV2;
@@ -29,7 +30,7 @@ const LIMITS = Object.freeze({ maximumSidePixels: 8192, maximumPixels: 16_777_21
 export async function withFramescaperRawImageDerivedCurrentV1<Result>(value: unknown,
 	consume: (view: Readonly<RawRecoveryFrameV2>) => Result | Promise<Result>,
 	dependencies: Readonly<FramescaperRawImageDerivedPortsCurrentV1> = {}): Promise<Result> {
-	const ownSignal = typeof value === 'object' && value !== null ? Object.getOwnPropertyDescriptor(value, 'signal') : undefined;
+	const ownSignal = isObjectValue(value) ? Object.getOwnPropertyDescriptor(value, 'signal') : undefined;
 	if (ownSignal && !Object.hasOwn(ownSignal, 'value')) throw new TypeError('Frame RAW derived signal must be own data.');
 	const signal = captureRepairSignalV1(ownSignal?.value);
 	const input = record(value, 'Frame RAW derived request', ['binding', 'profile', 'read', 'assertCurrent', 'signal'], ['binding', 'profile', 'read']);

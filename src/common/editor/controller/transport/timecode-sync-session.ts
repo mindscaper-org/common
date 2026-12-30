@@ -2,6 +2,7 @@
 import { encodeMtcFullFrame, encodeMtcQuarterFrames } from '../../timecode-mtc.ts';
 import { TIMECODE_RATES, timecodeDayFrames, timecodeRate, type TimecodeReading } from '../../timecode-sync-format.ts';
 import { DEFAULT_TIMECODE_SYNC_SETTINGS, type TimecodeSyncIo, type TimecodeSyncSettings, type TimecodeIoSession } from './internal/timecode-sync-ports.ts';
+import { thrownValueMessage } from '../../../foundation/thrown-value-message.ts';
 export { DEFAULT_TIMECODE_SYNC_SETTINGS } from './internal/timecode-sync-ports.ts';
 export type { TimecodeDevices, TimecodeSyncSettings, TimecodeSyncIo } from './internal/timecode-sync-ports.ts';
 
@@ -68,7 +69,7 @@ export function createTimecodeSyncSession(d: Dependencies) {
 		for (const listener of listeners) listener();
 	}
 	function fail(error: unknown): void {
-		publish({ error: error instanceof Error ? error.message : String(error), locked: false });
+		publish({ error: thrownValueMessage(error), locked: false });
 		void configure(DEFAULT_TIMECODE_SYNC_SETTINGS, true).catch(() => {});
 	}
 	async function close(stopChase = false): Promise<void> {
@@ -142,7 +143,7 @@ export function createTimecodeSyncSession(d: Dependencies) {
 			if (ownGeneration !== generation || disposed) return;
 			await close(true);
 			if (ownGeneration !== generation || disposed) return;
-			publish({ active: false, error: error instanceof Error ? error.message : String(error) });
+			publish({ active: false, error: thrownValueMessage(error) });
 			throw error;
 		} finally { await releasePreparation?.(); }
 	}

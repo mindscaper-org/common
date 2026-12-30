@@ -3,6 +3,7 @@
 import { raceAbortableRead } from '../../../../foundation/abort-race.ts';
 import { loadOptionalWaveformPeaks, saveOptionalWaveformPeaks } from './optional-waveform-cache.ts';
 import type { SourceLifecycleServiceRuntime, SourceLifecycleSource } from './source-lifecycle-types.d.ts';
+import { isObjectValue } from '../../../../foundation/object-value.ts';
 
 type ProjectSourceWaveformRuntime<Buffer, Peaks, Metadata> = Pick<
 	SourceLifecycleServiceRuntime<Buffer, never, unknown, Peaks, Metadata>,
@@ -39,7 +40,7 @@ export async function finishProjectSourceWaveform<Buffer, Peaks, Metadata>(
 		), signal);
 	}
 	signal?.throwIfAborted();
-	if (typeof peaks === 'object' && peaks !== null && 'levels' in peaks && peaks.levels) {
+	if (isObjectValue(peaks) && 'levels' in peaks && peaks.levels) {
 		runtime.sourcePeaks.set(source.id, peaks);
 	}
 }

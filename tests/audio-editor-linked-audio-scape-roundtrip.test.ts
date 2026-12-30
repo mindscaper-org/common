@@ -27,6 +27,7 @@ import {
 	createBaselineAudioEditorProject as createCurrentAudioEditorProject,
 	importBaselineScapeProject as importScapeProject,
 } from './helpers/baseline-scape-runtime.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 const LOCATOR_ID = 'locator_scape_audio_000001';
 const LOCATOR_REVISION = 'snapshot_scape_audio_000001';
@@ -296,10 +297,9 @@ async function readPortableArchive(blob: Blob, audioEntryName: string): Promise<
 }
 
 function requiredArchiveEntry(entries: readonly unknown[], filename: string): ArchiveEntry {
-	const entry = entries.find((candidate) => typeof candidate === 'object'
-		&& candidate !== null
+	const entry = entries.find((candidate) => isObjectValue(candidate)
 		&& Reflect.get(candidate, 'filename') === filename);
-	if (typeof entry !== 'object' || entry === null
+	if (!isObjectValue(entry)
 		|| typeof Reflect.get(entry, 'getData') !== 'function') {
 		throw new Error(`The Scape archive is missing ${filename}.`);
 	}

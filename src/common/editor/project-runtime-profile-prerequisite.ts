@@ -4,6 +4,7 @@ import {
 	editorProjectStorageProfileNames,
 	type EditorProjectStorageProfile,
 } from './storage/project-storage-profile.ts';
+import { isObjectValue } from '../foundation/object-value.ts';
 
 export interface EditorProjectRuntimeProfilePrerequisiteDefinition {
 	readonly owner: string;
@@ -129,7 +130,7 @@ function snapshotDefinition(
 }
 
 function snapshotClosedDefinition(value: unknown): Readonly<Record<string, unknown>> {
-	if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isObjectValue(value) || Array.isArray(value)) {
 		throw new TypeError('Editor project runtime profile prerequisite must be a plain record.');
 	}
 	const prototype = Object.getPrototypeOf(value);

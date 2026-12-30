@@ -31,6 +31,7 @@ import { LENS_DISTORTION_EFFECT_TYPE_V1, prepareLensDistortionEffectV1 } from '.
 import { CHROMATIC_ABERRATION_EFFECT_TYPE_V1, prepareChromaticAberrationEffectV1 } from '../video-chromatic-aberration-v1.ts';
 import { DEFRINGE_EFFECT_TYPE_V1, prepareDefringeEffectV1 } from '../video-defringe-v1.ts';
 import { OPTICAL_VIGNETTE_EFFECT_TYPE_V1, prepareOpticalVignetteEffectV1 } from '../video-optical-vignette-v1.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 export const CURRENT_LINEAR_WORKING_BYTES_V1 = 768 * 1024 * 1024;
 const PROFILES = ['unorm16', 'float32'].flatMap(sampleFormat => ['srgb', 'bt709'].map(primaries => ({ sampleFormat, primaries, transfer: 'linear' })));
@@ -52,10 +53,10 @@ export type LinearDevelopMetadataStageCurrentV1 = Readonly<{ kind: 'geometry'; g
 // copies and the internal recorder alone do not authorize GPU checkpoints.
 const AUTHORED_METADATA = new WeakMap<object, Readonly<LinearDevelopAuthoredSlotsCurrentV1>>();
 export function isLinearDevelopAuthoredSlotsCurrentV1(value: unknown): boolean {
-	return typeof value === 'object' && value !== null && AUTHORED_METADATA.has(value);
+	return isObjectValue(value) && AUTHORED_METADATA.has(value);
 }
 export function readLinearDevelopAuthoredSlotsCurrentV1(value: unknown): Readonly<LinearDevelopAuthoredSlotsCurrentV1> {
-	const slots = typeof value === 'object' && value !== null ? AUTHORED_METADATA.get(value) : undefined;
+	const slots = isObjectValue(value) ? AUTHORED_METADATA.get(value) : undefined;
 	if (!slots) throw new TypeError('Authored slots require their owning Current scalar metadata.');
 	return slots;
 }
@@ -79,7 +80,7 @@ function prepareDevelopMetadata(value: unknown, profileValue: ImageDevelopFrameP
 	const profile = captureImageDevelopFrameProfileV3(profileValue);
 	const options = record(optionsValue, 'Current linear resource options', ['source', 'maskSource'], []);
 	const raw = field(input, 'frame', 'Current linear Develop');
-	if (typeof raw !== 'object' || raw === null) throw new TypeError('Current linear Develop requires a source frame.');
+	if (!isObjectValue(raw)) throw new TypeError('Current linear Develop requires a source frame.');
 	const sourcePlan = admitPixelFrameV1(field(raw as Readonly<Record<string, unknown>>, 'descriptor', 'Current linear source'), { profiles: proxy ? PROXY_PROFILES : PROFILES, limits: profile.source });
 	const descriptor = captureLinearKernelDescriptorV1({ ...sourcePlan.descriptor, sampleFormat: 'float32', transfer: 'linear' });
 	planPixelFrameV1(descriptor, profile.render);

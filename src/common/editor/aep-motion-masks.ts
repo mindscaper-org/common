@@ -5,6 +5,7 @@ import { aepScalar, type AepConversionContext } from './aep-motion-transform.ts'
 import { readAepShapePath } from './aep-shape-path.ts';
 import { motionRectanglePath } from './motion-shape-primitives.ts';
 import type { MotionMask } from './motion-composition.ts';
+import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
 export function convertAepMasks(layer: AepLayer, comp: AepComposition, size: readonly [number, number], context: AepConversionContext): readonly MotionMask[] {
 	const parade = aepNamed(layer.properties, 'ADBE Mask Parade'); if (!parade) return [];
 	const result: MotionMask[] = [], scope = `item-${comp.id}-layer-${layer.id}`;
@@ -25,7 +26,7 @@ export function convertAepMasks(layer: AepLayer, comp: AepComposition, size: rea
 				opacity: read('ADBE Mask Opacity', 1), expansion: read('ADBE Mask Offset', 0), inverted: Boolean(metadata.getUint8(0)), operation,
 				feather: { kind: 'vector2', value: [x.value, y.value], curves: [x.curve, y.curve], expression: null } });
 			context.note(scope, 'ADBE Mask Parade', 'editable-mask', 'Native static mask path and authored numeric channels use Motion mask compositing; compare feather and expansion rendering.', 'editable');
-		} catch (error) { context.note(scope, 'ADBE Mask Parade', 'mask', error instanceof Error ? error.message : String(error)); }
+		} catch (error) { context.note(scope, 'ADBE Mask Parade', 'mask', thrownValueMessage(error)); }
 		metadata = null;
 	}
 	return result;

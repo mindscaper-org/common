@@ -28,6 +28,7 @@ import type {
 	SoundscaperNativeServicesBridge,
 } from './soundscaper-native-services-bridge.ts';
 import { createNativeAudioRouteOpenRequest } from './soundscaper-native-audio-route.ts';
+import { thrownValueMessage } from '../../foundation/thrown-value-message.ts';
 
 export interface SoundscaperNativeScanState {
 	readonly format: string;
@@ -247,7 +248,7 @@ export async function runSoundscaperNativeServicesAction(
 		return Object.freeze({
 			type: 'failed' as const,
 			action,
-			message: error instanceof Error ? error.message : String(error),
+			message: thrownValueMessage(error),
 		});
 	}
 }

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { RendererSaveOwnership } from '../desktop/renderer-save-owner.js';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 test('committed documents rotate opaque owners within one WebContents', () => {
 	const ownership = new RendererSaveOwnership();
@@ -65,7 +66,7 @@ test('a stale WebContents revoke cannot clear the current document owner', () =>
 
 function assertOpaqueMainToken(owner, rendererIdentity) {
 	assert.ok(
-		(typeof owner === 'object' && owner !== null) || typeof owner === 'symbol',
+		(isObjectValue(owner)) || typeof owner === 'symbol',
 		'the owner is an opaque main-process identity token',
 	);
 	assert.notEqual(owner, rendererIdentity.webContents);

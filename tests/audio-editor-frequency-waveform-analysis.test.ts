@@ -35,6 +35,7 @@ import {
 import { fft, initializePffft } from '../src/common/editor/pffft.js';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { thrownValueMessage } from '../src/common/foundation/thrown-value-message.ts';
 
 await initializePffft();
 
@@ -477,7 +478,7 @@ function installInProcessFrequencyWorker(transports: FrequencyWorkerTransport[])
 			void this.handle(message).catch((error: unknown) => {
 				globalThis.queueMicrotask(() => this.onerror?.({
 					error,
-					message: error instanceof Error ? error.message : String(error),
+					message: thrownValueMessage(error),
 				} as ErrorEvent));
 			});
 		}

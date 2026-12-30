@@ -6,6 +6,7 @@ import { lstat, readdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import type { FileLocalModelStore, LocalModelArtifact } from './local-model-store.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 const MODEL_ID_PATTERN = /^[a-z\d][a-z\d.-]{0,62}[a-z\d]$/u;
 const PARTIAL_NAME_PATTERN = /^sha256-([a-f\d]{64})\.part$/u;
@@ -25,7 +26,7 @@ export interface LocalModelGarbageCollectionReport {
 }
 
 function errorCode(error: unknown): string | undefined {
-	return typeof error === 'object' && error !== null && 'code' in error
+	return isObjectValue(error) && 'code' in error
 		? String((error as { code?: unknown }).code)
 		: undefined;
 }

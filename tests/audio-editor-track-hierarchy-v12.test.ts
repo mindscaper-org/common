@@ -18,6 +18,7 @@ import {
 	type TrackHierarchyTrackMetadataV12,
 } from '../src/common/editor/track-hierarchy-v12.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 type DataRecord = Record<string, unknown>;
 
@@ -213,7 +214,7 @@ test('V12 hierarchy rejects cycles, later parents, track parents, cross-sequence
 	function invalidHierarchy(trackNodes: readonly unknown[], expectedFolders: readonly string[] = []): void {
 		const trackIds = trackNodes
 			.filter((node): node is { kind: 'track'; id: string } => (
-				typeof node === 'object' && node !== null && (node as { kind?: unknown }).kind === 'track'
+				isObjectValue(node) && (node as { kind?: unknown }).kind === 'track'
 			))
 			.map(({ id }) => id);
 		const metadata = trackIds.map((id) => track(id));

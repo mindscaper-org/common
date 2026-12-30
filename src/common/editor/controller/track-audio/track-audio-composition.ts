@@ -41,6 +41,7 @@ import type { TrackAudioCompositionDependencies, TrackAudioCompositionProject } 
 import { createTrackActionAdapter } from './internal/track-action-adapter.ts';
 import { createEditorTrackService } from './internal/track-service.ts';
 import { generateWaveformPeaks, peakCacheKey } from '../source/waveform-analysis.ts';
+import { isObjectValue } from '../../../foundation/object-value.ts';
 
 export type {
 	TrackAudioCompositionCopy,
@@ -367,6 +368,6 @@ export function createTrackAudioComposition(dependencies: TrackAudioCompositionD
 export type TrackAudioComposition = ReturnType<typeof createTrackAudioComposition>;
 
 function isAudioBufferContext(value: unknown): value is AudioBufferContext {
-	return value !== null && typeof value === 'object'
+	return isObjectValue(value)
 		&& 'createBuffer' in value && typeof value.createBuffer === 'function';
 }

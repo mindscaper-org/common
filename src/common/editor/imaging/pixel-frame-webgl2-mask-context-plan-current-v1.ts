@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { readPixelFrameWebGl2MaskCheckpointPlanCurrentV1, type PixelFrameWebGl2MaskCheckpointCurrentV1 } from './pixel-frame-webgl2-mask-plan-current-v1.ts';
 import { preparePixelFrameWebGl2MaskGraphCurrentV1, type PreparedPixelFrameWebGl2MaskGraphCurrentV1 } from './pixel-frame-webgl2-mask-graph-current-v1.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 export interface PreparedPixelFrameWebGl2MaskContextCurrentV1 {
 	readonly checkpointPlan: ReturnType<typeof readPixelFrameWebGl2MaskCheckpointPlanCurrentV1>;
@@ -37,6 +38,6 @@ export function preparePixelFrameWebGl2MaskContextCurrentV1(value: unknown): Rea
 	PREPARED.add(plan); return plan;
 }
 export function readPixelFrameWebGl2MaskContextCurrentV1(value: unknown): Readonly<PreparedPixelFrameWebGl2MaskContextCurrentV1> {
-	if (value === null || typeof value !== 'object' || !PREPARED.has(value)) throw new TypeError('Mask GL context requires its private scalar plan.');
+	if (!isObjectValue(value) || !PREPARED.has(value)) throw new TypeError('Mask GL context requires its private scalar plan.');
 	return value as Readonly<PreparedPixelFrameWebGl2MaskContextCurrentV1>;
 }

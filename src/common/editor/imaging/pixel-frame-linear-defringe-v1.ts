@@ -7,6 +7,7 @@ import { captureLinearKernelDescriptorV1, captureLinearKernelPlanesV1, linearKer
 import { planPixelFrameV1, type PixelFrameDescriptorV1, type PixelFrameLimitsV1 } from './pixel-frame-contract-v1.ts';
 import { captureRepairSignalV1, checkRepairSignalV1, RepairTaskBudgetV1 } from './pixel-frame-repair-lifetime-v1.ts';
 import { linearDefringeRowScratchBytes } from './image-linear-optics-scratch.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 export interface PreparedLinearDefringeV1 {
 	readonly descriptor: LinearKernelDescriptorV1;
@@ -36,7 +37,7 @@ export async function writeLinearDefringeV1(plan: PreparedLinearDefringeV1, sour
 		const admitted = PLANS.get(plan);
 		if (!admitted) throw new TypeError('Linear Defringe requires its original prepared plan.');
 		state = admitted;
-		if (typeof sourceValue !== 'object' || sourceValue === null) throw new TypeError('Linear Defringe requires a source frame.');
+		if (!isObjectValue(sourceValue)) throw new TypeError('Linear Defringe requires a source frame.');
 		const descriptor = captureLinearKernelDescriptorV1(field(sourceValue as Readonly<Record<string, unknown>>, 'descriptor', 'linear Defringe source'));
 		if (descriptor.width !== state.descriptor.width || descriptor.height !== state.descriptor.height || descriptor.primaries !== state.descriptor.primaries) {
 			throw new RangeError('Linear Defringe source differs from its prepared descriptor.');

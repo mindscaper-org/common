@@ -37,6 +37,7 @@ import {
 	type FramescaperMediaHostSelectedV20RenderSelfTestResult,
 	type FramescaperMediaHostSelectedV28V14RenderSelfTestResult,
 } from './native-media-host-self-test.ts';
+import { thrownValueMessage } from '../src/common/foundation/thrown-value-message.ts';
 export {
 	assertFramescaperMediaHostSelfTest,
 	assertFramescaperMediaHostSelectedV20RenderSelfTest,
@@ -128,7 +129,7 @@ async function startActiveFramescaperNativeMediaRuntime(
 	} catch (error) {
 		return unavailableRuntime(
 			availability,
-			`self-test-failed: ${errorMessage(error)}`,
+			`self-test-failed: ${thrownValueMessage(error)}`,
 		);
 	}
 	let selectedV20RenderSelfTestResult: FramescaperMediaHostSelectedV20RenderSelfTestResult | null = null;
@@ -184,7 +185,7 @@ async function startActiveFramescaperNativeMediaRuntime(
 		await Promise.all(workers.map(async (worker) => worker.selfTest()));
 	} catch (error) {
 		pool.dispose();
-		return unavailableRuntime(availability, `self-test-failed: ${errorMessage(error)}`);
+		return unavailableRuntime(availability, `self-test-failed: ${thrownValueMessage(error)}`);
 	}
 	let disposed = false;
 	const v14 = options.v14 === undefined ? null : createNativeMediaV14HelperAdapter({
@@ -348,8 +349,4 @@ function assertSameDescriptor(
 		|| actual.identity.dev !== expected.identity.dev || actual.identity.ino !== expected.identity.ino) {
 		throw new Error('The Framescaper media-host payload identity changed after authentication.');
 	}
-}
-
-function errorMessage(error: unknown): string {
-	return error instanceof Error ? error.message : String(error);
 }

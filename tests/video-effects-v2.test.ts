@@ -7,6 +7,7 @@ import { VIDEO_EFFECT_TYPES, createVideoEffect, normalizeVideoEffect, serializeV
 import { CUBE_LUT_PROFILE_EFFECT_TYPE_V1 } from '../src/common/editor/video-cube-lut-profile-v1.ts';
 import { VIDEO_EFFECT_TYPES_V2, createVideoEffectV2, normalizeVideoEffectV2, normalizeVideoEffectsV2,
 	updateVideoEffectV2, videoEffectDefinitionV2, videoEffectDefaultsV2 } from '../src/common/editor/video-effects-v2.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 function reference() {
 	return { storageKey: `lut-sha256:${'ab'.repeat(32)}`, sha256: 'ab'.repeat(32), byteLength: 73,
@@ -55,7 +56,7 @@ test('active and disabled references are detached and frozen, and discrete clear
 	assert.equal(Object.isFrozen(value), true);
 	assert.equal(Object.isFrozen(value.params), true);
 	const lut = value.params.lut;
-	assert.equal(typeof lut === 'object' && lut !== null && Object.isFrozen(lut), true);
+	assert.equal(isObjectValue(lut) && Object.isFrozen(lut), true);
 	assert.deepEqual(updateVideoEffectV2(value, { enabled: true }), cube());
 	assert.deepEqual(updateVideoEffectV2(value, { params: { lut: null } }), cube(null, false));
 	assert.throws(() => updateVideoEffectV2(value, { params: { lut: reference(), body: 'private' } }));

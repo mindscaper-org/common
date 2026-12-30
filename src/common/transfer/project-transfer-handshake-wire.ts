@@ -20,6 +20,8 @@ import {
 } from './cross-product-handoff-report-sidecar.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isNonEmptyString } from '../foundation/scalar-admission.ts';
+import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
+import { isObjectValue } from '../foundation/object-value.ts';
 
 export const PROJECT_TRANSFER_PROTOCOL_ID = 'kw-project-transfer';
 export const PROJECT_TRANSFER_PROTOCOL_VERSION = 3;
@@ -398,7 +400,7 @@ export function admitProjectTransferInteger(
 
 /** Truncates a rejection cause to something the peer is allowed to be told. */
 export function describeProjectTransferReason(error: unknown): string {
-	const message = error instanceof Error ? error.message : String(error);
+	const message = thrownValueMessage(error);
 	const printable = message.replace(CONTROL_CHARACTERS_GLOBAL, ' ').trim();
 	return printable.length > PROJECT_TRANSFER_MAX_TEXT_LENGTH
 		? printable.slice(0, PROJECT_TRANSFER_MAX_TEXT_LENGTH)
@@ -407,7 +409,7 @@ export function describeProjectTransferReason(error: unknown): string {
 
 export function describeProjectTransferValue(value: unknown): string {
 	if (typeof value === 'string') return JSON.stringify(value);
-	if (typeof value === 'object' && value !== null) return Object.prototype.toString.call(value);
+	if (isObjectValue(value)) return Object.prototype.toString.call(value);
 	return String(value);
 }
 

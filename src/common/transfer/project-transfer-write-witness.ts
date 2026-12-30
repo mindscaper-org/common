@@ -2,6 +2,7 @@
 
 import type { ProjectTransferImportStore } from './project-transfer-bundle-admission.ts';
 import { admittedProjectTransferId, asProjectTransferRecord } from './project-transfer-record.ts';
+import { isObjectValue } from '../foundation/object-value.ts';
 
 /** The create-only seams, in the order the .scape import itself prefers them. */
 const PROJECT_PUBLICATION_SEAMS = ['createScapeProjectIfAbsent', 'createProjectIfAbsent'] as const;
@@ -48,7 +49,7 @@ export function witnessProjectTransferWrites(
  * home for the federation the import layer originally wrapped.
  */
 export function projectTransferWitnessedHomeStore(store: unknown, homeStore: unknown): unknown {
-	if (store === null || typeof store !== 'object'
+	if (!isObjectValue(store)
 		|| homeStore === null || typeof homeStore !== 'object') return homeStore;
 	const state = PROJECT_TRANSFER_WRITE_WITNESSES.get(store);
 	return state ? witnessStore(homeStore, state) : homeStore;

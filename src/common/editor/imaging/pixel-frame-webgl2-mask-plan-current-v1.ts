@@ -12,6 +12,7 @@ import { preparePixelFrameWebGl2GeometryCurrentV1 } from './pixel-frame-webgl2-g
 import { preparePixelFrameWebGl2OpticsCurrentV1 } from './pixel-frame-webgl2-optics-current-v1.ts';
 import { preparePixelFrameWebGl2SpatialCurrentV1 } from './pixel-frame-webgl2-spatial-current-v1.ts';
 import { readPixelFrameWebGl2PassCurrentV1, type PreparedPixelFrameWebGl2PassCurrentV1 } from './pixel-frame-webgl2-pass-current-v1.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 type Metadata = ReturnType<typeof prepareLinearDevelopMetadataCurrentV1>;
 type Authored = ReturnType<typeof readLinearDevelopAuthoredSlotsCurrentV1>;
@@ -181,7 +182,7 @@ export function preparePixelFrameWebGl2MaskPlanCurrentV1(value: unknown): Readon
 }
 
 export function isPixelFrameWebGl2MaskPlanCurrentV1(value: unknown): value is Readonly<PreparedPixelFrameWebGl2MaskPlanCurrentV1> {
-	return typeof value === 'object' && value !== null && PREPARED.has(value);
+	return isObjectValue(value) && PREPARED.has(value);
 }
 export function readPixelFrameWebGl2MaskPlanCurrentV1(value: unknown): Readonly<PreparedPixelFrameWebGl2MaskPlanCurrentV1> {
 	if (!isPixelFrameWebGl2MaskPlanCurrentV1(value)) throw new TypeError('Native GPU mask pipeline requires an owning prepared identity.');

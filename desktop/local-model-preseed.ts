@@ -9,6 +9,7 @@ import { isAbsolute, join, resolve } from 'node:path';
 import { LocalModelCapacity } from './local-model-capacity.ts';
 import type { InstalledLocalModel, FileLocalModelStore, LocalModelArtifact } from './local-model-store.ts';
 import { digestLocalModelFile } from './local-model-file-io.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 const FILE_NAME_PATTERN = /^[A-Za-z\d](?:[A-Za-z\d._-]{0,158}[A-Za-z\d])?$/u;
 
@@ -49,7 +50,7 @@ interface AuthenticatedSeed {
 const DEFAULT_CAPACITY = new LocalModelCapacity();
 
 function errorCode(error: unknown): string | undefined {
-	return typeof error === 'object' && error !== null && 'code' in error
+	return isObjectValue(error) && 'code' in error
 		? String((error as { code?: unknown }).code)
 		: undefined;
 }

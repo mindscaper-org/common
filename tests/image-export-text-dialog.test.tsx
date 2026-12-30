@@ -18,6 +18,7 @@ import { PhotoLibrarySessionV2 } from '../src/lightscaper/controller/photo-libra
 import type { PhotoLibrarySessionPortsV2 } from '../src/lightscaper/controller/photo-library-session-ports-v2.ts';
 import { currentDevelopFixture } from './helpers/lightscaper-current-develop-session-fixture.ts';
 import { dataViewOf } from '../src/common/foundation/data-view.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 function photoProps(): PhotoPngExportDialogProps {
 	return { locale: 'en', photoId: 'photo', fileName: 'Original.png', preparationFailed: false,
@@ -53,7 +54,7 @@ test('Photo Save captures valid glyph settings before the native picker; unsuppo
 	const names: string[] = [], outputs: Uint8Array[] = [], seen: unknown[] = [], destinations = new PhotoExportDestinations();
 	const props = photoProps(), entered = deferred<void>(), release = deferred<void>(), mask = Uint8Array.of(255,255,255,255);
 	const m = await mountPhotoImportUi(() => <PhotoPngExportDialog {...props} registerDestination={callback => destinations.register(callback)}
-		withTextFrame={async (value, consume) => { assert.ok(value !== null && typeof value === 'object' && 'text' in value); seen.push(value.text); entered.resolve(); await release.promise;
+		withTextFrame={async (value, consume) => { assert.ok(isObjectValue(value) && 'text' in value); seen.push(value.text); entered.resolve(); await release.promise;
 			try { return await consume({ descriptor: { schemaVersion: 1, width: 1, height: 1, sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' }, pixels: mask }); } finally { mask.fill(0); } }}
 		saveRuntime={{ maximumStreamingBytes: 536870912, prepareSave(request) { assert.equal(typeof request.suggestedName, 'string'); const fileName = request.suggestedName as string; names.push(fileName); return createFileSystemPreparedSave({ fileName, signal: request.signal,
 			target: { createWritable: async () => ({ write: value => { assert.ok(value instanceof Uint8Array); outputs.push(value.slice()); }, close: () => undefined, abort: () => undefined }) } }); },
@@ -79,7 +80,7 @@ test('Photo Save captures valid glyph settings before the native picker; unsuppo
 test('closing Photo export joins a held glyph read before retirement and never starts a download', async () => {
 	const destinations = new PhotoExportDestinations(), entered = deferred<void>(), release = deferred<void>(); let closed = 0, writes = 0;
 	const props = photoProps(), m = await mountPhotoImportUi(() => <PhotoPngExportDialog {...props} onClose={() => { closed++; }} registerDestination={callback => destinations.register(callback)}
-		withTextFrame={async (value, consume) => { entered.resolve(); await release.promise; assert.ok(value !== null && typeof value === 'object' && 'signal' in value); assert.ok(value.signal instanceof AbortSignal); value.signal.throwIfAborted(); return consume(null); }}
+		withTextFrame={async (value, consume) => { entered.resolve(); await release.promise; assert.ok(isObjectValue(value) && 'signal' in value); assert.ok(value.signal instanceof AbortSignal); value.signal.throwIfAborted(); return consume(null); }}
 		saveRuntime={{ maximumStreamingBytes: 536870912, prepareSave: () => ({ mode: 'blob', fileName: 'Original.png', target: { browserDownload: true } }),
 			saveFile: async () => { writes++; return { method: 'download', fileName: 'Original.png', size: 1 }; } }} />);
 	try {

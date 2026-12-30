@@ -12,6 +12,7 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { DesktopStorageEntryConflictError, sameDesktopStorageDirectoryIdentity,
 	type DesktopStorageMigrationEntry } from './desktop-storage-migration.ts';
 import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
+import { thrownValueMessage } from '../src/common/foundation/thrown-value-message.ts';
 
 interface MigrationOperations {
 	readonly renameSync: typeof renameSync;
@@ -73,7 +74,7 @@ function nested(parent: string, child: string): boolean {
 }
 
 function migrationFailure(entry: DesktopStorageMigrationEntry, cause: unknown): Error {
-	const reason = cause instanceof Error ? cause.message : String(cause);
+	const reason = thrownValueMessage(cause);
 	return new Error(
 		`Could not migrate desktop storage: source "${entry.source}", destination "${entry.destination}": ${reason} `
 		+ 'Resolve the conflicting or unsupported paths and restart. Existing destination data is preserved.',

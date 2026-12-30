@@ -10,6 +10,7 @@ import { prepareImageOutputColorProfileV1, writeImageOutputColorPixelV1 } from '
 import { fitPixelSizeV1 } from './pixel-frame-resize-v1.ts';
 import { PhotoDevelopDisplayTaskBudgetV1 } from './photo-develop-display-task-budget-v1.ts';
 import { captureRepairSignalV1, checkRepairSignalV1, withRepairPixelFrameLifetimeV1 } from './pixel-frame-repair-lifetime-v1.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 const PROFILES = Object.freeze(['srgb', 'display-p3'].map(primaries => ({ sampleFormat: 'unorm8', primaries, transfer: 'srgb' })));
 const DISPLAY = Object.freeze({ maximumSidePixels: 2048, maximumPixels: 4_194_304, maximumBytes: 16_777_216 });
@@ -28,7 +29,7 @@ export async function withPhotoDevelopDisplayFrameCurrentV1<Result>(value: unkno
 	if (resolution !== 'proxy' && resolution !== 'full') throw new RangeError('Unknown Photo display resolution.');
 	if (typeof consume !== 'function') throw new TypeError('Photo display requires a scoped consumer.');
 	const limits = PHOTO_DEVELOP_FULL_RESOLUTION_LIMITS_V1.render, raw = field(input, 'frame', 'Current Photo display');
-	if (typeof raw !== 'object' || raw === null) throw new TypeError('Current Photo display requires a frame.');
+	if (!isObjectValue(raw)) throw new TypeError('Current Photo display requires a frame.');
 	const plan = admitPixelFrameV1(field(raw as Readonly<Record<string, unknown>>, 'descriptor', 'Current Photo frame'), { profiles: PROFILES, limits });
 	const admitted = record(raw, 'Current Photo frame', ['descriptor', 'pixels']);
 	const frame = readPixelFrameV1({ descriptor: plan.descriptor, pixels: field(admitted, 'pixels', 'Current Photo frame') }, limits), source = frame.pixels;

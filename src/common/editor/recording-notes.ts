@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isObjectValue } from '../foundation/object-value.ts';
+
 /** Recording notes are Markdown source, independent of exported audio comments. */
 export function recordingNotesValue(value: unknown): string {
 	if (typeof value !== 'string') throw new TypeError('Recording notes must be a string.');
@@ -22,5 +24,5 @@ export function setProjectRecordingNotes(
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-	return value !== null && typeof value === 'object' && !Array.isArray(value);
+	return isObjectValue(value) && !Array.isArray(value);
 }

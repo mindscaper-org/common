@@ -10,6 +10,7 @@ import { projectRecoveryChangeLabel } from './project-recovery-reason-label.ts';
 import type { ProjectRecoverySummary } from '../../storage/project-recovery-repository.ts';
 import type { ProjectRecoveryUiActions, ProjectRecoveryUiInspection } from './project-recovery-model.ts';
 import EditorControlLabel from '../EditorControlLabel.tsx';
+import { thrownValueMessage } from '../../../foundation/thrown-value-message.ts';
 
 interface Props {
 	readonly actions: ProjectRecoveryUiActions;
@@ -33,7 +34,7 @@ export default function ProjectRecoveryDialog({ actions, initialProjectId = '', 
 	const [error, setError] = usePresentationFeedback(copy);
 	const [failureDiagnostic, setFailureDiagnostic] = useState('');
 	const reportFailure = useCallback((failure: unknown, key: string): void => {
-		setError({ key }); setFailureDiagnostic(failure instanceof Error ? failure.message : String(failure));
+		setError({ key }); setFailureDiagnostic(thrownValueMessage(failure));
 	}, [setError]);
 	const admission = useRef(false);
 	const current = useRef(false);

@@ -20,6 +20,7 @@ import {
 	validateVideoTimingAssetBytes,
 } from '../../src/common/editor/video-timing-asset.ts';
 import { createFixtureArray } from './generated-fixture-arrays.ts';
+import { isObjectValue } from '../../src/common/foundation/object-value.ts';
 
 export const SOURCE_SHA256 = 'a7'.repeat(32);
 export const RATE_1 = Object.freeze({ num: 1, den: 1 });
@@ -216,7 +217,7 @@ export function decimal(numerator: number, denominator = 1): DecimalExactRationa
 }
 
 export function decimalByteCount(value: unknown): number {
-	if (value === null || typeof value !== 'object') return 0;
+	if (!isObjectValue(value)) return 0;
 	const record = value as Record<string, unknown>;
 	if (typeof record.numerator === 'string' && typeof record.denominator === 'string') {
 		return Buffer.byteLength(JSON.stringify(record.numerator), 'utf8')
@@ -242,7 +243,7 @@ export function required<Value>(value: Value | null | undefined): Value {
 }
 
 export function assertDeepFrozen(value: unknown, seen = new Set<object>()): void {
-	if (value === null || typeof value !== 'object' || seen.has(value)) return;
+	if (!isObjectValue(value) || seen.has(value)) return;
 	seen.add(value);
 	assert.equal(Object.isFrozen(value), true);
 	for (const nested of Object.values(value)) assertDeepFrozen(nested, seen);

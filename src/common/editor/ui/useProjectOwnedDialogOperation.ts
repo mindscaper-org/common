@@ -4,6 +4,7 @@ import { useState } from 'react';
 
 import { useOwnedDialogOperation } from './useOwnedDialogOperation.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { thrownValueMessage } from '../../foundation/thrown-value-message.ts';
 
 export interface ProjectOwnedDialogOperationState<Operation> {
 	readonly disabled: boolean;
@@ -60,7 +61,7 @@ export function useProjectOwnedDialogOperation<Operation>(options: Readonly<{
 				setStatus(options.success);
 			},
 			onFailure: (operationError) => {
-				setError(operationError instanceof Error ? operationError.message : String(operationError));
+				setError(thrownValueMessage(operationError));
 			},
 			onSettled,
 		}, admission);

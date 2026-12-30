@@ -8,6 +8,7 @@ import { createTimecodeSyncSession, DEFAULT_TIMECODE_SYNC_SETTINGS, type Timecod
 import { createBrowserTimecodeSyncIo } from '../../controller/transport/timecode-sync-browser.ts';
 import { timecodeReceiveBlocked, workspaceTimecodeRuntime, type TimecodeWorkspaceController } from '../workspace/timecode-sync-workspace.ts';
 import EditorControlLabel from '../EditorControlLabel.tsx';
+import { thrownValueMessage } from '../../../foundation/thrown-value-message.ts';
 
 const EMPTY_DEVICES: TimecodeDevices = { midiInputs: [], midiOutputs: [], audioInputs: [], audioOutputs: [] };
 export default function TimecodeSyncDialog({ controller, copy: copyInput, onClose }: {
@@ -51,7 +52,7 @@ export default function TimecodeSyncDialog({ controller, copy: copyInput, onClos
 		const isCurrent = (): boolean => requests.id === id;
 		setBusy(true); setError('');
 		void operation(isCurrent).catch((failure: unknown) => {
-			if (isCurrent()) setError(failure instanceof Error ? failure.message : String(failure));
+			if (isCurrent()) setError(thrownValueMessage(failure));
 		}).finally(() => { if (isCurrent()) setBusy(false); });
 	};
 	const refreshDevices = (requestAccess: boolean): void => run(async isCurrent => {

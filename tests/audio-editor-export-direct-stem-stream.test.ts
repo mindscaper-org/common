@@ -17,6 +17,7 @@ import {
 import { inspectZip32Layout } from '../src/common/editor/controller/export/internal/archive/zip32.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
 import { fixtureError } from './helpers/fixture-error.ts';
+import { thrownValueMessage } from '../src/common/foundation/thrown-value-message.ts';
 
 test('streams a reconstructible two-stem ZIP, closes it, and only then commits it', async () => {
 	const plan = eligiblePlan();
@@ -516,5 +517,5 @@ function flattenErrorMessages(error: unknown): string[] {
 	if (error instanceof AggregateError) {
 		return [error.message, ...error.errors.flatMap(flattenErrorMessages)];
 	}
-	return [error instanceof Error ? error.message : String(error)];
+	return [thrownValueMessage(error)];
 }

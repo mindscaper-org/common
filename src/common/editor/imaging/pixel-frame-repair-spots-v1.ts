@@ -9,6 +9,7 @@ import { applyRepairHealV1 } from './pixel-frame-heal-screened-poisson-v1.ts';
 import { captureRepairSignalV1, checkRepairSignalV1, RepairTaskBudgetV1, withRepairPixelFrameLifetimeV1 } from './pixel-frame-repair-lifetime-v1.ts';
 import { blendRepairSampleV1, repairCoverageV1, sampleRepairDonorV1 } from './pixel-frame-repair-sampling-v1.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 export interface RepairPixelFrameProfileV1 { readonly limits: PixelFrameLimitsV1; }
 
@@ -32,7 +33,7 @@ export async function withRepairSpotsPixelFrameV1<Result>(
 			const limits = captureLimits(field(options, 'limits', 'repair frame profile'));
 			const repairs = normalizeImageDevelopRepairSpotsV1(field(input, 'repairs', 'repair frame request'));
 			const rawValue = field(input, 'frame', 'repair frame request');
-			if (typeof rawValue !== 'object' || rawValue === null) throw new TypeError('Repair source frame must be an object.');
+			if (!isObjectValue(rawValue)) throw new TypeError('Repair source frame must be an object.');
 			// The owning field reader checks inert own data without inspecting the
 			// pixels property. Full frame closure follows the complete work plan.
 			const descriptor = field(rawValue as Readonly<Record<string, unknown>>, 'descriptor', 'repair source frame');

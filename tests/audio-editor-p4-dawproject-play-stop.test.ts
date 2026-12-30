@@ -11,6 +11,7 @@ import { validateSoundscaperProject } from '../src/soundscaper/editor-project-va
 import { envelopeValueAtFrame } from '../src/common/editor/automation.js';
 import { createFixture } from './helpers/native-project-service-fixture.ts';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 for (const [name, attributes, expectedStart, expectedDuration, stop, contentUnit, nested] of [
  ['explicit parent duration', 'duration="2" playStop="1"', 0, 96_000, 48_000, 'seconds'],
@@ -48,6 +49,6 @@ for (const [name, attributes, expectedStart, expectedDuration, stop, contentUnit
 	if (stop < expectedDuration) assert.equal(envelopeValueAtFrame(clip.envelope, stop, expectedDuration), 0);
 	const report = opened.report;
 	assert.ok(report && typeof report === 'object' && 'items' in report && Array.isArray(report.items));
-	assert.equal(report.items.some((item: unknown) => item !== null && typeof item === 'object'
+	assert.equal(report.items.some((item: unknown) => isObjectValue(item)
 		&& 'code' in item && typeof item.code === 'string' && /loop/iu.test(item.code)), false);
 });

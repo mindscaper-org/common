@@ -32,6 +32,7 @@ import {
 	resolveTimelineAnnotationConversionCoordinates,
 	type TimelineAnnotationConversionRequest,
 } from './timeline-annotation-conversion.ts';
+import { isObjectValue } from '../../../../../foundation/object-value.ts';
 
 export type { TimelineAnnotationConversionRequest } from './timeline-annotation-conversion.ts';
 
@@ -474,8 +475,7 @@ function requireCurrentProject(value: unknown): TimelineAnnotationControllerProj
 }
 
 function hasTimelineAnnotationSchema(value: unknown): value is Readonly<Record<string, unknown>> {
-	return value !== null
-		&& typeof value === 'object'
+	return isObjectValue(value)
 		&& !Array.isArray(value)
 		&& isTimelineAnnotationProjectSchema(value);
 }

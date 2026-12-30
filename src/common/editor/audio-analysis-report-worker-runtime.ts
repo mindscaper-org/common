@@ -5,6 +5,7 @@ import { measureBextLoudness, measureBextLoudnessSteps } from './broadcast-loudn
 import { createLoudnessMeasurementReport, loudnessMeasurementScope } from './loudness-measurement-report.ts';
 import { finishAnalysisStepsCooperatively } from './analysis-processing-steps.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
 
 interface Range { readonly startFrame: number; readonly endFrame: number }
 export interface AudioAnalysisReportRequest {
@@ -55,7 +56,7 @@ export function executeAudioAnalysisReportRequest(value: unknown) {
 			result: calculateAudioAnalysisReport(request as unknown as AudioAnalysisReportRequest) };
 	} catch (error) {
 		return { type: 'error' as const, requestId, error: {
-			name: error instanceof Error ? error.name : 'Error', message: error instanceof Error ? error.message : String(error),
+			name: error instanceof Error ? error.name : 'Error', message: thrownValueMessage(error),
 		} };
 	}
 }

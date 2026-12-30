@@ -4,6 +4,7 @@ import { readClosedDomainField as field, readClosedDomainRecord as record } from
 import { readPixelFrameV1 } from '../imaging/pixel-frame-contract-v1.ts';
 import { loadLibRawModuleV1 } from './libraw-runtime-asset-v1.ts';
 import type { RawDecodedFrameV1, RawDecodedOriginalV1, RawEmbeddedPreviewV1 } from './libraw-wasm-instance-v1.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 export type { RawDecodedFrameV1, RawDecodedOriginalV1, RawEmbeddedPreviewV1 } from './libraw-wasm-instance-v1.ts';
 type WorkerEvent = Readonly<{ data?: unknown }>;
@@ -49,7 +50,7 @@ export function withRawEmbeddedPreviewV1<Result>(value: unknown, consume: (previ
 
 async function withJob<Value, Result>(value: unknown, kind: 'decode' | 'preview' | 'original', consume: (value: Value) => Result | Promise<Result>,
 	parse: (value: unknown) => Value, options: Readonly<LibRawRuntimeOptionsV1>): Promise<Result> {
-	const signalField = typeof value === 'object' && value !== null ? Object.getOwnPropertyDescriptor(value, 'signal') : undefined;
+	const signalField = isObjectValue(value) ? Object.getOwnPropertyDescriptor(value, 'signal') : undefined;
 	if (signalField && !Object.hasOwn(signalField, 'value')) throw new TypeError('RAW cancellation must be an own data property.');
 	const signal = signalField?.value as unknown;
 	const check = () => { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }; check();
@@ -163,7 +164,7 @@ function readPreview(value: unknown): RawEmbeddedPreviewV1 | null {
 	const type = field(input, 'type', 'RAW embedded preview'), width = scalar(input, 'width', 1, 8192), height = scalar(input, 'height', 1, 8192);
 	const channels = scalar(input, 'channels', 1, 3), bits = scalar(input, 'bits', 8, 16), rawFlip = scalar(input, 'rawFlip', 0, 7);
 	const bytes = field(input, 'bytes', 'RAW embedded preview');
-	if (typeof bytes === 'object' && bytes !== null) for (const name of ['buffer', 'byteLength', 'byteOffset', 'length']) {
+	if (isObjectValue(bytes)) for (const name of ['buffer', 'byteLength', 'byteOffset', 'length']) {
 		if (Object.hasOwn(bytes, name)) throw new TypeError('RAW embedded preview may not shadow its native geometry.');
 	}
 	if (!(bytes instanceof NativeBytes) || Object.getPrototypeOf(bytes) !== NativeBytes.prototype || bytes.byteLength < 1 || bytes.byteLength > 16 * 1024 * 1024
@@ -186,10 +187,10 @@ function captureInput(value: unknown): Uint8Array<ArrayBuffer> {
 	return new NativeBytes(new NativeBytes(buffer, offset, length));
 }
 function transferredPlane(value: unknown): Plane | undefined {
-	if (typeof value !== 'object' || value === null) return undefined;
+	if (!isObjectValue(value)) return undefined;
 	const frame: unknown = Object.getOwnPropertyDescriptor(value, 'frame')?.value, preview: unknown = Object.getOwnPropertyDescriptor(value, 'preview')?.value;
-	const body = typeof frame === 'object' && frame !== null ? frame : preview;
-	if (typeof body !== 'object' || body === null) return undefined;
+	const body = isObjectValue(frame) ? frame : preview;
+	if (!isObjectValue(body)) return undefined;
 	const view: unknown = Object.getOwnPropertyDescriptor(body, frame === body ? 'pixels' : 'bytes')?.value;
 	if (!ArrayBuffer.isView(view)) return undefined;
 	const buffer = Reflect.apply(BUFFER, view, []) as ArrayBuffer;
@@ -209,7 +210,7 @@ function privateOutput(view: Uint8Array | Uint16Array): void {
 }
 function captureMethod(value: unknown, name: string): (...args: unknown[]) => unknown {
 	let current = value;
-	for (let depth = 0; typeof current === 'object' && current !== null && depth < 16; depth++) {
+	for (let depth = 0; isObjectValue(current) && depth < 16; depth++) {
 		const descriptor = Object.getOwnPropertyDescriptor(current, name);
 		if (descriptor) {
 			if (!Object.hasOwn(descriptor, 'value') || typeof descriptor.value !== 'function') throw new TypeError(`RAW worker requires an inert ${name} method.`);

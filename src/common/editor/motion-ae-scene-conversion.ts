@@ -8,6 +8,7 @@ import { motionColor, motionScalar, motionVector, type MotionScalarProperty } fr
 import { decodeMotionChannel, encodeMotionChannel } from './motion-surface.ts';
 import { motionEnum, motionRecord } from './motion-values.ts';
 import type { Rational } from './timeline-time.ts';
+import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
 
 type Numeric = Extract<MotionAeProperty, { kind: 'numeric' }>;
 export interface MotionAeSceneReview { readonly scene?: { readonly colorSpace: 'linear-rec709-d65' | 'srgb' } }
@@ -83,7 +84,7 @@ export function convertMotionAeSceneLayer(layer: MotionAeLayer, rate: Rational, 
 		if (properties.some(root => root.kind === 'group' && root.children.some(property => property.kind === 'numeric' && property.keys.some(key => motionAeBoundedClock(key.time * rate.num / rate.den).quantized)))) report.push({ scopeId: layer.id, propertyPath: '', status: 'sampled', code: 'clock-quantization', message: 'AE floating key times were rounded to the bounded one-millionth Motion frame. Original times remain in custody.' });
 		report.push({ scopeId: layer.id, propertyPath: groupName, status: 'editable', code: 'scene-parameters', message: 'The admitted camera or ambient-light parameters and hold/linear keys remain editable. Ambient spatial, cone, falloff and shadow controls have no lighting effect; captured inactive values remain in custody and spatial transforms use identity.' },
 			{ scopeId: layer.id, propertyPath: '', status: 'unsupported', code: 'scene-renderer-differences', message: differences }); return result;
-	} catch (error) { return issue(report, layer.id, error instanceof Error ? error.message : String(error)); }
+	} catch (error) { return issue(report, layer.id, thrownValueMessage(error)); }
 }
 function fixedMotion(property: MotionScalarProperty, expected: number): boolean { return property.value === expected && !property.curve && !property.expression?.enabled; }
 export function exportMotionAeSceneLayer(layer: MotionLayer, rate: Rational, options: MotionAeSceneReview, report: MotionAeReportEntry[]): MotionAeSceneExport | null {
@@ -113,5 +114,5 @@ export function exportMotionAeSceneLayer(layer: MotionLayer, rate: Rational, opt
 		if (!convertMotionAeSceneLayer(probe, rate, options, [])) throw new Error('The scene values or key interpolation exceed the editable camera/light subset.');
 		report.push({ scopeId: layer.id, propertyPath: '', status: 'editable', code: 'scene-parameters', message: 'Admitted camera/ambient-light values and authored keys map to SDK-named controls. The host importer must create and verify the corresponding native layer type.' },
 			{ scopeId: layer.id, propertyPath: '', status: 'unsupported', code: 'scene-renderer-differences', message: differences }); return { scene, properties };
-	} catch (error) { return issue(report, layer.id, error instanceof Error ? error.message : String(error)); }
+	} catch (error) { return issue(report, layer.id, thrownValueMessage(error)); }
 }

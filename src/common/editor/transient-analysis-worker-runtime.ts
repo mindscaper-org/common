@@ -6,6 +6,7 @@ import {
 	type TransientAnalysisResult,
 } from './transient-analysis.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
 
 export const TRANSIENT_ANALYSIS_WORKER_REQUEST = 'transient-analysis/v1' as const;
 
@@ -98,6 +99,6 @@ function boundedId(value: unknown): string {
 function safeError(error: unknown): Readonly<{ name: string; message: string }> {
 	return Object.freeze({
 		name: error instanceof Error ? error.name : 'Error',
-		message: error instanceof Error ? error.message : String(error),
+		message: thrownValueMessage(error),
 	});
 }

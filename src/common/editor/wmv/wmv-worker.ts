@@ -4,6 +4,7 @@ import { openBundledVideoEncodeSession, type BundledVideoEncodeRequest, type Bun
 import { transcodeLegacyVideo } from './legacy-video-codec.ts';
 import { LEGACY_VIDEO_INPUT_LIMIT } from './legacy-video-format.ts';
 import { WMV_PAYLOAD_BYTES } from './wmv-payload-evidence.ts';
+import { thrownValueMessage } from '../../foundation/thrown-value-message.ts';
 
 export type BundledVideoWorkerRequest =
 	| { type: 'open'; request: BundledVideoEncodeRequest }
@@ -60,7 +61,7 @@ async function execute(id: number, request: BundledVideoWorkerRequest): Promise<
 		const failed = session;
 		session = undefined;
 		try { failed?.close(); } catch { /* Preserve the operation failure if the retired codec also fails to close. */ }
-		respond({ type: 'error', message: error instanceof Error ? error.message : String(error) });
+		respond({ type: 'error', message: thrownValueMessage(error) });
 	} finally { busy = false; }
 
 	function respond(result: BundledVideoWorkerResponse, transfer: Transferable[] = []): void {

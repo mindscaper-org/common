@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { thrownValueMessage } from '../../../foundation/thrown-value-message.ts';
+
 export interface ProjectOpenRecoveryNotice {
 	readonly projectId: string;
 	readonly message: string;
@@ -46,7 +48,7 @@ export async function offerProjectOpenRecovery(
 	if (!isCurrent() || isProjectOpenRecoveryBlocked(error) || !runtime.onProjectOpenFailure
 		|| !await runtime.onProjectOpenFailure(projectId, error) || !isCurrent()) return false;
 	runtime.state.projectRecovery = Object.freeze({
-		projectId, message: error instanceof Error ? error.message : String(error),
+		projectId, message: thrownValueMessage(error),
 		requestId: (runtime.state.projectRecovery?.requestId ?? 0) + 1,
 	});
 	return true;

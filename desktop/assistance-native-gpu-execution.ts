@@ -4,6 +4,7 @@
 
 import type { AssistanceRuntimeFamilyDescriptor } from './assistance-runtime-family-manifest.ts';
 import { isAssistanceGpuValidationEnabled } from './assistance-gpu-validation.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 export type AssistanceNativeGpuProvider = 'cpu' | 'metal' | 'vulkan';
 
@@ -13,7 +14,7 @@ export class AssistanceNativeCliExecutionError extends Error {
 
 /** Only missing or incompatible OS loaders classify spawn failures as retryable. */
 export function assistanceNativeCliSpawnErrorV1(message: string, cause: unknown): Error {
-	const code = cause !== null && typeof cause === 'object' && 'code' in cause ? cause.code : undefined;
+	const code = isObjectValue(cause) && 'code' in cause ? cause.code : undefined;
 	return code === 'ENOENT' || code === 'ELIBBAD'
 		? new AssistanceNativeCliExecutionError(message, { cause }) : new Error(message, { cause });
 }

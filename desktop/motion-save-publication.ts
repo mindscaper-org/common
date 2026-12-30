@@ -7,6 +7,7 @@ import { assertMotionSaveDirectory, captureMotionSaveDirectory, copyMotionSaveBa
 import { sameMotionSaveFile, type MotionSaveDirectoryIdentity, type MotionSaveFingerprint } from './motion-save-file-identity.ts';
 import type { MotionSaveJournal, MotionReadSaveJournal } from './motion-save-publication-codec.ts';
 import { replaceMotionSaveFile, type MotionSaveFileReplacement } from './motion-save-file-replacement.ts';
+import { thrownValueMessage } from '../src/common/foundation/thrown-value-message.ts';
 
 export type MotionSavePublicationCheckpoint = 'candidate-directory-sync' | 'candidate-fingerprint' | 'before-publication' | 'rollback-directory-sync' | 'published-cleanup';
 export interface MotionSavePublicationOptions {
@@ -192,4 +193,4 @@ async function rollbackMotionSavePublication(path: string, captured: MotionReadS
 function assertExpected(expected: MotionSaveFingerprint | null, actual: MotionSaveFingerprint | null): void {
 	if (JSON.stringify(expected) !== JSON.stringify(actual)) throw new Error('The selected Motionscaper archive changed outside this save.');
 }
-function message(error: unknown): string { return (error instanceof Error ? error.message : String(error)).slice(0, 4096); }
+function message(error: unknown): string { return (thrownValueMessage(error)).slice(0, 4096); }

@@ -20,6 +20,7 @@
 
 import { sceneScoresToBoundaries, type SceneScore, type SceneScoreOptions } from './scene-scores.ts';
 import { buildShotIndex, shotsFromBoundaries, type AssistanceShotIndex } from './shots.ts';
+import { thrownValueMessage } from '../../foundation/thrown-value-message.ts';
 
 export interface ShotDetectorResult {
 	/** Per-frame scene scores in ascending frame order. */
@@ -122,7 +123,7 @@ export async function detectShots(
 			throwIfAborted(options.signal);
 			failures.push(Object.freeze({
 				backend: detector.id,
-				message: error instanceof Error ? error.message : String(error),
+				message: thrownValueMessage(error),
 			}));
 		}
 	}

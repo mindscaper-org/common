@@ -33,6 +33,7 @@ import {
 	validateNativeRealtimeHandshake,
 } from '../src/common/editor/native-realtime-client.ts';
 import { NATIVE_REALTIME_MAX_GENERATION } from '../src/common/editor/native-realtime-protocol.ts';
+import { thrownValueMessage } from '../src/common/foundation/thrown-value-message.ts';
 
 /** The one channel a brokered port travels on into a renderer. */
 export const NATIVE_REALTIME_PORT_CHANNEL = 'soundscaper:native-realtime-port';
@@ -161,7 +162,7 @@ export class DesktopNativeRealtimeBroker {
 		try {
 			format = normalizeNativeRealtimeFormat(request);
 		} catch (error) {
-			return refusedAuthorization('format-mismatch', error instanceof Error ? error.message : String(error));
+			return refusedAuthorization('format-mismatch', thrownValueMessage(error));
 		}
 		// An authorization still waiting for its port is replaced here, so the
 		// helper cannot satisfy a request main has already withdrawn. The live
@@ -194,7 +195,7 @@ export class DesktopNativeRealtimeBroker {
 			handshake = validateNativeRealtimeHandshake(offer);
 		} catch (error) {
 			this.#closeOffered(port, null, 'malformed-offer');
-			return refusedOutcome('malformed-offer', error instanceof Error ? error.message : String(error));
+			return refusedOutcome('malformed-offer', thrownValueMessage(error));
 		}
 		const { admitted, refused } = this.#admit(handshake);
 		if (!admitted) {
@@ -207,7 +208,7 @@ export class DesktopNativeRealtimeBroker {
 		} catch (error) {
 			this.#retire(admitted);
 			this.#closeOffered(port, handshake.generation, 'delivery-failed');
-			return refusedOutcome('delivery-failed', error instanceof Error ? error.message : String(error));
+			return refusedOutcome('delivery-failed', thrownValueMessage(error));
 		}
 		// The hand-off ran the renderer's own code, so the ledger read before it
 		// may already be history. Re-reading it here is what keeps a revoked owner

@@ -13,6 +13,7 @@ import { captureRepairSignalV1, checkRepairSignalV1, withRepairPixelFrameLifetim
 import { probeRawSourceV1 } from './raw/raw-source-v1.ts';
 import type { RawDecodedOriginalV1 } from './raw/libraw-runtime-v1.ts';
 import { prepareFramescaperRawImageEncodedCurrentV1, type FramescaperRawImageBindingCurrentV1 } from './timeline-image-raw-encoded-plan-current-v1.ts';
+import { isObjectValue } from '../foundation/object-value.ts';
 export { prepareFramescaperRawImageEncodedCurrentV1 } from './timeline-image-raw-encoded-plan-current-v1.ts';
 export type { FramescaperRawImageBindingCurrentV1 } from './timeline-image-raw-encoded-plan-current-v1.ts';
 
@@ -63,7 +64,7 @@ export async function verifyFramescaperRawOriginalBindingViewCurrentV1(binding: 
  * callers decide which sequential native proof scopes consume its bytes. */
 export async function withFramescaperRawImageEncodedOriginalCurrentV1<Result>(value: FramescaperRawImageEncodedRequestCurrentV1,
 	consume: (view: Readonly<FramescaperRawImageEncodedViewCurrentV1>) => Result | Promise<Result>): Promise<Result> {
-	const ownSignal = typeof value === 'object' && value !== null ? Object.getOwnPropertyDescriptor(value, 'signal') : undefined;
+	const ownSignal = isObjectValue(value) ? Object.getOwnPropertyDescriptor(value, 'signal') : undefined;
 	if (ownSignal && !Object.hasOwn(ownSignal, 'value')) throw new TypeError('Frame RAW encoded signal must be own data.');
 	const signal = captureRepairSignalV1(ownSignal?.value), check = () => { checkRepairSignalV1(signal); };
 	check(); if (typeof consume !== 'function') throw new TypeError('Frame RAW encoded Original requires a scoped consumer.');

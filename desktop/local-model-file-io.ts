@@ -5,9 +5,10 @@
 import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { open } from 'node:fs/promises';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 export function isLocalModelDirectorySyncErrorBenign(error: unknown): boolean {
-	const code = typeof error === 'object' && error !== null && 'code' in error
+	const code = isObjectValue(error) && 'code' in error
 		? String((error as { code?: unknown }).code)
 		: '';
 	return ['EINVAL', 'ENOTSUP', 'EISDIR', 'EPERM'].includes(code);

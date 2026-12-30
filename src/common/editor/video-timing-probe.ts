@@ -12,6 +12,7 @@ import {
 	normalizeVideoSourceCharacteristics,
 	type VideoSourceCharacteristics,
 } from './video-source-characteristics.ts';
+import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
 
 export interface VideoTimingProbeResult extends VideoTimingAssetInput {
 	readonly nominalRate: RationalRate;
@@ -77,7 +78,7 @@ export async function probeVideoTiming(
 			throwIfAborted(options.signal);
 			failures.push(Object.freeze({
 				backend: probe.id,
-				message: error instanceof Error ? error.message : String(error),
+				message: thrownValueMessage(error),
 			}));
 		}
 	}

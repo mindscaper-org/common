@@ -2,6 +2,7 @@
 
 import type { AudioTrackFreezeV1, AudioTrackFreezeDigestsV1 } from '../../src/common/editor/audio-track-freeze-v21.ts';
 import { createFixtureArray } from './generated-fixture-arrays.ts';
+import { isObjectValue } from '../../src/common/foundation/object-value.ts';
 
 export function freezeWorkFixture(count = 120, installed = false) {
 	const sha = 'a'.repeat(64);
@@ -35,7 +36,7 @@ export function descriptorReadCounter(targets: readonly object[], property: stri
 	const original = Object.getOwnPropertyDescriptor;
 	let reads = 0;
 	Object.getOwnPropertyDescriptor = (value: unknown, key: PropertyKey) => {
-		if (typeof value === 'object' && value !== null && watched.has(value) && key === property) reads++;
+		if (isObjectValue(value) && watched.has(value) && key === property) reads++;
 		return original(value, key);
 	};
 	return { reads: () => reads, restore: () => { Object.getOwnPropertyDescriptor = original; } };

@@ -29,6 +29,7 @@ import AudioEditorTimeCodeInput from '../AudioEditorTimeCodeInput.tsx';
 import { AudioEditorListeningPreview, useAudioEditorListeningMedia } from '../audio-editor-listening-preview.tsx';
 import EditorControlLabel from '../EditorControlLabel.tsx';
 import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
+import { thrownValueMessage } from '../../../foundation/thrown-value-message.ts';
 
 type Copy = Readonly<Record<string, string | undefined>>;
 type ReviewCrop = Readonly<{ left: number; top: number; right: number; bottom: number }>;
@@ -233,7 +234,7 @@ function HighlightProposals({ copy, draft, authority, activeId, onPreview, onTit
 		setEditError('');
 		const reject = (failure: unknown): void => {
 			onRejected?.();
-			setEditError(failure instanceof Error ? failure.message : String(failure));
+			setEditError(thrownValueMessage(failure));
 		};
 		try {
 			const outcome = operation();

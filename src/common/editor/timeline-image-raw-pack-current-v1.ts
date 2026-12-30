@@ -7,6 +7,7 @@ import { withDecodedRawOriginalV1, type RawDecodedOriginalV1 } from './raw/libra
 import { captureRepairSignalV1, checkRepairSignalV1 } from './imaging/pixel-frame-repair-lifetime-v1.ts';
 import { prepareFramescaperRawImageOriginalCurrentV1 } from './timeline-image-raw-original-plan-current-v1.ts';
 import { withFramescaperRawImageEncodedOriginalCurrentV1, verifyFramescaperRawOriginalBindingViewCurrentV1 } from './timeline-image-raw-encoded-current-v1.ts';
+import { isObjectValue } from '../foundation/object-value.ts';
 export { prepareFramescaperRawImageOriginalCurrentV1 } from './timeline-image-raw-original-plan-current-v1.ts';
 
 export interface FramescaperRawImageOriginalRequestCurrentV1 {
@@ -31,7 +32,7 @@ export async function verifyFramescaperRawOriginalViewCurrentV1(source: Readonly
 export async function withFramescaperRawImageOriginalCurrentV1<Result>(value: FramescaperRawImageOriginalRequestCurrentV1,
 	consume: (view: Readonly<FramescaperRawImageOriginalViewCurrentV1>) => Result | Promise<Result>,
 	dependencies: FramescaperRawImageOriginalPortsCurrentV1 = {}): Promise<Result> {
-	const ownSignal = typeof value === 'object' && value !== null ? Object.getOwnPropertyDescriptor(value, 'signal') : undefined;
+	const ownSignal = isObjectValue(value) ? Object.getOwnPropertyDescriptor(value, 'signal') : undefined;
 	if (ownSignal && !Object.hasOwn(ownSignal, 'value')) throw new TypeError('Frame RAW signal must be own data.');
 	const signal = captureRepairSignalV1(ownSignal?.value);
 	const input = record(value, 'Frame RAW Original request', ['source', 'read', 'assertCurrent', 'signal'], ['source', 'read']);

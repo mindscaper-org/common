@@ -3,6 +3,7 @@
 import { AUDIO_EDITOR_COMMAND_TYPES, type AudioEditorCommand } from './commands/protocol.ts';
 import { snapshotInertEditorCommand } from './commands/editor-command-snapshot.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isObjectValue } from '../foundation/object-value.ts';
 
 const MAXIMUM_PAGE_BYTES = 64 * 1024;
 const MAXIMUM_DOCUMENT_NODES = 100_000;
@@ -149,7 +150,7 @@ function sanitizeProjectDocument(value: unknown): unknown {
 	let nodes = 0;
 	type Context = 'ordinary' | 'metadata' | 'raw' | 'text-tags';
 	function visit(current: unknown, depth: number, context: Context = 'ordinary'): unknown {
-		if (current === null || typeof current !== 'object') return current;
+		if (!isObjectValue(current)) return current;
 		if (ArrayBuffer.isView(current) || current instanceof ArrayBuffer) return undefined;
 		if (depth > 64 || ++nodes > MAXIMUM_DOCUMENT_NODES) throw new RangeError('Project metadata exceeds the MCP read limit.');
 		if (active.has(current)) throw new TypeError('Project metadata contains a cycle.');

@@ -2,6 +2,7 @@
 
 import { serializeChunkStreamError, transferListForAudioChannels } from './chunk-stream.js';
 import { readSourceWithRecovery } from './storage/source-read-recovery.ts';
+import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
 
 interface StorageChunkRequest {
 	readonly requestId: number;
@@ -57,7 +58,7 @@ export async function provideChunkStreamStorageChunk(
 		try {
 			getWorker()?.postMessage({ type: 'storage-error', streamId: stream.id,
 				requestId: request.requestId, chunkIndex: request.chunkIndex,
-				message: error instanceof Error ? error.message : String(error), error: serializeChunkStreamError(error) });
+				message: thrownValueMessage(error), error: serializeChunkStreamError(error) });
 		} catch (postError) { fail(postError); }
 	}
 }

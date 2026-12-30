@@ -3,6 +3,7 @@
 import { preparePffftSpectrogram, pffftSpectrogramBandEnergies } from './pffft-spectrogram.js';
 import { createSpectrogramSampleViews, type SpectrogramSampleClip } from './spectrogram-sample-view.ts';
 import type { AudioWarpRuntimeProject } from './audio-warp-runtime.ts';
+import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
 
 export interface TimelineSpectrogramWorkerTile {
 	readonly channels: readonly Float32Array[];
@@ -39,6 +40,6 @@ export async function executeTimelineSpectrogramWorkerRequest(value: unknown) {
 		}, request.width, request.options)) as TimelineSpectrogramTileColumns;
 		return { type: 'result' as const, requestId, result };
 	} catch (error) {
-		return { type: 'error' as const, requestId, error: { name: error instanceof Error ? error.name : 'Error', message: error instanceof Error ? error.message : String(error) } };
+		return { type: 'error' as const, requestId, error: { name: error instanceof Error ? error.name : 'Error', message: thrownValueMessage(error) } };
 	}
 }

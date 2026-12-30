@@ -3,6 +3,7 @@
 import { sameBextMetadata } from './adm-riff-passthrough.ts';
 import type { DeliveryDisposition, DeliverySeverity } from './delivery-report.ts';
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
+import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
 
 /**
  * Reopening a delivered master and checking it against the plan that made it.
@@ -85,8 +86,8 @@ export async function conformDeliveredAudio(
 			code: 'delivery.conformance-unreadable',
 			disposition: 'missing',
 			severity: 'error',
-			data: { format: plan.format, reason: message(error) },
-			message: `The delivered file could not be reopened: ${message(error)}`,
+			data: { format: plan.format, reason: thrownValueMessage(error) },
+			message: `The delivered file could not be reopened: ${thrownValueMessage(error)}`,
 		}]);
 	}
 
@@ -318,8 +319,4 @@ function popcount(value: number): number {
 		bits >>>= 1;
 	}
 	return count;
-}
-
-function message(error: unknown): string {
-	return error instanceof Error ? error.message : String(error);
 }

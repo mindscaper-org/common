@@ -5,6 +5,7 @@ import { readClosedDomainRecord as record, readClosedDomainField as field } from
 import { readPixelFrameWebGl2MaskCheckpointPlanCurrentV1,
 	type PixelFrameWebGl2MaskCheckpointCurrentV1 as Checkpoint } from './pixel-frame-webgl2-mask-plan-current-v1.ts';
 import { captureRepairSignalV1, checkRepairSignalV1 } from './pixel-frame-repair-lifetime-v1.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 /** Private byte-proof transport; graph and GL admission have separate owners. */
 export interface PixelFrameWebGl2MaskReceiptsCurrentV1 { readonly kind: 'native-mask-receipts-v1'; }
@@ -35,7 +36,7 @@ const RESIZABLE = Object.getOwnPropertyDescriptor(ArrayBuffer.prototype, 'resiza
 const FILL = Uint8Array.prototype.fill, SET = Uint8Array.prototype.set;
 
 function state(value: unknown): State {
-	const owned = typeof value === 'object' && value !== null ? STATES.get(value) : undefined;
+	const owned = isObjectValue(value) ? STATES.get(value) : undefined;
 	if (!owned) throw new TypeError('Mask receipts require their live private owner.');
 	return owned;
 }

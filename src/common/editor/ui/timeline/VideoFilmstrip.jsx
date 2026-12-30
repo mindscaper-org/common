@@ -15,6 +15,7 @@ import { createVideoRateBadgeModel } from './video-rate-badge-model.ts';
 import { createVideoFilmstripFrameRequests } from './video-filmstrip-frame-requests.ts';
 import { createVideoThumbnailTimestampLookup } from './video-thumbnail-timestamp-index.ts';
 import { useVideoFilmstripCells } from './video-filmstrip-cell-model.ts';
+import { thrownValueMessage } from '../../../foundation/thrown-value-message.ts';
 export { formatThumbnailTime } from './video-filmstrip-cell-model.ts';
 
 export function VideoFilmstripClip({
@@ -275,7 +276,7 @@ function useProductTimelineFilmstrip({ controller, project, clip, thumbnailModel
 		}).catch((cause) => {
 			if (!abort.signal.aborted) setState({
 				pending: false,
-				error: cause instanceof Error ? cause.message : String(cause),
+				error: thrownValueMessage(cause),
 				values: new Map(),
 			});
 		});

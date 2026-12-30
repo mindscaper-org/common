@@ -3,6 +3,7 @@
 import { normalizePlayAtSpeedRate } from '../../../engine/buffer-math.ts';
 import type { RecordingSessionServiceRuntime, RecordingStartOptions, RecordingStartScope } from './recording-session-service.ts';
 import { createRecordingStartOwnership, type OwnedRecordingStartScope } from './recording-start-ownership.ts';
+import { isObjectValue } from '../../../../foundation/object-value.ts';
 
 type MaybePromise<Value> = Value | PromiseLike<Value>;
 function invokeAsPromise<Value>(operation: () => MaybePromise<Value>): Promise<Value> {
@@ -68,7 +69,7 @@ export function createRecordingStartRequests(runtime: RecordingSessionServiceRun
 			state.recordingAdmissionPending = true;
 			return Promise.all([previous, staging]).then(([, prepared]) => begin(prepared ?? options));
 		}).then(outcome => {
-			if (typeof outcome === 'object' && outcome !== null && outcome.kind === 'handed-off') throw outcome.failure;
+			if (isObjectValue(outcome) && outcome.kind === 'handed-off') throw outcome.failure;
 		});
 		const tracked = operation.finally(() => {
 			if (state.recordingStartPromise === tracked) {

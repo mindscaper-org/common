@@ -19,6 +19,7 @@ import {
 	type SoundscaperNativeServicesDialogAction,
 	type SoundscaperNativeServicesDialogState,
 } from './soundscaper-native-services-dialog-model.ts';
+import { thrownValueMessage } from '../../foundation/thrown-value-message.ts';
 
 export interface SoundscaperNativeServicesDialogRuntime {
 	getState(): SoundscaperNativeServicesDialogState;
@@ -47,7 +48,7 @@ export function createSoundscaperNativeServicesDialogRuntime(
 				try { await writes; }
 				catch (cause) {
 					publish(reduceSoundscaperNativeServicesDialog(state, { type: 'failed', action,
-						message: cause instanceof Error ? cause.message : String(cause) }));
+						message: thrownValueMessage(cause) }));
 					return state;
 				}
 			}

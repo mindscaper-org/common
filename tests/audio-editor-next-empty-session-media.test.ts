@@ -20,6 +20,7 @@ import { readCustodyPcm } from './helpers/audio-project-archive-pcm-custody.ts';
 import { assertPcmChannelsEqual } from './helpers/assert-pcm-samples.ts';
 import { resolveRuntimeProjectProjection } from '../src/common/editor/runtime-clip-projection.ts';
 import { isOfflineInterchangeAudioSource } from '../src/common/editor/audio-media-kind.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 test('partial DAWproject Open stores healthy PCM and the empty-media cut in the product project', { timeout: 20_000 }, async context => {
 	type Options = NonNullable<Parameters<typeof controllerSession>[1]>;
@@ -121,6 +122,6 @@ for (const format of ['sesx', 'dawproject'] as const) for (const emptyFirst of [
 	assert.equal(written, 4_800);
 	const report = fixture.runtime.state.deliveryReport;
 	assert.ok(report && typeof report === 'object' && 'items' in report && Array.isArray(report.items));
-	assert.ok(report.items.some((item: unknown) => item !== null && typeof item === 'object'
+	assert.ok(report.items.some((item: unknown) => isObjectValue(item)
 		&& 'code' in item && item.code === `${format}.media-undecodable`));
 });

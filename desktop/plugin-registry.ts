@@ -32,6 +32,7 @@ import {
 	type PluginScanEntry,
 	isAdmissiblePluginPath,
 } from './plugin-scan-results.ts';
+import { thrownValueMessage } from '../src/common/foundation/thrown-value-message.ts';
 
 export type PluginFormat = HelperEffectPluginFormat;
 export type { PluginHostDescriptor } from './plugin-host-descriptor.ts';
@@ -181,7 +182,7 @@ export class DesktopPluginRegistry {
 		try {
 			admitted = admitObservation(observation);
 		} catch (error) {
-			return rejected('malformed', describeError(error));
+			return rejected('malformed', thrownValueMessage(error));
 		}
 		const entryId = entryIdFor(admitted.format, admitted.stableId);
 		const unresolved = admitted.compatibility !== 'compatible' && admitted.stableId === `unreadable:${admitted.binarySha256}`;
@@ -486,12 +487,8 @@ export function pluginObservationFromScanEntry(
 			})),
 		});
 	} catch (error) {
-		throw new PluginRegistryError('untranslatable-scan-entry', describeError(error));
+		throw new PluginRegistryError('untranslatable-scan-entry', thrownValueMessage(error));
 	}
-}
-
-function describeError(error: unknown): string {
-	return error instanceof Error ? error.message : String(error);
 }
 
 function admitObservation(value: unknown): PluginScanObservation {

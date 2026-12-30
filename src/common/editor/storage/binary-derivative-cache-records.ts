@@ -3,6 +3,7 @@
 import { readClosedDomainRecord as record, readClosedDomainField as field } from '../../foundation/closed-domain-value.ts';
 import { isMediaContentSha256, isMediaContentToken } from './media-content-provenance.ts';
 import type { StorageRecord } from './media-records.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 export const BINARY_DERIVATIVE_CACHE_TYPE_V1 = 'binary-derivative-cache-v1';
 
@@ -120,7 +121,7 @@ export function readBinaryDerivativeCacheRecordV1(value: unknown, key: string, p
 function canonicalJson(value: unknown, depth = 0): string {
 	if (depth > 32) throw new RangeError('Binary cache metadata exceeds its nesting budget.');
 	if (Array.isArray(value)) return `[${value.map(item => canonicalJson(item, depth + 1)).join(',')}]`;
-	if (value !== null && typeof value === 'object') {
+	if (isObjectValue(value)) {
 		const input = value as Record<string, unknown>;
 		return `{${Object.keys(input).sort().map(key => `${JSON.stringify(key)}:${canonicalJson(input[key], depth + 1)}`).join(',')}}`;
 	}

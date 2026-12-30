@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isObjectValue } from '../foundation/object-value.ts';
+
 type PreferenceSection = Readonly<Record<string, unknown>>;
 
 /** Managed launch presets patch every record field; only arrays replace as a unit. */
@@ -10,7 +12,7 @@ export function mergeManagedPreferencePreset(preferences: PreferenceSection, pat
 }
 
 function isRecord(value: unknown): value is PreferenceSection {
-	return value !== null && typeof value === 'object' && !Array.isArray(value)
+	return isObjectValue(value) && !Array.isArray(value)
 		&& (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
 }
 

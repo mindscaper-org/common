@@ -23,6 +23,7 @@ import type {
 } from './transfer-store-federation.ts';
 import type { TransferExportFailure } from './transfer-archive-stream.ts';
 import { isNonEmptyString } from '../foundation/scalar-admission.ts';
+import { isObjectValue } from '../foundation/object-value.ts';
 
 export type TransferProduct = 'soundscaper' | 'framescaper';
 
@@ -177,7 +178,7 @@ export interface ListTransferProjectsOptions {
 export async function listTransferProjects(
 	options: ListTransferProjectsOptions,
 ): Promise<readonly TransferProjectOffer[]> {
-	if (options === null || typeof options !== 'object') {
+	if (!isObjectValue(options)) {
 		throw new TypeError('Listing transfer projects needs an options record.');
 	}
 	const store = options.store;
@@ -275,7 +276,7 @@ function singleStoreInventory(listed: readonly unknown[]): TransferStoreInventor
 	const held = new Set<string>();
 	const admitted = listed.map((project) => {
 		const id = (project as { id?: unknown } | null)?.id;
-		const projectId = project !== null && typeof project === 'object'
+		const projectId = isObjectValue(project)
 			&& isNonEmptyString(id) && id.length <= MAXIMUM_PROJECT_ID_LENGTH
 			? id
 			: null;

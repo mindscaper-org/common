@@ -9,6 +9,8 @@ import type { MacroFileBatchDefinition, MacroFileBatchFormat, MacroFileBatchRequ
 import AudioEditorDialogShell from '../AudioEditorDialogShell.tsx';
 import './MacroFileBatchDialog.css';
 import EditorControlLabel from '../EditorControlLabel.tsx';
+import { isObjectValue } from '../../../foundation/object-value.ts';
+import { thrownValueMessage } from '../../../foundation/thrown-value-message.ts';
 
 interface Input { readonly id: string; readonly name: string; readonly originalFile?: { readonly id: string } }
 interface Target { readonly batchId: string; readonly index: number; readonly name: string }
@@ -73,7 +75,7 @@ export default function MacroFileBatchDialog({ controller, fileService, snapshot
 		if (!available || operation.current) return;
 		const cancellation = new AbortController(); operation.current = cancellation; setBusy(true); setError('');
 		void task(cancellation.signal)
-			.catch((cause: unknown) => { if (alive.current && !cancellation.signal.aborted) setError(message(cause)); })
+			.catch((cause: unknown) => { if (alive.current && !cancellation.signal.aborted) setError(thrownValueMessage(cause)); })
 			.finally(() => { if (operation.current === cancellation) { operation.current = null; if (alive.current) { setBusy(false); setCurrent(null); } } });
 	};
 	const choose = (): void => perform(async signal => {
@@ -171,7 +173,7 @@ function previewNativeFormats(macro: MacroFileBatchDefinition, format: MacroFile
 }
 
 function isInput(value: unknown): value is Input {
-	return value !== null && typeof value === 'object' && typeof Reflect.get(value, 'id') === 'string' && typeof Reflect.get(value, 'name') === 'string';
+	return isObjectValue(value) && typeof Reflect.get(value, 'id') === 'string' && typeof Reflect.get(value, 'name') === 'string';
 }
 function directoryResult(value: unknown): Directory | null {
 	if (value === null) return null;
@@ -180,4 +182,3 @@ function directoryResult(value: unknown): Directory | null {
 		|| !(Reflect.get(value, 'files') as unknown[]).every(file => typeof file === 'string')) throw new TypeError('Invalid output folder response.');
 	return value as Directory;
 }
-function message(cause: unknown): string { return cause instanceof Error ? cause.message : String(cause); }

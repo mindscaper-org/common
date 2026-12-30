@@ -15,6 +15,7 @@
 
 import { localModelEvidenceSha256 } from './local-model-catalog-integrity.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 export const LOCAL_MODEL_CATALOG_SCHEMA_VERSION = 2;
 
@@ -152,7 +153,7 @@ function plainRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function assertArtifact(value: unknown, modelId: string, index: number): LocalModelCatalogArtifact {
-	if (typeof value !== 'object' || value === null) fail(`${modelId}: artifact ${index} must be an object`);
+	if (!isObjectValue(value)) fail(`${modelId}: artifact ${index} must be an object`);
 	const candidate = value as Partial<LocalModelCatalogArtifact>;
 	if (typeof candidate.fileName !== 'string' || !FILE_NAME_PATTERN.test(candidate.fileName)) {
 		fail(`${modelId}: artifact ${index} needs a plain relative file name`);
@@ -229,7 +230,7 @@ function assertEntry(
 	binding: LocalModelCatalogBinding,
 	seen: Set<string>,
 ): LocalModelCatalogEntry {
-	if (typeof value !== 'object' || value === null) fail('A catalog entry must be an object');
+	if (!isObjectValue(value)) fail('A catalog entry must be an object');
 	const candidate = value as Partial<LocalModelCatalogEntry>;
 	const modelId = candidate.modelId;
 	if (typeof modelId !== 'string' || !IDENTIFIER_PATTERN.test(modelId)) {
@@ -326,7 +327,7 @@ function assertUpstream(value: unknown, modelId: string): LocalModelUpstream | n
 }
 
 function assertPublication(value: unknown): LocalModelPublication {
-	if (typeof value !== 'object' || value === null) fail('A local model catalog needs a publication block');
+	if (!isObjectValue(value)) fail('A local model catalog needs a publication block');
 	const candidate = value as Partial<LocalModelPublication>;
 	if (typeof candidate.bucket !== 'string' || !/^[a-z\d][a-z\d.-]{1,61}[a-z\d]$/u.test(candidate.bucket)) {
 		fail('The publication bucket name is invalid');

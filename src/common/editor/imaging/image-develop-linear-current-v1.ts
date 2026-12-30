@@ -23,6 +23,7 @@ import type { ImageDevelopMaskOverlayViewV1 } from './image-develop-mask-overlay
 import { withProjectedImageDevelopMaskCoverageCurrentV1 } from './image-develop-mask-overlay-current-v1.ts';
 import { captureRepairSignalV1, checkRepairSignalV1, RepairTaskBudgetV1 } from './pixel-frame-repair-lifetime-v1.ts';
 import { captureImageDevelopRawRequestCurrentV1 } from './image-develop-raw-request-current-v1.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 const TYPED_BUFFER = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(Uint8Array.prototype), 'buffer')!.get!;
 const BACKING_SIZE = Object.getOwnPropertyDescriptor(ArrayBuffer.prototype, 'byteLength')!.get!;
@@ -33,7 +34,7 @@ const BACKING_SIZE = Object.getOwnPropertyDescriptor(ArrayBuffer.prototype, 'byt
 export async function withImageDevelopLinearCurrentV1<Result>(value: unknown,
 	consume: (frame: Readonly<LinearWorkingPixelFrameV1>, maskOverlay?: Readonly<ImageDevelopMaskOverlayViewV1>) => Result | Promise<Result>,
 	profile: ImageDevelopFrameProfile, options: ImageDevelopFrameOptionsV3 = {}): Promise<Result> {
-	const signalField = typeof value === 'object' && value !== null ? Object.getOwnPropertyDescriptor(value, 'signal') : undefined;
+	const signalField = isObjectValue(value) ? Object.getOwnPropertyDescriptor(value, 'signal') : undefined;
 	if (signalField && !Object.hasOwn(signalField, 'value')) throw new TypeError('Linear Develop signal must be an own data property.');
 	const signal = captureRepairSignalV1(signalField?.value), check = () => { checkRepairSignalV1(signal); };
 	const prepared = (() => { try {

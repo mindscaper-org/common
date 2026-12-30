@@ -20,6 +20,7 @@
 import { initializeBrowserMediaPlatform } from './browser-media-initialization.ts';
 import { createVideoWebCodecsEncoderConfiguration } from './video-webcodecs-producer.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
 
 export type VideoWebCodecsTier = 'webcodecs' | 'ffmpeg';
 
@@ -155,7 +156,7 @@ export async function resolveVideoWebCodecsSupport(
 			...(videoCodec === 'h264' && { h264Format: 'avc' as const }),
 		}));
 	} catch (error) {
-		return fallback(`This browser refused the ${codec} configuration: ${errorText(error)}`);
+		return fallback(`This browser refused the ${codec} configuration: ${thrownValueMessage(error)}`);
 	}
 	if (!probed?.supported) return fallback(`This browser does not encode ${codec}.`);
 	return Object.freeze({ tier: 'webcodecs' as const, codec, reason: null });
@@ -178,8 +179,4 @@ function positiveInteger(value: unknown, name: string): number {
 		throw new RangeError(`${name} must be a positive safe integer.`);
 	}
 	return value;
-}
-
-function errorText(error: unknown): string {
-	return error instanceof Error ? error.message : String(error);
 }

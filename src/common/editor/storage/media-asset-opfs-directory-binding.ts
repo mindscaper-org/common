@@ -3,6 +3,7 @@
 import { readClosedDomainField, readClosedDomainRecord } from '../../foundation/closed-domain-value.ts';
 import { request } from '../../media/indexeddb.ts';
 import type { MediaAssetStagingLeaseRecord } from './media-asset-staging-schema.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 type BindingLease = Readonly<Pick<MediaAssetStagingLeaseRecord, 'leaseId' | 'sourceId' | 'path'>>;
 export interface MediaAssetOpfsDirectoryBindingAdmission { readonly directory: FileSystemDirectoryHandle; }
@@ -48,7 +49,7 @@ export async function addMediaAssetOpfsDirectoryBinding(
 }
 
 export function isMediaAssetOpfsDirectoryBindingCloneRefusal(value: unknown): boolean {
-	return value !== null && typeof value === 'object' && cloneRefusals.has(value);
+	return isObjectValue(value) && cloneRefusals.has(value);
 }
 
 /** A missing/unknown witness never adopts the old lease into the current directory. */

@@ -23,6 +23,7 @@ import {
 import type { VideoTimingProbeResult } from '../../src/common/editor/video-timing-probe.ts';
 import { createFixtureArray } from './generated-fixture-arrays.ts';
 import { deferred as createTestDeferred } from './async-test-control.ts';
+import { isObjectValue } from '../../src/common/foundation/object-value.ts';
 
 export const ORIGINAL_SHA256 = 'a1'.repeat(32);
 export const OTHER_SHA256 = 'b2'.repeat(32);
@@ -351,7 +352,7 @@ export function createReceiverGuardedRelationshipAuthority(
 		inspection() {
 			const unique = [...new Set(receivers)];
 			const receiver = unique[0];
-			const isObject = receiver !== null && typeof receiver === 'object';
+			const isObject = isObjectValue(receiver);
 			const uniqueLease = [...new Set(leaseReceivers)];
 			const leaseReceiver = uniqueLease[0];
 			return {
@@ -362,7 +363,7 @@ export function createReceiverGuardedRelationshipAuthority(
 				authorityState: isObject && Object.hasOwn(receiver, 'id'),
 				leaseRawReads,
 				leaseReceiverCount: uniqueLease.length,
-				leaseFrozen: typeof leaseReceiver === 'object' && leaseReceiver !== null
+				leaseFrozen: isObjectValue(leaseReceiver)
 					&& Object.isFrozen(leaseReceiver),
 			};
 		},

@@ -4,6 +4,7 @@ import type { DesktopDownloadProductId } from '../editor/desktop-download-links.
 import { DESKTOP_DOWNLOAD_TARGETS, type DesktopDownloadTarget } from '../editor/desktop-download-target.ts';
 import { compareVersions, parseReleaseVersion } from '../release/release-version.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isObjectValue } from '../foundation/object-value.ts';
 
 // GitHub redirects owner/name URLs after a transfer; repository IDs stay fixed.
 const RELEASES_API = 'https://api.github.com/repositories/1299822768/releases';
@@ -73,7 +74,7 @@ export function selectLatestDesktopRc(releases: unknown, productId: DesktopDownl
 		if (latest !== null && !newerRelease(tag, Date.parse(publishedAt), latest.tag, Date.parse(latest.publishedAt))) continue;
 		const resources = ['SHA256SUMS', 'sources.zip', 'THIRD_PARTY_LICENSES.md', 'Soundscaper-AGPL-3.0.txt']
 			.filter(name => Array.isArray(release.assets) && release.assets.some((asset: unknown) =>
-				asset !== null && typeof asset === 'object' && 'name' in asset && asset.name === name
+				isObjectValue(asset) && 'name' in asset && asset.name === name
 				&& 'state' in asset && asset.state === 'uploaded'))
 			.map(name => ({ name, url: `${releaseUrl}/${encodeURIComponent(name)}` }));
 		latest = { tag, version: namedRc ? tag : tag.slice(`${productId}-v`.length), publishedAt,

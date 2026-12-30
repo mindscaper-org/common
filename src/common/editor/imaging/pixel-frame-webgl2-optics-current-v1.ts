@@ -13,6 +13,7 @@ import { prepareLinearChromaticAberrationV1, writeLinearChromaticAberrationV1 } 
 import { prepareLinearDefringeV1, writeLinearDefringeV1 } from './pixel-frame-linear-defringe-v1.ts';
 import { prepareLinearOpticalVignetteV1, writeLinearOpticalVignetteV1 } from './pixel-frame-linear-optical-vignette-v1.ts';
 import { captureRepairSignalV1, checkRepairSignalV1 } from './pixel-frame-repair-lifetime-v1.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 type Vec4 = readonly [number, number, number, number];
 type OpticsType = 'lens-distortion-v1' | 'chromatic-aberration-v1' | 'defringe-v1' | 'optical-vignette-v1';
@@ -84,7 +85,7 @@ function own(id: string, type: OpticsType, descriptor: LinearKernelDescriptorV1,
 
 /** Identity checks never inspect caller properties, even for revoked proxies. */
 export function isPixelFrameWebGl2OpticsCurrentV1(value: unknown): value is Readonly<PreparedPixelFrameWebGl2OpticsCurrentV1> {
-	return typeof value === 'object' && value !== null && PREPARED.has(value);
+	return isObjectValue(value) && PREPARED.has(value);
 }
 export function readPixelFrameWebGl2OpticsCurrentV1(value: unknown): Readonly<PreparedPixelFrameWebGl2OpticsCurrentV1> {
 	if (!isPixelFrameWebGl2OpticsCurrentV1(value)) throw new TypeError('Native GPU optics requires an owning prepared identity.');

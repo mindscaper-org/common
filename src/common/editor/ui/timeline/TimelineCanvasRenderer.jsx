@@ -15,6 +15,7 @@ import { releaseSpectrogramCanvas } from './spectrogram-canvas-renderer.js';
 import { clipSelectionPixels, drawAudacityClipCanvas } from './waveform-canvas-renderer.js';
 import { useSpectrogramCanvasRevision } from './useSpectrogramCanvasRevision.ts';
 import { drawMidiNoteCanvas } from './midi-note-canvas.ts';
+import { thrownValueMessage } from '../../../foundation/thrown-value-message.ts';
 export { drawAudacityClipSpectrogram } from './spectrogram-canvas-renderer.js';
 export { clipSelectionPixels, cssColor, drawAudacityClipCanvas, drawHorizontalCanvasLine } from './waveform-canvas-renderer.js';
 
@@ -178,7 +179,7 @@ export function AudacityWaveformCanvases({
 								delete canvas.dataset.waveformError;
 							}
 						} catch (error) {
-							canvas.dataset.waveformError = error instanceof Error ? error.message : String(error);
+							canvas.dataset.waveformError = thrownValueMessage(error);
 						}
 						canvas.dataset.waveformPending = 'true';
 						continue;
@@ -207,7 +208,7 @@ export function AudacityWaveformCanvases({
 					}
 				} catch (error) {
 					resetAudacityClipCanvas(canvas);
-					canvas.dataset.waveformError = error instanceof Error ? error.message : String(error);
+					canvas.dataset.waveformError = thrownValueMessage(error);
 				}
 			}
 			for (const canvas of paintedCanvases.current) {

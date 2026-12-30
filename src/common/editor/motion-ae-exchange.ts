@@ -5,6 +5,7 @@ import { MOTION_AE_EXCHANGE_LIMITS as limits } from './motion-ae-exchange-types.
 import { motionAeVector, normalizeMotionAeProperties, type MotionAeCustodyBudget } from './motion-ae-property-custody.ts';
 import { freezeMotionValue, motionArray, motionBoolean, motionDigest, motionEnum, motionId, motionInteger, motionNumber, motionRecord, uniqueMotionIds } from './motion-values.ts';
 import { motionAeCustodyString as motionString } from './motion-ae-custody-string.ts';
+import { isObjectValue } from '../foundation/object-value.ts';
 
 /** Portable package paths never contain source-machine paths or platform aliases. */
 export function motionAeMediaPath(value: unknown): string {
@@ -135,7 +136,7 @@ export function admitMotionAeCustodyInput(value: unknown): void {
 		units += 1;
 		if (typeof item === 'string') units += item.length;
 		if (units > limits.jsonBytes) throw new RangeError('AE exchange input budget exceeded.');
-		if (item === null || typeof item !== 'object') return;
+		if (!isObjectValue(item)) return;
 		if (active.has(item)) throw new TypeError('AE exchange contains a cyclic object.');
 		active.add(item);
 		const array = Array.isArray(item);

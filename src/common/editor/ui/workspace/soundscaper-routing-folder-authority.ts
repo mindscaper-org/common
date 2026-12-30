@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { MixerEdgeV21, MixerGraphV21 } from '../../mixer-graph-v21.ts';
+import { isObjectValue } from '../../../foundation/object-value.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 
@@ -147,7 +148,7 @@ function routingEdgeAuthorityKey(edgeValue: unknown): string {
 }
 
 function record(value: unknown): DataRecord | null {
-	return value !== null && typeof value === 'object' && !Array.isArray(value) ? value as DataRecord : null;
+	return isObjectValue(value) && !Array.isArray(value) ? value as DataRecord : null;
 }
 
 function records(value: unknown): DataRecord[] {

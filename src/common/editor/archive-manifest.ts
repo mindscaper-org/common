@@ -3,6 +3,7 @@
 import { createDigest as createScapeDigest, digestBytes as digestScapeBytes, hex as scapeHex } from '../media/bytes.ts';
 import { portableFileStem } from './portable-file-stem.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isObjectValue } from '../foundation/object-value.ts';
 
 /**
  * Checksum manifests for project archives.
@@ -341,7 +342,7 @@ export async function saveArchiveManifest(
 			mimeType: serialized.mimeType,
 			blob: new Blob([serialized.text], { type: serialized.mimeType }),
 		});
-		if (saved !== null && typeof saved === 'object' && 'cancelled' in saved && saved.cancelled === true) {
+		if (isObjectValue(saved) && 'cancelled' in saved && saved.cancelled === true) {
 			return Object.freeze({ ...serialized, cancelled: true });
 		}
 	}

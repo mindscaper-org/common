@@ -9,6 +9,7 @@ import type { RecordingInputAccessOptions } from '../recording-input-options.ts'
 import { normalizeRecordingSampleRate } from '../controller/recording/recording-model.ts';
 import { guardSoundscaperNativeAudioOutput, selectSoundscaperBrowserAudioOutput } from '../soundscaper-native-audio-renderer.ts';
 import { guardSoundscaperDefaultRecordingInput, registerSoundscaperNativeRecordingInput, type NativeRecordingInputRequest } from '../soundscaper-native-audio-capture.ts';
+import { thrownValueMessage } from '../../foundation/thrown-value-message.ts';
 
 interface AudioHostPreferences {
 	readonly inputAccess?: boolean;
@@ -187,7 +188,7 @@ export function createSoundscaperAudioHostRuntime(options: Readonly<{
 		if (busy()) throw new AudioHostError('recording-active', 'Stop recording or cancel scheduled recording before changing audio devices.');
 	}
 	function publishFailure(error: unknown): void {
-		publish({ error: errorMessage(error), failureCode: error instanceof AudioHostError ? error.code : 'operation' });
+		publish({ error: thrownValueMessage(error), failureCode: error instanceof AudioHostError ? error.code : 'operation' });
 	}
 	function enqueue(operation: () => Promise<void>, propagateFailure = false): Promise<void> {
 		const request = ++requestGeneration;
@@ -199,7 +200,7 @@ export function createSoundscaperAudioHostRuntime(options: Readonly<{
 			catch (error) { publishFailure(error); if (propagateFailure) throw error; }
 			finally {
 				try { await settleInputReplacement(disposed ? 'disposed' : request !== requestGeneration ? 'superseded' : completed ? 'ready' : 'failed'); }
-				catch (error) { publish({ error: error instanceof Error ? error.message : String(error), failureCode: 'operation' }); }
+				catch (error) { publish({ error: thrownValueMessage(error), failureCode: 'operation' }); }
 				requestedKey = preferenceKey(); publish({ pending: false });
 			}
 		});
@@ -331,10 +332,10 @@ export function createSoundscaperAudioHostRuntime(options: Readonly<{
 				if (replacesOutput) guardSoundscaperNativeAudioOutput(context);
 				if (!trialContext && context !== previousContext) await closeSessions(undefined, context);
 				recovery = trialContext || context !== previousContext ? await restoreRateRoutes(previousRoutes) : [];
-			} catch (failure) { recovery = [errorMessage(failure)]; }
+			} catch (failure) { recovery = [thrownValueMessage(failure)]; }
 			connectedKey = recovery.length ? '' : previousConnection;
 			const failure = recovery.length
-				? new AudioHostError('session-open', `${errorMessage(error)} The previous audio route could not be restored. ${recovery.join(' ')}`)
+				? new AudioHostError('session-open', `${thrownValueMessage(error)} The previous audio route could not be restored. ${recovery.join(' ')}`)
 				: error;
 			// Only a recovered input can support idle microphone metering.
 			if (![...sessions.values()].some(({ state, request }) => state === 'bound' && request.direction !== 'output')) throw failure;
@@ -351,7 +352,7 @@ export function createSoundscaperAudioHostRuntime(options: Readonly<{
 		for (const request of requests) {
 			const retained = new Set(sessions.keys());
 			try { await openBoundRequests([request]); }
-			catch (error) { await closeSessions(retained); failures.push(errorMessage(error)); }
+			catch (error) { await closeSessions(retained); failures.push(thrownValueMessage(error)); }
 		}
 		return failures;
 	}
@@ -477,7 +478,7 @@ export function createSoundscaperAudioHostRuntime(options: Readonly<{
 			catch (error) {
 				assertActive();
 				await closeSessions(retained);
-				failures.push(errorMessage(error).trim());
+				failures.push(thrownValueMessage(error).trim());
 			}
 		}
 		return failures.length > (unavailable ? 1 : 0) ? new AudioHostError('session-open', failures.join('\n')) : unavailable;
@@ -545,5 +546,3 @@ export function createSoundscaperAudioHostRuntime(options: Readonly<{
 		publish({ host });
 	}
 }
-
-function errorMessage(error: unknown): string { return error instanceof Error ? error.message : String(error); }

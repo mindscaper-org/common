@@ -12,6 +12,7 @@ import type { NativeChildIsolationArtifactDescriptor, NativeChildIsolationLaunch
 import type { ExternalWineInstallation } from './external-wine.ts';
 import { resolveWineServer, resolveWineSharedServices } from './wine-server.ts';
 import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 interface WinePluginSupervision {
 	readonly kind: 'wine-plugin-process-supervised'; readonly target: 'linux-x64'; readonly pid: number;
@@ -20,7 +21,7 @@ interface WinePluginSupervision {
 export type WinePluginProcessLaunch = Omit<NativeChildIsolationLaunch, 'enforcement'> & { readonly enforcement: WinePluginSupervision };
 const supervised = new WeakSet<object>();
 export function isWinePluginSupervised(value: unknown): value is WinePluginSupervision {
-	return value !== null && typeof value === 'object' && supervised.has(value);
+	return isObjectValue(value) && supervised.has(value);
 }
 
 export function createWinePluginLauncher(options: Readonly<{

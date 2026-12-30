@@ -7,6 +7,7 @@ import type { Audacity41NativeStep } from '../../audacity-41-macro-step.ts';
 import { isEffectMacroStepType } from '../../effect-macro-steps.ts';
 import { audacity41StepForCommand, isMacroCommandStep, normalizeMacroCommandStep } from '../../macro-command-steps.ts';
 import { planAudacityMacroReferences, type SavedMacroReference } from './internal/macro/audacity-macro-references.ts';
+import { thrownValueMessage } from '../../../foundation/thrown-value-message.ts';
 
 export type MacroFileBatchDefinition =
 	| Readonly<{ kind: 'script'; name: string; source: string }>
@@ -109,10 +110,10 @@ export async function runMacroFileBatch<Input extends Readonly<{ name: string }>
 			else if (nextOutput !== plan.outputCount) throw new Error('The macro did not complete its planned exports.');
 			row = { name: input.name, status: 'completed' };
 		} catch (error) {
-			row = { name: input.name, status: request.signal.aborted ? 'cancelled' : 'failed', message: error instanceof Error ? error.message : String(error) };
+			row = { name: input.name, status: request.signal.aborted ? 'cancelled' : 'failed', message: thrownValueMessage(error) };
 		} finally {
 			try { await session?.dispose(); }
-			catch (error) { cleanupMessage = error instanceof Error ? error.message : String(error); }
+			catch (error) { cleanupMessage = thrownValueMessage(error); }
 		}
 		rows.push(cleanupMessage === undefined ? row : { ...row, cleanupMessage });
 		request.onProgress?.(rows.slice(), request.items.length, null);

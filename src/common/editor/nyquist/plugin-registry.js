@@ -1,5 +1,6 @@
 import { parseNyquistPlugin } from "./plugin-parser.js";
 import { NYQUIST_BUNDLED_PLUGIN_CATALOG } from "./plugins/catalog.js";
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 function freezeControl(control) {
 	return Object.freeze({
@@ -40,7 +41,7 @@ export function listNyquistPlugins(filters = {}) {
 }
 
 function resolvePlugin(idOrPlugin) {
-	const id = typeof idOrPlugin === "object" && idOrPlugin !== null
+	const id = isObjectValue(idOrPlugin)
 		? idOrPlugin.id
 		: idOrPlugin;
 	const plugin = getNyquistPlugin(id);

@@ -15,6 +15,7 @@ import {
 	admitAudioEditorProjectValidationStructure,
 	resolveAudioEditorProjectValidationLimits,
 } from './project-validation-budget.ts';
+import { isObjectValue } from '../foundation/object-value.ts';
 
 export const AUDIO_EDITOR_TIMELINE_ANNOTATION_COLORS = Object.freeze([
 	'auto',
@@ -427,7 +428,7 @@ function collectionBeatFrameResolver(
 	annotations: readonly unknown[],
 ): BeatFrameResolver | undefined {
 	const sampleRate = positiveSafeInteger(context?.sampleRate, 'annotation context sampleRate');
-	const sampleOnly = annotations.every(annotation => annotation !== null && typeof annotation === 'object'
+	const sampleOnly = annotations.every(annotation => isObjectValue(annotation)
 		&& Object.getOwnPropertyDescriptor(annotation, 'anchor')?.value === 'sample');
 	if (!sampleOnly) return createIndexedBeatFrameProjector(context.tempoMap, sampleRate);
 	validatedHoldTempoEvents(context.tempoMap);

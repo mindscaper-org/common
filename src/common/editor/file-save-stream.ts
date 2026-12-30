@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isObjectValue } from '../foundation/object-value.ts';
+
 const DEFAULT_WRITE_CHUNK_BYTES = 1024 * 1024;
 const MAXIMUM_WRITE_CHUNK_BYTES = 4 * 1024 * 1024;
 
@@ -376,7 +378,7 @@ function createPreparedDirectSave(options: Readonly<{
 		abortPromise ??= backend.abort(abortReason);
 		try { await abortPromise; }
 		catch (error) {
-			if (typeof reason === 'object' && reason !== null && cleanupFailures.has(reason)) throw reason;
+			if (isObjectValue(reason) && cleanupFailures.has(reason)) throw reason;
 			throw error;
 		}
 	}

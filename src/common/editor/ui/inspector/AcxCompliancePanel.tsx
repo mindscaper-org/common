@@ -8,6 +8,7 @@ import { editorProjectEditSessionKey } from '../project-edit-session-key.ts';
 import { macroFileName, type InspectorFileService } from './inspector-helpers.ts';
 import type { ACX_COMPLIANCE_COPY } from '../../../i18n/editor-acx-compliance-copy.ts';
 import './acx-compliance-panel.css';
+import { thrownValueMessage } from '../../../foundation/thrown-value-message.ts';
 
 type Copy = Readonly<Record<keyof typeof ACX_COMPLIANCE_COPY, string>>;
 interface Props {
@@ -55,7 +56,7 @@ function AcxComplianceContent({ controller, snapshot, copy, commonCopy, locale, 
 		void Promise.resolve().then(() => operationRef.current === request ? operation() : null).then(value => {
 			if (operationRef.current === request) accept(value);
 		}).catch((cause: unknown) => {
-			if (operationRef.current === request) setError(cause instanceof Error ? cause.message : String(cause));
+			if (operationRef.current === request) setError(thrownValueMessage(cause));
 		}).finally(() => {
 			if (operationRef.current === request) setPending(false);
 		});

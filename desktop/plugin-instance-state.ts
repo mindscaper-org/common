@@ -29,6 +29,7 @@ import {
 	MAXIMUM_HELPER_WIRE_MESSAGE_BYTES,
 	assertHelperWireEnvelope,
 } from './helper-wire-admission.ts';
+import { thrownValueMessage } from '../src/common/foundation/thrown-value-message.ts';
 
 /** Per-instance ceiling for one opaque state blob. */
 export const PLUGIN_OPAQUE_STATE_MAXIMUM_BYTES = 16 * 1024 * 1024;
@@ -315,7 +316,7 @@ export class PluginInstanceStateStore {
 			admitted = ordinaryBytes(request.bytes, PLUGIN_OPAQUE_STATE_MAXIMUM_BYTES, 'A plug-in opaque state');
 		} catch (error) {
 			const reported = typeof request.instanceId === 'string' ? request.instanceId : '';
-			return this.#reject(reported, oversizeClaim(error) ? 'oversize' : 'malformed', describeError(error));
+			return this.#reject(reported, oversizeClaim(error) ? 'oversize' : 'malformed', thrownValueMessage(error));
 		}
 		const previous = this.#retained.get(instanceId);
 		if (previous && previous.generation > generation) {
@@ -358,7 +359,7 @@ export class PluginInstanceStateStore {
 				Number.MAX_SAFE_INTEGER, 'declared plug-in opaque state length');
 		} catch (error) {
 			const reported = typeof report.instanceId === 'string' ? report.instanceId : '';
-			return this.#reject(reported, 'malformed', describeError(error));
+			return this.#reject(reported, 'malformed', thrownValueMessage(error));
 		}
 		return this.#reject(instanceId, 'oversize',
 			`A plug-in opaque state of ${declared} bytes exceeds the `
@@ -581,8 +582,4 @@ function boundedInteger(value: unknown, minimum: number, maximum: number, label:
 
 function oversizeClaim(error: unknown): boolean {
 	return error instanceof HelperContractViolationError && error.code === 'oversized';
-}
-
-function describeError(error: unknown): string {
-	return error instanceof Error ? error.message : String(error);
 }

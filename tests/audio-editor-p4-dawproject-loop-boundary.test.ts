@@ -11,6 +11,7 @@ import { importSoundscaperAudacityProject } from '../src/soundscaper/editor-auda
 import { validateSoundscaperProject } from '../src/soundscaper/editor-project-validation.ts';
 import { createFixture } from './helpers/native-project-service-fixture.ts';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 for (const [name, attributes, expectedStart, expectedDuration, loop, contentUnit] of [
 	['internal loop boundary', 'duration="2" loopStart="0" loopEnd="1"', 0, 96_000, { periodFrames: 48_000, offsetFrames: 0 }, 'seconds'],
@@ -43,6 +44,6 @@ for (const [name, attributes, expectedStart, expectedDuration, loop, contentUnit
 	assertPcmSamplesEqual(written, [...samples], 'the complete immutable media remains available for later edits');
 	const report = opened.report;
 	assert.ok(report && typeof report === 'object' && 'items' in report && Array.isArray(report.items));
-	assert.equal(report.items.some((item: unknown) => item !== null && typeof item === 'object'
+	assert.equal(report.items.some((item: unknown) => isObjectValue(item)
 		&& 'code' in item && item.code === 'dawproject.clip-loops-converted'), false);
 });

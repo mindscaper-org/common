@@ -4,9 +4,10 @@ import type { FramescaperWorkletRecordingControllerFactory } from './internal/br
 import type { RecordingAudioContext, RecordingControllerFactory, RecordingMediaStream } from '../recording/recording-transaction-types.ts';
 import { createRecordingController } from '../../recording.js';
 import { withFramescaperCaptureListeningOutput, type FramescaperCaptureListeningGain } from './internal/browser/framescaper-capture-listening-output.ts';
+import { isObjectValue } from '../../../foundation/object-value.ts';
 
 function object(value: unknown): value is Record<string, unknown> {
-	return value !== null && typeof value === 'object';
+	return isObjectValue(value);
 }
 
 function audioContext(value: unknown): value is RecordingAudioContext {

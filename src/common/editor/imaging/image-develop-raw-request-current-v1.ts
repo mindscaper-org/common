@@ -5,12 +5,13 @@ import { normalizeImageDevelopStateThroughV4 } from './image-develop-state-v4.ts
 import { prepareImageDevelopRawSourceCurrentV1 } from './image-develop-raw-source-current-v1.ts';
 import { prepareImageDevelopMaskOverlaySelectionV1 } from './image-develop-mask-overlay-v1.ts';
 import { captureRepairSignalV1, checkRepairSignalV1 } from './pixel-frame-repair-lifetime-v1.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 /** Capture the complete saved recipe, then authorize its actual source before
  * any sampling or adjustment. Only this ephemeral request loses the RAW slot;
  * the saved recipe and its Original binding retain their exact identities. */
 export function captureImageDevelopRawRequestCurrentV1(value: unknown) {
-	const signalField = typeof value === 'object' && value !== null ? Object.getOwnPropertyDescriptor(value, 'signal') : undefined;
+	const signalField = isObjectValue(value) ? Object.getOwnPropertyDescriptor(value, 'signal') : undefined;
 	if (signalField && !Object.hasOwn(signalField, 'value')) throw new TypeError('Current Develop signal must be own data.');
 	const signal = captureRepairSignalV1(signalField?.value), check = () => { checkRepairSignalV1(signal); };
 	check();

@@ -15,6 +15,7 @@ import {
 } from './helper-supervisor.ts';
 import { helperJobGrantResourceUsage } from './helper-job-grant.ts';
 import { HELPER_RESOURCE_HARD_LIMITS, HELPER_SPEECH_RECOGNITION_MAXIMUM_RSS_BYTES } from './helper-resource-policy.ts';
+import { thrownValueMessage } from '../src/common/foundation/thrown-value-message.ts';
 
 const STREAMING_ENHANCEMENT_PROFILING_MAXIMUM_RSS_BYTES = 2 * 1024 ** 3;
 
@@ -169,7 +170,7 @@ function translateError(jobId: string, error: unknown, aborted = false): Assista
 	if (aborted || isAbortError(error)) {
 		return new AssistanceJobError(jobId, 'The assistance job was cancelled.', 'cancelled');
 	}
-	return new AssistanceJobError(jobId, error instanceof Error ? error.message : String(error), 'helper-error');
+	return new AssistanceJobError(jobId, thrownValueMessage(error), 'helper-error');
 }
 
 function isAbortError(error: unknown): boolean {

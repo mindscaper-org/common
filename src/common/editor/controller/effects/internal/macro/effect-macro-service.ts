@@ -35,6 +35,7 @@ import { macroRackHistoryFrames, macroRackHistoryScratchBytes } from './macro-ra
 import { macroPlanPeakBytes } from './macro-plan-memory.ts';
 import type { RunStreamedEffects } from '../streamed/streamed-effect-service.ts';
 import { canStreamEffectMacro } from '../../../../streamed-effects/admission.ts';
+import { isObjectValue } from '../../../../../foundation/object-value.ts';
 
 const EFFECT_MACRO_TASK = 'selection-effect-macro';
 
@@ -541,7 +542,7 @@ function projectIsCurrent<Buffer>(runtime: EffectMacroServiceRuntime<Buffer>, to
 }
 
 function isCancellation(error: unknown): boolean {
-	return typeof error === 'object' && error !== null
+	return isObjectValue(error)
 		&& (('name' in error && error.name === 'AbortError')
 			|| ('code' in error && (error.code === 'PROJECT_CHANGED' || error.code === 'DISPOSED')));
 }

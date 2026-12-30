@@ -28,6 +28,7 @@ import { createSoundscaperScapeNativeRuntime } from '../src/soundscaper/editor-s
 import { settle } from './helpers/async-test-control.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 const { createAudioEditorController } = await import('../src/common/editor/app.js');
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 
@@ -117,7 +118,7 @@ test('file-saving observations and close checks do not clone session undo histor
 	const clone = structuredClone;
 	const cloneHistory = t.mock.method(globalThis, 'structuredClone', (value: unknown) => clone(value));
 	const materialized = (key: string) => cloneHistory.mock.calls.some(({ arguments: [value] }) => (
-		typeof value === 'object' && value !== null && Object.hasOwn(value, key)
+		isObjectValue(value) && Object.hasOwn(value, key)
 	));
 
 	observe();

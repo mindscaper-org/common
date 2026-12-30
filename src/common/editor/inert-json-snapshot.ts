@@ -2,6 +2,7 @@
 
 import { readClosedDomainArray } from '../foundation/closed-domain-value.ts'
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
+import { isObjectValue } from '../foundation/object-value.ts';
 
 export interface InertJsonSnapshotOptions {
 	readonly maximumArrayLength: number
@@ -46,7 +47,7 @@ function snapshot(
 		seen.delete(value)
 		return Object.freeze(output)
 	}
-	if (typeof value !== 'object' || value === null) {
+	if (!isObjectValue(value)) {
 		throw new TypeError(`${name} must contain inert JSON-compatible values`)
 	}
 	if (seen.has(value)) throw new TypeError(`${name} must not be cyclic`)

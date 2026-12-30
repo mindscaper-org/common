@@ -8,6 +8,7 @@ import { createVideoExportPlan } from '../src/common/editor/video-export.js';
 import { createEditorVideoExportAction } from '../src/common/editor/controller/export/internal/video/video-export-service.ts';
 import { createFixture } from './helpers/export-service-fixture.ts';
 import { deferred } from './helpers/async-test-control.ts';
+import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
 function project(title = 'caption') {
 	const source = createVideoSource({ id: 'video-source', name: 'camera.mp4', storageKey: 'media/camera.mp4',
@@ -53,9 +54,9 @@ test('MI07: burned caption wrapping preserves decomposed accented characters', (
 	const plan = createVideoExportPlan(project(text), { includeAudio: false,
 		canvas: { size: { width: 1_080, height: 1_920 } }, captions: { trackId: 'labels', mux: false, burnIn: true } });
 	const burnIn: unknown = plan.filterPlan.burnIn;
-	assert.ok(burnIn !== null && typeof burnIn === 'object' && 'cues' in burnIn && Array.isArray(burnIn.cues));
+	assert.ok(isObjectValue(burnIn) && 'cues' in burnIn && Array.isArray(burnIn.cues));
 	const cue: unknown = burnIn.cues[0];
-	assert.ok(cue !== null && typeof cue === 'object' && 'text' in cue && typeof cue.text === 'string');
+	assert.ok(isObjectValue(cue) && 'text' in cue && typeof cue.text === 'string');
 	assert.doesNotMatch(cue.text, /\n\p{M}/u);
 	assert.equal(cue.text.replaceAll('\n', ''), text);
 });

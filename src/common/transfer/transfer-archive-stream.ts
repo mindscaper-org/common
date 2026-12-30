@@ -30,6 +30,7 @@ import {
 	type CrossProductHandoffReportSidecarV1,
 } from './cross-product-handoff-report-sidecar.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isObjectValue } from '../foundation/object-value.ts';
 
 /**
  * Mirrors `PROJECT_TRANSFER_MAX_ENTRY_BYTES` in the handshake module.
@@ -339,7 +340,7 @@ export interface TransferConversionReportDownload {
 export async function downloadTransferArchives(
 	options: DownloadTransferArchivesOptions,
 ): Promise<TransferDownloadReport> {
-	if (options === null || typeof options !== 'object') {
+	if (!isObjectValue(options)) {
 		throw new TypeError('Downloading transfer archives needs an options record.');
 	}
 	const save = options.save;
@@ -464,7 +465,7 @@ export function requireTransferRuntime<T extends { readonly runtime: TransferRun
 	options: T,
 	label: string,
 ): T {
-	if (options === null || typeof options !== 'object') {
+	if (!isObjectValue(options)) {
 		throw new TypeError(`A record of options is required for ${label}.`);
 	}
 	const runtime = (options as unknown as { runtime?: Record<string, unknown> }).runtime;

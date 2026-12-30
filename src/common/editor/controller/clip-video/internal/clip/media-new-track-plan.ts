@@ -5,6 +5,7 @@ import { createAddTrackCommand } from '../../../../commands/factories.ts';
 import type { AudioEditorCommand } from '../../../../commands/protocol.ts';
 import type { ClipTransformClip, ClipTransformProject, ClipTransformTrack } from './clip-domain-types.ts';
 import { isFramescaperSequenceProjectSchema } from '../../../../project-schema-version.ts';
+import { isObjectValue } from '../../../../../foundation/object-value.ts';
 
 /** New destination lanes retain the owning programme of the material they copy. */
 export function clipNewTrackSequencePlacement(project: ClipTransformProject, sourceTrackId: string): Readonly<{ sequenceId?: string }> {
@@ -15,7 +16,7 @@ function prepareSequencePlacements(project: ClipTransformProject): (trackId: str
 	const owners = new Map<string, string>();
 	if (isFramescaperSequenceProjectSchema(project) && Array.isArray(project.sequences)) {
 		for (const value of project.sequences as unknown[]) {
-			if (value === null || typeof value !== 'object' || !('id' in value) || typeof value.id !== 'string'
+			if (!isObjectValue(value) || !('id' in value) || typeof value.id !== 'string'
 				|| !('trackIds' in value) || !Array.isArray(value.trackIds)) continue;
 			for (const trackId of value.trackIds as unknown[]) if (typeof trackId === 'string' && !owners.has(trackId)) owners.set(trackId, value.id);
 		}

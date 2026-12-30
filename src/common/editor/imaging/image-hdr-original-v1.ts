@@ -8,6 +8,7 @@ import { captureRepairSignalV1, checkRepairSignalV1, RepairTaskBudgetV1, withRep
 import { IMAGE_HDR_ORIGINAL_MAGIC_V1, IMAGE_HDR_ORIGINAL_LIMITS_V1 as LIMITS } from './image-hdr-original-profile-v1.ts';
 import { normalizeImageHdrOriginalProvenanceV1,
 	serializeImageHdrOriginalProvenanceV1, type ImageHdrOriginalProvenanceV1 } from './image-hdr-original-contract-v1.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 export interface ImageHdrOriginalFrameV1 {
 	readonly descriptor: Readonly<PixelFrameDescriptorV1 & { sampleFormat: 'float32'; primaries: 'srgb'; transfer: 'linear' }>;
@@ -217,7 +218,7 @@ function binary(value: unknown): Binary {
 	return { bytes: new NativeBytes(backing, offset, length), physicalBytes: Number(Reflect.apply(SIZE, backing, [])) };
 }
 function signalBeforeMetadata(value: unknown): AbortSignal | undefined {
-	const own = typeof value === 'object' && value !== null ? Object.getOwnPropertyDescriptor(value, 'signal') : undefined;
+	const own = isObjectValue(value) ? Object.getOwnPropertyDescriptor(value, 'signal') : undefined;
 	if (own && !Object.hasOwn(own, 'value')) throw new TypeError('HDR cancellation requires own signal data.');
 	const signal = captureRepairSignalV1(own?.value); checkRepairSignalV1(signal);
 	// Requests and option bags have separate owning closed-record admission.

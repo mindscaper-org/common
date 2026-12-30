@@ -11,6 +11,7 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { DesktopStorageCopyStage } from './desktop-storage-copy-stage.ts';
 import { syncDirectory } from './desktop-directory-durability.ts';
 import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
+import { thrownValueMessage } from '../src/common/foundation/thrown-value-message.ts';
 
 export interface DesktopStorageMigrationEntry {
 	readonly source: string;
@@ -133,7 +134,7 @@ function migrationFailure(
 	entry: DesktopStorageMigrationEntry, cause: unknown, purpose: PreflightPurpose,
 	Failure: new (message: string, options: ErrorOptions) => Error = Error,
 ): Error {
-	const reason = cause instanceof Error ? cause.message : String(cause);
+	const reason = thrownValueMessage(cause);
 	const recovery = purpose === 'selection' ? 'Choose a different temporary data folder.'
 		: 'Resolve the conflicting or unsupported paths and restart.';
 	return new Failure(

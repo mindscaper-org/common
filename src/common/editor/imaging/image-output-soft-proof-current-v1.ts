@@ -8,6 +8,7 @@ import { normalizeImageOutputColorProfileV1, prepareImageOutputColorProfileV1, w
 import type { PixelFrameHistogramV1 } from './pixel-frame-histogram-v1.ts';
 import { fitPixelSizeV1 } from './pixel-frame-resize-v1.ts';
 import { captureRepairSignalV1, checkRepairSignalV1, RepairTaskBudgetV1, withRepairPixelFrameLifetimeV1 } from './pixel-frame-repair-lifetime-v1.ts';
+import { isObjectValue } from '../../foundation/object-value.ts';
 
 export interface ImageOutputSoftProofCurrentV1 { readonly profile: ImageOutputColorProfileV1; readonly bitDepth: 8 | 16; }
 export interface ImageOutputSoftProofFrameCurrentV1 {
@@ -41,7 +42,7 @@ export function prepareImageOutputSoftProofCurrentV1(value: unknown): Readonly<I
  * No encoded plane or target clipping ever feeds back into Develop. */
 export async function withImageOutputSoftProofCurrentV1<Result>(value: unknown,
 	consume: (view: Readonly<ImageOutputSoftProofFrameCurrentV1>) => Result | Promise<Result>, resolution: 'proxy' | 'full' = 'proxy'): Promise<Result> {
-	const ownSignal = typeof value === 'object' && value !== null ? Object.getOwnPropertyDescriptor(value, 'signal') : undefined;
+	const ownSignal = isObjectValue(value) ? Object.getOwnPropertyDescriptor(value, 'signal') : undefined;
 	if (ownSignal && !Object.hasOwn(ownSignal, 'value')) throw new TypeError('Soft proof cancellation requires own data.');
 	const signal = captureRepairSignalV1(ownSignal?.value), check = () => { checkRepairSignalV1(signal); }; check();
 	const input = record(value, 'soft proof frame', ['frame', 'softProof', 'signal'], ['frame', 'softProof']);
@@ -49,7 +50,7 @@ export async function withImageOutputSoftProofCurrentV1<Result>(value: unknown,
 	if (resolution !== 'proxy' && resolution !== 'full') throw new RangeError('Unknown soft-proof display resolution.');
 	if (typeof consume !== 'function') throw new TypeError('Soft proof requires a scoped consumer.');
 	const raw = field(input, 'frame', 'soft proof frame');
-	if (typeof raw !== 'object' || raw === null) throw new TypeError('Soft proof requires a frame.');
+	if (!isObjectValue(raw)) throw new TypeError('Soft proof requires a frame.');
 	const sourcePlan = admitPixelFrameV1(field(raw as Readonly<Record<string, unknown>>, 'descriptor', 'soft proof source'), { profiles: PROFILES, limits: FULL });
 	if (sourcePlan.descriptor.sampleFormat === 'float32') admitPixelFrameV1(sourcePlan.descriptor, { profiles: PROFILES, limits: NATIVE });
 	const size = resolution === 'proxy' ? fitPixelSizeV1(sourcePlan.descriptor.width, sourcePlan.descriptor.height, 2048, 2048) : sourcePlan.descriptor;

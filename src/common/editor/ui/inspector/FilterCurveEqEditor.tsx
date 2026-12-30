@@ -15,6 +15,7 @@ import { CommitField, DesignCheckbox } from './inspector-controls.jsx';
 import { useEqDraftFrame, useFilterEqGrid, useFilterEqPolyline, useFilterResponseFrequencies } from './useEqPresentation.ts';
 import { moveFilterCurvePointByKey } from './filter-curve-keyboard.ts';
 import { filterCurveCanInvert, invertFilterCurve } from './filter-curve-inversion.ts';
+import { thrownValueMessage } from '../../../foundation/thrown-value-message.ts';
 
 interface Props {
 	readonly name: string;
@@ -77,7 +78,7 @@ export default function FilterCurveEqEditor({
 		void import('../../audacity-effects/filter-curve-response.ts')
 			.then((module) => active ? module.filterCurveResponse(points, sampleRate, filterLength, linearFrequencyScale, frequencies) : EMPTY)
 			.then((next) => { if (active) setResponse(next); })
-			.catch((error: unknown) => { if (active) setResponseError(error instanceof Error ? error.message : String(error)); });
+			.catch((error: unknown) => { if (active) setResponseError(thrownValueMessage(error)); });
 		return () => { active = false; };
 	}, [points, sampleRate, filterLength, linearFrequencyScale, frequencies]);
 
