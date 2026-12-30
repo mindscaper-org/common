@@ -4,6 +4,7 @@
 // Only follow the live sampleblocks tree. Never scan detached/deleted records
 // or guess the continuation of a broken chain from adjacent disk pages.
 import { AUP4_MAX_BLOCK_SAMPLES } from './aup4-profile-values.js';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export class AudacitySqlitePageError extends Error {}
 
@@ -34,7 +35,7 @@ export async function createAudacitySqlitePageReader(source: AudacityPageSource,
 		if (!validPage(id) || isFree(id)) throw new AudacitySqlitePageError('Invalid SQLite freelist; refusing to resurrect deleted audio.');
 		free[id >>> 3] = free[id >>> 3]! | (1 << (id & 7));
 	};
-	function validPage(id: number): boolean { return Number.isSafeInteger(id) && id >= 1 && id <= pageCount; }
+	function validPage(id: number): boolean { return isSafeIntegerInRange(id, 1) && id <= pageCount; }
 	async function page(id: number): Promise<Uint8Array> {
 		if (!validPage(id)) throw new AudacitySqlitePageError('SQLite page pointer is outside the source.');
 		const bytes = await source.read((id - 1) * pageSize, pageSize);
@@ -58,7 +59,7 @@ export async function createAudacitySqlitePageReader(source: AudacityPageSource,
 	}
 
 	async function findCell(blockId: number): Promise<{ bytes: Uint8Array; offset: number; tree: Set<number> }> {
-		if (!Number.isSafeInteger(blockId) || blockId < 1) throw new AudacitySqlitePageError('Invalid block identity.');
+		if (!isSafeIntegerInRange(blockId, 1)) throw new AudacitySqlitePageError('Invalid block identity.');
 		const tree = new Set<number>();
 		let id = rootPage;
 		for (let depth = 0; depth < 64; depth++) {

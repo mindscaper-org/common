@@ -7,6 +7,7 @@ import type {
 	AssistanceOutputReservation,
 	AssistanceStagedInputClaim,
 } from './assistance-data-claims.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 const OPAQUE_ID = /^[a-f\d]{40}$/u;
 
@@ -43,7 +44,7 @@ export function opaqueId(value: unknown, label: string): string {
 
 export function limit(value: unknown, fallback: number, maximum: number, label: string): number {
 	const selected = value === undefined ? fallback : value;
-	if (!Number.isSafeInteger(selected) || Number(selected) < 1 || Number(selected) > maximum) throw new RangeError(
+	if (!isSafeIntegerInRange(selected, 1) || Number(selected) > maximum) throw new RangeError(
 		`The ${label} limit is outside its hard bound.`,
 	);
 	return Number(selected);

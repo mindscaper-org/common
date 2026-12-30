@@ -17,6 +17,7 @@ import {
 } from './timeline-annotation-ui-model.ts';
 import { useTimelineAnnotationModels } from './useTimelineAnnotationModels.ts';
 import { planTimelineAnnotationMove } from './timeline-annotation-move-preview.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 const EMPTY_SELECTION = Object.freeze([]);
 
@@ -262,7 +263,7 @@ export function useTimelineAnnotationInteractions({
 
 function integerFrame(value) {
 	const frame = Number(value);
-	if (!Number.isSafeInteger(frame) || frame < 0) throw new RangeError('Annotation frame must be a non-negative safe integer.');
+	if (!isSafeIntegerInRange(frame, 0)) throw new RangeError('Annotation frame must be a non-negative safe integer.');
 	return frame;
 }
 

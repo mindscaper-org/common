@@ -11,6 +11,7 @@ import {
 	VIDEO_TIMING_ASSET_MAXIMUM_TIMESCALE,
 	type VideoTimingAssetReference,
 } from './video-timing-asset-reference.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export {
 	normalizeVideoTimingAssetReference,
@@ -286,7 +287,7 @@ export class VideoTimingAssetStore {
 		const record = this.#records.get(key);
 		if (!record) throw new ReferenceError('The timing asset is missing.');
 		const bytes = record.bytes.slice();
-		if (!Number.isSafeInteger(offset) || offset < 0 || offset >= bytes.length) {
+		if (!isSafeIntegerInRange(offset, 0) || offset >= bytes.length) {
 			throw new RangeError('The timing corruption offset is outside the stored asset.');
 		}
 		const current = bytes[offset];
@@ -364,7 +365,7 @@ function positiveInt64(value: unknown, name: string): bigint {
 }
 
 function positiveSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) <= 0) throw new RangeError(`${name} must be a positive safe integer.`);
+	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`${name} must be a positive safe integer.`);
 	return Number(value);
 }
 

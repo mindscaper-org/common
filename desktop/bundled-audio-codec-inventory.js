@@ -45,6 +45,7 @@ export const COMMON_CODEC_CONTROL_DEPENDENCIES = Object.freeze([
 	'src/common/editor/wavpack-float32-chunk-layout.js',
 	'src/common/foundation/non-array-object.js',
 	'src/common/foundation/number-clamp.js',
+	'src/common/foundation/safe-integer-range.js',
 ]);
 
 const COMMON_EXECUTION_DEPENDENCIES = Object.freeze([...COMMON_CODEC_CONTROL_DEPENDENCIES,

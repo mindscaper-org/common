@@ -14,6 +14,7 @@ import {
 } from './audio-track-freeze-v21.ts';
 import type { AudioProductionCommandPayloads } from './commands/audio-production.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 type Awaitable<Value> = Value | Promise<Value>;
@@ -512,14 +513,14 @@ function throwIfAborted(signal: AbortSignal | undefined): void {
 }
 
 function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0 || Object.is(value, -0)) {
+	if (!isSafeIntegerInRange(value, 0) || Object.is(value, -0)) {
 		throw new RangeError(`${name} must be a nonnegative safe integer.`);
 	}
 	return Number(value);
 }
 
 function positiveSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1 || Object.is(value, -0)) {
+	if (!isSafeIntegerInRange(value, 1) || Object.is(value, -0)) {
 		throw new RangeError(`${name} must be a positive safe integer.`);
 	}
 	return Number(value);

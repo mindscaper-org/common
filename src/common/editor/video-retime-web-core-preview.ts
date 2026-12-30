@@ -15,6 +15,7 @@ import {
 import type { VideoTimingAssetReference, VideoTimingIndex } from './video-timing-asset.ts';
 import { videoTimelineDurationFrames } from './video-timeline.js';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export interface VideoRetimeWebCorePreviewRequest {
 	readonly project: Readonly<Record<string, unknown>>;
@@ -64,8 +65,7 @@ export function createVideoRetimeWebCorePreviewResolver(
 			const sourceId = identifier(data(source, 'id', 'web-core retime preview source'), 'source.id');
 			if (retimed.get(clipId) !== sourceId) return null;
 			const timelineSample = data(value, 'timelineSample', 'web-core retime preview picture request');
-			if (typeof timelineSample !== 'number' || !Number.isSafeInteger(timelineSample)
-				|| timelineSample < 0 || timelineSample >= endFrame) return null;
+			if (typeof timelineSample !== 'number' || !isSafeIntegerInRange(timelineSample, 0) || timelineSample >= endFrame) return null;
 			const picture = resolveVideoRetimeExactPictureOrdinal(authority, {
 				outputOrdinal: timelineSample,
 				clipId,
@@ -156,7 +156,7 @@ function identifier(value: unknown, name: string): string {
 }
 
 function positiveInteger(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1) {
+	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1)) {
 		throw new RangeError(`${name} must be a positive safe integer.`);
 	}
 	return value;

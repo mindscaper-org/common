@@ -26,6 +26,7 @@ import {
 	type HoldTempoMap,
 	type Rational,
 } from './timeline-time.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export const AUTOMATION_LANE_MAXIMUM_POINTS_V21 = 4_096;
 export const AUTOMATION_LANE_MAXIMUM_LANES_V21 = 4_096;
@@ -394,14 +395,14 @@ function finiteNumber(value: unknown, name: string): number {
 }
 
 function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0 || Object.is(value, -0)) {
+	if (!isSafeIntegerInRange(value, 0) || Object.is(value, -0)) {
 		throw new RangeError(`${name} must be a non-negative safe integer.`);
 	}
 	return Number(value);
 }
 
 function positiveSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) <= 0) {
+	if (!isSafeIntegerInRange(value, 1)) {
 		throw new RangeError(`${name} must be a positive safe integer.`);
 	}
 	return Number(value);

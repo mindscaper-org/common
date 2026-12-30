@@ -2,6 +2,7 @@
 
 import { AUDACITY_EFFECT_DEFINITIONS } from '../audacity-effects/manifest.js';
 import { resolveEditingSelectionAuthority, type EditingAuthorityProject } from '../commands/editing-selection-authority.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 /** Match the processor's per-target limit, including independent clip and source selections. */
 export function repairSelectionAvailable(
@@ -10,7 +11,7 @@ export function repairSelectionAvailable(
 	sourceSelectionFrames?: number | null,
 ): boolean {
 	const limit = AUDACITY_EFFECT_DEFINITIONS['audacity-repair'].maximumInputFrames;
-	const supported = (frames: number | undefined): boolean => typeof frames === 'number' && Number.isSafeInteger(frames) && frames > 0 && frames <= limit;
+	const supported = (frames: number | undefined): boolean => typeof frames === 'number' && isSafeIntegerInRange(frames, 1) && frames <= limit;
 	if (sourceSelectionFrames != null) return supported(sourceSelectionFrames);
 	if (!project) return false;
 	const selection = project.selection;

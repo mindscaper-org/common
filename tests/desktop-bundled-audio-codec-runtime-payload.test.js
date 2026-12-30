@@ -68,6 +68,7 @@ test('staged manifest closes over control, helper, runner, ten modules, and ten 
 		'project-library-runtime/desktop/private-scratch-directory.js',
 		'project-library-runtime/src/common/foundation/non-array-object.js',
 		'project-library-runtime/src/common/foundation/number-clamp.js',
+		'project-library-runtime/src/common/foundation/safe-integer-range.js',
 		'bundled-audio-codec-electron-spawn.mjs',
 	]) assert.equal(fixture.manifest.files.some(({ path }) => path === required), true, required);
 	assert.equal(fixture.manifest.files.some(({ path }) => /ffmpeg/iu.test(path)), false);
@@ -126,6 +127,7 @@ test('staged manifest closes over control, helper, runner, ten modules, and ten 
 			'src/common/editor/wma/wma-pcm-layout.js',
 			'src/common/foundation/non-array-object.js',
 			'src/common/foundation/number-clamp.js',
+			'src/common/foundation/safe-integer-range.js',
 		].map((path) => {
 			const staged = fixture.manifest.files.find((file) => (
 				file.path === `project-library-runtime/${path}`

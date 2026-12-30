@@ -19,6 +19,7 @@ import { selectionEffectSpectralScratchBytes } from './selection-effect-spectral
 import { autoTuneOutputFrames, autoTunePeakBytes } from './first-party-effects/auto-tune/contract.ts';
 import { phaseCorrectionOutputFrames, phaseCorrectionPeakBytes } from './first-party-effects/phase-correction/contract.ts';
 import { matchEqOutputFrames, matchEqPeakBytes } from './first-party-effects/match-eq/contract.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 const FLOAT32_BYTES = Float32Array.BYTES_PER_ELEMENT;
 const MEMORY_ESTIMATE_OVERHEAD_BYTES = 2 * 1024 ** 2;
@@ -111,7 +112,7 @@ export async function auditionSelectionParametricEq(channels, sampleRate, params
 
 function positiveInteger(value, name, maximum = Number.MAX_SAFE_INTEGER) {
 	const number = Number(value);
-	if (!Number.isSafeInteger(number) || number <= 0 || number > maximum) {
+	if (!isSafeIntegerInRange(number, 1) || number > maximum) {
 		throw new RangeError(`${name} must be a positive safe integer.`);
 	}
 	return number;
@@ -119,7 +120,7 @@ function positiveInteger(value, name, maximum = Number.MAX_SAFE_INTEGER) {
 
 function nonNegativeInteger(value, name) {
 	const number = Number(value);
-	if (!Number.isSafeInteger(number) || number < 0) throw new RangeError(`${name} must be a non-negative safe integer.`);
+	if (!isSafeIntegerInRange(number, 0)) throw new RangeError(`${name} must be a non-negative safe integer.`);
 	return number;
 }
 

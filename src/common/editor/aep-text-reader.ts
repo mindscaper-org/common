@@ -2,6 +2,7 @@
 import { aepChild } from './aep-container.ts';
 import { aepNamed, aepNamedNodes, type AepLayer } from './aep-project-reader.ts';
 import { aepTextAt as at, parseAepTextDictionary, type AepTextValue } from './aep-text-dictionary.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 export interface AepTextRun { readonly text: string; readonly font: string; readonly size: number; readonly tracking: number; readonly argb: readonly number[] }
 export interface AepTextDocument {
 	readonly runs: readonly AepTextRun[]; readonly align: number; readonly lineHeight: number;
@@ -28,7 +29,7 @@ export function readAepText(layer: AepLayer): AepTextDocument | null {
 	let offset = 0; const runs: AepTextRun[] = [];
 	for (const entry of styles) {
 		const length = number(at(entry, '1')), style = at(entry, '0', '0', '6');
-		if (!Number.isSafeInteger(length) || length < 1 || offset + length > raw.length) throw new TypeError('AEP text run coverage is inconsistent.');
+		if (!isSafeIntegerInRange(length, 1) || offset + length > raw.length) throw new TypeError('AEP text run coverage is inconsistent.');
 		// A CRLF can straddle two styles. Its line break belongs to the CR run.
 		const beginsWithContinuation = raw[offset - 1] === '\r' && raw[offset] === '\n';
 		const start = offset + (beginsWithContinuation ? 1 : 0);
@@ -37,7 +38,7 @@ export function readAepText(layer: AepLayer): AepTextDocument | null {
 		// Keep the base style on empty text documents and omit styles used only by the final marker.
 		if (!visible && textEnd > 0) continue;
 		const fontIndex = number(at(style, '0')), font = at(root, '0', '1', '0', fontIndex, '0', '0', '0');
-		if (typeof font !== 'string' || !Number.isSafeInteger(fontIndex) || fontIndex < 0 || font.length > 512) throw new TypeError('AEP text face identity is unresolved.');
+		if (typeof font !== 'string' || !isSafeIntegerInRange(fontIndex, 0) || font.length > 512) throw new TypeError('AEP text face identity is unresolved.');
 		const text = visible.replace(/\r\n?/gu, '\n').replaceAll('\u0003', '\n').normalize('NFC');
 		const size = number(at(style, '1')), argb = numbers(at(style, '53', '0', '1'), 4), tracking = number(at(style, '8'), 0);
 		if (size <= 0 || size > 4096 || argb.some(channel => channel < 0 || channel > 1)) throw new RangeError('AEP text style exceeds editable bounds.');

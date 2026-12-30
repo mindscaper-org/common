@@ -3,6 +3,7 @@
 import type { AudioEditorClipboardTrack } from '../../commands/protocol.ts';
 import type { CurrentAudioEditorClipboardDescriptor as AudioEditorClipboard } from '../../commands/clipboard-command-v2.ts';
 import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 
@@ -131,7 +132,7 @@ function sourceChannelCounts(values: readonly unknown[]): ReadonlyMap<string, nu
 		const source = record(value, `paste source ${index}`);
 		const id = nonEmptyString(source.id, `paste source ${index}.id`);
 		const channelCount = Number(source.channelCount);
-		if (!Number.isSafeInteger(channelCount) || channelCount < 0 || channelCount > 32) {
+		if (!isSafeIntegerInRange(channelCount, 0, 32)) {
 			throw new RangeError(`Paste source ${id}.channelCount must be an integer from 0 through 32.`);
 		}
 		result.set(id, channelCount);

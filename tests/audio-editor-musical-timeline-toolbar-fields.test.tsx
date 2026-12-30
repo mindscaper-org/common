@@ -6,6 +6,7 @@ import React, { act } from 'react';
 
 import { MusicalTimelineControls } from '../src/common/editor/ui/toolbar/MusicalTimelineControls.jsx';
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 // The .jsx modules compile against the global React the browser build provides.
 (globalThis as unknown as { React: unknown }).React = React;
@@ -187,7 +188,7 @@ async function withMusicalToolbar(
 }
 
 function isPowerOfTwo(value: number): boolean {
-	return Number.isSafeInteger(value) && value >= 1 && (value & (value - 1)) === 0;
+	return isSafeIntegerInRange(value, 1) && (value & (value - 1)) === 0;
 }
 
 test('clearing the time signature numerator neither errors nor appends to the old digit', async () => {

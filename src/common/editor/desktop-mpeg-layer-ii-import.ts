@@ -3,6 +3,7 @@
 import type { StreamedAudioImportSession } from './browser-streamed-audio-import.ts';
 import type { WavPackImportGroupDecoder } from './browser-streamed-wavpack-import.ts';
 import type { BrowserContainerAudioSample } from './browser-container-audio-decode.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 const MAXIMUM_INPUT_BYTES = 32 * 1024 * 1024;
 const MAXIMUM_PCM_BYTES = 128 * 1024 * 1024;
@@ -19,7 +20,7 @@ export function openDesktopMpegLayerIIImportSession(
 	signal?.throwIfAborted();
 	const frames = Math.round(geometry.sampleRate * geometry.durationSeconds);
 	const bytes = frames * geometry.channelCount * 4;
-	if (!codec || file.size > MAXIMUM_INPUT_BYTES || !Number.isSafeInteger(bytes) || bytes < 1 || bytes > MAXIMUM_PCM_BYTES) {
+	if (!codec || file.size > MAXIMUM_INPUT_BYTES || !isSafeIntegerInRange(bytes, 1) || bytes > MAXIMUM_PCM_BYTES) {
 		throw new Error('Desktop MPEG LayerII import requires the utility codec and is limited to 32 MiB input and 128 MiB decoded PCM.');
 	}
 	let disposed = false;

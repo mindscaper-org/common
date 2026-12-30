@@ -28,6 +28,7 @@ import {
 	type HelperDataPlaneInputReservation,
 	validateHelperDataPlaneInputReservation,
 } from './helper-data-plane-input-reservation.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 export interface HelperDataPlaneIoPort {
 	postMessage(message: unknown): void;
@@ -375,7 +376,7 @@ class PortInbox {
 			|| typeof port.close !== 'function') {
 			throw new TypeError('A helper data-plane transfer requires one MessagePort.');
 		}
-		if (!Number.isSafeInteger(maximumQueuedMessages) || maximumQueuedMessages < 1
+		if (!isSafeIntegerInRange(maximumQueuedMessages, 1)
 			|| maximumQueuedMessages > HELPER_DATA_IN_FLIGHT_CHUNKS_MAXIMUM) {
 			throw new RangeError('A helper data-plane inbox requires its admitted in-flight bound.');
 		}

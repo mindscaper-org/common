@@ -9,6 +9,7 @@ import {
 import { loadReviewedEffectPackage } from './runtime.ts';
 import { createAudioWorkletLoadOnce } from '../audio-worklet-load-once.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export const REVIEWED_EFFECT_WORKLET_NAME = 'soundscaper-reviewed-effect-v1';
 
@@ -35,7 +36,7 @@ export async function createReviewedEffectRealtimeNode(
 		throw reviewedEffectError('REALTIME_NOT_APPROVED', 'This reviewed effect is not approved for realtime hosting.');
 	}
 	const channelCount = options.channelCount;
-	if (!Number.isSafeInteger(channelCount) || channelCount < 1
+	if (!isSafeIntegerInRange(channelCount, 1)
 		|| channelCount > descriptor.manifest.resources.maximumChannels) {
 		throw reviewedEffectError('INPUT_LIMIT', 'Reviewed realtime effect channel count exceeds its package limit.');
 	}

@@ -17,6 +17,7 @@ import {
 	type HoldTempoMap,
 	type Rational,
 } from '../../timeline-time.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 export interface AudioEditorMetronomeScheduleOptions {
 	/** Legacy event-zero tempo input retained for callers without a current project. */
@@ -151,7 +152,7 @@ export function calculateAudioEditorCountInFrames({
 	const startBeat = subtractRationals(positionBeat, measureBeats);
 	const startFrame = beatToSampleFrame(startBeat, normalizedTempoMap, normalizedSampleRate, 'point');
 	const duration = normalizedPosition - startFrame;
-	if (!Number.isSafeInteger(duration) || duration < 0) {
+	if (!isSafeIntegerInRange(duration, 0)) {
 		throw new RangeError('The count-in duration is outside the safe frame domain.');
 	}
 	return duration;
@@ -296,7 +297,7 @@ function metronomeAccent(signature: SignatureEvent, pulseIndex: number): AudioEd
 
 function normalizedSampleRateValue(value: unknown): number {
 	const sampleRate = Number(value);
-	return Number.isSafeInteger(sampleRate) && sampleRate > 0 ? sampleRate : AUDIO_EDITOR_SAMPLE_RATE;
+	return isSafeIntegerInRange(sampleRate, 1) ? sampleRate : AUDIO_EDITOR_SAMPLE_RATE;
 }
 
 function normalizedFrame(value: unknown, name: string): number {
@@ -314,18 +315,18 @@ function positiveFiniteOr(value: unknown, fallback: number): number {
 
 function positiveSafeIntegerOr(value: unknown, fallback: number): number {
 	const numeric = Number(value);
-	return Number.isSafeInteger(numeric) && numeric > 0 ? numeric : fallback;
+	return isSafeIntegerInRange(numeric, 1) ? numeric : fallback;
 }
 
 function nonNegativeSafeInteger(value: unknown, name: string): number {
 	const numeric = Number(value);
-	if (!Number.isSafeInteger(numeric) || numeric < 0) throw new RangeError(`${name} must be a non-negative safe integer.`);
+	if (!isSafeIntegerInRange(numeric, 0)) throw new RangeError(`${name} must be a non-negative safe integer.`);
 	return numeric;
 }
 
 function positiveSafeInteger(value: unknown, name: string): number {
 	const numeric = Number(value);
-	if (!Number.isSafeInteger(numeric) || numeric <= 0) throw new RangeError(`${name} must be a positive safe integer.`);
+	if (!isSafeIntegerInRange(numeric, 1)) throw new RangeError(`${name} must be a positive safe integer.`);
 	return numeric;
 }
 

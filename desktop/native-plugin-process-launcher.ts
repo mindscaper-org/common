@@ -16,6 +16,7 @@ import type {
 	NativeChildIsolationArtifactDescriptor, NativeChildIsolationLaunch,
 	NativeChildIsolationLaunchRequest, NativeChildIsolationSpawn,
 } from './native-child-isolation-contract.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 export interface SupervisedNativePluginEnforcement {
 	readonly kind: 'native-plugin-process-supervised';
@@ -95,8 +96,8 @@ export function createNativePluginProcessLauncher(options: Readonly<{
 				throw new Error('A trusted plug-in process requires its exact authenticated peer and framed transport.');
 			}
 			const { maximumJobDurationMs: duration, maximumRssBytes: rss } = request.resourcePolicy;
-			if (!Number.isSafeInteger(duration) || duration < 1 || duration > 86_400_000
-				|| !Number.isSafeInteger(rss) || rss < 1 || rss > 1024 ** 3) {
+			if (!isSafeIntegerInRange(duration, 1, 86_400_000)
+				|| !isSafeIntegerInRange(rss, 1) || rss > 1024 ** 3) {
 				throw new Error('Invalid trusted plug-in process resource limits.');
 			}
 			const handles: FileHandle[] = [];

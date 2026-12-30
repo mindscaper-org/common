@@ -2,6 +2,7 @@
 
 import type { BextMetadataInput } from '../../../broadcast-wave.ts';
 import { normalizeProjectBextMetadata, type ProjectBextMetadata } from '../../../project-bext-metadata.ts';
+import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
 
 /** A recording's absolute timestamp describes its placement, not project frame zero. */
 export function promoteImportedBextOrigin(
@@ -9,7 +10,7 @@ export function promoteImportedBextOrigin(
 	projectClockReference: string,
 	timelineStartFrame: number,
 ): ProjectBextMetadata {
-	if (!Number.isSafeInteger(timelineStartFrame) || timelineStartFrame < 0) {
+	if (!isSafeIntegerInRange(timelineStartFrame, 0)) {
 		throw new RangeError('The imported recording position must be a non-negative safe integer.');
 	}
 	const reference = BigInt(projectClockReference);

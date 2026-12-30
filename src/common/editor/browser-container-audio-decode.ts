@@ -7,6 +7,7 @@ import {
 	VIDEO_SOURCE_MAXIMUM_AUDIO_SAMPLE_RATE,
 } from './video-source-characteristics.ts';
 import { throwIfAborted } from './video-timing-demux-reader.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 const DEFAULT_MAXIMUM_OUTPUT_BYTES = 128 * 1024 * 1024;
 const MAXIMUM_AUDIO_CHANNELS = 32;
@@ -91,7 +92,7 @@ export async function decodeBrowserContainerAudio(
 				* session.channelCount * Float32Array.BYTES_PER_ELEMENT <= maximumOutputBytes;
 		const targetFrameCount = retainProgramme ? programmeCapacity : pictureFrameCount;
 		const byteLength = targetFrameCount * session.channelCount * Float32Array.BYTES_PER_ELEMENT;
-		if (!Number.isSafeInteger(targetFrameCount) || targetFrameCount < 1
+		if (!isSafeIntegerInRange(targetFrameCount, 1)
 			|| !Number.isSafeInteger(byteLength) || byteLength > maximumOutputBytes) {
 			throw new RangeError('The decoded container audio exceeds its output bound.');
 		}
@@ -315,7 +316,7 @@ function positiveDuration(value: number): number {
 
 function outputBound(value: number | undefined): number {
 	const result = value ?? DEFAULT_MAXIMUM_OUTPUT_BYTES;
-	if (!Number.isSafeInteger(result) || result < 1 || result > DEFAULT_MAXIMUM_OUTPUT_BYTES) {
+	if (!isSafeIntegerInRange(result, 1) || result > DEFAULT_MAXIMUM_OUTPUT_BYTES) {
 		throw new RangeError('The browser container audio output bound must be between 1 byte and 128 MiB.');
 	}
 	return result;

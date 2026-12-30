@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { Gunzip } from 'fflate';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 const GZIP_INPUT_CHUNK_BYTES = 4_096;
 
@@ -11,7 +12,7 @@ export class AdmXmlExpandedSizeError extends RangeError {
 }
 
 export function gunzipAdmXmlBounded(input: Uint8Array, maximumBytes: number): Uint8Array {
-	if (!Number.isSafeInteger(maximumBytes) || maximumBytes < 0) {
+	if (!isSafeIntegerInRange(maximumBytes, 0)) {
 		throw new RangeError('The ADM XML expansion limit must be a non-negative safe integer.');
 	}
 	if (input.byteLength >= 4) {

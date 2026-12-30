@@ -2,6 +2,7 @@
 
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../../foundation/closed-domain-value.ts';
 import { PIXEL_FRAME_HARD_LIMITS_V1, planPixelFrameV1, type PixelFrameDescriptorV1 } from './pixel-frame-contract-v1.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export type ImageExportSizingV1 =
 	| Readonly<{ kind: 'original' }>
@@ -64,7 +65,7 @@ export function planImageExportSizeV1(descriptor: unknown, sizing: unknown, limi
 }
 
 function side(value: unknown): number {
-	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1 || value > PIXEL_FRAME_HARD_LIMITS_V1.maximumSidePixels) {
+	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1) || value > PIXEL_FRAME_HARD_LIMITS_V1.maximumSidePixels) {
 		throw new RangeError('Image export dimensions require bounded positive integers.');
 	}
 	return value;

@@ -30,6 +30,7 @@ import { applyMidiExportChannels } from '../../midi-export-channels.ts';
 import { midiScoreChannels } from '../../midi-track-channels.ts';
 import { midiPreviewData } from './internal/midi-preview-data.ts';
 import type { MidiProject, MidiService, MidiServiceDependencies } from './midi-service-types.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 type ImportedMidiTrack = Readonly<{ name: string; data: MidiClipData; program?: number; channel?: number; durationFrames?: number }>;
 
@@ -92,7 +93,7 @@ export function createMidiService(dependencies: MidiServiceDependencies): Readon
 			return enqueue(async project => {
 				const { clip, data, trackData } = findMidi(project, clipId);
 				for (const value of [detached.timelineStartFrame, detached.sourceStartFrame, detached.durationFrames]) {
-					if (!Number.isSafeInteger(value) || value < 0) throw new RangeError('Invalid MIDI clip boundary.');
+					if (!isSafeIntegerInRange(value, 0)) throw new RangeError('Invalid MIDI clip boundary.');
 				}
 				if (detached.durationFrames < 1) throw new RangeError('MIDI clip duration must be positive.');
 				const warped = clip.warpMap == null ? null : trimAudioWarpClipToTimelineRange(
@@ -146,7 +147,7 @@ export function createMidiService(dependencies: MidiServiceDependencies): Readon
 		}),
 		previewNote: async (pitch, instrument = 'triangle', signal, target) => {
 			signal?.throwIfAborted();
-			if (!Number.isSafeInteger(pitch) || pitch < 0 || pitch > 127) throw new RangeError('Invalid MIDI preview pitch.');
+			if (!isSafeIntegerInRange(pitch, 0, 127)) throw new RangeError('Invalid MIDI preview pitch.');
 			await dependencies.previewNote(pitch, normalizeMidiTrackData({ version: 1, instrument }).instrument, signal,
 				target ? midiPreviewData(requireProject().clips, target, pitch) : undefined);
 		},
@@ -156,7 +157,7 @@ export function createMidiService(dependencies: MidiServiceDependencies): Readon
 				options.signal?.throwIfAborted();
 				if (detached.sampleRate !== project.sampleRate) throw new RangeError('MIDI import sample rate differs from the project.');
 				const offset = options.timelineStartFrame ?? 0;
-				if (!Number.isSafeInteger(offset) || offset < 0) throw new RangeError('Invalid MIDI import position.');
+				if (!isSafeIntegerInRange(offset, 0)) throw new RangeError('Invalid MIDI import position.');
 				const { midiFileImportTracks } = await import('../../midi-file-import-tracks.ts');
 				const tracks = midiFileImportTracks(detached);
 				const prepared = tracks.map(track => ({ name: track.name || dependencies.trackName(), program: track.program, channel: track.channel,

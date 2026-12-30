@@ -9,6 +9,7 @@ import {
 } from '../workspace-shortcuts.ts';
 import { runAwaitedAudioEditorOperation } from './audio-editor-workspace-runner.ts';
 import { editorProjectEditSessionKey } from '../project-edit-session-key.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 export function useWorkspaceSearchRuntime({
 	applicationMenus,
@@ -55,7 +56,7 @@ export function useWorkspaceSearchRuntime({
 		}
 		if (entry.kind === 'assistance') {
 			const timelineFrame = entry.target?.timelineFrame;
-			if (!Number.isSafeInteger(timelineFrame) || timelineFrame < 0) return;
+			if (!isSafeIntegerInRange(timelineFrame, 0)) return;
 			run(() => controller.actions.transport.seek(timelineFrame));
 			return;
 		}

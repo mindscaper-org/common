@@ -26,6 +26,7 @@ import {
 } from '../src/framescaper/editor-domain-runtime-profile.ts';
 import { createFramescaperProjectNativeMedia } from '../src/framescaper/editor-project-native-media.ts';
 import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 const GIB = 1024 ** 3;
 const PROFILE = FRAMESCAPER_NATIVE_MEDIA_PROJECT_RUNTIME_PROFILE;
@@ -111,7 +112,7 @@ test('the production sampler uses real bounded host and scratch-volume observati
 		snapshot.availableScratchBytes,
 		snapshot.volumeFreeBytes,
 		snapshot.reservedFreeBytes,
-	]) assert.equal(Number.isSafeInteger(value) && value >= 0, true);
+	]) assert.equal(isSafeIntegerInRange(value, 0), true);
 	assert.equal(snapshot.availableCpuCores >= 1, true);
 	assert.deepEqual(snapshot.busyHardwareBackends, []);
 });

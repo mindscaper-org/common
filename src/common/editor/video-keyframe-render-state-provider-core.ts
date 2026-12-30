@@ -20,6 +20,7 @@ import {
 } from './video-render-description.ts';
 import { isVideoCanvasFit, type VideoCanvasFit } from './video-canvas-fit.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export interface VideoKeyframeRenderStateRequest {
 	/** One video occurrence from the provider's immutable project snapshot. */
@@ -267,7 +268,7 @@ function optionalField(record: ClosedDomainRecord, key: string): unknown {
 }
 
 function positiveSafeInteger(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1) {
+	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1)) {
 		throw new RangeError(`${name} must be a positive safe integer.`);
 	}
 	return value;

@@ -6,6 +6,7 @@ import { lstat, mkdtemp, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { readBoundedRegularFile, type BoundedRegularFileReadOptions } from './bounded-regular-file.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 const run = promisify(execFile);
 export const FDK_AAC_VERSION = '2.0.3';
@@ -28,8 +29,7 @@ export function readFdkAacIdentity(bytes: Uint8Array, runtimeRoot: string, targe
 	const pin = JSON.parse(Buffer.from(bytes).toString('utf8')) as Record<string, unknown>;
 	const { version, byteLength, sha256 } = pin;
 	if (version !== FDK_AAC_VERSION || pin.protocol !== FDK_AAC_PROTOCOL || pin.target !== target || typeof sha256 !== 'string'
-		|| !/^[a-f0-9]{64}$/u.test(sha256) || typeof byteLength !== 'number' || !Number.isSafeInteger(byteLength)
-		|| byteLength < 1 || byteLength > MAXIMUM_EXECUTABLE_BYTES) throw new Error('The bundled FDK AAC manifest is invalid.');
+		|| !/^[a-f0-9]{64}$/u.test(sha256) || typeof byteLength !== 'number' || !isSafeIntegerInRange(byteLength, 1) || byteLength > MAXIMUM_EXECUTABLE_BYTES) throw new Error('The bundled FDK AAC manifest is invalid.');
 	return Object.freeze({ executable: join(root, target.startsWith('win-') ? 'fdk-aac-tool.exe' : 'fdk-aac-tool'), sha256, byteLength });
 }
 

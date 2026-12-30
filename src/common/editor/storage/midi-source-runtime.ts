@@ -3,6 +3,7 @@ import { MidiDemandSource } from '../engine/midi-demand-source.ts';
 import { openThreadedMidiRenderer } from '../engine/midi-threaded-renderer.ts';
 import type { StorageRecord } from './media-records.ts';
 import type { MidiSourceRecipe } from './midi-source.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export interface MidiPcmReadView {
 	readonly maximumConcurrentReads: 1;
@@ -19,7 +20,7 @@ export class MidiSourceRuntime {
 		return { maximumConcurrentReads: 1, chunk: async (index, signal, renderStartFrame) => {
 			if (released) throw new Error('MIDI source read session was released.');
 			const origin = renderStartFrame === undefined ? 0 : Math.floor(renderStartFrame / Number(source.chunkFrames)) * Number(source.chunkFrames);
-			if (!Number.isSafeInteger(origin) || origin < 0) throw new RangeError('Invalid MIDI playback origin.');
+			if (!isSafeIntegerInRange(origin, 0)) throw new RangeError('Invalid MIDI playback origin.');
 			const key = `${source.sourceToken}:${origin}`;
 			let entry = this.#entries.get(key);
 			if (!entry) {

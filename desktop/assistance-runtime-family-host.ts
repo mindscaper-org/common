@@ -34,6 +34,7 @@ import {
 import { assertOptions, boundedOption } from './assistance-runtime-family-router-options.ts';
 import { AssistanceRuntimeFamilyShutdownBarrier } from './assistance-runtime-family-shutdown.ts';
 import { HelperCrashLedger } from './helper-supervision-state.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 export const ASSISTANCE_RUNTIME_FAMILY_CANCELLATION_BUDGET_MS = 2_000;
 export { AssistanceRuntimeFamilyError } from './assistance-runtime-family-errors-v1.ts';
@@ -252,7 +253,7 @@ export function createAssistanceRuntimeFamilyRouter(options: AssistanceRuntimeFa
 							'The runtime-family process RSS could not be sampled.');
 						return;
 					}
-					if (rss !== null && (!Number.isSafeInteger(rss) || rss < 0
+					if (rss !== null && (!isSafeIntegerInRange(rss, 0)
 						|| rss > request.maximumRssBytes)) {
 						void resourceViolation(slot, active,
 							'The runtime-family process exceeded its admitted resident-set limit.');
@@ -383,7 +384,7 @@ export function createAssistanceRuntimeFamilyRouter(options: AssistanceRuntimeFa
 		const total = options.totalMemoryBytes();
 		const available = options.availableMemoryBytes();
 		const floor = ASSISTANCE_RUNTIME_FAMILY_DEFINITIONS[request.familyId].minimumSystemMemoryBytes;
-		if (!Number.isSafeInteger(total) || total < 1 || total < floor
+		if (!isSafeIntegerInRange(total, 1) || total < floor
 			|| !Number.isSafeInteger(available)
 			|| available - reservedMemoryBytes < request.maximumRssBytes) {
 			throw failure('insufficient-memory', request,

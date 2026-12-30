@@ -25,6 +25,7 @@ import {
 	createBoundedPortMessage,
 } from './platform/bounded-transfer.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export const SOUNDSCAPER_DELIVERY_CONTRACT_VERSION = 1 as const;
 export const SOUNDSCAPER_DELIVERY_DESCRIPTION_MESSAGE_TYPE =
@@ -484,7 +485,7 @@ function nullableBoundedText(value: unknown, maximumBytes: number, label: string
 }
 
 function nonNegativeInteger(value: unknown, label: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) {
+	if (!isSafeIntegerInRange(value, 0)) {
 		throw violation('malformed', `The ${label} must be a non-negative safe integer.`);
 	}
 	return Number(value);

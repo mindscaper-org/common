@@ -21,6 +21,7 @@ import {
 	type SpectrogramSampleView,
 } from './spectrogram-sample-view.ts';
 import type { TimelinePcmWindow, TimelineWaveformClip } from './waveform-view-model.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 const DEFAULT_MAXIMUM_SOURCE_FRAMES = 262_144;
 // The waveform PCM requester adds two source frames at either end of a range.
@@ -77,16 +78,15 @@ export async function generateSpectrogramPcmTiles(
 	const fftWindowSize = Math.min(8_192, options.fftWindowSize);
 	const pixelSkip = options.pixelSkip ?? 1;
 	const maximumSourceFrames = options.maximumSourceFrames ?? DEFAULT_MAXIMUM_SOURCE_FRAMES;
-	if (!Number.isFinite(width) || width <= 0 || !Number.isSafeInteger(fftWindowSize)
-		|| fftWindowSize < 32 || fftWindowSize > 8_192
+	if (!Number.isFinite(width) || width <= 0 || !isSafeIntegerInRange(fftWindowSize, 32, 8_192)
 		|| (fftWindowSize & (fftWindowSize - 1)) !== 0
-		|| !Number.isSafeInteger(pixelSkip) || pixelSkip < 1
+		|| !isSafeIntegerInRange(pixelSkip, 1)
 		|| !Number.isSafeInteger(maximumSourceFrames)
 		|| maximumSourceFrames <= SOURCE_REQUEST_PADDING_FRAMES) {
 		throw new RangeError('Invalid spectrogram PCM tile geometry.');
 	}
 	const frameCount = clip.waveformEndFrame - clip.waveformStartFrame;
-	if (!Number.isSafeInteger(frameCount) || frameCount < 0) {
+	if (!isSafeIntegerInRange(frameCount, 0)) {
 		throw new RangeError('Invalid projected spectrogram clip range.');
 	}
 	if (frameCount === 0) return { width, pixelSkip, channels: [] };

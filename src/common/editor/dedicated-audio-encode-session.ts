@@ -7,6 +7,7 @@ import {
 } from './browser-dedicated-audio-codec.ts';
 import { encodeArguments, validateProfile } from './browser-dedicated-audio-profiles.ts';
 import { LARGE_AUDIO_DURATION_SECONDS, LARGE_AUDIO_PCM_CHUNK_FRAMES } from './large-audio-policy.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export const DEDICATED_AUDIO_STREAM_CHUNK_FRAMES = LARGE_AUDIO_PCM_CHUNK_FRAMES;
 export const DEDICATED_AUDIO_STREAM_OUTPUT_BYTES = 1024 * 1024;
@@ -36,8 +37,8 @@ export async function openDedicatedAudioEncodeSession(
 		const loadPayload = dependencies.loadWmaPayload ?? (await import('./wma/wma-browser-payload.ts')).fetchWmaPayload;
 		return openWmaEncodeSession({ frameCount, channelCount, sampleRate, bitrateKbps: settings.bitrateKbps! }, loadPayload);
 	}
-	if (!Number.isSafeInteger(frameCount) || frameCount < 1
-		|| !Number.isSafeInteger(sampleRate) || frameCount > sampleRate * LARGE_AUDIO_DURATION_SECONDS || !Number.isSafeInteger(channelCount) || channelCount < 1) {
+	if (!isSafeIntegerInRange(frameCount, 1)
+		|| !Number.isSafeInteger(sampleRate) || frameCount > sampleRate * LARGE_AUDIO_DURATION_SECONDS || !isSafeIntegerInRange(channelCount, 1)) {
 		throw new RangeError('The streaming encoder frame count or channel geometry is invalid.');
 	}
 	// The file profile's former whole-file frame bound does not constrain a session packet.
@@ -57,7 +58,7 @@ export async function openDedicatedAudioEncodeSession(
 		...request, format, input: new Uint8Array(), maximumOutputBytes: DEDICATED_AUDIO_STREAM_OUTPUT_BYTES,
 	}).slice(format === 'opus' ? 2 : 3);
 	const handle = fn('stream_open')(frameCount, channelCount, sampleRate, args[0] ?? 0, args[1] ?? 0);
-	if (!Number.isSafeInteger(handle) || handle <= 0) throw new Error('The codec streaming session could not be opened.');
+	if (!isSafeIntegerInRange(handle, 1)) throw new Error('The codec streaming session could not be opened.');
 	let inputPointer = 0;
 	let outputPointer = 0;
 	let writtenFrames = 0;
@@ -71,7 +72,7 @@ export async function openDedicatedAudioEncodeSession(
 	return Object.freeze({
 		write(input: Uint8Array, frames: number): Uint8Array<ArrayBuffer> {
 			assertWritable();
-			if (!(input instanceof Uint8Array) || !Number.isSafeInteger(frames) || frames < 1
+			if (!(input instanceof Uint8Array) || !isSafeIntegerInRange(frames, 1)
 				|| frames > DEDICATED_AUDIO_STREAM_CHUNK_FRAMES || frames > frameCount - writtenFrames
 				|| input.byteLength !== frames * channelCount * 4) throw new RangeError('The streaming PCM packet geometry is invalid.');
 			const view = new DataView(input.buffer, input.byteOffset, input.byteLength);
@@ -94,7 +95,7 @@ export async function openDedicatedAudioEncodeSession(
 	});
 	function read(suffix: string): Uint8Array<ArrayBuffer> {
 		const length = fn(suffix)(handle, outputPointer, DEDICATED_AUDIO_STREAM_OUTPUT_BYTES);
-		if (!Number.isSafeInteger(length) || length < 0 || length > DEDICATED_AUDIO_STREAM_OUTPUT_BYTES) {
+		if (!isSafeIntegerInRange(length, 0) || length > DEDICATED_AUDIO_STREAM_OUTPUT_BYTES) {
 			throw new RangeError('The incremental codec exceeded its bounded output packet.');
 		}
 		return Uint8Array.from(new Uint8Array(memory.buffer, outputPointer, length));

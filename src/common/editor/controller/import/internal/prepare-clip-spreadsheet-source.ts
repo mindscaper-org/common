@@ -5,6 +5,7 @@ import type { AudioEditorCommand, CommandObject } from '../../../commands/protoc
 import { createProjectImportService } from './project-import-service.ts';
 import type { ProjectImportRuntime } from './project-import-runtime.ts';
 import { resolveMediaImportVideoRoute } from './media-import-video-route.ts';
+import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
 
 export interface ClipSpreadsheetSourcePreparationOptions {
 	readonly signal: AbortSignal;
@@ -79,5 +80,5 @@ function preparedSource(source: CommandObject): ClipSpreadsheetInsertSource {
 }
 
 function positiveInteger(value: unknown): value is number {
-	return typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
+	return typeof value === 'number' && isSafeIntegerInRange(value, 1);
 }

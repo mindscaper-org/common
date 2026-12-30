@@ -5,6 +5,7 @@
 import { spawn as nodeSpawn } from 'node:child_process';
 import { win32 } from 'node:path';
 import { kill as nodeKill } from 'node:process';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 export interface ProcessTreeChild {
 	readonly pid?: number;
@@ -128,7 +129,7 @@ function directKill(child: ProcessTreeChild, signal: NodeJS.Signals, result: boo
 }
 
 function boundedTimeout(value: number): number {
-	if (!Number.isSafeInteger(value) || value < 1 || value > 5_000) {
+	if (!isSafeIntegerInRange(value, 1, 5_000)) {
 		throw new RangeError('The process-tree termination timeout is invalid.');
 	}
 	return value;

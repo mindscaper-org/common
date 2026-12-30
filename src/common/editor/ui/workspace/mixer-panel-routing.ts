@@ -5,6 +5,7 @@ import { isMixerGraphV21Surface, isMixerTrackSurfaceAssignmentV21, isMixerTrackS
 import { normalizeMixerGraphV21, type MixerEdgeV21 } from '../../mixer-graph-v21.ts';
 import { resolveTerminalChannelWidths, stereoStripPanAvailable, type TerminalWidthProject } from '../../terminal-channel-widths.ts';
 import type { StripRef } from '../../parameter-address.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 interface PanelProject extends TerminalWidthProject {
 	readonly masterChannels?: number;
@@ -23,7 +24,7 @@ export function prepareMixerPanelRouting(projectValue: unknown, tracks: readonly
 		sendAddress: (_trackId: string, _sendId: string) => null,
 	};
 	const masterChannels = project?.masterChannels ?? 2;
-	const fallback = Number.isSafeInteger(masterChannels) && masterChannels > 0 ? Math.min(32, masterChannels) : 2;
+	const fallback = isSafeIntegerInRange(masterChannels, 1) ? Math.min(32, masterChannels) : 2;
 	const widths = resolveTerminalChannelWidths(project, masterChannels);
 	const graph = normalizeMixerGraphV21(mixer);
 	const assignments = new Map<string, MixerEdgeV21[]>();

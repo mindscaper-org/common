@@ -3,6 +3,7 @@
 import { createMixerGraphAudibilityV21 } from './mixer-graph-audibility-v21.ts';
 import { interchangeMuteAutomationMayOpen } from './interchange-mute-automation.ts';
 import { createVisibleVideoTrackPredicate } from './video-track-visibility.js';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /**
  * Which tracks an interchange profile may describe.
@@ -58,7 +59,7 @@ export function silentInterchangeTrackEnds(
 			if (clip?.kind !== 'audio') continue;
 			if (audible) return new Map();
 			const start = Number(clip.timelineStartFrame), duration = Number(clip.durationFrames);
-			if (Number.isSafeInteger(start) && start >= 0 && Number.isSafeInteger(duration) && duration > 0
+			if (isSafeIntegerInRange(start, 0) && isSafeIntegerInRange(duration, 1)
 				&& Number.isSafeInteger(start + duration)) trackEnd = Math.max(trackEnd, start + duration);
 		}
 		if (trackEnd) ends.set(String(track.id), trackEnd);

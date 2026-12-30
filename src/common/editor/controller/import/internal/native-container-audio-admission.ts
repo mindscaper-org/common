@@ -10,6 +10,7 @@ import { inspectPafPcmSourceGeometry } from '../../../paf-pcm-source-geometry.ts
 import { inspectIff16svPcmSourceGeometry } from '../../../iff16sv-pcm-source-geometry.ts';
 import { inspectWavAdpcmSourceGeometry, wavAdpcmDecodedGeometryMatches } from '../../../wav-adpcm-source-geometry.ts';
 import { inspectSdsPcmSourceGeometry } from '../../../sds-pcm-source-geometry.ts';
+import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
 
 const MAXIMUM_ENCODED_BYTES = 32 * 1024 ** 2;
 const MAXIMUM_PCM_BYTES = 128 * 1024 ** 2;
@@ -76,7 +77,7 @@ export async function nativeContainerAudioAdmission(file: Blob, options: Options
 	// duration is invariant even when its reconstructed rate differs from the core rate.
 	const sampleRate = await options.nativeSampleRate();
 	options.signal?.throwIfAborted();
-	if (!Number.isSafeInteger(sampleRate) || sampleRate < 3000 || sampleRate > 768_000) return null;
+	if (!isSafeIntegerInRange(sampleRate, 3000, 768_000)) return null;
 	let packets = 0;
 	while (offset < file.size) {
 		const header = packets === 0 ? profile : adtsHeader(await headerAt(file, offset, options.signal));
@@ -99,7 +100,7 @@ export function normalizeNativeContainerAudio(decoded: AudioBuffer, admission: N
 			const excess = decoded.length - pcm.frameCount;
 			// Qualified native PCM container readers pad their final1024-frame output block.
 			if (decoded.sampleRate !== pcm.sampleRate || decoded.numberOfChannels !== pcm.channelCount
-				|| !Number.isSafeInteger(excess) || excess < 0 || excess >= 1024) throw new RangeError('The native PCM decoder returned different source geometry.');
+				|| !isSafeIntegerInRange(excess, 0, 1023)) throw new RangeError('The native PCM decoder returned different source geometry.');
 			if (excess > 0) {
 				for (let channel = 0; channel < pcm.channelCount; channel++) {
 					if (decoded.getChannelData(channel).subarray(pcm.frameCount).some(value => value !== 0)) throw new RangeError('The native PCM endpoint is not zero padding.');

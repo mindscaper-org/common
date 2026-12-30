@@ -19,6 +19,7 @@ import { loadVideoTimingAsset, publishVideoTimingAsset,
 import { normalizeVideoSourceCharacteristicsV25,
 	type VideoSourceCharacteristicsV25 } from '../../../../video-source-professional-characteristics-v25.ts';
 import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-range.ts';
 
 type Data = Readonly<Record<string, unknown>>;
 type Rate = Readonly<{ readonly num: number; readonly den: number }>;
@@ -132,7 +133,7 @@ export function createLocalAssistanceVideoKeyingPublication(
 			timescale: timing?.timescale ?? frameRate.num,
 			sourceEndTick: timing?.endTicks ?? BigInt(count) * BigInt(frameRate.den),
 			presentationTick(sourceFrame: number): bigint {
-				if (!Number.isSafeInteger(sourceFrame) || sourceFrame < 0 || sourceFrame >= count) {
+				if (!isSafeIntegerInRange(sourceFrame, 0) || sourceFrame >= count) {
 					throw new RangeError('The keyed video source ordinal is outside its captured extent.');
 				}
 				return timing?.presentationTicks[sourceFrame] ?? BigInt(sourceFrame) * BigInt(frameRate.den);

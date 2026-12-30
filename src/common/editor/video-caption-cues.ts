@@ -8,6 +8,7 @@ import {
 	inheritTrackFolderMediaStateProjectionV12,
 	projectTrackFolderMediaStateV12,
 } from './track-folder-media-runtime.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /**
  * The cues a video delivery carries, taken from a label track.
@@ -104,7 +105,7 @@ export function captionTrack(project: unknown, trackId: unknown): Readonly<Recor
 }
 
 function frame(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) {
+	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 0)) {
 		throw new RangeError(`${name} must be a non-negative safe integer.`);
 	}
 	return value;

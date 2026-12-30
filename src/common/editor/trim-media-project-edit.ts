@@ -34,6 +34,7 @@ import { trimMediaMapFrameInRuns, type TrimMediaRetainedRun } from './trim-media
 import type { TrimMediaSourceResult } from './trim-media-operation.ts';
 import type { AudioEditorCommand } from './commands/protocol.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export interface TrimMediaProjectEditRequest {
 	readonly project: Readonly<Record<string, unknown>>;
@@ -180,15 +181,15 @@ function rewriteChanges(
 function referenceStart(clip: Readonly<Record<string, unknown>>, video: boolean): number {
 	const value = video ? clip.sourceInFrame ?? clip.sourceStartFrame : clip.sourceStartFrame;
 	const frame = Number(value ?? 0);
-	if (!Number.isSafeInteger(frame) || frame < 0) throw new RangeError('A reference in-point must be a frame index.');
+	if (!isSafeIntegerInRange(frame, 0)) throw new RangeError('A reference in-point must be a frame index.');
 	return frame;
 }
 
 function referenceDuration(clip: Readonly<Record<string, unknown>>, video: boolean): number {
 	const explicit = Number(video ? clip.sourceFrameCount ?? clip.sourceDurationFrames : clip.sourceDurationFrames);
-	if (Number.isSafeInteger(explicit) && explicit > 0) return explicit;
+	if (isSafeIntegerInRange(explicit, 1)) return explicit;
 	const duration = Number(clip.durationFrames);
-	return Number.isSafeInteger(duration) && duration > 0 ? duration : 0;
+	return isSafeIntegerInRange(duration, 1) ? duration : 0;
 }
 
 function asRecord(value: unknown): Readonly<Record<string, unknown>> | null {

@@ -9,6 +9,7 @@ import type {
 	EditorProjectHistoryState,
 } from './project-history-mechanics.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /**
  * Reading a stored history back, for the mechanics that move its stacks.
@@ -164,7 +165,7 @@ export function historyLimit<Command, Options extends EditorHistoryCommandOption
 	revision: Revision<Command, Options>,
 ): number {
 	const maximum = revision.maximumLimit;
-	if (!Number.isSafeInteger(value) || Number(value) < 1
+	if (!isSafeIntegerInRange(value, 1)
 		|| (maximum !== undefined && Number(value) > maximum)) {
 		throw new RangeError(maximum === undefined
 			? `A ${revision.label} history limit must be a positive safe integer.`
@@ -179,7 +180,7 @@ export function droppedCount<Command, Options extends EditorHistoryCommandOption
 	revision: Revision<Command, Options>,
 ): number {
 	if (value === undefined) return 0;
-	if (!Number.isSafeInteger(value) || Number(value) < 0) {
+	if (!isSafeIntegerInRange(value, 0)) {
 		throw new RangeError(`A ${revision.label} history dropped count must be a non-negative safe integer.`);
 	}
 	return Number(value);
@@ -192,7 +193,7 @@ export function playheadPosition<Command, Options extends EditorHistoryCommandOp
 	revision: Revision<Command, Options>,
 ): number | undefined {
 	if (value === undefined) return undefined;
-	if (!Number.isSafeInteger(value) || Number(value) < 0) {
+	if (!isSafeIntegerInRange(value, 0)) {
 		throw new RangeError(`A ${revision.label} history playhead frame must be a non-negative safe integer.`);
 	}
 	return Number(value);

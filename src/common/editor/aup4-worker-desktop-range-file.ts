@@ -3,6 +3,7 @@
 import { assertDesktopSelectedRangeDescriptor, type DesktopSelectedRangeDescriptor } from './desktop-selected-range-blob.ts';
 import { readDesktopLinkedOriginalRange, DESKTOP_LINKED_ORIGINAL_RANGE_MAXIMUM_BYTES } from './storage/desktop-linked-original-range-reader.ts';
 import type { DesktopReadFetch } from './desktop-read-materialization.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /** Rebuild only bounded slice reads after postMessage strips Blob subclass methods. */
 export function createAup4DesktopRangeFile(descriptor: DesktopSelectedRangeDescriptor, fetchRange: DesktopReadFetch = fetch): Readonly<{
@@ -12,7 +13,7 @@ export function createAup4DesktopRangeFile(descriptor: DesktopSelectedRangeDescr
 	assertDesktopSelectedRangeDescriptor(descriptor);
 	if (!/\.(?:aup3|aup4|aup4unsaved)$/iu.test(descriptor.name)) throw new TypeError('An Audacity selected range is required.');
 	const read = async (offset: number, length: number): Promise<ArrayBuffer> => {
-		if (!Number.isSafeInteger(offset) || offset < 0 || !Number.isSafeInteger(length) || length < 0
+		if (!isSafeIntegerInRange(offset, 0) || !isSafeIntegerInRange(length, 0)
 			|| offset > descriptor.size - length || length > DESKTOP_LINKED_ORIGINAL_RANGE_MAXIMUM_BYTES) {
 			throw new RangeError('Audacity selected range reads must be bounded and within the file.');
 		}

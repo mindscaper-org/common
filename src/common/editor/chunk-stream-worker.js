@@ -8,6 +8,7 @@ import {
 	transferListForAudioChannels,
 } from './chunk-stream.js';
 import { createStreamingWindowedSincResampler } from './resample.js';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 const RESAMPLE_INPUT_FEED_FRAMES = 4_096;
 
@@ -453,13 +454,13 @@ function normalizeStreamId(value) {
 
 function positiveInteger(value, name) {
 	const number = Number(value);
-	if (!Number.isSafeInteger(number) || number <= 0) throw createChunkStreamError('INVALID_NUMBER', `${name} must be a positive safe integer.`);
+	if (!isSafeIntegerInRange(number, 1)) throw createChunkStreamError('INVALID_NUMBER', `${name} must be a positive safe integer.`);
 	return number;
 }
 
 function nonNegativeInteger(value, name) {
 	const number = Number(value);
-	if (!Number.isSafeInteger(number) || number < 0) throw createChunkStreamError('INVALID_NUMBER', `${name} must be a non-negative safe integer.`);
+	if (!isSafeIntegerInRange(number, 0)) throw createChunkStreamError('INVALID_NUMBER', `${name} must be a non-negative safe integer.`);
 	return number;
 }
 

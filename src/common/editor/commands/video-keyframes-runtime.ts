@@ -18,6 +18,7 @@ import {
 import { isRuntimeProjectProjection } from '../runtime-clip-projection.ts';
 import { VIDEO_KEYFRAME_CARRIER_EDITED } from './command-projection-transients.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 type DataRecord = Record<string, unknown>;
 const MAXIMUM_CLIP_COLLECTION_LENGTH = 100_000;
@@ -66,7 +67,7 @@ function setVideoKeyframes(
 function normalizationContext(clip: DataRecord, clipId: string): Readonly<Record<string, unknown>> {
 	const name = `video clip ${clipId}`;
 	const sequenceFrameCount = dataProperty(clip, 'sequenceFrameCount', name);
-	if (!Number.isSafeInteger(sequenceFrameCount) || Number(sequenceFrameCount) <= 0) {
+	if (!isSafeIntegerInRange(sequenceFrameCount, 1)) {
 		throw new RangeError(`${name}.sequenceFrameCount must be a positive safe integer.`);
 	}
 	const composition = dataProperty(clip, 'videoComposition', name);

@@ -5,6 +5,7 @@ import { projectDataPropertyDescriptor } from './published-project-binary.ts';
 import type { ScapeProjectBinaryLimits } from './scape-project-document.ts';
 import { SCAPE_BINARY_TAG, encodeScapeLiteralKey } from './scape-literal-json-keys.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export const BINARY_TAG = SCAPE_BINARY_TAG;
 export const BINARY_DESCRIPTOR_SCHEMA_VERSION = 1;
@@ -325,7 +326,7 @@ function requiredGetter(prototype: object, name: string): (this: object) => unkn
 
 function intrinsicByteLength(getter: (this: object) => unknown, value: object): number {
 	const byteLength = Reflect.apply(getter, value, []) as unknown;
-	if (!Number.isSafeInteger(byteLength) || Number(byteLength) < 0) {
+	if (!isSafeIntegerInRange(byteLength, 0)) {
 		throw new RangeError('An opaque binary value has an invalid byte length.');
 	}
 	return Number(byteLength);

@@ -3,6 +3,7 @@ import { containsSubRipLabelMarkup, decodeSubRipLabelText, decodeWebVttLabelText
 import { decodeLabelInputText } from './label-input-text.ts';
 import { labelTimeFrame } from './label-time-frame.ts';
 import { AUDIO_EDITOR_LABEL_MAX_INPUT_CHARS } from './label-input-limits.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export const AUDIO_EDITOR_LABEL_FORMATS = Object.freeze(['txt', 'srt', 'vtt']);
 export const AUDIO_EDITOR_LABEL_EXPORT_FORMATS = Object.freeze([...AUDIO_EDITOR_LABEL_FORMATS, 'json']);
@@ -433,7 +434,7 @@ function formatFrameSeconds(frame, sampleRate) {
 
 function secondsToFrame(seconds, sampleRate, line, exactText = String(seconds)) {
 	const frame = labelTimeFrame(exactText, sampleRate);
-	if (frame === null || !Number.isSafeInteger(frame) || frame < 0) {
+	if (frame === null || !isSafeIntegerInRange(frame, 0)) {
 		throw labelError('A label time is outside the supported frame range.', 'TIME_RANGE', { line, seconds, sampleRate });
 	}
 	return frame;
@@ -517,13 +518,13 @@ function assertExportFormat(value) {
 
 function positiveSafeInteger(value, name) {
 	const number = Number(value);
-	if (!Number.isSafeInteger(number) || number <= 0) throw new RangeError(`${name} must be a positive safe integer.`);
+	if (!isSafeIntegerInRange(number, 1)) throw new RangeError(`${name} must be a positive safe integer.`);
 	return number;
 }
 
 function nonNegativeSafeInteger(value, name) {
 	const number = Number(value);
-	if (!Number.isSafeInteger(number) || number < 0) throw new RangeError(`${name} must be a non-negative safe integer.`);
+	if (!isSafeIntegerInRange(number, 0)) throw new RangeError(`${name} must be a non-negative safe integer.`);
 	return number;
 }
 

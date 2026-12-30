@@ -10,6 +10,7 @@ import {
 	superviseExternalFfmpegProcess,
 } from './external-ffmpeg-process-security.js';
 import { shouldDetachProcessTree, terminateProcessTree } from './process-tree-termination.js';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 export {
 	curatedExternalFfmpegEnvironment as curatedExternalFfmpegVideoEnvironment,
@@ -73,7 +74,7 @@ export function guardExternalFfmpegVideoArguments(
 	if (!Array.isArray(arguments_) || arguments_.length < 3
 		|| arguments_[0] !== '-nostdin' || arguments_[1] !== '-y'
 		|| arguments_.some((argument) => typeof argument !== 'string' || argument.includes('\0'))
-		|| !Number.isSafeInteger(maximumOutputBytes) || maximumOutputBytes < 1) {
+		|| !isSafeIntegerInRange(maximumOutputBytes, 1)) {
 		throw new TypeError('The admitted external FFmpeg video command is invalid.');
 	}
 	return Object.freeze([

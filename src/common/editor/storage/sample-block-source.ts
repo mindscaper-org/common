@@ -5,6 +5,7 @@ import type { SourceRecordRepository } from './source-record-repository.ts';
 import { normalizePcmChunkFrames } from './pcm-chunk-geometry.ts';
 import { cloneStorageValue } from './storage-clone.ts';
 import { createId, PENDING_SOURCE_RETENTION_MS } from './source-write-common.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export const SAMPLE_BLOCK_SOURCE_STORAGE = 'sample-block-sequence';
 
@@ -68,7 +69,7 @@ export function validateSampleBlockLayout(
 			const length = positive(block.frameCount);
 			const start = block.poolStartFrame;
 			if (length > frameCount - end || (start !== null && (typeof start !== 'number'
-				|| !Number.isSafeInteger(start) || start < 0))) {
+				|| !isSafeIntegerInRange(start, 0)))) {
 				throw new Error('Invalid sample-block source range.');
 			}
 			if (start !== null && length > poolFrames - start) throw new Error(poolOverflowMessage);
@@ -78,6 +79,6 @@ export function validateSampleBlockLayout(
 }
 
 function positive(value: unknown): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new Error('Sample-block geometry must be a positive safe integer.');
+	if (!isSafeIntegerInRange(value, 1)) throw new Error('Sample-block geometry must be a positive safe integer.');
 	return Number(value);
 }

@@ -4,6 +4,7 @@ import { compileAutomationLaneEventsV21 } from '../engine/automation-lane-schedu
 import { compileProjectPathPdcPlanV21 } from '../engine/project-path-pdc-plan-v21.ts';
 import type { EngineEffect, EngineProject, EngineTrack } from '../engine/types.ts';
 import type { MixerEdgeV21, MixerGraphV21, MixerStripV21 } from '../mixer-graph-v21.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export const M4_PRODUCTION_PARITY_WORKLOAD_ID = 'm4-production-render-parity';
 export const M4_PRODUCTION_PARITY_FIXTURE_ID = 'm4-production-parity-v1';
@@ -257,7 +258,7 @@ function parityAutomationLane(): Readonly<Record<string, unknown>> {
 }
 
 function normalizedParityLatencyFrames(value: number): number {
-	if (!Number.isSafeInteger(value) || value < 27 || value > SAMPLE_RATE) {
+	if (!isSafeIntegerInRange(value, 27) || value > SAMPLE_RATE) {
 		throw new RangeError(`M4 production parity latency must be an integer from 27 through ${SAMPLE_RATE}.`);
 	}
 	return value;

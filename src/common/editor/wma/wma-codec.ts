@@ -4,6 +4,7 @@ import { LARGE_AUDIO_DURATION_SECONDS, LARGE_AUDIO_FILE_BYTES, LARGE_AUDIO_PCM_C
 import { assertBundledWmaSource, inspectWmaAsfHeader, wmaAsfHeaderByteLength } from './wma-asf.ts';
 import { validateWmaExportProfile } from './wma-export-profile.ts';
 import { WMA_PAYLOAD_BYTES, WMA_PAYLOAD_SHA256 } from './wma-payload-evidence.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 type ReadInput = (offset: number, length: number) => Uint8Array;
 export type LoadWmaPayload = () => Promise<Uint8Array>;
@@ -28,7 +29,7 @@ export interface WmaEncodeSession {
 export async function openWmaDecodeSession(
 	fileBytes: number, readInput: ReadInput, loadPayload: LoadWmaPayload,
 ): Promise<WmaDecodeSession> {
-	if (!Number.isSafeInteger(fileBytes) || fileBytes < 80 || fileBytes > LARGE_AUDIO_FILE_BYTES) {
+	if (!isSafeIntegerInRange(fileBytes, 80) || fileBytes > LARGE_AUDIO_FILE_BYTES) {
 		throw new RangeError('The WMA input exceeds its byte bound.');
 	}
 	const headerLength = wmaAsfHeaderByteLength(readInput(0, 30));
@@ -75,7 +76,7 @@ export async function openWmaEncodeSession(
 ): Promise<WmaEncodeSession> {
 	const { frameCount, channelCount, sampleRate, bitrateKbps } = request;
 	validateWmaExportProfile(sampleRate, channelCount, bitrateKbps);
-	if (!Number.isSafeInteger(frameCount) || frameCount < 1 || frameCount > sampleRate * LARGE_AUDIO_DURATION_SECONDS) {
+	if (!isSafeIntegerInRange(frameCount, 1) || frameCount > sampleRate * LARGE_AUDIO_DURATION_SECONDS) {
 		throw new RangeError('The WMA export exceeds the one-hour duration limit.');
 	}
 	const runtime = await openRuntime(loadPayload);
@@ -93,7 +94,7 @@ export async function openWmaEncodeSession(
 	return Object.freeze({
 		write(input: Uint8Array, frames: number): Uint8Array<ArrayBuffer> {
 			assertOpen();
-			if (!Number.isSafeInteger(frames) || frames < 1 || frames > LARGE_AUDIO_PCM_CHUNK_FRAMES
+			if (!isSafeIntegerInRange(frames, 1) || frames > LARGE_AUDIO_PCM_CHUNK_FRAMES
 				|| frames > frameCount - written || input.byteLength !== frames * channelCount * 4) {
 				throw new RangeError('The WMA encoder PCM block has invalid geometry.');
 			}

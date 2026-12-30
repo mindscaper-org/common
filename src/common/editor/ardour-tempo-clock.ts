@@ -2,6 +2,7 @@
 
 import { childElement, childElements, type XmlElement } from './dawproject-xml.ts';
 import { divideRationals, multiplyRationals, roundRational, subtractRationals, type Rational } from './timeline-time.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export const ARDOUR_SUPERCLOCK_RATE = 282240000;
 export const ARDOUR_TICKS_PER_QUARTER = 1920;
@@ -74,8 +75,7 @@ function tempoPoints(root: XmlElement): readonly ArdourTempoPoint[] {
 		const bpm = npm * 4 / noteType;
 		const endBpm = endNpm * 4 / noteType;
 		const omega = attributes.omega === undefined ? undefined : Number(attributes.omega);
-		if (!Number.isSafeInteger(tick) || subdivision >= ARDOUR_TICKS_PER_QUARTER || !Number.isSafeInteger(superclock)
-			|| superclock < 0 || !Number.isSafeInteger(noteType) || noteType < 1 || noteType > 255
+		if (!Number.isSafeInteger(tick) || subdivision >= ARDOUR_TICKS_PER_QUARTER || !isSafeIntegerInRange(superclock, 0) || !isSafeIntegerInRange(noteType, 1, 255)
 			|| !(bpm > 0 && bpm <= 1000 && endBpm > 0 && endBpm <= 1000) || omega !== undefined && !Number.isFinite(omega)) {
 			throw new RangeError('Invalid Ardour tempo point.');
 		}

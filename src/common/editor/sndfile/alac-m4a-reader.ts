@@ -6,6 +6,7 @@ import {
 	alacConfiguration, alacLastPacketFrames, invalidAlac, MAX_ALAC_PACKETS, validateAlacPacketSize,
 	type AlacConfiguration, type AlacPacketRange, type AlacPackets,
 } from './alac-packets.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 interface PresentedFrames { readonly start: number; readonly length: number }
 export interface AlacM4a extends AlacPackets { readonly presentation: PresentedFrames }
@@ -199,12 +200,11 @@ async function readPresentation(reader: BoxReader, movie: readonly IsoBox[], tra
 	const row = await reader.read(list.start + 8, width, list.end);
 	const start = (version ? Number(row.getBigInt64(8)) : row.getInt32(4)) * sampleRate / timescale;
 	const duration = version ? Number(row.getBigUint64(0)) : row.getUint32(0);
-	if (!Number.isSafeInteger(start) || start < 0 || start >= frameCount || !Number.isSafeInteger(duration)
-		|| duration < 1 || row.getUint32(width - 4) !== 0x10000) invalidAlac();
+	if (!isSafeIntegerInRange(start, 0) || start >= frameCount || !isSafeIntegerInRange(duration, 1) || row.getUint32(width - 4) !== 0x10000) invalidAlac();
 	const movieScale = await headerTimescale(reader, requiredBox(movie, 'mvhd'));
 	const available = frameCount - start, availableTicks = available * movieScale / sampleRate;
 	const length = duration === Math.ceil(availableTicks) || duration === Math.round(availableTicks)
 		? available : Math.round(duration * sampleRate / movieScale);
-	if (!Number.isSafeInteger(length) || length < 1 || length > available) invalidAlac();
+	if (!isSafeIntegerInRange(length, 1) || length > available) invalidAlac();
 	return { start, length };
 }

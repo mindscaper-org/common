@@ -5,6 +5,7 @@ import { CLIP_SPREADSHEET_COLUMNS, type ClipSpreadsheetColumnId } from './clip-s
 import { spreadsheetBoolean, spreadsheetDurationFrames, spreadsheetFrames, spreadsheetGain, spreadsheetNumber, spreadsheetSourceDurationFrames } from './clip-spreadsheet-values.ts';
 import { createAudioClip, createAudioTrack } from './project-media-factory.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export type ClipSpreadsheetNewRow = Readonly<Partial<Record<ClipSpreadsheetColumnId, string>>>;
 export interface ClipSpreadsheetInsertSource extends Readonly<Record<string, unknown>> {
@@ -126,7 +127,7 @@ function clipFields(project: InsertProject, source: ClipSpreadsheetInsertSource,
 		?? spreadsheetDurationFrames(availableFrames, source.sampleRate, project.sampleRate, row.speedRatio);
 	const sourceDurationFrames = row.duration === null ? availableFrames
 		: spreadsheetSourceDurationFrames(durationFrames, project.sampleRate, source.sampleRate, row.speedRatio);
-	if (!Number.isSafeInteger(durationFrames) || durationFrames < 1 || !Number.isSafeInteger(sourceDurationFrames) || sourceDurationFrames < 1) throw new RangeError('Clip duration must contain at least one sample.');
+	if (!isSafeIntegerInRange(durationFrames, 1) || !isSafeIntegerInRange(sourceDurationFrames, 1)) throw new RangeError('Clip duration must contain at least one sample.');
 	if (sourceStartFrame + sourceDurationFrames > source.frameCount) throw new RangeError('Clip offset and duration exceed the source file.');
 	if (!Number.isSafeInteger(timelineStartFrame + durationFrames)) throw new RangeError('Clip position and duration exceed the supported timeline.');
 	if (fadeInFrames > durationFrames || fadeOutFrames > durationFrames) throw new RangeError('A fade cannot be longer than the clip.');
@@ -179,7 +180,7 @@ function parseRow(row: ClipSpreadsheetNewRow): ParsedRow {
 function validateSource(source: ClipSpreadsheetInsertSource): void {
 	if (source.kind !== undefined && source.kind !== 'audio') throw new RangeError('New spreadsheet rows require audio source files.');
 	for (const value of [source.sampleRate, source.frameCount, source.channelCount]) {
-		if (!Number.isSafeInteger(value) || value < 1) throw new RangeError('The source file has invalid audio metadata.');
+		if (!isSafeIntegerInRange(value, 1)) throw new RangeError('The source file has invalid audio metadata.');
 	}
 }
 function validateTrack(track: InsertTrack | undefined): void {

@@ -9,6 +9,7 @@ import { admitsOtioWidthRelink } from './otio-original-width-relink.ts';
 import { resolveRuntimeClipProjection, type RuntimeClipProject, type RuntimePersistedClip } from './runtime-clip-projection.ts';
 import { collectTakeGroupSourceIds } from './take-group-source-references.ts';
 import type { AudioEditorCommandPayloads } from './commands/protocol.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export interface InterchangeAudioBindingClip extends RuntimePersistedClip {
 	readonly id: string;
@@ -72,7 +73,7 @@ export function interchangeOriginalChannelSelection(source: UnboundInterchangeAu
 	const maximum = marker.format === 'edl' ? 4 : 64;
 	if (marker.channelIndices.length !== source.channelCount || marker.channelIndices.length > maximum) return null;
 	const indices: readonly unknown[] = [...marker.channelIndices];
-	if (!indices.every((index): index is number => typeof index === 'number' && Number.isSafeInteger(index) && index >= 0 && index < maximum)) return null;
+	if (!indices.every((index): index is number => typeof index === 'number' && isSafeIntegerInRange(index, 0) && index < maximum)) return null;
 	if (marker.format === 'edl') {
 		if (indices.length !== 1 && (indices.length !== 2 || indices[0] !== 0 || indices[1] !== 1)) return null;
 		return marker.mediaId === `audio-channel-${indices.map(index => index + 1).join()}:${marker.path}` ? Object.freeze(indices) : null;
@@ -103,7 +104,7 @@ function exactSourceFrames(frame: number, oldRate: number, newRate: number): num
 function interchangeAudioBindingWindows(project: InterchangeAudioBindingProject, previous: UnboundInterchangeAudioSource, candidate: BindingSource) {
 	const { sampleRate, frameCount } = candidate;
 	if (candidate.kind !== 'audio' || candidate.id === previous.id || isUnboundInterchangeAudioSource(candidate)
-		|| typeof sampleRate !== 'number' || !Number.isSafeInteger(sampleRate) || sampleRate < 1
+		|| typeof sampleRate !== 'number' || !isSafeIntegerInRange(sampleRate, 1)
 		|| typeof frameCount !== 'number' || !Number.isSafeInteger(frameCount)) return null;
 	if (candidate.channelCount !== previous.channelCount && !admitsOtioWidthRelink(project, previous, candidate.channelCount)) return null;
 	const changeClock = sampleRate !== previous.sampleRate;

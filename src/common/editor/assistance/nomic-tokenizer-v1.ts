@@ -4,6 +4,7 @@
 
 import type { AssistanceTokenizerV1 } from './transcript-indexing-v1.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export const ASSISTANCE_NOMIC_EMBEDDING_DIMENSIONS = 768 as const;
 
@@ -124,7 +125,7 @@ function validateTokenizer(root: JsonObject): ReadonlyMap<string, number> {
 	const vocab = new Map<string, number>();
 	const ids = new Set<number>();
 	for (const [token, candidate] of Object.entries(rawVocab)) {
-		if (token === '' || !Number.isSafeInteger(candidate) || Number(candidate) < 0
+		if (token === '' || !isSafeIntegerInRange(candidate, 0)
 			|| Number(candidate) > MAXIMUM_TOKEN_ID || ids.has(Number(candidate))) {
 			throw new TypeError('The nomic tokenizer vocabulary is ambiguous or invalid.');
 		}

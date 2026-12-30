@@ -4,6 +4,7 @@ import type { MidiFileEvent, MidiFileSignature, MidiFileTempo } from './midi-fil
 import { normalizeMidiNativeInstrument, type MidiNativeInstrument } from './midi-native-instrument.ts';
 import { MIDI_COMPACT_SCORE_KEY, packMidiScore, unpackMidiScore } from './midi-compact-score.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export const MIDI_EXTENSION_KEY = 'soundscaper.midi';
 export const MIDI_INSTRUMENTS = ['sine', 'triangle', 'square', 'sawtooth', 'libadlmidi', 'fluidsynth'] as const;
@@ -295,7 +296,7 @@ function normalizeInterchange(value: unknown): MidiClipInterchange {
 		const conductor = event.conductor;
 		const textChannel = event.textChannel;
 		if (textChannel !== undefined && (status !== 255 || ![1, 2, 4, 5, 6, 7, 8, 9].includes(Number(event.metaType))
-			|| textChannel !== null && (typeof textChannel !== 'number' || !Number.isSafeInteger(textChannel) || textChannel < 0 || textChannel > 15))) throw new RangeError('Invalid MIDI text channel provenance.');
+			|| textChannel !== null && (typeof textChannel !== 'number' || !isSafeIntegerInRange(textChannel, 0, 15)))) throw new RangeError('Invalid MIDI text channel provenance.');
 		if (conductor !== undefined && (typeof conductor !== 'boolean' || status !== 255 || event.metaType !== 0x54)) {
 			throw new RangeError('Invalid MIDI event.conductor provenance.');
 		}

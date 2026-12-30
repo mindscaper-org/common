@@ -14,6 +14,7 @@ import {
 	effectiveAup4SaveLimit,
 } from './aup4-profile.js';
 import { AUP3_BINARY_XML_VERSION } from './aup3-profile.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 // The worker never recovers a project from history and never opens one whose
 // sample blocks are incomplete; both are surfaced to the renderer instead.
@@ -42,7 +43,7 @@ export function normalizeProjectId(value) {
 
 export function normalizeLimit(value, fallback) {
 	const limit = Number(value);
-	return Number.isSafeInteger(limit) && limit >= 0 ? Math.min(limit, fallback) : fallback;
+	return isSafeIntegerInRange(limit, 0) ? Math.min(limit, fallback) : fallback;
 }
 
 export function portableLimit(args, opfs, boundedMemory = false) {

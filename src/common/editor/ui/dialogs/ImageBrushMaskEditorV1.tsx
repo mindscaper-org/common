@@ -21,6 +21,7 @@ import type { PhotoDevelopMaskOverlaySelectionV1 } from '../lightscaper/PhotoDev
 import { paintPixelFrameCanvasV1, clearPixelFrameCanvasV1 } from '../../imaging/pixel-frame-canvas-presenter-v1.ts';
 import '../lightscaper/photo-develop-brush-mask.css';
 import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 export interface ImageBrushMaskEditorPropsV1<Receipt extends ImageBrushMaskResourceAcknowledgementV1> {
 	readonly port: Readonly<ImageBrushMaskResourcePortV1<Receipt>>;
@@ -319,7 +320,7 @@ export default function ImageBrushMaskEditorV1<Receipt extends ImageBrushMaskRes
 }
 function fraction(value: string): number { const number = value.trim() === '' ? NaN : Number(value);
 	if (!Number.isFinite(number) || Object.is(number, -0) || number < 0 || number > 1) throw new RangeError('Invalid brush fraction.'); return number; }
-function dimension(value: string): number { const number = Number(value); if (!Number.isSafeInteger(number) || number < 1 || number > 1024) throw new RangeError('Invalid brush grid.'); return number; }
+function dimension(value: string): number { const number = Number(value); if (!isSafeIntegerInRange(number, 1, 1024)) throw new RangeError('Invalid brush grid.'); return number; }
 function brush(form: Form): Omit<BrushMaskStrokeV1, 'points'> { const radius = fraction(form.radius); if (radius === 0) throw new RangeError('Brush radius must be positive.');
 	return { mode: form.mode, radius, hardness: fraction(form.hardness), opacity: fraction(form.opacity) }; }
 function brushGraph(graph: Graph): boolean {

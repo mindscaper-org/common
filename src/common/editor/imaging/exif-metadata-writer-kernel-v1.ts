@@ -3,6 +3,7 @@
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../../foundation/closed-domain-value.ts';
 import { IMAGE_METADATA_LIMITS_V1 as LIMITS, type ImageExifMetadataV1 } from './image-metadata-model-v1.ts';
 import { normalizeImageMetadataV1 } from './image-metadata-normalizer-v1.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export interface ImageExifWriteOptionsV1 {
 	readonly scope: 'capture' | 'descriptive' | 'all' | 'strip';
@@ -114,7 +115,7 @@ function rational(tag: number, value: number): Entry {
 	throw new RangeError('Exif numeric fact cannot be represented as a bounded unsigned rational.');
 }
 function unsigned(value: unknown, maximum: number): number {
-	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1 || value > maximum) throw new RangeError('Exif write option exceeds its unsigned integer bounds.');
+	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1) || value > maximum) throw new RangeError('Exif write option exceeds its unsigned integer bounds.');
 	return value;
 }
 function aligned(size: number): number { return size + size % 2; }

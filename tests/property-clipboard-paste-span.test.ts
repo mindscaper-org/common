@@ -23,6 +23,7 @@ import {
 	sampleFrameToVideoFrame,
 	videoFrameToSampleFrame,
 } from '../src/common/editor/timeline-time.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 const SEED = 20_260_906;
 const RUNS = 200;
@@ -96,7 +97,7 @@ test('a paste into a sequence lands on that sequence video grid', () => {
 				assert.equal(result.sampleDelta, result.startFrame - atFrame);
 
 				for (const value of [result.startFrame, result.endFrame, sequenceFrame, sequenceFrameCount]) {
-					assert.ok(Number.isSafeInteger(value) && value >= 0, `${value} left the safe frame domain`);
+					assert.ok(isSafeIntegerInRange(value, 0), `${value} left the safe frame domain`);
 				}
 
 				// Conforming drifts by at most half a video frame plus the rounding

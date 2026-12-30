@@ -16,6 +16,7 @@ import {
 } from './native-media-filesystem-lease.ts';
 import { authenticateNativeMediaFile } from './native-media-file-auth.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 export const NATIVE_MEDIA_OUTPUT_TREE_MANIFEST = 'framescaper-output-tree-v1.json';
 export const NATIVE_MEDIA_OUTPUT_TREE_MAXIMUM_FILES = 2_000_001;
@@ -397,7 +398,7 @@ function plainRecord(value: unknown, fields: readonly string[]): Record<string, 
 }
 
 function boundedCount(value: unknown, maximum: number, label: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0 || Number(value) > maximum) invalid(label);
+	if (!isSafeIntegerInRange(value, 0) || Number(value) > maximum) invalid(label);
 	return Number(value);
 }
 

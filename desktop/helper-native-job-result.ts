@@ -39,6 +39,7 @@ import {
 	assertHelperWireEnvelope,
 } from './helper-wire-admission.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 export interface HelperTemporaryOutputResult {
 	readonly temporaryPath: string;
@@ -205,7 +206,7 @@ function identity(value: unknown): Readonly<HelperNativeFileIdentity> {
 }
 
 function boundedBytes(value: unknown): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0
+	if (!isSafeIntegerInRange(value, 0)
 		|| Number(value) > HELPER_DATA_PLANE_MAXIMUM_BYTES) {
 		malformed('A helper temporary output result must declare its bounded byte length.');
 	}

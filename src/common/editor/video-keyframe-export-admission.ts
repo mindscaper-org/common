@@ -6,6 +6,7 @@ import {
 } from './project-validation-budget.ts';
 import { normalizeVideoKeyframeCurves } from './video-keyframe-curves.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export class VideoKeyframeExportUnavailableError extends Error {
 	readonly code = 'VIDEO_KEYFRAME_EXPORT_UNAVAILABLE' as const;
@@ -85,7 +86,7 @@ function nonEmptyString(value: unknown, name: string): string {
 }
 
 function positiveSafeInteger(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value <= 0) {
+	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1)) {
 		throw new RangeError(`${name} must be a positive safe integer.`);
 	}
 	return value;

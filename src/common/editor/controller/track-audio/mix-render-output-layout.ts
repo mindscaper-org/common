@@ -10,6 +10,7 @@ import {
 	type ControllerProject,
 	type ControllerTrack,
 } from './track-domain-types.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 const BUILTIN_STEREO_EXPANDING_EFFECTS: ReadonlySet<string> = new Set([
 	'convolver',
@@ -98,7 +99,7 @@ export function nonemptyAudioTargets(
 
 function productionMasterChannelCount(project: ControllerProject): number {
 	const channelCount = Number(project.masterChannels);
-	if (!Number.isSafeInteger(channelCount) || channelCount < 1 || channelCount > 32) {
+	if (!isSafeIntegerInRange(channelCount, 1, 32)) {
 		throw new RangeError('A Soundscaper mix render requires between 1 and 32 master channels.');
 	}
 	return channelCount;

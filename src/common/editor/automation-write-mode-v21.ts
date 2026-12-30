@@ -16,6 +16,7 @@ import {
 import { guardAutomationCaptureBoundariesV21 } from './automation-capture-boundaries-v21.ts';
 import type { InterpolationShape } from './interpolation-curve.ts';
 import { compareRationals } from './timeline-time.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export type AutomationWriteModeV21 = 'read' | 'trim' | 'touch' | 'latch' | 'write';
 export type AutomationWritePhaseV21 = 'readback' | 'gesture' | 'after-gesture';
@@ -189,7 +190,7 @@ function mergeCaptureIntoLane(
 
 function persistedMaximumPoints(value: unknown): number {
 	const maximum = value === undefined ? AUTOMATION_LANE_MAXIMUM_POINTS_V21 : value;
-	if (!Number.isSafeInteger(maximum) || Number(maximum) < 1
+	if (!isSafeIntegerInRange(maximum, 1)
 		|| Number(maximum) > AUTOMATION_LANE_MAXIMUM_POINTS_V21) {
 		throw new RangeError(
 			`maximumPoints must be from 1 through ${AUTOMATION_LANE_MAXIMUM_POINTS_V21}.`,

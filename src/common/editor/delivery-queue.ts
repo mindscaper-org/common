@@ -6,6 +6,7 @@ import {
 	type NativeQueueRecoveryClass,
 	type NativeQueueTaskKind,
 } from './native-queue-record.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /**
  * The bounded in-session delivery queue.
@@ -187,7 +188,7 @@ export function reorderDeliveryJob(
 	if (entry.state !== 'queued') {
 		throw new DeliveryQueueError(`Delivery job ${jobId} is ${entry.state} and cannot be reordered.`);
 	}
-	if (!Number.isSafeInteger(position) || position < 0 || position >= queue.entries.length) {
+	if (!isSafeIntegerInRange(position, 0) || position >= queue.entries.length) {
 		throw new DeliveryQueueError(`Position ${position} is outside the delivery queue.`);
 	}
 	const remaining = queue.entries.filter((other) => other.jobId !== jobId);

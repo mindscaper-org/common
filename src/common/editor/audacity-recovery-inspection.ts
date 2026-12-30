@@ -7,6 +7,7 @@ import { recoverAudacityProjectDatabase } from './audacity-project-recovery.ts';
 import { inspectRecoverableAudacityBlock } from './audacity-project-recovery-audio.ts';
 import { AUP4_HISTORY_DEPTH } from './aup4-profile-values.js';
 import { resolveAudacityRecoverySpans, type AudacityRecoveryNode as Node } from './audacity-recovery-spans.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export interface AudacityMissingRange {
 	readonly blockId: number; readonly samples: number; readonly track: string; readonly clip: string;
@@ -35,7 +36,7 @@ export function inspectAudacityRecovery(database: unknown): AudacityRecoveryInsp
 	for (const [id, format, bytes] of sql.rows(`SELECT blockid, sampleformat,
 		CASE WHEN typeof(samples) = 'blob' THEN length(samples) ELSE 0 END FROM sampleblocks`) as unknown[][]) {
 		const frames = Number(bytes) / SAMPLE_BYTES[Number(format) as keyof typeof SAMPLE_BYTES];
-		blockFrames.set(Number(id), Number.isSafeInteger(frames) && frames > 0 ? frames : undefined);
+		blockFrames.set(Number(id), isSafeIntegerInRange(frames, 1) ? frames : undefined);
 	}
 	const activeDocument = Number(sql.value('SELECT count(*) FROM autosave WHERE id=1')) ? 'autosave' : 'project';
 	const referenced = new Set<number>(), missing: AudacityMissingRange[] = [], documents: Array<{ source: string; readable: boolean; missingBlocks: number }> = [];

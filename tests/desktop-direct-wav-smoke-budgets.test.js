@@ -16,6 +16,7 @@ import {
 	runDirectWavRendererSmoke,
 } from '../desktop/direct-wav-renderer-smoke.js';
 import { createRendererScope } from './helpers/desktop-direct-wav-renderer-scope.js';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 const TOKEN = '0123456789abcdef0123456789abcdef';
 
@@ -31,7 +32,7 @@ test('each direct-WAV timeout outlasts the one it supervises', async () => {
 	const windows = Object.values(stageWindows);
 	assert.ok(windows.length >= 4, `expected the renderer stage windows to be declared, found ${windows.length}`);
 	assert.ok(
-		windows.every((stageWindow) => Number.isSafeInteger(stageWindow) && stageWindow > 0),
+		windows.every((stageWindow) => isSafeIntegerInRange(stageWindow, 1)),
 		'every declared stage window is a positive count of milliseconds',
 	);
 

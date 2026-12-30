@@ -15,6 +15,7 @@ import EditorHelpTooltip from '../EditorHelpTooltip.tsx';
 import type { MasteringSequenceDialogOperation } from './soundscaper-mastering-sequence-operation.ts';
 import EditorControlLabel from '../EditorControlLabel.tsx';
 import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 /**
  * Authoring the order a delivery realizes.
@@ -290,7 +291,7 @@ export function parseMasteringSequenceEntryFrames(value: FormDataEntryValue | nu
 	const text = String(value ?? '').trim();
 	if (text === '') return null;
 	const parsed = Number(text);
-	return Number.isSafeInteger(parsed) && parsed >= 0 ? parsed : null;
+	return isSafeIntegerInRange(parsed, 0) ? parsed : null;
 }
 
 /** Null means the text is not a flat object of strings, which is a refusal rather than a silent drop. */

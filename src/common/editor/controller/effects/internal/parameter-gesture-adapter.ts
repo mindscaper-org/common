@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { EditorProjectToken } from '../../shared/lifecycle.ts';
+import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
 
 export const PARAMETER_GESTURE_PREVIEW_SUPERSEDED_CODE = 'PARAMETER_GESTURE_PREVIEW_SUPERSEDED' as const;
 export const PARAMETER_GESTURE_AUTHORITY_CHANGED_CODE = 'PARAMETER_GESTURE_AUTHORITY_CHANGED' as const;
@@ -287,7 +288,7 @@ export function createParameterGestureAdapter<Value, Result, Authority>(
 	function restoreDetached(target: ParameterGestureTarget<Value>, value: Value): number | false {
 		const revision = restorePreview(target, clone(value));
 		if (revision === false) return false;
-		if (!Number.isSafeInteger(revision) || revision <= 0) {
+		if (!isSafeIntegerInRange(revision, 1)) {
 			throw new TypeError('A parameter preview acknowledgement must be a positive safe integer.');
 		}
 		return revision;

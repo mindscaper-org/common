@@ -10,6 +10,7 @@ import {
 	REVIEWED_EFFECT_VERSION_EXPORT,
 	type ReviewedEffectManifest,
 } from './manifest.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 const WASM_PAGE_BYTES = 65_536;
 const REQUIRED_EXPORTS = Object.freeze([
@@ -278,7 +279,7 @@ class Cursor {
 			const byte = this.byte();
 			result += (byte & 0x7f) * 2 ** shift;
 			if ((byte & 0x80) === 0) {
-				if (!Number.isSafeInteger(result) || result > 0xffff_ffff) throw new RangeError('Invalid unsigned LEB128.');
+				if (!isSafeIntegerInRange(result, undefined, 0xffff_ffff)) throw new RangeError('Invalid unsigned LEB128.');
 				return result;
 			}
 		}

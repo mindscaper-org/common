@@ -7,6 +7,7 @@ import type {
 } from '../../../../runtime-timeline-annotation-projection.ts';
 import type { TimelineAnnotationV11 } from '../../../../timeline-annotation.ts';
 import { sampleFrameToBeat } from '../../../../timeline-tempo-inverse.ts';
+import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-range.ts';
 
 export interface TimelineAnnotationConversionRequest {
 	readonly kind: TimelineAnnotationV11['kind'];
@@ -82,7 +83,7 @@ function missingRegionEndFrame(): never {
 }
 
 function timelineFrame(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) {
+	if (!isSafeIntegerInRange(value, 0)) {
 		throw new RangeError(`${name} must be a non-negative safe integer.`);
 	}
 	return Number(value);

@@ -19,6 +19,7 @@ import {
 	type VideoSourceColour,
 } from './video-source-characteristics.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export const VIDEO_SOURCE_V25_BIT_DEPTHS: readonly number[] = Object.freeze([8, 10, 12, 16, 32]);
 export const VIDEO_SOURCE_V25_CHROMA_FORMATS: readonly string[] = Object.freeze([
@@ -275,8 +276,8 @@ function rational(value: unknown, name: string): VideoSourceV25Rational {
 	rejectUnknownKeys(candidate, RATIONAL_KEYS, name);
 	const num = candidate.num;
 	const den = candidate.den;
-	if (!Number.isSafeInteger(num) || Number(num) < 0 || Number(num) > MAXIMUM_RATIONAL_TERM
-		|| !Number.isSafeInteger(den) || Number(den) <= 0 || Number(den) > MAXIMUM_RATIONAL_TERM) {
+	if (!isSafeIntegerInRange(num, 0) || Number(num) > MAXIMUM_RATIONAL_TERM
+		|| !isSafeIntegerInRange(den, 1) || Number(den) > MAXIMUM_RATIONAL_TERM) {
 		throw new VideoSourceProfessionalCharacteristicsV25Error(`${name} must be a bounded rational.`);
 	}
 	return Object.freeze({ num: Number(num), den: Number(den) });
@@ -287,7 +288,7 @@ function rationalExceeds(left: VideoSourceV25Rational, right: VideoSourceV25Rati
 }
 
 function lightLevel(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0 || Number(value) > MAXIMUM_LIGHT_LEVEL) {
+	if (!isSafeIntegerInRange(value, 0) || Number(value) > MAXIMUM_LIGHT_LEVEL) {
 		throw new VideoSourceProfessionalCharacteristicsV25Error(`${name} must be a bounded light level.`);
 	}
 	return Number(value);

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { validateAssistanceStagedInputClaim } from './assistance-data-claims.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 export const KEYING_SOURCE_READ_MAXIMUM_BYTES = 4 * 1024 ** 2;
 export function keyingDecodeRecord(value: unknown, keys: readonly string[]): Readonly<Record<string, unknown>> {
 	if (!isNonArrayObject(value)) throw new TypeError('Invalid keying source decode request.');
@@ -16,7 +17,7 @@ export function validateKeyingSourceDecodeRequest(value: unknown) {
 	for (const [field, maximum] of [['width', 4096], ['height', 4096], ['frameCount', 100_000]] as const) {
 		if (!Number.isSafeInteger(record[field]) || Number(record[field]) < 1 || Number(record[field]) > maximum) throw new RangeError(`Invalid keying source ${field}.`);
 	}
-	if (![rate.num, rate.den].every(part => Number.isSafeInteger(part) && Number(part) > 0 && Number(part) <= 0x7fff_ffff)
+	if (![rate.num, rate.den].every(part => isSafeIntegerInRange(part, 1, 0x7fff_ffff))
 		|| Number(rate.num) / Number(rate.den) < 0.1 || Number(rate.num) / Number(rate.den) > 240) throw new RangeError('Invalid keying source frame rate.');
 	const width = Number(record.width), height = Number(record.height), frameCount = Number(record.frameCount);
 	if (width * height * 4 * frameCount + source.byteLength > 8 * 1024 ** 3) throw new RangeError('The keying source exceeds its native decode byte limit.');

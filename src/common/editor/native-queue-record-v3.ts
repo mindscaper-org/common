@@ -27,6 +27,7 @@ import {
 	readProjectSchemaIdentity,
 } from './project-schema-identity.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export const NATIVE_QUEUE_RECORD_V3_VERSION = 3 as const;
 export const NATIVE_QUEUE_V3_CUSTODY_PLAN_VERSIONS = Object.freeze([6, 7, 8, 9, 10, 11, 12, 13] as const);
@@ -208,7 +209,7 @@ function member<Value extends string>(value: unknown, values: readonly Value[], 
 	return value as Value;
 }
 function integer(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be a non-negative integer.`);
+	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`${name} must be a non-negative integer.`);
 	return Number(value);
 }
 function text(value: unknown, pattern: RegExp, name: string): string {

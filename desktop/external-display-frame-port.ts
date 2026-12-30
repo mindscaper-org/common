@@ -17,6 +17,7 @@ import {
 	validateHelperDataPlaneMessage,
 } from './helper-data-plane.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 export const FRAMESCAPER_EXTERNAL_DISPLAY_FRAME_PORT_CHANNEL =
 	'framescaper:v1:native-services:display:frame-port';
@@ -288,7 +289,7 @@ function messageData(event: unknown): unknown {
 }
 
 function dimension(value: unknown): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > 32_768) {
+	if (!isSafeIntegerInRange(value, 1, 32_768)) {
 		throw new RangeError('External-display dimensions must be bounded positive integers.');
 	}
 	return Number(value);

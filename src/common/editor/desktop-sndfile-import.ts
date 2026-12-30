@@ -7,6 +7,7 @@ import {
 import { raceAbortablePromise, raceAbortableRead } from '../foundation/abort-race.ts';
 import { sndfilePcmContainerMimeType, type SndfilePcmImport } from './sndfile-pcm-input.ts';
 import type { DesktopAudioStreamCommandBridge } from './desktop-audio-stream-encoder.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export async function openDesktopSndfileImport(
 	file: Blob, send: DesktopAudioStreamCommandBridge, signal: AbortSignal,
@@ -81,7 +82,7 @@ export async function openDesktopSndfileImport(
 		const frameCount = Number(header.getBigUint64(12, true));
 		const frameBytes = channelCount * 4;
 		if (header.getUint32(0) !== 0x5343504d || sampleRate < 1 || channelCount < 1 || channelCount > 32
-			|| !Number.isSafeInteger(frameCount) || frameCount < 1 || DESKTOP_SNDFILE_PCM_HEADER_BYTES + frameCount * frameBytes !== byteLength
+			|| !isSafeIntegerInRange(frameCount, 1) || DESKTOP_SNDFILE_PCM_HEADER_BYTES + frameCount * frameBytes !== byteLength
 			|| byteLength > maximumOutputBytes) throw new Error('The native PCM geometry is invalid.');
 		return Object.freeze({ sampleRate, channelCount, frameCount, mimeType, dispose,
 			async stream(options: Parameters<SndfilePcmImport['stream']>[0]) {

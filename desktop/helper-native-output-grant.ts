@@ -11,6 +11,7 @@ import {
 	type NativeMediaOutputTreeIdentityV1,
 } from './native-media-output-tree.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 export interface HelperOutputIdentity {
 	readonly dev: number;
@@ -99,7 +100,7 @@ function absolutePath(value: unknown, label: string): string {
 }
 
 function bytes(value: unknown): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1
+	if (!isSafeIntegerInRange(value, 1)
 		|| Number(value) > HELPER_DATA_PLANE_MAXIMUM_BYTES) {
 		unsafe('A helper output authority must declare its positive bounded byte length.');
 	}

@@ -18,6 +18,7 @@ import {
 	type FramescaperCaptureStreamRegistration,
 	type OwnedCaptureSpool,
 } from './framescaper-capture-durable-storage.ts';
+import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
 
 export type CaptureCreationManifestPort = Pick<FramescaperCaptureSessionManifestRepository,
 	'createCreation' | 'listCreations' | 'load' | 'loadCreation' | 'publishCreation'
@@ -59,7 +60,7 @@ export function createCaptureCreationMaintenance(
 	return async () => {
 		if (operation) return operation;
 		const timestamp = now();
-		if (!Number.isSafeInteger(timestamp) || timestamp < 0) {
+		if (!isSafeIntegerInRange(timestamp, 0)) {
 			throw new RangeError('Framescaper capture creation maintenance time must be non-negative.');
 		}
 		operation = maintainCaptureCreationInventory(ports, timestamp);

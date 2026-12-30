@@ -3,6 +3,7 @@
 import { humRemovalCoefficients, normalizeHumRemovalParams } from './definition.ts';
 import { validateGeometry } from '../dynamics/core.ts';
 import type { NormalizedIirCoefficients } from '../standard/filters-coefficients.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 interface Options {
 	readonly sampleRate: number;
@@ -65,7 +66,7 @@ export function createHumRemovalProcessor({ sampleRate, channelCount, params = {
 			else incoming = bank;
 		},
 		processBlock(input: readonly Float32Array[], output: readonly Float32Array[], frames: number): void {
-			if (!Number.isSafeInteger(frames) || frames < 0 || input.length > channelCount || output.length !== channelCount) {
+			if (!isSafeIntegerInRange(frames, 0) || input.length > channelCount || output.length !== channelCount) {
 				throw new RangeError('The hum removal block must match its channel count.');
 			}
 			for (let channel = 0; channel < channelCount; channel++) {

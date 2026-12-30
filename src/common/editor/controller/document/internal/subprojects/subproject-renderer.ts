@@ -19,6 +19,7 @@ import { defaultMixerChannelMapV21 } from '../../../../mixer-graph-v21.ts';
 import type { SubprojectDocument, SubprojectGeometry, SubprojectRenderedSource } from '../../subproject-actions.ts';
 import type { ResolvedSubprojectNode } from './subproject-graph.ts';
 import { prepareSubprojectTimePitchSources } from './subproject-time-pitch.ts';
+import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-range.ts';
 
 export class SubprojectRenderUnavailableError extends RangeError {}
 
@@ -51,7 +52,7 @@ export function createSubprojectRenderer(runtime: SubprojectRendererRuntime) {
 		const tail = projectEffectTailFrames(projected, { includeMaster: true });
 		const frameCount = scaleSampleFrame(end + tail, project.sampleRate, sampleRate, 'enclosingEnd');
 		const channelCount = Number(project.masterChannels ?? 2);
-		if (!Number.isSafeInteger(frameCount) || frameCount < 1 || channelCount < 1 || channelCount > 64) throw new RangeError('Invalid subproject publication range.');
+		if (!isSafeIntegerInRange(frameCount, 1) || channelCount < 1 || channelCount > 64) throw new RangeError('Invalid subproject publication range.');
 		return { sampleRate, channelCount, frameCount };
 	}
 	async function retainUnavailableDescendants(node: ResolvedSubprojectNode, signal?: AbortSignal,

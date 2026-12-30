@@ -9,6 +9,7 @@ import type { ConsolidateAudioCacheStore } from './consolidate-linked-audio-cach
 import { cleanupConsolidation, withConsolidationCleanup, type ConsolidationFailure } from './consolidation-cleanup.ts';
 import { addDeliveryReportItem, createDeliveryReport, sealDeliveryReport, type DeliveryReport } from '../../../../delivery-report.ts';
 import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-range.ts';
 
 export interface ConsolidateManagedAudioStore extends ConsolidateAudioCacheStore {
 	getSourceMetadata?(id: string): Promise<unknown>;
@@ -186,7 +187,7 @@ function storedSource(value: unknown): StorageRecord | null {
 		path: item.path ?? null, baseSourceId: item.baseSourceId ?? null, pcmEncodingVersion: item.pcmEncodingVersion ?? null };
 }
 function positiveInteger(value: unknown): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError('Consolidation requires positive source geometry.');
+	if (!isSafeIntegerInRange(value, 1)) throw new RangeError('Consolidation requires positive source geometry.');
 	return Number(value);
 }
 function ready(assertCurrent: () => void, signal?: AbortSignal): void {

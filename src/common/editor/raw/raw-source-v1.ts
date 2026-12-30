@@ -2,6 +2,7 @@
 
 import { readMetadataInput } from '../imaging/image-metadata-binary.ts';
 import { IMAGE_METADATA_LIMITS_V1 } from '../imaging/image-metadata-model-v1.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export type RawSourceAdmissionV1 = Readonly<{
 	format: 'dng'; mimeType: 'image/x-adobe-dng';
@@ -10,7 +11,7 @@ export const RAW_SOURCE_FILE_ACCEPT_V1 = '.dng,.crw,image/x-adobe-dng,image/x-ca
 
 /** Inverse of LibRaw 0.22.2 metadata/tiff.cpp's EXIF orientation mapping. */
 export function rawFlipExifOrientationV1(value: unknown): number {
-	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0 || value > 7) throw new RangeError('RAW orientation requires a native flip scalar from zero through seven.');
+	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 0, 7)) throw new RangeError('RAW orientation requires a native flip scalar from zero through seven.');
 	return [1, 2, 4, 3, 5, 8, 6, 7][value]!;
 }
 

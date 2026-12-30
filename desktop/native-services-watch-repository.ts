@@ -20,6 +20,7 @@ import {
 	type FramescaperNativeServicesLease,
 	withFramescaperNativeServicesWriterMutation,
 } from './native-services-database.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 const MAXIMUM_RULES = 1_024;
 const MAXIMUM_SWEEP_ENTRIES = 100_000;
@@ -197,7 +198,7 @@ export class FramescaperNativeWatchRepository {
 		lease: FramescaperNativeServicesLease,
 	): boolean {
 		assertDigest(contentSha256);
-		if (!Number.isSafeInteger(importedAtMs) || importedAtMs < 0) {
+		if (!isSafeIntegerInRange(importedAtMs, 0)) {
 			throw new RangeError('A native watch import time must be a non-negative safe integer.');
 		}
 		return withFramescaperNativeServicesWriterMutation(this.#database, lease, importedAtMs, () => this.#database.prepare(`
@@ -234,7 +235,7 @@ export class FramescaperNativeWatchReconciler {
 	}
 
 	async reconcile(nowMs: number): Promise<FramescaperNativeWatchSweepResult> {
-		if (!Number.isSafeInteger(nowMs) || nowMs < 0) {
+		if (!isSafeIntegerInRange(nowMs, 0)) {
 			throw new RangeError('A native watch sweep time must be a non-negative safe integer.');
 		}
 		let imports = 0;

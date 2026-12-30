@@ -34,6 +34,7 @@ import {
 	type AdmBedSpeaker,
 } from './adm-bed-layout.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export * from './adm-chna.ts';
 export {
@@ -272,7 +273,7 @@ export function validateAdmChnaConsistency(
 	const axml = isAxmlDocument(axmlInput) ? axmlInput : parseAdmAxml(axmlInput);
 	const chna = isChnaMetadata(chnaInput) ? normalizeChnaMetadata(chnaInput) : parseChnaPayload(chnaInput);
 	if (expectedTrackCount !== undefined) {
-		if (!Number.isSafeInteger(expectedTrackCount) || expectedTrackCount < 1) throw new RangeError('ADM channel count must be positive.');
+		if (!isSafeIntegerInRange(expectedTrackCount, 1)) throw new RangeError('ADM channel count must be positive.');
 		if (chna.numTracks !== expectedTrackCount) {
 			throw new Error(`CHNA declares ${chna.numTracks} tracks but the PCM channel count is ${expectedTrackCount}.`);
 		}

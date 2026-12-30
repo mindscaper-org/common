@@ -40,6 +40,7 @@ import {
 	type UnifiedExactRenderVisualNode,
 } from './unified-exact-render-plan.ts';
 import type { ExactConsumerPlanCore, ExactConsumerClipCore } from './unified-exact-render-consumer-plan-core.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export interface UnifiedExactRenderRgbaFrameV13 {
 	readonly width: number;
@@ -447,12 +448,12 @@ function stableId(value: unknown, name: string): string {
 }
 
 function positiveInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`${name} must be positive.`);
+	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`${name} must be positive.`);
 	return Number(value);
 }
 
 function nonNegativeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);
+	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }
 

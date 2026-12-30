@@ -2,6 +2,7 @@
 
 import { PcmStorageCorruptionError } from '../wavpack/pcm.js';
 import { opfsNativeExceptionName } from './opfs-sync-worker-protocol.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 /** A transport failure, distinct from a changed identity or invalid media bytes. */
 export class SourceReadConnectionError extends Error {
@@ -40,7 +41,7 @@ export async function readSourceWithRecovery<Value>(
 	const maximumAttempts = positiveInteger(options.maximumAttempts ?? 3, 'Source read maximum attempts');
 	const timeoutMs = positiveInteger(options.attemptTimeoutMs ?? 5_000, 'Source read timeout');
 	const retryDelayMs = options.retryDelayMs ?? 100;
-	if (!Number.isSafeInteger(retryDelayMs) || retryDelayMs < 0) throw new RangeError('Source read retry delay must be non-negative.');
+	if (!isSafeIntegerInRange(retryDelayMs, 0)) throw new RangeError('Source read retry delay must be non-negative.');
 	const log = (message: string): void => {
 		try { (options.log ?? defaultLog)(message); } catch { /* Diagnostics cannot interrupt source recovery. */ }
 	};
@@ -133,7 +134,7 @@ function wait(milliseconds: number, signal?: AbortSignal): Promise<void> {
 }
 
 function positiveInteger(value: number, label: string): number {
-	if (!Number.isSafeInteger(value) || value < 1) throw new RangeError(`${label} must be a positive safe integer.`);
+	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`${label} must be a positive safe integer.`);
 	return value;
 }
 

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { loadRecordingWorklet } from './recording.js';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /** Observe the native input before selecting the recording node's explicit width. */
 export async function probeCaptureAudioInputChannelCount(contextValue: unknown, streamValue: unknown): Promise<number> {
@@ -26,7 +27,7 @@ export async function probeCaptureAudioInputChannelCount(contextValue: unknown, 
 				const data = event.data;
 				if (!data || typeof data !== 'object' || !('type' in data) || data.type !== 'input-channel-count') return;
 				const width = 'channelCount' in data ? data.channelCount : undefined;
-				if (typeof width !== 'number' || !Number.isSafeInteger(width) || width < 1 || width > 32) {
+				if (typeof width !== 'number' || !isSafeIntegerInRange(width, 1, 32)) {
 					reject(new RangeError('Capture audio observed channel count must be an integer between 1 and 32.'));
 				} else resolve(width);
 			};

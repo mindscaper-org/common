@@ -25,6 +25,7 @@ import {
 import { cloneStorageValue as clone } from './storage-clone.ts';
 import { captureProjectMediaResourceAuditV1, assertProjectMediaResourceAuditBackendV1, projectMediaResourceAuditKeysV1,
 	assertProjectMediaResourceAuditRowV1, type ProjectMediaResourceAuditV1 } from './project-media-resource-audit-v1.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 /** Add exact-current publication to a project repository without widening its ordinary save path. */
 export class ProjectCompareAndSwapRepository implements ProjectRepositoryPort {
@@ -266,5 +267,5 @@ function sameProject(left: unknown, right: ProjectDocument): boolean {
 }
 
 function revisionNumber(value: unknown): number {
-	return Number.isSafeInteger(value) && Number(value) >= 0 ? Number(value) : 0;
+	return isSafeIntegerInRange(value, 0) ? Number(value) : 0;
 }

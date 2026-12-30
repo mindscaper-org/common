@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { rackTailFrames } from '../../../../effects.js';
 import { macroStepUsesRealtimeRack } from '../../../../effect-macro-steps.ts';
+import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-range.ts';
 
 interface Step { readonly id?: string; readonly type: string; readonly params: Readonly<Record<string, unknown>>; readonly context?: Readonly<Record<string, unknown>> | null }
 
@@ -24,7 +25,7 @@ export function macroRackHistoryScratchBytes(steps: readonly Step[], historyFram
 	const controls = new Set(steps.filter(step => step.type === 'audacity-auto-duck')
 		.map(step => step.context?.controlTrackId).filter(id => typeof id === 'string' && id));
 	const bytes = historyFrames * (channelCount + controls.size * 2) * Float32Array.BYTES_PER_ELEMENT * 5;
-	if (!Number.isSafeInteger(bytes) || bytes < 0) throw new RangeError('Macro rack history exceeds its supported memory range.');
+	if (!isSafeIntegerInRange(bytes, 0)) throw new RangeError('Macro rack history exceeds its supported memory range.');
 	return bytes;
 }
 

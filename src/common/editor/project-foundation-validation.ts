@@ -38,6 +38,7 @@ import {
 	AUDIO_EDITOR_PROJECT_MAXIMUM_SAMPLE_RATE,
 	AUDIO_EDITOR_PROJECT_MINIMUM_SAMPLE_RATE,
 } from './project-sample-rate.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export {
 	AUDIO_EDITOR_PROJECT_MAXIMUM_SAMPLE_RATE,
@@ -483,7 +484,7 @@ function validateResolvedClipRange(
 }
 
 function isPowerOfTwo(value: number): boolean {
-	if (!Number.isSafeInteger(value) || value <= 0) return false;
+	if (!isSafeIntegerInRange(value, 1)) return false;
 	const integer = BigInt(value);
 	return (integer & (integer - 1n)) === 0n;
 }

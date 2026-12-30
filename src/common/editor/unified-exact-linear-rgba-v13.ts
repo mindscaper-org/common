@@ -14,6 +14,7 @@ import type { UnifiedExactRenderRgbaFrameV13 } from './unified-exact-render-fini
 import { compositeNormalLinearPixels, encodeNormalLinearPixelsOverBackground } from './unified-exact-linear-normal-composition.ts';
 import { encodeLinearOutputPixels } from './unified-exact-linear-output-pixels.ts';
 import { clamp as clampNumber } from '../foundation/number-clamp.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export interface UnifiedExactLinearPremultipliedFrameV13 {
 	readonly width: number;
@@ -518,7 +519,7 @@ function tuple(value: readonly number[], name: string): readonly [number, number
 }
 
 function dimension(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > 65_536) {
+	if (!isSafeIntegerInRange(value, 1, 65_536)) {
 		throw new RangeError(`${name} must be a positive bounded integer.`);
 	}
 	return Number(value);

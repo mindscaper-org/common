@@ -30,6 +30,7 @@ import {
 	shouldPreserveWavOpaqueRiffChunk,
 	wavOpaqueRiffPreservationWarning,
 } from './wav-opaque-chunks.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 const RIFF_HEADER_BYTES = 12;
 const CHUNK_HEADER_BYTES = 8;
 const DEFAULT_MAX_RIFF_CHUNKS = 4_096;
@@ -321,7 +322,7 @@ export async function inspectWavBlobPcm(blob, options = {}) {
 		throw new Error('The WAV data chunk ends inside an interleaved PCM frame.');
 	}
 	const frameCount = data.byteLength / format.blockAlign;
-	if (!Number.isSafeInteger(frameCount) || frameCount < 1) throw new Error('The WAV file contains no complete PCM frames.');
+	if (!isSafeIntegerInRange(frameCount, 1)) throw new Error('The WAV file contains no complete PCM frames.');
 	if (rf64) {
 		// EBU Tech 3306 §3.4 uses ds64 only to substitute for the fact count.
 		const useFactCount = factSampleCount != null && factSampleCount !== UINT32_SENTINEL;

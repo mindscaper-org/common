@@ -4,6 +4,7 @@ import { checkedPublicationByteSum } from './publication-byte-estimates.ts';
 import { serializeScapeProjectDocument } from './scape-project-document.ts';
 import { confirmFileSizeWarning, type FileSizeWarningOptions } from './controller/shared/file-size-warning.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 const MIB = 1024 * 1024;
 
@@ -97,7 +98,7 @@ function measureProjectPublication(project: unknown, maximumBytes: number): Read
 export function projectRevisionPublicationCapacityRequirement(
 	publicationBytes: unknown,
 ): Readonly<ProjectRevisionPublicationCapacityRequirement> {
-	if (!Number.isSafeInteger(publicationBytes) || Number(publicationBytes) < 0) {
+	if (!isSafeIntegerInRange(publicationBytes, 0)) {
 		throw new RangeError('Project publication bytes must be a safe non-negative integer.');
 	}
 	const bytes = Number(publicationBytes);
@@ -142,8 +143,7 @@ function maximumDocumentBytes(options: ProjectRevisionPublicationOptions): numbe
 	const maximum: unknown = options.maximumDocumentBytes
 		?? MAXIMUM_PROJECT_PUBLICATION_DOCUMENT_BYTES;
 	if (typeof maximum !== 'number'
-		|| !Number.isSafeInteger(maximum)
-		|| maximum < 1
+		|| !isSafeIntegerInRange(maximum, 1)
 		|| maximum > MAXIMUM_PROJECT_PUBLICATION_DOCUMENT_BYTES) {
 		throw new RangeError('Project publication document byte limit is invalid.');
 	}

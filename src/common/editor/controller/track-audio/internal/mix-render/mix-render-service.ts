@@ -56,6 +56,7 @@ import {
 	type DerivedSourceRecord,
 	type MutableControllerProject,
 } from '../../track-domain-types.ts';
+import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-range.ts';
 
 const MIX_RENDER_TASK = 'mix-render';
 
@@ -153,7 +154,7 @@ export function createMixRenderService(
 		const preparation = isSoundscaperProductionProject(project) ? prepareMixRenderSnapshotsV21(project) : null;
 		const jobs = prepareJobs(project, targetTracks, options, preparation);
 		const outputBytes = jobs.reduce((total, job) => total + job.plan.outputBytes, 0);
-		if (!Number.isSafeInteger(outputBytes) || outputBytes < 0) {
+		if (!isSafeIntegerInRange(outputBytes, 0)) {
 			throw new RangeError('Mix and Render storage size exceeds the supported range.');
 		}
 		const ownership = {

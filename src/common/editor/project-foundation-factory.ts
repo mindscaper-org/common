@@ -29,6 +29,7 @@ import {
 import { validateTempoMapGeometry } from './timeline-tempo-inverse.ts';
 import { assertHoldTempoMapWireKeys, HOLD_TEMPO_MAXIMUM_BPM, HOLD_TEMPO_MAXIMUM_EVENTS } from './musical-map-contract.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 type DataRecord = Record<string, unknown>;
 
@@ -337,14 +338,14 @@ function nonEmptyString(value: unknown, name: string): string {
 }
 
 function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) {
+	if (!isSafeIntegerInRange(value, 0)) {
 		throw new RangeError(`${name} must be a non-negative safe integer.`);
 	}
 	return Number(value);
 }
 
 function positiveSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) <= 0) {
+	if (!isSafeIntegerInRange(value, 1)) {
 		throw new RangeError(`${name} must be a positive safe integer.`);
 	}
 	return Number(value);

@@ -8,6 +8,7 @@ import {
 import { roundRational } from '../../../timeline-time.ts';
 import { createFramescaperCaptureExactPresentationRange } from './framescaper-capture-exact-presentation-range.ts';
 import type { FramescaperCaptureAssetStream } from './framescaper-capture-publication-service.ts';
+import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
 
 /** Resolve durable packet ranges into project-sample publication offsets. */
 export function createFramescaperCaptureAssetStreams(
@@ -74,6 +75,6 @@ function microsecondsToFrame(microseconds: number, sampleRate: number): number {
 }
 
 function positiveInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`${name} must be positive.`);
+	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`${name} must be positive.`);
 	return Number(value);
 }

@@ -8,6 +8,7 @@ import { createMediaExportCapabilities, normalizeMediaExportSettings } from './m
 import { encodeDesktopAudioSettings } from './desktop-audio-encode-settings.ts';
 import { queryDesktopAudioCodecCapability } from './desktop-audio-codec-capabilities.ts';
 import { isDesktopMainAudioCodecRuntime } from './desktop-main-audio-codec-runtime-marker.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 const formats = new Set<string>(DESKTOP_AUDIO_CODEC_FORMATS);
 
@@ -22,7 +23,7 @@ export async function desktopOriginalAudioEncoderAvailable(
 	const source = sources.find(candidate => candidate && typeof candidate === 'object'
 		&& Reflect.get(candidate, 'kind') === 'audio');
 	const channels: unknown = source && typeof source === 'object' ? Reflect.get(source, 'channelCount') : null;
-	if (!Number.isSafeInteger(channels) || Number(channels) < 1) return false;
+	if (!isSafeIntegerInRange(channels, 1)) return false;
 	const format = settings.format as DesktopAudioCodecFormat;
 	const media = normalizeMediaExportSettings(format, { ...settings, inputChannelCount: Number(channels),
 		capabilities: createMediaExportCapabilities() }) as NormalizedMediaSettings;

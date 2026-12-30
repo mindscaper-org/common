@@ -7,6 +7,7 @@ import {
 	dereverbRoomFadeWeightV1,
 	type DereverbRoomChunkPlanV1,
 } from './dereverb-room-signal-v1.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 const MAXIMUM_ACCUMULATOR_BYTES = 512 * 1024 ** 2;
 const RING_FRAMES = ASSISTANCE_DEREVERB_ROOM_CHUNK_FRAMES;
@@ -70,7 +71,7 @@ export function createDereverbRoomStreamingOverlapV1(
 			return safePaddedEnd;
 		},
 		drain(frameCount, emit, signal) {
-			if (!Number.isSafeInteger(frameCount) || frameCount < 1
+			if (!isSafeIntegerInRange(frameCount, 1)
 				|| paddedPosition + frameCount > safePaddedEnd) {
 				throw new RangeError('The streaming dereverb-room drain exceeds its completed overlap authority.');
 			}

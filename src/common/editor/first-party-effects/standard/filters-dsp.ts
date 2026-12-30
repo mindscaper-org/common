@@ -6,6 +6,7 @@ import {
 	type StandardFilterEffectType,
 } from './filters-definition.ts';
 import { standardFilterCoefficients } from './filters-coefficients.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 export interface StandardFilterProcessorOptions {
 	type: StandardFilterEffectType;
@@ -24,7 +25,7 @@ export function createStandardFilterProcessor(options: StandardFilterProcessorOp
 	const { type, sampleRate, channelCount } = options;
 	if (!isStandardFilterEffect(type)) throw new RangeError(`Unsupported standard filter: ${String(type)}.`);
 	if (!Number.isFinite(sampleRate) || sampleRate < 8000 || sampleRate > 384_000) throw new RangeError('The sample rate must be between 8000 and 384000 Hz.');
-	if (!Number.isSafeInteger(channelCount) || channelCount < 1 || channelCount > 32) throw new RangeError('The channel count must be an integer between 1 and 32.');
+	if (!isSafeIntegerInRange(channelCount, 1, 32)) throw new RangeError('The channel count must be an integer between 1 and 32.');
 	let params = normalizeStandardFilterParams(type, sampleRate, options.params);
 	let coefficients = standardFilterCoefficients(type, sampleRate, params);
 	let state = new Float64Array(channelCount * coefficients.length * 2);
@@ -39,7 +40,7 @@ export function createStandardFilterProcessor(options: StandardFilterProcessorOp
 			coefficients = nextCoefficients;
 		},
 		processBlock(input, output, frames) {
-			if (!Number.isSafeInteger(frames) || frames < 0 || input.length > channelCount || output.length !== channelCount) {
+			if (!isSafeIntegerInRange(frames, 0) || input.length > channelCount || output.length !== channelCount) {
 				throw new RangeError('The filter block must match its channel count and provide a buffer for every frame.');
 			}
 			for (let channel = 0; channel < channelCount; channel++) {

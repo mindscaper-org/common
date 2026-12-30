@@ -20,6 +20,7 @@ import {
 	type RationalInput,
 } from '../../timeline-time.ts';
 import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 interface RegularIntervalProject {
 	readonly schemaVersion: number;
@@ -267,7 +268,7 @@ function intervalName(prefix: string, index: number): string {
 }
 
 function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0 || Object.is(value, -0)) {
+	if (!isSafeIntegerInRange(value, 0) || Object.is(value, -0)) {
 		throw failure(new RangeError(`${name} must be a non-negative safe integer.`), 'labels', 'regular-coordinate', 'annotationCoordinate', { field: { key: name.includes('start') ? 'regularIntervalStartFrame' : name.includes('end') ? 'regularIntervalEndFrame' : 'regularIntervalFrames', fallback: name } });
 	}
 	return Number(value);

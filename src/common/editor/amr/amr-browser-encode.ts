@@ -3,6 +3,7 @@
 import { AMR_WASM_BYTES, AMR_WASM_IMPORTS, AMR_WASM_SHA256, bindAmrCodec, createAmrEncodeSession } from './amr-codec.ts';
 import { amrProfile, type AmrFormat } from './amr-profile.ts';
 import { LARGE_AUDIO_DURATION_SECONDS } from '../large-audio-policy.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 type AmrPayloadLoader = () => Promise<Uint8Array>;
 
@@ -13,7 +14,7 @@ export async function openBrowserAmrEncode(
 ) {
 	const profile = amrProfile(format);
 	if (sampleRate !== profile.sampleRates[0] || channelCount !== 1 || !profile.bitrates.includes(bitrateKbps)
-		|| !Number.isSafeInteger(frameCount) || frameCount < 1 || frameCount > sampleRate * LARGE_AUDIO_DURATION_SECONDS) {
+		|| !isSafeIntegerInRange(frameCount, 1) || frameCount > sampleRate * LARGE_AUDIO_DURATION_SECONDS) {
 		throw new RangeError('The AMR encode settings do not match single-channel speech storage.');
 	}
 	const bytes = await load();

@@ -9,6 +9,7 @@ import {
 	type IsolatedNativeMediaHostControlResult,
 } from './native-media-isolated-host-process.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 export interface FramescaperMediaHostSelfTestResult {
 	readonly contractVersion: 1;
@@ -263,7 +264,7 @@ function selfTestTimeout(options: FramescaperMediaHostSelfTestOptions): number {
 		throw new TypeError('Framescaper media-host self-test options are invalid.');
 	}
 	const value = options.timeoutMs ?? FRAMESCAPER_MEDIA_HOST_SELF_TEST_TIMEOUT_MS;
-	if (!Number.isSafeInteger(value) || value < 1
+	if (!isSafeIntegerInRange(value, 1)
 		|| value > FRAMESCAPER_MEDIA_HOST_SELF_TEST_TIMEOUT_MAXIMUM_MS) {
 		throw new RangeError('Framescaper media-host self-test timeout is outside its closed bound.');
 	}

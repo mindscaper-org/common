@@ -8,6 +8,7 @@ import {
 import { LEGACY_VIDEO_MEMORY_BYTES, openWmvRuntime } from './wmv-runtime.ts';
 import { assertBundledVideoAudio, assertBundledVideoFrameCount, assertBundledVideoGeometry, isBundledVideoDelivery, type BundledVideoDelivery } from './bundled-video-delivery.ts';
 import { LEGACY_VIDEO_DELIVERIES, PAL_DV_AUDIO_FRAMES_PER_PICTURE, PAL_DV_BYTES_PER_PICTURE } from './legacy-video-delivery.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export interface BundledVideoEncodeRequest extends WmvGeometry, WmvAudioGeometry {
 	readonly format: BundledVideoDelivery;
@@ -32,7 +33,7 @@ export async function openBundledVideoEncodeSession(
 	assertBundledVideoFrameCount(frameCount, frameRate);
 	if (channelCount !== 0) {
 		assertBundledVideoAudio(format, request);
-		if (!Number.isSafeInteger(audioFrames) || audioFrames < 1 || audioFrames > 3600 * sampleRate) {
+		if (!isSafeIntegerInRange(audioFrames, 1) || audioFrames > 3600 * sampleRate) {
 			throw new RangeError('WMV audio has an invalid duration.');
 		}
 	} else if (sampleRate !== 0 || audioFrames !== 0) throw new RangeError('Picture-only export requires an empty audio configuration.');
@@ -68,7 +69,7 @@ export async function openBundledVideoEncodeSession(
 		audio(input: Uint8Array) {
 			const frames = input.byteLength / audioFrameBytes;
 			assertOpen();
-			if (!Number.isSafeInteger(frames) || frames < 1 || frames > WMV_MAXIMUM_AUDIO_PACKET_FRAMES || frames > audioFrames - suppliedAudio) {
+			if (!isSafeIntegerInRange(frames, 1) || frames > WMV_MAXIMUM_AUDIO_PACKET_FRAMES || frames > audioFrames - suppliedAudio) {
 				throw new RangeError('The WMV audio packet has an incorrect byte length.');
 			}
 			const bytes = runNative(() => write('audio', input, frames));

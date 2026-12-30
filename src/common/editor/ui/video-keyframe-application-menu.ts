@@ -3,6 +3,7 @@
 import { isFramescaperVideoKeyframeProjectSchema } from '../project-schema-version.ts';
 import { resolveSelectedTimelineVideoAuthority } from '../selected-timeline-video-authority.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export interface VideoKeyframeApplicationMenuInput {
 	readonly productId: string;
@@ -112,7 +113,7 @@ function ordinaryArray(value: unknown): value is unknown[] {
 }
 
 function charge(budget: MenuBudget, amount: number): boolean {
-	if (!Number.isSafeInteger(amount) || amount < 0 || amount > budget.remaining) return false;
+	if (!isSafeIntegerInRange(amount, 0) || amount > budget.remaining) return false;
 	budget.remaining -= amount;
 	return true;
 }

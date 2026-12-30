@@ -4,6 +4,7 @@ import {
 	takeCycleStableId as stableId,
 	takeCycleStableName as stableName,
 } from '../../take-cycle-value-validation.ts';
+import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-range.ts';
 
 export interface TakeCycleLiveLaneRequest {
 	readonly projectId: string;
@@ -46,13 +47,13 @@ export function normalizeTakeCycleLiveLaneRequest(
 }
 
 function positiveInteger(value: unknown, name: string, maximum = Number.MAX_SAFE_INTEGER): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > maximum) {
+	if (!isSafeIntegerInRange(value, 1) || Number(value) > maximum) {
 		throw new RangeError(`${name} must be a supported positive safe integer.`);
 	}
 	return Number(value);
 }
 
 function nonNegativeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);
+	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }

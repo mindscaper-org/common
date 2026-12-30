@@ -10,6 +10,7 @@ import {
 	readClosedDomainRecord,
 } from '../../../../../foundation/closed-domain-value.ts';
 import { compareRationals, type RationalInput } from '../../../../timeline-time.ts';
+import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-range.ts';
 
 export interface AudioWarpMarkerInput {
 	readonly outer: RationalInput;
@@ -65,7 +66,7 @@ function normalizeMarker(value: AudioWarpMarkerInput) {
 }
 
 function interiorIndex(value: number, pointCount: number): number {
-	if (!Number.isSafeInteger(value) || value < 1 || value >= pointCount - 1) {
+	if (!isSafeIntegerInRange(value, 1) || value >= pointCount - 1) {
 		throw new RangeError('Audio warp marker edits require an interior point index.');
 	}
 	return value;

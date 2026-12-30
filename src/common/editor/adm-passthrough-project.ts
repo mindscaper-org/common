@@ -2,6 +2,7 @@
 
 import { isSoundscaperProductionProject } from './project-schema-version.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export interface AdmPassthroughTimelineSource {
 	readonly id: string;
@@ -117,7 +118,7 @@ function isNeutralV21MixerGraph(
 		|| !Array.isArray(mixer.outputs) || mixer.outputs.length !== 1
 		|| !Array.isArray(mixer.edges)) return false;
 	const masterChannels = project.masterChannels;
-	if (!Number.isSafeInteger(masterChannels) || Number(masterChannels) < 1 || Number(masterChannels) > 32) return false;
+	if (!isSafeIntegerInRange(masterChannels, 1, 32)) return false;
 	const output = record(mixer.outputs[0]);
 	if (!output || typeof output.id !== 'string' || output.role !== 'main'
 		|| output.channelCount !== masterChannels) return false;

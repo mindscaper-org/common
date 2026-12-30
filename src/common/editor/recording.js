@@ -6,6 +6,7 @@ import {
 	normalizeRecordingChannelCount,
 	normalizeRecordingInputGain,
 } from './recording-inputs.js';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export { createRecordingCapturePool } from './recording-capture-pool.js';
 export {
@@ -212,7 +213,7 @@ export async function createRecordingController({
 		try {
 			assertMutable();
 			if (state === 'recording' || state === 'stopping') throw new Error('Recording is already active.');
-			if (!Number.isSafeInteger(startFrame) || startFrame < 0) {
+			if (!isSafeIntegerInRange(startFrame, 0)) {
 				throw new RangeError('Confirmed recording startFrame must be a non-negative safe integer.');
 			}
 			if (stopFrame !== undefined && (!Number.isSafeInteger(stopFrame) || stopFrame < startFrame)) {
@@ -220,7 +221,7 @@ export async function createRecordingController({
 			}
 			const leadFrames = retryLeadFrames === undefined
 				? Math.ceil(Math.max(128, (context.sampleRate || 48_000) / 4)) : retryLeadFrames;
-			if (!Number.isSafeInteger(leadFrames) || leadFrames < 1) {
+			if (!isSafeIntegerInRange(leadFrames, 1)) {
 				throw new RangeError('Confirmed recording retryLeadFrames must be a positive safe integer.');
 			}
 			let resolve;
@@ -250,7 +251,7 @@ export async function createRecordingController({
 			if (state !== 'recording' || startRequest || rescheduleRequest) {
 				throw new Error('Recording is not ready to reschedule.');
 			}
-			if (!Number.isSafeInteger(startFrame) || startFrame < 0) {
+			if (!isSafeIntegerInRange(startFrame, 0)) {
 				throw new RangeError('Confirmed recording startFrame must be a non-negative safe integer.');
 			}
 			if (stopFrame !== undefined && (!Number.isSafeInteger(stopFrame) || stopFrame < startFrame)) {

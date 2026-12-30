@@ -18,6 +18,7 @@ import {
 	createStaffPadSlidingStretchTransform,
 	staffPadTransformOutputFrames,
 } from '../staffpad/parameters.js';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 const FLOAT32_BYTES = Float32Array.BYTES_PER_ELEMENT;
 const FLOAT64_BYTES = Float64Array.BYTES_PER_ELEMENT;
@@ -64,7 +65,7 @@ export function audacityStaffPadTransform(type, params = {}) {
 
 export function estimateAudacityEffectOutputFrames(type, inputFrames, params = {}) {
 	const frames = Number(inputFrames);
-	if (!Number.isSafeInteger(frames) || frames <= 0) throw new RangeError('inputFrames must be a positive safe integer.');
+	if (!isSafeIntegerInRange(frames, 1)) throw new RangeError('inputFrames must be a positive safe integer.');
 	const normalized = normalizeAudacityEffectParams(type, params);
 	if (isAudacityStaffPadEffect(type)) return safeFrames(staffPadTransformOutputFrames(frames, audacityStaffPadTransform(type, normalized)));
 	if (type === 'audacity-repeat') return safeFrames(frames * (normalized.count + 1));
@@ -80,7 +81,7 @@ export function estimateAudacityEffectOutputFrames(type, inputFrames, params = {
  */
 export function estimateAudacityEffectPeakBytes(type, inputFrames, params = {}, options = {}) {
 	const frames = Number(inputFrames);
-	if (!Number.isSafeInteger(frames) || frames <= 0) throw new RangeError('inputFrames must be a positive safe integer.');
+	if (!isSafeIntegerInRange(frames, 1)) throw new RangeError('inputFrames must be a positive safe integer.');
 	const channelCount = positiveInteger(options.channelCount ?? 2, 'channelCount', 32);
 	const sampleRate = Number(options.sampleRate ?? 48_000);
 	if (!Number.isFinite(sampleRate) || sampleRate <= 0) throw new RangeError('sampleRate must be a positive finite number.');
@@ -201,7 +202,7 @@ export function createAudacityEffectSelection(type, params = {}) {
 }
 
 function safeFrames(value) {
-	if (!Number.isSafeInteger(value) || value <= 0) throw new RangeError('The effect output is too large.');
+	if (!isSafeIntegerInRange(value, 1)) throw new RangeError('The effect output is too large.');
 	return value;
 }
 
@@ -214,7 +215,7 @@ function safeBytes(value) {
 
 function positiveInteger(value, name, maximum = Number.MAX_SAFE_INTEGER) {
 	const number = Number(value);
-	if (!Number.isSafeInteger(number) || number <= 0 || number > maximum) {
+	if (!isSafeIntegerInRange(number, 1) || number > maximum) {
 		throw new RangeError(`${name} must be a positive integer no greater than ${maximum}.`);
 	}
 	return number;
@@ -222,7 +223,7 @@ function positiveInteger(value, name, maximum = Number.MAX_SAFE_INTEGER) {
 
 function nonNegativeInteger(value, name) {
 	const number = Number(value);
-	if (!Number.isSafeInteger(number) || number < 0) throw new RangeError(`${name} must be a non-negative integer.`);
+	if (!isSafeIntegerInRange(number, 0)) throw new RangeError(`${name} must be a non-negative integer.`);
 	return number;
 }
 

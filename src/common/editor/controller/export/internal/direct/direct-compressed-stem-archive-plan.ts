@@ -16,6 +16,7 @@ import {
 } from './direct-audio-render-plan.ts';
 import { inspectZip32Layout, type Zip32Layout } from '../archive/zip32.ts';
 import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-range.ts';
 
 export const DIRECT_COMPRESSED_STEM_MINIMUM_ENTRY_BYTES = 1024 * 1024;
 
@@ -162,8 +163,8 @@ export function captureDirectCompressedStemArchiveContract(
 
 
 function multiplySafe(left: number, right: number): number {
-	if (!Number.isSafeInteger(left) || left < 0
-		|| !Number.isSafeInteger(right) || right < 0
+	if (!isSafeIntegerInRange(left, 0)
+		|| !isSafeIntegerInRange(right, 0)
 		|| (right && left > Math.floor(Number.MAX_SAFE_INTEGER / right))) {
 		throw new RangeError('Direct compressed stem staging geometry exceeds JavaScript safe integers.');
 	}

@@ -5,6 +5,7 @@ import type { PhotoLibraryPageV1 } from '../../photo-library-session-port-v1.ts'
 import { PHOTO_LIBRARY_SAVED_COLLECTION_LIMITS_V1 as CURSOR_LIMITS } from '../../photo-library-saved-collection-port-v1.ts';
 import { PhotoLibrarySelectionV1, readPhotoLibrarySelectionIdV1, readPhotoLibrarySelectionIdsV1 } from './photo-library-selection-v1.ts';
 import { createPhotoLibraryCullAdvanceV1, type PhotoLibraryCullAdvanceRequestV1 } from './photo-library-cull-advance-v1.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 /** Saved means durable acknowledgement, independently of the subsequent query refresh. */
 export type PhotoLibraryCullReceiptV1 =
@@ -121,7 +122,7 @@ function readPageIds(value: unknown): readonly string[] {
 	const input = record(value, 'culling page', ['catalogName', 'totalCount', 'rows', 'cursor']);
 	text(field(input, 'catalogName', 'culling page'), 256, 'catalog name');
 	const count = field(input, 'totalCount', 'culling page');
-	if (typeof count !== 'number' || !Number.isSafeInteger(count) || count < 0) throw new RangeError('Invalid culling catalog count.');
+	if (typeof count !== 'number' || !isSafeIntegerInRange(count, 0)) throw new RangeError('Invalid culling catalog count.');
 	const cursor = field(input, 'cursor', 'culling page');
 	if (cursor !== null && (typeof cursor !== 'string' || cursor.length > CURSOR_LIMITS.maximumCursorBytes
 		|| new TextEncoder().encode(cursor).byteLength > CURSOR_LIMITS.maximumCursorBytes)) throw new TypeError('Invalid bounded page cursor.');
@@ -133,7 +134,7 @@ function readPageIds(value: unknown): readonly string[] {
 		text(field(row, 'fileName', 'culling row'), 256, 'file name');
 		for (const key of ['width', 'height']) {
 			const dimension = field(row, key, 'culling row');
-			if (typeof dimension !== 'number' || !Number.isSafeInteger(dimension) || dimension < 1) throw new RangeError('Invalid culling geometry.');
+			if (typeof dimension !== 'number' || !isSafeIntegerInRange(dimension, 1)) throw new RangeError('Invalid culling geometry.');
 		}
 		const rating = field(row, 'rating', 'culling row');
 		if (typeof rating !== 'number' || !Number.isInteger(rating) || rating < 0 || rating > 5) throw new RangeError('Invalid culling rating.');

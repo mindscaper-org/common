@@ -14,6 +14,7 @@ import {
 	type TemporaryExportCopy,
 } from './temporary-export.ts';
 import { inspectZip32Layout, type Zip32Layout } from './internal/archive/zip32.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 const MEMORY_ARCHIVE_LIMIT = 96 * 1024 ** 2;
 
@@ -297,7 +298,7 @@ function normalizeBaseName(baseName: string): string {
 
 function optionalByteLength(value: number | null): number | null {
 	if (value === null) return null;
-	if (!Number.isSafeInteger(value) || value < 0) {
+	if (!isSafeIntegerInRange(value, 0)) {
 		throw new RangeError('Fallback archive storage estimates must be nonnegative safe integers or null.');
 	}
 	return value;
@@ -316,7 +317,7 @@ function requiredTemporaryBytes(
 
 function inputByteLength(input: Blob | Uint8Array | ArrayBuffer | ArrayBufferView): number {
 	const byteLength = input instanceof Blob ? input.size : toUint8Array(input).byteLength;
-	if (!Number.isSafeInteger(byteLength) || byteLength < 0) {
+	if (!isSafeIntegerInRange(byteLength, 0)) {
 		throw new RangeError('Archive input sizes must be nonnegative safe integers.');
 	}
 	return byteLength;

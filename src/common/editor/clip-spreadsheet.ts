@@ -8,6 +8,7 @@ import type { RuntimeClipProject } from './runtime-clip-projection.ts';
 import { scaleSampleFrame } from './timeline-time.ts';
 import { clipHasLoopRepeats, readClipLoop } from './audio-clip-loop.ts';
 import { mapVideoTimelineFrameToSource } from './video-source-time.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export const CLIP_SPREADSHEET_COLUMNS = [
 	{ id: 'name', copyKey: 'name', editable: true },
@@ -322,7 +323,7 @@ function planClip(project: SpreadsheetProject, clip: SpreadsheetClip, source: Sp
 		sourceDurationFrames = spreadsheetSourceDurationFrames(durationFrames, project.sampleRate, sourceRate, speedRatio, repeats);
 		if (clip.reversed && !sourceChanged && !fields.has('offset')) sourceStartFrame += previousSourceDuration - sourceDurationFrames;
 	} else if (speedChanged) durationFrames = spreadsheetDurationFrames(sourceDurationFrames, sourceRate, project.sampleRate, speedRatio, repeats);
-	if (!Number.isSafeInteger(durationFrames) || durationFrames < 1 || !Number.isSafeInteger(sourceDurationFrames) || sourceDurationFrames < 1) throw new RangeError('Clip duration must contain at least one sample.');
+	if (!isSafeIntegerInRange(durationFrames, 1) || !isSafeIntegerInRange(sourceDurationFrames, 1)) throw new RangeError('Clip duration must contain at least one sample.');
 	if (sourceStartFrame < 0 || sourceStartFrame + sourceDurationFrames > source.frameCount) throw new RangeError('Clip offset and duration exceed the source file.');
 	set(transform, 'sourceStartFrame', sourceStartFrame);
 	set(transform, 'sourceDurationFrames', sourceDurationFrames);
@@ -383,7 +384,7 @@ function createSourceReferenceReader(sources: ReadonlyMap<string, SpreadsheetSou
 function validateSource(source: SpreadsheetSource): void {
 	if (source.kind !== undefined && source.kind !== 'audio') throw new RangeError('Spreadsheet edits require an audio source file.');
 	for (const value of [source.sampleRate, source.frameCount, source.channelCount]) {
-		if (!Number.isSafeInteger(value) || value < 1) throw new RangeError('The source file has invalid audio metadata.');
+		if (!isSafeIntegerInRange(value, 1)) throw new RangeError('The source file has invalid audio metadata.');
 	}
 }
 

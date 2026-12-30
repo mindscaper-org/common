@@ -3,6 +3,7 @@
 import { normalizeStripRef, type StripRef } from '../parameter-address.ts';
 import { addNode, connect, type AudioNodeArray } from './audio-node-utils.ts';
 import { createAnalyser } from './effect-rack.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export interface StripMeterAnalyserBankV21 {
 	readonly strip: StripRef;
@@ -20,7 +21,7 @@ export function createStripMeterAnalyserBankV21(
 	channelCountValue: unknown,
 ): StripMeterAnalyserBankV21 | null {
 	const channelCount = channelCountValue;
-	if (!Number.isSafeInteger(channelCount) || Number(channelCount) < 1 || Number(channelCount) > 32) {
+	if (!isSafeIntegerInRange(channelCount, 1, 32)) {
 		throw new RangeError('Production strip meters require 1 through 32 declared channels.');
 	}
 	if (typeof context.createAnalyser !== 'function'

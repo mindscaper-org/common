@@ -4,6 +4,7 @@
 import { validateAssistanceOutputClaim, type AssistanceOutputClaim } from './assistance-data-claims.ts';
 import { guardExternalFfmpegVideoArguments } from './external-ffmpeg-video-process.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 export interface AssistanceKeyedVideoRequest {
 	readonly contractVersion: 1;
@@ -28,7 +29,7 @@ export function validateAssistanceKeyedVideoRequest(value: unknown): AssistanceK
 		|| [...record.sourceId].some((character) => character.charCodeAt(0) < 32)) throw new TypeError('The keyed-video job or source binding is invalid.');
 	const rate = exact(record.frameRate, ['num', 'den']);
 	for (const part of [rate.num, rate.den]) {
-		if (!Number.isSafeInteger(part) || Number(part) < 1 || Number(part) > 0x7fff_ffff) throw new TypeError('The keyed-video rate is invalid.');
+		if (!isSafeIntegerInRange(part, 1, 0x7fff_ffff)) throw new TypeError('The keyed-video rate is invalid.');
 	}
 	if (Number(rate.num) / Number(rate.den) > 240 || Number(rate.num) / Number(rate.den) < 0.1) {
 		throw new RangeError('The keyed-video rate exceeds its maintained bound.');
@@ -118,11 +119,11 @@ export function withinMillisecond(left: bigint, leftScale: number, right: bigint
 function rational(value: unknown): readonly [number, number] {
 	if (typeof value !== 'string' || !/^[1-9]\d*\/[1-9]\d*$/u.test(value)) throw new TypeError('Invalid keyed-video rational.');
 	const parts = value.split('/').map(Number);
-	if (parts.some((part) => !Number.isSafeInteger(part) || part > 0x7fff_ffff)) throw new TypeError('Unbounded keyed-video rational.');
+	if (parts.some((part) => !isSafeIntegerInRange(part, undefined, 0x7fff_ffff))) throw new TypeError('Unbounded keyed-video rational.');
 	return [parts[0]!, parts[1]!];
 }
 function unsignedInteger(value: unknown): string {
-	if (typeof value === 'number' && Number.isSafeInteger(value) && value >= 0) return String(value);
+	if (typeof value === 'number' && isSafeIntegerInRange(value, 0)) return String(value);
 	if (typeof value === 'string' && /^(?:0|[1-9]\d*)$/u.test(value) && BigInt(value) <= 0x7fff_ffff_ffff_ffffn) return value;
 	throw new TypeError('Invalid keyed-video packet timestamp.');
 }

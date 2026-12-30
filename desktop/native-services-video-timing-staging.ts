@@ -27,6 +27,7 @@ import {
 	VIDEO_TIMING_ASSET_MIME_TYPE,
 } from '../src/common/editor/video-timing-asset.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 export interface NativeProjectMediaBody {
 	readonly kind: 'video-original' | 'video-proxy' | 'video-timing';
@@ -240,7 +241,7 @@ function requiredTimingStagedBytes(
 }
 
 function assertStagedByteLimit(maximum: number, required: number, message: string): void {
-	if (!Number.isSafeInteger(maximum) || maximum < 1 || required > maximum) {
+	if (!isSafeIntegerInRange(maximum, 1) || required > maximum) {
 		throw new RangeError(message);
 	}
 }

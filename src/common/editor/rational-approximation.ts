@@ -1,11 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { normalizeRational, type Rational } from './timeline-time.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /** Recover the nearest bounded rational from a lossy external floating-point field. */
 export function approximatePositiveRational(value: number, maximumDenominator = 1_000_000): Rational {
 	if (!Number.isFinite(value) || value <= 0) throw new RangeError('value must be positive and finite.');
-	if (!Number.isSafeInteger(maximumDenominator) || maximumDenominator <= 0) {
+	if (!isSafeIntegerInRange(maximumDenominator, 1)) {
 		throw new RangeError('maximumDenominator must be a positive safe integer.');
 	}
 	let remainder = value;
@@ -43,7 +44,7 @@ function nearest(value: number, left: Rational, right: Rational, maximumDenomina
 }
 
 function normalized(num: number, den: number, maximumDenominator: number): Rational {
-	if (!Number.isSafeInteger(num) || !Number.isSafeInteger(den) || den <= 0) {
+	if (!Number.isSafeInteger(num) || !isSafeIntegerInRange(den, 1)) {
 		throw new RangeError('The bounded rational exceeds the safe integer domain.');
 	}
 	// A value under half of 1/maximumDenominator rounds to the nearest bounded

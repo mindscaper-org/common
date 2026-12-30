@@ -11,6 +11,7 @@ import { resolveAudioEditorDesktopBridge } from '../../../../file-service.js';
 import { writeInterleavedFloat32Pcm } from '../../../../interleaved-float32-pcm.ts';
 import type { DesktopAudioStreamCommandBridge } from '../../../../desktop-audio-stream-encoder.ts';
 import type { DirectPcmDestination } from './direct-pcm-export.ts';
+import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-range.ts';
 
 interface DirectSndfileOptions {
 	readonly channels: readonly Float32Array[];
@@ -59,7 +60,7 @@ function nativePcmPlan(options: DirectSndfileOptions): DesktopSndfilePcmPlan | n
 	const { sampleRate, bitDepth, metadata, markers } = encoder;
 	if (pcmFormat !== 'wav' && pcmFormat !== 'aiff' || bitDepth !== 16 && bitDepth !== 24
 		|| channelCount < 1 || channelCount > 2 || typeof sampleRate !== 'number'
-		|| !Number.isSafeInteger(sampleRate) || sampleRate < 8000 || sampleRate > 192000
+		|| !isSafeIntegerInRange(sampleRate, 8000, 192000)
 		|| frameCount > sampleRate * LARGE_AUDIO_DURATION_SECONDS || frameCount * channelCount * 4 <= DESKTOP_AUDIO_CODEC_INPUT_LIMIT_BYTES
 		|| encoder.float || encoder.dither !== 'none' || encoder.aifcCompression || encoder.bext || encoder.ixml || encoder.cart
 		|| encoder.preDataChunks || encoder.trailingChunks || encoder.container === 'bw64'

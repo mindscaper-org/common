@@ -31,6 +31,7 @@ import {
 	type ControllerTrack,
 	type DerivedSourceRecord,
 } from '../track-domain-types.ts';
+import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
 
 const CLIP_RESAMPLE_TASK = 'clip-resample';
 
@@ -197,7 +198,7 @@ export function createClipResampleService(
 		const outputFrames = reinterpret ? source.frameCount * pcmBytesPerSample(storedPcmFormat(source.sampleFormat)) / pcmBytesPerSample(sampleFormat) : Math.max(1, scaleSampleFrame(
 			source.frameCount, source.sampleRate, sampleRate, 'point',
 		));
-		if (!Number.isSafeInteger(outputFrames) || outputFrames < 1) throw new RangeError('Reinterpret requires complete PCM frames at the selected bit depth.');
+		if (!isSafeIntegerInRange(outputFrames, 1)) throw new RangeError('Reinterpret requires complete PCM frames at the selected bit depth.');
 		if (reinterpret) reinterpretedClipCommands(track.id, clip, source, { ...source, id: 'pending-reinterpret', sampleRate, frameCount: outputFrames });
 		const estimatedBytes = outputFrames * source.channelCount * Float32Array.BYTES_PER_ELEMENT;
 		const ownership = {

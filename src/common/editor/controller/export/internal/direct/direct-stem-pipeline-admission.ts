@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { captureDirectNativeStemArchiveContract } from './direct-native-stem-archive-plan.ts';
 import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-range.ts';
 
 export const STEM_PIPELINE_ENCODED_ENTRY_LIMIT_BYTES = 32 * 1024 ** 2;
 const ENCODING_SCRATCH_RESERVE_BYTES = 16 * 1024 ** 2;
@@ -19,7 +20,7 @@ export function admitDirectStemPipeline(planValue: unknown, sourceValue: unknown
 		|| plan.sampleRate !== source.sampleRate) return null;
 	const numbers = [range?.durationFrames, plan.tailFrames, source.masterChannels, source.sampleRate, plan.outputBytesPerRender,
 		render.livePcmBytes, offline.peakUsefulBinaryBytes, thresholds?.outputBytes, thresholds?.totalBytes];
-	if (!numbers.every((value) => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0)) return null;
+	if (!numbers.every((value) => typeof value === 'number' && isSafeIntegerInRange(value, 0))) return null;
 	const [frames, tail, channels, sourceRate, outputPcm, live, peak, outputLimit, totalLimit] = numbers as number[];
 	if (!frames || !channels || !sourceRate || !outputPcm || !outputLimit || !totalLimit || outputPcm > outputLimit) return null;
 	if (plan.outputFrames !== frames + tail! || typeof plan.channelCount !== 'number' || outputPcm !== plan.outputFrames * plan.channelCount * 4) return null;

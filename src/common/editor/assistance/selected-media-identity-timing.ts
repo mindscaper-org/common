@@ -2,6 +2,7 @@
 
 import { scaleSampleFrame } from '../timeline-time.ts';
 import { readClipLoop } from '../audio-clip-loop.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 type TimingClip = Readonly<Record<string, unknown>>;
 
@@ -11,9 +12,9 @@ export function hasAssistanceIdentityTiming(clip: TimingClip, projectRate: numbe
 	return clip.reversed === false && clip.speedRatio === 1 && clip.pitchCents === 0
 		&& clip.stretchToTempo === false && clip.anchor === 'sample' && clip.warpMap === null
 		&& readClipLoop(clip) === null
-		&& typeof duration === 'number' && Number.isSafeInteger(duration) && duration > 0
-		&& typeof sourceDuration === 'number' && Number.isSafeInteger(sourceDuration) && sourceDuration > 0
-		&& Number.isSafeInteger(sourceRate) && sourceRate > 0
+		&& typeof duration === 'number' && isSafeIntegerInRange(duration, 1)
+		&& typeof sourceDuration === 'number' && isSafeIntegerInRange(sourceDuration, 1)
+		&& isSafeIntegerInRange(sourceRate, 1)
 		&& (duration === Math.max(1, scaleSampleFrame(sourceDuration, sourceRate, projectRate, 'point'))
 			|| sourceDuration === scaleSampleFrame(duration, projectRate, sourceRate, 'point'));
 }
@@ -21,10 +22,10 @@ export function hasAssistanceIdentityTiming(clip: TimingClip, projectRate: numbe
 /** Use the authored endpoints that the renderer interpolates between. */
 export function projectAssistanceSourceRange(clip: TimingClip, startFrame: number, endFrame: number) {
 	const { timelineStartFrame, sourceStartFrame, durationFrames, sourceDurationFrames } = clip;
-	if (typeof timelineStartFrame !== 'number' || !Number.isSafeInteger(timelineStartFrame) || timelineStartFrame < 0
-		|| typeof sourceStartFrame !== 'number' || !Number.isSafeInteger(sourceStartFrame) || sourceStartFrame < 0
-		|| typeof durationFrames !== 'number' || !Number.isSafeInteger(durationFrames) || durationFrames < 1
-		|| typeof sourceDurationFrames !== 'number' || !Number.isSafeInteger(sourceDurationFrames) || sourceDurationFrames < 1) return null;
+	if (typeof timelineStartFrame !== 'number' || !isSafeIntegerInRange(timelineStartFrame, 0)
+		|| typeof sourceStartFrame !== 'number' || !isSafeIntegerInRange(sourceStartFrame, 0)
+		|| typeof durationFrames !== 'number' || !isSafeIntegerInRange(durationFrames, 1)
+		|| typeof sourceDurationFrames !== 'number' || !isSafeIntegerInRange(sourceDurationFrames, 1)) return null;
 	if (startFrame < timelineStartFrame || endFrame - timelineStartFrame > durationFrames || endFrame <= startFrame) return null;
 	const start = sourceStartFrame + scaleSampleFrame(startFrame - timelineStartFrame, durationFrames, sourceDurationFrames, 'point');
 	const end = sourceStartFrame + scaleSampleFrame(endFrame - timelineStartFrame, durationFrames, sourceDurationFrames, 'point');

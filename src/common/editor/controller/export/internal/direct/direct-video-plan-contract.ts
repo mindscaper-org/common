@@ -10,6 +10,7 @@ import {
 	VIDEO_KEYFRAME_EXPORT_PLAN_VERSION,
 } from '../../../../video-export-plan-version.ts';
 import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-range.ts';
 
 export interface VideoFormatDescriptor {
 	readonly audioCodec: string;
@@ -149,15 +150,15 @@ function canonicalFileName(fileName: string, extension: string): boolean {
 }
 
 function positiveEvenInteger(value: unknown): boolean {
-	return Number.isSafeInteger(value) && Number(value) >= 2 && Number(value) % 2 === 0;
+	return isSafeIntegerInRange(value, 2) && Number(value) % 2 === 0;
 }
 
 function positiveSafeInteger(value: unknown): boolean {
-	return Number.isSafeInteger(value) && Number(value) > 0;
+	return isSafeIntegerInRange(value, 1);
 }
 
 function nonNegativeSafeInteger(value: unknown): boolean {
-	return Number.isSafeInteger(value) && Number(value) >= 0;
+	return isSafeIntegerInRange(value, 0);
 }
 
 function positiveNumber(value: unknown): boolean {

@@ -14,6 +14,7 @@ import {
 import { projectStripPanAvailable } from './terminal-channel-widths.ts';
 import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 
@@ -361,5 +362,5 @@ function text(value: unknown): string | null {
 }
 
 function positiveInteger(value: unknown, fallback: number): number {
-	return Number.isSafeInteger(value) && Number(value) > 0 ? Number(value) : fallback;
+	return isSafeIntegerInRange(value, 1) ? Number(value) : fallback;
 }

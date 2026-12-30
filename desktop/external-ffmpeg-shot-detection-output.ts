@@ -8,6 +8,7 @@ import {
 	VIDEO_TIMING_ASSET_MAXIMUM_FRAMES,
 	VIDEO_TIMING_ASSET_MAXIMUM_TIMESCALE,
 } from '../src/common/editor/video-timing-asset-reference.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 export interface ExternalFfmpegShotBoundary {
 	/** Zero-based decoded source-frame ordinal. */
@@ -267,7 +268,7 @@ function positiveSafeInteger(
 	invalid: (message: string) => ExternalFfmpegShotOutputError,
 ): number {
 	const result = Number(value);
-	if (!Number.isSafeInteger(result) || result <= 0) throw invalid(`${label} is invalid.`);
+	if (!isSafeIntegerInRange(result, 1)) throw invalid(`${label} is invalid.`);
 	return result;
 }
 
@@ -277,12 +278,12 @@ function nonNegativeSafeInteger(
 	invalid: (message: string) => ExternalFfmpegShotOutputError,
 ): number {
 	const result = Number(value);
-	if (!Number.isSafeInteger(result) || result < 0) throw invalid(`${label} is invalid.`);
+	if (!isSafeIntegerInRange(result, 0)) throw invalid(`${label} is invalid.`);
 	return result;
 }
 
 function boundedLimit(value: unknown, maximum: number, label: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > maximum) {
+	if (!isSafeIntegerInRange(value, 1) || Number(value) > maximum) {
 		throw new RangeError(`External FFmpeg shot ${label} limit is invalid.`);
 	}
 	return Number(value);

@@ -8,6 +8,7 @@ import { correctRifxAudioImportCodec } from './rifx-audio-import-codec.ts';
 import { isWmaImportCandidate } from './streamed-audio-import-file.ts';
 import { ChainedOpusAudioError } from './chained-opus-audio-error.ts';
 import type { BuiltInAudioImportFormat } from './legacy-audio/legacy-audio-import-admission.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 const MAXIMUM_CHANNELS = 32;
 const MAXIMUM_SAMPLE_FRAMES = 65_536;
@@ -160,7 +161,7 @@ function admittedDescriptor(session: StreamedAudioImportSession, mimeType: strin
 		throw new RangeError('The compressed audio source exceeds the one-hour import duration limit.');
 	}
 	const frameCount = Math.round(session.durationSeconds * session.sampleRate);
-	if (!Number.isSafeInteger(frameCount) || frameCount < 1
+	if (!isSafeIntegerInRange(frameCount, 1)
 		|| !Number.isSafeInteger(frameCount * session.channelCount * 4)) {
 		throw new RangeError('The compressed audio source frame count is unsupported.');
 	}
@@ -177,7 +178,7 @@ async function streamSession(
 ): Promise<void> {
 	assertCurrent();
 	const { chunkFrames } = options;
-	if (!Number.isSafeInteger(chunkFrames) || chunkFrames < 1 || chunkFrames > MAXIMUM_SAMPLE_FRAMES) {
+	if (!isSafeIntegerInRange(chunkFrames, 1) || chunkFrames > MAXIMUM_SAMPLE_FRAMES) {
 		throw new RangeError('The compressed audio import chunk size is unsupported.');
 	}
 	let chunk = allocateChunk(descriptor.channelCount, chunkFrames);
@@ -441,14 +442,14 @@ export async function hasContinuousAudioPacketTimeline(
 	packets: AsyncIterable<Readonly<{ timestamp: number; duration: number; byteLength: number }>>,
 	sampleRate: number, signal?: AbortSignal, maximumPacketFrames = MAXIMUM_SAMPLE_FRAMES,
 ): Promise<boolean> {
-	if (!Number.isSafeInteger(sampleRate) || sampleRate < 1) return false;
+	if (!isSafeIntegerInRange(sampleRate, 1)) return false;
 	let end: number | null = null;
 	let count = 0;
 	for await (const packet of packets) {
 		signal?.throwIfAborted();
 		const start = packet.timestamp * sampleRate;
 		const frames = Math.round(packet.duration * sampleRate);
-		if (!Number.isFinite(start) || !Number.isSafeInteger(frames) || frames < 1 || frames > maximumPacketFrames
+		if (!Number.isFinite(start) || !isSafeIntegerInRange(frames, 1) || frames > maximumPacketFrames
 			|| packet.byteLength < 1 || packet.byteLength > 1024 * 1024
 			|| (end !== null && Math.abs(start - end) > 1)) return false;
 		end = (end ?? Math.round(start)) + frames;

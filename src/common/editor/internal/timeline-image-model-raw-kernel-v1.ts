@@ -9,6 +9,7 @@ import { normalizeBrushMaskResourceReferenceV1 } from '../imaging/brush-mask-res
 import { normalizeImageDevelopHandoffProvenanceV2, imageDevelopHandoffRecipeSha256V2,
 	type ImageDevelopHandoffProvenanceV2 } from '../image-develop-handoff-provenance-v2.ts';
 import { normalizeImageDevelopHandoffProvenanceCurrentV1, imageDevelopHandoffRecipeSha256CurrentV1 } from '../image-develop-handoff-provenance-current-v1.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 type Profile = 'current3' | 'current4';
 export interface FramescaperRawImageSourceForProfileV1<Mode extends Profile> extends Omit<FramescaperImageSourceV1, 'schemaVersion'> {
@@ -55,6 +56,6 @@ export function normalizeFramescaperRawImageSourceForProfileV1<Mode extends Prof
 	return Object.freeze({ ...base, schemaVersion: 4, develop, developed: Object.freeze({ width, height }), provenance, raw }) as Readonly<FramescaperRawImageSourceForProfileV1<Mode>>;
 }
 function dimension(value: unknown): number {
-	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1 || value > LIMITS.maximumDimension) throw new RangeError('Frame RAW natural dimension exceeds its bound.');
+	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1) || value > LIMITS.maximumDimension) throw new RangeError('Frame RAW natural dimension exceeds its bound.');
 	return value;
 }

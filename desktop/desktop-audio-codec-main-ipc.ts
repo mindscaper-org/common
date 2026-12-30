@@ -13,6 +13,7 @@ import {
 	type DesktopAudioCodecRequest,
 } from './desktop-audio-codec-operation-contract.ts';
 import { DesktopAudioCodecIpcQueue } from './desktop-audio-codec-ipc-queue.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 export interface DesktopAudioCodecMainIpcChannels {
 	readonly desktopAudioCodecExecute: string;
@@ -152,7 +153,7 @@ function ipcLimits<Owner extends object>(
 }
 
 function validLowerLimit(value: number | undefined, maximum: number): boolean {
-	return value === undefined || Number.isSafeInteger(value) && value >= 1 && value <= maximum;
+	return value === undefined || isSafeIntegerInRange(value, 1) && value <= maximum;
 }
 
 function requiredRequestId(value: unknown): string {

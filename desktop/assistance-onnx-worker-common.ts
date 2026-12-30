@@ -16,6 +16,7 @@ import type {
 import type {
 	AssistanceRuntimeFamilyWorkerExecutionContext,
 } from './assistance-runtime-family-worker-entry.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 export interface AssistanceOnnxSurfaceErrorsV1 {
 	readonly value: string;
@@ -95,7 +96,7 @@ export class AssistanceOnnxSessionLeaseCacheV1 {
 				await releaseOnnxEntry(entry);
 			}
 			const rss = this.#rss();
-			if (!recent || recent.modelBytes > this.#modelLimit || !Number.isSafeInteger(rss) || rss < 0
+			if (!recent || recent.modelBytes > this.#modelLimit || !isSafeIntegerInRange(rss, 0)
 				|| rss > Math.min(this.#rssLimit, Math.floor(context.job.maximumRssBytes / 2))) await this.#retire();
 			this.#active = null;
 			if (this.#entries.size) {
@@ -209,7 +210,7 @@ async function releaseOnnxEntry(entry: OnnxSessionEntry): Promise<void> {
 
 function lowerBound(value: number | undefined, ceiling: number, name: string): number {
 	if (value === undefined) return ceiling;
-	if (!Number.isSafeInteger(value) || value < 1 || value > ceiling) throw new RangeError(`${name} must be between 1 and ${ceiling}.`);
+	if (!isSafeIntegerInRange(value, 1) || value > ceiling) throw new RangeError(`${name} must be between 1 and ${ceiling}.`);
 	return value;
 }
 
@@ -274,7 +275,7 @@ export async function publishAssistanceOnnxOutputV1(
 	const output = context.grant.outputs[0]!;
 	if (options.exactOutputCount !== undefined
 		&& context.grant.outputs.length !== options.exactOutputCount
-		|| !Number.isSafeInteger(byteLength) || byteLength < 1 || byteLength > output.maximumByteLength) {
+		|| !isSafeIntegerInRange(byteLength, 1) || byteLength > output.maximumByteLength) {
 		throw new RangeError(reservationError);
 	}
 	await writeFile(output.path, chunks);

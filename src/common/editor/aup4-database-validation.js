@@ -19,6 +19,7 @@ import {
 	validateAup4SchemaObjects,
 } from './aup4-profile.js';
 import { createAup4DatabaseAdapter, positiveInteger, toBytes } from './aup4-database-sql.js';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export const AUP4_COLUMN_PROFILE = Object.freeze({
 	project: Object.freeze([['id', 'INTEGER', 1], ['dict', 'BLOB', 0], ['doc', 'BLOB', 0]]),
@@ -170,7 +171,7 @@ export function validateAup4References(database, root, options = {}) {
 					if (!row) {
 						if (!options.allowMissingSampleBlocks) throw new Aup4Error(`${profileName} sample block ${blockId} is missing.`, 'MISSING_SAMPLE_BLOCK');
 						const declaredLength = declaredLengthValue == null ? Number.NaN : Number(declaredLengthValue);
-						if (!Number.isSafeInteger(declaredLength) || declaredLength < 1) {
+						if (!isSafeIntegerInRange(declaredLength, 1)) {
 							throw new Aup4Error(`Missing ${profileName} sample block ${blockId} has no usable declared length.`, 'MISSING_SAMPLE_BLOCK');
 						}
 						missingSampleBlockIds.add(blockId);
@@ -341,6 +342,6 @@ function xmlSafeInteger(value, name, minimum, profileName = 'AUP4') {
 
 function nonNegativeSqlInteger(value, blockId, name, profileName = 'AUP4') {
 	const number = Number(value);
-	if (!Number.isSafeInteger(number) || number < 0) throw new Aup4Error(`${profileName} sample block ${blockId} has invalid ${name} data.`, 'INVALID_SAMPLE_BLOCK');
+	if (!isSafeIntegerInRange(number, 0)) throw new Aup4Error(`${profileName} sample block ${blockId} has invalid ${name} data.`, 'INVALID_SAMPLE_BLOCK');
 	return number;
 }

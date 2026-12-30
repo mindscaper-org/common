@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { parseAiffCommLayout, type AiffCommLayout } from '../aiff-comm-layout.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export const REX_MIME_TYPE = 'audio/x-rex';
 export const MAX_REX_INPUT_BYTES = 32 * 1024 * 1024;
@@ -40,7 +41,7 @@ export function inspectRexContainer(bytes: Uint8Array): RexGeometry {
 }
 
 export function isRexFrameCountAdmitted(frameCount: number, channels: number): boolean {
-	return Number.isSafeInteger(frameCount) && frameCount > 0 && frameCount * channels * 4 <= MAX_REX_PCM_BYTES;
+	return isSafeIntegerInRange(frameCount, 1) && frameCount * channels * 4 <= MAX_REX_PCM_BYTES;
 }
 
 interface RexChunks {

@@ -22,6 +22,7 @@ export {
 
 export { createVisibleVideoTrackPredicate, isVisibleVideoTrack } from './video-track-visibility.js';
 import { createVisibleVideoTrackPredicate } from './video-track-visibility.js';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /**
  * How a video timeline is read: track order, transitions, and the value guards.
@@ -157,7 +158,7 @@ export function positiveFiniteNumber(value, name) {
 
 export function nonNegativeSafeInteger(value, name) {
 	const number = Number(value);
-	if (!Number.isSafeInteger(number) || number < 0) {
+	if (!isSafeIntegerInRange(number, 0)) {
 		throw new RangeError(`${name} must be a non-negative safe integer.`);
 	}
 	return number;
@@ -165,7 +166,7 @@ export function nonNegativeSafeInteger(value, name) {
 
 export function positiveSafeInteger(value, name) {
 	const number = Number(value);
-	if (!Number.isSafeInteger(number) || number <= 0) {
+	if (!isSafeIntegerInRange(number, 1)) {
 		throw new RangeError(`${name} must be a positive safe integer.`);
 	}
 	return number;

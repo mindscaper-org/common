@@ -6,6 +6,7 @@ import {
 } from './video-retime-web-core-preview.ts';
 import { videoTimingRegistryToken } from './video-source-time.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 
@@ -98,7 +99,7 @@ export function resolveVideoRetimeProgramOrdinal(
 		throw new TypeError('The video retime program source does not belong to the bridge project state.');
 	}
 	const timelineSample = data(request, 'timelineSample', 'video retime program-ordinal request');
-	if (!Number.isSafeInteger(timelineSample) || Number(timelineSample) < 0) {
+	if (!isSafeIntegerInRange(timelineSample, 0)) {
 		throw new RangeError('Video retime program timelineSample must be a non-negative safe integer.');
 	}
 	refreshBridgeState(state);
@@ -115,7 +116,7 @@ export function resolveVideoRetimeProgramOrdinal(
 	}
 	if (presentation === null) throw new VideoRetimeProgramOrdinalUnavailableError();
 	const ordinal = presentation.drawableSourceFrame;
-	if (!Number.isSafeInteger(ordinal) || ordinal < 0) {
+	if (!isSafeIntegerInRange(ordinal, 0)) {
 		throw new VideoRetimeProgramOrdinalUnavailableError();
 	}
 	return ordinal;

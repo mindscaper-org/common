@@ -11,6 +11,7 @@ import { canonicalNativeChildFileIdentity, nativeChildFileIdentityFromStat } fro
 import type { NativeChildIsolationArtifactDescriptor, NativeChildIsolationLaunch, NativeChildIsolationLaunchRequest } from './native-child-isolation-contract.ts';
 import type { ExternalWineInstallation } from './external-wine.ts';
 import { resolveWineServer, resolveWineSharedServices } from './wine-server.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 interface WinePluginSupervision {
 	readonly kind: 'wine-plugin-process-supervised'; readonly target: 'linux-x64'; readonly pid: number;
@@ -48,8 +49,8 @@ export function createWinePluginLauncher(options: Readonly<{
 				throw new Error('A Wine plugin launch requires its exact authenticated Linux x64 peer and transport.');
 			}
 			const { maximumJobDurationMs: duration, maximumRssBytes: memory } = request.resourcePolicy;
-			if (!Number.isSafeInteger(duration) || duration < 1 || duration > 86_400_000
-				|| !Number.isSafeInteger(memory) || memory < 1 || memory > 1024 ** 3) throw new Error('Invalid Wine host resource bounds.');
+			if (!isSafeIntegerInRange(duration, 1, 86_400_000)
+				|| !isSafeIntegerInRange(memory, 1) || memory > 1024 ** 3) throw new Error('Invalid Wine host resource bounds.');
 			const handles: FileHandle[] = [];
 			try {
 				const server = await (options.resolveServer ?? resolveWineServer)(options.wine);

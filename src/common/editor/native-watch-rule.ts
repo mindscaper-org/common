@@ -25,6 +25,7 @@ import {
 	PROJECT_SCHEMA_VERSION,
 	readProjectSchemaIdentity,
 } from './project-schema-identity.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export const NATIVE_WATCH_IMPORT_MODES = Object.freeze(['link', 'copy'] as const);
 
@@ -165,7 +166,7 @@ export function watchRuleDescendsInto(rule: WatchRuleV1, entry: WatchDirectoryEn
 function resolveDepth(value: number | undefined, recursive: boolean): number {
 	if (!recursive) return 0;
 	const depth = value ?? NATIVE_WATCH_DEFAULT_DEPTH;
-	if (!Number.isSafeInteger(depth) || depth < 1 || depth > NATIVE_WATCH_MAXIMUM_DEPTH) {
+	if (!isSafeIntegerInRange(depth, 1) || depth > NATIVE_WATCH_MAXIMUM_DEPTH) {
 		throw new NativeWatchRuleError(
 			`A recursive watch rule depth must be between 1 and ${NATIVE_WATCH_MAXIMUM_DEPTH}.`,
 		);

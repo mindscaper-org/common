@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { roundRational } from './timeline-time.ts';
 import { normalizeMidiClipData, normalizeMidiTrackData, type MidiClipData, type MidiTrackData } from './midi-model.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /** Schema-valid nameable comments retain information outside standard Notes vocabulary. */
 const PREFIX = 'soundscaper.midi.v1:';
@@ -15,7 +16,7 @@ export function readDawprojectMidiClipComment(comment: string | null, sampleRate
 	const raw = readComment(comment);
 	if (!raw || typeof raw !== 'object' || !('sampleRate' in raw) || !('data' in raw)) return null;
 	const originalRate = raw.sampleRate;
-	if (!Number.isSafeInteger(originalRate) || Number(originalRate) <= 0) throw new RangeError('Invalid MIDI metadata sample rate.');
+	if (!isSafeIntegerInRange(originalRate, 1)) throw new RangeError('Invalid MIDI metadata sample rate.');
 	const data = normalizeMidiClipData(raw.data);
 	const scale = (frame: number): number => roundRational(BigInt(frame) * BigInt(sampleRate), BigInt(Number(originalRate)), 'point');
 	return normalizeMidiClipData({ ...data, notes: data.notes.map(note => ({ ...note,

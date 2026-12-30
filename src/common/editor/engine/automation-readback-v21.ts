@@ -8,6 +8,7 @@ import {
 	visitAutomationLaneEventBatchesV21,
 } from './automation-lane-scheduler-v21.ts';
 import type { ScheduledParameterRegistry, ScheduledParameterScheduleOptions } from './scheduled-parameter-registry.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 // Reuse the compiled body for every already-queued iteration. Bound synchronous
 // replay work independently of the compiler's unchanged per-window event limit.
@@ -98,7 +99,7 @@ export function restoreAutomationReadbackV21(input: AutomationReadbackInputV21):
 }
 
 function frame(value: number): number {
-	if (!Number.isSafeInteger(value) || value < 0) throw new RangeError('Automation readback requires nonnegative sample frames.');
+	if (!isSafeIntegerInRange(value, 0)) throw new RangeError('Automation readback requires nonnegative sample frames.');
 	return value;
 }
 function nonnegative(value: number, name: string): number {

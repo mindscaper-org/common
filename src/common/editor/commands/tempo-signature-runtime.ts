@@ -23,6 +23,7 @@ import type {
 	TempoMapMode,
 } from './protocol.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 const MAXIMUM_TEMPO_EVENTS = 4_096;
 const MAXIMUM_BPM_DENOMINATOR = 1_000_000;
@@ -341,7 +342,7 @@ function signatureEvent(value: DataRecord): SignatureEventRecord {
 }
 
 function validateSignatureValues(numerator: number, denominator: number, name: string): void {
-	if (!Number.isSafeInteger(numerator) || numerator < 1 || numerator > 1_000) {
+	if (!isSafeIntegerInRange(numerator, 1, 1_000)) {
 		throw new RangeError(`${name}.numerator must be between 1 and 1000.`);
 	}
 	if (!isPowerOfTwo(denominator)) {
@@ -463,7 +464,7 @@ function stableId(value: unknown, name: string): string {
 }
 
 function isPowerOfTwo(value: number): boolean {
-	if (!Number.isSafeInteger(value) || value <= 0) return false;
+	if (!isSafeIntegerInRange(value, 1)) return false;
 	const integer = BigInt(value);
 	return (integer & (integer - 1n)) === 0n;
 }

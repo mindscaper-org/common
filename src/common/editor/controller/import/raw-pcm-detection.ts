@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { RawPcmByteOrder, RawPcmSampleFormat } from './raw-pcm-import.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 export interface RawPcmDetection {
 	readonly sampleFormat: RawPcmSampleFormat;
@@ -19,7 +20,7 @@ export async function detectRawPcmFormat(file: Pick<File, 'size' | 'slice'>,
 	options: Readonly<{ offsetBytes?: number; signal?: AbortSignal }> = {}): Promise<RawPcmDetection | null> {
 	options.signal?.throwIfAborted();
 	const offset = options.offsetBytes ?? 0;
-	if (!Number.isSafeInteger(file.size) || !Number.isSafeInteger(offset) || offset < 0 || offset > file.size) return null;
+	if (!Number.isSafeInteger(file.size) || !isSafeIntegerInRange(offset, 0) || offset > file.size) return null;
 	const length = file.size - offset;
 	if (length < 128) return null;
 	const positions = new Set([0, Math.floor(Math.max(0, length / 2 - WINDOW_BYTES / 2) / 24) * 24,

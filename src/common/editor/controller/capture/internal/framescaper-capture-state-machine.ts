@@ -15,6 +15,7 @@ import {
 	type CaptureSourceRole,
 } from '../../../framescaper-capture-domain.ts';
 import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
 
 export const FRAMESCAPER_CAPTURE_DEFAULT_COUNTDOWN_MS = 3_000;
 export const FRAMESCAPER_CAPTURE_MAXIMUM_COUNTDOWN_MS = 10_000;
@@ -395,7 +396,7 @@ function normalizeArmOptions(value: unknown): Readonly<FramescaperCaptureArmOpti
 	}
 	const destination = normalizeCaptureDestination(record.destination);
 	const countdownMs = record.countdownMs;
-	if (!Number.isSafeInteger(countdownMs) || Number(countdownMs) < 0
+	if (!isSafeIntegerInRange(countdownMs, 0)
 		|| Number(countdownMs) > FRAMESCAPER_CAPTURE_MAXIMUM_COUNTDOWN_MS) {
 		throw new RangeError(
 			`Capture countdown must be a safe integer from 0 to ${FRAMESCAPER_CAPTURE_MAXIMUM_COUNTDOWN_MS} milliseconds.`,

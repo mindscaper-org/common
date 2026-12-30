@@ -4,6 +4,7 @@ import { reorderAlacPcmWords } from './alac-channel-order.ts';
 import createSndfileModule from './native/sndfile-codec.mjs';
 import type { SndfileTranscodeRequest } from './sndfile-transcode.ts';
 import { verifiedSndfileWasm } from './verified-sndfile-wasm.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 const PAGE_BYTES = 1024 ** 2;
 const MEMORY_OUTPUT_BYTES = 256 * PAGE_BYTES;
@@ -78,7 +79,7 @@ async function transcode(job: Job): Promise<number | Blob> {
 		const limit = output ? job.maximumBytes : Math.min(MEMORY_OUTPUT_BYTES, job.maximumBytes);
 		const size = module._scsnd_transcode(job.input.size, job.inputFormat?.word ?? 0, job.inputFormat?.sampleRate ?? 0,
 			job.inputFormat?.channelCount ?? 0, job.outputWord, limit);
-		if (!Number.isSafeInteger(size) || size <= 0 || size > limit) throw new Error('libsndfile could not encode this audio with the selected settings.');
+		if (!isSafeIntegerInRange(size, 1) || size > limit) throw new Error('libsndfile could not encode this audio with the selected settings.');
 		if (output) {
 			output.flush();
 			return size;

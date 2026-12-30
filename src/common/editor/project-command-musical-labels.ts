@@ -2,6 +2,7 @@
 
 import type { CommandTempoProjection } from './project-command-tempo-projection.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 type DataRecord = Record<string, unknown>;
 
@@ -46,6 +47,6 @@ function recordArray(value: unknown, name: string): DataRecord[] {
 }
 
 function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be a non-negative safe integer.`);
+	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`${name} must be a non-negative safe integer.`);
 	return Number(value);
 }

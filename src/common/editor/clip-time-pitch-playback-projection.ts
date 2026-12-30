@@ -9,6 +9,7 @@ import {
 	type RuntimePersistedClip,
 	type RuntimeProjectProjection,
 } from './runtime-clip-projection.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /** Authored warp segments own pitch; linked Pitch edits their audible rate. */
 export function clipPitchEditingAvailable(clip: Readonly<{ warpMap?: unknown; linkPitchAndTempo?: unknown }>): boolean {
@@ -32,7 +33,7 @@ function needsEffectivePlaybackSpeed(clip: RuntimePersistedClip): boolean {
 }
 
 function effectivePlaybackSpeed(clip: RuntimeClipProjection, sampleRate: number, sourceRate: unknown): number {
-	if (typeof sourceRate !== 'number' || !Number.isSafeInteger(sourceRate) || sourceRate < 1) {
+	if (typeof sourceRate !== 'number' || !isSafeIntegerInRange(sourceRate, 1)) {
 		throw new RangeError('The musical clip source sample rate is unavailable.');
 	}
 	const speedRatio = (clip.sourceDurationFrames / sourceRate) / (clip.durationFrames / sampleRate);

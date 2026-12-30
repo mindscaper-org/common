@@ -3,6 +3,7 @@ import { openExternalMediaPcm } from '../../../../external-media-pcm-reader.ts';
 import { sameStoredSourceIdentity, type StorageRecord } from '../../../../storage/media-records.ts';
 import { withConsolidationCleanup } from './consolidation-cleanup.ts';
 import type { ConsolidateManagedAudioStore } from './consolidate-managed-audio.ts';
+import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-range.ts';
 
 /** A project copy can have consolidated the same immutable PCM already. */
 export async function reuseConsolidatedAudioCache(
@@ -58,7 +59,7 @@ export async function reuseConsolidatedAudioCache(
 }
 
 function integer(value: unknown, maximum = Number.MAX_SAFE_INTEGER): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > maximum) {
+	if (!isSafeIntegerInRange(value, 1) || Number(value) > maximum) {
 		throw new Error('Existing consolidated PCM has invalid physical geometry.');
 	}
 	return Number(value);

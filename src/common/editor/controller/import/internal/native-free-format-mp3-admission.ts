@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { raceAbortableRead } from '../../../../foundation/abort-race.ts';
 import { inspectMp3GaplessGeometry } from '../../../mp3-gapless-import.ts';
+import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
 
 interface Geometry { readonly sampleRate: number; readonly channelCount: number; readonly frameCount: number; readonly decodeSampleRate: number }
 const MAXIMUM_PCM_BYTES = 128 * 1024 ** 2;
@@ -17,7 +18,7 @@ export async function nativeFreeFormatMp3Admission(file: Blob, offset: number, s
 	if (!geometry) return null;
 	const channelCount = prefix[3]! >> 6 === 3 ? 1 : 2;
 	const frames = geometry.encodedFrames / 1152 + 1; // Include the non-audio Info frame.
-	if (!Number.isSafeInteger(frames) || frames < 2 || geometry.sourceFrames * channelCount * 4 > MAXIMUM_PCM_BYTES
+	if (!isSafeIntegerInRange(frames, 2) || geometry.sourceFrames * channelCount * 4 > MAXIMUM_PCM_BYTES
 		|| geometry.encodedFrames * channelCount * 4 > MAXIMUM_PCM_BYTES + 8192 * channelCount * 4) return null;
 	const meanBytes = Math.floor((file.size - offset) / frames);
 	// A constant free bitrate may still add the MPEG one-byte padding slot per frame.

@@ -5,6 +5,7 @@ import { dbToLinear } from './basic-channel-math.js';
 import { validateAudacitySpectralChannels } from './spectral-channel-admission.ts';
 import { NOISE_WINDOW_SIZE, noiseReductionNormalization, prepareNoiseReductionGeometry,
 	reduceNoiseChannel, validateNoiseProfile } from './spectral-noise-reduction.js';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 interface NoiseProfile { readonly meanPowers: Float32Array; }
 interface NoiseParameters { readonly sensitivity: number; readonly frequencySmoothingBands: number;
@@ -13,7 +14,7 @@ interface NoiseParameters { readonly sensitivity: number; readonly frequencySmoo
 /** One processor owns a detached profile and one fixed context geometry. */
 export function createPreparedLiveNoiseReduction(profileValue: NoiseProfile, sampleRate: number, frameCount: number) {
 	validateNoiseProfile(profileValue, sampleRate);
-	if (!Number.isSafeInteger(frameCount) || frameCount < 1) throw new RangeError('Live noise context geometry is invalid.');
+	if (!isSafeIntegerInRange(frameCount, 1)) throw new RangeError('Live noise context geometry is invalid.');
 	const meanPowers = Float32Array.from(profileValue.meanPowers);
 	const window = periodicHann(NOISE_WINDOW_SIZE);
 	const normalization = noiseReductionNormalization(window);

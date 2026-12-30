@@ -8,6 +8,7 @@ import { acquireLeasedRealtimeContext, assertLeasedRealtimeSampleRate, hasRealti
 	isBorrowedRealtimeContext, realtimeContextLeaseChanged, releaseEngineRealtimeContext } from './realtime-context-custody.ts';
 import type { EngineAudioContext } from './public-api.ts';
 import type { EngineRealtimeContextFactory, EngineRuntimeHost } from './runtime-types.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 const sampleRates = new WeakMap<EngineRuntimeHost, number>();
 const automaticAttempts = new WeakMap<EngineAudioContext, number>();
@@ -18,7 +19,7 @@ export function realtimeSampleRate(engine: EngineRuntimeHost): number | undefine
 
 function automaticProjectRate(engine: EngineRuntimeHost): number | undefined {
 	const rate = engine.project?.sampleRate;
-	return Number.isSafeInteger(rate) && Number(rate) >= 8_000 && Number(rate) <= 768_000 ? rate : undefined;
+	return isSafeIntegerInRange(rate, 8_000, 768_000) ? rate : undefined;
 }
 
 /** An automatic context follows its project, without pinning a future project's clock. */
@@ -65,7 +66,7 @@ export async function prepareRealtimeSampleRate(engine: EngineRuntimeHost, sampl
 		sampleRates.delete(engine);
 		return;
 	}
-	if (!Number.isSafeInteger(sampleRate) || sampleRate < 8_000 || sampleRate > 768_000) {
+	if (!isSafeIntegerInRange(sampleRate, 8_000, 768_000)) {
 		throw new RangeError('Audio sample rate must be an integer between 8000 and 768000 Hz.');
 	}
 	assertLeasedRealtimeSampleRate(engine, sampleRate);

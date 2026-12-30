@@ -28,6 +28,7 @@ import {
 import { isAssistanceGpuValidationEnabled } from './assistance-gpu-validation.ts';
 import { recordAssistanceNativeGpuReceipt } from './assistance-native-gpu-receipt.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 interface AssistanceWhisperCppReadable {
 	on(event: 'data', listener: (chunk: unknown) => void): this;
@@ -459,7 +460,7 @@ async function runCli(options: Readonly<{
 
 function boundedTerminationGrace(value: number | undefined): number {
 	const admitted = value ?? DEFAULT_TERMINATION_GRACE_MS;
-	if (!Number.isSafeInteger(admitted) || admitted < 1 || admitted > MAXIMUM_TERMINATION_GRACE_MS) {
+	if (!isSafeIntegerInRange(admitted, 1) || admitted > MAXIMUM_TERMINATION_GRACE_MS) {
 		throw new RangeError('The whisper.cpp termination grace is invalid.');
 	}
 	return admitted;
@@ -524,7 +525,7 @@ function record(value: unknown, label: string): Record<string, unknown> {
 }
 
 function milliseconds(value: unknown, label: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0 || Number(value) > MAXIMUM_OFFSET_MS) {
+	if (!isSafeIntegerInRange(value, 0) || Number(value) > MAXIMUM_OFFSET_MS) {
 		throw new RangeError(`The whisper.cpp ${label} is invalid.`);
 	}
 	return Number(value);

@@ -29,6 +29,7 @@ import {
 	digestMediaContent,
 } from '../../media/content-digest.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export const LINKED_ORIGINAL_STORAGE_TYPE = 'linked-original-v2' as const;
 const throwIfAborted = createAbortGuard('Linked original access was cancelled.');
@@ -347,7 +348,7 @@ export class LinkedOriginalResolver {
 	): Promise<number | null> {
 		if (typeof this.#port.reconcile !== 'function') return null;
 		const removed = await this.#port.reconcile(references);
-		if (!Number.isSafeInteger(removed) || Number(removed) < 0) {
+		if (!isSafeIntegerInRange(removed, 0)) {
 			throw new RangeError('Linked original locator reconciliation returned an invalid removal count.');
 		}
 		return Number(removed);

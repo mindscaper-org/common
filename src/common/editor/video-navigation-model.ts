@@ -11,6 +11,7 @@ import {
 } from './sequence-frame-navigation.ts';
 import type { RationalRate } from './timeline-time.ts';
 import type { VideoEditTargets } from './video-edit-targeting.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /** The professional J/K/L rate ladder, ordered from reverse to forward. */
 export const VIDEO_SHUTTLE_RATES = Object.freeze([
@@ -313,14 +314,14 @@ function finiteNumber(value: unknown, name: string): number {
 }
 
 function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) {
+	if (!isSafeIntegerInRange(value, 0)) {
 		throw new RangeError(`${name} must be a non-negative safe integer.`);
 	}
 	return Number(value);
 }
 
 function positiveSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) <= 0) {
+	if (!isSafeIntegerInRange(value, 1)) {
 		throw new RangeError(`${name} must be a positive safe integer.`);
 	}
 	return Number(value);

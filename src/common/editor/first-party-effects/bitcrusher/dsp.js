@@ -36,6 +36,7 @@ import {
 	BITCRUSHER_MAXIMUM_DOWNSAMPLING,
 	BITCRUSHER_MINIMUM_BITS,
 } from './definition.js';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 export {
 	BITCRUSHER_DITHER_MODES,
@@ -78,7 +79,7 @@ function clamp(value, minimum, maximum) {
  */
 export function createBitcrusherProcessor(options) {
 	const channelCount = Number(options?.channelCount);
-	if (!Number.isSafeInteger(channelCount) || channelCount < 1 || channelCount > 32) {
+	if (!isSafeIntegerInRange(channelCount, 1, 32)) {
 		throw new RangeError('channelCount must be an integer between 1 and 32.');
 	}
 	const seed = Number.isSafeInteger(options?.seed) ? Number(options.seed) : 0x2f6e2b1;

@@ -29,6 +29,7 @@ import {
 	encodeCrossProductHandoffReportSidecar,
 	type CrossProductHandoffReportSidecarV1,
 } from './cross-product-handoff-report-sidecar.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /**
  * Mirrors `PROJECT_TRANSFER_MAX_ENTRY_BYTES` in the handshake module.
@@ -432,7 +433,7 @@ export function describeTransferError(error: unknown): string {
 
 export function admitTotalByteCeiling(value: unknown): number {
 	if (value === undefined || value === null) return TRANSFER_MAX_TOTAL_BYTES;
-	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1
+	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1)
 		|| value > TRANSFER_MAX_TOTAL_BYTES) {
 		throw new RangeError(
 			`maximumTotalBytes must be a safe integer in [1, ${TRANSFER_MAX_TOTAL_BYTES}].`,

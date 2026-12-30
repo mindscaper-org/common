@@ -8,6 +8,7 @@ import { isRecord, labelClipboardTarget, selectedLabelsForProject, type Selected
 import { scaleSampleFrame, type HoldTempoMap } from '../../../timeline-time.ts';
 import { createSampleFrameBeatProjector } from '../../../timeline-tempo-inverse.ts';
 import { setLocalizedStatus } from '../../../../i18n/presentation-message.ts';
+import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
 
 interface State extends SelectedLabelState {
 	clipboard: CurrentAudioEditorClipboardDescriptor | null;
@@ -185,6 +186,6 @@ function labelValue(label: unknown) {
 }
 
 function nonNegativeFrame(value: unknown): number {
-	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) throw new RangeError('A label clipboard frame must be a nonnegative safe integer.');
+	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 0)) throw new RangeError('A label clipboard frame must be a nonnegative safe integer.');
 	return value;
 }

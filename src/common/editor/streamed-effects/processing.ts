@@ -7,6 +7,7 @@ import { streamClickRemoval } from './click-removal.ts';
 import { packetizeEffectPcm } from './packetize.ts';
 import { streamFirEqualizer } from './fir-equalizer.ts';
 import { canStreamSelectionEffect, isStreamedGainEffect, STREAMED_EFFECT_CHUNK_FRAMES, type StreamedEffectStep } from './admission.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export interface StreamedProcessingRequest {
 	readonly effects: readonly StreamedEffectStep[];
@@ -25,7 +26,7 @@ type Stream = () => AsyncGenerator<Float32Array[]>;
 /** No whole-selection PCM: every producer suspends until its consumer has released a bounded packet. */
 export async function runStreamedSelectionProcessing(request: StreamedProcessingRequest, ports: StreamedProcessingPorts): Promise<void> {
 	const { sampleRate, channelCount, frameCount, effects } = request;
-	if (!Number.isSafeInteger(frameCount) || frameCount < 1 || !Number.isSafeInteger(channelCount) || channelCount < 1 || channelCount > 32
+	if (!isSafeIntegerInRange(frameCount, 1) || !isSafeIntegerInRange(channelCount, 1, 32)
 		|| !Number.isFinite(sampleRate) || sampleRate <= 0 || !effects.length || !effects.every(effect => canStreamSelectionEffect(effect.type, effect.params))) {
 		throw new RangeError('Invalid streamed effect geometry or unsupported effect.');
 	}

@@ -2,6 +2,7 @@
 
 import { readClosedDomainRecord, readClosedDomainField as field, readClosedDomainArray } from '../../../foundation/closed-domain-value.ts';
 import type { PhotoLibraryRestoreReceiptV1, PhotoLibraryRestoreRuntimeV1, LoadPhotoLibraryRestoreRuntimeV1 } from '../../photo-library-restore-port-v1.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 export interface PhotoLibraryRestoreRequestV1 {
 	readonly blob: Blob;
@@ -88,7 +89,7 @@ function admit(value: unknown): PhotoLibraryRestoreRequestV1 {
 	const label = 'catalog restore request', input = readClosedDomainRecord(value, label,
 		['blob', 'loadRuntime', 'retireAndJoin', 'onAcknowledged', 'signal'], ['blob', 'loadRuntime', 'retireAndJoin']);
 	const blob = field(input, 'blob', label), size = Reflect.apply(blobSize, blob, []) as number;
-	if (!Number.isSafeInteger(size) || size < 1) throw new TypeError('Catalog restore requires a nonempty native Blob.');
+	if (!isSafeIntegerInRange(size, 1)) throw new TypeError('Catalog restore requires a nonempty native Blob.');
 	const signal = Object.hasOwn(input, 'signal') ? field(input, 'signal', label) : undefined;
 	if (signal !== undefined) {
 		Reflect.apply(check, signal, []);

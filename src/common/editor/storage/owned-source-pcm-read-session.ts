@@ -28,6 +28,7 @@ import { assertSampleBlockBacking, SAMPLE_BLOCK_SOURCE_STORAGE } from './sample-
 import type { SampleBlockSourceReader } from './sample-block-source-reader.ts';
 import { isGeneratedMidiSource } from './midi-source.ts';
 import { MidiSourceRuntime, type MidiPcmReadView } from './midi-source-runtime.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export const OWNED_SOURCE_PCM_MAXIMUM_DEPENDENCY_COUNT = 4_094;
 
@@ -238,7 +239,7 @@ function noOpRelease(): Promise<void> {
 
 function maximumDependencyCount(value: unknown): number {
 	if (value === undefined) return OWNED_SOURCE_PCM_MAXIMUM_DEPENDENCY_COUNT;
-	if (!Number.isSafeInteger(value) || Number(value) < 1
+	if (!isSafeIntegerInRange(value, 1)
 		|| Number(value) > OWNED_SOURCE_PCM_MAXIMUM_DEPENDENCY_COUNT) {
 		throw new RangeError(
 			`Owned source PCM dependency limit must be between 1 and ${OWNED_SOURCE_PCM_MAXIMUM_DEPENDENCY_COUNT}.`,

@@ -8,6 +8,7 @@ import { downmixSurroundToStereo } from '../../../surround-monitoring.ts';
 import { scaleSampleFrame } from '../../../timeline-time.ts';
 import type { ExternalAudioDecoder } from '../../../scape-external-media.ts';
 import { decodeImportedVideoAudio, type ImportedVideoDecodedAudio } from './video-import-audio-decode.ts';
+import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
 
 export interface ExternalAudioDecodePorts {
 	decodeNative(encoded: ArrayBuffer, sampleRate: number | null): Promise<ImportedVideoDecodedAudio>;
@@ -81,9 +82,8 @@ function readVideoAudioProgramme(source: Readonly<Record<string, unknown>>, fram
 	const value = (source.opaqueExtensions as Readonly<Record<string, unknown>> | undefined)?.videoAudioProgramme;
 	if (value === undefined) return null;
 	const { streamIndex, pictureFrameCount } = (value ?? {}) as Readonly<Record<string, unknown>>;
-	if (typeof streamIndex !== 'number' || !Number.isSafeInteger(streamIndex) || streamIndex < 0
-		|| typeof pictureFrameCount !== 'number' || !Number.isSafeInteger(pictureFrameCount)
-		|| pictureFrameCount < 1 || pictureFrameCount > frames) {
+	if (typeof streamIndex !== 'number' || !isSafeIntegerInRange(streamIndex, 0)
+		|| typeof pictureFrameCount !== 'number' || !isSafeIntegerInRange(pictureFrameCount, 1) || pictureFrameCount > frames) {
 		throw new RangeError('The recorded external video audio programme is invalid.');
 	}
 	return { streamIndex, pictureFrameCount };

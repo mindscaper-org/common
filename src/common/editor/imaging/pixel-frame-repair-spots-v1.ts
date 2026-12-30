@@ -8,6 +8,7 @@ import { planImageDevelopRepairSpotsV1 } from './image-develop-repair-plan-v1.ts
 import { applyRepairHealV1 } from './pixel-frame-heal-screened-poisson-v1.ts';
 import { captureRepairSignalV1, checkRepairSignalV1, RepairTaskBudgetV1, withRepairPixelFrameLifetimeV1 } from './pixel-frame-repair-lifetime-v1.ts';
 import { blendRepairSampleV1, repairCoverageV1, sampleRepairDonorV1 } from './pixel-frame-repair-sampling-v1.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export interface RepairPixelFrameProfileV1 { readonly limits: PixelFrameLimitsV1; }
 
@@ -77,7 +78,7 @@ function captureLimits(value: unknown): Readonly<PixelFrameLimitsV1> {
 	const limits: { -readonly [Key in keyof PixelFrameLimitsV1]: number } = { ...PIXEL_FRAME_HARD_LIMITS_V1 };
 	for (const name of names) {
 		const maximum = field(raw, name, 'repair frame limits');
-		if (typeof maximum !== 'number' || !Number.isSafeInteger(maximum) || maximum <= 0 || maximum > limits[name]) {
+		if (typeof maximum !== 'number' || !isSafeIntegerInRange(maximum, 1) || maximum > limits[name]) {
 			throw new RangeError('Repair frame limit exceeds the hard pixel interchange ceiling.');
 		}
 		limits[name] = maximum;

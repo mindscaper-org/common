@@ -2,6 +2,7 @@
 
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /** Read a bounded response while keeping the verified bytes independent of its stream. */
 export async function readBoundedResponse(response: Response, options: Readonly<{
@@ -16,7 +17,7 @@ export async function readBoundedResponse(response: Response, options: Readonly<
 		if (declaredLength !== null && !hasEncodedWireRepresentation(response)) {
 			if (!/^\d+$/u.test(declaredLength)) throw new Error(`${options.label} has an invalid Content-Length.`);
 			const parsed = Number(declaredLength);
-			if (!Number.isSafeInteger(parsed) || parsed < 1 || parsed > options.maximumBytes) {
+			if (!isSafeIntegerInRange(parsed, 1) || parsed > options.maximumBytes) {
 				throw new Error(`${options.label} Content-Length is outside its byte limit.`);
 			}
 			if (options.expectedBytes !== undefined && parsed !== options.expectedBytes) {

@@ -7,6 +7,7 @@ import { normalizeDesktopAudioCodecCapabilityResult,
 	type DesktopAudioCodecCapabilityQuery } from './desktop-audio-codec-capability-contract.ts';
 import { normalizeDesktopAudioStreamCommand, DESKTOP_AUDIO_STREAM_MAXIMUM_BYTES, desktopAudioStreamInputBytes, desktopAudioTransferFrames,
 	type DesktopAudioTransferPlan, type DesktopAudioStreamPlan } from './desktop-audio-stream-contract.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 export interface DesktopAudioStreamJob {
 	readonly schemaVersion: 1; readonly type: 'audio-stream-job'; readonly plan: DesktopAudioTransferPlan;
@@ -149,7 +150,7 @@ export function createDesktopAudioStreamService<Owner extends object>(options: R
 						inputPath: session.inputPath, outputPath: session.outputPath, inputSha256: session.hash.digest('hex') }, session.controller.signal, (frames) => {
 						if (Number.isSafeInteger(frames) && frames >= session.encodedFrames && frames <= desktopAudioTransferFrames(session.plan)) session.encodedFrames = frames;
 					});
-					if (!Number.isSafeInteger(outputBytes) || outputBytes < 1 || outputBytes > session.plan.maximumOutputBytes
+					if (!isSafeIntegerInRange(outputBytes, 1) || outputBytes > session.plan.maximumOutputBytes
 						|| outputBytes > DESKTOP_AUDIO_STREAM_MAXIMUM_BYTES) throw new Error('Desktop audio stream output exceeded its bound.');
 					session.output = await open(session.outputPath, fsConstants.O_RDONLY | fsConstants.O_NOFOLLOW);
 					const metadata = await session.output.stat();

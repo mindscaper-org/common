@@ -45,6 +45,7 @@ import {
 	type FramescaperNativeProjectActionRuntime,
 } from '../framescaper-native-project-actions.ts';
 import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 const FramescaperNativeServicesDialog = React.lazy(() => (
 	import('../dialogs/FramescaperNativeServicesDialog.tsx')
@@ -285,8 +286,8 @@ export function framescaperNativeServicesDialogContextForProject(
 	const rateRecord = rate && typeof rate === 'object' ? rate as Readonly<Record<string, unknown>> : null;
 	const num = ownData(rateRecord, 'num');
 	const den = ownData(rateRecord, 'den');
-	const sequenceRate = typeof num === 'number' && Number.isSafeInteger(num) && num > 0
-		&& typeof den === 'number' && Number.isSafeInteger(den) && den > 0 ? Object.freeze({ num, den }) : undefined;
+	const sequenceRate = typeof num === 'number' && isSafeIntegerInRange(num, 1)
+		&& typeof den === 'number' && isSafeIntegerInRange(den, 1) ? Object.freeze({ num, den }) : undefined;
 	return Object.freeze({
 		projectId,
 		binId: targetAvailable ? FRAMESCAPER_PROJECT_WATCH_BIN_ID : null,

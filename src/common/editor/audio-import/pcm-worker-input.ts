@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { raceAbortableRead } from '../../foundation/abort-race.ts';
 import { LARGE_AUDIO_FILE_BYTES } from '../large-audio-policy.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export const PCM_WORKER_COPIED_INPUT_LIMIT_BYTES = 32 * 1024 * 1024;
 const READ_WINDOW_BYTES = 256 * 1024;
@@ -54,11 +55,11 @@ export function readPcmWorkerInput(input: Blob | ArrayBuffer): { size: number; r
 }
 
 function validSize(size: number, maximum: number): boolean {
-	return Number.isSafeInteger(size) && size >= 1 && size <= maximum;
+	return isSafeIntegerInRange(size, 1) && size <= maximum;
 }
 
 function assertRange(size: number, offset: number, length: number): void {
-	if (!Number.isSafeInteger(offset) || offset < 0 || !Number.isSafeInteger(length) || length < 1 || length > size - offset) {
+	if (!isSafeIntegerInRange(offset, 0) || !isSafeIntegerInRange(length, 1) || length > size - offset) {
 		throw new RangeError('The compressed audio reader requested an invalid range.');
 	}
 }

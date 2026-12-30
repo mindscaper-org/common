@@ -19,6 +19,7 @@ import {
 	videoDeliveryColorChannels,
 } from './video-delivery-color.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 const SHA256 = /^[a-f0-9]{64}$/u;
 const VIDEO_MIME = /^video\/[a-z0-9][a-z0-9.+-]{0,126}$/u;
@@ -86,7 +87,7 @@ export function boolean(value: unknown, name: string): boolean {
 }
 
 export function nonNegativeInteger(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0 || Object.is(value, -0)) {
+	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 0) || Object.is(value, -0)) {
 		throw new RangeError(`${name} must be a non-negative safe integer.`);
 	}
 	return value;

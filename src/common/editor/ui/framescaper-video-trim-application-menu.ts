@@ -24,6 +24,7 @@ import type {
 	FramescaperVideoTrimMenuCopy,
 	FramescaperVideoTrimMenuPlannerResult,
 } from './framescaper-video-trim-menu-model.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export interface FramescaperVideoTrimApplicationMenuCopy
 	extends FramescaperVideoTrimMenuCopy,
@@ -179,7 +180,7 @@ function rollRippleRequest(
 
 function livePlayheadSample(input: FramescaperVideoTrimApplicationMenuInput): number | null {
 	const value = input.currentPlayheadSample();
-	return Number.isSafeInteger(value) && Number(value) >= 0 ? Number(value) : null;
+	return isSafeIntegerInRange(value, 0) ? Number(value) : null;
 }
 
 function resolvePlan(

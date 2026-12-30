@@ -4,6 +4,7 @@ import { LARGE_AUDIO_DURATION_SECONDS, LARGE_AUDIO_PCM_CHUNK_FRAMES } from '../l
 import type { LegacyAudioEncoder } from './legacy-audio-codec.ts';
 import { validateLegacyAudioExportProfile, type G711WaveFormat } from './legacy-audio-profile.ts';
 import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export function openG711WaveEncoder({ format, frameCount, sampleRate, channelCount, bitrateKbps }: Readonly<{
 	format: G711WaveFormat;
@@ -13,7 +14,7 @@ export function openG711WaveEncoder({ format, frameCount, sampleRate, channelCou
 	bitrateKbps: number;
 }>): LegacyAudioEncoder {
 	validateLegacyAudioExportProfile(format, sampleRate, channelCount, bitrateKbps);
-	if (!Number.isSafeInteger(frameCount) || frameCount < 1 || frameCount > sampleRate * LARGE_AUDIO_DURATION_SECONDS) {
+	if (!isSafeIntegerInRange(frameCount, 1) || frameCount > sampleRate * LARGE_AUDIO_DURATION_SECONDS) {
 		throw new RangeError('The G.711 WAVE encoder accepts up to one hour of PCM.');
 	}
 	const alaw = format === 'g711-alaw';
@@ -24,7 +25,7 @@ export function openG711WaveEncoder({ format, frameCount, sampleRate, channelCou
 	return {
 		write(pcm, frames) {
 			if (closed) throw new Error('The G.711 WAVE encoder is closed.');
-			if (!(pcm instanceof Uint8Array) || !Number.isSafeInteger(frames) || frames < 1 || frames > LARGE_AUDIO_PCM_CHUNK_FRAMES
+			if (!(pcm instanceof Uint8Array) || !isSafeIntegerInRange(frames, 1) || frames > LARGE_AUDIO_PCM_CHUNK_FRAMES
 				|| pcm.byteLength !== frames * 4 || frames > frameCount - written) {
 				throw new RangeError('The G.711 WAVE encoder PCM block has invalid geometry.');
 			}

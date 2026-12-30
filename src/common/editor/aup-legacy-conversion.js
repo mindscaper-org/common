@@ -15,6 +15,7 @@ import {
 	secondsToSampleFrame,
 } from './timeline-time.ts';
 import { clamp as clampNumber } from '../foundation/number-clamp.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /** Convert structured legacy XML AUP output directly into the current project model. */
 export function convertLegacyAupToProject(structure, options = {}) {
@@ -215,7 +216,7 @@ function convertEnvelope(points = [], inputRate, projectRate, speedRatio, maximu
 function normalizeSourceChannels(channels) {
 	if (!Array.isArray(channels) || !channels.length) throw new TypeError('Legacy AUP clip channels are missing.');
 	const frameCount = channels[0]?.length;
-	if (!Number.isSafeInteger(frameCount) || frameCount <= 0) throw new RangeError('Legacy AUP clip audio is empty.');
+	if (!isSafeIntegerInRange(frameCount, 1)) throw new RangeError('Legacy AUP clip audio is empty.');
 	return channels.map((channel) => {
 		if (!(channel instanceof Float32Array)) throw new TypeError('Legacy AUP clip channels must be Float32Array values.');
 		if (channel.length === frameCount) return channel;
@@ -231,7 +232,7 @@ function legacySampleFormat(value) {
 
 function positiveRate(value) {
 	const number = Number(value);
-	if (!Number.isSafeInteger(number) || number <= 0 || number > 768_000) throw new RangeError('Legacy AUP sample rate is invalid.');
+	if (!isSafeIntegerInRange(number, 1, 768_000)) throw new RangeError('Legacy AUP sample rate is invalid.');
 	return number;
 }
 

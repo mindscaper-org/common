@@ -10,6 +10,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { createNightlyTestsControl } from '../desktop/nightly-tests-control.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 test('pause cancels active tests; resume preserves completed verdicts and reruns unfinished tests', async (context) => {
 	const root = await createTestTempDirectory(context, 'nightly-pause-');
@@ -129,7 +130,7 @@ test('repeated pauses cancel every parallel worker and continue the original tes
 			const values = await Promise.all(['one', 'two'].map((id) => readFile(join(root, `${id}.pid`), 'utf8').catch(() => null)));
 			const published = values.map(Number);
 			// A newly created, empty file maps to PID 0, which probes our process group.
-			return published.every((pid) => Number.isSafeInteger(pid) && pid > 0) ? published : null;
+			return published.every((pid) => isSafeIntegerInRange(pid, 1)) ? published : null;
 		});
 		control.pause();
 		control.pause();

@@ -12,6 +12,7 @@ import {
 import type { FramescaperCaptureSessionManifestRepository } from '../../../storage/framescaper-capture-session-manifest-repository.ts';
 import { sameManifestEvidence } from './framescaper-capture-durable-manifest.ts';
 import type { FramescaperCaptureRecoveryProvenance } from './framescaper-capture-publication-plan.ts';
+import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
 
 type ManifestLifecyclePort = Pick<FramescaperCaptureSessionManifestRepository, 'load' | 'replace'>;
 
@@ -193,7 +194,7 @@ function recoveryDecision(
 }
 
 function forwardTimestamp(manifest: FramescaperCaptureSessionManifestV1, value: number): number {
-	if (!Number.isSafeInteger(value) || value < 0) {
+	if (!isSafeIntegerInRange(value, 0)) {
 		throw new RangeError('Capture publication lifecycle time must be non-negative.');
 	}
 	return Math.max(manifest.updatedAt, value);

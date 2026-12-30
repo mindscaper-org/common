@@ -37,6 +37,7 @@ import type {
 	TakeCycleRecoveryRequest,
 } from './internal/take-cycle/take-cycle-recording-service-types.ts';
 import { takeCycleStableId as stableIdentity } from './take-cycle-value-validation.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 export type * from './internal/take-cycle/take-cycle-recording-service-types.ts';
 
@@ -501,7 +502,7 @@ function denseSnapshot<Value>(value: readonly Value[], name: string): readonly V
 }
 
 function positiveSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) <= 0) {
+	if (!isSafeIntegerInRange(value, 1)) {
 		throw new RangeError(`${name} must be a positive safe integer.`);
 	}
 	return Number(value);

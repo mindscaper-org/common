@@ -8,6 +8,7 @@ import { planPixelFrameWebGl2PipelineCurrentV1 } from './pixel-frame-webgl2-pipe
 import { planPixelFrameWebGl2LutsCurrentV1, isPixelFrameWebGl2LutCurrentV1 } from './pixel-frame-webgl2-lut-current-v1.ts';
 import { PIXEL_FRAME_WEBGL2_COLOR_SCRATCH_BYTES_CURRENT_V1 } from './pixel-frame-webgl2-color-current-v1.ts';
 import { preparePixelFrameWebGl2RepairCurrentV1, type PreparedPixelFrameWebGl2RepairCurrentV1 } from './pixel-frame-webgl2-repair-current-v1.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 const COMPONENT = 64 * 1024 * 1024, TOTAL = 768 * 1024 * 1024;
 const HAS = Set.prototype.has;
@@ -59,7 +60,7 @@ const REPAIRS = new WeakMap<object, Readonly<PreparedPixelFrameWebGl2RepairCurre
 function sum(...values: readonly number[]): number {
 	let result = 0;
 	for (const value of values) {
-		if (!Number.isSafeInteger(value) || value < 0 || !Number.isSafeInteger(result + value)) throw new RangeError('GPU phase requires bounded nonnegative physical fees.');
+		if (!isSafeIntegerInRange(value, 0) || !Number.isSafeInteger(result + value)) throw new RangeError('GPU phase requires bounded nonnegative physical fees.');
 		result += value;
 	} return result;
 }

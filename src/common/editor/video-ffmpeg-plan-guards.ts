@@ -3,6 +3,7 @@
 import { readClosedDomainField, type ClosedDomainRecord } from '../foundation/closed-domain-value.ts';
 import { nearlyEqualVideoFfmpegScalar } from './video-ffmpeg-scale-admission.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export type DataRecord = Record<string, unknown>;
 
@@ -45,13 +46,13 @@ export function positiveNumber(value: unknown, name: string): number {
 
 export function positiveSafeInteger(value: unknown, name: string): number {
 	const number = canonicalFinite(value, name);
-	if (!Number.isSafeInteger(number) || number < 1) throw new RangeError(`${name} must be a positive safe integer.`);
+	if (!isSafeIntegerInRange(number, 1)) throw new RangeError(`${name} must be a positive safe integer.`);
 	return number;
 }
 
 export function nonNegativeSafeInteger(value: unknown, name: string): number {
 	const number = canonicalFinite(value, name);
-	if (!Number.isSafeInteger(number) || number < 0) {
+	if (!isSafeIntegerInRange(number, 0)) {
 		throw new RangeError(`${name} must be a non-negative safe integer.`);
 	}
 	return number;
@@ -59,7 +60,7 @@ export function nonNegativeSafeInteger(value: unknown, name: string): number {
 
 export function nearPositiveSafeInteger(value: number, name: string): number {
 	const rounded = Math.round(value);
-	if (!Number.isSafeInteger(rounded) || rounded < 1 || !nearlyEqualVideoFfmpegScalar(value, rounded)) {
+	if (!isSafeIntegerInRange(rounded, 1) || !nearlyEqualVideoFfmpegScalar(value, rounded)) {
 		throw new RangeError(`${name} must resolve to a positive safe integer.`);
 	}
 	return rounded;

@@ -8,6 +8,7 @@ import type {
 	FramescaperBrowserNativeImageDecodeSessionV1,
 	OpenFramescaperBrowserNativeImageV1,
 } from './timeline-image-native-decode-v1.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 interface BrowserImageTrackLike {
 	readonly frameCount?: number;
@@ -239,11 +240,11 @@ function imageDecoderConstructor(): BrowserImageDecoderConstructor | null {
 }
 
 function normalizedDuration(value: unknown): number | null {
-	return Number.isSafeInteger(value) && Number(value) > 0 ? Number(value) : null;
+	return isSafeIntegerInRange(value, 1) ? Number(value) : null;
 }
 
 function positiveInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`${name} must be positive.`);
+	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`${name} must be positive.`);
 	return Number(value);
 }
 

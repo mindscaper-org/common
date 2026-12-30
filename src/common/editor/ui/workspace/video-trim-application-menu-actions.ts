@@ -5,6 +5,7 @@ import type { FrameCanonicalRollRippleTrimRequest } from '../../frame-canonical-
 import type { FrameCanonicalRateStretchRequest } from '../../frame-canonical-rate-stretch-domain.ts';
 import type { FrameCanonicalSlipSlideRequest } from '../../frame-canonical-slip-slide-domain.ts';
 import type { FrameCanonicalSlipSlideStep } from '../../frame-canonical-slip-slide-step-request.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 interface VideoTrimActionController {
 	getTelemetrySnapshot(): Readonly<{ readonly positionFrame?: unknown }>;
@@ -52,7 +53,7 @@ export function createVideoTrimApplicationMenuActions(
 	return Object.freeze({
 		currentVideoPlayheadSample: () => {
 			const value = controller.getTelemetrySnapshot().positionFrame;
-			return Number.isSafeInteger(value) && Number(value) >= 0 ? Number(value) : null;
+			return isSafeIntegerInRange(value, 0) ? Number(value) : null;
 		},
 		planVideoTrim: (request: FrameCanonicalEdgeTrimRequest) => (
 			controller.actions.video.trim.preview(request)

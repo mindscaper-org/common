@@ -9,6 +9,7 @@ import {
 	type AssistanceShotSampleAnchorV1,
 } from './visual-indexing-v1.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export const ASSISTANCE_VISUAL_SEARCH_RECORDS_SCHEMA_VERSION = 1 as const;
 export const ASSISTANCE_VISUAL_SEARCH_RECORD_VERSION = 1 as const;
@@ -305,7 +306,7 @@ function boundedText(value: unknown, maximum: number, label: string): string {
 }
 
 function frame(value: unknown, label: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) {
+	if (!isSafeIntegerInRange(value, 0)) {
 		throw new RangeError(`The ${label} is invalid.`);
 	}
 	return Number(value);

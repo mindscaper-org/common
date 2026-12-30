@@ -36,6 +36,7 @@ import type {
 	TakeCycleRecordingOptions,
 	TakeCycleRecordingService,
 } from './take-cycle-recording-service.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 export type TakeCycleCapturedSpan = TakeCycleCapturePcmSpan;
 
@@ -532,13 +533,13 @@ function positiveInteger(value: unknown, name: string): number {
 }
 
 function boundedPositiveInteger(value: unknown, maximum: number, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > maximum) {
+	if (!isSafeIntegerInRange(value, 1) || Number(value) > maximum) {
 		throw new RangeError(`${name} must be a supported positive safe integer.`);
 	}
 	return Number(value);
 }
 
 function nonNegativeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);
+	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }

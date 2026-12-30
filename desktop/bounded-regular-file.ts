@@ -4,6 +4,7 @@
 
 import { constants as fsConstants } from 'node:fs';
 import { open } from 'node:fs/promises';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 export interface BoundedRegularFileHandle {
 	stat(): Promise<Readonly<{ readonly size: number; isFile(): boolean }>>;
@@ -32,7 +33,7 @@ export async function readBoundedRegularFile(
 ): Promise<BoundedRegularFileResult> {
 	const { range, signal } = options;
 	if (typeof path !== 'string' || path.length < 1 || path.length > 4_096 || path.includes('\0')
-		|| !Number.isSafeInteger(maximumBytes) || maximumBytes < 1
+		|| !isSafeIntegerInRange(maximumBytes, 1)
 		|| options.allowEmpty !== undefined && typeof options.allowEmpty !== 'boolean'
 		|| options.failureMode !== undefined
 			&& options.failureMode !== 'preserve' && options.failureMode !== 'unavailable'
@@ -77,7 +78,7 @@ export async function readBoundedRegularFile(
 		const overflow = new Uint8Array(1);
 		const overflowRead = (await handle.read(overflow, 0, 1, metadata.size)).bytesRead;
 		signal?.throwIfAborted();
-		if (!Number.isSafeInteger(overflowRead) || overflowRead < 0 || overflowRead > 1) {
+		if (!isSafeIntegerInRange(overflowRead, 0, 1)) {
 			return unavailable(preserveFailure ? 'changed' : 'invalid');
 		}
 		if (overflowRead === 1) return unavailable('limit');

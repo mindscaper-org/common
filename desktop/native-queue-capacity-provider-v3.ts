@@ -19,6 +19,7 @@ import type {
 	FramescaperNativeScratchReservation,
 } from './native-services-scratch-repository.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 export interface FramescaperNativeQueueCapacityContextV3 {
 	readonly queue: readonly NativeQueueRecordV3[];
@@ -166,7 +167,7 @@ function sum(values: readonly number[], label: string): number {
 
 function safeAdd(left: number, right: number, label: string): number {
 	const value = left + right;
-	if (!Number.isSafeInteger(value) || value < 0) {
+	if (!isSafeIntegerInRange(value, 0)) {
 		throw new RangeError(`Native queue ${label} exceed the safe integer domain.`);
 	}
 	return value;

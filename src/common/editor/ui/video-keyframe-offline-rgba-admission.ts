@@ -2,6 +2,7 @@
 
 import { VIDEO_KEYFRAME_ENCODER_MAXIMUM_FRAME_BYTES } from '../video-keyframe-encoder-admission.ts';
 import { VIDEO_PREVIEW_MAXIMUM_RENDER_DIMENSION } from './video-preview-render-size.js';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 const RGBA_BYTES_PER_PIXEL = 4n;
 
@@ -37,7 +38,7 @@ export function planVideoKeyframeOfflineRgba(
 }
 
 function dimension(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1
+	if (!isSafeIntegerInRange(value, 1)
 		|| Number(value) > VIDEO_PREVIEW_MAXIMUM_RENDER_DIMENSION) {
 		throw new RangeError(`Offline video output ${name} exceeds its hard limit.`);
 	}

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../foundation/closed-domain-value.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /** New encoded straight-sRGB grain in CURRENT natural-output pixel centers.
  * Fixed seeded triangular lattice noise, two bilinear octaves at Size and
@@ -48,7 +49,7 @@ export function createGrainEffectV1(value:unknown,createId:()=>string){
 	if(Object.hasOwn(input,'id')&&(typeof id!=='string'||!id.length||id.length>128))throw new TypeError('Invalid grain effect ID.');
 	if(Object.hasOwn(input,'type')&&type!==GRAIN_EFFECT_TYPE_V1)throw new RangeError('Invalid grain effect type.');
 	if(typeof enabled!=='boolean')throw new TypeError('Grain enabled must be boolean.');
-	if(index!==undefined&&(typeof index!=='number'||!Number.isSafeInteger(index)||index<0||index>100000))throw new RangeError('Invalid grain insertion index.');
+	if(index!==undefined&&(typeof index!=='number'||!isSafeIntegerInRange(index, 0, 100000)))throw new RangeError('Invalid grain insertion index.');
 	const params=normalizeGrainParamsV1(take('params'));if(typeof createId!=='function')throw new TypeError('Grain requires its private ID factory.');
 	const result=normalizeGrainEffectV1({id:id??createId(),type:GRAIN_EFFECT_TYPE_V1,enabled,params});return {...result,params:{...result.params}};
 }

@@ -16,6 +16,7 @@ import {
 import { createAssistanceRuntimeFamilyThreadWorkerSpawner } from
 	'../desktop/assistance-runtime-family-thread-worker.ts';
 import { deferred, remainsPending, waitFor } from './helpers/async-test-control.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 const TARGET = 'linux-x64';
 const PREFIX = 'assistance/kokoro-g2p/0.9.4';
@@ -331,7 +332,7 @@ async function assertThreadStopsG2pChild(
 				try { return Boolean(await readFile(pidPath, 'utf8')); } catch { return false; }
 			}, 'a spawned Kokoro G2P child PID', { turns: 500, delayMs: 20 });
 			pid = Number(await readFile(pidPath, 'utf8'));
-			assert.ok(Number.isSafeInteger(pid) && pid > 0);
+			assert.ok(isSafeIntegerInRange(pid, 1));
 			await new Promise<void>((resolve) => { setTimeout(resolve, 100); });
 			if (!malformedAfterSpawn) await worker.terminate();
 			await completion;

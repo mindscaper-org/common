@@ -33,6 +33,7 @@ import {
 	readProjectSchemaIdentity,
 } from '../src/common/editor/project-schema-identity.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 export const FRAMESCAPER_NATIVE_RENDER_INPUT_STAGE_VERSION = 1;
 export const FRAMESCAPER_NATIVE_RENDER_INPUT_STAGE_MAXIMUM_BYTES = 16 * 1_024 ** 3;
@@ -307,7 +308,7 @@ export function nativeRenderInputIdentifier(value: unknown, label: string): stri
 }
 
 export function nativeRenderInputNonNegative(value: unknown, label: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) {
+	if (!isSafeIntegerInRange(value, 0)) {
 		throw new RangeError(`A native ${label} is invalid.`);
 	}
 	return Number(value);

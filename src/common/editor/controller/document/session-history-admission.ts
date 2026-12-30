@@ -2,6 +2,7 @@
 
 import type { ControllerRuntimeHistory, ControllerRuntimeProject } from './project-runtime.ts';
 import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 type AdmittedHistory<Project extends ControllerRuntimeProject> = ControllerRuntimeHistory<Project>
@@ -34,7 +35,7 @@ export function admitControllerSessionHistory<Project extends ControllerRuntimeP
 ): AdmittedHistory<Project> {
 	const history = dataRecord(value, 'Session history');
 	const limit = history.limit;
-	if (typeof limit !== 'number' || !Number.isSafeInteger(limit) || limit < 1) {
+	if (typeof limit !== 'number' || !isSafeIntegerInRange(limit, 1)) {
 		throw new TypeError('Session history requires a positive safe integer limit.');
 	}
 	const present = admitProject(history.present);
@@ -53,7 +54,7 @@ export function admitControllerSessionHistory<Project extends ControllerRuntimeP
 	};
 	const playheadFrame = history.playheadFrame;
 	if (playheadFrame !== undefined && (typeof playheadFrame !== 'number'
-		|| !Number.isSafeInteger(playheadFrame) || playheadFrame < 0)) {
+		|| !isSafeIntegerInRange(playheadFrame, 0))) {
 		throw new TypeError('Session history playhead must be a non-negative safe integer.');
 	}
 	return {

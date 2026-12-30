@@ -10,6 +10,7 @@ import { timelineImportIssue, TIMELINE_INTERCHANGE_MAXIMUM_BYTES, TIMELINE_INTER
 	TIMELINE_INTERCHANGE_MAXIMUM_ITEMS, type TimelineInterchangeDocument, type TimelineInterchangeTrack,
 	type TimelineInterchangeClip, type TimelineInterchangeMedia } from './timeline-interchange-types.ts';
 import { clamp as clampNumber } from '../foundation/number-clamp.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 const REGION_ATTRIBUTES = new Set(['Ref', 'Name', 'Start', 'Length', 'Offset', 'Gain', 'ClipGain', 'Muted', 'FadeIn', 'FadeOut', 'IsMusic', 'UseTranscription']);
 
@@ -46,7 +47,7 @@ export function parseHindenburgDocument(text: string): TimelineInterchangeDocume
 		const path = hindenburgMediaPath([poolPath, relative].filter(Boolean).join('/'));
 		const channelCount = Number(file.attributes.Channels);
 		media.set(id, { id, name, path, kind: 'audio',
-			...(!!(Number.isSafeInteger(channelCount) && channelCount > 0 && channelCount <= 64) && { channelCount }),
+			...(!!(isSafeIntegerInRange(channelCount, 1, 64)) && { channelCount }),
 			...(!!file.attributes.Duration && { duration: hindenburgTime(file.attributes.Duration) }) });
 		if (hindenburgChild(file, 'Transcription')) report('transcription-omitted', 'Source transcripts and speaker alignment are not imported.');
 		const metadata = hindenburgChild(file, 'MetaData');

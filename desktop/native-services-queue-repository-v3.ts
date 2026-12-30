@@ -32,6 +32,7 @@ import {
 	type FramescaperNativeRootSelection,
 } from './native-services-root-repository.ts';
 import type { FramescaperNativeDurableProxyOutput } from './native-services-proxy-output-broker.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 const MAXIMUM_QUEUE_ROWS = 100_000;
 
@@ -232,7 +233,7 @@ export class FramescaperNativeQueueRepository {
 		lease: FramescaperNativeServicesLease,
 		atMs: number,
 	): readonly NativeQueueRecordV3[] {
-		if (!Number.isSafeInteger(index) || index < 0) {
+		if (!isSafeIntegerInRange(index, 0)) {
 			throw new RangeError('A native queue reorder index must be a non-negative safe integer.');
 		}
 		return withFramescaperNativeServicesWriterMutation(this.#database, lease, atMs, () => {

@@ -10,6 +10,7 @@ import { validateWmaOutput } from './wma/wma-output-validation.ts';
 import { HE_AAC_ENCODER_DELAY, HE_AAC_PACKET_FRAMES, exactHeAacAudioSpecificConfig } from './aac-export-profile.ts';
 import type { BrowserDedicatedAudioFormat } from './browser-dedicated-audio-codec.ts';
 import { isLegacyAudioFileFormat, type LegacyAudioFileFormat } from './legacy-audio/legacy-audio-export.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 interface OutputExpectation {
 	readonly format: BrowserDedicatedAudioFormat | 'aac-m4a' | 'he-aac-m4a' | 'ac3' | 'wma' | 'musepack' | AmrFormat | LegacyAudioFileFormat;
@@ -88,7 +89,7 @@ class BoundedReader {
 	}
 	async read(offset: number, length: number): Promise<Uint8Array> {
 		this.assertCurrent();
-		if (!Number.isSafeInteger(offset) || offset < 0 || length < 1 || length > CACHE_BYTES || offset + length > this.blob.size) fail('The encoded audio file is truncated.');
+		if (!isSafeIntegerInRange(offset, 0) || length < 1 || length > CACHE_BYTES || offset + length > this.blob.size) fail('The encoded audio file is truncated.');
 		if (offset < this.start || offset + length > this.start + this.cache.length) {
 			this.start = offset;
 			this.cache = new Uint8Array(await this.blob.slice(offset, Math.min(this.blob.size, offset + CACHE_BYTES)).arrayBuffer());

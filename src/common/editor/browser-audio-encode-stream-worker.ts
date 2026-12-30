@@ -2,6 +2,7 @@
 import type { DedicatedAudioEncodeSession } from './dedicated-audio-encode-session.ts';
 import { openBrowserAudioEncodeWorkerSession } from './browser-audio-encode-stream-session.ts';
 import type { AudioEncodeStreamRequest } from './browser-audio-encode-stream-client.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 interface WorkerScope {
 	addEventListener(type: 'message', listener: (event: MessageEvent<AudioEncodeStreamRequest>) => void): void;
 	postMessage(message: unknown, transfer: Transferable[]): void;
@@ -22,7 +23,7 @@ async function execute(message: AudioEncodeStreamRequest): Promise<void> {
 	const id = message?.id;
 	active = true;
 	try {
-		if (!Number.isSafeInteger(id) || id < 1) throw new TypeError('The incremental encoder request ID is invalid.');
+		if (!isSafeIntegerInRange(id, 1)) throw new TypeError('The incremental encoder request ID is invalid.');
 		if (terminal) throw new Error('The incremental audio encoder is closed.');
 		let bytes = new Uint8Array(new ArrayBuffer(0));
 		let prefixPatch: Uint8Array<ArrayBuffer> | undefined;

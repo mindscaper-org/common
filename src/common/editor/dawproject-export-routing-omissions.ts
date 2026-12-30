@@ -5,6 +5,7 @@ import { defaultMixerChannelMapV21 } from './mixer-graph-v21.ts';
 import { addDeliveryReportItem } from './delivery-report.ts';
 import { record, records, type DataRecord, type DawprojectExportContext } from './dawproject-export-context.ts';
 import { frozenRecordIdIndex, hasOwnDataValue } from './frozen-record-id-index.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /** Channel.destination carries an address, not a weighted, mapped or pre-fader connection. */
 export function reportOmittedDawprojectRouting(context: DawprojectExportContext): void {
@@ -101,7 +102,7 @@ function immutableMainOutputs(outputs: readonly DataRecord[]): ReadonlySet<strin
 
 function positiveWidth(value: unknown, fallback: number): number {
 	const width = Number(value);
-	return Number.isSafeInteger(width) && width > 0 ? width : fallback;
+	return isSafeIntegerInRange(width, 1) ? width : fallback;
 }
 
 function decibelLabel(level: number): string {

@@ -16,6 +16,7 @@ import {
 	createSoundActivatedRecordingGate,
 	type SoundActivationGateState,
 } from '../../sound-activated-recording-gate.ts';
+import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-range.ts';
 
 export interface SoundActivatedRecordingCaptureSession {
 	readonly enabled: boolean;
@@ -276,7 +277,7 @@ export function createSoundActivatedRecordingCaptureSession(
 
 function normalizeSourceOffsetFrames(value: unknown): number {
 	if (value === undefined) return 0;
-	if (!Number.isSafeInteger(value) || Number(value) < 0 || Object.is(value, -0)) {
+	if (!isSafeIntegerInRange(value, 0) || Object.is(value, -0)) {
 		throw new RangeError('The sound activation source offset is invalid.');
 	}
 	return Number(value);
@@ -284,7 +285,7 @@ function normalizeSourceOffsetFrames(value: unknown): number {
 
 function normalizeScheduledStartFrame(value: unknown, sourceOffsetFrames: number): number | null {
 	if (value === undefined && sourceOffsetFrames === 0) return null;
-	if (!Number.isSafeInteger(value) || Number(value) < 0 || Object.is(value, -0)) {
+	if (!isSafeIntegerInRange(value, 0) || Object.is(value, -0)) {
 		throw new RangeError('The sound activation scheduled start frame is invalid.');
 	}
 	return Number(value);

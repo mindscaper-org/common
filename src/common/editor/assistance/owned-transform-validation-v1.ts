@@ -10,6 +10,7 @@ import {
 	type AssistanceTranscript,
 } from './transcript.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export const ASSISTANCE_OWNED_TRANSFORM_MAXIMUM_ITEMS = 100_000;
 export const ASSISTANCE_OWNED_TRANSFORM_MAXIMUM_PROPOSALS = 10_000;
@@ -164,7 +165,7 @@ export function reviewOwnedAssistanceTranscriptV1(value: unknown): AssistanceTra
 
 export function ownedSafeAdd(left: number, right: number, label: string): number {
 	const result = left + right;
-	if (!Number.isSafeInteger(result) || result < 0) {
+	if (!isSafeIntegerInRange(result, 0)) {
 		throw new RangeError(`The ${label} exceeds safe timing.`);
 	}
 	return result;

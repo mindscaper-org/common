@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { initializeBrowserMediaPlatform } from './browser-media-initialization.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /** One exact browser audio profile shared by capability probes and encoders. */
 
@@ -65,7 +66,7 @@ export async function probeBrowserWebCodecsAudioEncoding(
 }
 
 function positiveInteger(value: unknown, label: string): number {
-	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1) {
+	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1)) {
 		throw new RangeError(`Browser WebCodecs audio ${label} must be a positive integer.`);
 	}
 	return value;

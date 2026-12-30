@@ -45,6 +45,7 @@ import { portableFileStem } from './portable-file-stem.ts';
 import type { HoldTempoMap } from './timeline-time.ts';
 import { projectAudioMetadata } from './id3-descriptive-fields.ts';
 import { dawprojectExportColor } from './dawproject-colors.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /**
  * DAWproject export.
@@ -112,7 +113,7 @@ export function createDawprojectExport(request: DawprojectExportRequest): Dawpro
 	const project = request?.project;
 	if (!project || typeof project !== 'object') throw new TypeError('A DAWproject export requires a project.');
 	const sampleRate = Number(project.sampleRate);
-	if (!Number.isSafeInteger(sampleRate) || sampleRate <= 0) {
+	if (!isSafeIntegerInRange(sampleRate, 1)) {
 		throw new RangeError('A DAWproject export requires a positive project sample rate.');
 	}
 	const title = String(request.title ?? project.title ?? 'Project');
@@ -511,7 +512,7 @@ function tempoMapOf(project: DataRecord): HoldTempoMap | null {
 
 function masterChannels(context: DawprojectExportContext): number {
 	const channels = Number(context.project.masterChannels);
-	return Number.isSafeInteger(channels) && channels > 0 ? channels : 2;
+	return isSafeIntegerInRange(channels, 1) ? channels : 2;
 }
 
 function hasDescendant(node: DawprojectStructureNode, type: string): boolean {

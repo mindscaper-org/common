@@ -3,6 +3,7 @@
 import { id3ValidationFailure as failure, id3FieldForFrame } from './id3-validation-failure.ts';
 import { ID3_DESCRIPTIVE_FIELDS } from './id3-descriptive-fields.ts';
 import { decodeArtworkData, parseId3Artwork } from './id3-artwork.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 const encoder = new TextEncoder();
 export const ID3_TEXT_FRAME_IDS: Readonly<Record<string, string>> = Object.freeze(Object.fromEntries([
@@ -61,7 +62,7 @@ export function structuredId3Payload(key: string, value: string, metadata: Reado
 			const match = /^\[(\d+):([0-5]\d)(?:\.(\d{1,3}))?\](.*)$/u.exec(line);
 			if (!match) throw failure(new RangeError('Timed lyrics require [mm:ss.xxx] text on each line.'), 'id3TimedLyrics', 'synchronizedLyrics');
 			const milliseconds = Number(match[1]) * 60000 + Number(match[2]) * 1000 + Number((match[3] || '').padEnd(3, '0'));
-			if (!Number.isSafeInteger(milliseconds) || milliseconds > 0xffff_ffff) throw failure(new RangeError('A lyric timestamp exceeds the ID3 limit.'), 'id3Timestamp', 'synchronizedLyrics', { maximum: 0xffff_ffff });
+			if (!isSafeIntegerInRange(milliseconds, undefined, 0xffff_ffff)) throw failure(new RangeError('A lyric timestamp exceeds the ID3 limit.'), 'id3Timestamp', 'synchronizedLyrics', { maximum: 0xffff_ffff });
 			const time = new Uint8Array(4);
 			new DataView(time.buffer).setUint32(0, milliseconds);
 			return joinId3Bytes(encoder.encode(match[4]), Uint8Array.of(0), time);
@@ -123,7 +124,7 @@ export function createId3Frame(id: string, payload: Uint8Array): Uint8Array<Arra
 }
 
 export function id3Synchsafe(value: number): Uint8Array<ArrayBuffer> {
-	if (!Number.isSafeInteger(value) || value < 0 || value > 0x0fff_ffff) throw failure(new RangeError('ID3 metadata is too large.'), 'id3TooLarge', '');
+	if (!isSafeIntegerInRange(value, 0, 0x0fff_ffff)) throw failure(new RangeError('ID3 metadata is too large.'), 'id3TooLarge', '');
 	return Uint8Array.of((value >>> 21) & 127, (value >>> 14) & 127, (value >>> 7) & 127, value & 127);
 }
 

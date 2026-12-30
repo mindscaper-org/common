@@ -11,6 +11,7 @@ import type {
 	ExactSourceTime,
 } from './video-source-timing-view.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export const VIDEO_RETIME_EXPORT_MAXIMUM_TOPOLOGY_RECORDS = 16_384;
 const MAXIMUM_EXACT_BITS = 4_096;
@@ -277,7 +278,7 @@ function denseArray(value: unknown, name: string, maximumLength = Number.MAX_SAF
 	const lengthDescriptor = Object.getOwnPropertyDescriptor(value, 'length');
 	const length = lengthDescriptor && Object.hasOwn(lengthDescriptor, 'value')
 		? lengthDescriptor.value : null;
-	if (!Number.isSafeInteger(length) || Number(length) < 0) throw new TypeError(`${name} has an invalid length.`);
+	if (!isSafeIntegerInRange(length, 0)) throw new TypeError(`${name} has an invalid length.`);
 	if (Number(length) > maximumLength) {
 		throw new RangeError(`${name} exceeds the video retime export 16384 record limit.`);
 	}

@@ -4,6 +4,7 @@ import { annotateFormatFileFailure } from './format-file-parser-failure.ts';
 
 import { decodeBomMarkedUtf16 } from './bom-marked-text.ts';
 import { AUDIO_EDITOR_LABEL_MAX_INPUT_CHARS } from './label-input-limits.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export const CUE_CD_FRAMES_PER_SECOND = 75;
 const DEFAULT_MAX_CUES = 4_096;
@@ -291,7 +292,7 @@ function parseCdFrame(value: string, line: number): number {
 }
 
 function positiveSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) <= 0) throw new RangeError(`${name} must be a positive safe integer.`);
+	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`${name} must be a positive safe integer.`);
 	return Number(value);
 }
 

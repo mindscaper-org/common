@@ -10,6 +10,7 @@ import {
 	type TakeLaneId,
 } from './take-comp-domain.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export const TAKE_MEDIA_RECOVERY_MAXIMUM_JOURNALS = 64;
 
@@ -362,7 +363,7 @@ function sha256(value: unknown, name: string): string {
 }
 
 function positiveSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) <= 0) {
+	if (!isSafeIntegerInRange(value, 1)) {
 		throw new RangeError(`${name} must be a positive safe integer.`);
 	}
 	return Number(value);
@@ -398,7 +399,7 @@ function denseArray(value: unknown, name: string, maximumLength: number): readon
 	const lengthDescriptor = Object.getOwnPropertyDescriptor(value, 'length');
 	const length = lengthDescriptor && Object.hasOwn(lengthDescriptor, 'value')
 		? lengthDescriptor.value : null;
-	if (!Number.isSafeInteger(length) || Number(length) < 0 || Number(length) > maximumLength) {
+	if (!isSafeIntegerInRange(length, 0) || Number(length) > maximumLength) {
 		throw new RangeError(`${name} exceeds its ${maximumLength} item limit.`);
 	}
 	if (Reflect.ownKeys(value).length !== Number(length) + 1) {

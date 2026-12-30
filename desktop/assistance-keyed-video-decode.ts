@@ -10,6 +10,7 @@ import { sha256ExternalFfmpegRegularFile } from './external-ffmpeg-process-secur
 import { guardExternalFfmpegVideoArguments } from './external-ffmpeg-video-process.ts';
 import { captureKeyedVideoProcess } from './assistance-keyed-video-process.ts';
 import { KEYING_SOURCE_READ_MAXIMUM_BYTES, keyingDecodeRecord, validateKeyingSourceDecodeRequest } from './assistance-keyed-video-decode-contract.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 interface DecodeState { readonly controller: AbortController; completion: Promise<unknown>; directory?: string; file?: FileHandle; byteLength?: number; cleanup?: Promise<void> }
 interface ProbedStream {
@@ -46,7 +47,7 @@ export function createAssistanceKeyingSourceDecodeService(options: Readonly<{
 				'-of', 'json', path] })) as { streams?: ProbedStream[] };
 		const stream = inspected.streams?.[0]; const rate = stream?.r_frame_rate?.split('/').map(Number);
 		if (inspected.streams?.length !== 1 || stream?.width !== request.width || stream.height !== request.height
-			|| rate?.length !== 2 || !rate.every(value => Number.isSafeInteger(value) && value > 0)
+			|| rate?.length !== 2 || !rate.every(value => isSafeIntegerInRange(value, 1))
 			|| BigInt(rate[0]!) * BigInt(request.frameRate.den) !== BigInt(rate[1]!) * BigInt(request.frameRate.num)) throw new Error('Native source decode changed its exact source geometry or rate.');
 		assertUntransformedDisplay(stream);
 		const byteLength = request.width * request.height * 4 * request.frameCount;

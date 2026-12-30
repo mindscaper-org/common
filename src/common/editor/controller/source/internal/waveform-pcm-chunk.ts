@@ -1,17 +1,18 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { WaveformPcmProvider, WaveformPcmRange } from '../waveform-analysis.ts';
+import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
 
 export function requireWaveformPcmGeometry(
 	{ channelCount, chunkFrames }: Pick<WaveformPcmProvider, 'channelCount' | 'chunkFrames'>,
 	{ startFrame, endFrame }: WaveformPcmRange,
 	window: 'PCM' | 'peak',
 ): void {
-	if (!Number.isSafeInteger(channelCount) || channelCount < 1 || channelCount > 1_024
-		|| !Number.isSafeInteger(chunkFrames) || chunkFrames < 1) {
+	if (!isSafeIntegerInRange(channelCount, 1, 1_024)
+		|| !isSafeIntegerInRange(chunkFrames, 1)) {
 		throw new RangeError(`A waveform ${window} window requires valid provider geometry.`);
 	}
-	if (!Number.isSafeInteger(startFrame) || startFrame < 0 || !Number.isSafeInteger(endFrame) || endFrame < startFrame) {
+	if (!isSafeIntegerInRange(startFrame, 0) || !Number.isSafeInteger(endFrame) || endFrame < startFrame) {
 		throw new RangeError(`A waveform ${window} window requires a safe frame range.`);
 	}
 	if (window === 'peak' && endFrame === startFrame) {

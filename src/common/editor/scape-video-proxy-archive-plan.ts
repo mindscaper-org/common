@@ -7,6 +7,7 @@ import {
 	type VideoTimingAssetReference,
 } from './video-timing-asset-reference.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export interface ScapeVideoProxyArchiveReference {
 	readonly storageKey: string;
@@ -180,7 +181,7 @@ function snapshotDenseArray(value: unknown): readonly unknown[] {
 		throw new TypeError('Video proxy archive references must have a canonical length.');
 	}
 	const length = lengthDescriptor.value;
-	if (!Number.isSafeInteger(length) || Number(length) < 0 || Number(length) > MAXIMUM_ASSETS) {
+	if (!isSafeIntegerInRange(length, 0) || Number(length) > MAXIMUM_ASSETS) {
 		throw new RangeError('Video proxy archive references have an invalid length.');
 	}
 	const size = Number(length);
@@ -242,7 +243,7 @@ function videoMimeType(value: unknown): string {
 }
 
 function positiveSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1) {
+	if (!isSafeIntegerInRange(value, 1)) {
 		throw new RangeError(`${name} must be a positive safe integer.`);
 	}
 	return Number(value);

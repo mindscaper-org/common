@@ -7,6 +7,7 @@ import {
 } from './timeline-time.ts';
 import { sampleFrameToBeat } from './timeline-tempo-inverse.ts';
 import { barStartBeat, surroundingBarBoundaries } from './musical-grid.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 const MUSICAL_DENOMINATORS = Object.freeze([2, 4, 8, 16, 32, 64, 128]);
 const MODE_ALIASES = Object.freeze(new Map([
@@ -346,7 +347,7 @@ function positiveFinite(value, name) {
 
 function positiveSafeInteger(value, name) {
 	const number = Number(value);
-	if (!Number.isSafeInteger(number) || number <= 0) throw new RangeError(`${name} must be a positive safe integer.`);
+	if (!isSafeIntegerInRange(number, 1)) throw new RangeError(`${name} must be a positive safe integer.`);
 	return number;
 }
 

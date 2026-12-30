@@ -5,6 +5,7 @@ import type { StorageRecord } from './media-records.ts';
 import { normalizePcmChunkFrames, verifySourcePcmChunk } from './pcm-chunk-geometry.ts';
 import { assertSampleBlockBacking, validateSampleBlockLayout, type SampleBlockReference } from './sample-block-source.ts';
 import type { SourcePcmChunk } from './source-read-repository.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 const throwIfAborted = createAbortGuard('Sample-block source reading was cancelled.');
 const INCOMPLETE_BACKING_PCM = 'Incomplete sample-block backing PCM.';
@@ -29,8 +30,8 @@ export function prepareSampleBlockSourceReader(source: StorageRecord, base: Stor
 	const poolChunkFrames = normalizePcmChunkFrames(base.chunkFrames);
 	const channels = source.sampleBlockChannels;
 	const poolFrames = base.frameCount ?? base.frameLength;
-	if (typeof frameCount !== 'number' || !Number.isSafeInteger(frameCount) || frameCount < 1
-		|| typeof poolFrames !== 'number' || !Number.isSafeInteger(poolFrames) || poolFrames < 1) {
+	if (typeof frameCount !== 'number' || !isSafeIntegerInRange(frameCount, 1)
+		|| typeof poolFrames !== 'number' || !isSafeIntegerInRange(poolFrames, 1)) {
 		throw new Error('Sample-block geometry must be a positive safe integer.');
 	}
 	validateSampleBlockLayout(channels, source.channelCount, frameCount, poolFrames, INCOMPLETE_BACKING_PCM);
@@ -54,7 +55,7 @@ async function assembleSampleBlockChunk(
 	throwIfAborted(signal);
 	const offset = chunkIndex * chunkFrames;
 	const frames = Math.min(chunkFrames, frameCount - offset);
-	if (!Number.isSafeInteger(chunkIndex) || chunkIndex < 0 || frames <= 0) throw new RangeError('Sample-block chunk does not exist.');
+	if (!isSafeIntegerInRange(chunkIndex, 0) || frames <= 0) throw new RangeError('Sample-block chunk does not exist.');
 	const channels: Float32Array[] = [];
 	// A tiny cache helps stereo references without retaining a fragmented window's entire pool.
 	const cache = new Map<number, SourcePcmChunk>();

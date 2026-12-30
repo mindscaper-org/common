@@ -6,6 +6,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { randomUUID } from 'node:crypto';
 import { lstat, writeFile } from 'node:fs/promises';
 import { isAbsolute, join } from 'node:path';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 export interface AssistanceGpuValidationJob {
 	readonly jobId: string;
@@ -66,7 +67,7 @@ export async function recordAssistanceGpuValidation(work: AssistanceGpuValidatio
 		|| !Number.isSafeInteger(work.cpuWorkCount) || work.cpuWorkCount < 0 || work.cpuWorkCount > 100_000_000
 		|| work.processIds !== undefined && (!Array.isArray(work.processIds) || work.processIds.length < 1
 			|| work.processIds.length > 32 || new Set(work.processIds).size !== work.processIds.length
-			|| work.processIds.some(id => !Number.isSafeInteger(id) || id < 1 || id > 0xffff_ffff))
+			|| work.processIds.some(id => !isSafeIntegerInRange(id, 1, 0xffff_ffff)))
 		|| work.deviceName !== undefined && (typeof work.deviceName !== 'string'
 			|| !work.deviceName.trim() || work.deviceName.length > 256 || /\p{Cc}/u.test(work.deviceName))) {
 		throw new TypeError('GPU evidence needs bounded observed compute from a supported GPU provider.');

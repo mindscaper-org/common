@@ -3,6 +3,7 @@
 import type { RawPcmSpoolRecord } from './raw-pcm-spool-repository.ts';
 import type { SourceChunkRecord } from './source-record-repository.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export const FRAMESCAPER_CAPTURE_PCM_MAXIMUM_GAP_FRAMES = 1_048_576;
 
@@ -73,12 +74,12 @@ export function normalizeTimedRawPcmSpoolChunk(
 }
 
 function positiveInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`${name} must be positive.`);
+	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`${name} must be positive.`);
 	return Number(value);
 }
 
 function nonNegativeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);
+	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }
 

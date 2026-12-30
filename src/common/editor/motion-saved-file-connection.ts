@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { normalizeMotionSavedFileDiscovery, normalizeMotionSavedFileWatch, type MotionSavedFileCapabilities, type MotionSavedFileWatch } from './motion-saved-file-contract.ts';
 import { MotionSavedFilePostPublicationError, receiveMotionSavedFileSnapshot, type MotionSavedFileReceipt, type MotionSavedFileReceiverOptions } from './motion-saved-file-source.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 export interface MotionSavedFileConnectionState {
 	readonly status: 'disconnected' | 'connecting' | 'connected' | 'unavailable' | 'error' | 'disconnecting';
 	readonly name: string | null; readonly receipt: MotionSavedFileReceipt | null; readonly error: unknown;
@@ -13,7 +14,7 @@ export interface MotionSavedFileConnectionOptions extends Pick<MotionSavedFileRe
 /** Controller-owned lifetime: opening/closing its opt-in dialog does not own the connection. */
 export function createMotionSavedFileConnection(options: MotionSavedFileConnectionOptions) {
 	const interval = options.pollIntervalMs ?? 1000;
-	if (!Number.isSafeInteger(interval) || interval < 250 || interval > 60000) throw new RangeError('Motion saved-file polling interval must be 250–60000 milliseconds.');
+	if (!isSafeIntegerInRange(interval, 250, 60000)) throw new RangeError('Motion saved-file polling interval must be 250–60000 milliseconds.');
 	let state: MotionSavedFileConnectionState = Object.freeze({ status: 'disconnected', name: null, receipt: null, error: null });
 	let watch: MotionSavedFileWatch | null = null, abort: AbortController | null = null, generation = 0, disposed = false, blocked = false;
 	let compositionId = options.compositionId;

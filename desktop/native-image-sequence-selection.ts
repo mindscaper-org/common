@@ -18,6 +18,7 @@ import {
 } from '../src/common/editor/native-media-image-sequence-pack-v25.ts';
 import { readImageSequenceRange } from './native-image-sequence-import-storage.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 type Awaitable<Value> = Value | PromiseLike<Value>;
 
@@ -296,12 +297,12 @@ function opaqueId(value: unknown, label: string): string {
 }
 
 function nonNegativeInteger(value: unknown, label: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`Image-sequence ${label} is invalid.`);
+	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`Image-sequence ${label} is invalid.`);
 	return Number(value);
 }
 
 function positiveInteger(value: unknown, label: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`Image-sequence ${label} is invalid.`);
+	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`Image-sequence ${label} is invalid.`);
 	return Number(value);
 }
 

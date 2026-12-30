@@ -5,6 +5,7 @@ import type { MotionCompositor, MotionRasterizer } from './motion-composition-re
 import { motionSurfaceLength } from './motion-surface.ts';
 import { motionAdjustmentApplies } from './motion-adjustment-rendering.ts';
 import { isMotionPixelLayer, MOTION_DEPTH_SCRATCH_BYTES } from './motion-depth-plan.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export const MOTION_DEFAULT_WORKING_BYTES = 512 * 1024 * 1024;
 
@@ -27,7 +28,7 @@ export function estimateMotionFrameWorkingBytes(frame: MotionCompositionFrame, r
 			// Expanded effects can return more pixels than the child grid; the processing bound covers them.
 			if (layer.state.effects.some((effect) => effect.enabled)) sourceBytes = processing;
 		} else if (layer.sourceAvailable) sourceBytes = processing = rasterizer.estimateSourceWorkingBytes!(layer, frame);
-		if (!Number.isSafeInteger(processing) || processing < 16) throw new RangeError('Motion 3D local rasterizer supplied an invalid working-memory estimate.');
+		if (!isSafeIntegerInRange(processing, 16)) throw new RangeError('Motion 3D local rasterizer supplied an invalid working-memory estimate.');
 		depthPeak = Math.max(depthPeak, depthSources + processing); depthSources += sourceBytes;
 	}
 	if (depthLayers.length) peak = Math.max(peak, retained + pixels * 2 + MOTION_DEPTH_SCRATCH_BYTES + Math.max(depthPeak, depthSources));
@@ -55,7 +56,7 @@ export function estimateMotionFrameWorkingBytes(frame: MotionCompositionFrame, r
 			peak = Math.max(peak, retained + Math.max(transform, estimateMotionFrameWorkingBytes(child, rasterizer, compositor)));
 		} else if (layer.sourceAvailable && (layer.state.masks.length || layer.state.effects.some((effect) => effect.enabled))) {
 			const processing = rasterizer.estimateSourceWorkingBytes!(layer, frame);
-			if (!Number.isSafeInteger(processing) || processing < 16) throw new RangeError('Motion local rasterizer supplied an invalid working-memory estimate.');
+			if (!isSafeIntegerInRange(processing, 16)) throw new RangeError('Motion local rasterizer supplied an invalid working-memory estimate.');
 			peak = Math.max(peak, retained + processing + pixels + matteCopy);
 		} else {
 			const sourceBytes = layer.sourceAvailable ? (rasterizer.estimateWorkingBytes?.(layer, frame) ?? pixels * 2) : pixels;
@@ -67,6 +68,6 @@ export function estimateMotionFrameWorkingBytes(frame: MotionCompositionFrame, r
 }
 
 export function assertMotionWorkingBudget(requiredBytes: number, maximumBytes: number): void {
-	if (!Number.isSafeInteger(maximumBytes) || maximumBytes < 1 || maximumBytes > 4 * 1024 * 1024 * 1024) throw new RangeError('Motion working-memory budget must be a positive integer no greater than 4 GiB.');
+	if (!isSafeIntegerInRange(maximumBytes, 1) || maximumBytes > 4 * 1024 * 1024 * 1024) throw new RangeError('Motion working-memory budget must be a positive integer no greater than 4 GiB.');
 	if (requiredBytes > maximumBytes) throw new RangeError(`Motion working surfaces require ${requiredBytes} bytes, exceeding the ${maximumBytes}-byte budget; reduce the canvas size or use the CPU compositor.`);
 }

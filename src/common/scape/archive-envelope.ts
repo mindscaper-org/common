@@ -3,6 +3,7 @@
 import { awaitScapeOperation, throwIfScapeAborted } from '../scape/abort.ts';
 import { ScapeExpandedByteBudget } from './expanded-byte-budget.ts';
 import { SCAPE_ARCHIVE_LIMITS, type ScapeArchiveLimits } from './archive-limits.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export const SCAPE_FORMAT = 'scape-project';
 export const SCAPE_FORMAT_VERSION = 1;
@@ -203,7 +204,7 @@ function resolveLimits(overrides: Partial<ScapeArchiveLimits>, desktopImport: bo
 	const limits = { ...SCAPE_ARCHIVE_LIMITS, maximumExpandedBytes, ...overrides };
 	for (const name of Object.keys(SCAPE_ARCHIVE_LIMITS) as (keyof ScapeArchiveLimits)[]) {
 		const value = limits[name];
-		if (!Number.isSafeInteger(value) || value < 1) throw new RangeError(`Invalid Scape ${name} limit.`);
+		if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`Invalid Scape ${name} limit.`);
 		if (value > (name === 'maximumExpandedBytes' ? maximumExpandedBytes : SCAPE_ARCHIVE_LIMITS[name])) {
 			throw new RangeError(`The Scape ${name} limit cannot exceed the hard limit.`);
 		}
@@ -249,7 +250,7 @@ function indexEntries(
 }
 
 function validateEntrySize(value: number, filename: string, label: string): void {
-	if (!Number.isSafeInteger(value) || value < 0) {
+	if (!isSafeIntegerInRange(value, 0)) {
 		throw new RangeError(`The Scape entry ${filename} has an invalid ${label} size.`);
 	}
 }

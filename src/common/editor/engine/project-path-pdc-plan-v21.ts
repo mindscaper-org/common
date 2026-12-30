@@ -17,6 +17,7 @@ import { effectLatencyFrames } from './effect-rack.ts'
 import { indexPdcDependencies, indexPdcOutputs, orderPdcVertices } from './project-pdc-work-index-v21.ts'
 import type { EngineEffect, EngineProject } from './types.ts'
 import { projectClipEffectLatencyFrames } from './clip-effect-inputs.ts'
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export interface ProjectPathPdcPlanV21 {
 	readonly nodeInputLatencyFrames: ReadonlyMap<string, number>
@@ -291,7 +292,7 @@ function createDependencies(
  * of silently misaligning audio.
  */
 function exactCompensationFrames(frames: number, edgeId: string): number {
-	if (!Number.isSafeInteger(frames) || frames < 0) {
+	if (!isSafeIntegerInRange(frames, 0)) {
 		throw new TypeError(`PDC edge ${edgeId} requires impossible compensation`)
 	}
 	return frames

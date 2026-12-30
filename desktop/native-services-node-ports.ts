@@ -34,6 +34,7 @@ import type {
 	FramescaperNativeWatchLinkedLocator,
 } from './native-services-watch-import-broker.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 const MAXIMUM_SCAN_ENTRIES = 100_000;
 const MAXIMUM_MANIFEST_BYTES = 65_536;
@@ -397,12 +398,12 @@ function directoryIdentity(device: bigint, inode: bigint): string {
 
 function safeBigInt(value: bigint, label: string): number {
 	const number = Number(value);
-	if (!Number.isSafeInteger(number) || number < 0) throw new RangeError(`A native ${label} is out of range.`);
+	if (!isSafeIntegerInRange(number, 0)) throw new RangeError(`A native ${label} is out of range.`);
 	return number;
 }
 
 function timestamp(value: number): number {
-	if (!Number.isSafeInteger(value) || value < 0) throw new RangeError('A native-services timestamp is invalid.');
+	if (!isSafeIntegerInRange(value, 0)) throw new RangeError('A native-services timestamp is invalid.');
 	return value;
 }
 

@@ -9,6 +9,7 @@ import {
 } from './chunk-stream.js';
 import { provideChunkStreamStorageChunk } from './chunk-stream-source-read.ts';
 import { clamp as clampNumber } from '../foundation/number-clamp.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 let nextStreamId = 1;
 
@@ -488,13 +489,13 @@ function normalizeStreamId(value) {
 
 function positiveInteger(value, name) {
 	const number = Number(value);
-	if (!Number.isSafeInteger(number) || number <= 0) throw new RangeError(`${name} must be a positive safe integer.`);
+	if (!isSafeIntegerInRange(number, 1)) throw new RangeError(`${name} must be a positive safe integer.`);
 	return number;
 }
 
 function nonNegativeInteger(value, name) {
 	const number = Number(value);
-	if (!Number.isSafeInteger(number) || number < 0) throw new RangeError(`${name} must be a non-negative safe integer.`);
+	if (!isSafeIntegerInRange(number, 0)) throw new RangeError(`${name} must be a non-negative safe integer.`);
 	return number;
 }
 

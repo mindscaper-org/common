@@ -14,6 +14,7 @@ import {
 	VideoRetimeProgramOrdinalUnavailableError,
 	type VideoRetimeProgramOrdinalBridge,
 } from './video-retime-program-ordinal-bridge.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /**
  * The source monitor: one video source addressed on its own frame grid.
@@ -290,7 +291,7 @@ export function normalizeSourceMonitorMarks(
 	sourceFrameCount: number,
 ): SourceMonitorMarks {
 	const inside = (value: number | null, bound: number): number | null => (
-		value != null && Number.isSafeInteger(value) && value >= 0 && value <= bound ? value : null
+		value != null && isSafeIntegerInRange(value, 0) && value <= bound ? value : null
 	);
 	const markIn = inside(marks?.markIn ?? null, sourceFrameCount - 1);
 	const markOut = inside(marks?.markOut ?? null, sourceFrameCount);
@@ -325,6 +326,6 @@ function safeInteger(value: unknown, name: string): number {
 }
 
 function positiveSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) <= 0) throw new RangeError(`${name} must be a positive safe integer.`);
+	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`${name} must be a positive safe integer.`);
 	return Number(value);
 }

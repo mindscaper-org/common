@@ -33,6 +33,7 @@ import { VideoRetimeProgramOrdinalUnavailableError, type VideoRetimeProgramOrdin
 import { videoTimingRegistryToken } from '../../../../video-source-time.ts';
 import { resolveVideoSourceTimingViews } from '../../../../video-source-timing-views.ts';
 import { sourceTimeToAudioFrame, videoBoundaryTime, videoSourceTimingView } from '../../../../video-source-timing-view.ts';
+import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-range.ts';
 
 // foundation-edit-matrix: replace
 
@@ -502,11 +503,11 @@ function rationalRate(value: unknown, name: string): RationalRate {
 }
 
 function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be a non-negative safe integer.`);
+	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`${name} must be a non-negative safe integer.`);
 	return Number(value);
 }
 
 function positiveSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) <= 0) throw new RangeError(`${name} must be a positive safe integer.`);
+	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`${name} must be a positive safe integer.`);
 	return Number(value);
 }

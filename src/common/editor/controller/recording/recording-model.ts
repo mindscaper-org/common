@@ -9,6 +9,7 @@ import { calculateAudioEditorCountInFrames } from '../transport/transport-model.
 import type { RecordingProject } from './recording-transaction-types.ts';
 import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 const LIVE_RECORDING_WAVEFORM_BUCKET_FRAMES = 64;
 const LIVE_RECORDING_WAVEFORM_MAXIMUM_BUCKETS = 2_048;
@@ -116,7 +117,7 @@ export function normalizeAudioDevicePreferences(value: unknown): Readonly<AudioD
 }
 
 export function normalizeRecordingSampleRate(value: unknown): number {
-	return Number.isSafeInteger(value) && Number(value) >= 8_000 && Number(value) <= 768_000
+	return isSafeIntegerInRange(value, 8_000, 768_000)
 		? Number(value) : AUDIO_EDITOR_SAMPLE_RATE;
 }
 

@@ -10,6 +10,7 @@ import {
 } from '../src/common/editor/audacity-effects/live-capabilities.js';
 import { AudacityLiveEffectProcessor } from '../src/common/editor/audacity-effects/live-worklet.js';
 import { initializePffft } from '../src/common/editor/pffft.js';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 await initializePffft();
 const SAMPLE_RATE = 48_000;
@@ -26,7 +27,7 @@ test('Audacity Reverb is available as a rack effect with native controls and gai
 	assert.equal(audacityLiveEffectCapability(effect.type).mode, 'live');
 	assert.equal(audacityLiveEffectLatencyFrames(effect.type, SAMPLE_RATE), 0);
 	const tail = audacityLiveEffectTailFrames(effect.type, SAMPLE_RATE, effect.params);
-	assert.ok(Number.isSafeInteger(tail) && tail > 0);
+	assert.ok(isSafeIntegerInRange(tail, 1));
 	assert.equal(effectTailFrames(effect, SAMPLE_RATE), tail);
 	assert.equal(effectTailFrames({ ...effect, enabled: false }, SAMPLE_RATE), 0);
 	assert.equal(effectTailFrames({ ...effect, params: { ...effect.params, reverberance: 0 } }, SAMPLE_RATE), 0);

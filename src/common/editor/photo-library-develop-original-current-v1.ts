@@ -3,6 +3,7 @@
 import type { PhotoLibraryDevelopOriginalPortV1, PhotoLibraryDevelopOriginalReadV1 } from './photo-library-develop-original-port-v1.ts';
 import type { RawRecoveryFrameV2, RawRecoveryProfileV2 } from './raw/libraw-wasm-instance-v2.ts';
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../foundation/closed-domain-value.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /** Canonical Original requests keep their permanent V1 meaning. This named
  * child explicitly borrows a derived fixed-profile native frame instead. */
@@ -28,7 +29,7 @@ export function capturePhotoLibraryDevelopDerivedReadCurrentV1(value: unknown): 
 	if (typeof photoId !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(photoId)) {
 		throw new TypeError('Derived Original requires a bounded photo ID.');
 	}
-	if (typeof expectedRevision !== 'number' || !Number.isSafeInteger(expectedRevision) || expectedRevision < 0 || Object.is(expectedRevision, -0)) throw new RangeError('Derived Original requires a bounded revision.');
+	if (typeof expectedRevision !== 'number' || !isSafeIntegerInRange(expectedRevision, 0) || Object.is(expectedRevision, -0)) throw new RangeError('Derived Original requires a bounded revision.');
 	if (profile !== 'linear-headroom-v1' && profile !== 'highlight-recovery-v1') throw new RangeError('Unsupported derived Original read profile.');
 	return Object.freeze({ schemaVersion: 1, photoId, expectedRevision, profile });
 }

@@ -9,6 +9,7 @@ import { planImageGeometryV1 } from './image-geometry-plan-v1.ts';
 import type { ImageGeometryV1 } from './image-geometry-v1.ts';
 import { planImageLensDistortionV1 } from './image-lens-distortion-plan-v1.ts';
 import type { PixelFrameLimitsV1 } from './pixel-frame-contract-v1.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export type ImageDevelopMaskTransformCurrentV1 = Readonly<{ kind: 'geometry'; geometry: Readonly<ImageGeometryV1> }>
 	| Readonly<{ kind: 'lens-distortion'; amount: number }>;
@@ -77,7 +78,7 @@ export function prepareImageDevelopBrushMasksCurrentV1(value: unknown, width: nu
 }
 
 export function assertImageDevelopMaskOverlayBudgetCurrentV1(binding: Readonly<ImageDevelopMaskBindingPlanV1>, retainedBytes = 0): void {
-	if (!Number.isSafeInteger(retainedBytes) || retainedBytes < 0) throw new RangeError('Current mask projection requires a bounded retained-byte charge.');
+	if (!isSafeIntegerInRange(retainedBytes, 0)) throw new RangeError('Current mask projection requires a bounded retained-byte charge.');
 	if (BigInt(binding.workingBytes) + projectionScratch(binding) + BigInt(retainedBytes) > BigInt(IMAGE_DEVELOP_MASK_WORKING_LIMIT_V1)) {
 		throw new RangeError('Current mask overlay projection exceeds its 64 MiB working byte budget.');
 	}

@@ -2,6 +2,7 @@
 
 import { assertWmvAudioGeometry, assertWmvGeometry, isWmvExportFormat, type WmvAudioGeometry, type WmvExportFormat, type WmvGeometry } from './wmv-profile.ts';
 import { assertLegacyVideoDeliveryAudio, assertLegacyVideoDeliveryGeometry, isLegacyVideoDelivery, type LegacyVideoDelivery } from './legacy-video-delivery.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export type BundledVideoDelivery = WmvExportFormat | LegacyVideoDelivery;
 
@@ -20,7 +21,7 @@ export function assertBundledVideoAudio(format: BundledVideoDelivery, audio: Wmv
 }
 
 export function assertBundledVideoFrameCount(frameCount: number, { num, den }: WmvGeometry['frameRate']): void {
-	if (!Number.isSafeInteger(frameCount) || frameCount < 1 || frameCount > 3600 * num / den) {
+	if (!isSafeIntegerInRange(frameCount, 1) || frameCount > 3600 * num / den) {
 		throw new RangeError('Bundled video export requires at least one picture and a duration up to one hour.');
 	}
 }

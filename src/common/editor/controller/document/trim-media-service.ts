@@ -45,6 +45,7 @@ import { executeTrimMediaCopy } from './internal/trim-media-execution.ts';
 import { trimMediaContainerForMimeType } from '../../trim-media-ffmpeg.ts';
 import type { AudioEditorCommand } from '../../commands/protocol.ts';
 import type { TrimPcmStore, prepareTrimManagedPcm } from './internal/trim-media-managed-pcm.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 type ManagedPcmTrim = Awaited<ReturnType<typeof prepareTrimManagedPcm>>;
 
@@ -328,7 +329,7 @@ function rationalRate(value: unknown): Readonly<{ num: number; den: number }> {
 		const record = value as Readonly<Record<string, unknown>>;
 		const num = Number(record.num);
 		const den = Number(record.den);
-		if (Number.isSafeInteger(num) && num > 0 && Number.isSafeInteger(den) && den > 0) {
+		if (isSafeIntegerInRange(num, 1) && isSafeIntegerInRange(den, 1)) {
 			return Object.freeze({ num, den });
 		}
 	}

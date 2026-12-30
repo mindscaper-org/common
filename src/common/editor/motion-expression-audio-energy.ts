@@ -1,12 +1,13 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { MOTION_AUDIO_WINDOW_SAMPLES, validateMotionAudioWindow, type MotionAudioAsset, type MotionAudioFormat, type MotionAudioSampleProvider } from './motion-audio-contract.ts';
 import { motionInteger } from './motion-values.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export interface MotionAmplitudeNativeBudget { readonly remaining: number; consume(samples: number): void }
 export function createMotionAmplitudeNativeBudget(maximumSamples = 1_048_576): MotionAmplitudeNativeBudget {
 	let remaining = motionInteger(maximumSamples, 'amplitude native work samples', 1, 16_777_216);
 	return Object.freeze({ get remaining() { return remaining; }, consume(samples: number) {
-		if (!Number.isSafeInteger(samples) || samples < 0 || samples > remaining) throw new RangeError('Audio amplitude native-sample analysis budget exceeded.'); remaining -= samples;
+		if (!isSafeIntegerInRange(samples, 0) || samples > remaining) throw new RangeError('Audio amplitude native-sample analysis budget exceeded.'); remaining -= samples;
 	} });
 }
 
@@ -23,7 +24,7 @@ export function createMotionAmplitudeNativeCache(provider: MotionAudioSampleProv
 	return { get bytes() { return bytes; }, get size() { return entries.size; }, clear() { entries.clear(); bytes = 0; },
 		async read(asset, format, first, signal, work) {
 			signal.throwIfAborted(); const count = Math.min(MOTION_AUDIO_WINDOW_SAMPLES, format.sampleCount - first);
-			if (!Number.isSafeInteger(first) || first < 0 || first % MOTION_AUDIO_WINDOW_SAMPLES !== 0 || count <= 0) throw new RangeError('Native amplitude block is outside its retained sample grid.');
+			if (!isSafeIntegerInRange(first, 0) || first % MOTION_AUDIO_WINDOW_SAMPLES !== 0 || count <= 0) throw new RangeError('Native amplitude block is outside its retained sample grid.');
 			const key = `${asset.sha256}/${format.sampleRate}/${format.channels}/${first}/${count}`; const existing = entries.get(key);
 			if (existing) { entries.delete(key); entries.set(key, existing); return existing; }
 			work.consume(count);

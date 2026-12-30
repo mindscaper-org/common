@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { createWindowedSincChannelSampler } from './windowed-sinc-kernel.ts';
 import { reverseFloat32 } from './clip-time-pitch-cache-values.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export const CLIP_TIME_PITCH_RESAMPLER_REVISION = 'windowed-sinc-radius24-v1';
 export const CLIP_TIME_PITCH_RESAMPLER_SCRATCH_BYTES = 48 * Float64Array.BYTES_PER_ELEMENT;
@@ -8,7 +9,7 @@ export const CLIP_TIME_PITCH_RESAMPLER_SCRATCH_BYTES = 48 * Float64Array.BYTES_P
 /** A higher programme clock can represent pitched frequencies above source Nyquist. */
 export function describeClipTimePitchWorkingClock(sourceRate: number, projectRate: number | undefined, pitchCents: number,
 	frameCount: number): Readonly<{ sampleRate: number; resampledInputFrames?: number }> {
-	if (projectRate !== undefined && (!Number.isSafeInteger(projectRate) || projectRate < 8000 || projectRate > 768_000)) {
+	if (projectRate !== undefined && (!isSafeIntegerInRange(projectRate, 8000, 768_000))) {
 		throw new RangeError('The clip pitch programme rate must be between 8000 and 768000 Hz.');
 	}
 	const sampleRate = pitchCents > 0 ? Math.max(sourceRate, Math.min(projectRate ?? sourceRate, 192_000)) : sourceRate;

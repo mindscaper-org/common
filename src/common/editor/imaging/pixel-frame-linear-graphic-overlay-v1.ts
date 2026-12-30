@@ -9,6 +9,7 @@ import { planPixelFrameV1, readPixelFrameV1, type PixelFrameDescriptorV1, type P
 import type { GraphicWatermarkPlacementV1 } from './pixel-frame-graphic-watermark-v1.ts';
 import { captureRepairSignalV1, checkRepairSignalV1, RepairTaskBudgetV1 } from './pixel-frame-repair-lifetime-v1.ts';
 import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export interface PreparedLinearGraphicOverlayV1 {
 	readonly descriptor: LinearKernelDescriptorV1;
@@ -120,7 +121,7 @@ function capturePlacement(value: unknown, width: number, height: number): Readon
 		return value;
 	};
 	const widthFraction = unit('widthFraction', Number.MIN_VALUE), opacity = unit('opacity', 0), marginPixels = field(input, 'marginPixels', 'linear graphic placement');
-	if (typeof marginPixels !== 'number' || !Number.isSafeInteger(marginPixels) || marginPixels < 0 || marginPixels > Math.floor((Math.min(width, height) - 1) / 2)) throw new RangeError('Linear graphic margin is outside its integer domain.');
+	if (typeof marginPixels !== 'number' || !isSafeIntegerInRange(marginPixels, 0) || marginPixels > Math.floor((Math.min(width, height) - 1) / 2)) throw new RangeError('Linear graphic margin is outside its integer domain.');
 	return Object.freeze({ anchor: anchor as GraphicWatermarkPlacementV1['anchor'], widthFraction, opacity, marginPixels });
 }
 

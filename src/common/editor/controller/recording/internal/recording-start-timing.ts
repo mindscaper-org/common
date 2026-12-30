@@ -4,6 +4,7 @@ import { recordingLeadInFrames } from '../recording-model.ts';
 import { secondsToSampleFrame } from '../../../timeline-time.ts';
 import { CLOCKED_RECORDING_START_LEAD_SECONDS } from '../../../recording-start-lead.ts';
 import type { RecordingProject } from '../recording-transaction-types.ts';
+import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
 
 export interface RecordingStartTimingRequest {
 	readonly project: RecordingProject;
@@ -33,7 +34,7 @@ export function audibleRecordingStartTime(
 	graphLatencyFrames: number,
 	contextSampleRate: number,
 ): number {
-	if (!Number.isSafeInteger(graphLatencyFrames) || graphLatencyFrames < 0
+	if (!isSafeIntegerInRange(graphLatencyFrames, 0)
 		|| !Number.isFinite(contextSampleRate) || contextSampleRate <= 0) {
 		throw new RangeError('Invalid playback graph latency for recording.');
 	}
@@ -46,7 +47,7 @@ export function audibleRecordingStartTime(
 export function recordingResumeTiming(
 	context: Readonly<{ currentTime: number; sampleRate: number }>, candidate: number, latencyFrames: number,
 ) {
-	if (!Number.isSafeInteger(latencyFrames) || latencyFrames < 0) {
+	if (!isSafeIntegerInRange(latencyFrames, 0)) {
 		throw new RangeError('Invalid playback graph latency for recording.');
 	}
 	const frameAt = (sourceTime: number) => {

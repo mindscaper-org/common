@@ -38,6 +38,7 @@ import type {
 	VideoKeyframeVideoRgbaProducer,
 } from './video-keyframe-video-encoder.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 type Awaitable<Value> = PromiseLike<Value> | Value;
 
@@ -320,8 +321,7 @@ export function createCryptographicJobToken(): string {
 }
 
 function boundedMaximum(value: unknown, hardMaximum: number, name: string): number {
-	if (typeof value !== 'number' || !Number.isSafeInteger(value)
-		|| value <= 0 || value > hardMaximum) {
+	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1) || value > hardMaximum) {
 		throw new RangeError(
 			`Video keyframe video encoder ${name} must be positive and cannot exceed ${hardMaximum}.`,
 		);

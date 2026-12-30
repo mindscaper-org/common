@@ -2,6 +2,7 @@
 
 import { METER_PANEL_MIN_WIDTH, isMeterWorkspacePanel } from './workspace-layout-defaults.ts';
 import type { WorkspacePanelGroup, WorkspacePanelPreference } from './workspace-panel-layout.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export function isWorkspaceSideDock(dock: unknown): boolean {
 	return dock === 'left' || dock === 'right';
@@ -25,7 +26,7 @@ export function withWorkspacePanelColumn<Panel extends WorkspacePanelPreference>
 export function normalizeWorkspacePanelColumn(value: unknown, fallback: unknown, dock: unknown, name: string): { column?: number } {
 	const column = value ?? fallback;
 	if (column === undefined) return {};
-	if (typeof column !== 'number' || !Number.isSafeInteger(column) || column < 0) {
+	if (typeof column !== 'number' || !isSafeIntegerInRange(column, 0)) {
 		throw new TypeError(`${name}.column must be a non-negative integer.`);
 	}
 	return isWorkspaceSideDock(dock) ? { column } : {};

@@ -4,6 +4,7 @@ import { createAudioEditorProjectV17 } from './project-v17.ts';
 import type { ProjectSchemaIdentity } from './project-schema-identity.ts';
 import type { ProjectDocumentBody } from './project-document-body-types.ts';
 import type { TakeCompDocumentGroup } from './take-comp-document-v17.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export type OpaqueProjectConsumer = ProjectDocumentBody & Readonly<{
 	sources: readonly never[];
@@ -46,6 +47,5 @@ function envelopeString(value: unknown, field: string, fallback: string): string
 
 function envelopeSampleRate(value: unknown): number {
 	const candidate = envelopeValue(value, 'sampleRate');
-	return typeof candidate === 'number' && Number.isSafeInteger(candidate)
-		&& candidate >= 8_000 && candidate <= 384_000 ? candidate : 48_000;
+	return typeof candidate === 'number' && isSafeIntegerInRange(candidate, 8_000, 384_000) ? candidate : 48_000;
 }

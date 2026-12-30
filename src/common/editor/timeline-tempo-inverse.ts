@@ -12,6 +12,7 @@ import {
 	absoluteBigInt, addFractions, assertSafeRational, createExactRationalReader, gcdBigInt,
 	normalizeBigFraction, publicRational, safeBigFraction, tempoSegmentSamples, type BigFraction as ExactRational,
 } from './timeline-rational-arithmetic.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 const MAXIMUM_SAFE_RATIONAL_COMPONENT = BigInt(Number.MAX_SAFE_INTEGER);
 
@@ -26,7 +27,7 @@ export function validateTempoInverseRationalClosure(tempoMap: HoldTempoMap, samp
 	validateInverseTempoMap(tempoMap, sampleRate);
 	const samplesPerMinute = 60n * BigInt(sampleRate);
 	if (eventIndex !== undefined
-		&& (!Number.isSafeInteger(eventIndex) || eventIndex < 0 || eventIndex >= tempoMap.events.length)) {
+		&& (!isSafeIntegerInRange(eventIndex, 0) || eventIndex >= tempoMap.events.length)) {
 		throw new RangeError('The tempo event index is outside the map.');
 	}
 	const end = eventIndex === undefined ? tempoMap.events.length : eventIndex + 1;
@@ -112,7 +113,7 @@ function visitSampleLockedTempoBeats<Event extends SampleLockedTempoEvent>(
 	visit: (event: Event, beat: ExactRational, index: number, increment: ExactRational) => void,
 	first = 0,
 ): void {
-	if (!Number.isSafeInteger(sampleRate) || sampleRate <= 0) throw new RangeError('sampleRate must be positive.');
+	if (!isSafeIntegerInRange(sampleRate, 1)) throw new RangeError('sampleRate must be positive.');
 	if (!Array.isArray(events) || !events.length) throw new TypeError('Sample-locked tempo events are required.');
 	assertTempoEventBound(events.length);
 	const samplesPerMinute = 60n * BigInt(sampleRate);
@@ -166,11 +167,11 @@ export function sampleFrameRangeToBeats(
 }
 
 function validateInverseFrame(frame: number): void {
-	if (!Number.isSafeInteger(frame) || frame < 0) throw new RangeError('frame must be a non-negative safe integer.');
+	if (!isSafeIntegerInRange(frame, 0)) throw new RangeError('frame must be a non-negative safe integer.');
 }
 
 function validateInverseTempoMap(tempoMap: HoldTempoMap, sampleRate: number): void {
-	if (!Number.isSafeInteger(sampleRate) || sampleRate <= 0) throw new RangeError('sampleRate must be positive.');
+	if (!isSafeIntegerInRange(sampleRate, 1)) throw new RangeError('sampleRate must be positive.');
 	if (!Array.isArray(tempoMap?.events) || !tempoMap.events.length) throw new TypeError('A hold tempo map is required.');
 	assertTempoEventBound(tempoMap.events.length);
 }

@@ -3,6 +3,7 @@
 import { ID3_DESCRIPTIVE_FIELDS } from './id3-descriptive-fields.ts';
 import type { MetadataTags } from 'mediabunny';
 import { decodeArtworkData, parseId3Artwork } from './id3-artwork.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /** Map the editor's normalized tags onto the metadata fields MP4 can state exactly. */
 export function browserAacMetadataTags(
@@ -32,13 +33,13 @@ export function browserAacMetadataTags(
 		if (value === undefined) continue;
 		const pair = /^(\d+)\/(\d+)$/u.exec(value);
 		const number = Number(pair ? pair[1] : value);
-		if (!Number.isSafeInteger(number) || number < 1 || number > 65_535) {
+		if (!isSafeIntegerInRange(number, 1, 65_535)) {
 			throw new RangeError(`AAC metadata ${key} must be a positive integer.`);
 		}
 		tags[key] = number;
 		if (pair && (key === 'trackNumber' || key === 'discNumber')) {
 			const total = Number(pair[2]);
-			if (!Number.isSafeInteger(total) || total < 1 || total > 65_535) throw new RangeError(`AAC metadata ${key} total must be a positive integer.`);
+			if (!isSafeIntegerInRange(total, 1, 65_535)) throw new RangeError(`AAC metadata ${key} total must be a positive integer.`);
 			tags[key === 'trackNumber' ? 'tracksTotal' : 'discsTotal'] = total;
 		}
 		consumed.add(key);

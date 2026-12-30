@@ -1,11 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { MOTION_AUDIO_WINDOW_SAMPLES, normalizeMotionAudioFormat, validateMotionAudioWindow, type MotionAudioAsset, type MotionAudioFormat, type MotionAudioSampleProvider } from './motion-audio-contract.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export interface MotionAudioWindow { readonly channels: readonly Float32Array[]; readonly startSample: number; readonly endSample: number; readonly byteLength: number }
 /** One caller/read at a time. Copies provider-owned samples before admitting them to the bounded LRU. */
 export function createMotionAudioWindowCache(provider: MotionAudioSampleProvider, maximumBytes: number) {
-	if (!Number.isSafeInteger(maximumBytes) || maximumBytes < 32768 || maximumBytes > 256 * 1024 * 1024) throw new RangeError('Motion PCM cache must be between 32 KiB and 256 MiB.');
+	if (!isSafeIntegerInRange(maximumBytes, 32768) || maximumBytes > 256 * 1024 * 1024) throw new RangeError('Motion PCM cache must be between 32 KiB and 256 MiB.');
 	const formats = new Map<string, MotionAudioFormat>(); const windows = new Map<string, MotionAudioWindow>(); let byteLength = 0;
 	let blockWindows: Set<string> | null = null;
 	let last: { digest: string; key: string; window: MotionAudioWindow } | null = null;
@@ -33,7 +34,7 @@ export function createMotionAudioWindowCache(provider: MotionAudioSampleProvider
 			const core = Math.floor(position / 2048) * 2048;
 			const startSample = Math.max(0, core - 1024); const endSample = Math.min(format.sampleCount, core + 3072);
 			const count = endSample - startSample;
-			if (!Number.isSafeInteger(count) || count < 1 || count > MOTION_AUDIO_WINDOW_SAMPLES) throw new RangeError('Motion PCM window exceeds its native read budget.');
+			if (!isSafeIntegerInRange(count, 1) || count > MOTION_AUDIO_WINDOW_SAMPLES) throw new RangeError('Motion PCM window exceeds its native read budget.');
 			// The last lookup is already MRU; consecutive samples need neither a new key nor LRU promotion.
 			if (last?.digest === asset.sha256 && last.window.startSample === startSample && last.window.endSample === endSample) {
 				blockWindows?.add(last.key); return last.window;

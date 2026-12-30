@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../foundation/closed-domain-value.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /** Encoded straight UNORM8 sRGB. Separately rounded alpha-weighted three/five
  * binomial luma means isolate medium-frequency structure. One signed RGB
@@ -36,7 +37,7 @@ export function createTextureEffectV1(value:unknown,createId:()=>string){
 	if(Object.hasOwn(input,'id')&&(typeof id!=='string'||!id.length||id.length>128))throw new TypeError('Invalid texture effect ID.');
 	if(Object.hasOwn(input,'type')&&type!==TEXTURE_EFFECT_TYPE_V1)throw new RangeError('Invalid texture effect type.');
 	if(typeof enabled!=='boolean')throw new TypeError('Texture enabled must be boolean.');
-	if(index!==undefined&&(typeof index!=='number'||!Number.isSafeInteger(index)||index<0||index>100000))throw new RangeError('Invalid texture insertion index.');
+	if(index!==undefined&&(typeof index!=='number'||!isSafeIntegerInRange(index, 0, 100000)))throw new RangeError('Invalid texture insertion index.');
 	const params=normalizeTextureParamsV1(take('params'));if(typeof createId!=='function')throw new TypeError('Texture requires its private ID factory.');
 	const result=normalizeTextureEffectV1({id:id??createId(),type:TEXTURE_EFFECT_TYPE_V1,enabled,params});return {...result,params:{...result.params}};
 }

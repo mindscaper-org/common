@@ -5,6 +5,7 @@ import {
 	resolveAudioEditorProjectValidationLimits,
 } from './project-validation-budget.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /**
  * Mastering sequences: the order an album's regions are delivered in.
@@ -301,7 +302,7 @@ function createMetadata(value: unknown, name: string): Readonly<Record<string, s
 }
 
 function boundedFrames(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) {
+	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 0)) {
 		throw new TypeError(`${name} must be a non-negative integer frame count.`);
 	}
 	if (value > MASTERING_SEQUENCE_LIMITS.maximumGapFrames) {

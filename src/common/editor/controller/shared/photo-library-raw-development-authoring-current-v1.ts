@@ -9,6 +9,7 @@ import { assertRawRecoveryFrameAuthorityV1 } from '../../raw/internal/raw-recove
 import type { PhotoLibraryDevelopOriginalPortCurrentV1 } from '../../photo-library-develop-original-current-v1.ts';
 import type { ImageDevelopRawDevelopmentModeV1 } from '../../imaging/image-develop-raw-development-v1.ts';
 import type { RawRecoveryProfileV2 } from '../../raw/libraw-runtime-v2.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 type Binding = Readonly<{ photoId: string; revision: number; develop: Readonly<ImageDevelopStateThroughV4>; original: unknown }>;
 type Prepared = Readonly<{ next: Readonly<ImageDevelopStateThroughV4> }> | Readonly<{ next: Readonly<ImageDevelopStateThroughV4>;
@@ -30,7 +31,7 @@ export async function preparePhotoLibraryRawDevelopmentEditCurrentV1(value: unkn
 function captureBinding(input: Readonly<Record<string, unknown>>): Binding {
 	const photoId = field(input, 'photoId', 'RAW mode edit'), revision = field(input, 'revision', 'RAW mode edit');
 	if (typeof photoId !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(photoId)
-		|| typeof revision !== 'number' || !Number.isSafeInteger(revision) || revision < 0 || Object.is(revision, -0)) throw new RangeError('RAW mode edit requires its exact bounded photo identity and revision.');
+		|| typeof revision !== 'number' || !isSafeIntegerInRange(revision, 0) || Object.is(revision, -0)) throw new RangeError('RAW mode edit requires its exact bounded photo identity and revision.');
 	return Object.freeze({ photoId, revision, develop: normalizeImageDevelopStateThroughV4(field(input, 'develop', 'RAW mode edit')),
 		original: field(input, 'original', 'RAW mode edit') });
 }

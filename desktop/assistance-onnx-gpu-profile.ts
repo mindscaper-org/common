@@ -6,6 +6,7 @@ import { createReadStream } from 'node:fs';
 import { lstat, mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 export type AssistanceOnnxGpuProviderV1 = 'webgpu' | 'coreml';
 export interface AssistanceOnnxGpuKernelCountsV1 {
@@ -64,7 +65,7 @@ function createKernelCounter(expectedProviderName: string) {
 }
 
 function addProcessId(processIds: Set<number>, value: unknown): void {
-	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1 || value > 0xffff_ffff) return;
+	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1, 0xffff_ffff)) return;
 	processIds.add(value);
 	if (processIds.size > 32) throw new Error('The native ONNX GPU profile exceeds its process ID count bound.');
 }

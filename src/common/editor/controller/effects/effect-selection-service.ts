@@ -3,6 +3,7 @@
 import { createLocalizedError } from '../../../i18n/presentation-message.ts'; import { hasCoreEditingProjectAuthority } from '../../project-schema-version.ts';
 import { audioSelectionEffectAppliesToAllAudio } from '../../effects.js';
 import { isFullSpectrumSelection } from '../../selection-effect-spectral-context-contract.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 export interface EffectSelectionFrequencyRange {
 	readonly minimumFrequency: number;
@@ -385,13 +386,13 @@ export function createEffectSelectionService(runtime: EffectSelectionServiceRunt
 
 function safeNonNegativeInteger(value: unknown, name: string): number {
 	const number = Number(value);
-	if (!Number.isSafeInteger(number) || number < 0) throw new RangeError(`${name} must be a non-negative safe integer.`);
+	if (!isSafeIntegerInRange(number, 0)) throw new RangeError(`${name} must be a non-negative safe integer.`);
 	return number;
 }
 
 function safePositiveInteger(value: unknown, name: string): number {
 	const number = Number(value);
-	if (!Number.isSafeInteger(number) || number <= 0) throw new RangeError(`${name} must be a positive safe integer.`);
+	if (!isSafeIntegerInRange(number, 1)) throw new RangeError(`${name} must be a positive safe integer.`);
 	return number;
 }
 

@@ -2,6 +2,7 @@
 import { projectString } from '../project-validation-primitives.ts';
 import { linkedOriginalCanonicalIdentity } from './linked-original-schema.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export const LINKED_ORIGINAL_BINDING_SCHEMA_VERSION = 2 as const;
 export const LEGACY_LINKED_VIDEO_ORIGINAL_BINDING_SCHEMA_VERSION = 1 as const;
@@ -422,7 +423,7 @@ function mediaMimeType(value: unknown, kind: LinkedOriginalKind): string {
 }
 
 function positiveSafeIntegerField(value: unknown, field: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1) {
+	if (!isSafeIntegerInRange(value, 1)) {
 		throw new RangeError(`${field} must be a positive safe integer.`);
 	}
 	return Number(value);

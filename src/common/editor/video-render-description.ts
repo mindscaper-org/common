@@ -11,6 +11,7 @@ import {
 	type VideoClipComposition,
 } from './video-clip-composition.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /** Positive, integer dimensions after source rotation and pixel-aspect reconciliation. */
 export interface VideoRenderDisplaySize {
@@ -185,7 +186,7 @@ function requestRecord(value: VideoRenderDescriptionRequest): VideoRenderDescrip
 }
 
 function positiveInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1) {
+	if (!isSafeIntegerInRange(value, 1)) {
 		throw new RangeError(`${name} must be a positive safe integer.`);
 	}
 	return Number(value);

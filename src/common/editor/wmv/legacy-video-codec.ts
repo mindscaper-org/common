@@ -2,6 +2,7 @@
 
 import { LEGACY_VIDEO_EDITING_MIME, LEGACY_VIDEO_INPUT_LIMIT, LEGACY_VIDEO_OUTPUT_LIMIT } from './legacy-video-format.ts';
 import { LEGACY_VIDEO_MEMORY_BYTES, openWmvRuntime } from './wmv-runtime.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 const BLOCK_BYTES = 1024 * 1024;
 const MAX_WRITE_BYTES = 32768;
@@ -11,7 +12,7 @@ export async function transcodeLegacyVideo(
 ): Promise<Blob> {
 	signal?.throwIfAborted();
 	const inputBytes = input instanceof Blob ? input.size : input.byteLength;
-	if (!Number.isSafeInteger(inputBytes) || inputBytes < 1 || inputBytes > LEGACY_VIDEO_INPUT_LIMIT) {
+	if (!isSafeIntegerInRange(inputBytes, 1) || inputBytes > LEGACY_VIDEO_INPUT_LIMIT) {
 		throw new RangeError('Legacy video import requires a file up to 32 MiB.');
 	}
 	const blocks: Uint8Array<ArrayBuffer>[] = [];

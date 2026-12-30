@@ -9,6 +9,7 @@ import {
 	isAdmBedLayout,
 	type AdmBedLayout,
 } from './adm-bed-layout.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export const CHNA_ENTRY_BYTES = 40;
 export const CHNA_HEADER_BYTES = 4;
@@ -65,7 +66,7 @@ export function createAdmChna(
 	if (!isAdmBedLayout(layout)) throw new RangeError(`Unsupported ADM bed layout: ${String(layout)}.`);
 	const definition = ADM_BED_DEFINITIONS[layout];
 	const objectCount = input.objectCount ?? 0;
-	if (!Number.isSafeInteger(objectCount) || objectCount < 0) {
+	if (!isSafeIntegerInRange(objectCount, 0)) {
 		throw new RangeError('An ADM object count must be a non-negative safe integer.');
 	}
 	const bedChannels = definition.channelRefs.length;

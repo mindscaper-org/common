@@ -2,6 +2,7 @@
 
 import { AUDIO_EDITOR_PCM_CHUNK_FRAMES } from './pcm-chunks.js';
 import { inspectWavAdpcmSourceGeometryFromRanges, wavAdpcmDecodedGeometryMatches } from './wav-adpcm-source-geometry.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 const SOURCE_PAGE_BYTES = 1024 * 1024;
 const MAXIMUM_CHANNELS = 32;
@@ -40,7 +41,7 @@ export async function createSndfileWasmPcmDecoder(createModule: SndfileWasmFacto
 	let page = new Uint8Array();
 	let pageStart = -1;
 	const module = await createModule({ readSource(destination, offset) {
-		if (!source || !Number.isSafeInteger(offset) || offset < 0 || offset > source.size) {
+		if (!source || !isSafeIntegerInRange(offset, 0) || offset > source.size) {
 			throw new RangeError('libsndfile requested an invalid source range.');
 		}
 		const end = Math.min(offset + destination.byteLength, source.size);
@@ -77,7 +78,7 @@ export async function createSndfileWasmPcmDecoder(createModule: SndfileWasmFacto
 				const sampleRate = module._scsnd_rate();
 				const channelCount = module._scsnd_channels();
 				const decodedFrames = module._scsnd_frames();
-				if (!Number.isSafeInteger(decodedFrames) || decodedFrames < 1 || channelCount < 1 || channelCount > MAXIMUM_CHANNELS
+				if (!isSafeIntegerInRange(decodedFrames, 1) || channelCount < 1 || channelCount > MAXIMUM_CHANNELS
 					|| sampleRate < 1) throw new Error('libsndfile returned invalid PCM geometry.');
 				const adpcm = inspectWavAdpcmSourceGeometryFromRanges(file.size, (start, end) => {
 					const bytes = new Uint8Array(readBlob(file.slice(start, end)));
@@ -91,7 +92,7 @@ export async function createSndfileWasmPcmDecoder(createModule: SndfileWasmFacto
 				let position = 0;
 				return Object.freeze({ geometry: Object.freeze({ sampleRate, channelCount, frameCount }), close,
 					read(chunkFrames = AUDIO_PACKET_FRAMES) {
-						if (!Number.isSafeInteger(chunkFrames) || chunkFrames < 1 || chunkFrames > AUDIO_PACKET_FRAMES) {
+						if (!isSafeIntegerInRange(chunkFrames, 1) || chunkFrames > AUDIO_PACKET_FRAMES) {
 							throw new RangeError('The PCM packet frame count is outside its bound.');
 						}
 						if (closed) throw new Error('The libsndfile session is closed.');
@@ -100,7 +101,7 @@ export async function createSndfileWasmPcmDecoder(createModule: SndfileWasmFacto
 						if (module._scsnd_read(frames) !== frames) throw new Error('libsndfile returned an incomplete PCM packet.');
 						const heap = module.HEAPF32;
 						const start = module._scsnd_samples() / Float32Array.BYTES_PER_ELEMENT;
-						if (!Number.isSafeInteger(start) || start < 0 || start + frames * channelCount > heap.length) {
+						if (!isSafeIntegerInRange(start, 0) || start + frames * channelCount > heap.length) {
 							throw new Error('libsndfile returned an invalid PCM buffer.');
 						}
 						const channels = Array.from({ length: channelCount }, (_, channel) => {

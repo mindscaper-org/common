@@ -17,12 +17,13 @@ import type { VideoTimingIndex } from '../../video-timing-asset.ts';
 import { sequenceFrameAtSample } from '../../sequence-frame-navigation.ts';
 import { resolveSequenceTimingView, type SequenceTimingProject } from '../../sequence-timing-model.ts';
 import { videoFrameToSampleFrame } from '../../timeline-time.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 /** Image and generator leaves use the same authored sequence clock as video. */
 export function projectBinVisualDurationFrames(project: SequenceTimingProject, clip: Readonly<Record<string, unknown>> | null): number | null {
 	if (!clip || !['image', 'still', 'generator'].includes(String(clip.kind))) return null;
 	const count = Number(clip.sequenceFrameCount);
-	if (!Number.isSafeInteger(count) || count < 0) return null;
+	if (!isSafeIntegerInRange(count, 0)) return null;
 	const sequence = resolveSequenceTimingView(project, typeof clip.sequenceId === 'string' ? clip.sequenceId : undefined);
 	const sampleRate = Number(project.sampleRate);
 	return videoFrameToSampleFrame(count, sequence.rate, sampleRate, 'point');

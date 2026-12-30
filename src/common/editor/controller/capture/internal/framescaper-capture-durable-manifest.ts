@@ -5,9 +5,10 @@ import type {
 	FramescaperCaptureStreamManifestV1,
 } from '../../../framescaper-capture-session-manifest.ts';
 import type { FramescaperCaptureSessionManifestRepository } from '../../../storage/framescaper-capture-session-manifest-repository.ts';
+import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
 
 export function timestamp(value: number, name: string): number {
-	if (!Number.isSafeInteger(value) || value < 0) throw new RangeError(`${name} must be non-negative.`);
+	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`${name} must be non-negative.`);
 	return value;
 }
 

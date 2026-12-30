@@ -4,6 +4,7 @@ import { createRecoveringOnlineFetch, onlineReadResponseError, recoverOnlineRead
 import type { AudiocomPreparedPreview, AudiocomSearchResult } from '../audiocom-panel-session.ts';
 import type { WavPackImportGroupDecoder } from '../../../browser-streamed-wavpack-import.ts';
 import { AudiocomApiError } from './audiocom-api-client.ts';
+import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
 
 const MAXIMUM_SOURCE_BYTES = 64 * 1024 * 1024;
 const MAXIMUM_PCM_BYTES = 128 * 1024 * 1024;
@@ -40,8 +41,8 @@ export async function prepareAudiocomPreview(
 	const { createWavStreamEncoder } = await import('../../../wav.js');
 	const parts: BlobPart[] = [];
 	const encoder = (sampleRate: number, channelCount: number, frameCount: number): ReturnType<typeof createWavStreamEncoder> => {
-		if (!Number.isSafeInteger(frameCount) || frameCount < 1 || !Number.isSafeInteger(sampleRate) || sampleRate < 1 || sampleRate > 384_000
-			|| !Number.isSafeInteger(channelCount) || channelCount < 1 || channelCount > 8 || frameCount * channelCount * 4 > MAXIMUM_PCM_BYTES) {
+		if (!isSafeIntegerInRange(frameCount, 1) || !isSafeIntegerInRange(sampleRate, 1, 384_000)
+			|| !isSafeIntegerInRange(channelCount, 1, 8) || frameCount * channelCount * 4 > MAXIMUM_PCM_BYTES) {
 			throw new Error('This original exceeds the bounded preview size (128 MiB of PCM).');
 		}
 		return createWavStreamEncoder({ sampleRate, channelCount, totalFrames: frameCount, float: true, bitDepth: 32, collect: false,

@@ -24,6 +24,7 @@ import {
 } from '../../../framescaper/editor-project-finishing-finishing-command.ts';
 import type { FramescaperFinishingSurface } from './framescaper-finishing-menu.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export interface FramescaperFinishingDialogModel {
 	readonly surface: FramescaperFinishingSurface;
@@ -300,7 +301,7 @@ function projectRecord(value: unknown): Record<string, unknown> {
 }
 
 function positiveInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`${name} must be positive.`);
+	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`${name} must be positive.`);
 	return Number(value);
 }
 

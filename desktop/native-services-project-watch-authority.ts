@@ -7,6 +7,7 @@ import {
 } from '../src/common/editor/native-watch-target.ts';
 import { readProjectSchemaIdentity } from '../src/common/editor/project-schema-identity.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 const SHA256 = /^[a-f0-9]{64}$/u;
 const IDENTIFIER = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u;
@@ -157,8 +158,7 @@ function bundleRecord(value: unknown): Readonly<{
 	const document = data(row, 'document');
 	const projectRevision = data(project, 'projectRevision');
 	const sha256 = data(project, 'sha256');
-	if (typeof document !== 'string' || !Number.isSafeInteger(projectRevision)
-		|| Number(projectRevision) < 0 || typeof sha256 !== 'string' || !SHA256.test(sha256)) {
+	if (typeof document !== 'string' || !isSafeIntegerInRange(projectRevision, 0) || typeof sha256 !== 'string' || !SHA256.test(sha256)) {
 		throw new TypeError('Baseline watch recovery project bundle is malformed.');
 	}
 	return Object.freeze({ document, projectRevision: Number(projectRevision), sha256 });

@@ -6,6 +6,7 @@ import {
 } from '../production-audio/strip-meter-session.ts';
 import type { StripRef } from '../parameter-address.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export const PRODUCTION_STRIP_METER_WORKER_PROTOCOL_VERSION = 1;
 export const PRODUCTION_STRIP_METER_WORKER_MAXIMUM_STRIPS = 128;
@@ -111,7 +112,7 @@ function normalizeRequest(value: unknown): ProductionStripMeterWorkerRequest {
 }
 
 function positiveInteger(value: unknown): value is number {
-	return Number.isSafeInteger(value) && Number(value) > 0;
+	return isSafeIntegerInRange(value, 1);
 }
 
 function serializeError(value: unknown): Readonly<{ name: string; message: string }> {

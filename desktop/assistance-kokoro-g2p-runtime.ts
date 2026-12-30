@@ -24,6 +24,7 @@ import {
 	type AssistanceKokoroGpuValidationEnvironmentV1,
 } from './assistance-kokoro-g2p-gpu-validation.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 type SpawnPort = (
 	executable: string,
@@ -84,7 +85,7 @@ export function createAssistanceKokoroOfflinePhonemizerV1(
 	const targetId = targetFor(options.platform ?? process.platform,
 		options.architecture ?? process.arch);
 	const duration = options.maximumDurationMs ?? DEFAULT_DURATION_MS;
-	if (!Number.isSafeInteger(duration) || duration < 1 || duration > MAXIMUM_DURATION_MS) {
+	if (!isSafeIntegerInRange(duration, 1) || duration > MAXIMUM_DURATION_MS) {
 		throw new RangeError('The offline Kokoro G2P duration bound is invalid.');
 	}
 	const start = options.spawn ?? spawn;

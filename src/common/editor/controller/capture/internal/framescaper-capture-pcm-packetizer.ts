@@ -3,6 +3,7 @@
 import type {
 	CapturePcmAudioPacket,
 } from '../../../framescaper-capture-domain.ts';
+import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
 
 const MAXIMUM_CAPTURE_AUDIO_CHANNELS = 32;
 const MAXIMUM_CAPTURE_AUDIO_CHUNK_FRAMES = 16_384;
@@ -142,14 +143,14 @@ function canonicalId(value: string, name: string): string {
 }
 
 function boundedPositiveInteger(value: unknown, maximum: number, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > maximum) {
+	if (!isSafeIntegerInRange(value, 1) || Number(value) > maximum) {
 		throw new RangeError(`${name} must be a positive bounded integer.`);
 	}
 	return Number(value);
 }
 
 function nonNegativeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) {
+	if (!isSafeIntegerInRange(value, 0)) {
 		throw new RangeError(`${name} must be a non-negative integer.`);
 	}
 	return Number(value);
@@ -157,13 +158,13 @@ function nonNegativeInteger(value: unknown, name: string): number {
 
 function exactSum(left: number, right: number, name: string): number {
 	const value = left + right;
-	if (!Number.isSafeInteger(value) || value < 0) throw new RangeError(`${name} exceeds the safe range.`);
+	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`${name} exceeds the safe range.`);
 	return value;
 }
 
 function frameTimeMicroseconds(frames: number, sampleRate: number): number {
 	const value = Math.round(frames * 1_000_000 / sampleRate);
-	if (!Number.isSafeInteger(value) || value < 0) throw new RangeError('Capture PCM time exceeds the safe range.');
+	if (!isSafeIntegerInRange(value, 0)) throw new RangeError('Capture PCM time exceeds the safe range.');
 	return value;
 }
 

@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { raceAbortableRead } from '../../../../foundation/abort-race.ts';
+import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
 
 const BITRATES = [0, 32, 64, 96, 128, 160, 192, 224, 256, 288, 320, 352, 384, 416, 448];
 const SAMPLE_RATES = [44_100, 48_000, 32_000];
@@ -10,7 +11,7 @@ interface Geometry { readonly sampleRate: number; readonly decodeSampleRate: num
 /** Reuse native MPEG1 LayerI decoding only after a complete bounded frame inventory. */
 export async function nativeMpegLayerOneAdmission(file: Blob, offset: number, signal?: AbortSignal): Promise<Geometry | null> {
 	signal?.throwIfAborted();
-	if (file.size > 32 * 1024 ** 2 || !Number.isSafeInteger(offset) || offset < 0 || offset > file.size - 4) return null;
+	if (file.size > 32 * 1024 ** 2 || !isSafeIntegerInRange(offset, 0) || offset > file.size - 4) return null;
 	let profile: Header | null = null, packets = 0;
 	while (offset < file.size) {
 		const bytes = new Uint8Array(await raceAbortableRead(() => file.slice(offset, offset + 4).arrayBuffer(), signal));

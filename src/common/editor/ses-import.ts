@@ -2,6 +2,7 @@
 
 import { SES_BINARY_MAXIMUM_BYTES } from './ses-format.ts';
 import type { SesxAudioReference, SesxClip, SesxDocument, SesxTrack } from './sesx-import.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /** The decoded subset of the legacy COOLNESS session, with explicit losses. */
 export interface SesImportWarning {
@@ -52,7 +53,7 @@ export function parseSesDocument(
 ): SesImportResult {
 	if (!(data instanceof Uint8Array)) throw new TypeError('An SES session must be binary bytes.');
 	const maximumBytes = options.maximumBytes ?? SES_BINARY_MAXIMUM_BYTES;
-	if (!Number.isSafeInteger(maximumBytes) || maximumBytes < 12) throw new RangeError('The SES byte limit must be a finite integer of at least 12.');
+	if (!isSafeIntegerInRange(maximumBytes, 12)) throw new RangeError('The SES byte limit must be a finite integer of at least 12.');
 	if (data.length > maximumBytes) throw new RangeError('The SES session exceeds its binary byte limit.');
 	if (data.length < 12 || latin1(data.subarray(0, 8)) !== 'COOLNESS') throw new SyntaxError('A legacy SES session must start with COOLNESS.');
 	if (u32(data, 8) !== data.length - 12) throw new SyntaxError('The SES declared size does not match the session bytes.');

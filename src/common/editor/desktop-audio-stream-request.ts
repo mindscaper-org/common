@@ -10,6 +10,7 @@ import type { DesktopAudioStreamEncoderRequest } from './desktop-audio-stream-en
 import { queryDesktopAudioCodecCapability } from './desktop-audio-codec-capabilities.ts';
 import { LARGE_AUDIO_FILE_BYTES } from './large-audio-policy.ts';
 import { encodeDesktopAudioSettings, normalizeDesktopAudioEncoding } from './desktop-audio-encode-settings.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export async function buildDesktopAudioStreamRequest(file: Blob, format: DesktopAudioCodecFormat,
 	settings: DesktopAudioCodecRuntimeSettings,
@@ -29,7 +30,7 @@ export async function buildDesktopAudioStreamRequest(file: Blob, format: Desktop
 		throw new RangeError('The staged WAV geometry must match its desktop streaming export settings.');
 	}
 	const threshold = settings.maximumOutputBytes ?? LARGE_AUDIO_FILE_BYTES;
-	if (!Number.isSafeInteger(threshold) || threshold < 1) throw new RangeError('Desktop audio output warning threshold is invalid.');
+	if (!isSafeIntegerInRange(threshold, 1)) throw new RangeError('Desktop audio output warning threshold is invalid.');
 	const maximumOutputBytes = Math.max(threshold, descriptor.frameCount * media.channelCount * 8 + 16 * 1024 * 1024);
 	return { file, plan: { schemaVersion: 1, frameCount: descriptor.frameCount, tuple, maximumOutputBytes }, channelMapping: media.channelMapping,
 		extension: `.${media.extension}`, mimeType: media.mimeType, settings };
@@ -58,7 +59,7 @@ export async function stagedDesktopWavPcm(file: Blob, format: DesktopAudioCodecF
 		);
 	}
 	const byteLength = descriptor.frameCount * media.channelCount * Float32Array.BYTES_PER_ELEMENT;
-	if (!Number.isSafeInteger(byteLength) || byteLength < 1) {
+	if (!isSafeIntegerInRange(byteLength, 1)) {
 		throw unsupported(
 			`The staged WAV requires an invalid interleaved PCM byte count: ${byteLength}.`,
 		);

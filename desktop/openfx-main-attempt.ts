@@ -28,6 +28,7 @@ import {
 	type NativePlanVideoTimingAssetBytes,
 } from './native-services-video-timing-staging.ts';
 import { canonicalizeNativeMediaPlan } from '../src/common/editor/native-media-plan-canonical-form.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 const CONTROL_HEADROOM_BYTES = 64 * 1024;
 const SHA256 = /^[a-f\d]{64}$/u;
@@ -220,7 +221,7 @@ function executableGrant(
 }
 
 function binding(byteLength: number, sha256: string): HelperDataPlaneBinding {
-	if (!Number.isSafeInteger(byteLength) || byteLength < 1 || !SHA256.test(sha256)) {
+	if (!isSafeIntegerInRange(byteLength, 1) || !SHA256.test(sha256)) {
 		throw new TypeError('An OpenFX data-plane binding has invalid exact bytes.');
 	}
 	return Object.freeze({
@@ -233,7 +234,7 @@ function binding(byteLength: number, sha256: string): HelperDataPlaneBinding {
 
 function exactOutputBytes(rowBytes: number, height: number): number {
 	const value = rowBytes * height;
-	if (!Number.isSafeInteger(value) || value < 1 || value > 256 * 1024 * 1024) {
+	if (!isSafeIntegerInRange(value, 1) || value > 256 * 1024 * 1024) {
 		throw new RangeError('An OpenFX output exceeds the exact bounded RGBA frame domain.');
 	}
 	return value;

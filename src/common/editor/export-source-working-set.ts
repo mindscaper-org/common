@@ -8,6 +8,7 @@ import { defaultWindowedSincRadius } from './resample.js';
 import { STAFFPAD_CLIP_TIME_PITCH_WASM_BYTES, STAFFPAD_CLIP_TIME_PITCH_MAXIMUM_BLOCK_FRAMES } from './clip-time-pitch-render-admission.ts';
 import { SOURCE_CHUNK_FRAMES, SHORT_SOURCE_AUDIO_BUFFER_MAX_BYTES } from './source-pcm-contract.ts';
 import { scaleSampleFrame } from './timeline-time.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 interface ExportSourceGeometry {
 	readonly id: unknown;
@@ -47,8 +48,7 @@ export function estimateExportSourceWorkingSetBytes(
 		const rate = positiveInteger(source.sampleRate ?? sampleRate, 'Source sample rate');
 		const bytes = pcmBytes(frames, channels);
 		const chunkFrames = source.chunkFrames;
-		if (bytes > SHORT_SOURCE_AUDIO_BUFFER_MAX_BYTES && Number.isSafeInteger(chunkFrames)
-			&& Number(chunkFrames) > 0 && Number(chunkFrames) <= SOURCE_CHUNK_FRAMES) {
+		if (bytes > SHORT_SOURCE_AUDIO_BUFFER_MAX_BYTES && isSafeIntegerInRange(chunkFrames, 1) && Number(chunkFrames) <= SOURCE_CHUNK_FRAMES) {
 			chunkSources.set(source.id, {
 				frameCount: frames, channelCount: channels, sampleRate: rate, chunkFrames: Number(chunkFrames),
 				readStorageChunk: unavailablePcm,
@@ -146,7 +146,7 @@ function unavailablePcm(): never {
 
 function pcmBytes(frames: number, channels: number): number {
 	const bytes = frames * channels * Float32Array.BYTES_PER_ELEMENT;
-	if (!Number.isSafeInteger(bytes) || bytes < 0) throw new RangeError('Export source PCM byte size exceeds the safe integer range.');
+	if (!isSafeIntegerInRange(bytes, 0)) throw new RangeError('Export source PCM byte size exceeds the safe integer range.');
 	return bytes;
 }
 
@@ -157,7 +157,7 @@ function addBytes(left: number, right: number): number {
 }
 
 function nonNegativeInteger(value: unknown, field: string): number {
-	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) throw new RangeError(`${field} must be a non-negative safe integer.`);
+	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 0)) throw new RangeError(`${field} must be a non-negative safe integer.`);
 	return value;
 }
 

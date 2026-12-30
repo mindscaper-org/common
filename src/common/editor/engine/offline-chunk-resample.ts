@@ -4,6 +4,7 @@ import { createStreamingWindowedSincResampler, defaultWindowedSincRadius } from 
 import { throwIfAborted } from './async-utils.ts';
 import { chunkChannels } from './clip-scheduler-chunk-sources.ts';
 import type { EngineChunkSource } from './types.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export const OFFLINE_CHUNK_RESAMPLE_INPUT_FEED_FRAMES = 4_096;
 
@@ -24,7 +25,7 @@ export async function createOfflineChunkResampleBuffer(options: Readonly<{
 	const { context, source, inputOffsetFrame, inputFrameCount, outputFrameCount } = options;
 	if (!Number.isFinite(inputOffsetFrame) || inputOffsetFrame < 0
 		|| !Number.isFinite(inputFrameCount) || inputFrameCount <= 0
-		|| !Number.isSafeInteger(outputFrameCount) || outputFrameCount <= 0) {
+		|| !isSafeIntegerInRange(outputFrameCount, 1)) {
 		throw new RangeError('The offline long-source resample range is invalid.');
 	}
 	if (inputOffsetFrame >= source.frameCount) {

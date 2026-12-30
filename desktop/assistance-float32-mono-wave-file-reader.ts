@@ -6,6 +6,7 @@ import { open } from 'node:fs/promises';
 
 import type { AssistanceBeatThisPcmSourceV1 } from
 	'../src/common/editor/assistance/beat-this-log-mel-v1.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 const RIFF_HEADER_BYTES = 12;
 const CHUNK_HEADER_BYTES = 8;
@@ -36,9 +37,7 @@ export async function openAssistanceFloat32MonoWaveFileV1(
 	if (typeof path !== 'string' || path.length < 1 || path.length > 4_096) {
 		throw new TypeError('Assistance WAV file reading requires a bounded path.');
 	}
-	if (!Number.isSafeInteger(expectedSampleRate) || expectedSampleRate < 8_000
-		|| expectedSampleRate > 192_000 || !Number.isSafeInteger(expectedByteLength)
-		|| expectedByteLength < 44 || expectedByteLength > 0xffff_ffff + 8) {
+	if (!isSafeIntegerInRange(expectedSampleRate, 8_000, 192_000) || !isSafeIntegerInRange(expectedByteLength, 44) || expectedByteLength > 0xffff_ffff + 8) {
 		throw new RangeError('The expected assistance WAV file geometry is invalid.');
 	}
 	options?.signal?.throwIfAborted();
@@ -47,7 +46,7 @@ export async function openAssistanceFloat32MonoWaveFileV1(
 	let closed = false;
 	const readInto = async (position: number, bytes: Uint8Array): Promise<void> => {
 		if (closed) throw new Error('The assistance WAV file source is closed.');
-		if (!Number.isSafeInteger(position) || position < 0 || bytes.length < 1
+		if (!isSafeIntegerInRange(position, 0) || bytes.length < 1
 			|| position + bytes.length > expectedByteLength) {
 			throw new RangeError('The assistance WAV positioned read exceeds file authority.');
 		}
@@ -80,8 +79,8 @@ export async function openAssistanceFloat32MonoWaveFileV1(
 			sampleCount: layout.sampleCount,
 			get maximumObservedFileReadBytes() { return maximumObservedFileReadBytes; },
 			async readSamples(startSample: number, sampleCount: number, signal?: AbortSignal) {
-				if (!Number.isSafeInteger(startSample) || startSample < 0
-					|| !Number.isSafeInteger(sampleCount) || sampleCount < 1
+				if (!isSafeIntegerInRange(startSample, 0)
+					|| !isSafeIntegerInRange(sampleCount, 1)
 					|| sampleCount > MAXIMUM_RANGE_SAMPLES
 					|| startSample + sampleCount > layout.sampleCount) {
 					throw new RangeError('The assistance WAV sample read exceeds its bounded authority.');

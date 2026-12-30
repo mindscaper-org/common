@@ -6,6 +6,7 @@ import { normalizeAudioWarpMap } from '../../../../audio-warp-domain.ts';
 import { buildAudioWarpRuntimeSegments, type AudioWarpRuntimeClip, type AudioWarpRuntimeProject } from '../../../../audio-warp-runtime.ts';
 import { isNativeProjectBinVideo, projectBinVideoReplacementRange } from '../../../../project-bin-video-replacement.ts';
 import type { ProjectBinClip, ProjectBinProject, ProjectBinSource } from '../../project-bin-types.ts';
+import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-range.ts';
 
 /** Preview geometry is sample anchored even when the authored bin clip follows beats. */
 export function resolveProjectBinAudioPreviewClip(project: ProjectBinProject, clip: ProjectBinClip) {
@@ -35,7 +36,7 @@ export function projectBinReplacementShortensClip(
 	if (isNativeProjectBinVideo(clip)) return projectBinVideoReplacementRange(project, clip, oldSource, newSource)?.shortens ?? true;
 	const resolved = resolveRuntimeClipProjection(project, clip);
 	const count = newSource.sampleFrameCount ?? newSource.frameCount;
-	if (typeof count !== 'number' || !Number.isSafeInteger(count) || count < 1) {
+	if (typeof count !== 'number' || !isSafeIntegerInRange(count, 1)) {
 		throw new TypeError('A replacement source requires a finite sample extent.');
 	}
 	const newRate = Math.max(1, newSource.sampleRate || project.sampleRate);

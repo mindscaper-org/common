@@ -18,6 +18,7 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 export const NATIVE_ADDON_RUNTIME_TARGETS = Object.freeze({
 	'linux-x64': 'linux-x64',
@@ -245,7 +246,7 @@ function boundedManifestText(value: unknown, label: string, maximum: number): st
 }
 
 function positiveManifestInteger(value: unknown, label: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1) {
+	if (!isSafeIntegerInRange(value, 1)) {
 		throw new TypeError(`The native addon ${label} must be a positive safe integer.`);
 	}
 	return Number(value);

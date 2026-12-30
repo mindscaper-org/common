@@ -15,6 +15,7 @@ import {
 } from './video-source-professional-characteristics-v25.ts';
 import { normalizeVideoTimingAssetReference } from './video-timing-asset-reference.ts';
 import type { ResolvedVideoTimingProbe } from './video-timing-probe.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /**
  * What re-reading an already-imported video source changes, and what that costs
@@ -365,11 +366,11 @@ function nonEmptyString(value: unknown, name: string): string {
 }
 
 function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be a non-negative safe integer.`);
+	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`${name} must be a non-negative safe integer.`);
 	return Number(value);
 }
 
 function positiveSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) <= 0) throw new RangeError(`${name} must be a positive safe integer.`);
+	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`${name} must be a positive safe integer.`);
 	return Number(value);
 }

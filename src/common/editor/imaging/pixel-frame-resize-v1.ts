@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { createAbortGuard } from '../../foundation/abort-error.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export interface PixelSizeV1 { readonly width: number; readonly height: number }
 const MAXIMUM_SIDE = 65_536;
@@ -74,7 +75,7 @@ function admit(pixels: Uint8Array | Uint8ClampedArray, sourceWidth: number, sour
 }
 
 function dimension(value: number): void {
-	if (!Number.isSafeInteger(value) || value < 1 || value > MAXIMUM_SIDE) throw new RangeError('Pixel resize dimension is outside its bounded domain.');
+	if (!isSafeIntegerInRange(value, 1) || value > MAXIMUM_SIDE) throw new RangeError('Pixel resize dimension is outside its bounded domain.');
 }
 
 async function task(signal?: AbortSignal): Promise<void> {

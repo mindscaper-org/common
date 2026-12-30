@@ -12,6 +12,7 @@ import { appendLensDistortionFfmpegOperationV1 } from './video-lens-distortion-f
 import { appendChromaticAberrationFfmpegOperationV1 } from './video-chromatic-aberration-ffmpeg-v1.ts';
 import { appendDefringeFfmpegOperationV1 } from './video-defringe-ffmpeg-v1.ts';
 import { appendOpticalVignetteFfmpegOperationV1 } from './video-optical-vignette-ffmpeg-v1.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 type FilterOperation = Readonly<Record<string, unknown>>;
 
@@ -32,7 +33,7 @@ function numberToken(value: unknown, name: string): string {
 
 function colorToken(value: unknown): string {
 	const number = Number(value);
-	if (!Number.isSafeInteger(number) || number < 0 || number > 0xffffff) {
+	if (!isSafeIntegerInRange(number, 0, 0xffffff)) {
 		throw new RangeError('Packed video effect color must be a 24-bit integer.');
 	}
 	return `0x${number.toString(16).padStart(6, '0')}`;

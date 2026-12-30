@@ -4,6 +4,7 @@
 
 import type { AssistanceOnnxTensorV1 } from './assistance-onnx-runtime-worker.ts';
 import { clamp as clampNumber } from '../src/common/foundation/number-clamp.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 export interface AssistanceVisualCropV1 {
 	readonly left: number;
@@ -163,7 +164,7 @@ function geometry(
 	rgba: Uint8Array,
 ): void {
 	if (![sourceWidth, sourceHeight, targetWidth, targetHeight].every((candidate) =>
-		Number.isSafeInteger(candidate) && candidate > 0 && candidate <= 4_096)
+		isSafeIntegerInRange(candidate, 1, 4_096))
 		|| !(rgba instanceof Uint8Array)
 		|| rgba.byteLength !== sourceWidth * sourceHeight * 4) {
 		throw new RangeError('Visual tensor preparation received invalid RGBA geometry.');

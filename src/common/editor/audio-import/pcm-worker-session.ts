@@ -2,6 +2,7 @@
 import type { BrowserContainerAudioSample } from '../browser-container-audio-decode.ts';
 import type { StreamedAudioImportSession } from '../browser-streamed-audio-import.ts';
 import { LARGE_AUDIO_DURATION_SECONDS, LARGE_AUDIO_PCM_CHUNK_FRAMES } from '../large-audio-policy.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export type PcmWorkerResponse =
 	| { type: 'opened'; sampleRate: number; channelCount: number; frameCount: number; metadata?: unknown }
@@ -39,9 +40,9 @@ export async function openPcmWorkerSession(
 		signal?.throwIfAborted();
 		if (info?.type !== 'opened') throw new TypeError('The audio import worker returned invalid source information.');
 		const { sampleRate, channelCount, frameCount } = info;
-		if (!Number.isSafeInteger(sampleRate) || sampleRate < 8000 || sampleRate > 192_000
-			|| !Number.isSafeInteger(channelCount) || channelCount < 1 || channelCount > 8
-			|| !Number.isSafeInteger(frameCount) || frameCount < 1 || frameCount > sampleRate * LARGE_AUDIO_DURATION_SECONDS) {
+		if (!isSafeIntegerInRange(sampleRate, 8000, 192_000)
+			|| !isSafeIntegerInRange(channelCount, 1, 8)
+			|| !isSafeIntegerInRange(frameCount, 1) || frameCount > sampleRate * LARGE_AUDIO_DURATION_SECONDS) {
 			throw new RangeError('The audio import worker returned invalid source geometry.');
 		}
 		options.onMetadata?.(info.metadata);
@@ -61,7 +62,7 @@ export async function openPcmWorkerSession(
 						if (response?.type !== 'pcm' || !(response.pcm instanceof Float32Array)) throw invalidPcm();
 						const { pcm } = response;
 						const frames = pcm.length / channelCount;
-						if (!Number.isSafeInteger(frames) || frames < 1 || frames > LARGE_AUDIO_PCM_CHUNK_FRAMES
+						if (!isSafeIntegerInRange(frames, 1) || frames > LARGE_AUDIO_PCM_CHUNK_FRAMES
 							|| frames > frameCount - frameOffset || !pcm.every(Number.isFinite)) throw invalidPcm();
 						yield pcmSample(pcm, frames, channelCount, sampleRate, frameOffset);
 						frameOffset += frames;
@@ -103,9 +104,9 @@ function pcmSample(pcm: Float32Array, frames: number, channels: number, sampleRa
 		timestamp: frameOffset / sampleRate, duration: frames / sampleRate,
 		sampleRate, numberOfChannels: channels, numberOfFrames: frames,
 		copyTo(destination, { planeIndex, frameOffset: offset = 0, frameCount: count = frames - offset }) {
-			if (!Number.isSafeInteger(planeIndex) || planeIndex < 0 || planeIndex >= channels
-				|| !Number.isSafeInteger(offset) || offset < 0 || offset > frames
-				|| !Number.isSafeInteger(count) || count < 0 || count > frames - offset || count > destination.length) {
+			if (!isSafeIntegerInRange(planeIndex, 0) || planeIndex >= channels
+				|| !isSafeIntegerInRange(offset, 0) || offset > frames
+				|| !isSafeIntegerInRange(count, 0) || count > frames - offset || count > destination.length) {
 				throw new RangeError('The requested PCM plane range is invalid.');
 			}
 			for (let index = 0; index < count; index++) destination[index] = pcm[(offset + index) * channels + planeIndex]!;

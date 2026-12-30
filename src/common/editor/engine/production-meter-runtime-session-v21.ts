@@ -15,6 +15,7 @@ import { createStripAnalysisScheduler, type StripAnalysisCandidate } from '../pr
 import { canonicalStripRefKey } from '../parameter-address.ts';
 import type { StripMeterAnalyserBankV21 } from './strip-meter-analyser-bank-v21.ts';
 import { createProductionStripMeterWorkerClient } from './production-strip-meter-worker-client.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export interface ProductionMeterRuntimeSnapshotV21 {
 	readonly productionMeters: readonly StripMeterSnapshot[];
@@ -199,7 +200,7 @@ function readAnalyserFramesForWorker(analyser: AnalyserNode): Float32Array<Array
 
 function analyserFrameCount(analyser: AnalyserNode): number {
 	const frameCount = Number(analyser.fftSize) || 256;
-	if (!Number.isSafeInteger(frameCount) || frameCount < 1 || frameCount > 256) {
+	if (!isSafeIntegerInRange(frameCount, 1, 256)) {
 		throw new RangeError('Production strip analyser frames must be bounded to 256.');
 	}
 	return frameCount;

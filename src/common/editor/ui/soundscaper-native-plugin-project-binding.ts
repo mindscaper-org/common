@@ -13,6 +13,7 @@ import {
 import type { EnginePublicApi } from '../engine/public-api.ts'
 import { scheduleNativePluginRuntimeLatency } from '../native-plugin-realtime-node.js'
 import type { SoundscaperNativeProjectOperation } from './soundscaper-native-renderer-project-operation.ts'
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 interface NativePluginController {
 	readonly project?: unknown
@@ -151,7 +152,7 @@ export function createSoundscaperNativePluginProjectBinding(
 				(stamp) => now - stamp < NATIVE_EFFECT_LATENCY_STABILITY_WINDOW_MS,
 			)
 			location.changes.push(now)
-			if (!Number.isSafeInteger(latencyFrames) || Number(latencyFrames) < 0
+			if (!isSafeIntegerInRange(latencyFrames, 0)
 				|| location.changes.length > NATIVE_EFFECT_LATENCY_MAX_CHANGES_PER_WINDOW) {
 				location.faulted = true
 				location.bypassed = true

@@ -12,6 +12,7 @@ import { hasProductionMixerProjectAuthority } from './project-schema-version.ts'
 import { normalizeAutomationLaneV21 } from './automation-lane-v21.ts';
 import { clipEffectControlTrackIds } from './clip-effect-control-tracks.ts';
 import type { EngineProject } from './engine/types.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 
@@ -72,7 +73,7 @@ export function createExportClipPlan<Plan extends DataRecord>(plan: Plan, output
 	const outputFrames = Number(output.outputFrames);
 	const channelCount = Number(plan.channelCount);
 	const outputBytesPerRender = outputFrames * channelCount * Float32Array.BYTES_PER_ELEMENT;
-	if (!Number.isSafeInteger(outputBytesPerRender) || outputBytesPerRender <= 0) {
+	if (!isSafeIntegerInRange(outputBytesPerRender, 1)) {
 		throw new RangeError('A clip output must state a safe positive PCM byte size.');
 	}
 	return Object.freeze({

@@ -12,6 +12,7 @@
 
 import { scaleWaveformAmplitude } from './waveform-amplitude-scale.ts';
 import { canBatchRoundCapStems } from './waveform-stem-batch-capability.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 const CONNECTING_DOTS_THRESHOLD = 0.5;
 
@@ -280,6 +281,6 @@ function finite(value, name) {
 }
 
 function nonNegativeInteger(value, name) {
-	if (!Number.isSafeInteger(value) || value < 0) throw new RangeError(`${name} must be a non-negative integer.`);
+	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`${name} must be a non-negative integer.`);
 	return value;
 }

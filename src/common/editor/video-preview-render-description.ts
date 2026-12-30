@@ -10,6 +10,7 @@ import {
 	type VideoClipCompositionBlendMode,
 } from './video-clip-composition.ts';
 import type { VideoRenderDescription } from './video-render-description.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 const DESCRIPTION_FIELDS = Object.freeze([
 	'crop', 'sourceDisplayToCanvas', 'opacityStart', 'opacityEnd', 'blendMode', 'compositingOrder',
@@ -93,8 +94,7 @@ export function videoPreviewRenderGeometry(
 	const compositingOrder = readClosedDomainField(
 		description, 'compositingOrder', 'video preview render description',
 	);
-	if (!Number.isSafeInteger(compositingOrder)
-		|| Number(compositingOrder) < -32_768 || Number(compositingOrder) > 32_767) {
+	if (!isSafeIntegerInRange(compositingOrder, -32_768, 32_767)) {
 		throw new RangeError('The video preview compositing order is outside its range.');
 	}
 	return Object.freeze({
@@ -183,7 +183,7 @@ export function videoPreviewBlendExpression(mode: string): string {
 }
 
 function positiveInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1) {
+	if (!isSafeIntegerInRange(value, 1)) {
 		throw new RangeError(`${name} must be a positive safe integer.`);
 	}
 	return Number(value);
@@ -261,7 +261,7 @@ function requestedDisplayDimension(
 
 function displayDimension(value: number, name: string): number {
 	const rounded = Math.round(value);
-	if (!Number.isSafeInteger(rounded) || rounded < 1 || !approximatelyEqual(value, rounded)) {
+	if (!isSafeIntegerInRange(rounded, 1) || !approximatelyEqual(value, rounded)) {
 		throw new RangeError(`${name} does not describe a positive integer source display dimension.`);
 	}
 	return rounded;

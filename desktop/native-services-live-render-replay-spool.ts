@@ -15,6 +15,7 @@ import {
 	sameNativeRenderInputFileIdentity,
 	type FramescaperNativeDerivedRenderInputRole,
 } from './native-services-render-input-validation.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 const SHA256 = /^[a-f0-9]{64}$/u;
 
@@ -246,7 +247,7 @@ function identity(details: Awaited<ReturnType<FileHandle['stat']>>): HelperNativ
 }
 
 function exactByteLength(value: number): number {
-	if (!Number.isSafeInteger(value) || value < 1) {
+	if (!isSafeIntegerInRange(value, 1)) {
 		throw new RangeError('A live V14 replay spool requires one positive exact length.');
 	}
 	return value;

@@ -3,6 +3,7 @@ import { raceAbortableRead } from '../../../../foundation/abort-race.ts';
 import { secondsToSampleFrame } from '../../../timeline-time.ts';
 import { readIsoAudioPresentationEnd } from '../../../iso-audio-presentation-edit.ts';
 import type { ImportedVideoDecodedAudio } from './video-import-audio-decode.ts';
+import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
 
 export const MAXIMUM_VIDEO_AUDIO_PCM_BYTES = 128 * 1024 ** 2;
 const MAXIMUM_MOVIE_BYTES = 1024 ** 2;
@@ -148,7 +149,7 @@ export function planVideoAudioWorkload(workload: VideoAudioWorkload | null, dura
 export function assertDecodedVideoAudioWorkload(decoded: ImportedVideoDecodedAudio, durationSeconds: number,
 	projectRate: number, offsetSeconds = 0): void {
 	const channels = 'getChannelData' in decoded ? decoded.numberOfChannels : decoded.channels.length;
-	if (!Number.isSafeInteger(channels) || channels < 0 || channels > 32 || !Number.isSafeInteger(decoded.sampleRate)
+	if (!isSafeIntegerInRange(channels, 0, 32) || !Number.isSafeInteger(decoded.sampleRate)
 		|| decoded.sampleRate < 1 || decoded.sampleRate > 768_000) throw new RangeError('The decoded video audio geometry is invalid.');
 	if (channels === 0) return;
 	if (!fits(secondsToSampleFrame(durationSeconds, projectRate, 'point'), channels)) throw new VideoAudioOutputLimitError();
@@ -164,10 +165,10 @@ export function assertDecodedVideoAudioWorkload(decoded: ImportedVideoDecodedAud
 }
 function fits(frames: number, channels: number): boolean {
 	const bytes = frames * channels * Float32Array.BYTES_PER_ELEMENT;
-	return Number.isSafeInteger(frames) && frames > 0 && Number.isSafeInteger(bytes) && bytes <= MAXIMUM_VIDEO_AUDIO_PCM_BYTES;
+	return isSafeIntegerInRange(frames, 1) && Number.isSafeInteger(bytes) && bytes <= MAXIMUM_VIDEO_AUDIO_PCM_BYTES;
 }
 function resampledFrames(frames: number, from: number, to: number): number {
-	if (!Number.isSafeInteger(frames * to) || !Number.isSafeInteger(from) || from < 1 || !Number.isSafeInteger(to) || to < 1 || to > 768_000) return Infinity;
+	if (!Number.isSafeInteger(frames * to) || !isSafeIntegerInRange(from, 1) || !isSafeIntegerInRange(to, 1, 768_000)) return Infinity;
 	return Math.ceil(frames * to / from);
 }
 
@@ -239,7 +240,7 @@ function codedAacPacketCount(bytes: Uint8Array, trackId: number, rate: number, f
 	if (!count || sizes.end - sizes.body !== 12 + (size ? 0 : count * 4)) return null;
 	let encodedBytes = size * count;
 	if (!size) for (let index = 0; index < count; index++) { const length = word(sizes, 12 + index * 4); if (!length) return null; encodedBytes += length; }
-	if (!Number.isSafeInteger(encodedBytes) || encodedBytes < 1 || encodedBytes > fileSize) return null;
+	if (!isSafeIntegerInRange(encodedBytes, 1) || encodedBytes > fileSize) return null;
 	const entries = word(timing, 4); if (!entries || entries > 1024 || timing.end - timing.body !== 8 + entries * 8) return null;
 	let samples = 0;
 	for (let index = 0; index < entries; index++) {

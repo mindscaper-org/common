@@ -51,6 +51,7 @@ import {
 import { framescaperCaptureAudioSource } from './framescaper-capture-audio-source.ts';
 import { loadRetainedCaptureVideoBody } from './framescaper-capture-retained-media.ts';
 import { framescaperCapturePublicationName } from './framescaper-capture-publication-name.ts';
+import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
 
 type EncodedSpoolPublicationPort = Pick<EncodedCaptureSpoolRepository, 'load' | 'read'>;
 type RawPcmSpoolPublicationPort = Pick<RawPcmSpoolRepository, 'load' | 'chunks'>;
@@ -520,7 +521,7 @@ function sameData(left: unknown, right: unknown): boolean {
 }
 
 function positiveInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`${name} must be positive.`);
+	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`${name} must be positive.`);
 	return Number(value);
 }
 

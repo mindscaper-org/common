@@ -4,6 +4,7 @@ import type { SequenceRationalRate } from './sequence-timecode.ts';
 import { roundRational } from './timeline-time.ts';
 import { videoBoundaryTime, videoSourceTimingView, type ExactSourceTime } from './video-source-timing-view.ts';
 import { resolveVideoSourceTimingViews } from './video-source-timing-views.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /** Source ordinals and legacy audio samples must cross different time grids. */
 export function interchangeSourceInPoint(
@@ -33,12 +34,12 @@ export function interchangeSourceInTime(
 	sampleRate: number,
 ): ExactSourceTime {
 	const stated = Number(clip.sourceStartFrame ?? 0);
-	if (!Number.isSafeInteger(stated) || stated < 0) {
+	if (!isSafeIntegerInRange(stated, 0)) {
 		throw new RangeError('clip.sourceStartFrame must be a non-negative safe integer.');
 	}
 	if (clip.kind !== 'video' || !Object.hasOwn(clip, 'sourceInFrame')) {
 		const sourceRate = Number(source?.sampleRate ?? sampleRate);
-		if (!Number.isSafeInteger(sourceRate) || sourceRate <= 0) throw new TypeError('An audio source requires its exact sample rate.');
+		if (!isSafeIntegerInRange(sourceRate, 1)) throw new TypeError('An audio source requires its exact sample rate.');
 		return { numerator: BigInt(stated), denominator: BigInt(sourceRate) };
 	}
 	if (!source) throw new ReferenceError(`Video source ${String(clip.sourceId)} is missing.`);

@@ -10,6 +10,7 @@ import {
 	type CompiledInterpolationCurve,
 } from './interpolation-curve.ts';
 import { normalizeRational, type Rational } from './timeline-time.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export const VIDEO_TRANSITION_LIMITS_V1 = Object.freeze({
 	maximumTransitionsPerTrack: 16_384,
@@ -246,7 +247,7 @@ function normalizeUnorderedCollection(
 		const pair = JSON.stringify([transition.outgoingClipId, transition.incomingClipId]);
 		if (pairs.has(pair)) throw new RangeError(`${name} contains a duplicate transition clip pair.`);
 		const overlapStartFrame = overlapStartByTransitionId.get(transition.id);
-		if (!Number.isSafeInteger(overlapStartFrame) || Number(overlapStartFrame) < 0) {
+		if (!isSafeIntegerInRange(overlapStartFrame, 0)) {
 			throw new ReferenceError(`Transition ${transition.id} has no canonical overlap start frame.`);
 		}
 		ids.add(transition.id);

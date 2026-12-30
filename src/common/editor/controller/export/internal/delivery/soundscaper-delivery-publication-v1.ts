@@ -16,6 +16,7 @@ import {
 	type SoundscaperDeliveryResultV1,
 } from '../../../../soundscaper-delivery-contract-v1.ts';
 import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-range.ts';
 
 export interface SoundscaperDeliveryDestinationV1 {
 	readonly destinationGrantId: string;
@@ -182,8 +183,8 @@ function ownedStagingChunk(value: unknown, maximumChunkBytes: number) {
 	const byteLength = ownValue(row, 'byteLength', 'staging byte chunk');
 	const final = ownValue(row, 'final', 'staging byte chunk');
 	if (kind !== 'bytes' || !(bytes instanceof Uint8Array)
-		|| !Number.isSafeInteger(sequence) || Number(sequence) < 0
-		|| !Number.isSafeInteger(maximumByteLength) || Number(maximumByteLength) < 1
+		|| !isSafeIntegerInRange(sequence, 0)
+		|| !isSafeIntegerInRange(maximumByteLength, 1)
 		|| Number(maximumByteLength) > maximumChunkBytes
 		|| byteLength !== bytes.byteLength || typeof final !== 'boolean') {
 		throw new TypeError('A bounded byte chunk is required.');

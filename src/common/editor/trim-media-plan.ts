@@ -7,6 +7,7 @@ import {
 	createDeliveryReport,
 	sealDeliveryReport,
 } from './delivery-report.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /**
  * Planning for trim-media: which parts of each source the project still needs.
@@ -391,15 +392,15 @@ function mergeRanges(ranges: readonly TrimMediaRange[]): readonly TrimMediaRange
 /** How many pictures a video clip reads, stated in the source's own domain. */
 function videoReferencedDuration(clip: Readonly<Record<string, unknown>>): number {
 	const explicit = Number(clip.sourceFrameCount);
-	if (Number.isSafeInteger(explicit) && explicit > 0) return explicit;
+	if (isSafeIntegerInRange(explicit, 1)) return explicit;
 	return referencedDuration(clip);
 }
 
 function referencedDuration(clip: Readonly<Record<string, unknown>>): number {
 	const explicit = Number(clip.sourceDurationFrames);
-	if (Number.isSafeInteger(explicit) && explicit > 0) return explicit;
+	if (isSafeIntegerInRange(explicit, 1)) return explicit;
 	const duration = Number(clip.durationFrames);
-	if (!Number.isSafeInteger(duration) || duration <= 0) return 0;
+	if (!isSafeIntegerInRange(duration, 1)) return 0;
 	const speed = Number(clip.speedRatio);
 	if (Number.isFinite(speed) && speed > 0 && speed !== 1) return Math.ceil(duration * speed);
 	return duration;
@@ -412,7 +413,7 @@ function asRecords(value: unknown): readonly Readonly<Record<string, unknown>>[]
 
 function nonNegativeInteger(value: unknown, label: string): number {
 	const number = Number(value);
-	if (!Number.isSafeInteger(number) || number < 0) {
+	if (!isSafeIntegerInRange(number, 0)) {
 		throw new RangeError(`${label} must be a non-negative safe integer.`);
 	}
 	return number;

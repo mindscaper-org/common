@@ -7,6 +7,7 @@ import { matchesMediaAssetChunk, mediaAssetChunkBlob, mediaAssetChunkData, type 
 import { MEDIA_ASSET_STREAM_CHUNK_BYTES } from './media-asset-chunk-schema.ts';
 import { trustedMediaContentSha256 } from './media-content-provenance.ts';
 import type { StorageRecord } from './media-records.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 const throwIfAborted = createAbortGuard('Media storage was cancelled.');
 
@@ -22,8 +23,7 @@ export async function loadMediaAssetChunks(
 		|| sourceId.length < 1
 		|| !token
 		|| typeof expectedBytes !== 'number'
-		|| !Number.isSafeInteger(expectedBytes)
-		|| expectedBytes < 0) throw new Error(missingMessage);
+		|| !isSafeIntegerInRange(expectedBytes, 0)) throw new Error(missingMessage);
 	const expectedChunks = expectedBytes === 0
 		? 0
 		: Math.ceil(expectedBytes / MEDIA_ASSET_STREAM_CHUNK_BYTES);

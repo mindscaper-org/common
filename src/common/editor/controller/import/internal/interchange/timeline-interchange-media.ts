@@ -10,6 +10,7 @@ import type { TimelineInterchangeAudioGeometry, TimelineInterchangeMedia } from 
 import type { TimelineInterchangeFinalizer } from './timeline-interchange-video.ts';
 import type { PreparedStreamedAudioImport } from '../../../../browser-streamed-audio-import.ts';
 import { inspectTimelineInterchangePcm, projectInterchangeAudioChannels } from './timeline-interchange-audio-admission.ts';
+import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-range.ts';
 
 type TimelineInterchangeMediaStageResult =
 	| { readonly kind: 'source'; readonly source: Readonly<Record<string, unknown>> }
@@ -58,7 +59,7 @@ export async function stageTimelineInterchangeMedia(runtime: NativeProjectServic
 		}
 		const select = (channels: readonly Float32Array[]) => projectChannels ? projectChannels(channels) : channels;
 		const bytes = info.frameCount * channelCount * Float32Array.BYTES_PER_ELEMENT;
-		if (!Number.isSafeInteger(bytes) || bytes <= 0) throw new RangeError('Interchange audio has an invalid decoded size.');
+		if (!isSafeIntegerInRange(bytes, 1)) throw new RangeError('Interchange audio has an invalid decoded size.');
 		await runtime.preflightStorage(bytes, 'import');
 		assertCurrent();
 		const source: NativeProjectAudioSource = { kind: 'audio', id, storageKey: id, name: reference.name,

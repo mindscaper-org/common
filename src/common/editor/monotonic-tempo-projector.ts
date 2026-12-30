@@ -9,6 +9,7 @@ import {
 import {
 	addFractions, compareFractions, integerFraction, safeBigFraction, tempoSegmentSamples, type BigFraction,
 } from './timeline-rational-arithmetic.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /** Project a nondecreasing beat stream with one exact scan of a held tempo map. */
 export function createMonotonicBeatFrameProjector(
@@ -26,8 +27,8 @@ export function createMonotonicBeatFrameProjector(
 	sampleRate: number,
 	lastFrame?: number,
 ): (beat: RationalInput) => number | null {
-	if (!Number.isSafeInteger(sampleRate) || sampleRate <= 0) throw new RangeError('sampleRate must be positive.');
-	if (lastFrame !== undefined && (!Number.isSafeInteger(lastFrame) || lastFrame < 0)) {
+	if (!isSafeIntegerInRange(sampleRate, 1)) throw new RangeError('sampleRate must be positive.');
+	if (lastFrame !== undefined && (!isSafeIntegerInRange(lastFrame, 0))) {
 		throw new RangeError('lastFrame must be a non-negative safe integer.');
 	}
 	const samplesPerMinute = 60n * BigInt(sampleRate);

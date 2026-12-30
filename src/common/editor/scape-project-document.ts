@@ -27,6 +27,7 @@ import {
 	type BinaryDescriptor,
 } from './scape-project-document-encode.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 const MIB = 1024 * 1024;
 const BINARY_TAG_JSON_NODE_OVERHEAD = 6;
@@ -97,7 +98,7 @@ export function resolveScapeProjectBinaryLimits(
 		SCAPE_PROJECT_BINARY_HARD_LIMITS,
 	) as (keyof ScapeProjectBinaryLimits)[]) {
 		const value = limits[name];
-		if (!Number.isSafeInteger(value) || value < 1) {
+		if (!isSafeIntegerInRange(value, 1)) {
 			throw new RangeError(`Scape project binary ${name} must be a positive safe integer.`);
 		}
 		if (value > SCAPE_PROJECT_BINARY_HARD_LIMITS[name]) {

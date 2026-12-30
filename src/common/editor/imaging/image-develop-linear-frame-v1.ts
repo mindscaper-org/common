@@ -6,6 +6,7 @@ import { admitPixelFrameV1 } from './pixel-frame-admission-v1.ts';
 import { PIXEL_FRAME_HARD_LIMITS_V1, planPixelFrameV1, readPixelFrameV1, type PixelFrameDescriptorV1, type PixelFrameLimitsV1 } from './pixel-frame-contract-v1.ts';
 import type { ImageDevelopFrameProfile } from './image-develop-frame-core.ts';
 import { prepareLinearGlobalEffectsV1, linearGlobalDevelopChannelV1 } from './pixel-frame-linear-global-v1.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export interface LinearWorkingPixelFrameV1 {
 	readonly descriptor: Readonly<PixelFrameDescriptorV1 & { sampleFormat: 'float32'; transfer: 'linear'; primaries: 'srgb' | 'bt709' }>;
@@ -118,7 +119,7 @@ function captureLimits(value: unknown): Readonly<PixelFrameLimitsV1> {
 	const keys = ['maximumSidePixels', 'maximumPixels', 'maximumBytes'] as const, input = record(value, 'linear Develop limits', keys);
 	const limits = { ...PIXEL_FRAME_HARD_LIMITS_V1 };
 	for (const key of keys) { const candidate = field(input, key, 'linear Develop limits');
-		if (typeof candidate !== 'number' || !Number.isSafeInteger(candidate) || candidate < 1 || candidate > PIXEL_FRAME_HARD_LIMITS_V1[key]) throw new RangeError('Linear Develop limit exceeds the pixel interchange bounds.');
+		if (typeof candidate !== 'number' || !isSafeIntegerInRange(candidate, 1) || candidate > PIXEL_FRAME_HARD_LIMITS_V1[key]) throw new RangeError('Linear Develop limit exceeds the pixel interchange bounds.');
 		limits[key] = candidate;
 	}
 	return Object.freeze(limits);

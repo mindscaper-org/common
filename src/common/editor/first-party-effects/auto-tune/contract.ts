@@ -3,9 +3,10 @@
 import { STAFFPAD_MAXIMUM_MEMORY_BYTES } from '../../staffpad/parameters.js';
 import { selectionEffectSpectralScratchBytes } from '../../selection-effect-spectral-context-contract.ts';
 import { AUTO_TUNE_CONTROL_BYTES } from './control-notes.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 export function autoTuneOutputFrames(frames: number): number {
-	if (!Number.isSafeInteger(frames) || frames < 1) throw new RangeError('inputFrames must be a positive safe integer.');
+	if (!isSafeIntegerInRange(frames, 1)) throw new RangeError('inputFrames must be a positive safe integer.');
 	return frames;
 }
 

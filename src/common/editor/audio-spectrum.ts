@@ -2,6 +2,7 @@
 
 import { fftRadixTwoFloat64V1 } from './assistance/internal/radix-two-fft-v1.ts';
 import { finishAnalysisSteps } from './analysis-processing-steps.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export const ANALYSIS_FLOOR_DB = -120;
 
@@ -61,7 +62,7 @@ export function* audioSpectrumSteps(
 	validateAnalysisChannels(channels);
 	if (!Number.isFinite(sampleRate) || sampleRate <= 0) throw new RangeError('Spectrum sample rate must be positive.');
 	const requestedSize = Number(options.size ?? 2_048);
-	if (!Number.isSafeInteger(requestedSize) || requestedSize < 32 || requestedSize > 65_536 || (requestedSize & (requestedSize - 1))) {
+	if (!isSafeIntegerInRange(requestedSize, 32, 65_536) || (requestedSize & (requestedSize - 1))) {
 		throw new RangeError('Spectrum size must be a power of two from 32 through 65536.');
 	}
 	const frameCount = channels[0]?.length ?? 0;

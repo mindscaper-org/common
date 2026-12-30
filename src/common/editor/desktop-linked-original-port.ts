@@ -9,6 +9,7 @@ import {
 	type DesktopReadRelease,
 } from './desktop-linked-audio-range-adapter.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export type LinkedOriginalKind = 'audio' | 'video';
 
@@ -267,7 +268,7 @@ export function createDesktopLinkedOriginalAccess(
 		const references = linkedOriginalReferences(referencesValue);
 		const inventory = options.videoPort ? references : references.filter((reference) => reference.kind === 'audio');
 		const removed = await bridge?.reconcileLinkedOriginals?.(inventory);
-		if (!Number.isSafeInteger(removed) || Number(removed) < 0) {
+		if (!isSafeIntegerInRange(removed, 0)) {
 			throw new RangeError('Linked-original reconciliation returned an invalid removal count.');
 		}
 		return Number(removed);
@@ -501,7 +502,7 @@ function positiveMaterializedSize(value: unknown, label: string): number {
 }
 
 function nonnegativeSafeInteger(value: unknown, label: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${label} is invalid.`);
+	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`${label} is invalid.`);
 	return Number(value);
 }
 

@@ -4,6 +4,7 @@ import { AUDIO_EDITOR_PCM_CHUNK_FRAMES } from '../pcm-chunks.js';
 import type { SndfilePcmImport } from '../sndfile-pcm-input.ts';
 import { WorkerRequestBroker } from '../worker-request-broker.ts';
 import type { SndfileImportRequest, SndfileImportResponse } from './sndfile-import-protocol.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 interface SndfilePresentation {
 	readonly sampleRate: number;
@@ -43,8 +44,8 @@ export async function openBrowserSndfileImport(file: Blob, mimeType: string, sig
 		throw workerError(info);
 	}
 	const { sampleRate, channelCount, frameCount } = info;
-	if (!Number.isSafeInteger(sampleRate) || sampleRate < 1 || !Number.isSafeInteger(channelCount) || channelCount < 1 || channelCount > 32
-		|| !Number.isSafeInteger(frameCount) || frameCount < 1) {
+	if (!isSafeIntegerInRange(sampleRate, 1) || !isSafeIntegerInRange(channelCount, 1, 32)
+		|| !isSafeIntegerInRange(frameCount, 1)) {
 		close();
 		throw new RangeError('libsndfile returned invalid audio geometry.');
 	}

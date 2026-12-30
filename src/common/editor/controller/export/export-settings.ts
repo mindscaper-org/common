@@ -14,6 +14,7 @@ import { nearestMusepackSampleRate } from '../../musepack/musepack-profile.ts';
 import { amrProfile, isAmrFormat } from '../../amr/amr-profile.ts';
 import { LEGACY_AUDIO_FILE_FORMATS, isLegacyAudioFileFormat, legacyAudioFileDefaultRate } from '../../legacy-audio/legacy-audio-export.ts';
 import { isSndfileExportFormat, SNDFILE_EXPORT_FORMATS, SNDFILE_EXPORT_IDS, sndfileFixedSampleRate, type SndfileByteOrder, sndfileByteOrder } from '../../sndfile-formats.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 export const EDITOR_EXPORT_FORMATS = Object.freeze([
 	'wav',
@@ -198,7 +199,7 @@ function normalizeExportRange(value: unknown): EditorExportSettings['range'] {
 	if (!value || typeof value !== 'object') return 'project';
 	const record = value as Readonly<Record<string, unknown>>;
 	const { startFrame, endFrame } = record;
-	if (typeof startFrame !== 'number' || !Number.isSafeInteger(startFrame) || startFrame < 0
+	if (typeof startFrame !== 'number' || !isSafeIntegerInRange(startFrame, 0)
 		|| typeof endFrame !== 'number' || !Number.isSafeInteger(endFrame) || endFrame <= startFrame) {
 		throw new RangeError('Resolved export range must have increasing non-negative safe integer frame bounds.');
 	}

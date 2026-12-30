@@ -6,6 +6,7 @@ import type { ImageDevelopStateCurrentV1 } from '../../imaging/image-develop-sta
 import type { PixelFrameV1 } from '../../imaging/pixel-frame-contract-v1.ts';
 import type { WithImageRepairSpotsOriginalFrameV1 } from './image-repair-spots-authoring-v1.ts';
 import { ImageRepairSpotsAuthoringKernelV1, captureImageRepairSpotsSignalV1, type ImageRepairSpotsAuthoringSnapshotV1 } from './internal/image-repair-spots-authoring-kernel-v1.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 export interface PhotoLibraryRepairSpotsAuthoringOptionsV1 {
 	readonly original: Readonly<PhotoLibraryDevelopOriginalPortV1>;
@@ -44,7 +45,7 @@ export function capturePhotoLibraryRepairSpotsOriginalFrameV1(options: Readonly<
 function captureBinding(original: unknown, photoIdValue: unknown, revision: unknown) {
 	const port = record(original, 'repair Original capability', ['withFrame']), read = field(port, 'withFrame', 'repair Original capability');
 	if (typeof read !== 'function') throw new TypeError('Repair authoring requires the selected Original capability.');
-	if (typeof revision !== 'number' || !Number.isSafeInteger(revision) || revision < 0 || Object.is(revision, -0)) throw new RangeError('Repair authoring requires a canonical Photo revision.');
+	if (typeof revision !== 'number' || !isSafeIntegerInRange(revision, 0) || Object.is(revision, -0)) throw new RangeError('Repair authoring requires a canonical Photo revision.');
 	const photoId = stableId(photoIdValue), request = Object.freeze({ schemaVersion: 1, photoId, expectedRevision: revision });
 	return {
 		read: <Result>(consume: (view: Readonly<PhotoLibraryDevelopOriginalFrameV1>) => Result | Promise<Result>, requestOptions?: Readonly<{ signal?: AbortSignal }>) =>

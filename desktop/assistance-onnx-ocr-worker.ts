@@ -35,6 +35,7 @@ import {
 	resizeAssistanceRgbaToChwFloatV1,
 	type AssistanceVisualCropV1,
 } from './assistance-onnx-visual-tensors.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 const MODEL_ROLES = Object.freeze([
 	'text_detection', 'text_recognition', 'text_orientation', 'character_dictionary',
@@ -267,7 +268,7 @@ function decodeRecognition(
 	const steps = value?.dims[1];
 	if (!value || value.type !== 'float32' || !(value.data instanceof Float32Array)
 		|| value.dims.length !== 3 || value.dims[0] !== 1 || value.dims[2] !== CHARACTER_CLASSES
-		|| !Number.isSafeInteger(steps) || Number(steps) < 1 || Number(steps) > 320
+		|| !isSafeIntegerInRange(steps, 1, 320)
 		|| value.data.length !== Number(steps) * CHARACTER_CLASSES) {
 		throw new RangeError('The PP-OCR recognition tensor geometry is invalid.');
 	}

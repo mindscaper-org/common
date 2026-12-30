@@ -40,6 +40,7 @@ import {
 import type { AssistanceRuntimeFamilyWorkerExecutionContext } from
 	'./assistance-runtime-family-worker-entry.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 type RuntimeLoader = (entrypoint: string) => PromiseLike<AssistanceOnnxRuntimeModuleV1>;
 
@@ -244,7 +245,7 @@ function featureFrameCount(sampleCount: number): number {
 	for (const [kernel, stride] of [[10, 5], [3, 2], [3, 2], [3, 2], [3, 2], [2, 2], [2, 2]]) {
 		result = Math.floor((result - kernel!) / stride!) + 1;
 	}
-	if (!Number.isSafeInteger(result) || result < 1 || result > 100_000) {
+	if (!isSafeIntegerInRange(result, 1, 100_000)) {
 		throw new RangeError('The wav2vec2 feature frame count is outside its exact bound.');
 	}
 	return result;

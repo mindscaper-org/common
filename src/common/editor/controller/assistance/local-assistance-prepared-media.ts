@@ -32,6 +32,7 @@ import type {
 	LocalAssistancePreparedOutput,
 } from '../../assistance/local-assistance-preparation.ts';
 import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 const SOURCE_ID = /^[A-Za-z\d][A-Za-z\d._:-]{0,255}$/u;
 const MEDIA_TYPE = /^[a-z\d][a-z\d!#$&^_.+-]{0,126}\/[a-z\d][a-z\d!#$&^_.+-]{0,126}$/u;
@@ -187,7 +188,7 @@ export function enumValue<const Values extends readonly string[]>(value: unknown
 }
 
 export function bytes(value: unknown): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > MAXIMUM_BYTES) {
+	if (!isSafeIntegerInRange(value, 1) || Number(value) > MAXIMUM_BYTES) {
 		throw new TypeError('An assistance output byte bound is invalid.');
 	}
 	return Number(value);

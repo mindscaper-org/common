@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { constants } from 'node:fs';
 import { lstat, open, unlink, type FileHandle } from 'node:fs/promises';
 import { isAbsolute, normalize } from 'node:path';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 const SHA256 = /^[a-f0-9]{64}$/u;
 const CHUNK_BYTES = 1024 * 1024;
@@ -41,8 +42,7 @@ export class ProjectLibraryVerifiedBodyReader {
 	): Promise<Uint8Array> {
 		const source = absolute(sourceValue, 'managed body');
 		const identity = exactIdentity(identityValue);
-		if (!Number.isSafeInteger(offset) || offset < 0 || !Number.isSafeInteger(length)
-			|| length < 1 || !Number.isSafeInteger(maximumLength) || maximumLength < 1
+		if (!isSafeIntegerInRange(offset, 0) || !isSafeIntegerInRange(length, 1) || !isSafeIntegerInRange(maximumLength, 1)
 			|| length > maximumLength || offset > identity.byteLength - length) {
 			throw new RangeError('The managed project body range is invalid.');
 		}

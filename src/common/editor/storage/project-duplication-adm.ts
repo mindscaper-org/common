@@ -2,6 +2,7 @@
 
 import type { ProjectDocument } from './project-document-types.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 /** Carry an ADM eligibility fence into a copy's independent revision history. */
 export function duplicatedAdmRevision(source: ProjectDocument): Readonly<{ revision: number; metadata?: unknown }> {
@@ -10,8 +11,8 @@ export function duplicatedAdmRevision(source: ProjectDocument): Readonly<{ revis
 	const revision = source.revision;
 	const pristineRevision = adm?.pristineRevision;
 	if (adm?.mode !== 'passthrough' || typeof revision !== 'number'
-		|| !Number.isSafeInteger(revision) || revision < 0
-		|| typeof pristineRevision !== 'number' || !Number.isSafeInteger(pristineRevision) || pristineRevision < 0) {
+		|| !isSafeIntegerInRange(revision, 0)
+		|| typeof pristineRevision !== 'number' || !isSafeIntegerInRange(pristineRevision, 0)) {
 		return { revision: 0 };
 	}
 	if (revision === pristineRevision) return {

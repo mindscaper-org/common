@@ -6,6 +6,7 @@ import manifest from '../../../config/lightscaper-libraw-runtime-manifest.json' 
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../foundation/closed-domain-value.ts';
 import { planPixelFrameV1, readPixelFrameV1, type PixelFrameDescriptorV1 } from './imaging/pixel-frame-contract-v1.ts';
 import { captureRepairSignalV1, checkRepairSignalV1 } from './imaging/pixel-frame-repair-lifetime-v1.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export type FramescaperRawOriginalDescriptorV1 = Readonly<PixelFrameDescriptorV1 & {
 	readonly sampleFormat: 'unorm16'; readonly primaries: 'srgb'; readonly transfer: 'linear';
@@ -38,7 +39,7 @@ export function normalizeFramescaperRawOriginalReceiptV1(value: unknown): Readon
 	}
 	const descriptor = nativeDescriptor(field(input, 'descriptor', 'Frame RAW Original receipt'));
 	const rawFlip = field(input, 'rawFlip', 'Frame RAW Original receipt'), pixelsSha256 = field(input, 'pixelsSha256', 'Frame RAW Original receipt');
-	if (typeof rawFlip !== 'number' || !Number.isSafeInteger(rawFlip) || rawFlip < 0 || rawFlip > 7) throw new RangeError('Frame RAW Original requires its bounded native orientation.');
+	if (typeof rawFlip !== 'number' || !isSafeIntegerInRange(rawFlip, 0, 7)) throw new RangeError('Frame RAW Original requires its bounded native orientation.');
 	if (typeof pixelsSha256 !== 'string' || !/^[a-f0-9]{64}$/u.test(pixelsSha256)) throw new TypeError('Frame RAW Original requires a lowercase native-word SHA256.');
 	return Object.freeze({ schemaVersion: 1, decoder: FRAMESCAPER_RAW_DECODER_IDENTITY_V1, descriptor, rawFlip, pixelEncoding: 'rgba16be', pixelsSha256 });
 }

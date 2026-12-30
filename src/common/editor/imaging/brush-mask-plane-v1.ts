@@ -2,6 +2,7 @@
 
 import { readClosedDomainArray as array, readClosedDomainField as field, readClosedDomainRecord as record } from '../../foundation/closed-domain-value.ts';
 import { BRUSH_MASK_RESOURCE_LIMITS_V1 } from './brush-mask-resource-v1.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export const BRUSH_MASK_PLANE_LIMITS_V1 = Object.freeze({ maximumStrokes: 64, maximumPoints: 4096,
 	maximumStamps: 65_536, maximumPixelVisits: 16_777_216 });
@@ -141,7 +142,7 @@ function fraction(value: unknown): number {
 	return value;
 }
 function dimension(value: unknown): number {
-	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1 || value > BRUSH_MASK_RESOURCE_LIMITS_V1.maximumSide) throw new RangeError('Brush dimensions require integers from 1 through 1024.');
+	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1) || value > BRUSH_MASK_RESOURCE_LIMITS_V1.maximumSide) throw new RangeError('Brush dimensions require integers from 1 through 1024.');
 	return value;
 }
 function captureSignal(input: Readonly<Record<string, unknown>>): AbortSignal | undefined {

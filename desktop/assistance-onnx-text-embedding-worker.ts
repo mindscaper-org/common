@@ -33,6 +33,7 @@ import type {
 	AssistanceRuntimeFamilyWorkerExecutionContext,
 } from './assistance-runtime-family-worker-entry.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 type RuntimeLoader = (entrypoint: string) => PromiseLike<AssistanceOnnxRuntimeModuleV1>;
 
@@ -226,7 +227,7 @@ function createInputBatch(
 	for (const [rowIndex, row] of rows.entries()) {
 		const ids = [specials.classification, ...row, specials.separator];
 		for (const [column, candidate] of ids.entries()) {
-			if (!Number.isSafeInteger(candidate) || candidate < 0 || candidate > 30_527) {
+			if (!isSafeIntegerInRange(candidate, 0, 30_527)) {
 				throw new RangeError('A nomic tokenizer emitted an invalid vocabulary id.');
 			}
 			const offset = rowIndex * sequence + column;
@@ -246,7 +247,7 @@ function poolNormalize(
 	const sequence = value?.dims[1];
 	if (!value || value.type !== 'float32' || !(value.data instanceof Float32Array)
 		|| value.dims.length !== 3 || value.dims[0] !== lengths.length
-		|| sequence !== expectedSequence || !Number.isSafeInteger(sequence) || Number(sequence) < 1
+		|| sequence !== expectedSequence || !isSafeIntegerInRange(sequence, 1)
 		|| value.dims[2] !== ASSISTANCE_NOMIC_EMBEDDING_DIMENSIONS
 		|| value.data.length !== lengths.length * Number(sequence)
 			* ASSISTANCE_NOMIC_EMBEDDING_DIMENSIONS) {

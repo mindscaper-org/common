@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { ProductVideoTimelineFilmstripFrameRequest } from '../workspace/product-video-visual-preview-runtime.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 /** A source-frame grid can map between samples; exact rendering owns integer timeline samples. */
 export function createVideoFilmstripFrameRequests(
@@ -14,7 +15,7 @@ export function createVideoFilmstripFrameRequests(
 ): readonly ProductVideoTimelineFilmstripFrameRequest[] {
 	const first = clip.timelineStartFrame;
 	const last = first + clip.durationFrames - 1;
-	if (!Number.isSafeInteger(first) || first < 0 || !Number.isSafeInteger(clip.durationFrames)
+	if (!isSafeIntegerInRange(first, 0) || !Number.isSafeInteger(clip.durationFrames)
 		|| clip.durationFrames < 1 || !Number.isSafeInteger(last)) {
 		throw new RangeError('Filmstrip clip samples must form a bounded non-empty interval.');
 	}

@@ -20,6 +20,7 @@ import {
 	type AudioTrackFreezeV1,
 } from './audio-track-freeze-v21.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export interface InstallAudioTrackFreezeCandidateV21 {
 	readonly trackId: string;
@@ -539,7 +540,7 @@ function sha256Digest(value: unknown, name: string): string {
 }
 
 function positiveSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1 || Object.is(value, -0)) {
+	if (!isSafeIntegerInRange(value, 1) || Object.is(value, -0)) {
 		throw new RangeError(`${name} must be a positive safe integer.`);
 	}
 	return Number(value);

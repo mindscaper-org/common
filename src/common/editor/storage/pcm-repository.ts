@@ -24,6 +24,7 @@ import {
 	type StorageRecord,
 } from './media-records.ts';
 import type { AudioEditorOptimizationMode } from '../performance-preferences.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 interface DecodedPcmChunk {
 	readonly index: number;
@@ -130,7 +131,7 @@ export class PcmRepository {
 		throwIfAborted(signal);
 		if (Array.isArray(record?.channels)) {
 			const channelCount = Number(source?.channelCount);
-			if (Number.isSafeInteger(channelCount) && channelCount > 0 && record.channels.length !== channelCount) {
+			if (isSafeIntegerInRange(channelCount, 1) && record.channels.length !== channelCount) {
 				throw new PcmStorageCorruptionError('Legacy PCM channel count does not match the source.', 'PCM_RECORD_GEOMETRY');
 			}
 			return sourceChunkFromLegacyRecord(record);
@@ -254,7 +255,7 @@ export class PcmRepository {
 					const result = await codec.checksum(payload, options) as CodecResult;
 					const checksum = Number(result.pcmCrc32);
 					if (pcmPayloadByteLength(result.payload) !== payload.byteLength || result.payload === payload
-						|| !Number.isSafeInteger(checksum) || checksum < 0 || checksum > 0xffffffff
+						|| !isSafeIntegerInRange(checksum, 0, 0xffffffff)
 						|| options.pcmCrc32 !== undefined && checksum !== options.pcmCrc32) {
 						throw new Error('The PCM checksum worker returned an invalid result.');
 					}

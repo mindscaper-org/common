@@ -10,6 +10,7 @@ import { isLegacyAupFile } from '../../controller/shared/app-helpers.ts';
 import type { EditorProjectToken } from '../../controller/shared/lifecycle.ts';
 import { editorProjectEditSessionKey } from '../project-edit-session-key.ts';
 import { isExpectedWorkspaceCancellation } from './scape-open-decision-continuation.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 interface RoutedImportController {
 	readonly project?: Readonly<{ id?: unknown; sampleRate?: unknown }> | null;
@@ -175,7 +176,7 @@ function rebaseImportPlacement(options: Readonly<Record<string, unknown>>, fromR
 	delete placement.trackIndex;
 	delete placement.trackPlacement;
 	const frame = placement.timelineStartFrame;
-	if (typeof frame === 'number' && Number.isSafeInteger(frame) && frame >= 0
+	if (typeof frame === 'number' && isSafeIntegerInRange(frame, 0)
 		&& typeof fromRate === 'number' && fromRate > 0 && Number.isSafeInteger(fromRate)
 		&& typeof toRate === 'number' && toRate > 0 && Number.isSafeInteger(toRate)) {
 		placement.timelineStartFrame = scaleSampleFrame(frame, fromRate, toRate, 'point');

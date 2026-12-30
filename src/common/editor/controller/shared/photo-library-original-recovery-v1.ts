@@ -7,6 +7,7 @@ import type { PhotoLibraryOriginalBodyInspectionV1, PhotoLibraryOriginalInspecti
 	PhotoLibraryOriginalRestorationReceiptV1 } from '../../photo-library-original-recovery-port-v1.ts';
 import { normalizeCatalogOriginalRepairBindingV1, readCatalogOriginalRepairSignalV1 } from '../../storage/media-catalog-original-repair-contract.ts';
 import { catalogOriginalId } from '../../storage/media-catalog-original-schema.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 export interface PhotoLibraryOriginalInspectionRequestV1 {
 	readonly inspectOriginals: PhotoLibraryOriginalRecoveryPortV1['inspectOriginals'];
@@ -210,7 +211,7 @@ function readCursor(value: unknown): string | null | undefined {
 }
 function nullableId(value: unknown): string | null { return value === null ? null : catalogOriginalId(value); }
 function integer(value: unknown): number {
-	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) throw new RangeError('Original recovery requires a nonnegative safe revision or count.');
+	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 0)) throw new RangeError('Original recovery requires a nonnegative safe revision or count.');
 	return value;
 }
 function text(value: unknown, maximum: number): string {

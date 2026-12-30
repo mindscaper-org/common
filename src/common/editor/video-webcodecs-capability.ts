@@ -19,6 +19,7 @@
 
 import { initializeBrowserMediaPlatform } from './browser-media-initialization.ts';
 import { createVideoWebCodecsEncoderConfiguration } from './video-webcodecs-producer.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export type VideoWebCodecsTier = 'webcodecs' | 'ffmpeg';
 
@@ -173,7 +174,7 @@ function canvasGeometry(canvas: VideoWebCodecsCanvas) {
 }
 
 function positiveInteger(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1) {
+	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1)) {
 		throw new RangeError(`${name} must be a positive safe integer.`);
 	}
 	return value;

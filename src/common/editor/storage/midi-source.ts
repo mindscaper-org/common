@@ -5,6 +5,7 @@ import { openMidiInstrumentSession } from '../engine/midi-audio-renderer.ts';
 import type { StorageRecord } from './media-records.ts';
 import type { SourceRecordRepository } from './source-record-repository.ts';
 import { createId, PENDING_SOURCE_RETENTION_MS } from './source-write-common.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export const MIDI_SOURCE_STORAGE = 'midi-generated-v1';
 export const MIDI_SOURCE_CHUNK_FRAMES = 1024;
@@ -19,7 +20,7 @@ export async function publishMidiRecipe(records: Pick<SourceRecordRepository, 'p
 	id: string, recipe: MidiSourceRecipe, metadata: Readonly<Record<string, unknown>>): Promise<StorageRecord> {
 	const data = normalizeMidiClipData(recipe.data), instrument = normalizeMidiTrackData({ version: 1, instrument: recipe.instrument }).instrument;
 	const { sampleRate } = recipe, frameCount = Number(metadata.frameCount);
-	if (!id || !Number.isSafeInteger(sampleRate) || sampleRate < 1 || !Number.isSafeInteger(frameCount) || frameCount < 1 || frameCount > sampleRate * 86400) throw new RangeError('Invalid MIDI source geometry.');
+	if (!id || !isSafeIntegerInRange(sampleRate, 1) || !isSafeIntegerInRange(frameCount, 1) || frameCount > sampleRate * 86400) throw new RangeError('Invalid MIDI source geometry.');
 	let channelCount: number = instrument === 'libadlmidi' || instrument === 'fluidsynth' ? 2 : midiBuiltinChannelCount(data);
 	if (typeof instrument !== 'string') {
 		const renderer = await openMidiInstrumentSession(instrument, sampleRate);

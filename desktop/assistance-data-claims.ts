@@ -18,6 +18,7 @@ import {
 	localAssistanceJsonMediaTypes,
 } from '../src/common/editor/assistance/local-assistance-media-contract.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 export const ASSISTANCE_DATA_CLAIM_VERSION = 1;
 
@@ -250,7 +251,7 @@ function roleMediaType<Role extends string>(
 
 
 function byteLength(value: unknown, message: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1
+	if (!isSafeIntegerInRange(value, 1)
 		|| Number(value) > HELPER_DATA_PLANE_MAXIMUM_BYTES) {
 		throw new RangeError(message);
 	}

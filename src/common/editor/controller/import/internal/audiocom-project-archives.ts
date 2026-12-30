@@ -4,6 +4,7 @@ import type { AudiocomArchiveSnapshot, AudiocomProjectArchive, AudiocomProjectAr
 import { createAudiocomProjectArchiveClient } from './audiocom-project-archive-client.ts';
 import { AudiocomApiError } from './audiocom-api-client.ts';
 import { projectBindings } from './audiocom-project-bindings.ts';
+import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
 
 const empty = (): AudiocomArchiveSnapshot => ({ supported: false, formats: [], maximumBytes: 100000000,
 	results: [], page: 1, hasNext: false, status: 'idle' });
@@ -64,7 +65,7 @@ export function createProjectArchives(options: AudiocomProjectArchiveOptions): A
 			});
 		},
 		async refresh(page) {
-			if (!snapshot.supported || !Number.isSafeInteger(page) || page < 1) return;
+			if (!snapshot.supported || !isSafeIntegerInRange(page, 1)) return;
 			await operation('loading', async signal => {
 				const listed = await client.list(page, signal); signal.throwIfAborted();
 				for (const [localId, saved] of savedProjects) {

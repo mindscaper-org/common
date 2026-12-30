@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { audacityXmlAttribute } from './audacity-binary-xml.js';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export interface AudacityRecoveryNode {
 	name: string;
@@ -34,12 +35,12 @@ export function resolveAudacityRecoverySpans(
 		const blockId = Number(attribute(block, 'blockid', 0));
 		const authoredStart = attribute(block, 'start', null);
 		const start = authoredStart === null ? null : Number(authoredStart);
-		if (!Number.isSafeInteger(blockId) || start !== null && (!Number.isSafeInteger(start) || start < 0)) {
+		if (!Number.isSafeInteger(blockId) || start !== null && (!isSafeIntegerInRange(start, 0))) {
 			throw new Error('Invalid Audacity block position or ID.');
 		}
 		return { block, blockId, start };
 	});
-	if (!Number.isSafeInteger(length) || length < 0 || length > 0 && !references.length
+	if (!isSafeIntegerInRange(length, 0) || length > 0 && !references.length
 		|| (references[0]?.start ?? 0) !== 0) throw new Error('Invalid Audacity sequence length or first block position.');
 
 	const spans: BlockSpan[] = [];
@@ -70,7 +71,7 @@ export function resolveAudacityRecoverySpans(
 				if (unknown.length && !editing) throw new Error('Ambiguous implicit Audacity block positions.');
 				unknown.push(blockIndex - regionIndex);
 			} else {
-				if (!Number.isSafeInteger(samples) || samples < 1) throw new Error('Invalid Audacity block length.');
+				if (!isSafeIntegerInRange(samples, 1)) throw new Error('Invalid Audacity block length.');
 				remaining -= samples;
 			}
 			counts.push(samples);

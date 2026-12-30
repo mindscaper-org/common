@@ -29,6 +29,7 @@ import {
 import { VIDEO_TIMING_ASSET_MAXIMUM_FRAMES } from './video-timing-asset-reference.ts';
 
 import { boundedTimingRuns, readProgressiveIsoSampleTiming } from './video-progressive-iso-timing.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export interface VideoTimingDemuxTrack {
 	readonly timescale: number;
@@ -452,7 +453,7 @@ function readTimeToSample(bytes: Uint8Array, box: Box | null): bigint[] | null {
 		const offset = box.body + 8 + entry * 8;
 		const count = Number(bigEndianUnsigned(bytes, offset, offset + 4));
 		const duration = bigEndianUnsigned(bytes, offset + 4, offset + 8);
-		if (!Number.isSafeInteger(count) || count < 0
+		if (!isSafeIntegerInRange(count, 0)
 			|| durations.length + count > VIDEO_TIMING_ASSET_MAXIMUM_FRAMES) return null;
 		for (let sample = 0; sample < count; sample += 1) durations.push(duration);
 	}
@@ -478,7 +479,7 @@ function readCompositionOffsets(
 		// Version 1 offsets are signed, which is how a file states that a frame is
 		// presented before the one it is decoded after.
 		const value = version === 1 && raw >= 0x8000_0000n ? raw - 0x1_0000_0000n : raw;
-		if (!Number.isSafeInteger(count) || count < 0 || offsets.length + count > sampleCount) return null;
+		if (!isSafeIntegerInRange(count, 0) || offsets.length + count > sampleCount) return null;
 		for (let sample = 0; sample < count; sample += 1) offsets.push(value);
 	}
 	return offsets;

@@ -18,6 +18,7 @@ import {
 import { portableFileStem } from './portable-file-stem.ts';
 import { allocateEdlReelNames, type EdlReelName } from './edl-reel-names.ts';
 import { normalizeRational, type Rational } from './timeline-time.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /**
  * CMX3600 EDL export.
@@ -216,7 +217,7 @@ function timecode(
 	dropFrame: boolean,
 	label: string,
 ): string {
-	if (!Number.isSafeInteger(frames) || Number(frames) < 0) {
+	if (!isSafeIntegerInRange(frames, 0)) {
 		throw annotateFormatFileFailure(new RangeError(`EDL ${label} must be a non-negative frame count.`), 'edl', 'TIMECODE');
 	}
 	const fields = sequenceTimecodeFromFrameCount(Number(frames), rate, dropFrame);

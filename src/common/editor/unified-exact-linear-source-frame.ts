@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { applyPreparedManagedSdrGradeStackLinearChannelsV1, type PreparedManagedSdrGradeStackV1 } from './video-color-management-v27.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 const CHECK = AbortSignal.prototype.throwIfAborted;
 
@@ -27,8 +28,7 @@ export function gradeUnifiedExactLinearSourceFrame(
 	if (palette) {
 		const source: unknown = Object.getOwnPropertyDescriptor(frame, 'pixels')?.value;
 		const width: unknown = Object.getOwnPropertyDescriptor(frame, 'width')?.value;
-		if (source instanceof Uint8Array && typeof width === 'number' && Number.isSafeInteger(width)
-			&& width > 0 && pixels.length % (width * 4) === 0 && source.length === pixels.length) {
+		if (source instanceof Uint8Array && typeof width === 'number' && isSafeIntegerInRange(width, 1) && pixels.length % (width * 4) === 0 && source.length === pixels.length) {
 			const rowLength = width * 4;
 			for (let start = 0; start < pixels.length; start += rowLength) {
 				if (signal !== undefined) Reflect.apply(CHECK, signal, []);

@@ -21,6 +21,7 @@ import {
 } from './helper-native-ofx-video-timing-grant.ts';
 import { HelperContractViolationError } from './helper-wire-admission.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 export interface HelperOfxInputFrameGrant {
 	/** Exact OpenFX input name carried by the V12 node. */
@@ -219,7 +220,7 @@ function rgbaGeometry(
 }
 
 function positiveInteger(value: unknown, label: string, maximum: number): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > maximum) {
+	if (!isSafeIntegerInRange(value, 1) || Number(value) > maximum) {
 		unsafe(`An ${label} is outside its positive integer bound.`);
 	}
 	return Number(value);

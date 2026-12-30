@@ -24,6 +24,7 @@ import {
 	ofxPluginFingerprint,
 	type OfxPluginDescriptorV1,
 } from './native-ofx-descriptor.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export const OFX_CONSENT_STATES = Object.freeze([
 	'discovered', 'consented', 'enabled', 'revoked', 'quarantined',
@@ -134,7 +135,7 @@ export function recordOfxFailure(
 	if (!(OFX_FAILURE_KINDS as readonly string[]).includes(kind)) {
 		throw new OfxConsentError('An OFX failure must name a known kind.');
 	}
-	if (!Number.isSafeInteger(atMs) || atMs < 0) {
+	if (!isSafeIntegerInRange(atMs, 0)) {
 		throw new OfxConsentError('An OFX failure requires a non-negative safe-integer timestamp.');
 	}
 	const cutoff = atMs - OFX_QUARANTINE_WINDOW_MS;

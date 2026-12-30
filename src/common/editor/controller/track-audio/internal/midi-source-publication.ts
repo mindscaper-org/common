@@ -5,6 +5,7 @@ import { createAudioSource } from '../../../project-media-factory.ts';
 import { SOURCE_CHUNK_FRAMES } from '../../../source-pcm-contract.ts';
 import { createNonImportedSourceProvenance } from '../../../source-provenance-root.ts';
 import type { MidiServiceDependencies } from '../midi-service-types.ts';
+import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
 
 /** Compile MIDI into bounded PCM blocks accepted by every maintained playback backend. */
 export async function publishMidiSource(
@@ -15,7 +16,7 @@ export async function publishMidiSource(
 	const noteEnd = data.notes.reduce((end, note) => Math.max(end, note.startFrame + note.durationFrames), minimumFrames);
 	const frameCount = [...interchange?.events ?? [], ...interchange?.tempos ?? [], ...interchange?.signatures ?? []]
 		.reduce((end, event) => Math.max(end, event.frame + 1), noteEnd);
-	if (!Number.isSafeInteger(frameCount) || frameCount < 1 || frameCount > sampleRate * 86_400) {
+	if (!isSafeIntegerInRange(frameCount, 1) || frameCount > sampleRate * 86_400) {
 		throw new RangeError('MIDI audio must have a positive duration of at most 24 hours.');
 	}
 	const id = dependencies.createId('midi-source');

@@ -15,6 +15,7 @@ import {
 	type SequenceTimingView,
 } from '../../../sequence-timing-model.ts';
 import type { EditorControllerLifetime } from '../../shared/lifecycle.ts';
+import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
 
 export interface SequenceTimingServiceDependencies {
 	readonly lifetime: Pick<EditorControllerLifetime, 'assertActive'>;
@@ -47,7 +48,7 @@ export function createSequenceTimingService(
 	const project = (): SequenceTimingProject => dependencies.getProject() as SequenceTimingProject;
 	const sampleRate = (): number => {
 		const rate = Number(project().sampleRate);
-		if (!Number.isSafeInteger(rate) || rate <= 0) throw new RangeError('A project sample rate is required.');
+		if (!isSafeIntegerInRange(rate, 1)) throw new RangeError('A project sample rate is required.');
 		return rate;
 	};
 	const view = (sequenceId?: string): SequenceTimingView => {

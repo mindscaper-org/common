@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { dialogueFeatures, dialogueFeatureDistance } from './dialogue-alignment-features.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export const DIALOGUE_MAXIMUM_SECONDS = 30;
 export interface DialogueAlignmentRequest {
@@ -99,7 +100,7 @@ export function dialogueSourceAtOutput(alignment: DialogueAlignment, frame: numb
 }
 
 export function validateDialoguePcm(channels: readonly Float32Array[], rate: number): void {
-	if (!Number.isSafeInteger(rate) || rate < 8000 || rate > 192000) throw new RangeError('Unsupported dialogue sample rate.');
+	if (!isSafeIntegerInRange(rate, 8000, 192000)) throw new RangeError('Unsupported dialogue sample rate.');
 	if (!Array.isArray(channels) || channels.length < 1 || channels.length > 2) throw new RangeError('Dialogue requires mono or stereo audio.');
 	const length = channels[0]?.length ?? 0;
 	if (length < rate * .25 || length > rate * DIALOGUE_MAXIMUM_SECONDS) throw new RangeError('Select dialogue between 0.25 and 30 seconds long.');

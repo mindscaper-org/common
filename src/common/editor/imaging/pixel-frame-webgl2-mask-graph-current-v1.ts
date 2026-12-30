@@ -6,6 +6,7 @@ import { captureLinearKernelDescriptorV1, type LinearKernelDescriptorV1 } from '
 import { prepareVideoMaskMatteBrushInputsV1 } from './image-develop-brush-mask-v1.ts';
 import type { BrushMaskResourceReferenceV1 } from './brush-mask-resource-v1.ts';
 import { preparePixelFrameWebGl2MaskNodeUniformsCurrentV1, type PixelFrameWebGl2MaskNodeUniformsCurrentV1 } from './pixel-frame-webgl2-mask-node-current-v1.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export interface PixelFrameWebGl2MaskGraphStepCurrentV1 {
 	readonly nodeId: string;
@@ -128,11 +129,11 @@ export function readPixelFrameWebGl2MaskGraphCurrentV1(value: unknown): Readonly
 export function writePixelFrameWebGl2MaskPathEdgesCurrentV1(value: unknown, stepIndex: number, firstEdge: number,
 	target: Float32Array<ArrayBuffer>): number {
 	const plan = readPixelFrameWebGl2MaskGraphCurrentV1(value), state = PREPARED.get(plan)!;
-	if (!Number.isSafeInteger(stepIndex) || stepIndex < 0 || stepIndex >= plan.steps.length) throw new RangeError('Mask path step is outside its plan.');
+	if (!isSafeIntegerInRange(stepIndex, 0) || stepIndex >= plan.steps.length) throw new RangeError('Mask path step is outside its plan.');
 	const node = state.nodes.get(plan.steps[stepIndex]!.nodeId)!;
 	if (node.kind !== 'vector-path') throw new TypeError('Only a prepared vector path owns edge payload.');
 	const total = plan.steps[stepIndex]!.uniforms.pathEdges;
-	if (!Number.isSafeInteger(firstEdge) || firstEdge < 0 || firstEdge >= total || firstEdge % EDGE_BATCH !== 0) throw new RangeError('Mask path edge bank offset is invalid.');
+	if (!isSafeIntegerInRange(firstEdge, 0) || firstEdge >= total || firstEdge % EDGE_BATCH !== 0) throw new RangeError('Mask path edge bank offset is invalid.');
 	if (Reflect.apply(TAG, target, []) !== 'Float32Array') throw new TypeError('Mask path upload requires native Float32 storage.');
 	const backing = Reflect.apply(BUFFER, target, []) as ArrayBuffer;
 	if (Reflect.apply(RESIZABLE, backing, []) || Reflect.apply(OFFSET, target, []) !== 0

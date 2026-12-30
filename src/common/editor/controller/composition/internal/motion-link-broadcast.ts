@@ -3,6 +3,7 @@ import { motionLinkNonce } from '../../../motion-link-wire.ts';
 import { motionLinkOrigin } from '../../../motion-link-connection-urls.ts';
 import { relayMotionLinkBroadcast } from './motion-link-broadcast-relay.ts';
 import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
 
 export interface MotionLinkBroadcastConnection { readonly session: string; readonly port: MessagePort; readonly closed: Promise<void>; dispose(): void }
 interface Options { readonly cap: string; readonly peerOrigin: string; readonly session?: string; readonly signal?: AbortSignal; readonly timeoutMs?: number }
@@ -10,7 +11,7 @@ function rendezvous(options: Options, initiate: boolean) {
 	const cap = motionLinkNonce(options.cap); const peerOrigin = motionLinkOrigin(options.peerOrigin);
 	const session = options.session === undefined ? undefined : motionLinkNonce(options.session);
 	if (initiate && !session) throw new Error('Motion bridge requires a session.');
-	const timeout = options.timeoutMs ?? 60_000; if (!Number.isSafeInteger(timeout) || timeout < 10 || timeout > 120_000) throw new RangeError('Motion bridge timeout is outside its range.');
+	const timeout = options.timeoutMs ?? 60_000; if (!isSafeIntegerInRange(timeout, 10, 120_000)) throw new RangeError('Motion bridge timeout is outside its range.');
 	const channel = new BroadcastChannel(`motionscaper-composition-link:${cap}`); let settled = false; let relay: (() => void) | null = null;
 	let resolve!: (value: MotionLinkBroadcastConnection) => void; let reject!: (error: unknown) => void;
 	const connection = new Promise<MotionLinkBroadcastConnection>((yes, no) => { resolve = yes; reject = no; });

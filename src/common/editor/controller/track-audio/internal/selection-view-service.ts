@@ -18,6 +18,7 @@ import type {
 	SelectionViewServiceRuntime,
 	SelectionViewSnapOverrides,
 } from './selection-view-service-types.d.ts';
+import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
 
 export type * from './selection-view-service-types.d.ts';
 
@@ -187,7 +188,7 @@ export function createSelectionViewService<
 	) {
 		const project = getProject();
 		if (!project) throw createLocalizedError(Error, copy, 'v2Required');
-		if (options.nativeTime && ![startFrame, endFrame].every(frame => typeof frame === 'number' && Number.isSafeInteger(frame) && frame >= 0)) throw createLocalizedError(RangeError, copy, 'invalidFrameValue', undefined, { fallback: 'Invalid frame value.' });
+		if (options.nativeTime && ![startFrame, endFrame].every(frame => typeof frame === 'number' && isSafeIntegerInRange(frame, 0))) throw createLocalizedError(RangeError, copy, 'invalidFrameValue', undefined, { fallback: 'Invalid frame value.' });
 		return applySelectionRange(project, startFrame, endFrame, details, false, true, options.nativeTime === true);
 	}
 

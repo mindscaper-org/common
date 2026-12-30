@@ -11,6 +11,7 @@ import type {
 import { findNativeLegacyVideoFormat, NATIVE_LEGACY_VIDEO_FORMATS } from '../../native-legacy-video-formats.ts';
 import { NativeMediaImageSequenceError, type NativeMediaImageSequenceRateV1 } from '../../native-media-image-sequence.ts';
 import EditorControlLabel from '../EditorControlLabel.tsx';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 export default function FramescaperNativeProjectActionPanel({
 	copy, surface, projectActions, title, sequenceRate,
@@ -176,7 +177,7 @@ function RationalRateFields({
 /** User-entered numerator/denominator pairs need not already be in lowest terms. */
 function frameRateFromInputs(numerator: string, denominator: string): Readonly<{ num: number; den: number }> {
 	const num = Number(numerator), den = Number(denominator);
-	if (![num, den].every(value => Number.isSafeInteger(value) && value >= 1 && value <= 1_000_000)) return { num, den };
+	if (![num, den].every(value => isSafeIntegerInRange(value, 1, 1_000_000))) return { num, den };
 	let divisor = num, remainder = den;
 	while (remainder !== 0) [divisor, remainder] = [remainder, divisor % remainder];
 	return { num: num / divisor, den: den / divisor };

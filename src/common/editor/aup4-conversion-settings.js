@@ -23,6 +23,7 @@ import {
 	powerOfTwo,
 } from './aup4-conversion-values.js';
 import { clamp as clampNumber } from '../foundation/number-clamp.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export function readEnvelope(clipNode, projectRate, trimLeftSeconds, durationFrames) {
 	const envelope = audacityXmlChildren(clipNode, 'envelope')[0];
@@ -109,5 +110,5 @@ export function readSpectrogram(node, sampleRate, projectRate = sampleRate) {
 
 export function readPitchAndSpeedPreset(node) {
 	const value = Number(audacityXmlAttribute(node, 'pitchAndSpeedPreset', 0));
-	return Number.isSafeInteger(value) && value >= 0 && value <= 0x7fff_ffff ? value : 0;
+	return isSafeIntegerInRange(value, 0, 0x7fff_ffff) ? value : 0;
 }

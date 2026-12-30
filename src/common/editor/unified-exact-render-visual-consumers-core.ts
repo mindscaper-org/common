@@ -20,6 +20,7 @@ import type { VideoVisualPresentationV1 } from './video-visual-presentation-v27.
 import {
 	resolveVideoTransitionV1,
 } from './video-transition-resolution.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export interface UnifiedExactRenderVisualFrameRequestV13 {
 	readonly sequencePosition: RationalInput;
@@ -414,7 +415,7 @@ function transitionContains(node: UnifiedExactRenderTransitionNode, position: Ra
 
 function exactPosition(value: RationalInput): Rational {
 	if (typeof value === 'number') {
-		if (!Number.isSafeInteger(value) || value < 0) throw new RangeError('V13 sequence position must be exact and non-negative.');
+		if (!isSafeIntegerInRange(value, 0)) throw new RangeError('V13 sequence position must be exact and non-negative.');
 		return Object.freeze({ num: value, den: 1 });
 	}
 	if (!value || !Number.isSafeInteger(value.num) || !Number.isSafeInteger(value.den)

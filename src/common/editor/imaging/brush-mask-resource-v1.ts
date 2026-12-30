@@ -3,6 +3,7 @@
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../../foundation/closed-domain-value.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export const BRUSH_MASK_RESOURCE_LIMITS_V1 = Object.freeze({ maximumSide: 1024, maximumPixels: 1_048_576,
 	headerBytes: 16, maximumBodyBytes: 1_048_592 });
@@ -95,7 +96,7 @@ function admitReference(value: unknown): Readonly<BrushMaskResourceReferenceV1> 
 	return canonical;
 }
 function dimension(value: unknown): number {
-	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1 || value > 1024) throw new RangeError('Brush dimensions require integers from 1 through 1024.');
+	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1, 1024)) throw new RangeError('Brush dimensions require integers from 1 through 1024.');
 	return value;
 }
 function captureSignal(input: Readonly<Record<string, unknown>>): AbortSignal | undefined {

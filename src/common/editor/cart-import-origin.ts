@@ -2,6 +2,7 @@
 
 import { scaleCartPostTimers } from './cart-sample-clock.ts';
 import { normalizeCartMetadata, type CartMetadata, type CartMetadataInput } from './cart-metadata.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /** Promote source-relative CART timers into the clock and origin of the receiving timeline. */
 export function cartMetadataAtImportOrigin(
@@ -10,7 +11,7 @@ export function cartMetadataAtImportOrigin(
 	projectSampleRate: number,
 	timelineStartFrame: number,
 ): CartMetadata {
-	if (!Number.isSafeInteger(timelineStartFrame) || timelineStartFrame < 0) {
+	if (!isSafeIntegerInRange(timelineStartFrame, 0)) {
 		throw new RangeError('CART import origin must be a non-negative safe sample frame.');
 	}
 	const scaled = scaleCartPostTimers(input, sourceSampleRate, projectSampleRate)!;

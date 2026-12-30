@@ -3,6 +3,7 @@
 import type { VideoCaptionTrackV1 } from './video-caption-track-v27.ts';
 import { hasOnlyUnicodeScalars } from './unicode-scalar-text.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export const VIDEO_CAPTION_INTERCHANGE_FORMATS_V1 = Object.freeze([
 	'srt', 'webvtt', 'imsc1.1',
@@ -104,7 +105,7 @@ export function resolveCaptionInterchangeFormat(value: unknown): VideoCaptionInt
 }
 
 export function resolveCaptionSampleRate(value: unknown): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > 768_000) {
+	if (!isSafeIntegerInRange(value, 1, 768_000)) {
 		throw new RangeError('Caption interchange sampleRate must be a positive safe integer no greater than 768000.');
 	}
 	return Number(value);
@@ -128,7 +129,7 @@ export function resolveCaptionInterchangeLimits(
 	};
 	for (const key of Object.keys(VIDEO_CAPTION_INTERCHANGE_HARD_LIMITS_V1) as (keyof VideoCaptionInterchangeLimitsV1)[]) {
 		const candidate = resolved[key];
-		if (!Number.isSafeInteger(candidate) || candidate < 1) {
+		if (!isSafeIntegerInRange(candidate, 1)) {
 			throw new RangeError(`Caption interchange ${key} must be a positive safe integer.`);
 		}
 		if (candidate > VIDEO_CAPTION_INTERCHANGE_HARD_LIMITS_V1[key]) {

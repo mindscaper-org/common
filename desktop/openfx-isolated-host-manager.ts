@@ -35,6 +35,7 @@ import {
 } from '../src/common/editor/native-ofx-host-contract-v2.ts';
 import { canonicalizeNativeMediaSummaryValue } from '../src/common/editor/native-media-plan-canonical-form.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 const MAXIMUM_RUNTIME_PROCESSES = 128;
 
@@ -98,7 +99,7 @@ export class OfxIsolatedHostManager {
 			throw new TypeError('OpenFX isolation requires scanner and runtime factories.');
 		}
 		const maximum = options.maximumRuntimeProcesses ?? MAXIMUM_RUNTIME_PROCESSES;
-		if (!Number.isSafeInteger(maximum) || maximum < 1 || maximum > MAXIMUM_RUNTIME_PROCESSES) {
+		if (!isSafeIntegerInRange(maximum, 1) || maximum > MAXIMUM_RUNTIME_PROCESSES) {
 			throw new RangeError('OpenFX isolation admits between one and 128 runtime processes.');
 		}
 		this.#createScanner = options.createScanner;

@@ -6,6 +6,7 @@ import {
 	type VideoRetimeExactOrdinalAuthority,
 } from './video-retime-exact-ordinal-authority.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export interface OfxRetimerSourceTimeV1 {
 	readonly parameter: 'SourceTime';
@@ -80,7 +81,7 @@ function closedRequest(value: unknown): Readonly<{
 	const outputOrdinal = read('outputOrdinal');
 	const clipId = read('clipId');
 	const sourceId = read('sourceId');
-	if (!Number.isSafeInteger(outputOrdinal) || Number(outputOrdinal) < 0) {
+	if (!isSafeIntegerInRange(outputOrdinal, 0)) {
 		throw new RangeError('OFX Retimer SourceTime outputOrdinal must be a non-negative safe integer.');
 	}
 	if (typeof clipId !== 'string' || clipId.length < 1 || typeof sourceId !== 'string' || sourceId.length < 1) {

@@ -17,6 +17,7 @@ import {
 } from './native-services-watch-import-contract.ts';
 import type { FramescaperNativeWatchEntry } from './native-services-watch-repository.ts';
 import { FRAMESCAPER_PROJECT_WATCH_BIN_ID } from '../src/common/editor/native-watch-target.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 export {
 	framescaperNativeWatchImportClaim,
@@ -339,7 +340,7 @@ function opaqueId(value: unknown, label: string): string {
 }
 
 function nonNegativeInteger(value: unknown, label: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`Invalid ${label}.`);
+	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`Invalid ${label}.`);
 	return Number(value);
 }
 

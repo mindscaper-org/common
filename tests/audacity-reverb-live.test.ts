@@ -10,6 +10,7 @@ import {
 	audacityBrowserReverbTailFrames,
 	type ReverbParams,
 } from '../src/common/editor/audacity-effects/reverb-parameters.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 const SAMPLE_RATE = 8_000;
 const PRESETS: readonly Partial<ReverbParams>[] = [
@@ -200,7 +201,7 @@ test('reverb declares a finite conservative tail that covers its wet decay', () 
 		toneHigh: 0, wetGainDb: 12, dryGainDb: 12, stereoWidth: 100, wetOnly: true,
 	};
 	const tail = audacityBrowserReverbTailFrames(SAMPLE_RATE, params);
-	assert.ok(Number.isSafeInteger(tail) && tail > 0);
+	assert.ok(isSafeIntegerInRange(tail, 1));
 	assert.ok(tail < SAMPLE_RATE * 60, 'the conservative maximum remains a bounded audio tail');
 	assert.ok(tail >= audacityBrowserReverbTailFrames(SAMPLE_RATE, PRESETS[0]));
 	const processor = new ReverbLiveProcessor(SAMPLE_RATE, params);

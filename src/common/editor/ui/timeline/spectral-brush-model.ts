@@ -5,6 +5,7 @@ import {
 	type SpectrogramScale,
 } from './geometry.ts';
 import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 const MINIMUM_BRUSH_RADIUS_PIXELS = 4;
 
@@ -107,13 +108,13 @@ function finiteNonNegative(value: unknown, name: string): number {
 
 function safePositiveInteger(value: unknown, name: string): number {
 	const number = Number(value);
-	if (!Number.isSafeInteger(number) || number <= 0) throw new RangeError(`${name} must be a positive safe integer.`);
+	if (!isSafeIntegerInRange(number, 1)) throw new RangeError(`${name} must be a positive safe integer.`);
 	return number;
 }
 
 function safeNonNegativeInteger(value: unknown, name: string): number {
 	const number = Number(value);
-	if (!Number.isSafeInteger(number) || number < 0) throw new RangeError(`${name} must be a non-negative safe integer.`);
+	if (!isSafeIntegerInRange(number, 0)) throw new RangeError(`${name} must be a non-negative safe integer.`);
 	return number;
 }
 

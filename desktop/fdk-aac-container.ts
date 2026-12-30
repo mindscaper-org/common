@@ -12,6 +12,7 @@ import { AAC_PACKET_FRAMES, supportsFdkAacGeometry } from './fdk-aac-geometry.ts
 import { AAC_RATES, exactHeAacAudioSpecificConfig, heAacAudioSpecificConfig } from '../src/common/editor/aac-export-profile.ts';
 import { readIsoAudioPresentationEnd } from '../src/common/editor/iso-audio-presentation-edit.ts';
 import { createIsoBoxReader, type IsoBox } from '../src/common/editor/iso-box-reader.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 type Geometry = Readonly<{ sampleRate: number; channelCount: number }>;
 type DecodePlan = Geometry & Readonly<{
@@ -231,7 +232,7 @@ async function writeHeAacPresentationDuration(file: FileHandle, path: string, fr
 	}
 	const timescale = mvhdBytes.getUint32(movieVersion ? 20 : 12);
 	const duration = Math.round(frames * timescale / rate);
-	if (!Number.isSafeInteger(duration) || duration < 1 || duration > 0xffff_ffff
+	if (!isSafeIntegerInRange(duration, 1, 0xffff_ffff)
 		|| Math.round(duration * rate / timescale) !== frames) {
 		throw new RangeError('The HE-AAC v1 presentation duration is outside its movie clock.');
 	}

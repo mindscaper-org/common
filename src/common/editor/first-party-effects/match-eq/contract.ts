@@ -1,9 +1,10 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { estimateAudacityEffectPeakBytes } from '../../audacity-effects/contracts.js';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 export function matchEqOutputFrames(frames: number): number {
-	if (!Number.isSafeInteger(frames) || frames <= 0) throw new RangeError('inputFrames must be a positive safe integer.');
+	if (!isSafeIntegerInRange(frames, 1)) throw new RangeError('inputFrames must be a positive safe integer.');
 	return frames;
 }
 

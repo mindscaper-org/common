@@ -3,6 +3,7 @@
 import { crc32 } from './wavpack/pcm.js';
 import { audacityXmlAttribute, audacityXmlChildren } from './audacity-binary-xml.js';
 import { AUP4_MAX_BLOCK_SAMPLES } from './aup4-profile-values.js';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 type XmlNode = Parameters<typeof audacityXmlAttribute>[0];
 const attribute = audacityXmlAttribute as (node: XmlNode, name: string, fallback?: unknown) => unknown;
@@ -67,7 +68,7 @@ export function audacityExportBlockRanges(variant: ExportVariant, channel: numbe
 	const starts = blocks.map((block) => Number(attribute(block, 'start', -1)));
 	const valid = starts.length > 0 && starts[0] === 0
 		&& Number(attribute(sequence, 'numsamples', -1)) === frames
-		&& starts.every((start, index) => Number.isSafeInteger(start) && start >= 0 && start < frames
+		&& starts.every((start, index) => isSafeIntegerInRange(start, 0) && start < frames
 			&& (index === 0 || start > starts[index - 1]!));
 	const boundaries = valid ? starts : [0];
 	const ranges: BlockRange[] = [];

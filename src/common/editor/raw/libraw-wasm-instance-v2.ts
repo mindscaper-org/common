@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { PixelFrameV1 } from '../imaging/pixel-frame-contract-v1.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export type RawRecoveryProfileV2 = 'linear-headroom-v1' | 'highlight-recovery-v1';
 export type RawRecoveryPixelFrameV2 = Extract<PixelFrameV1, { descriptor: { sampleFormat: 'float32' } }>;
@@ -133,7 +134,7 @@ function boundedMemory(memory: WebAssembly.Memory): void {
 }
 function integer(native: Native, name: FunctionName): number {
 	const value = native.calls[name](); boundedMemory(native.memory);
-	if (!Number.isSafeInteger(value) || value < 0) throw new RangeError(`LibRaw recovery ${name} returned an invalid scalar.`);
+	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`LibRaw recovery ${name} returned an invalid scalar.`);
 	return value;
 }
 function dimension(native: Native, name: FunctionName): number {
@@ -141,7 +142,7 @@ function dimension(native: Native, name: FunctionName): number {
 }
 function span(native: Native, pointer: number, length: number, alignment: number): Uint8Array<ArrayBuffer> {
 	boundedMemory(native.memory);
-	if (!Number.isSafeInteger(pointer) || pointer < 1 || pointer % alignment !== 0 || pointer + length > native.memory.buffer.byteLength) {
+	if (!isSafeIntegerInRange(pointer, 1) || pointer % alignment !== 0 || pointer + length > native.memory.buffer.byteLength) {
 		throw new RangeError('LibRaw recovery pointer exceeds its admitted native memory.');
 	}
 	return new NativeBytes(native.memory.buffer, pointer, length);

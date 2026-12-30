@@ -8,6 +8,7 @@
 import { initializePffft } from '../pffft.js';
 import { buildEqualizationKernel } from './spectral-equalization-curves.js';
 import { filterCurveGain, type FilterCurvePoint } from './filter-curve.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 interface ResponseBasis {
 	readonly kernelLength: number;
@@ -53,7 +54,7 @@ export async function filterCurveResponse(
 
 function responseBasis(kernelLength: number, sampleRate: number, frequencies: readonly number[]): ResponseBasis | null {
 	const half = (kernelLength - 1) / 2;
-	if (!Number.isSafeInteger(half) || half < 0 || !Number.isFinite(sampleRate) || sampleRate <= 0
+	if (!isSafeIntegerInRange(half, 0) || !Number.isFinite(sampleRate) || sampleRate <= 0
 		|| frequencies.length > 1_024 || frequencies.length * (half + 1) * Float64Array.BYTES_PER_ELEMENT > MAXIMUM_BASIS_BYTES
 		|| frequencies.some(frequency => !Number.isFinite(frequency))) return null;
 	if (retainedBasis?.kernelLength === kernelLength && retainedBasis.sampleRate === sampleRate

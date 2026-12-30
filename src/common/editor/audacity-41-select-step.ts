@@ -2,6 +2,7 @@
 
 import { createMacroCommandStep } from './macro-command-steps.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export const AUDACITY_41_SELECT_HANDLER = 'trackedit/select';
 
@@ -35,7 +36,7 @@ function trackRange(first: unknown, count: unknown, mode: unknown, projectTrackC
 }
 
 function positiveTrackNumber(value: unknown): number {
-	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1 || value > 0x7fff_ffff) {
+	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1, 0x7fff_ffff)) {
 		throw new RangeError('Audacity Select needs positive track numbers and counts.');
 	}
 	return value;

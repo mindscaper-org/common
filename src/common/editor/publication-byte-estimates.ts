@@ -13,6 +13,7 @@ import {
 	WAVEFORM_PEAK_BLOCK_SIZES,
 	WAVEFORM_PEAK_FLOAT32_VALUES_PER_BUCKET,
 } from './waveform-peak-contract.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 const MAXIMUM_PCM_CONTAINER_CHUNKS = 0xffff_ffffn;
 const MAXIMUM_SAFE_BYTES = BigInt(Number.MAX_SAFE_INTEGER);
@@ -155,7 +156,7 @@ function ceilDiv(value: bigint, divisor: bigint): bigint {
 
 function safeNonNegativeInteger(value: unknown, field: string): number {
 	const normalized = Number(value);
-	if (!Number.isSafeInteger(normalized) || normalized < 0) {
+	if (!isSafeIntegerInRange(normalized, 0)) {
 		throw new RangeError(`${field} must be a safe non-negative integer.`);
 	}
 	return normalized;

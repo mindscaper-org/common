@@ -10,6 +10,7 @@ import {
 	normalizeCatalogOriginalRoot,
 	type CatalogOriginalReferenceV1, type CatalogOriginalRootV1,
 } from './media-catalog-original-schema.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export const throwIfCatalogCustodyAborted = createAbortGuard('Catalog original custody was cancelled.');
 
@@ -26,7 +27,7 @@ export async function assertNoCatalogOriginalRoot(store: IDBObjectStore, assetId
 
 export function catalogOriginalCount(record: StorageRecord): number {
 	const count = record[CATALOG_ORIGINAL_COUNT_FIELD];
-	return Number.isSafeInteger(count) && Number(count) > 0 ? Number(count) : 0;
+	return isSafeIntegerInRange(count, 1) ? Number(count) : 0;
 }
 
 export async function makeCatalogOriginalRoot(
@@ -153,7 +154,7 @@ function nextCount(media: StorageRecord | null, root: CatalogOriginalRootV1, del
 		throw new Error('Retained catalog original media identity changed.');
 	}
 	const previous = media[CATALOG_ORIGINAL_COUNT_FIELD] ?? 0;
-	if (!Number.isSafeInteger(previous) || Number(previous) < 0) throw new Error('Catalog retention count is corrupt.');
+	if (!isSafeIntegerInRange(previous, 0)) throw new Error('Catalog retention count is corrupt.');
 	const next = Math.max(0, Number(previous) + delta);
 	if (!Number.isSafeInteger(next)) throw new Error('Catalog retention count exceeds its safe integer budget.');
 	return next;

@@ -20,6 +20,7 @@ import {
 	type OfxConsentState,
 } from './native-ofx-consent.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export const FRAMESCAPER_OPENFX_PLUGIN_ACTIONS = Object.freeze([
 	'enable', 'revoke', 'clear-quarantine',
@@ -162,5 +163,5 @@ function exactRecord(
 }
 
 function nonNegative(value: unknown): boolean {
-	return Number.isSafeInteger(value) && Number(value) >= 0;
+	return isSafeIntegerInRange(value, 0);
 }

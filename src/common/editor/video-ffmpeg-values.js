@@ -10,6 +10,7 @@
  */
 
 import { normalizeVideoDeliveryColor } from './video-delivery-color.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export function mappedValue(mapping, key) {
 	if (mapping instanceof Map) return mapping.get(key);
@@ -44,7 +45,7 @@ export function nonEmptyString(value, name) {
 
 export function nonNegativeInteger(value, name) {
 	const number = Number(value);
-	if (!Number.isSafeInteger(number) || number < 0) {
+	if (!isSafeIntegerInRange(number, 0)) {
 		throw new RangeError(`${name} must be a non-negative safe integer.`);
 	}
 	return number;
@@ -52,7 +53,7 @@ export function nonNegativeInteger(value, name) {
 
 export function positiveSafeInteger(value, name) {
 	const number = Number(value);
-	if (!Number.isSafeInteger(number) || number < 1) {
+	if (!isSafeIntegerInRange(number, 1)) {
 		throw new RangeError(`${name} must be a positive safe integer.`);
 	}
 	return number;
@@ -60,7 +61,7 @@ export function positiveSafeInteger(value, name) {
 
 export function positiveEvenInteger(value, name) {
 	const number = Number(value);
-	if (!Number.isSafeInteger(number) || number < 2 || number % 2 !== 0) {
+	if (!isSafeIntegerInRange(number, 2) || number % 2 !== 0) {
 		throw new RangeError(`${name} must be a positive even integer.`);
 	}
 	return number;

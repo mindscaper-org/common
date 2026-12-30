@@ -5,6 +5,7 @@ import { readPixelFrameV1 } from './pixel-frame-contract-v1.ts';
 import { IMAGE_HDR_INPUT_LIMITS_V1, IMAGE_HDR_INPUT_PROFILES_V1, type ImageHdrAlignmentV1 } from './image-hdr-merge-contract-v1.ts';
 import { LinearDevelopOwnerV1 } from './image-develop-linear-owner-v1.ts';
 import { captureRepairSignalV1, checkRepairSignalV1, RepairTaskBudgetV1 } from './pixel-frame-repair-lifetime-v1.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export interface ImageHdrAlignmentGuideV1 { readonly width: number; readonly height: number; readonly pixels: Uint8Array<ArrayBuffer>; }
 const NativeBytes = Uint8Array, TYPED = Object.getPrototypeOf(NativeBytes.prototype) as object;
@@ -53,7 +54,7 @@ export async function alignImageHdrGuidesV1(referenceValue: unknown, candidateVa
 	const options = record(optionsValue, 'HDR alignment options', ['maximumShiftPixels', 'signal'], []);
 	if ((Object.hasOwn(options, 'signal') ? field(options, 'signal', 'HDR alignment options') : undefined) !== signal) throw new TypeError('HDR alignment cancellation changed during admission.');
 	const maximumShift = Object.hasOwn(options, 'maximumShiftPixels') ? field(options, 'maximumShiftPixels', 'HDR alignment options') : 128;
-	if (typeof maximumShift !== 'number' || !Number.isSafeInteger(maximumShift) || maximumShift < 0 || maximumShift > 128) throw new RangeError('HDR translation is bounded to128 integer pixels.');
+	if (typeof maximumShift !== 'number' || !isSafeIntegerInRange(maximumShift, 0, 128)) throw new RangeError('HDR translation is bounded to128 integer pixels.');
 	const reference = captureGuide(referenceValue), candidate = captureGuide(candidateValue);
 	if (reference.width !== candidate.width || reference.height !== candidate.height) throw new RangeError('HDR guides must have matching extents.');
 	const sizes = [{ width: reference.width, height: reference.height }];

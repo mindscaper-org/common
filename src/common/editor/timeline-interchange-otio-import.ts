@@ -9,6 +9,7 @@ import { AUDIO_EDITOR_TIMELINE_ANNOTATION_LIMITS, isTimelineAnnotationNameValid 
 import { timelineImportIssue, timelineInterchangeMediaName, TIMELINE_INTERCHANGE_MAXIMUM_DEPTH, TIMELINE_INTERCHANGE_MAXIMUM_ITEMS,
 	type TimelineInterchangeDocument, type TimelineInterchangeMedia, type TimelineInterchangeTrack, type TimelineInterchangeClip } from './timeline-interchange-types.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 type RecordValue = Readonly<Record<string, unknown>>;
 interface Segment { tracks: TimelineInterchangeTrack[]; duration: Rational }
@@ -93,7 +94,7 @@ export function parseOtioTimeline(text: string): TimelineInterchangeDocument {
 					...(!!sourceRate && { rate: sourceRate }), ...(!!startTimecode && { startTimecode }),
 					...(!!isAudioEditorProjectSampleRate(sampleRate) && { sampleRate }),
 					...(kind === 'audio' && !declaresNativeSampleRate && { nativeSampleRateUndeclared: true }),
-					...(!!(Number.isSafeInteger(channelCount) && channelCount > 0 && channelCount <= 64) && { channelCount }),
+					...(!!(isSafeIntegerInRange(channelCount, 1, 64)) && { channelCount }),
 					...(kind === 'audio' && !declaresNativeChannelCount && { nativeChannelCountUndeclared: true }),
 					...(!!available.duration && { duration: time(record(available.duration)) }) };
 				media.set(key, entry);
@@ -148,7 +149,7 @@ export function parseOtioTimeline(text: string): TimelineInterchangeDocument {
 	const origin = start.rate ? multiplyRationals(time(start), rate) : ZERO;
 	const startFrameCount = roundRational(origin.num, origin.den, 'point');
 	const sampleRate = metadata.sampleRate === undefined ? 48000 : Number(metadata.sampleRate);
-	if (!Number.isSafeInteger(sampleRate) || sampleRate < 1) throw new RangeError('OTIO sample rate must be positive.');
+	if (!isSafeIntegerInRange(sampleRate, 1)) throw new RangeError('OTIO sample rate must be positive.');
 	const markers = programmeMarkers(stack, sampleRate, issues);
 	const sources = [...media.values()];
 	const retained = trimmed ? new Set<string>() : null;

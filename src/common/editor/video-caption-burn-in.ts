@@ -20,6 +20,7 @@
 
 import { resolveVideoBurnInFontChoice } from './video-burn-in-font-subsets.ts';
 import { fitBurnInTexts, type VideoBurnInTextLayout } from './video-caption-line-wrap.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /**
  * The bottom band captions stay out of, as a fraction of canvas height.
@@ -132,15 +133,15 @@ export function resolveVideoBurnInStage(
 	sampleRate: number,
 	options: VideoBurnInLayoutOptions = {},
 ): VideoBurnInStage | null {
-	if (!Number.isSafeInteger(sampleRate) || sampleRate < 1) {
+	if (!isSafeIntegerInRange(sampleRate, 1)) {
 		throw new RangeError('A burn-in stage needs the project sample rate its cues are counted in.');
 	}
 	const height = canvas.height;
 	const width = canvas.width;
-	if (!Number.isSafeInteger(height) || height < 1) {
+	if (!isSafeIntegerInRange(height, 1)) {
 		throw new RangeError('A burn-in stage needs a positive canvas height.');
 	}
-	if (!Number.isSafeInteger(width) || width < 1) {
+	if (!isSafeIntegerInRange(width, 1)) {
 		throw new RangeError('A burn-in stage needs a positive canvas width.');
 	}
 	// A cue with no time on screen is not a caption anyone can read, and drawing

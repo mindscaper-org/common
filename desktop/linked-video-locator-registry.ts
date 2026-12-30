@@ -19,6 +19,7 @@ import {
 	type LinkedOriginalMediaKind,
 } from './linked-original-locator-validation.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 export const LINKED_VIDEO_LOCATOR_REGISTRY_SCHEMA_VERSION = 2;
 export const MAX_PERSISTED_LINKED_VIDEO_LOCATORS = 128;
@@ -359,12 +360,12 @@ function displayName(value: unknown): string {
 }
 
 function positiveSafeInteger(value: unknown, label: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`${label} is invalid.`);
+	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`${label} is invalid.`);
 	return Number(value);
 }
 
 function nonnegativeSafeInteger(value: unknown, label: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${label} is invalid.`);
+	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`${label} is invalid.`);
 	return Number(value);
 }
 

@@ -3,6 +3,7 @@
 import { reviewMusicTranscriptionV1, MUSIC_TRANSCRIPTION_MAXIMUM_SAMPLES,
 	MUSIC_TRANSCRIPTION_MAXIMUM_NOTES, type MusicTranscriptionV1, type TranscribedMusicNoteV1 } from './music-transcription-v1.ts';
 import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export const BASIC_PITCH_INPUT_SAMPLES = 43_844;
 export const BASIC_PITCH_OUTPUT_FRAMES = 172;
@@ -40,8 +41,8 @@ export function decodeBasicPitchNotes(input: Activations, signal?: AbortSignal):
 /** Keep note state and one row of lookahead across ordered inference packets. */
 export function createBasicPitchNoteDecoder(frameCount: number, sampleCount: number, signal?: AbortSignal) {
 	signal?.throwIfAborted();
-	if (!Number.isSafeInteger(frameCount) || frameCount < 1 || frameCount > 160_000
-		|| !Number.isSafeInteger(sampleCount) || sampleCount < 1 || sampleCount > MUSIC_TRANSCRIPTION_MAXIMUM_SAMPLES) {
+	if (!isSafeIntegerInRange(frameCount, 1, 160_000)
+		|| !isSafeIntegerInRange(sampleCount, 1) || sampleCount > MUSIC_TRANSCRIPTION_MAXIMUM_SAMPLES) {
 		throw new RangeError('Invalid Basic Pitch tensor geometry.');
 	}
 	const starts = new Int32Array(PITCHES).fill(-1), lastAbove = new Int32Array(PITCHES).fill(-1);

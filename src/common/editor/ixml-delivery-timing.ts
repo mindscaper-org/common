@@ -4,6 +4,7 @@ import { SaxesParser } from 'saxes';
 import { scaleBextTimeReference } from './broadcast-wave-project.ts';
 import { encodeIxmlPayload, normalizeIxmlMetadata, parseIxmlPayload, type IxmlMetadata, type IxmlMetadataInput } from './ixml.ts';
 import type { MasteringSequenceDeliveryPlan } from './mastering-sequence-delivery.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 interface XmlNode {
 	readonly name: string;
@@ -223,5 +224,5 @@ function unsigned(node: XmlNode, maximum: bigint): bigint {
 	return BigInt(text);
 }
 function bounded(value: bigint): bigint { if (value < 0n || value > MAX_UINT64) throw new RangeError('iXML sync position exceeds unsigned 64-bit samples.'); return value; }
-function safeFrame(value: number): bigint { if (!Number.isSafeInteger(value) || value < 0) throw new RangeError('iXML timeline positions must be non-negative safe sample frames.'); return BigInt(value); }
+function safeFrame(value: number): bigint { if (!isSafeIntegerInRange(value, 0)) throw new RangeError('iXML timeline positions must be non-negative safe sample frames.'); return BigInt(value); }
 function scale(value: bigint, inputRate: number, outputRate: number): bigint { return BigInt(scaleBextTimeReference(String(value), inputRate, outputRate)); }

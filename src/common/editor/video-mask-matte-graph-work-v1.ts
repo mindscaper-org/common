@@ -5,6 +5,7 @@ import { VIDEO_MASK_MATTE_LIMITS_V1, type VideoMaskMatteGraphV1, type VideoMaskM
 import type { VideoMaskMatteRgbaInputV13 } from './video-mask-matte-rgba-v13.ts';
 import type { BrushMaskResourceV1 } from './imaging/brush-mask-resource-v1.ts';
 import { rasterizeCubicMaskPathsWork } from '../imaging/mask-path-raster.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /** Owning wrappers admit graph/body/frame authority and own every allocation.
  * Range sampling is separate from the unchanged byte coverage graph arithmetic. */
@@ -141,5 +142,5 @@ function ellipseContains(x: number, y: number, left: number, top: number, width:
 }
 function clamp(value: number, length: number): number { return Math.max(0, Math.min(length - 1, value)); }
 function dimension(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > 65_536) throw new RangeError(`${name} must be a positive bounded dimension.`); return Number(value);
+	if (!isSafeIntegerInRange(value, 1, 65_536)) throw new RangeError(`${name} must be a positive bounded dimension.`); return Number(value);
 }

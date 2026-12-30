@@ -1,6 +1,7 @@
 import { releaseDownloadObjectUrl } from '../../object-url-revoke.ts';
 import { AUDIO_EDITOR_SAMPLE_RATE } from '../../project.js';
 import { isAudioEditorProjectSampleRate } from '../../project-sample-rate.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 interface NamedFile {
 	readonly name?: unknown;
@@ -187,7 +188,7 @@ export function normalizeAup4CompatibilityReport(report: unknown, direction: unk
 	const suppliedCounts = objectRecord(value.counts);
 	const count = (disposition: string): number => {
 		const supplied = Number(suppliedCounts[disposition]);
-		if (Number.isSafeInteger(supplied) && supplied >= 0) return supplied;
+		if (isSafeIntegerInRange(supplied, 0)) return supplied;
 		return items.filter((item) => item?.disposition === disposition).length;
 	};
 	return Object.freeze({

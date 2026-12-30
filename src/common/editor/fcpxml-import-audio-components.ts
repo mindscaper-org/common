@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import type { XmlElement } from './dawproject-xml.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export type FcpxmlAudioComponentState = 'muted' | 'omitted' | null;
 
@@ -17,5 +18,5 @@ export function fcpxmlAudioChannelSelection(node: XmlElement, assetAudioSources:
 	if (outCh !== undefined || Number(srcID ?? 1) !== 1 || ((srcID !== undefined || srcCh !== undefined) && Number(assetAudioSources) > 1)) return 'omitted';
 	if (srcCh === undefined) return null;
 	const channels = srcCh.split(',').map(value => Number(value.trim()) - 1);
-	return channels.length > 64 || channels.some(value => !Number.isSafeInteger(value) || value < 0 || value >= 64) ? 'omitted' : channels;
+	return channels.length > 64 || channels.some(value => !isSafeIntegerInRange(value, 0, 63)) ? 'omitted' : channels;
 }

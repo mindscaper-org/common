@@ -33,6 +33,7 @@ import {
 	type HelperDataPlaneBinding,
 } from './helper-data-plane.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 const MAXIMUM_PENDING_OUTPUTS = 64;
 
@@ -317,7 +318,7 @@ function mediaType(value: unknown): string {
 }
 
 function positiveBytes(value: unknown): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > 16 * 1024 ** 4) {
+	if (!isSafeIntegerInRange(value, 1) || Number(value) > 16 * 1024 ** 4) {
 		throw new RangeError('The workflow input byte length is invalid.');
 	}
 	return Number(value);

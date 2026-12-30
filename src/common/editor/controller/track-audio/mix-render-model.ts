@@ -28,6 +28,7 @@ import {
 	type ControllerTrack,
 	type MutableControllerProject,
 } from './track-domain-types.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 export interface MixRenderPlan {
 	readonly startFrame: number;
@@ -94,7 +95,7 @@ export function createMixRenderPlan(
 	const preRollFrames = Math.min(startFrame, project.sampleRate * 10);
 	const outputFrames = endFrame - startFrame + tailFrames;
 	const outputChannelCount = requestedOutputChannelCount ?? mixRenderPlannedOutputChannelCount(project);
-	if (!Number.isSafeInteger(outputChannelCount) || outputChannelCount < 1 || outputChannelCount > 32) {
+	if (!isSafeIntegerInRange(outputChannelCount, 1, 32)) {
 		throw new RangeError('A mix render requires between 1 and 32 output channels.');
 	}
 	const outputBytes = outputFrames * outputChannelCount * Float32Array.BYTES_PER_ELEMENT;
@@ -231,7 +232,7 @@ export function mixRenderTailFrames(
 function mixRenderPlannedOutputChannelCount(project: ControllerProject): number {
 	if (!isSoundscaperProductionProject(project)) return 2;
 	const channelCount = Number(project.masterChannels);
-	if (!Number.isSafeInteger(channelCount) || channelCount < 1 || channelCount > 32) {
+	if (!isSafeIntegerInRange(channelCount, 1, 32)) {
 		throw new RangeError('A Soundscaper mix render requires between 1 and 32 master channels.');
 	}
 	return channelCount;

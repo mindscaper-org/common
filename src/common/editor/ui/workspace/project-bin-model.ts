@@ -2,6 +2,7 @@ import { readClipLoop } from '../../audio-clip-loop.ts';
 import { projectBinLoopRanges } from './project-bin-loop-ranges.ts';
 import { projectBinWarpRanges } from './project-bin-warp-ranges.ts';
 import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 type ProjectBinCopy = Record<string, string | undefined>;
 
@@ -162,7 +163,7 @@ export function formatProjectBinSource(source: ProjectBinSource | null | undefin
 		return [format, resolution].filter(Boolean).join(' · ');
 	}
 	const count = source.channelCount ?? 0;
-	if (!Number.isSafeInteger(count) || count < 1) return format;
+	if (!isSafeIntegerInRange(count, 1)) return format;
 	const channels = count === 1
 		? copy.projectBinMono || ''
 		: (copy.projectBinChannels || '').replace('{count}', String(count));

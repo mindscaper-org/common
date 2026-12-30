@@ -16,6 +16,7 @@ import { normalizeSourceFrameRate } from '../../../sequence-timecode.ts';
 import type { RationalRate } from '../../../timeline-time.ts';
 import { videoTimingRegistryToken } from '../../../video-source-time.ts';
 import { isCurrentAssertion, type EditorControllerLifetime, type EditorProjectGeneration, type EditorProjectToken } from '../../shared/lifecycle.ts';
+import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
 
 /**
  * The source monitor: one video source open on its own frame grid.
@@ -176,7 +177,7 @@ export function createSourceMonitorService(
 		const source = findVideoSource(project, sourceId);
 		if (!source) return null;
 		const count = Number(source.sourceFrameCount);
-		if (!Number.isSafeInteger(count) || count <= 0) return null;
+		if (!isSafeIntegerInRange(count, 1)) return null;
 		return { source, sourceFrameCount: count, binItemId: liveBinItemId(project, binItemId, sourceId) };
 	}
 
@@ -222,7 +223,7 @@ export function createSourceMonitorService(
 		const source = findVideoSource(project, nextSourceId);
 		if (!source) throw new ReferenceError(`Unknown video source: ${nextSourceId}.`);
 		const count = Number(source.sourceFrameCount);
-		if (!Number.isSafeInteger(count) || count <= 0) {
+		if (!isSafeIntegerInRange(count, 1)) {
 			throw new RangeError(`Video source ${nextSourceId} has no frames to monitor.`);
 		}
 		projectToken = dependencies.projectGeneration?.capture(typeof project.id === 'string' ? project.id : null) ?? null;

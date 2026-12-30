@@ -11,6 +11,7 @@ import {
 	type AssistanceWorkflowV1,
 } from '../src/common/editor/assistance/workflow.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 export const ASSISTANCE_WORKFLOW_CONSENT_GRANT_VERSION = 1;
 export const ASSISTANCE_WORKFLOW_CONSENT_TTL_MS = 30_000;
@@ -148,11 +149,11 @@ function timestamp(value: unknown): number {
 }
 
 function optionalTimestamp(value: unknown): number | null {
-	return Number.isSafeInteger(value) && Number(value) >= 0 ? Number(value) : null;
+	return isSafeIntegerInRange(value, 0) ? Number(value) : null;
 }
 
 function positiveInteger(value: unknown, label: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1) {
+	if (!isSafeIntegerInRange(value, 1)) {
 		throw new RangeError(`The assistance workflow ${label} is invalid.`);
 	}
 	return Number(value);

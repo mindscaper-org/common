@@ -6,6 +6,7 @@ import { routeClipFocusTrimKeyboard } from './clip-focus-trim-keyboard-routing.t
 import { useTrackRowFocusNavigation } from './useTrackRowFocusNavigation.js';
 import { extendTrackRowSelection } from './track-row-selection-extension.ts';
 import { keyboardClipMoveFrame } from '../../keyboard-clip-move.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 export function useAudioTrackRowNavigation({
 	controller,
@@ -199,7 +200,7 @@ export function useAudioTrackRowNavigation({
 	const editClipEdgeToFrame = (clipId, edge, requestedBoundarySample, stretch) => {
 		if (blocked) return;
 		const clip = clipLookup.get(String(clipId)) || clipLookup.get(clipId);
-		if (!clip || !Number.isSafeInteger(requestedBoundarySample) || requestedBoundarySample < 0) return;
+		if (!clip || !isSafeIntegerInRange(requestedBoundarySample, 0)) return;
 		const boundary = clip.timelineStartFrame + (edge === 'right' ? clip.durationFrames : 0);
 		if (boundary === requestedBoundarySample) return;
 		if (canonicalVideoTrim === true && clip.kind === 'audio'

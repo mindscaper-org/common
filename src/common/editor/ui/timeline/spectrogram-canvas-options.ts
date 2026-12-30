@@ -5,6 +5,7 @@ import {
 	type SpectrogramScale,
 } from './geometry.ts';
 import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 const DEFAULT_SAMPLE_RATE = 48_000;
 const DEFAULT_MAXIMUM_FREQUENCY = 20_000;
@@ -84,7 +85,7 @@ function normalizeWindowType(value: unknown): SpectrogramCanvasWindowType {
 
 function powerOfTwoOr(value: unknown, fallback: number): number {
 	const number = Number(value);
-	return Number.isSafeInteger(number) && number >= 32 && (number & (number - 1)) === 0
+	return isSafeIntegerInRange(number, 32) && (number & (number - 1)) === 0
 		? number
 		: fallback;
 }

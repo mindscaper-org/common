@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { roundRational } from './timeline-time.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /** File decimals state exact times; binary multiplication can move half a sample. */
 export function labelTimeFrame(value: string, sampleRate: number): number | null {
@@ -15,7 +16,7 @@ export function labelTimeFrame(value: string, sampleRate: number): number | null
 	digits = significant;
 	if (exponent + digits.length + String(sampleRate).length < 0) return 0;
 	// Bound precision work independently of the reader's total text limit.
-	if (digits.length > 512 || !Number.isSafeInteger(exponent) || exponent > 512 || exponent < -1_024) return null;
+	if (digits.length > 512 || !isSafeIntegerInRange(exponent, -1_024, 512)) return null;
 	const numerator = BigInt(digits) * BigInt(sampleRate) * (exponent > 0 ? 10n ** BigInt(exponent) : 1n);
 	const denominator = exponent < 0 ? 10n ** BigInt(-exponent) : 1n;
 	try { return roundRational(numerator, denominator, 'point'); }

@@ -11,6 +11,7 @@ import type {
 import type { NativeMediaImageSequenceRateV1 } from './native-media-image-sequence.ts';
 import { hasOnlyUnicodeScalars } from './unicode-scalar-text.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export const NATIVE_MEDIA_IMAGE_SEQUENCE_PACK_VERSION = 1 as const;
 export const NATIVE_MEDIA_IMAGE_SEQUENCE_PACK_HEADER_BYTES = 128;
@@ -204,7 +205,7 @@ export async function validateNativeMediaImageSequenceSourcePackV25(
 			write: (chunk: Uint8Array) => Awaitable<void>,
 			signal?: AbortSignal,
 		): Promise<void> {
-			if (!Number.isSafeInteger(index) || index < 0 || index >= entries.length
+			if (!isSafeIntegerInRange(index, 0) || index >= entries.length
 				|| typeof write !== 'function') {
 				throw new NativeMediaImageSequenceSourcePackV25Error('A source-pack frame read has an invalid index or sink.');
 			}
@@ -442,14 +443,14 @@ function safeUnsigned(value: bigint, label: string): number {
 }
 
 function positiveInteger(value: unknown, label: string, maximum: number): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > maximum) {
+	if (!isSafeIntegerInRange(value, 1) || Number(value) > maximum) {
 		throw new NativeMediaImageSequenceSourcePackV25Error(`The ${label} is outside its bounded domain.`);
 	}
 	return Number(value);
 }
 
 function nonNegativeInteger(value: unknown, label: string, maximum: number): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0 || Number(value) > maximum) {
+	if (!isSafeIntegerInRange(value, 0) || Number(value) > maximum) {
 		throw new NativeMediaImageSequenceSourcePackV25Error(`The ${label} is outside its bounded domain.`);
 	}
 	return Number(value);

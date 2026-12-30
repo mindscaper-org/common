@@ -11,6 +11,7 @@
 
 import { assertVideoTimingReadAuthority, videoTimingHeaderCache } from './video-timing-header-cache.ts';
 import { raceAbortableRead } from '../foundation/abort-race.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 const READ_AHEAD_BYTES = 1024 * 1024;
 const HEADER_PAGE_BYTES = 64;
@@ -64,7 +65,7 @@ class BlobTimingReader implements VideoTimingDemuxReader {
 	async readAtMost(offset: number, length: number): Promise<Uint8Array> {
 		throwIfAborted(this.#signal);
 		assertVideoTimingReadAuthority(this.#blob);
-		if (!Number.isSafeInteger(offset) || offset < 0 || !Number.isSafeInteger(length) || length < 0) {
+		if (!isSafeIntegerInRange(offset, 0) || !isSafeIntegerInRange(length, 0)) {
 			throw new RangeError('A video container read requires a non-negative safe range.');
 		}
 		if (length > VIDEO_TIMING_DEMUX_MAXIMUM_READ_BYTES) {

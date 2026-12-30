@@ -16,6 +16,7 @@ import {
 	type AutomationLaneV21,
 } from './automation-lane-v21.ts';
 import type { Rational } from './timeline-time.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export interface AutomationLaneThinningOptionsV21 extends AutomationLaneNormalizationOptionsV21 {
 	readonly maximumPoints?: number;
@@ -188,7 +189,7 @@ function bestCandidateOffset(candidates: readonly IntervalCandidate[]): number {
 
 function boundedMaximum(value: unknown): number {
 	const maximum = value === undefined ? AUTOMATION_LANE_MAXIMUM_POINTS_V21 : value;
-	if (!Number.isSafeInteger(maximum) || Number(maximum) < 1
+	if (!isSafeIntegerInRange(maximum, 1)
 		|| Number(maximum) > AUTOMATION_LANE_MAXIMUM_POINTS_V21) {
 		throw new RangeError(`maximumPoints must be from 1 through ${AUTOMATION_LANE_MAXIMUM_POINTS_V21}.`);
 	}

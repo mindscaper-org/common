@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { EXTERNAL_MEDIA_EXTENSION } from './desktop-external-media.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /** Legacy audio predates the kind discriminator; other media never supplies PCM. */
 export function isAudioMediaKind(kind: unknown): kind is 'audio' | undefined {
@@ -56,5 +57,5 @@ export function isUnboundInterchangeAudioSource(source: InterchangeAudioCandidat
 }
 
 function positiveInteger(value: unknown): value is number {
-	return typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
+	return typeof value === 'number' && isSafeIntegerInRange(value, 1);
 }

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { sampleRateWasmBase64 } from './native/resample-wasm.mjs';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export const SAMPLE_RATE_CONVERTER_BLOCK_FRAMES = 8_192;
 const MAXIMUM_CHANNELS = 64;
@@ -28,7 +29,7 @@ export function createSampleRateConverter(inputRate: number, outputRate: number,
 	blockFrames = SAMPLE_RATE_CONVERTER_BLOCK_FRAMES): SampleRateConverter {
 	const ratio = outputRate / inputRate;
 	if (!Number.isSafeInteger(inputRate) || !Number.isSafeInteger(outputRate) || inputRate <= 0 || outputRate <= 0
-		|| !Number.isSafeInteger(channels) || channels < 1 || channels > MAXIMUM_CHANNELS || ratio < 1 / 256 || ratio > 256
+		|| !isSafeIntegerInRange(channels, 1) || channels > MAXIMUM_CHANNELS || ratio < 1 / 256 || ratio > 256
 		|| !Number.isInteger(blockFrames) || blockFrames < 1 || blockFrames > SAMPLE_RATE_CONVERTER_BLOCK_FRAMES) {
 		throw new RangeError('The sample-rate conversion geometry is outside its bound.');
 	}

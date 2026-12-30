@@ -7,6 +7,7 @@ import { MOTION_SAVED_FILE_CHUNK_BYTES, MOTION_SAVED_FILE_MAXIMUM_BYTES, type Mo
 import { motionSavePublicationEligibility } from './motion-save-publication-journal.ts';
 import { motionSaveFingerprint, type MotionSaveDirectoryIdentity, type MotionSaveFingerprint } from './motion-save-file-identity.ts';
 import { nativeChildFileIdentityFromStat } from './native-child-file-identity.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 interface Fingerprint extends MotionSaveFingerprint { readonly nlink: bigint }
 interface WatchEntry { readonly path: string; readonly name: string; readonly parent: MotionSaveDirectoryIdentity; generation: number; fingerprint: Fingerprint | null | undefined; publication: string | undefined; watcher: FSWatcher | null; closed: boolean; polling: Promise<MotionSavedFileDiscovery> | null }
 interface Snapshot { readonly watchId: string; readonly file: FileHandle; readonly fingerprint: Fingerprint; closed: boolean; reading: Promise<Uint8Array> | null; closing: Promise<void> | null }
@@ -135,4 +136,4 @@ async function selectedParent(path: string, required: boolean): Promise<MotionSa
 	try { const stat = await lstat(dirname(path), { bigint: true }); if (!stat.isDirectory() || stat.isSymbolicLink()) { if (!required) return null; throw new Error('Choose a Motion file in a regular directory.'); } return nativeChildFileIdentityFromStat(stat); }
 	catch (error) { if (!required && (error as NodeJS.ErrnoException).code === 'ENOENT') return null; throw error; }
 }
-function integer(value: number): void { if (!Number.isSafeInteger(value) || value < 0) throw new TypeError('Motion file count must be a nonnegative safe integer.'); }
+function integer(value: number): void { if (!isSafeIntegerInRange(value, 0)) throw new TypeError('Motion file count must be a nonnegative safe integer.'); }

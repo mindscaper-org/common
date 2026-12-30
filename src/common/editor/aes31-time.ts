@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { sequenceTimecodeFromFrameCount, sequenceTimecodeToFrameCount } from './sequence-timecode.ts';
 import type { Rational } from './timeline-time.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /** Deliberately bounded legacy TCF profile; unsupported clocks are never approximated. */
 export interface AdlClock {
@@ -39,7 +40,7 @@ export function parseAdlTime(text: string, clock: AdlClock): number {
 
 export function formatAdlTime(samples: number, clock: AdlClock): string {
 	assertAdlClock(clock);
-	if (!Number.isSafeInteger(samples) || samples < 0) throw new RangeError('ADL sample positions must be nonnegative safe integers.');
+	if (!isSafeIntegerInRange(samples, 0)) throw new RangeError('ADL sample positions must be nonnegative safe integers.');
 	let frame = Number(BigInt(samples) * BigInt(clock.rate.num) / (BigInt(clock.sampleRate) * BigInt(clock.rate.den)));
 	if (adlFrameBoundarySample(frame + 1, clock) <= samples) frame++;
 	const tc = sequenceTimecodeFromFrameCount(frame, clock.rate, clock.dropFrame);

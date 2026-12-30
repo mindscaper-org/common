@@ -19,6 +19,7 @@ import {
 import type { SourceRecordRepository } from './source-record-repository.ts';
 import { SAMPLE_BLOCK_SOURCE_STORAGE } from './sample-block-source.ts';
 import { isGeneratedMidiSource } from './midi-source.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 const SESSION_CLEANUP_REASON = new Error('Source PCM read sessions are being released.');
 SESSION_CLEANUP_REASON.name = SOURCE_PCM_READ_SESSION_RELEASED_ERROR_NAME;
@@ -175,7 +176,7 @@ export class SourceReadRepository {
 	}
 
 	async chunk(sourceId: string, chunkIndex: number, options: SourceReadOptions = {}): Promise<SourcePcmChunk> {
-		if (!Number.isSafeInteger(chunkIndex) || chunkIndex < 0) throw new RangeError('Source chunk index must be a non-negative integer.');
+		if (!isSafeIntegerInRange(chunkIndex, 0)) throw new RangeError('Source chunk index must be a non-negative integer.');
 		const { signal, expectedSource } = options;
 		throwIfAborted(signal);
 		const pinned = expectedSource ? { ...options, expectedSource: { ...expectedSource } } : options;
@@ -195,7 +196,7 @@ export class SourceReadRepository {
 		const generations = new Map<string, StorageRecord>();
 		let offset = 0;
 		for await (const { frames, channels } of this.#chunks(sourceId, generations, undefined, source)) {
-			if (!Number.isSafeInteger(frames) || frames < 1 || offset + frames > frameCount
+			if (!isSafeIntegerInRange(frames, 1) || offset + frames > frameCount
 				|| channels.length !== channelCount || channels.findIndex((data) => data?.length !== frames) !== -1) {
 				throw new Error('A stored audio source chunk has invalid geometry.');
 			}

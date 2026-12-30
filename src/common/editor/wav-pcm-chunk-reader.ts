@@ -8,6 +8,7 @@ import {
 import { AUDIO_EDITOR_PCM_CHUNK_FRAMES } from './pcm-chunks.js';
 import { dataView, readBlobBytes, throwIfAborted } from './wav-import-io.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export const WAV_PCM_MINIMUM_FORMAT_BYTES = 16;
 export const WAV_PCM_EXTENSIBLE_FORMAT_BYTES = 40;
@@ -134,7 +135,7 @@ export function createWavBlobPcmChunkReader(
 			{ signal }: Readonly<{ signal?: AbortSignal }> = {},
 		): Promise<WavBlobPcmChunk> {
 			throwIfAborted(signal);
-			if (!Number.isSafeInteger(chunkIndex) || chunkIndex < 0 || chunkIndex >= chunkCount) {
+			if (!isSafeIntegerInRange(chunkIndex, 0) || chunkIndex >= chunkCount) {
 				throw new RangeError(`WAV PCM chunk index must be an integer from 0 to ${chunkCount - 1}.`);
 			}
 			const frameOffset = chunkIndex * chunkFrames;
@@ -265,7 +266,7 @@ export function validateWavPcmDescriptor(
 	] as const;
 	for (const field of integerFields) {
 		const value = descriptor[field];
-		if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) {
+		if (typeof value !== 'number' || !isSafeIntegerInRange(value, 0)) {
 			throw new TypeError(`WAV descriptor ${field} is invalid.`);
 		}
 	}

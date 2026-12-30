@@ -3,6 +3,7 @@
 import { raceAbortableRead } from '../foundation/abort-race.ts';
 import { readMatroskaAudioTracks, primaryMatroskaAudioTrack } from './matroska-audio-tracks.ts';
 import type { BrowserContainerAudioSample } from './browser-container-audio-decode.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 const MAXIMUM_PCM_BYTES = 128 * 1024 * 1024;
 const MAXIMUM_PACKET_FRAMES = 65_536;
@@ -91,8 +92,8 @@ async function collectMatroskaPcm(samples: AsyncIterable<BrowserContainerAudioSa
 			signal?.throwIfAborted();
 			sampleRate ||= sample.sampleRate;
 			channelCount ||= sample.numberOfChannels;
-			if (!Number.isSafeInteger(sampleRate) || sampleRate < 1 || sampleRate > 768_000 || sampleRate !== sample.sampleRate
-				|| !Number.isSafeInteger(channelCount) || channelCount < 1 || channelCount > MAXIMUM_CHANNELS
+			if (!isSafeIntegerInRange(sampleRate, 1, 768_000) || sampleRate !== sample.sampleRate
+				|| !isSafeIntegerInRange(channelCount, 1) || channelCount > MAXIMUM_CHANNELS
 				|| channelCount !== sample.numberOfChannels || !Number.isSafeInteger(sample.numberOfFrames)
 				|| sample.numberOfFrames < 1 || sample.numberOfFrames > MAXIMUM_PACKET_FRAMES) {
 				throw new RangeError('The Matroska audio samples have unsupported or changing geometry.');

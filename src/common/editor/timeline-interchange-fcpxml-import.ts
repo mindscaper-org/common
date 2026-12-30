@@ -20,6 +20,7 @@ import { isAudioEditorProjectSampleRate } from './project-sample-rate.ts';
 import { interchangeSourceStartTimecode } from './interchange-source-timecode.ts';
 import { fcpxmlPredefinedFormat } from './fcpxml-predefined-format.ts';
 import { VIDEO_SOURCE_MAXIMUM_ASPECT_TERM } from './video-source-characteristics.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 const ZERO = Object.freeze({ num: 0, den: 1 });
 const AUDIO_LAYOUT_CHANNELS = new Map([['mono', 1], ['stereo', 2], ['surround', 6]]);
@@ -128,7 +129,7 @@ export function parseFcpxmlTimeline(text: string): TimelineInterchangeDocument {
 							...(!!selectedChannels && { channelIndices: selectedChannels }),
 							...(!!asset.attributes.duration && { duration: xmlTime(asset.attributes.duration) }),
 							...(!!(kind === 'audio' && isAudioEditorProjectSampleRate(assetSampleRate)) && { sampleRate: assetSampleRate }),
-							...(!!(kind === 'audio' && Number.isSafeInteger(assetChannels) && assetChannels > 0) && { channelCount: assetChannels }),
+							...(!!(kind === 'audio' && isSafeIntegerInRange(assetChannels, 1)) && { channelCount: assetChannels }),
 							...(width !== undefined && { width }), ...(height !== undefined && { height }) });
 					}
 					const trackKey = `${kind}:${lane}`;
@@ -198,13 +199,13 @@ function fcpxmlFormat(format: XmlElement | undefined) {
 function fcpxmlPixelAspectRatio(format: XmlElement | undefined): Rational | undefined {
 	const num = Number(format?.attributes.paspH), den = Number(format?.attributes.paspV);
 	const terms = [num, den];
-	if (terms.some(value => !Number.isSafeInteger(value) || value <= 0 || value > VIDEO_SOURCE_MAXIMUM_ASPECT_TERM)) return undefined;
+	if (terms.some(value => !isSafeIntegerInRange(value, 1) || value > VIDEO_SOURCE_MAXIMUM_ASPECT_TERM)) return undefined;
 	return normalizeRational({ num, den });
 }
 
 function audioRate(value: string): number {
 	const rate = Number(value.endsWith('k') ? Number(value.slice(0, -1)) * 1000 : value);
-	if (!Number.isSafeInteger(rate) || rate < 1) throw new RangeError('FCPXML audio rate must be positive.');
+	if (!isSafeIntegerInRange(rate, 1)) throw new RangeError('FCPXML audio rate must be positive.');
 	return rate;
 }
 function descendants(element: XmlElement, name: string): XmlElement[] {

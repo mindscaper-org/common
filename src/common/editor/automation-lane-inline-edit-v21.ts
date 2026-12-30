@@ -24,6 +24,7 @@ import {
 	type HoldTempoMap,
 	type Rational,
 } from './timeline-time.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 type SegmentKind = InterpolationShape['kind'];
 
@@ -333,7 +334,7 @@ function shapeForKind(
 }
 
 function frameValue(value: unknown): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) {
+	if (!isSafeIntegerInRange(value, 0)) {
 		throw new RangeError('An automation edit frame must be a non-negative safe integer.');
 	}
 	return Number(value);

@@ -3,6 +3,7 @@ import { AC3_ENCODER_DELAY, AC3_FRAME_SAMPLES, AC3_MAX_FRAME_BYTES, readAc3Syncf
 import type { DedicatedAudioEncodeSession } from '../src/common/editor/dedicated-audio-encode-session.ts';
 import { instantiateDirectBundledAudioCodecWasm } from './direct-bundled-audio-codec-wasm.ts';
 import { assertFiniteFloat32Pcm } from './finite-float32-pcm.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 const MAX_PCM_BYTES = AC3_FRAME_SAMPLES * 6 * 4;
 const imports = Object.freeze({
@@ -104,7 +105,7 @@ export function createAc3EncodeSession(codec: Codec, geometry: Ac3EncodeGeometry
 	};
 	return Object.freeze({
 		write(input: Uint8Array, frames: number) {
-			if (closed || finished || !Number.isSafeInteger(frames) || frames < 1 || frames > remaining
+			if (closed || finished || !isSafeIntegerInRange(frames, 1) || frames > remaining
 				|| input.byteLength !== frames * stride || frames > 16_384) throw new RangeError('Invalid AC-3 PCM packet.');
 			assertFiniteFloat32Pcm(input, () => new RangeError('AC-3 PCM contains non-finite samples.'));
 			remaining -= frames;

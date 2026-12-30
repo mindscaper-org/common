@@ -9,6 +9,7 @@ import { FRAMESCAPER_PROJECT_WATCH_BIN_ID } from '../src/common/editor/native-wa
 import type { WatchRuleV1 } from '../src/common/editor/native-watch-rule.ts';
 import type { FramescaperNativeWatchEntry } from './native-services-watch-repository.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 const OPAQUE_ID = /^[a-f0-9]{16,64}$/u;
 const SHA256 = /^[a-f0-9]{64}$/u;
@@ -286,6 +287,6 @@ function boolean(value: unknown, label: string): boolean {
 }
 
 function nonNegativeInteger(value: unknown, label: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`Invalid ${label}.`);
+	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`Invalid ${label}.`);
 	return Number(value);
 }

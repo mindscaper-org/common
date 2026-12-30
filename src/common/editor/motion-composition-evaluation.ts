@@ -9,6 +9,7 @@ import { motionTransformMatrix, multiplyMotionMatrices, type MotionMatrix4 } fro
 import { createMotionExpressionRuntime, type MotionExpressionQueryOptions, type MotionExpressionSession } from './motion-expression-runtime.ts';
 import { createMotionSceneWorkBudget, type MotionSceneWorkBudget } from './motion-scene-work-budget.ts';
 import { freezeMotionValue } from './motion-values.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export type MotionOperationKind = 'background' | 'source' | 'shape-operator' | 'text-animator' | 'mask' | 'effect' | 'transform' | 'matte' | 'opacity' | 'composite' | 'precomposition' | 'camera' | 'light';
 export interface MotionFrameOperation { readonly id: string; readonly kind: MotionOperationKind; readonly sourceId: string }
@@ -53,7 +54,7 @@ export function createMotionSceneEvaluator(input: Readonly<{ compositions: reado
 		const time = normalizeRational(request.time, { maximumDenominator: Number.MAX_SAFE_INTEGER });
 		return evaluateComposition(request.compositionId, time, request.compositionId, { remaining: 16384, work: options?.sceneWork ?? createMotionSceneWorkBudget(65_536, options?.signal) }, 0, expressions.createSession(options));
 	}, evaluateAudio(request: MotionFrameRequest, maximumOccurrences = 16384, options?: MotionSceneQueryOptions): readonly MotionEvaluatedAudio[] {
-		if (!Number.isSafeInteger(maximumOccurrences) || maximumOccurrences < 1 || maximumOccurrences > 16384) throw new RangeError('Motion audio occurrence budget is invalid.');
+		if (!isSafeIntegerInRange(maximumOccurrences, 1, 16384)) throw new RangeError('Motion audio occurrence budget is invalid.');
 		const time = normalizeRational(request.time, { maximumDenominator: Number.MAX_SAFE_INTEGER });
 		options?.signal?.throwIfAborted(); const output: MotionEvaluatedAudio[] = [];
 		evaluateAudioComposition(request.compositionId, time, request.compositionId, { remaining: maximumOccurrences, work: options?.sceneWork ?? createMotionSceneWorkBudget(65_536, options?.signal) }, 0, { num: 1, den: 1 }, output, expressions.createSession(options));

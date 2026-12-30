@@ -13,6 +13,7 @@ import {
 	type SerializedLocalDiagnosticsReport,
 } from './local-diagnostics-contract.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export {
 	LOCAL_DIAGNOSTICS_CAPABILITY_IDS,
@@ -296,7 +297,7 @@ function byteCount(value: unknown): number | null {
 }
 
 function nonnegativeInteger(value: unknown): number | null {
-	return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : null;
+	return typeof value === 'number' && isSafeIntegerInRange(value, 0) ? value : null;
 }
 
 function arrayLength(value: unknown): number {

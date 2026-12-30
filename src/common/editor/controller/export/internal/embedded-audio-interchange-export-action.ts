@@ -5,6 +5,7 @@ import type { ExportActionGroupRuntime } from '../export-action-group.ts';
 import type { DeliveryReportState } from '../export-state.ts';
 import { createInterchangeVisibility } from '../../../interchange-track-visibility.ts';
 import { encodeWav } from '../../../wav.js';
+import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
 
 export interface EmbeddedAudioInterchangeStore {
 	readSourceChunks?(sourceId: string, options?: Readonly<{ signal?: AbortSignal }>): AsyncIterable<readonly Float32Array[] | Readonly<{ channels: readonly Float32Array[] }>>;
@@ -33,8 +34,8 @@ export async function exportEmbeddedAudioInterchange(runtime: ExportActionGroupR
 	const media = new Map<string, Uint8Array>();
 	for (const source of selected) {
 		const frames = Number(source.frameCount), count = Number(source.channelCount), rate = Number(source.sampleRate);
-		if (!Number.isSafeInteger(frames) || frames < 1 || !Number.isSafeInteger(count) || count < 1 || count > 64
-			|| !Number.isSafeInteger(rate) || rate < 1) throw new TypeError(`An ${format.toUpperCase()} source has invalid audio metadata.`);
+		if (!isSafeIntegerInRange(frames, 1) || !isSafeIntegerInRange(count, 1, 64)
+			|| !isSafeIntegerInRange(rate, 1)) throw new TypeError(`An ${format.toUpperCase()} source has invalid audio metadata.`);
 		const channels = Array.from({ length: count }, () => new Float32Array(frames));
 		let offset = 0;
 		for await (const packet of read!.call(runtime.store, String(source.storageKey ?? source.id))) {

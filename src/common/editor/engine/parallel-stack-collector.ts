@@ -5,6 +5,7 @@ import {
 	ParallelStackBankState, ParallelStackStatus, ParallelStackFault,
 	type SharedParallelStackBuffers, type ParallelStackViews,
 } from './parallel-stack-protocol.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export interface ParallelStackCollectorOptions {
 	readonly shared: SharedParallelStackBuffers;
@@ -41,7 +42,7 @@ export class ParallelStackCollector {
 	get fault(): number { return this.views.fault(); }
 
 	arm(startFrame: number): void {
-		if (this.startFrame !== null || !Number.isSafeInteger(startFrame) || startFrame < 0
+		if (this.startFrame !== null || !isSafeIntegerInRange(startFrame, 0)
 			|| startFrame % this.views.geometry.quantumFrames !== 0) throw new RangeError('Invalid parallel stack frame origin.');
 		this.startFrame = startFrame;
 		this.expectedFrame = startFrame;

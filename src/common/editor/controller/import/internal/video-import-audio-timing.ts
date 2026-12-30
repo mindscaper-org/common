@@ -4,6 +4,7 @@ import { isQuickTimeS16Pcm } from '../../../browser-container-audio-decode.ts';
 import { secondsToSampleFrame } from '../../../timeline-time.ts';
 import type { ImportedVideoDecodedAudio } from './video-import-audio-decode.ts';
 import type { VideoAudioWorkload } from './video-import-audio-workload.ts';
+import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
 
 const MAXIMUM_OUTPUT_BYTES = 128 * 1024 * 1024;
 
@@ -145,7 +146,7 @@ export function placeImportedVideoAudio(
 	if (!sourceChannels.length) return decoded;
 	const frameCount = secondsToSampleFrame(durationSeconds, decoded.sampleRate, 'enclosingEnd');
 	const offsetFrames = secondsToSampleFrame(offsetSeconds, decoded.sampleRate, 'point');
-	if (!Number.isSafeInteger(frameCount) || frameCount < 1 || !Number.isSafeInteger(offsetFrames)
+	if (!isSafeIntegerInRange(frameCount, 1) || !Number.isSafeInteger(offsetFrames)
 		|| frameCount * sourceChannels.length * Float32Array.BYTES_PER_ELEMENT > MAXIMUM_OUTPUT_BYTES) {
 		throw new RangeError('The aligned video audio exceeds its output bound.');
 	}

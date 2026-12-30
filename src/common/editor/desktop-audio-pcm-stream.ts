@@ -11,6 +11,7 @@ import { assertFfmpegOutputReady, type FfmpegOutputSink } from './ffmpeg-output-
 import type { DesktopPcmStreamProducer } from './desktop-audio-pcm-stream-write.ts';
 export { writeDesktopPcmStream, type DesktopPcmStreamProducer, type DesktopPcmStreamWrite } from './desktop-audio-pcm-stream-write.ts';
 import { LARGE_AUDIO_FILE_BYTES } from './large-audio-policy.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export interface DesktopPcmStreamGeometry {
 	readonly frameCount: number; readonly channelCount: number; readonly sampleRate: number;
@@ -52,7 +53,7 @@ export async function prepareDesktopPcmStream(geometry: DesktopPcmStreamGeometry
 	assertFfmpegOutputReady(settings); ports.assertActive();
 	if (!capability.available || (capability.provider !== 'bundled' && !(bundledAac && capability.provider === 'operating-system'))) return null;
 	const threshold = settings.maximumOutputBytes ?? LARGE_AUDIO_FILE_BYTES;
-	if (!Number.isSafeInteger(threshold) || threshold < 1) throw new RangeError('Desktop audio output warning threshold is invalid.');
+	if (!isSafeIntegerInRange(threshold, 1)) throw new RangeError('Desktop audio output warning threshold is invalid.');
 	const plan = normalizeDesktopAudioStreamPlan({ schemaVersion: 1, frameCount: geometry.frameCount, tuple,
 		maximumOutputBytes: Math.max(threshold, geometry.frameCount * media.channelCount * 8 + 16 * 1024 * 1024) });
 	let consumed = false;

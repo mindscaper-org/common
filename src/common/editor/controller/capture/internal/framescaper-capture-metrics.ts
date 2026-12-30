@@ -7,6 +7,7 @@ import type {
 	CaptureStreamMetrics,
 } from '../../../framescaper-capture-domain.ts';
 import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
 
 interface CaptureMetricStreamIdentity {
 	readonly streamId: string;
@@ -228,12 +229,12 @@ function stableId(value: unknown, name: string): string {
 }
 
 function positiveInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`${name} must be positive.`);
+	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`${name} must be positive.`);
 	return Number(value);
 }
 
 function nonNegativeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);
+	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }
 

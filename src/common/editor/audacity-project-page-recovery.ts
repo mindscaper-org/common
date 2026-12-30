@@ -8,6 +8,7 @@ import { addAup4CompatibilityItem } from './aup4-profile.js';
 import { decodeAudacitySampleBlock } from './audacity-sample-block.js';
 import { AUP4_IMPORT_CHUNK_FRAMES, type Aup4ImportBlock } from './aup4-import-plan.ts';
 import { crc32 } from './wavpack/pcm.js';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 interface RecoveryFile {
 	readonly size: number;
@@ -95,7 +96,7 @@ export async function recoverAudacityProjectWithPages(database: unknown, file: R
 		context.checkCancelled();
 		const page = pages.get(block.blockId);
 		if (!page) return readRecoveredAudacitySamples(database, validation.audio, block, offset, frames);
-		if (!Number.isSafeInteger(offset) || offset < 0 || !Number.isSafeInteger(frames) || frames < 1
+		if (!isSafeIntegerInRange(offset, 0) || !isSafeIntegerInRange(frames, 1)
 			|| frames > AUP4_IMPORT_CHUNK_FRAMES || offset + frames > block.frameCount) throw new RangeError('Invalid recovered Audacity sample range.');
 		const bytes = await readVerifiedPageBlock(block.blockId, page);
 		const output = new Float32Array(frames), width = bytes.sampleFormat >>> 16;

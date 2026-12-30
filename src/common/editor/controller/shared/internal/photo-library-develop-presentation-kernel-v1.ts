@@ -28,6 +28,7 @@ import { presentPhotoDevelopProofAfterCurrentV1 } from './photo-library-develop-
 import { paintPixelFrameDisplayP3CurrentV1 } from '../../../imaging/pixel-frame-canvas-presenter-profile-current-v1.ts';
 import type { PhotoDevelopPresentationSnapshotV2, PhotoDevelopPresentationViewV2 } from '../photo-library-develop-presentation-v2.ts';
 import { preparePhotoDevelopPreviewRendererCurrentV1, type PhotoDevelopPreviewRendererCurrentV1, type PhotoLibraryDevelopGpuPreviewRuntimeCurrentV1 } from '../../../photo-library-develop-gpu-preview-port-current-v1.ts';
+import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
 
 export type PhotoDevelopPresentationProfileV1 = 'legacy2' | 'current3' | 'current4';
 export interface PhotoDevelopPresentationViewKernelV1 extends Omit<PhotoDevelopPresentationViewV2, 'develop'> {
@@ -77,7 +78,7 @@ export function preparePhotoDevelopPresentationViewForProfileV1(profile: PhotoDe
 	const resolution = Object.hasOwn(input, 'resolution') ? field(input, 'resolution', 'develop presentation') : undefined;
 	if (resolution !== undefined && resolution !== 'proxy' && resolution !== 'full') throw new RangeError('Unknown develop resolution.');
 	const revision = Object.hasOwn(input, 'revision') ? field(input, 'revision', 'develop presentation') : undefined;
-	if (revision !== undefined && (typeof revision !== 'number' || !Number.isSafeInteger(revision) || revision < 0)) throw new RangeError('Develop requires a bounded photo revision.');
+	if (revision !== undefined && (typeof revision !== 'number' || !isSafeIntegerInRange(revision, 0))) throw new RangeError('Develop requires a bounded photo revision.');
 	if ((profile !== 'legacy2' || resolution === 'full') && revision === undefined) throw new RangeError('Full-resolution develop requires a photo revision.');
 	const develop = (profile === 'legacy2' ? normalizeImageDevelopStateV1OrV2 : profile === 'current3' ? normalizeImageDevelopStateThroughV3 : normalizeImageDevelopStateThroughV4)(field(input, 'develop', 'develop presentation'));
 	if (new TextEncoder().encode(JSON.stringify(develop)).byteLength > 2_097_152) throw new RangeError('Develop settings exceed their byte budget.');

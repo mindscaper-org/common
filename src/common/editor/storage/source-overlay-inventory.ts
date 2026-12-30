@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { StorageRecord } from './media-records.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 const MAX_INLINE_OVERRIDE_INDICES = 4_096;
 
@@ -15,7 +16,7 @@ export function checkSourceOverridePosition(
 	if (!source || source.overrideChunkCount === undefined) return undefined;
 	const count = Number(source.overrideChunkCount);
 	const indices = source.overrideChunkIndices;
-	if (!Number.isSafeInteger(count) || count < 0 || count > Number(source.chunkCount)) {
+	if (!isSafeIntegerInRange(count, 0) || count > Number(source.chunkCount)) {
 		throw new Error('A derived source has an invalid replacement chunk count.');
 	}
 	if (indices === undefined) return present ? undefined : count;
@@ -35,7 +36,7 @@ function containsIndex(indices: readonly unknown[], index: number, chunkCount: n
 	while (low < high) {
 		const middle = (low + high) >>> 1;
 		const candidate = indices[middle];
-		if (typeof candidate !== 'number' || !Number.isSafeInteger(candidate) || candidate < 0 || candidate >= chunkCount) {
+		if (typeof candidate !== 'number' || !isSafeIntegerInRange(candidate, 0) || candidate >= chunkCount) {
 			throw new Error('A derived source has an invalid replacement chunk index.');
 		}
 		if (candidate === index) return true;

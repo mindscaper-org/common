@@ -27,6 +27,7 @@ import { rollbackDerivedSourcesAfterFailure } from './internal/paste-derived-sou
 import { loadSourceProvenanceDerivation } from '../../source-provenance-derivation-loader.ts';
 import { createPasteProjectLookup, type PasteProjectLookup } from './internal/paste-project-lookup.ts';
 import { createPasteNativeSourceSampler } from './internal/paste-native-source-sampler.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 type RenderReplaceCommand = Extract<AudioEditorCommand, { readonly type: 'clip/render-replace-many' }>;
 type LiftDeleteCommand = Extract<AudioEditorCommand, { readonly type: 'range/lift-delete' }>;
@@ -529,7 +530,7 @@ function positiveFrame(value: unknown, name: string): number {
 
 function safeFrame(value: unknown, name: string): number {
 	const frame = Number(value);
-	if (!Number.isSafeInteger(frame) || frame < 0) throw new RangeError(`${name} must be a non-negative safe integer.`);
+	if (!isSafeIntegerInRange(frame, 0)) throw new RangeError(`${name} must be a non-negative safe integer.`);
 	return frame;
 }
 

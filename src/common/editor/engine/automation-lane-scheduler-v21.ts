@@ -14,6 +14,7 @@ import type {
 	ScheduledParameterRegistry,
 	ScheduledParameterScheduleOptions,
 } from './scheduled-parameter-registry.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export const AUTOMATION_LANE_MAXIMUM_SCHEDULE_EVENTS_V21 = 16_384;
 export const MAXIMUM_AUTOMATION_REPLAY_EVENTS_V21 = 1_048_576;
@@ -259,7 +260,7 @@ function automationTolerance(descriptor: ParameterDescriptor | undefined): numbe
 
 function boundedMaximumEvents(value: unknown): number {
 	const maximum = value === undefined ? AUTOMATION_LANE_MAXIMUM_SCHEDULE_EVENTS_V21 : value;
-	if (!Number.isSafeInteger(maximum) || Number(maximum) < 1
+	if (!isSafeIntegerInRange(maximum, 1)
 		|| Number(maximum) > AUTOMATION_LANE_MAXIMUM_SCHEDULE_EVENTS_V21) {
 		throw new RangeError(
 			`maximumEvents must be from 1 through ${AUTOMATION_LANE_MAXIMUM_SCHEDULE_EVENTS_V21}.`,
@@ -269,14 +270,14 @@ function boundedMaximumEvents(value: unknown): number {
 }
 
 function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) {
+	if (!isSafeIntegerInRange(value, 0)) {
 		throw new RangeError(`${name} must be a non-negative safe integer.`);
 	}
 	return Number(value);
 }
 
 function positiveSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) <= 0) {
+	if (!isSafeIntegerInRange(value, 1)) {
 		throw new RangeError(`${name} must be a positive safe integer.`);
 	}
 	return Number(value);

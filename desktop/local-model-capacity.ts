@@ -4,6 +4,7 @@
 
 import { statfs } from 'node:fs/promises';
 import { isAbsolute, resolve } from 'node:path';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 export type LocalModelStatfs = (
 	path: string,
@@ -30,7 +31,7 @@ interface ActiveReservation {
 }
 
 function assertByteLength(value: number): number {
-	if (!Number.isSafeInteger(value) || value < 0) {
+	if (!isSafeIntegerInRange(value, 0)) {
 		throw new RangeError('A local-model capacity reservation needs a safe non-negative integer byte length.');
 	}
 	return value;

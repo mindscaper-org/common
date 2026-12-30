@@ -10,6 +10,7 @@ import {
 	type FramescaperImageSourceV1,
 	type FramescaperImageTimingModeV1,
 } from './timeline-image-model.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export const FRAMESCAPER_IMAGE_FRAME_PACK_VERSION = 1 as const;
 export const FRAMESCAPER_IMAGE_FRAME_PACK_HEADER_BYTES = 256;
@@ -249,7 +250,7 @@ export function decodeFramescaperImageFramePackIndexesV1(
 
 export function checkedFramescaperImageAssetAdd(left: number, right: number, name: string): number {
 	const result = left + right;
-	if (!Number.isSafeInteger(result) || result < 0) {
+	if (!isSafeIntegerInRange(result, 0)) {
 		throw new FramescaperImageFramePackV1Error(`The image ${name} exceeds exact integer arithmetic.`);
 	}
 	return result;
@@ -257,7 +258,7 @@ export function checkedFramescaperImageAssetAdd(left: number, right: number, nam
 
 export function checkedFramescaperImageAssetMultiply(left: number, right: number, name: string): number {
 	const result = left * right;
-	if (!Number.isSafeInteger(result) || result < 0) {
+	if (!isSafeIntegerInRange(result, 0)) {
 		throw new FramescaperImageFramePackV1Error(`The image ${name} exceeds exact integer arithmetic.`);
 	}
 	return result;

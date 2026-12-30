@@ -3,6 +3,7 @@ import { id3CompanionMetadata, id3StructuredGroup, preferredId3StructuredEntries
 
 import { ID3_TEXT_FRAME_IDS as TEXT_FRAME_IDS, ID3_CANONICAL_FRAME_KEYS, ID3_CONTROL_KEYS, id3FramePayload,
 	structuredId3Payload, id3ArtworkFrames } from './id3-frame-values.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 const TEXT_FRAME_PRIORITIES = Object.freeze({ tracknumber: 2, date: 2 });
 
@@ -115,7 +116,7 @@ function createId3Frame(id, payload) {
 }
 
 function encodeSynchsafe(value) {
-	if (!Number.isSafeInteger(value) || value < 0 || value > 0x0fffffff) throw new RangeError('ID3 metadata is too large.');
+	if (!isSafeIntegerInRange(value, 0, 0x0fffffff)) throw new RangeError('ID3 metadata is too large.');
 	return Uint8Array.of(
 		(value >>> 21) & 0x7f,
 		(value >>> 14) & 0x7f,

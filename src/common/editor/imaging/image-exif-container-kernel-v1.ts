@@ -5,6 +5,7 @@ import { encodeImageExifTiffV1, type ImageExifWriteOptionsV1 } from './exif-meta
 import { encodeImageExifTiffProfileCurrentV1 } from './exif-metadata-writer-profile-current-v1.ts';
 import { matchesBytes, MetadataBudget, metadataCrc32 } from './image-metadata-binary.ts';
 import { IMAGE_METADATA_LIMITS_V1, type ImageExifMetadataV1 } from './image-metadata-model-v1.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export interface ImageExifContainerInputV1 {
 	readonly format: 'png' | 'jpeg';
@@ -231,6 +232,6 @@ async function copy(source: Uint8Array, output: Uint8Array, at: number, current:
 }
 function yieldTask(): Promise<void> { return new Promise(resolve => { setTimeout(resolve, 0); }); }
 function positive(value: unknown, maximum: number): number {
-	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1 || value > maximum) throw new RangeError('Image container option exceeds its integer byte/geometry limits.'); return value;
+	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1) || value > maximum) throw new RangeError('Image container option exceeds its integer byte/geometry limits.'); return value;
 }
 function refuse(): never { throw new RangeError('Fresh image container markers, profile, geometry or checksum are invalid.'); }

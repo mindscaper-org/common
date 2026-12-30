@@ -6,6 +6,7 @@ import {
 	type VideoTimingAssetInput,
 } from './video-timing-asset.ts';
 import { normalizeRational, type RationalRate } from './timeline-time.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export interface FfmpegVideoTimingProbeResult extends VideoTimingAssetInput {
 	readonly nominalRate: RationalRate;
@@ -132,12 +133,12 @@ function roundedPositiveRatio(numerator: bigint, denominator: bigint): bigint {
 
 function positiveSafeInteger(value: unknown, name: string): number {
 	const result = Number(value);
-	if (!Number.isSafeInteger(result) || result <= 0) throw new RangeError(`${name} must be a positive safe integer.`);
+	if (!isSafeIntegerInRange(result, 1)) throw new RangeError(`${name} must be a positive safe integer.`);
 	return result;
 }
 
 function nonNegativeSafeInteger(value: unknown, name: string): number {
 	const result = Number(value);
-	if (!Number.isSafeInteger(result) || result < 0) throw new RangeError(`${name} must be a non-negative safe integer.`);
+	if (!isSafeIntegerInRange(result, 0)) throw new RangeError(`${name} must be a non-negative safe integer.`);
 	return result;
 }

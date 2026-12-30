@@ -4,6 +4,7 @@ import type { AudioWarpRuntimeProject } from '../../audio-warp-runtime.ts';
 import { immutableWaveformKeyJson } from '../immutable-waveform-key-json.ts';
 import { createWaveformContentKey } from '../waveform-preview-cache.ts';
 import type { TimelineWaveformClip, TimelineWaveformSource } from './waveform-view-model.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 /** Spectral PCM changes independently of the raw waveform's source geometry. */
 export function spectrogramProcessingKey(clip: TimelineWaveformClip): string {
@@ -15,9 +16,9 @@ export function spectrogramProcessingKey(clip: TimelineWaveformClip): string {
 export function alignedSpectrogramFramesPerPixel(clip: TimelineWaveformClip, width: number, pixelSkip = 1): number | null {
 	const frameCount = clip.waveformEndFrame - clip.waveformStartFrame;
 	const framesPerPixel = frameCount / width;
-	if (pixelSkip !== 1 || !Number.isSafeInteger(width) || width < 1
+	if (pixelSkip !== 1 || !isSafeIntegerInRange(width, 1)
 		|| !Number.isSafeInteger(frameCount * width)
-		|| !Number.isSafeInteger(framesPerPixel) || framesPerPixel < 1
+		|| !isSafeIntegerInRange(framesPerPixel, 1)
 		|| !Number.isSafeInteger(clip.waveformStartFrame) || clip.waveformStartFrame < 0
 		|| !Number.isSafeInteger(clip.waveformEndFrame)
 		|| clip.waveformStartFrame % framesPerPixel !== 0) return null;

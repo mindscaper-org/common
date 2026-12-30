@@ -3,6 +3,7 @@
 import { readClosedDomainArray, readClosedDomainField, readClosedDomainRecord } from '../../foundation/closed-domain-value.ts';
 import { EDITOR_MEDIA_STORE_NAMES, hasEditorMediaStoreInventory, matchesEditorMediaStoreLayout } from './editor-media-storage-profile.ts';
 import { transact } from '../../media/indexeddb.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export interface MediaAssetNonBinaryDatabaseProfile {
 	readonly version: number;
@@ -92,7 +93,7 @@ async function readInventory(enumerate: () => Promise<IDBDatabaseInfo[]>): Promi
 			const name = readClosedDomainField(record, 'name', 'native database identity');
 			const version = readClosedDomainField(record, 'version', 'native database identity');
 			if (typeof name !== 'string' || !name || names.has(name) || typeof version !== 'number'
-				|| !Number.isSafeInteger(version) || version < 1) throw new TypeError('A complete native database identity is required.');
+				|| !isSafeIntegerInRange(version, 1)) throw new TypeError('A complete native database identity is required.');
 			names.add(name); return Object.freeze({ name, version });
 		});
 		return Object.freeze(inventory.sort((left, right) => left.name < right.name ? -1 : left.name > right.name ? 1 : 0));
@@ -153,7 +154,7 @@ function captureProfiles(value: readonly MediaAssetNonBinaryDatabaseProfile[]): 
 		const record = readClosedDomainRecord(value, 'known nonbinary profile', ['version', 'stores']);
 		const version = readClosedDomainField(record, 'version', 'known nonbinary profile');
 		const stores = readClosedDomainField(record, 'stores', 'known nonbinary profile');
-		if (typeof version !== 'number' || !Number.isSafeInteger(version) || version < 1 || !stores || typeof stores !== 'object') throw new TypeError('Known database profile required.');
+		if (typeof version !== 'number' || !isSafeIntegerInRange(version, 1) || !stores || typeof stores !== 'object') throw new TypeError('Known database profile required.');
 		const keys = Object.keys(stores);
 		if (!keys.length || keys.length > 64 || keys.some(key => EDITOR_MEDIA_STORE_NAMES.includes(key))) throw new TypeError('Nonbinary inventory cannot contain binary storage owners.');
 		const table = readClosedDomainRecord(stores, 'known nonbinary stores', keys);

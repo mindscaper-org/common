@@ -12,7 +12,8 @@
 				"tests/audio-editor-abort-race.test.ts",
 				"tests/foundation-abort-contracts.test.ts",
 				"tests/foundation-number-clamp.test.ts",
-				"tests/foundation-non-array-object.test.ts"
+				"tests/foundation-non-array-object.test.ts",
+				"tests/foundation-safe-integer-range.test.ts"
 			],
 			"products": [
 				"soundscaper",
@@ -26,7 +27,8 @@
 				"src/common/foundation/abort-race.ts",
 				"src/common/foundation/closed-domain-value.ts",
 				"src/common/foundation/non-array-object.ts",
-				"src/common/foundation/number-clamp.ts"
+				"src/common/foundation/number-clamp.ts",
+				"src/common/foundation/safe-integer-range.ts"
 			],
 			"coverageScope": "editor"
 		},

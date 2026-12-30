@@ -3,6 +3,7 @@
 import { readClosedDomainField, readClosedDomainRecord } from '../foundation/closed-domain-value.ts';
 import { isProjectFileName } from '../project-file-extensions.ts';
 import { DESKTOP_READ_PROFILE_SCAPE_RANGE, DESKTOP_SCAPE_MIME_TYPE, DESKTOP_SCAPE_READ_HARD_LIMIT_BYTES } from './desktop-read-profile.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export interface DesktopLightscaperArchiveOpenDescriptorCurrentV1 {
 	readonly id: string;
@@ -58,6 +59,6 @@ function archiveId(value: unknown): string {
 	return value;
 }
 function nonnegativeInteger(value: unknown): number {
-	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0 || Object.is(value, -0)) throw new RangeError('Lightscaper archive requires canonical nonnegative integer facts.');
+	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 0) || Object.is(value, -0)) throw new RangeError('Lightscaper archive requires canonical nonnegative integer facts.');
 	return value;
 }

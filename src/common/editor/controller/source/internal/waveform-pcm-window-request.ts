@@ -2,6 +2,7 @@
 
 import { MAXIMUM_WAVEFORM_PEAK_WINDOW_BUCKETS } from '../../../waveform-peak-contract.ts';
 import { clamp as clampNumber } from '../../../../foundation/number-clamp.ts';
+import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
 
 export interface WaveformPcmWindowRequest {
 	readonly startFrame?: unknown;
@@ -16,7 +17,7 @@ export interface WaveformPcmWindowRequest {
 
 /** Keep speculative context reads inside the same hard bound as their PCM window. */
 export function resolveWaveformPcmSourcePadding(value: unknown, maximumFrames: number): number {
-	if (!Number.isSafeInteger(maximumFrames) || maximumFrames < 0) {
+	if (!isSafeIntegerInRange(maximumFrames, 0)) {
 		throw new RangeError('A waveform PCM window requires a non-negative padding bound.');
 	}
 	const numeric = value === undefined ? 0 : Number(value);
@@ -45,7 +46,7 @@ export function resolveWaveformPcmWindowRequest(
 	request: WaveformPcmWindowRequest,
 	durationFrames: unknown,
 ): WaveformPcmWindowRange | null {
-	if (typeof durationFrames !== 'number' || !Number.isSafeInteger(durationFrames) || durationFrames < 0) {
+	if (typeof durationFrames !== 'number' || !isSafeIntegerInRange(durationFrames, 0)) {
 		throw new RangeError('A waveform PCM window requires a non-negative clip duration.');
 	}
 	const startFrame = boundedFrame(request.startFrame, 0, durationFrames);
@@ -58,7 +59,7 @@ export function resolveWaveformPcmWindowRequest(
 
 /** Validate persisted source geometry before it reaches range arithmetic. */
 export function requireWaveformSourceFrameCount(value: unknown): number {
-	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) {
+	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 0)) {
 		throw new RangeError('A waveform PCM window requires a non-negative source frame count.');
 	}
 	return value;

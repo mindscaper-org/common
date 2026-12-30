@@ -5,6 +5,7 @@
 import { createHash } from 'node:crypto';
 import { lstat, readFile } from 'node:fs/promises';
 import { basename, join, relative, resolve } from 'node:path';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 export const FRAMESCAPER_NATIVE_HOST_RUNTIME_TARGETS = Object.freeze({
 	'linux-x64': 'linux-x64', 'linux-arm64': 'linux-arm64',
@@ -155,5 +156,5 @@ function payloadStatSnapshot(details: NativeHostFileStat, payload: NativeHostPay
 }
 
 function safeIdentity(value: number): boolean {
-	return Number.isSafeInteger(value) && value >= 0;
+	return isSafeIntegerInRange(value, 0);
 }

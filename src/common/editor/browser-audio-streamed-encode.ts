@@ -21,6 +21,7 @@ import { mp3CodecRateSettings, opusCodecRateSettings } from './media-export.js';
 import { streamFfmpegOutputFile, type FfmpegOutputSink } from './ffmpeg-output-stream.ts';
 import { validateStreamedAudioOutput } from './browser-streamed-audio-output-validation.ts';
 import { confirmFileSizeWarning } from './controller/shared/file-size-warning.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 interface StreamMedia {
 	readonly channelCount: number;
@@ -40,7 +41,7 @@ interface StreamEncodeDependencies {
 }
 
 export function assertStreamedBrowserCodecInput(format: BrowserAudioFileFormat, media: StreamMedia, frames: number): void {
-	if (!Number.isSafeInteger(frames) || frames < 1 || frames > media.sampleRate * LARGE_AUDIO_DURATION_SECONDS) {
+	if (!isSafeIntegerInRange(frames, 1) || frames > media.sampleRate * LARGE_AUDIO_DURATION_SECONDS) {
 		throw new RangeError('The streamed audio export exceeds the one-hour duration limit.');
 	}
 	if (format === 'wma') validateWmaExportProfile(media.sampleRate, media.channelCount, media.bitRate!);
@@ -93,7 +94,7 @@ export async function encodeBrowserAudioFileStreamed(
 	const preserve = mapping.inputChannelCount === mapping.outputChannelCount && mapping.channels.every(({ inputs }, index) =>
 		inputs.length === 1 && inputs[0]?.channel === index && inputs[0].gain === 1);
 	let maximum = settings.maximumOutputBytes ?? LARGE_AUDIO_FILE_BYTES;
-	if (!Number.isSafeInteger(maximum) || maximum < 1) throw new RangeError('The audio export file-byte warning threshold is invalid.');
+	if (!isSafeIntegerInRange(maximum, 1)) throw new RangeError('The audio export file-byte warning threshold is invalid.');
 	const sink = await (dependencies.createSink ?? defaultSink)();
 	if (!sink.persistent) maximum = Math.min(maximum, 96 * 1024 ** 2);
 	let byteLength = 0;

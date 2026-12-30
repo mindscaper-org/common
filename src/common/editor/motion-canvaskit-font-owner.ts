@@ -2,6 +2,7 @@
 import type { CanvasKit, TypefaceFontProvider } from 'canvaskit-wasm';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export interface MotionFontBytes { readonly id: string; readonly bytes: Uint8Array }
 export interface MotionFontProviderLease { readonly provider: TypefaceFontProvider; release(): void }
@@ -16,8 +17,8 @@ const MAXIMUM_FONT_BYTES = 64 * 1024 * 1024;
 /** A project/render lease owns exact font closures. No provider or original font bytes live in a global cache. */
 export function createMotionFontProviderOwner(kit: CanvasKit, options: { readonly maximumProviders?: number; readonly maximumFontBytes?: number } = {}): MotionFontProviderOwner {
 	const maximumProviders = options.maximumProviders ?? 8, maximumFontBytes = options.maximumFontBytes ?? MAXIMUM_FONT_BYTES;
-	if (!Number.isSafeInteger(maximumProviders) || maximumProviders < 1 || maximumProviders > 8
-		|| !Number.isSafeInteger(maximumFontBytes) || maximumFontBytes < 1 || maximumFontBytes > MAXIMUM_FONT_BYTES) throw new RangeError('Motion font provider ownership exceeds its eight-provider/64 MiB budget.');
+	if (!isSafeIntegerInRange(maximumProviders, 1, 8)
+		|| !isSafeIntegerInRange(maximumFontBytes, 1) || maximumFontBytes > MAXIMUM_FONT_BYTES) throw new RangeError('Motion font provider ownership exceeds its eight-provider/64 MiB budget.');
 	const entries = new Map<string, Entry>(); let fontBytes = 0, disposed = false;
 	function remove(key: string, entry: Entry): void { entry.provider.delete(); entries.delete(key); fontBytes -= entry.byteLength; }
 	return {

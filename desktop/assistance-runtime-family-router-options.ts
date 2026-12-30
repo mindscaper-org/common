@@ -7,6 +7,7 @@ import {
 	type AssistanceRuntimeFamilyId,
 } from './assistance-runtime-family-manifest.ts';
 import type { AssistanceRuntimeFamilyRouterOptions } from './assistance-runtime-family-host.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 export function assertOptions(
 	options: AssistanceRuntimeFamilyRouterOptions,
@@ -34,7 +35,7 @@ export function boundedOption(
 	label: string,
 ): number {
 	const admitted = value ?? fallback;
-	if (!Number.isSafeInteger(admitted) || admitted < 1 || admitted > maximum) {
+	if (!isSafeIntegerInRange(admitted, 1) || admitted > maximum) {
 		throw new RangeError(`The runtime-family ${label} is invalid.`);
 	}
 	return admitted;

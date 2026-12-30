@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { LARGE_AUDIO_DURATION_SECONDS, LARGE_AUDIO_PCM_CHUNK_FRAMES } from '../large-audio-policy.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 interface Decoder {
 	readonly sampleRate: number;
@@ -21,8 +22,8 @@ export async function prepareMeasuredPcmDecoder(open: () => Promise<Decoder>): P
 	const maximumBytes = sampleRate * LARGE_AUDIO_DURATION_SECONDS * bytesPerFrame;
 	let byteLength = 0;
 	try {
-		if (!Number.isSafeInteger(sampleRate) || sampleRate < 8000 || sampleRate > 192_000
-			|| !Number.isSafeInteger(channelCount) || channelCount < 1 || channelCount > 8) throw invalidGeometry();
+		if (!isSafeIntegerInRange(sampleRate, 8000, 192_000)
+			|| !isSafeIntegerInRange(channelCount, 1, 8)) throw invalidGeometry();
 		for (let packet = output.read(); packet; packet = output.read()) {
 			byteLength += packet.byteLength;
 			if (byteLength > maximumBytes) throw invalidExtent();

@@ -3,6 +3,7 @@
 import { createMidiPitchState } from './midi-expression-pitch.ts';
 import type { MidiFileEvent } from '../midi-file-types.ts';
 import type { MidiNote } from '../midi-model.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export interface MidiExpressionState {
 	readonly frame: number;
@@ -75,7 +76,7 @@ function compileExpressionEvents(relevant: readonly MidiFileEvent[]): readonly M
 	const channels = Array.from({ length: 16 }, () => ({ states: [INITIAL_STATE], stops: [] as number[], keyReleases: [] as number[], pedalReleases: [] as number[], sostenutoWindows: [] as { start: number; end: number }[], pitch: createMidiPitchState() }));
 	for (const event of relevant) {
 		if (!Number.isSafeInteger(event.frame) || event.frame < 0 || event.data.length !== 2
-			|| event.data.some(value => !Number.isSafeInteger(value) || value < 0 || value > 127)) {
+			|| event.data.some(value => !isSafeIntegerInRange(value, 0, 127))) {
 			throw new RangeError('MIDI expression requires valid channel messages and frame positions.');
 		}
 		const status = event.status;

@@ -3,6 +3,7 @@ import { Input, BlobSource, MP4 } from 'mediabunny';
 import { readDesktopOriginalM4aMovie } from '../../../desktop-original-m4a-movie.ts';
 import { readIsoAudioPresentationEnd } from '../../../iso-audio-presentation-edit.ts';
 import { readAlacSampleDescription } from '../../../alac-sample-description.ts';
+import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
 
 const MAXIMUM_PCM_BYTES = 128 * 1024 ** 2;
 interface Geometry { readonly sampleRate: number; readonly channelCount: number; readonly frameCount: number; readonly decodeSampleRate: number }
@@ -31,7 +32,7 @@ export async function nativeAlacImportAdmission(file: Blob, signal?: AbortSignal
 		if (sampleRate !== geometry.sampleRate || channelCount !== geometry.channelCount || origin !== 0
 			|| !Number.isFinite(duration) || duration <= 0) return null;
 		const frameCount = Math.round(duration * sampleRate);
-		if (!Number.isSafeInteger(frameCount) || frameCount < 1 || Math.abs(frameCount - duration * sampleRate) > .0001
+		if (!isSafeIntegerInRange(frameCount, 1) || Math.abs(frameCount - duration * sampleRate) > .0001
 			|| frameCount * channelCount * 4 > MAXIMUM_PCM_BYTES) return null;
 		const end = await readIsoAudioPresentationEnd(file, track.id, signal); signal?.throwIfAborted();
 		// Leave trimmed/leading-empty presentations on the existing truthful refusal path.

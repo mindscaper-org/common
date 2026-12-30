@@ -9,6 +9,7 @@ import {
 	soundVisualizerSpectrumWindowStarts,
 } from './sound-visualizer-spectrum-windows.ts';
 import { clamp as clampNumber } from '../foundation/number-clamp.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export type SoundVisualizerMode = 'waveform' | 'spectrum';
 
@@ -276,14 +277,14 @@ function color(value: string, name: string): Rgba {
 }
 
 function dimension(value: number, name: string): number {
-	if (!Number.isSafeInteger(value) || value < 1 || value > 65_536) {
+	if (!isSafeIntegerInRange(value, 1, 65_536)) {
 		throw new RangeError(`Sound visualizer ${name} is invalid.`);
 	}
 	return value;
 }
 
 function nonNegativeFrame(value: number, name: string): number {
-	if (!Number.isSafeInteger(value) || value < 0) {
+	if (!isSafeIntegerInRange(value, 0)) {
 		throw new RangeError(`Sound visualizer ${name} is invalid.`);
 	}
 	return value;

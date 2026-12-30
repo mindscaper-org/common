@@ -2,6 +2,7 @@
 
 import { metadataBlobBytes } from './audio-metadata-values.ts';
 import { apeFooter, apeTagEnd, leadingApeTagEnd } from './ape-tag-location.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /** Keep APEv2 trailers outside the reviewed WavPack audio-block decoder. */
 export async function wavPackAudioBlob(file: Blob, signal?: AbortSignal): Promise<Blob> {
@@ -95,7 +96,7 @@ export async function readApeMetadataTags(file: Blob, signal?: AbortSignal): Pro
 		if (['trackNumber', 'tracksTotal', 'discNumber', 'discsTotal'].includes(name)) {
 			const pair = /^(\d+)\/(\d+)$/u.exec(value);
 			const number = Number(pair ? pair[1] : value);
-			if (Number.isSafeInteger(number) && number >= 0) tags[name] = number;
+			if (isSafeIntegerInRange(number, 0)) tags[name] = number;
 			if (pair && (name === 'trackNumber' || name === 'discNumber')) {
 				const total = Number(pair[2]);
 				const totalName = name === 'trackNumber' ? 'tracksTotal' : 'discsTotal';

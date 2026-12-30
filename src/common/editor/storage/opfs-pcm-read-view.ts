@@ -4,6 +4,7 @@ import { containerCodecToEncoding, readPcmContainerPayload } from '../wavpack/co
 import { pcmRawByteLength } from '../wavpack/pcm.js';
 import type { BlobLike, StorageRecord } from './media-records.ts';
 import { positionalReadableWithSignal } from './opfs-sync-repository-bridge.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export interface PcmContainerReadEntry {
 	readonly index: number;
@@ -34,7 +35,7 @@ export interface OpfsPcmReadView {
 const concurrencyByEntries = new WeakMap<readonly PcmContainerReadEntry[], Readonly<{ channelCount: number; maximum: 1 | 2 }>>();
 
 export function assertOpfsPcmChunkIndex(chunkIndex: number): void {
-	if (!Number.isSafeInteger(chunkIndex) || chunkIndex < 0) throw new RangeError(`Source storage chunk ${chunkIndex} does not exist.`);
+	if (!isSafeIntegerInRange(chunkIndex, 0)) throw new RangeError(`Source storage chunk ${chunkIndex} does not exist.`);
 }
 
 /** Retain only a fresh positional reader; browser File snapshots cannot enter this view. */
@@ -76,7 +77,7 @@ export function boundedPositionalReadConcurrency(
 	const packetLimit = 32 * 1024 ** 2;
 	return entries.length > 0 && entries.every(entry => {
 		const bytes = entry.length + 2 * pcmRawByteLength(entry.frames, channelCount);
-		return Number.isSafeInteger(bytes) && bytes > 0 && bytes <= packetLimit;
+		return isSafeIntegerInRange(bytes, 1) && bytes <= packetLimit;
 	}) ? 2 : 1;
 }
 

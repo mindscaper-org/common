@@ -5,6 +5,7 @@ import { consumeDs64TableSize, readDs64Directory } from './wav-ds64.js';
 import { riffMetadataCodePage } from './riff-metadata-text.ts';
 import { parseAiffMarkChunk } from './aiff-markers.ts';
 import { parseRiffMarkers, type RiffMarker, type RiffMarkerTextWarning } from './riff-markers.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /**
  * Rescue markers from an encoded audio file the maintained PCM readers refused.
@@ -94,7 +95,7 @@ async function scanRiffMarkers(source: EncodedAudioMarkerScanSource, riffEnd: nu
 		if (id === 'fmt ' && size >= 16) {
 			const fmt = await readBytes(source, payloadStart, payloadStart + 16);
 			const declared = new DataView(fmt.buffer, fmt.byteOffset + 4, 4).getUint32(0, littleEndian);
-			if (Number.isSafeInteger(declared) && declared > 0) sampleRate = declared;
+			if (isSafeIntegerInRange(declared, 1)) sampleRate = declared;
 		} else if (id === 'CSET' && size >= 8) {
 			codePage = riffMetadataCodePage(await readBytes(source, payloadStart, payloadStart + 8), littleEndian);
 		} else if (id === 'cue ' && !cue && size <= MAXIMUM_MARKER_PAYLOAD_BYTES) {
@@ -148,7 +149,7 @@ function extended80SampleRate(view: DataView, offset: number): number | null {
 	const low = view.getUint32(offset + 6, false);
 	if (exponent === 0 || exponent === 0x7fff || (high & 0x8000_0000) === 0) return null;
 	const value = (high * 0x1_0000_0000 + low) * 2 ** (exponent - 16_383 - 63);
-	return Number.isSafeInteger(value) && value > 0 ? value : null;
+	return isSafeIntegerInRange(value, 1) ? value : null;
 }
 
 async function readBytes(

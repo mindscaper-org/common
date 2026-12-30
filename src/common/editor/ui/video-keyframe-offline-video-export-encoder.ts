@@ -18,6 +18,7 @@ import {
 import type { VideoDeliveryQuality } from '../video-delivery-quality.ts';
 import { captureVideoWebCodecsRgbaColorSpace, type VideoWebCodecsRgbaColorSpace } from '../video-webcodecs-producer.ts';
 import type { VideoKeyframeOfflineRgbaRenderer } from './video-keyframe-offline-rgba-renderer.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 /**
  * What the delivery's capability probe decided, without the browser globals.
@@ -145,7 +146,7 @@ function webCodecsEncode(decision: VideoKeyframeOfflineWebCodecsDecision) {
 }
 
 function preflightOutputMaximum(value: number | undefined, maximum: number, name: string): void {
-	if (value !== undefined && (!Number.isSafeInteger(value) || value < 1 || value > maximum)) {
+	if (value !== undefined && (!isSafeIntegerInRange(value, 1) || value > maximum)) {
 		throw new RangeError(
 			`Offline video export ${name} must be a positive safe integer no greater than ${maximum}.`,
 		);

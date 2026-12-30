@@ -2,6 +2,7 @@
 
 import type { Audacity41NativeStep } from './audacity-41-macro-step.ts';
 import { AUDIOCOM_AUDIO_ID, AUDIOCOM_PROJECT_ID, AUDIOCOM_SNAPSHOT_ID } from './audiocom-resource-ids.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /** Native menu commands with equivalent Soundscaper actions and no wire parameters. */
 const ACTIONS = new Map<string, string>([
@@ -147,7 +148,7 @@ export function audacity41EditorAction(step: Audacity41NativeStep): Audacity41Ed
 		}
 		case 'trackedit/select-track': {
 			const { trackIndex } = params;
-			return keys.length === 1 && typeof trackIndex === 'number' && Number.isSafeInteger(trackIndex) && trackIndex >= 0
+			return keys.length === 1 && typeof trackIndex === 'number' && isSafeIntegerInRange(trackIndex, 0)
 				? { kind: 'select-track', index: trackIndex } : null;
 		}
 		default: return null;

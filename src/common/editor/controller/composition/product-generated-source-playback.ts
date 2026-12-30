@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import type { Rational } from '../../timeline-time.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 export interface GeneratedSourcePlayback {
 	seek(sourceFrame: number): void;
 	play(sourceFrame: number): void;
@@ -30,7 +31,7 @@ export function createGeneratedSourcePlayback<T>(options: Options<T>): Generated
 	}
 	function requireFrame(frame: number): void {
 		if (disposed) throw new Error('Generated source playback is disposed.');
-		if (!Number.isSafeInteger(frame) || frame < 0 || frame >= options.frameCount) throw new RangeError('Generated playback source frame is outside its retained duration.');
+		if (!isSafeIntegerInRange(frame, 0) || frame >= options.frameCount) throw new RangeError('Generated playback source frame is outside its retained duration.');
 	}
 	function clearTimer(): void { if (timer !== null) { clock.cancel(timer); timer = null; } }
 	function setPlaying(value: boolean): void { if (playing !== value) { playing = value; options.onPlayingChanged?.(value); } }

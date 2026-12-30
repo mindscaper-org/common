@@ -10,6 +10,7 @@ import { imageDevelopHandoffRecipeSha256CurrentV1, normalizeImageDevelopHandoffP
 import { normalizeBrushMaskResourceReferenceV1 } from '../imaging/brush-mask-resource-v1.ts';
 import { normalizeImageDevelopStateV1OrV2, type ImageDevelopStateV2 } from '../imaging/image-develop-state-v2.ts';
 import type { ImageDevelopStateV1 } from '../imaging/image-develop-contract-v1.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 type Profile = 'legacy2' | 'current3' | 'current4';
 export interface FramescaperEditableImageSourceForProfileV1<Mode extends Profile> extends Omit<FramescaperImageSourceV1, 'schemaVersion'> {
@@ -59,6 +60,6 @@ export function normalizeFramescaperEditableImageSourceForProfileV1<Mode extends
 }
 
 function dimension(value: unknown): number {
-	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1 || value > LIMITS.maximumDimension) throw new RangeError('Editable image dimension exceeds its limit.');
+	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1) || value > LIMITS.maximumDimension) throw new RangeError('Editable image dimension exceeds its limit.');
 	return value;
 }

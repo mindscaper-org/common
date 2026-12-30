@@ -8,6 +8,7 @@ import { ScapeFileReferences } from './scape-file-references.ts';
 import type { OriginalFileOverwriteStore } from './original-file-overwrite.ts';
 import { writePrivateRegistryFile } from './private-registry-write.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 type Entry = Readonly<{ baseline: string } & ({ path: string; identity: Record<string, string> } | { path: null })>;
 
@@ -120,7 +121,7 @@ async function hashArchive(path: string, expected: Record<string, string>): Prom
 	const file = await open(path, 'r');
 	try {
 		const size = Number(expected.size);
-		if (!Number.isSafeInteger(size) || size < 1 || !matchesIdentity(await file.stat({ bigint: true }), expected)) return null;
+		if (!isSafeIntegerInRange(size, 1) || !matchesIdentity(await file.stat({ bigint: true }), expected)) return null;
 		const hash = createHash('sha256').update('soundscaper-delivery-scape-file-v1\0');
 		for await (const chunk of file.createReadStream({ autoClose: false, end: size - 1 })) {
 			hash.update(chunk as Buffer);

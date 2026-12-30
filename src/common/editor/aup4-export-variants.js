@@ -11,6 +11,7 @@ import { applyMaterialTransform, normalizeInputChannels } from './aup4-export-ma
 import { exportError, positiveRate, scaleBoundary } from './aup4-export-values.js';
 import { materializeAup4Loop } from './aup4-clip-loop-material.ts';
 import { renderAup4WarpMaterial } from './aup4-warp-material.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 function assertExportPlan(plan) {
 	if (!plan?.project || !Array.isArray(plan.sources)) throw exportError('An Audacity-project export plan is required.', 'INVALID_SNAPSHOT');
@@ -126,7 +127,7 @@ export function resampleChannels(channels, inputRate, outputRate, outputFrames =
 	const resampler = createStreamingWindowedSincResampler(inputRate, outputRate, channels.length);
 	const head = resampler.push(channels); const tail = resampler.finish(outputFrames);
 	return head.map((values, channel) => {
-		if (Number.isSafeInteger(outputFrames) && outputFrames >= 0) {
+		if (isSafeIntegerInRange(outputFrames, 0)) {
 			const output = new Float32Array(Math.min(values.length + tail[channel].length, outputFrames));
 			const headFrames = Math.min(values.length, output.length);
 			output.set(headFrames === values.length ? values : values.subarray(0, headFrames));

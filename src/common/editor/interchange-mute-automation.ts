@@ -9,6 +9,7 @@ import type { HoldTempoMap, Rational } from './timeline-time.ts';
 import { createMixerSignalTopologyV21 } from './mixer-signal-topology-v21.ts';
 import { isMixerGraphV21Surface } from './mixer-graph-surface-v21.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 type Data = Readonly<Record<string, unknown>>;
 type StripKind = 'track' | 'mixer-node';
@@ -30,8 +31,8 @@ export function interchangeMuteAutomationMayOpen(project: unknown): (kind: Strip
 		const values = track.clipIds.flatMap((id: unknown) => {
 			const clip = clips.get(String(id));
 			const start = clip?.timelineStartFrame, duration = clip?.durationFrames;
-			return typeof start === 'number' && Number.isSafeInteger(start) && start >= 0
-				&& typeof duration === 'number' && Number.isSafeInteger(duration) && duration > 0
+			return typeof start === 'number' && isSafeIntegerInRange(start, 0)
+				&& typeof duration === 'number' && isSafeIntegerInRange(duration, 1)
 				&& Number.isSafeInteger(start + duration) ? [{ start, end: start + duration }] : [];
 		});
 		intervals.set(String(track.id), mergeIntervals(values));

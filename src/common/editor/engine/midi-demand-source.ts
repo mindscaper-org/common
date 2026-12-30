@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { raceAbortableRead } from '../../foundation/abort-race.ts';
 import { WorkerProtocolError, WorkerRequestTimeoutError } from '../worker-protocol.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export interface MidiAudioRenderer {
 	readonly channelCount: number;
@@ -21,7 +22,7 @@ export class MidiDemandSource {
 	#closed = false;
 	#closing: Promise<void> | null = null;
 	constructor(geometry: Geometry, open: () => Promise<MidiAudioRenderer>, maximumBytes = 4 * 1024 * 1024) {
-		if (![geometry.frameCount, geometry.channelCount, geometry.chunkFrames, maximumBytes].every(value => Number.isSafeInteger(value) && value > 0)) throw new RangeError('Invalid MIDI demand-source geometry.');
+		if (![geometry.frameCount, geometry.channelCount, geometry.chunkFrames, maximumBytes].every(value => isSafeIntegerInRange(value, 1))) throw new RangeError('Invalid MIDI demand-source geometry.');
 		this.#geometry = geometry; this.#open = open; this.#limit = maximumBytes;
 	}
 	get cachedBytes(): number { return this.#bytes; }
@@ -55,7 +56,7 @@ export class MidiDemandSource {
 			if (this.#closed) throw new Error('MIDI demand source is closed.');
 			const { frameCount, chunkFrames, channelCount } = this.#geometry;
 			const start = index * chunkFrames, frames = Math.min(chunkFrames, frameCount - start);
-			if (!Number.isSafeInteger(index) || index < 0 || frames <= 0) throw new RangeError('MIDI source chunk does not exist.');
+			if (!isSafeIntegerInRange(index, 0) || frames <= 0) throw new RangeError('MIDI source chunk does not exist.');
 			let channels = this.#cache.get(index);
 			if (!channels) {
 				channels = await this.#render(start, frames, signal);

@@ -4,6 +4,7 @@ import { createNumericWorkerRequestBrokerBoundary } from './numeric-worker-reque
 import { WorkerRequestBroker } from './worker-request-broker.ts';
 import { LARGE_AUDIO_DURATION_SECONDS, LARGE_AUDIO_PCM_CHUNK_FRAMES } from './large-audio-policy.ts';
 import { APE_MAXIMUM_OUTPUT_PACKET_BYTES } from './ape/ape-export-profile.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export type AudioEncodeStreamRequest = Readonly<{ id: number; operation: 'open'; request: BrowserAudioEncodeStreamRequest }>
 	| Readonly<{ id: number; operation: 'write'; bytes: Uint8Array<ArrayBuffer>; frames: number }>
@@ -31,8 +32,8 @@ export async function openBrowserAudioEncodeStreamSession(
 	if (signal?.aborted) throw signal.reason ?? abortError();
 	const { frameCount, sampleRate, channelCount } = request;
 	const maximumPacketBytes = request.format === 'ape' ? APE_MAXIMUM_OUTPUT_PACKET_BYTES : 1024 ** 2;
-	if (!Number.isSafeInteger(sampleRate) || sampleRate < 1 || !Number.isSafeInteger(channelCount) || channelCount < 1 || channelCount > 32
-		|| !Number.isSafeInteger(frameCount) || frameCount < 1 || frameCount > sampleRate * LARGE_AUDIO_DURATION_SECONDS) {
+	if (!isSafeIntegerInRange(sampleRate, 1) || !isSafeIntegerInRange(channelCount, 1, 32)
+		|| !isSafeIntegerInRange(frameCount, 1) || frameCount > sampleRate * LARGE_AUDIO_DURATION_SECONDS) {
 		throw new RangeError('The incremental encoder stream geometry is invalid.');
 	}
 	const port = (options.createWorker ?? defaultWorker)();
@@ -77,7 +78,7 @@ export async function openBrowserAudioEncodeStreamSession(
 	catch (error) { close(error); throw error; }
 	return Object.freeze({
 		async write(bytes: Uint8Array, frames: number) {
-			if (!(bytes instanceof Uint8Array) || !Number.isSafeInteger(frames) || frames < 1 || frames > LARGE_AUDIO_PCM_CHUNK_FRAMES
+			if (!(bytes instanceof Uint8Array) || !isSafeIntegerInRange(frames, 1) || frames > LARGE_AUDIO_PCM_CHUNK_FRAMES
 				|| frames > frameCount - framesWritten || bytes.byteLength !== frames * channelCount * 4) {
 				throw new RangeError('The streaming PCM packet geometry is invalid.');
 			}

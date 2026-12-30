@@ -9,6 +9,7 @@ import {
 	TAKE_CYCLE_CAPTURE_MAXIMUM_CHUNK_BYTES,
 	type TakeCycleCapturePcmSpan,
 } from './take-cycle-capture-spool.ts';
+import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-range.ts';
 
 export interface TakeCycleRoutedStreamingResampler {
 	push(channels: readonly Float32Array[]): readonly Float32Array[];
@@ -176,13 +177,13 @@ function exactSum(left: number, right: number, name: string): number {
 }
 
 function positiveInteger(value: unknown, maximum: number, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > maximum) {
+	if (!isSafeIntegerInRange(value, 1) || Number(value) > maximum) {
 		throw new RangeError(`Take cycle routed ${name} is invalid.`);
 	}
 	return Number(value);
 }
 
 function nonNegativeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`Take cycle routed ${name} is invalid.`);
+	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`Take cycle routed ${name} is invalid.`);
 	return Number(value);
 }

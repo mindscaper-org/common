@@ -49,6 +49,7 @@ import { useCaptionTrackFields } from './useCaptionTrackFields.ts';
 import { withFramescaperSidecarFile } from '../framescaper-sidecar-file.ts';
 import { editorProjectEditSessionKey } from '../project-edit-session-key.ts';
 import EditorControlLabel from '../EditorControlLabel.tsx';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 interface FramescaperFinishingControllerPort {
 	readonly actions: Readonly<{
@@ -468,7 +469,7 @@ function lossSummary(count: number): Exclude<PresentationFeedback, string | { fa
 
 function projectSampleRate(value: unknown): number {
 	const sampleRate = record(value).sampleRate;
-	if (!Number.isSafeInteger(sampleRate) || Number(sampleRate) < 1) {
+	if (!isSafeIntegerInRange(sampleRate, 1)) {
 		throw new RangeError('The project sample rate is unavailable.');
 	}
 	return Number(sampleRate);

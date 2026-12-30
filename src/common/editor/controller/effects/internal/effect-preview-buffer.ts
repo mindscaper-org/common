@@ -4,6 +4,7 @@ import { isUnsupportedNativeAudioBuffer } from '../../../source-pcm-contract.ts'
 import { scaleSampleFrame } from '../../../timeline-time.ts';
 import { resampleChannelsWindowedSinc } from '../../source/source-audio.ts';
 import type { SelectionEffectPreviewRuntime } from './effect-preview-service.ts';
+import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
 
 export type AuditionConversion = { playbackRate: number };
 type NativeAuditionBuffer = { buffer: AudioBuffer } | AuditionConversion;
@@ -20,7 +21,7 @@ export async function tryNativeAuditionBuffer(
 	} catch (error) {
 		const playbackRate: unknown = context.sampleRate;
 		if (!isUnsupportedNativeAudioBuffer(error) || typeof playbackRate !== 'number'
-			|| !Number.isSafeInteger(playbackRate) || playbackRate <= 0 || playbackRate === sampleRate) throw error;
+			|| !isSafeIntegerInRange(playbackRate, 1) || playbackRate === sampleRate) throw error;
 		return { playbackRate };
 	}
 }

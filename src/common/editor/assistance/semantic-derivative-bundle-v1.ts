@@ -15,6 +15,7 @@ import {
 	type ProjectSchemaFamily,
 } from '../project-schema-identity.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export const ASSISTANCE_SEMANTIC_DERIVATIVE_BUNDLE_VERSION = 1 as const;
 export const ASSISTANCE_SEMANTIC_DERIVATIVE_MEDIA_TYPE =
@@ -171,7 +172,7 @@ function reviewParts(value: Readonly<Record<string, unknown>> & Readonly<{
 	}
 	const timelineSampleRate = value.timelineSampleRate;
 	if (timelineSampleRate !== undefined && (provider !== 'transcript' || typeof timelineSampleRate !== 'number'
-		|| !Number.isSafeInteger(timelineSampleRate) || timelineSampleRate < 8_000 || timelineSampleRate > 768_000)) {
+		|| !isSafeIntegerInRange(timelineSampleRate, 8_000, 768_000))) {
 		throw new RangeError('The semantic derivative timeline sample rate is invalid.');
 	}
 	const matrixSha256 = stringValue(value.matrixSha256, SHA256,
@@ -266,7 +267,7 @@ function stringValue(value: unknown, pattern: RegExp, label: string): string {
 	return value;
 }
 function integer(value: unknown, label: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`The ${label} is invalid.`);
+	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`The ${label} is invalid.`);
 	return Number(value);
 }
 function boundedText(value: unknown, maximum: number, label: string): string {

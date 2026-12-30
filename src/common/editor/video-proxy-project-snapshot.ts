@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { SCAPE_PROJECT_BINARY_HARD_LIMITS } from './scape-project-document.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 interface SnapshotBudget {
 	readonly active: Set<object>;
@@ -35,7 +36,7 @@ function snapshotArray(value: unknown[], depth: number, budget: SnapshotBudget):
 		throw new TypeError('Video proxy project arrays must use the ordinary Array prototype.');
 	}
 	const length = stableDataValue(value, 'length', false);
-	if (!Number.isSafeInteger(length) || Number(length) < 0) throw new TypeError('Video proxy project array length is invalid.');
+	if (!isSafeIntegerInRange(length, 0)) throw new TypeError('Video proxy project array length is invalid.');
 	const keys = stableKeys(value);
 	if (keys.length !== Number(length) + 1 || keys.some((key) => (
 		key !== 'length' && (typeof key !== 'string' || !arrayIndex(key, Number(length)))
@@ -159,6 +160,6 @@ function getter(target: object, key: string): (this: unknown) => unknown {
 
 function intrinsicByteLength(getByteLength: (this: unknown) => unknown, value: object): number {
 	const result = Reflect.apply(getByteLength, value, []) as unknown;
-	if (!Number.isSafeInteger(result) || Number(result) < 0) throw new TypeError('Binary byte length is invalid.');
+	if (!isSafeIntegerInRange(result, 0)) throw new TypeError('Binary byte length is invalid.');
 	return Number(result);
 }

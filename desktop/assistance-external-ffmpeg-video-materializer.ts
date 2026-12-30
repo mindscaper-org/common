@@ -37,6 +37,7 @@ import {
 import { shouldDetachProcessTree } from './process-tree-termination.ts';
 import { assistanceSourceMatchesIdentityV1 } from
 	'./assistance-authenticated-source-snapshot.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 type Preferences = Pick<ExternalFfmpegPreferenceService, 'admission' | 'invalidateAdmission'>;
 
@@ -322,7 +323,7 @@ async function sha256File(path: string): Promise<string> {
 
 function safeProduct(...values: number[]): number {
 	const result = values.reduce((product, value) => product * value, 1);
-	if (!Number.isSafeInteger(result) || result < 1) throw new RangeError('RGBA geometry overflowed.');
+	if (!isSafeIntegerInRange(result, 1)) throw new RangeError('RGBA geometry overflowed.');
 	return result;
 }
 

@@ -1,4 +1,5 @@
 import { AUDIO_EDITOR_PCM_CHUNK_FRAMES } from './pcm-chunks.js';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export const AUDIO_EDITOR_STORAGE_CHUNK_FRAMES = AUDIO_EDITOR_PCM_CHUNK_FRAMES;
 export const AUDIO_EDITOR_TRANSFER_CHUNK_FRAMES = 1_024;
@@ -176,7 +177,7 @@ function assertOrdinaryArrayBuffer(buffer, name) {
 
 function normalizePacketId(value) {
 	if (typeof value === 'string' && value) return value;
-	if (Number.isSafeInteger(value) && value >= 0) return value;
+	if (isSafeIntegerInRange(value, 0)) return value;
 	throw streamError('INVALID_PACKET_ID', 'packet.packetId must be a non-empty string or non-negative safe integer.');
 }
 
@@ -188,12 +189,12 @@ function streamError(code, message) {
 
 function positiveInteger(value, name) {
 	const number = Number(value);
-	if (!Number.isSafeInteger(number) || number <= 0) throw new RangeError(`${name} must be a positive safe integer.`);
+	if (!isSafeIntegerInRange(number, 1)) throw new RangeError(`${name} must be a positive safe integer.`);
 	return number;
 }
 
 function nonNegativeInteger(value, name) {
 	const number = Number(value);
-	if (!Number.isSafeInteger(number) || number < 0) throw new RangeError(`${name} must be a non-negative safe integer.`);
+	if (!isSafeIntegerInRange(number, 0)) throw new RangeError(`${name} must be a non-negative safe integer.`);
 	return number;
 }

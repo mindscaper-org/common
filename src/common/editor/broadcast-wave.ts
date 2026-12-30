@@ -4,6 +4,7 @@ import { normalizeVersion, normalizeFixedText, normalizeDate, normalizeTime, val
 	normalizeTimeReference, normalizeUmid, normalizeLoudness, loudnessMinimum, roundLoudness, normalizeCodingHistory,
 } from './broadcast-wave-normalization.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export const BEXT_FIXED_BODY_BYTES = 602;
 export const BEXT_MAX_PAYLOAD_BYTES = 64 * 1024;
@@ -436,7 +437,7 @@ function hexBytes(value: string): Uint8Array {
 }
 
 function positiveInteger(value: number, field: string): number {
-	if (!Number.isSafeInteger(value) || value < 1) {
+	if (!isSafeIntegerInRange(value, 1)) {
 		throw new RangeError(`PCM CodingHistory ${field} must be a positive integer.`);
 	}
 	return value;

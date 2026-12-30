@@ -5,6 +5,7 @@ import { normalizeMixerGraphV21, type MixerEdgeV21, type MixerGraphV21 } from '.
 import { isSoundscaperProductionProject } from './project-schema-version.ts';
 import { MAX_WEB_AUDIO_CHANNELS } from './terminal-channel-widths.ts';
 import { readTrackPlaylists } from './track-playlist-records.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 type Data = Readonly<Record<string, unknown>>;
 interface RackOwner { readonly effects?: unknown; readonly effectsActive?: unknown }
@@ -64,8 +65,7 @@ function hasActiveEffects(owner: RackOwner): boolean {
 
 /** These defaults use the resolved source width through the existing Soundscaper command reconciler. */
 export function admitsOtioWidthRelink(project: WidthProject, source: UnboundInterchangeAudioSource, newWidth: number | undefined): boolean {
-	if (source.channelCount !== 2 || typeof newWidth !== 'number' || !Number.isSafeInteger(newWidth)
-		|| newWidth < 1 || newWidth > MAX_WEB_AUDIO_CHANNELS || project.masterChannels !== 2 || !isSoundscaperProductionProject(project)) return false;
+	if (source.channelCount !== 2 || typeof newWidth !== 'number' || !isSafeIntegerInRange(newWidth, 1) || newWidth > MAX_WEB_AUDIO_CHANNELS || project.masterChannels !== 2 || !isSoundscaperProductionProject(project)) return false;
 	const marker = source.opaqueExtensions['soundscaper.interchange'];
 	if (marker.format !== 'otio' || !('importedStereoAssignments' in marker) || !Array.isArray(marker.importedStereoAssignments)
 		|| marker.importedStereoAssignments.length === 0) return false;

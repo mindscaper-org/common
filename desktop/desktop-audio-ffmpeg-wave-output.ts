@@ -8,6 +8,7 @@ import {
 	DESKTOP_AUDIO_CODEC_MINIMUM_SAMPLE_RATE,
 	type DesktopDecodedAudioGeometry,
 } from './desktop-audio-codec-operation-contract.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 export const DESKTOP_AUDIO_FFMPEG_WAVE_OVERHEAD_LIMIT_BYTES = 1024 * 1024;
 
@@ -96,7 +97,7 @@ export function parseDesktopAudioFfmpegWaveOutput(
 		throw invalid('The decoded FFmpeg WAV PCM exceeds its bound or contains incomplete frames.');
 	}
 	const frameCount = data.byteLength / format.blockAlign;
-	if (!Number.isSafeInteger(frameCount) || frameCount < 1) {
+	if (!isSafeIntegerInRange(frameCount, 1)) {
 		throw invalid('The decoded FFmpeg WAV frame count is invalid.');
 	}
 	return Object.freeze({

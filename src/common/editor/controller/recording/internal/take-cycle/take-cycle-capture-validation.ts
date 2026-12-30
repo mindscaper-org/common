@@ -12,6 +12,7 @@ import {
 	takeCycleStableName as stableName,
 } from '../../take-cycle-value-validation.ts';
 import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-range.ts';
 
 export interface TakeCycleCapturePassIdentities {
 	readonly laneId: string;
@@ -66,7 +67,7 @@ function dataRecord(value: unknown, name: string): Readonly<Record<string, unkno
 }
 
 function boundedPositiveInteger(value: unknown, maximum: number, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > maximum) {
+	if (!isSafeIntegerInRange(value, 1) || Number(value) > maximum) {
 		throw new RangeError(`${name} must be a supported positive safe integer.`);
 	}
 	return Number(value);

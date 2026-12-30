@@ -24,6 +24,7 @@ import {
 	readProjectSchemaIdentity,
 } from './project-schema-identity.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export const OFX_INTERACT_SURFACE_DIMENSION_V1 = 64;
 export const OFX_INTERACT_SURFACE_BYTES_V1 = 64 * 64 * 4;
@@ -270,7 +271,7 @@ function acceptedSequenceList(value: unknown): readonly number[] {
 		throw contractError('An OpenFX Interact result carries a malformed accepted sequence list.');
 	}
 	return Object.freeze(value.map((sequence, index) => {
-		if (!Number.isSafeInteger(sequence) || Number(sequence) < 0
+		if (!isSafeIntegerInRange(sequence, 0)
 			|| (index > 0 && Number(sequence) <= Number(value[index - 1]))) {
 			throw contractError('OpenFX Interact accepted sequences must be strictly increasing safe integers.');
 		}

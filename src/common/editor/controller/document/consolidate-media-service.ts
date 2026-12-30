@@ -37,6 +37,7 @@ import { createDigest as createScapeDigest, hex as scapeHex } from '../../../med
 import { reuseConsolidatedAudioCache } from './internal/native-project/consolidate-existing-audio-cache.ts';
 import type { MediaAssetLoadOptions } from '../../storage/media-asset-load-repository.ts';
 import type { OwnedMediaAssetPublication } from '../../storage/media-asset-write-contract.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 /** The narrow slice of the project store this needs, named rather than assumed. */
 export interface ConsolidateMediaStore extends ConsolidateAudioCacheStore, ConsolidateManagedAudioStore {
@@ -301,7 +302,7 @@ function consolidateBinding(value: unknown): ConsolidateBinding | null {
 	const byteLength = Number(record.byteLength);
 	const kind = record.kind === 'video' ? 'video' : 'audio';
 	if (!sourceId || !storageKey || !sha256 || !bindingToken
-		|| !Number.isSafeInteger(byteLength) || byteLength < 0) {
+		|| !isSafeIntegerInRange(byteLength, 0)) {
 		return null;
 	}
 	return Object.freeze({ sourceId, storageKey, byteLength, sha256, bindingToken, kind });

@@ -2,6 +2,7 @@
 
 import type { Rational } from './timeline-time.ts';
 import { VIDEO_SOURCE_MAXIMUM_CODED_DIMENSION } from './video-source-characteristics.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 const PROGRESSIVE_RATES: ReadonlyMap<string, Rational> = new Map([
 	['2398', { num: 24_000, den: 1_001 }], ['24', { num: 24, den: 1 }], ['25', { num: 25, den: 1 }],
@@ -25,6 +26,6 @@ export function fcpxmlPredefinedFormat(name: string | undefined): FcpxmlPredefin
 	if (!rate) return undefined;
 	const width = shortHeight === '720' ? 1280 : shortHeight === '1080' ? 1920 : Number(codedWidth);
 	const height = Number(shortHeight ?? codedHeight);
-	const validRaster = [width, height].every(value => Number.isSafeInteger(value) && value > 0 && value <= VIDEO_SOURCE_MAXIMUM_CODED_DIMENSION);
+	const validRaster = [width, height].every(value => isSafeIntegerInRange(value, 1) && value <= VIDEO_SOURCE_MAXIMUM_CODED_DIMENSION);
 	return { rate: Object.freeze({ ...rate }), ...(!!validRaster && { width, height }) };
 }

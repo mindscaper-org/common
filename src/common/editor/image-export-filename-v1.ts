@@ -2,6 +2,7 @@
 
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../foundation/closed-domain-value.ts';
 import { sanitizeSuggestedFileName } from './portable-save-file-name.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /** Format a suggested flat basename, then append the selected codec's suffix.
  * {name} is the original's stem; {index} is the caller's stable, one-based batch
@@ -15,7 +16,7 @@ export function formatImageExportFilenameV1(value: unknown): string {
 	const source = text(field(input, 'sourceFileName', 'image export filename'), 512);
 	const format = field(input, 'format', 'image export filename'), index = field(input, 'index', 'image export filename');
 	if (format !== 'png' && format !== 'jpeg') throw new RangeError('Unsupported image export filename format.');
-	if (typeof index !== 'number' || !Number.isSafeInteger(index) || index < 1 || index > 99_999_999) {
+	if (typeof index !== 'number' || !isSafeIntegerInRange(index, 1, 99_999_999)) {
 		throw new RangeError('Image export filename index is outside its bound.');
 	}
 	const name = source.replace(/\.[^.]*$/u, '') || 'photo', digits = String(index);

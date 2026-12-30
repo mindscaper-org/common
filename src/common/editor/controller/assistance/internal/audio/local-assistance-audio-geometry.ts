@@ -5,6 +5,7 @@
 import type { AssistanceOperation } from '../../../../assistance/operation.ts';
 import { scaleSampleFrame } from '../../../../timeline-time.ts';
 import { inspectWavLayout } from '../../../../wav.js';
+import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-range.ts';
 
 export interface LocalAssistanceAudioInputProfile {
 	readonly sampleRate: number;
@@ -48,10 +49,9 @@ export function localAssistanceAudioWaveGeometry(
 	inputSampleRate: number,
 	inputChannelCount: number,
 ): LocalAssistanceAudioWaveGeometry {
-	if (!Number.isSafeInteger(inputFrameCount) || inputFrameCount < 1
-		|| !Number.isSafeInteger(inputSampleRate) || inputSampleRate < 1
-		|| !Number.isSafeInteger(inputChannelCount) || inputChannelCount < 1
-		|| inputChannelCount > 64) {
+	if (!isSafeIntegerInRange(inputFrameCount, 1)
+		|| !isSafeIntegerInRange(inputSampleRate, 1)
+		|| !isSafeIntegerInRange(inputChannelCount, 1, 64)) {
 		throw new RangeError('The assistance audio geometry is invalid.');
 	}
 	const selected = localAssistanceAudioInputProfile(operation);
@@ -59,7 +59,7 @@ export function localAssistanceAudioWaveGeometry(
 		inputFrameCount, inputSampleRate, selected.sampleRate, 'point',
 	));
 	const channelCount = selected.channels === 'mono' ? 1 : inputChannelCount;
-	if (!Number.isSafeInteger(frameCount) || frameCount < 1) {
+	if (!isSafeIntegerInRange(frameCount, 1)) {
 		throw new RangeError('The assistance audio geometry exceeds safe timing.');
 	}
 	const layout = canonicalLayout(selected.sampleRate, channelCount, frameCount);
@@ -75,9 +75,9 @@ export function localAssistanceCanonicalWaveByteLength(
 	channelCount: number,
 	frameCount: number,
 ): number {
-	if (!Number.isSafeInteger(sampleRate) || sampleRate < 1
-		|| !Number.isSafeInteger(channelCount) || channelCount < 1 || channelCount > 64
-		|| !Number.isSafeInteger(frameCount) || frameCount < 1) {
+	if (!isSafeIntegerInRange(sampleRate, 1)
+		|| !isSafeIntegerInRange(channelCount, 1, 64)
+		|| !isSafeIntegerInRange(frameCount, 1)) {
 		throw new RangeError('The assistance WAV review geometry is invalid.');
 	}
 	const layout = canonicalLayout(sampleRate, channelCount, frameCount);

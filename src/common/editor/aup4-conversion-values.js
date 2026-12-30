@@ -6,6 +6,7 @@
 // the project. Split out of aup4-conversion.js; no behaviour changes here.
 
 import { audacityXmlAttributes } from './audacity-binary-xml.js';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export function nativeSpectrogramScale(value) { return ['linear', 'log', 'mel', 'bark', 'erb', 'period'][value] || 'mel'; }
 export function nativeSpectrogramWindow(value) { return ({ 2: 'hamming', 3: 'hann', 4: 'blackman' })[value] || 'hann'; }
@@ -29,12 +30,12 @@ export function optionalPositive(value) { const number = Number(value); return v
 export function nonNegative(value) { const number = Number(value); return Number.isFinite(number) && number >= 0 ? number : 0; }
 export function finiteInRange(value, minimum, maximum, fallback) { const number = Number(value); return Number.isFinite(number) && number >= minimum && number <= maximum ? number : fallback; }
 export function integerInRange(value, minimum, maximum, fallback) { const number = Number(value); return Number.isSafeInteger(number) && number >= minimum && number <= maximum ? number : fallback; }
-export function nonNegativeInteger(value, fallback) { const number = Number(value); return Number.isSafeInteger(number) && number >= 0 ? number : fallback; }
-export function positiveInteger(value, fallback) { const number = Number(value); return Number.isSafeInteger(number) && number > 0 ? number : fallback; }
+export function nonNegativeInteger(value, fallback) { const number = Number(value); return isSafeIntegerInRange(number, 0) ? number : fallback; }
+export function positiveInteger(value, fallback) { const number = Number(value); return isSafeIntegerInRange(number, 1) ? number : fallback; }
 export function positiveRate(value) { const rate = Number(value); if (!Number.isFinite(rate) || rate < 1 || rate > 768_000) throw conversionError('The AUP4 project contains an invalid sample rate.', 'INVALID_SAMPLE_RATE'); return Math.round(rate); }
 export function powerOfTwo(value, fallback) {
 	const number = Number(value);
-	return Number.isSafeInteger(number) && number > 0 && Number.isInteger(Math.log2(number)) ? number : fallback;
+	return isSafeIntegerInRange(number, 1) && Number.isInteger(Math.log2(number)) ? number : fallback;
 }
 export { clamp } from '../foundation/number-clamp.ts';
 export function conversionError(message, code) { const error = new Error(message); error.name = 'Aup4ConversionError'; error.code = code; return error; }

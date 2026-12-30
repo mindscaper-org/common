@@ -24,6 +24,7 @@ import {
 	record,
 	records,
 } from './dawproject-export-context.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /**
  * The Arrangement half of the DAWproject writer: one `Lanes` per track holding
@@ -414,12 +415,12 @@ function rationalValue(value: unknown): number {
 
 function nonNegativeInteger(value: unknown, name: string): number {
 	const number = Number(value);
-	if (!Number.isSafeInteger(number) || number < 0) throw new RangeError(`${name} must be a non-negative safe integer.`);
+	if (!isSafeIntegerInRange(number, 0)) throw new RangeError(`${name} must be a non-negative safe integer.`);
 	return number;
 }
 
 function positiveInteger(value: unknown, name: string): number {
 	const number = Number(value);
-	if (!Number.isSafeInteger(number) || number <= 0) throw new RangeError(`${name} must be a positive safe integer.`);
+	if (!isSafeIntegerInRange(number, 1)) throw new RangeError(`${name} must be a positive safe integer.`);
 	return number;
 }

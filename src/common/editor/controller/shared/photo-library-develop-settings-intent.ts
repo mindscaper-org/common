@@ -3,6 +3,7 @@
 import { readClosedDomainRecord as record, readClosedDomainField as field, readClosedDomainArray as array } from '../../../foundation/closed-domain-value.ts';
 import type { PhotoLibraryDevelopSettingsV1 } from '../../photo-library-develop-port-v1.ts';
 import { detachPhotoLibraryDevelopSettingsV1 } from './photo-library-develop-command.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 export interface PhotoDevelopSettingsSourceV1 {
 	readonly catalogId: string;
@@ -30,7 +31,7 @@ export function developSettingsId(value: unknown): string {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(value)) throw new TypeError('Develop settings require a stable identity.'); return value;
 }
 export function developSettingsRevision(value: unknown): number {
-	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0 || Object.is(value, -0)) throw new RangeError('Develop settings require a canonical revision.'); return value;
+	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 0) || Object.is(value, -0)) throw new RangeError('Develop settings require a canonical revision.'); return value;
 }
 export function developSettingsName(value: unknown): string {
 	if (typeof value !== 'string' || !value.trim() || value.length > 256) throw new TypeError('Develop settings require a name.'); return value.trim();

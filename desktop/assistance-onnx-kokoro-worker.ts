@@ -27,6 +27,7 @@ import {
 import type { AssistanceRuntimeFamilyModelGrantV1 } from './assistance-runtime-family-job-contract.ts';
 import { clamp as clampNumber } from '../src/common/foundation/number-clamp.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 type RuntimeLoader = (entrypoint: string) => PromiseLike<AssistanceOnnxRuntimeModuleV1>;
 
@@ -211,8 +212,7 @@ function reviewVocabulary(bytes: Uint8Array): ReadonlyMap<string, number> {
 	}
 	const entries = Object.entries(vocab).filter(([symbol]) => symbol !== '$');
 	if (entries.length < 3 || entries.length > 512 || entries.some(([symbol, id]) =>
-		[...symbol].length !== 1 || !Number.isSafeInteger(id) || Number(id) < 1
-		|| Number(id) > 1_024)) {
+		[...symbol].length !== 1 || !isSafeIntegerInRange(id, 1, 1_024))) {
 		throw new TypeError('The Kokoro vocabulary entries are invalid.');
 	}
 	return new Map(entries as [string, number][]);

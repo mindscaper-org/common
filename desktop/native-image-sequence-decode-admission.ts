@@ -21,6 +21,7 @@ import {
 	readProjectSchemaIdentity,
 } from '../src/common/editor/project-schema-identity.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 const MAGIC = new TextEncoder().encode('framescaper-rgba-frame-pack-v1\n');
 export const IMAGE_SEQUENCE_DECODE_HEADER_BYTES = 59;
@@ -68,7 +69,7 @@ export function createFramescaperNativeImageSequenceDecodePlan(
 ) {
 	const width = source.characteristics.codedWidth;
 	const height = source.characteristics.codedHeight;
-	if (!Number.isSafeInteger(width) || Number(width) < 1 || !Number.isSafeInteger(height) || Number(height) < 1) {
+	if (!isSafeIntegerInRange(width, 1) || !isSafeIntegerInRange(height, 1)) {
 		throw new RangeError('An admitted image sequence has no exact coded geometry.');
 	}
 	const planningRate = framescaperNativeImageSequenceDecodeCompatibilityPlanningRate(
@@ -254,7 +255,7 @@ function safeAdd(left: number, right: number): number {
 
 function safeProduct(...values: number[]): number {
 	return values.reduce((total, value) => {
-		if (!Number.isSafeInteger(value) || value < 0 || (value !== 0 && total > Number.MAX_SAFE_INTEGER / value)) {
+		if (!isSafeIntegerInRange(value, 0) || (value !== 0 && total > Number.MAX_SAFE_INTEGER / value)) {
 			throw new RangeError('Image-sequence byte accounting overflowed.');
 		}
 		return total * value;

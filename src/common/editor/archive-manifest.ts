@@ -2,6 +2,7 @@
 
 import { createDigest as createScapeDigest, digestBytes as digestScapeBytes, hex as scapeHex } from '../media/bytes.ts';
 import { portableFileStem } from './portable-file-stem.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /**
  * Checksum manifests for project archives.
@@ -375,7 +376,7 @@ function nonEmptyOrNull(value: unknown): string | null {
 
 function nonNegativeInteger(value: unknown, label: string): number {
 	const number = Number(value);
-	if (!Number.isSafeInteger(number) || number < 0) {
+	if (!isSafeIntegerInRange(number, 0)) {
 		throw new RangeError(`${label} must be a non-negative safe integer.`);
 	}
 	return number;

@@ -30,6 +30,7 @@ import {
 	AUDACITY_SHORTCUT_BINDINGS_BY_ACTION,
 	audioEditorPrimaryShortcut,
 } from './audacity-shortcut-bindings.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export const AUDACITY_ACTION_SOURCE = deepFreeze({
 	version: '4.0.0',
@@ -365,13 +366,13 @@ function matchAudacityAction(id) {
 		}
 		if (parameterName === 'rate') {
 			const rate = Number(value);
-			if (!Number.isSafeInteger(rate) || rate <= 0) {
+			if (!isSafeIntegerInRange(rate, 1)) {
 				return { definition, dynamic: true, template: false, valid: false, parameters: [] };
 			}
 			value = rate;
 		} else if (parameterName === 'colorindex') {
 			const colorIndex = Number(value);
-			if (!Number.isSafeInteger(colorIndex) || colorIndex < 0) {
+			if (!isSafeIntegerInRange(colorIndex, 0)) {
 				return { definition, dynamic: true, template: false, valid: false, parameters: [] };
 			}
 			value = colorIndex;

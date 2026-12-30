@@ -13,6 +13,7 @@ import {
 	forEachSpreadsheetPasteCell,
 	type SpreadsheetRange,
 } from './clipboard.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 export interface ClipSpreadsheetPastePlan {
 	readonly edits: readonly ClipSpreadsheetEdit[];
@@ -27,7 +28,7 @@ export function planClipSpreadsheetPaste(
 	rows: readonly ClipSpreadsheetRow[],
 ): ClipSpreadsheetPastePlan {
 	const matrix = parseSpreadsheetClipboard(text);
-	if (range && (![range.top, range.left, range.bottom, range.right].every(value => Number.isSafeInteger(value) && value >= 0)
+	if (range && (![range.top, range.left, range.bottom, range.right].every(value => isSafeIntegerInRange(value, 0))
 		|| range.top > range.bottom || range.left > range.right
 		|| range.bottom >= rows.length)) {
 		throw new RangeError('Invalid spreadsheet paste range.');

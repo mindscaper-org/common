@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { captureLinearKernelDescriptorV1, type LinearKernelDescriptorV1 } from './linear-kernel-descriptor-v1.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 export { captureLinearKernelDescriptorV1, LINEAR_KERNEL_LIMITS_V1, type LinearKernelDescriptorV1 } from './linear-kernel-descriptor-v1.ts';
 const NativeFloat = Float32Array, NativeBytes = Uint8Array;
 const TYPED = Object.getPrototypeOf(NativeBytes.prototype) as object;
@@ -46,7 +47,7 @@ export function captureLinearKernelPlanesV1(sourceDescriptor: LinearKernelDescri
 }
 
 export function captureLinearKernelScratchV1(value: unknown, expectedBytes: number, forbiddenBuffers: readonly ArrayBuffer[]) {
-	if (!Number.isSafeInteger(expectedBytes) || expectedBytes < 0 || expectedBytes > 768 * 1024 * 1024) throw new RangeError('Invalid linear kernel scratch budget.');
+	if (!isSafeIntegerInRange(expectedBytes, 0) || expectedBytes > 768 * 1024 * 1024) throw new RangeError('Invalid linear kernel scratch budget.');
 	const plan = capture(value, 'Uint8Array', expectedBytes);
 	if (forbiddenBuffers.includes(plan.buffer)) throw new TypeError('Linear kernel scratch must be independently owned.');
 	return Object.freeze({ bytes: new NativeBytes(plan.buffer), check: plan.check });

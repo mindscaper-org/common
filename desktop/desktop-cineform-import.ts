@@ -13,6 +13,7 @@ import { exactOriginalFileIdentity } from './original-file-identity.ts';
 import { createPrivateScratchDirectory } from './private-scratch-directory.ts';
 import { shouldDetachProcessTree } from './process-tree-termination.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 interface ImportOptions {
 	readonly scratchRoot: string;
@@ -165,7 +166,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function isPositiveInteger(value: unknown): value is number {
-	return typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
+	return typeof value === 'number' && isSafeIntegerInRange(value, 1);
 }
 
 async function stageSelectedFile(source: string, target: string, signal: AbortSignal): Promise<void> {

@@ -16,6 +16,7 @@ import type {
 } from './framescaper-capture-publication-service.ts';
 import type { FramescaperCaptureProjectWriteLease } from '../framescaper-capture-project-write-authority.ts';
 import { readFramescaperCaptureReconciliationSources } from './framescaper-capture-publication-reconciliation.ts';
+import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
 
 const TEXT_ENCODER = new TextEncoder();
 const NO_PUBLICATION_FAILURE = Symbol('no Framescaper capture publication failure');
@@ -299,7 +300,7 @@ export function framescaperCaptureProjectFence(
 		throw new TypeError('Framescaper capture requires an origin project.');
 	}
 	const revision = Number(project.revision);
-	if (!Number.isSafeInteger(revision) || revision < 0) {
+	if (!isSafeIntegerInRange(revision, 0)) {
 		throw new RangeError('Framescaper capture origin revision is invalid.');
 	}
 	return Object.freeze({

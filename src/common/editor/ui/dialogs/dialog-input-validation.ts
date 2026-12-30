@@ -6,6 +6,7 @@ import { VIDEO_RETIME_ADDITIONAL_COPY } from '../../../i18n/editor-video-retime-
 import { fileValidationFailure as failure } from '../../file-validation-failure.ts';
 import { formatFileFailureMessage } from '../../format-file-failure.ts';
 import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 type WarpField = 'marker outer' | 'marker source' | 'groove offset';
 export function parseAudioWarpRational(value: string, name: WarpField): RationalInput {
@@ -16,7 +17,7 @@ export function parseAudioWarpRational(value: string, name: WarpField): Rational
 			fallback: name === 'marker outer' ? FILE_VALIDATION_COPY.audioWarpOuter : FILE_VALIDATION_COPY.audioWarpSource };
 	if (!match) throw failure(new TypeError(`Invalid ${name}: ${token}.`), 'editor-input', 'warp-fraction', 'audioWarpFraction', { field, value: token });
 	const num = Number(match[1]), den = Number(match[2] ?? 1);
-	if (!Number.isSafeInteger(num) || !Number.isSafeInteger(den) || den < 1) {
+	if (!Number.isSafeInteger(num) || !isSafeIntegerInRange(den, 1)) {
 		throw failure(new RangeError(`Invalid ${name}: ${token}.`), 'editor-input', 'warp-fraction', 'audioWarpFraction', { field, value: token });
 	}
 	return Object.freeze({ num, den });
@@ -31,7 +32,7 @@ const RETIME_FIELDS = { 'freeze source frame': 'videoRetimeSourceFrame', 'start 
 export function parseVideoRetimeRational(value: string, name: keyof typeof RETIME_FIELDS): Readonly<{ num: number; den: number }> {
 	const parts = value.trim().split('/'), num = Number(parts[0]), den = parts.length === 2 ? Number(parts[1]) : 1;
 	if (parts.length < 1 || parts.length > 2 || parts.some(part => !part.trim())
-		|| !Number.isSafeInteger(num) || !Number.isSafeInteger(den) || den <= 0 || Object.is(num, -0)) {
+		|| !Number.isSafeInteger(num) || !isSafeIntegerInRange(den, 1) || Object.is(num, -0)) {
 		const key = RETIME_FIELDS[name];
 		throw failure(new RangeError(`${name} must be a safe-integer fraction with a positive denominator.`), 'editor-input', 'retime-fraction', 'videoRetimeFraction',
 			{ field: { key: `ui.videoRetime.${key}`, fallback: VIDEO_RETIME_ADDITIONAL_COPY[key] } });

@@ -15,6 +15,7 @@ import type { EngineProject, EngineGainOwner } from './types.ts';
 import type { ParallelStackPlan, ParallelStackTask, ParallelStackTrack, ParallelStackTap,
 	ParallelStackOutput, ParallelStackEdge } from './parallel-stack-types.ts';
 import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export interface ParallelStackPlanOptions {
 	readonly parametricEqWasmModule?: WebAssembly.Module;
@@ -32,7 +33,7 @@ export function compileParallelStackPlan(project: EngineProject, options: Parall
 	const sampleRate = options.sampleRate;
 	const blockFrames = options.blockFrames ?? 256;
 	const bankCount = options.bankCount ?? 8;
-	if (!Number.isSafeInteger(sampleRate) || sampleRate < 8000 || sampleRate > 384000) throw new Error('Unsupported parallel sample rate.');
+	if (!isSafeIntegerInRange(sampleRate, 8000, 384000)) throw new Error('Unsupported parallel sample rate.');
 	if (blockFrames !== 256 || bankCount !== 8) throw new Error('Unqualified parallel block geometry.');
 	if (!Number.isInteger(options.workerCount) || options.workerCount < 1 || options.workerCount > 8) throw new Error('Parallel worker count must be between 1 and 8.');
 	if (project.schemaFamily !== 'soundscaper' || project.schemaVersion !== 1) throw new Error('Parallel stacks require the production V21 mixer.');
@@ -144,7 +145,7 @@ function assertStableTrackInputWidths(project: EngineProject): void {
 	const sourceWidths = new Map<string, number>();
 	for (const source of project.sources ?? []) {
 		const width = source.channelCount;
-		if (source.id != null && typeof width === 'number' && Number.isSafeInteger(width) && width >= 1) {
+		if (source.id != null && typeof width === 'number' && isSafeIntegerInRange(width, 1)) {
 			sourceWidths.set(String(source.id), Math.min(32, width));
 		}
 	}

@@ -10,6 +10,7 @@ import {
 	revisionKey,
 } from './project-repository-support.ts';
 import type { StorageRepositoryPort } from './repository-port.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export async function pruneProjectRevisions(
 	port: StorageRepositoryPort,
@@ -30,7 +31,7 @@ export async function pruneProjectRevisions(
 			return { records, current };
 		});
 	const revision = asRecord(current)?.revision;
-	const currentRevision = Number.isSafeInteger(revision) && Number(revision) >= 0 ? Number(revision) : null;
+	const currentRevision = isSafeIntegerInRange(revision, 0) ? Number(revision) : null;
 	// Replacing a project with an older backup can make its current revision lower
 	// than retained history; that row must still survive the bounded prune.
 	records.sort((left, right) => (
@@ -66,7 +67,7 @@ async function readRevisionIdentities(index: IDBIndex, projectId: string): Promi
 	return (await Promise.all(keys.map(async (key): Promise<RevisionIdentity | null> => {
 		if (typeof key === 'string' && key.startsWith(`${projectId}:`)) {
 			const revision = Number(key.slice(projectId.length + 1));
-			if (Number.isSafeInteger(revision) && revision >= 0 && revisionKey(projectId, revision) === key) {
+			if (isSafeIntegerInRange(revision, 0) && revisionKey(projectId, revision) === key) {
 				return { key, revision };
 			}
 		}

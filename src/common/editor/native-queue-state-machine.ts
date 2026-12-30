@@ -31,6 +31,7 @@ import {
 	isNativeQueueRecordV3Dispatchable,
 	type NativeQueueRecordV3,
 } from './native-queue-record-v3.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export const NATIVE_QUEUE_TERMINAL_STATES: readonly NativeQueueState[] = Object.freeze([
 	'completed', 'failed', 'cancelled',
@@ -432,7 +433,7 @@ function timestampAtOrAfter(record: NativeQueueRecordV1, atMs: number): number {
  * and still answers with a typed decision rather than an error.
  */
 function recoveryTimestamp(record: NativeQueueRecordV1, atMs: number): number {
-	if (!Number.isSafeInteger(atMs) || atMs < 0) {
+	if (!isSafeIntegerInRange(atMs, 0)) {
 		throw new RangeError('A native queue recovery timestamp must be a non-negative safe integer.');
 	}
 	return Math.max(atMs, record.updatedAtMs);

@@ -2,6 +2,7 @@
 
 import { audacityXmlAttribute, audacityXmlChildren } from './audacity-binary-xml.js';
 import { scaleSampleFrame } from './timeline-time.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 type XmlNode = Parameters<typeof audacityXmlAttribute>[0];
 const attribute = audacityXmlAttribute as (node: XmlNode, name: string, fallback?: unknown) => unknown;
@@ -75,7 +76,7 @@ export function planAup4ClipAudio(
 
 function safeInteger(value: unknown): number {
 	const number = Number(value);
-	if (!Number.isSafeInteger(number) || number < 0) throw corruptSequence();
+	if (!isSafeIntegerInRange(number, 0)) throw corruptSequence();
 	return number;
 }
 

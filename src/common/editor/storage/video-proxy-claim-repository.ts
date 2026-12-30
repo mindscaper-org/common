@@ -12,6 +12,7 @@ import { MEDIA_ASSET_CHUNK_STORAGE_TYPE } from './media-asset-chunk-schema.ts';
 import type { StorageRepositoryPort } from './repository-port.ts';
 import { videoProxyCleanupTombstoneKey } from './video-proxy-cleanup-tombstone-schema.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export const VIDEO_PROXY_CLAIM_SCHEMA_VERSION = 1 as const;
 export const VIDEO_PROXY_CLAIM_KIND = 'video-proxy-claim' as const;
@@ -405,7 +406,7 @@ function string(value: unknown, label: string): string {
 }
 
 function nonNegativeSafeInteger(value: unknown, label: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${label} must be a non-negative safe integer.`);
+	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`${label} must be a non-negative safe integer.`);
 	return Number(value);
 }
 

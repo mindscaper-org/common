@@ -29,6 +29,7 @@ import {
 	ownedText,
 	ownedUnit,
 } from './owned-transform-validation-v1.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 const ID = /^[A-Za-z\d][A-Za-z\d._:-]{0,255}$/u;
 const TICK = /^(?:0|[1-9]\d*)$/u;
@@ -151,7 +152,7 @@ function reviewVideoSourceFrames(value: unknown): ReviewedAssistanceSourceTimeRo
 function sourceFrameReader(rows: readonly AssistanceSourceTimeRowV1[]):
 	ReviewedAssistanceSourceTimeRowsV1 {
 	const row = (ordinal: number): AssistanceSourceTimeRowV1 => {
-		if (!Number.isSafeInteger(ordinal) || ordinal < 0 || ordinal >= rows.length) {
+		if (!isSafeIntegerInRange(ordinal, 0) || ordinal >= rows.length) {
 			throw new RangeError('The video source-time row ordinal is invalid.');
 		}
 		return rows[ordinal]!;
@@ -166,7 +167,7 @@ function sourceFrameReader(rows: readonly AssistanceSourceTimeRowV1[]):
 		firstAtOrAfterTimeline: (timelineFrame: number) => lowerBoundRows(rows,
 			(candidate) => candidate.timelineFrame < timelineFrame),
 		prefix: (rowCount: number) => {
-			if (!Number.isSafeInteger(rowCount) || rowCount < 1 || rowCount > rows.length) {
+			if (!isSafeIntegerInRange(rowCount, 1) || rowCount > rows.length) {
 				throw new RangeError('The video source-time prefix row count is invalid.');
 			}
 			return Object.freeze(rows.slice(0, rowCount));

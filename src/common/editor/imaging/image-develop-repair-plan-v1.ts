@@ -3,6 +3,7 @@
 import { IMAGE_DEVELOP_REPAIR_LIMITS_V1 as LIMITS, normalizeImageDevelopRepairSpotsV1,
 	type ImageDevelopRepairPointV1, type ImageDevelopRepairSpotV1, type ImageDevelopRepairSpotsV1 } from './image-develop-repair-spots-v1.ts';
 import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export interface ImageDevelopRepairRectangleV1 {
 	readonly x: number;
@@ -66,7 +67,7 @@ export function planImageDevelopRepairSpotsV1(value: unknown, width: number, hei
 }
 
 function dimension(value: number, name: string): void {
-	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1) throw new RangeError(`Image repair ${name} requires a positive safe integer.`);
+	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1)) throw new RangeError(`Image repair ${name} requires a positive safe integer.`);
 }
 
 function planSpot(spot: Readonly<ImageDevelopRepairSpotV1>, width: number, height: number): Readonly<ImageDevelopRepairSpotPlanV1> {

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { CapturePcmChunk } from './framescaper-capture-pcm-packetizer.ts';
+import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
 
 export interface FramescaperCapturePcmFrameMapper {
 	start(sharedStartFrame: number): void;
@@ -31,7 +32,7 @@ export function createFramescaperCapturePcmFrameMapper(): FramescaperCapturePcmF
 }
 
 function nonNegativeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);
+	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }
 

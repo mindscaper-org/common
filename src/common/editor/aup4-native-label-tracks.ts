@@ -4,6 +4,7 @@ import { audacityAnnotationGeometry } from './audacity-annotation-interchange.ts
 import { audacityXmlAttribute, audacityXmlChildren } from './audacity-binary-xml.js';
 import type { RuntimeTimelineAnnotationProjection } from './runtime-timeline-annotation-projection.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 type Annotation = RuntimeTimelineAnnotationProjection;
 type DataRecord = Readonly<Record<string, unknown>>;
@@ -16,7 +17,7 @@ export function retainedNativeAudacityLabelTracks(
 	sampleRate: unknown,
 	trackIds: ReadonlySet<string>,
 ) {
-	if (typeof sampleRate !== 'number' || !Number.isSafeInteger(sampleRate) || sampleRate <= 0) return [];
+	if (typeof sampleRate !== 'number' || !isSafeIntegerInRange(sampleRate, 1)) return [];
 	const groups = new Map<string, Annotation[]>();
 	for (const annotation of annotations) {
 		const key = annotation.batchId === null ? `annotation/${annotation.id}` : `batch/${annotation.batchId}`;
@@ -71,8 +72,8 @@ function nativeMember(annotation: Annotation, sampleRate: number, count: number,
 	const { afterTrackId } = binding;
 	if (afterTrackId !== null && (typeof afterTrackId !== 'string' || !trackIds.has(afterTrackId))) return null;
 	const { trackIndex: index, labelIndex: ordinal } = nativeLabel;
-	if (typeof index !== 'number' || !Number.isSafeInteger(index) || index < 0
-		|| typeof ordinal !== 'number' || !Number.isSafeInteger(ordinal) || ordinal < 0 || ordinal >= count) return null;
+	if (typeof index !== 'number' || !isSafeIntegerInRange(index, 0)
+		|| typeof ordinal !== 'number' || !isSafeIntegerInRange(ordinal, 0) || ordinal >= count) return null;
 	const label = audacityNode(record(record(nativeLabel.label)?.aup4Label), 'label');
 	if (!label || attribute(label, 'title', '') !== nativeLabel.originalTitle) return null;
 	const startSeconds = attribute(label, 't', 0);

@@ -4,6 +4,7 @@ import { exportChapterLabelTracks, type EmbeddedChapterTrack } from './export-ch
 import { isTimelineAnnotationProjectSchema } from './project-schema-version.ts';
 import { resolveRuntimeTimelineAnnotationsProjection } from './runtime-timeline-annotation-projection.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 
@@ -185,14 +186,14 @@ function outputFrameCount(value: unknown, minimum: number, name: string): number
 }
 
 function sampleRate(value: unknown): number {
-	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value <= 0 || value > 2_147_483_647) {
+	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1, 2_147_483_647)) {
 		throw new RangeError('The chapter sample rate must be a positive 32-bit integer.');
 	}
 	return value;
 }
 
 function nonNegativeFrame(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) {
+	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 0)) {
 		throw new RangeError(`${name} must be a non-negative safe integer.`);
 	}
 	return value;

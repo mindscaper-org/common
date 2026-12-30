@@ -8,6 +8,7 @@ import {
 	type RuntimeTimelineAnnotationProject,
 } from './runtime-timeline-annotation-projection.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 
@@ -144,7 +145,7 @@ function chapterSource(value: unknown): ExportChapterSource {
 function chapterDeliveryRange(projectValue: unknown): ExportChapterRange | null {
 	try {
 		const endFrame = Number(projectDurationFrames(projectValue));
-		return Number.isSafeInteger(endFrame) && endFrame > 0 ? { startFrame: 0, endFrame } : null;
+		return isSafeIntegerInRange(endFrame, 1) ? { startFrame: 0, endFrame } : null;
 	} catch {
 		return null;
 	}
@@ -250,7 +251,7 @@ function uniqueChapterName(name: string, index: number, used: Set<string>): stri
 
 function nonNegativeFrame(value: unknown, name: string): number {
 	const frame = Number(value);
-	if (!Number.isSafeInteger(frame) || frame < 0) {
+	if (!isSafeIntegerInRange(frame, 0)) {
 		throw new RangeError(`${name} must be a non-negative safe integer.`);
 	}
 	return frame;
@@ -269,7 +270,7 @@ export function createExportChapterPlan<Plan extends DataRecord>(
 ): Plan {
 	const range = dataRecord(output.range);
 	const outputFrames = Number(output.outputFrames);
-	if (!Number.isSafeInteger(outputFrames) || outputFrames <= 0) {
+	if (!isSafeIntegerInRange(outputFrames, 1)) {
 		throw new RangeError('A chapter output must state how many frames it delivers.');
 	}
 	// A chapter sits at its own place on the project's timeline, so it carries

@@ -27,7 +27,9 @@ const CODEC_LEAVES = [
 // WAV sample limits, BEXT/ID3 validation and sink settlement have no UI or timeline imports.
 const SUPPORT_MODULES: ReadonlyMap<string, string> = new Map([
 	['../foundation/abort-race.ts', 'project-interchange-foundations'],
+	['../foundation/non-array-object.ts', 'editor-neutral-foundations'],
 	['../foundation/number-clamp.ts', 'editor-neutral-foundations'],
+	['../foundation/safe-integer-range.ts', 'editor-neutral-foundations'],
 	['file-validation-failure.ts', 'editor-neutral-foundations'],
 	['format-file-failure.ts', 'editor-neutral-foundations'],
 	['pcm-stream-settlement.ts', 'editor-neutral-foundations'],

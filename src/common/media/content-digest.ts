@@ -4,6 +4,7 @@ import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
 import { createAbortGuard } from '../foundation/abort-error.ts';
 import { raceAbortableRead } from '../foundation/abort-race.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 const nativeBlobSlice = Blob.prototype.slice;
 const nativeBlobSize = Object.getOwnPropertyDescriptor(Blob.prototype, 'size')?.get;
@@ -47,7 +48,7 @@ export function canonicalMediaContentBlob(input: unknown): Blob {
 		if (!nativeBlobSize || !nativeBlobType) throw new TypeError();
 		const size = Reflect.apply(nativeBlobSize, input, []) as unknown;
 		const type = Reflect.apply(nativeBlobType, input, []) as unknown;
-		if (!Number.isSafeInteger(size) || Number(size) < 0 || typeof type !== 'string') {
+		if (!isSafeIntegerInRange(size, 0) || typeof type !== 'string') {
 			throw new TypeError();
 		}
 		const canonical = Reflect.apply(nativeBlobSlice, input, [0, size, type]) as unknown;
@@ -148,14 +149,14 @@ async function readDigestChunk(blob: MediaContentDigestBlob, start: number, end:
 }
 
 function positiveSafeInteger(value: unknown, label: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1) {
+	if (!isSafeIntegerInRange(value, 1)) {
 		throw new RangeError(`${label} must be a positive safe integer.`);
 	}
 	return Number(value);
 }
 
 function nonNegativeSafeInteger(value: unknown, label: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) {
+	if (!isSafeIntegerInRange(value, 0)) {
 		throw new RangeError(`${label} must be a non-negative safe integer.`);
 	}
 	return Number(value);

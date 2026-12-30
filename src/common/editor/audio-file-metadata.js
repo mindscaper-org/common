@@ -16,6 +16,7 @@ import { inspectIff16svPcmSourceGeometry } from './iff16sv-pcm-source-geometry.t
 import { inspectVocPcmSampleRate } from './voc-pcm-sample-rate.ts';
 import { inspectAmrStorageSampleRate } from './amr/amr-storage.ts';
 import { inspectOggSpeexSampleRate } from './ogg-speex-source-identity.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 const MAX_SIGNATURE_SCAN_BYTES = 1024 * 1024;
 const MAX_CONTAINER_BOXES = 16_384;
@@ -422,7 +423,7 @@ function uint64(view, offset, littleEndian) {
 
 function sampleRate(value) {
 	const rounded = Math.round(Number(value));
-	return Number.isSafeInteger(rounded) && rounded >= 1_000 && rounded <= 1_000_000
+	return isSafeIntegerInRange(rounded, 1_000, 1_000_000)
 		? rounded
 		: null;
 }

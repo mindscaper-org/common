@@ -15,6 +15,7 @@ import {
 	reconcileFramescaperCapturePublicationPlan, type FramescaperCaptureReconciliationSource,
 } from './framescaper-capture-publication-reconciliation.ts';
 import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
 
 export interface FramescaperCaptureAssetStream extends Omit<
 	FramescaperFinalizedCaptureStream,
@@ -307,7 +308,7 @@ function resolvedTimelineDuration(
 		throw new Error(`Capture ${stream.role} final duration disagrees with its canonical asset.`);
 	}
 	const value = resolved ?? requested;
-	if (!Number.isSafeInteger(value) || Number(value) < 1) {
+	if (!isSafeIntegerInRange(value, 1)) {
 		throw new RangeError(`Capture ${stream.role} requires a positive canonical final duration.`);
 	}
 	return Number(value);

@@ -11,6 +11,7 @@ import { captureMaskRasterSourceV1, withMaskRasterSourceScopeV1, scopedBrushMask
 	assertMaskRasterSourceScopeV1, maskRasterSourceScopeWorkingBytesV1, withMaskRasterSourceScopeWorkV1 } from './imaging/mask-raster-source-scope-v1.ts';
 import type { MaskRasterSourcePortV1 } from './imaging/mask-raster-source-port-v1.ts';
 import type { BrushMaskResourceV1 } from './imaging/brush-mask-resource-v1.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export interface VideoMaskMatteRgbaInputV13 {
 	readonly width: number;
@@ -125,7 +126,7 @@ function admitBrushScopeWorkingBytes(request: ReturnType<typeof prepareBrushRequ
 }
 
 function dimension(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > 65_536) throw new RangeError(`${name} must be a positive bounded dimension.`); return Number(value);
+	if (!isSafeIntegerInRange(value, 1, 65_536)) throw new RangeError(`${name} must be a positive bounded dimension.`); return Number(value);
 }
 function wipe(bytes: Plane): void { if (Number(Reflect.apply(BUFFER_SIZE, bytes.buffer, []))) Uint8Array.prototype.fill.call(bytes, 0); }
 function wipeBacking(backing: ArrayBuffer): void { if (Number(Reflect.apply(BUFFER_SIZE, backing, []))) Uint8Array.prototype.fill.call(new Uint8Array(backing), 0); }

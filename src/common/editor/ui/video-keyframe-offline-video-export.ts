@@ -60,6 +60,7 @@ import {
 } from './video-keyframe-offline-video-export-encoder.ts';
 import { runVideoKeyframeOfflineVideoResources } from './video-keyframe-offline-video-export-runner.ts';
 import { createOfflinePicturePlayback } from './video-keyframe-offline-picture-playback.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 interface OfflineCanvas extends HTMLCanvasElement {
 	width: number;
@@ -446,7 +447,7 @@ function snapshotWebCodecs(value: unknown): VideoKeyframeOfflineWebCodecsDecisio
 	if (typeof codec !== 'string' || codec.length === 0) {
 		throw new TypeError('offline video export webCodecs.codec must be a codec string.');
 	}
-	if (typeof bitrate !== 'number' || !Number.isSafeInteger(bitrate) || bitrate < 1) {
+	if (typeof bitrate !== 'number' || !isSafeIntegerInRange(bitrate, 1)) {
 		throw new RangeError('offline video export webCodecs.bitrate must be a positive safe integer.');
 	}
 	const rgbaColorSpace = captureVideoWebCodecsRgbaColorSpace(decision);
@@ -523,7 +524,7 @@ function closedRecord(value: unknown, name: string, allowed: readonly string[]):
 }
 
 function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) {
+	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 0)) {
 		throw new RangeError(`${name} must be a non-negative safe integer.`);
 	}
 	return value;

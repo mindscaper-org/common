@@ -3,6 +3,7 @@
 import { readSampleEditChunks } from './sample-edit-chunk-reader.ts';
 import type { SampleEditSource, SampleEditStore, SampleEditStoredChunk, SampleReplacementChunk, SampleSmoothingSegment } from './sample-edit-types.ts';
 import { clamp as clampNumber } from '../foundation/number-clamp.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /** Yield each touched chunk once, even when wrapped selection pieces share it. */
 export function* smoothingChunkIndices(
@@ -103,7 +104,7 @@ export function validateStoredSampleEditChunk(chunk: SampleEditStoredChunk, sour
 	}
 	const frameOffset = expectedIndex * source.chunkFrames;
 	const { frames, channels } = chunk;
-	if (!Number.isSafeInteger(frames) || frames < 1 || frames > source.chunkFrames) throw new Error('A stored source chunk has an invalid frame count.');
+	if (!isSafeIntegerInRange(frames, 1) || frames > source.chunkFrames) throw new Error('A stored source chunk has an invalid frame count.');
 	if (channels.some(channel => !(channel instanceof Float32Array))) throw new Error('Stored source chunks must contain Float32 PCM.');
 	if (channels.some(channel => channel.length !== frames)) throw new Error('Stored source channel lengths do not match.');
 	if (expectedIndex < Math.ceil(source.frameCount / source.chunkFrames) - 1 && frames !== source.chunkFrames) {

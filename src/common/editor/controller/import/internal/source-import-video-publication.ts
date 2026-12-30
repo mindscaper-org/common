@@ -6,6 +6,7 @@ import type {
 	OwnedMediaAssetPublication,
 	OwnedMediaAssetWriter,
 } from '../../../storage/media-asset-write-contract.ts';
+import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
 
 interface ImportedVideoPublicationStore {
 	beginMediaAssetWrite(
@@ -89,7 +90,7 @@ function importByteSource(value: unknown): ImportByteSource {
 }
 
 function positiveWriterChunkBytes(value: unknown): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1) {
+	if (!isSafeIntegerInRange(value, 1)) {
 		throw new RangeError('The video media writer has an invalid chunk bound.');
 	}
 	return Number(value);

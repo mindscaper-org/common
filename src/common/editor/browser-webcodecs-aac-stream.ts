@@ -4,6 +4,7 @@ import { browserAacMetadataFormat, browserAacMetadataTags } from './browser-aac-
 import { aacSourceMetadata, validateAacSourceGeometry } from './aac-source-geometry.ts';
 import { probeBrowserWebCodecsAudioEncoding } from './browser-webcodecs-audio-profile.ts';
 import { awaitNativeAacAbort, createNativeAacEncoder, NATIVE_AAC_ACCESS_UNIT_FRAMES, type NativeAacResources } from './browser-native-aac-encoder.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 interface StreamedAacRequest {
 	readonly sampleRate: number;
@@ -61,7 +62,7 @@ export async function encodeBrowserAacStreamed(request: StreamedAacRequest): Pro
 		};
 		await activeEncoder.wait(request.readPcm(async (bytes, frames, offset) => {
 			assertCurrent();
-			if (!Number.isSafeInteger(frames) || frames < 1 || frames > 16_384 || offset !== acceptedFrames
+			if (!isSafeIntegerInRange(frames, 1, 16_384) || offset !== acceptedFrames
 				|| acceptedFrames + frames > request.frameCount || bytes.byteLength !== frames * request.channelCount * 4) throw new RangeError('The AAC streaming PCM geometry is invalid.');
 			// WebKit repeats an input block's timing for every packet it produces.
 			// One complete access unit per input preserves native packet identity.

@@ -3,6 +3,7 @@
 import { fftRadixTwoFloat64V1 } from './internal/radix-two-fft-v1.ts';
 import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 /** Owned DeepFilterNet3 analysis, feature normalization, filtering, and synthesis. */
 
@@ -51,7 +52,7 @@ export function createAssistanceDeepFilterChannelAnalyzerV1(maximumCacheBytes: n
 	readonly cachedBytes: number;
 	readonly reusedFrames: number;
 }> {
-	if (!Number.isSafeInteger(maximumCacheBytes) || maximumCacheBytes < 0 || maximumCacheBytes > 32 * 1024 ** 2) {
+	if (!isSafeIntegerInRange(maximumCacheBytes, 0) || maximumCacheBytes > 32 * 1024 ** 2) {
 		throw new RangeError('The DeepFilterNet3 spectrum cache byte bound is invalid.');
 	}
 	let cache: DeepFilterSpectrumCache | null = null;
@@ -61,7 +62,7 @@ export function createAssistanceDeepFilterChannelAnalyzerV1(maximumCacheBytes: n
 		get reusedFrames() { return reusedFrames; },
 		analyze(value: Float32Array, startFrame: number, signal?: AbortSignal) {
 			try {
-				if (!Number.isSafeInteger(startFrame) || startFrame < 0 || !Number.isSafeInteger(startFrame + value.length)) {
+				if (!isSafeIntegerInRange(startFrame, 0) || !Number.isSafeInteger(startFrame + value.length)) {
 					throw new RangeError('The DeepFilterNet3 source window offset is invalid.');
 				}
 				const previous = cache;
@@ -71,7 +72,7 @@ export function createAssistanceDeepFilterChannelAnalyzerV1(maximumCacheBytes: n
 					const sampleOffset = frame * ASSISTANCE_DEEPFILTER_HOP_FRAMES - ASSISTANCE_DEEPFILTER_HOP_FRAMES;
 					const cachedFrame = previous ? (startFrame + sampleOffset - previous.startFrame) / ASSISTANCE_DEEPFILTER_HOP_FRAMES : -1;
 					if (!previous || sampleOffset < 0 || sampleOffset + ASSISTANCE_DEEPFILTER_FFT_SIZE > bits.length
-						|| !Number.isSafeInteger(cachedFrame) || cachedFrame < 0 || cachedFrame >= previous.frames) return false;
+						|| !isSafeIntegerInRange(cachedFrame, 0) || cachedFrame >= previous.frames) return false;
 					const cachedOffset = cachedFrame * ASSISTANCE_DEEPFILTER_HOP_FRAMES;
 					for (let index = 0; index < ASSISTANCE_DEEPFILTER_FFT_SIZE; index += 1) {
 						if (bits[sampleOffset + index] !== previous.sampleBits[cachedOffset + index]) return false;
@@ -486,7 +487,7 @@ function finiteTensor(value: Float32Array, length: number, label: string, unit: 
 function preflight(frameCount: number): void {
 	const floatCount = frameCount * (ASSISTANCE_DEEPFILTER_FREQUENCY_BINS * 4
 		+ ASSISTANCE_DEEPFILTER_ERB_BANDS * 2 + ASSISTANCE_DEEPFILTER_BINS * 12);
-	if (!Number.isSafeInteger(frameCount) || frameCount < 1
+	if (!isSafeIntegerInRange(frameCount, 1)
 		|| !Number.isSafeInteger(floatCount) || floatCount * 4 > MAXIMUM_ANALYSIS_BYTES) {
 		throw new RangeError('DeepFilterNet3 analysis exceeds its admitted CPU memory capacity.');
 	}

@@ -5,6 +5,7 @@ import { bytesToHex } from '@noble/hashes/utils.js';
 
 import { normalizeChannels } from '../../storage/media-records.ts';
 import { packPlanarFloat32 } from '../../wavpack/index.js';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 const SHA256 = /^[a-f0-9]{64}$/u;
 
@@ -178,7 +179,7 @@ function assertStorageEvidence(
 }
 
 function positiveSafeInteger(value: unknown, label: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1) {
+	if (!isSafeIntegerInRange(value, 1)) {
 		throw new RangeError(`${label} must be a positive safe integer.`);
 	}
 	return Number(value);

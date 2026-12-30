@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { raceAbortableRead } from '../src/common/foundation/abort-race.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 export interface LocalModelDownloadRecoveryOptions {
 	readonly maxAttempts?: number;
@@ -30,7 +31,7 @@ export async function recoverLocalModelDownload<Value>(
 	const maxAttempts = positiveInteger(options.maxAttempts ?? 4, 'attempt count', 8);
 	const timeoutMs = positiveInteger(options.timeoutMs ?? 30_000, 'connection timeout', 600_000);
 	const retryDelayMs = options.retryDelayMs ?? 1_000;
-	if (!Number.isSafeInteger(retryDelayMs) || retryDelayMs < 0 || retryDelayMs > 30_000) {
+	if (!isSafeIntegerInRange(retryDelayMs, 0, 30_000)) {
 		throw new RangeError('The model download retry delay is invalid.');
 	}
 	const log = (message: string): void => {
@@ -83,7 +84,7 @@ function retryDelay(milliseconds: number, signal?: AbortSignal): Promise<void> {
 }
 
 function positiveInteger(value: number, label: string, maximum: number): number {
-	if (!Number.isSafeInteger(value) || value < 1 || value > maximum) {
+	if (!isSafeIntegerInRange(value, 1) || value > maximum) {
 		throw new RangeError(`The model download ${label} is invalid.`);
 	}
 	return value;

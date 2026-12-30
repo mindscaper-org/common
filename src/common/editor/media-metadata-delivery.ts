@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { roundRational } from './timeline-time.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 const MAX_LONG_METADATA_VALUE_LENGTH = 65_536;
 
@@ -51,7 +52,7 @@ function parseTimedLyrics(value: string): TimedLyric[] | null {
 		const match = /^\[(\d+):([0-5]\d)(?:\.(\d{1,3}))?\](.*)$/u.exec(line);
 		if (!match) return null; // The owning ID3 encoder retains its localized admission error.
 		const milliseconds = Number(match[1]) * 60_000 + Number(match[2]) * 1000 + Number((match[3] ?? '').padEnd(3, '0'));
-		if (!Number.isSafeInteger(milliseconds) || milliseconds > 0xffff_ffff) return null;
+		if (!isSafeIntegerInRange(milliseconds, undefined, 0xffff_ffff)) return null;
 		lyrics.push({ milliseconds, text: match[4]! });
 	}
 	return lyrics;

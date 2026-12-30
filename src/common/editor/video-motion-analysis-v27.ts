@@ -28,6 +28,7 @@ import {
 	type VideoMotionAnalysisBodyV1,
 	type VideoMotionAnalysisTransformV1,
 } from './video-motion-analysis-body-v1.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export {
 	requireVideoMotionAnalysisBodyV1,
@@ -210,7 +211,7 @@ function analysisFrames(value: unknown): Readonly<{
 }
 
 function assertFrameCount(count: number): void {
-	if (!Number.isSafeInteger(count) || count < 2 || count > MAXIMUM_ANALYSIS_FRAMES) {
+	if (!isSafeIntegerInRange(count, 2) || count > MAXIMUM_ANALYSIS_FRAMES) {
 		throw new RangeError('Motion analysis requires a bounded sequence of at least two frames.');
 	}
 }
@@ -250,7 +251,7 @@ function digest(value: unknown, name: string): string {
 }
 
 function nonNegativeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);
+	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }
 

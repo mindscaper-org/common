@@ -7,6 +7,7 @@ import {
 } from '@soundscaper/design-system/TimeCode';
 import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export type AudioEditorTimeUnit = 'seconds' | 'milliseconds' | 'samples' | 'frames';
 
@@ -204,7 +205,7 @@ export function clampAudioEditorTimeValue(value: number, minimum: number, maximu
 export function audioEditorProjectSampleRate(value: unknown): number {
 	if (!isNonArrayObject(value)) return DEFAULT_SAMPLE_RATE;
 	const sampleRate = (value as Readonly<Record<string, unknown>>).sampleRate;
-	return Number.isSafeInteger(sampleRate) && Number(sampleRate) > 0 ? Number(sampleRate) : DEFAULT_SAMPLE_RATE;
+	return isSafeIntegerInRange(sampleRate, 1) ? Number(sampleRate) : DEFAULT_SAMPLE_RATE;
 }
 
 export function audioEditorProjectFrameRate(value: unknown): number {

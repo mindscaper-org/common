@@ -41,6 +41,7 @@ import type {
 	FramescaperNativeRenderInputReclamationResult,
 } from './native-services-render-input-staging.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 type NativeRenderInputQueueRecord = NativeQueueRecordV2 | NativeQueueRecordV3;
 
@@ -155,7 +156,7 @@ export class FramescaperNativeLiveRenderInputStaging {
 				throw new RangeError('Live V14 replay staging exceeds its configured durable-byte ceiling.');
 			}
 			const availableBytes = await this.#availableBytes(this.#root);
-			if (!Number.isSafeInteger(availableBytes) || availableBytes < 0) {
+			if (!isSafeIntegerInRange(availableBytes, 0)) {
 				throw new TypeError('Live V14 replay staging returned no exact free-space authority.');
 			}
 			if (this.#storageAdmission) {

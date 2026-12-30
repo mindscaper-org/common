@@ -3,6 +3,7 @@
 import type { ProjectPathPdcPlanV21 } from './project-path-pdc-plan-v21.ts'
 import type { EngineRuntimeMethodMap, EngineRuntimeHost } from './runtime-types.ts'
 import { projectClipEffectLatencyFrames } from './clip-effect-inputs.ts'
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export interface EngineNativeEffectPdcRevision {
 	readonly atFrame: number
@@ -47,7 +48,7 @@ export const engineNativeEffectPdcControlMethods = {
 		const clipLatency = this.project ? projectClipEffectLatencyFrames(this.project, this.sampleRate) : 0
 		for (const [key, param] of delays) {
 			const frames = compensationFrames(request.plan, key) - (key.startsWith('input:') ? clipLatency : 0)
-			if (!Number.isSafeInteger(frames) || frames < 0) {
+			if (!isSafeIntegerInRange(frames, 0)) {
 				throw new Error(`PDC plan omitted runtime path ${key}.`)
 			}
 			if (typeof param.setValueAtTime !== 'function') {

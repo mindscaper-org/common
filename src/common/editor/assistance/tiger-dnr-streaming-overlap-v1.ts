@@ -6,6 +6,7 @@ import {
 	ASSISTANCE_TIGER_DNR_CHUNK_FRAMES,
 	type TigerDnrChunkPlanV1,
 } from './tiger-dnr-signal-v1.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 const STEM_COUNT = 3;
 const MAXIMUM_CHANNELS = 64;
@@ -33,7 +34,7 @@ export function createTigerDnrStreamingOverlapV1(
 	plan: TigerDnrChunkPlanV1,
 	channelCount: number,
 ): TigerDnrStreamingOverlapV1 {
-	if (!Number.isSafeInteger(channelCount) || channelCount < 1 || channelCount > MAXIMUM_CHANNELS
+	if (!isSafeIntegerInRange(channelCount, 1) || channelCount > MAXIMUM_CHANNELS
 		|| plan.schemaVersion !== 1 || plan.chunks.length < 1) {
 		throw new RangeError('The streaming TIGER overlap-add geometry is invalid.');
 	}
@@ -104,7 +105,7 @@ export function createTigerDnrStreamingOverlapV1(
 			return safePaddedEnd;
 		},
 		drain(frameCount, emit, signal) {
-			if (activeChunkIndex !== null || !Number.isSafeInteger(frameCount) || frameCount < 1
+			if (activeChunkIndex !== null || !isSafeIntegerInRange(frameCount, 1)
 				|| paddedPosition + frameCount > safePaddedEnd) {
 				throw new RangeError('The streaming TIGER drain exceeds its completed overlap authority.');
 			}

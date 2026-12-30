@@ -7,6 +7,7 @@ import { normalizeProjectSampleRate } from './project-sample-rate.ts';
 import { addRationals, compareRationals, multiplyRationals, roundRational, secondsToSampleFrame, type Rational } from './timeline-time.ts';
 import { rationalFromDouble } from './dawproject-format.ts';
 import type { TimelineInterchangeDocument, TimelineInterchangeMedia, TimelineInterchangeTrack } from './timeline-interchange-types.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 const DEFAULT_RATE: Rational = { num: 30, den: 1 };
 
@@ -30,7 +31,7 @@ export function parseReaperDocument(text: string): TimelineInterchangeDocument {
 	if (reaperNumber(values('PLAYRATE')?.[0], 1) !== 1) throw new RangeError('REAPER project playback rates other than one are not supported.');
 	const bpm = reaperNumber(values('TEMPO')?.[0], 120);
 	const numerator = reaperNumber(values('TEMPO')?.[1], 4), denominator = reaperNumber(values('TEMPO')?.[2], 4);
-	if (bpm < 1 || bpm > 1000 || !Number.isSafeInteger(numerator) || numerator < 1 || numerator > 32
+	if (bpm < 1 || bpm > 1000 || !isSafeIntegerInRange(numerator, 1, 32)
 		|| ![1, 2, 4, 8, 16, 32].includes(denominator)) throw new RangeError('Unsupported REAPER tempo or time signature.');
 	const media = new Map<string, TimelineInterchangeMedia>();
 	const tracks: TimelineInterchangeTrack[] = [];

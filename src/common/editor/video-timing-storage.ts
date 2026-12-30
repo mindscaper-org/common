@@ -14,6 +14,7 @@ import type {
 	OwnedMediaAssetPublication,
 	OwnedMediaAssetWriter,
 } from './storage/media-asset-write-contract.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export interface VideoTimingMediaStore {
 	getMediaAssetMetadata(storageKey: string): PromiseLike<Readonly<Record<string, unknown>> | null>;
@@ -145,7 +146,7 @@ export async function loadVideoTimingAsset(
 }
 
 function timingWriterChunkBytes(value: unknown): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1) {
+	if (!isSafeIntegerInRange(value, 1)) {
 		throw new RangeError('The timing media writer has an invalid chunk bound.');
 	}
 	return Number(value);

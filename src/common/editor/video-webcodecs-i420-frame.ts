@@ -6,6 +6,7 @@
  * at 11 MiB. Native VideoFrame/codec/muxer storage is outside this bound.
  */
 import { VIDEO_CANVAS_MAXIMUM_EXTENT } from './video-canvas-fit.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 const MAXIMUM_RGBA_BYTES = 8 * 1024 * 1024;
 const MAXIMUM_WORKING_BYTES = 11 * 1024 * 1024;
@@ -20,7 +21,7 @@ const ABORT_CHECK = AbortSignal.prototype.throwIfAborted;
 
 export function admitVideoWebCodecsI420Frame(width: number, height: number, rgbaByteLength: number): Readonly<{ byteLength: number; rgbaByteLength: number }> {
 	for (const extent of [width,height]) {
-		if (!Number.isSafeInteger(extent) || extent < 2 || extent > VIDEO_CANVAS_MAXIMUM_EXTENT || extent % 2 !== 0) throw new RangeError('I420 requires positive even canvas dimensions.');
+		if (!isSafeIntegerInRange(extent, 2) || extent > VIDEO_CANVAS_MAXIMUM_EXTENT || extent % 2 !== 0) throw new RangeError('I420 requires positive even canvas dimensions.');
 	}
 	const rgba = BigInt(width) * BigInt(height) * 4n;
 	const plane = rgba * 3n / 8n;

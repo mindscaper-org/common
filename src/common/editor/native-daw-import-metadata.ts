@@ -6,6 +6,7 @@ import { rationalFromDouble } from './dawproject-format.ts';
 import { timelineImportIssue, type TimelineInterchangeDocument } from './timeline-interchange-types.ts';
 import { createInterchangeMidiClock, type InterchangeMidiTempo } from './interchange-midi-clock.ts';
 import { secondsToSampleFrame } from './timeline-time.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export function soundcraftMetadata(root: Readonly<Record<string, unknown>>, issues: TimelineInterchangeDocument['issues'][number][]) {
 	const markers: NonNullable<TimelineInterchangeDocument['markers']>[number][] = [];
@@ -63,7 +64,7 @@ function signatureMap(input: readonly Readonly<{ beat: number; numerator: number
 	let previousBeat = 0, bar = 0, quartersPerBar = 4;
 	for (const meter of meters) {
 		const span = (meter.beat - previousBeat) / quartersPerBar;
-		if (!Number.isSafeInteger(span) || span < 0 || !Number.isSafeInteger(meter.numerator) || meter.numerator < 1 || meter.numerator > 32 || ![1, 2, 4, 8, 16, 32].includes(meter.denominator)) {
+		if (!isSafeIntegerInRange(span, 0) || !Number.isSafeInteger(meter.numerator) || meter.numerator < 1 || meter.numerator > 32 || ![1, 2, 4, 8, 16, 32].includes(meter.denominator)) {
 			issues.push(timelineImportIssue(format, 'meter-omitted', 'An unsupported or off-bar meter change is omitted.')); continue;
 		}
 		bar += span; previousBeat = meter.beat; quartersPerBar = meter.numerator * 4 / meter.denominator;

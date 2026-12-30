@@ -3,6 +3,7 @@ import { AUDIO_EDITOR_SAMPLE_RATE } from '../project.js';
 import { evaluateClipFadeAt } from '../audio-clip-transition-gain.ts';
 import type { FrameConversionOptions, NumericChannel } from './types.ts';
 import { clamp } from '../../foundation/number-clamp.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export const MAXIMUM_FRAME = Number.MAX_SAFE_INTEGER;
 
@@ -18,7 +19,7 @@ export function frameBounds(options: FrameConversionOptions): {
 
 export function normalizeSampleRate(value: unknown): number {
 	const sampleRate = Number(value ?? AUDIO_EDITOR_SAMPLE_RATE);
-	if (!Number.isSafeInteger(sampleRate) || sampleRate <= 0) {
+	if (!isSafeIntegerInRange(sampleRate, 1)) {
 		throw new RangeError('sampleRate must be a positive safe integer.');
 	}
 	return sampleRate;
@@ -29,7 +30,7 @@ export function validateSourceChannels(channels: readonly NumericChannel[]): num
 		throw new TypeError('sourceChannels must contain at least one channel.');
 	}
 	const length = channels[0]?.length;
-	if (typeof length !== 'number' || !Number.isSafeInteger(length) || length < 0) {
+	if (typeof length !== 'number' || !isSafeIntegerInRange(length, 0)) {
 		throw new TypeError('Source channels must be array-like.');
 	}
 	for (const channel of channels) {

@@ -9,6 +9,7 @@ import { audioBufferChannels, type AudioBufferLike } from '../../source/source-a
 import type { ClipSourcePreviewResources } from './clip-source-preview-service.ts';
 import type { ClipTransformClip, ClipTransformProject } from './clip/clip-domain-types.ts';
 import { clipNormalizationControlProject } from './clip-normalization-controls.ts';
+import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
 
 /** Measure the authored clip at unity gain, independently of its track and master. */
 export async function renderClipNormalizationAudio(
@@ -23,7 +24,7 @@ export async function renderClipNormalizationAudio(
 	if (!source) throw new Error('Clip normalization requires its source.');
 	const playbackClip = clipTimePitchPlaybackProjection(project, clip, source);
 	const channelCount = buffer?.numberOfChannels ?? Number(source.channelCount);
-	if (!Number.isSafeInteger(channelCount) || channelCount < 1 || channelCount > 32) throw new RangeError('Clip normalization requires a supported source channel count.');
+	if (!isSafeIntegerInRange(channelCount, 1, 32)) throw new RangeError('Clip normalization requires a supported source channel count.');
 	await resources.prepare(project, signal, { clipIds: [clip.id] });
 	signal.throwIfAborted();
 	const outputChannels = rackEffectChannelCount(project, 'clip', clip.id);

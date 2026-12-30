@@ -3,6 +3,7 @@
 import type { VideoProxyCandidateOriginalIdentity } from './video-proxy-candidate-observation.ts';
 import { validateVideoProxyOriginalMimeType } from './video-proxy-original-mime-type.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 type Awaitable<Value> = PromiseLike<Value> | Value;
 
@@ -136,6 +137,6 @@ function string(value: unknown, name: string): string {
 }
 
 function positiveInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`${name} must be positive.`);
+	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`${name} must be positive.`);
 	return Number(value);
 }

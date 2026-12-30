@@ -42,6 +42,7 @@ import {
 import { request, transact } from '../../media/indexeddb.ts';
 import type { StorageRepositoryPort } from './repository-port.ts';
 import { linkedOriginalRelinkAliases } from './linked-original-relink-aliases.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export type { LinkedOriginalLocatorReference } from './linked-original-repository-inventory.ts';
 
@@ -447,7 +448,7 @@ function requiredBindingToken(value: unknown): string {
 }
 
 function inventoryLimit(value: unknown, maximum: number, label: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > maximum) {
+	if (!isSafeIntegerInRange(value, 1) || Number(value) > maximum) {
 		throw new RangeError(`${label} limit must be a positive safe integer no greater than ${maximum}.`);
 	}
 	return Number(value);

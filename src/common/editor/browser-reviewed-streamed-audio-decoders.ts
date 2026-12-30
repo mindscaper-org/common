@@ -5,6 +5,7 @@ import flac from './flac/source-manifest.json';
 import opus from './opus/source-manifest.json';
 import vorbis from './vorbis/source-manifest.json';
 import mpg123 from './mpg123/source-manifest.json';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 type ReviewedCodec = 'flac' | 'opus' | 'vorbis' | 'mp3';
 interface Payload {
@@ -130,7 +131,7 @@ class ReviewedAudioImportDecoder extends CustomAudioDecoder {
 		try {
 			new Uint8Array(this.#memory(), pointer, packet.data.byteLength).set(packet.data);
 			const frames = this.#function('stream_decode_push')(this.#session, pointer, packet.data.byteLength, this.#output, MAXIMUM_FRAMES);
-			if (!Number.isSafeInteger(frames) || frames < 0 || frames > MAXIMUM_FRAMES) throw new Error('The reviewed packet decoder returned invalid PCM.');
+			if (!isSafeIntegerInRange(frames, 0) || frames > MAXIMUM_FRAMES) throw new Error('The reviewed packet decoder returned invalid PCM.');
 			if (!frames) return;
 			const pcm = new Float32Array(this.#memory(), this.#output, frames * this.config.numberOfChannels).slice();
 			if (this.#outputGain !== 1) for (let index = 0; index < pcm.length; index += 1) pcm[index]! *= this.#outputGain;
@@ -178,7 +179,7 @@ class ReviewedAudioImportDecoder extends CustomAudioDecoder {
 
 	#allocate(length: number): number {
 		const pointer = this.#function('allocate')(length);
-		if (!Number.isSafeInteger(pointer) || pointer < 1 || pointer > this.#memory().byteLength - length) throw new Error('The reviewed decoder allocation failed.');
+		if (!isSafeIntegerInRange(pointer, 1) || pointer > this.#memory().byteLength - length) throw new Error('The reviewed decoder allocation failed.');
 		return pointer;
 	}
 }
@@ -268,7 +269,7 @@ function importsFor(module: WebAssembly.Module, payload: Payload): WebAssembly.I
 /** ISO packet clocks retain real gaps; one frame of timestamp quantization is harmless. */
 export function reviewedOpusPresentationTimestamp(timestamp: number, expected: number | null, sampleRate: number): Readonly<{ timestamp: number; synchronize: boolean }> {
 	const frame = Math.round(timestamp * sampleRate), previous = expected === null ? frame : Math.round(expected * sampleRate);
-	if (!Number.isSafeInteger(sampleRate) || sampleRate < 1 || !Number.isSafeInteger(frame) || !Number.isSafeInteger(previous)) {
+	if (!isSafeIntegerInRange(sampleRate, 1) || !Number.isSafeInteger(frame) || !Number.isSafeInteger(previous)) {
 		throw new RangeError('The Opus packet timestamp exceeds its safe source clock.');
 	}
 	if (frame < previous - 1) throw new RangeError('The Opus presentation packets overlap.');

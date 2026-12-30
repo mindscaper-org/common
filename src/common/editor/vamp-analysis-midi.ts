@@ -3,6 +3,7 @@
 import { normalizeVampAnalysisResult, vampFeatureFrameRange,
 	type VampAnalysisResult, type VampOutputDescriptor } from './vamp-analysis.ts';
 import type { MidiFileDocument } from './midi-file-types.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /** Interpret only explicit note outputs; a pitch contour or chromagram is not a note sequence. */
 export function vampMidiOutputKind(output: Readonly<VampOutputDescriptor>): 'frequency' | 'midi' | null {
@@ -25,7 +26,7 @@ export function midiDocumentFromVampNotes(
 		if (feature.values.length !== 1 || feature.duration === null) throw new TypeError('Each Vamp note requires one pitch and a duration.');
 		const value = feature.values[0]!;
 		const pitch = kind === 'frequency' ? Math.round(69 + 12 * Math.log2(value / 440)) : value;
-		if (!Number.isSafeInteger(pitch) || pitch < 0 || pitch > 127) throw new RangeError('A Vamp note pitch is outside the MIDI range.');
+		if (!isSafeIntegerInRange(pitch, 0, 127)) throw new RangeError('A Vamp note pitch is outside the MIDI range.');
 		const range = vampFeatureFrameRange(result.request, feature);
 		if (range.endFrame <= range.startFrame) throw new RangeError('A Vamp note duration must be positive.');
 		return { id: `vamp-note-${index}`, pitch,

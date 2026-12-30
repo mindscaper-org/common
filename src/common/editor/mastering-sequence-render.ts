@@ -3,6 +3,7 @@
 import type {
 	MasteringSequenceDeliverySegment,
 } from './mastering-sequence-delivery.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /**
  * Assembling the delivered audio a mastering sequence describes.
@@ -20,7 +21,7 @@ import type {
  */
 
 export function createMasteringSequenceOutput(totalFrames: number, channelCount: number): readonly Float32Array[] {
-	if (!Number.isSafeInteger(channelCount) || channelCount <= 0) {
+	if (!isSafeIntegerInRange(channelCount, 1)) {
 		throw new RangeError('A mastering sequence delivery requires a positive channel count.');
 	}
 	return Object.freeze(Array.from({ length: channelCount }, () => new Float32Array(totalFrames)));

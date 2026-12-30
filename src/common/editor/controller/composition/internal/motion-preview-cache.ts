@@ -1,9 +1,10 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { MotionPreviewFrame } from '../motion-preview-types.ts';
+import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
 
 export function createMotionPreviewCache(maximumBytes: number) {
-	if (!Number.isSafeInteger(maximumBytes) || maximumBytes < 0 || maximumBytes > 256 * 1024 * 1024) throw new RangeError('Motion preview cache budget must be between zero and 256 MiB.');
+	if (!isSafeIntegerInRange(maximumBytes, 0) || maximumBytes > 256 * 1024 * 1024) throw new RangeError('Motion preview cache budget must be between zero and 256 MiB.');
 	const values = new Map<string, MotionPreviewFrame>(); let bytes = 0;
 	return {
 		get byteLength() { return bytes; },

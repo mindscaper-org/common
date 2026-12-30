@@ -27,6 +27,7 @@ import {
 	VideoRetimeProgramOrdinalUnavailableError,
 	type VideoRetimeProgramOrdinalBridge,
 } from './video-retime-program-ordinal-bridge.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /**
  * Project-facing source properties: what a probe reported about a video source,
@@ -134,8 +135,8 @@ export function proportionalSourceFrame(
 	frame: number,
 ): number {
 	const base = Number.isSafeInteger(sourceIn) ? sourceIn : 0;
-	if (!Number.isSafeInteger(sourceFrameCount) || sourceFrameCount < 1
-		|| !Number.isSafeInteger(sequenceFrameCount) || sequenceFrameCount < 1) {
+	if (!isSafeIntegerInRange(sourceFrameCount, 1)
+		|| !isSafeIntegerInRange(sequenceFrameCount, 1)) {
 		return base + (frame - sequenceStartFrame);
 	}
 	const offset = Math.floor((frame - sequenceStartFrame) * sourceFrameCount / sequenceFrameCount);
@@ -165,7 +166,7 @@ export function resolveSourceTimecodeAtSample(
 ): SourceTimecodeReading | null {
 	const project = projectTrackFolderMediaStateV12(record(projectValue, 'project'));
 	const sampleRate = Number(project.sampleRate);
-	if (!Number.isSafeInteger(sampleRate) || sampleRate <= 0) return null;
+	if (!isSafeIntegerInRange(sampleRate, 1)) return null;
 	const sequences = Array.isArray(project.sequences) ? project.sequences : [];
 	const targetId = sequenceId ?? String(project.primarySequenceId ?? '');
 	const sequence = sequences.find((value) => isRecord(value) && String(value.id) === targetId);

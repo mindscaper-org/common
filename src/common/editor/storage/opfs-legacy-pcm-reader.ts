@@ -5,6 +5,7 @@ import { PcmStorageCorruptionError } from '../wavpack/pcm.js';
 import type { BlobLike, StorageRecord } from './media-records.ts';
 import type { PcmChunk, PcmChunkSelection } from './opfs-repository.ts';
 import { assertSourcePcmChunkFrames } from './pcm-chunk-geometry.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 const throwIfAborted = createAbortGuard('Audio storage was cancelled.');
 
@@ -37,7 +38,7 @@ export async function* readLegacyOpfsPcmChunks(
 		if (!frames || !channelCount || offset + channelBytes * channelCount > file.size) {
 			throw new Error('The local audio source contains an invalid chunk.');
 		}
-		if (Number.isSafeInteger(expectedChannels) && expectedChannels > 0 && channelCount !== expectedChannels) {
+		if (isSafeIntegerInRange(expectedChannels, 1) && channelCount !== expectedChannels) {
 			throw new PcmStorageCorruptionError('The legacy audio source chunk has an invalid channel count.', 'PCM_RECORD_GEOMETRY');
 		}
 		assertSourcePcmChunkFrames(source, index, frames);
@@ -56,7 +57,7 @@ export async function* readLegacyOpfsPcmChunks(
 export async function readLegacyOpfsPcmChunk(
 	openFile: () => Promise<BlobLike>, source: StorageRecord, chunkIndex: number, signal?: AbortSignal,
 ): Promise<PcmChunk> {
-	if (!Number.isSafeInteger(chunkIndex) || chunkIndex < 0) throw new RangeError(`Source storage chunk ${chunkIndex} does not exist.`);
+	if (!isSafeIntegerInRange(chunkIndex, 0)) throw new RangeError(`Source storage chunk ${chunkIndex} does not exist.`);
 	throwIfAborted(signal);
 	const chunkFrames = nonNegativeInteger(source.chunkFrames, 0);
 	const channelCount = nonNegativeInteger(source.channelCount, 0);

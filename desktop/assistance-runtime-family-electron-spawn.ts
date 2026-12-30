@@ -23,6 +23,7 @@ import {
 	validateAssistanceRuntimeFamilyProcessMessageV1,
 } from './assistance-runtime-family-process-protocol.ts';
 import { awaitGracefulHelperShutdown } from './graceful-helper-shutdown.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 export interface AssistanceRuntimeFamilyElectronChild {
 	/** Electron publishes this only after the asynchronous `spawn` event. */
@@ -344,7 +345,7 @@ async function spawnFamily(
 				const pid = childPid(child.pid);
 				if (pid === null) return null;
 				const value = options.sampleRss(pid);
-				return value === null || Number.isSafeInteger(value) && value >= 0 ? value : null;
+				return value === null || isSafeIntegerInRange(value, 0) ? value : null;
 			} catch { return null; }
 		},
 		terminate: terminateProcess,
@@ -397,7 +398,7 @@ function boundedMilliseconds(
 	label: string,
 ): number {
 	const admitted = value ?? fallback;
-	if (!Number.isSafeInteger(admitted) || admitted < 1 || admitted > maximum) {
+	if (!isSafeIntegerInRange(admitted, 1) || admitted > maximum) {
 		throw new RangeError(`The runtime-family ${label} is invalid.`);
 	}
 	return admitted;

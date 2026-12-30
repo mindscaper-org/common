@@ -5,6 +5,7 @@ import { createIndexedBeatFrameProjector } from './indexed-tempo-projector.ts';
 import { normalizeRational, type HoldTempoMap, type Rational, type SampleFrame } from './timeline-time.ts';
 import type { MidiFileSignature, MidiFileTempo } from './midi-file-types.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 interface TimingProject extends Readonly<Record<string, unknown>> {
 	readonly sampleRate: number;
@@ -49,6 +50,6 @@ function rational(value: unknown): Rational {
 }
 
 function integer(value: unknown): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError('Invalid MIDI project timing position or signature.');
+	if (!isSafeIntegerInRange(value, 0)) throw new RangeError('Invalid MIDI project timing position or signature.');
 	return Number(value);
 }

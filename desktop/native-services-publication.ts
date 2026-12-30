@@ -17,6 +17,7 @@ import {
 	readProjectSchemaIdentity,
 } from '../src/common/editor/project-schema-identity.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 const SHA256 = /^[a-f0-9]{64}$/u;
 const MAXIMUM_CHECKPOINT_FRAMES = 2_000_000;
@@ -182,7 +183,7 @@ function exactPublicationFence(
 	const beforePublication = descriptors.beforePublication.value as unknown;
 	const afterPublication = descriptors.afterPublication.value as unknown;
 	if (typeof projectId !== 'string' || projectId.length < 1 || projectId.length > 128
-		|| !Number.isSafeInteger(projectRevision) || Number(projectRevision) < 0
+		|| !isSafeIntegerInRange(projectRevision, 0)
 		|| typeof beforePublication !== 'function' || typeof afterPublication !== 'function') {
 		throw new TypeError('Native publication project fence is malformed.');
 	}

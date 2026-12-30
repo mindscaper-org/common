@@ -6,6 +6,7 @@ import type { BrowserContainerAudioSample } from './browser-container-audio-deco
 
 import { HE_AAC_PACKET_FRAMES, exactHeAacAudioSpecificConfig } from './aac-export-profile.ts';
 import { initialAacSbrError } from './aac-initial-profile-error.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 const MAXIMUM_READ_BYTES = 4 * 1024 * 1024;
 const SAMPLE_FRAMES = 65_536;
@@ -17,8 +18,8 @@ type SourceGeometry = Omit<StreamedAudioImportSession, 'samples' | 'dispose'>;
 export function canUseDesktopAacImport(file: Blob, geometry: Pick<SourceGeometry, 'sampleRate' | 'channelCount' | 'durationSeconds'>): boolean {
 	const frames = Math.round(geometry.sampleRate * geometry.durationSeconds);
 	const bytes = (frames + AAC_PACKET_FRAMES * 2) * geometry.channelCount * 4;
-	return Number.isSafeInteger(file.size) && file.size > 0 && Number.isSafeInteger(frames) && frames > 0
-		&& Number.isSafeInteger(bytes) && bytes > 0;
+	return Number.isSafeInteger(file.size) && file.size > 0 && isSafeIntegerInRange(frames, 1)
+		&& isSafeIntegerInRange(bytes, 1);
 }
 
 /** AAC/M4A belongs to the main-owned bundled, operating-system, and external providers, including when Electron has no AAC decoder. */

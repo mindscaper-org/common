@@ -3,6 +3,7 @@
 import { addAup4CompatibilityItem } from './aup4-profile.js';
 import { isActiveAudioEditorProjectSchema } from './project-schema-version.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 type DataRecord = Record<string, unknown>;
 
@@ -116,7 +117,7 @@ function rationalNumber(value: unknown, name: string): number {
 	if (!rational) throw new TypeError(`${name} is invalid.`);
 	const numerator = Number(rational.num);
 	const denominator = Number(rational.den);
-	if (!Number.isSafeInteger(numerator) || !Number.isSafeInteger(denominator) || denominator <= 0) {
+	if (!Number.isSafeInteger(numerator) || !isSafeIntegerInRange(denominator, 1)) {
 		throw new RangeError(`${name} is invalid.`);
 	}
 	const result = numerator / denominator;
@@ -126,7 +127,7 @@ function rationalNumber(value: unknown, name: string): number {
 
 function positiveSafeInteger(value: unknown, name: string): number {
 	const number = Number(value);
-	if (!Number.isSafeInteger(number) || number <= 0) throw new RangeError(`${name} is invalid.`);
+	if (!isSafeIntegerInRange(number, 1)) throw new RangeError(`${name} is invalid.`);
 	return number;
 }
 

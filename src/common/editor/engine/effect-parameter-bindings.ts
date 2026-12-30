@@ -4,6 +4,7 @@ import { effectParameterInventory } from '../effect-parameter-descriptors.ts';
 import type { StripRef } from '../parameter-address.ts';
 import type { EngineEffect } from './types.ts';
 import type { ScheduledParameterRegistry, ScheduledParameterLinearRampTransform } from './scheduled-parameter-registry.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export type EffectParameterScope = 'track' | 'group' | 'send' | 'master';
 
@@ -121,7 +122,7 @@ function effectStripRef(scope: unknown, targetId: unknown): StripRef | null {
 
 function latencyFrames(value: unknown): number {
 	const number = Number(value);
-	return Number.isSafeInteger(number) && number >= 0 ? number : 0;
+	return isSafeIntegerInRange(number, 0) ? number : 0;
 }
 
 function isSchedulableAudioParam(param: AudioParam | null | undefined): param is AudioParam {

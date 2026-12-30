@@ -4,6 +4,7 @@ import type {
 	FramescaperNativeImageSequenceBridge,
 	FramescaperNativeImageSequenceDecodeClaim,
 } from './framescaper-native-image-sequence-bridge.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 type NativeDecodeReadPort = Required<Pick<FramescaperNativeImageSequenceBridge, 'readImageSequenceDecode'>>;
 
@@ -68,7 +69,7 @@ function safeAdd(left: number, right: number): number {
 }
 function safeProduct(...values: number[]): number {
 	return values.reduce((total, value) => {
-		if (!Number.isSafeInteger(value) || value < 0 || (value && total > Number.MAX_SAFE_INTEGER / value)) {
+		if (!isSafeIntegerInRange(value, 0) || (value && total > Number.MAX_SAFE_INTEGER / value)) {
 			throw new RangeError('Native image-sequence byte accounting overflowed.');
 		}
 		return total * value;

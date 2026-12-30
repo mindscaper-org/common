@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { WmvAudioGeometry, WmvGeometry } from './wmv-profile.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 function entry<
 	Id extends string, Container extends string, Extension extends string, Mime extends string, Codec extends string,
@@ -53,9 +54,9 @@ export function assertLegacyVideoDeliveryGeometry(format: LegacyVideoDelivery, {
 	const { num, den } = frameRate;
 	const maximumWidth = format === 'mpeg2-program' ? 1920 : 1280;
 	const maximumHeight = format === 'mpeg2-program' ? 1080 : 720;
-	if (!Number.isSafeInteger(width) || width < 2 || width > maximumWidth || width % 2 !== 0
-		|| !Number.isSafeInteger(height) || height < 2 || height > maximumHeight || height % 2 !== 0
-		|| !Number.isSafeInteger(den) || den < 1 || den > 1_000_000
+	if (!isSafeIntegerInRange(width, 2) || width > maximumWidth || width % 2 !== 0
+		|| !isSafeIntegerInRange(height, 2) || height > maximumHeight || height % 2 !== 0
+		|| !isSafeIntegerInRange(den, 1, 1_000_000)
 		|| !Number.isSafeInteger(num) || num < den || num > den * LEGACY_VIDEO_MAXIMUM_FRAME_RATE) {
 		throw new RangeError(`The selected legacy video format requires even dimensions up to ${maximumWidth} × ${maximumHeight} and 1–${LEGACY_VIDEO_MAXIMUM_FRAME_RATE} fps.`);
 	}

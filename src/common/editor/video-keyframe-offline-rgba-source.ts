@@ -2,6 +2,7 @@
 
 import { planVideoPreviewCapture } from './video-preview-capture-admission.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export interface VideoKeyframeOfflineDrawableSource {
 	readonly drawable: TexImageSource;
@@ -435,7 +436,7 @@ function boundedId(value: unknown, name: string): string {
 }
 
 function dimension(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > 65_536) {
+	if (!isSafeIntegerInRange(value, 1, 65_536)) {
 		throw new RangeError(`Offline video source ${name} is outside its hard limit.`);
 	}
 	return Number(value);

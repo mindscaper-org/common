@@ -22,6 +22,7 @@ import {
 	type BoundedAudioChunk,
 	type BoundedByteChunk,
 } from './platform/bounded-transfer.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /** Four media chunks in flight: enough to hide latency, bounded by design. */
 export const NATIVE_MEDIA_TRANSFER_WINDOW_BYTES = 4 * PLATFORM_TRANSFER_HARD_LIMITS.mediaChunkBytes;
@@ -61,7 +62,7 @@ type TransferChunk = BoundedByteChunk | BoundedAudioChunk;
 export function createNativeMediaTransferStream(
 	windowBytes: number = NATIVE_MEDIA_TRANSFER_WINDOW_BYTES,
 ): NativeMediaTransferStreamV1 {
-	if (!Number.isSafeInteger(windowBytes) || windowBytes < 1
+	if (!isSafeIntegerInRange(windowBytes, 1)
 		|| windowBytes > NATIVE_MEDIA_TRANSFER_WINDOW_BYTES) {
 		throw new RangeError('A native media transfer window is a lower-only byte bound.');
 	}
@@ -134,7 +135,7 @@ export function acknowledgeNativeMediaTransferBytes(
 	stream: NativeMediaTransferStreamV1,
 	byteLength: number,
 ): NativeMediaTransferStreamV1 {
-	if (!Number.isSafeInteger(byteLength) || byteLength < 0) {
+	if (!isSafeIntegerInRange(byteLength, 0)) {
 		throw new RangeError('A native media transfer acknowledgement must be a non-negative byte count.');
 	}
 	if (byteLength > stream.inFlightBytes) {

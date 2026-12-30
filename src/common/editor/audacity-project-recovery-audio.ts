@@ -3,6 +3,7 @@
 import { createAup4DatabaseAdapter } from './aup4-database-sql.js';
 import { decodeAudacitySampleBlock } from './audacity-sample-block.js';
 import { AUP4_IMPORT_CHUNK_FRAMES, type Aup4ImportBlock } from './aup4-import-plan.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 interface DatabaseAdapter { rows(sql: string, bind?: number[]): unknown[][] }
 export interface RecoveredAudacityBlock {
@@ -24,7 +25,7 @@ export function inspectRecoverableAudacityBlock(database: unknown, blockId: numb
 	if (!row) return null;
 	const sampleFormat = Number(row[0]), byteLength = Number(row[1]);
 	if (![0x00020001, 0x00040001, 0x0004000f].includes(sampleFormat)
-		|| !Number.isSafeInteger(byteLength) || byteLength < 0) return null;
+		|| !isSafeIntegerInRange(byteLength, 0)) return null;
 	const bytesPerSample = sampleFormat >>> 16;
 	const usableFrames = Math.floor(byteLength / bytesPerSample);
 	// Each pull stays bounded even for a nonstandard large block. Dropping a
@@ -53,7 +54,7 @@ export function readRecoveredAudacitySamples(
 	database: unknown, inventory: ReadonlyMap<number, RecoveredAudacityBlock>,
 	block: Aup4ImportBlock, offset: number, frames: number,
 ): Float32Array {
-	if (!Number.isSafeInteger(offset) || offset < 0 || !Number.isSafeInteger(frames) || frames < 1
+	if (!isSafeIntegerInRange(offset, 0) || !isSafeIntegerInRange(frames, 1)
 		|| frames > AUP4_IMPORT_CHUNK_FRAMES || offset + frames > block.frameCount) throw new RangeError('Invalid recovered Audacity sample range.');
 	const recovered = inventory.get(block.blockId);
 	if (!recovered) throw new Error(`Audacity sample block ${block.blockId} was not inventoried for recovery.`);

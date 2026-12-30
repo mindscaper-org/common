@@ -10,6 +10,7 @@ import { AudiocomApiError, createAudiocomApiClient } from './audiocom-api-client
 import { createAudiocomUploadQueue } from './audiocom-upload-queue.ts';
 import { prepareAudiocomPreview } from './audiocom-original-preview.ts';
 import { clamp as clampNumber } from '../../../../foundation/number-clamp.ts';
+import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
 
 const emptySearch = () => ({ query: '', page: 1, hasNext: false, results: [], status: 'idle' as const });
 
@@ -132,7 +133,7 @@ export function createPanelSession(options: AudiocomPanelSessionOptions): Audioc
 		async search({ query, page }): Promise<void> {
 			if (!connected() || !active) return;
 			const normalized = query.trim();
-			if (!normalized || normalized.length > 200 || !Number.isSafeInteger(page) || page < 1) return;
+			if (!normalized || normalized.length > 200 || !isSafeIntegerInRange(page, 1)) return;
 			searchAbort?.abort(); stopPreview();
 			const abort = new AbortController(); searchAbort = abort;
 			const generation = accountGeneration;

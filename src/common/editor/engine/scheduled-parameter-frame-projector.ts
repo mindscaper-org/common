@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { roundRational } from '../timeline-time.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 /** Standalone original conversion, extracted without a counted performance change. */
 export function roundScheduledParameterContextFrameOffset(
@@ -37,7 +38,7 @@ export function roundScheduledParameterContextFrameOffset(
 		throw error;
 	}
 	const offset = normalizedLatencyFrames + roundedOffset;
-	if (!Number.isSafeInteger(offset) || offset < 0) throw new RangeError('A parameter frame offset is unsafe.');
+	if (!isSafeIntegerInRange(offset, 0)) throw new RangeError('A parameter frame offset is unsafe.');
 	return offset;
 }
 
@@ -60,11 +61,11 @@ function canonicalPositiveNumberRatio(value: number): Readonly<{
 }
 
 function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) throw new RangeError(`${name} must be a non-negative safe integer.`);
+	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 0)) throw new RangeError(`${name} must be a non-negative safe integer.`);
 	return value;
 }
 function positiveSafeInteger(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value <= 0) throw new RangeError(`${name} must be a positive safe integer.`);
+	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1)) throw new RangeError(`${name} must be a positive safe integer.`);
 	return value;
 }
 function positiveFiniteNumber(value: unknown, name: string): number {

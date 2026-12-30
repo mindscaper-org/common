@@ -8,6 +8,7 @@ import { resolveRenderFrameRange, resolveRenderTailSeconds } from './rendering-r
 import type { EngineRuntimeHost } from './runtime-types.ts';
 import type { EngineProject } from './types.ts';
 import type { EngineRealtimeRenderOptions, EngineRenderResult } from './public-api.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 const ownedProjects = new WeakSet<EngineProject>();
 
@@ -66,7 +67,7 @@ export async function renderStatelessOfflineToSink(
 	if (!onChunk) throw new TypeError('An offline PCM sink is required.');
 	if ((options.sampleRate ?? engine.sampleRate) !== engine.sampleRate) throw new RangeError('Offline windows require the project sample rate.');
 	const chunkFrames = options.chunkFrames ?? 4_096;
-	if (!Number.isSafeInteger(chunkFrames) || chunkFrames < 256 || chunkFrames > 65_536) throw new RangeError('Offline packet size is out of bounds.');
+	if (!isSafeIntegerInRange(chunkFrames, 256, 65_536)) throw new RangeError('Offline packet size is out of bounds.');
 	const { fromFrame: startFrame, toFrame: endFrame } = resolveRenderFrameRange(options.startFrame ?? 0, options.endFrame ?? engine.durationFrames);
 	if (endFrame <= startFrame) throw new RangeError('Offline streaming requires a non-empty range.');
 	const tailFrames = Math.round(resolveRenderTailSeconds(project, options.includeTail ?? false, options) * engine.sampleRate);

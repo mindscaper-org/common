@@ -18,6 +18,7 @@ import {
 } from './design-system-adapters/validation.ts';
 import type { NumericChannel } from './design-system-adapters/types.ts';
 import type { WaveformClipLike } from './design-system-adapters/types.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export interface SpectrogramSampleClip extends WaveformClipLike {
 	readonly timelineStartFrame: number;
@@ -113,9 +114,9 @@ export function createSpectrogramSampleViews(
 		sampleAt(index: number): number {
 			if (!Number.isSafeInteger(index)) return 0;
 			const localFrame = startFrame + index;
-			if (!Number.isSafeInteger(localFrame) || localFrame < 0 || localFrame >= durationFrames) return 0;
+			if (!isSafeIntegerInRange(localFrame, 0) || localFrame >= durationFrames) return 0;
 			const sourceFrame = sourceFrameAt(localFrame) - sourceFrameOffset;
-			if (!Number.isSafeInteger(sourceFrame) || sourceFrame < 0 || sourceFrame >= sourceLength) return 0;
+			if (!isSafeIntegerInRange(sourceFrame, 0) || sourceFrame >= sourceLength) return 0;
 			const sample = Number(channel[sourceFrame]);
 			const value = (Number.isFinite(sample) ? sample : 0) * signedGain * envelopeAt(localFrame) * fadeEnvelope(
 				localFrame,

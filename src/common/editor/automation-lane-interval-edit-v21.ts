@@ -26,6 +26,7 @@ import {
 import type { InterpolationShape } from './interpolation-curve.ts';
 import { sampleFrameToBeat } from './timeline-tempo-inverse.ts';
 import type { Rational } from './timeline-time.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export interface AutomationLaneTimelineReplacementV21 {
 	readonly startFrame: number;
@@ -522,14 +523,14 @@ function normalizedEdit(value: AutomationLaneTimelineReplacementV21): Automation
 }
 
 function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0 || Object.is(value, -0)) {
+	if (!isSafeIntegerInRange(value, 0) || Object.is(value, -0)) {
 		throw new RangeError(`${name} must be a non-negative safe integer.`);
 	}
 	return Number(value);
 }
 
 function positiveSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) <= 0) {
+	if (!isSafeIntegerInRange(value, 1)) {
 		throw new RangeError(`${name} must be a positive safe integer.`);
 	}
 	return Number(value);
@@ -537,6 +538,6 @@ function positiveSafeInteger(value: unknown, name: string): number {
 
 function safeAdd(left: number, right: number, name: string): number {
 	const result = left + right;
-	if (!Number.isSafeInteger(result) || result < 0) throw new RangeError(`${name} is outside the safe timeline domain.`);
+	if (!isSafeIntegerInRange(result, 0)) throw new RangeError(`${name} is outside the safe timeline domain.`);
 	return result;
 }

@@ -3,6 +3,7 @@
 import { MEDIA_CONTENT_DIGEST_CHUNK_BYTES } from '../../media/content-digest.ts';
 import { createAbortGuard } from '../../foundation/abort-error.ts';
 import { readSourceWithRecovery } from './source-read-recovery.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export const LINKED_ORIGINAL_RANGE_MAXIMUM_BYTES = MEDIA_CONTENT_DIGEST_CHUNK_BYTES;
 const throwIfAborted = createAbortGuard('Linked original range access was cancelled.');
@@ -104,7 +105,7 @@ function exactSlice(
 }
 
 function positiveSafeInteger(value: unknown, label: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1) {
+	if (!isSafeIntegerInRange(value, 1)) {
 		throw new RangeError(`${label} must be a positive safe integer.`);
 	}
 	return Number(value);

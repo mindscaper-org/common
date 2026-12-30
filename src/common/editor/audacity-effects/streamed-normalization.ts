@@ -8,6 +8,7 @@ import { multiplyChannel, multiplyChannels } from './basic-channel-math.js';
 import { createIntegratedLoudnessPowerMeter } from './basic-loudness.js';
 import { ebuChannelWeights } from '../ebu-r128.js';
 import { assertAudacityEffectOutput } from './pcm-channel-validation.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export const NORMALIZATION_CHUNK_FRAMES = 65_536;
 export interface NormalizationStep { readonly type: string; readonly params: Readonly<Record<string, unknown>> }
@@ -31,8 +32,8 @@ export function isStreamedNormalizationStep(step: NormalizationStep): boolean {
 export async function prepareStreamedNormalization(request: StreamedNormalizationRequest): Promise<() => AsyncGenerator<Float32Array[]>> {
 	const { frameCount, channelCount, sampleRate, effects, assertCurrent } = request;
 	const chunkFrames = request.chunkFrames ?? NORMALIZATION_CHUNK_FRAMES;
-	if (!Number.isSafeInteger(frameCount) || frameCount < 1 || !Number.isSafeInteger(channelCount) || channelCount < 1 || channelCount > 32
-		|| !Number.isSafeInteger(chunkFrames) || chunkFrames < 1 || chunkFrames > NORMALIZATION_CHUNK_FRAMES
+	if (!isSafeIntegerInRange(frameCount, 1) || !isSafeIntegerInRange(channelCount, 1, 32)
+		|| !isSafeIntegerInRange(chunkFrames, 1) || chunkFrames > NORMALIZATION_CHUNK_FRAMES
 		|| !Number.isFinite(sampleRate) || sampleRate <= 0 || !effects.length || !effects.every(isStreamedNormalizationStep)) {
 		throw new RangeError('Invalid streamed normalization dimensions or effects.');
 	}

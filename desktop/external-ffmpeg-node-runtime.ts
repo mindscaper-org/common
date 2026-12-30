@@ -16,6 +16,7 @@ import type {
 	ExternalFfmpegProbeResult,
 } from './external-ffmpeg-probe.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 export type ExternalFfmpegTarget =
 	| 'linux-x64'
@@ -205,7 +206,7 @@ export function createExternalFfmpegNodeRunner(options: NodeRunnerOptions): Exte
 				child.stderr.on('data', (chunk) => { const next = append(stderr, chunk); if (next) stderr = next; });
 				child.once('error', (error) => finish(processLaunchFailure(error)));
 				child.once('close', (code) => {
-					if (code === null || !Number.isSafeInteger(code) || code < 0) {
+					if (code === null || !isSafeIntegerInRange(code, 0)) {
 						finish({ status: 'unavailable', reason: 'launch-failed' });
 						return;
 					}
@@ -237,7 +238,7 @@ export async function createExternalFfmpegProbeEvidence(options: Readonly<{
 	});
 	const capabilitiesDigest = sha256(canonicalJson(options.probe.capabilities));
 	const probedAtEpochMs = (options.now ?? Date.now)();
-	if (!Number.isSafeInteger(probedAtEpochMs) || probedAtEpochMs < 0) {
+	if (!isSafeIntegerInRange(probedAtEpochMs, 0)) {
 		throw new RangeError('The FFmpeg probe time is invalid.');
 	}
 	return Object.freeze({

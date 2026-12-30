@@ -11,6 +11,7 @@ import { readBoundedRegularFile } from './bounded-regular-file.ts';
 import { desktopAudioStreamInputBytes, normalizeDesktopAudioTransferPlan,
 	type DesktopAudioTransferPlan } from './desktop-audio-stream-contract.ts';
 import type { DesktopAudioStreamJob } from './desktop-audio-stream-service.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 export const SNDFILE_RUNTIME_DIR = 'sndfile';
 export const SNDFILE_VERSION = '1.2.2';
@@ -28,8 +29,7 @@ export function readSndfileIdentity(bytes: Uint8Array, runtimeRoot: string, targ
 	const { version, protocol, target: pinnedTarget, sha256, byteLength } = pin as Readonly<Record<string, unknown>>;
 	if (version !== SNDFILE_VERSION || protocol !== SNDFILE_TOOL_PROTOCOL || pinnedTarget !== target
 		|| typeof sha256 !== 'string' || !/^[a-f0-9]{64}$/u.test(sha256)
-		|| typeof byteLength !== 'number' || !Number.isSafeInteger(byteLength)
-		|| byteLength < 1 || byteLength > 12 * 1024 * 1024) {
+		|| typeof byteLength !== 'number' || !isSafeIntegerInRange(byteLength, 1) || byteLength > 12 * 1024 * 1024) {
 		throw new TypeError('The desktop libsndfile manifest identity is invalid.');
 	}
 	return Object.freeze({ executable: join(runtimeRoot, SNDFILE_RUNTIME_DIR,

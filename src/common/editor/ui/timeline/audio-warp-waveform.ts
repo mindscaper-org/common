@@ -26,6 +26,7 @@ import type {
 	WaveformRendering,
 } from '../../design-system-adapters/types.ts';
 import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 const DEFAULT_MAXIMUM_WAVEFORM_SAMPLES = 4_096;
 
@@ -292,7 +293,7 @@ function validateChannels(channels: readonly NumericChannel[]): number {
 		throw new RangeError('Warped waveform PCM requires at least one source channel.');
 	}
 	const length = Number(channels[0]?.length);
-	if (!Number.isSafeInteger(length) || length < 0
+	if (!isSafeIntegerInRange(length, 0)
 		|| channels.some((channel) => Number(channel?.length) !== length)) {
 		throw new RangeError('Warped waveform source channels must have matching finite lengths.');
 	}
@@ -306,14 +307,14 @@ function localFrame(value: unknown, duration: number, name: string): number {
 }
 
 function positiveSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) <= 0) {
+	if (!isSafeIntegerInRange(value, 1)) {
 		throw new RangeError(`${name} must be a positive safe integer.`);
 	}
 	return Number(value);
 }
 
 function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) {
+	if (!isSafeIntegerInRange(value, 0)) {
 		throw new RangeError(`${name} must be a non-negative safe integer.`);
 	}
 	return Number(value);

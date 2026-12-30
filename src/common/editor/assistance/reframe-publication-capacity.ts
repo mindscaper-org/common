@@ -4,6 +4,7 @@ import { countAudioEditorProjectValidationStructure, AUDIO_EDITOR_PROJECT_VALIDA
 import { MAXIMUM_VIDEO_KEYFRAME_ANCHORS } from '../video-keyframe-curves.ts';
 import type { Rational } from '../timeline-time.ts';
 import type { AssistanceReframePathKeyframeV1 } from './visual-semantic-results-v1.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 type Data = Readonly<Record<string, unknown>>;
 export interface ReframePublicationCrop { readonly position: Rational; readonly crop: AssistanceReframePathKeyframeV1['crop'] }
@@ -30,7 +31,7 @@ export function reframePublicationSampleBudget(project: Data, clip: Data): numbe
 
 /** Preserve every shot anchor and both ends while distributing the remaining cadence across the full clip. */
 export function fitReframeSampleFrames(frames: readonly number[], anchors: readonly number[], maximum: number): readonly number[] {
-	if (!Number.isSafeInteger(maximum) || maximum < 2 || maximum > 100_000) throw new RangeError('Reframe publication sample capacity is invalid.');
+	if (!isSafeIntegerInRange(maximum, 2, 100_000)) throw new RangeError('Reframe publication sample capacity is invalid.');
 	if (frames.length <= maximum) return frames;
 	const mandatory = new Set([frames[0]!, frames.at(-1)!, ...anchors]);
 	if (mandatory.size > maximum) throw new RangeError('The selected Reframe shot anchors exceed the project crop capacity; select a shorter range.');

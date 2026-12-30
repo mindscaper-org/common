@@ -16,6 +16,7 @@ import {
 	type ProjectSchemaFamily,
 } from '../src/common/editor/project-schema-identity.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 const DEFAULT_SESSION_LIFETIME_MS = 5 * 60 * 1_000;
 const SESSION_BYTES = 20;
@@ -195,14 +196,14 @@ function projectIdValue(value: unknown): string {
 }
 
 function revision(value: unknown): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) {
+	if (!isSafeIntegerInRange(value, 0)) {
 		throw new RangeError('The semantic-search project revision is invalid.');
 	}
 	return Number(value);
 }
 
 function lifetime(value: unknown): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1
+	if (!isSafeIntegerInRange(value, 1)
 		|| Number(value) > ASSISTANCE_SEMANTIC_SEARCH_MAXIMUM_SESSION_LIFETIME_MS) {
 		throw new RangeError('The semantic-search session lifetime exceeds its short-lived bound.');
 	}
@@ -210,8 +211,7 @@ function lifetime(value: unknown): number {
 }
 
 function timestamp(value: unknown): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0
-		|| Number(value) > 8_640_000_000_000_000) {
+	if (!isSafeIntegerInRange(value, 0, 8_640_000_000_000_000)) {
 		throw new RangeError('The semantic-search authority clock is invalid.');
 	}
 	return Number(value);

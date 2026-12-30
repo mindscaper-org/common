@@ -1,10 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { motionLinkNonce, normalizeMotionLinkPacket, motionLinkPacketTransfers, type MotionLinkPacket, type MotionLinkRequest, type MotionLinkResponse } from '../../../motion-link-wire.ts';
+import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
 
 /** One request in each direction. A read request also acknowledges retention of the previous chunk. */
 export function createMotionLinkRpc(port: MessagePort, sessionValue: string, handle: (request: MotionLinkRequest, signal: AbortSignal) => Promise<MotionLinkResponse>, options: Readonly<{ signal?: AbortSignal; idleTimeoutMs?: number; onHandled?: (response: MotionLinkResponse) => void; onPeerClose?: () => void; allowIdle?: () => boolean }> = {}) {
 	const session = motionLinkNonce(sessionValue); const idle = options.idleTimeoutMs ?? 30_000;
-	if (!Number.isSafeInteger(idle) || idle < 10 || idle > 120_000) throw new RangeError('Motion link idle timeout is outside its range.');
+	if (!isSafeIntegerInRange(idle, 10, 120_000)) throw new RangeError('Motion link idle timeout is outside its range.');
 	const lifetime = new AbortController(); let outgoing = 0; let incoming = 0; let busy = false; let disposed = false;
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	let pending: { id: number; resolve(value: MotionLinkResponse): void; reject(error: unknown): void } | null = null;

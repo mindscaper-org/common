@@ -21,6 +21,7 @@ import {
 	videoProxyCleanupTombstoneKey,
 } from './video-proxy-cleanup-tombstone.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 const CLAIM_LEASE_MS = 24 * 60 * 60 * 1000;
 const MAX_TIMING_BYTES = 16_000_032;
@@ -251,7 +252,7 @@ function expiry(now: number): number {
 }
 
 function safeNow(value: unknown): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) {
+	if (!isSafeIntegerInRange(value, 0)) {
 		throw new RangeError('The video proxy claim clock is outside the safe range.');
 	}
 	return Number(value);
@@ -305,7 +306,7 @@ function string(value: unknown, label: string): string {
 }
 
 function positiveSafeInteger(value: unknown, label: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) <= 0) throw new RangeError(`${label} must be a positive safe integer.`);
+	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`${label} must be a positive safe integer.`);
 	return Number(value);
 }
 

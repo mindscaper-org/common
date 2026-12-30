@@ -6,6 +6,7 @@ import { evaluateMotionIntrinsic } from './motion-expression-intrinsics.ts';
 import { expressionNumber as number, expressionVector as vector, expressionTruth as truth, mapExpressionNumbers as map, zipExpressionNumbers as zip, type MotionExpressionValue } from './motion-expression-values.ts';
 import type { MotionExpressionBudget, MotionExpressionContext } from './motion-expression-context.ts';
 import { motionInteger } from './motion-values.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 export type { MotionExpressionBudget, MotionExpressionContext } from './motion-expression-context.ts';
 export type { MotionExpressionValue } from './motion-expression-values.ts';
 
@@ -13,7 +14,7 @@ export function createMotionExpressionBudget(options: Readonly<{ maximumOperatio
 	let remaining = motionInteger(options.maximumOperations ?? 10_000, 'expression operation budget', 1, 1_000_000);
 	return Object.freeze({ get remaining() { return remaining; }, consume(operations: number, span: MotionExpressionSpan) {
 		if (options.signal?.aborted) throw new DOMException('Motion expression evaluation was cancelled.', 'AbortError');
-		if (!Number.isSafeInteger(operations) || operations < 0 || operations > remaining) { remaining = 0; throw new MotionExpressionError('budget', 'Motion expression evaluation budget exceeded.', span); }
+		if (!isSafeIntegerInRange(operations, 0) || operations > remaining) { remaining = 0; throw new MotionExpressionError('budget', 'Motion expression evaluation budget exceeded.', span); }
 		remaining -= operations;
 	} });
 }

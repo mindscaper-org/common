@@ -14,6 +14,7 @@ import {
 	type ProductionStripMeterSample,
 	type ProductionStripMeterWorkerRequest,
 } from './production-strip-meter-worker-runtime.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 type WorkerEvent = Readonly<{ data?: unknown; error?: unknown; message?: string }>;
 type WorkerListener = (event: WorkerEvent) => void;
@@ -236,7 +237,7 @@ function normalizeSnapshot(value: unknown): readonly StripMeterSnapshot[] {
 		if (seen.has(key)) throw new TypeError('The meter worker returned duplicate strips.');
 		seen.add(key);
 		const sequence = readClosedDomainField(entry, 'sequence', name);
-		if (!Number.isSafeInteger(sequence) || Number(sequence) < 1) {
+		if (!isSafeIntegerInRange(sequence, 1)) {
 			throw new TypeError('The meter worker returned an invalid sequence.');
 		}
 		const channelCount = readClosedDomainField(entry, 'channelCount', name);

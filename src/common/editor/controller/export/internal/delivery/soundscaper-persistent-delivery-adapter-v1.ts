@@ -38,6 +38,7 @@ import {
 	type SoundscaperDeliveryPublicationFenceV1,
 } from './soundscaper-delivery-publication-v1.ts';
 import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-range.ts';
 
 export type {
 	SoundscaperDeliveryDestinationV1,
@@ -355,9 +356,9 @@ function normalizedMessage(
 	if (kind !== 'message' || type !== expectedType) {
 		throw new TypeError(`The Soundscaper ${label} has the wrong message type.`);
 	}
-	if (!Number.isSafeInteger(sequence) || Number(sequence) < 0
-		|| !Number.isSafeInteger(encodedByteLength) || Number(encodedByteLength) < 1
-		|| !Number.isSafeInteger(maximumEncodedBytes) || Number(maximumEncodedBytes) < 1) {
+	if (!isSafeIntegerInRange(sequence, 0)
+		|| !isSafeIntegerInRange(encodedByteLength, 1)
+		|| !isSafeIntegerInRange(maximumEncodedBytes, 1)) {
 		throw new RangeError(`The Soundscaper ${label} has invalid message bounds.`);
 	}
 	assertBoundedJsonStructureV1(payload);

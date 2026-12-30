@@ -22,6 +22,7 @@ import type {
 } from './video-keyframe-offline-html-video-source-resolver.ts';
 import type { VideoKeyframeOfflineSourceResolver, VideoKeyframeOfflineSourcePresentation } from '../video-keyframe-offline-rgba-source.ts';
 import { snapshotVideoExportGeneratedSources, type VideoExportGeneratedSources } from '../video-export-generated-sources.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export interface VideoKeyframeOfflineVideoSourceInputSnapshot {
 	readonly sourceId: string;
@@ -204,6 +205,6 @@ function assertReady(options: Readonly<{ signal: AbortSignal; assertCurrent: () 
 }
 
 function dimension(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1) throw new RangeError(`${name} must be positive.`);
+	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1)) throw new RangeError(`${name} must be positive.`);
 	return value;
 }

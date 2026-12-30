@@ -17,6 +17,7 @@ import {
 	createTakeCyclePassIdentityAllocator,
 	registerFreshTakeCycleIdentity as freshIdentity,
 } from './take-cycle-identity-allocation.ts';
+import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-range.ts';
 
 export type TakeCycleLiveLaneDescription = TakeCycleLiveLaneRequest['lane'];
 export type BeginTakeCycleLiveSessionRequest = Omit<
@@ -147,6 +148,6 @@ function normalizeSessionRequest(value: BeginTakeCycleLiveSessionRequest): Begin
 }
 
 function nonNegativeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);
+	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }

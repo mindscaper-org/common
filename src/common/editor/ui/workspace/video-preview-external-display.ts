@@ -13,6 +13,7 @@ import {
 	type FramescaperNativeServicesBridge,
 } from '../framescaper-native-services-bridge.ts';
 import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 interface EvaluatedPreviewFrame {
 	readonly width: number;
@@ -157,14 +158,14 @@ function projectIdentity(value: unknown): ExternalDisplayProjectIdentity {
 }
 
 function frame(value: unknown): number {
-	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) {
+	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 0)) {
 		throw new RangeError('External display publication requires an exact timeline frame.');
 	}
 	return value;
 }
 
 function dimension(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1 || value > 32_768) {
+	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1, 32_768)) {
 		throw new RangeError(`The evaluated preview ${name} is invalid.`);
 	}
 	return value;

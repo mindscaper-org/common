@@ -4,6 +4,7 @@ import { LARGE_AUDIO_DURATION_SECONDS, LARGE_AUDIO_PCM_CHUNK_FRAMES } from '../l
 import { amrProfile, type AmrFormat } from './amr-profile.ts';
 import { amrStorageFrameBytes, amrStorageHeader } from './amr-storage.ts';
 import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export const AMR_WASM_BYTES = 368_992;
 export const AMR_WASM_SHA256 = 'fddd1182ebd5c6eb21fc453d6bca44f189dec9979c340d0b92c8e1a4f76b2a78';
@@ -63,7 +64,7 @@ export function createAmrEncodeSession(codec: ReturnType<typeof bindAmrCodec>, f
 	const profile = amrProfile(format);
 	const mode = profile.bitrates.indexOf(bitrateKbps);
 	const samples = profile.sampleRates[0] / 50;
-	if (mode < 0 || sampleRate !== profile.sampleRates[0] || !Number.isSafeInteger(frameCount) || frameCount < 1
+	if (mode < 0 || sampleRate !== profile.sampleRates[0] || !isSafeIntegerInRange(frameCount, 1)
 		|| frameCount > sampleRate * LARGE_AUDIO_DURATION_SECONDS) {
 		throw new RangeError('Invalid AMR stream geometry.');
 	}
@@ -80,7 +81,7 @@ export function createAmrEncodeSession(codec: ReturnType<typeof bindAmrCodec>, f
 	return Object.freeze({
 		write(input: Uint8Array, frames: number) {
 			if (closed || finished) throw new Error('The AMR encoder session is closed.');
-			if (!(input instanceof Uint8Array) || !Number.isSafeInteger(frames) || frames < 1 || frames > remaining
+			if (!(input instanceof Uint8Array) || !isSafeIntegerInRange(frames, 1) || frames > remaining
 				|| frames > LARGE_AUDIO_PCM_CHUNK_FRAMES || input.byteLength !== frames * 4) {
 				throw new RangeError('Invalid AMR PCM packet.');
 			}

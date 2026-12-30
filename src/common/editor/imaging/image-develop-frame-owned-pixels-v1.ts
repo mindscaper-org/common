@@ -3,6 +3,7 @@
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../../foundation/closed-domain-value.ts';
 import { PIXEL_FRAME_HARD_LIMITS_V1, type PixelFrameLimitsV1 } from './pixel-frame-contract-v1.ts';
 import type { ImageDevelopFramePixels, ImageDevelopFrameProfile, ImageDevelopFrameStageInput } from './image-develop-frame-core.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 const NativeBytes = Uint8Array;
 const TYPED = Object.getPrototypeOf(NativeBytes.prototype) as object;
@@ -22,7 +23,7 @@ export function captureImageDevelopFrameProfileV3(value: unknown): Readonly<Imag
 		const result = { ...PIXEL_FRAME_HARD_LIMITS_V1 };
 		for (const name of names) {
 			const maximum = field(raw, name, 'repair develop limits');
-			if (typeof maximum !== 'number' || !Number.isSafeInteger(maximum) || maximum <= 0 || maximum > result[name]) {
+			if (typeof maximum !== 'number' || !isSafeIntegerInRange(maximum, 1) || maximum > result[name]) {
 				throw new RangeError('Repair develop limit exceeds the hard pixel interchange ceiling.');
 			}
 			result[name] = maximum;
@@ -38,7 +39,7 @@ export class ImageDevelopFrameOwnedPixelsV1 {
 	readonly #backings = new Map<ArrayBuffer, Readonly<{ length: number; role: string }>>();
 
 	bytes(length: number, role = 'pixels'): Uint8Array<ArrayBuffer> {
-		if (!Number.isSafeInteger(length) || length < 0) throw new RangeError('Develop backing requires a bounded byte length.');
+		if (!isSafeIntegerInRange(length, 0)) throw new RangeError('Develop backing requires a bounded byte length.');
 		const pixels = new NativeBytes(length), buffer = this.buffer(pixels);
 		this.#backings.set(buffer, Object.freeze({ length, role })); return pixels;
 	}

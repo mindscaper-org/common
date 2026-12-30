@@ -11,6 +11,7 @@ import {
 	type Rational,
 	type RationalInput,
 } from './timeline-time.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export interface SignatureEvent {
 	readonly id?: string;
@@ -116,7 +117,7 @@ function measureBeats(event: SignatureEvent): Rational {
 }
 
 function isPowerOfTwo(value: number): boolean {
-	if (!Number.isSafeInteger(value) || value <= 0) return false;
+	if (!isSafeIntegerInRange(value, 1)) return false;
 	const bits = BigInt(value);
 	return (bits & (bits - 1n)) === 0n;
 }

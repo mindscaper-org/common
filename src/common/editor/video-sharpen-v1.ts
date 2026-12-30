@@ -2,6 +2,7 @@
 
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../foundation/closed-domain-value.ts';
 import { clamp as clampNumber } from '../foundation/number-clamp.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /** Encoded straight UNORM8 sRGB; replicated edges, alpha-weighted3x3 binomial
  * blur rounded first, then signed nearest-Q8 gain with ties toward +infinity.
@@ -23,7 +24,7 @@ export function normalizeDetailSharpenParamsV1(value: unknown): Readonly<{ amoun
 	const amount = Object.hasOwn(input, 'amount') ? field(input, 'amount', 'detail sharpening parameters') : 100;
 	const threshold = Object.hasOwn(input, 'threshold') ? field(input, 'threshold', 'detail sharpening parameters') : 0;
 	if (typeof amount !== 'number' || !Number.isFinite(amount) || amount < 0 || amount > 200) throw new RangeError('Detail sharpening amount requires0 through200.');
-	if (typeof threshold !== 'number' || !Number.isSafeInteger(threshold) || threshold < 0 || threshold > 255) throw new RangeError('Detail sharpening threshold requires0 through255 integers.');
+	if (typeof threshold !== 'number' || !isSafeIntegerInRange(threshold, 0, 255)) throw new RangeError('Detail sharpening threshold requires0 through255 integers.');
 	return Object.freeze({ amount: Object.is(amount, -0) ? 0 : amount, threshold: Object.is(threshold, -0) ? 0 : threshold });
 }
 

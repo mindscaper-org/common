@@ -5,6 +5,7 @@ import {
 	WorkerRequestCancelledError,
 	WorkerRequestTimeoutError,
 } from './worker-protocol.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export const DEFAULT_WORKER_REQUEST_TIMEOUT_MS = 120_000;
 const MAXIMUM_WORKER_REQUEST_TIMEOUT_MS = 30 * 60 * 1_000;
@@ -186,7 +187,7 @@ export class WorkerRequestBroker {
 
 export function normalizeWorkerRequestTimeout(value: unknown): number {
 	const number = Number(value);
-	if (!Number.isSafeInteger(number) || number < 1 || number > MAXIMUM_WORKER_REQUEST_TIMEOUT_MS) {
+	if (!isSafeIntegerInRange(number, 1) || number > MAXIMUM_WORKER_REQUEST_TIMEOUT_MS) {
 		throw new RangeError(`Worker request timeout must be between 1 and ${MAXIMUM_WORKER_REQUEST_TIMEOUT_MS} milliseconds.`);
 	}
 	return number;

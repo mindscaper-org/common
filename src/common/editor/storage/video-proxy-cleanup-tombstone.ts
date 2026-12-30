@@ -10,6 +10,7 @@ import {
 	videoProxyCleanupTombstoneKey,
 } from './video-proxy-cleanup-tombstone-schema.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export {
 	VIDEO_PROXY_CLEANUP_TOMBSTONE_KIND,
@@ -140,7 +141,7 @@ export function normalizeVideoProxyCleanupTombstoneRecord(
 }
 
 function timestamp(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) {
+	if (!isSafeIntegerInRange(value, 0)) {
 		throw new RangeError(`The ${name} must be a non-negative safe integer.`);
 	}
 	return Number(value);

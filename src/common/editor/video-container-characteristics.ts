@@ -21,6 +21,7 @@ import {
 	type VideoSourceAudioStream,
 	type VideoSourceCharacteristics,
 } from './video-source-characteristics.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 const TAG = /^[A-Za-z0-9][A-Za-z0-9 ._+/()-]*$/u;
 const LANGUAGE = /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{1,8})*$/u;
@@ -141,7 +142,7 @@ function boundedAspect(value: Readonly<{ num: number; den: number }>): Readonly<
 }
 
 function boundedPositiveInteger(value: unknown, maximum: number): number | null {
-	return Number.isSafeInteger(value) && Number(value) > 0 && Number(value) <= maximum
+	return isSafeIntegerInRange(value, 1) && Number(value) <= maximum
 		? Number(value)
 		: null;
 }

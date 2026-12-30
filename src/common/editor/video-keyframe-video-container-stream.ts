@@ -11,6 +11,7 @@ import type {
 	FfmpegOutputSink,
 } from './ffmpeg-output-stream.ts';
 import type { VideoExportFormatId } from './video-export-formats.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 const MAXIMUM_ELEMENTS = 65_536;
 const MAXIMUM_READ_BYTES = 1024 * 1024;
@@ -41,7 +42,7 @@ export async function assertFiniteVideoKeyframeContainerFile(
 ): Promise<VideoKeyframeContainerFileEvidence> {
 	assertReady(options);
 	const maximumBytes = options.maximumBytes ?? Number.MAX_SAFE_INTEGER;
-	if (!Number.isSafeInteger(maximumBytes) || maximumBytes <= 0) {
+	if (!isSafeIntegerInRange(maximumBytes, 1)) {
 		throw new RangeError('Video keyframe container maximumBytes must be a positive safe integer.');
 	}
 	const stat = await source.statFile(path, signalOptions(options.signal));
@@ -303,7 +304,7 @@ async function readVerifiedBlock(
 ): Promise<Uint8Array> {
 	const offset = blockIndex * evidence.blockBytes;
 	const requested = Math.min(evidence.blockBytes, evidence.byteLength - offset);
-	if (!Number.isSafeInteger(blockIndex) || blockIndex < 0 || requested < 1
+	if (!isSafeIntegerInRange(blockIndex, 0) || requested < 1
 		|| blockIndex >= evidence.blockDigests.length) {
 		throw new Error('Video keyframe output evidence block is outside its admitted file.');
 	}

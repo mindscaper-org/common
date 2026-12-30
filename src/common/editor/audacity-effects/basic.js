@@ -42,6 +42,7 @@ import {
 import { integratedLoudnessPower, normalizeRms } from './basic-loudness.js';
 import { ebuChannelWeights } from '../ebu-r128.js';
 import { renderDisjointTruncateSilence } from './truncate-silence-cuts.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 const TRUNCATE_BLEND_FRAMES = 100;
 
@@ -327,7 +328,7 @@ export function applyAudacityRepeat(channels, sampleRate = 48_000, params = {}) 
 	const settings = effectParams('audacity-repeat', params);
 	const repetitions = settings.count + 1;
 	const outputLength = channels[0].length * repetitions;
-	if (!Number.isSafeInteger(outputLength) || outputLength > 0xffff_ffff) {
+	if (!isSafeIntegerInRange(outputLength, undefined, 0xffff_ffff)) {
 		throw new RangeError('The repeated audio is too large.');
 	}
 	return channels.map((channel) => {

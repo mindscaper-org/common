@@ -18,6 +18,7 @@ import {
 	throwIfNativeImageSequenceAborted as throwIfAborted,
 } from './framescaper-native-image-sequence-frame-reader.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 const MAXIMUM_SOURCE_COUNT = 4_096;
 const MAXIMUM_CLIP_REFERENCES = 100_000;
@@ -361,7 +362,7 @@ function snapshotOptions(value: FramescaperNativeImageSequenceSourceResolverOpti
 			throw new RangeError('Native image-sequence clip authority is invalid.');
 		}
 		for (const dimension of [asset.decodedWidth, asset.decodedHeight, asset.displayWidth, asset.displayHeight]) {
-			if (!Number.isSafeInteger(dimension) || dimension < 1 || dimension > 65_536) {
+			if (!isSafeIntegerInRange(dimension, 1, 65_536)) {
 				throw new RangeError('Native image-sequence source geometry is outside its bound.');
 			}
 		}

@@ -4,12 +4,13 @@ import { audioStreamOperationId, audioStreamRecord, normalizeDesktopAudioStreamC
 	DESKTOP_AUDIO_STREAM_MAXIMUM_PACKET_BYTES, type DesktopAudioStreamCommand } from '../../../desktop/desktop-audio-stream-contract.ts';
 import { raceAbortablePromise, raceAbortableRead } from '../foundation/abort-race.ts';
 import type { DesktopAudioStreamCommandBridge } from './desktop-audio-stream-encoder.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export async function decodeDesktopVox(file: File, options: Readonly<{
 	sampleRate: number; offsetBytes: number; signal: AbortSignal;
 }>, bridge: DesktopAudioStreamCommandBridge): Promise<File> {
 	const { offsetBytes, sampleRate, signal } = options;
-	if (!Number.isSafeInteger(offsetBytes) || offsetBytes < 0 || offsetBytes >= file.size) {
+	if (!isSafeIntegerInRange(offsetBytes, 0) || offsetBytes >= file.size) {
 		throw new RangeError('The Dialogic VOX byte offset must leave audio data to decode.');
 	}
 	const inputBytes = file.size - offsetBytes;

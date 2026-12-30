@@ -4,6 +4,7 @@ import { readClosedDomainArray, readClosedDomainField as field, readClosedDomain
 import type { PhotoLibraryImportSettingsV1 } from '../../photo-library-import-settings-port-v1.ts';
 import type { PhotoLibraryImportItemV1 } from '../../photo-library-session-port-v1.ts';
 import type { PhotoLibraryDevelopPresetReadV1 } from '../../photo-library-develop-presets-port-v1.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 const METADATA_FIELDS = ['title', 'caption', 'creator', 'copyright', 'location'] as const;
 
@@ -16,7 +17,7 @@ export function detachPhotoLibraryImportDevelopPresetV1(value: unknown): PhotoLi
 	for (const value of [catalogId, presetId]) {
 		if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(value)) throw new TypeError('Import Develop presets require stable identities.');
 	}
-	if (typeof expectedRevision !== 'number' || !Number.isSafeInteger(expectedRevision) || expectedRevision < 0) throw new RangeError('Import Develop presets require a bounded revision.');
+	if (typeof expectedRevision !== 'number' || !isSafeIntegerInRange(expectedRevision, 0)) throw new RangeError('Import Develop presets require a bounded revision.');
 	return Object.freeze({ schemaVersion: 1, catalogId: catalogId as string, presetId: presetId as string, expectedRevision });
 }
 
@@ -46,7 +47,7 @@ export function createPhotoLibraryImportCollectorV1(sourceNames: readonly string
 	const normalize = (value: unknown): PhotoLibraryImportItemV1 => {
 		const source = readClosedDomainRecord(value, 'Import receipt', ['index', 'fileName', 'photoId', 'status', 'reusedOriginal', 'message', 'hasMetadataNotices']);
 		const index = field(source, 'index', 'Import receipt'), fileName = field(source, 'fileName', 'Import receipt');
-		if (typeof index !== 'number' || !Number.isSafeInteger(index) || index < 0 || index >= names.length || fileName !== names[index]) {
+		if (typeof index !== 'number' || !isSafeIntegerInRange(index, 0) || index >= names.length || fileName !== names[index]) {
 			throw new TypeError('Import receipt does not match its selected source.');
 		}
 		const status = field(source, 'status', 'Import receipt'), photoId = field(source, 'photoId', 'Import receipt');

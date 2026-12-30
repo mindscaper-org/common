@@ -12,6 +12,7 @@ import { aafUnhex, aafUtf16 } from './aaf-object-table.ts';
 import { aafWaveSummary, inspectAafWave } from './aaf-wave.ts';
 import { reportInterchangeMixOmissions } from './interchange-mix-omissions.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 type Data = Readonly<Record<string, unknown>>;
 export interface AafExportRequest {
@@ -151,7 +152,7 @@ function writeSourceClipFades(segment: AafWriteObject, clip: Data, duration: num
 		[outgoing, clip.fadeOutShape, 0x1204, 0x1205],
 	] as const) {
 		if (!frames) continue;
-		if (shape !== undefined || !Number.isSafeInteger(frames) || frames < 0 || frames > duration) {
+		if (shape !== undefined || !isSafeIntegerInRange(frames, 0) || frames > duration) {
 			omitted = true;
 			continue;
 		}

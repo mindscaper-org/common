@@ -4,6 +4,7 @@ import {
 	VIDEO_SOURCE_MAXIMUM_CODED_DIMENSION,
 	type VideoSourceCharacteristics,
 } from './video-source-characteristics.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /**
  * Reconcile probed coded geometry with what a decoder actually presented.
@@ -135,7 +136,7 @@ function unreconciled(
 
 function presentedDimension(value: unknown, name: string): number {
 	const result = Math.round(Number(value));
-	if (!Number.isSafeInteger(result) || result < 1 || result > VIDEO_SOURCE_MAXIMUM_CODED_DIMENSION) {
+	if (!isSafeIntegerInRange(result, 1) || result > VIDEO_SOURCE_MAXIMUM_CODED_DIMENSION) {
 		throw new RangeError(`A ${name} must be a positive integer within the coded dimension bound.`);
 	}
 	return result;

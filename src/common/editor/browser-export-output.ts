@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { confirmFileSizeWarning, FileSizeWarningRequiredError, type FileSizeWarningOptions } from './controller/shared/file-size-warning.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export const BROWSER_EXPORT_BLOB_MAXIMUM_BYTES = 512 * 1024 * 1024;
 
@@ -38,7 +39,7 @@ export function assertBrowserExportOutputSize(
 	maximumBytes?: unknown,
 ): number {
 	const normalizedMaximum = normalizeMaximumBytes(maximumBytes);
-	if (typeof byteLength !== 'number' || !Number.isSafeInteger(byteLength) || byteLength < 0) {
+	if (typeof byteLength !== 'number' || !isSafeIntegerInRange(byteLength, 0)) {
 		throw new RangeError(`${label} byte length must be a safe non-negative integer.`);
 	}
 	if (byteLength > normalizedMaximum) {
@@ -142,8 +143,7 @@ function normalizeMaximumBytes(value: unknown): number {
 	const normalized = value === undefined ? BROWSER_EXPORT_BLOB_MAXIMUM_BYTES : value;
 	if (
 		typeof normalized !== 'number'
-		|| !Number.isSafeInteger(normalized)
-		|| normalized <= 0
+		|| !isSafeIntegerInRange(normalized, 1)
 	) {
 		throw new RangeError(
 			'browser export maximumBytes must be a positive safe integer.',

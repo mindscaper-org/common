@@ -8,6 +8,7 @@ import { publishedCopyFor } from '../../../shared/presentation-localization.ts';
 import { scaleSampleFrame } from '../../../../timeline-time.ts';
 import { admitAudioImportChannelCount } from '../audio-import-channel-admission.ts';
 import { maintainedAiffMimeType } from '../aiff-file-identity.ts';
+import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-range.ts';
 
 type LegacyPort = (...args: any[]) => any;
 
@@ -286,7 +287,7 @@ function pcmMetadataDescriptorMarkers(value: unknown): readonly unknown[] {
 }
 
 function positiveSafeInteger(value: unknown, label: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1) {
+	if (!isSafeIntegerInRange(value, 1)) {
 		throw new RangeError(`${label} must be a positive safe integer.`);
 	}
 	return Number(value);

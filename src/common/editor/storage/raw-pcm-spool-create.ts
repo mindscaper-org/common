@@ -6,6 +6,7 @@ import {
 } from './capture-spool-creation-fence.ts';
 import { captureSpoolStableId as stableId } from './capture-spool-validation.ts';
 import { cloneStorageValue } from './storage-clone.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 const MAXIMUM_CHUNK_BYTES = 8 * 1024 * 1024;
 
@@ -49,7 +50,7 @@ export function normalizeRawPcmSpoolCreateRequest(
 }
 
 function boundedPositiveInteger(value: unknown, maximum: number, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > maximum) {
+	if (!isSafeIntegerInRange(value, 1) || Number(value) > maximum) {
 		throw new RangeError(`${name} must be a supported positive integer.`);
 	}
 	return Number(value);

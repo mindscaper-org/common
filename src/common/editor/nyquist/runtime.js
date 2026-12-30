@@ -13,6 +13,7 @@ import {
 	normalizeNyquistRequest,
 	normalizeNyquistResult,
 } from './protocol.js';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export const NYQUIST_WASM_URL = new URL('./nyquist.wasm', import.meta.url);
 
@@ -243,7 +244,7 @@ function readAudioResult(handle, exports, memory, sampleRate, maximumFrames, out
 	if (!Number.isInteger(channelCount) || channelCount < 1 || channelCount > NYQUIST_MAX_CHANNELS) {
 		throw new NyquistRuntimeError('Nyquist returned an invalid audio channel count.', { code: 'NYQUIST_INVALID_RESULT', output });
 	}
-	if (!Number.isSafeInteger(frameCount) || frameCount < 0 || frameCount > maximumFrames) {
+	if (!isSafeIntegerInRange(frameCount, 0) || frameCount > maximumFrames) {
 		throw new NyquistRuntimeError('Nyquist audio exceeded its bounded output length.', { code: 'NYQUIST_OUTPUT_LIMIT', output });
 	}
 	if (frameCount * channelCount > NYQUIST_MAX_TOTAL_AUDIO_SAMPLES) {
@@ -498,7 +499,7 @@ function writeBytes(memory, pointer, bytes, label) {
 function readCString(memory, pointer, label, allowNull, maximumBytes = NYQUIST_MAX_TEXT_BYTES) {
 	if (!pointer && allowNull) return '';
 	if (!pointer) throw new NyquistRuntimeError(`${label} pointer is null.`, { code: 'NYQUIST_INVALID_POINTER' });
-	if (!Number.isSafeInteger(maximumBytes) || maximumBytes < 0 || maximumBytes > NYQUIST_MAX_TEXT_BYTES) {
+	if (!isSafeIntegerInRange(maximumBytes, 0) || maximumBytes > NYQUIST_MAX_TEXT_BYTES) {
 		throw new NyquistRuntimeError(`${label} has an invalid size limit.`, { code: 'NYQUIST_OUTPUT_LIMIT' });
 	}
 	assertMemoryRange(memory, pointer, 1, label);
@@ -510,7 +511,7 @@ function readCString(memory, pointer, label, allowNull, maximumBytes = NYQUIST_M
 }
 
 function assertMemoryRange(memory, pointer, byteLength, label) {
-	if (!Number.isSafeInteger(pointer) || pointer < 0 || !Number.isSafeInteger(byteLength) || byteLength < 0
+	if (!isSafeIntegerInRange(pointer, 0) || !isSafeIntegerInRange(byteLength, 0)
 		|| pointer + byteLength > memory.buffer.byteLength) {
 		throw new NyquistRuntimeError(`${label} points outside Nyquist WASM memory.`, {
 			code: 'NYQUIST_INVALID_POINTER',

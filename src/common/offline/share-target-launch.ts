@@ -29,6 +29,7 @@
  */
 
 import { deliverLaunchedFiles, type LaunchedFilesHandler } from './file-handler-launch.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /** The cache the worker stashes a pending share in. */
 export const SHARED_FILES_CACHE_NAME = 'soundscaper-shared-files-v1';
@@ -348,7 +349,7 @@ async function deleteSharedFileBodies(
 	token: string,
 	count: number,
 ): Promise<void> {
-	const total = Number.isSafeInteger(count) && count > 0
+	const total = isSafeIntegerInRange(count, 1)
 		? Math.min(count, SHARED_FILES_LIMITS.maximumFiles)
 		: SHARED_FILES_LIMITS.maximumFiles;
 	let firstFailure: unknown;

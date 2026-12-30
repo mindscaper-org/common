@@ -10,6 +10,7 @@ import { readOriginalFlacHeader } from './desktop-original-flac-settings.ts';
 import { readOriginalWavPackHeader } from './desktop-original-wavpack-settings.ts';
 import { BIT_RATES } from './media-export-values.js';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 export type DesktopOriginalExportSettings = Readonly<Record<string, unknown>>;
@@ -261,7 +262,7 @@ function ascii(bytes: Uint8Array, offset: number, count: number): string {
 }
 
 function positiveInteger(value: unknown): number | null {
-	return typeof value === 'number' && Number.isSafeInteger(value) && value > 0 ? value : null;
+	return typeof value === 'number' && isSafeIntegerInRange(value, 1) ? value : null;
 }
 
 function isRecord(value: unknown): value is DataRecord {

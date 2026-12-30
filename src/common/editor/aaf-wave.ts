@@ -1,11 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { parseWavPcmFormat } from './wav-pcm-chunk-reader.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /** A RIFF header usable as WAVEDescriptor.Summary or before raw PCM essence. */
 export function aafWaveSummary(rate: number, channels: number, frames: number, bits = 24): Uint8Array {
-	if (!Number.isSafeInteger(rate) || rate < 1 || !Number.isSafeInteger(channels) || channels < 1 || channels > 64
-		|| ![8, 16, 24, 32].includes(bits) || !Number.isSafeInteger(frames) || frames < 0) throw new TypeError('Invalid AAF PCM geometry.');
+	if (!isSafeIntegerInRange(rate, 1) || !isSafeIntegerInRange(channels, 1, 64)
+		|| ![8, 16, 24, 32].includes(bits) || !isSafeIntegerInRange(frames, 0)) throw new TypeError('Invalid AAF PCM geometry.');
 	const alignment = channels * bits / 8, size = frames * alignment;
 	if (!Number.isSafeInteger(size) || size > 0xffff_ffff - 37) throw new RangeError('AAF PCM exceeds the WAV size limit.');
 	const bytes = new Uint8Array(44), view = new DataView(bytes.buffer), encoder = new TextEncoder();

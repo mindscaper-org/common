@@ -5,6 +5,7 @@ import { recordingDeviceProvenanceLabel } from '../../../../source-provenance-ex
 import type { TakeCycleSourceDescription } from './take-cycle-recording-repository-composition.ts';
 import { takeCycleStableName } from '../../take-cycle-value-validation.ts';
 import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-range.ts';
 
 export function normalizeTakeCycleSourceDescription(
 	value: TakeCycleSourceDescription,
@@ -32,6 +33,6 @@ export function normalizeTakeCycleSourceDescription(
 }
 
 function positiveInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`${name} must be a positive safe integer.`);
+	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`${name} must be a positive safe integer.`);
 	return Number(value);
 }

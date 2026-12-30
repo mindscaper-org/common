@@ -6,6 +6,7 @@ import { classifyImageFormatSignature } from '../imaging/image-format-signature.
 import { encodedImageIsAnimated } from '../imaging/image-animation-topology.ts';
 import { motionSurfaceLength } from './motion-surface.ts';
 import { normalizeMotionAudioFormat } from './motion-audio-contract.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 type ImageMetadata = Pick<Extract<MotionAsset, { kind: 'image' }>, 'kind' | 'mimeType' | 'width' | 'height' | 'hasAlpha'>;
 type VideoMetadata = Pick<Extract<MotionAsset, { kind: 'footage' }>, 'kind' | 'mimeType' | 'width' | 'height' | 'hasAlpha' | 'frameRate' | 'duration' | 'hasAudio'>;
@@ -15,7 +16,7 @@ export type MotionMediaMetadata = ImageMetadata | VideoMetadata | AudioMetadata;
 /** Preserve the demuxer's integer tick grid rather than treating nominal FPS as source timing. */
 export function motionMediaTime(seconds: number, resolution: number): Rational {
 	const ticks = Math.round(seconds * resolution);
-	if (!Number.isSafeInteger(resolution) || resolution < 1 || !Number.isSafeInteger(ticks) || ticks < 1 || Math.abs(ticks - seconds * resolution) > 0.001) throw new RangeError('Media time cannot be represented on its declared source tick grid.');
+	if (!isSafeIntegerInRange(resolution, 1) || !isSafeIntegerInRange(ticks, 1) || Math.abs(ticks - seconds * resolution) > 0.001) throw new RangeError('Media time cannot be represented on its declared source tick grid.');
 	return normalizeRational({ num: ticks, den: resolution });
 }
 function nominalFrameRate(value: number): Rational {

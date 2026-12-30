@@ -34,6 +34,7 @@ import {
 	TT, TTP, TTS, TTM, XML, IMSC_TEXT_PROFILE, activeContent, assertHierarchy, imscKind,
 	isSingletonElement, validateAttributes, type FrameKind,
 } from './video-caption-imsc-xml-rules.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 const FONT_TO_TTML = Object.freeze({
 	'soundscaper-sans': 'sansSerif',
@@ -484,7 +485,7 @@ function choice<const Values extends readonly string[]>(value: string, values: V
 function positiveInteger(value: string | null, name: string, maximum: number): number {
 	if (value === null || !/^\d+$/u.test(value)) throw interchangeError(`${name} must be a positive integer.`, 'UNSUPPORTED_PROFILE');
 	const number = Number(value);
-	if (!Number.isSafeInteger(number) || number < 1 || number > maximum) throw interchangeError(`${name} is outside its bound.`, 'UNSUPPORTED_PROFILE');
+	if (!isSafeIntegerInRange(number, 1) || number > maximum) throw interchangeError(`${name} is outside its bound.`, 'UNSUPPORTED_PROFILE');
 	return number;
 }
 

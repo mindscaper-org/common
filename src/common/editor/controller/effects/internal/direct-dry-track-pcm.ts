@@ -4,6 +4,7 @@ import { readClipLoop } from '../../../audio-clip-loop.ts';
 import { readWaveformPcmWindow } from '../../source/waveform-analysis.ts';
 import type { EngineChunkSourceInput, EngineSourceBufferInput } from '../../../engine/public-api.ts';
 import type { EffectAudioProject } from './effect-audio-service-types.ts';
+import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
 
 const EXACT_RANGE_PCM = new WeakSet<readonly Float32Array[]>();
 
@@ -17,8 +18,7 @@ export async function renderSimpleDryTrackPcm(project: EffectAudioProject, sourc
 	trackId: string, startFrame: number, endFrame: number, channelCount: number,
 	requestedClipIds: readonly string[] | null = null, signal: AbortSignal | null = null, sourceChunkProviders?: EngineChunkSourceInput): Promise<Float32Array[] | null> {
 	signal?.throwIfAborted();
-	if (channelCount !== 2 || project.masterChannels !== 2 || !Number.isSafeInteger(startFrame)
-		|| startFrame < 0 || !Number.isSafeInteger(endFrame) || endFrame <= startFrame
+	if (channelCount !== 2 || project.masterChannels !== 2 || !isSafeIntegerInRange(startFrame, 0) || !Number.isSafeInteger(endFrame) || endFrame <= startFrame
 		|| nonempty(project.trackFolders) || nonempty(project.automationLanes)
 		|| (project.metadata as { adm?: unknown } | undefined)?.adm) return null;
 	const track = project.tracks.find((candidate) => candidate.id === trackId);
@@ -46,8 +46,8 @@ export async function renderSimpleDryTrackPcm(project: EffectAudioProject, sourc
 	const duration = clip.durationFrames!;
 	const clipStart = clip.timelineStartFrame!;
 	const sourceStart = clip.sourceStartFrame ?? 0;
-	if (!Number.isSafeInteger(duration) || duration <= 0 || !Number.isSafeInteger(clipStart) || clipStart < 0
-		|| !Number.isSafeInteger(sourceStart) || sourceStart < 0 || clip.kind && clip.kind !== 'audio'
+	if (!isSafeIntegerInRange(duration, 1) || !isSafeIntegerInRange(clipStart, 0)
+		|| !isSafeIntegerInRange(sourceStart, 0) || clip.kind && clip.kind !== 'audio'
 		|| (clip.sourceDurationFrames ?? duration) !== duration || clip.reversed || clip.inverted
 		|| (clip.gain ?? 1) !== 1 || (clip.fadeInFrames ?? 0) !== 0 || (clip.fadeOutFrames ?? 0) !== 0
 		|| nonempty(clip.envelope) || clip.warpMap != null || clip.anchor === 'musical'

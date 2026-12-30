@@ -2,6 +2,7 @@
 
 import { scaleSampleFrame, secondsToSampleFrame } from './timeline-time.ts';
 import { clamp as clampNumber } from '../foundation/number-clamp.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 // Scalar guards, frame arithmetic and the error shape the AUP4 exporter
 // validates every snapshot value through. Split out of aup4-export.js to keep
@@ -26,7 +27,7 @@ export function positiveRate(value, name) {
 
 export function positiveChannelCount(value) {
 	const number = Number(value);
-	if (!Number.isSafeInteger(number) || number <= 0 || number > 64) throw exportError('Audacity-project source channelCount is invalid.', 'INVALID_SOURCE_AUDIO');
+	if (!isSafeIntegerInRange(number, 1, 64)) throw exportError('Audacity-project source channelCount is invalid.', 'INVALID_SOURCE_AUDIO');
 	return number;
 }
 
@@ -42,13 +43,13 @@ export function boundedFrame(value, maximum) {
 
 export function nonNegativeFrame(value, name) {
 	const number = Number(value);
-	if (!Number.isSafeInteger(number) || number < 0) throw exportError(`${name} is invalid.`, 'INVALID_SNAPSHOT');
+	if (!isSafeIntegerInRange(number, 0)) throw exportError(`${name} is invalid.`, 'INVALID_SNAPSHOT');
 	return number;
 }
 
 export function positiveFrame(value, name) {
 	const number = Number(value);
-	if (!Number.isSafeInteger(number) || number <= 0) throw exportError(`${name} is invalid.`, 'INVALID_SNAPSHOT');
+	if (!isSafeIntegerInRange(number, 1)) throw exportError(`${name} is invalid.`, 'INVALID_SNAPSHOT');
 	return number;
 }
 

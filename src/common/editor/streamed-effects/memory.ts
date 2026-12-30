@@ -3,6 +3,7 @@ import { estimateAudioSelectionEffectPeakBytes } from '../selection-effects.js';
 import { TRUE_PEAK_FACTOR } from '../audacity-effects/true-peak-limiter-parameters.ts';
 import { normalizeAudioSelectionEffectParams } from '../effects.js';
 import { STREAMED_EFFECT_CHUNK_FRAMES, type StreamedEffectStep } from './admission.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 /** Include simultaneous host/worker packets and persistent histories that a short one-shot estimate omits. */
 export function streamedEffectPeakBytes(effects: readonly StreamedEffectStep[], frames: number, channels: number, sampleRate: number): number {
@@ -25,6 +26,6 @@ export function streamedEffectPeakBytes(effects: readonly StreamedEffectStep[], 
 			bytes += context * (channels * 12 + 40);
 		}
 	}
-	if (!Number.isSafeInteger(bytes) || bytes < 0) throw new RangeError('Invalid streamed effect memory envelope.');
+	if (!isSafeIntegerInRange(bytes, 0)) throw new RangeError('Invalid streamed effect memory envelope.');
 	return bytes;
 }

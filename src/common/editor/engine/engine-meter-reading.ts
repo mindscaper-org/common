@@ -3,6 +3,7 @@
 import type { EngineMeterReading } from './public-api.ts';
 import type { LiveAnalysisTap } from './live-analysis-tap.ts';
 import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export interface StereoScopePoint {
 	readonly x: number;
@@ -169,5 +170,5 @@ function createStereoScopePoints(left: Float32Array, right: Float32Array): {
 }
 
 function boundedCount(value: number, maximum: number): number {
-	return Number.isSafeInteger(value) && value > 0 && value <= maximum ? value : 256;
+	return isSafeIntegerInRange(value, 1) && value <= maximum ? value : 256;
 }

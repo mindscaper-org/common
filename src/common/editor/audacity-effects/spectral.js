@@ -46,6 +46,7 @@ import {
 } from './spectral-noise-reduction.js';
 import { interpolateAudioLsar } from './spectral-repair-interpolation.js';
 import { createAudacityClickRemovalWorkspace, removeAudacityClicksFromWindowInPlace } from './audacity-click-removal-kernel.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 const CLICK_WINDOW_SIZE = 8_192;
 const CLICK_HOP_SIZE = CLICK_WINDOW_SIZE / 2;
@@ -182,7 +183,7 @@ export function applyAudacityPaulstretch(channels, sampleRate, params = {}, cont
 		);
 	}
 	const outputFrames = Math.ceil(frameCount * normalized.stretchFactor);
-	if (!Number.isSafeInteger(outputFrames) || outputFrames > 0x7fff_ffff) {
+	if (!isSafeIntegerInRange(outputFrames, undefined, 0x7fff_ffff)) {
 		throw new RangeError('The Paulstretch output is too large.');
 	}
 	const baseSeed = seedToUint32(context?.seed);

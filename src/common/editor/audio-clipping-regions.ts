@@ -2,6 +2,7 @@
 
 import { validateAnalysisChannels } from './audio-spectrum.ts';
 import { finishAnalysisSteps } from './analysis-processing-steps.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 // Include the positive signed PCM16 endpoint, matching Audacity's MAX_AUDIO.
 export const AUDIO_CLIPPING_FULL_SCALE_THRESHOLD = 1 - 1 / 32_768;
@@ -30,7 +31,7 @@ export function* audioClippingRegionSteps(channels: readonly Float32Array[], opt
 	const threshold = Number(options.threshold ?? AUDIO_CLIPPING_FULL_SCALE_THRESHOLD);
 	const minimumConsecutiveSamples = Number(options.minimumConsecutiveSamples ?? 3);
 	if (!Number.isFinite(threshold) || threshold <= 0) throw new RangeError('Clipping threshold must be positive.');
-	if (!Number.isSafeInteger(minimumConsecutiveSamples) || minimumConsecutiveSamples <= 0) {
+	if (!isSafeIntegerInRange(minimumConsecutiveSamples, 1)) {
 		throw new RangeError('Minimum consecutive clipping samples must be positive.');
 	}
 	if (channels.length === 1) return yield* monoClippingRegionSteps(channels[0]!, threshold, minimumConsecutiveSamples);

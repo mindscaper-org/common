@@ -3,6 +3,7 @@
 import type { VideoRetimeFrameDescriptor } from '../video-retime-frame-dispatch.ts';
 import { planVideoPreviewCapture } from '../video-preview-capture-admission.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export interface VideoKeyframeOfflineHtmlVideoSourceAsset {
 	readonly sourceId: string;
@@ -195,7 +196,7 @@ function canonicalBlob(value: unknown): Blob {
 		if (!NATIVE_BLOB_SIZE || !NATIVE_BLOB_TYPE) throw new TypeError();
 		const size = Reflect.apply(NATIVE_BLOB_SIZE, value, []) as unknown;
 		const type = Reflect.apply(NATIVE_BLOB_TYPE, value, []) as unknown;
-		if (!Number.isSafeInteger(size) || Number(size) < 0 || typeof type !== 'string') throw new TypeError();
+		if (!isSafeIntegerInRange(size, 0) || typeof type !== 'string') throw new TypeError();
 		const blob = Reflect.apply(NATIVE_BLOB_SLICE, value, [0, size, type]) as unknown;
 		if (!(blob instanceof Blob)) throw new TypeError();
 		return blob;
@@ -205,7 +206,7 @@ function canonicalBlob(value: unknown): Blob {
 }
 
 function dimension(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > 65_536) {
+	if (!isSafeIntegerInRange(value, 1, 65_536)) {
 		throw new RangeError(`${name} is outside its hard limit.`);
 	}
 	return Number(value);

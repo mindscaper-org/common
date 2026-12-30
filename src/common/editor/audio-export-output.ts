@@ -10,6 +10,7 @@ import {
 import { LARGE_AUDIO_FILE_BYTES } from './large-audio-policy.ts';
 import { isFileBackedAudioExport } from './file-backed-audio-export.ts';
 import { confirmFileSizeWarning, FileSizeWarningRequiredError, type FileSizeWarningOptions } from './controller/shared/file-size-warning.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 export { registerFileBackedExport } from './file-backed-audio-export.ts';
 
 /** Larger files keep their storage-owned body and require a confirmed admission bound. */
@@ -60,8 +61,7 @@ export function admitAudioExportBlobWithWarning(
 
 function normalizeMaximum(value: unknown): number {
 	const maximum = value ?? LARGE_AUDIO_FILE_BYTES;
-	if (typeof maximum !== 'number' || !Number.isSafeInteger(maximum)
-		|| maximum < 1) {
+	if (typeof maximum !== 'number' || !isSafeIntegerInRange(maximum, 1)) {
 		throw new RangeError('Audio export maximum must be a positive safe integer.');
 	}
 	return maximum;

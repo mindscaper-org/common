@@ -3,6 +3,7 @@
 import { consumeDs64TableSize, readDs64Directory } from './wav-ds64.js';
 import { ascii, dataView, readBlobBytes } from './wav-import-io.ts';
 import { createRiffStreamingSizeResolver } from './riff-streaming-size.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 const MAXIMUM_CHUNKS = 4096;
 const MAXIMUM_METADATA_BYTES = 16 * 1024 ** 2;
@@ -31,7 +32,7 @@ export async function riffMetadataReadView(file: Blob, header: Uint8Array, signa
 	const directory = kind === 'RF64' || kind === 'BW64' ? await readDs64Directory(file, signal, MAXIMUM_CHUNKS,
 		declaredSize, kind.toLowerCase(), readBlobBytes) as Directory : null;
 	const riffEnd = directory?.riffEnd ?? streamingSize?.riffEnd ?? declaredSize + 8;
-	if (!Number.isSafeInteger(riffEnd) || riffEnd < 12 || riffEnd > file.size) throw new RangeError('The RIFF metadata container size is invalid.');
+	if (!isSafeIntegerInRange(riffEnd, 12) || riffEnd > file.size) throw new RangeError('The RIFF metadata container size is invalid.');
 	let offset = directory?.nextOffset ?? 12;
 	let count = 0;
 	let dataSeen = false;

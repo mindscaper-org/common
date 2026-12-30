@@ -24,6 +24,7 @@ import { browserDedicatedAudioEncodeBitRates } from '../browser-dedicated-audio-
 import { exportDialogSupportsLoudnessNormalization } from './export-dialog-loudness.ts';
 import { isSndfileExportFormat, sndfileFixedSampleRate, sndfileMaximumChannels, sndfileMaximumSampleRate, sndfileRepresentableRate } from '../sndfile-formats.ts';
 import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 interface DialogOption {
 	readonly value: string;
@@ -217,7 +218,7 @@ export function exportDialogSampleRateSuggestions(
 		? [...exactRates]
 		: [...COMMON_SAMPLE_RATES, Number(projectSampleRate)];
 	return Object.freeze(candidates.filter((value, index) => (
-		Number.isSafeInteger(value) && value > 0 && value <= maximumSampleRate
+		isSafeIntegerInRange(value, 1) && value <= maximumSampleRate
 		&& candidates.indexOf(value) === index
 	)));
 }
@@ -264,8 +265,7 @@ export function exportDialogOutputChannelCount(
 	inputChannelCount: unknown = 2,
 ): number | null {
 	const requestedInputCount = Number(inputChannelCount);
-	const inputCount = Number.isSafeInteger(requestedInputCount)
-		&& requestedInputCount >= 1 && requestedInputCount <= 32 ? requestedInputCount : 2;
+	const inputCount = isSafeIntegerInRange(requestedInputCount, 1, 32) ? requestedInputCount : 2;
 	if (settings.earLayout) return earOutputChannelCount(settings.earLayout);
 	if (settings.binaural === true) return 2;
 	const mapping = settings.channelMapping;

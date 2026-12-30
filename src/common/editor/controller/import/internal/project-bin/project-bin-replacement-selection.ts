@@ -2,6 +2,7 @@
 
 import type { AudioEditorCommand } from '../../../../commands/protocol.ts';
 import type { ProjectBinDocumentSnapshot, ProjectBinProject } from '../../project-bin-types.ts';
+import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-range.ts';
 
 type SelectionCommand = Extract<AudioEditorCommand, { type: 'selection/set' }>;
 const BOOKKEEPING = new Set(['selection', 'revision', 'updatedAt']);
@@ -66,4 +67,4 @@ function data(record: unknown, key: string): unknown {
 function selectedIds(value: unknown, available: ReadonlySet<string>): readonly string[] {
 	return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string' && available.has(id)) : [];
 }
-function frame(value: unknown): value is number { return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0; }
+function frame(value: unknown): value is number { return typeof value === 'number' && isSafeIntegerInRange(value, 0); }

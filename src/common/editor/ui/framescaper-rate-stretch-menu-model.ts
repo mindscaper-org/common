@@ -2,6 +2,7 @@
 
 import type { FrameCanonicalRateStretchRequest } from '../frame-canonical-rate-stretch-domain.ts';
 import type { ApplicationMenuResolution } from './application-menu-materialization.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export interface FramescaperRateStretchMenuCopy {
 	readonly rateStretchLeftToPlayhead: string;
@@ -139,7 +140,7 @@ function request(
 ): Readonly<FrameCanonicalRateStretchRequest> | null {
 	if (inert) return null;
 	const requestedBoundarySample = input.currentPlayheadSample();
-	if (!Number.isSafeInteger(requestedBoundarySample) || Number(requestedBoundarySample) < 0) return null;
+	if (!isSafeIntegerInRange(requestedBoundarySample, 0)) return null;
 	return Object.freeze({
 		activeClipId: input.selectedClipId as string,
 		edge,

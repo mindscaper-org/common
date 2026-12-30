@@ -5,6 +5,7 @@ import {
 } from './indexeddb-schema.ts';
 
 import { ENCODED_CAPTURE_OPFS_PATH_INDEX, ENCODED_CAPTURE_TOKEN_INDEX } from './media-asset-chunk-schema.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 type IndexProfile = Readonly<Record<string, readonly [boolean, string | readonly string[]]>>;
 const PROFILE: Readonly<Record<string, readonly [string, IndexProfile]>> = {
@@ -37,7 +38,7 @@ export const EDITOR_MEDIA_STORE_NAMES = Object.freeze(Object.keys(PROFILE));
 
 export function hasEditorMediaStoreInventory(database: IDBDatabase): boolean {
 	const { version, objectStoreNames } = database;
-	return Number.isSafeInteger(version) && version >= 2 && version <= EDITOR_STORAGE_DATABASE_VERSION
+	return isSafeIntegerInRange(version, 2) && version <= EDITOR_STORAGE_DATABASE_VERSION
 		&& objectStoreNames.length === EDITOR_MEDIA_STORE_NAMES.length
 		&& EDITOR_MEDIA_STORE_NAMES.every(name => objectStoreNames.contains(name));
 }

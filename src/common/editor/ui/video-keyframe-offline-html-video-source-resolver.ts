@@ -18,6 +18,7 @@ import {
 } from './video-keyframe-offline-html-video-source-admission.ts';
 import { abortError, waitForCurrentFrameData } from './video-keyframe-offline-html-video-readiness.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export type { VideoKeyframeOfflineHtmlVideoSourceAsset } from './video-keyframe-offline-html-video-source-admission.ts';
 
@@ -496,7 +497,7 @@ function data(value: object, key: string, name: string): unknown {
 }
 
 function boundedTimeout(value: unknown): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > MAXIMUM_TIMEOUT_MS) {
+	if (!isSafeIntegerInRange(value, 1) || Number(value) > MAXIMUM_TIMEOUT_MS) {
 		throw new RangeError(`Offline video timeoutMs must be between 1 and ${MAXIMUM_TIMEOUT_MS}.`);
 	}
 	return Number(value);

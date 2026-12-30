@@ -23,6 +23,7 @@ import type { TextToSpeechProjectPort, TextToSpeechRequest, TextToSpeechReviewed
 import { canonicalMediaContentBlob } from '../../../media/content-digest.ts';
 import { digestMediaContentInWorker } from '../../media-content-digest-worker-client.ts';
 import { createAssistanceSourcePcmIdentity } from './internal/audio/local-assistance-audio-source-publication.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 type RecordValue = Readonly<Record<string, unknown>>;
 type Awaitable<T> = T | PromiseLike<T>;
@@ -205,7 +206,7 @@ export function createTextToSpeechProjectPort(
 		if (selected) return [createRegenerateTtsClipCommand(selected.clipId, sourceId)];
 		const trackId = dependencies.createId('tts-track');
 		const clipId = dependencies.createId('tts-clip');
-		if (start === null || !Number.isSafeInteger(start) || start < 0) throw new RangeError('The playhead is invalid.');
+		if (start === null || !isSafeIntegerInRange(start, 0)) throw new RangeError('The playhead is invalid.');
 		return [
 			{ ...createAddTrackCommand(createAudioTrack({ id: trackId,
 				name: 'Generated Speech' }, project.sampleRate)),
@@ -220,7 +221,7 @@ export function createTextToSpeechProjectPort(
 
 function timelineDuration(frameCount: number, projectSampleRate: number): number {
 	const duration = scaleSampleFrame(frameCount, 24_000, projectSampleRate, 'point');
-	if (!Number.isSafeInteger(duration) || duration < 1) throw new RangeError('Speech duration is invalid.');
+	if (!isSafeIntegerInRange(duration, 1)) throw new RangeError('Speech duration is invalid.');
 	return duration;
 }
 

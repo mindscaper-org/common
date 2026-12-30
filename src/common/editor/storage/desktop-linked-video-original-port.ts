@@ -16,6 +16,7 @@ import { readDesktopLinkedVideoRange } from './desktop-linked-video-range-reader
 import { readSourceWithRecovery } from './source-read-recovery.ts';
 import { readLinkedOriginalBridgeResult } from './linked-original-registry-unavailable.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 const throwIfAborted = createAbortGuard('Linked-video access was cancelled.');
 
@@ -219,7 +220,7 @@ export function createDesktopLinkedVideoOriginalAccess(
 		if (!available) return 0;
 		const references = locatorReferences(referencesValue);
 		const removed = await bridge.reconcileLinkedVideoOriginals?.(references);
-		if (!Number.isSafeInteger(removed) || Number(removed) < 0) {
+		if (!isSafeIntegerInRange(removed, 0)) {
 			throw new RangeError('Linked-video reconciliation returned an invalid removal count.');
 		}
 		return Number(removed);
@@ -256,7 +257,7 @@ function playbackDescriptor(value: unknown): Readonly<PlaybackDescriptor> {
 	const name = readName(candidate.name);
 	const url = linkedPlaybackUrl(candidate.url, { id, name });
 	const lastModified = candidate.lastModified;
-	if (!Number.isSafeInteger(lastModified) || Number(lastModified) < 0) {
+	if (!isSafeIntegerInRange(lastModified, 0)) {
 		throw new RangeError('Linked-video playback modification time is invalid.');
 	}
 	return Object.freeze({
@@ -391,7 +392,7 @@ function locatorValue(value: unknown): Omit<DesktopLinkedVideoOriginalChoice, 'f
 		throw new TypeError('Linked-video locator choice has an invalid name.');
 	}
 	const size = candidate.size;
-	if (!Number.isSafeInteger(size) || Number(size) < 1) {
+	if (!isSafeIntegerInRange(size, 1)) {
 		throw new RangeError('Linked-video locator choice has an invalid size.');
 	}
 	const mimeType = String(candidate.mimeType ?? '');
@@ -399,7 +400,7 @@ function locatorValue(value: unknown): Omit<DesktopLinkedVideoOriginalChoice, 'f
 		throw new TypeError('Linked-video locator choice has an invalid video MIME type.');
 	}
 	const lastModified = candidate.lastModified;
-	if (!Number.isSafeInteger(lastModified) || Number(lastModified) < 0) {
+	if (!isSafeIntegerInRange(lastModified, 0)) {
 		throw new RangeError('Linked-video locator choice has an invalid modification time.');
 	}
 	return Object.freeze({

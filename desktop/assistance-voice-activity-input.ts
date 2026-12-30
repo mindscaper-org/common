@@ -8,6 +8,7 @@ import {
 	normalizeVoiceActivityResult,
 	type VoiceActivityResult,
 } from './assistance-vad-runtime.ts';
+import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 
 const MAXIMUM_VOICE_ACTIVITY_BYTES = 16 * 1024 * 1024;
 const CANONICAL_WAVE_HEADER_BYTES = 44;
@@ -28,7 +29,7 @@ export async function readAssistanceVoiceActivityInputV1(
 	if (typeof path !== 'string' || path === '') {
 		throw new TypeError('Speech recognition needs an authenticated voice-activity path.');
 	}
-	if (!Number.isSafeInteger(maximumSampleCount) || maximumSampleCount < 1) {
+	if (!isSafeIntegerInRange(maximumSampleCount, 1)) {
 		throw new RangeError('Speech recognition audio has invalid sample geometry.');
 	}
 	const metadata = await stat(path);
@@ -76,7 +77,7 @@ export async function inspectAssistanceSpeechWaveV1(
 		}
 		assertCanonicalSpeechWaveHeader(header, metadata.size);
 		const sampleCount = (metadata.size - CANONICAL_WAVE_HEADER_BYTES) / 4;
-		if (!Number.isSafeInteger(sampleCount) || sampleCount < 1) {
+		if (!isSafeIntegerInRange(sampleCount, 1)) {
 			throw new RangeError('The speech-recognition WAV has invalid sample geometry.');
 		}
 		signal?.throwIfAborted();

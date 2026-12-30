@@ -2,6 +2,7 @@
 
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../../foundation/closed-domain-value.ts';
 import { PIXEL_FRAME_HARD_LIMITS_V1 } from './pixel-frame-contract-v1.ts';
+import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export interface ImageGeometryPointV1 { readonly x: number; readonly y: number }
 export interface ImageGeometryCropV1 extends ImageGeometryPointV1 { readonly width: number; readonly height: number }
@@ -52,7 +53,7 @@ export function centeredImageGeometryAspectCropV1(width: number, height: number,
 }
 
 export function imageGeometryDimensionV1(value: number): void {
-	if (!Number.isSafeInteger(value) || value < 1 || value > PIXEL_FRAME_HARD_LIMITS_V1.maximumSidePixels) {
+	if (!isSafeIntegerInRange(value, 1) || value > PIXEL_FRAME_HARD_LIMITS_V1.maximumSidePixels) {
 		throw new RangeError('Image geometry dimension must be a positive bounded integer.');
 	}
 }

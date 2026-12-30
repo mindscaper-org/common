@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { BrowserContainerAudioSample } from './browser-container-audio-decode.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /** Qualify the maintained native backend; other browsers retain packet decoding. */
 export function admitsNativeSurroundVorbisBackend(userAgent: unknown = globalThis.navigator?.userAgent): boolean {
@@ -11,7 +12,7 @@ export function admitsNativeSurroundVorbisBackend(userAgent: unknown = globalThi
 
 /** A successful support advertisement cannot make this backend's stalled packets usable. */
 export function assertVorbisPacketDecoder(channelCount: number): void {
-	if (Number.isSafeInteger(channelCount) && channelCount >= 3 && channelCount <= 8 && admitsNativeSurroundVorbisBackend()) {
+	if (isSafeIntegerInRange(channelCount, 3, 8) && admitsNativeSurroundVorbisBackend()) {
 		throw new RangeError('This browser cannot import this surround Vorbis source. Convert it to WAV or FLAC, or use another supported browser.');
 	}
 }

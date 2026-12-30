@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { StripRef } from './parameter-address.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 interface TerminalWidthSource {
 	readonly id?: unknown;
@@ -149,7 +150,7 @@ function applyUnfedBusFallback(widths: Map<string, number>, fallback: number): v
 
 function supportedChannelCount(value: unknown): number {
 	const channelCount = Number(value);
-	if (!Number.isSafeInteger(channelCount) || channelCount <= 0) return 0;
+	if (!isSafeIntegerInRange(channelCount, 1)) return 0;
 	return Math.min(channelCount, MAX_WEB_AUDIO_CHANNELS);
 }
 

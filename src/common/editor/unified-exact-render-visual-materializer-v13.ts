@@ -20,6 +20,7 @@ import {
 import { renderVideoNoiseRgba, renderVideoTestImageRgba } from './video-test-image-noise-rgba.ts';
 import { resizeVideoRgbaNearest } from './video-rgba-nearest-resize.ts';
 import { decodeManagedSdrOutputPixelV1, encodeManagedSdrLinearPixelV1 } from './video-color-management-v27.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export type UnifiedExactRenderVisualRgbaV13 = VideoMaskMatteRgbaInputV13;
 
@@ -312,7 +313,7 @@ function hashText(value: string): number {
 }
 
 function dimension(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > 65_536) {
+	if (!isSafeIntegerInRange(value, 1, 65_536)) {
 		throw new RangeError(`${name} must be a positive bounded dimension.`);
 	}
 	return Number(value);

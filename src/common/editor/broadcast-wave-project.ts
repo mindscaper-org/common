@@ -6,6 +6,7 @@ import {
 	type BextMetadata,
 	type BextMetadataInput,
 } from './broadcast-wave.ts';
+import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 const MAX_UINT64 = (1n << 64n) - 1n;
 
@@ -103,12 +104,12 @@ function parseUint64(value: string, name: string): bigint {
 
 function positiveSampleRate(value: unknown, name: string): number {
 	const number = Number(value);
-	if (!Number.isSafeInteger(number) || number < 1) throw new RangeError(`${name} must be a positive integer.`);
+	if (!isSafeIntegerInRange(number, 1)) throw new RangeError(`${name} must be a positive integer.`);
 	return number;
 }
 
 function nonNegativeFrame(value: number): number {
-	if (!Number.isSafeInteger(value) || value < 0) throw new RangeError('Export range start must be a non-negative integer frame.');
+	if (!isSafeIntegerInRange(value, 0)) throw new RangeError('Export range start must be a non-negative integer frame.');
 	return value;
 }
 

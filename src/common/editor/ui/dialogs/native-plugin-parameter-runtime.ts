@@ -5,6 +5,7 @@
 import { requestNativePluginRuntimeControl } from '../../native-plugin-realtime-node.js';
 import { NATIVE_PLUGIN_CONTROL } from '../../native-plugin-realtime-contract.ts';
 import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
+import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 export interface NativePluginParameterCapabilities {
 	readonly parameterCount: number;
@@ -81,7 +82,7 @@ export async function writeNativePluginRuntimeParameter(
 }
 
 function pluginParameterIndex(value: unknown): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0 || Number(value) > 4_095) {
+	if (!isSafeIntegerInRange(value, 0, 4_095)) {
 		throw new RangeError('The native plug-in parameter index is invalid.');
 	}
 	return Number(value);
