@@ -80,7 +80,7 @@ test('Soundscaper composes every audio subsystem its profile declares', async ()
 	const controller = createController('soundscaper');
 	try {
 		await controller.ready;
-		assert.deepEqual(composedFactories(), [...Object.values(GATED_FACTORIES)].sort());
+		assert.deepEqual(composedFactories(), Object.values(GATED_FACTORIES).sort());
 	} finally {
 		await controller.dispose();
 	}
