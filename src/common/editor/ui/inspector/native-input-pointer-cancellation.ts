@@ -11,10 +11,10 @@ export function createNativeInputPointerCancellation() {
 			held = true; canceled = false; owner = pointerId;
 			return true;
 		},
-		resumeKeyboard(): void { if (!held) canceled = false; },
-		cancel(): void { if (held) canceled = true; },
-		allowsPreview(): boolean { return !canceled; },
-		finish(pointerId: number): boolean {
+		resumeKeyboard() { if (!held) canceled = false; },
+		cancel() { if (held) canceled = true; },
+		allowsPreview() { return !canceled; },
+		finish(pointerId: number) {
 			if (!held || pointerId !== owner) return false;
 			const completed = !canceled;
 			held = false; owner = null;

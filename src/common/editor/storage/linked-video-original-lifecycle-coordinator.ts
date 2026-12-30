@@ -112,7 +112,7 @@ export class LinkedVideoOriginalLifecycleCoordinator {
 		projectId: string,
 		sourceId: string,
 		operation: () => PromiseLike<Value> | Value,
-	): Promise<Value> {
+	) {
 		return this.#coordinator.bind(projectId, { kind: 'video', sourceId }, operation);
 	}
 
@@ -121,7 +121,7 @@ export class LinkedVideoOriginalLifecycleCoordinator {
 		sourceId: string,
 		bindingToken: string,
 		operation: () => PromiseLike<boolean> | boolean,
-	): Promise<boolean> {
+	) {
 		return this.#coordinator.unlink(
 			projectId,
 			{ kind: 'video', sourceId, bindingToken },
@@ -136,7 +136,7 @@ export class LinkedVideoOriginalLifecycleCoordinator {
 			transientBindings: readonly LinkedOriginalTransientBindingReference[],
 		) => PromiseLike<LinkedVideoOriginalProjectBindingPruneResult | null>
 			| LinkedVideoOriginalProjectBindingPruneResult | null,
-	): Promise<Value> {
+	) {
 		return this.#coordinator.saveProject(projectId, operation, async (transientBindings) => {
 			return originalPruneResult(await prune(transientBindings));
 		});
@@ -148,7 +148,7 @@ export class LinkedVideoOriginalLifecycleCoordinator {
 			transientBindings: readonly LinkedOriginalTransientBindingReference[],
 		) => PromiseLike<LinkedVideoOriginalProjectBindingPruneResult | null>
 			| LinkedVideoOriginalProjectBindingPruneResult | null,
-	): Promise<boolean> {
+	) {
 		return this.#coordinator.maintainOpenedProject(projectId, async (transientBindings) => {
 			return originalPruneResult(await prune(transientBindings));
 		});
@@ -157,15 +157,15 @@ export class LinkedVideoOriginalLifecycleCoordinator {
 	deleteProject<Value>(
 		projectIdOrOperation: string | (() => PromiseLike<Value> | Value),
 		requestedOperation?: () => PromiseLike<Value> | Value,
-	): Promise<Value> {
+	) {
 		return this.#coordinator.deleteProject(projectIdOrOperation, requestedOperation);
 	}
 
-	clear(admission: LocalStoreClearAdmission): Promise<void> {
+	clear(admission: LocalStoreClearAdmission) {
 		return this.#coordinator.clear(admission);
 	}
 
-	releaseUnused(reference: LinkedVideoOriginalLocatorReference): Promise<boolean> {
+	releaseUnused(reference: LinkedVideoOriginalLocatorReference) {
 		return this.#coordinator.releaseUnused(genericReferenceFromLegacy(reference));
 	}
 }

@@ -1,4 +1,4 @@
-export function withBase(href: string): string {
+export function withBase(href: string) {
 	if (/^(?:[a-z][a-z0-9+.-]*:|#)/i.test(href)) {
 		return href;
 	}

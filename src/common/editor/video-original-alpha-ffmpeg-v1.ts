@@ -5,7 +5,7 @@
  * publication. Callers authenticate their operation kind before delegating.
  * All labels/filters deliberately retain the original sharpen graph bytes. */
 export function appendOriginalAlphaEffectFfmpegV1(context: Readonly<{ filters: string[]; inputLabel: string; outputLabel: string;
-	operation: Readonly<{ expression: string; preserveAlpha: true }> }>): void {
+	operation: Readonly<{ expression: string; preserveAlpha: true }> }>) {
 	const { filters,inputLabel,outputLabel,operation } = context;
 	const green = `${outputLabel}_g`, blue = `${outputLabel}_b`, red = `${outputLabel}_r`, alpha = `${outputLabel}_a`;
 	const rgbSource = `${outputLabel}_rgb_source`, alphaSource = `${outputLabel}_alpha_source`;

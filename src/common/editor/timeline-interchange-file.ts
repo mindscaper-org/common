@@ -4,11 +4,11 @@ export const TIMELINE_INTERCHANGE_EXTENSIONS = Object.freeze(['.edl', '.otio', '
 export const TIMELINE_INTERCHANGE_EXTENSION_LIST = TIMELINE_INTERCHANGE_EXTENSIONS.join(',');
 
 /** A duplicate download may insert its counter before the ZIP suffix. */
-export function isAdlPackageFileName(value: unknown): boolean {
+export function isAdlPackageFileName(value: unknown) {
 	return typeof value === 'string' && /\.adl(?: \([1-9]\d*\))?\.zip$/iu.test(value);
 }
 
-export function isTimelineInterchangeFile(value: unknown): boolean {
+export function isTimelineInterchangeFile(value: unknown) {
 	return isAdlPackageFileName(value)
 		|| (typeof value === 'string' && /\.(?:edl|otio|fcpxml|omfi?|aaf|adl|ardour|scraftz?|pt[fxs]|nhsx|rpp)$/iu.test(value));
 }

@@ -64,7 +64,7 @@ export function nativeMediaPlanViolation(
  * processes and engines: records and arrays keep their authored order and no
  * insignificant whitespace is emitted.
  */
-export function canonicalizeNativeMediaPlan(value: unknown): string {
+export function canonicalizeNativeMediaPlan(value: unknown) {
 	return canonicalize(value, false);
 }
 
@@ -77,7 +77,7 @@ export function canonicalizeNativeMediaPlan(value: unknown): string {
  * sorted here: two summaries that state the same meaning have the same
  * canonical text whatever order their fields were emitted in.
  */
-export function canonicalizeNativeMediaSummaryValue(value: unknown): string {
+export function canonicalizeNativeMediaSummaryValue(value: unknown) {
 	return canonicalize(value, true);
 }
 

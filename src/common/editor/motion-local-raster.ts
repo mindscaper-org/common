@@ -13,7 +13,7 @@ export interface MotionLocalRaster { readonly surface: MotionSurface; readonly o
 export interface MotionLocalSourceBounds { readonly width: number; readonly height: number; readonly origin: MotionSourceOrigin; readonly empty: boolean }
 
 /** Local pixel (0,0) is this layer coordinate, never a persisted transform or renderer handle. */
-export function motionSourceWorldMatrix(world: MotionMatrix4, origin: MotionSourceOrigin): MotionMatrix4 {
+export function motionSourceWorldMatrix(world: MotionMatrix4, origin: MotionSourceOrigin) {
 	return multiplyMotionMatrices(world, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, origin[0], origin[1], 0, 1]);
 }
 export function motionSourceRasterMatrix(origin: MotionSourceOrigin): MotionMatrix4 {

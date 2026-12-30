@@ -43,7 +43,7 @@ export interface ProjectDuplicationRequest {
 	readonly timestamp: string;
 }
 
-export function assertProjectDuplicationSource(expected: unknown, source: unknown): void {
+export function assertProjectDuplicationSource(expected: unknown, source: unknown) {
 	if (expected !== undefined && !sameProjectSnapshot(expected, source)) {
 		throw new DOMException('The project duplication source changed before copying.', 'AbortError');
 	}

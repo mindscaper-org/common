@@ -3,7 +3,7 @@
 import type { MotionPath } from './motion-property.ts';
 import { MotionExpressionError, type MotionExpressionSpan } from './motion-expression-ast.ts';
 export type MotionExpressionValue = number | boolean | string | readonly number[] | MotionPath;
-export function expressionNumber(value: MotionExpressionValue | undefined, span: MotionExpressionSpan): number {
+export function expressionNumber(value: MotionExpressionValue | undefined, span: MotionExpressionSpan) {
 	if (typeof value !== 'number') throw new MotionExpressionError('type', 'Motion expression requires a numeric value.', span);
 	if (!Number.isFinite(value)) throw new MotionExpressionError('non-finite', 'Motion expression produced a non-finite number.', span); return value;
 }
@@ -11,7 +11,7 @@ export function expressionVector(value: MotionExpressionValue | undefined, span:
 	if (!Array.isArray(value) || value.length < 2 || value.length > 4) throw new MotionExpressionError('type', 'Motion expression requires a vector of two through four numbers.', span);
 	return value.map((channel: number) => expressionNumber(channel, span));
 }
-export function expressionTruth(value: MotionExpressionValue, span: MotionExpressionSpan): boolean {
+export function expressionTruth(value: MotionExpressionValue, span: MotionExpressionSpan) {
 	if (typeof value === 'boolean') return value;
 	if (typeof value === 'number') return expressionNumber(value, span) !== 0;
 	throw new MotionExpressionError('type', 'Motion expression conditions require a boolean or number.', span);

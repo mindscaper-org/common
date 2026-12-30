@@ -226,7 +226,7 @@ export function evaluateNativeMediaPublication(
  */
 export function nativeMediaPartialOutputIsDisposable(
 	verdict: NativeMediaPublicationVerdictV1,
-): boolean {
+) {
 	if (verdict.publish) return true;
 	return verdict.refusals.every((refusal) => (
 		refusal === 'job-cancelled' || refusal === 'plan-superseded'

@@ -7,7 +7,7 @@ import { confirmFileSizeWarning, type FileSizeWarningOptions } from './controlle
 export async function confirmScapeProxyImportSizes(
 	manifest: Readonly<{ assets: readonly Readonly<{ kind: string; size: number }>[] }>,
 	options: FileSizeWarningOptions,
-): Promise<void> {
+) {
 	for (const asset of manifest.assets) if (asset.kind === 'video-proxy') {
 		await confirmFileSizeWarning(asset.size, VIDEO_PROXY_MAXIMUM_BODY_BYTES, 'Video proxy archive body', options);
 	}

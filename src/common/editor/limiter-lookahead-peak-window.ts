@@ -16,9 +16,9 @@ export class LimiterLookaheadPeakWindow {
 		this.positions = new Uint32Array(lookaheadFrames + 1);
 	}
 
-	reset(): void { this.head = 0; this.size = 0; this.cursor = 0; }
+	reset() { this.head = 0; this.size = 0; this.cursor = 0; }
 
-	push(peak: number): number {
+	push(peak: number) {
 		const capacity = this.peaks.length;
 		if (this.size && this.positions[this.head] === this.cursor) {
 			this.head = (this.head + 1) % capacity;
@@ -34,6 +34,6 @@ export class LimiterLookaheadPeakWindow {
 	}
 }
 
-export function limiterLookaheadPeakWindowBytes(lookaheadFrames: number): number {
+export function limiterLookaheadPeakWindowBytes(lookaheadFrames: number) {
 	return (lookaheadFrames + 1) * (Float64Array.BYTES_PER_ELEMENT + Uint32Array.BYTES_PER_ELEMENT);
 }

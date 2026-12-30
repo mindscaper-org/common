@@ -93,8 +93,7 @@ export function SpectralBrushOverlay({
 		if (!cancelled) onCommit(planSpectralBrushGesture(geometry(drag.x, drag.y, point.x, point.y)));
 	};
 	const createCenteredBrush = (event) => {
-		if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
-		if (disabled || (event.key !== 'Enter' && event.key !== ' ')) return;
+		if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || disabled || (event.key !== 'Enter' && event.key !== ' ')) return;
 		stopEvent(event);
 		const channel = spectralChannelBands(laneHeight, channelCount, channelHeightRatio)[0];
 		onCommit(planSpectralBrushGesture(geometry(

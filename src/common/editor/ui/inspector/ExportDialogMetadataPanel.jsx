@@ -58,7 +58,7 @@ export default function ExportDialogMetadataPanel({
 							<BextMetadataFields
 								value={settings.bext}
 								copy={copy}
-								commitDefaultTimeReference={true}
+								commitDefaultTimeReference
 								onCommit={(value, field) => {
 									onChange('bext', value);
 									if (['timeReference', 'originationDate', 'originationTime'].includes(field)) onChange('bextClockExplicit', true);

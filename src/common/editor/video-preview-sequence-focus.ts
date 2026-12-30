@@ -24,7 +24,7 @@ export function focusedVideoPreviewSequenceId(project: unknown, preferredClipId:
 	return null;
 }
 
-export function canonicalProjectForVideoPreviewSequence<Project extends Data>(project: Project, sequenceId: string | null): Project {
+export function canonicalProjectForVideoPreviewSequence<Project extends Data>(project: Project, sequenceId: string | null) {
 	return sequenceId === null || project.primarySequenceId === sequenceId
 		? project : Object.freeze({ ...project, primarySequenceId: sequenceId });
 }

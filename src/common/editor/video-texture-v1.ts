@@ -49,11 +49,11 @@ export function prepareTextureEffectV1(value:unknown):Readonly<PreparedTextureEf
 	const {type,enabled,params}=normalizeTextureEffectV1(value),gain=Math.round(params.amount*256/100),gainQ8=gain === 0 ? 0 : gain;
 	const prepared=Object.freeze({type,enabled,neutral:gainQ8===0,gainQ8});PREPARED.add(prepared);return prepared;
 }
-export function textureLumaByteV1(red:number,green:number,blue:number):number{return Math.floor((54*red+183*green+19*blue+128)/256);}
+export function textureLumaByteV1(red:number,green:number,blue:number){return Math.floor((54*red+183*green+19*blue+128)/256);}
 /** Coarse weight<=65280,sum<=16646400; rounded numerator<=33358080.
  * Fine numerator<=2084880. Signed gain numerator<=16744448, below2^24.
  * Both means round BEFORE subtraction; signed half ties go toward +infinity. */
-export function textureAdjustmentV1(p:PreparedTextureEffectV1,luma:number,sum3:number,weight3:number,sum5:number,weight5:number):number{
+export function textureAdjustmentV1(p:PreparedTextureEffectV1,luma:number,sum3:number,weight3:number,sum5:number,weight5:number){
 	if(!PREPARED.has(p))throw new TypeError('An owning prepared texture effect is required.');
 	if(!p.enabled||p.neutral||weight3===0||weight5===0)return 0;
 	const fine=Math.floor((2*sum3+weight3)/(2*weight3)),coarse=Math.floor((2*sum5+weight5)/(2*weight5));

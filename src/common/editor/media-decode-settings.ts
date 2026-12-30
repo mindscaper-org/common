@@ -3,7 +3,7 @@
 import { integerInRange } from './media-export-values.js';
 
 /** Validate the target rate shared by the decoder and project model. */
-export function normalizeMediaDecodeSampleRate(value: unknown = 48_000): number {
+export function normalizeMediaDecodeSampleRate(value: unknown = 48_000) {
 	return integerInRange(value, 8_000, 384_000, 'Decode sample rate');
 }
 

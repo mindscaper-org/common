@@ -13,6 +13,6 @@ export function normalizeMotionWorkArea(value: unknown, durationFrames: number):
 	return freezeMotionValue({ startFrame, endFrame });
 }
 /** An absent work area means the whole composition; resolving it never modifies saved intent. */
-export function motionCompositionWorkArea(composition: MotionComposition): MotionWorkArea {
+export function motionCompositionWorkArea(composition: MotionComposition) {
 	return composition.workArea ?? freezeMotionValue({ startFrame: { num: 0, den: 1 }, endFrame: { num: composition.durationFrames, den: 1 } });
 }

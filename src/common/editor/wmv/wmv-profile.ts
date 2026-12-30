@@ -25,7 +25,7 @@ export function isWmvExportFormat(value: unknown): value is WmvExportFormat {
 	return value === 'wmv7' || value === 'wmv8';
 }
 
-export function assertWmvGeometry({ width, height, frameRate }: WmvGeometry): void {
+export function assertWmvGeometry({ width, height, frameRate }: WmvGeometry) {
 	const { num, den } = frameRate;
 	if (!Number.isSafeInteger(width) || width < 2 || width > 1280 || width % 2 !== 0
 		|| !Number.isSafeInteger(height) || height < 2 || height > 720 || height % 2 !== 0
@@ -35,13 +35,13 @@ export function assertWmvGeometry({ width, height, frameRate }: WmvGeometry): vo
 	}
 }
 
-export function assertWmvAudioGeometry({ sampleRate, channelCount }: WmvAudioGeometry): void {
+export function assertWmvAudioGeometry({ sampleRate, channelCount }: WmvAudioGeometry) {
 	if ((sampleRate !== 44_100 && sampleRate !== 48_000) || (channelCount !== 1 && channelCount !== 2)) {
 		throw new RangeError('WMV audio requires mono or stereo at 44.1 or 48 kHz.');
 	}
 }
 
-export function wmvVideoBitrate(geometry: WmvGeometry, quality: 'draft' | 'balanced' | 'high'): number {
+export function wmvVideoBitrate(geometry: WmvGeometry, quality: 'draft' | 'balanced' | 'high') {
 	const { width, height, frameRate } = geometry;
 	const tier = { draft: 0.08, balanced: 0.14, high: 0.22 }[quality];
 	return clampUpperFirst(Math.round(width * height * frameRate.num / frameRate.den * tier), 64_000, 8_000_000);

@@ -80,7 +80,7 @@ function grade(params: ColorWheelsParamsV1): VideoColorGradeV1 {
 		gamma: midtones.map(value => 2 ** (params.midtonesLuminance / 100 + value)),
 		gain: highlights.map(value => 2 ** (params.highlightsLuminance / 100 + value)), saturation: 1, lut: null });
 }
-export function colorWheelsGradeV1(value: unknown): VideoColorGradeV1 { return grade(normalizeColorWheelsParamsV1(value)); }
+export function colorWheelsGradeV1(value: unknown) { return grade(normalizeColorWheelsParamsV1(value)); }
 
 function neutral(params: ColorWheelsParamsV1) {
 	return COLOR_WHEEL_GROUPS_V1.every(group => params[`${group}Saturation`] === 0 && params[`${group}Luminance`] === 0);
@@ -112,11 +112,11 @@ function state(value: unknown) {
 	if (!own?.live) throw new TypeError('Color wheels require their live owning prepared effect.'); return own;
 }
 /** Pixel-loop callers retire each preparation in their finally path. */
-export function releaseColorWheelsEffectV1(value: PreparedColorWheelsEffectV1): void {
+export function releaseColorWheelsEffectV1(value: PreparedColorWheelsEffectV1) {
 	const own = PREPARED.get(value); if (!own) throw new TypeError('Unowned color wheel preparation.');
 	if (!own.live) return; own.live = false; own.table?.fill(0);
 }
-export function colorWheelsByteChannelV1(prepared: PreparedColorWheelsEffectV1, byte: number, channel: 0 | 1 | 2): number {
+export function colorWheelsByteChannelV1(prepared: PreparedColorWheelsEffectV1, byte: number, channel: 0 | 1 | 2) {
 	const own = state(prepared);
 	if (!Number.isInteger(byte) || byte < 0 || byte > 255 || (channel !== 0 && channel !== 1 && channel !== 2)) throw new RangeError('Invalid color wheel byte channel.');
 	return own.table ? own.table[byte * 4 + channel]! : byte;
@@ -145,11 +145,11 @@ export function copyColorWheelsPreviewLookupV1(value: unknown): Uint8Array<Array
 	return scalarTransfer(admitted);
 }
 /** Cached native upload use still requires a live owning recipe identity. */
-export function assertColorWheelsPreviewPassV1(value: unknown): void {
+export function assertColorWheelsPreviewPassV1(value: unknown) {
 	if (!value || typeof value !== 'object' || !PREVIEW.has(value)) throw new TypeError('Color wheels require their live owning preview pass.');
 }
 /** The preview owner retires its numeric recipe binding after native rendering settles. */
-export function releaseColorWheelsPreviewPassV1(value: object): void {
+export function releaseColorWheelsPreviewPassV1(value: object) {
 	PREVIEW.delete(value);
 }
 

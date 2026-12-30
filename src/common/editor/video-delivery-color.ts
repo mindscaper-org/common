@@ -28,7 +28,7 @@ export function isVideoDeliveryColor(value: unknown): value is string {
  * deliveries that differ only in spelling remain distinguishable, and the
  * adapter converts when it writes its arguments.
  */
-export function normalizeVideoDeliveryColor(value: unknown, name: string): string {
+export function normalizeVideoDeliveryColor(value: unknown, name: string) {
 	if (!isVideoDeliveryColor(value)) {
 		throw new TypeError(
 			`${name} must be #rrggbb, #rrggbbaa, 0xrrggbb, or a colour name with an optional @alpha.`,

@@ -37,8 +37,7 @@ export function dataRecord(value: unknown, name: string): Record<string, unknown
 }
 
 export function deepFreeze<Value>(value: Value, seen = new Set<object>()): Value {
-	if (!value || typeof value !== 'object' || seen.has(value)) return value;
-	if (value instanceof ArrayBuffer || ArrayBuffer.isView(value)) return value;
+	if (!value || typeof value !== 'object' || seen.has(value) || value instanceof ArrayBuffer || ArrayBuffer.isView(value)) return value;
 	seen.add(value);
 	for (const nested of Object.values(value)) deepFreeze(nested, seen);
 	return Object.freeze(value);

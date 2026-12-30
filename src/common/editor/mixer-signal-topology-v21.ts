@@ -36,8 +36,7 @@ export function createMixerSignalTopologyV21(
 ): MixerSignalTopologyV21 {
 	const adjacency = new Map<string, Set<string>>();
 	for (const edge of graph.edges) {
-		if (!mixerEdgeCarriesSignalV21(edge)) continue;
-		if (edge.destination.kind === 'effect-sidechain') continue;
+		if (!mixerEdgeCarriesSignalV21(edge) || edge.destination.kind === 'effect-sidechain') continue;
 		if (!options.includeOutputs && (
 			edge.destination.kind === 'output'
 			|| (edge.source as MixerEndpointV21).kind === 'output'

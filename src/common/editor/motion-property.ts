@@ -39,7 +39,7 @@ export interface MotionPathProperty extends PropertyBase {
 }
 export type MotionProperty = MotionScalarProperty | MotionVector2Property | MotionVector3Property | MotionColorProperty | MotionPathProperty;
 
-export function motionScalar(value: number): MotionScalarProperty {
+export function motionScalar(value: number) {
 	return normalizeMotionProperty({ kind: 'scalar', value, curve: null, expression: null }) as MotionScalarProperty;
 }
 export function motionVector(value: MotionVector2): MotionVector2Property;
@@ -48,7 +48,7 @@ export function motionVector(value: MotionVector2 | MotionVector3): MotionVector
 	return normalizeMotionProperty({ kind: value.length === 2 ? 'vector2' : 'vector3', value,
 		curves: value.map(() => null), expression: null }) as MotionVector2Property | MotionVector3Property;
 }
-export function motionColor(value: MotionColor): MotionColorProperty {
+export function motionColor(value: MotionColor) {
 	return normalizeMotionProperty({ kind: 'color', value, curves: [null, null, null, null], expression: null }) as MotionColorProperty;
 }
 

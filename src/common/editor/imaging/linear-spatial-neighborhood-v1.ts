@@ -5,16 +5,16 @@ import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 export const LINEAR_BINOMIAL3_V1 = Object.freeze([1, 2, 1]);
 export const LINEAR_BINOMIAL5_V1 = Object.freeze([1, 4, 6, 4, 1]);
 export const LINEAR_BINOMIAL7_V1 = Object.freeze([1, 6, 15, 20, 15, 6, 1]);
-export function linearSpatialLumaV1(red: number, green: number, blue: number): number { return (54 * red + 183 * green + 19 * blue) / 256; }
-export function linearSpatialUnitV1(value: number): number { return clampNumber(value, 0, 1); }
-export function linearSpatialOffsetV1(width: number, height: number, x: number, y: number): number {
+export function linearSpatialLumaV1(red: number, green: number, blue: number) { return (54 * red + 183 * green + 19 * blue) / 256; }
+export function linearSpatialUnitV1(value: number) { return clampNumber(value, 0, 1); }
+export function linearSpatialOffsetV1(width: number, height: number, x: number, y: number) {
 	return 4 * (clampNumber(y, 0, height - 1) * width + clampNumber(x, 0, width - 1));
 }
 
 /** Direct immutable neighborhood sampling has fixed scalar scratch, no
  * encoded pixel plane, tuples or per-tap allocation. Alpha weights RGB only. */
 export function linearSpatialMeanV1(source: Float32Array<ArrayBuffer>, width: number, height: number, x: number, y: number,
-	bins: readonly number[], channel: -1 | 0 | 1 | 2): number {
+	bins: readonly number[], channel: -1 | 0 | 1 | 2) {
 	const radius = Math.floor(bins.length / 2); let sum = 0, weight = 0;
 	for (let dy = -radius; dy <= radius; dy++) for (let dx = -radius; dx <= radius; dx++) {
 		const offset = linearSpatialOffsetV1(width, height, x + dx, y + dy), alpha = source[offset + 3];
@@ -26,7 +26,7 @@ export function linearSpatialMeanV1(source: Float32Array<ArrayBuffer>, width: nu
 	return sum / weight;
 }
 
-export function linearSpatialDarkV1(source: Float32Array<ArrayBuffer>, width: number, height: number, x: number, y: number): number {
+export function linearSpatialDarkV1(source: Float32Array<ArrayBuffer>, width: number, height: number, x: number, y: number) {
 	let dark = 1;
 	for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
 		const offset = linearSpatialOffsetV1(width, height, x + dx, y + dy), alpha = source[offset + 3];
@@ -37,7 +37,7 @@ export function linearSpatialDarkV1(source: Float32Array<ArrayBuffer>, width: nu
 }
 
 export function writeLinearSpatialSharpenMeanV1(source: Float32Array<ArrayBuffer>, width: number, height: number, x: number, y: number,
-	mean: { red: number; green: number; blue: number }): void {
+	mean: { red: number; green: number; blue: number }) {
 	let red = 0, green = 0, blue = 0, weight = 0;
 	for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
 		const offset = linearSpatialOffsetV1(width, height, x + dx, y + dy), alpha = source[offset + 3];

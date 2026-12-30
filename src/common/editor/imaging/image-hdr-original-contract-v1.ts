@@ -62,7 +62,7 @@ export function normalizeImageHdrOriginalProvenanceV1(value: unknown): Readonly<
 
 /** Canonical JSON is UTF-8, with lexically sorted record keys and no spaces.
  * Number/string spelling is JSON's exact round-trip representation. */
-export function serializeImageHdrOriginalProvenanceV1(value: unknown): string {
+export function serializeImageHdrOriginalProvenanceV1(value: unknown) {
 	return canonical(normalizeImageHdrOriginalProvenanceV1(value));
 }
 function normalizeInput(value: unknown): Readonly<ImageHdrOriginalInputV1> {

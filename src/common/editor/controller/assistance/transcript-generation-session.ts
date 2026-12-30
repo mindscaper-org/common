@@ -22,7 +22,7 @@ interface Options {
 }
 
 /** Each publication keeps the ordinary native claim, review and source fences. */
-export async function generateProjectTranscripts(options: Options): Promise<void> {
+export async function generateProjectTranscripts(options: Options) {
 	const initial = options.getProject();
 	if (!initial) throw new Error('Open a project before generating a transcript.');
 	const projectId = initial.id;

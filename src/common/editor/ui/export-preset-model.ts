@@ -312,7 +312,7 @@ export function statedVideoAudioLayout(
  * it was actually asked for: an untouched dialog must leave existing deliveries
  * byte-identical rather than start stating their geometry.
  */
-export function assertVideoDialogCanvasSize(settings: Readonly<Record<string, unknown>>): void {
+export function assertVideoDialogCanvasSize(settings: Readonly<Record<string, unknown>>) {
 	const width = settings.canvasWidth;
 	const height = settings.canvasHeight;
 	if ((width == null || width === '') && (height == null || height === '')) return;
@@ -368,7 +368,7 @@ export async function runDeliveryPresetAction(
 		onError?: (cause: unknown) => void;
 		onBusy?: (busy: boolean) => void;
 	}> = {},
-): Promise<void> {
+) {
 	handlers.onBusy?.(true);
 	handlers.onError?.(null);
 	try {
@@ -392,12 +392,12 @@ export async function runDeliveryPresetAction(
  * audio. The export start path performs the same strip, which is why the plan
  * only ever sees the bare name.
  */
-export function presetFormatFromDialog(format: unknown, kind: DeliveryPresetKind): string {
+export function presetFormatFromDialog(format: unknown, kind: DeliveryPresetKind) {
 	const value = String(format ?? '');
 	return kind === 'video' ? videoExportPlanFormat(value) : value;
 }
 
-export function dialogFormatFromPreset(preset: DeliveryPreset): string {
+export function dialogFormatFromPreset(preset: DeliveryPreset) {
 	return preset.kind === 'video' ? videoExportRequestFormat(preset.format) : preset.format;
 }
 

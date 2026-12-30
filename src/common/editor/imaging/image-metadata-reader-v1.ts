@@ -46,12 +46,12 @@ class MetadataProfiles {
 	private exifCount = 0;
 	private iptcCount = 0;
 	constructor(private readonly issues: ImageMetadataIssueV1[]) {}
-	invalidate(): void { this.exif = null; this.iptc = null; }
-	addExif(bytes: Uint8Array): void {
+	invalidate() { this.exif = null; this.iptc = null; }
+	addExif(bytes: Uint8Array) {
 		if (++this.exifCount > 1) { this.exif = null; this.issues.push('duplicate-metadata'); return; }
 		this.exif = this.attempt(() => readExifMetadataV1(bytes));
 	}
-	addIptc(bytes: Uint8Array): void {
+	addIptc(bytes: Uint8Array) {
 		if (++this.iptcCount > 1) { this.iptc = null; this.issues.push('duplicate-metadata'); return; }
 		this.iptc = this.attempt(() => readIptcMetadataV1(bytes));
 	}

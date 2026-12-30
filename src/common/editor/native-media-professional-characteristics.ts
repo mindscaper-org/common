@@ -94,7 +94,7 @@ export function normalizeNativeMediaProfessionalCharacteristics(
 	return normalizeVideoSourceCharacteristicsV25(integrated);
 }
 
-export function nativeMediaProfessionalCharacteristicsAreReported(value: unknown): boolean {
+export function nativeMediaProfessionalCharacteristicsAreReported(value: unknown) {
 	return videoSourceCharacteristicsV25AreReported(value);
 }
 

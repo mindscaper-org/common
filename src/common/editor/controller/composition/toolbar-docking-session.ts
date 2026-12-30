@@ -86,8 +86,7 @@ export function createToolbarDockingSession(options: SessionOptions) {
 		};
 	};
 	const move = (point: Point) => {
-		if (!drag || disposed) return;
-		if (!drag.moved && Math.hypot(point.x - drag.start.x, point.y - drag.start.y) <= 4) return;
+		if (!drag || disposed || !drag.moved && Math.hypot(point.x - drag.start.x, point.y - drag.start.y) <= 4) return;
 		drag.moved = true;
 		const bounds = drag.editor;
 		const edges = [

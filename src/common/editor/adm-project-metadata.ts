@@ -494,8 +494,7 @@ function collectTerminalStrips(project: RoutingProject): Map<string, { kind: Adm
 	const widths = resolveTerminalChannelWidths(project);
 	const masterFed = masterFedStrips(project);
 	for (const track of project.tracks ?? []) {
-		if (track.type !== 'audio' || typeof track.id !== 'string') continue;
-		if (masterFed ? !masterFed.has(track.id) : project.mixer?.routes?.[track.id]?.groupId != null) continue;
+		if (track.type !== 'audio' || typeof track.id !== 'string' || (masterFed ? !masterFed.has(track.id) : project.mixer?.routes?.[track.id]?.groupId != null)) continue;
 		const channelCount = widths.tracks.get(track.id) ?? 2;
 		terminals.set(stripKey('track', track.id), { kind: 'track', id: track.id, channelCount });
 	}

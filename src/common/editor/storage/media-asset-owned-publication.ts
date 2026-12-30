@@ -46,7 +46,7 @@ export function ownedMediaAssetPublication(
 	return publication;
 }
 
-export function matchesOwnedMediaAssetPublication(publication: OwnedMediaAssetPublication, record: StorageRecord): boolean {
+export function matchesOwnedMediaAssetPublication(publication: OwnedMediaAssetPublication, record: StorageRecord) {
 	const expected = ownedPublicationRecords.get(publication);
 	return expected !== undefined && sameOwnedPayload(record, expected);
 }
@@ -105,7 +105,7 @@ function sameOwnedPayload(current: StorageRecord | null, expected: StorageRecord
 	return sameMediaPayload(current, expected);
 }
 
-export function sameMediaPayload(current: StorageRecord | null, expected: StorageRecord): boolean {
+export function sameMediaPayload(current: StorageRecord | null, expected: StorageRecord) {
 	if (!current || current.sourceId !== expected.sourceId || current.storage !== expected.storage) return false;
 	if (typeof expected.mediaChunkToken === 'string') return current.mediaChunkToken === expected.mediaChunkToken;
 	return typeof expected.path === 'string' && current.path === expected.path;

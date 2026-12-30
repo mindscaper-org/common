@@ -153,7 +153,7 @@ export function compileBreakpointInterpolationAdapter(map: BreakpointMap): Break
 export function evaluateBreakpointInterpolationAdapter(
 	adapter: BreakpointInterpolationAdapter,
 	position: RationalInput,
-): number {
+) {
 	const pieces = BREAKPOINT_ADAPTERS.get(adapter);
 	if (pieces === undefined) {
 		throw new TypeError('A compiled breakpoint interpolation adapter is required.');

@@ -16,7 +16,7 @@ export class FreesoundApiError extends Error {
 	}
 }
 
-export function isFreesoundAuthenticationError(error: unknown): boolean {
+export function isFreesoundAuthenticationError(error: unknown) {
 	return error instanceof FreesoundApiError && error.status === 401;
 }
 

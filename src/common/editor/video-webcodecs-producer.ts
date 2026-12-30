@@ -323,7 +323,7 @@ export async function produceVideoWebCodecsChunks(
 export function frameTimestamp(
 	index: number,
 	frameRate: Readonly<{ num: number; den: number }>,
-): number {
+) {
 	return Math.round((index * MICROSECONDS_PER_SECOND * frameRate.den) / frameRate.num);
 }
 

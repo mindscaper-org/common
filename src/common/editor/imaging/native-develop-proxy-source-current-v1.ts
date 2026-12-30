@@ -55,7 +55,7 @@ export async function withNativeDevelopProxySourceCurrentV1<Result>(
 	plan: Readonly<NativeDevelopProxySourcePlanCurrentV1>,
 	downstreamPeakBytes: number,
 	consume: (frame: PixelFrameV1) => Result | Promise<Result>,
-): Promise<Result> {
+) {
 	return withNativeProxySource(plan, downstreamPeakBytes, downstreamPeakBytes, consume, true);
 }
 
@@ -66,7 +66,7 @@ export async function withPreferredNativeDevelopProxySourceCurrentV1<Result>(
 	preferredPeakBytes: number,
 	fallbackPeakBytes: number,
 	consume: (frame: PixelFrameV1, preferred: boolean) => Result | Promise<Result>,
-): Promise<Result> {
+) {
 	return withNativeProxySource(plan, preferredPeakBytes, fallbackPeakBytes, consume, false);
 }
 

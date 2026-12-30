@@ -149,7 +149,7 @@ function adtsHeaderLength(flags: number) {
 
 /** Write AAC priming as an MP4 edit, and remove trailing padding from the presentation duration. */
 export async function muxFdkAac(adtsPath: string, outputPath: string, geometry: Geometry,
-	frameCount: number, delay: number, maximumBytes: number, he: boolean, signal?: AbortSignal): Promise<void> {
+	frameCount: number, delay: number, maximumBytes: number, he: boolean, signal?: AbortSignal) {
 	signal?.throwIfAborted();
 	const { sampleRate, channelCount } = geometry;
 	const ratio = he ? 2 : 1;

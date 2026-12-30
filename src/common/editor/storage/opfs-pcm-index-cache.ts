@@ -88,12 +88,12 @@ export class OpfsPcmIndexCache {
 		}
 	}
 
-	invalidate(path: string): void {
+	invalidate(path: string) {
 		this.#pending.delete(path);
 		this.#removeSettled(path);
 	}
 
-	clear(): void {
+	clear() {
 		this.#pending.clear();
 		this.#settled.clear();
 		this.#retainedPackets = 0;

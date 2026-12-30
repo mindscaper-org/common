@@ -23,7 +23,7 @@ export function readPixelFrameWebGl2MaskSelectedTextureCurrentV1(textureValue: u
 	if (!state || state.view.gl !== glValue || state.view.checkpoint !== checkpointValue) throw new TypeError('Selected mask texture requires its live exact checkpoint borrow.');
 	state.check(); return state.view;
 }
-export function assertPixelFrameWebGl2MaskSelectedTextureCurrentV1(textureValue: unknown, glValue: unknown, checkpointValue: unknown): void {
+export function assertPixelFrameWebGl2MaskSelectedTextureCurrentV1(textureValue: unknown, glValue: unknown, checkpointValue: unknown) {
 	readPixelFrameWebGl2MaskSelectedTextureCurrentV1(textureValue, glValue, checkpointValue);
 }
 export interface PixelFrameWebGl2MaskCoverageCurrentV1 {

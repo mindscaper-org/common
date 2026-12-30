@@ -102,7 +102,7 @@ function pannedSourceChannelMap(
 	declaredWidth: number,
 ) {
 	if (sourceWidth === declaredWidth) return map;
-	return map.map((source, destination) => (source === 0 && destination < sourceWidth ? destination : source));
+	return map.map((source, destination) => source === 0 && destination < sourceWidth ? destination : source);
 }
 
 export function applyEdgeCompensation(

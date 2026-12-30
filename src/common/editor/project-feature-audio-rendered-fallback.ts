@@ -151,7 +151,7 @@ export function projectFeatureAudioRenderedFallbackPlayback<Project extends obje
 	if (productionMixer && Object.hasOwn(projectRecord, 'automationLanes')) {
 		replacements.automationLanes = Object.freeze([]);
 	}
-	const projected = replaceDataProperties(projectRecord, replacements) as unknown as Project;
+	const projected = replaceDataProperties(projectRecord, replacements) as Project;
 	const metadata = Object.freeze({
 		schemaVersion: 1,
 		role: 'project-audio-mix-v1',

@@ -12,14 +12,14 @@ export const SOURCE_ANALYSIS_CACHE_PREFIXES = Object.freeze([
 	FREQUENCY_WAVEFORM_CACHE_PREFIX,
 ] as const);
 
-export function legacyPeakCacheKey(sourceId: unknown): string {
+export function legacyPeakCacheKey(sourceId: unknown) {
 	return `${LEGACY_WAVEFORM_PEAK_CACHE_PREFIX}${String(sourceId)}`;
 }
 
-export function peakCacheKey(sourceId: unknown): string {
+export function peakCacheKey(sourceId: unknown) {
 	return `${WAVEFORM_PEAK_CACHE_PREFIX}${String(sourceId)}`;
 }
 
-export function frequencyWaveformCacheKey(sourceId: unknown): string {
+export function frequencyWaveformCacheKey(sourceId: unknown) {
 	return `${FREQUENCY_WAVEFORM_CACHE_PREFIX}${String(sourceId)}`;
 }

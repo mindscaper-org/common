@@ -5,11 +5,11 @@ export { collectTrackPlaylistSourceIds } from './track-playlist-records.ts';
 import { remapTakeGroupSourceIds } from './take-group-source-references.ts';
 import { remapClipSourceReference } from './clip-source-stretch-memory.ts';
 
-export function trackPlaylistUsesSource(project: unknown, sourceId: string): boolean {
+export function trackPlaylistUsesSource(project: unknown, sourceId: string) {
 	return collectTrackPlaylistSourceIds(project).has(sourceId);
 }
 
-export function remapTrackPlaylistSourceIds(project: unknown, map: ReadonlyMap<string, string>): void {
+export function remapTrackPlaylistSourceIds(project: unknown, map: ReadonlyMap<string, string>) {
 	for (const collection of readTrackPlaylists(project)) for (const { state } of collection.playlists) {
 		if (!state) continue;
 		for (const clip of state.clips) remapClipSourceReference(clip, map);
@@ -18,7 +18,7 @@ export function remapTrackPlaylistSourceIds(project: unknown, map: ReadonlyMap<s
 }
 
 /** An inactive arrangement must keep its original bytes and frame bounds through media rewrites. */
-export function preserveTrackPlaylistSource(projectValue: object, sourceId: string): void {
+export function preserveTrackPlaylistSource(projectValue: object, sourceId: string) {
 	if (!trackPlaylistUsesSource(projectValue, sourceId)) return;
 	const project = projectValue as Record<string, unknown>, sources = project.sources as Record<string, unknown>[];
 	const source = sources.find(candidate => candidate.id === sourceId);

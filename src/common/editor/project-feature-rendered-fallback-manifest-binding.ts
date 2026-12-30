@@ -40,7 +40,7 @@ export type ProjectFeatureRenderedFallbackManifestBinding =
 export function assertProjectFeatureRenderedFallbackManifestBinding(
 	project: unknown,
 	descriptor: ProjectFeatureRenderedFallbackManifestBinding,
-): void {
+) {
 	const projectRecord = recordValue(project, 'project');
 	const manifest = recordValue(
 		dataProperty(projectRecord, 'featureRequirements', 'project'),

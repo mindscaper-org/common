@@ -14,31 +14,31 @@ export function dawArray(value: unknown): readonly unknown[] {
 	return value;
 }
 
-export function dawInteger(value: unknown, label: string, minimum = 0): number {
+export function dawInteger(value: unknown, label: string, minimum = 0) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < minimum) throw new RangeError(`${label} must be a safe integer at least ${minimum}.`);
 	return value;
 }
 
-export function dawNumber(value: unknown, fallback: number): number {
+export function dawNumber(value: unknown, fallback: number) {
 	if (value === undefined) return fallback;
 	if (!isFiniteNumber(value)) throw new RangeError('Project control values must be finite numbers.');
 	return value;
 }
 
-export function dawText(value: unknown, fallback = ''): string {
+export function dawText(value: unknown, fallback = '') {
 	if (value === undefined) return fallback;
 	if (typeof value !== 'string') throw new TypeError('Project names and paths must be strings.');
 	return value;
 }
 
-export function dawBoolean(value: unknown, fallback = false): boolean {
+export function dawBoolean(value: unknown, fallback = false) {
 	if (value === undefined) return fallback;
 	if (typeof value !== 'boolean') throw new TypeError('Project flags must be booleans.');
 	return value;
 }
 
 /** Bound every JSON branch, including fields outside the imported profile. */
-export function boundDawJson(root: unknown): void {
+export function boundDawJson(root: unknown) {
 	let count = 0;
 	const visit = (value: unknown, depth: number) => {
 		if (++count > TIMELINE_INTERCHANGE_MAXIMUM_ITEMS) throw new RangeError('Project item limit exceeded.');

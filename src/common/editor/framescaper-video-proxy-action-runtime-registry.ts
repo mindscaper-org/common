@@ -94,7 +94,7 @@ export function registerFramescaperVideoProxyActionRuntime(
 export function bindFramescaperVideoProxyActionRuntime(
 	owner: object,
 	runtime: FramescaperVideoProxyActionRuntime,
-): void {
+) {
 	if (!owner || (typeof owner !== 'object' && typeof owner !== 'function')
 		|| !RUNTIMES.has(runtime)) {
 		throw new TypeError('Only an exact Framescaper video-proxy runtime can be bound.');
@@ -104,7 +104,7 @@ export function bindFramescaperVideoProxyActionRuntime(
 
 export function framescaperVideoProxyActionRuntimeFor(
 	owner: unknown,
-): FramescaperVideoProxyActionRuntime | null {
+) {
 	return owner && (typeof owner === 'object' || typeof owner === 'function')
 		? OWNER_RUNTIMES.get(owner) ?? null
 		: null;

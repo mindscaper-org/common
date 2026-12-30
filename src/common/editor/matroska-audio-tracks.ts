@@ -29,7 +29,7 @@ export function inspectMatroskaOpusSampleRate(input: Uint8Array): number | null 
 	return audio?.length && audio.every(track => track.codecId === 'A_OPUS') ? 48_000 : null;
 }
 
-export function primaryMatroskaAudioTrack(tracks: readonly MatroskaAudioTrack[]): MatroskaAudioTrack | null {
+export function primaryMatroskaAudioTrack(tracks: readonly MatroskaAudioTrack[]) {
 	return tracks.find(track => track.enabled && track.default) ?? tracks.find(track => track.enabled) ?? null;
 }
 

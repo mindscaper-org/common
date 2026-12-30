@@ -3,7 +3,7 @@
 const requests = new WeakMap<Element, symbol>();
 
 /** Preserve a source port or inspector control focused after node creation. */
-export function scheduleRequestedRoutingNodeFocus(node: HTMLElement | undefined): void {
+export function scheduleRequestedRoutingNodeFocus(node: HTMLElement | undefined) {
 	if (!node) return;
 	const graph = node.closest('[data-soundscaper-routing-graph]');
 	if (!graph) return;

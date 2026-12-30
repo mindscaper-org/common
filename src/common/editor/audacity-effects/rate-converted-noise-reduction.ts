@@ -51,7 +51,7 @@ export class RateConvertedNoiseReductionProcessor {
 		this.inner.reset(); this.processedPlanes = []; this.processedCapacity = 0; this.inputResampler = null; this.outputResampler = null; this.queues = []; this.dry = []; this.cursor = 0;
 	}
 	readAnalysis() { return null; }
-	process(input: readonly Float32Array[], output: readonly Float32Array[]): boolean {
+	process(input: readonly Float32Array[], output: readonly Float32Array[]) {
 		const frames: number = validateBlock(input, output);
 		if (this.profileRate === this.sampleRate) return this.inner.process(input, output);
 		if (output.length !== this.queues.length) this.prepare(output.length);

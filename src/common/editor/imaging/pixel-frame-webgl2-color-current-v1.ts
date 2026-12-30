@@ -135,7 +135,7 @@ export function readPixelFrameWebGl2ColorCurrentV1(value: unknown): Readonly<Pre
 
 /** Normative Double channels are retained for streamed GPU conformance checks;
  * the caller alone owns its mutable result tuple and Float32 stage store. */
-export function writePixelFrameWebGl2ColorChannelsCurrentV1(value: unknown, red: number, green: number, blue: number, target: LinearColorChannelsV1): void {
+export function writePixelFrameWebGl2ColorChannelsCurrentV1(value: unknown, red: number, green: number, blue: number, target: LinearColorChannelsV1) {
 	const pass = readPixelFrameWebGl2ColorCurrentV1(value), state = PREPARED.get(pass)!;
 	if (!Number.isFinite(red) || !Number.isFinite(green)
 		|| !Number.isFinite(blue)) throw new TypeError('Native GPU color requires finite RGB samples.');

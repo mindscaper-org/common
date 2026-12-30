@@ -17,7 +17,7 @@ export async function writeKeyValueRecord(
 	storeName: KeyValueStoreName,
 	record: Readonly<{ key: string; generation: string | null }>,
 	{ signal, onCommit }: KeyValueWriteOptions = {},
-): Promise<void> {
+) {
 	const database = signal
 		? await raceAbortableRead(() => port.database(), signal, 'immediate')
 		: await port.database();

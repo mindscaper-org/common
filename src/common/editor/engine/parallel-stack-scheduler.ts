@@ -47,8 +47,7 @@ export function createParallelStackScheduler(
 				}
 				if (ready) { selected = task; earliest = sequence; }
 			}
-			if (selected < 0) break;
-			if (views.status() !== ParallelStackStatus.Running) break;
+			if (selected < 0 || views.status() !== ParallelStackStatus.Running) break;
 			const bank = views.banks[earliest % views.geometry.bankCount];
 			const completion = views.taskIndex(bank, selected);
 			if (Atomics.compareExchange(views.control, completion, 0, 1) !== 0) {

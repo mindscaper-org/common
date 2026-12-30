@@ -7,7 +7,7 @@ interface RevisionStore { read(): number; subscribe(listener: (revision: number)
 const SPECTROGRAM_REVISION_STORE: RevisionStore = { read: pffftSpectrogramRevision, subscribe: subscribePffftSpectrogram };
 
 /** FFT preparation must only invalidate rows that actually paint an FFT view. */
-export function useSpectrogramCanvasRevision(enabled: boolean, store: RevisionStore = SPECTROGRAM_REVISION_STORE): number {
+export function useSpectrogramCanvasRevision(enabled: boolean, store: RevisionStore = SPECTROGRAM_REVISION_STORE) {
 	const [revision, setRevision] = useState(store.read);
 	useEffect(() => {
 		if (!enabled) return undefined;

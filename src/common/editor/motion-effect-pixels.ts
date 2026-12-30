@@ -3,8 +3,8 @@ import type { MotionEffectPlan } from './motion-effect-rendering.ts';
 import { decodeMotionChannel, type MotionSurface } from './motion-surface.ts';
 import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
-export const motionLinearLuma = (r: number, g: number, b: number): number => r * 0.2126 + g * 0.7152 + b * 0.0722;
-export const clampMotionEffectChannel = (value: number): number => clampNumber(value, 0, 1);
+export const motionLinearLuma = (r: number, g: number, b: number) => r * 0.2126 + g * 0.7152 + b * 0.0722;
+export const clampMotionEffectChannel = (value: number) => clampNumber(value, 0, 1);
 export function motionEffectPackedColor(packed: number): readonly [number, number, number] {
 	return [decodeMotionChannel((packed >>> 16) / 255, 'srgb'), decodeMotionChannel((packed >>> 8 & 255) / 255, 'srgb'), decodeMotionChannel((packed & 255) / 255, 'srgb')];
 }
@@ -47,7 +47,7 @@ export function renderMotionPointwiseEffect(source: MotionSurface, output: Motio
 	}
 }
 
-export function renderMotionPixelate(source: MotionSurface, output: MotionSurface, blockSize: number): void {
+export function renderMotionPixelate(source: MotionSurface, output: MotionSurface, blockSize: number) {
 	for (let by = 0; by < source.height; by += blockSize) for (let bx = 0; bx < source.width; bx += blockSize) {
 		const bottom = Math.min(source.height, by + blockSize); const right = Math.min(source.width, bx + blockSize); const total = (bottom - by) * (right - bx);
 		const sum = [0, 0, 0, 0];
@@ -56,7 +56,7 @@ export function renderMotionPixelate(source: MotionSurface, output: MotionSurfac
 	}
 }
 
-export function renderMotionRgbSplit(source: MotionSurface, output: MotionSurface, plan: MotionEffectPlan): void {
+export function renderMotionRgbSplit(source: MotionSurface, output: MotionSurface, plan: MotionEffectPlan) {
 	for (let y = 0; y < output.height; y++) for (let x = 0; x < output.width; x++) {
 		const i = (y * output.width + x) * 4;
 		for (let c = 0; c < 3; c++) {

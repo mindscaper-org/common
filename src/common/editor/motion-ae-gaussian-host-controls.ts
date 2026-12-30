@@ -36,7 +36,7 @@ function capture(root: MotionAeGaussianHostControl, kind: Kind, ignored?: readon
 	return normalizeMotionAeGaussianControls(read(root, []));
 }
 /** Read-only fresh-sample capture. No expression evaluation or source control writes. */
-export function captureMotionAeGaussianControls(root: MotionAeGaussianHostControl, kind: Kind): MotionAeGaussianControl { return capture(root, kind); }
+export function captureMotionAeGaussianControls(root: MotionAeGaussianHostControl, kind: Kind) { return capture(root, kind); }
 function compare(actual: MotionAeGaussianControl, expected: MotionAeGaussianControl, values: boolean) {
 	if (actual.kind !== expected.kind || actual.matchName !== expected.matchName) throw new Error('Gaussian host control closure changed.');
 	if (actual.kind === 'group' && expected.kind === 'group') {
@@ -49,7 +49,7 @@ function compare(actual: MotionAeGaussianControl, expected: MotionAeGaussianCont
 }
 /** Caller owns the new effect/layer transaction and must roll it back on any failed readback. */
 export function applyMotionAeGaussianHostEffect(target: MotionAeGaussianHostControl, inputProfile: MotionAeGaussianProfile, blur: MotionAeImportNumeric, enabled: boolean,
-	host: Readonly<{ kind: Kind; hold: unknown; linear: unknown }>): void {
+	host: Readonly<{ kind: Kind; hold: unknown; linear: unknown }>) {
 	const profile = normalizeMotionAeGaussianProfile(inputProfile), selected = motionAeGaussianControl(profile.controls, profile.blurrinessPath), maximum = Math.min(selected.maximum!, 20 * profile.blurrinessPerSigma);
 	if (blur.matchName !== selected.matchName || blur.expression !== null || blur.spatial || blur.keys.length > 4096) throw new Error('Gaussian scalar expression, dimensions or key budget is unsupported.');
 	function check(value: readonly number[]) { if (value.length !== 1 || typeof value[0] !== 'number' || !isFinite(value[0]) || value[0] < 0 || value[0] > maximum) throw new Error('Gaussian scalar value exceeds admitted bounds.'); }

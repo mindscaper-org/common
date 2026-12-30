@@ -45,7 +45,7 @@ export interface TrackListRowPlan {
 
 const EMPTY_PLAN_ENTRIES: readonly TrackListRowPlanEntry[] = Object.freeze([]);
 
-export function trackFolderRowDomId(folderId: string): string {
+export function trackFolderRowDomId(folderId: string) {
 	return `audio-editor-track-folder-row-${folderId}`;
 }
 

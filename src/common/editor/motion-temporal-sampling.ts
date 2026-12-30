@@ -31,7 +31,7 @@ export function planMotionTemporalSamples(composition: Pick<MotionComposition, '
 	const plan = freezeMotionValue({ compositionId: motionId(composition.id), time, frameRate, width: motionInteger(composition.width, 'temporal width', 1, 65536), height: motionInteger(composition.height, 'temporal height', 1, 65536), depthOfFieldSamples, ...(quality.depthOfFieldSamples !== undefined && { depthOfFieldSampleLimit: depthOfFieldSamples }), samples });
 	PLANS.add(plan); return plan;
 }
-export function assertMotionTemporalSamplePlan(value: MotionTemporalSamplePlan): void {
+export function assertMotionTemporalSamplePlan(value: MotionTemporalSamplePlan) {
 	if (!PLANS.has(value)) throw new TypeError('A planned immutable motion shutter is required.');
 }
 function sampleQuality(composition: MotionSampleQualitySource, quality: MotionPreviewQuality) {

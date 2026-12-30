@@ -14,8 +14,7 @@ export function finishTrackFolderRenameFromKeyboard(
 	folderId: string,
 	onRename: (folderId: string, value: string | null) => void,
 ): boolean {
-	if (event.nativeEvent?.isComposing) return false;
-	if (event.key !== 'Enter' && event.key !== 'Escape') return false;
+	if (event.nativeEvent?.isComposing || event.key !== 'Enter' && event.key !== 'Escape') return false;
 	event.preventDefault();
 	event.stopPropagation();
 	const row = event.currentTarget.closest<HTMLElement>('[data-track-folder-row]');

@@ -36,7 +36,7 @@ export function planTakeGraphRangeDelete(
 	return planTakeGraphRangeShift(
 		project,
 		trackRanges,
-		(range) => (ripple ? range.startFrame - range.endFrame : 0),
+		(range) => ripple ? range.startFrame - range.endFrame : 0,
 		true,
 	);
 }

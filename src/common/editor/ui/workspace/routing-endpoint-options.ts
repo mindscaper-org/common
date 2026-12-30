@@ -32,7 +32,7 @@ export function routingDestinationOptions(projectValue: unknown, graph: MixerGra
 export function routingVcaMemberOptions(projectValue: unknown, graph: MixerGraphV21, copy: SoundscaperRoutingGraphCopy = SOUNDSCAPER_ROUTING_GRAPH_COPY): readonly RoutingEndpointOption<StripRef>[] {
 	return routingSourceOptions(projectValue, graph, copy).map(({ value, label, endpoint }) => ({ value, label, endpoint }));
 }
-export function routingEndpointValue(endpoint: MixerEdgeV21['source'] | MixerEdgeV21['destination'] | StripRef): string { return JSON.stringify(endpoint); }
+export function routingEndpointValue(endpoint: MixerEdgeV21['source'] | MixerEdgeV21['destination'] | StripRef) { return JSON.stringify(endpoint); }
 function endpointOption<Endpoint extends Readonly<Record<string, unknown>>>(endpoint: Endpoint, label: string): RoutingEndpointOption<Endpoint> {
 	return Object.freeze({ endpoint: Object.freeze(endpoint), value: routingEndpointValue(endpoint as never), label });
 }

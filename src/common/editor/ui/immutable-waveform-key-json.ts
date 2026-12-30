@@ -6,7 +6,7 @@ const jsonCache = new WeakMap<object, string>();
 const envelopeCache = new WeakMap<object, string>();
 
 /** Cache exact JSON only for a deeply frozen value snapshot; mutable inputs stay live. */
-export function immutableWaveformKeyJson(value: unknown): string {
+export function immutableWaveformKeyJson(value: unknown) {
 	if (!value || typeof value !== 'object') return JSON.stringify(value ?? null) ?? 'null';
 	const cached = jsonCache.get(value);
 	if (cached !== undefined) return cached;
@@ -15,7 +15,7 @@ export function immutableWaveformKeyJson(value: unknown): string {
 	return json;
 }
 
-export function waveformEnvelopeKeyJson(envelope: readonly Readonly<{ frame?: number; value?: number }>[] | undefined): string {
+export function waveformEnvelopeKeyJson(envelope: readonly Readonly<{ frame?: number; value?: number }>[] | undefined) {
 	if (!envelope) return '[]';
 	const cached = envelopeCache.get(envelope);
 	if (cached !== undefined) return cached;

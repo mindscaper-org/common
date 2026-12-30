@@ -8,4 +8,4 @@ const KEYS: Readonly<Record<MasteringSequenceIssue['code'], keyof SoundscaperMas
 	'mastering-sequence.fades-exceed-region': 'issueFadesExceedRegion',
 	'mastering-sequence.order-diverges-from-timeline': 'issueOrderDiverges',
 });
-export function masteringSequenceIssueLabel(issue: MasteringSequenceIssue, copy: SoundscaperMasteringSequenceCopy): string { return copy[KEYS[issue.code]]; }
+export function masteringSequenceIssueLabel(issue: MasteringSequenceIssue, copy: SoundscaperMasteringSequenceCopy) { return copy[KEYS[issue.code]]; }

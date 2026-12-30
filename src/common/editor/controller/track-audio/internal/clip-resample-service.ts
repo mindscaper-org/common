@@ -207,7 +207,7 @@ export function createClipResampleService(
 			task: dependencies.lifetime.startTask(CLIP_RESAMPLE_TASK),
 		};
 		dependencies.setProcessing(true);
-		setLocalizedStatus(dependencies.setStatus, dependencies.copy, (!reinterpret && dependencies.copy.resamplingClip ? "resamplingClip" : "audacityProcessing"));
+		setLocalizedStatus(dependencies.setStatus, dependencies.copy, !reinterpret && dependencies.copy.resamplingClip ? "resamplingClip" : "audacityProcessing");
 		dependencies.publish();
 		let record: DerivedSourceRecord | null = null;
 		try {

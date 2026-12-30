@@ -31,7 +31,7 @@ function createSourceAmplitude(clip: RenderedPencilClip) {
 }
 
 /** The pointer addresses the rendered waveform; Pencil writes its underlying PCM. */
-export function samplePointerSourceAmplitude(clip: RenderedPencilClip, timelineFrame: number, displayedAmplitude: number): number {
+export function samplePointerSourceAmplitude(clip: RenderedPencilClip, timelineFrame: number, displayedAmplitude: number) {
 	return createSourceAmplitude(clip)(timelineFrame, displayedAmplitude);
 }
 

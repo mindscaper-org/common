@@ -73,7 +73,7 @@ export function createNativeQueueRecordV3(input: Readonly<{
 }
 
 /** Durable admission only; dispatch must authenticate referenced timing bodies before execution. */
-export function createNativeQueueRecordWithDeferredTimingReferencesV3(input: Parameters<typeof createNativeQueueRecordV3>[0]): NativeQueueRecordV3 {
+export function createNativeQueueRecordWithDeferredTimingReferencesV3(input: Parameters<typeof createNativeQueueRecordV3>[0]) {
 	return createRecord(input, createNativeMediaPlanEnvelopeWithDeferredTimingReferencesV2(input.plan));
 }
 
@@ -151,7 +151,7 @@ export function assertNativeQueueRecordV3(value: unknown): asserts value is Nati
 	assertCustodyBlocked(row as unknown as NativeQueueRecordV3);
 }
 
-export function isNativeQueueRecordV3Dispatchable(recordValue: NativeQueueRecordV3): boolean {
+export function isNativeQueueRecordV3Dispatchable(recordValue: NativeQueueRecordV3) {
 	assertNativeQueueRecordV3(recordValue);
 	return recordValue.planVersion === 14;
 }

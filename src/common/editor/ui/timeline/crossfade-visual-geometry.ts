@@ -105,7 +105,7 @@ export function crossfadeShapesChanged(
 	initialOutShape: ClipFadeShape,
 	initialInShape: ClipFadeShape,
 	shapes: Readonly<{ outShape: number; inShape: number }>,
-): boolean {
+) {
 	return typeof initialOutShape !== 'number' || typeof initialInShape !== 'number'
 		|| Math.abs(shapes.outShape - initialOutShape) > CROSSFADE_SHAPE_EPSILON
 		|| Math.abs(shapes.inShape - initialInShape) > CROSSFADE_SHAPE_EPSILON;
@@ -171,7 +171,7 @@ export function clipCrossfadeCurvePath(
 	startFrame: number,
 	endFrame: number,
 	edge?: ClipFadeEdge,
-): string {
+) {
 	const localStart = startFrame - clip.timelineStartFrame;
 	const localEnd = endFrame - clip.timelineStartFrame;
 	const resolvedEdge = edge ?? (ranges.crossfadeInRanges.some(([start, end]) => (

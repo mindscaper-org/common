@@ -9,7 +9,7 @@ export type FramescaperSelectedVisualAuthoringSurface = (typeof SURFACES)[number
 
 export function framescaperSelectedVisualAuthoringSurfaceId(
 	surface: string,
-): string | null {
+) {
 	return SURFACES.includes(surface as never)
 		? `${PREFIX}${surface}` : null;
 }

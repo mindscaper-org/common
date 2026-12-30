@@ -47,24 +47,24 @@ export class MediaAssetWriteAdmission {
 
 	get signal(): AbortSignal { return this.#controller.signal; }
 
-	setIdentity(identity: ActiveMediaAssetIdentity): void {
+	setIdentity(identity: ActiveMediaAssetIdentity) {
 		this.#registration.setIdentity(identity);
 	}
 
-	bindWriterAbort(abort: () => Promise<void>): void {
+	bindWriterAbort(abort: () => Promise<void>) {
 		if (this.#writerAbort) throw new Error('The media writer admission already has a terminal abort.');
 		this.#writerAbort = abort;
 	}
 
-	throwIfCancelled(): void {
+	throwIfCancelled() {
 		if (!this.signal.aborted) return;
 		if (this.signal.reason !== undefined) throw this.signal.reason;
 		throw this.#maintenanceReason ?? createAbortError('Media storage maintenance cancelled writer admission.');
 	}
 
-	complete(): void { this.#finish({ ok: true }); }
+	complete() { this.#finish({ ok: true }); }
 
-	failCleanup(error: unknown): void { this.#finish({ error, ok: false }); }
+	failCleanup(error: unknown) { this.#finish({ error, ok: false }); }
 
 	#finish(settlement: MediaAssetWriteSettlement) {
 		if (this.#completed) return;
@@ -76,5 +76,5 @@ export class MediaAssetWriteAdmission {
 		this.#settle(settlement);
 	}
 
-	release(): void { this.#registration.release(); }
+	release() { this.#registration.release(); }
 }

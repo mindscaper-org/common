@@ -50,7 +50,7 @@ export function autoTuneSelectionContext(project: EngineProject, params: Readonl
 }
 
 /** Preserve MIDI dependencies when rendering a subset of programme strips. */
-export function autoTuneControlTrackIds(owners: readonly EngineGainOwner[]): string[] {
+export function autoTuneControlTrackIds(owners: readonly EngineGainOwner[]) {
 	return owners.flatMap(owner => owner.effectsActive === false ? [] : (owner.effects ?? [])
 		.filter(effect => effect.type === 'auto-tune' && effect.enabled !== false && effect.bypassed !== true && typeof effect.params?.controlTrackId === 'string' && effect.params.controlTrackId)
 		.map(effect => String(effect.params!.controlTrackId)));

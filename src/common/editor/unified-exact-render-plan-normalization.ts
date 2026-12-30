@@ -99,10 +99,10 @@ import { nonArrayRecordOrNull } from '../foundation/non-array-object.ts';
 type AnyNode = UnifiedExactRenderNode | UnifiedExactRenderClipNodeV2;
 type AnyPlan = UnifiedExactRenderPlan | UnifiedExactRenderPlanV16;
 
-export function normalizePlan(value: unknown, timingSidecars?: UnifiedExactRenderTimingSidecars, deferTiming = false): UnifiedExactRenderPlan {
+export function normalizePlan(value: unknown, timingSidecars?: UnifiedExactRenderTimingSidecars, deferTiming = false) {
  return normalizePlanCore(value, timingSidecars, deferTiming, false) as UnifiedExactRenderPlan;
 }
-export function normalizeResourcePlanV16(value: unknown, timingSidecars?: UnifiedExactRenderTimingSidecars, deferTiming = false): UnifiedExactRenderPlanV16 {
+export function normalizeResourcePlanV16(value: unknown, timingSidecars?: UnifiedExactRenderTimingSidecars, deferTiming = false) {
  return normalizePlanCore(value, timingSidecars, deferTiming, true) as UnifiedExactRenderPlanV16;
 }
 

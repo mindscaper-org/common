@@ -169,7 +169,7 @@ export function resolveNativeMediaImageSequence(
 }
 
 /** The printf-style pattern a sequence would be addressed by, for diagnostics. */
-export function nativeMediaImageSequencePattern(sequence: NativeMediaImageSequenceV1): string {
+export function nativeMediaImageSequencePattern(sequence: NativeMediaImageSequenceV1) {
 	const digits = sequence.frameNumberWidth === 0 ? '%d' : `%0${sequence.frameNumberWidth}d`;
 	return `${sequence.stem}${digits}.${sequence.extension}`;
 }

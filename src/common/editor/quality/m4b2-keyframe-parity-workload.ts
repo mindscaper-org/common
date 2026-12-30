@@ -90,7 +90,7 @@ export const M4B2_KEYFRAME_PARITY_SPECIFICATION = Object.freeze({
 });
 
 /** Return the frozen curve/query inventory used by both browser consumers and the collector. */
-export function m4b2KeyframeParityCases(): readonly M4B2KeyframeParityCase[] {
+export function m4b2KeyframeParityCases() {
 	return CASES;
 }
 
@@ -163,7 +163,7 @@ export function createM4B2KeyframeParityProject(caseId: string): Record<string, 
 export function m4b2KeyframeParityOperationId(
 	caseId: string,
 	queryId: string,
-): string {
+) {
 	const definition = parityDefinition(caseId);
 	if (!definition.queries.some(({ id }) => id === queryId)) {
 		throw new RangeError(`Unknown M4B2 keyframe parity query ${queryId}.`);
@@ -171,7 +171,7 @@ export function m4b2KeyframeParityOperationId(
 	return `${definition.id}/${queryId}/${definition.targetId}`;
 }
 
-export function m4b2KeyframeParityOperationIds(): readonly string[] {
+export function m4b2KeyframeParityOperationIds() {
 	return Object.freeze(CASES.flatMap(({ id, queries }) => (
 		queries.map(({ id: queryId }) => m4b2KeyframeParityOperationId(id, queryId))
 	)));

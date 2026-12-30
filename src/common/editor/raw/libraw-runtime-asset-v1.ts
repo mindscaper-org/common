@@ -66,7 +66,7 @@ async function fetchModule() {
 
 /** Browser-side memory audit before compilation; no imported, shared, unbounded
  * or memory64 heap can be substituted for the reviewed scalar decoder. */
-export function assertLibRawMemoryV1(bytes: Uint8Array): void {
+export function assertLibRawMemoryV1(bytes: Uint8Array) {
 	const header = [0, 97, 115, 109, 1, 0, 0, 0];
 	if (bytes.length < 8 || header.some((byte, index) => bytes[index] !== byte)) throw new TypeError('Invalid LibRaw WebAssembly header.');
 	let at = 8, memories = 0;

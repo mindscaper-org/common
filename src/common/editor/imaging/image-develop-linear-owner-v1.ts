@@ -16,7 +16,7 @@ export class LinearDevelopOwnerV1 {
 	#admit(length: number) {
 		if (!Number.isSafeInteger(length) || length < 0 || this.borrowedBytes + this.#liveBytes + length > this.maximumBytes) throw new RangeError('Current linear Develop exceeds its planned working byte budget.');
 	}
-	retire(buffer: ArrayBuffer): void {
+	retire(buffer: ArrayBuffer) {
 		const length = this.#backings.get(buffer); if (length === undefined) throw new TypeError('Linear backing has no current owner.');
 		this.#backings.delete(buffer); this.#liveBytes -= length;
 		if (Reflect.apply(SIZE, buffer, []) !== length) throw new TypeError('Current linear backing was detached or changed before physical retirement.');

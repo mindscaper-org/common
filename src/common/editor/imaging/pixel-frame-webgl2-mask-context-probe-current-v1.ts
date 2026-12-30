@@ -2,7 +2,7 @@
 import { withMaskNativeCurrentV1, type MaskNativeCurrentV1 } from './pixel-frame-webgl2-mask-context-native-current-v1.ts';
 import type { MaskProgramsCurrentV1 } from './pixel-frame-webgl2-mask-context-programs-current-v1.ts';
 
-export async function probeMaskContextCurrentV1(parent: Readonly<MaskNativeCurrentV1>, programs: Readonly<MaskProgramsCurrentV1>): Promise<void> {
+export async function probeMaskContextCurrentV1(parent: Readonly<MaskNativeCurrentV1>, programs: Readonly<MaskProgramsCurrentV1>) {
 	const gl = parent.gl;
 	if (!gl.getExtension('EXT_color_buffer_float') || Number(gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS)) < 4) parent.unavailable('mask-capability-unavailable');
 	await withMaskNativeCurrentV1(gl, parent.check, parent.unavailable, async owner => {

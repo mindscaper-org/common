@@ -48,7 +48,7 @@ function importInterchangeMessages(result: LegacyPort): string[] {
 	if (!Array.isArray(items)) return [];
 	return items
 		.filter((item: LegacyPort) => item?.disposition !== 'preserved')
-		.map((item: LegacyPort) => (typeof item?.message === 'string' ? item.message : ''))
+		.map((item: LegacyPort) => typeof item?.message === 'string' ? item.message : '')
 		.filter(Boolean);
 }
 

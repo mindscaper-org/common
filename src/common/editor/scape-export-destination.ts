@@ -133,7 +133,7 @@ class ExternalScapeExportDestination implements ScapeExportDestination {
 		throw aggregateScapeErrors(primary, cleanupErrors, 'The Scape export and destination cleanup both failed.', classification);
 	}
 
-	async #write(value: Uint8Array): Promise<void> {
+	async #write(value: Uint8Array) {
 		const bytes = toBytes(value);
 		if (bytes.byteLength > this.#maximumBytes - this.#byteLength) {
 			throw new RangeError('The Scape output exceeds its admitted maximum.');

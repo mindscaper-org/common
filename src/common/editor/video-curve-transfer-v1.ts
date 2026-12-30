@@ -62,7 +62,7 @@ function binary(value: number) {
 }
 
 /** A balanced byte-domain decision tree has depth8, avoiding unbounded FFmpeg expression nesting. */
-export function curveTransferExpressionV1(bytes: Uint8Array, channel: 0 | 1 | 2, sampleName: string): string {
+export function curveTransferExpressionV1(bytes: Uint8Array, channel: 0 | 1 | 2, sampleName: string) {
 	const lookup = (first: number, last: number): string => {
 		if (first === last) return String(bytes[first * 4 + channel]!);
 		const middle = Math.floor((first + last) / 2);

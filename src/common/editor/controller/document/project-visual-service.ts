@@ -308,8 +308,7 @@ export function createProjectVisualService(
 	}
 
 	function reportOriginalAvailable(sourceId: string, mediaIdentity: string): boolean {
-		if (!dependencies.onVideoOriginalAvailable) return false;
-		if (!dependencies.missingSourceIds.has(sourceId) && !dependencies.offlineLinkedSourceIds?.has(sourceId)) return false;
+		if (!dependencies.onVideoOriginalAvailable || !dependencies.missingSourceIds.has(sourceId) && !dependencies.offlineLinkedSourceIds?.has(sourceId)) return false;
 		const live = readProjectSource(dependencies.getProject(), sourceId);
 		if (live?.kind !== 'video' || videoVisualMediaIdentity(live) !== mediaIdentity) return false;
 		dependencies.onVideoOriginalAvailable(sourceId);

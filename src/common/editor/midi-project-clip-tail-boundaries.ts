@@ -11,7 +11,7 @@ export interface MidiClipTailBoundary {
 }
 
 /** SMF/Allegro channel pedals cannot independently silence a native clip's ending. */
-export function assertMidiClipTailBoundaries(document: MidiFileDocument, boundaries: readonly MidiClipTailBoundary[]): void {
+export function assertMidiClipTailBoundaries(document: MidiFileDocument, boundaries: readonly MidiClipTailBoundary[]) {
 	let end = 0;
 	for (const track of document.tracks) end = Math.max(end, track.durationFrames ?? 0);
 	for (const event of [...document.tempos, ...document.signatures]) end = Math.max(end, event.frame);

@@ -146,6 +146,6 @@ export function importFreesoundSound(
 	controller: FreesoundWorkspaceController,
 	request: FreesoundImportRequest,
 	runtime: FreesoundWorkspaceRuntime = {},
-): Promise<unknown> {
+) {
 	return freesoundWorkspaceActions(controller, runtime).importSound(request);
 }

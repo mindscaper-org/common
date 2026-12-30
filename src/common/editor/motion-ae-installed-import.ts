@@ -199,7 +199,7 @@ function beginImport(project: AeProject, root: AeFolder, plan: MotionAeImportPla
 	};
 }
 /** Import into new AE items. The original project file, existing objects and media are never saved or overwritten. */
-export function runMotionAeInstalledImport(): void {
+export function runMotionAeInstalledImport() {
 	try {
 		const project = app.project; if (!project) throw new Error('Open a destination project in After Effects first.');
 		const file = File.openDialog('Choose motionae.json from a Motionscaper exchange package.'); if (!file) return;

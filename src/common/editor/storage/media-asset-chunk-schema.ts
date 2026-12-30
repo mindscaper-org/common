@@ -15,6 +15,6 @@ export const ENCODED_CAPTURE_OPFS_PATH_PREFIX = 'framescaper-capture-';
 export const ENCODED_CAPTURE_TOKEN_INDEX = 'value.spoolToken';
 export const ENCODED_CAPTURE_OPFS_PATH_INDEX = 'value.path';
 
-export function encodedCaptureSpoolKey(projectId: string, spoolId: string): string {
+export function encodedCaptureSpoolKey(projectId: string, spoolId: string) {
 	return `${ENCODED_CAPTURE_SPOOL_KEY_PREFIX}${encodeURIComponent(projectId)}:${encodeURIComponent(spoolId)}`;
 }

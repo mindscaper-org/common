@@ -4,7 +4,7 @@ import { audioEditorProjectFrameRate } from '../AudioEditorTimeCodeInput.tsx';
 import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 /** A local inspector follows its clip's sequence, including audio track ownership. */
-export function clipPropertiesFrameRate(project: unknown, clipId: string | null | undefined): number {
+export function clipPropertiesFrameRate(project: unknown, clipId: string | null | undefined) {
 	const owner = record(project);
 	const clip = records(owner.clips).find(value => value.id === clipId);
 	const track = records(owner.tracks).find(value => Array.isArray(value.clipIds) && value.clipIds.includes(clipId));
@@ -16,7 +16,7 @@ export function clipPropertiesFrameRate(project: unknown, clipId: string | null 
 }
 
 /** Audio source offsets share the local display clock; video offsets own a source rate. */
-export function clipPropertiesSourceFrameRate(source: unknown, fallback: number): number {
+export function clipPropertiesSourceFrameRate(source: unknown, fallback: number) {
 	const rate = record(record(source).frameRate);
 	const num = Number(rate.num), den = Number(rate.den);
 	return Number.isFinite(num) && Number.isFinite(den) && num > 0 && den > 0 ? num / den : fallback;

@@ -369,8 +369,7 @@ async function deleteSharedFileBodies(
 function sharedFilesManifest(value: unknown): readonly SharedFileEntry[] | null {
 	if (!value || typeof value !== 'object') return null;
 	const record = value as { schemaVersion?: unknown; files?: unknown };
-	if (record.schemaVersion !== 1 || !Array.isArray(record.files)) return null;
-	if (record.files.length > SHARED_FILES_LIMITS.maximumFiles) return null;
+	if (record.schemaVersion !== 1 || !Array.isArray(record.files) || record.files.length > SHARED_FILES_LIMITS.maximumFiles) return null;
 	const entries: SharedFileEntry[] = [];
 	let totalBytes = 0;
 	for (const candidate of record.files as readonly unknown[]) {

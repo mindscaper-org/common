@@ -360,7 +360,7 @@ export function createClipboardEditService(
 			}
 		}
 		if (!commands.length) {
-			setLocalizedStatus(dependencies.setStatus, dependencies.copy, (dependencies.copy.noSilencesInLabels ? "noSilencesInLabels" : "noSilencesFound"), undefined, 'info');
+			setLocalizedStatus(dependencies.setStatus, dependencies.copy, dependencies.copy.noSilencesInLabels ? "noSilencesInLabels" : "noSilencesFound", undefined, 'info');
 			return false;
 		}
 		dependencies.commit({ type: 'batch', commands });

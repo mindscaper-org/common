@@ -9,7 +9,7 @@
 const AA_TEXT_CONTRAST = 4.5;
 
 /** Mix six-digit hex colors into a solid sRGB color for canvas and CSS. */
-export function mixOpaqueHexColors(first: string, second: string, weight: number): string {
+export function mixOpaqueHexColors(first: string, second: string, weight: number) {
 	return `#${[1, 3, 5].map((offset) => {
 		const a = Number.parseInt(first.slice(offset, offset + 2), 16);
 		const b = Number.parseInt(second.slice(offset, offset + 2), 16);
@@ -40,7 +40,7 @@ export function relativeLuminance(color: string): number | null {
 }
 
 /** WCAG contrast ratio between two opaque colours, from 1 to 21; 0 when either is unreadable. */
-export function wcagContrastRatio(foreground: string, background: string): number {
+export function wcagContrastRatio(foreground: string, background: string) {
 	const first = relativeLuminance(foreground);
 	const second = relativeLuminance(background);
 	if (first === null || second === null) return 0;
@@ -56,7 +56,7 @@ export function wcagContrastRatio(foreground: string, background: string): numbe
  * that control is painted — not on whether the theme is called dark. Choosing
  * by measurement keeps the answer right when a token is retuned upstream.
  */
-export function readableTextColor(background: string, candidates: readonly string[]): string {
+export function readableTextColor(background: string, candidates: readonly string[]) {
 	let best = candidates[0] ?? '';
 	let bestRatio = -1;
 	for (const candidate of candidates) {

@@ -34,9 +34,7 @@ function reconcileCollection(targets: DataRecord[], sources: DataRecord[], scope
 		const source = sourceById.get(String(target.id));
 		const carrierEdited = target[VIDEO_KEYFRAME_CARRIER_EDITED] === true;
 		delete target[VIDEO_KEYFRAME_CARRIER_EDITED];
-		if (!source || !hasCarrier(source) || !hasCarrier(target)) continue;
-		if (carrierEdited) continue;
-		if (!placementChanged(source, target) || carrierChanged(project, source, target)) continue;
+		if (!source || !hasCarrier(source) || !hasCarrier(target) || carrierEdited || !placementChanged(source, target) || carrierChanged(project, source, target)) continue;
 		const sourceClip = projectedClip(source);
 		const targetClip = projectedClip(target);
 		const reconciled = frameCommandCarriersV2(project).transformVideoKeyframeCarrier(

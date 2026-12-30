@@ -20,7 +20,7 @@ export function handleSequenceFieldKeyDown(
 	guard: DraftBlurCommitGuard,
 	savedValue: string,
 	restore: () => void,
-): void {
+) {
 	if (event.defaultPrevented || event.nativeEvent?.isComposing) return;
 	if (event.key === 'Enter') {
 		event.preventDefault();

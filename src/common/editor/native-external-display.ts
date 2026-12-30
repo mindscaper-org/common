@@ -214,7 +214,7 @@ export function createExternalDisplaySessionStore(
 			if (current && !current.primary) return null;
 			return this.close(current ? 'display-became-primary' : 'display-removed', atMs);
 		},
-		snapshot(): ExternalDisplaySessionV1 | null {
+		snapshot() {
 			return session;
 		},
 	});
@@ -225,7 +225,7 @@ export function createExternalDisplaySessionStore(
  * place to call and one obvious answer, rather than an omission that later
  * looks like a bug.
  */
-export function restoreExternalDisplaySession(): null {
+export function restoreExternalDisplaySession() {
 	return null;
 }
 

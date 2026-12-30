@@ -35,7 +35,7 @@ export function prepareUnstartedPlaybackStart({
 }
 
 /** Clear the abandoned native windows from their original anchor, including delayed targets. */
-export function cancelUnstartedProjectAutomation(startTime: number, gains: Partial<ProjectGainParams>, registry: ScheduledParameterRegistry | null): void {
+export function cancelUnstartedProjectAutomation(startTime: number, gains: Partial<ProjectGainParams>, registry: ScheduledParameterRegistry | null) {
 	const params = new Set<AudioParam>();
 	for (const group of [gains.tracks, gains.groups, gains.sends]) for (const scheduled of group?.values() ?? []) params.add(scheduled.param);
 	if (gains.master) params.add(gains.master.param);

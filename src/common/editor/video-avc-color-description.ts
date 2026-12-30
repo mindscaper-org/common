@@ -35,17 +35,17 @@ class Bits {
 		}
 		this.bits = bytes.map(value => value.toString(2).padStart(8, '0')).join('');
 	}
-	read(count: number): number {
+	read(count: number) {
 		requireAvc(count >= 0 && count <= 32 && this.position + count <= this.bits.length);
 		const value = Number.parseInt(this.bits.slice(this.position, this.position + count) || '0', 2);
 		this.position += count; return value;
 	}
-	ue(max: number): number {
+	ue(max: number) {
 		let zeros = 0; while (this.read(1) === 0) { zeros += 1; requireAvc(zeros <= 31); }
 		const value = 2 ** zeros - 1 + this.read(zeros); requireAvc(value <= max); return value;
 	}
-	se(): void { this.ue(65_534); }
-	finish(): number {
+	se() { this.ue(65_534); }
+	finish() {
 		const end = this.position; requireAvc(this.read(1) === 1 && this.bits.length - this.position < 8);
 		while (this.position < this.bits.length) requireAvc(this.read(1) === 0);
 		return end;

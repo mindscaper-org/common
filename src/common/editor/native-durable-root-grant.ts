@@ -82,7 +82,7 @@ const { nonNegativeInteger, pattern } = createNativeValidators({
  * Refuse to persist an expiring one-use token as if it were a durable grant.
  * The two are different capabilities and only one of them survives a restart.
  */
-export function assertNotOneUseSaveToken(candidate: unknown): void {
+export function assertNotOneUseSaveToken(candidate: unknown) {
 	const record = nonArrayRecordOrNull(candidate);
 	if (!record) return;
 	for (const key of ['expiresAtMs', 'oneUse', 'singleUse', 'saveToken', 'expiresAt']) {

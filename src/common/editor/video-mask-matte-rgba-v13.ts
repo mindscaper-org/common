@@ -64,7 +64,7 @@ export async function withVideoMaskMatteRgbaV1<Result>(value: unknown,
 /** The explicit branch accepts only a current authenticated scope. All graph
  * declarations must belong to its complete closure, including unused inputs. */
 export async function withVideoMaskMatteBrushScopeV1<Result>(value: unknown,
-	consume: (coverage: Plane) => Result | Promise<Result>, scope: unknown): Promise<Result> {
+	consume: (coverage: Plane) => Result | Promise<Result>, scope: unknown) {
 	return await withMaskRasterSourceScopeWorkV1(scope, async () => {
 		const request = prepareBrushRequest(value, consume);
 		admitBrushScopeWorkingBytes(request, scope);

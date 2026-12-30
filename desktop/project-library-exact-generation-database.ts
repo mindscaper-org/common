@@ -32,7 +32,7 @@ export function initializeFramescaperDesktopProjectLibraryDatabaseWithWait(
 export function initializeFramescaperDesktopProjectLibraryExactGenerationDatabase(
 	database: DatabaseSync,
 	identity: FramescaperDesktopProjectLibraryDatabaseIdentity,
-): void {
+) {
 	const applicationId = pragma(database, 'application_id');
 	const userVersion = pragma(database, 'user_version');
 	if (applicationId !== 0 && applicationId !== FRAMESCAPER_DESKTOP_PROJECT_LIBRARY_APPLICATION_ID) {

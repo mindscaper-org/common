@@ -55,8 +55,7 @@ async function replaceProjectSnapshot(
 	const database = await port.database();
 	if (!database) {
 		const memory = port.memory;
-		if (writeFence && (memory.settings.get(projectWriteFenceKey(projectId)) as { value?: unknown } | undefined)?.value !== writeFence) return false;
-		if (expected && !sameProjectSnapshot(memory.projects.get(projectId), expected)) return false;
+		if (writeFence && (memory.settings.get(projectWriteFenceKey(projectId)) as { value?: unknown } | undefined)?.value !== writeFence || expected && !sameProjectSnapshot(memory.projects.get(projectId), expected)) return false;
 		if (port.retentionSessionGuard?.hasOtherMemorySession()) {
 			throw new Error('Another editor session still owns local project history.');
 		}
@@ -73,8 +72,7 @@ async function replaceProjectSnapshot(
 	}
 	await port.retentionSessionGuard?.reclaimStoppedSessions(database);
 	return transact(database, ['projects', 'revisions', 'settings'], 'readwrite', async ({ projects, revisions, settings }) => {
-		if (writeFence && (await request(settings.get(projectWriteFenceKey(projectId))) as { value?: unknown } | undefined)?.value !== writeFence) return false;
-		if (expected && !sameProjectSnapshot(await request(projects.get(projectId)), expected)) return false;
+		if (writeFence && (await request(settings.get(projectWriteFenceKey(projectId))) as { value?: unknown } | undefined)?.value !== writeFence || expected && !sameProjectSnapshot(await request(projects.get(projectId)), expected)) return false;
 		if (await port.retentionSessionGuard?.hasOtherOrLostSession(settings)) {
 			throw new Error('Another editor session still owns local project history.');
 		}

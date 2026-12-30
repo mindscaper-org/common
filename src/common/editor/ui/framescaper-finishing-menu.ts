@@ -17,7 +17,7 @@ export type FramescaperFinishingSurface =
 
 const SURFACE_PREFIX = 'framescaper-finishing:';
 
-export function framescaperFinishingSurfaceId(surface: FramescaperFinishingSurface): string {
+export function framescaperFinishingSurfaceId(surface: FramescaperFinishingSurface) {
 	if (!FRAMESCAPER_FINISHING_SURFACES.includes(surface)) {
 		throw new RangeError('The Framescaper finishing surface is unsupported.');
 	}

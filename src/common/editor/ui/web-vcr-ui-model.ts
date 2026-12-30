@@ -85,15 +85,15 @@ export interface WebVcrUiActions {
 
 export function webVcrCapabilityAvailable(
 	snapshot: Pick<WebVcrUiSnapshot, 'capability'> | null | undefined,
-): boolean {
+) {
 	return snapshot?.capability.status === 'available';
 }
 
-export function webVcrPhaseLocksControls(phase: WebVcrPhase): boolean {
+export function webVcrPhaseLocksControls(phase: WebVcrPhase) {
 	return ['preparing', 'recording', 'finalizing', 'recovery'].includes(phase);
 }
 
-export function webVcrPhaseIsActive(phase: WebVcrPhase): boolean {
+export function webVcrPhaseIsActive(phase: WebVcrPhase) {
 	return ['preparing', 'recording', 'finalizing', 'recovery'].includes(phase);
 }
 

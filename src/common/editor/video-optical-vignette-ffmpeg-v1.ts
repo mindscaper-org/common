@@ -6,7 +6,7 @@ import type { VideoEffectGraphContext } from './video-effect-ffmpeg.ts';
 
 /** Separate alpha custody prevents packed/planar conversion drift while geq
  * decodes, multiplies and encodes the immutable incoming RGB samples. */
-export function appendOpticalVignetteFfmpegOperationV1(context: VideoEffectGraphContext): void {
+export function appendOpticalVignetteFfmpegOperationV1(context: VideoEffectGraphContext) {
 	const operation = record(context.operation, 'optical vignette FFmpeg operation', ['kind', 'effect']);
 	if (field(operation, 'kind', 'optical vignette FFmpeg operation') !== 'optical-vignette-v1') throw new TypeError('Unsupported optical vignette FFmpeg operation.');
 	const expression = opticalVignetteVideoFfmpegFilterV1(field(operation, 'effect', 'optical vignette FFmpeg operation'), context.width, context.height);
@@ -19,7 +19,7 @@ export function appendOpticalVignetteFfmpegOperationV1(context: VideoEffectGraph
 	filters.push(`[${out}_color][${out}_output_alpha]alphamerge,format=pix_fmts=rgba,setpts=PTS-STARTPTS[${out}]`);
 }
 
-export function opticalVignetteVideoFfmpegFilterV1(value: unknown, width: number, height: number): string {
+export function opticalVignetteVideoFfmpegFilterV1(value: unknown, width: number, height: number) {
 	const effect = prepareOpticalVignetteEffectV1(value);
 	if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width < 1 || height < 1 || width > 65_536 || height > 65_536
 		|| width * height > 33_554_432) throw new RangeError('Optical vignette requires bounded image dimensions.');

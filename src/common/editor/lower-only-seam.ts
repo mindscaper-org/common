@@ -22,7 +22,7 @@ export interface LowerOnlySeam {
 	readonly refuse: (refusal: LowerOnlySeamRefusal) => Error;
 }
 
-export function admitLowerOnly(value: unknown, seam: LowerOnlySeam): number {
+export function admitLowerOnly(value: unknown, seam: LowerOnlySeam) {
 	if (value === undefined && seam.absent === 'ceiling') return seam.ceiling;
 	if (!Number.isSafeInteger(value) || (value as number) < seam.floor) throw seam.refuse('shape');
 	if ((value as number) > seam.ceiling) throw seam.refuse('ceiling');

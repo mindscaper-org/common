@@ -25,11 +25,11 @@ export class ScapeAudioChunkBudget {
 		return this.#usedChunks;
 	}
 
-	consume(label: string): void {
+	consume(label: string) {
 		this.consumeMany(1, label);
 	}
 
-	consumeMany(chunkCount: number, label: string): void {
+	consumeMany(chunkCount: number, label: string) {
 		if (!Number.isSafeInteger(chunkCount) || chunkCount < 0) {
 			throw new RangeError(`Audio source ${label} has an invalid Scape PCM chunk count.`);
 		}

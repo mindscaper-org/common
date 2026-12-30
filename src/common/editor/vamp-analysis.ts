@@ -213,7 +213,7 @@ export function normalizeVampAnalysisResult(
 export function vampAnalysisCacheKey(
 	requestValue: Readonly<VampAnalysisRequest>,
 	renderedPcmSha256Value: unknown,
-): string {
+) {
 	const request = normalizeVampAnalysisRequest(requestValue);
 	const renderedPcmSha256 = digest(renderedPcmSha256Value, 'Rendered PCM SHA-256');
 	const descriptor = Object.freeze({
@@ -238,7 +238,7 @@ export function vampTimestampToFrame(
 	timestampValue: Readonly<VampTimestamp>,
 	sampleRateValue: number,
 	policy: TimeRoundingPolicy = 'point',
-): number {
+) {
 	const timestamp = normalizeTimestamp(timestampValue, 'Vamp timestamp', false);
 	const sampleRate = positiveSafeInteger(sampleRateValue, 'Vamp timestamp sample rate');
 	if (policy === 'directional') {

@@ -276,7 +276,7 @@ export function removeSoundscaperRoutingItem(
 export function routingEndpointLabel(
 	options: readonly RoutingEndpointOption<unknown>[],
 	endpoint: unknown,
-): string {
+) {
 	return options.find(({ value }) => value === routingEndpointValue(endpoint as never))?.label
 		?? routingEndpointValue(endpoint as never);
 }
@@ -291,7 +291,7 @@ export function routingSelectionAddresses(
 	return [];
 }
 
-export function routingDeleteSummary(graph: MixerGraphV21, selection: RoutingSelection, copy: SoundscaperRoutingGraphCopy = SOUNDSCAPER_ROUTING_GRAPH_COPY): string {
+export function routingDeleteSummary(graph: MixerGraphV21, selection: RoutingSelection, copy: SoundscaperRoutingGraphCopy = SOUNDSCAPER_ROUTING_GRAPH_COPY) {
 	if (selection.kind === 'edge') return copy.deleteConnection;
 	if (selection.kind === 'track' || selection.kind === 'master') return copy.deleteOwnedStrip;
 	if (selection.kind === 'vca') return fill(copy.deleteVca, { count: requiredEntry(graph.vcas, selection.id, 'VCA').members.length });
@@ -348,7 +348,7 @@ export function endpointWidth(
 	projectValue: unknown,
 	graph: MixerGraphV21,
 	endpoint: MixerEndpointV21 | StripRef,
-): number {
+) {
 	const project = record(projectValue);
 	const masterChannels = positiveInteger(project?.masterChannels, 2);
 	if (endpoint.kind === 'master') return masterChannels;

@@ -12,7 +12,7 @@ import type {
 export function assertAssistanceOwnedVideoHighlightResultFenceV1(
 	result: AssistanceOwnedVideoHighlightTransformResultV1,
 	request: AssistanceWorkflowV1,
-): void {
+) {
 	switch (result.transformId) {
 		case 'sample-shot-frames': {
 			const output = result.outputs['frame-pack'];

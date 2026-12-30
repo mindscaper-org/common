@@ -259,7 +259,7 @@ export function createFramescaperOpenFxInteractRequestV1(
 	instance: FramescaperOpenFxInteractInstanceNativeMedia,
 	target: InteractTarget,
 	events: readonly OfxInteractEventV1[],
-): FramescaperOpenFxInteractRequestV1 {
+) {
 	return framescaperOpenFxInteractRequestV1({
 		protocolVersion: 1, project: instance.project, pluginHandle: instance.pluginHandle,
 		effect: instance.effect,

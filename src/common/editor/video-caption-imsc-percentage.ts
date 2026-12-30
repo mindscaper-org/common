@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 /** TTML length percentages use decimal numbers, never JavaScript exponent notation. */
-export function imscPercentage(value: number): string {
+export function imscPercentage(value: number) {
 	if (!Number.isFinite(value) || value < 0) throw new RangeError('An IMSC percentage must be finite and non-negative.');
 	const text = String(value);
 	const [coefficient = '', exponent] = text.split('e');

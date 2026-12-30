@@ -240,6 +240,6 @@ function unrefTimer(timer: TimerHandle) {
 	if (typeof unref === 'function') unref.call(candidate);
 }
 
-export function isReviewedEffectError(error: unknown, code: ReviewedEffectError['code']): boolean {
+export function isReviewedEffectError(error: unknown, code: ReviewedEffectError['code']) {
 	return error instanceof ReviewedEffectError && error.code === code;
 }

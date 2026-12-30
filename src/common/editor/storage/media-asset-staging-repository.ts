@@ -32,7 +32,7 @@ export interface ActiveMediaAssetStaging {
 const localOperations = new Map<string, Promise<void>>();
 
 /** A discard cannot prove absence while a writer is still opening the same stage. */
-export function withSourceStageOperation<Result>(sourceToken: string, operation: () => Promise<Result>): Promise<Result> {
+export function withSourceStageOperation<Result>(sourceToken: string, operation: () => Promise<Result>) {
 	return withStorageOperation(`scape:source-stage:${sourceToken}`, operation);
 }
 
@@ -63,7 +63,7 @@ export class MediaAssetStagingLease {
 		this.#record = record;
 	}
 
-	async checkpoint(): Promise<void> {
+	async checkpoint() {
 		if (!this.#database) {
 			this.assertInMemory({ renew: true });
 			return;
@@ -73,7 +73,7 @@ export class MediaAssetStagingLease {
 		});
 	}
 
-	async release({ retireReceipt = false } = {}): Promise<void> {
+	async release({ retireReceipt = false } = {}) {
 		if (!this.#database) {
 			if (this.ownsInMemory()) this.#completeMemory(retireReceipt);
 			return;
@@ -85,7 +85,7 @@ export class MediaAssetStagingLease {
 	}
 
 	/** Retire only this lease once the body is absent or another reference owns it. */
-	async discardPath(opfs: Pick<OpfsRepository, 'deletePathExact'>): Promise<void> {
+	async discardPath(opfs: Pick<OpfsRepository, 'deletePathExact'>) {
 		const { path, key } = this.#record;
 		if (!path) return this.release();
 		return withStorageOperation(`scape:source-path-cleanup:${path}`, async () => {
@@ -99,18 +99,18 @@ export class MediaAssetStagingLease {
 	}
 
 	/** Cleanup may own an expired lease, but it must never use a superseded one. */
-	ownsInMemory(): boolean {
+	ownsInMemory() {
 		return sameLease(this.#port.memory.mediaAssetStaging.get(this.#record.key), this.#record);
 	}
 
-	async ownsInStore(store: IDBObjectStore): Promise<boolean> {
+	async ownsInStore(store: IDBObjectStore) {
 		return sameLease(await request(store.get(this.#record.key)), this.#record);
 	}
 
 	async assertInStore(
 		store: IDBObjectStore,
 		{ renew = false }: Readonly<{ renew?: boolean }> = {},
-	): Promise<void> {
+	) {
 		const [stateValue, leaseValue, revoked] = await Promise.all([
 			request(store.get(MEDIA_ASSET_STAGING_STATE_KEY)),
 			request(store.get(this.#record.key)),
@@ -134,7 +134,7 @@ export class MediaAssetStagingLease {
 		}
 	}
 
-	assertInMemory({ renew = false }: Readonly<{ renew?: boolean }> = {}): void {
+	assertInMemory({ renew = false }: Readonly<{ renew?: boolean }> = {}) {
 		const records = this.#port.memory.mediaAssetStaging;
 		const state = stagingState(records.get(MEDIA_ASSET_STAGING_STATE_KEY));
 		const lease = stagingLease(records.get(this.#record.key));
@@ -152,12 +152,12 @@ export class MediaAssetStagingLease {
 		});
 	}
 
-	async completeInStore(store: IDBObjectStore, { retireReceipt = false } = {}): Promise<void> {
+	async completeInStore(store: IDBObjectStore, { retireReceipt = false } = {}) {
 		await this.assertInStore(store);
 		await this.#completeStore(store, retireReceipt);
 	}
 
-	completeInMemory({ retireReceipt = false } = {}): void {
+	completeInMemory({ retireReceipt = false } = {}) {
 		this.assertInMemory();
 		this.#completeMemory(retireReceipt);
 	}
@@ -325,14 +325,14 @@ function acquireMemoryLease(
 	return record;
 }
 
-export function assertPathCapacityInMemory(records: Map<string, unknown>): void {
+export function assertPathCapacityInMemory(records: Map<string, unknown>) {
 	let count = 0;
 	for (const value of records.values()) {
 		if (stagingLease(value)?.path && ++count === 64) throw pathCapacityError();
 	}
 }
 
-export async function assertPathCapacityInStore(store: IDBObjectStore): Promise<void> {
+export async function assertPathCapacityInStore(store: IDBObjectStore) {
 	if (await request(store.index(MEDIA_ASSET_STAGING_PATH_INDEX_NAME).count()) >= 64) throw pathCapacityError();
 }
 

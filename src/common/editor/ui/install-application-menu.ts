@@ -24,9 +24,9 @@ export interface InstallApplicationMenuInput {
  * than one that is plainly greyed out.
  */
 export function createInstallApplicationMenuItem(input: InstallApplicationMenuInput) {
-	const resolve = () => (input.available()
+	const resolve = () => input.available()
 		? { disabled: false }
-		: { disabled: true, disabledReason: input.copy.installUnavailable });
+		: { disabled: true, disabledReason: input.copy.installUnavailable };
 	return Object.freeze({
 		id: INSTALL_APPLICATION_MENU_ITEM_ID,
 		documentationId: input.productId === 'framescaper'

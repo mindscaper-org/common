@@ -248,7 +248,7 @@ function registerParameters(channel: DawprojectChannel, target: Readonly<{ kind:
 	if (channel.mute?.id) build.parameters.set(channel.mute.id, { ...target, parameter: 'mute', unit: null });
 }
 
-export function resolveRouting(document: DawprojectDocument, build: Build): void {
+export function resolveRouting(document: DawprojectDocument, build: Build) {
 	const visit = (track: DawprojectTrack) => {
 		for (const child of track.children) visit(child);
 		const built = track.id ? build.trackByDawId.get(track.id) : undefined;

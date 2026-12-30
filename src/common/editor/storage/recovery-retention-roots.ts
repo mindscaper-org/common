@@ -6,7 +6,7 @@ import { request } from '../../media/indexeddb.ts';
 import { nonArrayRecordOrNull as record } from '../../foundation/non-array-object.ts';
 
 /** Malformed snapshots remain byte-for-byte candidates and retain every identifiable source. */
-export function collectRecoverableProjectStorageKeys(project: unknown, target: Set<string>, validate?: (project: unknown) => boolean): void {
+export function collectRecoverableProjectStorageKeys(project: unknown, target: Set<string>, validate?: (project: unknown) => boolean) {
 	try { collectProjectStorageKeys(project, target); } catch { /* Preserve the safely identifiable inventory below. */ }
 	if (!damagedShape(project, validate)) return;
 	collectRawStorageReferences(project, target);
@@ -15,7 +15,7 @@ export function compactRecoverableProjectMetadata(project: unknown, validate?: (
 	if (damagedShape(project, validate)) return project;
 	try { return compactProjectSourceMetadata(project); } catch { return project; }
 }
-export function collectRecordingRecoveryRoots(rows: Iterable<unknown>, target: Set<string>): void {
+export function collectRecordingRecoveryRoots(rows: Iterable<unknown>, target: Set<string>) {
 	for (const value of rows) {
 		const row = record(value);
 		if (typeof row?.key !== 'string') continue;
@@ -27,11 +27,11 @@ export function collectRecordingRecoveryRoots(rows: Iterable<unknown>, target: S
 		collectRawStorageReferences(journal, target, cycle);
 	}
 }
-export function assertSourceNotRecoveryRetained(sourceId: string, rows: Iterable<unknown>): void {
+export function assertSourceNotRecoveryRetained(sourceId: string, rows: Iterable<unknown>) {
 	const retained = new Set<string>(); collectRecordingRecoveryRoots(rows, retained);
 	if (retained.has(sourceId)) throw new Error(`Source ${sourceId} is retained by recording recovery.`);
 }
-export async function assertStoredSourceNotRecoveryRetained(sourceId: string, analysis: IDBObjectStore): Promise<void> {
+export async function assertStoredSourceNotRecoveryRetained(sourceId: string, analysis: IDBObjectStore) {
 	assertSourceNotRecoveryRetained(sourceId, await readStoredRecordingRecoveryRows(analysis));
 }
 

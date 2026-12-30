@@ -364,8 +364,7 @@ function hasMethods(value: unknown, methods: readonly string[]) {
 function normalizeProjectStoreProbe(
 	probe: PlatformProjectStoreProbe | undefined,
 ) {
-	if (probe?.ready !== true) return null;
-	if (probe.backend !== 'indexeddb' && probe.backend !== 'memory') return null;
+	if (probe?.ready !== true || probe.backend !== 'indexeddb' && probe.backend !== 'memory') return null;
 	return probe;
 }
 

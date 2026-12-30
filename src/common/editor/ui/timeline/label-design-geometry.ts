@@ -68,7 +68,7 @@ export function layoutTimelineLabels(
 /** Keep all packed rows inside the native track and its shared timeline scroll space. */
 export function timelineLabelTrackContentHeight(
 	labels: readonly TimelineLabelRange[], pixelsPerSecond: number, sampleRate: number, sizePt = 9,
-): number {
+) {
 	if (!labels.length) return 0;
 	const metrics = getLabelMetrics(sizePt);
 	const key = `${timelineLabelFontRevision()}|${pixelsPerSecond}|${sampleRate}|${sizePt}`;
@@ -103,7 +103,7 @@ export function timelineLabelTrackContentHeight(
 	return height;
 }
 
-export function snapLabelFrame(frame: number, targets: readonly number[], pixelsPerSecond: number, sampleRate: number): number {
+export function snapLabelFrame(frame: number, targets: readonly number[], pixelsPerSecond: number, sampleRate: number) {
 	let nearest = Math.max(0, Math.round(frame));
 	let distance = 8 / pixelsPerSecond * sampleRate;
 	for (const target of targets) {

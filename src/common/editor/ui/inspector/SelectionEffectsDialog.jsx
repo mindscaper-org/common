@@ -99,9 +99,9 @@ export function SelectionEffectsDialog({ isOpen, controller, snapshot, copy, fil
 	}, [projectIdentity, selectedPresetId, snapshot.effects, setMessage]);
 	useEffect(() => () => { activeOperation.current = null; }, []);
 
-	const liveProjectIdentity = () => ('project' in controller
+	const liveProjectIdentity = () => 'project' in controller
 		? controller.project?.id ?? null
-		: currentProjectIdentity.current);
+		: currentProjectIdentity.current;
 	const run = (work, onSuccess) => {
 		if (stateProjectIdentity.current !== projectIdentity
 			|| liveProjectIdentity() !== projectIdentity) return Promise.resolve();

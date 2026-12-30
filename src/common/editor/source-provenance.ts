@@ -109,7 +109,7 @@ const FREESOUND_LICENSES = new Set<FreesoundLicenseFamily>([
 ]);
 const SHA256 = /^[\da-f]{64}$/u;
 
-export function createImportedSourceProvenance(contribution: unknown): SourceProvenanceV1 {
+export function createImportedSourceProvenance(contribution: unknown) {
 	return normalizeSourceProvenance({
 		schemaVersion: SOURCE_PROVENANCE_SCHEMA_VERSION,
 		classification: 'imported',
@@ -171,13 +171,13 @@ export function validateSourceProvenance(
 export function normalizeSourceMetadata(
 	value: unknown,
 	name = 'source metadata',
-): SourceMetadataV1 {
+) {
 	return normalizeMetadata(value, name);
 }
 
 export function copySourceProvenance(
 	value: unknown,
-): SourceProvenanceV1 | undefined {
+) {
 	return value == null ? undefined : normalizeSourceProvenance(value);
 }
 

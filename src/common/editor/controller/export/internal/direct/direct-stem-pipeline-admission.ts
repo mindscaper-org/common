@@ -22,8 +22,7 @@ export function admitDirectStemPipeline(planValue: unknown, sourceValue: unknown
 		render.livePcmBytes, offline.peakUsefulBinaryBytes, thresholds?.outputBytes, thresholds?.totalBytes];
 	if (!numbers.every((value) => typeof value === 'number' && isSafeIntegerInRange(value, 0))) return null;
 	const [frames, tail, channels, sourceRate, outputPcm, live, peak, outputLimit, totalLimit] = numbers as number[];
-	if (!frames || !channels || !sourceRate || !outputPcm || !outputLimit || !totalLimit || outputPcm > outputLimit) return null;
-	if (plan.outputFrames !== frames + tail || typeof plan.channelCount !== 'number' || outputPcm !== plan.outputFrames * plan.channelCount * 4) return null;
+	if (!frames || !channels || !sourceRate || !outputPcm || !outputLimit || !totalLimit || outputPcm > outputLimit || plan.outputFrames !== frames + tail || typeof plan.channelCount !== 'number' || outputPcm !== plan.outputFrames * plan.channelCount * 4) return null;
 	const retryPcmBytes = (frames + tail) * channels * Float32Array.BYTES_PER_ELEMENT;
 	// Output mapping/resampling, cropped/context PCM and buffered encoding can coexist. No second source/render graph is admitted.
 	const heapBytes = live + Math.max(peak, retryPcmBytes * 2) + outputPcm * 2 + contract.entryByteLength * 2 + ENCODING_SCRATCH_RESERVE_BYTES;

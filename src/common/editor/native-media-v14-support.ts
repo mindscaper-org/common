@@ -124,6 +124,6 @@ export function resolveNativeMediaV14BackendPlan(input: Readonly<{
 
 export function nativeMediaV14OfxGpuBackends(
 	platform: NativeMediaPlatform,
-): readonly NativeMediaV14OfxGpuBackend[] {
+) {
 	return NATIVE_MEDIA_V14_PLATFORM_ACCELERATION[platform].ofxGpu;
 }

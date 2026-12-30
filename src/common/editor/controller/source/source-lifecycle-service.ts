@@ -198,9 +198,7 @@ export function createSourceLifecycleService<
 				// Maintained still, generator, and image bodies are resolved by the visual
 				// service. Treating them as PCM made a valid visual-only project look
 				// like it had missing local audio and incorrectly fenced video export.
-				if (source.kind === 'still' || source.kind === 'generator' || source.kind === 'image') continue;
-				if (keepSourceOffline(source, required)) continue;
-				if (runtime.resolveProductAudioSource && await activateProductAudioSource(project, source, options.signal)) continue;
+				if (source.kind === 'still' || source.kind === 'generator' || source.kind === 'image' || keepSourceOffline(source, required) || runtime.resolveProductAudioSource && await activateProductAudioSource(project, source, options.signal)) continue;
 				const metadata = await raceAbortableRead(
 					() => store.getSourceMetadata(source.storageKey || source.id),
 					options.signal,
@@ -433,9 +431,7 @@ export function createSourceLifecycleService<
 			candidate.kind !== 'video' && usedSourceIds.has(candidate.id)
 		))) {
 			const required = requiredSourceIds.has(source.id);
-			if (keepSourceOffline(source, required)) continue;
-			if (selectedAudioSourceIds && retainReadyAudio(source.id)) continue;
-			if (runtime.resolveProductAudioSource && await activateProductAudioSource(snapshot, source, options.signal, assertReady)) continue;
+			if (keepSourceOffline(source, required) || selectedAudioSourceIds && retainReadyAudio(source.id) || runtime.resolveProductAudioSource && await activateProductAudioSource(snapshot, source, options.signal, assertReady)) continue;
 			if (required) {
 				const metadata = await raceAbortableRead(
 					() => store.getSourceMetadata(source.storageKey || source.id),

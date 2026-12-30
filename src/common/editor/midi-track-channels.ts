@@ -36,7 +36,7 @@ export function splitMidiTrackChannels<Track extends MidiFileTrack>(track: Track
 	}));
 }
 
-export function midiNoteOnChannel(note: MidiNote, channel: number): MidiNote {
+export function midiNoteOnChannel(note: MidiNote, channel: number) {
 	return note.channel === channel ? note : {
 		...note, channel, ...(!!note.onsetStop && { onsetStop: { ...note.onsetStop, channel } }),
 	};

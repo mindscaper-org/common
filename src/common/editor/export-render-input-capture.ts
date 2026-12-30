@@ -12,7 +12,7 @@ export function captureOwnedExportSettings<Value extends object>(value: Value): 
 	if (captured) SETTINGS.add(captured);
 	return captured ?? value;
 }
-export function ownsImmutableExportRenderInputs(plan: object, settings: object): boolean {
+export function ownsImmutableExportRenderInputs(plan: object, settings: object) {
 	return PLANS.has(plan) && SETTINGS.has(settings);
 }
 

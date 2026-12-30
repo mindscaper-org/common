@@ -420,7 +420,7 @@ function trackIdsOf(options: Readonly<Record<string, unknown>>): readonly string
 }
 
 function asArray(value: unknown) {
-	return (arrayOrEmpty(value) as Record<string, unknown>[]);
+	return arrayOrEmpty(value) as Record<string, unknown>[];
 }
 
 function numberOf(value: unknown) {

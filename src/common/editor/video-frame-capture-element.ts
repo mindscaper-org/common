@@ -2,7 +2,7 @@
 
 /** Keep a private native decoder drawable without adding visible or focusable UI. */
 export function mountVideoFrameCaptureElement(video: HTMLVideoElement,
-	document: Pick<Document, 'body'> & Partial<Pick<Document, 'documentElement'>>): void {
+	document: Pick<Document, 'body'> & Partial<Pick<Document, 'documentElement'>>) {
 	const owner = document.body ?? document.documentElement;
 	if (!video.style || !owner?.append) return;
 	// WebKit culls decoded pixels outside the viewport, even after a frame callback.
@@ -19,7 +19,7 @@ export function mountVideoFrameCaptureElement(video: HTMLVideoElement,
 export function releaseVideoFrameCaptureElement(
 	video: Pick<HTMLVideoElement, 'pause' | 'removeAttribute' | 'load' | 'remove'>,
 	revokeOwnedUrl: () => void,
-): void {
+) {
 	for (const release of [
 		() => { video.pause?.(); },
 		() => { video.removeAttribute?.('src'); },

@@ -14,7 +14,7 @@ interface Definition {
 const definitions = AUDACITY_EFFECT_DEFINITIONS as Readonly<Record<string, Definition | undefined>>;
 
 /** A closed offline packet has no rack state, external context, reviewed authorization, or WASM-module input. */
-export function isBatchableSelectionEffectStep(step: SelectionEffectChainStep): boolean {
+export function isBatchableSelectionEffectStep(step: SelectionEffectChainStep) {
 	const definition = Object.hasOwn(definitions, step.effectType) ? definitions[step.effectType] : undefined;
 	return Boolean(definition && !isAudacityEffectLiveCapable(step.effectType)
 		&& !definition.preRollSeconds && !definition.requiresContext && !definition.requiresStaffPad

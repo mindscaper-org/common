@@ -4,7 +4,7 @@ import { assertGrainFfmpegOperationV1 } from './video-grain-v1.ts';
 
 /** Exact alpha travels independently around native RGBA/GBR conversion. Only
  * the private admitted GEQ operation can enter this graph, never caller text. */
-export function appendGrainFfmpegOperationV1(context:Readonly<{filters:string[];inputLabel:string;outputLabel:string;operation:unknown}>):void{
+export function appendGrainFfmpegOperationV1(context:Readonly<{filters:string[];inputLabel:string;outputLabel:string;operation:unknown}>){
 	const {filters,inputLabel,outputLabel,operation}=context;assertGrainFfmpegOperationV1(operation);
 	const red=`${outputLabel}_r`,green=`${outputLabel}_g`,blue=`${outputLabel}_b`,alpha=`${outputLabel}_a`;
 	const rgbSource=`${outputLabel}_rgb_source`,alphaSource=`${outputLabel}_alpha_source`,controlAlpha=`${outputLabel}_control_a`,outputAlpha=`${outputLabel}_output_a`;

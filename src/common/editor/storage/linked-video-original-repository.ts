@@ -79,7 +79,7 @@ export class LinkedVideoOriginalRepository {
 		projectId: string,
 		sourceId: string,
 		expectedBindingToken: string,
-	): Promise<boolean> {
+	) {
 		return this.#repository.deleteIfCurrent(projectId, sourceId, expectedBindingToken);
 	}
 }

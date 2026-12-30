@@ -79,7 +79,7 @@ export function resolveTrackNodeSpanV12(
 	nodes: readonly TrackNodeV12[],
 	nodeId: string,
 	laneGroups?: TrackNodeLaneGroupsV12,
-): TrackNodeSpanV12 {
+) {
 	return trackNodeSpanAt(nodes, nodeId, nodes.findIndex((node) => node.id === nodeId), laneGroups);
 }
 
@@ -146,7 +146,7 @@ export function moveTrackNodeV12(
 		readonly index: number;
 	},
 	laneGroups?: TrackNodeLaneGroupsV12,
-): void {
+) {
 	const sequence = requireSequence(sequences, request.sequenceId);
 	const nodes = sequence.trackNodes;
 	const span = resolveTrackNodeSpanV12(nodes, request.nodeId, laneGroups);
@@ -190,7 +190,7 @@ export function insertTrackNodeV12(
 		readonly parentFolderId: string | null;
 		readonly index: number;
 	},
-): void {
+) {
 	const sequence = requireSequence(sequences, request.sequenceId);
 	assertIdIsFree(sequences, request.node.id);
 	if (request.parentFolderId !== null) {

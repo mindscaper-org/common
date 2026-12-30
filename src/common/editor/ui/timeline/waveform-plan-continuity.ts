@@ -26,8 +26,7 @@ export function reprojectPendingWaveform(
 	sampleRate: number,
 	pixelWidth: number,
 ): RetainedWaveform | null {
-	if (plan.sourceId !== clip.sourceId || plan.waveformIdentity !== clip.waveformIdentity) return null;
-	if (!(sampleRate > 0) || !(pixelWidth > 0) || !(plan.frameCount > 0)) return null;
+	if (plan.sourceId !== clip.sourceId || plan.waveformIdentity !== clip.waveformIdentity || !(sampleRate > 0) || !(pixelWidth > 0) || !(plan.frameCount > 0)) return null;
 	const startFrame = clip.waveformStartFrame ?? Math.round(clip.trimStart * sampleRate);
 	const endFrame = clip.waveformEndFrame ?? Math.round((clip.trimStart + clip.duration) * sampleRate);
 	if (!(endFrame > startFrame) || endFrame <= plan.startFrame || startFrame >= plan.endFrame) return null;

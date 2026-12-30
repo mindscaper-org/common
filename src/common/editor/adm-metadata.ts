@@ -229,13 +229,11 @@ export function readAdmBedMetadata(document: AdmAxmlDocument): AdmBedMetadata | 
 	const programme = document.programmes[0];
 	const content = document.contents[0];
 	const object = document.objects[0];
-	if (!programme || !content || !object) return null;
-	if (!sameIds(programme.contentRefs, [content.id]) || !sameIds(content.objectRefs, [object.id])) return null;
+	if (!programme || !content || !object || !sameIds(programme.contentRefs, [content.id]) || !sameIds(content.objectRefs, [object.id])) return null;
 	for (const layout of ADM_BED_LAYOUTS) {
 		const definition = ADM_BED_DEFINITIONS[layout];
 		const expectedUids = definition.channelRefs.map((_, index) => uid(index));
-		if (!sameIds(object.packRefs, [definition.packRef]) || !sameIds(object.trackUidRefs, expectedUids)) continue;
-		if (document.trackUids.length !== definition.channelRefs.length) continue;
+		if (!sameIds(object.packRefs, [definition.packRef]) || !sameIds(object.trackUidRefs, expectedUids) || document.trackUids.length !== definition.channelRefs.length) continue;
 		const matches = document.trackUids.every((track, index) => (
 			equalId(track.uid, expectedUids[index] ?? '')
 			&& track.trackRefKind === 'audioChannelFormat'

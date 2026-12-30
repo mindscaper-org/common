@@ -11,7 +11,7 @@ export function captureCubeLutSourceV1(value: unknown): Readonly<CubeLutSourcePo
 	if (!isDataPropertyDescriptor(descriptor) || typeof descriptor.value !== 'function') throw new TypeError('Photo LUT source requires an own withBytes method.');
 	const method = descriptor.value as CubeLutSourcePortV1['withBytes'];
 	return Object.freeze({ withBytes<Result>(reference: Readonly<VideoCubeLutReferenceV1>,
-		consume: (bytes: Uint8Array<ArrayBuffer>) => Result | Promise<Result>, options?: Readonly<{ signal?: AbortSignal }>): Promise<Result> {
+		consume: (bytes: Uint8Array<ArrayBuffer>) => Result | Promise<Result>, options?: Readonly<{ signal?: AbortSignal }>) {
 		return Reflect.apply(method, value, [reference, consume, options]);
 	} });
 }

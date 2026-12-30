@@ -12,7 +12,7 @@ export async function visitMotionTemporalSamples(options: Readonly<{
 	evaluator: MotionSceneEvaluator; plan: MotionTemporalSamplePlan; expressionAudio?: MotionExpressionAudioPreparation;
 	signal?: AbortSignal; maximumSceneWork?: number; maximumExpressionOperations?: number;
 	visit: (sample: MotionTemporalSample, frame: MotionCompositionFrame) => Promise<void>;
-}>): Promise<void> {
+}>) {
 	assertMotionTemporalSamplePlan(options.plan); options.signal?.throwIfAborted();
 	const sceneWork = createMotionSceneWorkBudget(options.maximumSceneWork ?? 262_144, options.signal);
 	const expressionBudget = createMotionExpressionBudget({ maximumOperations: options.maximumExpressionOperations ?? 1_000_000, ...(!!options.signal && { signal: options.signal }) });

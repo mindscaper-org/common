@@ -43,13 +43,13 @@ export function versionFromReleaseTag(tag: string, tagPrefix: string): ReleaseVe
 	return version?.kind === 'semantic' ? version : null;
 }
 
-export function releaseTagForVersion(value: string, tagPrefix: string): string {
+export function releaseTagForVersion(value: string, tagPrefix: string) {
 	const version = parseReleaseVersion(value);
 	if (!version) throw new TypeError('Invalid release version.');
 	return version.kind === 'calendar' ? version.text : `${tagPrefix}${version.text}`;
 }
 
-export function isPreviewVersion(version: ReleaseVersion): boolean {
+export function isPreviewVersion(version: ReleaseVersion) {
 	return version.kind === 'calendar' ? version.channel !== 'stable' : version.prerelease.length > 0;
 }
 

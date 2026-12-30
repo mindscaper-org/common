@@ -7,7 +7,7 @@ import { motionPropertyOfKind, type MotionColorProperty, type MotionScalarProper
 import { shapeFields, shapeGroup, shapeGroupRecord, shapeNumber, shapeNumeric, shapeStatic, UnsupportedAeShape, type ShapeGroup } from './motion-ae-shape-transform.ts';
 import type { Rational } from './timeline-time.ts';
 const styleFields = ['ADBE Vector Blend Mode', 'ADBE Vector Composite Order'];
-export function assertNormalAeVector(group: ShapeGroup): void {
+export function assertNormalAeVector(group: ShapeGroup) {
 	if (group.vectorStyle?.blendMode !== 'normal') throw new UnsupportedAeShape('Explicit captured normal vector blending is required; numeric AE blend enums are not guessed.');
 	const fields = new Map(group.children.map(value => [value.matchName, value]));
 	for (const name of styleFields) if (fields.has(name)) shapeStatic(fields, name);

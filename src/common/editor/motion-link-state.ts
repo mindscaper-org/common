@@ -28,7 +28,7 @@ function compatible(first: MotionCompositionOffer, second: MotionCompositionOffe
 }
 
 /** Call only once the receiver durably owns this verified revision and its complete asset closure. */
-export function createMotionCompositionLinkState(value: unknown): MotionCompositionLinkState {
+export function createMotionCompositionLinkState(value: unknown) {
 	return issue(normalizeMotionCompositionOffer(value), null, false);
 }
 

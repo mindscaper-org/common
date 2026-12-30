@@ -304,8 +304,7 @@ export function createProjectLockService(runtime: ProjectLockServiceRuntime) {
 	}
 
 	async function publishRecoveredLock(projectId: string, lock: ProjectLifecycleLock) {
-		if (!ownsLock(projectId, lock) || lock.readOnly) return false;
-		if (runtime.isPersistedSnapshotCurrent && !await mayResumeWritable(projectId, lock)) return false;
+		if (!ownsLock(projectId, lock) || lock.readOnly || runtime.isPersistedSnapshotCurrent && !await mayResumeWritable(projectId, lock)) return false;
 		const metadata = runtime.getProjectMetadata(projectId);
 		const intrinsicReadOnly = Boolean(metadata.intrinsicReadOnly);
 		const intrinsicReadOnlyReason = metadata.intrinsicReadOnlyReason || null;

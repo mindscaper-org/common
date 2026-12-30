@@ -24,7 +24,7 @@ export function createMidiFileWriteClock(tempos: readonly MidiFileTempo[], sampl
 	});
 	return {
 		tempos: writtenTempos,
-		tick(frame: number): number {
+		tick(frame: number) {
 			const numerator = BigInt(frame) * frameDenominator;
 			let low = 0, high = segments.length;
 			while (low + 1 < high) {

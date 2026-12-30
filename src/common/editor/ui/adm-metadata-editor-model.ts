@@ -214,11 +214,11 @@ export function setAdmEditorObject(
 ): AdmAuthoredMetadata {
 	return normalizeAdmProjectMetadata({
 		...value,
-		objects: (value.objects ?? []).map((object) => (object.id === objectId ? {
+		objects: (value.objects ?? []).map((object) => object.id === objectId ? {
 			...object,
 			...changes,
 			position: { ...object.position, ...changes.position },
-		} : object)),
+		} : object),
 	}) as AdmAuthoredMetadata;
 }
 

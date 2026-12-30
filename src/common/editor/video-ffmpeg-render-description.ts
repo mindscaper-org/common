@@ -270,7 +270,7 @@ export function normalizeVideoFfmpegRenderDescription(
 }
 
 /** Return the exact delivery fit consumed before effects for one trusted V6 operation. */
-export function videoFfmpegV6FitFilter(description: VideoRenderDescription): string {
+export function videoFfmpegV6FitFilter(description: VideoRenderDescription) {
 	const internals = trusted(description);
 	return `scale=w=${internals.fittedWidth}:h=${internals.fittedHeight}:flags=bicubic`;
 }

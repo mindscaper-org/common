@@ -9,25 +9,25 @@ export interface TimecodeReading {
 	readonly rate: TimecodeRate;
 	readonly direction: -1 | 0 | 1;
 }
-export function timecodeRate(rate: TimecodeRate): number {
+export function timecodeRate(rate: TimecodeRate) {
 	if (!TIMECODE_RATES.includes(rate)) throw new RangeError('Unsupported timecode rate.');
 	return rate === '29.97df' ? 30000 / 1001 : Number(rate);
 }
 function rationalRate(rate: TimecodeRate) {
 	return rate === '29.97df' ? { num: 30000, den: 1001 } : { num: timecodeRate(rate), den: 1 };
 }
-export function timecodeDayFrames(rate: TimecodeRate): number {
+export function timecodeDayFrames(rate: TimecodeRate) {
 	return rate === '29.97df' ? 2589408 : timecodeRate(rate) * 86400;
 }
-export function wrapTimecodeFrame(frame: number, rate: TimecodeRate): number {
+export function wrapTimecodeFrame(frame: number, rate: TimecodeRate) {
 	if (!Number.isSafeInteger(frame)) throw new RangeError('Timecode frames must be safe integers.');
 	const day = timecodeDayFrames(rate);
 	return ((frame % day) + day) % day;
 }
-export function timecodeFromFrames(frame: number, rate: TimecodeRate): SequenceTimecode {
+export function timecodeFromFrames(frame: number, rate: TimecodeRate) {
 	return sequenceTimecodeFromFrameCount(wrapTimecodeFrame(frame, rate), rationalRate(rate), rate === '29.97df');
 }
-export function timecodeToFrames(fields: Omit<SequenceTimecode, 'negative'>, rate: TimecodeRate): number {
+export function timecodeToFrames(fields: Omit<SequenceTimecode, 'negative'>, rate: TimecodeRate) {
 	if (!Number.isInteger(fields.hours) || fields.hours < 0 || fields.hours > 23) throw new RangeError('Timecode hours must be between 0 and 23.');
 	return sequenceTimecodeToFrameCount({ ...fields, negative: false }, rationalRate(rate), rate === '29.97df');
 }

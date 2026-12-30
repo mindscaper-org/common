@@ -24,8 +24,7 @@ export async function readOriginalWavPackHeader(file: MetadataByteSource, prefix
 		if (String.fromCharCode(...header.subarray(0, 4)) !== 'wvpk') return null;
 		const view = dataViewOf(header);
 		const size = view.getUint32(4, true) + 8;
-		if (size < 32 || size > 4 * 1024 ** 2 || offset + size > file.size) return null;
-		if (!await compatibleMetadata(read, offset + 32, offset + size, channels, roles)) return null;
+		if (size < 32 || size > 4 * 1024 ** 2 || offset + size > file.size || !await compatibleMetadata(read, offset + 32, offset + size, channels, roles)) return null;
 		if (view.getUint32(20, true) > 0) {
 			audio ??= header;
 			// A two-channel file can store the first segment in two mono blocks.

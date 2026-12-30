@@ -33,7 +33,7 @@ export class NativeImageSequenceRgba8AdmissionError extends Error {
 }
 
 /** Refuse before project mutation or helper decode could silently flatten precision or HDR. */
-export function assertNativeImageSequenceRgba8DecodeCompatibility(value: unknown): void {
+export function assertNativeImageSequenceRgba8DecodeCompatibility(value: unknown) {
 	const source = normalizeVideoSourceCharacteristicsV25(value);
 	if (source.bitDepth === null) refuse('bit-depth-unreported');
 	if (source.bitDepth !== 8) refuse('bit-depth-exceeds-rgba8');

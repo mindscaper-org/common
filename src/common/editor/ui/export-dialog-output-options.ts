@@ -101,8 +101,7 @@ export function exportDialogOutputSettings(value: string): ExportDialogOutputSet
  * while the request still named the sub-range.
  */
 export function conformExportDialogOutput<Settings extends DataRecord>(settings: Settings): Settings {
-	if (settings.mode !== 'stems' && settings.mode !== 'clips' && settings.mode !== 'chapters') return settings;
-	if (settings.range === 'project' && !settings.masteringSequenceId) return settings;
+	if (settings.mode !== 'stems' && settings.mode !== 'clips' && settings.mode !== 'chapters' || settings.range === 'project' && !settings.masteringSequenceId) return settings;
 	return Object.freeze({ ...settings, range: 'project', masteringSequenceId: '' });
 }
 
@@ -110,7 +109,7 @@ export function exportDialogOutputOptions(
 	copy: DataRecord,
 	context: ExportDialogOutputContext,
 ): readonly ExportDialogOutputOption[] {
-	const text = (key: string, fallback: string) => (typeof copy[key] === 'string' ? copy[key] : fallback);
+	const text = (key: string, fallback: string) => typeof copy[key] === 'string' ? copy[key] : fallback;
 	return Object.freeze([
 		{ value: 'project', label: text('entireProject', 'Entire project') },
 		{

@@ -277,7 +277,7 @@ export function assertUnifiedExactVisualReferences(
 	nodes: readonly UnifiedExactRenderVisualNode[],
 	identities: UnifiedExactRenderIdentityIndex,
 	tracks: UnifiedExactRenderTrackIndexV1,
-): void {
+) {
 	const generatorSourceIds = new Set(nodes.flatMap((node) => (
 		'source' in node.authoredState && node.authoredState.source.kind === 'generator'
 			? [node.authoredState.source.id] : []

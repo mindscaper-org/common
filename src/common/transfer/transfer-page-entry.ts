@@ -105,8 +105,7 @@ function asTransferPageScope(scope: unknown): (Window & typeof globalThis) | nul
 	const candidate = scope as Partial<Window> | null | undefined;
 	if (!candidate || typeof candidate !== 'object') return null;
 	const document = candidate.document;
-	if (!document || typeof document.getElementById !== 'function') return null;
-	if (typeof candidate.location?.pathname !== 'string') return null;
+	if (!document || typeof document.getElementById !== 'function' || typeof candidate.location?.pathname !== 'string') return null;
 	return scope as Window & typeof globalThis;
 }
 

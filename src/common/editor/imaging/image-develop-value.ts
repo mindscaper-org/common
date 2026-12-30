@@ -8,7 +8,7 @@ export { readClosedDomainRecord as record, readClosedDomainArray as array } from
 export function field(value: ClosedDomainRecord, key: string): unknown {
 	return readClosedDomainField(value, key, 'image Develop');
 }
-export function id(value: unknown, name: string): string {
+export function id(value: unknown, name: string) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(value)) throw new TypeError(`${name} requires a stable identifier.`);
 	return value;
 }
@@ -26,7 +26,7 @@ export function oneOf<const Values extends readonly string[]>(value: unknown, va
 	if (typeof value !== 'string' || !values.includes(value)) throw new RangeError(`${label} is unsupported.`);
 	return value;
 }
-export function unique(values: readonly string[], label: string): void {
+export function unique(values: readonly string[], label: string) {
 	if (new Set(values).size !== values.length) throw new RangeError(`${label} contains duplicate IDs.`);
 }
 export function compareText(left: string, right: string): number { return compareCodeUnits(left, right); }

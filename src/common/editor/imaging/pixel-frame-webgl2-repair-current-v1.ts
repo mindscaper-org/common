@@ -59,7 +59,7 @@ export function planPixelFrameWebGl2RepairWorkingCurrentV1(value: unknown, physi
 }
 /** Normative writer only; this never creates GPU pixels or uploads patches. */
 export async function writePixelFrameWebGl2RepairReferenceCurrentV1(value: unknown, source: Readonly<LinearWorkingPixelFrameV1>,
-	target: Float32Array<ArrayBuffer>, scratch: Uint8Array<ArrayBuffer>, signalValue?: AbortSignal): Promise<void> {
+	target: Float32Array<ArrayBuffer>, scratch: Uint8Array<ArrayBuffer>, signalValue?: AbortSignal) {
 	const signal = captureRepairSignalV1(signalValue); checkRepairSignalV1(signal);
 	const plan = readPixelFrameWebGl2RepairCurrentV1(value), cpu = OWNED.get(plan)!.cpu;
 	const input = record(source, 'GPU repair reference source', ['descriptor', 'pixels']), descriptor = captureLinearKernelDescriptorV1(field(input, 'descriptor', 'GPU repair reference source'));

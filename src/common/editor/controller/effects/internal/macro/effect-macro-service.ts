@@ -247,7 +247,7 @@ export function createEffectMacroService<Buffer = MacroRenderBuffer>(runtime: Ef
 		activeOwnership = ownership;
 		running = true;
 		runtime.setProcessing(true);
-		setLocalizedStatus(runtime.setStatus, runtime.copy, (runtime.copy.macroProcessing ? "macroProcessing" : "audacityProcessing"));
+		setLocalizedStatus(runtime.setStatus, runtime.copy, runtime.copy.macroProcessing ? "macroProcessing" : "audacityProcessing");
 		runtime.publishDocumentSnapshot();
 		try {
 			await runtime.preflightStorage(outputBytes, 'effect');
@@ -275,7 +275,7 @@ export function createEffectMacroService<Buffer = MacroRenderBuffer>(runtime: Ef
 				else await runtime.persistAudacityEffectResult(results[0].target, null, results[0].channels, options);
 			}
 			assertOwnership(runtime, ownership);
-			setLocalizedStatus(runtime.setStatus, runtime.copy, (runtime.copy.macroApplied ? "macroApplied" : "audacityApplied"), undefined, 'success');
+			setLocalizedStatus(runtime.setStatus, runtime.copy, runtime.copy.macroApplied ? "macroApplied" : "audacityApplied", undefined, 'success');
 			return true;
 		} catch (error) {
 			if (ownershipIsCurrent(runtime, ownership) && !isCancellation(error)) runtime.handleError(error);

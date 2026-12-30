@@ -43,7 +43,7 @@ export function projectDesktopAudioDecodeResult(
 export function assertDesktopAudioCodecResultCorrelation(
 	result: DesktopAudioCodecResult,
 	request: DesktopAudioCodecRequest,
-): void {
+) {
 	if (result.requestId !== request.requestId) {
 		throw new Error('The desktop audio bridge result request ID does not match its request.');
 	}

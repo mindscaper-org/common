@@ -29,7 +29,7 @@ export function prepareSelectedTrackRemoval(project: RemovalProject | null | und
 
 /** Mirror the removal command's complete lane-group lock admission. */
 export function selectedTrackRemovalAvailable(project: RemovalProject | null | undefined,
-	focusedTrackId: string | null | undefined): boolean {
+	focusedTrackId: string | null | undefined) {
 	const plan = prepareSelectedTrackRemoval(project, focusedTrackId);
 	if (!plan || !project) return false;
 	const commands = plan.type === 'batch' ? plan.commands : [plan];

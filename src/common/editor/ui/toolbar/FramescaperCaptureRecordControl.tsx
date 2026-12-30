@@ -69,13 +69,13 @@ export function framescaperCaptureRecordControlVisible(
 		readonly capture?: Pick<FramescaperCaptureUiSnapshot, 'phase'>;
 	}>,
 	locallyOptedIn: boolean,
-): boolean {
+) {
 	const productId = snapshot.productId ?? 'soundscaper';
 	return productId === 'framescaper'
 		&& framescaperCaptureRecordVisible(productId, snapshot.capture, locallyOptedIn);
 }
 
-export function useFramescaperCaptureRecordVisibility(snapshot: CaptureRecordSnapshot): boolean {
+export function useFramescaperCaptureRecordVisibility(snapshot: CaptureRecordSnapshot) {
 	const productId = snapshot.productId ?? 'soundscaper';
 	const panelVisible = snapshot.preferences?.workspace?.panels?.[FRAMESCAPER_CAPTURE_PANEL_ID]?.visible === true;
 	const [locallyOptedIn, setLocallyOptedIn] = useState(() => readFramescaperCaptureToolbarOptIn(

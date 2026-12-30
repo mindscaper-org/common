@@ -65,7 +65,7 @@ export function createSpectrogramCanvasOptions(
 	});
 }
 
-export function spectrogramCanvasDrawKey(options: SpectrogramCanvasOptions): string {
+export function spectrogramCanvasDrawKey(options: SpectrogramCanvasOptions) {
 	return JSON.stringify([
 		options.scale,
 		options.minFreq,

@@ -10,7 +10,7 @@ export function registerFileBackedExport(blob: Blob): Blob {
 	return blob;
 }
 
-export function isFileBackedAudioExport(blob: Blob): boolean {
+export function isFileBackedAudioExport(blob: Blob) {
 	return fileBackedExports.has(blob);
 }
 
@@ -21,6 +21,6 @@ export function registerRangeBackedAudioExport(blob: Blob): Blob {
 	return blob;
 }
 
-export function isRangeBackedAudioExport(blob: Blob): boolean {
+export function isRangeBackedAudioExport(blob: Blob) {
 	return rangeBackedExports.has(blob);
 }

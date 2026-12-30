@@ -51,7 +51,7 @@ export function normalizeSourceFrameRate(value: unknown): SequenceRationalRate {
  * to the bound the persisted `startTimecode` validator applies, so a legal
  * label is exactly a legal persisted value.
  */
-export function sequenceTimecodeFrameRate(rate: SequenceRationalRate): number {
+export function sequenceTimecodeFrameRate(rate: SequenceRationalRate) {
 	const num = positiveSafeInteger(rate?.num, 'sequence.rate.num');
 	const den = positiveSafeInteger(rate?.den, 'sequence.rate.den');
 	const whole = Math.floor(num / den);
@@ -61,7 +61,7 @@ export function sequenceTimecodeFrameRate(rate: SequenceRationalRate): number {
 }
 
 /** Whether a rational rate may carry the drop-frame flag. */
-export function isSequenceDropFrameRate(rate: SequenceRationalRate): boolean {
+export function isSequenceDropFrameRate(rate: SequenceRationalRate) {
 	return DROP_FRAME_RATE_SET.has(`${rate?.num}/${rate?.den}`);
 }
 
@@ -104,7 +104,7 @@ export function sequenceTimecodeToFrameCount(
 	timecode: SequenceTimecode,
 	rate: SequenceRationalRate,
 	dropFrame: boolean,
-): number {
+) {
 	const { nominalRate, droppedLabels } = sequenceTimecodeGeometry(rate, dropFrame);
 	const fields = assertSequenceTimecodeFields(timecode, nominalRate, droppedLabels);
 	const totalMinutes = safeSum(safeProduct(fields.hours, 60), fields.minutes);
@@ -157,7 +157,7 @@ export function formatSequenceTimecode(
 	timecode: SequenceTimecode,
 	rate: SequenceRationalRate,
 	dropFrame: boolean,
-): string {
+) {
 	const { nominalRate } = sequenceTimecodeGeometry(rate, dropFrame);
 	const fields = normalizeTimecodeFields(timecode);
 	const frameDigits = Math.max(2, String(nominalRate - 1).length);

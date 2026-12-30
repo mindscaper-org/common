@@ -47,7 +47,7 @@ export async function discardDesktopProjectReadDescriptor(
 		readonly releaseOriginalFile?: (id: string) => Awaitable<unknown>;
 	},
 	descriptor: DesktopProjectReadDescriptor,
-): Promise<void> {
+) {
 	await withDesktopOriginalReadCleanup([descriptor], fileService.releaseOriginalFile, () =>
 		withDesktopProjectSession(fileService, descriptor, async () => {
 			if (typeof descriptor?.id === 'string') await fileService.releaseRead?.(descriptor.id);

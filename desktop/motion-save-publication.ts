@@ -194,4 +194,4 @@ async function rollbackMotionSavePublication(path: string, captured: MotionReadS
 function assertExpected(expected: MotionSaveFingerprint | null, actual: MotionSaveFingerprint | null) {
 	if (!sameJsonRepresentation(expected, actual)) throw new Error('The selected Motionscaper archive changed outside this save.');
 }
-function message(error: unknown) { return (thrownValueMessage(error)).slice(0, 4096); }
+function message(error: unknown) { return thrownValueMessage(error).slice(0, 4096); }

@@ -5,11 +5,11 @@ import { motionTrackingDigest, type MotionTrackingResult } from './motion-tracki
 import type { MotionTrackingApplication } from './motion-tracking-application-contract.ts';
 import { createMotionTrackingFreshnessChecker } from './motion-tracking-authority.ts';
 export interface MotionTrackingDiagnostic { readonly compositionId: string; readonly analysisId: string; readonly targetLayerId: string | null; readonly message: string }
-export function motionTrackingGeometryDigest(layer: MotionLayer): string {
+export function motionTrackingGeometryDigest(layer: MotionLayer) {
 	const { anchor, position, scale, rotation } = layer.transform;
 	return motionTrackingDigest({ id: layer.id, parentId: layer.parentId, is3D: layer.is3D, startFrame: layer.startFrame, inFrame: layer.inFrame, outFrame: layer.outFrame, anchor, position, scale, rotation });
 }
-export function motionTrackingTargetDigest(layer: MotionLayer, application: Pick<MotionTrackingApplication, 'kind' | 'effectId' | 'baseline'>): string {
+export function motionTrackingTargetDigest(layer: MotionLayer, application: Pick<MotionTrackingApplication, 'kind' | 'effectId' | 'baseline'>) {
 	const authority = { baseline: application.baseline, id: layer.id, parentId: layer.parentId, is3D: layer.is3D, startFrame: layer.startFrame, inFrame: layer.inFrame, outFrame: layer.outFrame, anchor: layer.transform.anchor };
 	if (application.kind === 'point') return motionTrackingDigest({ ...authority, position: layer.transform.position });
 	if (application.kind === 'stabilize') return motionTrackingDigest({ ...authority, position: layer.transform.position, scale: layer.transform.scale, rotation: layer.transform.rotation });
@@ -19,7 +19,7 @@ export function motionTrackingTargetDigest(layer: MotionLayer, application: Pick
 		// Earlier effects may move the retained local raster origin; preserve their exact order.
 		effects: layer.effects.slice(0, index + 1) });
 }
-export function motionTrackingApplicationGeometry(composition: MotionComposition, result: MotionTrackingResult, application: MotionTrackingApplication): boolean {
+export function motionTrackingApplicationGeometry(composition: MotionComposition, result: MotionTrackingResult, application: MotionTrackingApplication) {
 	const source = composition.layers.find(layer => layer.id === result.binding.layerId); const target = composition.layers.find(layer => layer.id === application.targetLayerId);
 	if (application.kind === 'corner-pin' && !target?.effects.some(effect => effect.id === application.effectId)) return false;
 	return Boolean(source && target && motionTrackingGeometryDigest(source) === application.sourceGeometryDigest && motionTrackingTargetDigest(target, application) === application.targetDigest);
@@ -46,4 +46,4 @@ export function motionTrackingReadiness(projectValue: unknown): readonly MotionT
 	}
 	return Object.freeze(diagnostics.map(diagnostic => Object.freeze(diagnostic)));
 }
-export function requireMotionTrackingReady(project: unknown): void { const diagnostics = motionTrackingReadiness(project); if (diagnostics.length) throw new Error(diagnostics.map(diagnostic => diagnostic.message).join(' ')); }
+export function requireMotionTrackingReady(project: unknown) { const diagnostics = motionTrackingReadiness(project); if (diagnostics.length) throw new Error(diagnostics.map(diagnostic => diagnostic.message).join(' ')); }

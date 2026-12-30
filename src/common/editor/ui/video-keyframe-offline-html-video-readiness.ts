@@ -37,6 +37,6 @@ function mediaError(video: Readonly<{ error: MediaError | null }>, fallback: str
 	return video.error === null ? new Error(fallback) : new Error(`${fallback} MediaError code ${video.error.code}.`);
 }
 
-export function abortError(): DOMException {
+export function abortError() {
 	return new DOMException('The offline HTML video source operation was cancelled.', 'AbortError');
 }

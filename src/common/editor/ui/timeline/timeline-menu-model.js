@@ -37,8 +37,7 @@ const trackVisualizationIcon = (name) => createElement('span', {
  * the same way.
  */
 export function audioClipEditUnavailable(clip, options) {
-	if (options?.mutationsBlocked) return true;
-	if (options?.audioEffects === false) return true;
+	if (options?.mutationsBlocked || options?.audioEffects === false) return true;
 	return !clip || clip.kind !== 'audio';
 }
 

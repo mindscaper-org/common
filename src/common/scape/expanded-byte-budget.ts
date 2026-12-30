@@ -20,7 +20,7 @@ export class ScapeExpandedByteBudget {
 		return this.#usedBytes;
 	}
 
-	consume(byteLength: number, label: string): void {
+	consume(byteLength: number, label: string) {
 		if (!Number.isSafeInteger(byteLength) || byteLength < 0) {
 			throw new RangeError(`The Scape entry ${label} emitted an invalid byte count.`);
 		}

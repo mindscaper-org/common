@@ -287,7 +287,7 @@ export function createVideoKeyframeOfflineHtmlVideoSourceResolver(
 			async present(
 				entryValue: Readonly<Record<string, unknown>>,
 				requestValue: Readonly<{ readonly signal: AbortSignal }>,
-			): Promise<void> {
+			) {
 				assertLifecycleCurrent(lifecycle);
 				const request = sourceRequest(requestValue);
 				const abortScope = createAbortScope([request.signal, lifetime.signal, lifecycle.lifetime.signal]);
@@ -306,7 +306,7 @@ export function createVideoKeyframeOfflineHtmlVideoSourceResolver(
 					abortScope.dispose();
 				}
 			},
-			dispose(): void { retireLifecycle(lifecycle); },
+			dispose() { retireLifecycle(lifecycle); },
 		});
 	}
 
@@ -437,7 +437,7 @@ function createAbortScope(signals: readonly AbortSignal[]) {
 	}
 	return Object.freeze({
 		signal: controller.signal,
-		dispose(): void {
+		dispose() {
 			for (const signal of sources) signal.removeEventListener('abort', onAbort);
 		},
 	});

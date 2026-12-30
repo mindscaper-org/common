@@ -20,7 +20,7 @@ interface CaptureSessionLockIdentity {
 const localQueues = new Map<string, Promise<void>>();
 const localLifetimes = new Map<string, () => Promise<void>>();
 
-export function captureSpoolCrossContextLockAvailable(): boolean {
+export function captureSpoolCrossContextLockAvailable() {
 	return typeof globalThis.navigator?.locks?.request === 'function' || isNodeTestRuntime();
 }
 
@@ -31,7 +31,7 @@ export function captureSpoolCrossContextLockAvailable(): boolean {
 export async function withCaptureSpoolOperationLock<Result>(
 	identity: CaptureSpoolLockIdentity,
 	operation: () => Promise<Result>,
-): Promise<Result> {
+) {
 	return withCrossContextLock(spoolLockName(identity), operation);
 }
 
@@ -39,7 +39,7 @@ export async function withCaptureSpoolOperationLock<Result>(
 export async function withCaptureSessionOperationLock<Result>(
 	identity: CaptureSessionLockIdentity,
 	operation: () => Promise<Result>,
-): Promise<Result> {
+) {
 	return withCrossContextLock(sessionLockName(identity), operation);
 }
 

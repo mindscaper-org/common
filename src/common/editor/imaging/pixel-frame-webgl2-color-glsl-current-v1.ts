@@ -7,7 +7,7 @@ import { PIXEL_FRAME_WEBGL2_CURVES_FUNCTIONS_CURRENT_V1 } from './pixel-frame-we
 /** Static extensions share the exact color functions and main-body transport.
  * These source fragments belong to native shader modules, never recipe values.
  * Extra kinds execute before the disjoint existing kind1..7 dispatch. */
-export function buildPixelFrameWebGl2ColorFragmentCurrentV1(additionalUniforms = '', additionalFunctions = '', additionalBranch = ''): string {
+export function buildPixelFrameWebGl2ColorFragmentCurrentV1(additionalUniforms = '', additionalFunctions = '', additionalBranch = '') {
 	return `#version 300 es
 precision highp float;
 precision highp int;

@@ -36,7 +36,7 @@ const SOURCE_CHUNK_INDEXES_V6: IndexProfile = {
 
 export const EDITOR_MEDIA_STORE_NAMES = Object.freeze(Object.keys(PROFILE));
 
-export function hasEditorMediaStoreInventory(database: IDBDatabase): boolean {
+export function hasEditorMediaStoreInventory(database: IDBDatabase) {
 	const { version, objectStoreNames } = database;
 	return isSafeIntegerInRange(version, 2) && version <= EDITOR_STORAGE_DATABASE_VERSION
 		&& objectStoreNames.length === EDITOR_MEDIA_STORE_NAMES.length

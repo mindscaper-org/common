@@ -252,7 +252,7 @@ export class FramescaperCaptureSessionCreationRepository {
 		return next;
 	}
 
-	async removeCreation(expectedValue: unknown): Promise<void> {
+	async removeCreation(expectedValue: unknown) {
 		const expected = normalizeFramescaperCaptureSessionCreation(expectedValue);
 		const fenceKey = creationFenceKey(expected.projectFence.projectId, expected.sessionId);
 		const fenceValue = await this.#values.get(fenceKey);
@@ -357,7 +357,7 @@ export function normalizeFramescaperCaptureSessionCreation(
 	});
 }
 
-export function hasFramescaperCaptureCreationKind(value: unknown): boolean {
+export function hasFramescaperCaptureCreationKind(value: unknown) {
 	return Boolean(value && typeof value === 'object'
 		&& Object.getOwnPropertyDescriptor(value, 'kind')?.value === 'framescaper-capture-session-creation');
 }
@@ -469,7 +469,7 @@ function sameCreationValue(
 	return sameCreation(normalizeFramescaperCaptureSessionCreation(value), expected);
 }
 
-export function framescaperCaptureCreationFenceKey(projectId: string, sessionId: string): string {
+export function framescaperCaptureCreationFenceKey(projectId: string, sessionId: string) {
 	return creationFenceKey(projectId, sessionId);
 }
 

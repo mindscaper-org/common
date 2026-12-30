@@ -132,7 +132,7 @@ export class AssistanceOperationTransfers {
 			jobId: request.jobId, streamId, reservation });
 	}
 
-	acceptInputPort(value: unknown, port: HelperDataPlaneIoPort): Promise<void> {
+	acceptInputPort(value: unknown, port: HelperDataPlaneIoPort) {
 		const control = inputPortRequest(value);
 		const pending = this.#inputs.get(control.streamId);
 		if (!pending || pending.jobId !== control.jobId || pending.attached
@@ -236,7 +236,7 @@ export class AssistanceOperationTransfers {
 		for (const streamId of outputStreamIds) this.#outputs.delete(streamId);
 	}
 
-	async dispose(): Promise<void> {
+	async dispose() {
 		const jobs = new Set([...this.#inputs.values(), ...this.#outputs.values()].map(({ jobId }) => jobId));
 		await Promise.all([...jobs].map((jobId) => this.cancelJob(jobId)));
 	}

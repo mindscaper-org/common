@@ -94,11 +94,11 @@ export function captureProjectMediaResourceAuditV1(value: ProjectDocument): Read
 	}
 	if (canonical(value) !== state(audit).project) throw new Error('Native body audit is outside its exact project snapshot.'); return audit;
 }
-export function assertProjectMediaResourceAuditBackendV1(audit: Readonly<ProjectMediaResourceAuditV1>, port: StorageRepositoryPort, database: IDBDatabase | null): void {
+export function assertProjectMediaResourceAuditBackendV1(audit: Readonly<ProjectMediaResourceAuditV1>, port: StorageRepositoryPort, database: IDBDatabase | null) {
 	const owned = state(audit); if (owned.database !== database || owned.memory !== port.memory) throw new Error('Native resource audit belongs to another backend.');
 }
 export function projectMediaResourceAuditKeysV1(audit: Readonly<ProjectMediaResourceAuditV1>): readonly string[] { return [...state(audit).pins.keys()]; }
-export function assertProjectMediaResourceAuditRowV1(audit: Readonly<ProjectMediaResourceAuditV1>, key: string, value: unknown): void {
+export function assertProjectMediaResourceAuditRowV1(audit: Readonly<ProjectMediaResourceAuditV1>, key: string, value: unknown) {
 	const expected = state(audit).pins.get(key), row = asRecord(value);
 	if (!expected || !row || !sameProjectSnapshot(rowIdentity(row), expected)) throw new Error('Frame resource body changed before the atomic project ACK.');
 }

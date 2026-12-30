@@ -121,13 +121,13 @@ export class TransientAnalysisCacheRepository {
 		return this.#serialize(() => this.#save(key, value));
 	}
 
-	delete(keyValue: string): Promise<void> {
+	delete(keyValue: string) {
 		const key = canonicalCacheKey(keyValue);
 		return this.#serialize(() => this.#deletePair(key));
 	}
 
 	/** Delete only owned transient rows. Callers may safely retry after failure. */
-	purge(): Promise<void> {
+	purge() {
 		return this.#serialize(async () => {
 			await this.#values.deleteByPrefix(TRANSIENT_ANALYSIS_CACHE_KEY_PREFIX);
 			await this.#values.deleteByPrefix(TRANSIENT_ANALYSIS_CACHE_ENTRY_KEY_PREFIX);
@@ -189,7 +189,7 @@ export class TransientAnalysisCacheRepository {
 		return payload;
 	}
 
-	async #evictAndRepair(): Promise<void> {
+	async #evictAndRepair() {
 		this.#maintenanceRequired = true;
 		for (let attempt = 0; attempt < MAXIMUM_MAINTENANCE_ATTEMPTS; attempt += 1) {
 			const inventory = await this.#inventory();
@@ -206,7 +206,7 @@ export class TransientAnalysisCacheRepository {
 		throw new Error('Transient analysis cache maintenance exceeded its bounded retry limit.');
 	}
 
-	async #settlePublication(payloadKey: string): Promise<void> {
+	async #settlePublication(payloadKey: string) {
 		for (let attempt = 0; attempt < MAXIMUM_MAINTENANCE_ATTEMPTS; attempt += 1) {
 			const inventory = await this.#inventory();
 			const incoming = inventory.pairs.find((pair) => pair.payload.key === payloadKey);
@@ -303,7 +303,7 @@ export class TransientAnalysisCacheRepository {
 	}
 }
 
-export function transientAnalysisCacheEntryKey(payloadKeyValue: string): string {
+export function transientAnalysisCacheEntryKey(payloadKeyValue: string) {
 	const payloadKey = canonicalCacheKey(payloadKeyValue);
 	return `${TRANSIENT_ANALYSIS_CACHE_ENTRY_KEY_PREFIX}${payloadKey.slice(TRANSIENT_ANALYSIS_CACHE_KEY_PREFIX.length)}`;
 }

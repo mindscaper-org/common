@@ -13,7 +13,7 @@ export function parseVideoKeyframePosition(value: string): number | Rational {
 	return Object.freeze({ num, den });
 }
 
-export function parseVideoKeyframeNumber(value: string): number {
+export function parseVideoKeyframeNumber(value: string) {
 	if (!value.trim()) throw new TypeError('A finite number is required.');
 	const result = Number(value);
 	if (!Number.isFinite(result) || Object.is(result, -0)) throw new TypeError('A finite number without negative zero is required.');

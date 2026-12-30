@@ -44,7 +44,7 @@ export function folderAwareInsertTrackNode(
 	trackId: string,
 	flatIndex: number | null | undefined,
 	placement: ExplicitTrackPlacement,
-): void {
+) {
 	const candidate = markFolderAware(project);
 	const node: MutableTrackNodeV12 = { kind: 'track', id: trackId, parentFolderId: null };
 	if (placement.sequenceId !== undefined || placement.parentFolderId !== undefined || placement.parentIndex !== undefined) {

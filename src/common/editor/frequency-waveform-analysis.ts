@@ -108,7 +108,7 @@ export class FrequencyWaveformBandSplitter {
 	}
 
 	/** Keep peak input rounded exactly like the public Float32 band outputs. */
-	accumulatePeaks(channels: readonly Float32Array[], level: MutableLevel, firstFrame: number): void {
+	accumulatePeaks(channels: readonly Float32Array[], level: MutableLevel, firstFrame: number) {
 		const frames = validateChannels(channels, this.channelCount);
 		let bucket = Math.floor(firstFrame / level.blockSize);
 		let start = 0;
@@ -143,7 +143,7 @@ export class FrequencyWaveformBandSplitter {
 		}
 	}
 
-	reset(): void {
+	reset() {
 		this.lower.reset();
 		this.upper.reset();
 	}
@@ -182,7 +182,7 @@ export class FrequencyWaveformAnalyzer {
 		this.spectral = new FrequencyWaveformCentroidStream(options.sampleRate, this.visualChannelCount, this.levels, transform);
 	}
 
-	push(channels: readonly Float32Array[]): void {
+	push(channels: readonly Float32Array[]) {
 		if (this.finished) throw new Error('Frequency waveform analysis is already finished.');
 		if (channels.length !== this.options.channelCount && channels.length !== this.visualChannelCount) {
 			throw new RangeError('Frequency waveform channel count changed.');

@@ -142,7 +142,7 @@ function assembleArchiveManifest(
 	entries: ArchiveManifestMember[],
 	context: ArchiveManifestContext,
 ): ArchiveManifest {
-	entries.sort((left, right) => (left.id < right.id ? -1 : left.id > right.id ? 1 : 0));
+	entries.sort((left, right) => left.id < right.id ? -1 : left.id > right.id ? 1 : 0);
 	return Object.freeze({
 		manifestVersion: ARCHIVE_MANIFEST_VERSION,
 		kind: 'archive-manifest',

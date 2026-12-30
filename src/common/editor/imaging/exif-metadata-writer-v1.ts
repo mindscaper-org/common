@@ -4,6 +4,6 @@ import { encodeImageExifTiffForColorSpaceV1 } from './exif-metadata-writer-kerne
 export type { ImageExifWriteOptionsV1 } from './exif-metadata-writer-kernel-v1.ts';
 
 /** Permanent upright sRGB TIFF metadata policy, without container framing. */
-export function encodeImageExifTiffV1(value: unknown, options: unknown): Uint8Array<ArrayBuffer> | null {
+export function encodeImageExifTiffV1(value: unknown, options: unknown) {
 	return encodeImageExifTiffForColorSpaceV1(1, value, options);
 }

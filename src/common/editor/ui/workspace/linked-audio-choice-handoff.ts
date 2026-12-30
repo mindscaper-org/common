@@ -141,7 +141,7 @@ export function retainLinkedAudioChoice<Result>(
 			if (discarded) return Promise.reject(new DOMException('The linked media choice was discarded.', 'AbortError'));
 			return applied ??= Promise.resolve().then(() => dispatchLinkedAudioChoice(dependencies, prepared));
 		},
-		discard(): Promise<void> {
+		discard() {
 			if (applied) return Promise.resolve();
 			return discarded ??= Promise.resolve().then(() => releaseChoice(dependencies.release, prepared.reference));
 		},

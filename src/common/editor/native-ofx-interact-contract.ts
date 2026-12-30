@@ -191,7 +191,7 @@ export function framescaperOpenFxInteractResultV1(
 
 export function framescaperOpenFxInteractEffectStateSha256V1(
 	effect: OfxEffectStateV26,
-): string {
+) {
 	assertOfxEffectStateV26(effect);
 	return fingerprintNativeMediaPlan(effect).sha256;
 }

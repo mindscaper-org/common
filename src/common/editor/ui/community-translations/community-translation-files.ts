@@ -26,7 +26,7 @@ export async function loadCommunityTranslationSnapshot(locale: string): Promise<
 export async function exportCommunityTranslationJson(
 	fileService: CommunityTranslationFileService,
 	draft: TranslationContribution,
-): Promise<void> {
+) {
 	await fileService.saveFile({
 		purpose: 'translation',
 		text: serializeTranslationContribution(draft), mimeType: 'application/json',

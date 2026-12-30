@@ -242,14 +242,14 @@ export function normalizeLocalModelRelocation(value: unknown): LocalModelRelocat
 	});
 }
 
-export function localModelId(value: unknown): string {
+export function localModelId(value: unknown) {
 	if (typeof value !== 'string' || !MODEL_ID_PATTERN.test(value)) {
 		throw new TypeError('Unsupported local model id.');
 	}
 	return value;
 }
 
-export function localModelByteCount(value: unknown, label = 'byte count'): number {
+export function localModelByteCount(value: unknown, label = 'byte count') {
 	return bytes(value, label);
 }
 

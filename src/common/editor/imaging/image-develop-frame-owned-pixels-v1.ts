@@ -51,10 +51,10 @@ export class ImageDevelopFrameOwnedPixelsV1 {
 		Reflect.apply(SET, pixels, [new NativeBytes(buffer, offset, length)]);
 		return pixels;
 	}
-	buffer(pixels: Uint8Array<ArrayBuffer>): ArrayBuffer {
+	buffer(pixels: Uint8Array<ArrayBuffer>) {
 		return Reflect.apply(BUFFER, pixels, []) as ArrayBuffer;
 	}
-	retire(buffer: ArrayBuffer): void {
+	retire(buffer: ArrayBuffer) {
 		const backing = this.#backings.get(buffer);
 		if (backing === undefined) throw new TypeError('Develop backing has no active native owner.');
 		this.#backings.delete(buffer);

@@ -213,7 +213,7 @@ export function createBrowserAudioCodecRuntime(options: BrowserAudioCodecRuntime
 				signal,
 			})
 			: await client.encode({
-				format: format,
+				format,
 				input: staged.input,
 				frameCount: staged.frameCount,
 				channelCount: staged.media.channelCount,

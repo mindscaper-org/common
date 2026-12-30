@@ -26,8 +26,7 @@ export function encodeLtcFrame(frame: number, rate: TimecodeRate, module?: WebAs
 }
 
 export function decodeLtcFrame(bits: Uint8Array, rate: TimecodeRate): number | null {
-	if (bits.length !== 80 || !SYNC.every((bit, index) => bits[64 + index] === bit)) return null;
-	if ((rate === '30' || rate === '29.97df') && bits[10] !== (rate === '29.97df' ? 1 : 0)) return null;
+	if (bits.length !== 80 || !SYNC.every((bit, index) => bits[64 + index] === bit) || (rate === '30' || rate === '29.97df') && bits[10] !== (rate === '29.97df' ? 1 : 0)) return null;
 	const digits = DIGITS.map(([start, width]) => {
 		let value = 0;
 		for (let bit = 0; bit < width; bit += 1) value |= bits[start + bit] << bit;

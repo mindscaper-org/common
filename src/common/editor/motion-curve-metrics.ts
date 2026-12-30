@@ -33,7 +33,7 @@ export function compileMotionCurveMetrics(curveValue: CompiledInterpolationCurve
 }
 
 /** Convenience for a single query; graph widgets should retain compileMotionCurveMetrics instead. */
-export function evaluateMotionCurveSlope(curve: CompiledInterpolationCurve | null, position: Rational): number | null { return compileMotionCurveMetrics(curve).slopeAt(position); }
+export function evaluateMotionCurveSlope(curve: CompiledInterpolationCurve | null, position: Rational) { return compileMotionCurveMetrics(curve).slopeAt(position); }
 
 function bezierSlope(shape: Extract<InterpolationShape, { kind: 'bezier' }>, start: Rational, span: Rational, from: number, to: number, amount: number): number | null {
 	const normalized = (position: Rational) => { const value = divideRationals(subtractRationals(position, start), span); return value.num / value.den; };

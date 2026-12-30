@@ -74,7 +74,7 @@ export function assertUnifiedExactRetimeAuthority(
 	intent: VideoRetimeExportIntentV6,
 	context: UnifiedRetimePlanContext,
 	clip: UnifiedRetimeClipAuthority,
-): void {
+) {
 	assertRetimeAuthority(intent, context, clip, false);
 }
 
@@ -83,7 +83,7 @@ export function assertUnifiedExactRetimeStructureWithDeferredVfr(
 	intent: VideoRetimeExportIntentV6,
 	context: UnifiedRetimePlanContext,
 	clip: UnifiedRetimeClipAuthority,
-): void {
+) {
 	if (clip.sourceTiming.kind !== 'vfr' || clip.sourceTimingView !== null) {
 		throw new RangeError('Deferred timing validation applies only to an unresolved VFR source.');
 	}

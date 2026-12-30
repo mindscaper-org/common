@@ -167,7 +167,7 @@ export function createAssistanceTranscript(draft: TranscriptDraft): AssistanceTr
 	return Object.freeze({
 		schemaVersion: ASSISTANCE_TRANSCRIPT_SCHEMA_VERSION,
 		sourceId: assertNonEmptyString(draft?.sourceId, 'A transcript source id'),
-		sampleRate: sampleRate,
+		sampleRate,
 		language: draft.language === undefined || draft.language === null
 			? null
 			: assertNonEmptyString(draft.language, 'A transcript language'),

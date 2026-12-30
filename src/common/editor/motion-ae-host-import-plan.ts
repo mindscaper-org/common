@@ -119,7 +119,7 @@ function verifyGraph(plan: MotionAeImportPlan) {
 		for (let j = 0; j < comp.layers.length; j++) { const layer = comp.layers[j]; register(layer.id); layers[layer.id] = layer; }
 		for (let j = 0; j < comp.layers.length; j++) {
 			const layer = comp.layers[j];
-			if ((layer.kind === 'null' || layer.kind === 'text' || layer.kind === 'shape' || layer.kind === 'camera' || layer.kind === 'light') ? layer.sourceId !== null : layer.sourceId === null || !own(layer.kind === 'footage' ? footage : comps, layer.sourceId)) throw new Error('AE import layer source is unresolved.');
+			if (layer.kind === 'null' || layer.kind === 'text' || layer.kind === 'shape' || layer.kind === 'camera' || layer.kind === 'light' ? layer.sourceId !== null : layer.sourceId === null || !own(layer.kind === 'footage' ? footage : comps, layer.sourceId)) throw new Error('AE import layer source is unresolved.');
 			let parent = layer.parentId, visited = 0;
 			while (parent !== null) { if (!own(layers, parent)) throw new Error('AE import parent is unresolved.'); if (++visited > comp.layers.length) throw new Error('AE import parent cycle.'); parent = layers[parent].parentId; }
 			let matteId = layer.matte?.layerId ?? null; visited = 0;

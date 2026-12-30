@@ -34,7 +34,7 @@ function frequencyAt(position: number, scale: SpectrogramScale, minimum: number,
 	return spectrogramFrequencyAtFraction(position, scale, minimum, maximum);
 }
 
-export function spectralBandCenter(band: FrequencyBand, scale: SpectrogramScale, minimum: number, maximum: number): number {
+export function spectralBandCenter(band: FrequencyBand, scale: SpectrogramScale, minimum: number, maximum: number) {
 	const low = spectrogramFrequencyFraction(band.minimumFrequency, scale, minimum, maximum);
 	const high = spectrogramFrequencyFraction(band.maximumFrequency, scale, minimum, maximum);
 	return frequencyAt((low + high) / 2, scale, minimum, maximum);
@@ -61,7 +61,7 @@ export function moveSpectralBandCenter<T extends FrequencyBand>(
 	};
 }
 
-export function snapSpectralCenterToPeak(frequency: number, peaks: readonly number[]): number {
+export function snapSpectralCenterToPeak(frequency: number, peaks: readonly number[]) {
 	let nearest = frequency;
 	let distance = Infinity;
 	for (const peak of peaks) {

@@ -10,7 +10,7 @@ import { isNonArrayObject } from '../foundation/non-array-object.ts';
 export function remapProjectSourceReferences(
 	project: unknown,
 	sourceIdMap: ReadonlyMap<string, string>,
-): void {
+) {
 	if (!isRecord(project)) return;
 	const projectBin = isRecord(project.projectBin) ? project.projectBin : null;
 	for (const clip of [...records(project.clips), ...records(projectBin?.clips)]) {

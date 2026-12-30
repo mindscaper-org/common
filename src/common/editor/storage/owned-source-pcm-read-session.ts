@@ -106,7 +106,7 @@ export class OwnedSourcePcmReadSessionRepository {
 		return trackSourcePcmOpening(this.#openings, sourceId, abort, opening);
 	}
 
-	async releaseSessions(sourceIds?: ReadonlySet<string>): Promise<void> {
+	async releaseSessions(sourceIds?: ReadonlySet<string>) {
 		const openings = [...this.#openings].filter((opening) => !sourceIds || sourceIds.has(opening.sourceId));
 		// A provider may reopen while an aborted admission is still settling.
 		// Retire only the sessions owned when this cleanup started.

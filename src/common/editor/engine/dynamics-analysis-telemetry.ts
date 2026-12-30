@@ -72,12 +72,7 @@ function dynamicsAnalysisWindow(value: unknown): DynamicsAnalysisWindow | null {
 	const inputPeak = Number(message.inputPeak);
 	const outputPeak = Number(message.outputPeak);
 	const reductionDb = Number(message.reductionDb);
-	if (!Number.isSafeInteger(sequence) || sequence <= 0) return null;
-	if (!Number.isSafeInteger(frames) || frames <= 0) return null;
-	if (!Number.isFinite(seconds) || seconds <= 0) return null;
-	if (!Number.isFinite(inputPeak) || inputPeak < 0) return null;
-	if (!Number.isFinite(outputPeak) || outputPeak < 0) return null;
-	if (!Number.isFinite(reductionDb) || reductionDb > 0) return null;
+	if (!Number.isSafeInteger(sequence) || sequence <= 0 || !Number.isSafeInteger(frames) || frames <= 0 || !Number.isFinite(seconds) || seconds <= 0 || !Number.isFinite(inputPeak) || inputPeak < 0 || !Number.isFinite(outputPeak) || outputPeak < 0 || !Number.isFinite(reductionDb) || reductionDb > 0) return null;
 	return Object.freeze({
 		sequence,
 		effectType: typeof message.effectType === 'string' ? message.effectType : '',

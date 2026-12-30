@@ -28,7 +28,7 @@ export function cancelDraftEditOnEscape<Target extends DraftFieldTarget>(
 	guard: DraftBlurCommitGuard,
 	event: DraftFieldEscapeEvent<Target>,
 	restore: () => void,
-): void {
+) {
 	guard.cancelNextBlur = true;
 	restore();
 	event.preventDefault();

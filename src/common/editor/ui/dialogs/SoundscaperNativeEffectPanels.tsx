@@ -172,7 +172,7 @@ function PluginInstanceControls({ copy, state, disabled, perform, controller, br
 }
 
 /** Vamp entries share discovery management with effects, but are analysis-only. */
-export function nativePluginEntryCanInstantiateAsEffect(entry: NativePluginEntryView): boolean {
+export function nativePluginEntryCanInstantiateAsEffect(entry: NativePluginEntryView) {
 	return entry.kind !== 'analyzer' && entry.format.toLowerCase() !== 'vamp';
 }
 

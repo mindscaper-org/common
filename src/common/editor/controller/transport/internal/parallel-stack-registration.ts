@@ -32,7 +32,7 @@ const resources: ParallelStackRegistrationResources = {
 };
 
 /** Called only for the Soundscaper playback engine, never a renderer/export engine. */
-export function installParallelStackPlayback(engine: object, ports: ParallelStackRegistrationResources = resources): void {
+export function installParallelStackPlayback(engine: object, ports: ParallelStackRegistrationResources = resources) {
 	let failedConfiguration: string | null = null;
 	const workers = new AbortController();
 	registerParallelStackPlayback(engine, async (request, signal) => {

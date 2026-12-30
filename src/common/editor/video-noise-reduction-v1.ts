@@ -58,7 +58,7 @@ export function prepareNoiseReductionEffectV1(value: unknown): Readonly<Prepared
 /** Scalar accumulators come from admitted original-byte neighborhoods. Luma
  * weight <=65,280; doubled sum <=33,292,800. Chroma doubled signed sum remains
  * below 558 million, including the rounded 25-tap spatial weights. */
-export function noiseReductionLumaV1(prepared: PreparedNoiseReductionEffectV1, original: number, sum: number, weight: number, minimum: number, maximum: number): number {
+export function noiseReductionLumaV1(prepared: PreparedNoiseReductionEffectV1, original: number, sum: number, weight: number, minimum: number, maximum: number) {
 	if (!PREPARED.has(prepared)) throw new TypeError('An owning prepared noise reduction effect is required.');
 	if (!prepared.enabled || prepared.luminanceQ8 === 0 || weight === 0) return original;
 	const mean = Math.floor((2 * sum + weight) / (2 * weight));
@@ -67,7 +67,7 @@ export function noiseReductionLumaV1(prepared: PreparedNoiseReductionEffectV1, o
 	return original + Math.floor(((mean - original) * strength + 128) / 256);
 }
 
-export function noiseReductionChromaV1(prepared: PreparedNoiseReductionEffectV1, original: number, sum: number, weight: number): number {
+export function noiseReductionChromaV1(prepared: PreparedNoiseReductionEffectV1, original: number, sum: number, weight: number) {
 	if (!PREPARED.has(prepared)) throw new TypeError('An owning prepared noise reduction effect is required.');
 	if (!prepared.enabled || prepared.colorQ8 === 0 || weight === 0) return original;
 	const mean = Math.floor((2 * sum + weight) / (2 * weight));

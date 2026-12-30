@@ -353,7 +353,7 @@ export function resolveVideoKeyframeExportFrameCount(
 	sampleRateValue: number,
 	frameRateValue: RationalInput,
 	pictureCadence?: Readonly<{ startFrame: number; marker: unknown }>,
-): number {
+) {
 	const durationFrames = positiveSafeInteger(durationFramesValue, 'durationFrames');
 	const sampleRate = positiveSafeInteger(sampleRateValue, 'sampleRate');
 	const frameRate = positiveRational(frameRateValue, 'frameRate');

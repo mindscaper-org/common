@@ -187,7 +187,7 @@ export function routeClipHandleKeyboard(event: KeyEvent, ports: Ports): boolean 
 			const shape = focused[shapeField] ?? 2;
 			const gain = clipFadeShapeGain(0.5, focused[shapeField]);
 			const step = event.shiftKey ? 0.2 : 0.05;
-			ports.updateFade(focused.id, { [shapeField]: fadeShapeAtPointer(shape, 0, (event.key === 'ArrowUp' ? -step : step), 1, Math.SQRT1_2, gain) });
+			ports.updateFade(focused.id, { [shapeField]: fadeShapeAtPointer(shape, 0, event.key === 'ArrowUp' ? -step : step, 1, Math.SQRT1_2, gain) });
 		}
 		return stop();
 	}

@@ -371,8 +371,7 @@ function timeSelectionRegion(
 	project: ControllerProject,
 ): Readonly<{ startFrame: number; endFrame: number }> | null {
 	const selection = resolveSelectionRange(project);
-	if (!selection) return null;
-	if (!Number.isSafeInteger(selection.startFrame) || !Number.isSafeInteger(selection.endFrame)) return null;
+	if (!selection || !Number.isSafeInteger(selection.startFrame) || !Number.isSafeInteger(selection.endFrame)) return null;
 	return selection.endFrame > selection.startFrame
 		? { startFrame: selection.startFrame, endFrame: selection.endFrame }
 		: null;

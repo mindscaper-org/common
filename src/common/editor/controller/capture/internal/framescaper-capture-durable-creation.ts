@@ -194,7 +194,7 @@ export async function markCaptureCreationCleanupPending(
 export async function cleanupCaptureCreation(
 	ports: CaptureCreationPorts,
 	creation: FramescaperCaptureSessionCreationV1,
-): Promise<void> {
+) {
 	const published = await ports.manifests.load(creation.projectFence.projectId, creation.sessionId);
 	if (published) {
 		assertPublishedCreation(creation, published);

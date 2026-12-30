@@ -4,7 +4,7 @@ const MAXIMUM_AUTHORED_SCALE = 100;
 const MINIMUM_AUTHORED_SCALE = 0.01;
 
 /** Compare two composed affine scalars, tolerating their round-trip through the matrix. */
-export function nearlyEqualVideoFfmpegScalar(left: number, right: number): boolean {
+export function nearlyEqualVideoFfmpegScalar(left: number, right: number) {
 	const scale = Math.max(1, Math.abs(left), Math.abs(right));
 	return Math.abs(left - right) <= scale * 1e-9;
 }
@@ -16,7 +16,7 @@ export function nearlyEqualVideoFfmpegScalar(left: number, right: number): boole
  * exactly as the orthogonality check admits its own round-trip error, while still
  * refusing a scale that genuinely overshoots.
  */
-export function withinAuthoredVideoFfmpegScale(value: number): boolean {
+export function withinAuthoredVideoFfmpegScale(value: number) {
 	if (value < MINIMUM_AUTHORED_SCALE
 		&& !nearlyEqualVideoFfmpegScalar(value, MINIMUM_AUTHORED_SCALE)) return false;
 	return value <= MAXIMUM_AUTHORED_SCALE

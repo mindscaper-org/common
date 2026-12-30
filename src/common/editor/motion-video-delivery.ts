@@ -14,7 +14,7 @@ export interface MotionVideoAudioOptions { readonly sampleRate: number; readonly
 export interface MotionVideoAudioDelivery extends MotionVideoAudioOptions {
 	readonly codec: 'aac' | 'opus'; readonly bitrate: number; readonly sampleCount: number; readonly maximumPacketCount: number;
 }
-export function motionVideoAudioBoundary(frame: number, plan: MotionRenderPlan, sampleRate: number): number {
+export function motionVideoAudioBoundary(frame: number, plan: MotionRenderPlan, sampleRate: number) {
 	const numerator = BigInt(frame) * BigInt(sampleRate) * BigInt(plan.frameRate.den); const denominator = BigInt(plan.frameRate.num);
 	const count = (numerator + denominator - 1n) / denominator;
 	if (count > BigInt(Number.MAX_SAFE_INTEGER)) throw new RangeError('Motion video exceeds exact audio sample coordinates.');
@@ -35,7 +35,7 @@ export interface MotionVideoDelivery {
 	readonly plan: MotionRenderPlan; readonly format: MotionVideoFormat;
 	readonly bitrate: number; readonly background: MotionVideoBackground;
 }
-export function motionVideoCanvasSupported(format: MotionVideoFormat, width: number, height: number): boolean {
+export function motionVideoCanvasSupported(format: MotionVideoFormat, width: number, height: number) {
 	return format !== 'mp4' || width % 2 === 0 && height % 2 === 0;
 }
 /** The pinned muxer retains packet indexes: admit that finite closure before acquiring output. */
@@ -53,7 +53,7 @@ export function normalizeMotionVideoDelivery(options: { readonly plan: MotionRen
 	return Object.freeze({ plan, format: options.format, bitrate: motionInteger(options.bitrate ?? 8_000_000, 'video bitrate', 100_000, 200_000_000), background: Object.freeze(background) });
 }
 /** Integer microseconds, rounded only once from exact rational frame coordinates. */
-export function motionVideoFrameTimestamp(index: number, rate: Readonly<{ num: number; den: number }>): number {
+export function motionVideoFrameTimestamp(index: number, rate: Readonly<{ num: number; den: number }>) {
 	motionInteger(index, 'video frame index'); motionInteger(rate.num, 'video rate numerator', 1); motionInteger(rate.den, 'video rate denominator', 1);
 	const numerator = BigInt(index) * 1_000_000n * BigInt(rate.den); const denominator = BigInt(rate.num);
 	const timestamp = (numerator * 2n + denominator) / (denominator * 2n);

@@ -28,7 +28,7 @@ function band(params: Readonly<Record<string, number>>, position: number, suffix
 
 /** Admitted, owned numbers only. Coordinates are extended encoded sRGB, never
  * bytes. Only chroma/adaptive weights use a bounded domain; RGB remains unclipped. */
-export function writeLinearChromaEncodedV1(effect: LinearChromaEffectV1, red: number, green: number, blue: number, target: LinearColorChannelsV1): void {
+export function writeLinearChromaEncodedV1(effect: LinearChromaEffectV1, red: number, green: number, blue: number, target: LinearColorChannelsV1) {
 	target.red = red; target.green = green; target.blue = blue;
 	if (effect.type === 'chroma-v1') {
 		const saturation = 1 + effect.params.saturation / 100, firstY = luma(red, green, blue);

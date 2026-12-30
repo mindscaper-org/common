@@ -268,12 +268,12 @@ class Cursor {
 
 	get done(): boolean { return this.position === this.bytes.byteLength; }
 
-	byte(): number {
+	byte() {
 		if (this.position >= this.bytes.byteLength) throw new RangeError('Unexpected end of WebAssembly binary.');
 		return this.bytes[this.position++]!;
 	}
 
-	u32(): number {
+	u32() {
 		let result = 0;
 		for (let shift = 0; shift < 35; shift += 7) {
 			const byte = this.byte();
@@ -286,7 +286,7 @@ class Cursor {
 		throw new RangeError('Invalid unsigned LEB128.');
 	}
 
-	i32(): number {
+	i32() {
 		let result = 0;
 		let shift = 0;
 		let byte = 0;
@@ -300,7 +300,7 @@ class Cursor {
 		return result | 0;
 	}
 
-	text(): string {
+	text() {
 		const length = this.u32();
 		const end = this.position + length;
 		if (end > this.bytes.byteLength) throw new RangeError('Invalid WebAssembly name length.');
@@ -317,7 +317,7 @@ class Cursor {
 		return section;
 	}
 
-	requireDone(): void {
+	requireDone() {
 		if (!this.done) throw new RangeError('Unexpected data in WebAssembly section.');
 	}
 }

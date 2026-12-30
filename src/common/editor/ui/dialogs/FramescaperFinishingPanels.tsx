@@ -255,7 +255,7 @@ function motionAnalysisStatus(
 	});
 }
 
-export function targetToken(target: Readonly<{ readonly kind: string; readonly id: string }>): string {
+export function targetToken(target: Readonly<{ readonly kind: string; readonly id: string }>) {
 	return `${target.kind}:${target.id}`;
 }
 
@@ -278,11 +278,11 @@ export function records(value: unknown): Array<Record<string, unknown>> {
 	)) : [];
 }
 
-export function record(value: unknown): Record<string, unknown> {
+export function record(value: unknown) {
 	return isNonArrayObject(value)
 		? value as Record<string, unknown> : {};
 }
 
-export function text(copy: Readonly<Record<string, string>>, key: string, fallback: string): string {
+export function text(copy: Readonly<Record<string, string>>, key: string, fallback: string) {
 	return copy[`ui.framescaperFinishing.${key}`] || copy[key] || fallback;
 }

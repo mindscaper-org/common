@@ -32,12 +32,12 @@ const ADM_SEQUENCE_STRUCTURAL_CHUNK_IDS = new Set([
 	'RIFF', 'RF64', 'BW64', 'ds64', 'fmt ', 'data', 'fact',
 ]);
 
-export function shouldPreserveWavOpaqueRiffChunk(id: string, listType: string | null): boolean {
+export function shouldPreserveWavOpaqueRiffChunk(id: string, listType: string | null) {
 	if (WRITER_OWNED_CHUNK_IDS.has(id)) return false;
 	return id !== 'LIST' || (listType !== 'adtl' && listType !== 'INFO');
 }
 
-export function shouldPreserveWavAdmRiffSequenceChunk(id: string): boolean {
+export function shouldPreserveWavAdmRiffSequenceChunk(id: string) {
 	return !ADM_SEQUENCE_STRUCTURAL_CHUNK_IDS.has(id);
 }
 
@@ -49,7 +49,7 @@ export function normalizeWavOpaqueRiffChunks(value: unknown): readonly WavOpaque
 	});
 }
 
-export function normalizeWavAdmRiffChunkSequence(value: unknown): readonly WavRiffChunkSequenceEntry[] {
+export function normalizeWavAdmRiffChunkSequence(value: unknown) {
 	return normalizeRiffChunkEntries(value, {
 		name: 'ADM RIFF chunk sequence',
 		accept: (id) => shouldPreserveWavAdmRiffSequenceChunk(id),
@@ -192,7 +192,7 @@ function warning(message: string): WavOpaqueRiffCaptureWarning {
 	return Object.freeze({ code: 'adm-opaque-chunk-preservation-incomplete', message });
 }
 
-export function wavOpaqueRiffPreservationWarning(message: string): WavOpaqueRiffCaptureWarning {
+export function wavOpaqueRiffPreservationWarning(message: string) {
 	return warning(message);
 }
 

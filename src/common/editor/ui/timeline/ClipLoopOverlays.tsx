@@ -68,8 +68,7 @@ export function ClipLoopOverlays({ rootRef, clips, startFrame, endFrame, pixelsP
 				onMouseDown={event => { event.preventDefault(); event.stopPropagation(); }}
 				onClick={event => { event.stopPropagation(); }} onDoubleClick={event => { event.stopPropagation(); }}
 				onKeyDown={event => {
-					if (event.ctrlKey || event.metaKey || event.altKey) return;
-					if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+					if (event.ctrlKey || event.metaKey || event.altKey || event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
 					event.preventDefault(); event.stopPropagation();
 					const delta = (event.key === 'ArrowRight' ? 1 : -1) * (event.shiftKey ? Math.max(1, Math.round(sampleRate / 100)) : loop.periodFrames);
 					onChange(clip.id, { loop: { periodFrames: loop.periodFrames, durationFrames: Math.max(1, normalized.durationFrames + delta),

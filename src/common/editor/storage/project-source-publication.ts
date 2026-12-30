@@ -13,7 +13,7 @@ export async function publishProjectSources(
 	stores: Readonly<{ sources: IDBObjectStore; mediaAssets: IDBObjectStore }>,
 	sourceIds: Iterable<string>,
 	assertions?: StagedMediaAssertions,
-): Promise<void> {
+) {
 	let batch: string[] = [];
 	for (const sourceId of sourceIds) {
 		batch.push(sourceId);

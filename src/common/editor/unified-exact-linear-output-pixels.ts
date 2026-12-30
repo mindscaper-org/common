@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 /** Ordinary output planes can encode opaque pixels directly and clear transparent pixels. */
-export function encodeLinearOutputPixels(pixels: Uint8Array, source: Float64Array, encode: (channel: number) => number): void {
+export function encodeLinearOutputPixels(pixels: Uint8Array, source: Float64Array, encode: (channel: number) => number) {
 	for (let offset = 0; offset < pixels.length; offset += 4) {
 		const alpha = source[offset + 3];
 		if (alpha >= 1) {

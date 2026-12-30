@@ -36,7 +36,7 @@ export function normalizeImageDevelopStateV1OrV2(value: unknown): ImageDevelopSt
 	throw new RangeError('Unsupported photo develop process version.');
 }
 
-export function defaultImageDevelopStateV2(): ImageDevelopStateV2 {
+export function defaultImageDevelopStateV2() {
 	return normalizeImageDevelopStateV2({ ...defaultImageDevelopStateV1(), processVersion: 2 });
 }
 

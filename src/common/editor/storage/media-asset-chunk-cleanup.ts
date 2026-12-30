@@ -11,7 +11,7 @@ import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 /** Reclaim old fallback chunks only after reading their current owners. */
 export async function cleanupStaleMediaChunks(
 	port: StorageRepositoryPort, retainedTokens: ReadonlySet<string>, cutoff: number,
-): Promise<void> {
+) {
 	const database = await port.database();
 	if (!database) {
 		const currentTokens = new Set(retainedTokens);

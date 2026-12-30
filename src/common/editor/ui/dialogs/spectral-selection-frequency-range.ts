@@ -5,7 +5,7 @@ export function spectralSelectionFrequencyRangeValid(
 	minimumDraft: number | string,
 	maximumDraft: number | string,
 	nyquist: number,
-): boolean {
+) {
 	if (!String(minimumDraft).trim() || !String(maximumDraft).trim()) return false;
 	const minimum = Number(minimumDraft);
 	const maximum = Number(maximumDraft);

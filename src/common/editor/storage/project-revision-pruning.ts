@@ -16,7 +16,7 @@ export async function pruneProjectRevisions(
 	port: StorageRepositoryPort,
 	projectId: string,
 	revisionLimit: number,
-): Promise<void> {
+) {
 	const database = await port.database();
 	const { records, current } = !database
 		? {

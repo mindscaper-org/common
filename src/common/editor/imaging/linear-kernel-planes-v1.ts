@@ -55,12 +55,12 @@ export function captureLinearKernelScratchV1(value: unknown, expectedBytes: numb
 
 /** Certify all channels before touching one destination pixel. Float32 stage
  * rounding belongs here; output alpha is supplied by its owning operation. */
-export function writeLinearKernelPixelV1(target: Float32Array<ArrayBuffer>, offset: number, red: number, green: number, blue: number, alpha: number): void {
+export function writeLinearKernelPixelV1(target: Float32Array<ArrayBuffer>, offset: number, red: number, green: number, blue: number, alpha: number) {
 	const r = Math.fround(red), g = Math.fround(green), b = Math.fround(blue), a = Math.fround(alpha);
 	if (!Number.isFinite(r) || !Number.isFinite(g) || !Number.isFinite(b) || !Number.isFinite(a) || alpha < 0 || alpha > 1) throw new RangeError('Linear kernel output exceeds finite Float32 RGB or unit alpha.');
 	target[offset] = r; target[offset + 1] = g; target[offset + 2] = b; target[offset + 3] = a;
 }
 
 /** Odd extended sRGB transfer, with no clipping or quantization. */
-export function linearKernelEncodedV1(value: number): number { const n = Math.abs(value); return Math.sign(value) * (n <= 0.0031308 ? n * 12.92 : 1.055 * n ** (1 / 2.4) - 0.055); }
-export function linearKernelDecodedV1(value: number): number { const n = Math.abs(value); return Math.sign(value) * (n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4); }
+export function linearKernelEncodedV1(value: number) { const n = Math.abs(value); return Math.sign(value) * (n <= 0.0031308 ? n * 12.92 : 1.055 * n ** (1 / 2.4) - 0.055); }
+export function linearKernelDecodedV1(value: number) { const n = Math.abs(value); return Math.sign(value) * (n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4); }

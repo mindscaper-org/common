@@ -9,7 +9,7 @@ type ErrorLike = Readonly<{
 }>;
 
 /** Preserve bounded nested failure causes when a status surface cannot expose Error objects. */
-export function errorDiagnosticMessage(error: unknown, fallback: string): string {
+export function errorDiagnosticMessage(error: unknown, fallback: string) {
 	const messages: string[] = [];
 	collect(error, messages, new Set<object>(), 0);
 	return messages.length > 0 ? messages.join(' → ') : fallback;

@@ -27,7 +27,7 @@ export function handleRecordingInputEvent(
 	return true;
 }
 
-export function normalizeRecordingTimeout(value: unknown, phase: 'start' | 'stop'): number {
+export function normalizeRecordingTimeout(value: unknown, phase: 'start' | 'stop') {
 	const number = Number(value);
 	if (!Number.isSafeInteger(number) || number < 1 || number > 60_000) {
 		throw new RangeError(`Recording ${phase}TimeoutMs must be between 1 and 60000 milliseconds.`);

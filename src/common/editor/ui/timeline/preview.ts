@@ -196,8 +196,7 @@ export function pcmWindowCoversProjectedClip(
 	}>,
 	project: AudioWarpRuntimeProject | null | undefined = null,
 ): boolean {
-	if (!window?.channels?.length) return false;
-	if (window.sourceId && clip.sourceId && window.sourceId !== clip.sourceId) return false;
+	if (!window?.channels?.length || window.sourceId && clip.sourceId && window.sourceId !== clip.sourceId) return false;
 	return sourceWindowCoversProjectedClip(window, clip, project);
 }
 
@@ -225,8 +224,7 @@ export function peakWindowCoversProjectedClip(
 	project: AudioWarpRuntimeProject | null | undefined,
 	pixelWidth: number,
 ): boolean {
-	if (!window?.channels?.length || !(window.blockSize > 0) || !(pixelWidth > 0)) return false;
-	if (window.sourceId && clip.sourceId && window.sourceId !== clip.sourceId) return false;
+	if (!window?.channels?.length || !(window.blockSize > 0) || !(pixelWidth > 0) || window.sourceId && clip.sourceId && window.sourceId !== clip.sourceId) return false;
 	const range = projectedClipSourceRange(clip, project);
 	if (range === null || window.startFrame > Math.floor(range.startFrame)
 		|| window.endFrame < Math.ceil(range.endFrame)) return false;

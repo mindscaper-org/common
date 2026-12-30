@@ -64,7 +64,7 @@ export interface VideoRetimeExactOrdinalOracle {
 /** Validate one closed V6 wire without requiring its external timing assets. */
 export function normalizeVideoRetimeExportIntentV6Wire(
 	value: unknown,
-): VideoRetimeExportIntentV6 {
+) {
 	return captureIntent(value).intent;
 }
 

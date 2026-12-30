@@ -54,7 +54,7 @@ function resolveDocument() {
 	invalidateFont();
 }
 
-export function timelineLabelFontRevision(): number {
+export function timelineLabelFontRevision() {
 	resolveDocument();
 	return fontRevision;
 }
@@ -65,7 +65,7 @@ export function subscribeTimelineLabelFonts(listener: () => void): () => void {
 	return () => { listeners.delete(listener); };
 }
 
-export function pointLabelWidth(title: string, metrics: TimelineLabelMetrics): number {
+export function pointLabelWidth(title: string, metrics: TimelineLabelMetrics) {
 	resolveDocument();
 	if (measureContext === undefined) measureContext = ownerDocument?.createElement('canvas').getContext?.('2d') ?? null;
 	const nextFont = `500 ${metrics.fontSizePx}px Inter, sans-serif`;

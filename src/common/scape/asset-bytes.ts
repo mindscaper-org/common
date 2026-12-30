@@ -17,7 +17,7 @@ export function scapeHashingStream(
 	return hashingStream(stream, digest, signal, throwIfScapeAborted);
 }
 
-export function verifyScapeAssetBytes(bytes: Uint8Array, descriptor: ScapeDescriptor, label: string): void {
+export function verifyScapeAssetBytes(bytes: Uint8Array, descriptor: ScapeDescriptor, label: string) {
 	verifyScapeExtractedAsset(descriptor, digestBytes(bytes), bytes.byteLength, label);
 }
 
@@ -26,7 +26,7 @@ export function verifyScapeExtractedAsset(
 	digest: string,
 	size: number,
 	label: string,
-): void {
+) {
 	if (size !== descriptor.size) throw new Error(`${label} has an unexpected size.`);
 	if (digest !== descriptor.sha256) throw new Error(`${label} failed SHA-256 verification.`);
 }

@@ -36,7 +36,7 @@ export function VideoPreviewOpenFxStatus({ issue, copy }) {
 		.map(({ instanceId, mode }) => `${instanceId}:${mode}`);
 	return (
 		<div className="kw-audio-editor__video-preview-status" data-video-preview-openfx-warning role="status">
-			{(copy['ui.videoPreview.videoPreviewOpenFxDegraded'] || copy.videoPreviewOpenFxDegraded || VIDEO_PREVIEW_ADDITIONAL_COPY.videoPreviewOpenFxDegraded)}
+			{copy['ui.videoPreview.videoPreviewOpenFxDegraded'] || copy.videoPreviewOpenFxDegraded || VIDEO_PREVIEW_ADDITIONAL_COPY.videoPreviewOpenFxDegraded}
 			<small>{boundedVideoPreviewOmissionSummary(rows)}</small>
 		</div>
 	);

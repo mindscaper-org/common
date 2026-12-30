@@ -54,8 +54,7 @@ export function createBusNoiseProfileRenderProject(
 		automationLanes: Array.isArray(project.automationLanes) ? project.automationLanes.filter(lane => {
 			const address = (lane as { address?: { kind?: string; edgeId?: string; effectId?: string;
 				strip?: { kind?: string; id?: string } } }).address;
-			if (address?.kind === 'edge' && (suppressedIds.has(address.edgeId ?? '') || !retainedEdgeIds.has(address.edgeId ?? ''))) return false;
-			if (address?.strip?.kind === 'master') return false;
+			if (address?.kind === 'edge' && (suppressedIds.has(address.edgeId ?? '') || !retainedEdgeIds.has(address.edgeId ?? '')) || address?.strip?.kind === 'master') return false;
 			if (address?.strip?.kind !== 'mixer-node' || address.strip.id !== busId) return true;
 			return address.kind === 'effect' && prefixIds.has(address.effectId);
 		}) : [],

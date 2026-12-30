@@ -81,7 +81,7 @@ export class OpfsSyncRepositoryBridge {
 		blob: BlobLike,
 		signal?: AbortSignal,
 		stagedAbort?: StageWriterAbort,
-	): Promise<boolean> {
+	) {
 		return this.#writeBody(directory, operationId, path, blob, signal, stagedAbort);
 	}
 
@@ -92,7 +92,7 @@ export class OpfsSyncRepositoryBridge {
 		bytes: ArrayBuffer,
 		signal?: AbortSignal,
 		stagedAbort?: StageWriterAbort,
-	): Promise<boolean> {
+	) {
 		return this.#writeBody(directory, operationId, path, bytes, signal, stagedAbort);
 	}
 
@@ -192,7 +192,7 @@ export class OpfsSyncRepositoryBridge {
 		return available && this.#workerIsAvailable();
 	}
 
-	close(): void { this.#client?.close(); }
+	close() { this.#client?.close(); }
 
 	#workerIsAvailable() {
 		return this.#client?.isAvailable?.() ?? true;
@@ -203,12 +203,12 @@ export class OpfsSyncRepositoryBridge {
  * A read view of the same bytes that no single caller's cancellation can reject, for reads whose
  * result is shared between readers with independent lifetimes.
  */
-export function sharedReadable(file: BlobLike): BlobLike {
+export function sharedReadable(file: BlobLike) {
 	return file instanceof OpfsSyncReadableBlob ? file.withoutSignal() : file;
 }
 
 /** Rebind request lifetime while retaining fresh positional reads and size checks. */
-export function positionalReadableWithSignal(file: BlobLike, signal?: AbortSignal): BlobLike | null {
+export function positionalReadableWithSignal(file: BlobLike, signal?: AbortSignal) {
 	return file instanceof OpfsSyncReadableBlob ? file.withSignal(signal) : null;
 }
 
@@ -241,7 +241,7 @@ class OpfsSyncReadableBlob implements BlobLike {
 		).withType(contentType);
 	}
 
-	withoutSignal(): BlobLike {
+	withoutSignal() {
 		return this.withSignal();
 	}
 

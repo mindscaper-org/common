@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 /** Native dropdown portals keep the dialog authority of their actual trigger. */
-export function portalDialogOwnsShortcuts(element: Element): boolean {
+export function portalDialogOwnsShortcuts(element: Element) {
 	const listbox = element.closest('[role="listbox"]');
 	const identity = listbox?.getAttribute('id');
 	const document = element.ownerDocument;

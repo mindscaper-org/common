@@ -12,7 +12,7 @@ interface FrequencyRange {
 	readonly maximumFrequency: number;
 }
 
-export function verticalRulerWheelZoom(current: number, delta: number): number {
+export function verticalRulerWheelZoom(current: number, delta: number) {
 	return Math.max(0, Math.min(MAXIMUM_WAVEFORM_VERTICAL_ZOOM, current - Math.sign(delta)));
 }
 

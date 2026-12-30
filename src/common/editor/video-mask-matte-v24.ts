@@ -194,7 +194,7 @@ export function normalizeVideoMaskMatteGraphV1(value: unknown): VideoMaskMatteGr
 	});
 }
 
-export function validateVideoMaskMatteGraphV1(value: unknown): VideoMaskMatteGraphV1 {
+export function validateVideoMaskMatteGraphV1(value: unknown) {
 	return normalizeVideoMaskMatteGraphV1(value);
 }
 
@@ -350,7 +350,7 @@ function colorRange(value: unknown, name: string, id: string): VideoColorRangeMa
 }
 
 /** A scoped evaluator caches only reachable coverage and one feather scratch span. */
-export function videoMaskMatteWorkingBytesV1(graph: Readonly<VideoMaskMatteGraphV1>, width: number, height: number): number {
+export function videoMaskMatteWorkingBytesV1(graph: Readonly<VideoMaskMatteGraphV1>, width: number, height: number) {
 	const nodes = new Map(graph.nodes.map(node => [node.id, node]));
 	const reached = new Set<string>();
 	let feather = false, currentFrame = false;

@@ -7,7 +7,7 @@ export function createStreamingSamplePeakAnalyzer(options: Readonly<{ sampleRate
 	if (!Number.isSafeInteger(channelCount) || channelCount < 1) throw new RangeError('A positive analysis channel count is required.');
 	let peakAmplitude = 0, result: Readonly<{ peakAmplitude: number; integratedLufs: null }> | null = null;
 	return Object.freeze({
-		push(channels: readonly Float32Array[]): void {
+		push(channels: readonly Float32Array[]) {
 			if (result) throw new Error('Cannot add PCM after analysis has finished.');
 			if (!Array.isArray(channels) || channels.length !== channelCount) throw new RangeError(`Expected ${channelCount} PCM channels.`);
 			const frames = channels[0]?.length;

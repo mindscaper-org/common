@@ -16,12 +16,12 @@ const nativeConnections = new WeakMap<object, NativeConnection>();
 const noSubscription = () => () => undefined;
 const noNativeState = () => null;
 let active: Readonly<{ owner: object; close(): void }> | null = null;
-export async function disposeFramescaperCompositionLinks(controller: SuccessorController): Promise<void> {
+export async function disposeFramescaperCompositionLinks(controller: SuccessorController) {
 	if (active?.owner === controller) active.close(); connections.get(controller)?.dispose(); connections.delete(controller);
 	const native = nativeConnections.get(controller); await native?.dispose();
 	if (nativeConnections.get(controller) === native) nativeConnections.delete(controller);
 }
-export function openFramescaperCompositionLinksDialog(controller: SuccessorController, context: SuccessorContext): void {
+export function openFramescaperCompositionLinksDialog(controller: SuccessorController, context: SuccessorContext) {
 	active?.close(); let connection = connections.get(controller); if (!connection) { connection = createFramescaperCompositionConnection(controller, context); connections.set(controller, connection); }
 	const files = framescaperNativeMotionFiles(); let native = nativeConnections.get(controller); if (!native && files) { native = createFramescaperNativeCompositionConnection(controller, context, files); nativeConnections.set(controller, native); }
 	const focus = document.activeElement; const host = document.createElement('div'); document.body.append(host); const root = createRoot(host);

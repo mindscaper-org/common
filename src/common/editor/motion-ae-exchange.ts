@@ -9,7 +9,7 @@ import { isObjectValue } from '../foundation/object-value.ts';
 import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 /** Portable package paths never contain source-machine paths or platform aliases. */
-export function motionAeMediaPath(value: unknown): string {
+export function motionAeMediaPath(value: unknown) {
 	const path = motionString(value, 'AE media path', 256);
 	if (!/^media\/[A-Za-z0-9][A-Za-z0-9_-]{0,127}\.[A-Za-z0-9]{1,12}$/u.test(path)
 		|| /^media\/(?:CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9])\./iu.test(path)) throw new TypeError('AE media path must be a portable file inside media/.');
@@ -129,7 +129,7 @@ export function normalizeMotionAeExchange(value: unknown): MotionAeExchange {
 	validateClosure(result); requireByteBudget(JSON.stringify(result)); return freezeMotionValue(result);
 }
 /** Bound direct unknown-object callers too, before copying property values or serializing them. */
-export function admitMotionAeCustodyInput(value: unknown): void {
+export function admitMotionAeCustodyInput(value: unknown) {
 	let units = 0;
 	const active = new Set<object>();
 	function inspect(item: unknown, depth: number) {
@@ -162,4 +162,4 @@ function requireByteBudget(text: string) {
 	if (text.length > limits.jsonBytes || new TextEncoder().encode(text).byteLength > limits.jsonBytes) throw new RangeError('AE exchange JSON byte budget exceeded.');
 }
 export function parseMotionAeExchange(text: string): MotionAeExchange { requireByteBudget(text); return normalizeMotionAeExchange(JSON.parse(text) as unknown); }
-export function serializeMotionAeExchange(value: MotionAeExchange): string { return JSON.stringify(normalizeMotionAeExchange(value)); }
+export function serializeMotionAeExchange(value: MotionAeExchange) { return JSON.stringify(normalizeMotionAeExchange(value)); }

@@ -21,7 +21,7 @@ export function inverseMotionShapeMatrix(m: MotionShapeMatrix): MotionShapeMatri
 	if (inverse.some((value) => !Number.isFinite(value))) throw new RangeError('Motion shape inverse exceeds its rendering range.');
 	return inverse;
 }
-export function assertMotionRepeaterScalePowers(scale: Repeater['transform']['scale'], offset: number, copies: number): void {
+export function assertMotionRepeaterScalePowers(scale: Repeater['transform']['scale'], offset: number, copies: number) {
 	if (copies <= 0) return;
 	const first = offset, last = Math.ceil(copies) - 1 + offset;
 	if (scale.some(axis => !Number.isFinite(axis ** first) || !Number.isFinite(axis ** last))) throw new RangeError('Copy scale and Offset produce an undefined scale power. Use positive scales or choose an offset with finite scale powers.');
@@ -35,11 +35,11 @@ export function motionRepeaterMatrix(operator: Repeater, index: number): MotionS
 	if (matrix.some((v) => !Number.isFinite(v))) throw new RangeError('Motion repeater scale has an undefined fractional or negative power; use positive scales or an integer offset.');
 	return matrix;
 }
-export function motionRepeaterOpacity(operator: Repeater, index: number): number {
+export function motionRepeaterOpacity(operator: Repeater, index: number) {
 	const progress = operator.copies <= 1 ? 0 : Math.min(1, index / (operator.copies - 1));
 	return (operator.startOpacity + (operator.endOpacity - operator.startOpacity) * progress) * Math.min(1, operator.copies - index);
 }
-export function assertMotionShapeOperator(operator: MotionEvaluatedShapeOperator): void {
+export function assertMotionShapeOperator(operator: MotionEvaluatedShapeOperator) {
 	if (operator.kind === 'boolean') return;
 	const scalars = operator.kind === 'trim-paths' ? [operator.start, operator.end] : [operator.startOpacity, operator.endOpacity];
 	if (scalars.some((v) => !Number.isFinite(v) || v < 0 || v > 1)) throw new RangeError(`Motion ${operator.kind} fractions must be in the unit range.`);

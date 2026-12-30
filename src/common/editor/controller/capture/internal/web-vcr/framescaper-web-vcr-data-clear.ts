@@ -20,7 +20,7 @@ export interface FramescaperWebVcrDataClearOptions {
 /** Preserves the primary clear error while rebuilding authority after destructive dispatch. */
 export async function clearFramescaperWebVcrBrowserData(
 	options: Readonly<FramescaperWebVcrDataClearOptions>,
-): Promise<void> {
+) {
 	let recovery: 'preview' | 'guest' | 'superseded' = 'preview';
 	async function acceptReplacement(snapshot: Readonly<WebVcrSnapshot>): Promise<void> {
 		if (snapshot.sessionId !== null && snapshot.phase !== 'closed') recovery = 'preview';

@@ -77,7 +77,7 @@ export class WorkerRequestBroker {
 
 	get size(): number { return this.entries.size; }
 
-	has(id: string): boolean { return this.entries.has(id); }
+	has(id: string) { return this.entries.has(id); }
 
 	get<Context = unknown>(id: string): Readonly<WorkerRequestEntry<Context>> | null {
 		return (this.entries.get(id) as MutableWorkerRequestEntry & WorkerRequestEntry<Context> | undefined) || null;
@@ -144,7 +144,7 @@ export class WorkerRequestBroker {
 		for (const id of [...this.entries.keys()]) this.reject(id, error);
 	}
 
-	dispose(error: Error = new WorkerBrokerDisposedError()): void {
+	dispose(error: Error = new WorkerBrokerDisposedError()) {
 		if (this.disposed) return;
 		this.disposed = true;
 		this.rejectAll(error);
@@ -185,7 +185,7 @@ export class WorkerRequestBroker {
 	}
 }
 
-export function normalizeWorkerRequestTimeout(value: unknown): number {
+export function normalizeWorkerRequestTimeout(value: unknown) {
 	const number = Number(value);
 	if (!isSafeIntegerInRange(number, 1) || number > MAXIMUM_WORKER_REQUEST_TIMEOUT_MS) {
 		throw new RangeError(`Worker request timeout must be between 1 and ${MAXIMUM_WORKER_REQUEST_TIMEOUT_MS} milliseconds.`);

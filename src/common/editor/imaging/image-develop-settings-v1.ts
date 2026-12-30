@@ -89,7 +89,7 @@ function request(value: unknown, fields: readonly string[]) {
 	return input;
 }
 
-export function checkImageDevelopSettingsBytesV1(value: unknown): void { bounded(value); }
+export function checkImageDevelopSettingsBytesV1(value: unknown) { bounded(value); }
 function bounded<Value>(value: Value) {
 	const text = JSON.stringify(value);
 	if (text.length > IMAGE_DEVELOP_LIMITS_V1.maximumBytes

@@ -112,14 +112,14 @@ export function normalizeVideoTransitionV1(
 export function validateVideoTransitionV1(
 	value: unknown,
 	name = 'video transition',
-): VideoTransitionV1 {
+) {
 	return normalizeVideoTransitionV1(value, name);
 }
 
 export function normalizeVideoTransitionTypeV1(
 	value: unknown,
 	name = 'video transition type',
-): string {
+) {
 	if (typeof value !== 'string' || !TYPE_SLUG.test(value)) {
 		throw new TypeError(`${name} must be a canonical lowercase type slug.`);
 	}
@@ -159,7 +159,7 @@ export function validateVideoTransitionCollectionV1(
 /** Enforce the independent project ceiling before any project-wide traversal. */
 export function assertVideoTransitionProjectLimitV1(
 	trackCollections: readonly ReadonlyArray<unknown>[],
-): void {
+) {
 	if (!Array.isArray(trackCollections)) {
 		throw new TypeError('Video transition track collections must be an array.');
 	}

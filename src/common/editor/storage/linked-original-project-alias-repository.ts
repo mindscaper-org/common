@@ -165,7 +165,7 @@ export class LinkedOriginalProjectAliasRepository {
 		});
 	}
 
-	async rollbackAliases(aliasesValue: readonly LinkedOriginalBinding[]): Promise<void> {
+	async rollbackAliases(aliasesValue: readonly LinkedOriginalBinding[]) {
 		const aliases = rollbackBindings(aliasesValue, this.#maximumInventoryRecords);
 		if (aliases.length === 0) return;
 		const database = await this.#port.database();

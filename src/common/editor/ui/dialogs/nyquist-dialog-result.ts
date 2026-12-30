@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 /** A report/refusal keeps the controls available; only a completed edit dismisses them. */
-export function nyquistDialogAppliedResult(value: unknown): boolean {
+export function nyquistDialogAppliedResult(value: unknown) {
 	if (!value || typeof value !== 'object') return false;
 	const result = value as Readonly<{ type?: unknown; frameCount?: unknown; labels?: unknown; results?: unknown }>;
 	if (result.type === 'audio') return typeof result.frameCount === 'number' && result.frameCount > 0;

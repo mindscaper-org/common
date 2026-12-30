@@ -46,8 +46,7 @@ function sameContent(first: unknown, second: unknown, ignored: ReadonlySet<strin
 /** Compare validated JSON data without invoking accessors or accepting opaque object equivalence. */
 function sameData(first: unknown, second: unknown, depth = 0): boolean {
 	if (Object.is(first, second)) return true;
-	if (depth > 64 || !first || !second || typeof first !== 'object' || typeof second !== 'object') return false;
-	if (Array.isArray(first) !== Array.isArray(second)) return false;
+	if (depth > 64 || !first || !second || typeof first !== 'object' || typeof second !== 'object' || Array.isArray(first) !== Array.isArray(second)) return false;
 	if (Array.isArray(first) && Array.isArray(second)) {
 		if (first.length !== second.length) return false;
 	} else if (![Object.prototype, null].includes(Object.getPrototypeOf(first))

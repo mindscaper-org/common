@@ -43,7 +43,7 @@ interface ProductWorkspaceRuntimeInput {
 	readonly openSurface: (surface: string) => void;
 }
 
-export function useProductNativeServicesMenuRefresh(input: { readonly productId: string }): void {
+export function useProductNativeServicesMenuRefresh(input: { readonly productId: string }) {
 	useFramescaperNativeServicesMenuRefresh(input);
 }
 

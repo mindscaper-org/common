@@ -37,8 +37,7 @@ export async function hasNativeOggSpeexIdentity(file: Blob, signal?: AbortSignal
 		if (header.length !== 27) return false;
 		const laces = offset === 0 ? first.subarray(27, 28) : await read(offset + 27, header[26]);
 		const size = 27 + laces.length + laces.reduce((sum, byte) => sum + byte, 0);
-		if (laces.length !== header[26] || size > file.size - offset) return false;
-		if (!inventory.accept(offset === 0 ? first : await read(offset, size))) return false;
+		if (laces.length !== header[26] || size > file.size - offset || !inventory.accept(offset === 0 ? first : await read(offset, size))) return false;
 		offset += size;
 		if (++pages % 64 === 0) { await new Promise<void>(resolve => setTimeout(resolve, 0)); signal?.throwIfAborted(); }
 	}
@@ -82,8 +81,7 @@ class SpeexInventory {
 		const granule = Number(view.getBigInt64(6, true));
 		if (!Number.isSafeInteger(granule)) return false;
 		if (this.#metadata > 0) {
-			if (completed !== 1 || this.#continued || granule !== 0 || flags & 4) return false;
-			if (this.#metadata === 1 && !completeComment(page.subarray(27 + laces.length))) return false;
+			if (completed !== 1 || this.#continued || granule !== 0 || flags & 4 || this.#metadata === 1 && !completeComment(page.subarray(27 + laces.length))) return false;
 			this.#metadata--;
 		} else {
 			this.#packets += completed;

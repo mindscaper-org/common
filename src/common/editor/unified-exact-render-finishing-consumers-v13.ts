@@ -10,11 +10,11 @@ export type UnifiedExactRenderFinishingConsumerV13 = ExactFinishingConsumerCore<
 
 /** Preview and export retain their exact named V13 admission. */
 export function createUnifiedExactRenderFinishingPreviewConsumerV13(plan: UnifiedExactRenderPlanV13,
-	timingSidecars?: UnifiedExactRenderTimingSidecars): UnifiedExactRenderFinishingConsumerV13 {
+	timingSidecars?: UnifiedExactRenderTimingSidecars) {
 	return createConsumer(plan, timingSidecars);
 }
 export function createUnifiedExactRenderFinishingExportConsumerV13(plan: UnifiedExactRenderPlanV13,
-	timingSidecars?: UnifiedExactRenderTimingSidecars): UnifiedExactRenderFinishingConsumerV13 {
+	timingSidecars?: UnifiedExactRenderTimingSidecars) {
 	return createConsumer(plan, timingSidecars);
 }
 /** The existing V14 caller owns complete higher-generation admission. */

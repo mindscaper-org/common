@@ -66,7 +66,7 @@ export async function readBlobBytes(
 	return new Uint8Array(buffer);
 }
 
-export function throwIfAborted(signal?: AbortSignal): void {
+export function throwIfAborted(signal?: AbortSignal) {
 	if (!signal?.aborted) return;
 	if (signal.reason instanceof Error && signal.reason.name === 'AbortError') throw signal.reason;
 	const message = typeof signal.reason === 'string'
@@ -82,12 +82,12 @@ export function dataView(bytes: Uint8Array): DataView {
 	return dataViewOf(bytes);
 }
 
-export function ascii(bytes: Uint8Array, offset: number, length: number): string {
+export function ascii(bytes: Uint8Array, offset: number, length: number) {
 	let value = '';
 	for (let index = 0; index < length; index += 1) value += String.fromCharCode(bytes[offset + index]);
 	return value;
 }
 
-export function printableChunkId(value: string): string {
+export function printableChunkId(value: string) {
 	return JSON.stringify(value.replace(/[^\x20-\x7e]/gu, '?'));
 }

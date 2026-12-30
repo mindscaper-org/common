@@ -101,7 +101,7 @@ export async function loadCaptureSpoolAppendIntent<Snapshot>(
 export async function removeCaptureSpoolAppendIntent<Snapshot>(
 	values: CaptureSpoolAppendIntentValues,
 	intent: CaptureSpoolAppendIntent<Snapshot>,
-): Promise<void> {
+) {
 	const key = appendIntentKey(intent);
 	try {
 		if (await values.deleteIfCurrent(key, intent)) return;
@@ -113,7 +113,7 @@ export async function removeCaptureSpoolAppendIntent<Snapshot>(
 	throw new Error('Capture spool append intent ownership changed before retirement.');
 }
 
-export function captureSpoolAppendIntentKey(value: CaptureSpoolAppendIdentity): string {
+export function captureSpoolAppendIntentKey(value: CaptureSpoolAppendIdentity) {
 	return appendIntentKey(normalizeIdentity(value));
 }
 

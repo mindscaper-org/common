@@ -207,7 +207,7 @@ const PRESETS_BY_ID: ReadonlyMap<string, PlatformDeliveryPreset> = new Map(
 	PLATFORM_DELIVERY_PRESETS.map((preset) => [preset.id, preset]),
 );
 
-export function findPlatformDeliveryPreset(id: unknown): PlatformDeliveryPreset | null {
+export function findPlatformDeliveryPreset(id: unknown) {
 	return typeof id === 'string' ? PRESETS_BY_ID.get(id) ?? null : null;
 }
 

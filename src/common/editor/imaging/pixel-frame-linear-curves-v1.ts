@@ -32,7 +32,7 @@ function sample(curve: Curve, value: number) {
 
 /** Endpoint segments extrapolate signed/HDR encoded coordinates. Master is
  * evaluated before each channel without a byte round between those operations. */
-export function writeLinearCurvesEncodedV1(effect: PreparedLinearCurvesV1, red: number, green: number, blue: number, target: LinearColorChannelsV1): void {
+export function writeLinearCurvesEncodedV1(effect: PreparedLinearCurvesV1, red: number, green: number, blue: number, target: LinearColorChannelsV1) {
 	const curves = PREPARED.get(effect);
 	if (!curves) throw new TypeError('Curves require their owning linear preparation.');
 	target.red = sample(curves.red, sample(curves.master, red));

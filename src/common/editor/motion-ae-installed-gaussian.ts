@@ -6,7 +6,7 @@ import type { MotionAeImportGaussian } from './motion-ae-host-import-gaussian.ts
 interface Effects { readonly numProperties: number; canAddProperty(name: string): boolean; addProperty(name: string): unknown; property(index: number): MotionAeGaussianHostControl | null }
 declare const KeyframeInterpolationType: { HOLD: unknown; LINEAR: unknown };
 /** Only a freshly owned layer is passed here; the surrounding importer retains rollback authority. */
-export function applyMotionAeInstalledGaussian(layer: { property(name: string): unknown; effectsActive: boolean; threeDLayer: boolean; adjustmentLayer: boolean; preserveTransparency: boolean; collapseTransformation: boolean }, effects: readonly MotionAeImportGaussian[], profile: MotionAeGaussianProfile): void {
+export function applyMotionAeInstalledGaussian(layer: { property(name: string): unknown; effectsActive: boolean; threeDLayer: boolean; adjustmentLayer: boolean; preserveTransparency: boolean; collapseTransformation: boolean }, effects: readonly MotionAeImportGaussian[], profile: MotionAeGaussianProfile) {
 	if (layer.threeDLayer !== false || layer.adjustmentLayer !== false || layer.preserveTransparency !== false || layer.collapseTransformation !== false) throw new Error('Fresh Gaussian target must have verified neutral 2D compositing switches.');
 	if (effects.length > 32) throw new Error('Gaussian effect budget exceeded.');
 	const group = layer.property('ADBE Effect Parade') as Effects | null;

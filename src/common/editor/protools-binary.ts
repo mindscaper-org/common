@@ -22,7 +22,7 @@ export class ProToolsReader {
 	legacyStrings = 0;
 	constructor(readonly bytes: Uint8Array) { this.bigEndian = bytes[0x11] === 1; }
 
-	uint(offset: number, width: number, end = this.bytes.length, bigEndian = this.bigEndian): number {
+	uint(offset: number, width: number, end = this.bytes.length, bigEndian = this.bigEndian) {
 		if (!Number.isSafeInteger(offset) || offset < 0 || width < 0 || width > 8 || offset + width > end || end > this.bytes.length) {
 			throw new RangeError('A Pro Tools field exceeds its containing block.');
 		}

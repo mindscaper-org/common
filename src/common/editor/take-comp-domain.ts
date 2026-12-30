@@ -136,19 +136,19 @@ export interface TakeCompFlattenPlan {
 // Reuse only the deeply frozen graphs created by this normalizer.
 const normalizedGroups = new WeakMap<object, ReadonlyMap<TakeId, TakeCompTake>>();
 
-export function normalizeTakeCompGroupId(value: unknown): TakeCompGroupId {
+export function normalizeTakeCompGroupId(value: unknown) {
 	return stableId(value, 'take group ID') as TakeCompGroupId;
 }
 
-export function normalizeTakeLaneId(value: unknown): TakeLaneId {
+export function normalizeTakeLaneId(value: unknown) {
 	return stableId(value, 'take lane ID') as TakeLaneId;
 }
 
-export function normalizeTakeId(value: unknown): TakeId {
+export function normalizeTakeId(value: unknown) {
 	return stableId(value, 'take ID') as TakeId;
 }
 
-export function normalizeCompRegionId(value: unknown): CompRegionId {
+export function normalizeCompRegionId(value: unknown) {
 	return stableId(value, 'comp region ID') as CompRegionId;
 }
 

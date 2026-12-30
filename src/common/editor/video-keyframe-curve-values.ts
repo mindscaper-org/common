@@ -33,7 +33,7 @@ function inspectSegment(value: unknown, name: string) {
 	inspectAnchor(field(bezier, 'control2', name), `${name}.control2`);
 }
 
-export function validateCurveDomain(curve: CompiledInterpolationCurve, duration: Rational, name: string): void {
+export function validateCurveDomain(curve: CompiledInterpolationCurve, duration: Rational, name: string) {
 	for (const [index, anchor] of curve.anchors.entries()) assertInAuthoredDomain(anchor.position, duration, `${name}.anchors[${index}].position`);
 	for (const [index, segment] of curve.segments.entries()) {
 		if (segment.kind !== 'bezier') continue;
@@ -48,7 +48,7 @@ function assertInAuthoredDomain(value: Rational, duration: Rational, name: strin
 	}
 }
 
-export function validateCurveValues(curve: CompiledInterpolationCurve, owned: NumericParameterDescriptor, name: string): void {
+export function validateCurveValues(curve: CompiledInterpolationCurve, owned: NumericParameterDescriptor, name: string) {
 	if (owned.integer && curve.segments.some(({ kind }) => kind !== 'hold')) {
 		throw new RangeError(`${name} must use hold segments for an integer target.`);
 	}

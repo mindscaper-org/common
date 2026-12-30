@@ -256,14 +256,14 @@ export function planTransientAnalysisAdmission(
 export function detectPcmTransients(
 	channels: readonly Float32Array[],
 	options: Readonly<DetectPcmTransientsOptions> = {},
-): Readonly<TransientAnalysisResult> {
+) {
 	return detectTransientPcm(channels, options, false);
 }
 
 /** Dedicated-worker planes have exclusive ArrayBuffer custody for this synchronous job. */
 export function detectOwnedPcmTransients(
 	channels: readonly Float32Array[], options: Readonly<DetectPcmTransientsOptions> = {},
-): Readonly<TransientAnalysisResult> {
+) {
 	return detectTransientPcm(channels, options, channels.every((channel) => channel.buffer instanceof ArrayBuffer));
 }
 

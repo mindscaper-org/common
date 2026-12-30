@@ -16,7 +16,7 @@ export async function verifyScapeOfflineAudioAsset(
 	entry: ScapeArchiveEntry | undefined,
 	budget: Pick<ScapeExpandedByteBudget, 'consume'>,
 	signal?: AbortSignal,
-): Promise<void> {
+) {
 	assertScapeOfflineAudioAsset(source, asset);
 	if (!entry?.getData || asset.size !== entry.uncompressedSize) {
 		throw new Error('The Scape offline audio reference body is unavailable.');

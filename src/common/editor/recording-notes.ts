@@ -3,13 +3,13 @@
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 /** Recording notes are Markdown source, independent of exported audio comments. */
-export function recordingNotesValue(value: unknown): string {
+export function recordingNotesValue(value: unknown) {
 	if (typeof value !== 'string') throw new TypeError('Recording notes must be a string.');
 	return value;
 }
 
 /** Projects saved before recording notes were added have an empty notebook. */
-export function readProjectRecordingNotes(project: unknown): string {
+export function readProjectRecordingNotes(project: unknown) {
 	if (!isRecord(project) || !isRecord(project.metadata)) return '';
 	return typeof project.metadata.recordingNotes === 'string' ? project.metadata.recordingNotes : '';
 }
@@ -17,7 +17,7 @@ export function readProjectRecordingNotes(project: unknown): string {
 export function setProjectRecordingNotes(
 	project: object,
 	command: Readonly<{ notes: unknown }>,
-): void {
+) {
 	const notes = recordingNotesValue(command.notes);
 	if (!isRecord(project) || !isRecord(project.metadata)) throw new TypeError('Project metadata is required for recording notes.');
 	project.metadata = { ...project.metadata, recordingNotes: notes };

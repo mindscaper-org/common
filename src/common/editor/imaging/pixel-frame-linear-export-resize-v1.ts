@@ -40,7 +40,7 @@ export function prepareLinearExportResizeV1(sizing: unknown, quality: unknown, d
  * established top-left sample choice; bilinear uses centered-contain geometry
  * in premultiplied linear light. No image is quantized or clipped. */
 export async function writeLinearExportResizeV1(plan: PreparedLinearExportResizeV1, sourceFrame: Readonly<LinearWorkingPixelFrameV1>,
-	target: Float32Array<ArrayBuffer>, signalValue?: AbortSignal): Promise<void> {
+	target: Float32Array<ArrayBuffer>, signalValue?: AbortSignal) {
 	const signal = captureRepairSignalV1(signalValue);
 	let state: Readonly<State>, planes: ReturnType<typeof captureLinearOutputPlanesV1>;
 	try {

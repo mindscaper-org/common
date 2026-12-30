@@ -45,8 +45,7 @@ export function parseTrackSampleRate(value) {
 	const text = String(value ?? '').trim();
 	if (!text) return null;
 	const sampleRate = Number(text);
-	if (!Number.isSafeInteger(sampleRate)) return null;
-	if (sampleRate < MINIMUM_TRACK_SAMPLE_RATE || sampleRate > MAXIMUM_TRACK_SAMPLE_RATE) return null;
+	if (!Number.isSafeInteger(sampleRate) || sampleRate < MINIMUM_TRACK_SAMPLE_RATE || sampleRate > MAXIMUM_TRACK_SAMPLE_RATE) return null;
 	return sampleRate;
 }
 

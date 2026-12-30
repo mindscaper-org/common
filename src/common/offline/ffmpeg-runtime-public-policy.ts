@@ -9,7 +9,7 @@ export const FFMPEG_RUNTIME_FILES = Object.freeze(policy.runtimeFiles.map((file)
 export const FFMPEG_RUNTIME_POINTER_URL =
 	`${policy.publicOrigin}/${policy.publicPrefix}/${policy.pointer.name}`;
 
-export function ffmpegRuntimeReleaseBaseUrl(releaseId: string): string {
+export function ffmpegRuntimeReleaseBaseUrl(releaseId: string) {
 	if (!/^[a-f\d]{64}$/u.test(releaseId)) throw new TypeError('FFmpeg runtime release ID is invalid.');
 	return `${policy.publicOrigin}/${policy.publicPrefix}/${policy.releaseSegment}/${releaseId}`;
 }
@@ -21,7 +21,7 @@ export function builtFfmpegRuntimeReleaseBaseUrl(): string | null {
 export function preferredFfmpegRuntimeFallbackBaseUrl(
 	fallbackBaseUrl: string,
 	productionBaseUrl: string | null = builtFfmpegRuntimeReleaseBaseUrl(),
-): string {
+) {
 	const selected = productionBaseUrl ?? fallbackBaseUrl;
 	const normalized = String(selected).replace(/\/+$/u, '');
 	if (!normalized) throw new TypeError('FFmpeg core fallback URL is required.');

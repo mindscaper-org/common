@@ -120,7 +120,7 @@ export function applicationInstallPromptCapture(): InstallPromptCapture {
 }
 
 /** Drops the shared capture so a test can observe a fresh one. */
-export function resetApplicationInstallPromptCapture(): void {
+export function resetApplicationInstallPromptCapture() {
 	sharedCapture?.stop();
 	sharedCapture = null;
 }

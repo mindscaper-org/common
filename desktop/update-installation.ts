@@ -74,7 +74,7 @@ interface InstallationOptions {
 export class DesktopUpdateInstallation {
 	readonly #options: InstallationOptions;
 	constructor(options: InstallationOptions) { this.#options = options; }
-	async install(value: UpdateInstaller, when: 'now' | 'next-launch'): Promise<void> {
+	async install(value: UpdateInstaller, when: 'now' | 'next-launch') {
 		const installer = this.#admit(value);
 		const { root } = this.#options;
 		await mkdir(root, { recursive: true, mode: 0o700 });

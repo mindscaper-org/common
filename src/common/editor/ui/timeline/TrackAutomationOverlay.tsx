@@ -164,8 +164,7 @@ export function TrackAutomationOverlay({
 		setDraftLane(value);
 	};
 	const commitLane = (replacement: AutomationLaneV21 | null, expected = target.lane) => {
-		if (replacement === null && expected === null) return;
-		if (sameJsonRepresentation(replacement, expected)) return;
+		if (replacement === null && expected === null || sameJsonRepresentation(replacement, expected)) return;
 		const editRuntime = runtime;
 		if (editRuntime && editRuntime.snapshot.mode !== 'read') {
 			run(() => editRuntime.setMode('read', null));

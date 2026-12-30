@@ -3,7 +3,7 @@
 import type { FilterCurvePoint } from '../../audacity-effects/filter-curve.ts';
 
 /** The authored gain range is -120..60 dB; its inverse must fit it exactly. */
-export function filterCurveCanInvert(points: readonly FilterCurvePoint[]): boolean {
+export function filterCurveCanInvert(points: readonly FilterCurvePoint[]) {
 	return points.every(({ gain }) => -gain >= -120 && -gain <= 60);
 }
 

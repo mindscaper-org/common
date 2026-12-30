@@ -18,9 +18,9 @@ class NotchBank {
 		this.state = new Float64Array(channels * coefficients.length * 2);
 	}
 
-	reset(): void { this.state.fill(0); }
+	reset() { this.state.fill(0); }
 
-	tick(sample: number, channel: number): number {
+	tick(sample: number, channel: number) {
 		const base = channel * this.coefficients.length * 2;
 		let value = sample;
 		for (let stage = 0; stage < this.coefficients.length; stage++) {
@@ -50,14 +50,14 @@ export function createHumRemovalProcessor({ sampleRate, channelCount, params = {
 	let fadeFrame = 0;
 	const fadeFrames = Math.max(1, Math.round(.02 * sampleRate));
 	return {
-		reset(): void {
+		reset() {
 			active = queued ?? incoming ?? active;
 			active.reset();
 			incoming = null;
 			queued = null;
 			fadeFrame = 0;
 		},
-		updateParams(nextParams: Readonly<Record<string, unknown>>): void {
+		updateParams(nextParams: Readonly<Record<string, unknown>>) {
 			const next = normalizeHumRemovalParams({ ...settings, ...nextParams });
 			if (next.frequency === settings.frequency && next.harmonics === settings.harmonics
 				&& next.bandwidth === settings.bandwidth && next.reduction === settings.reduction) return;
@@ -66,7 +66,7 @@ export function createHumRemovalProcessor({ sampleRate, channelCount, params = {
 			if (incoming) queued = bank;
 			else incoming = bank;
 		},
-		processBlock(input: readonly Float32Array[], output: readonly Float32Array[], frames: number): void {
+		processBlock(input: readonly Float32Array[], output: readonly Float32Array[], frames: number) {
 			if (!isSafeIntegerInRange(frames, 0) || input.length > channelCount || output.length !== channelCount) {
 				throw new RangeError('The hum removal block must match its channel count.');
 			}

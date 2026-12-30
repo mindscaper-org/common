@@ -34,7 +34,7 @@ const ACCESSIBLE_POSITION_UPDATES_PER_SECOND = 4;
 export function lowRateTimelinePositionFrame(
 	telemetry: TimelinePositionTelemetry,
 	sampleRate: number,
-): number {
+) {
 	const positionFrame = Math.max(0, Math.round(Number(telemetry.positionFrame) || 0));
 	if (telemetry.transportState !== 'playing' && telemetry.transportState !== 'recording') {
 		return positionFrame;
@@ -49,7 +49,7 @@ export function lowRateTimelinePositionFrame(
 export function liveTimelinePositionFrame(
 	telemetry: TimelinePositionTelemetry,
 	readEnginePosition: () => number,
-): number {
+) {
 	if (telemetry.transportState !== 'recording') return readEnginePosition();
 	const recordedFrame = Math.max(0, Math.round(Number(telemetry.positionFrame) || 0));
 	return telemetry.compactedRecording ? recordedFrame : Math.max(recordedFrame, readEnginePosition());

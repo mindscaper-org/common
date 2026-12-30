@@ -7,8 +7,8 @@ export class MotionDeliveryCleanupFailure extends AggregateError {
 		super(errors, message); this.#cleanup = cleanup;
 	}
 	get cleanupRequired(): boolean { return this.#pending; }
-	completeCleanup(): void { this.#pending = false; }
-	retryCleanup(): Promise<void> {
+	completeCleanup() { this.#pending = false; }
+	retryCleanup() {
 		if (!this.#pending) return Promise.resolve();
 		this.#retry ??= Promise.resolve().then(this.#cleanup).then(() => { this.#pending = false; }).finally(() => { this.#retry = null; });
 		return this.#retry;

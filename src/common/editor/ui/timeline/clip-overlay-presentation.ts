@@ -25,7 +25,7 @@ export function createClipFadeGeometryReader() {
 }
 
 export function applyLoopTrimStyle(trim: HTMLElement, hasRepeats: boolean, firstEnd: number, startFrame: number, visibleEnd: number,
-	pixelsPerSecond: number, sampleRate: number): void {
+	pixelsPerSecond: number, sampleRate: number) {
 	const right = hasRepeats ? `${Math.max(0, visibleEnd - firstEnd) * pixelsPerSecond / sampleRate}px` : '';
 	const visibility = hasRepeats && (firstEnd < startFrame || firstEnd > visibleEnd) ? 'hidden' : '';
 	if (trim.style.right !== right) trim.style.right = right;

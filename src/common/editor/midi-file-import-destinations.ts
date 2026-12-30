@@ -4,7 +4,7 @@ import type { MidiFileEvent, MidiFileTrack, MidiNoteDestination } from './midi-f
 export interface MidiImportDestination { readonly port: number; readonly device?: readonly number[] }
 const DEFAULT_DESTINATION: MidiImportDestination = { port: 0 };
 
-export function midiImportDestinationKey(destination: MidiImportDestination): string {
+export function midiImportDestinationKey(destination: MidiImportDestination) {
 	return JSON.stringify([destination.port, destination.device ?? null]);
 }
 

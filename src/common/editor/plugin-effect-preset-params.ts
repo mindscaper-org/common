@@ -9,8 +9,7 @@ export function normalizePluginEffectPresetParams(value: unknown, maximumCharact
 	const ancestors = new Set<object>();
 	const copy = (input: unknown, depth: number): unknown => {
 		if (++nodes > 100000 || depth > 16) throw new RangeError('Plug-in preset is too large or deeply nested.');
-		if (input === null || typeof input === 'boolean') return input;
-		if (isFiniteNumber(input)) return input;
+		if (input === null || typeof input === 'boolean' || isFiniteNumber(input)) return input;
 		if (typeof input === 'string') {
 			characters += input.length;
 			if (characters > maximumCharacters) throw new RangeError('Plug-in preset text is too large.');

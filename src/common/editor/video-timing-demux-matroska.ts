@@ -104,8 +104,7 @@ export async function demuxMatroskaVideoTiming(
 		blocks: [],
 	};
 	const complete = await scan(reader, 0, reader.byteLength, state, options.signal);
-	if (!complete || state.blocks.length === 0) return null;
-	if (state.timecodeScale <= 0n) return null;
+	if (!complete || state.blocks.length === 0 || state.timecodeScale <= 0n) return null;
 
 	const ordered = [...state.blocks].sort((left, right) => (
 		left.ticks < right.ticks ? -1 : left.ticks > right.ticks ? 1 : 0
@@ -238,8 +237,7 @@ async function readBlock(
 	const header = element.prefix.length >= length ? element.prefix.subarray(0, length)
 		: await reader.readAtMost(element.body, length);
 	const track = readVariableInteger(header, 0, false);
-	if (track === null || track.length + 2 > header.byteLength) return true;
-	if (track.value !== state.videoTrackNumber) return true;
+	if (track === null || track.length + 2 > header.byteLength || track.value !== state.videoTrackNumber) return true;
 	const flags = header[track.length + 2];
 	// An invisible or laced block does not establish one presented picture.
 	if (flags === undefined || (flags & 0x0e) !== 0) state.needsDecoderTiming = true;

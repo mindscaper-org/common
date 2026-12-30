@@ -236,7 +236,7 @@ export function assistanceDerivativeRecordView(
 	return Object.freeze({ ...record, bytes: Uint8Array.from(record.bytes) });
 }
 
-export function assistanceDerivativeProjectKeyPrefix(projectIdValue: unknown): string {
+export function assistanceDerivativeProjectKeyPrefix(projectIdValue: unknown) {
 	const projectId = domainId(projectIdValue, 'assistance derivative project ID');
 	return `${ASSISTANCE_DERIVATIVE_KEY_PREFIX}${projectScope(projectId)}:`;
 }
@@ -272,7 +272,7 @@ export function assistanceDerivativeInventoryEntry(
 	});
 }
 
-export function emptyAssistanceDerivativeInventory(): AssistanceDerivativeInventoryV1 {
+export function emptyAssistanceDerivativeInventory() {
 	return assistanceDerivativeInventory([]);
 }
 
@@ -321,7 +321,7 @@ export function normalizeAssistanceDerivativeInventoryOrNull(
 export function assistanceDerivativeInventoryWithEntry(
 	inventory: AssistanceDerivativeInventoryV1,
 	entry: AssistanceDerivativeInventoryEntryV1,
-): AssistanceDerivativeInventoryV1 {
+) {
 	return assistanceDerivativeInventory([
 		...inventory.entries.filter(({ key }) => key !== entry.key),
 		entry,
@@ -339,14 +339,14 @@ export function assistanceDerivativeInventoryEntriesWith(
 export function assistanceDerivativeInventoryWithoutKey(
 	inventory: AssistanceDerivativeInventoryV1,
 	key: string,
-): AssistanceDerivativeInventoryV1 {
+) {
 	return assistanceDerivativeInventory(inventory.entries.filter((entry) => entry.key !== key));
 }
 
 export function sameAssistanceDerivativeInventoryEntry(
 	left: AssistanceDerivativeInventoryEntryV1,
 	right: AssistanceDerivativeInventoryEntryV1,
-): boolean {
+) {
 	return left.key === right.key && left.kind === right.kind && left.size === right.size
 		&& left.committedAt === right.committedAt;
 }
@@ -354,18 +354,18 @@ export function sameAssistanceDerivativeInventoryEntry(
 export function sameAssistanceDerivativePayload(
 	left: AssistanceDerivativeRecordV1,
 	right: AssistanceDerivativeRecordV1,
-): boolean {
+) {
 	return left.mediaType === right.mediaType && left.payloadByteLength === right.payloadByteLength
 		&& left.payloadSha256 === right.payloadSha256;
 }
 
 export function assistanceDerivativeEvictionRecord(
 	record: AssistanceDerivativeInventoryEntryV1,
-): Readonly<{ key: string; size: number; committedAt: string }> {
+) {
 	return Object.freeze({ key: record.key, size: record.size, committedAt: record.committedAt });
 }
 
-export function assistanceDerivativeTimestamp(value: unknown): number {
+export function assistanceDerivativeTimestamp(value: unknown) {
 	const timestamp = Number(value);
 	if (!Number.isSafeInteger(timestamp) || timestamp < 0 || timestamp > MAXIMUM_TIMESTAMP) {
 		throw new RangeError('The assistance derivative timestamp is outside the supported Date range.');

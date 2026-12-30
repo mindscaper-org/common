@@ -67,7 +67,7 @@ export function normalizeBandDynamicsParams(type: DynamicsEffectType, params: Re
  * negative pole near Nyquist. Compressor gains cannot amplify a band beyond
  * its makeup gain. Reserve a quiet render quantum after the -80 dB bound.
  */
-export function bandDynamicsTailSeconds(type: DynamicsEffectType, params: Readonly<Record<string, unknown>>, sampleRate: number): number {
+export function bandDynamicsTailSeconds(type: DynamicsEffectType, params: Readonly<Record<string, unknown>>, sampleRate: number) {
 	const settings = normalizeBandDynamicsParams(type, params);
 	if (type === 'deesser' && settings.reduction === 0) return 0;
 	if (type === 'multiband-compressor' && ['low', 'mid', 'high'].every(band =>

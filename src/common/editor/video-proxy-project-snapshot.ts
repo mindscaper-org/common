@@ -21,9 +21,7 @@ export function snapshotVideoProxyProject(value: unknown): unknown {
 
 function snapshotValue(value: unknown, depth: number, budget: SnapshotBudget): unknown {
 	admitNode(depth, budget);
-	if (value === null || typeof value === 'string' || typeof value === 'boolean') return value;
-	if (isFiniteNumber(value)) return value;
-	if (!value || typeof value !== 'object') return value;
+	if (value === null || typeof value === 'string' || typeof value === 'boolean' || isFiniteNumber(value) || !value || typeof value !== 'object') return value;
 	if (value instanceof Uint8Array) return snapshotUint8Array(value, budget);
 	if (value instanceof ArrayBuffer) return snapshotArrayBuffer(value, budget);
 	if (ArrayBuffer.isView(value)) return value;

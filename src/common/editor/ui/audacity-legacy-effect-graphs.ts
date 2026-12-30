@@ -96,7 +96,7 @@ function filterGainDb(sections: readonly BiquadSection[], frequency: number, sam
 	return gainDb;
 }
 
-export function audacityClassicFilterGainDb(parameters: Readonly<Record<string, unknown>>, frequency: number, sampleRate = 48_000): number {
+export function audacityClassicFilterGainDb(parameters: Readonly<Record<string, unknown>>, frequency: number, sampleRate = 48_000) {
 	const rate = parameter(sampleRate, 48_000, 8000, 384_000);
 	return filterGainDb(filterSections(parameters, rate), parameter(frequency, 20, 0, rate / 2), rate);
 }

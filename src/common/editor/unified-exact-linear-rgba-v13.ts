@@ -91,7 +91,7 @@ export function placeUnifiedExactLinearRgbaFrameV13(request: Readonly<{
 export function addUnifiedExactLinearDissolveV13(
 	targetValue: UnifiedExactLinearPremultipliedFrameV13,
 	sourceValue: UnifiedExactLinearPremultipliedFrameV13,
-): void {
+) {
 	const target = premultipliedFrame(targetValue, 'linear dissolve target');
 	const source = premultipliedFrame(sourceValue, 'linear dissolve source');
 	assertSameGeometry(target, source, 'linear dissolve');
@@ -109,7 +109,7 @@ export function addUnifiedExactLinearDissolveEntryV13(
 	entries: UnifiedExactLinearCompositionEntryV13[],
 	frame: UnifiedExactLinearPremultipliedFrameV13,
 	blendMode: UnifiedExactLinearBlendModeV13,
-): void {
+) {
 	const current = entries.find((entry) => entry.blendMode === blendMode);
 	if (current) addUnifiedExactLinearDissolveV13(current.frame, frame);
 	else entries.push(Object.freeze({ frame, blendMode }));
@@ -120,7 +120,7 @@ export function addUnifiedExactLinearCompositionEntryV13(
 	entries: UnifiedExactLinearCompositionEntryV13[],
 	frame: UnifiedExactLinearPremultipliedFrameV13,
 	blendMode: UnifiedExactLinearBlendModeV13,
-): void {
+) {
 	entries.push(Object.freeze({ frame, blendMode }));
 }
 
@@ -142,7 +142,7 @@ export function compositeUnifiedExactLinearFrameV13(
 	targetValue: UnifiedExactLinearPremultipliedFrameV13,
 	sourceValue: UnifiedExactLinearPremultipliedFrameV13,
 	blendMode: UnifiedExactLinearBlendModeV13,
-): void {
+) {
 	const target = premultipliedFrame(targetValue, 'linear composite target');
 	const source = premultipliedFrame(sourceValue, 'linear composite source');
 	assertSameGeometry(target, source, 'linear composite');
@@ -178,7 +178,7 @@ export function applyUnifiedExactLinearAdjustmentV13(
 	blendMode: UnifiedExactLinearBlendModeV13,
 	opacityValue: number,
 	mask?: Uint8Array<ArrayBuffer>,
-): void {
+) {
 	const target = premultipliedFrame(targetValue, 'linear adjustment target');
 	const adjusted = premultipliedFrame(adjustedValue, 'linear adjustment result');
 	assertSameGeometry(target, adjusted, 'linear adjustment');

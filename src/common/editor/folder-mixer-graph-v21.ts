@@ -305,8 +305,7 @@ function isCanonicalFolderAssignment(
 }
 
 function edgeEndpointsRetained(edge: MixerEdgeV21, retainedNodeIds: ReadonlySet<string>): boolean {
-	if (edge.source.kind === 'mixer-node' && !retainedNodeIds.has(edge.source.id)) return false
-	if (edge.destination.kind === 'mixer-node' && !retainedNodeIds.has(edge.destination.id)) return false
+	if (edge.source.kind === 'mixer-node' && !retainedNodeIds.has(edge.source.id) || edge.destination.kind === 'mixer-node' && !retainedNodeIds.has(edge.destination.id)) return false
 	if (edge.destination.kind === 'effect-sidechain'
 		&& edge.destination.strip.kind === 'mixer-node'
 		&& !retainedNodeIds.has(edge.destination.strip.id)) return false

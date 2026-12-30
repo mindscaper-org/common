@@ -8,7 +8,7 @@ export type LinearRgbaBlendModeV1 = VideoClipCompositionBlendMode | 'add';
 /** The exact existing V13 blend span, shared by picture and output-only composition.
  * Callers own/admit equal packed premultiplied linear spans and their lifetime. */
 export function compositeLinearPremultipliedRgbaSpanV1(target: Float64Array<ArrayBuffer>,
-	source: Float64Array<ArrayBuffer>, blendMode: LinearRgbaBlendModeV1): void {
+	source: Float64Array<ArrayBuffer>, blendMode: LinearRgbaBlendModeV1) {
 	if (target.length !== source.length || target.length % 4 !== 0) throw new RangeError('Linear RGBA spans must have equal packed geometry.');
 	const normal = blendMode === 'normal';
 	for (let offset = 0; offset < target.length; offset += 4) {

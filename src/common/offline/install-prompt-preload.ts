@@ -3,7 +3,7 @@
 let takeOffer: (() => Event | null) | null = null;
 
 /** Hold a browser offer while the application workspace is still loading. */
-export function listenForEarlyApplicationInstallPrompt(): void {
+export function listenForEarlyApplicationInstallPrompt() {
 	if (takeOffer) return;
 	let offer: Event | null = null;
 	const capture = (event: Event) => { event.preventDefault(); offer = event; };
@@ -18,6 +18,6 @@ export function listenForEarlyApplicationInstallPrompt(): void {
 	};
 }
 
-export function takeEarlyApplicationInstallPrompt(): Event | undefined {
+export function takeEarlyApplicationInstallPrompt() {
 	return takeOffer?.() ?? undefined;
 }

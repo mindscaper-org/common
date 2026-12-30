@@ -8,7 +8,7 @@ import { writeLinearManagedGradeV1 } from './pixel-frame-linear-lut-v1.ts';
 /** Join source cleanup and the admitted kernel independently, even when a
  * source forgets to await its consumer or swallows a repeated delivery. */
 export async function writeLinearLutStageV1(stage: Extract<LinearDevelopStageV1, { kind: 'lut' }>, source: Readonly<CubeLutSourcePortV1>,
-	frame: Readonly<LinearWorkingPixelFrameV1>, target: Float32Array<ArrayBuffer>, signal?: AbortSignal): Promise<void> {
+	frame: Readonly<LinearWorkingPixelFrameV1>, target: Float32Array<ArrayBuffer>, signal?: AbortSignal) {
 	let live = true, called = false, child: Promise<void> | undefined;
 	const failures: unknown[] = [], fail = (error: unknown) => { if (!failures.some(reason => Object.is(reason, error))) failures.push(error); };
 	try {

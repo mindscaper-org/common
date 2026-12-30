@@ -78,7 +78,7 @@ export interface CaptureStorageInspection {
 
 export function assertCaptureStreamRegistrations(
 	registrations: readonly FramescaperCaptureStreamRegistration[],
-): void {
+) {
 	if (!Array.isArray(registrations) || Object.getPrototypeOf(registrations) !== Array.prototype
 		|| registrations.length < 1 || registrations.length > 4) {
 		throw new TypeError('Framescaper capture requires one to four standard stream registrations.');

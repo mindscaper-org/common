@@ -23,7 +23,7 @@ export function normalizeVideoRgbaOutput(value: unknown): VideoRgbaOutput {
 	return Object.freeze({ encoding, alphaMode: 'straight', precision: 'unorm8' });
 }
 
-export function videoI420ByteLength(width: number, height: number): number {
+export function videoI420ByteLength(width: number, height: number) {
 	const length = width * height + 2 * Math.ceil(width / 2) * Math.ceil(height / 2);
 	if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width < 1 || height < 1
 		|| !Number.isSafeInteger(width * height * 4) || !Number.isSafeInteger(length)) throw new RangeError('Invalid video planar dimensions.');

@@ -21,7 +21,7 @@ assert.equal(await readFile(`${worktree}/src/common/editor/morse-code.ts`, 'utf8
 const bundled = await build({ stdin: { contents: source, resolveDir: `${worktree}/src/common/editor`, sourcefile: 'baseline-generators.js', loader: 'js' }, bundle: true, format: 'esm', platform: 'node', write: false });
 const baseline = await import(`data:text/javascript;base64,${Buffer.from(bundled.outputFiles[0].text).toString('base64')}`);
 let state = 752342;
-const random = () => ((state = Math.imul(state, 1664525) + 1013904223 >>> 0) / 2 ** 32);
+const random = () => (state = Math.imul(state, 1664525) + 1013904223 >>> 0) / 2 ** 32;
 const digest = channels => {
 	const hash = createHash('sha256');
 	for (const channel of channels) hash.update(new Uint8Array(channel.buffer, channel.byteOffset, channel.byteLength));

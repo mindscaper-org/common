@@ -103,7 +103,7 @@ export async function deleteOpfsBlobPathExact(
 	directory: FileSystemDirectoryHandle | null,
 	bridge: OpfsSyncRepositoryBridge,
 	pathValue: string,
-): Promise<void> {
+) {
 	const path = normalizeOpfsWorkerPath(pathValue);
 	if (path !== path.trim() || path.split('').some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)) {
 		throw new TypeError('An exact OPFS deletion requires a valid path.');

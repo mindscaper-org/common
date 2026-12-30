@@ -26,7 +26,7 @@ function numeric(target: MotionAeShapeTarget, value: MotionAeImportNumeric, host
 	for (let index = 0; index < value.keys.length; index++) { const key = value.keys[index]; target.setInterpolationTypeAtKey(index + 1, key.inInterpolation === 'hold' ? host.hold : host.linear, key.outInterpolation === 'hold' ? host.hold : host.linear); }
 }
 /** Caller owns the fresh shape layer in its rollback transaction. Never accepts an existing nonempty shape root. */
-export function applyMotionAeHostShapes(root: MotionAeShapeTarget, groups: readonly MotionAeImportShapeGroup[], profile: MotionAeShapeProfile, host: Host): void {
+export function applyMotionAeHostShapes(root: MotionAeShapeTarget, groups: readonly MotionAeImportShapeGroup[], profile: MotionAeShapeProfile, host: Host) {
 	if (root.numProperties !== 0 || !groups.length || groups.length > 1024) throw new Error('AE shape application requires a fresh owned root and bounded groups.'); const m = profile.mapping;
 	for (let index = 0; index < groups.length; index++) {
 		const source = groups[index], created = root.addProperty('ADBE Vector Group'); if (created.propertyIndex !== index + 1) throw new Error('AE shape insertion order differs from the admitted profile.');

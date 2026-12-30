@@ -16,8 +16,7 @@ const formats = new Set<string>(DESKTOP_AUDIO_CODEC_FORMATS);
 export async function desktopOriginalAudioEncoderAvailable(
 	runtime: unknown, settings: DesktopOriginalExportSettings, sources: readonly unknown[],
 ): Promise<boolean> {
-	if (typeof settings.format !== 'string' || !formats.has(settings.format)) return true;
-	if (!runtime || (typeof runtime !== 'object' && typeof runtime !== 'function')) return true;
+	if (typeof settings.format !== 'string' || !formats.has(settings.format) || !runtime || (typeof runtime !== 'object' && typeof runtime !== 'function')) return true;
 	const query: unknown = Reflect.get(runtime, 'desktopAudioCodecCapabilities');
 	if (typeof query !== 'function') return !isDesktopMainAudioCodecRuntime(runtime);
 	const source = sources.find(candidate => candidate && typeof candidate === 'object'

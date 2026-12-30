@@ -87,7 +87,7 @@ function audioFormatOption(descriptor: AudioDescriptor, copy: Readonly<Record<st
 		tooltip: exportDialogFormatTooltip(descriptor.id, descriptions) };
 }
 
-export function exportDialogInitialFormat(format: string): string {
+export function exportDialogInitialFormat(format: string) {
 	if (format === UNCOMPRESSED_AUDIO_FORMAT) return 'wav';
 	return format === OTHER_SNDFILE_FORMAT ? 'au' : format;
 }
@@ -102,7 +102,7 @@ export function exportDialogAudioHeaderOptions(copy: Readonly<Record<string, str
 		.map(descriptor => audioFormatOption(descriptor, copy, descriptions));
 }
 
-export function exportDialogAudioHeader(format: string): string {
+export function exportDialogAudioHeader(format: string) {
 	return isWaveEncoding(format) ? 'wav' : format;
 }
 
@@ -116,7 +116,7 @@ function codecModeGroup(format: string, telephonyG711: boolean) {
 }
 
 /** Use one format row for each group while retaining the encoding's export and preset ID. */
-export function exportDialogFormatValue(format: string, telephonyG711 = false): string {
+export function exportDialogFormatValue(format: string, telephonyG711 = false) {
 	if (isOtherSndfileFormat(format)) return OTHER_SNDFILE_FORMAT;
 	const header = exportDialogAudioHeader(format);
 	const uncompressed = UNCOMPRESSED_AUDIO_HEADERS.some(value => value === header);
@@ -153,7 +153,7 @@ export function exportDialogSampleFormatOptions(format: string, desktop: boolean
 	];
 }
 
-export function exportDialogSampleFormatForHeader(format: string, current: Readonly<Record<string, unknown>>, desktop: boolean): string {
+export function exportDialogSampleFormatForHeader(format: string, current: Readonly<Record<string, unknown>>, desktop: boolean) {
 	const { sampleFormat } = current;
 	if (typeof current.format === 'string' && typeof sampleFormat === 'string'
 		&& exportDialogFormatValue(current.format) === UNCOMPRESSED_AUDIO_FORMAT

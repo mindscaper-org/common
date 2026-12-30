@@ -83,7 +83,7 @@ export class MediaAssetChunkRecords {
 	}
 
 	/** The caller owns the verified snapshot of record.payload until the write settles. */
-	async writeWithSnapshot(record: MediaAssetChunkRecord, bytes: ArrayBuffer): Promise<void> {
+	async writeWithSnapshot(record: MediaAssetChunkRecord, bytes: ArrayBuffer) {
 		const database = await this.#port.database();
 		if (!database) return this.write(record, null);
 		const normalized = bytes instanceof ArrayBuffer && validateMediaAssetChunkRecord(record, bytes);
@@ -170,7 +170,7 @@ export class MediaAssetChunkRecords {
 		));
 	}
 
-	async deleteOwned(token: string, sourceId: string): Promise<boolean> {
+	async deleteOwned(token: string, sourceId: string) {
 		return this.deleteTailOwned(token, sourceId, 0);
 	}
 
@@ -191,7 +191,7 @@ export class MediaAssetChunkRecords {
 		return true;
 	}
 
-	async cleanupStale(retainedTokens: ReadonlySet<string>, cutoff: number): Promise<void> {
+	async cleanupStale(retainedTokens: ReadonlySet<string>, cutoff: number) {
 		const { cleanupStaleMediaChunks } = await import('./media-asset-chunk-cleanup.ts');
 		return cleanupStaleMediaChunks(this.#port, retainedTokens, cutoff);
 	}
@@ -255,7 +255,7 @@ function deleteOwnedChunks(index: IDBIndex, token: string, sourceId: string, fir
 	});
 }
 
-export function mediaAssetChunkKey(token: string, index: number): string {
+export function mediaAssetChunkKey(token: string, index: number) {
 	return `${token}:${String(index).padStart(10, '0')}`;
 }
 
@@ -265,7 +265,7 @@ export function mediaAssetChunkRecord(value: unknown): MediaAssetChunkRecord | n
 }
 
 /** Convert a validated byte-backed chunk to an immutable Blob part when needed. */
-export function mediaAssetChunkBlob(payload: Blob | ArrayBuffer): Blob {
+export function mediaAssetChunkBlob(payload: Blob | ArrayBuffer) {
 	return payload instanceof ArrayBuffer ? new Blob([payload]) : payload;
 }
 
@@ -277,7 +277,7 @@ function materializeChunk(record: MediaAssetChunkData) {
 export function matchesMediaAssetChunk(
 	record: MediaAssetChunkMetadata, primaryKey: IDBValidKey,
 	sourceId: string, token: string, index: number, byteLength: number,
-): boolean {
+) {
 	return primaryKey === record.key
 		&& record.key === mediaAssetChunkKey(token, index)
 		&& record.sourceId === sourceId

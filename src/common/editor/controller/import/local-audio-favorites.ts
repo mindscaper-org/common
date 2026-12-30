@@ -16,8 +16,7 @@ export function buildLocalAudioFavorite(folder: LocalAudioFolder): LocalAudioFav
 
 export async function findLocalAudioFavorite(favorites: readonly LocalAudioFavorite[], folder: LocalAudioFolder): Promise<LocalAudioFavorite | undefined> {
 	for (const favorite of favorites) {
-		if (!favorite.handle && folder.kind === 'selection' && JSON.stringify(favorite.path) === JSON.stringify(folder.path)) return favorite;
-		if (favorite.handle && folder.kind === 'handle' && await favorite.handle.isSameEntry(folder.handle)) return favorite;
+		if (!favorite.handle && folder.kind === 'selection' && JSON.stringify(favorite.path) === JSON.stringify(folder.path) || favorite.handle && folder.kind === 'handle' && await favorite.handle.isSameEntry(folder.handle)) return favorite;
 	}
 	return undefined;
 }

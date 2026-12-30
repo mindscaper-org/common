@@ -33,7 +33,7 @@ export function renderDownloadPage(
 	unavailable = false,
 	environment: DesktopDownloadEnvironment = { platform: null, architecture: null },
 	{ locale, direction, copy }: DownloadLocalization = { locale: 'en', direction: 'ltr', copy: DOWNLOAD_ENGLISH_COPY },
-): string {
+) {
 	const name = productId === 'soundscaper' ? 'Soundscaper' : 'Framescaper';
 	const peer = productId === 'soundscaper' ? 'Framescaper' : 'Soundscaper';
 	const canonical = `https://${productId}.org/download/${locale}/`;

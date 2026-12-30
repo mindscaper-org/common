@@ -7,7 +7,7 @@ interface KeyboardClipMoveProject extends Readonly<Record<string, unknown>> {
 }
 
 /** A keyboard move must reach the adjacent snap line rather than round back to its origin. */
-export function keyboardClipMoveFrame(project: KeyboardClipMoveProject, startFrame: number, deltaFrames: number): number {
+export function keyboardClipMoveFrame(project: KeyboardClipMoveProject, startFrame: number, deltaFrames: number) {
 	if (!project.snap?.enabled || !deltaFrames) return Math.max(0, startFrame + deltaFrames);
 	const direction = Math.sign(deltaFrames);
 	return Number(snapAudioEditorFrameWithProject(Math.max(0, startFrame + direction), project,

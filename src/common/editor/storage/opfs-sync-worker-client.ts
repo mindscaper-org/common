@@ -140,7 +140,7 @@ export class OpfsSyncWorkerClient implements OpfsSyncStoragePort {
 		return this.#initializePromise;
 	}
 
-	isAvailable(): boolean {
+	isAvailable() {
 		return !this.#closed && this.#supported && this.#worker !== null;
 	}
 
@@ -321,7 +321,7 @@ export class OpfsSyncWorkerClient implements OpfsSyncStoragePort {
 		return result.file;
 	}
 
-	async remove(pathValue: string): Promise<void> {
+	async remove(pathValue: string) {
 		const path = normalizeOpfsWorkerPath(pathValue);
 		this.#assertSupported();
 		await this.#finishWriter({ type: 'remove', path });
@@ -339,7 +339,7 @@ export class OpfsSyncWorkerClient implements OpfsSyncStoragePort {
 		return (await this.#finishWriter({ type: 'remove-before', path, modifiedBefore }))?.removed === true;
 	}
 
-	close(): void {
+	close() {
 		if (this.#closed) return;
 		this.#closed = true;
 		this.#supported = false;
@@ -464,7 +464,7 @@ export class OpfsSyncWorkerClient implements OpfsSyncStoragePort {
 		}
 	}
 
-	#failWorker(worker: OpfsWorkerLike, error: unknown): void {
+	#failWorker(worker: OpfsWorkerLike, error: unknown) {
 		if (worker !== this.#worker) return;
 		this.#supported = false;
 		this.#retireWriterRequests(error);
@@ -472,13 +472,13 @@ export class OpfsSyncWorkerClient implements OpfsSyncStoragePort {
 		this.#terminateWorker();
 	}
 
-	#terminateWorker(): void {
+	#terminateWorker() {
 		const worker = this.#worker;
 		this.#worker = null;
 		try { worker?.terminate(); } catch { /* Worker termination is best effort. */ }
 	}
 
-	#assertSupported(): void {
+	#assertSupported() {
 		if (!this.#supported || !this.#worker) throw new Error('OPFS synchronous worker is unavailable.');
 	}
 }

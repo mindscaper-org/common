@@ -109,6 +109,6 @@ export function useCommunityTranslationDraft(port: CommunityTranslationPresentat
 	return { locale, setLocale, loaded, assessment, error, setError, preview, setPreview, save, importContributionFile };
 }
 
-export function errorText(failure: unknown): string {
+export function errorText(failure: unknown) {
 	return thrownValueMessage(failure);
 }

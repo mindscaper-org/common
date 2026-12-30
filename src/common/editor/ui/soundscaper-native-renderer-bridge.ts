@@ -173,7 +173,7 @@ function createNativeEffectRendererBridge(options: Readonly<{
 			return Object.freeze({
 				runtimeInstanceId,
 				stateBytes: restored.bytes,
-				async dispose(): Promise<void> {
+				async dispose() {
 					if (!offlineInstanceIds.has(runtimeInstanceId)) return;
 					await closeOwnedPluginInstance(runtimeInstanceId);
 				},

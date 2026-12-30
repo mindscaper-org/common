@@ -35,6 +35,6 @@ export function oneShotLinkedOriginalRelease(
 export function sameLinkedOriginalBinding<Binding extends LinkedOriginalBindingIdentity>(
 	left: Binding,
 	right: Binding,
-): boolean {
+) {
 	return left.bindingToken === right.bindingToken && sameJsonRepresentation(left, right);
 }

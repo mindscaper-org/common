@@ -90,7 +90,7 @@ function plan(passes: readonly Readonly<PreparedPixelFrameWebGl2LutCurrentV1>[])
 
 /** Valid capacity profiles stay metadata. The caller may select complete CPU
  * processing, which only retains one parsed LUT at a time, before GPU I/O. */
-export function planPixelFrameWebGl2LutsCurrentV1(value: unknown): Readonly<PixelFrameWebGl2LutPlanCurrentV1> {
+export function planPixelFrameWebGl2LutsCurrentV1(value: unknown) {
 	return plan(capture(value));
 }
 

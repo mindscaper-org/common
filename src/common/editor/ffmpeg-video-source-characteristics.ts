@@ -93,8 +93,7 @@ export function parseFfmpegVideoSourceCharacteristics(
 		if (typeof line !== 'string') throw new TypeError('Every FFmpeg probe log must be text.');
 		if (OUTPUT_SECTION.test(line)) inOutputSection = true;
 		if (!geometryFound) geometryFound = readShowinfoGeometry(line, reported);
-		if (inOutputSection || line.includes('->')) continue;
-		if (bannerLines >= MAXIMUM_BANNER_LINES) continue;
+		if (inOutputSection || line.includes('->') || bannerLines >= MAXIMUM_BANNER_LINES) continue;
 		const stream = INPUT_STREAM.exec(line);
 		if (stream) {
 			bannerLines += 1;

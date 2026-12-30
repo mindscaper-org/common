@@ -35,7 +35,7 @@ export function isVideoKeyframePreviewStateError(value: unknown): value is Error
 export function isVideoKeyframePreviewFailureCurrent(
 	failedProject: unknown,
 	currentProject: unknown,
-): boolean {
+) {
 	return failedProject != null && failedProject === currentProject;
 }
 

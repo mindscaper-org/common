@@ -10,6 +10,6 @@ export function withUploadValidationFailure<Failure extends Error>(error: Failur
 	failures.set(error, Object.freeze({ reason, parameters: Object.freeze({ ...parameters }) }));
 	return error;
 }
-export function uploadValidationFailure(error: unknown): UploadValidationFailure | undefined {
+export function uploadValidationFailure(error: unknown) {
 	return error instanceof Error ? failures.get(error) : undefined;
 }

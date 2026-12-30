@@ -189,14 +189,14 @@ export function assertOfxPluginDescriptorV1(
  * lets a replaced bundle inherit approval, and the digest alone would treat two
  * unrelated plug-ins shipped in one build as interchangeable.
  */
-export function ofxPluginFingerprint(descriptor: OfxPluginDescriptorV1): string {
+export function ofxPluginFingerprint(descriptor: OfxPluginDescriptorV1) {
 	return `${descriptor.pluginId}@${descriptor.binarySha256}`;
 }
 
 export function ofxDescriptorsShareFingerprint(
 	left: OfxPluginDescriptorV1,
 	right: OfxPluginDescriptorV1,
-): boolean {
+) {
 	return ofxPluginFingerprint(left) === ofxPluginFingerprint(right);
 }
 

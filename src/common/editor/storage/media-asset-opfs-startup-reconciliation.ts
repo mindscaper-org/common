@@ -78,9 +78,7 @@ export async function reconcileMediaAssetOpfsStartup(input: StartupRequest): Pro
 					const consumed = await transact(database, ['mediaAssets', 'settings', MEDIA_ASSET_STAGING_STORE_NAME], 'readwrite', async stores => {
 						const metadata: unknown = await request(stores.mediaAssets.get(lease.sourceId));
 						// Concurrent metadata deletion cannot erase the remaining orphan evidence.
-						if (disposition === 'committed' ? !matchingMetadata(metadata, lease) : metadata !== undefined) return false;
-						if (!await readMediaAssetOpfsDirectoryBinding(stores.settings, lease)) return false;
-						if (!await consumeMediaAssetPathLeaseIfCurrent(stores[MEDIA_ASSET_STAGING_STORE_NAME], snapshot, lease)) return false;
+						if ((disposition === 'committed' ? !matchingMetadata(metadata, lease) : metadata !== undefined) || !await readMediaAssetOpfsDirectoryBinding(stores.settings, lease) || !await consumeMediaAssetPathLeaseIfCurrent(stores[MEDIA_ASSET_STAGING_STORE_NAME], snapshot, lease)) return false;
 						if (!await consumeMediaAssetOpfsDirectoryBinding(stores.settings, lease)) throw new Error('The native OPFS directory witness was lost before consumption.');
 						return true;
 					});

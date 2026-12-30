@@ -32,7 +32,7 @@ export function readPixelFrameWebGl2GlobalCurrentV1(value: unknown): Readonly<Pr
 
 /** Numeric eligibility uses the existing native scalar, without copying its
  * affine or regional formulas or exposing the underlying prepared identity. */
-export function pixelFrameWebGl2GlobalChannelCurrentV1(value: unknown, sample: number, channel: 0 | 1 | 2): number {
+export function pixelFrameWebGl2GlobalChannelCurrentV1(value: unknown, sample: number, channel: 0 | 1 | 2) {
 	readPixelFrameWebGl2GlobalCurrentV1(value);
 	return linearGlobalDevelopChannelV1(PREPARED.get(value as object)!, sample, channel);
 }

@@ -286,7 +286,7 @@ export function createNativeRealtimeSender(options: NativeRealtimeSenderOptions)
 			const message: NativeRealtimeAudioMessage = Object.freeze({
 				protocolVersion: NATIVE_REALTIME_PROTOCOL_VERSION, kind: 'audio', generation, packetId: slot.packetId,
 				sequence: nextSequence, startFrame: nextFrame, frameCount: frames,
-				channels: Object.freeze(slot.channels.map((channel) => (frames === pool.frameCount ? channel : channel.subarray(0, frames)))),
+				channels: Object.freeze(slot.channels.map((channel) => frames === pool.frameCount ? channel : channel.subarray(0, frames))),
 			});
 			// Ownership leaves this end here. Detaching before the message can
 			// escape means no sender path reads or resends what it handed over.

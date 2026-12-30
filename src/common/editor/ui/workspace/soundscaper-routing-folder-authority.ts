@@ -14,14 +14,14 @@ export function isSoundscaperFolderOwnedRoutingNode(
 	projectValue: unknown,
 	collection: string,
 	id: string,
-): boolean {
+) {
 	return collection === 'groups' && routingFolderAuthority(projectValue).ownedFolderIds.has(id);
 }
 
 export function isSoundscaperFolderOwnedRoutingEdge(
 	projectValue: unknown,
 	edge: Pick<MixerEdgeV21, 'id'>,
-): boolean {
+) {
 	return routingFolderAuthority(projectValue).canonicalEdgeIds.has(edge.id);
 }
 
@@ -29,7 +29,7 @@ export function assertSoundscaperRoutingNodeEditable(
 	projectValue: unknown,
 	collection: string,
 	id: string,
-): void {
+) {
 	if (isSoundscaperFolderOwnedRoutingNode(projectValue, collection, id)) {
 		throw new TypeError(`Mixer group ${id} is managed by its track folder and cannot be edited in the routing graph.`);
 	}
@@ -38,7 +38,7 @@ export function assertSoundscaperRoutingNodeEditable(
 export function assertSoundscaperRoutingEdgeEditable(
 	projectValue: unknown,
 	edge: Pick<MixerEdgeV21, 'id'>,
-): void {
+) {
 	if (isSoundscaperFolderOwnedRoutingEdge(projectValue, edge)) {
 		throw new TypeError(`Mixer connection ${edge.id} is managed by the track-folder hierarchy and cannot be edited in the routing graph.`);
 	}

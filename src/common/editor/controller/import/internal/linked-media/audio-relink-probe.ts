@@ -77,7 +77,7 @@ function audioDescriptor(value: unknown) {
 
 function throwIfAborted(signal: AbortSignal | undefined) {
 	if (!signal?.aborted) return;
-	throw (signal.reason instanceof Error
+	throw signal.reason instanceof Error
 		? signal.reason
-		: new DOMException('The changed-content audio probe was aborted.', 'AbortError'));
+		: new DOMException('The changed-content audio probe was aborted.', 'AbortError');
 }

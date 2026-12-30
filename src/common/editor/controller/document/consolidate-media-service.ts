@@ -346,7 +346,7 @@ function projectSources(
 	project: Readonly<Record<string, unknown>>,
 ): readonly Readonly<Record<string, unknown>>[] {
 	const sources = project?.sources;
-	return (arrayOrEmpty(sources)).filter(
+	return arrayOrEmpty(sources).filter(
 		(value): value is Readonly<Record<string, unknown>> => Boolean(value) && typeof value === 'object',
 	);
 }

@@ -23,6 +23,6 @@ export function spatialLoudnessMetadata(ear: EarDeliveryPlan | null, fallback: u
 }
 
 /** The worker clones its inputs and returns one additional output buffer. */
-export function spatialRenderWorkingSetBytes(ear: EarDeliveryPlan | null, frames: number): number {
+export function spatialRenderWorkingSetBytes(ear: EarDeliveryPlan | null, frames: number) {
 	return ear ? 32 * 1024 ** 2 + frames * 4 * (ear.sourceChannelCount + 2 * ear.channelCount) : 0;
 }

@@ -99,7 +99,7 @@ export function normalizeCanonicalTransitionClipEdgesV1(
 export function validateCanonicalTransitionClipEdgesV1(
 	value: unknown,
 	name = 'canonical transition clip edges',
-): CanonicalTransitionClipEdgesV1 {
+) {
 	return normalizeCanonicalTransitionClipEdgesV1(value, name);
 }
 

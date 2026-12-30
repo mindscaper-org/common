@@ -12,12 +12,12 @@ const CODED_CHANNEL_ORDER: readonly (readonly number[] | undefined)[] = [
 	[2, 6, 7, 0, 1, 4, 5, 3],
 ];
 
-export function alacCodedChannelOrder(channelCount: number): readonly number[] | undefined {
+export function alacCodedChannelOrder(channelCount: number) {
 	return CODED_CHANNEL_ORDER[channelCount];
 }
 
 /** libsndfile expects ALAC element order. Move complete Float32 words without changing their bits. */
-export function reorderAlacPcmWords(bytes: Uint8Array, order: readonly number[]): void {
+export function reorderAlacPcmWords(bytes: Uint8Array, order: readonly number[]) {
 	const samples = new Uint32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4);
 	const frame = new Uint32Array(order.length);
 	for (let offset = 0; offset < samples.length; offset += frame.length) {

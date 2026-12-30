@@ -70,7 +70,7 @@ export function channelFrame(frame: UnifiedExactRenderRgbaFrameV13, channel: num
 	return createGrayVideoFrameV1({ width: frame.width, height: frame.height, samples });
 }
 
-export function writeChannel(pixels: Uint8Array, channel: number, frame: GrayVideoFrameV1): void {
+export function writeChannel(pixels: Uint8Array, channel: number, frame: GrayVideoFrameV1) {
 	frame.samples.forEach((sample, index) => { pixels[index * 4 + channel] = Math.round(sample * 255); });
 }
 

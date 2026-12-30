@@ -41,10 +41,9 @@ export function isLintableRepositoryPath(file) {
 	if (path === null || !LINT_FILE_PATTERN.test(path)) return false;
 
 	const segments = path.split('/');
-	if (IGNORED_ROOTS.has(segments[0]) || segments.some((segment) => IGNORED_SEGMENTS.has(segment))) {
+	if (IGNORED_ROOTS.has(segments[0]) || segments.some((segment) => IGNORED_SEGMENTS.has(segment)) || segments[0] === '.claude' && segments[1] === 'worktrees') {
 		return false;
 	}
-	if (segments[0] === '.claude' && segments[1] === 'worktrees') return false;
 	return !/^src\/common\/editor\/(?:.*\/)?native\//u.test(path);
 }
 

@@ -84,7 +84,7 @@ class BoundedReader {
 	readonly blob: Blob;
 	private readonly signal?: AbortSignal;
 	constructor(blob: Blob, signal?: AbortSignal) { this.blob = blob; this.signal = signal; }
-	assertCurrent(): void {
+	assertCurrent() {
 		if (this.signal?.aborted) throw this.signal.reason ?? new DOMException('Audio validation was cancelled.', 'AbortError');
 	}
 	async read(offset: number, length: number): Promise<Uint8Array> {

@@ -14,8 +14,7 @@ export function finishInlineTrackRename(
 	commit: () => void,
 	cancel: () => void,
 ): boolean {
-	if (event.nativeEvent?.isComposing) return false;
-	if (event.key !== 'Enter' && event.key !== 'Escape') return false;
+	if (event.nativeEvent?.isComposing || event.key !== 'Enter' && event.key !== 'Escape') return false;
 	event.preventDefault();
 	event.stopPropagation();
 	const control = event.currentTarget.closest('[data-track-header]')

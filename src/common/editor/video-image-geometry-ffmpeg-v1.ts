@@ -3,7 +3,7 @@
 import { imageGeometryVideoPlanV1 } from './video-image-geometry-v1.ts';
 
 /** Fixed source and output extent; exact same inverse map and four premultiplied samples as CPU/GLSL. */
-export function imageGeometryVideoFfmpegFilterV1(value: unknown, width: number, height: number): string {
+export function imageGeometryVideoFfmpegFilterV1(value: unknown, width: number, height: number) {
 	const plan = imageGeometryVideoPlanV1(value, width, height), a = plan.outputToAperture, m = plan.apertureToSource;
 	const token = (value: number) => String(value === 0 ? 0 : value);
 	const left = Math.floor(plan.crop.x * width), top = Math.floor(plan.crop.y * height);

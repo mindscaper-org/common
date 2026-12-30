@@ -139,7 +139,7 @@ export function createNyquistHostService(runtime: NyquistHostServiceRuntime) {
 		running?.abort();
 		const preview = runtime.cancelAudacityEffectPreview({ publish: false });
 		if (!running && !preview) return false;
-		setLocalizedStatus(runtime.setStatus, runtime.copy, (runtime.copy.audacityPreviewCancelled ? "audacityPreviewCancelled" : "ready"));
+		setLocalizedStatus(runtime.setStatus, runtime.copy, runtime.copy.audacityPreviewCancelled ? "audacityPreviewCancelled" : "ready");
 		runtime.publishDocumentSnapshot();
 		return true;
 	}
@@ -267,13 +267,13 @@ export function createNyquistHostService(runtime: NyquistHostServiceRuntime) {
 			runtime.state.audacityPreviewSource = null;
 			source.disconnect?.();
 			if (!projectIsCurrent(runtime, projectToken)) return;
-			setLocalizedStatus(runtime.setStatus, runtime.copy, (runtime.copy.audacityPreviewComplete ? "audacityPreviewComplete" : "ready"), undefined, 'success');
+			setLocalizedStatus(runtime.setStatus, runtime.copy, runtime.copy.audacityPreviewComplete ? "audacityPreviewComplete" : "ready", undefined, 'success');
 			runtime.publishDocumentSnapshot();
 		};
 		runtime.pauseTransport();
 		runtime.state.audacityPreviewSource = source;
 		source.start();
-		setLocalizedStatus(runtime.setStatus, runtime.copy, (runtime.copy.audacityPreviewPlaying ? "audacityPreviewPlaying" : "playing"), undefined, 'success');
+		setLocalizedStatus(runtime.setStatus, runtime.copy, runtime.copy.audacityPreviewPlaying ? "audacityPreviewPlaying" : "playing", undefined, 'success');
 	}
 
 	function persistNyquistLabels(labels: readonly NyquistLabel[], name: unknown = null) {

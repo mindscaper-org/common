@@ -6,7 +6,7 @@ import type { VideoEffectGraphContext } from './video-effect-ffmpeg.ts';
 
 /** Preserve original alpha outside RGB planar negotiation. Control alpha is
  * supplied independently to the immutable, clamped neighborhood expressions. */
-export function appendDefringeFfmpegOperationV1(context: VideoEffectGraphContext): void {
+export function appendDefringeFfmpegOperationV1(context: VideoEffectGraphContext) {
 	const operation = record(context.operation, 'defringe FFmpeg operation', ['kind', 'effect']);
 	if (field(operation, 'kind', 'defringe FFmpeg operation') !== 'defringe-v1') throw new TypeError('Unsupported defringe FFmpeg operation.');
 	const expression = defringeVideoFfmpegFilterV1(field(operation, 'effect', 'defringe FFmpeg operation'), context.width, context.height);
@@ -19,7 +19,7 @@ export function appendDefringeFfmpegOperationV1(context: VideoEffectGraphContext
 	filters.push(`[${out}_color][${out}_output_alpha]alphamerge,format=pix_fmts=rgba,setpts=PTS-STARTPTS[${out}]`);
 }
 
-export function defringeVideoFfmpegFilterV1(value: unknown, width: number, height: number): string {
+export function defringeVideoFfmpegFilterV1(value: unknown, width: number, height: number) {
 	const effect = prepareDefringeEffectV1(value);
 	if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width < 1 || height < 1 || width > 65_536 || height > 65_536
 		|| width * height > 33_554_432) throw new RangeError('Defringe requires bounded image dimensions.');

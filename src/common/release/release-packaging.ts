@@ -13,7 +13,7 @@ export function calendarPackageVersion(value: string): string {
 	const rank = (build - 1) * 4 + ({ alpha: 0, beta: 1, rc: 2, stable: 3 } as const)[version.channel];
 	return `${version.year}.${(version.month + 1) * 100 + version.day}.${rank}`;
 }
-export function releaseArtifactStem(value: string, productName: string): string {
+export function releaseArtifactStem(value: string, productName: string) {
 	const version = parseReleaseVersion(value);
 	if (version?.kind === 'calendar') {
 		if (version.product !== productName) throw new TypeError('Release artifact product does not match its version.');

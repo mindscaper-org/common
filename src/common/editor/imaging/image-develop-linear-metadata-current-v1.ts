@@ -52,7 +52,7 @@ export type LinearDevelopMetadataStageCurrentV1 = Readonly<{ kind: 'geometry'; g
 // Only this complete scalar metadata factory enrolls an owner. Public slot
 // copies and the internal recorder alone do not authorize GPU checkpoints.
 const AUTHORED_METADATA = new WeakMap<object, Readonly<LinearDevelopAuthoredSlotsCurrentV1>>();
-export function isLinearDevelopAuthoredSlotsCurrentV1(value: unknown): boolean {
+export function isLinearDevelopAuthoredSlotsCurrentV1(value: unknown) {
 	return isObjectValue(value) && AUTHORED_METADATA.has(value);
 }
 export function readLinearDevelopAuthoredSlotsCurrentV1(value: unknown): Readonly<LinearDevelopAuthoredSlotsCurrentV1> {

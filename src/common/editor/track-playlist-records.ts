@@ -26,7 +26,7 @@ export interface TrackPlaylists {
 	readonly playlists: readonly TrackPlaylist[];
 }
 
-export function trackPlaylistName(value: unknown): string {
+export function trackPlaylistName(value: unknown) {
 	if (!isNonBlankString(value) || value.trim().length > TRACK_PLAYLIST_NAME_LIMIT) {
 		throw new TypeError('A playlist name of 1–160 characters is required.');
 	}
@@ -96,4 +96,4 @@ export function dataRecord(value: unknown): Data {
 	if (!result) throw new TypeError('Playlist data must be a record.');
 	return result;
 }
-export function records(value: unknown): Data[] { return Array.isArray(value) ? value.map(dataRecord) : []; }
+export function records(value: unknown) { return Array.isArray(value) ? value.map(dataRecord) : []; }

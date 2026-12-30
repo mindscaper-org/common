@@ -5,7 +5,7 @@ export type AudioEditorWorkspaceRunner = (operation: () => unknown) => unknown;
 export function runAwaitedAudioEditorOperation<Result>(
 	run: AudioEditorWorkspaceRunner,
 	operation: () => Result | PromiseLike<Result>,
-): Promise<Awaited<Result>> {
+) {
 	return Promise.resolve().then(() => {
 		let failedSynchronously = false;
 		let synchronousFailure: unknown;

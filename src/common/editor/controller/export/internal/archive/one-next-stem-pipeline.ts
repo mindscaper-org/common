@@ -10,7 +10,7 @@ export async function runOneNextStemPipeline<Entry, Output extends OwnedOutput>(
 	validate(output: Output, entry: Entry, index: number): void;
 	consume(output: Output, entry: Entry, index: number, signal: AbortSignal): Promise<void>;
 	onComplete?(progress: number, index: number): Awaitable<void>;
-}>): Promise<void> {
+}>) {
 	const owner = new AbortController(); let failed = false; let primary: unknown;
 	const cleanupErrors: unknown[] = [];
 	const fail = (error: unknown) => { if (!failed) { failed = true; primary = error; owner.abort(error); } };

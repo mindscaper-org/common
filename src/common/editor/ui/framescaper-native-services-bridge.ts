@@ -201,8 +201,7 @@ export function resolveFramescaperNativeServicesBridge(
 		?? recordOrNull(root?.framescaperDesktop);
 	const v1 = recordOrNull(desktop?.v1);
 	const bridge = recordOrNull(v1?.nativeServices);
-	if (!bridge) return null;
-	if (REQUIRED_METHODS.some((method) => typeof bridge[method] !== 'function')) return null;
+	if (!bridge || REQUIRED_METHODS.some((method) => typeof bridge[method] !== 'function')) return null;
 	if (OPTIONAL_METHODS.some((method) => (
 		bridge[method] !== undefined && typeof bridge[method] !== 'function'
 	))) return null;

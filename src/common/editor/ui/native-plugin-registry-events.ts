@@ -7,6 +7,6 @@ export function subscribeNativePluginRegistryChanges(listener: () => void): () =
 	return () => { listeners.delete(listener); };
 }
 
-export function notifyNativePluginRegistryChanged(): void {
+export function notifyNativePluginRegistryChanged() {
 	for (const listener of listeners) listener();
 }

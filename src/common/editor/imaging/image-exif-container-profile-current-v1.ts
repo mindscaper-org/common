@@ -13,6 +13,6 @@ export interface ImageExifContainerProfileInputCurrentV1 extends ImageExifContai
  * bytes exact. Display P3 is cICP[12,13,0,1], without any competing color chunk.
  * JPEG remains sRGB8 until an independently proved native ICC path exists. */
 export function withImageExifContainerProfileCurrentV1<T>(value: unknown,
-	consume: (bytes: Uint8Array<ArrayBuffer>) => T | PromiseLike<T>, optionsValue: unknown = {}): Promise<T> {
+	consume: (bytes: Uint8Array<ArrayBuffer>) => T | PromiseLike<T>, optionsValue: unknown = {}) {
 	return withImageExifContainerProfilePolicyCurrentV1(value, consume, optionsValue);
 }

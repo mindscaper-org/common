@@ -225,12 +225,10 @@ function resolvePredicates(resolvedContext) {
 export function resolveAudacityActionHandler(id, actionRuntime) {
 	const match = matchAudacityAction(id);
 	const definition = match?.definition;
-	if (!definition || definition.status !== AUDACITY_ACTION_STATUS.IMPLEMENTED) return null;
-	if (!actionRuntime || typeof actionRuntime !== 'object') return null;
+	if (!definition || definition.status !== AUDACITY_ACTION_STATUS.IMPLEMENTED || !actionRuntime || typeof actionRuntime !== 'object') return null;
 	let candidate = actionRuntime;
 	for (const segment of definition.handler.split('.')) {
-		if (!candidate || (typeof candidate !== 'object' && typeof candidate !== 'function')) return null;
-		if (!Object.hasOwn(candidate, segment)) return null;
+		if (!candidate || (typeof candidate !== 'object' && typeof candidate !== 'function') || !Object.hasOwn(candidate, segment)) return null;
 		candidate = candidate[segment];
 	}
 	if (typeof candidate !== 'function') return null;

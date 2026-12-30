@@ -29,7 +29,7 @@ export function collectTakeGroupSourceIds(
 export function remapTakeGroupSourceIds(
 	project: unknown,
 	sourceIdMap: ReadonlyMap<string, string>,
-): void {
+) {
 	for (const take of takeSourceReferences(project)) {
 		if (typeof take.sourceId !== 'string') continue;
 		const nextSourceId = sourceIdMap.get(take.sourceId);

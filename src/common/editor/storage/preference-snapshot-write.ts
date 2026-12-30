@@ -6,7 +6,7 @@ import { canonicalKeyValueComparison } from './key-value-canonical-comparison.ts
 type SettingIdentity = string | null;
 
 /** Publish the current and compatibility settings in one transaction. Retry only an aborted, still-current write. */
-export async function publishPreferenceSnapshot(database: IDBDatabase, records: readonly Readonly<{ key: string }>[]): Promise<void> {
+export async function publishPreferenceSnapshot(database: IDBDatabase, records: readonly Readonly<{ key: string }>[]) {
 	const admission: { before?: readonly SettingIdentity[] } = {};
 	const write = (expected?: readonly SettingIdentity[]) => transact(database, 'settings', 'readwrite', async ({ settings }) => {
 		const current = await Promise.all(records.map(async ({ key }) => storedSettingIdentity(await request(settings.get(key)))));

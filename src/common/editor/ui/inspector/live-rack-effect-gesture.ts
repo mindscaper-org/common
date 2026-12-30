@@ -40,7 +40,7 @@ export function nativeRackEffectCommit(
 export function supportsLiveRackEffectGesture(
 	effect: RackGestureEffect | null | undefined,
 	effectOwner: Readonly<{ effectsActive?: boolean }> | null | undefined,
-): boolean {
+) {
 	if (!effect || effect.enabled === false || effectOwner?.effectsActive === false) return false;
 	if (supportsNativeCommit(effect.type)) return effect.bypassed !== true;
 	return effect.type === 'delay' && Number(effect.params?.mix) > 0;

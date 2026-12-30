@@ -229,8 +229,7 @@ function folderBusRecord(
 }
 
 function boundedNumber(value: unknown, fallback: number, minimum: number, maximum: number) {
-	if (!isFiniteNumber(value)) return fallback;
-	if (value < minimum || value > maximum) return fallback;
+	if (!isFiniteNumber(value) || value < minimum || value > maximum) return fallback;
 	return value;
 }
 

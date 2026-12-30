@@ -18,7 +18,7 @@ export async function sha256Hex(bytes: Uint8Array): Promise<string> {
 export async function verifyReviewedEffectDigest(
 	bytes: Uint8Array,
 	expectedSha256: string,
-): Promise<void> {
+) {
 	if (!SHA256_PATTERN.test(expectedSha256)) {
 		throw reviewedEffectError('HASH_MISMATCH', 'The release catalog contains an invalid SHA-256 pin.');
 	}

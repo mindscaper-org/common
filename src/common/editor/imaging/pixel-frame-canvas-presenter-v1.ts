@@ -75,7 +75,7 @@ function qualifyNativeAlpha(context: CanvasRenderingContext2D, target: ReturnTyp
 		// The sole nonzero probe backing and its read buffer are four bytes each.
 		target.resize(1, 1);
 		Reflect.apply(clearRect, context, [0, 0, 1, 1]);
-		pixels = (Reflect.apply(getImageData, context, [0, 0, 1, 1])).data;
+		pixels = Reflect.apply(getImageData, context, [0, 0, 1, 1]).data;
 		if (!(pixels instanceof Uint8ClampedArray) || pixels.byteLength !== 4 || pixels[3] !== 0) throw new RangeError('Pixel canvas requires qualified transparent alpha.');
 		check();
 	} finally {

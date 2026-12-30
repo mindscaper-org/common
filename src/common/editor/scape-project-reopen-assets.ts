@@ -32,7 +32,7 @@ export async function verifyScapeReopenAssets(
 	budget: ScapeExpandedByteBudget,
 	signal?: AbortSignal,
 	store?: ReopenAssetStore,
-): Promise<void> {
+) {
 	const sourceById = new Map(sources.map(source => [source.id, source]));
 	const audioBudget = new ScapeAudioChunkBudget();
 	for (const asset of assets) {

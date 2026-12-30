@@ -41,7 +41,7 @@ export class FramescaperCaptureCreationAdmissionRepository {
 		this.#values = values;
 	}
 
-	async reserve(identityValue: CaptureCreationAdmissionIdentity, journal: unknown): Promise<void> {
+	async reserve(identityValue: CaptureCreationAdmissionIdentity, journal: unknown) {
 		const identity = normalizeIdentity(identityValue);
 		const journalKey = framescaperCaptureCreationJournalKey(identity.projectId, identity.sessionId);
 		const create = this.#values.putIfAbsentAndUpdate;
@@ -80,7 +80,7 @@ export class FramescaperCaptureCreationAdmissionRepository {
 		throw new Error('Framescaper capture creation admission exceeded its bounded CAS retry limit.');
 	}
 
-	async assertAdmitted(identities: readonly CaptureCreationAdmissionIdentity[]): Promise<void> {
+	async assertAdmitted(identities: readonly CaptureCreationAdmissionIdentity[]) {
 		const value = await this.#values.get(CREATION_ADMISSION_KEY);
 		const inventory = value == null ? emptyInventory() : normalizeInventory(value);
 		for (const identityValue of identities) {
@@ -91,7 +91,7 @@ export class FramescaperCaptureCreationAdmissionRepository {
 		}
 	}
 
-	async release(identityValue: CaptureCreationAdmissionIdentity): Promise<void> {
+	async release(identityValue: CaptureCreationAdmissionIdentity) {
 		const identity = normalizeIdentity(identityValue);
 		for (let attempt = 0; attempt < MAXIMUM_CAS_ATTEMPTS; attempt += 1) {
 			const value = await this.#values.get(CREATION_ADMISSION_KEY);
@@ -135,15 +135,15 @@ export class FramescaperCaptureCreationAdmissionRepository {
 	}
 }
 
-export function framescaperCaptureCreationJournalKey(projectId: string, sessionId: string): string {
+export function framescaperCaptureCreationJournalKey(projectId: string, sessionId: string) {
 	return `${framescaperCaptureCreationProjectPrefix(projectId)}${encodeURIComponent(sessionId)}`;
 }
 
-export function framescaperCaptureCreationProjectPrefix(projectId: string): string {
+export function framescaperCaptureCreationProjectPrefix(projectId: string) {
 	return `${CREATION_KEY_PREFIX}${encodeURIComponent(projectId)}:`;
 }
 
-export function framescaperCaptureCreationGlobalPrefix(): string {
+export function framescaperCaptureCreationGlobalPrefix() {
 	return CREATION_KEY_PREFIX;
 }
 

@@ -47,7 +47,7 @@ export function parseHindenburgDocument(text: string): TimelineInterchangeDocume
 		const path = hindenburgMediaPath([poolPath, relative].filter(Boolean).join('/'));
 		const channelCount = Number(file.attributes.Channels);
 		media.set(id, { id, name, path, kind: 'audio',
-			...(!!(isSafeIntegerInRange(channelCount, 1, 64)) && { channelCount }),
+			...(!!isSafeIntegerInRange(channelCount, 1, 64) && { channelCount }),
 			...(!!file.attributes.Duration && { duration: hindenburgTime(file.attributes.Duration) }) });
 		if (hindenburgChild(file, 'Transcription')) report('transcription-omitted', 'Source transcripts and speaker alignment are not imported.');
 		const metadata = hindenburgChild(file, 'MetaData');

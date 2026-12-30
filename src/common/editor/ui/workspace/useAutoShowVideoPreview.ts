@@ -16,7 +16,7 @@ export function useAutoShowVideoPreview(
 	visible: boolean,
 	onShow: () => void,
 	enabled: boolean,
-): void {
+) {
 	const seen = useRef<{ projectId: string | null; clipIds: Set<string> }>({
 		projectId: null,
 		clipIds: new Set(),

@@ -118,7 +118,7 @@ export function computeNativeScratchQuota(volume: NativeScratchVolumeV1): Native
 export function nativeScratchReservationFits(
 	quota: NativeScratchQuotaV1,
 	requestedBytes: number,
-): boolean {
+) {
 	return nonNegativeInteger(requestedBytes, 'requestedBytes') <= quota.availableBytes;
 }
 
@@ -150,7 +150,7 @@ export function nativeScratchRetention(
 export function nativeScratchRetentionHasElapsed(
 	retention: NativeScratchRetentionV1,
 	nowMs: number,
-): boolean {
+) {
 	if (retention.removeImmediately) return true;
 	return retention.retainUntilMs !== null
 		&& nonNegativeInteger(nowMs, 'nowMs') >= retention.retainUntilMs;
@@ -167,7 +167,7 @@ export function nativeScratchRetentionHasElapsed(
 export function nativeScratchDirectoryIsDeletable(
 	expected: NativeScratchDirectoryClaimV1,
 	observed: Partial<NativeScratchDirectoryClaimV1> | null,
-): boolean {
+) {
 	if (!observed) return false;
 	return observed.jobId === expected.jobId
 		&& observed.manifestDigest === expected.manifestDigest

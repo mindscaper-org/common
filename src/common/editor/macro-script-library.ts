@@ -52,14 +52,14 @@ export function createMacroScriptLibrary(value: unknown = {}): MacroScriptLibrar
 	return freezeLibrary(scripts);
 }
 
-export function macroScriptLibrarySchemaIsAhead(value: unknown): boolean {
+export function macroScriptLibrarySchemaIsAhead(value: unknown) {
 	const source = value && typeof value === 'object' ? value as Record<string, unknown> : {};
 	return typeof source.schemaVersion === 'number'
 		&& Number.isFinite(source.schemaVersion)
 		&& source.schemaVersion > MACRO_SCRIPT_LIBRARY_SCHEMA_VERSION;
 }
 
-export function listMacroScripts(state: unknown): readonly MacroScriptRecord[] {
+export function listMacroScripts(state: unknown) {
 	return createMacroScriptLibrary(state).scripts;
 }
 
@@ -93,7 +93,7 @@ export function deleteMacroScript(state: unknown, scriptId: string): MacroScript
 }
 
 /** Nonempty programs are available to the same sandbox regardless of origin. */
-export function macroScriptIsRunnable(script: Readonly<Partial<MacroScriptRecord>>): boolean {
+export function macroScriptIsRunnable(script: Readonly<Partial<MacroScriptRecord>>) {
 	return typeof script.source === 'string' && script.source.trim().length > 0;
 }
 
@@ -112,7 +112,7 @@ export function trustMacroScript(state: unknown, scriptId: string): MacroScriptL
 export function macroScriptSourceIsBlocked(
 	_scripts: readonly Readonly<Partial<MacroScriptRecord>>[],
 	source: string,
-): boolean {
+) {
 	return !macroScriptIsRunnable({ source });
 }
 

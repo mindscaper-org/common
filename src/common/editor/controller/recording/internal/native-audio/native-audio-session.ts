@@ -203,9 +203,9 @@ export function createNativeAudioSession(options: NativeAudioSessionOptions): Na
 		const format: AudioTransferFormat = Object.freeze({ sampleRate: parsed.sampleRate, channelCount: parsed.channelCount, sampleFormat: 'f32-planar' });
 		const portRequest = { deviceId, format, maximumChunkFrames: parsed.bufferFrames, backend: parsed.backend, mode: parsed.mode, bufferFrames: parsed.bufferFrames };
 		const settlement = await abortable<StreamPort>([parsed.signal, controller.signal],
-			(signal) => (direction === 'input'
+			(signal) => direction === 'input'
 				? host.openInput({ ...portRequest, signal })
-				: host.openOutput({ ...portRequest, signal })),
+				: host.openOutput({ ...portRequest, signal }),
 			(port) => { closeQuietly(port); });
 		if (settlement.status !== 'value') return settlementFailure(settlement);
 		let grant: NativeAudioStreamGrant;

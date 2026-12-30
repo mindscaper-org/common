@@ -72,7 +72,7 @@ export function humRemovalCoefficients(params: HumRemovalParams, sampleRate: num
 	return coefficients;
 }
 
-export function humRemovalTailSeconds(params: Readonly<Record<string, unknown>>, sampleRate: number): number {
+export function humRemovalTailSeconds(params: Readonly<Record<string, unknown>>, sampleRate: number) {
 	const normalized = normalizeHumRemovalParams(params);
 	const coefficients = humRemovalCoefficients(normalized, sampleRate);
 	return coefficients.length ? iirReleaseBoundFrames(coefficients) / sampleRate : 0;
@@ -81,7 +81,7 @@ export function humRemovalTailSeconds(params: Readonly<Record<string, unknown>>,
 /** Reserve active, crossfading and latest queued banks, including a larger old
  * configuration after the number of harmonics has been reduced live.
  */
-export function humRemovalStateBytes(params: Readonly<Record<string, unknown>>, sampleRate: number, channels: number): number {
+export function humRemovalStateBytes(params: Readonly<Record<string, unknown>>, sampleRate: number, channels: number) {
 	normalizeHumRemovalParams(params);
 	validateRate(sampleRate);
 	if (!Number.isInteger(channels) || channels < 1 || channels > 32) throw new RangeError('channelCount must be between 1 and 32.');

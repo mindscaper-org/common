@@ -149,7 +149,7 @@ export function createPanelSession(options: AudiocomPanelSessionOptions): Audioc
 				if (connected()) emit({ search: { ...snapshot.search, status: 'error', requestFailure: onlineMediaFailure('search', error), errorMessage: message(error) } });
 			}
 		},
-		async preview(id): Promise<void> {
+		async preview(id) {
 			if (!connected() || !active) return;
 			if (snapshot.previewingId === id) { stopPreview(); return; }
 			stopPreview();

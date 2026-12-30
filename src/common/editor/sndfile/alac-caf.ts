@@ -47,7 +47,7 @@ export function alacCafHeader({ configuration, frameCount, packetSizes }: AlacPa
 	return header;
 }
 
-export function buildAlacCaf(packets: AlacPackets, file: Blob): Blob {
+export function buildAlacCaf(packets: AlacPackets, file: Blob) {
 	return new Blob([alacCafHeader(packets), ...packets.ranges.map(({ start, end }) => file.slice(start, end))], { type: ALAC_CAF_MIME_TYPE });
 }
 

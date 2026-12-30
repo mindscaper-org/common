@@ -67,7 +67,7 @@ export function parseVideoKeyframeCurveTransfer(
 	return transfer;
 }
 
-export function serializeVideoKeyframeCurveTransfer(value: unknown): string {
+export function serializeVideoKeyframeCurveTransfer(value: unknown) {
 	const encoded = JSON.stringify(parseVideoKeyframeCurveTransfer(value));
 	if (new TextEncoder().encode(encoded).byteLength > MAXIMUM_VIDEO_KEYFRAME_CURVE_TRANSFER_BYTES) {
 		throw new RangeError('The video keyframe curve transfer exceeds its byte limit.');

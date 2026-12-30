@@ -72,7 +72,7 @@ function sequencePictureCadence(clock: PictureClock): SequencePictureCadence | n
 }
 
 /** Keep the numeric keyframe frame count inside its existing safe domain. */
-export function resolveKeyframePictureFrameCount(clock: PictureClock, marker: unknown): number {
+export function resolveKeyframePictureFrameCount(clock: PictureClock, marker: unknown) {
 	const count = pictureFrameCount(clock, marker);
 	if (count < 1n || count > BigInt(Number.MAX_SAFE_INTEGER)) {
 		throw new RangeError('Video keyframe export frame count exceeds the safe integer domain.');

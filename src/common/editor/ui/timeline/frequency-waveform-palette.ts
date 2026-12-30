@@ -40,7 +40,7 @@ export function frequencyWaveformPaletteColor(
 }
 
 /** Preserve the spectral hue while making RMS distinct inside the peak body. */
-export function frequencyWaveformRmsColor(color: string, theme: FrequencyWaveformTheme): string {
+export function frequencyWaveformRmsColor(color: string, theme: FrequencyWaveformTheme) {
 	const channels = /^rgb\((\d+), (\d+), (\d+)\)$/u.exec(color);
 	if (!channels) return color;
 	return `rgb(${channels.slice(1).map((channel) => theme === 'dark'

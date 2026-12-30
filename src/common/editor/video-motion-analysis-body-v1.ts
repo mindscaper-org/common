@@ -40,15 +40,15 @@ const UTF8_DECODER = new TextDecoder('utf-8', { fatal: true });
 const SHA256 = /^[a-f0-9]{64}$/u;
 const ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u;
 
-export function videoMotionSettingsSha256V1(stackValue: unknown): string {
+export function videoMotionSettingsSha256V1(stackValue: unknown) {
 	return settingsDigest(normalizeVideoProcessorStackV1(stackValue));
 }
 
-export function videoMotionTrackingSettingsSha256V1(stackValue: unknown): string {
+export function videoMotionTrackingSettingsSha256V1(stackValue: unknown) {
 	return settingsDigest(trackingStack(normalizeVideoProcessorStackV1(stackValue)));
 }
 
-export function videoMotionAnalysisSettingsMatchV1(settingsSha256: string, stack: VideoProcessorStackV1): boolean {
+export function videoMotionAnalysisSettingsMatchV1(settingsSha256: string, stack: VideoProcessorStackV1) {
 	const tracking = trackingStack(stack);
 	// Older bodies hashed the entire stack. Admit them while that snapshot holds.
 	return settingsSha256 === settingsDigest(tracking)
@@ -170,7 +170,7 @@ function normalizeTransform(value: unknown, expectedFrame: number): VideoMotionA
 	});
 }
 
-export function encodeVideoMotionAnalysisBodyV1(body: VideoMotionAnalysisBodyV1): Uint8Array<ArrayBuffer> {
+export function encodeVideoMotionAnalysisBodyV1(body: VideoMotionAnalysisBodyV1) {
 	return Uint8Array.from(UTF8.encode(JSON.stringify(body)));
 }
 

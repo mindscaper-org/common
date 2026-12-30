@@ -63,7 +63,7 @@ function linearRanges(pixels: Float32Array<ArrayBuffer>): Readonly<VideoMaskMatt
 }
 
 export async function blendLinearMaskCoverageV1(source: Readonly<LinearWorkingPixelFrameV1>, target: Float32Array<ArrayBuffer>, coverage: Uint8Array<ArrayBuffer>,
-	signal?: AbortSignal, copied?: Readonly<{ copyRed: boolean; copyBlue: boolean }>): Promise<void> {
+	signal?: AbortSignal, copied?: Readonly<{ copyRed: boolean; copyBlue: boolean }>) {
 	const check = () => { checkRepairSignalV1(signal); }, budget = new RepairTaskBudgetV1(check); check();
 	if (target.length !== source.pixels.length || coverage.length * 4 !== target.length) throw new RangeError('Native local adjustment geometry changed.');
 	const copy = copied ? [copied.copyRed, true, copied.copyBlue] : undefined;

@@ -44,8 +44,7 @@ export function removeSource(project, sourceId) {
 		...(project.projectBin?.clips || []),
 	].some((clip) => clip.sourceId === sourceId);
 	if (inUse) throw new RangeError('A source in use cannot be removed.');
-	if (trackPlaylistUsesSource(project, sourceId)) return;
-	if (sessionSnapshotUsesSource(project, sourceId)) return;
+	if (trackPlaylistUsesSource(project, sourceId) || sessionSnapshotUsesSource(project, sourceId)) return;
 	const index = project.sources.findIndex((source) => source.id === sourceId);
 	if (index < 0) throw new ReferenceError(`Unknown source: ${sourceId}.`);
 	project.sources.splice(index, 1);

@@ -68,8 +68,7 @@ export function resolveVideoSourcePresentation(source: unknown): VideoSourcePres
 	if (geometry.reconciliation !== 'residual' || !aspect) return null;
 	const scaledWidth = Math.max(1, Math.round(decodedWidth * geometry.residualScaleX));
 	const scaledHeight = Math.max(1, Math.round(decodedHeight * geometry.residualScaleY));
-	if (scaledWidth > VIDEO_SOURCE_MAXIMUM_CODED_DIMENSION) return null;
-	if (scaledHeight > VIDEO_SOURCE_MAXIMUM_CODED_DIMENSION) return null;
+	if (scaledWidth > VIDEO_SOURCE_MAXIMUM_CODED_DIMENSION || scaledHeight > VIDEO_SOURCE_MAXIMUM_CODED_DIMENSION) return null;
 	return Object.freeze({
 		autorotate: true,
 		decodedWidth,

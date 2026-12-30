@@ -201,8 +201,7 @@ export class PcmRepository {
 				if (error instanceof PcmStorageCorruptionError) throw error;
 				const retryable = wavPackBackendRetryability(error);
 				if (retryable) throw new SourceReadConnectionError(error);
-				if (retryable === false) throw error;
-				if (isRetryableCodecFailure(error)) throw error;
+				if (retryable === false || isRetryableCodecFailure(error)) throw error;
 				throw new PcmStorageCorruptionError(
 					'Persisted WavPack PCM could not be decoded losslessly.',
 					errorCode(error) || 'PCM_WAVPACK_DECODE',
@@ -306,8 +305,7 @@ function throwIfAborted(signal?: AbortSignal) {
 
 function throwIfCodecCancelled(error: unknown, signal?: AbortSignal) {
 	const reason = signal?.aborted ? signal.reason : undefined;
-	if (reason !== undefined && Object.is(error, reason)) throw error;
-	if (error && typeof error === 'object' && 'name' in error && error.name === 'AbortError') throw error;
+	if (reason !== undefined && Object.is(error, reason) || error && typeof error === 'object' && 'name' in error && error.name === 'AbortError') throw error;
 }
 
 function isRetryableCodecFailure(error: unknown) {

@@ -13,8 +13,7 @@ export function configureNativeSurroundDestination(
 	destination: SurroundDestination | null | undefined,
 	channelCount: number,
 ): boolean {
-	if (!destination || !Number.isInteger(channelCount) || channelCount < 1 || channelCount > 32) return false;
-	if (!Number.isInteger(destination.maxChannelCount) || destination.maxChannelCount! < channelCount) return false;
+	if (!destination || !Number.isInteger(channelCount) || channelCount < 1 || channelCount > 32 || !Number.isInteger(destination.maxChannelCount) || destination.maxChannelCount! < channelCount) return false;
 	try {
 		destination.channelCount = channelCount;
 		destination.channelCountMode = 'explicit';

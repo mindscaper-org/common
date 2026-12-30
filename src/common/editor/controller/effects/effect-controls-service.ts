@@ -330,7 +330,7 @@ export function createEffectControlsService(runtime: EffectControlsServiceRuntim
 			try { source.disconnect?.(); } catch { /* The preview may already be disconnected. */ }
 		}
 		if (options.publish !== false) {
-			setLocalizedStatus(runtime.setStatus, runtime.copy, (runtime.copy.audacityPreviewCancelled ? "audacityPreviewCancelled" : "ready"));
+			setLocalizedStatus(runtime.setStatus, runtime.copy, runtime.copy.audacityPreviewCancelled ? "audacityPreviewCancelled" : "ready");
 			runtime.publishDocumentSnapshot();
 		}
 		return Boolean(source || cancelPreparing);

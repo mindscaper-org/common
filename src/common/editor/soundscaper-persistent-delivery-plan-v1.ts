@@ -103,7 +103,7 @@ function validateBatch(value: unknown): SoundscaperPersistentDeliveryBatchAuthor
 function validateTarget(value: unknown) {
 	const candidate = closedRecord(
 		value,
-		Object.hasOwn((value ?? {}), 'id') ? ['kind', 'id'] as const : ['kind'] as const,
+		Object.hasOwn(value ?? {}, 'id') ? ['kind', 'id'] as const : ['kind'] as const,
 		'persistent delivery batch target',
 	);
 	if (typeof candidate.kind !== 'string'

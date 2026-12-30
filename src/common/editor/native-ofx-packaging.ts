@@ -54,7 +54,7 @@ export const OFX_TARGET_GPU_SUPPORT: Readonly<Record<OfxTarget, readonly string[
 /** Explicitly out of scope for milestone 5B; asking returns null, not a guess. */
 export const OFX_DEFERRED_TARGETS: readonly string[] = Object.freeze(['darwin-x64']);
 
-export function ofxArchitectureDirectory(target: string): string | null {
+export function ofxArchitectureDirectory(target: string) {
 	return Object.hasOwn(OFX_TARGET_ARCHITECTURE_DIRECTORIES, target)
 		? OFX_TARGET_ARCHITECTURE_DIRECTORIES[target as OfxTarget]
 		: null;
@@ -92,7 +92,7 @@ export function ofxTargetIsVerified(
 	target: OfxTarget,
 	passed: readonly string[],
 	provisionedGpuMechanisms: readonly string[] = [],
-): boolean {
+) {
 	const required = ofxRequiredVerifications(target, provisionedGpuMechanisms);
 	const observed = new Set(passed);
 	return required.every((requirement) => observed.has(requirement));

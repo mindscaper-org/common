@@ -11,7 +11,7 @@ export interface ProjectTask {
 }
 
 /** The error a native project operation raises when the project changed under it. */
-export function projectChangedError(): DOMException {
+export function projectChangedError() {
 	return new DOMException('The active editor project changed before the operation completed.', 'AbortError');
 }
 

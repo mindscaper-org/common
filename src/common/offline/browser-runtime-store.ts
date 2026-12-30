@@ -98,8 +98,7 @@ export function createBrowserFfmpegRuntimeStore(
 	async function readState(): Promise<BrowserRuntimeState | null> {
 		const cache = await cacheStorage.open(STATE_CACHE_NAME);
 		const response = await cache.match(stateKey);
-		if (!response) return null;
-		if (!response.ok || response.status !== 200) return null;
+		if (!response || !response.ok || response.status !== 200) return null;
 		try {
 			const bytes = await readBoundedResponse(response, { label: 'Runtime cache state', maximumBytes: MAXIMUM_STATE_BYTES });
 			return validateState(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)));

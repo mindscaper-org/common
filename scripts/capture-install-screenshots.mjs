@@ -158,8 +158,7 @@ export async function checkInstallScreenshots({ repositoryRoot = REPOSITORY_ROOT
 
 /** The dimensions a PNG's own header states, or null for anything else. */
 export function pngGeometry(bytes) {
-	if (bytes.byteLength < 24 || !bytes.subarray(0, 8).equals(PNG_SIGNATURE)) return null;
-	if (bytes.subarray(12, 16).toString('latin1') !== 'IHDR') return null;
+	if (bytes.byteLength < 24 || !bytes.subarray(0, 8).equals(PNG_SIGNATURE) || bytes.subarray(12, 16).toString('latin1') !== 'IHDR') return null;
 	return Object.freeze({ width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) });
 }
 

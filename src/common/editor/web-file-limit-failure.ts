@@ -63,14 +63,8 @@ function hasFileLimitFailure(error: unknown, seen: Set<object>, depth: number): 
 		errors?: unknown;
 	}>;
 	if (value.name === 'AbortError' || value.code === 'ABORTED') return false;
-	if (FILE_LIMIT_CODES.has(String(value.code)) || value.name === 'QuotaExceededError') return true;
-	if (localizedErrorMessage(error)?.key === 'insufficientStorage') return true;
+	if (FILE_LIMIT_CODES.has(String(value.code)) || value.name === 'QuotaExceededError' || localizedErrorMessage(error)?.key === 'insufficientStorage') return true;
 	const message = typeof value.message === 'string' ? value.message : '';
-	if (/\b(?:not enough local storage|storage quota (?:was )?exceeded)\b/iu.test(message)) return true;
-	if (/\b(?:Raw PCM input exceeds the size limit|Streamed media exceeds the fixed .*process-memory media limit|The compressed audio original exceeds the 1 GB import limit)\b/iu.test(message)) return true;
-	if (/\bDAWproject media\b[^\n]*\bexceeds the import working memory budget\b/iu.test(message)) return true;
-	if (/\b(?:browser|web)\b[^.]*\b(?:too large|exceeds?|size limit|memory limit)\b/iu.test(message)) return true;
-	if (/\bLarge audio imports require IndexedDB or OPFS storage\b/iu.test(message)) return true;
-	if (Array.isArray(value.errors) && value.errors.some((nested) => hasFileLimitFailure(nested, seen, depth + 1))) return true;
+	if (/\b(?:not enough local storage|storage quota (?:was )?exceeded)\b/iu.test(message) || /\b(?:Raw PCM input exceeds the size limit|Streamed media exceeds the fixed .*process-memory media limit|The compressed audio original exceeds the 1 GB import limit)\b/iu.test(message) || /\bDAWproject media\b[^\n]*\bexceeds the import working memory budget\b/iu.test(message) || /\b(?:browser|web)\b[^.]*\b(?:too large|exceeds?|size limit|memory limit)\b/iu.test(message) || /\bLarge audio imports require IndexedDB or OPFS storage\b/iu.test(message) || Array.isArray(value.errors) && value.errors.some((nested) => hasFileLimitFailure(nested, seen, depth + 1))) return true;
 	return hasFileLimitFailure(value.cause, seen, depth + 1);
 }

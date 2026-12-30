@@ -100,8 +100,7 @@ export function admitTransferOrigin(value: unknown, field: string): string {
 export function readConfiguredPeerOrigin(source: unknown): string | null {
 	if (source === null || typeof source !== 'object') return null;
 	const value = (source as Record<string, unknown>)[TRANSFER_PEER_ORIGIN_SETTING];
-	if (value === undefined || value === null) return null;
-	if (typeof value === 'string' && !value.trim()) return null;
+	if (value === undefined || value === null || typeof value === 'string' && !value.trim()) return null;
 	return admitTransferOrigin(value, TRANSFER_PEER_ORIGIN_SETTING);
 }
 

@@ -30,7 +30,7 @@ export async function readDesktopLinkedOriginalRange(
 	request: DesktopLinkedOriginalRangeRequest,
 	fetchRange: DesktopReadFetch,
 	kind: DesktopLinkedOriginalRangeKind,
-): Promise<Uint8Array<ArrayBuffer>> {
+) {
 	return readSourceWithRecovery((signal, progress) => readDesktopRangeAttempt(descriptor, { ...request, signal }, fetchRange, kind, progress), {
 		signal: request.signal,
 	});

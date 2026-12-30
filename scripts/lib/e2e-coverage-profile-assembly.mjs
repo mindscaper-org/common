@@ -97,8 +97,7 @@ function assembleBrowserProfiles({ directory, dynamicScripts, evidence, profiles
 	const observed = new Map();
 	for (const { name, profile } of readProfiles(directory, files, 'browser')) {
 		const grouped = groupEntries(profile.result, (entry) => {
-			if (isBrowserFfmpegCoverage({ contract: ffmpegCoverage, entry, profile })) return null;
-			if (isBrowserMediabunnyBlobCoverage({ entry, evidence, profile })) return null;
+			if (isBrowserFfmpegCoverage({ contract: ffmpegCoverage, entry, profile }) || isBrowserMediabunnyBlobCoverage({ entry, evidence, profile })) return null;
 			if (isBrowserMacroDynamicCoverage(entry.url)) {
 				const classified = classifyBrowserMacroDynamic({
 					dynamicScripts,

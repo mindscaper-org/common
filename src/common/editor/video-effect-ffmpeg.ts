@@ -173,7 +173,7 @@ function appendAlphaUnderlay(context: VideoEffectGraphContext) {
 	}
 }
 
-export function appendVideoEffectOperation(context: VideoEffectGraphContext): void {
+export function appendVideoEffectOperation(context: VideoEffectGraphContext) {
 	const { filters, inputLabel, outputLabel, operation } = context;
 	if (operation.kind === 'optical-vignette-v1') { appendOpticalVignetteFfmpegOperationV1(context); return; }
 	if (operation.kind === 'defringe-v1') { appendDefringeFfmpegOperationV1(context); return; }

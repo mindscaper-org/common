@@ -6,7 +6,7 @@ export type WaveformAmplitudeScale = 'linear' | 'db';
 export const WAVEFORM_DB_RANGE = 60;
 
 /** Map an audio amplitude to a signed display amplitude after clip/envelope gain. */
-export function scaleWaveformAmplitude(sample: number, scale: WaveformAmplitudeScale = 'linear'): number {
+export function scaleWaveformAmplitude(sample: number, scale: WaveformAmplitudeScale = 'linear') {
 	if (!Number.isFinite(sample)) return 0;
 	if (scale === 'linear') return sample;
 	const magnitude = Math.abs(sample);
@@ -17,7 +17,7 @@ export function scaleWaveformAmplitude(sample: number, scale: WaveformAmplitudeS
 }
 
 /** Recover a signed audio amplitude from a waveform drawing/editing position. */
-export function unscaleWaveformAmplitude(value: number, scale: WaveformAmplitudeScale = 'linear'): number {
+export function unscaleWaveformAmplitude(value: number, scale: WaveformAmplitudeScale = 'linear') {
 	if (!Number.isFinite(value)) return 0;
 	if (scale === 'linear') return value;
 	if (value === 0) return 0;

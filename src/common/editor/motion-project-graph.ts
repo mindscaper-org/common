@@ -8,7 +8,7 @@ import type { MotionscaperProject } from './motion-project-types.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 /** Relationships are composition-local; composition and asset identity are project-local. */
-export function validateMotionscaperProjectGraph(project: MotionscaperProject): void {
+export function validateMotionscaperProjectGraph(project: MotionscaperProject) {
 	const compositions = uniqueMotionIds(project.compositions, 'project compositions');
 	const assets = uniqueMotionIds(project.assets, 'project assets');
 	if (!compositions.has(project.primaryCompositionId)) throw new ReferenceError('The primary composition is missing.');

@@ -104,6 +104,6 @@ export async function recoverAbandonedTemporaryExports(): Promise<number | null>
 
 const startRecovery = createTemporaryExportRecoveryLoop(recoverAbandonedTemporaryExports);
 
-export function startTemporaryExportRecovery(): void {
+export function startTemporaryExportRecovery() {
 	void startRecovery();
 }

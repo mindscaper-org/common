@@ -3,7 +3,7 @@ import { componentCopyTemplate, type ComponentCopy } from '@soundscaper/design-s
 
 export function localizedOverlapDescription(overlap: Readonly<{
 	label: string; valid?: boolean; outgoingName?: string; incomingName?: string;
-}>, copy: ComponentCopy): string {
+}>, copy: ComponentCopy) {
 	return overlap.outgoingName === undefined || overlap.incomingName === undefined ? overlap.label
 		: componentCopyTemplate(overlap.valid === false ? copy.invalidVideoOverlap : copy.automaticCrossfade, { outgoing: overlap.outgoingName, incoming: overlap.incomingName });
 }

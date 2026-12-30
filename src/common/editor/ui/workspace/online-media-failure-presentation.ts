@@ -6,7 +6,7 @@ const keys = { 'archive-cancelled': 'projectUploadCancelled', 'archive-invalid':
 	'archive-refresh': 'projectArchiveRefreshFailed', 'outcome-unknown': 'uploadValidationOutcomeUnknown', authentication: 'connectionError',
 	'connection-expired': 'connectionExpired', search: 'searchRequestFailed', preview: 'previewFailed' } as const;
 /** Resolve against the opt-in panel's current, lazily loaded copy. */
-export function onlineMediaFailureText(failure: OnlineMediaFailure, copy: Readonly<Record<string, string>>): string {
+export function onlineMediaFailureText(failure: OnlineMediaFailure, copy: Readonly<Record<string, string>>) {
 	const key = failure.reason === 'search' && failure.status !== undefined ? 'searchRequestHttpFailed' : keys[failure.reason];
 	return formatPresentationMessage(copy, { key, parameters: { status: failure.status ?? '' } });
 }

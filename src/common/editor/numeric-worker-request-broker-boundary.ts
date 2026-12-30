@@ -18,16 +18,16 @@ export function createNumericWorkerRequestBrokerBoundary(broker: WorkerRequestBr
 			const { id, ...requestOptions } = options;
 			return broker.request({ ...requestOptions, id: brokerKey(id) });
 		},
-		has(id: number): boolean {
+		has(id: number) {
 			return broker.has(brokerKey(id));
 		},
-		touch(id: number): boolean {
+		touch(id: number) {
 			return broker.touch(brokerKey(id));
 		},
-		resolve(id: number, result: unknown): boolean {
+		resolve(id: number, result: unknown) {
 			return broker.resolve(brokerKey(id), result);
 		},
-		reject(id: number, error: unknown): boolean {
+		reject(id: number, error: unknown) {
 			return broker.reject(brokerKey(id), error);
 		},
 	});

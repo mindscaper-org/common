@@ -17,7 +17,7 @@ export interface ScapeCentralDirectoryEntry {
 
 export function maximumScapeStoreCentralDirectoryBytes(
 	entries: readonly ScapeCentralDirectoryEntry[],
-): number {
+) {
 	if (!Array.isArray(entries)) throw new TypeError('Scape archive entries are required.');
 	if (entries.length > SCAPE_ARCHIVE_LIMITS.maximumEntryCount) {
 		throw new RangeError('The Scape archive has too many entries to estimate safely.');

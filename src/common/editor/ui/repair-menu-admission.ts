@@ -9,7 +9,7 @@ export function repairSelectionAvailable(
 	project: EditingAuthorityProject | null | undefined,
 	selectedClipId: string | null,
 	sourceSelectionFrames?: number | null,
-): boolean {
+) {
 	const limit = AUDACITY_EFFECT_DEFINITIONS['audacity-repair'].maximumInputFrames;
 	const supported = (frames: number | undefined) => typeof frames === 'number' && isSafeIntegerInRange(frames, 1) && frames <= limit;
 	if (sourceSelectionFrames != null) return supported(sourceSelectionFrames);

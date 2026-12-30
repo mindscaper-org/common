@@ -351,7 +351,7 @@ export function serializeScapeExportManifest(
 	return Object.freeze({ manifest, text });
 }
 
-export function assertScapeExportBlob(plan: ScapeExportPlan, blob: Blob): void {
+export function assertScapeExportBlob(plan: ScapeExportPlan, blob: Blob) {
 	if (!(blob instanceof Blob)) throw new TypeError('The Scape archive writer did not produce a Blob.');
 	if (blob.size > plan.maximumArchiveBytes) {
 		throw new Error('The Scape archive exceeded its admitted STORE/Zip64 upper bound.');

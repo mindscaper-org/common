@@ -56,7 +56,7 @@ export function observePlaybackMeterVisibility(owner: object, strip: StripRef, e
 export function usePlaybackMeterVisibility(
 	owner: object | undefined, scope: 'track' | 'master' | 'group' | 'send', id: string,
 	element: RefObject<Element | null>,
-): void {
+) {
 	useEffect(() => {
 		if (!owner || !element.current) return;
 		const strip: StripRef = scope === 'master' ? { kind: 'master' }

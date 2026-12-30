@@ -7,7 +7,7 @@ import type { MotionLocalSourceBounds } from './motion-local-raster.ts';
 
 export type MotionEvaluatedTextAnimator = EvaluatedMotionState<MotionTextAnimator>;
 
-export function assertMotionTextAnimatorParameters(animator: MotionEvaluatedTextAnimator): void {
+export function assertMotionTextAnimatorParameters(animator: MotionEvaluatedTextAnimator) {
 	const s = animator.selector;
 	for (const [name, value] of Object.entries({ start: s.start, end: s.end, amount: s.amount, opacity: animator.opacity })) {
 		if (!Number.isFinite(value) || value < 0 || value > 1) throw new RangeError(`Motion text animator ${animator.id}.${name} must be in the unit range.`);
@@ -20,7 +20,7 @@ export function assertMotionTextAnimatorParameters(animator: MotionEvaluatedText
 }
 
 /** Selector samples the center of each shaped unit; offset wraps the range, keeping complete ranges complete. */
-export function motionTextSelectorWeight(animator: MotionEvaluatedTextAnimator, index: number, count: number): number {
+export function motionTextSelectorWeight(animator: MotionEvaluatedTextAnimator, index: number, count: number) {
 	if (!count || index < 0) return 0;
 	const { start, end, offset, amount, shape } = animator.selector;
 	const lo = Math.min(start, end); const hi = Math.max(start, end); const span = hi - lo;

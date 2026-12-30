@@ -42,7 +42,7 @@ interface TimedRecordingDialogFieldsProps {
 }
 
 /** Refresh the form and footer together when the selected wall-clock start passes. */
-export function useTimedRecordingStartExpired(startTimeMs: number | undefined): boolean {
+export function useTimedRecordingStartExpired(startTimeMs: number | undefined) {
 	const [, setExpiredAt] = useState(0);
 	useEffect(() => {
 		if (startTimeMs === undefined || !Number.isFinite(startTimeMs) || startTimeMs <= Date.now()) return;

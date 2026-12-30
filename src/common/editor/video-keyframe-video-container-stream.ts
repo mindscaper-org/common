@@ -106,13 +106,13 @@ export function sinkForVideoKeyframeContainerEvidence<Output>(
 	const digestState = sha256.create();
 	let byteLength = 0;
 	return Object.freeze({
-		async open(exactByteLength: number): Promise<void> {
+		async open(exactByteLength: number) {
 			if (exactByteLength !== evidence.byteLength) {
 				throw new Error('Video keyframe output changed size after container validation.');
 			}
 			await sink.open(exactByteLength);
 		},
-		async write(chunk: Uint8Array): Promise<void> {
+		async write(chunk: Uint8Array) {
 			if (byteLength + chunk.byteLength > evidence.byteLength) {
 				throw new Error('Video keyframe output exceeded its authenticated byte length.');
 			}
@@ -127,7 +127,7 @@ export function sinkForVideoKeyframeContainerEvidence<Output>(
 			}
 			return sink.close();
 		},
-		async abort(reason?: unknown): Promise<void> {
+		async abort(reason?: unknown) {
 			await sink.abort(reason);
 		},
 	});

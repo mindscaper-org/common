@@ -32,14 +32,14 @@ export function hasLockedRecordingTarget(
 	project: RecordingAdmissionProject | null | undefined,
 	trackId: string | undefined,
 	routes: Readonly<Record<string, unknown>> | null | undefined,
-): boolean {
+) {
 	return project?.tracks.some(track => track.locked === true && (trackId
 		? track.id === trackId
 		: track.type === 'audio' && track.armed === true && Boolean(routes?.[track.id]))) ?? false;
 }
 
 /** Refuse before requesting native input or creating PCM that cannot be saved. */
-export function assertRecordingTargetsUnlocked(tracks: readonly RecordingAdmissionTrack[]): void {
+export function assertRecordingTargetsUnlocked(tracks: readonly RecordingAdmissionTrack[]) {
 	const locked = tracks.find(track => track.locked === true);
 	if (locked) throw new RangeError(`Track ${locked.id} is locked.`);
 }

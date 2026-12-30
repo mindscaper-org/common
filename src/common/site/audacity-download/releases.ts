@@ -95,7 +95,7 @@ export function matchingDownload(assets: readonly DownloadAsset[], headers: Head
 			|| (a.variant ?? '').localeCompare(b.variant ?? ''))[0];
 }
 
-export function assetLabel(asset: DownloadAsset, copy: Readonly<{ universal: string; bits32: string }>): string {
+export function assetLabel(asset: DownloadAsset, copy: Readonly<{ universal: string; bits32: string }>) {
 	const platform = { win: 'Windows', mac: 'macOS', linux: 'Linux' }[asset.platform] ?? asset.platform;
 	const architecture = { x64: 'x64 / Intel', arm64: 'ARM64', x86: copy.bits32, universal: copy.universal }[asset.architecture] ?? asset.architecture;
 	return `${platform} · ${architecture} · ${asset.format}${asset.variant ? ` (Ubuntu ${asset.variant}+)` : ''}`;

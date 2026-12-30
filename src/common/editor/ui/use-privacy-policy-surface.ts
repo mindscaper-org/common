@@ -8,7 +8,7 @@ export function usePrivacyPolicySurface(
 	productId: string,
 	initialSurface: string | null,
 	setActiveSurface: (surface: string | null) => void,
-): void {
+) {
 	useEffect(() => {
 		if (initialSurface) setActiveSurface(initialSurface);
 	}, [initialSurface, setActiveSurface]);

@@ -132,8 +132,7 @@ export class SesxMediaSessionStore {
 
 	release(sessionReadId, { owner } = {}) {
 		const session = this.#sessions.get(sessionReadId);
-		if (!session) return false;
-		if (session.owner !== owner) return false;
+		if (!session || session.owner !== owner) return false;
 		this.#sessions.delete(sessionReadId);
 		return true;
 	}
@@ -186,9 +185,7 @@ async function exactCandidate(root, parts) {
 		current = join(current, parts[index]);
 		let details;
 		try { details = await lstat(current); } catch (error) { if (isMissing(error)) return null; throw error; }
-		if (details.isSymbolicLink()) return null;
-		if (index < parts.length - 1 && !details.isDirectory()) return null;
-		if (index === parts.length - 1 && !details.isFile()) return null;
+		if (details.isSymbolicLink() || index < parts.length - 1 && !details.isDirectory() || index === parts.length - 1 && !details.isFile()) return null;
 	}
 	const physical = await realpath(current);
 	if (!isWithin(root, physical)) return null;

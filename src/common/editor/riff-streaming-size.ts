@@ -18,7 +18,7 @@ export function createRiffStreamingSizeResolver(declaredRiffBytes: number, fileS
 			resolved = true;
 			return { byteLength: fileSize - payloadOffset, paddedEnd: fileSize };
 		},
-		assertComplete(): void {
+		assertComplete() {
 			if (!resolved) throw new RangeError('An unknown RIFF size requires a terminal unknown-size data chunk.');
 		},
 	};

@@ -40,7 +40,7 @@ export function handleWorkspaceMouseDown(
 	run: ShortcutRun,
 	registry: ShortcutRegistry = {},
 	onClaim?: (button: number) => void,
-): void {
+) {
 	if (event.defaultPrevented || isWorkspaceModalShortcutTarget(event.target)) return;
 	const action = workspaceMouseAction(event, snapshot, registry);
 	if (!action) return;
@@ -56,7 +56,7 @@ export function blockWorkspaceMouseShortcutPointer(
 	event: WorkspaceMouseEvent,
 	snapshot: ShortcutSnapshot,
 	registry: ShortcutRegistry = {},
-): void {
+) {
 	if (event.defaultPrevented || isWorkspaceModalShortcutTarget(event.target)) return;
 	if (workspaceMouseAction(event, snapshot, registry)) event.stopPropagation();
 }

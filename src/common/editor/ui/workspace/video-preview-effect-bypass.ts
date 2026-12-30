@@ -55,7 +55,7 @@ export function createVideoPreviewEffectBypass(
 
 	return Object.freeze({
 		effectsFor,
-		activeEffectCount(clipId: string, effects: readonly PreviewVideoEffect[]): number {
+		activeEffectCount(clipId: string, effects: readonly PreviewVideoEffect[]) {
 			let count = 0;
 			for (const effect of effectsFor(clipId, effects)) {
 				if (dataValue(effect, 'enabled') !== false) count += 1;

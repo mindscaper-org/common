@@ -12,8 +12,7 @@ export function convertMotionAeTransform(layer: MotionAeLayer, frameRate: Ration
 	if (!layer.properties.some((property) => property.matchName === 'ADBE Transform Group')) reportUnsupported('', 'The exchange has no captured transform group. Default Motion transforms are used in this partial draft.');
 	for (let rootIndex = 0; rootIndex < layer.properties.length; rootIndex++) {
 		const group = layer.properties[rootIndex], root = `${rootIndex}:${group.matchName}`;
-		if (group.kind === 'group' && group.children.length === 0) continue;
-		if (group.matchName === 'ADBE Root Vectors Group' && layer.kind === 'shape') continue; // Shape conversion owns its report.
+		if (group.kind === 'group' && group.children.length === 0 || group.matchName === 'ADBE Root Vectors Group' && layer.kind === 'shape') continue; // Shape conversion owns its report.
 		if (group.matchName === 'ADBE Text Properties' && layer.kind === 'text') continue; // Text conversion owns its report.
 		if (group.matchName === 'ADBE Effect Parade') continue; // The effect converter owns its admission and report.
 		if (group.matchName === 'ADBE Mask Parade') continue; // The mask converter owns its admission and report.

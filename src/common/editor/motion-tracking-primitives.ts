@@ -50,13 +50,13 @@ export function motionTrackingMatches(previous: MotionTrackingGrayFrame, next: M
 	});
 	return accepted;
 }
-export function motionTrackingSimilarity(matches: readonly MotionTrackingMatch[], minimumInliers: number, inlierThreshold: number): VideoSimilarityTransformV1 {
+export function motionTrackingSimilarity(matches: readonly MotionTrackingMatch[], minimumInliers: number, inlierThreshold: number) {
 	return estimateSimilarityRansacV1(matches.map(match => ({ source: { x: match.source[0], y: match.source[1] }, target: { x: match.target[0], y: match.target[1] }, confidence: match.confidence })), { minimumInliers, inlierThreshold });
 }
 export function motionTrackingSimilarityPoint(point: MotionVector2, transform: VideoSimilarityTransformV1): MotionVector2 {
 	const mapped = applySimilarityTransformV1({ x: point[0], y: point[1] }, transform); return [mapped.x, mapped.y];
 }
-export function motionTrackingStabilization(matches: readonly MotionTrackingMatch[], strength: number): VideoSimilarityTransformV1 {
+export function motionTrackingStabilization(matches: readonly MotionTrackingMatch[], strength: number) {
 	return resolveStabilizationTransformV1(motionTrackingSimilarity(matches, matches.length, 0.001), strength);
 }
 function inside(point: MotionVector2, polygon: readonly MotionVector2[]): boolean {

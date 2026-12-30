@@ -65,8 +65,7 @@ export class MediaAssetDisposalRepository {
 	}
 
 	async #hasBinaryPathReference(path: string) {
-		if (this.#activePaths().has(path)) return true;
-		if (await this.#isActiveStaging({ path })) return true;
+		if (this.#activePaths().has(path) || await this.#isActiveStaging({ path })) return true;
 		const database = await this.#port.database();
 		if (!database) {
 			for (const records of [

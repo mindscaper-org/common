@@ -11,7 +11,7 @@ const TEMPO_MAP_KEYS = new Set(['mode', 'events', 'opaqueExtensions']);
 const TEMPO_EVENT_KEYS = new Set(['id', 'beat', 'bpm', 'samplePosition', 'opaqueExtensions']);
 
 /** Reject implicit ramp/interpolation state; V10 tempo maps are hold-only. */
-export function assertHoldTempoMapWireKeys(value: DataRecord): void {
+export function assertHoldTempoMapWireKeys(value: DataRecord) {
 	assertOnlyKeys(value, TEMPO_MAP_KEYS, 'tempoMap');
 	if (!Array.isArray(value.events)) return;
 	for (const [index, candidate] of value.events.entries()) {

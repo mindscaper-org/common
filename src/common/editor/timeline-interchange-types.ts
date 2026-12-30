@@ -137,7 +137,7 @@ export const TIMELINE_INTERCHANGE_MAXIMUM_ITEMS = 100000;
 export const TIMELINE_INTERCHANGE_MAXIMUM_DEPTH = 64;
 
 /** Decode only a basename; original URLs remain opaque media references. */
-export function timelineInterchangeMediaName(path: string, fallback = ''): string {
+export function timelineInterchangeMediaName(path: string, fallback = '') {
 	const name = path.split(/[\\/]/u).at(-1)?.split(/[?#]/u)[0] || fallback;
 	try { return decodeURIComponent(name); } catch { return name; }
 }

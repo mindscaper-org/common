@@ -243,8 +243,7 @@ export default function VideoPreviewPanel({ controller, snapshot, copy, run }) {
 		const lifetime = renderLifetimeRef.current;
 		if (!lifetime?.mayRender()) return;
 		const exactRenders = lifetime.coordinatorRef.current;
-		if (!exactRenders) return;
-		if (exactRenders.deferWhileActive()) return;
+		if (!exactRenders || exactRenders.deferWhileActive()) return;
 		const compositor = compositorRef.current;
 		const playhead = playheadRef.current;
 		let timelineFrame = playhead.positionFrame;

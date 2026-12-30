@@ -77,7 +77,7 @@ export function prepareImageDevelopBrushMasksCurrentV1(value: unknown, width: nu
 	return Object.freeze({ ...base, plan, peakWorkingBytes: Number(peak) });
 }
 
-export function assertImageDevelopMaskOverlayBudgetCurrentV1(binding: Readonly<ImageDevelopMaskBindingPlanV1>, retainedBytes = 0): void {
+export function assertImageDevelopMaskOverlayBudgetCurrentV1(binding: Readonly<ImageDevelopMaskBindingPlanV1>, retainedBytes = 0) {
 	if (!isSafeIntegerInRange(retainedBytes, 0)) throw new RangeError('Current mask projection requires a bounded retained-byte charge.');
 	if (BigInt(binding.workingBytes) + projectionScratch(binding) + BigInt(retainedBytes) > BigInt(IMAGE_DEVELOP_MASK_WORKING_LIMIT_V1)) {
 		throw new RangeError('Current mask overlay projection exceeds its 64 MiB working byte budget.');

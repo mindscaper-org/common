@@ -276,7 +276,7 @@ function burnedCuesOverlap(value: unknown) {
 
 /** Characters no staged font subset could draw, deduplicated across the cues. */
 function burnedUndrawableCharacters(value: unknown): readonly string[] {
-	const cues = (arrayOrEmpty(value) as Record<string, unknown>[]);
+	const cues = arrayOrEmpty(value) as Record<string, unknown>[];
 	const characters: string[] = [];
 	for (const cue of cues) {
 		if (!Array.isArray(cue.undrawable)) continue;

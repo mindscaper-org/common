@@ -31,7 +31,7 @@ export function hashingStream(
 	}), signal ? { signal } : undefined);
 }
 
-export function digestBytes(bytes: Uint8Array): string {
+export function digestBytes(bytes: Uint8Array) {
 	return hex(sha256(bytes));
 }
 

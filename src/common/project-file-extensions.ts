@@ -72,7 +72,7 @@ function projectFileExtensionOf(fileName: unknown): ProjectFileExtension | null 
 	return match === null ? null : match[1].toLowerCase() as ProjectFileExtension;
 }
 
-export function isProjectFileName(fileName: unknown): boolean {
+export function isProjectFileName(fileName: unknown) {
 	return projectFileExtensionOf(fileName) !== null;
 }
 
@@ -82,7 +82,7 @@ export function isProjectFileName(fileName: unknown): boolean {
  * `Mix.sscape` opened in Framescaper is therefore saved as `Mix.fscape`, and a
  * foreign or future archive copied byte-for-byte is renamed but never rewritten.
  */
-export function withProjectFileExtension(fileName: unknown, extension: unknown): string {
+export function withProjectFileExtension(fileName: unknown, extension: unknown) {
 	if (!isAcceptedProjectFileExtension(extension)) {
 		throw new RangeError(`Unsupported project file extension: ${String(extension)}.`);
 	}

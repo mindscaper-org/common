@@ -57,5 +57,5 @@ export function useWorkspaceViewDefaults(input: Readonly<{
 }
 
 function meterPositionUpdate(position: MeterPosition): (settings: MeterSettings) => MeterSettings {
-	return (settings) => (settings.position === position ? settings : { ...settings, position });
+	return (settings) => settings.position === position ? settings : { ...settings, position };
 }

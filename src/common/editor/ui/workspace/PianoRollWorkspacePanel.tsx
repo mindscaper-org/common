@@ -153,8 +153,7 @@ function PianoRollEditor({ controller, snapshot, copy: inputCopy, blocked, run, 
 
 	useEffect(() => {
 		const finish = (event: Event) => {
-			if ('button' in event && event.button !== 0) return;
-			if (!gesture.current) return;
+			if ('button' in event && event.button !== 0 || !gesture.current) return;
 			gesture.current = false;
 			gestureNotes.current = new Set();
 			gesturePreviewNote.current = undefined;

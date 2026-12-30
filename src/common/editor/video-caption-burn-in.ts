@@ -192,7 +192,7 @@ export function resolveVideoBurnInStage(
 
 export function videoBurnInCueBoxHeight(
 	lineCount: number, style: Pick<VideoBurnInStage, 'fontSizePx' | 'lineSpacingPx' | 'boxBorderPx'>,
-): number {
+) {
 	return lineCount * (style.fontSizePx + style.lineSpacingPx) + 2 * style.boxBorderPx;
 }
 
@@ -224,7 +224,7 @@ function videoBurnInBoxBorder(fontSizePx: number) {
 }
 
 /** Whether any two burned cues are on screen at once, which the report says out loud. */
-export function videoBurnInCuesOverlap(stage: VideoBurnInStage | null): boolean {
+export function videoBurnInCuesOverlap(stage: VideoBurnInStage | null) {
 	const cues = [...(stage?.cues ?? [])].sort((left, right) => left.startSeconds - right.startSeconds);
 	return cues.some((cue, index) => index > 0 && cue.startSeconds < cues[index - 1]!.endSeconds);
 }

@@ -5,7 +5,7 @@ import { selectionEffectSpectralScratchBytes } from '../../selection-effect-spec
 import { AUTO_TUNE_CONTROL_BYTES } from './control-notes.ts';
 import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
-export function autoTuneOutputFrames(frames: number): number {
+export function autoTuneOutputFrames(frames: number) {
 	if (!isSafeIntegerInRange(frames, 1)) throw new RangeError('inputFrames must be a positive safe integer.');
 	return frames;
 }
@@ -14,7 +14,7 @@ export function autoTunePeakBytes(frames: number, options: {
 	readonly sampleRate?: number;
 	readonly channelCount?: number;
 	readonly spectralWindowSize?: number;
-} = {}): number {
+} = {}) {
 	autoTuneOutputFrames(frames);
 	const rate = options.sampleRate ?? 48000, channels = options.channelCount ?? 2;
 	if (!Number.isInteger(rate) || rate < 8000 || rate > 192000) throw new RangeError('Automatic pitch correction sampleRate must be between 8000 and 192000 Hz.');

@@ -80,7 +80,7 @@ export function sequenceTimecodeLabelAtSample(
 	view: SequenceTimingView,
 	sample: number,
 	sampleRate: number,
-): string {
+) {
 	return formatSequenceTimecode(
 		sequenceTimecodeAtSample(view, sample, sampleRate),
 		view.rate,

@@ -45,12 +45,12 @@ export function prepareClarityEffectV1(value: unknown): Readonly<PreparedClarity
 }
 
 /** Byte luma coefficients sum256; their largest numerator is65408. */
-export function clarityLumaByteV1(red: number, green: number, blue: number): number {
+export function clarityLumaByteV1(red: number, green: number, blue: number) {
 	return Math.floor((54 * red + 183 * green + 19 * blue + 128) / 256);
 }
 /** Owning accumulators: weight<=4096*255; sum<=4096*255*255=266342400.
  * Positive blur rounding stays below534M; signed gain stays below16.6M. */
-export function clarityAdjustmentV1(prepared: PreparedClarityEffectV1, originalLuma: number, sum: number, weight: number): number {
+export function clarityAdjustmentV1(prepared: PreparedClarityEffectV1, originalLuma: number, sum: number, weight: number) {
 	if (!PREPARED.has(prepared)) throw new TypeError('An owning prepared clarity effect is required.');
 	if (!prepared.enabled || prepared.neutral || weight === 0) return 0;
 	const blur = Math.floor((2 * sum + weight) / (2 * weight)), midtone = 2 * Math.min(originalLuma, 255 - originalLuma);

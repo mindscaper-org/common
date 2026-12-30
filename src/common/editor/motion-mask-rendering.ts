@@ -17,7 +17,7 @@ export interface MotionMaskRasterizer {
 	rasterizeMask(mask: MotionEvaluatedMask, target: MotionMaskRasterTarget, signal?: AbortSignal): Promise<void>;
 }
 
-export function assertMotionMaskParameters(mask: MotionEvaluatedMask): void {
+export function assertMotionMaskParameters(mask: MotionEvaluatedMask) {
 	if (!Number.isFinite(mask.opacity) || mask.opacity < 0 || mask.opacity > 1) throw new RangeError('Motion mask opacity must be between zero and one.');
 	if (mask.feather.some((sigma) => !Number.isFinite(sigma) || sigma < 0 || sigma > 128)) throw new RangeError('Motion mask feather must be a Gaussian sigma between zero and 128 local pixels.');
 	if (!Number.isFinite(mask.expansion) || Math.abs(mask.expansion) > 4096) throw new RangeError('Motion mask expansion must be between -4096 and 4096 local pixels.');
@@ -33,7 +33,7 @@ export function motionMaskRasterWindow(mask: MotionEvaluatedMask, width: number,
 }
 
 /** A bounded one-mask-at-a-time strategy, including native blur intermediates and JS readback. */
-export function estimateMotionMaskWorkingBytes(width: number, height: number, masks: readonly MotionEvaluatedMask[]): number {
+export function estimateMotionMaskWorkingBytes(width: number, height: number, masks: readonly MotionEvaluatedMask[]) {
 	const sourcePixels = motionSurfaceLength(width, height) / 4;
 	let windowPixels = 0;
 	for (const mask of masks) {

@@ -277,16 +277,16 @@ function parseArguments(argv) {
 		if (argument === '--check') parsed.check = true;
 		else if (argument === '--force') parsed.force = true;
 		else if (argument === '--restore-archives') parsed.restoreArchives = true;
-		else if (argument === '--source') parsed.sources.add(requireValue(argv, (index += 1), '--source'));
+		else if (argument === '--source') parsed.sources.add(requireValue(argv, index += 1, '--source'));
 		else if (argument === '--soundscaper-professional') {
 			for (const id of SOUNDSCAPER_MILESTONE_5_SOURCE_IDS) parsed.sources.add(id);
 		} else if (argument === '--framescaper-audit-extra') {
 			for (const id of milestone5EngineeringScope(['framescaper']).sourceIds) {
 				if (!SOUNDSCAPER_MILESTONE_5_SOURCE_IDS.includes(id)) parsed.sources.add(id);
 			}
-		} else if (argument === '--root') parsed.root = requireValue(argv, (index += 1), '--root');
+		} else if (argument === '--root') parsed.root = requireValue(argv, index += 1, '--root');
 		else if (argument === '--archive-directory') {
-			parsed.archiveDirectory = requireValue(argv, (index += 1), '--archive-directory');
+			parsed.archiveDirectory = requireValue(argv, index += 1, '--archive-directory');
 		} else throw new Error(`Unknown argument ${argument}.`);
 	}
 	if (parsed.restoreArchives && (parsed.check || parsed.force || parsed.archiveDirectory)) {

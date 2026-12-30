@@ -10,7 +10,7 @@ const OPERATIONS: Readonly<Record<string, keyof typeof ENGLISH | 'addTrack'>> = 
 	'track/add': 'addTrack', 'track/remove': 'historyRemoveTrack', 'track/update': 'historyEditTrack',
 	'mixer/update': 'historyEditMixer', 'project/update': 'historyEditProject',
 });
-export function historyOperationLabel(entry: Readonly<{ commandCount?: number; commands?: readonly string[]; type?: string }>, copy: Readonly<Record<string, string | undefined>>): string {
+export function historyOperationLabel(entry: Readonly<{ commandCount?: number; commands?: readonly string[]; type?: string }>, copy: Readonly<Record<string, string | undefined>>) {
 	const count = entry.commandCount || entry.commands?.length || 1;
 	if (count > 1) return formatLocalizedTemplate(copy.historyBatch ?? ENGLISH.historyBatch, { count });
 	const key = OPERATIONS[entry.commands?.[0] || entry.type || ''] ?? 'historyEditProject';

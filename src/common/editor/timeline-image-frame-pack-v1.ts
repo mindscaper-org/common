@@ -107,7 +107,7 @@ const INDEXED_FRAME_RESIDENT_BYTE_ESTIMATE = 2_048;
 export function estimateFramescaperImageFramePackReaderMetadataBytesV1(
 	receiptByteLength: number,
 	frameCount: number,
-): number {
+) {
 	return checkedFramescaperImageAssetAdd(
 		checkedFramescaperImageAssetMultiply(
 			receiptByteLength, RECEIPT_RESIDENT_BYTE_MULTIPLIER, 'receipt resident bytes',
@@ -247,7 +247,7 @@ function prepareImageFramePack(input: FramescaperImageFramePackInputV1): Readonl
 /** Authenticate the whole immutable body and its bounded sections before exposing a reader. */
 export async function openFramescaperImageFramePackV1(
 	request: OpenFramescaperImageFramePackRequestV1,
-): Promise<FramescaperImageFramePackReaderV1> {
+) {
 	return (await admitFramePack(request)).reader;
 }
 
@@ -361,7 +361,7 @@ async function admitFramePack(request: OpenFramescaperImageFramePackRequestV1): 
 			await current(request);
 			return rgba;
 		},
-		frameIndexAtTicks(sourceTicks: bigint): number {
+		frameIndexAtTicks(sourceTicks: bigint) {
 			if (typeof sourceTicks !== 'bigint' || sourceTicks < 0n) {
 				throw new FramescaperImageFramePackV1Error('Image source ticks must be a non-negative BigInt.');
 			}

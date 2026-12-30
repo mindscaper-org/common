@@ -34,11 +34,11 @@ export const JUCE_EFFECTS: readonly Readonly<JuceEffectDefinition>[] = Object.fr
 	}))),
 })));
 
-export function juceEffectById(stablePluginId: unknown): Readonly<JuceEffectDefinition> | null {
+export function juceEffectById(stablePluginId: unknown) {
 	return JUCE_EFFECTS.find(effect => effect.stablePluginId === stablePluginId) ?? null;
 }
 
-export function juceEffectLabel(effect: Readonly<JuceEffectDefinition>, copy: Readonly<Record<string, string | undefined>> = {}): string {
+export function juceEffectLabel(effect: Readonly<JuceEffectDefinition>, copy: Readonly<Record<string, string | undefined>> = {}) {
 	const key = `juce${effect.kind[0]?.toUpperCase()}${effect.kind.slice(1)}`;
 	return copy[`ui.soundscaperNative.${key}`] ?? effect.label;
 }

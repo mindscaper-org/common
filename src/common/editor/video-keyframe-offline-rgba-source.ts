@@ -91,7 +91,7 @@ export class VideoKeyframeOfflineSourceCache {
 		}
 	}
 
-	beginFrame(): void {
+	beginFrame() {
 		if (this.#disposeRequested || this.#disposed) {
 			throw new Error('The offline video source cache is closed.');
 		}
@@ -103,7 +103,7 @@ export class VideoKeyframeOfflineSourceCache {
 	}
 
 	/** Frame cleanup is deliberately synchronous and cannot mask render failures. */
-	finishFrame(): void {
+	finishFrame() {
 		this.#pins.clear();
 		this.#frameActive = false;
 	}
@@ -243,7 +243,7 @@ export class VideoKeyframeOfflineSourceCache {
 		}
 	}
 
-	async #makeCapacity(incomingBytes: number): Promise<void> {
+	async #makeCapacity(incomingBytes: number) {
 		while (this.#records.size >= VIDEO_KEYFRAME_OFFLINE_MAXIMUM_PINNED_OCCURRENCES
 			|| this.#retainedRgbaBytes + incomingBytes > VIDEO_KEYFRAME_OFFLINE_MAXIMUM_RETAINED_RGBA_BYTES) {
 			const victim = [...this.#records.values()].find(

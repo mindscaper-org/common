@@ -176,7 +176,7 @@ export function normalizeVideoSourceCharacteristicsV25(
 	});
 }
 
-export function videoSourceCharacteristicsV25AreReported(value: unknown): boolean {
+export function videoSourceCharacteristicsV25AreReported(value: unknown) {
 	if (!isNonArrayObject(value)) return false;
 	const candidate = value as Record<string, unknown>;
 	const colour = candidate.colour as Record<string, unknown> | null | undefined;

@@ -41,7 +41,7 @@ export function captureImageBrushMaskResourcePortV1<Receipt extends ImageBrushMa
 	if (typeof install !== 'function' || typeof withBytes !== 'function') throw new TypeError('Image brush capabilities must be callable.');
 	return Object.freeze<ImageBrushMaskResourcePortV1<Receipt>>({ schemaVersion: 1,
 		source: Object.freeze<MaskRasterSourcePortV1>({ withBytes<Result>(reference: Readonly<BrushMaskResourceReferenceV1>,
-			consume: (bytes: Uint8Array<ArrayBuffer>) => Result | Promise<Result>, options?: Readonly<{ signal?: AbortSignal }>): Promise<Result> {
+			consume: (bytes: Uint8Array<ArrayBuffer>) => Result | Promise<Result>, options?: Readonly<{ signal?: AbortSignal }>) {
 			return Reflect.apply(withBytes, receiver, [reference, consume, options]) as Promise<Result>;
 		} }),
 		install: (...args) => Reflect.apply(install, value, args) as Promise<Readonly<Receipt>>,

@@ -11,7 +11,7 @@ import { thrownValueMessage } from '../../foundation/thrown-value-message.ts';
 let closeActiveDialog: (() => void) | null = null;
 
 /** The workspace is created only by its File menu command. */
-export function openFramescaperSuccessorMigrationDialog(openProject?: (id: string) => Promise<void>): void {
+export function openFramescaperSuccessorMigrationDialog(openProject?: (id: string) => Promise<void>) {
 	closeActiveDialog?.();
 	const host = document.createElement('div'); document.body.append(host);
 	const root = createRoot(host);

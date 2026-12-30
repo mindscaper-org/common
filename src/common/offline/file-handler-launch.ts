@@ -162,7 +162,7 @@ export function deliverLaunchedFiles(
  * The default delivery target, because the consumer is installed while the
  * editor is still loading and the launch cannot be asked to wait for it.
  */
-export function enqueueLaunchedFiles(files: LaunchedFiles): void {
+export function enqueueLaunchedFiles(files: LaunchedFiles) {
 	if (subscribers.size === 0) {
 		buffered.push(files);
 		return;
@@ -171,12 +171,12 @@ export function enqueueLaunchedFiles(files: LaunchedFiles): void {
 }
 
 /** Whatever has been launched and not yet taken, oldest first. */
-export function bufferedLaunchedFiles(): readonly LaunchedFiles[] {
+export function bufferedLaunchedFiles() {
 	return Object.freeze([...buffered]);
 }
 
 /** Give the next workspace the older launches this workspace never dispatched. */
-export function restoreBufferedLaunchedFiles(launches: readonly LaunchedFiles[]): void {
+export function restoreBufferedLaunchedFiles(launches: readonly LaunchedFiles[]) {
 	if (launches.length) buffered = [...launches, ...buffered];
 }
 

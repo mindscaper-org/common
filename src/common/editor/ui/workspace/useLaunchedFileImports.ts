@@ -61,7 +61,7 @@ export function useLaunchedFileImports({
 	subscribe = subscribeLaunchedFiles,
 	claim = installFileHandlerLaunchConsumer,
 	collect = collectSharedFiles,
-}: LaunchedFileImportsInput): void {
+}: LaunchedFileImportsInput) {
 	// The routed import is rebuilt whenever the open project or the project bin
 	// changes; the subscription is not, so a launch in flight is never handed to
 	// a closure that has just been replaced.

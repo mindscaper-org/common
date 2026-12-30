@@ -77,8 +77,7 @@ export function publishParallelStackEffectUpdate(
 ): boolean {
 	const { control, payload } = views(mailbox);
 	const offset = effectOffset(mailbox, index);
-	if (!update?.params || typeof update.params !== 'object' || Array.isArray(update.params)) return false;
-	if (update.transitionFrames !== undefined && (!Number.isSafeInteger(update.transitionFrames) || update.transitionFrames < 0)) return false;
+	if (!update?.params || typeof update.params !== 'object' || Array.isArray(update.params) || update.transitionFrames !== undefined && (!Number.isSafeInteger(update.transitionFrames) || update.transitionFrames < 0)) return false;
 	let encoded: Uint8Array;
 	try { encoded = encoder.encode(JSON.stringify(update)); }
 	catch { return false; }

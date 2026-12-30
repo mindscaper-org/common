@@ -96,8 +96,7 @@ export function stopParallelStackBuffers(shared: SharedParallelStackBuffers) {
 export function stopParallelStackViews(views: Pick<ParallelStackViews, 'control' | 'geometry' | 'workerWakeIndex'>) {
 	for (;;) {
 		const previous = Atomics.load(views.control, 0);
-		if (previous >= ParallelStackStatus.Stopped) break;
-		if (Atomics.compareExchange(views.control, 0, previous, ParallelStackStatus.Stopped) === previous) break;
+		if (previous >= ParallelStackStatus.Stopped || Atomics.compareExchange(views.control, 0, previous, ParallelStackStatus.Stopped) === previous) break;
 	}
 	wakeParallelStackWorkers(views);
 }

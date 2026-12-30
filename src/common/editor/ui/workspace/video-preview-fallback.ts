@@ -89,7 +89,7 @@ export function resolveVideoPreviewRenderIssue(report: unknown, renderedEffectId
 export function shouldHideVideoPreviewIdentityFallback(
 	rendererState: unknown,
 	renderDescription: unknown,
-): boolean {
+) {
 	return rendererState === 'fallback' && renderDescription != null;
 }
 
@@ -107,7 +107,7 @@ function requestedCompositionIds(value: unknown) {
 }
 
 /** Summarize omitted effect identities without letting the status line grow unbounded. */
-export function boundedOmissionSummary(effectIds: readonly string[]): string {
+export function boundedOmissionSummary(effectIds: readonly string[]) {
 	const visible = effectIds.slice(0, 5);
 	return effectIds.length > visible.length
 		? `${visible.join(', ')} +${effectIds.length - visible.length}`

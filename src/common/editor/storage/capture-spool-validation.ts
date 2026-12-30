@@ -7,14 +7,14 @@ export function captureSpoolStableText(
 	value: unknown,
 	name: string,
 	maximumLength: number,
-): string {
+) {
 	if (typeof value !== 'string' || !value.length || value !== value.trim()
 		|| value !== value.normalize('NFC') || value.length > maximumLength
 		|| hasControlCharacter(value)) throw new TypeError(`${name} is invalid.`);
 	return value;
 }
 
-export function captureSpoolStableId(value: unknown, name: string): string {
+export function captureSpoolStableId(value: unknown, name: string) {
 	return captureSpoolStableText(value, name, 256);
 }
 
@@ -29,23 +29,23 @@ export function captureSpoolDataRecord(
 	return value as Readonly<Record<string, unknown>>;
 }
 
-export function captureSpoolExactSum(left: number, right: number, name: string): number {
+export function captureSpoolExactSum(left: number, right: number, name: string) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError(`${name} exceeds the safe integer range.`);
 	return result;
 }
 
-export function captureSpoolPositiveInteger(value: unknown, name: string): number {
+export function captureSpoolPositiveInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`${name} must be positive.`);
 	return Number(value);
 }
 
-export function captureSpoolNonNegativeInteger(value: unknown, name: string): number {
+export function captureSpoolNonNegativeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }
 
-export function captureSpoolBoundedNonNegativeInteger(value: unknown, maximum: number, name: string): number {
+export function captureSpoolBoundedNonNegativeInteger(value: unknown, maximum: number, name: string) {
 	const result = captureSpoolNonNegativeInteger(value, name);
 	if (result > maximum) throw new RangeError(`${name} exceeds its strict bound.`);
 	return result;

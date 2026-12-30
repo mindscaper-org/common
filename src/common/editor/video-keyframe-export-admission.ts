@@ -25,7 +25,7 @@ export class VideoKeyframeExportUnavailableError extends Error {
  * Admit only static V20 keyframe fields into the current V6 export plan.
  * Animated state refuses before any media or FFmpeg boundary is reached.
  */
-export function assertStaticVideoKeyframesForExport(clips: readonly unknown[]): void {
+export function assertStaticVideoKeyframesForExport(clips: readonly unknown[]) {
 	const animated = animatedVideoKeyframeClipIdsForExport(clips);
 	if (animated[0]) throw new VideoKeyframeExportUnavailableError(animated[0]);
 }

@@ -229,7 +229,7 @@ export function normalizeTakeCycleRecoveryEnvelope(value: unknown): TakeCycleRec
 
 export function takeCycleRecoveryEnvelopePlan(
 	envelopeValue: unknown,
-): ExactTakeCycleCapturePlan {
+) {
 	return planExactTakeCycleCapture(
 		normalizeTakeCycleRecoveryEnvelope(envelopeValue).captureRequest,
 	);

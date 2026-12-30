@@ -158,7 +158,7 @@ export function productionModuleCoverageTargets(policy: ModulePolicy, ids: reado
 }
 
 /** Report fresh raw or compacted V8 inputs; c8 --all keeps unexecuted owned sources in the gate. */
-export function runModuleCoverageGate(root: string, rawDirectory: string, moduleIds: readonly string[], policy: ModulePolicy): boolean {
+export function runModuleCoverageGate(root: string, rawDirectory: string, moduleIds: readonly string[], policy: ModulePolicy) {
 	root = resolve(root);
 	rawDirectory = resolve(root, rawDirectory);
 	assertProfiles(rawDirectory);

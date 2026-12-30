@@ -27,7 +27,7 @@ export function planImageChromaticAberrationV1(redValue: unknown, blueValue: unk
 /** Pixel-edge coordinates; callers supply centers. Finite outside coordinates
  * remain available for independently zero-extended transparent filter taps. */
 export function writeImageChromaticAberrationPointV1(plan: ImageChromaticAberrationPlanV1, channel: 'red' | 'blue', x: number, y: number,
-	point: { x: number; y: number }): boolean {
+	point: { x: number; y: number }) {
 	if (channel !== 'red' && channel !== 'blue') throw new RangeError('Chromatic aberration maps only red or blue.');
 	if (!Number.isFinite(x) || !Number.isFinite(y)) return false;
 	const cx = plan.width / 2, cy = plan.height / 2, dx = x - cx, dy = y - cy;

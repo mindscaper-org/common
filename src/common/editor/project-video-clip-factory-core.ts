@@ -7,10 +7,10 @@ import { isNonBlankString } from '../foundation/scalar-admission.ts';
 
 /** Fixed owners retain legacy fixture admission and opt current Frame in
  * separately; callers cannot supply a normalizer or resource profile. */
-export function createFoundationVideoClip(options: Record<string, unknown>): Record<string, unknown> {
+export function createFoundationVideoClip(options: Record<string, unknown>) {
 	return createClip(options, false);
 }
-export function createFoundationVideoClipV2(options: Record<string, unknown>): Record<string, unknown> {
+export function createFoundationVideoClipV2(options: Record<string, unknown>) {
 	return createClip(options, true);
 }
 function createClip(options: Record<string, unknown>, resourceV2: boolean): Record<string, unknown> {

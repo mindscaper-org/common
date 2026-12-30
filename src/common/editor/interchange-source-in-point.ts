@@ -12,7 +12,7 @@ export function interchangeSourceInPoint(
 	source: Readonly<Record<string, unknown>> | undefined,
 	sequenceRate: SequenceRationalRate,
 	sampleRate: number,
-): number {
+) {
 	const time = interchangeSourceInTime(clip, source, sampleRate);
 	return roundRational(time.numerator * BigInt(sequenceRate.num), time.denominator * BigInt(sequenceRate.den), 'point');
 }
@@ -22,7 +22,7 @@ export function interchangeSourceInSeconds(
 	clip: Readonly<Record<string, unknown>>,
 	source: Readonly<Record<string, unknown>> | undefined,
 	sampleRate: number,
-): number {
+) {
 	const time = interchangeSourceInTime(clip, source, sampleRate);
 	return Number(time.numerator) / Number(time.denominator);
 }

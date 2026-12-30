@@ -12,7 +12,7 @@ export function scapeBytesStream(bytes: Uint8Array): ReadableStream<Uint8Array> 
 	return new Blob([exactArrayBuffer(bytes)]).stream();
 }
 
-export function digestScapeBytes(bytes: Uint8Array): string {
+export function digestScapeBytes(bytes: Uint8Array) {
 	return scapeHex(sha256(bytes));
 }
 
@@ -24,7 +24,7 @@ export function scapeHex(bytes: Uint8Array): string {
 	return Array.from(bytes, (value) => value.toString(16).padStart(2, '0')).join('');
 }
 
-export function safeScapeEntryId(value: unknown): string {
+export function safeScapeEntryId(value: unknown) {
 	const encoded = encodeProjectIdKey(String(value || '')).replaceAll('_', '_5F').replaceAll('%', '_');
 	if (encoded === '.') return '_2E';
 	if (encoded === '..') return '_2E_2E';

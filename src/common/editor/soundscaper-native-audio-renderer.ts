@@ -50,19 +50,19 @@ function publishOutputRoute(context: BaseAudioContext) {
 }
 
 /** Keep programme on the selected native backend through a loss or replacement. */
-export function guardSoundscaperNativeAudioOutput(context: BaseAudioContext): void {
+export function guardSoundscaperNativeAudioOutput(context: BaseAudioContext) {
 	if (!GUARDED_OUTPUTS.has(context)) GUARDED_OUTPUTS.set(context, null);
 }
 
 /** An explicit Electron selection also unmutes any graph built while the native output was unavailable. */
-export function selectSoundscaperBrowserAudioOutput(context: BaseAudioContext): void {
+export function selectSoundscaperBrowserAudioOutput(context: BaseAudioContext) {
 	const mute = GUARDED_OUTPUTS.get(context);
 	GUARDED_OUTPUTS.delete(context);
 	if (mute) mute.gain.value = 1;
 }
 
 /** Source auditions require a bound output before borrowing its context. */
-export function soundscaperBoundNativeAudioDestination(context: BaseAudioContext): AudioNode | null {
+export function soundscaperBoundNativeAudioDestination(context: BaseAudioContext) {
 	return ROUTES.get(context)?.node ?? null;
 }
 
@@ -81,12 +81,12 @@ export function soundscaperNativeAudioDestination(context: BaseAudioContext, fal
 }
 
 /** The attached output request owns physical width; intermediary GainNodes do not. */
-export function soundscaperNativeAudioOutputChannelCount(context: BaseAudioContext): number | null {
+export function soundscaperNativeAudioOutputChannelCount(context: BaseAudioContext) {
 	return ROUTES.get(context)?.channelCount ?? null;
 }
 
 /** A failed route cannot satisfy an audition's pending native-output admission. */
-export function soundscaperNativeAudioOutputFailure(context: BaseAudioContext): Error | null {
+export function soundscaperNativeAudioOutputFailure(context: BaseAudioContext) {
 	return OUTPUT_FAILURES.get(context) ?? null;
 }
 
@@ -292,7 +292,7 @@ export function createSoundscaperNativeAudioRenderer(options: Readonly<{
 
 	return Object.freeze({
 		prepare,
-		async waitForPort(sessionId: string): Promise<void> {
+		async waitForPort(sessionId: string) {
 			const session = prepared.get(sessionId);
 			if (!session) throw new Error('That native audio session is not prepared in this renderer.');
 			const timeout = globalThis.setTimeout(() => session.attachment.reject(new Error(
@@ -301,7 +301,7 @@ export function createSoundscaperNativeAudioRenderer(options: Readonly<{
 			try { await session.attachment.promise; }
 			finally { globalThis.clearTimeout(timeout); }
 		},
-		expectPort(sessionId: string): void {
+		expectPort(sessionId: string) {
 			const session = prepared.get(sessionId);
 			if (!session) throw new Error('That native audio session is not prepared in this renderer.');
 			if (session.client.generation === 0 && !expectedPorts.includes(sessionId)) expectedPorts.push(sessionId);
@@ -319,7 +319,7 @@ export function createSoundscaperNativeAudioRenderer(options: Readonly<{
 			});
 		},
 		release,
-		async dispose(): Promise<void> {
+		async dispose() {
 			disposed = true;
 			if (listening) windowValue?.removeEventListener('message', receive);
 			listening = false;

@@ -26,7 +26,7 @@ export async function withRawRecoveryFrameAuthorityV1<Result>(view: Readonly<Raw
 }
 
 /** Metadata alone grants no permission to skip native source processing. */
-export function assertRawRecoveryFrameAuthorityV1(value: unknown, profile: RawRecoveryProfileV2): void {
+export function assertRawRecoveryFrameAuthorityV1(value: unknown, profile: RawRecoveryProfileV2) {
 	const plane = capture(value), binding = active.get(plane.pixels);
 	if (!binding || binding.profile !== profile || binding.buffer !== plane.buffer || binding.length !== plane.length
 		|| binding.width !== plane.width || binding.height !== plane.height) {

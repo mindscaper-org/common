@@ -52,17 +52,17 @@ export function denseArray(value: unknown, name: string): readonly unknown[] {
 	return Object.freeze([...value]);
 }
 
-export function digest(value: unknown, name: string): string {
+export function digest(value: unknown, name: string) {
 	if (typeof value !== 'string' || !SHA256_PATTERN.test(value)) {
 		throw new TypeError(`${name} must be a canonical lowercase SHA-256 digest.`);
 	}
 	return value;
 }
 
-export function positiveSafeInteger(value: unknown, name: string): number {
+export function positiveSafeInteger(value: unknown, name: string) {
 	return requirePositiveSafeInteger(value, name);
 }
 
-export function nonNegativeSafeInteger(value: unknown, name: string): number {
+export function nonNegativeSafeInteger(value: unknown, name: string) {
 	return requireNonNegativeSafeInteger(value, name);
 }

@@ -12,7 +12,7 @@ export const NYQUIST_REGULAR_EFFECT_REPLACEMENTS: Readonly<Record<string, string
 	'nyquist:vocoder': 'vocoder',
 });
 
-export function regularEffectReplacementForNyquistPlugin(id: string): string | null {
+export function regularEffectReplacementForNyquistPlugin(id: string) {
 	return Object.hasOwn(NYQUIST_REGULAR_EFFECT_REPLACEMENTS, id)
 		? NYQUIST_REGULAR_EFFECT_REPLACEMENTS[id] ?? null
 		: null;

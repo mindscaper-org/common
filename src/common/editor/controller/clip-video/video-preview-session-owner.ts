@@ -60,8 +60,7 @@ export function createVideoPreviewSessionOwner<Session extends RetirableSession>
 			await predecessor;
 			await joinRetirement(retirement, barrier);
 			if (clearing) throw clearing.error;
-			if (sealed || epoch !== ticket) return null;
-			if (!create) return null;
+			if (sealed || epoch !== ticket || !create) return null;
 			const session = await create(stop.signal);
 			if (sealed || epoch !== ticket) { await retire(session); return null; }
 			current = session;

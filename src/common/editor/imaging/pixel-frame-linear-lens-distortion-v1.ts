@@ -29,7 +29,7 @@ export function prepareLinearLensDistortionV1(amountValue: unknown, descriptorVa
  * straight output alpha, and transparent outside taps. No frame scratch, byte
  * conversion or owned allocation exists; outer owners join and retire planes. */
 export async function writeLinearLensDistortionV1(plan: PreparedLinearLensDistortionV1, sourceValue: unknown,
-	target: Float32Array<ArrayBuffer>, signalValue?: AbortSignal): Promise<void> {
+	target: Float32Array<ArrayBuffer>, signalValue?: AbortSignal) {
 	const signal = captureRepairSignalV1(signalValue);
 	let state: NonNullable<ReturnType<typeof PLANS.get>>, planes: ReturnType<typeof captureLinearKernelPlanesV1>;
 	try {

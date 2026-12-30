@@ -18,7 +18,7 @@ export function createSoundscaperNativeRendererOperationBarrier() {
 		): (...args: Arguments) => Promise<Value> {
 			return (...args) => track(operation(...args));
 		},
-		async settle(): Promise<void> {
+		async settle() {
 			while (pending.size > 0) await Promise.allSettled([...pending]);
 		},
 	});

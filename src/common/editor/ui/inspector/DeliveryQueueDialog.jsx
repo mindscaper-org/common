@@ -136,7 +136,7 @@ export function DeliveryQueueDialog({ isOpen, controller, snapshot, copy, onClos
 						<>
 							<Button
 								variant="secondary"
-								onClick={() => { void run(() => (queue.paused ? queueActions.resume() : queueActions.pause())); }}
+								onClick={() => { void run(() => queue.paused ? queueActions.resume() : queueActions.pause()); }}
 							>
 								{queue.paused ? copy.deliveryQueueResume : copy.deliveryQueuePause}
 							</Button>

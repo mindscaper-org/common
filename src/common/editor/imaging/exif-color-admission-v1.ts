@@ -4,7 +4,7 @@ import { readMetadataInput } from './image-metadata-binary.ts';
 import { visitExifEntriesV1 } from './exif-entry-traversal-v1.ts';
 
 /** Inspect Exif/DCF color declarations (CIPA DC-008) without changing descriptive extraction. */
-export function admitExifSrgbDeclarationsV1(value: unknown): void {
+export function admitExifSrgbDeclarationsV1(value: unknown) {
 	const bytes = readMetadataInput(value);
 	visitExifEntriesV1(bytes, (entry, view, little) => {
 		const { scope, tag, type, count, dataOffset, byteLength } = entry;

@@ -47,7 +47,7 @@ export interface VideoKeyframeWebCodecsEncode {
 }
 
 /** The private decision snapshot is taken before audio, leases, muxers or native construction. */
-export function admitVideoKeyframeWebCodecsEncode(input: unknown): VideoKeyframeWebCodecsEncode {
+export function admitVideoKeyframeWebCodecsEncode(input: unknown) {
 	return validateVideoKeyframeWebCodecsDecision(input);
 }
 

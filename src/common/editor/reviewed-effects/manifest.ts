@@ -144,7 +144,7 @@ export function normalizeReviewedEffectPackageReference(
 	}
 }
 
-export function reviewedEffectPackageKey(reference: Readonly<{ id: string; version: string }>): string {
+export function reviewedEffectPackageKey(reference: Readonly<{ id: string; version: string }>) {
 	return `${reference.id}@${reference.version}`;
 }
 

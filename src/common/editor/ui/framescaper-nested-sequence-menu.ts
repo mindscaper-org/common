@@ -173,7 +173,7 @@ function createSharedSequence(options: NestedSequenceOptions, nameTemplate: stri
 	});
 }
 
-export function nestedSequenceFrameAtPlayhead(options: NestedSequenceOptions, sample: number): number {
+export function nestedSequenceFrameAtPlayhead(options: NestedSequenceOptions, sample: number) {
 	return sequenceFrameAtSample(sample, options.primary.rate, options.sampleRate);
 }
 

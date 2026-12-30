@@ -151,7 +151,7 @@ export function compileInterpolationCurve(value: unknown): CompiledInterpolation
 export function evaluateInterpolationCurve(
 	curveValue: unknown,
 	positionValue: RationalInput,
-): number {
+) {
 	const curve = compiledCurve(curveValue);
 	const position = queryPosition(positionValue, 'position');
 	return evaluateCurveAtPosition(curve, position);
@@ -165,7 +165,7 @@ export function evaluateInterpolationCurve(
 export function evaluateInterpolationCurveAtExactPosition(
 	curveValue: unknown,
 	positionValue: RationalInput,
-): number {
+) {
 	const curve = compiledCurve(curveValue);
 	const position = queryExactPosition(positionValue, 'exact position');
 	return evaluateCurveAtPosition(curve, position);

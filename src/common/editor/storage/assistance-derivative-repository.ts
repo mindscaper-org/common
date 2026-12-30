@@ -124,7 +124,7 @@ export class AssistanceDerivativeRepository {
 		workflowValue: unknown,
 		kindValue: unknown,
 		payloadValue: AssistanceDerivativePayloadV1,
-	): Promise<AssistanceDerivativeRecordV1> {
+	) {
 		return this.#serialize(async () => (
 			await this.#saveBatch(workflowValue, [{
 				kind: assistanceDerivativeKind(kindValue), payload: payloadValue,
@@ -136,14 +136,14 @@ export class AssistanceDerivativeRepository {
 		workflowValue: unknown,
 		entriesValue: readonly AssistanceDerivativeBatchEntryV1[],
 		guardValue?: AssistanceDerivativeBatchGuard,
-	): Promise<readonly AssistanceDerivativeRecordV1[]> {
+	) {
 		return this.#serialize(() => this.#saveBatch(workflowValue, entriesValue, guardValue));
 	}
 
 	load(
 		workflowValue: unknown,
 		kindValue: unknown,
-	): Promise<AssistanceDerivativeRecordV1 | null> {
+	) {
 		return this.#serialize(() => this.#load(workflowValue, kindValue));
 	}
 
@@ -151,7 +151,7 @@ export class AssistanceDerivativeRepository {
 		projectIdValue: string,
 		kindsValue: readonly AssistanceDerivativeKind[] = ASSISTANCE_DERIVATIVE_KINDS,
 		signal?: AbortSignal,
-	): Promise<readonly AssistanceDerivativeRecordV1[]> {
+	) {
 		return this.#serialize(() => this.#listProject(projectIdValue, kindsValue, signal));
 	}
 
@@ -160,7 +160,7 @@ export class AssistanceDerivativeRepository {
 		return this.#serialize(() => this.#deleteRows(prefix));
 	}
 
-	purge(): Promise<number> {
+	purge() {
 		return this.#serialize(() => this.#deleteRows(ASSISTANCE_DERIVATIVE_KEY_PREFIX));
 	}
 
@@ -401,7 +401,7 @@ export class AssistanceDerivativeRepository {
 
 	async #retireInventoryEntries(
 		entries: readonly AssistanceDerivativeInventoryEntryV1[],
-	): Promise<void> {
+	) {
 		const requested = new Map(entries.map((entry) => [entry.key, entry]));
 		for (let attempt = 0; attempt < MAXIMUM_CAS_ATTEMPTS; attempt += 1) {
 			const state = await this.#inventory();
@@ -432,7 +432,7 @@ export class AssistanceDerivativeRepository {
 		return new Set(plan.removals.map(({ key }) => String(key)));
 	}
 
-	#recordCurrent(record: AssistanceDerivativeRecordV1): boolean {
+	#recordCurrent(record: AssistanceDerivativeRecordV1) {
 		return this.#evictionKeys([assistanceDerivativeInventoryEntry(record)]).size === 0;
 	}
 
@@ -467,7 +467,7 @@ export class AssistanceDerivativeRepository {
 		throw new Error('Assistance derivative retirement exceeded its bounded CAS retry limit.');
 	}
 
-	async #removeInventoryKey(key: string): Promise<void> {
+	async #removeInventoryKey(key: string) {
 		for (let attempt = 0; attempt < MAXIMUM_CAS_ATTEMPTS; attempt += 1) {
 			const state = await this.#inventory();
 			if (!state.inventory.entries.some((entry) => entry.key === key)) return;

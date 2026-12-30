@@ -294,7 +294,7 @@ export class LinkedOriginalResolver {
 		source: LinkedOriginalSource,
 		binding: LinkedOriginalBinding,
 		options: Readonly<{ signal?: AbortSignal }> = {},
-	): Promise<void> {
+	) {
 		assertSourceBinding(binding, projectId, source);
 		throwIfAborted(options.signal);
 		const current = await this.#bindings.get(projectId, source.id);
@@ -307,19 +307,19 @@ export class LinkedOriginalResolver {
 	async metadata(
 		projectId: string,
 		source: LinkedOriginalSource,
-	): Promise<LinkedOriginalMetadata | null> {
+	) {
 		return (await this.inspect(projectId, source))?.metadata ?? null;
 	}
 
-	unlink(projectId: string, sourceId: string, expectedBindingToken: string): Promise<boolean> {
+	unlink(projectId: string, sourceId: string, expectedBindingToken: string) {
 		return this.#bindings.deleteIfCurrent(projectId, sourceId, expectedBindingToken);
 	}
 
-	canReleaseLocators(): boolean {
+	canReleaseLocators() {
 		return typeof this.#port.release === 'function';
 	}
 
-	validateLocatorReference(value: unknown): Readonly<LinkedOriginalLocatorReference> {
+	validateLocatorReference(value: unknown) {
 		return locatorReference(value);
 	}
 
@@ -340,7 +340,7 @@ export class LinkedOriginalResolver {
 		return this.reconcileLocatorReferences(references);
 	}
 
-	canReconcileLocators(): boolean {
+	canReconcileLocators() {
 		return typeof this.#port.reconcile === 'function';
 	}
 

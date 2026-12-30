@@ -133,7 +133,7 @@ export function ShortcutEditorRow({ productId = 'soundscaper', command, commands
 	// A normalized binding never contains a space, so the joined list doubles as
 	// a stable change signature and as the value the fields reset to.
 	const persistedKey = persistedShortcutBindings(preferences.shortcuts, command).join(' ');
-	const persisted = useMemo(() => (persistedKey ? persistedKey.split(' ') : []), [persistedKey]);
+	const persisted = useMemo(() => persistedKey ? persistedKey.split(' ') : [], [persistedKey]);
 	const [entries, setEntries] = useState(() => drafts?.get(preferenceId) ?? editableEntries(persisted));
 	// A pending save may roll back after the user starts the next binding draft.
 	const localDraft = useRef<string[] | undefined>(undefined);

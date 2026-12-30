@@ -18,7 +18,7 @@ const CONVERTED_PRIMARY = Object.freeze([234, 51, 35, 255, 117, 251, 76, 255]);
 /** Synchronous, bounded native proof; declarations alone never grant P3 authority.
  * Every call qualifies the current realm and retires its two-pixel canvas and
  * all JS inputs/readbacks. Unsupported platforms refuse without relabeling. */
-export function qualifyPixelFrameDisplayP3CurrentV1(): void { qualify(captureNative()); }
+export function qualifyPixelFrameDisplayP3CurrentV1() { qualify(captureNative()); }
 
 /** Paint already encoded P3 without a second source backing. The caller retains
  * its borrowed pixels; successful native canvas backing belongs to its presenter. */
@@ -144,10 +144,10 @@ class Pixels {
 	allocate(length: number): Uint8ClampedArray<ArrayBuffer> {
 		const pixels = new NativeClamped(length); this.capture(pixels.buffer); return pixels;
 	}
-	capture(backing: ArrayBuffer): void {
+	capture(backing: ArrayBuffer) {
 		if (backing !== this.borrowed && !this.#owned.has(backing)) this.#owned.set(backing, Reflect.apply(SIZE, backing, []) as number);
 	}
-	retire(failures: unknown[]): void {
+	retire(failures: unknown[]) {
 		for (const [backing, size] of this.#owned) {
 			try {
 				if (Reflect.apply(SIZE, backing, []) !== size) throw new TypeError('P3 presentation owned pixel backing was detached.');

@@ -32,7 +32,7 @@ export function useSiteCopy(locale) {
 		return () => { active = false; };
 	}, [locale]);
 	return useMemo(
-		() => (translated.locale === locale ? Object.freeze({ ...bundled, ...translated.entries }) : bundled),
+		() => translated.locale === locale ? Object.freeze({ ...bundled, ...translated.entries }) : bundled,
 		[bundled, locale, translated],
 	);
 }

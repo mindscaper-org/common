@@ -55,8 +55,7 @@ export function timelineWaveformPcmWindowRequestPixelWidth({
 		return visibleSourceSamples > 262_140 ? null : undefined;
 	}
 	const requestPixelWidth = waveformPrefetchPixelWidth(pixelWidth);
-	if (clip.warpMap != null) return requestPixelWidth;
-	if (!visual.peaks) return requestPixelWidth;
+	if (clip.warpMap != null || !visual.peaks) return requestPixelWidth;
 	try {
 		return waveformPeakLevelForResolution(
 			visual.peaks,

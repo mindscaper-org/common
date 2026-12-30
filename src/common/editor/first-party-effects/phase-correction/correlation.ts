@@ -9,7 +9,7 @@ export interface PhaseWindowEstimate {
 	readonly reliable: boolean;
 }
 
-export function maximumPhaseComparisonLag(frames: number): number {
+export function maximumPhaseComparisonLag(frames: number) {
 	return Math.floor(frames / 2) - 2;
 }
 

@@ -161,7 +161,7 @@ const EMPTY_SNAPSHOT = () => null;
 export function useFramescaperNativeServicesMenuRefresh(input: Readonly<{
 	productId: string;
 	bridge?: FramescaperNativeServicesBridge | null;
-}>): void {
+}>) {
 	const bridge = resolveBridge(input);
 	const store = bridge === null ? null : framescaperNativeServicesStoreFor(bridge);
 	useSyncExternalStore(

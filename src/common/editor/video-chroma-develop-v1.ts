@@ -53,7 +53,7 @@ function luma(r: number,g: number,b: number) { return Math.floor((54*r+183*g+19*
 function channel(byte: number,y: number,factor: number) { return Math.floor(clampNumber(y*Q+(byte-y)*factor+Q/2, 0, 255*Q)/Q); }
 
 /** Owning admitted pixel loop: no tuple or frame allocation per pixel; hidden RGB and alpha remain independent. */
-export function applyChromaDevelopPixelV1(prepared: PreparedChromaDevelopEffectV1, pixels: Uint8Array, offset: number): void {
+export function applyChromaDevelopPixelV1(prepared: PreparedChromaDevelopEffectV1, pixels: Uint8Array, offset: number) {
 	if (!prepared.enabled || prepared.neutral) return;
 	const p = prepared.params0, firstY = luma(pixels[offset]!,pixels[offset+1]!,pixels[offset+2]!);
 	const r = channel(pixels[offset]!,firstY,p[0]), g = channel(pixels[offset+1]!,firstY,p[0]), b = channel(pixels[offset+2]!,firstY,p[0]);

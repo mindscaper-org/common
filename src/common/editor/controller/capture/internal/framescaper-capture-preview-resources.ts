@@ -105,7 +105,7 @@ export function capturePreviewSourceSnapshots<Stream, Track>(
 export async function applyCaptureSourceSettings(
 	track: unknown,
 	value: Readonly<FramescaperCaptureSourceSettings>,
-): Promise<void> {
+) {
 	if (!isNonArrayObject(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError('Capture source settings must be a closed data record.');

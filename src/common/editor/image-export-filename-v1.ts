@@ -11,7 +11,7 @@ import { isNonEmptyString } from '../foundation/scalar-admission.ts';
  * digits. Double braces escape literal braces. No clock, filesystem or catalog
  * mutation is consulted. Input/expansion bounds refuse rather than truncate.
  * The actual save picker may still choose another filename. */
-export function formatImageExportFilenameV1(value: unknown): string {
+export function formatImageExportFilenameV1(value: unknown) {
 	const input = record(value, 'image export filename', ['template', 'sourceFileName', 'format', 'index']);
 	const template = text(field(input, 'template', 'image export filename'), 256);
 	const source = text(field(input, 'sourceFileName', 'image export filename'), 512);

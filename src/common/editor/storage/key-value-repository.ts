@@ -37,7 +37,7 @@ export class KeyValueRepository {
 		return clone(value);
 	}
 
-	async putPreferenceSnapshot(keys: readonly string[], value: unknown): Promise<void> {
+	async putPreferenceSnapshot(keys: readonly string[], value: unknown) {
 		if (this.#storeName !== 'settings') throw new TypeError('Workspace preferences require the settings store.');
 		const records = keys.map(key => entryRecord(key, value));
 		const database = await this.#port.database();
@@ -311,7 +311,7 @@ export class KeyValueRepository {
 		return Object.freeze({ present: true, value: clone(descriptor?.value as unknown) });
 	}
 
-	async get(key: string): Promise<unknown> { return (await this.captureGeneration(key)).value; }
+	async get(key: string) { return (await this.captureGeneration(key)).value; }
 
 	/** Capture an admitted value and its private storage-write identity from one snapshot. */
 	async captureGeneration(key: string): Promise<Readonly<{ value: unknown; generation: string | null }>> {
@@ -320,7 +320,7 @@ export class KeyValueRepository {
 	}
 
 	/** Fresh scalar ownership query; a legacy entry has no fast-path identity. */
-	async getGeneration(key: string): Promise<string | null> { return entryGeneration(await this.#readEntry(key)); }
+	async getGeneration(key: string) { return entryGeneration(await this.#readEntry(key)); }
 
 	async #readEntry(key: string): Promise<Readonly<{ value?: unknown; generation?: unknown }> | null> {
 		const database = await this.#port.database();
@@ -330,7 +330,7 @@ export class KeyValueRepository {
 		return value && typeof value === 'object' ? value as { value?: unknown; generation?: unknown } : null;
 	}
 
-	async listByPrefix(prefix: string): Promise<readonly Readonly<KeyValuePrefixRecord>[]> {
+	async listByPrefix(prefix: string) {
 		return this.listByPrefixGroups(prefix, () => prefix);
 	}
 
@@ -407,7 +407,7 @@ export class KeyValueRepository {
 		}
 	}
 
-	async delete(key: string): Promise<void> {
+	async delete(key: string) {
 		const database = await this.#port.database();
 		if (!database) this.#port.memory[this.#storeName].delete(key);
 		else await transact(database, this.#storeName, 'readwrite', (stores) => {

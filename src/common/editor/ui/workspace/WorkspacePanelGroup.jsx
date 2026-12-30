@@ -78,9 +78,7 @@ export default function WorkspacePanelGroup({
 		},
 		onDragEnd: onPanelDragEnd,
 		onKeyDown: (event) => {
-			if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
-			if (adjustFloatingPanelGeometry(event, panelId, panel, 'move')) return;
-			if (grouped) return;
+			if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || adjustFloatingPanelGeometry(event, panelId, panel, 'move') || grouped) return;
 			const horizontal = dock === 'top' || dock === 'bottom';
 			const rtl = horizontal && event.currentTarget.ownerDocument.defaultView
 				?.getComputedStyle(event.currentTarget).direction === 'rtl';
@@ -103,8 +101,7 @@ export default function WorkspacePanelGroup({
 	})) : [];
 	const targetPanelId = entries.find(([panelId]) => panelId !== draggedPanelId)?.[0] ?? activePanelId;
 	const resolveDrop = (event) => {
-		if (!draggedPanelId || dock === 'floating') return null;
-		if (!grouped && draggedPanelId === activePanelId) return null;
+		if (!draggedPanelId || dock === 'floating' || !grouped && draggedPanelId === activePanelId) return null;
 		const bounds = event.currentTarget.getBoundingClientRect();
 		const intent = resolveWorkspacePanelDropIntent(
 			dock,

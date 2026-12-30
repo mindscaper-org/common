@@ -24,7 +24,7 @@ export async function clearRetainedProjectLocalState(
 	memory: EditorMemoryDatabase,
 	sessionGuard: RetentionSessionGuard | undefined,
 	options: Required<LocalStoreClearOptions>,
-): Promise<void> {
+) {
 	const preservedSettings = new Set<IDBValidKey>(options.preserveSettings);
 	const preservedPrefixes = [
 		PROJECT_WRITE_FENCE_SETTING_PREFIX,

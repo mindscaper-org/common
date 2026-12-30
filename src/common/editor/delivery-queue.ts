@@ -113,8 +113,7 @@ export function enqueueDeliveryJob(queue: DeliveryQueue, request: {
 /** The job a runner should start next, or null when the queue is paused, busy, or drained. */
 export function nextDeliveryJob(queue: DeliveryQueue): DeliveryQueueEntry | null {
 	assertQueue(queue);
-	if (queue.paused) return null;
-	if (queue.entries.some((entry) => entry.state === 'running')) return null;
+	if (queue.paused || queue.entries.some((entry) => entry.state === 'running')) return null;
 	return queue.entries.find((entry) => entry.state === 'queued') ?? null;
 }
 
@@ -220,9 +219,9 @@ export function recoverDeliveryQueueAfterRestart(queue: DeliveryQueue): Delivery
 	assertQueue(queue);
 	return freezeQueue({
 		paused: queue.paused,
-		entries: queue.entries.map((entry) => (entry.state === 'running'
+		entries: queue.entries.map((entry) => entry.state === 'running'
 			? { ...entry, state: 'queued', lastFailureCode: null }
-			: entry)),
+			: entry),
 	});
 }
 
@@ -240,7 +239,7 @@ function replaceEntry(
 ): DeliveryQueue {
 	return freezeQueue({
 		paused: queue.paused,
-		entries: queue.entries.map((entry) => (entry.jobId === jobId ? update(entry) : entry)),
+		entries: queue.entries.map((entry) => entry.jobId === jobId ? update(entry) : entry),
 	});
 }
 

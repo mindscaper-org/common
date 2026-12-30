@@ -67,8 +67,7 @@ export function translationTextsForElement(element: Element): readonly Translati
 function matchTemplate(template: string, text: string): Readonly<Record<string, string>> | null {
 	if (template.trim() === text.trim()) return {};
 	const tokens = [...template.matchAll(/\{([A-Za-z][A-Za-z0-9_]*)\}/gu)];
-	if (!tokens.length) return null;
-	if (!/\p{L}/u.test(template.replace(/\{([A-Za-z][A-Za-z0-9_]*)\}/gu, ''))) return null;
+	if (!tokens.length || !/\p{L}/u.test(template.replace(/\{([A-Za-z][A-Za-z0-9_]*)\}/gu, ''))) return null;
 	let pattern = '^';
 	let offset = 0;
 	for (const token of tokens) {

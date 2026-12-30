@@ -290,7 +290,7 @@ function createTimedVideoClip(options: MediaFactoryInput, context: Readonly<Vide
 export function createMediaClip<const Options extends MediaFactoryInput>(
 	options: Options,
 	context: Readonly<MediaClipContext>,
-): MediaClipLeafFor<Options> {
+) {
 	return options.kind === 'video'
 		? createVideoClip(options, context) as MediaClipLeafFor<Options>
 		: createAudioClip(options, context) as MediaClipLeafFor<Options>;
@@ -298,7 +298,7 @@ export function createMediaClip<const Options extends MediaFactoryInput>(
 
 /** Current Frame foundation opts in without widening the legacy media factory. */
 export function createMediaClipV2<const Options extends MediaFactoryInput>(options: Options,
-	context: Readonly<MediaClipContext>): MediaClipLeafFor<Options> {
+	context: Readonly<MediaClipContext>) {
 	return options.kind === 'video' ? createVideoClipV2(options, context) as MediaClipLeafFor<Options>
 		: createAudioClip(options, context) as MediaClipLeafFor<Options>;
 }
@@ -317,7 +317,7 @@ export function createAudioTrack<const Options extends MediaFactoryInput = Media
 
 export function createVideoTrack<const Options extends MediaFactoryInput = MediaFactoryInput>(
 	options: Options = {} as Options,
-): MediaFactoryResult<Options, VideoTrackLeaf> {
+) {
 	return {
 		...clone(options),
 		...createFoundationVideoTrack(options),
@@ -343,7 +343,7 @@ export function createLabelTrack<const Options extends MediaFactoryInput = Media
 
 export function createLabel<const Options extends MediaFactoryInput = MediaFactoryInput>(
 	options: Options = {} as Options,
-): MediaFactoryResult<Options, LabelLeaf> {
+) {
 	return normalizeLabel(options.anchor === 'musical'
 		? options
 		: createFoundationLabel(options)) as MediaFactoryResult<Options, LabelLeaf>;

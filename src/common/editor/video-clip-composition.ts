@@ -144,18 +144,18 @@ export function normalizeVideoClipComposition(
 export function cloneVideoClipComposition(
 	value: unknown,
 	name = 'video clip composition',
-): VideoClipComposition {
+) {
 	return normalizeVideoClipComposition(value, name);
 }
 
-export function isDefaultVideoClipComposition(value: unknown): boolean {
+export function isDefaultVideoClipComposition(value: unknown) {
 	return canonicalCompositionsEqual(
 		normalizeVideoClipComposition(value),
 		DEFAULT_VIDEO_CLIP_COMPOSITION,
 	);
 }
 
-export function videoClipCompositionsEqual(left: unknown, right: unknown): boolean {
+export function videoClipCompositionsEqual(left: unknown, right: unknown) {
 	return canonicalCompositionsEqual(
 		normalizeVideoClipComposition(left, 'left video clip composition'),
 		normalizeVideoClipComposition(right, 'right video clip composition'),

@@ -4,7 +4,7 @@ import { stringOr } from '../../foundation/scalar-admission.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 /** Stable through command publications, and retired by every project activation. */
-export function editorProjectEditSessionKey(controller: unknown, projectId: unknown): string {
+export function editorProjectEditSessionKey(controller: unknown, projectId: unknown) {
 	const id = stringOr(projectId, null);
 	if (!isRecord(controller) || typeof controller.captureProjectGeneration !== 'function') {
 		return JSON.stringify([id, null]);

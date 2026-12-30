@@ -191,7 +191,7 @@ export function assertVideoProxyClaimedRowCurrent(
 	value: unknown,
 	input: VideoProxyClaimStagingInput,
 	expected: Readonly<VideoProxyClaimRowIdentity>,
-): void {
+) {
 	let current: Readonly<VideoProxyClaimRowIdentity>;
 	try { current = normalizeVideoProxyClaimedRow(value, input); } catch {
 		throw new Error('The claimed video proxy body row generation changed.');
@@ -201,17 +201,17 @@ export function assertVideoProxyClaimedRowCurrent(
 	}
 }
 
-export function boundedVideoProxyClaimMaximum(value: unknown): number {
+export function boundedVideoProxyClaimMaximum(value: unknown) {
 	if (value === undefined) return MAX_VIDEO_PROXY_CLAIMS;
 	const requested = positiveSafeInteger(value, 'maximum video proxy claims');
 	return Math.min(requested, MAX_VIDEO_PROXY_CLAIMS);
 }
 
-export function safeVideoProxyClaimNow(value: unknown): number {
+export function safeVideoProxyClaimNow(value: unknown) {
 	return safeNow(value);
 }
 
-export function videoProxyClaimExpiry(now: number): number {
+export function videoProxyClaimExpiry(now: number) {
 	return expiry(now);
 }
 

@@ -14,8 +14,7 @@ export async function readIsoAudioPresentationEnd(file: Blob, trackId: number, s
 	for (const track of children.filter(box => box.type === 'trak')) {
 		const fields = await boxes(track.start, track.end);
 		const header = fields.find(box => box.type === 'tkhd');
-		if (!header) continue;
-		if (await readTrackId(header) !== trackId) continue;
+		if (!header || await readTrackId(header) !== trackId) continue;
 		const edits = fields.find(box => box.type === 'edts');
 		if (edits) selected = (await boxes(edits.start, edits.end)).find(box => box.type === 'elst');
 		break;

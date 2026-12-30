@@ -17,16 +17,16 @@ export function manageVideoKeyframeOutputSink<Output>(
 	const abort = dataMethod(value, 'abort', 'Video keyframe output sink');
 	let abortAttempted = false;
 	const admitted: FfmpegOutputSink<Output> = Object.freeze({
-		async open(exactByteLength: number): Promise<void> {
+		async open(exactByteLength: number) {
 			await Reflect.apply(open, value, [exactByteLength]);
 		},
-		async write(chunk: Uint8Array): Promise<void> {
+		async write(chunk: Uint8Array) {
 			await Reflect.apply(write, value, [chunk]);
 		},
-		async close(): Promise<Output> {
+		async close() {
 			return await Reflect.apply(close, value, []) as Output;
 		},
-		async abort(reason?: unknown): Promise<void> {
+		async abort(reason?: unknown) {
 			if (abortAttempted) return;
 			abortAttempted = true;
 			await Reflect.apply(abort, value, [reason]);

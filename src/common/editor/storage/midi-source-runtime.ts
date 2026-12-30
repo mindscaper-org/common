@@ -51,7 +51,7 @@ export class MidiSourceRuntime {
 			void entry.renderer.close().catch(() => undefined);
 		}
 	}
-	async release(sourceIds?: ReadonlySet<string>): Promise<void> {
+	async release(sourceIds?: ReadonlySet<string>) {
 		const closing: Promise<void>[] = [];
 		for (const [key, entry] of this.#entries) {
 			if (sourceIds && !sourceIds.has(entry.sourceId)) continue;

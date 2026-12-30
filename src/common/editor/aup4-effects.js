@@ -134,8 +134,7 @@ function hasMalformedNativeParameterValues(profile, nativeParams) {
 		const name = normalizeCommandParameterName(descriptor.native);
 		if (!descriptor.model || !nativeParams.has(name)) continue;
 		const value = nativeParams.get(name);
-		if (descriptor.kind === 'number' && finiteNumber(value) === undefined) return true;
-		if (descriptor.kind === 'boolean' && booleanValue(value) === undefined) return true;
+		if (descriptor.kind === 'number' && finiteNumber(value) === undefined || descriptor.kind === 'boolean' && booleanValue(value) === undefined) return true;
 	}
 	for (const [name, value] of nativeParams) {
 		if (/^[fv](?:0|[1-9][0-9]{0,2})$/.test(name) && finiteNumber(value) === undefined) return true;

@@ -44,7 +44,7 @@ export function createMotionAmplitudeNativeCache(provider: MotionAudioSampleProv
 
 /** This closure retains only the energy tree, never provider-owned interleaved PCM or decode capabilities. */
 function energyBlock(tree: Float64Array, capacity: number, first: number, count: number, bytes: number): EnergyBlock {
-	return Object.freeze({ first, count, bytes, sum(from: number, end: number): number {
+	return Object.freeze({ first, count, bytes, sum(from: number, end: number) {
 		if (!Number.isSafeInteger(from) || !Number.isSafeInteger(end) || from < 0 || end < from || end > count) throw new RangeError('Amplitude energy interval exceeds its native block.');
 		let left = from + capacity, right = end + capacity, value = 0;
 		while (left < right) { if (left % 2) value += tree[left++]; if (right % 2) value += tree[--right]; left = Math.floor(left / 2); right = Math.floor(right / 2); }

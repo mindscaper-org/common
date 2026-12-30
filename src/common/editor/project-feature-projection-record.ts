@@ -8,7 +8,7 @@ import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 /** Shared inert-record operations for project-feature playback projections. */
 export type RecordValue = Readonly<Record<string, unknown>>;
 
-export function positiveSafeInteger(value: unknown, name: string): number {
+export function positiveSafeInteger(value: unknown, name: string) {
 	return requirePositiveSafeInteger(value, name);
 }
 

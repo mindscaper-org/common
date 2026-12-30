@@ -16,7 +16,7 @@ function coefficient(minimum: number, maximum: number, middle?: number) {
 }
 
 /** Actual parameter value to the knob's displayed 0..1 position. */
-export function audacityKnobPosition(value: number, minimum: number, maximum: number, middle?: number): number {
+export function audacityKnobPosition(value: number, minimum: number, maximum: number, middle?: number) {
 	if (maximum <= minimum) return 0;
 	const normalized = (clamp(value, minimum, maximum) - minimum) / (maximum - minimum);
 	if (normalized === 0 || normalized === 1) return normalized;
@@ -25,7 +25,7 @@ export function audacityKnobPosition(value: number, minimum: number, maximum: nu
 }
 
 /** Knob display/drag position to the actual parameter value. */
-export function audacityKnobValue(position: number, minimum: number, maximum: number, middle?: number): number {
+export function audacityKnobValue(position: number, minimum: number, maximum: number, middle?: number) {
 	if (maximum <= minimum) return minimum;
 	const normalized = clamp(position, 0, 1);
 	if (normalized === 0) return minimum;

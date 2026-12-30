@@ -3,7 +3,7 @@
 import type { ReviewedImageFormat } from './image-format-signature.ts';
 
 /** A static bitmap cannot verify the encoded PNG, GIF or WebP animation route. */
-export function encodedImageIsAnimated(bytes: Uint8Array, format: ReviewedImageFormat): boolean {
+export function encodedImageIsAnimated(bytes: Uint8Array, format: ReviewedImageFormat) {
 	if (format === 'png') return animatedPng(bytes);
 	if (format === 'webp') return animatedWebP(bytes);
 	if (format === 'gif') return gifAnimation(bytes) !== null;

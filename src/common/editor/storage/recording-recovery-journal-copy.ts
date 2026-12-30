@@ -14,7 +14,7 @@ export async function copyOrdinaryRecordingRecoveryToProject(
 	port: RecordingRecoveryJournalCopyPort,
 	originProjectId: string,
 	repairedProject: ProjectDocument,
-): Promise<void> {
+) {
 	if (originProjectId === repairedProject.id) throw new Error('Recording recovery requires a distinct repaired project copy.');
 	const originKey = `${RECORDING_RECOVERY_KEY_PREFIX}${encodeProjectIdKey(originProjectId)}`;
 	const targetKey = `${RECORDING_RECOVERY_KEY_PREFIX}${encodeProjectIdKey(repairedProject.id)}`;

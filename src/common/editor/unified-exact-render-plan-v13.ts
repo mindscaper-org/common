@@ -140,7 +140,7 @@ export function normalizeUnifiedExactRenderFinishingNode(
 export function assertUnifiedExactFinishingReferences(
 	node: UnifiedExactRenderFinishingNode,
 	identities: UnifiedExactRenderIdentityIndex,
-): void {
+) {
 	const stacks = new Map(node.processorStacks.map((stack) => [stack.id, stack]));
 	const masks = new Set<string>();
 	for (const presentation of node.visualPresentations) {

@@ -13,7 +13,7 @@ const WIDTH = 480;
 const HEIGHT = 100;
 
 /** Prove compound paths on a separate native surface; never alter the caller's pixels. */
-export function canBatchRoundCapStems(context: NativeContext): boolean {
+export function canBatchRoundCapStems(context: NativeContext) {
 	if (context.globalAlpha !== 1 || context.globalCompositeOperation !== 'source-over'
 		|| context.shadowBlur || context.shadowOffsetX || context.shadowOffsetY
 		|| (context.shadowColor && context.shadowColor.replace(/\s/gu, '') !== 'rgba(0,0,0,0)' && context.shadowColor !== 'transparent')

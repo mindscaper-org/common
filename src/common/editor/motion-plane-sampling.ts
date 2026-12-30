@@ -6,7 +6,7 @@ import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 export interface MotionPlaneMatte { readonly surface: MotionSurface | null; readonly opacity: number; readonly mode: NonNullable<MotionLayerBase['matte']>['mode'] }
 /** Sample premultiplied pixel centers, treating every outside tap as transparent. */
-export function sampleMotionPlaneSurface(source: MotionSurface, sx: number, sy: number, output: Float64Array, slot = 0): void {
+export function sampleMotionPlaneSurface(source: MotionSurface, sx: number, sy: number, output: Float64Array, slot = 0) {
 	output.fill(0, slot, slot + 4);
 	const ix = Math.floor(sx); const iy = Math.floor(sy); const fx = sx - ix; const fy = sy - iy;
 	for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {
@@ -17,7 +17,7 @@ export function sampleMotionPlaneSurface(source: MotionSurface, sx: number, sy: 
 	const alpha = clampNumber(output[slot + 3], 0, 1); output[slot + 3] = alpha;
 	for (let c = 0; c < 3; c++) output[slot + c] = Math.min(alpha, Math.max(0, output[slot + c]));
 }
-export function motionPlaneMatteWeight(matte: MotionPlaneMatte, r: number, g: number, b: number, alpha: number): number {
+export function motionPlaneMatteWeight(matte: MotionPlaneMatte, r: number, g: number, b: number, alpha: number) {
 	const coverage = clampNumber(matte.opacity, 0, 1) * (matte.mode.startsWith('luma') ? motionLinearLuma(r, g, b) : alpha);
 	return clampNumber(matte.mode.endsWith('inverted') ? 1 - coverage : coverage, 0, 1);
 }

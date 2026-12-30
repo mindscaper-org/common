@@ -12,7 +12,7 @@ export interface MatchEqAnalysisContext {
 	readonly onProgress?: (progress: number) => void;
 }
 
-export function assertMatchEqCurrent(context: MatchEqAnalysisContext): void {
+export function assertMatchEqCurrent(context: MatchEqAnalysisContext) {
 	if (context.isCancelled?.()) throw new DOMException('Match EQ was cancelled.', 'AbortError');
 }
 

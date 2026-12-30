@@ -18,7 +18,7 @@ export function isVisibleVideoTrack(track) {
  * read this one predicate so a soloed programme renders the same everywhere.
  */
 export function createVisibleVideoTrackPredicate(tracks) {
-	const videoTracks = (arrayOrEmpty(tracks)).filter((track) => track?.type === 'video');
+	const videoTracks = arrayOrEmpty(tracks).filter((track) => track?.type === 'video');
 	const soloed = videoTracks.some((track) => track.solo === true);
 	if (!soloed) return isVisibleVideoTrack;
 	return (track) => Boolean(track && track.type === 'video' && track.solo === true);

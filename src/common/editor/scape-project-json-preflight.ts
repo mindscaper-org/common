@@ -118,7 +118,7 @@ function scanObject(
 		}
 		return code === 0x7d ? { nextIndex: index + 1, close: true } : null;
 	}
-	if ((frame.state === 'key-or-end' || frame.state === 'key')) {
+	if (frame.state === 'key-or-end' || frame.state === 'key') {
 		if (frame.state === 'key-or-end' && code === 0x7d) {
 			return { nextIndex: index + 1, close: true };
 		}

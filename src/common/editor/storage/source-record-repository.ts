@@ -170,8 +170,7 @@ export class SourceRecordRepository {
 					request(stores.projects.getAll()), request(stores.revisions.getAll()),
 				]);
 				await assertStoredSourceNotRecoveryRetained(sourceId, stores.analysis);
-				if (sourceIsDurablyReferenced(sourceId, projects, revisions, this.#port.validateProjectForRetention)) return false;
-				if (await findStoredDependentSourceId(sources, sourceId) !== null) return false;
+				if (sourceIsDurablyReferenced(sourceId, projects, revisions, this.#port.validateProjectForRetention) || await findStoredDependentSourceId(sources, sourceId) !== null) return false;
 			}
 			await request(sources.put(record));
 			await stage.completeInStore(staging, { retireReceipt: true });

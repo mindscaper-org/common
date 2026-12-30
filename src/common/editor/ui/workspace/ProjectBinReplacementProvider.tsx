@@ -38,11 +38,11 @@ interface Session {
 const ReplacementRequest = createContext<RequestReplacement | null>(null);
 const UnboundAudioChoice = createContext<((clipId: string) => void) | null>(null);
 
-export function useProjectBinReplacementRequest(): RequestReplacement | null {
+export function useProjectBinReplacementRequest() {
 	return useContext(ReplacementRequest);
 }
 
-export function useUnboundAudioChoice(): ((clipId: string) => void) | null {
+export function useUnboundAudioChoice() {
 	return useContext(UnboundAudioChoice);
 }
 

@@ -101,7 +101,7 @@ export async function prepareMediaAssetStaging({
 
 export async function abortPreparedMediaAssetStaging(
 	prepared: PreparedMediaAssetStaging,
-): Promise<void> {
+) {
 	const results = await Promise.allSettled([
 		prepared.sink.abort(),
 		prepared.lease.release(),

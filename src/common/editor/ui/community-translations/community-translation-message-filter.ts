@@ -26,9 +26,7 @@ export function communityTranslationMessageKeys(
 	return [...new Set([...Object.keys(snapshot.entries), ...changedKeys])].sort().filter((key) => {
 		const entry = snapshot.entries[key];
 		const change = changes.get(key);
-		if (filter === 'changed' && !changes.has(key)) return false;
-		if (filter === 'review' && !reviewKeys.has(key)) return false;
-		if (filter === 'missing' && publishedTranslationOrigin(entry) !== 'missing') return false;
+		if (filter === 'changed' && !changes.has(key) || filter === 'review' && !reviewKeys.has(key) || filter === 'missing' && publishedTranslationOrigin(entry) !== 'missing') return false;
 		return !needle || [key, entry?.source, entry?.baselineText, change?.translation, change?.source, change?.baselineText]
 			.some((value) => {
 				if (value === undefined) return false;

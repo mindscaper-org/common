@@ -101,7 +101,7 @@ export function validateAdmPassthroughPayload(metadata: AdmPassthroughMetadata):
 	return admChnaChannelOrder(rawChna);
 }
 
-export function validateAdmRiffChunkSequence(metadata: AdmPassthroughMetadata): void {
+export function validateAdmRiffChunkSequence(metadata: AdmPassthroughMetadata) {
 	if (!metadata.riffChunkSequence?.length) return;
 	const payloads: readonly StoredAdmPayload[] = [
 		metadata.payload,

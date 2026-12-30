@@ -103,8 +103,7 @@ export function createEditorTransportService<Project extends TransportProject = 
 		scrubbing.cancel();
 		const requestGeneration = ++transportRequestGeneration;
 		foregroundPlayPreparation = null;
-		if (recordingBlocksPlayback()) return false;
-		if (sourceRecovery.cancel()) return false;
+		if (recordingBlocksPlayback() || sourceRecovery.cancel()) return false;
 		if (hasMissingTimelineSources()
 			&& (!await sourceRecovery.recover() || requestGeneration !== transportRequestGeneration || recordingBlocksPlayback())) return false;
 		const rate = setPlayAtSpeedRate(requestedRate);
@@ -476,8 +475,7 @@ export function createEditorTransportService<Project extends TransportProject = 
 				if (firstPulseFrame >= loop.endFrame) return;
 				pulseFrame = Math.round(cursorFrame + loop.endFrame - timelineFrame + firstPulseFrame - loop.startFrame);
 			}
-			if (pulseFrame > horizonFrame) return;
-			if (!loop && playback?.playbackEndFrame != null && pulseFrame >= playback.playbackEndFrame) return;
+			if (pulseFrame > horizonFrame || !loop && playback?.playbackEndFrame != null && pulseFrame >= playback.playbackEndFrame) return;
 			const when = anchor.contextTime + (pulseFrame - anchor.frame) / framesPerSecond;
 			// A pulse already behind the audio clock cannot be sounded, but the cursor still
 			// has to step past it so the window keeps moving forward.

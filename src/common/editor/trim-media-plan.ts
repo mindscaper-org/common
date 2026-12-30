@@ -231,7 +231,7 @@ export function createTrimMediaPlan(request: TrimMediaPlanRequest): TrimMediaPla
 		}));
 	}
 
-	plans.sort((left, right) => (left.sourceId < right.sourceId ? -1 : left.sourceId > right.sourceId ? 1 : 0));
+	plans.sort((left, right) => left.sourceId < right.sourceId ? -1 : left.sourceId > right.sourceId ? 1 : 0);
 	return Object.freeze({
 		handleFrames,
 		sources: Object.freeze(plans),
@@ -408,7 +408,7 @@ function referencedDuration(clip: Readonly<Record<string, unknown>>) {
 }
 
 function asRecords(value: unknown): readonly Readonly<Record<string, unknown>>[] {
-	return (arrayOrEmpty(value))
+	return arrayOrEmpty(value)
 		.filter((entry): entry is Readonly<Record<string, unknown>> => Boolean(entry) && typeof entry === 'object');
 }
 

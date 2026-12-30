@@ -35,7 +35,7 @@ export const clipPointerHasMoved = (session: Readonly<{ startX: number; startY?:
 const draggedDocuments = new WeakSet<Document>();
 export const markClipPointerDrag = (document: Document) => { draggedDocuments.add(document); };
 export const resetClipPointerDrag = (document: Document) => { draggedDocuments.delete(document); };
-export function consumeClipPointerDrag(document: Document): boolean {
+export function consumeClipPointerDrag(document: Document) {
 	const dragged = draggedDocuments.has(document);
 	draggedDocuments.delete(document);
 	return dragged;
@@ -57,7 +57,7 @@ interface ClipPointerSelectionActions {
 }
 
 export function handleClipPointerClick(event: ClipClickEvent, project: PointerSelectionProject,
-	timeline: ClipPointerSelectionActions, run: (operation: () => unknown) => unknown): void {
+	timeline: ClipPointerSelectionActions, run: (operation: () => unknown) => unknown) {
 	if (consumeClipPointerDrag(event.currentTarget.ownerDocument)) { event.preventDefault(); event.stopPropagation(); return; }
 	if (!(event.target instanceof Element)) return;
 	const clipElement = event.target.closest<HTMLElement>('[data-clip-id]');
@@ -76,7 +76,7 @@ export function handleClipPointerClick(event: ClipClickEvent, project: PointerSe
 }
 
 /** Capture only after a drag, leaving native click counts and targets intact. */
-export function captureClipPointerDrag(session: Readonly<{ captureTarget?: Element; pointerId?: number }>): void {
+export function captureClipPointerDrag(session: Readonly<{ captureTarget?: Element; pointerId?: number }>) {
 	if (!session.captureTarget || session.pointerId === undefined) return;
 	try { session.captureTarget.setPointerCapture?.(session.pointerId); }
 	catch { /* A queued final move can flush after the pointer was released. */ }

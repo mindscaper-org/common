@@ -11,7 +11,7 @@ const LABEL_KEYS = {
 } as const;
 const FALLBACKS = { linear: 'Linear', logarithmic: 'Logarithmic', exponential: 'Exponential', 's-curve': 'S-curve', 'constant-power': 'Constant power', 'square-root': 'Square root' };
 
-export function endFadeShapeLabel(preset: EndFadeShapePresetId, copy: FadeShapeMenuCopy): string {
+export function endFadeShapeLabel(preset: EndFadeShapePresetId, copy: FadeShapeMenuCopy) {
 	return copy[LABEL_KEYS[preset]] || FALLBACKS[preset];
 }
 

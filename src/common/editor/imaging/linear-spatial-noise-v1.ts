@@ -9,7 +9,7 @@ interface Channels { red: number; green: number; blue: number; }
  * Only edge/detail/protection weights clamp. Authored Q8 gains stay unchanged;
  * no reversible-integer lifting or rounded neighborhood mean quantizes RGB. */
 export function writeLinearSpatialNoiseV1(p: PreparedNoiseReductionEffectV1, source: Float32Array<ArrayBuffer>, width: number, height: number,
-	x: number, y: number, red: number, green: number, blue: number, target: Channels): void {
+	x: number, y: number, red: number, green: number, blue: number, target: Channels) {
 	const co = red - blue, t = (red + blue) / 2, cg = green - t, luma = t + cg / 2;
 	let nextY = luma, nextCo = co, nextCg = cg;
 	if (p.luminanceQ8 !== 0) {

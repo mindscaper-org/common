@@ -421,8 +421,7 @@ function trackAssignment(
 }
 
 function edgeTouchesNode(edge: MixerEdgeV21, nodeId: string) {
-	if (edge.source.kind === 'mixer-node' && edge.source.id === nodeId) return true;
-	if (edge.destination.kind === 'mixer-node' && edge.destination.id === nodeId) return true;
+	if (edge.source.kind === 'mixer-node' && edge.source.id === nodeId || edge.destination.kind === 'mixer-node' && edge.destination.id === nodeId) return true;
 	return edge.destination.kind === 'effect-sidechain'
 		&& edge.destination.strip.kind === 'mixer-node'
 		&& edge.destination.strip.id === nodeId;

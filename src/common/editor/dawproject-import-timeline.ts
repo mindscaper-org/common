@@ -253,9 +253,9 @@ function visitClip(
 	if (duration !== null) endFrame = frameOf(scope, time + duration, resolver);
 	else if (playStop !== null) endFrame = frameOf(inner, playStop, resolver);
 	const fadeUnit = timeUnit(attribute(clip, 'fadeTimeUnit')) ?? scope.unit;
-	const fadeFrames = (value: number) => (fadeUnit === 'seconds'
+	const fadeFrames = (value: number) => fadeUnit === 'seconds'
 		? Math.round(Math.abs(value) * resolver.sampleRate)
-		: Math.max(0, resolver.frameAtBeat(clipStartBeat + Math.abs(value)) - startFrame));
+		: Math.max(0, resolver.frameAtBeat(clipStartBeat + Math.abs(value)) - startFrame);
 	const fadeIn = numberAttribute(clip, 'fadeInTime') ?? 0;
 	const fadeOut = numberAttribute(clip, 'fadeOutTime') ?? 0;
 	const crossfadeHead = fadeIn < 0 ? (fadeUnit === 'beats'
@@ -341,9 +341,9 @@ function visitWarps(
 	}
 	const contentUnit = timeUnit(attribute(element, 'contentTimeUnit')) ?? 'seconds';
 	// Content time in beats is read as seconds at the tempo of the content origin.
-	const contentSeconds = (value: number) => (contentUnit === 'seconds'
+	const contentSeconds = (value: number) => contentUnit === 'seconds'
 		? value
-		: (resolver.frameAtBeat(warpScope.originBeat + value) - warpScope.originFrame) / resolver.sampleRate);
+		: (resolver.frameAtBeat(warpScope.originBeat + value) - warpScope.originFrame) / resolver.sampleRate;
 	const window = scope.window;
 	const clocks: DawprojectWarpClocks = { frameAt: time => frameOf(warpScope, time, resolver), contentSeconds,
 		outerBreaks: warpScope.unit === 'beats' ? resolver.tempoChangeBeats?.map(beat => beat - warpScope.originBeat) : undefined,

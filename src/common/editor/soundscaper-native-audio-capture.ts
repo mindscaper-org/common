@@ -46,7 +46,7 @@ export function registerSoundscaperNativeRecordingInput(
 	return () => { if (prepareRecordingInput === prepare) prepareRecordingInput = null; };
 }
 
-export function prepareSoundscaperNativeRecordingInput(request: NativeRecordingInputRequest): Promise<void> | undefined {
+export function prepareSoundscaperNativeRecordingInput(request: NativeRecordingInputRequest) {
 	return request.deviceId.startsWith('native:wasapi:in:') ? prepareRecordingInput?.(request) : undefined;
 }
 
@@ -86,8 +86,8 @@ export function claimSoundscaperNativeAudioCapture(value: Readonly<{
 	};
 	route = claimed;
 	return Object.freeze({
-		activate(): void { if (!claimed.revoked) claimed.active = true; },
-		revoke(reason = 'device-loss'): void { revoke(claimed, reason); },
+		activate() { if (!claimed.revoked) claimed.active = true; },
+		revoke(reason = 'device-loss') { revoke(claimed, reason); },
 	});
 }
 
@@ -141,7 +141,7 @@ export function soundscaperNativeAudioCaptureChannelCount(stream: MediaStream): 
 	return current && !current.revoked ? current.channelCount : null;
 }
 
-export function soundscaperNativeAudioCaptureHasActiveLease(): boolean {
+export function soundscaperNativeAudioCaptureHasActiveLease() {
 	const current = route;
 	if (!current?.active || current.revoked) return false;
 	for (const stream of current.leases) {

@@ -82,7 +82,6 @@ function isAvailableReturnFocusTarget(document: Document, element: HTMLElement):
 
 function editorFocusableElement(document: Document, target: EventTarget | null) {
 	const ElementClass = document.defaultView?.HTMLElement;
-	if (!ElementClass || !(target instanceof ElementClass)) return null;
-	if (target === document.body || target === document.documentElement) return null;
+	if (!ElementClass || !(target instanceof ElementClass) || target === document.body || target === document.documentElement) return null;
 	return target;
 }

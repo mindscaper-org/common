@@ -63,7 +63,7 @@ interface OpenAudioRoute {
 }
 
 /** Shared by Preferences and Audio setup, with its lifetime owned by the workspace. */
-export function soundscaperAudioHostRuntimeFor(controller: object | null | undefined): SoundscaperAudioHostRuntime | null {
+export function soundscaperAudioHostRuntimeFor(controller: object | null | undefined) {
 	return controller ? RUNTIMES.get(controller) ?? null : null;
 }
 

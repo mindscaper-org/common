@@ -51,7 +51,7 @@ export const MORSE_CODE_UNITS = Object.freeze({
 const UNITS_PER_STANDARD_WORD = 50;
 
 /** The length of one Morse time unit at a PARIS-standard speed, in seconds. */
-export function morseCodeDotSeconds(wordsPerMinute: unknown): number {
+export function morseCodeDotSeconds(wordsPerMinute: unknown) {
 	const speed = Number(wordsPerMinute);
 	if (!Number.isFinite(speed) || speed <= 0) throw new RangeError('wordsPerMinute must be a positive number.');
 	return 60 / (UNITS_PER_STANDARD_WORD * speed);
@@ -82,7 +82,7 @@ function codeForMorseCharacter(character: string): string | undefined {
 }
 
 /** Write encoded words the way Morse is transcribed: characters spaced, words divided by a slash. */
-export function morseCodeText(words: MorseCodeWords): string {
+export function morseCodeText(words: MorseCodeWords) {
 	return words.map((characters) => characters.join(' ')).join(' / ');
 }
 
@@ -111,7 +111,7 @@ export function morseCodeKeying(words: MorseCodeWords): readonly MorseCodeSegmen
 }
 
 /** The length of an encoded message in Morse time units. */
-export function morseCodeUnitCount(words: MorseCodeWords): number {
+export function morseCodeUnitCount(words: MorseCodeWords) {
 	let units = Math.max(0, words.length - 1) * MORSE_CODE_UNITS.wordGap;
 	for (const characters of words) {
 		units += Math.max(0, characters.length - 1) * MORSE_CODE_UNITS.characterGap;

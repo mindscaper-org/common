@@ -9,7 +9,7 @@ export interface BandDynamicsOptions {
 	readonly params?: Readonly<Record<string, unknown>>;
 }
 
-export function validateGeometry(sampleRate: number, channelCount: number): void {
+export function validateGeometry(sampleRate: number, channelCount: number) {
 	if (!Number.isFinite(sampleRate) || sampleRate < 8000 || sampleRate > 384000) {
 		throw new RangeError('The sample rate must be between 8000 and 384000 Hz.');
 	}
@@ -36,7 +36,7 @@ export class BandCompressor {
 		this.detector = Math.exp(-1 / (0.001 * rate));
 		this.detectorComplement = 1 - this.detector;
 	}
-	configure(threshold: number, ratio: number, attack: number, release: number, maximum = 60): void {
+	configure(threshold: number, ratio: number, attack: number, release: number, maximum = 60) {
 		this.threshold = threshold;
 		// Leave a dB of room so values near the knee use the original calculation.
 		const supported = Number.isFinite(this.rate) && this.rate >= 8000 && this.rate <= 384000
@@ -56,7 +56,7 @@ export class BandCompressor {
 		this.maximum = maximum;
 		if (ratio === 1 || maximum === 0) this.reduction = 0;
 	}
-	gain(power: number): number {
+	gain(power: number) {
 		this.energy = this.detector * this.energy + this.detectorComplement * power;
 		if ((this.slope === 0 || this.maximum === 0) && Number.isFinite(this.energy)) return 1;
 		let target = 0;
@@ -71,10 +71,10 @@ export class BandCompressor {
 		this.reduction = coefficient * this.reduction + (1 - coefficient) * target;
 		return 10 ** (-Math.min(this.maximum, this.reduction) / 20);
 	}
-	reset(): void { this.energy = 0; this.reduction = 0; }
+	reset() { this.energy = 0; this.reduction = 0; }
 }
 
-export function validateChannels(channels: readonly Float32Array[], sampleRate: number, token?: SelectionInputValidation): number {
+export function validateChannels(channels: readonly Float32Array[], sampleRate: number, token?: SelectionInputValidation) {
 	validateGeometry(sampleRate, channels.length);
 	const validated = isSelectionInputValidated(token, channels);
 	const frames = channels[0].length;

@@ -16,7 +16,7 @@ export function reaperReport(issues: DeliveryReportItem[]): ReaperReport {
 	};
 }
 
-export function reaperNumber(value: string | undefined, fallback = 0): number {
+export function reaperNumber(value: string | undefined, fallback = 0) {
 	if (value === undefined) return fallback;
 	if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/iu.test(value) || !Number.isFinite(Number(value))) {
 		throw new RangeError('REAPER controls must be finite numbers.');
@@ -31,7 +31,7 @@ export function reaperTime(value: string | undefined, required = false): Rationa
 	return rationalFromDouble(seconds, Math.min(1_000_000_000, Math.floor(Number.MAX_SAFE_INTEGER / Math.max(1, seconds))));
 }
 
-export function reportReaperProcessing(entries: readonly ReaperEntry[], report: ReaperReport): void {
+export function reportReaperProcessing(entries: readonly ReaperEntry[], report: ReaperReport) {
 	if (entries.some(entry => /^(?:FXCHAIN|FXCHAIN_REC|TAKEFX|MASTERFXLIST)$/u.test(entry.name))) {
 		report('processing-omitted', 'REAPER plug-ins and their processing are not imported. Render processed media in REAPER when required.');
 	}

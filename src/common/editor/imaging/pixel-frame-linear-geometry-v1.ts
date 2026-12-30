@@ -57,7 +57,7 @@ export function prepareLinearGeometryV1(geometryValue: unknown, descriptorValue:
  * planes and accounts for both allocations in its aggregate working budget.
  */
 export async function writeLinearGeometryV1(plan: PreparedLinearGeometryV1, source: LinearWorkingPixelFrameV1,
-	target: Float32Array<ArrayBuffer>, signalValue?: AbortSignal): Promise<void> {
+	target: Float32Array<ArrayBuffer>, signalValue?: AbortSignal) {
 	const signal = captureRepairSignalV1(signalValue);
 	let state: Readonly<State>, planes: ReturnType<typeof captureLinearKernelPlanesV1>;
 	try {

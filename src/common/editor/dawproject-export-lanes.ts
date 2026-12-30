@@ -84,7 +84,7 @@ function buildNodeLanes(node: DawprojectStructureNode, context: DawprojectExport
 	const trackId = String(track.id);
 	const clips = orderedClips(track, context);
 	const clipElements = clips
-		.map((clip) => (type === 'audio' ? buildAudioClip(clip, context) : buildVideoClip(clip, context)));
+		.map((clip) => type === 'audio' ? buildAudioClip(clip, context) : buildVideoClip(clip, context));
 	return xmlElement('Lanes', { track: context.ids.id('track', trackId), id: context.ids.id('track-lanes', trackId) }, [
 		xmlElement('Clips', { id: context.ids.id('clips', trackId) }, clipElements),
 		...(type === 'audio' ? buildStripAutomation(`track:${trackId}`, track, context) : []),

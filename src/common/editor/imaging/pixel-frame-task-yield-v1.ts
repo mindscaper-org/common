@@ -3,7 +3,7 @@
 /** Preserve a real host-task boundary without nested-timer delay where the
  * native scheduler supports continuations. The caller owns cancellation fences.
  * https://wicg.github.io/scheduling-apis/#dom-scheduler-yield */
-export async function yieldPixelFrameTaskV1(): Promise<void> {
+export async function yieldPixelFrameTaskV1() {
 	const scheduler = (globalThis as { readonly scheduler?: Readonly<{ yield?: () => Promise<void> }> }).scheduler;
 	const yieldTask = scheduler?.yield;
 	if (typeof yieldTask === 'function') {

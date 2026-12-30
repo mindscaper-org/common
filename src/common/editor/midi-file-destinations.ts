@@ -101,7 +101,7 @@ export function assertMidiFileProgramOrder(tracks: readonly Readonly<{ events: r
 }
 
 /** A later tempo edit may merge retained sample positions into one output tick. */
-export function assertMidiFileWrittenProgramOrder(document: MidiFileDocument, tick: (frame: number) => number): void {
+export function assertMidiFileWrittenProgramOrder(document: MidiFileDocument, tick: (frame: number) => number) {
 	if (!document.tracks.some(track => track.events?.some(event => (event.status & 240) === 192))) return;
 	const releases = new Map<TimedMessage, ProgramRelease>();
 	const tracks = document.tracks.map(track => {

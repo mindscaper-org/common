@@ -16,7 +16,7 @@ export function localAssistanceTaskAppliesDirectly(
 export async function executeLocalAssistanceTask(
 	store: LocalAssistanceGuidedSessionStore,
 	workflowId: AssistanceGuidedWorkflowId,
-): Promise<void> {
+) {
 	await store.run();
 	if (!localAssistanceTaskAppliesDirectly(workflowId) || !store.getSnapshot().canReview) return;
 	await store.review();

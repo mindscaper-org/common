@@ -47,8 +47,7 @@ export function desktopExternalDestination(url) {
 
 export function isDesktopTextEditingElement(element, action) {
 	if (!element || element.disabled || (element.readOnly && !['copy', 'selectAll'].includes(action))) return false;
-	if (element.isContentEditable) return true;
-	if (typeof HTMLTextAreaElement === 'function' && element instanceof HTMLTextAreaElement) return true;
+	if (element.isContentEditable || typeof HTMLTextAreaElement === 'function' && element instanceof HTMLTextAreaElement) return true;
 	if (typeof HTMLInputElement !== 'function' || !(element instanceof HTMLInputElement)) return false;
 	return !['button', 'checkbox', 'color', 'file', 'hidden', 'image', 'radio', 'range', 'reset', 'submit'].includes(element.type);
 }

@@ -204,7 +204,7 @@ export function planFrameCanonicalParticipantEdge(
 	delta: number,
 	resolvedSampleDelta: number,
 	linkedVideo?: FrameCanonicalTrimParticipant,
-): FrameCanonicalPlannedEdge | null {
+) {
 	return item.video
 		? planVideoParticipant(index, item, edge, delta)
 		: planAudioParticipant(
@@ -221,7 +221,7 @@ export function frameCanonicalVideoEdgeSampleDelta(
 	item: FrameCanonicalTrimParticipant,
 	edge: FrameCanonicalTrimEdge,
 	delta: number,
-): number {
+) {
 	const video = item.video!;
 	const baseFrame = edge === 'left' ? video.sequenceStart : video.sequenceEnd;
 	const appliedSample = videoFrameToSampleFrame(
@@ -262,7 +262,7 @@ export function validateFrameCanonicalVideoTracks(
 	index: FrameTrimProjectIndex,
 	trackIds: ReadonlySet<string>,
 	clipById: ReadonlyMap<string, FrameTrimDataRecord> = index.clipById,
-): void {
+) {
 	for (const trackId of trackIds) {
 		validateVideoTrackComposition(requireFrameTrimTrack(index, trackId), clipById);
 	}
@@ -294,7 +294,7 @@ export function boundFrameCanonicalVideoTimelineDelta(
 	videos: readonly FrameCanonicalTrimParticipant[],
 	edge: FrameCanonicalTrimEdge,
 	requestedDelta: number,
-): number {
+) {
 	let lower = -Number.MAX_SAFE_INTEGER;
 	let upper = Number.MAX_SAFE_INTEGER;
 	for (const item of videos) {

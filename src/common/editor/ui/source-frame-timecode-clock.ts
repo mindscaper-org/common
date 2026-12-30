@@ -38,7 +38,7 @@ function createSourceFrameTimeCodeClock(source: Readonly<Record<string, unknown>
 	};
 	return Object.freeze({
 		rate: rate.num / rate.den, secondsAt,
-		frameAt(seconds: number): number {
+		frameAt(seconds: number) {
 			if (!Number.isFinite(seconds)) throw new RangeError('A source time must be finite.');
 			if (seconds <= 0) return 0;
 			if (seconds >= secondsAt(frameCount)) return frameCount;

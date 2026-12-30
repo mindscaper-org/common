@@ -31,7 +31,7 @@ export function writeMasteringSequenceEntry(
 	output: readonly Float32Array[],
 	segment: MasteringSequenceDeliverySegment,
 	channels: readonly Float32Array[],
-): void {
+) {
 	const expected = segment.outputEndFrame - segment.outputStartFrame;
 	for (const channel of channels) {
 		if (channel.length !== expected) {

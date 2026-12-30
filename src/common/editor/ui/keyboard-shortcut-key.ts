@@ -31,7 +31,7 @@ const UNSHIFTED_PRINTABLE_KEY_BY_CODE: Readonly<Record<string, string>> = Object
 });
 
 /** Recover the base key named by a shortcut chord from a browser key event. */
-export function keyboardShortcutEventKey(event: KeyboardShortcutKeyEvent): string {
+export function keyboardShortcutEventKey(event: KeyboardShortcutKeyEvent) {
 	if (event.code === 'NumpadEnter') return 'NumpadEnter';
 	if (!event.shiftKey) return event.key;
 	return UNSHIFTED_PRINTABLE_KEY_BY_CODE[event.code ?? ''] ?? event.key;

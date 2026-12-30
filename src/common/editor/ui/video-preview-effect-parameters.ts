@@ -9,7 +9,7 @@ const ZERO = Object.freeze([0,0,0,0]);
 /** Legacy passes retain exactly their two uniform uploads. HSL owns six small
  * immutable tuples; native uniform upload borrows them without another recipe. */
 export function bindVideoPreviewEffectParameters(gl: Pick<WebGL2RenderingContext,'uniform4fv'>,
-	locations: Readonly<Record<Key,WebGLUniformLocation|null>>, pass: Readonly<Partial<Record<Key,readonly number[]>> & {code?:number}>): void {
+	locations: Readonly<Record<Key,WebGLUniformLocation|null>>, pass: Readonly<Partial<Record<Key,readonly number[]>> & {code?:number}>) {
 	for(let index=0;index<(pass.code===HSL_MIXER_EFFECT_CODE_V1?6:2);index++){
 		const key=KEYS[index];Reflect.apply(gl.uniform4fv,gl,[locations[key],pass[key]||ZERO]);
 	}

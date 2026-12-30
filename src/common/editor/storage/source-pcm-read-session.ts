@@ -22,11 +22,11 @@ const throwIfAborted = createAbortGuard('Source PCM reading was cancelled.');
  */
 export const SOURCE_PCM_READ_SESSION_RELEASED_ERROR_NAME = 'SourcePcmReadSessionReleasedError';
 
-export function sourceGenerationChangedError(): Error {
+export function sourceGenerationChangedError() {
 	return new Error('The source PCM generation changed during reading.');
 }
 
-export function isSourcePcmReadSessionReleasedError(error: unknown): boolean {
+export function isSourcePcmReadSessionReleasedError(error: unknown) {
 	return isObjectValue(error)
 		&& (error as Readonly<{ name?: unknown }>).name === SOURCE_PCM_READ_SESSION_RELEASED_ERROR_NAME;
 }
@@ -50,7 +50,7 @@ export function trackSourcePcmOpening<Session extends SourcePcmReadSession | nul
 export async function releaseSourcePcmOwners(
 	openings: readonly SourcePcmOpening[], reason: Error, failureMessage: string,
 	releaseActive: () => readonly PromiseLike<unknown>[],
-): Promise<void> {
+) {
 	for (const { abort } of openings) abort.abort(reason);
 	const results = await Promise.allSettled([...openings.map(({ promise }) => promise), ...releaseActive()]);
 	const failures = new Set<unknown>();

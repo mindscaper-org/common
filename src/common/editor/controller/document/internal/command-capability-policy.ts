@@ -269,8 +269,7 @@ function clipboardClipHasField(value: unknown, field: string): boolean {
 		const clipsValue = ownEnumerableDataValue(track, 'clips');
 		if (clipsValue === INVALID_DATA_VALUE) return true;
 		const clips = denseArrayDataValues(clipsValue, MAXIMUM_CAPABILITY_INSPECTION_NODES, budget);
-		if (!clips) return true;
-		if (clips.some((clip) => hasPossiblyDisguisedOwnField(clip, field))) return true;
+		if (!clips || clips.some((clip) => hasPossiblyDisguisedOwnField(clip, field))) return true;
 	}
 	return false;
 }
@@ -322,8 +321,7 @@ function clipboardRequiresAudioWarpCapability(value: unknown): boolean {
 		const clipsValue = ownEnumerableDataValue(track, 'clips');
 		if (clipsValue === INVALID_DATA_VALUE) return true;
 		const clips = denseArrayDataValues(clipsValue, MAXIMUM_CAPABILITY_INSPECTION_NODES, budget);
-		if (!clips) return true;
-		if (clips.some(hasAuthoredWarpMap)) return true;
+		if (!clips || clips.some(hasAuthoredWarpMap)) return true;
 	}
 	return false;
 }

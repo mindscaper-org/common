@@ -12,7 +12,7 @@ export async function probeImportedVideoTiming(
 	signal?: AbortSignal,
 ) {
 	let containerTiming: ReturnType<typeof demuxVideoTiming> | undefined;
-	const readContainer = () => (containerTiming ??= demuxVideoTiming(file, { signal }));
+	const readContainer = () => containerTiming ??= demuxVideoTiming(file, { signal });
 	const container: VideoTimingProbePort = { id: 'container', probe: readContainer };
 	if (decoderProbes.length > 0) {
 		const direct = await readContainer().catch(() => null);

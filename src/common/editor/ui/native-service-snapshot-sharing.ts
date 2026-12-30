@@ -5,7 +5,7 @@ import { arrayOrEmpty } from '../../foundation/array-admission.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 /** Structural sharing is applied only after a complete native-service response has been normalized. */
-export function shareNativeServiceSnapshot<Value>(previous: Value | null, next: Value): Value {
+export function shareNativeServiceSnapshot<Value>(previous: Value | null, next: Value) {
 	return share(previous, next) as Value;
 }
 

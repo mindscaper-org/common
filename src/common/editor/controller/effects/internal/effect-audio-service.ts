@@ -377,7 +377,7 @@ export function createEffectAudioService<Buffer = EffectAudioBuffer>(runtime: Ef
 				selectionDetails: runtime.audacityEffectSelectionDetails(selection, edits.map(({ target }) => target)),
 			});
 			assertOwnership(runtime, ownership);
-			setLocalizedStatus(runtime.setStatus, runtime.copy, (runtime.copy.spectralApplied ? "spectralApplied" : "audacityApplied"), undefined, 'success');
+			setLocalizedStatus(runtime.setStatus, runtime.copy, runtime.copy.spectralApplied ? "spectralApplied" : "audacityApplied", undefined, 'success');
 			return true;
 		} finally {
 			if (processing) finishProcessing(runtime, ownership);

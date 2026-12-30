@@ -114,8 +114,7 @@ export function collectAudacityShortcutCommands(
 			const definition = definitionFor(item.id);
 			if (definition?.status === AUDACITY_ACTION_STATUS.EXCLUDED) continue;
 			const id = definition?.id || item.id;
-			if (audacityShortcutCommandUnassignable(id) || audacityShortcutCommandUnassignable(item.id)) continue;
-			if (isAudacityShortcutCommandDisabled(id, disabledCommandIds)) continue;
+			if (audacityShortcutCommandUnassignable(id) || audacityShortcutCommandUnassignable(item.id) || isAudacityShortcutCommandDisabled(id, disabledCommandIds)) continue;
 			const current = commands.get(id);
 			const disabled = definition
 				? definition.status === AUDACITY_ACTION_STATUS.DISABLED_UPSTREAM

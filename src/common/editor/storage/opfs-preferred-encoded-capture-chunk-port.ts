@@ -67,15 +67,15 @@ export class OpfsPreferredEncodedCaptureChunkPort {
 		this.#fallback = options.fallback;
 	}
 
-	write(value: MediaAssetChunkRecord): Promise<void> {
+	write(value: MediaAssetChunkRecord) {
 		return this.#write(value);
 	}
 
-	writeWithSnapshot(value: MediaAssetChunkRecord, bytes: ArrayBuffer): Promise<void> {
+	writeWithSnapshot(value: MediaAssetChunkRecord, bytes: ArrayBuffer) {
 		return this.#write(value, bytes);
 	}
 
-	async #write(value: MediaAssetChunkRecord, bytes?: ArrayBuffer): Promise<void> {
+	async #write(value: MediaAssetChunkRecord, bytes?: ArrayBuffer) {
 		const record = mediaAssetChunkRecord(value);
 		if (!record || (bytes && bytes.byteLength !== record.byteLength)) throw new TypeError('Encoded capture requires a valid physical media chunk.');
 		const selection = await this.#select(record.mediaChunkToken, record.sourceId);
@@ -193,7 +193,7 @@ export class OpfsPreferredEncodedCaptureChunkPort {
 		return true;
 	}
 
-	async backend(tokenValue: string): Promise<EncodedCaptureChunkBackend | null> {
+	async backend(tokenValue: string) {
 		return (await this.#selection(stableText(
 			tokenValue,
 			'encoded capture chunk token',
@@ -217,7 +217,7 @@ export class OpfsPreferredEncodedCaptureChunkPort {
 	}
 
 	/** Release only the fallback selector after ordinary media adopts its bytes. */
-	async releaseAdoptedFallback(tokenValue: string, sourceIdValue: string): Promise<void> {
+	async releaseAdoptedFallback(tokenValue: string, sourceIdValue: string) {
 		const token = stableText(tokenValue, 'encoded capture chunk token', 512);
 		const sourceId = stableText(sourceIdValue, 'encoded capture sourceId', 256);
 		const selection = await this.#selection(token);

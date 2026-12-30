@@ -91,7 +91,7 @@ export interface FrequencyWaveformWindow {
 	};
 }
 
-export function frequencyWaveformVisualChannelCount(channelCount: number): number {
+export function frequencyWaveformVisualChannelCount(channelCount: number) {
 	if (!Number.isSafeInteger(channelCount) || channelCount < 1 || channelCount > 1_024) {
 		throw new RangeError('Invalid frequency waveform channel count.');
 	}
@@ -102,7 +102,7 @@ export function frequencyWaveformAnalysisByteLength(
 	frameCount: number,
 	channelCount: number,
 	blockSizes: readonly number[],
-): number {
+) {
 	validateFrameCount(frameCount);
 	const visualChannelCount = frequencyWaveformVisualChannelCount(channelCount);
 	const valuesPerBucket = visualChannelCount * 3 * 2 + 2;
@@ -157,7 +157,7 @@ export function frequencyWaveformCentroidColor(
 	numerator: number,
 	weight: number,
 	sampleRate: number,
-): string {
+) {
 	if (!Number.isFinite(numerator) || !Number.isFinite(weight)
 		|| weight <= FREQUENCY_WAVEFORM_SILENCE_WEIGHT) return FREESOUND_WAVEFORM_SILENCE_COLOR;
 	validateSampleRate(sampleRate);

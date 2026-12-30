@@ -220,7 +220,7 @@ export function layoutSoundscaperRoutingGraph(
 	});
 }
 
-export function routingLayoutNodeKeyForEndpoint(endpoint: MixerEdgeV21['source'] | MixerEdgeV21['destination']): string {
+export function routingLayoutNodeKeyForEndpoint(endpoint: MixerEdgeV21['source'] | MixerEdgeV21['destination']) {
 	return endpoint.kind === 'effect-sidechain'
 		? mixerEndpointKeyV21(endpoint.strip)
 		: mixerEndpointKeyV21(endpoint);

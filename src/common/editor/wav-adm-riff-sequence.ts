@@ -15,7 +15,7 @@ export function createWavAdmRiffSequencePreserver() {
 	const collector = createWavAdmRiffSequenceCollector();
 	const warnings: WavAdmWarning[] = [];
 	return Object.freeze({
-		shouldCapture(dialect: Wav64Dialect, id: string): boolean {
+		shouldCapture(dialect: Wav64Dialect, id: string) {
 			if (dialect !== 'bw64') return false;
 			if (id === 'fact') warnings.push(wavAdmWarning(
 				'adm-bw64-fact-forbidden',
@@ -23,7 +23,7 @@ export function createWavAdmRiffSequencePreserver() {
 			));
 			return shouldPreserveWavAdmRiffSequenceChunk(id);
 		},
-		noteMissingPadding(id: string): void {
+		noteMissingPadding(id: string) {
 			warnings.push(wavOpaqueRiffPreservationWarning(
 				`The trailing ${JSON.stringify(id)} chunk is missing its RIFF alignment byte and cannot be preserved exactly.`,
 			));
@@ -34,14 +34,14 @@ export function createWavAdmRiffSequencePreserver() {
 			declaredByteLength: number;
 			rawByteLength: number;
 			read: () => Promise<Uint8Array>;
-		}>): Promise<void> {
+		}>) {
 			const warning = await collector.capture(options);
 			if (warning) warnings.push(warning);
 		},
 		snapshot(): readonly WavRiffChunkSequenceEntry[] {
 			return collector.snapshot();
 		},
-		warnings(): readonly WavAdmWarning[] {
+		warnings() {
 			return Object.freeze([...warnings]);
 		},
 	});

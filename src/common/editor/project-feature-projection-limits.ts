@@ -19,7 +19,7 @@ export function projectFeatureLowerOnlyLimit(
 	value: unknown,
 	production: number,
 	name: string,
-): number {
+) {
 	if (value === undefined) return production;
 	if (!Number.isSafeInteger(value) || Number(value) < 0) {
 		throw new RangeError(`${name} must be a non-negative safe integer.`);

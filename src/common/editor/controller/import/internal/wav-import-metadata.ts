@@ -127,8 +127,7 @@ export function createImportedAdmPassthroughMetadata(options: Readonly<Record<st
 // Legacy controller values are narrowed as the owning import service migrates.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function shouldPromoteAdm(project: any, descriptor: any, importOptions: any, sourceAdm: any, projectSampleRate: any, warnings: any[]): boolean {
-	if (!sourceAdm || sourceAdm.valid !== true || sourceAdm.container !== 'bw64' || project.metadata?.adm != null) return false;
-	if (importOptions.destination !== 'timeline' || importOptions.timelineStartFrame !== 0) return false;
+	if (!sourceAdm || sourceAdm.valid !== true || sourceAdm.container !== 'bw64' || project.metadata?.adm != null || importOptions.destination !== 'timeline' || importOptions.timelineStartFrame !== 0) return false;
 	const empty = ['sources', 'clips'].every((field) => Array.isArray(project[field]) && project[field].length === 0)
 		&& Array.isArray(project.tracks) && project.tracks.every(isEmptyAudioTrack)
 		&& Array.isArray(project.projectBin?.clips) && project.projectBin.clips.length === 0;

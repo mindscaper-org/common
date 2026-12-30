@@ -7,7 +7,7 @@ const scalarMathArity: { readonly [name: string]: readonly [number, number] | un
 /** ES3-compatible admission for canonical scalar source, independent of untrusted disposition labels.
  * No eval or host access: full parentheses remove operator-precedence ambiguity, and every callable is a closed Math intrinsic.
  */
-export function readMotionAeHostScalarExpression(input: unknown): string {
+export function readMotionAeHostScalarExpression(input: unknown) {
 	function fail(): never { throw new Error('This scalar expression requires explicit sampling or complete rendering; its source remains in custody.'); }
 	if (typeof input !== 'string' || input.length > 16384) fail();
 	const source = input.replace(/^\s+|\s+$/g, ''); let position = 0, nodes = 0;

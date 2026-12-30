@@ -11,11 +11,11 @@ export const DEFAULT_IMAGE_EXPORT_TEXT_SELECTION: ImageExportTextSelection = Obj
 	anchor: 'bottom-right', width: '25', margin: '2', opacity: '100' });
 const ANCHORS = Object.freeze(['top-left', 'top-center', 'top-right', 'middle-left', 'middle-center', 'middle-right', 'bottom-left', 'bottom-center', 'bottom-right'] as const);
 
-export function captureImageExportTextSelection(value: ImageExportTextSelection): Readonly<ImageExportTextV1> | undefined {
+export function captureImageExportTextSelection(value: ImageExportTextSelection) {
 	return value.enabled ? captureImageExportTextV1({ schemaVersion: 1, text: value.text, font: 'inter-600-latin', color: value.color, anchor: value.anchor,
 		widthFraction: Number(value.width) / 100, marginFraction: Number(value.margin) / 100, opacity: Number(value.opacity) / 100 }) : undefined;
 }
-export function restoreImageExportTextSelection(text: Readonly<ImageExportTextV1> | undefined): ImageExportTextSelection {
+export function restoreImageExportTextSelection(text: Readonly<ImageExportTextV1> | undefined) {
 	return text ? Object.freeze({ enabled: true, text: text.text, color: text.color, anchor: text.anchor,
 		width: String(text.widthFraction * 100), margin: String(text.marginFraction * 100), opacity: String(text.opacity * 100) }) : DEFAULT_IMAGE_EXPORT_TEXT_SELECTION;
 }

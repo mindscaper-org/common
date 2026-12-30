@@ -59,7 +59,7 @@ function header(p: Plan, c: Readonly<Checkpoint>, overlay: boolean) {
 		c.index, c.executionIndex, c.slotOrdinal, c.stageIndex, c.effectId, c.maskId,
 		overlay ? p.finalDescriptor.width : c.width, overlay ? p.finalDescriptor.height : c.height, 'top-to-bottom']));
 }
-export function pixelFrameWebGl2MaskReceiptWorkingBytesCurrentV1(value: unknown): number {
+export function pixelFrameWebGl2MaskReceiptWorkingBytesCurrentV1(value: unknown) {
 	const p = readPixelFrameWebGl2MaskCheckpointPlanCurrentV1(value); let largestHeader = 0;
 	for (const c of p.executedCheckpoints) {
 		const h = header(p, c, false); largestHeader = Math.max(largestHeader, h.byteLength); h.fill(0);
@@ -159,7 +159,7 @@ function cpuReader(coverage: Uint8Array<ArrayBuffer>, width: number, height: num
 }
 /** Scalar-only admission for an independently accepted native attempt scope.
  * Reject/latch foreign or already-started scopes before any canvas or samples. */
-export function assertPixelFrameWebGl2MaskReceiptsCurrentV1(value: unknown, planValue: unknown): void {
+export function assertPixelFrameWebGl2MaskReceiptsCurrentV1(value: unknown, planValue: unknown) {
 	const s = state(value);
 	try {
 		check(s);
@@ -171,7 +171,7 @@ export function assertPixelFrameWebGl2MaskReceiptsCurrentV1(value: unknown, plan
 }
 
 export function capturePixelFrameWebGl2MaskCheckpointCurrentV1(value: unknown, checkpointValue: unknown,
-	extentValue: unknown, read: PixelFrameWebGl2MaskStripeReaderCurrentV1): Promise<void> {
+	extentValue: unknown, read: PixelFrameWebGl2MaskStripeReaderCurrentV1) {
 	return operation(value, async s => {
 		if (s.phase !== 'gpu') throw new TypeError('GPU mask receipts are sealed.');
 		const c = checkpoint(s, checkpointValue, s.gpu); extent(extentValue, c.width, c.height);
@@ -180,7 +180,7 @@ export function capturePixelFrameWebGl2MaskCheckpointCurrentV1(value: unknown, c
 	});
 }
 export function capturePixelFrameWebGl2MaskOverlayCurrentV1(value: unknown, checkpointValue: unknown,
-	extentValue: unknown, read: PixelFrameWebGl2MaskStripeReaderCurrentV1): Promise<void> {
+	extentValue: unknown, read: PixelFrameWebGl2MaskStripeReaderCurrentV1) {
 	return operation(value, async s => {
 		const c = selected(s, checkpointValue);
 		if (s.phase !== 'gpu' || s.overlayGpu || s.gpu <= c.executionIndex!) throw new TypeError('GPU overlay receipt is missing its incoming checkpoint or repeated.');
@@ -193,7 +193,7 @@ function transition(value: unknown, work: (s: State) => void) {
 	try { check(s); if (!s.admitting || s.busy) throw new TypeError('Mask receipt transition requires joined children.'); work(s); }
 	catch (error) { fail(s, error); throw error; }
 }
-export function sealPixelFrameWebGl2MaskCheckpointsCurrentV1(value: unknown): void {
+export function sealPixelFrameWebGl2MaskCheckpointsCurrentV1(value: unknown) {
 	transition(value, s => {
 		if (s.phase !== 'gpu' || s.gpu !== s.plan.executedCheckpoints.length || s.overlayGpu !== (s.plan.selectedExecutionIndex !== undefined)) {
 			throw new TypeError('GPU mask receipt count or selected overlay is incomplete.');
@@ -202,7 +202,7 @@ export function sealPixelFrameWebGl2MaskCheckpointsCurrentV1(value: unknown): vo
 	});
 }
 export function verifyPixelFrameWebGl2MaskCheckpointCurrentV1(value: unknown, checkpointValue: unknown,
-	coverage: Uint8Array<ArrayBuffer>): Promise<void> {
+	coverage: Uint8Array<ArrayBuffer>) {
 	return operation(value, async s => {
 		if (s.phase !== 'cpu') throw new TypeError('CPU mask proof requires sealed GPU receipts.');
 		const c = checkpoint(s, checkpointValue, s.cpu), actual = await digest(s, c, false, cpuReader(coverage, c.width, c.height));
@@ -211,7 +211,7 @@ export function verifyPixelFrameWebGl2MaskCheckpointCurrentV1(value: unknown, ch
 	});
 }
 export function verifyPixelFrameWebGl2MaskOverlayCurrentV1(value: unknown, checkpointValue: unknown,
-	coverage: Uint8Array<ArrayBuffer>): Promise<void> {
+	coverage: Uint8Array<ArrayBuffer>) {
 	return operation(value, async s => {
 		const c = selected(s, checkpointValue);
 		if (s.phase !== 'cpu' || s.overlayCpu || s.cpu <= c.executionIndex! || !s.overlayDigest) throw new TypeError('CPU overlay proof is missing or repeated.');
@@ -219,7 +219,7 @@ export function verifyPixelFrameWebGl2MaskOverlayCurrentV1(value: unknown, check
 		try { s.matched = same(actual, s.overlayDigest) && s.matched; } finally { wipe(actual); } s.overlayCpu = true;
 	});
 }
-export function finishPixelFrameWebGl2MaskCheckpointsCurrentV1(value: unknown): boolean {
+export function finishPixelFrameWebGl2MaskCheckpointsCurrentV1(value: unknown) {
 	let matched = false;
 	transition(value, s => {
 		if (s.phase !== 'cpu' || s.cpu !== s.plan.executedCheckpoints.length || s.overlayCpu !== (s.plan.selectedExecutionIndex !== undefined)) {

@@ -57,7 +57,7 @@ export class MediaAssetWriteBuffer {
 		if (this.#length === bytes.byteLength) return this.flush(signal);
 	}
 
-	async flush(signal?: AbortSignal): Promise<void> {
+	async flush(signal?: AbortSignal) {
 		const bytes = this.#bytes;
 		const length = this.#length;
 		if (!bytes || !length) return;
@@ -65,7 +65,7 @@ export class MediaAssetWriteBuffer {
 		this.#length = 0;
 	}
 
-	release(): void {
+	release() {
 		this.#bytes = undefined;
 		this.#length = 0;
 	}

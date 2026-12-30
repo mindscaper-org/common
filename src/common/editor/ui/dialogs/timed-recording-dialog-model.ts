@@ -172,7 +172,7 @@ function dateTimeMs(value: unknown, retainedTimeMs?: unknown) {
 	return date.getTime();
 }
 
-export function timedRecordingLocalDateTimeValid(value: string): boolean {
+export function timedRecordingLocalDateTimeValid(value: string) {
 	return Number.isFinite(dateTimeMs(value));
 }
 

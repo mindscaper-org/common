@@ -48,7 +48,7 @@ interface TranscriptCoverageRange { readonly start: number; end: number }
 interface ProjectedTranscriptWord extends TranscriptEditingWord { readonly assetId?: string }
 
 /** Selection and transport revisions do not invalidate authenticated source text. */
-export function transcriptEditingGeometryKey(value: unknown): string {
+export function transcriptEditingGeometryKey(value: unknown) {
 	const project = record(value);
 	return JSON.stringify([project.id, project.sampleRate, project.primarySequenceId, project.tempoMap,
 		project.sequences, project.sources, project.clips, project.assistanceAssets,
@@ -125,7 +125,7 @@ export function projectTranscriptRenderTokens(
 	bodies: readonly TranscriptEditingBody[],
 	trackIds: ReadonlySet<unknown>,
 	visit: (token: ProjectedTranscriptRenderToken) => void,
-): void {
+) {
 	const project = transcriptEditingProject(value);
 	const sources = new Map(project.sources.map(source => [source.id, source]));
 	const occurrences = indexAudioOccurrences(project, trackIds);

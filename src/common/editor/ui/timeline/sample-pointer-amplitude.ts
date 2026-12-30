@@ -12,7 +12,7 @@ export function samplePointerAmplitude(
 	format: string | undefined,
 	zoomValue: unknown,
 	halfWave: boolean,
-): number {
+) {
 	const zoom = Math.max(0, Math.min(MAXIMUM_WAVEFORM_VERTICAL_ZOOM, Number(zoomValue) || 0));
 	if (format !== 'logarithmic-db' && !halfWave) return (1 - 2 * channelY / height) / 2 ** zoom;
 	const { centerY, maxAmplitude } = audacityWaveformChannelGeometry(0, height, halfWave);

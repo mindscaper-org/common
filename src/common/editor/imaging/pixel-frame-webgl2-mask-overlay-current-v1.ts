@@ -35,7 +35,7 @@ const STORAGES = new WeakMap<object, Readonly<{ plan: unknown; checkEntry: () =>
 /** Independent execution options may carry only this exact private empty
  * owner/plan. A's token separately checks captured source currentness before
  * GL exists; project later installs its GL fence for subsequent checks. */
-export function assertPixelFrameWebGl2MaskOverlayStorageCurrentV1(value: unknown, planValue: unknown): void {
+export function assertPixelFrameWebGl2MaskOverlayStorageCurrentV1(value: unknown, planValue: unknown) {
 	const owned = isObjectValue(value) ? STORAGES.get(value) : undefined;
 	if (!owned) throw new TypeError('GPU overlay storage requires a live private owner.');
 	try {
@@ -142,7 +142,7 @@ export async function withPixelFrameWebGl2MaskOverlayCurrentV1<Result>(planValue
 				copyStripe(top, rows, target);
 			} catch (error) { fail(error); throw error; }
 		},
-		withCoverage<Output>(callback: (view: Readonly<PixelFrameWebGl2MaskOverlayCoverageCurrentV1>) => Output | Promise<Output>): Promise<Output> {
+		withCoverage<Output>(callback: (view: Readonly<PixelFrameWebGl2MaskOverlayCoverageCurrentV1>) => Output | Promise<Output>) {
 			return join((async () => {
 				let claimed = false, lent = true;
 				try {

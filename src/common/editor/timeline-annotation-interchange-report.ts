@@ -50,7 +50,7 @@ export function createTimelineAnnotationInterchangeReport(
 export function addTimelineAnnotationInterchangeItem(
 	report: MutableTimelineAnnotationInterchangeReport,
 	item: TimelineAnnotationInterchangeItem,
-): void {
+) {
 	if (!report || report.schemaVersion !== 1 || report.format !== 'riff') {
 		throw new TypeError('A versioned RIFF annotation interchange report is required.');
 	}

@@ -291,8 +291,7 @@ export function createEffectSelectionService(runtime: EffectSelectionServiceRunt
 		definition: EffectDefinitionForSelection,
 	): Readonly<EffectSelectionFrequencyRange & { windowSize: number }> | null {
 		const frequencyRange = runtime.activeSelection()?.frequencyRange;
-		if (target.sourceId) return null;
-		if (!frequencyRange || runtime.state.audacityEffectType === 'eq') return null;
+		if (target.sourceId || !frequencyRange || runtime.state.audacityEffectType === 'eq') return null;
 		if (definition.fullSpectrumOnly) {
 			// Timeline renders use the project rate even when the source rates differ.
 			if (isFullSpectrumSelection(frequencyRange, runtime.projectSampleRate())) return null;

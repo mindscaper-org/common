@@ -6,7 +6,7 @@ interface ExactTime {
 }
 
 /** Convert the midpoint of two exact source times into a usable browser timestamp. */
-export function exactVideoMidpointSeconds(start: ExactTime, end: ExactTime, failure: string): number {
+export function exactVideoMidpointSeconds(start: ExactTime, end: ExactTime, failure: string) {
 	const numerator = start.numerator * end.denominator + end.numerator * start.denominator;
 	const denominator = 2n * start.denominator * end.denominator;
 	const seconds = Number(numerator) / Number(denominator);

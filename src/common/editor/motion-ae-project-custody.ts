@@ -16,7 +16,7 @@ export interface MotionAeProjectCustody {
 }
 
 /** Inspect a data descriptor without invoking a getter, before the generic project traversal. */
-export function admitMotionProjectCustody(value: unknown): void {
+export function admitMotionProjectCustody(value: unknown) {
 	if (!isObjectValue(value)) return;
 	const field = Object.getOwnPropertyDescriptor(value, 'interchangeCustody');
 	if (isDataPropertyDescriptor(field)) admitMotionAeCustodyInput(field.value as unknown);

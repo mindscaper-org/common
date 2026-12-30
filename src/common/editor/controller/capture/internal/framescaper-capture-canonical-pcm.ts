@@ -79,7 +79,7 @@ export async function writeFramescaperCapturePcmTimeline(
 	writer: OwnedAudioSourceWriter,
 	expected: Readonly<FramescaperCapturePcmTimeline>,
 	signal: AbortSignal | null,
-): Promise<void> {
+) {
 	const writeOptions = signal ? { signal } : {};
 	const coalescer = createPlanarPcmChunkCoalescer({
 		chunkFrames: spool.chunkFrames,

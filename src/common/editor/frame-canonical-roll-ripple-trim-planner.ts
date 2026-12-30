@@ -405,8 +405,7 @@ function planSuffix(
 		const timelineEnd = linkedVideo
 			? safeAdd(timelineStart, linkedVideo.preview.durationFrames, `suffix clip ${item.clipId} linked end`)
 			: safeAdd(item.timelineEnd, resolvedProgramSampleDelta, `suffix clip ${item.clipId} end`);
-		if (timelineStart < 0 || timelineEnd <= timelineStart) return;
-		if (item.fadeIn > timelineEnd - timelineStart || item.fadeOut > timelineEnd - timelineStart) return;
+		if (timelineStart < 0 || timelineEnd <= timelineStart || item.fadeIn > timelineEnd - timelineStart || item.fadeOut > timelineEnd - timelineStart) return;
 		const preview = frameCanonicalPreview(item, timelineStart, timelineEnd);
 		const changes: Record<string, unknown> = { timelineStartFrame: timelineStart };
 		if (preview.durationFrames !== item.timelineEnd - item.timelineStart) changes.durationFrames = preview.durationFrames;

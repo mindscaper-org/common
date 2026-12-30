@@ -2,15 +2,15 @@
 
 const MANIFEST_KEY_PREFIX = 'framescaper-capture-session-manifest-v1:';
 
-export function framescaperCaptureManifestKey(projectId: string, sessionId: string): string {
+export function framescaperCaptureManifestKey(projectId: string, sessionId: string) {
 	return `${framescaperCaptureManifestProjectPrefix(projectId)}${encodeURIComponent(sessionId)}`;
 }
 
-export function framescaperCaptureManifestGlobalPrefix(): string {
+export function framescaperCaptureManifestGlobalPrefix() {
 	return MANIFEST_KEY_PREFIX;
 }
 
-export function framescaperCaptureManifestProjectPrefix(projectId: string): string {
+export function framescaperCaptureManifestProjectPrefix(projectId: string) {
 	return `${MANIFEST_KEY_PREFIX}${encodeURIComponent(projectId)}:`;
 }
 

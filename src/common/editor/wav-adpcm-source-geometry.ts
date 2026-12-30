@@ -10,7 +10,7 @@ interface WavAdpcmSourceGeometry {
 }
 
 /** Complete standard MS ADPCM blocks with an authoritative final-block fact count. */
-export function inspectWavAdpcmSourceGeometry(bytes: Uint8Array): WavAdpcmSourceGeometry | null {
+export function inspectWavAdpcmSourceGeometry(bytes: Uint8Array) {
 	return inspectWavAdpcmSourceGeometryFromRanges(bytes.length, (start, end) => bytes.subarray(start, end));
 }
 
@@ -61,7 +61,7 @@ export function inspectWavAdpcmSourceGeometryFromRanges(byteLength: number,
 
 export function wavAdpcmDecodedGeometryMatches(adpcm: WavAdpcmSourceGeometry, sampleRate: number,
 	channelCount: number, frameCount: number,
-): boolean {
+) {
 	return sampleRate === adpcm.sampleRate && channelCount === adpcm.channelCount
 		&& (frameCount === adpcm.frameCount || frameCount === adpcm.decodedFrameCount);
 }

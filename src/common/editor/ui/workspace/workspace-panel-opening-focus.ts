@@ -4,7 +4,7 @@
 export function focusOpenedWorkspacePanel(
 	panel: HTMLElement | null,
 	openingFocus: Element | null = panel?.ownerDocument.activeElement ?? null,
-): void {
+) {
 	if (!panel) return;
 	const document = panel.ownerDocument, active = document.activeElement;
 	// Closing the compact menu drawer returns focus to its toggle before this frame.

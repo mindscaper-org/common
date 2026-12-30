@@ -19,7 +19,7 @@ export interface CapturedVideoMaskLuminanceFrameV1 {
 }
 
 /** Unreachable range nodes acquire no current-frame authority. */
-export function videoMaskMatteUsesCurrentFrameV1(graph: Readonly<VideoMaskMatteGraphV1>): boolean {
+export function videoMaskMatteUsesCurrentFrameV1(graph: Readonly<VideoMaskMatteGraphV1>) {
 	const nodes = new Map(graph.nodes.map(node => [node.id, node])), seen = new Set<string>();
 	const visit = (id: string) => {
 		if (seen.has(id)) return false; seen.add(id);
@@ -47,7 +47,7 @@ export function captureVideoMaskLuminanceFrameV1(value: unknown, width: number, 
 
 /** Straight-alpha, decoded linear Rec709 luminance; hidden RGB contributes zero. */
 export function videoMaskLuminanceRangeCoverageV1(node: Readonly<VideoLuminanceRangeMaskNodeV1>,
-	frame: Readonly<CapturedVideoMaskLuminanceFrameV1>, pixelIndex: number): number {
+	frame: Readonly<CapturedVideoMaskLuminanceFrameV1>, pixelIndex: number) {
 	const offset = pixelIndex * 4, pixels = frame.pixels;
 	if (pixels[offset + 3] === 0) return 0;
 	const linear = frame.transfer === 'linear';

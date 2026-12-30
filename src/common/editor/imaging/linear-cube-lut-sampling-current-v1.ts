@@ -17,7 +17,7 @@ function mix(a: number, b: number, amount: number) { return a + (b - a) * amount
 /** Admitted native numbers only; this scalar grants no resource authority.
  * Red varies fastest. Preserve the existing B→G→R difference-form interpolation
  * and input-domain clamp without allocating per-pixel axis objects or arrays. */
-export function sampleLinearCubeLutChannelCurrentV1(lut: Readonly<LinearCubeLutSamplingTableCurrentV1>, red: number, green: number, blue: number, channel: number): number {
+export function sampleLinearCubeLutChannelCurrentV1(lut: Readonly<LinearCubeLutSamplingTableCurrentV1>, red: number, green: number, blue: number, channel: number) {
 	const size = lut.size, values = lut.values;
 	const r = axis(red, lut.domainMin[0], lut.domainMax[0], size), g = axis(green, lut.domainMin[1], lut.domainMax[1], size), b = axis(blue, lut.domainMin[2], lut.domainMax[2], size);
 	const r0 = Math.floor(r), g0 = Math.floor(g), b0 = Math.floor(b), r1 = Math.min(size - 1, r0 + 1), g1 = Math.min(size - 1, g0 + 1), b1 = Math.min(size - 1, b0 + 1);

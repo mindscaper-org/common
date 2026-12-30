@@ -24,8 +24,7 @@ export function sameLoopPointerClip(current: LoopAudioClip, original: LoopAudioC
 
 /** Preview and commit both use the final pointer position. */
 export function loopPointerPreview(session: Session, sourceFrameCount: number, clientX: number, pixelsPerSecond: number, sampleRate: number) {
-	if (!clipCanLoop(session.original) || !['clip-loop', 'trim-left', 'trim-right'].includes(session.kind)) return null;
-	if (session.kind !== 'clip-loop' && !clipHasLoopRepeats(session.original)) return null;
+	if (!clipCanLoop(session.original) || !['clip-loop', 'trim-left', 'trim-right'].includes(session.kind) || session.kind !== 'clip-loop' && !clipHasLoopRepeats(session.original)) return null;
 	const original = normalizeInactiveClipLoop(session.original);
 	const loop = readClipLoop(original) ?? { periodFrames: original.durationFrames, offsetFrames: 0 };
 	const delta = Math.round((clientX - session.startX) * sampleRate / pixelsPerSecond);

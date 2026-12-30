@@ -228,7 +228,7 @@ export function resolveWorkflowMenuReturnFocus(documentValue: Document | null): 
 export function scheduleWorkflowMenuFocus(
 	target: HTMLElement | null,
 	schedule: (callback: () => void) => unknown = (callback) => requestAnimationFrame(callback),
-): void {
+) {
 	if (!target) return;
 	schedule(() => {
 		if (target.isConnected) target.focus({ preventScroll: true });

@@ -12,7 +12,7 @@ export async function validateMusepackOutput(
 	size: number,
 	expected: Readonly<{ frameCount: number; sampleRate: number; channelCount: number }>,
 	read: (offset: number, length: number) => Promise<Uint8Array>,
-): Promise<void> {
+) {
 	if (size < 16 || text(await read(0, 4)) !== 'MPCK') throw invalidFile();
 	let offset = 4, audioPackets = 0;
 	for (const expectedKey of ['SH', 'RG', 'EI']) {

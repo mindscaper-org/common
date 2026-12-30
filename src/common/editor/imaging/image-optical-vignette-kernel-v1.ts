@@ -22,7 +22,7 @@ export function prepareImageOpticalVignetteKernelV1(amountValue: unknown, width:
 /** Integer pixel centers, normalized by the half diagonal. Positive amounts
  * lift corners, negative amounts attenuate them; gain is always positive.
  * Callers retain exact samples whenever gain rounds to1. */
-export function imageOpticalVignetteGainV1(plan: ImageOpticalVignetteKernelV1, x: number, y: number): number {
+export function imageOpticalVignetteGainV1(plan: ImageOpticalVignetteKernelV1, x: number, y: number) {
 	if (!Number.isSafeInteger(x) || !Number.isSafeInteger(y) || x < 0 || x >= plan.width || y < 0 || y >= plan.height) {
 		throw new RangeError('Optical vignette requires an admitted pixel coordinate.');
 	}

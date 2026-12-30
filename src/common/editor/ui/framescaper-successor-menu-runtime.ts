@@ -5,6 +5,6 @@ export function bindFramescaperSuccessorMenuRuntime(controller: object, runtime:
 	if (runtimes.has(controller)) throw new Error('Successor menu runtime is already bound.');
 	runtimes.set(controller, runtime); return () => { if (runtimes.get(controller) === runtime) runtimes.delete(controller); };
 }
-export function framescaperSuccessorMenuRuntimeFor(controller: unknown): FramescaperSuccessorMenuRuntime | null {
+export function framescaperSuccessorMenuRuntimeFor(controller: unknown) {
 	return controller && typeof controller === 'object' ? runtimes.get(controller) ?? null : null;
 }

@@ -78,7 +78,7 @@ export async function createVideoFrameCaptureTiming(
 }
 
 /** Linux WebKit's GStreamer callback clock includes the signed MP4 composition shift. */
-export function linuxWebKitCompositorOffset(compositionShiftSeconds: number): number {
+export function linuxWebKitCompositorOffset(compositionShiftSeconds: number) {
 	const navigator = globalThis.navigator;
 	return navigator?.platform.startsWith('Linux') && navigator.vendor === 'Apple Computer, Inc.'
 		? compositionShiftSeconds : 0;

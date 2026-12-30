@@ -35,8 +35,7 @@ export default function ProjectTabs({ projects, activeProjectId, copy, disabled,
 		? activeProjectId
 		: unique[0]?.id;
 	const handleTabKeyDown = (event, index) => {
-		if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
-		if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
+		if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || !['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
 		const rightDelta = window.getComputedStyle(tabListRef.current).direction === 'rtl' ? -1 : 1;
 		const nextIndex = {
 			ArrowRight: index + rightDelta + unique.length, ArrowLeft: index - rightDelta + unique.length,

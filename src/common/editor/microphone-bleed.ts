@@ -27,7 +27,7 @@ export function normalizeMicrophoneBleedOptions(options: MicrophoneBleedOptions 
 		minimumSimilarity: bounded(options.minimumSimilarity, .9, .5, 1), fadeMs: bounded(options.fadeMs, 80, 20, 500) };
 }
 
-export function microphoneBleedHopFrames(sampleRate: number): number {
+export function microphoneBleedHopFrames(sampleRate: number) {
 	if (!Number.isSafeInteger(sampleRate) || sampleRate < 8000 || sampleRate > 384000) throw new RangeError('Unsupported microphone-bleed sample rate.');
 	return Math.round(sampleRate * .02);
 }

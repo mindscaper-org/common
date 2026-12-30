@@ -22,14 +22,14 @@ export function createSplitToolIndexBudget(entryLimit = SPLIT_TOOL_INDEX_ENTRY_L
 		cache<Key extends object, Value>() {
 			const values = new WeakMap<Key, Entry & { readonly value: Value }>();
 			return {
-				get(key: Key): Value | undefined { return values.get(key)?.value; },
-				set(key: Key, value: Value, weight: number): void {
+				get(key: Key) { return values.get(key)?.value; },
+				set(key: Key, value: Value, weight: number) {
 					const previous = values.get(key);
 					if (previous) previous.active = false;
 					values.delete(key);
 					if (weight > entryLimit || ownerLimit < 1) return;
 					const owner = new WeakRef(key);
-					const entry = { value, weight, active: true, evict(): void { entry.active = false; const current = owner.deref(); if (current && values.get(current) === entry) values.delete(current); } };
+					const entry = { value, weight, active: true, evict() { entry.active = false; const current = owner.deref(); if (current && values.get(current) === entry) values.delete(current); } };
 					values.set(key, entry);
 					admit(entry);
 				},

@@ -16,7 +16,7 @@ export function projectArray(value: unknown, name: string): readonly unknown[] {
 	return value;
 }
 
-export function projectString(value: unknown, name: string, allowEmpty = false): string {
+export function projectString(value: unknown, name: string, allowEmpty = false) {
 	if (typeof value !== 'string' || (!allowEmpty && !value.trim())) {
 		throw new TypeError(`${name} must be ${allowEmpty ? 'a string' : 'a non-empty string'}.`);
 	}
@@ -24,7 +24,7 @@ export function projectString(value: unknown, name: string, allowEmpty = false):
 }
 
 /** Preserve existing URI key bytes; lone UTF-16 units use an otherwise impossible URI escape. */
-export function encodeProjectIdKey(value: string): string {
+export function encodeProjectIdKey(value: string) {
 	try { return encodeURIComponent(value); }
 	catch (error) { if (!(error instanceof URIError)) throw error; }
 	return [...value].map(character => {
@@ -35,7 +35,7 @@ export function encodeProjectIdKey(value: string): string {
 }
 
 /** Read raw UTF-16 escapes before URI decoding so a literal percent cannot become an escape. */
-export function decodeProjectIdKey(value: string): string {
+export function decodeProjectIdKey(value: string) {
 	return value.split(/(%ud[89a-f][0-9a-f]{2})/u).map((part, index) => index % 2
 		? String.fromCharCode(Number.parseInt(part.slice(2), 16)) : decodeURIComponent(part)).join('');
 }
@@ -50,7 +50,7 @@ export function projectBoolean(value: unknown, name: string): boolean {
 	return value;
 }
 
-export function projectSafeInteger(value: unknown, minimum: number, name: string): number {
+export function projectSafeInteger(value: unknown, minimum: number, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum) {
 		throw new RangeError(`${name} must be a safe integer greater than or equal to ${minimum}.`);
 	}
@@ -62,21 +62,21 @@ export function projectFiniteInRange(
 	minimum: number,
 	maximum: number,
 	name: string,
-): number {
+) {
 	if (typeof value !== 'number' || !Number.isFinite(value) || value < minimum || value > maximum) {
 		throw new RangeError(`${name} must be between ${minimum} and ${maximum}.`);
 	}
 	return value;
 }
 
-export function projectPositiveFinite(value: unknown, name: string): number {
+export function projectPositiveFinite(value: unknown, name: string) {
 	if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
 		throw new RangeError(`${name} must be positive.`);
 	}
 	return value;
 }
 
-export function projectTimestamp(value: unknown, name: string): string {
+export function projectTimestamp(value: unknown, name: string) {
 	const timestamp = projectString(value, name);
 	const date = new Date(timestamp);
 	if (!Number.isFinite(date.getTime()) || date.toISOString() !== timestamp) {
@@ -95,7 +95,7 @@ export function projectUniqueStrings(value: unknown, name: string): readonly str
 	return values;
 }
 
-export function projectUniqueIds(values: readonly unknown[], name: string): void {
+export function projectUniqueIds(values: readonly unknown[], name: string) {
 	const ids = new Set<string>();
 	for (const [index, value] of values.entries()) {
 		const item = projectRecord(value, `${name}[${index}]`);
@@ -105,7 +105,7 @@ export function projectUniqueIds(values: readonly unknown[], name: string): void
 	}
 }
 
-export function validateProjectEnvelope(value: unknown, name: string): void {
+export function validateProjectEnvelope(value: unknown, name: string) {
 	const points = projectArray(value, name);
 	let previousFrame = -1;
 	for (const [index, value] of points.entries()) {

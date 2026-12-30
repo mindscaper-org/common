@@ -127,7 +127,7 @@ export function createFreesoundClipUploadMaterializer<Project extends object>(
 			startFrame: projectedClip.timelineStartFrame,
 			endFrame: projectedClip.timelineStartFrame + projectedClip.durationFrames,
 		});
-		const rendered = await runtime.renderClip(projection as unknown as Project, range, request.signal);
+		const rendered = await runtime.renderClip(projection as Project, range, request.signal);
 		request.signal?.throwIfAborted();
 		if (runtime.getProject() !== current) throw staleProjectError();
 		const channels = renderedChannels(rendered, clip.durationFrames);

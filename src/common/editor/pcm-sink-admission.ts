@@ -118,7 +118,7 @@ export function planRealtimePcmSinkQueueAdmission(
 	});
 }
 
-export function normalizePcmSinkMaximumPendingChunks(value: unknown): number {
+export function normalizePcmSinkMaximumPendingChunks(value: unknown) {
 	return value === undefined
 		? AUDIO_EDITOR_PCM_SINK_DEFAULT_MAX_PENDING_CHUNKS
 		: integerInRange(
@@ -129,7 +129,7 @@ export function normalizePcmSinkMaximumPendingChunks(value: unknown): number {
 		);
 }
 
-export function normalizePcmSinkMaximumPendingFrames(value: unknown): number {
+export function normalizePcmSinkMaximumPendingFrames(value: unknown) {
 	return value === undefined
 		? AUDIO_EDITOR_PCM_SINK_MAX_PENDING_FRAMES
 		: integerInRange(
@@ -140,7 +140,7 @@ export function normalizePcmSinkMaximumPendingFrames(value: unknown): number {
 		);
 }
 
-export function normalizePcmSinkMaximumPendingBytes(value: unknown): number {
+export function normalizePcmSinkMaximumPendingBytes(value: unknown) {
 	return value === undefined
 		? AUDIO_EDITOR_PCM_SINK_MAX_PENDING_BYTES
 		: integerInRange(

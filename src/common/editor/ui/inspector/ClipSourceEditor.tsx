@@ -251,7 +251,7 @@ export default function ClipSourceEditor({ controller, project, clipId, copy, bl
 		<ClipSourceRuler copy={copy} width={width} sampleRate={project.sampleRate} startFrame={startFrame} endFrame={endFrame}
 			clipStartFrame={range.startFrame} projectStartFrame={clip.timelineStartFrame} tempoMap={project.tempoMap} signatureMap={project.signatureMap}
 			positionFrame={transport.positionFrame} onSeekFrame={frame => { if (!previewBlocked) run(() => preview.seek(frame)); }}
-			options={ruler} onOptions={setRuler} playing={(transport.state === 'playing')} loop={transport.loop} loopRange={transport.loopRange} selection={selection} disabled={previewBlocked || !available}
+			options={ruler} onOptions={setRuler} playing={transport.state === 'playing'} loop={transport.loop} loopRange={transport.loopRange} selection={selection} disabled={previewBlocked || !available}
 			onPlay={() => run(() => preview.playPause(clipId))} onStop={() => run(() => preview.stop())} onLoop={() => run(() => preview.setLoop(!transport.loop))}
 			onClearLoop={() => run(() => { preview.setLoop(false); preview.setLoopRange(null); })}
 			onLoopSelection={() => run(() => { preview.setLoopRange(selection); preview.setLoop(true); if (ruler.selectionFollows) applySelection(selection ?? { startFrame: 0, endFrame: range.totalFrames }); })}

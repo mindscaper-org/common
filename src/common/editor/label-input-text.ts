@@ -3,7 +3,7 @@
 import { decodeBomMarkedUtf16 } from './bom-marked-text.ts';
 
 /** TXT and SubRip accept explicitly marked UTF-16. SubRip also accepts legacy ANSI. */
-export function decodeLabelInputText(bytes: Uint8Array | ArrayBuffer, format: 'txt' | 'srt' | 'vtt'): string {
+export function decodeLabelInputText(bytes: Uint8Array | ArrayBuffer, format: 'txt' | 'srt' | 'vtt') {
 	if (format !== 'vtt') {
 		const marked = decodeBomMarkedUtf16(bytes);
 		if (marked !== null) return marked;

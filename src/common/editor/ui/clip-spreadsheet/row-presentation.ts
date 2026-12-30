@@ -3,7 +3,7 @@ import { useMemo, useRef } from 'react';
 import { CLIP_SPREADSHEET_COLUMNS, isClipSpreadsheetCellEditable, type ClipSpreadsheetRow } from '../../clip-spreadsheet.ts';
 import { formatLocalizedTemplate } from '../localization-template.ts';
 
-export function useSpreadsheetRowIdentity(rows: readonly ClipSpreadsheetRow[]): string {
+export function useSpreadsheetRowIdentity(rows: readonly ClipSpreadsheetRow[]) {
 	return useMemo(() => rows.map(({ id }) => id).join('\0'), [rows]);
 }
 
@@ -67,11 +67,11 @@ export function createSpreadsheetCellIndex() {
 	const cells = new Map<number, HTMLElement>();
 	const key = (row: number, column: number) => row * CLIP_SPREADSHEET_COLUMNS.length + column;
 	return {
-		register(row: number, column: number, element: HTMLElement | null): void {
+		register(row: number, column: number, element: HTMLElement | null) {
 			const cell = key(row, column);
 			if (element) cells.set(cell, element); else cells.delete(cell);
 		},
-		focus(row: number, column: number, preventScroll = false): void {
+		focus(row: number, column: number, preventScroll = false) {
 			cells.get(key(row, column))?.focus({ preventScroll });
 		},
 		size: () => cells.size,

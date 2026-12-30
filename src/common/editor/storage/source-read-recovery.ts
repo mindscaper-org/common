@@ -13,7 +13,7 @@ export class SourceReadConnectionError extends Error {
 }
 
 /** Identify missing or corrupt owned PCM while leaving access and transport faults to the caller. */
-export function isStoredPcmReadDamage(error: unknown): boolean {
+export function isStoredPcmReadDamage(error: unknown) {
 	if (error instanceof PcmStorageCorruptionError || opfsNativeExceptionName(error) === 'NotFoundError') return true;
 	if (!(error instanceof Error) || error instanceof AggregateError) return false;
 	return /^(?:The requested (?:local )?audio source could not be found\.|The requested local audio source is missing\.|The local audio source is truncated\.|The local audio source contains an invalid chunk\.|Source storage chunk \d+ (?:is missing|does not exist)\.)$/u.test(error.message);

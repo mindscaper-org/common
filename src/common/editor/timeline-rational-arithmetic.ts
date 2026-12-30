@@ -93,7 +93,7 @@ export function normalizeBigFraction(numerator: bigint, denominator: bigint): Bi
 	return Object.freeze({ numerator: numerator / divisor, denominator: denominator / divisor });
 }
 
-export function assertSafeRational(value: BigFraction): void {
+export function assertSafeRational(value: BigFraction) {
 	if (absoluteBigInt(value.numerator) > MAXIMUM_SAFE_RATIONAL_COMPONENT || value.denominator > MAXIMUM_SAFE_RATIONAL_COMPONENT) {
 		throw new RangeError('The rational result is outside the safe integer domain.');
 	}
@@ -124,7 +124,7 @@ export function addFractions(left: BigFraction, right: BigFraction, scale = 1n):
 	);
 }
 
-export function subtractFractions(left: BigFraction, right: BigFraction): BigFraction {
+export function subtractFractions(left: BigFraction, right: BigFraction) {
 	return addFractions(left, right, -1n);
 }
 
@@ -157,7 +157,7 @@ export function tempoSegmentSamples(end: BigFraction, start: BigFraction, bpm: B
 	);
 }
 
-export function gcdNumber(left: number, right: number): number {
+export function gcdNumber(left: number, right: number) {
 	left = Math.abs(left);
 	right = Math.abs(right);
 	while (right) [left, right] = [right, left % right];
@@ -169,24 +169,24 @@ export function gcdBigInt(left: bigint, right: bigint): bigint {
 	return left || 1n;
 }
 
-export function absoluteBigInt(value: bigint): bigint { return value < 0n ? -value : value; }
+export function absoluteBigInt(value: bigint) { return value < 0n ? -value : value; }
 
-export function finiteNumber(value: number, name: string): number {
+export function finiteNumber(value: number, name: string) {
 	if (!Number.isFinite(value)) throw new RangeError(`${name} must be finite.`);
 	return value;
 }
 
-export function safeInteger(value: number, name: string): number {
+export function safeInteger(value: number, name: string) {
 	return requireSafeInteger(value, name);
 }
 
-export function positiveSafeInteger(value: number, name: string): number {
+export function positiveSafeInteger(value: number, name: string) {
 	const result = safeInteger(value, name);
 	if (result <= 0) throw new RangeError(`${name} must be positive.`);
 	return result;
 }
 
-export function nonZeroSafeInteger(value: number, name: string): number {
+export function nonZeroSafeInteger(value: number, name: string) {
 	const result = safeInteger(value, name);
 	if (!result) throw new RangeError(`${name} cannot be zero.`);
 	return result;

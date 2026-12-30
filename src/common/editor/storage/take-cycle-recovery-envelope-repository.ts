@@ -59,7 +59,7 @@ export class TakeCycleRecoveryEnvelopeRepository {
 		return next;
 	}
 
-	async remove(expectedValue: unknown): Promise<void> {
+	async remove(expectedValue: unknown) {
 		const expected = normalizeTakeCycleRecoveryEnvelope(expectedValue);
 		if (!await this.#values.deleteIfCurrent(
 			envelopeKey(expected.projectFence.projectId),

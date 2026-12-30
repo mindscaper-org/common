@@ -204,7 +204,7 @@ function verifyOriginalBlockChecksum(bytes: Uint8Array, flags: number) {
 			words += bytes[position++] << 8;
 			words += bytes[position++] << 16;
 		}
-		const dataLength = words * 2 - ((id & 0x40) ? 1 : 0);
+		const dataLength = words * 2 - (id & 0x40 ? 1 : 0);
 		if (dataLength < 0 || position + words * 2 > bytes.length) throw new Error('The WavPack metadata size is invalid.');
 		if ((id & 0x3f) === 0x2f) {
 			checksums += 1;

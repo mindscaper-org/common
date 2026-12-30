@@ -30,8 +30,7 @@ export function removeTimelineFolderWithFocus<Result>(
 	const result = remove();
 	if (ownerDocument && candidates.length) requestAnimationFrame(() => {
 		const active = ownerDocument.activeElement;
-		if (active !== focused && active !== ownerDocument.body) return;
-		if (removed?.isConnected) return;
+		if (active !== focused && active !== ownerDocument.body || removed?.isConnected) return;
 		const target = candidates.find(candidate => candidate.isConnected && !candidate.closest('[hidden], [aria-hidden="true"]'));
 		target?.focus({ preventScroll: true });
 	});

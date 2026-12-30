@@ -19,7 +19,7 @@ export interface SessionSnapshot {
 	readonly state: Readonly<Data>;
 }
 
-export function sessionSnapshotName(value: unknown): string {
+export function sessionSnapshotName(value: unknown) {
 	if (!isNonBlankString(value) || value.trim().length > SESSION_SNAPSHOT_NAME_LIMIT) {
 		throw new TypeError('A snapshot name of 1–160 characters is required.');
 	}
@@ -92,7 +92,7 @@ function makeSnapshotProjectState(project: Data, snapshot: SessionSnapshot, sele
 	return state as SnapshotProjectState;
 }
 
-export function validateSessionSnapshots(project: unknown, validateProject: (value: unknown) => unknown): void {
+export function validateSessionSnapshots(project: unknown, validateProject: (value: unknown) => unknown) {
 	for (const snapshot of snapshotProjectStates(project)) validateProject(snapshot);
 }
 
@@ -120,7 +120,7 @@ export function sessionSnapshotSourceIdMap(snapshot: SessionSnapshot, sourceIdMa
 	return new Map(snapshot.sourceIds.map(id => [sessionSnapshotLogicalSourceId(snapshot, id), sourceIdMap.get(id) ?? id]));
 }
 
-export function sessionSnapshotLogicalSourceId(snapshot: SessionSnapshot, sourceId: string): string {
+export function sessionSnapshotLogicalSourceId(snapshot: SessionSnapshot, sourceId: string) {
 	const bindings = snapshot.sourceBindings;
 	return bindings && Object.hasOwn(bindings, sourceId) ? bindings[sourceId]! : sourceId;
 }

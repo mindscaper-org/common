@@ -257,12 +257,12 @@ export function loudnessDeliveryError(decision: LoudnessNormalizationDecision): 
 }
 
 /** True when the render has to do anything at all. */
-export function loudnessNormalizationChangesAudio(decision: LoudnessNormalizationDecision): boolean {
+export function loudnessNormalizationChangesAudio(decision: LoudnessNormalizationDecision) {
 	return Math.abs(decision.gainDb) > LOUDNESS_NORMALIZATION_EPSILON_DB;
 }
 
 /** The linear factor the render multiplies by. Kept here so no caller re-derives it. */
-export function loudnessNormalizationGainFactor(decision: LoudnessNormalizationDecision): number {
+export function loudnessNormalizationGainFactor(decision: LoudnessNormalizationDecision) {
 	return 10 ** (decision.gainDb / 20);
 }
 

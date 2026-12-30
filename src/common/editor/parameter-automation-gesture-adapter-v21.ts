@@ -30,7 +30,7 @@ const PENDING = new WeakSet<ParameterAutomationGestureSessionV21>();
 /** True only when this exact visible target owns the matching live control. */
 export function parameterAutomationCaptureAvailableV21(
 	context: ParameterAutomationGestureContextV21,
-): boolean {
+) {
 	const runtime = context.runtime;
 	if (!runtime || typeof runtime.beginGesture !== 'function') return false;
 	const laneId = matchingLaneId(context);

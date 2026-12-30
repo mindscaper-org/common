@@ -14,18 +14,18 @@ import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export const throwIfCatalogCustodyAborted = createAbortGuard('Catalog original custody was cancelled.');
 
-export async function hasCatalogOriginalRoot(store: IDBObjectStore, assetId: string): Promise<boolean> {
+export async function hasCatalogOriginalRoot(store: IDBObjectStore, assetId: string) {
 	return (await readCursorPage(store.index(CATALOG_ORIGINAL_ASSET_INDEX_NAME), { query: assetId, limit: 1 })).length > 0;
 }
 
-export async function assertNoCatalogOriginalRoot(store: IDBObjectStore, assetId?: string): Promise<void> {
+export async function assertNoCatalogOriginalRoot(store: IDBObjectStore, assetId?: string) {
 	const retained = assetId === undefined
 		? (await readCursorPage(store, { limit: 1 })).length > 0
 		: await hasCatalogOriginalRoot(store, assetId);
 	if (retained) throw new Error(`Media ${assetId ?? 'storage'} is retained by a catalog original root.`);
 }
 
-export function catalogOriginalCount(record: StorageRecord): number {
+export function catalogOriginalCount(record: StorageRecord) {
 	const count = record[CATALOG_ORIGINAL_COUNT_FIELD];
 	return isSafeIntegerInRange(count, 1) ? Number(count) : 0;
 }
@@ -53,7 +53,7 @@ function rootForMedia(media: StorageRecord | null, catalogId: string, importId: 
 export async function retainCatalogOriginalRoots(
 	stores: Readonly<Record<string, IDBObjectStore>>, catalogId: string, importId: string | null,
 	references: readonly CatalogOriginalReferenceV1[], signal?: AbortSignal,
-): Promise<void> {
+) {
 	const mediaByAsset = new Map<string, StorageRecord | null>(), counts = new Map<string, StorageRecord>();
 	const roots = stores[CATALOG_ORIGINAL_ROOT_STORE_NAME];
 	for (const reference of references) {

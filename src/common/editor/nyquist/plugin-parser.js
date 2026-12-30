@@ -91,10 +91,7 @@ function collectHeaderDirectives(source) {
 
 		let name = match[2].toLowerCase();
 		let firstPayload = match[3] ?? "";
-		if (name === "nyquist" && !["plug-in", "plugin"].includes(firstPayload.trim().toLowerCase())) {
-			continue;
-		}
-		if (!HEADER_DIRECTIVES.has(name)) {
+		if (name === "nyquist" && !["plug-in", "plugin"].includes(firstPayload.trim().toLowerCase()) || !HEADER_DIRECTIVES.has(name)) {
 			continue;
 		}
 

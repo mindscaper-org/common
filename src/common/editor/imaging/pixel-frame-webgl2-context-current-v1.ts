@@ -22,7 +22,7 @@ const UNAVAILABLE = new WeakMap<object, string>();
 export class PixelFrameWebGl2UnavailableCurrentV1 extends Error {
 	constructor(reason: string) { super(`Native GPU unavailable: ${reason}.`); UNAVAILABLE.set(this, reason); }
 }
-export function pixelFrameWebGl2UnavailableReasonCurrentV1(value: unknown): string | null {
+export function pixelFrameWebGl2UnavailableReasonCurrentV1(value: unknown) {
 	return isObjectValue(value) ? UNAVAILABLE.get(value) ?? null : null;
 }
 const MINIMUM_NORMAL = 2 ** -126;

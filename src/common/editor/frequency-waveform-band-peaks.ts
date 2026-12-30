@@ -9,7 +9,7 @@ export function accumulateFrequencyWaveformBandPeaks(
 	level: FrequencyWaveformLevel,
 	bands: FrequencyWaveformBands<readonly Float32Array[]>,
 	firstFrame: number,
-): void {
+) {
 	for (const band of BANDS) {
 		for (let channel = 0; channel < bands[band].length; channel++) {
 			const samples = bands[band][channel];
@@ -32,7 +32,7 @@ export function accumulateFrequencyWaveformBandPeaks(
 }
 
 /** Extrema are exact under regrouping; combine completed child buckets once. */
-export function combineFrequencyWaveformBandPeaks(levels: readonly FrequencyWaveformLevel[]): void {
+export function combineFrequencyWaveformBandPeaks(levels: readonly FrequencyWaveformLevel[]) {
 	for (let index = 1; index < levels.length; index++) {
 		const child = levels[index - 1];
 		const parent = levels[index];

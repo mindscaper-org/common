@@ -33,10 +33,10 @@ export class FrequencyWaveformCentroidStream {
 			0.5 - 0.5 * Math.cos(2 * Math.PI * index / (FREQUENCY_WAVEFORM_FFT_SIZE - 1))
 		));
 	}
-	push(channels: readonly Float32Array[]): void {
+	push(channels: readonly Float32Array[]) {
 		for (let frame = 0; frame < (channels[0]?.length ?? 0); frame++) this.appendSpectralFrame(channels, frame);
 	}
-	finish(frameCount: number): void {
+	finish(frameCount: number) {
 		while (this.nextCenterFrame < frameCount) this.appendSpectralSilence();
 	}
 	private appendSpectralFrame(channels: readonly Float32Array[], frame: number) {

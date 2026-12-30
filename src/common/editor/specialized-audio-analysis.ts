@@ -74,7 +74,7 @@ export function* clippingReportSteps(
 	});
 }
 
-export function normalizeSpectrumSize(value: unknown): number {
+export function normalizeSpectrumSize(value: unknown) {
 	const requested = clampNumber(Math.round(Number(value) || 2_048), 32, 65_536);
 	return 2 ** Math.round(Math.log2(requested));
 }

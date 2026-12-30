@@ -270,7 +270,7 @@ function normalizeSnapshot(value: unknown): readonly StripMeterSnapshot[] {
 		return Object.freeze({
 			strip, sequence: sequence as number, channelCount: rawChannels.length,
 			channels: Object.freeze(channels),
-			correlation: correlation, phaseDegrees: phaseDegrees,
+			correlation, phaseDegrees,
 		});
 	}));
 }

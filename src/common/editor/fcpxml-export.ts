@@ -179,7 +179,7 @@ export function createFcpxmlExport(request: FcpxmlExportRequest): FcpxmlExportRe
 		// second track but a malformed first one.
 		let lane = 0;
 		if (type === 'video' && spineTrackId === null) spineTrackId = String(track.id);
-		else if (type === 'video') lane = (videoLane += 1);
+		else if (type === 'video') lane = videoLane += 1;
 		else lane = -(audioLane += 1);
 		const lanes: number[] = [], allocateLane = createSerialLaneAllocator();
 		const laneFor = (startFrames: number, endFrames: number) => {
@@ -477,12 +477,12 @@ function escapeXml(value: string) {
 }
 
 function asRecords(value: unknown): readonly Readonly<Record<string, unknown>>[] {
-	return (arrayOrEmpty(value))
+	return arrayOrEmpty(value)
 		.filter((entry): entry is Readonly<Record<string, unknown>> => Boolean(entry) && typeof entry === 'object');
 }
 
 function asStrings(value: unknown): readonly string[] {
-	return (arrayOrEmpty(value)).map((entry) => String(entry));
+	return arrayOrEmpty(value).map((entry) => String(entry));
 }
 
 function nonNegativeInteger(value: unknown, name: string) {

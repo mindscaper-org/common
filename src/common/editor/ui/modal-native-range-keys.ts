@@ -16,7 +16,7 @@ const RANGE_NAVIGATION_KEYS = new Set([
 ]);
 
 /** Modal command suspension must also prevent the native parameter edit. */
-export function guardModalNativeRangeKey(event: NativeRangeKeyEvent, modal: boolean): void {
+export function guardModalNativeRangeKey(event: NativeRangeKeyEvent, modal: boolean) {
 	if (!modal || event.defaultPrevented || (!event.ctrlKey && !event.metaKey && !event.altKey)
 		|| !RANGE_NAVIGATION_KEYS.has(event.key) || !(event.target instanceof Element)
 		|| event.target.tagName !== 'INPUT' || (event.target as HTMLInputElement).type !== 'range') return;

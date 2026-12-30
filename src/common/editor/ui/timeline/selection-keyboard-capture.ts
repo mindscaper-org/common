@@ -12,7 +12,7 @@ export function handleClipSelectionKeyboardCapture(
 	snapshot: Parameters<typeof handleWorkspaceKeyboard>[1],
 	run: Parameters<typeof handleWorkspaceKeyboard>[2],
 	registry: Parameters<typeof handleWorkspaceKeyboard>[3] = {},
-): void {
+) {
 	if (event.defaultPrevented || event.altKey || !event.shiftKey
 		|| !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
 	if (typeof Element === 'undefined' || !(event.target instanceof Element)

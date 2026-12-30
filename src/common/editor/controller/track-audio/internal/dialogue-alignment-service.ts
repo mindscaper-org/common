@@ -65,8 +65,7 @@ export function createDialogueAlignmentService(deps: DialogueAlignmentServiceDep
 		if (deps.editingBlocked() || publishing || preparing) throw fail('dialogueAlignmentBlocked');
 		const project = deps.getProject(), targets = dialogueAlignmentTargets(project);
 		const reference = targets.find(target => target.clipId === options.referenceClipId), replacement = targets.find(target => target.clipId === options.replacementClipId);
-		if (!reference || !replacement || reference.clipId === replacement.clipId) throw fail('dialogueAlignmentSelection');
-		if (!Number.isFinite(options.strength) || options.strength < 0 || options.strength > 1) throw fail('dialogueAlignmentSelection');
+		if (!reference || !replacement || reference.clipId === replacement.clipId || !Number.isFinite(options.strength) || options.strength < 0 || options.strength > 1) throw fail('dialogueAlignmentSelection');
 		const strength = options.strength;
 		if (replacement.frameCount / reference.frameCount < .5 || replacement.frameCount / reference.frameCount > 2) throw fail('dialogueAlignmentDurations');
 		const task = deps.lifetime.startTask('align-dialogue', { scope: EDITOR_PROJECT_TASK_SCOPE });

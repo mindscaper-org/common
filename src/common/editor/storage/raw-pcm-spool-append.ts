@@ -50,7 +50,7 @@ export async function commitRawPcmAppendMetadata(
 	next: RawPcmSpoolRecord,
 	normalizeRecord: (value: unknown) => RawPcmSpoolRecord,
 	loadRecord: (registryValue: unknown) => RawPcmSpoolRecord | null,
-): Promise<void> {
+) {
 	const replace = values.replaceIfCurrentWhenCurrent!;
 	try {
 		if (await replace.call(
@@ -73,7 +73,7 @@ export async function recoverRawPcmAppendBeforeLoad(
 	normalizeRecord: (value: unknown) => RawPcmSpoolRecord,
 	loadCurrent: () => Promise<RawPcmSpoolRecord | null>,
 	recoverTail: (current: RawPcmSpoolRecord) => Promise<void>,
-): Promise<RawPcmSpoolRecord | null> {
+) {
 	return withCaptureSpoolOperationLock(identity(observed), async () => {
 		const current = await recoverRawPcmAppendWhileLocked(
 			values, chunks, observed, normalizeRecord, loadCurrent,
@@ -145,7 +145,7 @@ export async function assertNoPendingRawPcmAppend(
 	values: CaptureSpoolAppendIntentValues,
 	current: RawPcmSpoolRecord,
 	normalizeRecord: (value: unknown) => RawPcmSpoolRecord,
-): Promise<void> {
+) {
 	const intent = await validatedIntent(values, current, normalizeRecord);
 	if (!intent) return;
 	throw new Error('A raw PCM append remains pending durable manifest reconciliation.');

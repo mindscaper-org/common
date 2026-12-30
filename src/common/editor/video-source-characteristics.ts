@@ -148,7 +148,7 @@ export function normalizeVideoSourceCharacteristics(
 }
 
 /** True when any backend reported anything, which is what makes the state owned. */
-export function videoSourceCharacteristicsAreReported(value: unknown): boolean {
+export function videoSourceCharacteristicsAreReported(value: unknown) {
 	if (!isNonArrayObject(value)) return false;
 	const candidate = value as Record<string, unknown>;
 	const colour = candidate.colour;

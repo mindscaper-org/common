@@ -107,8 +107,7 @@ export function workspacePanelAvailable(
 			&& webVcrCapabilityAvailable(webVcr);
 	}
 	if (panelId === FRAMESCAPER_CAPTURE_PANEL_ID && webVcr?.modeActive === true) return false;
-	if (panelId !== FRAMESCAPER_CAPTURE_PANEL_ID) return true;
-	if (productId === 'framescaper' && framescaperCaptureRecordRequired(capture)) return true;
+	if (panelId !== FRAMESCAPER_CAPTURE_PANEL_ID || productId === 'framescaper' && framescaperCaptureRecordRequired(capture)) return true;
 	return productProfile(productId).applicationFeatures.framescaperCapture === true;
 }
 

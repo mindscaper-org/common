@@ -207,7 +207,7 @@ export function parseSoundscaperDeliveryPlanV1(descriptionValue: unknown): unkno
 export function assertSoundscaperDeliveryCurrentV1(
 	descriptionValue: unknown,
 	currentValue: unknown,
-): void {
+) {
 	const description = validateSoundscaperDeliveryDescriptionV1(descriptionValue);
 	const current = closedRecord(currentValue, CURRENT_FIELDS, 'Soundscaper delivery current authority');
 	const project = projectIdentityV1(current.projectIdentity);

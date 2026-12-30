@@ -104,7 +104,7 @@ export function createFramescaperSlipSlideMenuModel(
 export function createFramescaperSlipSlideMenuItems(
 	model: Readonly<FramescaperSlipSlideMenuModel>,
 	actions: FramescaperSlipSlideMenuActions,
-): readonly Readonly<FramescaperSlipSlideApplicationMenuItem>[] {
+) {
 	return Object.freeze([
 		model.slipEarlier,
 		model.slipLater,

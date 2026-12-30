@@ -42,7 +42,7 @@ const CARRIER_REGENERATORS = new WeakMap<FramescaperNativeProjectActionRuntime, 
 
 export function createFramescaperNativeProjectActionRuntime(
 	actionsValue: FramescaperNativeProjectActions,
-): FramescaperNativeProjectActionRuntime {
+) {
 	return createFramescaperNativeProjectActionSubsetRuntime(
 		FRAMESCAPER_NATIVE_PROJECT_ACTION_SURFACES,
 		actionsValue,
@@ -103,7 +103,7 @@ export function composeFramescaperNativeProjectActionRuntimes(
 export function bindFramescaperNativeCarrierRegeneration(
 	runtime: FramescaperNativeProjectActionRuntime,
 	action: (jobId: string) => Promise<void>,
-): void {
+) {
 	if (!isFramescaperNativeProjectActionRuntime(runtime)
 		|| !runtime.surfaces.includes('render-queue-enqueue') || typeof action !== 'function'
 		|| CARRIER_REGENERATORS.has(runtime)) {
@@ -115,7 +115,7 @@ export function bindFramescaperNativeCarrierRegeneration(
 export async function runFramescaperNativeCarrierRegeneration(
 	runtime: FramescaperNativeProjectActionRuntime,
 	jobId: unknown,
-): Promise<void> {
+) {
 	if (!isFramescaperNativeProjectActionRuntime(runtime)
 		|| typeof jobId !== 'string' || !/^[a-f0-9]{40}$/u.test(jobId)) {
 		throw new TypeError('Carrier regeneration requires an exact durable queue job.');
@@ -127,7 +127,7 @@ export async function runFramescaperNativeCarrierRegeneration(
 
 export function hasFramescaperNativeCarrierRegeneration(
 	runtime: FramescaperNativeProjectActionRuntime | null,
-): boolean {
+) {
 	return runtime !== null && isFramescaperNativeProjectActionRuntime(runtime)
 		&& CARRIER_REGENERATORS.has(runtime);
 }
@@ -142,7 +142,7 @@ export function isFramescaperNativeProjectActionRuntime(
 export function bindFramescaperNativeProjectActionRuntime(
 	owner: object,
 	runtime: FramescaperNativeProjectActionRuntime,
-): void {
+) {
 	if (!owner || (typeof owner !== 'object' && typeof owner !== 'function')
 		|| !isFramescaperNativeProjectActionRuntime(runtime)) {
 		throw new TypeError('Only an exact Framescaper project action runtime can be bound.');
@@ -152,7 +152,7 @@ export function bindFramescaperNativeProjectActionRuntime(
 
 export function framescaperNativeProjectActionRuntimeFor(
 	owner: unknown,
-): FramescaperNativeProjectActionRuntime | null {
+) {
 	return owner && (typeof owner === 'object' || typeof owner === 'function')
 		? OWNER_RUNTIMES.get(owner) ?? null
 		: null;

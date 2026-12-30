@@ -9,7 +9,7 @@ export interface WmaOutputGeometry {
 	readonly signal?: AbortSignal;
 }
 
-export async function validateWmaOutput(file: Blob, expected: WmaOutputGeometry): Promise<void> {
+export async function validateWmaOutput(file: Blob, expected: WmaOutputGeometry) {
 	expected.signal?.throwIfAborted();
 	const prefixLength = wmaAsfHeaderByteLength(new Uint8Array(await file.slice(0, 30).arrayBuffer()));
 	const bytes = new Uint8Array(await file.slice(0, prefixLength + 50).arrayBuffer());
@@ -17,7 +17,7 @@ export async function validateWmaOutput(file: Blob, expected: WmaOutputGeometry)
 	validateWmaOutputBytes(bytes, file.size, expected);
 }
 
-export function validateWmaOutputBytes(bytes: Uint8Array, size: number, expected: WmaOutputGeometry): void {
+export function validateWmaOutputBytes(bytes: Uint8Array, size: number, expected: WmaOutputGeometry) {
 	const header = inspectWmaAsfHeader(bytes, size, { finalizedOutput: true });
 	// ASF carries millisecond timestamps for the rounded source, priming, and final overlap.
 	const presentedFrames = Math.ceil(expected.frameCount / 2048) * 2048 + 4096;

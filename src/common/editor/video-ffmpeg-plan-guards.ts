@@ -59,7 +59,7 @@ export function nonNegativeSafeInteger(value: unknown, name: string): number {
 	return number;
 }
 
-export function nearPositiveSafeInteger(value: number, name: string): number {
+export function nearPositiveSafeInteger(value: number, name: string) {
 	const rounded = Math.round(value);
 	if (!isSafeIntegerInRange(rounded, 1) || !nearlyEqualVideoFfmpegScalar(value, rounded)) {
 		throw new RangeError(`${name} must resolve to a positive safe integer.`);
@@ -74,12 +74,12 @@ export function boundedSafeInteger(value: unknown, name: string, minimum: number
 	return number;
 }
 
-export function assertNearly(actual: number, expected: number, name: string): void {
+export function assertNearly(actual: number, expected: number, name: string) {
 	if (!nearlyEqualVideoFfmpegScalar(actual, expected)) throw new RangeError(`${name} disagrees with the normalized aperture.`);
 }
 
 
-export function numberToken(value: number): string {
+export function numberToken(value: number) {
 	if (!Number.isFinite(value)) throw new RangeError('An FFmpeg render scalar must be finite.');
 	return String(value === 0 ? 0 : value);
 }
@@ -90,7 +90,7 @@ export function planNumber(value: unknown, version: number): unknown {
 	return number === 0 ? 0 : number;
 }
 
-export function nonEmptyString(value: unknown, name: string): string {
+export function nonEmptyString(value: unknown, name: string) {
 	const text = String(value ?? '');
 	if (!text) throw new TypeError(`${name} must not be empty.`);
 	return text;

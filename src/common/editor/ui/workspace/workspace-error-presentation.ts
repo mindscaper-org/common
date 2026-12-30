@@ -5,7 +5,7 @@ import { formatFileFailureMessage } from '../../format-file-failure.ts';
 import { errorDiagnosticMessage } from '../../error-diagnostic-message.ts';
 
 /** Retain the error itself so current copy can format it again during a local preview. */
-export function workspaceErrorMessage(error: unknown, copy: Readonly<{ genericError: string; unknownError: string }>): string {
+export function workspaceErrorMessage(error: unknown, copy: Readonly<{ genericError: string; unknownError: string }>) {
 	if (error === null) return '';
 	const diagnostic = errorDiagnosticMessage(error, '');
 	const message = localizedErrorMessage(error) ?? formatFileFailureMessage(error) ?? (diagnostic || { key: 'unknownError' });

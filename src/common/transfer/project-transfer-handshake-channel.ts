@@ -192,8 +192,7 @@ export function openProjectTransferChannel(
 	}
 
 	function receive(inbound: ProjectTransferInboundMessage): void {
-		if (closed || failure !== null) return;
-		if (typeof inbound?.origin !== 'string' || !settings.allowedOrigins.has(inbound.origin)) return;
+		if (closed || failure !== null || typeof inbound?.origin !== 'string' || !settings.allowedOrigins.has(inbound.origin)) return;
 		let message: ProjectTransferMessage | null = null;
 		try {
 			message = admitProjectTransferMessage(inbound.data);

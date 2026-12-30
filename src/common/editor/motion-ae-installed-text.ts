@@ -31,7 +31,7 @@ export function verifyMotionAeInstalledTextFont(name: string): MotionAeHostFont 
 	if (!(parseFloat(app.version) >= 24.6) || !app.fonts || typeof app.fonts.getFontsByPostScriptName !== 'function') throw new Error('Editable paragraph text requires After Effects 24.6 or newer and its font registry.');
 	return verifyMotionAeHostFont(name, value => app.fonts.getFontsByPostScriptName(value));
 }
-export function applyMotionAeInstalledText(property: Readonly<{ value: unknown; setValue(value: unknown): void }>, text: MotionAeImportText): void {
+export function applyMotionAeInstalledText(property: Readonly<{ value: unknown; setValue(value: unknown): void }>, text: MotionAeImportText) {
 	const font = verifyMotionAeInstalledTextFont(text.font), document = property.value as Record<string, unknown>;
 	applyMotionAeHostText(document, text, enums(), font); property.setValue(document);
 	const applied = property.value as Record<string, unknown>, actual = applied.fontObject as MotionAeHostFont;

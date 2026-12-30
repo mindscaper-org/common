@@ -38,7 +38,7 @@ export const PROJECT_ATTRIBUTION_CSV_COLUMNS = Object.freeze([
 ] as const);
 
 /** Serialize one RFC 4180 row for every current clip or active comp occurrence. */
-export function exportProjectAttributionCsv(report: ProjectAttributionReport): string {
+export function exportProjectAttributionCsv(report: ProjectAttributionReport) {
 	const lines = [PROJECT_ATTRIBUTION_CSV_COLUMNS.map(csvCell).join(',')];
 	for (const source of report.sources) {
 		const summaries = summarizeContributions(source);
@@ -92,7 +92,7 @@ export function exportProjectAttributionCsv(report: ProjectAttributionReport): s
 }
 
 /** Format non-negative sample frames as an unbounded-hour millisecond timestamp. */
-export function formatProjectAttributionTime(frame: number, sampleRate: number): string {
+export function formatProjectAttributionTime(frame: number, sampleRate: number) {
 	const safeFrame = nonNegativeSafeInteger(frame, 'attribution frame');
 	const rate = positiveSafeInteger(sampleRate, 'project sample rate');
 	const totalMilliseconds = (BigInt(safeFrame) * 1_000n) / BigInt(rate);

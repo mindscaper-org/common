@@ -84,7 +84,7 @@ export function requireVideoTransitionTypeRegistrationV1(
 	return registration;
 }
 
-export function videoTransitionTypeFeatureIdV1(typeValue: unknown): string {
+export function videoTransitionTypeFeatureIdV1(typeValue: unknown) {
 	return `org.soundscaper.capability.video-transition.${normalizeVideoTransitionTypeV1(typeValue)}`;
 }
 

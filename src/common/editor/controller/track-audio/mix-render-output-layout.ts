@@ -80,11 +80,9 @@ function predictOutputChannelCount(
 	const targets = nonemptyAudioTargets(project, targetTracks);
 	if (!targets.length) return null;
 	if (isSoundscaperProductionProject(project)) return productionMasterChannelCount(project);
-	if (!targets.every((track) => trackSourcesAreMono(project, track))) return 2;
-	if (targets.some((track) => Number(track.pan ?? 0) !== 0)) return 2;
+	if (!targets.every((track) => trackSourcesAreMono(project, track)) || targets.some((track) => Number(track.pan ?? 0) !== 0)) return 2;
 	const buses = includeDownstream ? routedMixerStrips(project, targets) : [];
-	if (buses.some((bus) => Number(bus.pan ?? 0) !== 0)) return 2;
-	if (renderEffects && activeEffects(targets, buses).some(effectExpandsStereo)) return 2;
+	if (buses.some((bus) => Number(bus.pan ?? 0) !== 0) || renderEffects && activeEffects(targets, buses).some(effectExpandsStereo)) return 2;
 	return 1;
 }
 

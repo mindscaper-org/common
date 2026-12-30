@@ -71,14 +71,14 @@ export const SOURCE_MONITOR_NO_MARKS: SourceMonitorMarks = Object.freeze({ markI
 type DataRecord = Readonly<Record<string, unknown>>;
 
 /** Keep a position on a frame the source actually has. */
-export function clampSourceFrame(frame: number, sourceFrameCount: number): number {
+export function clampSourceFrame(frame: number, sourceFrameCount: number) {
 	const bound = positiveSafeInteger(sourceFrameCount, 'sourceFrameCount');
 	if (!Number.isFinite(frame)) throw new RangeError('A source position must be a finite number.');
 	return clamp(Math.trunc(frame), 0, bound - 1);
 }
 
 /** Step the playhead by whole frames, stopping at the ends of the media. */
-export function stepSourceFrame(frame: number, delta: number, sourceFrameCount: number): number {
+export function stepSourceFrame(frame: number, delta: number, sourceFrameCount: number) {
 	if (!Number.isSafeInteger(delta)) throw new RangeError('A frame step must be a safe integer.');
 	return clampSourceFrame(clampSourceFrame(frame, sourceFrameCount) + delta, sourceFrameCount);
 }
@@ -138,7 +138,7 @@ export function resolveSourceMonitorPoints(
 }
 
 /** Seek near the start of the requested source picture's presentation interval. */
-export function sourceFrameToMediaSeconds(frame: number, rate: RationalRate, sourceValue?: unknown): number {
+export function sourceFrameToMediaSeconds(frame: number, rate: RationalRate, sourceValue?: unknown) {
 	const normalizedRate = frameRate(rate);
 	const timing = monitorTimingView(sourceValue);
 	const sourceFrameCount = timing ? Number(record(sourceValue, 'source').sourceFrameCount) : 0;
@@ -162,7 +162,7 @@ export function mediaSecondsToSourceFrame(
 	rate: RationalRate,
 	sourceFrameCount: number,
 	sourceValue?: unknown,
-): number {
+) {
 	const normalizedRate = frameRate(rate);
 	if (!Number.isFinite(seconds)) throw new RangeError('A media position must be a finite number.');
 	return sourceFrameAtMediaSeconds(seconds, normalizedRate, sourceFrameCount, monitorTimingView(sourceValue));
@@ -211,7 +211,7 @@ function boundarySeconds(timing: VideoSourceTimingView, frame: number) {
 }
 
 /** The SMPTE label this source's own origin gives one of its frames. */
-export function sourceMonitorTimecodeLabel(sourceValue: unknown, frame: number): string {
+export function sourceMonitorTimecodeLabel(sourceValue: unknown, frame: number) {
 	const source = record(sourceValue, 'source');
 	const rate = frameRate(source.frameRate);
 	return sourceFrameTimecodeLabel(rate, sourceMonitorTimecodeOrigin(source, rate), Math.max(0, Math.trunc(frame)));

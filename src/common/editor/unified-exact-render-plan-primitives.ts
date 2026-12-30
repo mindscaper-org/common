@@ -23,14 +23,14 @@ export function exactRenderField(record: ClosedDomainRecord, key: string, name: 
 	return readClosedDomainField(record, key, name);
 }
 
-export function exactRenderInteger(value: unknown, name: string, minimum: number): number {
+export function exactRenderInteger(value: unknown, name: string, minimum: number) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum) {
 		throw new RangeError(`${name} must be a bounded safe integer.`);
 	}
 	return Number(value);
 }
 
-export function exactRenderStableId(value: unknown, name: string): string {
+export function exactRenderStableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !ID.test(value)) {
 		throw new TypeError(`${name} must be a canonical stable ID.`);
 	}
@@ -48,7 +48,7 @@ export function exactRenderText(value: unknown, name: string): string {
 	return value;
 }
 
-export function exactRenderCeilingRatio(numerator: bigint, denominator: bigint): bigint {
+export function exactRenderCeilingRatio(numerator: bigint, denominator: bigint) {
 	return (numerator + denominator - 1n) / denominator;
 }
 

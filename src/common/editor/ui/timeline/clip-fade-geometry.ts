@@ -79,7 +79,7 @@ export function fadeShapeAtKey(key: string, shift: boolean, current: number): nu
 export function fadeDurationAtPointer(
 	edge: ClipFadeEdge, initial: number, startX: number, clientX: number,
 	pixelsPerSecond: number, sampleRate: number, duration: number,
-): number {
+) {
 	const delta = Math.round((clientX - startX) / pixelsPerSecond * sampleRate);
 	return clampNumber(initial + (edge === 'in' ? delta : -delta), 0, duration);
 }

@@ -7,22 +7,22 @@ export class OmfObjectWriter {
 	private nextId = 256;
 	private readonly values: OmfBentoProperty[] = [];
 	private readonly mobIds = new Map<number, Uint8Array>();
-	object(classId: string, id = this.nextId++): number { this.raw(id, 'OOBJ:ObjClass', 'ClassID', new TextEncoder().encode(classId)); return id; }
-	raw(id: number, property: string, type: string, bytes: Uint8Array): void {
+	object(classId: string, id = this.nextId++) { this.raw(id, 'OOBJ:ObjClass', 'ClassID', new TextEncoder().encode(classId)); return id; }
+	raw(id: number, property: string, type: string, bytes: Uint8Array) {
 		this.values.push({ object: id, property: `OMFI:${property}`, type: `omfi:${type}`, bytes });
 	}
-	text(id: number, property: string, text: string, type = 'String'): void { this.raw(id, property, type, new TextEncoder().encode(`${text}\0`)); }
-	int(id: number, property: string, value: number, type = 'Length32', width = 4): void { this.raw(id, property, type, omfUint(value, width)); }
-	ref(id: number, property: string, targets: readonly number[], array = false): void {
+	text(id: number, property: string, text: string, type = 'String') { this.raw(id, property, type, new TextEncoder().encode(`${text}\0`)); }
+	int(id: number, property: string, value: number, type = 'Length32', width = 4) { this.raw(id, property, type, omfUint(value, width)); }
+	ref(id: number, property: string, targets: readonly number[], array = false) {
 		const bytes = new Uint8Array((array ? 2 : 0) + targets.length * 4);
 		if (array) bytes.set(omfUint(Math.min(targets.length, 65_535), 2));
 		targets.forEach((target, index) => bytes.set(omfUint(target), (array ? 2 : 0) + index * 4));
 		this.values.push({ object: id, property: `OMFI:${property}`, type: array ? 'omfi:ObjRefArray' : 'omfi:ObjRef', bytes, references: targets });
 	}
-	rate(id: number, property: string, num: number, den = 1): void {
+	rate(id: number, property: string, num: number, den = 1) {
 		const bytes = new Uint8Array(8); bytes.set(omfUint(num)); bytes.set(omfUint(den), 4); this.raw(id, property, 'Rational', bytes);
 	}
-	uid(id: number, property: string, unique: number): void {
+	uid(id: number, property: string, unique: number) {
 		let bytes = this.mobIds.get(unique);
 		if (!bytes) {
 			const generated = new Uint8Array(12);
@@ -32,19 +32,19 @@ export class OmfObjectWriter {
 		}
 		this.raw(id, property, 'UID', bytes);
 	}
-	mob(classId: string, name: string): number {
+	mob(classId: string, name: string) {
 		const id = this.object(classId); this.uid(id, 'MOBJ:MobID', id); this.text(id, 'MOBJ:Name', name);
 		this.raw(id, 'MOBJ:CreationTime', 'TimeStamp', Uint8Array.of(0, 0, 0, 0, 1));
 		this.raw(id, 'MOBJ:LastModified', 'TimeStamp', Uint8Array.of(0, 0, 0, 0, 1)); return id;
 	}
-	component(classId: string, kind: number, duration: number): number {
+	component(classId: string, kind: number, duration: number) {
 		const id = this.object(classId); this.ref(id, 'CPNT:DataKind', [kind]); this.int(id, 'CPNT:Length', duration); return id;
 	}
-	sourceClip(kind: number, duration: number, mob: number, start = 0): number {
+	sourceClip(kind: number, duration: number, mob: number, start = 0) {
 		const id = this.component('SCLP', kind, duration); this.uid(id, 'SCLP:SourceID', mob);
 		this.int(id, 'SCLP:SourceTrackID', mob === 0 ? 0 : 1, 'UInt32'); this.int(id, 'SCLP:StartTime', start, 'Position32'); return id;
 	}
-	slot(segment: number, sampleRate: number, trackId: number, name: string, denominator = 1): number {
+	slot(segment: number, sampleRate: number, trackId: number, name: string, denominator = 1) {
 		const descriptor = this.object('TRKD'); this.int(descriptor, 'TRKD:TrackID', trackId, 'UInt32');
 		this.int(descriptor, 'TRKD:Origin', 0, 'Position32'); this.text(descriptor, 'TRKD:TrackName', name);
 		const slot = this.object('MSLT'); this.rate(slot, 'MSLT:EditRate', sampleRate, denominator);

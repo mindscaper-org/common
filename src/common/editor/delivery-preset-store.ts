@@ -81,7 +81,7 @@ export function saveDeliveryPresetToState(state: unknown, options: {
 		updatedAt: now,
 	});
 	const presets = existing
-		? current.presets.map((candidate) => (candidate.id === preset.id ? preset : candidate))
+		? current.presets.map((candidate) => candidate.id === preset.id ? preset : candidate)
 		: [...current.presets, preset];
 	return { state: freezeState(presets), preset };
 }

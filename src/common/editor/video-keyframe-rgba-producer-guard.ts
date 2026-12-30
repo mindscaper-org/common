@@ -28,7 +28,7 @@ export async function produceIntoExactVideoKeyframeRgbaAllocation(
 	options: Readonly<{ signal?: AbortSignal }>,
 	byteLength: number,
 	messages: VideoKeyframeRgbaProducerGuardMessages = REUSABLE_ALLOCATION_MESSAGES,
-): Promise<void> {
+) {
 	const expectedBuffer = target.buffer;
 	const produced: unknown = await producer.produce(
 		frame as never,
@@ -54,7 +54,7 @@ export function createExactVideoKeyframeRgbaProducer(
 			frame: unknown,
 			target: Uint8Array,
 			options: Readonly<{ signal?: AbortSignal }>,
-		): Promise<void> {
+		) {
 			await produceIntoExactVideoKeyframeRgbaAllocation(
 				producer, frame, target, options, byteLength, messages,
 			);

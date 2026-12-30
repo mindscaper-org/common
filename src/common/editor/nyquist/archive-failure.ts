@@ -7,10 +7,10 @@ export function withNyquistArchiveFailure(error: unknown, reason: NyquistArchive
 	if (!failures.has(diagnostic)) failures.set(diagnostic, Object.freeze({ reason, ...(status !== undefined && { status }) }));
 	return diagnostic;
 }
-export function nyquistArchiveFailure(error: unknown): NyquistArchiveFailure | undefined { return error instanceof Error ? failures.get(error) : undefined; }
+export function nyquistArchiveFailure(error: unknown) { return error instanceof Error ? failures.get(error) : undefined; }
 export async function fetchNyquistArchiveResponse(fetchImpl: typeof fetch, url: string, options: RequestInit): Promise<Response> {
 	try { return await fetchImpl(url, options); } catch (error) { throw withNyquistArchiveFailure(error, 'downloadFailed'); }
 }
-export function writeNyquistArchiveStorage(storage: Pick<Storage, 'setItem'>, key: string, value: string): void {
+export function writeNyquistArchiveStorage(storage: Pick<Storage, 'setItem'>, key: string, value: string) {
 	try { storage.setItem(key, value); } catch (error) { throw withNyquistArchiveFailure(error, error instanceof Error && error.name === 'QuotaExceededError' ? 'storageQuota' : 'storageFailed'); }
 }

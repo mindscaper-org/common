@@ -158,8 +158,7 @@ export function watchRuleAdmitsEntry(rule: WatchRuleV1, entry: WatchDirectoryEnt
  * subtree is left alone.
  */
 export function watchRuleDescendsInto(rule: WatchRuleV1, entry: WatchDirectoryEntryV1): boolean {
-	if (!entry.isDirectory) return false;
-	if (watchRuleEntryRefusal(rule, entry) !== null) return false;
+	if (!entry.isDirectory || watchRuleEntryRefusal(rule, entry) !== null) return false;
 	return entry.depth < rule.maximumDepth;
 }
 

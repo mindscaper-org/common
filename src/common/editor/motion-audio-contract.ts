@@ -52,7 +52,7 @@ export function normalizeMotionAudioBlockRequest(request: MotionAudioBlockReques
 	const startSample = normalizeRational(request.startSample, { maximumDenominator: Number.MAX_SAFE_INTEGER });
 	return Object.freeze({ compositionId: motionId(request.compositionId), startSample, ...format });
 }
-export function validateMotionAudioWindow(interleaved: Float32Array, sampleCount: number, format: MotionAudioFormat): void {
+export function validateMotionAudioWindow(interleaved: Float32Array, sampleCount: number, format: MotionAudioFormat) {
 	if (!(interleaved instanceof Float32Array) || interleaved.length !== sampleCount * format.channels) throw new RangeError('Motion audio provider returned an invalid interleaved window length.');
 	if (interleaved.some((value) => !Number.isFinite(value))) throw new RangeError('Motion audio provider samples must be finite.');
 }

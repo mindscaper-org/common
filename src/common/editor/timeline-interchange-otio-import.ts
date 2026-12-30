@@ -94,7 +94,7 @@ export function parseOtioTimeline(text: string): TimelineInterchangeDocument {
 					...(!!sourceRate && { rate: sourceRate }), ...(!!startTimecode && { startTimecode }),
 					...(!!isAudioEditorProjectSampleRate(sampleRate) && { sampleRate }),
 					...(kind === 'audio' && !declaresNativeSampleRate && { nativeSampleRateUndeclared: true }),
-					...(!!(isSafeIntegerInRange(channelCount, 1, 64)) && { channelCount }),
+					...(!!isSafeIntegerInRange(channelCount, 1, 64) && { channelCount }),
 					...(kind === 'audio' && !declaresNativeChannelCount && { nativeChannelCountUndeclared: true }),
 					...(!!available.duration && { duration: time(record(available.duration)) }) };
 				media.set(key, entry);
@@ -180,8 +180,7 @@ function programmeMarkers(stack: RecordValue, sampleRate: number, issues: Timeli
 		if (schema(marker) !== 'Marker' || !isTimelineAnnotationNameValid(name)) continue;
 		try {
 			const at = time(record(marked.start_time)), length = time(record(marked.duration));
-			if (length.num < 0 || (end && compareRationals(at, end) >= 0)) continue;
-			if (length.num === 0 && compareRationals(at, start) < 0) continue;
+			if (length.num < 0 || (end && compareRationals(at, end) >= 0) || length.num === 0 && compareRationals(at, start) < 0) continue;
 			const head = compareRationals(at, start) < 0 ? start : at;
 			const exclusiveEnd = addRationals(at, length);
 			const tail = end && compareRationals(exclusiveEnd, end) > 0 ? end : exclusiveEnd;

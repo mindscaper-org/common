@@ -7,7 +7,7 @@ import type { VideoEffectGraphContext } from './video-effect-ffmpeg.ts';
 /** Exact original alpha supplies the weighted-channel divisor and the final
  * output separately, bypassing packed/planar alpha conversion. Green and each
  * zero-control channel are copied on the original reference grid. */
-export function appendChromaticAberrationFfmpegOperationV1(context: VideoEffectGraphContext): void {
+export function appendChromaticAberrationFfmpegOperationV1(context: VideoEffectGraphContext) {
 	const operation = record(context.operation, 'chromatic aberration FFmpeg operation', ['kind', 'effect']);
 	if (field(operation, 'kind', 'chromatic aberration FFmpeg operation') !== 'chromatic-aberration-v1') throw new TypeError('Unsupported chromatic aberration FFmpeg operation.');
 	const expression = chromaticAberrationVideoFfmpegFilterV1(field(operation, 'effect', 'chromatic aberration FFmpeg operation'), context.width, context.height);
@@ -20,7 +20,7 @@ export function appendChromaticAberrationFfmpegOperationV1(context: VideoEffectG
 	filters.push(`[${out}_color][${out}_output_alpha]alphamerge,format=pix_fmts=rgba,setpts=PTS-STARTPTS[${out}]`);
 }
 
-export function chromaticAberrationVideoFfmpegFilterV1(value: unknown, width: number, height: number): string {
+export function chromaticAberrationVideoFfmpegFilterV1(value: unknown, width: number, height: number) {
 	const effect = prepareChromaticAberrationEffectV1(value);
 	if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width < 1 || height < 1 || width > 65_536 || height > 65_536
 		|| width * height > 33_554_432) throw new RangeError('Chromatic aberration requires bounded image dimensions.');

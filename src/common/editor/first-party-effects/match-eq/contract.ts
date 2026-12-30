@@ -3,13 +3,13 @@
 import { estimateAudacityEffectPeakBytes } from '../../audacity-effects/contracts.js';
 import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
-export function matchEqOutputFrames(frames: number): number {
+export function matchEqOutputFrames(frames: number) {
 	if (!isSafeIntegerInRange(frames, 1)) throw new RangeError('inputFrames must be a positive safe integer.');
 	return frames;
 }
 
 /** Existing FIR render/worker/persistence admission plus bounded spectral analysis. */
-export function matchEqPeakBytes(frames: number, options: Readonly<{ channelCount?: number; sampleRate?: number }> = {}): number {
+export function matchEqPeakBytes(frames: number, options: Readonly<{ channelCount?: number; sampleRate?: number }> = {}) {
 	matchEqOutputFrames(frames);
 	const sampleRate = options.sampleRate ?? 48000;
 	if (!Number.isInteger(sampleRate) || sampleRate < 8000 || sampleRate > 384000) throw new RangeError('Match EQ requires a sample rate from 8000 through 384000 Hz.');

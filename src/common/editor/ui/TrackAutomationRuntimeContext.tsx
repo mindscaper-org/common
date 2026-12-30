@@ -18,6 +18,6 @@ export function TrackAutomationRuntimeProvider({
 	</TrackAutomationRuntimeContext.Provider>;
 }
 
-export function useTrackAutomationRuntime(): Readonly<TrackAutomationRuntime> | null {
+export function useTrackAutomationRuntime() {
 	return useContext(TrackAutomationRuntimeContext);
 }

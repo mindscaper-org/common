@@ -14,14 +14,14 @@ export function delaySelectionDuration(value: unknown): 'keep' | 'extend' {
 	throw new RangeError('Invalid multi-tap-delay.duration.');
 }
 
-export function delayEchoOffsetFrames(params: Readonly<Record<string, unknown>>, sampleRate: number, echo: number): number {
+export function delayEchoOffsetFrames(params: Readonly<Record<string, unknown>>, sampleRate: number, echo: number) {
 	const count = Number(params.echoes);
 	const spacing = params.delayType === 'regular' ? echo : params.delayType === 'bouncing-ball'
 		? echo * (2 * count + 1 - echo) / (2 * count) : echo * (echo + 1) / (2 * count);
 	return Math.round(Number(params.time) * sampleRate * spacing);
 }
 
-export function standardDelaySelectionOutputFrames(frames: number, params: Readonly<Record<string, unknown>>, sampleRate: number): number {
+export function standardDelaySelectionOutputFrames(frames: number, params: Readonly<Record<string, unknown>>, sampleRate: number) {
 	if (!Number.isSafeInteger(frames) || frames < 1) throw new RangeError('inputFrames must be a positive safe integer.');
 	const next = normalizeStandardDelayParams(params);
 	const mode = delaySelectionPitchMode(params.pitchMode);
@@ -40,7 +40,7 @@ export function standardDelaySelectionOutputFrames(frames: number, params: Reado
 /** Speed can enlarge each successive source; admission covers the largest
  * source, destination, accumulated output, transfers and native runtime.
  */
-export function standardDelaySpeedScratchFrames(frames: number, params: Readonly<Record<string, unknown>>): number {
+export function standardDelaySpeedScratchFrames(frames: number, params: Readonly<Record<string, unknown>>) {
 	const next = normalizeStandardDelayParams(params);
 	if (delaySelectionPitchMode(params.pitchMode) !== 'speed' || Number(next.pitchShift) === 0 || Number(next.mix) === 0) return 0;
 	const ratio = 2 ** (-Number(next.pitchShift) / 12);

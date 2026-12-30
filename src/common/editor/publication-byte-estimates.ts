@@ -128,7 +128,7 @@ export function estimatePcmRenderPublication(
 	});
 }
 
-export function checkedPublicationByteSum(...values: readonly unknown[]): number {
+export function checkedPublicationByteSum(...values: readonly unknown[]) {
 	let total = 0n;
 	for (const [index, value] of values.entries()) {
 		total += BigInt(safeNonNegativeInteger(value, `Publication byte term ${index + 1}`));

@@ -22,7 +22,7 @@ export function captureTrackPlaylistState(project: Data, trackId: string): Track
 
 /** Install one arrangement; clip identities moved to another track get fresh local aliases. */
 export function installTrackPlaylistState(project: Data, trackId: string, state: TrackPlaylistState,
-	outgoing?: TrackPlaylistState): void {
+	outgoing?: TrackPlaylistState) {
 	installTrackPlaylist(project, trackId, state, true, outgoing);
 }
 
@@ -88,7 +88,7 @@ function forkRecalledGroups(project: Data, current: readonly Data[], recalled: r
 
 /** Validate stored alternatives with the same project validators used by live edits. */
 export function validateTrackPlaylists(projectValue: unknown, validate: (project: unknown) => unknown,
-	prepareDraft?: (project: Data, trackId: string) => void): void {
+	prepareDraft?: (project: Data, trackId: string) => void) {
 	const project = dataRecord(projectValue);
 	const metadata = { ...dataRecord(project.metadata) };
 	delete metadata.trackPlaylists;

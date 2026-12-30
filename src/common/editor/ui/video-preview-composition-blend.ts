@@ -70,7 +70,7 @@ export interface VideoPreviewCompositionBlendRuntime {
 	}>;
 }
 
-export function videoPreviewBlendModeCode(value: unknown): number {
+export function videoPreviewBlendModeCode(value: unknown) {
 	const code = typeof value === 'string' ? MODE_CODES.get(value as VideoClipCompositionBlendMode) : undefined;
 	if (code === undefined) {
 		throw new RangeError('Unsupported video preview blend mode.');
@@ -113,7 +113,7 @@ export function drawVideoPreviewCompositionBlend(
 		sourceTexture: WebGLTexture;
 		target: VideoPreviewRenderTarget;
 	}>,
-): void {
+) {
 	gl.disable(gl.BLEND);
 	gl.useProgram(runtime.program);
 	gl.bindBuffer(gl.ARRAY_BUFFER, runtime.buffer);
@@ -136,7 +136,7 @@ export function drawVideoPreviewCompositionBlend(
 export function disposeVideoPreviewCompositionBlendRuntime(
 	gl: WebGL2RenderingContext,
 	runtime: VideoPreviewCompositionBlendRuntime | null | undefined,
-): void {
+) {
 	if (!runtime) return;
 	gl.deleteBuffer(runtime.buffer);
 	gl.deleteProgram(runtime.program);

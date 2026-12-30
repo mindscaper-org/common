@@ -39,7 +39,7 @@ export function assistanceTaskSettingsForModels(
 		? { ...settings, recognizer: choices[0].recognizer } : settings;
 }
 
-export function assistanceTaskHasControls(settings: AssistanceWorkflowSettingsV1, models: readonly Model[]): boolean {
+export function assistanceTaskHasControls(settings: AssistanceWorkflowSettingsV1, models: readonly Model[]) {
 	if (settings.workflowId === 'enhance-dialogue') {
 		const choices = enhancementChoices(models);
 		return choices.length > 1 || choices.some(({ modelId }) => modelId === 'voxlock');
@@ -55,14 +55,14 @@ function enhancementChoices(models: readonly Model[]) {
 		&& model.version === choice.version && model.task === 'speech-enhancement'));
 }
 
-export function assistanceTaskActionLabel(workflowId: AssistanceGuidedWorkflowId, copy: Copy): string {
+export function assistanceTaskActionLabel(workflowId: AssistanceGuidedWorkflowId, copy: Copy) {
 	if (workflowId === 'generate-editorial-text') return copy.generate || 'Generate';
 	if (['enhance-dialogue', 'reduce-reverb', 'separate-dialogue-music-effects',
 		'clean-filler-silence', 'reframe', 'make-highlights'].includes(workflowId)) return copy.apply || 'Apply';
 	return copy.analyze || 'Analyze';
 }
 
-export function assistanceOperationActionLabel(operation: AssistanceOperation | null, copy: Copy): string {
+export function assistanceOperationActionLabel(operation: AssistanceOperation | null, copy: Copy) {
 	if (operation === 'text-to-speech' || operation === 'editorial-generation') return copy.generate || 'Generate';
 	if (operation && ['speech-enhancement', 'dereverberation', 'source-separation', 'video-keying'].includes(operation)) {
 		return copy.apply || 'Apply';

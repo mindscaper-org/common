@@ -101,7 +101,7 @@ export function createStandardDelayProcessor({ sampleRate, channelCount, params 
 	return {
 		reset,
 		get latencyFrames(): number { return latency; },
-		dispose(): void { for (const stream of pitchStreams) stream.dispose(); pitchStreams = []; },
+		dispose() { for (const stream of pitchStreams) stream.dispose(); pitchStreams = []; },
 		updateParams: configure,
 		processBlock(input: readonly Float32Array[], output: readonly Float32Array[], frames: number) {
 			for (let frame = 0; frame < frames; frame += 1) {

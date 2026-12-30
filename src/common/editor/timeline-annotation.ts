@@ -122,7 +122,7 @@ const EXTENSION_VALIDATION_LIMITS = resolveAudioEditorProjectValidationLimits();
 export function createTimelineAnnotationV11(
 	value: unknown,
 	context: TimelineAnnotationTemporalContext,
-): TimelineAnnotationV11 {
+) {
 	return createAnnotation(value, context, 'timeline annotation');
 }
 

@@ -22,7 +22,7 @@ function gradeChannel(value: number, grade: VideoColorGradeV1, channel: 0 | 1 | 
  * borrowed through the joined loop. Only the authored LUT input domain clamps;
  * grade and lattice output retain signed/HDR values. No plane is allocated. */
 export async function writeLinearManagedGradeV1(gradeValue: unknown, descriptorValue: unknown, sourceValue: Float32Array<ArrayBuffer>,
-	targetValue: Float32Array<ArrayBuffer>, bytes: unknown, signalValue?: AbortSignal): Promise<void> {
+	targetValue: Float32Array<ArrayBuffer>, bytes: unknown, signalValue?: AbortSignal) {
 	const signal = captureRepairSignalV1(signalValue); checkRepairSignalV1(signal);
 	const grade = normalizeVideoColorGradeV1(gradeValue), descriptor = captureLinearKernelDescriptorV1(descriptorValue);
 	const planes = captureLinearKernelPlanesV1(descriptor, sourceValue, targetValue), { source, target } = planes;

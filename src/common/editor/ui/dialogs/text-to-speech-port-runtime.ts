@@ -99,7 +99,7 @@ export function createTextToSpeechPort(
 			pending.add(reviewed);
 			return reviewed;
 		},
-		async accept(reviewed: TextToSpeechReviewed): Promise<void> {
+		async accept(reviewed: TextToSpeechReviewed) {
 			if (!pending.has(reviewed)) throw new TypeError('Only this dialog’s reviewed speech may be accepted.');
 			await projectPort.accept(reviewed);
 			pending.delete(reviewed);

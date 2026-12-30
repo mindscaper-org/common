@@ -76,7 +76,7 @@ export function createLocalAssistanceRangeLabelAcceptance(
 ): Readonly<LocalAssistanceRangeLabelAcceptance> {
 	validateDependencies(dependencies);
 	return Object.freeze({
-		async acceptValidatedResult(value: unknown): Promise<void> {
+		async acceptValidatedResult(value: unknown) {
 			const request = normalizeRequest(value);
 			const initial = normalizeAuthority(dependencies.currentAuthority());
 			assertSameFence(request.fence, initial.fence);

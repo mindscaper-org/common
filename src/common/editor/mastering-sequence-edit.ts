@@ -86,7 +86,7 @@ export function retitleMasteringSequenceEntry(
 	sequence: MasteringSequenceV23,
 	entryId: string,
 	title: string | null,
-): MasteringSequenceV23 {
+) {
 	return replaceEntry(sequence, entryId, (entry) => ({ ...entry, title }));
 }
 
@@ -95,7 +95,7 @@ export function setMasteringSequenceEntryMetadata(
 	sequence: MasteringSequenceV23,
 	entryId: string,
 	metadata: Readonly<Record<string, string>>,
-): MasteringSequenceV23 {
+) {
 	return replaceEntry(sequence, entryId, (entry) => ({ ...entry, metadata }));
 }
 
@@ -104,7 +104,7 @@ export function setMasteringSequenceEntryTiming(
 	sequence: MasteringSequenceV23,
 	entryId: string,
 	timing: MasteringSequenceEntryTiming,
-): MasteringSequenceV23 {
+) {
 	return replaceEntry(sequence, entryId, (entry) => ({
 		...entry,
 		gapBeforeFrames: timing.gapBeforeFrames ?? entry.gapBeforeFrames,

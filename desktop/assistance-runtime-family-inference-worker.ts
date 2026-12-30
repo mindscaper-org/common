@@ -42,7 +42,7 @@ export interface AssistanceRuntimeFamilyInferenceWorkerOptions {
 
 export async function runAssistanceRuntimeFamilyInferenceWorkerV1(
 	options: AssistanceRuntimeFamilyInferenceWorkerOptions,
-): Promise<void> {
+) {
 	if (!options || typeof options.post !== 'function'
 		|| options.execute !== undefined && typeof options.execute !== 'function'
 		|| options.runJob !== undefined && typeof options.runJob !== 'function'

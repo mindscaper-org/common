@@ -70,12 +70,12 @@ export const MIDI_FILE_MAX_BYTES = 16 * 1024 * 1024;
 export const MIDI_FILE_MAX_EVENTS = 250_000;
 export const MIDI_FILE_MAX_TRACKS = 256;
 
-export function midiFileInteger(value: number, minimum: number, maximum: number, name: string): number {
+export function midiFileInteger(value: number, minimum: number, maximum: number, name: string) {
 	if (!Number.isSafeInteger(value) || value < minimum || value > maximum) throw new RangeError(`Invalid MIDI ${name}.`);
 	return value;
 }
 
-export function midiFileSampleRate(value = 48_000): number {
+export function midiFileSampleRate(value = 48_000) {
 	return midiFileInteger(value, 1, 768_000, 'sample rate');
 }
 

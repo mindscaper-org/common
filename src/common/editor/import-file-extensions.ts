@@ -44,7 +44,7 @@ export const IMPORT_FILE_EXTENSION_LIST = IMPORT_FILE_EXTENSIONS.join(',');
 const IMPORT_SUFFIXES: ReadonlySet<string> = new Set(IMPORT_FILE_EXTENSIONS);
 
 /** A directory's suffix never supplies a file's format identity. */
-export function isImportFileName(value: unknown): boolean {
+export function isImportFileName(value: unknown) {
 	if (typeof value !== 'string') return false;
 	const basename = value.slice(Math.max(value.lastIndexOf('/'), value.lastIndexOf('\\')) + 1).toLowerCase();
 	return isAdlPackageFileName(basename) || IMPORT_SUFFIXES.has(basename.slice(basename.lastIndexOf('.')));

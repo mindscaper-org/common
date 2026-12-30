@@ -161,7 +161,7 @@ export function resolveOfxPlayback(
 }
 
 /** The digest a frozen render is validated against. */
-export function ofxParameterStateDigestInput(binding: OfxEffectBindingV1): string {
+export function ofxParameterStateDigestInput(binding: OfxEffectBindingV1) {
 	return JSON.stringify({
 		pluginId: binding.pluginId,
 		binarySha256: binding.binarySha256,

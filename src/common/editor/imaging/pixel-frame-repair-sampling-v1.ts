@@ -8,14 +8,14 @@ export interface RepairLinearSampleV1 { red: number; green: number; blue: number
 export const encodeRepairLinearByteV1 = createManagedSdrLinearByteEncoderV1('srgb');
 
 /** The admitted source is encoded sRGB; no RGB lookup/whole-frame plane is kept. */
-export function decodeRepairByteV1(byte: number): number {
+export function decodeRepairByteV1(byte: number) {
 	const value = byte / 255;
 	return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
 }
 
 /** Transparent missing taps, linear RGB premultiplied by donor alpha while filtering. */
 export function sampleRepairDonorV1(original: Uint8Array<ArrayBuffer>, width: number, height: number,
-	x: number, y: number, sample: RepairLinearSampleV1): void {
+	x: number, y: number, sample: RepairLinearSampleV1) {
 	const left = Math.floor(x - 0.5), top = Math.floor(y - 0.5);
 	const fx = x - 0.5 - left, fy = y - 0.5 - top;
 	let alpha = 0, red = 0, green = 0, blue = 0;
@@ -34,7 +34,7 @@ export function sampleRepairDonorV1(original: Uint8Array<ArrayBuffer>, width: nu
 	sample.blue = alpha === 0 ? 0 : blue / alpha;
 }
 
-export function repairCoverageV1(plan: ImageDevelopRepairSpotPlanV1, x: number, y: number): number {
+export function repairCoverageV1(plan: ImageDevelopRepairSpotPlanV1, x: number, y: number) {
 	const distance = Math.hypot(x - plan.target.x, y - plan.target.y);
 	if (distance > plan.radius) return 0;
 	if (plan.spot.feather === 0) return 1;
@@ -44,7 +44,7 @@ export function repairCoverageV1(plan: ImageDevelopRepairSpotPlanV1, x: number, 
 
 /** Only destination RGB is ordered. Original target alpha/hidden RGB are retained. */
 export function blendRepairSampleV1(output: Uint8Array<ArrayBuffer>, offset: number,
-	sample: RepairLinearSampleV1, amount: number): void {
+	sample: RepairLinearSampleV1, amount: number) {
 	if (output[offset + 3] === 0 || sample.alpha === 0 || amount === 0) return;
 	const weight = clampNumber(amount * sample.alpha, 0, 1);
 	if (weight === 0) return;

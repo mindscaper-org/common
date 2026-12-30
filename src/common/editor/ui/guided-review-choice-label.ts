@@ -22,6 +22,6 @@ export function localizedGuidedReviewChoice(choice: LocalAssistanceGuidedReviewC
 		: KEYS[presentation.kind];
 	return key ? formatLocalizedTemplate(text(copy, key), { count: number.format(presentation.count ?? 0), index: number.format(presentation.index ?? 0) }) : choice.label;
 }
-export function localizedEditorialProposal(index: number, copy: Copy, number: Intl.NumberFormat): string {
+export function localizedEditorialProposal(index: number, copy: Copy, number: Intl.NumberFormat) {
 	return formatLocalizedTemplate(text(copy, 'localAssistanceEditorialProposal'), { index: number.format(index) });
 }

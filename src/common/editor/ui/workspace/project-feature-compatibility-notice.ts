@@ -5,7 +5,7 @@ import type { ProjectFeatureRequirementsReport } from '../../project-feature-req
 /** Whether the notification offers a detailed compatibility report. */
 export function hasProjectFeatureCompatibilityReport(
 	report: ProjectFeatureRequirementsReport | null | undefined,
-): boolean {
+) {
 	return report?.compatible === false && report.items.some((item) => (
 		item.availability !== 'available'
 	));

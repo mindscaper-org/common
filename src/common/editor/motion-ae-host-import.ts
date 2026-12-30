@@ -11,7 +11,7 @@ export interface MotionAeImportHost {
 	begin(plan: MotionAeImportPlan): MotionAeImportTransaction;
 }
 /** Input must come from prepareMotionAeHostImport. All created AE objects remain transaction-owned. */
-export function importMotionAeHostPlan(plan: MotionAeImportPlan, host: MotionAeImportHost): void {
+export function importMotionAeHostPlan(plan: MotionAeImportPlan, host: MotionAeImportHost) {
 	host.checkCancelled(); host.verifyMedia(plan.footage); host.checkCancelled(); const transaction = host.begin(plan);
 	try {
 		for (let index = 0; index < plan.footage.length; index++) { host.checkCancelled(); transaction.footage(plan.footage[index]); }

@@ -3,14 +3,14 @@ import { isUsedApplicationAsset, replayUsedApplicationAssets, type ResourceWorke
 import { observeApplicationResources } from './application-shell-resource-observation.ts';
 
 /** Preserve the bounded font-only API for callers that explicitly request it. */
-export function replayUsedApplicationFonts(options: UsedResourceReplayOptions): Promise<readonly string[]> {
+export function replayUsedApplicationFonts(options: UsedResourceReplayOptions) {
 	return replayUsedApplicationAssets(options, 'fonts');
 }
 
 /** Optional browser handoff; minimal registration fakes and unsupported hosts are unchanged. */
 export async function replayDocumentApplicationFonts(
 	serviceWorker: unknown, registration: unknown, scriptUrl: string,
-): Promise<void> {
+) {
 	if (!globalThis.document || !globalThis.performance || !globalThis.location
 		|| !serviceWorker || typeof serviceWorker !== 'object' || !('controller' in serviceWorker)
 		|| !('addEventListener' in serviceWorker) || typeof serviceWorker.addEventListener !== 'function'

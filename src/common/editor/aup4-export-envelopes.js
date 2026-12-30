@@ -154,7 +154,7 @@ function adaptiveEnvelopePoints(boundaries, valueAt) {
 }
 
 function normalizedEnvelope(points, maximumFrame) {
-	return (arrayOrEmpty(points))
+	return arrayOrEmpty(points)
 		.filter((point) => Number.isFinite(Number(point?.frame)) && Number.isFinite(Number(point?.value)))
 		.map((point) => ({
 			frame: Math.max(0, Math.min(maximumFrame, Math.round(Number(point.frame)))),
@@ -189,7 +189,7 @@ function envelopeWithBoundaries(points) {
 }
 
 function normalizedFrameRanges(ranges, duration) {
-	const ordered = (arrayOrEmpty(ranges))
+	const ordered = arrayOrEmpty(ranges)
 		.map((range) => [
 			Math.max(0, Math.min(duration, Math.round(Number(range?.[0])))),
 			Math.max(0, Math.min(duration, Math.round(Number(range?.[1])))),

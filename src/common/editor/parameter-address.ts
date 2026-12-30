@@ -104,12 +104,12 @@ export function normalizeStripRef(value: unknown): StripRef {
 }
 
 /** Collision-free identity for normalized strip references used by runtime indexes. */
-export function canonicalStripRefKey(strip: StripRef): string {
+export function canonicalStripRefKey(strip: StripRef) {
 	return JSON.stringify(stripTuple(strip));
 }
 
 /** Canonical collision-free key used by runtime registries and persisted lane indexes. */
-export function canonicalParameterAddressKey(value: unknown): string {
+export function canonicalParameterAddressKey(value: unknown) {
 	const address = normalizeParameterAddress(value);
 	if (address.kind === 'strip') {
 		return JSON.stringify(['strip', stripTuple(address.strip), address.parameterId]);
@@ -124,7 +124,7 @@ export function canonicalParameterAddressKey(value: unknown): string {
 	]);
 }
 
-export function parameterAddressesEqual(left: unknown, right: unknown): boolean {
+export function parameterAddressesEqual(left: unknown, right: unknown) {
 	return canonicalParameterAddressKey(left) === canonicalParameterAddressKey(right);
 }
 
@@ -132,7 +132,7 @@ export function parameterAddressesEqual(left: unknown, right: unknown): boolean 
  * V17 routes do not have edge IDs. This reserved identity is deterministic and
  * can be retained when 4A materializes the route as a persisted mixer edge.
  */
-export function legacySendEdgeId(trackId: unknown, sendId: unknown): string {
+export function legacySendEdgeId(trackId: unknown, sendId: unknown) {
 	return JSON.stringify([
 		'legacy-send-v1',
 		stableId(trackId, 'track'),

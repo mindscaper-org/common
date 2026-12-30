@@ -121,7 +121,7 @@ export function parseAudacity41Macro(text: string, options: { idFactory?: (prefi
 	return Object.freeze({ name, effects: Object.freeze(effects), unavailableCommands: Object.freeze([...unavailableCommands]) });
 }
 
-export function serializeAudacity41Macro(name: string, effects: readonly unknown[]): string {
+export function serializeAudacity41Macro(name: string, effects: readonly unknown[]) {
 	if (!Array.isArray(effects) || effects.length > MAX_STEPS) throw new RangeError('Invalid Audacity macro step count.');
 	const steps = effects.filter(effect => effect?.enabled !== false).map((effect, index): Audacity41NativeStep => {
 		const native = isMacroCommandStep(effect) ? audacity41StepForCommand(effect) : null;

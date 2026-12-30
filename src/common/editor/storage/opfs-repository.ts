@@ -236,13 +236,13 @@ export class OpfsRepository {
 		};
 	}
 
-	async deleteBinaryRecords(records: readonly (StorageRecord | null | undefined)[]): Promise<void> {
+	async deleteBinaryRecords(records: readonly (StorageRecord | null | undefined)[]) {
 		for (const record of records || []) {
 			if (record?.storage === 'opfs' && record.path) await this.deletePath(record.path);
 		}
 	}
 
-	async deletePath(path: string | null | undefined): Promise<void> {
+	async deletePath(path: string | null | undefined) {
 		if (!path) return;
 		this.#indexCache.invalidate(path);
 		try {
@@ -260,7 +260,7 @@ export class OpfsRepository {
 		await deleteOpfsBlobPathExact(await this.#openDirectory(false), this.#sync, path);
 	}
 
-	invalidate(path: string | null | undefined): void {
+	invalidate(path: string | null | undefined) {
 		if (path) this.#indexCache.invalidate(path);
 	}
 
@@ -348,7 +348,7 @@ export class OpfsRepository {
 	async cleanupOrphans(
 		retainedPaths: ReadonlySet<string>, cutoff: number,
 		isCurrentlyRetained?: (path: string) => Promise<boolean>,
-	): Promise<void> {
+	) {
 		if (!Number.isFinite(cutoff)) return;
 		const directory = await this.#openDirectory(false).catch(() => null);
 		if (!directory?.entries) return;
@@ -363,11 +363,11 @@ export class OpfsRepository {
 		}
 	}
 
-	clearCache(): void {
+	clearCache() {
 		this.#indexCache.clear();
 	}
 
-	close(): void {
+	close() {
 		this.#indexCache.clear();
 		this.#sync.close();
 	}

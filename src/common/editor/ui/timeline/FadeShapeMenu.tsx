@@ -35,7 +35,7 @@ export function keyboardFadeShapeMenuPosition(target: HTMLElement): FadeShapeMen
 	return { target, x: bounds.left, y: bounds.bottom };
 }
 
-export function isFadeShapeMenuKey(event: ContextMenuKeyboardEvent): boolean {
+export function isFadeShapeMenuKey(event: ContextMenuKeyboardEvent) {
 	return isContextMenuKey(event);
 }
 

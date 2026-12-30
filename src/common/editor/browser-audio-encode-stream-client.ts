@@ -127,8 +127,7 @@ export async function openBrowserAudioEncodeStreamSession(
 }
 
 function validSuccess(data: AudioEncodeStreamResponse, operation: AudioEncodeStreamRequest['operation'], maximumPacketBytes: number): data is Extract<AudioEncodeStreamResponse, { status: 'ok' }> {
-	if (data.status !== 'ok' || !(data.bytes instanceof ArrayBuffer) || data.bytes.byteLength > maximumPacketBytes) return false;
-	if (operation === 'open' && data.bytes.byteLength !== 0) return false;
+	if (data.status !== 'ok' || !(data.bytes instanceof ArrayBuffer) || data.bytes.byteLength > maximumPacketBytes || operation === 'open' && data.bytes.byteLength !== 0) return false;
 	return data.prefixPatch === undefined || (operation === 'finish' && data.prefixPatch instanceof ArrayBuffer && data.prefixPatch.byteLength <= 1024 ** 2);
 }
 

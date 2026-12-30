@@ -67,10 +67,10 @@ export function createNativeValidators(options: NativeValidatorOptions): NativeV
 
 	return Object.freeze({
 		pattern,
-		digest(value: unknown, label: string): string {
+		digest(value: unknown, label: string) {
 			return pattern(value, NATIVE_SHA256_HEX_PATTERN, label);
 		},
-		nonNegativeInteger(value: unknown, label: string): number {
+		nonNegativeInteger(value: unknown, label: string) {
 			if (!Number.isSafeInteger(value) || (value as number) < 0) {
 				raise(`${subject} ${label} must be a non-negative safe integer.`);
 			}
@@ -94,7 +94,7 @@ export function createNativeValidators(options: NativeValidatorOptions): NativeV
 			}
 			return value as Record<string, unknown>;
 		},
-		exactKeys(record: Record<string, unknown>, keys: readonly string[], label: string): void {
+		exactKeys(record: Record<string, unknown>, keys: readonly string[], label: string) {
 			const present = Object.keys(record);
 			if (present.length !== keys.length || present.some((key) => !keys.includes(key))) {
 				raise(`${article} ${label} must carry exactly its schema keys.`);

@@ -103,10 +103,7 @@ export function useTimelinePointerStart({
 			setBoundarySnapGuideFrames(startSnap.snapped ? [startFrame] : []);
 			setSelectionPreview({ startFrame, endFrame: startFrame, ...(!!trackIds && { trackIds }) });
 		};
-		if (event.target.closest?.('[data-timeline-annotation-interactive]')) return;
-		if (event.target.closest?.('[data-track-automation-interactive]')) return;
-		if (event.target.closest?.('[data-spectral-brush], [data-spectral-selection]')) return;
-		if (event.target.closest?.('[data-stereo-channel-divider]')) return;
+		if (event.target.closest?.('[data-timeline-annotation-interactive]') || event.target.closest?.('[data-track-automation-interactive]') || event.target.closest?.('[data-spectral-brush], [data-spectral-selection]') || event.target.closest?.('[data-stereo-channel-divider]')) return;
 		if (pointerSession.current?.kind === 'fade' || pointerSession.current?.kind === 'fade-shape'
 			|| pointerSession.current?.kind === 'crossfade-shape') {
 			event.preventDefault();
@@ -257,9 +254,7 @@ export function useTimelinePointerStart({
 			}
 		}
 		const interactiveControl = event.target.closest?.('button, input, textarea, select, [role="menuitem"]');
-		if (interactiveControl && !interactiveControl.classList.contains('clip-display__handle')) return;
-		if (event.target.closest?.('[data-label-id]')) return;
-		if (event.target.closest?.('.audio-editor-vertical-ruler')) return;
+		if (interactiveControl && !interactiveControl.classList.contains('clip-display__handle') || event.target.closest?.('[data-label-id]') || event.target.closest?.('.audio-editor-vertical-ruler')) return;
 		const clipElement = event.target.closest('[data-clip-id]');
 		const lane = event.target.closest('[data-track-lane]');
 		if (!lane) return;
@@ -303,8 +298,7 @@ export function useTimelinePointerStart({
 			return;
 		}
 		if (!clipElement) {
-			if (automationToolEnabled && laneTrack?.type === 'audio') return;
-			if (beginBoundaryEdit()) return;
+			if (automationToolEnabled && laneTrack?.type === 'audio' || beginBoundaryEdit()) return;
 			if (trackId && lane.dataset.rulerInteraction === undefined) {
 				run(() => controller.actions.timeline.selectTrack(trackId));
 			}
@@ -347,8 +341,7 @@ export function useTimelinePointerStart({
 		if (automationToolEnabled && clipTrack?.type === 'audio') return;
 		const bodyToggle = !event.target.closest('.clip-header') && !event.target.closest('.clip-display__handle')
 			&& (event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey;
-		if (bodyToggle) return;
-		if (beginBoundaryEdit()) return;
+		if (bodyToggle || beginBoundaryEdit()) return;
 		const clipEditHandle = event.target.closest('.clip-display__handle');
 		let edgeKind = null;
 		const clipDisplay = event.target.closest('.clip-display');

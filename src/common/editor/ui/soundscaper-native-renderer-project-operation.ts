@@ -68,21 +68,21 @@ export function withProjectLatency(
 	return Object.freeze({ ...state, latencySamples });
 }
 
-export function nativePluginProjectStateKey(state: NativePluginProjectStateV1, projectId: string | null): string {
+export function nativePluginProjectStateKey(state: NativePluginProjectStateV1, projectId: string | null) {
 	return [projectId, state.format, state.stablePluginId, state.binarySha256, state.stateBody.sha256,
 		state.stateBody.byteLength, state.latencySamples, state.enabled, state.bypassed, state.continuity].join('\0');
 }
 
 export function nextNativePluginGeneration(
 	generations: ReadonlyMap<string, number>, instanceId: string, requested: number,
-): number {
+) {
 	return Math.max(requested, (generations.get(instanceId) ?? 0) + 1);
 }
 
 export function assertRestoredNativePluginIdentity(
 	instance: NativePluginInstanceProjectionV1,
 	state: NativePluginProjectStateV1,
-): void {
+) {
 	if (instance.instanceId !== state.instanceId || instance.format !== state.format
 		|| instance.stablePluginId !== state.stablePluginId
 		|| instance.binarySha256 !== state.binarySha256) {

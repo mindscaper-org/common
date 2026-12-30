@@ -255,7 +255,7 @@ function normalizeReviewWord(
 		text: boundedText(field(word, 'text', name), 512, `${name} text`),
 		startSeconds,
 		endSeconds,
-		confidence: confidence,
+		confidence,
 	});
 }
 

@@ -31,7 +31,7 @@ export class AiDenoiseStream {
 			input: Array.from({ length: channels }, () => new Float32Array(AI_DENOISE_HOP)),
 			output: Array.from({ length: channels }, () => new Float32Array(AI_DENOISE_HOP)), outputFrames: 0 }));
 	}
-	receive(value: unknown): void {
+	receive(value: unknown) {
 		const block = aiDenoiseBlock(value, this.channels, this.received);
 		const original = this.pending.get(block.slot);
 		if (original?.sequence !== block.sequence
@@ -49,7 +49,7 @@ export class AiDenoiseStream {
 		this.written += frames;
 		this.free.push(original);
 	}
-	process(input: readonly Float32Array[], output: readonly Float32Array[]): void {
+	process(input: readonly Float32Array[], output: readonly Float32Array[]) {
 		const frames = output[0]?.length ?? 0;
 		if (frames !== 128 || output.length !== this.channels) throw new RangeError('Invalid AI denoising audio quantum.');
 		const normalized = Array.from({ length: this.channels }, (_, c) => input[c] ?? new Float32Array(frames));

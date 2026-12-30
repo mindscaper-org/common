@@ -4,7 +4,7 @@ import { roundRational, type RationalRate } from './timeline-time.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /** Transfer an existing visual coordinate directly between exact sequence grids. */
-export function rebaseSequenceVisualFrame(frame: number, from: RationalRate, to: RationalRate): number {
+export function rebaseSequenceVisualFrame(frame: number, from: RationalRate, to: RationalRate) {
 	if (!isSafeIntegerInRange(frame, 0)) throw new RangeError('A visual sequence coordinate must be a non-negative safe integer.');
 	return roundRational(BigInt(frame) * BigInt(from.den) * BigInt(to.num),
 		BigInt(from.num) * BigInt(to.den), 'point');

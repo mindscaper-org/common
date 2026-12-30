@@ -143,7 +143,7 @@ export function captureVideoRetimeExportInput(value: unknown): CapturedVideoReti
 export function videoRetimeExportOutputBoundary(
 	sample: number,
 	cadence: VideoRetimeOutputCadence,
-): number {
+) {
 	if (cadence.sequenceGrid !== undefined) return cadence.sequenceGrid.boundaryAt(sample);
 	if (sample <= cadence.sampleStart) return 0;
 	const end = videoRetimeExportSafeAdd(
@@ -199,7 +199,7 @@ export function videoRetimeExportPosition(value: number): ExactSourcePosition {
 	return Object.freeze({ numerator: BigInt(value), denominator: 1n });
 }
 
-export function videoRetimeExportSafeAdd(left: number, right: number, name: string): number {
+export function videoRetimeExportSafeAdd(left: number, right: number, name: string) {
 	const result = BigInt(left) + BigInt(right);
 	if (result > BigInt(Number.MAX_SAFE_INTEGER)) throw new RangeError(`${name} exceeds the safe integer range.`);
 	return Number(result);

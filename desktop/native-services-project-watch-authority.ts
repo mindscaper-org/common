@@ -139,8 +139,7 @@ function assertProjectPortIdentity(project: FramescaperWatchProjectPort) {
 function projectIdentity(value: unknown): Readonly<{
 	readonly projectId: string; readonly projectRevision: number; readonly projectSha256: string;
 }> | null {
-	if (value === null) return null;
-	if (!isNonArrayObject(value)) return null;
+	if (value === null || !isNonArrayObject(value)) return null;
 	const row = value as Readonly<Record<string, unknown>>;
 	if (typeof row.projectId !== 'string' || !Number.isSafeInteger(row.projectRevision)
 		|| Number(row.projectRevision) < 0 || typeof row.projectSha256 !== 'string') return null;

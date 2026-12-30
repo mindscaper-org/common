@@ -15,7 +15,7 @@ export function assertProjectFeatureRenderedFallbackReservedIdsAvailable(
 	project: RecordValue,
 	ids: Readonly<{ readonly track: string; readonly clip: string }>,
 	accessors: ProjectFeatureRenderedFallbackReservedIdAccessors,
-): void {
+) {
 	for (const [collection, id, kind] of [
 		['tracks', ids.track, 'track'],
 		['clips', ids.clip, 'clip'],

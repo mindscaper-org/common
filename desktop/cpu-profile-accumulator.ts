@@ -18,7 +18,7 @@ export class CpuProfileAccumulator {
 	private markers = 0;
 	constructor(private readonly rendererPid: number) {}
 
-	add(events: readonly unknown[]): void {
+	add(events: readonly unknown[]) {
 		for (const value of events) {
 			if (!value || typeof value !== 'object') continue;
 			const event = value as Record<string, unknown>;

@@ -23,7 +23,7 @@ export function normalizeMotionFill(value: unknown): MotionFill {
 }
 
 export function assertMotionGradientGeometry(geometry: { readonly kind: 'linear-gradient'; readonly start: MotionVector2; readonly end: MotionVector2 }
-	| { readonly kind: 'radial-gradient'; readonly radius: number }): void {
+	| { readonly kind: 'radial-gradient'; readonly radius: number }) {
 	if (geometry.kind === 'linear-gradient') {
 		if (Math.hypot(geometry.end[0] - geometry.start[0], geometry.end[1] - geometry.start[1]) < 1e-10) throw new RangeError('Motion linear gradient endpoints must differ.');
 	} else if (!Number.isFinite(geometry.radius) || geometry.radius <= 0 || geometry.radius > 32768) {
@@ -31,6 +31,6 @@ export function assertMotionGradientGeometry(geometry: { readonly kind: 'linear-
 	}
 }
 
-export function motionGradientStopHasAnimation(stop: MotionGradientStop): boolean {
+export function motionGradientStopHasAnimation(stop: MotionGradientStop) {
 	return stop.offset.curve !== null || stop.offset.expression !== null || stop.color.curves.some(curve => curve !== null) || stop.color.expression !== null;
 }

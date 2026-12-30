@@ -3,7 +3,7 @@ import { restorePluginDiscoveryDefaults } from '../controller/preferences/plugin
 import { type DesktopNativeTierControlsBridge, desktopNativeTierControlsStoreFor } from './desktop-host-menu.ts';
 import { resolveSoundscaperNativeServicesBridge, soundscaperNativeServicesStoreFor } from './soundscaper-native-services-bridge.ts';
 
-export async function resetSoundscaperPluginPreferences(productId: string, controls: DesktopNativeTierControlsBridge | null): Promise<void> {
+export async function resetSoundscaperPluginPreferences(productId: string, controls: DesktopNativeTierControlsBridge | null) {
 	if (productId !== 'soundscaper') return;
 	const bridge = resolveSoundscaperNativeServicesBridge();
 	if (bridge === null || controls === null) return;

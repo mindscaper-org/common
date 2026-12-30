@@ -54,14 +54,14 @@ export function navigateTimelineAnnotation(
 export function previousTimelineAnnotation(
 	annotations: readonly RuntimeTimelineAnnotationProjection[],
 	options: TimelineAnnotationAdjacentOptions,
-): RuntimeTimelineAnnotationProjection | null {
+) {
 	return navigateTimelineAnnotation(annotations, { ...options, direction: 'previous' });
 }
 
 export function nextTimelineAnnotation(
 	annotations: readonly RuntimeTimelineAnnotationProjection[],
 	options: TimelineAnnotationAdjacentOptions,
-): RuntimeTimelineAnnotationProjection | null {
+) {
 	return navigateTimelineAnnotation(annotations, { ...options, direction: 'next' });
 }
 

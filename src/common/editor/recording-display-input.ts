@@ -26,7 +26,7 @@ export function displayAudioCaptureUnsupportedReason(
 export function supportsDisplayAudioCapture(
 	mediaDevices: DisplayMediaCapability | null | undefined = globalThis.navigator?.mediaDevices,
 	userAgent = globalThis.navigator?.userAgent ?? '',
-): boolean {
+) {
 	return displayAudioCaptureUnsupportedReason(mediaDevices, userAgent) === null;
 }
 

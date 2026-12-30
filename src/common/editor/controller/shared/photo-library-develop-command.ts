@@ -33,9 +33,7 @@ function detached(value: unknown, maximumBytes = 2_097_152): unknown {
 	const scalar = (candidate: null | boolean | number | string) => { charge(encoder.encode(JSON.stringify(candidate)).byteLength); return candidate; };
 	const copy = (candidate: unknown, depth: number): unknown => {
 		if (depth > 32) throw new RangeError('Develop intent exceeds its scalar depth budget.');
-		if (candidate === null || typeof candidate === 'boolean') return scalar(candidate);
-		if (isFiniteNumber(candidate)) return scalar(candidate);
-		if (typeof candidate === 'string' && candidate.length <= maximumBytes) return scalar(candidate);
+		if (candidate === null || typeof candidate === 'boolean' || isFiniteNumber(candidate) || typeof candidate === 'string' && candidate.length <= maximumBytes) return scalar(candidate);
 		if (Array.isArray(candidate)) {
 			const input = array(candidate, 'develop array', 0, 65_536); charge(2 + Math.max(0, input.length - 1));
 			return Object.freeze(input.map(item => copy(item, depth + 1)));

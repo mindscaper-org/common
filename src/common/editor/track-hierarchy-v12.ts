@@ -169,7 +169,7 @@ export function validateTrackHierarchyV12(
 }
 
 /** Derive immutable per-sequence and project-wide folder/leaf preorder from an exact hierarchy. */
-export function deriveTrackHierarchyOrderV12(value: unknown): TrackHierarchyOrderV12 {
+export function deriveTrackHierarchyOrderV12(value: unknown) {
 	return analyzeHierarchy(exactSequences(value)).order;
 }
 

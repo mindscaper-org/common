@@ -302,15 +302,15 @@ export class LinkedVideoOriginalResolver {
 		projectId: string,
 		sourceId: string,
 		expectedBindingToken: string,
-	): Promise<boolean> {
+	) {
 		return this.#bindings.deleteIfCurrent(projectId, sourceId, expectedBindingToken);
 	}
 
-	canReleaseLocators(): boolean {
+	canReleaseLocators() {
 		return typeof this.#port.release === 'function';
 	}
 
-	validateLocatorReference(value: unknown): Readonly<LinkedVideoOriginalLocatorReference> {
+	validateLocatorReference(value: unknown) {
 		return locatorReference(value);
 	}
 
@@ -331,7 +331,7 @@ export class LinkedVideoOriginalResolver {
 		return this.reconcileLocatorReferences(references);
 	}
 
-	canReconcileLocators(): boolean { return typeof this.#port.reconcile === 'function'; }
+	canReconcileLocators() { return typeof this.#port.reconcile === 'function'; }
 	async reconcileLocatorReferences(references: readonly LinkedVideoOriginalLocatorReference[]): Promise<number | null> {
 		if (typeof this.#port.reconcile !== 'function') return null;
 		const removed = await this.#port.reconcile(references);

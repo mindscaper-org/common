@@ -55,7 +55,7 @@ export function resolveVideoDeliveryFrameRate(
 }
 
 /** The spelling a stated rate is shown as, so a preset round-trips readably. */
-export function videoDeliveryFrameRateLabel(value: unknown): string {
+export function videoDeliveryFrameRateLabel(value: unknown) {
 	if (value && typeof value === 'object') {
 		const { num, den } = value as Readonly<{ num?: unknown; den?: unknown }>;
 		const choice = VIDEO_DELIVERY_FRAME_RATE_CHOICES.find(({ rate }) => (

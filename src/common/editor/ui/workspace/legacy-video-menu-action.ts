@@ -16,11 +16,11 @@ export interface LegacyVideoImportMenuDependencies {
 
 const activePickers = new WeakMap<LegacyVideoImportController, AbortController>();
 
-export function cancelWorkspaceLegacyVideo(controller: LegacyVideoImportController): void {
+export function cancelWorkspaceLegacyVideo(controller: LegacyVideoImportController) {
 	activePickers.get(controller)?.abort();
 }
 
-export function chooseWorkspaceLegacyVideo({ controller, importFiles, run }: LegacyVideoImportMenuDependencies, pictureOnly: boolean): void {
+export function chooseWorkspaceLegacyVideo({ controller, importFiles, run }: LegacyVideoImportMenuDependencies, pictureOnly: boolean) {
 	cancelWorkspaceLegacyVideo(controller);
 	const pending = new AbortController();
 	const session = () => editorProjectEditSessionKey(controller, controller.getSnapshot().project?.id);

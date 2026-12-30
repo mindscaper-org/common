@@ -104,7 +104,7 @@ function finiteWebmSegment(bytes: Uint8Array, count: () => void): EbmlElement {
 }
 
 /** The generated WebM's block clock already starts at zero. Correct only the doubled Opus pre-skip declaration. */
-export function repairDoubledWebmOpusCodecDelay(bytes: Uint8Array): void {
+export function repairDoubledWebmOpusCodecDelay(bytes: Uint8Array) {
 	const count = countWebmElements();
 	const segment = finiteWebmSegment(bytes, count);
 	forEachEbmlChild(bytes, segment, count, (child) => {

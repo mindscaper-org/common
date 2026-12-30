@@ -193,7 +193,7 @@ function layerOperations(state: EvaluatedMotionState<MotionLayer>, path: string)
 }
 
 /** Consumers must demonstrate complete consumption; duplicate or invented operations also fail. */
-export function assertMotionFrameConsumed(frame: MotionCompositionFrame, consumedIds: readonly string[]): void {
+export function assertMotionFrameConsumed(frame: MotionCompositionFrame, consumedIds: readonly string[]) {
 	const required = new Set(frame.requiredOperationIds);
 	const consumed = new Set(consumedIds);
 	if (consumed.size !== consumedIds.length) throw new RangeError('Motion render contains duplicate consumed operations.');

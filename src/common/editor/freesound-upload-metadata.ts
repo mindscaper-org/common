@@ -173,7 +173,7 @@ export function analyzeFreesoundUploadLicenses(
 export function composeFreesoundUploadDescription(
 	value: string,
 	analysis: Pick<FreesoundUploadLicenseAnalysis, 'attributionText'>,
-): string {
+) {
 	const description = requiredString(value, 'description', DESCRIPTION_LIMIT).trim();
 	const attribution = analysis.attributionText.trim();
 	if (!attribution) return description;
@@ -373,7 +373,7 @@ function sensitiveMetadataValue(value: string) {
 		|| /^[\da-f]{32,}$/iu.test(value);
 }
 
-export function normalizeFreesoundUploadTag(value: string): string {
+export function normalizeFreesoundUploadTag(value: string) {
 	const replaced = value.normalize('NFKC').trim()
 		.replace(/[^\p{L}\p{N}_-]+/gu, '-')
 		.replace(/^[-_]+|[-_]+$/gu, '');

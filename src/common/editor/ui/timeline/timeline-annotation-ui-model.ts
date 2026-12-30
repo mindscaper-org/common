@@ -57,8 +57,7 @@ export function timelineAnnotationCreateKind(
 	event: TimelineAnnotationKeyInput,
 	selection: TimelineAnnotationSelectionSpan | null | undefined,
 ): 'marker' | 'region' | null {
-	if (event.key.toLowerCase() !== 'm') return null;
-	if (!event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return null;
+	if (event.key.toLowerCase() !== 'm' || !event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return null;
 	return Number(selection?.endFrame) > Number(selection?.startFrame) ? 'region' : 'marker';
 }
 

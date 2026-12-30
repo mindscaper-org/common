@@ -32,7 +32,7 @@ export function validateTakeGraphTrackMaterial(
 	project: ProjectDataRecord,
 	tracks: readonly ProjectDataRecord[],
 	resolvedIndex: () => ReadonlyMap<string, ResolvedClipSpan>,
-): void {
+) {
 	const groups = Array.isArray(project.takeGroups) ? project.takeGroups : null;
 	if (!groups?.length) return;
 	const trackById = new Map(tracks.map((track) => [String(track.id), track]));

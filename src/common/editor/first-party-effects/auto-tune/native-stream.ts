@@ -21,7 +21,7 @@ export function createAutoTuneNativeStream(runtime: StaffPadWasmRuntime, sampleR
 	const queued = Array.from({ length: channelCount }, () => new Float32Array(geometry.queueFrames));
 	let received = 0, read = 0, write = geometry.deliveryFrames, available = write;
 	return {
-		reset(): void {
+		reset() {
 			for (const session of sessions) {
 				if (runtime.exports.sp_reset(session.handle) !== 0) throw new Error('Automatic pitch correction failed to reset its native session.');
 				session.setParameters(1, 1);
@@ -29,8 +29,8 @@ export function createAutoTuneNativeStream(runtime: StaffPadWasmRuntime, sampleR
 			for (const channel of queued) channel.fill(0);
 			received = 0; read = 0; write = geometry.deliveryFrames; available = write;
 		},
-		dispose(): void { for (const session of sessions) session.destroy(); },
-		processFrame(samples: Float64Array, ratio: number): void {
+		dispose() { for (const session of sessions) session.destroy(); },
+		processFrame(samples: Float64Array, ratio: number) {
 			if (runtime.memory.buffer !== heap) throw new Error('Automatic pitch correction native memory grew during audio processing.');
 			for (let channel = 0; channel < channelCount; channel++) inputs[channel][received] = samples[channel];
 			if (++received === geometry.nativeBlockFrames) {

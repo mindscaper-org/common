@@ -37,11 +37,11 @@ export function catalogOriginalId(value: unknown): string {
 	return value;
 }
 
-export function catalogOriginalScope(catalogId: string, importId: string | null): string {
+export function catalogOriginalScope(catalogId: string, importId: string | null) {
 	return JSON.stringify([catalogId, importId]);
 }
 
-export function catalogOriginalKey(catalogId: string, importId: string | null, photoId: string): string {
+export function catalogOriginalKey(catalogId: string, importId: string | null, photoId: string) {
 	return JSON.stringify([catalogId, importId, photoId]);
 }
 

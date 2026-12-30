@@ -40,7 +40,7 @@ export function applyImageDevelopPresetV1(value: unknown): ImageDevelopStateV1 {
 	return mergeImageDevelopSettingsV1({ schemaVersion: 1, target: field(input, 'target'), settings: preset.settings });
 }
 
-export function serializeImageDevelopPresetV1(value: unknown): string { return JSON.stringify(normalizeImageDevelopPresetV1(value)); }
+export function serializeImageDevelopPresetV1(value: unknown) { return JSON.stringify(normalizeImageDevelopPresetV1(value)); }
 export function parseImageDevelopPresetV1(value: unknown): ImageDevelopPresetV1 {
 	if (typeof value !== 'string') throw new TypeError('Image Develop presets require JSON text.');
 	checkBytes(value);

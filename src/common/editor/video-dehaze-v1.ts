@@ -46,19 +46,19 @@ export function prepareDehazeEffectV1(value: unknown): Readonly<PreparedDehazeEf
 
 /** Alpha is composited against white solely for the transmission estimate.
  * The owning byte numerator is<=65152; hidden black never suppresses haze. */
-export function dehazeEffectiveDarkByteV1(red: number,green: number,blue: number,alpha: number): number {
+export function dehazeEffectiveDarkByteV1(red: number,green: number,blue: number,alpha: number) {
 	return Math.floor((Math.min(red,green,blue) * alpha + 255 * (255 - alpha) + 127) / 255);
 }
 
 /** D*gain*243<=15863040. The fixed26 floor bounds amplification by256/26. */
-export function dehazeTransmissionQ8V1(prepared: PreparedDehazeEffectV1,dark: number): number {
+export function dehazeTransmissionQ8V1(prepared: PreparedDehazeEffectV1,dark: number) {
 	if (!PREPARED.has(prepared)) throw new TypeError('An owning prepared dehaze effect is required.');
 	return prepared.enabled && prepared.gainQ8 > 0 ? Math.max(26,256 - Math.floor(dark * prepared.gainQ8 * 243 / 65280)) : 256;
 }
 
 /** Signed reconstruction uses floor(n+1/2), including negative intermediates.
  * Every owning numerator fits signed32; no division uses zero transmission. */
-export function dehazeOutputByteV1(prepared: PreparedDehazeEffectV1,original: number,transmissionQ8: number): number {
+export function dehazeOutputByteV1(prepared: PreparedDehazeEffectV1,original: number,transmissionQ8: number) {
 	if (!PREPARED.has(prepared)) throw new TypeError('An owning prepared dehaze effect is required.');
 	if (!prepared.enabled || prepared.neutral) return original;
 	if (prepared.gainQ8 < 0) return original + Math.floor(((255 - original) * prepared.fogQ8 + 128) / 256);

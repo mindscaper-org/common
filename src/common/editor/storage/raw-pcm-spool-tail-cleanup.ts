@@ -57,7 +57,7 @@ export function recoverRawPcmSpoolTail(
 	values: RawPcmTailValues,
 	chunks: RawPcmTailChunks,
 	record: RawPcmSpoolRecord,
-): Promise<void> {
+) {
 	return recoverCaptureSpoolTailCleanup(values, identity(record), async (firstIndex) => {
 		if (!chunks.deleteChunksFrom) throw new Error('Raw PCM acknowledged-prefix cleanup is unavailable.');
 		await chunks.deleteChunksFrom(record.spoolToken, firstIndex);

@@ -22,7 +22,7 @@ export function removeAudacityClicksFromWindowInPlace(
 	maximumWidth: number,
 	initialSeparation: number,
 	workspace?: ReturnType<typeof createAudacityClickRemovalWorkspace>,
-): number {
+) {
 	const length = buffer.length;
 	const centerOffset = Math.floor(initialSeparation / 2);
 	let separation = 1;

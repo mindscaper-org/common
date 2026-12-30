@@ -66,7 +66,7 @@ export function interleavePlanarFloat32Chunk(
 	frameCount: number,
 	channelCount: number,
 	invalidGeometryError: () => Error,
-): void {
+) {
 	const geometry = chunkGeometry(frameOffset, frameCount, channelCount);
 	if (!geometry || input.byteLength !== geometry.chunkBytes
 		|| output.byteLength % geometry.frameBytes !== 0

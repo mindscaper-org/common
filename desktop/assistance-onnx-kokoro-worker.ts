@@ -209,7 +209,7 @@ function reviewVocabulary(bytes: Uint8Array): ReadonlyMap<string, number> {
 	if (!isNonArrayObject(vocab)) {
 		throw new TypeError('The Kokoro vocabulary map is invalid.');
 	}
-	if ((vocab as Record<string, unknown>)['$'] !== 0) {
+	if ((vocab as Record<string, unknown>).$ !== 0) {
 		throw new TypeError('The Kokoro tokenizer pad token is invalid.');
 	}
 	const entries = Object.entries(vocab).filter(([symbol]) => symbol !== '$');

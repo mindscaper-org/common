@@ -19,7 +19,7 @@ export const ID3_CONTROL_KEYS = new Set(['commentlanguage', 'commentdescription'
 for (const key of ['ownershipprice', 'ownershipdate', 'commercialvaliduntil', 'commercialcontacturl',
 	'commercialreceivedas', 'commercialseller', 'commercialdescription', 'synchronizedlyricslanguage', 'synchronizedlyricsdescription']) ID3_CONTROL_KEYS.add(key);
 
-export function normalizeId3Key(key: string): string { return key.toLowerCase().replace(/[^a-z0-9]/gu, ''); }
+export function normalizeId3Key(key: string) { return key.toLowerCase().replace(/[^a-z0-9]/gu, ''); }
 
 export function id3FramePayload(id: string, value: string, field = id3FieldForFrame(id)): Uint8Array<ArrayBuffer> {
 	if (id.startsWith('W')) {

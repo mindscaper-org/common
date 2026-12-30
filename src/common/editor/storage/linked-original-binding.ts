@@ -66,7 +66,7 @@ export interface LinkedVideoOriginalSourceShape {
 }
 
 /** Compare immutable, already admitted media geometry and content. */
-export function sameLinkedOriginalStorageContent(left: LinkedOriginalBinding, right: LinkedOriginalBinding): boolean {
+export function sameLinkedOriginalStorageContent(left: LinkedOriginalBinding, right: LinkedOriginalBinding) {
 	if (left.storageKey !== right.storageKey || left.mimeType !== right.mimeType
 		|| left.byteLength !== right.byteLength || left.sha256 !== right.sha256
 		|| left.sourceShape.frameCount !== right.sourceShape.frameCount
@@ -86,12 +86,12 @@ export function sameLinkedOriginalStorageContent(left: LinkedOriginalBinding, ri
 	return false;
 }
 
-export function sameLinkedOriginalStorageAlias(left: LinkedOriginalBinding, right: LinkedOriginalBinding): boolean {
+export function sameLinkedOriginalStorageAlias(left: LinkedOriginalBinding, right: LinkedOriginalBinding) {
 	return left === right || (left.locatorId === right.locatorId && left.locatorRevision === right.locatorRevision
 		&& sameLinkedOriginalStorageContent(left, right));
 }
 
-export function sameCanonicalLinkedOriginalBinding(left: LinkedOriginalBinding, right: LinkedOriginalBinding): boolean {
+export function sameCanonicalLinkedOriginalBinding(left: LinkedOriginalBinding, right: LinkedOriginalBinding) {
 	return left === right || (left.bindingToken === right.bindingToken && left.boundAt === right.boundAt
 		&& left.schemaVersion === right.schemaVersion && left.projectId === right.projectId && left.sourceId === right.sourceId
 		&& sameLinkedOriginalStorageAlias(left, right));
@@ -170,7 +170,7 @@ const VIDEO_SOURCE_SHAPE_FIELDS = Object.freeze([
 const VIDEO_SOURCE_SHAPE_FIELD_SET: ReadonlySet<string> = new Set(VIDEO_SOURCE_SHAPE_FIELDS);
 
 /** Admit the opaque platform generation without manufacturing a binding. */
-export function normalizeLinkedOriginalLocatorRevision(value: unknown): string {
+export function normalizeLinkedOriginalLocatorRevision(value: unknown) {
 	return opaqueToken(value, 'locatorRevision must be an opaque platform-generation fence token.');
 }
 

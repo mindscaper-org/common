@@ -56,7 +56,7 @@ export function createBundledOrbitAmpBuildPlan(options: Options) {
 	});
 }
 
-export function prepareBundledOrbitAmpSources(plan: ReturnType<typeof createBundledOrbitAmpBuildPlan>): void {
+export function prepareBundledOrbitAmpSources(plan: ReturnType<typeof createBundledOrbitAmpBuildPlan>) {
 	cpSync(plan.upstream, plan.source, { recursive: true });
 	patchSource(plan.source, 'src/device/FactorySet.h', bundleOrbitAmpFactoryLocation);
 	// The rig requests captures from its audio block. Prime it with silence on

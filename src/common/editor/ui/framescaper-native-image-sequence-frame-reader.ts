@@ -13,7 +13,7 @@ const HEADER_BYTES = 59;
 const FRAME_HEADER_BYTES = 32;
 const MAXIMUM_READ_BYTES = 16 * 1024 * 1024;
 
-export function nativeImageSequenceDecodeByteLength(frameCount: number, width: number, height: number): number {
+export function nativeImageSequenceDecodeByteLength(frameCount: number, width: number, height: number) {
 	return safeAdd(HEADER_BYTES, safeProduct(frameCount, safeAdd(FRAME_HEADER_BYTES, safeProduct(width, height, 4))));
 }
 
@@ -59,7 +59,7 @@ async function readExactRange(
 	return value;
 }
 
-export function throwIfNativeImageSequenceAborted(signal: AbortSignal): void {
+export function throwIfNativeImageSequenceAborted(signal: AbortSignal) {
 	if (signal.aborted) throw signal.reason ?? new DOMException('Operation was cancelled.', 'AbortError');
 }
 

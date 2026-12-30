@@ -3,12 +3,12 @@
 import { readSessionSnapshots, sessionSnapshotLogicalSourceId, snapshotProjectState, type SessionSnapshot } from './session-snapshots.ts';
 import { digestBytes } from '../media/bytes.ts';
 
-export function sessionSnapshotUsesSource(project: unknown, sourceId: string): boolean {
+export function sessionSnapshotUsesSource(project: unknown, sourceId: string) {
 	return readSessionSnapshots(project).some(snapshot => snapshot.sourceIds.includes(sourceId));
 }
 
 /** Preserve old source facts by aliasing their existing bytes before a destructive rewrite. */
-export function preserveSessionSnapshotSource(project: Record<string, unknown>, sourceId: string): void {
+export function preserveSessionSnapshotSource(project: Record<string, unknown>, sourceId: string) {
 	const snapshots = readSessionSnapshots(project).filter(snapshot => snapshot.sourceIds.includes(sourceId));
 	if (snapshots.length === 0) return;
 	const sources = project.sources as Record<string, unknown>[];
@@ -31,7 +31,7 @@ export function preserveSessionSnapshotSource(project: Record<string, unknown>, 
 }
 
 /** Keep alternative source generations while installing the selected editing state. */
-export function restoreSessionSnapshotState(project: Record<string, unknown>, snapshot: SessionSnapshot): void {
+export function restoreSessionSnapshotState(project: Record<string, unknown>, snapshot: SessionSnapshot) {
 	const restored: Record<string, unknown> = structuredClone(snapshotProjectState(project, snapshot));
 	const savedSources = restored.sources as Record<string, unknown>[];
 	for (const source of savedSources) {

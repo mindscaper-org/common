@@ -11,10 +11,10 @@ interface VideoPictureCaptionStage {
 // adding fields to the keyed or picture-only encoder schemas.
 const stages = new WeakMap<object, VideoPictureCaptionStage>();
 
-export function attachVideoPictureCaptionStage(plan: object, trackId: string, stage: VideoBurnInStage): void {
+export function attachVideoPictureCaptionStage(plan: object, trackId: string, stage: VideoBurnInStage) {
 	stages.set(plan, Object.freeze({ trackId, stage }));
 }
 
-export function videoPictureCaptionStage(plan: object): VideoPictureCaptionStage | undefined {
+export function videoPictureCaptionStage(plan: object) {
 	return stages.get(plan);
 }

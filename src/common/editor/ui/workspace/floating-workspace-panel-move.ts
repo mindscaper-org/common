@@ -64,7 +64,7 @@ export class FloatingWorkspacePanelMove {
 		this.docking?.onDragStart();
 	}
 
-	move(event: FloatingPanelMovePointer): void {
+	move(event: FloatingPanelMovePointer) {
 		if (this.settled || event.pointerId !== this.input.pointerId) return;
 		event.preventDefault();
 		const deltaX = event.clientX - this.input.startClientX;

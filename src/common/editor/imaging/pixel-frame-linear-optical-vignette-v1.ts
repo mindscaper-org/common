@@ -30,7 +30,7 @@ export function prepareLinearOpticalVignetteV1(effectValue: unknown, descriptorV
  * write. Source/target are dedicated disjoint caller-owned planes; the outer
  * owner joins and retires output on overflow, cancellation or other failure. */
 export async function writeLinearOpticalVignetteV1(plan: PreparedLinearOpticalVignetteV1, sourceValue: unknown,
-	target: Float32Array<ArrayBuffer>, signalValue?: AbortSignal): Promise<void> {
+	target: Float32Array<ArrayBuffer>, signalValue?: AbortSignal) {
 	const signal = captureRepairSignalV1(signalValue);
 	let state: NonNullable<ReturnType<typeof PLANS.get>>, planes: ReturnType<typeof captureLinearKernelPlanesV1>;
 	try {

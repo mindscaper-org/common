@@ -138,7 +138,7 @@ export const EMPTY_SOUNDSCAPER_NATIVE_SERVICES_DIALOG_STATE: SoundscaperNativeSe
 /** One stable key per action, so a scan's progress belongs to its own root. */
 export function soundscaperNativeServicesActionKey(
 	action: SoundscaperNativeServicesDialogAction,
-): string {
+) {
 	if (action.type === 'scan') return `scan:${action.format}:${action.rootId}`;
 	if (action.type === 'consent') return `consent:${action.format}:${action.consent}:${action.rootId ?? ''}`;
 	if (action.type === 'describe-devices') return `describe-devices:${action.backend}`;

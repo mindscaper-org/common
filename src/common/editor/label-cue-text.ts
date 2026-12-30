@@ -3,7 +3,7 @@
 import { CUE_CHARACTER_REFERENCE, namedCueCharacterReference, numericCueCharacterReference } from './cue-character-reference.ts';
 
 /** Project supported whole-cue SubRip emphasis into the plain label title. */
-export function decodeSubRipLabelText(value: string): string {
+export function decodeSubRipLabelText(value: string) {
 	let text = value;
 	for (;;) {
 		const wrapper = /^<(b|i|u)>([\s\S]*)<\/\1>$/iu.exec(text);
@@ -13,17 +13,17 @@ export function decodeSubRipLabelText(value: string): string {
 }
 
 /** SubRip players interpret these tags even when they occur inside otherwise plain text. */
-export function containsSubRipLabelMarkup(value: string): boolean {
+export function containsSubRipLabelMarkup(value: string) {
 	return /<\/?(?:[bisu]|font|br)(?:[ \t]+[^<>\r\n]*)?\/?>/iu.test(value);
 }
 
 /** Labels are plain text; WebVTT cue payloads give punctuation markup meaning. */
-export function encodeWebVttLabelText(value: string): string {
+export function encodeWebVttLabelText(value: string) {
 	return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 }
 
 /** Project passive WebVTT cue text into a plain label title. */
-export function decodeWebVttLabelText(value: string): string {
+export function decodeWebVttLabelText(value: string) {
 	// Remove source markup before decoding references so exported literal tags
 	// such as &lt;b&gt; remain ordinary label text after a round trip.
 	const plain = value.replace(/<\/?(?:b|i|u|c|v|lang|ruby|rt)(?:\.[^\s<>]+)?(?:[ \t][^<>]*)?>|<(?:\d+:)?[0-5]\d:[0-5]\d\.\d{3}>/gu, '');

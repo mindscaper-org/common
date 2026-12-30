@@ -25,14 +25,14 @@ export function finiteNumberOr<F>(value: unknown, fallback: F): number | F {
 	return isFiniteNumber(value) ? value : fallback;
 }
 
-export function stringOr<F>(value: unknown, fallback: F): string | F {
+export function stringOr<F>(value: unknown, fallback: F) {
 	return typeof value === 'string' ? value : fallback;
 }
 
-export function trimmedStringOr<F>(value: unknown, fallback: F): string | F {
+export function trimmedStringOr<F>(value: unknown, fallback: F) {
 	return typeof value === 'string' ? value.trim() : fallback;
 }
 
-export function booleanOr<F>(value: unknown, fallback: F): boolean | F {
+export function booleanOr<F>(value: unknown, fallback: F) {
 	return typeof value === 'boolean' ? value : fallback;
 }

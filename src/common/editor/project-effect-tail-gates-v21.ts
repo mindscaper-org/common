@@ -45,8 +45,7 @@ export function audibleEffectTailGraphV21(project: EffectTailGateProject, graph:
 		if (source.kind === 'output' || (source.kind === 'master' && !includeMaster)) return true;
 		const key = mixerEndpointKeyV21(source), owner = owners.get(key);
 		if (!owner) return true;
-		if (owner.gain === 0 && !automated.get(key)?.has('gain')) return false;
-		if (vcaGain(source, includeMaster) === 0) return false;
+		if (owner.gain === 0 && !automated.get(key)?.has('gain') || vcaGain(source, includeMaster) === 0) return false;
 		return !respectMuteSolo || (soloOpen(key) && (owner.mute !== true || automated.get(key)?.has('mute') === true));
 	};
 	return { ...graph, edges: graph.edges.filter(edge =>

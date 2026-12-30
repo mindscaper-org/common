@@ -31,19 +31,19 @@ function cueFormat(format: unknown): format is string {
 }
 
 /** Embedded chapters follow the mixed delivery timeline. Pristine BW64 owns its original chunks. */
-export function exportDialogSupportsEmbeddedChapters(settings: Data): boolean {
+export function exportDialogSupportsEmbeddedChapters(settings: Data) {
 	return (supportsEmbeddedExportChapters(settings.format) || cueFormat(settings.format))
 		&& settings.mode === 'mix' && !settings.masteringSequenceId
 		&& !(settings.format === 'bw64' && record(settings.adm).mode === 'passthrough');
 }
 
-export function exportDialogHasChapterLabels(projectValue: unknown): boolean {
+export function exportDialogHasChapterLabels(projectValue: unknown) {
 	const project = exportSequenceProject(record(projectValue));
 	return exportChapterLabelTracks(project).some(track => Array.isArray(track.labels) && track.labels.length > 0);
 }
 
 /** Availability follows the encoder's half-open range and frame rounding. */
-export function exportDialogHasDeliveredChapterLabels(projectValue: unknown, settings: Data): boolean {
+export function exportDialogHasDeliveredChapterLabels(projectValue: unknown, settings: Data) {
 	try {
 		const selectedProject = exportSequenceProject(projectValue as RuntimeClipProject);
 		return chapterTrackAvailability(resolveDialogChapterDelivery(selectedProject, settings), settings.format, 'all-label-tracks', false) === 'available';

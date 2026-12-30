@@ -14,7 +14,7 @@ const MAXIMUM_DENOMINATOR = 1_000_000n;
 export const ZERO_FRACTION = Object.freeze({ numerator: 0n, denominator: 1n });
 const ONE_FRACTION = Object.freeze({ numerator: 1n, denominator: 1n });
 
-export function exactFraction(value: Rational): ExactInterpolationFraction {
+export function exactFraction(value: Rational) {
 	return normalizeFraction(BigInt(value.num), BigInt(value.den));
 }
 
@@ -51,7 +51,7 @@ export function numberFraction(value: number): ExactInterpolationFraction {
 export function addFractions(
 	left: ExactInterpolationFraction,
 	right: ExactInterpolationFraction,
-): ExactInterpolationFraction {
+) {
 	return normalizeFraction(
 		left.numerator * right.denominator + right.numerator * left.denominator,
 		left.denominator * right.denominator,
@@ -61,7 +61,7 @@ export function addFractions(
 export function subtractFractions(
 	left: ExactInterpolationFraction,
 	right: ExactInterpolationFraction,
-): ExactInterpolationFraction {
+) {
 	return normalizeFraction(
 		left.numerator * right.denominator - right.numerator * left.denominator,
 		left.denominator * right.denominator,
@@ -71,7 +71,7 @@ export function subtractFractions(
 export function multiplyFractions(
 	left: ExactInterpolationFraction,
 	right: ExactInterpolationFraction,
-): ExactInterpolationFraction {
+) {
 	return normalizeFraction(left.numerator * right.numerator, left.denominator * right.denominator);
 }
 
@@ -91,7 +91,7 @@ export function compareFractions(
 	return difference < 0n ? -1 : difference > 0n ? 1 : 0;
 }
 
-export function fractionNumber(value: ExactInterpolationFraction): number {
+export function fractionNumber(value: ExactInterpolationFraction) {
 	return Number(value.numerator) / Number(value.denominator);
 }
 
@@ -99,7 +99,7 @@ export function interpolateFraction(
 	start: ExactInterpolationFraction,
 	end: ExactInterpolationFraction,
 	amount: ExactInterpolationFraction,
-): ExactInterpolationFraction {
+) {
 	return addFractions(
 		multiplyFractions(start, subtractFractions(ONE_FRACTION, amount)),
 		multiplyFractions(end, amount),
@@ -165,7 +165,7 @@ export function approximateBoundedFraction(value: number): ExactInterpolationFra
 }
 
 /** Preserve legacy finite arithmetic, using a convex fallback only on overflow. */
-export function stableInterpolate(start: number, end: number, amount: number): number {
+export function stableInterpolate(start: number, end: number, amount: number) {
 	const legacy = start + (end - start) * amount;
 	if (Number.isFinite(legacy)) return legacy;
 	const convex = start * (1 - amount) + end * amount;
@@ -179,7 +179,7 @@ export function stableCubic(
 	control2: number,
 	end: number,
 	amount: number,
-): number {
+) {
 	const first = stableInterpolate(start, control1, amount);
 	const second = stableInterpolate(control1, control2, amount);
 	const third = stableInterpolate(control2, end, amount);

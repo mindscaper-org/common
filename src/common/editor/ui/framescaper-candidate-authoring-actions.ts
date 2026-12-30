@@ -59,7 +59,7 @@ export function createFramescaperCandidateAuthoringActionSubsetRuntime(
 export function bindFramescaperCandidateAuthoringActionRuntime(
 	owner: object,
 	runtime: FramescaperCandidateAuthoringActionRuntime,
-): void {
+) {
 	if (!owner || (typeof owner !== 'object' && typeof owner !== 'function') || !RUNTIMES.has(runtime)) {
 		throw new TypeError('Only an exact dormant Framescaper authoring runtime can be bound.');
 	}
@@ -68,7 +68,7 @@ export function bindFramescaperCandidateAuthoringActionRuntime(
 
 export function framescaperCandidateAuthoringActionRuntimeFor(
 	owner: unknown,
-): FramescaperCandidateAuthoringActionRuntime | null {
+) {
 	return owner && (typeof owner === 'object' || typeof owner === 'function')
 		? OWNER_RUNTIMES.get(owner) ?? null
 		: null;

@@ -51,7 +51,7 @@ export function parseFfmpegVideoKeyframeLogs(lines: readonly string[]): readonly
 	return Object.freeze([...keyframes].sort(compareNumbersAscending));
 }
 
-export function ffmpegVideoHasBPictures(lines: readonly string[]): boolean {
+export function ffmpegVideoHasBPictures(lines: readonly string[]) {
 	return lines.some((line) => line.includes('showinfo') && FRAME.test(line) && B_PICTURE.test(line));
 }
 
@@ -76,7 +76,7 @@ export function ffmpegVideoPictureChecksums(lines: readonly string[]): readonly 
  *
  * Answers where a lossless cut containing that frame has to begin.
  */
-export function keyframeAtOrBefore(keyframes: readonly number[], frame: number): number {
+export function keyframeAtOrBefore(keyframes: readonly number[], frame: number) {
 	if (!Number.isSafeInteger(frame) || frame < 0) {
 		throw new RangeError('A frame index must be a non-negative safe integer.');
 	}

@@ -150,7 +150,7 @@ function creativeCommonsLicenseUrl(license: string) {
 	return undefined;
 }
 
-export function licenseLabel(copy: Readonly<Record<string, string>>, license: string): string {
+export function licenseLabel(copy: Readonly<Record<string, string>>, license: string) {
 	return copy[{
 		none: 'licenseNone', arr: 'licenseArr', 'cc-0': 'licenseCc0', 'cc-by': 'licenseCcBy',
 		'cc-by-sa': 'licenseCcBySa', 'cc-by-nc': 'licenseCcByNc', 'cc-by-nc-sa': 'licenseCcByNcSa',

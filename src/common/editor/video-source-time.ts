@@ -37,7 +37,7 @@ export interface VideoTimingIndexLease {
 type DataRecord = Readonly<Record<string, unknown>>;
 
 /** Register a verified timing index for synchronous preview/export source-time mapping. */
-export function registerVideoTimingIndex(sourceValue: unknown, indexValue: RuntimeVideoTimingIndex): void {
+export function registerVideoTimingIndex(sourceValue: unknown, indexValue: RuntimeVideoTimingIndex) {
 	const source = record(sourceValue, 'source');
 	const index = timingIndex(indexValue);
 	const key = videoTimingKey(source);
@@ -92,7 +92,7 @@ export function acquireVideoTimingIndex(
 	});
 }
 
-export function unregisterVideoTimingIndex(sourceValue: unknown): void {
+export function unregisterVideoTimingIndex(sourceValue: unknown) {
 	let changed = false;
 	if (isNonEmptyString(sourceValue)) {
 		const sourcePrefix = `${JSON.stringify(sourceValue)}:`;
@@ -112,14 +112,14 @@ export function unregisterVideoTimingIndex(sourceValue: unknown): void {
 }
 
 /** Read the exact active registry object without copying or re-validating its timing payload. */
-export function registeredVideoTimingIndex(sourceValue: unknown): RuntimeVideoTimingIndex | undefined {
+export function registeredVideoTimingIndex(sourceValue: unknown) {
 	return VIDEO_TIMING_INDEXES.get(videoTimingKey(record(sourceValue, 'source')));
 }
 
 /** Resolve a paused seek inside the picture that owns the selected timeline sample. */
 export function indexedVideoSourceSeekSeconds(
 	sourceValue: unknown, timestamp: number, clipValue?: unknown, timelineSample?: number,
-): number {
+) {
 	const source = optionalRecord(sourceValue, 'source');
 	if (!source) return timestamp;
 	const index = registeredVideoTimingIndex(source);
@@ -159,7 +159,7 @@ export function videoClipPlaybackRate(
 	projectSampleRate: number,
 	sourceSampleRate = projectSampleRate,
 	sourceValue?: unknown,
-): number {
+) {
 	const clip = record(clipValue, 'clip');
 	const timelineRate = positiveFiniteNumber(projectSampleRate, 'projectSampleRate');
 	const mediaRate = positiveFiniteNumber(sourceSampleRate, 'sourceSampleRate');
@@ -247,7 +247,7 @@ export function mapVideoSourceFrameToTimeline(
 }
 
 /** Resolve the five-second source grid to a zoom-readable interval. */
-export function videoThumbnailIntervalSeconds(options: Readonly<Record<string, unknown>> = {}): number {
+export function videoThumbnailIntervalSeconds(options: Readonly<Record<string, unknown>> = {}) {
 	const baseIntervalSeconds = positiveFiniteNumber(
 		options.baseIntervalSeconds ?? VIDEO_THUMBNAIL_BASE_INTERVAL_SECONDS,
 		'baseIntervalSeconds',
@@ -336,7 +336,7 @@ export function selectVideoThumbnailTimestamps(
 }
 
 /** Foundation source ranges use video frames; legacy source ranges use sample frames. */
-export function videoSourceCoordinateRate(clipValue: unknown, sourceValue: unknown): number {
+export function videoSourceCoordinateRate(clipValue: unknown, sourceValue: unknown) {
 	const clip = record(clipValue, 'clip');
 	const source = record(sourceValue, 'source');
 	if (!Object.hasOwn(clip, 'sourceInFrame')) {

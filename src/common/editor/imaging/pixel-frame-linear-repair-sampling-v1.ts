@@ -8,7 +8,7 @@ export interface LinearRepairSampleV1 { red: number; green: number; blue: number
 /** Missing taps are transparent; native linear RGB is alpha-premultiplied
  * only for bilinear filtering and unpremultiplied once for the returned sample. */
 export function sampleLinearRepairDonorV1(original: Float32Array<ArrayBuffer>, width: number, height: number,
-	x: number, y: number, sample: LinearRepairSampleV1): void {
+	x: number, y: number, sample: LinearRepairSampleV1) {
 	const left = Math.floor(x - 0.5), top = Math.floor(y - 0.5), fx = x - 0.5 - left, fy = y - 0.5 - top;
 	let alpha = 0, red = 0, green = 0, blue = 0;
 	for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {
@@ -26,7 +26,7 @@ export function sampleLinearRepairDonorV1(original: Float32Array<ArrayBuffer>, w
 /** Clamp coverage alone. Exact endpoints and stable weighted sums retain tiny,
  * signed and HDR RGB without a transfer round trip or byte quantization. */
 export function blendLinearRepairSampleV1(output: Float32Array<ArrayBuffer>, offset: number,
-	sample: LinearRepairSampleV1, amount: number): void {
+	sample: LinearRepairSampleV1, amount: number) {
 	if (output[offset + 3] === 0 || sample.alpha === 0 || amount === 0) return;
 	const weight = clampNumber(amount * sample.alpha, 0, 1);
 	if (weight === 0) return;

@@ -13,7 +13,7 @@ export class PhotoDevelopDisplayTaskBudgetV1 {
 		if (this.#pixels < 65_536) return false;
 		this.#pixels = 0; return true;
 	}
-	async yield(): Promise<void> {
+	async yield() {
 		this.check(); await yieldPixelFrameTaskV1(); this.check();
 	}
 }

@@ -23,7 +23,7 @@ export function chooseMotionAeShapeProfile(): MotionAeShapeProfile | null {
 	try { text = file.read(); } catch (error) { if (!file.close()) { const failure = new Error(`Shape profile read failed: ${String(error)}; close also failed.`, { cause: error }); failure.cause = error; throw failure; } throw error; }
 	if (!file.close()) throw new Error('Cannot close shape profile.'); return parseMotionAeShapeProfile(text, identity());
 }
-export function runMotionAeShapeCalibration(capture = false): void {
+export function runMotionAeShapeCalibration(capture = false) {
 	try {
 		const project = app.project; if (!project) throw new Error('Open an AE project first. Calibration adds only its own sample composition.');
 		if (!capture) {

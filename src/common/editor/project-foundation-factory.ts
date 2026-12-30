@@ -55,11 +55,11 @@ const DEFAULT_TIMECODE = Object.freeze({ negative: false, hours: 0, minutes: 0, 
  */
 export function createProjectFoundation(
 	options: ProjectFoundationOptions = {},
-): DataRecord {
+) {
 	return createFoundation(options, false);
 }
 /** Fixed current Frame resource foundation; legacy creation remains strict. */
-export function createProjectFoundationForFrameV2(options: ProjectFoundationOptions = {}): DataRecord {
+export function createProjectFoundationForFrameV2(options: ProjectFoundationOptions = {}) {
 	return createFoundation(options, true);
 }
 function createFoundation(options: ProjectFoundationOptions, resourceV2: boolean): DataRecord {

@@ -91,7 +91,7 @@ function wheel(value: number, grade: ReturnType<typeof colorWheelsGradeV1>, chan
  * allocated per-pixel tuple. Encoded-domain families use sign-symmetric extended
  * sRGB transfer. The owner certifies finite Float32 output, stage rounding and
  * alpha; the caller supplies its own mutable scalar target. */
-export function writeLinearColorChannelsV1(effect: PreparedLinearColorEffectV1, red: number, green: number, blue: number, target: LinearColorChannelsV1): void {
+export function writeLinearColorChannelsV1(effect: PreparedLinearColorEffectV1, red: number, green: number, blue: number, target: LinearColorChannelsV1) {
 	const state = PREPARED.get(effect);
 	if (!state) throw new TypeError('An owning prepared linear color effect is required.');
 	if (!Number.isFinite(red) || !Number.isFinite(green)

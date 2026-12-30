@@ -117,7 +117,7 @@ export function resolveSupportedEffectType(
 	}) || null;
 }
 
-export function safeEffectLabel(effectOrType: EffectLike | string | null | undefined, copyOrLocale: CopyOrLocale): string {
+export function safeEffectLabel(effectOrType: EffectLike | string | null | undefined, copyOrLocale: CopyOrLocale) {
 	if (effectOrType && typeof effectOrType === 'object' && effectOrType.type === 'missing') {
 		const copy = typeof copyOrLocale === 'object' ? copyOrLocale : undefined;
 		const name = String(effectOrType.missing?.name || '').trim()
@@ -133,7 +133,7 @@ export function safeEffectLabel(effectOrType: EffectLike | string | null | undef
 	}
 }
 
-export function isAudacityDefinition(type: string): boolean {
+export function isAudacityDefinition(type: string) {
 	return Boolean(AUDACITY_EFFECT_DEFINITIONS[type as keyof typeof AUDACITY_EFFECT_DEFINITIONS]);
 }
 
@@ -145,7 +145,7 @@ export function audioEffectParamRangeFromDescriptor(
 		: null;
 }
 
-export function audacityParameterVisible(effect: EffectLike, name: string): boolean {
+export function audacityParameterVisible(effect: EffectLike, name: string) {
 	if (effect.type === 'audacity-loudness-normalization') {
 		if (name === 'targetLufs') return effect.params?.mode === 'lufs';
 		if (name === 'targetRmsDb') return effect.params?.mode === 'rms';
@@ -181,7 +181,7 @@ const OPEN_ENDED_MAXIMUM = 3.4028234663852886e38;
 
 export function effectParameterIsOpenEnded(
 	range: readonly [number, number] | readonly number[] | null | undefined,
-): boolean {
+) {
 	const maximum = range?.[1];
 	return !Number.isFinite(maximum) || (maximum as number) >= OPEN_ENDED_MAXIMUM;
 }
@@ -198,7 +198,7 @@ export function effectParameterTakesTimeCode(
 	effectType: string,
 	name: string,
 	range: readonly [number, number] | readonly number[] | null | undefined,
-): boolean {
+) {
 	return (CLIP_DURATION_PARAMETERS[effectType]?.includes(name) ?? false)
 		|| effectParameterIsOpenEnded(range);
 }
@@ -232,6 +232,6 @@ export function audacityParameterPresentation(effectType: string, name: string):
 /** Label one selectable value of a native effect parameter. */
 export function nativeEffectOptionLabel(
 	type: string, name: string, value: string, copy: CopyOrLocale,
-): string {
+) {
 	return resolveCanonicalCopy(effectOptionCopyKey(type, name, value), copy);
 }

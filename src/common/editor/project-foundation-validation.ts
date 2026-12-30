@@ -236,7 +236,7 @@ function validateTempoMap(value: unknown, sampleRate: number): void {
 	validateTempoMapGeometry(map as unknown as HoldTempoMap, sampleRate);
 }
 
-export function validateSignatureMap(value: unknown): void {
+export function validateSignatureMap(value: unknown) {
 	const map = projectRecord(value, 'project.signatureMap');
 	const events = boundedEvents(map.events, 'signatureMap.events');
 	projectUniqueIds(events, 'signatureMap.events');

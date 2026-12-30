@@ -81,8 +81,7 @@ export function createNativePluginScanController(port: ScanPort, timers: ScanTim
 		const alive = () => !disposed && generation === batch;
 		try {
 			const availability = await port.nativePluginAvailability();
-			if (!alive()) return;
-			if (!canScan(availability)) return;
+			if (!alive() || !canScan(availability)) return;
 			const folders = scanFolders(availability);
 			if (folders.length === 0) return;
 			publish({ ...EMPTY, generation: batch, status: 'running', total: folders.length });
@@ -94,8 +93,7 @@ export function createNativePluginScanController(port: ScanPort, timers: ScanTim
 				const rootId = currentRootId;
 				try {
 					const next = await port.nativePluginScanProgress?.();
-					if (!alive()) return;
-					if (!next) return;
+					if (!alive() || !next) return;
 					if (!next.enabled) { cancel(); return; }
 					const active = next.scanProgress;
 					const folder = folders.find((entry) => entry.rootId === rootId);

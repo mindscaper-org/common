@@ -4,7 +4,7 @@ import { captureTrackPlaylistState, installTrackPlaylistState, readTrackPlaylist
 	type TrackPlaylists } from '../track-playlists.ts';
 import type { TrackPlaylistCommand } from './track-playlist.ts';
 
-export function applyTrackPlaylistCommand(projectValue: object, command: TrackPlaylistCommand): void {
+export function applyTrackPlaylistCommand(projectValue: object, command: TrackPlaylistCommand) {
 	const project = projectValue as Record<string, unknown>;
 	if (project.schemaFamily !== 'soundscaper') throw new RangeError('Track playlists require a Soundscaper project.');
 	const track = (project.tracks as Record<string, unknown>[]).find(candidate => candidate.id === command.trackId);

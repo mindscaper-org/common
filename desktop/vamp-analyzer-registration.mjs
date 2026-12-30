@@ -172,9 +172,7 @@ function createHostFaultRecorder(quarantine, cancelDigest) {
 function analyzerFaultKind(error) {
 	const cause = typeof error?.cause_ === 'string' ? error.cause_ : '';
 	const code = typeof error?.code === 'string' ? error.code : '';
-	if (['cancelled', 'disposed'].includes(cause)) return null;
-	if (['binary-mismatch', 'capacity', 'invalid-request', 'quarantined', 'unsupported-kind'].includes(cause)) return null;
-	if (['cancelled', 'configuration-refused', 'invalid-argument'].includes(code)) return null;
+	if (['cancelled', 'disposed'].includes(cause) || ['binary-mismatch', 'capacity', 'invalid-request', 'quarantined', 'unsupported-kind'].includes(cause) || ['cancelled', 'configuration-refused', 'invalid-argument'].includes(code)) return null;
 	if (['heartbeat', 'cancellation-timeout'].includes(cause)) return 'hang';
 	if (['identity-changed', 'library-unreadable'].includes(code)) return 'identity-change';
 	if (['limit-exceeded', 'oversize-answer', 'oversized-answer'].includes(code)) return 'oversized-answer';

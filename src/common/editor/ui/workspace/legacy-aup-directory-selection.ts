@@ -31,7 +31,7 @@ export function createLegacyAupDirectorySelection(runtime: LegacyDirectorySelect
 				catch (error) { pending = null; reject(error); }
 			});
 		},
-		complete(files: readonly File[]): void {
+		complete(files: readonly File[]) {
 			const request = pending;
 			pending = null;
 			if (!request) return;
@@ -43,7 +43,7 @@ export function createLegacyAupDirectorySelection(runtime: LegacyDirectorySelect
 			void withWebFileLoadLimitContext(() => runtime.importFiles([request.file, ...companions], { legacyCompanionsOnly: true }))
 				.then(request.resolve, request.reject);
 		},
-		cancel(): void {
+		cancel() {
 			const request = pending;
 			pending = null;
 			request?.resolve(CANCELLED);

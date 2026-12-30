@@ -247,8 +247,7 @@ function reconcileOwnedFeatureRequirement(
 	if (explicitRequirement && refusesPublisherSubstitution) throw new TypeError(owned.conflictMessage);
 	const needsOwnedRequirement = projectNeedsRequirement
 		&& (!explicitRequirement || refusesPublisherSubstitution);
-	if (needsOwnedRequirement && ownedIndex >= 0) return manifest;
-	if (!needsOwnedRequirement && ownedIndex < 0) return manifest;
+	if (needsOwnedRequirement && ownedIndex >= 0 || !needsOwnedRequirement && ownedIndex < 0) return manifest;
 
 	const requirements = manifest.requirements.filter(
 		(candidate) => candidate.id !== requirement.id,

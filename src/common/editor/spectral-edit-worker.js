@@ -34,8 +34,7 @@ async function handleMessage(data) {
 function asFloat32Array(value) {
 	if (value instanceof Float32Array) return value;
 	if (value instanceof ArrayBuffer) return new Float32Array(value);
-	if (isNumericArrayView(value)) return Float32Array.from(value);
-	if (Array.isArray(value)) return Float32Array.from(value);
+	if (isNumericArrayView(value) || Array.isArray(value)) return Float32Array.from(value);
 	throw new TypeError('Spectral edit worker channels must be numeric typed arrays.');
 }
 

@@ -49,7 +49,7 @@ export function prepareDetailSharpenEffectV1(value: unknown): Readonly<PreparedD
 
 /** Inputs are scalar accumulators from the admitted byte neighborhood. Sum is
  * <=16*255*255=1040400; signed gain product is bounded by255*512=130560. */
-export function detailSharpenByteV1(prepared: PreparedDetailSharpenEffectV1, original: number, sum: number, weight: number): number {
+export function detailSharpenByteV1(prepared: PreparedDetailSharpenEffectV1, original: number, sum: number, weight: number) {
 	if (!PREPARED.has(prepared)) throw new TypeError('An owning prepared detail sharpening effect is required.');
 	if (!prepared.enabled || prepared.neutral || weight === 0) return original;
 	const blur = Math.floor((2 * sum + weight) / (2 * weight)), delta = original - blur;

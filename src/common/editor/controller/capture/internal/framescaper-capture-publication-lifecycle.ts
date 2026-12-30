@@ -125,7 +125,7 @@ export function createFramescaperCapturePublicationLifecycle(
 /** Preserve the existing source provenance digest. Lifecycle admission also checks stream timing. */
 export function digestFramescaperCaptureManifestEvidence(
 	manifestValue: FramescaperCaptureSessionManifestV1,
-): string {
+) {
 	const manifest = normalizeFramescaperCaptureSessionManifest(manifestValue);
 	const evidence = {
 		version: manifest.version,

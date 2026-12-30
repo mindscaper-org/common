@@ -79,7 +79,7 @@ export function resolveSplitToolGuidelineFrame({
 	pixelsPerSecond,
 	project,
 	sampleRate,
-}: SplitToolGuidelineInput): number {
+}: SplitToolGuidelineInput) {
 	const inputFrame = Math.round(frame);
 	if (project.snap?.enabled) {
 		return snapAudioEditorFrameWithProject(inputFrame, { ...project, sampleRate });
@@ -106,7 +106,7 @@ export function splitToolGuidelineDistancePixels(
 	endFrame: number,
 	pixelsPerSecond: number,
 	sampleRate: number,
-): number {
+) {
 	return Math.abs(endFrame - startFrame) * pixelsPerSecond / sampleRate;
 }
 
@@ -116,7 +116,7 @@ export function splitToolTrackHasClipAt(
 	clips: readonly SplitToolClip[],
 	trackId: string,
 	frame: number,
-): boolean {
+) {
 	const track = tracks.find((candidate) => candidate.id === trackId);
 	if (!splitToolTrackSplittable(track)) return false;
 	const byId = clips.length > 128 && clips.length <= SPLIT_TOOL_INDEX_ENTRY_LIMIT && Object.isFrozen(clips) ? splitToolClipIndex(clips) : null;

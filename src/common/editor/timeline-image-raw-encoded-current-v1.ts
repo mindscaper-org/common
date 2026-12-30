@@ -40,7 +40,7 @@ const SET = Uint8Array.prototype.set;
 /** Verify actual ABI1 words/flip without ever treating cache frame0 as native
  * authority. The native word hash remains the existing rgba16be contract. */
 export async function verifyFramescaperRawOriginalBindingViewCurrentV1(binding: Readonly<FramescaperRawImageBindingCurrentV1>,
-	view: Readonly<RawDecodedOriginalV1>, signal?: AbortSignal): Promise<void> {
+	view: Readonly<RawDecodedOriginalV1>, signal?: AbortSignal) {
 	checkRepairSignalV1(signal);
 	const packet = record(view, 'Frame RAW native result', ['frame', 'rawFlip']);
 	const input = record(field(packet, 'frame', 'Frame RAW native result'), 'Frame RAW native frame', ['descriptor', 'pixels']);

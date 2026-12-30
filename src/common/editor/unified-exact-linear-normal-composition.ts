@@ -3,7 +3,7 @@
 import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 /** Mutate equal-sized native working planes after their owning compositor's admission. */
-export function compositeNormalLinearPixels(target: Float64Array, source: Float64Array): void {
+export function compositeNormalLinearPixels(target: Float64Array, source: Float64Array) {
 	for (let offset = 0; offset < target.length; offset += 4) {
 		const targetAlpha = clamp(target[offset + 3]);
 		const sourceAlpha = clamp(source[offset + 3]);
@@ -25,7 +25,7 @@ export function encodeNormalLinearPixelsOverBackground(
 	source: Float64Array,
 	background: readonly [number, number, number, number],
 	encode: (channel: number) => number,
-): void {
+) {
 	const [red, green, blue, backgroundAlpha] = background;
 	const backdrop = [red * backgroundAlpha, green * backgroundAlpha, blue * backgroundAlpha];
 	const uncovered = 1 - backgroundAlpha;

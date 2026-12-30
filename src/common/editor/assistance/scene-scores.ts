@@ -113,7 +113,7 @@ export function sceneScoresToBoundaries(
 		const to = Math.min(scores.length, position + windowFrames + 1);
 		const neighbourhood: number[] = [];
 		for (let index = from; index < to; index += 1) {
-			if (index !== position) neighbourhood.push((scores[index]).score);
+			if (index !== position) neighbourhood.push(scores[index].score);
 		}
 		// With no neighbours there is nothing to stand out from, so the floor is
 		// the only test a score has to pass.

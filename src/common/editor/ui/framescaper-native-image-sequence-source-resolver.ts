@@ -220,7 +220,7 @@ export function createFramescaperNativeImageSequenceSourceResolver(
 			async present(
 				entryValue: Readonly<Record<string, unknown>>,
 				requestValue: Readonly<{ readonly signal: AbortSignal }>,
-			): Promise<void> {
+			) {
 				assertOccurrenceCurrent(occurrence);
 				if (occurrence.presenting) throw new Error('A native image-sequence occurrence cannot overlap presentations.');
 				const binding = bindEntry(entryValue, options.assets);

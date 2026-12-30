@@ -129,8 +129,7 @@ export function normalizePreferredInputDeviceId(deviceId: unknown) {
 }
 
 export function normalizePreferredOutputDeviceId(deviceId: unknown) {
-	if (deviceId == null || deviceId === 'default') return '';
-	if (typeof deviceId !== 'string') return '';
+	if (deviceId == null || deviceId === 'default' || typeof deviceId !== 'string') return '';
 	return deviceId.trim();
 }
 

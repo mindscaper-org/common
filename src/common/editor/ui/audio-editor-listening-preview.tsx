@@ -15,7 +15,7 @@ export function AudioEditorListeningPreview(props: AudioHTMLAttributes<HTMLAudio
 }
 
 /** Shared gain, metadata readiness and serialized output routing for audio and video auditions. */
-export function useAudioEditorListeningMedia(audio: RefObject<HTMLMediaElement | null>, src?: string): boolean {
+export function useAudioEditorListeningMedia(audio: RefObject<HTMLMediaElement | null>, src?: string) {
 	const gain = useContext(AudioEditorListeningGainContext);
 	const preferredOutput = useContext(AudioEditorListeningOutputDeviceContext);
 	const output = preferredOutput.startsWith('native:') ? '' : preferredOutput;

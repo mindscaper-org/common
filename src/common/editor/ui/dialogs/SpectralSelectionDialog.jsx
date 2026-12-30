@@ -75,8 +75,7 @@ export default function SpectralSelectionDialog({ controller, snapshot, copy, ru
 		maximumFrequency: Number(maximumFrequency),
 	});
 	const submit = (operation) => {
-		if (!validRange || (operation === 'amplify' && !spectralSelectionGainValid(gainDb))) return;
-		if (currentEditBlocked.current || (operation !== 'select' && currentMutationBlocked.current)) return;
+		if (!validRange || (operation === 'amplify' && !spectralSelectionGainValid(gainDb)) || currentEditBlocked.current || (operation !== 'select' && currentMutationBlocked.current)) return;
 		const projectOwnership = currentProjectOwnership.current;
 		if (!projectIdentity || stateProjectIdentity.current !== projectIdentity || !projectOwnership) return;
 		const options = selectionOptions();

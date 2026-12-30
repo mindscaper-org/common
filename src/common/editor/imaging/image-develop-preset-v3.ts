@@ -16,5 +16,5 @@ export interface ImageDevelopPresetV3 {
 export function createImageDevelopPresetV3(value: unknown) { return createImageDevelopPresetForProfileV1('current3', value); }
 export function normalizeImageDevelopPresetV3(value: unknown) { return normalizeImageDevelopPresetForProfileV1('current3', value); }
 export function applyImageDevelopPresetV3(value: unknown) { return applyImageDevelopPresetForProfileV1('current3', value); }
-export function serializeImageDevelopPresetV3(value: unknown): string { return JSON.stringify(normalizeImageDevelopPresetV3(value)); }
+export function serializeImageDevelopPresetV3(value: unknown) { return JSON.stringify(normalizeImageDevelopPresetV3(value)); }
 export function parseImageDevelopPresetV3(value: unknown) { return normalizeImageDevelopPresetV3(readImageDevelopPresetJsonV1(value)); }

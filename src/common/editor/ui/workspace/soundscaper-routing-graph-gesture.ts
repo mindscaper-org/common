@@ -41,6 +41,6 @@ export function routingStaticEdgeLevel(
 	currentLevel: number,
 	draftLevel: number,
 	capturedByAutomation: boolean,
-): number {
+) {
 	return capturedByAutomation ? currentLevel : draftLevel;
 }

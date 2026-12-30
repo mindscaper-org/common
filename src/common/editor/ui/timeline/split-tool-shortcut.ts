@@ -93,7 +93,7 @@ interface SplitToolShortcutTarget extends EventTarget {
 export function isSplitToolShortcutTargetExcluded(
 	target: EventTarget | null,
 	event?: Pick<SplitToolKeyEvent, 'altKey' | 'ctrlKey' | 'key' | 'metaKey'>,
-): boolean {
+) {
 	const candidate = target as SplitToolShortcutTarget | null;
 	if (typeof candidate?.closest !== 'function') return false;
 	if (candidate.closest(ALWAYS_EXCLUDED_TARGET_SELECTOR) !== null) return true;
@@ -106,7 +106,7 @@ export function isSplitToolShortcutTargetExcluded(
 }
 
 /** A modal suspends the editor tool context without treating ordinary controls as context loss. */
-export function isSplitToolShortcutModalContext(target: EventTarget | null): boolean {
+export function isSplitToolShortcutModalContext(target: EventTarget | null) {
 	const candidate = target as SplitToolShortcutTarget | null;
 	if (typeof candidate?.closest !== 'function') return false;
 	if (candidate.closest(MODAL_TARGET_SELECTOR) !== null) return true;
@@ -121,7 +121,7 @@ export function isSplitToolShortcutModalContext(target: EventTarget | null): boo
 export function isSplitToolShortcutTargetWithinRoot(
 	target: EventTarget | null,
 	root: Element | null,
-): boolean {
+) {
 	if (target === null || root === null) return false;
 	try {
 		return root.contains(target as Node);
@@ -134,7 +134,7 @@ export function isSplitToolShortcutTargetWithinRoot(
 export function matchesSplitToolShortcut(
 	event: Pick<SplitToolKeyEvent, 'altKey' | 'code' | 'ctrlKey' | 'key' | 'metaKey' | 'shiftKey'>,
 	bindings: readonly string[],
-): boolean {
+) {
 	return bindings.some((binding) => matchBinding(event, binding));
 }
 

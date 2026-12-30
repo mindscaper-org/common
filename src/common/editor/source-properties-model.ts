@@ -135,7 +135,7 @@ export function proportionalSourceFrame(
 	sequenceStartFrame: number,
 	sequenceFrameCount: number,
 	frame: number,
-): number {
+) {
 	const base = Number.isSafeInteger(sourceIn) ? sourceIn : 0;
 	if (!isSafeIntegerInRange(sourceFrameCount, 1)
 		|| !isSafeIntegerInRange(sequenceFrameCount, 1)) {
@@ -149,7 +149,7 @@ export function sourceFrameTimecodeLabel(
 	rate: SequenceRationalRate,
 	origin: VideoSourceStartTimecode | null,
 	sourceFrame: number,
-): string {
+) {
 	const dropFrame = origin?.dropFrame ?? false;
 	const originFrames = origin ? sequenceTimecodeToFrameCount(origin, rate, dropFrame) : 0;
 	return formatSequenceTimecode(

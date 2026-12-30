@@ -47,7 +47,7 @@ export function readImageRepairSpotsOriginalMetadataCurrentV1(value: unknown): R
 /** Full local Apply validation uses the same native Clone/Heal kernels as the
  * Current render pipeline. The borrowed Original, captured Float32 source,
  * destination and exact serial repair scratch are charged together. */
-export async function validateImageRepairSpotsCurrentV1(frame: Readonly<PixelFrameV1>, repairs: unknown, signalValue?: AbortSignal): Promise<void> {
+export async function validateImageRepairSpotsCurrentV1(frame: Readonly<PixelFrameV1>, repairs: unknown, signalValue?: AbortSignal) {
 	const signal = captureRepairSignalV1(signalValue), { plan, input } = sourceMetadata(frame);
 	if (plan.descriptor.sampleFormat === 'unorm8') {
 		await withRepairSpotsPixelFrameV1({ frame, repairs, signal }, () => { checkRepairSignalV1(signal); },

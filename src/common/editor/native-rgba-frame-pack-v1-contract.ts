@@ -18,7 +18,7 @@ export interface NativeRgbaFramePackV1Shape {
 }
 
 /** Exact stream length is plan-derived before the first evaluated pixel exists. */
-export function nativeRgbaFramePackV1ByteLength(value: NativeRgbaFramePackV1Shape): number {
+export function nativeRgbaFramePackV1ByteLength(value: NativeRgbaFramePackV1Shape) {
 	const width = integer(value?.width, 1, VIDEO_KEYFRAME_ENCODER_MAXIMUM_WIDTH, 'width');
 	const height = integer(value?.height, 1, VIDEO_KEYFRAME_ENCODER_MAXIMUM_HEIGHT, 'height');
 	const frameCount = integer(

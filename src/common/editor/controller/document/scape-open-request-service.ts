@@ -135,8 +135,7 @@ function resolveOpenDecision(
 	kind: ScapeOpenDecisionKind,
 	value: unknown,
 ): Exclude<ScapeCollisionChoice, 'cancel'> {
-	if (kind === 'compatibility' && value === 'open-read-only') return 'copy';
-	if (kind === 'compatibility-collision' && value === 'copy-read-only') return 'copy';
+	if (kind === 'compatibility' && value === 'open-read-only' || kind === 'compatibility-collision' && value === 'copy-read-only') return 'copy';
 	if (kind === 'collision' && (value === 'copy' || value === 'replace')) return value;
 	if (kind === 'recovery' && value === 'copy') return 'copy';
 	if (kind === 'compatibility') {

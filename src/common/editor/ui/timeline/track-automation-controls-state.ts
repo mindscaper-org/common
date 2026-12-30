@@ -62,7 +62,7 @@ export function trackAutomationSelectionContainsLane(
 	state: TrackAutomationControlsState,
 	targetsByTrackId: ReadonlyMap<string, readonly TrackAutomationControlTargetIdentity[]>,
 	laneId: string | null | undefined,
-): boolean {
+) {
 	if (!laneId) return false;
 	return Object.entries(state).some(([trackId, targetKey]) => (
 		targetsByTrackId.get(trackId)?.some((target) => (

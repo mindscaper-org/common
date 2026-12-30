@@ -16,7 +16,7 @@ export class Png16StreamOwnerV1 {
 	bytes(length: number, role: string): Uint8Array<ArrayBuffer> {
 		const bytes = new NativeBytes(length); this.capture(bytes.buffer, role); return bytes;
 	}
-	capture(buffer: ArrayBuffer, role: string): void {
+	capture(buffer: ArrayBuffer, role: string) {
 		const length = Number(Reflect.apply(SIZE, buffer, []));
 		if (buffer === this.source || Reflect.apply(RESIZABLE, buffer, []) !== false) throw new TypeError('PNG16 private storage cannot alias its borrowed source or resize.');
 		if (length === 0) return;
@@ -24,7 +24,7 @@ export class Png16StreamOwnerV1 {
 		if (previous && previous.length !== length) throw new TypeError('PNG16 private allocation changed.');
 		if (!previous) this.#backings.set(buffer, Object.freeze({ length, role }));
 	}
-	retire(buffer: ArrayBuffer): void {
+	retire(buffer: ArrayBuffer) {
 		const allocation = this.#backings.get(buffer);
 		if (!allocation) throw new TypeError('PNG16 backing has no active private owner.');
 		this.#backings.delete(buffer);
@@ -39,14 +39,14 @@ export class Png16StreamOwnerV1 {
 		}
 		return errors;
 	}
-	release(buffer: ArrayBuffer): void {
+	release(buffer: ArrayBuffer) {
 		if (!this.#backings.delete(buffer)) throw new TypeError('PNG16 completed output has no private owner.');
 	}
 	/** fflate0.8.3's pinned streaming Deflate retains b and optional s.p/s.h.
 	 * Its final push replaces those fields; capture before push and in ondata.
 	 * Synchronous per-call entropy arrays are library internals, not retained
 	 * lifecycle allocations. Their bounded residency is in the codec reserve. */
-	captureCodec(codec: object): void {
+	captureCodec(codec: object) {
 		const own = Object.getOwnPropertyDescriptors(codec), body: unknown = own.b?.value, state: unknown = own.s?.value;
 		if (!own.b || !Object.hasOwn(own.b, 'value') || !own.s || !Object.hasOwn(own.s, 'value')
 			|| !ArrayBuffer.isView(body) || !state || typeof state !== 'object') throw new TypeError('PNG16 requires the pinned streaming codec ownership layout.');
@@ -60,8 +60,8 @@ export class Png16StreamOwnerV1 {
 	}
 }
 
-export function appendPng16FailureV1(errors: unknown[], error: unknown): void { append(errors, error); }
-export function throwPng16FailuresV1(errors: readonly unknown[]): void {
+export function appendPng16FailureV1(errors: unknown[], error: unknown) { append(errors, error); }
+export function throwPng16FailuresV1(errors: readonly unknown[]) {
 	if (errors.length === 1) throw errors[0];
 	if (errors.length) throw new AggregateError(errors, 'PNG16 operation and physical retirement failed.', { cause: errors[0] });
 }

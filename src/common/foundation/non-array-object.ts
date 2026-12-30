@@ -10,6 +10,6 @@ export function isRecordValue(value: unknown): value is Record<string, unknown> 
 	return isNonArrayObject(value);
 }
 
-export function nonArrayRecordOrNull(value: unknown): Record<string, unknown> | null {
+export function nonArrayRecordOrNull(value: unknown) {
 	return isRecordValue(value) ? value : null;
 }

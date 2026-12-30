@@ -15,8 +15,7 @@ export function localizeFrontmatterLinks(frontmatter, locale) {
 	const route = handbookLocaleRoute(locale);
 	const prefix = route === '/' ? HANDBOOK_BASE : `${HANDBOOK_BASE}${route.replace(/\/$/u, '')}`;
 	return frontmatter.replace(FRONTMATTER_LINK_LINE, (line, key, value, trailing) => {
-		if (value !== HANDBOOK_BASE && !value.startsWith(`${HANDBOOK_BASE}/`)) return line;
-		if (value === prefix || value.startsWith(`${prefix}/`)) return line;
+		if (value !== HANDBOOK_BASE && !value.startsWith(`${HANDBOOK_BASE}/`) || value === prefix || value.startsWith(`${prefix}/`)) return line;
 		return `${key}${prefix}${value.slice(HANDBOOK_BASE.length)}${trailing}`;
 	});
 }

@@ -20,12 +20,12 @@
 const VIDEO_EXPORT_REQUEST_FORMAT_PREFIX = 'video-';
 
 /** Whether a request's stated format names a video delivery. */
-export function isVideoExportRequestFormat(value: unknown): boolean {
+export function isVideoExportRequestFormat(value: unknown) {
 	return String(value ?? '').startsWith(VIDEO_EXPORT_REQUEST_FORMAT_PREFIX);
 }
 
 /** The request spelling of a plan format: `mp4` becomes `video-mp4`. */
-export function videoExportRequestFormat(planFormat: unknown): string {
+export function videoExportRequestFormat(planFormat: unknown) {
 	const format = String(planFormat ?? '');
 	return isVideoExportRequestFormat(format)
 		? format
@@ -33,7 +33,7 @@ export function videoExportRequestFormat(planFormat: unknown): string {
 }
 
 /** The plan spelling of a request format: `video-mp4` becomes `mp4`. */
-export function videoExportPlanFormat(requestFormat: unknown): string {
+export function videoExportPlanFormat(requestFormat: unknown) {
 	const format = String(requestFormat ?? '');
 	return isVideoExportRequestFormat(format)
 		? format.slice(VIDEO_EXPORT_REQUEST_FORMAT_PREFIX.length)

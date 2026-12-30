@@ -33,7 +33,7 @@ export function exportMotionAeTextLayer(document: MotionTextDocument, scopeId: s
 	return converted.property ? { kind: 'group', matchName: 'ADBE Text Properties', name: 'Text', children: [converted.property] } : null;
 }
 /** T(P) R S (x + boxOrigin - A) = T(P) R S (x - (A - boxOrigin)). */
-export function offsetMotionAeTextAnchor(anchor: MotionVector3Property, offset: MotionVector2): MotionVector3Property {
+export function offsetMotionAeTextAnchor(anchor: MotionVector3Property, offset: MotionVector2) {
 	return motionPropertyOfKind({ ...anchor, value: [anchor.value[0] - offset[0], anchor.value[1] - offset[1], anchor.value[2]],
 		curves: anchor.curves.map((curve, axis) => {
 			const shift = offset[axis] ?? 0;

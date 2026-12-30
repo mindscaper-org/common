@@ -51,7 +51,7 @@ export type SourceStorageDeletionResult =
 /** Reclaim an already-detached body only after its last physical reference has gone. */
 export async function deleteDetachedSourceBody(
 	port: StorageRepositoryPort, opfs: Pick<OpfsRepository, 'deletePath'>, source: StorageRecord,
-): Promise<void> {
+) {
 	if (isOpfsPcmStorage(source.storage) && source.path) {
 		if (!await hasStoredBinaryPathReference(port, source.path)) await opfs.deletePath(source.path);
 		return;

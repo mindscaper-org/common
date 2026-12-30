@@ -65,7 +65,7 @@ export class RecordingRecoveryJournalRepository {
 		}
 		return this.#replace(expected, { ...expected, decision, targetBase, target, lostCheckpointCount });
 	}
-	async remove(expected: RecordingRecoveryJournal): Promise<void> {
+	async remove(expected: RecordingRecoveryJournal) {
 		if (!await this.#port.deleteIfCurrent(key(expected.projectId), expected)) throw new Error('Recording recovery ownership changed before removal.');
 	}
 	async #replace(expected: RecordingRecoveryJournal, value: unknown) {

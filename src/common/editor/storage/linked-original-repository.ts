@@ -106,12 +106,12 @@ export class LinkedOriginalRepository {
 	}
 
 	/** Return one complete bounded exact-reference inventory without mutating bindings. */
-	async listLocatorReferences(): Promise<readonly LinkedOriginalLocatorReference[]> {
+	async listLocatorReferences() {
 		return this.#listLocatorReferences(null);
 	}
 
 	/** Compatibility inventory that validates the mixed store but returns only video locators. */
-	listVideoLocatorReferences(): Promise<readonly LinkedOriginalLocatorReference[]> {
+	listVideoLocatorReferences() {
 		return this.#listLocatorReferences('video');
 	}
 
@@ -205,7 +205,7 @@ export class LinkedOriginalRepository {
 		value: LinkedOriginalBindingInput,
 		expectedBindingToken: string | null,
 		assertCanPublish?: () => void,
-	): Promise<LinkedOriginalBinding | null> {
+	) {
 		return this.#putNormalized(
 			normalizeLinkedOriginalBindingInput(value),
 			expectedBindingToken,

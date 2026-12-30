@@ -20,8 +20,7 @@ export function createVideoVisualDerivativePublisher(
 			const current = getSource(sourceId);
 			return current?.kind === 'video' && (current === committedSource || videoVisualMediaIdentity(current) === mediaIdentity);
 		};
-		if (!matchesOriginal()) return false;
-		if (!(derivative.blob instanceof Blob) || !['poster', 'thumbnail'].includes(derivative.type ?? '')) return false;
+		if (!matchesOriginal() || !(derivative.blob instanceof Blob) || !['poster', 'thumbnail'].includes(derivative.type ?? '')) return false;
 		const timestamp = derivative.timestamp ?? 0;
 		if (!Number.isFinite(timestamp) || timestamp < 0) return false;
 		const objectUrl = url.createObjectURL(derivative.blob);

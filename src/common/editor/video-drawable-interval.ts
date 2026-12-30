@@ -8,7 +8,7 @@ type DrawableInterval = Readonly<{
 }>;
 
 /** A browser seek near the start stays clear of nearest-picture rounding. */
-export function browserVideoFrameSeekSeconds(start: number, end: number): number {
+export function browserVideoFrameSeekSeconds(start: number, end: number) {
 	const target = start + (end - start) / 4;
 	return target >= start && target < end ? target : start;
 }

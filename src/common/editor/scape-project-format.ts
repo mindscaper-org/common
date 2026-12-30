@@ -9,7 +9,7 @@ export const SCAPE_MIME_TYPE = 'application/vnd.soundscaper.scape+zip';
 const CONFLICTING_SUFFIX = /\.(?:aup|aup3|aup4|dawproject|ses|sesx|auf|zip)$/iu;
 
 /** A MIME-only file still goes through the native manifest and digest validator. */
-export function isScapeProjectFile(file: Readonly<{ name?: unknown; type?: unknown }> | null | undefined): boolean {
+export function isScapeProjectFile(file: Readonly<{ name?: unknown; type?: unknown }> | null | undefined) {
 	const name = typeof file?.name === 'string' ? file.name : '';
 	if (isProjectFileName(name)) return true;
 	const basename = name.slice(Math.max(name.lastIndexOf('/'), name.lastIndexOf('\\')) + 1);

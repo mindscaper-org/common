@@ -14,7 +14,7 @@ interface Dependencies {
 }
 
 /** Publish through the single owning MIDI queue, after re-admitting the selected occurrence and note body. */
-export async function acceptMusicTranscription(dependencies: Dependencies, value: unknown): Promise<void> {
+export async function acceptMusicTranscription(dependencies: Dependencies, value: unknown) {
 	if (!dependencies.importMidiDocument) throw new Error('MIDI transcription publication is unavailable.');
 	const request = value as Partial<LocalAssistanceValidatedResultAcceptanceRequest> | null;
 	if (!request || request.operation !== 'music-transcription') throw new TypeError('Expected a music transcription result.');

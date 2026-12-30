@@ -22,7 +22,7 @@ import { isNonArrayObject } from '../foundation/non-array-object.ts';
 type DataRecord = Record<string, unknown>;
 
 /** Attach the canonical characteristics record to every video source in place. */
-export function reconcileVideoSourceCharacteristicsV14(project: DataRecord): void {
+export function reconcileVideoSourceCharacteristicsV14(project: DataRecord) {
 	const sources = Array.isArray(project?.sources) ? project.sources : [];
 	for (const value of sources) {
 		if (!isRecord(value) || value.kind !== 'video') continue;
@@ -34,7 +34,7 @@ export function reconcileVideoSourceCharacteristicsV14(project: DataRecord): voi
 }
 
 /** Validate the persisted record against the contract that produced it. */
-export function validateVideoSourceCharacteristicsV14(project: DataRecord): void {
+export function validateVideoSourceCharacteristicsV14(project: DataRecord) {
 	const sources = Array.isArray(project?.sources) ? project.sources : [];
 	for (const value of sources) {
 		if (!isRecord(value) || value.kind !== 'video') continue;
@@ -51,7 +51,7 @@ export function validateVideoSourceCharacteristicsV14(project: DataRecord): void
 }
 
 /** True when any video source carries something a probe actually reported. */
-export function projectHasReportedSourceCharacteristics(project: Readonly<DataRecord>): boolean {
+export function projectHasReportedSourceCharacteristics(project: Readonly<DataRecord>) {
 	const sources = Array.isArray(project?.sources) ? project.sources : [];
 	return sources.some((value) => isRecord(value) && value.kind === 'video'
 		&& videoSourceCharacteristicsAreReported(value.characteristics));

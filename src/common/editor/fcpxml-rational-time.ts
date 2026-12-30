@@ -9,7 +9,7 @@ export function parseFcpxmlTime(value: string): Rational {
 }
 
 /** FCPXML can retain a native media boundary without crossing a frame grid. */
-export function fcpxmlRationalTime(numerator: bigint, denominator: bigint): string {
+export function fcpxmlRationalTime(numerator: bigint, denominator: bigint) {
 	if (denominator <= 0n) throw new RangeError('An FCPXML time requires a positive denominator.');
 	if (numerator === 0n) return '0s';
 	let divisor = numerator < 0n ? -numerator : numerator;

@@ -124,7 +124,7 @@ export function reportInterchangeAnnotationOmission(
 	draft: DeliveryReportDraft,
 	project: Readonly<Record<string, unknown>>,
 	profile: 'otio' | 'fcpxml' | 'edl' | 'dawproject',
-): void {
+) {
 	const omission = interchangeAnnotationOmission(project);
 	if (!omission) return;
 	addDeliveryReportItem(draft, {
@@ -147,7 +147,7 @@ export function reportInterchangeCaptionTrackOmission(
 	project: Readonly<Record<string, unknown>>,
 	profile: 'otio' | 'fcpxml' | 'edl' | 'dawproject',
 	sequenceId?: string | null,
-): void {
+) {
 	const omission = interchangeCaptionTrackOmission(project, sequenceId);
 	if (!omission) return;
 	addDeliveryReportItem(draft, {

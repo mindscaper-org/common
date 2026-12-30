@@ -54,7 +54,7 @@ export function legacyAudioFileProfile(format: LegacyAudioFileFormat) {
 	return format === 'mp2-lsf' ? { ...profile, sampleRates: MPEG2_LAYER2_RATES } : profile;
 }
 
-export function legacyAudioFileDefaultRate(format: LegacyAudioFileFormat, preferredRate: number): number {
+export function legacyAudioFileDefaultRate(format: LegacyAudioFileFormat, preferredRate: number) {
 	const { sampleRates } = legacyAudioFileProfile(format);
 	return sampleRates.reduce((nearest, rate) => Math.abs(rate - preferredRate) < Math.abs(nearest - preferredRate) ? rate : nearest);
 }
@@ -71,7 +71,7 @@ export function normalizeLegacyAudioFileBitrate(
 	sampleRate: number,
 	channelCount: number,
 	requested?: unknown,
-): number {
+) {
 	if (format === 'ape') {
 		validateApeExportGeometry(sampleRate, channelCount);
 		return 0;

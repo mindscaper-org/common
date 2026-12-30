@@ -68,7 +68,7 @@ export async function recoverCaptureSpoolTailCleanup(
 	values: CaptureSpoolTailCleanupKeyValuePort,
 	identityValue: CaptureSpoolTailCleanupIdentity,
 	deleteTail: (firstIndex: number) => Promise<void>,
-): Promise<void> {
+) {
 	const expected = tailCleanup(identityValue);
 	const key = tailCleanupKey(expected);
 	const value = await values.get(key);

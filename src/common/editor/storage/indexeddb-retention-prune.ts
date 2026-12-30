@@ -25,7 +25,7 @@ export async function deleteIndexedDbRetentionCandidates(
 	sessionGuard: RetentionSessionGuard | undefined,
 	state: IndexedDbRetentionState,
 	validateProjectForRetention?: (project: unknown) => boolean,
-): Promise<{ removedSources: StorageRecord[]; removedBinaryRecords: StorageRecord[]; removedSourceIds: string[] }> {
+) {
 	return transact(database, [
 		'projects', 'revisions', 'settings', 'analysis', 'sources', 'sourceChunks', 'mediaAssets',
 		VIDEO_DERIVATIVE_STORE_NAME, DERIVATIVE_CACHE_ENTRY_STORE_NAME, CATALOG_ORIGINAL_ROOT_STORE_NAME,

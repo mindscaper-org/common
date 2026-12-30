@@ -152,8 +152,7 @@ export default function ImageBrushMaskEditorV1<Receipt extends ImageBrushMaskRes
 	}, [generation, owner, ownerCurrent, retire, opening]);
 	useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
 	useEffect(() => {
-		if (!snapshot.ready || snapshot.closed) return;
-		if (preview) return;
+		if (!snapshot.ready || snapshot.closed || preview) return;
 		const history = snapshot.history;
 		const opened = opening.work;
 		const pending = paintWork.current.catch(() => undefined).then(async () => {

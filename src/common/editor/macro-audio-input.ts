@@ -8,7 +8,7 @@ export interface MacroAudioInput {
 
 export type MacroAudioInputResolver = (key: string, sampleRate: number, signal: AbortSignal) => Promise<MacroAudioInput>;
 
-export function macroAudioInputKey(value: unknown): string {
+export function macroAudioInputKey(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/u.test(value)) throw new TypeError('An audio input needs a short named key.');
 	return value;
 }

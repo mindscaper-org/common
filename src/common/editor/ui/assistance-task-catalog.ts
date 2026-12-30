@@ -34,10 +34,10 @@ export const ASSISTANCE_TASKS: readonly Task[] = Object.freeze([
 	{ workflowId: 'index-video', label: 'Index Video', menu: 'tools', group: 'assistance-search', groupLabel: 'Search', video: true },
 ]);
 
-export function assistanceTaskLabel(id: AssistanceGuidedWorkflowId, copy: Copy): string {
+export function assistanceTaskLabel(id: AssistanceGuidedWorkflowId, copy: Copy) {
 	return copy[`assistanceTask.${id}`] || ASSISTANCE_TASKS.find((task) => task.workflowId === id)!.label;
 }
-export function assistanceDialogSurface(request: AssistanceDialogRequest): string {
+export function assistanceDialogSurface(request: AssistanceDialogRequest) {
 	return request.mode === 'advanced' ? 'local-assistance' : `local-assistance:${request.workflowId}`;
 }
 export function assistanceDialogRequest(surface: unknown): AssistanceDialogRequest | null {

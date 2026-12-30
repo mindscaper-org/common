@@ -19,7 +19,7 @@ export function generatorFieldMessage(name: string): LocalizedPresentationMessag
 	const [key, fallback] = Object.hasOwn(FIELDS, name) ? FIELDS[name] : ['ui.fileValidation.generatorParameter', FILE_VALIDATION_COPY.generatorParameter];
 	return { key, fallback };
 }
-export function generatorValidationFailure<Failure extends Error>(error: Failure, key: Extract<keyof typeof FILE_VALIDATION_COPY, `generator${string}`>, parameters?: LocalizedPresentationMessage['parameters']): Failure {
+export function generatorValidationFailure<Failure extends Error>(error: Failure, key: Extract<keyof typeof FILE_VALIDATION_COPY, `generator${string}`>, parameters?: LocalizedPresentationMessage['parameters']) {
 	return fileValidationFailure(error, 'editor-input', `generator-${key}`, key, parameters);
 }
 export interface GeneratorWorkerFailure {

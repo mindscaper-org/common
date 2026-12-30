@@ -14,7 +14,7 @@ const SIZE = Object.getOwnPropertyDescriptor(ArrayBuffer.prototype, 'byteLength'
  * writer's arithmetic; this extraction adds no generic equality/alpha0 bypass.
  * The caller owns incoming/candidate and the exact admitted policy. */
 export async function blendLinearMaskCurrentV1(source: Readonly<LinearWorkingPixelFrameV1>, target: Float32Array<ArrayBuffer>,
-	coverage: Uint8Array<ArrayBuffer>, policy: LinearMaskBlendPolicyCurrentV1, signal?: AbortSignal): Promise<void> {
+	coverage: Uint8Array<ArrayBuffer>, policy: LinearMaskBlendPolicyCurrentV1, signal?: AbortSignal) {
 	if (policy.kind === 'unchanged-components') return blendUnchanged(source, target, coverage, signal);
 	await blendLinearMaskCoverageV1(source, target, coverage, signal, policy.kind === 'ca-copy' ? policy : undefined);
 }

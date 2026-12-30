@@ -252,7 +252,7 @@ export function validateMasteringSequenceWithRegionIndexV23(
 }
 
 /** Refuse a delivery whose sequence is not valid, with the issues attached. */
-export function assertMasteringSequenceDeliverableV23(validation: MasteringSequenceValidation): void {
+export function assertMasteringSequenceDeliverableV23(validation: MasteringSequenceValidation) {
 	if (validation.valid) return;
 	throw new MasteringSequenceValidationError(
 		validation.issues.filter((entry) => entry.severity === 'error'),
@@ -263,7 +263,7 @@ export function assertMasteringSequenceDeliverableV23(validation: MasteringSeque
 export function masteringSequenceEntryTitle(
 	entry: MasteringSequenceEntryV23,
 	region: MasteringSequenceRegionView | null | undefined,
-): string {
+) {
 	return entry.title ?? region?.name ?? '';
 }
 

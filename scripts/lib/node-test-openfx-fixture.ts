@@ -46,7 +46,7 @@ export function openFxTestFixtureArtifacts(testFiles: readonly string[]): readon
 export async function prepareOpenFxTestFixture(
 	options: FixtureOptions,
 	build?: () => NativeBuild | null,
-): Promise<void> {
+) {
 	let cleanup: () => void = () => undefined;
 	try {
 		mkdirSync(options.fixtureRoot, { recursive: true });

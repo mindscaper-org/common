@@ -29,7 +29,7 @@ export class MediaAssetLifecycleCoordinator {
 	#maintenanceCount = 0;
 	#permanentlyClosed = false;
 
-	assertAccepting(): void {
+	assertAccepting() {
 		if (this.#permanentlyClosed) throw new Error('Media asset storage is closed.');
 		if (this.#maintenanceCount) throw new Error('Media asset storage is under maintenance.');
 	}
@@ -82,11 +82,11 @@ export class MediaAssetLifecycleCoordinator {
 		return this.beginMaintenance();
 	}
 
-	activeMediaChunkTokens(): ReadonlySet<string> {
+	activeMediaChunkTokens() {
 		return identityValues(this.#active.values(), 'mediaChunkToken');
 	}
 
-	activePaths(): ReadonlySet<string> {
+	activePaths() {
 		return identityValues(this.#active.values(), 'path');
 	}
 }

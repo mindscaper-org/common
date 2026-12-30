@@ -87,7 +87,7 @@ const PORT_SECTIONS: Readonly<Record<string, readonly AudacityPortSection[]>> = 
 const NYQUIST_PORTS = new Set(['highpass-filter', 'lowpass-filter', 'notch-filter', 'shelf-filter',
 	'noise-gate', 'multi-tap-delay', 'tremolo', 'vocoder']);
 
-export function isAudacityNyquistPort(effectType: string): boolean {
+export function isAudacityNyquistPort(effectType: string) {
 	return NYQUIST_PORTS.has(effectType);
 }
 

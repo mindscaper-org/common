@@ -105,7 +105,7 @@ export function resolveTimelineRulerScale(project: TimelineRulerProject): Timeli
 }
 
 /** Seconds between labelled ruler ticks at a zoom level, as the vendored ruler chooses them. */
-export function timelineMajorInterval(pixelsPerSecond: number): number {
+export function timelineMajorInterval(pixelsPerSecond: number) {
 	for (const [threshold, interval] of MAJOR_INTERVAL_TABLE) {
 		if (pixelsPerSecond < threshold) return interval;
 	}

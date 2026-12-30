@@ -5,7 +5,7 @@ export const VIDEO_PROXY_CLEANUP_TOMBSTONE_SCHEMA_VERSION = 1 as const;
 
 const KEY_PREFIX = 'video-proxy-cleanup-pending:';
 
-export function videoProxyCleanupTombstoneKey(bodyKeyValue: unknown): string {
+export function videoProxyCleanupTombstoneKey(bodyKeyValue: unknown) {
 	const bodyKey = String(bodyKeyValue);
 	if (typeof bodyKeyValue !== 'string'
 		|| !/^(?:video-proxy|video-timing)-sha256:[a-f0-9]{64}$/u.test(bodyKey)) {

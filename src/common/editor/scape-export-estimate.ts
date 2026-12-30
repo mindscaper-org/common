@@ -24,7 +24,7 @@ export interface ScapeArchiveSizeEntry {
  */
 export function maximumScapeStoreArchiveBytes(
 	entries: readonly ScapeArchiveSizeEntry[],
-): number {
+) {
 	if (!Array.isArray(entries)) throw new TypeError('Scape archive entries are required.');
 	maximumScapeStoreCentralDirectoryBytes(entries);
 	if (entries.length > SCAPE_ARCHIVE_LIMITS.maximumEntryCount) {
@@ -51,7 +51,7 @@ export function maximumScapeStoreArchiveBytes(
 	return Number(total);
 }
 
-export function resolveScapeBlobMaximumBytes(value: unknown): number {
+export function resolveScapeBlobMaximumBytes(value: unknown) {
 	const maximum = value == null
 		? SCAPE_WEB_CORE_BLOB_MAXIMUM_BYTES
 		: positiveSafeInteger(value, 'Scape final Blob maximum bytes');

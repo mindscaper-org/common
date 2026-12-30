@@ -12,7 +12,7 @@ interface WorkerPort {
 type CreateWorker = (url: URL) => WorkerPort;
 /** The worker pulls one PCM packet and acknowledges one write at a time. Late I/O is fenced after termination. */
 export async function runStreamedEffectWorker(request: StreamedProcessingRequest, ports: StreamedProcessingPorts, signal: AbortSignal,
-	createWorker?: CreateWorker | null): Promise<void> {
+	createWorker?: CreateWorker | null) {
 	signal.throwIfAborted(); ports.assertCurrent();
 	if (createWorker === null || !createWorker && typeof Worker === 'undefined') {
 		const { runStreamedSelectionProcessing } = await import('../../../../streamed-effects/processing.ts');

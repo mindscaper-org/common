@@ -13,7 +13,7 @@ const MODIFIED_GRID_KEYS = new Set([
 	'Home', 'End', 'Tab', 'Enter', 'F2',
 ]);
 
-export function spreadsheetOwnsKeyboard(event: SpreadsheetKey, drafting: boolean): boolean {
+export function spreadsheetOwnsKeyboard(event: SpreadsheetKey, drafting: boolean) {
 	if (drafting) return true;
 	if (event.altKey) return false;
 	if (!event.ctrlKey && !event.metaKey) return true;

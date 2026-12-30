@@ -34,7 +34,7 @@ export function planRoutedRecordingSources(
 		groups.set(item.sourceKey, group);
 	}
 	const ordered = [...groups.entries()]
-		.sort(([left], [right]) => (left === 'display' ? -1 : right === 'display' ? 1 : 0))
+		.sort(([left], [right]) => left === 'display' ? -1 : right === 'display' ? 1 : 0)
 		.map(([key, groupRoutes]) => Object.freeze({ sourceKey: key, routes: Object.freeze(groupRoutes) }));
 	return Object.freeze({
 		assigned: Object.freeze(assigned),

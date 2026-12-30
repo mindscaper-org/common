@@ -50,11 +50,9 @@ export async function prepareAutomaticRealtimeSampleRate(engine: EngineRuntimeHo
 		engine[ENGINE_ASSERT_ACTIVE]();
 		return;
 	}
-	if (engine.context && isBorrowedRealtimeContext(engine, engine.context)) return;
-	if (sampleRates.has(engine)) return;
+	if (engine.context && isBorrowedRealtimeContext(engine, engine.context) || sampleRates.has(engine)) return;
 	const rate = automaticProjectRate(engine), previous = engine.context;
-	if (!previous || rate === undefined || previous.sampleRate === rate || automaticAttempts.get(previous) === rate) return;
-	if (engine.state === 'playing' || engine.graph || hasNativePluginRealtimeContext(previous) || hasRealtimeContextBorrowers(previous)) return;
+	if (!previous || rate === undefined || previous.sampleRate === rate || automaticAttempts.get(previous) === rate || engine.state === 'playing' || engine.graph || hasNativePluginRealtimeContext(previous) || hasRealtimeContextBorrowers(previous)) return;
 	await retireRealtimeContext(engine, previous);
 	engine[ENGINE_ASSERT_ACTIVE]();
 }

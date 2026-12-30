@@ -80,11 +80,11 @@ export function readMidiTrack(value: unknown): MidiTrackData | null {
 	return normalizeMidiTrackData(data);
 }
 
-export function isMidiClip(value: unknown): boolean {
+export function isMidiClip(value: unknown) {
 	try { return readMidiClip(value) !== null; } catch { return false; }
 }
 
-export function isMidiTrack(value: unknown): boolean {
+export function isMidiTrack(value: unknown) {
 	try { return readMidiTrack(value) !== null; } catch { return false; }
 }
 
@@ -97,7 +97,7 @@ export function withMidiClipData<Value extends Carrier>(value: Value, data: Midi
 	return { ...value, opaqueExtensions: extensions };
 }
 
-export function hasCompactMidiScore(value: unknown): boolean {
+export function hasCompactMidiScore(value: unknown) {
 	const extensions = carrierExtensions(value);
 	return extensions !== null && Object.hasOwn(extensions, MIDI_COMPACT_SCORE_KEY);
 }
@@ -106,7 +106,7 @@ export function serializeMidiClipData(data: MidiClipData, compact = false): Midi
 	return packMidiScore(normalizeMidiClipData(data), compact);
 }
 
-export function withMidiTrackData<Value extends Carrier>(value: Value, data: MidiTrackData): Value {
+export function withMidiTrackData<Value extends Carrier>(value: Value, data: MidiTrackData) {
 	return withCarrierData(value, serializeMidiTrackData(data));
 }
 
@@ -250,7 +250,7 @@ export function validateProjectMidiCarriers(project: Readonly<{
 	clips: readonly unknown[];
 	binClips?: readonly unknown[];
 	sources?: readonly Readonly<Record<string, unknown>>[];
-}>): void {
+}>) {
 	for (const track of project.tracks) readMidiTrack(track);
 	const sources = project.sources;
 	let sourceIndex: Map<unknown, Readonly<Record<string, unknown>>> | undefined;

@@ -81,7 +81,7 @@ const catalogByKey = new Map(catalogRecords.map((record) => [
 ]));
 
 /** List immutable release metadata; callers cannot add trust or replace bytes. */
-export function listReviewedEffectCatalog(): readonly ReviewedEffectCatalogEntry[] {
+export function listReviewedEffectCatalog() {
 	return Object.freeze(catalogRecords.map(({ descriptor }) => descriptor));
 }
 

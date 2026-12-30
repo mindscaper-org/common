@@ -53,7 +53,7 @@ export function centeredImageGeometryAspectCropV1(width: number, height: number,
 		width: selectedWidth, height: selectedHeight });
 }
 
-export function imageGeometryDimensionV1(value: number): void {
+export function imageGeometryDimensionV1(value: number) {
 	if (!isSafeIntegerInRange(value, 1) || value > PIXEL_FRAME_HARD_LIMITS_V1.maximumSidePixels) {
 		throw new RangeError('Image geometry dimension must be a positive bounded integer.');
 	}

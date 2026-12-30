@@ -69,7 +69,7 @@ export function createNativePluginStateCaptureProvider(
 export async function quiesceNativePluginState(
 	owner: NativePluginStateQuiescenceOwner,
 	purpose: NativePluginStateQuiescencePurpose,
-): Promise<void> {
+) {
 	const key = ownerKey(owner);
 	if (!hasLiveNativePluginState(owner.project)) return;
 	const provider = providers.get(key);
@@ -82,7 +82,7 @@ export async function quiesceNativePluginState(
 	}
 }
 
-export function hasLiveNativePluginState(project: unknown): boolean {
+export function hasLiveNativePluginState(project: unknown) {
 	const states = (project as { readonly nativePluginStates?: unknown } | null)?.nativePluginStates;
 	return Array.isArray(states) && states.some((state) => {
 		const row = state as Readonly<Record<string, unknown>> | null;

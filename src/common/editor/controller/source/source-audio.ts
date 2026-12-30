@@ -187,12 +187,9 @@ export function isStreamableStoredSource(
 	source: StoredAudioSourceCandidate | null | undefined,
 	metadata: StoredSourceMetadata | null | undefined,
 ): source is StoredAudioSource {
-	if (!metadata || typeof metadata !== 'object') return false;
-	if (!isStoredAudioSource(source) || isUnboundInterchangeAudioSource(source) || typeof metadata.id !== 'string') return false;
+	if (!metadata || typeof metadata !== 'object' || !isStoredAudioSource(source) || isUnboundInterchangeAudioSource(source) || typeof metadata.id !== 'string') return false;
 	const chunkFrames = Object.hasOwn(metadata, 'chunkFrames') ? metadata.chunkFrames : source.chunkFrames;
-	if (!Number.isSafeInteger(chunkFrames) || Number(chunkFrames) <= 0 || Number(chunkFrames) > SOURCE_CHUNK_FRAMES) return false;
-	if ((metadata.frameCount ?? metadata.frameLength) !== source.frameCount || metadata.channelCount !== source.channelCount) return false;
-	if (metadata.sampleRate != null && metadata.sampleRate !== source.sampleRate) return false;
+	if (!Number.isSafeInteger(chunkFrames) || Number(chunkFrames) <= 0 || Number(chunkFrames) > SOURCE_CHUNK_FRAMES || (metadata.frameCount ?? metadata.frameLength) !== source.frameCount || metadata.channelCount !== source.channelCount || metadata.sampleRate != null && metadata.sampleRate !== source.sampleRate) return false;
 	return metadata.chunkCount === Math.ceil(source.frameCount / Number(chunkFrames));
 }
 
@@ -200,8 +197,7 @@ export function isStreamableStoredSource(
 export function isStoredAudioSource(
 	source: StoredAudioSourceCandidate | null | undefined,
 ): source is StoredAudioSource {
-	if (!source || typeof source !== 'object' || typeof source.id !== 'string') return false;
-	if (source.storageKey !== undefined && typeof source.storageKey !== 'string') return false;
+	if (!source || typeof source !== 'object' || typeof source.id !== 'string' || source.storageKey !== undefined && typeof source.storageKey !== 'string') return false;
 	return Number.isSafeInteger(source.frameCount) && Number(source.frameCount) >= 0
 		&& Number.isSafeInteger(source.channelCount) && Number(source.channelCount) > 0
 		&& Number.isSafeInteger(source.sampleRate) && Number(source.sampleRate) > 0

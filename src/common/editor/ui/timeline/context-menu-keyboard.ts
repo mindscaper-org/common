@@ -10,7 +10,7 @@ export interface ContextMenuKeyboardEvent {
 }
 
 /** Native menu entry leaves modified and already-owned chords with their command. */
-export function isContextMenuKey(event: ContextMenuKeyboardEvent): boolean {
+export function isContextMenuKey(event: ContextMenuKeyboardEvent) {
 	return !event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.altKey
 		&& (event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey));
 }

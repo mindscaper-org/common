@@ -44,7 +44,7 @@ function channelReading(db: number, peak?: number): Readonly<{ level: number; cl
 }
 
 /** Compare raw sampled inputs first; changed or differently shaped inputs retain exact display parity. */
-export function sameMeterChannelDisplay(left: ChannelMeterSource, right: ChannelMeterSource): boolean {
+export function sameMeterChannelDisplay(left: ChannelMeterSource, right: ChannelMeterSource) {
 	if (left && right && 'channels' in left && 'channels' in right && left.channels.length && right.channels.length) {
 		const leftFirst = left.channels[0].peak, rightFirst = right.channels[0].peak;
 		const leftSecond = left.channels.length === 1 ? leftFirst : left.channels[1].peak;

@@ -177,7 +177,7 @@ export function createConsolidatePlan(request: ConsolidatePlanRequest): Consolid
 		});
 	}
 
-	plans.sort((left, right) => (left.sourceId < right.sourceId ? -1 : left.sourceId > right.sourceId ? 1 : 0));
+	plans.sort((left, right) => left.sourceId < right.sourceId ? -1 : left.sourceId > right.sourceId ? 1 : 0);
 	const copy = plans.filter((plan) => plan.disposition === 'copy');
 	const unreachable = plans.filter((plan) => plan.disposition === 'unreachable');
 
@@ -220,7 +220,7 @@ function entry(
 }
 
 function asRecords(value: unknown): readonly Readonly<Record<string, unknown>>[] {
-	return (arrayOrEmpty(value))
+	return arrayOrEmpty(value)
 		.filter((entryValue): entryValue is Readonly<Record<string, unknown>> => (
 			Boolean(entryValue) && typeof entryValue === 'object'
 		));

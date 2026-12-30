@@ -27,7 +27,7 @@ const CANCELLATION_TIMEOUT_MS = 20_000;
 const ROW_STATUSES = new Set(['started', 'completed', 'failed', 'cancelled', 'skipped']);
 
 function errorText(value: unknown) {
-	return (thrownValueMessage(value)).slice(0, 1000);
+	return thrownValueMessage(value).slice(0, 1000);
 }
 
 function writeLine(fd: number, line: string) {

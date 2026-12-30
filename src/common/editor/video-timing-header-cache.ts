@@ -8,12 +8,12 @@ const recent = new Set<VideoTimingHeaderCache>();
 const authorities = new WeakMap<Blob, () => void>();
 
 /** A pathless desktop selection can cache only while its original read grant remains live. */
-export function registerVideoTimingReadAuthority(blob: Blob, assertReadable: () => void): void {
+export function registerVideoTimingReadAuthority(blob: Blob, assertReadable: () => void) {
 	if (authorities.has(blob)) throw new Error('A video read authority is already registered.');
 	authorities.set(blob, assertReadable);
 }
 
-export function assertVideoTimingReadAuthority(blob: Blob): void { authorities.get(blob)?.(); }
+export function assertVideoTimingReadAuthority(blob: Blob) { authorities.get(blob)?.(); }
 
 /** Only immutable native bodies can share read results across independent scans. */
 export function videoTimingHeaderCache(blob: Blob): VideoTimingHeaderCache | null {
@@ -38,7 +38,7 @@ function touch(cache: VideoTimingHeaderCache) {
 /** At most 2 MiB of copied header pages per owner; encoded read-ahead is never retained here. */
 class VideoTimingHeaderCache {
 	readonly #pages = new Map<number, Uint8Array>();
-	clear(): void { this.#pages.clear(); }
+	clear() { this.#pages.clear(); }
 	read(offset: number, length: number): Uint8Array | null {
 		if (length > PAGE_BYTES) return null;
 		touch(this);
@@ -59,7 +59,7 @@ class VideoTimingHeaderCache {
 		output.set(second.subarray(0, tail), PAGE_BYTES - localStart);
 		return output;
 	}
-	remember(offset: number, length: number, windowOffset: number, bytes: Uint8Array): void {
+	remember(offset: number, length: number, windowOffset: number, bytes: Uint8Array) {
 		if (length > PAGE_BYTES) return;
 		touch(this);
 		for (let start = Math.floor(offset / PAGE_BYTES) * PAGE_BYTES; start < offset + length; start += PAGE_BYTES) {

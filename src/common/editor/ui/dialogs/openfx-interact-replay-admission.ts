@@ -6,7 +6,7 @@ import type { OfxInteractEventV1 } from '../../native-ofx-host-contract.ts';
 /** Each admitted press must leave room for its release and the blur that commits. */
 export function canAppendOpenFxInteractEvent(
 	history: readonly OfxInteractEventV1[], event: OfxInteractEventV1,
-): boolean {
+) {
 	if (history.length >= OFX_INTERACT_MAXIMUM_EVENTS_V1) return false;
 	if (event.kind === 'focus' && !event.focused) return true;
 	const buttons = new Set<number>();

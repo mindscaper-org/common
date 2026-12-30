@@ -18,12 +18,12 @@ export function createMidiFileNoteOrderGuard() {
 	let port = 0;
 	let device = '';
 	return {
-		register(on: MidiPortTickEvent, off: MidiPortTickEvent): void {
+		register(on: MidiPortTickEvent, off: MidiPortTickEvent) {
 			const release = { tick: off.tick, velocity: off.data[1] };
 			notes.set(on, release);
 			notes.set(off, release);
 		},
-		observe(event: MidiPortTickEvent): void {
+		observe(event: MidiPortTickEvent) {
 			if (event.status === 255 && event.metaType === 9) device = JSON.stringify(event.data);
 			else if (event.status === 255 && event.metaType === 0x21 && event.data.length === 1) port = event.data[0];
 			const type = event.status & 240;

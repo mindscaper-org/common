@@ -152,7 +152,7 @@ export function asPlainNativeRealtimeRecord(value: unknown, subject: string): Re
  * a key explosion out of a limit that is stated in bytes. An accessor is charged
  * as absent rather than invoked, so nothing here runs a peer's code.
  */
-export function assertBoundedNativeRealtimeEnvelope(record: Readonly<Record<string, unknown>>, subject: string): void {
+export function assertBoundedNativeRealtimeEnvelope(record: Readonly<Record<string, unknown>>, subject: string) {
 	let bytes = 0;
 	for (const key of Object.getOwnPropertyNames(record)) {
 		const descriptor = Object.getOwnPropertyDescriptor(record, key);
@@ -164,7 +164,7 @@ export function assertBoundedNativeRealtimeEnvelope(record: Readonly<Record<stri
 	}
 }
 
-export function assertClosedNativeRealtimeKeySet(record: Readonly<Record<string, unknown>>, allowed: ReadonlySet<string>, subject: string): void {
+export function assertClosedNativeRealtimeKeySet(record: Readonly<Record<string, unknown>>, allowed: ReadonlySet<string>, subject: string) {
 	if (Object.getOwnPropertySymbols(record).length > 0) throw nativeRealtimeError('UNKNOWN_KEY', `A ${subject} must not carry symbol keys.`);
 	for (const key of Object.getOwnPropertyNames(record)) {
 		if (!allowed.has(key)) throw nativeRealtimeError('UNKNOWN_KEY', `Unknown ${subject} key ${JSON.stringify(key)}.`, key);
@@ -178,7 +178,7 @@ export function readNativeRealtimeField(record: Readonly<Record<string, unknown>
 	return descriptor.value;
 }
 
-export function boundedNativeRealtimeInteger(value: unknown, field: string, minimum: number, maximum: number): number {
+export function boundedNativeRealtimeInteger(value: unknown, field: string, minimum: number, maximum: number) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < minimum || value > maximum) {
 		throw nativeRealtimeError('INVALID_FIELD', `${field} must be a safe integer in [${minimum}, ${maximum}], received ${describeNativeRealtimeValue(value)}.`, field);
 	}
@@ -219,7 +219,7 @@ function sharesSamples(first: Float32Array, second: Float32Array) {
 		&& second.byteOffset < first.byteOffset + first.byteLength;
 }
 
-export function assertOrdinaryNativeRealtimeBuffer(buffer: ArrayBufferLike, field: string): void {
+export function assertOrdinaryNativeRealtimeBuffer(buffer: ArrayBufferLike, field: string) {
 	if (buffer instanceof ArrayBuffer) return;
 	if (typeof SharedArrayBuffer !== 'undefined' && buffer instanceof SharedArrayBuffer) {
 		throw nativeRealtimeError('SHARED_MEMORY_FORBIDDEN', `${field} must not be backed by SharedArrayBuffer.`, field);
@@ -249,16 +249,16 @@ export function isNativeRealtimeCloseReason(value: unknown): value is NativeReal
 	return typeof value === 'string' && (NATIVE_REALTIME_CLOSE_REASONS as readonly string[]).includes(value);
 }
 
-export function nativeRealtimeError(code: NativeRealtimeErrorCode, message: string, field = ''): NativeRealtimeProtocolError {
+export function nativeRealtimeError(code: NativeRealtimeErrorCode, message: string, field = '') {
 	return new NativeRealtimeProtocolError(code, message, field);
 }
 
 /** Keeps a thrown cause typed, so no close path has to discard why it closed. */
-export function asNativeRealtimeError(error: unknown): NativeRealtimeProtocolError {
+export function asNativeRealtimeError(error: unknown) {
 	return error instanceof NativeRealtimeProtocolError ? error : nativeRealtimeError('INVALID_FIELD', String(error));
 }
 
-export function describeNativeRealtimeValue(value: unknown): string {
+export function describeNativeRealtimeValue(value: unknown) {
 	if (typeof value === 'string') return JSON.stringify(value);
 	if (isObjectValue(value)) return Object.prototype.toString.call(value);
 	return String(value);

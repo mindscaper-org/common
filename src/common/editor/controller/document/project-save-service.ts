@@ -474,8 +474,7 @@ export function createProjectSaveService<Project extends ProjectSaveSnapshot>(
 				throw new ProjectSaveConflictError();
 			}
 		} catch (error) {
-			if (!ownsProjectSaveEpoch(projectId, projectSaveEpoch)) return;
-			if (!ownsWriteFence(projectId, writeFence) && !(error instanceof ProjectSaveConflictError)) return;
+			if (!ownsProjectSaveEpoch(projectId, projectSaveEpoch) || !ownsWriteFence(projectId, writeFence) && !(error instanceof ProjectSaveConflictError)) return;
 			if (canPublishStatus()) notify(() => dependencies.publish('dirty'));
 			reportFailure(error);
 			throw error;

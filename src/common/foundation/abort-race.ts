@@ -10,7 +10,7 @@ export function raceAbortableRead<Value>(
 	read: () => PromiseLike<Value> | Value,
 	signal?: AbortSignal,
 	invocation: AbortableReadInvocation = 'deferred',
-): Promise<Value> {
+) {
 	return raceAbortable(read, signal, signalAbortReason, invocation);
 }
 

@@ -37,7 +37,7 @@ export function parseVideoRetimeExactMapInput(
 export function formatVideoRetimeExactMapInput(
 	value: unknown,
 	bounds: VideoRetimeExactMapBounds,
-): string {
+) {
 	const candidate = value === null ? {
 		feature: 'video-retime',
 		version: 2,

@@ -32,7 +32,7 @@ const NOTE_COPY_KEYS = Object.freeze({
  */
 export function SourcePropertiesPanel({ source, copy, onReprobe = null, disabled = false }) {
 	const view = React.useMemo(
-		() => (source ? resolveVideoSourcePropertiesView(source) : null),
+		() => source ? resolveVideoSourcePropertiesView(source) : null,
 		[source],
 	);
 	const [outcome, setOutcome] = React.useState(null);

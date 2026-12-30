@@ -112,12 +112,12 @@ export function enableOfxPlugin(record: OfxConsentRecordV1): OfxConsentRecordV1 
 	return record.state === 'enabled' ? record : next(record, 'enabled');
 }
 
-export function revokeOfxPlugin(record: OfxConsentRecordV1): OfxConsentRecordV1 {
+export function revokeOfxPlugin(record: OfxConsentRecordV1) {
 	return record.state === 'quarantined' ? record : next(record, 'revoked');
 }
 
 /** Only the host may run a plug-in, and only in exactly one state. */
-export function ofxPluginMayRun(record: OfxConsentRecordV1): boolean {
+export function ofxPluginMayRun(record: OfxConsentRecordV1) {
 	return record.state === 'enabled';
 }
 

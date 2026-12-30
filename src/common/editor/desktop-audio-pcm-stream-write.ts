@@ -10,7 +10,7 @@ export type DesktopPcmStreamProducer = (write: DesktopPcmStreamWrite) => Promise
 /** Coalesce small render quanta, splitting larger windows, with one native write in flight. */
 export async function writeDesktopPcmStream(produce: DesktopPcmStreamProducer, plan: DesktopAudioStreamPlan,
 	settings: FfmpegOutputStreamOptions, write: (bytes: Uint8Array) => Promise<void>,
-): Promise<void> {
+) {
 	const capacity = DESKTOP_AUDIO_STREAM_MAXIMUM_PACKET_FRAMES;
 	const scratch = Array.from({ length: plan.tuple.channelCount }, () => new Float32Array(capacity));
 	let buffered = 0; let received = 0;

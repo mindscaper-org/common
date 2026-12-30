@@ -16,7 +16,7 @@ export async function disposeFramescaperNativeDelivery(controller: Controller): 
 	// Disposal may not erase a failed native capability. The same dialog remains available to retry cleanup.
 	await session.operation.dispose(); session.close();
 }
-export function openFramescaperNativeDelivery(controller: Controller, context: Context): void {
+export function openFramescaperNativeDelivery(controller: Controller, context: Context) {
 	if (active && !active.operation.canClose()) return; active?.close();
 	const focus = document.activeElement, host = document.createElement('div'); document.body.append(host); const root = createRoot(host);
 	const operation = createFramescaperNativeDeliverySession();

@@ -30,7 +30,7 @@ export type ImageDevelopFrameOptionsV3 = ImageDevelopFrameOptionsV2;
  * before the one staged copy becomes current or any brush body is borrowed. */
 export function withImageDevelopFrameV3<Result>(value: unknown,
 	consume: (view: Readonly<ImageDevelopFrameViewV1>) => Result | Promise<Result>,
-	profile: ImageDevelopFrameProfile, optionsValue: ImageDevelopFrameOptionsV3 = {}): Promise<Result> {
+	profile: ImageDevelopFrameProfile, optionsValue: ImageDevelopFrameOptionsV3 = {}) {
 	return withImageDevelopFrameFixedKernelV1(value, consume, profile, optionsValue, 'legacy');
 }
 

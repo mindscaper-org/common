@@ -7,7 +7,7 @@ import type { SkinId } from '../../skin-preferences.ts';
 import { resolveSkinTheme } from './skin-themes.ts';
 
 /** Audacity's theme sample: inset window, text card and neutral/accent buttons. */
-export function appearancePreview(skin: SkinId, mode: 'light' | 'dark'): string {
+export function appearancePreview(skin: SkinId, mode: 'light' | 'dark') {
 	const theme = resolveSkinTheme(skin, mode);
 	if (skin === 'retro') return retroPreview(theme);
 	const background = theme.background.surface.default;

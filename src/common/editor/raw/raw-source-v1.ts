@@ -11,7 +11,7 @@ export type RawSourceAdmissionV1 = Readonly<{
 export const RAW_SOURCE_FILE_ACCEPT_V1 = '.dng,.crw,image/x-adobe-dng,image/x-canon-crw';
 
 /** Inverse of LibRaw 0.22.2 metadata/tiff.cpp's EXIF orientation mapping. */
-export function rawFlipExifOrientationV1(value: unknown): number {
+export function rawFlipExifOrientationV1(value: unknown) {
 	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 0, 7)) throw new RangeError('RAW orientation requires a native flip scalar from zero through seven.');
 	return [1, 2, 4, 3, 5, 8, 6, 7][value];
 }

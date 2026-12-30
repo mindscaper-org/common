@@ -1,12 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import type { FileSizeWarningOptions } from '../controller/shared/file-size-warning.ts';
 
-export function createProjectStoreId(prefix: string): string {
+export function createProjectStoreId(prefix: string) {
 	if (globalThis.crypto?.randomUUID) return `${prefix}-${globalThis.crypto.randomUUID()}`;
 	return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 }
 
-export function reportDesktopProjectLocalCleanupError(): void {
+export function reportDesktopProjectLocalCleanupError() {
 	globalThis.console?.error?.('A deleted desktop project could not be removed from this product local cache.');
 }
 

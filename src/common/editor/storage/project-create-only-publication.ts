@@ -42,7 +42,7 @@ export async function deleteStoreProjectIfCurrent(
 	lifecycle: LinkedOriginalStoreService,
 	repository: ProjectRepositoryPort,
 	project: ProjectDocument,
-): Promise<boolean> {
+) {
 	return deleteProjectWithExpectedSnapshot(lifecycle, project, () => repository.deleteIfCurrent?.(project));
 }
 
@@ -50,7 +50,7 @@ export async function deleteStoreProjectSnapshot(
 	lifecycle: LinkedOriginalStoreService,
 	repository: ProjectRepositoryPort,
 	project: ProjectDocument,
-): Promise<boolean> {
+) {
 	return deleteProjectWithExpectedSnapshot(lifecycle, project, () => repository.deleteSnapshot?.(project));
 }
 

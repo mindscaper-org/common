@@ -35,7 +35,7 @@ export class AnalysisCacheRoutingRepository {
 		return this.#values.get(key);
 	}
 
-	delete(key: string): Promise<void> {
+	delete(key: string) {
 		if (isTransientAnalysisCacheNamespaceKey(key)) return this.#transients.delete(key);
 		if (isTransientAnalysisCacheEntryNamespaceKey(key)) return Promise.resolve();
 		return this.#values.delete(key);

@@ -6,7 +6,7 @@ import type { VideoEffectGraphContext } from './video-effect-ffmpeg.ts';
 
 /** Keep exact input and warped output alpha out of swscale's packed/planar
  * conversion. Both alpha planes cross only extract/merge operations. */
-export function appendLensDistortionFfmpegOperationV1(context: VideoEffectGraphContext): void {
+export function appendLensDistortionFfmpegOperationV1(context: VideoEffectGraphContext) {
 	const operation = record(context.operation, 'lens FFmpeg operation', ['kind', 'effect']);
 	if (field(operation, 'kind', 'lens FFmpeg operation') !== 'lens-distortion-v1') throw new TypeError('Unsupported lens FFmpeg operation.');
 	const expression = lensDistortionVideoFfmpegFilterV1(field(operation, 'effect', 'lens FFmpeg operation'), context.width, context.height);
@@ -23,7 +23,7 @@ export function appendLensDistortionFfmpegOperationV1(context: VideoEffectGraphC
 
 /** Four explicit zero-extended taps carry both alpha and premultiplied RGB.
  * geq's own edge clamping and interpolation never select the image support. */
-export function lensDistortionVideoFfmpegFilterV1(value: unknown, width: number, height: number): string {
+export function lensDistortionVideoFfmpegFilterV1(value: unknown, width: number, height: number) {
 	const effect = prepareLensDistortionEffectV1(value);
 	if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width < 1 || height < 1 || width > 65_536 || height > 65_536
 		|| width * height > 33_554_432) throw new RangeError('Lens distortion requires bounded image dimensions.');

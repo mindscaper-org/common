@@ -28,7 +28,7 @@ export function captureLinearOutputPlanesV1(sourceValue: unknown, descriptor: Li
  * output. The reusable scalar destination is not a frame allocation. Graphic
  * bytes are decoded before filtering; native source RGB is never encoded. */
 export function sampleLinearOutputV1(source: Float32Array<ArrayBuffer> | Uint8Array<ArrayBuffer>, width: number, height: number,
-	x: number, y: number, encodedGraphic: boolean, output: LinearOutputSampleV1): void {
+	x: number, y: number, encodedGraphic: boolean, output: LinearOutputSampleV1) {
 	const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
 	let alpha = 0, red = 0, green = 0, blue = 0;
 	for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {

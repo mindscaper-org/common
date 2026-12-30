@@ -51,7 +51,7 @@ export async function probeVideoOpusTail(
 	} finally { if (encoder.state !== 'closed') encoder.close(); }
 }
 
-export function videoOpusInputExtent(frames: number, preSkip: number | null): number {
+export function videoOpusInputExtent(frames: number, preSkip: number | null) {
 	if (preSkip === null) return frames;
 	const padded = Math.ceil((frames + preSkip) / VIDEO_OPUS_PACKET_FRAMES) * VIDEO_OPUS_PACKET_FRAMES;
 	if (!Number.isSafeInteger(padded)) throw new RangeError('The Opus padded audio extent is too large.');
@@ -67,7 +67,7 @@ export async function writeResampledVideoOpus(options: Readonly<{
 	encodeFrames: number;
 	read(offset: number, frames: number): Promise<Uint8Array<ArrayBuffer>>;
 	write(chunk: VideoMediabunnyPcmChunk): Promise<void>;
-}>): Promise<void> {
+}>) {
 	const { inputSampleRate, channelCount, sourceFrames, resampledFrames, encodeFrames, read, write } = options;
 	const frameBytes = channelCount * SAMPLE_BYTES;
 	const { createSampleRateConverter } = await import('./sample-rate/converter.ts');

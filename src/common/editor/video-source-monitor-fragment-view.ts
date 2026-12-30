@@ -19,7 +19,7 @@ type FragmentPlaybackOptions = Readonly<{ maximumBytes?: number; standardSampleE
 
 export async function prepareFragmentPlaybackView(
 	file: Blob, timing: FragmentPlaybackClock, signal: AbortSignal, options?: FragmentPlaybackOptions,
-): Promise<Blob | null> {
+) {
 	return (await prepareQualifiedFragmentPlaybackView(file, timing, signal, options))?.blob ?? null;
 }
 

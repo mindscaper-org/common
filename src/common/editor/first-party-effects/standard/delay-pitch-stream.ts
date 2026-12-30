@@ -43,8 +43,8 @@ export function createDelayPitchStream(runtime: StaffPadWasmRuntime, sampleRate:
 	catch (error) { releaseNative(); throw error; }
 	return {
 		reset,
-		dispose(): void { for (const session of sessions) session.destroy(); sessions.length = 0; releaseNative(); },
-		processFrame(samples: Float64Array): void {
+		dispose() { for (const session of sessions) session.destroy(); sessions.length = 0; releaseNative(); },
+		processFrame(samples: Float64Array) {
 			for (let channel = 0; channel < channelCount; channel++) input[channel][received] = samples[channel];
 			received++;
 			if (received === required) {

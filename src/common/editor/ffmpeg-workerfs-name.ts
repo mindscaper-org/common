@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 /** Keep the mounted WORKERFS name identical to the path passed to FFmpeg. */
-export function safeFfmpegWorkerFsName(value: unknown, fallback: string): string {
+export function safeFfmpegWorkerFsName(value: unknown, fallback: string) {
 	const normalized = normalizeWorkerFsName(value);
 	if (isWorkerFsFileName(normalized)) return normalized;
 	const normalizedFallback = normalizeWorkerFsName(fallback);

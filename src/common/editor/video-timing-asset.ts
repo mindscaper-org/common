@@ -261,7 +261,7 @@ export class VideoTimingAssetStore {
 		return this.#records.get(reference.storageKey)!.bytes.slice();
 	}
 
-	async importAsset(reference: VideoTimingAssetReference, input: Uint8Array): Promise<void> {
+	async importAsset(reference: VideoTimingAssetReference, input: Uint8Array) {
 		const normalized = normalizeVideoTimingAssetReference(reference);
 		validateVideoTimingAssetBytes(normalized, input);
 		const existing = this.#records.get(normalized.storageKey);
@@ -284,7 +284,7 @@ export class VideoTimingAssetStore {
 	}
 
 	/** Test-only byte mutation exercises corrupt-asset degradation without weakening publication. */
-	testingCorrupt(storageKey: string, offset: number): void {
+	testingCorrupt(storageKey: string, offset: number) {
 		const key = timingStorageKey(storageKey);
 		const record = this.#records.get(key);
 		if (!record) throw new ReferenceError('The timing asset is missing.');

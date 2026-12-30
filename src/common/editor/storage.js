@@ -437,8 +437,7 @@ export class AudioEditorProjectStore {
 
 	async requestPersistentStorage() {
 		this.#assertOpen();
-		if (this.backend !== 'indexeddb') return false;
-		if (!this.storageManager?.persist) return false;
+		if (this.backend !== 'indexeddb' || !this.storageManager?.persist) return false;
 		try {
 			return Boolean(await this.storageManager.persist());
 		} catch {
@@ -453,8 +452,7 @@ export class AudioEditorProjectStore {
 
 	async queryPersistentStorage() {
 		this.#assertOpen();
-		if (this.backend !== 'indexeddb') return null;
-		if (!this.storageManager?.persisted) return null;
+		if (this.backend !== 'indexeddb' || !this.storageManager?.persisted) return null;
 		try {
 			return Boolean(await this.storageManager.persisted());
 		} catch {

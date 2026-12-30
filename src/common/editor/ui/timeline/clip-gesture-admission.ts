@@ -6,7 +6,7 @@ interface Track {
 }
 
 /** The canonical transaction protects every participating clip's owning track. */
-export function clipGestureBlocked(project: { readonly tracks: readonly Track[] }, clipIds: readonly string[]): boolean {
+export function clipGestureBlocked(project: { readonly tracks: readonly Track[] }, clipIds: readonly string[]) {
 	const participants = new Set(clipIds);
 	return project.tracks.some(track => track.locked === true
 		&& track.clipIds?.some(id => participants.has(id)));

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-export function isUsedApplicationAsset(name: string, origin: string, kind: 'fonts' | 'assets' = 'assets'): boolean {
+export function isUsedApplicationAsset(name: string, origin: string, kind: 'fonts' | 'assets' = 'assets') {
 	try {
 		const url = new URL(name);
 		return url.origin === origin && !url.search && !url.hash && name === url.href

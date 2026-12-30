@@ -25,7 +25,7 @@ export function useWorkspaceFileAdmission(controller: WorkspaceFileAdmissionCont
 }
 
 /** Keep selected files until the editor can admit a new open operation. */
-export async function waitForWorkspaceFileAdmission(controller: WorkspaceFileAdmissionController | null, signal: AbortSignal): Promise<void> {
+export async function waitForWorkspaceFileAdmission(controller: WorkspaceFileAdmissionController | null, signal: AbortSignal) {
 	await raceAbortablePromise(Promise.resolve(controller?.ready), signal);
 	signal.throwIfAborted();
 	if (!controller?.getSnapshot || !controller.subscribe) return;

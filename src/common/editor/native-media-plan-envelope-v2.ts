@@ -87,7 +87,7 @@ const FIELDS = Object.freeze([
 export function createNativeMediaPlanEnvelopeV2(
 	value: unknown,
 	timingSidecars?: UnifiedExactRenderTimingSidecars,
-): NativeMediaPlanEnvelopeV2 {
+) {
 	return createNativeMediaPlanEnvelopeAndPayloadV2(value, timingSidecars).envelope;
 }
 
@@ -115,7 +115,7 @@ export function createNativeMediaPlanEnvelopeWithDeferredTimingReferencesV2(valu
 }
 
 /** Reuse only detached immutable snapshots issued by this module; external plans still admit fully. */
-export function prepareNativeMediaPlanEnvelopeWithDeferredTimingReferencesV2(value: unknown): NativeMediaPlanEnvelopeV2 {
+export function prepareNativeMediaPlanEnvelopeWithDeferredTimingReferencesV2(value: unknown) {
 	return isObjectValue(value) && OWNED_PLANS.get(value)
 		|| createNativeMediaPlanEnvelopeWithDeferredTimingReferencesV2(value);
 }

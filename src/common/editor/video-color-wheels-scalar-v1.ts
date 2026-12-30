@@ -51,7 +51,7 @@ export function prepareScalarColorWheelsGradeV1(value: unknown): Readonly<Scalar
 }
 
 /** The exact owning scalar is shared by CPU pixels and transient GPU/GEQ tables. */
-export function scalarColorWheelsByteV1(prepared: ScalarColorWheelsGradeV1, byte: number, channel: 0 | 1 | 2): number {
+export function scalarColorWheelsByteV1(prepared: ScalarColorWheelsGradeV1, byte: number, channel: 0 | 1 | 2) {
 	if (!PREPARED.has(prepared)) throw new TypeError('Scalar color wheels require their owning admitted grade.');
 	if (!Number.isInteger(byte) || byte < 0 || byte > 255 || (channel !== 0 && channel !== 1 && channel !== 2)) {
 		throw new RangeError('Invalid scalar color wheel byte channel.');

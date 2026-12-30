@@ -102,7 +102,7 @@ export function createStripAnalysisScheduler(optionsValue: unknown): StripAnalys
 				eligibleCount,
 			});
 		},
-		reset(): void {
+		reset() {
 			cursor = 0;
 		},
 	});

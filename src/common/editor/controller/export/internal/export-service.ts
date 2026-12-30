@@ -121,8 +121,7 @@ export function createEditorExportService(runtime: ExportServiceRuntime) {
 		executionOwner: 'direct' | 'persistent' = 'direct',
 	) {
 		if (action === 'cancel') {
-			if (exportOwner !== null && exportOwner !== executionOwner) return;
-			if (exportOwner === null && executionOwner === 'persistent' && state.exportAbort) return;
+			if (exportOwner !== null && exportOwner !== executionOwner || exportOwner === null && executionOwner === 'persistent' && state.exportAbort) return;
 			state.exportGeneration += 1;
 			state.exportAbort?.abort();
 			state.exportAbort = null;

@@ -8,6 +8,6 @@
  * packaged renderers while leaving the prelude as an independently observable
  * first-party script for coverage.
  */
-export function macroPreludeImportSource(moduleUrl: string, documentUrl: string): string {
+export function macroPreludeImportSource(moduleUrl: string, documentUrl: string) {
 	return `import ${JSON.stringify(new URL(moduleUrl, documentUrl).href)};`;
 }

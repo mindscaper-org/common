@@ -376,7 +376,7 @@ export class OpfsSyncWorkerRuntime {
 		return origin();
 	}
 
-	async #fileHandle(path: string): Promise<SyncFileHandleLike> {
+	async #fileHandle(path: string) {
 		return syncFileHandle(await this.#directory!.getFileHandle(path));
 	}
 
@@ -388,7 +388,7 @@ export class OpfsSyncWorkerRuntime {
 		return writer;
 	}
 
-	#assertInitialized(): void {
+	#assertInitialized() {
 		if (!this.#directory) throw new Error('The OPFS worker is not initialized.');
 	}
 

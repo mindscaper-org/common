@@ -6,7 +6,7 @@ export function assertMatchingExportDataGraph(
 	right: unknown,
 	name: string,
 	canonicalProject: 'canonical project' | 'canonical retime project',
-): void {
+) {
 	const pending: Array<readonly [unknown, unknown]> = [[left, right]];
 	const paired = new WeakMap<object, object>();
 	let nodeCount = 0;

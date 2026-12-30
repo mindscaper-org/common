@@ -290,7 +290,7 @@ export function createGroupedEditorActions(scope: EditorActionRuntime) {
 			loopToSelection: setLoopRegionToSelection,
 			selectionToLoop: setSelectionToLoopRegion,
 			setLoopInOut: setLoopRegionInOut,
-			toggleSelectionFollowsLoop: toggleSelectionFollowsLoop,
+			toggleSelectionFollowsLoop,
 			toggleMetronome,
 		}),
 		recording: createRecordingActionFacade(scope, restricted),
@@ -324,7 +324,7 @@ export function createGroupedEditorActions(scope: EditorActionRuntime) {
 		timeline: Object.freeze({
 			...selection,
 			setView: setTimelineView,
-			setAllTracksView: setAllTracksView,
+			setAllTracksView,
 			toggleRms: toggleRmsWaveform,
 			toggleVerticalRulers,
 			toggleScrollViewToPlayhead,

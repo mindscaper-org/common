@@ -94,7 +94,7 @@ const FIELD_KEYS = new Map([...ID3_DESCRIPTIVE_FIELDS.map(field => field.key), .
 	.map(key => [normalizedKey(key), key]));
 for (const [alias, key] of [['track', 'trackNumber'], ['disc', 'discNumber'], ['comment', 'comments']] as const) FIELD_KEYS.set(alias, key);
 
-export function isId3ProjectTag(key: string): boolean {
+export function isId3ProjectTag(key: string) {
 	return FIELD_KEYS.has(normalizedKey(key));
 }
 

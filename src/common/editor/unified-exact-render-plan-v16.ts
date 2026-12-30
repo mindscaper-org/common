@@ -32,7 +32,7 @@ export function assertUnifiedExactRenderPlanV16(value: unknown,
 }
 
 export function canonicalizeUnifiedExactRenderPlanV16(value: unknown,
-	timingSidecars?: UnifiedExactRenderTimingSidecars): string {
+	timingSidecars?: UnifiedExactRenderTimingSidecars) {
 	assertUnifiedExactRenderPlanV16(value, timingSidecars);
 	return canonicalizeNativeMediaPlan(value);
 }

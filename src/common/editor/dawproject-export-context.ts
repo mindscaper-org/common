@@ -354,7 +354,7 @@ function strip(value: DataRecord): DawprojectMixerStrip {
 }
 
 export function records(value: unknown): readonly DataRecord[] {
-	return (arrayOrEmpty(value))
+	return arrayOrEmpty(value)
 		.filter((entry): entry is DataRecord => Boolean(entry) && typeof entry === 'object');
 }
 

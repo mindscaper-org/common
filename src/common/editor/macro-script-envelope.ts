@@ -37,7 +37,7 @@ export interface MacroScriptEnvelope {
 
 export function serializeMacroScriptEnvelope(
 	script: Readonly<{ name: string; source: string }>,
-): string {
+) {
 	const name = String(script.name ?? '').trim();
 	if (!name) throw new TypeError('A macro program needs a name to be exported.');
 	return `${JSON.stringify({

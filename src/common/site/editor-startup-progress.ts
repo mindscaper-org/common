@@ -83,9 +83,7 @@ export function createEditorStartupProgressStore() {
 		if (snapshot.phase !== 'loading') return;
 		const path = url.startsWith('/') ? url : new URL(url, 'https://startup.invalid/').pathname;
 		const size = sizes.get(path);
-		if (size === undefined || completed.has(path)) return;
-		if (typeof result.responseStatus === 'number' && result.responseStatus >= 400) return;
-		if (result.decodedBodySize <= 0 && (!result.responseStatus || result.responseStatus >= 400)) return;
+		if (size === undefined || completed.has(path) || typeof result.responseStatus === 'number' && result.responseStatus >= 400 || result.decodedBodySize <= 0 && (!result.responseStatus || result.responseStatus >= 400)) return;
 		completed.add(path);
 		completedBytes += size;
 		publish({ phase: 'loading', percent: Math.floor(completedBytes * 100 / totalBytes) });

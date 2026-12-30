@@ -147,7 +147,7 @@ export function createMixRenderSnapshot(
 		.map((track) => targetIds.has(track.id)
 			? { ...track, mute: false, solo: false, ...(!renderEffects && { effects: [] }) }
 			: { ...track, gain: 0, pan: 0, mute: false, solo: false, effects: [], envelope: [] });
-	const clipIds = new Set(snapshot.tracks.flatMap((track) => (track.clipIds ?? [])));
+	const clipIds = new Set(snapshot.tracks.flatMap((track) => track.clipIds ?? []));
 	snapshot.clips = snapshot.clips.filter((clip) => clipIds.has(clip.id));
 	if (!renderEffects) snapshot.clips = snapshot.clips.map(clip => ({ ...clip, effectsActive: false }));
 	const sourceIds = new Set(snapshot.clips.map((clip) => clip.sourceId));
@@ -217,12 +217,12 @@ export function mixRenderTailFrames(
 		if (tail !== null) return tail;
 	}
 	const clipTails = new Map(snapshot.clips.map(clip => [clip.id, clip.effectsActive === false ? 0
-		: rackTailFrames((clip.effects ?? []), sampleRate, 10, lanes)]));
+		: rackTailFrames(clip.effects ?? [], sampleRate, 10, lanes)]));
 	const trackTail = Math.max(0, ...targetTracks.map(track => {
 		const clipTail = Math.max(0, ...(track.clipIds ?? []).map(id => clipTails.get(id) ?? 0));
 		return clipTail + (track.effectsActive === false ? 0 : rackTailFrames(track.effects || [], sampleRate, 10, lanes));
 	}));
-	const busTail = (options.includeBuses ?? targetTracks.length > 1)
+	const busTail = options.includeBuses ?? targetTracks.length > 1
 		? Math.max(0, ...mixerStrips(snapshot)
 			.map((bus) => bus.effectsActive === false ? 0 : rackTailFrames(bus.effects || [], sampleRate, 10, lanes)))
 		: 0;

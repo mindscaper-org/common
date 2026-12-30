@@ -43,7 +43,7 @@ export function projectForCommandConsumers<Project extends DataRecord | null | u
 }
 
 /** Restore authoritative coordinates and owned capability declarations after a command mutation. */
-export function preparePersistedProjectCommandDraft(draft: DataRecord, persistedBase: DataRecord): void {
+export function preparePersistedProjectCommandDraft(draft: DataRecord, persistedBase: DataRecord) {
 	if (isFoundationProjectAuthority(draft)) {
 		reconcileProjectCommandResult(draft, persistedBase);
 		reconcileVideoKeyframeCarriersAfterCommand(draft, persistedBase);
@@ -72,7 +72,7 @@ export function preparePersistedProjectCommandDraft(draft: DataRecord, persisted
 }
 
 /** Validate the exact current shared project generation. */
-export function validateCurrentAudioEditorProject(project: unknown): boolean {
+export function validateCurrentAudioEditorProject(project: unknown) {
 	if (!isNonArrayObject(project)) return false;
 	const candidate = project as Readonly<Record<string, unknown>>;
 	return candidate.schemaVersion === AUDIO_EDITOR_PROJECT_CURRENT_SCHEMA_VERSION

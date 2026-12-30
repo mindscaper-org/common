@@ -8,7 +8,7 @@ const BIG_ENDIAN_CODECS = new Map<AudioCodec, AudioCodec>([
 ]);
 
 /** The WAVE demuxer reads RIFX geometry correctly but labels its PCM as little-endian. */
-export async function correctRifxAudioImportCodec(file: Blob, track: InputAudioTrack, signal?: AbortSignal): Promise<void> {
+export async function correctRifxAudioImportCodec(file: Blob, track: InputAudioTrack, signal?: AbortSignal) {
 	signal?.throwIfAborted();
 	const originalCodec = await track.getCodec();
 	const codec = originalCodec === null ? undefined : BIG_ENDIAN_CODECS.get(originalCodec);

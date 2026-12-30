@@ -176,7 +176,7 @@ export function resolveRuntimeTimelineClips(
 }
 
 /** Read the duration owned by timeline clips and label tracks. */
-export function resolveRuntimeTimelineExtent(project: RuntimeClipProject): number {
+export function resolveRuntimeTimelineExtent(project: RuntimeClipProject) {
 	const resolved = isRuntimeProjectProjection(project);
 	const context = resolved ? undefined : createRuntimeProjectionContext(project);
 	const clips = resolved ? project.clips : resolveRuntimeTimelineClips(project, context);

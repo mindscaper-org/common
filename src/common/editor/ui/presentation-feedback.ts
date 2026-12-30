@@ -17,7 +17,7 @@ export function feedbackErrorParameter(failure: unknown): string | LocalizedPres
 	return identity ? { ...identity, fallback: identity.fallback ?? diagnostic } : diagnostic || { key: 'unknownError' };
 }
 
-export function presentationFeedbackText(value: PresentationFeedback, copy: object): string {
+export function presentationFeedbackText(value: PresentationFeedback, copy: object) {
 	if (typeof value === 'string') return value;
 	if ('failure' in value) {
 		const identity = localizedErrorMessage(value.failure) ?? formatFileFailureMessage(value.failure);

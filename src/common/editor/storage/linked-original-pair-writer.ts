@@ -10,7 +10,7 @@ export function publishMemoryLinkedOriginalPairs(
 	bindings: Map<string, unknown>,
 	roots: Map<string, unknown>,
 	publications: readonly LinkedOriginalProvisionalRootPairPublication[],
-): void {
+) {
 	const keys = publications.map(({ key }) => key);
 	withMemoryPairCompensation(bindings, roots, keys, () => {
 		for (const publication of publications) {
@@ -25,7 +25,7 @@ export function deleteMemoryLinkedOriginalPairs(
 	bindings: Map<string, unknown>,
 	roots: Map<string, unknown>,
 	keys: readonly string[],
-): void {
+) {
 	withMemoryPairCompensation(bindings, roots, keys, () => {
 		for (const key of keys) {
 			bindings.delete(key);
@@ -38,7 +38,7 @@ export function assertLinkedOriginalProvisionalRootCapacity(
 	inventory: LinkedOriginalProvisionalRootInventory,
 	prospectiveKeys: readonly string[],
 	maximumRecords: number,
-): void {
+) {
 	if (inventory.pairs.length + inventory.orphanRootKeys.length + prospectiveKeys.length <= maximumRecords) return;
 	const keys = new Set(inventory.orphanRootKeys);
 	for (const { root } of inventory.pairs) keys.add(root.key);

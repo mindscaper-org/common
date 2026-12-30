@@ -198,7 +198,7 @@ function captureKeys(value: unknown, references: ReadonlyMap<string, Readonly<Br
 		if (item.done || typeof item.value !== 'string' || !references.has(item.value)) throw new TypeError('Brush retained selection requires captured declared keys.');
 		keys.add(item.value);
 	}
-	if (!(Reflect.apply(SET_NEXT, iterator, [])).done) throw new TypeError('Brush retained selection changed during capture.');
+	if (!Reflect.apply(SET_NEXT, iterator, []).done) throw new TypeError('Brush retained selection changed during capture.');
 	return keys;
 }
 function captureSignal(value: unknown) {

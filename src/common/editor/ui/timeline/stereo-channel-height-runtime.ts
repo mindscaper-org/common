@@ -20,7 +20,7 @@ export interface AudioEditorStereoChannelGeometry {
 export function audioEditorAsymmetricStereoHeightsAvailable(
 	editing: AudioEditorStereoHeightPreferences | null | undefined,
 	activeWorkspaceId: unknown,
-): boolean {
+) {
 	if (editing?.asymmetricStereoHeights === 'always') return true;
 	if (editing?.asymmetricStereoHeights !== 'workspace-dependent'
 		|| typeof activeWorkspaceId !== 'string') return false;
@@ -33,7 +33,7 @@ export function audioEditorStereoChannelHeightRatioForDisplay(
 	value: unknown,
 	asymmetricHeightsAvailable: boolean,
 	_displayMode: unknown,
-): number {
+) {
 	if (!asymmetricHeightsAvailable) {
 		return AUDIO_EDITOR_DEFAULT_STEREO_CHANNEL_HEIGHT_RATIO;
 	}
@@ -74,7 +74,7 @@ export function audioEditorStereoChannelHeightRatioAtPointer(
 	pointerY: unknown,
 	bodyTop: unknown,
 	bodyHeight: unknown,
-): number {
+) {
 	const height = finiteNonNegative(bodyHeight);
 	if (height === 0) return AUDIO_EDITOR_DEFAULT_STEREO_CHANNEL_HEIGHT_RATIO;
 	const minimumHeight = Math.min(height / 2, AUDIO_EDITOR_MINIMUM_STEREO_CHANNEL_HEIGHT);

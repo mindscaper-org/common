@@ -60,17 +60,17 @@ export function videoKeyframeUiStringArray(value: unknown, name: string): readon
 	)));
 }
 
-export function canonicalVideoKeyframeUiString(value: unknown, name: string): string {
+export function canonicalVideoKeyframeUiString(value: unknown, name: string) {
 	if (typeof value !== 'string' || !value.length || value !== value.trim()) {
 		throw new TypeError(`${name} must be a canonical non-empty string.`);
 	}
 	return value;
 }
 
-export function positiveVideoKeyframeUiInteger(value: unknown, name: string): number {
+export function positiveVideoKeyframeUiInteger(value: unknown, name: string) {
 	return requirePositiveSafeInteger(value, name);
 }
 
-export function nonNegativeVideoKeyframeUiInteger(value: unknown, name: string): number {
+export function nonNegativeVideoKeyframeUiInteger(value: unknown, name: string) {
 	return requireNonNegativeSafeInteger(value, name);
 }

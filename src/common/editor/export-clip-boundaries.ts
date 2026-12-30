@@ -44,7 +44,7 @@ export function resolveExportClips(projectValue: unknown, range: ExportClipRange
 }
 
 /** Allow the export dialog to offer clips only when audio clips are available. */
-export function exportClipCount(projectValue: unknown): number {
+export function exportClipCount(projectValue: unknown) {
 	try {
 		return resolveExportClips(projectValue, { startFrame: 0, endFrame: Number.MAX_SAFE_INTEGER }).length;
 	} catch {

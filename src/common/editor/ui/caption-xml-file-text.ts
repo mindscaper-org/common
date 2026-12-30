@@ -3,7 +3,7 @@
 import { bomMarkedUtf16Encoding } from '../bom-marked-text.ts';
 
 /** XML declares its byte encoding before any non-ASCII document content. */
-export function decodeCaptionXmlFile(bytes: ArrayBuffer): string {
+export function decodeCaptionXmlFile(bytes: ArrayBuffer) {
 	const view = new Uint8Array(bytes);
 	const marked = bomMarkedUtf16Encoding(view);
 	// XML 1.0 F.1 identifies an unmarked endian-specific declaration by <?.

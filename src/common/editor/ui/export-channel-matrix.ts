@@ -20,7 +20,7 @@ type DataRecord = Readonly<Record<string, unknown>>;
 /** `matrix[input][output]` — a row per delivered input, a column per output. */
 export type ExportChannelMatrix = readonly (readonly boolean[])[];
 
-export function exportChannelMatrixOutputCount(matrix: ExportChannelMatrix): number {
+export function exportChannelMatrixOutputCount(matrix: ExportChannelMatrix) {
 	return matrix[0]?.length ?? 0;
 }
 
@@ -77,7 +77,7 @@ export function ensureExportChannelMatrixWidth(
 }
 
 /** The output count a stepper's text means, kept inside the delivered bounds. */
-export function boundedExportChannelCount(value: unknown, fallback: number): number {
+export function boundedExportChannelCount(value: unknown, fallback: number) {
 	const count = Number(value);
 	if (!Number.isSafeInteger(count) || count < 1) return fallback;
 	return Math.min(count, MAXIMUM_EXPORT_CHANNELS);
@@ -100,7 +100,7 @@ export function serializeExportChannelMatrix(
 	outputChannelCount: number = exportChannelMatrixOutputCount(matrix),
 	baseline?: unknown,
 	editedCells: ReadonlySet<string> = new Set(),
-): string {
+) {
 	const outputs = boundedExportChannelCount(outputChannelCount, exportChannelMatrixOutputCount(matrix));
 	const original = readOutputChannels(baseline);
 	return `${JSON.stringify({

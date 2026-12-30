@@ -13,7 +13,7 @@ export function useAnalyzerLookup(analyzers: readonly Readonly<VampAnalyzerDescr
 			for (const output of analyzer.outputs) if (!byOutput.has(output.id)) byOutput.set(output.id, output);
 			outputs.set(analyzer, byOutput);
 		}
-		return { analyzers: byId, outputs: outputs };
+		return { analyzers: byId, outputs };
 	}, [analyzers]);
 }
 

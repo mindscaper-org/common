@@ -5,7 +5,7 @@ import { opfsNativeExceptionName } from './opfs-sync-worker-protocol.ts';
 
 const throwIfAborted = createAbortGuard('Binary storage inspection was cancelled.');
 
-export function opfsInspectionUnavailable(): Error { return new Error('The binary OPFS inspection backend is unavailable.'); }
+export function opfsInspectionUnavailable() { return new Error('The binary OPFS inspection backend is unavailable.'); }
 
 /** Keep the native operation owned until it settles, even when cancellation arrives meanwhile. */
 export async function awaitOpfsRead<T>(operation: () => Promise<T>, signal?: AbortSignal): Promise<T> {

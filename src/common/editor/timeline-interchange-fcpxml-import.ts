@@ -119,7 +119,7 @@ export function parseFcpxmlTimeline(text: string): TimelineInterchangeDocument {
 						const basename = timelineInterchangeMediaName(path);
 						// Bare managed references have no filename, so keep the asset's authored name.
 						const bareReference = path === basename && !basename.includes('.');
-						const name = (!basename || bareReference) ? asset.attributes.name || basename : basename;
+						const name = !basename || bareReference ? asset.attributes.name || basename : basename;
 						const assetSampleRate = Number(asset.attributes.audioRate);
 						const assetChannels = Number(asset.attributes.audioChannels);
 						media.set(mediaId, { id: mediaId, path, name, kind,

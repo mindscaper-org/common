@@ -65,12 +65,12 @@ export function opfsNativeExceptionName(error: unknown): string | undefined {
 	catch { return undefined; }
 }
 
-export function hasOpfsErrorName(error: unknown, name: string): boolean {
+export function hasOpfsErrorName(error: unknown, name: string) {
 	try { return (error as { readonly name?: unknown } | null)?.name === name; }
 	catch { return false; }
 }
 
-export function isOpfsOwnershipConflict(error: unknown): boolean {
+export function isOpfsOwnershipConflict(error: unknown) {
 	return hasOpfsErrorName(error, 'NoModificationAllowedError');
 }
 
@@ -82,7 +82,7 @@ export function markOpfsOpenReleased(cause: unknown): object {
 	return error;
 }
 
-export function hasOpfsOpenRelease(error: unknown): boolean {
+export function hasOpfsOpenRelease(error: unknown) {
 	return isObjectValue(error) && releasedOpfsOpens.has(error);
 }
 

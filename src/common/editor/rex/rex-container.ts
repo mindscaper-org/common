@@ -77,8 +77,7 @@ function collectChunks(bytes: Uint8Array, view: DataView, rex2: boolean): RexChu
 				slices.push(bytes.subarray(payloadStart, payloadEnd));
 			} else {
 				const key = rex2 && name === 'DWOP' ? 'SDAT' : name;
-				if (!required.has(key)) continue;
-				if (key === 'APPL' && !['REX ', 'ReCy'].includes(tag(bytes.subarray(payloadStart, payloadEnd), 0))) continue;
+				if (!required.has(key) || key === 'APPL' && !['REX ', 'ReCy'].includes(tag(bytes.subarray(payloadStart, payloadEnd), 0))) continue;
 				if (fields.has(key)) throw invalidRex(`contains duplicate ${key} chunks`);
 				fields.set(key, bytes.subarray(payloadStart, payloadEnd));
 			}

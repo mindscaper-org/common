@@ -388,7 +388,7 @@ export function generateWaveformPeaksFallback(channels: Float32Array[]): Wavefor
 export function waveformPeaksHaveRms(
 	peaks: unknown,
 	source: Readonly<{ readonly frameCount?: unknown; readonly channelCount?: unknown }> | null = null,
-): boolean {
+) {
 	if (!peaks || typeof peaks !== 'object'
 		|| !('version' in peaks) || peaks.version !== WAVEFORM_PEAKS_VERSION
 		|| !('channelCount' in peaks) || typeof peaks.channelCount !== 'number'

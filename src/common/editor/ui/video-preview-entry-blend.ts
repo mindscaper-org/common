@@ -5,7 +5,7 @@ export function bindVideoPreviewEntryBlend(
 	gl: WebGL2RenderingContext,
 	direct: boolean,
 	copyCompositedOutput = false,
-): void {
+) {
 	if (direct && copyCompositedOutput) {
 		gl.disable(gl.BLEND);
 		return;

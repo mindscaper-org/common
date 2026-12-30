@@ -51,8 +51,7 @@ export function projectEffectTailFramesV21(
 	const nodeTails = new Map<string, number>();
 	const trackKeys: string[] = [];
 	for (const track of project.tracks ?? []) {
-		if (track?.type !== 'audio' || typeof track.id !== 'string') continue;
-		if (options.trackId != null && track.id !== String(options.trackId)) continue;
+		if (track?.type !== 'audio' || typeof track.id !== 'string' || options.trackId != null && track.id !== String(options.trackId)) continue;
 		const key = `track:${track.id}`;
 		trackKeys.push(key);
 		const clipTail = Math.max(0, ...(project.clips ?? []).filter(clip => track.clipIds?.includes(clip.id)).map(options.rackTail));

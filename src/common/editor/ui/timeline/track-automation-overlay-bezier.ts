@@ -28,7 +28,7 @@ export interface ProjectedTrackAutomationBezierHandle {
 
 export function trackAutomationPathData(
 	samples: readonly Readonly<{ x: number; y: number }>[],
-): string {
+) {
 	return samples.map(({ x, y }, index) => (
 		`${index ? 'L' : 'M'} ${x} ${y}`
 	)).join(' ');
@@ -53,7 +53,7 @@ export function trackAutomationSegmentKinds(
 export function trackAutomationSegmentKindLabel(
 	kind: TrackAutomationSegmentKind,
 	copy?: Readonly<Record<string, string | undefined>>,
-): string {
+) {
 	const key = `automationSegment${kind[0].toUpperCase()}${kind.slice(1)}`;
 	if (copy?.[key]) return copy[key];
 	if (kind === 'bezier') return 'Bézier';

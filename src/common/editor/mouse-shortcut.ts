@@ -9,7 +9,7 @@ export interface MouseShortcutEvent {
 }
 
 /** Button numbers are zero-based; reserve the three standard mouse buttons. */
-export function mouseShortcutKey(button: number): string | null {
+export function mouseShortcutKey(button: number) {
 	return Number.isSafeInteger(button) && button >= 3 && button < Number.MAX_SAFE_INTEGER
 		? `Mouse${button + 1}`
 		: null;

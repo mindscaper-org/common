@@ -6,7 +6,7 @@ import { useLayoutEffect, type RefObject } from 'react';
 export function useNativeNumberBounds(
 	container: RefObject<HTMLElement | null>, type: string,
 	minimum?: number, maximum?: number, step?: number,
-): void {
+) {
 	useLayoutEffect(() => {
 		const input = container.current?.querySelector('input');
 		if (!input) return;

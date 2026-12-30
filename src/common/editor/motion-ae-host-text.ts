@@ -57,7 +57,7 @@ export function verifyMotionAeHostFont(name: string, find: (name: string) => rea
 	if (!fonts || fonts.length !== 1 || fonts[0].postScriptName !== name || fonts[0].isSubstitute !== false || fonts[0].hasDesignAxes !== false) throw new Error(`Install one unambiguous real non-variable font face with PostScript name ${name} before importing editable text.`);
 	return fonts[0];
 }
-export function applyMotionAeHostText(target: Record<string, unknown>, value: MotionAeImportText, enums: MotionAeTextEnums, font: MotionAeHostFont): void {
+export function applyMotionAeHostText(target: Record<string, unknown>, value: MotionAeImportText, enums: MotionAeTextEnums, font: MotionAeHostFont) {
 	if (typeof target.resetCharStyle !== 'function' || typeof target.resetParagraphStyle !== 'function') throw new Error('AE text style reset capability is unavailable.');
 	(target.resetCharStyle as () => void).call(target); (target.resetParagraphStyle as () => void).call(target);
 	target.text = value.text; target.fontObject = font; target.fontSize = value.fontSize; target.fillColor = value.fillColor;

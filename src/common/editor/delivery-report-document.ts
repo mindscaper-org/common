@@ -107,7 +107,7 @@ export async function saveDeliveryReport(
 }
 
 function sortedRecord(value: Readonly<Record<string, unknown>>): Record<string, unknown> {
-	const entries = Object.entries(value ?? {}).sort(([left], [right]) => (left < right ? -1 : 1));
+	const entries = Object.entries(value ?? {}).sort(([left], [right]) => left < right ? -1 : 1);
 	return Object.fromEntries(entries);
 }
 

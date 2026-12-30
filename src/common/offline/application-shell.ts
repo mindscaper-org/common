@@ -93,7 +93,7 @@ export async function registerOfflineApplicationShell(
 
 export function scheduleBrowserApplicationShellRegistration(
 	productId: RegisterOfflineApplicationShellOptions['productId'],
-): Promise<OfflineApplicationShellRegistrationResult> {
+) {
 	return scheduleOfflineApplicationShellRegistration({ desktop: false, productId });
 }
 

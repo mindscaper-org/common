@@ -42,8 +42,7 @@ export function MidiNoteNumberField({ label, value, min, max, step, disabled, ti
 		focused.current = false;
 		commit(draft);
 	}} onKeyDownCapture={event => {
-		if (event.target !== field.current || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
-		if (event.key !== 'Enter' && event.key !== 'Escape') return;
+		if (event.target !== field.current || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229 || event.key !== 'Enter' && event.key !== 'Escape') return;
 		event.preventDefault(); event.stopPropagation();
 		cancelled.current = event.key === 'Escape';
 		field.current?.blur();

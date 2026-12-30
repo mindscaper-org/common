@@ -260,7 +260,7 @@ function assertBurnIn(value: unknown, captionsValue: unknown) {
 }
 
 /** Count the enabled clip effects the static plan asks the engine to apply. */
-export function nativeMediaGraphPlanVideoEffectCount(plan: NativeMediaGraphPlan): number {
+export function nativeMediaGraphPlanVideoEffectCount(plan: NativeMediaGraphPlan) {
 	let total = 0;
 	for (const interval of plan.intervals) {
 		for (const layer of arrayValue(dataValue(interval, 'layers'), 'interval.layers')) {

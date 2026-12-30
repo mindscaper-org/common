@@ -47,13 +47,13 @@ export function parseJsonChannelMapping(
 	return parsed as readonly unknown[] | Record<string, unknown>;
 }
 
-export function compactFields<T extends Record<string, unknown>>(value: T): Partial<T> {
+export function compactFields<T extends Record<string, unknown>>(value: T) {
 	return Object.fromEntries(
 		Object.entries(value).filter(([, item]) => item != null && String(item) !== ''),
 	) as Partial<T>;
 }
 
-export function macroFileName(value: unknown): string {
+export function macroFileName(value: unknown) {
 	return String(value || 'macro')
 		.trim()
 		.replace(/[^\p{L}\p{M}\p{N}_-]+/gu, '-')
@@ -66,7 +66,7 @@ export async function downloadTextFile(
 	name: string,
 	fileService: InspectorFileService,
 	purpose = 'report',
-): Promise<unknown> {
+) {
 	return fileService.saveFile({
 		purpose,
 		suggestedName: name,
@@ -75,7 +75,7 @@ export async function downloadTextFile(
 	});
 }
 
-export function nonNegativeFrame(value: unknown, copy: InspectorCopy): number {
+export function nonNegativeFrame(value: unknown, copy: InspectorCopy) {
 	const text = String(value ?? '').trim();
 	if (!text) throw new RangeError(copy.invalidFrameValue);
 	const frame = Number(text);
@@ -83,11 +83,11 @@ export function nonNegativeFrame(value: unknown, copy: InspectorCopy): number {
 	return frame;
 }
 
-export function linearToDb(value: unknown): number {
+export function linearToDb(value: unknown) {
 	return Number(value) > 0 ? 20 * Math.log10(Number(value)) : -60;
 }
 
-export function dbToLinear(value: unknown, maximum: number, copy: InspectorCopy): number {
+export function dbToLinear(value: unknown, maximum: number, copy: InspectorCopy) {
 	const db = Number(value);
 	if ((typeof value === 'string' && !value.trim()) || !Number.isFinite(db) || db < -60 || db > (maximum === 4 ? 12 : 24)) {
 		throw new RangeError(copy.invalidGainValue);
@@ -95,11 +95,11 @@ export function dbToLinear(value: unknown, maximum: number, copy: InspectorCopy)
 	return Math.max(0, Math.min(maximum, 10 ** (db / 20)));
 }
 
-export function formatDb(value: number | null | undefined, unit: string): string {
+export function formatDb(value: number | null | undefined, unit: string) {
 	return typeof value === 'number' && Number.isFinite(value) ? `${value.toFixed(1)} ${unit}` : `−∞ ${unit}`;
 }
 
-export function formatLoudness(value: number | null | undefined, unit: string): string {
+export function formatLoudness(value: number | null | undefined, unit: string) {
 	return typeof value === 'number' && Number.isFinite(value) ? `${value.toFixed(1)} ${unit}` : '—';
 }
 
@@ -125,7 +125,7 @@ export function clipPitchUnitOptions(
 	];
 }
 
-export function clipPitchUnitFieldLabel(copy: InspectorCopy, unit: ClipPitchUnit): string {
+export function clipPitchUnitFieldLabel(copy: InspectorCopy, unit: ClipPitchUnit) {
 	return unit === 'percent' ? copy.clipPitchPercent : copy.clipPitchSemitones;
 }
 
@@ -139,7 +139,7 @@ export function clipPitchUnitFieldLabel(copy: InspectorCopy, unit: ClipPitchUnit
  * while the octave it may be lowered reads as −50. Both keep the precision
  * Audacity's Change Pitch dialog shows: two decimals and three.
  */
-export function clipPitchInUnit(cents: unknown, unit: ClipPitchUnit): string {
+export function clipPitchInUnit(cents: unknown, unit: ClipPitchUnit) {
 	const amount = Number(cents) || 0;
 	if (unit === 'percent') return (100 * (2 ** (amount / 1_200) - 1)).toFixed(3);
 	return (amount / 100).toFixed(2);
@@ -176,7 +176,7 @@ export function clipPitchUnitToCents(
 	value: unknown,
 	unit: ClipPitchUnit,
 	copy: InspectorCopy,
-): number {
+) {
 	const text = String(value ?? '').trim();
 	if (!text) throw new RangeError(clipPitchRangeMessage(copy, unit));
 	const amount = Number(text);

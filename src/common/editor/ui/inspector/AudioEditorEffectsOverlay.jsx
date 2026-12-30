@@ -205,7 +205,7 @@ export function AudioEditorEffectsOverlay({
 			if (!blocked && effect) controller.actions.effects.reorder(scope, scope === 'master' ? null : targetId, effect.id, toIndex);
 		},
 		onAddEffect: (event) => openPicker(scope, null, event),
-		onContextMenu: (scope === 'clip' || scope === 'track' || scope === 'master') ? (event) => {
+		onContextMenu: scope === 'clip' || scope === 'track' || scope === 'master' ? (event) => {
 			const rect = event?.currentTarget?.getBoundingClientRect?.();
 			if (event?.currentTarget instanceof HTMLElement) {
 				stackMenuTriggerRef.current = event.currentTarget;

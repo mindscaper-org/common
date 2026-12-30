@@ -480,8 +480,7 @@ export function createMicrophoneMeterService(
 	}
 
 	function releaseIfUnused(deviceId: string, stream: MicrophoneMeterSession['stream'] | null, ownerGeneration: number) {
-		if (!stream || !canReleaseInput() || session?.deviceId === deviceId) return;
-		if (generation !== ownerGeneration && state.microphoneMetering && getRoute().deviceId === deviceId) return;
+		if (!stream || !canReleaseInput() || session?.deviceId === deviceId || generation !== ownerGeneration && state.microphoneMetering && getRoute().deviceId === deviceId) return;
 		const retained = dependencies.recordingCapturePool.getHardware?.(deviceId);
 		if (retained && retained !== stream) return;
 		dependencies.recordingCapturePool.releaseHardware(deviceId);

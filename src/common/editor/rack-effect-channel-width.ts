@@ -24,12 +24,12 @@ const supportedWidth = (value: number | undefined) => Math.min(32,
 	Number.isFinite(value) && Number(value) > 0 ? Math.floor(Number(value)) : 2);
 
 /** Mirror the graph's actual processor width before a manual rack mutation. */
-export function rackEffectChannelCount(project: RackChannelProject, scope: string, targetId: string | null): number {
+export function rackEffectChannelCount(project: RackChannelProject, scope: string, targetId: string | null) {
 	return createRackWidthReader(project)(scope, targetId);
 }
 
 /** A prepared processor consumes the output of its predecessors, before later wideners. */
-export function rackEffectInputChannelCount(project: RackChannelProject, scope: string, targetId: string | null, effectId: unknown): number {
+export function rackEffectInputChannelCount(project: RackChannelProject, scope: string, targetId: string | null, effectId: unknown) {
 	const owner = rackOwner(project, scope, targetId), empty = { ...owner, effects: [] };
 	let stripped: RackChannelProject;
 	if (scope === 'clip') stripped = { ...project, clips: project.clips?.map(clip => clip.id === targetId ? { ...clip, ...empty } : clip) };
@@ -88,7 +88,7 @@ export function activeRackWidthViolations(project: RackChannelProject): Readonly
 	return violations;
 }
 
-export function unavailableRackEffectTypes(project: RackChannelProject | null | undefined, scope: string, targetId: string | null): readonly string[] {
+export function unavailableRackEffectTypes(project: RackChannelProject | null | undefined, scope: string, targetId: string | null) {
 	return project && rackEffectChannelCount(project, scope, targetId) > 2 ? STEREO_LIMITED_RENDER_EFFECT_TYPES : [];
 }
 
@@ -99,7 +99,7 @@ function rackOwner(project: RackChannelProject | null | undefined, scope: string
 	return (scope === 'group' ? project?.mixer?.groups : project?.mixer?.sends)?.find(owner => owner.id === targetId);
 }
 
-export function rackEffectsActive(project: RackChannelProject, scope: string, targetId: string | null): boolean {
+export function rackEffectsActive(project: RackChannelProject, scope: string, targetId: string | null) {
 	return rackOwner(project, scope, targetId)?.effectsActive !== false;
 }
 

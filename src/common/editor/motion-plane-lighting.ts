@@ -7,7 +7,7 @@ import type { MotionVector2 } from './motion-property.ts';
 import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 /** Mutates only the current fragment RGB, retaining its source/mask alpha. Scratch is caller-owned. */
-export function shadeMotionPlaneFragment(lighting: MotionLighting, camera: MotionCamera, plane: MotionDepthPlane, planes: readonly MotionDepthPlane[], localX: number, localY: number, pixels: Float64Array, slot: number, scratch: Float64Array, lens: MotionVector2): void {
+export function shadeMotionPlaneFragment(lighting: MotionLighting, camera: MotionCamera, plane: MotionDepthPlane, planes: readonly MotionDepthPlane[], localX: number, localY: number, pixels: Float64Array, slot: number, scratch: Float64Array, lens: MotionVector2) {
 	const material = plane.layer.state.material; if (!material.acceptsLights || !lighting.lights.length) return;
 	const m = plane.layer.worldMatrix; const inverse = plane.worldToLocal;
 	const x = m[0] * localX + m[4] * localY + m[12]; const y = m[1] * localX + m[5] * localY + m[13]; const z = m[2] * localX + m[6] * localY + m[14];

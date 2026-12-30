@@ -45,7 +45,7 @@ export function timelineImageSourceTickAtFrame(phase: TimelineImageSourcePhase, 
 	return value.num / value.den;
 }
 
-export function timelineImageAvailableSourceFrames(phase: TimelineImageSourcePhase, rate: Rational): number {
+export function timelineImageAvailableSourceFrames(phase: TimelineImageSourcePhase, rate: Rational) {
 	const current = rational(phase);
 	return Number(current.num * BigInt(rate.num) / (current.den * 1_000_000n * BigInt(rate.den)));
 }

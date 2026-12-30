@@ -52,7 +52,7 @@ export function editorProjectStoreProfile(
 export function assertEditorProjectStoreProfile(
 	store: unknown,
 	profile: EditorProjectStorageProfile,
-): void {
+) {
 	editorProjectStorageProfileNames(profile);
 	if (!PROJECT_STORE_PROFILES.has(store as object)) {
 		throw new TypeError('An authentic editor project store is required.');

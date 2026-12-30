@@ -31,7 +31,7 @@ export async function startTakeCycleRoutedPlayback({
 	sources: readonly ControlledSource[];
 	assertCurrent: () => void;
 	readInputGain?: () => number;
-}>): Promise<void> {
+}>) {
 	const controlled = sources.map((source) => {
 		if (!source.controller) throw new Error('No routed take cycle recorder is available.');
 		return { kind: source.kind, controller: source.controller };

@@ -8,7 +8,7 @@ export interface OpfsMutationLockPort {
 	): Promise<void>;
 }
 
-export function opfsMutationConflict(): DOMException {
+export function opfsMutationConflict() {
 	return new DOMException('An OPFS mutation already owns the requested path.', 'NoModificationAllowedError');
 }
 

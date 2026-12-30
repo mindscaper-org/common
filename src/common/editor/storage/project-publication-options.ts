@@ -44,7 +44,7 @@ export async function admitProjectPublication(
 	store: ProjectPublicationStore,
 	project: unknown,
 	options: unknown = {},
-): Promise<void> {
+) {
 	const admission = projectPublicationAdmission(options);
 	const warningOptions = projectPublicationWarningOptions(options);
 	const projectId = project && typeof project === 'object' && 'id' in project && typeof project.id === 'string' ? project.id : null;

@@ -77,7 +77,7 @@ export function registerTrackViewportReveal(row: HTMLElement, reveal: () => void
 }
 
 /** Focus routing is synchronous: controls must exist before their DOM lookup. */
-export function revealTrackViewportRow(root: Element | null, trackIndex: number): void {
+export function revealTrackViewportRow(root: Element | null, trackIndex: number) {
 	const row = root?.querySelector(`[data-track-viewport-row][data-track-index="${trackIndex}"]`);
 	if (row) reveals.get(row)?.();
 }

@@ -13,8 +13,7 @@ interface ExternalMediaBridge {
 export function createDesktopExternalMediaFiles(bridge: ExternalMediaBridge | null, fetchFile: typeof fetch) {
 	return Object.freeze({ capture, resolve });
 	async function capture(file: object, readId?: string) {
-		if (!bridge?.captureExternalMedia) return;
-		if (externalMediaFileReference(file)) return;
+		if (!bridge?.captureExternalMedia || externalMediaFileReference(file)) return;
 		const reference = await bridge.captureExternalMedia(readId ?? file);
 		if (reference !== null) registerExternalMediaFile(file, reference);
 	}

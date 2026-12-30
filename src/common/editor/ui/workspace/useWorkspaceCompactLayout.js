@@ -63,7 +63,7 @@ export function useTrackHeaderDrawerFlag(uiController, flag, compactLayout) {
 	const toggle = useCallback(() => uiController?.actions?.toggleFlag('trackHeaderDrawer'), [uiController]);
 	const close = useCallback(() => uiController?.actions?.setFlag('trackHeaderDrawer', false), [uiController]);
 	return useMemo(
-		() => (compactLayout ? { isOpen: Boolean(flag), toggle, close } : null),
+		() => compactLayout ? { isOpen: Boolean(flag), toggle, close } : null,
 		[close, compactLayout, flag, toggle],
 	);
 }

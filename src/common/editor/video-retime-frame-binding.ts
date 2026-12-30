@@ -164,7 +164,7 @@ export function snapshotVideoRetimeFrameClip(clipValue: unknown): VideoRetimeFra
 }
 
 /** Authenticate a frame-clip snapshot before exposing its frozen canonical metadata. */
-export function videoRetimeFrameClipSnapshotInfo(value: unknown): VideoRetimeFrameClipSnapshot {
+export function videoRetimeFrameClipSnapshotInfo(value: unknown) {
 	return frameClipSnapshotState(value).info;
 }
 
@@ -234,7 +234,7 @@ export function createVideoRetimeFrameBindingFromSnapshot(
 export function createVideoRetimeFrameBinding(
 	clipValue: unknown,
 	timing: BoundVideoSourceTimingView,
-): VideoRetimeFrameBinding {
+) {
 	return createVideoRetimeFrameBindingFromSnapshot(snapshotVideoRetimeFrameClip(clipValue), timing);
 }
 

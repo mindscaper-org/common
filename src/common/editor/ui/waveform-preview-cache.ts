@@ -67,7 +67,7 @@ export function createWaveformPreviewCacheKey({
 		projectSampleRate?: number;
 		tempoMap?: unknown;
 	}>;
-}): string {
+}) {
 	return `[${createWaveformContentKey(source, clip)},${JSON.stringify([
 		sourceWindow.startFrame,
 		sourceWindow.endFrame,
@@ -87,7 +87,7 @@ export function createWaveformPreviewCacheKey({
 export function createWaveformContentKey(
 	source: WaveformSourceIdentity | null | undefined,
 	clip: WaveformClipIdentity,
-): string {
+) {
 	return `[${JSON.stringify([
 		'waveform-content-v1',
 		source?.id ?? clip.sourceId ?? '',

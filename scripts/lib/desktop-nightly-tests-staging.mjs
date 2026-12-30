@@ -386,8 +386,7 @@ async function validateBrowserCache(root, browserRoot) {
 
 function browserDirectoryMatches(name, prefix, revisions) {
 	for (const revision of revisions) {
-		if (name === `${prefix}-${revision}`) return true;
-		if (name.startsWith(`${prefix}_`) && name.endsWith(`_special-${revision}`)) return true;
+		if (name === `${prefix}-${revision}` || name.startsWith(`${prefix}_`) && name.endsWith(`_special-${revision}`)) return true;
 	}
 	return false;
 }

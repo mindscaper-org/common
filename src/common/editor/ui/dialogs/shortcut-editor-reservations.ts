@@ -4,7 +4,7 @@ import { audioEditorShortcutParts } from '../../audio-editor-shortcut-normalizat
 import { videoNavigationShortcut } from '../workspace-shortcuts.ts';
 
 /** Fixed Framescaper navigation owns these keys before the configurable map. */
-export function isReservedVideoNavigationShortcut(productId: string, binding: string): boolean {
+export function isReservedVideoNavigationShortcut(productId: string, binding: string) {
 	if (productId !== 'framescaper') return false;
 	const { key, modifiers } = audioEditorShortcutParts(binding);
 	return videoNavigationShortcut({

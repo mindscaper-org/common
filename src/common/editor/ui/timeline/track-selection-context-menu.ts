@@ -87,8 +87,7 @@ function trackChannelMenuFacts(project: TrackSelectionContextProject | null, aud
 	let sources: ReadonlyMap<string, NonNullable<TrackSelectionContextProject['sources']>[number]> | undefined;
 	const channelCountFor = (candidate: TrackSelectionContextTrack | null) => {
 		let maximum = 0;
-		if (candidate?.type !== 'audio') return maximum;
-		if (!candidate.clipIds?.length) return maximum;
+		if (candidate?.type !== 'audio' || !candidate.clipIds?.length) return maximum;
 		clips ??= new Map(project?.clips.map(clip => [clip.id, clip]));
 		sources ??= new Map(project?.sources?.map(source => [source.id, source]));
 		for (const id of candidate.clipIds ?? []) {

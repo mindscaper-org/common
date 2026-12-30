@@ -68,7 +68,7 @@ export class VideoRetimeFrameIntervalMismatch extends RangeError {
 export function createVideoRetimeHtmlVideoPresentationRequest(
 	descriptor: VideoRetimeFrameDescriptor,
 	signal: AbortSignal,
-): VideoRetimePreviewPresentationRequest {
+) {
 	return createVideoRetimePreviewPresentationRequest(descriptor, signal);
 }
 

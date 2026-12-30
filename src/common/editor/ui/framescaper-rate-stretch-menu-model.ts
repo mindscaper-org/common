@@ -79,7 +79,7 @@ export function createFramescaperRateStretchMenuModel(
 export function createFramescaperRateStretchMenuItems(
 	model: Readonly<FramescaperRateStretchMenuModel>,
 	actions: FramescaperRateStretchMenuActions,
-): readonly Readonly<FramescaperRateStretchApplicationMenuItem>[] {
+) {
 	return Object.freeze([model.left, model.right].flatMap((item) => (
 		item === null ? [] : [bindItem(item, actions)]
 	)));

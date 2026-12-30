@@ -179,8 +179,7 @@ export function createLocalAssistanceAdvancedSelectedContextPreparation<
 		let fence: AssistanceSelectionFence;
 		try { fence = validateAssistanceSelectionFence(dependencies.selectionFenceForSource(sourceId)); }
 		catch { return null; }
-		if (fence.sourceId !== sourceId) return null;
-		if (inventory.sources.filter(({ sourceId }) => sourceId === fence.sourceId).length !== 1) return null;
+		if (fence.sourceId !== sourceId || inventory.sources.filter(({ sourceId }) => sourceId === fence.sourceId).length !== 1) return null;
 		const project = dataRecord(dependencies.getProject(), 'Advanced selected project');
 		if (!hasTimelineProject(project)) return null;
 		const options = Object.freeze({ project, inventory: inventory.sources, fence,

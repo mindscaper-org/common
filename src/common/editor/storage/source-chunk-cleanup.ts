@@ -39,7 +39,7 @@ function collectStringKeys(index: IDBIndex, target: Set<string>): Promise<void> 
 /** Reclaim unpublished chunks in bounded pages, rechecking candidates in the deleting transaction. */
 export async function cleanupStaleSourceChunks(
 	port: StorageRepositoryPort, retainedTokens: ReadonlySet<string>, cutoff: number,
-): Promise<void> {
+) {
 	const stale = (value: unknown) => isStale(value, retainedTokens, cutoff);
 	const database = await port.database();
 	if (!database) {

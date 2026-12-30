@@ -116,7 +116,7 @@ export function projectFeatureAudioTrackRenderV1Playback<Project extends object>
 	if (Object.hasOwn(projectRecord, 'mixer')) {
 		replacements.mixer = projectedMixerGraph(projectRecord, descriptor.fallback.targetTrackId);
 	}
-	const projected = replaceDataProperties(projectRecord, replacements) as unknown as Project;
+	const projected = replaceDataProperties(projectRecord, replacements) as Project;
 	const metadata = Object.freeze({
 		schemaVersion: 1,
 		role: 'audio-track-render-v1',

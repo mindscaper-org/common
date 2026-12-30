@@ -19,7 +19,7 @@ export function midiPlaylistSourceClips(project: unknown, trackId: string) {
 
 /** Publish only prepared source bindings, preserving each alternative's notes and timing. */
 export function replaceMidiPlaylistSources(project: Readonly<Record<string, unknown>>, trackId: string,
-	replacements: readonly MidiPlaylistSourceReplacement[] = []): void {
+	replacements: readonly MidiPlaylistSourceReplacement[] = []) {
 	if (!Array.isArray(replacements)) throw new TypeError('MIDI playlist source replacements must be an array.');
 	if (!replacements.length) return;
 	const clips = new Map(midiPlaylistSourceClips(project, trackId).map(({ playlistId, clip }) => [JSON.stringify([playlistId, clip.id]), clip]));

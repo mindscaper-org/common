@@ -83,8 +83,7 @@ export function projectHasScapeLiteralKeys(project: Readonly<Record<string, unkn
 	while (pending.length) {
 		if (++nodes > 100_000) throw new ProjectTraversalNodeLimitError('Scape literal-key inspection exceeds the project node limit.');
 		const value = pending.pop();
-		if (!value || typeof value !== 'object' || seen.has(value)) continue;
-		if (ArrayBuffer.isView(value) || value instanceof ArrayBuffer) continue;
+		if (!value || typeof value !== 'object' || seen.has(value) || ArrayBuffer.isView(value) || value instanceof ArrayBuffer) continue;
 		seen.add(value);
 		if (Array.isArray(value) && value.length > 100_000 - nodes - pending.length) {
 			throw new ProjectTraversalNodeLimitError('Scape literal-key inspection exceeds the project node limit.');

@@ -131,8 +131,7 @@ export async function prepareDirectBw64Destination(
 			throw new Error('Preserved-BEXT BW64 loudness measurement is not supported.');
 		}
 	}
-	if (!directBw64Plan(plan)) return emptyPreparation();
-	if (typeof fileService.prepareSave !== 'function') return emptyPreparation();
+	if (!directBw64Plan(plan) || typeof fileService.prepareSave !== 'function') return emptyPreparation();
 	const fileName = String(plan.outputs[0].fileName || 'mix.wav');
 	const settings = requestedSettings || {};
 	const prepared = await fileService.prepareSave({

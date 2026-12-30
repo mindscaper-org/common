@@ -51,7 +51,7 @@ export type TimelineRateStretchPointerPreview = Readonly<
 /** Existing picture stretch handles own camera or generated sequence authority. */
 export function usesFrameCanonicalTimelineRateStretch(
 	input: TimelineRateStretchRouteInput,
-): boolean {
+) {
 	// The stretch-edge gate comes first: pointer-up runs this for every session,
 	// and only stretch sessions carry `original`.
 	return input.canonicalVideoTrim === true

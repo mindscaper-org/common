@@ -41,7 +41,7 @@ export async function importExternalScapeAsset(request: Readonly<{
 	entry: ScapeArchiveEntry; store: ExternalMediaImportStore; transaction: ScapeImportTransaction;
 	resolveExternalMedia?: ExternalMediaResolver; decodeExternalAudio?: ExternalAudioDecoder;
 	signal?: AbortSignal;
-}>): Promise<void> {
+}>) {
 	const { source, asset, entry, signal } = request;
 	if (!request.resolveExternalMedia) throw new Error('This project references external files. Open it in the desktop app or consolidate its media first.');
 	if (entry.uncompressedSize > 64 * 1024 || !entry.getData) throw new RangeError('The external media descriptor is too large or unavailable.');

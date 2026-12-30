@@ -5,7 +5,7 @@ import type { MidiNote } from './midi-model.ts';
 import { createMidiProjectProgramDefaults, isMidiProgramStateEvent } from './midi-project-program-defaults.ts';
 
 /** These are the performance controls interpreted by the beta PCM fallback. */
-export function isMidiPerformanceStateEvent(event: MidiFileEvent): boolean {
+export function isMidiPerformanceStateEvent(event: MidiFileEvent) {
 	return (event.status & 240) === 224 || ((event.status & 240) === 176 && [7, 10, 11, 64, 121].includes(event.data[0]));
 }
 

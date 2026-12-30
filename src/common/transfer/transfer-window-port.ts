@@ -90,8 +90,7 @@ export function createWindowTransferPort(
 	const onMessage = (event: TransferMessageEventLike): void => {
 		if (closed) return;
 		const origin = event?.origin;
-		if (typeof origin !== 'string' || !allowed.has(origin)) return;
-		if (expectedSource !== undefined && expectedSource !== null && event.source !== expectedSource) return;
+		if (typeof origin !== 'string' || !allowed.has(origin) || expectedSource !== undefined && expectedSource !== null && event.source !== expectedSource) return;
 		const message: ProjectTransferInboundMessage = { origin, data: event.data };
 		for (const subscriber of [...listeners]) subscriber(message);
 	};

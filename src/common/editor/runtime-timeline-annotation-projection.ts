@@ -35,12 +35,12 @@ type BeatFrameResolver = (beat: RationalInput) => number;
 type PreparedBeatFrame = (tempoMap: HoldTempoMap, sampleRate: number) => BeatFrameResolver | undefined;
 
 /** Editing bounds include annotations in the active programme without extending rendered media. */
-export function runtimeTimelineAnnotationExtent(project: object | null | undefined): number {
+export function runtimeTimelineAnnotationExtent(project: object | null | undefined) {
 	return runtimeTimelineAnnotationContentRange(project)?.endFrame ?? 0;
 }
 
 /** Read the playback bound from annotations already resolved by the runtime projector. */
-export function resolvedTimelineAnnotationExtent(annotations: readonly RuntimeTimelineAnnotationProjection[] | undefined, owner: unknown): number {
+export function resolvedTimelineAnnotationExtent(annotations: readonly RuntimeTimelineAnnotationProjection[] | undefined, owner: unknown) {
 	let endFrame = 0;
 	for (const annotation of annotations ?? []) {
 		if (typeof owner === 'string' && annotation.sequenceId !== owner) continue;
@@ -72,7 +72,7 @@ export function runtimeTimelineAnnotationContentRange(project: object | null | u
 export function resolveRuntimeTimelineAnnotationProjection(
 	project: RuntimeTimelineAnnotationProject,
 	annotation: TimelineAnnotationV11,
-): RuntimeTimelineAnnotationProjection {
+) {
 	return resolveAnnotation(annotation, annotationBeatFrameResolver(project, annotation?.anchor !== 'sample'), projectedAnnotation);
 }
 
@@ -140,7 +140,7 @@ export function restoreTimelineAnnotationsFromRuntimeProjection(
 /** Validate the complete derived timing shape without re-running linear tempo scans. */
 export function assertRuntimeTimelineAnnotationsProjectionShape(
 	project: RuntimeTimelineAnnotationProject,
-): void {
+) {
 	if (!Array.isArray(project.timelineAnnotations)) {
 		throw new TypeError('project.timelineAnnotations must be an array.');
 	}

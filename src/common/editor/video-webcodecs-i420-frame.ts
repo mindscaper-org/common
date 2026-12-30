@@ -32,7 +32,7 @@ export function admitVideoWebCodecsI420Frame(width: number, height: number, rgba
 
 /** Write into the caller's one owned reusable plane; borrow, never mutate RGBA. */
 export async function convertVideoWebCodecsRgbaToI420(rgbaValue: Uint8Array, outputValue: Uint8Array,
-	width: number, height: number, signal?: AbortSignal): Promise<void> {
+	width: number, height: number, signal?: AbortSignal) {
 	const layout = admitVideoWebCodecsI420Frame(width,height,intrinsicLength(rgbaValue));
 	const rgba = fixedView(rgbaValue,layout.rgbaByteLength), output = fixedView(outputValue,layout.byteLength);
 	if (rgba.buffer === output.buffer) throw new RangeError('I420 output must not alias its borrowed RGBA source.');
@@ -73,7 +73,7 @@ export async function convertVideoWebCodecsRgbaToI420(rgbaValue: Uint8Array, out
 }
 
 /** Detached owned storage has no remaining bytes; cleanup must not mask failure. */
-export function wipeVideoWebCodecsOwnedFrame(value: Uint8Array | undefined): void {
+export function wipeVideoWebCodecsOwnedFrame(value: Uint8Array | undefined) {
 	if (!value) return;
 	const buffer = Reflect.apply(BUFFER,value,[]) as ArrayBuffer;
 	if (Reflect.apply(BUFFER_LENGTH,buffer,[]) > 0) {

@@ -31,7 +31,7 @@ export function loadCommunityTranslationInventory(): Promise<CommunityTranslatio
 		import('../../../i18n/image-export-graphic-copy.ts'),
 		import('../../../i18n/image-export-text-copy.ts'),
 		import('../../../i18n/image-hdr-merge-copy.ts'),
-		(typeof __SCAPE_DESKTOP_RENDERER__ !== 'undefined' && __SCAPE_DESKTOP_RENDERER__) ? [] as const : Promise.all([
+		typeof __SCAPE_DESKTOP_RENDERER__ !== 'undefined' && __SCAPE_DESKTOP_RENDERER__ ? [] as const : Promise.all([
 			import('../../../i18n/lightscaper-photo-framescaper-handoff-copy.ts'),
 			import('../../../i18n/lightscaper-photo-framescaper-handoff-menu-copy.ts'),
 			import('../../../i18n/framescaper-successor-copy.ts'),

@@ -30,7 +30,7 @@ export function recoverEncodedCaptureSpoolTail(
 	values: EncodedCaptureTailValues,
 	chunks: EncodedCaptureTailChunks,
 	record: EncodedCaptureTailIdentity,
-): Promise<void> {
+) {
 	return recoverCaptureSpoolTailCleanup(values, identity(record), async (firstIndex) => {
 		if (!await chunks.deleteTailOwned(record.spoolToken, record.sourceId, firstIndex)) {
 			throw new Error('Encoded capture tail cleanup ownership changed.');
@@ -43,7 +43,7 @@ export function prepareEncodedCaptureSpoolTail(
 	metadataKey: string,
 	current: unknown,
 	acknowledged: EncodedCaptureTailIdentity,
-): Promise<boolean> {
+) {
 	return prepareCaptureSpoolTailCleanup(values, identity(acknowledged), metadataKey, current, acknowledged);
 }
 

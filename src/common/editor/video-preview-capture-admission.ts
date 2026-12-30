@@ -98,7 +98,7 @@ export class VideoPreviewSourceGeometryTooLargeError extends RangeError {
 export function planVideoPreviewCapture(
 	source: VideoPreviewCaptureSourceGeometry,
 	options: VideoPreviewCaptureAdmissionOptions = {},
-): Readonly<VideoPreviewCaptureAdmissionPlan> {
+) {
 	return planVideoCapture(source, options, 'preview');
 }
 
@@ -106,7 +106,7 @@ export function planVideoPreviewCapture(
 export function planVideoRenderPixelCapture(
 	source: VideoPreviewCaptureSourceGeometry,
 	options: Pick<VideoPreviewCaptureAdmissionOptions, 'maximumWidth' | 'maximumHeight'> = {},
-): Readonly<VideoPreviewCaptureAdmissionPlan> {
+) {
 	return planVideoCapture(source, options, 'render');
 }
 

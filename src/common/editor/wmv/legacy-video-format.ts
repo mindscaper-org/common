@@ -9,7 +9,7 @@ export const LEGACY_VIDEO_EXTENSIONS = Object.freeze([
 	'mj2', 'mjp2', 'mjpeg', 'mjpg', 'mkv', 'mov', 'mp4', 'mpeg', 'mpg', 'mpv', 'mxf', 'qt', 'rm', 'rmvb', 'rv', 'vob', 'wmv', 'xvid',
 ]);
 
-export function legacyVideoEditingName(name: string): string {
+export function legacyVideoEditingName(name: string) {
 	const extension = name.lastIndexOf('.');
 	return `${extension > 0 ? name.slice(0, extension) : name}.webm`;
 }

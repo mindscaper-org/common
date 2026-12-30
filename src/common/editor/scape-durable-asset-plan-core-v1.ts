@@ -159,7 +159,7 @@ export async function validateFramescaperDurableScapeExportAssetBody(
 	body: Blob,
 	label: FramescaperDurableScapeAssetPlanLabel,
 	signal?: AbortSignal,
-): Promise<void> {
+) {
 	const reference = plannedReference(asset, label);
 	if (body.size !== asset.size || body.size > reference.maximumBytes
 		|| await digestMediaContent(body, { signal }) !== reference.sha256) {
@@ -176,7 +176,7 @@ export function validateFramescaperDurableScapeAssetReferenceBytes(
 	reference: FramescaperDurableScapeAssetReference,
 	bytesValue: Uint8Array,
 	label: FramescaperDurableScapeAssetPlanLabel,
-): void {
+) {
 	if (reference.role === 'lut') validateLut(reference, bytesValue, label);
 	if (reference.role === 'motion') validateMotion(reference, bytesValue);
 }

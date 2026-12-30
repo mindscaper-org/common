@@ -122,8 +122,7 @@ export function shotsFromBoundaries(
 			}
 			continue;
 		}
-		if (boundary.frame < minimumShotFrames) continue;
-		if (durationFrames - boundary.frame < minimumShotFrames) continue;
+		if (boundary.frame < minimumShotFrames || durationFrames - boundary.frame < minimumShotFrames) continue;
 		kept.push(boundary);
 	}
 

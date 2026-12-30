@@ -151,7 +151,7 @@ async function writePixels(writer: OpfsBinaryWriter, byteLength: number,
 	produce: (writer: Readonly<ImageHdrPixelStagingWriterV1>) => void | Promise<void>, check: () => void) {
 	const hash = sha256.create(), pending = new Set<Promise<void>>(), failures: unknown[] = [];
 	let written = 0, closed = false, writing = false;
-	const scoped = Object.freeze({ write(value: Uint8Array<ArrayBuffer>): Promise<void> {
+	const scoped = Object.freeze({ write(value: Uint8Array<ArrayBuffer>) {
 		const operation = (async () => {
 			check(); if (closed) throw new Error('HDR pixel writer is retired.');
 			if (writing) throw new Error('HDR pixel writes must join sequentially.');

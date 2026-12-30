@@ -110,7 +110,7 @@ function borrow(value: unknown, ownedDescriptor: LinearKernelDescriptorV1) {
  * before returning either numerical outcome or an operation/cleanup failure. */
 export function validatePixelFrameWebGl2ReferenceCurrentV1(sourceValue: Readonly<LinearWorkingPixelFrameV1>,
 	resultValue: Readonly<LinearWorkingPixelFrameV1>, values: readonly unknown[], checkValue: () => void,
-	resources?: Readonly<PixelFrameWebGl2LutResourcesCurrentV1>, signalValue?: AbortSignal, repairPhaseValue?: unknown): Promise<boolean> {
+	resources?: Readonly<PixelFrameWebGl2LutResourcesCurrentV1>, signalValue?: AbortSignal, repairPhaseValue?: unknown) {
 	return validate(sourceValue, resultValue, values, checkValue, resources, signalValue, undefined, repairPhaseValue);
 }
 

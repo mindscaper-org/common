@@ -491,7 +491,7 @@ function cloneTarget(target: VideoKeyframeTarget): MutableRecord {
 		: { kind: target.kind, effectId: target.effectId, parameterId: target.parameterId };
 }
 
-export function videoKeyframeTargetKey(target: VideoKeyframeTarget): string {
+export function videoKeyframeTargetKey(target: VideoKeyframeTarget) {
 	const canonical = canonicalTarget(target);
 	return canonical.kind === 'composition'
 		? JSON.stringify([canonical.kind, canonical.parameterId])

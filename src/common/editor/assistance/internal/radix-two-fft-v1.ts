@@ -5,7 +5,7 @@ export function fftRadixTwoFloat64V1(
 	real: Float64Array,
 	imaginary: Float64Array,
 	inverse: boolean,
-): void {
+) {
 	const size = real.length;
 	if (imaginary.length !== size || size < 1 || (size & (size - 1)) !== 0) {
 		throw new RangeError('Float64 radix-two FFT planes must have the same positive power-of-two length.');

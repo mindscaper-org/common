@@ -85,7 +85,7 @@ export function createStaleBuildController(options: StaleBuildControllerOptions)
 	};
 
 	return Object.freeze({
-		report(error: unknown): void {
+		report(error: unknown) {
 			if (status === 'reloading' || !recognize(error)) return;
 			if (proven) {
 				settle('prompting');
@@ -98,10 +98,10 @@ export function createStaleBuildController(options: StaleBuildControllerOptions)
 			return () => { listeners.delete(listener); };
 		},
 		snapshot,
-		dismiss(): void {
+		dismiss() {
 			if (status === 'prompting') settle('dismissed');
 		},
-		async reload(): Promise<void> {
+		async reload() {
 			if (!proven || status === 'reloading') return;
 			settle('reloading');
 			try {
@@ -111,7 +111,7 @@ export function createStaleBuildController(options: StaleBuildControllerOptions)
 				throw error;
 			}
 		},
-		async settled(): Promise<void> {
+		async settled() {
 			while (pending) await pending;
 		},
 	});

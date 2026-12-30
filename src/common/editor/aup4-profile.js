@@ -160,9 +160,7 @@ export function validateAup4SchemaObjects(objects, options = {}) {
 		if (name.startsWith('sqlite_autoindex_')) {
 			return type !== 'index' || !Object.hasOwn(AUP4_ALLOWED_USER_SCHEMA, table);
 		}
-		if (type === 'table' && (name === 'sqlite_sequence' || Object.hasOwn(AUP4_ALLOWED_USER_SCHEMA, name))) return false;
-		if (options.futureReadOnly && type === 'table' && name && !name.startsWith('sqlite_')) return false;
-		if (options.futureReadOnly && type === 'index' && table && !table.startsWith('sqlite_')) return false;
+		if (type === 'table' && (name === 'sqlite_sequence' || Object.hasOwn(AUP4_ALLOWED_USER_SCHEMA, name)) || options.futureReadOnly && type === 'table' && name && !name.startsWith('sqlite_') || options.futureReadOnly && type === 'index' && table && !table.startsWith('sqlite_')) return false;
 		return true;
 	});
 	if (unexpected.length) {

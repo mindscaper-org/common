@@ -179,7 +179,7 @@ export async function scheduleProjectClips({
 }>> {
 	throwIfAborted(signal);
 	const canRebase = allowUnstartedStartRebase && activeSources.size === 0 && !onBeforeStart
-		&& !(parameterRegistry?.entries().some(target => target.binding.kind === 'message'));
+		&& !parameterRegistry?.entries().some(target => target.binding.kind === 'message');
 	const plans = buildClipSchedulePlans({
 		project,
 		sources,

@@ -98,8 +98,7 @@ function requireWorkerCopy(copy: SourceLifecycleCopy): WorkerCopy {
 }
 
 function audioBufferContext(value: unknown) {
-	if (value == null) return value;
-	if (isAudioBufferContext(value)) return value;
+	if (value == null || isAudioBufferContext(value)) return value;
 	throw new TypeError('The source lifecycle received an invalid audio buffer context.');
 }
 

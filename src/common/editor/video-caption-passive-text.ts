@@ -3,7 +3,7 @@
 import { interchangeError } from './video-caption-interchange-contract-v27.ts';
 import { CUE_CHARACTER_REFERENCE, namedCueCharacterReference, numericCueCharacterReference } from './cue-character-reference.ts';
 
-export function decodePassiveCaptionText(value: string): string {
+export function decodePassiveCaptionText(value: string) {
 	if (/[<>]/u.test(value)) throw interchangeError('Caption cue markup is outside the passive maintained subset.', 'ACTIVE_CONTENT');
 	let invalid = false;
 	// Every entity-shaped run has to be classified while it is still in the

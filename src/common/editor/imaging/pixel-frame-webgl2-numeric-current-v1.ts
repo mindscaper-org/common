@@ -85,7 +85,7 @@ function ordered(value: number) {
 
 /** Shared final-component contract. A spatial reference may supply the mapped
  * ancestral Original component; absent provenance grants no unchanged guard. */
-export function pixelFrameWebGl2ComponentEquivalentCurrentV1(expected: number, actual: number, original?: number): boolean {
+export function pixelFrameWebGl2ComponentEquivalentCurrentV1(expected: number, actual: number, original?: number) {
 	if (!Number.isFinite(expected)) throw new RangeError('Native GPU recipe exceeds finite Float32 range.');
 	if (!Number.isFinite(actual)) return false;
 	if (Object.is(expected, actual)) return true;

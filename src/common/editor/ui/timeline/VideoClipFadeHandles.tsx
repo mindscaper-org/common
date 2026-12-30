@@ -119,8 +119,7 @@ function VideoClipFadeControls({ controller, project, clip, selected, visibleSta
 				}}
 				onPointerUp={event => {
 					const session = gesture.current;
-					if (!session || session.pointerId !== event.pointerId) return;
-					if (event.pointerType === 'mouse' && event.button !== 0) return;
+					if (!session || session.pointerId !== event.pointerId || event.pointerType === 'mouse' && event.button !== 0) return;
 					event.stopPropagation();
 					finishGesture(session, event.clientX);
 				}}

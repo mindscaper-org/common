@@ -17,7 +17,7 @@ export async function openTemporaryExportDirectory(): Promise<FileSystemDirector
 	return root.getDirectoryHandle(EXPORT_DIRECTORY_NAME, { create: true });
 }
 
-export function temporaryExportStorageName(name: string): string {
+export function temporaryExportStorageName(name: string) {
 	return `${globalThis.crypto.randomUUID()}-${name}`;
 }
 
@@ -80,7 +80,7 @@ export async function createTemporaryFileSink(
 	}
 	return {
 		persistent: Boolean(writable),
-		write(chunk): Promise<void> {
+		write(chunk) {
 			if (closed) throw createLocalizedError(Error, copy, 'temporaryExportClosed');
 			const bytes = Uint8Array.from(toUint8Array(chunk));
 			const position = scheduledByteLength;
@@ -91,7 +91,7 @@ export async function createTemporaryFileSink(
 			else queue = queue.then(() => { chunks.push(bytes); });
 			return queue;
 		},
-		writeAt(position, chunk): Promise<void> {
+		writeAt(position, chunk) {
 			if (closed) throw createLocalizedError(Error, copy, 'temporaryExportClosed');
 			const bytes = Uint8Array.from(toUint8Array(chunk));
 			validateWriteRange(position, bytes.byteLength, scheduledByteLength);
@@ -118,18 +118,18 @@ export async function createTemporaryFileSink(
 			closeCompletion = output.then(() => true, () => false);
 			return output;
 		},
-		async remove(): Promise<void> {
+		async remove() {
 			try {
 				if (directory && handle) await directory.removeEntry(storageName);
 			} catch {
 				// Already removed.
 			} finally { await releaseLease?.(); }
 		},
-		async retainForDownload(): Promise<void> {
+		async retainForDownload() {
 			await releaseLease?.();
 			startTemporaryExportRecovery();
 		},
-		async abort(): Promise<void> {
+		async abort() {
 			closed = true;
 			queue = queue.catch(() => undefined);
 			await queue;

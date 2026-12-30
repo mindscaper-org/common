@@ -4,12 +4,12 @@ import englishRows from './comparison-en.json' with { type: 'json' };
 import germanRows from './comparison-de.json' with { type: 'json' };
 import type { AudacityDownloadCatalog } from './localization.ts';
 
-export function escapeHtml(value: string): string {
+export function escapeHtml(value: string) {
 	return value.replace(/[&<>"']/gu, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character] ?? character);
 }
 
 /** Keep the comparison's reviewed versions and scope separate from live releases. */
-export function renderComparison(locale: string, catalog: AudacityDownloadCatalog): string {
+export function renderComparison(locale: string, catalog: AudacityDownloadCatalog) {
 	const rows = locale === 'de' ? germanRows : englishRows;
 	const translate = (text: string) => {
 		const key = Object.hasOwn(catalog.comparison, text) ? text : text.replaceAll("'", '’');

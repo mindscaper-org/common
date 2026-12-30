@@ -61,7 +61,7 @@ export function createBlenderWorkspaceMenuPort(input: Readonly<{
 	};
 }
 
-export function disposeBlenderWorkspaceSession(controller: Controller): void {
+export function disposeBlenderWorkspaceSession(controller: Controller) {
 	const entry = sessions.get(controller);
 	if (!entry) return;
 	entry.disposed = true;

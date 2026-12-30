@@ -25,7 +25,7 @@ export function resolveVideoPreviewVisual(
 	controller: VideoPreviewVisualActions,
 	clipId: string,
 	sourceId: string,
-): VideoPreviewVisual | null {
+) {
 	return matchingSourceVisual(controller.actions.video?.getClipVisualData?.(clipId), sourceId)
 		?? matchingSourceVisual(controller.actions.timeline.getClipVisualData?.(clipId), sourceId)
 		?? controller.actions.video?.getSourceVisualData?.(sourceId)

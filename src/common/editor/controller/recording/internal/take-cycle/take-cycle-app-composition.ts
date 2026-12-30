@@ -122,7 +122,7 @@ export function createTakeCycleAppComposition(
 		...(!!dependencies.applyProjectCommand && { applyProjectCommand: dependencies.applyProjectCommand }),
 		...(!!dependencies.validateProject && { validateProject: dependencies.validateProject }),
 		publishCurrentProject: publication.publish,
-		activateCommittedSource: activateCommittedSource,
+		activateCommittedSource,
 		synchronizeActivatedProject: async () => dependencies.synchronizeProject(requireProject()),
 		now: dependencies.now,
 		routed: {

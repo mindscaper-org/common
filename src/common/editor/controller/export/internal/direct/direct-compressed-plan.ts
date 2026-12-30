@@ -504,8 +504,7 @@ function safeRecordEnvelope(value: Readonly<Record<string, unknown>>): boolean {
 	for (const key of Reflect.ownKeys(value)) {
 		if (typeof key !== 'string') return false;
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor || !descriptor.enumerable || !('value' in descriptor)) return false;
-		if (key === 'toJSON' && typeof descriptor.value === 'function') return false;
+		if (!descriptor || !descriptor.enumerable || !('value' in descriptor) || key === 'toJSON' && typeof descriptor.value === 'function') return false;
 	}
 	return true;
 }

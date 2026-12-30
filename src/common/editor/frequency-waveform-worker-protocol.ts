@@ -83,7 +83,7 @@ export function createFrequencyWaveformWorkerProtocol(
 	};
 }
 
-export function frequencyWaveformTransferables(analysis: FrequencyWaveformAnalysis): Transferable[] {
+export function frequencyWaveformTransferables(analysis: FrequencyWaveformAnalysis) {
 	return analysis.levels.flatMap((level) => [
 		...(['low', 'mid', 'high'] as const).flatMap((band) => level.bands[band]
 			.flatMap((channel) => [channel.minimums.buffer, channel.maximums.buffer])),
@@ -92,7 +92,7 @@ export function frequencyWaveformTransferables(analysis: FrequencyWaveformAnalys
 	]) as Transferable[];
 }
 
-export function frequencyWaveformWindowTransferables(window: FrequencyWaveformWindow): Transferable[] {
+export function frequencyWaveformWindowTransferables(window: FrequencyWaveformWindow) {
 	return [
 		...(['low', 'mid', 'high'] as const).flatMap((band) => window.bands[band]
 			.map((channel) => channel.buffer)),

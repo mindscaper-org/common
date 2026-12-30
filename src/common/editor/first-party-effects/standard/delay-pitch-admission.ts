@@ -15,7 +15,7 @@ const reservedByRuntime = new WeakMap<object, number>();
  * with another 64 KiB per session for ABI buffers, alignment and small FFT
  * circular-buffer rounding.
  */
-export function standardDelayPitchNativeBytes(sampleRate: number, channelCount: number, echoes: number): number {
+export function standardDelayPitchNativeBytes(sampleRate: number, channelCount: number, echoes: number) {
 	if (!Number.isFinite(sampleRate) || sampleRate < 8000 || sampleRate > 192000) throw new RangeError('Invalid StaffPad delay sample rate.');
 	if (!Number.isInteger(channelCount) || channelCount < 1 || channelCount > 32) throw new RangeError('Invalid StaffPad delay channel count.');
 	if (!Number.isInteger(echoes) || echoes < 0 || echoes > 30) throw new RangeError('Invalid StaffPad delay echo count.');
@@ -29,7 +29,7 @@ export function standardDelayPitchNativeBytes(sampleRate: number, channelCount: 
 
 /** Admit both an intended configuration and temporarily retained old sessions. */
 export function assertStandardDelayPitchNativeCapacity(sampleRate: number, channelCount: number,
-	echoes: number, retainedBytes = 0): number {
+	echoes: number, retainedBytes = 0) {
 	if (!Number.isSafeInteger(retainedBytes) || retainedBytes < 0) throw new RangeError('Invalid retained StaffPad delay memory.');
 	const bytes = standardDelayPitchNativeBytes(sampleRate, channelCount, echoes);
 	if (bytes + retainedBytes > STAFFPAD_MAXIMUM_MEMORY_BYTES - RUNTIME_HEAP_RESERVE_BYTES) {

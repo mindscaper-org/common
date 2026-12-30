@@ -501,7 +501,7 @@ export function createTimelineClipViewModel({
 						sourceFrameOffset: !waveformBuffer
 							? waveformPcmWindow?.startFrame ?? 0
 							: 0,
-						project: project,
+						project,
 					},
 				) }),
 			...(!!frequencyWaveform && { frequencyWaveform }),

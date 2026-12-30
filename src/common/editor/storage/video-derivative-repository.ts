@@ -331,7 +331,7 @@ export class VideoDerivativeRepository {
 			.map(videoDerivativeMetadata);
 	}
 
-	async deleteDerivative(sourceId: string, selector: VideoDerivativeSelector = {}): Promise<void> {
+	async deleteDerivative(sourceId: string, selector: VideoDerivativeSelector = {}) {
 		const id = nonEmptyString(sourceId, 'A media source id is required.');
 		const hasTimestamp = selector.timestamp !== undefined;
 		const hasType = selector.type !== undefined;

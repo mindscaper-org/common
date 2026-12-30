@@ -11,7 +11,7 @@ export function spectralSelectionTargetLocked(
 	project: SpectralProject | null | undefined,
 	focusedTrackId: string | null | undefined,
 	focusedClipId: string | null | undefined,
-): boolean {
+) {
 	if (!project) return false;
 	const lockedTracks = project.tracks.filter(track => track.type === 'audio' && Boolean(track.locked));
 	if (!lockedTracks.length) return false;

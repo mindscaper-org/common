@@ -20,13 +20,13 @@ export function hindenburgTime(value = '0'): Rational {
 	return normalizeRational(result);
 }
 
-export function hindenburgRequired(node: XmlElement, key: string): string {
+export function hindenburgRequired(node: XmlElement, key: string) {
 	const value = node.attributes[key];
 	if (!value) throw new SyntaxError(`Hindenburg ${node.name} requires ${key}.`);
 	return value;
 }
 
-export function hindenburgNumber(value: string | undefined, fallback = 0): number {
+export function hindenburgNumber(value: string | undefined, fallback = 0) {
 	if (value === undefined) return fallback;
 	if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/u.test(value) || !Number.isFinite(Number(value))) {
 		throw new RangeError('Hindenburg controls must be finite decimal numbers.');
@@ -34,7 +34,7 @@ export function hindenburgNumber(value: string | undefined, fallback = 0): numbe
 	return Number(value);
 }
 
-export function hindenburgGain(value: string | undefined): number {
+export function hindenburgGain(value: string | undefined) {
 	if (value?.toLowerCase() === '-inf') return 0;
 	const gain = 10 ** (hindenburgNumber(value) / 20);
 	if (!Number.isFinite(gain)) throw new RangeError('Hindenburg gain exceeds the supported range.');
@@ -48,7 +48,7 @@ export function hindenburgFlag(value: string | undefined): boolean {
 }
 
 /** Only relative members enter the existing owner-scoped desktop media resolver. */
-export function hindenburgMediaPath(value: string): string {
+export function hindenburgMediaPath(value: string) {
 	if (!value) return '';
 	const parts = value.replaceAll('\\', '/').split('/');
 	if (value.length > 4096 || parts.length > 32 || parts.some(part => !part || part === '.' || part === '..'

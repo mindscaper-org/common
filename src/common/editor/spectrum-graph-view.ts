@@ -34,19 +34,19 @@ export function panSpectrumView(view: SpectrumView, x: number, y: number): Spect
 		level: fit(view.level[0] - y * width(view.level), width(view.level)) };
 }
 
-export function spectrumBinPosition(index: number, count: number): number {
+export function spectrumBinPosition(index: number, count: number) {
 	return Math.log(Math.max(1, index)) / Math.log(Math.max(2, count - 1));
 }
 
-export function spectrumFrequencyAt(position: number, count: number, binHz: number): number {
+export function spectrumFrequencyAt(position: number, count: number, binHz: number) {
 	return position <= 0 ? 0 : Math.max(2, count - 1) ** position * binHz;
 }
 
-export function spectrumLevelPosition(db: number): number {
+export function spectrumLevelPosition(db: number) {
 	return Number.isFinite(db) ? clamp(-db / 120, 0, 1) : 1;
 }
 
-export function spectrumPlotPosition(value: number, range: Range): number {
+export function spectrumPlotPosition(value: number, range: Range) {
 	return (value - range[0]) / width(range);
 }
 

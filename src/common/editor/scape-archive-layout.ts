@@ -78,14 +78,14 @@ export interface ScapeDataDescriptorExpectation {
 	readonly zip64: boolean;
 }
 
-export async function validateScapeArchiveLayout(input: Blob, signal?: AbortSignal): Promise<void> {
+export async function validateScapeArchiveLayout(input: Blob, signal?: AbortSignal) {
 	return validateScapeArchiveByteSourceLayout(createBlobScapeArchiveByteSource(input), signal);
 }
 
 export async function validateScapeArchiveByteSourceLayout(
 	source: ScapeArchiveByteSource,
 	signal?: AbortSignal,
-): Promise<void> {
+) {
 	await bindScapeArchiveByteSourceLayout(source, signal);
 }
 

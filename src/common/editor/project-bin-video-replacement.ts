@@ -19,7 +19,7 @@ export interface ProjectBinVideoReplacementRange {
 	readonly shortens: boolean;
 }
 
-export function isNativeProjectBinVideo(clip: RuntimePersistedClip): boolean {
+export function isNativeProjectBinVideo(clip: RuntimePersistedClip) {
 	return clip.kind === 'video' && Object.hasOwn(clip, 'sourceInFrame');
 }
 

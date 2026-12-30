@@ -10,7 +10,7 @@ export interface MotionTrackingSource {
 	readonly composition: MotionComposition; readonly layer: Extract<MotionLayer, { kind: 'footage' }>;
 	readonly asset: Extract<MotionAsset, { kind: 'footage' }>;
 }
-export function resolveMotionTrackingSource(projectValue: unknown, compositionId: string, layerId: string): MotionTrackingSource {
+export function resolveMotionTrackingSource(projectValue: unknown, compositionId: string, layerId: string) {
 	return resolveSource(normalizeMotionscaperProject(projectValue), compositionId, layerId);
 }
 function resolveSource(project: MotionscaperProject, compositionId: string, layerId: string): MotionTrackingSource {
@@ -26,7 +26,7 @@ export function motionTrackingSourceTime(composition: MotionComposition, layer: 
 	if (layer.timeRemap !== null) throw new Error('Bake time remapping to retained footage before tracking.');
 	return addRationals(layer.sourceStart, multiplyRationals(divideRationals(subtractRationals(frame, layer.startFrame), composition.frameRate), layer.timeScale));
 }
-export function createMotionTrackingBinding(projectValue: unknown, compositionId: string, layerId: string, settingsValue: MotionTrackingSettings): MotionTrackingBinding {
+export function createMotionTrackingBinding(projectValue: unknown, compositionId: string, layerId: string, settingsValue: MotionTrackingSettings) {
 	return createMotionTrackingBindingFactory(projectValue)(compositionId, layerId, settingsValue);
 }
 /** Use one immutable revision when an operation binds several independent analyses. */
@@ -52,7 +52,7 @@ function sourceAuthority(project: MotionscaperProject, compositionId: string, la
 		width: asset.width, height: asset.height };
 }
 export type MotionTrackingFreshness = { readonly status: 'fresh' } | { readonly status: 'stale'; readonly reason: string };
-export function motionTrackingFreshness(project: unknown, resultValue: unknown): MotionTrackingFreshness {
+export function motionTrackingFreshness(project: unknown, resultValue: unknown) {
 	return freshness(() => normalizeMotionscaperProject(project), resultValue);
 }
 /** Pin normalization once at revision admission; source checks do not rehash every stored analysis. */

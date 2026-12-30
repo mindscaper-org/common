@@ -43,7 +43,7 @@ export class LinkedVideoOriginalProjectAliasRepository {
 		)).map(legacyLinkedVideoOriginalBindingFromLinkedOriginal));
 	}
 
-	rollbackAliases(aliases: readonly LinkedVideoOriginalBinding[]): Promise<void> {
+	rollbackAliases(aliases: readonly LinkedVideoOriginalBinding[]) {
 		return this.#repository.rollbackAliases(aliases as unknown as readonly LinkedOriginalBinding[]);
 	}
 }

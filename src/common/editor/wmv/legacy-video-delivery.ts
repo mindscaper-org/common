@@ -50,7 +50,7 @@ export function legacyVideoFixedCanvas(format: unknown): WmvGeometry | undefined
 	return undefined;
 }
 
-export function assertLegacyVideoDeliveryGeometry(format: LegacyVideoDelivery, { width, height, frameRate }: WmvGeometry): void {
+export function assertLegacyVideoDeliveryGeometry(format: LegacyVideoDelivery, { width, height, frameRate }: WmvGeometry) {
 	const { num, den } = frameRate;
 	const maximumWidth = format === 'mpeg2-program' ? 1920 : 1280;
 	const maximumHeight = format === 'mpeg2-program' ? 1080 : 720;

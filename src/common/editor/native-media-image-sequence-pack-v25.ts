@@ -206,7 +206,7 @@ export async function validateNativeMediaImageSequenceSourcePackV25(
 			index: number,
 			write: (chunk: Uint8Array) => Awaitable<void>,
 			signal?: AbortSignal,
-		): Promise<void> {
+		) {
 			if (!isSafeIntegerInRange(index, 0) || index >= entries.length
 				|| typeof write !== 'function') {
 				throw new NativeMediaImageSequenceSourcePackV25Error('A source-pack frame read has an invalid index or sink.');

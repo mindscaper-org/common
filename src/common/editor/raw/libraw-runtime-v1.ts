@@ -36,15 +36,15 @@ const FRAME_LIMITS = Object.freeze({ maximumSidePixels: 8192, maximumPixels: 16_
  * asynchronous adapter's exit) precedes the consumer, so the decoder heap never
  * overlaps the caller's deep working render. Caller input remains unchanged. */
 export function withDecodedRawFrameV1<Result>(value: unknown, consume: (frame: RawDecodedFrameV1) => Result | Promise<Result>,
-	options: Readonly<LibRawRuntimeOptionsV1> = {}): Promise<Result> {
+	options: Readonly<LibRawRuntimeOptionsV1> = {}) {
 	return withJob(value, 'decode', consume, readFrame, options);
 }
 export function withDecodedRawOriginalV1<Result>(value: unknown, consume: (view: Readonly<RawDecodedOriginalV1>) => Result | Promise<Result>,
-	options: Readonly<LibRawRuntimeOptionsV1> = {}): Promise<Result> {
+	options: Readonly<LibRawRuntimeOptionsV1> = {}) {
 	return withJob(value, 'original', consume, readOriginal, options);
 }
 export function withRawEmbeddedPreviewV1<Result>(value: unknown, consume: (preview: RawEmbeddedPreviewV1 | null) => Result | Promise<Result>,
-	options: Readonly<LibRawRuntimeOptionsV1> = {}): Promise<Result> {
+	options: Readonly<LibRawRuntimeOptionsV1> = {}) {
 	return withJob(value, 'preview', consume, readPreview, options);
 }
 

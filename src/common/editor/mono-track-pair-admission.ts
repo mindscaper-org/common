@@ -9,6 +9,6 @@ interface TrackPairMember {
 export function isStandaloneMonoAudioTrack(
 	track: TrackPairMember | null | undefined,
 	channelCount: number,
-): boolean {
+) {
 	return track?.type === 'audio' && track.laneGroupId == null && channelCount === 1;
 }

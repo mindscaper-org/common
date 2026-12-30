@@ -13,8 +13,7 @@ const REQUIRED_METHODS = Object.freeze([
 ] as const);
 
 export function resolveLocalModelManagerBridge(value: unknown): LocalModelManagerBridge | null {
-	if (!isNonArrayObject(value)) return null;
-	if (REQUIRED_METHODS.some((method) => typeof (value as Record<string, unknown>)[method] !== 'function')) return null;
+	if (!isNonArrayObject(value) || REQUIRED_METHODS.some((method) => typeof (value as Record<string, unknown>)[method] !== 'function')) return null;
 	return value as LocalModelManagerBridge;
 }
 

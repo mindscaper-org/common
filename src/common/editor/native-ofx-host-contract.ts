@@ -352,7 +352,7 @@ export function normalizeOfxInteractEventV1(value: unknown): OfxInteractEventV1 
  * Structural admission for a SourceTime that already crossed a clone or process
  * boundary, where the oracle's identity authentication can no longer hold.
  */
-export function snapshotOfxRetimerSourceTimeWireV1(value: unknown): OfxRetimerSourceTimeWireV1 | null {
+export function snapshotOfxRetimerSourceTimeWireV1(value: unknown) {
 	return snapshotSourceTime(value);
 }
 

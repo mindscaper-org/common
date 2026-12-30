@@ -78,7 +78,7 @@ export function createFramescaperVideoProxyDialogModel(
 /** Review follows the selected original and its exact Project Bin occurrence through unrelated edits. */
 export function framescaperVideoProxyRelinkTargetMatches(
 	previous: unknown, current: unknown, sourceId: string, clipId: string,
-): boolean {
+) {
 	if (previous === current) return true;
 	const before = record(previous);
 	const after = record(current);

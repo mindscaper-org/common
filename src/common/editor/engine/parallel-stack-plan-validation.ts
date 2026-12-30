@@ -27,7 +27,7 @@ export function parallelStackMemoryBytes(tasks: readonly ParallelStackTask[], pl
 }
 
 /** Worker-side validation happens before any variable-sized DSP allocation. */
-export function validateParallelStackPlan(plan: ParallelStackPlan): void {
+export function validateParallelStackPlan(plan: ParallelStackPlan) {
 	if (plan.version !== 1 || plan.blockFrames !== 256 || plan.bankCount !== 8
 		|| !bounded(plan.sampleRate, 8000, 384000) || !bounded(plan.workerCount, 1, 8)
 		|| !bounded(plan.planeCount, 1, 4096) || !bounded(plan.tasks.length, 1, 256)) throw new Error('Invalid parallel graph geometry.');

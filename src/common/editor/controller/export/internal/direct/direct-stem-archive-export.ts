@@ -375,8 +375,7 @@ async function createDirectSequentialStemArchive(
 
 function zipInputByteLength(input: Zip32StreamInput | null | undefined) {
 	if (input instanceof Blob) return input.size;
-	if (input instanceof ArrayBuffer) return input.byteLength;
-	if (ArrayBuffer.isView(input)) return input.byteLength;
+	if (input instanceof ArrayBuffer || ArrayBuffer.isView(input)) return input.byteLength;
 	throw new TypeError('Direct stem archive render output has no valid input bytes.');
 }
 

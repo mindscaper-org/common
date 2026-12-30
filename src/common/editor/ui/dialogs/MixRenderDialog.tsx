@@ -241,7 +241,7 @@ function Option({
 	</div>;
 }
 
-export function outputLayoutChoiceLabel(copy: MixRenderDialogCopy, channelCount: number): string {
+export function outputLayoutChoiceLabel(copy: MixRenderDialogCopy, channelCount: number) {
 	if (channelCount === 1) return copy.mixDownMono;
 	if (channelCount === 2) return copy.mixDownStereo;
 	return formatLocalizedTemplate(copy.mixDownChannels, { count: channelCount });

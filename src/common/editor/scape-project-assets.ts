@@ -157,7 +157,7 @@ function scapePcmBackedInterchangeExtensions(source: Record<string, unknown>): R
 }
 
 /** A pre-reference archive can carry managed PCM beside a stale offline flag. */
-export function markVerifiedScapePcmSourceAvailable(source: Record<string, unknown>): void {
+export function markVerifiedScapePcmSourceAvailable(source: Record<string, unknown>) {
 	const extensions = scapePcmBackedInterchangeExtensions(source);
 	if (extensions) source.opaqueExtensions = extensions;
 }
@@ -230,7 +230,7 @@ export function indexScapeTimingReferences(
 /** Whether two references describe the same timing body, field for field. */
 export function sameScapeTimingBodyReference(
 	left: Readonly<VideoTimingAssetReference>, right: Readonly<VideoTimingAssetReference>,
-): boolean {
+) {
 	return left.encoding === right.encoding
 		&& left.storageKey === right.storageKey
 		&& left.sha256 === right.sha256
@@ -302,7 +302,7 @@ function assertBaselineSchemaVersion(value: number | undefined) {
 export function assertScapeProjectFallbackAssets(
 	claims: readonly ScapeProjectFallbackClaim[],
 	assetBySourceId: ReadonlyMap<string, ScapeAssetDescriptor>,
-): void {
+) {
 	for (const claim of claims) {
 		const asset = assetBySourceId.get(claim.sourceId);
 		if (!asset) throw new Error(`The Scape archive is missing rendered fallback source ${claim.sourceId}.`);

@@ -31,7 +31,7 @@ export function admitLocalStoreClear(port: LocalStoreClearPort, options?: LocalS
 			pending = false;
 			return beginLocalStoreClear(port);
 		},
-		cancel(): void { pending = false; },
+		cancel() { pending = false; },
 	});
 }
 

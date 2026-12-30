@@ -49,7 +49,7 @@ export function unboundTimelineAudioSource(project: InterchangeAudioBindingProje
 }
 
 /** Use the same offline source admission for Clip Relink and import recovery guidance. */
-export function canRelinkInterchangeOriginal(source: UnboundInterchangeAudioSource): boolean {
+export function canRelinkInterchangeOriginal(source: UnboundInterchangeAudioSource) {
 	const marker = source.opaqueExtensions['soundscaper.interchange'];
 	const indices = 'channelIndices' in marker ? marker.channelIndices : undefined;
 	if (marker.format === 'sesx') {
@@ -83,7 +83,7 @@ export function interchangeOriginalChannelSelection(source: UnboundInterchangeAu
 		&& marker.mediaId.startsWith(FCPXML_CHANNEL_VIEW_PREFIX) && marker.mediaId.endsWith(suffix) ? Object.freeze(indices) : null;
 }
 
-export function admitsInterchangeAudioBinding(project: InterchangeAudioBindingProject, previous: UnboundInterchangeAudioSource, candidate: BindingSource): boolean {
+export function admitsInterchangeAudioBinding(project: InterchangeAudioBindingProject, previous: UnboundInterchangeAudioSource, candidate: BindingSource) {
 	return interchangeAudioBindingWindows(project, previous, candidate) !== null;
 }
 
@@ -134,7 +134,7 @@ function interchangeAudioBindingWindows(project: InterchangeAudioBindingProject,
 
 /** Rebind the validated draft, then let its command owner retire the unreferenced source. */
 export function replaceUnboundInterchangeAudio(project: ReconnectionProject, projectBin: { clips: readonly InterchangeAudioBindingClip[] },
-	command: AudioEditorCommandPayloads['project-bin/replace-media'], removeSource: (draft: ReconnectionProject, sourceId: string) => void): void {
+	command: AudioEditorCommandPayloads['project-bin/replace-media'], removeSource: (draft: ReconnectionProject, sourceId: string) => void) {
 	const original = unboundTimelineAudioSource(project, command.clipId);
 	const binding = command.replacements?.length === 1 ? command.replacements[0] : null;
 	if (!original || binding?.oldSourceId !== original.id || command.shortfallMode !== 'keep-spacing') {

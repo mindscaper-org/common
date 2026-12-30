@@ -55,13 +55,13 @@ export function createTimelineScrollSpace({
 }
 
 /** Convert a browser scroll offset into the content position it represents. */
-export function timelineContentScrollX(space: TimelineScrollSpace, domScrollLeft: number): number {
+export function timelineContentScrollX(space: TimelineScrollSpace, domScrollLeft: number) {
 	const dom = clampScroll(domScrollLeft, space.scrollWidth - space.viewportWidth);
 	return space.scale === 1 ? dom : dom * space.scale;
 }
 
 /** Convert a content position into the browser scroll offset that reveals it. */
-export function timelineDomScrollX(space: TimelineScrollSpace, contentScrollX: number): number {
+export function timelineDomScrollX(space: TimelineScrollSpace, contentScrollX: number) {
 	const content = clampScroll(contentScrollX, space.contentWidth - space.viewportWidth);
 	return space.scale === 1 ? content : content / space.scale;
 }
@@ -70,20 +70,20 @@ export function timelineDomScrollX(space: TimelineScrollSpace, contentScrollX: n
  * The offset added to a content coordinate to place it inside the scrolled box.
  * It is zero whenever the surface is drawn at its true width.
  */
-export function timelineRenderOriginX(space: TimelineScrollSpace, domScrollLeft: number): number {
+export function timelineRenderOriginX(space: TimelineScrollSpace, domScrollLeft: number) {
 	if (space.scale === 1) return 0;
 	const dom = clampScroll(domScrollLeft, space.scrollWidth - space.viewportWidth);
 	return dom - timelineContentScrollX(space, dom);
 }
 
 /** Read the scale a rendered timeline published on its scroll element. */
-export function readTimelineScrollScale(element: { readonly dataset?: DOMStringMap } | null): number {
+export function readTimelineScrollScale(element: { readonly dataset?: DOMStringMap } | null) {
 	const raw = Number(element?.dataset?.timelineScrollScale);
 	return Number.isFinite(raw) && raw > 0 ? raw : 1;
 }
 
 /** Read a live scroll element's position in content pixels. */
-export function readTimelineContentScrollX(element: { readonly scrollLeft?: number; readonly dataset?: DOMStringMap } | null): number {
+export function readTimelineContentScrollX(element: { readonly scrollLeft?: number; readonly dataset?: DOMStringMap } | null) {
 	const dom = Number(element?.scrollLeft);
 	return (Number.isFinite(dom) ? Math.max(0, dom) : 0) * readTimelineScrollScale(element);
 }
@@ -95,7 +95,7 @@ export function readTimelineContentScrollX(element: { readonly scrollLeft?: numb
 export function timelineDomScrollForElement(
 	element: { readonly scrollWidth?: number; readonly clientWidth?: number; readonly dataset?: DOMStringMap } | null,
 	contentScrollX: number,
-): number {
+) {
 	const maximum = Math.max(0, (Number(element?.scrollWidth) || 0) - (Number(element?.clientWidth) || 0));
 	const requested = Number(contentScrollX);
 	const dom = (finiteNumberOr(requested, 0)) / readTimelineScrollScale(element);
@@ -107,7 +107,7 @@ export function timelineDomScrollForElement(
  * The origin is published as a custom property so scrolling can move drawn
  * content without a React render, and so it stays zero at ordinary zoom.
  */
-export function timelineContentLeft(contentX: number): string {
+export function timelineContentLeft(contentX: number) {
 	const numeric = Number(contentX);
 	return `calc(${finiteNumberOr(numeric, 0)}px + var(--timeline-render-origin-x, 0px))`;
 }

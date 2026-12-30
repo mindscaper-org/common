@@ -210,7 +210,7 @@ export interface NativeMediaProfileAdmissionVerdictV1 {
 	readonly unresolvedLicensingRowIds: readonly string[];
 }
 
-export function nativeMediaProfile(profileId: string): NativeMediaProfileV1 | null {
+export function nativeMediaProfile(profileId: string) {
 	return NATIVE_MEDIA_PROFESSIONAL_PROFILES.find((profile) => profile.id === profileId) ?? null;
 }
 

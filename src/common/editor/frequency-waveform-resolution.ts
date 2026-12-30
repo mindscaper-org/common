@@ -6,7 +6,7 @@ import { isObjectValue } from '../foundation/object-value.ts';
 export const DEFAULT_FREQUENCY_WAVEFORM_FINEST_BLOCK_SIZE = 256;
 
 /** Resolve the finest available full-source frequency-analysis block. */
-export function frequencyWaveformFinestBlockSize(analysis: unknown): number {
+export function frequencyWaveformFinestBlockSize(analysis: unknown) {
 	try {
 		const levels = dataProperty(analysis, 'levels');
 		const firstLevel = Array.isArray(levels) ? dataProperty(levels, '0') : null;
@@ -31,7 +31,7 @@ function dataProperty(value: unknown, key: PropertyKey): unknown {
 export function frequencyWaveformNeedsWindow(
 	sourceFramesPerPixel: number,
 	analysis: unknown,
-): boolean {
+) {
 	return Number.isFinite(sourceFramesPerPixel)
 		&& sourceFramesPerPixel > 0
 		&& sourceFramesPerPixel < frequencyWaveformFinestBlockSize(analysis);

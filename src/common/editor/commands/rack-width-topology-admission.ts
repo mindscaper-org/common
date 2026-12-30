@@ -83,9 +83,7 @@ function rackProject(value: unknown): value is RackChannelProject {
 	if (!record(value) || !records(value.sources) || !records(value.clips) || !records(value.tracks)) return false;
 	if (Array.isArray(value.tracks) && !value.tracks.every(track => owner(track) && record(track)
 		&& (track.clipIds === undefined || Array.isArray(track.clipIds)))) return false;
-	if (value.master !== undefined && !owner(value.master)) return false;
-	if (value.masterChannels !== undefined && typeof value.masterChannels !== 'number') return false;
-	if (value.automationLanes !== undefined && !Array.isArray(value.automationLanes)) return false;
+	if (value.master !== undefined && !owner(value.master) || value.masterChannels !== undefined && typeof value.masterChannels !== 'number' || value.automationLanes !== undefined && !Array.isArray(value.automationLanes)) return false;
 	if (value.mixer === undefined) return true;
 	if (!record(value.mixer)) return false;
 	for (const buses of [value.mixer.groups, value.mixer.sends]) {

@@ -9,7 +9,7 @@ let streamUnderrunFrames = 0;
 let streamedPlaybackObserved = false;
 
 /** Record that the live Web Core scheduler actually admitted streamed clips. */
-export function recordWebCoreStreamPlayback(streamedClipCount: number): void {
+export function recordWebCoreStreamPlayback(streamedClipCount: number) {
 	if (!Number.isSafeInteger(streamedClipCount) || streamedClipCount < 0) {
 		throw new RangeError('The streamed clip count must be a non-negative safe integer.');
 	}
@@ -17,7 +17,7 @@ export function recordWebCoreStreamPlayback(streamedClipCount: number): void {
 }
 
 /** Add only worklet-reported missing frames; ordinary silence never enters this count. */
-export function recordWebCoreStreamUnderrun(details: Readonly<{ readonly frames: number }>): void {
+export function recordWebCoreStreamUnderrun(details: Readonly<{ readonly frames: number }>) {
 	const frames = details?.frames;
 	if (!Number.isSafeInteger(frames) || frames < 0
 		|| frames > Number.MAX_SAFE_INTEGER - streamUnderrunFrames) {

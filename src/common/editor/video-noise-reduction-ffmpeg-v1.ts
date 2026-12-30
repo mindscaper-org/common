@@ -52,7 +52,7 @@ export function serializeNoiseReductionEffectToFfmpegV1(value: unknown): Readonl
 
 /** Transport untouched original alpha into the neighborhood and final output. */
 export function appendNoiseReductionFfmpegOperationV1(context: Readonly<{ filters: string[]; inputLabel: string; outputLabel: string;
-	operation: unknown }>): void {
+	operation: unknown }>) {
 	const { operation } = context;
 	if (!isCompiledNoiseReductionOperationV1(operation)) throw new TypeError('Noise reduction requires its owning compiled neighborhood operation.');
 	appendOriginalAlphaEffectFfmpegV1({ ...context, operation });

@@ -81,7 +81,7 @@ function clamp(value: number) { return clampNumber(value, 0, 1); }
 function smooth(low: number, high: number, value: number) {
 	const t = clamp((value - low) / (high - low)); return t * t * (3 - 2 * t);
 }
-export function globalDevelopByteChannelV1(prepared: PreparedGlobalDevelopEffectV1, byte: number, channel: 0 | 1 | 2): number {
+export function globalDevelopByteChannelV1(prepared: PreparedGlobalDevelopEffectV1, byte: number, channel: 0 | 1 | 2) {
 	if (!prepared.enabled || prepared.neutral) return byte;
 	const encoded = byte / 255, linear = encoded <= 0.04045 ? encoded / 12.92 : ((encoded + 0.055) / 1.055) ** 2.4;
 	const p = prepared.params0, q = prepared.params1;

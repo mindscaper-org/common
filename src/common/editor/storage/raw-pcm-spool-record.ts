@@ -111,7 +111,7 @@ export function snapshotRawPcmChannels(
 export function assertRawPcmSpoolOwnership(
 	expected: RawPcmSpoolRecord,
 	replacement: RawPcmSpoolRecord,
-): void {
+) {
 	for (const key of [
 		'version', 'projectId', 'spoolId', 'spoolToken', 'sampleRate', 'channelCount', 'chunkFrames', 'appendProtocol',
 	] as const) {
@@ -119,15 +119,15 @@ export function assertRawPcmSpoolOwnership(
 	}
 }
 
-export function sameRawPcmSpoolRecord(left: RawPcmSpoolRecord, right: RawPcmSpoolRecord): boolean {
+export function sameRawPcmSpoolRecord(left: RawPcmSpoolRecord, right: RawPcmSpoolRecord) {
 	return sameJsonRepresentation(left, right);
 }
 
-export function normalizeRawPcmSpoolChunkIndex(value: unknown): number {
+export function normalizeRawPcmSpoolChunkIndex(value: unknown) {
 	return nonNegativeInteger(value, 'raw PCM spool chunk index');
 }
 
-export function snapshotRawPcmData<Value>(value: Value): Value {
+export function snapshotRawPcmData<Value>(value: Value) {
 	return cloneStorageValue(value);
 }
 

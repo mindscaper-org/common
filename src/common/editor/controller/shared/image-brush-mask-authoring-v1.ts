@@ -132,7 +132,7 @@ export class ImageBrushMaskAuthoringV1<Receipt extends ImageBrushMaskResourceAck
 		}, view => withBrushMaskPlaneV1({ ...view, baseAlpha: this.#base, signal: this.#stop.signal }, async alpha => {
 			const backing = alpha.buffer, length = Number(Reflect.apply(SIZE, backing, []));
 			let outcome: { value: Result } | { error: unknown };
-			try { this.#check(); const value = await (Reflect.apply(consume, undefined, [alpha, view]));
+			try { this.#check(); const value = await Reflect.apply(consume, undefined, [alpha, view]);
 				this.#check(); outcome = { value }; } catch (error) { outcome = { error }; }
 			if (Number(Reflect.apply(SIZE, backing, [])) !== length) {
 				const physical = new TypeError('Brush replay backing changed before physical retirement.');

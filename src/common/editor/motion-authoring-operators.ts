@@ -67,7 +67,7 @@ export function createMotionShapeOperator<Kind extends MotionShapeOperator['kind
 			transform: { anchor: motionVector([0, 0]), position: motionVector([100, 0]), scale: motionVector([1, 1]), rotation: motionScalar(0) }, startOpacity: motionScalar(1), endOpacity: motionScalar(1) };
 	return normalizeMotionShapeOperator({ ...base, ...fields }) as Extract<MotionShapeOperator, { kind: Kind }>;
 }
-export function createMotionTextAnimator(id: string): MotionTextAnimator {
+export function createMotionTextAnimator(id: string) {
 	return normalizeMotionTextAnimator({ id, enabled: true, selector: { unit: 'cluster', start: motionScalar(0), end: motionScalar(1), offset: motionScalar(0), amount: motionScalar(1), shape: 'square' },
 		anchor: motionVector([0, 0]), position: motionVector([0, 0]), scale: motionVector([1, 1]), rotation: motionScalar(0), opacity: motionScalar(1), color: null, tracking: motionScalar(0) });
 }

@@ -194,6 +194,6 @@ function referenceDuration(clip: Readonly<Record<string, unknown>>, video: boole
 }
 
 function asRecords(value: unknown): readonly Readonly<Record<string, unknown>>[] {
-	return (arrayOrEmpty(value))
+	return arrayOrEmpty(value)
 		.filter((entry): entry is Readonly<Record<string, unknown>> => Boolean(entry) && typeof entry === 'object');
 }

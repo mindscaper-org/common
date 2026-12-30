@@ -10,14 +10,14 @@ export class ScapeProjectReopenConflictError extends Error {
 }
 
 /** Recognize archive-side conflicts across runtime boundaries. */
-export function isScapeProjectReopenConflict(error: unknown): boolean {
+export function isScapeProjectReopenConflict(error: unknown) {
 	return error instanceof Error && error.name === 'ScapeProjectReopenConflictError'
 		&& 'code' in error && error.code === 'PROJECT_CHANGED';
 }
 export function hasMatchingScapeProjectDigests(inspection: Readonly<{
 	projectCanonicalSha256?: unknown;
 	existingProjectCanonicalSha256?: unknown;
-}>): boolean {
+}>) {
 	return typeof inspection.projectCanonicalSha256 === 'string'
 		&& /^[a-f0-9]{64}$/u.test(inspection.projectCanonicalSha256)
 		&& inspection.projectCanonicalSha256 === inspection.existingProjectCanonicalSha256;

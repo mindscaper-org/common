@@ -83,8 +83,7 @@ export function planAudacityPostRackFaders(project: Project): FaderProjection | 
 			gain *= level;
 			hasSilentStage ||= Math.fround(groupGain) === 0 || Math.fround(level) === 0;
 		}
-		if (!Number.isFinite(gain) || gain < 0 || gain > AUP4_EDITOR_POST_RACK_GAIN_LIMIT) return null;
-		if (projection && hasSilentStage !== (Math.fround(gain) === 0)) return null;
+		if (!Number.isFinite(gain) || gain < 0 || gain > AUP4_EDITOR_POST_RACK_GAIN_LIMIT || projection && hasSilentStage !== (Math.fround(gain) === 0)) return null;
 		gains.set(trackId, gain);
 	}
 	return { gains, mixer: direct, stages };

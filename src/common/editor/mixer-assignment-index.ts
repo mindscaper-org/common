@@ -27,7 +27,7 @@ export function mixerAssignmentIndex(edges: readonly MixerEdgeV21[]): ReadonlySe
 	return keys;
 }
 
-export function assignmentKey(kind: string, source: string, destination: string): string {
+export function assignmentKey(kind: string, source: string, destination: string) {
 	return JSON.stringify([kind, source, destination]);
 }
 

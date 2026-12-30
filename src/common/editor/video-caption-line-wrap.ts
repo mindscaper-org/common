@@ -11,7 +11,7 @@ const ASCII_ADVANCES = Object.freeze([
 ]);
 
 /** Wrap whole graphemes by their staged font advance, rather than average character counts. */
-export function wrapBurnInText(text: string, maximumWidth: number, fontSize: number): string {
+export function wrapBurnInText(text: string, maximumWidth: number, fontSize: number) {
 	return wrapPreparedText(prepareTexts([text])[0]!, maximumWidth, fontSize, new Map());
 }
 

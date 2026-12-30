@@ -36,7 +36,7 @@ export function captureLinearDevelopAuthoredSlotsCurrentV1(maskPlan: Readonly<Im
 		stageIndex++;
 	};
 	return Object.freeze({
-		legacy(incoming: LinearKernelDescriptorV1, output: LinearKernelDescriptorV1, index: number): void {
+		legacy(incoming: LinearKernelDescriptorV1, output: LinearKernelDescriptorV1, index: number) {
 			open();
 			if (slots.length !== 0 || effectIndex !== 0) throw new RangeError('Legacy geometry is a single prefix.');
 			emitted(index);
@@ -44,7 +44,7 @@ export function captureLinearDevelopAuthoredSlotsCurrentV1(maskPlan: Readonly<Im
 				incoming, output, stageIndex: index, binding: undefined }));
 		},
 		effect(effect: Effect, index: number, incoming: LinearKernelDescriptorV1,
-			output: LinearKernelDescriptorV1, metadataIndex: number | null): void {
+			output: LinearKernelDescriptorV1, metadataIndex: number | null) {
 			open();
 			if (index !== effectIndex || index >= 256 || seen.has(effect.id)) throw new RangeError('Authored slots require ordered unique admitted effects.');
 			if (metadataIndex === null && (effect.type !== 'develop-geometry-v1' || effect.enabled)) {

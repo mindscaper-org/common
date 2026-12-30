@@ -338,13 +338,13 @@ export function migrateNativeQueueRecordV1ToV2(record: NativeQueueRecordV1): Nat
 }
 
 /** Plan compatibility only; lifecycle state is checked by the dispatcher. */
-export function isNativeQueueRecordV2Dispatchable(record: NativeQueueRecordV2): boolean {
+export function isNativeQueueRecordV2Dispatchable(record: NativeQueueRecordV2) {
 	assertNativeQueueRecordV2(record);
 	return (NATIVE_QUEUE_ACTIVE_PLAN_VERSIONS as readonly number[]).includes(record.planVersion);
 }
 
 /** Nothing in a row may look like a filesystem path or embedded media body. */
-export function nativeQueueRecordCarriesNoPathAuthority(record: NativeQueueRecordV1 | NativeQueueRecordV2): boolean {
+export function nativeQueueRecordCarriesNoPathAuthority(record: NativeQueueRecordV1 | NativeQueueRecordV2) {
 	const suspects = [record.rootGrantId, record.projectId, record.jobId];
 	return suspects.every((value) => (
 		!value.includes('/') && !value.includes('\\') && !/^[A-Za-z]:/u.test(value)

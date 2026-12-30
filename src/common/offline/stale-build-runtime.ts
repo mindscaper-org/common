@@ -42,7 +42,7 @@ let current = IDLE;
 let activeDetectionTeardown: (() => void) | null = null;
 
 /** The snapshot every stale-build view renders from, idle until something fails. */
-export function staleBuildSnapshot(): StaleBuildSnapshot {
+export function staleBuildSnapshot() {
 	return current;
 }
 
@@ -52,15 +52,15 @@ export function subscribeStaleBuild(listener: () => void): () => void {
 }
 
 /** Records a rejection that may be a retired chunk. Safe before installation, and a no-op then. */
-export function reportStaleBuildCandidate(error: unknown): void {
+export function reportStaleBuildCandidate(error: unknown) {
 	controller?.report(error);
 }
 
-export function dismissStaleBuild(): void {
+export function dismissStaleBuild() {
 	controller?.dismiss();
 }
 
-export function reloadStaleBuild(): Promise<void> {
+export function reloadStaleBuild() {
 	return controller?.reload() ?? Promise.resolve();
 }
 

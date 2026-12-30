@@ -300,7 +300,7 @@ export function createExportPlan(project, options = {}) {
 	}) : null;
 	const outputBytes = estimatePcmBytes(outputFrames, encoding.channelCount);
 	// Spans share encoding settings but each file has its own container size.
-	const layoutForFrames = (totalFrames, outputMarkers = markers, outputIxml = ixml, outputMetadata = encoding.metadata) => (format === 'aiff'
+	const layoutForFrames = (totalFrames, outputMarkers = markers, outputIxml = ixml, outputMetadata = encoding.metadata) => format === 'aiff'
 		? inspectAiffLayout({
 			sampleRate, channelCount: encoding.channelCount, totalFrames,
 			sampleFormat: encoding.sampleFormat, aifcCompression, metadata: outputMetadata, markers: outputMarkers,
@@ -321,7 +321,7 @@ export function createExportPlan(project, options = {}) {
 				preDataChunks: adm?.preDataChunks,
 				trailingChunks: adm?.trailingChunks,
 			})
-			: null);
+			: null;
 	const outputLayout = layoutForFrames(outputFrames);
 	const outputs = spans
 		? spans.map((span, spanIndex) => ({

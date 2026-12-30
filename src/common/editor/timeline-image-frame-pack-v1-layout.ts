@@ -249,7 +249,7 @@ export function decodeFramescaperImageFramePackIndexesV1(
 	return Object.freeze(result);
 }
 
-export function checkedFramescaperImageAssetAdd(left: number, right: number, name: string): number {
+export function checkedFramescaperImageAssetAdd(left: number, right: number, name: string) {
 	const result = left + right;
 	if (!isSafeIntegerInRange(result, 0)) {
 		throw new FramescaperImageFramePackV1Error(`The image ${name} exceeds exact integer arithmetic.`);
@@ -257,7 +257,7 @@ export function checkedFramescaperImageAssetAdd(left: number, right: number, nam
 	return result;
 }
 
-export function checkedFramescaperImageAssetMultiply(left: number, right: number, name: string): number {
+export function checkedFramescaperImageAssetMultiply(left: number, right: number, name: string) {
 	const result = left * right;
 	if (!isSafeIntegerInRange(result, 0)) {
 		throw new FramescaperImageFramePackV1Error(`The image ${name} exceeds exact integer arithmetic.`);

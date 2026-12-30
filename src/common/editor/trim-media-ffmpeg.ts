@@ -70,7 +70,7 @@ const TRIM_MEDIA_CONTAINERS: Readonly<Record<string, Readonly<{ container: strin
 	});
 
 /** Seek time for the midpoint of a frame, as FFmpeg spells one. */
-export function trimMediaSeekSeconds(startFrame: number, frameRate: TrimMediaRational): string {
+export function trimMediaSeekSeconds(startFrame: number, frameRate: TrimMediaRational) {
 	const start = nonNegativeInteger(startFrame, 'start frame');
 	const rate = rational(frameRate);
 	return (((start + 0.5) * rate.den) / rate.num).toFixed(SEEK_DECIMALS);
@@ -100,7 +100,7 @@ export function buildTrimMediaConcatArgs(request: Readonly<{
 	listPath: string;
 	container: string;
 	outputPath: string;
-}>): readonly string[] {
+}>) {
 	return Object.freeze([
 		'-nostdin', '-y',
 		'-f', 'concat',
@@ -115,7 +115,7 @@ export function buildTrimMediaConcatArgs(request: Readonly<{
 }
 
 /** The concat demuxer's list file, which is the only place these paths appear. */
-export function trimMediaConcatListText(paths: readonly string[]): string {
+export function trimMediaConcatListText(paths: readonly string[]) {
 	if (!Array.isArray(paths) || paths.length === 0) {
 		throw new TypeError('A concat list requires at least one part.');
 	}

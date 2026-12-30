@@ -23,8 +23,7 @@ export async function nativeSurroundOpusAdmission(file: Blob, options: Readonly<
 }> = {}): Promise<NativeSurroundOpusAdmission | null> {
 	const { signal } = options;
 	signal?.throwIfAborted();
-	if (isDesktopMainAudioCodecRuntime(options.codecRuntime) || file.size > MAXIMUM_ENCODED_BYTES || file.size < 27) return null;
-	if (new TextDecoder().decode(await file.slice(0, 4).arrayBuffer()) !== 'OggS') return null;
+	if (isDesktopMainAudioCodecRuntime(options.codecRuntime) || file.size > MAXIMUM_ENCODED_BYTES || file.size < 27 || new TextDecoder().decode(await file.slice(0, 4).arrayBuffer()) !== 'OggS') return null;
 	signal?.throwIfAborted();
 	const identification = await findAudioIdentificationPage(file, 'opus');
 	signal?.throwIfAborted();

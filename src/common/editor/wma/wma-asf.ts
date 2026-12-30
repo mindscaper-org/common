@@ -23,7 +23,7 @@ export class UnsupportedWmaProfileError extends Error {
 	constructor(message: string) { super(message); this.name = 'UnsupportedWmaProfileError'; }
 }
 
-export function wmaAsfHeaderByteLength(bytes: Uint8Array): number {
+export function wmaAsfHeaderByteLength(bytes: Uint8Array) {
 	return asfHeaderByteLength(bytes, MAX_WMA_HEADER_BYTES);
 }
 
@@ -67,7 +67,7 @@ export function inspectWmaAsfHeader(bytes: Uint8Array, fileBytes: number, option
 	return Object.freeze({ ...audio, streamCount, durationSeconds });
 }
 
-export function assertBundledWmaSource(header: WmaAsfHeader): void {
+export function assertBundledWmaSource(header: WmaAsfHeader) {
 	if (header.tag === 0x162) throw new UnsupportedWmaProfileError('This WMA Professional profile is unsupported.');
 	if (!SUPPORTED_TAGS.has(header.tag) || header.streamCount !== 1
 		|| header.channelCount < 1 || header.channelCount > (header.tag === 0x163 ? 8 : 2)

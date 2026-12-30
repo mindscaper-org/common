@@ -8,12 +8,12 @@ export function cleanupFailure(primary: unknown, cleanup: unknown): AggregateErr
 	return aggregate;
 }
 
-export function createId(prefix: string): string {
+export function createId(prefix: string) {
 	if (globalThis.crypto?.randomUUID) return `${prefix}-${globalThis.crypto.randomUUID()}`;
 	return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 }
 
-export function positiveInteger(value: unknown, fallback: number): number {
+export function positiveInteger(value: unknown, fallback: number) {
 	const number = Number(value);
 	return Number.isFinite(number) && number > 0 ? Math.floor(number) : fallback;
 }

@@ -75,7 +75,7 @@ void main(){
 
 export function tryCreateVideoMotionWebGl2AcceleratorV1(
 	canvasValue: unknown,
-): DisposableVideoMotionWebGl2AcceleratorV1 | null {
+) {
 	return createVideoMotionWebGl2AcceleratorAdmissionV1(canvasValue).accelerator;
 }
 

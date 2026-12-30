@@ -91,7 +91,7 @@ export function normalizeUnifiedExactRenderDeliveryV15(
 export function assertUnifiedExactRenderDeliveryReferencesV15(
 	delivery: UnifiedExactRenderDeliveryV15,
 	captionTrackIds: ReadonlySet<string>,
-): void {
+) {
 	const trackId = delivery.captionDelivery?.trackId;
 	if (trackId !== undefined && !captionTrackIds.has(trackId)) {
 		throw new ReferenceError(`V15 caption delivery track ${trackId} is not in the exact finishing plan.`);
@@ -102,7 +102,7 @@ export function assertUnifiedExactRenderDeliveryReferencesV15(
 export function assertUnifiedExactRenderCompanionAudioRequiredV15(
 	delivery: UnifiedExactRenderDeliveryV15,
 	context: Readonly<{ readonly container: DeliveryContext['container']; readonly hasProgrammeAudio: boolean }>,
-): void {
+) {
 	if (context.container === 'image2' && context.hasProgrammeAudio && delivery.companionAudio === null) {
 		throw new RangeError('Unified V15 image-sequence delivery requires companion audio for its programme audio.');
 	}
@@ -228,7 +228,7 @@ function normalizeCompanionAudio(
 
 export function framescaperImageSequenceCompanionAudioFileNameV15(
 	format: FramescaperImageSequenceCompanionAudioFormatV1,
-): string {
+) {
 	// These extensions restate the export catalog (media-export.js); the
 	// companion test derives its expectations from the catalog so a divergence
 	// fails there rather than shipping a file no WavPack-aware tool associates.

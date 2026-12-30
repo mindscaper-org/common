@@ -319,7 +319,7 @@ function aggregateWindowBandRange(
 /** Map spectral centroid to a balanced log-frequency palette for the active theme. */
 export function frequencyWaveformColor(
 	frequencyHz: number, weight: number, sampleRate: number, theme: FrequencyWaveformTheme = 'light',
-): string {
+) {
 	const magnitude = finiteNumber(weight, 'weight');
 	const frequency = finiteNumber(frequencyHz, 'frequencyHz');
 	return frequencyWaveformPaletteColor(frequency, magnitude, sampleRate, theme);

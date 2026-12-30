@@ -177,7 +177,7 @@ export function trackWatchCandidate(
  * seconds apart. Both conditions are needed: two observations a millisecond
  * apart prove nothing about a slow copy.
  */
-export function watchCandidateHasSettled(candidate: WatchCandidateStateV1): boolean {
+export function watchCandidateHasSettled(candidate: WatchCandidateStateV1) {
 	return candidate.unchangedObservations >= NATIVE_WATCH_STABILITY_OBSERVATIONS
 		&& candidate.lastObservedAtMs - candidate.firstUnchangedAtMs >= NATIVE_WATCH_STABILITY_INTERVAL_MS;
 }
@@ -187,7 +187,7 @@ export function watchImportKey(
 	rule: WatchRuleV1,
 	fileIdentity: string,
 	contentSha256: string,
-): string {
+) {
 	if (!NATIVE_SHA256_HEX_PATTERN.test(contentSha256)) {
 		throw new NativeWatchReconciliationError('A watch import key needs the file content digest.');
 	}
@@ -230,7 +230,7 @@ export function watchDecisionIsPending(value: NativeWatchDecision): boolean {
 export function nextWatchReconcileAtMs(
 	lastSweepAtMs: number,
 	eventAtMs: number | null,
-): number {
+) {
 	const scheduled = nonNegativeInteger(lastSweepAtMs, 'lastSweepAtMs')
 		+ NATIVE_WATCH_RECONCILE_INTERVAL_MS;
 	if (eventAtMs === null) return scheduled;

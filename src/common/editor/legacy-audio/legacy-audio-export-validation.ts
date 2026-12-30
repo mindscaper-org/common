@@ -16,7 +16,7 @@ type ReadHeader = (offset: number, length: number) => Promise<Uint8Array>;
 /** Check the raw elementary stream before the temporary file can be published. */
 export async function validateLegacyAudioOutput(
 	format: LegacyAudioFileFormat, byteLength: number, expected: LegacyAudioOutputExpectation, read: ReadHeader,
-): Promise<void> {
+) {
 	if (format === 'ape') {
 		const { validateApeOutput } = await import('../ape/ape-output-validation.ts');
 		await validateApeOutput(byteLength, expected, read);

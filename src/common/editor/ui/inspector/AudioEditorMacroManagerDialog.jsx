@@ -211,8 +211,7 @@ export function AudioEditorMacroManagerDialog({
 	// A macro the library no longer holds cannot be edited, so the manager opens
 	// on the first saved macro instead of on a draft with nowhere to save to.
 	useEffect(() => {
-		if (!isOpen || selectedScriptId) return;
-		if (draft && macros.some((macro) => macro.id === draft.id)) return;
+		if (!isOpen || selectedScriptId || draft && macros.some((macro) => macro.id === draft.id)) return;
 		onDraftChange?.(macros[0] || null);
 	}, [draft, isOpen, macros, onDraftChange, selectedScriptId]);
 
@@ -341,8 +340,7 @@ export function AudioEditorMacroManagerDialog({
 		const operation = startOperation(activeImportRef);
 		try {
 			const parsed = await readEffectMacroInterchangeFile(file, publishedCopyFor(copy).untitledMacro);
-			if (!ownsOperation(activeImportRef, operation)) return;
-			if (!createMacro({ name: parsed.name, effects: [...parsed.effects] })) return;
+			if (!ownsOperation(activeImportRef, operation) || !createMacro({ name: parsed.name, effects: [...parsed.effects] })) return;
 			showMessage({ key: 'macroImported', append: parsed.warning ? [' ', parsed.warning] : [] }, parsed.warning ? 'warning' : 'success');
 		} catch (cause) {
 			if (!ownsOperation(activeImportRef, operation)) return;
@@ -358,8 +356,7 @@ export function AudioEditorMacroManagerDialog({
 			const file = await prepareEffectMacroInterchangeDownload(draft?.name || publishedCopyFor(copy).untitledMacro, effects, audacity41);
 			if (!ownsOperation(activeExportRef, operation)) return;
 			const saved = await downloadTextFile(file.text, file.filename, fileService, 'macro');
-			if (!ownsOperation(activeExportRef, operation)) return;
-			if (saved?.cancelled) return;
+			if (!ownsOperation(activeExportRef, operation) || saved?.cancelled) return;
 			showMessage({ key: 'macroExported' }, 'success');
 		} catch (cause) {
 			if (!ownsOperation(activeExportRef, operation)) return;

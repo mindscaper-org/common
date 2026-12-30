@@ -517,9 +517,9 @@ function uniqueLaneTrackId(trackId, laneNumber, usedIds) {
 }
 
 function expandSplitTrackSelection(project, replacements) {
-	const expand = (ids) => (Array.isArray(ids) ? ids.flatMap((id) => (
+	const expand = (ids) => Array.isArray(ids) ? ids.flatMap((id) => (
 		replacements.get(id)?.map((track) => track.id) || [id]
-	)) : ids);
+	)) : ids;
 	if (project.selection) project.selection.trackIds = expand(project.selection.trackIds);
 	if (project.view) project.view.selectedTrackIds = expand(project.view.selectedTrackIds);
 }

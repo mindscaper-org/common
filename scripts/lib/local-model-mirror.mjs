@@ -542,8 +542,8 @@ export function catalogWithMirroredArtifacts(catalog, modelId, artifacts) {
 	assert(Array.isArray(artifacts) && artifacts.length > 0, `${modelId}: nothing to record`);
 	return {
 		...catalog,
-		entries: catalog.entries.map((entry) => (entry.modelId === modelId
+		entries: catalog.entries.map((entry) => entry.modelId === modelId
 			? { ...entry, artifacts }
-			: entry)),
+			: entry),
 	};
 }

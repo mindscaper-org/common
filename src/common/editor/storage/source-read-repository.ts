@@ -160,7 +160,7 @@ export class SourceReadRepository {
 		});
 	}
 
-	async releaseSessions(sourceIds?: ReadonlySet<string>): Promise<void> {
+	async releaseSessions(sourceIds?: ReadonlySet<string>) {
 		const openings = [...this.#openings].filter((opening) => !sourceIds || sourceIds.has(opening.sourceId));
 		return releaseSourcePcmOwners(openings, SESSION_CLEANUP_REASON, 'Source PCM read-session cleanup failed.', () => [
 			this.#ownedSessions.releaseSessions(sourceIds),

@@ -124,7 +124,7 @@ function mp3MinimumBitrate(sampleRate: unknown, channelCount: unknown): number {
 /** Audacity's four MP3 Bit Rate Mode choices, in its own order. */
 export function exportDialogMp3BitRateModeOptions(
 	copy: Readonly<Record<string, unknown>>,
-): readonly DialogOption[] {
+) {
 	return localizedOptions(MP3_BIT_RATE_MODE_COPY_KEYS, copy);
 }
 
@@ -158,7 +158,7 @@ export function exportDialogMp3QualityOptions(
 /** Audacity's three Opus VBR Mode choices. */
 export function exportDialogOpusVbrModeOptions(
 	copy: Readonly<Record<string, unknown>>,
-): readonly DialogOption[] {
+) {
 	return localizedOptions(OPUS_VBR_MODE_COPY_KEYS, copy);
 }
 
@@ -196,7 +196,7 @@ export function exportDialogMaximumAudioSampleRate(format: unknown, desktop: boo
 		: BROWSER_MAXIMUM_SAMPLE_RATES[String(format)] ?? 384_000;
 }
 
-export function constrainExportDialogSampleRate(value: unknown, format: unknown, desktop: boolean): string {
+export function constrainExportDialogSampleRate(value: unknown, format: unknown, desktop: boolean) {
 	const maximum = exportDialogMaximumAudioSampleRate(format, desktop);
 	const numeric = Number(value);
 	const requested = Number.isFinite(numeric) && numeric > 0 ? Math.round(numeric) : 48_000;
@@ -237,7 +237,7 @@ export function exportDialogDefaultSampleFormat(
 	format: unknown,
 	desktop: boolean,
 	fallback: unknown,
-): string {
+) {
 	if (format === 'sd2') return SD2_EXPORT_PROFILE.defaults.sampleFormat;
 	let descriptor: Readonly<{ defaults?: Readonly<{ sampleFormat?: unknown }> }>;
 	try {
@@ -450,7 +450,7 @@ function normalizeExportDialogChannelMatrix(settings: Readonly<Record<string, un
 }
 
 /** Expose only formats with an admitted metadata writer. */
-export function exportDialogMetadataAvailable(format: unknown, desktop: boolean): boolean {
+export function exportDialogMetadataAvailable(format: unknown, desktop: boolean) {
 	return format !== 'sd2' && format !== 'wma' && !isAmrFormat(String(format)) && !isSndfileExportFormat(format) && !exportDialogLegacyAudioProfile(format)
 		&& (desktop || String(format) !== 'custom-ffmpeg');
 }

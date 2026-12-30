@@ -128,9 +128,9 @@ export function normalizeAudioEditorClipboardDescriptorCore(descriptor: unknown,
 		);
 	}
 	validateTracks(candidate.tracks, schemaVersion, owner);
-	const normalized = (schemaVersion >= 3
+	const normalized = schemaVersion >= 3
 		? candidate
-		: clone(candidate));
+		: clone(candidate);
 	if (schemaVersion >= 3) {
 		normalized.annotations = normalizeAnnotations(candidate.annotations as unknown[]);
 	}

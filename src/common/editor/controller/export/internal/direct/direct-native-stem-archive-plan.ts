@@ -214,7 +214,7 @@ function nonnegativeSafeInteger(value: unknown): value is number {
 }
 
 function record(value: unknown) {
-	return (isNonArrayObject(value))
+	return isNonArrayObject(value)
 		? value as Readonly<Record<string, unknown>>
 		: null;
 }

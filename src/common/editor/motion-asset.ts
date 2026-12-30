@@ -45,7 +45,7 @@ export function normalizeMotionAsset(value: unknown): MotionAsset {
 }
 
 /** Bytes become usable only after their complete content-address binding is verified. */
-export function verifyMotionAssetBody(value: unknown, body: Uint8Array): void {
+export function verifyMotionAssetBody(value: unknown, body: Uint8Array) {
 	const asset = normalizeMotionAsset(value);
 	if (!(body instanceof Uint8Array) || body.byteLength !== asset.byteLength) throw new RangeError('Motion asset byte length does not match its contract.');
 	if (bytesToHex(sha256(body)) !== asset.sha256) throw new RangeError('Motion asset digest does not match its content.');

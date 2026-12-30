@@ -57,10 +57,10 @@ export function midiPanelSelection(project: Pick<MidiPanelProject, 'tracks' | 'c
 		? entry.type === 'audio' && entry.clipIds.includes(selected.clip.id)
 		: entry.id === trackId)) ?? (!trackId && !clipId ? project.tracks.find((entry) => readMidiTrack(entry)) : null);
 	if (track?.type !== 'audio') return null;
-	if (selected) return { track: track, ...selected };
+	if (selected) return { track, ...selected };
 	const clipIds = track.clipIds.length > 32 ? new Set(track.clipIds) : null;
 	const fallback = firstMidiPanelClip(project.clips, clip => clipIds ? clipIds.has(clip.id) : track.clipIds.includes(clip.id));
-	return fallback ? { track: track, ...fallback } : null;
+	return fallback ? { track, ...fallback } : null;
 }
 
 function firstMidiPanelClip(clips: MidiPanelProject['clips'], matches: (clip: MidiPanelProject['clips'][number]) => boolean) {

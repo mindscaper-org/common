@@ -89,8 +89,7 @@ function createDeepReadonlyView(): ReadonlyView {
 	const originals = new WeakMap<object, object>();
 
 	const readonlyView: ReadonlyView = <Value>(value: Value): DeepReadonly<Value> => {
-		if (!isObject(value) || originals.has(value)) return value as DeepReadonly<Value>;
-		if (!isReadonlyViewCandidate(value)) return value as DeepReadonly<Value>;
+		if (!isObject(value) || originals.has(value) || !isReadonlyViewCandidate(value)) return value as DeepReadonly<Value>;
 		const existing = views.get(value);
 		if (existing) return existing as DeepReadonly<Value>;
 		const view = value instanceof Map

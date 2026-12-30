@@ -42,7 +42,7 @@ export function validateFrameResourceProjectFoundationV2(project: unknown,
 }
 
 /** Reuse the canonical take groups from full V17 admission. */
-export function admitAudioEditorProjectV17TakeGroups(project: unknown): readonly TakeCompDocumentGroup[] {
+export function admitAudioEditorProjectV17TakeGroups(project: unknown) {
 	return validateFoundation(project, {}, false);
 }
 
@@ -71,7 +71,7 @@ export function validateV17ProjectBody(
 }
 
 /** Current-schema native warp state must be consumable by the exact runtime. */
-export function validateAudioWarpRuntimeAuthorityV17(project: Record<string, unknown>): void {
+export function validateAudioWarpRuntimeAuthorityV17(project: Record<string, unknown>) {
 	validateProjectAudioWarpRuntimeAuthority(project);
 }
 

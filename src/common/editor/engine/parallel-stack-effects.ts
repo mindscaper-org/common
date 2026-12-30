@@ -29,7 +29,7 @@ export function compileParallelStackEffect(effect: EngineEffect, sampleRate: num
 			stateBytes: PARAMETRIC_EQ_WASM_MEMORY_BYTES + 65536 + channels * 4096 };
 	}
 	const params = structuredClone(effect.params ?? {});
-	if (Object.keys(params).length > 128 || Object.values(params).some((value) => !(isFiniteNumber(value))
+	if (Object.keys(params).length > 128 || Object.values(params).some((value) => !isFiniteNumber(value)
 		&& !(typeof value === 'string' && value.length <= 128) && typeof value !== 'boolean')) {
 		throw new Error('Parallel effect parameters exceed their bounded scalar schema.');
 	}

@@ -14,7 +14,7 @@ type ExpectedWmv = Readonly<{ format: WmvExportFormat; frameCount?: number }>
 	& Partial<WmvAudioGeometry & WmvGeometry>;
 
 /** Verify the finalized ASF extent, packet count, codecs, and emitted stream geometry. */
-export function validateWmvAsf(bytes: Uint8Array, size: number, expected: ExpectedWmv): void {
+export function validateWmvAsf(bytes: Uint8Array, size: number, expected: ExpectedWmv) {
 	const header = readAsfHeader(bytes, size, WMV_ASF_PREFIX_BYTES - 50, 16);
 	const { view } = header;
 	if (header.count < 4) invalid();

@@ -95,13 +95,13 @@ export class MotionAssetRepository {
 		};
 	}
 
-	async assertAvailable(stores: Record<string, IDBObjectStore>, asset: MotionAsset): Promise<void> {
+	async assertAvailable(stores: Record<string, IDBObjectStore>, asset: MotionAsset) {
 		const record: unknown = await request(stores.assets.get(asset.storageKey));
 		if (record === undefined) throw new Error(`Motion asset ${asset.id} is unavailable.`);
 		assertBodyRecord(record, asset);
 	}
 
-	async put(value: unknown, body: Blob, signal?: AbortSignal): Promise<void> {
+	async put(value: unknown, body: Blob, signal?: AbortSignal) {
 		throwIfScapeAborted(signal);
 		const staging = await this.stage(value);
 		try {

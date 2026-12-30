@@ -40,9 +40,7 @@ export function armElectronEditingCompletion({ buttonLabel, surface }: {
 			requestAnimationFrame(callbacks.frame);
 		},
 		readPaints(): Map<PaintedCanvas, object> | null {
-			if (metrics.start === null || metrics.finished || document.querySelector(surface)) return null;
-			if (document.querySelector<HTMLElement>('[data-status]')?.dataset.state !== 'success') return null;
-			if (document.querySelector('[data-waveform-pending="true"]')) return null;
+			if (metrics.start === null || metrics.finished || document.querySelector(surface) || document.querySelector<HTMLElement>('[data-status]')?.dataset.state !== 'success' || document.querySelector('[data-waveform-pending="true"]')) return null;
 			const canvases = document.querySelectorAll('canvas.clip-body__waveform');
 			if (!canvases.length) return null;
 			const paints = new Map<PaintedCanvas, object>();

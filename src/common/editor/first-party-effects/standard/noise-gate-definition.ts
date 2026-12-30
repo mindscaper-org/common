@@ -37,7 +37,7 @@ export function normalizeNoiseGateParams(params: Readonly<Record<string, unknown
 }
 
 /** Nyquist's gate previews its attack duration; an explicit zero disables preview. */
-export function noiseGateLatencyFrames(params: Readonly<Record<string, unknown>>, sampleRate = 48000): number {
+export function noiseGateLatencyFrames(params: Readonly<Record<string, unknown>>, sampleRate = 48000) {
 	if (!Number.isFinite(sampleRate) || sampleRate < 8000 || sampleRate > 384000) throw new RangeError('Invalid sample rate.');
 	return Math.ceil(Number(normalizeNoiseGateParams(params).lookahead) * sampleRate);
 }
@@ -49,7 +49,7 @@ export function noiseGateLatencyFrames(params: Readonly<Record<string, unknown>>
  * sum gives max(1,k^2); exp(-x)*(1+x) conservatively bounds that tail.
  * Gain reduction never exceeds 1-floor, and two samples cover the numerator.
  */
-export function standardNoiseGateTailSeconds(params: Readonly<Record<string, unknown>>, sampleRate = 48000): number {
+export function standardNoiseGateTailSeconds(params: Readonly<Record<string, unknown>>, sampleRate = 48000) {
 	if (!Number.isFinite(sampleRate) || sampleRate < 8000 || sampleRate > 384000) throw new RangeError('Invalid sample rate.');
 	const settings = normalizeNoiseGateParams(params);
 	const frequency = Number(settings.gateFrequency);

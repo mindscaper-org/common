@@ -25,7 +25,7 @@ export function RoutingNameInput({ value, disabled, readOnly = false }: Readonly
 }
 
 /** Native textarea/FormData line-ending normalization is not an authored edit. */
-export function routingFormName(data: FormData, saved: string): string {
+export function routingFormName(data: FormData, saved: string) {
 	const value = String(data.get('name') ?? '');
 	const normalized = (text: string) => text.replace(/\r\n?/gu, '\n');
 	return normalized(value) === normalized(saved) ? saved : value;

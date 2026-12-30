@@ -371,8 +371,7 @@ export function collectHistorySourceIds(history, target = new Set()) {
  * @returns {Project}
  */
 export function compactProjectSourceMetadata(project, { preserveSourceIds = [] } = {}) {
-	if (!project || !Array.isArray(project.sources) || !Array.isArray(project.clips)) return project;
-	if (!isFoundationProjectSchema(project)) return project;
+	if (!project || !Array.isArray(project.sources) || !Array.isArray(project.clips) || !isFoundationProjectSchema(project)) return project;
 	const retained = collectProjectSourceIds(project);
 	for (const sourceId of preserveSourceIds) if (sourceId) retained.add(sourceId);
 	const sources = project.sources.filter((source) => retained.has(source?.id));

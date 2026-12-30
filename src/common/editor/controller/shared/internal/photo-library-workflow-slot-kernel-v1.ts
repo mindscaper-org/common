@@ -66,7 +66,7 @@ export function loadPhotoLibraryDevelopProxyForProfileV1<Session extends Selecte
 }
 
 /** Fence synchronously, settle destinations, then join renderer creation and native close together. */
-export function retirePhotoLibraryWorkflowSlotForProfileV1<Session extends SelectedSession, Runtime>(profile: Profile, current: PhotoLibraryWorkflowSlotKernelV1<Session, Runtime>, cancelDestinations: () => Promise<void>): Promise<void> {
+export function retirePhotoLibraryWorkflowSlotForProfileV1<Session extends SelectedSession, Runtime>(profile: Profile, current: PhotoLibraryWorkflowSlotKernelV1<Session, Runtime>, cancelDestinations: () => Promise<void>) {
 	admit(profile);
 	if (current.retirement) return current.retirement;
 	let resolve!: () => void, reject!: (error: unknown) => void;

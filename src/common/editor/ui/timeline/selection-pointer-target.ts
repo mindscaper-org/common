@@ -33,8 +33,7 @@ export function resolveTimelineSelectionPointerTarget(
 	options: SelectionPointerTargetOptions,
 ): { lane: HTMLElement; edge: SelectionBoundaryEdge } | null {
 	const target = event.target as Element | null;
-	if (typeof target?.closest !== 'function' || options.splitToolActive || event.altKey || event.ctrlKey || event.metaKey) return null;
-	if (target.closest('button, input, textarea, select, [role="menuitem"], [data-track-header], .clip-header, .clip-display__handle, .audio-editor-vertical-ruler, [data-label-id], [data-timeline-annotation-interactive], [data-track-automation-interactive], [data-spectral-brush], [data-spectral-selection], [data-stereo-channel-divider], [data-crossfade-handle], [data-clip-fade-shape-handle], [data-clip-fade-handle]')) return null;
+	if (typeof target?.closest !== 'function' || options.splitToolActive || event.altKey || event.ctrlKey || event.metaKey || target.closest('button, input, textarea, select, [role="menuitem"], [data-track-header], .clip-header, .clip-display__handle, .audio-editor-vertical-ruler, [data-label-id], [data-timeline-annotation-interactive], [data-track-automation-interactive], [data-spectral-brush], [data-spectral-selection], [data-stereo-channel-divider], [data-crossfade-handle], [data-clip-fade-shape-handle], [data-clip-fade-handle]')) return null;
 	const lane = target.closest<HTMLElement>('[data-track-lane]');
 	const trackId = lane?.dataset.trackId;
 	if (!lane || !trackId || lane.dataset.rulerInteraction !== undefined) return null;

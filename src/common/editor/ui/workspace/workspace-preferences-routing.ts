@@ -17,7 +17,7 @@ const PREFERENCE_PAGES = new Set([
  * Preferences opens on General. Native audio and plugin configuration are
  * reached through the Audio and Effects pages.
  */
-export function workspacePreferencesPage(requestedSection: unknown): string {
+export function workspacePreferencesPage(requestedSection: unknown) {
 	if (typeof requestedSection === 'string' && PREFERENCE_PAGES.has(requestedSection)) {
 		return requestedSection;
 	}

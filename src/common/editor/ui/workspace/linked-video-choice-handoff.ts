@@ -49,7 +49,7 @@ export async function handoffLinkedVideoRelinkChoice<Scope extends object>(
 	scope: Scope,
 	isCurrent: (scope: Scope) => boolean,
 	retain: (choice: Readonly<RetainedLinkedVideoRelinkChoice>) => void,
-): Promise<void> {
+) {
 	const release = (locator: LinkedVideoLocator) => fileService.releaseLinkedVideoOriginal(locator);
 	const prepared = await prepareLinkedAudioChoice({
 		choose: () => fileService.chooseLinkedVideoOriginal(),

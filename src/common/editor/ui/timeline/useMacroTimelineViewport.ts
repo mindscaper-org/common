@@ -11,7 +11,7 @@ export function useMacroTimelineViewport(
 	controller: { readonly actions: { readonly macros: MacroActions } },
 	projectId: string | undefined,
 	scrollRef: RefObject<HTMLElement | null>,
-): void {
+) {
 	useLayoutEffect(() => {
 		if (!projectId) return;
 		let active = true;

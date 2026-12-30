@@ -8,7 +8,7 @@ export const TAKE_COMP_MAXIMUM_ENTITIES = 4_096;
 
 export type TakeCompDataRecord = Readonly<Record<string, unknown>>;
 
-export function stableId(value: unknown, name: string): string {
+export function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !value.length || value !== value.trim()
 		// eslint-disable-next-line no-control-regex -- Take IDs reject ASCII control characters.
 		|| value !== value.normalize('NFC') || /[\u0000-\u001f\u007f]/u.test(value)) {

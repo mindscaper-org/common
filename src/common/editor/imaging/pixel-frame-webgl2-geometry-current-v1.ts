@@ -71,7 +71,7 @@ export function readPixelFrameWebGl2GeometryCurrentV1(value: unknown): Readonly<
 /** The normative whole-plane reference uses the unchanged CPU writer. Its
  * caller owns both dedicated, disjoint planes and joins their physical cleanup. */
 export async function writePixelFrameWebGl2GeometryCurrentV1(value: unknown, source: LinearWorkingPixelFrameV1,
-	target: Float32Array<ArrayBuffer>, signalValue?: AbortSignal): Promise<void> {
+	target: Float32Array<ArrayBuffer>, signalValue?: AbortSignal) {
 	const signal = captureRepairSignalV1(signalValue); checkRepairSignalV1(signal);
 	const pass = readPixelFrameWebGl2GeometryCurrentV1(value);
 	await writeLinearGeometryV1(PREPARED.get(pass)!.cpu, source, target, signal);

@@ -127,7 +127,7 @@ function skip(root: string, environment: NodeJS.ProcessEnv, list = false) {
 }
 
 /** Preserve ordinary runs; admit empty selections only from validated plans or suite assignment. */
-export function runModuleBrowserTests(root: string, args: readonly string[], environment: NodeJS.ProcessEnv = process.env): number {
+export function runModuleBrowserTests(root: string, args: readonly string[], environment: NodeJS.ProcessEnv = process.env) {
 	const plan = environment.SCAPE_MODULE_PLAN ? readModuleExecutionPlan(root, environment.SCAPE_MODULE_PLAN) : undefined;
 	const suiteShard = parseBrowserSuiteShard(args);
 	if (plan?.mode === 'focused' && plan.browserTests.length === 0) return skip(root, environment, args.includes('--list'));

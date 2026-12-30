@@ -26,7 +26,7 @@ interface SignatureSection {
 	readonly upper: number;
 }
 
-export function clipSourceClockOrigin(global: boolean, clipStartFrame: number, projectStartFrame: number): number {
+export function clipSourceClockOrigin(global: boolean, clipStartFrame: number, projectStartFrame: number) {
 	return (global ? projectStartFrame : 0) - clipStartFrame;
 }
 

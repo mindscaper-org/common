@@ -17,7 +17,7 @@ export function createMidiSostenutoProjectionAdmission(data: MidiClipData) {
 			};
 			for (const event of midiAudioEvents(part)) {
 				const [status, key, value] = event.data, type = status & 240, channel = channels[status & 15];
-				if (type === 144 && value) { channel.voices.push({ key: key, held: true, captured: false, released: null }); continue; }
+				if (type === 144 && value) { channel.voices.push({ key, held: true, captured: false, released: null }); continue; }
 				if (type === 128 || type === 144 || type === 176 && key >= 123 && key <= 127) {
 					for (const voice of channel.voices) if (voice.held && (type === 176 || voice.key === key)) {
 						voice.held = false;

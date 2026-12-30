@@ -5,7 +5,7 @@ import { raceAbortableRead } from '../foundation/abort-race.ts';
 const NORMALIZED_ABORT_REASONS = new WeakMap<DOMException, unknown>();
 const NORMALIZED_ABORT_ERRORS = new WeakMap<AbortSignal, DOMException>();
 
-export function throwIfScapeAborted(signal?: AbortSignal): void {
+export function throwIfScapeAborted(signal?: AbortSignal) {
 	if (!signal?.aborted) return;
 	throw scapeAbortReason(signal);
 }
@@ -50,7 +50,7 @@ export async function awaitScapeOperation<Value>(
 export function awaitScapeReadOperation<Value>(
 	read: () => PromiseLike<Value> | Value,
 	signal?: AbortSignal,
-): Promise<Value> {
+) {
 	return raceAbortableRead(read, signal);
 }
 

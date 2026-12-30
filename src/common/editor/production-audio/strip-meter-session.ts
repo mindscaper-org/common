@@ -93,14 +93,14 @@ export function createSessionStripMeterStore(optionsValue: unknown = {}): Sessio
 			}
 			return snapshot;
 		},
-		get(stripValue: unknown): StripMeterSnapshot | null {
+		get(stripValue: unknown) {
 			return states.get(canonicalStripRefKey(normalizeStripRef(stripValue))) ?? null;
 		},
 		snapshot(): readonly StripMeterSnapshot[] {
 			published ??= Object.freeze([...states.values()]);
 			return published;
 		},
-		reset(): void {
+		reset() {
 			states.clear();
 			sequence = 0;
 			published = null;

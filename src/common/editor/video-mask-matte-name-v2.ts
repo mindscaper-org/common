@@ -35,7 +35,7 @@ export function normalizeVideoMaskMatteGraphV1OrV2(value: unknown): VideoMaskMat
 }
 
 /** Rendering alone receives this view. Persistence and recipe hashes retain names. */
-export function videoMaskMatteGraphComputationV1(value: unknown): VideoMaskMatteGraphV1 {
+export function videoMaskMatteGraphComputationV1(value: unknown) {
 	return computation(normalizeVideoMaskMatteGraphV1OrV2(value));
 }
 

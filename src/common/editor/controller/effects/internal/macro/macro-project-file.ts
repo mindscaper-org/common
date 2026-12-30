@@ -21,7 +21,7 @@ export function createMacroProjectFileService(runtime: ProjectFilesRuntime) {
 			return Boolean((files?.isDesktop || files?.browserProjectPickerAvailable) && runtime.action(path)
 				&& (step.mode !== 'open' || isAudacityProject(step) || runtime.action('project.create') && runtime.action('project.remove')));
 		},
-		async run(step: ProjectFileStep, signal: AbortSignal): Promise<void> {
+		async run(step: ProjectFileStep, signal: AbortSignal) {
 			if (!files) throw new RangeError('File selection is unavailable for this macro.');
 			const originalProject = runtime.getProject()?.id;
 			const expectedName = step.file.split(/[/\\]/u).at(-1)!;

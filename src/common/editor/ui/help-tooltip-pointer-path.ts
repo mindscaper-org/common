@@ -8,7 +8,7 @@ export function withinHelpTooltipPointerPath(
 	point: Readonly<{ clientX: number; clientY: number }>,
 	trigger: Bounds,
 	explanation: Bounds,
-): boolean {
+) {
 	const points = [trigger, explanation].flatMap((bounds) => [
 		{ x: bounds.left, y: bounds.top }, { x: bounds.right, y: bounds.top },
 		{ x: bounds.left, y: bounds.bottom }, { x: bounds.right, y: bounds.bottom },

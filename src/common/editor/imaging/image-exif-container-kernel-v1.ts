@@ -44,7 +44,7 @@ export async function withImageExifContainerForProfileV1<T>(profile: 'legacy1' |
 /** Explicit output-profile policy. The permanent entry above admits no new
  * fields, color chunks, JPEG profile or bit-depth contract. */
 export function withImageExifContainerProfilePolicyCurrentV1<T>(value: unknown,
-	consume: (bytes: Uint8Array<ArrayBuffer>) => T | PromiseLike<T>, optionsValue: unknown = {}): Promise<T> {
+	consume: (bytes: Uint8Array<ArrayBuffer>) => T | PromiseLike<T>, optionsValue: unknown = {}) {
 	return withContainer('output1', value, consume, optionsValue);
 }
 

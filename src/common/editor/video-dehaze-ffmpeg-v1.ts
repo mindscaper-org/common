@@ -31,7 +31,7 @@ export function serializeDehazeEffectToFfmpegV1(value: unknown): Readonly<Compil
 	COMPILED.add(operation); return operation;
 }
 
-export function appendDehazeFfmpegOperationV1(context: Readonly<{ filters: string[]; inputLabel: string; outputLabel: string; operation: unknown }>): void {
+export function appendDehazeFfmpegOperationV1(context: Readonly<{ filters: string[]; inputLabel: string; outputLabel: string; operation: unknown }>) {
 	const { operation } = context;
 	if (!isCompiledDehazeOperationV1(operation)) throw new TypeError('Dehaze requires its owning compiled atmospheric operation.');
 	appendOriginalAlphaEffectFfmpegV1({ ...context,operation });

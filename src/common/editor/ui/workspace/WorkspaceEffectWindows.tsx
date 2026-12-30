@@ -21,7 +21,7 @@ interface EffectWindowSession {
 
 const EMPTY_EFFECT_WINDOWS: readonly WorkspaceEffectWindow[] = Object.freeze([]);
 
-export function workspaceEffectWindowKey(window: WorkspaceEffectWindow): string {
+export function workspaceEffectWindowKey(window: WorkspaceEffectWindow) {
 	return JSON.stringify([
 		window.selectedEffect.scope,
 		window.trackId,

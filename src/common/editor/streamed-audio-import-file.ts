@@ -9,7 +9,7 @@ export function isStreamedAudioImportFile(file: unknown): file is Blob {
 		|| /^(?:audio\/(?:mpeg|mp3|mp2|flac|x-flac|ogg|opus|mp4|aac|x-m4a|wavpack|x-wavpack)|application\/(?:x-)?ogg)$/iu.test(type);
 }
 
-export function isWmaImportCandidate(file: unknown): boolean {
+export function isWmaImportCandidate(file: unknown) {
 	return file instanceof Blob && (file.type.split(';', 1)[0]?.toLowerCase() === 'audio/x-ms-wma'
 		|| ('name' in file && typeof file.name === 'string' && /\.wma$/iu.test(file.name)));
 }

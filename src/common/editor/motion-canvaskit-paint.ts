@@ -5,7 +5,7 @@ import { assertMotionGradientGeometry, type MotionFill } from './motion-fill.ts'
 import type { EvaluatedMotionState } from './motion-property-evaluation.ts';
 import type { MotionColor } from './motion-property.ts';
 
-export function withMotionCanvasKitPaint(kit: CanvasKit, fill: EvaluatedMotionState<MotionFill>, draw: (paint: Paint) => void): void {
+export function withMotionCanvasKitPaint(kit: CanvasKit, fill: EvaluatedMotionState<MotionFill>, draw: (paint: Paint) => void) {
 	const brush = new kit.Paint(); let shader: Shader | null = null;
 	try {
 		brush.setAntiAlias(true);

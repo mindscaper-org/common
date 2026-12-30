@@ -116,9 +116,7 @@ function adoptReturnedChannels(channels, channelCount, frameCount) {
 	const bytes = frameCount * BYTES_PER_SAMPLE;
 	const adopted = [];
 	for (const channel of channels) {
-		if (!(channel instanceof Float32Array) || !(channel.buffer instanceof ArrayBuffer)) return null;
-		if (channel.buffer.byteLength !== bytes) return null;
-		if (adopted.some((seen) => seen.buffer === channel.buffer)) return null;
+		if (!(channel instanceof Float32Array) || !(channel.buffer instanceof ArrayBuffer) || channel.buffer.byteLength !== bytes || adopted.some((seen) => seen.buffer === channel.buffer)) return null;
 		adopted.push(channel.byteOffset === 0 && channel.length === frameCount ? channel : new Float32Array(channel.buffer));
 	}
 	return adopted;

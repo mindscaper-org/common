@@ -243,8 +243,7 @@ export class ChunkStreamClient {
 	}
 
 	#handleWorkerMessage(worker, message) {
-		if (worker !== this.worker) return;
-		if (!message || typeof message !== 'object') return;
+		if (worker !== this.worker || !message || typeof message !== 'object') return;
 		const stream = this.streams.get(message.streamId);
 		if (!stream) return;
 		try {

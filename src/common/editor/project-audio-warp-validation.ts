@@ -5,7 +5,7 @@ import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 /** Current native warp state must be consumable by the exact audio runtime. */
-export function validateProjectAudioWarpRuntimeAuthority(project: unknown): void {
+export function validateProjectAudioWarpRuntimeAuthority(project: unknown) {
 	const candidate = dataRecord(project, 'project');
 	const runtimeProject = candidate as Parameters<typeof normalizeAudioWarpMapForClip>[0];
 	validateClipCollection(

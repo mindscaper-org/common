@@ -6,7 +6,7 @@ import { STREAMED_EFFECT_CHUNK_FRAMES, type StreamedEffectStep } from './admissi
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 /** Include simultaneous host/worker packets and persistent histories that a short one-shot estimate omits. */
-export function streamedEffectPeakBytes(effects: readonly StreamedEffectStep[], frames: number, channels: number, sampleRate: number): number {
+export function streamedEffectPeakBytes(effects: readonly StreamedEffectStep[], frames: number, channels: number, sampleRate: number) {
 	let bytes = STREAMED_EFFECT_CHUNK_FRAMES * channels * 4 * 8;
 	for (const effect of effects) {
 		const params = normalizeAudioSelectionEffectParams(effect.type, effect.params) as Readonly<Record<string, unknown>>;

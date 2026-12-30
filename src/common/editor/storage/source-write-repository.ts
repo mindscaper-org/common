@@ -96,11 +96,11 @@ export class SourceWriteRepository {
 		});
 	}
 
-	begin(sourceId: string, metadata: Record<string, unknown> = {}): Promise<OwnedAudioSourceWriter> {
+	begin(sourceId: string, metadata: Record<string, unknown> = {}) {
 		return this.#beginOwned(this.createStageReceipt(sourceId), metadata, false);
 	}
 
-	beginOwned(receiptValue: unknown, metadata: Record<string, unknown> = {}): Promise<OwnedAudioSourceWriter> {
+	beginOwned(receiptValue: unknown, metadata: Record<string, unknown> = {}) {
 		return this.#beginOwned(receiptValue, metadata, true);
 	}
 

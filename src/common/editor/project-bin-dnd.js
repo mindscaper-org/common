@@ -16,8 +16,7 @@ export function parseProjectBinDragPayload(value) {
 	if (typeof value !== 'string' || !value) return null;
 	try {
 		const parsed = JSON.parse(value);
-		if (typeof parsed?.projectId !== 'string' || !parsed.projectId) return null;
-		if (typeof parsed?.clipId !== 'string' || !parsed.clipId) return null;
+		if (typeof parsed?.projectId !== 'string' || !parsed.projectId || typeof parsed?.clipId !== 'string' || !parsed.clipId) return null;
 		return Object.freeze({ projectId: parsed.projectId, clipId: parsed.clipId });
 	} catch {
 		return null;
@@ -44,9 +43,7 @@ export function parseTimelineClipDragPayload(value) {
 	if (typeof value !== 'string' || !value) return null;
 	try {
 		const parsed = JSON.parse(value);
-		if (parsed?.mediaKind !== 'audio') return null;
-		if (typeof parsed.projectId !== 'string' || !parsed.projectId) return null;
-		if (typeof parsed.clipId !== 'string' || !parsed.clipId) return null;
+		if (parsed?.mediaKind !== 'audio' || typeof parsed.projectId !== 'string' || !parsed.projectId || typeof parsed.clipId !== 'string' || !parsed.clipId) return null;
 		return Object.freeze({ projectId: parsed.projectId, clipId: parsed.clipId });
 	} catch {
 		return null;

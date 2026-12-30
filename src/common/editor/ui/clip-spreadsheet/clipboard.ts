@@ -116,7 +116,7 @@ export function parseSpreadsheetTsv(text: string): string[][] {
 	}
 }
 
-export function serializeSpreadsheetTsv(matrix: SpreadsheetMatrix): string {
+export function serializeSpreadsheetTsv(matrix: SpreadsheetMatrix) {
 	const width = matrixWidth(matrix);
 	let length = 0;
 	return matrix.map((row, rowIndex) => row.map((value, columnIndex) => {
@@ -144,7 +144,7 @@ export function planSpreadsheetPaste(
 
 /** Admit dimensions before emitting any cell, then visit the tiled values in row order. */
 export function forEachSpreadsheetPasteCell(matrix: SpreadsheetMatrix, range: SpreadsheetRange, rowCount: number,
-	columnCount: number, visit: (row: number, column: number, value: string) => void): void {
+	columnCount: number, visit: (row: number, column: number, value: string) => void) {
 	const sourceWidth = matrixWidth(matrix);
 	if (![rowCount, columnCount].every(isCoordinate)) throw new Error('Invalid spreadsheet dimensions.');
 	if (![range.top, range.left, range.bottom, range.right].every(isCoordinate)

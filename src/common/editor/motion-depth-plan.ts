@@ -13,7 +13,7 @@ export const MOTION_MAXIMUM_DEPTH_RAYS = 67_108_864;
 export const MOTION_DEPTH_SCRATCH_BYTES = (MOTION_MAXIMUM_DEPTH_PLANES * 6 + 4) * Float64Array.BYTES_PER_ELEMENT;
 export interface MotionDepthPlanePlan { readonly layer: MotionEvaluatedLayer; readonly cameraToLocal: MotionMatrix4; readonly worldToLocal: MotionMatrix4 }
 export interface MotionDepthPlan { readonly camera: MotionCamera; readonly planes: readonly MotionDepthPlanePlan[]; readonly lenses: readonly MotionVector2[] }
-export function isMotionPixelLayer(layer: MotionEvaluatedLayer): boolean { return !['null', 'camera', 'light', 'adjustment'].includes(layer.state.kind); }
+export function isMotionPixelLayer(layer: MotionEvaluatedLayer) { return !['null', 'camera', 'light', 'adjustment'].includes(layer.state.kind); }
 
 /** Validate the complete ray workload and every inverse before source or target acquisition. */
 export function planMotionDepth(frame: MotionCompositionFrame, requestedLensSamples?: number): MotionDepthPlan {

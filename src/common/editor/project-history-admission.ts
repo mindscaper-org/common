@@ -106,7 +106,7 @@ export function validateStack<Command, Options extends EditorHistoryCommandOptio
 	limit: number,
 	projectId: string,
 	revision: Revision<Command, Options>,
-): void {
+) {
 	const stack = readStack(value, name, limit, revision);
 	for (const item of stack) {
 		const entry = readEntry(item, name, revision);
@@ -117,7 +117,7 @@ export function validateStack<Command, Options extends EditorHistoryCommandOptio
 	}
 }
 
-export function assertHistorySnapshotProjectId(project: EditorHistoryDocument, projectId: string, label: string): void {
+export function assertHistorySnapshotProjectId(project: EditorHistoryDocument, projectId: string, label: string) {
 	if (project.id !== projectId) throw new RangeError(`Every ${label} history snapshot must have the present project ID.`);
 }
 
@@ -163,7 +163,7 @@ function assertExactFields(value: object, fields: readonly string[], name: strin
 export function historyLimit<Command, Options extends EditorHistoryCommandOptions>(
 	value: unknown,
 	revision: Revision<Command, Options>,
-): number {
+) {
 	const maximum = revision.maximumLimit;
 	if (!isSafeIntegerInRange(value, 1)
 		|| (maximum !== undefined && Number(value) > maximum)) {
@@ -178,7 +178,7 @@ export function historyLimit<Command, Options extends EditorHistoryCommandOption
 export function droppedCount<Command, Options extends EditorHistoryCommandOptions>(
 	value: unknown,
 	revision: Revision<Command, Options>,
-): number {
+) {
 	if (value === undefined) return 0;
 	if (!isSafeIntegerInRange(value, 0)) {
 		throw new RangeError(`A ${revision.label} history dropped count must be a non-negative safe integer.`);
@@ -203,7 +203,7 @@ export function playheadPosition<Command, Options extends EditorHistoryCommandOp
 export function timestamp<Command, Options extends EditorHistoryCommandOptions>(
 	value: Date | string | undefined,
 	revision: Revision<Command, Options>,
-): string {
+) {
 	const date = value instanceof Date ? value : new Date(value ?? Date.now());
 	if (Number.isNaN(date.getTime())) throw new TypeError(`A valid ${revision.label} history timestamp is required.`);
 	return date.toISOString();

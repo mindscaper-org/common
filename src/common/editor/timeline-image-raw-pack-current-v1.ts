@@ -22,7 +22,7 @@ export interface FramescaperRawImageOriginalPortsCurrentV1 { readonly withRawOri
 /** Permanent canonical proof: unchanged pinned ABI1 word digest and orientation,
  * with the complete Source4 admission retained at this public boundary. */
 export async function verifyFramescaperRawOriginalViewCurrentV1(source: Readonly<FramescaperRawImageSourceCurrentV1>,
-	view: Readonly<RawDecodedOriginalV1>, signal?: AbortSignal): Promise<void> {
+	view: Readonly<RawDecodedOriginalV1>, signal?: AbortSignal) {
 	checkRepairSignalV1(signal);
 	await verifyFramescaperRawOriginalBindingViewCurrentV1({ pack: framescaperImagePackSourceCurrentV1(source), raw: source.raw }, view, signal);
 }

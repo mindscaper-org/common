@@ -177,8 +177,7 @@ function assertOrdinaryArrayBuffer(buffer, name) {
 }
 
 function normalizePacketId(value) {
-	if (isNonEmptyString(value)) return value;
-	if (isSafeIntegerInRange(value, 0)) return value;
+	if (isNonEmptyString(value) || isSafeIntegerInRange(value, 0)) return value;
 	throw streamError('INVALID_PACKET_ID', 'packet.packetId must be a non-empty string or non-negative safe integer.');
 }
 

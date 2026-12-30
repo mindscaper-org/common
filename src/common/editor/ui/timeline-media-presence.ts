@@ -28,7 +28,7 @@ interface TimelineMediaProject {
 
 const VISUAL_CLIP_KINDS: readonly unknown[] = Object.freeze(['video', 'still', 'generator', 'image']);
 
-export function isVisualTimelineClipKind(kind: unknown): boolean {
+export function isVisualTimelineClipKind(kind: unknown) {
 	return VISUAL_CLIP_KINDS.includes(kind);
 }
 
@@ -39,12 +39,12 @@ export function isVisualTimelineClipKind(kind: unknown): boolean {
  * contribute nothing to a mixdown. Untyped clips count as audio: documents
  * written before clips carried a `kind` field name none.
  */
-export function projectHasTimelineAudio(project: TimelineMediaProject | null | undefined): boolean {
+export function projectHasTimelineAudio(project: TimelineMediaProject | null | undefined) {
 	return holdsClipKind(project, (kind) => kind === undefined || kind === 'audio', 'audio');
 }
 
 /** Whether the timeline holds picture a visual export would compose. */
-export function projectHasTimelineVideo(project: TimelineMediaProject | null | undefined): boolean {
+export function projectHasTimelineVideo(project: TimelineMediaProject | null | undefined) {
 	return holdsClipKind(project, isVisualTimelineClipKind, 'video');
 }
 

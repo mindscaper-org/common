@@ -30,7 +30,7 @@ export function createAutoTuneProcessor(options: {
 	function assertActive() { if (disposed) throw new Error('Automatic pitch correction processor was disposed.'); }
 	return {
 		latencyFrames: geometry.latencyFrames,
-		scheduleControlNotes(notes: readonly AutoTuneControlNote[], fromFrame: number, toFrame: number): void {
+		scheduleControlNotes(notes: readonly AutoTuneControlNote[], fromFrame: number, toFrame: number) {
 			assertActive();
 			if (!Number.isSafeInteger(fromFrame) || fromFrame < 0 || !Number.isSafeInteger(toFrame) || toFrame <= fromFrame) throw new RangeError('Invalid Automatic pitch correction control window.');
 			if (notes.some(note => note.startFrame < fromFrame || note.endFrame > toFrame)) throw new RangeError('Automatic pitch correction control notes exceed their schedule window.');
@@ -39,11 +39,11 @@ export function createAutoTuneProcessor(options: {
 			control = createAutoTuneControlLookup(next);
 			controlNotes = next;
 		},
-		updateParams(params: Readonly<Record<string, unknown>>): void {
+		updateParams(params: Readonly<Record<string, unknown>>) {
 			assertActive();
 			settings = normalizeAutoTuneParams({ ...settings, ...params });
 		},
-		reset(): void {
+		reset() {
 			assertActive();
 			native.reset();
 			for (const channel of history) channel.fill(0);
@@ -51,8 +51,8 @@ export function createAutoTuneProcessor(options: {
 			cursor = 0; untilAnalysis = geometry.analysisFrames; correction = 0; ratio = 1;
 			controlNotes = []; control = createAutoTuneControlLookup([]); clock = 0;
 		},
-		dispose(): void { if (!disposed) { disposed = true; native.dispose(); } },
-		processBlock(input: readonly Float32Array[], output: readonly Float32Array[], frames: number, contextFrame = clock): void {
+		dispose() { if (!disposed) { disposed = true; native.dispose(); } },
+		processBlock(input: readonly Float32Array[], output: readonly Float32Array[], frames: number, contextFrame = clock) {
 			assertActive();
 			const capacity = history[0].length;
 			for (let frame = 0; frame < frames; frame++) {

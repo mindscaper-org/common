@@ -175,8 +175,7 @@ export async function decodeLegacyAupProject(projectFile, dataFiles, options = {
 			}
 		} catch (error) {
 			assertCurrent();
-			if (error?.name === 'AbortError') throw error;
-			if (isBlockAdmissionError(error)) throw error;
+			if (error?.name === 'AbortError' || isBlockAdmissionError(error)) throw error;
 			if (recoverMissingAudio && error instanceof LegacyAupError && error.code === 'CORRUPT_BLOCK_FILE') decoded = null;
 			else {
 				corrupt.push({ filename, code: error?.code || 'CORRUPT_BLOCK_FILE', message: error?.message || String(error) });

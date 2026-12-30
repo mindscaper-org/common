@@ -168,7 +168,7 @@ export function createFramescaperNativeServicesMenuItems(
 		label,
 		disabled: !enabled || !ACTIONABLE_SURFACES.has(surface),
 		disabledReason: enabled && ACTIONABLE_SURFACES.has(surface) ? '' : copy.capabilityUnavailable,
-		onClick: () => (enabled && ACTIONABLE_SURFACES.has(surface) ? actions.open(surface) : undefined),
+		onClick: () => enabled && ACTIONABLE_SURFACES.has(surface) ? actions.open(surface) : undefined,
 	});
 
 	return Object.freeze({

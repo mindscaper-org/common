@@ -461,8 +461,7 @@ function assertCanAddLabel(entries, context, line) {
 }
 
 function handleEntryError(error, context, details) {
-	if (!(error instanceof AudioEditorLabelIoError)) throw error;
-	if (context.strict) throw error;
+	if (!(error instanceof AudioEditorLabelIoError) || context.strict) throw error;
 	context.warnings.push(Object.freeze({ code: error.code, message: error.message, ...error.details, ...details }));
 }
 

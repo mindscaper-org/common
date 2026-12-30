@@ -14,6 +14,6 @@ export { PIXEL_FRAME_PNG16_PROFILES_V1 };
 /** Permanent deterministic sRGB RGBA16 policy. Its exact source profiles,
  * options, byte stream and physical retirement remain fixed; Current P3 output
  * is selected only through its separately named profile entry point. */
-export function encodePixelFramePng16V1(value: unknown, optionsValue: unknown = {}): Promise<Uint8Array<ArrayBuffer>> {
+export function encodePixelFramePng16V1(value: unknown, optionsValue: unknown = {}) {
 	return encodePixelFramePngStreamV1('srgb16', value, optionsValue);
 }

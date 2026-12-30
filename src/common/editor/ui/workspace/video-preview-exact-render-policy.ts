@@ -11,7 +11,7 @@ export function shouldRenderExactProductVideoPreview(
 	session: Readonly<{ readonly renderExact?: unknown; readonly exactPlaying?: true; readonly requiresAsyncFrames?: boolean }> | null | undefined,
 	transportState: unknown,
 	frame?: Readonly<{ requiresLayeredPreview?: boolean }> | null,
-): boolean {
+) {
 	return (transportState !== 'playing' || session?.exactPlaying === true || session?.requiresAsyncFrames === true) && frame?.requiresLayeredPreview !== true && typeof session?.renderExact === 'function';
 }
 
@@ -23,7 +23,7 @@ export function areVideoPreviewMediaLayersReadyForExactRender(
 			readonly seeking?: boolean;
 		}> | null }>[];
 	}>[],
-): boolean {
+) {
 	return layers.every((layer) => layer.entries.every(({ video }) => (
 		video != null && Number(video.readyState) >= 2 && video.seeking !== true
 			&& !hasPendingVideoPreviewMediaSeek(video)

@@ -6,6 +6,6 @@ export type { ImageExifContainerInputV1, ImageExifContainerOptionsV1 } from './i
 
 /** Permanent codec profile: RGBA PNG8 and the admitted JPEG marker profile. */
 export function withImageExifContainerV1<T>(value: unknown,
-	consume: (bytes: Uint8Array<ArrayBuffer>) => T | PromiseLike<T>, optionsValue: unknown = {}): Promise<T> {
+	consume: (bytes: Uint8Array<ArrayBuffer>) => T | PromiseLike<T>, optionsValue: unknown = {}) {
 	return withImageExifContainerForProfileV1('legacy1', value, consume, optionsValue);
 }

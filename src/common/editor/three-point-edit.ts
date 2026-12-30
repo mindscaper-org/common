@@ -148,7 +148,7 @@ export function resolveThreePointEdit(
  * result depends only on the count, never on where the range sits, so the same
  * source range always produces the same extent.
  */
-export function convertFrameCount(count: number, from: RationalRate, to: RationalRate): number {
+export function convertFrameCount(count: number, from: RationalRate, to: RationalRate) {
 	const frames = positiveSafeInteger(count, 'frame count');
 	return Math.max(1, roundRational(
 		BigInt(frames) * BigInt(to.num) * BigInt(from.den),

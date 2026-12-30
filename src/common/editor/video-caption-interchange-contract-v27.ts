@@ -105,7 +105,7 @@ export function resolveCaptionInterchangeFormat(value: unknown): VideoCaptionInt
 	return value as VideoCaptionInterchangeFormatV1;
 }
 
-export function resolveCaptionSampleRate(value: unknown): number {
+export function resolveCaptionSampleRate(value: unknown) {
 	if (!isSafeIntegerInRange(value, 1, 768_000)) {
 		throw new RangeError('Caption interchange sampleRate must be a positive safe integer no greater than 768000.');
 	}
@@ -182,7 +182,7 @@ export function captionLoss(
 
 export function freezeCaptionLosses(
 	losses: readonly VideoCaptionInterchangeLossV1[],
-): readonly VideoCaptionInterchangeLossV1[] {
+) {
 	return Object.freeze([...losses]);
 }
 
@@ -217,7 +217,7 @@ export function frameToMilliseconds(
 	return Object.freeze({ milliseconds: Number(rounded), exact: remainder === 0n });
 }
 
-export function assertCaptionOutputBytes(text: string): void {
+export function assertCaptionOutputBytes(text: string) {
 	const observed = new TextEncoder().encode(text).byteLength;
 	const maximum = VIDEO_CAPTION_INTERCHANGE_HARD_LIMITS_V1.maximumInputBytes;
 	if (observed > maximum) {

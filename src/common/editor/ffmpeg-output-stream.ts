@@ -45,7 +45,7 @@ export async function cleanupFfmpegOutputRuntime(
 	steps: readonly (() => PromiseLike<unknown>)[],
 	terminate: () => void,
 	primary?: unknown,
-): Promise<void> {
+) {
 	const cleanupFailures: unknown[] = [];
 	for (const step of steps) {
 		try {
@@ -223,7 +223,7 @@ function validateRange(chunk: unknown, requestedByteLength: number, offset: numb
 	}
 }
 
-export function assertFfmpegOutputReady(options: FfmpegOutputStreamOptions): void {
+export function assertFfmpegOutputReady(options: FfmpegOutputStreamOptions) {
 	const signal = options.signal;
 	if (signal?.aborted) throw signal.reason ?? createAbortError();
 	options.assertCurrent?.();

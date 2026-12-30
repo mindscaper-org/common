@@ -34,7 +34,7 @@ export function prepareLinearRepairsV1(value: unknown, descriptorValue: unknown,
  * Heal boundary always reads the unchanged original source. The enclosing
  * owner joins cancellation and physically retires all supplied planes. */
 export async function writeLinearRepairsV1(prepared: PreparedLinearRepairsV1, sourceValue: unknown, targetValue: unknown,
-	scratchValue: unknown, signalValue?: AbortSignal): Promise<void> {
+	scratchValue: unknown, signalValue?: AbortSignal) {
 	const plan = PREPARED.get(prepared);
 	if (!plan) throw new TypeError('Linear repairs require an owning prepared plan.');
 	const signal = captureRepairSignalV1(signalValue); checkRepairSignalV1(signal);

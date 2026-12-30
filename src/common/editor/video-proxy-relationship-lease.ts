@@ -85,7 +85,7 @@ export async function releaseVideoProxyOriginalLease(
 export function sameVideoProxyOriginalIdentity(
 	left: VideoProxyCandidateOriginalIdentity,
 	right: VideoProxyCandidateOriginalIdentity,
-): boolean {
+) {
 	return left.authority === right.authority && left.projectId === right.projectId
 		&& left.sourceId === right.sourceId && left.storageKey === right.storageKey
 		&& left.mimeType === right.mimeType && left.byteLength === right.byteLength

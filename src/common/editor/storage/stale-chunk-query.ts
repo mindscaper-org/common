@@ -48,8 +48,7 @@ export async function deleteStaleIndexedChunks(database: IDBDatabase, options: S
 				limit: CHUNK_SWEEP_PAGE_SIZE,
 			});
 			for (const { key: token, primaryKey } of page) {
-				if (isNonEmptyString(token) && retainedTokens.has(token)) continue;
-				if (await referenced(token)) continue;
+				if (isNonEmptyString(token) && retainedTokens.has(token) || await referenced(token)) continue;
 				if (stale(await request(store.get(primaryKey)))) await request(store.delete(primaryKey));
 			}
 			return page.length === CHUNK_SWEEP_PAGE_SIZE ? page.at(-1) : undefined;

@@ -81,7 +81,7 @@ export const EMPTY_FRAMESCAPER_NATIVE_SERVICES_DIALOG_STATE:
 
 export function framescaperNativeServicesActionKey(
 	action: FramescaperNativeServicesDialogAction,
-): string {
+) {
 	if (action.type === 'queue-control') return `queue:${action.jobId}:${action.action}`;
 	if (action.type === 'queue-regenerate-carrier') return `queue:${action.jobId}:regenerate-carrier`;
 	if (action.type === 'queue-reauthorize-root') return `queue:${action.jobId}:reauthorize-root`;

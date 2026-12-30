@@ -117,11 +117,11 @@ export class ScapeImportTransaction {
 			assertCurrent: () => { throwIfScapeAborted(signal); replaceAuthority?.assertCurrent(); warningOptions.assertCurrent?.(); } };
 	}
 
-	async releaseWriteAuthority(): Promise<void> {
+	async releaseWriteAuthority() {
 		await this.#replaceAuthority?.release();
 	}
 
-	trackProvisionalSource(source: StorageRecord): void {
+	trackProvisionalSource(source: StorageRecord) {
 		if (this.#complete || this.#stagedCloseStarted) throw new Error('The Scape import transaction is already complete.');
 		if (!isOwnedScapeSource(source)) {
 			throw new TypeError('A Scape provisional PCM source requires exact storage ownership.');
@@ -135,7 +135,7 @@ export class ScapeImportTransaction {
 		else previous.add(sourceToken);
 	}
 
-	trackProvisionalMedia(publication: OwnedMediaAssetPublication): void {
+	trackProvisionalMedia(publication: OwnedMediaAssetPublication) {
 		if (this.#complete || this.#stagedCloseStarted) throw new Error('The Scape import transaction is already complete.');
 		if (!publication || typeof publication !== 'object'
 			|| typeof publication.discardIfCurrent !== 'function') {
@@ -147,7 +147,7 @@ export class ScapeImportTransaction {
 		}
 	}
 
-	async captureProject(projectId: string, expected?: ScapeProjectDocument | null): Promise<void> {
+	async captureProject(projectId: string, expected?: ScapeProjectDocument | null) {
 		if (this.#projectSnapshot) throw new Error('The Scape target project was already captured.');
 		throwIfScapeAborted(this.#signal);
 		this.#replaceAuthority?.assertCurrent();
@@ -205,7 +205,7 @@ export class ScapeImportTransaction {
 		return published;
 	}
 
-	complete(): void {
+	complete() {
 		this.#complete = true;
 	}
 
@@ -230,7 +230,7 @@ export class ScapeImportTransaction {
 		throw aggregateScapeErrors(primary, cleanupErrors, 'The Scape import and rollback both failed.');
 	}
 
-	async closeStagedRead(): Promise<void> {
+	async closeStagedRead() {
 		if (this.#complete) return;
 		if (this.#projectWriteAttempted) throw new Error('Cannot release assets published to an editable project.');
 		this.#stagedCloseStarted = true;

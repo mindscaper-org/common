@@ -26,7 +26,7 @@ interface ProjectFileController {
 	};
 }
 
-export function openWorkspaceProjectFile(...args: Parameters<typeof routeWorkspaceProjectFile>): Promise<unknown> {
+export function openWorkspaceProjectFile(...args: Parameters<typeof routeWorkspaceProjectFile>) {
 	return withWebFileLoadLimitContext(() => routeWorkspaceProjectFile(...args));
 }
 

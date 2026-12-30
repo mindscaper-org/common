@@ -99,8 +99,7 @@ async function resolvesToPackableEntry(path) {
 async function holdsPackableEntry(path) {
 	if (!(await lstat(path)).isDirectory()) return true;
 	for (const entry of await readdir(path, { withFileTypes: true })) {
-		if (!entry.isDirectory()) return true;
-		if (await holdsPackableEntry(join(path, entry.name))) return true;
+		if (!entry.isDirectory() || await holdsPackableEntry(join(path, entry.name))) return true;
 	}
 	return false;
 }

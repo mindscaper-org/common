@@ -19,4 +19,4 @@ export function normalizeImageDevelopHandoffProvenanceCurrentV1(value: unknown):
 export function createImageDevelopHandoffProvenanceCurrentV1(value: unknown): Readonly<ImageDevelopHandoffProvenanceV2> {
 	return createImageDevelopHandoffProvenanceForProfileV1('current4', value);
 }
-export function imageDevelopHandoffRecipeSha256CurrentV1(value: unknown): string { return imageDevelopHandoffRecipeSha256ForProfileV1('current4', value); }
+export function imageDevelopHandoffRecipeSha256CurrentV1(value: unknown) { return imageDevelopHandoffRecipeSha256ForProfileV1('current4', value); }

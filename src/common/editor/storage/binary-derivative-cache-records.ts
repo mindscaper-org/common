@@ -85,7 +85,7 @@ export function normalizeBinaryDerivativeCacheIdentityV1(value: unknown, profile
 	return result;
 }
 
-export function binaryDerivativeManifestV1(identity: BinaryDerivativeCacheIdentityV1): string { return canonicalJson(identity); }
+export function binaryDerivativeManifestV1(identity: BinaryDerivativeCacheIdentityV1) { return canonicalJson(identity); }
 
 /** Strict scalar projection; payload Blob is allowed but is never retained in inventory. */
 export function readBinaryDerivativeCacheRecordV1(value: unknown, key: string, profile?: BinaryDerivativeCacheProfileV1, payload = false): BinaryDerivativeCacheRecordV1 {

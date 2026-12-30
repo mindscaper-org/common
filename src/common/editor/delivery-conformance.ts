@@ -221,7 +221,7 @@ function markerFinding(
 	planned: readonly Readonly<{ sampleOffset: number }>[],
 	actual: unknown,
 ): DeliveryConformanceFinding {
-	const markers = (arrayOrEmpty(actual) as readonly Readonly<{ sampleOffset?: unknown }>[]);
+	const markers = arrayOrEmpty(actual) as readonly Readonly<{ sampleOffset?: unknown }>[];
 	const conformed = markers.length === planned.length
 		&& planned.every((marker, index) => markers[index]?.sampleOffset === marker.sampleOffset);
 	return Object.freeze({

@@ -310,7 +310,7 @@ export class PixelPreviewPresentationV1 {
 			&& this.#targets.get(job.key)?.canvas === job.canvas;
 	}
 
-	async #run(job: Job, readPreview: PixelPreviewPresentationReaderV1): Promise<void> {
+	async #run(job: Job, readPreview: PixelPreviewPresentationReaderV1) {
 		const signal = job.controller.signal;
 		try {
 			if (!this.#current(job)) return;

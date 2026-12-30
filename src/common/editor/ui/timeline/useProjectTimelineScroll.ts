@@ -17,7 +17,7 @@ export function useProjectTimelineScroll(
 	views: ProjectTimelineViews,
 	projectId: string | undefined,
 	scrollRef: RefObject<HTMLElement | null>,
-): void {
+) {
 	useLayoutEffect(() => {
 		const element = scrollRef.current;
 		if (!projectId || !element) return;

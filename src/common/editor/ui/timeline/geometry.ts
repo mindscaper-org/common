@@ -92,7 +92,7 @@ export function spectrogramFrequencyFraction(
 	scale: SpectrogramScale,
 	minimumFrequency: number,
 	maximumFrequency: number,
-): number {
+) {
 	const minimum = spectrogramScaleValue(minimumFrequency, scale);
 	const maximum = spectrogramScaleValue(maximumFrequency, scale);
 	const value = spectrogramScaleValue(clamp(frequency, minimumFrequency, maximumFrequency), scale);
@@ -104,7 +104,7 @@ export function spectrogramFrequencyAtFraction(
 	scale: SpectrogramScale,
 	minimumFrequency: number,
 	maximumFrequency: number,
-): number {
+) {
 	const target = clamp(fraction, 0, 1);
 	let low = minimumFrequency;
 	let high = maximumFrequency;
@@ -116,7 +116,7 @@ export function spectrogramFrequencyAtFraction(
 	return (low + high) / 2;
 }
 
-export function spectrogramScaleValue(frequency: number, scale: SpectrogramScale): number {
+export function spectrogramScaleValue(frequency: number, scale: SpectrogramScale) {
 	const value = Math.max(0, Number(frequency) || 0);
 	if (scale === 'linear') return value;
 	if (scale === 'logarithmic') return Math.log1p(value);
@@ -126,7 +126,7 @@ export function spectrogramScaleValue(frequency: number, scale: SpectrogramScale
 	return 2_595 * Math.log10(1 + value / 700);
 }
 
-export function secondsDeltaToFrames(seconds: number, sampleRate = 48_000): number {
+export function secondsDeltaToFrames(seconds: number, sampleRate = 48_000) {
 	const value = Number(seconds);
 	if (!Number.isFinite(value) || value === 0) return 0;
 	return secondsToFrames(Math.abs(value), { sampleRate }) * Math.sign(value);
@@ -153,7 +153,7 @@ export function trackVisualHeight(
 	showArmControls = false,
 	heightOverride?: number,
 	showAutomationControls = false,
-): number {
+) {
 	const expandedHeight = Math.max(
 		MINIMUM_TRACK_HEIGHT,
 		Number(heightOverride ?? track?.height) || DEFAULT_TRACK_HEIGHT,
@@ -167,18 +167,18 @@ export function trackOptionalControlsHeight(
 	track: Pick<TimelineTrackGeometry, 'type'> | null | undefined,
 	showArmControls = false,
 	showAutomationControls = false,
-): number {
+) {
 	if (track?.type !== 'audio') return 0;
 	return (showArmControls ? RECORDING_INPUT_CONTROLS_HEIGHT : 0)
 		+ (showAutomationControls ? AUTOMATION_CONTROLS_HEIGHT : 0);
 }
 
-export function linearToDb(value: number): number {
+export function linearToDb(value: number) {
 	const number = Number(value);
 	return number > 0 ? clampNumber(20 * Math.log10(number), -60, 12) : -60;
 }
 
-export function dbToLinear(value: number): number {
+export function dbToLinear(value: number) {
 	const db = clampNumber(Number(value) || 0, -60, 12);
 	return 10 ** (db / 20);
 }

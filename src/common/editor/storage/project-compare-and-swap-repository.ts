@@ -224,8 +224,7 @@ function publishMemory(
 	audit?: Readonly<ProjectMediaResourceAuditV1>,
 ): boolean {
 	const { memory } = port;
-	if (writeFence && (memory.settings.get(projectWriteFenceKey(project.id)) as { value?: unknown } | undefined)?.value !== writeFence) return false;
-	if (!sameProject(memory.projects.get(project.id), expected)) return false;
+	if (writeFence && (memory.settings.get(projectWriteFenceKey(project.id)) as { value?: unknown } | undefined)?.value !== writeFence || !sameProject(memory.projects.get(project.id), expected)) return false;
 	if (audit) for (const key of projectMediaResourceAuditKeysV1(audit)) assertProjectMediaResourceAuditRowV1(audit, key, memory.mediaAssets.get(key));
 	const changes: Array<Readonly<{ map: Map<string, unknown>; key: string; value: unknown }>> = [
 		{ map: memory.projects, key: project.id, value: project },

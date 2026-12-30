@@ -256,7 +256,7 @@ function sameThresholds(left: RecordValue, right: RecordValue) {
 }
 
 function recordValue(value: unknown): RecordValue | null {
-	return (isNonArrayObject(value))
+	return isNonArrayObject(value)
 		? value as RecordValue
 		: null;
 }

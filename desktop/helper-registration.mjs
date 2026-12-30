@@ -50,9 +50,9 @@ export function registerDesktopHelperProbe({ channels, handle, ownerFor, readCap
 	// engine beside it. Reading them eagerly turned that absence into an
 	// unhandled rejection during startup instead of a refusal the helper owns.
 	let engineConfigPromise = null;
-	const engineConfigFor = () => (engineConfigPromise ??= resolveEngineConfig({
+	const engineConfigFor = () => engineConfigPromise ??= resolveEngineConfig({
 		desktopRoot, packaged, resourcesPath,
-	}));
+	});
 	const supervisor = new HelperSupervisor({
 		verifyBinary: async () => {
 			const engineConfig = await engineConfigFor();

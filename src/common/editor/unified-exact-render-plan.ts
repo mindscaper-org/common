@@ -132,7 +132,7 @@ export type UnifiedExactRenderPlanV15 = UnifiedExactRenderPlan & Readonly<{
 }>;
 
 /** Normalize, detach, and deeply freeze one exact generation. */
-export function createUnifiedExactRenderPlan(value: unknown): UnifiedExactRenderPlan {
+export function createUnifiedExactRenderPlan(value: unknown) {
 	return createPlan(value);
 }
 
@@ -140,7 +140,7 @@ export function createUnifiedExactRenderPlan(value: unknown): UnifiedExactRender
 export function createUnifiedExactRenderPlanWithTimingSidecars(
 	value: unknown,
 	timingSidecars: UnifiedExactRenderTimingSidecars,
-): UnifiedExactRenderPlan {
+) {
 	return createPlan(value, timingSidecars);
 }
 
@@ -210,7 +210,7 @@ export function assertUnifiedExactRenderPlanV14(
 export function assertUnifiedExactRenderPlanV15(value: unknown): asserts value is UnifiedExactRenderPlanV15 {
 	assertGeneration(value, 15);
 }
-export function canonicalizeUnifiedExactRenderPlan(value: unknown): string {
+export function canonicalizeUnifiedExactRenderPlan(value: unknown) {
 	assertUnifiedExactRenderPlan(value);
 	return canonicalizeNativeMediaPlan(value);
 }
@@ -218,7 +218,7 @@ export function canonicalizeUnifiedExactRenderPlan(value: unknown): string {
 export function canonicalizeUnifiedExactRenderPlanWithTimingSidecars(
 	value: unknown,
 	timingSidecars: UnifiedExactRenderTimingSidecars,
-): string {
+) {
 	assertUnifiedExactRenderPlanWithTimingSidecars(value, timingSidecars);
 	return canonicalizeNativeMediaPlan(value);
 }

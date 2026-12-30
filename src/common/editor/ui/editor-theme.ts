@@ -76,7 +76,7 @@ export function readablePrimaryButtonText(theme: {
 		readonly active: string;
 	} } } };
 	readonly foreground: { readonly text: { readonly primary: string; readonly inverse: string } };
-}): string {
+}) {
 	const fills = theme.background.control.button.primary;
 	const backgrounds = [fills.idle, fills.hover, fills.active];
 	const candidates = [theme.foreground.text.primary, theme.foreground.text.inverse];

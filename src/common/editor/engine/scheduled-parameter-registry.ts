@@ -132,7 +132,7 @@ class RegisteredScheduledParameterTarget implements ScheduledParameterTarget {
 	schedule(
 		eventsValue: readonly ScheduledParameterEvent[],
 		optionsValue: ScheduledParameterScheduleOptions,
-	): void {
+	) {
 		this.#assertActive();
 		const events = normalizeEvents(eventsValue, this.descriptor);
 		if (!events.length) return;

@@ -30,7 +30,7 @@ export async function restoreStoreProjectSnapshot(
 			readonly project: Readonly<{ readonly id: string;[field: string]: unknown }>;
 		}>[];
 	}>,
-): Promise<void> {
+) {
 	if (typeof repository.restore !== 'function') {
 		await store.deleteProject(projectId);
 		const revisions = [...snapshot.revisions].sort((left, right) => left.revision - right.revision);

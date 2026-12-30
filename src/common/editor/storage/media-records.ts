@@ -146,7 +146,7 @@ export function sourceStorageCandidates(
 export function candidateEligibleAt(
 	candidate: SourceStorageCandidate | null | undefined,
 	minimumAgeMs: number,
-): number {
+) {
 	return Math.max(
 		candidate?.source ? sourceEligibleAt(candidate.source, minimumAgeMs) : 0,
 		candidate?.mediaAsset ? sourceEligibleAt(candidate.mediaAsset, minimumAgeMs) : 0,
@@ -264,7 +264,7 @@ export function isOpfsPcmStorage(storage: unknown): boolean {
 export function sameStoredSourceIdentity(
 	left: StorageRecord | null | undefined,
 	right: StorageRecord | null | undefined,
-): boolean {
+) {
 	return Boolean(left && right
 		&& left.id === right.id
 		&& left.storage === right.storage

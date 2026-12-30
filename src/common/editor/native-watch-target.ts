@@ -19,7 +19,7 @@ export interface FramescaperProjectWatchContextAuthority {
 export function framescaperProjectWatchTargetAvailable(
 	project: unknown,
 	authority: FramescaperProjectWatchContextAuthority,
-): boolean {
+) {
 	if (!authority.writable || !authority.videoImportAvailable
 		|| !isNonArrayObject(project)) return false;
 	const row = project as Readonly<Record<string, unknown>>;

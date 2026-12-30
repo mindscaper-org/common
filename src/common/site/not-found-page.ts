@@ -13,7 +13,7 @@ export function notFoundPageCopy(productId: string) {
 	};
 }
 
-export function renderNotFoundDocument(productId: string): string {
+export function renderNotFoundDocument(productId: string) {
 	const copy = notFoundPageCopy(productId);
 	return `<!doctype html>
 <html lang="en" dir="ltr">
@@ -38,7 +38,7 @@ export function renderNotFoundDocument(productId: string): string {
 `;
 }
 
-export function soundscaperNotFoundResponse(method: string): Response {
+export function soundscaperNotFoundResponse(method: string) {
 	return new Response(method === 'HEAD' ? null : renderNotFoundDocument('soundscaper'), {
 		status: 404,
 		headers: {

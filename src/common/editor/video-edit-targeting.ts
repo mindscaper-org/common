@@ -67,9 +67,9 @@ export function resolveVideoEditTargets(
 
 	const selected = tracks.find((track) => track.id === request.selectedTrackId) ?? null;
 	const laneGroupId = selected && typeof selected.laneGroupId === 'string' ? selected.laneGroupId : null;
-	const partner = (type: string): DataRecord | null => (laneGroupId === null
+	const partner = (type: string): DataRecord | null => laneGroupId === null
 		? null
-		: tracks.find((track) => track.type === type && track.laneGroupId === laneGroupId) ?? null);
+		: tracks.find((track) => track.type === type && track.laneGroupId === laneGroupId) ?? null;
 	const video = selected?.type === 'video' ? selected : partner('video');
 	const audio = selected?.type === 'audio' ? selected : partner('audio');
 	return Object.freeze({

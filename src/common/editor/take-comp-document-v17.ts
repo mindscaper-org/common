@@ -31,7 +31,7 @@ export interface TakeCompDocumentGroup extends Omit<TakeCompGroup, 'takes'> {
 const admittedCoreGroups = new WeakMap<TakeCompDocumentGroup, TakeCompGroup>();
 
 /** Project persisted media-enriched take state onto the pure comp-planning domain. */
-export function projectTakeCompDocumentGroupToCore(group: TakeCompDocumentGroup): TakeCompGroup {
+export function projectTakeCompDocumentGroupToCore(group: TakeCompDocumentGroup) {
 	return admittedCoreGroups.get(group) ?? {
 		id: group.id,
 		startSample: group.startSample,
@@ -54,7 +54,7 @@ interface DocumentContext {
 export function createTakeCompDocumentGroupsV17(
 	value: unknown,
 	project: Readonly<Record<string, unknown>>,
-): readonly TakeCompDocumentGroup[] {
+) {
 	return normalizeDocumentGroups(denseArray(value, 'project.takeGroups', 'document'), project);
 }
 

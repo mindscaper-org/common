@@ -26,7 +26,7 @@ export function planImageLensDistortionV1(amountValue: unknown, width: number, h
 /** Allocation-free output→source mapping. Finite outside coordinates are kept
  * so each bilinear tap can independently contribute transparent support. */
 export function writeImageLensDistortionPointV1(plan: ImageLensDistortionPlanV1, x: number, y: number,
-	point: { x: number; y: number }): boolean {
+	point: { x: number; y: number }) {
 	if (!Number.isFinite(x) || !Number.isFinite(y)) return false;
 	const cx = plan.width / 2, cy = plan.height / 2, dx = x - cx, dy = y - cy;
 	const radiusSquared = (dx * dx + dy * dy) / (cx * cx + cy * cy);

@@ -131,6 +131,6 @@ export function bigEndianUnsigned(bytes: Uint8Array, start: number, end: number)
 	return value;
 }
 
-export function throwIfAborted(signal: AbortSignal | undefined): void {
+export function throwIfAborted(signal: AbortSignal | undefined) {
 	if (signal?.aborted) throw signal.reason ?? new DOMException('The operation was aborted.', 'AbortError');
 }

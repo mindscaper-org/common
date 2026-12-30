@@ -31,7 +31,7 @@ export interface MediaAssetPathLeaseSnapshot {
 	readonly leases: readonly Readonly<MediaAssetStagingLeaseRecord>[];
 }
 
-export function isMediaAssetPathLeaseAdmissionError(value: unknown): boolean {
+export function isMediaAssetPathLeaseAdmissionError(value: unknown) {
 	return isObjectValue(value) && pathAdmissionErrors.has(value);
 }
 
@@ -172,7 +172,7 @@ export function closedMediaAssetPathLease(value: unknown): MediaAssetStagingLeas
 	return Object.freeze({ ...lease }) as MediaAssetStagingLeaseRecord;
 }
 
-export function sourceStageRevocationKey(sourceToken: string): string {
+export function sourceStageRevocationKey(sourceToken: string) {
 	return `source-stage-revoked:${sourceToken}`;
 }
 

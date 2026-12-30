@@ -149,7 +149,7 @@ export function resolveNativeMediaBackendPlan(
 export function nativeMediaBackendAfterFailure(
 	backendPlan: NativeMediaBackendPlanV1,
 	failedBackend: string,
-): string {
+) {
 	const index = backendPlan.attempts.indexOf(failedBackend);
 	if (index < 0) {
 		throw new NativeMediaBackendPolicyError('A native media backend failure names a backend the plan never attempted.');

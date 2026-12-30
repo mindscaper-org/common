@@ -20,7 +20,7 @@ export type MaterializedApplicationMenu<T> = T extends readonly (infer Item)[]
 export function materializeApplicationMenu<const Menu extends object>(
 	menu: Menu,
 	resolutionSnapshot?: object,
-): MaterializedApplicationMenu<Menu> {
+) {
 	return materializeMenuRecord(menu, resolutionSnapshot) as MaterializedApplicationMenu<Menu>;
 }
 

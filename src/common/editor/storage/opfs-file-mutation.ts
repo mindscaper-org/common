@@ -34,7 +34,7 @@ async function receiptDirectory(
 export async function commitOpfsFileWrite(
 	directory: FileSystemDirectoryHandle, path: string, generation: string, creating: boolean,
 	check: () => void, commit: () => void | Promise<void>,
-): Promise<void> {
+) {
 	const previous = creating ? undefined : await currentReceipt(directory, path);
 	check();
 	try {
@@ -57,7 +57,7 @@ export async function commitOpfsFileWrite(
 /** Bind a failed rollback of a newly created path before releasing the mutation owner. */
 export async function retainOpfsRollbackReceipt(
 	directory: FileSystemDirectoryHandle, path: string, generation: string,
-): Promise<void> {
+) {
 	const current = await currentReceipt(directory, path);
 	if (current !== undefined && current !== generation) {
 		throw new DOMException('The OPFS writer no longer owns the staged path.', 'NoModificationAllowedError');
@@ -103,7 +103,7 @@ async function currentReceipt(directory: FileSystemDirectoryHandle, path: string
 	}
 }
 
-export async function clearOpfsWriteReceipt(directory: FileSystemDirectoryHandle, path: string): Promise<void> {
+export async function clearOpfsWriteReceipt(directory: FileSystemDirectoryHandle, path: string) {
 	const receipts = await receiptDirectory(directory, false);
 	if (receipts === null) localReceipts.get(directory)?.delete(path);
 	if (!receipts) return;
@@ -156,7 +156,7 @@ export async function removeOpfsFile(
 
 export async function verifyOpfsRemoval(
 	directory: FileSystemDirectoryHandle, path: string, remove: () => Promise<unknown>,
-): Promise<void> {
+) {
 	let removal: { error: unknown } | undefined;
 	try { await remove(); }
 	catch (error) { removal = { error }; }

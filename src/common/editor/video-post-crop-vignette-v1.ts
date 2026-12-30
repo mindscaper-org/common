@@ -77,7 +77,7 @@ function integer(value: number,min: number,max: number) { if (!Number.isSafeInte
  * negative centers. The circular basis clips at squared radius2 BEFORE
  * roundness interpolation. This bounds even65536:1 geometry; no Float32
  * product is used. Feather0 is a one-Q16-unit hard edge, center inclusive. */
-export function postCropVignetteWeightV1(p: PreparedPostCropVignetteEffectV1,width: number,height: number,x: number,y: number): number {
+export function postCropVignetteWeightV1(p: PreparedPostCropVignetteEffectV1,width: number,height: number,x: number,y: number) {
 	owned(p); integer(width,1,65536); integer(height,1,65536); integer(x,0,width-1); integer(y,0,height-1);
 	if (!p.enabled||p.neutral) return 0;
 	const coordinate=(position:number,size:number,denominator:number)=>Math.floor((2*(2*position+1-size)*256+denominator)/(2*denominator));
@@ -91,7 +91,7 @@ export function postCropVignetteWeightV1(p: PreparedPostCropVignetteEffectV1,wid
 
 /** Mix one original byte; maxRGB is captured before any channel is changed.
  * Q8 strength×coverage and final signed half-up mix stay within16777216. */
-export function postCropVignetteByteV1(p: PreparedPostCropVignetteEffectV1,byte: number,maxRGB: number,weight: number): number {
+export function postCropVignetteByteV1(p: PreparedPostCropVignetteEffectV1,byte: number,maxRGB: number,weight: number) {
 	owned(p); integer(byte,0,255); integer(maxRGB,byte,255); integer(weight,0,256);
 	if (!p.enabled||p.neutral) return byte;
 	const protection=p.amountQ8<0?Math.floor((maxRGB*p.highlightsQ8+127)/255):0;

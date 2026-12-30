@@ -5,12 +5,12 @@ import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-
 export const VIDEO_RETIME_EXPORT_MAXIMUM_JSON_BYTES = 8 * 1024 * 1024;
 
 /** Count canonical JSON UTF-8 bytes without first allocating the JSON string. */
-export function videoRetimeCanonicalJsonByteLength(value: unknown): number {
+export function videoRetimeCanonicalJsonByteLength(value: unknown) {
 	return jsonBytes(value, new Set<object>());
 }
 
 /** Count one JSON string token, including its quotes and required escapes. */
-export function videoRetimeJsonStringTokenByteLength(value: string): number {
+export function videoRetimeJsonStringTokenByteLength(value: string) {
 	let bytes = 2;
 	for (let index = 0; index < value.length; index += 1) {
 		const code = value.charCodeAt(index);

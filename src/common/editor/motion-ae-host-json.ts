@@ -58,7 +58,7 @@ export function parseMotionAeHostJson(source: string): unknown {
 	}
 	const result = value(0); whitespace(); if (position !== source.length) throw new Error('AE JSON has trailing input.'); return result;
 }
-export function stringifyMotionAeHostJson(input: unknown): string {
+export function stringifyMotionAeHostJson(input: unknown) {
 	const parts: string[] = [], active: object[] = []; let length = 0, nodes = 0, buffer = '';
 	function append(text: string) {
 		length += text.length; if (length > 16_777_216) throw new Error('AE JSON output budget exceeded.'); buffer += text;

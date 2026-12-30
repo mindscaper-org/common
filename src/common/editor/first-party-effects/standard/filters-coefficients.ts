@@ -77,7 +77,7 @@ function maximumPoleMagnitude(a1: number, a2: number) {
 /** Bound a charged cascade's release below -80 dB for input peaks at one.
  * The binomial envelope handles distinct, conjugate and repeated poles.
  */
-export function iirReleaseBoundFrames(coefficients: readonly NormalizedIirCoefficients[]): number {
+export function iirReleaseBoundFrames(coefficients: readonly NormalizedIirCoefficients[]) {
 	let radius = 0;
 	let poles = 0;
 	let degree = 0;

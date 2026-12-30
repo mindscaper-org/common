@@ -127,7 +127,7 @@ export function projectFeatureVideoEffectPlaybackBypass<Project extends object>(
 	const replacements: Record<string, unknown> = {};
 	if (clipsChanged) replacements.clips = Object.freeze(clips);
 	if (projectBinChanged) replacements.projectBin = projectedProjectBin;
-	const projectedProject = replaceDataProperties(projectRecord, replacements) as unknown as Project;
+	const projectedProject = replaceDataProperties(projectRecord, replacements) as Project;
 	const metadata = Object.freeze({
 		schemaVersion: 1,
 		featureId: PROJECT_FEATURE_CAPABILITY_IDS.videoEffects,
@@ -156,8 +156,7 @@ function projectClip(
 		if (!isRecord(value)) return value;
 		const effectName = `${clipName} effect ${index}`;
 		const effectType = dataProperty(value, 'type', effectName);
-		if (typeof effectType !== 'string' || !VIDEO_EFFECT_TYPE_SET.has(effectType)) return value;
-		if (dataProperty(value, 'enabled', effectName) === false) return value;
+		if (typeof effectType !== 'string' || !VIDEO_EFFECT_TYPE_SET.has(effectType) || dataProperty(value, 'enabled', effectName) === false) return value;
 		if (placeholders.length >= maximumAffectedEffects) {
 			throw new RangeError('Too many affected video effects; the playback-bypass limit was exceeded.');
 		}

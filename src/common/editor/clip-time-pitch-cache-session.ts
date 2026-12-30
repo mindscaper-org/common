@@ -63,7 +63,7 @@ export class ClipTimePitchCacheSessionFence {
 		jobs: Iterable<DrainableCacheJob>,
 		reset: () => void,
 		disposeResource?: () => Awaitable<unknown>,
-	): Promise<void> {
+	) {
 		if (this.#disposePromise) return this.#disposePromise;
 		if (this.#disposalComplete) return Promise.resolve();
 		const first = !this.#disposed; this.#disposed = true;

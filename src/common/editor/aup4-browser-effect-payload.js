@@ -111,9 +111,7 @@ export function readBrowserEffect(nativeId, parsedId, effectNode, idFactory) {
 		const decoded = decodeBase64(encoded);
 		if (decoded.byteLength > MAX_BROWSER_EFFECT_PAYLOAD_BYTES) return null;
 		const payload = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(decoded));
-		if (payload?.schemaVersion !== BROWSER_EFFECT_SCHEMA_VERSION) return null;
-		if (!isPlainObject(payload) || !isPlainObject(payload.params)) return null;
-		if (typeof payload.type !== 'string' || !payload.type || payload.type.length > 1_024) return null;
+		if (payload?.schemaVersion !== BROWSER_EFFECT_SCHEMA_VERSION || !isPlainObject(payload) || !isPlainObject(payload.params) || typeof payload.type !== 'string' || !payload.type || payload.type.length > 1_024) return null;
 		if (payload.name !== undefined
 			&& (typeof payload.name !== 'string' || !payload.name || payload.name.length > 1_024)) return null;
 		assertStableEffectId(payload.id);

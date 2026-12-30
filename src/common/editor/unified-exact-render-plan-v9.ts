@@ -295,7 +295,7 @@ export function normalizeUnifiedExactTransitionOrder(
 	return Object.freeze([...nodes].sort(compareTransitions));
 }
 
-export function unifiedExactClipUsesRetime(node: UnifiedExactRenderClipNode): boolean {
+export function unifiedExactClipUsesRetime(node: UnifiedExactRenderClipNode) {
 	return node.sourceTimeMapping.intent.intersections.some((row) => row.mapping === 'curve');
 }
 

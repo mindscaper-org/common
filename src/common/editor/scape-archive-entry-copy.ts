@@ -3,7 +3,7 @@ import type { ZipWriter } from '@zip.js/zip.js/index-native.js';
 import type { ScapeArchiveEntry } from '../scape/archive-envelope.ts';
 
 /** Both sides of a bounded ZIP copy settle before failure releases archive custody. */
-export async function copyScapeArchiveEntry(writer: ZipWriter<unknown>, entry: ScapeArchiveEntry, signal?: AbortSignal): Promise<void> {
+export async function copyScapeArchiveEntry(writer: ZipWriter<unknown>, entry: ScapeArchiveEntry, signal?: AbortSignal) {
 	if (!entry.getData) throw new TypeError('Scape archive entry is unreadable.');
 	const abort = new AbortController(); const sharedSignal = signal ? AbortSignal.any([signal, abort.signal]) : abort.signal;
 	const stream = new TransformStream<Uint8Array, Uint8Array>();

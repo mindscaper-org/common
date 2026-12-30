@@ -32,7 +32,7 @@ export async function deletePairedDerivativeRecords(
 	return validated;
 }
 
-export function asStorageRecord(value: unknown): StorageRecord | null {
+export function asStorageRecord(value: unknown) {
 	return value && typeof value === 'object' ? value as StorageRecord : null;
 }
 

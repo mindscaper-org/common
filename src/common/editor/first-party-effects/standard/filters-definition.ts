@@ -107,7 +107,7 @@ export function normalizeStandardFilterParams(type: StandardFilterEffectType, sa
  * bounds cascaded stages without assuming that their poles are distinct.
  */
 export function standardFilterTailSeconds(type: StandardFilterEffectType, params: Readonly<Record<string, unknown>>,
-	sampleRate = 48000): number {
+	sampleRate = 48000) {
 	const normalized = normalizeStandardFilterParams(type, sampleRate, params);
 	if (type === 'shelf-filter' && Number(normalized.gain) === 0) return 0;
 	const coefficients = standardFilterCoefficients(type, sampleRate, normalized);

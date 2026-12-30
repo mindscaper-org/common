@@ -18,15 +18,15 @@ class Biquad {
 	private a2 = 0;
 	private z1 = 0;
 	private z2 = 0;
-	configure(rate: number, frequency: number, q: number, lowpass = false): void {
+	configure(rate: number, frequency: number, q: number, lowpass = false) {
 		const angle = 2 * Math.PI * frequency / rate;
 		this.configureAngles(Math.sin(angle), Math.cos(angle), q, lowpass);
 	}
-	copyCoefficients(source: Biquad): void {
+	copyCoefficients(source: Biquad) {
 		this.b0 = source.b0; this.b1 = source.b1; this.b2 = source.b2;
 		this.a1 = source.a1; this.a2 = source.a2;
 	}
-	configureAngles(sine: number, cosine: number, q: number, lowpass: boolean): void {
+	configureAngles(sine: number, cosine: number, q: number, lowpass: boolean) {
 		const alpha = sine / (2 * q);
 		const inverse = 1 / (1 + alpha);
 		this.b0 = lowpass ? (1 - cosine) * .5 * inverse : alpha * inverse;
@@ -35,13 +35,13 @@ class Biquad {
 		this.a1 = -2 * cosine * inverse;
 		this.a2 = (1 - alpha) * inverse;
 	}
-	process(sample: number): number {
+	process(sample: number) {
 		const output = this.b0 * sample + this.z1;
 		this.z1 = this.b1 * sample + this.z2 - this.a1 * output;
 		this.z2 = this.b2 * sample - this.a2 * output;
 		return output;
 	}
-	reset(): void { this.z1 = 0; this.z2 = 0; }
+	reset() { this.z1 = 0; this.z2 = 0; }
 }
 
 /** A bounded analysis/synthesis bank transfers the left-channel envelope onto
@@ -117,7 +117,7 @@ export function createVocoderProcessor({ sampleRate, channelCount, params = {} }
 	configureBank(); configureLevels(); reset();
 	return {
 		reset,
-		updateParams(value: Readonly<Record<string, unknown>>): void {
+		updateParams(value: Readonly<Record<string, unknown>>) {
 			const previous = settings;
 			settings = normalizeStandardModulationParams('vocoder', { ...settings, ...value });
 			if (settings.bands !== previous.bands || settings.distance !== previous.distance) {
@@ -126,7 +126,7 @@ export function createVocoderProcessor({ sampleRate, channelCount, params = {} }
 			}
 			configureLevels();
 		},
-		processBlock(input: readonly Float32Array[], output: readonly Float32Array[], frames: number): void {
+		processBlock(input: readonly Float32Array[], output: readonly Float32Array[], frames: number) {
 			for (let frame = 0; frame < frames; frame += 1) {
 				const left = input[0]?.[frame] ?? 0;
 				const right = input[1]?.[frame] ?? 0;

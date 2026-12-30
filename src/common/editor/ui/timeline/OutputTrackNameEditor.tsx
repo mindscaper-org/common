@@ -38,9 +38,7 @@ export function OutputTrackNameEditor({
 		className="audio-editor-output-name-editor"
 		onBlur={() => complete(true, false)}
 		onKeyDown={event => {
-			if (event.nativeEvent?.isComposing) return;
-			if (event.key !== 'Enter' && event.key !== 'Escape') return;
-			if (multiline && event.key === 'Enter' && event.shiftKey) return;
+			if (event.nativeEvent?.isComposing || event.key !== 'Enter' && event.key !== 'Escape' || multiline && event.key === 'Enter' && event.shiftKey) return;
 			event.preventDefault();
 			complete(event.key === 'Enter', true);
 		}}

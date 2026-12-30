@@ -232,7 +232,7 @@ export function maximumFadeEnvelope(
 	fadeOutFrames: number,
 	fadeInShape?: ClipFadeShape,
 	fadeOutShape?: ClipFadeShape,
-): number {
+) {
 	const candidates = [
 		startFrame,
 		endFrame,

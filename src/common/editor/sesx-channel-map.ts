@@ -40,10 +40,10 @@ export function resolveSesxChannelMap(map: SesxChannelMap, channelCount: number)
 	return channelCount === 2 ? [0, 1] : null;
 }
 
-export function sesxChannelSelectionKey(selection: SesxChannelSelection): string {
+export function sesxChannelSelectionKey(selection: SesxChannelSelection) {
 	return selection.join(',');
 }
 
-export function isSesxIdentityChannelSelection(selection: SesxChannelSelection, channelCount: number): boolean {
+export function isSesxIdentityChannelSelection(selection: SesxChannelSelection, channelCount: number) {
 	return selection.length === channelCount && selection.every((channel, index) => channel === index);
 }

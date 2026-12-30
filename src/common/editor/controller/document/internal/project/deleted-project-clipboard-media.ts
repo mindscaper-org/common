@@ -16,7 +16,7 @@ export interface DeletedProjectClipboardStore {
 export async function preserveDeletedProjectClipboardMedia(
 	projectId: string, clipboard: Readonly<Pick<AudioEditorSessionClipboard, 'originProjectId' | 'sources'>> | null | undefined,
 	store: DeletedProjectClipboardStore, assertCurrent: () => void,
-): Promise<void> {
+) {
 	if (!clipboard || clipboard.originProjectId !== projectId) return;
 	for (const source of clipboard.sources) {
 		assertCurrent();

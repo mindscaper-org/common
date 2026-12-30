@@ -18,7 +18,7 @@ export interface ImageDevelopSettingsGroupsV1<Effect extends Readonly<{ id: stri
  * They admit no process or nested parameter and confer no resource authority. */
 export function copyImageDevelopGroupsV1<Effect extends Readonly<{ id: string; type: string }>, Mask extends VideoMaskMatteGraphV1OrV2 = VideoMaskMatteGraphV1>(
 	develop: ImageDevelopSettingsGroupsV1<Effect, Mask>, selection: ImageDevelopSelectionV1,
-): ImageDevelopSettingsGroupsV1<Effect, Mask> {
+) {
 	return copyGroups(develop, selection, false, false);
 }
 
@@ -26,7 +26,7 @@ export function copyImageDevelopGroupsV1<Effect extends Readonly<{ id: string; t
  * group; the effect-type picker selects unbound global instances. */
 export function copyImageDevelopGroupsCurrentV1<Effect extends Readonly<{ id: string; type: string }>, Mask extends VideoMaskMatteGraphV1OrV2 = VideoMaskMatteGraphV1>(
 	develop: ImageDevelopSettingsGroupsV1<Effect, Mask>, selection: ImageDevelopSelectionV1,
-): ImageDevelopSettingsGroupsV1<Effect, Mask> {
+) {
 	return copyGroups(develop, selection, false, true);
 }
 
@@ -34,7 +34,7 @@ export function copyImageDevelopGroupsCurrentV1<Effect extends Readonly<{ id: st
  * retaining an input declaration here supplies no authority over its body. */
 export function copyImageDevelopSelectedGroupsV1<Effect extends Readonly<{ id: string; type: string }>, Mask extends VideoMaskMatteGraphV1OrV2 = VideoMaskMatteGraphV1>(
 	develop: ImageDevelopSettingsGroupsV1<Effect, Mask>, selection: ImageDevelopSelectionV1,
-): ImageDevelopSettingsGroupsV1<Effect, Mask> {
+) {
 	return copyGroups(develop, selection, true, true);
 }
 
@@ -55,13 +55,13 @@ function copyGroups<Effect extends Readonly<{ id: string; type: string }>, Mask 
  * unselected IDs/order and remap only real colliding effect/mask identities. */
 export function mergeImageDevelopGroupsV1<Effect extends Readonly<{ id: string; type: string }>, Mask extends VideoMaskMatteGraphV1OrV2 = VideoMaskMatteGraphV1>(
 	target: ImageDevelopSettingsGroupsV1<Effect, Mask>, source: ImageDevelopSettingsGroupsV1<Effect, Mask>, selection: ImageDevelopSelectionV1,
-): ImageDevelopSettingsGroupsV1<Effect, Mask> {
+) {
 	return mergeGroups(target, source, selection, false);
 }
 
 export function mergeImageDevelopGroupsCurrentV1<Effect extends Readonly<{ id: string; type: string }>, Mask extends VideoMaskMatteGraphV1OrV2 = VideoMaskMatteGraphV1>(
 	target: ImageDevelopSettingsGroupsV1<Effect, Mask>, source: ImageDevelopSettingsGroupsV1<Effect, Mask>, selection: ImageDevelopSelectionV1,
-): ImageDevelopSettingsGroupsV1<Effect, Mask> {
+) {
 	return mergeGroups(target, source, selection, true);
 }
 
@@ -104,7 +104,7 @@ function selected(effect: Readonly<{ type: string; id: string }>, selection: Ima
 	return (selection.effectTypes === 'all' || selection.effectTypes.includes(effect.type)) && (selection.localAdjustments || !bound.has(effect.id));
 }
 
-export function allocateImageDevelopSettingsIdV1(reserved: Set<string>, prefix: string): string {
+export function allocateImageDevelopSettingsIdV1(reserved: Set<string>, prefix: string) {
 	for (let index = 1; index <= IMAGE_DEVELOP_LIMITS_V1.maximumEffects + IMAGE_DEVELOP_LIMITS_V1.maximumMasks + 1; index++) {
 		const id = `${prefix}-${index}`;
 		if (!reserved.has(id)) { reserved.add(id); return id; }

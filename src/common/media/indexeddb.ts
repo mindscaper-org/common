@@ -64,7 +64,7 @@ export async function readCursorPage<RecordValue = unknown>(
 	{ project = identityCursorValue<RecordValue>, ...options }: IndexedDBCursorPageOptions & {
 		readonly project?: IndexedDBCursorProjector<RecordValue>;
 	} = {},
-): Promise<RecordValue[]> {
+) {
 	return readProjectedCursorPage(source, source.openCursor(options.query), options,
 		cursor => project(cursor.value, cursor.primaryKey));
 }

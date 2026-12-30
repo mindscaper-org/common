@@ -32,7 +32,7 @@ export function takeCompTrackContentRanges(project: unknown, trackIds?: readonly
 }
 
 /** The transport extends to promoted comp audio, including when a take continues beyond it. */
-export function takeCompPromotedEndFrame(project: unknown): number {
+export function takeCompPromotedEndFrame(project: unknown) {
 	let endFrame = 0;
 	for (const group of takeCompGroups(project)) {
 		if (!group || typeof group !== 'object') continue;

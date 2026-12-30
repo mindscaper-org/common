@@ -25,7 +25,7 @@ interface ParallelStackMenuController {
 	};
 }
 
-export function useParallelStackMenuRefresh(): void {
+export function useParallelStackMenuRefresh() {
 	useSyncExternalStore(subscribeParallelStackPreferences, parallelStackPreferencesRevision, parallelStackPreferencesRevision);
 }
 

@@ -24,7 +24,7 @@ export interface MotionTrackingResult {
 	readonly version: 1; readonly id: string; readonly binding: MotionTrackingBinding; readonly settings: MotionTrackingSettings;
 	readonly samples: readonly MotionTrackingSample[]; readonly digest: string;
 }
-export function motionTrackingDigest(value: unknown): string { return bytesToHex(sha256(new TextEncoder().encode(JSON.stringify(value)))); }
+export function motionTrackingDigest(value: unknown) { return bytesToHex(sha256(new TextEncoder().encode(JSON.stringify(value)))); }
 export function normalizeMotionTrackingSettings(value: unknown): MotionTrackingSettings {
 	const record = motionRecord(value, ['mode', 'firstFrame', 'frameCount', 'points', 'maximumDimension', 'maximumFeatures', 'quality', 'minimumDistance', 'windowRadius', 'pyramidLevels', 'maximumIterations', 'epsilon', 'maximumError', 'inlierThreshold', 'minimumInliers'], 'tracking settings');
 	const mode = motionEnum(record.mode, ['point', 'planar', 'stabilize'], 'tracking mode');
@@ -40,7 +40,7 @@ export function normalizeMotionTrackingSettings(value: unknown): MotionTrackingS
 		maximumError: motionNumber(record.maximumError, 'tracking maximum error', 0.001, 1), inlierThreshold: motionNumber(record.inlierThreshold, 'tracking inlier threshold', 0.001, 1024),
 		minimumInliers: motionInteger(record.minimumInliers, 'tracking minimum inliers', mode === 'stabilize' ? 2 : 4, maximumFeatures) });
 }
-export function createMotionTrackingSettings(options: Pick<MotionTrackingSettings, 'mode' | 'firstFrame' | 'frameCount' | 'points'>): MotionTrackingSettings {
+export function createMotionTrackingSettings(options: Pick<MotionTrackingSettings, 'mode' | 'firstFrame' | 'frameCount' | 'points'>) {
 	return normalizeMotionTrackingSettings({ ...options, maximumDimension: 256, maximumFeatures: 64, quality: 0.05, minimumDistance: 4,
 		windowRadius: 3, pyramidLevels: 3, maximumIterations: 20, epsilon: 0.01, maximumError: 0.15, inlierThreshold: 2, minimumInliers: options.mode === 'stabilize' ? 4 : 6 });
 }

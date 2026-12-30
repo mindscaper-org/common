@@ -7,6 +7,6 @@ export function redrawOnVideoPreviewExternalDisplayOpen(requestFrame: () => void
 	return () => { previewFrameRequests.delete(requestFrame); };
 }
 
-export function requestVideoPreviewForExternalDisplay(): void {
+export function requestVideoPreviewForExternalDisplay() {
 	for (const requestFrame of previewFrameRequests) requestFrame();
 }

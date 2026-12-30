@@ -46,24 +46,24 @@ class ImmutableVideoExportTimingMap implements ReadonlyMap<string, BoundVideoSou
 
 	get size(): number { return this.store().size; }
 
-	get(key: string): BoundVideoSourceTimingView | undefined { return this.store().get(key); }
+	get(key: string) { return this.store().get(key); }
 
-	has(key: string): boolean { return this.store().has(key); }
+	has(key: string) { return this.store().has(key); }
 
-	entries(): MapIterator<[string, BoundVideoSourceTimingView]> { return this.store().entries(); }
+	entries() { return this.store().entries(); }
 
-	keys(): MapIterator<string> { return this.store().keys(); }
+	keys() { return this.store().keys(); }
 
-	values(): MapIterator<BoundVideoSourceTimingView> { return this.store().values(); }
+	values() { return this.store().values(); }
 
 	forEach(
 		callback: (value: BoundVideoSourceTimingView, key: string, map: ReadonlyMap<string, BoundVideoSourceTimingView>) => void,
 		thisArgument?: unknown,
-	): void {
+	) {
 		this.store().forEach((value, key) => callback.call(thisArgument, value, key, this));
 	}
 
-	[Symbol.iterator](): MapIterator<[string, BoundVideoSourceTimingView]> { return this.entries(); }
+	[Symbol.iterator]() { return this.entries(); }
 
 	set(): never { throw new TypeError('Video export timing tokens are immutable.'); }
 

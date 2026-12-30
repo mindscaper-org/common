@@ -111,7 +111,7 @@ type LucasKanadeOptions = Readonly<{
 export function trackPyramidalLucasKanadeV1(
 	previousValue: GrayVideoFrameV1, nextValue: GrayVideoFrameV1,
 	featuresValue: readonly ShiTomasiFeatureV1[], options: LucasKanadeOptions,
-): readonly LucasKanadeTrackV1[] {
+) {
 	return trackPyramidalLucasKanade(previousValue, nextValue, featuresValue, options, buildPyramid);
 }
 

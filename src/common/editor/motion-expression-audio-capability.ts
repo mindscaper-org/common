@@ -32,7 +32,7 @@ export function createPreparedMotionExpressionAudio(revisionDigest: string, valu
 	for (const [key, value] of values) { if (key.length > 1024 || !Number.isFinite(value) || value < 0) throw new RangeError('Prepared amplitude snapshot contains invalid energy.'); }
 	const reader = Object.freeze({ revisionDigest: motionDigest(revisionDigest), settingsDigest: SETTINGS_DIGEST }); READERS.set(reader, new Map(values)); return reader;
 }
-export function readPreparedMotionExpressionAudio(reader: MotionPreparedExpressionAudio, revisionDigest: string | undefined, asset: MotionAudioAsset, request: MotionAmplitudeRequest): number {
+export function readPreparedMotionExpressionAudio(reader: MotionPreparedExpressionAudio, revisionDigest: string | undefined, asset: MotionAudioAsset, request: MotionAmplitudeRequest) {
 	const values = READERS.get(reader);
 	if (!values || reader.settingsDigest !== SETTINGS_DIGEST) throw new MotionExpressionError('unavailable', 'A prepared audio amplitude capability with verified analysis settings is required.', { start: 0, end: 0 });
 	if (!revisionDigest || reader.revisionDigest !== revisionDigest) throw new MotionExpressionError('unavailable', 'Prepared audio amplitude belongs to a different or unpinned project revision.', { start: 0, end: 0 });

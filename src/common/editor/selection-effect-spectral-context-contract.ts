@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-export function isFullSpectrumSelection(range: Readonly<{ minimumFrequency: number; maximumFrequency: number }>, sampleRate: number): boolean {
+export function isFullSpectrumSelection(range: Readonly<{ minimumFrequency: number; maximumFrequency: number }>, sampleRate: number) {
 	return range.minimumFrequency === 0 && range.maximumFrequency === sampleRate / 2;
 }
 
@@ -9,7 +9,7 @@ export function selectionEffectSpectralScratchBytes(
 	frames: number,
 	channels: number,
 	windowSize?: number | null,
-): number {
+) {
 	if (windowSize == null) return 0;
 	if (!Number.isSafeInteger(frames) || frames < 1 || !Number.isSafeInteger(channels) || channels < 1 || channels > 32) {
 		throw new RangeError('Spectral replacement requires positive frame and channel counts.');

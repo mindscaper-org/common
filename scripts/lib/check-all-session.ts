@@ -103,7 +103,7 @@ export function runSessionSystemctl(args: readonly string[], options: {
 }): Promise<CommandResult> {
 	const elevated = options.privileged && options.uid !== 0;
 	const command = elevated ? 'sudo' : 'systemctl';
-	const commandArgs = elevated ? [...((options.interactive ?? process.stdin.isTTY) ? [] : ['--non-interactive']), '--', 'systemctl', ...args] : [...args];
+	const commandArgs = elevated ? [...(options.interactive ?? process.stdin.isTTY ? [] : ['--non-interactive']), '--', 'systemctl', ...args] : [...args];
 	options.log?.write(`$ ${command} ${commandArgs.join(' ')}\n`);
 	const timeout = AbortSignal.timeout(120_000);
 	const signal = options.signal ? AbortSignal.any([options.signal, timeout]) : timeout;

@@ -34,6 +34,6 @@ export function clipSourceStretchFeedback(project: ClipSourceTimingProject, clip
 	return createClipSourceStretchPlan(project, clip, source).feedback(pointIndex, requestedFrame);
 }
 
-export function formatSourceStretchSpeed(ratio: number): string {
+export function formatSourceStretchSpeed(ratio: number) {
 	return `${ratio.toFixed(2)}× (${Number((ratio * 100).toFixed(1))}%)`;
 }

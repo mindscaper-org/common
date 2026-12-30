@@ -8,7 +8,7 @@ const COMPARISON_UTF8 = new TextEncoder();
 type ComparisonDigest = ReturnType<typeof sha256.create>;
 
 /** Hash one CAS value without expanding binary payloads into JSON arrays. */
-export function canonicalKeyValueComparison(value: unknown): string {
+export function canonicalKeyValueComparison(value: unknown) {
 	const digest = sha256.create();
 	hashComparisonValue(digest, value, new Set(), false);
 	return bytesToHex(digest.digest());

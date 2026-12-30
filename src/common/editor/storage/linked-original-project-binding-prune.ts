@@ -98,7 +98,7 @@ export function applyMemoryLinkedOriginalProjectBindingPrune(
 	bindings: Map<string, unknown>,
 	roots: Map<string, unknown>,
 	plan: LinkedOriginalProjectBindingPrunePlan,
-): void {
+) {
 	const mutations = [
 		...plan.bindingDeletionKeys.map((key) => ({ records: bindings, key })),
 		...plan.rootDeletionKeys.map((key) => ({ records: roots, key })),

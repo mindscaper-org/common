@@ -129,11 +129,11 @@ function rainbowColors(projection: FrequencyWaveformProjection, theme: Frequency
 		entry = {};
 		rainbowColorCache.set(projection, entry);
 	}
-	return (entry[theme] ??= {
+	return entry[theme] ??= {
 		colors: Array.from(projection.centroidHz, (frequency, index) => frequencyWaveformColor(
 			frequency, projection.centroidWeight[index] ?? 0, projection.sampleRate, theme,
 		)),
-	});
+	};
 }
 
 function drawSummaryCenterLine(

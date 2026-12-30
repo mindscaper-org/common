@@ -7,7 +7,7 @@ import { throwIfScapeAborted } from '../scape/abort.ts';
 export interface MotionAeSelectedFont { readonly postScriptName: string; readonly file: Blob; readonly name: string; readonly style: string }
 export type MotionAeFontDecoder = (file: Blob, options: Readonly<{ id: string; name: string; style: string }>, signal?: AbortSignal) => ReturnType<typeof prepareMotionFont>;
 /** Admission precedes any decoding; caller adds these bytes to the shared transfer budget. */
-export function admitMotionAeSelectedFonts(fonts: readonly MotionAeSelectedFont[], exchange: MotionAeExchange): number {
+export function admitMotionAeSelectedFonts(fonts: readonly MotionAeSelectedFont[], exchange: MotionAeExchange) {
 	if (fonts.length > 4096) throw new RangeError('AE font selection count exceeds its budget.');
 	const referenced = new Set(motionAeTextFontNames(exchange)), names = new Set<string>(); let bytes = 0;
 	for (const font of fonts) {

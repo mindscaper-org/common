@@ -101,11 +101,11 @@ export class RawPcmSpoolRepository {
 		throw new Error('Take cycle generation allocation exceeded its bounded CAS retry limit.');
 	}
 
-	async create(requestValue: CreateRawPcmSpoolRequest): Promise<RawPcmSpoolRecord> {
+	async create(requestValue: CreateRawPcmSpoolRequest) {
 		return this.#create(requestValue, false);
 	}
 
-	async createFramescaper(requestValue: CreateRawPcmSpoolRequest): Promise<RawPcmSpoolRecord> {
+	async createFramescaper(requestValue: CreateRawPcmSpoolRequest) {
 		return this.#create(requestValue, true);
 	}
 

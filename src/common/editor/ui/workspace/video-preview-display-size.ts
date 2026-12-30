@@ -37,7 +37,7 @@ export function applyVideoPreviewDisplaySize(
 	entry: VideoPreviewDisplaySizeEntry,
 	video: DecodedVideo | null | undefined,
 	useSourceGeometry = false,
-): void {
+) {
 	const size = resolveCachedDisplaySize(cache, source, video, useSourceGeometry);
 	entry.displayWidth = size?.width ?? 0;
 	entry.displayHeight = size?.height ?? 0;

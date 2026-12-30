@@ -17,7 +17,7 @@ export interface DownloadObjectUrlPorts {
  * immediately only where no timer exists - a host that never started a browser
  * download in the first place, and so has nothing left to lose.
  */
-export function releaseDownloadObjectUrl(url: string, ports: DownloadObjectUrlPorts): void {
+export function releaseDownloadObjectUrl(url: string, ports: DownloadObjectUrlPorts) {
 	const revoke = ports.revoke;
 	if (typeof revoke !== 'function') return;
 	const setTimer = ports.setTimer;

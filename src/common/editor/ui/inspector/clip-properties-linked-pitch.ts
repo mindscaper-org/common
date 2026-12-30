@@ -3,7 +3,7 @@
 import { clamp } from '../../../foundation/number-clamp.ts';
 
 /** Linked pitch describes playback speed while independent pitch stays on the clip. */
-export function clipLinkedPitchSpeed(value: unknown, unit: 'semitones' | 'percent', rangeMessage: string): number {
+export function clipLinkedPitchSpeed(value: unknown, unit: 'semitones' | 'percent', rangeMessage: string) {
 	const text = String(value ?? '').trim();
 	const amount = Number(text);
 	const speedRatio = unit === 'percent' ? 1 + amount / 100 : 2 ** (amount / 12);

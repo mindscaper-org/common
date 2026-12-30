@@ -50,13 +50,13 @@ export function interchangeClipEnvelope(points: readonly InterchangeAutomationPo
 
 /** A shortened clip's ordinary fade-out handle would move its authored ramp. */
 export function interchangeCroppedFadeEnvelope(envelope: ClipEnvelope, duration: number, authoredDuration: number,
-	fadeOut: number, fadeInScale: number): ClipEnvelope | null {
+	fadeOut: number, fadeInScale: number) {
 	return projectGainEnvelope(envelope, 0, duration, authoredDuration, 0, fadeOut, fadeInScale);
 }
 
 /** Preserve clip-local automation and the phase of a fade crossing the start of a retained tail. */
 export function interchangeTailEnvelope(envelope: ClipEnvelope, start: number, duration: number,
-	authoredDuration: number, fadeIn = 0, fadeOut = 0): ClipEnvelope | null {
+	authoredDuration: number, fadeIn = 0, fadeOut = 0) {
 	return projectGainEnvelope(envelope, start, duration, authoredDuration, fadeIn, fadeOut, 1);
 }
 

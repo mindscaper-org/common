@@ -15,7 +15,7 @@ export function exportSequenceMixer(project: unknown, trackIds: ReadonlySet<stri
 }
 
 /** Validate at delivery admission; UI projections do not execute audio. */
-export function assertSequenceMixerDependencies(project: unknown, trackIds: ReadonlySet<string>): void {
+export function assertSequenceMixerDependencies(project: unknown, trackIds: ReadonlySet<string>) {
 	sequenceMixer(record(project), trackIds, true);
 }
 

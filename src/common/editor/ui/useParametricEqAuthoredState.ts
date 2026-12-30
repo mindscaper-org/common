@@ -23,7 +23,7 @@ interface Options<Value extends Params> {
 }
 
 /** An external authored edit retires the old preview without restoring its obsolete start. */
-export function useParametricEqAuthoredState<Value extends Params>(normalized: Value, options: Options<Value>): number {
+export function useParametricEqAuthoredState<Value extends Params>(normalized: Value, options: Options<Value>) {
 	const authored = JSON.stringify(normalized);
 	const previous = useRef(authored);
 	const currentOptions = useRef(options);

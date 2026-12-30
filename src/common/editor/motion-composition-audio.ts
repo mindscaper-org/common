@@ -3,7 +3,7 @@
 import type { MotionscaperProject } from './motion-project-types.ts';
 
 /** Retain audio authority even when an enabled placement falls between sampled video frames. */
-export function motionCompositionHasAudio(project: MotionscaperProject, compositionId: string): boolean {
+export function motionCompositionHasAudio(project: MotionscaperProject, compositionId: string) {
 	const visited = new Set<string>();
 	const visit = (id: string): boolean => {
 		if (visited.has(id)) return false; visited.add(id);

@@ -89,8 +89,7 @@ export function storedCreationFence(value: unknown): string | null {
 
 export function asRevision(value: unknown): ProjectRevisionRecord | null {
 	const record = asRecord(value);
-	if (!record || typeof record.key !== 'string' || typeof record.projectId !== 'string') return null;
-	if (typeof record.revision !== 'number' || !record.project || typeof record.project !== 'object') return null;
+	if (!record || typeof record.key !== 'string' || typeof record.projectId !== 'string' || typeof record.revision !== 'number' || !record.project || typeof record.project !== 'object') return null;
 	return record as unknown as ProjectRevisionRecord;
 }
 

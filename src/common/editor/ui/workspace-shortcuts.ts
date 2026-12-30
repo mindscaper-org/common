@@ -84,8 +84,7 @@ export function handleWorkspaceKeyboard(
 		|| event.keyCode === 229 || event.nativeEvent?.keyCode === 229) return;
 	if (isWorkspaceModalShortcutTarget(event.target)) return;
 	const targetDisposition = workspaceShortcutTargetDisposition(event);
-	if (targetDisposition === 'blocked') return;
-	if (handleProjectZoomShortcut(event, snapshot, run, registry)) return;
+	if (targetDisposition === 'blocked' || handleProjectZoomShortcut(event, snapshot, run, registry)) return;
 	const reservedVideoNavigationAction = registry.videoNavigation
 		? videoNavigationShortcut(event, true)
 		: null;
@@ -158,8 +157,7 @@ function isNativeEditableShortcut(
 export function isWorkspaceModalShortcutTarget(target: EventTarget | null): boolean {
 	const element = target as Element | null;
 	if (typeof element?.closest !== 'function') return false;
-	if (element.closest('[role="dialog"], [role="alertdialog"]') !== null) return true;
-	if (portalDialogOwnsShortcuts(element)) return true;
+	if (element.closest('[role="dialog"], [role="alertdialog"]') !== null || portalDialogOwnsShortcuts(element)) return true;
 	const body = element.ownerDocument?.body;
 	return typeof body?.querySelectorAll === 'function'
 		&& [...body.querySelectorAll('[aria-modal="true"]')]
@@ -303,10 +301,7 @@ export function findShortcutMenuHandler(
 }
 
 export function handleEditorToolbarKeyDown(event: ReactKeyboardEvent<HTMLElement>): void {
-	if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
-	if (controlOwnsNavigationKeys(event.target)) return;
-	if (event.target instanceof Element && event.target.closest('[role="menu"], [role="dialog"]')) return;
-	if (!['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+	if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || controlOwnsNavigationKeys(event.target) || event.target instanceof Element && event.target.closest('[role="menu"], [role="dialog"]') || !['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
 	const toolbar = event.currentTarget.querySelector('.toolbar[role="toolbar"]');
 	if (!toolbar) return;
 	const focusables = editorToolbarFocusables(toolbar);
@@ -353,8 +348,7 @@ function setEditorToolbarTabStop(focusables: readonly HTMLElement[], activeIndex
 export function editorToolbarFocusables(toolbar: Element): HTMLElement[] {
 	return [...toolbar.querySelectorAll<HTMLElement>('button, select, input, [role="group"], [role="checkbox"]')].filter((element) => {
 		// The vendored Checkbox marks a disabled box with a class rather than aria-disabled.
-		if (element.matches(':disabled, [aria-disabled="true"], [role="checkbox"].checkbox--disabled')) return false;
-		if (element.getAttribute('role') !== 'group' && element.closest('[role="group"]')) return false;
+		if (element.matches(':disabled, [aria-disabled="true"], [role="checkbox"].checkbox--disabled') || element.getAttribute('role') !== 'group' && element.closest('[role="group"]')) return false;
 		return element.getClientRects().length > 0;
 	});
 }

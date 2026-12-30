@@ -58,7 +58,7 @@ export function createSequenceTimingService(
 
 	return Object.freeze({
 		view,
-		update(sequenceId: string, changes: SequenceTimingCommandChanges): void {
+		update(sequenceId: string, changes: SequenceTimingCommandChanges) {
 			dependencies.lifetime.assertActive();
 			if (dependencies.editingBlocked()) throw new RangeError('Editing is blocked.');
 			dependencies.commit(createUpdateSequenceTimingCommand(sequenceId, changes));
@@ -74,10 +74,10 @@ export function createSequenceTimingService(
 				sampleRate(),
 			);
 		},
-		snapSample(sample: number, mode: SequenceFrameSnapMode = 'nearest', sequenceId?: string): number {
+		snapSample(sample: number, mode: SequenceFrameSnapMode = 'nearest', sequenceId?: string) {
 			return snapSampleToSequenceFrame(sample, view(sequenceId).rate, sampleRate(), mode);
 		},
-		stepPlayhead(frameDelta: number, sequenceId?: string): number {
+		stepPlayhead(frameDelta: number, sequenceId?: string) {
 			const target = stepSampleBySequenceFrames(
 				Math.max(0, dependencies.getPositionFrames()),
 				frameDelta,
@@ -87,7 +87,7 @@ export function createSequenceTimingService(
 			dependencies.seek(target);
 			return target;
 		},
-		seekLabel(label: string, sequenceId?: string): number {
+		seekLabel(label: string, sequenceId?: string) {
 			const target = sampleAtSequenceTimecodeLabel(view(sequenceId), label, sampleRate());
 			dependencies.seek(target);
 			return target;

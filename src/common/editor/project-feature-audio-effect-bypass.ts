@@ -149,7 +149,7 @@ export function projectFeatureAudioEffectPlaybackBypass<
 	if (tracksChanged) replacements.tracks = Object.freeze(tracks);
 	if (mixerChanged) replacements.mixer = projectedMixer;
 	if (master.changed) replacements.master = master.owner;
-	const projectedProject = replaceDataProperties(projectRecord, replacements) as unknown as Project;
+	const projectedProject = replaceDataProperties(projectRecord, replacements) as Project;
 	const metadata = Object.freeze({
 		schemaVersion: 1,
 		featureId: PROJECT_FEATURE_CAPABILITY_IDS.audioEffects,

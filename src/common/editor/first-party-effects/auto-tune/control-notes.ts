@@ -10,7 +10,7 @@ export const AUTO_TUNE_MAX_CONTROL_NOTES = 200_000;
 export const AUTO_TUNE_CONTROL_BYTES = AUTO_TUNE_MAX_CONTROL_NOTES * 256;
 
 /** StaffPad's audited pitch ABI admits one octave in either direction. */
-export function autoTuneCorrection(midi: number, note: number, amount: number): number {
+export function autoTuneCorrection(midi: number, note: number, amount: number) {
 	return Math.max(-12, Math.min(12, (note - midi) * amount / 100));
 }
 

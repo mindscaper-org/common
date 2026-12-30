@@ -38,7 +38,7 @@ function defaultStereoTrackAssignments(mixer: MixerGraphV21): ReadonlyMap<string
 
 /** Record the default outputs created for a track of one undeclared-width original. */
 export function recordOtioStereoAssignmentWitnesses(markers: ReadonlyMap<string, Record<string, unknown>>,
-	tracks: readonly Data[], clips: readonly Data[], mixer: MixerGraphV21): void {
+	tracks: readonly Data[], clips: readonly Data[], mixer: MixerGraphV21) {
 	if (markers.size === 0) return;
 	const assignments = defaultStereoTrackAssignments(mixer);
 	const sources = new Map(clips.map(clip => [clip.id, clip.sourceId]));
@@ -64,7 +64,7 @@ function hasActiveEffects(owner: RackOwner) {
 }
 
 /** These defaults use the resolved source width through the existing Soundscaper command reconciler. */
-export function admitsOtioWidthRelink(project: WidthProject, source: UnboundInterchangeAudioSource, newWidth: number | undefined): boolean {
+export function admitsOtioWidthRelink(project: WidthProject, source: UnboundInterchangeAudioSource, newWidth: number | undefined) {
 	if (source.channelCount !== 2 || typeof newWidth !== 'number' || !isSafeIntegerInRange(newWidth, 1) || newWidth > MAX_WEB_AUDIO_CHANNELS || project.masterChannels !== 2 || !isSoundscaperProductionProject(project)) return false;
 	const marker = source.opaqueExtensions['soundscaper.interchange'];
 	if (marker.format !== 'otio' || !('importedStereoAssignments' in marker) || !Array.isArray(marker.importedStereoAssignments)

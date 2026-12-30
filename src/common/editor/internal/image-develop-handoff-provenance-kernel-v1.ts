@@ -26,7 +26,7 @@ export interface ImageDevelopHandoffProvenanceForProfileV1<Mode extends Profile>
 }
 
 /** Only normalized closed recipe facts are hashed; this grants no resource/body authority. */
-export function imageDevelopHandoffRecipeSha256ForProfileV1(profile: Profile, value: unknown): string {
+export function imageDevelopHandoffRecipeSha256ForProfileV1(profile: Profile, value: unknown) {
 	assertProfile(profile);
 	const bytes = new TextEncoder().encode(JSON.stringify(developForProfile(profile, value)));
 	if (bytes.byteLength > IMAGE_DEVELOP_LIMITS_V1.maximumBytes) throw new RangeError('Image handoff recipe exceeds its byte limit.');

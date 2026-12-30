@@ -16,7 +16,7 @@ interface LibltcExports {
 
 let compiled: WebAssembly.Module | undefined;
 
-export function loadLtcModule(): WebAssembly.Module {
+export function loadLtcModule() {
 	return compiled ??= new WebAssembly.Module(Uint8Array.from(atob(ltcWasmBase64), character => character.charCodeAt(0)));
 }
 

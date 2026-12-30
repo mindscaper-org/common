@@ -24,7 +24,7 @@ export function loadNyquistPromptDraft(
 
 export function storeNyquistPromptDraft(
 	draft: NyquistPromptDraft, storage?: Pick<Storage, 'setItem'>,
-): void {
+) {
 	try {
 		const available = storage ?? globalThis.localStorage;
 		available?.setItem(SOURCE_KEY, draft.source);

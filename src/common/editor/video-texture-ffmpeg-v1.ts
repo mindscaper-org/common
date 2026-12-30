@@ -5,7 +5,7 @@ import { appendOriginalAlphaEffectFfmpegV1 } from './video-original-alpha-ffmpeg
 
 /** The private compiled operation owns GEQ text. Exact original alpha travels
  * around RGB conversion for both neighborhood weighting and publication. */
-export function appendTextureFfmpegOperationV1(context:Readonly<{filters:string[];inputLabel:string;outputLabel:string;operation:unknown}>):void{
+export function appendTextureFfmpegOperationV1(context:Readonly<{filters:string[];inputLabel:string;outputLabel:string;operation:unknown}>){
 	const {operation}=context;assertTextureFfmpegOperationV1(operation);
 	appendOriginalAlphaEffectFfmpegV1({...context,operation});
 }

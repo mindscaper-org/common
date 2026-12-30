@@ -5,7 +5,7 @@ import type { MotionExpression } from './motion-property.ts';
 import { motionId } from './motion-values.ts';
 
 /** Invalid source remains editable; dependency transfer must refuse an unparseable possible asset link. */
-export function motionExpressionAssetIds(expression: MotionExpression | null): readonly string[] {
+export function motionExpressionAssetIds(expression: MotionExpression | null) {
 	return expression?.source.includes('audioAmplitude') ? parseMotionExpression(expression.source).audioAssetIds : [];
 }
 /** Rewrite only actual audioAmplitude literal arguments, preserving other source bytes and authored enablement. */

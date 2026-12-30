@@ -149,9 +149,7 @@ async function pcmSettings(format: string, file: NamedByteSource, header: Uint8A
 
 function videoSettings(extension: string, video: DataRecord, sources: readonly DataRecord[]): DesktopOriginalExportSettings | null {
 	const format = extension === 'mp4' ? 'video-mp4' : extension === 'webm' ? 'video-webm' : null;
-	if (!format || video.videoCodec !== (format === 'video-mp4' ? 'h264' : 'vp9')) return null;
-	if (isRecord(video.timingDecision) && video.timingDecision.mode === 'conform-cfr-at-ingest') return null;
-	if (video.audioCodec && video.audioCodec !== (format === 'video-mp4' ? 'aac' : 'opus')) return null;
+	if (!format || video.videoCodec !== (format === 'video-mp4' ? 'h264' : 'vp9') || isRecord(video.timingDecision) && video.timingDecision.mode === 'conform-cfr-at-ingest' || video.audioCodec && video.audioCodec !== (format === 'video-mp4' ? 'aac' : 'opus')) return null;
 	const width = positiveInteger(video.width);
 	const height = positiveInteger(video.height);
 	const rate = isRecord(video.frameRate) ? video.frameRate : null;
@@ -160,8 +158,7 @@ function videoSettings(extension: string, video: DataRecord, sources: readonly D
 	const audio = sources.find((source) => source.kind === 'audio');
 	const reportedAudio = isRecord(video.characteristics) && Array.isArray(video.characteristics.audioStreams)
 		&& video.characteristics.audioStreams.length > 0;
-	if (!audio && (video.hasAudio === true || reportedAudio)) return null;
-	if (positiveInteger(audio?.channelCount) && Number(audio?.channelCount) > 2) return null;
+	if (!audio && (video.hasAudio === true || reportedAudio) || positiveInteger(audio?.channelCount) && Number(audio?.channelCount) > 2) return null;
 	return Object.freeze({ format, range: 'project',
 		canvas: Object.freeze({ size: Object.freeze({ width, height }),
 			frameRate: Object.freeze({ num: rate.num, den: rate.den }), fit: 'contain' }),

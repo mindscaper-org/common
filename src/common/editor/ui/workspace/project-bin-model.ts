@@ -95,7 +95,7 @@ export function projectBinItems(clips: readonly ProjectBinClip[] = []): ProjectB
 	return items;
 }
 
-export function projectBinColorName(copy: ProjectBinCopy, color: string): string {
+export function projectBinColorName(copy: ProjectBinCopy, color: string) {
 	const key = `color${color.charAt(0).toUpperCase()}${color.slice(1)}`;
 	return copy[key] || color;
 }
@@ -132,7 +132,7 @@ let durationLocale: string | undefined;
 let integerSeconds: Intl.NumberFormat | undefined, decimalSeconds: Intl.NumberFormat | undefined;
 let minutes: Intl.NumberFormat | undefined;
 
-export function formatProjectBinDuration(durationFrames: number, sampleRate: number, locale: string): string {
+export function formatProjectBinDuration(durationFrames: number, sampleRate: number, locale: string) {
 	const seconds = Math.max(0, Number(durationFrames) || 0) / Math.max(1, Number(sampleRate) || 48_000);
 	const roundedSeconds = Math.round(seconds * 10) / 10;
 	const wholeMinutes = Math.floor(roundedSeconds / 60);
@@ -150,7 +150,7 @@ export function formatProjectBinDuration(durationFrames: number, sampleRate: num
 	return `${minutes.format(wholeMinutes)}:${formatter.format(remaining)}`;
 }
 
-export function formatProjectBinSource(source: ProjectBinSource | null | undefined, copy: ProjectBinCopy): string {
+export function formatProjectBinSource(source: ProjectBinSource | null | undefined, copy: ProjectBinCopy) {
 	if (!source) return copy.projectBinUnknownFormat || '';
 	const mimeSubtype = String(source.mimeType || '')
 		.replace(/^(?:audio|video|image)\//i, '')
@@ -176,7 +176,7 @@ export function projectBinWaveformPath(
 	width = 160,
 	height = 44,
 	project?: unknown,
-): string {
+) {
 	if (!visual) return '';
 	const ranges = projectBinPeakRanges(visual, clip, width, project);
 	if (!ranges.length) return '';

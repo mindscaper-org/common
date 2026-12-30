@@ -38,7 +38,7 @@ export function prepareImageDevelopMaskOverlaySelectionV1(value: unknown): Reado
 }
 
 /** Account projection scratch plus any plane retained by the joined renderer. */
-export function assertImageDevelopMaskOverlayBudgetV1(binding: Readonly<ImageDevelopMaskBindingPlanV1>, retainedBytes = 0): void {
+export function assertImageDevelopMaskOverlayBudgetV1(binding: Readonly<ImageDevelopMaskBindingPlanV1>, retainedBytes = 0) {
 	let width = binding.width, height = binding.height, largest = BigInt(width) * BigInt(height);
 	for (const geometry of binding.suffixGeometry) {
 		const next = planImageGeometryV1(geometry, width, height); width = next.width; height = next.height;

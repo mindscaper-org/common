@@ -143,7 +143,7 @@ export function createSoundscaperVampAnalyzerSession(
 		async publishLabels(
 			resultValue: Readonly<VampAnalysisResult>,
 			trackName: string,
-		): Promise<void> {
+		) {
 			assertCurrent();
 			const result = normalizeVampAnalysisResult(resultValue);
 			admitSessionRequest(result.request);
@@ -163,7 +163,7 @@ export function createSoundscaperVampAnalyzerSession(
 			assertCurrent();
 			await options.controller.actions.edit.commit(plan.command);
 		},
-		async publishMidi(resultValue: Readonly<VampAnalysisResult>, trackName: string, signal?: AbortSignal): Promise<void> {
+		async publishMidi(resultValue: Readonly<VampAnalysisResult>, trackName: string, signal?: AbortSignal) {
 			signal?.throwIfAborted();
 			assertCurrent();
 			const { midiDocumentFromVampNotes } = await import('../../vamp-analysis-midi.ts');

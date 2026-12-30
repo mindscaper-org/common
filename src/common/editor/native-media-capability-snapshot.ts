@@ -291,7 +291,7 @@ export function nativeMediaCapabilityEntry(
 	snapshot: NativeMediaCapabilitySnapshotV1,
 	domain: NativeMediaCapabilityDomain,
 	id: string,
-): NativeMediaCapabilityEntryV1 | null {
+) {
 	return snapshot.entries.find((entry) => entry.domain === domain && entry.id === id) ?? null;
 }
 
@@ -302,7 +302,7 @@ export function nativeMediaCapabilityEntry(
  */
 export function isNativeMediaCapabilityUsable(
 	entry: NativeMediaCapabilityEntryV1 | null,
-): boolean {
+) {
 	if (!entry) return false;
 	return entry.userEnabled && (entry.state === 'available' || entry.state === 'degraded');
 }
@@ -310,7 +310,7 @@ export function isNativeMediaCapabilityUsable(
 /** Rows the report should surface to the user as an explained refusal. */
 export function nativeMediaCapabilityRefusals(
 	snapshot: NativeMediaCapabilitySnapshotV1,
-): readonly NativeMediaCapabilityEntryV1[] {
+) {
 	return Object.freeze(snapshot.entries.filter((entry) => (
 		entry.state === 'quarantined'
 		|| (entry.state === 'unavailable' && entry.userEnabled)

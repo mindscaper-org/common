@@ -137,7 +137,7 @@ export async function admitAudioRenderedFallbackExport(
 /** Validate the audio part of a delivery projection while permitting one separately validated video fallback. */
 export function assertAudioRenderedFallbackProjection(
 	projection: AudioRenderedFallbackDeliveryProjection<object>,
-): void {
+) {
 	const projectionRecord = recordValue(projection, 'Audio rendered-fallback delivery projection');
 	const project = ownData(projectionRecord, 'project', 'Audio rendered-fallback delivery projection');
 	if (!isNonArrayObject(project)) {

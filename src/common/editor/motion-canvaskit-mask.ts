@@ -7,7 +7,7 @@ import { assertMotionWorkingBudget, MOTION_DEFAULT_WORKING_BYTES } from './motio
 import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 /** Closed filled coverage, round expansion/contraction, then an anisotropic local Gaussian. */
-export function rasterMotionCanvasKitMask(kit: CanvasKit, mask: MotionEvaluatedMask, target: MotionMaskRasterTarget, signal?: AbortSignal): void {
+export function rasterMotionCanvasKitMask(kit: CanvasKit, mask: MotionEvaluatedMask, target: MotionMaskRasterTarget, signal?: AbortSignal) {
 	signal?.throwIfAborted();
 	const window = motionMaskRasterWindow(mask, target.width, target.height);
 	assertMotionWorkingBudget(estimateMotionMaskWorkingBytes(target.width, target.height, [mask]), MOTION_DEFAULT_WORKING_BYTES);

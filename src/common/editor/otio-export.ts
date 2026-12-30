@@ -518,12 +518,12 @@ function timeRange(start: number, duration: number, rate: number, fractionalStar
 }
 
 function asRecords(value: unknown): readonly Readonly<Record<string, unknown>>[] {
-	return (arrayOrEmpty(value))
+	return arrayOrEmpty(value)
 		.filter((entry): entry is Readonly<Record<string, unknown>> => Boolean(entry) && typeof entry === 'object');
 }
 
 function asStrings(value: unknown): readonly string[] {
-	return (arrayOrEmpty(value)).map((entry) => String(entry));
+	return arrayOrEmpty(value).map((entry) => String(entry));
 }
 
 function nonNegativeInteger(value: unknown, name: string) {

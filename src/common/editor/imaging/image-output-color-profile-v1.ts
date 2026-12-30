@@ -38,7 +38,7 @@ export function prepareImageOutputColorProfileV1(value: unknown): Readonly<Prepa
  * are D65, so no chromatic adaptation belongs in this conversion.
  * https://www.w3.org/TR/css-color/#color-conversion-code */
 export function writeImageOutputColorLinearV1(profile: ImageOutputColorProfileV1, red: number, green: number, blue: number,
-	target: Float64Array<ArrayBuffer>): void {
+	target: Float64Array<ArrayBuffer>) {
 	const admitted = normalizeImageOutputColorProfileV1(profile); channels(red, green, blue); storage(target, 3);
 	forward(admitted, red, green, blue, target);
 }
@@ -47,7 +47,7 @@ export function writeImageOutputColorLinearV1(profile: ImageOutputColorProfileV1
  * A proof owner can use this after target gamut/depth simulation; these
  * derived samples never replace the authenticated Original or saved recipe. */
 export function writeImageOutputColorWorkingV1(profile: ImageOutputColorProfileV1, red: number, green: number, blue: number,
-	target: Float64Array<ArrayBuffer>): void {
+	target: Float64Array<ArrayBuffer>) {
 	const admitted = normalizeImageOutputColorProfileV1(profile); channels(red, green, blue); storage(target, 3);
 	if (admitted === 'srgb' || red === green && green === blue) { target[0] = red; target[1] = green; target[2] = blue; return; }
 	write(target, red * 1.2249401762805598 - green * .2249401762805598,

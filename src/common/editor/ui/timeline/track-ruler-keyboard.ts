@@ -15,7 +15,7 @@ interface TrackRulerKeyboardActions {
 }
 
 /** Route the track ruler's existing menu and row traversal. */
-export function handleTrackRulerKeyboard(event: TrackRulerKeyboardEvent, actions: TrackRulerKeyboardActions): void {
+export function handleTrackRulerKeyboard(event: TrackRulerKeyboardEvent, actions: TrackRulerKeyboardActions) {
 	if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
 	if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
 		actions.openMenu();

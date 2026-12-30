@@ -88,7 +88,7 @@ export class PhotoLibraryDevelopSettingsWorkflowKernelV1<Profile extends PhotoDe
 			this.#publish({ clipboard }); return clipboard;
 		});
 	}
-	paste(value: SettingsSourceForProfileV1<Profile>, label: string): Promise<SettingsReceiptForProfileV1<Profile> | null> {
+	paste(value: SettingsSourceForProfileV1<Profile>, label: string) {
 		return this.#run(() => {
 			if (!this.#view.clipboard) throw new Error('No copied settings are available.');
 			return { source: this.#source(value), packet: this.#view.clipboard, label: name(label) };

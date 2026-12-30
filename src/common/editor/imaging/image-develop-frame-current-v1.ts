@@ -8,6 +8,6 @@ import { captureImageDevelopRawRequestCurrentV1 } from './image-develop-raw-requ
  * stages remain shared; radial warps gain explicit Current coverage transport. */
 export async function withImageDevelopFrameCurrentV1<Result>(value: unknown,
 	consume: (view: Readonly<ImageDevelopFrameViewV1>) => Result | Promise<Result>, profile: ImageDevelopFrameProfile,
-	options: ImageDevelopFrameOptionsV3 = {}): Promise<Result> {
+	options: ImageDevelopFrameOptionsV3 = {}) {
 	return withImageDevelopFrameFixedKernelV1(captureImageDevelopRawRequestCurrentV1(value), consume, profile, options, 'current');
 }

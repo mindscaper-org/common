@@ -24,14 +24,14 @@ export function isMediaContentToken(value: unknown): value is string {
 	return typeof value === 'string' && TOKEN_PATTERN.test(value);
 }
 
-export function claimedMediaContentToken(record: StorageRecord): string | null {
+export function claimedMediaContentToken(record: StorageRecord) {
 	return record.mediaContentDigestVersion === MEDIA_CONTENT_DIGEST_CLAIM_VERSION
 		&& isMediaContentToken(record.mediaContentToken)
 		? record.mediaContentToken
 		: null;
 }
 
-export function trustedMediaContentSha256(record: StorageRecord): string | null {
+export function trustedMediaContentSha256(record: StorageRecord) {
 	return record.mediaContentDigestVersion === MEDIA_CONTENT_DIGEST_VERIFIED_VERSION
 		&& isMediaContentToken(record.mediaContentToken)
 		&& isMediaContentSha256(record.sha256)
@@ -40,7 +40,7 @@ export function trustedMediaContentSha256(record: StorageRecord): string | null 
 }
 
 /** Internal markers are fail-closed unless they form a complete claim or verification. */
-export function hasMalformedMediaContentProvenance(record: StorageRecord): boolean {
+export function hasMalformedMediaContentProvenance(record: StorageRecord) {
 	const hasInternalField = Object.hasOwn(record, 'mediaContentDigestVersion')
 		|| Object.hasOwn(record, 'mediaContentToken');
 	return hasInternalField
@@ -63,11 +63,11 @@ export function verifiedMediaContentDigest(
 }
 
 /** Fresh verified provenance for newly published retained media. */
-export function freshVerifiedMediaContentDigest(sha256: unknown): VerifiedMediaContentDigest {
+export function freshVerifiedMediaContentDigest(sha256: unknown) {
 	return verifiedMediaContentDigest(sha256, createMediaContentToken());
 }
 
-export function createMediaContentToken(): string {
+export function createMediaContentToken() {
 	if (globalThis.crypto?.randomUUID) return `media-content-${globalThis.crypto.randomUUID()}`;
 	if (globalThis.crypto?.getRandomValues) {
 		const bytes = globalThis.crypto.getRandomValues(new Uint8Array(16));

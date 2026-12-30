@@ -11,6 +11,6 @@ export function isProjectRevision(value: unknown): value is number {
  * advance to any strictly higher revision over its exact base rather than only
  * the next one; the safe-integer ceiling leaves no revision above it.
  */
-export function isStrictlyHigherProjectRevision(nextValue: unknown, currentValue: unknown): boolean {
+export function isStrictlyHigherProjectRevision(nextValue: unknown, currentValue: unknown) {
 	return isProjectRevision(nextValue) && isProjectRevision(currentValue) && nextValue > currentValue;
 }

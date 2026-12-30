@@ -85,7 +85,7 @@ function retimePreview(project: RuntimeClipProject, clip: RuntimePersistedClip, 
 	return {
 		retimeIdentity: JSON.stringify([clip.id, clip.retimeMap, clip.sequenceStartFrame, clip.sequenceFrameCount, clip.sourceInFrame, clip.sourceFrameCount,
 			sourceId, source.frameRate, source.timingAsset, source.contentSha256, sequence.rate, sampleRate]),
-		sourceTimeAtFrame(localFrame: number): number {
+		sourceTimeAtFrame(localFrame: number) {
 			const cell = Math.min(binding.clip.outerFrameCount - 1, sequenceFrameAtSample(origin + Math.max(0, localFrame), sequence.rate, sampleRate) - binding.clip.sequenceStartFrame);
 			const instant = binding.ownedFrameAt(cell).drawableSourceStartTime;
 			return Number(instant.numerator) / Number(instant.denominator);

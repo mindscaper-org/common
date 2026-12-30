@@ -11,7 +11,7 @@ const KNOWN_MARKER_OWNERS = new Set(['asset-clip', 'clip', 'sync-clip', 'audio',
 type Marker = NonNullable<TimelineInterchangeDocument['markers']>[number];
 type MarkerClock = Readonly<{ sourceStart: Rational; timelineStart: Rational; window: FcpxmlImportWindow }>;
 
-export function fcpxmlItemHasMarkerClock(item: XmlElement): boolean {
+export function fcpxmlItemHasMarkerClock(item: XmlElement) {
 	return KNOWN_MARKER_OWNERS.has(item.name) && !item.children.some(child => child.name === 'timeMap'
 		|| (child.name === 'conform-rate' && child.attributes.scaleEnabled !== '0'));
 }
@@ -22,7 +22,7 @@ export function createFcpxmlMarkerCollector(sampleRate: number) {
 	let metadataOmitted = false;
 	return {
 		markers,
-		add(node: XmlElement, clock: MarkerClock | null): void {
+		add(node: XmlElement, clock: MarkerClock | null) {
 			const marker = clock && markers.length < AUDIO_EDITOR_TIMELINE_ANNOTATION_LIMITS.maximumAnnotations
 				? projectMarker(node, clock, sampleRate) : null;
 			if (marker === null) {
@@ -33,7 +33,7 @@ export function createFcpxmlMarkerCollector(sampleRate: number) {
 			metadataOmitted ||= node.name === 'chapter-marker' || Object.hasOwn(node.attributes, 'completed')
 				|| Boolean(node.attributes.note || node.attributes.posterOffset);
 		},
-		appendIssues(issues: TimelineInterchangeDocument['issues'][number][]): void {
+		appendIssues(issues: TimelineInterchangeDocument['issues'][number][]) {
 			if (omitted) issues.push(timelineImportIssue('fcpxml', 'markers-omitted',
 				'FCPXML markers outside the visible edit or with unsupported placement or annotation data were omitted.', 'omitted', { count: omitted }));
 			if (metadataOmitted) issues.push(timelineImportIssue('fcpxml', 'marker-metadata-omitted',

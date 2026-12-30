@@ -73,7 +73,7 @@ export function createSoundscaperNativePluginProjectBinding(
 			instance: NativePluginInstanceProjectionV1,
 			state: NativePluginProjectStateV1,
 			operation: SoundscaperNativeProjectOperation,
-		): void {
+		) {
 			const { selectedTrackId: trackId } = operation
 			if (!isNonEmptyString(trackId)) {
 				throw new Error('Select an audio track before instantiating a native plug-in.')
@@ -93,7 +93,7 @@ export function createSoundscaperNativePluginProjectBinding(
 			instance: NativePluginInstanceProjectionV1,
 			state: NativePluginProjectStateV1,
 			operation: SoundscaperNativeProjectOperation,
-		): void {
+		) {
 			operation.assertCurrent()
 			const effect = locateProjectEffect(controller.project, instance)
 			operation.commit(() => controller.actions.nativePlugins.commitBinding({
@@ -104,10 +104,10 @@ export function createSoundscaperNativePluginProjectBinding(
 			locations.set(instance.instanceId, location)
 			reconcilePlan(instance.instanceId)
 		},
-		persist(state: NativePluginProjectStateV1, operation: SoundscaperNativeProjectOperation): void {
+		persist(state: NativePluginProjectStateV1, operation: SoundscaperNativeProjectOperation) {
 			operation.commit(() => controller.actions.nativePlugins.upsert(state))
 		},
-		admitBypassed(_instanceId: string, bypassed: boolean): boolean {
+		admitBypassed(_instanceId: string, bypassed: boolean) {
 			return bypassed
 		},
 		setBypassed(instanceId: string, bypassed: boolean) {

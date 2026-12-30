@@ -17,7 +17,7 @@ export interface AccessibleTemplateCopy {
 export function formatLocalizedTemplate(
 	template: string,
 	values: Readonly<Record<string, LocalizedTemplateValue>>,
-): string {
+) {
 	if (!isNonEmptyString(template)) throw new TypeError('A localized template is required.');
 	return template.replace(/\{([a-zA-Z][a-zA-Z0-9]*)\}/gu, (_placeholder, name: string) => {
 		if (!Object.hasOwn(values, name)) throw new ReferenceError(`Missing localized template value: ${name}.`);
@@ -25,10 +25,10 @@ export function formatLocalizedTemplate(
 	});
 }
 
-export function formatOptionsLabel(copy: AccessibleTemplateCopy, name: string): string {
+export function formatOptionsLabel(copy: AccessibleTemplateCopy, name: string) {
 	return formatLocalizedTemplate(copy.optionsFor, { name });
 }
 
-export function formatResizeLabel(copy: AccessibleTemplateCopy, name: string): string {
+export function formatResizeLabel(copy: AccessibleTemplateCopy, name: string) {
 	return formatLocalizedTemplate(copy.resizeFor, { name });
 }

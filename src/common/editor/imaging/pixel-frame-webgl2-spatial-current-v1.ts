@@ -113,7 +113,7 @@ export function readPixelFrameWebGl2SpatialCurrentV1(value: unknown): Pass {
  * wrapper admits the descriptor binding before reading samples. The outer
  * owner supplies and retires dedicated disjoint planes; scratch has zero bytes. */
 export async function writePixelFrameWebGl2SpatialCurrentV1(value: unknown, source: LinearWorkingPixelFrameV1,
-	target: Float32Array<ArrayBuffer>, signalValue?: AbortSignal): Promise<void> {
+	target: Float32Array<ArrayBuffer>, signalValue?: AbortSignal) {
 	const signal = captureRepairSignalV1(signalValue); checkRepairSignalV1(signal);
 	const pass = readPixelFrameWebGl2SpatialCurrentV1(value), plan = PREPARED.get(pass)!.plan;
 	let pixels: unknown;

@@ -25,7 +25,7 @@ export function readLinkedOriginalProjectSource<Result>(
 }
 
 /** Identity for ephemeral project roots. Durable bindings use their persisted storage key. */
-export function linkedOriginalProjectSourceKey(kind: LinkedOriginalKind, sourceId: string): string {
+export function linkedOriginalProjectSourceKey(kind: LinkedOriginalKind, sourceId: string) {
 	return `${kind}:${sourceId}`;
 }
 

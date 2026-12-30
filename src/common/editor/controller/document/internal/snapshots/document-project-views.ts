@@ -41,8 +41,7 @@ function unanimousSpectralDisplay(tracks: NonNullable<ProjectSnapshotTracks['tra
 	let uniform: DocumentProjectViews['spectralDisplay'] = null;
 	for (const { type, displayMode } of tracks) {
 		if (type !== 'audio') continue;
-		if (displayMode !== 'spectrogram' && displayMode !== 'multiview') return null;
-		if (uniform !== null && displayMode !== uniform) return null;
+		if (displayMode !== 'spectrogram' && displayMode !== 'multiview' || uniform !== null && displayMode !== uniform) return null;
 		uniform = displayMode;
 	}
 	return uniform;

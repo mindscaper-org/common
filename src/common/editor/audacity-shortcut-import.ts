@@ -150,8 +150,7 @@ function normalizeImportBinding(raw: string, legacy: boolean) {
 	try {
 		// wx RawCtrl means physical Control on macOS, which this editor's portable
 		// primary modifier cannot express. Multi-step Qt sequences are also unsupported.
-		if (/(?:RawCtrl|XCtrl)\+/iu.test(raw) || /,\s+\S/u.test(raw)) return null;
-		if (legacy && /(?:^|\+)Control\+/iu.test(raw)) return null;
+		if (/(?:RawCtrl|XCtrl)\+/iu.test(raw) || /,\s+\S/u.test(raw) || legacy && /(?:^|\+)Control\+/iu.test(raw)) return null;
 		// Qt Meta is physical Control on macOS and the system modifier elsewhere;
 		// the export carries no platform marker, so its meaning cannot be preserved.
 		if (!legacy && /(?:^|\+)Meta\+/iu.test(raw)) return null;

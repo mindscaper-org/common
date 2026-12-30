@@ -346,8 +346,7 @@ export function createTimedRecordingService<TimerHandle>(
 		if (state.readOnly || state.takeCycleRecovery || state.takeCycleRecoveryInspecting) {
 			throw createLocalizedError(Error, { ['projectReadOnly']: runtime.messages.projectReadOnly }, 'projectReadOnly');
 		}
-		if (state.recordingStarting || state.recordingStartPromise || state.recorder) return null;
-		if (state.timedRecordingPreparing) return null;
+		if (state.recordingStarting || state.recordingStartPromise || state.recorder || state.timedRecordingPreparing) return null;
 		const startTimeMs = runtime.normalizeStartTime(startTime);
 		if (startTimeMs <= runtime.currentTimeMs()) throw createLocalizedError(RangeError, { ['timedRecordingPast']: runtime.messages.past }, 'timedRecordingPast');
 		const endTimeMs = options.endTimeMs === undefined

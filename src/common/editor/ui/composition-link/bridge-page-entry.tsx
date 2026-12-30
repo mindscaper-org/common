@@ -9,7 +9,7 @@ import './bridge-page.css';
 
 type Intent = Readonly<{ role: 'send'; value: MotionLinkSendBridgeIntent }> | Readonly<{ role: 'receive'; value: MotionLinkReceiveBridgeIntent }>;
 /** Standalone opt-in bridge document; it has no editor session or storage access. */
-export function mountMotionLinkBridgePage(scope: Window = window): void {
+export function mountMotionLinkBridgePage(scope: Window = window) {
 	const element = scope.document.getElementById('composition-link-bridge'); if (!element) throw new Error('Composition bridge document is missing.');
 	const locale = motionLinkLocaleForEditor(new URLSearchParams(scope.location.hash.slice(1)).get('locale') ?? 'en');
 	const copy = resolveMotionLinkBridgeCopy(locale);

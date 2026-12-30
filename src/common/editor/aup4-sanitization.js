@@ -11,15 +11,13 @@ const CLOUD_METADATA_TOKENS = new Set([
 export function isExcludedAup4MetadataIdentifier(value) {
 	const identifier = String(value || '').trim();
 	if (!identifier) return false;
-	if (/audio\s*[._/-]?\s*com/i.test(identifier)) return true;
-	if (/(?:cloud(?:account|audio|metadata|project|snapshot|state|sync|user)|(?:account|audio|project|snapshot|sync|user)cloud)/i.test(identifier)) return true;
+	if (/audio\s*[._/-]?\s*com/i.test(identifier) || /(?:cloud(?:account|audio|metadata|project|snapshot|state|sync|user)|(?:account|audio|project|snapshot|sync|user)cloud)/i.test(identifier)) return true;
 	const tokens = identifier
 		.replace(/([a-z0-9])([A-Z])/g, '$1 $2')
 		.toLowerCase()
 		.split(/[^a-z0-9]+/)
 		.filter(Boolean);
-	if (tokens.includes('audiocom') || tokens.includes('account') || tokens.includes('oauth')) return true;
-	if ((tokens.includes('access') || tokens.includes('refresh')) && tokens.includes('token')) return true;
+	if (tokens.includes('audiocom') || tokens.includes('account') || tokens.includes('oauth') || (tokens.includes('access') || tokens.includes('refresh')) && tokens.includes('token')) return true;
 	const cloudIndex = tokens.indexOf('cloud');
 	if (cloudIndex < 0) return false;
 	return tokens.length === 1 || tokens.some((token, index) => index !== cloudIndex && CLOUD_METADATA_TOKENS.has(token));

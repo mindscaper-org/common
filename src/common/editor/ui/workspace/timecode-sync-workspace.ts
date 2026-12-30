@@ -16,7 +16,7 @@ export interface TimecodeWorkspaceSnapshot {
 
 /** Receive starts ordinary playback, so a pending varispeed choice also blocks admission. */
 export function timecodeReceiveBlocked(snapshot: TimecodeWorkspaceSnapshot,
-	state: Readonly<{ playbackRate: number; cutPreview?: boolean }>, loopEnabled = false): boolean {
+	state: Readonly<{ playbackRate: number; cutPreview?: boolean }>, loopEnabled = false) {
 	return snapshot.transportState === 'recording' || snapshot.recordingStarting === true || snapshot.recordingScheduling === true
 		|| Boolean(snapshot.scheduledRecording) || loopEnabled || state.playbackRate !== 1
 		|| (snapshot.playbackOptions?.rate ?? 1) !== 1 || state.cutPreview === true;
@@ -41,7 +41,7 @@ export function workspaceTimecodeRuntime(controller: TimecodeWorkspaceController
 	if (!runtime) { runtime = create(); runtimes.set(controller, runtime); }
 	return runtime;
 }
-export function useTimecodeSyncLifetime(controller: TimecodeWorkspaceController): void {
+export function useTimecodeSyncLifetime(controller: TimecodeWorkspaceController) {
 	useEffect(() => () => {
 		const runtime = runtimes.get(controller);
 		runtimes.delete(controller);

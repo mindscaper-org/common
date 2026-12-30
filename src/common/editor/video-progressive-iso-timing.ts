@@ -13,7 +13,7 @@ interface ProgressiveTrack {
 }
 
 /** Bound the library's sample expansion using the independently declared sample count. */
-export function boundedTimingRuns(bytes: Uint8Array, sampleCount: number): boolean {
+export function boundedTimingRuns(bytes: Uint8Array, sampleCount: number) {
 	if (sampleCount < 1 || sampleCount > VIDEO_TIMING_ASSET_MAXIMUM_FRAMES || bytes.length < 8) return false;
 	const fields = dataViewOf(bytes);
 	const runs = fields.getUint32(4);

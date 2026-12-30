@@ -230,8 +230,7 @@ export function createTakeCycleRecordingRepositoryComposition(
 		const receipt = envelope.entries[entryIndex]?.stageReceipt;
 		if (!receipt) throw new RangeError('Take cycle media inspection entry is missing.');
 		const metadata = await dependencies.sources.getMetadata(binding.mediaId);
-		if (!metadata || metadata.sourceToken !== receipt.sourceToken) return null;
-		if (!await storedSourceMatches(metadata, binding, ownership.signal)) return null;
+		if (!metadata || metadata.sourceToken !== receipt.sourceToken || !await storedSourceMatches(metadata, binding, ownership.signal)) return null;
 		stagedWriters.delete(receipt.sourceToken);
 		return binding;
 	}

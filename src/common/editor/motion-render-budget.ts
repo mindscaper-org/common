@@ -67,7 +67,7 @@ export function estimateMotionFrameWorkingBytes(frame: MotionCompositionFrame, r
 	return peak;
 }
 
-export function assertMotionWorkingBudget(requiredBytes: number, maximumBytes: number): void {
+export function assertMotionWorkingBudget(requiredBytes: number, maximumBytes: number) {
 	if (!isSafeIntegerInRange(maximumBytes, 1) || maximumBytes > 4 * 1024 * 1024 * 1024) throw new RangeError('Motion working-memory budget must be a positive integer no greater than 4 GiB.');
 	if (requiredBytes > maximumBytes) throw new RangeError(`Motion working surfaces require ${requiredBytes} bytes, exceeding the ${maximumBytes}-byte budget; reduce the canvas size or use the CPU compositor.`);
 }

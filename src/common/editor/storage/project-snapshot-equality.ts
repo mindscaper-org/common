@@ -2,7 +2,7 @@
 
 import { byteViewOf } from '../../foundation/data-view.ts';
 
-export function sameProjectSnapshot(left: unknown, right: unknown): boolean {
+export function sameProjectSnapshot(left: unknown, right: unknown) {
 	return sameSnapshotValue(left, right, new WeakMap<object, WeakSet<object>>());
 }
 

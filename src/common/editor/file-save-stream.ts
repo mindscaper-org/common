@@ -469,7 +469,7 @@ export interface ProjectFileReference { readonly id: string; readonly name: stri
 export type ProjectFileTarget = Readonly<{ originalFile?: ProjectFileReference | null; fileHandle?: unknown }>;
 const browserHandles = new WeakMap<object, unknown>();
 
-export function rememberBrowserProjectHandle(file: object, handle: unknown): void { browserHandles.set(file, handle); }
+export function rememberBrowserProjectHandle(file: object, handle: unknown) { browserHandles.set(file, handle); }
 export function browserProjectHandle(file: object): unknown { return browserHandles.get(file); }
 
 /** Keep reusable permission separate from the one-shot atomic write capability. */

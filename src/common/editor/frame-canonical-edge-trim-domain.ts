@@ -143,7 +143,7 @@ export function frameTrimRationalRate(value: unknown, name: string): RationalRat
 	});
 }
 
-export function sameFrameTrimRate(left: RationalRate, right: RationalRate): boolean {
+export function sameFrameTrimRate(left: RationalRate, right: RationalRate) {
 	return BigInt(left.num) * BigInt(right.den) === BigInt(right.num) * BigInt(left.den);
 }
 
@@ -152,29 +152,29 @@ export function nonEmptyString(value: unknown, name: string): string {
 	return value;
 }
 
-export function safeInteger(value: unknown, name: string): number {
+export function safeInteger(value: unknown, name: string) {
 	return requireSafeInteger(value, name);
 }
 
-export function nonNegativeSafeInteger(value: unknown, name: string): number {
+export function nonNegativeSafeInteger(value: unknown, name: string) {
 	const result = safeInteger(value, name);
 	if (result < 0) throw new RangeError(`${name} must be non-negative.`);
 	return result;
 }
 
-export function positiveSafeInteger(value: unknown, name: string): number {
+export function positiveSafeInteger(value: unknown, name: string) {
 	const result = safeInteger(value, name);
 	if (result <= 0) throw new RangeError(`${name} must be positive.`);
 	return result;
 }
 
-export function safeAdd(left: number, right: number, name: string): number {
+export function safeAdd(left: number, right: number, name: string) {
 	const value = left + right;
 	if (!Number.isSafeInteger(value)) throw new RangeError(`${name} exceeds the safe integer range.`);
 	return value;
 }
 
-export function safeDifference(left: number, right: number, name: string): number {
+export function safeDifference(left: number, right: number, name: string) {
 	return safeAdd(left, -right, name);
 }
 

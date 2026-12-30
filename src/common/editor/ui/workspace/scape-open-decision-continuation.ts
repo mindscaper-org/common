@@ -125,7 +125,7 @@ function assertChoiceForKind(kind: ScapeOpenDecisionKind, choice: ScapeOpenDecis
 	if (!valid) throw new RangeError(`The ${choice} choice is not available for a ${kind} decision.`);
 }
 
-export function isExpectedWorkspaceCancellation(error: unknown): boolean {
+export function isExpectedWorkspaceCancellation(error: unknown) {
 	if (!isObjectValue(error)) return false;
 	const candidate = error as Readonly<{ code?: unknown; name?: unknown }>;
 	return candidate.name === 'AbortError'

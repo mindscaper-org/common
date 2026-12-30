@@ -11,7 +11,7 @@ interface NestedSequenceRateRange {
 	readonly sourceFrameCount: number;
 }
 
-export function conformNestedSequenceFrame(frame: number, previous: SequenceRationalRate, next: SequenceRationalRate): number {
+export function conformNestedSequenceFrame(frame: number, previous: SequenceRationalRate, next: SequenceRationalRate) {
 	const numerator = BigInt(frame) * BigInt(previous.den) * BigInt(next.num);
 	const denominator = BigInt(previous.num) * BigInt(next.den);
 	if (numerator % denominator !== 0n) {

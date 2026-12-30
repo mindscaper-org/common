@@ -52,7 +52,7 @@ export function playbackMeterTicks(type: MeterSettings['type'], range: number, m
 	});
 }
 
-export function loadPlaybackMeterSettings(productId = 'soundscaper'): MeterSettings {
+export function loadPlaybackMeterSettings(productId = 'soundscaper') {
 	return loadMeterSettings(
 		productStorageKey(PLAYBACK_METER_SETTINGS_STORAGE_KEY, productId),
 		productId === 'soundscaper' ? LEGACY_PLAYBACK_METER_SETTINGS_STORAGE_KEY : null,
@@ -60,7 +60,7 @@ export function loadPlaybackMeterSettings(productId = 'soundscaper'): MeterSetti
 	);
 }
 
-export function loadRecordingMeterSettings(productId = 'soundscaper'): MeterSettings {
+export function loadRecordingMeterSettings(productId = 'soundscaper') {
 	return loadMeterSettings(
 		productStorageKey(RECORDING_METER_SETTINGS_STORAGE_KEY, productId),
 		productId === 'soundscaper' ? LEGACY_RECORDING_METER_SETTINGS_STORAGE_KEY : null,
@@ -87,7 +87,7 @@ export function loadMeterSettings(
 	}
 }
 
-export function productStorageKey(soundscaperKey: string, productId: string): string {
+export function productStorageKey(soundscaperKey: string, productId: string) {
 	return productId === 'framescaper' ? soundscaperKey.replace(/^soundscaper-/u, 'framescaper-') : soundscaperKey;
 }
 
@@ -107,23 +107,23 @@ function meterChoice<Value>(value: unknown, choices: readonly Value[], fallback:
 	return choices.includes(value as Value) ? value as Value : fallback;
 }
 
-export function formatDb(value: number): string {
+export function formatDb(value: number) {
 	if (!Number.isFinite(value) || value <= -60) return '−∞ dB';
 	const rounded = Math.round(value * 10) / 10;
 	return `${String(rounded).replace('-', '−')} dB`;
 }
 
-export function formatEbuLoudness(value: number | null | undefined, unit: MeterSettings['ebuUnit'] = 'absolute'): string {
+export function formatEbuLoudness(value: number | null | undefined, unit: MeterSettings['ebuUnit'] = 'absolute') {
 	const suffix = unit === 'relative' ? 'LU' : 'LUFS';
 	const displayed = typeof value === 'number' && unit === 'relative' ? value + 23 : value;
 	return formatMeterNumber(displayed, suffix);
 }
 
-export function formatLra(value: number | null | undefined): string {
+export function formatLra(value: number | null | undefined) {
 	return formatMeterNumber(value, 'LU');
 }
 
-export function formatDbtp(value: number | null | undefined): string {
+export function formatDbtp(value: number | null | undefined) {
 	return formatMeterNumber(value, 'dBTP');
 }
 
@@ -133,6 +133,6 @@ function formatMeterNumber(value: number | null | undefined, suffix: string) {
 		: `— ${suffix}`;
 }
 
-export function formatPlaybackSpeed(rate: number): string {
+export function formatPlaybackSpeed(rate: number) {
 	return Number(rate).toFixed(2).replace(/\.00$/u, '').replace(/(\.\d)0$/u, '$1');
 }

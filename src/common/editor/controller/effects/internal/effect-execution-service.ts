@@ -318,7 +318,7 @@ export function createSelectionEffectExecutionService(runtime: SelectionEffectEx
 		};
 		state.audacityEffectProcessing = true;
 		state.nyquistResult = null;
-		setLocalizedStatus(setStatus, copy, (copy.nyquistProcessing ? "nyquistProcessing" : "audacityProcessing"));
+		setLocalizedStatus(setStatus, copy, copy.nyquistProcessing ? "nyquistProcessing" : "audacityProcessing");
 		publishDocumentSnapshot();
 		let resultTransaction: Pick<MacroTransaction<unknown>, 'commit' | 'rollback'> | null = null;
 		try {
@@ -454,7 +454,7 @@ export function createSelectionEffectExecutionService(runtime: SelectionEffectEx
 			}
 			if ((failure as Readonly<{ name?: string }>)?.name === 'AbortError') {
 				if (state.nyquistAbort === abort && (!projectToken || isCurrentAssertion(() => runtime.assertProject(projectToken)))) {
-					setLocalizedStatus(setStatus, copy, (copy.audacityPreviewCancelled ? "audacityPreviewCancelled" : "ready"));
+					setLocalizedStatus(setStatus, copy, copy.audacityPreviewCancelled ? "audacityPreviewCancelled" : "ready");
 				}
 				return null;
 			}

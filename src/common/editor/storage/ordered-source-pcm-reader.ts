@@ -192,7 +192,7 @@ class OrderedPcmExtent {
 		this.chunkCount = declaredCount ?? inferredCount;
 	}
 
-	admit(index: number, frames: number): void {
+	admit(index: number, frames: number) {
 		if (this.#index >= (this.chunkCount ?? Infinity)) throw invalidChunkCount();
 		if (index !== this.#index) {
 			throw new PcmStorageCorruptionError('A stored audio source chunk index is out of sequence.', 'PCM_RECORD_GEOMETRY');
@@ -203,7 +203,7 @@ class OrderedPcmExtent {
 		this.#index++;
 	}
 
-	finish(): void {
+	finish() {
 		if (this.chunkCount !== undefined && this.#index !== this.chunkCount) throw invalidChunkCount();
 		if (this.#frameCount !== undefined && this.#frames !== this.#frameCount) throw invalidFrameCount();
 	}

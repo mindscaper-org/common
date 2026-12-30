@@ -210,8 +210,7 @@ function completeLaneGroups(project: DuplicateProject, requested: ReadonlySet<st
 	const ids = new Set<string>(), incomplete = new Set<string>();
 	for (const track of tracks) {
 		const descriptor = Object.getOwnPropertyDescriptor(track, 'laneGroupId');
-		if (descriptor && !Object.hasOwn(descriptor, 'value')) return null;
-		if (!descriptor && 'laneGroupId' in track) return null;
+		if (descriptor && !Object.hasOwn(descriptor, 'value') || !descriptor && 'laneGroupId' in track) return null;
 		const lane = descriptor?.value as unknown;
 		if (lane == null || lane === '') continue;
 		if (typeof lane !== 'string') return null;

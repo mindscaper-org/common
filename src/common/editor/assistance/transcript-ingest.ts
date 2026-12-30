@@ -182,7 +182,7 @@ export function ingestRecognitionResult(
 
 	const transcript = createAssistanceTranscript({
 		sourceId: options.sourceId,
-		sampleRate: sampleRate,
+		sampleRate,
 		language: result.language ?? null,
 		modelId: options.modelId,
 		segments: conformedSegments,

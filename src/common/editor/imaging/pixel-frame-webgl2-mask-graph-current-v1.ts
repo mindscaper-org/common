@@ -128,7 +128,7 @@ export function readPixelFrameWebGl2MaskGraphCurrentV1(value: unknown): Readonly
  * paths AND open paths use last-to-first positions, exactly like CPU winding;
  * stored handles are admitted metadata but do not invent Bezier evaluation. */
 export function writePixelFrameWebGl2MaskPathEdgesCurrentV1(value: unknown, stepIndex: number, firstEdge: number,
-	target: Float32Array<ArrayBuffer>): number {
+	target: Float32Array<ArrayBuffer>) {
 	const plan = readPixelFrameWebGl2MaskGraphCurrentV1(value), state = PREPARED.get(plan)!;
 	if (!isSafeIntegerInRange(stepIndex, 0) || stepIndex >= plan.steps.length) throw new RangeError('Mask path step is outside its plan.');
 	const node = state.nodes.get(plan.steps[stepIndex].nodeId)!;

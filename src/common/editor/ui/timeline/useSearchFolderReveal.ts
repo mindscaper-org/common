@@ -16,7 +16,7 @@ export function useSearchFolderReveal(
 	request: SearchReveal | null | undefined,
 	folders: DocumentTrackFolderSnapshot | null | undefined,
 	setOverrides: Dispatch<SetStateAction<Map<string, boolean>>>,
-): void {
+) {
 	const consumed = useRef<SearchReveal | null>(null);
 	const projectIdentity = editorProjectEditSessionKey(controller, project.id);
 	useLayoutEffect(() => {

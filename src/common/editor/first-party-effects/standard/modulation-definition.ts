@@ -106,7 +106,7 @@ export function normalizeStandardModulationParams(type: StandardModulationEffect
  * causal normalization and explicit output gain. Rack rendering applies
  * its separate 10-second cap.
  */
-export function standardVocoderTailSeconds(params: Readonly<Record<string, unknown>>, sampleRate = 48000): number {
+export function standardVocoderTailSeconds(params: Readonly<Record<string, unknown>>, sampleRate = 48000) {
 	if (!Number.isFinite(sampleRate) || sampleRate < 8000 || sampleRate > 384000) throw new RangeError('Invalid sample rate.');
 	const settings = normalizeStandardModulationParams('vocoder', params);
 	if (settings.carrierLevel === 0 && settings.noiseLevel === 0 && settings.radarLevel === 0) return 0;

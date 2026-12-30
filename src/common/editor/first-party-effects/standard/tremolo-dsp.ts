@@ -34,12 +34,12 @@ export function createTremoloProcessor({ sampleRate, channelCount, params = {} }
 	reset();
 	return {
 		reset,
-		updateParams(value: Readonly<Record<string, unknown>>): void {
+		updateParams(value: Readonly<Record<string, unknown>>) {
 			const previous = settings;
 			settings = normalizeStandardModulationParams('tremolo', { ...settings, ...value });
 			if (settings.phase !== previous.phase) reset();
 		},
-		processBlock(input: readonly Float32Array[], output: readonly Float32Array[], frames: number): void {
+		processBlock(input: readonly Float32Array[], output: readonly Float32Array[], frames: number) {
 			const depth = settings.depth / 200;
 			const increment = settings.frequency / sampleRate;
 			for (let frame = 0; frame < frames; frame += 1) {

@@ -57,7 +57,7 @@ export function normalizeVideoExportPlan(plan) {
 	if (!Array.isArray(plan.inputs)) throw new TypeError('Video export plan inputs must be an array.');
 	const inputs = [...plan.inputs]
 		.sort((left, right) => left.inputIndex - right.inputIndex)
-		.map((input, index) => (input?.kind === 'video-source'
+		.map((input, index) => input?.kind === 'video-source'
 			? {
 				...input,
 				// Version 5 and later state a presentation; an older plan is presented
@@ -66,7 +66,7 @@ export function normalizeVideoExportPlan(plan) {
 					? normalizeVideoInputPresentation(input.presentation, `plan.inputs[${index}].presentation`)
 					: null,
 			}
-			: input));
+			: input);
 	const sourceInputIndexes = new Map();
 	let audioInput = null;
 	let captionInput = null;

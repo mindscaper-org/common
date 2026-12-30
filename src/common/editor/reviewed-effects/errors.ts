@@ -53,6 +53,6 @@ export function reviewedEffectError(
 	code: ReviewedEffectErrorCode,
 	message: string,
 	cause?: unknown,
-): ReviewedEffectError {
+) {
 	return new ReviewedEffectError(code, message, cause === undefined ? {} : { cause });
 }

@@ -4,7 +4,7 @@ type ProjectBinary = Uint8Array | ArrayBuffer;
 const binaryReaderOwners = new WeakMap<() => unknown, object>();
 
 /** Keep the original binary type without exposing the snapshot's backing bytes. */
-export function definePublishedBinaryProperty(target: object, key: string, value: ProjectBinary): void {
+export function definePublishedBinaryProperty(target: object, key: string, value: ProjectBinary) {
 	const snapshot = copyBinary(value);
 	const read = () => copyBinary(snapshot);
 	Object.defineProperty(target, key, { enumerable: true, get: read });

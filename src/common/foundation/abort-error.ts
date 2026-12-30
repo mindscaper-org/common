@@ -14,7 +14,7 @@ export function createAbortError(message: string): Error {
 export function throwIfAborted(
 	signal: AbortSignal | null | undefined,
 	message: string,
-): void {
+) {
 	if (!signal?.aborted) return;
 	if (signal.reason !== undefined) throw signal.reason;
 	throw createAbortError(message);

@@ -6,7 +6,7 @@ const VIDEO_ORIGINAL_MIME_TYPE = /^video\/[a-z0-9][a-z0-9!#$&^_.+\-]*(?:;codecs=
 export function validateVideoProxyOriginalMimeType(
 	value: unknown,
 	name = 'video proxy original MIME type',
-): string {
+) {
 	if (typeof value !== 'string' || value.length > 255 || !VIDEO_ORIGINAL_MIME_TYPE.test(value)) {
 		throw new TypeError(`${name} is invalid.`);
 	}

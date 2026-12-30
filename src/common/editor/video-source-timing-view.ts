@@ -212,12 +212,12 @@ export function bindVideoSourceTimingView(
 	return state.info;
 }
 
-export function boundVideoSourceTimingViewInfo(value: unknown): BoundVideoSourceTimingView {
+export function boundVideoSourceTimingViewInfo(value: unknown) {
 	return boundVideoSourceTimingState(value).info;
 }
 
 /** Inspect the exact persisted authority captured by an authenticated timing token. */
-export function boundVideoSourceTimingAuthority(value: unknown): BoundVideoSourceTimingAuthority {
+export function boundVideoSourceTimingAuthority(value: unknown) {
 	return boundVideoSourceTimingState(value).authority;
 }
 
@@ -264,7 +264,7 @@ export function videoBoundaryTime(
 	);
 }
 
-export function shiftSourceTime(base: ExactSourceTime, delta: ExactSourceTime): ExactSourceTime {
+export function shiftSourceTime(base: ExactSourceTime, delta: ExactSourceTime) {
 	return fraction(
 		base.numerator * delta.denominator + delta.numerator * base.denominator,
 		base.denominator * delta.denominator,
@@ -274,7 +274,7 @@ export function shiftSourceTime(base: ExactSourceTime, delta: ExactSourceTime): 
 export function sourceTimeDifference(
 	left: ExactSourceTime,
 	right: ExactSourceTime,
-): ExactSourceTime {
+) {
 	return fraction(
 		left.numerator * right.denominator - right.numerator * left.denominator,
 		left.denominator * right.denominator,
@@ -284,7 +284,7 @@ export function sourceTimeDifference(
 export function sourceTimeToVideoBoundary(
 	view: VideoSourceTimingView,
 	time: ExactSourceTime,
-): number {
+) {
 	if (view.kind === 'cfr') {
 		return roundRational(
 			time.numerator * BigInt(view.rate.num),
@@ -330,11 +330,11 @@ export function compareSourceTimes(left: ExactSourceTime, right: ExactSourceTime
 	return difference < 0n ? -1 : difference > 0n ? 1 : 0;
 }
 
-export function negateSourceTime(value: ExactSourceTime): ExactSourceTime {
+export function negateSourceTime(value: ExactSourceTime) {
 	return fraction(-value.numerator, value.denominator);
 }
 
-export function sourceTimeToAudioFrame(time: ExactSourceTime, sampleRateValue: unknown): number {
+export function sourceTimeToAudioFrame(time: ExactSourceTime, sampleRateValue: unknown) {
 	const sampleRate = positiveSafeInteger(sampleRateValue, 'audio source.sampleRate');
 	return roundRational(time.numerator * BigInt(sampleRate), time.denominator, 'point');
 }

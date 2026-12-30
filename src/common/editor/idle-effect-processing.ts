@@ -19,14 +19,14 @@ export class IdleEffectGate {
 		if (sharedControl) this.sharedControl = new Int32Array(sharedControl);
 	}
 
-	setEnabled(enabled: boolean): void {
+	setEnabled(enabled: boolean) {
 		if (this.enabled === enabled) return;
 		this.enabled = enabled;
 		this.wake();
 	}
 
 	/** Edits must run even while idle; retain the longest outstanding tail on shrink. */
-	wake(holdFrames = this.holdFrames): void {
+	wake(holdFrames = this.holdFrames) {
 		this.holdFrames = Math.max(this.holdFrames, holdFrames);
 		this.inputQuietFrames = 0;
 		this.outputQuietFrames = 0;
@@ -65,7 +65,7 @@ export class IdleEffectGate {
 		return true;
 	}
 
-	after(output: readonly Float32Array[], frames: number): void {
+	after(output: readonly Float32Array[], frames: number) {
 		if (!(this.sharedControl ? Atomics.load(this.sharedControl, 0) !== 0 : this.enabled) || !Number.isFinite(this.holdFrames)) return;
 		for (const channel of output) for (let frame = 0; frame < frames; frame++) {
 			const sample = channel[frame]!;

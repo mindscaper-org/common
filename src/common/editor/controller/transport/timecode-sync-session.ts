@@ -110,8 +110,7 @@ export function createTimecodeSyncSession(d: Dependencies) {
 		try {
 			releasePreparation = settings.sendLtc || settings.receive === 'ltc' ? d.io.prepare?.(settings) : undefined;
 			await close(true);
-			if (generation !== ownGeneration) return;
-			if (!settings.sendLtc && !settings.sendMtc && settings.receive === 'off') return;
+			if (generation !== ownGeneration || !settings.sendLtc && !settings.sendMtc && settings.receive === 'off') return;
 			const position = d.read();
 			if (!position.projectId || position.blocked) throw new Error('Timecode synchronization requires an idle, open project.');
 			if (settings.receive !== 'off' && position.receiveBlocked) throw new Error('Receiving timecode requires normal playback with loop playback and recording disabled.');

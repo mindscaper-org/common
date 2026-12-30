@@ -48,6 +48,6 @@ export const DOWNLOAD_ENGLISH_COPY = Object.freeze({
 export type DownloadCopyKey = keyof typeof DOWNLOAD_ENGLISH_COPY;
 export type DownloadCopy = Readonly<Record<DownloadCopyKey, string>>;
 
-export function formatDownloadCopy(value: string, parameters: Readonly<Record<string, string>> = {}): string {
+export function formatDownloadCopy(value: string, parameters: Readonly<Record<string, string>> = {}) {
 	return value.replace(/\{([A-Za-z][A-Za-z0-9_]*)\}/gu, (placeholder, key: string) => parameters[key] ?? placeholder);
 }

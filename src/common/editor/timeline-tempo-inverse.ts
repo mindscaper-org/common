@@ -63,7 +63,7 @@ export function reconcileSampleLockedTempoEventSuffix<Event extends SampleLocked
 	events: Event[],
 	sampleRate: number,
 	firstChanged: number,
-): void {
+) {
 	visitSampleLockedTempoBeats(events, sampleRate, (event, beat, index, increment) => {
 		validateEventInverseClosure(beat, increment, index);
 		events[index] = { ...event, beat: publicRational(beat) };
@@ -93,7 +93,7 @@ export function validateSampleLockedTempoBeatAuthority(tempoMap: HoldTempoMap, s
 }
 
 /** Check the persisted extent or sample authority together with exact inverse closure. */
-export function validateTempoMapGeometry(tempoMap: HoldTempoMap, sampleRate: number): void {
+export function validateTempoMapGeometry(tempoMap: HoldTempoMap, sampleRate: number) {
 	validateInverseTempoMap(tempoMap, sampleRate);
 	if (tempoMap.mode === 'sampleLocked') {
 		validateSampleLockedTempoBeatAuthority(tempoMap, sampleRate, true);
@@ -151,7 +151,7 @@ export function sampleFrameToBeat(
 	frame: number,
 	tempoMap: HoldTempoMap,
 	sampleRate: number,
-): Rational {
+) {
 	return invertTempoFrames([frame], tempoMap, sampleRate)[0]!;
 }
 

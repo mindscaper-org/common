@@ -4,10 +4,10 @@ import { readClosedDomainArray, readClosedDomainRecord } from '../foundation/clo
 import { normalizeRational, type Rational } from './timeline-time.ts';
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
-export function motionRecord(value: unknown, fields: readonly string[], name: string, required: readonly string[] = fields): Readonly<Record<string, unknown>> {
+export function motionRecord(value: unknown, fields: readonly string[], name: string, required: readonly string[] = fields) {
 	return readClosedDomainRecord(value, name, fields, required);
 }
-export function motionArray(value: unknown, maximum: number, name: string, minimum = 0): readonly unknown[] {
+export function motionArray(value: unknown, maximum: number, name: string, minimum = 0) {
 	return readClosedDomainArray(value, name, minimum, maximum);
 }
 export function motionNumber(value: unknown, name: string, minimum = -1e12, maximum = 1e12): number {
@@ -21,14 +21,14 @@ export function motionInteger(value: unknown, name: string, minimum = 0, maximum
 	if (!Number.isSafeInteger(number)) throw new TypeError(`${name} must be an integer.`);
 	return number;
 }
-export function motionString(value: unknown, name: string, maximum = 512, allowEmpty = false): string {
+export function motionString(value: unknown, name: string, maximum = 512, allowEmpty = false) {
 	if (typeof value !== 'string' || value.length > maximum || (!allowEmpty && value.length === 0)
 		|| value.normalize('NFC') !== value || [...value].some((character) => /\p{Cc}/u.test(character) && !['\t', '\n', '\r'].includes(character))) {
 		throw new TypeError(`${name} must be bounded canonical text.`);
 	}
 	return value;
 }
-export function motionId(value: unknown, name = 'motion identity'): string {
+export function motionId(value: unknown, name = 'motion identity') {
 	const id = motionString(value, name, 128);
 	if (!/^[A-Za-z0-9][A-Za-z0-9._:-]*$/u.test(id)) throw new TypeError(`${name} must be a stable identity.`);
 	return id;
@@ -50,7 +50,7 @@ export function motionRational(value: unknown, name: string, positive = false): 
 	if (positive && result.num <= 0) throw new RangeError(`${name} must be positive.`);
 	return Object.freeze(result);
 }
-export function motionDigest(value: unknown, name = 'motion digest'): string {
+export function motionDigest(value: unknown, name = 'motion digest') {
 	if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) throw new TypeError(`${name} must be SHA-256.`);
 	return value;
 }

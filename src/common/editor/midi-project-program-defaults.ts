@@ -3,7 +3,7 @@ import type { MidiFileEvent } from './midi-file-types.ts';
 
 interface ProgramState { track: number; msb: number; lsb: number; activeMsb: number; activeLsb: number; program: number }
 
-export function isMidiProgramStateEvent(event: MidiFileEvent): boolean {
+export function isMidiProgramStateEvent(event: MidiFileEvent) {
 	return (event.status & 240) === 192 || (event.status & 240) === 176 && [0, 32].includes(event.data[0]);
 }
 

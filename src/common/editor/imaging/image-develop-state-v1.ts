@@ -13,8 +13,8 @@ export function normalizeImageDevelopStateV1(value: unknown): ImageDevelopStateV
 	return Object.freeze({ processVersion: 1, effects, ...normalizeImageDevelopEnvelopeV1(input, effects) });
 }
 
-export function cloneImageDevelopStateV1(value: unknown): ImageDevelopStateV1 { return normalizeImageDevelopStateV1(value); }
-export function defaultImageDevelopStateV1(): ImageDevelopStateV1 {
+export function cloneImageDevelopStateV1(value: unknown) { return normalizeImageDevelopStateV1(value); }
+export function defaultImageDevelopStateV1() {
 	return normalizeImageDevelopStateV1({ processVersion: 1, effects: [], masks: [], maskBindings: [],
 		geometry: { crop: null, rotationDegrees: 0, flipHorizontal: false, flipVertical: false } });
 }

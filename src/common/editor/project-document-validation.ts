@@ -37,10 +37,10 @@ export interface ProjectAudioAuthorityValidation {
 export function validateProjectDocument(
 	value: unknown,
 	audioAuthority: ProjectAudioAuthorityValidation = {},
-): ValidatedProjectDocument {
+) {
 	return validateDocument(value, audioAuthority, false);
 }
-export function validateProjectDocumentForFrameV2(value: unknown, audioAuthority: ProjectAudioAuthorityValidation = {}): ValidatedProjectDocument {
+export function validateProjectDocumentForFrameV2(value: unknown, audioAuthority: ProjectAudioAuthorityValidation = {}) {
 	return validateDocument(value, audioAuthority, true);
 }
 function validateDocument(value: unknown, audioAuthority: ProjectAudioAuthorityValidation, resourceV2: boolean): ValidatedProjectDocument {
@@ -67,7 +67,7 @@ function validateDocument(value: unknown, audioAuthority: ProjectAudioAuthorityV
 }
 
 /** Check the legacy audio authorities that a product replaces during construction. */
-export function validateLegacyProjectAudioAuthority(project: ProjectDataRecord): void {
+export function validateLegacyProjectAudioAuthority(project: ProjectDataRecord) {
 	const tracks = recordArray(project.tracks, 'project.tracks');
 	for (const track of tracks) {
 		if (track.type === 'audio') validateProjectEnvelope(track.envelope, `track ${String(track.id)}.envelope`);

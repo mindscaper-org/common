@@ -13,4 +13,4 @@ export function normalizeMotionTemporalSettings(value: unknown): MotionTemporalS
 	if (compareRationals(shutterOpenFrames, -1) < 0 || compareRationals(shutterCloseFrames, 1) > 0 || compareRationals(shutterOpenFrames, shutterCloseFrames) > 0) throw new RangeError('Shutter endpoints must be ordered within minus one through one frame.');
 	return freezeMotionValue({ shutterOpenFrames, shutterCloseFrames, samples: motionInteger(record.samples, 'temporal samples', 1, 64) });
 }
-export function motionDepthOfFieldSamples(value: unknown): number { return motionInteger(value, 'depth-of-field samples', 1, 64); }
+export function motionDepthOfFieldSamples(value: unknown) { return motionInteger(value, 'depth-of-field samples', 1, 64); }

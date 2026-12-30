@@ -92,19 +92,19 @@ export function createShortcutPlacementIndex(
 }
 
 /** Map an inventory location root onto the menubar entry that shows the same group. */
-export function menuCategoryId(root: string): string {
+export function menuCategoryId(root: string) {
 	return `menu:${root.toLowerCase().replace(/[^a-z0-9]+/gu, '-')}`;
 }
 
 /** Name one inventory location root, translated where the catalog carries it. */
-export function shortcutCategoryLabel(root: string, localization: unknown): string {
+export function shortcutCategoryLabel(root: string, localization: unknown) {
 	const key = shortcutCategoryMessageKey(root);
 	const label = shortcutCategoryCopyValue(key, localization);
 	return label === key ? root : label;
 }
 
 /** Retain the source identity alongside the rendered shortcut category label. */
-export function shortcutCategoryMessageKey(root: string): string {
+export function shortcutCategoryMessageKey(root: string) {
 	if (!root || root === OTHER_CATEGORY_KEY) return OTHER_CATEGORY_KEY;
 	return `shortcutCategory${root.split(/[^a-zA-Z0-9]+/u).filter(Boolean)
 		.map((part) => part[0].toUpperCase() + part.slice(1)).join('')}`;

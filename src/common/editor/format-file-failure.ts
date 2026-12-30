@@ -18,10 +18,10 @@ export function withFormatFileFailure<Failure extends Error>(error: Failure, fai
 		message: freezePresentationMessage(failure.message) }));
 	return error;
 }
-export function formatFileFailure(error: unknown): FormatFileFailure | undefined {
+export function formatFileFailure(error: unknown) {
 	return error instanceof Error ? failures.get(error) : undefined;
 }
-export function formatFileFailureMessage(error: unknown): LocalizedPresentationMessage | undefined {
+export function formatFileFailureMessage(error: unknown) {
 	return formatFileFailure(error)?.message;
 }
 function aborted(error: Error, seen: Set<object>, depth: number): boolean {

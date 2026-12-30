@@ -106,12 +106,12 @@ export class ProjectRepository implements ProjectRepositoryPort {
 		this.#sessionGuard = sessionGuard;
 	}
 
-	async createIfAbsent(project: ProjectDocument): Promise<ProjectDocument | null> {
+	async createIfAbsent(project: ProjectDocument) {
 		return this.#createIfAbsent(project, false);
 	}
 
 	/** Atomically create an imported project and publish only its referenced staged sources. */
-	async createForScapeImportIfAbsent(project: ProjectDocument, assertions?: StagedMediaAssertions): Promise<ProjectDocument | null> {
+	async createForScapeImportIfAbsent(project: ProjectDocument, assertions?: StagedMediaAssertions) {
 		return this.#createIfAbsent(project, true, assertions);
 	}
 
@@ -220,7 +220,7 @@ export class ProjectRepository implements ProjectRepositoryPort {
 		return committedProject;
 	}
 
-	async maintainCurrentProject(projectId: string, maintenance: ProjectPostCommitMaintenance): Promise<void> {
+	async maintainCurrentProject(projectId: string, maintenance: ProjectPostCommitMaintenance) {
 		if (!isNonEmptyString(projectId)) throw new TypeError('A project ID is required for maintenance.');
 		if (typeof maintenance !== 'function') throw new TypeError('Project maintenance must be a function.');
 		await maintenance();
@@ -322,7 +322,7 @@ export class ProjectRepository implements ProjectRepositoryPort {
 		return deleted;
 	}
 
-	deleteExact(project: ProjectDocument): Promise<boolean> {
+	deleteExact(project: ProjectDocument) {
 		return deleteExactProject(this.#port, project, this.#sessionGuard);
 	}
 
@@ -346,22 +346,22 @@ export class ProjectRepository implements ProjectRepositoryPort {
 	async restore(projectId: string, snapshot: Readonly<{
 		readonly current: ProjectDocument | null;
 		readonly revisions: readonly ProjectRevision[];
-	}>): Promise<void> {
+	}>) {
 		return restoreProjectSnapshot(this.#port, projectId, snapshot);
 	}
 
 	restoreIfCurrent(projectId: string, expected: ProjectDocument, snapshot: Readonly<{
 		readonly current: ProjectDocument | null;
 		readonly revisions: readonly ProjectRevision[];
-	}>): Promise<boolean> {
+	}>) {
 		return restoreProjectSnapshotIfCurrent(this.#port, projectId, expected, snapshot);
 	}
 
-	async delete(projectId: string): Promise<void> {
+	async delete(projectId: string) {
 		await this.#delete(projectId);
 	}
 
-	deleteSnapshot(project: ProjectDocument): Promise<boolean> {
+	deleteSnapshot(project: ProjectDocument) {
 		return this.#delete(project.id, compactProjectSourceMetadata(clone(project)));
 	}
 

@@ -46,7 +46,7 @@ export function videoProxyTimelineOwnership(
 	return result;
 }
 
-export function videoProxyTimingFingerprint(timing: BoundVideoSourceTimingView): string {
+export function videoProxyTimingFingerprint(timing: BoundVideoSourceTimingView) {
 	const info = boundVideoSourceTimingViewInfo(timing);
 	const digest = sha256.create();
 	digest.update(TEXT_ENCODER.encode(`${info.kind}:${info.frameCount};`));
@@ -61,7 +61,7 @@ export function videoProxyTimingFingerprint(timing: BoundVideoSourceTimingView):
 	return bytesToHex(digest.digest());
 }
 
-export function videoProxyScalarFingerprint(...values: readonly string[]): string {
+export function videoProxyScalarFingerprint(...values: readonly string[]) {
 	const digest = sha256.create();
 	for (const value of values) {
 		digest.update(TEXT_ENCODER.encode(value));

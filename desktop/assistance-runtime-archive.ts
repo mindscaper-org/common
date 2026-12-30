@@ -85,7 +85,7 @@ export async function extractAssistanceRuntimeArchive(
 	destination: string,
 	files: readonly AssistanceRuntimeArchiveFile[],
 	signal?: AbortSignal,
-): Promise<void> {
+) {
 	const stream = createReadStream(archivePath).pipe(createGunzip());
 	const reader = new ExactStreamReader(stream);
 	try {

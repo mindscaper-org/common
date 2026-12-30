@@ -47,12 +47,12 @@ export function parseId3Artwork(value: unknown): readonly Id3Artwork[] {
 	});
 }
 
-export function decodeArtworkData(value: string): Uint8Array<ArrayBuffer> {
+export function decodeArtworkData(value: string) {
 	return Uint8Array.from(atob(value), character => character.charCodeAt(0));
 }
 
 /** Filename proposals must satisfy APIC text and uniqueness rules before publication. */
-export function suggestId3ArtworkDescription(fileName: string, existing: readonly Id3Artwork[] = []): string {
+export function suggestId3ArtworkDescription(fileName: string, existing: readonly Id3Artwork[] = []) {
 	// eslint-disable-next-line no-control-regex
 	const stem = fileName.replace(/[\u0000-\u001f\u007f]/gu, ' ').slice(0, 4096) || 'Artwork';
 	const used = new Set(existing.map(picture => picture.description));

@@ -313,8 +313,7 @@ function admitRequest(
 ) {
 	if (!isNonArrayObject(value)) return null;
 	const record = value as Record<string, unknown>;
-	if (!sameKeys(record, ['owner', 'rootId', 'format'])) return null;
-	if (record.owner === null || typeof record.owner !== 'object') return null;
+	if (!sameKeys(record, ['owner', 'rootId', 'format']) || record.owner === null || typeof record.owner !== 'object') return null;
 	if (typeof record.rootId !== 'string' || record.rootId.length < 1
 		|| record.rootId.length > MAXIMUM_ROOT_ID_LENGTH || typeof record.format !== 'string') return null;
 	return Object.freeze({ owner: record.owner, rootId: record.rootId, format: record.format });

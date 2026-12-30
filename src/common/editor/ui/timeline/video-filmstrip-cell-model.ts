@@ -16,7 +16,7 @@ export function useVideoFilmstripCells(points: readonly ThumbnailPoint[], visibl
 	})), [points, visibleStartFrame, visibleEndFrame, sampleRate, pixelsPerSecond]);
 }
 
-export function formatThumbnailTime(seconds: number): string {
+export function formatThumbnailTime(seconds: number) {
 	const value = Math.max(0, Number(seconds) || 0);
 	const minutes = Math.floor(value / 60);
 	const remaining = Math.floor(value % 60);

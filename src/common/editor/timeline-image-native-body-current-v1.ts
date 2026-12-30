@@ -19,7 +19,7 @@ export function prepareFramescaperNativeImageBodyCurrentV1(value: unknown) {
 
 /** The same native body proof serves archive staging, export and transactional
  * resource audit. The complete source remains separate from its Source1 pack. */
-export async function validateFramescaperNativeImageBodyCurrentV1(value: unknown, bodyValue: unknown, external?: AbortSignal): Promise<void> {
+export async function validateFramescaperNativeImageBodyCurrentV1(value: unknown, bodyValue: unknown, external?: AbortSignal) {
 	const signal = captureRepairSignalV1(external); checkRepairSignalV1(signal);
 	const { source } = prepareFramescaperNativeImageBodyCurrentV1(value), body = canonicalMediaContentBlob(bodyValue);
 	const size = Number(Reflect.apply(Object.getOwnPropertyDescriptor(Blob.prototype, 'size')!.get!, body, []));

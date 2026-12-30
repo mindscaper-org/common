@@ -65,7 +65,7 @@ export function useTimelineTimeSelection(selection: { readonly startFrame: numbe
 	[startFrame, endFrame, sampleRate]);
 }
 
-export function useTimelineWaveformCacheMembership<Value>(cacheRef: RefObject<Map<string, Value>>, clipIds: ReadonlySet<string>): void {
+export function useTimelineWaveformCacheMembership<Value>(cacheRef: RefObject<Map<string, Value>>, clipIds: ReadonlySet<string>) {
 	useEffect(() => {
 		for (const id of cacheRef.current.keys()) if (!clipIds.has(id)) cacheRef.current.delete(id);
 	}, [cacheRef, clipIds]);
@@ -85,7 +85,7 @@ interface DurationProject {
 }
 
 export function useTimelineDocumentDuration<Project extends DurationProject>(project: Project | null, sampleRate: number,
-	calculate: (project: Project, sampleRate: number) => number): number {
+	calculate: (project: Project, sampleRate: number) => number) {
 	const id = project?.id; const clips = project?.clips; const tracks = project?.tracks;
 	const tempoMap = project?.tempoMap; const sequences = project?.sequences;
 	const primarySequenceId = project?.primarySequenceId; const schemaVersion = project?.schemaVersion;

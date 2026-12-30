@@ -46,7 +46,7 @@ export async function applyStandardDelaySelection(channels: readonly Float32Arra
 		for (let group = 0; group < channels.length; group += 2) {
 			await renderStaffPad({ channels: echoSource.slice(group, group + 2), sampleRate, transform }, runtime, {
 				isCancelled: context.isCancelled,
-				onChunk(chunk: Float32Array[], offset: number): void {
+				onChunk(chunk: Float32Array[], offset: number) {
 					for (let channel = 0; channel < chunk.length; channel++) shifted[group + channel].set(chunk[channel], offset);
 				},
 			});

@@ -6,7 +6,7 @@ type TimingPlan = Pick<ExactConsumerPlanCore, 'timebase' | 'output'>;
 /** Resolve a sequence position through the sample grid used by V13 preview and export. */
 export function sampleAtSequencePosition(
 	position: Readonly<{ num: number; den: number }>, plan: TimingPlan,
-): number {
+) {
 	const { sequenceRate, sampleRate } = plan.timebase;
 	return Math.round(position.num / position.den * sampleRate * sequenceRate.den / sequenceRate.num);
 }
@@ -15,7 +15,7 @@ export function sampleAtSequencePosition(
 export function outputAtSequencePosition(
 	position: Readonly<{ num: number; den: number }>, plan: TimingPlan,
 	outputRate = plan.output.frameRate,
-): number {
+) {
 	const sample = sampleAtSequencePosition(position, plan);
 	return Math.round(sample * outputRate.num / (plan.timebase.sampleRate * outputRate.den));
 }

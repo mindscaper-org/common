@@ -176,7 +176,7 @@ function unsupportedEffectParameterDescriptor(
 export function quantizeAutomationValueV21(
 	descriptor: ParameterDescriptor,
 	value: number,
-): number {
+) {
 	const finite = Number.isFinite(value) ? value : descriptor.defaultValue;
 	const clamped = Math.max(descriptor.minimum, Math.min(descriptor.maximum, finite));
 	const stepped = descriptor.step === null ? clamped : descriptor.minimum
@@ -190,7 +190,7 @@ export function quantizeAutomationValueV21(
 export function automationValueToNormalizedV21(
 	descriptor: ParameterDescriptor,
 	value: number,
-): number {
+) {
 	const bounded = quantizeAutomationValueV21({ ...descriptor, step: null }, value);
 	if (descriptor.maximum === descriptor.minimum) return 0;
 	if (descriptor.taper === 'logarithmic') {
@@ -209,7 +209,7 @@ export function automationValueToNormalizedV21(
 export function automationNormalizedToValueV21(
 	descriptor: ParameterDescriptor,
 	normalized: number,
-): number {
+) {
 	const amount = unit(normalized);
 	let value: number;
 	if (descriptor.maximum === descriptor.minimum) value = descriptor.minimum;

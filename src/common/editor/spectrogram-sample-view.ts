@@ -112,7 +112,7 @@ export function createSpectrogramSampleViews(
 	}
 	return sourceChannels.map((channel): SpectrogramSampleView => ({
 		length: frameCount,
-		sampleAt(index: number): number {
+		sampleAt(index: number) {
 			if (!Number.isSafeInteger(index)) return 0;
 			const localFrame = startFrame + index;
 			if (!isSafeIntegerInRange(localFrame, 0) || localFrame >= durationFrames) return 0;

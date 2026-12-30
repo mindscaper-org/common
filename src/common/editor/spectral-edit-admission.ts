@@ -319,7 +319,7 @@ export function inspectSpectralEditChannels(
 /** Normalize a test seam without allowing the production ceiling to rise. */
 export function normalizeSpectralEditMaximumUsefulBinaryBytes(
 	value: unknown = MAXIMUM_SPECTRAL_EDIT_USEFUL_BINARY_BYTES,
-): number {
+) {
 	if (typeof value !== 'number'
 		|| !Number.isSafeInteger(value)
 		|| value < 0

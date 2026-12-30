@@ -108,7 +108,7 @@ export function createVideoMediabunnyMuxer(
 	let decoderConfigObserved = false;
 
 	return Object.freeze({
-		async start(): Promise<void> {
+		async start() {
 			if (state !== 'pending') throw new Error('Video Mediabunny muxer can only start once.');
 			await session.start();
 			state = 'started';
@@ -116,7 +116,7 @@ export function createVideoMediabunnyMuxer(
 		async addVideoChunk(
 			chunk: VideoWebCodecsEncodedChunk,
 			metadata?: EncodedVideoChunkMetadata,
-		): Promise<void> {
+		) {
 			assertStarted(state);
 			const packet = videoPacket(chunk, videoChunkCount, request.frameRate);
 			const decoderConfig = metadata?.decoderConfig;
@@ -131,7 +131,7 @@ export function createVideoMediabunnyMuxer(
 			videoChunkCount += 1;
 			videoByteLength += packet.data.byteLength;
 		},
-		async addAudioPcm(chunkValue: VideoMediabunnyPcmChunk): Promise<void> {
+		async addAudioPcm(chunkValue: VideoMediabunnyPcmChunk) {
 			assertStarted(state);
 			if (!request.audio || typeof session.addAudio !== 'function') {
 				throw new Error('This video output has no audio track.');
@@ -162,7 +162,7 @@ export function createVideoMediabunnyMuxer(
 				decoderConfigObserved,
 			});
 		},
-		async cancel(): Promise<void> {
+		async cancel() {
 			if (state === 'canceled' || state === 'finalized') return;
 			state = 'canceled';
 			await session.cancel();

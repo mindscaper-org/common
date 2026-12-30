@@ -46,7 +46,7 @@ export async function saveProjectAttributionCsv(
 	report: ProjectAttributionReport,
 	projectTitle: unknown,
 	fileService: AttributionCsvFileService,
-): Promise<unknown> {
+) {
 	return fileService.saveFile({
 		purpose: 'attribution-csv',
 		suggestedName: `${safeFileSegment(projectTitle)}-attribution.csv`,

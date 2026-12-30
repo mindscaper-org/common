@@ -11,7 +11,7 @@ export function canonicalSourceCharacteristicsJson(value: unknown): string {
 		return `[${value.map(canonicalSourceCharacteristicsJson).join(',')}]`;
 	}
 	const entries = Object.entries(value as DataRecord)
-		.sort(([left], [right]) => (left < right ? -1 : 1));
+		.sort(([left], [right]) => left < right ? -1 : 1);
 	return `{${entries.map(([key, entry]) => (
 		`${JSON.stringify(key)}:${canonicalSourceCharacteristicsJson(entry)}`
 	)).join(',')}}`;

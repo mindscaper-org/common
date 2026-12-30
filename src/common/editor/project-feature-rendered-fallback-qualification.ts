@@ -29,7 +29,7 @@ const VIDEO_POLICIES: ReadonlySet<ProjectFeatureRenderedFallbackQualificationPol
 export function isProjectFeatureRenderedFallbackQualified(
 	qualification: ProjectFeatureRenderedFallbackQualification,
 	policy: ProjectFeatureRenderedFallbackQualificationPolicy,
-): boolean {
+) {
 	if (qualification.declaredDisposition !== 'rendered-fallback'
 		|| qualification.effectiveDisposition !== 'rendered-fallback') return false;
 	const wholeProjectAvailability = qualification.availability === 'unavailable'

@@ -126,7 +126,7 @@ export function admitNativeMediaTransferChunk(
 }
 
 /** How many more bytes the producer may send before the consumer acknowledges. */
-export function nativeMediaTransferCredit(stream: NativeMediaTransferStreamV1): number {
+export function nativeMediaTransferCredit(stream: NativeMediaTransferStreamV1) {
 	return Math.max(0, stream.windowBytes - stream.inFlightBytes);
 }
 
@@ -159,7 +159,7 @@ export function acknowledgeNativeMediaTransferBytes(
  * carried was acknowledged. Treating an unacknowledged tail as complete is how
  * a cancelled job's last frames get published.
  */
-export function nativeMediaTransferIsComplete(stream: NativeMediaTransferStreamV1): boolean {
+export function nativeMediaTransferIsComplete(stream: NativeMediaTransferStreamV1) {
 	return stream.finished && stream.inFlightBytes === 0
 		&& stream.acknowledgedBytes === stream.admittedBytes;
 }

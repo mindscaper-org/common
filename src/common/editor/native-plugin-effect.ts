@@ -39,7 +39,7 @@ export function normalizeNativePluginEffect(value: unknown): NativePluginRackEff
 	})
 }
 
-export function createNativePluginEffect(options: Readonly<Record<string, unknown>> = {}): NativePluginRackEffect {
+export function createNativePluginEffect(options: Readonly<Record<string, unknown>> = {}) {
 	return normalizeNativePluginEffect({
 		id: options.id ?? createStableId('native-plugin-effect'),
 		type: 'native-plugin',

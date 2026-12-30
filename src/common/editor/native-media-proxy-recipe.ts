@@ -178,7 +178,7 @@ export function planNativeMediaProxy(
  * editing; consuming one as the export source would ship the downscaled,
  * re-encoded stand-in as if it were the master.
  */
-export function assertNativeMediaExportSourceIsOriginal(role: unknown): void {
+export function assertNativeMediaExportSourceIsOriginal(role: unknown) {
 	if (role !== 'original') {
 		throw new NativeMediaProxyError('An export consumes the original source; a proxy is never its authority.');
 	}

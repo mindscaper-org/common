@@ -128,7 +128,7 @@ export function serializeEmbeddedExportChapters(
 	chapters: readonly EmbeddedExportChapter[],
 	outputSampleRate: number,
 	options: Readonly<{ includeTitles?: boolean }> = {},
-): string {
+) {
 	const normalized = normalizeEmbeddedExportChapters(chapters, outputSampleRate);
 	const lines = [';FFMETADATA1'];
 	for (const chapter of normalized) {

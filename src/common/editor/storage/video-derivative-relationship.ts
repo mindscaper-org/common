@@ -145,7 +145,7 @@ export function assertVideoDerivativeOriginalUnchanged(
 	record: StorageRecord | null,
 	sourceId: string,
 	expected: VerifiedVideoDerivativeOriginal,
-): void {
+) {
 	const current = optionalVerifiedVideoDerivativeOriginal(record, sourceId);
 	if (!current || current.sha256 !== expected.sha256
 		|| current.mediaContentToken !== expected.mediaContentToken) {
@@ -157,7 +157,7 @@ export function assertVideoDerivativeRecordBinding(
 	record: StorageRecord,
 	identity: Readonly<VideoDerivativeIdentity>,
 	original: VerifiedVideoDerivativeOriginal,
-): void {
+) {
 	if (record.key !== identity.key || record.sourceId !== identity.sourceId
 		|| record.timestamp !== identity.timestamp || record.type !== identity.type
 		|| record.derivativeBindingVersion !== identity.derivativeBindingVersion

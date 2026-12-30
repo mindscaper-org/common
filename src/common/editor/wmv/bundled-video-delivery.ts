@@ -10,17 +10,17 @@ export function isBundledVideoDelivery(value: unknown): value is BundledVideoDel
 	return isWmvExportFormat(value) || isLegacyVideoDelivery(value);
 }
 
-export function assertBundledVideoGeometry(format: BundledVideoDelivery, geometry: WmvGeometry): void {
+export function assertBundledVideoGeometry(format: BundledVideoDelivery, geometry: WmvGeometry) {
 	if (isWmvExportFormat(format)) assertWmvGeometry(geometry);
 	else assertLegacyVideoDeliveryGeometry(format, geometry);
 }
 
-export function assertBundledVideoAudio(format: BundledVideoDelivery, audio: WmvAudioGeometry): void {
+export function assertBundledVideoAudio(format: BundledVideoDelivery, audio: WmvAudioGeometry) {
 	assertWmvAudioGeometry(audio);
 	if (isLegacyVideoDelivery(format)) assertLegacyVideoDeliveryAudio(format, audio);
 }
 
-export function assertBundledVideoFrameCount(frameCount: number, { num, den }: WmvGeometry['frameRate']): void {
+export function assertBundledVideoFrameCount(frameCount: number, { num, den }: WmvGeometry['frameRate']) {
 	if (!isSafeIntegerInRange(frameCount, 1) || frameCount > 3600 * num / den) {
 		throw new RangeError('Bundled video export requires at least one picture and a duration up to one hour.');
 	}

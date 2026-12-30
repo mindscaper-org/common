@@ -265,7 +265,7 @@ export class DesktopPluginQuarantine {
 		return removed;
 	}
 
-	#restore(document: Record<string, unknown>): number {
+	#restore(document: Record<string, unknown>) {
 		let dropped = 0;
 		const now = this.#now();
 		const records = Array.isArray(document.quarantined) ? document.quarantined : [];

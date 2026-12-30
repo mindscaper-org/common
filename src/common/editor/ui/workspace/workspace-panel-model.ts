@@ -95,7 +95,7 @@ export function clampFloatingPanelGeometry(
 	};
 }
 
-export function workspacePanelLabel(copy: EditorCopy, panelId: string): string {
+export function workspacePanelLabel(copy: EditorCopy, panelId: string) {
 	const analyzerLabels: Record<string, string | undefined> = {
 		'project-bin': copy.panelProjectBin,
 		'video-preview': copy.panelVideoPreview,
@@ -118,10 +118,10 @@ export function workspacePanelLabel(copy: EditorCopy, panelId: string): string {
 	return copy[`panel${panelId[0].toUpperCase()}${panelId.slice(1)}`] || panelId;
 }
 
-export function workspaceDockLabel(copy: EditorCopy, dockId: string): string {
+export function workspaceDockLabel(copy: EditorCopy, dockId: string) {
 	return copy[`dock${dockId[0].toUpperCase()}${dockId.slice(1)}`] || dockId;
 }
 
-export function historyCommandLabel(copy: EditorCopy, entry: HistoryEntry): string {
+export function historyCommandLabel(copy: EditorCopy, entry: HistoryEntry) {
 	return historyOperationLabel(entry, copy);
 }

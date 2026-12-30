@@ -20,7 +20,7 @@ const CONTAINER_MARKERS = {
 	'mpeg4-visual': [],
 } as const satisfies Readonly<Record<LegacyVideoDelivery, readonly number[]>>;
 
-export function validateLegacyVideoOutput(prefix: Uint8Array, byteLength: number, format: LegacyVideoDelivery): void {
+export function validateLegacyVideoOutput(prefix: Uint8Array, byteLength: number, format: LegacyVideoDelivery) {
 	const matches = (offset: number, bytes: readonly number[]) => bytes.every((byte, index) => prefix[offset + index] === byte);
 	if (!Number.isSafeInteger(byteLength) || prefix.byteLength > byteLength || prefix.byteLength < 12
 		|| !matches(0, CONTAINER_MARKERS[format])) invalid();

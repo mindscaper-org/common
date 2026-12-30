@@ -52,7 +52,7 @@ export function folderContentSpans(project: FolderContentProject, trackIds: read
 }
 
 /** A folder edit never silently reaches an outside A/V partner or edits a locked descendant. */
-export function assertFolderContentEditable(project: FolderContentProject, trackIds: readonly string[]): void {
+export function assertFolderContentEditable(project: FolderContentProject, trackIds: readonly string[]) {
 	const tracks = new Set(trackIds);
 	if (project.tracks.some(track => tracks.has(track.id) && track.locked)) throw new FolderContentEditError('folderContentLocked', 'A track in this folder is locked.');
 	const clipIds = new Set(project.tracks.filter(track => tracks.has(track.id)).flatMap(track => track.clipIds ?? []));

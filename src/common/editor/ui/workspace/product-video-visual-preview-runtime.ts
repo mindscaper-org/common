@@ -163,7 +163,7 @@ export function createProductVideoVisualPreviewRuntime(
 export function bindProductVideoVisualPreviewRuntime(
 	owner: object,
 	runtime: ProductVideoVisualPreviewRuntime,
-): void {
+) {
 	if (!owner || (typeof owner !== 'object' && typeof owner !== 'function') || !RUNTIMES.has(runtime)) {
 		throw new TypeError('Only an exact product visual-preview runtime can be bound.');
 	}
@@ -173,14 +173,14 @@ export function bindProductVideoVisualPreviewRuntime(
 	}
 }
 
-export function productVideoVisualPreviewDocumentFor(owner: unknown): Document | undefined {
+export function productVideoVisualPreviewDocumentFor(owner: unknown) {
 	return owner && (typeof owner === 'object' || typeof owner === 'function')
 		? OWNER_DOCUMENTS.get(owner) : undefined;
 }
 
 export function productVideoVisualPreviewRuntimeFor(
 	owner: unknown,
-): ProductVideoVisualPreviewRuntime | null {
+) {
 	return owner && (typeof owner === 'object' || typeof owner === 'function')
 		? OWNER_RUNTIMES.get(owner) ?? null : null;
 }

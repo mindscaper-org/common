@@ -300,11 +300,11 @@ interface OwnedHost {
 const HOSTS = new WeakMap<object, OwnedHost>();
 
 /** Scan completion shares the same manager and native instances as the Effect menu. */
-export function openSoundscaperPluginManager(owner: object): void {
+export function openSoundscaperPluginManager(owner: object) {
 	HOSTS.get(owner)?.host.open('native-effect-manage');
 }
 
-export function openSoundscaperMidiInstrumentSettings(owner: object): void {
+export function openSoundscaperMidiInstrumentSettings(owner: object) {
 	HOSTS.get(owner)?.host.open('native-instrument-manage');
 }
 
@@ -319,7 +319,7 @@ export function useSoundscaperNativeServicesMenuRefresh(input: Readonly<{
 	locale?: string;
 	engine?: EnginePublicApi | null;
 	controller?: Parameters<typeof createSoundscaperNativeRendererBridge>[0]['controller'];
-}>): void {
+}>) {
 	useParallelStackMenuRefresh();
 	const bridge = resolveBridge(input);
 	const { controller } = input;
@@ -417,7 +417,7 @@ function soundscaperVampAnalyzerInput(input: Readonly<{
 	});
 }
 
-export function releaseSoundscaperNativeServicesWorkspaceRuntime(owner: object): void {
+export function releaseSoundscaperNativeServicesWorkspaceRuntime(owner: object) {
 	void releaseOwnedHost(owner).catch(reportRuntimeReleaseFailure);
 }
 
@@ -427,7 +427,7 @@ async function releaseOwnedHost(owner: object, expected: OwnedHost | null = null
 
 export async function releaseSoundscaperNativeServicesOwnedHost<Owned extends Readonly<{
 	host: Pick<SoundscaperNativeServicesSurfaceHost, 'dispose'>;
-}>>(hosts: WeakMap<object, Owned>, owner: object, expected: Owned | null = null): Promise<void> {
+}>>(hosts: WeakMap<object, Owned>, owner: object, expected: Owned | null = null) {
 	const owned = hosts.get(owner);
 	if (!owned || (expected !== null && owned !== expected)) return;
 	hosts.delete(owner);

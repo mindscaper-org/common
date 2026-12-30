@@ -36,7 +36,7 @@ export async function captureMediaAssetOpfsDirectoryBinding(directory: FileSyste
 /** One immutable witness, atomically published with its new path lease before create. */
 export async function addMediaAssetOpfsDirectoryBinding(
 	settings: IDBObjectStore, lease: BindingLease, admission: Readonly<MediaAssetOpfsDirectoryBindingAdmission>,
-): Promise<void> {
+) {
 	const owner = directoryAdmissions.get(admission);
 	if (!owner || !lease.path) throw new TypeError('An admitted native directory and exact path lease are required.');
 	const value = Object.freeze({ schemaVersion: 1, kind: 'media-asset-opfs-directory-binding',
@@ -48,7 +48,7 @@ export async function addMediaAssetOpfsDirectoryBinding(
 	}
 }
 
-export function isMediaAssetOpfsDirectoryBindingCloneRefusal(value: unknown): boolean {
+export function isMediaAssetOpfsDirectoryBindingCloneRefusal(value: unknown) {
 	return isObjectValue(value) && cloneRefusals.has(value);
 }
 
@@ -74,7 +74,7 @@ export async function readMediaAssetOpfsDirectoryBinding(settings: IDBObjectStor
 
 export async function matchesMediaAssetOpfsDirectoryBinding(
 	admission: Readonly<MediaAssetOpfsDirectoryBindingAdmission>, binding: Readonly<MediaAssetOpfsDirectoryBinding>,
-): Promise<boolean> {
+) {
 	return await directoryAdmissions.get(admission)?.compare(binding.value.directoryHandle) ?? false;
 }
 

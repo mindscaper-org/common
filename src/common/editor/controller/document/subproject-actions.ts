@@ -139,8 +139,7 @@ export function createSubprojectActions(runtime: SubprojectRuntime) {
 			if (options.id && initial.id !== options.id) continue;
 			const project = assertCurrent();
 			const link = readSubprojectLinks(project).find(candidate => candidate.id === initial.id);
-			if (!link || (!link.followLatest && !options.force)) continue;
-			if (proxySources && !proxySources.has(link.sourceId)) continue;
+			if (!link || (!link.followLatest && !options.force) || proxySources && !proxySources.has(link.sourceId)) continue;
 			if (!canAccessSubprojectLink(link, libraryId, desktopFiles)) {
 				if (options.force) throw new RangeError('Relink this subproject to resume updates.');
 				continue;

@@ -4,7 +4,7 @@ import type { NativePluginRegistryView } from '../../native-plugin-host-contract
 
 export interface MidiNativeInstrumentChoice { readonly installationId: string; readonly label: string }
 
-export function hasSelectedMidiInstrumentTrack(controller: unknown): boolean {
+export function hasSelectedMidiInstrumentTrack(controller: unknown) {
 	if (!controller || typeof controller !== 'object') return false;
 	const owner = controller as { readonly project?: { readonly tracks?: readonly { readonly id?: unknown }[] };
 		getSnapshot?: () => { readonly selectedTrackId?: unknown } };

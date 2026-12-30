@@ -78,7 +78,7 @@ const SUBSETS_BY_ID: ReadonlyMap<string, VideoBurnInFontSubset> = new Map(
 	VIDEO_BURN_IN_FONT_SUBSETS.map((subset) => [subset.id, subset]),
 );
 
-export function videoBurnInFontSubset(id: unknown): VideoBurnInFontSubset | null {
+export function videoBurnInFontSubset(id: unknown) {
 	return typeof id === 'string' ? SUBSETS_BY_ID.get(id) ?? null : null;
 }
 

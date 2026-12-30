@@ -58,7 +58,7 @@ export function writeParallelStackPreferences(
 		recording?: boolean;
 		storage?: Pick<Storage, 'setItem'> | null;
 	}> = {},
-): void {
+) {
 	if (options.playing === true || options.recording === true) {
 		throw new Error('Stop playback and recording before changing parallel effect processing.');
 	}

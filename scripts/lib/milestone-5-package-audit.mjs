@@ -294,9 +294,9 @@ function validateSourceAcquisitions(register, audited, engineeringScope) {
 	assert(JSON.stringify(register.sources.map(({ id }) => id)) === JSON.stringify(engineeringScope.sourceIds),
 		'Milestone 5 native source IDs are incomplete or out of order.');
 	for (const source of register.sources) {
-		assert((audited
+		assert(audited
 			? ['authenticated', 'not-materialized'].includes(source.authenticationStatus)
-			: source.authenticationStatus === 'pinned-metadata'),
+			: source.authenticationStatus === 'pinned-metadata',
 		`Milestone 5 native source ${source.id} has invalid audit state.`);
 	}
 	return register.sources;

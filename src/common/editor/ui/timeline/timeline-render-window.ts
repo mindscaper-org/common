@@ -33,7 +33,7 @@ export function resolveAnchoredTimelineScrollX({
 	scrollX,
 	renderScrollX,
 	viewportWidth,
-}: AnchoredTimelineScrollOptions): number {
+}: AnchoredTimelineScrollOptions) {
 	if (!Number.isFinite(scrollX) || !Number.isFinite(renderScrollX)) {
 		throw new TypeError('Timeline scroll positions must be finite.');
 	}
@@ -52,7 +52,7 @@ export function useAnchoredTimelineRenderScrollX({
 	pixelsPerSecond,
 	sampleRate,
 	resetToken,
-}: TimelineRenderWindowOptions): number {
+}: TimelineRenderWindowOptions) {
 	const anchorRef = useRef<TimelineRenderWindowAnchor | null>(null);
 	const previous = anchorRef.current;
 	const reset = previous === null

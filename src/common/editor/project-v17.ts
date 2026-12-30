@@ -43,11 +43,11 @@ export interface AudioEditorProjectV17Options
 /** Create the exact current document with canonical take/comp ownership. */
 export function createAudioEditorProjectV17(
 	options: AudioEditorProjectV17Options = {},
-): AudioEditorProjectV17 {
+) {
 	return createFoundation(options, false);
 }
 /** The current Frame constructor explicitly selects resource-capable leaves. */
-export function createFrameResourceProjectFoundationV2(options: AudioEditorProjectV17Options = {}): AudioEditorProjectV17 {
+export function createFrameResourceProjectFoundationV2(options: AudioEditorProjectV17Options = {}) {
 	return createFoundation(options, true);
 }
 /**

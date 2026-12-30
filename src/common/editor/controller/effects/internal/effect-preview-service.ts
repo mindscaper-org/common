@@ -164,7 +164,7 @@ export function createSelectionEffectPreviewService(runtime: SelectionEffectPrev
 		};
 		state.audacityPreviewCancel = cancelPreparing;
 		state.audacityEffectProcessing = true;
-		setLocalizedStatus(setStatus, copy, (copy.audacityPreviewProcessing ? "audacityPreviewProcessing" : "audacityProcessing"));
+		setLocalizedStatus(setStatus, copy, copy.audacityPreviewProcessing ? "audacityPreviewProcessing" : "audacityProcessing");
 		publishDocumentSnapshot();
 		try {
 			const [buffers, eq] = await Promise.all([
@@ -375,7 +375,7 @@ export function createSelectionEffectPreviewService(runtime: SelectionEffectPrev
 			engine.pause();
 			state.audacityPreviewSource = source;
 			source.start();
-			setLocalizedStatus(setStatus, copy, (copy.audacityPreviewPlaying ? "audacityPreviewPlaying" : "playing"), undefined, 'success');
+			setLocalizedStatus(setStatus, copy, copy.audacityPreviewPlaying ? "audacityPreviewPlaying" : "playing", undefined, 'success');
 			return matchEq ? { matchEqAnalysis: matchReports } : phaseCorrection ? { phaseCorrectionAnalysis: phaseReports } : true;
 		} catch (error) {
 			if ((error as Readonly<{ name?: string }>)?.name === 'AbortError') return false;
@@ -504,7 +504,7 @@ async function previewEqualizer(
 		if (state.audacityPreviewSource !== preview) return;
 		state.audacityPreviewSource = null;
 		preview.disconnect?.();
-		setLocalizedStatus(setStatus, copy, (copy.audacityPreviewComplete ? "audacityPreviewComplete" : "ready"), undefined, 'success');
+		setLocalizedStatus(setStatus, copy, copy.audacityPreviewComplete ? "audacityPreviewComplete" : "ready", undefined, 'success');
 		runtime.publishDocumentSnapshot();
 	};
 	state.audacityPreviewSource = preview;
@@ -523,7 +523,7 @@ async function previewEqualizer(
 		stopStaleSource(preview);
 		throw error;
 	}
-	setLocalizedStatus(setStatus, copy, (copy.audacityPreviewPlaying ? "audacityPreviewPlaying" : "playing"), undefined, 'success');
+	setLocalizedStatus(setStatus, copy, copy.audacityPreviewPlaying ? "audacityPreviewPlaying" : "playing", undefined, 'success');
 	return true;
 }
 
@@ -533,7 +533,7 @@ function attachPreviewSource(source: RuntimeValue, runtime: SelectionEffectPrevi
 		if (state.audacityPreviewSource !== source) return;
 		state.audacityPreviewSource = null;
 		source.disconnect?.();
-		setLocalizedStatus(setStatus, copy, (copy.audacityPreviewComplete ? "audacityPreviewComplete" : "ready"), undefined, 'success');
+		setLocalizedStatus(setStatus, copy, copy.audacityPreviewComplete ? "audacityPreviewComplete" : "ready", undefined, 'success');
 		publishDocumentSnapshot();
 	};
 }

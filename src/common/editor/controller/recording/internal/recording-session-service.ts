@@ -331,8 +331,7 @@ export function createRecordingSessionService(runtime: RecordingSessionServiceRu
 	}
 
 	function toggleRecordingPause() {
-		if (!state.recorder) return false;
-		if (state.recordingKind === 'take-cycle') return false;
+		if (!state.recorder || state.recordingKind === 'take-cycle') return false;
 		if (state.recordingPaused) {
 			if ((pausedLatencyFrames > 0 || (state.recordingTransportRate ?? 1) !== 1) && runtime.getTransportState?.() === 'paused'
 				&& state.recorder.resumeConfirmed && runtime.playTransport && runtime.getTransportContext) return resumeOnAudibleClock(state.recorder);

@@ -61,7 +61,7 @@ export function prepareLinearGraphicOverlayV1(placementValue: unknown, graphicVa
  * retain signed/HDR source samples, and leave zero-coverage pixels bit-exact.
  * The outer owner accounts for and retires source, glyph and destination. */
 export async function writeLinearGraphicOverlayV1(plan: PreparedLinearGraphicOverlayV1, sourceFrame: Readonly<LinearWorkingPixelFrameV1>,
-	graphicFrame: Readonly<PixelFrameV1>, target: Float32Array<ArrayBuffer>, signalValue?: AbortSignal): Promise<void> {
+	graphicFrame: Readonly<PixelFrameV1>, target: Float32Array<ArrayBuffer>, signalValue?: AbortSignal) {
 	const signal = captureRepairSignalV1(signalValue);
 	let state: Readonly<State>, graphic: ReturnType<typeof captureGraphic>, planes: ReturnType<typeof captureLinearOutputPlanesV1>;
 	try {

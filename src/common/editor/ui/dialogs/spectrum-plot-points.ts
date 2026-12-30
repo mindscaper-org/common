@@ -16,6 +16,6 @@ export function useSpectrumViewColumns<Curve extends SpectrumPlotInput>(curves: 
 	})), [curves, view]);
 }
 
-export function spectrumPlotPoints(columns: readonly number[]): string {
+export function spectrumPlotPoints(columns: readonly number[]) {
 	return columns.map((y, index) => `${index * SPECTRUM_PLOT_COLUMN_WIDTH},${y}`).join(' ');
 }

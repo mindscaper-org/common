@@ -120,8 +120,7 @@ export function createEditorEditService(runtime: EditServiceRuntime): HandleEdit
 				: resolveAudioEditorDefaultDelete(editingPreferences);
 			const allTracksRipple = action === 'cut-all-tracks-ripple' || action === 'delete-all-tracks-ripple'
 				|| ((action === 'cut' || action === 'delete') && preferredDelete.allTracks);
-			if (allTracksRipple && rippleSelectedItems(project, action.startsWith('cut'))) return;
-			if (runtime.handleSelectedLabelClipboard?.(action)) return;
+			if (allTracksRipple && rippleSelectedItems(project, action.startsWith('cut')) || runtime.handleSelectedLabelClipboard?.(action)) return;
 			if (action === 'split' && options.clipId !== undefined) {
 				const clipIds = collectRelatedClipIds(project, options.clipId);
 				return commitSplitAtFrames([normalizeTimelineFrame(engine.getPositionFrames())], null, clipIds);
@@ -269,8 +268,7 @@ export function createEditorEditService(runtime: EditServiceRuntime): HandleEdit
 				}
 				const clip = state.selectedClipId ? findClip(getProject(), state.selectedClipId) : null;
 				const sourceTrack = clip ? findClipTrack(getProject(), clip.id) : null;
-				if (!clip || !sourceTrack) return;
-				if (clip.avLinkId || clip.kind === 'video') return;
+				if (!clip || !sourceTrack || clip.avLinkId || clip.kind === 'video') return;
 				const split = prepareLinkedSplitCommand(
 					getProject(),
 					clip.id,

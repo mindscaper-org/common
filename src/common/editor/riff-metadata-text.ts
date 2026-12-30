@@ -6,7 +6,7 @@ const DOS437 = 'ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧�
 const DOS850 = 'ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜø£Ø×ƒáíóúñÑªº¿®¬½¼¡«»░▒▓│┤ÁÂÀ©╣║╗╝¢¥┐└┴┬├─┼ãÃ╚╔╩╦╠═╬¤ðÐÊËÈıÍÎÏ┘┌█▄¦Ì▀ÓßÔÒõÕµþÞÚÛÙýÝ¯´\u00ad±‗¾¶§÷¸°¨·¹³²■\u00a0';
 
 /** CSET declares the encoding of RIFF text, even when it follows the INFO list. */
-export function riffMetadataCodePage(payload: Uint8Array, littleEndian = true): number {
+export function riffMetadataCodePage(payload: Uint8Array, littleEndian = true) {
 	if (payload.byteLength < 8) throw new RangeError('The RIFF CSET chunk must contain its four 16-bit fields.');
 	return dataViewOf(payload).getUint16(0, littleEndian);
 }

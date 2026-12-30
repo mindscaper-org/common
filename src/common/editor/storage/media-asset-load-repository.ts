@@ -15,7 +15,7 @@ import { trimmedStringOr } from '../../foundation/scalar-admission.ts';
 const MISSING_MEDIA_MESSAGE = 'The requested local media asset is missing.';
 const throwIfAborted = createAbortGuard('Media storage was cancelled.');
 
-export function isMissingMediaAssetError(error: unknown): boolean {
+export function isMissingMediaAssetError(error: unknown) {
 	return (error instanceof Error && error.message === MISSING_MEDIA_MESSAGE) || opfsNativeExceptionName(error) === 'NotFoundError';
 }
 

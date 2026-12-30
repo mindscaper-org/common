@@ -34,7 +34,7 @@ export interface OpfsPcmReadView {
 
 const concurrencyByEntries = new WeakMap<readonly PcmContainerReadEntry[], Readonly<{ channelCount: number; maximum: 1 | 2 }>>();
 
-export function assertOpfsPcmChunkIndex(chunkIndex: number): void {
+export function assertOpfsPcmChunkIndex(chunkIndex: number) {
 	if (!isSafeIntegerInRange(chunkIndex, 0)) throw new RangeError(`Source storage chunk ${chunkIndex} does not exist.`);
 }
 
@@ -66,7 +66,7 @@ export function createOpfsPcmReadView(
 			if (!retainedFile) throw new Error('The OPFS PCM read view was released.');
 			return chunk;
 		},
-		release(): Promise<void> { retainedFile = null; retainedIndex = null; return Promise.resolve(); },
+		release() { retainedFile = null; retainedIndex = null; return Promise.resolve(); },
 	});
 }
 

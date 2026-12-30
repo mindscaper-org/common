@@ -62,7 +62,7 @@ export function createProjectFeatureCompatibilityNotice(
 export function projectFeatureAvailabilityLabel(
 	item: ProjectFeatureCompatibilityNoticeItem,
 	copy: ProjectFeatureCompatibilityCopy,
-): string {
+) {
 	return item.availability === 'unknown'
 		? copy.scapeCompatibilityUnknown
 		: copy.scapeCompatibilityUnavailable;
@@ -71,7 +71,7 @@ export function projectFeatureAvailabilityLabel(
 export function projectFeatureDispositionLabel(
 	item: ProjectFeatureCompatibilityNoticeItem,
 	copy: ProjectFeatureCompatibilityCopy,
-): string {
+) {
 	return item.declaredDisposition === 'rendered-fallback'
 		? copy.scapeCompatibilityRenderedFallback
 		: copy.scapeCompatibilityBypassed;

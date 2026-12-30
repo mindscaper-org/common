@@ -43,7 +43,7 @@ export function videoMime(value: unknown): string {
  * black and saying nothing. It used to accept only `#000000`, which made a
  * background the plan builder had already validated fail the whole export.
  */
-export function canonicalColor(value: unknown): string {
+export function canonicalColor(value: unknown) {
 	const color = normalizeVideoDeliveryColor(value, 'Video keyframe export backgroundColor');
 	if (!videoDeliveryColorChannels(color)) {
 		throw new TypeError(
@@ -53,7 +53,7 @@ export function canonicalColor(value: unknown): string {
 	return color;
 }
 
-export function digest(value: unknown): string {
+export function digest(value: unknown) {
 	if (typeof value !== 'string' || !SHA256.test(value)) {
 		throw new TypeError('Video source contentSha256 must be a lowercase SHA-256 digest.');
 	}
@@ -88,17 +88,17 @@ export function boolean(value: unknown, name: string): boolean {
 	return value;
 }
 
-export function nonNegativeInteger(value: unknown, name: string): number {
+export function nonNegativeInteger(value: unknown, name: string) {
 	return requireNonNegativeSafeInteger(value, name, true);
 }
 
-export function positiveInteger(value: unknown, name: string): number {
+export function positiveInteger(value: unknown, name: string) {
 	const result = nonNegativeInteger(value, name);
 	if (result === 0) throw new RangeError(`${name} must be positive.`);
 	return result;
 }
 
-export function projectSampleRate(value: unknown): number {
+export function projectSampleRate(value: unknown) {
 	const result = positiveInteger(value, 'sampleRate');
 	if (result < AUDIO_EDITOR_PROJECT_MINIMUM_SAMPLE_RATE
 		|| result > AUDIO_EDITOR_PROJECT_MAXIMUM_SAMPLE_RATE) {

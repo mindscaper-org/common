@@ -60,7 +60,7 @@ function findMenu(menus: readonly StatusHelpMenu[], id: string | null | undefine
 	return undefined;
 }
 
-export function statusHelpTransportCue(state: string, rate: number, recording: boolean, copy: Readonly<Record<string, string>>, locale: string): string {
+export function statusHelpTransportCue(state: string, rate: number, recording: boolean, copy: Readonly<Record<string, string>>, locale: string) {
 	if (recording) return copy.recording ?? '';
 	const label = copy[state === 'playing' ? 'statusHelpPlaying' : state === 'paused' ? 'statusHelpPaused' : 'statusHelpStopped'] ?? '';
 	if (!Number.isFinite(rate) || rate <= 0 || Math.abs(rate - 1) < 0.0005) return label;

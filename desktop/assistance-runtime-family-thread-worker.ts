@@ -338,8 +338,7 @@ function requestFrom(value: AssistanceRuntimeFamilyAdmittedJob) {
 }
 
 function validateWorkerEntry(value: unknown) {
-	if (value instanceof URL && value.protocol === 'file:') return value;
-	if (typeof value === 'string' && isAbsolute(value) && !value.includes('\0')) return value;
+	if (value instanceof URL && value.protocol === 'file:' || typeof value === 'string' && isAbsolute(value) && !value.includes('\0')) return value;
 	throw new TypeError('The runtime-family thread entry must be one absolute local file.');
 }
 

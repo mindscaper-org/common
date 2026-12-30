@@ -206,7 +206,7 @@ export function videoProxyClaimKey(
 	operationIdValue: unknown,
 	bodyKind: VideoProxyClaimBodyKind,
 	bodyKeyValue: unknown,
-): string {
+) {
 	const operationId = identifier(operationIdValue, 'claim operation id');
 	const bodyKey = storageKey(bodyKeyValue, bodyKind);
 	return `${CLAIM_KEY_PREFIX}${operationId}:${bodyKind}:${bodyKey}`;
@@ -345,7 +345,7 @@ function assertClaimsLive(
 export function sameVideoProxyClaim(
 	value: unknown,
 	expected: Readonly<VideoProxyClaimRecord>,
-): boolean {
+) {
 	try {
 		return JSON.stringify(normalizeVideoProxyClaimRecord(value)) === JSON.stringify(expected);
 	} catch {
@@ -353,7 +353,7 @@ export function sameVideoProxyClaim(
 	}
 }
 
-export function createVideoProxyClaimGeneration(): string {
+export function createVideoProxyClaimGeneration() {
 	const uuid = globalThis.crypto?.randomUUID?.();
 	if (!uuid) throw new Error('Secure random generation is required for video proxy claims.');
 	return `video-proxy-generation-${uuid}`;

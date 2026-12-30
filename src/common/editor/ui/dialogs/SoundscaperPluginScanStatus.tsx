@@ -3,7 +3,7 @@ import type { NativePluginScanSnapshot } from '../../controller/effects/native-p
 import type { NativePluginAvailability } from '../soundscaper-native-services-bridge.ts';
 import type { SoundscaperNativeServicesCopy } from '../soundscaper-native-services-copy.ts';
 
-export function canScanPluginFolders(plugins: NativePluginAvailability | null): boolean {
+export function canScanPluginFolders(plugins: NativePluginAvailability | null) {
 	return plugins?.enabled === true && !plugins.quarantined && plugins.payload.status === 'available'
 		&& plugins.consent.formats.some((format) => format.supported && format.granted && format.roots.some((root) => root.admitted));
 }

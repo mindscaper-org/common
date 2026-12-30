@@ -52,7 +52,7 @@ export interface TakeCompNumberEntry {
  * Value identity of the take geometry a dialog holds drafts for. Every snapshot publication
  * rebuilds the model objects, so drafts may only be discarded when this identity changes.
  */
-export function takeCompDialogDraftIdentity(group: TakeCompDialogGroupModel | null): string {
+export function takeCompDialogDraftIdentity(group: TakeCompDialogGroupModel | null) {
 	if (!group) return '';
 	return JSON.stringify([
 		group.id, group.startSample, group.endSample,

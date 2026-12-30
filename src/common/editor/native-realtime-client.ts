@@ -275,20 +275,20 @@ export function createNativeRealtimeClient(options: NativeRealtimeClientOptions)
 		 * is over whether or not the worklet acknowledges it, and a caller that
 		 * retries after a throw must not revoke the same generation twice.
 		 */
-		revoke(reason?: string): number {
+		revoke(reason?: string) {
 			if (disposed || attachedGeneration === 0) return 0;
 			attachedGeneration = 0;
 			return transport.revoke(reason);
 		},
 
 		/** Main supervises the helper and sees an exit the port may report later. */
-		notifyPeerLoss(): number {
+		notifyPeerLoss() {
 			if (disposed || attachedGeneration === 0) return 0;
 			attachedGeneration = 0;
 			return transport.notifyPeerLoss();
 		},
 
-		dispose(): void {
+		dispose() {
 			if (disposed) return;
 			disposed = true;
 			attachedGeneration = 0;

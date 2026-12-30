@@ -10,11 +10,11 @@ import {
 export function videoCaptionDeliveryUnavailable(
 	productId: unknown,
 	project: unknown,
-): boolean {
+) {
 	return productId === 'soundscaper'
 		&& isCurrentProjectSchemaIdentity(project, SOUNDSCAPER_PROJECT_SCHEMA_FAMILY);
 }
 
-export function framescaperVideoCaptionBurnInAvailable(productId: unknown, project: unknown): boolean {
+export function framescaperVideoCaptionBurnInAvailable(productId: unknown, project: unknown) {
 	return productId === 'framescaper' && isCurrentProjectSchemaIdentity(project, FRAMESCAPER_PROJECT_SCHEMA_FAMILY);
 }

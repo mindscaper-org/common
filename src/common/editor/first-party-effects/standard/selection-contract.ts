@@ -17,7 +17,7 @@ interface Options {
  * A running delay can retain a larger bounded reserve after its tail shrinks.
  */
 export function standardEffectStateBytes(type: StandardEffectType, params: Readonly<Record<string, unknown>>,
-	rate: number, channels: number): number {
+	rate: number, channels: number) {
 	if (!Number.isInteger(channels) || channels < 1 || channels > 32) throw new RangeError('channelCount must be between 1 and 32.');
 	if (!Number.isFinite(rate) || rate < 8000 || rate > 384000) throw new RangeError('sampleRate must be between 8000 and 384000 Hz.');
 	if (type === 'hum-removal') return humRemovalStateBytes(params, rate, channels);
@@ -34,7 +34,7 @@ export function standardEffectStateBytes(type: StandardEffectType, params: Reado
 
 /** Rendering, transferred input, output, persistence and the retained DSP state. */
 export function standardSelectionEffectPeakBytes(type: StandardEffectType, frames: number,
-	params: Readonly<Record<string, unknown>>, options: Options): number {
+	params: Readonly<Record<string, unknown>>, options: Options) {
 	const channels = options.channelCount ?? 2;
 	const rate = options.sampleRate ?? 48000;
 	if (!Number.isSafeInteger(frames) || frames < 1) throw new RangeError('inputFrames must be a positive safe integer.');

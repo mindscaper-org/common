@@ -9,7 +9,7 @@ export interface RecordingPreferences {
 	readonly soundActivation: SoundActivationPreferences;
 }
 
-export function validateRecordingPreferences(value: unknown): void {
+export function validateRecordingPreferences(value: unknown) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError('preferences.recording must be an object.');
 	}

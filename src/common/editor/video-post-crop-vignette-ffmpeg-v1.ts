@@ -5,7 +5,7 @@ import { assertPostCropVignetteFfmpegOperationV1 } from './video-post-crop-vigne
 /** Restore the untouched alpha plane before GEQ and final publication. Native
  * RGBA→GBRAP conversion otherwise rounds some alpha bytes before inspection.
  * This owner requires the exact locally compiled recipe, not caller text. */
-export function appendPostCropVignetteFfmpegOperationV1(context:Readonly<{filters:string[];inputLabel:string;outputLabel:string;operation:unknown}>):void {
+export function appendPostCropVignetteFfmpegOperationV1(context:Readonly<{filters:string[];inputLabel:string;outputLabel:string;operation:unknown}>) {
 	const {filters,inputLabel,outputLabel,operation}=context;assertPostCropVignetteFfmpegOperationV1(operation);
 	const red=`${outputLabel}_r`,green=`${outputLabel}_g`,blue=`${outputLabel}_b`,alpha=`${outputLabel}_a`;
 	const rgbSource=`${outputLabel}_rgb_source`,alphaSource=`${outputLabel}_alpha_source`,controlAlpha=`${outputLabel}_control_a`,outputAlpha=`${outputLabel}_output_a`;

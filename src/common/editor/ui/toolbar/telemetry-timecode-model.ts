@@ -16,7 +16,7 @@ export function sequenceDisplaySecondsAtSample(
 	sample: number,
 	view: SequenceTimingView,
 	sampleRate: number,
-): number {
+) {
 	const frame = sequenceFrameAtSample(sample, view.rate, sampleRate);
 	return (frame + view.startFrameCount) * view.rate.den / view.rate.num;
 }
@@ -25,7 +25,7 @@ export function sequenceDisplaySecondsAtSample(
 export function sequenceTimeCodeLabelAtDisplaySeconds(
 	seconds: number,
 	view: SequenceTimingView,
-): string {
+) {
 	const labelledFrame = Math.round(seconds * view.rate.num / view.rate.den);
 	return formatSequenceTimecode(
 		sequenceTimecodeFromFrameCount(labelledFrame, view.rate, view.dropFrame),

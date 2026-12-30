@@ -4,7 +4,7 @@ import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 /** Closed renderer-value validation shared by the native-services projections. */
 
-export function recordOrNull(value: unknown): Record<string, unknown> | null {
+export function recordOrNull(value: unknown) {
 	return isNonArrayObject(value)
 		? value as Record<string, unknown>
 		: null;
@@ -47,28 +47,28 @@ export function member<const Value extends string>(
 	return value as Value;
 }
 
-export function exactJobId(value: unknown): string {
+export function exactJobId(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{40}$/u.test(value)) {
 		throw new TypeError('A Framescaper native queue request requires an exact job id.');
 	}
 	return value;
 }
 
-export function exactOpaqueId(value: unknown, label: string): string {
+export function exactOpaqueId(value: unknown, label: string) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{16,64}$/u.test(value)) {
 		throw new TypeError(`A Framescaper native ${label} is invalid.`);
 	}
 	return value;
 }
 
-export function stableIdentifier(value: unknown, label: string): string {
+export function stableIdentifier(value: unknown, label: string) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u.test(value)) {
 		throw new TypeError(`A Framescaper native ${label} is invalid.`);
 	}
 	return value;
 }
 
-export function stableExtension(value: unknown): string {
+export function stableExtension(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-z0-9][a-z0-9]{0,15}$/u.test(value)) {
 		throw new TypeError('A Framescaper native watch extension is invalid.');
 	}
@@ -87,14 +87,14 @@ export function boundedText(value: unknown, label: string, maximum = 4_096): str
 	return value;
 }
 
-export function nonNegativeInteger(value: unknown, label: string): number {
+export function nonNegativeInteger(value: unknown, label: string) {
 	if (!Number.isSafeInteger(value) || (value as number) < 0) {
 		throw new RangeError(`A Framescaper native ${label} value is invalid.`);
 	}
 	return value as number;
 }
 
-export function positiveInteger(value: unknown, label: string): number {
+export function positiveInteger(value: unknown, label: string) {
 	const number = nonNegativeInteger(value, label);
 	if (number === 0) throw new RangeError(`A Framescaper native ${label} value must be positive.`);
 	return number;

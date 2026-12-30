@@ -7,7 +7,7 @@ import type { TimelineWaveformClip, TimelineWaveformSource } from './waveform-vi
 import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 /** Spectral PCM changes independently of the raw waveform's source geometry. */
-export function spectrogramProcessingKey(clip: TimelineWaveformClip): string {
+export function spectrogramProcessingKey(clip: TimelineWaveformClip) {
 	return JSON.stringify([clip.pitchCents ?? 0, clip.speedRatio ?? 1, Boolean(clip.linkPitchAndTempo),
 		Boolean(clip.preserveFormants), clip.renderCacheRevision ?? 0]);
 }

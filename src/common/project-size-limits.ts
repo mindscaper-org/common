@@ -8,7 +8,7 @@ export interface PortableProjectSizeLimitOptions {
 	readonly deviceMemory?: number;
 }
 
-export function getPortableProjectSizeLimit(options: PortableProjectSizeLimitOptions = {}): number {
+export function getPortableProjectSizeLimit(options: PortableProjectSizeLimitOptions = {}) {
 	if (options.opfs === false) return 64 * MEBIBYTE;
 	const memory = Number(options.deviceMemory);
 	if (options.mobile || (Number.isFinite(memory) && memory <= 4)) return 128 * MEBIBYTE;

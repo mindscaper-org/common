@@ -26,7 +26,7 @@ interface Options {
 }
 
 /** Present only complete finishing output; an unflattened layered result remains an explicit omission. */
-export function renderProductVideoCpuPreview(options: Options): void {
+export function renderProductVideoCpuPreview(options: Options) {
 	const { session, canvas } = options;
 	const fallback = (report: unknown) => { options.updateIssue(report); options.updateState('fallback'); };
 	if (!session) {
@@ -90,7 +90,7 @@ function fallbackReport(media: readonly LedgerLayer[], frame: ProductVideoVisual
 	return createVideoPreviewCompositorFallbackReport(layers);
 }
 
-export function presentProductVideoCpuFrame(canvas: Pick<HTMLCanvasElement, 'width' | 'height' | 'getContext'>, frame: CpuFrame): void {
+export function presentProductVideoCpuFrame(canvas: Pick<HTMLCanvasElement, 'width' | 'height' | 'getContext'>, frame: CpuFrame) {
 	const { width, height, pixels } = frame; const bytes = width * height * 4;
 	if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width < 1 || height < 1
 		|| !Number.isSafeInteger(bytes) || bytes > 64 * 1024 * 1024 || !(pixels instanceof Uint8Array) || pixels.byteLength !== bytes

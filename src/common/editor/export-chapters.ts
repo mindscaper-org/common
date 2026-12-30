@@ -111,7 +111,7 @@ export function resolveExportChapters(
  * rejects, or one whose boundaries all fall outside that span — is reported as
  * having none rather than failing the surface that asked.
  */
-export function exportChapterCount(projectValue: unknown, source: ExportChapterSource = 'labels', labelTrackId?: string): number {
+export function exportChapterCount(projectValue: unknown, source: ExportChapterSource = 'labels', labelTrackId?: string) {
 	try {
 		const resolved = chapterSource(source);
 		const range = chapterDeliveryRange(projectValue);

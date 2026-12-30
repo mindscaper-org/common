@@ -16,7 +16,7 @@ export function useExportDialogSubmission<Owner>(owner: Owner, onFailure: (cause
 		&& currentOwner.current === submission.owner;
 	return {
 		pending: pending !== null && pending.owner === owner && active.current === pending,
-		start(operation: () => unknown): void {
+		start(operation: () => unknown) {
 			if (currentOwner.current !== owner || active.current?.owner === owner) return;
 			const submission = { owner };
 			active.current = submission;

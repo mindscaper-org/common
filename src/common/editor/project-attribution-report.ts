@@ -237,8 +237,7 @@ function createMutableSourceReport(source: DataRecord): MutableSourceReport {
 }
 
 function finishSource(sourceId: string, entry: MutableSourceReport): ProjectAttributionSource | null {
-	if (entry.classification === 'recorded' || entry.classification === 'generated') return null;
-	if (entry.classification === 'derived' && entry.contributions.length === 0) return null;
+	if (entry.classification === 'recorded' || entry.classification === 'generated' || entry.classification === 'derived' && entry.contributions.length === 0) return null;
 	const sourceName = optionalString(entry.source.name) ?? sourceId;
 	return Object.freeze({
 		sourceId,

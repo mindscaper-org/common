@@ -101,7 +101,7 @@ export function projectFeatureVideoClipRenderV1Playback<Project extends object>(
 		videoEffects: Object.freeze([]),
 	});
 	const projectedClips = Object.freeze(clips.map((clip, index) => index === target.index ? projectedTarget : clip));
-	const projected = replaceDataProperties(projectRecord, { clips: projectedClips }) as unknown as Project;
+	const projected = replaceDataProperties(projectRecord, { clips: projectedClips }) as Project;
 	const metadata = Object.freeze({
 		schemaVersion: 1,
 		role: 'video-clip-render-v1',

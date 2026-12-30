@@ -46,7 +46,7 @@ export function normalizeStandardDelayParams(params: Readonly<Record<string, unk
 /** Each echo uses another streaming StaffPad pitch stage. Its hop-delivery
  * reserve is fixed, so arbitrary caller block boundaries cannot shift audio.
  */
-export function standardDelayPitchStageLatencyFrames(params: Readonly<Record<string, unknown>>, sampleRate: number): number {
+export function standardDelayPitchStageLatencyFrames(params: Readonly<Record<string, unknown>>, sampleRate: number) {
 	const next = normalizeStandardDelayParams(params);
 	if (Number(next.pitchShift) === 0) return 0;
 	const fft = 2 ** (12 + Math.round(Math.log2(sampleRate / 44100)));
@@ -57,24 +57,24 @@ export function standardDelayPitchStageLatencyFrames(params: Readonly<Record<str
 	return standardDelayPitchDeliveryFrames(next, sampleRate) + Math.trunc(Math.fround(latency * factor));
 }
 
-export function standardDelayPitchDeliveryFrames(params: Readonly<Record<string, unknown>>, sampleRate: number): number {
+export function standardDelayPitchDeliveryFrames(params: Readonly<Record<string, unknown>>, sampleRate: number) {
 	const fft = 2 ** (12 + Math.round(Math.log2(sampleRate / 44100)));
 	const ratio = 2 ** (Number(params.pitchShift ?? 0) / 12);
 	return Math.ceil(fft / 4 * Math.max(1, 1 / ratio)) + STANDARD_DELAY_STAFFPAD_BLOCK_FRAMES + 1;
 }
 
-export function standardDelayPitchQueueFrames(params: Readonly<Record<string, unknown>>, sampleRate: number): number {
+export function standardDelayPitchQueueFrames(params: Readonly<Record<string, unknown>>, sampleRate: number) {
 	const fft = 2 ** (12 + Math.round(Math.log2(sampleRate / 44100)));
 	return 2 ** Math.ceil(Math.log2(2 * (fft + standardDelayPitchDeliveryFrames(params, sampleRate))));
 }
 
-export function standardDelayLatencyFrames(params: Readonly<Record<string, unknown>>, sampleRate: number): number {
+export function standardDelayLatencyFrames(params: Readonly<Record<string, unknown>>, sampleRate: number) {
 	const next = normalizeStandardDelayParams(params);
 	return Number(next.mix) === 0 ? 0 : Number(next.echoes) * standardDelayPitchStageLatencyFrames(next, sampleRate);
 }
 
 /** Finite taps use the Nyquist bouncing interval pattern. */
-export function standardDelayTailSeconds(params: Readonly<Record<string, unknown>>, sampleRate = 48000): number {
+export function standardDelayTailSeconds(params: Readonly<Record<string, unknown>>, sampleRate = 48000) {
 	const next = normalizeStandardDelayParams(params);
 	if (Number(next.mix) === 0) return 0;
 	const echoes = Number(next.echoes);
@@ -88,7 +88,7 @@ export function standardDelayTailSeconds(params: Readonly<Record<string, unknown
  * history on shrink. Round toward the 64 MiB bound without rejecting a fit.
  */
 export function standardDelayCapacityFrames(params: Readonly<Record<string, unknown>>,
-	sampleRate: number, channelCount: number): number {
+	sampleRate: number, channelCount: number) {
 	if (!Number.isFinite(sampleRate) || sampleRate < 8000 || sampleRate > 384000) {
 		throw new RangeError('sampleRate must be between 8000 and 384000 Hz.');
 	}

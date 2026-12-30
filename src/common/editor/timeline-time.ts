@@ -45,13 +45,13 @@ export interface BreakpointMap {
 	readonly points: readonly Breakpoint[];
 }
 const MAX_BREAKPOINTS = 4_096;
-export function addRationals(left: RationalInput, right: RationalInput): Rational {
+export function addRationals(left: RationalInput, right: RationalInput) {
 	return publicRational(addFractions(bigFraction(left), bigFraction(right)));
 }
-export function subtractRationals(left: RationalInput, right: RationalInput): Rational {
+export function subtractRationals(left: RationalInput, right: RationalInput) {
 	return publicRational(subtractFractions(bigFraction(left), bigFraction(right)));
 }
-export function multiplyRationals(left: RationalInput, right: RationalInput): Rational {
+export function multiplyRationals(left: RationalInput, right: RationalInput) {
 	return publicRational(multiplyFractions(bigFraction(left), bigFraction(right)));
 }
 export function divideRationals(left: RationalInput, right: RationalInput): Rational {
@@ -59,9 +59,9 @@ export function divideRationals(left: RationalInput, right: RationalInput): Rati
 	if (divisor.numerator === 0n) throw new RangeError('Cannot divide by zero.');
 	return publicRational(divideFractions(bigFraction(left), divisor));
 }
-export function multiplyDivideRationals(left: RationalInput, right: RationalInput, divisor: RationalInput): Rational {
+export function multiplyDivideRationals(left: RationalInput, right: RationalInput, divisor: RationalInput) {
 	return publicRational(divideFractions(multiplyFractions(bigFraction(left), bigFraction(right)), bigFraction(divisor))); }
-export function addMultiplyDivideRationals(addend: RationalInput, left: RationalInput, right: RationalInput, divisor: RationalInput): Rational {
+export function addMultiplyDivideRationals(addend: RationalInput, left: RationalInput, right: RationalInput, divisor: RationalInput) {
 	return publicRational(addFractions(bigFraction(addend), divideFractions(multiplyFractions(bigFraction(left), bigFraction(right)), bigFraction(divisor)))); }
 export function compareRationalSum(left: RationalInput, right: RationalInput, target: RationalInput): -1 | 0 | 1 { const difference = subtractFractions(addFractions(bigFraction(left), bigFraction(right)), bigFraction(target)); return difference.numerator < 0n ? -1 : difference.numerator > 0n ? 1 : 0; }
 export function compareRationals(left: RationalInput, right: RationalInput): -1 | 0 | 1 {
@@ -73,7 +73,7 @@ export function roundRational(
 	denominator: number | bigint,
 	policy: TimeRoundingPolicy,
 	direction?: TimeRoundingDirection,
-): number {
+) {
 	const normalizedPolicy = roundingPolicy(policy, direction);
 	if (typeof numerator === 'number' && typeof denominator === 'number') {
 		const safeNumerator = safeInteger(numerator, 'numerator');
@@ -102,7 +102,7 @@ export function secondsToSampleFrame(
 	// from the identical value given as its equal Rational.
 	return fractionToInteger(frames, policy, direction) as SampleFrame;
 }
-export function sampleFrameToSeconds(frame: SampleFrame | number, sampleRate: number): number {
+export function sampleFrameToSeconds(frame: SampleFrame | number, sampleRate: number) {
 	return safeInteger(frame, 'frame') / positiveSafeInteger(sampleRate, 'sampleRate');
 }
 export function scaleSampleFrame(
@@ -111,7 +111,7 @@ export function scaleSampleFrame(
 	outputSampleRate: number,
 	policy: TimeRoundingPolicy = 'point',
 	direction?: TimeRoundingDirection,
-): SampleFrame {
+) {
 	return evaluateIntegerRatio(
 		[safeInteger(frame, 'frame'), positiveSafeInteger(outputSampleRate, 'outputSampleRate')],
 		[positiveSafeInteger(inputSampleRate, 'inputSampleRate')],
@@ -260,7 +260,7 @@ export function validateBreakpointMap(map: BreakpointMap): true {
 	}
 	return true;
 }
-export function evaluateBreakpointMap(map: BreakpointMap, outer: RationalInput): Rational {
+export function evaluateBreakpointMap(map: BreakpointMap, outer: RationalInput) {
 	return createBreakpointMapEvaluator(map)(outer);
 }
 export function createBreakpointMapEvaluator(map: BreakpointMap): (outer: RationalInput) => Rational {
@@ -290,7 +290,7 @@ export function createBreakpointMapEvaluator(map: BreakpointMap): (outer: Ration
 export function validatedHoldTempoEvents(
 	tempoMap: HoldTempoMap,
 	visit?: (beat: BigFraction, bpm: BigFraction, samplePosition: number | undefined) => void,
-): void {
+) {
 	if (!tempoMap || typeof tempoMap !== 'object' || !['musical', 'sampleLocked'].includes(tempoMap.mode)) {
 		throw new TypeError('A hold tempo map is required.');
 	}

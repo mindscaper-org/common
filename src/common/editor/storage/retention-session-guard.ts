@@ -95,7 +95,7 @@ export class RetentionSessionGuard {
 		return database;
 	}
 
-	async release(database: IDBDatabase | null): Promise<void> {
+	async release(database: IDBDatabase | null) {
 		this.#released = true;
 		try {
 			await Promise.allSettled([...this.#admissions]);
@@ -113,7 +113,7 @@ export class RetentionSessionGuard {
 		}
 	}
 
-	hasOtherMemorySession(): boolean {
+	hasOtherMemorySession() {
 		return this.#released || !this.#memorySessions.owners.has(this.#key)
 			|| this.#memorySessions.owners.size > 1;
 	}
@@ -186,7 +186,7 @@ export class RetentionSessionGuard {
 	}
 
 	/** Confirm browser-released owners before the separate atomic prune transaction. */
-	async reclaimStoppedSessions(database: IDBDatabase): Promise<void> {
+	async reclaimStoppedSessions(database: IDBDatabase) {
 		if (!this.#locks) return;
 		const records = await transact(database, 'settings', 'readonly', ({ settings }) => (
 			readSessionRecords(settings)
@@ -246,7 +246,7 @@ export class RetentionSessionGuard {
 		}
 	}
 
-	async #releaseHeldLock(): Promise<void> {
+	async #releaseHeldLock() {
 		this.#releaseLock?.();
 		this.#releaseLock = null;
 		await this.#lockRun?.catch(() => undefined);

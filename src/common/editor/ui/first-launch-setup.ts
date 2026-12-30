@@ -21,7 +21,7 @@ export interface FirstLaunchSetupStorage {
 	setItem(key: string, value: string): void;
 }
 
-export function firstLaunchSetupStorageKey(productId: string): string {
+export function firstLaunchSetupStorageKey(productId: string) {
 	return productStorageKey(FIRST_LAUNCH_SETUP_STORAGE_KEY, productId);
 }
 
@@ -50,7 +50,7 @@ export function readFirstLaunchSetup(
 export function isFirstLaunchSetupComplete(
 	productId: string,
 	storage?: FirstLaunchSetupStorage | null,
-): boolean {
+) {
 	return readFirstLaunchSetup(productId, storage) !== null;
 }
 
@@ -60,7 +60,7 @@ export function markFirstLaunchSetupComplete(
 	workspaceId: string | null,
 	storage: FirstLaunchSetupStorage | null | undefined = defaultStorage(),
 	now: () => string = () => new Date().toISOString(),
-): void {
+) {
 	try {
 		storage?.setItem(firstLaunchSetupStorageKey(productId), JSON.stringify({
 			completed: true,
@@ -73,7 +73,7 @@ export function markFirstLaunchSetupComplete(
 }
 
 /** The value browser suites seed so an already-set-up editor boots silently. */
-export function firstLaunchSetupSeedValue(workspaceId = 'modern'): string {
+export function firstLaunchSetupSeedValue(workspaceId = 'modern') {
 	return JSON.stringify({
 		completed: true,
 		workspaceId,

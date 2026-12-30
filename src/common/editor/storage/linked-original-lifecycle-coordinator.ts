@@ -117,7 +117,7 @@ export class LinkedOriginalLifecycleCoordinator {
 			?? (async (operation) => ({ admitted: true, value: await operation() }));
 	}
 
-	run<Value>(operation: () => PromiseLike<Value> | Value): Promise<Value> {
+	run<Value>(operation: () => PromiseLike<Value> | Value) {
 		return this.#enqueue(async () => {
 			try { return await operation(); }
 			finally { await this.#drainPending('retry'); }
@@ -233,7 +233,7 @@ export class LinkedOriginalLifecycleCoordinator {
 		});
 	}
 
-	clear(admission: LocalStoreClearAdmission): Promise<void> {
+	clear(admission: LocalStoreClearAdmission) {
 		return this.#enqueue(async () => {
 			try {
 				if (!this.#canRelease()) {
@@ -262,7 +262,7 @@ export class LinkedOriginalLifecycleCoordinator {
 
 	releaseUnused(
 		reference: LinkedOriginalLocatorReference,
-	): Promise<boolean> {
+	) {
 		return this.#enqueue(async () => {
 			const referenceToRelease = this.#resolver!.validateLocatorReference(reference);
 			try {
@@ -375,7 +375,7 @@ export class LinkedOriginalLifecycleCoordinator {
 		operation: LinkedOriginalCleanupOperation,
 		possible: readonly LinkedOriginalLocatorReference[] = [],
 		releaseExclusions?: ReadonlySet<string>,
-	): Promise<void> {
+	) {
 		if (!this.#canRelease() || (!possible.length && !this.#pending.size)) return;
 		const admittedPossible: LinkedOriginalLocatorReference[] = [];
 		const admissionFailures: unknown[] = [];

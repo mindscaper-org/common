@@ -13,7 +13,7 @@ export interface MotionSurface {
 }
 export const MOTION_MAXIMUM_SURFACE_PIXELS = 16_777_216;
 
-export function motionSurfaceLength(width: number, height: number): number {
+export function motionSurfaceLength(width: number, height: number) {
 	if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width < 1 || height < 1 || width * height > MOTION_MAXIMUM_SURFACE_PIXELS) {
 		throw new RangeError('Motion surface dimensions exceed the positive 16-megapixel working-surface budget.');
 	}
@@ -28,7 +28,7 @@ export function createMotionSurface(width: number, height: number, color: Motion
 	}
 	return Object.freeze({ width, height, pixels, colorSpace: 'linear-rec709-d65', alphaMode: 'premultiplied' });
 }
-export function validateMotionSurface(surface: MotionSurface): void {
+export function validateMotionSurface(surface: MotionSurface) {
 	if (surface.colorSpace !== 'linear-rec709-d65' || surface.alphaMode !== 'premultiplied' || !(surface.pixels instanceof Float32Array)
 		|| surface.pixels.length !== motionSurfaceLength(surface.width, surface.height)) throw new TypeError('Invalid motion working-surface contract.');
 	for (let i = 0; i < surface.pixels.length; i += 4) {
@@ -37,7 +37,7 @@ export function validateMotionSurface(surface: MotionSurface): void {
 		for (let c = 0; c < 3; c++) if (!Number.isFinite(surface.pixels[i + c]) || surface.pixels[i + c] < 0 || surface.pixels[i + c] > alpha + 1e-6) throw new RangeError('Invalid premultiplied SDR motion pixel.');
 	}
 }
-export function motionBlendChannel(backdrop: number, source: number, mode: MotionBlendMode): number {
+export function motionBlendChannel(backdrop: number, source: number, mode: MotionBlendMode) {
 	switch (mode) {
 		case 'normal': return source;
 		case 'multiply': return backdrop * source;
@@ -51,7 +51,7 @@ export function motionBlendChannel(backdrop: number, source: number, mode: Motio
 	}
 }
 /** Source-over coverage with separable blending of unassociated colors. Mutates only destination pixels. */
-export function compositeMotionSurfaces(destination: MotionSurface, source: MotionSurface, mode: MotionBlendMode, opacity: number): void {
+export function compositeMotionSurfaces(destination: MotionSurface, source: MotionSurface, mode: MotionBlendMode, opacity: number) {
 	if (destination.width !== source.width || destination.height !== source.height || !Number.isFinite(opacity)) throw new RangeError('Motion composite dimensions/opacity are invalid.');
 	const weight = clampNumber(opacity, 0, 1);
 	for (let i = 0; i < destination.pixels.length; i += 4) {
@@ -63,10 +63,10 @@ export function compositeMotionSurfaces(destination: MotionSurface, source: Moti
 		destination.pixels[i + 3] = as + ab * (1 - as);
 	}
 }
-export function decodeMotionChannel(value: number, space: 'srgb' | 'rec709'): number {
+export function decodeMotionChannel(value: number, space: 'srgb' | 'rec709') {
 	return decodeVideoChannel(value, space);
 }
-export function encodeMotionChannel(value: number, space: 'srgb' | 'rec709'): number {
+export function encodeMotionChannel(value: number, space: 'srgb' | 'rec709') {
 	return encodeVideoChannel(value, space);
 }
 /** Encoding occurs after unpremultiplication; zero-alpha colors are canonical zero. */
@@ -92,7 +92,7 @@ export function motionSurfaceFromRgba8(width: number, height: number, encoded: U
 	}
 	return surface;
 }
-export function assertMotion2DMatrix(matrix: MotionMatrix4): void {
+export function assertMotion2DMatrix(matrix: MotionMatrix4) {
 	if ([2, 3, 6, 7, 8, 9, 11, 14].some((index) => Math.abs(matrix[index]) > 1e-10) || Math.abs(matrix[10] - 1) > 1e-10 || Math.abs(matrix[15] - 1) > 1e-10) {
 		throw new Error('Unsupported 3D motion transform; a camera-capable renderer is required.');
 	}

@@ -47,26 +47,26 @@ export class MediaCatalogOriginalRepositoryV1 {
 		this.#lifecycle = lifecycle;
 	}
 
-	retain(catalogId: string, references: unknown, options: CustodyOptions = {}): Promise<void> {
+	retain(catalogId: string, references: unknown, options: CustodyOptions = {}) {
 		return this.#run((signal) => this.#retain(catalogOriginalId(catalogId), null, references, { signal }), options.signal);
 	}
-	stage(catalogId: string, importId: string, references: unknown, options: CustodyOptions = {}): Promise<void> {
+	stage(catalogId: string, importId: string, references: unknown, options: CustodyOptions = {}) {
 		return this.#run((signal) => this.#retain(catalogOriginalId(catalogId), catalogOriginalId(importId), references, { signal }), options.signal);
 	}
-	release(catalogId: string, photoIds: unknown, options: CustodyOptions = {}): Promise<void> {
+	release(catalogId: string, photoIds: unknown, options: CustodyOptions = {}) {
 		return this.#run((signal) => this.#release(catalogOriginalId(catalogId), null, photoIds, { signal }), options.signal);
 	}
-	releaseStaged(catalogId: string, importId: string, photoIds: unknown, options: CustodyOptions = {}): Promise<void> {
+	releaseStaged(catalogId: string, importId: string, photoIds: unknown, options: CustodyOptions = {}) {
 		return this.#run((signal) => this.#release(catalogOriginalId(catalogId), catalogOriginalId(importId), photoIds, { signal }), options.signal);
 	}
 
-	promote(catalogId: string, importId: string, photoIds: unknown, options: CustodyOptions = {}): Promise<void> {
+	promote(catalogId: string, importId: string, photoIds: unknown, options: CustodyOptions = {}) {
 		return this.#run((signal) => this.#promote(catalogId, importId, photoIds, { signal }), options.signal);
 	}
-	readPage(query: CatalogOriginalPageQueryV1, options: CustodyOptions = {}): Promise<CatalogOriginalRootPageV1> {
+	readPage(query: CatalogOriginalPageQueryV1, options: CustodyOptions = {}) {
 		return this.#run((signal) => this.#readPage(query, { signal }), options.signal);
 	}
-	findDigestPage(sha256: string, afterAssetId: string | null = null, options: CustodyOptions = {}): Promise<MediaDigestPageV1> {
+	findDigestPage(sha256: string, afterAssetId: string | null = null, options: CustodyOptions = {}) {
 		return this.#run((signal) => this.#findDigestPage(sha256, afterAssetId, { signal }), options.signal);
 	}
 

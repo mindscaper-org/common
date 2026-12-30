@@ -101,7 +101,7 @@ function planPreparedQuality(collect: ReturnType<typeof prepareRepositoryModuleP
 	return boundProductQualityRunners(selected);
 }
 
-export function writeQualityWorkflowPlan(root: string): void {
+export function writeQualityWorkflowPlan(root: string) {
 	const bases = JSON.parse(process.env.SCAPE_QUALITY_BASES || '{}') as Record<string, string | null>;
 	const repositoryBase = process.env.SCAPE_PULL_REQUEST_BASE || bases.repository || null;
 	const collect = prepareRepositoryModulePlans(root);

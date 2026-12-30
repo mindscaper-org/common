@@ -51,7 +51,7 @@ export function createImageDevelopResourceReachabilityCurrentV1(): Readonly<Imag
 			insert(brushes, normalizeBrushMaskResourceReferenceV1(input.sourceRef), 'brush');
 		}
 		mergeMaps(luts, brushes);
-	}, merge(value: unknown): void {
+	}, merge(value: unknown) {
 		open();
 		const packet = isObjectValue(value) ? states.get(value) : undefined;
 		if (!packet) throw new TypeError('Resource merge requires a genuine scalar collector.');

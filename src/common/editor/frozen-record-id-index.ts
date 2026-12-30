@@ -20,7 +20,7 @@ export function frozenRecordIdIndex<Item extends { readonly id: string }>(value:
 }
 
 /** Check publication replacement without invoking a newly installed getter. */
-export function hasOwnDataValue(value: object, key: string, expected: unknown): boolean {
+export function hasOwnDataValue(value: object, key: string, expected: unknown) {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
 	return Boolean(isDataPropertyDescriptor(descriptor) && descriptor.value === expected);
 }

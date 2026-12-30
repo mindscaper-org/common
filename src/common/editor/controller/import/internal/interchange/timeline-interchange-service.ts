@@ -152,8 +152,7 @@ export function createTimelineInterchangeService(runtime: NativeProjectServiceRu
 					midiSourceProblems.delete(reference.id);
 					return true;
 				};
-				if (reference.blob && await consume(reference.blob)) continue;
-				if (reference.noAuthoredLocator) continue;
+				if (reference.blob && await consume(reference.blob) || reference.noAuthoredLocator) continue;
 				const embedded = bundle ? await bundle.readMedia(reference.path) : null;
 				if (embedded && await consume(embedded)) continue;
 				let selectedHandled = false;

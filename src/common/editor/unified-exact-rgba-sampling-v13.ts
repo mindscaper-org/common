@@ -39,7 +39,7 @@ export function writeUnifiedExactRgbaSampleV13(
 	y: number,
 	target: Uint8Array,
 	offset: number,
-): void {
+) {
 	const { width, height, pixels } = frame;
 	const x0 = Math.floor(x);
 	const y0 = Math.floor(y);

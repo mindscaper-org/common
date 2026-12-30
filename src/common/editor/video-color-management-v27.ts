@@ -281,9 +281,9 @@ export function applyPreparedManagedSdrGradeStackLinearChannelsV1(
 	const channel = (value: number, index: number): number => bounded(
 		value, 0, 1, `managed SDR RGBA channel ${index}`,
 	);
-	const decode = (value: number) => (prepared.decoding === 'linear' ? value : decodeTransfer(
+	const decode = (value: number) => prepared.decoding === 'linear' ? value : decodeTransfer(
 		prepared.limitedRange ? limitedToFull(value) : value, prepared.transfer,
-	));
+	);
 	let linear = [
 		decode(channel(redValue, 0)), decode(channel(greenValue, 1)), decode(channel(blueValue, 2)),
 	];

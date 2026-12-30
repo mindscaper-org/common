@@ -110,7 +110,7 @@ const MODULE_LOAD_FAILURE_PATTERNS = Object.freeze([
 ]);
 
 /** Whether a rejection is a chunk that never arrived, rather than a fault inside one. */
-export function isModuleLoadFailure(error: unknown): boolean {
+export function isModuleLoadFailure(error: unknown) {
 	const message = error instanceof Error ? error.message
 		: stringOr(error, '');
 	if (!message) return false;
@@ -158,7 +158,7 @@ export async function probeStaleBuild(options: StaleBuildProbeOptions): Promise<
  * Each step is independently guarded. A browser that refuses one of them still
  * gets the reload, which is the step that can actually recover the tab.
  */
-export async function discardStaleBuild(options: DiscardStaleBuildOptions): Promise<void> {
+export async function discardStaleBuild(options: DiscardStaleBuildOptions) {
 	const documentUrl = options.documentUrl ?? globalThis.location?.href;
 	const cacheStorage = options.cacheStorage ?? (globalThis.caches as ShellCacheStorage | undefined);
 	if (cacheStorage) {

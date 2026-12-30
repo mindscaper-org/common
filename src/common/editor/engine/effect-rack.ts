@@ -111,8 +111,8 @@ export function effectRackLatencyFrames(
 	effects: readonly EngineEffect[] | null | undefined,
 	sampleRate = DEFAULT_SAMPLE_RATE,
 ): number {
-	return (arrayOrEmpty(effects)).reduce((total, effect) => (
-		total + ((!effect || effect.enabled === false || effect.bypassed === true)
+	return arrayOrEmpty(effects).reduce((total, effect) => (
+		total + (!effect || effect.enabled === false || effect.bypassed === true
 			? 0
 			: effectLatencyFrames(effect, sampleRate))
 	), 0);

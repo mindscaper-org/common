@@ -23,7 +23,7 @@ export type ScapeProjectJsonToken = string | number | boolean | null | symbol
 	| Readonly<{ serialized: string }> | Readonly<{ encoded: object }>;
 type EmitJsonToken = (token: ScapeProjectJsonToken) => void;
 
-export function serializeScapeProjectJsonTokens(tokens: readonly ScapeProjectJsonToken[]): string {
+export function serializeScapeProjectJsonTokens(tokens: readonly ScapeProjectJsonToken[]) {
 	return tokens.map((token) => {
 		if (typeof token === 'symbol') return JSON_PUNCTUATION.get(token)!;
 		if (token && typeof token === 'object') return 'serialized' in token ? token.serialized : JSON.stringify(token.encoded);
@@ -264,7 +264,7 @@ function encodedBinaryTag(bytes: Uint8Array, type: BinaryDescriptor['type'], id:
 	return { [BINARY_TAG]: { schemaVersion: BINARY_DESCRIPTOR_SCHEMA_VERSION, id, type, byteLength: bytes.byteLength, base64: encodeBase64(bytes) } };
 }
 
-export function admitTraversal(depth: number, budget: Pick<BinaryBudget, 'limits' | 'nodes'>): void {
+export function admitTraversal(depth: number, budget: Pick<BinaryBudget, 'limits' | 'nodes'>) {
 	if (depth > budget.limits.maximumTraversalDepth) {
 		throw new RangeError('The Scape project exceeds the binary traversal depth limit.');
 	}
@@ -274,13 +274,13 @@ export function admitTraversal(depth: number, budget: Pick<BinaryBudget, 'limits
 	}
 }
 
-export function assertChildrenFitTraversal(childCount: number, budget: Pick<BinaryBudget, 'limits' | 'nodes'>): void {
+export function assertChildrenFitTraversal(childCount: number, budget: Pick<BinaryBudget, 'limits' | 'nodes'>) {
 	if (childCount > budget.limits.maximumTraversalNodes - budget.nodes) {
 		throw new RangeError('The Scape project exceeds the binary traversal node limit.');
 	}
 }
 
-export function admitBinary(byteLength: number, budget: Pick<BinaryBudget, 'limits' | 'payloadCount' | 'totalPayloadBytes'>): void {
+export function admitBinary(byteLength: number, budget: Pick<BinaryBudget, 'limits' | 'payloadCount' | 'totalPayloadBytes'>) {
 	if (byteLength > budget.limits.maximumPayloadBytes) {
 		throw new RangeError('A Scape opaque binary payload exceeds its byte limit.');
 	}

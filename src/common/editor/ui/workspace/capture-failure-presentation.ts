@@ -15,9 +15,9 @@ const UNAVAILABLE_KEYS: Readonly<Record<CaptureRuntimeUnavailableReason, keyof t
 	'durable-storage-unavailable': 'captureUnavailableStorage', 'media-probe-unavailable': 'captureUnavailableProbe',
 	'unsupported-platform': 'captureUnavailablePlatform', 'runtime-error': 'captureUnavailableRuntime',
 });
-export function captureFailureLabel(code: CaptureFailureCode, copy: Readonly<Record<string, string | undefined>>): string {
+export function captureFailureLabel(code: CaptureFailureCode, copy: Readonly<Record<string, string | undefined>>) {
 	const key = FAILURE_KEYS[code]; return copy[key] ?? ENGLISH[key];
 }
-export function captureUnavailableLabel(reason: CaptureRuntimeUnavailableReason, copy: Readonly<Record<string, string | undefined>>): string {
+export function captureUnavailableLabel(reason: CaptureRuntimeUnavailableReason, copy: Readonly<Record<string, string | undefined>>) {
 	const key = UNAVAILABLE_KEYS[reason]; return copy[key] ?? ENGLISH[key];
 }

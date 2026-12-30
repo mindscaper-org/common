@@ -37,12 +37,12 @@ export function alacConfiguration(cookie: Uint8Array<ArrayBuffer>, channelLayout
 	return { cookie, channelLayout, packetFrames, bitDepth, channelCount, sampleRate };
 }
 
-export function validateAlacPacketSize(size: number, configuration: AlacConfiguration): void {
+export function validateAlacPacketSize(size: number, configuration: AlacConfiguration) {
 	const maximumSize = configuration.packetFrames * configuration.channelCount * Math.ceil(configuration.bitDepth / 8) + 64;
 	if (size < 1 || size > maximumSize) invalidAlac();
 }
 
-export function alacLastPacketFrames(frameCount: number, packetCount: number, packetFrames: number): number {
+export function alacLastPacketFrames(frameCount: number, packetCount: number, packetFrames: number) {
 	const finalFrames = frameCount - (packetCount - 1) * packetFrames;
 	if (packetCount < 1 || packetCount > MAX_ALAC_PACKETS || !Number.isSafeInteger(finalFrames)
 		|| finalFrames < 1 || finalFrames > packetFrames) invalidAlac();

@@ -339,7 +339,7 @@ export class EncodedCaptureSpoolRepository {
 		await this.#assertCurrent(record);
 	}
 
-	async delete(expectedValue: EncodedCaptureSpoolRecord): Promise<void> {
+	async delete(expectedValue: EncodedCaptureSpoolRecord) {
 		let expected = normalizeRecord(expectedValue);
 		if (expected.state === 'adopted') {
 			throw new Error('Adopted encoded capture bytes must be released through the immutable media lifecycle.');
@@ -361,7 +361,7 @@ export class EncodedCaptureSpoolRepository {
 		}
 	}
 
-	async releaseAdopted(expectedValue: EncodedCaptureSpoolRecord): Promise<void> {
+	async releaseAdopted(expectedValue: EncodedCaptureSpoolRecord) {
 		const expected = normalizeRecord(expectedValue);
 		if (expected.state !== 'adopted' || expected.adoptedMediaId !== expected.sourceId) {
 			throw new Error('Only an adopted encoded capture spool can release its manifest ownership.');

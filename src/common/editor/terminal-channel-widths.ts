@@ -59,12 +59,12 @@ interface PanProject extends TerminalWidthProject {
 }
 
 /** Preserve channel identity where the engine deliberately suspends stereo pan. */
-export function stereoStripPanAvailable(channelCount: number, admMode: unknown): boolean {
+export function stereoStripPanAvailable(channelCount: number, admMode: unknown) {
 	return channelCount <= 2 && admMode !== 'authored' && admMode !== 'passthrough';
 }
 
 /** The controls and automation selector must offer only an audible strip pan. */
-export function projectStripPanAvailable(projectValue: unknown, strip: StripRef): boolean {
+export function projectStripPanAvailable(projectValue: unknown, strip: StripRef) {
 	const project = projectValue as PanProject | null | undefined;
 	const mode = project?.metadata?.adm?.mode;
 	if (!stereoStripPanAvailable(2, mode)) return false;

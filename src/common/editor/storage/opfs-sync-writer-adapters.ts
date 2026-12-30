@@ -56,7 +56,7 @@ export function syncPcmWriter(
 	remove: () => Promise<void>,
 ): OpfsPcmWriter {
 	const writable = {
-		async write(input: unknown): Promise<void> {
+		async write(input: unknown) {
 			const bytes = binaryBytes(input);
 			for (let offset = 0; offset < bytes.byteLength; offset += MAXIMUM_OPFS_SYNC_CHUNK_BYTES) {
 				await writer.write(bytes.subarray(offset, Math.min(bytes.byteLength, offset + MAXIMUM_OPFS_SYNC_CHUNK_BYTES)));

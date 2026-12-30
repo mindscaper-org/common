@@ -23,11 +23,11 @@ export function createMidiTempoTimeline(tempos: readonly MidiFileTempo[], sample
 	for (const tempo of sorted) appendTempo(tempo);
 	return {
 		appendTempo,
-		frameToBeat(frame: number): number {
+		frameToBeat(frame: number) {
 			const segment = findSegment(segments, frame, 'frame');
 			return segment.beat + (frame - segment.frame) / sampleRate * segment.bpm / 60;
 		},
-		beatToFrame(beat: number): number {
+		beatToFrame(beat: number) {
 			const segment = findSegment(segments, beat, 'beat');
 			return segment.frame + (beat - segment.beat) / segment.bpm * 60 * sampleRate;
 		},

@@ -3,7 +3,7 @@ import { UPLOAD_VALIDATION_COPY } from './workspace/upload-validation-copy.ts';
 import { uploadValidationFailure, type UploadValidationFailure } from '../upload-validation-failure.ts';
 import { formatLocalizedTemplate } from './localization-template.ts';
 
-export function uploadFailureLabel(failure: UploadValidationFailure | undefined, copy: Readonly<Record<string, string>>, fallback: string): string {
+export function uploadFailureLabel(failure: UploadValidationFailure | undefined, copy: Readonly<Record<string, string>>, fallback: string) {
 	if (!failure) return fallback;
 	const key = `uploadValidation${failure.reason[0].toUpperCase()}${failure.reason.slice(1)}` as keyof typeof UPLOAD_VALIDATION_COPY;
 	const template = copy[key] ?? UPLOAD_VALIDATION_COPY[key];
@@ -18,6 +18,6 @@ export function uploadFailureLabel(failure: UploadValidationFailure | undefined,
 	}
 	return template ? formatLocalizedTemplate(template, parameters) : fallback;
 }
-export function uploadErrorLabel(error: unknown, copy: Readonly<Record<string, string>>, fallback: string): string {
+export function uploadErrorLabel(error: unknown, copy: Readonly<Record<string, string>>, fallback: string) {
 	return uploadFailureLabel(uploadValidationFailure(error), copy, fallback);
 }

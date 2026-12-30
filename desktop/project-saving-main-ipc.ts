@@ -21,7 +21,7 @@ interface Options {
 	readonly chooseFolder: (defaultPath: string) => Promise<string | null>;
 	readonly prompt: (options: Readonly<{ title: string; message: string; buttons: string[]; defaultId: number; cancelId: number; type: 'question'; noLink: boolean }>) => Promise<{ response: number }>;
 }
-export function registerProjectSavingIpc(d: Options): void {
+export function registerProjectSavingIpc(d: Options) {
 	const register = (name: string, operation: (owner: object, value: unknown) => unknown) => {
 		const channel = d.channels[name]; if (!channel) throw new Error(`Missing project saving channel ${name}`);
 		d.handle(channel, (event, value) => operation(d.ownerFor(event), value));

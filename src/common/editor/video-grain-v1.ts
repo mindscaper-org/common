@@ -82,14 +82,14 @@ function octave(x:number,y:number,size:number,seed:number){
 		+lattice(ix,iy+1,seed)*(256-fx)*fy+lattice(ix+1,iy+1,seed)*fx*fy;
 	return Math.floor((sum+32768)/65536);
 }
-export function grainNoiseV1(p:PreparedGrainEffectV1,x:number,y:number):number{
+export function grainNoiseV1(p:PreparedGrainEffectV1,x:number,y:number){
 	owned(p);integer(x,0,65535);integer(y,0,65535);if(!p.enabled||p.neutral)return 0;
 	return Math.floor((octave(x,y,p.sizeQ8,p.seed)*(256-p.roughnessQ8)+octave(x,y,Math.floor(p.sizeQ8/2),p.seed)*p.roughnessQ8+128)/256);
 }
 /** Original luma is rounded first. The same signed offset is added to each
  * channel before gamut clipping; |offset|<=32. Signed numerator+131072 stays
  * within8,454,144, with all half ties toward +infinity. */
-export function grainOffsetV1(p:PreparedGrainEffectV1,red:number,green:number,blue:number,noise:number):number{
+export function grainOffsetV1(p:PreparedGrainEffectV1,red:number,green:number,blue:number,noise:number){
 	owned(p);integer(red,0,255);integer(green,0,255);integer(blue,0,255);integer(noise,-128,128);if(!p.enabled||p.neutral)return 0;
 	const luma=Math.floor((54*red+183*green+19*blue+128)/256),response=2*Math.min(luma,255-luma);
 	return Math.floor((noise*p.amountQ8*response+131072)/262144);

@@ -71,7 +71,7 @@ export function clipSourceSelectionDisplay(project: ClipSourceTimingProject, cli
 }
 
 /** The first audible occurrence of a source boundary within a possibly partial repeat. */
-export function firstLoopDisplayFrame(clip: ClipSourceTimingClip, loop: ClipLoop, displayStart: number, sourceFrame: number): number {
+export function firstLoopDisplayFrame(clip: ClipSourceTimingClip, loop: ClipLoop, displayStart: number, sourceFrame: number) {
 	const relative = sourceFrame - clip.sourceStartFrame;
 	const progress = (clip.reversed ? clip.sourceDurationFrames - relative : relative) / clip.sourceDurationFrames;
 	const phase = progress * loop.periodFrames - loop.offsetFrames;

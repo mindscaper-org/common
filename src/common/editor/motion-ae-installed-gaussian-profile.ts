@@ -43,7 +43,7 @@ function selectedPaths(sample: MotionAeGaussianSample): readonly (readonly strin
 	return paths;
 }
 /** Explicit prepare/capture entry; source export never creates calibration objects. */
-export function runMotionAeGaussianCalibration(): void {
+export function runMotionAeGaussianCalibration() {
 	try {
 		const project = app.project; if (!project) throw new Error('Open an AE project first.');
 		const action = prompt('Enter prepare to create a new owned Gaussian review sample, or capture after reviewing that sample. Existing project items and files are never saved or overwritten.', 'prepare');

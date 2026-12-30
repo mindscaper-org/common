@@ -118,7 +118,7 @@ export class LinkedOriginalStartupReconciliationRepository {
 
 	reconcileDurableLocatorReferences(
 		catalogValue: readonly LinkedOriginalCatalogProjectRevision[],
-	): Promise<readonly LinkedOriginalLocatorReference[] | null> {
+	) {
 		return this.#reconcile(catalogValue, new Set<LinkedOriginalKind>(['audio', 'video']));
 	}
 

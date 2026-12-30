@@ -14,7 +14,7 @@ export function isNativeAudioStreamingBackend(value: string): value is NativeAud
 }
 
 /** A pin to input N needs all physical planes through N, independently of its mono/stereo output width. */
-export function nativeAudioInputChannelDemand(preferredWidth: number, deviceId: string, routes: unknown): number {
+export function nativeAudioInputChannelDemand(preferredWidth: number, deviceId: string, routes: unknown) {
 	let required = preferredWidth || 1;
 	if (!isNonArrayObject(routes)) return required;
 	for (const candidate of Object.values(routes)) {
@@ -91,7 +91,7 @@ export function unavailableNativeAudioRoutes(inventory: NativeAudioInventoryRepo
 	return { output, error };
 }
 
-export function sameRoute(left: NativeAudioSessionOpenRequestV1, right: NativeAudioSessionOpenRequestV1): boolean {
+export function sameRoute(left: NativeAudioSessionOpenRequestV1, right: NativeAudioSessionOpenRequestV1) {
 	return left.direction === right.direction && left.mode === right.mode && left.sampleRate === right.sampleRate
 		&& left.periodFrames === right.periodFrames && left.channelCount === right.channelCount
 		&& left.candidates[0]?.backend === right.candidates[0]?.backend && left.candidates[0]?.deviceHandle === right.candidates[0]?.deviceHandle;

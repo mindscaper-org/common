@@ -91,9 +91,7 @@ export function projectFeatureAffectedObjects<Project extends object>(
 ): ProjectFeatureAffectedObjectIndex | null {
 	if (!isRecord(project)) return null;
 	const projectRecord = project;
-	if (!isMaintainedProjectFeatureSchema(projectRecord)) return null;
-	if (report?.compatible !== false || report.format !== 'soundscaper-project') return null;
-	if (!Array.isArray(report.items)) return null;
+	if (!isMaintainedProjectFeatureSchema(projectRecord) || report?.compatible !== false || report.format !== 'soundscaper-project' || !Array.isArray(report.items)) return null;
 	const budget = new ObjectBudget(lowerOnlyLimit(
 		options.maximumAffectedObjects,
 		PROJECT_FEATURE_AFFECTED_OBJECT_LIMITS.maximumAffectedObjects,
@@ -244,12 +242,9 @@ function collectAudioEffectObjects(project: RecordValue, collect: Collect): void
 		const effects = dataProperty(owner, 'effects');
 		if (!Array.isArray(effects)) return;
 		effects.forEach((value) => {
-			if (!isRecord(value)) return;
-			if (dataProperty(value, 'enabled') === false) return;
-			if (dataProperty(value, 'bypassed') === true) return;
+			if (!isRecord(value) || dataProperty(value, 'enabled') === false || dataProperty(value, 'bypassed') === true) return;
 			const effectType = dataProperty(value, 'type');
-			if (!isNonEmptyString(effectType)) return;
-			if (AUDIO_EFFECT_TYPE_SET.has(effectType)) return;
+			if (!isNonEmptyString(effectType) || AUDIO_EFFECT_TYPE_SET.has(effectType)) return;
 			const objectId = stableId(dataProperty(value, 'id'));
 			const objectType = boundedType(effectType);
 			if (!objectId || !objectType) {
@@ -277,11 +272,9 @@ function collectVideoEffectObjects(project: RecordValue, collect: Collect): void
 			const effects = dataProperty(clip, 'videoEffects');
 			if (!Array.isArray(effects)) return;
 			effects.forEach((value) => {
-				if (!isRecord(value)) return;
-				if (dataProperty(value, 'enabled') === false) return;
+				if (!isRecord(value) || dataProperty(value, 'enabled') === false) return;
 				const effectType = dataProperty(value, 'type');
-				if (!isNonEmptyString(effectType)) return;
-				if (VIDEO_EFFECT_TYPE_SET.has(effectType)) return;
+				if (!isNonEmptyString(effectType) || VIDEO_EFFECT_TYPE_SET.has(effectType)) return;
 				const objectId = stableId(dataProperty(value, 'id'));
 				const objectType = boundedType(effectType);
 				if (!objectId || !objectType) {

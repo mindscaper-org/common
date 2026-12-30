@@ -26,7 +26,7 @@ export const REVIEWED_UTILITY_GAIN_SELECTION_EFFECT_DEFINITION = Object.freeze({
 export function estimateReviewedUtilityGainOutputFrames(
 	inputFramesValue: unknown,
 	paramsValue: unknown,
-): number {
+) {
 	const inputFrames = positiveInteger(inputFramesValue, 'inputFrames');
 	normalizeReviewedUtilityGainParams(paramsValue);
 	return inputFrames;
@@ -37,7 +37,7 @@ export function estimateReviewedUtilityGainPeakBytes(
 	inputFramesValue: unknown,
 	paramsValue: unknown,
 	channelCountValue: unknown = 2,
-): number {
+) {
 	const inputFrames = positiveInteger(inputFramesValue, 'inputFrames');
 	const channelCount = positiveInteger(
 		channelCountValue,

@@ -199,7 +199,7 @@ export function admitNativeQueueJobs(
 }
 
 /** Clamp a user-chosen concurrency into the supported range. */
-export function clampNativeQueueConcurrency(value: unknown): number {
+export function clampNativeQueueConcurrency(value: unknown) {
 	return clampConcurrency(value as number | undefined);
 }
 

@@ -7,7 +7,7 @@ import { requireNonNegativeSafeInteger as nonNegativeSafeInteger } from '../foun
 type DataRecord = Record<string, unknown>;
 
 /** Preserve musical label authority while reconciling one resolved command draft. */
-export function conformMusicalLabels(draft: DataRecord, persistedBase: DataRecord, timing: CommandTempoProjection): void {
+export function conformMusicalLabels(draft: DataRecord, persistedBase: DataRecord, timing: CommandTempoProjection) {
 	const baseLabels = new Map<string, DataRecord>();
 	for (const track of recordArray(persistedBase.tracks, 'project.tracks')) {
 		for (const label of track.type === 'label' ? recordArray(track.labels, 'track.labels') : []) {

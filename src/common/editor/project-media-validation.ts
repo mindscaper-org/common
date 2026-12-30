@@ -40,11 +40,11 @@ export function validateProjectMedia(
 	project: ProjectDataRecord,
 	sampleRate: number,
 	options: ProjectMediaValidationOptions = {},
-): ProjectMediaCollections {
+) {
 	return validateMedia(project, sampleRate, options, false);
 }
 export function validateProjectMediaForFrameV2(project: ProjectDataRecord, sampleRate: number,
-	options: ProjectMediaValidationOptions = {}): ProjectMediaCollections {
+	options: ProjectMediaValidationOptions = {}) {
 	return validateMedia(project, sampleRate, options, true);
 }
 function validateMedia(project: ProjectDataRecord, sampleRate: number, options: ProjectMediaValidationOptions, resourceV2: boolean): ProjectMediaCollections {

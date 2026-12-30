@@ -84,12 +84,12 @@ export class RetentionRepository {
 		this.#options = options;
 	}
 
-	async ensureSession(): Promise<void> {
+	async ensureSession() {
 		await this.#options.port.database();
 		void import('./temporary-export-recovery.ts').then(m => m.startTemporaryExportRecovery()).catch(() => undefined);
 	}
 
-	async releaseSession(database: IDBDatabase | null): Promise<void> {
+	async releaseSession(database: IDBDatabase | null) {
 		await this.#options.sessionGuard?.release(database);
 	}
 
@@ -131,11 +131,11 @@ export class RetentionRepository {
 		await this.#options.opfs.cleanupOrphans(paths, cutoff, (path) => this.#options.media.hasBinaryPathReference(path));
 	}
 
-	clear(): Promise<void> {
+	clear() {
 		return this.beginClear().completion;
 	}
 
-	beginClear(): LocalStoreClearOperation {
+	beginClear() {
 		return this.admitClear().begin();
 	}
 

@@ -178,7 +178,7 @@ export function timeCodeSecondsFromEditorValue(
 	value: number,
 	unit: AudioEditorTimeUnit,
 	rate: number,
-): number {
+) {
 	finiteTimeValue(value);
 	if (unit === 'seconds') return value;
 	if (unit === 'milliseconds') return value / 1_000;
@@ -189,26 +189,26 @@ export function timeCodeSecondsToEditorValue(
 	seconds: number,
 	unit: AudioEditorTimeUnit,
 	rate: number,
-): number {
+) {
 	finiteTimeValue(seconds);
 	if (unit === 'seconds') return seconds;
 	if (unit === 'milliseconds') return seconds * 1_000;
 	return Math.round(seconds * editorTimeRate(unit, rate));
 }
 
-export function clampAudioEditorTimeValue(value: number, minimum: number, maximum: number): number {
+export function clampAudioEditorTimeValue(value: number, minimum: number, maximum: number) {
 	finiteTimeValue(value);
 	if (minimum > maximum) throw new RangeError('A timecode input minimum cannot exceed its maximum.');
 	return clampNumber(value, minimum, maximum);
 }
 
-export function audioEditorProjectSampleRate(value: unknown): number {
+export function audioEditorProjectSampleRate(value: unknown) {
 	if (!isNonArrayObject(value)) return DEFAULT_SAMPLE_RATE;
 	const sampleRate = (value as Readonly<Record<string, unknown>>).sampleRate;
 	return isSafeIntegerInRange(sampleRate, 1) ? Number(sampleRate) : DEFAULT_SAMPLE_RATE;
 }
 
-export function audioEditorProjectFrameRate(value: unknown): number {
+export function audioEditorProjectFrameRate(value: unknown) {
 	if (!isNonArrayObject(value)) return DEFAULT_FRAME_RATE;
 	const project = value as Readonly<Record<string, unknown>>;
 	const sequences = Array.isArray(project.sequences) ? project.sequences : [];
@@ -222,7 +222,7 @@ export function audioEditorProjectFrameRate(value: unknown): number {
 }
 
 /** Local track fields follow declared sequence membership, including foldered tracks. */
-export function audioEditorTrackFrameRate(value: unknown, trackId: unknown): number {
+export function audioEditorTrackFrameRate(value: unknown, trackId: unknown) {
 	if (!isRecord(value)) return audioEditorProjectFrameRate(value);
 	const sequences: readonly unknown[] = Array.isArray(value.sequences) ? value.sequences : [];
 	const selected = sequences.find(sequence => isRecord(sequence) && (

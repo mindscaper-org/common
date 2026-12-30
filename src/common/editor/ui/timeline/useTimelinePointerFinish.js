@@ -251,7 +251,7 @@ export function useTimelinePointerFinish({
 					run(() => controller.actions.transport.playPause());
 				}
 			} else {
-				const setSelection = (session.boundarySnapped || endSnap.snapped)
+				const setSelection = session.boundarySnapped || endSnap.snapped
 					? controller.actions.timeline.setExactSelection
 					: controller.actions.timeline.setSelection;
 				run(() => setSelection(session.startFrame, endFrame, trackIds ? { trackIds } : {}));

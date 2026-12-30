@@ -83,9 +83,7 @@ export function selectLabeledAudioRegions(
 		for (const label of resolved as readonly LabeledAudioLabel[]) {
 			const startFrame = Number(label.startFrame);
 			const endFrame = Number(label.endFrame);
-			if (!Number.isSafeInteger(startFrame) || !Number.isSafeInteger(endFrame)) continue;
-			if (endFrame < startFrame) continue;
-			if (startFrame < selection.startFrame || endFrame > selection.endFrame) continue;
+			if (!Number.isSafeInteger(startFrame) || !Number.isSafeInteger(endFrame) || endFrame < startFrame || startFrame < selection.startFrame || endFrame > selection.endFrame) continue;
 			regions.push({ startFrame, endFrame });
 		}
 	}

@@ -163,7 +163,7 @@ export function assertVideoProxyRelationshipCurrent(
 	authorityValue: VideoProxyRelationshipAuthority,
 	relationshipValue: VideoProxyRelationship,
 	requestValue: VideoProxyRelationshipRequest,
-): Promise<void> {
+) {
 	const authority = authorityState(authorityValue);
 	const relationship = relationshipState(relationshipValue);
 	if (relationship.authorityId !== authority.id) {
@@ -190,7 +190,7 @@ export function assertVideoProxyRelationshipCurrent(
 	);
 }
 /** Read diagnostic facts only from a live relationship proof identity. */
-export function videoProxyRelationshipInfo(relationshipValue: VideoProxyRelationship): VideoProxyRelationshipInfo {
+export function videoProxyRelationshipInfo(relationshipValue: VideoProxyRelationship) {
 	return relationshipState(relationshipValue).info;
 }
 /** @internal Consume preparation-only bytes without exposing them through the public proof. */
@@ -240,7 +240,7 @@ export async function captureVideoProxyRelationshipAdoptionLease(
 	}
 }
 /** @internal Reassert target, task, relationship, and held original generation. */
-export function assertVideoProxyRelationshipAdoptionCurrent(value: VideoProxyRelationshipAdoptionLease): void {
+export function assertVideoProxyRelationshipAdoptionCurrent(value: VideoProxyRelationshipAdoptionLease) {
 	const state = adoptionState(value);
 	assertOperationCurrent(state.authority, state.task, state.signal, state.lease);
 	const current = recaptureTarget(state.authority, state.target.sourceId);
@@ -249,7 +249,7 @@ export function assertVideoProxyRelationshipAdoptionCurrent(value: VideoProxyRel
 		|| current.fingerprint !== state.relationship.targetFingerprint) throw new Error('The adoption target is stale.');
 }
 /** @internal Release the fresh original generation exactly once. */
-export async function releaseVideoProxyRelationshipAdoptionLease(value: VideoProxyRelationshipAdoptionLease): Promise<void> {
+export async function releaseVideoProxyRelationshipAdoptionLease(value: VideoProxyRelationshipAdoptionLease) {
 	const state = adoptionState(value); ADOPTIONS.delete(value); await state.lease.release();
 }
 async function proveVideoProxyRelationshipAsync(

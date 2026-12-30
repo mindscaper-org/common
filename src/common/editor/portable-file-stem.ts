@@ -5,7 +5,7 @@ import { escapeReservedFileName } from './portable-save-file-name.ts';
 export const PORTABLE_FILE_STEM_MAX_LENGTH = 64;
 
 /** ASCII-only stem shared by portable interchange and evidence artifacts. */
-export function portableFileStem(value: unknown, fallback = ''): string {
+export function portableFileStem(value: unknown, fallback = '') {
 	return normalizePortableFileStem(value) || normalizePortableFileStem(fallback);
 }
 

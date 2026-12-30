@@ -237,8 +237,7 @@ function hasBaselineProjectIdentity(
 	value: unknown,
 	currentFamily?: ProjectSchemaFamily,
 ): value is Record<string, unknown> {
-	if (!isNonArrayObject(value)) return false;
-	if (!Object.getOwnPropertyDescriptor(value, 'schemaFamily')) return false;
+	if (!isNonArrayObject(value) || !Object.getOwnPropertyDescriptor(value, 'schemaFamily')) return false;
 	const identity = readProjectSchemaIdentity(value);
 	if (identity.schemaVersion !== PROJECT_SCHEMA_VERSION
 		|| (currentFamily !== undefined && identity.schemaFamily !== currentFamily)) return false;
@@ -270,8 +269,7 @@ function decodeCurrentProject(
 	scheduleDecode(stack, { value: project, parent: null, key: null, depth: 0 }, budget);
 	while (stack.length) {
 		const current = stack.pop();
-		if (!current) continue;
-		if (!current.value || typeof current.value !== 'object') continue;
+		if (!current || !current.value || typeof current.value !== 'object') continue;
 		if (Array.isArray(current.value)) {
 			assertChildrenFitTraversal(current.value.length, budget);
 			for (let index = current.value.length - 1; index >= 0; index -= 1) {

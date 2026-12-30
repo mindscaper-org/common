@@ -66,7 +66,7 @@ function readLoopPlan(api: RexExports, handle: number, geometry: RexGeometry): R
 			api.rex_slice(handle, index, pointer);
 			const [sourceStart, length, ppq, synthetic] = i32(api, pointer, SLICE_FIELDS);
 			if (sourceStart < 0 || sourceStart >= frames || length < 1 || ppq < 0) throw invalidRex('returned invalid slice information');
-			slices.push({ sourceStart: sourceStart, length: length, ppq: ppq, synthetic: synthetic === 1 });
+			slices.push({ sourceStart, length, ppq, synthetic: synthetic === 1 });
 		}
 		return planRexLoop(geometry, start, end, tempo, ppq, slices);
 	} finally { api.free(pointer); }

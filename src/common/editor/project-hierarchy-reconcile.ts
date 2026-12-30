@@ -20,7 +20,7 @@ export function reconcileFolderAwareTrackHierarchy(
 	draft: DataRecord,
 	sequences: readonly DataRecord[],
 	persistedBase: DataRecord,
-): void {
+) {
 	const order = deriveTrackHierarchyOrderV12(sequences.map((sequence) => ({
 		id: sequence.id,
 		trackNodes: sequence.trackNodes,

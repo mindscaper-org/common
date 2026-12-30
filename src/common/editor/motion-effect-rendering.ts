@@ -20,7 +20,7 @@ export interface MotionEffectPlan {
 	readonly left: number; readonly top: number; readonly width: number; readonly height: number;
 }
 
-export function motionEffectIsNoop(type: string, p: Readonly<Record<string, number>>): boolean {
+export function motionEffectIsNoop(type: string, p: Readonly<Record<string, number>>) {
 	return type === 'gaussian-blur' && p.sigma === 0 || type === 'outline' && (p.width === 0 || p.opacity === 0)
 		|| type === 'drop-shadow' && p.opacity === 0 || type === 'glow' && (p.intensity === 0 || p.threshold === 1)
 		|| type === 'vignette' && p.amount === 0 || type === 'sharpen' && p.amount === 0

@@ -17,7 +17,7 @@ const luma = (r: number, g: number, b: number) => (54 * r + 183 * g + 19 * b) / 
 
 /** Metadata-only natural-byte bound. Native descriptor admission remains its
  * narrower owning policy; no plane allocation or pixel authority occurs. */
-export function assertImageDefringeGeometryV1(width: number, height: number): void {
+export function assertImageDefringeGeometryV1(width: number, height: number) {
 	if (![width, height].every(value => Number.isSafeInteger(value) && value > 0 && value <= 65_536)
 		|| width * height > 67_108_864) throw new RangeError('Defringe exceeds its bounded source geometry.');
 }
@@ -26,7 +26,7 @@ export function assertImageDefringeGeometryV1(width: number, height: number): vo
  * either byte normalization or continuous odd-sRGB; no byte working plane,
  * per-pixel allocation or feedback from previous output pixels occurs. */
 export function writeImageDefringeKernelPixelV1(params: ImageDefringeKernelParamsV1, source: Samples, width: number, height: number,
-	x: number, y: number, encode: (value: number, index: number) => number, target: ImageDefringeKernelPixelV1): void {
+	x: number, y: number, encode: (value: number, index: number) => number, target: ImageDefringeKernelPixelV1) {
 	const index = (y * width + x) * 4;
 	const r = encode(source[index], index), g = encode(source[index + 1], index + 1), b = encode(source[index + 2], index + 2);
 	target.red = r; target.green = g; target.blue = b;

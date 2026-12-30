@@ -46,7 +46,7 @@ export function macroCommandStepCommands(): readonly string[] {
 	return [...new Set([...Object.keys(AUDACITY_SELECT_COMMAND_PROFILES), ...audacityMacroMenuCommandNames()])];
 }
 
-export function macroCommandStepProfile(command: unknown): MacroCommandProfile | null {
+export function macroCommandStepProfile(command: unknown) {
 	// A bare command carries no parameters, so its profile is the empty one; the
 	// same admission then covers both tiers.
 	return audacitySelectCommandProfile(command)
@@ -84,11 +84,11 @@ export function createMacroCommandStep(
 	});
 }
 
-export function audacity41StepForCommand(step: MacroCommandStep): Audacity41NativeStep | null {
+export function audacity41StepForCommand(step: MacroCommandStep) {
 	return step.command === AUDACITY_41_NATIVE_STEP ? step.params.step as Audacity41NativeStep : null;
 }
 
-export function macroCommandStepLabel(step: MacroCommandStep): string {
+export function macroCommandStepLabel(step: MacroCommandStep) {
 	const native = audacity41StepForCommand(step);
 	return native ? audacity41NativeStepName(native) : step.command;
 }

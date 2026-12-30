@@ -167,8 +167,7 @@ export function shareTargetPath(configuration) {
  */
 export function isShareTargetSubmission(request, origin, configuration) {
 	// The initial photo shell has no receiving workflow or manifest share target.
-	if (configuration?.productId === 'lightscaper') return false;
-	if (!request || request.method !== 'POST' || typeof request.url !== 'string') return false;
+	if (configuration?.productId === 'lightscaper' || !request || request.method !== 'POST' || typeof request.url !== 'string') return false;
 	let url;
 	try {
 		url = new URL(request.url);

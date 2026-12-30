@@ -246,7 +246,7 @@ export function nativeMediaV14HardwareEncodeDispatch(input: Readonly<{
 	readonly platform: NativeMediaPlatform;
 	readonly backend: NativeMediaHardwareBackend;
 	readonly profileId: NativeMediaV14EncodeProfileId;
-}>): NativeMediaV14HardwareEncodeDispatchV1 | null {
+}>) {
 	return HARDWARE_ENCODERS.find((row) => row.platform === input.platform
 		&& row.backend === input.backend && row.profileId === input.profileId) ?? null;
 }

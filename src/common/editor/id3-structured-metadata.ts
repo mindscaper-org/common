@@ -27,7 +27,7 @@ export function id3CompanionMetadata(metadata: Readonly<Record<string, string>>)
 	return Object.freeze(result);
 }
 
-export function id3StructuredGroup(normalizedKey: string): string {
+export function id3StructuredGroup(normalizedKey: string) {
 	return normalizedKey === 'comment' ? 'comments' : normalizedKey;
 }
 

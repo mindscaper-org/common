@@ -11,7 +11,7 @@ const PUBLISHED_RAW_ASSETS = new Set([
 export function resolveLibRawRuntimeAssetUrlCurrentV1(
 	publishedUrl: string,
 	documentHref: string | undefined = globalThis.location?.href,
-): string {
+) {
 	if (!PUBLISHED_RAW_ASSETS.has(publishedUrl)) throw new TypeError('Unknown pinned LibRaw runtime URL.');
 	if (documentHref === undefined) return publishedUrl;
 	const context = new URL(documentHref);

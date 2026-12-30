@@ -15,7 +15,7 @@ interface RoutingEdgeLevelInputProps {
 	readonly hasActiveGesture: () => boolean;
 }
 
-export function routingLevelDisplayDb(value: number): number {
+export function routingLevelDisplayDb(value: number) {
 	return value > 0 ? clampNumber(Number((20 * Math.log10(value)).toFixed(2)), -60, 12.04) : -60;
 }
 

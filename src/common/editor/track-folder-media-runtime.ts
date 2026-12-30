@@ -106,7 +106,7 @@ export function projectTrackFolderMediaStateV12<Project extends object>(project:
 	const projected = replaceDataProperties(candidate, {
 		tracks: Object.freeze(projectedTracks),
 		[TRACK_FOLDER_STATE_PROJECTION_MARKER]: TRACK_FOLDER_STATE_PROJECTION_VERSION,
-	}) as unknown as Project;
+	}) as Project;
 	TRUSTED_MEDIA_PROJECTIONS.set(projected, lineage);
 	INHERITED_MUTE_TRACKS.set(projected, inheritedMuteTracks);
 	MEDIA_PROJECTION_CACHE.set(project, { fingerprint, projected });
@@ -229,8 +229,7 @@ function trackAudibilityFingerprint(tracks: readonly unknown[]) {
 }
 
 function lineagePrimitive(value: unknown, name: string) {
-	if (value === null || typeof value === 'string' || typeof value === 'boolean') return value;
-	if (typeof value === 'number' && Number.isSafeInteger(value) && !Object.is(value, -0)) return value;
+	if (value === null || typeof value === 'string' || typeof value === 'boolean' || typeof value === 'number' && Number.isSafeInteger(value) && !Object.is(value, -0)) return value;
 	throw new TypeError(`${name} must be a canonical folder-lineage primitive.`);
 }
 

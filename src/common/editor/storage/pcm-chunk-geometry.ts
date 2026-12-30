@@ -6,7 +6,7 @@ import type { SourcePcmChunk } from './source-read-repository.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 /** Admit the one PCM source-chunk frame bound shared by repository read/write paths. */
-export function normalizePcmChunkFrames(value: unknown): number {
+export function normalizePcmChunkFrames(value: unknown) {
 	const frames = Number(value);
 	if (!isSafeIntegerInRange(frames, 1) || frames > WAVPACK_PCM_MAXIMUM_FRAMES) {
 		throw new RangeError(
@@ -17,7 +17,7 @@ export function normalizePcmChunkFrames(value: unknown): number {
 }
 
 /** Check fixed storage extents when the source has declared enough geometry. */
-export function assertSourcePcmChunkFrames(source: StorageRecord, index: number, frames: number): void {
+export function assertSourcePcmChunkFrames(source: StorageRecord, index: number, frames: number) {
 	const total = Number(source.frameCount ?? source.frameLength ?? NaN);
 	const stride = Number(source.chunkFrames ?? (Number(source.chunkCount) === 1 ? total : NaN));
 	const hasTotal = isSafeIntegerInRange(total, 0);

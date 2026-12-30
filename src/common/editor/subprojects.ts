@@ -52,7 +52,7 @@ export function readSubprojectLinks(project: unknown): readonly SubprojectLink[]
 const FILE_SCOPE = 'scape-file:';
 const FILE_REFERENCE = /^[a-f0-9]{48}$/u;
 
-export function subprojectFileScope(fileId: string): string {
+export function subprojectFileScope(fileId: string) {
 	if (!FILE_REFERENCE.test(fileId)) throw new TypeError('Invalid subproject file reference.');
 	return FILE_SCOPE + fileId;
 }
@@ -63,11 +63,11 @@ export function subprojectFileReference(link: SubprojectLink): string | undefine
 	return FILE_REFERENCE.test(id) ? id : undefined;
 }
 
-export function canAccessSubprojectLink(link: SubprojectLink, libraryId: string, desktopFiles: boolean): boolean {
+export function canAccessSubprojectLink(link: SubprojectLink, libraryId: string, desktopFiles: boolean) {
 	return desktopFiles ? Boolean(subprojectFileReference(link)) : link.libraryId === libraryId;
 }
 
-export function validateSubprojectLinks(project: unknown): void {
+export function validateSubprojectLinks(project: unknown) {
 	const links = readSubprojectLinks(project);
 	if (links.length === 0) return;
 	const root = record(project);
@@ -83,7 +83,7 @@ export function validateSubprojectLinks(project: unknown): void {
 }
 
 /** A saved editing state also needs readers to preserve its linked-source authority. */
-export function projectHasSubprojectLinks(project: unknown): boolean {
+export function projectHasSubprojectLinks(project: unknown) {
 	if (readSubprojectLinks(project).length > 0) return true;
 	const snapshots = dataProperty(record(dataProperty(record(project), 'metadata')), 'sessionSnapshots');
 	return snapshots !== undefined && readClosedDomainArray(snapshots, 'session snapshots', 0, 64)
@@ -91,7 +91,7 @@ export function projectHasSubprojectLinks(project: unknown): boolean {
 }
 
 /** The digest also binds resolved descendants, whose saved ancestors may be unchanged. */
-export function subprojectContentDigest(project: unknown, descendants: readonly string[] = [], title?: string): string {
+export function subprojectContentDigest(project: unknown, descendants: readonly string[] = [], title?: string) {
 	const root = record(project);
 	if (!root) throw new TypeError('A subproject document is required.');
 	const metadata = dataSnapshot(record(dataProperty(root, 'metadata')));

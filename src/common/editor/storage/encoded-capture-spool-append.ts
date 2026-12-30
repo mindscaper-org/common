@@ -65,7 +65,7 @@ export async function appendEncodedCaptureSpool(
 	normalizeRecord: (value: unknown) => EncodedCaptureSpoolRecord,
 	now: () => number,
 	digest: (payload: Blob) => Promise<string>,
-): Promise<EncodedCaptureAppendAcknowledgement> {
+) {
 	return withCaptureSpoolOperationLock(identity(expected), () => appendEncodedCaptureSpoolLocked(
 		values, chunks, expected, packetValue, metadataKey, normalizeRecord, now, digest,
 	));
@@ -149,7 +149,7 @@ export async function recoverEncodedCaptureAppendBeforeLoad(
 	metadataKey: string,
 	normalizeRecord: (value: unknown) => EncodedCaptureSpoolRecord,
 	recoverTail: (current: EncodedCaptureSpoolRecord) => Promise<void>,
-): Promise<EncodedCaptureSpoolRecord | null> {
+) {
 	return withCaptureSpoolOperationLock(identity(observed), async () => {
 		const current = await recoverEncodedCaptureAppendWhileLocked(
 			values, chunks, observed, metadataKey, normalizeRecord,
@@ -226,7 +226,7 @@ export async function assertNoPendingEncodedCaptureAppend(
 	values: CaptureSpoolAppendIntentValues,
 	current: EncodedCaptureSpoolRecord,
 	normalizeRecord: (value: unknown) => EncodedCaptureSpoolRecord,
-): Promise<void> {
+) {
 	const intent = await validatedIntent(values, current, normalizeRecord);
 	if (!intent) return;
 	throw new Error('An encoded capture append remains pending durable manifest reconciliation.');

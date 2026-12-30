@@ -53,7 +53,7 @@ const VORBIS_QUALITIES = Object.freeze([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
 export function createDesktopExportCodecQuery(
 	settings: DesktopExportCodecSettings,
 	projectChannelCount: unknown,
-): DesktopAudioCodecCapabilityQuery {
+) {
 	return createDesktopAudioCodecCapabilityQuery({
 		sampleRate: integer(settings.sampleRate, 8_000, 192_000, 'sample rate'),
 		channelCount: outputChannelCount(settings, projectChannelCount),
@@ -65,14 +65,14 @@ export function createDesktopExportCodecQuery(
 export function desktopExportCodecCapabilities(
 	result: DesktopAudioCodecCapabilityResult | null,
 	query: DesktopAudioCodecCapabilityQuery,
-): DesktopAudioCodecCapabilities {
+) {
 	return desktopAudioCodecMediaExportCapabilities(result, query);
 }
 
 export function desktopExportFormatAvailable(
 	format: unknown,
 	capabilities: DesktopAudioCodecCapabilities | null,
-): boolean {
+) {
 	const canonical = String(format);
 	if (canonical === 'custom-ffmpeg') return false;
 	if (!COMPRESSED.has(canonical)) return true;
@@ -120,11 +120,11 @@ export function desktopExportBitRates(
 	);
 }
 
-export function desktopExportVorbisQualities(): readonly number[] {
+export function desktopExportVorbisQualities() {
 	return VORBIS_QUALITIES;
 }
 
-export function desktopExportMaximumSampleRate(format: unknown): number {
+export function desktopExportMaximumSampleRate(format: unknown) {
 	const canonical = String(format);
 	if (!COMPRESSED.has(canonical)) return 384_000;
 	return Math.max(...desktopAudioCodecEncodeSampleRates(canonical as DesktopAudioCodecFormat));

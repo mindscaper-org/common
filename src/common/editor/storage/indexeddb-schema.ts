@@ -59,7 +59,7 @@ const EDITOR_STORAGE_MIGRATIONS: readonly EditorStorageMigration[] = Object.free
 
 /** Apply only the owning append-only migrations inside a native upgrade transaction. */
 export function applyEditorStorageMigrations(database: IDBDatabase, oldVersion: number, newVersion: number,
-	transaction: IDBTransaction | null, abortUpgrade: (error: unknown) => void): void {
+	transaction: IDBTransaction | null, abortUpgrade: (error: unknown) => void) {
 	for (const migration of EDITOR_STORAGE_MIGRATIONS) {
 		if (migration.version > oldVersion && migration.version <= newVersion) {
 			if (!transaction) throw new Error('Storage migration requires an upgrade transaction.');

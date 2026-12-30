@@ -141,7 +141,7 @@ function createOutputSink(
 	let allocation: Uint8Array<ArrayBuffer> | null = null;
 	let offset = 0;
 	return Object.freeze({
-		async open(exactByteLength: number): Promise<void> {
+		async open(exactByteLength: number) {
 			if (!Number.isSafeInteger(exactByteLength) || exactByteLength < 0 || exactByteLength > maximumBytes) {
 				throw new RangeError(`Video keyframe export output exceeds its maximum of ${maximumBytes} bytes.`);
 			}
@@ -150,7 +150,7 @@ function createOutputSink(
 			}
 			allocation = new Uint8Array(exactByteLength);
 		},
-		async write(chunk: Uint8Array): Promise<void> {
+		async write(chunk: Uint8Array) {
 			if (!allocation || offset + chunk.byteLength > allocation.byteLength) {
 				throw new Error('Video keyframe export ranges exceed their admitted output allocation.');
 			}
@@ -166,7 +166,7 @@ function createOutputSink(
 			allocation = null;
 			return output;
 		},
-		async abort(): Promise<void> {
+		async abort() {
 			allocation?.fill(0);
 			allocation = null;
 		},

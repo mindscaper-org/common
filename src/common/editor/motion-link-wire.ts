@@ -17,7 +17,7 @@ export type MotionLinkPacket = Readonly<{ protocol: 'motion-link-port'; version:
 	| Readonly<{ type: 'response'; id: number; response: MotionLinkResponse }>
 	| Readonly<{ type: 'close' }>);
 
-export function motionLinkNonce(value: unknown): string {
+export function motionLinkNonce(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) throw new TypeError('Motion link session must be a 256-bit nonce.'); return value;
 }
 function record(value: unknown, keys: readonly string[]) {

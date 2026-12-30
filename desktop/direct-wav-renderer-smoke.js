@@ -152,7 +152,7 @@ export async function runDirectWavRendererSmoke(scope, plan) {
 		);
 		await commitValue(outputs, '16', `${label} channel mapping outputs`);
 		await waitFor(
-			() => (editor.querySelectorAll('tbody tr:first-child [data-export-channel-mapping-cell]').length === 16 ? editor : null),
+			() => editor.querySelectorAll('tbody tr:first-child [data-export-channel-mapping-cell]').length === 16 ? editor : null,
 			`${label} sixteen channel mapping outputs`,
 		);
 		const rows = editor.querySelectorAll('tbody tr');
@@ -176,7 +176,7 @@ export async function runDirectWavRendererSmoke(scope, plan) {
 		);
 		apply.click();
 		await waitFor(
-			() => (document.querySelector('[data-export-channel-mapping]') ? null : dialog),
+			() => document.querySelector('[data-export-channel-mapping]') ? null : dialog,
 			`${label} channel mapping editor close`,
 		);
 		await delay(25);

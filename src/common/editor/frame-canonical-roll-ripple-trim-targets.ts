@@ -43,7 +43,7 @@ export function resolveFrameCanonicalRollRippleTrimTargets(
 	active: FrameCanonicalTrimParticipant,
 	mode: FrameCanonicalRollRippleTrimMode,
 	edge: FrameCanonicalTrimEdge,
-): FrameCanonicalRollRippleTrimTargets {
+) {
 	return mode === 'roll'
 		? rollTargets(project, index, active, edge)
 		: rippleTargets(project, index, active, edge);

@@ -38,7 +38,7 @@ export function usesSequenceTimecodeDisplay(
 		timeDisplay?: Readonly<{ format?: unknown }>;
 		sequences?: readonly unknown[];
 	}>,
-): boolean {
+) {
 	return project.timeDisplay?.format === 'timecode' && Boolean(project.sequences?.length);
 }
 

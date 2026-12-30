@@ -17,10 +17,10 @@ export function createManagedSdrLinearByteEncoderV1(
 	const cached = linearByteEncoders.get(output);
 	if (cached) return cached;
 	const transfer = output === 'linear-rec709-d65' ? (value: number) => value
-		: output === 'srgb' ? (value: number) => (value <= 0.0031308
-			? value * 12.92 : 1.055 * value ** (1 / 2.4) - 0.055)
-			: output === 'rec709' ? (value: number) => (value < 0.018
-				? value * 4.5 : 1.099 * value ** 0.45 - 0.099) : null;
+		: output === 'srgb' ? (value: number) => value <= 0.0031308
+			? value * 12.92 : 1.055 * value ** (1 / 2.4) - 0.055
+			: output === 'rec709' ? (value: number) => value < 0.018
+				? value * 4.5 : 1.099 * value ** 0.45 - 0.099 : null;
 	if (!transfer) throw new RangeError('The managed SDR output space is unsupported.');
 	const quantize = (channel: number) => Math.round(transfer(channel) * 255);
 	const lookup = output === 'linear-rec709-d65' ? null : exactLinearByteBins(quantize);

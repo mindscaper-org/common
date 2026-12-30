@@ -57,7 +57,7 @@ export function mapImageGeometryPointV1(plan: ImageGeometryPlanV1, x: number, y:
 }
 
 /** No per-pixel arrays, matrices or point allocations. Outside rotated aperture is transparent. */
-export function writeImageGeometryPointV1(plan: ImageGeometryPlanV1, x: number, y: number, point: { x: number; y: number }): boolean {
+export function writeImageGeometryPointV1(plan: ImageGeometryPlanV1, x: number, y: number, point: { x: number; y: number }) {
 	const a = plan.outputToAperture, m = plan.apertureToSource;
 	let u = a[0] * x + a[1] * y + a[2], v = a[3] * x + a[4] * y + a[5];
 	if (!Number.isFinite(u) || !Number.isFinite(v) || u < -1e-12 || v < -1e-12 || u > 1 + 1e-12 || v > 1 + 1e-12) return false;

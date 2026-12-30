@@ -48,8 +48,7 @@ export function createSherpaNativeExecutorV1(options: SherpaAccelerationOptions 
 				catch (error) {
 					signal?.throwIfAborted();
 					if (!(error instanceof SherpaNativeExecutionError)) throw error;
-					if (error.nativeCause instanceof Error && error.nativeCause.name === 'AbortError') throw error.nativeCause;
-					if (selected === providers.length - 1) throw error.nativeCause;
+					if (error.nativeCause instanceof Error && error.nativeCause.name === 'AbortError' || selected === providers.length - 1) throw error.nativeCause;
 					selected += 1;
 				}
 			}

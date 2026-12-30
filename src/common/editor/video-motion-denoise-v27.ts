@@ -85,7 +85,7 @@ export function processSpatialDenoiseV1(
 /** Preview/export release the event loop between bounded row groups so abort can arrive. */
 export async function processSpatialDenoiseCooperativeV1(
 	frameValueInput: GrayVideoFrameV1, options: Readonly<SpatialDenoiseOptions>,
-): Promise<GrayVideoFrameV1> {
+) {
 	return finishDenoiseRowsCooperatively(spatialDenoiseRows(frameValueInput, options), options.signal);
 }
 

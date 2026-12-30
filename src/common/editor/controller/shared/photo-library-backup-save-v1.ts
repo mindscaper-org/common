@@ -192,7 +192,7 @@ function readPrepared(value: unknown): PreparedBrowserSave {
 		readClosedDomainRecord(value, name, ['mode', 'target', 'fileName']);
 		const target = field(source, 'target', name);
 		if (!target || typeof target !== 'object') throw new TypeError('Photo backup Blob delivery requires its already selected target.');
-		return Object.freeze({ mode, target: target,
+		return Object.freeze({ mode, target,
 			fileName: text(field(source, 'fileName', name), 512) });
 	}
 	throw new TypeError('Photo backup contains an unsupported destination mode.');
@@ -214,7 +214,7 @@ function admitRequest(value: unknown): PhotoLibraryBackupSaveRequestV1 {
 	}
 	return Object.freeze({ catalogName: text(field(input, 'catalogName', name), 256),
 		fileTypeDescription: text(field(input, 'fileTypeDescription', name), 256),
-		maximumStreamingBytes: integer(field(input, 'maximumStreamingBytes', name), 1), signal: signal,
+		maximumStreamingBytes: integer(field(input, 'maximumStreamingBytes', name), 1), signal,
 		prepareSave: prepareSave as PhotoLibraryBackupSaveRequestV1['prepareSave'],
 		saveFile: saveFile as PhotoLibraryBackupSaveRequestV1['saveFile'],
 		backupCatalog: backupCatalog as PhotoLibraryBackupSaveRequestV1['backupCatalog'] });

@@ -4,7 +4,7 @@ import type { CompiledInterpolationCurve, InterpolationAnchor, InterpolationShap
 import { approximateBoundedFraction, publicFraction } from './interpolation-curve-math.ts';
 import { addRationals, compareRationals, divideRationals, multiplyRationals, subtractRationals, type Rational } from './timeline-time.ts';
 
-export const motionKeyPositionId = (position: Rational): string => `${position.num}/${position.den}`;
+export const motionKeyPositionId = (position: Rational) => `${position.num}/${position.den}`;
 export function retimeMotionCurve(curve: CompiledInterpolationCurve, position: (value: Rational) => Rational): CompiledInterpolationCurve {
 	return { anchors: curve.anchors.map((anchor) => ({ ...anchor, position: position(anchor.position) })), segments: curve.segments.map((shape) => shape.kind === 'bezier'
 		? { kind: 'bezier', control1: { ...shape.control1, position: position(shape.control1.position) }, control2: { ...shape.control2, position: position(shape.control2.position) } } : shape) };

@@ -91,8 +91,7 @@ export function createFramescaperWebVcrController(
 		const phase = activeCapturePhase();
 		if (recoveryOwned()) return 'recovery';
 		if (modeActive) {
-			if (frozen && phase === 'previewing') return 'preparing';
-			if (phase === 'permission-pending' || phase === 'armed' || phase === 'countdown') return 'preparing';
+			if (frozen && phase === 'previewing' || phase === 'permission-pending' || phase === 'armed' || phase === 'countdown') return 'preparing';
 			if (phase === 'recording' || phase === 'paused') return 'recording';
 			if (phase === 'finalizing') return 'finalizing';
 			if (phase === 'recovery') return 'recovery';

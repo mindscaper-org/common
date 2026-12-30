@@ -50,7 +50,7 @@ export function createExportClipProject<Project extends object>(projectValue: Pr
 	}
 	const snapshot = {
 		...project,
-		...(!!mixer && { mixer: mixer.graph, automationLanes: (arrayOrEmpty(lanes)).filter(value => {
+		...(!!mixer && { mixer: mixer.graph, automationLanes: arrayOrEmpty(lanes).filter(value => {
 			const { address } = normalizeAutomationLaneV21(value);
 			return address.kind !== 'edge' || mixer.retainedEdges.has(address.edgeId);
 		}) }),

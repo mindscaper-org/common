@@ -28,7 +28,7 @@ function text(value: unknown): string {
 export function exportSurfaceMenuLabel(
 	copy: Readonly<Record<string, unknown>>,
 	productId: unknown,
-): string {
+) {
 	if (!copy || typeof copy !== 'object') throw new TypeError('Editor copy is required.');
 	return productId === FRAMESCAPER
 		? text(copy.exportVideo) || text(copy.exportAudio)
@@ -39,7 +39,7 @@ export function exportSurfaceMenuLabel(
 export function exportSurfaceDialogTitle(
 	copy: Readonly<Record<string, unknown>>,
 	productId: unknown,
-): string {
+) {
 	if (!copy || typeof copy !== 'object') throw new TypeError('Editor copy is required.');
 	return productId === FRAMESCAPER
 		? text(copy.exportVideo) || text(copy.exportDialog) || text(copy.export)

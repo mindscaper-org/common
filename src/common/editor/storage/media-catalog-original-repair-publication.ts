@@ -41,7 +41,7 @@ export function readCatalogOriginalRepairCapture(
 export async function publishCatalogOriginalRepair(
 	database: IDBDatabase, binding: CatalogOriginalRepairBindingV1, captured: CatalogOriginalRepairCaptureV1,
 	prepared: PreparedMediaAssetStaging, chunkCount: number, signal?: AbortSignal,
-): Promise<void> {
+) {
 	let candidate: StorageRecord | null = null;
 	let mutationStarted = false;
 	let abort: (() => void) | undefined;

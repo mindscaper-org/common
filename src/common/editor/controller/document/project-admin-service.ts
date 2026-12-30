@@ -247,8 +247,7 @@ export function createProjectAdminService<
 
 	async function deleteProject(projectId?: string, unused?: Readonly<{ project: object; restoreProjectId?: string }>) {
 		const project = getProject();
-		if (!project || state.readOnly || recoveryBlocked()) return;
-		if ((projectId && project.id !== projectId) || (unused && publishProjectView(project) !== unused.project)) return;
+		if (!project || state.readOnly || recoveryBlocked() || (projectId && project.id !== projectId) || (unused && publishProjectView(project) !== unused.project)) return;
 		const interlock = beginCaptureInterlockedAdminOperation?.({ kind: 'delete', projectId: project.id });
 		try { return await deleteProjectReserved(project, interlock, unused?.restoreProjectId); }
 		finally { interlock?.release(); }
@@ -393,8 +392,7 @@ export function createProjectAdminService<
 	}
 
 	async function garbageCollectSources() {
-		if (recoveryBlocked()) return;
-		if (!store.pruneUnreferencedSources) return;
+		if (recoveryBlocked() || !store.pruneUnreferencedSources) return;
 		const generation = ++sourceGarbageCollectionGeneration;
 		clearScheduledTimer(state.sourceGcTimer);
 		state.sourceGcTimer = 0;

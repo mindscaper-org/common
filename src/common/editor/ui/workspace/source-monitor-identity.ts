@@ -12,7 +12,7 @@ interface SourceMonitorOwner {
 }
 
 /** Controller adoption is synchronous; React's retired render may still finish before effect cleanup. */
-export function sourceMonitorIdentityIsCurrent(owner: SourceMonitorOwner, expected: SourceMonitorIdentity): boolean {
+export function sourceMonitorIdentityIsCurrent(owner: SourceMonitorOwner, expected: SourceMonitorIdentity) {
 	if (expected.sourceId === null || owner.getSnapshot().project !== expected.project) return false;
 	const current = owner.actions.video.sourceMonitor.view();
 	return current.sourceId === expected.sourceId && current.openRevision === expected.openRevision;

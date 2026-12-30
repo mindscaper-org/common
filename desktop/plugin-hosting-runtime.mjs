@@ -142,8 +142,7 @@ export function createDesktopPluginHostingRuntime({
 
 function stopReason(value) {
 	const reason = value?.reason;
-	if (['user-cancelled', 'device-loss', 'editor-shutdown'].includes(reason)) return reason;
-	if (['crash', 'hang', 'malformed-answer', 'resource-violation', 'oversize-state', 'identity-changed'].includes(reason)) return reason;
+	if (['user-cancelled', 'device-loss', 'editor-shutdown'].includes(reason) || ['crash', 'hang', 'malformed-answer', 'resource-violation', 'oversize-state', 'identity-changed'].includes(reason)) return reason;
 	return reason === 'oversized-answer' ? 'oversize-state' : 'crash';
 }
 

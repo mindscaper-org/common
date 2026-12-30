@@ -11,9 +11,9 @@ export interface FramescaperCorridorKeyRuntime {
 	run(request: FramescaperCorridorKeyRequest): Promise<Readonly<{ sourceId: string }>>;
 }
 const RUNTIMES = new WeakMap<object, FramescaperCorridorKeyRuntime>();
-export function bindFramescaperCorridorKeyRuntime(owner: object, runtime: FramescaperCorridorKeyRuntime): void {
+export function bindFramescaperCorridorKeyRuntime(owner: object, runtime: FramescaperCorridorKeyRuntime) {
 	RUNTIMES.set(owner, runtime);
 }
-export function framescaperCorridorKeyRuntimeFor(owner: unknown): FramescaperCorridorKeyRuntime | null {
+export function framescaperCorridorKeyRuntimeFor(owner: unknown) {
 	return owner && typeof owner === 'object' ? RUNTIMES.get(owner) ?? null : null;
 }

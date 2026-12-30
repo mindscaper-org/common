@@ -3,7 +3,7 @@
 const OGG_CRC_TABLE = createOggCrcTable();
 
 /** Compute an Ogg page checksum with the on-page checksum field treated as zero. */
-export function oggPageCrc(page: Uint8Array): number {
+export function oggPageCrc(page: Uint8Array) {
 	let crc = 0;
 	for (const [index, sourceByte] of page.entries()) {
 		const byte = index >= 22 && index < 26 ? 0 : sourceByte;

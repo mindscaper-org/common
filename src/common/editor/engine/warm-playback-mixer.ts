@@ -95,7 +95,7 @@ export function discardWarmPlaybackMixer(engine: EngineRuntimeHost) {
 	disposeGraph(mixer.graph, true);
 }
 
-export function isWarmPlaybackRun(graph: ProjectGraph): boolean {
+export function isWarmPlaybackRun(graph: ProjectGraph) {
 	return active.has(graph);
 }
 

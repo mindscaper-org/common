@@ -191,10 +191,9 @@ function isFramescaperProject(value: unknown) {
  * A bare number or {schemaVersion: 17} shell is intentionally insufficient.
  */
 function isInternalFoundationProject(value: unknown) {
-	if (!isRecord(value) || dataValue(value, 'schemaVersion') !== AUDIO_EDITOR_PROJECT_V17_SCHEMA_VERSION) {
+	if (!isRecord(value) || dataValue(value, 'schemaVersion') !== AUDIO_EDITOR_PROJECT_V17_SCHEMA_VERSION || Object.getOwnPropertyDescriptor(value, 'schemaFamily')) {
 		return false;
 	}
-	if (Object.getOwnPropertyDescriptor(value, 'schemaFamily')) return false;
 	return ['sources', 'clips', 'tracks', 'sequences', 'timelineAnnotations', 'trackFolders', 'takeGroups']
 		.some((key) => Array.isArray(dataValue(value, key)))
 		|| ['selection', 'featureRequirements', 'sampleRate', 'projectBin', 'mixer']
