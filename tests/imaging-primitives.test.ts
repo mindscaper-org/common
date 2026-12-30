@@ -14,7 +14,7 @@ const grade = {
 
 function rectangle(left: number, top: number, right: number, bottom: number, closed = true): CubicMaskPath {
 	return { closed, points: [[left, top], [right, top], [right, bottom], [left, bottom]].map(([x, y]) => ({
-		position: { x: x, y: y }, inHandle: null, outHandle: null,
+		position: { x, y }, inHandle: null, outHandle: null,
 	})) };
 }
 

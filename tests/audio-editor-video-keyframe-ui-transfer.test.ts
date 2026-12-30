@@ -83,7 +83,7 @@ test('transfer parsing rejects oversized, open, accessor-backed, cyclic, binary,
 	});
 	assert.throws(() => parseVideoKeyframeCurveTransfer({ ...base, future: true }), /unsupported field/iu);
 	const negativeZero = structuredClone(base) as unknown as Record<string, unknown>;
-	(((negativeZero.curve as Record<string, unknown>).anchors as Array<Record<string, unknown>>)[0]).value = -0;
+	((negativeZero.curve as Record<string, unknown>).anchors as Array<Record<string, unknown>>)[0].value = -0;
 	assert.throws(() => parseVideoKeyframeCurveTransfer(negativeZero), /negative zero/iu);
 
 	const tooMany = structuredClone(base) as unknown as Record<string, unknown>;

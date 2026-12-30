@@ -5,7 +5,7 @@ import { withAafReference } from './aaf-reference.ts';
 import { exchangeMidiBytes } from './interchange-midi-file-fixtures.ts';
 
 /** pyaaf2 writes and validates this AS-01 attachment independently of our object writer. */
-export function createReferenceMidiAaf(options: Readonly<{ embedded?: boolean; audio?: boolean; slotKind?: 'static' | 'timeline' | 'event' }> = {}): Uint8Array<ArrayBuffer> {
+export function createReferenceMidiAaf(options: Readonly<{ embedded?: boolean; audio?: boolean; slotKind?: 'static' | 'timeline' | 'event' }> = {}) {
 	return withAafReference(`
 import os, wave
 with aaf2.open(sys.argv[1], 'w', extensions=False) as f:

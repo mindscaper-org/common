@@ -15,7 +15,7 @@ export async function writePcm(
 		storageKey: string;
 	}>,
 	channels: readonly (readonly number[])[],
-): Promise<void> {
+) {
 	const writer = await store.beginSourceWrite(source.storageKey, {
 		name: source.name,
 		mimeType: source.mimeType,
@@ -58,6 +58,6 @@ export function canonicalPcmBytes(channels: readonly (readonly number[])[]): Uin
 	return bytes;
 }
 
-export function digest(bytes: Uint8Array): string {
+export function digest(bytes: Uint8Array) {
 	return fixtureSha256(bytes);
 }

@@ -86,7 +86,7 @@ class CapacityProbeStore implements ScapeImportStore {
 		return {
 			maximumChunkBytes: SCAPE_VIDEO_MAXIMUM_CHUNK_BYTES,
 			get bytesWritten() { return state.bytesWritten; },
-			async write(bytes: Uint8Array): Promise<void> {
+			async write(bytes: Uint8Array) {
 				events.push('media-bytes-written');
 				state.bytesWritten += bytes.byteLength;
 			},
@@ -110,13 +110,13 @@ class CapacityProbeStore implements ScapeImportStore {
 					},
 				});
 			},
-			async abort(): Promise<void> {
+			async abort() {
 				events.push('media-writer-cleaned');
 			},
 		};
 	}
 
-	async saveProject(project: ImportProjectDocument): Promise<void> {
+	async saveProject(project: ImportProjectDocument) {
 		this.events.push('project-published');
 		this.#project = structuredClone(project);
 	}
@@ -145,11 +145,11 @@ class CapacityProbeStore implements ScapeImportStore {
 		return structuredClone(project);
 	}
 
-	async restoreProjectSnapshotIfCurrent(): Promise<boolean> {
+	async restoreProjectSnapshotIfCurrent() {
 		return false;
 	}
 
-	async deleteProject(): Promise<void> {
+	async deleteProject() {
 		this.events.push('project-deleted');
 		this.#project = null;
 	}

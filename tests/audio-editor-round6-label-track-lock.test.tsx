@@ -20,7 +20,7 @@ void test('label row reflects the current host lock without blocking selection',
 	const render = () => root.render(<LabelTrackRow controller={controller}
 		track={{ id: 'labels', type: 'label', name: 'Labels', locked, labels: [label] }} visualHeight={100}
 		trackIndex={0} panelWidth={180} timelineWidth={600} verticalRulerWidth={40} pixelsPerSecond={100}
-		sampleRate={48_000} viewportDurationFrames={48_000} timeSelection={null} rangeSelected={false} selected={true} blocked={false}
+		sampleRate={48_000} viewportDurationFrames={48_000} timeSelection={null} rangeSelected={false} selected blocked={false}
 		copy={ENGLISH_COPY} run={run} onMenu={() => undefined} />);
 	try {
 		await act(async () => render());
@@ -53,7 +53,7 @@ for (const protection of ['lock', 'readOnly'] as const) void test(`an already-op
 	try {
 		await act(async () => root.render(<AudacityLabelMarker controller={controller} trackId="labels" label={label}
 			left={0} trackHeight={100} pixelsPerSecond={100} sampleRate={48_000} laneRef={{ current: null }}
-			selected={true} editing={true} blocked={false} copy={ENGLISH_COPY} run={run}
+			selected editing blocked={false} copy={ENGLISH_COPY} run={run}
 			onSelect={() => undefined} onEdit={() => undefined} onFinishEdit={() => undefined} onRemove={() => undefined} />));
 		const input = dom.one('textarea');
 		input.value = 'Protected draft';

@@ -44,7 +44,7 @@ test('the session schedules sources from the worklet acknowledged frame when sta
 	class Port extends EventTarget {
 		generation = 0;
 		workerIndex = 0;
-		postMessage(message: { type: string; startFrame?: number; shared?: { geometry: { generation: number } }; workerIndex?: number }): void {
+		postMessage(message: { type: string; startFrame?: number; shared?: { geometry: { generation: number } }; workerIndex?: number }) {
 			if (message.shared) this.generation = message.shared.geometry.generation;
 			if (message.workerIndex !== undefined) this.workerIndex = message.workerIndex;
 			const startFrame = message.startFrame === undefined ? undefined : message.startFrame + 512;
@@ -53,8 +53,8 @@ test('the session schedules sources from the worklet acknowledged frame when sta
 				workerIndex: this.workerIndex, startFrame,
 			} })));
 		}
-		start(): void {}
-		close(): void {}
+		start() {}
+		close() {}
 	}
 	const port = new Port();
 	const context = { sampleRate: 48_000, currentTime: 0, createGain: () => ({

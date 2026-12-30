@@ -71,12 +71,12 @@ export class MemorySyncWorker implements OpfsSyncStoragePort {
 		};
 	}
 
-	async remove(path: string): Promise<void> {
+	async remove(path: string) {
 		this.calls.push({ type: 'remove', path });
 		this.files.delete(path);
 	}
 
-	close(): void { this.closed += 1; }
+	close() { this.closed += 1; }
 
 	#file(path: string): Uint8Array {
 		const bytes = this.files.get(path);

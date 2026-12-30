@@ -63,7 +63,7 @@ void test('R15 source metadata inventory retains full clones without an intermed
 	for (let i = 0; i < 500; i++) memory.sources.set(`a${i}`, { id: `a${i}`, encodedBytes: Uint8Array.of(i % 256), custom: { value: i } });
 	const { result, visits } = await countInventoryMaps(() => sources.list());
 	assert.equal(result.length, 500); assert.equal((result[499]?.encodedBytes as Uint8Array)[0], 499 % 256); (result[0]?.encodedBytes as Uint8Array)[0] = 255;
-	assert.equal(((memory.sources.get('a0') as { encodedBytes: Uint8Array }).encodedBytes)[0], 0);
+	assert.equal((memory.sources.get('a0') as { encodedBytes: Uint8Array }).encodedBytes[0], 0);
 	t.diagnostic(`source inventory map visits ${visits}`); assert.equal(visits, 0);
 });
 

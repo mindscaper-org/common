@@ -29,7 +29,7 @@ test('timer fields associate localized gap validation with the invalid active da
 	const render = async (value: TimedRecordingDialogValue, locale: 'en' | 'de' = 'en'): Promise<void> => {
 		await act(async () => { root.render(<TimedRecordingDialogFields value={value}
 			onValueChange={() => {}} onSubmit={() => {}} locale={locale}
-			copy={(locale === 'de' ? GERMAN_COPY : RECORDING_COPY_BY_LOCALE.en)} />); });
+			copy={locale === 'de' ? GERMAN_COPY : RECORDING_COPY_BY_LOCALE.en} />); });
 	};
 	try {
 		await render({ ...base, startTime: '2030-03-31T02:30' });

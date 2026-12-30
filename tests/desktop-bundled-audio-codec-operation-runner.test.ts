@@ -31,7 +31,7 @@ class FakeChild implements BundledAudioCodecChild {
 		this.#onPost = onPost;
 	}
 
-	postMessage(value: unknown): void {
+	postMessage(value: unknown) {
 		this.posted.push(value);
 		this.#onPost(value, this);
 	}
@@ -46,9 +46,9 @@ class FakeChild implements BundledAudioCodecChild {
 		return () => this.#exits.delete(listener);
 	}
 
-	kill(): void { this.killed = true; }
-	emitMessage(value: unknown): void { for (const listener of this.#messages) listener(value); }
-	emitExit(code: number | null): void { for (const listener of this.#exits) listener(code); }
+	kill() { this.killed = true; }
+	emitMessage(value: unknown) { for (const listener of this.#messages) listener(value); }
+	emitExit(code: number | null) { for (const listener of this.#exits) listener(code); }
 }
 
 async function scratch(context: TestContext) {

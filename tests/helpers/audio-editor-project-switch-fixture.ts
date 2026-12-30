@@ -97,7 +97,7 @@ export function createFixture(
 		projectLock: initialLock as ProjectLifecycleLock | null,
 		readOnly: false,
 		history: { present: oldProject },
-		selectedTrackId: (oldProject.tracks[0]?.id ?? null),
+		selectedTrackId: oldProject.tracks[0]?.id ?? null,
 		selectedClipId: null as string | null,
 		clipboard: null,
 		rackEffectGestures: new Map([['old', {}]]),

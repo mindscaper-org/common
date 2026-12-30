@@ -136,7 +136,7 @@ test('importing a project that is already present is a skip, not a duplicate', a
 
 test('a failing entry is reported, leaves no residue and does not abort the run', async () => {
 	const archive = createFakeArchive({
-		failImport: (document) => (document.id === 'project-b' ? new Error('The archive is corrupt.') : null),
+		failImport: (document) => document.id === 'project-b' ? new Error('The archive is corrupt.') : null,
 		partialWriteOnFailure: true,
 	});
 	const receiving = new FakeStore();
@@ -183,7 +183,7 @@ test('a failed import that left nothing behind reports no residue', async () => 
 
 test('an unreadable archive is recorded without reaching the import', async () => {
 	const archive = createFakeArchive({
-		failInspect: (bytes) => (bytes.byteLength === 0 ? new Error('The .scape archive is empty.') : null),
+		failInspect: (bytes) => bytes.byteLength === 0 ? new Error('The .scape archive is empty.') : null,
 	});
 	const receiving = new FakeStore();
 	const result = await importProjectTransferBundle({
@@ -225,7 +225,7 @@ test('a read-only archive is skipped with the migration reason', async () => {
 test('an export failure is reported per project and the run continues', async () => {
 	const source = new FakeStore([{ id: 'project-a', title: 'A' }, { id: 'project-b', title: 'B' }]);
 	const archive = createFakeArchive({
-		failExport: (project) => (project.id === 'project-a' ? new Error('The source media is missing.') : null),
+		failExport: (project) => project.id === 'project-a' ? new Error('The source media is missing.') : null,
 	});
 	const exported = await collectExport(exportProjectTransferBundle({
 		store: source,
@@ -302,9 +302,9 @@ test('an entry over the admitted byte bound is refused by name', async () => {
 test('an oversized export is refused by name and does not abort the run', async () => {
 	const source = new FakeStore([{ id: 'project-a', title: 'A' }, { id: 'project-b', title: 'B' }]);
 	const archive = createFakeArchive({
-		bytesFor: (project) => (project.id === 'project-a'
+		bytesFor: (project) => project.id === 'project-a'
 			? new Uint8Array(64)
-			: archiveBytes({ id: project.id, title: project.title })),
+			: archiveBytes({ id: project.id, title: project.title }),
 	});
 	const exported = await collectExport(exportProjectTransferBundle({
 		store: source,

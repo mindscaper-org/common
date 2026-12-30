@@ -133,7 +133,7 @@ function changedPlan(
 ): Readonly<{ label: string; plan: DirectCompressedPlan }> {
 	const plan = structuredClone(base) as Record<string | symbol, unknown>;
 	change(plan);
-	return { label, plan: plan };
+	return { label, plan };
 }
 
 function record(value: unknown) {

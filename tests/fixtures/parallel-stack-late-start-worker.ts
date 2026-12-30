@@ -20,14 +20,14 @@ const globals = globalThis as typeof globalThis & {
 	currentFrame: number;
 };
 globals.AudioWorkletProcessor = class {
-	readonly port = channel.port1 as unknown as MessagePort;
+	readonly port = channel.port1 as MessagePort;
 };
 globals.registerProcessor = (_name, processor) => { processorType = processor; };
 globals.currentFrame = 512;
 await import('../../src/common/editor/engine/parallel-stack-worklet.ts');
 if (!processorType) throw new Error('Parallel stack worklet did not register.');
 const shared = createParallelStackBuffers({ generation: 1, planeCount: 2, taskCount: 1, workerCount: 1 });
-const Processor = processorType as unknown as new (options: AudioWorkletNodeOptions) => {
+const Processor = processorType as new (options: AudioWorkletNodeOptions) => {
 	process(inputs: Float32Array[][], outputs: Float32Array[][]): boolean;
 };
 const processor = new Processor({ processorOptions: { shared, inputPlaneIndices: [[0]], outputPlaneIndices: [[1]] } });

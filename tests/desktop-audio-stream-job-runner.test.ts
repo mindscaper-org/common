@@ -20,12 +20,12 @@ class Child implements BundledAudioCodecChild {
 	posted: unknown[] = []; killed = false;
 	killError: Error | null = null;
 	messages = new Set<(value: unknown) => void>(); exits = new Set<(code: number | null) => void>();
-	postMessage(value: unknown): void { this.posted.push(value); }
+	postMessage(value: unknown) { this.posted.push(value); }
 	onMessage(listener: (value: unknown) => void): () => void { this.messages.add(listener); return () => { this.messages.delete(listener); }; }
 	onExit(listener: (code: number | null) => void): () => void { this.exits.add(listener); return () => { this.exits.delete(listener); }; }
-	kill(): void { this.killed = true; if (this.killError) throw this.killError; }
-	message(value: unknown): void { for (const listener of this.messages) listener(value); }
-	exit(code: number | null): void { for (const listener of this.exits) listener(code); }
+	kill() { this.killed = true; if (this.killError) throw this.killError; }
+	message(value: unknown) { for (const listener of this.messages) listener(value); }
+	exit(code: number | null) { for (const listener of this.exits) listener(code); }
 }
 const nextTurn = (): Promise<void> => new Promise((resolve) => { setImmediate(resolve); });
 function ready(child: Child) { child.message({ contractVersion: 1, type: 'ready', target: 'linux-x64', codec: 'flac' }); }

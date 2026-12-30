@@ -41,7 +41,7 @@ class FakeNode {
 		return target;
 	}
 
-	disconnect(): void { this.connections.length = 0; }
+	disconnect() { this.connections.length = 0; }
 }
 
 type FakeCreated = FakeNode & Record<string, unknown>;
@@ -53,12 +53,12 @@ class FakeContext {
 	readonly created: FakeCreated[] = [];
 	#counters = new Map<string, number>();
 
-	createGain(): FakeCreated { return this.#make('gain', { gain: new FakeParam(1) }); }
-	createStereoPanner(): FakeCreated { return this.#make('panner', { pan: new FakeParam(0) }); }
-	createDelay(): FakeCreated { return this.#make('delay', { delayTime: new FakeParam(0) }); }
-	createChannelSplitter(channels: number): FakeCreated { return this.#make('splitter', { channels }); }
-	createChannelMerger(channels: number): FakeCreated { return this.#make('merger', { channels }); }
-	createAnalyser(): FakeCreated {
+	createGain() { return this.#make('gain', { gain: new FakeParam(1) }); }
+	createStereoPanner() { return this.#make('panner', { pan: new FakeParam(0) }); }
+	createDelay() { return this.#make('delay', { delayTime: new FakeParam(0) }); }
+	createChannelSplitter(channels: number) { return this.#make('splitter', { channels }); }
+	createChannelMerger(channels: number) { return this.#make('merger', { channels }); }
+	createAnalyser() {
 		return this.#make('analyser', {
 			fftSize: 256,
 			smoothingTimeConstant: 0,

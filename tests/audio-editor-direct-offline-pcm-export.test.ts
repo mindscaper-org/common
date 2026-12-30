@@ -59,7 +59,7 @@ test('offline PCM encoding rejects malformed geometry before constructing an enc
 		await assert.rejects(
 			encodeDirectOfflinePcm({
 				assertCurrent() {},
-				channels: channels,
+				channels,
 				createEncoder() { encoders += 1; throw new Error('encoder reached'); },
 				destination,
 				encoderOptions: {},

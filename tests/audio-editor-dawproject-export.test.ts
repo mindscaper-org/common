@@ -185,7 +185,7 @@ test('one source embeds once however many clips play it', () => {
 			...project().clips,
 			{ kind: 'audio', id: 'c3', sourceId: 'src-a', title: 'Again', timelineStartFrame: 4 * SAMPLE_RATE, durationFrames: SAMPLE_RATE, sourceStartFrame: 0, sourceDurationFrames: SAMPLE_RATE },
 		],
-		tracks: project().tracks.map((track) => (track.id === 't1' ? { ...track, clipIds: ['c1', 'c3'] } : track)),
+		tracks: project().tracks.map((track) => track.id === 't1' ? { ...track, clipIds: ['c1', 'c3'] } : track),
 	});
 	assert.equal(result.media.length, 2);
 	assert.equal(all(result.document, 'Audio').filter((audio) => child(audio, 'File').attributes.path === 'audio/001-Take-1.wav').length, 2);

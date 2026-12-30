@@ -65,8 +65,8 @@ class Worker implements OfxIsolatedWorkerPort {
 		};
 	}
 
-	clearQuarantine(): void { this.quarantined = false; }
-	dispose(): void { this.disposals += 1; }
+	clearQuarantine() { this.quarantined = false; }
+	dispose() { this.disposals += 1; }
 }
 
 test('a V12 node becomes one fingerprint-, state-, plan-, input-, and output-bound helper attempt', () => {

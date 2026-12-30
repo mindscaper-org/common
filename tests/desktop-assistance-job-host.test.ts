@@ -38,20 +38,20 @@ class FakeChannel implements AssistanceHelperChannel {
 	#messageListener: ((message: unknown) => void) | null = null;
 	#exitListener: ((code: number | null) => void) | null = null;
 
-	postMessage(message: unknown): void {
+	postMessage(message: unknown) {
 		this.sent.push(message);
 		if (this.exitOnShutdown && (message as { type?: string })?.type === 'shutdown') {
 			queueMicrotask(() => this.exit(0));
 		}
 	}
-	onMessage(listener: (message: unknown) => void): void {
+	onMessage(listener: (message: unknown) => void) {
 		this.#messageListener = listener;
 		queueMicrotask(() => this.emit({ contractVersion: 1, type: 'hello', kinds: ['assistance-speech'] }));
 	}
-	onExit(listener: (code: number | null) => void): void { this.#exitListener = listener; }
-	kill(): void { this.killed = true; }
-	emit(message: unknown): void { this.#messageListener?.(message); }
-	exit(code: number | null): void { this.#exitListener?.(code); }
+	onExit(listener: (code: number | null) => void) { this.#exitListener = listener; }
+	kill() { this.killed = true; }
+	emit(message: unknown) { this.#messageListener?.(message); }
+	exit(code: number | null) { this.#exitListener?.(code); }
 }
 
 function harness(overrides = {}) {

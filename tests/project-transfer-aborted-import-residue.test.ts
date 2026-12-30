@@ -33,7 +33,7 @@ test('cancelling after a partial import clears only the project that import publ
 test('a failed import reports its retained project when exact cleanup is unavailable', async () => {
 	const cases = [
 		{
-			install(store: FakeStore): void {
+			install(store: FakeStore) {
 				store.onLoad = (id) => {
 					if (id === 'project-a' && store.projects.has(id)) throw new Error('library unavailable');
 				};

@@ -12,11 +12,11 @@ class Worker implements OneShotWorkerPort {
 	readonly listeners = new Map<string, Set<Listener>>();
 	terminated = false;
 	stalled = false;
-	addEventListener(type: string, listener: Listener): void {
+	addEventListener(type: string, listener: Listener) {
 		const listeners = this.listeners.get(type) ?? new Set(); listeners.add(listener); this.listeners.set(type, listeners);
 	}
-	removeEventListener(type: string, listener: Listener): void { this.listeners.get(type)?.delete(listener); }
-	postMessage(message: unknown, transfer: readonly Transferable[] = []): void {
+	removeEventListener(type: string, listener: Listener) { this.listeners.get(type)?.delete(listener); }
+	postMessage(message: unknown, transfer: readonly Transferable[] = []) {
 		if (this.stalled) return;
 		const request = structuredClone(message, { transfer: [...transfer] });
 		queueMicrotask(() => {
@@ -24,7 +24,7 @@ class Worker implements OneShotWorkerPort {
 			for (const listener of this.listeners.get('message') ?? []) listener({ data: response });
 		});
 	}
-	terminate(): void { this.terminated = true; }
+	terminate() { this.terminated = true; }
 }
 
 for (const kind of ['spectrum', 'clipping', 'loudness'] as const) {

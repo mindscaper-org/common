@@ -14,17 +14,17 @@ class DigestWorker implements OneShotWorkerPort {
 	readonly listeners = new Map<string, Set<Listener>>();
 	terminated = false;
 	stalled = false;
-	addEventListener(type: string, listener: Listener): void {
+	addEventListener(type: string, listener: Listener) {
 		const entries = this.listeners.get(type) ?? new Set(); entries.add(listener); this.listeners.set(type, entries);
 	}
-	removeEventListener(type: string, listener: Listener): void { this.listeners.get(type)?.delete(listener); }
-	postMessage(request: unknown): void {
+	removeEventListener(type: string, listener: Listener) { this.listeners.get(type)?.delete(listener); }
+	postMessage(request: unknown) {
 		if (this.stalled) return;
 		void executeMediaContentDigestRequest(structuredClone(request)).then(response => {
 			for (const listener of this.listeners.get('message') ?? []) listener({ data: response });
 		});
 	}
-	terminate(): void { this.terminated = true; }
+	terminate() { this.terminated = true; }
 }
 
 test('worker hashes the exact immutable Blob in bounded spans without its full arrayBuffer', async () => {

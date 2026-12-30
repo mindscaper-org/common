@@ -54,7 +54,7 @@ class FakeNode {
 		return target;
 	}
 
-	disconnect(): void { this.connections.length = 0; }
+	disconnect() { this.connections.length = 0; }
 }
 
 class FakeContext {
@@ -95,8 +95,8 @@ class FakeContext {
 class FakeWorkletNode extends FakeNode {
 	readonly options: AudioWorkletNodeOptions;
 	readonly port = {
-		postMessage(): void {},
-		start(): void {},
+		postMessage() {},
+		start() {},
 		onmessage: null as ((event: MessageEvent<unknown>) => void) | null,
 	};
 

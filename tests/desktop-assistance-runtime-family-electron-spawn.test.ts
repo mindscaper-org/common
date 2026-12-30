@@ -46,16 +46,16 @@ class FakeChild implements AssistanceRuntimeFamilyElectronChild {
 	kills = 0;
 	emitExitOnKill = true;
 	readonly #listeners = new Map<string, Set<(...values: unknown[]) => void>>();
-	postMessage(message: unknown): void { this.sent.push(message); }
-	on(event: string, listener: (...values: unknown[]) => void): void {
+	postMessage(message: unknown) { this.sent.push(message); }
+	on(event: string, listener: (...values: unknown[]) => void) {
 		const listeners = this.#listeners.get(event) ?? new Set();
 		listeners.add(listener); this.#listeners.set(event, listeners);
 	}
-	off(event: string, listener: (...values: unknown[]) => void): void {
+	off(event: string, listener: (...values: unknown[]) => void) {
 		this.#listeners.get(event)?.delete(listener);
 	}
-	kill(): void { this.kills += 1; if (this.emitExitOnKill) this.emit('exit', 0); }
-	emit(event: string, ...values: unknown[]): void {
+	kill() { this.kills += 1; if (this.emitExitOnKill) this.emit('exit', 0); }
+	emit(event: string, ...values: unknown[]) {
 		for (const listener of this.#listeners.get(event) ?? []) listener(...values);
 	}
 }

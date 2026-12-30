@@ -41,8 +41,8 @@ class CountingKeyValuePort implements TransientAnalysisCacheKeyValuePort {
 		this.#values.set(key, clone(value));
 		return clone(value);
 	}
-	delete(key: string): boolean { return this.#values.delete(key); }
-	deleteByPrefix(prefix: string): number {
+	delete(key: string) { return this.#values.delete(key); }
+	deleteByPrefix(prefix: string) {
 		let deleted = 0;
 		for (const key of this.#values.keys()) {
 			if (key.startsWith(prefix) && this.#values.delete(key)) deleted += 1;
@@ -54,7 +54,7 @@ class CountingKeyValuePort implements TransientAnalysisCacheKeyValuePort {
 		this.#values.set(key, clone(replacement));
 		return true;
 	}
-	deleteIfCurrent(key: string, expected: unknown): boolean {
+	deleteIfCurrent(key: string, expected: unknown) {
 		if (!sameJsonRepresentation(this.#values.get(key), expected)) return false;
 		return this.#values.delete(key);
 	}

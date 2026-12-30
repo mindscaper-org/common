@@ -25,7 +25,7 @@ async function withDialog(
 	const dom = installReactTestDom();
 	const previousMatches = Object.getOwnPropertyDescriptor(ReactTestElement.prototype, 'matches');
 	Object.defineProperty(ReactTestElement.prototype, 'matches', { configurable: true,
-		value(this: ReactTestElement, selector: string): boolean {
+		value(this: ReactTestElement, selector: string) {
 			return selector === ':disabled' ? this.disabled : this.closest(selector) === this;
 		},
 	});

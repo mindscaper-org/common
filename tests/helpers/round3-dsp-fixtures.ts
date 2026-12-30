@@ -19,7 +19,7 @@ export function round3Audio(frames: number, channel = 0): Float32Array {
 		: (frame % 997 < 81 ? .71 : .017) * Math.sin(frame * .071 + channel) + Math.cos(frame * .173) * .011);
 }
 
-export function round3Digest(channels: readonly (Float32Array | Float64Array)[]): string {
+export function round3Digest(channels: readonly (Float32Array | Float64Array)[]) {
 	const hash = createHash('sha256');
 	for (const channel of channels) hash.update(byteViewOf(channel));
 	return hash.digest('hex');

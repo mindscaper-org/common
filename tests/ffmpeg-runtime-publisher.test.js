@@ -305,8 +305,7 @@ function runtimeTransport() {
 		async put(key, bytes, options) {
 			puts.push({ key, bytes: Buffer.from(bytes), options });
 			const current = objects.get(key);
-			if (options.ifNoneMatch === '*' && current) return response(412);
-			if (options.ifMatch && current?.etag !== options.ifMatch) return response(412);
+			if (options.ifNoneMatch === '*' && current || options.ifMatch && current?.etag !== options.ifMatch) return response(412);
 			const etag = `"runtime-${++revision}"`;
 			objects.set(key, {
 				bytes: Buffer.from(bytes),

@@ -2,7 +2,7 @@
 import type { Metafile } from 'esbuild';
 
 /** Compiler attributes identify a separate module instance, not part of its physical source filename. */
-export function physicalEsbuildInputPaths(metafile: Pick<Metafile, 'inputs'>): string[] {
+export function physicalEsbuildInputPaths(metafile: Pick<Metafile, 'inputs'>) {
 	return Object.entries(metafile.inputs).map(([key, input]) => {
 		if (input.with === undefined) return key;
 		const attributes = Object.entries(input.with);

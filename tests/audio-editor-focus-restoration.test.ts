@@ -17,7 +17,7 @@ class FocusElement extends EventTarget {
 		readonly ownerDocument: Document,
 		readonly parentElement: FocusElement | null = null,
 	) { super(); }
-	getAttribute(name: string): string | null {
+	getAttribute(name: string) {
 		return name === 'aria-hidden' ? this.ariaHidden : null;
 	}
 }

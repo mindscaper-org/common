@@ -104,9 +104,9 @@ class PreviewAudio extends EventTarget {
 	sinkId = '';
 	readonly playSinks: string[] = [];
 	outputGate: Promise<void> = Promise.resolve();
-	async setSinkId(deviceId: string): Promise<void> { await this.outputGate; this.sinkId = deviceId; }
+	async setSinkId(deviceId: string) { await this.outputGate; this.sinkId = deviceId; }
 	constructor(public src: string) { super(); }
-	play(): Promise<void> { this.playCount += 1; this.playSinks.push(this.sinkId); return Promise.resolve(); }
-	pause(): void {}
-	load(): void {}
+	play() { this.playCount += 1; this.playSinks.push(this.sinkId); return Promise.resolve(); }
+	pause() {}
+	load() {}
 }

@@ -21,9 +21,9 @@ test('flyout content resizes defer bounds updates outside observer delivery and 
 	let observerCount = 0;
 	Object.defineProperty(globalThis, 'ResizeObserver', { configurable: true, value: class implements ResizeObserver {
 		constructor(callback: ResizeObserverCallback) { observerCount++; notify = () => callback([], this); }
-		observe(): void {}
-		unobserve(): void {}
-		disconnect(): void { disconnected = true; }
+		observe() {}
+		unobserve() {}
+		disconnect() { disconnected = true; }
 	} });
 	const frames = new Map<number, FrameRequestCallback>();
 	let ordinal = 0;

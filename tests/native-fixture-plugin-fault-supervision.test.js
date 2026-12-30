@@ -177,13 +177,13 @@ async function supervisedScanRig(context, options) {
 			quarantine: (digest, reason) => quarantined.push({ digest, reason }),
 		},
 		roots: {
-			resolve: (rootId, format) => (rootId === 'fixtures' && format === 'fixture'
+			resolve: (rootId, format) => rootId === 'fixtures' && format === 'fixture'
 				? {
 					path: rootPath,
 					identity: { dev: identity.dev, ino: identity.ino },
 					scanDigest,
 				}
-				: null),
+				: null,
 		},
 		isEnabled: () => true,
 		describePayload: async () => availability,

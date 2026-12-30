@@ -15,7 +15,7 @@ test('a document that projects hands its surfaces the projection and its length'
 	const project: Project = { id: 'p' };
 	const resolved = resolveWorkspaceRuntimeProjection(project, {
 		projectForRuntimeConsumers: (candidate) => ({ ...candidate, projected: true }),
-		projectDurationFrames: (candidate) => (candidate.projected ? 480 : -1),
+		projectDurationFrames: (candidate) => candidate.projected ? 480 : -1,
 	});
 	assert.deepEqual(resolved, { runtimeProject: { id: 'p', projected: true }, durationFrames: 480, failure: null });
 });

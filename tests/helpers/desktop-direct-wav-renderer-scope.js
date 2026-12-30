@@ -190,7 +190,7 @@ export function createRendererScope({ admLayoutDelayMs = 0, aiffExportFailure = 
 		},
 	});
 	const mappingCell = (input, output) => ({
-		getAttribute: (name) => (name === 'aria-checked' ? String(Boolean(fixture.mappingEditor?.matrix[input]?.[output])) : null),
+		getAttribute: (name) => name === 'aria-checked' ? String(Boolean(fixture.mappingEditor?.matrix[input]?.[output])) : null,
 		click: () => {
 			const editor = fixture.mappingEditor;
 			if (editor) editor.matrix[input][output] = !editor.matrix[input][output];

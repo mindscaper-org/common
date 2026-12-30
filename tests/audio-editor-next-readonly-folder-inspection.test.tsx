@@ -28,7 +28,7 @@ test('NP028: read-only folder inspection is local, respects busy ownership and r
 	const render = async (readOnly = true, importing = false) => { await act(async () => root.render(<Component project={project} controller={controller}
 		snapshot={{ project, readOnly, importing, trackFolders: createDocumentTrackFolderSnapshot(project), preferences: {} }}
 		locale="en" copy={ENGLISH_COPY} run={(operation: () => unknown) => operation()} visualTrackHeight={() => 80}
-		mutationsBlocked={true} panelWidth={180} setTrackMenu={noop} />)); };
+		mutationsBlocked panelWidth={180} setTrackMenu={noop} />)); };
 	const chevron = () => dom.one('.audio-editor-track-folder-row__chevron');
 	await render();
 	assert.equal(reactProps(chevron()).disabled, false, 'read-only folders remain inspectable');

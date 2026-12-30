@@ -23,7 +23,7 @@ class TestSourceChunkProviders extends Map<string, unknown> {
 		return super.delete(sourceId);
 	}
 
-	async drain(): Promise<void> {
+	async drain() {
 		this.#calls.push(['drain-providers:start']);
 		await this.#drainOperation();
 		this.#calls.push(['drain-providers:done']);

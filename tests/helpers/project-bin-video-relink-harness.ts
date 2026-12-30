@@ -206,11 +206,11 @@ export function replacementBinding(
 	});
 }
 
-export function videoFile(): File {
+export function videoFile() {
 	return new File(['same video'], 'selected.mp4', { type: 'video/mp4' });
 }
 
-export function changedVideoFile(): File {
+export function changedVideoFile() {
 	return new File(['replacement video body'], 'replacement.mp4', { type: 'video/mp4' });
 }
 

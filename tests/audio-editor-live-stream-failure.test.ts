@@ -228,7 +228,7 @@ class MockRealtimeCaptureContext extends MockAudioContext {
 	readonly resumed = deferred<void>();
 	capture: MockCaptureNode | null = null;
 	closeCalls = 0;
-	async suspend(): Promise<void> { this.state = 'suspended'; }
+	async suspend() { this.state = 'suspended'; }
 	override async resume(): Promise<void> { this.state = 'running'; this.resumed.resolve(); }
 	override async close(): Promise<void> { this.closeCalls += 1; this.state = 'closed'; }
 }
@@ -236,8 +236,8 @@ class MockRealtimeCaptureContext extends MockAudioContext {
 class MockCaptureNode extends MockNode {
 	readonly port = {
 		onmessage: null as ((event: { data: Readonly<Record<string, unknown>> }) => void) | null,
-		postMessage(_message: unknown): void {},
-		start(): void {},
+		postMessage(_message: unknown) {},
+		start() {},
 	};
 	onprocessorerror: (() => void) | null = null;
 	constructor(context: MockRealtimeCaptureContext) {
@@ -251,7 +251,7 @@ class MockCaptureNode extends MockNode {
 		context.capture = this;
 		queueMicrotask(() => this.emit({ type: 'capture-ready' }));
 	}
-	emit(data: Readonly<Record<string, unknown>>): void { this.port.onmessage?.({ data }); }
+	emit(data: Readonly<Record<string, unknown>>) { this.port.onmessage?.({ data }); }
 }
 
 class ControlledStreams {
@@ -275,7 +275,7 @@ class ControlledHandle {
 	readonly done = this.completion.promise;
 	readonly plays: number[] = [];
 	cancelled = false;
-	play(options: { contextStartFrame: number }): void { this.plays.push(options.contextStartFrame); }
+	play(options: { contextStartFrame: number }) { this.plays.push(options.contextStartFrame); }
 	cancel() { this.cancelled = true; }
 	prime() { this.priming.resolve(); }
 	failPriming(error: unknown) { this.priming.reject(error); this.completion.reject(error); }

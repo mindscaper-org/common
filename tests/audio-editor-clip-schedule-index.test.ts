@@ -52,7 +52,7 @@ test('indexed windows preserve fresh baseline plans across boundaries and nested
 	const project = Object.freeze({ clips: Object.freeze(clips), tracks: Object.freeze([track]) });
 	const sample = fixture().options;
 	for (const [fromFrame, toFrame] of [[0, 20], [20, 90], [90, 100], [100, 200], [200, 220], [320, 400], [400, 401]]) {
-		const options = { ...sample, fromFrame: fromFrame, toFrame: toFrame, project };
+		const options = { ...sample, fromFrame, toFrame, project };
 		const indexed = buildClipSchedulePlans(options);
 		const baseline = buildClipSchedulePlans({ ...options, project: { ...project } });
 		assert.deepEqual(indexed, baseline, `${fromFrame}..${toFrame}`);

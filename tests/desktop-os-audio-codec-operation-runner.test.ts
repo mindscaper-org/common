@@ -27,7 +27,7 @@ class FakeChild implements OperatingSystemAudioCodecChild {
 		this.#onPost = onPost;
 	}
 
-	postMessage(message: unknown): void {
+	postMessage(message: unknown) {
 		this.posted.push(message);
 		this.#onPost(message, this);
 	}
@@ -42,16 +42,16 @@ class FakeChild implements OperatingSystemAudioCodecChild {
 		return () => this.#exitListeners.delete(listener);
 	}
 
-	kill(): void {
+	kill() {
 		this.killed = true;
 		queueMicrotask(() => this.emitExit(null));
 	}
 
-	emitMessage(message: unknown): void {
+	emitMessage(message: unknown) {
 		for (const listener of this.#messageListeners) listener(message);
 	}
 
-	emitExit(code: number | null): void {
+	emitExit(code: number | null) {
 		for (const listener of this.#exitListeners) listener(code);
 	}
 }

@@ -90,9 +90,9 @@ test('the selection and status toolbars no longer contain task progress', () => 
 			statusMessage="Reading audio"
 			statusState="info"
 			durationFrames={0}
-			disabled={true}
+			disabled
 			showSelectionToolbar={showSelectionToolbar}
-			showStatusbar={true}
+			showStatusbar
 			run={() => undefined}
 		/>);
 		assert.doesNotMatch(markup, /progressbar|task-progress/u);

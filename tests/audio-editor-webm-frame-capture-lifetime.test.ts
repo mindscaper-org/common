@@ -222,13 +222,13 @@ class NativeVideoPort extends EventTarget {
 		if (listener) { const set = this.listeners.get(type); set?.delete(listener); if (!set?.size) this.listeners.delete(type); }
 		super.removeEventListener(type, listener, options);
 	}
-	setAttribute(name: string, value: string): void { this.attributes.set(name, value); }
-	getAttribute(name: string): string | null { return this.attributes.get(name) ?? null; }
-	removeAttribute(name: string): void { this.attributes.delete(name); if (name === 'src') this.source = ''; }
-	remove(): void { this.removeCount++; this.isConnected = false; }
-	load(): void { this.loadCount++; if (this.options.throwLoad) throw new Error('Native load teardown failed.'); }
-	pause(): void { this.pauseCount++; if (this.options.throwPause) throw new Error('Native pause teardown failed.'); }
-	listenerCount(): number { return [...this.listeners.values()].reduce((total, set) => total + set.size, 0); }
+	setAttribute(name: string, value: string) { this.attributes.set(name, value); }
+	getAttribute(name: string) { return this.attributes.get(name) ?? null; }
+	removeAttribute(name: string) { this.attributes.delete(name); if (name === 'src') this.source = ''; }
+	remove() { this.removeCount++; this.isConnected = false; }
+	load() { this.loadCount++; if (this.options.throwLoad) throw new Error('Native load teardown failed.'); }
+	pause() { this.pauseCount++; if (this.options.throwPause) throw new Error('Native pause teardown failed.'); }
+	listenerCount() { return [...this.listeners.values()].reduce((total, set) => total + set.size, 0); }
 }
 
 function decoderFixture(options: FixtureOptions = {}) {

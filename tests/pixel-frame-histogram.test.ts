@@ -119,7 +119,7 @@ test('histogram joins native scheduler yield at every unchanged chunk boundary b
 		sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' }, pixels: new Uint8Array(512 * 512 * 4).fill(128) };
 	const held = deferred<void>(), entered = deferred<void>(), descriptor = Object.getOwnPropertyDescriptor(globalThis, 'scheduler');
 	let calls = 0, delivered = false;
-	const scheduler = { yield(this: unknown): Promise<void> {
+	const scheduler = { yield(this: unknown) {
 		calls++; assert.equal(this, scheduler); entered.resolve(); return held.promise;
 	} };
 	Object.defineProperty(globalThis, 'scheduler', { configurable: true, value: scheduler });

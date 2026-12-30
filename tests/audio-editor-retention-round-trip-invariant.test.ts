@@ -88,7 +88,7 @@ function memoryRepository(label: string) {
 }
 
 function sourceIds(project: unknown) {
-	return ((project as { sources: readonly { id: string }[] }).sources).map(({ id }) => id);
+	return (project as { sources: readonly { id: string }[] }).sources.map(({ id }) => id);
 }
 
 /** Any `sourceId` naming an own source is a durable reference, whatever holds it. */

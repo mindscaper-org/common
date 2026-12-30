@@ -53,7 +53,7 @@ class FakeChild extends EventEmitter implements AssistanceLlamaCppChild {
 	readonly signals: NodeJS.Signals[] = [];
 	killed = false;
 	constructor(private readonly closeOnSigterm = true) { super(); }
-	kill(signal: NodeJS.Signals = 'SIGTERM'): boolean {
+	kill(signal: NodeJS.Signals = 'SIGTERM') {
 		this.killed = true;
 		this.signals.push(signal);
 		if (this.closeOnSigterm || signal === 'SIGKILL') {

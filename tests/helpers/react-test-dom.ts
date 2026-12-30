@@ -184,34 +184,34 @@ export class ReactTestElement extends ReactTestNode {
 	querySelector(selector: string): ReactTestElement | null {
 		return this.querySelectorAll(selector)[0] ?? null;
 	}
-	querySelectorAll(selector: string): ReactTestElement[] {
+	querySelectorAll(selector: string) {
 		return descendants(this).filter((node) => matchesSelectorList(node, selector));
 	}
 	closest(selector: string): ReactTestElement | null {
 		if (matchesSelectorList(this, selector)) return this;
 		return this.parentNode instanceof ReactTestElement ? this.parentNode.closest(selector) : null;
 	}
-	setAttribute(name: string, value: string): void {
+	setAttribute(name: string, value: string) {
 		this.attributes.set(name, value);
 		if (name === 'value') this.value = value;
 		if (name === 'type') this.type = value;
 		if (name === 'name') this.name = value;
 	}
-	removeAttribute(name: string): void { this.attributes.delete(name); }
-	getAttribute(name: string): string | null { return this.attributes.get(name) ?? null; }
-	hasAttribute(name: string): boolean { return this.attributes.has(name); }
-	focus(): void { this.ownerDocument.activeElement = this; }
+	removeAttribute(name: string) { this.attributes.delete(name); }
+	getAttribute(name: string) { return this.attributes.get(name) ?? null; }
+	hasAttribute(name: string) { return this.attributes.has(name); }
+	focus() { this.ownerDocument.activeElement = this; }
 	// The fake tree does not track text selections.
-	select(): void {}
+	select() {}
 	// Layout stays empty, so scrolling a selected overlay row has no effect.
-	scrollIntoView(_options?: ScrollIntoViewOptions): void {}
+	scrollIntoView(_options?: ScrollIntoViewOptions) {}
 	// Nothing dispatches here, so a programmatic click is only ever recorded.
 	// A surface that starts a download by pressing its own link is verified by
 	// counting the presses rather than by a navigation the fake tree cannot make.
-	click(): void { this.clickCount += 1; }
+	click() { this.clickCount += 1; }
 	// TypeScript forbids `override` on a computed name; this still replaces the
 	// node-level inspector above.
-	[Symbol.for('nodejs.util.inspect.custom')](): string {
+	[Symbol.for('nodejs.util.inspect.custom')]() {
 		const attributes = [...this.attributes].map(([name, value]) => ` ${name}="${value}"`).join('');
 		return `<${this.tagName.toLowerCase()}${attributes}>`;
 	}
@@ -244,12 +244,12 @@ class ReactTestDocument extends ReactTestNode {
 		this.documentElement.appendChild(this.body);
 		this.appendChild(this.documentElement);
 	}
-	createElement(tagName: string): ReactTestElement { return new ReactTestElement(this, tagName); }
-	createElementNS(_namespace: string, tagName: string): ReactTestElement {
+	createElement(tagName: string) { return new ReactTestElement(this, tagName); }
+	createElementNS(_namespace: string, tagName: string) {
 		return this.createElement(tagName);
 	}
-	createTextNode(value: string): ReactTestText { return new ReactTestText(this, value); }
-	createComment(value: string): ReactTestText { return new ReactTestText(this, value); }
+	createTextNode(value: string) { return new ReactTestText(this, value); }
+	createComment(value: string) { return new ReactTestText(this, value); }
 }
 
 function descendants(root: ReactTestNode): ReactTestElement[] {

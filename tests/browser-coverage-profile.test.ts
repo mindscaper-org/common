@@ -128,7 +128,7 @@ test('coverage entries become a raw V8 profile addressed by the chunk on disk', 
 			},
 			{ url: `${ORIGIN}/assets/unmapped.js`, scriptId: '8', source: 'void 0;\n', functions: [] },
 		],
-		(url) => (url.endsWith('app-abc123.js') ? { path, sourceMap: MAP } : null),
+		(url) => url.endsWith('app-abc123.js') ? { path, sourceMap: MAP } : null,
 	);
 
 	const url = pathToFileURL(path).href;

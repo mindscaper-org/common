@@ -39,7 +39,7 @@ async function fixture(context: TestContext, samples: Float32Array, unrelatedRac
 }
 
 test('the zero-crossing action renders only dry edge neighborhoods with exact full-range results', async context => {
-	const samples = createFixtureSamples(200_000, (frame) => (frame % 123 < 60 ? 0.25 : -0.25));
+	const samples = createFixtureSamples(200_000, (frame) => frame % 123 < 60 ? 0.25 : -0.25);
 	const { controller, ranges } = await fixture(context, samples);
 	controller.actions.timeline.setExactSelection(1_000, 199_000, { trackIds: ['track'] });
 	await controller.actions.timeline.zeroCross();
@@ -61,7 +61,7 @@ test('zero crossing search admits both outer edges of its sample radius', async 
 });
 
 for (const rack of ['track', 'clip', 'master'] as const) test(`a dry selection renders edge neighborhoods with an unrelated ${rack} rack`, async context => {
-	const samples = createFixtureSamples(200_000, (frame) => (frame % 123 < 60 ? .25 : -.25));
+	const samples = createFixtureSamples(200_000, (frame) => frame % 123 < 60 ? .25 : -.25);
 	const { controller, ranges } = await fixture(context, samples, rack);
 	controller.actions.timeline.setExactSelection(1_000, 199_000, { trackIds: ['track'] });
 	await controller.actions.timeline.zeroCross();

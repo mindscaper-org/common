@@ -25,7 +25,7 @@ void import('tsx/esm/api').then(({ register }) => { register(); return import(wo
 	.catch(error => { throw error; });`;
 
 /** Real editor workers, with browser messaging adapted to Node and owned cleanup. */
-export function installNodeEditorWorkers(context: TestContext): void {
+export function installNodeEditorWorkers(context: TestContext) {
 	const restoreWorker = captureTestProperty(globalThis, 'Worker');
 	const workers = new Set<NodeWorker>();
 	class EditorWorker {
@@ -41,7 +41,7 @@ export function installNodeEditorWorkers(context: TestContext): void {
 			this.#worker.on('message', data => { this.onmessage?.({ data } as MessageEvent); });
 			this.#worker.on('error', error => { this.onerror?.({ error, message: error instanceof Error ? error.message : String(error) } as ErrorEvent); });
 		}
-		postMessage(message: unknown, transfer: ArrayBuffer[] = []): void { this.#worker.postMessage(message, transfer); }
+		postMessage(message: unknown, transfer: ArrayBuffer[] = []) { this.#worker.postMessage(message, transfer); }
 		addEventListener(type: string, listener: EventListener) {
 			const callback = (value: unknown) => { listener(type === 'message' ? { data: value } as MessageEvent : { error: value } as ErrorEvent); };
 			this.#listeners.set(listener, callback); this.#worker.on(type, callback);

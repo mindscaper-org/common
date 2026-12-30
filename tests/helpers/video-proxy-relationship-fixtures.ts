@@ -453,7 +453,7 @@ export function retimeCurve(): Readonly<Record<string, unknown>> {
 	});
 }
 
-export function bindFixtureTiming(sourceId = ORIGINAL_SOURCE_ID): BoundVideoSourceTimingView {
+export function bindFixtureTiming(sourceId = ORIGINAL_SOURCE_ID) {
 	return bindOriginalTiming(videoSource(sourceId, ORIGINAL_SHA256));
 }
 

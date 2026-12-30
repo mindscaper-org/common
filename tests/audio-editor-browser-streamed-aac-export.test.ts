@@ -202,20 +202,20 @@ async function withNativeAacFixture(primingFrames: number, body: (seen: { encode
 			super(); this.output = init.output; seen.encoders++; seen.fail = init.error;
 		}
 		static async isConfigSupported(configuration: unknown): Promise<{ supported: boolean; config: unknown }> { return { supported: true, config: configuration }; }
-		configure(): void { /* The exact tuple is covered by the profile probe tests. */ }
-		encode(data: FixtureAudioData): void {
+		configure() { /* The exact tuple is covered by the profile probe tests. */ }
+		encode(data: FixtureAudioData) {
 			seen.chunks.push(data.numberOfFrames); this.frames += data.numberOfFrames; this.currentInput = data;
 			while (this.emitted + 1_024 <= this.frames) this.emit();
 			options.onEncode?.();
 		}
-		async flush(): Promise<void> {
+		async flush() {
 			options.onFlush?.();
 			if (options.stallFlush) await new Promise(() => undefined);
 			const finalFrames = Math.ceil(this.frames / 1_024) * 1_024 + primingFrames;
 			while (this.emitted < finalFrames) this.emit();
 		}
-		close(): void { this.state = 'closed'; seen.closed++; }
-		private emit(): void {
+		close() { this.state = 'closed'; seen.closed++; }
+		private emit() {
 			const input = options.reuseInputTiming ? this.currentInput : null;
 			this.output(new FixtureChunk(input?.timestamp ?? this.emitted / 48_000 * 1e6,
 				input ? input.numberOfFrames / 48_000 * 1e6 : undefined), this.emitted === 0 ? { decoderConfig: config } : undefined);

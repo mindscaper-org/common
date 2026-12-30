@@ -12,7 +12,7 @@ import { MockNode, MockParam } from './helpers/mock-audio-context.js';
 import { deferred, settle } from './helpers/async-test-control.ts';
 
 class ClickParam extends MockParam {
-	exponentialRampToValueAtTime(value: number, time: number): void { this.linearRampToValueAtTime(value, time); }
+	exponentialRampToValueAtTime(value: number, time: number) { this.linearRampToValueAtTime(value, time); }
 }
 class ClickContext extends MidiPreviewContext {
 	readonly starts: number[] = [];

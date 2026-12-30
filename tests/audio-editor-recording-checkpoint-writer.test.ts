@@ -357,7 +357,7 @@ test('successive punch commands preserve the untouched right side of an existing
 	];
 	const commands = prepareRecordingPunchSequence(project, segments, applyEditorCommand);
 	const result = applyEditorCommand(project, {
-		type: 'batch', commands: commands,
+		type: 'batch', commands,
 	});
 	assert.deepEqual(result.clips.map(({ sourceId, timelineStartFrame, durationFrames }) => [
 		sourceId, timelineStartFrame, durationFrames,

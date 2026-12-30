@@ -49,7 +49,7 @@ export class MixedRateAssistanceFixture {
 		return { currentAuthority: this.currentAuthority, captureProject: () => this.history.present,
 			assertProject: this.assertProject, commit: this.commit };
 	}
-	undo(): void { this.history = undoSoundscaperProjectCommand(this.history, { now: NOW }); }
+	undo() { this.history = undoSoundscaperProjectCommand(this.history, { now: NOW }); }
 	labels(name: string) {
 		const track = this.history.present.tracks.find(track => track.name === name);
 		return track?.type === 'label' ? track.labels.map(({ title, startFrame, endFrame }) => ({ title, startFrame, endFrame })) : [];

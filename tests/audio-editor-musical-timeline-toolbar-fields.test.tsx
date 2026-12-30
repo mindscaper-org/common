@@ -76,7 +76,7 @@ async function withMusicalToolbar(
 	const controller = {
 		actions: {
 			project: {
-				updateTempoEvent(id: string, changes: { bpm: Rational }): void {
+				updateTempoEvent(id: string, changes: { bpm: Rational }) {
 					assert.equal(id, tempo.id);
 					if (changes.bpm.num / changes.bpm.den < 1) {
 						throw new RangeError('The root tempo event cannot be below 1 BPM.');
@@ -87,7 +87,7 @@ async function withMusicalToolbar(
 				updateSignatureEvent(
 					id: string,
 					changes: { numerator?: number; denominator?: number },
-				): void {
+				) {
 					assert.equal(id, signature.id);
 					const next = { ...signature, ...changes };
 					if (!Number.isSafeInteger(next.numerator) || next.numerator < 1 || next.numerator > 1_000) {

@@ -12,7 +12,7 @@ import {
 const DECODER = '../../src/common/editor/controller/assistance/internal/video/local-assistance-video-keying-native-decoder.ts';
 
 /** Read the maintained browser fixture's actual bundle input without executing its script. */
-export function nightlyKeyingGeneratedEntry(source: string, specPath: string): string {
+export function nightlyKeyingGeneratedEntry(source: string, specPath: string) {
 	const parsed = createSourceFile(specPath, source, ScriptTarget.Latest, true, ScriptKind.JS);
 	for (const [module, binding] of [['esbuild', 'build'], ['node:url', 'fileURLToPath']]) {
 		if (!parsed.statements.some(statement => isImportDeclaration(statement)

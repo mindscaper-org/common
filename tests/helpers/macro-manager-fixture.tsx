@@ -328,21 +328,21 @@ function macroProject(id: string) {
 	};
 }
 
-export async function click(button: ReactTestElement): Promise<void> {
+export async function click(button: ReactTestElement) {
 	await act(async () => {
 		void reactProps(button).onClick({ currentTarget: button });
 		await Promise.resolve();
 	});
 }
 
-export async function changeFile(input: ReactTestElement, file: File): Promise<void> {
+export async function changeFile(input: ReactTestElement, file: File) {
 	await act(async () => {
 		void reactProps(input).onChange({ currentTarget: { files: [file], value: file.name } });
 		await Promise.resolve();
 	});
 }
 
-export async function changeText(input: ReactTestElement, value: string): Promise<void> {
+export async function changeText(input: ReactTestElement, value: string) {
 	await act(async () => {
 		void reactProps(input).onChange({ target: { value }, currentTarget: { value } });
 		await Promise.resolve();

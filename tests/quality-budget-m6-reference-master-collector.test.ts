@@ -281,7 +281,7 @@ test('every loudness code the collector accepts is one the exporter actually wri
 		[deliveredLoudness({ outcome: 'ceiling-limited', targetShortfallLu: 2 }), 'delivery.loudness-target-missed'],
 		[deliveredLoudness({ measuredLoudnessLufs: null }), 'delivery.loudness-unmeasurable'],
 	] as const) {
-		const report = audioReport({ loudness: loudness });
+		const report = audioReport({ loudness });
 		const item = report.items.find(({ code }) => code.startsWith('delivery.loudness'));
 		assert.equal(item?.code, expected);
 		assert.ok(

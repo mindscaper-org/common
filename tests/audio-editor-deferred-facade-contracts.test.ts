@@ -49,7 +49,7 @@ import { NyquistEvaluationClient } from '../src/common/editor/nyquist/client.js'
  * construction and reach the runtime only once a proxied method is invoked.
  */
 function stub<Dependencies>(value: Readonly<Record<string, unknown>> = {}) {
-	return value as unknown as Dependencies;
+	return value as Dependencies;
 }
 
 const ASSISTANCE_PORTS: DeferredLocalAssistanceRuntimeDependencies = Object.freeze({

@@ -38,7 +38,7 @@ class DeferredReadSyncWorker implements OpfsSyncStoragePort {
 		this.deferredReadStarted = new Promise((resolve) => { this.#announceDeferredRead = resolve; });
 	}
 
-	async initialize(_directory: FileSystemDirectoryHandle): Promise<boolean> {
+	async initialize(_directory: FileSystemDirectoryHandle) {
 		return true;
 	}
 
@@ -61,7 +61,7 @@ class DeferredReadSyncWorker implements OpfsSyncStoragePort {
 		return { size: bytes.byteLength, bytes: bytes.slice(range.offset, range.offset + range.length) };
 	}
 
-	async snapshot(_operationId: OpfsSyncOperationId, path: string): Promise<Blob> {
+	async snapshot(_operationId: OpfsSyncOperationId, path: string) {
 		return new Blob([exactBuffer(this.#file(path))]);
 	}
 
@@ -80,13 +80,13 @@ class DeferredReadSyncWorker implements OpfsSyncStoragePort {
 		};
 	}
 
-	async remove(path: string): Promise<void> {
+	async remove(path: string) {
 		this.files.delete(path);
 	}
 
-	close(): void {}
+	close() {}
 
-	releaseDeferredRead(): void {
+	releaseDeferredRead() {
 		this.#release?.();
 		this.#release = null;
 	}

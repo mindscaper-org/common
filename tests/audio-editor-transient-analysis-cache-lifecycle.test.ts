@@ -479,7 +479,7 @@ class HookedKeyValuePort implements TransientAnalysisCacheKeyValuePort {
 		return true;
 	}
 
-	deleteIfCurrent(key: string, expected: unknown): boolean {
+	deleteIfCurrent(key: string, expected: unknown) {
 		const beforeDelete = this.#beforeDelete.get(key);
 		if (beforeDelete) {
 			this.#beforeDelete.delete(key);
@@ -489,11 +489,11 @@ class HookedKeyValuePort implements TransientAnalysisCacheKeyValuePort {
 		return this.#values.delete(key);
 	}
 
-	delete(key: string): void {
+	delete(key: string) {
 		this.#values.delete(key);
 	}
 
-	deleteByPrefix(prefix: string): number {
+	deleteByPrefix(prefix: string) {
 		let deleted = 0;
 		for (const key of this.#values.keys()) {
 			if (key.startsWith(prefix) && this.#values.delete(key)) deleted += 1;
@@ -513,19 +513,19 @@ class HookedKeyValuePort implements TransientAnalysisCacheKeyValuePort {
 			.map(([key, value]) => Object.freeze({ key, projectId: '', value: clone(value) })));
 	}
 
-	seed(key: string, value: unknown): void {
+	seed(key: string, value: unknown) {
 		this.#values.set(key, clone(value));
 	}
 
-	beforeNextDelete(key: string, callback: () => void): void {
+	beforeNextDelete(key: string, callback: () => void) {
 		this.#beforeDelete.set(key, callback);
 	}
 
-	failNextInventory(error: Error): void {
+	failNextInventory(error: Error) {
 		this.#inventoryFailure = error;
 	}
 
-	has(key: string): boolean {
+	has(key: string) {
 		return this.#values.has(key);
 	}
 }

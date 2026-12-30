@@ -90,7 +90,7 @@ function setup(options: Readonly<Record<string, number>>, read: (signal: AbortSi
 class Endpoint {
 	readonly messages: Record<string, unknown>[] = [];
 	readonly listeners = new Map<string, Set<(event: { data: Record<string, unknown> }) => void>>();
-	postMessage(message: Record<string, unknown>): void { this.messages.push(message); }
+	postMessage(message: Record<string, unknown>) { this.messages.push(message); }
 	addEventListener(type: string, listener: (event: { data: Record<string, unknown> }) => void) {
 		const listeners = this.listeners.get(type) ?? new Set(); listeners.add(listener); this.listeners.set(type, listeners);
 	}

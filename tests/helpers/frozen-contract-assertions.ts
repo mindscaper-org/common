@@ -3,13 +3,13 @@
 import assert from 'node:assert/strict';
 import { isObjectValue } from '../../src/common/foundation/object-value.ts';
 
-export function assertDeepFrozen(value: unknown): void {
+export function assertDeepFrozen(value: unknown) {
 	if (!value || typeof value !== 'object') return;
 	assert.equal(Object.isFrozen(value), true);
 	for (const child of Object.values(value)) assertDeepFrozen(child);
 }
 
-export function assertDeepFrozenGraph(value: unknown, seen = new Set<object>()): void {
+export function assertDeepFrozenGraph(value: unknown, seen = new Set<object>()) {
 	if (!isObjectValue(value) || seen.has(value)) return;
 	seen.add(value);
 	assert.equal(Object.isFrozen(value), true);

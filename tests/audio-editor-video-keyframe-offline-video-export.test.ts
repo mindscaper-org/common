@@ -468,7 +468,7 @@ test('snapshots mutable request ports and canonical source identity before diges
 		signal: new AbortController().signal,
 		assertCurrent: () => undefined,
 	}, dependencies);
-	((project.sources as Array<Record<string, unknown>>)[0]).contentSha256 = 'ff'.repeat(32);
+	(project.sources as Array<Record<string, unknown>>)[0].contentSha256 = 'ff'.repeat(32);
 	timing.clear();
 	sources[0].sourceId = 'mutated-source';
 	canvas.width = 1_282;

@@ -170,10 +170,10 @@ test('a changed live-input trailer aborts the native sink fail-closed', async ()
 class Port extends EventEmitter implements HelperDataPlaneIoPort {
 	peer: Port | null = null;
 	readonly received: unknown[] = [];
-	postMessage(message: unknown): void { queueMicrotask(() => this.peer?.accept(message)); }
-	start(): void {}
-	close(): void {}
-	accept(message: unknown): void { this.received.push(message); this.emit('message', { data: message }); }
+	postMessage(message: unknown) { queueMicrotask(() => this.peer?.accept(message)); }
+	start() {}
+	close() {}
+	accept(message: unknown) { this.received.push(message); this.emit('message', { data: message }); }
 	async next(): Promise<unknown> {
 		const existing = this.received.shift();
 		if (existing !== undefined) return existing;

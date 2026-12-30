@@ -10,8 +10,8 @@ class Data implements FramescaperAudioDataLike {
 	readonly numberOfChannels = 1; readonly sampleRate = 48_000;
 	closed = false;
 	constructor(readonly timestamp: number, readonly numberOfFrames = 480) {}
-	copyTo(target: Float32Array): void { target.fill(.25); }
-	close(): void { this.closed = true; }
+	copyTo(target: Float32Array) { target.fill(.25); }
+	close() { this.closed = true; }
 }
 async function fixture() {
 	let resolve: ((value: { done: boolean; value?: Data }) => void) | undefined;

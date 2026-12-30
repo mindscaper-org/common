@@ -10,11 +10,11 @@ class Worker implements EffectWorkerLike {
 	onmessageerror: EffectWorkerLike['onmessageerror'] = null;
 	request: Record<string, unknown> = {};
 	terminated = 0;
-	postMessage(value: unknown, transfer: readonly Transferable[] = []): void {
+	postMessage(value: unknown, transfer: readonly Transferable[] = []) {
 		this.request = structuredClone(value, { transfer: [...transfer] }) as Record<string, unknown>;
 	}
-	terminate(): void { this.terminated++; }
-	result(requestId = this.request.requestId): void {
+	terminate() { this.terminated++; }
+	result(requestId = this.request.requestId) {
 		this.onmessage?.({ data: { type: 'result', requestId, channels: [Float32Array.of(1, 2)] } });
 	}
 }

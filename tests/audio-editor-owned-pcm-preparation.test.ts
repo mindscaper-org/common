@@ -80,7 +80,7 @@ test('native PCM settlement visits outstanding writes and preserves sticky failu
 
 test('native PCM formats preserve exact quantization across streaming writes and dither states', async () => {
 	const channels = [Float32Array.of(-2, -1, -0.5, -0, 0, 0.5, 1, 2, NaN, Infinity), Float32Array.of(0.1, -0.1, 0.2, -0.2, 0.3, -0.3, 0.4, -0.4, 0.9, -0.9)];
-	const random = () => { let seed = 123; return () => ((seed = (Math.imul(seed, 1_664_525) + 1_013_904_223) >>> 0) / 0x1_0000_0000); };
+	const random = () => { let seed = 123; return () => (seed = (Math.imul(seed, 1_664_525) + 1_013_904_223) >>> 0) / 0x1_0000_0000; };
 	for (const [encode, create, depths] of [[encodeWav, createWavStreamEncoder, [16, 20, 24, 32]], [encodeAiff, createAiffStreamEncoder, [16, 24, 32]]] as const) {
 		for (const bitDepth of depths) for (const dither of ['none', 'triangular', 'triangular-highpass'] as const) {
 			const options = { sampleRate: 48_000, channelCount: 2, totalFrames: 10, bitDepth, dither };

@@ -31,7 +31,7 @@ type BaselineProject<Project extends object> = Omit<Project, 'schemaFamily' | 's
 /** Re-identify a canonical shared-domain fixture as the Soundscaper 1.0 family. */
 export function createBaselineAudioEditorProject(
 	options: CreateProjectOptions,
-): AudioEditorProjectCurrent {
+) {
 	return asBaselineSoundscaperProject(
 		createLegacyAudioEditorProject(options),
 	) as unknown as AudioEditorProjectCurrent;
@@ -49,7 +49,7 @@ export function asBaselineSoundscaperProject<Project extends object>(
 }
 
 /** Exercise the retained shared-domain validator without treating its numeric lineage as persisted identity. */
-export function validateBaselineSoundscaperProject(value: unknown): boolean {
+export function validateBaselineSoundscaperProject(value: unknown) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError('A baseline Soundscaper project is required.');
 	}

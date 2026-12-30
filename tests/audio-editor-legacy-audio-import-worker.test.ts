@@ -174,12 +174,12 @@ test('worker rejects a duplicate opened response before handing out a session', 
 	const restoreWorker = captureTestProperty(globalThis, 'Worker');
 	let terminated = 0;
 	class DoubleReply extends EventTarget {
-		postMessage(): void {
+		postMessage() {
 			const data = { type: 'opened', sampleRate: 16_000, channelCount: 1, frameCount: 2 };
 			this.dispatchEvent(new MessageEvent('message', { data }));
 			this.dispatchEvent(new MessageEvent('message', { data }));
 		}
-		terminate(): void { terminated += 1; }
+		terminate() { terminated += 1; }
 	}
 	Object.defineProperty(globalThis, 'Worker', { configurable: true, value: DoubleReply });
 	context.after(restoreWorker);

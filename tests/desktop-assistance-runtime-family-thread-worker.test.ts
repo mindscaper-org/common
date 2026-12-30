@@ -54,7 +54,7 @@ class FakeThread implements AssistanceRuntimeFamilyThreadPort {
 		queueMicrotask(() => this.emit('exit', 1));
 		return Promise.resolve(1);
 	}
-	emit(event: string, ...values: unknown[]): void {
+	emit(event: string, ...values: unknown[]) {
 		for (const listener of [...this.#listeners.get(event) ?? []]) listener(...values);
 	}
 }

@@ -143,7 +143,7 @@ test('desktop staging refuses pre-existing output without mutation', async (cont
 		stageVerifiedFfmpegRuntime({ release, outputRoot }),
 		/FFmpeg runtime output already exists/iu,
 	);
-	assert.deepEqual((await readdirNames(outputRoot)), ['manifest.json']);
+	assert.deepEqual(await readdirNames(outputRoot), ['manifest.json']);
 	assert.equal(String(await readFile(join(outputRoot, 'manifest.json'))), 'pre-existing corrupt manifest');
 });
 
@@ -462,8 +462,7 @@ function runtimePublicationTransport() {
 		async put(key, bytes, options) {
 			puts.push({ key, bytes: Buffer.from(bytes), options });
 			const current = objects.get(key);
-			if (options.ifNoneMatch === '*' && current) return objectResponse(412);
-			if (options.ifMatch && current?.etag !== options.ifMatch) return objectResponse(412);
+			if (options.ifNoneMatch === '*' && current || options.ifMatch && current?.etag !== options.ifMatch) return objectResponse(412);
 			const etag = `"runtime-${++revision}"`;
 			objects.set(key, {
 				bytes: Buffer.from(bytes),

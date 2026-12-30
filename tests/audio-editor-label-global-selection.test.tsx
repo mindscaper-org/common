@@ -48,7 +48,7 @@ test('label banners use native global selection and preserve Shift selections th
 		controller={controller} track={track} visualHeight={100} trackIndex={trackIndex}
 		panelWidth={180} timelineWidth={600} verticalRulerWidth={40} pixelsPerSecond={100}
 		sampleRate={48_000} viewportDurationFrames={48_000} timeSelection={null} rangeSelected={false}
-		selected={true} blocked={false} copy={ENGLISH_COPY} run={(operation: () => unknown) => operation()} onMenu={() => undefined} />)}</>;
+		selected blocked={false} copy={ENGLISH_COPY} run={(operation: () => unknown) => operation()} onMenu={() => undefined} />)}</>;
 	const mouse = (shiftKey = false) => ({ button: 0, detail: 1, shiftKey, clientX: 40,
 		preventDefault() {}, stopPropagation() {} });
 	try {

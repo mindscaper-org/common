@@ -290,7 +290,7 @@ test('the sequence drop-frame flag reaches the file, since OTIO has no slot for 
 	assert.equal(metadata.dropFrame, true);
 	const nonDrop = createOtioExport({ project: project(), sequenceRate: NTSC, dropFrame: false });
 	assert.equal(
-		((nonDrop.document.metadata as Record<string, Record<string, unknown>>)[OTIO_METADATA_NAMESPACE]).dropFrame,
+		(nonDrop.document.metadata as Record<string, Record<string, unknown>>)[OTIO_METADATA_NAMESPACE].dropFrame,
 		false,
 		'the flag is stated either way rather than being absent when false',
 	);

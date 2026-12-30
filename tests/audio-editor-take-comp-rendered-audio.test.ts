@@ -24,11 +24,11 @@ const NOW = '2026-09-27T12:00:00.000Z';
 const SAMPLE_RATE = 48_000;
 
 class ChannelMappingOfflineAudioContext extends MockGainRenderingOfflineAudioContext {
-	createChannelSplitter(): ChannelSplitterNode {
+	createChannelSplitter() {
 		return this.make('channel-splitter') as unknown as ChannelSplitterNode;
 	}
 
-	createChannelMerger(): ChannelMergerNode {
+	createChannelMerger() {
 		return this.make('channel-merger') as unknown as ChannelMergerNode;
 	}
 }

@@ -47,7 +47,7 @@ function createWire(): Wire {
 		});
 	};
 	const port = (selfOrigin: string, peerOrigin: string, own: Set<Listener>, peer: Set<Listener>): ProjectTransferPort => ({
-		post(message: unknown, targetOrigin: string): void {
+		post(message: unknown, targetOrigin: string) {
 			if (targetOrigin !== peerOrigin) return;
 			deliver(peer, selfOrigin, message);
 		},
@@ -80,11 +80,11 @@ function createManualClock(): ManualClock {
 			timers.set(handle, callback);
 			return handle;
 		},
-		clearTimeout(handle: unknown): void {
+		clearTimeout(handle: unknown) {
 			timers.delete(handle as number);
 		},
 		pending: () => timers.size,
-		fire(): void {
+		fire() {
 			const callbacks = [...timers.values()];
 			timers.clear();
 			for (const callback of callbacks) callback();

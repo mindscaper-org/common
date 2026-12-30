@@ -25,7 +25,7 @@ for (const owner of ['fade', 'label'] as const) test(`native ${owner} popup pres
 			? <FadeShapeMenu position={position} presets={[{ id: 'linear', shape: undefined }]} selectedId="linear"
 				copy={{}} onSelect={() => undefined} onClose={() => undefined} />
 			: <LabelContextMenu position={position} copy={ENGLISH_COPY} blocked={false} audioBlocked={false}
-				point={false} audioEditing={true} run={(operation) => operation()} editActions={{}}
+				point={false} audioEditing run={(operation) => operation()} editActions={{}}
 				onEdit={() => undefined} onRemove={() => undefined} onClose={() => undefined} />); });
 		const surface = dom.container.ownerDocument.body.querySelector('[role="presentation"]');
 		assert.ok(surface);

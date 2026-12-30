@@ -14,7 +14,7 @@ for (const phase of ['start', 'chunk', 'finish']) {
 		let terminated = 0;
 		class ProbeWorker {
 			onmessage: ((event: { data: { type: string } }) => void) | null = null;
-			postMessage(message: { type: string }): void {
+			postMessage(message: { type: string }) {
 				if (message.type === phase) { entered(); return; }
 				queueMicrotask(() => { this.onmessage?.({ data: { type: message.type === 'start' ? 'ready' : 'ack' } }); });
 			}

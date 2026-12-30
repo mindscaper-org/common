@@ -129,17 +129,17 @@ class LinkedWorker implements TransientAnalysisWorkerPort {
 		this.#failure = options.failure ?? null;
 	}
 
-	addEventListener(type: 'message' | 'messageerror' | 'error', listener: Listener): void {
+	addEventListener(type: 'message' | 'messageerror' | 'error', listener: Listener) {
 		const listeners = this.#listeners.get(type) ?? new Set<Listener>();
 		listeners.add(listener);
 		this.#listeners.set(type, listeners);
 	}
 
-	removeEventListener(type: 'message' | 'messageerror' | 'error', listener: Listener): void {
+	removeEventListener(type: 'message' | 'messageerror' | 'error', listener: Listener) {
 		this.#listeners.get(type)?.delete(listener);
 	}
 
-	postMessage(message: unknown, transfer: readonly Transferable[] = []): void {
+	postMessage(message: unknown, transfer: readonly Transferable[] = []) {
 		this.postedTransferCount = transfer.length;
 		if (this.#stalled) return;
 		const delivered = structuredClone(message, { transfer: [...transfer] });
@@ -151,7 +151,7 @@ class LinkedWorker implements TransientAnalysisWorkerPort {
 		});
 	}
 
-	terminate(): void {
+	terminate() {
 		this.terminated = true;
 	}
 

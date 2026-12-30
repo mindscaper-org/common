@@ -25,7 +25,7 @@ void test('timeline label title retains native text context actions without sele
 				labels: { update: noop }, edit: {}, timeline: { selectTrack: noop, setExactSelection: noop },
 			} }} trackId="labels" label={{ id: 'intro', title: 'Intro', startFrame: 0, endFrame: 100 }}
 			left={0} trackHeight={100} pixelsPerSecond={100} sampleRate={48_000} laneRef={{ current: null }}
-			selected={true} editing={true} blocked={false} copy={ENGLISH_COPY} run={(operation: () => unknown) => operation()}
+			selected editing blocked={false} copy={ENGLISH_COPY} run={(operation: () => unknown) => operation()}
 			onSelect={() => { selected += 1; }} onEdit={noop} onFinishEdit={noop} onRemove={noop} />));
 		const marker = dom.one('[data-label-id]');
 		const input = dom.one('textarea');

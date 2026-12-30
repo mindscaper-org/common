@@ -10,7 +10,7 @@ export function assertPlaceholderAttributes(
 	scope: string,
 	ownerId: string,
 	effectType: string,
-): void {
+) {
 	const row = markup.match(new RegExp(
 		`<[^>]+(?=[^>]*data-audio-effect-placeholder="${effectId}")(?=[^>]*data-scope="${scope}")(?=[^>]*data-owner-id="${ownerId}")(?=[^>]*data-effect-type="${effectType}")(?=[^>]*data-effective-disposition="bypassed")[^>]*>`,
 		'iu',
@@ -18,7 +18,7 @@ export function assertPlaceholderAttributes(
 	assert.ok(row, `Missing stable placeholder attributes for ${effectId}.`);
 }
 
-export function placeholderMarkup(markup: string, effectId: string): string {
+export function placeholderMarkup(markup: string, effectId: string) {
 	const row = markup.match(new RegExp(
 		`<li(?=[^>]*data-audio-effect-placeholder="${effectId}")[^>]*>[\\s\\S]*?<\\/li>`,
 		'iu',
@@ -33,7 +33,7 @@ export function assertVideoPlaceholderAttributes(
 	location: string,
 	clipId: string,
 	effectType: string,
-): void {
+) {
 	const row = markup.match(new RegExp(
 		`<[^>]+(?=[^>]*data-video-effect-placeholder="${effectId}")(?=[^>]*data-location="${location}")(?=[^>]*data-clip-id="${clipId}")(?=[^>]*data-effect-type="${effectType}")(?=[^>]*data-effective-disposition="bypassed")[^>]*>`,
 		'iu',
@@ -41,7 +41,7 @@ export function assertVideoPlaceholderAttributes(
 	assert.ok(row, `Missing stable video placeholder attributes for ${effectId}.`);
 }
 
-export function videoPlaceholderMarkup(markup: string, effectId: string): string {
+export function videoPlaceholderMarkup(markup: string, effectId: string) {
 	const row = markup.match(new RegExp(
 		`<li(?=[^>]*data-video-effect-placeholder="${effectId}")[^>]*>[\\s\\S]*?<\\/li>`,
 		'iu',
@@ -53,7 +53,7 @@ export function videoPlaceholderMarkup(markup: string, effectId: string): string
 export function report(
 	compatible: boolean,
 	items: readonly Record<string, unknown>[],
-): ProjectFeatureRequirementsReport {
+) {
 	return {
 		schemaVersion: 1,
 		format: 'soundscaper-project',

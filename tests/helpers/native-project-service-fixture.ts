@@ -129,7 +129,7 @@ export function createFixture(overrides: Partial<NativeProjectServiceRuntime> = 
 			return { byteLength: input.size, schemaVersion: 15 };
 		},
 		normalizeCompatibilityReport: (report, direction) => ({
-			...((report && typeof report === 'object') ? report : {}),
+			...(report && typeof report === 'object' ? report : {}),
 			direction,
 		}),
 		sessionTab: (projectId) => metadata.has(projectId) ? { metadata: metadata.get(projectId) } : null,

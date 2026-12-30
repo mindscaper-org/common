@@ -11,7 +11,7 @@ test('selecting the current physical output preserves its live context without r
 	const calls: string[] = [];
 	class OutputContext extends MockAudioContext {
 		sinkId = '';
-		async setSinkId(deviceId: string): Promise<void> {
+		async setSinkId(deviceId: string) {
 			calls.push(deviceId);
 			if (deviceId === this.sinkId) throw new Error('Reopening the current sink interrupted its audio device.');
 			this.sinkId = deviceId;
@@ -36,7 +36,7 @@ test('selecting the current output still supersedes an older pending physical sw
 	const calls: string[] = [];
 	class OutputContext extends MockAudioContext {
 		sinkId = '';
-		async setSinkId(deviceId: string): Promise<void> {
+		async setSinkId(deviceId: string) {
 			calls.push(deviceId);
 			if (deviceId === 'speakers-a') await gate.promise;
 			this.sinkId = deviceId;

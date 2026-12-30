@@ -29,7 +29,7 @@ for (const scenario of ['survivor', 'empty', 'deliberate'] as const) test(`timel
 		<LabelTrackRow controller={controller} track={{ id: 'labels', name: 'Labels', labels }} visualHeight={100}
 			trackIndex={0} panelWidth={250} timelineWidth={600} verticalRulerWidth={0} pixelsPerSecond={100}
 			sampleRate={48_000} renderOriginX={0} renderViewportStartFrame={0} viewportDurationFrames={144_000}
-			timeSelection={null} rangeSelected={false} selected={true} blocked={false} copy={ENGLISH_COPY}
+			timeSelection={null} rangeSelected={false} selected blocked={false} copy={ENGLISH_COPY}
 			run={(operation: () => unknown) => operation()} onMenu={() => undefined} />
 		<button type="button" data-other-control="">Other</button>
 	</>);

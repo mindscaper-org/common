@@ -32,18 +32,18 @@ type Effect = (port: CodecPort, message: CodecRequest) => void;
 class CodecPort extends EventTarget {
 	retired = false;
 	constructor(readonly handle: Effect) { super(); }
-	postMessage(request: CodecRequest, transfer: ArrayBuffer[]): void {
+	postMessage(request: CodecRequest, transfer: ArrayBuffer[]) {
 		const message = structuredClone(request, { transfer });
 		queueMicrotask(() => { if (!this.retired) this.handle(this, message); });
 	}
-	terminate(): void { this.retired = true; }
-	respond({ id }: CodecRequest, type: string, value: Record<string, unknown> = {}): void {
+	terminate() { this.retired = true; }
+	respond({ id }: CodecRequest, type: string, value: Record<string, unknown> = {}) {
 		this.dispatchEvent(new MessageEvent('message', { data: { id, type, ...value } }));
 	}
-	reject(message: CodecRequest, code: string, disposition: 'damage' | 'retryable' | 'backend'): void {
+	reject(message: CodecRequest, code: string, disposition: 'damage' | 'retryable' | 'backend') {
 		this.respond(message, 'error', { error: { name: 'WavPackRuntimeError', message: code, code }, disposition });
 	}
-	fail(type: 'error' | 'messageerror'): void {
+	fail(type: 'error' | 'messageerror') {
 		const event = new Event(type);
 		Object.defineProperty(event, 'error', { value: new Error('The codec transport was interrupted.') });
 		this.dispatchEvent(event);

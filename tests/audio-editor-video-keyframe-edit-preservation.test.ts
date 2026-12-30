@@ -338,7 +338,7 @@ test('clipboard V6 carries bounded keyframes, trims copied views, and remaps pas
 		/V6 recopy|videoKeyframes/iu,
 	);
 	const missing = structuredClone(descriptor) as unknown as Record<string, unknown>;
-	delete (((missing.tracks as Array<{ clips: Record<string, unknown>[] }>)[0]).clips[0]).videoKeyframes;
+	delete ((missing.tracks as Array<{ clips: Record<string, unknown>[] }>)[0]).clips[0].videoKeyframes;
 	assert.doesNotThrow(() => normalizeAudioEditorClipboardDescriptor(missing));
 });
 
@@ -370,7 +370,7 @@ test('post-reconcile trimming never erases a direct keyframe command', () => {
 	const base = projectFixture();
 	const expected = keyframes(timelineClip(base, 'video-clip'));
 	const next = structuredClone(expected);
-	((next.curves as Array<{ curve: { anchors: Array<{ value: number }> } }>)[0]).curve.anchors[0].value = 0.5;
+	(next.curves as Array<{ curve: { anchors: Array<{ value: number }> } }>)[0].curve.anchors[0].value = 0.5;
 	const result = apply(base, {
 		type: 'video-keyframes/set', clipId: 'video-clip',
 		expectedKeyframes: expected, keyframes: next,
@@ -397,7 +397,7 @@ test('same-clip batches apply explicit keyframe sets and exact trims in command 
 	const base = projectFixture();
 	const expected = keyframes(timelineClip(base, 'video-clip'));
 	const next = structuredClone(expected);
-	((next.curves as Array<{ curve: { anchors: Array<{ value: number }> } }>)[0]).curve.anchors[0].value = 0.5;
+	(next.curves as Array<{ curve: { anchors: Array<{ value: number }> } }>)[0].curve.anchors[0].value = 0.5;
 	const trim = {
 		type: 'clip/trim', clipId: 'video-clip', timelineStartFrame: 2 * FRAME_SAMPLES,
 		durationFrames: 10 * FRAME_SAMPLES, sourceStartFrame: 2, sourceDurationFrames: 10,
@@ -566,7 +566,7 @@ function domain(clip: Record<string, unknown>): unknown {
 function curvePath(clip: Record<string, unknown>): {
 	readonly anchors: ReadonlyArray<{ readonly position: unknown }>;
 } {
-	return ((keyframes(clip).curves as Array<{ curve: unknown }>)[0]).curve as {
+	return (keyframes(clip).curves as Array<{ curve: unknown }>)[0].curve as {
 		readonly anchors: ReadonlyArray<{ readonly position: unknown }>;
 	};
 }

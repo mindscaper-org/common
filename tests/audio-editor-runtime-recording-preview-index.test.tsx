@@ -43,7 +43,7 @@ void test('late visible recording rows share one first-match preview index per p
 		await act(async () => root.render(<div data-timeline><Component project={project} controller={controller}
 			snapshot={{ selectedTrackId, preferences: {} }} projectIndex={{ clipsByTrackId: new Map(), clipById: new Map(), sourceById: new Map() }}
 			visualTrackHeight={() => 80} copy={{}} locale="en" waveformRulerState={{}}
-			isFlatNavigation={true} trackBaseTabIndex={0} selectedClipIdSet={new Set()} recordingPreviews={recordingPreviews} /></div>));
+			isFlatNavigation trackBaseTabIndex={0} selectedClipIdSet={new Set()} recordingPreviews={recordingPreviews} /></div>));
 	};
 	await render(previews);
 	assert.equal(seen.size, 32);

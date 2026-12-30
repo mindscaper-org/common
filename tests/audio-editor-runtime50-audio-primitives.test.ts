@@ -88,7 +88,7 @@ test('A10 multichannel EQ spectrum shares one scratch buffer and retains Float32
 	const source = Array.from({ length: 8 }, (_, channel) => Float32Array.from(
 		{ length: 16 }, (_, bin) => bin === 0 ? -Infinity : -30 + channel * .37 + bin * .11,
 	));
-	const analysers = source.map(values => ({ getFloatFrequencyData(target: Float32Array): void { target.set(values); } }) as AnalyserNode);
+	const analysers = source.map(values => ({ getFloatFrequencyData(target: Float32Array) { target.set(values); } }) as AnalyserNode);
 	const entry = { input: analysers[0], output: analysers[0], inputChannels: analysers,
 		metadata: { frequencyBinCount: 16, fftSize: 32, sampleRate: 48000, minDecibels: -120, maxDecibels: 0 } } as EffectAnalyserEntry;
 	const expected = new Float32Array(16);
@@ -113,7 +113,7 @@ test('A10 multichannel EQ spectrum shares one scratch buffer and retains Float32
 test('A12 parallel integer delay reads its geometry once per block and preserves ring crossings', () => {
 	const delay = new ParallelStackDelay(3, 2);
 	let geometryReads = 0;
-	Object.defineProperty(delay, 'frames', { get(): number { geometryReads++; return 3; } });
+	Object.defineProperty(delay, 'frames', { get() { geometryReads++; return 3; } });
 	const input = [Float32Array.from([1, -0, 3, 4, 5]), Float32Array.from([6, 7, 8, 9, 10])];
 	delay.process(input, 5);
 	assert.deepEqual(input, [Float32Array.from([0, 0, 0, 1, -0]), Float32Array.from([0, 0, 0, 6, 7])]);

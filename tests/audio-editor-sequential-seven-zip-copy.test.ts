@@ -21,7 +21,7 @@ class MemorySink implements SequentialSevenZipCopySink<Uint8Array> {
 	abortCount = 0;
 	finalizeCount = 0;
 
-	async write(chunk: Uint8Array): Promise<void> {
+	async write(chunk: Uint8Array) {
 		this.chunks.push(Uint8Array.from(chunk));
 	}
 
@@ -32,7 +32,7 @@ class MemorySink implements SequentialSevenZipCopySink<Uint8Array> {
 		return bytes;
 	}
 
-	async abort(): Promise<void> {
+	async abort() {
 		this.abortCount += 1;
 	}
 }
@@ -85,8 +85,8 @@ test('runtime size drift and cancellation terminate the archive and abort its si
 				if (scenario === 'cancel') controller.abort();
 				return { done: false, value: Uint8Array.of(1) };
 			},
-			async cancel(): Promise<void> { cancelled = true; },
-			releaseLock(): void {},
+			async cancel() { cancelled = true; },
+			releaseLock() {},
 		});
 		await assert.rejects(
 			() => archive.add('stream.raw', input, controller.signal),
@@ -108,7 +108,7 @@ test('setup and finalization failures aggregate sink cleanup errors without retr
 	await assert.rejects(
 		createSequentialSevenZipCopyArchive([{ fileName: 'one.raw', expectedByteLength: 1 }], {
 			async write(): Promise<void> { throw setupPrimary; },
-			async finalize(): Promise<void> {},
+			async finalize() {},
 			async abort(): Promise<void> { setupAbortCount += 1; throw setupCleanup; },
 		}),
 		(error: unknown) => aggregateContains(error, [setupPrimary, setupCleanup]),
@@ -122,7 +122,7 @@ test('setup and finalization failures aggregate sink cleanup errors without retr
 	const archive = await createSequentialSevenZipCopyArchive([
 		{ fileName: 'one.raw', expectedByteLength: 1 },
 	], {
-		async write(): Promise<void> {},
+		async write() {},
 		async finalize(): Promise<never> { finalizeCount += 1; throw finalPrimary; },
 		async abort(): Promise<void> { finalAbortCount += 1; throw finalCleanup; },
 	});

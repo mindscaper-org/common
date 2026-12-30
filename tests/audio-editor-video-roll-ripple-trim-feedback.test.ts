@@ -92,7 +92,7 @@ test('no-op uses existing informational copy without formatting unavailable coor
 
 test('English and German copy expose all four menu labels and complete feedback placeholders', () => {
 	for (const locale of ['en', 'de'] as const) {
-		const copy = (locale === 'de' ? GERMAN_COPY : SEQUENCE_TIMING_COPY_BY_LOCALE.en);
+		const copy = locale === 'de' ? GERMAN_COPY : SEQUENCE_TIMING_COPY_BY_LOCALE.en;
 		for (const key of [
 			'rollLeftToPlayhead',
 			'rollRightToPlayhead',

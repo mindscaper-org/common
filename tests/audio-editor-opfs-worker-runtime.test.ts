@@ -25,19 +25,19 @@ class FakeSyncAccessHandle {
 
 	constructor(bytes: Uint8Array) { this.#bytes = bytes.slice(); }
 
-	getSize(): number {
+	getSize() {
 		this.calls.push({ type: 'size' });
 		return this.#bytes.byteLength;
 	}
 
-	read(target: ArrayBufferView, options: { at: number }): number {
+	read(target: ArrayBufferView, options: { at: number }) {
 		const output = byteViewOf(target);
 		output.set(this.#bytes.subarray(options.at, options.at + output.byteLength));
 		this.calls.push({ type: 'read', at: options.at, length: output.byteLength });
 		return output.byteLength;
 	}
 
-	write(source: ArrayBufferView, options: { at: number }): number {
+	write(source: ArrayBufferView, options: { at: number }) {
 		const input = byteViewOf(source);
 		const required = options.at + input.byteLength;
 		if (required > this.#bytes.byteLength) {
@@ -50,16 +50,16 @@ class FakeSyncAccessHandle {
 		return input.byteLength;
 	}
 
-	truncate(size: number): void {
+	truncate(size: number) {
 		this.#bytes = this.#bytes.slice(0, size);
 		this.calls.push({ type: 'truncate', length: size });
 	}
 
-	flush(): void {
+	flush() {
 		this.calls.push({ type: 'flush' });
 		if (this.flushError !== null) throw this.flushError;
 	}
-	close(): void { this.calls.push({ type: 'close' }); }
+	close() { this.calls.push({ type: 'close' }); }
 	bytes(): Uint8Array { return this.#bytes.slice(); }
 }
 

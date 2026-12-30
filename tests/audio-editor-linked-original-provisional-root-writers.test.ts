@@ -538,8 +538,8 @@ function tokenFactory(prefix: string) {
 class FailNextMutationMap<Key, Value> extends Map<Key, Value> {
 	#setFailure: unknown = null;
 	#deleteFailure: unknown = null;
-	failNextSet(error: unknown): void { this.#setFailure = error; }
-	failNextDelete(error: unknown): void { this.#deleteFailure = error; }
+	failNextSet(error: unknown) { this.#setFailure = error; }
+	failNextDelete(error: unknown) { this.#deleteFailure = error; }
 	override set(key: Key, value: Value): this {
 		if (this.#setFailure !== null) {
 			const error = this.#setFailure;

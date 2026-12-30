@@ -17,14 +17,14 @@ class FixtureWorker implements AudioEncodeStreamWorkerPort {
 	addEventListener(...[type, listener]:
 		| [type: 'message', listener: (event: MessageEvent<AudioEncodeStreamResponse>) => void]
 		| [type: 'error' | 'messageerror', listener: (event: Event) => void]
-	): void {
+	) {
 		if (type === 'message') this.onMessage = listener;
 	}
 	postMessage(message: AudioEncodeStreamRequest) {
 		this.operations.push(message.operation);
 		this.onMessage?.(new MessageEvent('message', { data: this.respond(message) }));
 	}
-	terminate(): void { this.terminations++; }
+	terminate() { this.terminations++; }
 }
 
 function validResponse({ id }: AudioEncodeStreamRequest): AudioEncodeStreamResponse {

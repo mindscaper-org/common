@@ -111,11 +111,11 @@ function setEnvironment(context: TestContext, environment: Record<string, string
 function fixturePage() {
 	let installed: RouteHandler | null = null;
 	return {
-		async route(pattern: string, handler: RouteHandler): Promise<void> {
+		async route(pattern: string, handler: RouteHandler) {
 			assert.equal(pattern, '**/*');
 			installed = handler;
 		},
-		async unroute(pattern: string, handler: RouteHandler): Promise<void> {
+		async unroute(pattern: string, handler: RouteHandler) {
 			assert.equal(pattern, '**/*');
 			assert.equal(handler, installed);
 			installed = null;

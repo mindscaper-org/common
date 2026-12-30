@@ -150,15 +150,15 @@ class MeterWorker implements ProductionStripMeterWorkerPort {
 	private readonly listeners = new Map<string, Set<(event: { data?: unknown }) => void>>();
 	postMessage(message: unknown) { this.posts.push(message); }
 	terminate() {}
-	addEventListener(type: string, listener: (event: { data?: unknown }) => void): void {
+	addEventListener(type: string, listener: (event: { data?: unknown }) => void) {
 		const listeners = this.listeners.get(type) ?? new Set();
 		listeners.add(listener); this.listeners.set(type, listeners);
 	}
-	removeEventListener(type: string, listener: (event: { data?: unknown }) => void): void { this.listeners.get(type)?.delete(listener); }
-	reply(): void {
+	removeEventListener(type: string, listener: (event: { data?: unknown }) => void) { this.listeners.get(type)?.delete(listener); }
+	reply() {
 		createProductionStripMeterWorkerRuntime({ post: response => {
 			for (const listener of this.listeners.get('message') ?? []) listener({ data: structuredClone(response) });
 		} }).handleMessage(this.posts.shift());
 	}
-	fail(): void { for (const listener of this.listeners.get('error') ?? []) listener({}); }
+	fail() { for (const listener of this.listeners.get('error') ?? []) listener({}); }
 }

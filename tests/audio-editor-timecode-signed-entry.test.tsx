@@ -36,7 +36,7 @@ test('the main sequence clock seeks explicitly across zero while retaining unsig
 	const telemetry = { positionFrame: 0 };
 	const labels: string[] = [];
 	try {
-		await act(async () => root.render(<TelemetryTimeCode copy={ENGLISH_COPY} durationFrames={480000} sequenceTiming={true} project={{ sampleRate: 48000, primarySequenceId: 'main', sequences: [{ id: 'main', rate: { num: 24, den: 1 }, dropFrame: false, startTimecode: { negative: true, hours: 0, minutes: 0, seconds: 2, frames: 0 } }] }} controller={{ getTelemetrySnapshot: () => telemetry, subscribeTelemetry: () => () => undefined, actions: { sequences: { seekLabel: (label) => labels.push(label) } } }} run={(operation) => operation()} />));
+		await act(async () => root.render(<TelemetryTimeCode copy={ENGLISH_COPY} durationFrames={480000} sequenceTiming project={{ sampleRate: 48000, primarySequenceId: 'main', sequences: [{ id: 'main', rate: { num: 24, den: 1 }, dropFrame: false, startTimecode: { negative: true, hours: 0, minutes: 0, seconds: 2, frames: 0 } }] }} controller={{ getTelemetrySnapshot: () => telemetry, subscribeTelemetry: () => () => undefined, actions: { sequences: { seekLabel: (label) => labels.push(label) } } }} run={(operation) => operation()} />));
 		for (const text of ['+1', '-00:00:01:00', '1']) {
 			await act(async () => reactProps(dom.one('.timecode__display')).onDoubleClick?.());
 			const input = dom.one('.timecode__free-text');
@@ -67,7 +67,7 @@ test('the sequence clock treats unpadded frame labels as frame addresses', async
 			{ rate: { num: 30_000, den: 1_001 }, dropFrame: true, accepted: '0:1:0;2', expected: '00:01:00;02', rejected: '00:01:00;1' },
 		]) {
 			await act(async () => root.render(<TelemetryTimeCode copy={ENGLISH_COPY} durationFrames={4_800_000}
-				sequenceTiming={true} project={{ sampleRate: 48_000, primarySequenceId: 'main', sequences: [{
+				sequenceTiming project={{ sampleRate: 48_000, primarySequenceId: 'main', sequences: [{
 					id: 'main', rate, dropFrame,
 				}] }} controller={controller} run={(operation) => operation()} />));
 			await act(async () => reactProps(dom.one('.timecode__display')).onDoubleClick?.());

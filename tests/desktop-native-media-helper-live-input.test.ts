@@ -242,13 +242,13 @@ async function identity(path: string) { const value = await stat(path); return {
 class Port extends EventEmitter implements HelperDataPlaneIoPort {
 	peer: Port | null = null; readonly received: unknown[] = []; readonly pending: unknown[] = [];
 	started = false;
-	postMessage(value: unknown): void { queueMicrotask(() => this.peer?.accept(value)); }
-	start(): void {
+	postMessage(value: unknown) { queueMicrotask(() => this.peer?.accept(value)); }
+	start() {
 		this.started = true;
 		for (const value of this.pending.splice(0)) this.emit('message', { data: value });
 	}
-	close(): void {}
-	accept(value: unknown): void {
+	close() {}
+	accept(value: unknown) {
 		this.received.push(value);
 		if (this.started) this.emit('message', { data: value }); else this.pending.push(value);
 	}

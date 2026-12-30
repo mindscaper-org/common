@@ -120,13 +120,13 @@ export function createHarness(options: Readonly<{
 		preflightStorage: async () => undefined,
 		cloneProject: (value) => structuredClone(value),
 		renderSnapshot: async (snapshot) => {
-			const captured = structuredClone(snapshot) as unknown as Readonly<Record<string, unknown>>;
+			const captured = structuredClone(snapshot) as Readonly<Record<string, unknown>>;
 			snapshots.push(captured);
 			options.validateRenderSnapshot?.(snapshot as Readonly<Record<string, unknown>>);
 			return render.promise;
 		},
 		renderStagedSnapshot: async (snapshot, range, sourceBuffers) => {
-			const captured = structuredClone(snapshot) as unknown as Readonly<Record<string, unknown>>;
+			const captured = structuredClone(snapshot) as Readonly<Record<string, unknown>>;
 			// A staged rack run renders audio the chain already holds, so the
 			// fake echoes back what the caller handed the source map.
 			stagedProjects.push(captured);

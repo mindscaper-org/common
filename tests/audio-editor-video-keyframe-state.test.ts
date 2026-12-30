@@ -70,8 +70,8 @@ test('compiled keyframe state evaluates composition and effect patches through o
 	assert.equal(evaluated.composition.transform.positionX, 0.625);
 	assert.equal(evaluated.composition.crop.left, 0.1);
 	assert.equal(evaluated.composition.opacity, 0.75);
-	assert.equal(evaluated.videoEffects[0]?.params['brightness'], 0);
-	assert.equal(evaluated.videoEffects[1]?.params['blockSize'], 8);
+	assert.equal(evaluated.videoEffects[0]?.params.brightness, 0);
+	assert.equal(evaluated.videoEffects[1]?.params.blockSize, 8);
 	assert.deepEqual(composition, DEFAULT_VIDEO_CLIP_COMPOSITION);
 	assert.equal(effectParameter(videoEffects[0], 'brightness'), 0);
 	assert.notStrictEqual(evaluated.composition, composition);
@@ -85,7 +85,7 @@ test('compiled keyframe state evaluates composition and effect patches through o
 		0.75,
 	);
 	assert.equal(
-		evaluateVideoKeyframedClipState(compiled, rational(10)).videoEffects[0]?.params['brightness'],
+		evaluateVideoKeyframedClipState(compiled, rational(10)).videoEffects[0]?.params.brightness,
 		1,
 	);
 });
@@ -197,7 +197,7 @@ test('frame evaluation reuses its detached static composition and effect stack w
 		const first = evaluateVideoKeyframedClipState(compiled, 0);
 		const middle = evaluateVideoKeyframedClipState(compiled, 5);
 		assert.equal(middle.composition.transform.rotationDegrees, rotation ? 45 : 0);
-		assert.equal(middle.videoEffects[0]?.params['brightness'], grade ? 0.5 : 0);
+		assert.equal(middle.videoEffects[0]?.params.brightness, grade ? 0.5 : 0);
 		assert.deepEqual(middle.videoEffects[1], videoEffects[1]);
 		assert.equal(first.composition === middle.composition, !rotation);
 		assert.equal(first.videoEffects === middle.videoEffects, !grade);

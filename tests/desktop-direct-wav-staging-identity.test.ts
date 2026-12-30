@@ -119,7 +119,7 @@ function sampledObserver(paths: ReturnType<typeof deriveDesktopDirectWavSmokePat
 	});
 	return {
 		observer,
-		async next(): Promise<void> {
+		async next() {
 			remaining = 2;
 			await new Promise<void>((resolve) => { sampled = resolve; });
 		},

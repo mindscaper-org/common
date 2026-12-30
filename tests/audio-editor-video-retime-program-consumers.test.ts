@@ -384,7 +384,7 @@ function videoSource(projectValue: unknown) {
 }
 
 function records(value: unknown) {
-	return (arrayOrEmpty(value) as readonly Record<string, unknown>[]);
+	return arrayOrEmpty(value) as readonly Record<string, unknown>[];
 }
 
 function rational(num: number, den = 1): Readonly<{ readonly num: number; readonly den: number }> {

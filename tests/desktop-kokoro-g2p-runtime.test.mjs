@@ -286,7 +286,7 @@ test('rejects a noncanonical manifest path before reading files', async () => {
 		await assert.rejects(verifyDesktopKokoroG2pRuntime({
 			manifest, targetId: 'linux-x64', runtimeRoot,
 		}), /path/u);
-		assert.equal((await readFile(join(bundleRoot, 'data', 'lexicon.txt'), 'utf8')), 'bonjour\n');
+		assert.equal(await readFile(join(bundleRoot, 'data', 'lexicon.txt'), 'utf8'), 'bonjour\n');
 	});
 });
 

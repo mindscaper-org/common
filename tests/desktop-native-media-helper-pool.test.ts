@@ -206,14 +206,14 @@ class FakeWorker implements NativeMediaHelperWorkerPort {
 		return { state: this.#active > 0 ? 'busy' as const : 'ready' as const, recentCrashes: 0, quarantined: false };
 	}
 
-	clearQuarantine(): void { this.cleared += 1; }
+	clearQuarantine() { this.cleared += 1; }
 
-	dispose(): void {
+	dispose() {
 		this.disposed += 1;
 		for (const pending of this.#pending.splice(0)) pending.reject(new Error('worker disposed'));
 	}
 
-	settleNext(value: unknown): void {
+	settleNext(value: unknown) {
 		const pending = this.#pending.shift();
 		assert.ok(pending, `worker ${this.index} has no pending job`);
 		pending.resolve(value);

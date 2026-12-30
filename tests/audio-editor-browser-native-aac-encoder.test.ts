@@ -20,10 +20,10 @@ function harness() {
 	class Encoder extends EventTarget implements NativeAacEncoder {
 		state = 'unconfigured';
 		encodeQueueSize = 0;
-		configure(configuration: unknown): void { seen.configuration = configuration; this.state = 'configured'; onConfigure(); }
-		encode(data: NativeAacAudioData): void { seen.encoded++; onEncode(data); }
-		flush(): Promise<void> { return flush(); }
-		close(): void { seen.closed++; this.state = 'closed'; }
+		configure(configuration: unknown) { seen.configuration = configuration; this.state = 'configured'; onConfigure(); }
+		encode(data: NativeAacAudioData) { seen.encoded++; onEncode(data); }
+		flush() { return flush(); }
+		close() { seen.closed++; this.state = 'closed'; }
 		override addEventListener(type: string, callback: EventListenerOrEventListenerObject | null, options?: AddEventListenerOptions | boolean): void {
 			if (type === 'dequeue') seen.listeners++;
 			super.addEventListener(type, callback, options);

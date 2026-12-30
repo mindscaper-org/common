@@ -103,14 +103,14 @@ test('a missing, misnamed, or opinionated folder bus is rejected rather than rep
 	);
 
 	const misnamed = structuredClone(base) as Record<string, unknown>;
-	((misnamed.mixer as { groups: Record<string, unknown>[] }).groups[0]).name = 'Renamed';
+	(misnamed.mixer as { groups: Record<string, unknown>[] }).groups[0].name = 'Renamed';
 	assert.throws(
 		() => validateFolderBusesV13(misnamed),
 		/Group bus band must mirror its track folder name\./u,
 	);
 
 	const soloed = structuredClone(base) as Record<string, unknown>;
-	((soloed.mixer as { groups: Record<string, unknown>[] }).groups[0]).solo = true;
+	(soloed.mixer as { groups: Record<string, unknown>[] }).groups[0].solo = true;
 	assert.throws(
 		() => validateFolderBusesV13(soloed),
 		/Group bus band must leave mute and solo to its track folder\./u,
@@ -142,7 +142,7 @@ test('a bus naming a folder that owns none, and a stray route, are rejected', ()
 	);
 
 	const detached = structuredClone(base) as Record<string, unknown>;
-	((detached.mixer as { routes: Record<string, { groupId: string | null }> }).routes.kick).groupId = null;
+	(detached.mixer as { routes: Record<string, { groupId: string | null }> }).routes.kick.groupId = null;
 	assert.throws(
 		() => validateFolderBusesV13(detached),
 		/Audio track kick must route to its track folder bus band\./u,

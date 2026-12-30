@@ -71,7 +71,7 @@ for (const failure of ['messageerror', 'processor error', 'cancel during recover
 	class ProbeWorker {
 		onmessage: ((event: { data: unknown }) => void) | null = null;
 		onmessageerror: (() => void) | null = null;
-		postMessage(message: { type: string }): void {
+		postMessage(message: { type: string }) {
 			if (message.type === 'start') this.onmessage?.({ data: { type: 'ready' } });
 			else if (message.type === 'finish') this.onmessage?.({ data: { type: 'result', result: {} } });
 			else if (++sent === 2 && failure !== 'incomplete result') {

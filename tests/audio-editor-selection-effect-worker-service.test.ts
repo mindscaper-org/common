@@ -20,13 +20,13 @@ class FakeWorker implements EffectWorkerLike {
 	terminated = 0;
 	postError: Error | null = null;
 
-	postMessage(message: unknown, transfer: readonly Transferable[] = []): void {
+	postMessage(message: unknown, transfer: readonly Transferable[] = []) {
 		if (this.postError) throw this.postError;
 		this.posted = message;
 		this.transfer = transfer;
 	}
 
-	terminate(): void { this.terminated += 1; }
+	terminate() { this.terminated += 1; }
 }
 
 /**

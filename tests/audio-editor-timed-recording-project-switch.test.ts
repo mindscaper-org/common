@@ -221,13 +221,13 @@ class ControlledTimers {
 		return entry;
 	}
 
-	async invoke(id: number): Promise<void> {
+	async invoke(id: number) {
 		const entry = this.#required(id);
 		assert.equal(entry.cleared, false);
 		await invokeTimer(entry.callback);
 	}
 
-	async invokeEvenIfCleared(id: number): Promise<void> {
+	async invokeEvenIfCleared(id: number) {
 		await invokeTimer(this.#required(id).callback);
 	}
 

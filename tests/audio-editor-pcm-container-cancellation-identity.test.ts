@@ -71,7 +71,7 @@ class ReadFileHandle implements FileSystemFileHandle {
 	readonly kind = 'file';
 	readonly name = 'source.scpcm';
 	constructor(readonly file: File) {}
-	async getFile(): Promise<File> { return this.file; }
+	async getFile() { return this.file; }
 	async createWritable(): Promise<FileSystemWritableFileStream> { throw new Error('Read-only test model.'); }
 	async isSameEntry(other: FileSystemHandle): Promise<boolean> { return other === this; }
 }
@@ -84,7 +84,7 @@ class ReadDirectory implements FileSystemDirectoryHandle {
 	async getFileHandle(name: string): Promise<FileSystemFileHandle> {
 		assert.equal(name, this.handle.name); return this.handle;
 	}
-	async removeEntry(): Promise<void> { throw new Error('Read-only test model.'); }
+	async removeEntry() { throw new Error('Read-only test model.'); }
 	async resolve(): Promise<string[] | null> { return null; }
 	async isSameEntry(other: FileSystemHandle): Promise<boolean> { return other === this; }
 	async *entries(): AsyncGenerator<[string, FileSystemDirectoryHandle | FileSystemFileHandle], undefined, unknown> { yield [this.handle.name, this.handle]; }

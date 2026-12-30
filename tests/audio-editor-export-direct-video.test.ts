@@ -221,7 +221,7 @@ test('direct video write and close failures roll back once and aggregate cleanup
 	const aggregate = createDesktopFixture({ writeFailure: primary, abortFailure: cleanup });
 	assert.equal(await aggregate.exportVideo(), null);
 	assert.ok(aggregate.errors[0] instanceof AggregateError);
-	assert.deepEqual((aggregate.errors[0]).errors, [primary, cleanup]);
+	assert.deepEqual(aggregate.errors[0].errors, [primary, cleanup]);
 	assert.equal(aggregate.events.filter((event) => event === 'abort').length, 1);
 	assert.equal(aggregate.events.includes('commit'), false);
 	assert.equal(aggregate.events.includes('download'), false);
@@ -243,7 +243,7 @@ test('direct video commit failure rolls back the destination without stale publi
 	const aggregate = createDesktopFixture({ commitFailure: primary, abortFailure: cleanup });
 	assert.equal(await aggregate.exportVideo(), null);
 	assert.ok(aggregate.errors[0] instanceof AggregateError);
-	assert.deepEqual((aggregate.errors[0]).errors, [primary, cleanup]);
+	assert.deepEqual(aggregate.errors[0].errors, [primary, cleanup]);
 	assert.equal(aggregate.events.filter((event) => event === 'abort').length, 1);
 	assert.equal(aggregate.events.includes('download'), false);
 });

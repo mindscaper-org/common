@@ -198,7 +198,7 @@ export function createFixture() {
 			onChunk: (channels: Float32Array[], metadata?: { sampleRate?: number }) => void;
 			onProgress?: (progress: Readonly<{ progress: number }>) => void;
 		}) {
-			realtimeRenderOptions.push(range as unknown as Record<string, unknown>);
+			realtimeRenderOptions.push(range as Record<string, unknown>);
 			calls.push('render-realtime');
 			if (realtimeThrows) throw new Error('realtime failed');
 			range.onProgress?.({ progress: 0.25 });
@@ -208,12 +208,12 @@ export function createFixture() {
 		dispose: async () => { calls.push('dispose-renderer'); },
 	});
 	const streamEncoder = (encoderOptions: { onChunk: (chunk: Uint8Array) => Promise<void> }) => {
-		streamEncoderOptions.push(encoderOptions as unknown as Record<string, unknown>);
-		return ({
+		streamEncoderOptions.push(encoderOptions as Record<string, unknown>);
+		return {
 		write: (channels: Float32Array[]) => { calls.push(`encode-channels:${channels[0]?.length || 0}`); },
 		finalize: () => { void encoderOptions.onChunk(Uint8Array.of(1, 2, 3)); },
 		settled: async () => { calls.push('encoder-settled'); },
-		});
+		};
 	};
 	const renderOptions: { renderSnapshot?: (...args: unknown[]) => Promise<typeof audio> } = {
 		renderSnapshot: async () => audio,

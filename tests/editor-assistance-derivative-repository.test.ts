@@ -461,8 +461,8 @@ class InventoryObservingPort implements AssistanceDerivativeKeyValuePort {
 		this.#values.set(key, replacement);
 		return true;
 	}
-	delete(key: string): void { this.#values.delete(key); }
-	deleteIfCurrent(key: string, expected: unknown): boolean {
+	delete(key: string) { this.#values.delete(key); }
+	deleteIfCurrent(key: string, expected: unknown) {
 		if (this.#values.get(key) !== expected) return false;
 		return this.#values.delete(key);
 	}
@@ -496,19 +496,19 @@ class InventoryObservingPort implements AssistanceDerivativeKeyValuePort {
 		return [...this.#values.entries()].filter(([key]) => key.startsWith(prefix))
 			.map(([key, value]) => ({ key, projectId: '', value }));
 	}
-	resetObservations(): void {
+	resetObservations() {
 		this.payloadPrefixListings.length = 0;
 		this.payloadGets.length = 0;
 		this.plainPayloadPuts = 0;
 		this.atomicPayloadPuts = 0;
 	}
-	dropInventory(): void {
+	dropInventory() {
 		this.#values.delete('assistance-derivative-inventory-v1');
 	}
-	refreshBeforeNextRetirement(key: string, committedAt: string): void {
+	refreshBeforeNextRetirement(key: string, committedAt: string) {
 		this.#retirementRefresh = Object.freeze({ key, committedAt });
 	}
-	#applyRetirementRefresh(inventoryKey: string): void {
+	#applyRetirementRefresh(inventoryKey: string) {
 		const refresh = this.#retirementRefresh;
 		if (!refresh) return;
 		this.#retirementRefresh = null;

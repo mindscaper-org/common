@@ -45,10 +45,10 @@ test('authored BW64 plans validate routing and derive a 5.1 ADM bed with BEXT v2
 				bed: {
 					name: '5.1 bed',
 					layout,
-					assignments: channelOrder.flatMap((bedChannel, sourceChannel) => ([
+					assignments: channelOrder.flatMap((bedChannel, sourceChannel) => [
 						{ stripKind: 'track' as const, stripId: 'bed', sourceChannel, bedChannel },
 						{ stripKind: 'send' as const, stripId: 'surround-fx', sourceChannel, bedChannel },
-					])),
+					]),
 				},
 			},
 		},

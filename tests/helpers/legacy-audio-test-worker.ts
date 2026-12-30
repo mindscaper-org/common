@@ -12,11 +12,11 @@ export function installLegacyAudioTestWorker(context: TestContext, receive: (req
 	};
 	let terminations = 0;
 	class ImportWorker extends EventTarget {
-		postMessage(request: LegacyAudioImportRequest, transfer: Transferable[]): void {
+		postMessage(request: LegacyAudioImportRequest, transfer: Transferable[]) {
 			const response = receive(structuredClone(request, { transfer }));
 			if (response) this.dispatchEvent(new MessageEvent('message', { data: response }));
 		}
-		terminate(): void {
+		terminate() {
 			terminations++;
 			if (options.restoreOnTerminate) restore();
 		}

@@ -30,7 +30,7 @@ for (const key of ['ContextMenu', 'F10', 'ArrowRight', 'modified-F10', 'descenda
 		let stopped = 0;
 		try {
 			await act(async () => root.render(<TrackFolderRow row={row} plan={plan} copy={{}}
-				blocked={false} selected={true} activeFolderId={row.id} panelWidth={180} editing={false}
+				blocked={false} selected activeFolderId={row.id} panelWidth={180} editing={false}
 				onSelect={() => {}} onKeyDown={() => { treeCalls += 1; }} onToggleCollapsed={() => {}}
 				onSetFlag={() => {}} onRename={() => {}} onDropNode={() => {}}
 				onMenu={(folderId: string, position: { x: number; y: number }) => menuCalls.push({ folderId, position })} />));

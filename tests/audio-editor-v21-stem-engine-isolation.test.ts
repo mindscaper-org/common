@@ -191,7 +191,7 @@ class TestAudioParam {
 		return this as unknown as AudioParam;
 	}
 
-	valueAt(time: number): number {
+	valueAt(time: number) {
 		let previous: ParamEvent | null = null;
 		for (const event of this.#events) {
 			if (event.time > time) {
@@ -217,7 +217,7 @@ class TestAudioNode {
 		return target;
 	}
 
-	disconnect(): void { this.connections.length = 0; }
+	disconnect() { this.connections.length = 0; }
 }
 
 class TestBufferSourceNode extends TestAudioNode {
@@ -228,11 +228,11 @@ class TestBufferSourceNode extends TestAudioNode {
 
 	constructor() { super('buffer-source'); }
 
-	start(when: number, offset: number, duration: number): void {
+	start(when: number, offset: number, duration: number) {
 		this.started = { when, offset, duration };
 	}
 
-	stop(): void {}
+	stop() {}
 }
 
 class TestAudioBuffer {

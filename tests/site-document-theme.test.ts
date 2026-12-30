@@ -41,7 +41,7 @@ function scope(options: Readonly<{
 			if (options.refuseReads) throw new DOMException('The operation is insecure.', 'SecurityError');
 			return options.stored?.[key] ?? null;
 		},
-		setItem(key: string, value: string): void {
+		setItem(key: string, value: string) {
 			if (options.refuseWrites) throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
 			written[key] = value;
 		},

@@ -8,7 +8,7 @@ export class FakePort {
 	readonly listeners = new Set<(event: FakeMessageEvent) => void>()
 	onmessage: ((event: FakeMessageEvent) => void) | null = null
 
-	postMessage(message: unknown): void {
+	postMessage(message: unknown) {
 		const event = Object.freeze({ data: message })
 		queueMicrotask(() => {
 			for (const listener of this.peer?.listeners ?? []) listener(event)
@@ -16,10 +16,10 @@ export class FakePort {
 		})
 	}
 
-	on(_event: 'message', listener: (event: FakeMessageEvent) => void): void { this.listeners.add(listener) }
-	off(_event: 'message', listener: (event: FakeMessageEvent) => void): void { this.listeners.delete(listener) }
-	start(): void {}
-	close(): void { this.closed = true }
+	on(_event: 'message', listener: (event: FakeMessageEvent) => void) { this.listeners.add(listener) }
+	off(_event: 'message', listener: (event: FakeMessageEvent) => void) { this.listeners.delete(listener) }
+	start() {}
+	close() { this.closed = true }
 }
 
 export function channel(UtilityPort = FakePort): Readonly<{ port1: FakePort; port2: FakePort }> {

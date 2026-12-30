@@ -40,7 +40,7 @@ test('display recording keeps focus on the editor before the permission prompt o
 	class CaptureControllerStub {
 		focus: string | null = null;
 		constructor() { controllers.push(this); }
-		setFocusBehavior(behavior: string): void { this.focus = behavior; }
+		setFocusBehavior(behavior: string) { this.focus = behavior; }
 	}
 	installCaptureController(context, CaptureControllerStub);
 	const stream = { id: 'shared-audio-and-video' } as MediaStream;

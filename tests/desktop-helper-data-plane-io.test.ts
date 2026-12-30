@@ -451,7 +451,7 @@ class Port extends EventEmitter implements HelperDataPlaneIoPort {
 	maximumUnacknowledged = 0;
 	#unacknowledged = 0;
 
-	postMessage(message: unknown, transfer: readonly unknown[] = []): void {
+	postMessage(message: unknown, transfer: readonly unknown[] = []) {
 		assert.equal(transfer.length, 0, 'Electron only transfers MessagePorts, so file chunks use structured clone');
 		this.messages.push(message);
 		if (typeOf(message) === 'chunk') {
@@ -463,9 +463,9 @@ class Port extends EventEmitter implements HelperDataPlaneIoPort {
 		queueMicrotask(() => this.peer?.emit('message', { data }));
 	}
 
-	start(): void {}
-	close(): void { this.closed += 1; }
-	acknowledged(): void { this.#unacknowledged -= 1; }
+	start() {}
+	close() { this.closed += 1; }
+	acknowledged() { this.#unacknowledged -= 1; }
 }
 
 function portPair() {

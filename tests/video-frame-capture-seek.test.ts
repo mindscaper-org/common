@@ -14,12 +14,12 @@ class NativeVideo extends EventTarget {
 	readonly callbacks = new Map<number, VideoFrameRequestCallback>();
 	get currentTime(): number { return this.time; }
 	set currentTime(value: number) { this.time = value; this.seeking = true; }
-	requestVideoFrameCallback(callback: VideoFrameRequestCallback): number {
+	requestVideoFrameCallback(callback: VideoFrameRequestCallback) {
 		const id = ++this.nextCallback; this.callbacks.set(id, callback); return id;
 	}
-	cancelVideoFrameCallback(id: number): void { this.callbacks.delete(id); }
-	completeSeek(): void { this.seeking = false; this.dispatchEvent(new Event('seeked')); }
-	presentFrame(presentationTime = this.ownerDocument?.defaultView.performance.now() ?? performance.now(), mediaTime = this.time): void {
+	cancelVideoFrameCallback(id: number) { this.callbacks.delete(id); }
+	completeSeek() { this.seeking = false; this.dispatchEvent(new Event('seeked')); }
+	presentFrame(presentationTime = this.ownerDocument?.defaultView.performance.now() ?? performance.now(), mediaTime = this.time) {
 		const callbacks = [...this.callbacks.values()]; this.callbacks.clear();
 		const metadata = { expectedDisplayTime: 0, height: 16, mediaTime,
 			presentationTime, presentedFrames: 1, width: 16 };

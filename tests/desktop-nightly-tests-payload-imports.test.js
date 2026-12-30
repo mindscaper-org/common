@@ -390,8 +390,7 @@ function isStagedInput(input) {
 	return NIGHTLY_TEST_PAYLOAD_INPUTS.some((staged) => {
 		const stagedSegments = staged.source.split('/');
 		if (staged.kind === 'file') return input === stagedSegments.join(sep);
-		if (segments.length <= stagedSegments.length) return false;
-		if (stagedSegments.some((segment, index) => segments[index] !== segment)) return false;
+		if (segments.length <= stagedSegments.length || stagedSegments.some((segment, index) => segments[index] !== segment)) return false;
 		return !(staged.exclude ?? new Set()).has(segments[stagedSegments.length]);
 	});
 }

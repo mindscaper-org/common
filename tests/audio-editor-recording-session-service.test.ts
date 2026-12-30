@@ -497,16 +497,14 @@ function createTransactionalCaptureController({
 		pause() {
 			transitions.push('pause');
 			if (currentPauseFailure === 'throw') throw new Error('pause failure');
-			if (currentPauseFailure === 'false') return false;
-			if (controllerState !== 'recording') return false;
+			if (currentPauseFailure === 'false' || controllerState !== 'recording') return false;
 			controllerState = 'paused';
 			return true;
 		},
 		resume() {
 			transitions.push('resume');
 			if (currentResumeFailure === 'throw') throw new Error('resume failure');
-			if (currentResumeFailure === 'false') return false;
-			if (controllerState !== 'paused') return false;
+			if (currentResumeFailure === 'false' || controllerState !== 'paused') return false;
 			controllerState = 'recording';
 			return true;
 		},

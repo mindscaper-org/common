@@ -32,9 +32,9 @@ function fakeLaunchQueue(): FakeLaunchQueue {
 	const consumers: LaunchConsumer[] = [];
 	return {
 		consumers,
-		setConsumer(consumer: LaunchConsumer): void { consumers.push(consumer); },
-		launch(files: readonly unknown[]): void { this.dispatch({ files }); },
-		dispatch(params: FileHandlerLaunchParams): void {
+		setConsumer(consumer: LaunchConsumer) { consumers.push(consumer); },
+		launch(files: readonly unknown[]) { this.dispatch({ files }); },
+		dispatch(params: FileHandlerLaunchParams) {
 			for (const consumer of [...consumers]) consumer(params);
 		},
 	};

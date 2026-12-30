@@ -90,8 +90,7 @@ export class FakeStore {
 
 	/** Removes only the exact document this store handed back at creation. */
 	async deleteProjectIfCurrent(project: FakeProjectDocument): Promise<boolean> {
-		if (!this.fencedCreations.has(project)) return false;
-		if (this.projects.get(project.id) !== project) return false;
+		if (!this.fencedCreations.has(project) || this.projects.get(project.id) !== project) return false;
 		this.projects.delete(project.id);
 		this.deletions.push(project.id);
 		return true;

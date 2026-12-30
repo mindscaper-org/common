@@ -13,7 +13,7 @@ class SignalNode {
 		destination.incoming.push({ source: this, output });
 		return destination;
 	}
-	disconnect(): void { this.incoming.length = 0; }
+	disconnect() { this.incoming.length = 0; }
 	signal(output = 0): readonly number[] {
 		if (this.recording) return this.recording;
 		const input = this.incoming[0];
@@ -28,7 +28,7 @@ class NativeSpectrum extends SignalNode {
 	maxDecibels = -30;
 	smoothingTimeConstant = 0;
 	get frequencyBinCount(): number { return this.fftSize / 2; }
-	getFloatFrequencyData(values: Float32Array): void {
+	getFloatFrequencyData(values: Float32Array) {
 		const channels = this.signal();
 		const mono = channels.reduce((sum, value) => sum + value, 0) / Math.max(1, channels.length);
 		values.fill(-Infinity);

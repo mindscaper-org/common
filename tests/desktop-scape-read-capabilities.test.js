@@ -245,7 +245,7 @@ test('failed Scape candidate cleanup retains its charge and fences further range
 	let randomCalls = 0;
 	const store = new ReadCapabilityStore({
 		maximumScapeRangeBytes: 8,
-		openImpl: async () => (++openCalls === 1 ? failing : materialized),
+		openImpl: async () => ++openCalls === 1 ? failing : materialized,
 		randomBytesImpl: (size) => {
 			randomCalls += 1;
 			if (randomCalls === 1) throw new Error('injected capability id failure');

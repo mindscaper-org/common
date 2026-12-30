@@ -31,7 +31,7 @@ interface PortProbe {
 function createPort() {
 	const probe: PortProbe = {
 		closeCount: 0,
-		port: { close(): void { probe.closeCount += 1; } },
+		port: { close() { probe.closeCount += 1; } },
 	};
 	return probe;
 }
@@ -53,20 +53,20 @@ function createTransport(): TransportProbe {
 		peerLosses: 0,
 		disposals: 0,
 		failAttach: null,
-		attach(port, config): number {
+		attach(port, config) {
 			if (this.failAttach) throw this.failAttach;
 			attached.push({ port, generation: config.generation });
 			return config.generation;
 		},
-		revoke(reason): number {
+		revoke(reason) {
 			revocations.push(reason);
 			return attached.at(-1)?.generation ?? 0;
 		},
-		notifyPeerLoss(): number {
+		notifyPeerLoss() {
 			this.peerLosses += 1;
 			return attached.at(-1)?.generation ?? 0;
 		},
-		dispose(): void { this.disposals += 1; },
+		dispose() { this.disposals += 1; },
 	};
 }
 
@@ -394,7 +394,7 @@ test('a port whose close throws still counts as refused and is never closed twic
 			throw new Error('the helper is already gone');
 		},
 	});
-	const port: NativeRealtimeTransferredPort = { close(): void { /* unreachable */ } };
+	const port: NativeRealtimeTransferredPort = { close() { /* unreachable */ } };
 	assert.equal(refusal(client.receive(offer({ channelCount: 1 }), [port])), 'format-mismatch');
 	assert.equal(refusal(client.receive(offer({ channelCount: 1 }), [port])), 'format-mismatch');
 	assert.deepEqual(closed, [port]);

@@ -14,14 +14,14 @@ function nativeGraph(width: number) {
 	const disconnects = new Map<AudioNode, number>();
 	function node(outputs = 1) {
 		const value = {
-			connect(_destination: AudioNode, output = 0): void {
+			connect(_destination: AudioNode, output = 0) {
 				if (output >= outputs) {
 					invalidOutputs.push(output);
 					throw new DOMException('The output index exceeds the splitter width.', 'IndexSizeError');
 				}
 				connections.push(output);
 			},
-			disconnect(): void { disconnects.set(value as AudioNode, (disconnects.get(value as AudioNode) ?? 0) + 1); },
+			disconnect() { disconnects.set(value as AudioNode, (disconnects.get(value as AudioNode) ?? 0) + 1); },
 		};
 		const result = value as AudioNode;
 		nodes.push(result);
@@ -30,11 +30,11 @@ function nativeGraph(width: number) {
 	const source = node();
 	const context = {
 		createChannelSplitter: (outputs: number) => node(outputs),
-		createAnalyser(): AnalyserNode {
+		createAnalyser() {
 			return Object.assign(node(), {
 				fftSize: 256, frequencyBinCount: 2_048,
-				getFloatTimeDomainData(values: Float32Array): void { values.fill(.5); },
-				getFloatFrequencyData(values: Float32Array): void { values.fill(-120); values[35] = -6; },
+				getFloatTimeDomainData(values: Float32Array) { values.fill(.5); },
+				getFloatFrequencyData(values: Float32Array) { values.fill(-120); values[35] = -6; },
 			}) as AnalyserNode;
 		},
 	} as BaseAudioContext;

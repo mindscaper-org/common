@@ -42,7 +42,7 @@ test('OpenFX Interact cumulatively replays one ordered lifecycle across UI event
 			modifiers: [] },
 	];
 	let replay: readonly OfxInteractEventV1[] = Object.freeze([]);
-	const requests = events.map((event) => (replay = appendOpenFxInteractReplay(replay, event)));
+	const requests = events.map((event) => replay = appendOpenFxInteractReplay(replay, event));
 	assert.deepEqual(requests.map((request) => request.map(({ sequence }) => sequence)), [
 		[0], [0, 1], [0, 1, 2], [0, 1, 2, 3], [0, 1, 2, 3, 4], [0, 1, 2, 3, 4, 5],
 	]);

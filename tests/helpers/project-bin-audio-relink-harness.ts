@@ -222,11 +222,11 @@ export function replacementBinding(
 	});
 }
 
-export function audioFile(): File {
+export function audioFile() {
 	return new File(['same linked PCM'], 'selected.wav', { type: 'audio/wav' });
 }
 
-export function changedAudioFile(): File {
+export function changedAudioFile() {
 	return new File(['replacement linked PCM'], 'replacement.wav', { type: 'audio/wav' });
 }
 

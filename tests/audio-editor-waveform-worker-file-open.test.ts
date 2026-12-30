@@ -30,7 +30,7 @@ test('File Open keeps verified PCM and computes waveform peaks when the worker c
 			assert.ok(url.pathname.endsWith('/peaks-worker.js'));
 			attempts++;
 		}
-		postMessage(data: { type: string }): void {
+		postMessage(data: { type: string }) {
 			assert.equal(data.type, 'start');
 			queueMicrotask(() => this.onerror?.({ message: 'Waveform worker could not load' }));
 		}

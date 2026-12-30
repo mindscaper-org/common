@@ -74,7 +74,7 @@ test('per-strip session meters report mono, stereo phase references, and declare
 		channels: [left, Float32Array.of(0, 1, 0, -1)],
 		channelLabels: ['L', 'R'],
 	});
-	assert.ok(Math.abs((snapshot.correlation ?? 1)) < 1e-12);
+	assert.ok(Math.abs(snapshot.correlation ?? 1) < 1e-12);
 	assert.equal(snapshot.phaseDegrees, 90);
 
 	const surround = meters.update(track('surround'), {

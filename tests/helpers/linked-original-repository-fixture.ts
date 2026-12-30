@@ -50,7 +50,7 @@ export function deterministicOptions() {
 	};
 }
 
-export function audioInput(overrides: Partial<LinkedOriginalBindingInput> = {}): LinkedOriginalBindingInput {
+export function audioInput(overrides: Partial<LinkedOriginalBindingInput> = {}) {
 	return {
 		schemaVersion: LINKED_ORIGINAL_BINDING_SCHEMA_VERSION,
 		kind: 'audio',

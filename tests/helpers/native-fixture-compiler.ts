@@ -103,11 +103,11 @@ export function createPrivateNativeFixtureArtifact(options: PrivateNativeFixture
 		}
 	}
 	return Object.freeze({
-		copyTo(outputPath: string): string {
+		copyTo(outputPath: string) {
 			copyFileSync(source(), outputPath, constants.COPYFILE_EXCL);
 			return outputPath;
 		},
-		cleanup(): void {
+		cleanup() {
 			if (compiled === undefined) return;
 			rmSync(compiled.directory, { recursive: true, force: true });
 			compiled = undefined;

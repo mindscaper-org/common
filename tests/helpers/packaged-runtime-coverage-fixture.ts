@@ -41,25 +41,25 @@ export class FakePage {
 		this.#workerEntries = workerEntries;
 	}
 
-	context(): FakeContext {
+	context() {
 		return this.#context ?? (this as unknown as { owner: FakeContext }).owner;
 	}
 
-	isClosed(): boolean { return false; }
+	isClosed() { return false; }
 
-	async reload(): Promise<void> {
+	async reload() {
 		this.calls.push('Page.reload');
 		this.reloadCount += 1;
 	}
 
-	async waitForLoadState(): Promise<void> {}
+	async waitForLoadState() {}
 	reloadReadiness: Promise<void> = Promise.resolve();
-	async waitForFunction(): Promise<void> {
+	async waitForFunction() {
 		await this.reloadReadiness;
 		this.calls.push('product:reloadReady');
 	}
 
-	url(): string { return this.#url; }
+	url() { return this.#url; }
 
 	coverageEntries() { return this.#entries; }
 	childType() { return this.#childType; }
@@ -91,11 +91,11 @@ export class FakeContext {
 		};
 	}
 
-	on(event: string, listener: (page: FakePage) => void): void {
+	on(event: string, listener: (page: FakePage) => void) {
 		if (event === 'page') this.#listeners.push(listener);
 	}
 
-	pages(): FakePage[] { return this.#pages; }
+	pages() { return this.#pages; }
 
 	async newCDPSession(page: FakePage) {
 		const emitter = new EventEmitter();

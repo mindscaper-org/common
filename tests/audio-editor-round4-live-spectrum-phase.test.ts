@@ -10,8 +10,8 @@ function analyser(db: number, sign = 1) {
 	const bins = new Float32Array(2_048).fill(-120);
 	bins[35] = db;
 	return { fftSize: 256, frequencyBinCount: bins.length,
-		getFloatFrequencyData(output: Float32Array): void { output.set(bins); },
-		getFloatTimeDomainData(output: Float32Array): void {
+		getFloatFrequencyData(output: Float32Array) { output.set(bins); },
+		getFloatTimeDomainData(output: Float32Array) {
 			for (let frame = 0; frame < output.length; frame++) output[frame] = (frame % 2 ? -1 : 1) * sign;
 		} } as AnalyserNode;
 }

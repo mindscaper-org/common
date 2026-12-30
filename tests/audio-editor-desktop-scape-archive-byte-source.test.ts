@@ -245,7 +245,7 @@ test('desktop .scape sources serialize concurrent reads through response-body co
 						await firstDoneGate.promise;
 						return { done: true, value: undefined };
 					},
-					async cancel(): Promise<void> {},
+					async cancel() {},
 				} as ReadableStreamDefaultReader<Uint8Array>);
 			}
 			return exactResponse({
@@ -287,7 +287,7 @@ test('an abort while queued does not fetch, cancel, or poison the source', async
 						await firstDoneGate.promise;
 						return { done: true, value: undefined };
 					},
-					async cancel(reason: unknown): Promise<void> {
+					async cancel(reason: unknown) {
 						cancellations.push(reason);
 					},
 				} as ReadableStreamDefaultReader<Uint8Array>, {
@@ -376,7 +376,7 @@ test('primitive active aborts have one restorable terminal representation', asyn
 				readStarted.resolve();
 				return new Promise(() => undefined);
 			},
-			async cancel(): Promise<void> {},
+			async cancel() {},
 		} as ReadableStreamDefaultReader<Uint8Array>, {
 			contentRange: 'bytes 0-0/10',
 			length: 1,
@@ -433,13 +433,13 @@ function observedResponse(options: Readonly<{
 				? { done: false, value: chunk }
 				: { done: true, value: undefined };
 		},
-		async cancel(reason: unknown): Promise<void> {
+		async cancel(reason: unknown) {
 			options.cancellations.push(reason);
 		},
 	} as ReadableStreamDefaultReader<Uint8Array>;
 	const body = options.body === null ? null : {
 		getReader: () => reader,
-		async cancel(reason: unknown): Promise<void> {
+		async cancel(reason: unknown) {
 			options.cancellations.push(reason);
 		},
 	} as ReadableStream<Uint8Array>;

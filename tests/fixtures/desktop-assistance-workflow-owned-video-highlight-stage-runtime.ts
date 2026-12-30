@@ -180,7 +180,7 @@ export async function workflowHarness(
 		outputPath(stageId: string, slotId: string) {
 			return outputPaths.get(`${stageId}:${slotId}`)!;
 		},
-		async jsonOutput(stageId: string, slotId: string): Promise<unknown> {
+		async jsonOutput(stageId: string, slotId: string) {
 			return JSON.parse((await readFile(outputPaths.get(`${stageId}:${slotId}`)!)).toString()) as unknown;
 		},
 	};
@@ -239,7 +239,7 @@ function binaryBody(value: unknown, slotId: string): Uint8Array {
 	return new TextEncoder().encode(JSON.stringify(value));
 }
 
-export function digest(value: Uint8Array): string {
+export function digest(value: Uint8Array) {
 	return fixtureSha256(value);
 }
 
@@ -298,7 +298,7 @@ export function highlightAudioSignals() {
 		signals: [{ candidateId: 'highlight-a', energyDynamics: 0.75 }] };
 }
 
-export async function withDirectory(run: (directory: string) => Promise<void>): Promise<void> {
+export async function withDirectory(run: (directory: string) => Promise<void>) {
 	const directory = await mkdtemp(join(tmpdir(), 'assistance-video-owned-'));
 	try { await run(directory); }
 	finally { await rm(directory, { recursive: true, force: true }); }

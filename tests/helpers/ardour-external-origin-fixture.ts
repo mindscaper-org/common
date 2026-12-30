@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
-export function ardourExternalOriginSession(origin?: string): string {
+export function ardourExternalOriginSession(origin?: string) {
 	const attribute = origin === undefined ? '' : `origin="${origin.replaceAll('&', '&amp;').replaceAll('"', '&quot;')}"`;
 	return `<Session version="7002" name="Linked session" sample-rate="48000"><Sources>
 <Source id="10" name="Stereo.wav" ${attribute} type="audio" channel="0"/>

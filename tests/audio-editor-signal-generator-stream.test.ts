@@ -19,11 +19,11 @@ class StreamWorker implements OneShotWorkerPort {
 	constructor(buildPeaks?: typeof createWaveformPeakBuilder) {
 		this.handle = createSignalGeneratorStreamRuntime(buildPeaks);
 	}
-	addEventListener(type: string, listener: Listener): void {
+	addEventListener(type: string, listener: Listener) {
 		const entries = this.listeners.get(type) ?? new Set(); entries.add(listener); this.listeners.set(type, entries);
 	}
-	removeEventListener(type: string, listener: Listener): void { this.listeners.get(type)?.delete(listener); }
-	postMessage(request: unknown): void {
+	removeEventListener(type: string, listener: Listener) { this.listeners.get(type)?.delete(listener); }
+	postMessage(request: unknown) {
 		this.requests.push(request);
 		if (this.stalled) return;
 		queueMicrotask(() => {
@@ -37,7 +37,7 @@ class StreamWorker implements OneShotWorkerPort {
 			for (const listener of this.listeners.get('message') ?? []) listener({ data: delivered });
 		});
 	}
-	terminate(): void { this.terminated = true; }
+	terminate() { this.terminated = true; }
 }
 
 for (const type of ['silence', 'tone', 'chirp', 'noise', 'dtmf', 'morse']) {

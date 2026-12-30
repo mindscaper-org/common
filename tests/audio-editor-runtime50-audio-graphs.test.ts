@@ -14,8 +14,8 @@ import { createFixtureArray, createFixtureSamples } from './helpers/generated-fi
 class ListeningNode {
 	connections = 0;
 	disconnections = 0;
-	readonly frequency = { setValueAtTime(): void {} };
-	readonly Q = { setValueAtTime(): void {} };
+	readonly frequency = { setValueAtTime() {} };
+	readonly Q = { setValueAtTime() {} };
 	connect() { this.connections++; }
 	disconnect() { this.disconnections++; }
 }
@@ -27,7 +27,7 @@ test('A05 repeated normalized audition ranges reuse the active listening graph',
 		filters++;
 		const node = new ListeningNode(); nodes.push(node); return node;
 	} } as unknown as BaseAudioContext;
-	const owner = { sampleRate: 48000, [ENGINE_ASSERT_ACTIVE](): void {} } as EngineRuntimeHost;
+	const owner = { sampleRate: 48000, [ENGINE_ASSERT_ACTIVE]() {} } as EngineRuntimeHost;
 	const input = new ListeningNode();
 	connectPlaybackFrequencyOutput(owner, context, input as unknown as GainNode, new ListeningNode() as unknown as AudioNode);
 	const set = enginePlaybackFrequencyMethods.setPlaybackFrequencyRange.bind(owner);
@@ -123,7 +123,7 @@ test('A08 live channel spectra merge each FFT bin once despite overlapping log b
 	));
 	const expected = displayedSpectrum(channels);
 	const analysers = channels.map(values => ({ frequencyBinCount: 2048,
-		getFloatFrequencyData(target: Float32Array): void { target.set(values); } }) as AnalyserNode);
+		getFloatFrequencyData(target: Float32Array) { target.set(values); } }) as AnalyserNode);
 	let merges = 0;
 	const original = Math.log10;
 	const mock = context.mock.method(Math, 'log10', (value: number) => { merges++; return original(value); });

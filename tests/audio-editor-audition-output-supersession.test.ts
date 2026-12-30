@@ -20,7 +20,7 @@ for (const latestFails of [false, true]) test(`public speaker choices retain the
 	let olderHeld = false;
 	class SinkContext extends MockAudioContext {
 		sinkId = '';
-		async setSinkId(value: string): Promise<void> {
+		async setSinkId(value: string) {
 			if (this === mainContext && value === 'speaker-b' && latestFails) throw failure;
 			if (this === mainContext && value === 'speaker-a' && !latestFails) {
 				olderHeld = true;

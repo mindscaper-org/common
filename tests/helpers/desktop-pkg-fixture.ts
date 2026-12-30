@@ -16,7 +16,7 @@ export async function writeDesktopPkgFixture(path: string, options: {
 		readonly type?: 'file' | 'directory' | 'symlink';
 		readonly link?: string;
 	}>>;
-} = {}): Promise<void> {
+} = {}) {
 	const application = 'org.soundscaper.desktop.pkg';
 	const optional = 'org.soundscaper.desktop.ffmpeg.pkg';
 	const cpioEntries: Array<readonly [string, number, string | Buffer]> = [

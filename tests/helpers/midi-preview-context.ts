@@ -17,11 +17,11 @@ export class MidiPreviewContext extends MockAudioContext {
 		this.#voiceEvents.emit('created');
 		return voice;
 	}
-	async waitForVoices(count: number, signal: AbortSignal): Promise<void> {
+	async waitForVoices(count: number, signal: AbortSignal) {
 		while (this.bufferSources.length < count) await once(this.#voiceEvents, 'created', { signal });
 		assert.equal(this.bufferSources.length, count);
 	}
-	endVoices(): void {
+	endVoices() {
 		for (const source of this.bufferSources) source.onended?.(new Event('ended'));
 	}
 }

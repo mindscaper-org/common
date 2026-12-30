@@ -21,7 +21,7 @@ import { assertPcmChannelsEqual } from './assert-pcm-samples.ts';
 import { createFixtureArray } from './generated-fixture-arrays.ts';
 
 /** Independent canonical f32le chunk digest, with the persisted source geometry. */
-export function independentlyHashPcm(channels: readonly Float32Array[], chunkFrames = 65_536): string {
+export function independentlyHashPcm(channels: readonly Float32Array[], chunkFrames = 65_536) {
 	const frames = channels[0]?.length; assert.ok(frames);
 	assert.ok(channels.every(channel => channel.length === frames));
 	const hash = createHash('sha256');

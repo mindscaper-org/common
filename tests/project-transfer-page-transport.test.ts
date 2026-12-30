@@ -461,7 +461,7 @@ class FakeWindow {
 
 	constructor(readonly origin: string) {}
 
-	postMessage(data: unknown, _targetOrigin: string): void {
+	postMessage(data: unknown, _targetOrigin: string) {
 		const from = this.peer;
 		if (!from) return;
 		const cloned = structuredClone(data);

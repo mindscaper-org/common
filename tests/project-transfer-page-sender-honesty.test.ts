@@ -420,7 +420,7 @@ function rowFor(rows: readonly string[], name: string) {
 
 function portFrom(listener: FakeWindow, peer: FakeWindow) {
 	return createWindowTransferPort({
-		peer: peer, listener: listener, allowedOrigins: [...ALLOWED], expectedSource: peer,
+		peer, listener, allowedOrigins: [...ALLOWED], expectedSource: peer,
 	});
 }
 

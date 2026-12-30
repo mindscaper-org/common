@@ -63,7 +63,7 @@ test('eager members are exposed as given and are never deferred', async () => {
 	const loader = fakeLoader();
 	let cancelled = 0;
 	const facade = createDeferredModuleFacade(loader.load, ['measure', 'count'], {
-		eager: { dispose: () => (cancelled += 1) },
+		eager: { dispose: () => cancelled += 1 },
 	});
 	assert.equal(facade.dispose(), 1);
 	assert.equal(loader.loads(), 0);
@@ -76,7 +76,7 @@ test('eager members are exposed as given and are never deferred', async () => {
 test('sibling facades over one memoized loader declare each other covered and share its load', async () => {
 	const loader = fakeLoader();
 	let shared: Promise<FakeService> | null = null;
-	const load = () => (shared ??= loader.load());
+	const load = () => shared ??= loader.load();
 	const reads = createDeferredModuleFacade(load, ['measure', 'count'], { covered: ['dispose'] });
 	const teardown = createDeferredModuleFacade(load, ['dispose'], { covered: ['measure', 'count'] });
 	await reads.measure('alpha');

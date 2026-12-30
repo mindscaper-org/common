@@ -133,8 +133,8 @@ test('large-library collection enables its native observation flag and exact hos
 		},
 		collectors: [stubCollector('parity', 'blocking', true)],
 	});
-	assert.equal(observedEnvironment!['LIGHTSCAPER_L3_LARGE_LIBRARY_DIAGNOSTIC'], '1');
-	assert.equal(observedEnvironment!['LIGHTSCAPER_L3_OBSERVED_ENVIRONMENT_ID'], 'github-ubuntu-playwright-1.62.1');
+	assert.equal(observedEnvironment!.LIGHTSCAPER_L3_LARGE_LIBRARY_DIAGNOSTIC, '1');
+	assert.equal(observedEnvironment!.LIGHTSCAPER_L3_OBSERVED_ENVIRONMENT_ID, 'github-ubuntu-playwright-1.62.1');
 });
 
 test('the real large-library collector fails closed when its diagnostic is absent or malformed', () => {

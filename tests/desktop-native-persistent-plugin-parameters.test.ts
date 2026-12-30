@@ -11,7 +11,7 @@ class FakePort {
 	peer: FakePort | null = null
 	readonly listeners = new Set<(event: FakeMessageEvent) => void>()
 
-	postMessage(message: unknown): void {
+	postMessage(message: unknown) {
 		const event = Object.freeze({ data: message })
 		queueMicrotask(() => { for (const listener of this.peer?.listeners ?? []) listener(event) })
 	}

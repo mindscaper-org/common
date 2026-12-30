@@ -24,7 +24,7 @@ class FakeWorker {
 	removeEventListener(type: string, listener: (event: { data: Record<string, unknown> }) => void) {
 		if (this.listeners.get(type) === listener) this.listeners.delete(type);
 	}
-	postMessage(message: WorkerMessage): void { this.messages.push(message); }
+	postMessage(message: WorkerMessage) { this.messages.push(message); }
 	emit(data: Record<string, unknown>) { this.listeners.get('message')?.({ data }); }
 	terminate() {}
 }

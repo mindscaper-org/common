@@ -98,7 +98,7 @@ class FakePlaywrightRoot extends EventEmitter {
 class FakeTargetSession extends EventEmitter {
 	readonly calls: Array<[string, unknown]> = [];
 
-	async detach(): Promise<void> {}
+	async detach() {}
 
 	async send(method: string, parameters?: unknown): Promise<unknown> {
 		this.calls.push([method, parameters]);

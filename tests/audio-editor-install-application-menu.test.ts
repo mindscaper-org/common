@@ -93,9 +93,9 @@ function workspaceHelpMenu(options: Readonly<{
 		run: (operation: () => unknown) => operation(),
 	};
 	const built = createWorkspaceApplicationMenus(new Proxy(input, {
-		get: (target, property, receiver) => (Reflect.has(target, property)
+		get: (target, property, receiver) => Reflect.has(target, property)
 			? Reflect.get(target, property, receiver)
-			: () => undefined),
+			: () => undefined,
 	}) as unknown as Parameters<typeof createWorkspaceApplicationMenus>[0]);
 	const menu = (built as MenuItem[]).find((candidate) => candidate.id === 'help');
 	assert.ok(menu, 'the workspace builds a Help menu');

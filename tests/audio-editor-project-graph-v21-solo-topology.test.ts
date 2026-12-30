@@ -32,7 +32,7 @@ class FakeNode {
 		return target;
 	}
 
-	disconnect(): void { this.connections.length = 0; }
+	disconnect() { this.connections.length = 0; }
 }
 
 class FakeContext {

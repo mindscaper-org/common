@@ -109,7 +109,7 @@ export function createService({
 			isQuarantined: (digest) => digests.includes(digest),
 			quarantine: (digest, reason) => quarantines.push([digest, reason]),
 		},
-		roots: { resolve: (rootId) => (rootId === 'root-1' ? root : null) },
+		roots: { resolve: (rootId) => rootId === 'root-1' ? root : null },
 		isEnabled: () => enabled,
 		describePayload: describePayload ?? (async () => payload),
 	});

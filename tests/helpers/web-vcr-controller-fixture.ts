@@ -243,7 +243,7 @@ export function hostSnapshot(overrides: Readonly<Record<string, unknown>> = {}):
 	});
 }
 
-export async function tick(): Promise<void> { await new Promise((resolve) => setTimeout(resolve, 0)); }
+export async function tick() { await new Promise((resolve) => setTimeout(resolve, 0)); }
 
 export function deferred<Value>() {
 	const { promise, resolve } = createTestDeferred<Value>();

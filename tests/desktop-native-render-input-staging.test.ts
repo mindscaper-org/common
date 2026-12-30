@@ -573,9 +573,9 @@ async function sourceFiles(root: string, values: readonly Uint8Array[]): Promise
 
 class Port extends EventEmitter implements HelperDataPlaneIoPort {
 	peer: Port | null = null;
-	postMessage(message: unknown): void { queueMicrotask(() => this.peer?.emit('message', { data: message })); }
-	start(): void {}
-	close(): void {}
+	postMessage(message: unknown) { queueMicrotask(() => this.peer?.emit('message', { data: message })); }
+	start() {}
+	close() {}
 }
 
 function portPair(): readonly [Port, Port] {

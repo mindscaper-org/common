@@ -171,7 +171,7 @@ export function bindCfrTiming(
 	sourceId: string,
 	frameCount: number,
 	rate: Readonly<{ num: number; den: number }>,
-): BoundVideoSourceTimingView {
+) {
 	return bindVideoSourceTimingView(new Map<string, VideoSourceTimingView>([[
 		sourceId,
 		Object.freeze({ kind: 'cfr', rate, frameCount }),
@@ -228,7 +228,7 @@ export function decimalByteCount(value: unknown): number {
 	return total;
 }
 
-export function rejectGet<Value extends object>(target: Value, tracker: { gets: number }): Value {
+export function rejectGet<Value extends object>(target: Value, tracker: { gets: number }) {
 	return new Proxy(target, {
 		get() {
 			tracker.gets += 1;
@@ -242,7 +242,7 @@ export function required<Value>(value: Value | null | undefined): Value {
 	return value;
 }
 
-export function assertDeepFrozen(value: unknown, seen = new Set<object>()): void {
+export function assertDeepFrozen(value: unknown, seen = new Set<object>()) {
 	if (!isObjectValue(value) || seen.has(value)) return;
 	seen.add(value);
 	assert.equal(Object.isFrozen(value), true);

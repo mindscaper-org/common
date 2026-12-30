@@ -27,13 +27,13 @@ class PausedVideo extends EventTarget {
 		this.seeks.push(time);
 		this.seeking = true;
 	}
-	pause(): void { this.paused = true; }
-	requestVideoFrameCallback(callback: VideoFrameRequestCallback): number {
+	pause() { this.paused = true; }
+	requestVideoFrameCallback(callback: VideoFrameRequestCallback) {
 		this.callbacks.set(++this.#callbackId, callback);
 		return this.#callbackId;
 	}
-	cancelVideoFrameCallback(id: number): void { this.callbacks.delete(id); }
-	presentFrame(mediaTime: number): void {
+	cancelVideoFrameCallback(id: number) { this.callbacks.delete(id); }
+	presentFrame(mediaTime: number) {
 		assert.equal(this.callbacks.size, 1, 'exactly one presentation callback is active');
 		const next = this.callbacks.entries().next().value;
 		assert.ok(next);
@@ -42,7 +42,7 @@ class PausedVideo extends EventTarget {
 		callback(0, { mediaTime, presentedFrames: id, presentationTime: 0,
 			expectedDisplayTime: 0, width: 64, height: 32 });
 	}
-	drain(): void {
+	drain() {
 		this.seeking = false;
 		this.dispatchEvent(new Event('seeked'));
 	}

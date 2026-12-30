@@ -55,7 +55,7 @@ test('automation and mixer commands use complete expected-value CAS mutations', 
 		type: 'mixer-graph/set', expected: currentMixer as Readonly<Record<string, unknown>>,
 		mixer: replacement,
 	})
-	assert.equal(((project.mixer as { outputs: Array<{ name: string }> }).outputs[0]?.name), 'Studio main')
+	assert.equal((project.mixer as { outputs: Array<{ name: string }> }).outputs[0]?.name, 'Studio main')
 })
 
 test('capability policy protects direct and nested production commands', () => {

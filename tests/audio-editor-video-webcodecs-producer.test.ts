@@ -432,8 +432,8 @@ test('explicit I420 admission rejects odd, mismatched and excessive frames befor
 	for (const [width, height, byteLength] of [[3, 2, 24], [4, 2, 31], [4096, 4096, 67_108_864]]) {
 		const harness = createHarness({ frameCount: 1 });
 		const request = { ...harness.request, rgbaColorSpace: 'rec709' as const,
-			frameSource: { ...harness.request.frameSource, canvas: { width: width, height: height, frameRate: RATE_2997 } },
-			producer: { ...harness.request.producer, byteLength: byteLength } };
+			frameSource: { ...harness.request.frameSource, canvas: { width, height, frameRate: RATE_2997 } },
+			producer: { ...harness.request.producer, byteLength } };
 		await assert.rejects(produceVideoWebCodecsStream(request));
 		assert.equal(harness.encoderConstructions, 0);
 	}

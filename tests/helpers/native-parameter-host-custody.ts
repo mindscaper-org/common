@@ -15,7 +15,7 @@ class Port {
 	peer: Port | null = null;
 	onmessage: ((event: Message) => void) | null = null;
 	readonly listeners = new Set<(event: Message) => void>();
-	postMessage(value: unknown): void { queueMicrotask(() => {
+	postMessage(value: unknown) { queueMicrotask(() => {
 		this.peer?.onmessage?.({ data: value });
 		for (const listener of this.peer?.listeners ?? []) listener({ data: value });
 	}); }

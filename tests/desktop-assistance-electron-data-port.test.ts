@@ -16,13 +16,13 @@ class ElectronPort extends EventEmitter {
 	peer: ElectronPort | null = null;
 	started = false;
 	closed = false;
-	postMessage(message: unknown, transfer: readonly unknown[] = []): void {
+	postMessage(message: unknown, transfer: readonly unknown[] = []) {
 		assert.equal(transfer.length, 0, 'MessagePortMain accepts transferred ports, never ArrayBuffers');
 		const data: unknown = structuredClone(message);
 		queueMicrotask(() => { this.peer?.emit('message', { data }); });
 	}
-	start(): void { this.started = true; }
-	close(): void { this.closed = true; }
+	start() { this.started = true; }
+	close() { this.closed = true; }
 }
 
 test('assistance Electron output clones exact bytes with authenticated bounded acknowledgements', async () => {

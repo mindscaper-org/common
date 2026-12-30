@@ -20,7 +20,7 @@ export class NativeGpuTestChild extends EventEmitter {
 	readonly stdout = new PassThrough();
 	readonly stderr = new PassThrough();
 	readonly signals: NodeJS.Signals[] = [];
-	kill(signal: NodeJS.Signals = 'SIGTERM'): boolean {
+	kill(signal: NodeJS.Signals = 'SIGTERM') {
 		this.signals.push(signal);
 		queueMicrotask(() => this.emit('close', null, signal));
 		return true;

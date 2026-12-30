@@ -120,6 +120,6 @@ export function makeM4ProductionParityDiagnostic(omittedEffectId: string | null 
 	};
 }
 
-export function toBase64(bytes: Uint8Array): string {
+export function toBase64(bytes: Uint8Array) {
 	return Buffer.from(bytes).toString('base64');
 }

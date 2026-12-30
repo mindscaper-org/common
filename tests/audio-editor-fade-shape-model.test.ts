@@ -217,7 +217,7 @@ class RecordingAudioParam {
 		this.events.push(['ramp', value, time]);
 		return this.param;
 	}
-	at(time: number): number {
+	at(time: number) {
 		let previous = this.events[0];
 		for (const event of this.events.slice(1)) {
 			if (event[2] < time) { previous = event; continue; }

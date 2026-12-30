@@ -18,7 +18,7 @@ for (const modifier of ['shiftKey', 'ctrlKey', 'metaKey', 'altKey']) test(`searc
 	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 	const root = createRoot(dom.container as unknown as Element);
 	try {
-		await act(async () => { root.render(<Search copy={{}} locale="en" open={true}
+		await act(async () => { root.render(<Search copy={{}} locale="en" open
 			onOpenChange={() => undefined} onActivate={() => undefined}
 			entries={[{ key: 'one', kind: 'command', label: 'Project one' }, { key: 'two', kind: 'command', label: 'Project two' }]} />); });
 		const input = dom.one('[data-editor-search-input]');

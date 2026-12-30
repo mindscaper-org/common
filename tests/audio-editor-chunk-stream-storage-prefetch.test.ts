@@ -151,13 +151,13 @@ function createFixture({
 	const storageRequests = () => messages.filter((message) => message.type === 'need-storage-chunk');
 	return {
 		server, control, packets, storageRequests, messages, dispatch,
-		play(): void { control.dispatch({ type: 'play-stream', streamId: 'lookahead' }); },
+		play() { control.dispatch({ type: 'play-stream', streamId: 'lookahead' }); },
 		render(): Float32Array {
 			const output = new Float32Array(128);
 			processor.process([], [[output]]);
 			return output;
 		},
-		serviceMainThread(maximumReplies = Number.POSITIVE_INFINITY): void {
+		serviceMainThread(maximumReplies = Number.POSITIVE_INFINITY) {
 			for (let replies = 0; replies < maximumReplies; replies += 1) {
 				const request = storageRequests().find((candidate) => !serviced.has(candidate.requestId));
 				if (!request) return;
@@ -176,9 +176,9 @@ class LinkedPort {
 	readonly sent: StreamMessage[] = [];
 	start() {}
 	close() {}
-	postMessage(message: StreamMessage): void {
+	postMessage(message: StreamMessage) {
 		this.sent.push(message);
 		this.peer?.dispatch(message);
 	}
-	dispatch(data: StreamMessage): void { this.onmessage?.({ data }); }
+	dispatch(data: StreamMessage) { this.onmessage?.({ data }); }
 }

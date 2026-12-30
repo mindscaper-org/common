@@ -22,8 +22,7 @@ test('replace-import rollback preserves linked-original bindings and their locat
 	const releases: unknown[] = [];
 	const port: LinkedOriginalPort = {
 		async load(kind, locatorId, { expectedRevision }) {
-			if (locatorId !== 'locator_rollback_survives_0001') return null;
-			if (expectedRevision !== null && expectedRevision !== 'revision_rollback_0001') return null;
+			if (locatorId !== 'locator_rollback_survives_0001' || expectedRevision !== null && expectedRevision !== 'revision_rollback_0001') return null;
 			return { blob: body, locatorRevision: 'revision_rollback_0001' };
 		},
 		release(reference) { releases.push(reference); return true; },

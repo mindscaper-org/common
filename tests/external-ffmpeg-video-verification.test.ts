@@ -89,8 +89,8 @@ test('verification executes exact shell-free A/V plans and cleans private output
 			const bytes = arguments_.includes('libx264') ? validMp4() : validWebm();
 			void writeFile(output, bytes).then(() => child.emit('close', 0, null));
 		};
-		(child.stdio[3]).once('finish', finish);
-		(child.stdio[4]).once('finish', finish);
+		child.stdio[3].once('finish', finish);
+		child.stdio[4].once('finish', finish);
 		return child;
 	};
 	try {
@@ -134,8 +134,8 @@ test('verification fails only the exact format whose execution output is malform
 			const bytes = arguments_.includes('libx264') ? validMp4() : Uint8Array.of(1, 2, 3);
 			void writeFile(String(arguments_.at(-1)), bytes).then(() => child.emit('close', 0, null));
 		};
-		(child.stdio[3]).once('finish', finish);
-		(child.stdio[4]).once('finish', finish);
+		child.stdio[3].once('finish', finish);
+		child.stdio[4].once('finish', finish);
 		return child;
 	};
 	try {
@@ -165,8 +165,8 @@ test('verification rejects executable identity drift instead of advertising stal
 					if (finished !== 2) return;
 					void writeFile(String(arguments_.at(-1)), validMp4()).then(() => child.emit('close', 0, null));
 				};
-				(child.stdio[3]).once('finish', finish);
-				(child.stdio[4]).once('finish', finish);
+				child.stdio[3].once('finish', finish);
+				child.stdio[4].once('finish', finish);
 				return child;
 			},
 			digestExecutable: async (path) => {
@@ -192,8 +192,8 @@ test('verification rejects an oversized canary output within its private bound',
 					void writeFile(String(arguments_.at(-1)), new Uint8Array(256 * 1024 + 1))
 						.then(() => child.emit('close', 0, null));
 				};
-				(child.stdio[3]).once('finish', finish);
-				(child.stdio[4]).once('finish', finish);
+				child.stdio[3].once('finish', finish);
+				child.stdio[4].once('finish', finish);
 				return child;
 			},
 		});
@@ -348,8 +348,8 @@ function finiteOutputSpawn(bytes: Uint8Array): ExternalFfmpegVideoSpawn {
 			if (finished !== (arguments_.includes('pipe:4') ? 2 : 1)) return;
 			void writeFile(String(arguments_.at(-1)), bytes).then(() => child.emit('close', 0, null));
 		};
-		(child.stdio[3]).once('finish', finish);
-		(child.stdio[4]).once('finish', finish);
+		child.stdio[3].once('finish', finish);
+		child.stdio[4].once('finish', finish);
 		return child;
 	};
 }

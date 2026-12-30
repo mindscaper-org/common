@@ -168,7 +168,7 @@ export function rollbackFixture(options: Readonly<{ seeded?: boolean }> = {}) {
 	return {
 		active: () => ({ audio: [...audio], plugins: [...plugins] }),
 		audioCloses, audioContext, bridge, controller, engine, pluginBypasses, pluginCloses, project,
-		effect: () => project.tracks[0].effects[0] as unknown as {
+		effect: () => project.tracks[0].effects[0] as {
 			bypassed: boolean; params: { latencyFrames: number };
 		},
 		windowValue: {
@@ -290,7 +290,7 @@ function deferred(): Readonly<{ promise: Promise<void>; resolve(): void }> {
 	return Object.freeze({ promise, resolve: () => settle() });
 }
 
-export function isProjectOwnershipLoss(error: unknown): boolean {
+export function isProjectOwnershipLoss(error: unknown) {
 	return error instanceof Error && error.name === 'AbortError' && /project changed/iu.test(error.message);
 }
 

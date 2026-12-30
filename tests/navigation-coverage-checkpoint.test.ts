@@ -106,9 +106,9 @@ test('page navigation and close operations checkpoint before the original call',
 	const calls: string[] = [];
 	let releaseCheckpoint: (() => void) | undefined;
 	const page = {
-		async close(): Promise<void> { calls.push('close'); },
-		async goto(): Promise<void> { calls.push('goto'); },
-		async reload(): Promise<void> { calls.push('reload'); },
+		async close() { calls.push('close'); },
+		async goto() { calls.push('goto'); },
+		async reload() { calls.push('reload'); },
 	};
 	const originalReload = page.reload;
 	const checkpoints = installPageOperationCoverageCheckpoints({
@@ -136,7 +136,7 @@ class FakeSession extends EventEmitter {
 	runImmediately = false;
 	#nextScriptId = 0;
 
-	hookScriptId(): string {
+	hookScriptId() {
 		return String(this.#nextScriptId);
 	}
 

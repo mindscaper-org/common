@@ -30,7 +30,7 @@ function planFor(project: ReturnType<typeof projectFixture>) {
 }
 
 
-export function nativeOpenFxFrameWorkFixture(): UnifiedExactRenderPlanV14 { return planFor(projectFixture(1)); }
+export function nativeOpenFxFrameWorkFixture() { return planFor(projectFixture(1)); }
 
 export function nativeOpenFxExactPlaneWorkFixture(clipCount: number) {
 	const project = projectFixture(clipCount); const plan = planFor(project);

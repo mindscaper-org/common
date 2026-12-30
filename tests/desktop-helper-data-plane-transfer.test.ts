@@ -17,8 +17,8 @@ const PLAN_STREAM = 'ab'.repeat(20);
 class Port implements HelperDataPlaneTransferPort {
 	closed = 0;
 	readonly posted: unknown[] = [];
-	postMessage(message: unknown): void { this.posted.push(message); }
-	close(): void { this.closed += 1; }
+	postMessage(message: unknown) { this.posted.push(message); }
+	close() { this.closed += 1; }
 }
 
 test('a native job transfers exactly the ports named by its admitted data-plane bindings', async () => {

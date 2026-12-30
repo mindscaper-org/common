@@ -410,7 +410,7 @@ class MockAudioNode {
 	readonly gain?: MockAudioParam;
 	constructor(gain = false) { if (gain) this.gain = new MockAudioParam(); }
 	connect(target: MockAudioNode): MockAudioNode { this.connections.push(target); return target; }
-	disconnect(): void { this.connections.length = 0; }
+	disconnect() { this.connections.length = 0; }
 }
 
 class MockAudioContext {

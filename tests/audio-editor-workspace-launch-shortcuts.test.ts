@@ -26,7 +26,7 @@ function addressBar(options: Readonly<{ refuse?: boolean }> = {}) {
 	const replaced: string[] = [];
 	return {
 		replaced,
-		replaceAddress(address: string): void {
+		replaceAddress(address: string) {
 			if (options.refuse) throw new Error('the document may not rewrite this history');
 			replaced.push(address);
 		},
@@ -40,11 +40,11 @@ function fakeController(options: Readonly<{ ready?: PromiseLike<unknown> }> = {}
 		ready: options.ready ?? Promise.resolve(),
 		actions: {
 			project: {
-				create(): Promise<void> {
+				create() {
 					calls.push('create');
 					return Promise.resolve();
 				},
-				list(): Promise<void> {
+				list() {
 					calls.push('list');
 					return Promise.resolve();
 				},

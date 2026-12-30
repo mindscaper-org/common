@@ -41,7 +41,7 @@ export class FakeTimers {
 		this.#timers.delete(timer as number);
 	};
 
-	advance(byMs: number): void {
+	advance(byMs: number) {
 		const target = this.now + byMs;
 		for (;;) {
 			const due = [...this.#timers.entries()]
@@ -67,37 +67,37 @@ export class FakeChannel implements HelperChannel {
 	#messageListener: ((message: unknown) => void) | null = null;
 	#exitListener: ((code: number | null) => void) | null = null;
 
-	postMessage(message: HelperHostMessage, transfer: readonly HelperDataPlaneTransferPort[] = []): void {
+	postMessage(message: HelperHostMessage, transfer: readonly HelperDataPlaneTransferPort[] = []) {
 		if (this.throwOnPost) throw new Error('channel closed');
 		this.posted.push(message);
 		this.transfers.push([...transfer]);
 		if (this.exitOnShutdown && message.type === 'shutdown') queueMicrotask(() => this.exit(0));
 	}
 
-	onMessage(listener: (message: unknown) => void): void {
+	onMessage(listener: (message: unknown) => void) {
 		this.#messageListener = listener;
 		// A real utility process cannot deliver messages before the listener
 		// exists; the double greets as soon as supervision starts listening.
 		if (this.autoHello) queueMicrotask(() => this.hello());
 	}
 
-	onExit(listener: (code: number | null) => void): void {
+	onExit(listener: (code: number | null) => void) {
 		this.#exitListener = listener;
 	}
 
-	kill(): void {
+	kill() {
 		this.killed += 1;
 	}
 
-	receive(message: unknown): void {
+	receive(message: unknown) {
 		this.#messageListener?.(message);
 	}
 
-	hello(): void {
+	hello() {
 		this.receive({ contractVersion: HELPER_CONTRACT_VERSION, type: 'hello', kinds: [...this.kinds] });
 	}
 
-	exit(code: number | null): void {
+	exit(code: number | null) {
 		this.#exitListener?.(code);
 	}
 }

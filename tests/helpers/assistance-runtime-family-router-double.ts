@@ -54,9 +54,9 @@ export class FakeWorker implements AssistanceRuntimeFamilyProcessWorker {
 		});
 	}
 
-	resolve(value: unknown): void { this.#resolve(value); }
-	reject(error: Error): void { this.#reject(error); }
-	terminate(): Promise<void> { return this.terminateImpl(); }
+	resolve(value: unknown) { this.#resolve(value); }
+	reject(error: Error) { this.#reject(error); }
+	terminate() { return this.terminateImpl(); }
 }
 
 export class FakeProcess implements AssistanceRuntimeFamilyProcess {
@@ -82,11 +82,11 @@ export class FakeProcess implements AssistanceRuntimeFamilyProcess {
 		this.workers.push(worker);
 		return worker;
 	}
-	onExit(listener: (code: number | null) => void): void { this.#exit = listener; }
+	onExit(listener: (code: number | null) => void) { this.#exit = listener; }
 	sampleRss(): number | null { return this.rss; }
-	terminate(): Promise<void> { this.terminations += 1; return this.terminateImpl(); }
-	shutdown(): Promise<void> { this.shutdowns += 1; return this.shutdownImpl(); }
-	exit(code: number | null): void { this.#exit?.(code); }
+	terminate() { this.terminations += 1; return this.terminateImpl(); }
+	shutdown() { this.shutdowns += 1; return this.shutdownImpl(); }
+	exit(code: number | null) { this.#exit?.(code); }
 }
 
 export function request(
@@ -155,6 +155,6 @@ export function typedRuntimeFailure(code: AssistanceRuntimeFamilyError['code']) 
 	return (error: unknown) => error instanceof AssistanceRuntimeFamilyError && error.code === code;
 }
 
-export async function untilRuntime(predicate: () => boolean): Promise<void> {
+export async function untilRuntime(predicate: () => boolean) {
 	await waitFor(predicate, 'the runtime-family test condition');
 }

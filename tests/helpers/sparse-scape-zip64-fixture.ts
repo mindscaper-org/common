@@ -185,8 +185,8 @@ export async function createSparseEightGiBScapeFixture(
 			candidateSha256,
 			ZERO_ASSET_BYTES,
 		);
-		const plannedHugeBytes = (planArchive(candidateBytes, manifestBytes)
-			.entries[1]).size;
+		const plannedHugeBytes = planArchive(candidateBytes, manifestBytes)
+			.entries[1].size;
 		if (plannedHugeBytes === ZERO_ASSET_BYTES) {
 			projectBytes = candidateBytes;
 			projectSchemaVersion = project.schemaVersion;

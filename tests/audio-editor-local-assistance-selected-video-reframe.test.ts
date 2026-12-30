@@ -327,9 +327,9 @@ test('compact long authority round-trips exact VFR ticks through non-linear forw
 
 test('selected-video Reframe rejects stale shot timing and propagates cancellation before custody', async () => {
 	const project = withAcceptedShotAnchor(baseProject(), 25);
-	const extension = ((project.timelineAnnotations[0].opaqueExtensions as Record<string, unknown>)[
+	const extension = (project.timelineAnnotations[0].opaqueExtensions as Record<string, unknown>)[
 		'org.soundscaper.assistance-shot-boundaries-v1'
-	] as Record<string, unknown>);
+	] as Record<string, unknown>;
 	const stale = { ...project, timelineAnnotations: [{ ...project.timelineAnnotations[0],
 		opaqueExtensions: { 'org.soundscaper.assistance-shot-boundaries-v1': {
 			...extension, presentationTick: '26',

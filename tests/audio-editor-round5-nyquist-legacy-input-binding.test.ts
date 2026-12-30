@@ -44,7 +44,7 @@ for (const channelCount of [1, 2]) {
 			controls: { ...controls, band: 5, gain: 6 }, maxOutputFrames: input.length });
 		assert.equal(boosted.type, 'audio', boosted.output);
 		assert.ok(boosted.channels);
-		const boostedEnergy = (boosted.channels[0]).reduce((sum, value) => sum + value * value, 0);
+		const boostedEnergy = boosted.channels[0].reduce((sum, value) => sum + value * value, 0);
 		const originalEnergy = input.reduce((sum, value) => sum + value * value, 0);
 		assert.ok(boostedEnergy > originalEnergy * 3);
 	});

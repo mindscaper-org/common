@@ -49,7 +49,7 @@ test('bounded FFmpeg whole-file reads refuse malformed and oversized metadata be
 		let readCalls = 0;
 		await assert.rejects(
 			readBoundedFfmpegOutputFile({
-				async statFile(): Promise<{ size: number }> { return { size }; },
+				async statFile() { return { size }; },
 				async readFile(): Promise<Uint8Array> { readCalls += 1; return Uint8Array.of(1); },
 			}, 'output.webm', { label: 'Video export', maximumBytes: 3 }),
 		);
@@ -61,7 +61,7 @@ test('bounded FFmpeg whole-file reads reject type and stat/read length drift', a
 	for (const output of [Uint8Array.of(1), 'x']) {
 		await assert.rejects(
 			readBoundedFfmpegOutputFile({
-				async statFile(): Promise<{ size: number }> { return { size: 2 }; },
+				async statFile() { return { size: 2 }; },
 				async readFile(): Promise<unknown> { return output; },
 			}, 'output.mp4'),
 			/FFmpeg output/u,

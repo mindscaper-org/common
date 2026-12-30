@@ -29,7 +29,7 @@ class SeekingVideo extends EventTarget {
 		this.seeking = true;
 		if (this.synchronous) this.drain();
 	}
-	addEventListener(type: string, callback: EventListenerOrEventListenerObject | null, options?: AddEventListenerOptions | boolean): void {
+	addEventListener(type: string, callback: EventListenerOrEventListenerObject | null, options?: AddEventListenerOptions | boolean) {
 		if (callback) {
 			const listeners = this.listeners.get(type) ?? new Set<EventListenerOrEventListenerObject>();
 			listeners.add(callback);
@@ -37,14 +37,14 @@ class SeekingVideo extends EventTarget {
 		}
 		super.addEventListener(type, callback, options);
 	}
-	removeEventListener(type: string, callback: EventListenerOrEventListenerObject | null, options?: EventListenerOptions | boolean): void {
+	removeEventListener(type: string, callback: EventListenerOrEventListenerObject | null, options?: EventListenerOptions | boolean) {
 		if (callback) this.listeners.get(type)?.delete(callback);
 		super.removeEventListener(type, callback, options);
 	}
-	listenerCount(): number { return [...this.listeners.values()].reduce((total, listeners) => total + listeners.size, 0); }
-	pause(): void { this.paused = true; }
-	play(): Promise<void> { this.paused = false; return Promise.resolve(); }
-	drain(): void { this.seeking = false; this.dispatchEvent(new Event('seeked')); }
+	listenerCount() { return [...this.listeners.values()].reduce((total, listeners) => total + listeners.size, 0); }
+	pause() { this.paused = true; }
+	play() { this.paused = false; return Promise.resolve(); }
+	drain() { this.seeking = false; this.dispatchEvent(new Event('seeked')); }
 }
 
 function seek(video: SeekingVideo, seconds: number, exact = false) {

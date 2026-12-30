@@ -414,7 +414,7 @@ function linkedPages(): { opener: FakeWindow; receiver: FakeWindow } {
 
 function portFrom(listener: FakeWindow, peer: FakeWindow) {
 	return createWindowTransferPort({
-		peer: peer, listener: listener, allowedOrigins: [...ALLOWED], expectedSource: peer,
+		peer, listener, allowedOrigins: [...ALLOWED], expectedSource: peer,
 	});
 }
 

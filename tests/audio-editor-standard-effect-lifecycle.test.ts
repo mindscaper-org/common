@@ -14,7 +14,7 @@ import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 type Message = Readonly<Record<string, unknown>>;
 class ProcessorHost {
-	readonly port = { onmessage: null as ((event: { data: Message }) => void) | null, postMessage(): void {} };
+	readonly port = { onmessage: null as ((event: { data: Message }) => void) | null, postMessage() {} };
 }
 interface HostedProcessor extends ProcessorHost {
 	process(inputs: readonly (readonly Float32Array[])[], outputs: readonly (readonly Float32Array[])[],

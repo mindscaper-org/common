@@ -313,7 +313,7 @@ test('a cancelled older estimate cannot restore over a newer settled preflight',
 	let estimateCalls = 0;
 	let snapshot = createInitialStorageCapacitySnapshot();
 	const service = createStorageCapacityService({
-		estimateStorage: () => (estimateCalls++ === 0 ? olderEstimate.promise : newerEstimate.promise),
+		estimateStorage: () => estimateCalls++ === 0 ? olderEstimate.promise : newerEstimate.promise,
 		isInactive: () => false,
 		setSnapshot: (value) => { snapshot = value; },
 		publish: () => undefined,
@@ -344,7 +344,7 @@ test('an older preflight completion cannot replace the latest visible requiremen
 	let estimateCall = 0;
 	let snapshot = createInitialStorageCapacitySnapshot();
 	const service = createStorageCapacityService({
-		estimateStorage: () => (estimateCall++ === 0 ? firstEstimate.promise : secondEstimate.promise),
+		estimateStorage: () => estimateCall++ === 0 ? firstEstimate.promise : secondEstimate.promise,
 		isInactive: () => false,
 		setSnapshot: (value) => { snapshot = value; },
 		publish: () => undefined,

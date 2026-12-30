@@ -450,7 +450,7 @@ class FakeVideo extends EventTarget {
 		this.#frameData = frameData;
 	}
 
-	load(): void {
+	load() {
 		if (!this.src || this.#metadata === 'pending') return;
 		this.currentSrc = this.src;
 		queueMicrotask(() => {
@@ -459,16 +459,16 @@ class FakeVideo extends EventTarget {
 		});
 	}
 
-	publishLoadedData(): void {
+	publishLoadedData() {
 		this.readyState = 2;
 		this.dispatchEvent(new Event('loadeddata'));
 	}
 
-	pause(): void { this.paused = true; }
-	removeAttribute(name: string): void {
+	pause() { this.paused = true; }
+	removeAttribute(name: string) {
 		if (name === 'src') { this.src = ''; this.currentSrc = ''; }
 	}
-	remove(): void { this.removed = true; this.isConnected = false; }
+	remove() { this.removed = true; this.isConnected = false; }
 }
 
 function options(

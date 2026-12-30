@@ -180,8 +180,8 @@ function createSettings(overrides = {}) {
 	};
 	return {
 		snapshot: () => ({ ...state }),
-		setNativeAudioHelperEnabled: (value) => (state.nativeAudioHelperEnabled = value),
-		setNativePluginDiscoveryEnabled: (value) => (state.nativePluginDiscoveryEnabled = value),
+		setNativeAudioHelperEnabled: (value) => state.nativeAudioHelperEnabled = value,
+		setNativePluginDiscoveryEnabled: (value) => state.nativePluginDiscoveryEnabled = value,
 		setNativeProbeHelperEnabled: (value) => { state.nativeProbeHelperEnabled = value; },
 	};
 }

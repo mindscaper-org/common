@@ -186,7 +186,7 @@ test('collecting archives reports partial success and never touches the store', 
 		{ id: 'p3', title: 'Interview' },
 	]);
 	const archive = createFakeArchive({
-		failExport: (project) => (project.id === 'p2' ? new Error('the archive could not be written') : null),
+		failExport: (project) => project.id === 'p2' ? new Error('the archive could not be written') : null,
 	});
 	const progress: string[] = [];
 	const collection = await collectTransferArchives({
@@ -323,7 +323,7 @@ test('an archive the receiving origin rejects fails alone and says why', async (
 	]);
 	const receivingStore = new FakeStore();
 	const runtime = runtimeFor(createFakeArchive({
-		failImport: (document) => (document.id === 'p2' ? new Error('the project document is unreadable') : null),
+		failImport: (document) => document.id === 'p2' ? new Error('the project document is unreadable') : null,
 	}));
 	const collection = await collectTransferArchives({ runtime, store: sendingStore });
 	const { senderPort, receiverPort } = linkedWindowPorts();

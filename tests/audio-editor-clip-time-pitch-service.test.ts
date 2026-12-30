@@ -328,7 +328,7 @@ class MemoryCache implements ClipTimePitchCachePort {
 		private readonly playbackOverride?: () => Promise<ClipTimePitchCacheEntry>,
 	) {}
 
-	retainClipIds(clipIds: readonly string[]): void {
+	retainClipIds(clipIds: readonly string[]) {
 		this.retained.splice(0, this.retained.length, ...clipIds);
 	}
 
@@ -339,11 +339,11 @@ class MemoryCache implements ClipTimePitchCachePort {
 		});
 	}
 
-	async resolveForPlayback(): Promise<ClipTimePitchCacheEntry> {
+	async resolveForPlayback() {
 		return this.playbackOverride?.() ?? cacheEntry('playback', { audioBuffer: audioBufferFixture() });
 	}
 
-	getCommitted(cacheKey: string): ClipTimePitchCacheEntry | undefined {
+	getCommitted(cacheKey: string) {
 		return this.committed.get(cacheKey);
 	}
 
@@ -351,7 +351,7 @@ class MemoryCache implements ClipTimePitchCachePort {
 		return entry.channels ?? [new Float32Array(4)];
 	}
 
-	attachAudioBuffer(cacheKey: string, audioBuffer: AudioBuffer): void {
+	attachAudioBuffer(cacheKey: string, audioBuffer: AudioBuffer) {
 		this.attached.push(cacheKey);
 		this.committed.set(cacheKey, cacheEntry(cacheKey, { audioBuffer }));
 	}

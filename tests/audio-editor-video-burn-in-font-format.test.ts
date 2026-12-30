@@ -125,11 +125,11 @@ class StagingInstance implements FfmpegVideoJobInstance {
 	readonly stagedNames: string[] = [];
 	lastExec: string[] = [];
 
-	async createDir(): Promise<void> {}
+	async createDir() {}
 	async mount(
 		_fileSystemType: unknown,
 		options: Readonly<{ blobs: readonly Readonly<{ name: string; data: Blob }>[] }>,
-	): Promise<void> {
+	) {
 		for (const blob of options.blobs) this.stagedNames.push(blob.name);
 	}
 	async exec(args: readonly string[]): Promise<number> {
@@ -137,9 +137,9 @@ class StagingInstance implements FfmpegVideoJobInstance {
 		return 0;
 	}
 	async readFile(): Promise<Uint8Array> { return Uint8Array.of(7); }
-	async statFile(): Promise<{ size: number }> { return { size: 1 }; }
+	async statFile() { return { size: 1 }; }
 	async readFileRange(): Promise<Uint8Array> { return Uint8Array.of(7); }
-	async deleteFile(): Promise<void> {}
-	async unmount(): Promise<void> {}
-	async deleteDir(): Promise<void> {}
+	async deleteFile() {}
+	async unmount() {}
+	async deleteDir() {}
 }

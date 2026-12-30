@@ -28,7 +28,7 @@ for (const key of ['Enter', 'Escape']) test(`timeline label keeps native composi
 				edit: {}, timeline: { selectTrack: noop, setExactSelection: noop },
 			} }} trackId="labels" label={{ id: 'label', title: 'Intro', startFrame: 0, endFrame: 0 }}
 			left={0} trackHeight={100} pixelsPerSecond={100} sampleRate={48_000} laneRef={{ current: null }}
-			selected={true} editing={true} blocked={false} copy={ENGLISH_COPY} run={(operation: () => unknown) => operation()}
+			selected editing blocked={false} copy={ENGLISH_COPY} run={(operation: () => unknown) => operation()}
 			onSelect={noop} onEdit={noop} onFinishEdit={() => { finished += 1; }} onRemove={noop} />));
 		const input = dom.one('textarea');
 		Object.defineProperty(input, 'blur', { configurable: true, value: () => {

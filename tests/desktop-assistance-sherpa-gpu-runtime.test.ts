@@ -133,7 +133,7 @@ test('Sherpa receipts require exact GPU runtime libraries, source proof, and per
 		};
 		mutate((candidate) => { delete candidate.provenance.onnxRuntime.files[0]; });
 		mutate((candidate) => { candidate.provenance.recipeSourceBuild.recipeSha256 = '0'.repeat(64); });
-		mutate((candidate) => { candidate.manifest.targets['unrelated'] = {}; });
+		mutate((candidate) => { candidate.manifest.targets.unrelated = {}; });
 		const original = target.executionProviders;
 		target.executionProviders = ['cpu'];
 		assert.throws(() => validateDesktopAssistanceSherpaGpuBuildReceipt(receipt), /providers/iu);

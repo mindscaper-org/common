@@ -40,7 +40,7 @@ function admittedJob() {
 class FakeThread implements AssistanceRuntimeFamilyThreadPort {
 	terminations = 0;
 	readonly posted: unknown[] = [];
-	postMessage(value: unknown): void { this.posted.push(value); }
+	postMessage(value: unknown) { this.posted.push(value); }
 	readonly #listeners = new Map<string, Set<(...values: unknown[]) => void>>();
 	on(event: string, listener: (...values: unknown[]) => void): this {
 		const listeners = this.#listeners.get(event) ?? new Set();
@@ -57,7 +57,7 @@ class FakeThread implements AssistanceRuntimeFamilyThreadPort {
 		queueMicrotask(() => this.emit('exit', 1));
 		return Promise.resolve(1);
 	}
-	emit(event: string, ...values: unknown[]): void {
+	emit(event: string, ...values: unknown[]) {
 		for (const listener of [...this.#listeners.get(event) ?? []]) listener(...values);
 	}
 }

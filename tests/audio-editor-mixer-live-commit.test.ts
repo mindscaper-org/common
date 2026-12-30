@@ -15,7 +15,7 @@ import { normalizeAutomationLaneV21 } from '../src/common/editor/automation-lane
 import { captureTestProperty } from './helpers/test-property-override.ts';
 
 class MixerParam extends MockParam {
-	cancelScheduledValues(time: number): void {
+	cancelScheduledValues(time: number) {
 		for (let index = this.events.length - 1; index >= 0; index--) {
 			const event = this.events[index];
 			if (event && typeof event[2] === 'number' && event[2] >= time) this.events.splice(index, 1);

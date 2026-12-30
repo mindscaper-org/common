@@ -31,8 +31,7 @@ test('coverage-bearing browser specs opt out when they serve test-only executabl
 	for (const name of names) {
 		const url = new URL(name, BROWSER_SPECS);
 		const source = await readSource(url);
-		if (!COVERAGE_FIXTURE.test(source)) continue;
-		if (assertBrowserCoverageObserverSpec(name, source)) continue;
+		if (!COVERAGE_FIXTURE.test(source) || assertBrowserCoverageObserverSpec(name, source)) continue;
 		assertDirectSyntheticTestsAreExcluded(name, source);
 		assertStrictHarnessCallsAreExcluded(name, source);
 		const executableSources = await sourceWithLocalBrowserHelpers(url, source, readSource);

@@ -10,7 +10,7 @@ import { publishVideoTimingAsset, loadVideoTimingAsset } from '../../src/common/
 import { publishImportedVideo } from '../../src/common/editor/controller/import/internal/source-import-video-publication.ts';
 import { createFramescaperAudioEditorController, type FramescaperAudioEditorControllerPresentation } from '../../src/framescaper/editor-controller.ts';
 import { createFramescaperEditorProjectEnvironment } from '../../src/framescaper/editor-project-environment.ts';
-import { cloneFramescaperProject, createFramescaperProject, type FramescaperProject } from '../../src/framescaper/editor-project.ts';
+import { cloneFramescaperProject, createFramescaperProject } from '../../src/framescaper/editor-project.ts';
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE as PROFILE } from '../../src/framescaper/editor-project-runtime-profile.ts';
 import { createInstrumentedIndexedDB } from './instrumented-indexeddb.js';
 
@@ -77,4 +77,4 @@ export async function reviewedVideoProjectCustody(context: TestContext, files: r
 	} };
 }
 
-export function currentReviewedVideoProject(value: unknown): FramescaperProject { return cloneFramescaperProject(PROFILE, value); }
+export function currentReviewedVideoProject(value: unknown) { return cloneFramescaperProject(PROFILE, value); }

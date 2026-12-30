@@ -57,7 +57,7 @@ for (const entry of CASES) {
 			assert.equal(new TextDecoder().decode(output.subarray(0, 4)), entry.signature);
 		} else {
 			assert.equal(output[0], 0xff);
-			assert.equal((output[1] & 0xe0), 0xe0);
+			assert.equal(output[1] & 0xe0, 0xe0);
 		}
 		if (entry.format === 'opus') {
 			assert.notEqual(indexOfAscii(output, 'OpusHead'), -1);

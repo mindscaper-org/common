@@ -34,13 +34,13 @@ async function withNativeAacFixture(body: (seen: { packets: number; constructors
 		private closed = false;
 		constructor(private readonly init: AudioDecoderInit) { super(); seen.constructors++; }
 		static isConfigSupported(config: AudioDecoderConfig) { return Promise.resolve({ supported: supported && config.codec === 'mp4a.40.2', config }); }
-		configure(config: AudioDecoderConfig): void { assert.equal(config.sampleRate, 48_000); assert.equal(config.numberOfChannels, 2); }
-		decode(chunk: EncodedAudioChunk): void {
+		configure(config: AudioDecoderConfig) { assert.equal(config.sampleRate, 48_000); assert.equal(config.numberOfChannels, 2); }
+		decode(chunk: EncodedAudioChunk) {
 			assert.ok(chunk.timestamp >= 0); assert.equal(chunk.duration, null); assert.ok(chunk.byteLength > 0); seen.packets++;
 			this.init.output(new FixtureData(chunk.timestamp) as unknown as AudioData);
 		}
-		flush(): Promise<void> { seen.flushes++; return Promise.resolve(); }
-		close(): void { if (!this.closed) { this.closed = true; seen.closedDecoders++; } }
+		flush() { seen.flushes++; return Promise.resolve(); }
+		close() { if (!this.closed) { this.closed = true; seen.closedDecoders++; } }
 	}
 	Object.defineProperty(globalThis, 'AudioData', { configurable: true, writable: true, value: FixtureData });
 	Object.defineProperty(globalThis, 'EncodedAudioChunk', { configurable: true, writable: true, value: FixtureChunk });

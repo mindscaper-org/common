@@ -149,7 +149,7 @@ class FakeEtiquettePort implements AssistancePowerEtiquettePort {
 	readonly #listeners = new Set<() => void>();
 
 	constructor(observation: AssistancePowerObservation) { this.observation = observation; }
-	observe(): AssistancePowerObservation { return this.observation; }
+	observe() { return this.observation; }
 	subscribe(listener: () => void): () => void {
 		this.subscriptions += 1;
 		this.#listeners.add(listener);

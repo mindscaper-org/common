@@ -225,7 +225,7 @@ function baselineHarnessProject(masterChannels = 2): EffectAudioProject {
 			gain: 0.8,
 			effects: [createEffect('delay', { id: 'master' })],
 		},
-	} as unknown as EffectAudioProject;
+	} as EffectAudioProject;
 }
 
 export function folderedLegacyProject() {

@@ -288,7 +288,7 @@ function sequenceReader(chunks: readonly Uint8Array[]): Readonly<{
 				? { done: false, value }
 				: { done: true, value: undefined };
 		},
-		async cancel(reason?: unknown): Promise<void> {
+		async cancel(reason?: unknown) {
 			cancelReasons.push(reason);
 		},
 	};

@@ -362,8 +362,8 @@ test('concurrent derived-source publication keeps one immutable winner and delet
 	const rejected = results.filter((result) => result.status === 'rejected');
 	assert.equal(fulfilled.length, 1);
 	assert.equal(rejected.length, 1);
-	assert.match(String((rejected[0]).reason), /immutable|already exists/iu);
-	const winner = (fulfilled[0]).value;
+	assert.match(String(rejected[0].reason), /immutable|already exists/iu);
+	const winner = fulfilled[0].value;
 	assert.deepEqual(fixture.metadata.get('derived-source'), winner);
 	assert.deepEqual(fixture.chunkTokens(), [String(winner.sourceToken)]);
 });

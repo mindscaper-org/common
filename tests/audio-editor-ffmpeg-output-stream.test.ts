@@ -25,12 +25,12 @@ class TestSink<Output = string> implements FfmpegOutputSink<Output> {
 
 	constructor(readonly output: Output = 'sealed' as Output) {}
 
-	async open(exactByteLength: number): Promise<void> {
+	async open(exactByteLength: number) {
 		this.openCount += 1;
 		this.events.push(`open:${exactByteLength}`);
 	}
 
-	async write(chunk: Uint8Array): Promise<void> {
+	async write(chunk: Uint8Array) {
 		this.writeCount += 1;
 		this.events.push(`write:${chunk.byteLength}`);
 	}
@@ -41,7 +41,7 @@ class TestSink<Output = string> implements FfmpegOutputSink<Output> {
 		return this.output;
 	}
 
-	async abort(reason?: unknown): Promise<void> {
+	async abort(reason?: unknown) {
 		this.abortCount += 1;
 		this.events.push(`abort:${thrownValueMessage(reason)}`);
 	}
@@ -137,7 +137,7 @@ test('FFmpeg output streaming opens empty output at its exact size and closes wi
 	let readCount = 0;
 	const sink = new TestSink();
 	const result = await streamFfmpegOutputFile({
-		async statFile(): Promise<{ size: number }> { return { size: 0 }; },
+		async statFile() { return { size: 0 }; },
 		async readFileRange(): Promise<Uint8Array> {
 			readCount += 1;
 			return new Uint8Array(0);
@@ -166,7 +166,7 @@ test('FFmpeg output streaming awaits sink backpressure before requesting another
 		}
 	};
 	const streaming = streamFfmpegOutputFile({
-		async statFile(): Promise<{ size: number }> { return { size: 6 }; },
+		async statFile() { return { size: 6 }; },
 		async readFileRange(_path, offset, maximumBytes): Promise<Uint8Array> {
 			assert.equal(offset, readCount * 3);
 			assert.equal(maximumBytes, 3);
@@ -204,7 +204,7 @@ test('FFmpeg output streaming validates the stat result and preserves stat failu
 		const sink = new TestSink();
 		await assert.rejects(
 			streamFfmpegOutputFile({
-				async statFile(): Promise<{ size: number }> { return { size: invalidSize }; },
+				async statFile() { return { size: invalidSize }; },
 				async readFileRange(): Promise<Uint8Array> { return Uint8Array.of(1); },
 			}, 'bad-stat.mp3', sink),
 			/safe non-negative integer/u,
@@ -234,7 +234,7 @@ test('FFmpeg output streaming rejects zero, short, oversized, and non-byte range
 		const sink = new TestSink();
 		await assert.rejects(
 			streamFfmpegOutputFile({
-				async statFile(): Promise<{ size: number }> { return { size: 3 }; },
+				async statFile() { return { size: 3 }; },
 				async readFileRange(): Promise<Uint8Array> { return returned as Uint8Array; },
 			}, `${label}.mp3`, sink),
 			expected,
@@ -257,7 +257,7 @@ test('FFmpeg output streaming aborts once for open, range, write, and close fail
 		};
 		await assert.rejects(
 			streamFfmpegOutputFile({
-				async statFile(): Promise<{ size: number }> { return { size: 1 }; },
+				async statFile() { return { size: 1 }; },
 				async readFileRange(): Promise<Uint8Array> {
 					if (phase === 'range') throw primary;
 					return Uint8Array.of(1);
@@ -291,7 +291,7 @@ test('FFmpeg output streaming observes preflight and mid-stream cancellation', a
 	const midstreamSink = new TestSink();
 	await assert.rejects(
 		streamFfmpegOutputFile({
-			async statFile(): Promise<{ size: number }> { return { size: 2 }; },
+			async statFile() { return { size: 2 }; },
 			async readFileRange(): Promise<Uint8Array> {
 				midstream.abort(midstreamReason);
 				return Uint8Array.of(1, 2);
@@ -309,13 +309,13 @@ test('FFmpeg output streaming checks currentness around external operations', as
 	const sink = new TestSink();
 	await assert.rejects(
 		streamFfmpegOutputFile({
-			async statFile(): Promise<{ size: number }> { return { size: 1 }; },
+			async statFile() { return { size: 1 }; },
 			async readFileRange(): Promise<Uint8Array> {
 				isStale = true;
 				return Uint8Array.of(1);
 			},
 		}, 'stale.mp3', sink, {
-			assertCurrent(): void { if (isStale) throw stale; },
+			assertCurrent() { if (isStale) throw stale; },
 		}),
 		(error: unknown) => error === stale,
 	);
@@ -332,7 +332,7 @@ test('FFmpeg output streaming reports the primary and sink cleanup failures toge
 	let caught: unknown;
 	try {
 		await streamFfmpegOutputFile({
-			async statFile(): Promise<{ size: number }> { return { size: 1 }; },
+			async statFile() { return { size: 1 }; },
 			async readFileRange(): Promise<Uint8Array> { return Uint8Array.of(1); },
 		}, 'aggregate.mp3', sink);
 	} catch (error) {

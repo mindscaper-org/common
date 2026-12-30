@@ -334,8 +334,7 @@ function stagedDestination(sourcePath, inputs) {
 			continue;
 		}
 		const child = relative(sourceRoot, sourcePath);
-		if (child === '' || child === '..' || child.startsWith(`..${sep}`) || isAbsolute(child)) continue;
-		if ((input.exclude ?? new Set()).has(child.split(sep)[0])) continue;
+		if (child === '' || child === '..' || child.startsWith(`..${sep}`) || isAbsolute(child) || (input.exclude ?? new Set()).has(child.split(sep)[0])) continue;
 		destinations.add(resolve(input.destinationRoot, child));
 	}
 	if (destinations.size > 1) {

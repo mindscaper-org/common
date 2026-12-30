@@ -96,7 +96,7 @@ class CountingSha256MediaWriter implements ScapeVideoWriter {
 		this.#onDiscard = options.onDiscard;
 	}
 
-	async write(bytes: Uint8Array, options: Readonly<{ signal?: AbortSignal }> = {}): Promise<void> {
+	async write(bytes: Uint8Array, options: Readonly<{ signal?: AbortSignal }> = {}) {
 		assert.equal(this.#terminal, false, 'the transactional writer is still active');
 		assert.equal(this.#activeWrite, false, 'media writes are awaited serially');
 		assert.ok(bytes instanceof Uint8Array, 'the media sink receives byte chunks');
@@ -150,7 +150,7 @@ class CountingSha256MediaWriter implements ScapeVideoWriter {
 		});
 	}
 
-	async abort(): Promise<void> {
+	async abort() {
 		this.abortCalls += 1;
 		assert.equal(this.abortCalls, 1, 'the media writer is cleaned up exactly once');
 		this.#terminal = true;
@@ -191,11 +191,11 @@ class CountingSha256ImportStore implements ScapeImportStore {
 		return [];
 	}
 
-	async getSourceMetadata(_sourceId: string): Promise<null> {
+	async getSourceMetadata(_sourceId: string) {
 		return null;
 	}
 
-	async getMediaAssetMetadata(sourceId: string): Promise<PersistedMediaMetadata | null> {
+	async getMediaAssetMetadata(sourceId: string) {
 		return this.mediaMetadata?.sourceId === sourceId ? this.mediaMetadata : null;
 	}
 
@@ -247,7 +247,7 @@ class CountingSha256ImportStore implements ScapeImportStore {
 		return writer;
 	}
 
-	async saveProject(project: ImportedProjectDocument): Promise<void> {
+	async saveProject(project: ImportedProjectDocument) {
 		this.saveProjectCalls += 1;
 		assert.equal(this.saveProjectCalls, 1, 'the project is published exactly once');
 		assert.ok(this.mediaMetadata, 'the media transaction commits before project publication');
@@ -267,11 +267,11 @@ class CountingSha256ImportStore implements ScapeImportStore {
 		return true;
 	}
 
-	async restoreProjectSnapshotIfCurrent(): Promise<boolean> {
+	async restoreProjectSnapshotIfCurrent() {
 		return false;
 	}
 
-	async deleteProject(): Promise<void> {
+	async deleteProject() {
 		this.deleteProjectCalls += 1;
 		this.publishedProject = null;
 	}

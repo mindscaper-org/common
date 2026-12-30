@@ -38,6 +38,6 @@ export function captureStore(onManifestList: () => void) {
 
 export function incompleteCaptureStore() {
 	const store = captureStore(() => {});
-	delete (store.rawPcmSpoolRepository as unknown as Record<string, unknown>).reconcileAppend;
+	delete (store.rawPcmSpoolRepository as Record<string, unknown>).reconcileAppend;
 	return store;
 }

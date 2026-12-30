@@ -45,7 +45,7 @@ test('U39 recording peak windows preserve bounds, sparse arrays and unusual nume
 	const sparse = [1, 2, 3, 4]; delete sparse[1]; channels.push(sparse);
 	for (const channel of channels) for (const durationFrames of [0, -0, 1, 100]) {
 		for (const [waveformStartFrame, waveformEndFrame] of [[0, 100], [-20, 30], [200, 500], [30.3, 55.8], [Number.NaN, Infinity], [-Infinity, Number.NaN]]) {
-			const clip = { durationFrames, waveformStartFrame: waveformStartFrame, waveformEndFrame: waveformEndFrame };
+			const clip = { durationFrames, waveformStartFrame, waveformEndFrame };
 			assert.deepEqual(recordingPreviewWaveformWindow(channel, clip), legacyWindow(channel, clip));
 		}
 	}

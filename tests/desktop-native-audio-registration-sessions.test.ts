@@ -115,13 +115,13 @@ class QueuedPort {
 	closed = false;
 	readonly listeners = new Set<(event: Readonly<{ data: unknown }>) => void>();
 	readonly queued: unknown[] = [];
-	postMessage(message: unknown): void {
+	postMessage(message: unknown) {
 		const peer = this.peer;
 		if (!peer || peer.closed) return;
 		if (peer.listeners.size === 0) peer.queued.push(message);
 		else for (const listener of peer.listeners) queueMicrotask(() => listener({ data: message }));
 	}
-	on(_event: 'message', listener: (event: Readonly<{ data: unknown }>) => void): void {
+	on(_event: 'message', listener: (event: Readonly<{ data: unknown }>) => void) {
 		this.listeners.add(listener);
 		for (const data of this.queued.splice(0)) queueMicrotask(() => listener({ data }));
 	}

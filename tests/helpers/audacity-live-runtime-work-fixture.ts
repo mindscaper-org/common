@@ -16,7 +16,7 @@ export function liveWorkFixture(kind: LiveWorkKind) {
 	const processor = createAudacityLiveProcessor(type, sampleRate, params, { noiseProfile: profile }) as Processor;
 	return { processor, profileRate, noise };
 }
-export function renderLiveWork(kind: LiveWorkKind, options: { alias?: boolean; updates?: boolean; missing?: boolean } = {}): string {
+export function renderLiveWork(kind: LiveWorkKind, options: { alias?: boolean; updates?: boolean; missing?: boolean } = {}) {
 	const { processor, profileRate, noise } = liveWorkFixture(kind);
 	const input = [new Float32Array(128), new Float32Array(128)];
 	const output = options.alias ? [input[1], input[0]] : [new Float32Array(128), new Float32Array(128)];

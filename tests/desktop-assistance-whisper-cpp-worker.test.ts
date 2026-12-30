@@ -30,7 +30,7 @@ class FakeChild extends EventEmitter implements AssistanceWhisperCppChild {
 	readonly stdout = new PassThrough();
 	readonly stderr = new PassThrough();
 	killed = false;
-	kill(_signal?: NodeJS.Signals): boolean {
+	kill(_signal?: NodeJS.Signals) {
 		this.killed = true;
 		queueMicrotask(() => this.emit('close', null, 'SIGTERM'));
 		return true;

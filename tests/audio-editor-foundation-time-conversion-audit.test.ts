@@ -131,8 +131,7 @@ async function collectTimeConversionAudit(): Promise<TimeConversionAudit> {
 function collectRawSampleRateChanges(parsed: SourceFile) {
 	const result: string[] = [];
 	visit(parsed, (node) => {
-		if (!isCallExpression(node)) return;
-		if (!/^Math\.(?:round|ceil|floor|trunc)$/u.test(node.expression.getText(parsed))) return;
+		if (!isCallExpression(node) || !/^Math\.(?:round|ceil|floor|trunc)$/u.test(node.expression.getText(parsed))) return;
 		const arithmetic = node.arguments[0]?.getText(parsed) ?? '';
 		const rateOccurrences = arithmetic.match(
 			/\b(?:inputRate|outputRate|oldRate|newRate|projectSampleRate|sourceSampleRate|sampleRate)\b/gu,
@@ -163,8 +162,7 @@ function collectConversionSites(parsed: SourceFile): Map<string, Set<FoundationT
 function conversionAliases(source: SourceFile) {
 	const aliases = new Map<string, string>();
 	for (const statement of source.statements) {
-		if (!isImportDeclaration(statement) || !isStringLiteral(statement.moduleSpecifier)) continue;
-		if (!/(?:timeline-time|timeline-tempo-inverse)\.ts$/u.test(statement.moduleSpecifier.text)) continue;
+		if (!isImportDeclaration(statement) || !isStringLiteral(statement.moduleSpecifier) || !/(?:timeline-time|timeline-tempo-inverse)\.ts$/u.test(statement.moduleSpecifier.text)) continue;
 		const bindings = statement.importClause?.namedBindings;
 		if (!bindings) continue;
 		if (isNamespaceImport(bindings)) {

@@ -12,7 +12,7 @@ export function rawMidi(events: readonly number[] | Uint8Array<ArrayBuffer>, div
 	return Uint8Array.from([...prefix, ...events]);
 }
 
-export function releaseMidi(zero: boolean): Uint8Array<ArrayBuffer> {
+export function releaseMidi(zero: boolean) {
 	return rawMidi([0, 255, 81, 3, 0xe4, 0xe1, 0xc0, 0, 144, 60, 100,
 		zero ? 0 : 1, 128, 60, 0, zero ? 16 : 15, 255, 47, 0]);
 }
@@ -23,7 +23,7 @@ export function sustainMidi(order: 'before' | 'after' | 'later'): Uint8Array<Arr
 	return rawMidi([0, 144, 69, 100, ...release, 0x83, order === 'later' ? 0x5f : 0x60, 176, 64, 0, 0, 255, 47, 0]);
 }
 
-export function programMidi(delta: number, division = 480): Uint8Array<ArrayBuffer> {
+export function programMidi(delta: number, division = 480) {
 	return rawMidi([0, 192, 5, 0, 144, 60, 100, delta, 192, 10, 0x83, 0x60, 128, 60, 0, 0, 255, 47, 0], division);
 }
 
@@ -46,13 +46,13 @@ export function keyQueueMidi(burst: boolean): Uint8Array<ArrayBuffer> {
 	return rawMidi([...events, 0, 255, 47, 0], 32767);
 }
 
-export function scopedLyricMidi(): Uint8Array<ArrayBuffer> {
+export function scopedLyricMidi() {
 	return writeMidiFile({ sampleRate: 48_000, tempos: [{ frame: 0, bpm: 120 }], signatures: [], tracks: [{ name: 'Scoped lyric', durationFrames: 96_000,
 		notes: [{ id: 'n', startFrame: 48_000, durationFrames: 24_000, channel: 2, pitch: 60, velocity: 90 }],
 		events: [{ frame: 0, status: 255, metaType: 32, data: [2] }, { frame: 24_000, status: 255, metaType: 5, data: [104, 105] }] }] });
 }
 
-export function globalLyricMidi(): Uint8Array<ArrayBuffer> {
+export function globalLyricMidi() {
 	return rawMidi([0, 255, 81, 3, 7, 161, 32, 0, 255, 32, 1, 2, 0, 146, 60, 90,
 		0, 255, 5, 2, 104, 105, 0x83, 0x60, 130, 60, 0, 0, 255, 47, 0]);
 }

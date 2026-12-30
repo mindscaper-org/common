@@ -257,7 +257,7 @@ async function duplicationFixture(
 	});
 	context.after(async () => { await store.close(); });
 	await store.ready();
-	return { store: store, loads, releases };
+	return { store, loads, releases };
 }
 
 function duplicateSaveFailureFactory(

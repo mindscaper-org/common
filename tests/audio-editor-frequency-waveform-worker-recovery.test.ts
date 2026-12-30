@@ -128,7 +128,7 @@ function installFailingFrequencyWorker(
 		onmessage: ((event: MessageEvent<FrequencyWaveformWorkerResponse>) => void) | null = null;
 		onmessageerror: ((event: MessageEvent) => void) | null = null;
 		postMessage(request: FrequencyWaveformWorkerRequest) { post(this, request); }
-		reply(message: FrequencyWaveformWorkerResponse): void { this.onmessage?.(new MessageEvent('message', { data: message })); }
+		reply(message: FrequencyWaveformWorkerResponse) { this.onmessage?.(new MessageEvent('message', { data: message })); }
 		terminate() { terminated += 1; }
 	}
 	Object.defineProperty(globalThis, 'Worker', { configurable: true, value: FailingWorker });

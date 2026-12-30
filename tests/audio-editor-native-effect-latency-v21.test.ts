@@ -420,7 +420,7 @@ function createLedger(overrides: Partial<NativeEffectLatencyLedgerOptionsV21> = 
 
 function clock(): { now: () => number; advance: (ms: number) => void } {
 	let value = 0;
-	return { now: () => value, advance(ms: number): void { value += ms; } };
+	return { now: () => value, advance(ms: number) { value += ms; } };
 }
 
 function withoutNativePlan() {

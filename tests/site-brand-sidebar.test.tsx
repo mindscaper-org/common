@@ -62,7 +62,7 @@ function harness(options: HarnessOptions = {}) {
 	Object.defineProperty(globalThis, 'localStorage', {
 		configurable: true,
 		value: {
-			getItem: (key: string) => (options.refuseStorage ? refuse() : stored.get(key) ?? null),
+			getItem: (key: string) => options.refuseStorage ? refuse() : stored.get(key) ?? null,
 			setItem: (key: string, value: string) => {
 				if (options.refuseStorage) refuse();
 				stored.set(key, value);

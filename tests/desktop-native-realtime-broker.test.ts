@@ -33,7 +33,7 @@ function createPort(): PortProbe {
 	const touched: string[] = [];
 	let closeCount = 0;
 	const target = {
-		close(): void { closeCount += 1; },
+		close() { closeCount += 1; },
 		postMessage(): void { throw new Error('main must never post on a brokered port'); },
 		start(): void { throw new Error('main must never start a brokered port'); },
 		addEventListener(): void { throw new Error('main must never listen on a brokered port'); },
@@ -63,7 +63,7 @@ function createOwner(): OwnerProbe {
 	return {
 		deliveries,
 		fail: false,
-		postMessage(channel, message, transfer): void {
+		postMessage(channel, message, transfer) {
 			if (this.fail) throw new Error('the renderer is gone');
 			deliveries.push({ channel, message, transfer });
 		},

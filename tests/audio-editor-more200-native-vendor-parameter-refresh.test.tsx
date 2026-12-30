@@ -26,7 +26,7 @@ test('closing a vendor window refreshes generated controls from the edited nativ
 	class NativeControlPort {
 		onmessage: ((event: { data: Record<string, unknown> }) => void) | null = null;
 		start() {}
-		postMessage(message: Record<string, unknown>): void {
+		postMessage(message: Record<string, unknown>) {
 			const reply = (fields: Record<string, unknown>) => {
 				queueMicrotask(() => this.onmessage?.({ data: { requestId: message.requestId, ...fields } }));
 			};

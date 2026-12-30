@@ -101,7 +101,7 @@ test('a decode cancelled after the bitmap resolves still closes it', async (cont
 			controller.abort();
 			return {
 				width: 2, height: 1,
-				close(): void { closedBitmaps += 1; },
+				close() { closedBitmaps += 1; },
 			};
 		},
 	});

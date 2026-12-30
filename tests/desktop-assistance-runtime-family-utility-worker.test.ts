@@ -52,9 +52,9 @@ class FakeInnerWorker implements AssistanceRuntimeFamilyInnerWorker {
 			this.#resolve = resolve; this.#reject = reject;
 		});
 	}
-	resolve(value: unknown): void { this.#resolve(value); }
-	reject(error: Error): void { this.#reject(error); }
-	terminate(): Promise<void> { this.terminations += 1; return Promise.resolve(); }
+	resolve(value: unknown) { this.#resolve(value); }
+	reject(error: Error) { this.#reject(error); }
+	terminate() { this.terminations += 1; return Promise.resolve(); }
 }
 
 function harness() {

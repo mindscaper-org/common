@@ -142,7 +142,7 @@ test('one current-frame query resolves hold, linear, eased, Bezier, and effect c
 	assert.equal(state.composition.transform.flipVertical, true);
 	assert.equal(state.composition.blendMode, 'screen');
 	assert.equal(state.composition.compositingOrder, 7);
-	assert.equal(state.videoEffects[0]?.params['brightness'], -0.5);
+	assert.equal(state.videoEffects[0]?.params.brightness, -0.5);
 	assert.deepEqual(state.transitionWeights, { start: 0.5, end: 0.25 });
 	assertClose(state.renderDescription.opacityStart, 0.1);
 	assertClose(state.renderDescription.opacityEnd, 0.05);
@@ -183,7 +183,7 @@ test('the snapshot authority compiles lazily once and retains only its current r
 	const second = provider.resolve(request(active, rational(1)));
 	assert.notStrictEqual(second, first);
 	assert.equal(second.composition.opacity, 0.4);
-	assert.equal(second.videoEffects[0]?.params['brightness'], 0);
+	assert.equal(second.videoEffects[0]?.params.brightness, 0);
 	const firstAgain = provider.resolve(request(active, rational(0)));
 	assert.notStrictEqual(firstAgain, first, 'only the immediately current query may be retained');
 	assert.throws(() => provider.resolve(request(dormantInvalid, rational(0))), /keyframe|plain object/iu);

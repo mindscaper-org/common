@@ -481,7 +481,7 @@ class FakeRootSession extends EventEmitter {
 	readonly calls: Array<[string, unknown]> = [];
 	detachCount = 0;
 
-	async detach(): Promise<void> { this.detachCount += 1; }
+	async detach() { this.detachCount += 1; }
 
 	async send(method: string, parameters?: unknown): Promise<Record<string, never>> {
 		this.calls.push([method, parameters]);
@@ -499,11 +499,11 @@ class FakeTargetSession extends EventEmitter {
 	onFinalCoverage: (() => void) | null = null;
 	scriptSourceReply: Promise<unknown> | null = null;
 
-	close(): void {
+	close() {
 		this.emit('close');
 	}
 
-	async detach(): Promise<void> {
+	async detach() {
 		this.detachCount += 1;
 		if (this.detachFailure !== null) throw this.detachFailure;
 	}

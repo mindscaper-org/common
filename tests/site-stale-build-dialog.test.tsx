@@ -54,16 +54,16 @@ function harness() {
 	return {
 		dom,
 		reloads,
-		async render(): Promise<void> {
+		async render() {
 			root ??= createRoot(dom.container as unknown as Element);
 			await act(async () => { root?.render(React.createElement(StaleBuildDialog, { copy: COPY })); });
 		},
-		async retire(): Promise<void> {
+		async retire() {
 			const event = new Event('vite:preloadError');
 			Object.assign(event, { payload: RETIRED_CHUNK });
 			await act(async () => { target.dispatchEvent(event); await settle(); });
 		},
-		async close(): Promise<void> {
+		async close() {
 			if (root) await act(async () => { root?.unmount(); });
 			actEnvironment.IS_REACT_ACT_ENVIRONMENT = priorActEnvironment;
 			restoreReact();

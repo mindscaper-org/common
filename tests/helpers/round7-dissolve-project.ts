@@ -28,6 +28,6 @@ export function view(project: FramescaperProject) {
 	return model({ surface: 'video-transition-dissolve', project, selectedClipId: 'video-clip', playheadSample: 0 });
 }
 
-export function apply(project: FramescaperProject, command: unknown): FramescaperProject {
+export function apply(project: FramescaperProject, command: unknown) {
 	return applyFramescaperProjectCommand(PROFILE, project, snapshotFramescaperProjectCommand(command));
 }

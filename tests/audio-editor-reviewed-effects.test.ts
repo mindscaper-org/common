@@ -434,7 +434,7 @@ class FakeWorkerPort implements ReviewedEffectWorkerPort {
 		this.onPost = onPost;
 	}
 
-	addEventListener(type: 'message' | 'messageerror' | 'error', listener: FakeWorkerListener): void {
+	addEventListener(type: 'message' | 'messageerror' | 'error', listener: FakeWorkerListener) {
 		let listeners = this.listeners.get(type);
 		if (!listeners) {
 			listeners = new Set();
@@ -443,19 +443,19 @@ class FakeWorkerPort implements ReviewedEffectWorkerPort {
 		listeners.add(listener);
 	}
 
-	removeEventListener(type: 'message' | 'messageerror' | 'error', listener: FakeWorkerListener): void {
+	removeEventListener(type: 'message' | 'messageerror' | 'error', listener: FakeWorkerListener) {
 		this.listeners.get(type)?.delete(listener);
 	}
 
-	postMessage(message: unknown, _transfer?: readonly Transferable[]): void {
+	postMessage(message: unknown, _transfer?: readonly Transferable[]) {
 		this.onPost(message, this);
 	}
 
-	terminate(): void {
+	terminate() {
 		this.terminateCount += 1;
 	}
 
-	emit(type: 'message' | 'messageerror' | 'error', event: FakeWorkerEvent): void {
+	emit(type: 'message' | 'messageerror' | 'error', event: FakeWorkerEvent) {
 		for (const listener of this.listeners.get(type) ?? []) listener(event);
 	}
 }

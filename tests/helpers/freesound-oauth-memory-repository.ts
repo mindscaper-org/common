@@ -21,7 +21,7 @@ export class MemoryFreesoundOAuthRepository implements FreesoundOAuthRepository 
 	public readonly grants = new Map<string, OAuthGrantRecord>();
 	public readonly sessions = new Map<string, SessionRow>();
 
-	public cleanupExpired(now: number): Promise<void> {
+	public cleanupExpired(now: number) {
 		for (const [id, attempt] of this.attempts) {
 			if (attempt.expiresAt <= now) this.attempts.delete(id);
 		}
@@ -43,11 +43,11 @@ export class MemoryFreesoundOAuthRepository implements FreesoundOAuthRepository 
 		return Promise.resolve();
 	}
 
-	public findAttemptById(id: string): Promise<OAuthAttemptRecord | null> {
+	public findAttemptById(id: string) {
 		return Promise.resolve(this.attempts.get(id) ?? null);
 	}
 
-	public findAttemptByStateHash(stateHash: string): Promise<OAuthAttemptRecord | null> {
+	public findAttemptByStateHash(stateHash: string) {
 		return Promise.resolve(
 			[...this.attempts.values()].find((attempt) => attempt.stateHash === stateHash) ?? null,
 		);
@@ -80,7 +80,7 @@ export class MemoryFreesoundOAuthRepository implements FreesoundOAuthRepository 
 		id: string,
 		status: 'denied' | 'failed',
 		errorCode: string,
-	): Promise<void> {
+	) {
 		const attempt = this.attempts.get(id);
 		if (attempt !== undefined && (attempt.status === 'pending' || attempt.status === 'exchanging')) {
 			this.attempts.set(id, { ...attempt, status, errorCode });
@@ -101,7 +101,7 @@ export class MemoryFreesoundOAuthRepository implements FreesoundOAuthRepository 
 		return Promise.resolve(true);
 	}
 
-	public ensureSession(input: SessionRow): Promise<void> {
+	public ensureSession(input: SessionRow) {
 		if (!this.sessions.has(input.tokenHash)) this.sessions.set(input.tokenHash, { ...input });
 		return Promise.resolve();
 	}
@@ -114,13 +114,13 @@ export class MemoryFreesoundOAuthRepository implements FreesoundOAuthRepository 
 		return Promise.resolve({ ...session, grant });
 	}
 
-	public touchSession(tokenHash: string, _now: number, expiresAt: number): Promise<void> {
+	public touchSession(tokenHash: string, _now: number, expiresAt: number) {
 		const session = this.sessions.get(tokenHash);
 		if (session !== undefined) session.expiresAt = expiresAt;
 		return Promise.resolve();
 	}
 
-	public deleteSessionAndOrphanGrant(tokenHash: string): Promise<void> {
+	public deleteSessionAndOrphanGrant(tokenHash: string) {
 		const session = this.sessions.get(tokenHash);
 		if (session === undefined) return Promise.resolve();
 		this.sessions.delete(tokenHash);
@@ -133,7 +133,7 @@ export class MemoryFreesoundOAuthRepository implements FreesoundOAuthRepository 
 		return Promise.resolve();
 	}
 
-	public findGrant(id: string): Promise<OAuthGrantRecord | null> {
+	public findGrant(id: string) {
 		return Promise.resolve(this.grants.get(id) ?? null);
 	}
 
@@ -181,7 +181,7 @@ export class MemoryFreesoundOAuthRepository implements FreesoundOAuthRepository 
 		return Promise.resolve(true);
 	}
 
-	public releaseRefreshLease(grantId: string, generation: number, owner: string): Promise<void> {
+	public releaseRefreshLease(grantId: string, generation: number, owner: string) {
 		const grant = this.grants.get(grantId);
 		if (grant !== undefined && grant.refreshGeneration === generation && grant.refreshLeaseOwner === owner) {
 			this.grants.set(grantId, { ...grant, refreshLeaseOwner: null, refreshLeaseExpiresAt: null });

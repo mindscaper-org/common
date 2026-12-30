@@ -40,7 +40,7 @@ export const FANOUT_FALLBACK_CASES: readonly Case[] = [
 	{ name: 'one declared return width disagrees with the mixer', narrowReturn: true, pcm: [left, right] },
 ];
 
-export function ardourOutputFanoutSession(settings: Case): string {
+export function ardourOutputFanoutSession(settings: Case) {
 	const names = FANOUT_BUSES.map(({ name }) => [`${name}/audio_in 1`, `${name}/audio_in 2`]);
 	const wire = (other: string) => `<Connection other="${other}"/>`;
 	const outPorts = sourceNames.map((name, source) => {

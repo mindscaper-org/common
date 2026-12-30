@@ -24,8 +24,8 @@ function fakeTimers() {
 		setTimeoutImpl,
 		clearTimeoutImpl,
 		get size(): number { return pending.size; },
-		delays(): number[] { return [...pending.values()].map(({ delay }) => delay); },
-		fireAll(): void {
+		delays() { return [...pending.values()].map(({ delay }) => delay); },
+		fireAll() {
 			for (const [handle, entry] of [...pending]) {
 				pending.delete(handle);
 				entry.callback();

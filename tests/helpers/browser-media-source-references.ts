@@ -6,7 +6,7 @@ import {
 } from 'typescript';
 
 /** Escapes can spell any part of the suffix; keep those sources for full parsing. */
-export function needsBrowserMediaReferenceSyntaxTree(source: string): boolean {
+export function needsBrowserMediaReferenceSyntaxTree(source: string) {
 	return source.includes('.base64') || source.includes('\\');
 }
 

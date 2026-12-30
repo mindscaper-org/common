@@ -63,11 +63,11 @@ function assertControllerStatus(error: unknown, copy: Readonly<Record<string, st
 type Listener = Parameters<OneShotWorkerPort['addEventListener']>[1];
 class GeneratorWorker implements OneShotWorkerPort {
 	readonly listeners = new Map<string, Set<Listener>>(); readonly handle = createSignalGeneratorStreamRuntime(); terminated = false;
-	addEventListener(type: string, listener: Listener): void { const set = this.listeners.get(type) ?? new Set(); set.add(listener); this.listeners.set(type, set); }
-	removeEventListener(type: string, listener: Listener): void { this.listeners.get(type)?.delete(listener); }
-	postMessage(request: unknown): void { queueMicrotask(() => { if (this.terminated) return; const data = structuredClone(this.handle(structuredClone(request)));
+	addEventListener(type: string, listener: Listener) { const set = this.listeners.get(type) ?? new Set(); set.add(listener); this.listeners.set(type, set); }
+	removeEventListener(type: string, listener: Listener) { this.listeners.get(type)?.delete(listener); }
+	postMessage(request: unknown) { queueMicrotask(() => { if (this.terminated) return; const data = structuredClone(this.handle(structuredClone(request)));
 		for (const listener of this.listeners.get('message') ?? []) listener({ data }); }); }
-	terminate(): void { this.terminated = true; }
+	terminate() { this.terminated = true; }
 }
 
 test('malformed metadata URL syntax retains its native TypeError and localized URL family', () => {

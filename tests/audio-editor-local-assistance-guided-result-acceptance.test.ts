@@ -225,8 +225,8 @@ test('Guided beats and cuts pass only explicitly selected proposal identities', 
 	assert.equal(cutReady.outcome, 'ready');
 	if (cutReady.outcome !== 'ready') return;
 	await cutReady.session.accept(['cut:120:450450']);
-	const cutReview = (((cutRequests[0] as Record<string, unknown>).outputs as
-		Record<string, unknown>[])[0]?.review as Record<string, unknown>);
+	const cutReview = ((cutRequests[0] as Record<string, unknown>).outputs as
+		Record<string, unknown>[])[0]?.review as Record<string, unknown>;
 	assert.deepEqual(cutReview.boundaries, [
 		{ sourceFrame: 120, presentationTick: '450450', score: 0.9 },
 	]);

@@ -7,7 +7,7 @@ import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('sliding spatial denoise agrees with independent clamped square neighborhoods', async () => {
 	for (const [width, height] of [[1, 1], [3, 5], [17, 33], [5, 97]]) {
-		const frame = { width: width, height: height, samples: createFixtureArray(width * height, (index) => (index * 17 % 97) / 97) };
+		const frame = { width, height, samples: createFixtureArray(width * height, (index) => (index * 17 % 97) / 97) };
 		for (const radius of [1, 4, 16]) for (const strength of [0, 0.3, 1]) {
 			const expected = frame.samples.map((original, index) => {
 				let sum = 0;

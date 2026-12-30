@@ -163,8 +163,8 @@ class FakeTargetSession extends EventEmitter {
 	sourceReadCount = 0;
 	sourceReply: Promise<unknown> | null = null;
 
-	close(): void { this.emit('close'); }
-	async detach(): Promise<void> {}
+	close() { this.emit('close'); }
+	async detach() {}
 
 	async send(method: string): Promise<unknown> {
 		if (method === 'Profiler.disable') this.onProfilerDisabled?.();

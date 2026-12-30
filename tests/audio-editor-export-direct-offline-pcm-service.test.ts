@@ -183,7 +183,7 @@ test('post-render encoder, write, close, and count failures never retry realtime
 	});
 	await aggregate.service.handleExportAction('export', aggregate.settings);
 	assert.ok(aggregate.errors[0] instanceof AggregateError);
-	assert.deepEqual((aggregate.errors[0]).errors, [primary, cleanup]);
+	assert.deepEqual(aggregate.errors[0].errors, [primary, cleanup]);
 });
 
 test('held offline writes cancel without close or publication', async () => {

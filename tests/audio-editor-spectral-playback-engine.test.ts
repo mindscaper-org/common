@@ -134,7 +134,7 @@ test('narrow frequency rectangles have unity peak and equal minus-three-dB edges
 		try {
 			await engine.play();
 			for (const [minimumFrequency, maximumFrequency] of [[500, 524], [sampleRate * 0.44, sampleRate * 0.48]]) {
-				engine.setPlaybackFrequencyRange({ minimumFrequency: minimumFrequency, maximumFrequency: maximumFrequency });
+				engine.setPlaybackFrequencyRange({ minimumFrequency, maximumFrequency });
 				const filters = listeningPath(host).slice(1, -1);
 				const center = filters[0].frequency!.value;
 				assert.ok(center > minimumFrequency && center < maximumFrequency);

@@ -214,7 +214,7 @@ test('the export orchestration renders a sequence and refuses the realtime fallb
 		},
 		renderSnapshot: base.renderSnapshot,
 	}, {
-		plan: plan,
+		plan,
 		renderSources: { chunkSources: null, prepareTimePitchCaches: false, sourceMap: new Map() },
 		settings: {},
 		signal: new AbortController().signal,

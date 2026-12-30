@@ -465,7 +465,7 @@ function installInProcessFrequencyWorker(transports: FrequencyWorkerTransport[])
 			}, async () => fft);
 		}
 
-		postMessage(message: FrequencyWaveformWorkerRequest, transfer: Transferable[] = []): void {
+		postMessage(message: FrequencyWaveformWorkerRequest, transfer: Transferable[] = []) {
 			if (message.type === 'chunk' || message.type === 'window') {
 				transports.push({
 					type: message.type,

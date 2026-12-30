@@ -452,7 +452,7 @@ test('closes factories and requests, authenticates tokens before getter reads, a
 	const prepared = await proveVideoProxyRelationship(fixture.authority, { sourceId: ORIGINAL_SOURCE_ID });
 	assert.deepEqual(fixture.project(), projectBefore);
 	const invalid = createVideoProxyFixture();
-	((invalid.project().sources as Record<string, unknown>[])[0]).evil = () => {};
+	(invalid.project().sources as Record<string, unknown>[])[0].evil = () => {};
 	assert.throws(() => proveVideoProxyRelationship(invalid.authority, { sourceId: ORIGINAL_SOURCE_ID }),
 		/JSON|scalar|serializable|project/iu);
 	const split = createVideoProxyFixture();

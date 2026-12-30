@@ -40,7 +40,7 @@ for (const modifiers of [{ ctrlKey: true }, { metaKey: true }, { ctrlKey: true, 
 			await act(async () => root.render(<Component project={project} controller={controller}
 				snapshot={{ trackFolders: createDocumentTrackFolderSnapshot(project), preferences: {}, capabilities: {} }}
 				locale="en" copy={ENGLISH_COPY} run={(action: () => unknown) => action()} visualTrackHeight={() => 100}
-				mutationsBlocked={false} isFlatNavigation={true} panelWidth={180} setTrackMenu={noop} />));
+				mutationsBlocked={false} isFlatNavigation panelWidth={180} setTrackMenu={noop} />));
 			const rows = dom.container.querySelectorAll('[data-track-folder-row]');
 			assert.equal(rows.length, 2);
 			const row = rows[1];

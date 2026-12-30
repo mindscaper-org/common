@@ -85,7 +85,7 @@ test('the archive checksum entry is present and follows what the session actuall
 
 test('both locales name the command and its outcomes', () => {
 	for (const locale of ['en', 'de'] as const) {
-		const copy = (locale === 'de' ? GERMAN_COPY : EXPORT_MENU_COPY_BY_LOCALE.en);
+		const copy = locale === 'de' ? GERMAN_COPY : EXPORT_MENU_COPY_BY_LOCALE.en;
 		for (const key of [
 			'consolidateMedia', 'consolidatingMedia', 'consolidatedMedia', 'consolidatedMediaIncomplete',
 			'saveArchiveManifest', 'archiveManifestSaved',

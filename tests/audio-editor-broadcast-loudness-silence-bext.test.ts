@@ -45,7 +45,7 @@ test('a silent BWF delivery writes its file rather than failing after the render
 	let draws = 0;
 	const bytes = encodeWav([silence], {
 		sampleRate: SAMPLE_RATE, bitDepth: 24, bext: { ...measurement },
-		random: () => (++draws % 2 === 1 ? 0.875 : 0.125),
+		random: () => ++draws % 2 === 1 ? 0.875 : 0.125,
 	});
 	const view = dataViewOf(bytes);
 	assert.equal(new TextDecoder().decode(bytes.subarray(0, 4)), 'RIFF');

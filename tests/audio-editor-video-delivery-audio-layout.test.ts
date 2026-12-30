@@ -85,9 +85,9 @@ test('the layout rides a preset and the dialog request only once it leaves prese
 		audioLayout: 'mono',
 	});
 	assert.equal(
-		(createExportDialogRequest(
+		createExportDialogRequest(
 			{ ...dialog, videoAudioLayout: 'mono' }, { metadata: {} },
-		)).audioLayout,
+		).audioLayout,
 		'mono',
 	);
 });

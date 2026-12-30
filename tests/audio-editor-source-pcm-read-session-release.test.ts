@@ -23,8 +23,8 @@ function fixture() {
 	let releases = 0;
 	let releasedNotifications = 0;
 	class ControlledWorker extends EventTarget {
-		postMessage(): void { started.resolve(); }
-		terminate(): void { workerCloses += 1; }
+		postMessage() { started.resolve(); }
+		terminate() { workerCloses += 1; }
 	}
 	const worker = new ControlledWorker();
 	const codec = new WavPackCodecClient({ workerFactory: () => worker });
@@ -41,7 +41,7 @@ function fixture() {
 	});
 	return {
 		codec, session, started,
-		fail(error: Error): void { worker.dispatchEvent(Object.assign(new Event('error'), { error })); },
+		fail(error: Error) { worker.dispatchEvent(Object.assign(new Event('error'), { error })); },
 		counts: () => ({ workerCloses, releases, releasedNotifications }),
 	};
 }

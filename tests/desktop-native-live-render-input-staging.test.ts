@@ -333,7 +333,7 @@ function liveFixture(
 		}));
 	options.clips = (options.clips as Array<Record<string, unknown>>).filter(({ kind }) => kind === 'video')
 		.map((clip) => ({ ...clip, sequenceFrameCount: 1, sourceFrameCount: 1 }));
-	options.projectBin = { clips: ((options.projectBin as { clips: Array<Record<string, unknown>> }).clips)
+	options.projectBin = { clips: (options.projectBin as { clips: Array<Record<string, unknown>> }).clips
 		.map((clip) => ({ ...clip, sequenceFrameCount: 1, sourceFrameCount: 1 })) };
 	options.tracks = (options.tracks as Array<Record<string, unknown>>).filter(({ type }) => type === 'video');
 	options.sequences = [{ id: 'main-sequence', rate: { num: 1, den: 1 }, trackIds: ['video-track'] }];

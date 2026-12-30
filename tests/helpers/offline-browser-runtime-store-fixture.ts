@@ -15,7 +15,7 @@ export const STREAM_CACHE_PROBE_SUFFIX = '/runtime/ffmpeg/0.12.10/.soundscaper-s
 export async function install(
 	store: ReturnType<typeof createBrowserFfmpegRuntimeStore>,
 	releaseValue: VerifiedRuntimeRelease,
-): Promise<void> {
+) {
 	const transaction = await store.begin(releaseValue);
 	for (const fileValue of releaseValue.files) await transaction.put(fileValue, runtimeResponse(fileValue));
 	await transaction.commit();
@@ -148,11 +148,11 @@ export class MemoryCacheStorage {
 		return this.keysSync();
 	}
 
-	keysSync(): string[] {
+	keysSync() {
 		return [...this.caches.keys()];
 	}
 
-	replaceEntry(key: string, response: Response): void {
+	replaceEntry(key: string, response: Response) {
 		for (const cache of this.caches.values()) {
 			if (cache.entries.has(key)) cache.entries.set(key, response.clone());
 		}

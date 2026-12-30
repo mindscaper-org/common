@@ -79,9 +79,9 @@ function fakeAnalyser(waveform: Float32Array, spectrum?: Float32Array) {
 	return {
 		fftSize: waveform.length,
 		frequencyBinCount: spectrum?.length ?? waveform.length / 2,
-		getFloatTimeDomainData(target: Float32Array): void { target.set(waveform); },
+		getFloatTimeDomainData(target: Float32Array) { target.set(waveform); },
 		...(!!spectrum && {
-			getFloatFrequencyData(target: Float32Array): void { target.set(spectrum); },
+			getFloatFrequencyData(target: Float32Array) { target.set(spectrum); },
 		}),
 	} as AnalyserNode;
 }

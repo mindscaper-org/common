@@ -44,7 +44,7 @@ for (const backend of ['memory', 'indexeddb'] as const) for (const mode of ['cha
 			...(mode === 'refused' && { assertCanPublish() { throw refusal; } }),
 		});
 		if (mode === 'changed') await assert.rejects(operation, /shared.*Import.*new media/u);
-		else if ((mode === 'refused' || mode === 'write-failed')) await assert.rejects(operation, error => error === refusal);
+		else if (mode === 'refused' || mode === 'write-failed') await assert.rejects(operation, error => error === refusal);
 		else await operation;
 		const after = await Promise.all([store.getLinkedOriginalBinding(project.id, source.id), store.getLinkedOriginalBinding(copy.id, source.id)]);
 		if (mode !== 'exact') assert.deepEqual(after, before, 'a refused operation cannot alter either project alias');

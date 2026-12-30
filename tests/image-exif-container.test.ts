@@ -21,7 +21,7 @@ const ROWS = Uint8Array.of(0, 9, 81, 173, 255, 231, 42, 19, 0, 0, 56, 199, 103, 
 function concat(...parts: Uint8Array[]) { return new Uint8Array(Buffer.concat(parts)); }
 function crc(bytes: Uint8Array) {
 	let result = 0xffffffff;
-	for (const byte of bytes) { result ^= byte; for (let bit = 0; bit < 8; bit++) result = (result >>> 1) ^ ((result & 1) ? 0xedb88320 : 0); }
+	for (const byte of bytes) { result ^= byte; for (let bit = 0; bit < 8; bit++) result = (result >>> 1) ^ (result & 1 ? 0xedb88320 : 0); }
 	return (result ^ 0xffffffff) >>> 0;
 }
 function chunk(type: string, payload: Uint8Array) {

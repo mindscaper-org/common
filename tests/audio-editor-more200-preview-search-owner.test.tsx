@@ -36,9 +36,9 @@ class PreviewAudio extends EventTarget {
 	currentTime = 0;
 	paused = true;
 	constructor(source = '') { super(); this.src = source; }
-	play(): Promise<void> { this.paused = false; return Promise.resolve(); }
-	pause(): void { this.paused = true; }
-	load(): void {}
+	play() { this.paused = false; return Promise.resolve(); }
+	pause() { this.paused = true; }
+	load() {}
 }
 
 for (const outcome of ['replace', 'failure', 'stale'] as const) {

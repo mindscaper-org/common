@@ -14,7 +14,7 @@ test('other thrown values use ordinary string conversion once', () => {
 	let conversions = 0;
 	const value = {
 		message: 'unrelated',
-		[Symbol.toPrimitive](hint: string): string {
+		[Symbol.toPrimitive](hint: string) {
 			assert.equal(hint, 'string');
 			conversions += 1;
 			return 'converted';

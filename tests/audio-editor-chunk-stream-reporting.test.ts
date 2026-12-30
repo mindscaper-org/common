@@ -75,10 +75,10 @@ class LinkedPort {
 	readonly sent: StreamMessage[] = [];
 	start() {}
 	close() {}
-	postMessage(message: StreamMessage): void {
+	postMessage(message: StreamMessage) {
 		this.sent.push(message);
 	}
-	dispatch(data: StreamMessage): void {
+	dispatch(data: StreamMessage) {
 		this.onmessage?.({ data });
 	}
 }

@@ -71,7 +71,7 @@ test('the drawer handle names its state', () => {
 
 
 test('pointer targets inside a header or the handle strip do not dismiss the drawer', () => {
-	const target = (matches: string[]) => ({ closest: (selector: string) => (matches.some((m) => selector.includes(m)) ? {} : null) });
+	const target = (matches: string[]) => ({ closest: (selector: string) => matches.some((m) => selector.includes(m)) ? {} : null });
 	assert.equal(isWithinTrackHeaderDrawer(target(['[data-track-header]'])), true);
 	assert.equal(isWithinTrackHeaderDrawer(target(['[data-output-track-header]'])), true);
 	assert.equal(isWithinTrackHeaderDrawer(target(['.audio-editor-track-folder-row__panel'])), true);

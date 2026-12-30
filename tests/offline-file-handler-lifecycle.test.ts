@@ -12,8 +12,8 @@ import { deferred } from './helpers/async-test-control.ts';
 function fileQueue() {
 	let consumer: ((params: FileHandlerLaunchParams) => void) | undefined;
 	return {
-		setConsumer(next: (params: FileHandlerLaunchParams) => void): void { consumer = next; },
-		launch(...files: readonly unknown[]): void { consumer?.({ files }); },
+		setConsumer(next: (params: FileHandlerLaunchParams) => void) { consumer = next; },
+		launch(...files: readonly unknown[]) { consumer?.({ files }); },
 	};
 }
 

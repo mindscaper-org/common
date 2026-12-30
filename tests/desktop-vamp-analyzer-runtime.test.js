@@ -62,13 +62,13 @@ function harness({ isEnabled = () => true, deferredOpen = false } = {}) {
 		backend: {
 			open: async () => {
 				if (deferredOpen) await openGate;
-				return ({
+				return {
 				configure: async () => ({ outputs: observation().descriptors[0].outputs }),
 				process: async () => [{ outputId: 'onsets', timestamp: { seconds: 0, nanoseconds: 0 },
 					duration: null, values: [1], label: 'onset' }],
 				finish: async () => [], cancel: async (reason) => { calls.push(['cancel', reason]); },
 				close: async () => { calls.push(['close']); },
-				});
+				};
 			},
 		},
 		mintSessionId: () => 'vamp_session_1',

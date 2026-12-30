@@ -25,7 +25,7 @@ async function withMarker(runCase: (marker: ReactTestElement, calls: string[]) =
 				labels: { update: noop }, edit: {}, timeline: { selectTrack: noop, setExactSelection: noop },
 			} }} trackId="labels" label={{ id: 'intro', title: 'Intro', startFrame: 0, endFrame: 100 }}
 			left={0} trackHeight={100} pixelsPerSecond={100} sampleRate={48_000} laneRef={{ current: null }}
-			selected={true} editing={false} blocked={false} copy={ENGLISH_COPY} run={(operation: () => unknown) => operation()}
+			selected editing={false} blocked={false} copy={ENGLISH_COPY} run={(operation: () => unknown) => operation()}
 			onSelect={noop} onEdit={() => { calls.push('edit'); }} onFinishEdit={noop} onRemove={() => { calls.push('remove'); }} />));
 		await runCase(dom.one('[data-label-id]'), calls);
 	} finally {

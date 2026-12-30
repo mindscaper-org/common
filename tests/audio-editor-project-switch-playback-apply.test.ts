@@ -56,7 +56,7 @@ interface TestHistory extends ProjectLifecycleHistory<TestProject> {
 }
 
 class TestSourceBufferCache extends Map<string, unknown> {
-	setIfFits(sourceId: string, buffer: unknown): boolean {
+	setIfFits(sourceId: string, buffer: unknown) {
 		this.set(sourceId, buffer);
 		return true;
 	}

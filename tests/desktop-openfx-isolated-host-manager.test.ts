@@ -57,9 +57,9 @@ class Worker implements OfxIsolatedWorkerPort {
 		return { state: 'ready', recentCrashes: 0, quarantined: false };
 	}
 
-	clearQuarantine(): void {}
+	clearQuarantine() {}
 
-	dispose(): void { this.disposals += 1; }
+	dispose() { this.disposals += 1; }
 }
 
 test('each scan is short lived and each exact binary fingerprint owns one runtime', async () => {

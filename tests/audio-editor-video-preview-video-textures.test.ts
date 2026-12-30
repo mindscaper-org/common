@@ -32,7 +32,7 @@ class Video extends EventTarget {
 		this.cancelled.push(id);
 		this.callbacks.delete(id);
 	};
-	present(mediaTime: number, presentedFrames: number): void {
+	present(mediaTime: number, presentedFrames: number) {
 		const callbacks = [...this.callbacks.values()];
 		this.callbacks.clear();
 		for (const callback of callbacks) callback(0, { mediaTime, presentedFrames });

@@ -93,7 +93,7 @@ export function harnessDependencies(
 
 export function capturedAssets(
 	dependencies: VideoKeyframeOfflineVideoExportDependencies,
-): readonly Readonly<Record<string, unknown>>[] {
+) {
 	return CAPTURED_ASSETS.get(dependencies) ?? [];
 }
 

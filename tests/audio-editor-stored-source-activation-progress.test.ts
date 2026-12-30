@@ -376,7 +376,7 @@ for (const unsupported of [false, true]) {
 		const buffers = new Map<string, unknown>();
 		let registrations = 0;
 		Object.assign(fixture.runtime, {
-			registerStoredChunkProvider: () => (registrations++ === 0 && unsupported) ? {} : null,
+			registerStoredChunkProvider: () => registrations++ === 0 && unsupported ? {} : null,
 			engine: { getAudioContext: () => ({}) },
 			readStoredAudioBuffer: () => { entered.resolve(); return decode.promise; },
 			cacheSourceBuffer: (sourceId: string, value: unknown) => { buffers.set(sourceId, value); },

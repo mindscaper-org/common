@@ -244,7 +244,7 @@ export class FakeElement {
 			const key = name.replace(/^data-/u, '').replace(/-(\w)/gu, (_, letter: string) => letter.toUpperCase());
 			const held = name.startsWith('data-')
 				? this.dataset[key]
-				: this.getAttribute(name) ?? (this as unknown as Record<string, unknown>)[name];
+				: this.getAttribute(name) ?? (this as Record<string, unknown>)[name];
 			if (held === undefined || held === null) return false;
 			return value === undefined || held === value.replaceAll('"', '');
 		}

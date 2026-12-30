@@ -79,7 +79,7 @@ export async function createEditorRootSession(context: TestContext, product: Pro
 		get environment() { return current.environment; },
 		get container() { return current.container; },
 		async reopen() { await current.retire(); current = await open(); return current; },
-		async storedPreferences(): Promise<unknown> {
+		async storedPreferences() {
 			return current.environment.store.loadSetting(`${product}:audio-editor-preferences-v1`);
 		},
 		async preferences() { return openPreferences(dom); },
@@ -96,7 +96,7 @@ export async function openPreferences(dom: EditorRootDom): Promise<HTMLElement> 
 	return dom.element('[role="dialog"][aria-label="Editor preferences"]');
 }
 
-export async function closePreferences(dom: EditorRootDom, dialog: HTMLElement): Promise<void> {
+export async function closePreferences(dom: EditorRootDom, dialog: HTMLElement) {
 	const buttons = [...dialog.querySelectorAll('button')].filter(node => node.textContent?.trim() === 'Close');
 	const button = buttons.at(-1);
 	assert.ok(button);
@@ -104,7 +104,7 @@ export async function closePreferences(dom: EditorRootDom, dialog: HTMLElement):
 	await dom.wait(() => !dialog.isConnected, 'the actual Preferences dialog closes');
 }
 
-export async function choosePreference(dom: EditorRootDom, group: HTMLElement, choice: string): Promise<void> {
+export async function choosePreference(dom: EditorRootDom, group: HTMLElement, choice: string) {
 	const requestsBefore = dom.scrollRequests.length;
 	await dom.click(dom.element('button', group));
 	await dom.wait(() => [...dom.document.querySelectorAll('[role="option"]')]

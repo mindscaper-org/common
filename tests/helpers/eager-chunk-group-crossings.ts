@@ -268,7 +268,7 @@ function matchedSpecifiers(source: string, pattern: RegExp): readonly string[] {
 	const specifiers: string[] = [];
 	for (const match of source.matchAll(pattern)) {
 		if (importsOnlyTypes(match[1])) continue;
-		specifiers.push((match[2] ?? match[3]));
+		specifiers.push(match[2] ?? match[3]);
 	}
 	return specifiers;
 }
@@ -369,8 +369,7 @@ export function eagerImportsOfLazyOwners(
 			const targetPath = relative(REPOSITORY_ROOT, target).split(sep).join('/');
 			if (reasoned.has(targetPath)) continue;
 			const targetOwner = ownerName(targetPath);
-			if (targetOwner !== null && EAGER_CHUNK_GROUPS.has(targetOwner)) continue;
-			if (owner === null && targetOwner === null) continue;
+			if (targetOwner !== null && EAGER_CHUNK_GROUPS.has(targetOwner) || owner === null && targetOwner === null) continue;
 			crossings.push(`${path} [${owner ?? 'unowned, eagerly reachable'}] -> ${targetPath} [${targetOwner ?? 'unowned'}]`);
 		}
 	}
@@ -380,7 +379,7 @@ export function eagerImportsOfLazyOwners(
 /** The relative specifiers one module's source reaches through `import(...)`, in source order. */
 export function dynamicRelativeImports(source: string): readonly string[] {
 	const specifiers: string[] = [];
-	for (const match of source.matchAll(DYNAMIC_IMPORT_PATTERN)) specifiers.push((match[1] ?? match[2]));
+	for (const match of source.matchAll(DYNAMIC_IMPORT_PATTERN)) specifiers.push(match[1] ?? match[2]);
 	return specifiers;
 }
 
@@ -395,8 +394,7 @@ export function resolveRelativeModule(fromPath: string, specifier: string): stri
 
 export function importsOnlyTypes(clause: string): boolean {
 	const braces = /\{([\s\S]*)\}/u.exec(clause);
-	if (!braces) return false;
-	if (clause.slice(0, braces.index).trim() !== '') return false;
+	if (!braces || clause.slice(0, braces.index).trim() !== '') return false;
 	const names = braces[1].split(',').map((name) => name.trim()).filter(Boolean);
 	return names.length > 0 && names.every((name) => name.startsWith('type '));
 }

@@ -20,11 +20,11 @@ const STREAM_ID = '22'.repeat(20);
 
 class Port extends EventEmitter implements HelperDataPlaneIoPort {
 	peer: Port | null = null;
-	postMessage(message: unknown): void {
+	postMessage(message: unknown) {
 		queueMicrotask(() => this.peer?.emit('message', structuredClone(message)));
 	}
-	start(): void {}
-	close(): void {}
+	start() {}
+	close() {}
 }
 
 function portPair(): readonly [Port, Port] {

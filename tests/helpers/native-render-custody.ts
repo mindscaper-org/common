@@ -13,7 +13,7 @@ import { readCustodyPcm } from './audio-project-archive-pcm-custody.ts';
 import { assertPcmChannelsEqual } from './assert-pcm-samples.ts';
 
 export async function writeProjectPcm(store: AudioEditorProjectStore, project: SoundscaperProject,
-	pcm: ReadonlyMap<string, readonly Float32Array[]>): Promise<void> {
+	pcm: ReadonlyMap<string, readonly Float32Array[]>) {
 	for (const source of project.sources) {
 		assert.ok(source.kind === 'audio'); const channels = pcm.get(source.id); assert.ok(channels);
 		assert.equal(channels.length, source.channelCount);
@@ -47,7 +47,7 @@ export async function renderStoredProject(native: NodeWebAudioEngineFactory, sto
 }
 
 export async function assertNativeRenderRoundtrip(context: TestContext, project: SoundscaperProject,
-	pcm: ReadonlyMap<string, readonly Float32Array[]>, endFrame: number, assertOutput: (output: AudioBuffer) => void): Promise<void> {
+	pcm: ReadonlyMap<string, readonly Float32Array[]>, endFrame: number, assertOutput: (output: AudioBuffer) => void) {
 	const native = createNodeWebAudioEngineFactory(context), archive = createSoundscaperScapeNativeRuntime();
 	const original = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: `${context.name}:original` });
 	const recipient = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: `${context.name}:recipient` });

@@ -211,7 +211,7 @@ test('packaged timing-probe emits bounded path-free evidence after exact validat
 
 test('timing probe identifies a revision jump before the first import publication', async (context) => {
 	let clockReads = 0;
-	context.mock.method(Date, 'now', () => (++clockReads < 5 ? clockReads : 100_000));
+	context.mock.method(Date, 'now', () => ++clockReads < 5 ? clockReads : 100_000);
 	const status = {
 		state: 'success',
 		getAttribute(name) { return name === 'data-state' ? this.state : null; },
@@ -304,7 +304,7 @@ test('timing probe refuses an enabled Import control until readiness reports suc
 test('timing probe reads a project the desktop path published rather than stored locally', async (context) => {
 	// Bound the retry deadline so a regression fails in milliseconds, not 75s.
 	let clockReads = 0;
-	context.mock.method(Date, 'now', () => (clockReads++ < 8 ? 0 : 100_000));
+	context.mock.method(Date, 'now', () => clockReads++ < 8 ? 0 : 100_000);
 	// A Framescaper desktop save is admitted against the local store but
 	// published to the project library, so the renderer database holds the media
 	// bodies and no project row at all. Reading only the local `projects` store
@@ -365,8 +365,8 @@ test('timing probe reads a project the desktop path published rather than stored
 			v1: {
 				projectLibrary: {
 					listProjects: async () => ({ metadataRevision: 1, projects: [{ id: 'project-1', revision: 1 }] }),
-					readProjectBundle: async (projectId) => (projectId === 'project-1'
-						? { document: JSON.stringify(document) } : null),
+					readProjectBundle: async (projectId) => projectId === 'project-1'
+						? { document: JSON.stringify(document) } : null,
 				},
 			},
 		},

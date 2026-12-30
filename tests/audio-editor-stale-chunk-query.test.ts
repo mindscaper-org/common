@@ -106,7 +106,7 @@ async function storageFixture(context: TestContext, store: 'sourceChunks' | type
 			return store === 'sourceChunks' ? new SourceRecordRepository(port).cleanupStaleChunks(retained, 100)
 				: new MediaAssetChunkRecords(port).cleanupStale(retained, 100);
 		},
-		keys(): string[] { return indexedDB.records(name, store).map(({ key }: { key: string }) => key); },
+		keys() { return indexedDB.records(name, store).map(({ key }: { key: string }) => key); },
 		payloadReads(): string[] {
 			return indexedDB.stats.getRequests.filter(({ store: name }) => name === store).map(({ key }) => key);
 		},

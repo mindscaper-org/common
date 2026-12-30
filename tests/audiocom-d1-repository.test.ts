@@ -35,7 +35,7 @@ class SqliteD1Statement implements D1PreparedStatementLike {
 		return Promise.resolve(row === undefined ? null : row as T);
 	}
 
-	public run(): Promise<D1ResultLike> {
+	public run() {
 		return Promise.resolve(this.runSync());
 	}
 

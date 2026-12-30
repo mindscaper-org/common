@@ -244,12 +244,12 @@ const RESOURCE_POLICY = Object.freeze({
 class FakePort extends EventEmitter {
 	peer: FakePort | null = null;
 	closed = false;
-	start(): void {}
-	postMessage(message: unknown, _transfer: readonly unknown[] = []): void {
+	start() {}
+	postMessage(message: unknown, _transfer: readonly unknown[] = []) {
 		if (this.closed || !this.peer || this.peer.closed) return;
 		queueMicrotask(() => this.peer?.emit('message', { data: message }));
 	}
-	close(): void { this.closed = true; }
+	close() { this.closed = true; }
 }
 
 function channel() {

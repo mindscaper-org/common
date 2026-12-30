@@ -4,7 +4,7 @@ import { qualityExecution } from '../../scripts/lib/quality-execution.ts';
 
 // Evaluate just the matrix expressions emitted by the Build job. This lets
 // budget and partition assertions inspect the largest possible workflow.
-export function fullQualityMatrices(workflow: string): string {
+export function fullQualityMatrices(workflow: string) {
 	const run = qualityExecution({ mode: 'full', modules: [], products: [], nodeTests: [], browserTests: [], reasons: [] });
 	for (const axis of ['node', 'browser', 'firefox'] as const) {
 		workflow = workflow.replaceAll(`\${{ fromJSON(needs.build.outputs.${axis}) }}`, `[${run[axis].join(', ')}]`);

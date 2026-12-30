@@ -481,12 +481,12 @@ function assertPrivateSources(
 	assert.strictEqual(chunkSources.get(FALLBACK_SOURCE_ID), verifiedProvider);
 }
 
-export function assertGlobalCachesUnchanged(fixture: ReturnType<typeof createFixture>): void {
+export function assertGlobalCachesUnchanged(fixture: ReturnType<typeof createFixture>) {
 	assert.deepEqual([...fixture.sourceBuffers.entries()], [[CANONICAL_SOURCE_ID, fixture.globalBuffer]]);
 	assert.deepEqual([...fixture.sourceChunkProviders.entries()], [[CANONICAL_SOURCE_ID, fixture.globalProvider]]);
 }
 
-export function assertOrder(events: readonly string[], expected: readonly string[]): void {
+export function assertOrder(events: readonly string[], expected: readonly string[]) {
 	const positions = expected.map((event) => events.indexOf(event));
 	assert.equal(positions.every((position) => position >= 0), true, `missing workflow event: ${String(events)}`);
 	assert.deepEqual([...positions].sort(compareNumbersAscending), positions, `workflow order: ${String(events)}`);

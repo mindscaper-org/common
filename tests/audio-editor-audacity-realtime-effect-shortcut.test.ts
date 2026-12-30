@@ -99,9 +99,7 @@ function element(kind: FakeElement['kind'], section?: FakeElement['section'], pa
 			if (selector === '.effects-panel__effect-stack' && this.kind === 'stack') return this;
 			if (selector === '.effects-panel__master-section' && this.kind === 'section' && this.section === 'master') return this;
 			for (let current = this.parent; current; current = current.parent) {
-				if (selector === '.effect-slot' && current.kind === 'slot') return current;
-				if (selector === '.effects-panel__effect-stack' && current.kind === 'stack') return current;
-				if (selector === '.effects-panel__master-section' && current.kind === 'section' && current.section === 'master') return current;
+				if (selector === '.effect-slot' && current.kind === 'slot' || selector === '.effects-panel__effect-stack' && current.kind === 'stack' || selector === '.effects-panel__master-section' && current.kind === 'section' && current.section === 'master') return current;
 			}
 			return null;
 		},

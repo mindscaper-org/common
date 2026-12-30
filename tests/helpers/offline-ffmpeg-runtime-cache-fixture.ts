@@ -25,7 +25,7 @@ export class MemoryRuntimeStore implements VerifiedRuntimeStore {
 		this.active = active;
 	}
 
-	async readActive(): Promise<VerifiedRuntimeRelease | null> {
+	async readActive() {
 		return this.active;
 	}
 
@@ -172,7 +172,7 @@ export function previousRelease(): VerifiedRuntimeRelease {
 	});
 }
 
-export function jsonResponse(value: unknown): Response {
+export function jsonResponse(value: unknown) {
 	return byteResponse(new TextEncoder().encode(JSON.stringify(value)), 'application/json; charset=utf-8');
 }
 

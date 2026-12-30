@@ -459,7 +459,7 @@ test('audio buffer creation uses context, global constructors, temporary context
 		Reflect.deleteProperty(globalThis, 'AudioBuffer');
 		let closes = 0;
 		class TestAudioContext {
-			createBuffer(channelCount: number, length: number, sampleRate: number): AudioBufferLike {
+			createBuffer(channelCount: number, length: number, sampleRate: number) {
 				return bufferFixture(Array.from({ length: channelCount }, () => new Float32Array(length)), sampleRate);
 			}
 

@@ -57,15 +57,13 @@ function createWrappedSoundActivationSource(index: number) {
 		start() { state = 'recording'; },
 		pause() {
 			if (pauseFailure === 'throw') throw new Error('pause failure');
-			if (pauseFailure === 'false') return false;
-			if (state !== 'recording') return false;
+			if (pauseFailure === 'false' || state !== 'recording') return false;
 			state = 'paused';
 			return true;
 		},
 		resume() {
 			if (resumeFailure === 'throw') throw new Error('resume failure');
-			if (resumeFailure === 'false') return false;
-			if (state !== 'paused') return false;
+			if (resumeFailure === 'false' || state !== 'paused') return false;
 			state = 'recording';
 			return true;
 		},

@@ -24,7 +24,7 @@ export async function createEditorRootDom(context: TestContext) {
 	// Dropdown keyboard scrolling and placement stay in native browser coverage.
 	Object.defineProperty(window.Element.prototype, 'scrollIntoView', {
 		configurable: true,
-		value(this: Element, options?: boolean | ScrollIntoViewOptions): void {
+		value(this: Element, options?: boolean | ScrollIntoViewOptions) {
 			assert.ok(this instanceof window.Element && this.isConnected);
 			scrollRequests.push({ element: this, options });
 		},
@@ -123,8 +123,8 @@ export async function createEditorRootDom(context: TestContext) {
 	return {
 		window, document: window.document, react: reactRuntime, element, byText, wait, click, setValue,
 		assertHealthy, dispose, scrollRequests: scrollRequests as readonly (typeof scrollRequests[number])[],
-		onDispose(retire: () => Promise<void>): void { owners.push(retire); },
-		async key(node: HTMLElement, key: string): Promise<void> {
+		onDispose(retire: () => Promise<void>) { owners.push(retire); },
+		async key(node: HTMLElement, key: string) {
 			await reactRuntime.act(async () => {
 				node.dispatchEvent(new window.KeyboardEvent('keydown', { key, bubbles: true }));
 			});

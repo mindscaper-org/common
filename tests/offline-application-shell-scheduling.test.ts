@@ -66,14 +66,14 @@ test('default scheduling waits for document load, editor readiness, and browser 
 		},
 		MutationObserver: class {
 			constructor(callback: () => void) { notifyMutation = callback; }
-			observe(target: unknown, options: MutationObserverInit): void {
+			observe(target: unknown, options: MutationObserverInit) {
 				assert.equal(target, root);
 				assert.equal(options.childList, true);
 				assert.equal(options.subtree, true);
 				assert.ok(options.attributeFilter?.includes('data-audio-editor-bound'));
 				observed = true;
 			}
-			disconnect(): void { disconnected = true; }
+			disconnect() { disconnected = true; }
 		},
 		requestIdleCallback: (callback: () => void, options: { timeout: number }) => {
 			assert.equal(disconnected, true, 'editor observation ends before idle scheduling');

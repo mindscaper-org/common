@@ -53,7 +53,7 @@ test('an interrupted diagnostic phase does not start model downloads afterwards'
 		...OPTIONS, outputRoot, product: { id: 'soundscaper-nightly-tests', name: 'Nightly tests', version: '1.0.0' },
 	}, {
 		startProductSites: nightlyProductSitesFixture(44_100),
-		runPlaywright: async () => (++childCalls === 1 ? { code: 0, signal: null } : { code: null, signal: 'SIGINT' }),
+		runPlaywright: async () => ++childCalls === 1 ? { code: 0, signal: null } : { code: null, signal: 'SIGINT' },
 		writeMetricsDiagnostics: async () => ({ passed: false }),
 	});
 	assert.equal(childCalls, 2);

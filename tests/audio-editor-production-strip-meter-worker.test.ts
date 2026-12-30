@@ -190,23 +190,23 @@ class FakeWorker implements ProductionStripMeterWorkerPort {
 	private replyIndex = 0;
 	terminated = false;
 
-	addEventListener(type: 'message' | 'messageerror' | 'error', listener: (event: { data?: unknown; error?: unknown; message?: string }) => void): void {
+	addEventListener(type: 'message' | 'messageerror' | 'error', listener: (event: { data?: unknown; error?: unknown; message?: string }) => void) {
 		const listeners = this.listeners.get(type) ?? new Set();
 		listeners.add(listener);
 		this.listeners.set(type, listeners);
 	}
 
-	removeEventListener(type: 'message' | 'messageerror' | 'error', listener: (event: { data?: unknown; error?: unknown; message?: string }) => void): void {
+	removeEventListener(type: 'message' | 'messageerror' | 'error', listener: (event: { data?: unknown; error?: unknown; message?: string }) => void) {
 		this.listeners.get(type)?.delete(listener);
 	}
 
-	postMessage(message: unknown, transfer: readonly Transferable[] = []): void {
+	postMessage(message: unknown, transfer: readonly Transferable[] = []) {
 		this.posts.push({ message, transfer });
 	}
 
-	terminate(): void { this.terminated = true; }
+	terminate() { this.terminated = true; }
 
-	replyWithRuntime(): void {
+	replyWithRuntime() {
 		const post = this.posts[this.replyIndex++];
 		if (!post) throw new Error('No pending worker request.');
 		this.runtime.handleMessage(post.message);
@@ -215,7 +215,7 @@ class FakeWorker implements ProductionStripMeterWorkerPort {
 		this.emit('message', { data: structuredClone(response) });
 	}
 
-	emit(type: 'message' | 'messageerror' | 'error', event: { data?: unknown; error?: unknown; message?: string }): void {
+	emit(type: 'message' | 'messageerror' | 'error', event: { data?: unknown; error?: unknown; message?: string }) {
 		for (const listener of this.listeners.get(type) ?? []) listener(event);
 	}
 }

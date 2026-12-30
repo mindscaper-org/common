@@ -226,7 +226,7 @@ test('repeating an identical ripple does not remint a boundary ID that is still 
 	], [{ kind: 'linear' }]);
 	for (const [startFrame, endFrame] of [[100, 200], [10, 20], [100, 200], [10, 20], [100, 200]]) {
 		lane = replaceAutomationLaneTimelineIntervalV21(lane, {
-			startFrame: startFrame, endFrame: endFrame, insertedDurationFrames: 0,
+			startFrame, endFrame, insertedDurationFrames: 0,
 		}, { sampleRate: SAMPLE_RATE, tempoMap: TEMPO_MAP });
 	}
 	const ids = lane.points.map(({ id }) => id);

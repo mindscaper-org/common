@@ -26,17 +26,17 @@ export function nativeQueueKeyedPlanV7(): Record<string, unknown> {
 		sources: [keyedSource('source-a', '12'), keyedSource('source-b', '34')],
 		includeAudio: true,
 		audioFileName: 'audio-mix.wav',
-	}) as unknown as Record<string, unknown>;
+	}) as Record<string, unknown>;
 }
 
-export function nativeQueueStaticPlanV8(): Record<string, unknown> {
+export function nativeQueueStaticPlanV8() {
 	return createVideoExportPlan(singleClipProject(), {
 		includeAudio: false,
 		range: { startFrame: 0, endFrame: 1_000 },
 	}) as Record<string, unknown>;
 }
 
-export function nativeQueueSmallStaticPlanV8(frameRate = 2): Record<string, unknown> {
+export function nativeQueueSmallStaticPlanV8(frameRate = 2) {
 	return createVideoExportPlan(singleClipProject(), {
 		includeAudio: false,
 		range: { startFrame: 0, endFrame: 1_000 },
@@ -44,7 +44,7 @@ export function nativeQueueSmallStaticPlanV8(frameRate = 2): Record<string, unkn
 	}) as Record<string, unknown>;
 }
 
-export function nativeQueueSmallStaticAudioPlanV8(frameRate = 2): Record<string, unknown> {
+export function nativeQueueSmallStaticAudioPlanV8(frameRate = 2) {
 	return createVideoExportPlan(singleClipProject(true), {
 		includeAudio: true,
 		range: { startFrame: 0, endFrame: 1_000 },

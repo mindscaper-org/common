@@ -56,10 +56,10 @@ class PendingAudio extends EventTarget {
 	play(): Promise<void> {
 		return new Promise((resolve, reject) => { this.requests.push({ resolve, reject }); });
 	}
-	pause(): void {
+	pause() {
 		if (this.rejectOnPause) this.requests.at(-1)?.reject(new DOMException('Playback was interrupted by pause', 'AbortError'));
 	}
-	load(): void {}
+	load() {}
 }
 
 async function withPreview(run: (fixture: Readonly<{

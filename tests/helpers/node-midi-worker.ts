@@ -14,9 +14,9 @@ import(${JSON.stringify(runtime)}).then(({ createMidiRenderWorker }) => {
 	.catch(error => { parentPort.postMessage({ id: request.id, error: error.message }); }); });
 });`, { eval: true });
 	}
-	postMessage(message: unknown): void { this.worker.postMessage(message); }
-	terminate(): void { void this.worker.terminate(); }
-	addEventListener(type: string, listener: (event: MessageEvent) => void): void {
+	postMessage(message: unknown) { this.worker.postMessage(message); }
+	terminate() { void this.worker.terminate(); }
+	addEventListener(type: string, listener: (event: MessageEvent) => void) {
 		this.worker.on(type, value => { listener({ data: value } as MessageEvent); });
 	}
 }

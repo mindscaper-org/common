@@ -371,8 +371,8 @@ class FirstPutHookPort implements AssistanceDerivativeKeyValuePort {
 		this.#values.set(key, replacement);
 		return true;
 	}
-	delete(key: string): void { this.#values.delete(key); }
-	deleteIfCurrent(key: string, expected: unknown): boolean {
+	delete(key: string) { this.#values.delete(key); }
+	deleteIfCurrent(key: string, expected: unknown) {
 		if (this.#values.get(key) !== expected) return false;
 		return this.#values.delete(key);
 	}

@@ -195,7 +195,7 @@ class FakeEtiquettePort implements AssistancePowerEtiquettePort {
 		this.observation = observation;
 	}
 
-	observe(): AssistancePowerObservation { return this.observation; }
+	observe() { return this.observation; }
 
 	subscribe(listener: () => void): () => void {
 		this.subscriptions += 1;
@@ -203,7 +203,7 @@ class FakeEtiquettePort implements AssistancePowerEtiquettePort {
 		return () => this.#listeners.delete(listener);
 	}
 
-	change(observation: AssistancePowerObservation): void {
+	change(observation: AssistancePowerObservation) {
 		this.observation = observation;
 		for (const listener of [...this.#listeners]) listener();
 	}

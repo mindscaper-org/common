@@ -222,8 +222,8 @@ test('ONNX staging refuses altered download bytes before replacing a usable payl
 	const url = options.payloads.sources[0].url;
 	downloads.set(url, Buffer.from('corrupt archive'));
 	await assert.rejects(stageDesktopAssistanceOnnxRuntime(options), /integrity verification/u);
-	assert.equal((await readFile(join(options.outputRoot, PREFIX, 'linux-x64',
-		'node_modules/onnxruntime-node/dist/index.js'), 'utf8')), 'module.exports = { version: "1.29.0" };');
+	assert.equal(await readFile(join(options.outputRoot, PREFIX, 'linux-x64',
+		'node_modules/onnxruntime-node/dist/index.js'), 'utf8'), 'module.exports = { version: "1.29.0" };');
 });
 
 test('ONNX staging rejects changed file pins and tampered cached sources', async (t) => {

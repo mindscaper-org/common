@@ -90,7 +90,7 @@ export function reference(binding: CatalogOriginalRepairBindingV1) {
 	return { photoId: binding.photoId, assetId: binding.assetId, sourceId: binding.sourceId, sha256: binding.sha256, size: binding.size };
 }
 
-export function assertNoRepairLease(fixture: RepairFixture): void {
+export function assertNoRepairLease(fixture: RepairFixture) {
 	const staging = fixture.indexedDB.records(fixture.databaseName, 'mediaAssetStaging') as Array<Record<string, unknown>>;
 	assert.equal(staging.filter(({ kind }) => kind === 'lease').length, 0);
 }

@@ -347,10 +347,10 @@ function settingsFixture(initial: Selection | null = null) {
 	let selection = initial;
 	return {
 		snapshot: () => ({ externalFfmpegSelection: selection }),
-		setExternalFfmpegSelection: async (path: string) => (selection = { executablePath: path, identity: null, capabilities: null }),
-		setExternalFfmpegProbeMetadata: async (value: Selection) => (selection = value),
-		clearExternalFfmpegProbeMetadata: async (path: string) => (selection = { executablePath: path, identity: null, capabilities: null }),
-		clearExternalFfmpegSelection: async () => (selection = null),
+		setExternalFfmpegSelection: async (path: string) => selection = { executablePath: path, identity: null, capabilities: null },
+		setExternalFfmpegProbeMetadata: async (value: Selection) => selection = value,
+		clearExternalFfmpegProbeMetadata: async (path: string) => selection = { executablePath: path, identity: null, capabilities: null },
+		clearExternalFfmpegSelection: async () => selection = null,
 	};
 }
 

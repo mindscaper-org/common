@@ -43,13 +43,13 @@ export function createCommittedRepositoryFixture(files: ReadonlyMap<string, stri
 		}
 	}
 	return {
-		copyTo(destination: string): string {
+		copyTo(destination: string) {
 			seed ??= initialize();
 			// cpSync copies contents rather than hardlinking mutable Git objects or indexes.
 			cpSync(seed.directory, destination, { recursive: true });
 			return seed.revision;
 		},
-		dispose(): void {
+		dispose() {
 			if (!seed) return;
 			rmSync(seed.directory, { recursive: true, force: true });
 			seed = undefined;

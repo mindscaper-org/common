@@ -17,20 +17,20 @@ class Port extends EventTarget {
 	generation = 0;
 	workerIndex = 0;
 	shared?: SharedParallelStackBuffers;
-	postMessage(message: { type: string; startFrame?: number; shared?: { geometry: { generation: number } }; workerIndex?: number }): void {
+	postMessage(message: { type: string; startFrame?: number; shared?: { geometry: { generation: number } }; workerIndex?: number }) {
 		if (message.shared) this.generation = message.shared.geometry.generation;
 		if (message.workerIndex !== undefined) this.workerIndex = message.workerIndex;
 		queueMicrotask(() => this.dispatchEvent(new MessageEvent('message', {
 			data: { type: message.type === 'start' ? 'started' : 'ready', startFrame: message.startFrame, generation: this.generation, workerIndex: this.workerIndex },
 		})));
 	}
-	start(): void { /* EventTarget already receives messages. */ }
-	close(): void { this.closed = true; }
+	start() { /* EventTarget already receives messages. */ }
+	close() { this.closed = true; }
 }
 
 class WorkerPort extends Port {
 	terminated = false;
-	terminate(): void { this.terminated = true; }
+	terminate() { this.terminated = true; }
 }
 
 function project() {

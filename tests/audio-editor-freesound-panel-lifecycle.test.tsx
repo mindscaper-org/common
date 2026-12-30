@@ -249,7 +249,7 @@ test('connected original imports retain an explicit HQ preview choice after a pr
 	const controller = {
 		actions: { project: {
 			importFiles: async ([file]: File[], options: Readonly<Record<string, unknown>> = {}) => {
-				imports.push({ file: file, options });
+				imports.push({ file, options });
 			},
 		} },
 		getSnapshot: () => ({

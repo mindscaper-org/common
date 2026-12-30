@@ -45,7 +45,7 @@ export function audioProject(value: unknown) {
 	return value;
 }
 
-export function assertSine(channel: Float32Array, sampleRate: number, frequency: number, amplitude: number, tolerance = 1e-6): void {
+export function assertSine(channel: Float32Array, sampleRate: number, frequency: number, amplitude: number, tolerance = 1e-6) {
 	for (const [frame, sample] of channel.entries()) {
 		const expected = amplitude * Math.sin(2 * Math.PI * frequency * frame / sampleRate);
 		assert.ok(Math.abs(sample - expected) <= tolerance, `frame ${frame}: ${sample} must preserve authored sine ${expected}`);

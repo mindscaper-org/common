@@ -139,7 +139,7 @@ test('the helper entry composes the authenticated utility shell with one worker-
 	helper.handleMessage({ protocolVersion: 1, type: 'job', request: request() });
 	assert.equal(starts.length, 1);
 	assert.ok(starts[0][0] instanceof URL);
-	assert.match((starts[0][0]).pathname,
+	assert.match(starts[0][0].pathname,
 		/assistance-runtime-family-inference-worker\.js$/u);
 	assert.deepEqual(starts[0][1], { ...request(), descriptor: descriptor() });
 	threads[0].emit('message', { protocolVersion: 1, type: 'error', jobId: JOB_ID,

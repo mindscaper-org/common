@@ -51,7 +51,7 @@ test('bundled video applies caller picture-work limits before opening the encode
 test('bundled MP4 replaces the muxer’s reserved prefix across packet boundaries', async context => {
 	const restoreWorker = captureTestProperty(globalThis, 'Worker');
 	class VideoWorker extends EventTarget {
-		postMessage({ id, request }: { id: number; request: BundledVideoWorkerRequest }): void {
+		postMessage({ id, request }: { id: number; request: BundledVideoWorkerRequest }) {
 			let result: BundledVideoWorkerResponse;
 			switch (request.type) {
 				case 'open': result = { type: 'opened' }; break;

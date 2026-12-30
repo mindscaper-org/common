@@ -19,11 +19,11 @@ class NativeAudioBlock implements FramescaperAudioDataLike {
 		this.channels = [0, 1].map(channel => createFixtureSamples(480, (index) =>
 			0.2 * Math.sin((start + index) * (channel + 1) / 17)));
 	}
-	copyTo(target: Float32Array, options: Readonly<{ planeIndex: number; frameOffset?: number; frameCount?: number }>): void {
+	copyTo(target: Float32Array, options: Readonly<{ planeIndex: number; frameOffset?: number; frameCount?: number }>) {
 		const offset = options.frameOffset ?? 0;
 		target.set(this.channels[options.planeIndex].subarray(offset, offset + (options.frameCount ?? 480)));
 	}
-	close(): void { assert.equal(this.closed, false); this.closed = true; }
+	close() { assert.equal(this.closed, false); this.closed = true; }
 }
 
 function nativeProcessor() {

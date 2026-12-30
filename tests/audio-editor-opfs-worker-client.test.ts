@@ -25,14 +25,14 @@ class FakeWorker implements OpfsWorkerLike {
 		this.#respond = respond;
 	}
 
-	postMessage(message: PostedMessage, transfer: readonly Transferable[] = []): void {
+	postMessage(message: PostedMessage, transfer: readonly Transferable[] = []) {
 		this.posted.push(message);
 		(this.transfers as Transferable[][]).push([...transfer]);
 		const response = this.#respond(message);
 		if (response) queueMicrotask(() => this.emit('message', { data: { id: message.id, ...response } }));
 	}
 
-	addEventListener(type: string, listener: (event: MessageEvent) => void): void {
+	addEventListener(type: string, listener: (event: MessageEvent) => void) {
 		let listeners = this.#listeners.get(type);
 		if (!listeners) {
 			listeners = new Set();
@@ -41,9 +41,9 @@ class FakeWorker implements OpfsWorkerLike {
 		listeners.add(listener);
 	}
 
-	terminate(): void { this.terminated += 1; }
+	terminate() { this.terminated += 1; }
 
-	emit(type: string, event: Record<string, unknown>): void {
+	emit(type: string, event: Record<string, unknown>) {
 		for (const listener of this.#listeners.get(type) ?? []) listener(event as unknown as MessageEvent);
 	}
 }

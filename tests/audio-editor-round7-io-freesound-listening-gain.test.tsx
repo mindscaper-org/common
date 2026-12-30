@@ -108,7 +108,7 @@ class PreviewAudio extends EventTarget {
 	preload = '';
 	playCount = 0;
 	constructor(public src: string) { super(); }
-	play(): Promise<void> { this.playCount += 1; return Promise.resolve(); }
-	pause(): void {}
-	load(): void {}
+	play() { this.playCount += 1; return Promise.resolve(); }
+	pause() {}
+	load() {}
 }

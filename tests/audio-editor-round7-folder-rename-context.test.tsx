@@ -20,8 +20,8 @@ void test('folder rename retains the native text context menu and its draft', as
 	const noop = () => undefined;
 	try {
 		await act(async () => root.render(<TrackFolderRow row={row} plan={{ folderRows: [row] }}
-			copy={ENGLISH_COPY} blocked={false} selected={true} activeFolderId="folder" panelWidth={180}
-			editing={true} onSelect={noop} onKeyDown={noop} onToggleCollapsed={noop} onSetFlag={noop}
+			copy={ENGLISH_COPY} blocked={false} selected activeFolderId="folder" panelWidth={180}
+			editing onSelect={noop} onKeyDown={noop} onToggleCollapsed={noop} onSetFlag={noop}
 			onMenu={(...args: unknown[]) => { menus.push(args); }} onRename={noop} onDropNode={noop} />));
 		const folder = dom.one('[data-track-folder-row]');
 		const input = dom.one('input');

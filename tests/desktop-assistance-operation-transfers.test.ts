@@ -20,9 +20,9 @@ const CLAIM_ID = '2'.repeat(40);
 class Port extends EventEmitter implements HelperDataPlaneIoPort {
 	peer: Port | null = null;
 	closed = false;
-	postMessage(message: unknown): void { queueMicrotask(() => this.peer?.emit('message', structuredClone(message))); }
-	start(): void {}
-	close(): void { this.closed = true; }
+	postMessage(message: unknown) { queueMicrotask(() => this.peer?.emit('message', structuredClone(message))); }
+	start() {}
+	close() { this.closed = true; }
 }
 
 function portPair(): readonly [Port, Port] {

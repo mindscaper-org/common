@@ -536,13 +536,13 @@ class Port extends EventEmitter implements HelperDataPlaneIoPort {
 	peer: Port | null = null;
 	readonly pending: unknown[] = [];
 	started = false;
-	postMessage(message: unknown): void { queueMicrotask(() => this.peer?.accept(message)); }
-	start(): void {
+	postMessage(message: unknown) { queueMicrotask(() => this.peer?.accept(message)); }
+	start() {
 		this.started = true;
 		for (const message of this.pending.splice(0)) this.emit('message', { data: message });
 	}
-	close(): void {}
-	accept(message: unknown): void {
+	close() {}
+	accept(message: unknown) {
 		if (!this.started) this.pending.push(message);
 		else this.emit('message', { data: message });
 	}

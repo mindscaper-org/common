@@ -18,17 +18,17 @@ class MidiTestWorker implements MidiRenderWorkerPort {
 
 	constructor(readonly onPost?: (worker: MidiTestWorker, request: MidiRenderWorkerRequest) => void) {}
 
-	postMessage(request: MidiRenderWorkerRequest): void {
+	postMessage(request: MidiRenderWorkerRequest) {
 		this.requests.push(request);
 		this.onPost?.(this, request);
 	}
 
-	addEventListener(type: string, listener: (event: MessageEvent) => void): void {
+	addEventListener(type: string, listener: (event: MessageEvent) => void) {
 		this.listeners.set(type, listener);
 	}
 
-	emit(type: string, data?: unknown): void { this.listeners.get(type)?.(new MessageEvent(type, { data })); }
-	terminate(): void { this.terminations++; }
+	emit(type: string, data?: unknown) { this.listeners.get(type)?.(new MessageEvent(type, { data })); }
+	terminate() { this.terminations++; }
 }
 
 test('a MIDI worker can return a valid result after an unrelated or malformed message', async t => {

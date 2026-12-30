@@ -4,7 +4,7 @@ export function restoreTestProperty(
 	target: object,
 	property: PropertyKey,
 	original: PropertyDescriptor | undefined,
-): void {
+) {
 	if (original) Object.defineProperty(target, property, original);
 	else Reflect.deleteProperty(target, property);
 }

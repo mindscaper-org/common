@@ -155,15 +155,15 @@ class ReadyContext {
 	capture: ReadyCapture | null = null;
 	resumeCalls = 0;
 	suspendCalls = 0;
-	async suspend(): Promise<void> { this.suspendCalls += 1; this.state = 'suspended'; }
+	async suspend() { this.suspendCalls += 1; this.state = 'suspended'; }
 	createGain() { return new ReadyNode(); }
-	async resume(): Promise<void> {
+	async resume() {
 		this.resumeCalls += 1;
 		this.state = 'running';
 		this.capture?.emit({ type: 'audio-chunk', frameOffset: 0, frames: 1, channels: [Float32Array.of(0.5)] });
 		this.capture?.emit({ type: 'done', frames: 1 });
 	}
-	async close(): Promise<void> { this.state = 'closed'; }
+	async close() { this.state = 'closed'; }
 }
 
 class ReadyCapture extends ReadyNode {
@@ -182,7 +182,7 @@ class ReadyCapture extends ReadyNode {
 	private startFrame: unknown;
 	private resolveStartRequested!: () => void;
 	readonly startRequested = new Promise<void>((resolve) => { this.resolveStartRequested = resolve; });
-	arm(): void { this.emit({ type: 'capture-armed', startFrame: this.startFrame }); }
+	arm() { this.emit({ type: 'capture-armed', startFrame: this.startFrame }); }
 	constructor(context: ReadyContext) { super(); context.capture = this; }
-	emit(data: Readonly<Record<string, unknown>>): void { this.port.onmessage?.({ data }); }
+	emit(data: Readonly<Record<string, unknown>>) { this.port.onmessage?.({ data }); }
 }

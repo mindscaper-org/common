@@ -24,7 +24,7 @@ async function withScheduler(value: unknown, run: (timerCalls: () => number) => 
 
 test('pixel task yield preserves the native scheduler receiver and joins its controlled continuation', OPTIONS, async () => {
 	const entered = deferred<void>(), release = deferred<void>(); let calls = 0;
-	const scheduler = { yield(this: unknown): Promise<void> {
+	const scheduler = { yield(this: unknown) {
 		assert.equal(this, scheduler); calls++; entered.resolve(); return release.promise;
 	} };
 	await withScheduler(scheduler, async timerCalls => {

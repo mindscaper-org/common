@@ -35,7 +35,7 @@ test('custom-toolbar edit labels preserve authored dollar and brace tokens', () 
 test('folder identity and destructive project-bin confirmation insert each value once', () => {
 	const project = createSoundscaperProject({ id: 'literal-folder', primarySequenceId: 'main', trackFolders: [{ id: 'folder', name }], tracks: [createAudioTrack({ id: 'track' })], sequences: [{ id: 'main', trackNodes: [{ kind: 'folder', id: 'folder', parentFolderId: null }, { kind: 'track', id: 'track', parentFolderId: 'folder' }] }] });
 	const plan = planTrackListRows(createDocumentTrackFolderSnapshot(project), project.tracks, project.trackFolders);
-	const folder = renderToStaticMarkup(<TrackFolderRow row={plan.folderRows[0]} plan={plan} copy={ENGLISH_COPY} blocked={false} selected={true} activeFolderId="folder" panelWidth={240} editing={false} onSelect={noop} onKeyDown={noop} onToggleCollapsed={noop} onSetFlag={noop} onMenu={noop} onRename={noop} onDropNode={noop} />);
+	const folder = renderToStaticMarkup(<TrackFolderRow row={plan.folderRows[0]} plan={plan} copy={ENGLISH_COPY} blocked={false} selected activeFolderId="folder" panelWidth={240} editing={false} onSelect={noop} onKeyDown={noop} onToggleCollapsed={noop} onSetFlag={noop} onMenu={noop} onRename={noop} onDropNode={noop} />);
 	assert.ok(folder.includes(`aria-label="Folder ${escaped}, level 1"`));
 	const prompt = renderToStaticMarkup(<ProjectBinRemoveDialog name={name} count={4} copy={{ ...ENGLISH_COPY, projectBinRemoveConfirm: 'Remove {name} with {count} instances?' }} disabled={false} onCancel={noop} onConfirm={noop} />);
 	assert.ok(prompt.includes(`Remove ${escaped} with 4 instances?`));

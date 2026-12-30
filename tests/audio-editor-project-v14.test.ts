@@ -136,7 +136,7 @@ test('unreported video characteristics are explicit and do not claim ownership',
 test('current validation rejects source-characteristic drift instead of repairing it', () => {
 	const project = folderProject();
 	const missing = structuredClone(project) as Record<string, unknown>;
-	delete ((missing.sources as Record<string, unknown>[])[0]).characteristics;
+	delete (missing.sources as Record<string, unknown>[])[0].characteristics;
 	assert.throws(() => validateVideoSourceCharacteristicsV14(missing), /characteristics.*required/iu);
 	assert.throws(() => validateCurrentAudioEditorProject(missing), /owned feature|characteristics/iu);
 

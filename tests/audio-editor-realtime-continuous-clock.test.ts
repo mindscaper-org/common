@@ -60,7 +60,7 @@ class MockRealtimeAudioContext {
 
 	createGain() { return new MockNode(); }
 
-	async resume(): Promise<void> {
+	async resume() {
 		this.state = 'running';
 		this.capture?.emit({
 			type: 'audio-chunk', frameOffset: 0, frames: 1,
@@ -72,12 +72,12 @@ class MockRealtimeAudioContext {
 		});
 	}
 
-	async suspend(): Promise<void> {
+	async suspend() {
 		this.suspendCalls += 1;
 		this.state = 'suspended';
 	}
 
-	async close(): Promise<void> {
+	async close() {
 		this.closeCalls += 1;
 		this.state = 'closed';
 	}
@@ -102,7 +102,7 @@ class MockCaptureNode extends MockNode {
 		queueMicrotask(() => this.emit({ type: 'capture-ready' }));
 	}
 
-	emit(data: Readonly<Record<string, unknown>>): void {
+	emit(data: Readonly<Record<string, unknown>>) {
 		this.port.onmessage?.({ data });
 	}
 }
