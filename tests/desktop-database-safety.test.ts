@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, writeFileSync, rmSync, existsSync, linkSync, symlinkSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, writeFileSync, rmSync, existsSync, linkSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
@@ -16,9 +15,10 @@ import { emptySoundscaperDesktopLibraryMetadata } from '../desktop/soundscaper-p
 import { initializeSoundscaperDeliveryDatabase } from '../desktop/soundscaper-delivery-database.ts';
 import { initializeFramescaperNativeServicesDatabaseV3 } from '../desktop/native-services-database-v3.ts';
 import { initializeFramescaperDesktopProjectLibraryLifecycleDatabase } from '../desktop/framescaper-project-library-database.ts';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 function fixture(t: test.TestContext): string {
-	const root = mkdtempSync(join(tmpdir(), 'scape-database-safety-'));
+	const root = allocateTestTempDirectorySync('scape-database-safety-');
 	t.after(() => rmSync(root, { recursive: true, force: true }));
 	return join(root, 'library.sqlite3');
 }

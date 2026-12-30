@@ -2,9 +2,12 @@
 
 import assert from 'node:assert/strict';
 import {
-	mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync,
+	mkdirSync,
+	readFileSync,
+	rmSync,
+	symlinkSync,
+	writeFileSync,
 } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -25,6 +28,7 @@ import {
 	verifyWitnesses,
 	witnessFile,
 } from '../native/common/build-recipe-security.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 test('build-recipe security canonicalizes and deeply freezes admitted data', () => {
 	assert.equal(canonicalJson({ z: 1, a: [3, { b: 2 }] }), '{"a":[3,{"b":2}],"z":1}');
@@ -157,7 +161,7 @@ test('build-recipe security authenticates exact tool-role receipts', (context) =
 });
 
 function fixtureRoot(context) {
-	const root = mkdtempSync(join(tmpdir(), 'build-recipe-security-'));
+	const root = allocateTestTempDirectorySync('build-recipe-security-');
 	context.after(() => rmSync(root, { recursive: true, force: true }));
 	return root;
 }

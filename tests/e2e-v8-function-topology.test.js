@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Session } from 'node:inspector';
 import test from 'node:test';
@@ -10,12 +9,13 @@ import { pathToFileURL } from 'node:url';
 import { runInThisContext } from 'node:vm';
 
 import { validateE2ERawV8Topology } from '../scripts/lib/e2e-v8-topology.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const SOURCE = 'function collision(){return 1}';
 const ANONYMOUS_SOURCE = '()=>1';
 
 test('a script root and explicit function may share one required source span', async (t) => {
-	const workspace = mkdtempSync(join(tmpdir(), 'soundscaper-v8-function-topology-'));
+	const workspace = allocateTestTempDirectorySync('soundscaper-v8-function-topology-');
 	t.after(() => rmSync(workspace, { recursive: true, force: true }));
 	const artifactRoot = join(workspace, 'artifacts');
 	const artifactPath = 'executables/collision.js';

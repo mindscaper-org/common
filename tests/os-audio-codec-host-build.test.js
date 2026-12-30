@@ -4,10 +4,12 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import {
-	mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync,
+	mkdirSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
 } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import test from 'node:test';
 import { createSync } from 'tar';
@@ -22,6 +24,7 @@ import {
 	osAudioCodecHostBuildPlanIdentity,
 } from '../scripts/lib/os-audio-codec-host-build.mjs';
 import { collectExtractedSourceTree } from '../native/framescaper-media-host/build/source-authentication.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const NATIVE_ROOT = join(ROOT, 'native/os-audio-codec-host');
@@ -397,7 +400,7 @@ test('every Windows translation unit in the codec build suppresses the min and m
 });
 
 async function electronHeaderFixture(context) {
-	const root = mkdtempSync(join(tmpdir(), 'soundscaper-codec-host-headers-'));
+	const root = allocateTestTempDirectorySync('soundscaper-codec-host-headers-');
 	context.after(() => rmSync(root, { recursive: true, force: true }));
 	const sourceRoot = join(root, 'node_headers');
 	const nodeApiPath = join(sourceRoot, 'include/node/node_api.h');

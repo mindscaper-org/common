@@ -2,12 +2,12 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 
 import { staticRouteGeneratorArguments } from './helpers/static-route-generator-subprocess.ts';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 interface V8Profile {
 	readonly result: readonly {
@@ -20,7 +20,7 @@ interface V8Profile {
 }
 
 test('route generator test subprocess uses the same mapped TypeScript representation as Node tests', () => {
-	const root = mkdtempSync(join(tmpdir(), 'scape-route-coverage-'));
+	const root = allocateTestTempDirectorySync('scape-route-coverage-');
 	try {
 		const outputRoot = join(root, 'site');
 		const coverageRoot = join(root, 'coverage');

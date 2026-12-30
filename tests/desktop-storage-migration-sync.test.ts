@@ -2,18 +2,27 @@
 
 import assert from 'node:assert/strict';
 import {
-	constants as fsConstants, copyFileSync, lstatSync, mkdirSync, mkdtempSync,
-	readFileSync, readSync, readdirSync, renameSync, rmSync, symlinkSync, writeFileSync,
+	constants as fsConstants,
+	copyFileSync,
+	lstatSync,
+	mkdirSync,
+	readFileSync,
+	readSync,
+	readdirSync,
+	renameSync,
+	rmSync,
+	symlinkSync,
+	writeFileSync,
 } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 
 import { migrateDesktopStorageEntriesSync } from '../desktop/desktop-storage-migration-sync.ts';
 import { fixtureError } from './helpers/fixture-error.ts';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 function fixture(context: TestContext) {
-	const root = mkdtempSync(join(tmpdir(), 'scape-storage-sync-'));
+	const root = allocateTestTempDirectorySync('scape-storage-sync-');
 	context.after(() => rmSync(root, { recursive: true, force: true }));
 	return { root, source: join(root, 'source'), destination: join(root, 'xdg', 'browser') };
 }

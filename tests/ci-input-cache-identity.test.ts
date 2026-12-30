@@ -1,12 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 
 import { ciInputCacheIdentity, dependencyWorkspaceRoots, npmVersionCommand } from '../scripts/lib/ci-input-cache-identity.ts';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 test('every locked npm link targets an authenticated checkout workspace', () => {
 	const root = resolve(import.meta.dirname, '..');
@@ -32,7 +32,7 @@ test('Windows cache identity invokes the npm batch shim through cmd with a const
 });
 
 test('installed dependency identities bind manifests, patches, toolchain, host and installation policy', t => {
-	const root = mkdtempSync(join(tmpdir(), 'ci-input-identity-'));
+	const root = allocateTestTempDirectorySync('ci-input-identity-');
 	t.after(() => rmSync(root, { recursive: true, force: true }));
 	for (const directory of ['handbook', 'patches/npm', 'scripts/lib']) mkdirSync(join(root, directory), { recursive: true });
 	const inputs: Record<string, string> = {
@@ -58,7 +58,7 @@ test('installed dependency identities bind manifests, patches, toolchain, host a
 });
 
 test('Firefox identity binds the installed Playwright engine revision and verifier while excluding runtime registration state', t => {
-	const root = mkdtempSync(join(tmpdir(), 'ci-firefox-identity-'));
+	const root = allocateTestTempDirectorySync('ci-firefox-identity-');
 	t.after(() => rmSync(root, { recursive: true, force: true }));
 	for (const directory of ['node_modules/playwright-core', 'scripts/lib']) mkdirSync(join(root, directory), { recursive: true });
 	for (const file of ['package-lock.json', 'scripts/ci-input-cache.mjs', 'scripts/lib/verified-ci-input-tree.ts', 'scripts/lib/ci-input-cache-identity.ts', 'node_modules/playwright-core/package.json']) writeFileSync(join(root, file), '{}');

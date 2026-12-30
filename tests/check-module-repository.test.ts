@@ -2,14 +2,14 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { collectRepositoryModulePlan, readModuleExecutionPlan } from '../scripts/lib/check-module-repository.ts';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 function fixture(): { root: string; write: (file: string, source: string) => void; git: (...args: string[]) => string } {
-	const root = mkdtempSync(join(tmpdir(), 'scape-module-repository-'));
+	const root = allocateTestTempDirectorySync('scape-module-repository-');
 	const write = (file: string, source: string): void => {
 		mkdirSync(dirname(join(root, file)), { recursive: true });
 		writeFileSync(join(root, file), source);
@@ -141,7 +141,7 @@ test('ignored build output cannot stale a valid execution plan', () => {
 
 test('execution fingerprints are portable between clean checkouts of the same revision', () => {
 	const { root } = fixture();
-	const copy = mkdtempSync(join(tmpdir(), 'scape-module-repository-copy-'));
+	const copy = allocateTestTempDirectorySync('scape-module-repository-copy-');
 	try {
 		const plan = collectRepositoryModulePlan(root, { modules: ['imaging'] });
 		execFileSync('git', ['clone', '--quiet', '--no-hardlinks', root, copy]);

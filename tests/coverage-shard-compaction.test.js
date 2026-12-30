@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -10,6 +10,7 @@ import test, { after } from 'node:test';
 
 import { browserCoverageProfile } from '../scripts/lib/browser-coverage-profile.mjs';
 import { compactV8Coverage, coverageUrlFilter } from '../scripts/lib/v8-coverage-compaction.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const REPOSITORY_ROOT = resolve(import.meta.dirname, '..');
 const C8 = resolve(REPOSITORY_ROOT, 'node_modules/.bin/c8');
@@ -244,7 +245,7 @@ function writeProfile(directory, name, profile) {
 }
 
 function makeWorkspace() {
-	const workspace = mkdtempSync(join(tmpdir(), 'soundscaper-coverage-shard-'));
+	const workspace = allocateTestTempDirectorySync('soundscaper-coverage-shard-');
 	workspaces.push(workspace);
 	return workspace;
 }

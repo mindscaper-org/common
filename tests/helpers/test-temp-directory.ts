@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { mkdtempSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -28,6 +29,11 @@ export async function withTestTempDirectory<Value>(
 /** Create a fixture directory whose lifetime the caller manages. */
 export function allocateTestTempDirectory(prefix: string): Promise<string> {
 	return mkdtemp(join(tmpdir(), prefix));
+}
+
+/** Create a fixture directory for a caller that owns synchronous cleanup. */
+export function allocateTestTempDirectorySync(prefix: string): string {
+	return mkdtempSync(join(tmpdir(), prefix));
 }
 
 function removeTempDirectory(directory: string): Promise<void> {

@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test, { after } from 'node:test';
 
@@ -20,6 +19,7 @@ import {
 } from '../scripts/lib/e2e-coverage-contract.mjs';
 import { e2eExecutableCoverageKey } from '../scripts/lib/e2e-coverage-integrity.mjs';
 import { createCommittedRepositoryFixture } from './helpers/committed-repository-fixture.ts';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const repositoryFiles = new Map(E2E_COVERAGE_CONFIGURATION.requiredSurfaces.flatMap((_surface, index) => (
 	index === 2 ? [] : [[`src/surface-${index}.js`, `export const surface${index} = true;\n`]]
@@ -295,7 +295,7 @@ test('incompatible coverage maps and stale revisions cannot be combined', () => 
 });
 
 function makeFixture({ sharedBrowserSource = false } = {}) {
-	const workspace = mkdtempSync(join(tmpdir(), 'soundscaper-e2e-contract-'));
+	const workspace = allocateTestTempDirectorySync('soundscaper-e2e-contract-');
 	workspaces.push(workspace);
 	const sourceRevision = repositoryFixture.copyTo(workspace);
 	const artifactRoot = join(workspace, 'coverage/e2e');

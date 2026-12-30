@@ -1,16 +1,16 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { rmSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
 import { claimPathExclusively, renameIntoPlaceExclusively } from '../scripts/lib/exclusive-rename.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 function scratchRoot(context) {
-	const root = mkdtempSync(join(tmpdir(), 'exclusive-rename-'));
+	const root = allocateTestTempDirectorySync('exclusive-rename-');
 	context.after(() => rmSync(root, { recursive: true, force: true }));
 	return root;
 }

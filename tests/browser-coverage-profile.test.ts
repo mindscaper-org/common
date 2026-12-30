@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import test, { after } from 'node:test';
@@ -23,6 +22,7 @@ import {
 	withoutRepeatedSourceMaps,
 } from '../scripts/lib/browser-coverage-profile.mjs';
 import { isUnmappedBrowserSourceMap } from '../scripts/lib/browser-dynamic-coverage-sources.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const ORIGIN = 'http://127.0.0.1:4322';
 const CHUNK = 'console.log(1);\nexport const measured = 2;\n';
@@ -533,7 +533,7 @@ function fakeContext(pages: FakePage[], serviceWorker?: { source: string, url: s
 }
 
 function makeWorkspace(): string {
-	const workspace = mkdtempSync(join(tmpdir(), 'soundscaper-browser-coverage-'));
+	const workspace = allocateTestTempDirectorySync('soundscaper-browser-coverage-');
 	workspaces.push(workspace);
 	for (const root of [workspace, join(workspace, 'payload')]) {
 		mkdirSync(join(root, 'config'), { recursive: true });

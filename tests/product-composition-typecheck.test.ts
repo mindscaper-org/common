@@ -1,15 +1,15 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 import ts from 'typescript';
 import { createProductCompilerHost } from '../scripts/lib/product-compiler-host.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 test('composed typechecking diagnoses incompatible replacement arguments and return values', () => {
-	const root = mkdtempSync(join(tmpdir(), 'scape-composition-'));
+	const root = allocateTestTempDirectorySync('scape-composition-');
 	try {
 		writeFileSync(join(root, 'consumer.ts'), [
 			"import { run } from './runtime.ts';",

@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 
@@ -14,6 +13,7 @@ import {
 	requiredLinuxNativeSkipError,
 	requiresLinuxNativeTestExecution,
 } from '../scripts/lib/required-linux-native-tests.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 test('required Linux native mode rejects every implicit prerequisite skip', () => {
 	assert.equal(requiresLinuxNativeTestExecution(
@@ -74,7 +74,7 @@ test('the reporter accepts reviewed non-native skips', async () => {
 });
 
 test('the custom reporter records an in-scope implicit skip for its parent process', (context) => {
-	const directory = mkdtempSync(join(tmpdir(), 'soundscaper-required-native-reporter-'));
+	const directory = allocateTestTempDirectorySync('soundscaper-required-native-reporter-');
 	context.after(() => rmSync(directory, { recursive: true, force: true }));
 	const fixture = join(directory, 'native-pipewire-backend.test.js');
 	const report = join(directory, 'required-native-skips.txt');

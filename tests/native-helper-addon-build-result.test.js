@@ -4,9 +4,14 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
 import {
-	chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync,
+	chmodSync,
+	cpSync,
+	mkdirSync,
+	readFileSync,
+	readdirSync,
+	rmSync,
+	writeFileSync,
 } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 
@@ -30,11 +35,12 @@ import {
 	FIXTURE_PLUGIN_SUFFIX,
 	FIXTURE_PLUGIN_VARIANTS,
 } from '../scripts/lib/native-fixture-plugins.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const repositoryRoot = resolve(import.meta.dirname, '..');
 
 function createCheckoutFixture() {
-	const root = mkdtempSync(join(tmpdir(), 'soundscaper-native-helper-checkout-'));
+	const root = allocateTestTempDirectorySync('soundscaper-native-helper-checkout-');
 	mkdirSync(join(root, 'config'), { recursive: true });
 	cpSync(join(repositoryRoot, NATIVE_HELPER_ADDON_ROOT), join(root, NATIVE_HELPER_ADDON_ROOT), {
 		recursive: true,
@@ -58,7 +64,7 @@ function createCheckoutFixture() {
 
 async function createResult(repository, target = 'win-arm64', payload = Buffer.from('target-native addon'),
 	sourceRevision = gitRevision(repository)) {
-	const parent = mkdtempSync(join(tmpdir(), 'soundscaper-native-helper-result-'));
+	const parent = allocateTestTempDirectorySync('soundscaper-native-helper-result-');
 	const payloadPath = join(parent, 'soundscaper_helper.node');
 	const fixtureRoot = join(parent, 'fixtures');
 	const buildResultRoot = join(parent, 'result');

@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test, { after } from 'node:test';
 
@@ -15,6 +14,7 @@ import {
 } from '../scripts/lib/e2e-coverage-integrity.mjs';
 import { createCommittedRepositoryFixture } from './helpers/committed-repository-fixture.ts';
 import { copyQualifiedNodeEvidence, readQualifiedNodeEvidenceIndex } from '../scripts/lib/e2e-coverage-node-transport.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const BROWSER = 'browser-chromium-soundscaper-renderer';
 const MAIN = 'nightly-electron-soundscaper-main';
@@ -128,7 +128,7 @@ test('the builder validates retained per-run package and executable provenance',
 });
 
 function makeFixture() {
-	const workspace = mkdtempSync(join(tmpdir(), 'soundscaper-e2e-builder-'));
+	const workspace = allocateTestTempDirectorySync('soundscaper-e2e-builder-');
 	workspaces.push(workspace);
 	const repositoryRoot = join(workspace, 'repository');
 	const captureRoot = join(workspace, 'capture');

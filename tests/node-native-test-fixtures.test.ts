@@ -1,16 +1,16 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 
 import { nativeTestFixtureRecipes, selectedNativeTestFixtures } from '../scripts/lib/node-native-test-fixture-recipes.ts';
 import { NATIVE_TEST_FIXTURE_ENV, copyNativeTestFixture, prepareNativeTestFixtures } from '../scripts/lib/node-native-test-fixtures.ts';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 function fixture(context: TestContext) {
-	const root = mkdtempSync(join(tmpdir(), 'native-test-sharing-'));
+	const root = allocateTestTempDirectorySync('native-test-sharing-');
 	context.after(() => rmSync(root, { recursive: true, force: true }));
 	const repositoryRoot = join(root, 'repository');
 	for (const recipe of Object.values(nativeTestFixtureRecipes(repositoryRoot, {}))) {

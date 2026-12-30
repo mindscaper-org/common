@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
 
@@ -20,6 +19,7 @@ import {
 	macroDynamicCoverageScript,
 } from '../scripts/lib/macro-dynamic-coverage.mjs';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const REPOSITORY_ROOT = resolve(import.meta.dirname, '..');
 const PRELUDE = 'import "https://soundscaper.org/assets/sandbox-prelude-abc123.js";';
@@ -109,7 +109,7 @@ test('macro dynamic coverage maps fixed lines and leaves only the author span un
 });
 
 test('macro dynamic coverage maps fixed lines from a Windows CRLF checkout', () => {
-	const repositoryRoot = mkdtempSync(join(tmpdir(), 'soundscaper-macro-coverage-'));
+	const repositoryRoot = allocateTestTempDirectorySync('soundscaper-macro-coverage-');
 	try {
 		const fixedPath = join(repositoryRoot, MACRO_FIXED_COVERAGE_SOURCE_PATH);
 		const fixedSource = readFileSync(resolve(REPOSITORY_ROOT, MACRO_FIXED_COVERAGE_SOURCE_PATH), 'utf8')

@@ -2,15 +2,15 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const repository = resolve(import.meta.dirname, '..');
 
 function fixture(browser: boolean, toolingBrowser: boolean) {
-	const root = mkdtempSync(join(tmpdir(), 'module-command-execution-'));
+	const root = allocateTestTempDirectorySync('module-command-execution-');
 	const write = (file: string, content: string): void => {
 		mkdirSync(dirname(join(root, file)), { recursive: true });
 		writeFileSync(join(root, file), content);

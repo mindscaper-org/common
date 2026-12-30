@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import test, { type TestContext } from 'node:test';
@@ -12,6 +11,7 @@ import { validateNativeSourceWitnesses } from '../scripts/lib/e2e-native-source-
 import { sha256Digest, stableSha256Digest } from '../scripts/lib/e2e-coverage-integrity.mjs';
 import { E2E_REPOSITORY_URL_PREFIX } from '../scripts/lib/e2e-coverage-prefixes.mjs';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const surface = 'browser-chromium-soundscaper-renderer';
 const otherSurface = 'browser-chromium-framescaper-renderer';
@@ -30,7 +30,7 @@ function vlq(value: number): string {
 }
 
 function fixture(t: TestContext, generated: string, options: { original?: string; originalLine?: (line: number) => number | null; ownedColumn?: (line: number, column: number) => boolean } = {}) {
-	const root = mkdtempSync(join(tmpdir(), 'native-source-witness-'));
+	const root = allocateTestTempDirectorySync('native-source-witness-');
 	t.after(() => rmSync(root, { recursive: true, force: true }));
 	mkdirSync(join(root, 'raw')); mkdirSync(join(root, 'executables'));
 	const artifactPath = 'executables/witness.mjs'; const executable = join(root, artifactPath);

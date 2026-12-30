@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { delimiter, join } from 'node:path';
 import test from 'node:test';
 import { equivalentPullRequestRun } from '../scripts/quality-equivalent-pull-request.ts';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const head = 'a'.repeat(40);
 const base = 'b'.repeat(40);
@@ -33,7 +33,7 @@ test('a partial or different merge plan, foreign fork, or abandoned run leaves t
 });
 
 test('only an equivalent Quality plan publishes an empty selection and defers the push coverage', { skip: process.platform === 'win32' }, context => {
-	const root = mkdtempSync(join(tmpdir(), 'quality-equivalent-pr-'));
+	const root = allocateTestTempDirectorySync('quality-equivalent-pr-');
 	context.after(() => rmSync(root, { recursive: true, force: true }));
 	const git = (...args: string[]) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
 	const commit = (message: string): string => {

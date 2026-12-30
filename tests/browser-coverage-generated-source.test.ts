@@ -3,8 +3,7 @@
 import assert from 'node:assert/strict';
 import { fixtureSha256 as hash } from './helpers/fixture-sha256.ts';
 import { EventEmitter } from 'node:events';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test, { after } from 'node:test';
@@ -13,6 +12,7 @@ import { createBrowserCoverageCollector } from '../scripts/lib/browser-coverage-
 import { absoluteSourceMapSources } from '../scripts/lib/build-source-map-relocation.mjs';
 import { repositoryRevision } from '../scripts/lib/e2e-coverage-integrity.mjs';
 import { normalizeE2ESourceMap } from '../scripts/lib/e2e-coverage-source-maps.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const ORIGIN = 'http://127.0.0.1:4322';
 const REPOSITORY_ROOT = fileURLToPath(new URL('../', import.meta.url));
@@ -23,7 +23,7 @@ after(() => {
 });
 
 test('queried Vite loader sources stay generated across collection and build evidence', async () => {
-	const workspace = mkdtempSync(join(tmpdir(), 'soundscaper-generated-browser-source-'));
+	const workspace = allocateTestTempDirectorySync('soundscaper-generated-browser-source-');
 	workspaces.push(workspace);
 	const built = join(workspace, 'soundscaper');
 	const mapDirectory = join(built, 'assets');

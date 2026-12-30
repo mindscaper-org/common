@@ -1,14 +1,14 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { cpSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 
 import { auditFramescaperMediaHost } from '../scripts/lib/framescaper-media-host-build.mjs';
 import { auditFramescaperOpenFxHost } from '../scripts/lib/framescaper-openfx-host-build.mjs';
 import { auditNativeHelperAddon } from '../scripts/lib/native-helper-addon-build.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const repositoryRoot = resolve(import.meta.dirname, '..');
 
@@ -17,7 +17,7 @@ const repositoryRoot = resolve(import.meta.dirname, '..');
  * source tree can be audited without mutating the shared working tree.
  */
 function stageRoot(paths, mutate) {
-	const root = mkdtempSync(join(tmpdir(), 'native-source-closure-'));
+	const root = allocateTestTempDirectorySync('native-source-closure-');
 	try {
 		for (const path of paths) {
 			cpSync(join(repositoryRoot, path), join(root, path), { recursive: true });

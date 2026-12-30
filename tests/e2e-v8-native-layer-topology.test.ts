@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import test, { type TestContext } from 'node:test';
@@ -10,6 +9,7 @@ import test, { type TestContext } from 'node:test';
 import { e2eExecutableCoverageKey, sha256Digest, stableSha256Digest } from '../scripts/lib/e2e-coverage-integrity.mjs';
 
 import { validateE2ERawV8Topology as validate } from '../scripts/lib/e2e-v8-topology.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 const nativePath = 'src/native.ts', nodePath = 'src/node.ts';
 const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 interface Fn { functionName: string; isBlockCoverage: boolean; ranges: { startOffset: number; endOffset: number; count: number }[] }
@@ -22,7 +22,7 @@ function fixture(context: TestContext, mixed = false) {
 }
 
 function actual(context: TestContext, source: string, owner: (row: number, column: number) => number, mixed: boolean) {
-	const root = mkdtempSync(join(tmpdir(), 'native-layer-projection-'));
+	const root = allocateTestTempDirectorySync('native-layer-projection-');
 	context.after(() => rmSync(root, { recursive: true, force: true }));
 	mkdirSync(join(root, 'raw')); writeFileSync(join(root, 'module.mjs'), source);
 	execFileSync(process.execPath, [join(root, 'module.mjs')], { env: { ...process.env, NODE_V8_COVERAGE: join(root, 'raw') } });

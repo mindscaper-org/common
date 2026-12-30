@@ -1,17 +1,17 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { createAudacitySqlitePageReader } from '../src/common/editor/audacity-sqlite-page-reader.ts';
 import { AUP3_SAMPLE_FORMAT, createAup3Fixture } from './aup3-fixture.js';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 test('page recovery stops before a freed overflow page instead of resurrecting deleted audio', async () => {
-	const directory = mkdtempSync(join(tmpdir(), 'scape-aup3-free-'));
+	const directory = allocateTestTempDirectorySync('scape-aup3-free-');
 	try {
 		const source = join(directory, 'freelist.aup3');
 		writeFileSync(source, await createAup3Fixture({ tracks: [{ clips: [
@@ -41,7 +41,7 @@ test('page recovery stops before a freed overflow page instead of resurrecting d
 });
 
 for (const pageSize of [512, 65536]) test(`asynchronous page recovery preserves PCM bytes and formats with ${pageSize}-byte pages`, async () => {
-	const directory = mkdtempSync(join(tmpdir(), 'scape-page-formats-'));
+	const directory = allocateTestTempDirectorySync('scape-page-formats-');
 	try {
 		const source = join(directory, 'formats.aup3');
 		writeFileSync(source, await createAup3Fixture({ tracks: [{ clips: Object.values(AUP3_SAMPLE_FORMAT).map(sampleFormat => ({

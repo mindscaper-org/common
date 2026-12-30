@@ -3,10 +3,10 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const COMMON = join(ROOT, 'native/common');
@@ -19,7 +19,7 @@ test('the neutral native SHA-256 core preserves every domain adapter boundary', 
 		context.skip('A C++ compiler is not installed on this source-audit host.');
 		return;
 	}
-	const directory = mkdtempSync(join(tmpdir(), 'native-common-sha256-'));
+	const directory = allocateTestTempDirectorySync('native-common-sha256-');
 	context.after(() => rmSync(directory, { recursive: true, force: true }));
 	const executable = join(directory, 'sha256-fixture');
 	const compiled = spawnSync('c++', [

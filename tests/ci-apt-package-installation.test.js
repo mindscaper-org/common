@@ -2,12 +2,12 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const workflowDirectory = new URL('../.github/workflows/', import.meta.url);
 const helperPath = fileURLToPath(new URL('../scripts/ci-apt-install.sh', import.meta.url));
@@ -330,7 +330,7 @@ function unboundedPackageInstallSteps(workflow) {
 // The helper only ever reaches apt through `sudo timeout … apt-get`, so stubbing those
 // four commands on PATH exercises the real script without touching the host's packages.
 function createHarness({ installed, failuresBeforeSuccess = 0, mirrorList = [], slowAzure = false }) {
-	const root = mkdtempSync(join(tmpdir(), 'soundscaper-apt-'));
+	const root = allocateTestTempDirectorySync('soundscaper-apt-');
 	const binary = join(root, 'bin');
 	mkdirSync(binary);
 	const aptLog = join(root, 'apt.log');

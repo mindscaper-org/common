@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { delimiter, join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const revision = 'a'.repeat(40);
 const head = 'b'.repeat(40);
@@ -66,7 +66,7 @@ test('a direct next push hands its exact plan to a separately dispatched product
 
 function runHandoff(command: string, context: TestContext,
 	responses: Readonly<Record<string, unknown>>, environment: NodeJS.ProcessEnv = {}) {
-	const root = mkdtempSync(join(tmpdir(), 'scape-quality-handoff-'));
+	const root = allocateTestTempDirectorySync('scape-quality-handoff-');
 	context.after(() => rmSync(root, { force: true, recursive: true }));
 	const output = join(root, 'output');
 	writeFileSync(output, '');

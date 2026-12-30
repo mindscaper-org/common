@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
@@ -13,6 +12,7 @@ import {
 	type DependencyCommand,
 	type DependencyResult,
 } from '../scripts/ci-firefox-host-dependencies.ts';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const installed = 'All system dependencies are installed.\n';
@@ -87,7 +87,7 @@ test('the CLI identity is authenticated against the installed package and commit
 });
 
 test('a different installed or locked Playwright version refuses the dependency probe', () => {
-	const fixture = mkdtempSync(join(tmpdir(), 'firefox-dependency-pin-'));
+	const fixture = allocateTestTempDirectorySync('firefox-dependency-pin-');
 	try {
 		writeFileSync(join(fixture, 'package.json'), '{}');
 		const packages: Record<string, { version: string }> = {};

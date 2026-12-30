@@ -1,14 +1,14 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync, mkdirSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, rmSync, symlinkSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 
 import { neutralizeQualifiedNodeMap, rejectCoverageIgnoreDirectives, rejectUnsupportedNodeControlFlow } from '../scripts/lib/e2e-coverage-node-contract.mjs';
 import { copyQualifiedNodeEvidence, readQualifiedNodeEvidenceIndex } from '../scripts/lib/e2e-coverage-node-transport.mjs';
 import { sha256Digest } from '../scripts/lib/e2e-coverage-integrity.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 test('analysis removes only the authenticated terminal map comment, retaining UTF16 geometry and executable bytes', () => {
 	const body = 'export const value = "🎵";\n';
@@ -42,7 +42,7 @@ test('unsupported independent branch producers cannot qualify by collapsing runt
 });
 
 test('evidence transport preserves every raw byte and rejects stale hashes, unsafe locators and symbolic links', () => {
-	const root = mkdtempSync(join(tmpdir(), 'e2e-node-transport-'));
+	const root = allocateTestTempDirectorySync('e2e-node-transport-');
 	try {
 		const input = join(root, 'input'), output = join(root, 'output');
 		mkdirSync(join(input, 'captures'), { recursive: true });

@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 
@@ -16,11 +15,12 @@ import {
 	readNativeHelperAddonSourceManifest,
 	repinNativeHelperAddonSources,
 } from '../scripts/lib/native-helper-addon-build.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const repositoryRoot = resolve(import.meta.dirname, '..');
 
 function createFixture(mutate = () => undefined) {
-	const root = mkdtempSync(join(tmpdir(), 'soundscaper-native-addon-'));
+	const root = allocateTestTempDirectorySync('soundscaper-native-addon-');
 	const sourceRoot = join(root, NATIVE_HELPER_ADDON_ROOT, 'src');
 	mkdirSync(sourceRoot, { recursive: true });
 	writeFileSync(join(sourceRoot, 'addon.c'), 'int soundscaper_addon(void) { return 1; }\n');

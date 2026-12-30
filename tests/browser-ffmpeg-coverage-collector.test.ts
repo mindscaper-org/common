@@ -2,13 +2,13 @@
 
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import test, { after } from 'node:test';
 
 import { createBrowserCoverageCollector } from '../scripts/lib/browser-coverage-profile.mjs';
 import { browserFfmpegCoverageContract } from '../scripts/lib/browser-ffmpeg-coverage.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const ORIGIN = 'http://127.0.0.1:4322';
@@ -61,7 +61,7 @@ interface DynamicScriptFixture {
 }
 
 async function collectOrphan(dynamic: DynamicScriptFixture) {
-	const workspace = mkdtempSync(join(tmpdir(), 'soundscaper-ffmpeg-collector-'));
+	const workspace = allocateTestTempDirectorySync('soundscaper-ffmpeg-collector-');
 	workspaces.push(workspace);
 	const site = join(workspace, 'site');
 	mkdirSync(site, { recursive: true });

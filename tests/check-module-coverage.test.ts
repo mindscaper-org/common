@@ -2,13 +2,13 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { copyFileSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { analyzeModuleCoverage, productionModuleCoverageTargets, runModuleCoverageGate } from '../scripts/lib/check-module-coverage.ts';
 import { parseModulePolicy } from '../scripts/lib/module-policy.ts';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const root = '/repository';
 const first = 'src/common/imaging/first.ts';
@@ -77,7 +77,7 @@ test('module scope configuration cannot refer to a missing coverage budget', () 
 });
 
 test('module coverage requires usable V8 evidence before invoking a report', () => {
-	const directory = mkdtempSync(join(tmpdir(), 'scape-module-coverage-empty-'));
+	const directory = allocateTestTempDirectorySync('scape-module-coverage-empty-');
 	try {
 		assert.throws(() => runModuleCoverageGate(directory, join(directory, 'missing'), ['imaging'], policy), /coverage.*missing/u);
 		const raw = join(directory, 'raw');
@@ -89,7 +89,7 @@ test('module coverage requires usable V8 evidence before invoking a report', () 
 });
 
 test('c8 includes an owned file that no selected test loaded', () => {
-	const fixture = mkdtempSync(join(tmpdir(), 'scape-module-coverage-all-'));
+	const fixture = allocateTestTempDirectorySync('scape-module-coverage-all-');
 	const repository = fileURLToPath(new URL('..', import.meta.url));
 	try {
 		const loaded = 'src/common/imaging/loaded.js';

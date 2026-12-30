@@ -2,12 +2,12 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { chmodSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 
 import { createCommittedRepositoryFixture } from './helpers/committed-repository-fixture.ts';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const files = new Map([
 	['src/entry.js', 'export const value = 1;\n'],
@@ -18,7 +18,7 @@ const git = (root: string, ...arguments_: string[]): string => execFileSync('git
 }).trim();
 
 test('repository fixture copies isolate tracked bytes, Git objects, index and refs', context => {
-	const directory = mkdtempSync(join(tmpdir(), 'soundscaper-repository-copy-'));
+	const directory = allocateTestTempDirectorySync('soundscaper-repository-copy-');
 	const repository = createCommittedRepositoryFixture(files);
 	context.after(() => {
 		repository.dispose();
@@ -50,7 +50,7 @@ test('repository fixture copies isolate tracked bytes, Git objects, index and re
 });
 
 test('repository fixture disposal leaves copies usable and permits a fresh seed', context => {
-	const directory = mkdtempSync(join(tmpdir(), 'soundscaper-repository-reset-'));
+	const directory = allocateTestTempDirectorySync('soundscaper-repository-reset-');
 	const repository = createCommittedRepositoryFixture(files);
 	context.after(() => {
 		repository.dispose();
@@ -68,7 +68,7 @@ test('repository fixture disposal leaves copies usable and permits a fresh seed'
 });
 
 test('repository fixture commits exactly its supplied sources without requiring config files', context => {
-	const directory = mkdtempSync(join(tmpdir(), 'soundscaper-repository-sources-'));
+	const directory = allocateTestTempDirectorySync('soundscaper-repository-sources-');
 	const repository = createCommittedRepositoryFixture(new Map([['src/entry.js', 'export const value = 2;\n']]));
 	context.after(() => {
 		repository.dispose();

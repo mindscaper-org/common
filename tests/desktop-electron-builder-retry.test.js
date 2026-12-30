@@ -2,13 +2,13 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { chmodSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
 import { extractJob, readWorkflow } from './helpers/workflow-jobs.js';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const HELPER_PATH = fileURLToPath(new URL('../scripts/ci-electron-builder.sh', import.meta.url));
 
@@ -103,7 +103,7 @@ test('electron-builder stops after three transient download failures', () => {
 });
 
 function createHarness(mode) {
-	const root = mkdtempSync(join(tmpdir(), 'soundscaper-electron-builder-retry-'));
+	const root = allocateTestTempDirectorySync('soundscaper-electron-builder-retry-');
 	const binary = join(root, 'bin');
 	mkdirSync(binary);
 	const callsPath = join(root, 'calls.log');

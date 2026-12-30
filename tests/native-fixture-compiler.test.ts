@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 
@@ -11,6 +10,7 @@ import {
 	createPrivateNativeFixtureArtifact,
 	lazyNativeFixtureValue,
 } from './helpers/native-fixture-compiler.ts';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 function fixture(directory = '/fixture') {
 	const commands: { arguments: readonly string[]; label: string }[] = [];
@@ -111,7 +111,7 @@ test('lazy native fixture values build only when used and retry a failed build',
 });
 
 test('private native artifacts compile once and preserve executable modes without sharing inodes', (context) => {
-	const directory = mkdtempSync(join(tmpdir(), 'native-fixture-copies-test-'));
+	const directory = allocateTestTempDirectorySync('native-fixture-copies-test-');
 	context.after(() => rmSync(directory, { recursive: true, force: true }));
 	let builds = 0;
 	let source = '';
@@ -140,7 +140,7 @@ test('private native artifacts compile once and preserve executable modes withou
 });
 
 test('failed native artifact compilation removes partial builds and remains retryable', (context) => {
-	const directory = mkdtempSync(join(tmpdir(), 'native-fixture-failure-test-'));
+	const directory = allocateTestTempDirectorySync('native-fixture-failure-test-');
 	context.after(() => rmSync(directory, { recursive: true, force: true }));
 	let builds = 0;
 	let source = '';
@@ -159,7 +159,7 @@ test('failed native artifact compilation removes partial builds and remains retr
 });
 
 test('private native artifact copies refuse overwrites and preserve the compiled fixture on copy failure', (context) => {
-	const directory = mkdtempSync(join(tmpdir(), 'native-fixture-overwrite-test-'));
+	const directory = allocateTestTempDirectorySync('native-fixture-overwrite-test-');
 	context.after(() => rmSync(directory, { recursive: true, force: true }));
 	let builds = 0;
 	const fixture = createPrivateNativeFixtureArtifact({
@@ -175,7 +175,7 @@ test('private native artifact copies refuse overwrites and preserve the compiled
 });
 
 test('private native artifact scopes with the same names never share compiled bytes', (context) => {
-	const directory = mkdtempSync(join(tmpdir(), 'native-fixture-scopes-test-'));
+	const directory = allocateTestTempDirectorySync('native-fixture-scopes-test-');
 	context.after(() => rmSync(directory, { recursive: true, force: true }));
 	for (const content of ['first compiler', 'second compiler']) {
 		const fixture = createPrivateNativeFixtureArtifact({

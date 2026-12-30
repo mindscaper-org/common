@@ -1,15 +1,15 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { chmodSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { chmodSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 
 import { recordVerifiedInputTree, verifyInputTree } from '../scripts/lib/verified-ci-input-tree.ts';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 test('a verified input tree binds identity, every byte, executable mode and the exact inventory', t => {
-	const root = mkdtempSync(join(tmpdir(), 'verified-input-tree-'));
+	const root = allocateTestTempDirectorySync('verified-input-tree-');
 	t.after(() => rmSync(root, { recursive: true, force: true }));
 	const tree = join(root, 'tree');
 	mkdirSync(join(tree, 'empty'), { recursive: true });
@@ -34,7 +34,7 @@ test('a verified input tree binds identity, every byte, executable mode and the 
 });
 
 test('tree receipts admit exact workspace links but refuse escaping, replaced and symbolic roots', { skip: process.platform === 'win32' }, t => {
-	const root = mkdtempSync(join(tmpdir(), 'verified-input-links-'));
+	const root = allocateTestTempDirectorySync('verified-input-links-');
 	t.after(() => rmSync(root, { recursive: true, force: true }));
 	const tree = join(root, 'tree');
 	const workspace = join(root, 'workspace');
@@ -53,7 +53,7 @@ test('tree receipts admit exact workspace links but refuse escaping, replaced an
 });
 
 test('bad or missing receipts fall back without admitting a stale tree; receipts stay outside the tree', t => {
-	const root = mkdtempSync(join(tmpdir(), 'verified-input-recovery-'));
+	const root = allocateTestTempDirectorySync('verified-input-recovery-');
 	t.after(() => rmSync(root, { recursive: true, force: true }));
 	const options = { root, receipt: join(root, '../missing-receipt.json'), identity: 'pinned' };
 	assert.equal(verifyInputTree(options), false);
@@ -69,7 +69,7 @@ test('bad or missing receipts fall back without admitting a stale tree; receipts
 });
 
 test('Windows workspace junction admission remains bound to the exact checkout workspace', t => {
-	const root = mkdtempSync(join(tmpdir(), 'verified-workspace-junction-'));
+	const root = allocateTestTempDirectorySync('verified-workspace-junction-');
 	t.after(() => rmSync(root, { recursive: true, force: true }));
 	const tree = join(root, 'node_modules');
 	const workspace = join(root, 'handbook');

@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -12,9 +11,10 @@ import {
 	readMilestone5PackageAuditInputSnapshot,
 	verifyMilestone5PackageAuditInputs,
 } from '../scripts/lib/milestone-5-package-audit-inputs.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 test('package-audit inputs come from immutable Git blobs, not mutable worktree bytes', (context) => {
-	const root = mkdtempSync(join(tmpdir(), 'soundscaper-m5-inputs-'));
+	const root = allocateTestTempDirectorySync('soundscaper-m5-inputs-');
 	context.after(() => rmSync(root, { recursive: true, force: true }));
 	mkdirSync(join(root, 'config'));
 	writeFileSync(join(root, 'config/authority.json'), '{"value":"committed"}\n');

@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { cpSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import test, { after } from 'node:test';
 
@@ -12,6 +11,7 @@ import {
 	isBrowserFfmpegCoverage,
 	retainedBrowserFfmpegCoverageScript,
 } from '../scripts/lib/browser-ffmpeg-coverage.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const workspaces: string[] = [];
@@ -116,7 +116,7 @@ test('nearby and normalized URLs never inherit the canonical FFmpeg admission', 
 });
 
 test('the runtime publication policy must match its manifest pin', () => {
-	const workspace = mkdtempSync(join(tmpdir(), 'soundscaper-ffmpeg-contract-'));
+	const workspace = allocateTestTempDirectorySync('soundscaper-ffmpeg-contract-');
 	workspaces.push(workspace);
 	cpSync(join(ROOT, 'config'), join(workspace, 'config'), { recursive: true });
 	const policyPath = join(workspace, 'config/ffmpeg-runtime-publication-policy.json');

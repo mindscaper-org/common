@@ -2,14 +2,14 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import test from 'node:test';
 
 import { compactV8Coverage } from '../scripts/lib/v8-coverage-compaction.mjs';
 import { normalizeDuplicateFunctionCoverage } from '../scripts/lib/coverage-function-normalization.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const TYPESCRIPT = [
@@ -37,7 +37,7 @@ interface RawCoverage {
 
 for (const variant of ['native first', 'tsx first', 'one process', 'separate shards', 'recompacted'] as const) {
 	test(`native TypeScript and tsx retain distinct offsets (${variant})`, () => {
-		const workspace = mkdtempSync(join(tmpdir(), 'soundscaper-typescript-coverage-'));
+		const workspace = allocateTestTempDirectorySync('soundscaper-typescript-coverage-');
 		try {
 			writeFileSync(join(workspace, 'package.json'), '{"type":"module"}');
 			mkdirSync(join(workspace, 'src'));
@@ -105,7 +105,7 @@ for (const variant of ['native first', 'tsx first', 'one process', 'separate sha
 
 for (const [extension, callEveryFunction] of [['ts', false], ['ts', true], ['js', false], ['js', true]] as const) {
 	test(`CommonJS export getters preserve actual ${extension} source execution (all called: ${callEveryFunction})`, () => {
-		const workspace = mkdtempSync(join(tmpdir(), 'soundscaper-commonjs-coverage-'));
+		const workspace = allocateTestTempDirectorySync('soundscaper-commonjs-coverage-');
 		try {
 			writeFileSync(join(workspace, 'package.json'), '{"type":"module"}');
 			mkdirSync(join(workspace, 'src'));

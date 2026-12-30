@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -10,6 +9,7 @@ import {
 	assertLocalNodeCoverageStructure,
 	replaceLocalNodeCoverage,
 } from '../scripts/lib/local-coverage-evidence.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const PRODUCTION_PATHS = [
 	'src/common/editor/model.ts',
@@ -35,7 +35,7 @@ function nodeCoverageSummary() {
 }
 
 test('a local Node coverage run cannot inherit a previous browser profile', () => {
-	const directory = mkdtempSync(join(tmpdir(), 'soundscaper-local-coverage-'));
+	const directory = allocateTestTempDirectorySync('soundscaper-local-coverage-');
 	const output = join(directory, 'all');
 	try {
 		mkdirSync(output);

@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -18,6 +17,7 @@ import {
 	planControllerDomainPolicyTightening,
 	validateControllerDomainPolicy,
 } from '../scripts/lib/controller-domain-policy.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const FIXTURE_DOMAINS = ['alpha', 'beta', 'gamma'] as const;
 
@@ -39,7 +39,7 @@ function policy(overrides: Partial<Dependencies> = {}) {
 }
 
 function fixture(context: test.TestContext) {
-	const root = mkdtempSync(join(tmpdir(), 'soundscaper-controller-domains-'));
+	const root = allocateTestTempDirectorySync('soundscaper-controller-domains-');
 	context.after(() => rmSync(root, { force: true, recursive: true }));
 	for (const domain of FIXTURE_DOMAINS) {
 		mkdirSync(join(root, domain, 'internal'), { recursive: true });
@@ -178,7 +178,7 @@ test('raw dependency-cruiser results classify domain pairs and let runtime domin
 });
 
 test('a post-compilation cruise restores runtime imports and cycles hidden by a type query', async (context) => {
-	const root = mkdtempSync(join(tmpdir(), 'soundscaper-controller-cruise-'));
+	const root = allocateTestTempDirectorySync('soundscaper-controller-cruise-');
 	context.after(() => rmSync(root, { force: true, recursive: true }));
 	const controllerRoot = join(root, 'src', 'common', 'editor', 'controller');
 	mkdirSync(join(controllerRoot, 'alpha'), { recursive: true });

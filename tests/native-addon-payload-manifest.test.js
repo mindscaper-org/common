@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { readdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -24,13 +24,14 @@ import {
 	NATIVE_HELPER_ADDON_ROOT,
 	readNativeHelperAddonSourceManifest,
 } from '../scripts/lib/native-helper-addon-build.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const repositoryRoot = resolve(import.meta.dirname, '..');
 const BUILT_TARGET = 'linux-x64';
 const PENDING_TARGET = 'win-arm64';
 
 function createFixture() {
-	const root = mkdtempSync(join(tmpdir(), 'soundscaper-payload-manifest-'));
+	const root = allocateTestTempDirectorySync('soundscaper-payload-manifest-');
 	mkdirSync(join(root, 'config'), { recursive: true });
 	cpSync(join(repositoryRoot, NATIVE_HELPER_ADDON_ROOT), join(root, NATIVE_HELPER_ADDON_ROOT), { recursive: true });
 	cpSync(
@@ -50,7 +51,7 @@ async function withFixture(body) {
 }
 
 async function stageRoot(release) {
-	const root = mkdtempSync(join(tmpdir(), 'soundscaper-payload-stage-'));
+	const root = allocateTestTempDirectorySync('soundscaper-payload-stage-');
 	const outputRoot = join(root, 'runtime', 'native', release.target.id);
 	await stageVerifiedNativeAddonPayload({ release, outputRoot });
 	return { root, outputRoot };

@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 
@@ -11,6 +10,7 @@ import {
 	boostClosureIncludeArguments,
 	exactRetimeClosureAvailable,
 } from './helpers/framescaper-boost-closure.js';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const ROOT = resolve(import.meta.dirname, '..');
 
@@ -40,7 +40,7 @@ test('the neutral exact-time kernel preserves rational order and cadence boundar
 		context.skip('A C++ compiler is not installed on this source-audit host.');
 		return;
 	}
-	const directory = mkdtempSync(join(tmpdir(), 'native-common-exact-time-'));
+	const directory = allocateTestTempDirectorySync('native-common-exact-time-');
 	context.after(() => rmSync(directory, { recursive: true, force: true }));
 	const executable = join(directory, 'exact-time-fixture');
 	const compiled = spawnSync('c++', [

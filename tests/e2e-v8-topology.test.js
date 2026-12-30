@@ -4,13 +4,11 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import {
 	mkdirSync,
-	mkdtempSync,
 	readFileSync,
 	readdirSync,
 	rmSync,
 	writeFileSync,
 } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { Session } from 'node:inspector';
@@ -19,6 +17,7 @@ import test, { after } from 'node:test';
 import { validateE2ERawV8Topology } from '../scripts/lib/e2e-v8-topology.mjs';
 import { stableSha256Digest } from '../scripts/lib/e2e-coverage-integrity.mjs';
 import { E2E_REPOSITORY_URL_PREFIX } from '../scripts/lib/e2e-coverage-prefixes.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const COVERAGE_URL = 'file:///__soundscaper_e2e__/browser/soundscaper/topology.mjs';
 const BASE64_VLQ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
@@ -421,7 +420,7 @@ function topologyFixture() {
 }
 
 function sourceTopologyFixture(source) {
-	const workspace = mkdtempSync(join(tmpdir(), 'soundscaper-v8-topology-'));
+	const workspace = allocateTestTempDirectorySync('soundscaper-v8-topology-');
 	workspaces.push(workspace);
 	const artifactRoot = join(workspace, 'artifacts');
 	const coverageRoot = join(workspace, 'coverage');
@@ -468,7 +467,7 @@ function mappedTopologyFixture({ partialBranch = false } = {}) {
 		'mixed(true); mixed(false);',
 		'',
 	].join('\n');
-	const workspace = mkdtempSync(join(tmpdir(), 'soundscaper-v8-mapped-topology-'));
+	const workspace = allocateTestTempDirectorySync('soundscaper-v8-mapped-topology-');
 	workspaces.push(workspace);
 	const artifactRoot = join(workspace, 'artifacts');
 	const coverageRoot = join(workspace, 'coverage');

@@ -2,14 +2,14 @@
 
 import assert from 'node:assert/strict';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 
 import { createBrowserWebAssemblyAuthenticator } from '../scripts/lib/browser-webassembly-coverage.mjs';
 import { createBrowserCoverageCollector } from '../scripts/lib/browser-coverage-profile.mjs';
 import { ordinaryBrowserProductSitePlan } from '../scripts/lib/browser-product-site-plan.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const REVISION = 'a'.repeat(40);
 const WASM = Buffer.from([0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00]);
@@ -206,7 +206,7 @@ function record(bytes: Buffer, extra: object = {}) {
 }
 
 function temporaryWorkspace(context: { after(callback: () => void): void }) {
-	const workspace = mkdtempSync(join(tmpdir(), 'soundscaper-browser-wasm-auth-'));
+	const workspace = allocateTestTempDirectorySync('soundscaper-browser-wasm-auth-');
 	context.after(() => rmSync(workspace, { recursive: true, force: true }));
 	return workspace;
 }

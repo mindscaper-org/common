@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { chmodSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { chmodSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -12,9 +11,10 @@ import {
 	openFxTestFixtureArtifacts,
 	prepareOpenFxTestFixture,
 } from '../scripts/lib/node-test-openfx-fixture.ts';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 function directories(context: test.TestContext) {
-	const root = mkdtempSync(join(tmpdir(), 'openfx-shared-fixture-test-'));
+	const root = allocateTestTempDirectorySync('openfx-shared-fixture-test-');
 	context.after(() => rmSync(root, { recursive: true, force: true }));
 	return { root, fixtureRoot: join(root, 'shared') };
 }

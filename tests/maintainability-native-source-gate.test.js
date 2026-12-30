@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import test from 'node:test';
 
@@ -11,6 +10,7 @@ import {
 	MAINTAINED_SOURCE_ROOTS,
 	isMaintainedSourceFile,
 } from '../scripts/lib/maintained-source-policy.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 test('the maintained source roots include the first-party native tree', () => {
 	assert.ok(MAINTAINED_SOURCE_ROOTS.includes('native'));
@@ -29,7 +29,7 @@ test('the maintainability gate recognizes native source and build-language files
 });
 
 test('the maintainability gate walks nested native source directories', () => {
-	const directory = mkdtempSync(join(tmpdir(), 'soundscaper-maintained-source-'));
+	const directory = allocateTestTempDirectorySync('soundscaper-maintained-source-');
 	try {
 		mkdirSync(join(directory, 'codec', 'native'), { recursive: true });
 		mkdirSync(join(directory, 'node_modules', 'dependency'), { recursive: true });

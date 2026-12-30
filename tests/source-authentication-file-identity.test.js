@@ -2,14 +2,14 @@
 
 import assert from 'node:assert/strict';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import { linkSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { linkSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 
 import {
 	collectExtractedSourceTree,
 } from '../native/framescaper-media-host/build/source-authentication.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const repositoryRoot = resolve(import.meta.dirname, '..');
 
@@ -22,7 +22,7 @@ test('source authentication keeps file identities lossless and rejects real hard
 	assert.match(source, /fstatSync\(handle, \{ bigint: true \}\)/u,
 		'open-file identity checks must retain lossless Windows file IDs');
 
-	const root = mkdtempSync(join(tmpdir(), 'framescaper-hard-linked-source-'));
+	const root = allocateTestTempDirectorySync('framescaper-hard-linked-source-');
 	context.after(() => rmSync(root, { recursive: true, force: true }));
 	writeFileSync(join(root, 'actual.h'), 'bytes');
 	linkSync(join(root, 'actual.h'), join(root, 'alias.h'));
@@ -30,7 +30,7 @@ test('source authentication keeps file identities lossless and rejects real hard
 });
 
 test('source tree hashing uses one read buffer across the tree and hashes only the bytes read', (context) => {
-	const root = mkdtempSync(join(tmpdir(), 'framescaper-source-read-buffer-'));
+	const root = allocateTestTempDirectorySync('framescaper-source-read-buffer-');
 	context.after(() => rmSync(root, { recursive: true, force: true }));
 	const inputs = [
 		['a-large.bin', Buffer.alloc(1024 * 1024 + 17, 0x41)],

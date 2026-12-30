@@ -5,13 +5,11 @@ import { execFileSync } from 'node:child_process';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import {
 	mkdirSync,
-	mkdtempSync,
 	readFileSync,
 	readdirSync,
 	rmSync,
 	writeFileSync,
 } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import test, { after } from 'node:test';
@@ -32,6 +30,7 @@ import {
 	coverageFileRecords,
 	e2eExecutableCoverageKey,
 } from '../scripts/lib/e2e-coverage-integrity.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const REPOSITORY_ROOT = resolve(import.meta.dirname, '..');
 const REVISION = execFileSync('git', ['rev-parse', 'HEAD'], {
@@ -311,7 +310,7 @@ test('a prepared raw profile cannot be replaced or supplemented after manifest b
 });
 
 function makeFixture({ repositorySource = false } = {}) {
-	const workspace = mkdtempSync(join(tmpdir(), 'soundscaper-e2e-runner-'));
+	const workspace = allocateTestTempDirectorySync('soundscaper-e2e-runner-');
 	workspaces.push(workspace);
 	const artifactRoot = join(workspace, 'e2e');
 	const scriptPath = 'executables/app.mjs';
@@ -403,7 +402,7 @@ function makeFixture({ repositorySource = false } = {}) {
 }
 
 function makeComplementaryFixture() {
-	const workspace = mkdtempSync(join(tmpdir(), 'soundscaper-e2e-union-'));
+	const workspace = allocateTestTempDirectorySync('soundscaper-e2e-union-');
 	workspaces.push(workspace);
 	const artifactRoot = join(workspace, 'e2e');
 	const scriptPath = 'executables/complementary.mjs';

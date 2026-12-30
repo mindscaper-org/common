@@ -1,9 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { rmSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 
@@ -11,6 +10,7 @@ import {
 	stageVerifiedNativeAddonPayload,
 	verifyNativeAddonPayloadManifest,
 } from '../scripts/lib/native-addon-payload-manifest.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const repositoryRoot = resolve(import.meta.dirname, '..');
 const PAYLOAD_MANIFEST_MODULE = 'scripts/lib/native-addon-payload-manifest.mjs';
@@ -37,7 +37,7 @@ test('the native payload stager publishes through the shared exclusive rename', 
 
 test('staging never overwrites an already published native addon payload', async (context) => {
 	const release = await verifyNativeAddonPayloadManifest({ repositoryRoot, target: BUILT_TARGET });
-	const root = mkdtempSync(join(tmpdir(), 'soundscaper-native-restage-'));
+	const root = allocateTestTempDirectorySync('soundscaper-native-restage-');
 	context.after(() => rmSync(root, { recursive: true, force: true }));
 	const outputRoot = join(root, 'runtime', 'native', BUILT_TARGET);
 	assert.equal((await stageVerifiedNativeAddonPayload({ release, outputRoot })).target, BUILT_TARGET);

@@ -3,8 +3,7 @@
 import { ORBITAMP_SOURCE_IDS } from '../desktop/bundled-native-plugins.ts';
 import assert from 'node:assert/strict';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { chmodSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 import { createSync } from 'tar';
@@ -22,6 +21,7 @@ import {
 	verifyMilestone5NativeSourceInput,
 } from '../scripts/lib/milestone-5-native-source-acquisitions.mjs';
 import { collectExtractedSourceTree } from '../native/framescaper-media-host/build/source-authentication.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const repositoryRoot = resolve(import.meta.dirname, '..');
 const EXPECTED_PINS = {
@@ -208,7 +208,7 @@ test('Soundscaper source audit excludes every deferred Framescaper native input'
 });
 
 test('source authentication binds one exact archive and extracted tree and rechecks mutable inputs', (context) => {
-	const root = mkdtempSync(join(tmpdir(), 'soundscaper-m5-source-witness-'));
+	const root = allocateTestTempDirectorySync('soundscaper-m5-source-witness-');
 	try {
 		const sourceRoot = join(root, 'source');
 		mkdirSync(join(sourceRoot, 'include'), { recursive: true });
@@ -305,7 +305,7 @@ test('source packet rejects duplicate, missing, malformed, or activated source r
 		(value) => { value.sources[0].activationStatus = 'enabled'; },
 		(value) => { value.delegatedSources[0].manifestPath = '../outside.json'; },
 	]) {
-		const root = mkdtempSync(join(tmpdir(), 'soundscaper-m5-sources-'));
+		const root = allocateTestTempDirectorySync('soundscaper-m5-sources-');
 		try {
 			const changed = structuredClone(register);
 			mutate(changed);

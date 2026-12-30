@@ -3,13 +3,13 @@
 import assert from 'node:assert/strict';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { EventEmitter } from 'node:events';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 
 import { createBrowserCoverageCollector } from '../scripts/lib/browser-coverage-profile.mjs';
 import { INSTALL_NAVIGATION_COVERAGE_CHECKPOINT } from '../scripts/lib/navigation-coverage-checkpoint.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const ORIGIN = 'http://127.0.0.1:4322';
 const SCRIPT_URL = `${ORIGIN}/assets/app.js`;
@@ -18,7 +18,7 @@ const WASM_BYTES = Buffer.from([0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00])
 const SOURCE_REVISION = 'a'.repeat(40);
 
 test('portable page collection authenticates a built Wasm URL even when V8 emits no entry', async (context) => {
-	const workspace = mkdtempSync(join(tmpdir(), 'soundscaper-browser-wasm-'));
+	const workspace = allocateTestTempDirectorySync('soundscaper-browser-wasm-');
 	context.after(() => rmSync(workspace, { recursive: true, force: true }));
 	const built = join(workspace, 'sites/soundscaper');
 	mkdirSync(join(built, 'assets'), { recursive: true });

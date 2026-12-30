@@ -2,14 +2,14 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 import { interchangePythonExecutable } from '../scripts/lib/interchange-python.mjs';
 
 import { withMidiTrackData, withMidiClipData } from '../src/common/editor/midi-model.ts';
 import { createDawprojectExport } from '../src/common/editor/dawproject-export.ts';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 /**
  * DAWproject acceptance: our project.xml and metadata.xml validate against the
@@ -70,7 +70,7 @@ function ensureProvisioned(): void {
 /** Validate one document against one schema; the failure carries every violation the validator found. */
 function validate(schema: 'Project' | 'MetaData', xml: string): void {
 	ensureProvisioned();
-	const directory = mkdtempSync(join(tmpdir(), 'soundscaper-dawproject-'));
+	const directory = allocateTestTempDirectorySync('soundscaper-dawproject-');
 	const file = join(directory, `${schema.toLowerCase()}.xml`);
 	try {
 		writeFileSync(file, xml);

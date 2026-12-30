@@ -2,16 +2,16 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { interchangeRequiredForTests, nativePrerequisitesForTests, selectedBrowserTestFiles } from '../scripts/ci-test-prerequisites.mjs';
 import { extractJob, readWorkflow } from './helpers/workflow-jobs.js';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 function fixture(context) {
-	const root = mkdtempSync(join(tmpdir(), 'soundscaper-prerequisite-selection-'));
+	const root = allocateTestTempDirectorySync('soundscaper-prerequisite-selection-');
 	context.after(() => rmSync(root, { recursive: true, force: true }));
 	for (const [file, source] of [
 		['tests/browser/reader.spec.js', "import '../helpers/nested-reader.ts';"],

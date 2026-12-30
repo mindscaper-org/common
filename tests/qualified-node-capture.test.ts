@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, readdirSync, rmSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import test, { type TestContext } from 'node:test';
@@ -16,6 +15,7 @@ import {
 } from '../scripts/lib/qualified-node-artifacts.ts';
 import type {} from '../scripts/qualified-node-preload.ts';
 import { compactV8Coverage } from '../scripts/lib/v8-coverage-compaction.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const repositoryRoot = resolve(import.meta.dirname, '..');
 const sourcePath = 'src/common/foundation/abort-error.ts';
@@ -24,7 +24,7 @@ const selectedTest = 'tests/abort.test.ts';
 const preload = join(repositoryRoot, 'scripts/qualified-node-dispatch.mjs');
 
 function fixture(context: TestContext) {
-	const root = mkdtempSync(join(tmpdir(), 'qualified-node-capture-'));
+	const root = allocateTestTempDirectorySync('qualified-node-capture-');
 	context.after(() => { rmSync(root, { recursive: true, force: true }); });
 	const write = (path: string, bytes: string) => {
 		mkdirSync(dirname(join(root, path)), { recursive: true }); writeFileSync(join(root, path), bytes);

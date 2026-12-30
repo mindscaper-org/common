@@ -1,12 +1,13 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { ORBITAMP_SOURCE_IDS } from '../desktop/bundled-native-plugins.ts';
 import { createBundledOrbitAmpBuildPlan, prepareBundledOrbitAmpSources, stageBundledOrbitAmp, stageOrbitAmpFactory } from '../scripts/lib/bundled-orbitamp-build.ts';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 test('OrbitAmp builds only the native VST3 from the exact local inputs', () => {
 	const root = tmpdir();
@@ -22,7 +23,7 @@ test('OrbitAmp builds only the native VST3 from the exact local inputs', () => {
 });
 
 test('the factory staging copies the listed amp and cabinet files into the bundle', context => {
-	const root = mkdtempSync(join(tmpdir(), 'soundscaper-orbitamp-'));
+	const root = allocateTestTempDirectorySync('soundscaper-orbitamp-');
 	context.after(() => rmSync(root, { force: true, recursive: true }));
 	const factory = join(root, 'Factory'), staged = join(root, 'BundleFactory');
 	mkdirSync(join(factory, 'sets'), { recursive: true });
@@ -46,7 +47,7 @@ test('the factory staging copies the listed amp and cabinet files into the bundl
 });
 
 test('the Windows OrbitAmp bundle stages only the VST3 runtime and factory data', context => {
-	const root = mkdtempSync(join(tmpdir(), 'soundscaper-orbitamp-bundle-'));
+	const root = allocateTestTempDirectorySync('soundscaper-orbitamp-bundle-');
 	context.after(() => rmSync(root, { force: true, recursive: true }));
 	const plan = createBundledOrbitAmpBuildPlan({ target: 'win-x64',
 		sourceRoots: Object.fromEntries(ORBITAMP_SOURCE_IDS.map(id => [id, join(root, id)])),
@@ -67,7 +68,7 @@ test('the Windows OrbitAmp bundle stages only the VST3 runtime and factory data'
 });
 
 test('the build patches a working copy for local factory lookup and immediate rendering', context => {
-	const root = mkdtempSync(join(tmpdir(), 'soundscaper-orbitamp-src-'));
+	const root = allocateTestTempDirectorySync('soundscaper-orbitamp-src-');
 	context.after(() => rmSync(root, { force: true, recursive: true }));
 	const sourceRoots = Object.fromEntries(ORBITAMP_SOURCE_IDS.map(id => [id, join(root, id)]));
 	for (const directory of Object.values(sourceRoots)) mkdirSync(directory);

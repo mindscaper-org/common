@@ -2,15 +2,15 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 
 import { partitionNodeTestBootstrapBatches } from '../scripts/lib/node-test-bootstrap.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 function fixture(context: TestContext, sources: Readonly<Record<string, string>>): string {
-	const root = mkdtempSync(join(tmpdir(), 'soundscaper-native-typescript-'));
+	const root = allocateTestTempDirectorySync('soundscaper-native-typescript-');
 	context.after(() => rmSync(root, { recursive: true, force: true }));
 	for (const [file, source] of Object.entries({ 'package.json': '{"type":"module"}', ...sources })) {
 		mkdirSync(dirname(join(root, file)), { recursive: true });
@@ -99,7 +99,7 @@ test('ancestor TypeScript configs retain hooks across nearer module package boun
 
 test('TypeScript entry points outside the repository retain hooks without following outside ancestors', context => {
 	const root = fixture(context, {});
-	const external = mkdtempSync(join(tmpdir(), 'soundscaper-external-typescript-'));
+	const external = allocateTestTempDirectorySync('soundscaper-external-typescript-');
 	context.after(() => rmSync(external, { recursive: true, force: true }));
 	const file = join(external, 'entry.ts');
 	writeFileSync(file, 'export const value: number = 3;');

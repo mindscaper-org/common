@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 
@@ -13,6 +12,7 @@ import {
 	resolveCoverageTestLayers,
 	validateCoverageTestLayerFiles,
 } from '../scripts/lib/e2e-coverage-layer-policy.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const sourcePath = 'src/common/foundation/example.ts';
 const sourceBytes = 'export function example(value: boolean): boolean { return !value; }\n';
@@ -155,7 +155,7 @@ test('unbuilt, artifact, stale or wrong-surface Node ownership fails without a n
 });
 
 test('filesystem qualification checks exact source bytes and actual declared test and witness files', t => {
-	const root = mkdtempSync(join(tmpdir(), 'coverage-layer-policy-'));
+	const root = allocateTestTempDirectorySync('coverage-layer-policy-');
 	t.after(() => rmSync(root, { recursive: true, force: true }));
 	const policy = fixture();
 	const files = new Map([[sourcePath, sourceBytes], ['tests/example.test.ts', ''], ['tests/browser/example.spec.js', '']]);
@@ -169,8 +169,8 @@ test('filesystem qualification checks exact source bytes and actual declared tes
 });
 
 test('safe-looking policy paths cannot escape the checkout through a test symlink', t => {
-	const root = mkdtempSync(join(tmpdir(), 'coverage-layer-policy-'));
-	const outside = mkdtempSync(join(tmpdir(), 'coverage-layer-outside-'));
+	const root = allocateTestTempDirectorySync('coverage-layer-policy-');
+	const outside = allocateTestTempDirectorySync('coverage-layer-outside-');
 	t.after(() => { rmSync(root, { recursive: true, force: true }); rmSync(outside, { recursive: true, force: true }); });
 	mkdirSync(join(root, dirname(sourcePath)), { recursive: true }); writeFileSync(join(root, sourcePath), sourceBytes);
 	mkdirSync(join(root, 'tests'), { recursive: true }); writeFileSync(join(outside, 'external.test.ts'), '');

@@ -1,17 +1,17 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 
 import { assertLocalDesktopStorage } from '../desktop/local-storage-safety.ts';
 import { isLocalDesktopVolume } from '../desktop/local-storage-volume.ts';
 import { TemporaryProjectStorage } from '../desktop/temporary-project-storage.ts';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 function home(t: test.TestContext): string {
-	const path = mkdtempSync(join(tmpdir(), 'scape-local-storage-'));
+	const path = allocateTestTempDirectorySync('scape-local-storage-');
 	t.after(() => rmSync(path, { recursive: true, force: true }));
 	return path;
 }

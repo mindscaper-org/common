@@ -2,15 +2,15 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 import { analyzeModuleBrowserCollection, moduleBrowserListArguments, runModuleBrowserTests, selectedModuleBrowserReport } from '../scripts/run-module-browser-tests.ts';
 import { currentModuleSourceFingerprint } from '../scripts/lib/check-module-repository.ts';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 function fixture(mode: 'focused' | 'full' = 'focused', browserTests = ['tests/browser/image.spec.js']) {
-	const root = mkdtempSync(join(tmpdir(), 'module-browser-execution-'));
+	const root = allocateTestTempDirectorySync('module-browser-execution-');
 	for (const directory of ['config', 'tests/browser', 'node_modules/@playwright/test']) mkdirSync(join(root, directory), { recursive: true });
 	execFileSync('git', ['init', '--quiet', root]);
 	execFileSync('git', ['-C', root, '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '--allow-empty', '--quiet', '-m', 'Fixture']);

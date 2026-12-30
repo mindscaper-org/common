@@ -2,15 +2,15 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 
 import { collectTestDependencies, partitionNodeTestBootstrapBatches } from '../scripts/lib/node-test-bootstrap.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 function fixture(context, sources) {
-	const root = mkdtempSync(join(tmpdir(), 'soundscaper-test-bootstrap-'));
+	const root = allocateTestTempDirectorySync('soundscaper-test-bootstrap-');
 	context.after(() => rmSync(root, { recursive: true, force: true }));
 	for (const [file, source] of Object.entries({ 'package.json': '{"type":"module"}', ...sources })) {
 		mkdirSync(dirname(join(root, file)), { recursive: true });

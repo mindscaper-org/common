@@ -1,15 +1,15 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 
 import { createCheckAllLog } from '../scripts/lib/check-all-logs.ts';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 test('check-all creates logs immediately and writes each chunk before returning', context => {
-	const root = mkdtempSync(join(tmpdir(), 'check-all-live-log-'));
+	const root = allocateTestTempDirectorySync('check-all-live-log-');
 	context.after(() => rmSync(root, { recursive: true, force: true }));
 	const file = join(root, 'test-results/check-all/logs/node-fixture.log');
 	const log = createCheckAllLog(file);
@@ -25,7 +25,7 @@ test('check-all creates logs immediately and writes each chunk before returning'
 });
 
 test('check-all resumes logging if another runner removes its output directory', context => {
-	const root = mkdtempSync(join(tmpdir(), 'check-all-recreated-log-'));
+	const root = allocateTestTempDirectorySync('check-all-recreated-log-');
 	context.after(() => rmSync(root, { recursive: true, force: true }));
 	const file = join(root, 'test-results/check-all/logs/node-fixture.log');
 	const log = createCheckAllLog(file);

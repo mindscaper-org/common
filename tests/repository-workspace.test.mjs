@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
@@ -11,6 +10,7 @@ import { pathToFileURL } from 'node:url';
 import { assembleWorkspace, materializeWorkspaceRevision } from '../.github/actions/assemble-workspace/main.mjs';
 import { retryPinnedFetch } from '../.github/actions/assemble-workspace/git.mjs';
 import { fixtureError } from './helpers/fixture-error.ts';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 function git(root, ...args) {
 	return execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' }).trim();
@@ -29,7 +29,7 @@ function commit(root) {
 }
 
 function fixture(context) {
-	const sources = mkdtempSync(join(tmpdir(), 'scape-workspace-'));
+	const sources = allocateTestTempDirectorySync('scape-workspace-');
 	context.after(() => rmSync(sources, { recursive: true, force: true }));
 	const pins = {};
 	for (const name of ['common', 'Framescaper', 'Lightscaper', 'Motionscaper', 'Soundscaper']) {

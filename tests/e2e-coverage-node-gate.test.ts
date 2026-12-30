@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
@@ -17,6 +16,7 @@ import { digestE2EInventory, formatE2ECoverageResult, parseE2ECoverageConfigurat
 import { coverageFileRecords, e2eExecutableCoverageKey, stableSha256Digest } from '../scripts/lib/e2e-coverage-integrity.mjs';
 import { copyQualifiedNodeEvidence } from '../scripts/lib/e2e-coverage-node-transport.mjs';
 import { parseCoverageTestLayers } from '../scripts/lib/e2e-coverage-layer-policy.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const sourcePath = 'src/common/foundation/example.ts';
@@ -24,7 +24,7 @@ const surface = 'browser-chromium-soundscaper-renderer';
 const source = 'export function choose(value: boolean): number { return value ? 1 : 2; }\n';
 
 function fixture(fixtureSource = source, testSource?: string) {
-	const root = mkdtempSync(join(tmpdir(), 'e2e-node-gate-'));
+	const root = allocateTestTempDirectorySync('e2e-node-gate-');
 	for (const directory of ['src/common/foundation', 'tests/browser']) mkdirSync(join(root, directory), { recursive: true });
 	writeFileSync(join(root, sourcePath), fixtureSource);
 	writeFileSync(join(root, 'tests/browser/example.spec.js'), '// The maintained native driver is selected separately.\n');
@@ -130,7 +130,7 @@ test('forged implementation hashes, failed completion and stale source revisions
 });
 
 test('Node-qualified native owners may be shallow, while every reported range and native root remains validated', () => {
-	const root = mkdtempSync(join(tmpdir(), 'e2e-node-native-'));
+	const root = allocateTestTempDirectorySync('e2e-node-native-');
 	try {
 		const code = 'function choose(value) { return value ? 1 : 2; }\n'; writeFileSync(join(root, 'module.js'), code);
 		const script = { id: 'module', artifactPath: 'module.js', coverageUrl: 'file:///module.js', coverageKey: 'module', sourceMapSha256: null, sources: [sourcePath] };

@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import test, { after } from 'node:test';
@@ -14,6 +13,7 @@ import {
 	relocateEmittedSourceMaps,
 	sourceMapDirectoryFor,
 } from '../scripts/lib/build-source-map-relocation.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const workspaces: string[] = [];
 
@@ -173,7 +173,7 @@ function writeSourceMap(built: string, relativePath: string, map: unknown): void
 }
 
 function makeWorkspace(): string {
-	const workspace = mkdtempSync(join(tmpdir(), 'soundscaper-source-map-relocation-'));
+	const workspace = allocateTestTempDirectorySync('soundscaper-source-map-relocation-');
 	workspaces.push(workspace);
 	return workspace;
 }
