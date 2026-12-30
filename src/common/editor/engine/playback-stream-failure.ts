@@ -12,7 +12,7 @@ export function observeActiveStreamCompletion(
 	engine: EngineRuntimeHost,
 	graph: NonNullable<EngineRuntimeHost['graph']>,
 	waitForStreamedClips: () => Promise<void>,
-): void {
+) {
 	void waitForStreamedClips().catch((error: unknown) => {
 		if (engine.graph !== graph || graph.abortController.signal.aborted) return;
 		engine[ENGINE_HANDLE_SCHEDULING_ERROR](unexpectedActiveStreamAbort(error));

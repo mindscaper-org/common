@@ -359,7 +359,7 @@ function panOf(parameter: Readonly<{ value: number | null; unit: string | null }
 /** Regular native strip widths come from their sources, not a separately authored mixer width. */
 export function reportTrackChannelWidths(
 	tracks: readonly DawprojectTrack[], build: Build, trackWidths: ReadonlyMap<string, number>,
-): void {
+) {
 	for (const declared of tracks) {
 		reportTrackChannelWidths(declared.children, build, trackWidths);
 		// Folder and bus widths retain their existing routing conversion policy.

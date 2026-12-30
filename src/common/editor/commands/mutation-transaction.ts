@@ -57,7 +57,7 @@ export function createEditorCommandMutationTransaction(
 	return createTransaction(persistedProjectValue, commandProjectValue, false);
 }
 export function createEditorCommandMutationTransactionForFrameV2(persistedProjectValue: unknown,
-	commandProjectValue: unknown): Readonly<EditorCommandMutationTransactionV2> {
+	commandProjectValue: unknown) {
 	return createTransaction(persistedProjectValue, commandProjectValue, true);
 }
 function createTransaction(persistedProjectValue: unknown, commandProjectValue: unknown, resourceV2: boolean): Readonly<EditorCommandMutationTransactionV2> {

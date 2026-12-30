@@ -6,7 +6,7 @@ import { createAbortError } from './async-utils.ts';
 export async function waitForRealtimeCaptureReady(
 	capture: Pick<AudioWorkletNode, 'port' | 'onprocessorerror'>,
 	signal?: AbortSignal | null,
-): Promise<void> {
+) {
 	if (signal?.aborted) throw createAbortError();
 	let timeout: ReturnType<typeof setTimeout> | undefined;
 	let abort: (() => void) | undefined;

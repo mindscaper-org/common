@@ -11,11 +11,11 @@ export class MotionSustainedProcessCustody {
 		if (![maximum, maximumBatch].every(value => Number.isSafeInteger(value) && value > 0) || maximumBatch > 64) throw new Error('Invalid Motion process custody admission.');
 		this.maximum = maximum; this.maximumBatch = maximumBatch;
 	}
-	identities(): readonly MotionProcessIdentity[] { return this.#previous; }
-	failure(): Error | undefined { return this.#failure; }
+	identities() { return this.#previous; }
+	failure() { return this.#failure; }
 	state() { return { closing: this.#closing, pending: this.#queued, failed: this.#failure ? String(this.#failure) : null,
 		futureBirths: this.#failure || this.#closing ? 'unobserved' as const : 'observation-active' as const }; }
-	retain(values: readonly MotionProcessIdentity[]): void {
+	retain(values: readonly MotionProcessIdentity[]) {
 		// Production discovery already admits at most 64 current processes. The complete
 		// first overflow batch is additional cleanup custody, never a truncated history.
 		if (this.#failure && (!this.#active || this.#terminalStored)) throw this.#failure;

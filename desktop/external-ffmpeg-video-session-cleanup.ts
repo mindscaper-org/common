@@ -7,7 +7,7 @@ import { rm, type FileHandle } from 'node:fs/promises';
 export async function cleanupExternalFfmpegVideoSessionFiles(target: {
 	output: FileHandle | null;
 	readonly scratchDirectory: string;
-}): Promise<void> {
+}) {
 	const failures: unknown[] = [];
 	if (target.output) {
 		try { await target.output.close(); target.output = null; }

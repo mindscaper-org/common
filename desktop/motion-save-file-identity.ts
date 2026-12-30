@@ -15,7 +15,7 @@ export function motionSaveFingerprint(stat: BigIntStats): MotionSaveFingerprint 
 	return { ...nativeChildFileIdentityFromStat(stat), size: Number(stat.size),
 		mtimeMs: milliseconds(stat.mtimeNs), ctimeMs: milliseconds(stat.ctimeNs) };
 }
-export function sameMotionSaveFile(a: MotionSaveFingerprint | null | undefined, b: MotionSaveFingerprint | null | undefined): boolean {
+export function sameMotionSaveFile(a: MotionSaveFingerprint | null | undefined, b: MotionSaveFingerprint | null | undefined) {
 	return !!a && !!b && a.dev === b.dev && a.ino === b.ino && a.size === b.size && a.mtimeMs === b.mtimeMs;
 }
 function milliseconds(nanoseconds: bigint) {

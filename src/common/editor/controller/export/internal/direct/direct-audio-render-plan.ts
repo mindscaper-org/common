@@ -49,12 +49,12 @@ export function directAudioRenderStrategy(value: unknown): DirectAudioRenderStra
 }
 
 /** Admit only a canonical single mix backed by the central offline-output planner. */
-export function isDirectOfflineAudioMixPlan(value: unknown): boolean {
+export function isDirectOfflineAudioMixPlan(value: unknown) {
 	try { return isDirectOfflineAudioMixPlanInternal(recordValue(value)); } catch { return false; }
 }
 
 /** Validate exact central offline-render evidence without selecting an output route. */
-export function isDirectOfflineAudioRenderPlan(value: unknown): boolean {
+export function isDirectOfflineAudioRenderPlan(value: unknown) {
 	try { return isDirectOfflineAudioRenderPlanInternal(recordValue(value)); } catch { return false; }
 }
 

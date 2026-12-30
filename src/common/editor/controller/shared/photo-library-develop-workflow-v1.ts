@@ -46,11 +46,11 @@ export class PhotoLibraryDevelopWorkflowV1 {
 	constructor(options: Readonly<{ execute: ExecutePhotoDevelopV1; now?: () => string }>) {
 		this.#execute = options.execute; this.#now = options.now ?? (() => new Date().toISOString());
 	}
-	snapshot(): PhotoDevelopWorkflowSnapshotV1 { return this.#view; }
+	snapshot() { return this.#view; }
 	subscribe(listener: (snapshot: PhotoDevelopWorkflowSnapshotV1) => void): () => void {
 		this.#listener = listener; listener(this.#view); return () => { if (this.#listener === listener) this.#listener = null; };
 	}
-	open(photoId: string, versionId?: string): Promise<null> {
+	open(photoId: string, versionId?: string) {
 		return this.#run(() => ({ photoId: stableId(photoId), ...(versionId !== undefined && { versionId: stableId(versionId) }) }), async (context, request) => {
 			this.#publish({ visible: true, document: null, draft: null, dirty: false, receipt: null, notice: null });
 			const port = await context.acquire(); check(context.signal); if (!this.#current(context)) return null;
@@ -60,7 +60,7 @@ export class PhotoLibraryDevelopWorkflowV1 {
 		});
 	}
 	/** Keep the opted-in child dialog mounted while acknowledging an external batch. */
-	reload(): Promise<null> {
+	reload() {
 		return this.#run(() => {
 			const document = this.#view.document;
 			if (!document || this.#view.dirty) throw new Error('Reload requires an unchanged Develop selection.');
@@ -72,26 +72,26 @@ export class PhotoLibraryDevelopWorkflowV1 {
 			if (this.#current(context)) this.#accept(document); return null;
 		});
 	}
-	setEffects(value: readonly VideoEffectLeaf[]): void {
+	setEffects(value: readonly VideoEffectLeaf[]) {
 		if (!this.#editable()) return;
 		const effects = normalizeVideoEffects(value) as VideoEffectLeaf[];
 		this.#setDraft(detachPhotoLibraryDevelopSettingsV1({ ...this.#view.draft, effects }));
 	}
-	beginGesture(): void { if (this.#editable() && !this.#gesture) this.#gesture = this.#view.draft; }
-	previewEffect(id: string, params: Readonly<Record<string, VideoEffectParameterV1>>): void {
+	beginGesture() { if (this.#editable() && !this.#gesture) this.#gesture = this.#view.draft; }
+	previewEffect(id: string, params: Readonly<Record<string, VideoEffectParameterV1>>) {
 		if (!this.#editable()) return; this.beginGesture();
 		this.setEffects(this.#view.draft!.effects.map(effect => effect.id === id
 			? createVideoEffect(effect.type, { ...effect, params: { ...effect.params, ...params } }) as VideoEffectLeaf : effect));
 	}
-	commitGesture(): void { this.#gesture = null; }
-	cancelGesture(): void { const original = this.#gesture; this.#gesture = null; if (original && this.#editable()) this.#setDraft(original); }
-	discard(): void { if (this.#editable()) this.#accept(this.#view.document!); }
+	commitGesture() { this.#gesture = null; }
+	cancelGesture() { const original = this.#gesture; this.#gesture = null; if (original && this.#editable()) this.#setDraft(original); }
+	discard() { if (this.#editable()) this.#accept(this.#view.document!); }
 	save(label: string): Promise<PhotoLibraryDevelopAcknowledgementV1 | null> {
 		const document = this.#view.document, draft = this.#view.draft;
 		if (!document || !draft || !this.#view.dirty) return Promise.resolve(null);
 		return this.apply({ type: 'record-develop', versionId: document.versionId, develop: draft, label, createdAt: this.#now() });
 	}
-	apply(value: PhotoLibraryDevelopCommandV1): Promise<PhotoLibraryDevelopAcknowledgementV1 | null> {
+	apply(value: PhotoLibraryDevelopCommandV1) {
 		return this.#run(() => {
 			if (!this.#view.document || !this.#view.visible) throw new Error('Develop selection is unavailable.');
 			const command = detachPhotoLibraryDevelopCommandV1(value), document = this.#view.document;
@@ -111,22 +111,22 @@ export class PhotoLibraryDevelopWorkflowV1 {
 			return receipt;
 		});
 	}
-	cancel(): Promise<void> { this.#active?.abort(); return this.#pending ? this.#pending.then(() => undefined, () => undefined) : Promise.resolve(); }
-	resume(): void { if (!this.#closed) this.#retired = false; }
-	retire(): Promise<void> { this.#retired = true; this.#epoch++; this.#publish({ visible: false }); return this.cancel(); }
-	close(): Promise<void> { const joined = this.retire(); this.#closed = true; this.#listener = null; return joined; }
+	cancel() { this.#active?.abort(); return this.#pending ? this.#pending.then(() => undefined, () => undefined) : Promise.resolve(); }
+	resume() { if (!this.#closed) this.#retired = false; }
+	retire() { this.#retired = true; this.#epoch++; this.#publish({ visible: false }); return this.cancel(); }
+	close() { const joined = this.retire(); this.#closed = true; this.#listener = null; return joined; }
 
-	#editable(): boolean { return !this.#closed && !this.#retired && !this.#pending && this.#view.visible && this.#view.document !== null && this.#view.draft !== null; }
+	#editable() { return !this.#closed && !this.#retired && !this.#pending && this.#view.visible && this.#view.document !== null && this.#view.draft !== null; }
 	#current(context: PhotoDevelopExecutionContextV1) { return !this.#closed && !this.#retired && context.isCurrent(); }
-	#publish(update: Partial<PhotoDevelopWorkflowSnapshotV1>): void {
+	#publish(update: Partial<PhotoDevelopWorkflowSnapshotV1>) {
 		if (this.#closed) return; this.#view = Object.freeze({ ...this.#view, ...update });
 		try { this.#listener?.(this.#view); } catch { /* An observer cannot strand joined work or erase an ACK. */ }
 	}
-	#accept(document: PhotoLibraryDevelopSnapshotV1): void {
+	#accept(document: PhotoLibraryDevelopSnapshotV1) {
 		const draft = detachPhotoLibraryDevelopSettingsV1(document.develop); this.#gesture = null;
 		this.#publish({ document, draft, dirty: false, error: null });
 	}
-	#setDraft(draft: PhotoLibraryDevelopSettingsV1): void {
+	#setDraft(draft: PhotoLibraryDevelopSettingsV1) {
 		this.#publish({ draft, dirty: JSON.stringify(draft) !== JSON.stringify(this.#view.document?.develop), error: null });
 	}
 	#run<Input, Result>(admit: () => Input, action: (context: PhotoDevelopExecutionContextV1, input: Input) => Promise<Result>): Promise<Result | null> {

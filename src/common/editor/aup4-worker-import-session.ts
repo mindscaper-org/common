@@ -34,7 +34,7 @@ export class Aup4WorkerImportSession {
 		} finally { this.busy = false; }
 	}
 
-	async close(): Promise<void> {
+	async close() {
 		this.closed = true;
 		const active = this.active;
 		this.active = null;

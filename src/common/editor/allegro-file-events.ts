@@ -14,7 +14,7 @@ function normalizedByte(value: string) {
 	return Math.round(number * 127);
 }
 
-export function assertAllegroGlobalTextChannel(channel: number): void {
+export function assertAllegroGlobalTextChannel(channel: number) {
 	if (channel !== -1) throw new RangeError('Channel-scoped Allegro text cannot retain its MIDI association. Import MIDI instead.');
 }
 
@@ -48,7 +48,7 @@ export function allegroAttributeToEvent(name: string, value: string, frame: numb
 	throw new RangeError(`Unsupported Allegro attribute: ${name}.`);
 }
 
-export function allegroEventFields(event: MidiFileEvent): string {
+export function allegroEventFields(event: MidiFileEvent) {
 	if (event.textChannel !== undefined && event.textChannel !== null) throw new RangeError('Allegro cannot retain this text channel association. Export MIDI or save the native project.');
 	const type = event.status & 240;
 	const channel = event.status & 15;

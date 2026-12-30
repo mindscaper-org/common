@@ -202,7 +202,7 @@ async function scheduleWindow(
 	const scheduledEndTime = scheduledTime + durationSeconds / playbackRate;
 	return Object.freeze({
 		startTime: scheduledTime,
-		prefetchFollowing(): void {
+		prefetchFollowing() {
 			if (wholeLoop || prefetchStarted) return;
 			prefetchStarted = true;
 			void prepareFollowingWindow(engine, graph, prepared, scheduledEndTime, playbackRate)

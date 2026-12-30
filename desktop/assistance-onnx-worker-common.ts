@@ -175,18 +175,18 @@ export class AssistanceOnnxSessionLeaseCacheV1 {
 		return entry;
 	}
 
-	async dispose(): Promise<void> {
+	async dispose() {
 		this.#closed = true;
 		this.#clearTimer();
 		await this.#retire();
 	}
 
-	#assertScope(scope: AssistanceRuntimeFamilyWorkerExecutionContext): void {
+	#assertScope(scope: AssistanceRuntimeFamilyWorkerExecutionContext) {
 		if (this.#closed || this.#active !== scope) throw new Error('The ONNX request lease belongs to a retired scope.');
 		scope.signal?.throwIfAborted();
 	}
 
-	#clearTimer(): void { if (this.#timer) clearTimeout(this.#timer); this.#timer = null; }
+	#clearTimer() { if (this.#timer) clearTimeout(this.#timer); this.#timer = null; }
 
 	#retire() {
 		const creations = [...this.#creations.values()];
@@ -221,7 +221,7 @@ export function assertAssistanceOnnxJobV1(
 	context: AssistanceRuntimeFamilyWorkerExecutionContext,
 	task: AssistanceRuntimeFamilyTask,
 	errorMessage: string,
-): void {
+) {
 	if (context.grant.familyId !== 'onnxruntime-node' || context.grant.task !== task
 		|| context.job.descriptor.familyId !== 'onnxruntime-node'
 		|| context.job.descriptor.runtimeVersion !== '1.29.0'

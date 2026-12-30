@@ -28,14 +28,14 @@ export interface ExternalMedia extends ExternalMediaReference {
 
 const fileReferences = new WeakMap<object, string>();
 
-export function registerExternalMediaFile(file: object, reference: string): void {
+export function registerExternalMediaFile(file: object, reference: string) {
 	if (!isNonEmptyString(reference) || reference.length > 32_768) {
 		throw new TypeError('The native external-file reference is invalid.');
 	}
 	fileReferences.set(file, reference);
 }
 
-export function externalMediaFileReference(file: object): string | null {
+export function externalMediaFileReference(file: object) {
 	return fileReferences.get(file) ?? null;
 }
 

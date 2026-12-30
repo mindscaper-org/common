@@ -112,7 +112,7 @@ export function createBrowserAudioCodecRuntime(options: BrowserAudioCodecRuntime
 		async preflightEncodeFile(
 			formatValue: string,
 			settingsValue: BrowserAudioCodecRuntimeSettings,
-		): Promise<void> {
+		) {
 			assertActive();
 			const signal = operationSignal(settingsValue.signal, lifetimeAbort.signal);
 			const canonicalFormat = canonicalMediaExportFormat(formatValue) as string;
@@ -172,7 +172,7 @@ export function createBrowserAudioCodecRuntime(options: BrowserAudioCodecRuntime
 			return decodedChannels(decoded);
 		},
 		runTrimMediaOperation: trimMedia.runTrimMediaOperation,
-		dispose(): void {
+		dispose() {
 			if (disposed) return;
 			disposed = true;
 			lifetimeAbort.abort(new BrowserCodecRuntimeDisposedError());

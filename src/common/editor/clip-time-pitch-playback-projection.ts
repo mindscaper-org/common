@@ -12,7 +12,7 @@ import {
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /** Authored warp segments own pitch; linked Pitch edits their audible rate. */
-export function clipPitchEditingAvailable(clip: Readonly<{ warpMap?: unknown; linkPitchAndTempo?: unknown }>): boolean {
+export function clipPitchEditingAvailable(clip: Readonly<{ warpMap?: unknown; linkPitchAndTempo?: unknown }>) {
 	return clip.warpMap == null || clip.linkPitchAndTempo === true;
 }
 

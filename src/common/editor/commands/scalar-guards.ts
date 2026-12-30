@@ -19,15 +19,15 @@ import { requireNonNegativeSafeInteger, requirePositiveSafeInteger } from '../..
  * one-RangeError-per-guard shape the command modules already used.
  */
 
-export function safeInteger(value: unknown, name: string): number {
+export function safeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value)) throw new RangeError(`${name} must be a safe integer.`);
 	return Object.is(value, -0) ? 0 : Number(value);
 }
 
-export function nonNegativeSafeInteger(value: unknown, name: string): number {
+export function nonNegativeSafeInteger(value: unknown, name: string) {
 	return requireNonNegativeSafeInteger(value, name, true);
 }
 
-export function positiveSafeInteger(value: unknown, name: string): number {
+export function positiveSafeInteger(value: unknown, name: string) {
 	return requirePositiveSafeInteger(value, name);
 }

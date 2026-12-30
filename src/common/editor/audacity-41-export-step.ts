@@ -12,7 +12,7 @@ const COMMON_RATES = [8000, 11025, 16000, 22050, 32000, 44100, 48000];
 const SAMPLE_RATES = [...COMMON_RATES, 88200, 96000, 176400, 192000, 352800, 384000];
 const MP3_SAMPLE_RATES = [...COMMON_RATES, 12000, 24000];
 
-export function isAudacity41ExportStep(step: Audacity41NativeStep): boolean {
+export function isAudacity41ExportStep(step: Audacity41NativeStep) {
 	return 'custom' in step ? step.custom === AUDACITY_41_EXPORT_HANDLER
 		: 'command' in step && ['wav', 'flac', 'mp3', 'ogg'].some(format => step.command === EXPORT_COMMAND_PREFIX + format);
 }
@@ -42,7 +42,7 @@ export function audacity41ExportSettings(step: Audacity41NativeStep, project: Re
 	throw new RangeError(`Unsupported Audacity export format ${String(format)}.`);
 }
 
-export function audacity41ExportIsStereo(project: Readonly<{ sources?: unknown; tracks?: unknown; clips?: unknown }>): boolean {
+export function audacity41ExportIsStereo(project: Readonly<{ sources?: unknown; tracks?: unknown; clips?: unknown }>) {
 	const tracks = records(project.tracks).filter(track => track.type === undefined || track.type === 'audio');
 	const clipIds = new Set(tracks.flatMap(track => Array.isArray(track.clipIds) ? track.clipIds as readonly unknown[] : []));
 	const sourceIds = new Set(records(project.clips).filter(clip => clipIds.has(clip.id)).map(clip => clip.sourceId));

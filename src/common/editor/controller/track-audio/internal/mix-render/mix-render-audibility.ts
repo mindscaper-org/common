@@ -14,7 +14,7 @@ interface CaptureProject {
 /** Printing overrides programme audibility; external detectors retain their authored gates. */
 export function prepareMixRenderAudibility(
 	snapshot: CaptureProject, targetIds: ReadonlySet<string>, programmeNodeIds: ReadonlySet<string>,
-): void {
+) {
 	const programme = (strip: StripRef) => strip.kind === 'track' ? targetIds.has(strip.id)
 		: strip.kind === 'mixer-node' ? programmeNodeIds.has(strip.id) : true;
 	snapshot.tracks = snapshot.tracks.map(track => ({ ...track,

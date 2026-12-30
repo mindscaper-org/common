@@ -37,7 +37,7 @@ export function createMotionAudioPreview(options: MotionAudioPreviewOptions) {
 		schedule: (callback: () => void, delayMs: number): unknown => setTimeout(callback, delayMs), cancel: (token: unknown) => clearTimeout(token as ReturnType<typeof setTimeout>) };
 	return {
 		clock,
-		async play(request: Readonly<{ compositionId: string; startTime: RationalInput; endTime: RationalInput }>, onStart?: () => void): Promise<void> {
+		async play(request: Readonly<{ compositionId: string; startTime: RationalInput; endTime: RationalInput }>, onStart?: () => void) {
 			if (disposed) throw new Error('Motion audio preview is disposed.');
 			const composition = options.mixer.revision.project.compositions.find((value) => value.id === request.compositionId);
 			if (!composition) throw new ReferenceError(`Motion composition ${request.compositionId} is missing.`);

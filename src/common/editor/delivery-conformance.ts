@@ -132,7 +132,7 @@ export async function conformDeliveredAudio(
 /** Turn a conformance failure into a failed delivery. Warnings and passes go through. */
 export function assertDeliveryConformance(
 	findings: readonly DeliveryConformanceFinding[],
-): void {
+) {
 	if (findings.some((finding) => finding.severity === 'error')) {
 		throw new DeliveryConformanceError(findings);
 	}
@@ -308,7 +308,7 @@ function unverified(format: string, reason: string): DeliveryConformanceFinding 
 export function deliveryConformanceUnverified(
 	format: string,
 	reason: string,
-): DeliveryConformanceFinding {
+) {
 	return unverified(format, reason);
 }
 

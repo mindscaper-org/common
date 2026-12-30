@@ -90,7 +90,7 @@ interface ExportFailureOptions {
 }
 
 /** Settle a failed export's staged destination and publication cleanup exactly once. */
-export async function handleExportFailure(options: ExportFailureOptions): Promise<void> {
+export async function handleExportFailure(options: ExportFailureOptions) {
 	let error = options.error;
 	if (options.destination) {
 		try {

@@ -51,7 +51,7 @@ export function localAssistanceModelCompatible(
 	operation: AssistanceOperation,
 	model: LocalAssistanceModel,
 	shotDetectionMode?: LocalAssistanceShotDetectionMode,
-): boolean {
+) {
 	const slots = operationModelTaskSlots(operation, shotDetectionMode);
 	return slots.some((slot) => slot.includes(model.task))
 		&& (operation !== 'shot-detection' || model.modelId === LOCAL_ASSISTANCE_TRANSNET_V2_MODEL_ID)
@@ -67,7 +67,7 @@ export function localAssistanceModelCompatible(
 export function localAssistanceModelTaskSlots(
 	operation: AssistanceOperation,
 	shotDetectionMode?: LocalAssistanceShotDetectionMode,
-): readonly LocalAssistanceModelTaskSlot[] {
+) {
 	return operationModelTaskSlots(operation, shotDetectionMode);
 }
 
@@ -75,7 +75,7 @@ export function localAssistanceOperationModelsAvailable(
 	operation: AssistanceOperation,
 	models: readonly LocalAssistanceModel[],
 	shotDetectionMode?: LocalAssistanceShotDetectionMode,
-): boolean {
+) {
 	return operationModelTaskSlots(operation, shotDetectionMode).every(
 		(slot) => models.some((model) => slot.includes(model.task)
 			&& localAssistanceModelCompatible(operation, model, shotDetectionMode)),

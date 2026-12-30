@@ -21,7 +21,7 @@ export function resolveTakeCycleGroupId(
 	sequenceId: string,
 	trackId: string,
 	createId: () => string,
-): string {
+) {
 	const matches = (Array.isArray(project.takeGroups) ? project.takeGroups : []).filter((group) => (
 		group?.sequenceId === sequenceId
 		&& group.trackId === trackId

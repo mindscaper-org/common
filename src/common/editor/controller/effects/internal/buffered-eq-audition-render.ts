@@ -13,7 +13,7 @@ export interface BufferedEqTarget {
 }
 
 /** Source Editor selections can change independently of the project snapshot. */
-export function bufferedEqSelectionKey(targets: readonly EffectTarget[]): string {
+export function bufferedEqSelectionKey(targets: readonly EffectTarget[]) {
 	return JSON.stringify(targets.map(({ track, sourceId, sourceClipId, clipIds, startFrame, endFrame, channelCount }) =>
 		[track.id, sourceId, sourceClipId, clipIds, startFrame, endFrame, channelCount]));
 }

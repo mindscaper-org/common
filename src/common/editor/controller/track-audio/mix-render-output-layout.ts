@@ -22,7 +22,7 @@ export function predictMixRenderOutputChannelCount(
 	project: ControllerProject,
 	targetTracks: readonly ControllerTrack[],
 	renderEffects = true,
-): number | null {
+) {
 	return predictOutputChannelCount(project, targetTracks, renderEffects, true);
 }
 
@@ -32,7 +32,7 @@ export function predictIndividualMixRenderOutputChannelCount(
 	targetTrack: ControllerTrack,
 	renderEffects = true,
 	preparedPreFaderWidth?: number | null,
-): number | null {
+) {
 	return (preparedPreFaderWidth === undefined
 		? individualPreFaderPrintWidth(project, targetTrack, renderEffects) : preparedPreFaderWidth)
 		?? predictOutputChannelCount(project, [targetTrack], renderEffects, false);
@@ -91,7 +91,7 @@ function predictOutputChannelCount(
 export function nonemptyAudioTargets(
 	project: ControllerProject,
 	targetTracks: readonly ControllerTrack[],
-): ControllerTrack[] {
+) {
 	return targetTracks.filter((track) => track.type === 'audio' && (track.clipIds ?? []).some((clipId) => (
 		findControllerClip(project, clipId) !== null
 	)));

@@ -156,7 +156,7 @@ export function planOfflineRenderOutputAdmission(
 export function assertOfflineRenderOutputContextGeometry(
 	context: unknown,
 	plan: Readonly<OfflineRenderOutputAdmissionPlan>,
-): void {
+) {
 	const candidate = context as Partial<Pick<
 		OfflineAudioContext,
 		'length' | 'sampleRate'
@@ -176,7 +176,7 @@ export function assertOfflineRenderOutputContextGeometry(
 export function assertOfflineRenderOutputBufferGeometry(
 	buffer: unknown,
 	plan: Readonly<OfflineRenderOutputAdmissionPlan>,
-): void {
+) {
 	const candidate = buffer as Partial<Pick<
 		AudioBuffer,
 		'numberOfChannels' | 'length' | 'sampleRate' | 'getChannelData'

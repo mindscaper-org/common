@@ -8,7 +8,7 @@ export function assertSingleLegacyAupProject<FileType>(
 	files: readonly FileType[],
 	isLegacyAupFile: (file: FileType) => boolean,
 	copy: object,
-): void {
+) {
 	if (files.filter(isLegacyAupFile).length > 1) {
 		throw createLocalizedError(TypeError, publishedCopyFor(copy), 'multipleLegacyAupProjects');
 	}

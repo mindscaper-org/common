@@ -6,7 +6,7 @@ import { nativeChildFileIdentityFromStat } from './native-child-file-identity.ts
 import type { NativeChildIsolationPathGrant, NativeChildIsolationLaunchRequest } from './native-child-isolation-contract.ts';
 
 export const BUNDLED_SURGE_DATA_ARGUMENT = '--bundled-surge-data-hex=';
-export function bundledSurgeDataArgument(grant: NativeChildIsolationPathGrant): string {
+export function bundledSurgeDataArgument(grant: NativeChildIsolationPathGrant) {
 	if (grant.kind !== 'directory') throw new TypeError('Bundled factory data requires a directory grant.');
 	return BUNDLED_SURGE_DATA_ARGUMENT + Buffer.from(grant.path, 'utf8').toString('hex');
 }
@@ -36,7 +36,7 @@ export function withBundledPluginFactoryData<Launcher extends { launch(request: 
 }
 
 export function isBundledFactoryLaunch(request: Pick<NativeChildIsolationLaunchRequest, 'arguments' | 'readOnly'>,
-	factoryData: NativeChildIsolationPathGrant | undefined): boolean {
+	factoryData: NativeChildIsolationPathGrant | undefined) {
 	return factoryData !== undefined && request.arguments.length === 1 && request.arguments[0] === bundledSurgeDataArgument(factoryData)
 		&& request.readOnly.some(grant => grant.kind === 'directory' && grant.path === factoryData.path
 			&& grant.identity.dev === factoryData.identity.dev && grant.identity.ino === factoryData.identity.ino);

@@ -177,7 +177,7 @@ function createPasteDestinationReader<Track extends PasteTargetTrack>(
 /** The document owns a validated descriptor; publish only its destination lock state. */
 export function hasLockedClipboardPasteTarget(
 	project: (ClipboardPasteSequenceProject & Readonly<{ tracks?: readonly PasteTargetTrack[] }>) | null, clipboard: unknown, selectedTrackId: string | null,
-): boolean {
+) {
 	if (!project || !isRecord(clipboard) || !Array.isArray(clipboard.tracks)) return false;
 	const tracks = clipboard.tracks.filter((track: unknown): track is ClipboardPasteTrack =>
 		isRecord(track) && typeof track.sourceTrackId === 'string' && Array.isArray(track.clips));

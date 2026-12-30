@@ -19,7 +19,7 @@ export function isBrowserOnlyStreamedAudioFormat(format: string): format is Brow
 	return format === 'musepack' || format === 'wma' || format === 'ac3' || isLegacyAudioFileFormat(format) || isAmrFormat(format);
 }
 
-export function isBrowserAudioExportFormat(descriptor: Readonly<{ id: string; backend: string }>): boolean {
+export function isBrowserAudioExportFormat(descriptor: Readonly<{ id: string; backend: string }>) {
 	return descriptor.backend === 'native-wav' || descriptor.backend === 'native-aiff'
 		|| descriptor.backend === 'sndfile' || isBrowserAudioFileFormat(descriptor.id);
 }

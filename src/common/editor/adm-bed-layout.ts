@@ -157,7 +157,7 @@ function layout(
  * layout had ten channels. It lives here so the AXML writer and the CHNA writer
  * cannot spell the same channel two different ways.
  */
-export function admTrackUid(index: number): string {
+export function admTrackUid(index: number) {
 	if (!Number.isSafeInteger(index) || index < 0 || index >= 0xffff_fffe) {
 		throw new RangeError('An ADM track UID index must be a non-negative safe integer.');
 	}
@@ -174,7 +174,7 @@ export function admBedLayoutDefinition(layoutName: AdmBedLayout): AdmBedLayoutDe
 	return definition;
 }
 
-export function admBedSpeakers(layoutName: AdmBedLayout): readonly AdmBedSpeaker[] {
+export function admBedSpeakers(layoutName: AdmBedLayout) {
 	return admBedLayoutDefinition(layoutName).speakers;
 }
 
@@ -184,7 +184,7 @@ export function admBedChannelOrder(layoutName: AdmBedLayout): readonly AdmBedCha
 	return order;
 }
 
-export function admBedChannelCount(layoutName: AdmBedLayout): number {
+export function admBedChannelCount(layoutName: AdmBedLayout) {
 	return admBedSpeakers(layoutName).length;
 }
 

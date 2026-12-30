@@ -6,7 +6,7 @@ export type HoldPlaybackActivationPreparation = (preparation: PreparedPlaybackAc
 
 export async function withPlaybackActivationPreparation(
 	activate: (hold: HoldPlaybackActivationPreparation) => Promise<void>,
-): Promise<void> {
+) {
 	const held: { preparation?: PreparedPlaybackActivation | void } = {};
 	try {
 		await activate((prepared) => { held.preparation = prepared; });

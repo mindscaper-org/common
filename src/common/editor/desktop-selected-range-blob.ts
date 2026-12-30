@@ -16,7 +16,7 @@ interface Lifetime { released: boolean; }
 const selections = new WeakMap<Blob, DesktopSelectedRangeDescriptor>();
 const lifetimes = new WeakMap<Blob, Lifetime>();
 
-export function assertDesktopSelectedRangeDescriptor(descriptor: DesktopSelectedRangeDescriptor): void {
+export function assertDesktopSelectedRangeDescriptor(descriptor: DesktopSelectedRangeDescriptor) {
 	if (descriptor?.readProfile !== DESKTOP_READ_PROFILE_SELECTED_RANGE
 		|| !/^[a-f0-9]{64}$/u.test(descriptor.id)
 		|| typeof descriptor.name !== 'string' || !descriptor.name
@@ -52,11 +52,11 @@ export function createDesktopSelectedRangeBlob(descriptor: DesktopSelectedRangeD
 	return blob;
 }
 
-export function selectedRangeDescriptorForBlob(blob: Blob): DesktopSelectedRangeDescriptor | null {
+export function selectedRangeDescriptorForBlob(blob: Blob) {
 	return selections.get(blob) ?? null;
 }
 
-export function retireDesktopSelectedRangeBlob(blob: Blob): void {
+export function retireDesktopSelectedRangeBlob(blob: Blob) {
 	const lifetime = lifetimes.get(blob);
 	if (lifetime) lifetime.released = true;
 }

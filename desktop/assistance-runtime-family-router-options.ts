@@ -11,7 +11,7 @@ import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-rang
 
 export function assertOptions(
 	options: AssistanceRuntimeFamilyRouterOptions,
-): void {
+) {
 	if (!options || typeof options.availability !== 'function'
 		|| typeof options.totalMemoryBytes !== 'function' || typeof options.availableMemoryBytes !== 'function') {
 		throw new TypeError('The runtime-family router options are incomplete.');
@@ -33,7 +33,7 @@ export function boundedOption(
 	fallback: number,
 	maximum: number,
 	label: string,
-): number {
+) {
 	const admitted = value ?? fallback;
 	if (!isSafeIntegerInRange(admitted, 1) || admitted > maximum) {
 		throw new RangeError(`The runtime-family ${label} is invalid.`);

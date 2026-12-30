@@ -7,7 +7,7 @@ const ACTIVE = new WeakSet<WebGL2RenderingContext>();
 
 /** Private owners provide an authenticated1KiB copy. One native texture and synchronous lease are shared by all separable processes. */
 export function bindVideoEffectLookupGpu(gl: WebGL2RenderingContext, location: WebGLUniformLocation | null, pass: unknown,
-	copy: (value: unknown) => Uint8Array<ArrayBuffer>): void {
+	copy: (value: unknown) => Uint8Array<ArrayBuffer>) {
 	if (ACTIVE.has(gl)) throw new Error('Video effect transfer is already active.');
 	ACTIVE.add(gl); let bytes: Uint8Array<ArrayBuffer> | null = null;
 	try {
@@ -30,7 +30,7 @@ export function bindVideoEffectLookupGpu(gl: WebGL2RenderingContext, location: W
 	} finally { bytes?.fill(0); try { gl.activeTexture(gl.TEXTURE0); } finally { ACTIVE.delete(gl); } }
 }
 
-export function disposeVideoEffectLookupGpu(gl: WebGL2RenderingContext): void {
+export function disposeVideoEffectLookupGpu(gl: WebGL2RenderingContext) {
 	if (ACTIVE.has(gl)) throw new Error('Video effect transfer is already active.');
 	const resource = RESOURCES.get(gl); if (!resource) return;
 	ACTIVE.add(gl);

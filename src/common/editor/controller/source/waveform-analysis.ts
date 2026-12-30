@@ -173,7 +173,7 @@ export function clipSourceWindowRange(
 export function waveformPcmWindowContains(
 	window: WaveformPcmRange | null | undefined,
 	range: WaveformPcmRange,
-): boolean {
+) {
 	return Boolean(window
 		&& window.startFrame <= range.startFrame
 		&& window.endFrame >= range.endFrame);

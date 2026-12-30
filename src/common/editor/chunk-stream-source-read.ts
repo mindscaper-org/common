@@ -36,7 +36,7 @@ export async function provideChunkStreamStorageChunk(
 	getWorker: () => StorageWorker | null,
 	fail: (error: unknown) => void,
 	timeoutMs: number,
-): Promise<void> {
+) {
 	if (stream.settled || stream.abortController.signal.aborted) return;
 	try {
 		// Linked range providers already retry. This outer watchdog must not multiply retries.

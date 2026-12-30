@@ -101,7 +101,7 @@ async function execute(root: string, plan: RepositoryModulePlan): Promise<void> 
 	if (coverageTargets.length && !runModuleCoverageGate(root, combinedDirectory, coverageTargets, policy)) throw new Error('Module coverage requirements failed.');
 }
 
-export async function main(args: readonly string[]): Promise<void> {
+export async function main(args: readonly string[]) {
 	const options = parseModuleCommandArguments(args, resolve(import.meta.dirname, '..'));
 	const event = process.env.GITHUB_EVENT_NAME;
 	const canFocus = event === 'pull_request' || (event === 'push' && ['refs/heads/main', 'refs/heads/next'].includes(process.env.GITHUB_REF ?? ''));

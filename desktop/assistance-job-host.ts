@@ -124,7 +124,7 @@ export function createAssistanceJobHost(options: AssistanceJobHostOptions) {
 		return Object.freeze({
 			jobId: validated.jobId,
 			completed,
-			async cancel(): Promise<void> {
+			async cancel() {
 				if (jobs.get(validated.jobId) !== job) return;
 				controller.abort();
 				try {
@@ -140,12 +140,12 @@ export function createAssistanceJobHost(options: AssistanceJobHostOptions) {
 	return Object.freeze({
 		start,
 		get isBusy(): boolean { return jobs.size > 0; },
-		async shutdown(): Promise<void> {
+		async shutdown() {
 			for (const { controller } of jobs.values()) controller.abort();
 			await queue;
 			await supervisor.shutdown();
 		},
-		dispose(): void {
+		dispose() {
 			for (const { controller } of jobs.values()) controller.abort();
 			supervisor.dispose();
 		},

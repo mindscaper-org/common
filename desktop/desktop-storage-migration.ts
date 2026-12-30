@@ -54,7 +54,7 @@ export class DesktopStorageEntryConflictError extends Error {
 export async function migrateDesktopStorageEntries(
 	entries: readonly DesktopStorageMigrationEntry[],
 	operations: Partial<MigrationOperations> = {},
-): Promise<void> {
+) {
 	const io = { ...OPERATIONS, ...operations };
 	if (io.copyStageDirectory !== undefined) await assertSafeAncestors(io.copyStageDirectory);
 	const stage = io.copyStageDirectory === undefined && io.createCopyStage === undefined ? undefined
@@ -72,7 +72,7 @@ export async function migrateDesktopStorageEntries(
 }
 
 /** Check for conflicts before accepting a new destination from the folder picker. */
-export async function checkDesktopStorageMigrationDestination(entry: DesktopStorageMigrationEntry): Promise<void> {
+export async function checkDesktopStorageMigrationDestination(entry: DesktopStorageMigrationEntry) {
 	await preflightEntries([entry], 'selection');
 }
 
@@ -87,7 +87,7 @@ export async function sameDesktopStorageDirectory(first: string, second: string)
 	return sameDesktopStorageDirectoryIdentity(left, right);
 }
 
-export function sameDesktopStorageDirectoryIdentity(left: BigIntStats | null, right: BigIntStats | null): boolean {
+export function sameDesktopStorageDirectoryIdentity(left: BigIntStats | null, right: BigIntStats | null) {
 	return !!left?.isDirectory() && !!right?.isDirectory() && left.ino > 0n && left.dev === right.dev && left.ino === right.ino;
 }
 

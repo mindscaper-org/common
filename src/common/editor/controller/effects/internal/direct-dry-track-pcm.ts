@@ -9,7 +9,7 @@ import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.
 const EXACT_RANGE_PCM = new WeakSet<readonly Float32Array[]>();
 
 /** Only this renderer's owned neutral PCM supports arbitrary exact frame slicing. */
-export function canSliceSimpleDryTrackPcm(channels: readonly Float32Array[]): boolean {
+export function canSliceSimpleDryTrackPcm(channels: readonly Float32Array[]) {
 	return EXACT_RANGE_PCM.has(channels);
 }
 

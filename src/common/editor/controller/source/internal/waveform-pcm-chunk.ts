@@ -7,7 +7,7 @@ export function requireWaveformPcmGeometry(
 	{ channelCount, chunkFrames }: Pick<WaveformPcmProvider, 'channelCount' | 'chunkFrames'>,
 	{ startFrame, endFrame }: WaveformPcmRange,
 	window: 'PCM' | 'peak',
-): void {
+) {
 	if (!isSafeIntegerInRange(channelCount, 1, 1_024)
 		|| !isSafeIntegerInRange(chunkFrames, 1)) {
 		throw new RangeError(`A waveform ${window} window requires valid provider geometry.`);
@@ -25,7 +25,7 @@ export function requireWaveformPcmChunk(
 	channelCount: number,
 	requiredFrames: number,
 	window: 'PCM' | 'peak',
-): void {
+) {
 	const length = channels[0]?.length ?? 0;
 	if (channels.length !== channelCount
 		|| channels.some(channel => !(channel instanceof Float32Array) || channel.length !== length)) {

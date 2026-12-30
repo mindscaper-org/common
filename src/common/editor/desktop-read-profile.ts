@@ -37,7 +37,7 @@ export function isDesktopReadProfile(value: unknown): value is DesktopReadProfil
 
 export function assertDesktopLinkedAudioReadProfile(
 	descriptor: DesktopReadProfileDescriptor,
-): void {
+) {
 	if (descriptor?.readProfile !== DESKTOP_READ_PROFILE_LINKED_AUDIO_RANGE
 		|| typeof descriptor.name !== 'string'
 		|| !descriptor.name || descriptor.name !== descriptor.name.trim()
@@ -57,7 +57,7 @@ export function assertDesktopLinkedAudioReadProfile(
 
 export function assertDesktopLinkedVideoReadProfile(
 	descriptor: DesktopReadProfileDescriptor,
-): void {
+) {
 	if (descriptor?.readProfile !== DESKTOP_READ_PROFILE_LINKED_VIDEO_RANGE
 		|| typeof descriptor.mimeType !== 'string'
 		|| !/^video\/[a-z0-9][a-z0-9!#$&^_.+-]*$/u.test(descriptor.mimeType)
@@ -71,7 +71,7 @@ export function assertDesktopLinkedVideoReadProfile(
 
 export function assertDesktopMaterializedReadProfile(
 	descriptor: DesktopReadProfileDescriptor,
-): void {
+) {
 	if (descriptor?.readProfile !== DESKTOP_READ_PROFILE_MATERIALIZED) {
 		throw new TypeError('A materialized desktop read profile is required.');
 	}
@@ -83,7 +83,7 @@ export function assertDesktopMaterializedReadProfile(
 export function assertDesktopScapeReadProfile(
 	descriptor: DesktopReadProfileDescriptor,
 	maximumBytes: number,
-): void {
+) {
 	if (descriptor?.readProfile !== DESKTOP_READ_PROFILE_SCAPE_RANGE
 		|| !isProjectFileName(descriptor.name)
 		|| descriptor.mimeType !== DESKTOP_SCAPE_MIME_TYPE) {
@@ -97,7 +97,7 @@ export function assertDesktopScapeReadProfile(
 	}
 }
 
-export function desktopScapeReadMaximum(value: unknown): number {
+export function desktopScapeReadMaximum(value: unknown) {
 	if (value === undefined) return DESKTOP_SCAPE_READ_HARD_LIMIT_BYTES;
 	if (typeof value !== 'number' || !Number.isSafeInteger(value)
 		|| value < 0 || value > DESKTOP_SCAPE_READ_HARD_LIMIT_BYTES) {

@@ -30,7 +30,7 @@ export function createDesktopAudioRangeBlob(descriptor: AudioRangeDescriptor,
 	return blob;
 }
 
-export function retireDesktopAudioRangeBlob(blob: Blob): void {
+export function retireDesktopAudioRangeBlob(blob: Blob) {
 	const lifetime = lifetimes.get(blob);
 	if (lifetime) lifetime.released = true;
 }

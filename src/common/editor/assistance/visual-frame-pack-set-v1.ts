@@ -130,7 +130,7 @@ function reviewAssistanceVisualFramePackSetMembers(bytes: Uint8Array) {
 /** Admit either one legacy strict pack or one ordered strict pack set. */
 export function reviewAssistanceVisualFramePackInventory(
 	value: ArrayBuffer | ArrayBufferView,
-): readonly ReviewedAssistanceVisualFramePack[] {
+) {
 	return Object.freeze(reviewAssistanceVisualFramePackMembers(value).map(({ pack }) => pack));
 }
 

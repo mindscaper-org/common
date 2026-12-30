@@ -53,7 +53,7 @@ export function visitAutomationLaneEventBatchesV21(
 	value: unknown,
 	options: CompileAutomationLaneEventsOptionsV21,
 	visit: (events: readonly ScheduledParameterEvent[]) => void,
-): void {
+) {
 	const maximumEvents = boundedMaximumEvents(options.maximumEvents);
 	let batch: ScheduledParameterEvent[] = [];
 	visitAutomationLaneEvents(value, options, event => {

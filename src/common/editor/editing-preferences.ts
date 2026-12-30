@@ -302,7 +302,7 @@ function pixelsPerProjectSpan(frameCount: number, context: AudioEditorZoomToggle
 export function audioEditorZoomPresetPixelsPerSecond(
 	preset: AudioEditorZoomTogglePreset,
 	requestedContext: AudioEditorZoomToggleContext,
-): number {
+) {
 	const context = validatedZoomContext(requestedContext);
 	switch (preset) {
 	case 'fit-to-width': return pixelsPerProjectSpan(context.projectDurationFrames, context);
@@ -347,6 +347,6 @@ export function resolveAudioEditorZoomToggle(
 export function resolveAudioEditorZoomToggleTarget(
 	editing: Partial<AudioEditorEditingPreferences> | undefined,
 	context: AudioEditorZoomToggleContext,
-): number {
+) {
 	return resolveAudioEditorZoomToggle(editing, context).pixelsPerSecond;
 }

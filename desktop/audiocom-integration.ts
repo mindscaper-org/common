@@ -64,7 +64,7 @@ export class DesktopAudiocomSessionStore implements SessionStore {
 
 	constructor(options: StoreOptions) { this.#options = options; }
 
-	async load(): Promise<void> {
+	async load() {
 		const { safeStorage, platform, filePath } = this.#options;
 		this.#persistent = safeStorage.isEncryptionAvailable()
 			&& !(platform === 'linux' && ['basic_text', 'unknown'].includes(safeStorage.getSelectedStorageBackend?.() ?? 'unknown'));
@@ -83,9 +83,9 @@ export class DesktopAudiocomSessionStore implements SessionStore {
 		}
 	}
 
-	get(): string | null { return this.#token; }
+	get() { return this.#token; }
 
-	async set(value: string): Promise<void> {
+	async set(value: string) {
 		this.#token = validToken(value);
 		if (!this.#persistent) return;
 		const { safeStorage, filePath } = this.#options;
@@ -104,7 +104,7 @@ export class DesktopAudiocomSessionStore implements SessionStore {
 		}
 	}
 
-	async clear(): Promise<void> {
+	async clear() {
 		this.#token = null;
 		await rm(this.#options.filePath, { force: true }).catch(() => undefined);
 	}

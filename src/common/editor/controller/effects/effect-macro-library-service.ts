@@ -106,6 +106,6 @@ export function createEffectMacroLibraryService(runtime: EffectMacroLibraryServi
 	}
 }
 
-export function createInitialEffectMacroLibrary(value?: unknown): EffectMacroLibraryState {
+export function createInitialEffectMacroLibrary(value?: unknown) {
 	return (createEffectMacroLibrary as (stored?: unknown) => unknown)(value) as EffectMacroLibraryState;
 }

@@ -65,6 +65,6 @@ export function installMotionWasmObservation() {
 }
 
 /** tsx may add its function-name helper when serializing TS. Keep that local to the observer. */
-export function motionWasmObservationSource(): string {
+export function motionWasmObservationSource() {
 	return `(() => { const __name = (fn, name) => { Object.defineProperty(fn, 'name', {value:name, configurable:true}); return fn; }; globalThis.__motionSustainedObservation = (${installMotionWasmObservation.toString()})(); })()`;
 }

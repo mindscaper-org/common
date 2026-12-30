@@ -80,7 +80,7 @@ export function collectAdmittedClipboardMediaSourceIdsCore(
 }
 
 /** Fail closed when a V3..V6 paste contains, or disguises, annotation content. */
-export function clipboardRequiresTimelineAnnotationCapability(value: unknown): boolean {
+export function clipboardRequiresTimelineAnnotationCapability(value: unknown) {
 	if (!isRecord(value)) return false;
 	const schema = Object.getOwnPropertyDescriptor(value, 'schemaVersion');
 	if (!schema?.enumerable || !Object.hasOwn(schema, 'value')) return Object.hasOwn(value, 'annotations');

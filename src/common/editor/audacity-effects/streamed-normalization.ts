@@ -24,7 +24,7 @@ export interface StreamedNormalizationRequest {
 }
 type Transform = (channels: readonly Float32Array[]) => Float32Array[];
 
-export function isStreamedNormalizationStep(step: NormalizationStep): boolean {
+export function isStreamedNormalizationStep(step: NormalizationStep) {
 	return step.type === 'audacity-normalize' || step.type === 'audacity-loudness-normalization' || step.type === 'audacity-amplify' || step.type === 'audacity-remove-dc-offset';
 }
 

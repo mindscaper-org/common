@@ -174,7 +174,7 @@ export function normalizeTakeCompClipboardGroups(value: unknown): readonly Clipb
 export function assertTakeCompClipboardTrackOwnership(
 	groups: readonly ClipboardTakeGroup[],
 	tracksValue: unknown,
-): void {
+) {
 	const tracks = denseArray(tracksValue, 'clipboard.tracks', 100_000).map((value, index) => (
 		record(value, `clipboard.tracks[${index}]`)
 	));
@@ -211,7 +211,7 @@ export function prepareTakeCompClipboardPasteIds(
 /** Versionless take content after the fixed clipboard owner has admitted it. */
 export function prepareTakeCompClipboardPasteIdsFromAdmittedContent(
 	clipboard: AdmittedClipboardTakeContent, command: MutablePasteCommand, idFactory: IdFactory,
-): void {
+) {
 	const groups = normalizeTakeCompClipboardGroups(clipboard.takeGroups);
 	const takeGroupIds = nullRecord();
 	const takeLaneIds = nullRecord();

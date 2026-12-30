@@ -197,18 +197,18 @@ export class DesktopVampAnalyzerScanService {
 		}
 	}
 
-	revokeOwner(owner: object): void {
+	revokeOwner(owner: object) {
 		const controller = this.#owners.get(owner);
 		if (controller === undefined) return;
 		this.#owners.delete(owner);
 		controller.abort(new HelperSupervisionError('cancelled', 'The Vamp scan owner went away.'));
 	}
 
-	cancelAll(): number {
+	cancelAll() {
 		return this.#cancelScans('Vamp discovery was disabled.');
 	}
 
-	cancelFormat(format: string): number {
+	cancelFormat(format: string) {
 		return format === 'vamp'
 			? this.#cancelScans('Consent for Vamp discovery was withdrawn.')
 			: 0;
@@ -223,7 +223,7 @@ export class DesktopVampAnalyzerScanService {
 		return scans.length;
 	}
 
-	dispose(): void {
+	dispose() {
 		if (this.#disposed) return;
 		this.#disposed = true;
 		for (const [owner, controller] of this.#owners) {

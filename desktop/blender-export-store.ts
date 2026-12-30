@@ -85,7 +85,7 @@ export class BlenderExportStore {
 		}
 	}
 
-	begin(owner: object, request: BlenderBeginRequest): Promise<{ publicationId: string }> {
+	begin(owner: object, request: BlenderBeginRequest) {
 		return this.#run(owner, request.sessionId, async (session) => {
 			if (session.publication) throw new Error('Blender publication is already active');
 			await this.#assertDirectory(session);
@@ -110,7 +110,7 @@ export class BlenderExportStore {
 		});
 	}
 
-	write(owner: object, request: BlenderWriteRequest): Promise<void> {
+	write(owner: object, request: BlenderWriteRequest) {
 		return this.#run(owner, request.sessionId, async (session) => {
 			const publication = this.#publication(session, request.publicationId);
 			const media = publication.media.get(request.trackId);
@@ -145,7 +145,7 @@ export class BlenderExportStore {
 		});
 	}
 
-	commit(owner: object, request: BlenderPublicationRequest): Promise<{ revision: number }> {
+	commit(owner: object, request: BlenderPublicationRequest) {
 		return this.#run(owner, request.sessionId, async (session) => {
 			const publication = this.#publication(session, request.publicationId);
 			await this.#assertDirectory(session, publication);
@@ -182,7 +182,7 @@ export class BlenderExportStore {
 		});
 	}
 
-	abort(owner: object, request: BlenderPublicationRequest): Promise<void> {
+	abort(owner: object, request: BlenderPublicationRequest) {
 		return this.#run(owner, request.sessionId, async (session) => {
 			const publication = this.#publication(session, request.publicationId);
 			await this.#assertDirectory(session);
@@ -191,24 +191,24 @@ export class BlenderExportStore {
 		});
 	}
 
-	stop(owner: object, sessionId: string): Promise<void> {
+	stop(owner: object, sessionId: string) {
 		const session = this.#session(owner, sessionId);
 		return this.#stop(session);
 	}
 
-	async revokeOwner(owner: object): Promise<void> {
+	async revokeOwner(owner: object) {
 		this.#revoked.add(owner);
 		const stops = [...this.#sessions.values()].filter((session) => session.owner === owner).map((session) => this.#stop(session));
 		await Promise.all([...stops, ...[...this.#closing].filter(([, pendingOwner]) => pendingOwner === owner).map(([closing]) => closing)]);
 	}
 
-	async dispose(): Promise<void> {
+	async dispose() {
 		this.#disposed = true;
 		const stops = [...this.#sessions.values()].map((session) => this.#stop(session));
 		await Promise.all([...stops, ...this.#closing.keys()]);
 	}
 
-	#stop(session: Session): Promise<void> {
+	#stop(session: Session) {
 		const pending = this.#stops.get(session);
 		if (pending) return pending;
 		session.stopped = true;
@@ -266,7 +266,7 @@ export class BlenderExportStore {
 	#assertSession(session: Session) {
 		if (!this.#active(session)) throw new Error('Blender session owner is no longer current');
 	}
-	async #assertDirectory(session: Session, publication?: Publication): Promise<void> {
+	async #assertDirectory(session: Session, publication?: Publication) {
 		this.#assertSession(session);
 		if (!sameIdentity(await directoryIdentity(session.directory), session.identity)
 			|| (publication && !sameIdentity(await directoryIdentity(publication.directory), publication.identity))) {

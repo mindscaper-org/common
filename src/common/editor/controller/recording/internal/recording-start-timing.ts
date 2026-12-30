@@ -34,7 +34,7 @@ export function audibleRecordingStartTime(
 	requestedStartTime: number,
 	graphLatencyFrames: number,
 	contextSampleRate: number,
-): number {
+) {
 	if (!isSafeIntegerInRange(graphLatencyFrames, 0)
 		|| !Number.isFinite(contextSampleRate) || contextSampleRate <= 0) {
 		throw new RangeError('Invalid playback graph latency for recording.');

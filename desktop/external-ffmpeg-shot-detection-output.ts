@@ -154,11 +154,11 @@ export function createExternalFfmpegShotOutputParser(limits: Readonly<{
 	});
 
 	return Object.freeze({
-		pushStderr(chunk: unknown): void {
+		pushStderr(chunk: unknown) {
 			if (finished) throw invalid('FFmpeg shot output parsing is already complete.');
 			stderr.push(chunk);
 		},
-		pushMetadata(chunk: unknown): void {
+		pushMetadata(chunk: unknown) {
 			if (finished) throw invalid('FFmpeg shot output parsing is already complete.');
 			metadata.push(chunk);
 		},
@@ -205,7 +205,7 @@ class BoundedLineStream {
 		readonly accept: (line: string) => void,
 	) {}
 
-	push(chunk: unknown): void {
+	push(chunk: unknown) {
 		if (this.#finished) throw outputInvalid('FFmpeg shot output stream is already complete.');
 		const bytes = chunkBytes(chunk);
 		this.#bytes += bytes.byteLength;
@@ -218,7 +218,7 @@ class BoundedLineStream {
 		this.#append(this.#decoder.write(bytes));
 	}
 
-	finish(): void {
+	finish() {
 		if (this.#finished) throw outputInvalid('FFmpeg shot output stream is already complete.');
 		this.#finished = true;
 		this.#append(this.#decoder.end());

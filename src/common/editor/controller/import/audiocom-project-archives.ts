@@ -49,7 +49,7 @@ export interface AudiocomProjectArchiveOptions {
 }
 
 /** Audacity-compatible project synchronization for the selected server. */
-export function createAudiocomProjectArchives(options: AudiocomProjectArchiveOptions = {}): AudiocomProjectArchives {
+export function createAudiocomProjectArchives(options: AudiocomProjectArchiveOptions = {}) {
 	return createProjectArchives(options);
 }
 

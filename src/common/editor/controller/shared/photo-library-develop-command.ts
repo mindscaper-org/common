@@ -22,7 +22,7 @@ export function detachPhotoLibraryDevelopCommandV1(value: unknown): PhotoLibrary
 	return detached(record(value, 'develop command', fields[type as keyof typeof fields]), 2_097_152 + 8192) as PhotoLibraryDevelopCommandV1;
 }
 
-export function detachPhotoLibraryDevelopSettingsV1(value: unknown): PhotoLibraryDevelopSettingsV1 {
+export function detachPhotoLibraryDevelopSettingsV1(value: unknown) {
 	return detached(record(value, 'develop settings', ['processVersion', 'effects', 'geometry', 'masks', 'maskBindings'])) as PhotoLibraryDevelopSettingsV1;
 }
 

@@ -113,7 +113,7 @@ function dialogueAnalysisPcm(input: Float32Array, sampleRate: number): Float32Ar
 	return pcm;
 }
 
-export function dialogueFeatureDistance(a: DialogueFeatures, i: number, b: DialogueFeatures, j: number): number {
+export function dialogueFeatureDistance(a: DialogueFeatures, i: number, b: DialogueFeatures, j: number) {
 	if (!a.active[i] || !b.active[j]) return a.active[i] === b.active[j] ? .05 : 1;
 	let dot = 0;
 	for (let dimension = 0; dimension < DIMENSIONS; dimension++) dot += a.vectors[i * DIMENSIONS + dimension] * b.vectors[j * DIMENSIONS + dimension];

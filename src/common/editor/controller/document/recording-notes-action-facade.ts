@@ -15,7 +15,7 @@ export interface RecordingNotesActionFacadeDependencies {
 /** Read the active project on each edit so switching projects changes the notebook. */
 export function createRecordingNotesActionFacade(dependencies: RecordingNotesActionFacadeDependencies) {
 	return Object.freeze({
-		update(notes: string): void {
+		update(notes: string) {
 			recordingNotesValue(notes);
 			if (notes === readProjectRecordingNotes(dependencies.getProject())) return;
 			dependencies.commit({ type: 'project/recording-notes-set', notes }, {}, { skipPlaybackEngine: true });

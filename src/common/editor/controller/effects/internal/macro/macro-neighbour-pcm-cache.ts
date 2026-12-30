@@ -15,7 +15,7 @@ export function createMacroNeighbourPcmCache(requestedBytes: number) {
 		get(key: string): Float32Array[] | null {
 			return entries.get(key)?.map((channel) => channel.slice()) ?? null;
 		},
-		retain(key: string, channels: readonly Float32Array[]): void {
+		retain(key: string, channels: readonly Float32Array[]) {
 			const bytes = channels.reduce((sum, channel) => sum + channel.byteLength, 0);
 			if (!bytes || bytes > limit || entries.has(key)) return;
 			while (retainedBytes + bytes > limit) {

@@ -41,7 +41,7 @@ export function createNormalizingMixRenderPacketSink(
 	let inputChannelCount = 0;
 	return Object.freeze({
 		get inputChannelCount() { return inputChannelCount; },
-		async write(channels: Float32Array[]): Promise<void> {
+		async write(channels: Float32Array[]) {
 			const normalized = normalizeMixRenderChannels(channels, outputChannelCount, invalidAudio);
 			inputChannelCount ||= channels.length;
 			if (channels.length !== inputChannelCount) throw invalidAudio();

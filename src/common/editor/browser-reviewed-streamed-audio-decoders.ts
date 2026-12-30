@@ -61,7 +61,7 @@ function registerReviewedDecoder() {
 }
 
 /** Clear source preferences before each desktop import; large LayerII may opt back in. */
-export function disableReviewedAudioImportDecoders(): void { enabled.clear(); preferredConfigurations = new WeakMap(); opusPresentationTimelines = new WeakSet(); opusPacketTimestampOffsets = new WeakMap(); }
+export function disableReviewedAudioImportDecoders() { enabled.clear(); preferredConfigurations = new WeakMap(); opusPresentationTimelines = new WeakSet(); opusPacketTimestampOffsets = new WeakMap(); }
 
 class ReviewedAudioImportDecoder extends CustomAudioDecoder {
 	#exports: WebAssembly.Exports | null = null;
@@ -178,7 +178,7 @@ class ReviewedAudioImportDecoder extends CustomAudioDecoder {
 		return memory.buffer;
 	}
 
-	#allocate(length: number): number {
+	#allocate(length: number) {
 		const pointer = this.#function('allocate')(length);
 		if (!isSafeIntegerInRange(pointer, 1) || pointer > this.#memory().byteLength - length) throw new Error('The reviewed decoder allocation failed.');
 		return pointer;

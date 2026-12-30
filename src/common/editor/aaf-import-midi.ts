@@ -6,7 +6,7 @@ import { timelineImportIssue, timelineInterchangeMediaName, type TimelineInterch
 	type TimelineInterchangeMedia, type TimelineInterchangeTrack } from './timeline-interchange-types.ts';
 
 const AUXILIARY = '0302030100010000060e2b3404010105';
-export function isAafAuxiliarySegment(object: AafObject): boolean {
+export function isAafAuxiliarySegment(object: AafObject) {
 	return aafHex(object.properties.get(0x0201)?.data.subarray(-16) ?? new Uint8Array()) === AUXILIARY;
 }
 

@@ -17,7 +17,7 @@ import type { DesktopCodecTarget } from '../src/common/editor/desktop-codec-prov
 const support = createBundledAudioCodecRuntimeSupport('WMA');
 const wasmUrl = new URL('../src/common/editor/wma/wma.wasm', import.meta.url);
 
-export async function loadBundledWmaAudioCodecRuntime(options: AuthenticatedBundledAudioCodecRuntimeLoadOptions<DesktopCodecTarget>): Promise<DesktopAudioCodecProviderRuntime | null> {
+export async function loadBundledWmaAudioCodecRuntime(options: AuthenticatedBundledAudioCodecRuntimeLoadOptions<DesktopCodecTarget>) {
 	return loadAuthenticatedBundledAudioCodecRuntime(options, {
 		codecLabel: 'WMA', admitTarget: support.admitTarget,
 		expectedByteLength: WMA_PAYLOAD_BYTES, expectedSha256: WMA_PAYLOAD_SHA256,

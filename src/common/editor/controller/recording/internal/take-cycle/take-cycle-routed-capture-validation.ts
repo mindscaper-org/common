@@ -41,14 +41,14 @@ export type NormalizedTakeCycleRoutedProject = TakeCycleRoutedCaptureProject & {
 	readonly loop: Readonly<{ readonly enabled: true; readonly startFrame: number; readonly endFrame: number }>;
 };
 
-export function assertTakeCycleRoutedStartRequest(value: unknown): void {
+export function assertTakeCycleRoutedStartRequest(value: unknown) {
 	const request = closedRecord(value, 'take cycle routed start request', ['kind']);
 	if (request.kind !== 'take-cycle-routed-capture') {
 		throw new TypeError('Take cycle routed start request has an invalid closed shape.');
 	}
 }
 
-export function assertTakeCycleRoutedStartScope(scope: RecordingStartScope): void {
+export function assertTakeCycleRoutedStartScope(scope: RecordingStartScope) {
 	if (!scope || typeof scope !== 'object' || !Number.isSafeInteger(scope.generation)
 		|| (scope.projectId !== null && typeof scope.projectId !== 'string')
 		|| typeof scope.assertCurrent !== 'function') {
@@ -111,7 +111,7 @@ export function snapshotTakeCycleRoutedRoutes(
 	return Object.freeze(routes);
 }
 
-export function assertTakeCycleRoutedTracksUnlocked(tracks: readonly RecordingTrack[]): void {
+export function assertTakeCycleRoutedTracksUnlocked(tracks: readonly RecordingTrack[]) {
 	const locked = tracks.find((track) => track.locked === true);
 	if (locked) throw new RangeError(`Track ${stableTakeCycleRoutedId(locked.id, 'take cycle track ID')} is locked.`);
 }
@@ -119,7 +119,7 @@ export function assertTakeCycleRoutedTracksUnlocked(tracks: readonly RecordingTr
 export function takeCycleRoutedOwningSequence(
 	project: TakeCycleRoutedCaptureProject,
 	trackId: string,
-): string {
+) {
 	const owners = project.sequences.filter((sequence) => Array.isArray(sequence.trackIds)
 		&& sequence.trackIds.includes(trackId));
 	if (owners.length !== 1) throw new Error(`Take cycle track ${trackId} must belong to exactly one sequence.`);
@@ -134,7 +134,7 @@ export function takeCycleRoutedGroupId(
 	loopStartSample: number,
 	loopEndSample: number,
 	createGroupId: () => string,
-): string {
+) {
 	const sequenceId = stableTakeCycleRoutedId(sequenceIdValue, 'take cycle routed sequence ID');
 	const trackId = stableTakeCycleRoutedId(trackIdValue, 'take cycle routed track ID');
 	const groups = project.takeGroups ?? [];
@@ -161,7 +161,7 @@ export function takeCycleRoutedPassCapacity(
 	targets: readonly Readonly<{ readonly sequenceId: string; readonly trackId: string }>[],
 	loopStartSample: number,
 	loopEndSample: number,
-): number {
+) {
 	const groups = project.takeGroups ?? [];
 	if (!Array.isArray(groups)) throw new TypeError('Take cycle routed take-group inventory is invalid.');
 	let entityCount = 0;
@@ -223,21 +223,21 @@ export function normalizeTakeCycleRoutedChunk(
 	return Object.freeze({ frameStart, frames, channels: Object.freeze([...value.channels]) });
 }
 
-export function takeCycleRoutedLaneChunkFrames(value: unknown, channelCount: number): number {
+export function takeCycleRoutedLaneChunkFrames(value: unknown, channelCount: number) {
 	const maximum = Math.floor(
 		TAKE_CYCLE_CAPTURE_MAXIMUM_CHUNK_BYTES / channelCount / Float32Array.BYTES_PER_ELEMENT,
 	);
 	return positiveTakeCycleRoutedInteger(value, Math.min(65_536, maximum), 'source chunk frames');
 }
 
-export function positiveTakeCycleRoutedInteger(value: unknown, maximum: number, name: string): number {
+export function positiveTakeCycleRoutedInteger(value: unknown, maximum: number, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > maximum) {
 		throw new RangeError(`Take cycle routed ${name} is invalid.`);
 	}
 	return Number(value);
 }
 
-export function finiteTakeCycleRoutedGain(value: unknown): number {
+export function finiteTakeCycleRoutedGain(value: unknown) {
 	const gain = Number(value);
 	if (!Number.isFinite(gain) || gain < 0 || gain > 4) throw new RangeError('Take cycle routed input gain is invalid.');
 	return gain;

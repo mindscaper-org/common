@@ -3,13 +3,13 @@
 type Parameters = Readonly<Record<string, unknown>>;
 
 /** These inserts have fixed state geometry for ordinary parameter edits. */
-export function isAdditionalContinuousAudacityEffect(type: string): boolean {
+export function isAdditionalContinuousAudacityEffect(type: string) {
 	return ['audacity-auto-duck', 'audacity-bass-treble', 'audacity-classic-filters',
 		'audacity-distortion', 'audacity-noise-reduction', 'audacity-phaser', 'audacity-wahwah'].includes(type);
 }
 
 /** Topology controls retain their existing explicit rebuild boundary. */
-export function canRetainAdditionalAudacityState(type: string, previous: Parameters, next: Parameters): boolean {
+export function canRetainAdditionalAudacityState(type: string, previous: Parameters, next: Parameters) {
 	if (!isAdditionalContinuousAudacityEffect(type)) return false;
 	const topology = type === 'audacity-phaser' ? ['stages']
 		: type === 'audacity-classic-filters' ? ['family', 'direction', 'order']

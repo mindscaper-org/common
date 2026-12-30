@@ -12,7 +12,7 @@ export async function persistNativeProjectSource(
 	persisted: string[],
 	assertCurrent: () => void,
 	onWritten: (bytes: number) => void = () => undefined,
-): Promise<void> {
+) {
 	const source = project.sources.find((candidate): candidate is NativeProjectAudioSource => isAudioMediaKind(candidate.kind) && candidate.id === sourceId);
 	if (!source || !isAudioMediaKind(source.kind)) throw new Error('The imported audio source is missing from its project.');
 	const writer = await runtime.store.beginSourceWrite(source.id, {

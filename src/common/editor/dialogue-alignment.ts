@@ -90,7 +90,7 @@ export function analyzeDialogueAlignment(request: DialogueAlignmentRequest): Dia
 	return { points, outputFrames, inputFrames, mismatch };
 }
 
-export function dialogueSourceAtOutput(alignment: DialogueAlignment, frame: number): number {
+export function dialogueSourceAtOutput(alignment: DialogueAlignment, frame: number) {
 	let low = 0, high = alignment.points.length - 1;
 	while (high - low > 1) {
 		const middle = (high + low) >>> 1;
@@ -100,7 +100,7 @@ export function dialogueSourceAtOutput(alignment: DialogueAlignment, frame: numb
 	return left.sourceFrame + (right.sourceFrame - left.sourceFrame) * (frame - left.outputFrame) / (right.outputFrame - left.outputFrame);
 }
 
-export function validateDialoguePcm(channels: readonly Float32Array[], rate: number): void {
+export function validateDialoguePcm(channels: readonly Float32Array[], rate: number) {
 	if (!isSafeIntegerInRange(rate, 8000, 192000)) throw new RangeError('Unsupported dialogue sample rate.');
 	if (!Array.isArray(channels) || channels.length < 1 || channels.length > 2) throw new RangeError('Dialogue requires mono or stereo audio.');
 	const length = channels[0]?.length ?? 0;

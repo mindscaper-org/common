@@ -21,8 +21,8 @@ function refuse(errors: readonly unknown[]) {
 	if (errors.length === 1) throw errors[0];
 	if (errors.length) throw new AggregateError(errors, 'Accepted preview retirement failed.', { cause: errors[0] });
 }
-export function videoPreviewAuthoringEpochV1(owner: object): number { return state(owner).epoch; }
-export function videoPreviewAuthoringPausedV1(owner: object): boolean { return state(owner).paused; }
+export function videoPreviewAuthoringEpochV1(owner: object) { return state(owner).epoch; }
+export function videoPreviewAuthoringPausedV1(owner: object) { return state(owner).paused; }
 export function subscribeVideoPreviewAuthoringV1(owner: object, listener: () => void): () => void {
 	const value = state(owner); value.listeners.add(listener); return () => { value.listeners.delete(listener); };
 }

@@ -5,7 +5,7 @@ import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /** Schema-valid nameable comments retain information outside standard Notes vocabulary. */
 const PREFIX = 'soundscaper.midi.v1:';
-export function dawprojectMidiComment(value: unknown): string { return PREFIX + JSON.stringify(value); }
+export function dawprojectMidiComment(value: unknown) { return PREFIX + JSON.stringify(value); }
 
 export function readDawprojectMidiTrackComment(comment: string | null | undefined): MidiTrackData | null {
 	const value = readComment(comment);

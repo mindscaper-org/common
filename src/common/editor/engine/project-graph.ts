@@ -61,7 +61,7 @@ export function projectGraphLatencyFrames(
 		sampleRate = project?.sampleRate || DEFAULT_SAMPLE_RATE,
 		graph = resolveProjectGraphSelection(project),
 	}: ProjectGraphLatencyOptions = {},
-): number {
+) {
 	if (project && graph === 'v21') {
 		return projectGraphLatencyFramesV21(project, { trackId, includeMaster, sampleRate });
 	}

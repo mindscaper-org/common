@@ -41,7 +41,7 @@ export async function probeBrowserAacEncoding(
 		globalThis as Readonly<Record<string, unknown>>
 	).AudioEncoder as BrowserAudioEncoderProbe | undefined,
 	geometry: Readonly<{ sampleRate: number; channelCount: number; bitrate: number }>,
-): Promise<boolean> {
+) {
 	return probeBrowserWebCodecsAudioEncoding('aac', geometry, encoder);
 }
 

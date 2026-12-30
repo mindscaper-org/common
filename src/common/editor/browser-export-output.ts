@@ -40,7 +40,7 @@ export function assertBrowserExportOutputSize(
 	byteLength: unknown,
 	label = 'Browser export',
 	maximumBytes?: unknown,
-): number {
+) {
 	const normalizedMaximum = normalizeMaximumBytes(maximumBytes);
 	if (typeof byteLength !== 'number' || !isSafeIntegerInRange(byteLength, 0)) {
 		throw new RangeError(`${label} byte length must be a safe non-negative integer.`);
@@ -102,7 +102,7 @@ export async function prepareBrowserExportBlobWithWarning(
 	return prepareBrowserExportBlob(output, label, admitted);
 }
 
-export function browserExportEncodedByteLength(output: BrowserExportEncodedOutput, label: string): number {
+export function browserExportEncodedByteLength(output: BrowserExportEncodedOutput, label: string) {
 	if (!output || typeof output !== 'object') throw new TypeError(`${label} encoded output must be an object.`);
 	if (output.blob != null) {
 		if (!(output.blob instanceof Blob)) throw new TypeError(`${label} output must be a Blob.`);

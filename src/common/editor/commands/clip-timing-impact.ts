@@ -11,6 +11,6 @@ const TIMING_NEUTRAL = new Set<AudioEditorCommand['type']>([
 ]);
 
 /** New or mixed timing-changing command families keep the exact before/after comparison. */
-export function commandCanChangeClipTiming(command: AudioEditorCommand): boolean {
+export function commandCanChangeClipTiming(command: AudioEditorCommand) {
 	return !TIMING_NEUTRAL.has(command.type);
 }

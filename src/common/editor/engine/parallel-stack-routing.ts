@@ -31,7 +31,7 @@ export class ParallelStackDelay {
 	constructor(readonly frames: number, channels: number) {
 		this.#rings = Array.from({ length: channels }, () => new Float32Array(frames));
 	}
-	process(channels: readonly Float32Array[], count: number): void {
+	process(channels: readonly Float32Array[], count: number) {
 		const length = this.frames;
 		if (length === 0) return;
 		let cursor = this.#cursor;
@@ -51,7 +51,7 @@ export class ParallelStackDelay {
 
 /** StereoPannerNode equal-power equations, with separate float gain stages. */
 export function parallelStripControls(input: readonly Float32Array[], output: readonly Float32Array[],
-	frames: number, gain: number, pan: number, gate: number, vca: number): void {
+	frames: number, gain: number, pan: number, gate: number, vca: number) {
 	if (input.length <= 2) {
 		const angle = (input.length === 1 ? (pan + 1) * .5 : pan <= 0 ? pan + 1 : pan) * Math.PI * .5;
 		const leftGain = Math.cos(angle);

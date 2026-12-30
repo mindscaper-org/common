@@ -88,7 +88,7 @@ export function createPanelSession(options: AudiocomPanelSessionOptions): Audioc
 		getSnapshot: () => snapshot,
 		subscribe: listener => { listeners.add(listener); return () => { listeners.delete(listener); }; },
 		initialize,
-		async connect(): Promise<void> {
+		async connect() {
 			if (disposed || snapshot.auth.status === 'connecting' || connected()) return;
 			let reservation;
 			try { reservation = client.reserveAuthorization(); }
@@ -114,7 +114,7 @@ export function createPanelSession(options: AudiocomPanelSessionOptions): Audioc
 				if (!disposed && generation === accountGeneration && !abort.signal.aborted) emit({ auth: { status: 'disconnected', requestFailure: onlineMediaFailure('authentication', error), errorMessage: message(error) } });
 			}
 		},
-		async disconnect(): Promise<void> {
+		async disconnect() {
 			if (disposed) return;
 			const previousAuth = snapshot.auth;
 			const generation = ++accountGeneration;
@@ -130,7 +130,7 @@ export function createPanelSession(options: AudiocomPanelSessionOptions): Audioc
 				}
 			}
 		},
-		async search({ query, page }): Promise<void> {
+		async search({ query, page }) {
 			if (!connected() || !active) return;
 			const normalized = query.trim();
 			if (!normalized || normalized.length > 200 || !isSafeIntegerInRange(page, 1)) return;
@@ -200,14 +200,14 @@ export function createPanelSession(options: AudiocomPanelSessionOptions): Audioc
 		stopPreview,
 		enqueueFiles: files => queue.enqueueFiles(files), publish: (id, draft) => queue.publish(id, draft),
 		retry: id => queue.retry(id), cancel: id => queue.cancel(id), remove: id => queue.remove(id),
-		setActive(value): void {
+		setActive(value) {
 			active = value;
 			if (!active) {
 				searchAbort?.abort(); stopPreview();
 				if (snapshot.search.status === 'loading') emit({ search: { ...snapshot.search, status: 'idle' } });
 			}
 		},
-		setListeningPreferences(value, deviceId): void {
+		setListeningPreferences(value, deviceId) {
 			gain = Number.isFinite(value) ? clampNumber(value, 0, 1) : 1;
 			const requestedDeviceId = deviceId.startsWith('native:') ? '' : deviceId;
 			const outputChanged = requestedDeviceId !== outputDeviceId;
@@ -221,7 +221,7 @@ export function createPanelSession(options: AudiocomPanelSessionOptions): Audioc
 				}
 			}
 		},
-		dispose(): void {
+		dispose() {
 			if (disposed) return;
 			++accountGeneration; accountAbort?.abort(); searchAbort?.abort(); stopPreview(); queue.dispose();
 			disposed = true; listeners.clear();

@@ -9,12 +9,12 @@ export function isAudioMediaKind(kind: unknown): kind is 'audio' | undefined {
 }
 
 /** A direct binding can keep the authored channel order when the selector is an identity map. */
-export function isIdentityInterchangeChannelSelection(indices: unknown): boolean {
+export function isIdentityInterchangeChannelSelection(indices: unknown) {
 	return indices === undefined || (Array.isArray(indices) && indices.every((channel, index) => channel === index));
 }
 
 /** An interchange source saved with geometry while its original media was unavailable. */
-export function isOfflineInterchangeAudioSource(source: Readonly<{ kind?: unknown; opaqueExtensions?: unknown }> | undefined): boolean {
+export function isOfflineInterchangeAudioSource(source: Readonly<{ kind?: unknown; opaqueExtensions?: unknown }> | undefined) {
 	if (!source || !isAudioMediaKind(source.kind)) return false;
 	const extensions = source.opaqueExtensions;
 	if (!extensions || typeof extensions !== 'object' || !('soundscaper.interchange' in extensions)) return false;

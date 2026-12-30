@@ -42,7 +42,7 @@ export async function enqueueAudiocomProjectAudio(owner: object, session: Audioc
 }
 
 /** The archive coordinator owns revision identity and account cancellation. */
-export async function saveAudiocomEditorProject(owner: object, archives: AudiocomProjectArchives): Promise<void> {
+export async function saveAudiocomEditorProject(owner: object, archives: AudiocomProjectArchives) {
 	const controller = projectController(owner);
 	const project = controller.getSnapshot().project;
 	if (!project) return;

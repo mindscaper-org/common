@@ -18,7 +18,7 @@ export function assertBrowserNativeImageResources(
 	bytes: Uint8Array,
 	format: ReviewedImageFormat,
 	frameCount = 1,
-): void {
+) {
 	const canvas = encodedCanvas(bytes, format);
 	if (!canvas) return;
 	admitImageDecodeWorkload({

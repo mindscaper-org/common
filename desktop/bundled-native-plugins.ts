@@ -52,7 +52,7 @@ export function bundledNativePlugins(target: string): readonly BundledNativePlug
 }
 
 /** Keep data outside the native-code file inventory. */
-export function isBundledPluginResourcePath(path: string): boolean {
+export function isBundledPluginResourcePath(path: string) {
 	if (path.includes('\\') || path.split('/').some(segment => !segment || segment === '.' || segment === '..')) return false;
 	if (path.startsWith(`${BUNDLED_ORBITAMP_FACTORY_PATH}/`)) {
 		return isOrbitAmpFactoryFile(path.slice(BUNDLED_ORBITAMP_FACTORY_PATH.length + 1));
@@ -62,12 +62,12 @@ export function isBundledPluginResourcePath(path: string): boolean {
 		&& !/\.(?:dll|so|dylib|exe|node|clap|vst3|app|bundle)$/iu.test(path);
 }
 
-export function isOrbitAmpFactoryFile(path: string): boolean {
+export function isOrbitAmpFactoryFile(path: string) {
 	if (/[\\<>:"|?*\p{Cc}]/u.test(path) || path.split('/').some(segment => !segment || /[. ]$/u.test(segment))) return false;
 	return path === 'sets/OrbitAmp.txt' || /^[^/]+\.orbitrig\.zip$/u.test(path) || /^IRs\/.+\.wav$/iu.test(path);
 }
 
 /** Framescaper uses the shared host and JUCE effects. */
-export function isSoundscaperOnlyBundledPluginArtifactPath(path: string): boolean {
+export function isSoundscaperOnlyBundledPluginArtifactPath(path: string) {
 	return /(?:^|\/)runtime\/(?:instruments\/|instrument-data\/|effects\/OrbitAmp\.vst3\/)/u.test(path.replaceAll('\\', '/'));
 }

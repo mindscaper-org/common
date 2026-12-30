@@ -13,7 +13,7 @@ interface BufferedExportFileService {
 	saveFile(request: Readonly<Record<string, unknown>>): Promise<BufferedExportPublication>;
 }
 
-export function isCommittedBufferedSave(publication: BufferedExportPublication): boolean {
+export function isCommittedBufferedSave(publication: BufferedExportPublication) {
 	return !publication.cancelled && (publication.method === 'desktop' || publication.method === 'file-system-access');
 }
 

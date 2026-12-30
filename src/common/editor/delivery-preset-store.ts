@@ -95,7 +95,7 @@ export function deleteDeliveryPreset(state: unknown, presetIdValue: unknown): De
 	return freezeState(current.presets.filter((preset) => preset.id !== id));
 }
 
-export function exportDeliveryPreset(state: unknown, presetIdValue: unknown): string {
+export function exportDeliveryPreset(state: unknown, presetIdValue: unknown) {
 	const preset = applyDeliveryPreset(state, presetIdValue);
 	return `${JSON.stringify({
 		schemaVersion: DELIVERY_PRESETS_SCHEMA_VERSION,

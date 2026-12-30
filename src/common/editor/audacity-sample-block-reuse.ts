@@ -52,7 +52,7 @@ export function createAudacitySampleBlockReuse(
 			pending.set(key, ids);
 			return { blockId, inserted: true };
 		},
-		commit(): void {
+		commit() {
 			for (const [key, ids] of pending) committed.set(key, [...(committed.get(key) ?? []), ...ids]);
 			pending.clear();
 		},

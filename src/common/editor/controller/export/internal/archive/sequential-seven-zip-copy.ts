@@ -42,7 +42,7 @@ interface CompletedSevenZipCopyEntry extends SevenZipCopyEntry {
 	readonly crc32: number;
 }
 
-export function sevenZipCopyArchiveByteLength(entries: readonly SevenZipCopyEntry[]): number {
+export function sevenZipCopyArchiveByteLength(entries: readonly SevenZipCopyEntry[]) {
 	const exactEntries = normalizeEntries(entries);
 	return measuredArchiveByteLength(exactEntries);
 }
@@ -354,22 +354,22 @@ class SevenZipHeaderWriter {
 		return this.#byteLength;
 	}
 
-	byte(value: number): void {
+	byte(value: number) {
 		this.#append(value & 0xff);
 	}
 
-	uint32(value: number): void {
+	uint32(value: number) {
 		for (let shift = 0; shift < 32; shift += 8) this.#append((value >>> shift) & 0xff);
 	}
 
-	number(value: number): void {
+	number(value: number) {
 		if (!Number.isSafeInteger(value) || value < 0) {
 			throw new RangeError('7z NUMBER values must be nonnegative safe integers.');
 		}
 		for (const byte of encodeSevenZipNumber(BigInt(value))) this.#append(byte);
 	}
 
-	utf16(value: string): void {
+	utf16(value: string) {
 		for (let index = 0; index < value.length; index += 1) {
 			const codeUnit = value.charCodeAt(index);
 			this.#append(codeUnit & 0xff);
@@ -418,13 +418,13 @@ function encodeSevenZipNumber(value: bigint): Uint8Array {
 class Crc32 {
 	#value = 0xffff_ffff;
 
-	update(bytes: Uint8Array): void {
+	update(bytes: Uint8Array) {
 		for (const byte of bytes) {
 			this.#value = CRC32_TABLE[(this.#value ^ byte) & 0xff] ^ (this.#value >>> 8);
 		}
 	}
 
-	digest(): number {
+	digest() {
 		return (this.#value ^ 0xffff_ffff) >>> 0;
 	}
 }

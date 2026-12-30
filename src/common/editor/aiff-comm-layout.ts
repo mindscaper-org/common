@@ -18,7 +18,7 @@ export interface AiffCommLayout {
 }
 
 /** AIFF-C adds a four-byte compression code and a padded Pascal name. */
-export function validateAiffCommByteLength(length: number, isAifc: boolean): void {
+export function validateAiffCommByteLength(length: number, isAifc: boolean) {
 	if (isAifc ? length < 24 || length > 278 || length % 2 !== 0 : length !== 18) {
 		throw new Error(isAifc
 			? 'The AIFF-C COMM chunk must contain its fixed fields and padded compression name.'

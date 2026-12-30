@@ -18,7 +18,7 @@ export async function finishProjectSourceWaveform<Buffer, Peaks, Metadata>(
 	buffer: Buffer | null,
 	peaks: Peaks | null | undefined,
 	signal?: AbortSignal,
-): Promise<void> {
+) {
 	const { audioBufferChannels, copy, generateStoredWaveformPeaks, generateWaveformPeaks, store } = runtime;
 	let peaksReady = runtime.waveformPeaksHaveRms(peaks, source);
 	if (!peaksReady) {

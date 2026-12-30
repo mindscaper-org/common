@@ -3,7 +3,7 @@
 import type { RecordingRoute } from '../recording-transaction-types.ts';
 import { compareNumbersAscending } from '../../../../foundation/number-order.ts';
 
-export function recordingCapturePeak(channels: readonly Float32Array[]): number {
+export function recordingCapturePeak(channels: readonly Float32Array[]) {
 	let peak = 0;
 	for (const channel of channels) {
 		for (const sample of channel) {
@@ -27,7 +27,7 @@ export function recordingCaptureChannelMeters(channels: readonly Float32Array[])
 	});
 }
 
-export function recordingCapturePeakDb(channels: readonly Float32Array[]): number {
+export function recordingCapturePeakDb(channels: readonly Float32Array[]) {
 	const peak = recordingCapturePeak(channels);
 	return peak > 0 ? Math.max(-60, 20 * Math.log10(peak)) : -60;
 }

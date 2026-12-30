@@ -12,7 +12,7 @@ export type CheckProgress =
 const PREFIX = 'SCAPE_CHECK_ALL ';
 const MAX_LINE = 65_536;
 
-export function progressRecord(event: CheckProgress): string {
+export function progressRecord(event: CheckProgress) {
 	const bounded = { ...event };
 	// Assertion diffs can span megabytes. Keep their progress records inside
 	// the reader's bound so a large failure is still displayed immediately.
@@ -55,8 +55,8 @@ export function createCheckOutputReader(onProgress: (event: CheckProgress) => vo
 		}
 	};
 	return {
-		write(chunk: Uint8Array | string): void { consume(typeof chunk === 'string' ? chunk : decoder.write(Buffer.from(chunk))); },
-		finish(): void { consume(decoder.end()); if (pending || oversized) line(); },
+		write(chunk: Uint8Array | string) { consume(typeof chunk === 'string' ? chunk : decoder.write(Buffer.from(chunk))); },
+		finish() { consume(decoder.end()); if (pending || oversized) line(); },
 	};
 }
 
@@ -84,9 +84,9 @@ export class CheckAllDisplay {
 
 	constructor(output: Output, total: number) { this.output = output; this.total = total; }
 
-	states(states: ReadonlyMap<string, CheckState>): void { this.statuses = new Map(states); }
+	states(states: ReadonlyMap<string, CheckState>) { this.statuses = new Map(states); }
 
-	event(task: string, event: CheckProgress): void {
+	event(task: string, event: CheckProgress) {
 		const active = this.active.get(task) ?? new Map<string, string>();
 		this.active.set(task, active);
 		if (event.type === 'start') active.set(event.id, clean(event.label));
@@ -97,17 +97,17 @@ export class CheckAllDisplay {
 		}
 	}
 
-	failure(task: string, detail: string): void {
+	failure(task: string, detail: string) {
 		this.clear();
 		this.output.write(`FAIL ${clean(task)}: ${stripVTControlCharacters(detail)}\n`);
 	}
 
-	diagnostic(task: string, detail: string): void {
+	diagnostic(task: string, detail: string) {
 		this.clear();
 		this.output.write(`${clean(task)}: ${stripVTControlCharacters(detail)}\n`);
 	}
 
-	render(): void {
+	render() {
 		const states = [...this.statuses.values()];
 		const done = states.filter(state => ['passed', 'failed', 'blocked'].includes(state)).length;
 		const failed = states.filter(state => state === 'failed').length;
@@ -127,7 +127,7 @@ export class CheckAllDisplay {
 		this.lastPlain = text;
 	}
 
-	finish(): void { this.render(); this.lines = 0; }
+	finish() { this.render(); this.lines = 0; }
 
 	private clear() {
 		if (this.lines > 0) this.output.write(`\u001b[${this.lines}A\u001b[0J`);

@@ -7,7 +7,7 @@ export function framescaperCapturePublicationName(
 	role: FramescaperCaptureSourceRole,
 	sourceId: string,
 	createdAt: number,
-): string {
+) {
 	if (isWebVcrRecoveryOwner(sourceId)) {
 		const timestamp = new Date(createdAt);
 		if (!Number.isSafeInteger(createdAt) || Number.isNaN(timestamp.valueOf())) {

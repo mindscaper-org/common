@@ -26,13 +26,13 @@ export class MidiDemandSource {
 		this.#geometry = geometry; this.#open = open; this.#limit = maximumBytes;
 	}
 	get cachedBytes(): number { return this.#bytes; }
-	clearCache(): void { this.#cache.clear(); this.#bytes = 0; }
-	suspend(): Promise<void> {
+	clearCache() { this.#cache.clear(); this.#bytes = 0; }
+	suspend() {
 		const work = this.#pending.then(() => this.#retireRenderer());
 		this.#pending = work.catch(() => undefined);
 		return work;
 	}
-	async #retireRenderer(): Promise<void> {
+	async #retireRenderer() {
 		const renderer = this.#renderer;
 		this.#renderer = null;
 		await renderer?.close();
@@ -77,7 +77,7 @@ export class MidiDemandSource {
 		this.#pending = work.catch(() => undefined);
 		return raceAbortableRead(() => work, signal, 'immediate');
 	}
-	close(): Promise<void> {
+	close() {
 		this.#closed = true;
 		this.#closing ??= this.#pending.then(async () => {
 			this.#cache.clear(); this.#bytes = 0;

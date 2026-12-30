@@ -102,7 +102,7 @@ export function createExportFormatAvailability(options: Options) {
 		subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
 		check,
 		install,
-		async retry(): Promise<void> { if (selection) await check(selection.owner, selection.probe); },
+		async retry() { if (selection) await check(selection.owner, selection.probe); },
 		dismiss() { publish({ ...snapshot, problem: null }); },
 		reset() { generation += 1; selection = null; publish(EMPTY); },
 		dispose() { generation += 1; selection = null; listeners.clear(); snapshot = EMPTY; },

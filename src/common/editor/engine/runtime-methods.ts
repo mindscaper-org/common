@@ -86,7 +86,7 @@ export type EnginePublicRegistryIsComplete = Assert<
 	keyof EnginePublicApi extends typeof ENGINE_PUBLIC_METHOD_NAMES[number] ? true : false
 >;
 
-export function installEngineRuntimeMethods(target: object): void {
+export function installEngineRuntimeMethods(target: object) {
 	installEngineMethodMaps(target, [
 		engineLifecycleMethods,
 		enginePlaybackOutputMethods,

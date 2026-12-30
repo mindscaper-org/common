@@ -152,12 +152,12 @@ export const AUDIO_EDITOR_SUPPLEMENTAL_SHORTCUT_BINDINGS_BY_ACTION: Readonly<Rec
 ]);
 
 /** Return the imported primary binding used in menus and command search. */
-export function audacityPrimaryShortcut(actionId: string): string | null {
+export function audacityPrimaryShortcut(actionId: string) {
 	return AUDACITY_SHORTCUT_BINDINGS_BY_ACTION[actionId]?.[0] || null;
 }
 
 /** Return the effective primary binding used by runtime metadata and generated references. */
-export function audioEditorPrimaryShortcut(actionId: string): string | null {
+export function audioEditorPrimaryShortcut(actionId: string) {
 	return audacityPrimaryShortcut(actionId)
 		|| AUDIO_EDITOR_SUPPLEMENTAL_SHORTCUT_BINDINGS_BY_ACTION[actionId]?.[0]
 		|| null;

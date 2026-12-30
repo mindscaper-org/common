@@ -7,7 +7,7 @@ export async function rollbackTakeCompSource(
 	derivedSources: Pick<DerivedSourceService, 'rollbackDerivedSources'>,
 	record: Pick<DerivedSourceRecord, 'source'>,
 	cause: unknown,
-): Promise<void> {
+) {
 	const failures = [cause];
 	try {
 		await derivedSources.rollbackDerivedSources([record]);

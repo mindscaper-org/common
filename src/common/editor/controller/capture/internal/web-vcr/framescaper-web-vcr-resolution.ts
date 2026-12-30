@@ -16,7 +16,7 @@ interface WebVcrResolutionChange {
 	warn(error: unknown): void;
 }
 
-export async function changeFramescaperWebVcrResolution(options: WebVcrResolutionChange): Promise<void> {
+export async function changeFramescaperWebVcrResolution(options: WebVcrResolutionChange) {
 	const { previous, resolution, isCurrent, restorePreview } = options;
 	async function apply(value: WebVcrResolution) {
 		const result = await options.change(value);

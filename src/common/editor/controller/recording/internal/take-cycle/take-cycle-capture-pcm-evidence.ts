@@ -8,7 +8,7 @@ export const TAKE_CYCLE_CAPTURE_MAXIMUM_CHUNK_BYTES = 8 * 1024 * 1024;
 let activeAccumulatorBytes = 0;
 let peakAccumulatorBytes = 0;
 
-export function resetTakeCyclePcmEvidenceAllocationProbe(): void {
+export function resetTakeCyclePcmEvidenceAllocationProbe() {
 	activeAccumulatorBytes = 0;
 	peakAccumulatorBytes = 0;
 }
@@ -42,7 +42,7 @@ export class PcmEvidenceAccumulator {
 		peakAccumulatorBytes = Math.max(peakAccumulatorBytes, activeAccumulatorBytes);
 	}
 
-	write(channels: readonly Float32Array[]): void {
+	write(channels: readonly Float32Array[]) {
 		if (this.#closed) throw new Error('Take cycle PCM evidence is closed.');
 		let offset = 0;
 		const frames = channels[0]?.length ?? 0;

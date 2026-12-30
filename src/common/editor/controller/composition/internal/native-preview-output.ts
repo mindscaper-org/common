@@ -32,7 +32,7 @@ export function createNativePreviewOutput<Engine extends NativePreviewEngine>(
 	return Object.freeze({
 		engine,
 		needsGraphRestart: (deviceId: string) => deviceId.startsWith('native:') || current !== null,
-		async route(deviceId: string, signal: AbortSignal): Promise<void> {
+		async route(deviceId: string, signal: AbortSignal) {
 			if (!deviceId.startsWith('native:')) {
 				const borrowed = current !== null;
 				current = null; destination = null;
@@ -65,7 +65,7 @@ export function createNativePreviewOutput<Engine extends NativePreviewEngine>(
 				await waitForOutputChange(signal);
 			}
 		},
-		dispose(): void { unsubscribe(); releaseContextListener(); current = null; destination = null; },
+		dispose() { unsubscribe(); releaseContextListener(); current = null; destination = null; },
 	});
 }
 

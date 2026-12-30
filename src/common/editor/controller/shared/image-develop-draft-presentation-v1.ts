@@ -68,20 +68,20 @@ export class ImageDevelopDraftPresentationV1 {
 			paint: pin<typeof paintPixelFrameCanvasV1>(optional('paint') ?? paintPixelFrameCanvasV1),
 			clear: pin<typeof clearPixelFrameCanvasV1>(optional('clear') ?? clearPixelFrameCanvasV1), ...(!!before && { beforePresent: before }) });
 	}
-	snapshot(): ImageDevelopDraftPresentationSnapshotV1 { return this.#snapshot; }
+	snapshot() { return this.#snapshot; }
 	subscribe(listener: (snapshot: ImageDevelopDraftPresentationSnapshotV1) => void): () => void {
 		if (typeof listener !== 'function') throw new TypeError('Image draft presentation requires a listener.');
 		this.#listener = listener; listener(this.#snapshot); return () => { if (this.#listener === listener) this.#listener = null; };
 	}
-	setView(value: ImageDevelopDraftPresentationViewV1): void {
+	setView(value: ImageDevelopDraftPresentationViewV1) {
 		if (this.#closed || this.#failure) return;
 		const view = prepare(value); this.#view = view;
 		if (this.#active) Reflect.apply(ABORT, this.#active, []);
 		try { this.#clear(); } catch (error) { this.#remember(error); throw error; }
 		this.#targets = view; this.#publish({ status: 'pending', extent: null, error: null }); this.#wake();
 	}
-	async drain(): Promise<void> { while (this.#pending) await this.#pending; if (this.#failure) throw this.#failure.value; }
-	pause(): Promise<void> {
+	async drain() { while (this.#pending) await this.#pending; if (this.#failure) throw this.#failure.value; }
+	pause() {
 		this.#view = null;
 		if (this.#pausing) return this.#pausing;
 		let resolve!: () => void, reject!: (error: unknown) => void;
@@ -97,14 +97,14 @@ export class ImageDevelopDraftPresentationV1 {
 		void paused.then(() => { if (this.#pausing === paused) this.#pausing = null; this.#wake(); }, () => { if (this.#pausing === paused) this.#pausing = null; });
 		return paused;
 	}
-	close(): Promise<void> {
+	close() {
 		if (this.#closing) return this.#closing;
 		let resolve!: () => void, reject!: (error: unknown) => void;
 		this.#closing = new Promise((yes, no) => { resolve = yes; reject = no; });
 		this.#closed = true; this.#listener = null;
 		void this.pause().then(resolve, reject); void this.#closing.catch(() => undefined); return this.#closing;
 	}
-	#wake(): void {
+	#wake() {
 		if (this.#closed || this.#failure || this.#pausing || this.#pending || !this.#view) return;
 		const view = this.#view, active = new AbortController(); this.#active = active; this.#targets = view;
 		let resolve!: () => void; const pending = new Promise<void>(yes => { resolve = yes; }); this.#pending = pending;
@@ -116,7 +116,7 @@ export class ImageDevelopDraftPresentationV1 {
 			resolve(); if (this.#view !== view) this.#wake();
 		});
 	}
-	#check(view: Readonly<ImageDevelopDraftPresentationViewV1>, signal: AbortSignal): void {
+	#check(view: Readonly<ImageDevelopDraftPresentationViewV1>, signal: AbortSignal) {
 		Reflect.apply(CHECK, signal, []);
 		if (this.#closed || this.#view !== view || !this.#ports.isCurrent()) throw new DOMException('Image draft presentation changed.', 'AbortError');
 	}
@@ -145,20 +145,20 @@ export class ImageDevelopDraftPresentationV1 {
 		const receipt = this.#ports.paint(canvas, frame, { limits: DISPLAY, signal });
 		if (receipt.width !== width || receipt.height !== height || receipt.byteLength !== bytes || bytes > DISPLAY.maximumBytes) throw new RangeError('Image draft canvas differs from its bounded display plane.');
 	}
-	#clear(): void {
+	#clear() {
 		const targets = this.#targets; this.#targets = null; if (!targets) return;
 		const failures: unknown[] = [];
 		for (const canvas of [targets.after, ...(targets.overlay ? [targets.overlay] : [])]) try { this.#ports.clear(canvas); } catch (error) { failures.push(error); }
 		if (failures.length === 1) throw failures[0];
 		if (failures.length) throw new AggregateError(failures, 'Image draft canvas retirement failed.', { cause: failures[0] });
 	}
-	#remember(error: unknown): void {
+	#remember(error: unknown) {
 		if (!this.#failure) this.#failure = { value: error };
 		else if (!Object.is(error, this.#failure.value)) this.#failure = { value: new AggregateError([this.#failure.value, error], 'Image draft retirement failed.', { cause: this.#failure.value }) };
 		try { this.#clear(); } catch (cleanup) { if (!Object.is(cleanup, this.#failure.value)) this.#failure = { value: new AggregateError([this.#failure.value, cleanup], 'Image draft retirement failed.', { cause: this.#failure.value }) }; }
 		this.#publish({ status: 'failed', extent: null, error: diagnostic(this.#failure.value) });
 	}
-	#publish(snapshot: ImageDevelopDraftPresentationSnapshotV1): void {
+	#publish(snapshot: ImageDevelopDraftPresentationSnapshotV1) {
 		this.#snapshot = Object.freeze(snapshot);
 		try { if (this.#listener) Reflect.apply(this.#listener, undefined, [this.#snapshot]); }
 		catch (error) { this.#failure ??= { value: error }; this.#snapshot = Object.freeze({ status: 'failed', extent: null, error: diagnostic(error) }); }

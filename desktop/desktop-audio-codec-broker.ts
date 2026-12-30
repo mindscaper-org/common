@@ -176,7 +176,7 @@ const FAILURE_REASONS = new Set<DesktopAudioCodecProviderFailureReason>([
 	'unavailable', 'cancelled', 'execution-failed', 'security-failed', 'process-failed', 'result-failed',
 ]);
 
-export function deriveDesktopAudioCodecOperation(requestValue: unknown): DesktopCodecOperation {
+export function deriveDesktopAudioCodecOperation(requestValue: unknown) {
 	return operationFromRequest(normalizeDesktopAudioCodecRequest(requestValue));
 }
 

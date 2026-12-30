@@ -14,7 +14,7 @@ function guid(view: DataView, offset: number) {
 	return result;
 }
 
-export function asfHeaderByteLength(bytes: Uint8Array, maximum: number): number {
+export function asfHeaderByteLength(bytes: Uint8Array, maximum: number) {
 	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 	if (view.byteLength < 30 || guid(view, 0) !== HEADER) invalid();
 	const size = Number(view.getBigUint64(16, true));
@@ -45,7 +45,7 @@ export function* asfObjects(view: DataView, start: number, end: number, limit: n
 	if (expected !== undefined && count !== expected) invalid();
 }
 
-export function asfDurationSeconds(header: ReturnType<typeof readAsfHeader>, { offset, size }: AsfObject, finalized: boolean): number {
+export function asfDurationSeconds(header: ReturnType<typeof readAsfHeader>, { offset, size }: AsfObject, finalized: boolean) {
 	const { view, fileBytes, dataOffset, dataBytes } = header;
 	if (size < 104 || view.getBigUint64(offset + 40, true) !== BigInt(fileBytes)
 		|| guid(view, offset + 24) !== guid(view, dataOffset + 24)) invalid();

@@ -22,7 +22,7 @@ export class DesktopUpdateService {
 	#checking: Promise<UpdateResult> | null = null;
 	#manualRequested = false;
 	constructor(options: UpdateServiceOptions) { this.#options = options; }
-	async startup(): Promise<void> {
+	async startup() {
 		if (this.#options.portable || this.#options.windowsStore || this.#options.policyAllowed === false) return;
 		try {
 			if (await this.#options.installPending()) return;

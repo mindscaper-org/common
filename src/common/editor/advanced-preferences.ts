@@ -24,7 +24,7 @@ export function selectedAudioComServerUrl(preferences: unknown): string | undefi
 }
 
 /** Store an API origin, without allowing credentials or endpoint overrides. */
-export function normalizeAudioComServerUrl(value: unknown): string {
+export function normalizeAudioComServerUrl(value: unknown) {
 	if (!isNonBlankString(value)) throw new TypeError('audio.com server URL must be a URL.');
 	let url: URL;
 	try { url = new URL(value.trim()); }

@@ -40,7 +40,7 @@ export interface Aup4ClipTempoStretchInput {
 }
 
 /** Resolve the tempo-dependent part of Audacity's effective clip stretch. */
-export function aup4ClipTempoStretchRatio(input: Aup4ClipTempoStretchInput): number {
+export function aup4ClipTempoStretchRatio(input: Aup4ClipTempoStretchInput) {
 	const clipTempo = optionalPositive(input.clipTempo);
 	const rawAudioTempo = optionalPositive(input.rawAudioTempo);
 	const projectTempo = optionalPositive(input.projectTempo);

@@ -183,7 +183,7 @@ export type LocalAssistanceModelTaskSlot = readonly string[];
 export function assertLocalAssistanceShotDetectionReviewMode(
 	mode: LocalAssistanceShotDetectionMode,
 	review: LocalAssistanceOutputReview,
-): void {
+) {
 	const detector = mode === 'accurate' ? 'transnetv2' : 'ffmpeg-scdet';
 	if (review.kind !== 'shot-boundaries' || review.detector !== detector) {
 		throw new TypeError('Mark Cuts returned an output from the opposite detection mode.');

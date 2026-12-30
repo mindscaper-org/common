@@ -17,7 +17,7 @@ const SHARED_START_LEAD_QUANTA = 2;
 export const LIVE_STREAM_PREPARE_AHEAD_SECONDS = 5;
 export const MAX_LIVE_STREAM_PREPARATIONS = 8;
 
-export function assertSharedPlaybackStart(context: BaseAudioContext, startTime: number): void {
+export function assertSharedPlaybackStart(context: BaseAudioContext, startTime: number) {
 	if (startTime - context.currentTime <= SHARED_START_LEAD_QUANTA * 128 / context.sampleRate) {
 		throw new Error('The streamed and buffered sources missed their shared playback start.');
 	}
@@ -277,8 +277,8 @@ export async function prepareLiveChunkPlan({
 		const activeHandle = handle;
 		const activeChain = chain;
 		sourceControl = {
-			stop(): void { activeHandle.cancel(); },
-			disconnect(): void { activeNode.disconnect(); },
+			stop() { activeHandle.cancel(); },
+			disconnect() { activeNode.disconnect(); },
 		};
 		activeSources.add(sourceControl);
 		let preparedStartTime: number | null = null;
@@ -290,13 +290,13 @@ export async function prepareLiveChunkPlan({
 		};
 		return {
 			done: activeHandle.done,
-			cancel(): void { activeHandle.cancel(); },
+			cancel() { activeHandle.cancel(); },
 			prepareStart,
-			cancelStartSchedule(time): void {
+			cancelStartSchedule(time) {
 				for (const param of [activeChain.fadeInGain.gain, activeChain.fadeOutGain.gain, activeChain.clipGain.gain]) param.cancelScheduledValues?.(time);
 				preparedStartTime = null;
 			},
-			start(contextStartTime, fromFrame, sampleRate, activeTransportRate): void {
+			start(contextStartTime, fromFrame, sampleRate, activeTransportRate) {
 				const timelineRate = sampleRate * activeTransportRate;
 				const startTime = contextStartTime + (plan.segmentStart - fromFrame) / timelineRate;
 				if (preparedStartTime !== startTime) prepareStart(contextStartTime, fromFrame, sampleRate, activeTransportRate);

@@ -27,7 +27,7 @@ export function seekVideoPreviewMedia(
 	source: VideoPreviewMediaSeekSource,
 	targetSeconds: number,
 	tolerance: number,
-): void {
+) {
 	const pending = PENDING_SEEKS.get(source);
 	if (pending && !sameSource(source, pending)) pending.cancel();
 	if (Math.abs((Number(source.currentTime) || 0) - targetSeconds) <= tolerance) {
@@ -50,12 +50,12 @@ export function seekVideoPreviewMedia(
 }
 
 /** Retiring a preview element must also retire its deferred seek listeners. */
-export function cancelVideoPreviewMediaSeek(source: object | null | undefined): void {
+export function cancelVideoPreviewMediaSeek(source: object | null | undefined) {
 	if (source) PENDING_SEEKS.get(source)?.cancel();
 }
 
 /** Decoder readiness alone can still refer to a superseded scrub target. */
-export function hasPendingVideoPreviewMediaSeek(source: object): boolean {
+export function hasPendingVideoPreviewMediaSeek(source: object) {
 	return PENDING_SEEKS.has(source);
 }
 

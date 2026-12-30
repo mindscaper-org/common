@@ -15,7 +15,7 @@ const AAC_PACKET_FRAMES = 1024;
 type SourceGeometry = Omit<StreamedAudioImportSession, 'samples' | 'dispose'>;
 
 /** Admit source geometry without imposing the bounded utility tier's caps on external FFmpeg. */
-export function canUseDesktopAacImport(file: Blob, geometry: Pick<SourceGeometry, 'sampleRate' | 'channelCount' | 'durationSeconds'>): boolean {
+export function canUseDesktopAacImport(file: Blob, geometry: Pick<SourceGeometry, 'sampleRate' | 'channelCount' | 'durationSeconds'>) {
 	const frames = Math.round(geometry.sampleRate * geometry.durationSeconds);
 	const bytes = (frames + AAC_PACKET_FRAMES * 2) * geometry.channelCount * 4;
 	return Number.isSafeInteger(file.size) && file.size > 0 && isSafeIntegerInRange(frames, 1)

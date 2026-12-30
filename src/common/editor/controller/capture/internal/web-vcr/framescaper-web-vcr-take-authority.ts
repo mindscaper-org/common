@@ -44,7 +44,7 @@ export type FramescaperWebVcrTakeObservation = 'unchanged' | 'authority-changed'
 
 export function createFramescaperWebVcrRecordingToken(
 	fill?: (bytes: Uint8Array) => void,
-): string {
+) {
 	const bytes = new Uint8Array(16);
 	if (fill) fill(bytes);
 	else globalThis.crypto.getRandomValues(bytes);

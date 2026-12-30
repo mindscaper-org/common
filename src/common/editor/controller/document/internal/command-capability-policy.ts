@@ -41,7 +41,7 @@ export function assertEditorCommandCapabilities(
 	command: unknown,
 	capabilities: EditorCommandCapabilities,
 	productName: string,
-): void {
+) {
 	if (!command) return;
 	assertCommandCapabilities(snapshotInertEditorCommand(command), capabilities, productName, new Set());
 }

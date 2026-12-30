@@ -113,7 +113,7 @@ export async function writeDawprojectArchiveToStream(
 	input: DawprojectArchiveInput,
 	writable: WritableStream<Uint8Array>,
 	options: DawprojectArchiveOptions = {},
-): Promise<void> {
+) {
 	await writeArchive(input, writable, options);
 }
 
@@ -248,7 +248,7 @@ async function readDawprojectArchiveInput(
 			metadataXml,
 			entryNames: Object.freeze([...byPath.keys()]),
 			entrySize: (path: string) => withFormatFileParserFailure('dawproject', 'ARCHIVE', () => find(path)?.uncompressedSize ?? null),
-			async readEntry(path: string, entryOptions: DawprojectEntryReadOptions = {}): Promise<Blob | null> {
+			async readEntry(path: string, entryOptions: DawprojectEntryReadOptions = {}) {
 				return withFormatFileParserFailureAsync('dawproject', 'ARCHIVE', async () => {
 					assertReadable();
 					const entry = find(path);
@@ -317,7 +317,7 @@ async function readDawprojectArchiveInput(
 				});
 			},
 			releaseEntry: removeTemporary,
-			async close(): Promise<void> {
+			async close() {
 				if (closed) return;
 				closed = true;
 				const results = await Promise.allSettled([reader.close(), ...[...temporaryNames.keys()].map(removeTemporary)]);
@@ -385,6 +385,6 @@ function throwIfAborted(signal: AbortSignal | undefined) {
 	}
 }
 
-export function readDawprojectArchive(...args: Parameters<typeof readDawprojectArchiveInput>): Promise<DawprojectArchive> {
+export function readDawprojectArchive(...args: Parameters<typeof readDawprojectArchiveInput>) {
 	return withFormatFileParserFailureAsync('dawproject', 'ARCHIVE', () => readDawprojectArchiveInput(...args));
 }

@@ -131,10 +131,10 @@ export function createLocalAssistanceResultAcceptance(
 		createReactionReviewSession(
 			request: unknown,
 			options: AssistanceReactionProposalOptions = {},
-		): LocalAssistanceReactionReviewSession {
+		) {
 			return createLocalAssistanceReactionReviewSession(dependencies, request, options);
 		},
-		createBeatReviewSession(request: unknown): LocalAssistanceBeatReviewSession {
+		createBeatReviewSession(request: unknown) {
 			return createLocalAssistanceBeatReviewSession({
 				currentAuthority: dependencies.currentAuthority as () => LocalAssistanceBeatAuthority,
 				captureProject: dependencies.captureProject,
@@ -145,11 +145,11 @@ export function createLocalAssistanceResultAcceptance(
 		acceptAudioResult(
 			request: unknown,
 			choice: LocalAssistanceAudioPublicationChoice,
-		): Promise<void> {
+		) {
 			if (!audio) throw new Error('Audio assistance acceptance requires derived-source storage.');
 			return audio.acceptValidatedResult(request, choice);
 		},
-		acceptValidatedResult(request: unknown): Promise<void> {
+		acceptValidatedResult(request: unknown) {
 			const operation = resultOperation(request);
 			if (operation === 'music-transcription') return acceptMusicTranscription(dependencies, request);
 			if (operation === 'speech-recognition') {

@@ -14,7 +14,7 @@ const retainedOriginals = new Set<string>();
 /** Retain only the main process's opaque capability, never a renderer filesystem path. */
 export function registerDesktopOriginalFile(
 	media: object, value: unknown, release?: (id: string) => PromiseLike<unknown> | unknown,
-): void {
+) {
 	if (!value || typeof value !== 'object') return;
 	const { id, name } = value as Partial<DesktopOriginalFile>;
 	if (typeof id !== 'string' || !/^[a-f0-9]{48}$/u.test(id)
@@ -25,19 +25,19 @@ export function registerDesktopOriginalFile(
 	if (release) releaseCallbacks.set(id, release);
 }
 
-export function desktopOriginalFileFor(media: unknown): Readonly<DesktopOriginalFile> | null {
+export function desktopOriginalFileFor(media: unknown) {
 	return media && typeof media === 'object' ? originalFiles.get(media) ?? null : null;
 }
 
 /** Retire write authority when an import fails or its project session ends. */
-export async function releaseDesktopOriginalFile(original: DesktopOriginalFile): Promise<void> {
+export async function releaseDesktopOriginalFile(original: DesktopOriginalFile) {
 	const release = releaseCallbacks.get(original.id);
 	releaseCallbacks.delete(original.id);
 	retainedOriginals.delete(original.id);
 	await release?.(original.id);
 }
 
-export function retainDesktopOriginalFile(original: DesktopOriginalFile): void {
+export function retainDesktopOriginalFile(original: DesktopOriginalFile) {
 	retainedOriginals.add(original.id);
 }
 

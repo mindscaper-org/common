@@ -147,7 +147,7 @@ export async function commitDirectVideoDestination(
 /** Recover a late desktop chooser cancellation without reporting it as an encoding failure. */
 export function directVideoCancellation(
 	error: unknown,
-): Readonly<Record<string, unknown>> | null {
+) {
 	return error instanceof DirectVideoTargetCancelled ? error.result : null;
 }
 
@@ -190,7 +190,7 @@ function directVideoDestination(
 	let committed = false;
 	let abortPromise: Promise<void> | null = null;
 	const destination: DirectVideoDestination = Object.freeze({
-		async open(value: number): Promise<void> {
+		async open(value: number) {
 			assertSamePlan(contract, plan);
 			if (opening || writer || closed || committed || abortPromise) {
 				throw new Error('The direct video destination cannot be opened.');
@@ -210,7 +210,7 @@ function directVideoDestination(
 				opening = false;
 			}
 		},
-		async write(chunk: Uint8Array): Promise<void> {
+		async write(chunk: Uint8Array) {
 			assertSamePlan(contract, plan);
 			if (!(chunk instanceof Uint8Array)) {
 				throw new TypeError('Direct video output chunks must be Uint8Array bytes.');
@@ -237,7 +237,7 @@ function directVideoDestination(
 			assertSamePlan(contract, plan);
 			return destination;
 		},
-		abort(reason?: unknown): Promise<void> {
+		abort(reason?: unknown) {
 			if (committed) return Promise.resolve();
 			if (abortPromise) return abortPromise.catch(() => undefined);
 			const abortTarget = prepared;
@@ -246,9 +246,9 @@ function directVideoDestination(
 				: Promise.resolve();
 			return abortPromise;
 		},
-		bytesWritten(): number { return prepared?.bytesWritten() ?? 0; },
-		emittedByteLength(): number { return emittedByteLength; },
-		exactByteLength(): number | null { return exactByteLength; },
+		bytesWritten() { return prepared?.bytesWritten() ?? 0; },
+		emittedByteLength() { return emittedByteLength; },
+		exactByteLength() { return exactByteLength; },
 		async commit(): Promise<Readonly<Record<string, unknown>>> {
 			if (!prepared || !closed || committed || abortPromise || exactByteLength === null) {
 				throw new Error('The direct video destination is not ready to commit.');

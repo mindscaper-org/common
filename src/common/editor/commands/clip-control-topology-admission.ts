@@ -9,15 +9,15 @@ import type { AudioEditorCommand } from './protocol.ts';
 export function createClipControlTopologyAdmission(base: unknown) {
 	let changed = false;
 	return {
-		beforeCommand(_project: unknown, command: AudioEditorCommand): void {
+		beforeCommand(_project: unknown, command: AudioEditorCommand) {
 			if (command.type === 'clip/update' && command.changes.effectsActive !== true) return;
 			if (command.type === 'track/update') return;
 			if (command.type === 'effect/update' && command.changes.context === undefined
 				&& command.changes.enabled !== true && command.changes.bypassed !== false && command.changes.type === undefined) return;
 			changed ||= /^(?:effect|clip|track|range|clipboard|project-bin|take-comp|audio-freeze|edit|punch)\//u.test(command.type);
 		},
-		afterCommand(_project: unknown): void {},
-		assertPersistedResult(result: unknown): void {
+		afterCommand(_project: unknown) {},
+		assertPersistedResult(result: unknown) {
 			if (!changed) return;
 			const next = controlGraph(result);
 			if (!next.size) return;

@@ -78,7 +78,7 @@ export function readParametricEqSpectrumEntry(
 }
 
 /** Average channel powers so opposite polarities cannot cancel in a mono downmix. */
-export function readSpectrumChannels(channels: readonly SpectrumAnalyserNode[], target: Float32Array): void {
+export function readSpectrumChannels(channels: readonly SpectrumAnalyserNode[], target: Float32Array) {
 	const analyser = channels[0];
 	if (!analyser) { target.fill(Number.NEGATIVE_INFINITY); return; }
 	if (channels.length === 1) analyser.getFloatFrequencyData(target);

@@ -6,7 +6,7 @@ export interface ConsolidationFailure { readonly error: unknown }
 /** Retain the primary failure while still awaiting the owned cleanup. */
 export async function cleanupConsolidation(
 	cleanup: () => Awaitable<unknown>, primary?: ConsolidationFailure,
-): Promise<void> {
+) {
 	try { await cleanup(); } catch (error) {
 		if (primary) throw consolidationCleanupFailure(primary.error, error);
 		throw error;

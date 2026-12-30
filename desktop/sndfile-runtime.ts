@@ -36,7 +36,7 @@ export function readSndfileIdentity(bytes: Uint8Array, runtimeRoot: string, targ
 		target.startsWith('win-') ? 'sndfile-tool.exe' : 'sndfile-tool'), sha256, byteLength });
 }
 
-export async function verifySndfileExecutable(identity: Identity): Promise<void> {
+export async function verifySndfileExecutable(identity: Identity) {
 	const file = await readBoundedRegularFile(identity.executable, identity.byteLength);
 	if (file.status !== 'available' || file.bytes.byteLength !== identity.byteLength
 		|| createHash('sha256').update(file.bytes).digest('hex') !== identity.sha256) {

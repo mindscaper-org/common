@@ -18,23 +18,23 @@ export function createMouseShortcutGesture() {
 		return true;
 	};
 	return {
-		claim(button: number): void {
+		claim(button: number) {
 			if (mouseShortcutKey(button)) claimedButtons.add(button);
 		},
-		release(event: MouseShortcutReleaseEvent): boolean {
+		release(event: MouseShortcutReleaseEvent) {
 			// Auxiliary click follows mouseup and can carry its own default action.
 			return suppress(event);
 		},
-		auxiliaryClick(event: MouseShortcutReleaseEvent): boolean {
+		auxiliaryClick(event: MouseShortcutReleaseEvent) {
 			const consumed = suppress(event);
 			claimedButtons.delete(event.button);
 			return consumed;
 		},
-		forget(button: number): void {
+		forget(button: number) {
 			// A fresh down must replace claims whose auxiliary click never arrived.
 			claimedButtons.delete(button);
 		},
-		dispose(): void {
+		dispose() {
 			claimedButtons.clear();
 		},
 	};

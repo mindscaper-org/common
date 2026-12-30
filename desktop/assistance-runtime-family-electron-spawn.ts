@@ -336,7 +336,7 @@ async function spawnFamily(
 		familyId,
 		runtimeVersion: descriptor.runtimeVersion,
 		startWorker,
-		onExit(listener: (code: number | null) => void): void {
+		onExit(listener: (code: number | null) => void) {
 			if (typeof listener !== 'function') throw new TypeError('The runtime-family exit listener is invalid.');
 			if (exited) { queueMicrotask(() => listener(exitCode)); return; }
 			exitListeners.add(listener);

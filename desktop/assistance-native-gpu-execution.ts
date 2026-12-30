@@ -22,7 +22,7 @@ export function assistanceNativeCliSpawnErrorV1(message: string, cause: unknown)
 export function assistanceNativeGpuEntrypointV1(
 	descriptor: AssistanceRuntimeFamilyDescriptor,
 	provider: AssistanceNativeGpuProvider,
-): string {
+) {
 	if (provider !== 'vulkan') return descriptor.entrypoint;
 	const entrypoint = descriptor.accelerationEntrypoints?.vulkan;
 	if (!entrypoint) throw new TypeError('The authenticated Vulkan runtime has no companion entrypoint.');

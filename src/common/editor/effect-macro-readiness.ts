@@ -4,7 +4,7 @@ import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export function isZeroMacroNoiseReductionStep(
 	effect: Readonly<{ type?: unknown; params?: unknown }>,
-): boolean {
+) {
 	return effect.type === 'audacity-noise-reduction'
 		&& isRecord(effect.params) && effect.params.reductionDb === 0;
 }
@@ -17,7 +17,7 @@ export function effectMacroMissingEmbeddedNoiseProfile(
 		readonly params?: unknown;
 		readonly context?: Readonly<Record<string, unknown>>;
 	}>[],
-): boolean {
+) {
 	return effects.some((effect) => effect.enabled !== false
 		&& effect.type === 'audacity-noise-reduction'
 		&& !isZeroMacroNoiseReductionStep(effect)

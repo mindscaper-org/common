@@ -119,7 +119,7 @@ export function normalizeAudioTrackFreezeV1(value: unknown): AudioTrackFreezeV1 
 	return normalized;
 }
 
-export function normalizeOptionalAudioTrackFreezeV1(value: unknown): AudioTrackFreezeV1 | undefined {
+export function normalizeOptionalAudioTrackFreezeV1(value: unknown) {
 	return value === undefined ? undefined : normalizeAudioTrackFreezeV1(value);
 }
 
@@ -138,7 +138,7 @@ export function normalizeAudioTrackFreezeDigestsV1(value: unknown): AudioTrackFr
 	return normalized;
 }
 
-export function sameAudioTrackFreezeV1(left: unknown, right: unknown): boolean {
+export function sameAudioTrackFreezeV1(left: unknown, right: unknown) {
 	const first = normalizeAudioTrackFreezeV1(left);
 	const second = normalizeAudioTrackFreezeV1(right);
 	return FREEZE_FIELDS.every((name) => first[name as keyof AudioTrackFreezeV1]
@@ -266,7 +266,7 @@ export function computeAudioTrackFreezeDigestsV1(value: AudioTrackFreezeDigestIn
  */
 export function audioTrackFreezeRenderFingerprintV1(
 	value: Omit<AudioTrackFreezeDigestInputV1, 'renderStartFrame' | 'renderFrameCount'>,
-): string {
+) {
 	return computeAudioTrackFreezeDigestsV1({
 		...value,
 		// The range is a decision the planner makes later; the fingerprint asks

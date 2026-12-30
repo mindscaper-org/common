@@ -9,7 +9,7 @@ export class DesktopProjectLibrarySessionAdmission {
 
 	constructor(label: string) { this.#label = label; }
 
-	assertOpen(): void {
+	assertOpen() {
 		if (!this.#open) throw new Error(`${this.#label} main session is closed`);
 	}
 
@@ -22,7 +22,7 @@ export class DesktopProjectLibrarySessionAdmission {
 		return admitted;
 	}
 
-	close(operation: () => Promise<void>): Promise<void> {
+	close(operation: () => Promise<void>) {
 		if (this.#closePromise) return this.#closePromise;
 		this.#open = false;
 		this.#closePromise = this.#drain(operation);

@@ -40,7 +40,7 @@ export function localAssistanceGuidedModelCandidates(
 	slotId: string,
 	models: readonly LocalAssistanceModel[],
 	settings: AssistanceWorkflowSettingsV1,
-): readonly LocalAssistanceModel[] {
+) {
 	return Object.freeze(models.filter((model) =>
 		localAssistanceGuidedModelMatches(slotId, model, settings)));
 }
@@ -49,7 +49,7 @@ export function localAssistanceGuidedModelMatches(
 	slotId: string,
 	model: Pick<LocalAssistanceModel, 'modelId' | 'version' | 'task'>,
 	settings: AssistanceWorkflowSettingsV1,
-): boolean {
+) {
 	if (slotId === 'enhancer' && settings.workflowId === 'enhance-dialogue') {
 		const selected = speechEnhancementModel(settings.modelId ?? 'deepfilternet3')!;
 		return model.modelId === selected.modelId && model.version === selected.version

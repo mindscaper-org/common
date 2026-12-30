@@ -105,7 +105,7 @@ export function createAssistanceDeepFilterChannelAnalyzerV1(maximumCacheBytes: n
 	});
 }
 
-export function reviewAssistanceDeepFilterConfigurationV1(value: Uint8Array): void {
+export function reviewAssistanceDeepFilterConfigurationV1(value: Uint8Array) {
 	let parsed: unknown;
 	try {
 		parsed = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(value)) as unknown;
@@ -132,7 +132,7 @@ export function reviewAssistanceDeepFilterConfigurationV1(value: Uint8Array): vo
 	}
 }
 
-export function reviewAssistanceDeepFilterAuxiliaryV1(value: Uint8Array): void {
+export function reviewAssistanceDeepFilterAuxiliaryV1(value: Uint8Array) {
 	if (!(value instanceof Uint8Array)
 		|| value.byteLength !== AUXILIARY_FLOATS * Float32Array.BYTES_PER_ELEMENT) {
 		throw new RangeError('The DeepFilterNet3 auxiliary artifact has invalid geometry.');

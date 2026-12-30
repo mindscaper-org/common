@@ -8,7 +8,7 @@ export function linkedVideoOriginalGenerationToken(
 	storageKey: string,
 	sourceContentSha256: unknown,
 	binding: unknown,
-): string {
+) {
 	const record = binding && typeof binding === 'object'
 		? binding as Readonly<Record<string, unknown>> : {};
 	const token = typeof record.bindingToken === 'string' && record.bindingToken
@@ -23,7 +23,7 @@ export function rememberLinkedVideoOriginalGeneration(
 	projectId: string,
 	sourceId: string,
 	generation: string,
-): void {
+) {
 	let storeGenerations = generations.get(store);
 	if (!storeGenerations) {
 		storeGenerations = new Map();
@@ -36,7 +36,7 @@ export function currentLinkedVideoOriginalGeneration(
 	store: object,
 	projectId: string,
 	sourceId: string,
-): string | null {
+) {
 	return generations.get(store)?.get(key(projectId, sourceId)) ?? null;
 }
 

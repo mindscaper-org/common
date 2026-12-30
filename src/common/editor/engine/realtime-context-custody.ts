@@ -11,7 +11,7 @@ const leases = new WeakMap<object, EngineRealtimeContextLease>();
 const held = new WeakMap<object, Readonly<{ context: EngineAudioContext; release(): void }>>();
 const borrowed = new WeakMap<object, WeakSet<EngineAudioContext>>();
 
-export function configureRealtimeContextLease(engine: object, lease?: EngineRealtimeContextLease): void {
+export function configureRealtimeContextLease(engine: object, lease?: EngineRealtimeContextLease) {
 	if (lease) leases.set(engine, lease);
 }
 
@@ -28,22 +28,22 @@ export function acquireLeasedRealtimeContext(engine: object): EngineAudioContext
 	return context;
 }
 
-export function isBorrowedRealtimeContext(engine: object, context: object): boolean {
+export function isBorrowedRealtimeContext(engine: object, context: object) {
 	return held.get(engine)?.context === context;
 }
 
-export function realtimeContextLeaseChanged(engine: object): boolean {
+export function realtimeContextLeaseChanged(engine: object) {
 	const lease = leases.get(engine);
 	return lease !== undefined && (lease.current() ?? null) !== (held.get(engine)?.context ?? null);
 }
 
-export function assertLeasedRealtimeSampleRate(engine: object, sampleRate: number): void {
+export function assertLeasedRealtimeSampleRate(engine: object, sampleRate: number) {
 	const context = leases.get(engine)?.current();
 	if (context && context.sampleRate !== sampleRate) throw new RangeError('A preview cannot retime its borrowed audio context.');
 }
 
 /** A late admission may release the same lease twice; it must never close its owner's clock. */
-export async function releaseEngineRealtimeContext(engine: object, context: EngineAudioContext | null): Promise<void> {
+export async function releaseEngineRealtimeContext(engine: object, context: EngineAudioContext | null) {
 	if (!context) return;
 	if (borrowed.get(engine)?.has(context)) {
 		const current = held.get(engine);
@@ -66,6 +66,6 @@ export function retainRealtimeContext(context: object): () => void {
 	};
 }
 
-export function hasRealtimeContextBorrowers(context: object): boolean {
+export function hasRealtimeContextBorrowers(context: object) {
 	return borrowers.has(context);
 }

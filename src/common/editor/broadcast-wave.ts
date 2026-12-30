@@ -310,7 +310,7 @@ export function parseRiffBextChunk(input: ByteInput): BextParseResult {
 	return parseResult(parsed.metadata, warnings);
 }
 
-export function createPcmCodingHistoryRow(options: PcmCodingHistoryOptions): string {
+export function createPcmCodingHistoryRow(options: PcmCodingHistoryOptions) {
 	const sampleRate = positiveInteger(options?.sampleRate, 'sampleRate');
 	const bitDepth = positiveInteger(options?.bitDepth, 'bitDepth');
 	if (!Number.isInteger(options?.channelCount) || options.channelCount < 1 || options.channelCount > 32) {
@@ -326,7 +326,7 @@ export function createPcmCodingHistoryRow(options: PcmCodingHistoryOptions): str
 export function appendPcmCodingHistory(
 	codingHistory: string,
 	options: PcmCodingHistoryOptions,
-): string {
+) {
 	return `${normalizeCodingHistory(codingHistory)}${createPcmCodingHistoryRow(options)}`;
 }
 

@@ -312,7 +312,7 @@ export function createSoundscaperPersistentDeliveryUiService(
 			if (failures.length > 1) throw new AggregateError(failures, 'Some delivery jobs could not be retried.', { cause: failures[0] });
 			return Object.freeze(retryable);
 		},
-		report(jobId: string): DeliveryReport | null {
+		report(jobId: string) {
 			return view.entries.find((entry) => entry.jobId === jobId)?.report ?? null;
 		},
 		pause: () => mutate(() => runtime.bridge.pause()),

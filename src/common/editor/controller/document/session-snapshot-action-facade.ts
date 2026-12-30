@@ -42,14 +42,14 @@ export function createSessionSnapshotActionFacade(dependencies: Dependencies) {
 			await dependencies.save();
 			return id;
 		},
-		async restore(id: string): Promise<void> {
+		async restore(id: string) {
 			const project = requireProject();
 			const generation = dependencies.captureGeneration?.();
 			await (dependencies.prepareRestore ?? dependencies.prepare)();
 			assertCurrentProject(project.id, generation);
 			dependencies.commit({ type: 'project/snapshot-restore', id });
 		},
-		rename(id: string, name: string): void { requireProject(); dependencies.commit({ type: 'project/snapshot-rename', id, name: sessionSnapshotName(name) }, {}, { skipPlaybackEngine: true }); },
-		remove(id: string): void { requireProject(); dependencies.commit({ type: 'project/snapshot-remove', id }, {}, { skipPlaybackEngine: true }); },
+		rename(id: string, name: string) { requireProject(); dependencies.commit({ type: 'project/snapshot-rename', id, name: sessionSnapshotName(name) }, {}, { skipPlaybackEngine: true }); },
+		remove(id: string) { requireProject(); dependencies.commit({ type: 'project/snapshot-remove', id }, {}, { skipPlaybackEngine: true }); },
 	});
 }

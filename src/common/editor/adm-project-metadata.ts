@@ -184,7 +184,7 @@ export function authoredAdmChannelCount(metadata: unknown): number | null {
 }
 
 /** The delivered width of an authored programme: its bed, then one channel per object. */
-export function authoredAdmDeliveryChannelCount(metadata: AdmAuthoredMetadata): number {
+export function authoredAdmDeliveryChannelCount(metadata: AdmAuthoredMetadata) {
 	return admBedChannelCount(metadata.bed.layout) + (metadata.objects?.length ?? 0);
 }
 
@@ -259,7 +259,7 @@ export function evaluateAdmPassthroughEligibility(
 export function isAdmPassthroughEligible(
 	metadata: AdmProjectMetadata | null | undefined,
 	context: AdmPassthroughEligibilityContext,
-): boolean {
+) {
 	return evaluateAdmPassthroughEligibility(metadata, context).eligible;
 }
 

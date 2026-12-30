@@ -39,7 +39,7 @@ export function scheduleProjectGains({
 	contextStartTime,
 	sampleRate,
 	transportRate,
-}: ScheduleProjectGainsOptions): void {
+}: ScheduleProjectGainsOptions) {
 	const durationFrames = Math.max(1, getProjectDurationFrames(project), toFrame);
 	const scheduleEnvelope = (owner: EngineGainOwner | undefined, scheduled?: ScheduledGainParam) => {
 		if (!scheduled?.param || !Array.isArray(owner?.envelope) || !owner.envelope.length) return;
@@ -97,7 +97,7 @@ export function scheduleClipGain(
 	startTime: number,
 	sampleRate: number,
 	options: ClipGainOptions = {},
-): void {
+) {
 	const magnitude = Math.max(0, finite(clip.gain, 1));
 	// Polarity inversion rides on the clip gain: the envelope, fades and
 	// crossfades stay positive multipliers on separate nodes, so flipping the

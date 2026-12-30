@@ -7,7 +7,7 @@ import { setTimeout } from 'node:timers/promises';
 export async function relocateNightlyPython(source: string, destination: string, {
 	move = rename,
 	delay = (milliseconds: number) => setTimeout(milliseconds),
-} = {}): Promise<void> {
+} = {}) {
 	for (let attempt = 0; ; attempt += 1) {
 		try {
 			await move(source, destination);

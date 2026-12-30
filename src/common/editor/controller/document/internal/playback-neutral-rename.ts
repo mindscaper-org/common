@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 /** Project titles and name-only track or clip updates leave audio routing and timing intact. */
-export function isPlaybackNeutralRename(command: unknown): boolean {
+export function isPlaybackNeutralRename(command: unknown) {
 	if (!command || typeof command !== 'object') return false;
 	// Inspect data properties without calling caller-owned accessors. The command
 	// executor remains responsible for admission and mutation validation.

@@ -118,7 +118,7 @@ export function commitMonoConvertingPasteCommand(
  */
 export async function prepareMonoConvertingPasteCommand(
 	request: MonoConvertingPasteRequest,
-): Promise<Readonly<MonoConvertingPasteResult> | null> {
+) {
 	return preparePlannedMonoConvertingPasteCommand(request, planMonoConvertingPaste(request));
 }
 

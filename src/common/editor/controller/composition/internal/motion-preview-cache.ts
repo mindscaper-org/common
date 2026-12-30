@@ -13,7 +13,7 @@ export function createMotionPreviewCache(maximumBytes: number) {
 			values.delete(key); values.set(key, value);
 			return { ...value, generation, rgba: new Uint8ClampedArray(value.rgba) };
 		},
-		put(key: string, value: MotionPreviewFrame): void {
+		put(key: string, value: MotionPreviewFrame) {
 			if (value.rgba.byteLength > maximumBytes) return;
 			const prior = values.get(key); if (prior) { bytes -= prior.rgba.byteLength; values.delete(key); }
 			while (bytes + value.rgba.byteLength > maximumBytes) {
@@ -22,6 +22,6 @@ export function createMotionPreviewCache(maximumBytes: number) {
 			}
 			values.set(key, { ...value, rgba: new Uint8ClampedArray(value.rgba) }); bytes += value.rgba.byteLength;
 		},
-		clear(): void { values.clear(); bytes = 0; },
+		clear() { values.clear(); bytes = 0; },
 	};
 }

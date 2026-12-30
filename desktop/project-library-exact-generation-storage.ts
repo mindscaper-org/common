@@ -97,7 +97,7 @@ export interface FramescaperDesktopExactStoredProjectRow {
 
 type StoredDocumentRow = Pick<FramescaperDesktopExactStoredProjectRow, 'project_revision' | 'sha256' | 'document_file'>;
 
-export function readFramescaperDesktopExactProjectRow(database: DatabaseSync, projectId: string): FramescaperDesktopExactStoredProjectRow | null {
+export function readFramescaperDesktopExactProjectRow(database: DatabaseSync, projectId: string) {
 	return (database.prepare(`
 		SELECT entry_id, project_id, title, updated_at_ms, project_revision,
 			document_file, byte_length, sha256, bodies_json
@@ -181,7 +181,7 @@ export async function reclaimDeletedFramescaperDesktopProjectFiles(
 	database: DatabaseSync,
 	paths: Readonly<FramescaperDesktopProjectLibraryPaths>,
 	lifecycle: FramescaperDesktopProjectLibraryExactGenerationLifecycle | null,
-): Promise<void> {
+) {
 	if (!lifecycle) return;
 	const upper = nonNegative(database.prepare('SELECT coalesce(max(id), 0) AS id FROM deleted_project_files').get()?.id, 'deleted file id');
 	let cursor = 0;
@@ -453,7 +453,7 @@ export function validateFramescaperDesktopExactBody(
 export function framescaperDesktopExactMediaPath(
 	paths: Readonly<FramescaperDesktopProjectLibraryPaths>,
 	body: FramescaperDesktopExactBodyDescriptor,
-): string {
+) {
 	const extension = body.kind === 'video-original' ? '.media'
 		: body.kind === 'video-proxy' ? '.proxy'
 			: body.kind === 'video-timing' ? '.scti'
@@ -473,7 +473,7 @@ export function assertFramescaperDesktopExactExpectedProject(
 	row: StoredDocumentRow | null,
 	expected: Readonly<{ projectRevision: number; projectSha256: string }> | null,
 	label: string,
-): void {
+) {
 	if (expected === null) {
 		if (row) throw new Error(`${label} expected an absent project`);
 		return;
@@ -487,7 +487,7 @@ export function assertFramescaperDesktopExactCurrentDocument(
 	paths: Readonly<FramescaperDesktopProjectLibraryPaths>,
 	row: StoredDocumentRow | null,
 	expected: unknown,
-): void {
+) {
 	if (!row) throw new DesktopProjectWriteFenceConflict();
 	const document = readFileSync(join(paths.projectsRoot, text(row.document_file, 'document file')), 'utf8');
 	assertDesktopExpectedProjectDocument(expected, document);
@@ -540,7 +540,7 @@ export function framescaperDesktopExactProjectTimestamp(
 	value: unknown,
 	field: string,
 	label: string,
-): string {
+) {
 	const result = text(value, field);
 	if (!Number.isFinite(Date.parse(result)) || new Date(result).toISOString() !== result) {
 		throw new TypeError(`${label} ${field} is invalid`);

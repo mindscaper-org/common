@@ -90,7 +90,7 @@ export function registerFramescaperDesktopProjectLibraryExactGenerationMainIpc(
 	}
 
 	return Object.freeze({
-		async dispose(): Promise<void> {
+		async dispose() {
 			if (disposed) return;
 			disposed = true;
 			for (const channel of registered.splice(0).reverse()) removeHandler(channel);
@@ -98,7 +98,7 @@ export function registerFramescaperDesktopProjectLibraryExactGenerationMainIpc(
 			connections.clear();
 			await closeSessions(sessions, configuration.label);
 		},
-		async revokeOwner(renderer: object): Promise<void> {
+		async revokeOwner(renderer: object) {
 			const target = objectReference(renderer);
 			const session = connections.get(target);
 			if (!session) return;

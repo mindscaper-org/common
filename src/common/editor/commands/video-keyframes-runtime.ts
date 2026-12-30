@@ -24,13 +24,13 @@ import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-proper
 type DataRecord = Record<string, unknown>;
 const MAXIMUM_CLIP_COLLECTION_LENGTH = 100_000;
 
-export function createVideoKeyframesRuntimeHandlers(): Readonly<VideoKeyframesCommandHandlers> {
+export function createVideoKeyframesRuntimeHandlers() {
 	return defineVideoKeyframesCommandHandlers({
 		'video-keyframes/set': setVideoKeyframes,
 	});
 }
 /** Only the explicit current Frame command owner binds the resource context. */
-export function createVideoKeyframesRuntimeHandlersV2(): Readonly<VideoKeyframesCommandHandlers> {
+export function createVideoKeyframesRuntimeHandlersV2() {
 	return defineVideoKeyframesCommandHandlers({ 'video-keyframes/set': (project, command) => setVideoKeyframes(project, command, true) });
 }
 

@@ -52,14 +52,14 @@ interface ParallelMeterSession {
 const parallelSessions = new WeakMap<object, ParallelMeterSession>();
 
 /** Parallel metering keeps strip PCM math in a dedicated worker. */
-export function enableParallelProductionMeterSessionV21(owner: object, options: ParallelMeterOptions = {}): void {
+export function enableParallelProductionMeterSessionV21(owner: object, options: ParallelMeterOptions = {}) {
 	if (parallelSessions.has(owner)) return;
 	parallelSessions.set(owner, { client: createProductionStripMeterWorkerClient(options), options,
 		project: null, banks: null });
 }
 
 /** Discard measurements from a stopped graph while keeping its worker idle. */
-export function suspendParallelProductionMeterSessionV21(owner: object): void {
+export function suspendParallelProductionMeterSessionV21(owner: object) {
 	const parallel = parallelSessions.get(owner);
 	if (!parallel) return;
 	if (parallel.client.failed()) {
@@ -70,7 +70,7 @@ export function suspendParallelProductionMeterSessionV21(owner: object): void {
 	parallel.banks = null;
 }
 
-export function disposeParallelProductionMeterSessionV21(owner: object): void {
+export function disposeParallelProductionMeterSessionV21(owner: object) {
 	parallelSessions.get(owner)?.client.dispose();
 	parallelSessions.delete(owner);
 }
@@ -156,7 +156,7 @@ function demandedSnapshots(
 }
 
 /** Reset is session-only; it never mutates the project, history, or export state. */
-export function resetProductionMeterSessionV21(owner: object): void {
+export function resetProductionMeterSessionV21(owner: object) {
 	const session = sessions.get(owner);
 	session?.meterStore.reset();
 	session?.scheduler.reset();
@@ -249,7 +249,7 @@ function createLoudnessSnapshotHistory(capacity: number): LoudnessSnapshotHistor
 			return snapshot();
 		},
 		snapshot,
-		reset(): void {
+		reset() {
 			history.length = 0;
 			writeIndex = 0;
 			size = 0;

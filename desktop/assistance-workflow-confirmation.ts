@@ -3,7 +3,7 @@
 import type { AssistanceWorkflowV1 } from '../src/common/editor/assistance/workflow.ts';
 
 /** Ordinary selection effects are authorized by choosing their menu command. */
-export function assistanceWorkflowRequiresConfirmation(request: Pick<AssistanceWorkflowV1, 'workflowId' | 'settings'>): boolean {
+export function assistanceWorkflowRequiresConfirmation(request: Pick<AssistanceWorkflowV1, 'workflowId' | 'settings'>) {
 	const settings = request.settings;
 	if (request.workflowId === 'enhance-dialogue' && settings.workflowId === 'enhance-dialogue'
 		|| request.workflowId === 'reduce-reverb' && settings.workflowId === 'reduce-reverb') {

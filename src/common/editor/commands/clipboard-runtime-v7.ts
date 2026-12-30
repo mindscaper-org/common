@@ -26,7 +26,7 @@ export function preparePasteCommandV7(clipboard: unknown,
 	return CURRENT.preparePasteCommand(clipboard, options, idFactory);
 }
 export function pasteClipboardV7(project: Parameters<typeof CURRENT.pasteClipboard>[0],
-	command: Parameters<typeof CURRENT.pasteClipboard>[1]): void {
+	command: Parameters<typeof CURRENT.pasteClipboard>[1]) {
 	assertCurrent(project);
 	CURRENT.pasteClipboard(project, command);
 }

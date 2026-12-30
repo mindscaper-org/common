@@ -97,7 +97,7 @@ export function createProjectActivationEditFence(
 /** Reject a command before it can diverge local history from reserved session history. */
 export function assertProjectActivationEditAllowed(
 	state: Pick<ProjectActivationEditFenceState, 'projectActivationPending'>,
-): void {
+) {
 	if (state.projectActivationPending) {
 		throw new DOMException('The project is reserved for activation.', 'AbortError');
 	}

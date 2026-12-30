@@ -21,7 +21,7 @@ export interface FramescaperDesktopProjectLibraryDatabaseIdentity {
 export function initializeFramescaperDesktopProjectLibraryDatabaseWithWait(
 	database: DatabaseSync,
 	identity: FramescaperDesktopProjectLibraryDatabaseIdentity,
-): Promise<void> {
+) {
 	return retryDesktopDatabaseContention(
 		() => initializeFramescaperDesktopProjectLibraryExactGenerationDatabase(database, identity),
 		{ waitMs: 31_000 },
@@ -93,7 +93,7 @@ export function initializeFramescaperDesktopProjectLibraryExactGenerationDatabas
 
 export function framescaperDesktopProjectLibraryExactGenerationMetadataRevision(
 	database: DatabaseSync,
-): number {
+) {
 	return nonNegative((database.prepare(
 		'SELECT metadata_revision FROM library_identity WHERE singleton = 1',
 	).get() as Record<string, unknown> | undefined)?.metadata_revision, 'metadata revision');
@@ -103,7 +103,7 @@ export function setFramescaperDesktopProjectLibraryExactGenerationMetadataRevisi
 	database: DatabaseSync,
 	value: number,
 	label: string,
-): void {
+) {
 	if (database.prepare(
 		'UPDATE library_identity SET metadata_revision = ? WHERE singleton = 1',
 	).run(nonNegative(value, 'metadata revision')).changes !== 1) {

@@ -53,7 +53,7 @@ export class LightscaperPhotoBackendSwitchCurrentV1 {
 		} catch (error) { if (this.#workspace === registration) this.#workspace = undefined; this.refresh(); throw error; }
 		return () => { if (this.#workspace !== registration) return; this.#workspace = undefined; this.refresh(); };
 	}
-	refresh(): void {
+	refresh() {
 		const previous = this.#snapshot;
 		const safety = this.#closed || this.#failed || !this.#workspace || this.#pending ? 'busy' : this.#workspace.safety();
 		const next: LightscaperPhotoBackendSnapshotCurrentV1 = { backend: this.#backend, epoch: this.#epoch, nativeAvailable: this.#nativeAvailable,
@@ -121,7 +121,7 @@ export class LightscaperPhotoBackendSwitchCurrentV1 {
 		return work;
 	}
 
-	close(): Promise<void> {
+	close() {
 		if (this.#closing) return this.#closing;
 		this.#closed = true;
 		const pending = this.#pending?.work;

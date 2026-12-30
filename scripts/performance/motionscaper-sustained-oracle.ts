@@ -8,7 +8,7 @@ export class MotionSustainedPcmOracle {
 		if (!Number.isSafeInteger(expectedSamples) || expectedSamples < 1 || expectedSamples > 1920000) throw new RangeError('Invalid sustained PCM sample admission.');
 		this.#expected = expectedSamples;
 	}
-	write(bytes: Uint8Array): void {
+	write(bytes: Uint8Array) {
 		if (bytes.byteLength > MOTION_SUSTAINED_PLAN.maximumReadBytes) throw new RangeError('PCM read exceeds bounded reference window.');
 		for (let offset = 0; offset < bytes.byteLength;) {
 			const count = Math.min(8 - this.#carried, bytes.byteLength - offset);

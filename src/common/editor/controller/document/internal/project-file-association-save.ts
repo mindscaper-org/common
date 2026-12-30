@@ -30,7 +30,7 @@ export async function pendingProjectFileAssociation(
 	return pending === undefined ? undefined : () => settings.deleteIfCurrent(key, pending);
 }
 
-export function publishProjectFileSaveStatus(runtime: Readonly<{ copy: object; setStatus: NativeProjectServiceRuntime['setStatus'] }>, associationFailed: boolean): void {
+export function publishProjectFileSaveStatus(runtime: Readonly<{ copy: object; setStatus: NativeProjectServiceRuntime['setStatus'] }>, associationFailed: boolean) {
 	if (associationFailed) {
 		setLocalizedStatus(runtime.setStatus, runtime.copy, 'projectFileAssociationUnavailable', undefined, 'info', {
 			fallback: 'File saved. Its location could not be remembered for future saves.',

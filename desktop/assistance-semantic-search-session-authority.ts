@@ -121,7 +121,7 @@ export class AssistanceSemanticSearchSessionAuthority {
 		return session;
 	}
 
-	revoke(sessionIdValue: string): boolean {
+	revoke(sessionIdValue: string) {
 		if (typeof sessionIdValue !== 'string' || !SESSION_ID.test(sessionIdValue)) {
 			throw new TypeError('The semantic-search session ID is invalid.');
 		}
@@ -130,7 +130,7 @@ export class AssistanceSemanticSearchSessionAuthority {
 	}
 
 	revokeProject(value: Readonly<Pick<AssistanceSemanticSearchProjectAuthority,
-		'schemaFamily' | 'schemaVersion' | 'projectId'>>): number {
+		'schemaFamily' | 'schemaVersion' | 'projectId'>>) {
 		const identity = currentIdentity(value, 'semantic-search project revocation');
 		const row = exactRecord(value, PROJECT_FIELDS, 'semantic-search project revocation');
 		const projectId = projectIdValue(row.projectId);
@@ -144,7 +144,7 @@ export class AssistanceSemanticSearchSessionAuthority {
 		return revoked;
 	}
 
-	pruneExpired(): readonly string[] {
+	pruneExpired() {
 		return Object.freeze(this.#prune(timestamp(this.#now())));
 	}
 

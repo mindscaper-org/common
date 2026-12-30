@@ -4,7 +4,7 @@ import type { ClipTransformSource } from './internal/clip/clip-domain-types.ts';
 import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 /** Video stores sampleFrameCount; command adapters may retain its frameCount alias. */
-export function clipTrimSourceFrameCount(source: ClipTransformSource): number {
+export function clipTrimSourceFrameCount(source: ClipTransformSource) {
 	const count = source.sampleFrameCount ?? source.frameCount;
 	if (typeof count !== 'number' || !isSafeIntegerInRange(count, 1)) {
 		throw new TypeError('Clip trimming requires a finite source frame count.');

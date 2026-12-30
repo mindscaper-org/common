@@ -7,12 +7,12 @@ import type { EnginePitchPreserver, EngineProgress } from './public-api.ts';
 import type { EngineRuntimeHost } from './runtime-types.ts';
 
 /** Listening includes the same bounded audible release as an ordinary mix render. */
-export function preparedSpeedTimelineFrames(engine: EngineRuntimeHost): number {
+export function preparedSpeedTimelineFrames(engine: EngineRuntimeHost) {
 	return engine.durationFrames + (engine.project
 		? Math.round(resolveRenderTailSeconds(engine.project, true) * engine.sampleRate) : 0);
 }
 
-export function assertPreparedSpeedMemorySafe(engine: EngineRuntimeHost, speed: number): void {
+export function assertPreparedSpeedMemorySafe(engine: EngineRuntimeHost, speed: number) {
 	assertPlayAtSpeedStaffPadMemorySafe(preparedSpeedTimelineFrames(engine), engine.sampleRate, speed);
 }
 

@@ -236,11 +236,11 @@ class DurableSession implements FramescaperCaptureDurableSession {
 		return this.#manifest;
 	}
 
-	append(packet: CapturePacket): Promise<FramescaperCaptureSessionManifestV1> {
+	append(packet: CapturePacket) {
 		return this.#enqueue(() => this.#append(packet));
 	}
 
-	addPauseSpan(span: FramescaperCapturePauseSpanV1): Promise<FramescaperCaptureSessionManifestV1> {
+	addPauseSpan(span: FramescaperCapturePauseSpanV1) {
 		return this.#enqueue(async () => {
 			this.#assertWritableCapture();
 			const next = normalizeFramescaperCaptureSessionManifest({
@@ -255,14 +255,14 @@ class DurableSession implements FramescaperCaptureDurableSession {
 		});
 	}
 
-	seal(): Promise<FramescaperCaptureSessionManifestV1> {
+	seal() {
 		return this.#enqueue(() => this.#seal());
 	}
 
 	setPlayability(
 		streamId: string,
 		playability: Exclude<FramescaperCapturePlayability, 'unknown'>,
-	): Promise<FramescaperCaptureSessionManifestV1> {
+	) {
 		return this.#enqueue(async () => {
 			this.#assertSynchronized();
 			if (this.#manifest.state !== 'sealed' && this.#manifest.state !== 'finalizing') {
@@ -289,7 +289,7 @@ class DurableSession implements FramescaperCaptureDurableSession {
 		});
 	}
 
-	retireCommitted(): Promise<void> {
+	retireCommitted() {
 		return this.#enqueue(async () => {
 			if (this.#deleted) return;
 			this.#assertSynchronized();
@@ -329,7 +329,7 @@ class DurableSession implements FramescaperCaptureDurableSession {
 		}, false);
 	}
 
-	delete(): Promise<void> {
+	delete() {
 		return this.#enqueue(async () => {
 			if (this.#deleted) return;
 			this.#assertSynchronized();

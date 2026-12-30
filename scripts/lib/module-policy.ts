@@ -43,7 +43,7 @@ function fields(value: Record<string, unknown>, allowed: readonly string[], labe
 	for (const key of Object.keys(value)) if (!allowed.includes(key)) throw new TypeError(`Unknown ${label} field: ${key}.`);
 }
 
-export function normalizeModulePath(value: string): string {
+export function normalizeModulePath(value: string) {
 	const normalized = value.replaceAll('\\', '/').replace(/^\.\//u, '');
 	if (!normalized || normalized.startsWith('/') || /^[A-Za-z]:/u.test(normalized)
 		|| normalized.split('/').some(part => part === '..' || part === '.')) {
@@ -121,7 +121,7 @@ export function parseModulePolicy(value: unknown): ModulePolicy {
 	});
 }
 
-export function matchesModulePattern(file: string, pattern: string): boolean {
+export function matchesModulePattern(file: string, pattern: string) {
 	file = normalizeModulePath(file);
 	pattern = normalizeModulePath(pattern);
 	if (pattern.endsWith('/')) return file.startsWith(pattern);

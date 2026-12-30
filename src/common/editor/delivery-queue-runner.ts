@@ -139,32 +139,32 @@ export function createDeliveryQueueRunner(runtime: DeliveryQueueRunnerRuntime) {
 		 * caller enqueueing two jobs in a row would block on the first. Await
 		 * `settled()` when you want the queue to finish.
 		 */
-		enqueue(request: DeliveryQueueJobRequest): void {
+		enqueue(request: DeliveryQueueJobRequest) {
 			publish(enqueueDeliveryJob(queue, request));
 			void run();
 		},
-		pause(): void {
+		pause() {
 			publish(pauseDeliveryQueue(queue));
 		},
-		resume(): void {
+		resume() {
 			publish(resumeDeliveryQueue(queue));
 			void run();
 		},
-		cancel(jobId: string): void {
+		cancel(jobId: string) {
 			if (!runtime.awaitCancellationOutcome || activeJobId !== jobId || currentEntry(jobId)?.state !== 'running') {
 				publish(cancelDeliveryJob(queue, jobId));
 			}
 			if (activeJobId === jobId) activeAbort?.abort();
 		},
-		retry(jobId: string): void {
+		retry(jobId: string) {
 			publish(retryDeliveryJob(queue, jobId));
 			void run();
 		},
-		reorder(jobId: string, position: number): void {
+		reorder(jobId: string, position: number) {
 			publish(reorderDeliveryJob(queue, jobId, position));
 		},
 		/** Rebuild as a fresh session would see it; an interrupted job returns whole. */
-		recover(): void {
+		recover() {
 			activeAbort?.abort();
 			publish(recoverDeliveryQueueAfterRestart(queue));
 		},

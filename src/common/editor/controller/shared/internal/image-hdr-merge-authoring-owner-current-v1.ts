@@ -44,7 +44,7 @@ export class ImageHdrMergeAuthoringCurrentV1<Acknowledgement = unknown> {
 		if (typeof isCurrent !== 'function') throw new TypeError('HDR authoring requires a generation fence.');
 		this.#isCurrent = () => Reflect.apply(isCurrent, value, []) === true;
 	}
-	snapshot(): Readonly<ImageHdrMergeAuthoringSnapshotCurrentV1<Acknowledgement>> { return this.#view; }
+	snapshot() { return this.#view; }
 	subscribe(listener: (view: Readonly<ImageHdrMergeAuthoringSnapshotCurrentV1<Acknowledgement>>) => void): () => void {
 		if (typeof listener !== 'function') throw new TypeError('HDR authoring requires a scalar observer.');
 		this.#listeners.add(listener); listener(this.#view); return () => { this.#listeners.delete(listener); };
@@ -115,7 +115,7 @@ export class ImageHdrMergeAuthoringCurrentV1<Acknowledgement = unknown> {
 			this.#check(signal); this.#publish({ diagnostics: captureDiagnostics(result.diagnostics) });
 		});
 	}
-	close(): Promise<void> {
+	close() {
 		if (this.#closing) return this.#closing;
 		let resolve!: () => void, reject!: (error: unknown) => void;
 		this.#closing = new Promise((yes, no) => { resolve = yes; reject = no; });
@@ -125,18 +125,18 @@ export class ImageHdrMergeAuthoringCurrentV1<Acknowledgement = unknown> {
 		}).then(resolve, reject);
 		return this.#closing;
 	}
-	#admitChange(): void {
+	#admitChange() {
 		this.#check(); if (!this.#opened || !this.#view.selection || !this.#view.options) throw new Error('HDR source selection is unavailable.');
 		if (this.#kind === 'merge' || this.#view.acknowledged !== null) throw new Error('HDR publication is already pending or acknowledged.');
 	}
-	#admitOperation(): void {
+	#admitOperation() {
 		this.#admitChange(); if (this.#view.working) throw new Error('An HDR operation is already pending.');
 	}
-	#check(signal?: AbortSignal): void {
+	#check(signal?: AbortSignal) {
 		checkRepairSignalV1(signal); if (this.#closing || this.#view.closed) throw new Error('HDR authoring generation is closed.');
 		if (!this.#isCurrent()) throw new Error('HDR source selection changed.');
 	}
-	#run(kind: OperationKind, action: (signal: AbortSignal) => Promise<void>, caller?: AbortSignal): Promise<void> {
+	#run(kind: OperationKind, action: (signal: AbortSignal) => Promise<void>, caller?: AbortSignal) {
 		const previous = this.#pending, previousStop = this.#active, stop = new AbortController(), sequence = ++this.#sequence;
 		const signal = caller ? AbortSignal.any([stop.signal, caller]) : stop.signal;
 		let resolve!: () => void;
@@ -155,11 +155,11 @@ export class ImageHdrMergeAuthoringCurrentV1<Acknowledgement = unknown> {
 		})();
 		void work.then(resolve, resolve); return work;
 	}
-	#retain(error: unknown): void {
+	#retain(error: unknown) {
 		if (this.#failure && Object.is(this.#failure.error, error)) return;
 		this.#failure = { error: this.#failure ? new AggregateError([this.#failure.error, error], 'HDR authoring operations failed.', { cause: this.#failure.error }) : error };
 	}
-	#publish(change: Partial<ImageHdrMergeAuthoringSnapshotCurrentV1<Acknowledgement>>): void {
+	#publish(change: Partial<ImageHdrMergeAuthoringSnapshotCurrentV1<Acknowledgement>>) {
 		this.#view = Object.freeze({ ...this.#view, ...change });
 		for (const listener of this.#listeners) { try { listener(this.#view); } catch (error) { this.#retain(error); } }
 	}

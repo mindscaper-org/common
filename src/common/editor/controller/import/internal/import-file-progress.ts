@@ -6,7 +6,7 @@ import type { EditorTaskProgressHandle } from '../../shared/task-progress.ts';
 /** Allocate an equal share of the remaining batch progress to each file. */
 export function setImportFileProgress(
 	task: EditorTaskProgressHandle | null, label: string, index: number, total: number, batchStart = 0,
-): void {
+) {
 	const fileSpan = (1 - batchStart) / total;
 	task?.setPhase(label, {
 		start: batchStart + index * fileSpan,

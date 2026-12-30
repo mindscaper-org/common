@@ -5,7 +5,7 @@ export const MAX_CUSTOM_TOOLBAR_IMAGE_BYTES = 256 * 1024;
 const PNG_SIGNATURE = [137, 80, 78, 71, 13, 10, 26, 10];
 const DATA_PREFIX = /^data:image\/(png|svg\+xml);base64,/u;
 
-export function createCustomToolbarButtonImage(bytes: Uint8Array): string {
+export function createCustomToolbarButtonImage(bytes: Uint8Array) {
 	if (bytes.length === 0 || bytes.length > MAX_CUSTOM_TOOLBAR_IMAGE_BYTES) throw new RangeError('Invalid symbol size.');
 	let mime: string;
 	if (PNG_SIGNATURE.every((byte, index) => bytes[index] === byte)) mime = 'image/png';
@@ -20,7 +20,7 @@ export function createCustomToolbarButtonImage(bytes: Uint8Array): string {
 	return `data:${mime};base64,${btoa(binary)}`;
 }
 
-export function isCustomToolbarButtonImage(icon: string): boolean {
+export function isCustomToolbarButtonImage(icon: string) {
 	const prefix = DATA_PREFIX.exec(icon)?.[0];
 	if (!prefix || icon.length > prefix.length + 4 * Math.ceil(MAX_CUSTOM_TOOLBAR_IMAGE_BYTES / 3)) return false;
 	const payload = icon.slice(prefix.length);

@@ -67,7 +67,7 @@ export function createNativeMediaHelperWorker(options: NativeMediaHelperWorkerOp
 	});
 	return Object.freeze({
 		handleMessage: lifecycle.handleMessage,
-		dispose(code: number): void { lifecycle.dispose(code); },
+		dispose(code: number) { lifecycle.dispose(code); },
 	});
 }
 

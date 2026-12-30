@@ -176,7 +176,7 @@ export function mergeDereverbRoomChunksV1(value: unknown): Float32Array {
 }
 
 /** The reference's per-frame linear fade weight for one chunk position. */
-export function dereverbRoomFadeWeightV1(frame: number, fadeIn: boolean, fadeOut: boolean): number {
+export function dereverbRoomFadeWeightV1(frame: number, fadeIn: boolean, fadeOut: boolean) {
 	const index = integer(frame, 0, ASSISTANCE_DEREVERB_ROOM_CHUNK_FRAMES - 1,
 		'dereverb-room fade frame');
 	return fadeWeight(index, fadeIn === true, fadeOut === true);

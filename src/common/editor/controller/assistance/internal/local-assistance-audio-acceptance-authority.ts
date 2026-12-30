@@ -106,7 +106,7 @@ export function localAssistanceSourceFrameToTimelineFrame(
 	authority: Pick<NormalizedLocalAssistanceAudioAcceptanceAuthority,
 		'sampleRate' | 'sourceSampleRate' | 'sourceStartFrame' | 'sourceEndFrame' | 'timelineStartFrame' | 'timelineEndFrame'>,
 	purpose: 'point' | 'enclosingStart' | 'enclosingEnd' = 'point',
-): number {
+) {
 	if (!Number.isSafeInteger(sourceFrame) || sourceFrame < authority.sourceStartFrame
 		|| sourceFrame > authority.sourceEndFrame) throw new RangeError('An assistance source row exceeds its selected occurrence.');
 	if (sourceFrame === authority.sourceStartFrame) return authority.timelineStartFrame;

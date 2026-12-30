@@ -4,7 +4,7 @@ import type { MidiNote } from './midi-model.ts';
 import { midiFileInteger } from './midi-file-types.ts';
 
 /** Materialize absolute coordinates only after combining local time and track offset. */
-export function offsetAllegroFrame(frame: number, offset: number, name: string): number {
+export function offsetAllegroFrame(frame: number, offset: number, name: string) {
 	return midiFileInteger(Math.round(frame + offset) + 0, 0, Number.MAX_SAFE_INTEGER, name);
 }
 

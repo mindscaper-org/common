@@ -6,7 +6,7 @@ const NAMED_REFERENCES: Readonly<Record<string, string>> = Object.freeze({
 
 export const CUE_CHARACTER_REFERENCE = /&(#x?[\da-z]*|[a-z][\da-z]*);/giu;
 
-export function namedCueCharacterReference(name: string): string | undefined {
+export function namedCueCharacterReference(name: string) {
 	return Object.hasOwn(NAMED_REFERENCES, name) ? NAMED_REFERENCES[name] : undefined;
 }
 

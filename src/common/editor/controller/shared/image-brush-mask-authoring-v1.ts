@@ -87,7 +87,7 @@ export class ImageBrushMaskAuthoringV1<Receipt extends ImageBrushMaskResourceAck
 		}
 	}
 
-	open(request: ImageBrushMaskAuthoringOpenV1): Promise<void> {
+	open(request: ImageBrushMaskAuthoringOpenV1) {
 		return this.#run(() => {
 			if (this.#base) throw new Error('Brush authoring already owns a grid.');
 			const input = record(request, 'brush authoring grid', ['width', 'height', 'reference'], ['width', 'height']);
@@ -114,17 +114,17 @@ export class ImageBrushMaskAuthoringV1<Receipt extends ImageBrushMaskResourceAck
 			} finally { if (candidate && backing) wipe(candidate, backing); }
 		});
 	}
-	snapshot(): Readonly<ImageBrushMaskAuthoringSnapshotV1<Receipt>> { return this.#view; }
+	snapshot() { return this.#view; }
 	subscribe(listener: (view: Readonly<ImageBrushMaskAuthoringSnapshotV1<Receipt>>) => void): () => void {
 		if (typeof listener !== 'function') throw new TypeError('Brush authoring requires a scalar listener.');
 		if (this.#view.closed) throw new Error('Brush authoring is closed.');
 		this.#listener = listener; this.#notify(); return () => { if (this.#listener === listener) this.#listener = null; };
 	}
-	append(stroke: BrushMaskStrokeV1): void {
+	append(stroke: BrushMaskStrokeV1) {
 		this.#editable(); const history = appendBrushMaskStrokeV1(this.#view.history, stroke); this.#check(); this.#publish({ history, receipt: null });
 	}
-	undo(): void { this.#editable(); this.#publish({ history: undoBrushMaskHistoryV1(this.#view.history), receipt: null }); }
-	redo(): void { this.#editable(); this.#publish({ history: redoBrushMaskHistoryV1(this.#view.history), receipt: null }); }
+	undo() { this.#editable(); this.#publish({ history: undoBrushMaskHistoryV1(this.#view.history), receipt: null }); }
+	redo() { this.#editable(); this.#publish({ history: redoBrushMaskHistoryV1(this.#view.history), receipt: null }); }
 	withDisplay<Result>(consume: (alpha: Uint8Array<ArrayBuffer>, view: Readonly<ImageBrushMaskDisplayV1>) => Result | Promise<Result>): Promise<Result> {
 		return this.#run(() => {
 			this.#ready(); if (typeof consume !== 'function') throw new TypeError('Brush display requires a joined consumer.');
@@ -163,7 +163,7 @@ export class ImageBrushMaskAuthoringV1<Receipt extends ImageBrushMaskResourceAck
 			return receipt;
 		});
 	}
-	cancelAndJoin(): Promise<void> {
+	cancelAndJoin() {
 		if (this.#closing) return this.#closing;
 		let resolve!: () => void, reject!: (reason: unknown) => void;
 		this.#closing = new Promise((accept, refuse) => { resolve = accept; reject = refuse; });
@@ -185,8 +185,8 @@ export class ImageBrushMaskAuthoringV1<Receipt extends ImageBrushMaskResourceAck
 	#display(): Readonly<ImageBrushMaskDisplayV1> {
 		return Object.freeze({ width: this.#view.width, height: this.#view.height, history: this.#view.history });
 	}
-	#ready(): void { if (!this.#base || !this.#view.ready) throw new Error('Brush authoring requires an opened grid.'); }
-	#editable(): void {
+	#ready() { if (!this.#base || !this.#view.ready) throw new Error('Brush authoring requires an opened grid.'); }
+	#editable() {
 		if (this.#view.closed) throw new Error('Brush authoring is closed.');
 		if (this.#pending) throw new Error('A brush authoring operation is pending.'); this.#check(); this.#ready();
 	}
@@ -195,8 +195,8 @@ export class ImageBrushMaskAuthoringV1<Receipt extends ImageBrushMaskResourceAck
 		const current = this.#current(); Reflect.apply(CHECK, this.#stop.signal, []);
 		if (!current) throw new Error('Brush authoring entry is stale.');
 	}
-	#publish(update: Partial<ImageBrushMaskAuthoringSnapshotV1<Receipt>>): void { this.#view = Object.freeze({ ...this.#view, ...update }); this.#notify(); }
-	#notify(): void { try { this.#listener?.(this.#view); } catch { /* Scalar observers cannot erase ACKs or strand borrowed bytes. */ } }
+	#publish(update: Partial<ImageBrushMaskAuthoringSnapshotV1<Receipt>>) { this.#view = Object.freeze({ ...this.#view, ...update }); this.#notify(); }
+	#notify() { try { this.#listener?.(this.#view); } catch { /* Scalar observers cannot erase ACKs or strand borrowed bytes. */ } }
 	#run<Input, Result>(admit: () => Input, operation: (input: Input) => Promise<Result>): Promise<Result> {
 		if (this.#view.closed) return Promise.reject(new Error('Brush authoring is closed.'));
 		if (this.#pending) return Promise.reject(new Error('A brush authoring operation is pending.'));

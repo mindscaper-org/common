@@ -14,13 +14,13 @@ interface StagedAudioProject {
 }
 
 /** Read the audio layout admitted by the plan that both video encoders consume. */
-export function stagedAudioChannelLayout(plan: StagedAudioPlan): string {
+export function stagedAudioChannelLayout(plan: StagedAudioPlan) {
 	const audioInput = plan.inputs.find((input) => input.kind === 'staged-audio-mix');
 	return (audioInput?.channelLayout as string | undefined) ?? DEFAULT_VIDEO_DELIVERY_AUDIO_LAYOUT;
 }
 
 /** Resolve the exact staged mix channel geometry handed to the browser encoder. */
-export function stagedAudioChannelCount(plan: StagedAudioPlan, project: StagedAudioProject): number {
+export function stagedAudioChannelCount(plan: StagedAudioPlan, project: StagedAudioProject) {
 	const layout = stagedAudioChannelLayout(plan);
 	if (layout === 'mono') return 1;
 	if (layout === 'stereo') return 2;

@@ -64,7 +64,7 @@ function relativePath(value: unknown): string {
 	return value;
 }
 
-export function runtimeDistributionTargetFor(platform: string, architecture: string): string {
+export function runtimeDistributionTargetFor(platform: string, architecture: string) {
 	const os = platform === 'darwin' ? 'mac' : platform === 'win32' ? 'win' : platform;
 	const target = `${os}-${architecture}`;
 	if (!TARGETS.has(target)) throw new TypeError('The runtime distribution target is unsupported.');

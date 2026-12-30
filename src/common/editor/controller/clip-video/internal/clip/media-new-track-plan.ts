@@ -8,7 +8,7 @@ import { isFramescaperSequenceProjectSchema } from '../../../../project-schema-v
 import { isObjectValue } from '../../../../../foundation/object-value.ts';
 
 /** New destination lanes retain the owning programme of the material they copy. */
-export function clipNewTrackSequencePlacement(project: ClipTransformProject, sourceTrackId: string): Readonly<{ sequenceId?: string }> {
+export function clipNewTrackSequencePlacement(project: ClipTransformProject, sourceTrackId: string) {
 	return prepareSequencePlacements(project)(sourceTrackId);
 }
 

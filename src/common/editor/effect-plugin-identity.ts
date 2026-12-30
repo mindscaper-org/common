@@ -3,14 +3,14 @@
 const FORMATS = new Set(['vst3', 'vst2', 'clap', 'au', 'lv2', 'ladspa', 'nyquist', 'vamp', 'generator', 'selection']);
 
 /** Stable library/preference identity; never an instance, binary version, or install path. */
-export function pluginEffectType(format: string, identifier: string): string {
+export function pluginEffectType(format: string, identifier: string) {
 	if (!FORMATS.has(format) || !identifier.trim() || identifier.length > 1024 || identifier.includes('\0')) {
 		throw new TypeError('Invalid plug-in preset identity.');
 	}
 	return `plugin:${JSON.stringify([format, identifier])}`;
 }
 
-export function isPluginEffectType(value: string): boolean {
+export function isPluginEffectType(value: string) {
 	if (!value.startsWith('plugin:')) return false;
 	try {
 		const identity: unknown = JSON.parse(value.slice(7));
@@ -20,7 +20,7 @@ export function isPluginEffectType(value: string): boolean {
 	} catch { return false; }
 }
 
-export function effectPluginKey(effect: Readonly<{ type?: string; context?: unknown }>): string {
+export function effectPluginKey(effect: Readonly<{ type?: string; context?: unknown }>) {
 	if (effect.type === 'eq' || effect.type === 'parametric_eq') return 'parametric-eq';
 	if (effect.type !== 'native-plugin') return effect.type ?? "";
 	const context = effect.context as { format?: unknown; stablePluginId?: unknown } | null | undefined;

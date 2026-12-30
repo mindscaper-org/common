@@ -182,7 +182,7 @@ export async function ensureFramescaperCaptureRecoveryOrigin(
 	projects: FramescaperCaptureAppProjectRepository,
 	projectIdValue: string,
 	signal?: AbortSignal,
-): Promise<void> {
+) {
 	signal?.throwIfAborted();
 	const projectId = stableId(projectIdValue, 'Framescaper capture recovery project ID');
 	if (options.sessionController.getSnapshot().tabs.some((tab) => tab.projectId === projectId)) return;

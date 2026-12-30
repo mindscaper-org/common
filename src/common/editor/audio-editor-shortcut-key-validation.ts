@@ -36,7 +36,7 @@ const NAMED_KEYS = new Set(`
 `.trim().toLowerCase().split(/\s+/u));
 
 /** Refuse typographical key names while retaining native and Unicode keys. */
-export function recognizedShortcutKey(binding: string): boolean {
+export function recognizedShortcutKey(binding: string) {
 	const trimmed = binding.trim();
 	const key = trimmed.endsWith('+') ? '+' : (trimmed.split('+').at(-1)?.trim() ?? '');
 	if (/^\P{C}\p{M}*$/u.test(key.normalize('NFC'))) return true;

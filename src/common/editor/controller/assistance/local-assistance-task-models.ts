@@ -28,7 +28,7 @@ export function assistanceTaskAvailableModelFilter(
 }
 
 /** Model-free default paths can open without a model-download preflight. */
-export function assistanceTaskRequiresModels(settings: AssistanceWorkflowSettingsV1): boolean {
+export function assistanceTaskRequiresModels(settings: AssistanceWorkflowSettingsV1) {
 	const graph = assistanceWorkflowStageGraph(settings.workflowId);
 	const stages = selectLocalAssistanceGuidedStages(graph, settings, [], []) ?? graph;
 	return stages.some((stage) => stage.modelSlots.some((slot) => slot.required || requiresAccurateModel(settings)));
@@ -36,7 +36,7 @@ export function assistanceTaskRequiresModels(settings: AssistanceWorkflowSetting
 
 export function assistanceTaskModelsReady(settings: AssistanceWorkflowSettingsV1,
 	models: readonly Model[], inventory: readonly Readonly<{ mediaKind: string }>[],
-): boolean {
+) {
 	const graph = assistanceWorkflowStageGraph(settings.workflowId);
 	const stages = selectLocalAssistanceGuidedStages(graph, settings, models, inventory) ?? graph;
 	return stages.every((stage) => stage.modelSlots.every((slot) => {

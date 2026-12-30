@@ -24,7 +24,7 @@ export interface PresentationLocalizationPort {
 // Associations contain immutable published defaults, never global locale state.
 const publishedCopies = new WeakMap<object, object>();
 
-export function publishedCopyFor<Copy extends object>(copy: Copy): Copy {
+export function publishedCopyFor<Copy extends object>(copy: Copy) {
 	return (publishedCopies.get(copy) ?? copy) as Copy;
 }
 
@@ -91,7 +91,7 @@ export function createPresentationLocalization<Copy extends Readonly<Record<stri
 			previewInventories.add(detached);
 			return () => { previewInventories.delete(detached); };
 		},
-		applyPreview(locale: string, translations: Readonly<Record<string, string>>): void {
+		applyPreview(locale: string, translations: Readonly<Record<string, string>>) {
 			if (!COMMITTED_LOCALE_TAGS.includes(locale) || locale === 'en') throw new Error('Preview needs an existing translation locale.');
 			for (const [key, translation] of Object.entries(translations)) {
 				const source = options.englishCopy[key] ?? [...previewInventories].find(inventory => Object.hasOwn(inventory, key))?.[key];
@@ -107,7 +107,7 @@ export function createPresentationLocalization<Copy extends Readonly<Record<stri
 	return Object.freeze({
 		port, copy,
 		formatMessage: (message: LocalizedPresentationMessage) => formatPresentationMessage(snapshot.copy, message),
-		dispose(): void {
+		dispose() {
 			if (disposed) return;
 			if (snapshot.copy !== publishedCopy) publish(options.locale, publishedCopy);
 			disposed = true;

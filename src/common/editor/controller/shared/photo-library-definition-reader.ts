@@ -29,7 +29,7 @@ export class PhotoLibraryDefinitionReader {
 		});
 	}
 
-	async #start(job: BorrowedRead): Promise<void> {
+	async #start(job: BorrowedRead) {
 		this.#active = job;
 		try {
 			job.request.signal.throwIfAborted();

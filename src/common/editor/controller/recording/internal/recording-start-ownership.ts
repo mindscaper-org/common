@@ -9,7 +9,7 @@ import type {
 export type RecordingCaptureOutcome = 'recording' | 'cancelled' | 'handed-off'
 	| Readonly<{ kind: 'handed-off'; failure: unknown }>;
 
-export function isRecordingCaptureAbort(error: unknown): boolean {
+export function isRecordingCaptureAbort(error: unknown) {
 	return (error as Readonly<{ name?: unknown }> | null | undefined)?.name === 'AbortError';
 }
 
@@ -66,7 +66,7 @@ export async function startOwnedOrdinaryRecording(options: Readonly<{
 	scope: RecordingStartScope;
 	capture(): Promise<RecordingCaptureOutcome>;
 	abandon(): Promise<void>;
-}>): Promise<void> {
+}>) {
 	let acquired = false;
 	let outcome: RecordingCaptureOutcome | undefined;
 	let failure: Readonly<{ reason: unknown }> | null = null;

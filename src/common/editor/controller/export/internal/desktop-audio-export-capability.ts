@@ -35,7 +35,7 @@ export async function assertDesktopAudioExportCapability(
 	runtime: unknown,
 	planValue: DesktopAudioExportPlan,
 	signal?: AbortSignal,
-): Promise<void> {
+) {
 	if (!isDesktopMainAudioCodecRuntime(runtime)) return;
 	const { format, sampleRate, channelCount, encoding } = planValue ?? {};
 	if (typeof format !== 'string' || !FORMATS.has(format)) return;

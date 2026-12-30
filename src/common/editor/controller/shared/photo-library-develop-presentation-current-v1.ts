@@ -29,7 +29,7 @@ export interface PhotoDevelopPresentationPortsCurrentV1 {
 	readonly paint?: typeof paintPixelFrameCanvasV1;
 	readonly clear?: typeof clearPixelFrameCanvasV1;
 }
-export function preparePhotoDevelopPresentationViewCurrentV1(value: unknown): Readonly<PhotoDevelopPresentationViewCurrentV1> {
+export function preparePhotoDevelopPresentationViewCurrentV1(value: unknown) {
 	return preparePhotoDevelopPresentationViewForProfileV1('current4', value) as Readonly<PhotoDevelopPresentationViewCurrentV1>;
 }
 /** Original is the default input. Explicit preview derivatives are bounded

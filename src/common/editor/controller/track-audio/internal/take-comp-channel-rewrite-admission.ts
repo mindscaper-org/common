@@ -8,7 +8,7 @@ export function assertTakeCompChannelRewriteAllowed(
 	project: Readonly<Record<string, unknown>>,
 	trackIds: readonly string[],
 	copy: object,
-): void {
+) {
 	if (!isTakeCompProjectSchema(project) || !Array.isArray(project.takeGroups)) return;
 	const selected = new Set(trackIds);
 	const hasTakes = (project.takeGroups as readonly unknown[]).some(value => {

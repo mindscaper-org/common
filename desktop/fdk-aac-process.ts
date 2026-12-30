@@ -33,7 +33,7 @@ export function readFdkAacIdentity(bytes: Uint8Array, runtimeRoot: string, targe
 	return Object.freeze({ executable: join(root, target.startsWith('win-') ? 'fdk-aac-tool.exe' : 'fdk-aac-tool'), sha256, byteLength });
 }
 
-export async function verifyFdkAacExecutable(identity: Identity): Promise<void> {
+export async function verifyFdkAacExecutable(identity: Identity) {
 	const file = await readBoundedRegularFile(identity.executable, identity.byteLength);
 	if (file.status !== 'available' || file.bytes.byteLength !== identity.byteLength
 		|| createHash('sha256').update(file.bytes).digest('hex') !== identity.sha256) {
@@ -86,7 +86,7 @@ export async function fdkAacOutputSize(path: string, maximumBytes: number): Prom
 	return file.size;
 }
 
-export async function verifyFdkPcmFile(path: string, byteLength: number, sha256: string, signal: AbortSignal): Promise<void> {
+export async function verifyFdkPcmFile(path: string, byteLength: number, sha256: string, signal: AbortSignal) {
 	if (await fdkAacOutputSize(path, byteLength) !== byteLength) throw new Error('The staged AAC PCM size changed.');
 	const hash = createHash('sha256');
 	for await (const bytes of createReadStream(path, { signal })) hash.update(bytes as Buffer);

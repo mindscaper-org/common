@@ -24,7 +24,7 @@ function projectedItemClipGeometry(project: ControllerProject, clip: ControllerC
 }
 
 /** Quantize the step once so opposite keys remain inverse on native frame grids. */
-export function itemNavigationMoveFrame(project: ControllerProject, clip: ControllerClip, deltaFrames: number): number {
+export function itemNavigationMoveFrame(project: ControllerProject, clip: ControllerClip, deltaFrames: number) {
 	const geometry = itemNavigationClipGeometry(project, clip);
 	const snap = project.snap;
 	if (deltaFrames && snap && typeof snap === 'object' && 'enabled' in snap && snap.enabled === true) {

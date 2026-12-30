@@ -38,7 +38,7 @@ export function createDesktopAudioExternalFfmpegOperationContract(
 				});
 			} catch { return REJECTED; }
 		},
-		maximumOutputBytes(operation: DesktopAudioCodecRequest): number {
+		maximumOutputBytes(operation: DesktopAudioCodecRequest) {
 			assertDesktopAudioCodecRequest(operation);
 			return operation.maximumOutputBytes;
 		},
@@ -52,7 +52,7 @@ export function createDesktopAudioExternalFfmpegOperationContract(
 			arguments_: readonly string[],
 			operation: DesktopAudioCodecRequest,
 			files: ExternalFfmpegAudioOperationFiles,
-		): boolean {
+		) {
 			try {
 				const expected = substitutedArguments(operation, files);
 				return Array.isArray(arguments_) && arguments_.length === expected.length
@@ -65,7 +65,7 @@ export function createDesktopAudioExternalFfmpegOperationContract(
 export function externalFfmpegAdmissionSupportsDesktopAudioRequest(
 	request: unknown,
 	admission: ExternalFfmpegRuntimeAdmission | null,
-): boolean {
+) {
 	if (admission === null) return false;
 	try {
 		assertDesktopAudioCodecRequest(request);

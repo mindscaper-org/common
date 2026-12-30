@@ -69,7 +69,7 @@ function readRecord(path: string) {
 }
 
 /** Match the installed CLI, its engine package and the committed lockfile before probing. */
-export function resolvePinnedFirefoxCli(root: string): string {
+export function resolvePinnedFirefoxCli(root: string) {
 	const require = createRequire(join(root, 'package.json'));
 	const lock = readRecord(join(root, 'package-lock.json'));
 	const packages = lock.packages;

@@ -25,6 +25,6 @@ export function beginProjectSwitchInspectionFence(
 	return fence;
 }
 
-export function projectSwitchCleanupError(primary: unknown, cleanup: unknown, message: string): AggregateError {
+export function projectSwitchCleanupError(primary: unknown, cleanup: unknown, message: string) {
 	return new AggregateError([primary, cleanup], message, { cause: primary });
 }

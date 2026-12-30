@@ -55,7 +55,7 @@ export class DesktopStorageCopyStage {
 		return true;
 	}
 
-	async verifyReceipt(destination: string, verified?: BigIntStats): Promise<void> {
+	async verifyReceipt(destination: string, verified?: BigIntStats) {
 		const path = this.#path;
 		if (path === undefined) return;
 		await this.#metadata(path);
@@ -74,7 +74,7 @@ export class DesktopStorageCopyStage {
 		}
 	}
 
-	async removeFile(destination: string): Promise<void> {
+	async removeFile(destination: string) {
 		if (this.#path !== undefined) await removeStageFile(this.#filePath(this.#path, destination));
 	}
 
@@ -99,7 +99,7 @@ export class DesktopStorageCopyStage {
 }
 
 /** Source retirement can finish before its last receipt is cleaned up. */
-export async function clearDesktopStorageCopyStage(path: string): Promise<void> {
+export async function clearDesktopStorageCopyStage(path: string) {
 	try {
 		if (!(await lstat(path)).isDirectory()) throw new Error('The migration copy stage is no longer a directory.');
 		for (const name of await readdir(path)) {
@@ -134,7 +134,7 @@ function sameFile(first: BigIntStats, second: BigIntStats) {
 	return first.ino > 0n && first.dev === second.dev && first.ino === second.ino;
 }
 
-export function isDesktopStorageLinkUnavailable(error: unknown): boolean {
+export function isDesktopStorageLinkUnavailable(error: unknown) {
 	return ['EXDEV', 'ENOTSUP', 'EOPNOTSUPP', 'ENOSYS', 'EPERM', 'EMLINK'].includes(errorCode(error));
 }
 

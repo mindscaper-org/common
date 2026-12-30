@@ -37,7 +37,7 @@ export function normalizeAssistanceTranscriptCleanupPreset(
 
 export function assistanceTranscriptCleanupPresetProfile(
 	value: unknown,
-): AssistanceTranscriptCleanupPresetProfile {
+) {
 	return PROFILES[normalizeAssistanceTranscriptCleanupPreset(value)];
 }
 

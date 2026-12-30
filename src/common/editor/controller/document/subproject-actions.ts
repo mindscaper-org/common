@@ -232,7 +232,7 @@ export function createSubprojectActions(runtime: SubprojectRuntime) {
 				await publish(project, expected, node, expected, libraryId, assertCurrent, { relink: true, fileId });
 			});
 		},
-		async follow(id: string, followLatest: boolean): Promise<void> {
+		async follow(id: string, followLatest: boolean) {
 			const assertCurrent = captureFence();
 			const project = assertCurrent();
 			const link = readSubprojectLinks(project).find(candidate => candidate.id === id);
@@ -246,7 +246,7 @@ export function createSubprojectActions(runtime: SubprojectRuntime) {
 			installed.delete(`${requireProject().id}:${id}`);
 			runtime.commit({ type: 'subproject/follow', expected: link, followLatest });
 		},
-		detach(id: string): void {
+		detach(id: string) {
 			const link = readSubprojectLinks(requireProject()).find(candidate => candidate.id === id);
 			if (!link) throw new ReferenceError('Unknown subproject.');
 			runtime.commit({ type: 'subproject/detach', expected: link });
@@ -267,7 +267,7 @@ export function createSubprojectActions(runtime: SubprojectRuntime) {
 			}
 			return runtime.openProject(link.projectId);
 		},
-		async watch(signal: AbortSignal): Promise<void> {
+		async watch(signal: AbortSignal) {
 			const projectId = requireProject().id;
 			const assertCurrent = captureFence(signal);
 			let lastError = '';

@@ -150,7 +150,7 @@ export function captureDirectNativeStemArchiveContract(
 export function sameDirectNativeStemArchiveContract(
 	left: DirectNativeStemArchiveContract,
 	right: DirectNativeStemArchiveContract,
-): boolean {
+) {
 	return left.kind === right.kind
 		&& left.format === right.format
 		&& left.archiveFormat === right.archiveFormat

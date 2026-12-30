@@ -54,7 +54,7 @@ export function assistanceRuntimeFamilyFailure(
 	code: AssistanceRuntimeFamilyErrorCode,
 	request: AssistanceRuntimeFamilyJobRequestV1,
 	message: string,
-): AssistanceRuntimeFamilyError {
+) {
 	return new AssistanceRuntimeFamilyError(code, request.familyId, message, request.jobId);
 }
 
@@ -64,7 +64,7 @@ export function inferredAssistanceRuntimeFamily(value: unknown): AssistanceRunti
 		? value.familyId as AssistanceRuntimeFamilyId : 'onnxruntime-node';
 }
 
-export function inferredAssistanceJobId(value: unknown): string | null {
+export function inferredAssistanceJobId(value: unknown) {
 	return plainRecord(value) && typeof value.jobId === 'string' ? value.jobId : null;
 }
 
@@ -73,6 +73,6 @@ function plainRecord(value: unknown): value is Record<string, unknown> {
 		&& (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
 }
 
-export function assistanceRuntimeErrorMessage(error: unknown): string {
+export function assistanceRuntimeErrorMessage(error: unknown) {
 	return thrownValueMessage(error);
 }

@@ -6,7 +6,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { qualityExecution } from './lib/quality-execution.ts';
 
-export function writeQualityJobOutputs(plan: RepositoryModulePlan, output: string, summary?: string): void {
+export function writeQualityJobOutputs(plan: RepositoryModulePlan, output: string, summary?: string) {
 	const run = qualityExecution(plan);
 	const values = { ...run, products: run.sites.join(','), browserCount: run.browser.length, firefoxCount: run.firefox.length };
 	for (const [key, value] of Object.entries(values)) {

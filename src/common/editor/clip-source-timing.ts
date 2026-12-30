@@ -46,7 +46,7 @@ export function clipSourceFrameToDisplay(project: ClipSourceTimingProject, clip:
 	return range.startFrame + (clip.reversed ? 1 - progress : progress) * clip.durationFrames;
 }
 
-export function clipDisplayFrameToSource(project: ClipSourceTimingProject, clip: ClipSourceTimingClip, source: ClipSourceTimingSource, displayFrame: number): number {
+export function clipDisplayFrameToSource(project: ClipSourceTimingProject, clip: ClipSourceTimingClip, source: ClipSourceTimingSource, displayFrame: number) {
 	const range = clipSourceDisplayRange(clip, source, project.sampleRate);
 	const frame = clamp(displayFrame, 0, range.totalFrames);
 	if (frame < range.startFrame) return frame * source.sampleRate / project.sampleRate;

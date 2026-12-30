@@ -64,7 +64,7 @@ export function indexLegacyAupFiles<File extends SelectedFile>(values: Iterable<
 			if (selected.length > 1) throw ambiguousMatch(filename, false, selected.length);
 			return findFile(managed, filename, false);
 		},
-		findAlias(filename: string): File | null { return findFile(all, filename, true); },
+		findAlias(filename: string) { return findFile(all, filename, true); },
 	};
 }
 
@@ -151,4 +151,4 @@ function filenameOf(path: string) { return path.slice(path.lastIndexOf('/') + 1)
 
 function selectedPath(value: unknown) { return String(value || '').replaceAll('\\', '/'); }
 
-export function normalizedPath(value: unknown): string { return selectedPath(value).toLowerCase(); }
+export function normalizedPath(value: unknown) { return selectedPath(value).toLowerCase(); }

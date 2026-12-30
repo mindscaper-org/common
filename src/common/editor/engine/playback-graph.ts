@@ -27,7 +27,7 @@ function compileConventionalMixer(engine: EngineRuntimeHost, context: AudioConte
 }
 
 export function buildDetachedPlaybackMixer(engine: EngineRuntimeHost, context: AudioContext, project: EngineProject,
-	onError: (error: unknown) => void): ProjectGraph {
+	onError: (error: unknown) => void) {
 	return compileConventionalMixer(engine, context, project, createPlaybackGraphOutput(engine, context, null), onError);
 }
 

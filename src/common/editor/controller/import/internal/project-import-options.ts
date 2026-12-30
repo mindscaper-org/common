@@ -98,7 +98,7 @@ export function freezeProjectImportOptions(
 export function normalizeProjectImportTimelineStartFrame(
 	value: unknown,
 	timelineFramesFinite: string,
-): number {
+) {
 	const frame = Number(value);
 	if (!Number.isFinite(frame)) throw new TypeError(timelineFramesFinite);
 	const rounded = Math.max(0, Math.round(frame));
@@ -196,7 +196,7 @@ export function isNormalizedProjectImportOptions(value: unknown): value is Reado
 	return Boolean(value && typeof value === 'object' && NORMALIZED_PROJECT_IMPORT_OPTIONS.has(value));
 }
 
-export function optionRecord(value: unknown): ImportOptionsRecord {
+export function optionRecord(value: unknown) {
 	return value && typeof value === 'object' ? value as ImportOptionsRecord : {};
 }
 

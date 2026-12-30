@@ -212,7 +212,7 @@ export function registerAssistanceSemanticSearchMainIpc(
 		))));
 		return revoked;
 	};
-	return Object.freeze({ revokeOwner, async dispose(): Promise<void> {
+	return Object.freeze({ revokeOwner, async dispose() {
 		if (disposed) return;
 		disposed = true;
 		for (const channel of Object.values(ASSISTANCE_SEMANTIC_SEARCH_IPC_CHANNELS)) {

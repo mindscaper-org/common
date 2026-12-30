@@ -31,7 +31,7 @@ export function createControllerPresentationState(dependencies: {
 	}
 	return Object.freeze({
 		setStatus,
-		refreshLocalization(format: (message: LocalizedPresentationMessage) => string): void {
+		refreshLocalization(format: (message: LocalizedPresentationMessage) => string) {
 			if (state.status.localization) state.status = { ...state.status, message: format(state.status.localization) };
 		},
 		handleError(error: unknown): null {
@@ -39,17 +39,17 @@ export function createControllerPresentationState(dependencies: {
 			setLocalizedStatus(setStatus, copy, 'genericError', { message: localizedErrorMessage(error) ?? formatFileFailureMessage(error) ?? errorDiagnosticMessage(error, copy.unknownError) }, 'error');
 			return null;
 		},
-		showAnalysis(result: unknown, visuals: unknown = null, report: unknown = null): void {
+		showAnalysis(result: unknown, visuals: unknown = null, report: unknown = null) {
 			state.analysisResult = result || null;
 			state.analysisVisuals = visuals;
 			state.analysisReport = report;
 			publishDocument();
 		},
-		toggleExport(active: boolean): void {
+		toggleExport(active: boolean) {
 			if (!active) { state.exportProgress = 0; publishTelemetry(); }
 			publishDocument();
 		},
-		updateExportProgress(progress: unknown): void {
+		updateExportProgress(progress: unknown) {
 			state.exportProgress = clampNumber(Number(progress) || 0, 0, 1);
 			dependencies.updateTaskProgress(state.exportProgress);
 			publishTelemetry();

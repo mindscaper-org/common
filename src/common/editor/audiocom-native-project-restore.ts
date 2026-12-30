@@ -32,7 +32,7 @@ export function nativeCloudDocument(metadata: Uint8Array) {
 }
 
 /** Preserve block IDs and stored formats from the project's binary XML. */
-export function restoreNativeCloudBlock(database: unknown, { id, pcm, samples, format }: NativeCloudBlock): void {
+export function restoreNativeCloudBlock(database: unknown, { id, pcm, samples, format }: NativeCloudBlock) {
 	const bytesPerSample = format === AUDACITY_CLOUD_INT16 ? 2 : 4;
 	if (!isSafeIntegerInRange(id, 1, 0xffffffff) || !(pcm instanceof Float32Array)
 		|| !(samples instanceof Uint8Array) || samples.length !== pcm.length * bytesPerSample

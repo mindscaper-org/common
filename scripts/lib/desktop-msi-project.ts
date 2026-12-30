@@ -7,7 +7,7 @@ import { calendarPackageVersion } from '../../src/common/release/release-packagi
 import { parseReleaseVersion } from '../../src/common/release/release-version.ts';
 
 /** Two base-256 day fields retain the full existing 16-bit per-day revision. */
-export function msiPackageVersion(value: string): string {
+export function msiPackageVersion(value: string) {
 	const version = parseReleaseVersion(value);
 	if (version?.kind !== 'calendar') throw new TypeError('MSI requires a named calendar release.');
 	const day = (Date.UTC(version.year, version.month, version.day) - Date.UTC(2000, 0, 1)) / 86_400_000;
@@ -16,7 +16,7 @@ export function msiPackageVersion(value: string): string {
 	return `${Math.floor(day / 256)}.${day % 256}.${revision}`;
 }
 
-export function prepareMsiProject(source: string, productId: string, version: string): string {
+export function prepareMsiProject(source: string, productId: string, version: string) {
 	const product = productId === 'soundscaper' ? 'Soundscaper' : productId === 'framescaper' ? 'Framescaper' : null;
 	if (!product || parseReleaseVersion(version)?.kind !== 'calendar' || !version.startsWith(product)) throw new TypeError('MSI product identity is invalid.');
 	if (!source.includes(`Name="${product}"`)) throw new Error('The MSI project belongs to another product.');

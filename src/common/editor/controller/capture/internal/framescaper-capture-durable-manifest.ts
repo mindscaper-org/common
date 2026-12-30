@@ -8,7 +8,7 @@ import type { FramescaperCaptureSessionManifestRepository } from '../../../stora
 import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
 import { sameJsonRepresentation } from '../../../../foundation/json-representation.ts';
 
-export function timestamp(value: number, name: string): number {
+export function timestamp(value: number, name: string) {
 	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`${name} must be non-negative.`);
 	return value;
 }
@@ -16,14 +16,14 @@ export function timestamp(value: number, name: string): number {
 export function sameManifest(
 	left: FramescaperCaptureSessionManifestV1,
 	right: FramescaperCaptureSessionManifestV1,
-): boolean {
+) {
 	return sameJsonRepresentation(left, right);
 }
 
 export function sameManifestEvidence(
 	left: FramescaperCaptureSessionManifestV1,
 	right: FramescaperCaptureSessionManifestV1,
-): boolean {
+) {
 	const evidence = (manifest: FramescaperCaptureSessionManifestV1) => ({
 		version: manifest.version,
 		sessionId: manifest.sessionId,
@@ -52,7 +52,7 @@ export function packetTiming(
 	});
 }
 
-export function exactSum(left: number, right: number, name: string): number {
+export function exactSum(left: number, right: number, name: string) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError(`${name} exceeds the safe integer range.`);
 	return result;
@@ -61,7 +61,7 @@ export function exactSum(left: number, right: number, name: string): number {
 export async function removeCaptureManifest(
 	repository: Pick<FramescaperCaptureSessionManifestRepository, 'remove' | 'load'>,
 	manifest: FramescaperCaptureSessionManifestV1,
-): Promise<void> {
+) {
 	try { await repository.remove(manifest); }
 	catch (error) {
 		if (await repository.load(manifest.projectFence.projectId, manifest.sessionId)) throw error;

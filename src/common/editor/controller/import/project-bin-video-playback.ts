@@ -31,7 +31,7 @@ export function claimProjectBinVideoPreviewPosition(session: object, binding: st
 	previewPositions.set(session, scope);
 	return Object.freeze({
 		position: scope.position,
-		remember(position: number): void {
+		remember(position: number) {
 			if (previewPositions.get(session) === scope && Number.isFinite(position) && position >= 0) {
 				scope.position = position;
 			}
@@ -87,21 +87,21 @@ export function createProjectBinRetimePlayback(dependencies: ProjectBinRetimePla
 	synchronize();
 	return Object.freeze({
 		positionFrames: currentFrame,
-		play(): void {
+		play() {
 			if (disposed || playing) return;
 			playing = true;
 			startedAt = dependencies.now();
 			synchronize();
 			frameId = dependencies.requestFrame(tick);
 		},
-		pause(): void {
+		pause() {
 			if (disposed) return;
 			elapsedFrames = currentFrame();
 			playing = false;
 			cancelFrame();
 			synchronize();
 		},
-		dispose(): void {
+		dispose() {
 			if (disposed) return;
 			disposed = true;
 			playing = false;

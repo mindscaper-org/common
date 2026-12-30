@@ -94,14 +94,14 @@ export class DesktopHelperProbeService {
 	}
 
 	/** True when the helper surface is enabled and not quarantined. */
-	availability(): Readonly<{ enabled: boolean; quarantined: boolean }> {
+	availability() {
 		return Object.freeze({
 			enabled: !this.#disposed && this.#isEnabled(),
 			quarantined: this.#supervisor.snapshot().quarantined,
 		});
 	}
 
-	clearQuarantine(): void {
+	clearQuarantine() {
 		this.#supervisor.clearQuarantine();
 	}
 
@@ -172,7 +172,7 @@ export class DesktopHelperProbeService {
 		return Object.freeze({ cancelled: true });
 	}
 
-	revokeOwner(owner: object): void {
+	revokeOwner(owner: object) {
 		for (const [probeId, pending] of this.#pending) {
 			if (pending.owner !== owner) continue;
 			pending.controller.abort(probeRefusal('helper-cancelled', 'The probe owner went away.'));
@@ -181,7 +181,7 @@ export class DesktopHelperProbeService {
 		}
 	}
 
-	dispose(): void {
+	dispose() {
 		if (this.#disposed) return;
 		this.#disposed = true;
 		for (const [probeId, pending] of this.#pending) {

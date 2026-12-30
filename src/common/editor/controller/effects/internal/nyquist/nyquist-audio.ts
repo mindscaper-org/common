@@ -43,7 +43,7 @@ export function normalizeNyquistRole(value: unknown): 'process' | 'generate' | '
 	return 'prompt';
 }
 
-export function nyquistAudioResultBytes(result: NyquistAudioResult | null | undefined): number {
+export function nyquistAudioResultBytes(result: NyquistAudioResult | null | undefined) {
 	if (result?.type !== 'audio' || !Array.isArray(result.channels)) return 0;
 	return result.channels.reduce((sum, channel) => sum + (channel?.byteLength || 0), 0);
 }
@@ -86,7 +86,7 @@ export function nyquistMaximumOutputFrames({
 	preview,
 	generate = false,
 	requested,
-}: NyquistFrameLimit): number {
+}: NyquistFrameLimit) {
 	const hardMaximum = Math.max(1, Math.round(sampleRate * (preview ? 6 : 300)));
 	const inferred = preview || generate
 		? hardMaximum
@@ -141,7 +141,7 @@ export function freezeNyquistResult(
 export function nyquistResultStatus(
 	evaluations: NyquistEvaluation[],
 	copy: { readonly nyquistNoOutput?: string; readonly done: string },
-): string {
+) {
 	for (let index = evaluations.length - 1; index >= 0; index -= 1) {
 		const result = evaluations[index]?.result;
 		if (result?.type === 'message' && result.message) return result.message;
@@ -174,6 +174,6 @@ export function cloneAudacityWorkerPayload(
 	return message;
 }
 
-export function audacityEffectMemoryError(copy: { readonly effectMemoryTooLarge: string }): Error {
+export function audacityEffectMemoryError(copy: { readonly effectMemoryTooLarge: string }) {
 	return createLocalizedError(Error, copy, 'effectMemoryTooLarge');
 }

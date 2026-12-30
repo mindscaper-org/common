@@ -11,7 +11,7 @@ export function registerFreshTakeCycleIdentity(
 	value: string,
 	kind: TakeCycleIdentityKind,
 	identities: Set<string>,
-): string {
+) {
 	const id = takeCycleStableId(value, `take cycle ${kind} ID`);
 	if (identities.has(id)) throw new RangeError(`Take cycle ${kind} ID ${id} is not globally fresh.`);
 	identities.add(id);

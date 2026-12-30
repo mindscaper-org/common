@@ -137,7 +137,7 @@ export interface AudiocomPanelSession {
 }
 
 /** Optional browsing/publishing lifecycle; it never mutates the open project. */
-export function createAudiocomPanelSession(options: AudiocomPanelSessionOptions = {}): AudiocomPanelSession {
+export function createAudiocomPanelSession(options: AudiocomPanelSessionOptions = {}) {
 	return createPanelSession(options);
 }
 

@@ -37,7 +37,7 @@ export function createLazyDesktopAudioCodecService(create: () => Promise<Desktop
 	});
 	return Object.freeze({
 		service,
-		dispose(): Promise<void> {
+		dispose() {
 			if (disposal) return disposal;
 			stopped.abort(new Error('The desktop audio codec service stopped.'));
 			// Shared canaries own their helpers until they finish. A canceled owner

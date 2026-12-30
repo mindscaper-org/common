@@ -202,7 +202,7 @@ export class DesktopPluginQuarantine {
 		});
 	}
 
-	isQuarantined(digest: string): boolean {
+	isQuarantined(digest: string) {
 		this.#assertLoaded();
 		return this.#records.has(assertDigest(digest));
 	}
@@ -360,7 +360,7 @@ export class DesktopPluginQuarantine {
 	 * this write is handed its own rejection, and it is dropped from the chain
 	 * only so that one failed write does not fail every later one behind it.
 	 */
-	#persist(): Promise<void> {
+	#persist() {
 		const next = this.#writes.then(
 			() => this.#fileSystem.writeFile(this.#filePath, this.#serialize()),
 			() => this.#fileSystem.writeFile(this.#filePath, this.#serialize()),

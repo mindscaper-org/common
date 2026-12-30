@@ -36,7 +36,7 @@ export async function discardTakeCycleLiveCapture(
 	repository: Pick<RawPcmSpoolRepository, 'discard'>,
 	record: RawPcmSpoolRecord,
 	authority: TakeCycleLiveCaptureDiscardAuthority,
-): Promise<void> {
+) {
 	if (record.state !== 'capturing' || record.projectId !== authority.projectId
 		|| record.spoolId !== authority.envelopeId) {
 		throw new Error('Take cycle live discard does not own the capturing lane.');

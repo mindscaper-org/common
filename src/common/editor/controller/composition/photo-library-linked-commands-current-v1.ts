@@ -24,6 +24,6 @@ export class PhotoLibraryLinkedCommandsCurrentV1{
    });if(failed)throw primary;if(!hasValue)throw new Error(status==='busy'?'Photo workspace is busy.':'Linked command did not complete.');return value as Value;
   })().then(resolve,reject);void work.then(()=>{if(this.#active===active)this.#active=undefined;},()=>{if(this.#active===active)this.#active=undefined;});return work;
  }
- revoke(grantId:string):Promise<void>{return this.#revoke(grantId);}
- cancelAndJoin():Promise<void>{const active=this.#active;if(!active)return Promise.resolve();if(!active.stop.signal.aborted)active.stop.abort(new DOMException('Linked command cancelled.','AbortError'));return active.work.then(()=>undefined,()=>undefined);}
+ revoke(grantId:string){return this.#revoke(grantId);}
+ cancelAndJoin(){const active=this.#active;if(!active)return Promise.resolve();if(!active.stop.signal.aborted)active.stop.abort(new DOMException('Linked command cancelled.','AbortError'));return active.work.then(()=>undefined,()=>undefined);}
 }

@@ -64,10 +64,10 @@ export function createSequenceTimingService(
 			dependencies.commit(createUpdateSequenceTimingCommand(sequenceId, changes));
 			dependencies.publishProjectState();
 		},
-		label(sample: number, sequenceId?: string): string {
+		label(sample: number, sequenceId?: string) {
 			return sequenceTimecodeLabelAtSample(view(sequenceId), sample, sampleRate());
 		},
-		playheadLabel(sequenceId?: string): string {
+		playheadLabel(sequenceId?: string) {
 			return sequenceTimecodeLabelAtSample(
 				view(sequenceId),
 				Math.max(0, dependencies.getPositionFrames()),

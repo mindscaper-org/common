@@ -36,6 +36,6 @@ export function withValidatedSelectionInput(channels: unknown,
 }
 
 export function isSelectionInputValidated(token: SelectionInputValidation | undefined,
-	channels: readonly Float32Array[]): boolean {
+	channels: readonly Float32Array[]) {
 	return token !== undefined && activeInputs.get(token) === channels;
 }

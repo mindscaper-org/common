@@ -109,7 +109,7 @@ export type BundledVorbisRuntimeLoadOptions =
 
 export async function loadBundledVorbisAudioCodecRuntime(
 	options: BundledVorbisRuntimeLoadOptions,
-): Promise<DesktopAudioCodecProviderRuntime | null> {
+) {
 	return await loadAuthenticatedBundledAudioCodecRuntime(options, {
 		codecLabel: 'Vorbis', admitTarget: desktopTarget,
 		expectedByteLength: BUNDLED_VORBIS_WASM_BYTE_LENGTH,

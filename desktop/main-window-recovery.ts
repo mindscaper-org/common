@@ -13,14 +13,14 @@ export class DesktopMainWindowClose {
 
 	get isIntentionalShutdown(): boolean { return this.#allowed || (this.#quitting && this.#pending === null); }
 
-	beginQuit(): void { this.#quitting = true; }
+	beginQuit() { this.#quitting = true; }
 
-	resetForWindow(): void {
+	resetForWindow() {
 		this.#pending = null;
 		this.#allowed = false;
 	}
 
-	intercept(event: { preventDefault(): void }, rendererReady: boolean, send: (request: CloseRequest) => void): void {
+	intercept(event: { preventDefault(): void }, rendererReady: boolean, send: (request: CloseRequest) => void) {
 		if (this.#allowed || !rendererReady) return;
 		event.preventDefault();
 		if (this.#pending) {
@@ -43,7 +43,7 @@ export class DesktopMainWindowClose {
 		return request.reason;
 	}
 
-	retireRenderer(): void {
+	retireRenderer() {
 		if (!this.#pending) return;
 		this.#pending = null;
 		this.#quitting = false;
@@ -88,7 +88,7 @@ export class DesktopMainWindowRecovery {
 		this.#reportError = options.reportError ?? (() => {});
 	}
 
-	recover(): Promise<void> {
+	recover() {
 		this.#recovery ??= this.#run().finally(() => { this.#recovery = null; });
 		return this.#recovery;
 	}

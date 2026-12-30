@@ -61,7 +61,7 @@ export function sourceIdSet(values: readonly string[], label: string): Set<strin
 	return ids;
 }
 
-export function assertRequiredVideoActivation(sourceId: string, visual: unknown): void {
+export function assertRequiredVideoActivation(sourceId: string, visual: unknown) {
 	if (visual === null) throw new DOMException(`Required video source ${sourceId} activation was retired.`, 'AbortError');
 }
 

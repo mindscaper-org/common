@@ -8,7 +8,7 @@ import { sameJsonRepresentation } from '../../../../foundation/json-representati
 /** A merged stereo strip can retain only one shared outgoing graph. */
 export function monoMergeRoutingCompatible(
 	project: Readonly<Record<string, unknown>>, leftTrackId: string, rightTrackId: string, bakeTrackEffects = false,
-): boolean {
+) {
 	if (!isSoundscaperProductionProject(project)) return true;
 	const graph = normalizeMixerGraphV21(project.mixer);
 	const lanes = new Map<string, string[]>();

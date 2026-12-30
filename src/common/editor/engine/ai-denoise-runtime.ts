@@ -17,14 +17,14 @@ const prepared = new WeakMap<BaseAudioContext, Map<string, Entry>>();
 const nodes = new WeakMap<AudioNode, Entry>();
 const preparing = new WeakMap<BaseAudioContext, Promise<void>>();
 
-export function ensureAiDenoiseWorklet(context: BaseAudioContext): Promise<void> {
+export function ensureAiDenoiseWorklet(context: BaseAudioContext) {
 	return worklet.ensure(context);
 }
 
 /** Open, authenticate and measure inference before the transport schedules audio. */
 export async function prepareAiDenoise(context: BaseAudioContext, project: EngineProject,
 	options: Readonly<{ trackId?: unknown; includeMaster?: boolean }> = {},
-): Promise<void> {
+) {
 	const next = (preparing.get(context) ?? Promise.resolve()).catch(() => undefined)
 		.then(() => prepareOwned(context, project, options));
 	preparing.set(context, next);
@@ -67,7 +67,7 @@ export function createAiDenoiseNode(context: BaseAudioContext, effectId: unknown
 	entries!.delete(String(effectId));
 	return entry.node;
 }
-export function disposeAiDenoiseNode(node: AudioNode): void { nodes.get(node)?.dispose(); }
+export function disposeAiDenoiseNode(node: AudioNode) { nodes.get(node)?.dispose(); }
 
 async function openNode(context: BaseAudioContext, channels: number) {
 	const node = new AudioWorkletNode(context, 'kw-ai-denoise', {

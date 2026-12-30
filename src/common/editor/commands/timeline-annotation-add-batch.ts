@@ -17,7 +17,7 @@ const ownedRuns = new WeakMap<object, AppendRun>();
 export function dispatchTimelineAnnotationAppendRuns<Command extends TypedCommand>(
 	project: EditorCommandProject, commands: readonly Command[],
 	dispatchChild: (project: EditorCommandProject, command: Command) => void,
-): void {
+) {
 	let index = 0;
 	while (index < commands.length) {
 		const first = index;

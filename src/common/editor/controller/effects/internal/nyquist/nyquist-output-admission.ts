@@ -27,7 +27,7 @@ export function assertCompleteNyquistOutput(
 	result: Result | null | undefined,
 	admission: NyquistOutputAdmission,
 	createError: () => Error,
-): void {
+) {
 	if (admission.completeFrames === null || result?.type !== 'audio') return;
 	const frames = result.frameCount ?? result.channels?.[0]?.length ?? 0;
 	if (frames > admission.completeFrames) throw createError();

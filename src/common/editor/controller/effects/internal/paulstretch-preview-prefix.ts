@@ -4,7 +4,7 @@
  * retaining Paulstretch's minimum input and moving its endpoint fade beyond it.
  */
 export function paulstretchPreviewInputFrames(params: Readonly<Record<string, unknown>>,
-	sampleRate: number, auditionFrames: number): number {
+	sampleRate: number, auditionFrames: number) {
 	const stretchFactor = Number(params.stretchFactor);
 	const requestedHop = sampleRate * Number(params.timeResolution) / 2;
 	const hop = Math.max(128, 2 ** Math.floor(Math.log2(requestedHop) + .5));

@@ -98,7 +98,7 @@ export async function publishFramescaperCaptureCanonicalAsset(
 	projectSampleRate: number,
 	signal: AbortSignal | null,
 	publicationMode: FramescaperCaptureAssetPublicationMode,
-): Promise<FramescaperOwnedCaptureAssetPublication> {
+) {
 	return streamManifest.storage.kind === 'raw-pcm'
 		? publishRawPcm(options, manifest, streamManifest, stream, projectSampleRate, signal, publicationMode)
 		: publishEncodedVideo(options, manifest, streamManifest, stream, projectSampleRate, signal, publicationMode);

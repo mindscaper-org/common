@@ -59,7 +59,7 @@ export function extendZip32Layout(
 	});
 }
 
-export function inspectZip32Layout(entries: readonly Zip32EntryLayout[]): Zip32Layout {
+export function inspectZip32Layout(entries: readonly Zip32EntryLayout[]) {
 	return entries.reduce(extendZip32Layout, EMPTY_ZIP32_LAYOUT);
 }
 

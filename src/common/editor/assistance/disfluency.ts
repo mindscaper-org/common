@@ -178,6 +178,6 @@ export function acceptedProposalRanges(
 }
 
 /** Total frames the accepted proposals would remove. */
-export function acceptedProposalFrames(ranges: readonly DisfluencyRange[]): number {
+export function acceptedProposalFrames(ranges: readonly DisfluencyRange[]) {
 	return ranges.reduce((total, range) => total + (range.endFrame - range.startFrame), 0);
 }

@@ -356,7 +356,7 @@ export function createSoundscaperPersistentDeliveryWorker(
 			await invalidate();
 			return true;
 		},
-		async dispose(): Promise<void> {
+		async dispose() {
 			if (disposed) return;
 			disposed = true;
 			await invalidate();

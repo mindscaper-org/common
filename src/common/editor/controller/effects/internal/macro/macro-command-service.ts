@@ -84,7 +84,7 @@ const TRACK_COMMANDS = new Set(['DuplicateTrack', 'MoveTrackUp', 'MoveTrackDown'
 const REVERSE_TRACK_ORDER = new Set(['MoveTrackDown', 'MoveTrackTop']);
 
 /** Whether this build can run the command a step names. */
-export function isRunnableMacroCommand(command: string): boolean {
+export function isRunnableMacroCommand(command: string) {
 	const menuCommand = audacityMacroMenuCommand(command);
 	return command === 'Select' || command === 'SelectTime'
 		|| command === 'SelectFrequencies' || command === 'SelectTracks'

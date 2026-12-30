@@ -26,7 +26,7 @@ export function audiocomProvider(value: unknown, location?: Pick<Location, 'orig
 	return Object.freeze({ kind: 'audiocity', apiOrigin: origin, webOrigin: origin, scope: source.scope });
 }
 
-export function selectedAudiocomApiOrigin(value: unknown = DEFAULT_AUDIOCOM_PROVIDER.apiOrigin): string {
+export function selectedAudiocomApiOrigin(value: unknown = DEFAULT_AUDIOCOM_PROVIDER.apiOrigin) {
 	return canonicalOrigin(value).origin;
 }
 

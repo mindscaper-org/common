@@ -78,11 +78,11 @@ export function createNativeAudioSessionSupervisorPool(options: Readonly<{
 				recentCrashes: crashes.recentCount + [...active].reduce((count, supervisor) => count + supervisor.snapshot().recentCrashes, 0),
 				quarantined: quarantined() })
 		},
-		clearQuarantine(): void {
+		clearQuarantine() {
 			crashes.clear()
 			for (const supervisor of active) supervisor.clearQuarantine?.()
 		},
-		async dispose(): Promise<void> {
+		async dispose() {
 			disposed = true
 			for (const supervisor of active) supervisor.dispose()
 			await Promise.allSettled([...pending])

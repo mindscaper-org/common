@@ -10,7 +10,7 @@ export interface EffectMessageHandler {
 const handlers = new WeakMap<object, Map<string, EffectMessageHandler>>();
 
 /** Bind a non-AudioNode effect processor to the regular revisioned gesture path. */
-export function registerEffectMessageHandler(graph: object, key: string, handler: EffectMessageHandler): void {
+export function registerEffectMessageHandler(graph: object, key: string, handler: EffectMessageHandler) {
 	let graphHandlers = handlers.get(graph);
 	if (!graphHandlers) {
 		graphHandlers = new Map();
@@ -20,6 +20,6 @@ export function registerEffectMessageHandler(graph: object, key: string, handler
 	graphHandlers.set(key, handler);
 }
 
-export function effectMessageHandler(graph: object | null | undefined, key: string): EffectMessageHandler | undefined {
+export function effectMessageHandler(graph: object | null | undefined, key: string) {
 	return graph ? handlers.get(graph)?.get(key) : undefined;
 }

@@ -135,7 +135,7 @@ export class AssistanceWorkflowCustody {
 		return Object.freeze({ contractVersion: 1, jobId });
 	}
 
-	assertJob(jobIdValue: unknown): void {
+	assertJob(jobIdValue: unknown) {
 		this.#job(jobIdValue);
 	}
 
@@ -381,11 +381,11 @@ export class AssistanceWorkflowCustody {
 	}
 
 	/** Main-only projection for aggregate stage execution; never expose through preload. */
-	outputReservation(value: unknown): AssistanceOutputReservation {
+	outputReservation(value: unknown) {
 		return this.#output(value).reservation;
 	}
 
-	outputReservationForClaim(value: unknown): AssistanceOutputReservation {
+	outputReservationForClaim(value: unknown) {
 		return this.outputReservation(this.workflowCustodyClaim(value));
 	}
 
@@ -417,7 +417,7 @@ export class AssistanceWorkflowCustody {
 		value: unknown,
 		claimValue: unknown,
 		signal?: AbortSignal,
-	): Promise<AssistanceOutputClaim> {
+	) {
 		return this.recordAuthenticatedOutput(
 			this.workflowCustodyClaim(value), claimValue, signal,
 		);

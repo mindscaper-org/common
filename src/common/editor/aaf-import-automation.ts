@@ -15,7 +15,7 @@ const LEVEL = '202396e46722d3118a4c0050040ef7d2', OUTGOING = '0700619ee21be141bb
 const LINEAR = 'a4856c5bde0ed31180a9006008143e6f', CONSTANT = 'a5856c5bde0ed31180a9006008143e6f';
 
 export interface AafImportCurve { readonly points: readonly Readonly<{ time: number; value: number }>[]; readonly hold: boolean }
-export function aafOperationId(object: AafObject): string { return aafHex(object.properties.get(0x0b01)?.data.subarray(-16) ?? new Uint8Array()); }
+export function aafOperationId(object: AafObject) { return aafHex(object.properties.get(0x0b01)?.data.subarray(-16) ?? new Uint8Array()); }
 
 /** AAF's vendor operations have no portable executable rack contract. Keep their parameter records inert. */
 export function aafMissingOperation(file: AafObjectTable, object: AafObject, id: string) {

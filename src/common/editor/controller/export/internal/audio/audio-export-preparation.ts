@@ -74,7 +74,7 @@ export async function prepareAudioExport(
 
 export async function verifyAudioDeliveryPlanSources(
 	runtime: ExportServiceRuntime, admission: AudioExportAdmission,
-): Promise<void> {
+) {
 	if (!admission.localSourcesMissing) return;
 	const token = runtime.projectGeneration.capture(admission.canonicalProject.id);
 	const task = runtime.lifetime.startTask(runtime.createStableId('audio-plan-sources'), { scope: EDITOR_PROJECT_TASK_SCOPE });

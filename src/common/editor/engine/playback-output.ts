@@ -8,7 +8,7 @@ import type { EngineRuntimeHost, EngineRuntimeMethodMap } from './runtime-types.
 import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 /** Normalize the device-listening level without giving it project authority. */
-export function normalizePlaybackGain(value: unknown): number {
+export function normalizePlaybackGain(value: unknown) {
 	const gain = Number(value);
 	return Number.isFinite(gain) ? clampNumber(gain, 0, 1) : 1;
 }

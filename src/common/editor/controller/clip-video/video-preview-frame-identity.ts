@@ -30,7 +30,7 @@ const INVALIDATING_EVENTS = Object.freeze([
 const drawableRevisions = new WeakMap<object, () => number>();
 
 /** The drawable owner advances the revision immediately after changing visible pixels. */
-export function registerVideoPreviewDrawableRevision(drawable: object, revision: () => number): void {
+export function registerVideoPreviewDrawableRevision(drawable: object, revision: () => number) {
 	drawableRevisions.set(drawable, revision);
 }
 
@@ -79,11 +79,11 @@ class PresentedFrameIdentity implements VideoPreviewFrameIdentity {
 		this.#requestFrame();
 	}
 
-	canReuseFrame(): boolean {
+	canReuseFrame() {
 		return !this.#disposed && (this.#usesCallbacks || this.source.paused);
 	}
 
-	needsUpload(): boolean {
+	needsUpload() {
 		if (this.#disposed) return true;
 		const source = this.source;
 		if (source.src !== this.#src || source.currentSrc !== this.#currentSrc
@@ -100,11 +100,11 @@ class PresentedFrameIdentity implements VideoPreviewFrameIdentity {
 		return !this.canReuseFrame() || this.#revision !== this.#uploadedRevision;
 	}
 
-	markUploaded(): void {
+	markUploaded() {
 		this.#uploadedRevision = this.#revision;
 	}
 
-	dispose(): void {
+	dispose() {
 		if (this.#disposed) return;
 		this.#disposed = true;
 		for (const event of INVALIDATING_EVENTS) this.source.removeEventListener(event, this.#invalidate);
@@ -119,7 +119,7 @@ class PresentedFrameIdentity implements VideoPreviewFrameIdentity {
 		this.#presentedFrames = null;
 	};
 
-	#requestFrame(): void {
+	#requestFrame() {
 		if (!this.#usesCallbacks || this.#disposed) return;
 		try {
 			this.#callback = this.source.requestVideoFrameCallback!(this.#onFrame);

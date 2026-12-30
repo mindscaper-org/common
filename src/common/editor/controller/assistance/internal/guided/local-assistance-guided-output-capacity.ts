@@ -23,7 +23,7 @@ export function localAssistanceGuidedOutputMaximumByteLength(
 	stageId: string,
 	slotId: string,
 	authority: AssistanceWorkflowReviewAuthorityV1,
-): number {
+) {
 	const slot = assistanceWorkflowCustodySlotSpec(workflowId, stageId, 'output', slotId);
 	if (!slot.mediaTypes.includes('audio/wav')) {
 		return workflowId === 'reframe' && stageId === 'plan-crops' && slotId === 'reframe-path'
@@ -43,7 +43,7 @@ export function localAssistanceGuidedStorageReservation(
 	workflowId: AssistanceGuidedWorkflowId,
 	stages: readonly AssistanceWorkflowStageSpec[],
 	authority: AssistanceWorkflowReviewAuthorityV1,
-): number {
+) {
 	let total = 0;
 	for (const stage of stages) {
 		for (const slot of stage.outputSlots) {

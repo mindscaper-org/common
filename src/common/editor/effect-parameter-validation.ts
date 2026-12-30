@@ -6,7 +6,7 @@ export function effectParameterChoice<Option>(value: unknown, options: readonly 
 	return match;
 }
 
-export function effectParameterRange(value: unknown, minimum: number, maximum: number, name: string): number {
+export function effectParameterRange(value: unknown, minimum: number, maximum: number, name: string) {
 	const number = Number(value);
 	if (!Number.isFinite(number) || number < minimum || number > maximum) {
 		throw new RangeError(`${name} must be between ${minimum} and ${maximum}.`);

@@ -9,9 +9,9 @@ const bandDynamicsWorklet = createAudioWorkletLoadOnce(async (context) => {
 		: new URL('../first-party-effects/dynamics/worklet.js', import.meta.url);
 	await context.audioWorklet.addModule(String(url));
 });
-export const isBandDynamicsWorkletLoaded = (context: BaseAudioContext): boolean => bandDynamicsWorklet.isLoaded(context);
+export const isBandDynamicsWorkletLoaded = (context: BaseAudioContext) => bandDynamicsWorklet.isLoaded(context);
 
-export async function ensureBandDynamicsWorklet(context: BaseAudioContext): Promise<void> {
+export async function ensureBandDynamicsWorklet(context: BaseAudioContext) {
 	await bandDynamicsWorklet.ensure(context);
 }
 

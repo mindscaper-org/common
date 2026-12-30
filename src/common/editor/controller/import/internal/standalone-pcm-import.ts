@@ -38,7 +38,7 @@ export async function prepareStandalonePcm(
 	} catch (error) { return await discardFailedStandalonePcm(decoder, error, signal); }
 }
 
-export async function disposeStandalonePcm(decoder: SndfilePcmImport, signal?: AbortSignal): Promise<void> {
+export async function disposeStandalonePcm(decoder: SndfilePcmImport, signal?: AbortSignal) {
 	await raceAbortablePromise(decoder.dispose(), signal);
 }
 

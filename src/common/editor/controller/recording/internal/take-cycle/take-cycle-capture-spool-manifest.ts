@@ -54,7 +54,7 @@ export function capturePlan(lane: TakeCycleLaneFinalizationRequest) {
 	});
 }
 
-export function sameDraft(left: TakeCycleCaptureDraft, right: TakeCycleCaptureDraft): boolean {
+export function sameDraft(left: TakeCycleCaptureDraft, right: TakeCycleCaptureDraft) {
 	const { draftToken: _leftToken, ...leftPersistent } = left;
 	const { draftToken: _rightToken, ...rightPersistent } = right;
 	return left.draftToken === right.draftToken

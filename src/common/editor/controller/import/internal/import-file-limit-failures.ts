@@ -6,10 +6,10 @@ import { isWebFileLimitFailure, WebFileLoadLimitError } from '../../../web-file-
 export function createImportFileLimitFailures(signal: AbortSignal) {
 	const failures: unknown[] = [];
 	return Object.freeze({
-		collect(error: unknown): void {
+		collect(error: unknown) {
 			if (!signal.aborted && isWebFileLimitFailure(error)) failures.push(error);
 		},
-		throwIfAny(): void {
+		throwIfAny() {
 			if (failures.length) throw new WebFileLoadLimitError(new AggregateError(failures,
 				'One or more file imports failed.'));
 		},

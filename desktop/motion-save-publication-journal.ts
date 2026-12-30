@@ -13,15 +13,15 @@ export type { MotionSaveDirectoryIdentity, MotionSaveFingerprint } from './motio
 export type { MotionSaveJournal, MotionReadSaveJournal } from './motion-save-publication-codec.ts';
 const MAXIMUM_JOURNAL_BYTES = 8192;
 const MAXIMUM_ARCHIVE_BYTES = 64 * 1024 ** 3;
-export const motionSaveJournalPath = (path: string): string => join(dirname(path), `.${basename(path)}.motionscaper-save.json`);
-export const motionSaveBackupPath = (path: string, id: string): string => join(dirname(path), `.${basename(path)}.motionscaper-${transaction(id)}.backup`);
-export const motionSaveTemporaryPath = (path: string, id: string): string => join(dirname(path), `.${basename(path)}.motionscaper-${transaction(id)}.tmp`);
+export const motionSaveJournalPath = (path: string) => join(dirname(path), `.${basename(path)}.motionscaper-save.json`);
+export const motionSaveBackupPath = (path: string, id: string) => join(dirname(path), `.${basename(path)}.motionscaper-${transaction(id)}.backup`);
+export const motionSaveTemporaryPath = (path: string, id: string) => join(dirname(path), `.${basename(path)}.motionscaper-${transaction(id)}.tmp`);
 export async function captureMotionSaveDirectory(path: string): Promise<MotionSaveDirectoryIdentity> {
 	const stat = await lstat(dirname(path), { bigint: true });
 	if (!stat.isDirectory() || stat.isSymbolicLink()) throw new Error('Motion Save requires its selected regular directory.');
 	return nativeChildFileIdentityFromStat(stat);
 }
-export async function assertMotionSaveDirectory(path: string, expected: MotionSaveDirectoryIdentity): Promise<void> {
+export async function assertMotionSaveDirectory(path: string, expected: MotionSaveDirectoryIdentity) {
 	const actual = await captureMotionSaveDirectory(path);
 	if (actual.dev !== expected.dev || actual.ino !== expected.ino) throw new Error('The selected Motion Save directory changed.');
 }
@@ -32,7 +32,7 @@ export async function optionalMotionSaveFile(path: string): Promise<MotionSaveFi
 		return motionSaveFingerprint(stat);
 	} catch (error) { if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null; throw error; }
 }
-export async function syncMotionSaveDirectory(path: string, expected?: MotionSaveDirectoryIdentity): Promise<void> {
+export async function syncMotionSaveDirectory(path: string, expected?: MotionSaveDirectoryIdentity) {
 	if (expected) await assertMotionSaveDirectory(path, expected);
 	if (process.platform === 'win32') return;
 	const directory = await open(dirname(path), 'r'); try { await directory.sync(); } finally { await directory.close(); }
@@ -96,7 +96,7 @@ export async function readMotionSaveJournal(path: string): Promise<MotionReadSav
 		return decodeMotionSaveJournal(value);
 	} finally { await file.close(); }
 }
-export async function writeMotionSaveJournal(path: string, journal: MotionSaveJournal, previous?: string, parent?: MotionSaveDirectoryIdentity, replaceFile?: MotionSaveFileReplacement): Promise<void> {
+export async function writeMotionSaveJournal(path: string, journal: MotionSaveJournal, previous?: string, parent?: MotionSaveDirectoryIdentity, replaceFile?: MotionSaveFileReplacement) {
 	if (parent) await assertMotionSaveDirectory(path, parent);
 	const journalPath = motionSaveJournalPath(path), temporary = `${journalPath}.${journal.transactionId}.tmp`;
 	const bytes = new TextEncoder().encode(JSON.stringify(encodeMotionSaveJournal(journal)));
@@ -115,7 +115,7 @@ export async function writeMotionSaveJournal(path: string, journal: MotionSaveJo
 		}
 	} finally { if (parent) await assertMotionSaveDirectory(path, parent); await rm(temporary, { force: true }); }
 }
-export async function removeMotionSaveJournal(path: string, transactionId: string, parent?: MotionSaveDirectoryIdentity): Promise<void> {
+export async function removeMotionSaveJournal(path: string, transactionId: string, parent?: MotionSaveDirectoryIdentity) {
 	if (parent) await assertMotionSaveDirectory(path, parent);
 	const current = await readMotionSaveJournal(path);
 	if (!current) return;

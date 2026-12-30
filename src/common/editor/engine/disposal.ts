@@ -11,7 +11,7 @@ import { ENGINE_CANCEL_SCRUB, ENGINE_DISPOSE_RESOURCES, ENGINE_HALT_GRAPH } from
 import type { EngineRuntimeHost } from './runtime-types.ts';
 
 /** Disposal stays terminal to callers while a failed physical close remains retryable. */
-export function disposeEngine(engine: EngineRuntimeHost): Promise<void> {
+export function disposeEngine(engine: EngineRuntimeHost) {
 	if (engine.disposePromise) return engine.disposePromise;
 	if (!engine.disposed) { engine.disposed = true; engine.lifecycleGeneration += 1; engine.state = 'disposed'; }
 	const pending = engine[ENGINE_DISPOSE_RESOURCES]().catch((error: unknown) => {
@@ -21,7 +21,7 @@ export function disposeEngine(engine: EngineRuntimeHost): Promise<void> {
 	engine.disposePromise = pending; return pending;
 }
 
-export async function disposeEngineResources(this: EngineRuntimeHost): Promise<void> {
+export async function disposeEngineResources(this: EngineRuntimeHost) {
 	clearPlaybackMeterDemand(this);
 	disposeParallelProductionMeterSessionV21(this);
 	this[ENGINE_CANCEL_SCRUB]();

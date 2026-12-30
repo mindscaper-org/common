@@ -16,7 +16,7 @@ interface ProjectFilesRuntime {
 export function createMacroProjectFileService(runtime: ProjectFilesRuntime) {
 	const { files } = runtime;
 	return {
-		available(step: ProjectFileStep): boolean {
+		available(step: ProjectFileStep) {
 			const path = isAudacityProject(step) ? 'project.openAudacityProject' : 'project.importFiles';
 			return Boolean((files?.isDesktop || files?.browserProjectPickerAvailable) && runtime.action(path)
 				&& (step.mode !== 'open' || isAudacityProject(step) || runtime.action('project.create') && runtime.action('project.remove')));

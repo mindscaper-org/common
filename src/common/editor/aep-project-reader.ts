@@ -36,7 +36,7 @@ export function aepNamed(entries: readonly AepNamedNode[], name: string): AepChu
 	const found = entries.filter(entry => entry.name === name);
 	if (found.length > 1) throw new TypeError(`AEP has duplicate property identity ${name}.`); return found[0]?.chunk;
 }
-export function aepFinite(value: number): number { if (!Number.isFinite(value) || Math.abs(value) > 1e12) throw new RangeError('AEP numeric value is outside its finite range.'); return value; }
+export function aepFinite(value: number) { if (!Number.isFinite(value) || Math.abs(value) > 1e12) throw new RangeError('AEP numeric value is outside its finite range.'); return value; }
 function ratio(view: DataView, at: number, signed = true) {
 	const denominator = view.getUint32(at + 4); if (!denominator) throw new RangeError('AEP time has a zero denominator.');
 	return aepFinite((signed ? view.getInt32(at) : view.getUint32(at)) / denominator);

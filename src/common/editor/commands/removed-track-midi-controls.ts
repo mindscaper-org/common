@@ -5,7 +5,7 @@ import { retainedClipEffectRacks } from './retained-clip-effect-racks.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 /** Losing a MIDI guide must not stop the remaining programme or silently select another scale. */
-export function retireRemovedMidiControls(project: unknown, removed: ReadonlySet<string>): void {
+export function retireRemovedMidiControls(project: unknown, removed: ReadonlySet<string>) {
 	const root = record(project), mixer = record(root?.mixer);
 	const owners = [root?.master, ...array(root?.tracks), ...array(mixer?.groups), ...array(mixer?.sends), ...array(mixer?.cues)];
 	const racks = retainedClipEffectRacks(project);

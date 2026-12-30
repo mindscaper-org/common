@@ -78,7 +78,7 @@ export class ReverbLiveProcessor {
 		if (rebuild) this.reset();
 	}
 
-	configure(): void {
+	configure() {
 		const settings = this.params;
 		const previous = this.configuredParams;
 		if (previous && (Object.keys(settings) as (keyof ReverbParams)[]).every(key => Object.is(settings[key], previous[key]))) return;
@@ -98,7 +98,7 @@ export class ReverbLiveProcessor {
 		this.tailFrames = audacityBrowserReverbTailFrames(this.sampleRate, settings);
 	}
 
-	reset(): void {
+	reset() {
 		for (const state of this.states) {
 			for (const comb of state.combs) {
 				clearDelay(comb);
@@ -119,7 +119,7 @@ export class ReverbLiveProcessor {
 		this.wetValues.fill(0);
 	}
 
-	readAnalysis(): null { return null; }
+	readAnalysis() { return null; }
 
 	setNoiseProfile(): never {
 		throw new RangeError('audacity-reverb does not use a noise profile.');
@@ -164,7 +164,7 @@ export class ReverbLiveProcessor {
 		return true;
 	}
 
-	private ensureChannels(count: number): void {
+	private ensureChannels(count: number) {
 		while (this.states.length < count) {
 			const channel = this.states.length;
 			this.states.push({
@@ -183,7 +183,7 @@ export class ReverbLiveProcessor {
 		this.wetValues.length = count;
 	}
 
-	private processWet(state: ReverbChannel, dry: number): number {
+	private processWet(state: ReverbChannel, dry: number) {
 		// Every delay has at least one frame, and bounded advances keep its
 		// position inside that buffer for the indexed reads below.
 		let source = dry;

@@ -78,8 +78,8 @@ export function metadataBytes(...parts: readonly Uint8Array[]): Uint8Array<Array
 	for (const bytes of parts) { result.set(bytes, offset); offset += bytes.length; }
 	return result;
 }
-export function little32(value: number): Uint8Array<ArrayBuffer> { return uint32(value, true); }
-export function big32(value: number): Uint8Array<ArrayBuffer> { return uint32(value, false); }
+export function little32(value: number) { return uint32(value, true); }
+export function big32(value: number) { return uint32(value, false); }
 function uint32(value: number, littleEndian: boolean) {
 	const bytes = new Uint8Array(4);
 	new DataView(bytes.buffer).setUint32(0, value, littleEndian);

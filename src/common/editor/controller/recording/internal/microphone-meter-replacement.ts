@@ -26,7 +26,7 @@ export function createMicrophoneMeterReplacement(ports: Readonly<{
 			}
 			try { ports.suspend(); }
 			catch (error) { if (current === owner) { current = null; release(); } throw error; }
-			return Object.freeze({ async finish(outcome: Parameters<MicrophoneMeterInputReplacement['finish']>[0]): Promise<void> {
+			return Object.freeze({ async finish(outcome: Parameters<MicrophoneMeterInputReplacement['finish']>[0]) {
 				if (outcome === 'disposed' && attached === owner) { attached = null; ports.cancel(); return; }
 				if (current !== owner || outcome === 'superseded') return;
 				if (outcome === 'disposed') {
@@ -38,6 +38,6 @@ export function createMicrophoneMeterReplacement(ports: Readonly<{
 				} else { current = null; attached = owner; release(); await ports.resume(); }
 			} });
 		},
-		dispose(): void { current = null; attached = null; release(); },
+		dispose() { current = null; attached = null; release(); },
 	});
 }

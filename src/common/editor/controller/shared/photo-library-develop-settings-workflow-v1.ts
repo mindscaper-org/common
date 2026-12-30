@@ -51,18 +51,18 @@ export class PhotoLibraryDevelopSettingsWorkflowV1 {
 		this.#execute = options.execute; this.#now = options.now ?? (() => new Date().toISOString());
 		this.#createId = options.createId ?? (() => crypto.randomUUID());
 	}
-	snapshot(): PhotoDevelopSettingsWorkflowSnapshotV1 { return this.#view; }
+	snapshot() { return this.#view; }
 	subscribe(listener: (view: PhotoDevelopSettingsWorkflowSnapshotV1) => void): () => void {
 		this.#listener = listener; listener(this.#view); return () => { if (this.#listener === listener) this.#listener = null; };
 	}
-	copy(value: PhotoDevelopSettingsSourceV1, selection: ImageDevelopSelectionV1): Promise<null> {
+	copy(value: PhotoDevelopSettingsSourceV1, selection: ImageDevelopSelectionV1) {
 		return this.#run(() => ({ source: source(value), selection: normalizeImageDevelopSelectionV1(selection) }), async (context, input) => {
 			const port = await this.#acquire(context); if (!port) return null;
 			const clipboard = settings(port).copy({ schemaVersion: 1, develop: input.source.develop, selection: input.selection });
 			if (this.#current(context)) this.#publish({ clipboard }); return null;
 		});
 	}
-	paste(value: PhotoDevelopSettingsSourceV1, label: string): Promise<PhotoLibraryDevelopBatchReceiptV1 | null> {
+	paste(value: PhotoDevelopSettingsSourceV1, label: string) {
 		return this.#run(() => {
 			if (!this.#view.clipboard) throw new Error('No copied settings are available.');
 			return { source: source(value), packet: this.#view.clipboard, label: name(label) };
@@ -71,7 +71,7 @@ export class PhotoLibraryDevelopSettingsWorkflowV1 {
 			return this.#batch(context, port, input.source.catalogId, [target(input.source)], { kind: 'paste', settings: input.packet }, input.label);
 		});
 	}
-	sync(value: PhotoDevelopSettingsSourceV1, selected: readonly string[], selection: ImageDevelopSelectionV1, label: string): Promise<PhotoLibraryDevelopBatchReceiptV1 | null> {
+	sync(value: PhotoDevelopSettingsSourceV1, selected: readonly string[], selection: ImageDevelopSelectionV1, label: string) {
 		return this.#run(() => ({ source: source(value), ids: ids(selected), selection: normalizeImageDevelopSelectionV1(selection), label: name(label) }), async (context, input) => {
 			const port = await this.#acquire(context); if (!port) return null;
 			const targets = await this.#targets(context, port, input.ids.filter(photoId => photoId !== input.source.photoId));
@@ -80,7 +80,7 @@ export class PhotoLibraryDevelopSettingsWorkflowV1 {
 			return this.#batch(context, port, input.source.catalogId, targets, { kind: 'paste', settings: packet }, input.label);
 		});
 	}
-	armAutoSync(value: PhotoDevelopSettingsSourceV1, selected: readonly string[], selection: ImageDevelopSelectionV1): Promise<null> {
+	armAutoSync(value: PhotoDevelopSettingsSourceV1, selected: readonly string[], selection: ImageDevelopSelectionV1) {
 		return this.#run(() => ({ source: source(value), ids: ids(selected), selection: normalizeImageDevelopSelectionV1(selection) }), async (context, input) => {
 			const port = await this.#acquire(context); if (!port) return null;
 			settings(port);
@@ -92,7 +92,7 @@ export class PhotoLibraryDevelopSettingsWorkflowV1 {
 			} return null;
 		});
 	}
-	clearAutoSync(): void { this.#auto = null; this.#publish({ autoSync: false, autoSyncTargetCount: 0 }); }
+	clearAutoSync() { this.#auto = null; this.#publish({ autoSync: false, autoSyncTargetCount: 0 }); }
 	syncAcknowledged(value: PhotoDevelopSettingsSourceV1, label: string): Promise<PhotoLibraryDevelopBatchReceiptV1 | null> {
 		if (!this.#auto) return Promise.resolve(null);
 		return this.#run(() => ({ source: source(value), auto: this.#auto!, label: name(label) }), async (context, input) => {
@@ -106,14 +106,14 @@ export class PhotoLibraryDevelopSettingsWorkflowV1 {
 			} return receipt;
 		});
 	}
-	relative(catalogId: string, selected: readonly string[], effectType: 'white-balance-v1' | 'tone-ladder-v1', changes: Readonly<Record<string, number>>, label: string): Promise<PhotoLibraryDevelopBatchReceiptV1 | null> {
+	relative(catalogId: string, selected: readonly string[], effectType: 'white-balance-v1' | 'tone-ladder-v1', changes: Readonly<Record<string, number>>, label: string) {
 		return this.#run(() => ({ catalogId: id(catalogId), ids: ids(selected), action: normalizeImageDevelopRelativeActionV1({ effectType, changes }), label: name(label) }), async (context, input) => {
 			const port = await this.#acquire(context); if (!port) return null;
 			const targets = await this.#targets(context, port, input.ids);
 			return this.#batch(context, port, input.catalogId, targets, { kind: 'relative', ...input.action }, input.label);
 		});
 	}
-	listPresets(catalogId: string): Promise<PhotoLibraryDevelopPresetSnapshotV1 | null> {
+	listPresets(catalogId: string) {
 		return this.#run(() => id(catalogId), async (context, catalog) => {
 			const port = await this.#acquire(context); if (!port) return null;
 			const snapshot = await presets(port).list({ schemaVersion: 1, catalogId: catalog }, { signal: context.signal }); check(context.signal);
@@ -121,7 +121,7 @@ export class PhotoLibraryDevelopSettingsWorkflowV1 {
 			if (this.#current(context)) this.#publish({ presets: snapshot }); return snapshot;
 		});
 	}
-	savePreset(value: PhotoDevelopSettingsSourceV1, selection: ImageDevelopSelectionV1, presetName: string): Promise<PhotoLibraryDevelopPresetAcknowledgementV1 | null> {
+	savePreset(value: PhotoDevelopSettingsSourceV1, selection: ImageDevelopSelectionV1, presetName: string) {
 		return this.#run(() => { const captured = source(value); return { source: captured, selection: normalizeImageDevelopSelectionV1(selection), name: name(presetName), expectedRevision: this.#menu(captured.catalogId).revision, id: id(this.#createId()) }; }, async (context, input) => {
 			const port = await this.#acquire(context); if (!port) return null;
 			const packet = settings(port).copy({ schemaVersion: 1, develop: input.source.develop, selection: input.selection });
@@ -129,14 +129,14 @@ export class PhotoLibraryDevelopSettingsWorkflowV1 {
 			return this.#writePreset(context, capability, input.source.catalogId, { type: 'save', expectedRevision: input.expectedRevision, preset });
 		});
 	}
-	applyPreset(value: PhotoDevelopSettingsSourceV1, presetId: string, listRevision: number, label: string): Promise<PhotoLibraryDevelopBatchReceiptV1 | null> {
+	applyPreset(value: PhotoDevelopSettingsSourceV1, presetId: string, listRevision: number, label: string) {
 		return this.#run(() => { const captured = source(value); return { source: captured, selected: this.#selected(captured.catalogId, presetId, listRevision), label: name(label) }; }, async (context, input) => {
 			const port = await this.#acquire(context); if (!port) return null;
 			const preset = await this.#readPreset(context, presets(port), input.source.catalogId, input.selected);
 			return this.#batch(context, port, input.source.catalogId, [target(input.source)], { kind: 'paste', settings: preset.settings }, input.label);
 		});
 	}
-	renamePreset(catalogId: string, presetId: string, listRevision: number, presetName: string): Promise<PhotoLibraryDevelopPresetAcknowledgementV1 | null> {
+	renamePreset(catalogId: string, presetId: string, listRevision: number, presetName: string) {
 		return this.#run(() => ({ catalogId: id(catalogId), selected: this.#selected(catalogId, presetId, listRevision), name: name(presetName) }), async (context, input) => {
 			const port = await this.#acquire(context); if (!port) return null;
 			const capability = presets(port), body = await this.#readPreset(context, capability, input.catalogId, input.selected);
@@ -144,17 +144,17 @@ export class PhotoLibraryDevelopSettingsWorkflowV1 {
 			return this.#writePreset(context, capability, input.catalogId, { type: 'save', expectedRevision: input.selected.revision, preset });
 		});
 	}
-	deletePreset(catalogId: string, presetId: string, listRevision: number): Promise<PhotoLibraryDevelopPresetAcknowledgementV1 | null> {
+	deletePreset(catalogId: string, presetId: string, listRevision: number) {
 		return this.#run(() => ({ catalogId: id(catalogId), selected: this.#selected(catalogId, presetId, listRevision) }), async (context, input) => {
 			const port = await this.#acquire(context); if (!port) return null;
 			return this.#writePreset(context, presets(port), input.catalogId, { type: 'delete', expectedRevision: input.selected.revision, presetId: input.selected.info.id });
 		});
 	}
-	cancel(): Promise<void> { this.#active?.abort(); return this.#pending ? this.#pending.then(() => undefined, () => undefined) : Promise.resolve(); }
-	dismiss(): Promise<void> { this.#epoch++; this.clearAutoSync(); return this.cancel(); }
-	resume(): void { if (!this.#closed) this.#retired = false; }
-	retire(): Promise<void> { this.#retired = true; this.#epoch++; this.clearAutoSync(); return this.cancel(); }
-	close(): Promise<void> { const joined = this.retire(); this.#closed = true; this.#listener = null; return joined; }
+	cancel() { this.#active?.abort(); return this.#pending ? this.#pending.then(() => undefined, () => undefined) : Promise.resolve(); }
+	dismiss() { this.#epoch++; this.clearAutoSync(); return this.cancel(); }
+	resume() { if (!this.#closed) this.#retired = false; }
+	retire() { this.#retired = true; this.#epoch++; this.clearAutoSync(); return this.cancel(); }
+	close() { const joined = this.retire(); this.#closed = true; this.#listener = null; return joined; }
 	#menu(catalogId: string): PhotoLibraryDevelopPresetSnapshotV1 {
 		const snapshot = this.#view.presets;
 		if (!snapshot || snapshot.catalogId !== id(catalogId)) throw new Error('Load the preset menu first.'); return snapshot;
@@ -198,7 +198,7 @@ export class PhotoLibraryDevelopSettingsWorkflowV1 {
 		const port = await context.acquire(); check(context.signal); return this.#current(context) ? port : null;
 	}
 	#current(context: PhotoDevelopExecutionContextV1) { return !this.#closed && !this.#retired && context.isCurrent(); }
-	#publish(update: Partial<PhotoDevelopSettingsWorkflowSnapshotV1>): void {
+	#publish(update: Partial<PhotoDevelopSettingsWorkflowSnapshotV1>) {
 		if (this.#closed) return; this.#view = Object.freeze({ ...this.#view, ...update });
 		try { this.#listener?.(this.#view); } catch { /* Scalar observers cannot erase ACK or strand a demand. */ }
 	}

@@ -32,7 +32,7 @@ export function planTakeGraphRangeDelete(
 	project: DataRecord,
 	trackRanges: ReadonlyMap<string, TakeGraphRange>,
 	ripple: boolean,
-): (() => void) | null {
+) {
 	return planTakeGraphRangeShift(
 		project,
 		trackRanges,
@@ -54,7 +54,7 @@ export function planTakeGraphRangeRipple(
 	project: DataRecord,
 	trackRanges: ReadonlyMap<string, TakeGraphRange>,
 	delta: number,
-): (() => void) | null {
+) {
 	return planTakeGraphRangeShift(project, trackRanges, () => delta);
 }
 

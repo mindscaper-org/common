@@ -25,6 +25,6 @@ export function reviewAssistanceNativeGpuReceipt(stderr: string, provider: strin
 		gpuWorkCount, cpuWorkCount, deviceName });
 }
 
-export async function recordAssistanceNativeGpuReceipt(stderr: string, provider: string): Promise<void> {
+export async function recordAssistanceNativeGpuReceipt(stderr: string, provider: string) {
 	await recordAssistanceGpuValidation(reviewAssistanceNativeGpuReceipt(stderr, provider));
 }

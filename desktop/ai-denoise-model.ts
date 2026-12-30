@@ -4,7 +4,7 @@ import { createReadStream } from 'node:fs';
 import { lstat } from 'node:fs/promises';
 import { SHERPA_ENHANCEMENT_ARTIFACTS } from './assistance-sherpa-enhancement-contract.ts';
 
-export async function authenticateAiDenoiseModel(path: string): Promise<void> {
+export async function authenticateAiDenoiseModel(path: string) {
 	const before = await lstat(path, { bigint: true });
 	if (!before.isFile() || before.isSymbolicLink() || before.size > 32n * 1024n ** 2n) throw new Error('Invalid denoising artifact.');
 	const hash = createHash('sha256');

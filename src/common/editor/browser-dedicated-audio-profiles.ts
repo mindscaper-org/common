@@ -42,7 +42,7 @@ export function validateProfile(
 	format: BrowserDedicatedAudioFormat,
 	geometry: Readonly<{ frameCount: number; channelCount: number; sampleRate: number }>,
 	settings: Readonly<Record<string, number>>,
-): void {
+) {
 	if (geometry.sampleRate < 8_000 || geometry.sampleRate > 192_000) {
 		throw new RangeError('The dedicated codec sample rate must be between 8 and 192 kHz.');
 	}

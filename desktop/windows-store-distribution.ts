@@ -3,7 +3,7 @@
 export function configureWindowsApplicationIdentity({ platform, windowsStore, appId, setAppUserModelId }: {
 	platform: string; windowsStore: boolean | undefined; appId: string;
 	setAppUserModelId: (identity: string) => void;
-}): void {
+}) {
 	// Packaged Windows supplies the AUMID; an unpackaged product ID cannot replace it.
 	if (platform === 'win32' && windowsStore !== true) setAppUserModelId(appId);
 }

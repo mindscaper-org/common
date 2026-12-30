@@ -28,22 +28,22 @@ export class ClipTimePitchCacheSessionFence {
 		this.#createDisposedError = options.createDisposedError;
 	}
 
-	capture(): number {
+	capture() {
 		this.assertActive();
 		return this.#epoch;
 	}
 
-	assertActive(): void {
+	assertActive() {
 		if (this.#disposed) throw this.#createDisposedError();
 		if (this.#clearPromise) throw this.#createAbortError();
 	}
 
-	assertCurrent(epoch: number): void {
+	assertCurrent(epoch: number) {
 		if (epoch !== this.#epoch) throw this.#createAbortError();
 		this.assertActive();
 	}
 
-	clear(jobsValue: Iterable<DrainableCacheJob>, reset: () => void): Promise<void> {
+	clear(jobsValue: Iterable<DrainableCacheJob>, reset: () => void) {
 		if (this.#clearPromise) return this.#clearPromise;
 		const jobs = [...jobsValue];
 		const clearing = Promise.allSettled(jobs.map((job) => job.promise)).then(() => {

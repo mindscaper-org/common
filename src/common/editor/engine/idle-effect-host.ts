@@ -35,12 +35,12 @@ function publishNode(state: IdleContext, node: AudioWorkletNode, key: string) {
 }
 
 export function setEngineIdleEffectProcessing(engine: object & { readonly context?: BaseAudioContext | null }, enabled: boolean,
-	overrides: readonly EffectAutoIdleOverride[] = []): void {
+	overrides: readonly EffectAutoIdleOverride[] = []) {
 	engines.set(engine, { enabled, overrides });
 	if (engine.context) bindIdleEffectContext(engine, engine.context);
 }
 
-export function bindIdleEffectContext(engine: object, context: BaseAudioContext): void {
+export function bindIdleEffectContext(engine: object, context: BaseAudioContext) {
 	const settings = engines.get(engine);
 	if (!settings) return;
 	const state = contextState(context);
@@ -55,7 +55,7 @@ export function bindIdleEffectContext(engine: object, context: BaseAudioContext)
 	}
 }
 
-export function registerIdleEffectNode(context: BaseAudioContext, node: AudioNode, key = ''): void {
+export function registerIdleEffectNode(context: BaseAudioContext, node: AudioNode, key = '') {
 	const processor = node as AudioWorkletNode;
 	if (typeof processor.port?.postMessage !== 'function' || registrations.has(node)) return;
 	const state = contextState(context);
@@ -65,7 +65,7 @@ export function registerIdleEffectNode(context: BaseAudioContext, node: AudioNod
 	publishNode(state, processor, key);
 }
 
-export function releaseIdleEffectNode(node: AudioNode): void {
+export function releaseIdleEffectNode(node: AudioNode) {
 	const registration = registrations.get(node);
 	if (registration) registration.state.nodes.delete(registration.node);
 	registrations.delete(node);

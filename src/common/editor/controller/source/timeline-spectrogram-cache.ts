@@ -14,7 +14,7 @@ export function timelineSpectrogramColumnCache(owner: object, key: string) {
 	if (identity === undefined) { identity = nextColumnOwner++; columnOwners.set(owner, identity); }
 	return completedColumns.forKey(`${identity}:${key}`);
 }
-export function queueTimelineSpectrogramJob<Result>(operation: () => Promise<Result>, options: Readonly<{ signal?: AbortSignal; priority?: number }> = {}): Promise<Result> {
+export function queueTimelineSpectrogramJob<Result>(operation: () => Promise<Result>, options: Readonly<{ signal?: AbortSignal; priority?: number }> = {}) {
 	return jobs.run(operation, options);
 }
 

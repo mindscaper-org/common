@@ -14,11 +14,11 @@ export function createMotionBrowserAudioWriter(plan: MotionRenderPlan, audio: Mo
 	let written = 0; let busy = false;
 	return {
 		get busy() { return busy; }, get complete() { return !busy && written === audio.sampleCount; },
-		assertFrameReady(frame: number): void {
+		assertFrameReady(frame: number) {
 			if (busy || written < motionVideoAudioBoundary(frame, plan, audio.sampleRate)) throw new Error('Motion video requires its ordered audio samples before this frame.');
 		},
 		sink: { sampleRate: audio.sampleRate, channels: audio.channels,
-			async write(block: MotionAudioMixBlock, signal?: AbortSignal): Promise<void> {
+			async write(block: MotionAudioMixBlock, signal?: AbortSignal) {
 				assertOpen(); throwIfScapeAborted(signal);
 				if (block.projectId !== plan.identity.projectId || block.revisionDigest !== plan.identity.revisionDigest || block.compositionId !== plan.identity.compositionId) throw new Error('Motion video PCM revision identity changed.');
 				if (busy || block.sampleRate !== audio.sampleRate || block.channels !== audio.channels || !Number.isSafeInteger(block.sampleCount) || block.sampleCount < 1 || block.sampleCount > 4096

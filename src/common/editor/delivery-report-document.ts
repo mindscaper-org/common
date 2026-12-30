@@ -74,7 +74,7 @@ export function serializeDeliveryReport(
 	});
 }
 
-export function deliveryReportFileName(context: DeliveryReportDocumentContext = {}): string {
+export function deliveryReportFileName(context: DeliveryReportDocumentContext = {}) {
 	const title = portableFileStem(context.projectTitle, 'project');
 	const stamp = portableFileStem((context.generatedAt ?? '').slice(0, 10));
 	return stamp

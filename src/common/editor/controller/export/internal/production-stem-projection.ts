@@ -17,7 +17,7 @@ interface MutableProductionStemProject {
 }
 
 /** Keep authored detector feeds, with no detector or unrelated programme at the output. */
-export function projectProductionStemSnapshot(value: unknown, trackId: string): void {
+export function projectProductionStemSnapshot(value: unknown, trackId: string) {
 	const project = value as MutableProductionStemProject;
 	const graph = normalizeMixerGraphV21(project.mixer);
 	const edges = graph.edges.filter(edge => !(edge.destination.kind === 'effect-sidechain'

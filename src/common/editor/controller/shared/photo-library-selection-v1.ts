@@ -33,7 +33,7 @@ export class PhotoLibrarySelectionV1 {
 	#interactionRevision = 0;
 	#listener: ((snapshot: Readonly<PhotoLibrarySelectionSnapshotV1>) => void) | null = null;
 
-	setPage(photoIds: readonly string[], context: Readonly<{ generation: unknown; pageIdentity: unknown }>): void {
+	setPage(photoIds: readonly string[], context: Readonly<{ generation: unknown; pageIdentity: unknown }>) {
 		const ids = readPhotoLibrarySelectionIdsV1(photoIds);
 		const input = record(context, 'photo selection context', ['generation', 'pageIdentity']);
 		const generation = field(input, 'generation', 'photo selection context'), pageIdentity = field(input, 'pageIdentity', 'photo selection context');
@@ -88,12 +88,12 @@ export class PhotoLibrarySelectionV1 {
 		return target;
 	}
 
-	selectAll(): void {
+	selectAll() {
 		this.#selected = Object.freeze([...this.#ids]); this.#primary = this.#focused ?? this.#ids[0] ?? null;
 		this.#focused ??= this.#primary; this.#anchor ??= this.#primary;
 		this.#interactionRevision++; this.#notify();
 	}
-	clear(): void {
+	clear() {
 		this.#selected = Object.freeze([]); this.#primary = null; this.#anchor = null;
 		this.#interactionRevision++; this.#notify();
 	}
@@ -106,12 +106,12 @@ export class PhotoLibrarySelectionV1 {
 			interactionRevision: this.#interactionRevision, photoIds: this.#ids,
 			singleSelectedId: this.#selected.length === 1 ? this.#selected[0] : null });
 	}
-	isCurrent(context: PhotoLibrarySelectionContextV1, acknowledgedPage?: unknown): boolean {
+	isCurrent(context: PhotoLibrarySelectionContextV1, acknowledgedPage?: unknown) {
 		return this.#context !== null && this.isSameInteraction(context)
 			&& (Object.is(this.#context.pageIdentity, context.pageIdentity)
 				|| (acknowledgedPage !== undefined && Object.is(this.#context.pageIdentity, acknowledgedPage)));
 	}
-	isSameInteraction(context: PhotoLibrarySelectionContextV1): boolean {
+	isSameInteraction(context: PhotoLibrarySelectionContextV1) {
 		return this.#context !== null && Object.is(this.#context.generation, context.generation)
 			&& this.#interactionRevision === context.interactionRevision;
 	}

@@ -24,7 +24,7 @@ export function enforceProductBundleBoundaries(
 		apply: 'build' as const,
 		generateBundle: {
 			order: 'post' as const,
-			handler(_options: unknown, bundle: Readonly<Record<string, ProductOutput>>): void {
+			handler(_options: unknown, bundle: Readonly<Record<string, ProductOutput>>) {
 				for (const output of Object.values(bundle)) {
 					if (output.type !== 'chunk') continue;
 					for (const id of Object.keys(output.modules ?? {})) {

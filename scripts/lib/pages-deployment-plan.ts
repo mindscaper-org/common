@@ -41,7 +41,7 @@ function hasOwnConfig(productId: Product): boolean {
 }
 
 /** A build's identity must be checked before the first upload, even outside release CI. */
-export async function assertPagesBuildIdentity(directory: string, plan: PagesDeploymentPlan): Promise<void> {
+export async function assertPagesBuildIdentity(directory: string, plan: PagesDeploymentPlan) {
 	const document = await boundedText(join(directory, 'en/index.html'));
 	if (!document.includes(`data-product="${plan.productId}"`) || !document.includes(`href="${plan.origin}/en/"`)) throw new Error('Pages build product or canonical origin differs from the selected deployment.');
 	await boundedText(join(directory, `manifest-${plan.productId}.webmanifest`));
@@ -54,7 +54,7 @@ async function boundedText(path: string) {
 	if (!metadata.isFile() || metadata.isSymbolicLink() || metadata.size < 1 || metadata.size > 8 * 1024 * 1024) throw new Error('Pages identity must be a bounded regular file.');
 	return readFile(path, 'utf8');
 }
-export async function deployProductPages(options: Selection & { root: string; run?: (command: PagesDeploymentCommand) => Promise<void> }): Promise<void> {
+export async function deployProductPages(options: Selection & { root: string; run?: (command: PagesDeploymentCommand) => Promise<void> }) {
 	const plan = resolvePagesDeploymentPlan(options);
 	const environment = { ...options.environment, SCAPE_PRODUCT: plan.productId, SCAPE_DEPLOY_AUDIT_ORIGIN: options.environment.SCAPE_DEPLOY_AUDIT_ORIGIN || plan.origin };
 	const run = options.run ?? runPagesCommand;

@@ -78,7 +78,7 @@ export class ProjectLibraryVerifiedBodyReader {
 		}
 	}
 
-	async close(): Promise<void> {
+	async close() {
 		const claims = [...this.#claims.values()];
 		this.#claims.clear();
 		const results = await Promise.allSettled(claims.map(closeClaim));

@@ -82,18 +82,18 @@ export function createParallelStackBuffers(options: Pick<ParallelStackGeometry,
 	};
 }
 
-export function startParallelStackBuffers(shared: SharedParallelStackBuffers): void {
+export function startParallelStackBuffers(shared: SharedParallelStackBuffers) {
 	const views = controlViews(shared);
 	if (Atomics.compareExchange(views.control, 0, ParallelStackStatus.Preparing, ParallelStackStatus.Running)
 		!== ParallelStackStatus.Preparing) throw new Error('A parallel stack generation can only start once.');
 	wakeParallelStackWorkers(views);
 }
 
-export function stopParallelStackBuffers(shared: SharedParallelStackBuffers): void {
+export function stopParallelStackBuffers(shared: SharedParallelStackBuffers) {
 	stopParallelStackViews(controlViews(shared));
 }
 
-export function stopParallelStackViews(views: Pick<ParallelStackViews, 'control' | 'geometry' | 'workerWakeIndex'>): void {
+export function stopParallelStackViews(views: Pick<ParallelStackViews, 'control' | 'geometry' | 'workerWakeIndex'>) {
 	for (;;) {
 		const previous = Atomics.load(views.control, 0);
 		if (previous >= ParallelStackStatus.Stopped) break;
@@ -102,7 +102,7 @@ export function stopParallelStackViews(views: Pick<ParallelStackViews, 'control'
 	wakeParallelStackWorkers(views);
 }
 
-export function faultParallelStackViews(views: ParallelStackViews, code: number): void {
+export function faultParallelStackViews(views: ParallelStackViews, code: number) {
 	// The first cause is diagnostic; status is the atomic stop publication.
 	Atomics.compareExchange(views.control, 1, ParallelStackFault.None, code);
 	Atomics.compareExchange(views.control, 0, ParallelStackStatus.Running, ParallelStackStatus.Faulted);
@@ -110,7 +110,7 @@ export function faultParallelStackViews(views: ParallelStackViews, code: number)
 	wakeParallelStackWorkers(views);
 }
 
-export function wakeParallelStackWorkers(views: Pick<ParallelStackViews, 'control' | 'geometry' | 'workerWakeIndex'>): void {
+export function wakeParallelStackWorkers(views: Pick<ParallelStackViews, 'control' | 'geometry' | 'workerWakeIndex'>) {
 	for (let worker = 0; worker < views.geometry.workerCount; worker += 1) {
 		const index = views.workerWakeIndex(worker);
 		Atomics.add(views.control, index, 1);
@@ -138,7 +138,7 @@ export function claimParallelStackBank(views: ParallelStackViews, sequence: numb
 	return bank;
 }
 
-export function publishParallelStackBank(views: ParallelStackViews, bank: ParallelStackBank): void {
+export function publishParallelStackBank(views: ParallelStackViews, bank: ParallelStackBank) {
 	Atomics.store(views.control, bank.offset, ParallelStackBankState.Ready);
 	wakeParallelStackWorkers(views);
 }

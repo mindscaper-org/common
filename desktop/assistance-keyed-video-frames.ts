@@ -68,7 +68,7 @@ export async function openAssistanceKeyedVideoFrames(
 	const alphaSha256: string[] = [];
 	return Object.freeze({ width, height, timescale, frameCount: presentationTicks.length, frameRate,
 		presentationTicks: Object.freeze(presentationTicks), alphaSha256,
-		async consume(consume: (rgba: Uint8Array) => Promise<void>): Promise<void> {
+		async consume(consume: (rgba: Uint8Array) => Promise<void>) {
 			if (consumed) throw new Error('Keyed frame input may be consumed exactly once.');
 			consumed = true;
 			for (const pack of packs) {

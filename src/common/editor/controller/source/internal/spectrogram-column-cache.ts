@@ -84,7 +84,7 @@ export function createSpectrogramColumnCache(budget: number) {
 				},
 			};
 		},
-		clear(): void { recent.clear(); namespaces.clear(); bytes = 0; },
+		clear() { recent.clear(); namespaces.clear(); bytes = 0; },
 		snapshot: () => ({ bytes, entries: recent.size, namespaces: namespaces.size }),
 	};
 }

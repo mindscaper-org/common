@@ -40,7 +40,7 @@ export class LightscaperDesktopLifecycle {
 
 	constructor(options: LightscaperDesktopLifecycleOptions) { this.#options = options; }
 
-	mount(): Promise<void> {
+	mount() {
 		if (this.#mount) return this.#mount;
 		if (this.#disposed) return Promise.resolve();
 		let settle!: () => void;
@@ -61,9 +61,9 @@ export class LightscaperDesktopLifecycle {
 		return this.#mount;
 	}
 
-	isClosing(): boolean { return this.#closing; }
+	isClosing() { return this.#closing; }
 
-	dispose(): Promise<void> {
+	dispose() {
 		if (this.#disposal) return this.#disposal;
 		let resolve!: () => void, reject!: (error: unknown) => void;
 		this.#disposal = new Promise((yes, no) => { resolve = yes; reject = no; });
@@ -99,7 +99,7 @@ export class LightscaperDesktopLifecycle {
 		});
 	}
 
-	async #close(requestId: string): Promise<void> {
+	async #close(requestId: string) {
 		let allow = false;
 		try {
 			if (!this.#closing) {

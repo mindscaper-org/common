@@ -106,7 +106,7 @@ export class PixelPreviewPresentationV1 {
 		return () => { if (this.#listener === listener) this.#listener = null; };
 	}
 
-	setView(value: PixelPreviewPresentationViewV1): void {
+	setView(value: PixelPreviewPresentationViewV1) {
 		this.#assertOpen();
 		const input = record(value, 'pixel preview view', ['readPreview', 'photoIds', 'thumbnailsVisible', 'fitScreenPhotoId']);
 		if (typeof field(input, 'readPreview', 'pixel preview view') !== 'function') throw new TypeError('Pixel preview view requires a read port.');
@@ -120,7 +120,7 @@ export class PixelPreviewPresentationV1 {
 			fitScreenPhotoIds: Object.freeze(fitScreenPhotoId === null ? [] : [fitScreenPhotoId]), profile: 'ordinary' });
 	}
 
-	setCompareView(value: PixelPreviewCompareViewV1): void {
+	setCompareView(value: PixelPreviewCompareViewV1) {
 		this.#assertOpen();
 		const input = record(value, 'pixel compare view', ['readPreview', 'photoIds']);
 		const readPreview = field(input, 'readPreview', 'pixel compare view');
@@ -132,7 +132,7 @@ export class PixelPreviewPresentationV1 {
 			thumbnailsVisible: false, fitScreenPhotoIds: ids, profile: 'compare' });
 	}
 
-	setSurveyView(value: PixelPreviewSurveyViewV1): void {
+	setSurveyView(value: PixelPreviewSurveyViewV1) {
 		this.#assertOpen();
 		const input = record(value, 'pixel survey view', ['readPreview', 'photoIds', 'focusedPhotoId']);
 		const readPreview = field(input, 'readPreview', 'pixel survey view');
@@ -147,20 +147,20 @@ export class PixelPreviewPresentationV1 {
 			thumbnailsVisible: true, fitScreenPhotoIds: Object.freeze(focusedPhotoId === null ? [] : [focusedPhotoId]), profile: 'survey' });
 	}
 
-	attach(idValue: string, tierValue: PhotoLibraryPreviewTierV1, canvas: HTMLCanvasElement | null): void {
+	attach(idValue: string, tierValue: PhotoLibraryPreviewTierV1, canvas: HTMLCanvasElement | null) {
 		this.#attach(idValue, tierValue, canvas, 'ordinary');
 	}
 
 	/** Compare refs may register before layout selects their scalar view on this same owner. */
-	attachCompare(idValue: string, canvas: HTMLCanvasElement | null): void {
+	attachCompare(idValue: string, canvas: HTMLCanvasElement | null) {
 		this.#attach(idValue, 'fit-screen', canvas, 'compare');
 	}
 
-	attachSurvey(idValue: string, tierValue: PhotoLibraryPreviewTierV1, canvas: HTMLCanvasElement | null): void {
+	attachSurvey(idValue: string, tierValue: PhotoLibraryPreviewTierV1, canvas: HTMLCanvasElement | null) {
 		this.#attach(idValue, tierValue, canvas, 'survey');
 	}
 
-	#attach(idValue: string, tierValue: PhotoLibraryPreviewTierV1, canvas: HTMLCanvasElement | null, profile: Profile): void {
+	#attach(idValue: string, tierValue: PhotoLibraryPreviewTierV1, canvas: HTMLCanvasElement | null, profile: Profile) {
 		if (this.#closed && canvas === null) return;
 		this.#assertOpen();
 		const id = photoId(idValue), tier = readTier(tierValue), key = targetKey(id, tier), previous = this.#targets.get(key);
@@ -187,12 +187,12 @@ export class PixelPreviewPresentationV1 {
 		this.#notify(); this.#wake();
 	}
 
-	#selectProfile(profile: Profile): void {
+	#selectProfile(profile: Profile) {
 		if (profile === this.#profile) return;
 		if (this.#targets.size !== 0) throw new RangeError('Mixed ordinary, compare and survey registrations require detaching the previous surfaces.');
 		this.#cancel(); this.#view = null; this.#statuses.clear(); this.#profile = profile;
 	}
-	#setView(view: View): void {
+	#setView(view: View) {
 		this.#selectProfile(view.profile);
 		const previous = this.#view;
 		if (previous?.readPreview === view.readPreview && previous.thumbnailsVisible === view.thumbnailsVisible
@@ -228,7 +228,7 @@ export class PixelPreviewPresentationV1 {
 			cleanupErrors: Object.freeze([...this.#cleanupErrors]) });
 	}
 
-	pause(): Promise<void> {
+	pause() {
 		this.#cancel(); this.#view = null; this.#statuses.clear();
 		try { this.#clearAll(); } catch (error) { this.#retirementFailure ??= Object.freeze({ error }); }
 		this.#notify();
@@ -243,12 +243,12 @@ export class PixelPreviewPresentationV1 {
 		});
 	}
 
-	async drain(): Promise<void> {
+	async drain() {
 		while (this.#pending) await this.#pending;
 		if (this.#retirementFailure) throw this.#retirementFailure.error;
 	}
 
-	close(): Promise<void> {
+	close() {
 		if (this.#closing) return this.#closing;
 		let resolve!: () => void, reject!: (error: unknown) => void;
 		this.#closing = new Promise((done, fail) => { resolve = done; reject = fail; });
@@ -262,7 +262,7 @@ export class PixelPreviewPresentationV1 {
 	#addStatus(id: string, tier: PhotoLibraryPreviewTierV1) {
 		this.#statuses.set(targetKey(id, tier), { photoId: id, tier, status: 'pending', error: null, notices: Object.freeze([]) });
 	}
-	#cancel(): void { this.#generation += 1; this.#active?.controller.abort(); }
+	#cancel() { this.#generation += 1; this.#active?.controller.abort(); }
 	#clearAll(retained?: ReadonlyMap<string, PixelPreviewTargetStatusV1>) {
 		const failures: unknown[] = [];
 		for (const [key, target] of this.#targets) {
@@ -274,16 +274,16 @@ export class PixelPreviewPresentationV1 {
 		if (failures.length > 1) throw new AggregateError(failures, 'Preview backing cleanup failed.');
 	}
 	#assertOpen() { if (this.#closed) throw new Error('Pixel presentation is closed.'); }
-	#notify(): void {
+	#notify() {
 		try { this.#listener?.(this.snapshot()); }
 		catch (error) { this.#recordCleanup(error); }
 	}
-	#recordCleanup(error: unknown, opaque = false): void {
+	#recordCleanup(error: unknown, opaque = false) {
 		if (this.#cleanupErrors.length >= 64) this.#cleanupErrors.shift();
 		this.#cleanupErrors.push(opaque ? 'Preview retirement cleanup failed.' : errorMessage(error));
 	}
 
-	#wake(): void {
+	#wake() {
 		if (this.#closed || this.#retirementFailure || this.#pending || !this.#view) return;
 		const status = [...this.#statuses.values()].find(status => status.status === 'pending' && this.#targets.has(targetKey(status.photoId, status.tier)));
 		if (!status) return;
@@ -387,7 +387,7 @@ export class PixelPreviewPresentationV1 {
 		}
 	}
 	#setStatus(job: Job, status: PixelPreviewTargetStatusV1['status'], error: string | null = null,
-		notices: PixelPreviewTargetStatusV1['notices'] = Object.freeze([])): void {
+		notices: PixelPreviewTargetStatusV1['notices'] = Object.freeze([])) {
 		this.#statuses.set(job.key, { photoId: job.photoId, tier: job.tier, status, error, notices });
 	}
 }

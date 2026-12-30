@@ -41,14 +41,14 @@ export class ParallelStackCollector {
 
 	get fault(): number { return this.views.fault(); }
 
-	arm(startFrame: number): void {
+	arm(startFrame: number) {
 		if (this.startFrame !== null || !isSafeIntegerInRange(startFrame, 0)
 			|| startFrame % this.views.geometry.quantumFrames !== 0) throw new RangeError('Invalid parallel stack frame origin.');
 		this.startFrame = startFrame;
 		this.expectedFrame = startFrame;
 	}
 
-	setEndFrame(endFrame: number): void {
+	setEndFrame(endFrame: number) {
 		if (this.startFrame === null || this.endFrame !== null || !Number.isSafeInteger(endFrame)
 			|| endFrame < this.startFrame) throw new RangeError('Invalid parallel stack output endpoint.');
 		this.endFrame = endFrame;

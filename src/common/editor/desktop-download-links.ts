@@ -16,11 +16,11 @@ function downloadProductId(value: string): DesktopDownloadProductId {
 }
 
 /** A product-owned page listing packages from the latest published release candidate. */
-export function desktopDownloadUrl(productId: string): string {
+export function desktopDownloadUrl(productId: string) {
 	return `${DOWNLOAD_ORIGINS[downloadProductId(productId)]}/download/`;
 }
 
-export function desktopReleaseSearchUrl(productId: string): string {
+export function desktopReleaseSearchUrl(productId: string) {
 	return `${GITHUB_RELEASES}?q=${downloadProductId(productId)}`;
 }
 

@@ -307,7 +307,7 @@ function workerResult(
 /** Close dereverb-room model substitution inside the worker itself. */
 export function assertDereverbModelGrant(
 	models: AssistanceRuntimeFamilyWorkerExecutionContext['grant']['models'],
-): void {
+) {
 	if (models.length !== 1 || models[0]?.modelId !== 'dereverb-room'
 		|| models[0].version !== '1.0.0' || models[0].artifactRole !== 'network') {
 		throw new TypeError('dereverb-room requires its exact 1.0.0 network artifact.');

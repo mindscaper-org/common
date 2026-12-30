@@ -76,7 +76,7 @@ export function isRealtimeEffectMacroStepType(type: unknown): type is string {
 	return typeof type === 'string' && Object.hasOwn(AUDIO_RACK_EFFECT_DEFINITIONS, type);
 }
 
-export function macroStepUsesRealtimeRack(step: Readonly<{ type?: unknown; params?: unknown }>): boolean {
+export function macroStepUsesRealtimeRack(step: Readonly<{ type?: unknown; params?: unknown }>) {
 	return isRealtimeEffectMacroStepType(step.type) && !isZeroMacroNoiseReductionStep(step);
 }
 

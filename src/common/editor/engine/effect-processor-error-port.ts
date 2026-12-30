@@ -57,7 +57,7 @@ export function attachEffectProcessorErrorPort(
 	processor: AudioWorkletNode,
 	report: (error: Readonly<UnknownRecord>) => void,
 	context: EffectProcessorErrorContext,
-): void {
+) {
 	const port = processor.port;
 	if (!port || registrations.has(processor)) return;
 	const chained = port.onmessage;
@@ -91,7 +91,7 @@ export function attachEffectProcessorErrorPort(
 	registrations.set(processor, { handler, processorErrorHandler });
 }
 
-export function releaseEffectProcessorErrorPort(node: AudioNode): void {
+export function releaseEffectProcessorErrorPort(node: AudioNode) {
 	const processor = node as AudioWorkletNode;
 	const registration = registrations.get(processor);
 	if (!registration) return;

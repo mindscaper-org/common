@@ -22,7 +22,7 @@ interface ConvertedEqPreviewOptions {
 }
 
 /** Gain has the same response at the source and converted listening rates. */
-export function eqSupportsPlaybackConversion(params: unknown): boolean {
+export function eqSupportsPlaybackConversion(params: unknown) {
 	return designParametricEqWasmConfiguration(params, 8_000).sections.every(section => !section.bandWet);
 }
 

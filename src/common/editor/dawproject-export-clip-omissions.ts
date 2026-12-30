@@ -14,7 +14,7 @@ export function reportOmittedClipFeatures(
 	clipId: string,
 	stretched: boolean,
 	context: DawprojectExportContext,
-): void {
+) {
 	const features: string[] = [];
 	if (finite(clip.gain, 1) !== 1) features.push('gain');
 	if (records(clip.envelope).length > 0) features.push('envelope');

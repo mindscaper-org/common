@@ -50,7 +50,7 @@ export function createAssistanceHeldFramePlanStoreV1<Plan>(
 			entries.set(jobId, reserved);
 			let active = true;
 			return Object.freeze({
-				commit(plan: Plan, signal: AbortSignal): boolean {
+				commit(plan: Plan, signal: AbortSignal) {
 					if (!active || entries.get(jobId) !== reserved) return false;
 					active = false;
 					if (signal.aborted) { remove(jobId, reserved); return false; }
@@ -64,7 +64,7 @@ export function createAssistanceHeldFramePlanStoreV1<Plan>(
 					if (signal.aborted) onAbort();
 					return entries.get(jobId) === held;
 				},
-				release(): void {
+				release() {
 					if (!active) return;
 					active = false;
 					remove(jobId, reserved);

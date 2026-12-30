@@ -19,10 +19,10 @@ export function createTrustedDesktopIpc(options: {
 		options.assertDocumentUrl(event.senderFrame.url);
 	}
 	return {
-		handle(channel: string, listener: Listener): void {
+		handle(channel: string, listener: Listener) {
 			options.ipcMain.handle(channel, (event, ...args) => { assertTrusted(event); options.beforeInvoke?.(channel, args); return listener(event, ...args); });
 		},
-		on(channel: string, listener: Listener): void {
+		on(channel: string, listener: Listener) {
 			options.ipcMain.on(channel, (event, ...args) => { assertTrusted(event); listener(event, ...args); });
 		},
 	};

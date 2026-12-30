@@ -24,7 +24,7 @@ interface AutomationParameter {
 	readonly timelines: AutomationTimeline[];
 }
 
-export function applyAutomation(events: readonly DawprojectAutomationEvent[], build: Build): void {
+export function applyAutomation(events: readonly DawprojectAutomationEvent[], build: Build) {
 	if (events.length) addDeliveryReportItem(build.draft, { code: 'dawproject.automation-clock-converted', disposition: 'converted', severity: 'info', message: 'Arrangement automation is resolved to absolute project samples; musical anchors do not move with subsequent tempo edits.' });
 	const parameters = new Map<string, AutomationParameter>();
 	for (const [order, event] of events.entries()) {

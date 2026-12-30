@@ -113,7 +113,7 @@ export function connectPlaybackFrequencyOutput(
 	context: BaseAudioContext,
 	input: GainNode,
 	destination: AudioNode,
-): void {
+) {
 	const state = audition(engine);
 	if (state.output) disconnectOutput(state.output);
 	state.output = { context, input, destination, nodes: [] };
@@ -121,24 +121,24 @@ export function connectPlaybackFrequencyOutput(
 }
 
 /** The audition's explicit time range owns its end while the saved loop stays intact. */
-export function isPlaybackLoopEnabled(engine: EngineRuntimeHost): boolean {
+export function isPlaybackLoopEnabled(engine: EngineRuntimeHost) {
 	return engine.loop.enabled && !engine.playRange?.overrideLoop && !auditions.get(engine)?.range;
 }
 
 /** Snapshot only transient listening intent for an automatic same-project refresh. */
-export function playbackFrequencyRange(engine: EngineRuntimeHost): EnginePlaybackFrequencyRange | null {
+export function playbackFrequencyRange(engine: EngineRuntimeHost) {
 	return auditions.get(engine)?.range ?? null;
 }
 
 /** Retire pending or active audition; subsequent normal playback hears the full mix. */
-export function resetPlaybackFrequencyRange(engine: EngineRuntimeHost): void {
+export function resetPlaybackFrequencyRange(engine: EngineRuntimeHost) {
 	const state = auditions.get(engine);
 	if (!state?.range) return;
 	state.range = null;
 	if (state.output) connectOutput(state.output, null);
 }
 
-export function disposePlaybackFrequencyOutput(engine: EngineRuntimeHost): void {
+export function disposePlaybackFrequencyOutput(engine: EngineRuntimeHost) {
 	const state = auditions.get(engine);
 	if (state?.output) disconnectOutput(state.output);
 	auditions.delete(engine);

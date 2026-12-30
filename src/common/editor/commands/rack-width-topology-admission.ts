@@ -9,11 +9,11 @@ import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 export function createRackWidthTopologyAdmission(base: unknown) {
 	let changed = false;
 	return Object.freeze({
-		beforeCommand(_project: unknown, command: AudioEditorCommand): void {
+		beforeCommand(_project: unknown, command: AudioEditorCommand) {
 			changed ||= changesTopology(command);
 		},
-		afterCommand(_project: unknown): void {},
-		assertPersistedResult(result: unknown): void {
+		afterCommand(_project: unknown) {},
+		assertPersistedResult(result: unknown) {
 			if (!changed || !rackProject(base) || !rackProject(result)) return;
 			const before = activeRackWidthViolations(base);
 			if ([...activeRackWidthViolations(result)].some(violation => !before.has(violation))) {

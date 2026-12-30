@@ -73,11 +73,11 @@ export function writeParallelStackPreferences(
 	publish();
 }
 
-export function readParallelStackStatus(engine: object | null | undefined): ParallelStackStatus {
+export function readParallelStackStatus(engine: object | null | undefined) {
 	return engine ? statuses.get(engine) ?? OFF : OFF;
 }
 
-export function publishParallelStackStatus(engine: object, status: ParallelStackStatus): void {
+export function publishParallelStackStatus(engine: object, status: ParallelStackStatus) {
 	statuses.set(engine, Object.freeze({ ...status }));
 	publish();
 }
@@ -87,9 +87,9 @@ export function subscribeParallelStackPreferences(listener: () => void): () => v
 	return () => { listeners.delete(listener); };
 }
 
-export function parallelStackPreferencesRevision(): number { return revision; }
+export function parallelStackPreferencesRevision() { return revision; }
 /** Status publication must not automatically retry a configuration that missed its deadline. */
-export function parallelStackConfigurationRevision(): number { return configurationRevision; }
+export function parallelStackConfigurationRevision() { return configurationRevision; }
 
 function publish() {
 	revision += 1;

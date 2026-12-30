@@ -15,7 +15,7 @@ export interface AacSourceGeometry {
 	readonly trailingFrames: number;
 }
 
-export function aacSourceMetadata(sampleRate: number, channelCount: number, sourceFrames: number): string {
+export function aacSourceMetadata(sampleRate: number, channelCount: number, sourceFrames: number) {
 	if (!Number.isSafeInteger(sampleRate) || sampleRate < 1 || sampleRate > 768_000
 		|| !Number.isSafeInteger(channelCount) || channelCount < 1 || channelCount > 32
 		|| !Number.isSafeInteger(sourceFrames) || sourceFrames < 1

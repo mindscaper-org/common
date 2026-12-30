@@ -365,17 +365,17 @@ function editorialText(value: unknown, maximum: number, label: string) {
 	return reviewed;
 }
 
-export function ownedSha256(value: unknown, label: string): string {
+export function ownedSha256(value: unknown, label: string) {
 	if (typeof value !== 'string' || !SHA256.test(value)) throw new TypeError(`The ${label} is invalid.`);
 	return value;
 }
 
-export function stableId(value: unknown, label: string): string {
+export function stableId(value: unknown, label: string) {
 	if (typeof value !== 'string' || !ID.test(value)) throw new TypeError(`The ${label} is invalid.`);
 	return value;
 }
 
-export function canonicalTick(value: unknown, label: string): string {
+export function canonicalTick(value: unknown, label: string) {
 	if (typeof value !== 'string' || !TICK.test(value) || BigInt(value) > MAXIMUM_TICK) {
 		throw new RangeError(`The ${label} is invalid.`);
 	}

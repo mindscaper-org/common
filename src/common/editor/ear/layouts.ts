@@ -9,6 +9,6 @@ export function isEarLayout(value: unknown): value is EarLayout {
 	return EAR_LAYOUTS.includes(value as EarLayout);
 }
 
-export function earOutputChannelCount(value: unknown): number | null {
+export function earOutputChannelCount(value: unknown) {
 	return isEarLayout(value) ? admBedChannelCount(value) : null;
 }

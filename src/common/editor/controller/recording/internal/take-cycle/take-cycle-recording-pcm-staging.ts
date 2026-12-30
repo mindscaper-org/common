@@ -21,7 +21,7 @@ export async function writeExactTakeCyclePcm(
 	iterable: AsyncIterable<readonly Float32Array[]>,
 	source: TakeCyclePcmSource,
 	signal: AbortSignal,
-): Promise<void> {
+) {
 	if (!iterable || typeof iterable[Symbol.asyncIterator] !== 'function') {
 		throw new TypeError('Take cycle PCM capture must be an async iterable.');
 	}

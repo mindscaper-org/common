@@ -149,7 +149,7 @@ export async function recoverMotionSavePublication(path: string, options: Motion
 	// Only an explicit settled acknowledgement may discard its retained correlation.
 	return Object.freeze({ transactionId: journal.transactionId, publication: journal.phase === 'published' ? 'published' : 'rolled-back', byteLength: journal.candidate.size, sha256: journal.sha256 });
 }
-export async function acknowledgeMotionSaveRecovery(path: string, transactionId: string, parent?: MotionSaveDirectoryIdentity, options: MotionSavePublicationOptions = {}): Promise<void> {
+export async function acknowledgeMotionSaveRecovery(path: string, transactionId: string, parent?: MotionSaveDirectoryIdentity, options: MotionSavePublicationOptions = {}) {
 	const selectedParent = parent ?? await captureMotionSaveDirectory(path); await assertMotionSaveDirectory(path, selectedParent);
 	const current = await readMotionSaveJournal(path);
 	if (!current) return;

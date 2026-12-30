@@ -140,7 +140,7 @@ export function calculateAudioEditorCountInFrames({
 	sampleRate,
 	positionFrame,
 	measureCount = 1,
-}: AudioEditorCountInOptions): number {
+}: AudioEditorCountInOptions) {
 	const normalizedSampleRate = normalizedSampleRateValue(sampleRate);
 	const normalizedPosition = normalizedFrame(positionFrame, 'positionFrame');
 	const measures = nonNegativeSafeInteger(measureCount, 'measureCount');

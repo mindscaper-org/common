@@ -22,7 +22,7 @@ export function handleTakeCycleRecorderFailure(
 	error: unknown,
 	onInputLost: (loss: MediaInputLostError) => void,
 	onFailure: (failure: unknown) => void,
-): void {
+) {
 	if (error instanceof RecordingInputLossError) onInputLost(new MediaInputLostError(error.message, { cause: error }));
 	else onFailure(error);
 }

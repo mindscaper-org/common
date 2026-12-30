@@ -96,7 +96,7 @@ export function parseAudioEditorCueSheet(
 	return Object.freeze({ title: program.title, performer: program.performer, cues: Object.freeze(cues) });
 }
 
-export function cueIndexToSampleFrame(indexCdFrames: number, sampleRate: number, location: Readonly<Record<string, unknown>> = {}): number {
+export function cueIndexToSampleFrame(indexCdFrames: number, sampleRate: number, location: Readonly<Record<string, unknown>> = {}) {
 	const roundedFrame = (BigInt(indexCdFrames) * BigInt(sampleRate)
 		+ BigInt(Math.floor(CUE_CD_FRAMES_PER_SECOND / 2))) / BigInt(CUE_CD_FRAMES_PER_SECOND);
 	if (roundedFrame > BigInt(Number.MAX_SAFE_INTEGER)) {
@@ -239,7 +239,7 @@ function* cueDirectives(text: string) {
 export function readAudioEditorCueText(
 	input: string | Uint8Array | ArrayBuffer,
 	options: Pick<AudioEditorCueParseOptions, 'maxInputChars' | 'legacyTextEncoding'>,
-): string {
+) {
 	const maximum = positiveSafeInteger(options.maxInputChars ?? AUDIO_EDITOR_LABEL_MAX_INPUT_CHARS, 'maxInputChars');
 	let text: string;
 	if (typeof input === 'string') text = input;

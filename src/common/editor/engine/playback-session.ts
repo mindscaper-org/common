@@ -12,33 +12,33 @@ const clockedPendingStarts = new WeakSet<EngineRuntimeHost>();
 // An explicit speed run can share the unity rate and scheduler with ordinary Play.
 const speedSessions = new WeakSet<EngineRuntimeHost>();
 
-export function pendingPlaybackIsClocked(engine: EngineRuntimeHost): boolean {
+export function pendingPlaybackIsClocked(engine: EngineRuntimeHost) {
 	return clockedPendingStarts.has(engine);
 }
 
-export function setPendingPlaybackClocked(engine: EngineRuntimeHost, clocked: boolean): void {
+export function setPendingPlaybackClocked(engine: EngineRuntimeHost, clocked: boolean) {
 	if (clocked) clockedPendingStarts.add(engine);
 	else clockedPendingStarts.delete(engine);
 }
 
-export function playbackSessionStart(engine: EngineRuntimeHost): number | undefined {
+export function playbackSessionStart(engine: EngineRuntimeHost) {
 	return sessionStarts.get(engine);
 }
 
-export function restorePlaybackSessionStart(engine: EngineRuntimeHost, frame: number | undefined): void {
+export function restorePlaybackSessionStart(engine: EngineRuntimeHost, frame: number | undefined) {
 	if (frame !== undefined) sessionStarts.set(engine, frame);
 }
 
-export function playbackSessionIsAtSpeed(engine: EngineRuntimeHost): boolean {
+export function playbackSessionIsAtSpeed(engine: EngineRuntimeHost) {
 	return speedSessions.has(engine);
 }
 
-export function setPlaybackSessionAtSpeed(engine: EngineRuntimeHost, active: boolean): void {
+export function setPlaybackSessionAtSpeed(engine: EngineRuntimeHost, active: boolean) {
 	if (active) speedSessions.add(engine);
 	else speedSessions.delete(engine);
 }
 
-export function resetPlaybackSession(engine: EngineRuntimeHost): void {
+export function resetPlaybackSession(engine: EngineRuntimeHost) {
 	sessionStarts.delete(engine);
 	speedSessions.delete(engine);
 }

@@ -101,7 +101,7 @@ export class DesktopNativeAudioService {
 		});
 	}
 
-	clearQuarantine(): void {
+	clearQuarantine() {
 		this.#supervisor.clearQuarantine();
 	}
 
@@ -157,7 +157,7 @@ export class DesktopNativeAudioService {
 		}
 	}
 
-	revokeOwner(owner: object): void {
+	revokeOwner(owner: object) {
 		const controller = this.#owners.get(owner);
 		if (!controller) return;
 		this.#owners.delete(owner);
@@ -165,11 +165,11 @@ export class DesktopNativeAudioService {
 	}
 
 	/** Revokes every audio job without disposing the supervisor shared with plug-in discovery. */
-	disable(): void {
+	disable() {
 		this.#abortOwners(new HelperSupervisionError('disposed', 'The native audio helper was disabled.'));
 	}
 
-	dispose(): void {
+	dispose() {
 		if (this.#disposed) return;
 		this.#disposed = true;
 		this.#abortOwners(new HelperSupervisionError('disposed', 'The native audio service is shutting down.'));

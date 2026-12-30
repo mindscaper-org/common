@@ -5,7 +5,7 @@ import type { ScapeArchiveWriteEvidence } from '../../../../scape-archive-manife
 import type { NativeProjectFileService, NativeProjectServiceRuntime, NativeSavedFile } from '../../native-project-types.ts';
 import { recordScapeArchiveManifest, verifyCommittedScapeArchive, type ScapeArchiveFileReadback } from '../scape/scape-archive-manifest-action.ts';
 
-export function requestDesktopScapeReadback(fileService: NativeProjectFileService | undefined): boolean {
+export function requestDesktopScapeReadback(fileService: NativeProjectFileService | undefined) {
 	return Boolean(fileService?.isDesktop && fileService.withScapeReadDescriptor && fileService.releaseRead);
 }
 
@@ -22,7 +22,7 @@ export async function publishSavedScapeChecksumReadback(
 		saved: NativeSavedFile;
 		signal: AbortSignal;
 	}>,
-): Promise<void> {
+) {
 	const { assertReadyToCommit, committed, desktopReadback, fileName, projectId, projectTitle, saved, signal } = request;
 	const archive = directReadback(committed, saved, runtime.fileService, desktopReadback);
 	try {

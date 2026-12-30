@@ -13,7 +13,7 @@ type DataRecord = Record<PropertyKey, unknown>;
 export function reconcileVideoKeyframeCarriersAfterCommand(
 	projectValue: unknown,
 	baseValue: unknown,
-): void {
+) {
 	const project = record(projectValue, 'command project');
 	const base = record(baseValue, 'persisted command base');
 	reconcileCollection(array(project.clips, 'command project.clips'), array(base.clips, 'persisted command base.clips'), 'timeline', project);

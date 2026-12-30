@@ -205,7 +205,7 @@ export function mixRenderTailFrames(
 	sampleRate: number,
 	rackTailFrames: (effects: readonly ControllerEffect[], sampleRate: number, maximumSeconds: number, automationLanes?: readonly unknown[]) => number,
 	options: Readonly<{ readonly includeBuses?: boolean; readonly renderEffects?: boolean }> = {},
-): number {
+) {
 	if (options.renderEffects === false) return 0;
 	const lanes: readonly unknown[] = Array.isArray(snapshot.automationLanes) ? snapshot.automationLanes : [];
 	if ((options.includeBuses ?? targetTracks.length > 1) && isSoundscaperProductionProject(snapshot)) {

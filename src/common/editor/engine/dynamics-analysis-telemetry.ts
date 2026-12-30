@@ -32,7 +32,7 @@ const registrations = new WeakMap<object, TelemetryRegistration>();
  * reading, so it is held beside the node rather than pushed through the project
  * graph: nothing outside the panel that draws it has to know it exists.
  */
-export function attachDynamicsAnalysisTelemetry(node: AudioNode): void {
+export function attachDynamicsAnalysisTelemetry(node: AudioNode) {
 	const worklet = node as AudioWorkletNode;
 	if (!worklet.port || registrations.has(worklet)) return;
 	const registration: TelemetryRegistration = {
@@ -54,7 +54,7 @@ export function readDynamicsAnalysisTelemetry(
 	return registrations.get(node)?.latest ?? null;
 }
 
-export function releaseDynamicsAnalysisTelemetry(node: AudioNode): void {
+export function releaseDynamicsAnalysisTelemetry(node: AudioNode) {
 	const worklet = node as AudioWorkletNode;
 	const registration = registrations.get(worklet);
 	if (!registration) return;

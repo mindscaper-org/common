@@ -42,7 +42,7 @@ export class EditorProjectGeneration {
 		return this.#projectId;
 	}
 
-	invalidate(): void {
+	invalidate() {
 		this.#generation += 1;
 		this.#projectId = null;
 	}
@@ -62,7 +62,7 @@ export class EditorProjectGeneration {
 		return Object.freeze({ generation: this.#generation, projectId: this.#projectId });
 	}
 
-	assertCurrent(token: EditorProjectToken): void {
+	assertCurrent(token: EditorProjectToken) {
 		if (token.generation !== this.#generation || token.projectId !== this.#projectId) {
 			throw new EditorProjectChangedError();
 		}
@@ -144,7 +144,7 @@ export class EditorControllerLifetime {
 		return Object.freeze({ generation: this.#generation });
 	}
 
-	assertActive(token?: EditorLifetimeToken): void {
+	assertActive(token?: EditorLifetimeToken) {
 		if (this.inactive || (token && token.generation !== this.#generation)) {
 			throw new EditorDisposedError();
 		}
@@ -156,12 +156,12 @@ export class EditorControllerLifetime {
 		return result;
 	}
 
-	markReady(): void {
+	markReady() {
 		this.assertActive();
 		this.#phase = 'ready';
 	}
 
-	markError(): void {
+	markError() {
 		this.assertActive();
 		this.#phase = 'error';
 	}
@@ -176,7 +176,7 @@ export class EditorControllerLifetime {
 		return true;
 	}
 
-	finishDisposal(): void {
+	finishDisposal() {
 		this.#phase = 'disposed';
 	}
 
@@ -220,7 +220,7 @@ export class EditorControllerLifetime {
 		});
 	}
 
-	cancelTask(name: string, reason: unknown = supersededTaskError()): void {
+	cancelTask(name: string, reason: unknown = supersededTaskError()) {
 		const task = this.#tasks.get(name);
 		if (!task) return;
 		this.#tasks.delete(name);
@@ -231,7 +231,7 @@ export class EditorControllerLifetime {
 	 * Cancels every task tagged with the given scope. Teardown asks the registry
 	 * what is outstanding instead of carrying its own inventory of task names.
 	 */
-	cancelScope(scope: string, reason: unknown = supersededTaskError()): void {
+	cancelScope(scope: string, reason: unknown = supersededTaskError()) {
 		const normalizedScope = String(scope || '').trim();
 		if (!normalizedScope) return;
 		// A listener may start replacement work while the scope drains, so the

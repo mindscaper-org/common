@@ -13,7 +13,7 @@ function amrExportDescriptor(format: AmrFormat, encoder: string) {
 		requiredEncoders: [encoder], requiredMuxers: [['amr']] };
 }
 
-export function normalizeAmrExportBitrate(format: AmrFormat, sampleRate: number, value: unknown): number {
+export function normalizeAmrExportBitrate(format: AmrFormat, sampleRate: number, value: unknown) {
 	const { label, sampleRates: [nativeRate], bitrates, defaultBitrate } = amrProfile(format);
 	if (sampleRate !== nativeRate) throw new RangeError(`${label} export requires ${nativeRate} Hz.`);
 	const bitrate = Number(value ?? defaultBitrate);

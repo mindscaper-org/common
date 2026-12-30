@@ -43,15 +43,15 @@ export function createTrackPlaylistActionFacade(dependencies: Dependencies) {
 				originalId: dependencies.createId('playlist'), originalName: original, mode });
 			return id;
 		},
-		async activate(trackId: string, id: string): Promise<void> {
+		async activate(trackId: string, id: string) {
 			await prepare(trackId);
 			dependencies.commit({ type: 'track/playlist-activate', trackId, id });
 		},
-		rename(trackId: string, id: string, name: string): void {
+		rename(trackId: string, id: string, name: string) {
 			requireTrack(trackId);
 			dependencies.commit({ type: 'track/playlist-rename', trackId, id, name: trackPlaylistName(name) });
 		},
-		remove(trackId: string, id: string): void {
+		remove(trackId: string, id: string) {
 			requireTrack(trackId);
 			dependencies.commit({ type: 'track/playlist-remove', trackId, id });
 		},

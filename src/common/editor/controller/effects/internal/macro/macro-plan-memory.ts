@@ -7,7 +7,7 @@ interface MemoryPlan {
 }
 
 /** Serial tracks share scratch; publication retains PCM plus native buffers for every result. */
-export function macroPlanPeakBytes(plans: readonly MemoryPlan[]): number {
+export function macroPlanPeakBytes(plans: readonly MemoryPlan[]) {
 	if (plans.length < 2) return plans[0]?.peakBytes ?? 0;
 	if (plans.some(plan => plan.effects.some(effect => effect.type === 'audacity-truncate-silence' && effect.params.independent === false))) {
 		// Linked truncation processes all aligned channel groups together.

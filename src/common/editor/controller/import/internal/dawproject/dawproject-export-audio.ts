@@ -16,7 +16,7 @@ interface StoredPcmChunk {
 	readonly channels: readonly Float32Array[];
 }
 
-export function dawprojectWavByteLength(source: NativeProjectAudioSource): number {
+export function dawprojectWavByteLength(source: NativeProjectAudioSource) {
 	return inspectWavLayout({
 		totalFrames: source.frameCount, channelCount: source.channelCount,
 		sampleRate: source.sampleRate, float: true,

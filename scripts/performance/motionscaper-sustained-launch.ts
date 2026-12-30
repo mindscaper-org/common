@@ -20,7 +20,7 @@ export async function motionSustainedIdentityAlive(identity: MotionProcessIdenti
 		throw error;
 	}
 }
-export async function waitMotionSustainedGone(identities: readonly MotionProcessIdentity[]): Promise<void> {
+export async function waitMotionSustainedGone(identities: readonly MotionProcessIdentity[]) {
 	const deadline = performance.now() + 10000;
 	for (;;) {
 		const alive = (await Promise.all(identities.map(async value => await motionSustainedIdentityAlive(value) ? value : null))).filter(value => value !== null);

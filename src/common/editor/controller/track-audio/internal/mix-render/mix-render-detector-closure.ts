@@ -15,7 +15,7 @@ export interface MixRenderDetectorClosure {
 export function mixRenderDetectorClosure(
 	graph: MixerGraphV21, tracks: readonly ControllerTrack[],
 	programmeTrackIds: ReadonlySet<string>, programmeNodeIds: ReadonlySet<string>,
-): MixRenderDetectorClosure {
+) {
 	return prepareMixRenderDetectorClosure(graph, tracks)(programmeTrackIds, programmeNodeIds);
 }
 

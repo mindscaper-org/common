@@ -91,10 +91,10 @@ export function createEditorTaskProgressCoordinator({
 		return Object.freeze({
 			id,
 			kind,
-			setPhase(nextLabel: string, phase: EditorTaskProgressPhase = {}, nextLocalization?: LocalizedPresentationMessage): boolean {
+			setPhase(nextLabel: string, phase: EditorTaskProgressPhase = {}, nextLocalization?: LocalizedPresentationMessage) {
 				return ownsTask() && setActivePhase(nextLabel, phase, nextLocalization);
 			},
-			update(nextValue: number): boolean {
+			update(nextValue: number) {
 				return ownsTask() && updateActive(nextValue);
 			},
 			setIndeterminate(nextLabel?: string, nextLocalization?: LocalizedPresentationMessage): boolean {
@@ -175,7 +175,7 @@ export function createEditorTaskProgressCoordinator({
 			publish();
 			return true;
 		},
-		refreshLocalization(): void {
+		refreshLocalization() {
 			if (!active || !formatMessage || !(active.localization || active.detailMessage)) return;
 			if (active.localization) active.label = formatMessage(active.localization);
 			if (active.detailMessage) active.detail = formatDetail(active.detailMessage);

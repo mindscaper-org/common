@@ -13,7 +13,7 @@ import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 const sampleRates = new WeakMap<EngineRuntimeHost, number>();
 const automaticAttempts = new WeakMap<EngineAudioContext, number>();
 
-export function realtimeSampleRate(engine: EngineRuntimeHost): number | undefined {
+export function realtimeSampleRate(engine: EngineRuntimeHost) {
 	return sampleRates.get(engine);
 }
 
@@ -44,7 +44,7 @@ export function createEngineRealtimeContext(engine: EngineRuntimeHost, factory: 
 /** Idle project replacement may retire an old automatic clock. Active input or
  * native plug-in owners retain their explicitly selected or attached context.
  */
-export async function prepareAutomaticRealtimeSampleRate(engine: EngineRuntimeHost): Promise<void> {
+export async function prepareAutomaticRealtimeSampleRate(engine: EngineRuntimeHost) {
 	if (engine.context && realtimeContextLeaseChanged(engine)) {
 		await retireRealtimeContext(engine, engine.context);
 		engine[ENGINE_ASSERT_ACTIVE]();
@@ -60,7 +60,7 @@ export async function prepareAutomaticRealtimeSampleRate(engine: EngineRuntimeHo
 }
 
 /** Native input nodes and the listening graph must share the selected hardware rate. */
-export async function prepareRealtimeSampleRate(engine: EngineRuntimeHost, sampleRate?: number | null): Promise<void> {
+export async function prepareRealtimeSampleRate(engine: EngineRuntimeHost, sampleRate?: number | null) {
 	if (sampleRate === undefined) return;
 	if (sampleRate === null) {
 		sampleRates.delete(engine);

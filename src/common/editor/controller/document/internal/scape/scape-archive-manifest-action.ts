@@ -59,11 +59,11 @@ interface ProjectArchiveReadback {
 
 const readbacks = new WeakMap<object, Map<string, ProjectArchiveReadback>>();
 
-export function currentScapeArchiveManifest(state: object, projectId: unknown): ArchiveManifestSessionRecord | null {
+export function currentScapeArchiveManifest(state: object, projectId: unknown) {
 	return typeof projectId === 'string' ? readbacks.get(state)?.get(projectId)?.record ?? null : null;
 }
 
-export function retireScapeArchiveManifests(state: object, retainProject: (id: string) => boolean): void {
+export function retireScapeArchiveManifests(state: object, retainProject: (id: string) => boolean) {
 	const projects = readbacks.get(state);
 	if (!projects) return;
 	for (const [id, readback] of projects) {
@@ -77,7 +77,7 @@ export function retireScapeArchiveManifests(state: object, retainProject: (id: s
 export function recordScapeArchiveManifest(
 	runtime: ScapeArchiveManifestRuntime,
 	request: ArchiveManifestRequest,
-): Promise<ArchiveManifestSessionRecord> {
+) {
 	return replaceArchiveManifest(runtime, request);
 }
 
@@ -85,7 +85,7 @@ export function recordScapeArchiveManifest(
 export function verifyCommittedScapeArchive(
 	runtime: ScapeArchiveManifestRuntime,
 	request: ArchiveManifestRequest & Readonly<{ archive: ScapeArchiveFileReadback }>,
-): void {
+) {
 	const controller = new AbortController();
 	const signal = AbortSignal.any([controller.signal, request.signal]);
 	// Read failures become availability records. Snapshot delivery may also fail during teardown.

@@ -14,13 +14,13 @@ export class AssistanceRuntimeFamilyShutdownBarrier {
 		return tracked;
 	}
 
-	trackRetirement(work: Promise<void>): void {
+	trackRetirement(work: Promise<void>) {
 		const tracked = work.catch((error: unknown) => { this.#retirementFailures.push(error); })
 			.finally(() => this.#retirements.delete(tracked));
 		this.#retirements.add(tracked);
 	}
 
-	abortAdmissions(): void {
+	abortAdmissions() {
 		for (const controller of this.#admissions.values()) controller.abort();
 	}
 

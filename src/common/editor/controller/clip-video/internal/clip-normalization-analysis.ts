@@ -7,7 +7,7 @@ type Copy = Parameters<typeof analyzeChannelsInWorker>[2];
 
 /** Peak is independent of channel layout and of the programme loudness window. */
 export async function analyzeClipNormalizationChannels(channels: readonly Float32Array[], sampleRate: number,
-	copy: Copy, signal: AbortSignal, peakOnly = false): Promise<ClipAnalysisResult> {
+	copy: Copy, signal: AbortSignal, peakOnly = false) {
 	return normalizationResult(await analyzeChannelsInWorker([...channels], sampleRate, copy, 65_536, signal,
 		peakOnly ? { samplePeakOnly: true } : {}));
 }

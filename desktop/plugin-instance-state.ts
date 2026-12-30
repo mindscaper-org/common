@@ -155,7 +155,7 @@ const DESCRIPTOR_KEYS = Object.freeze(['instanceId', 'generation', 'byteLength',
 const CHUNK_KEYS = Object.freeze(['instanceId', 'generation', 'chunkIndex', 'bytes']);
 const SHA256 = /^[a-f0-9]{64}$/u;
 
-export function assertPluginInstanceId(value: unknown): string {
+export function assertPluginInstanceId(value: unknown) {
 	if (typeof value !== 'string' || !PLUGIN_INSTANCE_ID_PATTERN.test(value)) {
 		throw new HelperContractViolationError('malformed',
 			'A plug-in instance id must be a bounded opaque id with no path syntax.');
@@ -163,7 +163,7 @@ export function assertPluginInstanceId(value: unknown): string {
 	return value;
 }
 
-export function assertPluginStateGeneration(value: unknown): number {
+export function assertPluginStateGeneration(value: unknown) {
 	return boundedInteger(value, 0, PLUGIN_OPAQUE_STATE_MAXIMUM_GENERATION, 'plug-in state generation');
 }
 
@@ -383,12 +383,12 @@ export class PluginInstanceStateStore {
 		});
 	}
 
-	isEligible(instanceId: string): boolean {
+	isEligible(instanceId: string) {
 		return !this.#ineligible.has(instanceId);
 	}
 
 	/** The instance left the project, so both its state and its verdict go. */
-	forget(instanceId: string): void {
+	forget(instanceId: string) {
 		this.#retained.delete(instanceId);
 		this.#ineligible.delete(instanceId);
 	}

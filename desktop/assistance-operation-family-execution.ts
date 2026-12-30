@@ -101,7 +101,7 @@ type InstalledModels = Awaited<ReturnType<AssistanceRuntimeFamilyModelService['l
 
 export function isAssistanceRuntimeFamilyOperationRequest(
 	request: AssistanceOperationRequest,
-): boolean {
+) {
 	if (DIRECT_ADDITIONAL_OPERATIONS.has(request.operation)) return true;
 	if (request.operation === 'shot-detection') return request.models.length === 1;
 	return request.operation === 'speech-recognition' && request.models.length === 1
@@ -274,7 +274,7 @@ export async function resolveAssistanceSemanticQueryRuntimeModelV1(
 export function assertAssistanceOnnxAudioModelBindingV1(
 	operation: 'audio-tagging' | 'beat-tracking',
 	binding: AssistanceOperationModelBinding,
-): void {
+) {
 	if (operation === 'audio-tagging') {
 		if (binding.modelId !== 'panns-cnn10' || binding.version !== '1.0.0') {
 			throw new TypeError('Audio tagging requires the exact PANNs Cnn10 1.0.0 model identity.');
@@ -291,7 +291,7 @@ export function assertAssistanceOnnxAudioModelBindingV1(
 export function assertAssistanceOnnxEnhancementSeparationModelBindingV1(
 	operation: 'speech-enhancement' | 'source-separation',
 	binding: AssistanceOperationModelBinding,
-): void {
+) {
 	if (operation === 'speech-enhancement') {
 		if (binding.modelId === 'voicefixer' && binding.version === '1.0.0') return;
 		if (binding.modelId !== 'deepfilternet3' || binding.version !== '3.0.0') {
@@ -307,7 +307,7 @@ export function assertAssistanceOnnxEnhancementSeparationModelBindingV1(
 /** Close dereverberation substitution before catalog/status lookup. */
 export function assertAssistanceOnnxDereverbModelBindingV1(
 	binding: AssistanceOperationModelBinding,
-): void {
+) {
 	if (binding.modelId !== 'dereverb-room' || binding.version !== '1.0.0') {
 		throw new TypeError('Dereverberation requires the exact dereverb-room 1.0.0 identity.');
 	}
@@ -316,7 +316,7 @@ export function assertAssistanceOnnxDereverbModelBindingV1(
 /** Close transcript semantic-search substitution before catalog/status lookup. */
 export function assertAssistanceOnnxTextEmbeddingModelBindingV1(
 	binding: AssistanceOperationModelBinding,
-): void {
+) {
 	if (binding.modelId !== 'nomic-embed-text-v1.5' || binding.version !== '1.5.0') {
 		throw new TypeError('Text embedding requires the exact nomic-embed-text-v1.5 identity.');
 	}
@@ -325,7 +325,7 @@ export function assertAssistanceOnnxTextEmbeddingModelBindingV1(
 /** Close English forced-alignment substitution against the existing direct artifact pin. */
 export function assertAssistanceWav2Vec2EnglishAlignmentModelBindingV1(
 	binding: AssistanceOperationModelBinding,
-): void {
+) {
 	if (binding.modelId !== 'wav2vec2-base-960h'
 		|| binding.version !== '1.0.0'
 		|| binding.artifactSha256s.length !== 1
@@ -337,7 +337,7 @@ export function assertAssistanceWav2Vec2EnglishAlignmentModelBindingV1(
 /** Close accurate-shot substitution before catalog/status lookup. */
 export function assertAssistanceTransNetV2ModelBindingV1(
 	binding: AssistanceOperationModelBinding,
-): void {
+) {
 	if (binding.modelId !== 'transnetv2' || binding.version !== '1.0.0') {
 		throw new TypeError('Accurate shot detection requires the exact TransNetV2 1.0.0 identity.');
 	}
@@ -346,7 +346,7 @@ export function assertAssistanceTransNetV2ModelBindingV1(
 /** Close optional editorial-generation substitution against the direct GGUF pin. */
 export function assertAssistanceQwenEditorialModelBindingV1(
 	binding: AssistanceOperationModelBinding,
-): void {
+) {
 	if (binding.modelId !== 'qwen3-4b-q4-k-m'
 		|| binding.version !== '1.0.0'
 		|| binding.artifactSha256s.length !== 1
@@ -360,7 +360,7 @@ export function assertAssistanceOnnxVisualModelBindingsV1(
 	operation: 'image-text-embedding' | 'optical-character-recognition'
 		| 'subject-detection' | 'saliency-detection',
 	bindings: readonly AssistanceOperationModelBinding[],
-): void {
+) {
 	if (operation === 'subject-detection') {
 		const exact = exactSubjectBindings(bindings);
 		for (let index = 0; index < SUBJECT_MODEL_REQUIREMENTS.length; index += 1) {

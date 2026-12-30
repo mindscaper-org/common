@@ -17,7 +17,7 @@ export function prepareUnstartedPlaybackStart({
 	readonly signal: AbortSignal | null;
 	readonly prepare: (startTime: number) => void;
 	readonly cancel: (startTime: number) => void;
-}): number {
+}) {
 	let startTime = candidate;
 	for (let attempt = 0; ; attempt += 1) {
 		throwIfAborted(signal);

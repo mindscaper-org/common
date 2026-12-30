@@ -103,7 +103,7 @@ export async function runDesktopAudioStreamHelperJob(configuration: BundledAudio
 /** Finalize every opened resource while retaining the primary encoding failure. */
 export async function closeDesktopAudioStreamHelperResources(resources: readonly Readonly<{ close(): void | Promise<void> }>[],
 	priorFailures: readonly unknown[] = [],
-): Promise<void> {
+) {
 	const failures = [...priorFailures];
 	for (const resource of resources) { try { await resource.close(); } catch (error) { failures.push(error); } }
 	if (failures.length > 1) throw new AggregateError(failures, 'Desktop utility audio encoding and cleanup failed.', { cause: failures[0] });

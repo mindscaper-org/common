@@ -106,7 +106,7 @@ export type BundledOpusRuntimeLoadOptions =
 
 export async function loadBundledOpusAudioCodecRuntime(
 	options: BundledOpusRuntimeLoadOptions,
-): Promise<DesktopAudioCodecProviderRuntime | null> {
+) {
 	return await loadAuthenticatedBundledAudioCodecRuntime(options, {
 		codecLabel: 'Opus', admitTarget: desktopTarget,
 		expectedByteLength: BUNDLED_OPUS_WASM_BYTE_LENGTH,

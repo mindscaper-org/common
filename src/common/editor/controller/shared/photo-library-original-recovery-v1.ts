@@ -51,8 +51,8 @@ export class PhotoLibraryOriginalRecoveryV1 {
 	#snapshot: Readonly<PhotoLibraryOriginalRecoverySnapshotV1> = Object.freeze({ phase: 'idle', page: null, receipt: null, error: null });
 	readonly #listeners = new Map<object, Listener>();
 
-	isPending(): boolean { return this.#active !== null; }
-	getSnapshot(): Readonly<PhotoLibraryOriginalRecoverySnapshotV1> { return this.#snapshot; }
+	isPending() { return this.#active !== null; }
+	getSnapshot() { return this.#snapshot; }
 	subscribe(listener: Listener): () => void {
 		if (typeof listener !== 'function') throw new TypeError('Original recovery requires a snapshot observer.');
 		if (this.#listeners.size >= 64) throw new RangeError('Original recovery admits at most64 observers.');
@@ -96,7 +96,7 @@ export class PhotoLibraryOriginalRecoveryV1 {
 	}
 
 	/** Join native settlement. The start promise retains primary and cleanup errors. */
-	cancelAndJoin(reason?: unknown): Promise<void> {
+	cancelAndJoin(reason?: unknown) {
 		const active = this.#active;
 		if (!active) return Promise.resolve();
 		Reflect.apply(abort, active.stop, [reason]); return active.joined;
@@ -127,7 +127,7 @@ export class PhotoLibraryOriginalRecoveryV1 {
 		});
 	}
 
-	#publish(update: Partial<PhotoLibraryOriginalRecoverySnapshotV1>): void {
+	#publish(update: Partial<PhotoLibraryOriginalRecoverySnapshotV1>) {
 		const snapshot = Object.freeze({ ...this.#snapshot, ...update }); this.#snapshot = snapshot;
 		for (const [subscription, listener] of [...this.#listeners]) {
 			if (this.#snapshot !== snapshot) break;

@@ -4,19 +4,19 @@ export class Aup4WorkerRequestState {
 	readonly #pending = new Set<string>();
 	readonly #cancelled = new Set<string>();
 
-	begin(id: string): void {
+	begin(id: string) {
 		this.#pending.add(id);
 	}
 
-	cancel(id: string): void {
+	cancel(id: string) {
 		if (this.#pending.has(id)) this.#cancelled.add(id);
 	}
 
-	isCancelled(id: string): boolean {
+	isCancelled(id: string) {
 		return this.#cancelled.has(id);
 	}
 
-	finish(id: string): void {
+	finish(id: string) {
 		this.#pending.delete(id);
 		this.#cancelled.delete(id);
 	}

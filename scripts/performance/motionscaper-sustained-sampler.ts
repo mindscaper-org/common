@@ -83,7 +83,7 @@ export async function startMotionSustainedSampler(options: Readonly<{
 	return {
 		failed,
 		assertHealthy() { if (failure) throw failure; },
-		stop(): Promise<MotionSustainedPhaseSamples> { return stopped ??= stop(); },
+		stop() { return stopped ??= stop(); },
 	};
 }
 

@@ -7,7 +7,7 @@ import { runModuleCoverageGate } from './check-module-coverage.ts';
 import { parseModulePolicy } from './module-policy.ts';
 import type { ModuleTestPlan } from './module-test-plan.ts';
 
-export function scoreQualityCoverage(root: string, directory: string, plan?: ModuleTestPlan | null): boolean {
+export function scoreQualityCoverage(root: string, directory: string, plan?: ModuleTestPlan | null) {
 	const policy = parseModulePolicy(JSON.parse(readFileSync(resolve(root, 'config/module-policy.json'), 'utf8')));
 	if (plan?.mode === 'focused') {
 		for (const id of plan.modules) {

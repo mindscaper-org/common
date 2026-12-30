@@ -2,7 +2,7 @@
 import type { ManagedFeature, ManagedPolicy } from './managed-policy.ts';
 
 /** Checks precede native pickers, process spawning, and third-party browser handoff. */
-export function enforceManagedIpc(policy: ManagedPolicy, channel: string, args: readonly unknown[]): void {
+export function enforceManagedIpc(policy: ManagedPolicy, channel: string, args: readonly unknown[]) {
 	let feature: ManagedFeature | null = null;
 	if (channel === 'soundscaper:v1:updates:check') feature = 'ApplicationUpdatesAllowed';
 	else if (channel === 'soundscaper:v1:external:open') feature = 'ExternalLinksAllowed';
@@ -24,7 +24,7 @@ export function managedFetch(policy: ManagedPolicy, feature: ManagedFeature, fet
 	};
 }
 
-export function managedRequestAllowed(policy: ManagedPolicy, address: string): boolean {
+export function managedRequestAllowed(policy: ManagedPolicy, address: string) {
 	const url = new URL(address);
 	if (!['http:', 'https:', 'ws:', 'wss:'].includes(url.protocol)) return true;
 	if (!policy.allows('OnlineFeaturesAllowed')) return false;
@@ -39,7 +39,7 @@ interface NetworkSession {
 	readonly webRequest: { onBeforeRequest(listener: (details: { url: string }, callback: (result: { cancel: boolean }) => void) => void): void };
 }
 /** Install before navigation on every application/guest session. Own one request listener. */
-export function installManagedRequestPolicy(policy: ManagedPolicy, session: NetworkSession, feature?: ManagedFeature): void {
+export function installManagedRequestPolicy(policy: ManagedPolicy, session: NetworkSession, feature?: ManagedFeature) {
 	session.webRequest.onBeforeRequest((details, callback) => {
 		callback({ cancel: (feature !== undefined && !policy.allows(feature)) || !managedRequestAllowed(policy, details.url) });
 	});

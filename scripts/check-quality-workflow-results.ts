@@ -9,7 +9,7 @@ interface JobResult {
 	readonly outputs?: Readonly<Record<string, string>>;
 }
 
-export function requireQualityWorkflowResults(results: Readonly<Record<string, JobResult>>, event: string, ref: string): void {
+export function requireQualityWorkflowResults(results: Readonly<Record<string, JobResult>>, event: string, ref: string) {
 	const plan = results.plan;
 	if (plan?.result !== 'success') throw new Error('Quality planning did not succeed.');
 	const combined = plan.outputs?.combined;

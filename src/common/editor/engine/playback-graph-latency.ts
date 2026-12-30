@@ -4,11 +4,11 @@ import type { EngineRuntimeHost, EngineRuntimeMethodMap } from './runtime-types.
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export const enginePlaybackGraphLatencyMethods = {
-	getPlaybackGraphLatencyFrames(this: EngineRuntimeHost): number {
+	getPlaybackGraphLatencyFrames(this: EngineRuntimeHost) {
 		const frames = this.graph?.latencyFrames;
 		return typeof frames === 'number' && isSafeIntegerInRange(frames, 1) ? frames : 0;
 	},
-	getPlaybackAudibleStartTime(this: EngineRuntimeHost): number | null {
+	getPlaybackAudibleStartTime(this: EngineRuntimeHost) {
 		return this.state === 'playing' && this.context && Number.isFinite(this.playbackStartTime)
 			? this.playbackStartTime : null;
 	},

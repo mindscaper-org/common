@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-export function masterNoiseProfileChannelCount(value: unknown): number {
+export function masterNoiseProfileChannelCount(value: unknown) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1 || value > 32) {
 		throw new RangeError('The master noise profile requires a project channel count from 1 to 32.');
 	}

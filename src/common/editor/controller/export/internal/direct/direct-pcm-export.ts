@@ -18,7 +18,7 @@ export const DIRECT_PCM_RENDER_CHUNK_FRAMES = AUDIO_EDITOR_PCM_SINK_MAX_CHUNK_FR
 export function directPcmMaximumPendingChunks(
 	channelCount: number,
 	containerLabel = 'PCM',
-): number {
+) {
 	if (!Number.isSafeInteger(channelCount) || channelCount < 1 || channelCount > AUDIO_EDITOR_PCM_SINK_MAX_CHANNELS) {
 		throw new RangeError(`Direct ${containerLabel} render channel count must be an integer from 1 to 32.`);
 	}
@@ -174,7 +174,7 @@ export async function createDirectPcmEncoder(
 	await drain(true);
 
 	return Object.freeze({
-		async write(channels: readonly Float32Array[]): Promise<void> {
+		async write(channels: readonly Float32Array[]) {
 			if (active || finalized) throw new Error(`The direct ${containerLabel} encoder is not writable.`);
 			active = true;
 			try {
@@ -263,13 +263,13 @@ function directDestination(
 	let committed = false;
 	let abortPromise: Promise<void> | null = null;
 	return Object.freeze({
-		async write(chunk: Uint8Array): Promise<void> {
+		async write(chunk: Uint8Array) {
 			if (closed || committed || abortPromise) {
 				throw new Error(`The direct ${containerLabel} destination is not writable.`);
 			}
 			await writer.write(chunk);
 		},
-		async close(): Promise<void> {
+		async close() {
 			if (closed) return;
 			if (committed || abortPromise) {
 				throw new Error(`The direct ${containerLabel} destination cannot be closed.`);
@@ -277,7 +277,7 @@ function directDestination(
 			await writer.close();
 			closed = true;
 		},
-		async patchFinalPrefix(bytes: Uint8Array): Promise<void> {
+		async patchFinalPrefix(bytes: Uint8Array) {
 			if (committed || abortPromise) {
 				throw new Error(`The direct ${containerLabel} destination cannot patch its final prefix.`);
 			}
@@ -286,12 +286,12 @@ function directDestination(
 			}
 			await prepared.patchFinalPrefix(bytes);
 		},
-		abort(reason?: unknown): Promise<void> {
+		abort(reason?: unknown) {
 			if (committed) return Promise.resolve();
 			abortPromise ??= Promise.resolve().then(() => prepared.abort(reason)).then(() => undefined);
 			return abortPromise;
 		},
-		bytesWritten(): number {
+		bytesWritten() {
 			return prepared.bytesWritten();
 		},
 		async commit(): Promise<Readonly<Record<string, unknown>>> {

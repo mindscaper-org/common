@@ -39,7 +39,7 @@ interface Ports {
 	readonly paint?: typeof paintPixelFrameCanvasV1;
 	readonly clear?: typeof clearPixelFrameCanvasV1;
 }
-export function preparePhotoDevelopPresentationViewV2(value: unknown): Readonly<PhotoDevelopPresentationViewV2> {
+export function preparePhotoDevelopPresentationViewV2(value: unknown) {
 	return preparePhotoDevelopPresentationViewForProfileV1('legacy2', value) as Readonly<PhotoDevelopPresentationViewV2>;
 }
 /** Permanently strict legacy admission over the existing joined lifecycle. */

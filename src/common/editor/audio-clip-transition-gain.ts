@@ -42,7 +42,7 @@ export function evaluateClipFadeAt(
 	fadeFrames: number,
 	edge: ClipFadeEdge,
 	shape?: ClipFadeShape,
-): number {
+) {
 	if (!(fadeFrames > 0)) return 1;
 	const progress = edge === 'in'
 		? clampNumber(frame / fadeFrames, 0, 1)
@@ -56,7 +56,7 @@ export function evaluateClipCrossfadeAt(
 	ranges: readonly FrameRange[],
 	edge: ClipFadeEdge,
 	shape: ClipFadeShape = 1,
-): number {
+) {
 	let gain = 1;
 	for (const [start, end] of ranges) {
 		if (frame < start || frame > end) continue;
@@ -79,7 +79,7 @@ export function evaluateClipEdgeGainAt(
 	crossfadeRanges: readonly FrameRange[],
 	edge: ClipFadeEdge,
 	shape?: ClipFadeShape,
-): number {
+) {
 	if (crossfadeRanges.length > 0) return evaluateClipCrossfadeAt(frame, crossfadeRanges, edge, shape ?? 1);
 	return evaluateClipFadeAt(frame, durationFrames, fadeFrames, edge, shape);
 }
@@ -89,7 +89,7 @@ export function evaluateClipTransitionGainAt(
 	frame: number,
 	durationFrames: number,
 	options: ClipTransitionGainOptions,
-): number {
+) {
 	return evaluateClipEdgeGainAt(
 		frame,
 		durationFrames,

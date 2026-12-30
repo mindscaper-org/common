@@ -36,7 +36,7 @@ async function checkAll(): Promise<void> {
 	let runLog: Writable | undefined;
 	const output = {
 		isTTY: process.stdout.isTTY, columns: process.stdout.columns,
-		write(text: string): boolean {
+		write(text: string) {
 			runLog?.write(stripVTControlCharacters(text));
 			return process.stdout.write(text);
 		},

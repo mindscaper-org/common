@@ -45,7 +45,7 @@ const nativeRemoveListener = EventTarget.prototype.removeEventListener;
 export class PhotoLibraryBackupSaveV1 {
 	#active: ActiveSave | null = null;
 
-	isPending(): boolean { return this.#active !== null; }
+	isPending() { return this.#active !== null; }
 
 	/** Deliberately non-async: the injected picker runs in the original Save click stack. */
 	start(value: PhotoLibraryBackupSaveRequestV1): Promise<PhotoLibraryBackupSaveReceiptV1> {
@@ -76,7 +76,7 @@ export class PhotoLibraryBackupSaveV1 {
 	}
 
 	/** The start promise owns its error; this barrier joins success, cancellation and failed cleanup. */
-	cancelAndJoin(reason?: unknown): Promise<void> {
+	cancelAndJoin(reason?: unknown) {
 		const active = this.#active;
 		if (!active) return Promise.resolve();
 		if (!active.committing) active.stop.abort(reason);

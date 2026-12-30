@@ -18,7 +18,7 @@ export class MissingSubprojectError extends ReferenceError {
 	constructor() { super('A linked subproject is missing.'); }
 }
 
-export function assertFollowingSubprojectsAvailable(node: ResolvedSubprojectNode, libraryId: string, desktopFiles = false): void {
+export function assertFollowingSubprojectsAvailable(node: ResolvedSubprojectNode, libraryId: string, desktopFiles = false) {
 	const checked = new Set<ResolvedSubprojectNode>();
 	function visit(current: ResolvedSubprojectNode) {
 		if (checked.has(current)) return;
@@ -60,7 +60,7 @@ export function cacheSubprojectDigests(digestProject: DigestProject = subproject
 
 /** Pinned links also participate in cycle admission, even though they do not refresh. */
 export async function assertSubprojectGraphAcyclic(projectId: string, libraryId: string,
-	load: LoadProject, ancestors: readonly string[], signal?: AbortSignal, fileId?: string, desktopFiles = false): Promise<void> {
+	load: LoadProject, ancestors: readonly string[], signal?: AbortSignal, fileId?: string, desktopFiles = false) {
 	await inspectSubprojectGraph(projectId, libraryId, load, ancestors, signal, () => '', fileId, desktopFiles, true);
 }
 

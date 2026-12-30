@@ -21,7 +21,7 @@ export function createIdleEffectWorkerSlot(enabled: boolean) {
 			retained = null;
 			return worker;
 		},
-		release(worker: EffectWorkerLike, success: boolean): void {
+		release(worker: EffectWorkerLike, success: boolean) {
 			if (!enabled || !success) { worker.terminate(); return; }
 			clear();
 			retained = worker;

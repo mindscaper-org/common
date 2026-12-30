@@ -18,7 +18,7 @@ export interface AssistanceWorkflowClaimScopeV1 {
 export function sameAssistanceWorkflowClaimIdentityV1(
 	left: AssistanceWorkflowClaimV1,
 	right: AssistanceWorkflowClaimV1,
-): boolean {
+) {
 	return left.claimVersion === right.claimVersion && left.direction === right.direction
 		&& left.claimId === right.claimId && left.jobId === right.jobId
 		&& left.stageId === right.stageId && left.slotId === right.slotId;
@@ -27,7 +27,7 @@ export function sameAssistanceWorkflowClaimIdentityV1(
 export function sameAssistanceWorkflowClaimSequenceV1(
 	left: readonly AssistanceWorkflowClaimV1[],
 	right: readonly AssistanceWorkflowClaimV1[],
-): boolean {
+) {
 	return left.length === right.length && left.every((claim, index) => {
 		const expected = right[index];
 		return expected !== undefined
@@ -40,7 +40,7 @@ export function assistanceWorkflowCustodyCorrelatesClaimV1(
 	scope: AssistanceWorkflowClaimScopeV1,
 	claim: AssistanceWorkflowClaimV1,
 	direction: AssistanceWorkflowClaimV1['direction'],
-): boolean {
+) {
 	return custody.workflowId === scope.workflowId && custody.jobId === scope.jobId
 		&& custody.stageId === scope.stageId && custody.direction === direction
 		&& sameAssistanceWorkflowClaimIdentityV1(claim, {

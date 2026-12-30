@@ -11,7 +11,7 @@ export function assertLocalAssistanceSelectedVideoOccurrenceSelection(
 		readonly clips: readonly DataRecord[];
 	}>,
 	clip: DataRecord,
-): void {
+) {
 	const selection = project.selection;
 	if (!selection || !Object.hasOwn(selection, 'clipIds')) return;
 	if (!Array.isArray(selection.clipIds) || selection.clipIds.length < 1

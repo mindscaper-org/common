@@ -6,6 +6,6 @@ export function setCommandIdentity<Value>(map: Record<string, Value>, id: string
 	return value;
 }
 
-export function commandIdentity<Value>(map: Readonly<Record<string, Value>> | null | undefined, id: string): Value | undefined {
+export function commandIdentity<Value>(map: Readonly<Record<string, Value>> | null | undefined, id: string) {
 	return map && Object.hasOwn(map, id) ? map[id] : undefined;
 }

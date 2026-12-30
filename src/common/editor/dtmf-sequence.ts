@@ -9,7 +9,7 @@ export function inspectDtmfSequence(value: unknown): Readonly<{
 }
 
 /** Unscaled and duration-adjusted tones must contain at least one sample. */
-export function dtmfToneFitsSample(toneSeconds: number, sampleRate: number, durationScale = 1): boolean {
+export function dtmfToneFitsSample(toneSeconds: number, sampleRate: number, durationScale = 1) {
 	// A quotient such as (15 / 44100) / 15 can underflow by one ULP.
 	return toneSeconds * sampleRate * durationScale >= 1 - 4 * Number.EPSILON;
 }

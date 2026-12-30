@@ -88,7 +88,7 @@ interface PreparedProjectV21 {
 export function projectGraphLatencyFramesV21(
 	project: EngineProject,
 	options: ProjectGraphLatencyOptions = {},
-): number {
+) {
 	return prepareProjectV21(project, options.includeMaster !== false, options.sampleRate).plan.latencyFrames;
 }
 

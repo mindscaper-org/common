@@ -12,7 +12,7 @@ interface PackageFile {
 	readonly sha256: string;
 }
 
-export async function verifyAuditedPackageFiles(directory: string, files: readonly PackageFile[]): Promise<void> {
+export async function verifyAuditedPackageFiles(directory: string, files: readonly PackageFile[]) {
 	const names = files.map(({ name }) => name).sort();
 	const entries = await readdir(directory, { withFileTypes: true });
 	if (!isDeepStrictEqual(entries.map(({ name }) => name).sort(), names)

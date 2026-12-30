@@ -13,7 +13,7 @@ export class ProjectLibraryDirectoryInUseError extends Error {
 }
 
 /** This directory stays in place when the v1 library moves. */
-export function projectLibraryLocationDirectory(root: string, appName: string): string {
+export function projectLibraryLocationDirectory(root: string, appName: string) {
 	return join(root, `.${appName.toLowerCase()}-temporary-library`);
 }
 

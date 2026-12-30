@@ -331,7 +331,7 @@ export class DesktopPluginHostService {
 		return this.#isolation.releaseInstance(entry.instanceId)
 	}
 
-	revokeOwner(owner: object): void {
+	revokeOwner(owner: object) {
 		this.#isolation.revokeOwner(owner)
 		for (const [instanceId, entry] of this.#instances) {
 			if (entry.owner !== owner) continue
@@ -349,7 +349,7 @@ export class DesktopPluginHostService {
 		this.#instances.clear()
 	}
 
-	dispose(): void {
+	dispose() {
 		if (this.#disposed) return
 		this.#disposed = true
 		this.closeAll()

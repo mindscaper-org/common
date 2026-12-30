@@ -109,12 +109,12 @@ export function interpolateAudioWarpRational(
 	start: RationalInput,
 	end: RationalInput,
 	strength: RationalInput,
-): Rational {
+) {
 	return addRationals(start, multiplyRationals(subtractRationals(end, start), strength));
 }
 
 /** Read a value the warp wire format stores, which keeps the compact denominator. */
-export function normalizeAudioWarpRational(value: unknown, name: string): Rational {
+export function normalizeAudioWarpRational(value: unknown, name: string) {
 	return readWarpRational(value, name, undefined);
 }
 
@@ -125,7 +125,7 @@ export function normalizeAudioWarpRational(value: unknown, name: string): Ration
  * warp span — carries whatever denominator the tempo and project rate produce,
  * and the project document already admits that whole domain.
  */
-export function normalizeAudioWarpCoordinate(value: unknown, name: string): Rational {
+export function normalizeAudioWarpCoordinate(value: unknown, name: string) {
 	return readWarpRational(value, name, AUDIO_EDITOR_COORDINATE_MAXIMUM_DENOMINATOR);
 }
 

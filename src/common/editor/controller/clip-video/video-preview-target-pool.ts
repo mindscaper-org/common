@@ -34,7 +34,7 @@ export function createVideoPreviewTargetPool<Target>(options: Readonly<{
 			return target;
 		},
 		allocated: () => [...targets.values()],
-		dispose(): void {
+		dispose() {
 			if (disposed) return;
 			disposed = true;
 			for (const target of targets.values()) options.release(target);

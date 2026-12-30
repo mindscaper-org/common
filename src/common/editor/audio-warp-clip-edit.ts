@@ -101,7 +101,7 @@ export function resolveAudioWarpGroupTrimDelta(
 	clips: readonly RuntimePersistedClip[],
 	trimsLeft: boolean,
 	bounds: Readonly<{ deltaFrames: number; lowerBound: number; upperBound: number }>,
-): number {
+) {
 	const requested = safeInteger(bounds.deltaFrames, 'audio warp group trim delta');
 	const contexts = clips.filter(clip => clip.kind === 'audio' && (clip as Record<string, unknown>).warpMap != null)
 		.map(clip => audioWarpEditContext(project, clip));

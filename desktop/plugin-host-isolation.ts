@@ -289,7 +289,7 @@ export class PluginHostIsolationRegistry {
 	 * are released, because a digest that was quarantined and then revoked would
 	 * otherwise report a successful restore and stay dead.
 	 */
-	restoreDigest(binarySha256: string): boolean {
+	restoreDigest(binarySha256: string) {
 		const digest = assertBinaryDigest(binarySha256);
 		const wasRevoked = this.#revoked.delete(digest);
 		const wasQuarantined = this.#quarantined.delete(digest);
@@ -386,7 +386,7 @@ export class PluginHostIsolationRegistry {
 		return Object.freeze({ status: 'opened', window: opened });
 	}
 
-	vendorUiWindows(): readonly PluginVendorUiWindow[] {
+	vendorUiWindows() {
 		return Object.freeze([...this.#vendorWindows.values()]);
 	}
 
@@ -420,7 +420,7 @@ export class PluginHostIsolationRegistry {
 		return true;
 	}
 
-	dispose(): void {
+	dispose() {
 		if (this.#disposed) return;
 		this.#disposed = true;
 		this.#stopHostsWhere(() => true, 'stopped');

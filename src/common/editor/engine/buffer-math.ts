@@ -20,31 +20,31 @@ export const PLAY_AT_SPEED_STAFFPAD_MEMORY_LIMIT_BYTES = AUDACITY_EFFECT_PEAK_ME
 
 export { clamp };
 
-export function finite(value: unknown, fallback: number): number {
+export function finite(value: unknown, fallback: number) {
 	return isFiniteNumber(value) ? value : fallback;
 }
 
-export function positiveInteger(value: unknown, fallback: number): number {
+export function positiveInteger(value: unknown, fallback: number) {
 	return isFiniteNumber(value) && value > 0
 		? Math.floor(value)
 		: fallback;
 }
 
-export function nonNegativeInteger(value: unknown, fallback: number): number {
+export function nonNegativeInteger(value: unknown, fallback: number) {
 	return isFiniteNumber(value) && value >= 0
 		? Math.floor(value)
 		: fallback;
 }
 
-export function clampFrame(value: unknown, minimum: number, maximum: number): number {
+export function clampFrame(value: unknown, minimum: number, maximum: number) {
 	return clamp(nonNegativeInteger(value, minimum), minimum, maximum);
 }
 
-export function clipStart(clip: EngineClip | null | undefined): number {
+export function clipStart(clip: EngineClip | null | undefined) {
 	return nonNegativeInteger(clip?.timelineStartFrame ?? clip?.timelineStartFrames, 0);
 }
 
-export function clipDuration(clip: EngineClip | null | undefined): number {
+export function clipDuration(clip: EngineClip | null | undefined) {
 	return nonNegativeInteger(clip?.durationFrames ?? clip?.frameLength, 0);
 }
 
@@ -59,7 +59,7 @@ export function getProjectClips(project: EngineProject | null | undefined): Engi
 	return clips;
 }
 
-export function getProjectDurationFrames(project: EngineProject | null | undefined): number {
+export function getProjectDurationFrames(project: EngineProject | null | undefined) {
 	let duration = 0;
 	if (Array.isArray(project?.clips)) {
 		for (const clip of project.clips) duration = Math.max(duration, clipStart(clip) + clipDuration(clip));
@@ -75,7 +75,7 @@ export function getProjectTimelineDurationFrames(
 	project: EngineProject | null | undefined,
 	mediaDurationFrames = getProjectDurationFrames(project),
 	annotationEndFrame = runtimeTimelineAnnotationExtent(project),
-): number {
+) {
 	const sampleRate = positiveInteger(project?.sampleRate, DEFAULT_SAMPLE_RATE);
 	return Math.max(
 		Math.max(mediaDurationFrames, annotationEndFrame) * 2,
@@ -122,7 +122,7 @@ export function playRangeStopFrame(
 	range: NormalizedPlayRange | null,
 	fromFrame: number,
 	durationFrames: number,
-): number {
+) {
 	if (!range || range.endFrame <= fromFrame) return durationFrames;
 	return Math.min(range.endFrame, durationFrames);
 }
@@ -154,7 +154,7 @@ export function estimatePlayAtSpeedStaffPadPeakBytes(
 	durationFrames: unknown,
 	sampleRate: unknown,
 	playbackRate: unknown,
-): number {
+) {
 	const frames = Math.max(1, nonNegativeInteger(durationFrames, 0));
 	const rate = normalizePlayAtSpeedRate(playbackRate);
 	return estimateAudacityEffectPeakBytes(
@@ -169,7 +169,7 @@ export function assertPlayAtSpeedStaffPadMemorySafe(
 	durationFrames: unknown,
 	sampleRate: unknown,
 	playbackRate: unknown,
-): number {
+) {
 	const estimatedBytes = estimatePlayAtSpeedStaffPadPeakBytes(durationFrames, sampleRate, playbackRate);
 	if (estimatedBytes <= PLAY_AT_SPEED_STAFFPAD_MEMORY_LIMIT_BYTES) return estimatedBytes;
 	throw Object.assign(new RangeError(

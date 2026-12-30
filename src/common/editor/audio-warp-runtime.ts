@@ -106,7 +106,7 @@ const TEXT_ENCODER = new TextEncoder();
 export const AUDIO_WARP_RENDER_PARITY_ERROR_FRAMES = 0.000_001;
 
 /** Fingerprint the canonical map used by playback, waveform, stretch, and render caches. */
-export function audioWarpMapFingerprint(value: unknown): string {
+export function audioWarpMapFingerprint(value: unknown) {
 	const map = normalizeAudioWarpMap(value);
 	const descriptor = [
 		'soundscaper-audio-warp-map',
@@ -125,7 +125,7 @@ export function evaluateAudioWarpSourceFrame(
 	projectValue: AudioWarpRuntimeProject,
 	clipValue: AudioWarpRuntimeClip,
 	timelineFrameValue: number,
-): Rational {
+) {
 	return createAudioWarpRuntimeEvaluator(projectValue, clipValue)
 		.sourceAtTimelineFrame(timelineFrameValue);
 }
@@ -156,7 +156,7 @@ export function audioWarpMinimumSourceSpanPerColumn(
 	projectValue: AudioWarpRuntimeProject,
 	clipValue: AudioWarpRuntimeClip,
 	options: Readonly<AudioWarpColumnProjectionOptions>,
-): number {
+) {
 	const evaluator = createAudioWarpRuntimeEvaluator(projectValue, clipValue);
 	const clipDuration = positiveSafeInteger(clipValue.durationFrames, 'audio warp clip duration');
 	const startFrame = nonNegativeSafeInteger(options?.startFrame, 'audio warp column start');

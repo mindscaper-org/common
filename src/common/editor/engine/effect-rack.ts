@@ -482,7 +482,7 @@ export function postEffectMessage(
 	return sequence;
 }
 
-export function safeMessageSequence(value: unknown, name: string): number {
+export function safeMessageSequence(value: unknown, name: string) {
 	const sequence = Number(value);
 	if (!Number.isSafeInteger(sequence) || sequence < 0) {
 		throw new RangeError(`${name} must be a non-negative safe integer.`);
@@ -490,7 +490,7 @@ export function safeMessageSequence(value: unknown, name: string): number {
 	return sequence;
 }
 
-export function disposeEffectNodeBindings(node: AudioNode): void {
+export function disposeEffectNodeBindings(node: AudioNode) {
 	releaseIdleEffectNode(node);
 	disposeAiDenoiseNode(node);
 	disposeAutoTuneNode(node);

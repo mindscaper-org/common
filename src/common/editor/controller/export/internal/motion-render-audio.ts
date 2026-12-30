@@ -21,7 +21,7 @@ export function createMotionRenderAudio(plan: MotionRenderPlan, lease: MotionRen
 		return Number(samples);
 	};
 	boundary(plan.frameCount);
-	return { async writeThroughFrame(frame: number, signal?: AbortSignal): Promise<void> {
+	return { async writeThroughFrame(frame: number, signal?: AbortSignal) {
 		const end = boundary(frame);
 		while (written < end) {
 			throwIfScapeAborted(signal);

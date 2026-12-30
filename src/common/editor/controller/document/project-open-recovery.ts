@@ -19,7 +19,7 @@ const blockedNames = new Set([
 ]);
 const blockedCodes = new Set(['STORE_CLOSED', 'STORE_BLOCKED', 'STORE_VERSION_STALE', 'ABORTED', 'DISPOSED', 'PROJECT_CHANGED', 'QUOTA_EXCEEDED', 'REIMPORT_REQUIRED']);
 
-export function isProjectOpenRecoveryBlocked(error: unknown): boolean {
+export function isProjectOpenRecoveryBlocked(error: unknown) {
 	if (!(error instanceof Error)) return false;
 	return blockedNames.has(error.name) || ('code' in error && blockedCodes.has(String(error.code)));
 }

@@ -12,7 +12,7 @@
  * kw.media in 2026.
  */
 
-export function audacityDynamicsLookaheadFrames(lookaheadMs: number, sampleRate: number): number {
+export function audacityDynamicsLookaheadFrames(lookaheadMs: number, sampleRate: number) {
 	return Math.trunc(lookaheadMs * sampleRate / 1_000);
 }
 
@@ -20,7 +20,7 @@ export function applyAudacityLookaheadEnvelopeInPlace(
 	envelope: Float64Array,
 	lookaheadFrames: number,
 	endExclusive: number,
-): void {
+) {
 	let nextGainReduction = 0;
 	let step = 0;
 	for (let index = endExclusive - 1; index >= 0; index -= 1) {

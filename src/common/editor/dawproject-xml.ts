@@ -75,7 +75,7 @@ export function xmlElement(
  * round-tripping form. Exponent notation is avoided because not every XML
  * consumer parses `1e-7` as xs:double claims it should.
  */
-export function formatXmlNumber(value: number): string {
+export function formatXmlNumber(value: number) {
 	if (!Number.isFinite(value)) throw new RangeError('XML numbers must be finite.');
 	const text = String(value);
 	const exponential = text.match(/^(-?)(\d+)(?:\.(\d+))?e([+-]?\d+)$/u);
@@ -89,7 +89,7 @@ export function formatXmlNumber(value: number): string {
 	return `${sign}${digits.slice(0, point)}.${digits.slice(point)}`;
 }
 
-export function serializeXmlDocument(root: XmlElement): string {
+export function serializeXmlDocument(root: XmlElement) {
 	const lines = [XML_DECLARATION];
 	serializeInto(root, 0, lines, ['']);
 	return `${lines.join('\n')}\n`;
@@ -114,7 +114,7 @@ function serializeInto(element: XmlElement, depth: number, lines: string[], inde
 }
 
 /** Escape for both attribute and element content; strip characters XML 1.0 cannot carry. */
-export function escapeXml(value: string): string {
+export function escapeXml(value: string) {
 	// Under /u, valid surrogate pairs remain whole; lone surrogates are removed.
 	// eslint-disable-next-line no-control-regex
 	return value.replace(/[&<>"\r\u0000-\u0008\u000B\u000C\u000E-\u001F\uD800-\uDFFF\uFFFE\uFFFF]/gu, (character) => {
@@ -218,7 +218,7 @@ export function parseXmlDocumentResult(text: string, limits: XmlParseLimits = DA
 	return root ? { root } : { error: new SyntaxError('The XML document has no root element.') };
 }
 
-export function childElement(element: XmlElement, name: string): XmlElement | null {
+export function childElement(element: XmlElement, name: string) {
 	return element.children.find((child) => child.name === name) ?? null;
 }
 
@@ -226,7 +226,7 @@ export function childElements(element: XmlElement, name: string): readonly XmlEl
 	return element.children.filter((child) => child.name === name);
 }
 
-export function attribute(element: XmlElement, name: string): string | null {
+export function attribute(element: XmlElement, name: string) {
 	return Object.hasOwn(element.attributes, name) ? element.attributes[name] : null;
 }
 

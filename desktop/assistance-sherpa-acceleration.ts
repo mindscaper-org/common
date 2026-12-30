@@ -58,7 +58,7 @@ export function createSherpaNativeExecutorV1(options: SherpaAccelerationOptions 
 }
 
 /** Current upstream objects use finalizers; also support explicit release APIs. */
-export function disposeSherpaNativeV1(value: Readonly<{ free?: () => void; dispose?: () => void }>): void {
+export function disposeSherpaNativeV1(value: Readonly<{ free?: () => void; dispose?: () => void }>) {
 	if (typeof value.free === 'function') value.free();
 	else if (typeof value.dispose === 'function') value.dispose();
 }

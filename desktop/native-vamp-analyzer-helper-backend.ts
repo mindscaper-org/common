@@ -159,7 +159,7 @@ class HelperVampAnalyzerInstance implements VampAnalyzerBackendInstance {
 		return captureVampAnalyzerBackendFeatures(answer.features, this.#outputs);
 	}
 
-	async cancel(reason: string): Promise<void> {
+	async cancel(reason: string) {
 		if (this.#closed) return;
 		this.#closing = true;
 		const error = Object.assign(
@@ -172,7 +172,7 @@ class HelperVampAnalyzerInstance implements VampAnalyzerBackendInstance {
 		this.#terminate();
 	}
 
-	async close(): Promise<void> {
+	async close() {
 		if (this.#closed || this.#closing) return;
 		this.#closing = true;
 		try {
@@ -231,7 +231,7 @@ class HelperVampAnalyzerInstance implements VampAnalyzerBackendInstance {
 		return value;
 	}
 
-	#receive(value: unknown): void {
+	#receive(value: unknown) {
 		let message: Record<string, unknown>;
 		try { message = plainRecord(value); }
 		catch (error) {
@@ -254,7 +254,7 @@ class HelperVampAnalyzerInstance implements VampAnalyzerBackendInstance {
 		else pending.resolve(message);
 	}
 
-	#helperSettled(error: Error): void {
+	#helperSettled(error: Error) {
 		if (!this.#closing && !this.#closed) this.#helperFailure = error;
 		this.#pending?.reject(error);
 		this.#pending = null;

@@ -170,7 +170,7 @@ export function edgeDestinationWidth(
 	tracks: readonly AudioTrackV21[],
 	trackWidths: ReadonlyMap<string, number>,
 	masterChannels: unknown,
-): number {
+) {
 	const destination = edge.destination;
 	if (destination.kind === 'master') return clamp(positiveInteger(masterChannels, 2), 1, 32);
 	if (destination.kind === 'mixer-node') return mixerStrip(graph, destination.id).channelCount;
@@ -187,7 +187,7 @@ export function mixerStrip(graph: MixerGraphV21, id: string): MixerStripV21 {
 	return strip;
 }
 
-export function excludedTrackEdge(edge: MixerEdgeV21, onlyTrackId: unknown): boolean {
+export function excludedTrackEdge(edge: MixerEdgeV21, onlyTrackId: unknown) {
 	return onlyTrackId != null
 		&& edge.kind !== 'sidechain'
 		&& edge.source.kind === 'track'

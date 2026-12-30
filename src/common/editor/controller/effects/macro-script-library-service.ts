@@ -116,6 +116,6 @@ export function createMacroScriptLibraryService(runtime: MacroScriptLibraryServi
 	}
 }
 
-export function createInitialMacroScriptLibrary(value?: unknown): MacroScriptLibraryState {
+export function createInitialMacroScriptLibrary(value?: unknown) {
 	return createMacroScriptLibrary(value);
 }

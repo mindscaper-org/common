@@ -431,7 +431,7 @@ function exactLiveHostInputs(
 
 export function createNativeMediaHelperJobRunner(
 	options: NativeMediaHelperJobRunnerOptions,
-): NativeMediaHelperJobRunner {
+) {
 	return new NativeMediaHelperJobRunner(options);
 }
 

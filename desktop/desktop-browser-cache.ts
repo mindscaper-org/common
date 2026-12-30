@@ -12,7 +12,7 @@ const CACHE_NAMES = Object.freeze([
 ]);
 
 /** Bind newly created Chromium caches before the browser opens its profile. */
-export function configureDesktopBrowserCachesSync(sessionDataRoot: string, cacheRoot: string): void {
+export function configureDesktopBrowserCachesSync(sessionDataRoot: string, cacheRoot: string) {
 	const pairs = desktopBrowserCacheMigrations(sessionDataRoot, cacheRoot);
 	ensureDirectorySync(sessionDataRoot);
 	ensureDirectorySync(join(cacheRoot, 'browser'));
@@ -32,7 +32,7 @@ export function configureDesktopBrowserCachesSync(sessionDataRoot: string, cache
 }
 
 /** Relocate old cache directories while retaining IndexedDB and OPFS in the data profile. */
-export async function migrateDesktopBrowserCaches(sessionDataRoot: string, cacheRoot: string): Promise<void> {
+export async function migrateDesktopBrowserCaches(sessionDataRoot: string, cacheRoot: string) {
 	const pairs = desktopBrowserCacheMigrations(sessionDataRoot, cacheRoot);
 	await ensureDirectory(sessionDataRoot);
 	await ensureDirectory(join(cacheRoot, 'browser'));

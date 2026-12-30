@@ -116,7 +116,7 @@ function compileExpressionEvents(relevant: readonly MidiFileEvent[]): readonly M
 }
 
 /** Use the final setup event at a frame before sounding notes at that frame. */
-export function midiExpressionStateIndex(states: readonly MidiExpressionState[], frame: number): number {
+export function midiExpressionStateIndex(states: readonly MidiExpressionState[], frame: number) {
 	let low = 0, high = states.length;
 	while (low < high) {
 		const middle = (low + high) >>> 1;
@@ -125,12 +125,12 @@ export function midiExpressionStateIndex(states: readonly MidiExpressionState[],
 	return Math.max(0, low - 1);
 }
 
-export function midiExpressionPhaseArea(state: MidiExpressionState, frame: number): number {
+export function midiExpressionPhaseArea(state: MidiExpressionState, frame: number) {
 	return state.pitchArea + (frame - state.frame) * state.bendRatio;
 }
 
 /** Key release remains authored data; a pedal extends only the sounding voice. */
-export function midiNoteSoundEnd(note: MidiNote, timeline: MidiExpressionTimeline): number {
+export function midiNoteSoundEnd(note: MidiNote, timeline: MidiExpressionTimeline) {
 	if (note.onsetStop?.kind === 'all-sound-off' && note.onsetStop.frame === note.startFrame
 		&& note.onsetStop.channel === note.channel) return note.startFrame;
 	if (note.onsetStop?.kind === 'all-notes-off' && note.onsetStop.frame === note.startFrame && note.onsetStop.channel === note.channel) {

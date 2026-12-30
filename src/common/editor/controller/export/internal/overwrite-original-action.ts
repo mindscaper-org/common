@@ -6,7 +6,7 @@ import { isObjectValue } from '../../../../foundation/object-value.ts';
 
 const originalOverwriteSettings = new WeakSet<object>();
 /** Identity authority exists only during the adapter's authorized same-file write. */
-export function isOriginalOverwriteSettings(value: unknown): boolean {
+export function isOriginalOverwriteSettings(value: unknown) {
 	return isObjectValue(value) && originalOverwriteSettings.has(value);
 }
 

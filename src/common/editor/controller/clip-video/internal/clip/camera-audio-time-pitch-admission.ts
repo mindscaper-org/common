@@ -11,7 +11,7 @@ export function assertCameraAudioDurationChange(
 	durationFrames: number,
 	copy: object,
 	videoLinks?: ReadonlySet<string>,
-): void {
+) {
 	if (durationFrames === clip.durationFrames || !clip.avLinkId) return;
 	if (videoLinks ? videoLinks.has(clip.avLinkId) : project.clips.some(peer => peer.kind === 'video' && peer.avLinkId === clip.avLinkId)) {
 		throw createLocalizedError(RangeError, copy, 'clipLinkedAudioDurationRequiresUnlink');

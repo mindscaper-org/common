@@ -255,7 +255,7 @@ export class DesktopPluginRegistry {
 	}
 
 	/** The user resolving a stable-id collision; nothing else may choose. */
-	select(installationId: string): void {
+	select(installationId: string) {
 		const [entry] = this.#locate(installationId);
 		entry.selected = installationId;
 	}
@@ -265,7 +265,7 @@ export class DesktopPluginRegistry {
 	 * digest behind this installation id, which is why a changed binary — a new
 	 * installation with a new id — is not covered by it.
 	 */
-	allow(installationId: string): void {
+	allow(installationId: string) {
 		const [, installation] = this.#locate(installationId);
 		if (this.#isQuarantined(installation.observation.binarySha256)) {
 			throw new PluginRegistryError('quarantined', 'A quarantined plug-in binary cannot be allowed.');
@@ -274,12 +274,12 @@ export class DesktopPluginRegistry {
 	}
 
 	/** Withdraws the allowance decision for exactly that digest. */
-	withdrawAllowance(installationId: string): void {
+	withdrawAllowance(installationId: string) {
 		this.#locate(installationId)[1].allowed = false;
 	}
 
 	/** Main-private: the exact binary digest behind one installation. */
-	installationDigest(installationId: string): string { return this.#locate(installationId)[1].observation.binarySha256; }
+	installationDigest(installationId: string) { return this.#locate(installationId)[1].observation.binarySha256; }
 
 	describe(): PluginRegistryView {
 		return Object.freeze({
@@ -297,7 +297,7 @@ export class DesktopPluginRegistry {
 	}
 
 	/** Main-private: the digest the durable quarantine is keyed by. */
-	digestFor(installationId: string): string {
+	digestFor(installationId: string) {
 		return this.#locate(installationId)[1].observation.binarySha256;
 	}
 	hostDescriptorFor(installationId: string): Readonly<PluginHostDescriptor> {
@@ -424,7 +424,7 @@ export class DesktopPluginRegistry {
 	}
 }
 
-export function entryIdFor(format: PluginFormat, stableId: string): string {
+export function entryIdFor(format: PluginFormat, stableId: string) {
 	return `e${createHash('sha256').update(`${format}\u0000${stableId}`).digest('hex').slice(0, 15)}`;
 }
 

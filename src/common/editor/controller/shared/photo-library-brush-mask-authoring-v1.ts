@@ -44,17 +44,17 @@ export class PhotoLibraryBrushMaskAuthoringV1 {
 			prepareAcknowledgement: preparePhotoLibraryBrushMaskAcknowledgementV1,
 			...(!!Object.hasOwn(input, 'signal') && { signal: field(input, 'signal', 'brush authoring options') as AbortSignal | undefined }) });
 	}
-	open(request: PhotoLibraryBrushMaskAuthoringOpenV1): Promise<void> { return this.#owner.open(request); }
+	open(request: PhotoLibraryBrushMaskAuthoringOpenV1) { return this.#owner.open(request); }
 	snapshot(): Readonly<PhotoLibraryBrushMaskAuthoringSnapshotV1> { return this.#owner.snapshot(); }
-	subscribe(listener: (view: Readonly<PhotoLibraryBrushMaskAuthoringSnapshotV1>) => void): () => void { return this.#owner.subscribe(listener); }
-	append(stroke: BrushMaskStrokeV1): void { this.#owner.append(stroke); }
-	undo(): void { this.#owner.undo(); }
-	redo(): void { this.#owner.redo(); }
-	withDisplay<Result>(consume: (alpha: Uint8Array<ArrayBuffer>, view: Readonly<PhotoLibraryBrushMaskDisplayV1>) => Result | Promise<Result>): Promise<Result> {
+	subscribe(listener: (view: Readonly<PhotoLibraryBrushMaskAuthoringSnapshotV1>) => void) { return this.#owner.subscribe(listener); }
+	append(stroke: BrushMaskStrokeV1) { this.#owner.append(stroke); }
+	undo() { this.#owner.undo(); }
+	redo() { this.#owner.redo(); }
+	withDisplay<Result>(consume: (alpha: Uint8Array<ArrayBuffer>, view: Readonly<PhotoLibraryBrushMaskDisplayV1>) => Result | Promise<Result>) {
 		return this.#owner.withDisplay(consume);
 	}
-	install(): Promise<Readonly<PhotoLibraryDevelopMaskRasterAcknowledgementV1>> { return this.#owner.install(); }
-	cancelAndJoin(): Promise<void> { return this.#owner.cancelAndJoin(); }
+	install() { return this.#owner.install(); }
+	cancelAndJoin() { return this.#owner.cancelAndJoin(); }
 }
 
 function admitReference(value: unknown) {

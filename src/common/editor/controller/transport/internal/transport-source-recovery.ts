@@ -16,7 +16,7 @@ export function createTransportSourceRecovery<Project>({
 	}
 	return {
 		prepareSources,
-		cancel(): boolean {
+		cancel() {
 			const attempt = pending;
 			pending = null;
 			attempt?.abort();

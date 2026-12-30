@@ -117,12 +117,12 @@ export async function prepareDirectCompressedDestination(
 /** Recover a late desktop chooser cancellation without reporting it as an encoding failure. */
 export function directCompressedCancellation(
 	error: unknown,
-): Readonly<Record<string, unknown>> | null {
+) {
 	return error instanceof DirectCompressedTargetCancelled ? error.result : null;
 }
 
 /** The direct route retains only the staged WAV, never a renderer-side encoded output Blob. */
-export function directCompressedStagingTemporaryBytes(plan: DirectCompressedPlan): number | null {
+export function directCompressedStagingTemporaryBytes(plan: DirectCompressedPlan) {
 	return captureContract(plan)?.stagingByteLength ?? null;
 }
 
@@ -237,7 +237,7 @@ function directCompressedDestination(
 	let committed = false;
 	let abortPromise: Promise<void> | null = null;
 	const destination: DirectCompressedDestination = Object.freeze({
-		async open(value: number): Promise<void> {
+		async open(value: number) {
 			assertSamePlan(contract, plan);
 			if (opening || writer || closed || committed || abortPromise) {
 				throw new Error(`The direct ${contract.label} destination cannot be opened.`);
@@ -259,7 +259,7 @@ function directCompressedDestination(
 				opening = false;
 			}
 		},
-		async write(chunk: Uint8Array): Promise<void> {
+		async write(chunk: Uint8Array) {
 			assertSamePlan(contract, plan);
 			if (!(chunk instanceof Uint8Array)) {
 				throw new TypeError(`Direct ${contract.label} output chunks must be Uint8Array bytes.`);
@@ -286,13 +286,13 @@ function directCompressedDestination(
 			assertSamePlan(contract, plan);
 			return destination;
 		},
-		abort(reason?: unknown): Promise<void> {
+		abort(reason?: unknown) {
 			if (committed) return Promise.resolve();
 			abortPromise ??= Promise.resolve().then(() => prepared?.abort(reason)).then(() => undefined);
 			return abortPromise;
 		},
-		bytesWritten(): number { return prepared?.bytesWritten() ?? 0; },
-		exactByteLength(): number | null { return exactByteLength; },
+		bytesWritten() { return prepared?.bytesWritten() ?? 0; },
+		exactByteLength() { return exactByteLength; },
 		async commit(): Promise<Readonly<Record<string, unknown>>> {
 			if (!prepared || !closed || committed || abortPromise || exactByteLength === null) {
 				throw new Error(`The direct ${contract.label} destination is not ready to commit.`);

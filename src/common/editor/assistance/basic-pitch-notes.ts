@@ -13,7 +13,7 @@ export const BASIC_PITCH_WINDOW_STEP = BASIC_PITCH_INPUT_SAMPLES - 30 * 256;
 const PITCHES = 88;
 
 /** Use the actual input-window clock rather than accumulating rounded output-frame durations. */
-export function basicPitchFrameSample(frame: number): number {
+export function basicPitchFrameSample(frame: number) {
 	return Math.floor(frame / BASIC_PITCH_RETAINED_FRAMES) * BASIC_PITCH_WINDOW_STEP
 		+ frame % BASIC_PITCH_RETAINED_FRAMES * 256;
 }
@@ -83,7 +83,7 @@ export function createBasicPitchNoteDecoder(frameCount: number, sampleCount: num
 		}
 	}
 	return {
-		push(frames: Float32Array, onsets: Float32Array): void {
+		push(frames: Float32Array, onsets: Float32Array) {
 			signal?.throwIfAborted();
 			if (finished || !(frames instanceof Float32Array) || !(onsets instanceof Float32Array)
 				|| frames.length < PITCHES || frames.length % PITCHES || onsets.length !== frames.length

@@ -60,18 +60,18 @@ export function readClipLoop(clip: object): ClipLoop | null {
 		? { periodFrames: period, offsetFrames: offset } : null;
 }
 
-export function clipCanLoop(clip: Pick<LoopAudioClip, 'kind' | 'anchor' | 'warpMap' | 'avLinkId'>): boolean {
+export function clipCanLoop(clip: Pick<LoopAudioClip, 'kind' | 'anchor' | 'warpMap' | 'avLinkId'>) {
 	return clip.kind === 'audio' && clip.anchor !== 'musical' && clip.warpMap == null && !clip.avLinkId;
 }
 
 /** Reaching the first boundary at the end still plays the media only once. */
-export function clipHasLoopRepeats(clip: ClipLoopCarrier & { readonly durationFrames: number }): boolean {
+export function clipHasLoopRepeats(clip: ClipLoopCarrier & { readonly durationFrames: number }) {
 	const loop = readClipLoop(clip);
 	return loop !== null && clip.durationFrames + loop.offsetFrames > loop.periodFrames;
 }
 
 /** Older projects and partial split clips may retain a loop without repeating. */
-export function normalizeInactiveClipLoop<Clip extends LoopAudioClip>(clip: Clip): Clip {
+export function normalizeInactiveClipLoop<Clip extends LoopAudioClip>(clip: Clip) {
 	return readClipLoop(clip) && !clipHasLoopRepeats(clip) ? { ...clip, ...clipLoopUpdateFields(clip, false) } : clip;
 }
 

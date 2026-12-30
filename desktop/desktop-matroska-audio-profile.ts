@@ -30,7 +30,7 @@ export function desktopMatroskaAudioProfile(bytes: Uint8Array) {
 	return decoders.length ? Object.freeze({ stream: track.index, decoders }) : null;
 }
 
-export function desktopMatroskaAudioCapabilityDecoders(bytes: Uint8Array): readonly string[] {
+export function desktopMatroskaAudioCapabilityDecoders(bytes: Uint8Array) {
 	// The format-only capability query has no selected media. Execution requires
 	// a real track table and resolves a codec-specific capability from it.
 	return bytes.length === 1 && bytes[0] === 0 ? QUERY_DECODERS : desktopMatroskaAudioProfile(bytes)?.decoders ?? [];

@@ -110,7 +110,7 @@ export function normalizeAssistanceEmbeddingV1(
 	return result;
 }
 
-export function assistanceSigmoidV1(value: number, label: string): number {
+export function assistanceSigmoidV1(value: number, label: string) {
 	if (!Number.isFinite(value)) throw new RangeError(`The ${label} logit is non-finite.`);
 	return Math.fround(value >= 0 ? 1 / (1 + Math.exp(-value))
 		: Math.exp(value) / (1 + Math.exp(value)));
@@ -137,7 +137,7 @@ export function assistanceNormalizedBoxV1(
 export function assistanceBoxIouV1(
 	left: Readonly<{ x: number; y: number; width: number; height: number }>,
 	right: Readonly<{ x: number; y: number; width: number; height: number }>,
-): number {
+) {
 	const intersectionWidth = Math.max(0,
 		Math.min(left.x + left.width, right.x + right.width) - Math.max(left.x, right.x));
 	const intersectionHeight = Math.max(0,

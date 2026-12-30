@@ -87,11 +87,11 @@ export function asSessionError(reason: unknown): NativeAudioSessionError {
 	return new NativeAudioSessionError('aborted', messageOf(reason) || 'The native audio operation was aborted.');
 }
 
-export function codeOf(error: unknown, fallbackCode: NativeAudioFailureCode): NativeAudioFailureCode {
+export function codeOf(error: unknown, fallbackCode: NativeAudioFailureCode) {
 	return error instanceof NativeAudioSessionError ? error.code : fallbackCode;
 }
 
-export function messageOf(error: unknown): string {
+export function messageOf(error: unknown) {
 	return thrownValueMessage(error);
 }
 

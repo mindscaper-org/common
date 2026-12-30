@@ -13,18 +13,18 @@ export interface CubeLutEffectPortV1 {
 }
 const PORTS = new WeakMap<object, Readonly<CubeLutEffectPortV1>>();
 const RETIREMENTS = new WeakMap<object, Map<object, () => Promise<void>>>(), CLOSING = new WeakMap<object, Promise<void>>();
-export function bindCubeLutEffectPortV1(owner: object, port: Readonly<CubeLutEffectPortV1>, resourceOwner: object = owner): void {
+export function bindCubeLutEffectPortV1(owner: object, port: Readonly<CubeLutEffectPortV1>, resourceOwner: object = owner) {
 	if (CLOSING.has(resourceOwner)) throw new Error('The LUT resource owner is retired.');
 	const close = port.close, retirements = RETIREMENTS.get(resourceOwner) ?? new Map<object, () => Promise<void>>();
 	if (typeof close !== 'function') throw new TypeError('The LUT action requires a captured retirement method.');
 	if (CLOSING.has(resourceOwner)) throw new Error('The LUT resource owner is retired.');
 	retirements.set(port, () => Reflect.apply(close, port, [])); RETIREMENTS.set(resourceOwner, retirements); PORTS.set(owner, port);
 }
-export function cubeLutEffectPortV1For(owner: object): Readonly<CubeLutEffectPortV1> | null { return PORTS.get(owner) ?? null; }
+export function cubeLutEffectPortV1For(owner: object) { return PORTS.get(owner) ?? null; }
 
 /** Storage is borrowed. The actual controller owner joins every bound action
  * before closing its store; its existing failure fence keeps storage open. */
-export function retireCubeLutEffectPortsV1(resourceOwner: object): Promise<void> {
+export function retireCubeLutEffectPortsV1(resourceOwner: object) {
 	const previous = CLOSING.get(resourceOwner); if (previous) return previous;
 	let resolve!: () => void, reject!: (error: unknown) => void;
 	const result = new Promise<void>((done, fail) => { resolve = done; reject = fail; }); CLOSING.set(resourceOwner, result);

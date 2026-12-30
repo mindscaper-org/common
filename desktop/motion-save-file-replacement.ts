@@ -12,7 +12,7 @@ export interface MotionSaveReplacementInput {
 export type MotionSaveFileReplacement = (input: MotionSaveReplacementInput) => Promise<void>;
 
 /** Windows supplies its handle-based replacement; POSIX retains native rename. */
-export async function replaceMotionSaveFile(input: MotionSaveReplacementInput, replace?: MotionSaveFileReplacement): Promise<void> {
+export async function replaceMotionSaveFile(input: MotionSaveReplacementInput, replace?: MotionSaveFileReplacement) {
 	if (replace) await replace(input);
 	else await rename(input.source, input.destination);
 }

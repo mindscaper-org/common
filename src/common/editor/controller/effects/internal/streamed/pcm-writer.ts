@@ -14,7 +14,7 @@ export function createStreamedPcmWriter(writer: EffectResultSourceWriter, width:
 	}
 	return {
 		get framesWritten() { return frames + fill; },
-		async write(channels: Float32Array[]): Promise<void> {
+		async write(channels: Float32Array[]) {
 			assertCurrent(); assertAudacityEffectOutput(channels);
 			if (channels.length !== width) throw new RangeError('Streamed output channel layout changed.');
 			if (fill === 0 && channels[0].length === chunkFrames) { append?.(channels); await writer.write(channels); assertCurrent(); frames += chunkFrames; return; }

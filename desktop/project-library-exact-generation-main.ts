@@ -252,7 +252,7 @@ export class FramescaperDesktopProjectLibraryExactGenerationMain {
 		} finally { await session.close(); }
 	}
 
-	async close(): Promise<void> {
+	async close() {
 		if (this.#closed) return;
 		this.#closed = true;
 		const sessions = [...this.#sessions];
@@ -309,7 +309,7 @@ class ExactGenerationSession implements FramescaperDesktopProjectLibraryExactGen
 	get activePublication(): boolean {
 		return this.#publication !== null || this.#beginningPublication || this.#finishingPublication;
 	}
-	claimProjectWriteFence(projectId: string): string { this.#assertOpen(); return this.#writeFences.claim(projectId); }
+	claimProjectWriteFence(projectId: string) { this.#assertOpen(); return this.#writeFences.claim(projectId); }
 	checkProjectWriteFence(value: unknown): Promise<boolean> {
 		return this.#admit(async () => {
 			const request = closedRecord(value, CHECK_FENCE_FIELDS, `${this.#configuration.label} write fence check`);
@@ -339,7 +339,7 @@ class ExactGenerationSession implements FramescaperDesktopProjectLibraryExactGen
 		});
 	}
 
-	readProjectBundle(projectId: string): Promise<unknown> {
+	readProjectBundle(projectId: string) {
 		return this.#admit(async () => {
 			const row = readRow(this.#database, projectId);
 			if (!row) return null;
@@ -407,7 +407,7 @@ class ExactGenerationSession implements FramescaperDesktopProjectLibraryExactGen
 		});
 	}
 
-	finishPublication(value: unknown): Promise<unknown> {
+	finishPublication(value: unknown) {
 		return this.#admit(async () => {
 			const publication = this.#active(value, COMPLETION_FIELDS);
 			if (this.#finishingPublication) throw new Error(`${this.#configuration.label} publication is already finishing`);
@@ -431,7 +431,7 @@ class ExactGenerationSession implements FramescaperDesktopProjectLibraryExactGen
 		});
 	}
 
-	abortPublication(value: unknown): Promise<boolean> {
+	abortPublication(value: unknown) {
 		return this.#admit(async () => {
 			const publication = this.#active(value, COMPLETION_FIELDS);
 			this.#publication = null;
@@ -450,7 +450,7 @@ class ExactGenerationSession implements FramescaperDesktopProjectLibraryExactGen
 		});
 	}
 
-	duplicateProject(value: unknown): Promise<unknown> {
+	duplicateProject(value: unknown) {
 		return this.#admit(async () => {
 			if (this.activePublication) throw new Error(`${this.#configuration.label} session already owns a publication`);
 			const request = closedRecord(value, DUPLICATE_FIELDS, `${this.#configuration.label} duplicate request`);
@@ -508,9 +508,9 @@ class ExactGenerationSession implements FramescaperDesktopProjectLibraryExactGen
 		});
 	}
 
-	close(): Promise<void> { return this.#retire(false); }
-	revoke(): Promise<void> { return this.#retire(true); }
-	#retire(invalidateBeforeDrain: boolean): Promise<void> {
+	close() { return this.#retire(false); }
+	revoke() { return this.#retire(true); }
+	#retire(invalidateBeforeDrain: boolean) {
 		const publicationId = this.#publication?.publicationId ?? null;
 		if (invalidateBeforeDrain) this.#publication = null;
 		return this.#admission.close(async () => {
@@ -531,7 +531,7 @@ class ExactGenerationSession implements FramescaperDesktopProjectLibraryExactGen
 		return this.#publication;
 	}
 
-	#assertCurrent(publicationId: string, projectId: string, writeFence: string | null): void {
+	#assertCurrent(publicationId: string, projectId: string, writeFence: string | null) {
 		this.#assertAdmitted();
 		if (writeFence !== null) this.#writeFences.assertCurrent(projectId, writeFence);
 		if (this.#publication?.publicationId !== publicationId) {

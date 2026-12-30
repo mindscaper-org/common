@@ -307,7 +307,7 @@ export function createProjectFileSaving<Project extends FileSavingProject>(d: De
 	}
 }
 
-export async function releaseProjectFileWriteLease(lease: ProjectFileWriteLease): Promise<void> {
+export async function releaseProjectFileWriteLease(lease: ProjectFileWriteLease) {
 	try { await lease.release(); }
 	finally { await Promise.resolve(lease.finished).catch(() => undefined); }
 }

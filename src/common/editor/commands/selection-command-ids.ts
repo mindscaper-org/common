@@ -11,7 +11,7 @@ interface SelectionInventory {
 }
 
 /** Preserve first missing ID diagnostics while indexing the larger selections. */
-export function assertSelectionInventory(project: SelectionInventory, trackIds: readonly string[], clipIds: readonly string[]): void {
+export function assertSelectionInventory(project: SelectionInventory, trackIds: readonly string[], clipIds: readonly string[]) {
 	if (trackIds.length > 4) {
 		const trackById = firstById(project.tracks);
 		for (const trackId of trackIds) requireIndexedTrack(trackById, trackId);

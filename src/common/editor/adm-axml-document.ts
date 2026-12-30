@@ -283,13 +283,13 @@ function requireDefined(reference: string, ids: ReadonlySet<string>) {
 	if (!ids.has(reference.toUpperCase())) throw new Error(`ADM reference ${reference} is not defined in AXML.`);
 }
 
-export function requireFormatDefined(reference: string, ids: ReadonlyMap<string, string>): void {
+export function requireFormatDefined(reference: string, ids: ReadonlyMap<string, string>) {
 	if (!isCommonDefinition(reference) && !ids.has(reference.toUpperCase())) {
 		throw new Error(`Custom ADM reference ${reference} is not defined in AXML.`);
 	}
 }
 
-export function isCommonDefinition(reference: string): boolean {
+export function isCommonDefinition(reference: string) {
 	const match = /^(?:A[PC]_([0-9A-Fa-f]{4})([0-9A-Fa-f]{4})|AT_([0-9A-Fa-f]{4})([0-9A-Fa-f]{4})_[0-9A-Fa-f]{2})$/u.exec(reference);
 	const typeLabel = match?.[1] ?? match?.[3];
 	const definitionValue = match?.[2] ?? match?.[4];
@@ -326,7 +326,7 @@ function freezeTrackUid(value: TrackUidBuilder): AdmTrackUid {
 	return Object.freeze({ uid: value.uid, trackRef: value.trackRef, trackRefKind: value.trackRefKind, packRef: value.packRef });
 }
 
-export function boundedString(value: unknown, field: string, maximumBytes: number, allowControls = false): string {
+export function boundedString(value: unknown, field: string, maximumBytes: number, allowControls = false) {
 	if (typeof value !== 'string') throw new TypeError(`${field} must be a string.`);
 	if (!allowControls && /[\u0000-\u001f\u007f]/u.test(value)) throw new RangeError(`${field} cannot contain NUL or control characters.`);
 	if (value.includes('\0')) throw new RangeError(`${field} cannot contain NUL.`);
@@ -370,9 +370,9 @@ export function byteView(input: Uint8Array | ArrayBuffer | ArrayBufferView, fiel
 	throw new TypeError(`${field} must be bytes.`);
 }
 
-export function equalId(left: string, right: string): boolean { return left.toUpperCase() === right.toUpperCase(); }
+export function equalId(left: string, right: string) { return left.toUpperCase() === right.toUpperCase(); }
 
-export function sameIds(left: readonly string[], right: readonly string[]): boolean { return left.length === right.length && left.every((value, index) => equalId(value, right[index] ?? '')); }
+export function sameIds(left: readonly string[], right: readonly string[]) { return left.length === right.length && left.every((value, index) => equalId(value, right[index] ?? '')); }
 
 function addUnique(values: string[], value: string, field: string, referenceIds: Map<string[], Set<string>>) {
 	let ids = referenceIds.get(values);

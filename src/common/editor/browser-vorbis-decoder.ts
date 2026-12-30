@@ -4,14 +4,14 @@ import type { BrowserContainerAudioSample } from './browser-container-audio-deco
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /** Qualify the maintained native backend; other browsers retain packet decoding. */
-export function admitsNativeSurroundVorbisBackend(userAgent: unknown = globalThis.navigator?.userAgent): boolean {
+export function admitsNativeSurroundVorbisBackend(userAgent: unknown = globalThis.navigator?.userAgent) {
 	return typeof userAgent === 'string' && /^Mozilla\/5\.0\s/u.test(userAgent)
 		&& /\bAppleWebKit\/\d+(?:\.\d+)*\b/u.test(userAgent) && /\bSafari\/\d+/u.test(userAgent)
 		&& !/\b(?:Chrome|HeadlessChrome|Chromium|Edg|OPR|Firefox|CriOS|FxiOS|iPhone|iPad|iPod)\b/iu.test(userAgent);
 }
 
 /** A successful support advertisement cannot make this backend's stalled packets usable. */
-export function assertVorbisPacketDecoder(channelCount: number): void {
+export function assertVorbisPacketDecoder(channelCount: number) {
 	if (isSafeIntegerInRange(channelCount, 3, 8) && admitsNativeSurroundVorbisBackend()) {
 		throw new RangeError('This browser cannot import this surround Vorbis source. Convert it to WAV or FLAC, or use another supported browser.');
 	}

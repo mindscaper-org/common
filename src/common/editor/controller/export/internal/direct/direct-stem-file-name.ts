@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-export function isFlatStemFileName(value: string, suffix: string): boolean {
+export function isFlatStemFileName(value: string, suffix: string) {
 	return value.length > suffix.length
 		&& value.toLowerCase().endsWith(suffix)
 		&& value !== '.'

@@ -25,11 +25,11 @@ export function unavailableWebVcrCapability(
 	return Object.freeze({ status: 'unavailable', reason, detail });
 }
 
-export function framescaperCaptureWorkActive(phase: CapturePhase): boolean {
+export function framescaperCaptureWorkActive(phase: CapturePhase) {
 	return ['armed', 'countdown', 'recording', 'paused', 'finalizing'].includes(phase);
 }
 
-export function webVcrErrorMessage(error: unknown): string {
+export function webVcrErrorMessage(error: unknown) {
 	return thrownValueMessage(error);
 }
 

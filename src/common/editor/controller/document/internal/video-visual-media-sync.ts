@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import type { ProjectVisualSource, VideoVisual, VideoVisualRecord, VideoVisualRetirementOptions, VideoVisualSynchronizationOptions } from '../project-visual-types.ts';
 
-export function videoVisualMediaIdentity(source: ProjectVisualSource): string {
+export function videoVisualMediaIdentity(source: ProjectVisualSource) {
 	return JSON.stringify([source.storageKey || source.id, source.contentSha256 ?? null]);
 }
 

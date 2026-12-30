@@ -16,7 +16,7 @@ const worklet = createAudioWorkletLoadOnce(async context => {
 	modules.set(context, module);
 });
 
-export async function ensureAutoTuneWorklet(context: BaseAudioContext): Promise<void> {
+export async function ensureAutoTuneWorklet(context: BaseAudioContext) {
 	if (!context.audioWorklet?.addModule || typeof globalThis.AudioWorkletNode !== 'function') throw new Error('This browser cannot run Automatic pitch correction in realtime.');
 	await worklet.ensure(context);
 }
@@ -40,7 +40,7 @@ export function createAutoTuneNode(context: BaseAudioContext, WorkletNode: Workl
 	return node;
 }
 
-export function disposeAutoTuneNode(node: AudioNode): void {
+export function disposeAutoTuneNode(node: AudioNode) {
 	const processor = node as AudioWorkletNode;
 	if (!nodes.delete(processor)) return;
 	try { processor.port.postMessage({ type: 'dispose' }); }

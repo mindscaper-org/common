@@ -65,7 +65,7 @@ export function persistedLinkedVideoFileIdentityFromStat(
 export function samePersistedLinkedVideoFileIdentity(
 	left: PersistedLinkedVideoFileIdentity,
 	right: PersistedLinkedVideoFileIdentity,
-): boolean {
+) {
 	return left.dev === right.dev && left.ino === right.ino && left.size === right.size
 		&& left.mtimeMs === right.mtimeMs && left.ctimeMs === right.ctimeMs;
 }
@@ -211,7 +211,7 @@ export class FileDesktopLinkedVideoLocatorRegistry implements DesktopLinkedVideo
 
 export function normalizePersistedLinkedVideoLocator(
 	value: unknown,
-): Readonly<PersistedLinkedVideoLocator> {
+) {
 	return normalizePersistedLocator(value, true);
 }
 

@@ -105,7 +105,7 @@ export class FramescaperNativeMediaQueueDispatcherV3 {
 		return this.#disposal;
 	}
 
-	async control(record: NativeQueueRecordV3, action: 'pause' | 'resume' | 'cancel' | 'retry'): Promise<void> {
+	async control(record: NativeQueueRecordV3, action: 'pause' | 'resume' | 'cancel' | 'retry') {
 		if (action === 'pause' || action === 'cancel') {
 			const active = this.#activeAbort.get(record.jobId);
 			if (active && !active.signal.aborted) { active.abort(); return; }
@@ -159,7 +159,7 @@ export class FramescaperNativeMediaQueueDispatcherV3 {
 		}
 	}
 
-	async #waitForCompletionOrWake(): Promise<void> {
+	async #waitForCompletionOrWake() {
 		const wake = new Promise<void>((resolve) => {
 			this.#wake = resolve;
 			if (this.#wakeRequested) resolve();

@@ -15,7 +15,7 @@ const targets = new WeakMap<ScheduledParameterRegistry, ControlTarget[]>();
 /** Each graph owns its MIDI schedules; sibling graphs in one context never
  * receive each other's seek, render or loop windows. */
 export function registerAutoTuneControl(registry: ScheduledParameterRegistry | undefined,
-	port: Pick<MessagePort, 'postMessage'>, trackId: string, latencyFrames: number): void {
+	port: Pick<MessagePort, 'postMessage'>, trackId: string, latencyFrames: number) {
 	if (!registry || !trackId) return;
 	const entries = targets.get(registry) ?? [];
 	entries.push({ port, trackId, latencyFrames });
@@ -52,7 +52,7 @@ export function initialAutoTuneControlSchedules(context: object, trackId: string
 }
 
 export function scheduleAutoTuneControls(project: EngineProject, registry: ScheduledParameterRegistry | null,
-	options: ControlWindow): void {
+	options: ControlWindow) {
 	const registered = registry && targets.get(registry);
 	if (!registered?.length) return;
 	const schedule = prepareControlWindow(project, options);

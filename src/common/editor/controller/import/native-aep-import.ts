@@ -71,8 +71,8 @@ export function createNativeAepImportService(ports: Readonly<{
 			const retainedAssets = new Map(project.assets.map(asset => [asset.id, asset]));
 			preparations.set(prepared, { bodies: bodies.map(({ asset, body }) => ({ asset: retainedAssets.get(asset.id)!, body })), state: 'ready' }); return prepared;
 		},
-		needsCleanup(prepared: PreparedNativeAepImport): boolean { return preparations.get(prepared)?.state === 'cleanup-failed'; },
-		async retryCleanup(prepared: PreparedNativeAepImport): Promise<void> {
+		needsCleanup(prepared: PreparedNativeAepImport) { return preparations.get(prepared)?.state === 'cleanup-failed'; },
+		async retryCleanup(prepared: PreparedNativeAepImport) {
 			const retained = preparations.get(prepared); if (retained?.state !== 'cleanup-failed' || !retained.cleanup) throw new Error('No pending AEP cleanup.');
 			await retained.cleanup(); delete retained.cleanup; retained.state = 'ready';
 		},

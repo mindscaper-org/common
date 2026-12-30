@@ -19,7 +19,7 @@ export interface LocaleProjectHandoffResources {
 }
 
 /** Carry the current document across an interface-language reload in this tab. */
-export function rememberLocaleProjectHandoff(resources: LocaleProjectHandoffResources, productId: string, projectId: unknown, destination: string): void {
+export function rememberLocaleProjectHandoff(resources: LocaleProjectHandoffResources, productId: string, projectId: unknown, destination: string) {
 	if (!isNonEmptyString(projectId)) return;
 	const storage = tabStorage(resources);
 	const href = resources.location()?.href;

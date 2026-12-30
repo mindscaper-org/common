@@ -22,9 +22,9 @@ export function retainCpuProfileInstrumentation(): () => void {
 	return () => { Atomics.store(owned, 0, 0); if (control === owned) control = null; };
 }
 
-export function cpuProfileControl(): SharedArrayBuffer | undefined { return control?.buffer; }
+export function cpuProfileControl() { return control?.buffer; }
 
-export async function ensureCpuProfileWorklet(context: BaseAudioContext): Promise<void> {
+export async function ensureCpuProfileWorklet(context: BaseAudioContext) {
 	if (control && 'state' in context && context.constructor.name !== 'OfflineAudioContext') await worklet.ensure(context);
 }
 

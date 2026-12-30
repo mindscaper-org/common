@@ -34,7 +34,7 @@ export function linkedOriginalMimeType(
 	value: unknown,
 	name: string,
 	label = 'A linked-original locator',
-): string {
+) {
 	if (typeof value !== 'string' || value.length > 128) {
 		throw new TypeError(`${label} has an invalid MIME type.`);
 	}
@@ -48,7 +48,7 @@ export function linkedOriginalMimeType(
 	throw new TypeError(`${label} requires canonical linked PCM audio metadata.`);
 }
 
-export function boundedLimit(value: number, maximum: number, label: string): number {
+export function boundedLimit(value: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || value < 1 || value > maximum) {
 		throw new RangeError(`${label} must be a positive integer no greater than ${maximum}.`);
 	}
@@ -62,7 +62,7 @@ export function requiredLocatorOwner(value: unknown): object {
 	return value;
 }
 
-export function absoluteLinkedOriginalPath(value: unknown): string {
+export function absoluteLinkedOriginalPath(value: unknown) {
 	if (typeof value !== 'string' || !isAbsolute(value) || value.includes('\0')) {
 		throw new TypeError('A linked-video locator requires an absolute file path.');
 	}
@@ -78,18 +78,18 @@ export function linkedOriginalDisplayName(value: unknown): string {
 	return value;
 }
 
-export function linkedOriginalOpaqueToken(value: unknown, message: string): string {
+export function linkedOriginalOpaqueToken(value: unknown, message: string) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) throw new TypeError(message);
 	return value;
 }
 
-export function nullableLocatorRevision(value: unknown): string | null {
+export function nullableLocatorRevision(value: unknown) {
 	return value === null
 		? null
 		: linkedOriginalOpaqueToken(value, 'Invalid linked-video locator revision.');
 }
 
-export function linkedOriginalReadTimestamp(value: number): number {
+export function linkedOriginalReadTimestamp(value: number) {
 	if (typeof value !== 'number') throw new RangeError('Linked-video modification time is invalid.');
 	const timestamp = Math.max(0, Math.trunc(value));
 	if (!Number.isSafeInteger(timestamp)) throw new RangeError('Linked-video modification time is invalid.');

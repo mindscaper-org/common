@@ -17,6 +17,6 @@ export function resolveTimelineAnnotationRegionRange(project: RegionProject, req
 	return { startFrame, endFrame };
 }
 
-export function timelineFrame(value: unknown, name: string): number {
+export function timelineFrame(value: unknown, name: string) {
 	return requireNonNegativeSafeInteger(value, name);
 }

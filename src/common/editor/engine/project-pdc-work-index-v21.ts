@@ -64,7 +64,7 @@ export function orderPdcVertices(
 class LexicalFrontier {
 	#values: string[] = [];
 	get size(): number { return this.#values.length; }
-	push(value: string): void {
+	push(value: string) {
 		let index = this.#values.length;
 		this.#values.push(value);
 		while (index > 0) {
@@ -76,7 +76,7 @@ class LexicalFrontier {
 		}
 		this.#values[index] = value;
 	}
-	pop(): string {
+	pop() {
 		const result = this.#values[0];
 		const last = this.#values.pop()!;
 		if (!this.#values.length) return result;

@@ -33,7 +33,7 @@ export interface ExplicitTrackPlacement {
 	readonly parentIndex?: number;
 }
 
-export function hasNonemptyFolderHierarchy(project: object): boolean {
+export function hasNonemptyFolderHierarchy(project: object) {
 	const folders = (project as FolderedTrackProject).trackFolders;
 	return isNonEmptyArray(folders);
 }
@@ -80,7 +80,7 @@ export function folderAwareInsertTrackNode(
 }
 
 /** Drop the hierarchy nodes of tracks the flat handler already removed. */
-export function folderAwareRemoveTrackNodes(project: object, trackIds: readonly string[]): void {
+export function folderAwareRemoveTrackNodes(project: object, trackIds: readonly string[]) {
 	const candidate = markFolderAware(project);
 	const removed = new Set(trackIds.map(String));
 	for (const sequence of candidate.sequences) {
@@ -102,7 +102,7 @@ export function folderAwareReorderTrack(
 	project: object,
 	trackId: string,
 	flatIndex: number,
-): void {
+) {
 	const candidate = markFolderAware(project);
 	const fromIndex = candidate.tracks.findIndex((track) => String(track.id) === trackId);
 	const neighbor = candidate.tracks[flatIndex];

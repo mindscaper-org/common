@@ -105,7 +105,7 @@ export function registerDesktopAudioCodecMainIpc<Owner extends object>(
 			const owner = owned(ownerValue);
 			return queue.revokeOwner(owner);
 		},
-		dispose(): Promise<void> {
+		dispose() {
 			if (disposal !== null) return disposal;
 			disposed = true;
 			for (const channel of registered) options.removeHandler(channel);

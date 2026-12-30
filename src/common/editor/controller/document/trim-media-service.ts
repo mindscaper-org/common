@@ -129,7 +129,7 @@ export interface TrimMediaProjectResult {
 }
 
 /** What trimming would discard, without writing anything. */
-export function planProjectTrim(request: TrimMediaProjectRequest): TrimMediaPlan {
+export function planProjectTrim(request: TrimMediaProjectRequest) {
 	return createTrimMediaPlan({
 		project: request.project,
 		...(request.handleFrames !== undefined && { handleFrames: request.handleFrames }),
@@ -313,7 +313,7 @@ async function writeManaged(
 	}
 }
 
-export function canTrimManagedAudio(project: Readonly<Record<string, unknown>>, store: TrimMediaStore): boolean {
+export function canTrimManagedAudio(project: Readonly<Record<string, unknown>>, store: TrimMediaStore) {
 	return project.schemaFamily === 'soundscaper' && hasPcmStore(store) && projectSources(project).some(source => source.kind === 'audio');
 }
 

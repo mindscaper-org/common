@@ -54,7 +54,7 @@ export class WineVst3Preferences {
 	}
 
 	get enabled(): boolean { return this.supported && this.#enabled; }
-	ready(): Promise<void> {
+	ready() {
 		this.#ready ??= this.supported ? this.#refresh() : Promise.resolve();
 		return this.#ready;
 	}
@@ -99,7 +99,7 @@ export class WineVst3Preferences {
 		this.#tail = pending.catch(() => undefined);
 		return pending;
 	}
-	async #refresh(): Promise<void> {
+	async #refresh() {
 		this.#wine = await (this.#options.probe?.(this.#selectedPath)
 			?? discoverExternalWine({ selectedPath: this.#selectedPath }));
 		this.#payload = null;
@@ -110,7 +110,7 @@ export class WineVst3Preferences {
 		} catch { /* Missing or changed bridge files are unavailable, never silently replaced. */ }
 		await this.#writeRuntimeCache().catch(() => { this.#payload = null; });
 	}
-	async #writeRuntimeCache(): Promise<void> {
+	async #writeRuntimeCache() {
 		const configuration = this.enabled && this.#wine.state === 'ready' && this.#payload
 			? { wine: this.#wine, ...this.#payload } : null;
 		await this.#options.persist(join(this.#options.userDataPath, 'wine-vst3-runtime-v1.json'), JSON.stringify(configuration));

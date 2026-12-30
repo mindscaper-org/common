@@ -70,7 +70,7 @@ const NORMALIZED_CURVES = new WeakMap<object, CompiledInterpolationCurve | null>
 export function normalizeAutomationLaneV21(
 	value: unknown,
 	options: AutomationLaneNormalizationOptionsV21 = {},
-): AutomationLaneV21 {
+) {
 	return normalizeLane(value, options, AUTOMATION_LANE_MAXIMUM_POINTS_V21, 'automation lane');
 }
 
@@ -93,7 +93,7 @@ export function prepareAutomationLaneForSchedulingV21(
 export function normalizeAutomationLaneCaptureV21(
 	value: unknown,
 	options: AutomationLaneNormalizationOptionsV21 = {},
-): AutomationLaneV21 {
+) {
 	return normalizeLane(
 		value,
 		options,
@@ -144,7 +144,7 @@ export function evaluateAutomationLaneAtFrameV21(
 	value: AutomationLaneV21,
 	frameValue: number,
 	options: AutomationLaneFrameOptionsV21,
-): number {
+) {
 	const lane = normalizedLane(value);
 	const frame = requireNonNegativeSafeInteger(frameValue, 'frame', true);
 	const sampleRate = positiveSafeInteger(options.sampleRate, 'sampleRate');

@@ -40,7 +40,7 @@ export function acquirePhotoLibraryWorkflowSlotV1(current: PhotoLibraryWorkflowS
 }
 
 /** Idempotent retirement fences synchronously, then joins destinations, late factories and native close. */
-export function retirePhotoLibraryWorkflowSlotV1(current: PhotoLibraryWorkflowSlotV1, cancelDestinations: () => Promise<void>): Promise<void> {
+export function retirePhotoLibraryWorkflowSlotV1(current: PhotoLibraryWorkflowSlotV1, cancelDestinations: () => Promise<void>) {
 	if (current.retirement) return current.retirement;
 	let resolve!: () => void, reject!: (error: unknown) => void;
 	const closing = new Promise<void>((yes, no) => { resolve = yes; reject = no; });
@@ -63,7 +63,7 @@ export function retirePhotoLibraryWorkflowSlotV1(current: PhotoLibraryWorkflowSl
 }
 
 /** All owners settle before a cleanup failure can release a replacement generation. */
-export async function joinPhotoLibraryRetirementV1(owners: readonly (Promise<void> | null)[]): Promise<void> {
+export async function joinPhotoLibraryRetirementV1(owners: readonly (Promise<void> | null)[]) {
 	const settled = await Promise.allSettled(owners), errors = settled.flatMap(result => result.status === 'rejected' ? [result.reason as unknown] : []);
 	if (errors.length === 1) throw errors[0];
 	if (errors.length) throw new AggregateError(errors, 'Photo library generation cleanup failed.');

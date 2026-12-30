@@ -10,7 +10,7 @@ function bounded(value: number, minimum: number, maximum: number) {
 
 /** Includes private DSP/PDC and all immutable-plan copies in UI and workers. */
 export function parallelStackMemoryBytes(tasks: readonly ParallelStackTask[], planeCount: number,
-	blockFrames: number, bankCount: number, workerCount: number): number {
+	blockFrames: number, bankCount: number, workerCount: number) {
 	let state = 0;
 	let descriptors = 65536;
 	for (const task of tasks) {

@@ -74,7 +74,7 @@ export async function nativeSurroundOpusAdmission(file: Blob, options: Readonly<
 
 /** Check the native result before canonicalization, source writes, or command publication. */
 export function assertNativeSurroundOpusGeometry(decoded: Readonly<{ sampleRate: number; numberOfChannels: number; length: number }>,
-	admission: NativeSurroundOpusAdmission | null): void {
+	admission: NativeSurroundOpusAdmission | null) {
 	if (!admission) return;
 	if (decoded.sampleRate !== admission.sampleRate || decoded.numberOfChannels !== admission.channelCount
 		|| decoded.length !== admission.frameCount || decoded.length * decoded.numberOfChannels * 4 > MAXIMUM_PCM_BYTES) {

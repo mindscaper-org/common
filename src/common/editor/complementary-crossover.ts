@@ -34,13 +34,13 @@ export class ComplementaryCrossover {
 		return k / (1 + k);
 	}
 
-	configure(frequency: number): void {
+	configure(frequency: number) {
 		if (Object.is(frequency, this.frequency)) return;
 		this.target = this.design(frequency);
 		this.frequency = frequency;
 		this.smoothingActive = true;
 	}
-	tick(): void {
+	tick() {
 		if (!this.smoothingActive) return;
 		const next = this.coefficient + this.smoothing * (this.target - this.coefficient);
 		// The recurrence can stop changing before it reaches its exact target.
@@ -50,14 +50,14 @@ export class ComplementaryCrossover {
 			this.feedback = 1 - 2 * next;
 		}
 	}
-	low(input: number, channel: number): number {
+	low(input: number, channel: number) {
 		const result = this.coefficient * (input + this.previous[channel])
 			+ this.feedback * this.state[channel];
 		this.previous[channel] = input;
 		this.state[channel] = result;
 		return result;
 	}
-	reset(): void {
+	reset() {
 		this.previous.fill(0);
 		this.state.fill(0);
 		this.coefficient = this.target;

@@ -60,7 +60,7 @@ export function validateSoundscaperDeliveryDestinationV1(
 export function assertSoundscaperDeliveryPublicationDestinationV1(
 	result: SoundscaperDeliveryResultV1,
 	destination: SoundscaperDeliveryDestinationV1,
-): void {
+) {
 	if (result.publication.fileName !== destination.fileName) {
 		throw contractError('The Soundscaper delivery publication file name does not match its destination.');
 	}

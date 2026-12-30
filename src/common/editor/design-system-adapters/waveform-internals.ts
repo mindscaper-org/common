@@ -188,7 +188,7 @@ export function selectWaveformPeakLevel(
 export function waveformPeakLevelForResolution(
 	peaks: unknown,
 	sourceSamplesPerPixel: number,
-): ValidatedPeakLevel | null {
+) {
 	return selectWaveformPeakLevel(
 		validateWaveformPeakLevels(peaks).levels,
 		sourceSamplesPerPixel,

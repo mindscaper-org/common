@@ -21,7 +21,7 @@ interface TreeReceipt {
 const digestBuffer = Buffer.allocUnsafe(1024 * 1024);
 
 /** Receipts are made after authenticated installation, and saved before tests can mutate the tree. */
-export function recordVerifiedInputTree(options: VerifiedTreeOptions): void {
+export function recordVerifiedInputTree(options: VerifiedTreeOptions) {
 	if (inside(options.root, options.receipt)) throw new Error('A tree receipt must be outside its input tree.');
 	const receipt: TreeReceipt = { schemaVersion: 1, identity: options.identity, entries: inventory(options) };
 	mkdirSync(dirname(options.receipt), { recursive: true });
@@ -29,7 +29,7 @@ export function recordVerifiedInputTree(options: VerifiedTreeOptions): void {
 }
 
 /** A stale or damaged restored tree always falls back to a fresh authenticated installation. */
-export function verifyInputTree(options: VerifiedTreeOptions): boolean {
+export function verifyInputTree(options: VerifiedTreeOptions) {
 	try {
 		const metadata = lstatSync(options.receipt);
 		if (!metadata.isFile() || metadata.size > 16 * 1024 * 1024) return false;
@@ -76,7 +76,7 @@ function inventory(options: VerifiedTreeOptions): readonly TreeEntry[] {
 	return entries;
 }
 
-export function fileDigest(path: string): string {
+export function fileDigest(path: string) {
 	if (!lstatSync(path).isFile()) throw new Error(`Digest input must be a regular file: ${path}`);
 	const hash = createHash('sha256');
 	const descriptor = openSync(path, 'r');

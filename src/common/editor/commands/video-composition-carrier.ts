@@ -38,7 +38,7 @@ export function detachVideoCompositionCarrier<Result extends DataRecord>(
 }
 
 /** Legacy clips without the field compare equal; mixed or unequal carriers do not. */
-export function videoCompositionCarriersEqual(left: unknown, right: unknown): boolean {
+export function videoCompositionCarriersEqual(left: unknown, right: unknown) {
 	const leftComposition = optionalComposition(left, 'left video clip');
 	const rightComposition = optionalComposition(right, 'right video clip');
 	if (leftComposition === undefined || rightComposition === undefined) {

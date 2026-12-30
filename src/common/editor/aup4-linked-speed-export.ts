@@ -12,7 +12,7 @@ interface LinkedClipGeometry {
 }
 
 /** Native Audacity stretching preserves pitch; linked sample speed must already be in its PCM. */
-export function aup4LinkedSamplePlaybackRate(clip: LinkedClipGeometry, sourceRate: number, projectRate: number): number {
+export function aup4LinkedSamplePlaybackRate(clip: LinkedClipGeometry, sourceRate: number, projectRate: number) {
 	if (clip.linkPitchAndTempo !== true) return 1;
 	const durationFrames = positiveFrame(readClipLoop(clip)?.periodFrames ?? clip.durationFrames, `clip ${String(clip.id)} durationFrames`);
 	const sourceFrames = positiveFrame(clip.sourceDurationFrames ?? clip.durationFrames, `clip ${String(clip.id)} sourceDurationFrames`);
@@ -22,7 +22,7 @@ export function aup4LinkedSamplePlaybackRate(clip: LinkedClipGeometry, sourceRat
 }
 
 /** Mutate only the detached export clip, including tempo hints retained from a native import. */
-export function neutralizeAup4RenderedTimePitch(clip: Record<string, unknown>): void {
+export function neutralizeAup4RenderedTimePitch(clip: Record<string, unknown>) {
 	Object.assign(clip, { pitchCents: 0, speedRatio: 1, linkPitchAndTempo: false, stretchToTempo: false, stretchRatio: 1, timeRatio: 1 });
 	delete clip.tempo;
 	delete clip.rawAudioTempo;

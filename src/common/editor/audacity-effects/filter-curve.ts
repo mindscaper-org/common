@@ -18,7 +18,7 @@ export interface FilterCurveViewport {
 /** Audacity interpolates dB in envelope coordinates and holds the end values. */
 export function filterCurveGain(
 	points: readonly FilterCurvePoint[], frequency: number, linearFrequencyScale = false,
-): number {
+) {
 	if (!points.length) return 0;
 	const first = points[0]!;
 	const last = points.at(-1)!;

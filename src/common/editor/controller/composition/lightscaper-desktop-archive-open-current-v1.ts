@@ -45,7 +45,7 @@ export class LightscaperDesktopArchiveOpenCurrentV1 {
 
 	constructor(options: LightscaperDesktopArchiveOpenOptionsCurrentV1) { this.#options = options; }
 
-	mount(): void {
+	mount() {
 		if (this.#closed || this.#live) return;
 		this.#live = true;
 		try {
@@ -58,7 +58,7 @@ export class LightscaperDesktopArchiveOpenCurrentV1 {
 	}
 
 	/** The microtask fence prevents a StrictMode probe from taking native custody. */
-	tick(): void {
+	tick() {
 		if (!this.#live || this.#closed || this.#scheduled) return;
 		this.#scheduled = true;
 		queueMicrotask(() => {
@@ -80,7 +80,7 @@ export class LightscaperDesktopArchiveOpenCurrentV1 {
 		});
 	}
 
-	isPending(): boolean {
+	isPending() {
 		const stage = this.#stage;
 		return this.#loading !== null || stage !== null && (stage.consumers.size > 0 || stage.release !== null);
 	}
@@ -104,7 +104,7 @@ export class LightscaperDesktopArchiveOpenCurrentV1 {
 
 	/** Hiding never cancels restoration. Unpresented queued work is not dismissed
 	 * when an unrelated/manual dialog closes during materialization. */
-	dismiss(): Promise<void> {
+	dismiss() {
 		const stage = this.#stage;
 		if (!stage?.presented) return Promise.resolve();
 		stage.dismissed = true; this.#retiredFiles.add(stage.resource.file);
@@ -113,7 +113,7 @@ export class LightscaperDesktopArchiveOpenCurrentV1 {
 
 	/** Real unmount/desktop retirement joins the restore owner before deleting a
 	 * presented File. A StrictMode probe has no presented File and retires none. */
-	retireAndJoin(): Promise<void> {
+	retireAndJoin() {
 		if (this.#closing) return this.#closing;
 		let acceptClosing!: () => void, rejectClosing!: (error: unknown) => void;
 		this.#closing = new Promise((accept, refuse) => { acceptClosing = accept; rejectClosing = refuse; });
@@ -140,7 +140,7 @@ export class LightscaperDesktopArchiveOpenCurrentV1 {
 		return this.#closing;
 	}
 
-	async #load(signal: AbortSignal): Promise<void> {
+	async #load(signal: AbortSignal) {
 		if (this.#closed || signal.aborted) return;
 		const descriptor = await this.#options.bridge.takeArchive();
 		if (!descriptor) return;
@@ -153,13 +153,13 @@ export class LightscaperDesktopArchiveOpenCurrentV1 {
 		else this.#present(stage);
 	}
 
-	#loaded(loading: Loading): void { if (this.#loading === loading) this.#loading = null; this.#pendingChanged(); this.tick(); }
+	#loaded(loading: Loading) { if (this.#loading === loading) this.#loading = null; this.#pendingChanged(); this.tick(); }
 	#present(stage: Stage) {
 		if (!this.#live || this.#closed || stage.presented || stage.dismissed || !this.#options.canPresent()) return;
 		stage.presented = true;
 		this.#options.onFile(stage.resource.file); this.#options.onPresent();
 	}
-	#release(stage: Stage): Promise<void> {
+	#release(stage: Stage) {
 		if (stage.release) return stage.release;
 		stage.release = (async () => {
 			await Promise.allSettled([...stage.consumers]);

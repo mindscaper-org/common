@@ -4,7 +4,7 @@ import { copyGlobalDevelopPreviewLookupV1 } from '../../video-global-develop-v1.
 import { bindVideoEffectLookupGpu, disposeVideoEffectLookupGpu } from './internal/video-effect-lookup-gpu.ts';
 
 /** Share one authenticated nearest transfer texture with the other separable effect owners. */
-export function bindVideoGlobalDevelopGpu(gl: WebGL2RenderingContext, location: WebGLUniformLocation | null, pass: unknown): void {
+export function bindVideoGlobalDevelopGpu(gl: WebGL2RenderingContext, location: WebGLUniformLocation | null, pass: unknown) {
 	bindVideoEffectLookupGpu(gl, location, pass, copyGlobalDevelopPreviewLookupV1);
 }
-export function disposeVideoGlobalDevelopGpu(gl: WebGL2RenderingContext): void { disposeVideoEffectLookupGpu(gl); }
+export function disposeVideoGlobalDevelopGpu(gl: WebGL2RenderingContext) { disposeVideoEffectLookupGpu(gl); }

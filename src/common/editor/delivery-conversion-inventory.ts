@@ -371,7 +371,7 @@ export function countUnreportedDeliveryConversions(
 	plan: AudioDeliveryPlan,
 	source: DeliverySourceCharacteristics,
 	report: { readonly items?: readonly { readonly code?: unknown }[] } | null | undefined,
-): number {
+) {
 	const reported = new Set<string>();
 	for (const item of report?.items ?? []) {
 		if (typeof item?.code === 'string') reported.add(item.code);

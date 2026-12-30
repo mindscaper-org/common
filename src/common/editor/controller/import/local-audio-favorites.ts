@@ -43,7 +43,7 @@ export function createLocalAudioFavorites(indexedDB: IDBFactory) {
 	}
 	return {
 		async list(): Promise<LocalAudioFavorite[]> { return transact('readonly', store => store.getAll()); },
-		async save(favorite: LocalAudioFavorite): Promise<void> { await transact('readwrite', store => store.put(favorite)); },
-		async remove(id: string): Promise<void> { await transact('readwrite', store => store.delete(id)); },
+		async save(favorite: LocalAudioFavorite) { await transact('readwrite', store => store.put(favorite)); },
+		async remove(id: string) { await transact('readwrite', store => store.delete(id)); },
 	};
 }

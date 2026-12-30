@@ -354,7 +354,7 @@ function canonicalRealtimeOfflineRefusal(
 export function compressedStagingByteLength(
 	plan: DirectCompressedPlan,
 	strategy: DirectAudioRenderStrategy,
-): number {
+) {
 	if (strategy === 'realtime-stream') return plan.outputBytesPerRender as number;
 	const encoding = plan.encoding!;
 	const bytesPerSample = plan.format === 'flac' ? Number(encoding.bitDepth) / 8 : 4;

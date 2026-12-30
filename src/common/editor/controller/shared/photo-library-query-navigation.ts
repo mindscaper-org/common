@@ -33,7 +33,7 @@ export function readVisiblePage(owner: PhotoLibraryQueryNavigationPort, current:
 
 /** Empty bounded query steps yield before continuing; the published page omits scanner bookkeeping. */
 export function readNonemptyQueryPage(owner: PhotoLibraryQueryNavigationPort, query: PhotoLibraryQueryV1 | PhotoLibraryQueryV2,
-	cursor: string | null, signal: AbortSignal, collapsed = false): Promise<PhotoLibraryPageV1> {
+	cursor: string | null, signal: AbortSignal, collapsed = false) {
 	return readNonemptyPage(nextCursor => readQueryStep(owner, query, nextCursor, signal, collapsed), cursor, signal);
 }
 
@@ -57,6 +57,6 @@ export function readQueryStep(owner: PhotoLibraryQueryNavigationPort, query: Pho
 	return collapsed ? owner.readStackQueryStep({ query, cursor, signal }) : owner.readQueryStep({ query, cursor, signal });
 }
 
-export async function yieldTask(signal: AbortSignal): Promise<void> {
+export async function yieldTask(signal: AbortSignal) {
 	await new Promise<void>(resolve => { setTimeout(resolve, 0); }); signal.throwIfAborted();
 }

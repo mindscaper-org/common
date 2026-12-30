@@ -224,7 +224,7 @@ function parseLines(lines: readonly string[], sampleRate: number, knownTempos: r
 	return { document, tempoDeclarations };
 }
 
-export function writeAllegroFile(document: MidiFileDocument): string {
+export function writeAllegroFile(document: MidiFileDocument) {
 	validateMidiFileDocument(document);
 	if (document.tracks.some(track => track.notes.some(note => (note.releaseVelocity ?? 0) !== 0))) throw new RangeError('Allegro cannot preserve MIDI release velocity. Export MIDI or save the native project.');
 	if (document.tracks.some(track => track.notes.some(note => note.onsetStop))) throw new RangeError('Allegro cannot preserve a note stopped by a same-frame panic. Export MIDI or save the native project.');

@@ -85,7 +85,7 @@ export interface MidiAudioEventTimeline {
 	readonly ports?: readonly MidiAudioEventTimeline[];
 }
 
-export function firstMidiAudioEventAtOrAfter(events: readonly MidiBlockEvent[], frame: number): number {
+export function firstMidiAudioEventAtOrAfter(events: readonly MidiBlockEvent[], frame: number) {
 	let low = 0, high = events.length;
 	while (low < high) {
 		const middle = (low + high) >>> 1;

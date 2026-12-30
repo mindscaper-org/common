@@ -84,7 +84,7 @@ export function assertFramescaperNativeImageSequenceImportRequest(
 	}
 }
 
-export function assertFramescaperNativeImageSequenceImportPortRequest(value: unknown): void {
+export function assertFramescaperNativeImageSequenceImportPortRequest(value: unknown) {
 	assertHelperWireEnvelope(value);
 	if (!isNonArrayObject(value)) {
 		throw new TypeError('An image-sequence import port request must be a record.');
@@ -247,7 +247,7 @@ function currentFramescaperIdentity(value: unknown, label: string) {
 export function framescaperNativeImageSequenceAssetPath(
 	root: string,
 	reference: Pick<FramescaperNativeImageSequenceReference, 'kind' | 'sha256'>,
-): string {
+) {
 	const digest = framescaperNativeImageSequenceSha256(reference.sha256);
 	const extension = reference.kind === 'image-sequence-source-pack' ? 'pack'
 		: reference.kind === 'image-sequence-inventory' ? 'inventory' : null;
@@ -255,7 +255,7 @@ export function framescaperNativeImageSequenceAssetPath(
 	return join(root, 'objects', `${digest}.${extension}`);
 }
 
-export function framescaperNativeImageSequenceId(value: unknown, label: string): string {
+export function framescaperNativeImageSequenceId(value: unknown, label: string) {
 	if (typeof value !== 'string' || !ID.test(value)) throw new TypeError(`The ${label} is invalid.`);
 	return value;
 }
@@ -264,7 +264,7 @@ export function framescaperNativeImageSequenceInteger(
 	value: unknown,
 	label: string,
 	minimum = 0,
-): number {
+) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum) {
 		throw new TypeError(`The ${label} is invalid.`);
 	}

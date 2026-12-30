@@ -30,32 +30,32 @@ export class VampPeerWriter {
 	readonly #parts: Buffer[] = [];
 	#length = 0;
 
-	byte(value: number): void { this.#append(Buffer.from([integer(value, 0, 0xff, 'byte')])); }
-	unsigned32(value: number): void {
+	byte(value: number) { this.#append(Buffer.from([integer(value, 0, 0xff, 'byte')])); }
+	unsigned32(value: number) {
 		const bytes = Buffer.allocUnsafe(4);
 		bytes.writeUInt32LE(integer(value, 0, 0xffff_ffff, 'unsigned integer'));
 		this.#append(bytes);
 	}
-	unsigned64(value: number): void {
+	unsigned64(value: number) {
 		const admitted = integer(value, 0, Number.MAX_SAFE_INTEGER, 'wide unsigned integer');
 		const bytes = Buffer.allocUnsafe(8);
 		bytes.writeBigUInt64LE(BigInt(admitted));
 		this.#append(bytes);
 	}
-	number(value: number): void {
+	number(value: number) {
 		if (!Number.isFinite(value)) throw new TypeError('A finite Vamp peer number is required.');
 		const bytes = Buffer.allocUnsafe(8);
 		bytes.writeDoubleLE(value);
 		this.#append(bytes);
 	}
-	text(value: string, maximum = 32_768): void {
+	text(value: string, maximum = 32_768) {
 		if (typeof value !== 'string' || value.includes('\0')) throw new TypeError('Vamp peer text is invalid.');
 		const bytes = Buffer.from(value, 'utf8');
 		if (bytes.byteLength > maximum) throw new RangeError('Vamp peer text is oversized.');
 		this.unsigned32(bytes.byteLength);
 		this.#append(bytes);
 	}
-	floats(value: Float32Array): void {
+	floats(value: Float32Array) {
 		if (!(value instanceof Float32Array)
 			|| (typeof SharedArrayBuffer !== 'undefined' && value.buffer instanceof SharedArrayBuffer)) {
 			throw new TypeError('Vamp peer PCM requires ordinary Float32 arrays.');
@@ -66,7 +66,7 @@ export class VampPeerWriter {
 	}
 	value(): Uint8Array { return new Uint8Array(Buffer.concat(this.#parts)); }
 
-	#append(bytes: Buffer): void {
+	#append(bytes: Buffer) {
 		if (bytes.byteLength > VAMP_PEER_MAXIMUM_FRAME_BYTES - this.#length) {
 			throw new RangeError('A Vamp peer request is oversized.');
 		}
@@ -85,17 +85,17 @@ export class VampPeerReader {
 		}
 		this.#bytes = Buffer.from(value.buffer, value.byteOffset, value.byteLength);
 	}
-	byte(): number { return this.#take(1).readUInt8(0); }
-	unsigned32(): number { return this.#take(4).readUInt32LE(0); }
-	signed32(): number { return this.#take(4).readInt32LE(0); }
-	unsigned64(): number { return safeWide(this.#take(8).readBigUInt64LE(0)); }
-	signed64(): number { return safeWide(this.#take(8).readBigInt64LE(0)); }
-	number(): number {
+	byte() { return this.#take(1).readUInt8(0); }
+	unsigned32() { return this.#take(4).readUInt32LE(0); }
+	signed32() { return this.#take(4).readInt32LE(0); }
+	unsigned64() { return safeWide(this.#take(8).readBigUInt64LE(0)); }
+	signed64() { return safeWide(this.#take(8).readBigInt64LE(0)); }
+	number() {
 		const value = this.#take(8).readDoubleLE(0);
 		if (!Number.isFinite(value)) throw new TypeError('The Vamp peer returned a non-finite number.');
 		return value;
 	}
-	text(maximum: number, empty = true): string {
+	text(maximum: number, empty = true) {
 		const bytes = this.blob(maximum);
 		let value: string;
 		try { value = new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
@@ -110,7 +110,7 @@ export class VampPeerReader {
 		if (length > maximum) throw new RangeError('The Vamp peer returned an oversized blob.');
 		return new Uint8Array(this.#take(length));
 	}
-	done(): void {
+	done() {
 		if (this.#offset !== this.#bytes.byteLength) throw new Error('The Vamp peer response has trailing bytes.');
 	}
 
@@ -190,7 +190,7 @@ export function readVampAnalyzerFeatures(
 export function writeVampAnalyzerConfiguration(
 	writer: VampPeerWriter,
 	value: Readonly<VampAnalyzerConfiguration>,
-): void {
+) {
 	writer.number(value.sampleRate);
 	writer.unsigned32(value.channelCount);
 	writer.unsigned32(value.stepSize);
@@ -206,7 +206,7 @@ export function writeVampAnalyzerConfiguration(
 	if (value.program !== null) writer.text(value.program, VAMP_ANALYZER_LIMITS.maximumTextLength);
 }
 
-export function writeVampAnalyzerPcm(writer: VampPeerWriter, value: Readonly<VampAnalyzerPcmChunk>): void {
+export function writeVampAnalyzerPcm(writer: VampPeerWriter, value: Readonly<VampAnalyzerPcmChunk>) {
 	const pcmBytes = value.frameCount * value.channels.length * Float32Array.BYTES_PER_ELEMENT;
 	if (pcmBytes > VAMP_PEER_MAXIMUM_FRAME_BYTES - VAMP_PEER_PCM_REQUEST_OVERHEAD_BYTES) {
 		throw new RangeError('The Vamp PCM chunk exceeds one M5A1 transport frame.');
@@ -217,7 +217,7 @@ export function writeVampAnalyzerPcm(writer: VampPeerWriter, value: Readonly<Vam
 	for (const channel of value.channels) writer.floats(channel);
 }
 
-export function maximumVampPeerPcmFrames(channelCount: number): number {
+export function maximumVampPeerPcmFrames(channelCount: number) {
 	const channels = integer(channelCount, 1, VAMP_ANALYZER_LIMITS.maximumChannels, 'PCM channel count');
 	return Math.min(VAMP_ANALYZER_LIMITS.maximumPcmChunkFrames, Math.floor(
 		(VAMP_PEER_MAXIMUM_FRAME_BYTES - VAMP_PEER_PCM_REQUEST_OVERHEAD_BYTES)

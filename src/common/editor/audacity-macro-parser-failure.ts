@@ -17,10 +17,10 @@ export function audacityMacroParserFailure<Failure extends Error>(error: Failure
 			parameters: { line, parameter: parameter.slice(0, 128) } } });
 }
 export function macroSyntaxError(lineNumber: number, message: string, cause?: unknown,
-	reason: AudacityMacroFailureReason = 'PARAMETERS', parameter = ''): SyntaxError {
+	reason: AudacityMacroFailureReason = 'PARAMETERS', parameter = '') {
 	return audacityMacroParserFailure(new SyntaxError(`Invalid effect macro line ${lineNumber}: ${message}`,
 		cause ? { cause } : undefined), reason, lineNumber, parameter);
 }
-export function audacityMacroFileLimitError(): RangeError {
+export function audacityMacroFileLimitError() {
 	return audacityMacroParserFailure(new RangeError('File exceeds the 1 MiB macro import limit.'), 'SIZE');
 }

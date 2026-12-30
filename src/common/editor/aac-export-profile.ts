@@ -20,7 +20,7 @@ export function aacLcEncodeBitrates(sampleRate?: number, channelCount?: number):
 	return Object.freeze(AAC_LC_BITRATES.filter(bitrate => bitrate * 1_000 * 1_024 <= 6_144 * channelCount * sampleRate));
 }
 
-export function heAacEncodeBitrates(sampleRate?: number, channelCount?: number): readonly number[] {
+export function heAacEncodeBitrates(sampleRate?: number, channelCount?: number) {
 	return sampleRate === undefined || (HE_AAC_SAMPLE_RATES.includes(sampleRate)
 		&& (channelCount === 1 || channelCount === 2)) ? HE_AAC_BITRATES : NO_BITRATES;
 }

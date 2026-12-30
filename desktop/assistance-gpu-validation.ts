@@ -38,7 +38,7 @@ export function isAssistanceGpuValidationEnabled(): boolean {
 	return true;
 }
 
-export function currentAssistanceGpuValidationJob(): AssistanceGpuValidationJob | undefined {
+export function currentAssistanceGpuValidationJob() {
 	return jobs.getStore();
 }
 

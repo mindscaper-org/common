@@ -7,7 +7,7 @@ import type { Writable } from 'node:stream';
 
 export const CHECK_ALL_MEMORY_BYTES = 8 * 1024 ** 3;
 
-export function limitedProcessArguments(root: string, unit: string, args: readonly string[], memoryBytes = CHECK_ALL_MEMORY_BYTES): string[] {
+export function limitedProcessArguments(root: string, unit: string, args: readonly string[], memoryBytes = CHECK_ALL_MEMORY_BYTES) {
 	return [
 		'--user', '--scope', '--quiet', '--collect', '--expand-environment=no',
 		`--unit=${unit}`, `--property=MemoryMax=${memoryBytes}`, '--property=MemorySwapMax=0',

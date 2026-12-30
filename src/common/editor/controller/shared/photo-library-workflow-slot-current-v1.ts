@@ -12,12 +12,12 @@ export interface PhotoLibraryWorkflowSlotCurrentV1 extends Omit<PhotoLibraryWork
 	pending: Promise<PhotoLibrarySessionPortCurrentV1> | null;
 	proxyPending: Promise<Readonly<PhotoLibraryDevelopProxyRuntimeCurrentV1>> | null;
 }
-export function acquirePhotoLibraryWorkflowSlotCurrentV1(current: PhotoLibraryWorkflowSlotCurrentV1): Promise<PhotoLibrarySessionPortCurrentV1> {
+export function acquirePhotoLibraryWorkflowSlotCurrentV1(current: PhotoLibraryWorkflowSlotCurrentV1) {
 	return acquirePhotoLibraryWorkflowSlotForProfileV1('current3', current);
 }
-export function loadPhotoLibraryDevelopProxyCurrentV1(current: PhotoLibraryWorkflowSlotCurrentV1): Promise<Readonly<PhotoLibraryDevelopProxyRuntimeCurrentV1>> {
+export function loadPhotoLibraryDevelopProxyCurrentV1(current: PhotoLibraryWorkflowSlotCurrentV1) {
 	return loadPhotoLibraryDevelopProxyForProfileV1('current3', current);
 }
-export function retirePhotoLibraryWorkflowSlotCurrentV1(current: PhotoLibraryWorkflowSlotCurrentV1, cancelDestinations: () => Promise<void>): Promise<void> {
+export function retirePhotoLibraryWorkflowSlotCurrentV1(current: PhotoLibraryWorkflowSlotCurrentV1, cancelDestinations: () => Promise<void>) {
 	return retirePhotoLibraryWorkflowSlotForProfileV1('current3', current, cancelDestinations);
 }

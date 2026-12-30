@@ -101,7 +101,7 @@ export async function writeBuffer(
 	writer: Pick<WritablePcmSource, 'write' | 'writeOwned'>,
 	buffer: AudioBufferLike,
 	signal: AbortSignal | null = null,
-): Promise<void> {
+) {
 	for (let start = 0; start < buffer.length; start += SOURCE_CHUNK_FRAMES) {
 		throwIfAborted(signal);
 		const end = Math.min(buffer.length, start + SOURCE_CHUNK_FRAMES);
@@ -159,7 +159,7 @@ export async function readStoredAudioBuffer<Buffer = AudioBufferLike>(
 	return store.loadSourceAudioBuffer(source.storageKey || source.id, context);
 }
 
-export function sourceAudioBufferBytes(buffer: { readonly length?: unknown; readonly numberOfChannels?: unknown } | null | undefined): number {
+export function sourceAudioBufferBytes(buffer: { readonly length?: unknown; readonly numberOfChannels?: unknown } | null | undefined) {
 	const length = Number(buffer?.length);
 	const channelCount = Number(buffer?.numberOfChannels);
 	if (!Number.isSafeInteger(length) || length < 0 || !Number.isSafeInteger(channelCount) || channelCount < 0) return Infinity;
@@ -167,7 +167,7 @@ export function sourceAudioBufferBytes(buffer: { readonly length?: unknown; read
 	return Number.isSafeInteger(bytes) ? bytes : Infinity;
 }
 
-export function sourcePcmBytes(source: { readonly frameCount?: unknown; readonly channelCount?: unknown } | null | undefined): number {
+export function sourcePcmBytes(source: { readonly frameCount?: unknown; readonly channelCount?: unknown } | null | undefined) {
 	const frameCount = Number(source?.frameCount);
 	const channelCount = Number(source?.channelCount);
 	if (!Number.isSafeInteger(frameCount) || frameCount < 0 || !Number.isSafeInteger(channelCount) || channelCount < 0) return Infinity;
@@ -175,7 +175,7 @@ export function sourcePcmBytes(source: { readonly frameCount?: unknown; readonly
 	return Number.isSafeInteger(bytes) ? bytes : Infinity;
 }
 
-export function normalizeByteLimit(value: unknown, fallback: number): number {
+export function normalizeByteLimit(value: unknown, fallback: number) {
 	const limit = value == null ? fallback : Number(value);
 	if (!Number.isSafeInteger(limit) || limit < 0) {
 		throw new RangeError('A memory limit must be a non-negative safe integer byte count.');
@@ -297,7 +297,7 @@ export const STORED_CHUNK_PROVIDER_DISPOSED_ERROR_NAME = 'StoredSourceChunkProvi
 
 const storedChunkProviderKeys = new WeakMap<object, string>();
 
-export function storedChunkProviderStorageKey(provider: unknown): string | undefined {
+export function storedChunkProviderStorageKey(provider: unknown) {
 	return isObjectValue(provider) ? storedChunkProviderKeys.get(provider) : undefined;
 }
 
@@ -309,7 +309,7 @@ export function storedChunkProviderStorageKey(provider: unknown): string | undef
  * it. A speculative reader such as a waveform window has nothing to report to
  * the user for that: it drops the result and asks again against the successor.
  */
-export function isRetiredSourceReadError(error: unknown): boolean {
+export function isRetiredSourceReadError(error: unknown) {
 	if (isSourcePcmReadSessionReleasedError(error)) return true;
 	return isObjectValue(error)
 		&& (error as Readonly<{ name?: unknown }>).name === STORED_CHUNK_PROVIDER_DISPOSED_ERROR_NAME;

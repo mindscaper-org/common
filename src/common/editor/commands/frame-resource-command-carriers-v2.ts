@@ -11,10 +11,10 @@ const CURRENT_COMMAND_PROJECTS = new WeakSet<object>();
 
 /** Granted only by the named current Frame transaction after full admission.
  * The marker is transient and cannot be carried by persisted JSON or a spread. */
-export function brandFrameResourceCommandProjectV2(project: object): void {
+export function brandFrameResourceCommandProjectV2(project: object) {
 	CURRENT_COMMAND_PROJECTS.add(project);
 }
-export function isFrameResourceCommandProjectV2(project: unknown): boolean {
+export function isFrameResourceCommandProjectV2(project: unknown) {
 	return current(project);
 }
 export function frameCommandCarriersV2(project: unknown) {

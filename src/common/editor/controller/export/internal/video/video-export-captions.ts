@@ -28,7 +28,7 @@ export async function deliverCaptionSidecar(
 	videoFileName: string,
 	fileService: RuntimeValue,
 	signal: AbortSignal,
-): Promise<void> {
+) {
 	const format = plan.captions?.sidecarFormat;
 	if (!format) return;
 	const cues = resolveVideoCaptionCues(exportProject, {

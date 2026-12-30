@@ -13,12 +13,12 @@ export interface PhotoLibraryWorkflowSlotV2 extends Omit<PhotoLibraryWorkflowSlo
 	closeOwner: (() => Promise<void>) | null;
 }
 
-export function acquirePhotoLibraryWorkflowSlotV2(current: PhotoLibraryWorkflowSlotV2): Promise<PhotoLibrarySessionPortV2> {
+export function acquirePhotoLibraryWorkflowSlotV2(current: PhotoLibraryWorkflowSlotV2) {
 	return acquirePhotoLibraryWorkflowSlotForProfileV1('legacy2', current);
 }
-export function loadPhotoLibraryDevelopProxyV2(current: PhotoLibraryWorkflowSlotV2): Promise<Readonly<PhotoLibraryDevelopProxyRuntimeV2>> {
+export function loadPhotoLibraryDevelopProxyV2(current: PhotoLibraryWorkflowSlotV2) {
 	return loadPhotoLibraryDevelopProxyForProfileV1('legacy2', current);
 }
-export function retirePhotoLibraryWorkflowSlotV2(current: PhotoLibraryWorkflowSlotV2, cancelDestinations: () => Promise<void>): Promise<void> {
+export function retirePhotoLibraryWorkflowSlotV2(current: PhotoLibraryWorkflowSlotV2, cancelDestinations: () => Promise<void>) {
 	return retirePhotoLibraryWorkflowSlotForProfileV1('legacy2', current, cancelDestinations);
 }

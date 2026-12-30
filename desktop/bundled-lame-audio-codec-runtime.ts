@@ -101,7 +101,7 @@ export type BundledLameRuntimeLoadOptions =
 
 export async function loadBundledLameAudioCodecRuntime(
 	options: BundledLameRuntimeLoadOptions,
-): Promise<DesktopAudioCodecProviderRuntime | null> {
+) {
 	return await loadAuthenticatedBundledAudioCodecRuntime(options, {
 		codecLabel: 'LAME', admitTarget: desktopTarget,
 		expectedByteLength: BUNDLED_LAME_WASM_BYTE_LENGTH,

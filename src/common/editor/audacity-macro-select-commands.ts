@@ -131,7 +131,7 @@ export const AUDACITY_SELECT_COMMAND_PROFILES: Readonly<Record<string, MacroComm
 		}]) }),
 	});
 
-export function audacitySelectCommandProfile(command: unknown): MacroCommandProfile | null {
+export function audacitySelectCommandProfile(command: unknown) {
 	return typeof command === 'string' && Object.hasOwn(AUDACITY_SELECT_COMMAND_PROFILES, command)
 		? AUDACITY_SELECT_COMMAND_PROFILES[command]!
 		: null;
@@ -147,7 +147,7 @@ export function importedAudacitySelectionParameters(command: string, params: Rea
 	return { ...resolved, low: Math.min(low, high), high: Math.max(low, high) };
 }
 
-export function assertAudacitySelectionExport(command: string, params: Readonly<Record<string, unknown>>): void {
+export function assertAudacitySelectionExport(command: string, params: Readonly<Record<string, unknown>>) {
 	if (partialTimeSelection(command, params)) throw new RangeError('A partial local time selection cannot retain its meaning in an Audacity macro. Specify both time edges before exporting.');
 	if ((command === 'SelectFrequencies' || command === 'Select') && Object.hasOwn(params, 'low') !== Object.hasOwn(params, 'high')) {
 		throw new RangeError('A partial local frequency selection cannot retain its meaning in an Audacity macro. Specify both frequency edges before exporting.');

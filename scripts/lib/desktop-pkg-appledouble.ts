@@ -11,7 +11,7 @@ const SIGNING_ATTRIBUTES = new Set([
 	'com.apple.cs.CodeRequirements-1', 'com.apple.cs.CodeSignature',
 ]);
 
-export async function removePkgCodeSignatureSidecars(payloadRoot: string, names: readonly string[]): Promise<void> {
+export async function removePkgCodeSignatureSidecars(payloadRoot: string, names: readonly string[]) {
 	for (const name of names) {
 		try {
 			if (posix.isAbsolute(name) || posix.normalize(name) !== name || name.startsWith('../')

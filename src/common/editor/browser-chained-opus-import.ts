@@ -117,7 +117,7 @@ function createOutputChunks(settings: StreamedAudioImportStreamOptions, signal: 
 		settings.assertCurrent?.();
 	}
 	return {
-		async append(channels: Float32Array[]): Promise<void> {
+		async append(channels: Float32Array[]) {
 			const frames = channels[0].length;
 			if (!used && frames === chunkFrames) return emit(channels);
 			for (let offset = 0; offset < frames;) {
@@ -135,6 +135,6 @@ function createOutputChunks(settings: StreamedAudioImportStreamOptions, signal: 
 				}
 			}
 		},
-		async finish(): Promise<void> { if (chunk) await emit(chunk.map(channel => channel.subarray(0, used))); },
+		async finish() { if (chunk) await emit(chunk.map(channel => channel.subarray(0, used))); },
 	};
 }

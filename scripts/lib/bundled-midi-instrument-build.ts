@@ -49,7 +49,7 @@ export function createBundledMidiInstrumentBuildPlan(options: Options) {
 }
 
 /** Compile private working copies; the authenticated source snapshots remain unchanged. */
-export function executeBundledMidiInstrumentBuild(plan: ReturnType<typeof createBundledMidiInstrumentBuildPlan>): void {
+export function executeBundledMidiInstrumentBuild(plan: ReturnType<typeof createBundledMidiInstrumentBuildPlan>) {
 	for (const engine of plan.engines) {
 		prepareBundledMidiInstrumentSources(engine);
 		for (const args of [engine.configure, engine.build]) {
@@ -61,7 +61,7 @@ export function executeBundledMidiInstrumentBuild(plan: ReturnType<typeof create
 	}
 }
 
-export function stageBundledMidiInstrument(engine: EngineBuild, installRoot: string): void {
+export function stageBundledMidiInstrument(engine: EngineBuild, installRoot: string) {
 	const destination = join(installRoot, 'runtime/instruments', engine.id === 'dexed' ? 'Dexed.vst3' : 'Surge XT.vst3');
 	stageBundledVst3(engine.output, destination, engine.target);
 	if (engine.id === 'surge-xt') stageSurgeFactoryData(join(engine.sourceRoot, 'resources/data'),
@@ -82,7 +82,7 @@ function stageSurgeFactoryData(source: string, destination: string, target: stri
 	copyFileSync(original, join(destination, installed));
 }
 
-export function prepareBundledMidiInstrumentSources(engine: EngineBuild): void {
+export function prepareBundledMidiInstrumentSources(engine: EngineBuild) {
 	mkdirSync(engine.workSourceRoot, { recursive: true });
 	cpSync(engine.sourceRoot, engine.workSourceRoot, { recursive: true, force: true });
 	const writable = (path: string) => {

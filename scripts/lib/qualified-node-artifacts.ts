@@ -107,12 +107,12 @@ export const QUALIFIED_NODE_COMPILER_OPTIONS = Object.freeze({
 	charset: 'utf8', legalComments: 'inline', minify: false, treeShaking: false, keepNames: false,
 } as const);
 
-export function qualifiedNodeHash(value: string | Uint8Array): string {
+export function qualifiedNodeHash(value: string | Uint8Array) {
 	return `sha256:${createHash('sha256').update(value).digest('hex')}`;
 }
 
 /** The source basename preserves relative map ownership at the original runtime URL. */
-export function compileQualifiedNodeSource(source: string, sourcePath: string): string {
+export function compileQualifiedNodeSource(source: string, sourcePath: string) {
 	const loaders: Readonly<Record<string, Loader>> = {
 		'.js': 'js', '.mjs': 'js', '.cjs': 'js', '.jsx': 'jsx',
 		'.ts': 'ts', '.mts': 'ts', '.cts': 'ts', '.tsx': 'tsx',

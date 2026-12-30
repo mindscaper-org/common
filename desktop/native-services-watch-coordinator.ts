@@ -58,7 +58,7 @@ export class FramescaperNativeWatchCoordinator {
 		this.#onError = options.onError ?? (() => {});
 	}
 
-	async start(): Promise<void> {
+	async start() {
 		if (this.#started) throw new Error('The native watch coordinator is already started.');
 		this.#started = true;
 		try {
@@ -70,14 +70,14 @@ export class FramescaperNativeWatchCoordinator {
 		}
 	}
 
-	hint(): void {
+	hint() {
 		if (!this.#started || !this.#enabled()) return;
 		this.#hinted = true;
 		if (this.#activeSweep !== null) return;
 		this.#replaceSchedule(0);
 	}
 
-	async reconcileNow(): Promise<void> {
+	async reconcileNow() {
 		if (!this.#started) throw new Error('The native watch coordinator is not started.');
 		this.#cancelTimer();
 		if (this.#activeSweep !== null) {
@@ -89,7 +89,7 @@ export class FramescaperNativeWatchCoordinator {
 		await this.#requestSweep();
 	}
 
-	refreshHints(): void {
+	refreshHints() {
 		if (!this.#started) return;
 		if (!this.#enabled()) {
 			for (const ruleId of this.#watchers.keys()) this.#closeWatcher(ruleId);
@@ -125,19 +125,19 @@ export class FramescaperNativeWatchCoordinator {
 		try { watcher?.handle.close(); } catch (error) { this.#onError(error); }
 	}
 
-	stop(): void {
+	stop() {
 		this.#started = false;
 		this.#hinted = false;
 		this.#cancelTimer();
 		for (const ruleId of this.#watchers.keys()) this.#closeWatcher(ruleId);
 	}
 
-	async drain(): Promise<void> {
+	async drain() {
 		this.stop();
 		if (this.#activeSweep !== null) await this.#activeSweep;
 	}
 
-	#requestSweep(): Promise<void> {
+	#requestSweep() {
 		if (!this.#started) return Promise.resolve();
 		if (this.#activeSweep !== null) {
 			this.#hinted = true;

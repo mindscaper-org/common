@@ -131,7 +131,7 @@ export class AiDenoiseSessions {
 			timer.unref?.();
 		} catch (error) { if (!closed) { this.fail(port, error, !attached); close(); } }
 	}
-	dispose(): void { if (this.disposed) return; this.disposed = true; for (const entry of this.sessions.values()) entry.close(); }
+	dispose() { if (this.disposed) return; this.disposed = true; for (const entry of this.sessions.values()) entry.close(); }
 	private report(error: unknown) { try { this.options.onError(error); } catch { /* Diagnostics do not own the lease. */ } }
 	private fail(port: AiDenoisePort, error: unknown, ownsPort = true) {
 		this.report(error);

@@ -172,7 +172,7 @@ export class FramescaperNativeImageSequenceImportAuthority {
 	/** Receive only a previously negotiated renderer-to-main byte stream. */
 	async receiveChunk(owner: object, value: Readonly<{
 		transactionId: string; asset: AssetKind; offset: number; binding: HelperDataPlaneBinding;
-	}>, port: HelperDataPlaneIoPort): Promise<void> {
+	}>, port: HelperDataPlaneIoPort) {
 		assertFramescaperNativeImageSequenceImportPortRequest(value);
 		const binding = validateHelperDataPlaneBinding(value.binding);
 		const key = transferKey(value.transactionId, value.asset, value.offset, binding.streamId);
@@ -236,7 +236,7 @@ export class FramescaperNativeImageSequenceImportAuthority {
 		);
 	}
 
-	async revokeOwner(owner: object): Promise<void> {
+	async revokeOwner(owner: object) {
 		for (const [key, pending] of this.#pendingTransfers) {
 			if (pending.owner !== owner) continue;
 			pending.reject(new Error('The image-sequence transfer owner was revoked.'));

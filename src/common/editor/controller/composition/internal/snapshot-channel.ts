@@ -47,7 +47,7 @@ export function createSnapshotChannel<Snapshot>({
 			return snapshot;
 		},
 		publish,
-		batch(operation: () => void): void {
+		batch(operation: () => void) {
 			batchDepth++;
 			try { operation(); } finally {
 				batchDepth--;
@@ -63,7 +63,7 @@ export function createSnapshotChannel<Snapshot>({
 			listeners.add(listener);
 			return () => listeners.delete(listener);
 		},
-		clear(): void {
+		clear() {
 			listeners.clear();
 			pending = pendingForce = false;
 		},

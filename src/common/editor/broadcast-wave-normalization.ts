@@ -21,7 +21,7 @@ export function normalizeVersion(value: BextVersion): BextVersion {
 	return value;
 }
 
-export function normalizeFixedText(value: string, field: string, maximum: number): string {
+export function normalizeFixedText(value: string, field: string, maximum: number) {
 	if (typeof value !== 'string') throw failure(new TypeError(`BEXT ${field} must be a string.`), 'bext', 'bextText', 'bextText', { field: fieldMessage(field) });
 	if (value.length > maximum) throw failure(new RangeError(`BEXT ${field} must contain at most ${maximum} ASCII characters.`), 'bext', 'bextTextLength', 'bextTextLength', { field: fieldMessage(field), maximum });
 	for (let index = 0; index < value.length; index += 1) {
@@ -31,19 +31,19 @@ export function normalizeFixedText(value: string, field: string, maximum: number
 	return value;
 }
 
-export function normalizeDate(value: string): string {
+export function normalizeDate(value: string) {
 	if (typeof value !== 'string') throw failure(new TypeError('BEXT origination date must be a string.'), 'bext', 'bextDate', 'bextDate');
 	if (!validDate(value)) throw failure(new RangeError('BEXT origination date must be empty or a valid YYYY-MM-DD-style date.'), 'bext', 'bextDate', 'bextDate');
 	return value;
 }
 
-export function normalizeTime(value: string): string {
+export function normalizeTime(value: string) {
 	if (typeof value !== 'string') throw failure(new TypeError('BEXT origination time must be a string.'), 'bext', 'bextTime', 'bextTime');
 	if (!validTime(value)) throw failure(new RangeError('BEXT origination time must be empty or a valid HH:MM:SS-style time.'), 'bext', 'bextTime', 'bextTime');
 	return value;
 }
 
-export function validDate(value: string): boolean {
+export function validDate(value: string) {
 	if (!value) return true;
 	const match = /^(\d{4})[\x20-\x7e](\d{2})[\x20-\x7e](\d{2})$/u.exec(value);
 	if (!match) return false;
@@ -56,14 +56,14 @@ export function validDate(value: string): boolean {
 	return day >= 1 && day <= (days[month - 1] ?? 0);
 }
 
-export function validTime(value: string): boolean {
+export function validTime(value: string) {
 	if (!value) return true;
 	const match = /^(\d{2})[\x20-\x7e](\d{2})[\x20-\x7e](\d{2})$/u.exec(value);
 	if (!match) return false;
 	return Number(match[1]) <= 23 && Number(match[2]) <= 59 && Number(match[3]) <= 59;
 }
 
-export function normalizeTimeReference(value: string): string {
+export function normalizeTimeReference(value: string) {
 	if (typeof value !== 'string' || !/^\d+$/u.test(value)) {
 		throw failure(new RangeError('BEXT timeReference must be an unsigned 64-bit decimal string.'), 'bext', 'bextTimeReference', 'bextTimeReference');
 	}
@@ -72,7 +72,7 @@ export function normalizeTimeReference(value: string): string {
 	return parsed.toString();
 }
 
-export function normalizeUmid(value: string): string {
+export function normalizeUmid(value: string) {
 	if (typeof value !== 'string') throw failure(new TypeError('BEXT umid must be a hexadecimal string.'), 'bext', 'bextUmid', 'bextUmid');
 	if (!value) return '';
 	const unprefixed = value.trim().replace(/^0x/iu, '');
@@ -98,18 +98,18 @@ export function normalizeLoudness(value: number | null, field: BextLoudnessField
 	return roundLoudness(value) / 100;
 }
 
-export function loudnessMinimum(field: BextLoudnessField): number {
+export function loudnessMinimum(field: BextLoudnessField) {
 	return field === 'loudnessRange' ? 0 : -LOUDNESS_MAXIMUM;
 }
 
-export function roundLoudness(value: number): number {
+export function roundLoudness(value: number) {
 	if (value === 0) return 0;
 	const magnitude = Math.abs(value) * 100;
 	const tolerance = Number.EPSILON * Math.max(1, magnitude) * 4;
 	return Math.sign(value) * Math.floor(magnitude + 0.5 + tolerance);
 }
 
-export function normalizeCodingHistory(value: string): string {
+export function normalizeCodingHistory(value: string) {
 	const normalized = normalizeCodingText(value, 'codingHistory').replace(/\r\n?|\n/gu, '\n');
 	return normalized && !normalized.endsWith('\n') ? `${normalized}\n` : normalized;
 }

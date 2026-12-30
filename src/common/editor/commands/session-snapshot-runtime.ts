@@ -5,7 +5,7 @@ import { captureSessionSnapshot, readSessionSnapshots, sessionSnapshotName } fro
 import { restoreSessionSnapshotState } from '../session-snapshot-media.ts';
 import type { SessionSnapshotCommand } from './session-snapshot.ts';
 
-export function applySessionSnapshotCommand(projectValue: object, command: SessionSnapshotCommand): void {
+export function applySessionSnapshotCommand(projectValue: object, command: SessionSnapshotCommand) {
 	const project = projectValue as Record<string, unknown>;
 	if (project.schemaFamily !== 'soundscaper') throw new RangeError('Session snapshots require a Soundscaper project.');
 	const metadata = project.metadata as Record<string, unknown>;

@@ -28,12 +28,12 @@ export function developSettingsIds(value: unknown): readonly string[] {
 	if (new Set(entries).size !== entries.length) throw new RangeError('Develop selected photos must be unique.');
 	return Object.freeze(entries);
 }
-export function developSettingsId(value: unknown): string {
+export function developSettingsId(value: unknown) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(value)) throw new TypeError('Develop settings require a stable identity.'); return value;
 }
-export function developSettingsRevision(value: unknown): number {
+export function developSettingsRevision(value: unknown) {
 	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 0) || Object.is(value, -0)) throw new RangeError('Develop settings require a canonical revision.'); return value;
 }
-export function developSettingsName(value: unknown): string {
+export function developSettingsName(value: unknown) {
 	if (!isNonBlankString(value) || value.length > 256) throw new TypeError('Develop settings require a name.'); return value.trim();
 }

@@ -13,7 +13,7 @@ export function assertScalarTimePitchChange(
 	speedRatio: number,
 	copy: object,
 	sources?: ReadonlyMap<string, ClipTransformSource>,
-): void {
+) {
 	if (linked || (pitchCents === 0 && speedRatio === 1)) return;
 	const source = sources ? sources.get(clip.sourceId) : project.sources.find(candidate => candidate.id === clip.sourceId);
 	if (typeof source?.channelCount === 'number' && source.channelCount > 2) {

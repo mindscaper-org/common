@@ -162,7 +162,7 @@ export function createAssistanceSemanticSearchMenuSourceV1(options: Readonly<{
 				session, provider: authorizedProvider, now,
 			});
 			let disposed = false;
-			return Object.freeze({ coordinator, async dispose(): Promise<void> {
+			return Object.freeze({ coordinator, async dispose() {
 				if (disposed) return;
 				disposed = true;
 				coordinator.dispose();

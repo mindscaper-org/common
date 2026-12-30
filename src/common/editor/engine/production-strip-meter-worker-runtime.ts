@@ -48,7 +48,7 @@ export function createProductionStripMeterWorkerRuntime(options: Readonly<{
 	let generation = 0;
 	let store = createStore();
 	return Object.freeze({
-		handleMessage(value: unknown): void {
+		handleMessage(value: unknown) {
 			const envelope = requestEnvelope(value);
 			if (!envelope) return;
 			const { requestId } = envelope;

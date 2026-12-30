@@ -28,7 +28,7 @@ export function resolveAllegroTempoClock(tempos: readonly AllegroTempoDeclaratio
 }
 
 /** A provisional clock must never silently become the final note clock. */
-export function sameAllegroTempoClock(left: readonly MidiFileTempo[], right: readonly MidiFileTempo[]): boolean {
+export function sameAllegroTempoClock(left: readonly MidiFileTempo[], right: readonly MidiFileTempo[]) {
 	return left.length === right.length && left.every((tempo, index) => tempo.bpm === right[index].bpm
 		&& Math.abs(tempo.frame - right[index].frame) <= 1e-7);
 }
@@ -45,14 +45,14 @@ export function createAllegroEventClockValidation() {
 	const sourceKeys = new Set<string>(), outputKeys = new Set<string>();
 	const refuse = (): never => { throw new RangeError('Allegro earlier events require clock retiming that this import cannot retain. Move conductor declarations before affected events or import MIDI.'); };
 	return {
-		position(id: string, frame: number, materialize: boolean, timing: EventClock, keyPart = false): void {
+		position(id: string, frame: number, materialize: boolean, timing: EventClock, keyPart = false) {
 			if (materialize) output.set(id, frame);
 			else source.set(id, { frame, beat: timing.frameToBeat(frame), keyPart });
 		},
-		completeKeys(ids: readonly string[], materialize: boolean): void {
+		completeKeys(ids: readonly string[], materialize: boolean) {
 			for (const id of ids) (materialize ? outputKeys : sourceKeys).add(id);
 		},
-		assertRetained(timing: EventClock, offset: number): void {
+		assertRetained(timing: EventClock, offset: number) {
 			if (sourceKeys.size !== outputKeys.size || [...sourceKeys].some(id => !outputKeys.has(id))) refuse();
 			for (const [id, point] of source) {
 				if (point.keyPart && !sourceKeys.has(id)) continue;

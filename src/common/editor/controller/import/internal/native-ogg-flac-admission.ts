@@ -35,7 +35,7 @@ export async function nativeOggFlacAdmission(file: Blob, options: Readonly<{
 
 /** Do not publish a native decode that differs from the bounded, declared source geometry. */
 export function assertNativeOggFlacGeometry(decoded: Readonly<{ sampleRate: number; numberOfChannels: number; length: number }>,
-	admission: NativeOggFlacGeometry | null): void {
+	admission: NativeOggFlacGeometry | null) {
 	if (admission && (decoded.sampleRate !== admission.sampleRate || decoded.numberOfChannels !== admission.channelCount
 		|| decoded.length !== admission.frameCount || decoded.length * decoded.numberOfChannels * 4 > MAXIMUM_PCM_BYTES)) {
 		throw new RangeError('The native Ogg-FLAC decoder returned different or oversized PCM geometry.');

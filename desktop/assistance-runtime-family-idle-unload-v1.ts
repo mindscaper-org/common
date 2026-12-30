@@ -44,7 +44,7 @@ export function createAssistanceIdleUnloadScheduler(
 	}
 
 	return Object.freeze({
-		schedule(key: string, unload: () => void): void {
+		schedule(key: string, unload: () => void) {
 			if (!isNonEmptyString(key) || typeof unload !== 'function') {
 				throw new TypeError('The assistance idle-unload request is invalid.');
 			}
@@ -55,7 +55,7 @@ export function createAssistanceIdleUnloadScheduler(
 			}, idleUnloadMs));
 		},
 		cancel,
-		dispose(): void {
+		dispose() {
 			for (const timer of timers.values()) clearTimeoutImpl(timer);
 			timers.clear();
 		},

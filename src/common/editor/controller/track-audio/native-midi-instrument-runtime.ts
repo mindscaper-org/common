@@ -206,6 +206,6 @@ function encodeState(value: unknown) {
 	return btoa(text);
 }
 function decodeState(value: string): Uint8Array { return Uint8Array.from(atob(value), character => character.charCodeAt(0)); }
-export function installationId(instrument: Pick<MidiNativeInstrument, 'binarySha256' | 'stablePluginId'>): string {
+export function installationId(instrument: Pick<MidiNativeInstrument, 'binarySha256' | 'stablePluginId'>) {
 	return midiNativeInstallationId(instrument);
 }

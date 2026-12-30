@@ -18,7 +18,7 @@ export function isRecord(value: unknown): value is Data {
 	return isNonArrayObject(value);
 }
 
-export function authoredExternalTrimSource(source: Data): boolean {
+export function authoredExternalTrimSource(source: Data) {
 	return source.externalMedia != null || (isRecord(source.opaqueExtensions) && EXTERNAL_MEDIA_EXTENSION in source.opaqueExtensions);
 }
 

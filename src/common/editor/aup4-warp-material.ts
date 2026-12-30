@@ -30,7 +30,7 @@ export function aup4WarpMaterial(
 	};
 }
 
-export function aup4WarpMaterialFrameCount(material: Aup4WarpMaterial, outputRate: number): number {
+export function aup4WarpMaterialFrameCount(material: Aup4WarpMaterial, outputRate: number) {
 	return Math.max(1, scaleSampleFrame(material.clip.durationFrames, material.project.sampleRate, outputRate));
 }
 

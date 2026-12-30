@@ -8,6 +8,6 @@ interface EffectControlTrack {
 /** A sidechain consumes audio; annotations and visual tracks provide no signal. */
 export function audioEffectControlTracks<Track extends EffectControlTrack>(
 	tracks: readonly Track[], targetTrackId: string | null | undefined,
-): Track[] {
+) {
 	return tracks.filter(track => track.type === 'audio' && track.id !== targetTrackId);
 }

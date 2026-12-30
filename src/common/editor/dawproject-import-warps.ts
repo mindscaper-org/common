@@ -81,7 +81,7 @@ export function dawprojectWarpClipRange(anchors: readonly Warp[], sourceRate: nu
 }
 
 /** Piecewise-linear content time at a warped time, extrapolating past the ends. */
-export function warpValue(warps: readonly Warp[], time: number): number {
+export function warpValue(warps: readonly Warp[], time: number) {
 	const first = warps[0];
 	const last = warps[warps.length - 1];
 	if (time <= first.time) return interpolate(first, warps[1] ?? last, time);
@@ -95,7 +95,7 @@ export function warpValue(warps: readonly Warp[], time: number): number {
 	return interpolate(warps[low], warps[high], time);
 }
 
-export function warpInverse(warps: readonly Warp[], contentTime: number): number {
+export function warpInverse(warps: readonly Warp[], contentTime: number) {
 	const inverted = warps.map((warp) => ({ time: warp.contentTime, contentTime: warp.time }));
 	return warpValue(inverted, contentTime);
 }

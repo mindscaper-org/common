@@ -7,7 +7,7 @@ const RELEASES = new WeakMap<Blob, () => Promise<void>>();
 export function bindLocalAssistancePreparedAudioWaveRelease(
 	body: Blob,
 	releaseValue: () => Promise<void>,
-): void {
+) {
 	RELEASES.set(body, releaseValue);
 }
 
@@ -19,7 +19,7 @@ export function takeLocalAssistancePreparedAudioWaveRelease(
 	return release;
 }
 
-export async function releaseLocalAssistancePreparedAudioWave(body: Blob): Promise<void> {
+export async function releaseLocalAssistancePreparedAudioWave(body: Blob) {
 	if (!(body instanceof Blob)) return;
 	await takeLocalAssistancePreparedAudioWaveRelease(body)?.();
 }

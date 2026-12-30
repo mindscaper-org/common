@@ -50,7 +50,7 @@ export function resolveRenderPreRollFrames(
 	startFrame: number,
 	requestedFrames: number | false,
 	options: Readonly<{ trackId?: unknown; includeMaster?: boolean; respectMuteSolo?: boolean }> = {},
-): number {
+) {
 	if (requestedFrames === false || startFrame <= 0) return 0;
 	const sampleRate = project.sampleRate || DEFAULT_SAMPLE_RATE;
 	const history = tailFrames(project, { ...options, maximumSeconds: startFrame / sampleRate });
@@ -65,7 +65,7 @@ export function resolveRenderTailSeconds(
 		includeMaster?: boolean;
 		respectMuteSolo?: boolean;
 	}> = {},
-): number {
+) {
 	if (!includeTail) return 0;
 	if (isFiniteNumber(includeTail)) {
 		return clamp(includeTail, 0, MAX_EFFECT_TAIL_SECONDS);

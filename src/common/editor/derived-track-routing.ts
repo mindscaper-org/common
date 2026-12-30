@@ -22,7 +22,7 @@ interface RoutingCopy {
 	readonly preFaderSourceChannel?: 0 | 1;
 }
 
-export function canProjectStereoPreFaderMap(edge: MixerEdgeV21): boolean {
+export function canProjectStereoPreFaderMap(edge: MixerEdgeV21) {
 	return edge.position === 'pre-fader' && edge.kind !== 'sidechain'
 		&& edge.channelMap.length > 0 && edge.channelMap.every(channel => channel < 2);
 }

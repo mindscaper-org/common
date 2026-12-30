@@ -133,11 +133,11 @@ export function stripKey(strip: DataRecord | null | undefined): string | null {
 	return null;
 }
 
-export function channelIdFor(context: DawprojectExportContext, key: string): string {
+export function channelIdFor(context: DawprojectExportContext, key: string) {
 	return context.ids.id('channel', key);
 }
 
-export function parameterIdFor(context: DawprojectExportContext, key: string, parameter: 'volume' | 'pan' | 'mute'): string {
+export function parameterIdFor(context: DawprojectExportContext, key: string, parameter: 'volume' | 'pan' | 'mute') {
 	return context.ids.id('parameter', key, parameter);
 }
 
@@ -362,7 +362,7 @@ export function record(value: unknown): DataRecord {
 	return isNonArrayObject(value) ? value as DataRecord : {};
 }
 
-export function finite(value: unknown, fallback: number): number {
+export function finite(value: unknown, fallback: number) {
 	const number = Number(value);
 	return finiteNumberOr(number, fallback);
 }

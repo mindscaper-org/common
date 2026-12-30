@@ -136,7 +136,7 @@ export function deriveDesktopAudioFfmpegCapabilityTuple(
 export function isDesktopAudioFfmpegCapabilityTupleSatisfied(
 	tuple: DesktopAudioFfmpegCapabilityTuple,
 	capabilities: DesktopAudioFfmpegCapabilitySets,
-): boolean {
+) {
 	const demuxers = new Set(capabilities.demuxers);
 	const decoders = new Set(capabilities.decoders);
 	const encoders = new Set(capabilities.encoders);

@@ -13,7 +13,7 @@ export function publishImportCompletionStatus(
 	setStatus: (text: string, state: string, localization?: LocalizedPresentationMessage) => void,
 	copy: object,
 	notices: readonly LocalizedImportNotice[],
-): void {
+) {
 	const first = notices[0];
 	if (!first) { setLocalizedStatus(setStatus, copy, 'done', undefined, 'success'); return; }
 	publishLocalizedStatus(setStatus, notices.map((notice) => notice.text).join(' '), importNoticeLocalization(notices), 'success');
@@ -37,7 +37,7 @@ export function publishImportFailureStatus(
 	setStatus: (text: string, state: string, localization?: LocalizedPresentationMessage) => void,
 	copy: Readonly<{ importSummary: string; unknownError?: string }>, successes: number, failures: number,
 	details: readonly LocalizedImportFailure[],
-): void {
+) {
 	setLocalizedStatus(setStatus, copy, 'importSummary', { successes: String(successes), failures: String(failures) }, 'error', {
 		append: details.slice(0, 3).flatMap(({ fileName, error }) => [
 			'\n', fileName, ': ', localizedErrorMessage(error) ?? formatFileFailureMessage(error) ?? errorDiagnosticMessage(error, copy.unknownError ?? ''),

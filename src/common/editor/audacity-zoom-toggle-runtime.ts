@@ -77,7 +77,7 @@ export function audacityZoomToggleResolution(
 export function audacityZoomToggleTarget(
 	snapshot: ZoomToggleSnapshot,
 	selectedClipId: string | null,
-): number {
+) {
 	return audacityZoomToggleResolution(snapshot, selectedClipId).pixelsPerSecond;
 }
 

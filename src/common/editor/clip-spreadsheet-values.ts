@@ -3,7 +3,7 @@
 import { sampleFrameToSeconds, scaleSampleFrame, secondsToSampleFrame } from './timeline-time.ts';
 
 /** Cell parsers shared by edits and new rows so pasted values obey the same limits. */
-export function spreadsheetNumber(raw: string, minimum: number, maximum: number, label: string): number {
+export function spreadsheetNumber(raw: string, minimum: number, maximum: number, label: string) {
 	const text = raw.trim();
 	const value = Number(text);
 	if (!text || !Number.isFinite(value) || value < minimum || value > maximum) throw new RangeError(`${label} must be between ${minimum} and ${maximum}.`);
@@ -28,7 +28,7 @@ export function spreadsheetBoolean(raw: string): boolean {
 	if (/^(false|no|0)$/i.test(text)) return false;
 	throw new RangeError('Boolean cells accept true or false.');
 }
-export function spreadsheetGain(raw: string): number {
+export function spreadsheetGain(raw: string) {
 	const text = raw.trim();
 	return text.toLowerCase() === '-infinity' || text === '-∞'
 		? 0 : 10 ** (spreadsheetNumber(raw, -1_000, 20 * Math.log10(16), 'Gain') / 20);

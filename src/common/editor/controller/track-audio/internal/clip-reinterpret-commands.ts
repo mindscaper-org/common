@@ -9,7 +9,7 @@ import type { ControllerClip, ControllerSource } from '../track-domain-types.ts'
 import { clampUpperFirst } from '../../../../foundation/number-clamp.ts';
 
 /** Reinterpret changes the sound's clock; composite clocks must be rendered first. */
-export function assertClipCanReinterpret(clip: ControllerClip): void {
+export function assertClipCanReinterpret(clip: ControllerClip) {
 	if (clip.avLinkId) throw new RangeError('Reinterpret requires unlinking the audio from its video first.');
 	if (readClipLoop(clip)) throw new RangeError('Reinterpret requires removing the clip loop first.');
 	if (clip.anchor === 'musical' || clip.stretchToTempo) throw new RangeError('Reinterpret requires a sample-anchored clip without musical tempo stretching.');

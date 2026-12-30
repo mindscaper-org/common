@@ -5,8 +5,8 @@ import type { EngineRuntimeHost } from './runtime-types.ts';
 
 const staged = new WeakSet<EngineRuntimeHost>();
 
-export function stagePlaybackOutput(engine: EngineRuntimeHost): void { staged.add(engine); }
-export function isPlaybackOutputStaged(engine: EngineRuntimeHost): boolean { return staged.has(engine); }
+export function stagePlaybackOutput(engine: EngineRuntimeHost) { staged.add(engine); }
+export function isPlaybackOutputStaged(engine: EngineRuntimeHost) { return staged.has(engine); }
 
 /** Each graph has its own audio-clock gate, upstream of the session loudness meter. */
 export function createPlaybackGraphOutput(engine: EngineRuntimeHost, context: BaseAudioContext, destination: AudioNode | null): GainNode {
@@ -21,7 +21,7 @@ export function attachPlaybackGraphOutput(graph: ProjectGraph, outputGate: GainN
 	return Object.assign(graph, { outputGate });
 }
 
-export function switchPlaybackGraphOutput(previous: ProjectGraph, next: ProjectGraph, atTime: number): void {
+export function switchPlaybackGraphOutput(previous: ProjectGraph, next: ProjectGraph, atTime: number) {
 	if (!previous.outputGate || !next.outputGate) throw new Error('Playback graph is missing its replacement gate.');
 	setParam(next.outputGate.gain, 1, atTime);
 	setParam(previous.outputGate.gain, 0, atTime);

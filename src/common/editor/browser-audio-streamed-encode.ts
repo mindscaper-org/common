@@ -40,7 +40,7 @@ interface StreamEncodeDependencies {
 	readonly validateOutput?: typeof validateStreamedAudioOutput;
 }
 
-export function assertStreamedBrowserCodecInput(format: BrowserAudioFileFormat, media: StreamMedia, frames: number): void {
+export function assertStreamedBrowserCodecInput(format: BrowserAudioFileFormat, media: StreamMedia, frames: number) {
 	if (!isSafeIntegerInRange(frames, 1) || frames > media.sampleRate * LARGE_AUDIO_DURATION_SECONDS) {
 		throw new RangeError('The streamed audio export exceeds the one-hour duration limit.');
 	}

@@ -50,11 +50,11 @@ export function createDawprojectTempoClock(input: readonly DawprojectTempoPoint[
 	const active = (axis: 'beat' | 'second', time: number) => anchors[afterPosition(anchors, axis, time) - 1];
 	return {
 		anchors: anchors.slice(originIndex),
-		tempoVaries(fromBeat: number, toBeat: number): boolean {
+		tempoVaries(fromBeat: number, toBeat: number) {
 			const next = changes[afterPosition(changes, 'beat', fromBeat)];
 			return Boolean(active('beat', fromBeat)?.slope || next && next.beat < toBeat);
 		},
-		maximumTimingCurvature(anchor: DawprojectTempoAnchor, fromBeat: number, toBeat: number): number {
+		maximumTimingCurvature(anchor: DawprojectTempoAnchor, fromBeat: number, toBeat: number) {
 			const from = unit === 'beats' ? fromBeat - anchor.beat : secondAtBeat(fromBeat) - anchor.second;
 			const to = unit === 'beats' ? toBeat - anchor.beat : secondAtBeat(toBeat) - anchor.second;
 			const minimumTempo = Math.min(anchor.bpm + anchor.slope * from, anchor.bpm + anchor.slope * to);

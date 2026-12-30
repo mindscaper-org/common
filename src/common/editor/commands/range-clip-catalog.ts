@@ -19,21 +19,21 @@ export function createRangeClipCatalog<Clip extends Identified>(project: { clips
 	}
 	const live = new Set(byId.keys()), removed = new Set<string>(), appended: Clip[] = [];
 	return {
-		read(track: Track): Clip[] {
+		read(track: Track) {
 			return (track.clipIds ?? []).map(id => {
 				const clip = byId.get(id);
 				if (!clip) throw new ReferenceError(`Unknown clip: ${id}.`);
 				return clip;
 			});
 		},
-		assertUnused(id: string): void {
+		assertUnused(id: string) {
 			if (live.has(id) || findProjectBinClip(project, id)) throw new RangeError(`Duplicate clip ID: ${id}.`);
 		},
-		stage(track: Track, clips: readonly Clip[]): void {
+		stage(track: Track, clips: readonly Clip[]) {
 			for (const id of track.clipIds ?? []) { removed.add(id); live.delete(id); }
 			for (const clip of clips) live.add(clip.id);
 			appended.push(...clips);
 		},
-		commit(): void { project.clips = [...project.clips.filter(clip => !removed.has(clip.id)), ...appended]; },
+		commit() { project.clips = [...project.clips.filter(clip => !removed.has(clip.id)), ...appended]; },
 	};
 }

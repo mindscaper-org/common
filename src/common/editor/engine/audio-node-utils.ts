@@ -23,7 +23,7 @@ export function getTransientNodes(nodes: AudioNodeArray): Set<AudioNode> {
 export function releaseTransientNodes(
 	transientNodes: Set<AudioNode>,
 	nodes: readonly (AudioNode | null | undefined)[],
-): void {
+) {
 	for (const node of nodes) {
 		if (!node || !transientNodes.delete(node)) continue;
 		try { node.disconnect(); } catch { /* It may already be disconnected. */ }
@@ -33,7 +33,7 @@ export function releaseTransientNodes(
 	}
 }
 
-export function onTransientNodeRelease(node: AudioNode, cleanup: () => void): void {
+export function onTransientNodeRelease(node: AudioNode, cleanup: () => void) {
 	transientCleanup.set(node, cleanup);
 }
 
@@ -42,7 +42,7 @@ export function connect(
 	target: AudioNode | AudioParam | null | undefined,
 	output?: number,
 	input?: number,
-): void {
+) {
 	if (!source || !target) return;
 	if (isAudioParam(target)) {
 		if (output === undefined) source.connect(target);
@@ -53,13 +53,13 @@ export function connect(
 	else source.connect(target, output, input);
 }
 
-export function setParam(param: AudioParam | null | undefined, value: number, time: number): void {
+export function setParam(param: AudioParam | null | undefined, value: number, time: number) {
 	if (!param) return;
 	if (typeof param.setValueAtTime === 'function') param.setValueAtTime(value, time || 0);
 	else param.value = value;
 }
 
-export function linearRamp(param: AudioParam | null | undefined, value: number, time: number): void {
+export function linearRamp(param: AudioParam | null | undefined, value: number, time: number) {
 	if (!param) return;
 	if (typeof param.linearRampToValueAtTime === 'function') param.linearRampToValueAtTime(value, time);
 	else setParam(param, value, time);

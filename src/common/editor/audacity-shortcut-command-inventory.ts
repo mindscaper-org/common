@@ -38,7 +38,7 @@ function isShortcutActionTemplate(id: string) {
 }
 
 /** Report whether a command is one the shortcut editor refuses to list at all. */
-export function audacityShortcutCommandUnassignable(id: string): boolean {
+export function audacityShortcutCommandUnassignable(id: string) {
 	return SHORTCUT_CONTAINER_ACTION_IDS.has(id)
 		|| SHORTCUT_INFORMATIONAL_ACTION_IDS.has(id)
 		|| isShortcutActionTemplate(id);
@@ -49,7 +49,7 @@ export function audacityShortcutCommandDisabled(
 	resolveDefinition: (id: string) => AudacityShortcutActionDefinition | null,
 	id: string,
 	disabledCommandIds: readonly string[] = [],
-): boolean {
+) {
 	const definition = resolveDefinition(id);
 	const canonicalId = definition?.id || id;
 	if (SHORTCUT_CONTAINER_ACTION_IDS.has(canonicalId) || SHORTCUT_CONTAINER_ACTION_IDS.has(id)) return true;

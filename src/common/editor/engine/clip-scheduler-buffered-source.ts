@@ -52,13 +52,13 @@ export function prepareBufferedClip({
 	let startTime = 0;
 	let started = false;
 	return {
-		prepareStart(contextStartTime): void {
+		prepareStart(contextStartTime) {
 			startTime = contextStartTime + (plan.segmentStart - fromFrame) / timelineRate;
 			setParam(source.playbackRate, plan.playbackRate * transportRate, startTime);
 			if (chain) scheduleClipGain(chain.fadeInGain.gain, chain.fadeOutGain.gain, chain.clipGain.gain,
 				clip, plan.relativeStart, plan.segmentEnd - clipStart(clip), duration, startTime, timelineRate, plan);
 		},
-		start(beforeStart): void {
+		start(beforeStart) {
 			beforeStart?.(startTime);
 			try {
 				source.start(startTime, plan.offsetFrame / buffer.sampleRate, plan.segmentDuration * plan.playbackRate);
@@ -73,11 +73,11 @@ export function prepareBufferedClip({
 				releaseTransientNodes(transientNodes, scheduledNodes);
 			}
 		},
-		cancelStartSchedule(time): void {
+		cancelStartSchedule(time) {
 			source.playbackRate.cancelScheduledValues?.(time);
 			if (chain) for (const node of [chain.fadeInGain, chain.fadeOutGain, chain.clipGain]) node.gain.cancelScheduledValues?.(time);
 		},
-		cancel(): void {
+		cancel() {
 			if (started) { try { source.stop(); } catch { /* Preserve the scheduling error. */ } }
 			activeSources.delete(source);
 			releaseTransientNodes(transientNodes, scheduledNodes);

@@ -31,7 +31,7 @@ interface CompoundVideoItem {
 	readonly hasAudioMember: boolean;
 }
 
-export function sameVideoSource(current: ProjectBinLinkedVideoRelinkSource | undefined, source: VideoSource): boolean {
+export function sameVideoSource(current: ProjectBinLinkedVideoRelinkSource | undefined, source: VideoSource) {
 	return current?.kind === 'video' && current.id === source.id
 		&& (current.storageKey || current.id) === (source.storageKey || source.id)
 		&& current.width === source.width && current.height === source.height && current.hasAudio === source.hasAudio
@@ -39,7 +39,7 @@ export function sameVideoSource(current: ProjectBinLinkedVideoRelinkSource | und
 		&& current.mimeType === source.mimeType;
 }
 
-export function projectOwnsVideoSource(project: ProjectBinLinkedVideoRelinkProject, source: VideoSource): boolean {
+export function projectOwnsVideoSource(project: ProjectBinLinkedVideoRelinkProject, source: VideoSource) {
 	for (let index = project.sources.length - 1; index >= 0; index--) {
 		const current = project.sources[index];
 		if (current.id === source.id) return sameVideoSource(current, source);

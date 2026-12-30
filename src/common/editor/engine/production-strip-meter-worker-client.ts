@@ -153,7 +153,7 @@ export function createProductionStripMeterWorkerClient(
 		},
 		busy: () => inFlight !== null,
 		snapshot: () => latest,
-		reset(): void {
+		reset() {
 			if (disposed || failure) return;
 			if (generation >= Number.MAX_SAFE_INTEGER) {
 				fail(new RangeError('The production strip meter worker generation was exhausted.'));
@@ -162,7 +162,7 @@ export function createProductionStripMeterWorkerClient(
 			generation += 1;
 			latest = EMPTY_SNAPSHOT;
 		},
-		dispose(): void {
+		dispose() {
 			if (disposed) return;
 			disposed = true;
 			inFlight = null;

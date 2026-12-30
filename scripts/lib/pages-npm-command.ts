@@ -21,7 +21,7 @@ async function npmEntry(environment: NodeJS.ProcessEnv) {
 	}
 	throw new Error('Pages commands require the installed npm 12.0.1 JavaScript entry.');
 }
-export async function runPagesCommand({ root, environment, args }: PagesDeploymentCommand): Promise<void> {
+export async function runPagesCommand({ root, environment, args }: PagesDeploymentCommand) {
 	const entry = await npmEntry(environment);
 	await new Promise<void>((resolve, reject) => {
 		const child = spawn(process.execPath, [entry, ...args], { cwd: root, env: environment, stdio: 'inherit', shell: false });

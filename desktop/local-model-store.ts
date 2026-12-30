@@ -99,7 +99,7 @@ function assertDigest(value: unknown) {
 }
 
 /** The content-addressed file name a digest resolves to. */
-export function localModelBlobName(sha256: string): string {
+export function localModelBlobName(sha256: string) {
 	return `sha256-${assertDigest(sha256)}`;
 }
 
@@ -115,7 +115,7 @@ export const DEFAULT_LOCAL_MODEL_DIRECTORY_NAME = 'models';
 export function resolveLocalModelRoot(options: {
 	readonly userDataPath: string;
 	readonly settingsDirectory?: string | null;
-}): string {
+}) {
 	const { userDataPath, settingsDirectory = null } = options;
 	if (typeof userDataPath !== 'string' || !isAbsolute(userDataPath)) {
 		throw new TypeError('The user data path must be absolute.');
@@ -196,16 +196,16 @@ export class FileLocalModelStore {
 		return this.#root;
 	}
 
-	blobPath(sha256: string): string {
+	blobPath(sha256: string) {
 		return join(this.#root, BLOBS_DIRECTORY, localModelBlobName(sha256));
 	}
 
-	manifestPath(modelId: string): string {
+	manifestPath(modelId: string) {
 		return join(this.#root, MANIFESTS_DIRECTORY, `${assertModelId(modelId)}.json`);
 	}
 
 	/** Creates the directory skeleton with owner-only permissions. */
-	async initialize(): Promise<void> {
+	async initialize() {
 		for (const directory of [MANIFESTS_DIRECTORY, BLOBS_DIRECTORY, STAGING_DIRECTORY]) {
 			await mkdir(join(this.#root, directory), { recursive: true, mode: 0o700 });
 		}

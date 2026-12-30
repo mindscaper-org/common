@@ -8,7 +8,7 @@ import type { AssistanceOwnedFramePackPlanV1 } from
 export function assertAssistanceOwnedFramePackMatchesPlanV1(
 	packs: readonly (readonly Uint8Array[])[],
 	plan: AssistanceOwnedFramePackPlanV1,
-): void {
+) {
 	if (!Array.isArray(packs) || packs.length < 1 || packs.length > 64) {
 		throw new RangeError('Materialized frame-pack inventory exceeds its exact bound.');
 	}

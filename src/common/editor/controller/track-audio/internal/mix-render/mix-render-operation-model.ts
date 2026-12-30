@@ -15,7 +15,7 @@ export function assertMixRenderPreflight(
 	targetTracks: readonly ControllerTrack[],
 	options: Readonly<NormalizedMixRenderOptions>,
 	copy: object = {},
-): void {
+) {
 	assertCombinedAdmMixRepresentable(project, targetTracks, options);
 	if (!options.replaceOriginals) return;
 	if (options.mixDown && targetTracks.length > 1) {

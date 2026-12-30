@@ -41,7 +41,7 @@ export function createCutPreviewMetronome() {
 
 type PendingClicks = Pick<ControllerTransportState, 'metronomePending'>;
 
-export function stopPendingMetronomeClicks(state: PendingClicks): void {
+export function stopPendingMetronomeClicks(state: PendingClicks) {
 	for (const oscillator of state.metronomePending ?? []) {
 		try { oscillator.stop(); } catch { /* Already stopped or never started. */ }
 	}
@@ -49,7 +49,7 @@ export function stopPendingMetronomeClicks(state: PendingClicks): void {
 }
 
 /** Click voices share the editor's listening gain and remain cancelable while queued. */
-export function emitMetronomeClick(context: EngineAudioContext, destination: AudioNode, state: PendingClicks, when: number, accent: string, endTime?: number): void {
+export function emitMetronomeClick(context: EngineAudioContext, destination: AudioNode, state: PendingClicks, when: number, accent: string, endTime?: number) {
 	const oscillator = context.createOscillator();
 	const gain = context.createGain();
 	state.metronomePending = [...(state.metronomePending ?? []), oscillator];

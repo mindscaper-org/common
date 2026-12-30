@@ -39,6 +39,6 @@ export function isCanonicalBextV2(value: unknown): value is BextMetadata {
 	));
 }
 
-export function sameCanonicalBext(left: BextMetadata, right: BextMetadata): boolean {
+export function sameCanonicalBext(left: BextMetadata, right: BextMetadata) {
 	return BEXT_FIELDS.every((field) => Object.is(left[field], right[field]));
 }

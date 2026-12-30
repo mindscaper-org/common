@@ -8,18 +8,18 @@ import { compileClipEffectLatencyPlan, type ClipEffectLatencyPlan } from './clip
 import { delayAudioNodeFrames } from './frame-delay.ts';
 
 /** A namespace separate from persisted track IDs in the scheduler's input map. */
-export function clipEffectInputKey(id: unknown): string {
+export function clipEffectInputKey(id: unknown) {
 	return `clip-effect:${JSON.stringify(id)}`;
 }
 
 /** All source paths enter the mixer with the same clip-processing latency. */
-export function projectClipEffectLatencyFrames(project: EngineProject, sampleRate: number): number {
+export function projectClipEffectLatencyFrames(project: EngineProject, sampleRate: number) {
 	return compileClipEffectLatencyPlan(project, sampleRate).maximumLatencyFrames;
 }
 
 /** Build once per clip, shared by loop repeats, warp segments and chunk sources. */
 export function buildClipEffectInputs(context: BaseAudioContext, project: EngineProject, plan: ClipEffectLatencyPlan,
-	trackInputs: Map<string, AudioNode>, nodes: AudioNodeArray, options: EffectRackOptions, onlyTrackId: unknown = null): void {
+	trackInputs: Map<string, AudioNode>, nodes: AudioNodeArray, options: EffectRackOptions, onlyTrackId: unknown = null) {
 	const { clips, maximumLatencyFrames: maximumLatency } = plan;
 	if (![...plan.clipPlans.keys()].some(id => activeRackEffects(clips.get(id)).some(effect => effect.enabled !== false && effect.bypassed !== true))) return;
 	const widths = new Map((project.sources ?? []).map(source => [source.id, source.channelCount ?? 2]));

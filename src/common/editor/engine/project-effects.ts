@@ -11,7 +11,7 @@ import { inheritTrackFolderMediaStateProjectionV12 } from '../track-folder-media
 
 const PARAMETRIC_EQ_TYPES: ReadonlySet<string> = new Set(['eq', 'parametric-eq', 'parametric_eq']);
 
-export function isParametricEqType(type: unknown): boolean {
+export function isParametricEqType(type: unknown) {
 	return PARAMETRIC_EQ_TYPES.has(String(type || '').toLowerCase());
 }
 
@@ -23,7 +23,7 @@ export function activeRackEffects(owner: Readonly<{
 	return owner.effects;
 }
 
-export function effectRackMatchesTrack(project: EngineProject | null | undefined, rack: EngineEffectRackLocation, trackId: unknown): boolean {
+export function effectRackMatchesTrack(project: EngineProject | null | undefined, rack: EngineEffectRackLocation, trackId: unknown) {
 	if (trackId == null || rack.scope === 'master') return true;
 	if (rack.scope === 'track') return rack.targetId === String(trackId);
 	return rack.scope === 'clip' && Boolean(project?.tracks?.find(track => track.id === trackId)?.clipIds?.includes(rack.targetId));
@@ -72,7 +72,7 @@ export function projectWithParametricEqParams(
 	targetId: unknown,
 	effectId: unknown,
 	params: unknown,
-): EngineProject | null {
+) {
 	return projectWithEffectParams(
 		project,
 		scope,
@@ -154,7 +154,7 @@ export function projectRackEffect(
 	return null;
 }
 
-export function cloneMessageValue<Value>(value: Value): Value {
+export function cloneMessageValue<Value>(value: Value) {
 	return typeof globalThis.structuredClone === 'function'
 		? globalThis.structuredClone(value)
 		: JSON.parse(JSON.stringify(value)) as Value;

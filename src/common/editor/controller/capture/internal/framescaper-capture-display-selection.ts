@@ -27,25 +27,25 @@ export function createFramescaperCaptureDisplaySelection(
 			if (inventoryConsumed && port.listSources) await refreshInventory();
 			return requiredToken();
 		},
-		async list(): Promise<void> {
+		async list() {
 			if (port?.mode !== 'source-list' || !port.listSources) {
 				throw new Error('Capture display source listing is unavailable.');
 			}
 			await refreshInventory();
 		},
-		select(sourceToken: string): void {
+		select(sourceToken: string) {
 			const source = sources.find(({ token }) => token === sourceToken);
 			if (!source) throw new Error('The selected display source is not in the current inventory.');
 			selectedToken = sourceToken;
 			onChange();
 		},
-		consume(sourceToken: string | null): void {
+		consume(sourceToken: string | null) {
 			if (sourceToken === null) return;
 			inventoryConsumed = true;
 			sources = Object.freeze([]);
 			selectedToken = null;
 		},
-		clear(): void {
+		clear() {
 			pending?.abort();
 			sources = Object.freeze([]);
 			selectedToken = null;

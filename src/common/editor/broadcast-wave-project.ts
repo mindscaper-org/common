@@ -42,7 +42,7 @@ export function deriveProjectBextDefaults(project: BextProjectLike): BextMetadat
 	}, { version: 2 });
 }
 
-export function projectBextMetadata(project: BextProjectLike): BextMetadata {
+export function projectBextMetadata(project: BextProjectLike) {
 	return project.metadata?.bext == null
 		? deriveProjectBextDefaults(project)
 		: normalizeBextMetadata(project.metadata.bext, { version: 2 });
@@ -79,7 +79,7 @@ export function scaleBextTimeReference(
 	value: string,
 	inputSampleRate: number,
 	outputSampleRate: number,
-): string {
+) {
 	return scaleSampleCount(
 		parseUint64(value, 'BEXT TimeReference'),
 		positiveSampleRate(inputSampleRate, 'Input sample rate'),

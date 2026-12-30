@@ -105,7 +105,7 @@ export function createAudiocomApiClient(options: ClientOptions = {}): AudiocomAp
 	};
 }
 
-export function assertAudiocomAuthorizationUrl(value: string, location?: Pick<Location, 'origin' | 'protocol'>, provider: AudiocomProvider = DEFAULT_AUDIOCOM_PROVIDER): string {
+export function assertAudiocomAuthorizationUrl(value: string, location?: Pick<Location, 'origin' | 'protocol'>, provider: AudiocomProvider = DEFAULT_AUDIOCOM_PROVIDER) {
 	const url = new URL(value);
 	const keys = ['client_id', 'redirect_uri', 'response_type', 'state', 'scope', 'code_challenge', 'code_challenge_method'];
 	if (`${url.origin}${url.pathname}` !== `${provider.apiOrigin}/auth/authorize` || url.username || url.password || url.hash

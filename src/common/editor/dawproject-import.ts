@@ -286,6 +286,6 @@ function positiveInteger(value: number | null, fallback: number) {
 	return value !== null && value > 0 ? value : fallback;
 }
 
-export function parseDawprojectDocument(...args: Parameters<typeof parseDawprojectDocumentInput>): DawprojectDocument {
+export function parseDawprojectDocument(...args: Parameters<typeof parseDawprojectDocumentInput>) {
 	return withFormatFileParserFailure('dawproject', 'XML', () => parseDawprojectDocumentInput(...args));
 }

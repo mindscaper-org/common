@@ -58,7 +58,7 @@ export function normalizeInventory(value: unknown): readonly InventorySource[] {
 	}));
 }
 
-export function assertSafeProjectTopology(project: Record<string, unknown>): void {
+export function assertSafeProjectTopology(project: Record<string, unknown>) {
 	assertTimelineProject(project);
 	if (recordArray(project.subsequences).length > 0 || recordArray(project.multicameraGroups).length > 0) {
 		throw new UnavailableError('timing-authority-unavailable');
@@ -103,7 +103,7 @@ function assertTimelineProject(value: unknown) {
 	}
 }
 
-export function recordArray(value: unknown): Record<string, unknown>[] {
+export function recordArray(value: unknown) {
 	return Array.isArray(value) ? value.filter((item): item is Record<string, unknown> => (
 		isNonArrayObject(item)
 	)) : [];
@@ -117,16 +117,16 @@ export function correlateSelectedVideoDescriptor(value: unknown, fence: Primitiv
 	return descriptor;
 }
 
-export function liveSource(source: Record<string, unknown>): boolean {
+export function liveSource(source: Record<string, unknown>) {
 	return source.live === true || source.liveCapture === true || source.captureState === 'live';
 }
 
-export function digest(value: unknown): string {
+export function digest(value: unknown) {
 	if (typeof value !== 'string' || !SHA256.test(value)) throw new TypeError('Aggregate digest authority is invalid.');
 	return value;
 }
 
-export function positiveFrame(value: unknown, minimum: number): number {
+export function positiveFrame(value: unknown, minimum: number) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum) throw new RangeError('Aggregate frame authority is invalid.');
 	return Number(value);
 }

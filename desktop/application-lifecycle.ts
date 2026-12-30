@@ -48,7 +48,7 @@ export class DesktopApplicationShutdown {
 		return this.#promise !== null;
 	}
 
-	requestExit(code: number): Promise<void> {
+	requestExit(code: number) {
 		const requestedCode = validateExitCode(code);
 		if (this.#completed && this.#promise) return this.#promise;
 		this.#exitCode = preferredExitCode(this.#exitCode, requestedCode);
@@ -56,7 +56,7 @@ export class DesktopApplicationShutdown {
 		return this.#promise;
 	}
 
-	async #run(): Promise<void> {
+	async #run() {
 		const results = await Promise.allSettled(this.#tasks.map(async (task) => {
 			await task.run();
 		}));
@@ -83,7 +83,7 @@ export function desktopStartupOptionArguments(argv: readonly string[]): readonly
 /** Keeps artifact smoke probes out of the user's real product-neutral library. */
 export function resolveDesktopProjectLibraryAppData(
 	options: DesktopProjectLibraryAppDataOptions,
-): string {
+) {
 	const applicationDataPath = absolutePath(options.applicationDataPath, 'application appData');
 	if (!Array.isArray(options.argv) || options.argv.some((argument) => typeof argument !== 'string')) {
 		throw new TypeError('Desktop process arguments must be strings');

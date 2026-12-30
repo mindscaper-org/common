@@ -425,7 +425,7 @@ export function createSourceRuntimeComposition<RenderEngine extends ClipTimePitc
 		projectVisual,
 		timePitchCaches,
 		sourceLifecycle,
-		async recoverOfflineTimelineSources(signal: AbortSignal, sourceIds?: ReadonlySet<string>): Promise<void> {
+		async recoverOfflineTimelineSources(signal: AbortSignal, sourceIds?: ReadonlySet<string>) {
 			const project = requireProject();
 			const token = captureProject(project.id);
 			const restored = await sourceLifecycle.restoreOfflineTimelineSources(project, signal, () => {

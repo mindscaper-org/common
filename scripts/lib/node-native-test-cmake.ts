@@ -6,7 +6,7 @@ import type { NativeTestFixtureRecipe } from './node-native-test-fixture-recipes
 
 /** One fresh configure/build per prepared artifact. CMake selects the actual
  * maintained host toolchain, including MSVC; cases only copy its executable. */
-export function buildNativeTestCmakeFixture(recipe: NativeTestFixtureRecipe, outputPath: string): void {
+export function buildNativeTestCmakeFixture(recipe: NativeTestFixtureRecipe, outputPath: string) {
 	const cmake = recipe.cmake;
 	if (!cmake) throw new Error('Native CMake fixture recipe is absent.');
 	const buildRoot = join(dirname(outputPath), `.build-${recipe.kind}`);

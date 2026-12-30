@@ -29,7 +29,7 @@ export function createPreparedSelectionPcmCache(runtime: PreparationCacheRuntime
 	}
 	return {
 		clear,
-		retain(authority: object | null, key: string, channels: readonly (readonly Float32Array[])[], headroomBytes: number): void {
+		retain(authority: object | null, key: string, channels: readonly (readonly Float32Array[])[], headroomBytes: number) {
 			clear();
 			if (!Number.isFinite(headroomBytes) || headroomBytes <= 0) return;
 			const bytes = channels.reduce((total, set) => total + set.reduce((sum, channel) => sum + channel.byteLength, 0), 0);
@@ -61,7 +61,7 @@ interface PreparedPcmTarget {
 	readonly sourceFrameCount?: number;
 }
 
-export function preparedSelectionPcmKey(targets: readonly PreparedPcmTarget[]): string {
+export function preparedSelectionPcmKey(targets: readonly PreparedPcmTarget[]) {
 	return JSON.stringify(targets.map((target) => [target.track.id, target.startFrame, target.endFrame,
 		target.channelCount, target.clipIds ?? null, target.sourceSampleRate ?? null, target.sourceFrameCount ?? null]));
 }

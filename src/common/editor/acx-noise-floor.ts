@@ -12,7 +12,7 @@ export function createAcxNoiseFloorAnalyzer(sampleRate: number) {
 	let nextWindow = 0;
 	let minimumPower = Infinity;
 	return Object.freeze({
-		pushFrame(meanSquare: number): void {
+		pushFrame(meanSquare: number) {
 			if (frames % stepFrames === 0) {
 				remaining[nextWindow] = windowFrames;
 				sums[nextWindow] = 0;
@@ -26,7 +26,7 @@ export function createAcxNoiseFloorAnalyzer(sampleRate: number) {
 			}
 			frames += 1;
 		},
-		finish(): number | null {
+		finish() {
 			return Number.isFinite(minimumPower) ? Math.max(-120, 10 * Math.log10(minimumPower)) : null;
 		},
 	});

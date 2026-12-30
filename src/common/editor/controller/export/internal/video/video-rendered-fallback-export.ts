@@ -153,7 +153,7 @@ export async function admitVideoRenderedFallbackExport(
 	return Object.freeze({ audioChunkProvider, videoBlob });
 }
 
-export function sanitizeVideoExportFileName(value: unknown): string {
+export function sanitizeVideoExportFileName(value: unknown) {
 	const normalized = String(value || 'video-project')
 		.normalize('NFKD')
 		.replace(/([a-zA-Z])[\u0300-\u036f]+/gu, '$1')
@@ -168,7 +168,7 @@ export function sanitizeVideoExportFileName(value: unknown): string {
 export async function assertVideoExportPublicationCurrent(
 	published: VideoExportPublication,
 	assertCurrent: () => void,
-): Promise<void> {
+) {
 	try { assertCurrent(); } catch (error) {
 		await published.cleanup?.();
 		throw error;

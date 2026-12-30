@@ -169,7 +169,7 @@ export function createBrowserFileSaveService(options: BrowserFileSaveServiceOpti
 	return Object.freeze({ chooseSaveTarget, prepareSave, writeFile, saveFile, createDownload });
 }
 
-export function sanitizeSuggestedSaveName(value: unknown): string {
+export function sanitizeSuggestedSaveName(value: unknown) {
 	return sanitizeSuggestedFileName(value);
 }
 function assertSavePurpose(value: unknown) {

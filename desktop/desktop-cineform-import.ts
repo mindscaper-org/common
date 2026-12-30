@@ -45,12 +45,12 @@ export function createDesktopCineFormImporter(options: ImportOptions) {
 			try { return await completion; }
 			finally { active = null; }
 		},
-		async revokeOwner(owner: object): Promise<void> {
+		async revokeOwner(owner: object) {
 			if (active?.owner !== owner) return;
 			active.controller.abort();
 			await active.completion.catch(() => undefined);
 		},
-		async dispose(): Promise<void> {
+		async dispose() {
 			disposed = true;
 			active?.controller.abort();
 			await active?.completion.catch(() => undefined);

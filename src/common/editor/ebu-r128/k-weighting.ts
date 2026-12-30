@@ -14,7 +14,7 @@ interface EbuWeightingExports {
 
 let compiled: WebAssembly.Module | undefined;
 
-export function loadEbuWeightingModule(): WebAssembly.Module {
+export function loadEbuWeightingModule() {
 	return compiled ??= new WebAssembly.Module(Uint8Array.from(atob(ebuR128WasmBase64), character => character.charCodeAt(0)));
 }
 

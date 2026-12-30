@@ -5,7 +5,7 @@ import { parseArgs } from 'node:util';
 import { pathToFileURL } from 'node:url';
 import { deployProductPages } from './lib/pages-deployment-plan.ts';
 
-export async function main(args = process.argv.slice(2), environment = process.env): Promise<void> {
+export async function main(args = process.argv.slice(2), environment = process.env) {
 	const { values } = parseArgs({ args, options: { product: { type: 'string' }, project: { type: 'string' } } });
 	await deployProductPages({ root: resolve(import.meta.dirname, '..'), product: values.product, project: values.project, environment });
 }

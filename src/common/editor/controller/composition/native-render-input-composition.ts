@@ -35,7 +35,7 @@ export interface NativeRenderInputDependencies<Project extends ProjectInput & { 
 export function connectControllerNativeRenderInput<Project extends ProjectInput & { readonly id: string }, Buffers>(
 	binding: ProductNativeRenderInputAuthorityBinding,
 	dependencies: NativeRenderInputDependencies<Project, Buffers>,
-): void {
+) {
 	connectProductNativeRenderInputAuthority(binding, () => {
 		const project = dependencies.getProject();
 		if (!project) throw new Error('A current project is required for native render-input production.');

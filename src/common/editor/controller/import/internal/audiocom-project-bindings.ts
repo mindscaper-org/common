@@ -15,7 +15,7 @@ export function projectBindings(options: AudiocomProjectArchiveOptions) {
 	} catch { /* Storage restrictions must not prevent an in-session save. */ }
 	return {
 		get: (projectId: string) => bindings.get(projectId),
-		set(projectId: string, cloudId: string): void {
+		set(projectId: string, cloudId: string) {
 			bindings.set(projectId, cloudId);
 			try { storage?.setItem(key, JSON.stringify([...bindings])); } catch { /* Keep the in-session binding. */ }
 		},

@@ -32,7 +32,7 @@ export function registerEffectAudioParam(
 	param: AudioParam,
 	options: EffectParameterBindingOptions,
 	elementId?: string,
-): void {
+) {
 	if (!isSchedulableAudioParam(param)) return;
 	const inventory = parameterInventory(effect, options);
 	if (!inventory) return;
@@ -59,7 +59,7 @@ export function registerEffectAudioParamGroup(
 	}>[],
 	options: EffectParameterBindingOptions,
 	elementId?: string,
-): void {
+) {
 	if (!bindings.every(({ param }) => isSchedulableAudioParam(param))) return;
 	const inventory = parameterInventory(effect, options);
 	if (!inventory) return;
@@ -85,7 +85,7 @@ export function registerEffectMessageParameterProducer(
 	effect: EngineEffect,
 	port: MessagePort | null | undefined,
 	options: EffectParameterBindingOptions,
-): void {
+) {
 	if (!port?.postMessage) return;
 	const inventory = parameterInventory(effect, options);
 	if (!inventory) return;

@@ -12,7 +12,7 @@ export interface ReframePublicationCrop { readonly position: Rational; readonly 
 const PARAMETERS = ['left', 'right', 'top', 'bottom'] as const;
 
 /** Reserve four complete linear curves before decoding or running any local models. */
-export function reframePublicationSampleBudget(project: Data, clip: Data): number {
+export function reframePublicationSampleBudget(project: Data, clip: Data) {
 	if (!Array.isArray(project.clips)) throw new TypeError('Reframe capacity requires a project clip inventory.');
 	const keyframes = clip.videoKeyframes as Data;
 	const curves = keyframes.curves as readonly Data[];

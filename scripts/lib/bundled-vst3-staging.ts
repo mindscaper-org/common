@@ -2,7 +2,7 @@
 import { cpSync } from 'node:fs';
 import { join } from 'node:path';
 
-export function stageBundledVst3(source: string, destination: string, target: string): void {
+export function stageBundledVst3(source: string, destination: string, target: string) {
 	// JUCE adds these bundle-root files for Explorer folder icons.
 	const shellDecoration = new Set(target.startsWith('win-')
 		? [join(source, 'desktop.ini'), join(source, 'Plugin.ico')] : []);

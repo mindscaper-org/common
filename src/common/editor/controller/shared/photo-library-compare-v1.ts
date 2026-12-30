@@ -67,7 +67,7 @@ export class PhotoLibraryCompareV1 {
 		return Promise.all([joining, this.#join()]).then(() => undefined);
 	}
 
-	open(selectedIds: readonly string[]): void {
+	open(selectedIds: readonly string[]) {
 		this.#idle(); const revision = this.#revision, selected = readPhotoLibrarySelectionIdsV1(selectedIds);
 		this.#unchangedAdmission(revision);
 		const context = this.#context;
@@ -79,13 +79,13 @@ export class PhotoLibraryCompareV1 {
 		this.#notice = null; this.#epoch++; this.#revision++; this.#notify();
 	}
 
-	next(): void { this.#navigate(1); }
-	previous(): void { this.#navigate(-1); }
-	swap(): void {
+	next() { this.#navigate(1); }
+	previous() { this.#navigate(-1); }
+	swap() {
 		const view = this.#editable();
 		this.#publishView({ ...view, reference: view.candidate, candidate: view.reference });
 	}
-	promoteCandidate(): void {
+	promoteCandidate() {
 		const view = this.#editable(), index = view.ids.indexOf(view.candidate);
 		const candidate = view.ids.slice(index + 1).find(id => id !== view.candidate) ?? view.reference;
 		this.#publishView({ ...view, reference: view.candidate, candidate });
@@ -129,8 +129,8 @@ export class PhotoLibraryCompareV1 {
 		if (changed) { this.#revision++; this.#notify(); }
 		return joining;
 	}
-	async drain(): Promise<void> { while (this.#pending) await this.#pending; }
-	snapshot(): Readonly<PhotoLibraryCompareSnapshotV1> { return this.#snapshot; }
+	async drain() { while (this.#pending) await this.#pending; }
+	snapshot() { return this.#snapshot; }
 	subscribe(listener: Listener): () => void {
 		if (typeof listener !== 'function') throw new TypeError('Compare requires a scalar observer.');
 		if (this.#listeners.size >= 64) throw new RangeError('Compare admits at most64 observers.');
@@ -139,7 +139,7 @@ export class PhotoLibraryCompareV1 {
 		return () => { this.#listeners.delete(token); };
 	}
 
-	#reconcile(active: Active, receipt: Extract<PhotoLibraryCullReceiptV1, { outcome: 'saved' }>, advance: boolean): void {
+	#reconcile(active: Active, receipt: Extract<PhotoLibraryCullReceiptV1, { outcome: 'saved' }>, advance: boolean) {
 		const context = this.#context;
 		if (active.cancelled || active.epoch !== this.#epoch || !context || !Object.is(context.generation, active.context.generation)) return;
 		if (receipt.page === null) {
@@ -172,23 +172,23 @@ export class PhotoLibraryCompareV1 {
 		this.#view = Object.freeze({ ids, reference, candidate: candidate ?? successor ?? ids.find(id => id !== reference)! });
 		this.#notice = null;
 	}
-	#navigate(direction: 1 | -1): void {
+	#navigate(direction: 1 | -1) {
 		const view = this.#editable(), candidates = view.ids.filter(id => id !== view.reference), index = candidates.indexOf(view.candidate);
 		const candidate = candidates[index + direction];
 		if (candidate) this.#publishView({ ...view, candidate });
 	}
-	#publishView(view: View): void {
+	#publishView(view: View) {
 		this.#view = Object.freeze(view); this.#notice = null; this.#epoch++; this.#revision++; this.#notify();
 	}
 	#editable(): View {
 		this.#idle(); if (!this.#view) throw new Error('Compare is closed.'); return this.#view;
 	}
-	#idle(): void { if (this.#pending) throw new Error('A Compare cull is already pending.'); }
+	#idle() { if (this.#pending) throw new Error('A Compare cull is already pending.'); }
 	#unchangedAdmission(revision: number) {
 		if (revision !== this.#revision) throw new Error('Compare ownership changed during admission.');
 	}
-	#join(): Promise<void> { return this.#pending?.then(() => undefined, () => undefined) ?? Promise.resolve(); }
-	#notify(): void {
+	#join() { return this.#pending?.then(() => undefined, () => undefined) ?? Promise.resolve(); }
+	#notify() {
 		const snapshot = this.#snapshot = Object.freeze({ open: this.#view !== null, photoIds: this.#view?.ids ?? EMPTY,
 			referenceId: this.#view?.reference ?? null, candidateId: this.#view?.candidate ?? null,
 			pendingPhotoId: this.#active?.photoId ?? null, notice: this.#notice });

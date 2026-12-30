@@ -70,7 +70,7 @@ export function ensureLiveAnalysisTap(
 	}
 }
 
-export function releaseLiveAnalysisTap(graph: ProjectGraph | null): void {
+export function releaseLiveAnalysisTap(graph: ProjectGraph | null) {
 	if (!graph) return;
 	const tap = taps.get(graph);
 	if (!tap) return;

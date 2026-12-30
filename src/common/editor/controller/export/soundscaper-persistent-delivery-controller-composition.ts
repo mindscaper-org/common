@@ -199,7 +199,7 @@ export function createSoundscaperPersistentDeliveryControllerComposition(
 	return Object.freeze({
 		queue,
 		ready,
-		async dispose(): Promise<void> {
+		async dispose() {
 			if (disposed) return;
 			disposed = true;
 			unsubscribe(); unsubscribeFiles?.();

@@ -14,7 +14,7 @@ const DAMAGE_CODES = new Set([
 export async function openAudacityWithRecovery<File, Options extends { readonly recover?: boolean }, Result>(
 	client: { openFile(projectId: string, file: File, options: Options): Promise<Result> },
 	projectId: string, file: File, options: Options,
-): Promise<Result> {
+) {
 	return withProjectOpenRecovery(() => client.openFile(projectId, file, options), async (error) => {
 		if (options.recover || !isDamage(error)) return null;
 		return { value: await client.openFile(projectId, file, { ...options, recover: true }) };

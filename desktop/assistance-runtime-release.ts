@@ -37,7 +37,7 @@ function versionPath({ familyId, runtimeVersion, targetId }: AssistanceRuntimeRe
 	return `${familyId}/${runtimeVersion}/${targetId}`;
 }
 
-export function assistanceRuntimeReleaseKey(identity: AssistanceRuntimeReleaseIdentity): string {
+export function assistanceRuntimeReleaseKey(identity: AssistanceRuntimeReleaseIdentity) {
 	return `runtime/assistance/${versionPath(identity)}/release-v1.json`;
 }
 

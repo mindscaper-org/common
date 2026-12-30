@@ -13,7 +13,7 @@ export type DesktopElectronFuseWriterCurrentV1 = (path: string, options: FuseCon
 /** Shared production fuse policy, applied before the platform code seal. */
 export async function hardenDesktopElectronFusesCurrentV1(
 	context: Readonly<DesktopElectronFuseContextCurrentV1>, flipFuses: DesktopElectronFuseWriterCurrentV1 = flipElectronFuses,
-): Promise<void> {
+) {
 	const extensions: Readonly<Record<string, string>> = { darwin: '.app', mas: '.app', win32: '.exe', linux: '' };
 	const extension = extensions[context.electronPlatformName];
 	if (extension === undefined) throw new Error(`Unsupported Electron fuse platform: ${context.electronPlatformName}`);

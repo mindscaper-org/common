@@ -15,7 +15,7 @@ interface FramescaperCaptureDurableFinalizationOptions {
 /** Separate canonical success from retryable cleanup of its terminal durable tombstone. */
 export async function finalizeFramescaperCaptureDurability(
 	options: FramescaperCaptureDurableFinalizationOptions,
-): Promise<void> {
+) {
 	if (options.state === 'committed') {
 		await retireWithoutRegressingCommit(options);
 		return;

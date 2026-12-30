@@ -37,7 +37,7 @@ export interface DesktopRuntimeFixtureManifest {
 	inputIdentity: string | null;
 }
 
-export function needsDesktopRuntimeTestFixture(testFiles: readonly string[]): boolean {
+export function needsDesktopRuntimeTestFixture(testFiles: readonly string[]) {
 	return testFiles.some((file) => COMPILATION_TESTS.has(basename(file)));
 }
 
@@ -46,7 +46,7 @@ export async function prepareDesktopRuntimeTestFixture(
 	{ repositoryRoot, fixtureRoot }: { repositoryRoot: string; fixtureRoot: string },
 	compile: CompileRuntime = compileDesktopProjectLibraryRuntime,
 	inputIdentity: string | null = null,
-): Promise<void> {
+) {
 	try {
 		await mkdir(fixtureRoot, { recursive: true });
 		const result = await compile({ repositoryRoot, outputRoot: join(fixtureRoot, 'runtime') });

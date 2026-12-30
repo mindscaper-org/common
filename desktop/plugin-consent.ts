@@ -182,17 +182,17 @@ export class DesktopPluginConsent {
 	 * the renderer-facing projection, and an untabulated format must leave it
 	 * inert and visibly unsupported instead of throwing out of the whole view.
 	 */
-	supports(format: PluginFormat): boolean {
+	supports(format: PluginFormat) {
 		const key = assertFormat(format);
 		const platforms = Object.hasOwn(FORMAT_PLATFORMS, key) ? FORMAT_PLATFORMS[key] : [];
 		return platforms.includes(this.#platform);
 	}
 
-	isGranted(format: PluginFormat): boolean {
+	isGranted(format: PluginFormat) {
 		return this.#formats.get(assertFormat(format))?.granted === true;
 	}
 
-	grant(format: PluginFormat): void {
+	grant(format: PluginFormat) {
 		this.#ensureState(format).granted = true;
 	}
 
@@ -201,7 +201,7 @@ export class DesktopPluginConsent {
 	 * chose: consent is the gate, and forgetting a deliberate choice would make
 	 * re-enabling the format a re-picking chore rather than one switch.
 	 */
-	revoke(format: PluginFormat): void {
+	revoke(format: PluginFormat) {
 		const state = this.#formats.get(assertFormat(format));
 		if (state) state.granted = false;
 	}
@@ -249,7 +249,7 @@ export class DesktopPluginConsent {
 		return Object.freeze({ status: 'admitted', root: projectRoot(root, true) });
 	}
 
-	removeRoot(format: PluginFormat, rootId: string): boolean {
+	removeRoot(format: PluginFormat, rootId: string) {
 		return this.#formats.get(assertFormat(format))?.admitted.delete(rootId) === true;
 	}
 
@@ -258,7 +258,7 @@ export class DesktopPluginConsent {
 	 * withheld, so a caller that forgets the gate fails loudly instead of
 	 * quietly scanning nothing and looking like a working feature.
 	 */
-	scanTargets(format: PluginFormat): readonly PluginRoot[] {
+	scanTargets(format: PluginFormat) {
 		return Object.freeze([...this.#grantedState(format).admitted.values()]);
 	}
 
@@ -409,7 +409,7 @@ export class DesktopPluginConsent {
 }
 
 /** Deterministic so the same folder keeps its id across restarts and pickers. */
-export function rootIdFor(format: PluginFormat, path: string): string {
+export function rootIdFor(format: PluginFormat, path: string) {
 	return `r${createHash('sha256').update(`${format}\u0000${path}`).digest('hex').slice(0, 15)}`;
 }
 
@@ -449,7 +449,7 @@ function assertFormat(value: unknown) {
 	return value as PluginFormat;
 }
 
-export function assertPluginRootPath(value: unknown): string {
+export function assertPluginRootPath(value: unknown) {
 	if (!isAdmissiblePluginPath(value)) {
 		throw new PluginConsentError('unsafe-root', 'A plug-in root must be one absolute, traversal-free path.');
 	}

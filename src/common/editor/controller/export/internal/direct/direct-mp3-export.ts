@@ -29,7 +29,7 @@ export async function prepareDirectMp3Destination(
 	return prepareDirectCompressedDestination(fileService, plan, requestedSettings, signal);
 }
 
-export function directMp3StagingTemporaryBytes(plan: DirectCompressedPlan): number | null {
+export function directMp3StagingTemporaryBytes(plan: DirectCompressedPlan) {
 	return plan.format === 'mp3' ? directCompressedStagingTemporaryBytes(plan) : null;
 }
 

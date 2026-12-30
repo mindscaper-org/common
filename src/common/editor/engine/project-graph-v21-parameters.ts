@@ -13,7 +13,7 @@ export function registerStripParam(
 	latencyFrames: number,
 	transformValue?: (value: number) => number,
 	active = true,
-): void {
+) {
 	const descriptor = stripParameterDescriptor({ kind: 'strip', strip, parameterId }, latencyFrames);
 	if (!active) {
 		registry.registerSuspendedParameter(descriptor);
@@ -32,7 +32,7 @@ export function registerEdgeParam(
 	edgeId: string,
 	param: AudioParam,
 	latencyFrames: number,
-): void {
+) {
 	if (!isSchedulableAudioParam(param)) return;
 	registry.registerAudioParam(
 		stripParameterDescriptor({ kind: 'edge', edgeId, parameterId: 'level' }, latencyFrames),

@@ -90,7 +90,7 @@ export type BundledTwolameRuntimeLoadOptions =
 
 export async function loadBundledTwolameAudioCodecRuntime(
 	options: BundledTwolameRuntimeLoadOptions,
-): Promise<DesktopAudioCodecProviderRuntime | null> {
+) {
 	return await loadAuthenticatedBundledAudioCodecRuntime(options, {
 		codecLabel: 'TwoLAME', admitTarget: desktopTarget,
 		expectedByteLength: BUNDLED_TWOLAME_WASM_BYTE_LENGTH,

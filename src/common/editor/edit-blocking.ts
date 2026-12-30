@@ -93,25 +93,25 @@ const NOT_BLOCKED = Object.freeze<AudioEditorEditBlock>({
 
 export function selectAudioEditorEditBlock(
 	snapshot: AudioEditorEditBlockingSnapshot = {},
-): AudioEditorEditBlock {
+) {
 	return selectBlock(snapshot, true);
 }
 
 export function selectAudioEditorBusyBlock(
 	snapshot: AudioEditorEditBlockingSnapshot = {},
-): AudioEditorEditBlock {
+) {
 	return selectBlock(snapshot, false);
 }
 
 export function selectAudioEditorProjectHandoffBlock(
 	snapshot: AudioEditorEditBlockingSnapshot = {},
-): AudioEditorEditBlock {
+) {
 	return selectBlock(snapshot, !snapshot.featureRequirementsReadOnly || Boolean(snapshot.lockReadOnly));
 }
 
 export function selectAudioEditorControllerEditBlock(
 	state: AudioEditorControllerEditState,
-): AudioEditorEditBlock {
+) {
 	return selectAudioEditorEditBlock({
 		readOnly: state.readOnly,
 		projectActivationPending: state.projectActivationPending,

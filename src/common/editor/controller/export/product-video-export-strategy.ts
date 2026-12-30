@@ -149,7 +149,7 @@ export function resolveProductVideoExportStrategy(options: unknown): ProductVide
 			return Reflect.apply(createExportProject, strategy, [request]) as Readonly<Record<string, unknown>>;
 		},
 		...(!!hasPicture && {
-			hasPicture(exportProject: Readonly<Record<string, unknown>>): boolean {
+			hasPicture(exportProject: Readonly<Record<string, unknown>>) {
 				const result = Reflect.apply(hasPicture, strategy, [exportProject]);
 				if (typeof result !== 'boolean') {
 					throw new TypeError('Product video export strategy.hasPicture must return boolean.');
@@ -157,7 +157,7 @@ export function resolveProductVideoExportStrategy(options: unknown): ProductVide
 				return result;
 			},
 		}),
-		...(!!hasAudio && { hasAudio(exportProject: Readonly<Record<string, unknown>>): boolean {
+		...(!!hasAudio && { hasAudio(exportProject: Readonly<Record<string, unknown>>) {
 			const result = Reflect.apply(hasAudio, strategy, [exportProject]);
 			if (typeof result !== 'boolean') throw new TypeError('Product video export strategy.hasAudio must return boolean.');
 			return result;
@@ -179,7 +179,7 @@ export function resolveProductVideoExportStrategy(options: unknown): ProductVide
 			));
 		},
 		...(!!captureTimingSourceIds && {
-			captureTimingSourceIds(plan: ProductVideoExportPlan): readonly string[] {
+			captureTimingSourceIds(plan: ProductVideoExportPlan) {
 				return Reflect.apply(captureTimingSourceIds, strategy, [plan]) as readonly string[];
 			},
 		}),

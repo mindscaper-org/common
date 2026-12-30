@@ -15,7 +15,7 @@ export interface ConsolidateAudioCacheStore {
 export async function consolidateLinkedAudioCache(
 	store: ConsolidateAudioCacheStore, source: Readonly<Record<string, unknown>>,
 	original: Blob, signal?: AbortSignal, assertCurrent?: () => void,
-): Promise<void> {
+) {
 	if (!store.beginSourceWrite) return;
 	const reader = await openExternalMediaPcm(original, source, signal);
 	if (!reader) throw new Error('The linked audio original is not a supported PCM container.');

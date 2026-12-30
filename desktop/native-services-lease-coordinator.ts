@@ -100,7 +100,7 @@ export class FramescaperNativeServicesLeaseCoordinator {
 		}
 	}
 
-	stop(): void {
+	stop() {
 		if (this.#stopped) return;
 		this.#stopped = true;
 		this.#cancelTimer();

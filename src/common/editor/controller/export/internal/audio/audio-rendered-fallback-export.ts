@@ -80,7 +80,7 @@ export function projectForAudioRenderedFallbackExport<Project extends object>(
 export function assertAudioRenderedFallbackExportSettings(
 	projection: AudioRenderedFallbackDeliveryProjection<object>,
 	settings: unknown,
-): void {
+) {
 	assertAudioRenderedFallbackDeliveryProjection(projection);
 	if (!projection.audioRenderedFallback) return;
 	const record = recordValue(settings, 'Normalized audio export settings');
@@ -186,7 +186,7 @@ export function assertAudioRenderedFallbackProjection(
 /** Validate the standalone audio-delivery shape, which remains closed to simultaneous fallbacks. */
 export function assertAudioRenderedFallbackDeliveryProjection(
 	projection: AudioRenderedFallbackDeliveryProjection<object>,
-): void {
+) {
 	assertAudioRenderedFallbackProjection(projection);
 	if (!projection.audioRenderedFallback) return;
 	const renderedFallbacks = projection.featureRequirementsReport?.items
@@ -331,7 +331,7 @@ export function assertAudioRenderedFallbackSourceGeometry(
 	canonicalProject: unknown,
 	projectedProject: unknown,
 	sourceId: string,
-): void {
+) {
 	const projectedSource = audioSourceDescriptor(projectedProject, sourceId);
 	const canonicalSource = audioSourceDescriptor(canonicalProject, sourceId);
 	if (!sameSourceDescriptor(projectedSource, canonicalSource)) {

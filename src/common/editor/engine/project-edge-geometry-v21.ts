@@ -39,7 +39,7 @@ export function prepareProjectEdgeGeometryV21(
 		return mixerWidths.get(id)!;
 	};
 	return Object.freeze({
-		destinationWidth(edge: MixerEdgeV21): number {
+		destinationWidth(edge: MixerEdgeV21) {
 			const destination = edge.destination;
 			if (destination.kind === 'master') return masterWidth;
 			if (destination.kind === 'mixer-node') return mixerWidth(destination.id);
@@ -48,7 +48,7 @@ export function prepareProjectEdgeGeometryV21(
 			if (destination.strip.kind === 'mixer-node') return mixerWidth(destination.strip.id);
 			return widths.get(destination.strip.id) ?? fallbackTrackWidth;
 		},
-		isGroup(id: string): boolean { return groupIds.has(id); },
+		isGroup(id: string) { return groupIds.has(id); },
 		admTerminal(source: MixerEdgeV21['source']): Readonly<{ kind: AdmTerminalStripKind; id: string }> | null {
 			if (source.kind === 'track') return Object.freeze({ kind: 'track', id: source.id });
 			if (source.kind !== 'mixer-node') return null;

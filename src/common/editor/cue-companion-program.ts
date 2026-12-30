@@ -78,7 +78,7 @@ function resolveSelectedCueProgram(cue: File, program: AudioEditorCueProgram, se
 	return Object.freeze({ fileName: cue.name, title: program.title, performer: program.performer, segments: Object.freeze(segments) });
 }
 
-export function sharedCueCompanionError(): AudioEditorCueImportError {
+export function sharedCueCompanionError() {
 	return new AudioEditorCueImportError('A selected audio file belongs to more than one CUE programme.', 'CUE_COMPANION_AMBIGUOUS');
 }
 

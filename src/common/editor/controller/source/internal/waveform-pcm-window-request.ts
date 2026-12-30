@@ -16,7 +16,7 @@ export interface WaveformPcmWindowRequest {
 }
 
 /** Keep speculative context reads inside the same hard bound as their PCM window. */
-export function resolveWaveformPcmSourcePadding(value: unknown, maximumFrames: number): number {
+export function resolveWaveformPcmSourcePadding(value: unknown, maximumFrames: number) {
 	if (!isSafeIntegerInRange(maximumFrames, 0)) {
 		throw new RangeError('A waveform PCM window requires a non-negative padding bound.');
 	}
@@ -58,7 +58,7 @@ export function resolveWaveformPcmWindowRequest(
 }
 
 /** Validate persisted source geometry before it reaches range arithmetic. */
-export function requireWaveformSourceFrameCount(value: unknown): number {
+export function requireWaveformSourceFrameCount(value: unknown) {
 	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 0)) {
 		throw new RangeError('A waveform PCM window requires a non-negative source frame count.');
 	}

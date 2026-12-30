@@ -43,4 +43,4 @@ function rendezvous(options: Options, initiate: boolean) {
 	return { connection, dispose: () => { dispose(); } };
 }
 export function listenMotionLinkBroadcast(options: Options) { return rendezvous(options, false); }
-export function connectMotionLinkBroadcast(options: Options & { readonly session: string }): Promise<MotionLinkBroadcastConnection> { return rendezvous(options, true).connection; }
+export function connectMotionLinkBroadcast(options: Options & { readonly session: string }) { return rendezvous(options, true).connection; }

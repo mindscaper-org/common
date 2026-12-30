@@ -37,7 +37,7 @@ export function ordinaryRecordingRecoveryPunches(project: RecordingProject, jour
 	return Object.freeze(punches);
 }
 
-export function ordinaryRecordingCheckpointsArePublished(project: ProjectDocument, journal: RecordingRecoveryJournal): boolean {
+export function ordinaryRecordingCheckpointsArePublished(project: ProjectDocument, journal: RecordingRecoveryJournal) {
 	const retained = collectProjectStorageKeys(project);
 	return journal.lanes.every(({ segments }) => segments.every(({ sourceId }) => retained.has(sourceId)));
 }

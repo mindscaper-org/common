@@ -9,12 +9,12 @@ import { setLocalizedStatus, type LocalizedPresentationMessage } from '../../../
 import { percentagePresentationMessage } from '../../../../../i18n/presentation-progress.ts';
 import { clamp as clampNumber } from '../../../../../foundation/number-clamp.ts';
 
-export function nativeProjectProgressMessage(progress: NativeProgress, prefix: string): string {
+export function nativeProjectProgressMessage(progress: NativeProgress, prefix: string) {
 	const percentage = Math.round(clampNumber(Number(progress?.value) || 0, 0, 1) * 100);
 	return `${prefix} ${percentage}%`;
 }
 
-export function nativeProjectProgressLocalization(progress: NativeProgress, operation: string | LocalizedPresentationMessage): LocalizedPresentationMessage {
+export function nativeProjectProgressLocalization(progress: NativeProgress, operation: string | LocalizedPresentationMessage) {
 	return percentagePresentationMessage(progress?.value, operation);
 }
 
@@ -23,7 +23,7 @@ export function publishAup4OpenStatus(
 	readOnly: boolean,
 	readOnlyIssue: Aup4CompatibilityIssue | undefined,
 	warnings: readonly string[],
-): void {
+) {
 	if (readOnly) {
 		if (readOnlyIssue?.code === 'EDITABLE_LIMIT_EXCEEDED') setLocalizedStatus(runtime.setStatus, runtime.copy, 'oversizedAup4ReadOnly', undefined, 'error');
 		else if (readOnlyIssue?.message) setLocalizedStatus(runtime.setStatus, runtime.copy, 'ui.importStatus.notice', { notice: readOnlyIssue.message }, 'error', { fallback: '{notice}' });

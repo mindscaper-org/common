@@ -21,7 +21,7 @@ export async function stopOwnedRecording(options: Readonly<{
 	cancelStart(): boolean;
 	publish(): void;
 	finalize(): Promise<void>;
-}>): Promise<void> {
+}>) {
 	const { state, scope } = options;
 	const start = state.recordingStartPromise;
 	const recorder = state.recorder;

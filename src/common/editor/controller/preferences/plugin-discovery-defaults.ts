@@ -15,7 +15,7 @@ interface PluginDiscoveryDefaultsPort {
 }
 
 /** Stop active scans before replacing folder choices; plugin allowances and quarantine are retained. */
-export async function restorePluginDiscoveryDefaults(port: PluginDiscoveryDefaultsPort): Promise<void> {
+export async function restorePluginDiscoveryDefaults(port: PluginDiscoveryDefaultsPort) {
 	await port.setEnabled(false);
 	const availability = await port.nativePluginAvailability();
 	if (availability.consent.windowsX86Vst2?.supported && !availability.consent.windowsX86Vst2.enabled) {

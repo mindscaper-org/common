@@ -13,14 +13,14 @@ export function createMidiChasedPrograms() {
 		return [[0xb0 | channel, 0, patch.msb], [0xb0 | channel, 32, patch.lsb], [0xc0 | channel, patch.program]];
 	}
 	return {
-		observe(bytes: readonly number[]): void {
+		observe(bytes: readonly number[]) {
 			const channel = channels[bytes[0] & 15];
 			if ((bytes[0] & 240) === 0xb0) {
 				if (bytes[1] === 0) channel.msb = bytes[2];
 				if (bytes[1] === 32) channel.lsb = bytes[2];
 			} else if ((bytes[0] & 240) === 0xc0) channel.active = { msb: channel.msb, lsb: channel.lsb, program: bytes[1] };
 		},
-		capture(channel: number): MidiChasedProgram { return channels[channel].active; },
+		capture(channel: number) { return channels[channel].active; },
 		select,
 		restore(): readonly number[][] {
 			const output: number[][] = [];

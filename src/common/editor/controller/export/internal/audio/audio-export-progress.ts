@@ -37,7 +37,7 @@ export function beginAudioExportProgress(
 export function setAudioExportCancellation(
 	task: Pick<EditorTaskProgressHandle, 'finish'> & Partial<Pick<EditorTaskProgressHandle, 'setCancellation'>>,
 	cancel: () => void,
-): void {
+) {
 	task.setCancellation?.(() => { cancel(); task.finish(); });
 }
 

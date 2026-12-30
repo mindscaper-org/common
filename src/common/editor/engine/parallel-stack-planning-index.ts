@@ -80,7 +80,7 @@ export function orderParallelStackTasks(tasks: readonly ParallelStackTask[], wor
 class NumericFrontier {
 	#values: number[] = [];
 	get size(): number { return this.#values.length; }
-	push(value: number): void {
+	push(value: number) {
 		const values = this.#values;
 		let index = values.length;
 		values.push(value);
@@ -92,7 +92,7 @@ class NumericFrontier {
 		}
 		values[index] = value;
 	}
-	pop(): number {
+	pop() {
 		const values = this.#values;
 		const first = values[0];
 		const last = values.pop()!;

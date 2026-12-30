@@ -31,7 +31,7 @@ const OPERATIONS: MigrationOperations = Object.freeze({ renameSync, copyFileSync
 export function migrateDesktopStorageEntriesSync(
 	entries: readonly DesktopStorageMigrationEntry[],
 	operations: Partial<MigrationOperations> = {},
-): void {
+) {
 	const io = { ...OPERATIONS, ...operations };
 	const pending: DesktopStorageMigrationEntry[] = [];
 	for (const entry of entries) {

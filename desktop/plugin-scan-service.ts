@@ -219,7 +219,7 @@ export class DesktopPluginScanService {
 		});
 	}
 
-	clearQuarantine(): void {
+	clearQuarantine() {
 		this.#supervisor.clearQuarantine();
 	}
 
@@ -342,14 +342,14 @@ export class DesktopPluginScanService {
 		}
 	}
 
-	revokeOwner(owner: object): void {
+	revokeOwner(owner: object) {
 		const active = this.#owners.get(owner);
 		if (!active) return;
 		this.#owners.delete(owner);
 		active.controller.abort(new HelperSupervisionError('cancelled', 'The scan owner went away.'));
 	}
 
-	cancelFormat(format: HelperPluginFormat): number {
+	cancelFormat(format: HelperPluginFormat) {
 		let cancelled = 0;
 		for (const [owner, active] of [...this.#owners]) {
 			if (active.format !== format) continue;
@@ -362,7 +362,7 @@ export class DesktopPluginScanService {
 		return cancelled;
 	}
 
-	cancelAll(): number {
+	cancelAll() {
 		const scans = [...this.#owners.entries()];
 		this.#owners.clear();
 		for (const [, active] of scans) {
@@ -371,7 +371,7 @@ export class DesktopPluginScanService {
 		return scans.length;
 	}
 
-	dispose(): void {
+	dispose() {
 		if (this.#disposed) return;
 		this.#disposed = true;
 		for (const [owner, active] of this.#owners) {

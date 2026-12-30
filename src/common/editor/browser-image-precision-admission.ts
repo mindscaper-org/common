@@ -3,7 +3,7 @@
 import type { ReviewedImageFormat } from '../imaging/image-format-signature.ts';
 
 /** The active browser route has no verified high-precision normalization recipe. */
-export function assertBrowserNativeImagePrecision(bytes: Uint8Array, format: ReviewedImageFormat): void {
+export function assertBrowserNativeImagePrecision(bytes: Uint8Array, format: ReviewedImageFormat) {
 	if (format !== 'png' || bytes.byteLength < 33) return;
 	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 	if (view.getUint32(8) !== 13 || view.getUint32(12) !== 0x49484452) return;

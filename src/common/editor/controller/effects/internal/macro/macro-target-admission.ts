@@ -8,7 +8,7 @@ import type { EffectMacroRequestEffect } from './effect-macro-service.ts';
 import { isRecordValue as isRecord } from '../../../../../foundation/non-array-object.ts';
 
 /** Time insertion affects selected silent lanes just as it does in ordinary Apply. */
-export function macroNeedsSilentTargets(effects: readonly EffectMacroRequestEffect[]): boolean {
+export function macroNeedsSilentTargets(effects: readonly EffectMacroRequestEffect[]) {
 	return effects.some(effect => {
 		if (isMacroCommandStep(effect)) return false;
 		const normalized = normalizeEffectMacroStep(effect);

@@ -136,7 +136,7 @@ export function verifyCorridorKeyModelSourceCandidate(value: unknown) {
 }
 
 /** Streams complete local objects; an upstream advertised digest is not a successful readback. */
-export async function verifyCorridorKeySourceFiles(candidate: unknown, directory: string): Promise<void> {
+export async function verifyCorridorKeySourceFiles(candidate: unknown, directory: string) {
 	const reviewed = verifyCorridorKeyModelSourceCandidate(candidate);
 	const root = await realpath(directory);
 	const snapshotPrefix = 'vfms/cradio/C-RADIOv4-SO400M/';

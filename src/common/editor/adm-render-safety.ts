@@ -24,7 +24,7 @@ export function findStereoLimitedMultichannelRenderEffects(
 	project: EngineProject | null | undefined,
 	masterChannelCount: number,
 	options: RenderEffectChannelSafetyOptions = {},
-): readonly UnsafeAdmRenderEffect[] {
+) {
 	return findUnsafeRenderEffects(project, masterChannelCount, options, (effect, _scope, channelCount) => (
 		channelCount > 2 && STEREO_LIMITED_EFFECT_TYPES.has(normalizedEffectType(effect))
 	));
@@ -47,7 +47,7 @@ const STEREO_EXPANDING_EFFECT_TYPES: ReadonlySet<string> = new Set([
 export function findUnsafeAdmRenderEffects(
 	project: EngineProject | null | undefined,
 	authoredChannelCount: number,
-): readonly UnsafeAdmRenderEffect[] {
+) {
 	return findUnsafeRenderEffects(project, authoredChannelCount, {}, isUnsafeWidthTransform);
 }
 

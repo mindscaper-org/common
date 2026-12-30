@@ -37,7 +37,7 @@ export function dependencyWorkspaceRoots(repositoryRoot: string): readonly strin
 }
 
 /** Cache namespaces never restore across different authenticated inputs or host/toolchain policies. */
-export function ciInputCacheIdentity(options: CiInputCacheIdentityOptions): string {
+export function ciInputCacheIdentity(options: CiInputCacheIdentityOptions) {
 	const { repositoryRoot, kind, environment } = options;
 	const files = ['package-lock.json', 'scripts/ci-input-cache.mjs', 'scripts/lib/verified-ci-input-tree.ts', 'scripts/lib/ci-input-cache-identity.ts'];
 	if (kind === 'dependencies') {

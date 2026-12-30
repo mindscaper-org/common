@@ -29,7 +29,7 @@ export class BundledPluginDefaults {
 			|| value.disabled.some(key => typeof key !== 'string' || key.length > 512 || key.includes('\0'))) throw new TypeError('Invalid bundled plug-in preferences.');
 		for (const key of value.disabled) this.#disabled.add(key);
 	}
-	setVerified(plugins: readonly VerifiedBundledPlugin[]): void {
+	setVerified(plugins: readonly VerifiedBundledPlugin[]) {
 		this.#verified.clear();
 		for (const plugin of plugins) this.#verified.set(plugin.binaryPath, Object.freeze({ ...plugin }));
 	}
@@ -51,7 +51,7 @@ export class BundledPluginDefaults {
 		if (allowed) this.#disabled.delete(key); else this.#disabled.add(key);
 		return true;
 	}
-	apply(registry: { allow(installationId: string): void; withdrawAllowance(installationId: string): void }): void {
+	apply(registry: { allow(installationId: string): void; withdrawAllowance(installationId: string): void }) {
 		for (const [installationId, key] of this.#installations) {
 			if (this.#disabled.has(key)) registry.withdrawAllowance(installationId); else registry.allow(installationId);
 		}

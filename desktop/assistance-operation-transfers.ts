@@ -211,7 +211,7 @@ export class AssistanceOperationTransfers {
 		return transfer;
 	}
 
-	async cancelJob(jobIdValue: unknown): Promise<void> {
+	async cancelJob(jobIdValue: unknown) {
 		const jobId = opaqueId(jobIdValue, 'job');
 		const tasks: Promise<unknown>[] = [];
 		const inputStreamIds: string[] = [];
@@ -271,8 +271,8 @@ class AssistanceTransferByteQueue implements AsyncIterable<Uint8Array>, HelperDa
 		});
 	}
 
-	complete(): void { this.#complete = true; this.#wake(); }
-	abort(reason: unknown): void {
+	complete() { this.#complete = true; this.#wake(); }
+	abort(reason: unknown) {
 		if (this.#failure) return;
 		this.#failure = asError(reason, 'The assistance input queue was cancelled.');
 		this.#offered?.consumed(); this.#offered = null; this.#wake();
@@ -299,7 +299,7 @@ class AssistanceTransferByteQueue implements AsyncIterable<Uint8Array>, HelperDa
 		return this.#next();
 	}
 
-	#wake(): void { const waiting = this.#waiting; this.#waiting = null; waiting?.(); }
+	#wake() { const waiting = this.#waiting; this.#waiting = null; waiting?.(); }
 }
 
 function inputRequest(value: unknown): Readonly<{

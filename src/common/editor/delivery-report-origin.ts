@@ -9,7 +9,7 @@ export interface DeliveryReportOrigin {
 
 const reportOrigins = new WeakMap<object, DeliveryReportOrigin>();
 
-export function rememberDeliveryReportOrigin(report: unknown, projectTitle: unknown): void {
+export function rememberDeliveryReportOrigin(report: unknown, projectTitle: unknown) {
 	if (!report || typeof report !== 'object'
 		|| !('format' in report) || report.format !== 'delivery'
 		|| reportOrigins.has(report)) return;
@@ -18,6 +18,6 @@ export function rememberDeliveryReportOrigin(report: unknown, projectTitle: unkn
 	}));
 }
 
-export function deliveryReportOrigin(report: object): DeliveryReportOrigin | undefined {
+export function deliveryReportOrigin(report: object) {
 	return reportOrigins.get(report);
 }

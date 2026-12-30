@@ -28,7 +28,7 @@ export class TruePeakOversampler {
 		this.down = Array.from({ length: channelCount }, () => new Float32Array(2 * LENGTH));
 	}
 
-	upsample(input: readonly Float32Array[], output: readonly Float32Array[], frames: number): void {
+	upsample(input: readonly Float32Array[], output: readonly Float32Array[], frames: number) {
 		for (let frame = 0; frame < frames; frame++) {
 			const cursor = this.upCursor;
 			for (let channel = 0; channel < output.length; channel++) {
@@ -46,7 +46,7 @@ export class TruePeakOversampler {
 		}
 	}
 
-	downsample(input: readonly Float32Array[], output: readonly Float32Array[], phase: number): void {
+	downsample(input: readonly Float32Array[], output: readonly Float32Array[], phase: number) {
 		for (let frame = 0; frame < output[0]!.length * TRUE_PEAK_FACTOR; frame++) {
 			const cursor = this.downCursor;
 			const write = frame % TRUE_PEAK_FACTOR === phase;

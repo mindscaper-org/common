@@ -21,7 +21,7 @@ export function projectDurationToCaptureFrames(
 	captureRate: number,
 	transportRate: number,
 	policy: RecordingFrameRounding = 'point',
-): number {
+) {
 	if (transportRate === 1) {
 		return scaleSampleFrame(frames, projectRate, captureRate, policy === 'enclosingEnd' ? 'enclosingEnd' : 'point');
 	}

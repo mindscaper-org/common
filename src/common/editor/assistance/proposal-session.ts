@@ -258,7 +258,7 @@ function normalizeDecision(
 export function sameAssistanceSelectionFence(
 	left: AssistanceSelectionFence,
 	right: AssistanceSelectionFence,
-): boolean {
+) {
 	return left.projectId === right.projectId
 		&& left.schemaFamily === right.schemaFamily
 		&& left.schemaVersion === right.schemaVersion

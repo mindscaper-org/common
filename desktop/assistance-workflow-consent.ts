@@ -91,7 +91,7 @@ export function createAssistanceWorkflowConsentAuthority(
 	return Object.freeze({
 		issue,
 		consume,
-		dispose(): void {
+		dispose() {
 			if (disposed) return;
 			disposed = true;
 			grants.clear();

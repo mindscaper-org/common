@@ -6,9 +6,9 @@ import { dataViewOf } from '../foundation/data-view.ts';
 
 export interface AafProperty { readonly format: number; readonly data: Uint8Array }
 export interface AafObject { readonly path: string; readonly classCode: number; readonly properties: ReadonlyMap<number, AafProperty> }
-export const aafHex = (bytes: Uint8Array): string => [...bytes].map(value => value.toString(16).padStart(2, '0')).join('');
+export const aafHex = (bytes: Uint8Array) => [...bytes].map(value => value.toString(16).padStart(2, '0')).join('');
 export function aafUnhex(text: string): Uint8Array { return Uint8Array.from(text.match(/../gu) ?? [], value => Number.parseInt(value, 16)); }
-export function aafText(bytes: Uint8Array): string {
+export function aafText(bytes: Uint8Array) {
 	if (bytes.length % 2 || bytes.length < 2 || bytes.at(-1) || bytes.at(-2)) throw new TypeError('Invalid AAF UTF-16 property.');
 	return new TextDecoder('utf-16le', { fatal: true }).decode(bytes.subarray(0, -2));
 }
@@ -69,8 +69,8 @@ export class AafObjectTable {
 		const object = { path, classCode: standard ? entry.classId[7] : -1, properties };
 		this.objects.set(path, object); return object;
 	}
-	text(object: AafObject, pid: number): string { const p = object.properties.get(pid); return p ? aafText(p.data) : ''; }
-	integer(object: AafObject, pid: number, fallback = 0): number {
+	text(object: AafObject, pid: number) { const p = object.properties.get(pid); return p ? aafText(p.data) : ''; }
+	integer(object: AafObject, pid: number, fallback = 0) {
 		const p = object.properties.get(pid); if (!p) return fallback;
 		const v = new DataView(p.data.buffer, p.data.byteOffset, p.data.length);
 		const value = p.data.length === 8 ? Number(v.getBigInt64(0, true)) : p.data.length === 4 ? v.getUint32(0, true) : p.data.length === 2 ? v.getUint16(0, true) : p.data.length === 1 ? v.getUint8(0) : NaN;

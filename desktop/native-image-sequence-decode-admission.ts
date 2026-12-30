@@ -123,7 +123,7 @@ function framescaperNativeImageSequenceDecodeCompatibilityPlanningRate(
 	return Object.freeze({ num: rate.num, den: rate.den });
 }
 
-export function exactFramescaperDecodedImageSequenceByteLength(source: NativeMediaImageSequenceSourceV25): number {
+export function exactFramescaperDecodedImageSequenceByteLength(source: NativeMediaImageSequenceSourceV25) {
 	const frameBytes = safeProduct(source.characteristics.codedWidth!, source.characteristics.codedHeight!, 4);
 	return safeAdd(IMAGE_SEQUENCE_DECODE_HEADER_BYTES,
 		safeProduct(source.frameCount, safeAdd(IMAGE_SEQUENCE_DECODE_FRAME_HEADER_BYTES, frameBytes)));

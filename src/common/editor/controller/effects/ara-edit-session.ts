@@ -52,7 +52,7 @@ export function createAraEditSession(options: Readonly<{ bridge: AraBridge; clip
 	return Object.freeze({
 		getSnapshot: () => snapshot,
 		subscribe(listener: () => void): () => void { listeners.add(listener); return () => { listeners.delete(listener) } },
-		async open(installationId: string): Promise<void> {
+		async open(installationId: string) {
 			if (disposed || !['idle', 'error'].includes(snapshot.phase)) return
 			const token = ++generation
 			abort = new AbortController()
@@ -81,7 +81,7 @@ export function createAraEditSession(options: Readonly<{ bridge: AraBridge; clip
 				publish('editing')
 			} catch (error) { await failure(error, token, 'open-failed') }
 		},
-		async openEditor(): Promise<void> {
+		async openEditor() {
 			if (snapshot.phase !== 'editing' || sessionId === null) return
 			const token = generation
 			try {
@@ -90,7 +90,7 @@ export function createAraEditSession(options: Readonly<{ bridge: AraBridge; clip
 				current(token)
 			} catch (error) { await failure(error, token, 'editor-failed') }
 		},
-		async apply(): Promise<void> {
+		async apply() {
 			if (snapshot.phase !== 'editing' || sessionId === null || prepared === null) return
 			const token = generation
 			const clip = prepared
@@ -118,12 +118,12 @@ export function createAraEditSession(options: Readonly<{ bridge: AraBridge; clip
 				if (!disposed && token === generation) publish('applied')
 			} catch (error) { await failure(error, token, 'render-failed') }
 		},
-		async reconcile(): Promise<void> {
+		async reconcile() {
 			// Applying the edit can itself change the project's selection.
 			if (prepared === null || disposed || publishing) return
 			try { current(generation) } catch (error) { await failure(error, generation, 'selection-changed') }
 		},
-		async dispose(): Promise<void> {
+		async dispose() {
 			if (disposed) return
 			disposed = true
 			generation += 1

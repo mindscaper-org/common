@@ -8,7 +8,7 @@ export const COMPRESSED_DECODER_RESERVE_BYTES = 64 * 1024 * 1024;
 
 export function assertDawprojectCompressedWorkingBudget(
 	entryBytes: number, limitBytes: number, path: string,
-): void {
+) {
 	if (entryBytes > limitBytes - COMPRESSED_DECODER_RESERVE_BYTES) {
 		throw new RangeError(`DAWproject media ${path} exceeds the import working memory budget.`);
 	}

@@ -22,7 +22,7 @@ export interface AudioClippingRegion {
 }
 
 /** Admit consecutive runs per channel, then report their linked time ranges. */
-export function findAudioClippingRegions(channels: readonly Float32Array[], options: ClippingOptions = {}): readonly AudioClippingRegion[] {
+export function findAudioClippingRegions(channels: readonly Float32Array[], options: ClippingOptions = {}) {
 	return finishAnalysisSteps(audioClippingRegionSteps(channels, options));
 }
 

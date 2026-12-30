@@ -4,7 +4,7 @@ import { ardourRouteHasFlag } from './ardour-route-flags.ts';
 import { childElement, childElements, walkXml, type XmlElement } from './dawproject-xml.ts';
 
 /** Fixed input monitoring on a real empty playlist can be a summing receiver. */
-export function isArdourEmptyInputMonitor(route: XmlElement, playlistsById: ReadonlyMap<string, XmlElement>): boolean {
+export function isArdourEmptyInputMonitor(route: XmlElement, playlistsById: ReadonlyMap<string, XmlElement>) {
 	if (route.attributes['default-type'] !== 'audio' || ardourRouteHasFlag(route, 'MasterOut') || ardourRouteHasFlag(route, 'MonitorOut')) return false;
 	const playlistId = route.attributes['audio-playlist'];
 	const playlist = playlistId ? playlistsById.get(playlistId) : undefined;

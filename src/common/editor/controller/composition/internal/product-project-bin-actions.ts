@@ -15,18 +15,18 @@ const OWNERS = new WeakMap<object, (runtime: ProductProjectBinActions) => void>(
 
 export function registerProductProjectBinActionGroup(
 	owner: object, bind: (runtime: ProductProjectBinActions) => void,
-): void {
+) {
 	OWNERS.set(owner, bind);
 }
 
-export function bindProductProjectBinActions(owner: object, runtime: ProductProjectBinActions): void {
+export function bindProductProjectBinActions(owner: object, runtime: ProductProjectBinActions) {
 	const bind = OWNERS.get(owner);
 	if (!bind) throw new TypeError('Product bin actions require the controller-owned bin group.');
 	bind(runtime);
 }
 
 /** The public lifetime fence copies groups while retaining their owning binding. */
-export function inheritProductProjectBinActionGroup(owner: object, publicGroup: object): void {
+export function inheritProductProjectBinActionGroup(owner: object, publicGroup: object) {
 	const bind = OWNERS.get(owner);
 	if (bind) OWNERS.set(publicGroup, bind);
 }

@@ -20,7 +20,7 @@ export function createLocalAssistancePreparedAudioScope() {
 			}
 			return prepared;
 		},
-		async release(retained: Blob | null): Promise<void> {
+		async release(retained: Blob | null) {
 			const release = retained && disposals.get(retained);
 			if (retained && release) {
 				disposals.delete(retained);

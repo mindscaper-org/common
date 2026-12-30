@@ -30,7 +30,7 @@ function createWorkerPool(owner: AbortSignal) {
 			}
 			return undefined;
 		},
-		retire(worker: Worker, index: number, generation: number, acknowledged: boolean): void {
+		retire(worker: Worker, index: number, generation: number, acknowledged: boolean) {
 			if (owner.aborted || retained.size >= MAXIMUM_RETAINED_WORKERS) { worker.terminate(); return; }
 			let timer: ReturnType<typeof setTimeout>;
 			const terminate = () => entry.detach(true);

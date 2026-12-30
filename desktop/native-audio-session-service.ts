@@ -324,7 +324,7 @@ export class DesktopNativeAudioSessionService {
 		} finally { session.binding = false }
 	}
 
-	status(owner: object, sessionId: unknown): Readonly<NativeAudioSessionProjection> {
+	status(owner: object, sessionId: unknown) {
 		return projectSession(this.#ownedSession(owner, sessionId))
 	}
 
@@ -345,7 +345,7 @@ export class DesktopNativeAudioSessionService {
 		return projectSession(session)
 	}
 
-	reportTransfer(owner: object, sessionId: unknown, frames: unknown, lostFrames: unknown): void {
+	reportTransfer(owner: object, sessionId: unknown, frames: unknown, lostFrames: unknown) {
 		const session = this.#ownedSession(owner, sessionId)
 		const transferred = session.framesTransferred
 			+ boundedInteger(frames, 0, Number.MAX_SAFE_INTEGER, 'transferred frames')
@@ -387,7 +387,7 @@ export class DesktopNativeAudioSessionService {
 		return true
 	}
 
-	async revokeOwner(owner: object): Promise<void> {
+	async revokeOwner(owner: object) {
 		this.#ownerEpochs.set(owner, (this.#ownerEpochs.get(owner) ?? 0) + 1)
 		const closing = [...this.#sessions.values()].filter((entry) => entry.owner === owner)
 		await Promise.all([this.#cancelPending((entry) => entry.owner === owner),
@@ -395,13 +395,13 @@ export class DesktopNativeAudioSessionService {
 	}
 
 	/** Close every live stream when the user turns the tier off without making re-enable terminal. */
-	async closeAll(): Promise<void> {
+	async closeAll() {
 		this.#lifecycleEpoch += 1
 		await Promise.all([this.#cancelPending(() => true),
 			...[...this.#sessions.values()].map((entry) => this.#closeSession(entry))])
 	}
 
-	async dispose(): Promise<void> {
+	async dispose() {
 		if (this.#disposed) return
 		this.#disposed = true
 		await this.closeAll()

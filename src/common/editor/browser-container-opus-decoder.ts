@@ -23,7 +23,7 @@ export async function preferContainerOpusPreSkipDecoder(track: ConfigurableAudio
 }
 
 /** The existing reviewed ABI owns mapping-family0 mono/stereo only; retain other native profiles. */
-export function hasReviewedContainerOpusPreSkip(config: AudioDecoderConfig): boolean {
+export function hasReviewedContainerOpusPreSkip(config: AudioDecoderConfig) {
 	if (config.codec !== 'opus' || config.sampleRate !== 48_000 || ![1, 2].includes(config.numberOfChannels)) return false;
 	const description = config.description;
 	if (!description || description.byteLength !== 19) return false;

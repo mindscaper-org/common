@@ -67,7 +67,7 @@ export class SourceChunkProviderRegistry<Key, Value> extends Map<Key, Value> {
 		for (const value of priorValues) this.#retireIfUnreferenced(value);
 	}
 
-	async drain(): Promise<void> {
+	async drain() {
 		while (this.#pendingCleanups.size > 0) {
 			await Promise.all(this.#pendingCleanups);
 		}
@@ -100,11 +100,11 @@ export class SourceChunkProviderRegistry<Key, Value> extends Map<Key, Value> {
 		});
 	}
 
-	hasLiveProvider(value: Value): boolean {
+	hasLiveProvider(value: Value) {
 		return this.#liveProviders.has(value);
 	}
 
-	hasDetachedOrRetiredProvider(value: Value): boolean {
+	hasDetachedOrRetiredProvider(value: Value) {
 		return this.#activeReplacement?.detachedProviders.has(value) === true
 			|| (isObject(value) && this.#cleanedProviders.has(value));
 	}
@@ -123,13 +123,13 @@ export class SourceChunkProviderRegistry<Key, Value> extends Map<Key, Value> {
 		this.#retireIfUnreferenced(value);
 	}
 
-	#isReferenced(value: Value): boolean {
+	#isReferenced(value: Value) {
 		const replacement = this.#activeReplacement;
 		return this.#liveProviders.has(value)
 			|| Boolean(replacement && !replacement.settling && replacement.detachedProviders.has(value));
 	}
 
-	#retireIfUnreferenced(value: Value): void {
+	#retireIfUnreferenced(value: Value) {
 		if (!isObject(value) || this.#cleanedProviders.has(value) || this.#isReferenced(value)) return;
 		this.#cleanedProviders.add(value);
 		const order = this.#retirementOrder;
@@ -161,7 +161,7 @@ export class SourceChunkProviderRegistry<Key, Value> extends Map<Key, Value> {
 	async #finalizeReplacement(
 		replacement: ReplacementState<Key, Value>,
 		rollback: boolean,
-	): Promise<void> {
+	) {
 		if (replacement.finalized) {
 			throw new Error('This source chunk provider replacement has already been finalized.');
 		}
@@ -194,7 +194,7 @@ export class SourceChunkProviderRegistry<Key, Value> extends Map<Key, Value> {
 		}
 	}
 
-	#assertMutable(): void {
+	#assertMutable() {
 		if (this.#activeReplacement?.settling) {
 			throw new Error('Source chunk providers cannot change while a replacement is settling.');
 		}

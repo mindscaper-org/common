@@ -85,7 +85,7 @@ export function createSherpaGpuProfileProvider(value: unknown) {
 	}
 	const selected = new Map<string, Provider>();
 	return Object.freeze({
-		providerForModel(modelId: string, provider: string): string {
+		providerForModel(modelId: string, provider: string) {
 			if (!modelIds.includes(modelId) || provider !== 'webgpu') {
 				throw new Error('GPU validation forbids a foreign Sherpa model or CPU fallback.');
 			}

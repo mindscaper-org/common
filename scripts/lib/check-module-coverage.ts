@@ -152,7 +152,7 @@ function sourceFiles(root: string): readonly string[] {
 }
 
 /** Tooling and handbook suites have no sources in the shipped-code denominator. */
-export function productionModuleCoverageTargets(policy: ModulePolicy, ids: readonly string[]): string[] {
+export function productionModuleCoverageTargets(policy: ModulePolicy, ids: readonly string[]) {
 	return selectedModules(policy, ids).filter(module => module.coverageScope !== undefined
 		|| [...module.sourcePrefixes, ...module.sourceFiles ?? []].some(path => /^(?:src|desktop)\//u.test(path))).map(module => module.id);
 }

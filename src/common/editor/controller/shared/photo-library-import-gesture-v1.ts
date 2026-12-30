@@ -81,7 +81,7 @@ export function createPhotoLibraryImportCollectorV1(sourceNames: readonly string
 			merge(next);
 			return true;
 		},
-		finish(value: unknown): void {
+		finish(value: unknown) {
 			const next = readClosedDomainArray(value, 'Import final receipts', 0, names.length).map(normalize);
 			if (new Set(next.map(item => item.index)).size !== next.length) throw new TypeError('Import final receipts repeat a selected index.');
 			for (const item of next) {
@@ -91,8 +91,8 @@ export function createPhotoLibraryImportCollectorV1(sourceNames: readonly string
 			for (const item of next) merge(item);
 			if (next.length !== names.length) throw new TypeError('Import final receipts are incomplete.');
 		},
-		snapshot(): readonly PhotoLibraryImportItemV1[] { return Object.freeze([...items.values()].sort((left, right) => left.index - right.index)); },
-		hasAcknowledgement(): boolean { return [...items.values()].some(item => item.status === 'imported'); },
+		snapshot() { return Object.freeze([...items.values()].sort((left, right) => left.index - right.index)); },
+		hasAcknowledgement() { return [...items.values()].some(item => item.status === 'imported'); },
 	});
 }
 

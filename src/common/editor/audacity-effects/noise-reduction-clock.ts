@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 
 /** Match the recorded FFT grid without changing its learned spectral powers. */
-export function noiseReductionProfileRate(profile: unknown, fallback: number): number {
+export function noiseReductionProfileRate(profile: unknown, fallback: number) {
 	const rate: unknown = profile && typeof profile === 'object' && 'sampleRate' in profile ? profile.sampleRate : null;
 	return typeof rate === 'number' && rate >= 8000 && rate <= 384000 ? rate : fallback;
 }
@@ -24,7 +24,7 @@ export function noiseReductionClockGeometry(deviceRate: number, profileRate: num
 	};
 }
 
-export function noiseReductionClockTailFrames(deviceRate: number, profileRate: number, profileTail: number): number {
+export function noiseReductionClockTailFrames(deviceRate: number, profileRate: number, profileTail: number) {
 	return deviceRate === profileRate || profileTail === 0 ? profileTail : Math.ceil(profileTail * deviceRate / profileRate)
 		+ noiseReductionClockGeometry(deviceRate, profileRate, 0).reserveFrames;
 }

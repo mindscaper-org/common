@@ -15,15 +15,15 @@ import {
 
 const TARGETS = new Set<string>(DESKTOP_CODEC_TARGETS);
 
-export function bundledAudioCodecSha256(bytes: Uint8Array): string {
+export function bundledAudioCodecSha256(bytes: Uint8Array) {
 	return createHash('sha256').update(bytes).digest('hex');
 }
 
-export function isBundledAudioCodecAbortError(value: unknown): boolean {
+export function isBundledAudioCodecAbortError(value: unknown) {
 	return value instanceof Error && value.name === 'AbortError';
 }
 
-export async function yieldBundledAudioCodecMainLoop(): Promise<void> {
+export async function yieldBundledAudioCodecMainLoop() {
 	await waitImmediate();
 }
 
@@ -51,7 +51,7 @@ export function createBundledAudioCodecRuntimeSupport(codecLabel: string) {
 		},
 		failure: bundledAudioCodecFailure,
 		isAbortError: isBundledAudioCodecAbortError,
-		throwIfAborted(signal?: AbortSignal): void {
+		throwIfAborted(signal?: AbortSignal) {
 			if (signal?.aborted) throw abortReason(signal);
 		},
 		yieldControl: yieldBundledAudioCodecMainLoop,

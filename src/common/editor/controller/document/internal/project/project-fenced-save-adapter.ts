@@ -15,7 +15,7 @@ export async function saveFencedProjectSnapshot<Project extends Readonly<{ id: s
 /** Retry an unpublished document only through the store's exact-absence admission. */
 export async function createInitialProjectSnapshot<Project extends Readonly<{ id: string }>, Options>(
 	create: (snapshot: Project, options: Options) => Promise<unknown>, snapshot: Project, options: Options,
-): Promise<Project | null> {
+) {
 	return requireSavedProjectSnapshot<Project>(await create(snapshot, options), snapshot.id);
 }
 

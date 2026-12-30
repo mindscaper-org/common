@@ -53,7 +53,7 @@ export interface AudioWarpClipAuthorityContext {
 export function createAudioWarpClipAuthority(
 	project: AudioWarpAuthorityProject,
 	clipIdValue: string,
-): Readonly<AudioWarpClipAuthority> {
+) {
 	return audioWarpClipAuthorityContext(project, clipIdValue).authority;
 }
 

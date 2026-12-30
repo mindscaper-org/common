@@ -54,6 +54,6 @@ export function createExactFreezeRecordIndex(values: readonly unknown[], name: s
 			return slot?.first ?? -1;
 		},
 		recordAt(index: number): DataRecord { return records[index]!; },
-		idAt(index: number): string { return ids[index]!; },
+		idAt(index: number) { return ids[index]!; },
 	};
 }

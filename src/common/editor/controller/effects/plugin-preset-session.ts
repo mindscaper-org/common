@@ -26,8 +26,8 @@ export function createPluginPresetSession(dependencies: {
 	let operation = 0;
 	const current = () => active && dependencies.isCurrent?.() !== false;
 	return {
-		activate(): void { active = true; },
-		dispose(): void { active = false; operation++; },
+		activate() { active = true; },
+		dispose() { active = false; operation++; },
 		async save(name: string, id?: string): Promise<PluginPreset | null> {
 			const token = ++operation;
 			if (!current()) return null;

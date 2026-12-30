@@ -34,7 +34,7 @@ export interface MacroFileBatchSession<Target> {
 	dispose(): Promise<unknown>;
 }
 
-export function macroFileBatchOutputName(inputName: string, format: MacroFileBatchFormat): string {
+export function macroFileBatchOutputName(inputName: string, format: MacroFileBatchFormat) {
 	const stem = sanitizeSuggestedFileName(inputName).replace(/\.[^.]+$/u, '').slice(0, 120);
 	return `${stem}-processed.${format === 'ogg-vorbis' ? 'ogg' : format}`;
 }

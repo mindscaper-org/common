@@ -287,7 +287,7 @@ LocalAssistanceSelectedVideoFramePackTiming {
 export function readLocalAssistanceSelectedVideoSourceFrameTick(
 	binding: LocalAssistanceSelectedVideoTimingBinding,
 	sourceFrameValue: number,
-): LocalAssistanceSelectedVideoSourceFrameTick | null {
+) {
 	return readSourceTick(binding, sourceFrameValue, false);
 }
 
@@ -295,7 +295,7 @@ export function readLocalAssistanceSelectedVideoSourceFrameTick(
 export function readLocalAssistanceSelectedVideoSourceBoundaryTick(
 	binding: LocalAssistanceSelectedVideoTimingBinding,
 	sourceFrameValue: number,
-): LocalAssistanceSelectedVideoSourceFrameTick | null {
+) {
 	return readSourceTick(binding, sourceFrameValue, true);
 }
 

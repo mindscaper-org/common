@@ -22,13 +22,13 @@ interface VideoContainerAudioTiming {
 type AudioTimingSelection = 'primary' | 'legacy-primary' | 'first';
 
 /** Whole-file decoders return PCM at zero; retain the primary picture-relative start. */
-export async function readVideoContainerAudioOffset(blob: Blob, signal?: AbortSignal): Promise<number> {
+export async function readVideoContainerAudioOffset(blob: Blob, signal?: AbortSignal) {
 	return (await inspectVideoContainerAudioTiming(blob, signal, false)).offsetSeconds;
 }
 
 /** Inspect programme end only where the container declares the decoded AAC extent. */
 export async function readVideoContainerAudioTiming(blob: Blob, signal?: AbortSignal,
-	selection: AudioTimingSelection = 'primary'): Promise<VideoContainerAudioTiming> {
+	selection: AudioTimingSelection = 'primary') {
 	return inspectVideoContainerAudioTiming(blob, signal, true, selection);
 }
 

@@ -205,7 +205,7 @@ export function transcriptToLabelDrafts(
 }
 
 /** Every word in order, flattened across segments. */
-export function transcriptWords(transcript: AssistanceTranscript): readonly TranscriptWord[] {
+export function transcriptWords(transcript: AssistanceTranscript) {
 	return Object.freeze(transcript.segments.flatMap((segment) => [...segment.words]));
 }
 
@@ -227,7 +227,7 @@ export function transcriptSegmentsInRange(
  * segment boundaries cannot drive filler removal or word-level captions, and
  * callers must degrade rather than fabricate positions.
  */
-export function hasWordTiming(transcript: AssistanceTranscript): boolean {
+export function hasWordTiming(transcript: AssistanceTranscript) {
 	return transcript.segments.length > 0
 		&& transcript.segments.every((segment) => segment.words.length > 0);
 }

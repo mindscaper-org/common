@@ -103,7 +103,7 @@ export type BundledFlacRuntimeLoadOptions =
 
 export async function loadBundledFlacAudioCodecRuntime(
 	options: BundledFlacRuntimeLoadOptions,
-): Promise<DesktopAudioCodecProviderRuntime | null> {
+) {
 	return await loadAuthenticatedBundledAudioCodecRuntime(options, {
 		codecLabel: 'FLAC', admitTarget: desktopTarget,
 		expectedByteLength: BUNDLED_FLAC_WASM_BYTE_LENGTH,

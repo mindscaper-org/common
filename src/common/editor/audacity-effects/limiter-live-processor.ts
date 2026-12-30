@@ -28,14 +28,14 @@ export class LimiterLiveProcessor {
 		return this.params.limitTruePeaks ? truePeakLimiterLatency(Number(this.params.lookaheadMs), this.sampleRate) : this.inner.latencyFrames;
 	}
 	get tailFrames(): number { return this.params.limitTruePeaks ? TRUE_PEAK_FILTER_TAIL : 0; }
-	updateParams(params: Parameters = {}): void {
+	updateParams(params: Parameters = {}) {
 		const previous = this.params;
 		this.params = normalizeAudacityEffectParams(this.type, { ...previous, ...params }) as Parameters;
 		if (previous.limitTruePeaks !== this.params.limitTruePeaks || previous.lookaheadMs !== this.params.lookaheadMs) {
 			this.inner = this.createInner(); this.reset();
 		} else this.inner.updateParams({ ...this.params, limitTruePeaks: false });
 	}
-	reset(): void {
+	reset() {
 		this.inner.reset(); this.converter = null; this.channelCount = 0; this.analysisFrames = 0;
 	}
 	readAnalysis(): { frames: number; inputPeak: number; outputPeak: number; reductionDb: number } | null {
@@ -44,7 +44,7 @@ export class LimiterLiveProcessor {
 		const frames = this.analysisFrames; this.analysisFrames = 0;
 		return { frames, inputPeak: analysis.inputPeak ?? 0, outputPeak: analysis.outputPeak ?? 0, reductionDb: analysis.reductionDb ?? 0 };
 	}
-	process(input: readonly Float32Array[], output: readonly Float32Array[]): boolean {
+	process(input: readonly Float32Array[], output: readonly Float32Array[]) {
 		const frames: number = validateBlock(input, output);
 		this.analysisFrames += frames;
 		if (!this.params.limitTruePeaks) return this.inner.process(input, output);

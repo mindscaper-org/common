@@ -106,7 +106,7 @@ export function prepareBundledOrbitAmpSources(plan: ReturnType<typeof createBund
 	}
 }
 
-export function executeBundledOrbitAmpBuild(plan: ReturnType<typeof createBundledOrbitAmpBuildPlan>): void {
+export function executeBundledOrbitAmpBuild(plan: ReturnType<typeof createBundledOrbitAmpBuildPlan>) {
 	prepareBundledOrbitAmpSources(plan);
 	for (const arguments_ of [plan.configure, plan.buildArguments]) {
 		const result = spawnSync('cmake', arguments_, { stdio: 'inherit', shell: false,
@@ -117,7 +117,7 @@ export function executeBundledOrbitAmpBuild(plan: ReturnType<typeof createBundle
 	stageBundledOrbitAmp(plan);
 }
 
-export function stageBundledOrbitAmp(plan: ReturnType<typeof createBundledOrbitAmpBuildPlan>): void {
+export function stageBundledOrbitAmp(plan: ReturnType<typeof createBundledOrbitAmpBuildPlan>) {
 	stageBundledVst3(plan.output, plan.destination, plan.target);
 	if (!lstatSync(plan.binary).isFile()) throw new Error('OrbitAmp built without the target VST3 binary.');
 	stageOrbitAmpFactory(plan.factory, plan.factoryDestination);
@@ -139,7 +139,7 @@ function bundleOrbitAmpFactoryLocation(source: string) {
 		+ '    }\n' + source.slice(end);
 }
 
-export function stageOrbitAmpFactory(source: string, destination: string): void {
+export function stageOrbitAmpFactory(source: string, destination: string) {
 	const manifest = 'sets/OrbitAmp.txt';
 	const contents = readFileSync(join(source, manifest), 'utf8');
 	const files = contents.split(/\r?\n/u).map(line => line.trim()).filter(line => line && !line.startsWith('#'));

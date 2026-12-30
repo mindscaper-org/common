@@ -61,7 +61,7 @@ export function defaultClipMicrofadeChanges(
 	return changes;
 }
 
-export function applyDefaultClipMicrofades(before: MicrofadeProject, after: MicrofadeDraft): void {
+export function applyDefaultClipMicrofades(before: MicrofadeProject, after: MicrofadeDraft) {
 	const changes = defaultClipMicrofadeChanges(before, after);
 	for (const [index, clip] of after.clips.entries()) {
 		const update = changes.get(clip.id);

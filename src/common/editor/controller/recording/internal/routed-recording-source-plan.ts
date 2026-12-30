@@ -57,7 +57,7 @@ export function routedRecordingTargetTracks(project: RecordingProject,
 /** An absent preferred input cannot stand in for a default or unassigned take. */
 export function hasOnlyExplicitNativeRecordingRoutes(project: RecordingProject,
 	options: import('./recording-session-service.ts').RecordingStartOptions,
-	routes: Readonly<Record<string, RecordingRoute>>): boolean {
+	routes: Readonly<Record<string, RecordingRoute>>) {
 	const assigned = routedRecordingTargetTracks(project, options)
 		.map(track => recordingTrackRoute(routes, track.id)).filter(route => route !== null);
 	return assigned.length > 0 && assigned.every(route => route.kind === 'device' && route.deviceId.startsWith('native:'));

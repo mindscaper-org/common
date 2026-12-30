@@ -7,7 +7,7 @@ import { delayEchoOffsetFrames } from '../../../first-party-effects/standard/del
  * backwards through every audible echo stage before cropping the source.
  */
 export function speedDelayPreviewInputFrames(params: Readonly<Record<string, unknown>>,
-	sampleRate: number, auditionFrames: number): number {
+	sampleRate: number, auditionFrames: number) {
 	if (params.pitchMode !== 'speed' || Number(params.pitchShift) <= 0 || Number(params.mix) === 0) return auditionFrames;
 	const rate = 2 ** (Number(params.pitchShift) / 12);
 	const fftFrames = 2 ** (12 + Math.round(Math.log2(sampleRate / 44_100)));

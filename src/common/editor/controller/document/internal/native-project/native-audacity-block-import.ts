@@ -17,7 +17,7 @@ export async function persistNativeAudacitySampleBlocks(
 	signal: AbortSignal,
 	assertCurrent: () => void,
 	onWritten: (bytes: number) => void,
-): Promise<void> {
+) {
 	if (!runtime.store.writeSampleBlockSource || !client.readSourceChunks) throw new Error('Shared Audacity sample-block storage is unavailable.');
 	const backingProject = { ...project, sources: plan.backingSources.map((source) => ({
 		kind: 'audio' as const, id: source.sourceId, storageKey: source.sourceId,

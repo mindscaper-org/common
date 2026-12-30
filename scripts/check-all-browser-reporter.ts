@@ -5,13 +5,13 @@ import type { FullResult, Reporter, TestCase, TestError, TestResult } from '@pla
 import { progressRecord } from './lib/check-all-output.ts';
 
 export default class CheckAllBrowserReporter implements Reporter {
-	printsToStdio(): boolean { return true; }
+	printsToStdio() { return true; }
 
-	onTestBegin(test: TestCase, result: TestResult): void {
+	onTestBegin(test: TestCase, result: TestResult) {
 		process.stdout.write(progressRecord({ type: 'start', id: test.id, label: `${test.titlePath().filter(Boolean).join(' > ')}${result.retry ? ` (retry ${result.retry})` : ''}` }));
 	}
 
-	onTestEnd(test: TestCase, result: TestResult): void {
+	onTestEnd(test: TestCase, result: TestResult) {
 		process.stdout.write(progressRecord({
 			type: 'end', id: test.id,
 			...(result.status !== test.expectedStatus && result.status !== 'skipped' && {
@@ -20,13 +20,13 @@ export default class CheckAllBrowserReporter implements Reporter {
 		}));
 	}
 
-	onError(error: TestError): void {
+	onError(error: TestError) {
 		process.stdout.write(progressRecord({ type: 'end', id: 'runner', failure: formatError(error) }));
 	}
 
-	onStdOut(chunk: string | Buffer): void { process.stdout.write(chunk); }
-	onStdErr(chunk: string | Buffer): void { process.stderr.write(chunk); }
-	onEnd(_result: FullResult): void { /* The scheduler reports the shard exit status. */ }
+	onStdOut(chunk: string | Buffer) { process.stdout.write(chunk); }
+	onStdErr(chunk: string | Buffer) { process.stderr.write(chunk); }
+	onEnd(_result: FullResult) { /* The scheduler reports the shard exit status. */ }
 }
 
 function formatError(error: TestError) { return error.stack ?? error.message ?? String(error.value); }

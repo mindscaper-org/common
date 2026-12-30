@@ -6,14 +6,14 @@ let runtime: typeof import('./ai-denoise-runtime.ts') | undefined;
 
 export function projectUsesAiDenoise(project: EngineProject | null | undefined,
 	options: Readonly<{ trackId?: unknown; includeMaster?: boolean }> = {},
-): boolean {
+) {
 	return [...projectEffectRacks(project)].some(rack =>
 		!(rack.scope === 'master' && options.includeMaster === false)
 		&& effectRackMatchesTrack(project, rack, options.trackId)
 		&& rack.effects.some(effect => effect.type === 'ai-denoise' && effect.enabled !== false && effect.bypassed !== true));
 }
 
-export async function preloadAiDenoiseWorklet(context: BaseAudioContext): Promise<void> {
+export async function preloadAiDenoiseWorklet(context: BaseAudioContext) {
 	runtime ??= await import('./ai-denoise-runtime.ts');
 	await runtime.ensureAiDenoiseWorklet(context);
 }
@@ -21,7 +21,7 @@ export async function preloadAiDenoiseWorklet(context: BaseAudioContext): Promis
 /** Native/model setup and the worklet URL remain outside the editor startup graph. */
 export async function prepareAiDenoise(context: BaseAudioContext, project: EngineProject,
 	options: Readonly<{ trackId?: unknown; includeMaster?: boolean }> = {},
-): Promise<void> {
+) {
 	if (!runtime && !projectUsesAiDenoise(project, options)) return;
 	runtime ??= await import('./ai-denoise-runtime.ts');
 	await runtime.prepareAiDenoise(context, project, options);
@@ -30,4 +30,4 @@ export function createAiDenoiseNode(context: BaseAudioContext, effectId: unknown
 	if (!runtime) throw new Error('AI denoising was not prepared.');
 	return runtime.createAiDenoiseNode(context, effectId, channels);
 }
-export function disposeAiDenoiseNode(node: AudioNode): void { runtime?.disposeAiDenoiseNode(node); }
+export function disposeAiDenoiseNode(node: AudioNode) { runtime?.disposeAiDenoiseNode(node); }

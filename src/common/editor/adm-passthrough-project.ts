@@ -13,7 +13,7 @@ export interface AdmPassthroughTimelineSource {
 	readonly frameCount: number;
 }
 
-export function isNeutralAdmSignalPath(project: unknown): boolean {
+export function isNeutralAdmSignalPath(project: unknown) {
 	const candidate = record(project);
 	const mixer = record(candidate?.mixer);
 	if (!candidate || !mixer || !Array.isArray(candidate.tracks)) return false;

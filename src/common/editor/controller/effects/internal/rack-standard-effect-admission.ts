@@ -12,7 +12,7 @@ import type { ControllerRackEffect, RackEffectProject, RackEffectScope } from '.
 
 /** Match the graph's processor geometry before history or autosave can adopt a configuration. */
 export function assertStandardRackEffectConfiguration(project: RackEffectProject, scope: RackEffectScope,
-	targetId: string | null, effect: ControllerRackEffect, engineSampleRate?: number, unsupportedMessage = 'This effect is not supported.'): void {
+	targetId: string | null, effect: ControllerRackEffect, engineSampleRate?: number, unsupportedMessage = 'This effect is not supported.') {
 	if (effect.enabled !== false && effect.bypassed !== true && STEREO_LIMITED_RENDER_EFFECT_TYPES.includes(effect.type)
 		&& rackEffectsActive(project, scope, targetId) && unavailableRackEffectTypes(project, scope, targetId).length) {
 		throw new RangeError(unsupportedMessage);
@@ -33,7 +33,7 @@ export function assertStandardRackEffectConfiguration(project: RackEffectProject
 
 /** Type replacement and partial parameters follow the same normalization as the rack command. */
 export function assertStandardRackEffectUpdate(project: RackEffectProject, scope: RackEffectScope,
-	targetId: string | null, effect: ControllerRackEffect, changes: CommandObject, engineSampleRate?: number, unsupportedMessage?: string): void {
+	targetId: string | null, effect: ControllerRackEffect, changes: CommandObject, engineSampleRate?: number, unsupportedMessage?: string) {
 	const type = String(changes.type || effect.type);
 	if (type !== 'auto-tune' && !isStandardEffect(type) && !STEREO_LIMITED_RENDER_EFFECT_TYPES.includes(type)) return;
 	assertStandardRackEffectConfiguration(project, scope, targetId,

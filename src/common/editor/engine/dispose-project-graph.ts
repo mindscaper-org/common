@@ -13,7 +13,7 @@ interface DisposableAudioGraph {
 	readonly parameterRegistry?: { clear(): void };
 }
 
-export function disposeGraph(graph: DisposableAudioGraph, stopSources: boolean): void {
+export function disposeGraph(graph: DisposableAudioGraph, stopSources: boolean) {
 	disposeGraphSources(graph, stopSources);
 	for (const node of [...(graph.nodes || [])].reverse()) {
 		disposeEffectNodeBindings(node);
@@ -26,7 +26,7 @@ export function disposeGraph(graph: DisposableAudioGraph, stopSources: boolean):
 }
 
 /** Retire a transport schedule while preserving the mixer it connected to. */
-export function disposeGraphSources(graph: DisposableAudioGraph, stopSources: boolean): void {
+export function disposeGraphSources(graph: DisposableAudioGraph, stopSources: boolean) {
 	graph.abortController?.abort?.();
 	if (stopSources) {
 		for (const source of graph.sources || []) {

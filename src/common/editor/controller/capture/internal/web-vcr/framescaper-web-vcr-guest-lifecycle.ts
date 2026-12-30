@@ -31,7 +31,7 @@ export function createFramescaperWebVcrGuestLifecycle() {
 		get replacing() { return pendingKind === 'replace'; },
 		activate: (action: Parameters<typeof begin>[1]) => begin('activate', action),
 		replace: (action: Parameters<typeof begin>[1]) => begin('replace', action),
-		close(action: (transition: Promise<void> | null) => Promise<void>): Promise<void> {
+		close(action: (transition: Promise<void> | null) => Promise<void>) {
 			if (pendingKind === 'close' && pending) return pending;
 			generation += 1;
 			const transition = pending;
@@ -42,7 +42,7 @@ export function createFramescaperWebVcrGuestLifecycle() {
 
 export async function settleWebVcrGuestTeardown(
 	...steps: readonly (() => PromiseLike<void> | void)[]
-): Promise<void> {
+) {
 	const failures: unknown[] = [];
 	for (const step of steps) {
 		try { await step(); } catch (error) { failures.push(error); }

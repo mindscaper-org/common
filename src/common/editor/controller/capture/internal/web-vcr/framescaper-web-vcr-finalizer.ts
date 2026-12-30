@@ -27,7 +27,7 @@ const ACTIVE_CAPTURE_PHASES: ReadonlySet<CapturePhase> = new Set([
 /** Host coordination can fail, but it never owns or suppresses the durable 8A finalizer. */
 export async function finalizeFramescaperWebVcrCapture(
 	options: Readonly<FramescaperWebVcrFinalizerOptions>,
-): Promise<void> {
+) {
 	const failures: unknown[] = [];
 	let hostRecoveryRequired = false;
 	try { await options.enterHostFinalizing(); }

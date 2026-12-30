@@ -76,12 +76,12 @@ export class MotionSustainedCdp {
 			throw error;
 		}
 	}
-	async #attach(sessionId?: string): Promise<void> {
+	async #attach(sessionId?: string) {
 		await this.#send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: true, flatten: true,
 			filter: [{ type: 'page' }, { type: 'worker' }, { exclude: true }] }, sessionId);
 	}
-	#invalid(error: unknown): void { if (this.#errors.length < 16) this.#errors.push(String(error)); }
-	#event(message: Fields): void {
+	#invalid(error: unknown) { if (this.#errors.length < 16) this.#errors.push(String(error)); }
+	#event(message: Fields) {
 		if (message.method === 'Target.attachedToTarget') {
 			if (this.#closeTask) return;
 			const params = fields(message.params), info = fields(params.targetInfo), sessionId = text(params.sessionId);
@@ -95,7 +95,7 @@ export class MotionSustainedCdp {
 			if (target) target.detachedAt = new Date().toISOString();
 		}
 	}
-	async #prepare(target: MotionSustainedTarget): Promise<void> {
+	async #prepare(target: MotionSustainedTarget) {
 		if (target.type === 'page') {
 			// A new page may not answer Runtime.enable until resumed. Queue its pre-document
 			// hook and child attachment first on this ordered session, then resume and await all
@@ -130,7 +130,7 @@ export class MotionSustainedCdp {
 		for (const pending of this.#pending.values()) { clearTimeout(pending.timer); pending.reject(error); }
 		this.#pending.clear();
 	}
-	async ready(): Promise<void> {
+	async ready() {
 		while (this.#preparing.size) await Promise.all(this.#preparing);
 		if (this.#errors.length) throw new Error(this.#errors.join('\n'));
 	}
@@ -157,7 +157,7 @@ export class MotionSustainedCdp {
 		return { state: this.#closed ? 'closed' : this.#closeTimedOut ? 'unknown' : this.#closeTask ? 'closing' : 'open',
 			physicallyClosed: this.#closed, closeRequested: this.#closeRequested };
 	}
-	close(): Promise<void> {
+	close() {
 		if (this.#closeTask) return this.#closeTask;
 		if (this.#closed) return Promise.resolve();
 		this.#closeTask ??= this.#closeWithinDeadline(); return this.#closeTask;

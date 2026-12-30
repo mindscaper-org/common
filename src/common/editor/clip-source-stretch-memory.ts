@@ -10,7 +10,7 @@ interface StretchClip extends ClipSourceTimingClip { readonly sourceId?: unknown
 export interface ClipSourceStretchMemory { readonly sourceId: unknown; readonly sourceFrameCount: number; readonly map: Readonly<AudioWarpMap> }
 
 /** Switch a clip to a source on the same sample grid, including hidden stretch anchors. */
-export function remapClipSourceReference(clip: Record<string, unknown>, sourceIds: ReadonlyMap<string, string>): void {
+export function remapClipSourceReference(clip: Record<string, unknown>, sourceIds: ReadonlyMap<string, string>) {
 	if (typeof clip.sourceId !== 'string') return;
 	const id = clip.sourceId;
 	const replacement = sourceIds.get(id);

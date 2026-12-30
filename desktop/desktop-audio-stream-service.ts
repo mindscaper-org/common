@@ -180,7 +180,7 @@ export function createDesktopAudioStreamService<Owner extends object>(options: R
 			await cleanupSessions(owned);
 			return owned.length > 0;
 		},
-		dispose(): Promise<void> {
+		dispose() {
 			disposed = true;
 			disposal ??= cleanupSessions([...sessions.entries()])
 				.catch((error: unknown) => { disposal = null; throw error; });

@@ -19,7 +19,7 @@ import {
 import type { ControllerTransportState } from './transport-state.ts';
 import { installParallelStackPlayback } from './internal/parallel-stack-registration.ts';
 
-export function enableParallelEffectStackPlayback(engine: object): void {
+export function enableParallelEffectStackPlayback(engine: object) {
 	installParallelStackPlayback(engine);
 }
 

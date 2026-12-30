@@ -13,7 +13,7 @@ import { releaseLocalAssistancePreparedAudioWave } from './local-assistance-audi
 
 export async function releaseLocalAssistanceGuidedReviewAudio(
 	authority: AssistanceWorkflowReviewAuthorityV1 | undefined,
-): Promise<void> {
+) {
 	const body = authority?.media.audio?.body;
 	if (body) await releaseLocalAssistancePreparedAudioWave(body).catch(() => undefined);
 }
@@ -35,7 +35,7 @@ export async function verifyLocalAssistanceGuidedReviewMediaAuthority(
 	workflow: AssistanceWorkflowV1,
 	authorityValue: AssistanceWorkflowReviewAuthorityV1,
 	signal: AbortSignal,
-): Promise<void> {
+) {
 	const authority = validateAssistanceWorkflowReviewAuthorityV1(authorityValue);
 	for (const asset of [authority.media.audio, authority.media.video,
 		authority.highlightVideoSignals]) {

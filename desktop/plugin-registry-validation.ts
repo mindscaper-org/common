@@ -36,7 +36,7 @@ export function boundedText(value: unknown, label: string): string {
 	return value;
 }
 
-export function boundedInteger(value: unknown, minimum: number, maximum: number, label: string): number {
+export function boundedInteger(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || (value as number) < minimum || (value as number) > maximum) {
 		throw new TypeError(`A plug-in ${label} is outside its admitted bounds.`);
 	}
@@ -48,6 +48,6 @@ export function boundedInteger(value: unknown, minimum: number, maximum: number,
  * and stripped of path separators here, at the renderer boundary. A vendor that
  * names itself after a path still cannot put one into renderer-facing state.
  */
-export function displayText(value: string): string {
+export function displayText(value: string) {
 	return value.split(/[\\/]/u).join(' ').replace(/\s+/gu, ' ').trim() || '(unnamed)';
 }

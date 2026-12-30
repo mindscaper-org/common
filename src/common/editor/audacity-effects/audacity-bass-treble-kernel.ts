@@ -15,7 +15,7 @@ export function processAudacityShelfSample(
 	input: number,
 	coefficient: AudacityShelfCoefficients,
 	state: number[],
-): number {
+) {
 	const output = Math.fround((coefficient.b0 * input
 		+ coefficient.b1 * state[0]!
 		+ coefficient.b2 * state[1]!

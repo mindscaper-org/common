@@ -14,7 +14,7 @@ const initializedDocuments = new WeakSet<Document>();
  */
 export function initializeBrowserMediaPlatform(
 	owner: Document | undefined = typeof document === 'undefined' ? undefined : document,
-): void {
+) {
 	if (!owner || initializedDocuments.has(owner)) return;
 	const media = owner.createElement('video');
 	try { media.canPlayType('video/mp4'); }

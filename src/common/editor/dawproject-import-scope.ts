@@ -48,13 +48,13 @@ export function anchoredScope(
 	return { ...scope, unit, originBeat, originFrame: resolver.frameAtBeat(originBeat) };
 }
 
-export function frameOf(scope: Scope, time: number, resolver: DawprojectTimeResolver): number {
+export function frameOf(scope: Scope, time: number, resolver: DawprojectTimeResolver) {
 	return scope.unit === 'seconds'
 		? scope.originFrame + Math.round(time * resolver.sampleRate)
 		: resolver.frameAtBeat(scope.originBeat + time);
 }
 
-export function localTimeOf(scope: Scope, frame: number, resolver: DawprojectTimeResolver): number {
+export function localTimeOf(scope: Scope, frame: number, resolver: DawprojectTimeResolver) {
 	return scope.unit === 'seconds'
 		? (frame - scope.originFrame) / resolver.sampleRate
 		: resolver.beatAtFrame(frame) - scope.originBeat;

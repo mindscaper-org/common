@@ -28,7 +28,7 @@ export function collectClipTransformIds(
 	project: ClipTransformProject,
 	activeClipId: string,
 	options: Readonly<{ allOnTrack?: boolean; clipIds?: readonly string[] }> = {},
-): string[] {
+) {
 	return (collectLegacyClipTransformIds as (
 		project: ClipTransformProject,
 		activeClipId: string,
@@ -40,7 +40,7 @@ export function collectClipTrimIds(
 	project: ClipTransformProject,
 	activeClipId: string,
 	edge: 'left' | 'right',
-): string[] {
+) {
 	return (collectLegacyClipTrimIds as (
 		project: ClipTransformProject,
 		activeClipId: string,

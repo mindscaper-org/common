@@ -36,21 +36,21 @@ export class RateConvertedNoiseReductionProcessor {
 		return noiseReductionClockTailFrames(this.sampleRate, this.profileRate, this.inner.tailFrames);
 	}
 	get params(): Parameters { return { ...this.inner.params, output: this.requestedOutput }; }
-	updateParams(params: Parameters): void {
+	updateParams(params: Parameters) {
 		const normalized = normalizeAudacityEffectParams(this.type, { ...this.params, ...params }) as Parameters;
 		this.inner.updateParams(this.profileRate === this.sampleRate ? normalized : { ...normalized, output: 'residue' });
 		this.requestedOutput = normalized.output;
 	}
-	setNoiseProfile(profile: unknown): void {
+	setNoiseProfile(profile: unknown) {
 		const rate = noiseReductionProfileRate(profile, this.sampleRate);
 		const replacement = new NoiseReductionLiveProcessor(rate,
 			rate === this.sampleRate ? this.params : { ...this.params, output: 'residue' }, profile);
 		this.profileRate = rate; this.inner = replacement; this.reset();
 	}
-	reset(): void {
+	reset() {
 		this.inner.reset(); this.processedPlanes = []; this.processedCapacity = 0; this.inputResampler = null; this.outputResampler = null; this.queues = []; this.dry = []; this.cursor = 0;
 	}
-	readAnalysis(): null { return null; }
+	readAnalysis() { return null; }
 	process(input: readonly Float32Array[], output: readonly Float32Array[]): boolean {
 		const frames: number = validateBlock(input, output);
 		if (this.profileRate === this.sampleRate) return this.inner.process(input, output);
@@ -85,7 +85,7 @@ export class RateConvertedNoiseReductionProcessor {
 		}
 		return true;
 	}
-	private prepare(channelCount: number): void {
+	private prepare(channelCount: number) {
 		this.inner.reset(); this.processedPlanes = []; this.processedCapacity = 0;
 		const geometry = noiseReductionClockGeometry(this.sampleRate, this.profileRate, this.inner.latencyFrames);
 		const options = { radius: NOISE_REDUCTION_RESAMPLE_RADIUS };

@@ -34,7 +34,7 @@ export function abortable<Value>(
 	});
 }
 
-export function longSourceError(message: string): Error & { code: string } {
+export function longSourceError(message: string) {
 	return Object.assign(new Error(message), { code: 'LONG_SOURCE_RENDER_REQUIRED' });
 }
 

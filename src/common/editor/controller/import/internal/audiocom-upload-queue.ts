@@ -98,7 +98,7 @@ export function createAudiocomUploadQueue(
 			changed(); return ids;
 		},
 		publish,
-		retry(id: string): void {
+		retry(id: string) {
 			const entry = entries.get(id);
 			if (!entry?.item.draft || !['error', 'cancelled'].includes(entry.item.status)) return;
 			void publish(id, entry.item.draft).catch(error => {
@@ -106,9 +106,9 @@ export function createAudiocomUploadQueue(
 			});
 		},
 		cancel,
-		remove(id: string): void { cancel(id); entries.delete(id); changed(); },
+		remove(id: string) { cancel(id); entries.delete(id); changed(); },
 		reset,
-		dispose(): void { if (disposed) return; disposed = true; reset(); },
+		dispose() { if (disposed) return; disposed = true; reset(); },
 	};
 }
 

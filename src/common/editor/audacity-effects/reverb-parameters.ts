@@ -31,17 +31,17 @@ export function normalizeReverbParams(params: Partial<ReverbParams> = {}): Rever
 	};
 }
 
-export function validateReverbSampleRate(sampleRate: number): void {
+export function validateReverbSampleRate(sampleRate: number) {
 	if (!Number.isFinite(sampleRate) || sampleRate <= 0) throw new RangeError('sampleRate must be positive.');
 }
 
-export function reverbCombDelayFrames(index: number, channel: number, sampleRate: number): number {
+export function reverbCombDelayFrames(index: number, channel: number, sampleRate: number) {
 	const delay = REVERB_COMB_DELAYS_44K[index];
 	if (delay === undefined) throw new RangeError('Reverb comb index is outside its delay bank.');
 	return Math.max(1, Math.round((delay + channel * 23 + index * channel * 3) * (sampleRate / 44_100)));
 }
 
-export function reverbAllpassDelayFrames(index: number, channel: number, sampleRate: number): number {
+export function reverbAllpassDelayFrames(index: number, channel: number, sampleRate: number) {
 	const delay = REVERB_ALLPASS_DELAYS_44K[index];
 	if (delay === undefined) throw new RangeError('Reverb allpass index is outside its delay bank.');
 	return Math.max(1, Math.round((delay + channel * 17 + index * channel * 2) * (sampleRate / 44_100)));
@@ -49,7 +49,7 @@ export function reverbAllpassDelayFrames(index: number, channel: number, sampleR
 
 // Reverb_libSoX.h puts both wet tone controls around MIDI note 72, spanning
 // 48 notes on either side. The low control lowers the high-pass corner.
-export function reverbToneCornerHz(percent: number): number {
+export function reverbToneCornerHz(percent: number) {
 	return 440 * 2 ** ((72 + percent / 100 * 48 - 69) / 12);
 }
 

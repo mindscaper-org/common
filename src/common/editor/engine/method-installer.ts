@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 /** Install class-style, non-enumerable methods from focused implementation maps. */
-export function installEngineMethodMaps(target: object, methodMaps: readonly object[]): void {
+export function installEngineMethodMaps(target: object, methodMaps: readonly object[]) {
 	const installedKeys = new Set<PropertyKey>();
 	for (const methodMap of methodMaps) {
 		for (const key of Reflect.ownKeys(methodMap)) {

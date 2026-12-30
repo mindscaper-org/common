@@ -85,12 +85,12 @@ function currentModuleState(root: string, retainSources: boolean, fingerprint: b
 }
 
 /** Binary assets remain graph inputs without retaining their bytes in memory. */
-export function currentModuleSnapshot(root: string): ReadonlyMap<string, string> {
+export function currentModuleSnapshot(root: string) {
 	return currentModuleState(root, true, false).snapshot;
 }
 
 /** Portable source identity includes uncommitted inputs, never ignored build/cache output. */
-export function currentModuleSourceFingerprint(root: string): string {
+export function currentModuleSourceFingerprint(root: string) {
 	return currentModuleState(root, false, true).sourceFingerprint;
 }
 
@@ -117,7 +117,7 @@ export function revisionModuleSnapshot(root: string, revision: string): Readonly
 	return result;
 }
 
-export function collectRepositoryModulePlan(root: string, options: RepositoryModuleOptions = {}): RepositoryModulePlan {
+export function collectRepositoryModulePlan(root: string, options: RepositoryModuleOptions = {}) {
 	return prepareRepositoryModulePlans(root)(options);
 }
 

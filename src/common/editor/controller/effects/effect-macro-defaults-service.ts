@@ -26,7 +26,7 @@ export async function createDefaultEffectMacroLibrary(value?: unknown): Promise<
 export async function hydrateDefaultEffectMacroLibrary(
 	value: unknown,
 	runtime: EffectMacroDefaultsHydrationRuntime,
-): Promise<void> {
+) {
 	const current = createInitialEffectMacroLibrary(value);
 	if (current.defaultsInitialized) {
 		runtime.setEffectMacros(await runtime.guard(current));

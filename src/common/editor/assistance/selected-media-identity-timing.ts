@@ -7,7 +7,7 @@ import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 type TimingClip = Readonly<Record<string, unknown>>;
 
 /** The selected-media path reads an unprocessed, forward source range. */
-export function hasAssistanceIdentityTiming(clip: TimingClip, projectRate: number, sourceRate: number): boolean {
+export function hasAssistanceIdentityTiming(clip: TimingClip, projectRate: number, sourceRate: number) {
 	const { durationFrames: duration, sourceDurationFrames: sourceDuration } = clip;
 	return clip.reversed === false && clip.speedRatio === 1 && clip.pitchCents === 0
 		&& clip.stretchToTempo === false && clip.anchor === 'sample' && clip.warpMap === null

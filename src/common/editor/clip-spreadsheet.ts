@@ -179,13 +179,13 @@ function editedCellText(clip: SpreadsheetClip, track: SpreadsheetTrack, source: 
 	}
 }
 
-export function isClipSpreadsheetCellEditable(row: SpreadsheetEditability, column: ClipSpreadsheetColumnId): boolean {
+export function isClipSpreadsheetCellEditable(row: SpreadsheetEditability, column: ClipSpreadsheetColumnId) {
 	return row.editable && !(column === 'pitch' && row.pitchLinked)
 		&& !(row.warpMapped && WARP_READ_ONLY_COLUMNS.has(column)) && SPREADSHEET_COLUMNS.has(column);
 }
 
 /** Validate the entire paste before producing one undoable command. */
-export function planClipSpreadsheetEdits(projectValue: unknown, edits: readonly ClipSpreadsheetEdit[], options: ClipSpreadsheetEditOptions = {}): AudioEditorCommand | null {
+export function planClipSpreadsheetEdits(projectValue: unknown, edits: readonly ClipSpreadsheetEdit[], options: ClipSpreadsheetEditOptions = {}) {
 	return planEdits(projectValue, edits, options);
 }
 

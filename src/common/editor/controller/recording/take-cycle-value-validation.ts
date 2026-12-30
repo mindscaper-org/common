@@ -7,7 +7,7 @@ export function takeCycleStableId(
 	value: unknown,
 	name: string,
 	maximumLength = TAKE_CYCLE_ID_MAXIMUM_LENGTH,
-): string {
+) {
 	if (!Number.isSafeInteger(maximumLength) || maximumLength < 1) {
 		throw new RangeError('Take cycle ID maximum length must be a positive safe integer.');
 	}
@@ -24,7 +24,7 @@ function hasAsciiControlCharacter(value: string) {
 	});
 }
 
-export function takeCycleStableName(value: unknown): string {
+export function takeCycleStableName(value: unknown) {
 	if (typeof value !== 'string' || !value.length || value !== value.trim()
 		|| value.length > TAKE_CYCLE_SOURCE_NAME_MAXIMUM_LENGTH) {
 		throw new TypeError('Take cycle source name is invalid.');

@@ -27,7 +27,7 @@ export function registerEffectNode(
 	return key;
 }
 
-export function effectGraphKey(scope: unknown, targetId: unknown, effectId: unknown): string {
+export function effectGraphKey(scope: unknown, targetId: unknown, effectId: unknown) {
 	const normalizedScope = String(scope || '');
 	if (!['clip', 'track', 'master', 'group', 'send'].includes(normalizedScope)) {
 		throw new RangeError(`Unsupported effect scope: ${normalizedScope || '(empty)'}.`);

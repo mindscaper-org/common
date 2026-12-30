@@ -73,7 +73,7 @@ export function createCaptureCreationMaintenance(
 export async function settleFailedCaptureCreation(
 	ports: CaptureCreationPorts,
 	creation: FramescaperCaptureSessionCreationV1,
-): Promise<void> {
+) {
 	let current = creation;
 	try { current = await markCaptureCreationCleanupPending(ports.manifests, current); }
 	catch { /* The exact leased journal remains globally discoverable. */ }
@@ -132,7 +132,7 @@ export async function createInventoriedCaptureSpools(
 export async function maintainCaptureCreationInventory(
 	ports: CaptureCreationPorts,
 	now: number,
-): Promise<void> {
+) {
 	for (let creation of await ports.manifests.listCreations()) {
 		const manifest = await ports.manifests.load(creation.projectFence.projectId, creation.sessionId);
 		if (manifest) {
@@ -162,7 +162,7 @@ export async function maintainCaptureCreationInventory(
 export async function assertCaptureCreationStorageExact(
 	ports: DurableCaptureStoragePorts,
 	creation: FramescaperCaptureSessionCreationV1,
-): Promise<void> {
+) {
 	for (const stream of creation.streams) {
 		if (stream.kind === 'encoded-media') {
 			const record = await ports.encodedSpools.load(creation.projectFence.projectId, stream.spoolId);

@@ -9,7 +9,7 @@ export type SavedMacroReference<Command extends Step> = Readonly<{ name: string;
 export function expandAudacityMacroReferences<Command extends Step>(
 	steps: readonly Command[],
 	listSavedMacros: () => readonly SavedMacroReference<Command>[],
-): readonly Command[] {
+) {
 	return planAudacityMacroReferences(steps, listSavedMacros).effects;
 }
 

@@ -5,7 +5,7 @@ import { isRangeBackedAudioExport, registerRangeBackedAudioExport } from './file
 const CHUNK_BYTES = 1024 ** 2;
 
 /** Native Blob construction cannot retain the virtual ranges of a desktop scratch Blob. */
-export function prependAudioExportBytes(prefix: Uint8Array<ArrayBuffer>, body: Blob): Blob {
+export function prependAudioExportBytes(prefix: Uint8Array<ArrayBuffer>, body: Blob) {
 	return assembleAudioExportBlob(body, [new Blob([prefix]), body]);
 }
 

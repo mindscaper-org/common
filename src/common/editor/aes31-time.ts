@@ -10,7 +10,7 @@ export interface AdlClock {
 	readonly dropFrame: boolean;
 }
 
-export function assertAdlClock(clock: AdlClock): void {
+export function assertAdlClock(clock: AdlClock) {
 	if (![44_100, 48_000].includes(clock.sampleRate)) throw new RangeError('ADL supports 44100 and 48000 Hz sample rates.');
 	if (!(clock.rate.den === 1 && [24, 25, 30].includes(clock.rate.num) && !clock.dropFrame)
 		&& !(clock.rate.num === 30_000 && clock.rate.den === 1001 && clock.dropFrame)) {
@@ -19,11 +19,11 @@ export function assertAdlClock(clock: AdlClock): void {
 }
 
 /** First sample in the TCF interval for an authored frame ordinal. */
-export function adlFrameBoundarySample(frame: number, clock: AdlClock): number {
+export function adlFrameBoundarySample(frame: number, clock: AdlClock) {
 	return Number(BigInt(frame) * BigInt(clock.sampleRate) * BigInt(clock.rate.den) / BigInt(clock.rate.num));
 }
 
-export function parseAdlTime(text: string, clock: AdlClock): number {
+export function parseAdlTime(text: string, clock: AdlClock) {
 	assertAdlClock(clock);
 	const match = /^(\d{2})([.:=|])(\d{2})([.:=|])(\d{2})([.:=|,])(\d{2})([/|])(\d{4})$/u.exec(text);
 	if (!match || Number(match[1]) > 23) throw new TypeError(`Invalid ADL timecode: ${text}.`);
@@ -38,7 +38,7 @@ export function parseAdlTime(text: string, clock: AdlClock): number {
 	return start + remainder;
 }
 
-export function formatAdlTime(samples: number, clock: AdlClock): string {
+export function formatAdlTime(samples: number, clock: AdlClock) {
 	assertAdlClock(clock);
 	if (!isSafeIntegerInRange(samples, 0)) throw new RangeError('ADL sample positions must be nonnegative safe integers.');
 	let frame = Number(BigInt(samples) * BigInt(clock.rate.num) / (BigInt(clock.sampleRate) * BigInt(clock.rate.den)));

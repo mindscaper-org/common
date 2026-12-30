@@ -54,7 +54,7 @@ export function createProductNativeRenderInputAuthorityBinding(): ProductNativeR
 export function connectProductNativeRenderInputAuthority(
 	bindingValue: unknown,
 	begin: BeginOperation,
-): void {
+) {
 	if (!bindingValue || typeof bindingValue !== 'object') {
 		throw new TypeError('A product-created native render-input binding is required.');
 	}

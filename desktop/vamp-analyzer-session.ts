@@ -264,7 +264,7 @@ export class DesktopVampAnalyzerSessions {
 		return matching.length;
 	}
 
-	async dispose(): Promise<void> {
+	async dispose() {
 		if (this.#disposed) return;
 		this.#disposed = true;
 		await this.cancelAll('service-disposed');

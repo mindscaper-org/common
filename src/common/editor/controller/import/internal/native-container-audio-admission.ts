@@ -144,11 +144,11 @@ function nativePcmExtentView(decoded: AudioBuffer, length: number, offset = 0): 
 }
 
 /** Structural PCM views are valid for storage, but cannot back a native BufferSource. */
-export function isNativeContainerAudioView(buffer: object): boolean { return NATIVE_CONTAINER_AUDIO_VIEWS.has(buffer); }
+export function isNativeContainerAudioView(buffer: object) { return NATIVE_CONTAINER_AUDIO_VIEWS.has(buffer); }
 
 /** Verify the native result before canonicalization, PCM writes or command publication. */
 export function assertNativeContainerAudioGeometry(decoded: Readonly<{ sampleRate: number; numberOfChannels: number; length: number }>,
-	admission: NativeContainerAudioAdmission | null): void {
+	admission: NativeContainerAudioAdmission | null) {
 	if (!admission) return;
 	const tolerance = admission.channelCount === null ? 1 : 0;
 	if (decoded.sampleRate !== admission.sampleRate || !Number.isSafeInteger(decoded.length) || decoded.length < 1

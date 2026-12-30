@@ -81,7 +81,7 @@ export class LegacyAupBlockBudget {
 		return this.#retainedPcmBytes;
 	}
 
-	admitSelectedFile(): void {
+	admitSelectedFile() {
 		const observed = this.#selectedFiles + 1;
 		if (observed > this.limits.maximumSelectedFiles) {
 			throw limitError(
@@ -95,7 +95,7 @@ export class LegacyAupBlockBudget {
 		this.#selectedFiles = observed;
 	}
 
-	admitReference(frameCount: number): void {
+	admitReference(frameCount: number) {
 		assertFrameCount(frameCount);
 		const observedReferences = this.#blockReferences + 1;
 		if (observedReferences > this.limits.maximumBlockReferences) {
@@ -120,12 +120,12 @@ export class LegacyAupBlockBudget {
 		this.#admitPcmFrames(frameCount);
 	}
 
-	admitStereoPadding(frameCount: number): void {
+	admitStereoPadding(frameCount: number) {
 		assertFrameCount(frameCount);
 		this.#admitPcmFrames(frameCount);
 	}
 
-	admitReferencedFile(filename: string, size: unknown): void {
+	admitReferencedFile(filename: string, size: unknown) {
 		if (!Number.isSafeInteger(size) || (size as number) < 0) {
 			throw new LegacyAupError(
 				`${filename} has an invalid declared size.`,
@@ -155,7 +155,7 @@ export class LegacyAupBlockBudget {
 	}
 
 	/** Charge external PCM ranges to the same aggregate read allowance as AU blocks. */
-	admitReadBytes(byteLength: number, filename: string): void {
+	admitReadBytes(byteLength: number, filename: string) {
 		if (byteLength > this.limits.maximumSelectedBlockBytes - this.#selectedBlockBytes) {
 			throw limitError(
 				'The selected legacy AUP block files exceed their aggregate byte limit.',
@@ -169,7 +169,7 @@ export class LegacyAupBlockBudget {
 		this.#selectedBlockBytes += byteLength;
 	}
 
-	assertActualFileSize(filename: string, declaredSize: number, actualSize: number): void {
+	assertActualFileSize(filename: string, declaredSize: number, actualSize: number) {
 		if (actualSize !== declaredSize) {
 			throw new LegacyAupError(
 				`${filename} did not return its authoritative declared byte length.`,
@@ -179,7 +179,7 @@ export class LegacyAupBlockBudget {
 		}
 	}
 
-	#admitPcmFrames(frameCount: number): void {
+	#admitPcmFrames(frameCount: number) {
 		const availableBytes = this.limits.maximumRetainedPcmBytes - this.#retainedPcmBytes;
 		if (frameCount > Math.floor(availableBytes / FLOAT32_BYTES)) {
 			throw limitError(
@@ -216,7 +216,7 @@ export function decodeAuBlockFile(
 	return output;
 }
 
-export function inspectAuBlockFrameCount(header: Uint8Array, byteLength: number): number {
+export function inspectAuBlockFrameCount(header: Uint8Array, byteLength: number) {
 	const view = dataViewOf(header);
 	return readAuBlockLayout(view, byteLength, LEGACY_AUP_BLOCK_HARD_LIMITS, false).frameCount;
 }

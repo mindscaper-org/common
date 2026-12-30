@@ -67,7 +67,7 @@ export function registerExternalFfmpegPreferenceMainIpc(
 	}
 	let disposed = false;
 	return Object.freeze({
-		dispose(): void {
+		dispose() {
 			if (disposed) return;
 			disposed = true;
 			for (const channel of registered) options.removeHandler(channel);

@@ -34,7 +34,7 @@ function scaledLoopFrames(frames: number, loop: Aup4LoopMaterial, nativePeriodFr
 	return Number(result);
 }
 
-export function aup4LoopMaterialFrameCount(loop: Aup4LoopMaterial, nativePeriodFrames: number): number {
+export function aup4LoopMaterialFrameCount(loop: Aup4LoopMaterial, nativePeriodFrames: number) {
 	return Math.max(1, scaledLoopFrames(loop.durationFrames, loop, nativePeriodFrames));
 }
 

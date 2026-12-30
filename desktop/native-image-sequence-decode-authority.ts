@@ -106,7 +106,7 @@ export class FramescaperNativeImageSequenceDecodeAuthority {
 		});
 	}
 
-	async recover(): Promise<void> {
+	async recover() {
 		this.#assertOpen();
 		if (this.#active.size !== 0 || this.#claims.size !== 0) {
 			throw new Error('Image-sequence decode recovery requires an idle authority.');
@@ -127,7 +127,7 @@ export class FramescaperNativeImageSequenceDecodeAuthority {
 		return this.#release(owner, request.claimId);
 	}
 
-	async revokeOwner(ownerValue: object): Promise<void> {
+	async revokeOwner(ownerValue: object) {
 		const owner = exactOwner(ownerValue);
 		const pending: Promise<void>[] = [];
 		for (const active of this.#active.values()) {
@@ -141,7 +141,7 @@ export class FramescaperNativeImageSequenceDecodeAuthority {
 			.map((claim) => this.#release(owner, claim.claimId)));
 	}
 
-	dispose(): Promise<void> {
+	dispose() {
 		if (this.#disposed) return Promise.resolve();
 		if (this.#disposePromise !== null) return this.#disposePromise;
 		this.#disposeRequested = true;

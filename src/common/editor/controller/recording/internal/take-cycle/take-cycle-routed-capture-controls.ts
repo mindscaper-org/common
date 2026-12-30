@@ -24,7 +24,7 @@ export function createTakeCyclePendingInputBinding() {
 	});
 }
 
-export function synchronizeTakeCycleInputGain(sources: readonly ControlledSource[], value: number): void {
+export function synchronizeTakeCycleInputGain(sources: readonly ControlledSource[], value: number) {
 	const gain = finiteTakeCycleRoutedGain(value);
 	for (const source of sources) if (source.kind === 'device') source.controller?.setInputGain(gain);
 }

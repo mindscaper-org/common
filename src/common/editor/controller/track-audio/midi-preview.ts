@@ -4,7 +4,7 @@ import type { EnginePublicApi } from '../../engine/public-api.ts';
 import type { MidiClipData, MidiInstrument } from '../../midi-model.ts';
 import { raceAbortableRead } from '../../../foundation/abort-race.ts';
 
-export async function previewMidiNote(engine: Pick<EnginePublicApi, 'getAudioContext' | 'getPlaybackDestination'>, pitch: number, instrument: MidiInstrument, signal?: AbortSignal, openRenderer = openThreadedMidiRenderer, data?: MidiClipData): Promise<void> {
+export async function previewMidiNote(engine: Pick<EnginePublicApi, 'getAudioContext' | 'getPlaybackDestination'>, pitch: number, instrument: MidiInstrument, signal?: AbortSignal, openRenderer = openThreadedMidiRenderer, data?: MidiClipData) {
 	const context = await raceAbortableRead(() => engine.getAudioContext(), signal, 'immediate');
 	signal?.throwIfAborted();
 	const frames = Math.round(context.sampleRate * 0.35);

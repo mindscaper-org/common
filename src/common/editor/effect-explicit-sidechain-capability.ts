@@ -24,6 +24,6 @@ export function effectExplicitSidechainCapability(
 	return SUPPORTED_EXPLICIT_SIDECHAIN_TYPES.has(type) ? 'supported' : 'unsupported';
 }
 
-export function effectSupportsExplicitSidechain(effect: unknown): boolean {
+export function effectSupportsExplicitSidechain(effect: unknown) {
 	return effectExplicitSidechainCapability(effect) === 'supported';
 }

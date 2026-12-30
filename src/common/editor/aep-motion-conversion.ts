@@ -23,7 +23,7 @@ export interface NativeAepConversionOptions {
 	readonly allocateId: () => string; readonly media: readonly NativeAepMediaBinding[]; readonly primaryCompositionId?: number;
 	readonly fonts?: readonly NativeAepFontBinding[];
 }
-export function aepCanonicalLabel(value: string, fallback: string): string {
+export function aepCanonicalLabel(value: string, fallback: string) {
 	return value.normalize('NFC').replace(/[\p{Cc}]/gu, ' ').slice(0, 512) || fallback;
 }
 /** Direct project reconstruction; no installed Adobe host, script or interchange manifest participates. */

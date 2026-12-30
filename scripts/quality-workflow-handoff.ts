@@ -62,7 +62,7 @@ function github<T>(context: HandoffContext, path: string, args: readonly string[
 		{ encoding: 'utf8', timeout: 15_000, maxBuffer: 8 * 1024 ** 2 })) as T;
 }
 
-export function admissibleQualityArtifact(artifact: Artifact, context: HandoffContext, name: string, runId?: number): boolean {
+export function admissibleQualityArtifact(artifact: Artifact, context: HandoffContext, name: string, runId?: number) {
 	return artifact.name === name && !artifact.expired && integer(artifact.id) && artifact.workflow_run !== null
 		&& integer(artifact.workflow_run.id) && artifact.workflow_run.repository_id === context.repositoryId
 		&& artifact.workflow_run.head_repository_id === context.headRepositoryId && artifact.workflow_run.head_sha === context.head

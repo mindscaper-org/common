@@ -190,7 +190,7 @@ export function assistanceWorkflowRecipeSha256V1(
 	workflowIdValue: AssistanceWorkflowId,
 	recipeVersionValue: number,
 	stageIdsValue: readonly string[],
-): string {
+) {
 	const workflowId = normalizeAssistanceWorkflowId(workflowIdValue);
 	const recipeVersion = positiveInteger(recipeVersionValue, 'workflow recipe version');
 	if (recipeVersion !== 1) throw new TypeError('The assistance workflow recipe version is unsupported.');
@@ -203,7 +203,7 @@ export function assistanceWorkflowRecipeSha256V1(
 /** Hash exact, canonically slotted model bindings. */
 export function assistanceWorkflowModelBindingsSha256V1(
 	models: readonly AssistanceWorkflowModelBindingV1[],
-): string {
+) {
 	if (!Array.isArray(models) || models.length > MAXIMUM_MODELS) {
 		throw new RangeError('The assistance workflow model bindings exceed their bound.');
 	}

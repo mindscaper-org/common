@@ -16,7 +16,7 @@ export function assertStereoSplitRepresentable(
 	track: ControllerTrack,
 	clips: readonly ControllerClip[],
 	copy: object,
-): void {
+) {
 	if (rackSignalChannelCount(track, 1) > 1 || clips.some(clip => rackSignalChannelCount(clip, 1) > 1)
 		|| hasActiveLinkedNoiseGate(track) || hasStereoClipWithLinkedNoiseGate(project, clips)) {
 		throw createLocalizedError(RangeError, copy, 'stereoSplitEffectsRequireRender');

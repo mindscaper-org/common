@@ -25,7 +25,7 @@ export const CORRIDORKEY_GRAPH_ARTIFACTS_V1 = Object.freeze([
 export type CorridorKeyGraphRoleV1 = typeof CORRIDORKEY_GRAPH_ARTIFACTS_V1[number]['role'];
 const DIGESTS = CORRIDORKEY_GRAPH_ARTIFACTS_V1.map(({ sha256 }) => sha256).sort();
 
-export function assertCorridorKeyModelBindingV1(binding: AssistanceOperationModelBinding): void {
+export function assertCorridorKeyModelBindingV1(binding: AssistanceOperationModelBinding) {
 	if (binding.modelId !== CORRIDORKEY_MODEL_ID_V1 || binding.version !== CORRIDORKEY_MODEL_VERSION_V1
 		|| JSON.stringify(binding.artifactSha256s) !== JSON.stringify(DIGESTS)) {
 		throw new TypeError('Video keying requires the exact pinned CorridorKey 2.0 five-graph model identity.');
@@ -34,7 +34,7 @@ export function assertCorridorKeyModelBindingV1(binding: AssistanceOperationMode
 
 export function assertCorridorKeyModelArtifactsV1(artifacts: readonly Readonly<{
 	fileName: string; byteLength: number; sha256: string;
-}>[]): void {
+}>[]) {
 	if (artifacts.length !== CORRIDORKEY_GRAPH_ARTIFACTS_V1.length) {
 		throw new TypeError('CorridorKey requires its exact five-graph inventory with no sidecar artifacts.');
 	}

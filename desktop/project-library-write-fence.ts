@@ -12,7 +12,7 @@ export class DesktopProjectWriteFenceConflict extends Error {
 export class DesktopProjectWriteFences {
 	readonly #tokens = new Map<string, string>();
 
-	claim(projectId: string): string {
+	claim(projectId: string) {
 		if (!isNonEmptyString(projectId) || projectId.length > 512) {
 			throw new TypeError('A desktop project write fence requires a project id');
 		}
@@ -21,11 +21,11 @@ export class DesktopProjectWriteFences {
 		return token;
 	}
 
-	revoke(projectId: string): void {
+	revoke(projectId: string) {
 		this.#tokens.delete(projectId);
 	}
 
-	assertCurrent(projectId: string, token: string): void {
+	assertCurrent(projectId: string, token: string) {
 		if (typeof token !== 'string' || !/^[a-f0-9]{48}$/u.test(token)
 			|| this.#tokens.get(projectId) !== token) {
 			throw new DesktopProjectWriteFenceConflict();
@@ -33,7 +33,7 @@ export class DesktopProjectWriteFences {
 	}
 }
 
-export function assertDesktopExpectedProjectDocument(expected: unknown, document: string): void {
+export function assertDesktopExpectedProjectDocument(expected: unknown, document: string) {
 	let actual: unknown;
 	try { actual = JSON.parse(document) as unknown; }
 	catch { throw new DesktopProjectWriteFenceConflict(); }

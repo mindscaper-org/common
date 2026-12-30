@@ -9,7 +9,7 @@ type LinkedImportLocatorStore = Pick<ProjectImportRuntime['store'],
 export async function releaseUnusedLinkedImportLocator(
 	store: LinkedImportLocatorStore,
 	reference: LinkedOriginalImportLocatorReference,
-): Promise<void> {
+) {
 	const { locatorId, locatorRevision, kind } = reference;
 	const locator = Object.freeze({ locatorId, locatorRevision });
 	const released = kind === 'video'

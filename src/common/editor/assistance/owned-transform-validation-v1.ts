@@ -69,7 +69,7 @@ export function ownedInteger(
 	minimum: number,
 	maximum: number,
 	label: string,
-): number {
+) {
 	if (!Number.isSafeInteger(value) || Object.is(value, -0)
 		|| Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`The ${label} is outside its safe integer bound.`);
@@ -95,7 +95,7 @@ export function ownedText(
 	maximum: number,
 	label: string,
 	empty = false,
-): string {
+) {
 	if (typeof value !== 'string' || value.length > maximum
 		|| (!empty && value.trim() === '') || CONTROL.test(value)) {
 		throw new TypeError(`The ${label} is invalid bounded text.`);
@@ -107,7 +107,7 @@ export function ownedNullableText(
 	value: unknown,
 	maximum: number,
 	label: string,
-): string | null {
+) {
 	return value === null ? null : ownedText(value, maximum, label);
 }
 
@@ -165,7 +165,7 @@ export function reviewOwnedAssistanceTranscriptV1(value: unknown): AssistanceTra
 	});
 }
 
-export function ownedSafeAdd(left: number, right: number, label: string): number {
+export function ownedSafeAdd(left: number, right: number, label: string) {
 	const result = left + right;
 	if (!isSafeIntegerInRange(result, 0)) {
 		throw new RangeError(`The ${label} exceeds safe timing.`);

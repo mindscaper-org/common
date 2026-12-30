@@ -70,7 +70,7 @@ export class DeliveryBatchError extends Error {
 export function deliveryBatchPresetSupportsMode(
 	preset: Pick<DeliveryPreset, 'kind' | 'format'>,
 	mode: DeliveryBatchMode,
-): boolean {
+) {
 	return preset.kind === 'audio' && (mode !== 'stems' || preset.format !== 'bw64');
 }
 

@@ -118,7 +118,7 @@ export async function applyDesktopNativeTierControl(
 /** Register the read/apply pair through main's trusted IPC wrapper. */
 export function registerDesktopNativeTierControls(
 	options: DesktopNativeTierControlRegistration,
-): void {
+) {
 	const channels = controlChannels(options.channels);
 	options.handle(channels.nativeTierControls, () => (
 		readDesktopNativeTierControls(options.settings, options.tier)

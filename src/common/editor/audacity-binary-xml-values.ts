@@ -11,7 +11,7 @@ export class AudacityBinaryXmlError extends Error {
 	}
 }
 
-export function invalidAudacityUnicode(cause?: unknown): AudacityBinaryXmlError {
+export function invalidAudacityUnicode(cause?: unknown) {
 	return new AudacityBinaryXmlError('Audacity binary XML contains invalid Unicode.', 'INVALID_STRING', { cause });
 }
 
@@ -32,7 +32,7 @@ export function encodeString(value: unknown, charSize: number): Uint8Array<Array
 	return bytes;
 }
 
-export function decodeString(bytes: Uint8Array, charSize: number): string {
+export function decodeString(bytes: Uint8Array, charSize: number) {
 	if (bytes.byteLength % charSize !== 0) throw new AudacityBinaryXmlError('Audacity string length is not aligned to its character width.', 'INVALID_STRING');
 	try {
 		// The document declares the character width separately. A leading U+FEFF belongs to the field value.

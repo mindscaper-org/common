@@ -45,16 +45,16 @@ export type NativeAudioInventory = Readonly<{ backend: string; status: string; d
  * mints a device identity of its own. Both directions of one duplex device
  * share the group id, as `groupId` already means in the recording rows.
  */
-export function nativeAudioDeviceId(backend: string, kind: AudioDeviceKind, handle: string): string {
+export function nativeAudioDeviceId(backend: string, kind: AudioDeviceKind, handle: string) {
 	return `${NATIVE_AUDIO_DEVICE_ID_PREFIX}:${backend}:${kind === 'audio-input' ? 'in' : 'out'}:${handle}`;
 }
 
-export function isNativeAudioDeviceSelection(deviceId: string, backend: string, kind: AudioDeviceKind): boolean {
+export function isNativeAudioDeviceSelection(deviceId: string, backend: string, kind: AudioDeviceKind) {
 	const prefix = nativeAudioDeviceId(backend, kind, '');
 	return deviceId.startsWith(prefix) && deviceId.length > prefix.length && isOpaqueNativeAudioHandle(deviceId.slice(prefix.length));
 }
 
-export function nativeAudioDeviceGroupId(backend: string, handle: string): string {
+export function nativeAudioDeviceGroupId(backend: string, handle: string) {
 	return `${NATIVE_AUDIO_DEVICE_ID_PREFIX}:${backend}:${handle}`;
 }
 
@@ -167,7 +167,7 @@ function compareAdmittedNativeAudioDevices(first: AdmittedNativeAudioDevice, sec
 	return compareNativeAudioText(first.label, second.label);
 }
 
-export function isOpaqueNativeAudioHandle(handle: string): boolean {
+export function isOpaqueNativeAudioHandle(handle: string) {
 	return !handle.includes('\0') && !handle.includes('\\') && !handle.includes('/');
 }
 

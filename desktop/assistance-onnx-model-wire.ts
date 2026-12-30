@@ -40,7 +40,7 @@ export function modelFields(bytes: Buffer): readonly Field[] {
 	}
 }
 
-export function modelText(fields: readonly Field[], id: number): string[] {
+export function modelText(fields: readonly Field[], id: number) {
 	return fields.filter(field => field.id === id && field.wire === 2).map(({ data }) => data.toString('utf8'));
 }
 

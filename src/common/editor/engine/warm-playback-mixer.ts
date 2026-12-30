@@ -41,15 +41,15 @@ const enabled = new WeakSet<object>();
 const parked = new WeakMap<EngineRuntimeHost, WarmPlaybackMixer>();
 const active = new WeakMap<ProjectGraph, WarmPlaybackMixer>();
 
-export function enableWarmPlaybackMixer(engine: object): void {
+export function enableWarmPlaybackMixer(engine: object) {
 	enabled.add(engine);
 }
 
-export function inheritWarmPlaybackMixer(engine: EngineRuntimeHost, candidate: EngineRuntimeHost): void {
+export function inheritWarmPlaybackMixer(engine: EngineRuntimeHost, candidate: EngineRuntimeHost) {
 	if (enabled.has(engine)) enableWarmPlaybackMixer(candidate);
 }
 
-export function promoteWarmPlaybackMixer(engine: EngineRuntimeHost, graph: ProjectGraph | null): void {
+export function promoteWarmPlaybackMixer(engine: EngineRuntimeHost, graph: ProjectGraph | null) {
 	discardWarmPlaybackMixer(engine);
 	const mixer = graph && active.get(graph);
 	if (mixer) mixer.owner = engine;
@@ -88,7 +88,7 @@ function isCurrentMixer(engine: EngineRuntimeHost, mixer: WarmPlaybackMixer) {
 		&& soundscaperNativeAudioOutputChannelCount(mixer.context) === mixer.nativeOutputChannels;
 }
 
-export function discardWarmPlaybackMixer(engine: EngineRuntimeHost): void {
+export function discardWarmPlaybackMixer(engine: EngineRuntimeHost) {
 	const mixer = parked.get(engine);
 	if (!mixer) return;
 	parked.delete(engine);

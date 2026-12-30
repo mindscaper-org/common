@@ -35,7 +35,7 @@ export interface Aup4ImportSourcePlan extends Aup4ImportAudioPlan {
 }
 
 /** Clip names, trims and effects do not change their immutable source samples. */
-export function aup4ImportSourceKey(plan: Aup4ImportAudioPlan): string {
+export function aup4ImportSourceKey(plan: Aup4ImportAudioPlan) {
 	return JSON.stringify([plan.sampleRate, plan.frameCount, plan.channelCount, plan.channelPlans]);
 }
 

@@ -157,7 +157,7 @@ export async function describeNativeAddonAvailability(
 export function createNativeAddonVerifier(
 	location: NativeAddonPayloadLocation,
 	readFileImpl?: (path: string) => Promise<Buffer>,
-): () => Promise<NativeAddonDescriptor> {
+) {
 	return async () => {
 		const availability = await describeNativeAddonAvailability(location, readFileImpl);
 		if (availability.status !== 'available') {

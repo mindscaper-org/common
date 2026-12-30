@@ -177,7 +177,7 @@ class RegisteredScheduledParameterTarget implements ScheduledParameterTarget {
 	scheduleAudioParamBatches(
 		produce: (write: (events: readonly ScheduledParameterEvent[]) => void) => void,
 		optionsValue: ScheduledParameterScheduleOptions,
-	): void {
+	) {
 		this.#assertActive();
 		if (this.binding.kind !== 'audio-param') throw new TypeError('Batched automation requires an AudioParam target.');
 		const options = normalizeScheduleOptions(optionsValue);
@@ -198,7 +198,7 @@ class RegisteredScheduledParameterTarget implements ScheduledParameterTarget {
 	#scheduleAudioParam(
 		produce: (write: (event: ScheduledParameterEvent) => void) => void,
 		options: NormalizedScheduleOptions,
-	): void {
+	) {
 		const bindings = this.binding.kind === 'audio-param' ? this.binding.params : [];
 		if (!bindings.length) return;
 		this.#scheduledThroughTime = writeScheduledAudioParamEvents(bindings, options,
@@ -271,7 +271,7 @@ export class ScheduledParameterRegistry {
 	}
 
 	/** Classify a valid automatable parameter which this graph intentionally omits. */
-	registerSuspendedParameter(descriptorValue: ParameterDescriptor): void {
+	registerSuspendedParameter(descriptorValue: ParameterDescriptor) {
 		const descriptor = normalizeDescriptor(descriptorValue);
 		if (!descriptor.automatable) {
 			throw new RangeError(`Parameter ${descriptor.id} is not automatable.`);
@@ -287,11 +287,11 @@ export class ScheduledParameterRegistry {
 		return this.#targets.get(canonicalParameterAddressKey(address)) || null;
 	}
 
-	has(address: unknown): boolean {
+	has(address: unknown) {
 		return this.#targets.has(canonicalParameterAddressKey(address));
 	}
 
-	getSuspendedParameter(address: unknown): ParameterDescriptor | null {
+	getSuspendedParameter(address: unknown) {
 		return this.#suspendedParameters.get(canonicalParameterAddressKey(address)) || null;
 	}
 
@@ -299,16 +299,16 @@ export class ScheduledParameterRegistry {
 		return Object.freeze([...this.#targets.values()]);
 	}
 
-	unregister(address: unknown): boolean {
+	unregister(address: unknown) {
 		return this.#targets.delete(canonicalParameterAddressKey(address));
 	}
 
-	clear(): void {
+	clear() {
 		this.#targets.clear();
 		this.#suspendedParameters.clear();
 	}
 
-	owns(key: string, target: RegisteredScheduledParameterTarget): boolean {
+	owns(key: string, target: RegisteredScheduledParameterTarget) {
 		return this.#targets.get(key) === target;
 	}
 

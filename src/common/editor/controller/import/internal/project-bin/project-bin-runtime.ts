@@ -32,7 +32,7 @@ export function resolveProjectBinAudioPreviewClip(project: ProjectBinProject, cl
 
 export function projectBinReplacementShortensClip(
 	project: ProjectBinProject, clip: ProjectBinClip, oldSource: ProjectBinSource, newSource: ProjectBinSource,
-): boolean {
+) {
 	if (isNativeProjectBinVideo(clip)) return projectBinVideoReplacementRange(project, clip, oldSource, newSource)?.shortens ?? true;
 	const resolved = resolveRuntimeClipProjection(project, clip);
 	const count = newSource.sampleFrameCount ?? newSource.frameCount;

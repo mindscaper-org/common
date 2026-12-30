@@ -50,7 +50,7 @@ export function keyedVideoEncodeArguments(
 	plan: Pick<AssistanceKeyedVideoPlan, 'width' | 'height' | 'frameCount' | 'frameRate'>,
 	outputPath: string,
 	maximumBytes: number,
-): readonly string[] {
+) {
 	return guardExternalFfmpegVideoArguments([
 		'-nostdin', '-y', '-f', 'rawvideo', '-pixel_format', 'rgba',
 		'-video_size', `${plan.width}x${plan.height}`,
@@ -112,7 +112,7 @@ export function inspectKeyedVideoProbe(value: unknown, plan: AssistanceKeyedVide
 	});
 }
 
-export function withinMillisecond(left: bigint, leftScale: number, right: bigint, rightScale: number): boolean {
+export function withinMillisecond(left: bigint, leftScale: number, right: bigint, rightScale: number) {
 	const delta = left * BigInt(rightScale) - right * BigInt(leftScale);
 	return (delta < 0n ? -delta : delta) * 1000n <= BigInt(leftScale) * BigInt(rightScale);
 }

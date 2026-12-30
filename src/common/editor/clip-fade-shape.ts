@@ -15,7 +15,7 @@ export function requireClipFadeShape(value: unknown, field: string): ClipFadeSha
 }
 
 /** Audacity 4.1 normalizes its 40 dB exponential to an exact zero at the quiet end. */
-export function clipFadeShapeGain(progress: number, shape: ClipFadeShape | undefined): number {
+export function clipFadeShapeGain(progress: number, shape: ClipFadeShape | undefined) {
 	if (progress <= 0) return 0;
 	if (progress >= 1) return 1;
 	switch (shape) {
@@ -28,7 +28,7 @@ export function clipFadeShapeGain(progress: number, shape: ClipFadeShape | undef
 }
 
 /** Continuous curve handles edit the power of a sine, starting at today's midpoint gain. */
-export function editableClipFadeExponent(shape: ClipFadeShape | undefined): number {
+export function editableClipFadeExponent(shape: ClipFadeShape | undefined) {
 	if (typeof shape === 'number') return shape;
 	return clamp(Math.log(clipFadeShapeGain(0.5, shape)) / Math.log(Math.SQRT1_2), 0.15, 6);
 }

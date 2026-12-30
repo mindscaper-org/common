@@ -65,7 +65,7 @@ export async function openBundledAc3Wasm(payload: Uint8Array) {
 			}
 			return output;
 		},
-		decode(packet: Uint8Array, sampleRate: number, channels: number, destination: Uint8Array): void {
+		decode(packet: Uint8Array, sampleRate: number, channels: number, destination: Uint8Array) {
 			new Uint8Array(memory.buffer, packetOffset, packet.byteLength).set(packet);
 			if (decode(packet.byteLength, sampleRate, channels) !== AC3_FRAME_SAMPLES) {
 				throw new Error('The AC-3 decoder rejected a syncframe.');

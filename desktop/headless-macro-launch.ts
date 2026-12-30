@@ -139,7 +139,7 @@ export function prepareHeadlessMacroLaunch(options: Readonly<{
 				else if (result.ok === false) settle(1, typeof result.error === 'string' ? result.error : undefined);
 			});
 		},
-		async cleanup(): Promise<void> {
+		async cleanup() {
 			settled = true;
 			clearTimeout(timer);
 			process.off('SIGINT', onInterrupt);

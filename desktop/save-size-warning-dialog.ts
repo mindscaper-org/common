@@ -38,7 +38,7 @@ export async function confirmDesktopFileSizeWarning(
 	warning: Readonly<DesktopSaveSizeWarning>,
 	confirm: ((warning: Readonly<DesktopSaveSizeWarning>) => Promise<boolean>) | undefined,
 	assertCurrent: () => void,
-): Promise<void> {
+) {
 	assertCurrent();
 	if (warning.byteLength <= warning.thresholdBytes) return;
 	if (!confirm) throw Object.assign(new RangeError('File bytes exceed the size warning threshold; confirmation is required.'), { code: 'FILE_SIZE_WARNING' });

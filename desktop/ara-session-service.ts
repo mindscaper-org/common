@@ -130,24 +130,24 @@ export class DesktopAraSessions {
 		return true
 	}
 
-	async revokeOwner(owner: object): Promise<void> {
+	async revokeOwner(owner: object) {
 		this.#revoked.add(owner)
 		await Promise.all([...this.#sessions].filter(([, session]) => session.owner === owner)
 			.map(([sessionId]) => this.close(owner, { sessionId })))
 	}
 
-	async disable(): Promise<void> {
+	async disable() {
 		this.#epoch += 1
 		await Promise.all([...this.#sessions].map(([sessionId, session]) => this.close(session.owner, { sessionId })))
 	}
 
-	async withdrawInstallation(installationId: string): Promise<void> {
+	async withdrawInstallation(installationId: string) {
 		this.#epoch += 1
 		await Promise.all([...this.#sessions].filter(([, session]) => session.installationId === installationId)
 			.map(([sessionId, session]) => this.close(session.owner, { sessionId })))
 	}
 
-	async dispose(): Promise<void> { this.#disposed = true; await this.disable() }
+	async dispose() { this.#disposed = true; await this.disable() }
 
 	#assertEnabled(owner: object) {
 		if (this.#revoked.has(owner)) throw new AraOperationError('revoked', 'ARA owner has been revoked.')

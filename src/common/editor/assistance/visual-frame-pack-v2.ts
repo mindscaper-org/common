@@ -235,7 +235,7 @@ class ChunkWriter {
 
 	constructor(maximum: number) { this.#maximum = maximum; this.#current = new Uint8Array(maximum); }
 
-	write(value: Uint8Array): void {
+	write(value: Uint8Array) {
 		let sourceOffset = 0;
 		while (sourceOffset < value.byteLength) {
 			if (this.#offset === this.#maximum) this.#flush();
@@ -246,13 +246,13 @@ class ChunkWriter {
 		}
 	}
 
-	writeUint32(value: number): void {
+	writeUint32(value: number) {
 		const bytes = new Uint8Array(4);
 		new DataView(bytes.buffer).setUint32(0, value, true);
 		this.write(bytes);
 	}
 
-	writeUint64(value: bigint): void {
+	writeUint64(value: bigint) {
 		const bytes = new Uint8Array(8);
 		new DataView(bytes.buffer).setBigUint64(0, value, true);
 		this.write(bytes);
@@ -263,7 +263,7 @@ class ChunkWriter {
 		return Object.freeze(this.#chunks);
 	}
 
-	#flush(): void {
+	#flush() {
 		this.#chunks.push(this.#current.slice(0, this.#offset));
 		this.#current = new Uint8Array(this.#maximum);
 		this.#offset = 0;
@@ -304,7 +304,7 @@ class ChunkCursor {
 		return result;
 	}
 
-	uint32(label: string): number {
+	uint32(label: string) {
 		const bytes = this.read(4, label);
 		return new DataView(bytes.buffer).getUint32(0, true);
 	}

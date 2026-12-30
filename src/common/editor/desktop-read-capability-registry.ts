@@ -11,7 +11,7 @@ const capabilityIds = new WeakMap<object, string>();
 
 const CAPABILITY_ID = /^[a-f0-9]{64}$/u;
 
-export function registerDesktopReadCapability(media: object, capabilityId: string): void {
+export function registerDesktopReadCapability(media: object, capabilityId: string) {
 	if (!media || typeof media !== 'object' || !CAPABILITY_ID.test(capabilityId)) return;
 	capabilityIds.set(media, capabilityId);
 }

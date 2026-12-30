@@ -22,7 +22,7 @@ export function projectUnwarpedClipSourceRange(
 	clip: UnwarpedClipSourceProjection,
 	localStartFrame: number,
 	localEndFrame: number,
-): ProjectedClipSourceRange {
+) {
 	return projectSourceRange(clip, localStartFrame, localEndFrame, readClipLoop(clip));
 }
 

@@ -10,7 +10,7 @@ type Frame = Pick<MotionPreviewFrame, 'width' | 'height' | 'rgba'>;
 export function createMotionPreviewCanvasUpload() {
 	let image: ImageData | null = null; let disposed = false;
 	return {
-		paint(canvas: Canvas, context: Context, frame: Frame): void {
+		paint(canvas: Canvas, context: Context, frame: Frame) {
 			if (disposed) throw new Error('Motion preview canvas upload is disposed.');
 			const bytes = frame.width * frame.height * 4;
 			if (!Number.isSafeInteger(frame.width) || !Number.isSafeInteger(frame.height) || frame.width < 1 || frame.height < 1
@@ -25,6 +25,6 @@ export function createMotionPreviewCanvasUpload() {
 			if (canvas.height !== frame.height) canvas.height = frame.height;
 			context.putImageData(image, 0, 0);
 		},
-		dispose(): void { disposed = true; image = null; },
+		dispose() { disposed = true; image = null; },
 	};
 }

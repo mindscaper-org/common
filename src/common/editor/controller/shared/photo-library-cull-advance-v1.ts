@@ -37,7 +37,7 @@ export function createPhotoLibraryCullAdvanceV1(successorIds: readonly string[],
 	let retained = initial, captured = false, sealed = false;
 	const current = () => !sealed && isCurrent();
 	const request: Readonly<PhotoLibraryCullAdvanceRequestV1> = Object.freeze({ successorIds: initial, isCurrent: current,
-		captureNextPage(ids: readonly string[]): void {
+		captureNextPage(ids: readonly string[]) {
 			if (sealed) throw new RangeError('Cull advance has settled and is sealed.');
 			if (captured) throw new RangeError('Cull advance next page is already captured.');
 			// Claim before currentness or caller-owned array reflection can reenter.

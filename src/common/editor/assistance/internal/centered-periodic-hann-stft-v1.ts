@@ -149,7 +149,7 @@ export function periodicHannWindowFloat64V1(): Float64Array {
 }
 
 /** PyTorch-style reflection padding: reflect around, but do not repeat, each edge. */
-export function reflectedFloat32SampleV1(channel: Float32Array, frame: number): number {
+export function reflectedFloat32SampleV1(channel: Float32Array, frame: number) {
 	if (channel.length < 2) {
 		throw new RangeError('Reflection padding requires at least two source frames.');
 	}

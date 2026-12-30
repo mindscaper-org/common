@@ -37,13 +37,13 @@ export function desktopOriginalForProject(state: object, projectId: string | nul
 	return session && session.projectId === projectId && session.importedFileCount === 1 ? session.original : null;
 }
 
-export function resetDesktopOriginal(state: object): void {
+export function resetDesktopOriginal(state: object) {
 	retireOriginal(sessions.get(state)?.candidate);
 	sessions.delete(state);
 }
 
 /** An applied replacement invalidates the overwrite target for its owning project. */
-export function retireDesktopOriginalForProject(state: object, projectId: string): boolean {
+export function retireDesktopOriginalForProject(state: object, projectId: string) {
 	const session = sessions.get(state);
 	if (session?.projectId !== projectId || !session.candidate) return false;
 	retireOriginal(session.candidate);

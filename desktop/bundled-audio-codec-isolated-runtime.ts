@@ -78,13 +78,13 @@ function proxyRuntime(
 		async preflightRequest(
 			request: DesktopAudioCodecRequest,
 			options: Readonly<{ readonly operation: DesktopCodecOperation; readonly signal?: AbortSignal }>,
-		): Promise<DesktopCodecPreflightResult> {
+		) {
 			return await runner.preflight(codec, request, options.operation, signalOptions(options.signal));
 		},
 		async execute(
 			request: DesktopAudioCodecRequest,
 			options: Readonly<{ readonly operation: DesktopCodecOperation; readonly signal?: AbortSignal }>,
-		): Promise<DesktopAudioCodecProviderExecutionResult> {
+		) {
 			return await runner.execute(codec, request, options.operation, signalOptions(options.signal));
 		},
 	});

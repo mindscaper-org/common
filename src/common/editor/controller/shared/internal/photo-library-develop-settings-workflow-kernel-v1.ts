@@ -76,11 +76,11 @@ export class PhotoLibraryDevelopSettingsWorkflowKernelV1<Profile extends PhotoDe
 		this.#execute = (...args) => Reflect.apply(execute, options, args); this.#now = () => Reflect.apply(now, options, []);
 		this.#createId = () => Reflect.apply(createId, options, []);
 	}
-	snapshot(): PhotoDevelopSettingsWorkflowSnapshotForProfileV1<Profile> { return this.#view; }
+	snapshot() { return this.#view; }
 	subscribe(listener: (view: PhotoDevelopSettingsWorkflowSnapshotForProfileV1<Profile>) => void): () => void {
 		this.#listener = listener; listener(this.#view); return () => { if (this.#listener === listener) this.#listener = null; };
 	}
-	copy(value: SettingsSourceForProfileV1<Profile>, selection: SettingsSelectionForProfileV1<Profile>): Promise<SettingsPacketForProfileV1<Profile> | null> {
+	copy(value: SettingsSourceForProfileV1<Profile>, selection: SettingsSelectionForProfileV1<Profile>) {
 		return this.#run(() => ({ source: this.#source(value), selection: this.#selection(selection) }), async (context, input) => {
 			const port = await this.#acquire(context); if (!port) return null;
 			const clipboard = await this.#copy(context, port, input.source, input.selection);
@@ -97,7 +97,7 @@ export class PhotoLibraryDevelopSettingsWorkflowKernelV1<Profile extends PhotoDe
 			return this.#batch(context, port, input.source.catalogId, [target(input.source)], { kind: 'paste', settings: input.packet }, input.label);
 		});
 	}
-	sync(value: SettingsSourceForProfileV1<Profile>, selected: readonly string[], selection: SettingsSelectionForProfileV1<Profile>, label: string): Promise<SettingsReceiptForProfileV1<Profile> | null> {
+	sync(value: SettingsSourceForProfileV1<Profile>, selected: readonly string[], selection: SettingsSelectionForProfileV1<Profile>, label: string) {
 		return this.#run(() => ({ source: this.#source(value), ids: ids(selected), selection: this.#selection(selection), label: name(label) }), async (context, input) => {
 			const port = await this.#acquire(context); if (!port) return null;
 			const targets = await this.#targets(context, port, input.ids.filter(photoId => photoId !== input.source.photoId));
@@ -118,7 +118,7 @@ export class PhotoLibraryDevelopSettingsWorkflowKernelV1<Profile extends PhotoDe
 			} return null;
 		});
 	}
-	clearAutoSync(): void { this.#auto = null; this.#publish({ autoSync: false, autoSyncTargetCount: 0 }); }
+	clearAutoSync() { this.#auto = null; this.#publish({ autoSync: false, autoSyncTargetCount: 0 }); }
 	syncAcknowledged(value: SettingsSourceForProfileV1<Profile>, label: string): Promise<SettingsReceiptForProfileV1<Profile> | null> {
 		if (!this.#auto) return Promise.resolve(null);
 		return this.#run(() => ({ source: this.#source(value), auto: this.#auto!, label: name(label) }), async (context, input) => {
@@ -132,7 +132,7 @@ export class PhotoLibraryDevelopSettingsWorkflowKernelV1<Profile extends PhotoDe
 			} return receipt;
 		});
 	}
-	relative(catalogId: string, selected: readonly string[], effectType: 'white-balance-v1' | 'tone-ladder-v1', changes: Readonly<Record<string, number>>, label: string): Promise<SettingsReceiptForProfileV1<Profile> | null> {
+	relative(catalogId: string, selected: readonly string[], effectType: 'white-balance-v1' | 'tone-ladder-v1', changes: Readonly<Record<string, number>>, label: string) {
 		return this.#run(() => ({ catalogId: id(catalogId), ids: ids(selected), action: normalizeImageDevelopRelativeActionV2({ effectType, changes }), label: name(label) }), async (context, input) => {
 			const port = await this.#acquire(context); if (!port) return null;
 			const targets = await this.#targets(context, port, input.ids);
@@ -210,11 +210,11 @@ export class PhotoLibraryDevelopSettingsWorkflowKernelV1<Profile extends PhotoDe
 			return this.#writePreset(context, presets(this.#profile, port), input.catalogId, { type: 'delete', expectedRevision: input.selected.revision, presetId: input.selected.info.id });
 		});
 	}
-	cancel(): Promise<void> { this.#active?.abort(); return this.#pending ? this.#pending.then(() => undefined, () => undefined) : Promise.resolve(); }
-	dismiss(): Promise<void> { this.#epoch++; this.clearAutoSync(); return this.cancel(); }
-	resume(): void { if (!this.#closed) this.#retired = false; }
-	retire(): Promise<void> { this.#retired = true; this.#epoch++; this.clearAutoSync(); return this.cancel(); }
-	close(): Promise<void> {
+	cancel() { this.#active?.abort(); return this.#pending ? this.#pending.then(() => undefined, () => undefined) : Promise.resolve(); }
+	dismiss() { this.#epoch++; this.clearAutoSync(); return this.cancel(); }
+	resume() { if (!this.#closed) this.#retired = false; }
+	retire() { this.#retired = true; this.#epoch++; this.clearAutoSync(); return this.cancel(); }
+	close() {
 		if (this.#closing) return this.#closing;
 		this.#closed = true; this.#retired = true; this.#epoch++; this.#auto = null; this.#listener = null;
 		this.#view = Object.freeze({ ...this.#view, autoSync: false, autoSyncTargetCount: 0 });
@@ -312,7 +312,7 @@ export class PhotoLibraryDevelopSettingsWorkflowKernelV1<Profile extends PhotoDe
 	#isCurrent(context: PhotoDevelopExecutionContextForProfileV1<Profile>, epoch: number) {
 		const current = context.isCurrent(); return epoch === this.#epoch && !this.#closed && !this.#retired && current;
 	}
-	#publish(update: Partial<PhotoDevelopSettingsWorkflowSnapshotForProfileV1<Profile>>): void {
+	#publish(update: Partial<PhotoDevelopSettingsWorkflowSnapshotForProfileV1<Profile>>) {
 		if (this.#closed) return; this.#view = Object.freeze({ ...this.#view, ...update });
 		try { this.#listener?.(this.#view); } catch { /* Scalar observers cannot erase ACK or strand a demand. */ }
 	}

@@ -83,11 +83,11 @@ export class PhotoLibraryCullingV1 {
 		this.#pending = pending; this.#notify(); return pending;
 	}
 
-	pause(): Promise<void> {
+	pause() {
 		this.#epoch++; this.#active?.controller.abort(); this.#notice = null;
 		return this.#pending?.then(() => undefined, () => undefined) ?? Promise.resolve();
 	}
-	async drain(): Promise<void> { while (this.#pending) await this.#pending; }
+	async drain() { while (this.#pending) await this.#pending; }
 	snapshot(): Readonly<PhotoLibraryCullingSnapshotV1> {
 		return Object.freeze({ pendingPhotoId: this.#active?.photoId ?? null, notice: this.#notice });
 	}

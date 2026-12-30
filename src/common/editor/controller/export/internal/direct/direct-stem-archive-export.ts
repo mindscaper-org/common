@@ -153,7 +153,7 @@ export async function prepareDirectStemArchiveDestination(
 }
 
 /** Raw one-render storage staging payload charged while the final archive streams directly. */
-export function directStemArchiveTemporaryBytes(plan: DirectStemArchivePlan): number | null {
+export function directStemArchiveTemporaryBytes(plan: DirectStemArchivePlan) {
 	return captureContract(plan)?.stagingByteLength ?? null;
 }
 
@@ -162,7 +162,7 @@ export function commitDirectStemArchiveDestination(
 	plannedByteLength: number,
 	emittedByteLength: number,
 	assertReadyToCommit: () => void,
-): Promise<Readonly<Record<string, unknown>>> {
+) {
 	return commitDirectPcmDestination(
 		destination,
 		plannedByteLength,

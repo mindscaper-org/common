@@ -142,7 +142,7 @@ export function splitAdmRiffChunkSequence(metadata: AdmPassthroughMetadata): Rea
 	});
 }
 
-export function sameBextMetadata(left: BextMetadataInput, right: BextMetadataInput | null): boolean {
+export function sameBextMetadata(left: BextMetadataInput, right: BextMetadataInput | null) {
 	if (right == null) return false;
 	try {
 		return JSON.stringify(normalizeBextMetadata(left, { version: 2 }))

@@ -8,7 +8,7 @@ export function publishProjectReadOnlyStatus(
 	copy: Readonly<{ projectReadOnly: string; futureProjectReadOnly?: string }>,
 	publish: (message: string, state: 'error', localization?: LocalizedPresentationMessage) => void,
 	reason?: string | null,
-): void {
+) {
 	const published = publishedCopyFor(copy);
 	if (!reason || reason === copy.projectReadOnly || reason === published.projectReadOnly) {
 		setLocalizedStatus(publish, copy, 'projectReadOnly', undefined, 'error');

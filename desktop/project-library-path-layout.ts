@@ -27,7 +27,7 @@ export function createFixedProjectLibraryPaths(
 	return fixedProjectLibraryPaths(resolve(normalize(appDataRoot), ...scope));
 }
 
-export function isProjectLibraryDescendant(parent: string, child: string): boolean {
+export function isProjectLibraryDescendant(parent: string, child: string) {
 	const path = relative(parent, child);
 	return path !== '' && path !== '..' && !path.startsWith(`..${sep}`) && !isAbsolute(path);
 }

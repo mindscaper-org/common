@@ -102,7 +102,7 @@ async function verifiedDpdfNet2WebGpuBytes(source: string): Promise<Buffer> {
 	return bytes;
 }
 
-export async function materializeDpdfNet2WebGpuModel(source: string, destination: string): Promise<void> {
+export async function materializeDpdfNet2WebGpuModel(source: string, destination: string) {
 	await writeFile(destination, await verifiedDpdfNet2WebGpuBytes(source), stagedModelWriteOptions);
 }
 
@@ -138,7 +138,7 @@ function isScratchCapacityError(error: unknown) {
 	return error instanceof Error && 'code' in error && (error.code === 'ENOSPC' || error.code === 'EDQUOT');
 }
 
-export async function authenticateDpdfNet2WebGpuModel(path: string): Promise<void> {
+export async function authenticateDpdfNet2WebGpuModel(path: string) {
 	assertLoweredModel(await readExactModel(path, DPDFNET2_WEBGPU_MODEL_BYTES));
 }
 

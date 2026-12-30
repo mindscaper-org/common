@@ -21,7 +21,7 @@ export function assertCombinedAdmMixRepresentable(
 	project: ControllerProject,
 	targetTracks: readonly ControllerTrack[],
 	options: Readonly<NormalizedMixRenderOptions>,
-): void {
+) {
 	const adm = options.mixDown ? authoredMixRenderAdm(project) : null;
 	if (!adm) return;
 	if (options.mixDownChannelCount !== null && options.mixDownChannelCount !== authoredAdmChannelCount(adm)) {

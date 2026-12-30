@@ -22,7 +22,7 @@ export function createMidiControllerPort() {
 			if (!owner?.importDocument) throw new Error('The MIDI controller is not ready.');
 			return owner.importDocument(...args);
 		},
-		bind(value: MidiControllerBinding): void {
+		bind(value: MidiControllerBinding) {
 			if (owner && owner !== value) throw new Error('The MIDI controller owner is already bound.');
 			owner = value;
 		},
@@ -86,7 +86,7 @@ export function createMidiPendingSnapshotAdmission<Project extends object>(ports
 				})() : operation(...args);
 			};
 		},
-		cancel(): void { queued?.abort(retired()); queued = null; },
+		cancel() { queued?.abort(retired()); queued = null; },
 	});
 }
 

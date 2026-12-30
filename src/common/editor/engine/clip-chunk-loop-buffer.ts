@@ -17,7 +17,7 @@ const MAXIMUM_ENTRIES = 32;
 const buffers = new WeakMap<ReadonlyMap<unknown, EngineChunkSource>, CachedLoop[]>();
 
 export async function materializeClipChunkLoops(plans: ClipSchedulePlan[], context: BaseAudioContext,
-	signal: AbortSignal | null, sources: ReadonlyMap<unknown, EngineChunkSource> | null): Promise<void> {
+	signal: AbortSignal | null, sources: ReadonlyMap<unknown, EngineChunkSource> | null) {
 	for (const [index, plan] of plans.entries()) {
 		const { chunkLoopRange: range, chunkSource: source, reversed } = plan;
 		if (!range || !source) continue;

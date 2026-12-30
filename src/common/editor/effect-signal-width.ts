@@ -14,13 +14,13 @@ interface ClipWidthProject {
 }
 
 /** The built-in mono convolver emits its authored stereo impulse, even at a partial wet mix. */
-export function effectSignalChannelCount(effect: WidthEffect, input: number): number {
+export function effectSignalChannelCount(effect: WidthEffect, input: number) {
 	const mix = Number(effect.params?.mix ?? .25);
 	return effect.enabled !== false && effect.bypassed !== true && ['reverb', 'convolver'].includes(String(effect.type)) && mix > 0
 		? Math.max(input, 2) : input;
 }
 
-export function rackSignalChannelCount(owner: WidthOwner | undefined, input: number): number {
+export function rackSignalChannelCount(owner: WidthOwner | undefined, input: number) {
 	return owner?.effectsActive === false ? input : (owner?.effects ?? []).reduce((width, effect) => effectSignalChannelCount(effect, width), input);
 }
 

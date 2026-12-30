@@ -49,7 +49,7 @@ export function createSelectionEffectOwnership(d: SelectionEffectOwnerPorts) {
 			void settled.then(() => { pending.delete(settled); });
 			return execution;
 		},
-		async cancelAndSettle(): Promise<void> {
+		async cancelAndSettle() {
 			const owned = [...pending];
 			cancel();
 			for (const result of await Promise.all(owned)) {
@@ -60,7 +60,7 @@ export function createSelectionEffectOwnership(d: SelectionEffectOwnerPorts) {
 			active = { task: d.lifetime.startTask('selection-effect-apply'), project: d.captureProject() };
 			return active;
 		},
-		assertCurrent(owner: SelectionEffectOwnership): void {
+		assertCurrent(owner: SelectionEffectOwnership) {
 			owner.task.assertCurrent();
 			d.assertProject(owner.project);
 		},
@@ -74,7 +74,7 @@ export function createSelectionEffectOwnership(d: SelectionEffectOwnerPorts) {
 			};
 			if (d.batchPresentation) d.batchPresentation(finish); else finish();
 		},
-		release(owner: SelectionEffectOwnership): void {
+		release(owner: SelectionEffectOwnership) {
 			if (active === owner) active = null;
 		},
 		cancel,

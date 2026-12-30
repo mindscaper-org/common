@@ -3,7 +3,7 @@
  * Keep this platform unqualified; PNG uses the independent CanvasKit renderer.
  * The measured boundary and standalone reproducer are recorded in the platform qualification document.
  */
-export function assertMotionBrowserVideoProbeSafe(identity: Pick<Navigator, 'platform' | 'userAgent'> | undefined = globalThis.navigator): void {
+export function assertMotionBrowserVideoProbeSafe(identity: Pick<Navigator, 'platform' | 'userAgent'> | undefined = globalThis.navigator) {
 	if (identity && /^Linux\b/u.test(identity.platform) && /\bAppleWebKit\//u.test(identity.userAgent)
 		&& !/\b(?:Chrome|Chromium|HeadlessChrome|Edg|OPR)\//u.test(identity.userAgent)) {
 		throw new Error('Video encoding is unavailable in Linux WebKit. Choose a PNG sequence or another qualified browser.');

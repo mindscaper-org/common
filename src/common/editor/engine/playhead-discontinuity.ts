@@ -15,7 +15,7 @@ export function subscribeEnginePlayheadDiscontinuity(engine: object, listener: (
 
 /** Internal transport entry point. Ordinary ticker/loop clock reports never
  * invoke this notification. Registered framework callbacks must not throw. */
-export function invalidateEnginePlayhead(engine: object): void {
+export function invalidateEnginePlayhead(engine: object) {
 	const listeners = LISTENERS.get(engine);
 	if (listeners) for (const listener of [...listeners.values()]) listener();
 }

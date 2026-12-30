@@ -9,12 +9,12 @@ export function inputId(value: unknown): string | null {
 		&& descriptor.value.length > 0 ? descriptor.value : null;
 }
 
-export function isActiveProjectSwitchInput(value: unknown, readyId: string | null, activeId: string | undefined): boolean {
+export function isActiveProjectSwitchInput(value: unknown, readyId: string | null, activeId: string | undefined) {
 	const id = inputId(value);
 	return id !== null && id === readyId && id === activeId;
 }
 
-export function projectSwitchPlayhead(view: unknown, tabPosition: unknown): number {
+export function projectSwitchPlayhead(view: unknown, tabPosition: unknown) {
 	const savedPosition = view && typeof view === 'object' && 'playheadFrame' in view ? view.playheadFrame : null;
 	for (const position of [tabPosition, savedPosition]) {
 		if (typeof position === 'number' && Number.isSafeInteger(position) && position >= 0) return position;

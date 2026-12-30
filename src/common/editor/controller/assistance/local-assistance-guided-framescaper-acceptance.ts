@@ -99,7 +99,7 @@ export async function publishLocalAssistanceGuidedFramescaperSelection(
 	workflowId: LocalAssistanceGuidedFramescaperWorkflowId,
 	outputs: ReadonlyMap<string, ReviewedOutput>,
 	selectedIds: readonly string[],
-): Promise<void> {
+) {
 	if (workflowId === 'reframe') {
 		const result = outputs.get('reframe-path')?.semantic as AssistanceOwnedReframePathV1 | undefined;
 		if (!result || !dependencies.acceptReframeResult) {
@@ -122,7 +122,7 @@ export async function publishLocalAssistanceGuidedFramescaperSelection(
 export function hasLocalAssistanceGuidedFramescaperPort(
 	workflowId: LocalAssistanceGuidedFramescaperWorkflowId,
 	dependencies: LocalAssistanceGuidedFramescaperAcceptancePorts,
-): boolean {
+) {
 	return workflowId === 'reframe'
 		? Boolean(dependencies.acceptReframeResult) : Boolean(dependencies.acceptHighlightResult);
 }

@@ -60,11 +60,11 @@ export interface RecordingPreviewSnapshot {
 	readonly channels: readonly Float32Array[];
 }
 
-export function normalizeLatencyOffset(value: unknown): number {
+export function normalizeLatencyOffset(value: unknown) {
 	return clampNumber(Number(value) || 0, -500, 500);
 }
 
-export function normalizeTimedRecordingStart(value: unknown): number {
+export function normalizeTimedRecordingStart(value: unknown) {
 	const timestamp = value instanceof Date
 		? value.getTime()
 		: typeof value === 'number'
@@ -117,24 +117,24 @@ export function normalizeAudioDevicePreferences(value: unknown): Readonly<AudioD
 	});
 }
 
-export function normalizeRecordingSampleRate(value: unknown): number {
+export function normalizeRecordingSampleRate(value: unknown) {
 	return isSafeIntegerInRange(value, 8_000, 768_000)
 		? Number(value) : AUDIO_EDITOR_SAMPLE_RATE;
 }
 
-export function normalizePreferredInputDeviceId(deviceId: unknown): string {
+export function normalizePreferredInputDeviceId(deviceId: unknown) {
 	if (deviceId == null || deviceId === '') return RECORDING_DEFAULT_DEVICE_ID;
 	if (typeof deviceId !== 'string') return RECORDING_DEFAULT_DEVICE_ID;
 	return deviceId.trim() || RECORDING_DEFAULT_DEVICE_ID;
 }
 
-export function normalizePreferredOutputDeviceId(deviceId: unknown): string {
+export function normalizePreferredOutputDeviceId(deviceId: unknown) {
 	if (deviceId == null || deviceId === 'default') return '';
 	if (typeof deviceId !== 'string') return '';
 	return deviceId.trim();
 }
 
-export function streamAudioChannelCount(stream: MediaStreamLike | null | undefined): number {
+export function streamAudioChannelCount(stream: MediaStreamLike | null | undefined) {
 	const native = stream ? soundscaperNativeAudioCaptureChannelCount(stream as MediaStream) : null;
 	if (native !== null) return native;
 	let channelCount = 1;
@@ -150,7 +150,7 @@ export function streamAudioChannelCount(stream: MediaStreamLike | null | undefin
 export function recordingStreamIsLive(
 	stream: MediaStreamLike | null | undefined,
 	kind: string,
-): boolean {
+) {
 	const audioLive = stream?.getAudioTracks?.().some((track) => track?.readyState !== 'ended');
 	if (!audioLive) return false;
 	return kind !== 'display' || Boolean(stream?.getVideoTracks?.().some((track) => track?.readyState !== 'ended'));
@@ -187,7 +187,7 @@ export function createRecordingPreview({
 export function appendRecordingPreview(
 	preview: RecordingPreview | null | undefined,
 	channels: readonly Float32Array[] | null | undefined,
-): void {
+) {
 	if (!preview || !Array.isArray(channels) || !channels[0]?.length) return;
 	const frameCount = Math.max(0, ...channels.map((channel) => channel?.length || 0));
 	for (let frame = 0; frame < frameCount; frame += 1) {
@@ -213,7 +213,7 @@ export function appendRecordingPreview(
 	}
 }
 
-export function compactRecordingPreview(preview: RecordingPreview): void {
+export function compactRecordingPreview(preview: RecordingPreview) {
 	const bucketCount = Math.floor(preview.buckets[0]?.length / 2) || 0;
 	if (bucketCount < LIVE_RECORDING_WAVEFORM_MAXIMUM_BUCKETS) return;
 	for (const channel of preview.buckets) {
@@ -264,7 +264,7 @@ export function normalizeRecordingLeadInSeconds(value: unknown): number | null {
 }
 
 export function recordingLeadInFrames(project: RecordingProject, sampleRate: number,
-	positionFrame: number, durationSeconds: number | null = null): number {
+	positionFrame: number, durationSeconds: number | null = null) {
 	const seconds = normalizeRecordingLeadInSeconds(durationSeconds);
 	if (seconds !== null) return secondsToSampleFrame(seconds, sampleRate, 'enclosingEnd');
 	return project.tempoMap != null || project.signatureMap != null

@@ -175,7 +175,7 @@ const REJECTED: StageOutcome = Object.freeze({ fault: 'plan-rejected', detail: '
 const UNBUILDABLE: StageOutcome = Object.freeze({ fault: 'plan-rejected', detail: 'plan-unbuildable' })
 
 /** The collision-free identity of one effect slot, reused from parameter addressing. */
-export function nativeEffectLatencyKeyV21(strip: unknown, effectId: unknown): string {
+export function nativeEffectLatencyKeyV21(strip: unknown, effectId: unknown) {
 	return canonicalParameterAddressKey({ kind: 'effect', strip, effectId, parameterId: PROBE_PARAMETER })
 }
 
@@ -226,7 +226,7 @@ export function projectNativeEffectLatencyV21(
  * non-zero result means the solve and the routing it claims to have solved have
  * come apart — the one thing a latency change must never do silently.
  */
-export function nativeEffectPdcErrorSamplesV21(project: unknown, plan: ProjectPathPdcPlanV21): number {
+export function nativeEffectPdcErrorSamplesV21(project: unknown, plan: ProjectPathPdcPlanV21) {
 	const graph = normalizeMixerGraphV21((project as { readonly mixer?: unknown } | null)?.mixer)
 	let error = 0
 	for (const edge of graph.edges) {

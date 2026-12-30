@@ -24,7 +24,7 @@ export function readAudacity41NativeStep(value: unknown): Audacity41NativeStep {
 	return Object.freeze({ command: id, params: record(input.params ?? {}) });
 }
 
-export function audacity41NativeStepName(step: Audacity41NativeStep): string {
+export function audacity41NativeStepName(step: Audacity41NativeStep) {
 	return 'macro' in step ? step.macro : 'command' in step ? step.command : step.custom;
 }
 

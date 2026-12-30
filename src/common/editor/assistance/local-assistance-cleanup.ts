@@ -93,7 +93,7 @@ export function localAssistanceTranscriptCleanupPortAvailable(
 
 export function localAssistanceTranscriptCleanupEligible(
 	value: LocalAssistanceReviewedResultAuthority,
-): boolean {
+) {
 	const model = value.models[0];
 	const output = value.outputs[0];
 	return value.operation === 'speech-recognition'

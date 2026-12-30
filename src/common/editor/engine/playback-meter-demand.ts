@@ -10,16 +10,16 @@ interface MeterDemand {
 const demands = new WeakMap<object, MeterDemand>();
 
 /** Opt the editor into visibility leases; headless consumers keep full meters. */
-export function enablePlaybackMeterDemand(owner: object): void {
+export function enablePlaybackMeterDemand(owner: object) {
 	if (!demands.has(owner)) demands.set(owner, { active: false, leases: new Map() });
 }
 
-export function clearPlaybackMeterDemand(owner: object): void {
+export function clearPlaybackMeterDemand(owner: object) {
 	demands.delete(owner);
 }
 
 /** A mounted observer also opts in when its first visibility report is hidden. */
-export function activatePlaybackMeterDemand(owner: object): void {
+export function activatePlaybackMeterDemand(owner: object) {
 	const demand = demands.get(owner);
 	if (demand) demand.active = true;
 }

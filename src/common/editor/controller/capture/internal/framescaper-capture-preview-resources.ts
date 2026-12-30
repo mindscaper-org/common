@@ -73,13 +73,13 @@ export function currentCaptureTrackRecord(
 	}
 }
 
-export function captureTrackLabel(track: unknown): string {
+export function captureTrackLabel(track: unknown) {
 	if (!track || typeof track !== 'object') return '';
 	const label = (track as { readonly label?: unknown }).label;
 	return stringOr(label, '');
 }
 
-export function captureLevel(value: number | null | undefined): number | null {
+export function captureLevel(value: number | null | undefined) {
 	return isFiniteNumber(value)
 		? clampNumber(value, 0, 1)
 		: null;
@@ -163,7 +163,7 @@ export function selectedCaptureDevices<Stream, Track>(
 export function disposeCapturePreviewOwnership<Stream, Track>(
 	lease: CapturePreviewLease<Stream, Track> | null,
 	resources: FramescaperCapturePreviewResources | null,
-): Promise<void> {
+) {
 	return disposePreviewResources(
 		[resources, lease],
 		'Capture preview ownership did not release cleanly.',
@@ -199,14 +199,14 @@ export function normalizeCaptureDisplaySources(
 }
 
 /** Settings already requested by the preview must settle before recorder format admission. */
-export async function settleCaptureSourceSettings(tracks: readonly unknown[]): Promise<void> {
+export async function settleCaptureSourceSettings(tracks: readonly unknown[]) {
 	await Promise.all(tracks.map(track => track && typeof track === 'object' ? sourceSettingWrites.get(track) : undefined));
 }
 
 export async function configureCapturePreviewSource<Stream, Track>(
 	phase: CapturePhase, lease: CapturePreviewLease<Stream, Track> | null,
 	sourceId: string, settings: Readonly<FramescaperCaptureSourceSettings>,
-): Promise<void> {
+) {
 	if (phase !== 'previewing' || !lease) throw new Error('Capture source settings can change only while previewing.');
 	const source = lease.sources.find(candidate => candidate.sourceId === sourceId);
 	if (!source) throw new Error('The selected capture source is not active.');

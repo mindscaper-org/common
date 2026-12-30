@@ -151,7 +151,7 @@ function smallSilentLoopBody(engine: EngineRuntimeHost, context: AudioContext,
 }
 
 /** Repeat the shared PCM body on the loop clock; unoccupied timeline stays implicit silence. */
-export function scheduleSilentPreparedLoopAhead(engine: EngineRuntimeHost): void {
+export function scheduleSilentPreparedLoopAhead(engine: EngineRuntimeHost) {
 	const { graph, context, preparedSpeedPlayback: prepared } = engine;
 	if (!graph || !context || !prepared?.audioBuffer || engine.loop.endFrame <= prepared.durationFrames) return;
 	const duration = (engine.loop.endFrame - engine.loop.startFrame) / (engine.sampleRate * engine.playbackRate);

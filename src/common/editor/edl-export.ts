@@ -256,6 +256,6 @@ function sanitizeTitle(value: string) {
 	return value.replaceAll(/[\r\n\v\f\u0085\u2028\u2029]+/gu, ' ');
 }
 
-export function createEdlExport(request: EdlExportRequest): EdlExportResult {
+export function createEdlExport(request: EdlExportRequest) {
 	return withFormatFileParserFailure('edl', 'TIMECODE', () => createEdlExportInput(request));
 }

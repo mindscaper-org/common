@@ -19,7 +19,7 @@ export function createNoiseReductionGainEnvelope(windowCount: number, binCount: 
 	const gains = new Float32Array(binCount);
 
 	return {
-		open(window: number, bin: number): void {
+		open(window: number, bin: number) {
 			const index = Math.floor(window / 32) * binCount + bin;
 			openWindows[index] = openWindows[index]! | (1 << (window % 32));
 			if (window < firstWindow) previousOpen[bin] = window;

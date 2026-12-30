@@ -18,6 +18,6 @@ export function normalizeAudioEditorClipboardDescriptorV7(value: unknown): Audio
 }
 
 /** Reuse the existing scalar source walk after complete current admission. */
-export function collectAudioEditorClipboardSourceIdsV7(value: AudioEditorClipboardV7): readonly string[] {
+export function collectAudioEditorClipboardSourceIdsV7(value: AudioEditorClipboardV7) {
 	return collectAdmittedClipboardMediaSourceIdsCore(value, true);
 }

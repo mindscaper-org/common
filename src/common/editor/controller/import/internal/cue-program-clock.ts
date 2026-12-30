@@ -31,7 +31,7 @@ export function createCueProgramClock(originFrame: number, projectSampleRate: nu
 		return {
 			startFrame,
 			durationFrames: endFrame - startFrame,
-			cueFrame(indexCdFrames: number): number {
+			cueFrame(indexCdFrames: number) {
 				const offset = exactFraction({ num: indexCdFrames, den: CUE_CD_FRAMES_PER_SECOND });
 				if (compareFractions(offset, duration) >= 0) {
 					throw new AudioEditorCueImportError(`A CUE index lies outside ${fileName}.`, 'CUE_INDEX_OUTSIDE_MEDIA');

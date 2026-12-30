@@ -131,7 +131,7 @@ export async function readVideoAudioWorkload(file: Blob, signal?: AbortSignal,
 }
 
 /** Every audio programme needs at least one project-rate float32 plane. */
-export function assertMinimumVideoAudioWindow(durationSeconds: number, projectRate: number): void {
+export function assertMinimumVideoAudioWindow(durationSeconds: number, projectRate: number) {
 	if (!fits(secondsToSampleFrame(durationSeconds, projectRate, 'point'), 1)) throw new VideoAudioOutputLimitError();
 }
 
@@ -148,7 +148,7 @@ export function planVideoAudioWorkload(workload: VideoAudioWorkload | null, dura
 
 /** Check actual geometry before planar copying, source-rate alignment or canonical resampling. */
 export function assertDecodedVideoAudioWorkload(decoded: ImportedVideoDecodedAudio, durationSeconds: number,
-	projectRate: number, offsetSeconds = 0): void {
+	projectRate: number, offsetSeconds = 0) {
 	const channels = 'getChannelData' in decoded ? decoded.numberOfChannels : decoded.channels.length;
 	if (!isSafeIntegerInRange(channels, 0, 32) || !Number.isSafeInteger(decoded.sampleRate)
 		|| decoded.sampleRate < 1 || decoded.sampleRate > 768_000) throw new RangeError('The decoded video audio geometry is invalid.');

@@ -28,10 +28,10 @@ export class PhotoLibraryRestoreV1 {
 	#cancelled = false;
 	#closed = false;
 	#closing: Promise<void> | null = null;
-	isPending(): boolean { return this.#active !== null; }
-	receipt(): Readonly<PhotoLibraryRestoreReceiptV1> | null { return this.#known; }
+	isPending() { return this.#active !== null; }
+	receipt() { return this.#known; }
 	activationFailure(): unknown { return this.#activationFailure; }
-	wasCancelled(): boolean { return this.#cancelled; }
+	wasCancelled() { return this.#cancelled; }
 
 	/** Latch before borrowed retirement or lazy loading, in the original Restore click stack. */
 	start(value: PhotoLibraryRestoreRequestV1): Promise<Readonly<PhotoLibraryRestoreReceiptV1>> {
@@ -74,11 +74,11 @@ export class PhotoLibraryRestoreV1 {
 		return known;
 	}
 
-	cancelAndJoin(): Promise<void> {
+	cancelAndJoin() {
 		if (!this.#active) return Promise.resolve();
 		this.#active.stop.abort(); return this.#active.joined;
 	}
-	close(): Promise<void> {
+	close() {
 		if (this.#closing) return this.#closing;
 		this.#closed = true;
 		this.#closing = (async () => { await this.cancelAndJoin(); await this.#runtime?.close(); })();

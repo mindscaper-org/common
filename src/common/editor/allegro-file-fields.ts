@@ -29,7 +29,7 @@ export function allegroTokens(line: string): string[] {
 	return tokens;
 }
 
-export function allegroNumber(value: string, name: string): number {
+export function allegroNumber(value: string, name: string) {
 	if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(value)) throw new RangeError(`Invalid Allegro ${name}.`);
 	const number = Number(value);
 	if (!Number.isFinite(number)) throw new RangeError(`Invalid Allegro ${name}.`);
@@ -37,7 +37,7 @@ export function allegroNumber(value: string, name: string): number {
 }
 
 /** Current PortSMF numeric T/U units are seconds; beat durations use SIQHW. */
-export function allegroDuration(value: string, frame: number, timing: TempoTimeline, sampleRate: number): number {
+export function allegroDuration(value: string, frame: number, timing: TempoTimeline, sampleRate: number) {
 	const terms = value.split('+');
 	let duration = 0;
 	for (const term of terms) {
@@ -68,7 +68,7 @@ export function allegroDuration(value: string, frame: number, timing: TempoTimel
 	return duration;
 }
 
-export function allegroPitch(value: string, _previous: number): number {
+export function allegroPitch(value: string, _previous: number) {
 	if (/^[\d.-]/.test(value)) return allegroNumber(value, 'pitch');
 	const match = /^([A-G])([SF]*)(-?\d+)?([SF]*)$/i.exec(value);
 	if (!match) throw new RangeError(`Invalid Allegro pitch: ${value}.`);
@@ -78,11 +78,11 @@ export function allegroPitch(value: string, _previous: number): number {
 	return 12 + pitchClass + accidental;
 }
 
-export function allegroVelocity(value: string): number {
+export function allegroVelocity(value: string) {
 	return DYNAMICS[value.toUpperCase()] ?? allegroNumber(value, 'velocity');
 }
 
-export function allegroString(value: string): string {
+export function allegroString(value: string) {
 	if (value.startsWith('"') && value.endsWith('"')) {
 		let text = '';
 		for (let index = 1; index < value.length - 1; index += 1) {
@@ -101,7 +101,7 @@ export function allegroString(value: string): string {
 }
 
 /** PortSMF quotes only escape the following literal byte; JSON escapes differ. */
-export function allegroQuotedString(value: string): string {
+export function allegroQuotedString(value: string) {
 	if (/[\r\n\0]/u.test(value)) throw new RangeError('Text containing line breaks or NUL cannot be represented in Allegro. Export MIDI instead.');
 	return `"${value.replace(/[\\"]/gu, character => `\\${character}`)}"`;
 }

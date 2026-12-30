@@ -23,11 +23,11 @@ export function admitPluginBundleStableIds(value: unknown, member: string): read
 }
 
 /** Exact binary claim: the same bytes may expose this whole set, never a later subset or superset. */
-export function pluginBundleIdentityClaim(format: string, stableIds: readonly string[]): string {
+export function pluginBundleIdentityClaim(format: string, stableIds: readonly string[]) {
 	return `${format}\0${stableIds.join('\0')}`;
 }
 
 /** Descriptor-specific even when two effects share one authenticated binary body. */
-export function installationIdFor(binarySha256: string, stableId: string): string {
+export function installationIdFor(binarySha256: string, stableId: string) {
 	return `i${createHash('sha256').update(`${binarySha256}\0${stableId}`).digest('hex').slice(0, 15)}`;
 }

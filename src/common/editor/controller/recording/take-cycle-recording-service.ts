@@ -337,7 +337,7 @@ export function createTakeCycleRecordingService(
 		const ownership = Object.freeze({
 			projectToken,
 			signal,
-			assertCurrent(): void {
+			assertCurrent() {
 				throwIfAborted(signal);
 				task.assertCurrent();
 				dependencies.assertProject(projectToken);

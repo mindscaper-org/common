@@ -38,7 +38,7 @@ export function normalizeOpenRequest(value: unknown): Readonly<NativeAudioOpenRe
 	})
 }
 
-export function sameFormat(left: NativeAudioExactFormat, right: NativeAudioExactFormat): boolean {
+export function sameFormat(left: NativeAudioExactFormat, right: NativeAudioExactFormat) {
 	return left.direction === right.direction && left.mode === right.mode
 		&& left.sampleRate === right.sampleRate && left.periodFrames === right.periodFrames
 		&& left.channelCount === right.channelCount
@@ -80,14 +80,14 @@ export function enumValue<const Values extends readonly string[]>(value: unknown
 	return value as Values[number]
 }
 
-export function boundedInteger(value: unknown, minimum: number, maximum: number, label: string): number {
+export function boundedInteger(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`The native audio ${label} is outside its admitted bounds.`)
 	}
 	return Number(value)
 }
 
-export function boundedDetail(value: unknown): string {
+export function boundedDetail(value: unknown) {
 	return typeof value === 'string' && value.length <= 2_048
 		? value : 'The audio backend refused the request.'
 }

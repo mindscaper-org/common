@@ -17,7 +17,7 @@ export function objectValue(value: unknown, name: string): Record<string, unknow
 	return value as Record<string, unknown>;
 }
 
-export function text(value: unknown, name: string, maximumBytes: number, allowXmlWhitespace = false): string {
+export function text(value: unknown, name: string, maximumBytes: number, allowXmlWhitespace = false) {
 	if (typeof value !== 'string') throw new TypeError(`${name} must be a string.`);
 	const controls = allowXmlWhitespace
 		? /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u
@@ -27,13 +27,13 @@ export function text(value: unknown, name: string, maximumBytes: number, allowXm
 	return value;
 }
 
-export function nonEmptyText(value: unknown, name: string, maximumBytes: number): string {
+export function nonEmptyText(value: unknown, name: string, maximumBytes: number) {
 	const normalized = text(value, name, maximumBytes).trim();
 	if (!normalized) throw new TypeError(`${name} must be a non-empty string.`);
 	return normalized;
 }
 
-export function safeInteger(value: unknown, minimum: number, maximum: number, name: string): number {
+export function safeInteger(value: unknown, minimum: number, maximum: number, name: string) {
 	const number = Number(value);
 	if (!Number.isSafeInteger(number) || number < minimum || number > maximum) {
 		throw new RangeError(`${name} must be a safe integer between ${minimum} and ${maximum}.`);
@@ -41,7 +41,7 @@ export function safeInteger(value: unknown, minimum: number, maximum: number, na
 	return number;
 }
 
-export function finiteNumber(value: unknown, minimum: number, maximum: number, name: string): number {
+export function finiteNumber(value: unknown, minimum: number, maximum: number, name: string) {
 	const number = Number(value);
 	if (!Number.isFinite(number) || number < minimum || number > maximum) {
 		throw new RangeError(`${name} must be between ${minimum} and ${maximum}.`);

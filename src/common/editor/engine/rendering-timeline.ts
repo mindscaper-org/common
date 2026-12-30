@@ -21,5 +21,5 @@ export async function scheduleRenderTimeline(options: ScheduleProjectClipsOption
 		elapsedFrames += range.endFrame - range.startFrame;
 	}
 	return { contextStartTime: origin, streamedClips,
-		async waitForStreamedClips(): Promise<void> { await Promise.all(completions); } };
+		async waitForStreamedClips() { await Promise.all(completions); } };
 }

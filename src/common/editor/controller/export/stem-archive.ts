@@ -137,7 +137,7 @@ function enforcePlannedEntries(
 	let failed: Error | null = null;
 	let finishPromise: Promise<{ readonly blob: Blob; readonly cleanup: () => Promise<void> }> | null = null;
 	return {
-		async add(fileName, input, signal = null): Promise<void> {
+		async add(fileName, input, signal = null) {
 			if (closed || failed) throw failed || createLocalizedError(Error, copy, 'stemArchiveClosed');
 			if (adding) throw new Error('Stem archive additions must be awaited in order.');
 			const expected = plan.entries[nextEntryIndex];
@@ -175,7 +175,7 @@ function enforcePlannedEntries(
 			});
 			return finishPromise;
 		},
-		async abort(): Promise<void> {
+		async abort() {
 			closed = true;
 			await archive.abort();
 		},

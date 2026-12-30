@@ -28,7 +28,7 @@ export async function admitChangedContentAudioCandidate(
 	file: AudioRelinkCandidateFile,
 	source: AudioRelinkCandidateSource,
 	options: Readonly<{ signal?: AbortSignal }> = {},
-): Promise<void> {
+) {
 	throwIfAborted(options.signal);
 	const kind = candidateKind(file, source.mimeType);
 	const inspected = kind === 'aiff'

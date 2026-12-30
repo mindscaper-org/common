@@ -27,7 +27,7 @@ const frequencyReadBuffers = new WeakMap<AnalyserNode, Float32Array>();
 const spectrumWindows = new WeakMap<AnalyserNode, { count: number; bounds: readonly [number, number][]; merged?: Float64Array }>();
 
 /** Existing scalar meter path; it never reads the live-analysis side taps. */
-export function readEngineMeter(analyser: AnalyserNode | null | undefined): MutableEngineMeterReading {
+export function readEngineMeter(analyser: AnalyserNode | null | undefined) {
 	return meterFromSamples(analyser ? readTimeData(analyser) : null);
 }
 

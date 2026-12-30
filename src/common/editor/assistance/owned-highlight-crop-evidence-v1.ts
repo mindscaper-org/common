@@ -27,7 +27,7 @@ export function createOwnedHighlightCropKeyframesV1(request: Readonly<{
 	readonly sourceStartFrame: number;
 	readonly sourceEndFrame: number;
 	readonly targetAspect: Readonly<{ width: number; height: number }>;
-}>): readonly AssistanceOwnedHighlightCropKeyframeV1[] {
+}>) {
 	return prepareOwnedHighlightCropKeyframesV1(request.video, request.targetAspect)(
 		request.sourceStartFrame, request.sourceEndFrame);
 }
@@ -87,7 +87,7 @@ export function prepareOwnedHighlightCropKeyframesV1(
 export function assertOwnedHighlightReframeVideoAuthorityV1(
 	evidence: AssistanceAcceptedReframeDerivativeV1,
 	video: VideoGeometry,
-): void {
+) {
 	const range = evidence.authority.sourceRange;
 	if (range.sourceId !== video.sourceId
 		|| evidence.result.authority.width !== video.sourceSize.width
@@ -118,7 +118,7 @@ export function assertOwnedHighlightCropAspectV1(
 	keyframes: readonly AssistanceOwnedHighlightCropKeyframeV1[],
 	sourceSize: Readonly<{ width: number; height: number }>,
 	targetAspect: Readonly<{ width: number; height: number }>,
-): void {
+) {
 	const expected = targetAspect.width / targetAspect.height;
 	for (const { crop } of keyframes) {
 		const width = sourceSize.width * (1 - crop.left - crop.right);

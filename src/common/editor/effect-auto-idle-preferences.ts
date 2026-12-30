@@ -42,7 +42,7 @@ export function normalizeEffectAutoIdleOverrides(value: unknown): readonly Effec
 	}));
 }
 
-export function effectAutoIdleEnabled(preferences: EffectAutoIdlePreferences | undefined, key: string): boolean {
+export function effectAutoIdleEnabled(preferences: EffectAutoIdlePreferences | undefined, key: string) {
 	return preferences?.effectAutoIdleOverrides?.find(entry => entry.key === key)?.enabled
 		?? preferences?.suspendIdleEffectProcessing !== false;
 }

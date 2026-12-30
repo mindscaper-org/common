@@ -8,7 +8,7 @@ import type { SoundActivatedRecordingCaptureSession } from './sound-activation/s
 /** A punch replaces only the exact established set of tracks or is left unstarted. */
 export function createPunchInputAdmission(project: RecordingProject, targets: readonly RecordingTrack[]) {
 	return Object.freeze({
-		assertAssignments(skippedTrackIds: readonly string[]): void {
+		assertAssignments(skippedTrackIds: readonly string[]) {
 			if (!skippedTrackIds.length) return;
 			const missing = new Set(skippedTrackIds);
 			const tracks = displayNames(project, targets.filter(track => missing.has(track.id)));
@@ -16,7 +16,7 @@ export function createPunchInputAdmission(project: RecordingProject, targets: re
 				? createLocalizedError(Error, PUNCH_INPUT_COPY, 'punchInputAssignmentRequired')
 				: createLocalizedError(Error, PUNCH_INPUT_COPY, 'punchInputAssignmentNamed', { tracks });
 		},
-		assertAvailable(sessions: readonly RoutedRecordingSourceSession[]): void {
+		assertAvailable(sessions: readonly RoutedRecordingSourceSession[]) {
 			const available = new Set(sessions.filter(session => !session.disconnected && !session.failed)
 				.flatMap(session => session.routes.map(({ track }) => track.id)));
 			const missing = targets.filter(track => !available.has(track.id));
@@ -41,7 +41,7 @@ function displayNames(project: RecordingProject, tracks: readonly RecordingTrack
 }
 
 export async function dropFailedRoutedRecordingSources(sessions: RoutedRecordingSourceSession[], entries: RoutedRecordingEntry[],
-	soundActivation: Map<RoutedRecordingSourceSession, SoundActivatedRecordingCaptureSession>): Promise<void> {
+	soundActivation: Map<RoutedRecordingSourceSession, SoundActivatedRecordingCaptureSession>) {
 	for (const session of [...sessions]) {
 		if (!session.disconnected && !session.failed) continue;
 		for (const remove of session.listeners) remove();

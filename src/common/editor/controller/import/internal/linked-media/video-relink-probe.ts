@@ -46,7 +46,7 @@ export async function admitChangedContentVideoCandidate(
 	source: ChangedContentVideoCandidateSource,
 	runtime: ChangedContentVideoCandidateRuntime,
 	options: Readonly<{ signal?: AbortSignal }> = {},
-): Promise<void> {
+) {
 	const { signal } = options;
 	signal?.throwIfAborted();
 	const extractor = await runtime.createAudioEditorVideoFrameExtractor(file, { signal });

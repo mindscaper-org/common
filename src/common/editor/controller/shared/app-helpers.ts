@@ -55,7 +55,7 @@ export interface Aup4CompatibilityReport {
 	readonly [key: string]: unknown;
 }
 
-export function classifyMobile(): boolean {
+export function classifyMobile() {
 	const navigatorValue = globalThis.navigator as Navigator & {
 		readonly userAgentData?: { readonly mobile?: boolean };
 	};
@@ -67,7 +67,7 @@ export function classifyMobile(): boolean {
 	);
 }
 
-export function normalizeProjectSampleRate(value: unknown): number {
+export function normalizeProjectSampleRate(value: unknown) {
 	const sampleRate = Number(value ?? AUDIO_EDITOR_SAMPLE_RATE);
 	return isAudioEditorProjectSampleRate(sampleRate) ? sampleRate : AUDIO_EDITOR_SAMPLE_RATE;
 }
@@ -83,7 +83,7 @@ export function historyEntrySummary(entry: unknown) {
 	});
 }
 
-export function formatBytes(value: unknown): string {
+export function formatBytes(value: unknown) {
 	if (!Number.isFinite(value)) return '—';
 	const units = ['B', 'KB', 'MB', 'GB'];
 	let size = Number(value);
@@ -95,19 +95,19 @@ export function formatBytes(value: unknown): string {
 	return `${size.toFixed(unit ? 1 : 0)} ${units[unit]}`;
 }
 
-export function isAudacityProjectFile(file: NamedFile | null | undefined): boolean {
+export function isAudacityProjectFile(file: NamedFile | null | undefined) {
 	return /\.aup(?:[34]|4unsaved)$/i.test(String(file?.name || '').trim());
 }
 
-export function isLegacyAupFile(file: NamedFile | null | undefined): boolean {
+export function isLegacyAupFile(file: NamedFile | null | undefined) {
 	return /\.aup$/i.test(String(file?.name || '').trim());
 }
 
-export function isLegacyBlockFile(file: NamedFile | null | undefined): boolean {
+export function isLegacyBlockFile(file: NamedFile | null | undefined) {
 	return /\.auf?$/i.test(String(file?.name || '').trim());
 }
 
-export function isWavFile(value: unknown): boolean {
+export function isWavFile(value: unknown) {
 	const file = value && typeof value === 'object' ? value as NamedFile : null;
 	const mimeType = String(file?.type || '').split(';', 1)[0].trim().toLowerCase();
 	return /\.(?:wav|wave|rf64|bw64|bwf)$/i.test(String(file?.name || '').trim())
@@ -117,7 +117,7 @@ export function isWavFile(value: unknown): boolean {
 		].includes(mimeType);
 }
 
-export function formatLegacyAupWarning(warning: unknown): string {
+export function formatLegacyAupWarning(warning: unknown) {
 	if (typeof warning === 'string') return warning.trim();
 	const value = objectRecord(warning);
 	if (value.message) return String(value.message).trim();
@@ -125,7 +125,7 @@ export function formatLegacyAupWarning(warning: unknown): string {
 	return '';
 }
 
-export function generatorName(type: string, copy: GeneratorCopy): string {
+export function generatorName(type: string, copy: GeneratorCopy) {
 	const names: Record<string, string> = {
 		silence: copy.silenceGenerator,
 		tone: copy.toneGenerator,
@@ -137,7 +137,7 @@ export function generatorName(type: string, copy: GeneratorCopy): string {
 	return names[type] || type;
 }
 
-export function stripExtension(name: unknown): string {
+export function stripExtension(name: unknown) {
 	const stem = String(name || '').replace(/\.[^.]+$/, '');
 	return stem.trim() ? stem : '';
 }
@@ -149,18 +149,18 @@ export function labelMimeType(format: string): string {
 	return 'text/plain;charset=utf-8';
 }
 
-export function labelExportFileName(value: unknown, format: string): string {
+export function labelExportFileName(value: unknown, format: string) {
 	const knownFileSuffix = /\.(?:txt|srt|vtt|json|wav|wave|rf64|bw64|aif|aiff|flac|mp2|mp3|m4a|aac|ogg|oga|opus|wv|wavpack|mp4|m4v|webm|aup|aup3|aup4|scape|sscape|fscape|liscape|dawproject)$/iu;
 	const base = sanitizeFileName(String(value || 'labels').replace(knownFileSuffix, ''), 'labels');
 	return `${base}.${format}`;
 }
 
-export function ensureAup4FileName(value: unknown): string {
+export function ensureAup4FileName(value: unknown) {
 	const base = sanitizeFileName(value, 'audacity-project');
 	return /\.aup4$/i.test(base) ? base : `${base.replace(/\.aup3$/i, '')}.aup4`;
 }
 
-export function ensureAup3FileName(value: unknown): string {
+export function ensureAup3FileName(value: unknown) {
 	const base = sanitizeFileName(value, 'audacity-project');
 	return /\.aup3$/i.test(base) ? base : `${base.replace(/\.aup4$/i, '')}.aup3`;
 }
@@ -251,7 +251,7 @@ export function throwIfAborted(signal: AbortSignal | null | undefined): void {
 	if (signal?.aborted) throw abortError();
 }
 
-export function formatPlaybackRate(rate: unknown): string {
+export function formatPlaybackRate(rate: unknown) {
 	return Number(rate).toFixed(2).replace(/\.00$/u, '').replace(/(\.\d)0$/u, '$1');
 }
 

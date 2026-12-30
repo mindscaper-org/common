@@ -4,7 +4,7 @@ import { readTrackPlaylists } from '../../../track-playlists.ts';
 import { assertTakeCompChannelRewriteAllowed } from './take-comp-channel-rewrite-admission.ts';
 
 /** Channel extraction cannot discard the track's independently retained arrangements. */
-export function assertTrackChannelRewriteAllowed(project: Readonly<Record<string, unknown>>, trackIds: readonly string[], copy: object): void {
+export function assertTrackChannelRewriteAllowed(project: Readonly<Record<string, unknown>>, trackIds: readonly string[], copy: object) {
 	assertTakeCompChannelRewriteAllowed(project, trackIds, copy);
 	const selected = new Set(trackIds);
 	if (readTrackPlaylists(project).some(collection => selected.has(collection.trackId))) {

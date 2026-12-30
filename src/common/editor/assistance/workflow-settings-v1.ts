@@ -192,12 +192,12 @@ export function validateAssistanceWorkflowSettingsV1(
 	}
 }
 
-export function serializeAssistanceWorkflowSettingsV1(value: unknown): string {
+export function serializeAssistanceWorkflowSettingsV1(value: unknown) {
 	return canonicalJson(validateAssistanceWorkflowSettingsV1(value));
 }
 
 /** Digest the exact canonical settings body carried by an aggregate workflow. */
-export function assistanceWorkflowSettingsSha256V1(value: unknown): string {
+export function assistanceWorkflowSettingsSha256V1(value: unknown) {
 	return bytesToHex(sha256(new TextEncoder().encode(
 		serializeAssistanceWorkflowSettingsV1(value),
 	)));

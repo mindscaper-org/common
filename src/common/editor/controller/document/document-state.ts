@@ -41,7 +41,7 @@ export function createControllerDocumentCheckpoints<History extends { readonly p
 			histories.set(checkpoint, history);
 			return checkpoint;
 		},
-		restoreActiveDocument(checkpoint: object): void {
+		restoreActiveDocument(checkpoint: object) {
 			const history = histories.get(checkpoint);
 			if (!history) throw new TypeError('Unknown document checkpoint.');
 			if (state.history?.present.id !== history.present.id) throw new Error('Checkpoint project changed.');

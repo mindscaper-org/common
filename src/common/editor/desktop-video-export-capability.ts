@@ -98,7 +98,7 @@ function normalizeFormat(value: unknown): DesktopVideoExportFormat | null {
 export function desktopVideoExportFormatAvailable(
 	formatValue: unknown,
 	capabilities: DesktopVideoExportCapabilities | null | undefined,
-): boolean {
+) {
 	const format = normalizeFormat(formatValue);
 	return format !== null && capabilities?.formats[format].available === true;
 }
@@ -129,7 +129,7 @@ export async function resolveDesktopVideoExportCapabilities(
 export async function assertDesktopVideoExportAvailable(
 	fileService: DesktopVideoExportFileService | null | undefined,
 	format: unknown,
-): Promise<void> {
+) {
 	if (fileService?.isDesktop !== true) return;
 	const capabilities = await resolveDesktopVideoExportCapabilities(fileService);
 	const reason = desktopVideoExportFormatReason(format, capabilities);

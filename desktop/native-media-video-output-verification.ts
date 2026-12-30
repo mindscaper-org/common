@@ -23,7 +23,7 @@ export async function prepareNativeVideoOutputVerification(original: NativeMedia
 	return {
 		directory,
 		invocation: temporary ? { ...original, destinationRoot: directory, temporaryOutputPath: temporary } : original,
-		async publish(): Promise<void> {
+		async publish() {
 			if (!temporary || !output) return;
 			const metadata = await lstat(temporary);
 			if (!metadata.isFile() || metadata.isSymbolicLink() || metadata.size < 1 || metadata.size > original.maximumOutputBytes) {
@@ -35,7 +35,7 @@ export async function prepareNativeVideoOutputVerification(original: NativeMedia
 				await copyFile(temporary, output, constants.COPYFILE_EXCL);
 			}
 		},
-		async close(): Promise<void> {
+		async close() {
 			if (directory) await rm(directory, { recursive: true, force: true });
 		},
 	};

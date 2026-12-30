@@ -44,7 +44,7 @@ export function registerSuspendedEffectParametersV21(
 	effects: readonly EngineEffect[],
 	lanes: SuspendedEffectLaneIndexV21,
 	sampleRate: number,
-): void {
+) {
 	const byEffect = lanes.get(mixerEndpointKeyV21(strip));
 	if (!byEffect) return;
 	for (const effect of effects) {

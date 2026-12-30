@@ -4,7 +4,7 @@ import type { EngineRuntimeHost } from './runtime-types.ts';
 
 const preservers = new WeakMap<EngineRuntimeHost, EnginePitchPreserver>();
 
-export function rememberPlaybackPitchPreserver(engine: EngineRuntimeHost, renderer: EnginePitchPreserver | null): void {
+export function rememberPlaybackPitchPreserver(engine: EngineRuntimeHost, renderer: EnginePitchPreserver | null) {
 	if (renderer) preservers.set(engine, renderer);
 }
 

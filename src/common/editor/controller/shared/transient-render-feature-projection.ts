@@ -14,7 +14,7 @@ export interface TransientRenderFeatureProject {
  * Other publisher declarations survive; compatibility admission has already
  * happened, but an unrelated declaration does not become ours to discard.
  */
-export function projectTransientRenderFeatures(project: TransientRenderFeatureProject): void {
+export function projectTransientRenderFeatures(project: TransientRenderFeatureProject) {
 	const mutable = project as {
 		tracks: Readonly<Record<string, unknown>>[];
 		featureRequirements: ProjectFeatureRequirementsManifest;

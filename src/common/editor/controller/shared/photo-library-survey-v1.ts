@@ -76,7 +76,7 @@ export class PhotoLibrarySurveyV1 {
 		return Promise.all([joining, this.#join()]).then(() => undefined);
 	}
 
-	open(selectedIds: readonly string[]): void {
+	open(selectedIds: readonly string[]) {
 		this.#idle(); const revision = this.#revision, selected = readPhotoLibrarySelectionIdsV1(selectedIds);
 		this.#unchangedAdmission(revision);
 		const context = this.#context;
@@ -87,21 +87,21 @@ export class PhotoLibrarySurveyV1 {
 		this.#publishView({ captured: ids, available: ids, ids, removed: EMPTY, focused: ids[0] });
 	}
 
-	focus(photoId: string): void {
+	focus(photoId: string) {
 		const view = this.#editable(), id = readPhotoLibrarySelectionIdV1(photoId);
 		if (!view.ids.includes(id)) throw new RangeError('Survey focus must target a reviewed photo.');
 		if (view.focused !== id) this.#publishView({ ...view, focused: id });
 	}
-	next(): void { this.#navigate(1); }
-	previous(): void { this.#navigate(-1); }
-	remove(photoId: string): void {
+	next() { this.#navigate(1); }
+	previous() { this.#navigate(-1); }
+	remove(photoId: string) {
 		const view = this.#editable(), id = readPhotoLibrarySelectionIdV1(photoId);
 		if (!view.ids.includes(id)) throw new RangeError('Survey removal must target a reviewed photo.');
 		const ids = Object.freeze(view.ids.filter(candidate => candidate !== id));
 		const removed = Object.freeze(view.available.filter(candidate => view.removed.includes(candidate) || candidate === id));
 		this.#publishView({ ...view, ids, removed, focused: nextFocus(view, ids, id, false) });
 	}
-	restoreRemoved(): void {
+	restoreRemoved() {
 		const view = this.#editable();
 		if (view.removed.length) this.#publishView({ ...view, ids: view.available, removed: EMPTY,
 			focused: view.focused ?? view.available[0] ?? null });
@@ -144,8 +144,8 @@ export class PhotoLibrarySurveyV1 {
 		this.#view = null; this.#notice = null; this.#epoch++; this.#revision++;
 		const joining = this.cancelAndJoin(); if (changed) this.#notify(); return joining;
 	}
-	async drain(): Promise<void> { while (this.#pending) await this.#pending; }
-	snapshot(): Readonly<PhotoLibrarySurveySnapshotV1> { return this.#snapshot; }
+	async drain() { while (this.#pending) await this.#pending; }
+	snapshot() { return this.#snapshot; }
 	subscribe(listener: Listener): () => void {
 		if (typeof listener !== 'function') throw new TypeError('Survey requires a scalar observer.');
 		if (this.#listeners.size >= 64) throw new RangeError('Survey admits at most64 observers.');
@@ -154,7 +154,7 @@ export class PhotoLibrarySurveyV1 {
 		return () => { this.#listeners.delete(token); };
 	}
 
-	#reconcile(active: Active, receipt: Extract<PhotoLibraryCullReceiptV1, { outcome: 'saved' }>, advance: boolean): void {
+	#reconcile(active: Active, receipt: Extract<PhotoLibraryCullReceiptV1, { outcome: 'saved' }>, advance: boolean) {
 		const context = this.#context;
 		if (active.cancelled || active.epoch !== this.#epoch || !context || !Object.is(context.generation, active.context.generation)) return;
 		if (receipt.page === null) { this.#view = null; this.#notice = 'refresh-failed'; return; }
@@ -180,21 +180,21 @@ export class PhotoLibrarySurveyV1 {
 			focused: nextFocus(active.view, ids, active.photoId, advance) });
 		this.#notice = null;
 	}
-	#navigate(direction: 1 | -1): void {
+	#navigate(direction: 1 | -1) {
 		const view = this.#editable(); if (view.focused === null) return;
 		const focused = view.ids[view.ids.indexOf(view.focused) + direction];
 		if (focused) this.#publishView({ ...view, focused });
 	}
-	#publishView(view: View): void {
+	#publishView(view: View) {
 		this.#view = Object.freeze(view); this.#notice = null; this.#epoch++; this.#revision++; this.#notify();
 	}
 	#editable(): View { this.#idle(); if (!this.#view) throw new Error('Survey is closed.'); return this.#view; }
-	#idle(): void { if (this.#pending) throw new Error('A Survey cull is already pending.'); }
+	#idle() { if (this.#pending) throw new Error('A Survey cull is already pending.'); }
 	#unchangedAdmission(revision: number) {
 		if (revision !== this.#revision) throw new Error('Survey ownership changed during admission.');
 	}
-	#join(): Promise<void> { return this.#pending?.then(() => undefined, () => undefined) ?? Promise.resolve(); }
-	#notify(): void {
+	#join() { return this.#pending?.then(() => undefined, () => undefined) ?? Promise.resolve(); }
+	#notify() {
 		this.#snapshot = Object.freeze({ open: this.#view !== null,
 			capturedPhotoIds: this.#view?.captured ?? EMPTY, photoIds: this.#view?.ids ?? EMPTY,
 			removedPhotoIds: this.#view?.removed ?? EMPTY, focusedPhotoId: this.#view?.focused ?? null,

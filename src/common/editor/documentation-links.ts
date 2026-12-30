@@ -24,7 +24,7 @@ function normalizeDocumentationProductId(productId: string): DocumentationProduc
 	throw new RangeError(`Unsupported documentation product: ${normalized}.`);
 }
 
-export function documentationBaseUrl(productId: string): string {
+export function documentationBaseUrl(productId: string) {
 	return `${DOCUMENTATION_ORIGINS[normalizeDocumentationProductId(productId)]}${DOCUMENTATION_BASE_PATH}`;
 }
 
@@ -67,7 +67,7 @@ const DOCUMENTATION_DESTINATION_PATHS = Object.freeze({
  * A language the handbook does not publish takes the reader to English rather
  * than to a page that does not exist.
  */
-export function handbookLanguagePath(locale: string | undefined): string {
+export function handbookLanguagePath(locale: string | undefined) {
 	const segment = String(locale ?? '').toLowerCase();
 	return HANDBOOK_LANGUAGES.includes(segment) ? `/${segment}` : '';
 }
@@ -76,7 +76,7 @@ export function documentationUrl(
 	productId: string,
 	destination: DocumentationDestination,
 	locale?: string,
-): string {
+) {
 	const normalizedProductId = normalizeDocumentationProductId(productId);
 	if (!Object.hasOwn(DOCUMENTATION_DESTINATION_PATHS[normalizedProductId], destination)) {
 		throw new RangeError(`Unsupported documentation destination: ${destination}.`);

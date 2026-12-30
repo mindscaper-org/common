@@ -89,7 +89,7 @@ export class WaveformGpuRuntime {
 		}
 	}
 
-	dispose(): void {
+	dispose() {
 		if (this.disposed) return;
 		this.disposed = true;
 		this.surface.removeEventListener('webglcontextlost', this.onLost);
@@ -191,7 +191,7 @@ export class WaveformGpuRuntime {
 		this.colors.set(value, rgba); return rgba;
 	}
 
-	private clearResources(): void {
+	private clearResources() {
 		if (this.resources) {
 			const { gl, program, vao } = this.resources;
 			for (const entry of this.entries) gl.deleteBuffer(entry.buffer);

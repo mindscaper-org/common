@@ -15,7 +15,7 @@ export class EffectPlaybackRun {
 	constructor(private readonly reset: () => void,
 		private readonly render: (inputs: EffectInputs, output: EffectOutput, frames: number) => void) {}
 
-	process(inputs: EffectInputs, output: EffectOutput, runs?: Float32Array): void {
+	process(inputs: EffectInputs, output: EffectOutput, runs?: Float32Array) {
 		const frames = output[0]?.length ?? 0;
 		if (!frames) return;
 		if (!runs || runs.length === 1) {

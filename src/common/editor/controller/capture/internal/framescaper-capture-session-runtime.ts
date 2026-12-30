@@ -9,7 +9,7 @@ export function installCaptureSourceEndWatchers<Stream, Track>(
 	sources: readonly Readonly<CapturePreviewSource<Stream, Track>>[],
 	onEnded: (error: Error) => void | PromiseLike<void>,
 	observeInput?: FramescaperCaptureInputObserver,
-): readonly (() => void)[] {
+) {
 	return Object.freeze(sources.flatMap(({ track }) => {
 		const eventTarget = track as Readonly<{
 			readyState?: string; muted?: boolean;
@@ -52,7 +52,7 @@ export function captureSessionInputGain(value: unknown): number {
 	return value;
 }
 
-export function safelyStopCaptureClock(clock: Readonly<{ stop(nowMs: number): unknown }>, now: number): void {
+export function safelyStopCaptureClock(clock: Readonly<{ stop(nowMs: number): unknown }>, now: number) {
 	try { clock.stop(now); } catch { /* A concurrent stop already closed the clock. */ }
 }
 

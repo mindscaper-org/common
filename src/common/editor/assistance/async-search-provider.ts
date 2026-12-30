@@ -41,7 +41,7 @@ export interface AssistanceSemanticSearchSession {
 export function sameAssistanceSemanticSearchSession(
 	left: AssistanceSemanticSearchSession,
 	right: AssistanceSemanticSearchSession,
-): boolean {
+) {
 	return left.sessionVersion === right.sessionVersion && left.sessionId === right.sessionId
 		&& left.schemaFamily === right.schemaFamily && left.schemaVersion === right.schemaVersion
 		&& left.projectId === right.projectId && left.projectRevision === right.projectRevision
@@ -164,7 +164,7 @@ export function createAssistanceAsyncSearchCoordinator(options: Readonly<{
 			entries: normalizeEntries(output) });
 	};
 
-	return Object.freeze({ search, cancel, dispose(): void {
+	return Object.freeze({ search, cancel, dispose() {
 		if (disposed) return;
 		disposed = true;
 		cancel();

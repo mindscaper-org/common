@@ -8,7 +8,7 @@ export function createOverwriteCutCatalog() {
 	const pending: { trackId: string; cut: OverwriteInterval }[] = [];
 	return {
 		pending,
-		append(trackId: string, cut: OverwriteInterval): void {
+		append(trackId: string, cut: OverwriteInterval) {
 			let trackCuts = byTrack.get(trackId);
 			if (!trackCuts) {
 				trackCuts = new Map();

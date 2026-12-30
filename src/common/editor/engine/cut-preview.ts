@@ -55,13 +55,13 @@ interface CachedCutPreview {
 const cachedPreviews = new WeakMap<EngineRuntimeHost, CachedCutPreview>();
 const pendingPreviews = new WeakMap<EngineRuntimeHost, AbortController>();
 
-export function cancelCutPreviewPreparation(engine: EngineRuntimeHost): void {
+export function cancelCutPreviewPreparation(engine: EngineRuntimeHost) {
 	const pending = pendingPreviews.get(engine);
 	pendingPreviews.delete(engine);
 	pending?.abort();
 }
 
-export function discardCachedCutPreview(engine: EngineRuntimeHost): void { cachedPreviews.delete(engine); }
+export function discardCachedCutPreview(engine: EngineRuntimeHost) { cachedPreviews.delete(engine); }
 
 function currentInputs(engine: EngineRuntimeHost, inputs: CutPreviewInputs) {
 	return engine.project === inputs.project && engine.sources === inputs.sources && engine.chunkSources === inputs.chunkSources
@@ -83,7 +83,7 @@ function sessionFor(engine: EngineRuntimeHost) {
 	return session?.graph === engine.graph ? session : undefined;
 }
 
-export function isCutPreviewActive(engine: EngineRuntimeHost): boolean {
+export function isCutPreviewActive(engine: EngineRuntimeHost) {
 	return Boolean(sessionFor(engine));
 }
 
@@ -95,7 +95,7 @@ function pausedSessionFor(engine: EngineRuntimeHost) {
 		? session : null;
 }
 
-export function isCutPreviewPaused(engine: EngineRuntimeHost): boolean {
+export function isCutPreviewPaused(engine: EngineRuntimeHost) {
 	return Boolean(pausedSessionFor(engine));
 }
 
@@ -128,7 +128,7 @@ export function pauseCutPreview(engine: EngineRuntimeHost): number | null {
 	return pausedPosition;
 }
 
-export function releaseCutPreview(engine: EngineRuntimeHost): void {
+export function releaseCutPreview(engine: EngineRuntimeHost) {
 	const session = sessions.get(engine);
 	if (!session || session.pausedGeneration !== engine.scrubGeneration || session.project !== engine.project) sessions.delete(engine);
 }

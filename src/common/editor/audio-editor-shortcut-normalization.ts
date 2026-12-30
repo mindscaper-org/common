@@ -26,7 +26,7 @@ const KEY_ALIASES: ReadonlyMap<string, string> = new Map([
 const MODIFIER_ORDER = Object.freeze(['Ctrl', 'Meta', 'Alt', 'Shift']);
 const MODIFIERS: ReadonlySet<string> = new Set(MODIFIER_ORDER);
 
-export function normalizeAudioEditorShortcut(binding: string): string {
+export function normalizeAudioEditorShortcut(binding: string) {
 	if (!isNonBlankString(binding)) {
 		throw new TypeError('shortcut binding must be a non-empty string.');
 	}
@@ -57,7 +57,7 @@ export function audioEditorShortcutParts(binding: string): AudioEditorShortcutPa
 	return Object.freeze({ key: parts.key, modifiers: Object.freeze(parts.modifiers) });
 }
 
-export function audioEditorShortcutConflictKey(binding: string): string {
+export function audioEditorShortcutConflictKey(binding: string) {
 	const parts = audioEditorShortcutParts(binding);
 	const key = parts.key.toLowerCase();
 	const modifiers = new Set(parts.modifiers.map((modifier) => modifier.toLowerCase()));

@@ -165,11 +165,11 @@ export class PhotoLibraryDevelopPresentationKernelV1 {
 	#snapshot: PhotoDevelopPresentationSnapshotV2 = Object.freeze({ status: 'idle', before: null, after: null, extent: null, error: null });
 	#listener: ((value: PhotoDevelopPresentationSnapshotV2) => void) | null = null;
 	constructor(profile: PhotoDevelopPresentationProfileV1, value: PhotoDevelopPresentationPortsKernelV1) { assertProfile(profile); this.#profile = profile; this.#ports = ports(profile, value); }
-	snapshot(): PhotoDevelopPresentationSnapshotV2 { return this.#snapshot; }
+	snapshot() { return this.#snapshot; }
 	subscribe(listener: (value: PhotoDevelopPresentationSnapshotV2) => void): () => void {
 		this.#listener = listener; listener(this.#snapshot); return () => { if (this.#listener === listener) this.#listener = null; };
 	}
-	setView(value: PhotoDevelopPresentationViewKernelV1): void {
+	setView(value: PhotoDevelopPresentationViewKernelV1) {
 		if (this.#closed || this.#failure) return;
 		const view = preparePhotoDevelopPresentationViewForProfileV1(this.#profile, value);
 		if (this.#closed || this.#failure) return;
@@ -177,8 +177,8 @@ export class PhotoLibraryDevelopPresentationKernelV1 {
 		if (this.#closed || this.#failure || this.#view !== view) return;
 		this.#targets = view; this.#publish({ status: 'pending', before: null, after: null, extent: null, error: null }); this.#wake();
 	}
-	async drain(): Promise<void> { while (this.#pending) await this.#pending; if (this.#failure) throw this.#failure.value; }
-	pause(): Promise<void> {
+	async drain() { while (this.#pending) await this.#pending; if (this.#failure) throw this.#failure.value; }
+	pause() {
 		this.#view = null;
 		if (this.#pausing) return this.#pausing;
 		let resolve!: () => void, reject!: (error: unknown) => void;
@@ -188,20 +188,20 @@ export class PhotoLibraryDevelopPresentationKernelV1 {
 		void paused.then(() => { if (this.#pausing === paused) this.#pausing = null; this.#wake(); }, () => { if (this.#pausing === paused) this.#pausing = null; });
 		return paused;
 	}
-	close(): Promise<void> {
+	close() {
 		if (this.#closing) return this.#closing;
 		let resolve!: () => void, reject!: (error: unknown) => void;
 		this.#closing = new Promise((done, fail) => { resolve = done; reject = fail; });
 		this.#closed = true; this.#listener = null; void this.pause().then(resolve, reject); return this.#closing;
 	}
-	#finishPause(): void {
+	#finishPause() {
 		this.#clear();
 		const queued = !this.#closed && !this.#failure ? this.#view : null;
 		if (queued) this.#targets = queued;
 		this.#publish({ status: queued ? 'pending' : 'idle', before: null, after: null, extent: null, error: null });
 		if (this.#failure) throw this.#failure.value;
 	}
-	#wake(): void {
+	#wake() {
 		if (this.#closed || this.#failure || this.#pausing || this.#pending || !this.#view) return;
 		const view = this.#view, active = new AbortController(); this.#active = active;
 		let resolve!: () => void;
@@ -238,7 +238,7 @@ export class PhotoLibraryDevelopPresentationKernelV1 {
 		}
 		return this.#preview(view, signal);
 	}
-	async #preview(view: Readonly<PhotoDevelopPresentationViewKernelV1>, signal: AbortSignal): Promise<void> {
+	async #preview(view: Readonly<PhotoDevelopPresentationViewKernelV1>, signal: AbortSignal) {
 		if (!this.#ports.readPreview) throw new Error('Cached Develop preview input is unavailable.');
 		const options = { signal, ...(this.#profile === 'current4' && { expectedRevision: view.revision! }) };
 		const result = await this.#ports.readPreview(view.photoId, 'fit-screen', options); check(signal);
@@ -317,17 +317,17 @@ export class PhotoLibraryDevelopPresentationKernelV1 {
 		});
 		check(signal); return completed;
 	}
-	#remember(value: unknown): void {
+	#remember(value: unknown) {
 		if (!this.#failure) this.#failure = Object.freeze({ value });
 		else if (!Object.is(this.#failure.value, value)) this.#failure = Object.freeze({ value: new AggregateError([this.#failure.value, value], 'Develop retirement failed.', { cause: value }) });
 	}
-	#clear(primary?: unknown): void {
+	#clear(primary?: unknown) {
 		const targets = this.#targets; this.#targets = null; if (!targets) return;
 		for (const canvas of [targets.before, targets.after, ...(targets.overlay ? [targets.overlay] : [])]) {
 			try { this.#ports.clear(canvas); } catch (error) { if (arguments.length !== 0) this.#remember(primary); this.#remember(error); }
 		}
 	}
-	#publish(update: Partial<PhotoDevelopPresentationSnapshotV2>): void {
+	#publish(update: Partial<PhotoDevelopPresentationSnapshotV2>) {
 		this.#snapshot = Object.freeze({ ...this.#snapshot, ...update });
 		try { this.#listener?.(this.#snapshot); } catch (error) { this.#remember(error); }
 	}

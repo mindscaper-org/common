@@ -136,7 +136,7 @@ export interface MotionRenderHandle<Result> {
 }
 interface PendingRender { readonly controller: AbortController; run(): Promise<void> }
 
-export function createMotionRenderQueue(options: Readonly<{ maximumQueuedJobs?: number }> = {}): MotionRenderQueue {
+export function createMotionRenderQueue(options: Readonly<{ maximumQueuedJobs?: number }> = {}) {
 	return new MotionRenderQueue(options.maximumQueuedJobs ?? 4);
 }
 
@@ -170,7 +170,7 @@ export class MotionRenderQueue {
 		return Object.freeze({ completion, cancel() { controller.abort(new DOMException('Cancelled motion render', 'AbortError')); } });
 	}
 
-	async #drain(): Promise<void> {
+	async #drain() {
 		try {
 			while (this.#pending.length > 0) {
 				this.#active = this.#pending.shift()!;
@@ -180,7 +180,7 @@ export class MotionRenderQueue {
 		} finally { this.#draining = null; }
 	}
 
-	close(): Promise<void> {
+	close() {
 		this.#closed = true;
 		const reason = new DOMException('Motion render queue closed', 'AbortError');
 		this.#active?.controller.abort(reason);

@@ -70,7 +70,7 @@ const REVIEWED_ROWS = new WeakMap<object, ReviewedAssistanceSourceTimeRowsV1>();
 export function matchesLocalAssistanceSelectedVideoSourceTimeFenceV1(
 	descriptor: unknown,
 	fence: LocalAssistanceSelectedVideoSourceTimeFenceV1,
-): boolean {
+) {
 	if (!isNonArrayObject(descriptor)
 		|| ArrayBuffer.isView(descriptor)) return false;
 	const row = descriptor as Readonly<Record<string, unknown>>;

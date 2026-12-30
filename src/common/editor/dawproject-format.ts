@@ -31,7 +31,7 @@ export type DawprojectParameterUnit =
 const DAWPROJECT_FILE_PATTERN = /\.dawproject$/iu;
 const RATIONAL_MAXIMUM_DENOMINATOR = 1_000_000;
 
-export function isDawprojectFileName(value: unknown): boolean {
+export function isDawprojectFileName(value: unknown) {
 	return typeof value === 'string' && DAWPROJECT_FILE_PATTERN.test(terminalSegment(value));
 }
 
@@ -40,7 +40,7 @@ export function isDawprojectFileName(value: unknown): boolean {
 export class DawprojectIdAllocator {
 	readonly #ids = new Map<string, string>();
 
-	id(...parts: string[]): string {
+	id(...parts: string[]) {
 		const key = JSON.stringify(parts);
 		let id = this.#ids.get(key);
 		if (id === undefined) {
@@ -50,17 +50,17 @@ export class DawprojectIdAllocator {
 		return id;
 	}
 
-	has(...parts: string[]): boolean {
+	has(...parts: string[]) {
 		return this.#ids.has(JSON.stringify(parts));
 	}
 }
 
 /** Soundscaper pan is -1..1 around centre; DAWproject's normalized pan is 0..1 around 0.5. */
-export function panToNormalized(pan: number): number {
+export function panToNormalized(pan: number) {
 	return clamp((clamp(pan, -1, 1) + 1) / 2, 0, 1);
 }
 
-export function normalizedToPan(value: number): number {
+export function normalizedToPan(value: number) {
 	return clamp(value * 2 - 1, -1, 1);
 }
 
@@ -130,7 +130,7 @@ export function rationalFromDouble(value: number, maximumDenominator = RATIONAL_
 	return Object.freeze({ num: negative ? -num : num, den });
 }
 
-export function rationalToNumber(value: Readonly<{ num: number; den: number }> | number): number {
+export function rationalToNumber(value: Readonly<{ num: number; den: number }> | number) {
 	return typeof value === 'number' ? value : value.num / value.den;
 }
 
@@ -139,7 +139,7 @@ export function rationalToNumber(value: Readonly<{ num: number; den: number }> |
  * file name reduced to a portable character set, and a counter so two sources
  * called `take.wav` never overwrite each other.
  */
-export function mediaEntryName(kind: 'audio' | 'video', index: number, name: string, extension: string): string {
+export function mediaEntryName(kind: 'audio' | 'video', index: number, name: string, extension: string) {
 	const base = String(name ?? '')
 		.replace(/\.[^.]+$/u, '')
 		.replaceAll(/[^\w.-]+/gu, '-')
@@ -150,18 +150,18 @@ export function mediaEntryName(kind: 'audio' | 'video', index: number, name: str
 }
 
 /** Normalize a `File path` the way readers must: forward slashes, no leading `./`. */
-export function normalizeEntryPath(path: string): string {
+export function normalizeEntryPath(path: string) {
 	return String(path ?? '')
 		.replaceAll('\\', '/')
 		.replace(/^(?:\.\/)+/u, '')
 		.replace(/^\/+/u, '');
 }
 
-export function entryBaseName(path: string): string {
+export function entryBaseName(path: string) {
 	return terminalSegment(normalizeEntryPath(path));
 }
 
-export function clamp(value: number, minimum: number, maximum: number): number {
+export function clamp(value: number, minimum: number, maximum: number) {
 	return clampUpperFirst(value, minimum, maximum);
 }
 

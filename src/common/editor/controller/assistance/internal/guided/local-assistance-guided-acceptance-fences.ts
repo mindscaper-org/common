@@ -31,7 +31,7 @@ export function primitiveFence(
 	workflow: AssistanceWorkflowV1,
 	range: SourceRange,
 	occurrenceIds: readonly string[] = range.occurrenceIds,
-): AssistanceSelectionFence {
+) {
 	return validateAssistanceSelectionFence({
 		projectId: workflow.fence.projectId, schemaFamily: workflow.fence.schemaFamily,
 		schemaVersion: workflow.fence.schemaVersion,
@@ -50,7 +50,7 @@ export function primitiveFence(
 export function assertCurrentFence(
 	currentSelectionFence: (sourceId: string) => unknown,
 	expected: AssistanceSelectionFence,
-): void {
+) {
 	const current = validateAssistanceSelectionFence(currentSelectionFence(expected.sourceId));
 	if (!sameAssistanceSelectionFence(expected, current)) throw new AssistanceProposalStaleError();
 }
@@ -72,6 +72,6 @@ export function exactRecord(
 	return row;
 }
 
-export function same(left: unknown, right: unknown): boolean {
+export function same(left: unknown, right: unknown) {
 	return sameJsonRepresentation(left, right);
 }

@@ -79,13 +79,13 @@ export function configureDesktopStorage(options: DesktopStorageBootstrapOptions)
 		portable: portableRoot !== null,
 		xdgEnabled: enabled,
 		renderInputRoot,
-		projectsDirectory(): Promise<string | null> {
+		projectsDirectory() {
 			return isolated || portableRoot !== null ? Promise.resolve(null) : resolveDesktopProjectsDirectory({
 				platform: options.platform, homePath: app.getPath('home'),
 				configHomePath: legacyAppData, environment,
 			});
 		},
-		prepareBeforeReady(): void {
+		prepareBeforeReady() {
 			if (prepared) return;
 			for (const path of new Set([paths.dataRoot, paths.stateRoot, paths.sessionDataRoot])) {
 				assertLocalDesktopStorage(path);
@@ -118,7 +118,7 @@ export function configureDesktopStorage(options: DesktopStorageBootstrapOptions)
 			app.commandLine.appendSwitch('disk-cache-dir', join(cacheRoot, 'chromium'));
 			prepared = true;
 		},
-		async migrate(): Promise<void> {
+		async migrate() {
 			if (isolated || portableRoot !== null) return;
 			if (!prepared) throw new Error('Desktop storage must be prepared under the single-instance lock before ready.');
 			const { configRoot, sessionDataRoot, dataRoot, cacheRoot, stateRoot, projectLibraryAppData } = migrationPaths;

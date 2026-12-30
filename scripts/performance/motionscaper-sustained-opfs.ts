@@ -99,13 +99,13 @@ export function installMotionSustainedOpfs({ directoryName }: { directoryName: s
 		} };
 	} });
 }
-export async function prepareMotionSustainedDestination(page: Page, name: string): Promise<void> {
+export async function prepareMotionSustainedDestination(page: Page, name: string) {
 	await page.evaluate(name => (globalThis as DestinationScope).__motionSustainedDestination.prepare(name), name);
 }
-export async function snapshotMotionSustainedDestination(page: Page): Promise<MotionSustainedDestinationSnapshot> {
+export async function snapshotMotionSustainedDestination(page: Page) {
 	return page.evaluate(() => (globalThis as DestinationScope).__motionSustainedDestination.snapshot());
 }
-export async function cleanupMotionSustainedDestination(page: Page): Promise<MotionSustainedDestinationSnapshot> {
+export async function cleanupMotionSustainedDestination(page: Page) {
 	return page.evaluate(() => (globalThis as DestinationScope).__motionSustainedDestination.cleanup());
 }
 export async function readMotionSustainedDestination(page: Page, name: string, destinationPath: string) {

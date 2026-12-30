@@ -234,7 +234,7 @@ function recoverDocument(database: unknown,
 		get issues() { return report.items.map(item => ({ code: item.code, level: item.severity, message: item.message })); } };
 }
 
-export function addAudacityPartialBlockLosses(report: RecoveryReport, losses: readonly BlockLoss[], nonFiniteBySpan: ReadonlyMap<number, number>): void {
+export function addAudacityPartialBlockLosses(report: RecoveryReport, losses: readonly BlockLoss[], nonFiniteBySpan: ReadonlyMap<number, number>) {
 	for (const loss of losses) {
 		const nonFinite = nonFiniteBySpan.get(loss.originalFrames)!;
 		if (loss.unavailableFrames || nonFinite) addAup4CompatibilityItem(report, blockLossItem(loss, nonFinite));

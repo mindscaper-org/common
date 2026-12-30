@@ -17,7 +17,7 @@ export function frameBounds(options: FrameConversionOptions): {
 	return { minimumFrame, maximumFrame };
 }
 
-export function normalizeSampleRate(value: unknown): number {
+export function normalizeSampleRate(value: unknown) {
 	const sampleRate = Number(value ?? AUDIO_EDITOR_SAMPLE_RATE);
 	if (!isSafeIntegerInRange(sampleRate, 1)) {
 		throw new RangeError('sampleRate must be a positive safe integer.');
@@ -25,7 +25,7 @@ export function normalizeSampleRate(value: unknown): number {
 	return sampleRate;
 }
 
-export function validateSourceChannels(channels: readonly NumericChannel[]): number {
+export function validateSourceChannels(channels: readonly NumericChannel[]) {
 	if (!Array.isArray(channels) || !channels.length) {
 		throw new TypeError('sourceChannels must contain at least one channel.');
 	}
@@ -49,35 +49,35 @@ export function fadeEnvelope(
 	fadeOutFrames: number,
 	fadeInShape?: ClipFadeShape,
 	fadeOutShape?: ClipFadeShape,
-): number {
+) {
 	return evaluateClipFadeAt(localFrame, durationFrames, fadeInFrames, 'in', fadeInShape)
 		* evaluateClipFadeAt(localFrame, durationFrames, fadeOutFrames, 'out', fadeOutShape);
 }
 
-export function clampedLocalFrame(value: unknown, durationFrames: number, name: string): number {
+export function clampedLocalFrame(value: unknown, durationFrames: number, name: string) {
 	return clamp(Math.round(finiteNumber(value, name)), 0, durationFrames);
 }
 
-export function addFrames(startFrame: number, durationFrames: number, name: string): number {
+export function addFrames(startFrame: number, durationFrames: number, name: string) {
 	if (durationFrames > MAXIMUM_FRAME - startFrame) throw new RangeError(`${name} exceeds the safe frame range.`);
 	return startFrame + durationFrames;
 }
 
-export function nonNegativeSafeInteger(value: unknown, name: string): number {
+export function nonNegativeSafeInteger(value: unknown, name: string) {
 	return requireNonNegativeSafeInteger(value, name);
 }
 
-export function positiveSafeInteger(value: unknown, name: string): number {
+export function positiveSafeInteger(value: unknown, name: string) {
 	return requirePositiveSafeInteger(value, name);
 }
 
-export function positiveFiniteNumber(value: unknown, name: string): number {
+export function positiveFiniteNumber(value: unknown, name: string) {
 	const number = finiteNumber(value, name);
 	if (number <= 0) throw new RangeError(`${name} must be positive.`);
 	return number;
 }
 
-export function finiteNumber(value: unknown, name: string): number {
+export function finiteNumber(value: unknown, name: string) {
 	const number = Number(value);
 	if (!Number.isFinite(number)) throw new TypeError(`${name} must be finite.`);
 	return number;

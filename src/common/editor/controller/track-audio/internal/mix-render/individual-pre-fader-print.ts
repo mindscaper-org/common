@@ -10,7 +10,7 @@ import { clipRackTrackInputChannelCounts, rackSignalChannelCount } from '../../.
 import { isControllerPcmSource, type ControllerProject, type ControllerTrack, type MutableControllerProject } from '../../track-domain-types.ts';
 
 /** A retained pre-fader tap needs a print before the controls that distinguish both taps. */
-export function individualPreFaderPrintWidth(project: ControllerProject, track: ControllerTrack, renderEffects = true): number | null {
+export function individualPreFaderPrintWidth(project: ControllerProject, track: ControllerTrack, renderEffects = true) {
 	return prepareIndividualPreFaderPrint(project).width(track, renderEffects);
 }
 
@@ -70,7 +70,7 @@ export function prepareIndividualPreFaderPrint(project: ControllerProject, prepa
 type IndividualCaptureProject = Pick<MutableControllerProject, 'tracks' | 'clips' | 'sources'>
 	& Record<string, unknown> & { mixer: unknown };
 
-export function prepareIndividualPreFaderSnapshot(snapshot: IndividualCaptureProject, trackId: string, width: number, includeTrackPan = true): void {
+export function prepareIndividualPreFaderSnapshot(snapshot: IndividualCaptureProject, trackId: string, width: number, includeTrackPan = true) {
 	snapshot.tracks = snapshot.tracks.map(track => track.id === trackId ? { ...track, gain: 1, pan: 0 } : track);
 	snapshot.automationLanes = automationLanes(snapshot).filter(lane => !isTrackStripLane(lane, trackId));
 	// Mono is captured through the neutral stereo panner then folded back with the
@@ -94,7 +94,7 @@ export function retainIndividualStripControls(track: ControllerTrack): Record<st
 }
 
 export function individualPrintLaneCommands(project: ControllerProject, sourceId: string, targetId: string,
-	createId: (prefix: string) => string): AudioEditorCommand[] {
+	createId: (prefix: string) => string) {
 	return printLaneCommands(automationLanes(project), sourceId, targetId, createId);
 }
 

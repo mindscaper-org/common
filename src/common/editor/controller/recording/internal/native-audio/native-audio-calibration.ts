@@ -142,7 +142,7 @@ export function normalizeNativeAudioCalibrationIdentity(
  * it: labels change with a driver update and would silently orphan a valid
  * measurement, and nothing outside main is allowed to hold a device path.
  */
-export function nativeAudioCalibrationKey(identity: unknown): string {
+export function nativeAudioCalibrationKey(identity: unknown) {
 	const normalized = normalizeNativeAudioCalibrationIdentity(identity);
 	return NATIVE_AUDIO_CALIBRATION_KEY_PREFIX + JSON.stringify(
 		NATIVE_AUDIO_CALIBRATION_MEMBERS.map((member) => normalized[member]),
@@ -284,7 +284,7 @@ export function applyNativeAudioCalibration<Routing extends RecordingRoutingLike
 }
 
 /** The same source key the Web Core recording path already stores offsets under. */
-export function nativeAudioCalibrationSourceKey(identity: unknown): string {
+export function nativeAudioCalibrationSourceKey(identity: unknown) {
 	const normalized = normalizeNativeAudioCalibrationIdentity(identity);
 	if (!normalized.inputDeviceId) {
 		throw new TypeError('A native audio calibration source key requires an input endpoint.');

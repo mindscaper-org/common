@@ -31,7 +31,7 @@ export function armElectronEditingCompletion({ buttonLabel, surface }: {
 	let qualifiedPaints: Map<PaintedCanvas, object> | null = null;
 	let generation = 0;
 	const callbacks = {
-		frame(time: number): void {
+		frame(time: number) {
 			if (metrics.finished) { observer.disconnect(); return; }
 			if (metrics.start !== null) {
 				if (previous !== null) metrics.frames.push(time - previous);
@@ -92,7 +92,7 @@ export function armElectronEditingCompletion({ buttonLabel, surface }: {
 			const epoch = generation;
 			requestAnimationFrame(() => callbacks.boundary(current, epoch, 2));
 		},
-		click(event: Event): void {
+		click(event: Event) {
 			const button = event.target instanceof Element ? event.target.closest('button') : null;
 			if (button?.textContent?.trim() !== buttonLabel) return;
 			for (const canvas of document.querySelectorAll<PaintedCanvas>('canvas.clip-body__waveform')) {

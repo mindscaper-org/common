@@ -9,6 +9,6 @@
  * version a receiving DAW shows, which is why "unknown" is preferred to a
  * crash or an invented number.
  */
-export function applicationVersion(): string {
+export function applicationVersion() {
 	return typeof __SCAPE_VERSION__ === 'string' && __SCAPE_VERSION__ ? __SCAPE_VERSION__ : 'unknown';
 }

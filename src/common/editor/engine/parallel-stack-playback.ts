@@ -33,52 +33,52 @@ const sourceStartTimes = new WeakMap<ProjectGraph, number>();
 const workerCounts = new WeakMap<ProjectGraph, number>();
 const endFrameWriters = new WeakMap<ProjectGraph, (frame: number) => void>();
 
-export function registerParallelStackEndFrame(graph: ProjectGraph, write: (frame: number) => void): void {
+export function registerParallelStackEndFrame(graph: ProjectGraph, write: (frame: number) => void) {
 	endFrameWriters.set(graph, write);
 }
 
-export function setParallelStackEndFrame(graph: ProjectGraph, frame: () => number): void {
+export function setParallelStackEndFrame(graph: ProjectGraph, frame: () => number) {
 	const write = endFrameWriters.get(graph);
 	if (write && !graph.abortController.signal.aborted) write(frame());
 }
 
-export function setParallelStackSourceStartTime(graph: ProjectGraph, time: number, workerCount?: number): void {
+export function setParallelStackSourceStartTime(graph: ProjectGraph, time: number, workerCount?: number) {
 	sourceStartTimes.set(graph, time);
 	if (workerCount !== undefined) workerCounts.set(graph, workerCount);
 }
 
-export function parallelStackWorkerCount(graph: ProjectGraph): number | undefined { return workerCounts.get(graph); }
+export function parallelStackWorkerCount(graph: ProjectGraph) { return workerCounts.get(graph); }
 
-export function parallelStackSourceStartTime(graph: ProjectGraph, requestedTime: number): number {
+export function parallelStackSourceStartTime(graph: ProjectGraph, requestedTime: number) {
 	return Math.max(requestedTime, sourceStartTimes.get(graph) ?? requestedTime);
 }
 
 /** The owning controller supplies browser resources; render/export engines have no registration. */
 export function registerParallelStackPlayback(engine: object, factory: ParallelStackPlaybackFactory,
-	enabled: () => boolean = () => true, dispose?: () => void): void {
+	enabled: () => boolean = () => true, dispose?: () => void) {
 	disposeParallelStackPlayback(engine);
 	registrations.set(engine, { factory, enabled, dispose, pending: null });
 }
 
 /** A replacement prepares independently; aborting it must not retire the running registration. */
-export function inheritParallelStackPlayback(engine: object, candidate: object): void {
+export function inheritParallelStackPlayback(engine: object, candidate: object) {
 	const registration = registrations.get(engine);
 	if (registration) registrations.set(candidate, { ...registration, dispose: undefined, pending: null });
 }
 
-export function parallelStackPlaybackEnabled(engine: object): boolean { return registrations.get(engine)?.enabled() ?? false; }
+export function parallelStackPlaybackEnabled(engine: object) { return registrations.get(engine)?.enabled() ?? false; }
 
-export function parallelStackPreparationPending(engine: object): boolean {
+export function parallelStackPreparationPending(engine: object) {
 	return Boolean(registrations.get(engine)?.pending);
 }
 
-export function cancelParallelStackPreparation(engine: object): void {
+export function cancelParallelStackPreparation(engine: object) {
 	const registration = registrations.get(engine);
 	registration?.pending?.abort();
 	if (registration) registration.pending = null;
 }
 
-export function disposeParallelStackPlayback(engine: object): void {
+export function disposeParallelStackPlayback(engine: object) {
 	cancelParallelStackPreparation(engine);
 	registrations.get(engine)?.dispose?.();
 	registrations.delete(engine);

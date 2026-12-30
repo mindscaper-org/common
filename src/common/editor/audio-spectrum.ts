@@ -47,7 +47,7 @@ function hannWeight(index: number, size: number) {
 	return size < 3 ? 1 : 0.5 - 0.5 * Math.cos(2 * Math.PI * index / (size - 1));
 }
 
-export function amplitudeToDb(amplitude: number): number {
+export function amplitudeToDb(amplitude: number) {
 	return amplitude > 0 ? Math.max(ANALYSIS_FLOOR_DB, 20 * Math.log10(amplitude)) : ANALYSIS_FLOOR_DB;
 }
 

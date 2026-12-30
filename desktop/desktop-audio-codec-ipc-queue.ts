@@ -75,7 +75,7 @@ export class DesktopAudioCodecIpcQueue<Owner extends object> {
 		return jobs.length > 0;
 	}
 
-	dispose(): Promise<void> {
+	dispose() {
 		if (this.#disposal !== null) return this.#disposal;
 		const completion = createCompletion<void>();
 		this.#disposal = completion.promise;
@@ -90,7 +90,7 @@ export class DesktopAudioCodecIpcQueue<Owner extends object> {
 		if (!job.active) this.#finish(job, true, job.controller.signal.reason);
 	}
 
-	#drain(): void {
+	#drain() {
 		if (this.#disposal !== null) return;
 		for (const job of [...this.#waiting]) {
 			if (this.#active >= this.#limits.total) break;
@@ -111,7 +111,7 @@ export class DesktopAudioCodecIpcQueue<Owner extends object> {
 		}
 	}
 
-	#finish(job: Job<Owner>, failed: boolean, value: unknown): void {
+	#finish(job: Job<Owner>, failed: boolean, value: unknown) {
 		if (this.#jobs.get(job.id) !== job) return;
 		this.#jobs.delete(job.id);
 		this.#inputBytes -= job.inputBytes;

@@ -30,7 +30,7 @@ export function refused(code: PluginHostRefusalCode, message: string): PluginHos
 	return Object.freeze({ status: 'refused', code, message });
 }
 
-export function assertBinaryDigest(value: unknown): string {
+export function assertBinaryDigest(value: unknown) {
 	if (typeof value !== 'string' || !SHA256.test(value)) {
 		throw new HelperContractViolationError('unsafe-grant',
 			'A plug-in host request must name its binary by lowercase SHA-256 digest.');
@@ -45,7 +45,7 @@ export function assertPluginFormat(value: unknown): HelperEffectPluginFormat {
 	return value as HelperEffectPluginFormat;
 }
 
-export function safely(operation: () => void): void {
+export function safely(operation: () => void) {
 	// A host that is already gone cannot fail harder for being told again: the
 	// teardown was the point, and there is no reply left to act on.
 	try {
@@ -53,6 +53,6 @@ export function safely(operation: () => void): void {
 	} catch (_error) { /* deliberately not surfaced */ }
 }
 
-export function describeError(error: unknown): string {
+export function describeError(error: unknown) {
 	return thrownValueMessage(error);
 }

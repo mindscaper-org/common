@@ -4,7 +4,7 @@
 
 export async function awaitAssistanceCleanupPhases(
 	phases: readonly (readonly (() => void | Promise<void>)[])[],
-): Promise<void> {
+) {
 	const failures: unknown[] = [];
 	for (const phase of phases) {
 		const results = await Promise.allSettled(phase.map((run) => Promise.resolve().then(run)));

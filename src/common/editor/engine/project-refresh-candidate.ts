@@ -66,7 +66,7 @@ export function createProjectRefreshCandidate(engine: EngineRuntimeHost, project
 			promoted = true;
 			return previousMeter && previousMeter !== replacementMeter ? () => previousMeter.dispose() : undefined;
 		},
-		dispose(): void {
+		dispose() {
 			if (promoted || disposed) return;
 			disposed = true;
 			candidate[ENGINE_CANCEL_SCRUB]();

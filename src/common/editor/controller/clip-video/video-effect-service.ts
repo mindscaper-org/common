@@ -71,7 +71,7 @@ export interface AddVideoEffectOptions {
 	readonly index?: number;
 }
 
-export function videoEffectGestureKey(clipId: string, effectId: string): string {
+export function videoEffectGestureKey(clipId: string, effectId: string) {
 	return JSON.stringify([clipId, effectId]);
 }
 

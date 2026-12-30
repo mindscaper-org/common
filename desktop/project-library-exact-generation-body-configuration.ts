@@ -32,7 +32,7 @@ export interface FramescaperDesktopProjectLibraryExactGenerationBodyConfiguratio
 export function framescaperDesktopExactConfiguredBody(
 	configuration: FramescaperDesktopProjectLibraryExactGenerationBodyConfiguration,
 	value: unknown,
-): Readonly<FramescaperDesktopExactBodyDescriptor> {
+) {
 	return configuration.validateBodyDescriptor?.(value, configuration.label)
 		?? validateFramescaperDesktopExactBody(value, configuration.label);
 }

@@ -14,7 +14,7 @@ export interface OwnedStemRenderResources {
 }
 
 /** Private factories need the same offline and retry resources as the existing producer. Missing injected ports retain sequential execution. */
-export function supportsOwnedStemRendering(resources: OwnedStemRenderResources): boolean {
+export function supportsOwnedStemRendering(resources: OwnedStemRenderResources) {
 	if (!resources?.snapshot || !resources.realtime || !resources.encoding || typeof resources.normalizeProjectSampleRate !== 'function') return false;
 	if (resources.suppliedSnapshotRenderer && typeof resources.suppliedSnapshotRenderer.createOwnedEntryRenderer !== 'function') return false;
 	const snapshot = resources.snapshot; const encoding = resources.encoding; const realtime = resources.realtime;

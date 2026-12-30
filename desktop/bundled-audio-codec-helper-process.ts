@@ -120,7 +120,7 @@ export async function createBundledAudioCodecHelperWorker(options: Readonly<{
 		contractVersion: 1, type: 'ready', target: configuration.target, codec: configuration.codec,
 	}));
 	return Object.freeze({
-		handleMessage(value: unknown): void {
+		handleMessage(value: unknown) {
 			if (phase !== 'ready') {
 				phase = 'failed';
 				options.exit(1);

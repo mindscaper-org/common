@@ -64,7 +64,7 @@ function effectOffset(mailbox: SharedParallelStackEffectMailbox, index: number) 
 }
 
 /** Validate the cloned mailbox before a worker announces it is ready. */
-export function validateParallelStackEffectMailbox(mailbox: SharedParallelStackEffectMailbox, expectedEffects: number): void {
+export function validateParallelStackEffectMailbox(mailbox: SharedParallelStackEffectMailbox, expectedEffects: number) {
 	views(mailbox);
 	if (mailbox.effectCount !== expectedEffects) throw new RangeError('Parallel effect mailbox does not match the graph.');
 }

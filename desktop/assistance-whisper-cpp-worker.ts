@@ -103,7 +103,7 @@ export function createAssistanceWhisperCppWorkerSpawnerV1(
 		let termination: Promise<void> | null = null;
 		return Object.freeze({
 			completion,
-			terminate(): Promise<void> {
+			terminate() {
 				if (termination) return termination;
 				controller.abort(new DOMException('The whisper.cpp worker was terminated.', 'AbortError'));
 				termination = completion.then(() => undefined, () => undefined);

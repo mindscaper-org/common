@@ -55,7 +55,7 @@ export async function prepareAudioExportBlobWithWarning(
 
 export function admitAudioExportBlobWithWarning(
 	blob: unknown, label = 'Audio export', maximumBytes?: unknown, options: FileSizeWarningOptions = {},
-): Promise<Blob> {
+) {
 	return prepareAudioExportBlobWithWarning({ blob }, label, maximumBytes, options);
 }
 

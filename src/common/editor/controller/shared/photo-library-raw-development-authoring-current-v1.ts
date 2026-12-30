@@ -92,7 +92,7 @@ export class PhotoLibraryRawDevelopmentAuthoringCurrentV1 {
 		const mode = this.#binding.develop.processVersion === 4 ? this.#binding.develop.rawDevelopment.mode : 'canonical';
 		this.#view = Object.freeze({ mode, ready: null, working: true, failed: false, closed: false });
 	}
-	snapshot(): Readonly<PhotoLibraryRawDevelopmentAuthoringSnapshotCurrentV1> { return this.#view; }
+	snapshot() { return this.#view; }
 	subscribe(listener: (view: Readonly<PhotoLibraryRawDevelopmentAuthoringSnapshotCurrentV1>) => void): () => void {
 		if (typeof listener !== 'function') throw new TypeError('RAW authoring requires a scalar observer.');
 		this.#listener = listener; listener(this.#view); return () => { if (this.#listener === listener) this.#listener = null; };
@@ -131,7 +131,7 @@ export class PhotoLibraryRawDevelopmentAuthoringCurrentV1 {
 		})().then(resolve, error => { this.#retain(error); resolve(); });
 		return pending;
 	}
-	close(): Promise<void> {
+	close() {
 		if (this.#closing) return this.#closing;
 		let resolve!: () => void, reject!: (error: unknown) => void;
 		this.#closing = new Promise((accept, refuse) => { resolve = accept; reject = refuse; });
@@ -151,12 +151,12 @@ export class PhotoLibraryRawDevelopmentAuthoringCurrentV1 {
 			if (this.#failure) throw this.#failure.error;
 		});
 	}
-	#retain(error: unknown): void {
+	#retain(error: unknown) {
 		if (this.#failure && Object.is(this.#failure.error, error)) return;
 		this.#failure = { error: this.#failure ? new AggregateError([this.#failure.error, error], 'RAW mode operations failed during retirement.', { cause: this.#failure.error }) : error };
 		this.#view = Object.freeze({ ...this.#view, ready: null, failed: true });
 	}
-	#publish(patch: Partial<PhotoLibraryRawDevelopmentAuthoringSnapshotCurrentV1>): void {
+	#publish(patch: Partial<PhotoLibraryRawDevelopmentAuthoringSnapshotCurrentV1>) {
 		this.#view = Object.freeze({ ...this.#view, ...patch });
 		try { this.#listener?.(this.#view); } catch (error) { this.#retain(error); }
 	}

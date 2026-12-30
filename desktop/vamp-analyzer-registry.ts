@@ -205,7 +205,7 @@ export class DesktopVampAnalyzerRegistry {
 		return Object.freeze({ status: 'recorded', analyzers: Object.freeze(analyzers) });
 	}
 
-	allow(installationId: unknown): void {
+	allow(installationId: unknown) {
 		const [, installation] = this.#locate(opaqueId(installationId, 'installation ID'));
 		if (this.#isQuarantined(installation.observation.librarySha256)) {
 			throw new VampAnalyzerRegistryError('quarantined', 'A quarantined Vamp analyzer cannot be allowed.');
@@ -213,11 +213,11 @@ export class DesktopVampAnalyzerRegistry {
 		installation.allowed = true;
 	}
 
-	withdrawAllowance(installationId: unknown): void {
+	withdrawAllowance(installationId: unknown) {
 		this.#locate(opaqueId(installationId, 'installation ID'))[1].allowed = false;
 	}
 
-	select(installationId: unknown): void {
+	select(installationId: unknown) {
 		const admitted = opaqueId(installationId, 'installation ID');
 		const [entry] = this.#locate(admitted);
 		entry.selected = admitted;
@@ -304,11 +304,11 @@ export class DesktopVampAnalyzerRegistry {
 	}
 }
 
-export function vampAnalyzerIdFor(identifier: string): string {
+export function vampAnalyzerIdFor(identifier: string) {
 	return opaqueHash('va', 'vamp-analyzer', identifier);
 }
 
-export function vampAnalyzerInstallationIdFor(digest: string, identifier: string): string {
+export function vampAnalyzerInstallationIdFor(digest: string, identifier: string) {
 	return opaqueHash('vi', 'vamp-analyzer-installation', digest, identifier);
 }
 

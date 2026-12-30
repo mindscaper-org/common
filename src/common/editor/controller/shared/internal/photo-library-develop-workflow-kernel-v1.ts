@@ -65,7 +65,7 @@ export class PhotoLibraryDevelopWorkflowKernelV1<Profile extends PhotoDevelopPro
 		const execute = options.execute, now = options.now ?? (() => new Date().toISOString());
 		this.#execute = (...args) => Reflect.apply(execute, options, args); this.#now = () => Reflect.apply(now, options, []);
 	}
-	snapshot(): PhotoDevelopWorkflowSnapshotForProfileV1<Profile> { return this.#view; }
+	snapshot() { return this.#view; }
 	subscribe(listener: (snapshot: PhotoDevelopWorkflowSnapshotForProfileV1<Profile>) => void): () => void {
 		this.#listener = listener; listener(this.#view); return () => { if (this.#listener === listener) this.#listener = null; };
 	}
@@ -110,7 +110,7 @@ export class PhotoLibraryDevelopWorkflowKernelV1<Profile extends PhotoDevelopPro
 		}
 		if (this.#editable() && this.#view.draft === draft) { this.#gesture = null; this.#setDraft(next); }
 	}
-	beginGesture(): void { if (this.#editable() && !this.#gesture) this.#gesture = this.#view.draft; }
+	beginGesture() { if (this.#editable() && !this.#gesture) this.#gesture = this.#view.draft; }
 	previewEffect(id: string, params: Readonly<Record<string, VideoEffectParameterV2>>): void {
 		if (!this.#editable()) return; this.beginGesture();
 		const draft = this.#view.draft!;
@@ -119,9 +119,9 @@ export class PhotoLibraryDevelopWorkflowKernelV1<Profile extends PhotoDevelopPro
 		const next = detachPhotoDevelopSettingsForProfileV1(this.#profile, { ...draft, effects });
 		if (this.#editable() && this.#view.draft === draft) this.#setDraft(next);
 	}
-	commitGesture(): void { this.#gesture = null; }
-	cancelGesture(): void { const original = this.#gesture; this.#gesture = null; if (original && this.#editable()) this.#setDraft(original); }
-	discard(): void { if (this.#editable()) this.#accept(this.#view.document!); }
+	commitGesture() { this.#gesture = null; }
+	cancelGesture() { const original = this.#gesture; this.#gesture = null; if (original && this.#editable()) this.#setDraft(original); }
+	discard() { if (this.#editable()) this.#accept(this.#view.document!); }
 	save(label: string): Promise<PhotoDevelopAcknowledgementForProfileV1<Profile> | null> {
 		if (!this.#view.document || !this.#view.draft || !this.#view.dirty) return Promise.resolve(null);
 		return this.#run(() => {
@@ -129,7 +129,7 @@ export class PhotoLibraryDevelopWorkflowKernelV1<Profile extends PhotoDevelopPro
 			return this.#request({ type: 'record-develop', versionId: document.versionId, develop: draft, label, createdAt: this.#now() });
 		}, (context, request) => this.#apply(context, request));
 	}
-	apply(value: PhotoDevelopCommandForProfileV1<Profile>): Promise<PhotoDevelopAcknowledgementForProfileV1<Profile> | null> {
+	apply(value: PhotoDevelopCommandForProfileV1<Profile>) {
 		return this.#run(() => this.#request(value), (context, request) => this.#apply(context, request));
 	}
 	#request(value: unknown): Readonly<PhotoDevelopApplyForProfileV1<Profile>> {
@@ -164,10 +164,10 @@ export class PhotoLibraryDevelopWorkflowKernelV1<Profile extends PhotoDevelopPro
 		try { const port = capturePhotoDevelopPortForProfileV1(this.#profile, value); return this.#admittedCurrent(context) ? port : null; }
 		catch (error) { check(context.signal); throw error; }
 	}
-	cancel(): Promise<void> { this.#active?.abort(); return this.#pending ? this.#pending.then(() => undefined, () => undefined) : Promise.resolve(); }
-	resume(): void { if (!this.#closed) this.#retired = false; }
-	retire(): Promise<void> { this.#retired = true; this.#epoch++; this.#publish({ visible: false }); return this.cancel(); }
-	close(): Promise<void> {
+	cancel() { this.#active?.abort(); return this.#pending ? this.#pending.then(() => undefined, () => undefined) : Promise.resolve(); }
+	resume() { if (!this.#closed) this.#retired = false; }
+	retire() { this.#retired = true; this.#epoch++; this.#publish({ visible: false }); return this.cancel(); }
+	close() {
 		if (this.#closing) return this.#closing;
 		this.#closed = true; this.#retired = true; this.#epoch++; this.#listener = null;
 		this.#view = Object.freeze({ ...this.#view, visible: false });
@@ -175,7 +175,7 @@ export class PhotoLibraryDevelopWorkflowKernelV1<Profile extends PhotoDevelopPro
 	}
 
 	get #schema(): 2 | 3 { return this.#profile === 'legacy2' ? 2 : 3; }
-	#editable(): boolean { return !this.#closed && !this.#retired && !this.#pending && this.#view.visible && this.#view.document !== null && this.#view.draft !== null; }
+	#editable() { return !this.#closed && !this.#retired && !this.#pending && this.#view.visible && this.#view.document !== null && this.#view.draft !== null; }
 	#current(context: PhotoDevelopExecutionContextForProfileV1<Profile>) {
 		const current = context.isCurrent(); return !this.#closed && !this.#retired && current;
 	}
@@ -195,7 +195,7 @@ export class PhotoLibraryDevelopWorkflowKernelV1<Profile extends PhotoDevelopPro
 	#isCurrent(context: PhotoDevelopExecutionContextForProfileV1<Profile>, epoch: number) {
 		const current = context.isCurrent(); return epoch === this.#epoch && !this.#closed && !this.#retired && current;
 	}
-	#publish(update: Partial<PhotoDevelopWorkflowSnapshotForProfileV1<Profile>>): void {
+	#publish(update: Partial<PhotoDevelopWorkflowSnapshotForProfileV1<Profile>>) {
 		if (this.#closed) return; this.#view = Object.freeze({ ...this.#view, ...update });
 		try { this.#listener?.(this.#view); } catch { /* An observer cannot strand joined work or erase an ACK. */ }
 	}

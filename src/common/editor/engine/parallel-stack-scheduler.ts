@@ -68,7 +68,7 @@ export function createParallelStackScheduler(
 	return {
 		runReady,
 		/** Call only on a dedicated Worker: control is entirely shared after entry. */
-		loop(onStarted?: () => void): void {
+		loop(onStarted?: () => void) {
 			const wakeIndex = views.workerWakeIndex(workerIndex);
 			Atomics.store(views.control, views.workerStateIndex(workerIndex), 1);
 			onStarted?.();

@@ -24,6 +24,6 @@ export class EffectGestureTargetChangedError extends Error {
 export function effectParametersMatch(
 	left: Readonly<Record<string, unknown>>,
 	right: Readonly<Record<string, unknown>>,
-): boolean {
+) {
 	return sameJsonRepresentation(left, right);
 }

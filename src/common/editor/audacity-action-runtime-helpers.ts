@@ -43,16 +43,16 @@ function audacitySeekFrame(
 	return Math.max(0, position + direction * Math.round(rate * seconds));
 }
 
-export function audacityShortSeekFrame(positionFrame: unknown, sampleRate: unknown, direction: number): number {
+export function audacityShortSeekFrame(positionFrame: unknown, sampleRate: unknown, direction: number) {
 	return audacitySeekFrame(positionFrame, sampleRate, direction, AUDACITY_SHORT_SEEK_SECONDS);
 }
 
-export function audacityLongSeekFrame(positionFrame: unknown, sampleRate: unknown, direction: number): number {
+export function audacityLongSeekFrame(positionFrame: unknown, sampleRate: unknown, direction: number) {
 	return audacitySeekFrame(positionFrame, sampleRate, direction, AUDACITY_LONG_SEEK_SECONDS);
 }
 
 /** Convert Audacity's zoom-relative pixel steps to project frames. */
-export function audacityTimelinePixelFrames(sampleRate: unknown, pixelsPerSecond: unknown, pixels = 1): number {
+export function audacityTimelinePixelFrames(sampleRate: unknown, pixelsPerSecond: unknown, pixels = 1) {
 	const rate = Number(sampleRate) || 48_000;
 	const zoom = Number(pixelsPerSecond) || 120;
 	return Math.max(1, Math.round(rate * pixels / zoom));
@@ -67,7 +67,7 @@ export function audacityTimelineStepFrame(
 		readonly [key: string]: unknown;
 	}> | null | undefined,
 	pixelsPerSecond: unknown,
-): number {
+) {
 	const frame = Math.max(0, Math.round(Number(positionFrame) || 0));
 	if (project?.snap?.enabled) return stepAudioEditorSnappedFrame(frame, direction, project.snap, project);
 	return Math.max(0, frame + Math.sign(direction) * audacityTimelinePixelFrames(project?.sampleRate, pixelsPerSecond));

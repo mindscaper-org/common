@@ -33,7 +33,7 @@ export function effectGestureKey(
 	scope: string | null | undefined,
 	targetId: string | null,
 	effectId: string,
-): string {
+) {
 	return JSON.stringify([scope || 'track', targetId, effectId]);
 }
 

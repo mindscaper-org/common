@@ -144,14 +144,14 @@ export interface SourceStoragePort {
 export function findControllerTrack(
 	project: ControllerProject,
 	trackId: string | null | undefined,
-): ControllerTrack | null {
+) {
 	return project.tracks.find((track) => track.id === trackId) ?? null;
 }
 
 export function findControllerClip(
 	project: ControllerProject,
 	clipId: string | null | undefined,
-): ControllerClip | null {
+) {
 	return project.clips.find((clip) => clip.id === clipId) ?? null;
 }
 
@@ -176,6 +176,6 @@ export function isControllerPcmSource(source: ControllerSourceInventory): source
 export function findControllerClipTrack<Track extends Readonly<{ id: string; clipIds?: readonly string[] }>>(
 	project: Readonly<{ tracks: readonly Track[] }>,
 	clipId: string | null | undefined,
-): Track | null {
+) {
 	return project.tracks.find((track) => track.clipIds?.includes(clipId ?? '')) ?? null;
 }

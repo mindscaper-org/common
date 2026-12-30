@@ -34,7 +34,7 @@ export async function captureSherpaEnhancementGrant(request: SherpaEnhancementRe
 			initialSha256: capturedOutput.sha256, identity: capturedOutput.identity } });
 }
 
-export async function authenticateSherpaEnhancementGrant(grant: SherpaEnhancementGrant): Promise<void> {
+export async function authenticateSherpaEnhancementGrant(grant: SherpaEnhancementGrant) {
 	for (const file of [grant.input, ...grant.models]) await inspectFile(file.path, {
 		minimumBytes: file.byteLength, maximumBytes: file.byteLength, expectedSha256: file.sha256,
 		expectedIdentity: file.identity, label: 'enhancement worker input' });

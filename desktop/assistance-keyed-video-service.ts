@@ -126,7 +126,7 @@ export function createAssistanceKeyedVideoService(options: Readonly<{
 			active.set(request.jobId, { controller, completion });
 			return completion;
 		}, cancel,
-		async dispose(): Promise<void> { disposed = true; await Promise.all([...active.keys()].map(cancel)); await sourceDecoder.dispose(); },
+		async dispose() { disposed = true; await Promise.all([...active.keys()].map(cancel)); await sourceDecoder.dispose(); },
 	});
 }
 

@@ -11,7 +11,7 @@ export function bindNativePluginPresetBridge(owner: object, bridge: SoundscaperN
 	return () => { if (bridges.get(owner) === bridge) bridges.delete(owner); };
 }
 
-export function nativePluginPresetBridge(owner: unknown): SoundscaperNativePluginHostBridgeV1 | null {
+export function nativePluginPresetBridge(owner: unknown) {
 	return owner && typeof owner === 'object' ? bridges.get(owner) ?? null : null;
 }
 
@@ -24,7 +24,7 @@ interface NativeRackPowerController {
 /** The native host owns bypass; re-enable a slot disabled by older rack controls. */
 export async function setNativeRackEffectEnabled(controller: NativeRackPowerController, scope: string, targetId: string | null,
 	effect: Readonly<{ id: string; enabled?: boolean; params: Readonly<{ instanceId: string }> }>, enabled: boolean,
-	isCurrent: () => boolean): Promise<void> {
+	isCurrent: () => boolean) {
 	if (!isCurrent()) return;
 	const bridge = nativePluginPresetBridge(controller);
 	if (bridge) await bridge.setNativePluginBypassed({ instanceId: effect.params.instanceId, bypassed: !enabled });
@@ -55,7 +55,7 @@ export function createNativePluginPresetAdapter(bridge: SoundscaperNativePluginH
 			return { format: identity.format, stablePluginId: identity.stablePluginId,
 				binarySha256: identity.binarySha256, state: btoa(binary) };
 		},
-		async apply(params: Readonly<Record<string, unknown>>): Promise<void> {
+		async apply(params: Readonly<Record<string, unknown>>) {
 			if (params.format !== identity.format || params.stablePluginId !== identity.stablePluginId
 				|| params.binarySha256 !== identity.binarySha256) throw new Error('This preset belongs to a different plug-in or binary version.');
 			if (typeof params.state !== 'string' || params.state.length > 22369624 || !bridge.restoreNativePluginPreset) throw new TypeError('Invalid native plug-in preset state.');

@@ -80,7 +80,7 @@ export function createDesktopAudioCodecCapabilityQuery(
 
 export function createDesktopAudioCodecSingleCapabilityQuery(
 	tuple: DesktopAudioCodecCapabilityTuple,
-): DesktopAudioCodecCapabilityQuery {
+) {
 	return normalizeDesktopAudioCodecCapabilityQuery({
 		schemaVersion: DESKTOP_AUDIO_CODEC_CAPABILITY_SCHEMA_VERSION, operations: [tuple],
 	});
@@ -148,7 +148,7 @@ export function desktopAudioCodecMediaExportCapabilities(
 
 export function desktopAudioCodecCapabilityReason(
 	reason: DesktopAudioCodecCapabilityReason | null, copy?: DesktopCodecCopy,
-): string {
+) {
 	if (copy) return desktopCodecMessage(reason === 'unsupported-settings' ? 'codecSettings' : reason === 'unsupported-by-configured-ffmpeg' ? 'codecConfiguredUnsupported' : 'codecConfigure', copy);
 	if (reason === 'unsupported-settings') {
 		return 'The selected sample rate or channel layout is unsupported. Configure FFmpeg in Edit > Preferences > General or choose other export settings.';

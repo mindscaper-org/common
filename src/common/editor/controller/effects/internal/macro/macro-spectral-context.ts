@@ -15,7 +15,7 @@ export interface MacroSpectralSelection extends Readonly<Record<string, unknown>
 	readonly windowSize: number;
 }
 
-export function macroStepUsesSpectralSelection(type: string, range: FrequencyRange, sampleRate: number): boolean {
+export function macroStepUsesSpectralSelection(type: string, range: FrequencyRange, sampleRate: number) {
 	return type !== 'eq' && !(definitions[type]?.fullSpectrumOnly && isFullSpectrumSelection(range, sampleRate));
 }
 

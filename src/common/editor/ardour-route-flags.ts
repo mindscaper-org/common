@@ -3,7 +3,7 @@
 import { childElement, type XmlElement } from './dawproject-xml.ts';
 
 /** Ardour 5+ moved special-route flags from Route into PresentationInfo. */
-export function ardourRouteHasFlag(route: XmlElement, flag: 'MasterOut' | 'MonitorOut'): boolean {
+export function ardourRouteHasFlag(route: XmlElement, flag: 'MasterOut' | 'MonitorOut') {
 	const flags = childElement(route, 'PresentationInfo')?.attributes.flags ?? route.attributes.flags ?? '';
 	return flags.split(/[\s,]+/u).includes(flag);
 }

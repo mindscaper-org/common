@@ -405,6 +405,6 @@ export function describeModelAvailability(
 }
 
 /** Total digest-pinned download size. */
-export function catalogEntryDownloadBytes(entry: LocalModelCatalogEntry): number {
+export function catalogEntryDownloadBytes(entry: LocalModelCatalogEntry) {
 	return entry.artifacts.reduce((total, artifact) => total + artifact.byteLength, 0);
 }

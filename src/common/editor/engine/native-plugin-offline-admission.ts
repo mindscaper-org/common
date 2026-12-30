@@ -25,7 +25,7 @@ export function assertNativePluginOfflineRenderAdmission(
 	project: unknown,
 	options: Readonly<{ trackId?: unknown; includeMaster?: boolean }> = {},
 	runtimeProviderAvailable = false,
-): void {
+) {
 	const instances = nativePluginOfflineInstanceIds(project, options)
 	if (instances.length && !runtimeProviderAvailable) throw new NativePluginOfflineFreezeRequiredError(instances)
 }

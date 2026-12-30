@@ -107,17 +107,17 @@ export function createTrackFolderService(
 			dependencies.publishProjectState();
 			return folderId;
 		},
-		renameFolder(folderId: string, name: string): void {
+		renameFolder(folderId: string, name: string) {
 			guard();
 			dependencies.commit(createUpdateTrackFolderCommand(folderId, { name }));
 			dependencies.publishProjectState();
 		},
-		updateFolder(folderId: string, changes: CommandObject): void {
+		updateFolder(folderId: string, changes: CommandObject) {
 			guard();
 			dependencies.commit(createUpdateTrackFolderCommand(folderId, changes));
 			dependencies.publishProjectState();
 		},
-		toggleCollapsed(folderId: string): void {
+		toggleCollapsed(folderId: string) {
 			guard();
 			const node = project().trackFolders?.find(({ id }) => id === folderId) as
 				| Readonly<{ collapsed?: boolean }>
@@ -126,13 +126,13 @@ export function createTrackFolderService(
 			dependencies.commit(createUpdateTrackFolderCommand(folderId, { collapsed: node.collapsed !== true }));
 			dependencies.publishProjectState();
 		},
-		removeFolder(folderId: string, disposition: 'promote' | 'delete-contents'): void {
+		removeFolder(folderId: string, disposition: 'promote' | 'delete-contents') {
 			guard();
 			dependencies.commit(createRemoveTrackFolderCommand(folderId, disposition));
 			if (selectedFolderId === folderId) selectedFolderId = null;
 			dependencies.publishProjectState();
 		},
-		moveNode(sequenceId: string, nodeId: string, parentFolderId: string | null, index: number): void {
+		moveNode(sequenceId: string, nodeId: string, parentFolderId: string | null, index: number) {
 			guard();
 			dependencies.commit(createMoveTrackNodeCommand(sequenceId, nodeId, parentFolderId, index));
 			dependencies.publishProjectState();
@@ -166,7 +166,7 @@ export function createTrackFolderService(
 			dependencies.publishProjectState();
 			return folderId;
 		},
-		selectFolder(folderId: string | null): void {
+		selectFolder(folderId: string | null) {
 			dependencies.lifetime.assertActive();
 			project();
 			if (selectedFolderId === folderId) return;

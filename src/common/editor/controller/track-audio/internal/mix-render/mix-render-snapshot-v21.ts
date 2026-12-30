@@ -44,7 +44,7 @@ export function createMixRenderSnapshotV21(
 	authored: ControllerProject,
 	targetTracks: readonly ControllerTrack[],
 	options: Readonly<SnapshotOptions>,
-): MutableControllerProject {
+) {
 	return prepareMixRenderSnapshotsV21(authored).createSnapshot(targetTracks, options);
 }
 

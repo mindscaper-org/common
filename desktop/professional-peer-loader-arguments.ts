@@ -4,7 +4,7 @@
 
 import { resolve } from 'node:path';
 
-export function professionalPeerLoaderArgumentsValid(value: readonly string[]): boolean {
+export function professionalPeerLoaderArgumentsValid(value: readonly string[]) {
 	return Array.isArray(value) && value.length === 3 && value[0] === '--inhibit-cache'
 		&& value[1] === '--library-path' && typeof value[2] === 'string'
 		&& value[2].length >= 1 && value[2].length <= 32_768 && !value[2].includes('\0')

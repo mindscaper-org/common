@@ -169,7 +169,7 @@ export function exactRecord(value: unknown, fields: readonly string[], label: st
 	return record;
 }
 
-export function id(value: unknown): string {
+export function id(value: unknown) {
 	if (typeof value !== 'string' || !SOURCE_ID.test(value)) throw new TypeError('A selected-media source id is invalid.');
 	return value;
 }
@@ -188,7 +188,7 @@ export function enumValue<const Values extends readonly string[]>(value: unknown
 	return value;
 }
 
-export function bytes(value: unknown): number {
+export function bytes(value: unknown) {
 	if (!isSafeIntegerInRange(value, 1) || Number(value) > MAXIMUM_BYTES) {
 		throw new TypeError('An assistance output byte bound is invalid.');
 	}

@@ -237,7 +237,7 @@ export function createTimedRecordingService<TimerHandle>(
 		state.timedRecordingTimer = null;
 		let expired = false;
 		const scope = Object.freeze({
-			assertCurrent(): void {
+			assertCurrent() {
 				assertScheduledGeneration(scheduled.generation, scheduled.projectId);
 				if (activating !== activation || state.recorder !== activation.recorder) throw abortError();
 				const { endTimeMs } = scheduled.options;

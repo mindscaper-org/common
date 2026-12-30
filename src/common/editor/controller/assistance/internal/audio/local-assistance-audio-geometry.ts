@@ -74,7 +74,7 @@ export function localAssistanceCanonicalWaveByteLength(
 	sampleRate: number,
 	channelCount: number,
 	frameCount: number,
-): number {
+) {
 	if (!isSafeIntegerInRange(sampleRate, 1)
 		|| !isSafeIntegerInRange(channelCount, 1, 64)
 		|| !isSafeIntegerInRange(frameCount, 1)) {

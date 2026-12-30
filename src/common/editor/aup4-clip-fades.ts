@@ -43,7 +43,7 @@ export function aup4OpaqueClipAttributesWithoutFades(entries: readonly { readonl
 	return entries?.filter(({ name }) => name === undefined || !FIELD_NAMES.has(name));
 }
 
-export function aup4ClipFadesMatch(left: unknown, right: unknown): boolean {
+export function aup4ClipFadesMatch(left: unknown, right: unknown) {
 	return [...FIELD_NAMES].every(name => readAttribute(left, name) === readAttribute(right, name));
 }
 

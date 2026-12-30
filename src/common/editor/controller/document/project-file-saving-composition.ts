@@ -113,7 +113,7 @@ export function bindProjectFileSaving(d: Readonly<{
 	runtime?.signal.addEventListener('abort', () => { unsubscribe?.(); void service.dispose().catch(error => runtime.handleError(error)); }, { once: true });
 	return Object.freeze({
 		service,
-		async opened(project: NativeProjectDocument, input: object): Promise<void> {
+		async opened(project: NativeProjectDocument, input: object) {
 			const originalFile = desktopOriginalFileFor(input), fileHandle = browserProjectHandle(input);
 			if (originalFile) retainDesktopOriginalFile(originalFile);
 			await service.opened(project, { ...(!!originalFile && { originalFile }), ...(!!fileHandle && { fileHandle }) });

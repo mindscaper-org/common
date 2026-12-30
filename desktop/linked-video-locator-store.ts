@@ -146,7 +146,7 @@ export class DesktopLinkedVideoLocatorStore {
 		this.#stat = options.stat ?? nodeStat;
 	}
 
-	async ready(): Promise<void> {
+	async ready() {
 		this.#assertActive();
 		return this.#readyPromise ??= this.#initialize().catch((error: unknown) => {
 			this.#readyPromise = null;
@@ -222,7 +222,7 @@ export class DesktopLinkedVideoLocatorStore {
 			expectedRevision: string | null;
 			expectedKind?: LinkedOriginalMediaKind;
 		}>,
-	): Promise<Readonly<LoadedDesktopLinkedVideoLocator> | null> {
+	) {
 		return this.#load(
 			locatorId,
 			options,
@@ -372,7 +372,7 @@ export class DesktopLinkedVideoLocatorStore {
 		});
 	}
 
-	revokeOwner(ownerValue: object): void {
+	revokeOwner(ownerValue: object) {
 		const owner = requiredLocatorOwner(ownerValue);
 		const state = this.#ownerState(owner);
 		state.revoked = true;

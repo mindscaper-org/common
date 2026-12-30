@@ -19,7 +19,7 @@ export class DesktopRuntimeFixtureCompatibilityError extends Error {
 }
 
 /** This artifact is compiled anew for one workflow, never restored across source revisions. */
-export async function prepareDesktopRuntimeTestArtifact(options: ArtifactOptions, compile: CompileRuntime = compileDesktopProjectLibraryRuntime, identify: IdentifySource = desktopRuntimeFixtureSourceIdentity): Promise<void> {
+export async function prepareDesktopRuntimeTestArtifact(options: ArtifactOptions, compile: CompileRuntime = compileDesktopProjectLibraryRuntime, identify: IdentifySource = desktopRuntimeFixtureSourceIdentity) {
 	const identity = identify(options.repositoryRoot);
 	try {
 		await prepareDesktopRuntimeTestFixture(options, compile, identity);
@@ -30,7 +30,7 @@ export async function prepareDesktopRuntimeTestArtifact(options: ArtifactOptions
 	}
 }
 
-export function validateDesktopRuntimeTestArtifact(options: ArtifactOptions, identify: IdentifySource = desktopRuntimeFixtureSourceIdentity): void {
+export function validateDesktopRuntimeTestArtifact(options: ArtifactOptions, identify: IdentifySource = desktopRuntimeFixtureSourceIdentity) {
 	const manifest = readDesktopRuntimeFixtureManifestFile(options.fixtureRoot);
 	if (manifest.inputIdentity === null) throw new Error('Desktop fixture lacks authenticated source identity.');
 	if (!verifyInputTree(desktopRuntimeFixtureTree(options.fixtureRoot, manifest.inputIdentity, manifest.files))) throw new Error('Desktop fixture runtime bytes differ from their fresh compilation.');
@@ -40,7 +40,7 @@ export function validateDesktopRuntimeTestArtifact(options: ArtifactOptions, ide
 }
 
 /** Conservative input closure: source, recipes, configuration, payloads and actual compiler bytes. */
-export function desktopRuntimeFixtureSourceIdentity(repositoryRoot: string): string {
+export function desktopRuntimeFixtureSourceIdentity(repositoryRoot: string) {
 	const git = (arguments_: readonly string[]) => {
 		const result = spawnSync('git', arguments_, { cwd: repositoryRoot, encoding: 'utf8' });
 		if (result.status !== 0) throw new Error('Desktop artifact requires authenticated Git source inputs.');

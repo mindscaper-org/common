@@ -189,7 +189,7 @@ export function estimateClipTimePitchRenderAdmission(
 /** Normalize a test seam without allowing the production ceiling to rise. */
 export function normalizeClipTimePitchRenderMaximumBytes(
 	value: unknown = MAXIMUM_CLIP_TIME_PITCH_RENDER_USEFUL_BINARY_BYTES,
-): number {
+) {
 	if (typeof value !== 'number'
 		|| !Number.isSafeInteger(value)
 		|| value < 0

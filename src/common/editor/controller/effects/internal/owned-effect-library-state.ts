@@ -10,4 +10,4 @@ export function registerEffectsLibraryAccess<Access extends object>(access: Acce
 	if (OWNERS.has(owner)) OWNERS.add(access);
 	return access;
 }
-export function ownsEffectLibraries(state: object): boolean { return OWNERS.has(state); }
+export function ownsEffectLibraries(state: object) { return OWNERS.has(state); }

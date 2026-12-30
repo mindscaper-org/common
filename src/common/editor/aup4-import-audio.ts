@@ -82,6 +82,6 @@ function channelReader(iterator: AsyncGenerator<Float32Array>, totalFrames: numb
 			readFrames += written;
 			return output;
 		},
-		async close(): Promise<void> { pending = new Float32Array(); await iterator.return(undefined); },
+		async close() { pending = new Float32Array(); await iterator.return(undefined); },
 	};
 }

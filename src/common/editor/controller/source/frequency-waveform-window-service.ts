@@ -322,7 +322,7 @@ export function createFrequencyWaveformWindowService<
 export function frequencyWaveformWindowPaddingFrames(
 	sampleRate: number,
 	crossovers: FrequencyWaveformCrossovers,
-): number {
+) {
 	if (!Number.isFinite(sampleRate) || sampleRate <= 0) {
 		throw new RangeError('A frequency waveform window requires a positive sample rate.');
 	}

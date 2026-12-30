@@ -6,7 +6,7 @@ import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-ran
 interface Step { readonly id?: string; readonly type: string; readonly params: Readonly<Record<string, unknown>>; readonly context?: Readonly<Record<string, unknown>> | null }
 
 /** Match timeline rack warming, including finite echoes longer than ten seconds. */
-export function macroRackHistoryFrames(steps: readonly Step[], sampleRate: number, startFrame: number): number {
+export function macroRackHistoryFrames(steps: readonly Step[], sampleRate: number, startFrame: number) {
 	if (startFrame <= 0) return 0;
 	const realtime = steps.filter(step => macroStepUsesRealtimeRack(step));
 	if (!realtime.length) return 0;
@@ -15,7 +15,7 @@ export function macroRackHistoryFrames(steps: readonly Step[], sampleRate: numbe
 }
 
 /** Prefixes, concatenation, browser buffers and capture scratch coexist during staging. */
-export function macroRackHistoryScratchBytes(steps: readonly Step[], historyFrames: number, channelCount: number, stagedFromStart = true): number {
+export function macroRackHistoryScratchBytes(steps: readonly Step[], historyFrames: number, channelCount: number, stagedFromStart = true) {
 	let staged = stagedFromStart, capturesHistory = false;
 	for (const step of steps) {
 		if (!macroStepUsesRealtimeRack(step)) staged = true;

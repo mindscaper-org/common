@@ -189,7 +189,7 @@ function pointsElement(
 	]);
 }
 
-export function reportUnconsumedLanes(context: DawprojectExportContext): void {
+export function reportUnconsumedLanes(context: DawprojectExportContext) {
 	for (const lane of records(context.project.automationLanes)) {
 		const laneId = String(lane.id);
 		if (context.consumedLaneIds.has(laneId)) continue;

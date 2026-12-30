@@ -12,7 +12,7 @@ interface RoutedRecordingAlignmentOptions {
 	readonly allowPartial: boolean;
 }
 
-export function countRoutedRecordingChannels(sessions: readonly RoutedRecordingSourceSession[]): number {
+export function countRoutedRecordingChannels(sessions: readonly RoutedRecordingSourceSession[]) {
 	return sessions.reduce((total, { routes }) => (
 		total + routes.reduce((sum, { route }) => sum + route.channelCount, 0)
 	), 0);

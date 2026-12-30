@@ -63,25 +63,25 @@ export class PhotoLibraryDevelopPresentationV1 {
 			beforePresent: ports.beforePresent ?? Promise.resolve(), stage: ports.stage?.bind(ports) ?? withPixelFrameBodyV1,
 			paint: ports.paint?.bind(ports) ?? paintPixelFrameCanvasV1, clear: ports.clear?.bind(ports) ?? clearPixelFrameCanvasV1 });
 	}
-	snapshot(): PhotoDevelopPresentationSnapshotV1 { return this.#snapshot; }
+	snapshot() { return this.#snapshot; }
 	subscribe(listener: (value: PhotoDevelopPresentationSnapshotV1) => void): () => void {
 		this.#listener = listener; listener(this.#snapshot); return () => { if (this.#listener === listener) this.#listener = null; };
 	}
-	setView(value: View): void {
+	setView(value: View) {
 		if (this.#closed || this.#failure) return;
 		if (value.resolution === 'full' && (!Number.isSafeInteger(value.revision) || value.revision! < 0)) throw new RangeError('Full-resolution develop requires a photo revision.');
 		const view = Object.freeze({ ...value, develop: detachPhotoLibraryDevelopSettingsV1(value.develop) });
 		this.#view = view; this.#active?.abort(); this.#clear(); this.#targets = view;
 		this.#publish({ status: 'pending', before: null, after: null, extent: null, error: null }); this.#wake();
 	}
-	async drain(): Promise<void> { while (this.#pending) await this.#pending; if (this.#failure) throw this.#failure.value; }
-	async pause(): Promise<void> {
+	async drain() { while (this.#pending) await this.#pending; if (this.#failure) throw this.#failure.value; }
+	async pause() {
 		this.#view = null; this.#active?.abort();
 		try { await this.drain(); } finally { this.#clear(); this.#publish({ status: 'idle', before: null, after: null, extent: null, error: null }); }
 		if (this.#failure) throw this.#failure.value;
 	}
-	close(): Promise<void> { this.#closed = true; this.#listener = null; return this.pause(); }
-	#wake(): void {
+	close() { this.#closed = true; this.#listener = null; return this.pause(); }
+	#wake() {
 		if (this.#closed || this.#failure || this.#pending || !this.#view) return;
 		const view = this.#view, active = new AbortController(); this.#active = active;
 		const running = this.#run(view, active.signal).catch(error => {
@@ -96,7 +96,7 @@ export class PhotoLibraryDevelopPresentationV1 {
 		});
 		this.#pending = running;
 	}
-	async #run(view: View, signal: AbortSignal): Promise<void> {
+	async #run(view: View, signal: AbortSignal) {
 		try { await this.#ports.beforePresent; } catch (error) { this.#failure = { value: error }; throw error; }
 		check(signal);
 		if (view.resolution === 'full') {
@@ -135,7 +135,7 @@ export class PhotoLibraryDevelopPresentationV1 {
 		});
 		return completed;
 	}
-	#clear(): void {
+	#clear() {
 		if (!this.#targets) return;
 		for (const canvas of [this.#targets.before, this.#targets.after]) {
 			try { this.#ports.clear(canvas); } catch (error) { this.#failure = this.#failure
@@ -143,7 +143,7 @@ export class PhotoLibraryDevelopPresentationV1 {
 		}
 		this.#targets = null;
 	}
-	#publish(update: Partial<PhotoDevelopPresentationSnapshotV1>): void {
+	#publish(update: Partial<PhotoDevelopPresentationSnapshotV1>) {
 		this.#snapshot = Object.freeze({ ...this.#snapshot, ...update }); this.#listener?.(this.#snapshot);
 	}
 }

@@ -113,7 +113,7 @@ export const AUDACITY_MACRO_MENU_COMMANDS: readonly AudacityMacroMenuCommand[] =
 
 const BY_COMMAND = new Map(AUDACITY_MACRO_MENU_COMMANDS.map((entry) => [entry.command, entry]));
 
-export function audacityMacroMenuCommand(command: unknown): AudacityMacroMenuCommand | null {
+export function audacityMacroMenuCommand(command: unknown) {
 	return typeof command === 'string' ? BY_COMMAND.get(command) ?? null : null;
 }
 

@@ -21,7 +21,7 @@ const MAXIMUM_BASIS_BYTES = 16 * 1024 * 1024;
 let retainedBasis: ResponseBasis | null = null;
 
 /** The symmetric FIR's cosine response, including frequencies between FFT bins. */
-export function filterCurveKernelGain(kernel: ArrayLike<number>, frequency: number, sampleRate: number): number {
+export function filterCurveKernelGain(kernel: ArrayLike<number>, frequency: number, sampleRate: number) {
 	const half = (kernel.length - 1) / 2;
 	const theta = 2 * Math.PI * frequency / sampleRate;
 	const sine = Math.sin(theta / 2);

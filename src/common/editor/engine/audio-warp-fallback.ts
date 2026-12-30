@@ -64,12 +64,12 @@ const typedProjectEffectTailFrames = projectEffectTailFrames as (
 	}>,
 ) => number;
 
-export function projectHasAuthoredAudioWarp(project: EngineRuntimeHost['project']): boolean {
+export function projectHasAuthoredAudioWarp(project: EngineRuntimeHost['project']) {
 	return Boolean(project?.clips?.some((clip) => clip?.warpMap != null));
 }
 
 /** Bind every exact derivative to the complete immutable runtime project authority. */
-export function audioWarpPlaybackAuthorityFingerprint(project: EngineRuntimeHost['project']): string {
+export function audioWarpPlaybackAuthorityFingerprint(project: EngineRuntimeHost['project']) {
 	if (!project || !projectHasAuthoredAudioWarp(project)) {
 		throw new Error('An authored audio warp project is required for playback authority.');
 	}
@@ -116,7 +116,7 @@ export function planExactAudioWarpWindow(options: ExactWindowPlanOptions): Reado
 	});
 }
 
-export function clearPreparedAudioWarpPlayback(engine: EngineRuntimeHost): void {
+export function clearPreparedAudioWarpPlayback(engine: EngineRuntimeHost) {
 	engine.preparedAudioWarpPlayback = null;
 	engine.audioWarpPlaybackPreparation = null;
 }
@@ -126,7 +126,7 @@ export function assertExactAudioWarpWindowGraph(
 	project: EngineRuntimeHost['project'],
 	trackId: unknown = null,
 	includeMaster = true,
-): void {
+) {
 	if (!project) throw new Error('Exact audio warp rendering requires a project.');
 	for (const rack of projectEffectRacks(project)) {
 		if (!rack.effectsActive || (rack.scope === 'track' && trackId != null
@@ -140,7 +140,7 @@ export function assertExactAudioWarpWindowGraph(
 	}
 }
 
-export function exactAudioWarpPlaybackEnd(engine: EngineRuntimeHost, fromFrame: number): number {
+export function exactAudioWarpPlaybackEnd(engine: EngineRuntimeHost, fromFrame: number) {
 	return isPlaybackLoopEnabled(engine) ? engine.loop.endFrame
 		: playRangeStopFrame(engine.playRange, fromFrame, engine.durationFrames);
 }

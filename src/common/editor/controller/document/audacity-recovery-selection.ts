@@ -80,13 +80,13 @@ export function createAudacityRecoverySelection(files: AudacityRecoveryFiles, cl
 		async setFile(file: File): Promise<string> {
 			assertActive(); await release(); assertActive(); selection = file; return file.name;
 		},
-		async inspect(): Promise<AudacityRecoveryInspection> {
+		async inspect() {
 			return withClient(async client => await client.call('inspect-recovery', { projectId }, { signal: cancellation.signal }) as AudacityRecoveryInspection);
 		},
-		async recover(open: (file: File, options: { recover: true }) => unknown): Promise<void> {
+		async recover(open: (file: File, options: { recover: true }) => unknown) {
 			await withFile(async file => { await open(file, { recover: true }); });
 		},
-		async saveCopy(): Promise<boolean> {
+		async saveCopy() {
 			return withClient(async (client, project, file) => {
 				const generation = project && typeof project === 'object' && 'sourceGeneration' in project ? project.sourceGeneration : null;
 				if (generation !== 'aup3' && generation !== 'aup4') throw new Error('The opened Audacity project did not identify its recovery format.');
@@ -103,7 +103,7 @@ export function createAudacityRecoverySelection(files: AudacityRecoveryFiles, cl
 				} finally { await files.releaseSaveTarget(target); }
 			});
 		},
-		async dispose(): Promise<void> {
+		async dispose() {
 			if (disposed) return;
 			disposed = true; cancellation.abort(); await release();
 		},

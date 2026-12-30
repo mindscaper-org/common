@@ -237,7 +237,7 @@ export class DesktopNativeRealtimeBroker {
 	 * erased, so a port the helper was already preparing arrives to a refusal
 	 * that names the departed owner instead of a generic stale generation.
 	 */
-	revokeOwner(owner: NativeRealtimeOwnerTarget): void {
+	revokeOwner(owner: NativeRealtimeOwnerTarget) {
 		if (this.#owner !== owner) return;
 		this.#owner = null;
 		this.#closeGeneration(this.#live, 'owner-revoked');
@@ -246,7 +246,7 @@ export class DesktopNativeRealtimeBroker {
 	}
 
 	/** Closing one device must preserve another direction owned by the same editor. */
-	revokeGeneration(generation: number): void {
+	revokeGeneration(generation: number) {
 		if (this.#pending?.generation === generation) this.#pending = null;
 		if (this.#live?.generation === generation) {
 			this.#closeGeneration(this.#live, 'owner-revoked');
@@ -262,14 +262,14 @@ export class DesktopNativeRealtimeBroker {
 	 * only notice later. The owner keeps the surface: a helper that is restarted
 	 * authorizes a fresh generation rather than resurrecting a heard one.
 	 */
-	notifyHelperExit(): void {
+	notifyHelperExit() {
 		this.#pending = null;
 		this.#closeGeneration(this.#live, 'helper-exit');
 		this.#live = null;
 		this.#closeRetained('helper-exit');
 	}
 
-	dispose(): void {
+	dispose() {
 		if (this.#disposed) return;
 		this.#disposed = true;
 		this.#owner = null;
@@ -323,7 +323,7 @@ export class DesktopNativeRealtimeBroker {
 	}
 
 	/** Clears an authorization only if it is still the one this offer answered. */
-	#retire(admitted: BrokeredGeneration): void {
+	#retire(admitted: BrokeredGeneration) {
 		if (this.#pending === admitted) this.#pending = null;
 	}
 

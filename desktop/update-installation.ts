@@ -143,7 +143,7 @@ async function verifyInstaller(path: string, installer: UpdateInstaller) {
 }
 
 /** Linux can atomically replace a running AppImage; preserve its executable mode. */
-export async function replaceUpdateAppImage(installer: string, destination: string): Promise<void> {
+export async function replaceUpdateAppImage(installer: string, destination: string) {
 	const metadata = await lstat(destination);
 	if (!metadata.isFile()) throw new Error('The installed AppImage must be a regular file.');
 	const temporary = `${destination}.${randomUUID()}.update`;

@@ -6,7 +6,7 @@ export interface AepChunk {
 }
 const CRITICAL_LISTS = new Set(['Fold', 'Sfdr', 'Item', 'Layr', 'tdgp', 'tdbs', 'list', 'Pin ']);
 const NESTED = new Set(['tdsn', 'pdnm', 'fnam']);
-export function aepFourCC(bytes: Uint8Array, offset = 0): string {
+export function aepFourCC(bytes: Uint8Array, offset = 0) {
 	if (offset < 0 || offset + 4 > bytes.length) throw new RangeError('AEP chunk header is truncated.');
 	return String.fromCharCode(bytes[offset], bytes[offset + 1], bytes[offset + 2], bytes[offset + 3]);
 }
@@ -19,7 +19,7 @@ export function aepChild(chunk: AepChunk, name: string): AepChunk | undefined {
 	// Utf8 records are ordered fields: items may include both a name and a comment.
 	if (children.length > 1 && name !== 'Utf8') throw new TypeError(`AEP singleton record ${name} is duplicated.`); return children[0];
 }
-export function aepText(bytes: Uint8Array): string {
+export function aepText(bytes: Uint8Array) {
 	const end = bytes.indexOf(0), raw = end < 0 ? bytes : bytes.subarray(0, end);
 	return new TextDecoder('utf-8', { fatal: true }).decode(raw);
 }

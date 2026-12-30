@@ -276,7 +276,7 @@ export function assertPcmCapturePacket(
 	packet: Extract<CapturePacket, { readonly kind: 'pcm-audio' }>,
 	stream: FramescaperCaptureStreamManifestV1,
 	record: RawPcmSpoolRecord,
-): void {
+) {
 	if (packet.role !== stream.role || packet.sampleRate !== record.sampleRate
 		|| packet.channelCount !== record.channelCount || packet.frameCount < 1
 		|| packet.samples.length !== packet.frameCount * packet.channelCount) {
@@ -323,7 +323,7 @@ export async function releaseMissingCaptureSpoolReservation(
 	repositories: DurableCaptureStoragePorts,
 	manifest: FramescaperCaptureSessionManifestV1,
 	stream: FramescaperCaptureStreamManifestV1,
-): Promise<void> {
+) {
 	if (stream.storage.kind !== 'raw-pcm') return;
 	const release = repositories.rawPcmSpools.releaseReservation;
 	if (typeof release !== 'function' || !await release.call(repositories.rawPcmSpools, {

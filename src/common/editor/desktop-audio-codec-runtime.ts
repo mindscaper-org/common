@@ -161,7 +161,7 @@ export function createDesktopAudioCodecRuntime(bridgeValue: DesktopAudioCodecRen
 			return runtime;
 		},
 		async encode(wav: Blob | ArrayBuffer | ArrayBufferView, formatValue: string,
-			settingsValue: DesktopAudioCodecRuntimeSettings = {}): Promise<DesktopAudioCodecEncodedResult> {
+			settingsValue: DesktopAudioCodecRuntimeSettings = {}) {
 			return encodeStagedWav(wavBlob(wav), formatValue, settingsValue);
 		},
 		async encodeFile(file: Blob, formatValue: string,
@@ -260,7 +260,7 @@ export function createDesktopAudioCodecRuntime(bridgeValue: DesktopAudioCodecRen
 		runVideoKeyframeEncoderOperation: rejectVideo,
 		runTrimMediaOperation: rejectVideo,
 		runProxyMediaOperation: rejectVideo,
-		dispose(): void {
+		dispose() {
 			if (disposed) return;
 			disposed = true;
 			const reason = new DesktopAudioCodecRuntimeDisposedError();
@@ -347,7 +347,7 @@ export function createDesktopAudioCodecRuntime(bridgeValue: DesktopAudioCodecRen
 		let cancelled = false;
 		const cancellation = new Promise<never>((_resolve, reject) => { rejectCancellation = reject; });
 		const state: ActiveRequest = Object.freeze({
-			cancel(reason: unknown): void {
+			cancel(reason: unknown) {
 				if (cancelled) return;
 				cancelled = true;
 				void Promise.resolve().then(() => bridge.cancel(requestId)).catch(() => undefined);

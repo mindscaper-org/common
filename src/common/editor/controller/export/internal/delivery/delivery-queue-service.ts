@@ -152,7 +152,7 @@ export function createDeliveryQueueService(runtime: DeliveryQueueServiceRuntime)
 		 * nothing here checkpoints and claiming resume would be a label the tier
 		 * cannot honour.
 		 */
-		enqueue(request: { label: string; settings?: unknown }): string {
+		enqueue(request: { label: string; settings?: unknown }) {
 			const jobId = nextJobId();
 			enqueueJob(jobId, request?.label ?? '', request?.settings);
 			return jobId;

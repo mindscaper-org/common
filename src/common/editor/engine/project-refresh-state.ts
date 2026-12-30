@@ -7,7 +7,7 @@ const candidates = new WeakMap<EngineRuntimeHost, () => void>();
 interface RetiredGraph { timer: ReturnType<typeof setTimeout>; dispose(): void }
 const retired = new WeakMap<EngineRuntimeHost, Map<ProjectGraph, RetiredGraph>>();
 
-export function cancelPendingProjectRefresh(engine: EngineRuntimeHost): void {
+export function cancelPendingProjectRefresh(engine: EngineRuntimeHost) {
 	const cancel = candidates.get(engine);
 	candidates.delete(engine);
 	cancel?.();
@@ -20,7 +20,7 @@ export function ownProjectRefresh(engine: EngineRuntimeHost, cancel: () => void)
 }
 
 /** Transport changes retire both an uncommitted candidate and graphs draining to a swap. */
-export function cancelProjectRefresh(engine: EngineRuntimeHost): void {
+export function cancelProjectRefresh(engine: EngineRuntimeHost) {
 	cancelPendingProjectRefresh(engine);
 	const graphs = retired.get(engine);
 	retired.delete(engine);
@@ -30,7 +30,7 @@ export function cancelProjectRefresh(engine: EngineRuntimeHost): void {
 	}
 }
 
-export function retireProjectGraph(engine: EngineRuntimeHost, graph: ProjectGraph, atTime: number, retireResource?: () => void): void {
+export function retireProjectGraph(engine: EngineRuntimeHost, graph: ProjectGraph, atTime: number, retireResource?: () => void) {
 	const graphs = retired.get(engine) ?? new Map<ProjectGraph, RetiredGraph>();
 	retired.set(engine, graphs);
 	const dispose = () => { disposeGraph(graph, true); retireResource?.(); };

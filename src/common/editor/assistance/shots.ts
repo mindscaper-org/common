@@ -202,7 +202,7 @@ export function snapFrameToShotBoundary(
 	index: AssistanceShotIndex,
 	frame: number,
 	toleranceFrames: number,
-): number {
+) {
 	assertFrame(frame, 'A frame to snap');
 	assertFrame(toleranceFrames, 'The snap tolerance');
 	if (toleranceFrames <= 0) return frame;

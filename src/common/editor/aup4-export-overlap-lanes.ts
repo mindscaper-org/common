@@ -128,7 +128,7 @@ class AvailableOverlapLanes {
 		for (let index = (this.active.length >>> 1) - 1; index >= 0; index--) siftDown(this.active, index, this.ends);
 	}
 
-	take(start: number): number {
+	take(start: number) {
 		for (let index = 0; index < LINEAR_PREFIX; index++) if (this.ends[index] <= start) {
 			// Retire the wide index after a sparse run; a later wide linear query
 			// rebuilds it from current ends rather than retaining stale entries.
@@ -145,7 +145,7 @@ class AvailableOverlapLanes {
 		return this.free.length ? popHeap(this.free, null) : -1;
 	}
 
-	add(lane: number): void { if (lane >= LINEAR_PREFIX) pushHeap(this.active, lane, this.ends); }
+	add(lane: number) { if (lane >= LINEAR_PREFIX) pushHeap(this.active, lane, this.ends); }
 }
 
 function heapValue(lane: number, ends: readonly number[] | null) { return ends ? ends[lane] : lane; }

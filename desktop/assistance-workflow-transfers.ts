@@ -123,7 +123,7 @@ export class AssistanceWorkflowTransfers {
 		return offer;
 	}
 
-	acceptInputPort(value: unknown, port: HelperDataPlaneIoPort): Promise<void> {
+	acceptInputPort(value: unknown, port: HelperDataPlaneIoPort) {
 		return this.#transfers.acceptInputPort(value, port);
 	}
 
@@ -194,7 +194,7 @@ export class AssistanceWorkflowTransfers {
 		return transfer;
 	}
 
-	async cancelJob(jobIdValue: unknown): Promise<void> {
+	async cancelJob(jobIdValue: unknown) {
 		const jobId = opaqueId(jobIdValue, 'job');
 		const tasks: Promise<unknown>[] = [this.#transfers.cancelJob(jobId)];
 		for (const [streamId, pending] of this.#pending) {
@@ -212,7 +212,7 @@ export class AssistanceWorkflowTransfers {
 		}
 	}
 
-	async dispose(): Promise<void> {
+	async dispose() {
 		this.#pending.clear();
 		const jobs = new Set([...this.#outputs.values()].map(({ jobId }) => jobId));
 		await Promise.all([...jobs].map((jobId) => this.cancelJob(jobId)));

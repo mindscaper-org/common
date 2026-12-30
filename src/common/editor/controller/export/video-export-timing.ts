@@ -123,7 +123,7 @@ export async function acquireVideoExportTimingIndexes(
 		return Object.freeze({
 			timingBySourceId,
 			timingViewsBySourceId: Object.freeze(new Map(timingViews)),
-			release(): boolean {
+			release() {
 				if (released) return false;
 				released = true;
 				let restored = false;

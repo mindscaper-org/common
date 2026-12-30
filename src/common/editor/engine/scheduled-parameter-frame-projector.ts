@@ -12,7 +12,7 @@ export function roundScheduledParameterContextFrameOffset(
 	contextSampleRate: number,
 	transportRate: number,
 	latencyFrames: number,
-): number {
+) {
 	const normalizedFrame = nonNegativeSafeInteger(frame, 'frame');
 	const normalizedFromFrame = nonNegativeSafeInteger(fromFrame, 'fromFrame');
 	const normalizedSampleRate = positiveSafeInteger(sampleRate, 'sampleRate');

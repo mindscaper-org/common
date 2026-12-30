@@ -45,7 +45,7 @@ export function readAdlSections(text: string): ReadonlyMap<string, readonly AdlF
 	return sections;
 }
 
-export function adlField(fields: readonly AdlField[], key: string, fallback?: string): string {
+export function adlField(fields: readonly AdlField[], key: string, fallback?: string) {
 	const matches = fields.filter(field => field.key === key);
 	if (matches.length > 1) throw new SyntaxError(`Duplicate ADL ${key}.`);
 	const value = matches[0]?.values[0] ?? fallback;
@@ -65,7 +65,7 @@ export function adlEntries(fields: readonly AdlField[], key: string): readonly (
 	return entries;
 }
 
-export function adlInteger(value: unknown, name: string, minimum = 0): number {
+export function adlInteger(value: unknown, name: string, minimum = 0) {
 	const number = typeof value === 'string' && !/^\d+$/u.test(value) ? NaN : Number(value);
 	if (!Number.isSafeInteger(number) || number < minimum) throw new RangeError(`Invalid ADL ${name}.`);
 	return number;

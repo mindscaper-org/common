@@ -131,7 +131,7 @@ export function snapLocalAssistanceGuidedHighlightTrimBoundaryV1(
 	proposal: Proposal,
 	edge: 'start' | 'end',
 	requestedFrame: number,
-): number {
+) {
 	const authority = reviewLocalAssistanceSelectedVideoSourceTimeDescriptorV1(authorityValue);
 	const rows = localAssistanceSelectedVideoSourceTimeRowsV1(authority);
 	const fallback = edge === 'start' ? proposal.startFrame : proposal.endFrame;

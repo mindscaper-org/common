@@ -25,7 +25,7 @@ export { prepareNativePluginOfflineRuntimes };
 export function admitNativePluginRealtimeRender(
 	project: unknown,
 	options: Readonly<{ trackId?: unknown; includeMaster?: boolean }>,
-): void {
+) {
 	assertNativePluginOfflineRenderAdmission(
 		project, options, nativePluginOfflineRuntimeProviderAvailable(),
 	);

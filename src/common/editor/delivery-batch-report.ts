@@ -107,7 +107,7 @@ export function summarizeDeliveryBatchReport(report: DeliveryReport): DeliveryBa
 }
 
 /** The members a retry-from-failure should re-run: the failed ones and the ones that never ran. */
-export function deliveryBatchRetryMemberIds(report: DeliveryReport): readonly string[] {
+export function deliveryBatchRetryMemberIds(report: DeliveryReport) {
 	return Object.freeze(report.items
 		.filter((item) => item.code === 'delivery.batch-member'
 			&& (item.data.state === 'failed' || item.data.state === 'not-started'))

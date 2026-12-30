@@ -83,7 +83,7 @@ export function framescaperNativeProjectMediaBundle(
 	});
 }
 
-export function assertFramescaperNativeProjectMediaPort(value: unknown): void {
+export function assertFramescaperNativeProjectMediaPort(value: unknown) {
 	assertFramescaperProjectIdentity(value, 'native project port');
 }
 

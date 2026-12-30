@@ -10,17 +10,17 @@ export class AafWriteObject {
 	readonly properties = new Map<number, AafProperty>();
 	readonly children: { name: string; object?: AafWriteObject; data?: Uint8Array }[] = [];
 	constructor(readonly classCode: number) {}
-	raw(pid: number, data: Uint8Array, format = 0x82): void { this.properties.set(pid, { data, format }); }
-	text(pid: number, text: string): void { this.raw(pid, aafUtf16(text)); }
-	int(pid: number, value: number, width = 8): void { this.raw(pid, aafInteger(value, width)); }
-	rate(pid: number, num: number, den = 1): void {
+	raw(pid: number, data: Uint8Array, format = 0x82) { this.properties.set(pid, { data, format }); }
+	text(pid: number, text: string) { this.raw(pid, aafUtf16(text)); }
+	int(pid: number, value: number, width = 8) { this.raw(pid, aafInteger(value, width)); }
+	rate(pid: number, num: number, den = 1) {
 		if (num < 1 || den < 1 || num > 0x7fff_ffff || den > 0x7fff_ffff) throw new RangeError('Invalid AAF rational rate.');
 		const data = new Uint8Array(8); data.set(aafInteger(num, 4)); data.set(aafInteger(den, 4), 4); this.raw(pid, data);
 	}
-	ref(pid: number, target: AafWriteObject): void {
+	ref(pid: number, target: AafWriteObject) {
 		const name = `p${pid.toString(16)}`; this.raw(pid, aafUtf16(name), 0x22); this.children.push({ name, object: target });
 	}
-	refs(pid: number, objects: readonly AafWriteObject[], keyPid?: number): void {
+	refs(pid: number, objects: readonly AafWriteObject[], keyPid?: number) {
 		const name = `p${pid.toString(16)}`, keySize = keyPid ? objects[0]?.properties.get(keyPid)?.data.length ?? 32 : 0;
 		if (objects.length > 100_000 || keyPid && ![16, 32].includes(keySize)) throw new RangeError('Invalid AAF collection.');
 		const start = keyPid ? 15 : 12, stride = keyPid ? 8 + keySize : 4, bytes = new Uint8Array(start + objects.length * stride), view = new DataView(bytes.buffer);
@@ -37,7 +37,7 @@ export class AafWriteObject {
 		});
 		this.raw(pid, aafUtf16(name), keyPid ? 0x3a : 0x32); this.children.push({ name: `${name} index`, data: bytes });
 	}
-	stream(pid: number, data: Uint8Array): void {
+	stream(pid: number, data: Uint8Array) {
 		const name = `p${pid.toString(16)}`, text = aafUtf16(name), value = new Uint8Array(text.length + 1); value[0] = 0x55; value.set(text, 1);
 		this.raw(pid, value, 0x42); this.children.push({ name, data });
 	}

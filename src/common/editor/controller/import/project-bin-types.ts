@@ -125,24 +125,24 @@ export function findProjectBinClip(
 export function findProjectBinSource(
 	project: ProjectBinProject,
 	sourceId: string,
-): ProjectBinSource | null {
+) {
 	return project.sources.find((source) => source.id === sourceId) ?? null;
 }
 
 export function findProjectBinTrack(
 	project: ProjectBinProject,
 	trackId: string | null | undefined,
-): ProjectBinTrack | null {
+) {
 	return project.tracks.find((track) => track.id === trackId) ?? null;
 }
 
 export function findProjectBinClipTrack(
 	project: ProjectBinProject,
 	clipId: string,
-): ProjectBinTrack | null {
+) {
 	return project.tracks.find((track) => track.clipIds?.includes(clipId)) ?? null;
 }
 
-export function projectBinMediaKind(clip: ProjectBinClip): ProjectBinMediaKind {
+export function projectBinMediaKind(clip: ProjectBinClip) {
 	return clip.kind ?? 'audio';
 }

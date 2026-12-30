@@ -54,7 +54,7 @@ export async function importCommunityTranslationFile(options: CommunityTranslati
 	};
 }
 
-export async function exportCommunityTranslationPo(locale: string, output: string, options: CommunityTranslationToolOptions = {}): Promise<void> {
+export async function exportCommunityTranslationPo(locale: string, output: string, options: CommunityTranslationToolOptions = {}) {
 	const directory = options.catalogDirectory ?? TRANSLATION_CATALOG_DIRECTORY;
 	const catalog = await readTranslationCatalog(locale, directory) as CommunityWritableCatalog | null;
 	const snapshot = currentSnapshot(locale, catalog, options);
@@ -101,7 +101,7 @@ function currentSnapshot(locale: string, catalog: CommunityWritableCatalog | nul
 	return createContributionSnapshot(locale, english, published, catalog);
 }
 
-export async function runCommunityTranslationCli(args: readonly string[]): Promise<void> {
+export async function runCommunityTranslationCli(args: readonly string[]) {
 	const command = args[0];
 	const flags = new Map<string, string>();
 	let apply = false;

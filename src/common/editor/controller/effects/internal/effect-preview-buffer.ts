@@ -45,7 +45,7 @@ export async function bufferForAudition(
 	return await bufferFromChannels(converted, playbackRate, context, copy);
 }
 
-export function playbackBufferAllowance(buffer: AudioBuffer): number {
+export function playbackBufferAllowance(buffer: AudioBuffer) {
 	return 4 * buffer.length * buffer.numberOfChannels * Float32Array.BYTES_PER_ELEMENT;
 }
 

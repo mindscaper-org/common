@@ -29,7 +29,7 @@ export function exactPersistentAudioDeliveryExecution(
 	});
 }
 
-export function assertExactPersistentExportPlan(actual: unknown, expected: unknown): void {
+export function assertExactPersistentExportPlan(actual: unknown, expected: unknown) {
 	const actualFingerprint = fingerprintSoundscaperDeliveryPlanV1(
 		canonicalPersistentJsonRecord(actual, 'fresh persistent export plan'),
 	);

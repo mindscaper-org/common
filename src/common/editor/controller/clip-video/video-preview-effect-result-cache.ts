@@ -53,14 +53,14 @@ export function createVideoPreviewEffectResultCache<Target extends object>(resou
 		resources.release(entry.target);
 	}
 	return Object.freeze({
-		beginFrame(activeKeys: Iterable<CacheKey>): void {
+		beginFrame(activeKeys: Iterable<CacheKey>) {
 			const active = new Set(activeKeys);
 			for (const [key, entry] of entries) {
 				if (!active.has(key)) release(key, entry);
 				else entry.seen = false;
 			}
 		},
-		endFrame(): void {
+		endFrame() {
 			for (const [key, entry] of entries) if (!entry.seen) release(key, entry);
 		},
 		get(input: VideoPreviewEffectResultInput): Target | null {
@@ -103,7 +103,7 @@ export function createVideoPreviewEffectResultCache<Target extends object>(resou
 			retainedBytes += byteLength;
 			return target;
 		},
-		store(input: VideoPreviewEffectResultInput, target: Target): void {
+		store(input: VideoPreviewEffectResultInput, target: Target) {
 			const entry = entries.get(input.key);
 			if (!entry || entry.target !== target || entry.targets !== input.targets
 				|| entry.width !== input.width || entry.height !== input.height) return;
@@ -111,7 +111,7 @@ export function createVideoPreviewEffectResultCache<Target extends object>(resou
 				texture: input.texture, frameVersion: input.frameVersion, signature: signature(input),
 			};
 		},
-		clear(): void {
+		clear() {
 			for (const [key, entry] of entries) release(key, entry);
 		},
 	});

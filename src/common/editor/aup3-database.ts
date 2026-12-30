@@ -233,7 +233,7 @@ export function pruneAup3OrphanSampleBlocks(database: unknown): Readonly<{
 	return adapter.transaction(() => pruneOrphanSampleBlocks(adapter));
 }
 
-export function insertAup3SampleBlock(database: unknown, block: Aup3SampleBlock): number {
+export function insertAup3SampleBlock(database: unknown, block: Aup3SampleBlock) {
 	for (const key of ['summary256', 'summary64k', 'samples'] as const) {
 		if (!block?.[key]) throw new Aup3Error(`AUP3 sample block is missing ${key}.`, 'INVALID_SAMPLE_BLOCK');
 	}

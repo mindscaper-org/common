@@ -7,7 +7,7 @@ import { createReadStream } from 'node:fs';
 import { open } from 'node:fs/promises';
 import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
-export function isLocalModelDirectorySyncErrorBenign(error: unknown): boolean {
+export function isLocalModelDirectorySyncErrorBenign(error: unknown) {
 	const code = isObjectValue(error) && 'code' in error
 		? String((error as { code?: unknown }).code)
 		: '';
@@ -24,7 +24,7 @@ export async function digestLocalModelFile(path: string, signal?: AbortSignal): 
 	return digest.digest('hex');
 }
 
-export async function syncLocalModelPath(path: string): Promise<void> {
+export async function syncLocalModelPath(path: string) {
 	let handle = null;
 	try {
 		handle = await open(path, 'r');

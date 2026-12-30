@@ -87,7 +87,7 @@ export type BundledMpg123RuntimeLoadOptions =
 
 export async function loadBundledMpg123AudioCodecRuntime(
 	options: BundledMpg123RuntimeLoadOptions,
-): Promise<DesktopAudioCodecProviderRuntime | null> {
+) {
 	return await loadAuthenticatedBundledAudioCodecRuntime(options, {
 		codecLabel: 'mpg123', admitTarget: desktopTarget,
 		expectedByteLength: BUNDLED_MPG123_WASM_BYTE_LENGTH,

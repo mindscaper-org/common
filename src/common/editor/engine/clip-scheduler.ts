@@ -318,7 +318,7 @@ export async function scheduleProjectClips({
 	return {
 		contextStartTime: actualContextStartTime,
 		streamedClips: mode === 'live' ? chunkPlans.length : 0,
-		async waitForStreamedClips(): Promise<void> {
+		async waitForStreamedClips() {
 			await Promise.all([...streamed.map((prepared) => prepared.done), laterDone]);
 		},
 	};

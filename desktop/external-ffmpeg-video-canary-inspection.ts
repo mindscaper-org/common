@@ -57,7 +57,7 @@ const EXPECTED_CODECS: Readonly<Record<DesktopVideoCodecFormat, Readonly<{
 /** Require the exact delivery tracks produced by the admitted FFmpeg pair. */
 export async function inspectExternalFfmpegVideoCanaryOutput(
 	options: ExternalFfmpegVideoCanaryInspectionRequest,
-): Promise<void> {
+) {
 	validateOptions(options);
 	const runner = options.runner ?? createCanaryProbeRunner(options);
 	const request: ExternalFfmpegProcessRequest = Object.freeze({

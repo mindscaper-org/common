@@ -96,7 +96,7 @@ export function createFramescaperCaptureSourceAdapterRouter<Stream = unknown, Tr
 	});
 }
 
-export function webVcrRecoveryOwnerId(value: string): string {
+export function webVcrRecoveryOwnerId(value: string) {
 	if (!isNonEmptyString(value) || value.length > 240
 		|| /[\u0000-\u001f\u007f]/u.test(value)) {
 		throw new TypeError('Web VCR recovery owner identity is invalid.');
