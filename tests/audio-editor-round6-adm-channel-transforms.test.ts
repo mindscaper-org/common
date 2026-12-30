@@ -14,7 +14,7 @@ import { COPY, createAudioEditorController, createMemoryEngine, createMemoryRend
 for (const operation of ['split', 'merge'] as const) for (const objects of [false, true]) {
 	test(`${operation} relocates authored ADM ${objects ? 'bed and positioned object' : 'bed'} channels in one history entry`, async context => {
 		const controller = makeController(`${operation}-${objects}`);
-		context.after(async () => { await controller.dispose(); });
+		context.after(async () => controller.dispose());
 		await controller.ready;
 		await controller.actions.generators.generate('tone', { amplitude: .25, channelCount: operation === 'split' ? 2 : 1,
 			durationSeconds: .1, frequency: 440 });
@@ -76,7 +76,7 @@ for (const operation of ['split', 'merge'] as const) for (const objects of [fals
 
 test('a deliberately unassigned stereo channel stays an authored draft after Split', async context => {
 	const controller = makeController('unassigned');
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	await controller.actions.generators.generate('tone', { amplitude: .25, channelCount: 2, durationSeconds: .1, frequency: 440 });
 	const trackId = controller.getSnapshot().selectedTrackId!;

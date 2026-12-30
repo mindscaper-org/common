@@ -32,7 +32,7 @@ for (const [reversed, extent, end] of [
 	test(`source Repeat preserves the first and last audible boundaries, reversed=${reversed} extent=${extent}`, async context => {
 		const { controller, render, store } = await audioRenderCustody(context);
 		const scratch = await allocateTestTempDirectory('goal-repeat-source-loop.');
-		context.after(async () => { await rm(scratch, { recursive: true }); });
+		context.after(async () => rm(scratch, { recursive: true }));
 		const input = createFixtureSamples(PERIOD, (frame) => 0.2 * Math.sin(2 * Math.PI * 440 * frame / RATE) * (frame + 1) / PERIOD);
 		const wav = encodeWav([input], { sampleRate: RATE, float: true }); assert.ok(wav instanceof Uint8Array);
 		const path = join(scratch, 'Asymmetric phrase.wav');

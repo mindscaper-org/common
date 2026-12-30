@@ -31,7 +31,7 @@ for (const scope of ['track', 'master', 'group', 'send'] as const) {
 		const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY,
 			projectRuntime: runtime, sessionController: runtime.createSessionController(), store: store as unknown as Options['store'],
 			engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-		context.after(async () => { await controller.dispose(); });
+		context.after(async () => controller.dispose());
 		await controller.ready; await store.saveProject(project); await controller.actions.project.open(project);
 		const targetId = scope === 'master' ? null : scope === 'track' ? 'programme'
 			: String(controller.actions.mixer.addBus(scope, { id: `${scope}-bus`, name: 'Bus' }));
@@ -40,7 +40,7 @@ for (const scope of ['track', 'master', 'group', 'send'] as const) {
 		assert.ok(effectId);
 		const audio = new MockAudioContext();
 		const engine = createAudioEditorEngine({ audioContextFactory: () => audio as unknown as EngineAudioContext });
-		context.after(async () => { await engine.dispose(); });
+		context.after(async () => engine.dispose());
 		engine.loadProject(controller.project, new Map([[source.id, new MockAudioBuffer(2, 4096, 48_000) as unknown as AudioBuffer]]));
 		await engine.play();
 		assert.equal(engine.getState().state, 'playing');

@@ -23,7 +23,7 @@ for (const [fileName, expected] of [['cover.png', 'cover.png'], ['cover\nimage.p
 			projectRuntime: runtime, sessionController: runtime.createSessionController(),
 			engine: createMemoryEngine() as unknown as Options['engine'],
 			engineFactory: () => { throw new Error('Artwork metadata custody must not invoke a substitute renderer.'); } });
-		context.after(async () => { await controller.dispose(); }); await controller.ready;
+		context.after(async () => controller.dispose()); await controller.ready;
 		for (let index = 0; index < 2; index++) {
 			const current: unknown = controller.project; assert.ok(validateSoundscaperProject(current));
 			const existing = parseId3Artwork(id3ProjectFieldValue(current.metadata, 'id3Artwork'));

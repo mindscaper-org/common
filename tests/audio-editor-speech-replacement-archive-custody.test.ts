@@ -82,7 +82,7 @@ async function assertSavedSpeech(context: TestContext, f: Custody, reviewed: Tex
 	const exported = await createSoundscaperScapeNativeRuntime().exportScapeProject(project, f.store); assert.ok(exported.blob);
 	assert.equal(exported.manifest.assets.filter(asset => asset.kind === 'assistance-tts-script').length, 1);
 	const recipient = createSoundscaperProjectStore({ indexedDB: createInstrumentedIndexedDB(), preferOpfs: false });
-	context.after(async () => { await recipient.close(); });
+	context.after(async () => recipient.close());
 	const imported = await createSoundscaperScapeNativeRuntime().importScapeProject(exported.blob, recipient);
 	assert.equal(imported.readOnly, false);
 	const reopened = clipboardProject(imported.project); assert.deepEqual(reopened, project);

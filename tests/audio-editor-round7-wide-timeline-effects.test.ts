@@ -57,7 +57,7 @@ for (const width of [1, 2, 4, 6, 32]) for (const kind of ['clip', 'range', 'macr
 				},
 			}),
 		});
-		context.after(async () => { await controller.dispose(); });
+		context.after(async () => controller.dispose());
 		await controller.ready;
 		controller.actions.timeline.selectClip(clip.id);
 		if (kind === 'range') controller.actions.timeline.setSelection(100, 100 + frameCount, { trackIds: ['audio'] });

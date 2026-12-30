@@ -2,16 +2,16 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { cpSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ensureTestFileParentSync } from './test-file-parent.ts';
+import { allocateTestTempDirectorySync } from './test-temp-directory.ts';
 
 /** Reuse the immutable Git seed; every caller receives independent writable files. */
 export function createCommittedRepositoryFixture(files: ReadonlyMap<string, string | Uint8Array>) {
 	let seed: Readonly<{ directory: string; revision: string }> | undefined;
 	function initialize() {
-		const directory = mkdtempSync(join(tmpdir(), 'soundscaper-repository-seed-'));
+		const directory = allocateTestTempDirectorySync('soundscaper-repository-seed-');
 		try {
 			for (const [path, value] of files) {
 				const destination = join(directory, path);

@@ -81,7 +81,7 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 			databaseName,
 			preferOpfs: false,
 		});
-		context.after(async () => { await store.close(); });
+		context.after(async () => store.close());
 		await store.ready();
 		const record = bindingRecord('project-clear', 'source-clear');
 		if (!indexedDB) {

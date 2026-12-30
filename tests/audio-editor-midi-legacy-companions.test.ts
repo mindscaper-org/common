@@ -33,7 +33,7 @@ async function fixture(name: string) {
 for (const midiFirst of [false, true]) for (const extraAudio of [false, true]) {
 	test(`mixed legacy AUP keeps selected blocks and independent media: MIDI first=${midiFirst}, extra=${extraAudio}`, async context => {
 		const { controller, store } = await fixture(context.name);
-		context.after(async () => { await controller.dispose(); });
+		context.after(async () => controller.dispose());
 		const { projectFile, dataFile } = legacyAupFiles('utf-8');
 		const bytes = new Uint8Array(await dataFile.arrayBuffer()), view = new DataView(bytes.buffer);
 		for (let index = 0; index < 4800; index++) view.setFloat32(24 + index * 4, -.5);
@@ -65,7 +65,7 @@ for (const midiFirst of [false, true]) for (const extraAudio of [false, true]) {
 
 for (const midiFirst of [false, true]) test(`mixed batch refuses multiple legacy projects before publishing MIDI: first=${midiFirst}`, async context => {
 	const { controller, store } = await fixture(context.name);
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	const { projectFile, dataFile } = legacyAupFiles('utf-8');
 	const second = new File([await projectFile.arrayBuffer()], 'Second.aup');
 	const before = controller.project;

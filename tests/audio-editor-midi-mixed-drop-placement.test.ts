@@ -17,7 +17,7 @@ for (const order of [
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: ENGLISH_COPY,
 		store: fixture.store, engine: createMemoryEngine() as unknown as Options['engine'],
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready; await controller.actions.project.openById(fixture.project.id);
 	const files = order.map(name => new File([Uint8Array.from(name.endsWith('.mid')
 		? writeMidiFile({ sampleRate: 48_000, tempos: [], signatures: [], tracks: [{ name: 'Notes', notes: [

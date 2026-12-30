@@ -39,7 +39,7 @@ test('snapshots save detached named editing states sharing the source inventory'
 
 test('snapshot-only media survives compaction, bounded revision pruning and source cleanup', async context => {
 	const store = createSoundscaperProjectStore({ indexedDB: null, revisionLimit: 2 });
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	await writeSource(store, Float32Array.of(0.25, -0.5, 0.75, 0));
 	let project = applySoundscaperProjectCommand(fixture(), create);
 	project = applySoundscaperProjectCommand(project, { type: 'clip/remove', clipId: 'clip' });
@@ -67,7 +67,7 @@ test('snapshot-only media survives compaction, bounded revision pruning and sour
 test('IndexedDB reload preserves snapshot-only sources without writing another audio generation', async context => {
 	const indexedDB = createInstrumentedIndexedDB();
 	const store = createSoundscaperProjectStore({ indexedDB, memoryFallback: false, preferOpfs: false, revisionLimit: 2 });
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	await writeSource(store, Float32Array.of(0.25, -0.5, 0.75, 0));
 	const before = await store.getSourceMetadata('source');
 	let project = applySoundscaperProjectCommand(fixture(), create);

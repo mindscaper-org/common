@@ -153,7 +153,7 @@ for (const layout of ['chunks', 'opfs'] as const) {
 			await committed.promise;
 			const firstRow = f.row()!;
 			const second = new MediaRepository(f.port, f.storage);
-			context.after(async () => { await second.beginAssetMaintenance({ permanent: true }).abortActive(); });
+			context.after(async () => second.beginAssetMaintenance({ permanent: true }).abortActive());
 			await second.restoreCatalogOriginalBody(f.binding, new Blob([REPAIR_BYTES]));
 			const current = f.row()!; acknowledgement.resolve();
 			await assert.rejects(first, MediaPublicationReconciliationError);

@@ -143,7 +143,7 @@ async function currentArchive(context: TestContext) {
 		preferOpfs: false,
 		databaseName: `scape-archive-copy-${Date.now()}-${Math.random()}`,
 	});
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const writer = await store.beginSourceWrite(SOURCE_ID, {
 		name: 'copy.wav', mimeType: 'audio/wav', sampleRate: 48_000, channelCount: 1,
 	});

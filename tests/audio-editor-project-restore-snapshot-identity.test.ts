@@ -14,7 +14,7 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 			preferOpfs: false,
 			databaseName: `restore-snapshot-identity-${backend}-${crypto.randomUUID()}`,
 		});
-		context.after(async () => { await store.close(); });
+		context.after(async () => store.close());
 		await store.ready();
 		const target = await store.saveProject({ id: 'restore-target', revision: 1, title: 'Target' });
 		const other = await store.saveProject({ id: 'restore-other', revision: 1, title: 'Other' });

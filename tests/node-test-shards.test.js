@@ -3,10 +3,9 @@
 import { fullQualityMatrices } from './helpers/full-quality-matrices.ts';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { readdir } from 'node:fs/promises';
 import { syncBuiltinESMExports } from 'node:module';
-import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import test, { after } from 'node:test';
 import { runInNewContext } from 'node:vm';
@@ -22,6 +21,7 @@ import {
 	selectNodeTestFiles,
 } from '../scripts/lib/node-test-shards.mjs';
 import { extractJob, readCommonWorkflow, readRepositoryWorkflow } from './helpers/workflow-jobs.js';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const ROOT = new URL('../', import.meta.url).pathname.replace(/\/$/u, '');
 const SHARDED_WORKFLOWS = ['quality-suites.yml', 'desktop-preview.yml'];
@@ -122,7 +122,7 @@ test('a product reference reached only through a helper still shelves the test',
 	// Helpers are written in both module styles, so the closure has to see `import`
 	// and `require` alike. A missed helper silently demotes the test to `common`,
 	// where a Framescaper regression stops being visible in the Framescaper job.
-	const root = mkdtempSync(join(tmpdir(), 'soundscaper-shard-closure-'));
+	const root = allocateTestTempDirectorySync('soundscaper-shard-closure-');
 	workspaces.push(root);
 	mkdirSync(join(root, 'tests/helpers'), { recursive: true });
 	writeFileSync(join(root, 'tests/helpers/imported.ts'), "export { thing } from '../../src/framescaper/thing.ts';\n");
@@ -141,7 +141,7 @@ test('a product reference reached only through a helper still shelves the test',
 });
 
 test('one classification reads shared cyclic helpers once and keeps each product closure separate', (context) => {
-	const root = mkdtempSync(join(tmpdir(), 'soundscaper-shard-shared-helpers-'));
+	const root = allocateTestTempDirectorySync('soundscaper-shard-shared-helpers-');
 	workspaces.push(root);
 	mkdirSync(join(root, 'tests/helpers'), { recursive: true });
 	const shared = join(root, 'tests/helpers/shared.js');

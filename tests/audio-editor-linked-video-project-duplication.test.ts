@@ -255,7 +255,7 @@ async function duplicationFixture(
 		repositoryFactory: options.repositoryFactory,
 		storageManager: options.storageManager,
 	});
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	await store.ready();
 	return { store, loads, releases };
 }

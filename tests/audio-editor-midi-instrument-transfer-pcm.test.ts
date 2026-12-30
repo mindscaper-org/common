@@ -31,7 +31,7 @@ test('moving MIDI into an existing instrument lane keeps playable PCM consistent
 
 for (const route of ['timeline', 'inspector'] as const) test(`a normal ${route} MIDI transfer publishes its new tone and geometry in one Undo step`, async context => {
 	const { controller, pcm } = await controllerFixture();
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	const first = await controller.actions.midi.addTrack();
 	await controller.actions.midi.addNote(first.clipId, { id: 'note', pitch: 69, velocity: 100, startFrame: 0, durationFrames: 2000, channel: 0 });
 	await controller.actions.midi.setInstrument(first.trackId, 'square');
@@ -59,7 +59,7 @@ for (const route of ['timeline', 'inspector'] as const) test(`a normal ${route} 
 
 for (const route of ['duplicate', 'clipboard', 'project-bin'] as const) test(`${route} MIDI transfer uses its destination instrument and one publication`, async context => {
 	const { controller, pcm } = await controllerFixture();
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	const first = await controller.actions.midi.addTrack();
 	await controller.actions.midi.addNote(first.clipId, { id: 'note', pitch: 69, velocity: 100, startFrame: 0, durationFrames: 2000, channel: 0 });
 	await controller.actions.midi.setInstrument(first.trackId, 'square');
@@ -162,7 +162,7 @@ test('Undo during MIDI transfer rendering cancels publication and cleans its sta
 
 for (const rate of [48000, 24000]) test(`cross-project MIDI paste into an ordinary${rate}Hz destination compiles its imported owner`, async context => {
 	const { controller, pcm } = await controllerFixture();
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	const first = await controller.actions.midi.addTrack();
 	await controller.actions.midi.addNote(first.clipId, { id: 'note', pitch: 69, velocity: 100, startFrame: 0, durationFrames: 2000, channel: 0 });
 	await controller.actions.midi.setInstrument(first.trackId, 'square');
@@ -185,7 +185,7 @@ for (const rate of [48000, 24000]) test(`cross-project MIDI paste into an ordina
 
 test('ordinary audio move and clipboard publication retain the synchronous commit without MIDI synthesis', async context => {
 	const { controller, pcm, store } = await controllerFixture();
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	const trackId = controller.project!.tracks.find(track => track.type === 'audio')!.id;
 	const source = createAudioSource({ id: 'ordinary', sampleRate: 48000, frameCount: 2000, channelCount: 1 });
 	store.audioSources.set(source.id, [new Float32Array(2000).fill(0.25)]);

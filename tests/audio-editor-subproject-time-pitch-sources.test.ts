@@ -14,7 +14,7 @@ import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('a cold child transform supplies StaffPad PCM without borrowing the parent playback cache', async context => {
 	const audio = createNodeWebAudioEngineFactory(context), store = createSoundscaperEphemeralProjectStore();
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const sampleRate = 8000, frameCount = 16000;
 	const writer = await store.beginSourceWrite('voice', { sampleRate, channelCount: 1 });
 	await writer.write([createFixtureSamples(frameCount, (frame) => .25 * Math.sin(frame * 2 * Math.PI * 500 / sampleRate))]);

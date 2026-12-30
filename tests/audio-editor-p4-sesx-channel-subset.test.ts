@@ -84,7 +84,7 @@ for (const { label, channels, map } of [
 	await controller.actions.project.flush(); assert.deepEqual(await store.loadProject(admitted.id), admitted);
 	const archive = await native.exportScapeProject(admitted, store); assert.ok(archive.blob);
 	const recipient = createSoundscaperProjectStore({ indexedDB: createInstrumentedIndexedDB(), preferOpfs: false });
-	context.after(async () => { await recipient.close(); });
+	context.after(async () => recipient.close());
 	const opened = await native.importScapeProject(archive.blob, recipient); assert.equal(opened.readOnly, false);
 	assert.deepEqual(opened.project, admitted); assert.deepEqual(await recipient.loadProject(admitted.id), admitted);
 	const restored = clipboardProject(opened.project).sources[0]; assert.ok(restored?.kind === 'audio');

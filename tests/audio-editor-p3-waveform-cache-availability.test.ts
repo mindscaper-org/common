@@ -42,7 +42,7 @@ for (const route of ['open', 'import'] as const) for (const failure of route ===
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), scapeProjectRuntime: createSoundscaperScapeNativeRuntime(),
 		engineFactory: () => { throw new Error('PCM custody must use the stored recording, not a rendered substitute.'); },
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	if (route === 'open') await controller.actions.project.openScapeFile(new File([archive.blob], 'Healthy.sscape'), () => 'copy');
 	else {
 		const bytes = Uint8Array.from(encodeWav([new Float32Array(24_000).fill(.25)], { sampleRate: 48_000, bitDepth: 32, float: true }));

@@ -109,7 +109,7 @@ export async function mixedSessionCustody(context: TestContext, row: MixedSessio
 	const archive = createSoundscaperScapeNativeRuntime();
 	const exported = await archive.exportScapeProject(restored, fresh.store); assert.ok(exported.blob);
 	const recipient = createSoundscaperProjectStore({ indexedDB: createInstrumentedIndexedDB(), preferOpfs: false });
-	context.after(async () => { await recipient.close(); });
+	context.after(async () => recipient.close());
 	const reopened = await archive.importScapeProject(exported.blob, recipient);
 	assert.equal(reopened.readOnly, false); const delivered = snapshot(reopened.project);
 	assert.deepEqual(delivered, restored);

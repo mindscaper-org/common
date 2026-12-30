@@ -7,7 +7,7 @@ import { copyOrdinaryRecordingRecoveryToProject } from '../src/common/editor/sto
 
 test('repair copies an undecided journal under an exact origin fence without changing the original or duplicating retries', async (context) => {
 	const store = createSoundscaperProjectStore({ indexedDB: null, preferOpfs: false });
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const repository = new RecordingRecoveryJournalRepository(store.analysisRepository);
 	let journal = await repository.create('original', 'capture', { id: 'original', revision: 2 });
 	journal = await repository.addLane(journal, 'mic', { trackId: 'removed-track', startFrame: 100, sourceOffsetFrames: 5, sampleRate: 48_000, selection: null });
@@ -27,7 +27,7 @@ test('repair copies an undecided journal under an exact origin fence without cha
 
 test('journal copying fails closed when the original advances and preserves a completed discard choice', async (context) => {
 	const store = createSoundscaperProjectStore({ indexedDB: null, preferOpfs: false });
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const repository = new RecordingRecoveryJournalRepository(store.analysisRepository);
 	const journal = await repository.create('raced-original', 'capture', { id: 'raced-original' });
 	const port = {
@@ -45,7 +45,7 @@ test('journal copying fails closed when the original advances and preserves a co
 
 test('project repair can reconnect checkpoints after an interrupted recovery publication', async (context) => {
 	const store = createSoundscaperProjectStore({ indexedDB: null, preferOpfs: false });
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const repository = new RecordingRecoveryJournalRepository(store.analysisRepository);
 	const base = { id: 'decided-original', revision: 4 };
 	let journal = await repository.create(base.id, 'capture', base);

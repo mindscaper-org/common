@@ -15,7 +15,7 @@ for (const failureAt of ['lookup', 'read'] as const) test(`an OS share retains h
 	const controller = createAudioEditorController(null, { headless: true, productId: 'soundscaper', locale: 'en', copy: ENGLISH_COPY,
 		store, projectRuntime, sessionController: projectRuntime.createSessionController(),
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	const bytes = Uint8Array.from(encodeWav([new Float32Array(8)], { sampleRate: 48_000 }));
 	const token = 'a'.repeat(32);

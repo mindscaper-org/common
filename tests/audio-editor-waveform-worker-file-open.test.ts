@@ -45,7 +45,7 @@ test('File Open keeps verified PCM and computes waveform peaks when the worker c
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), scapeProjectRuntime: createSoundscaperScapeNativeRuntime(),
 		engineFactory: () => { throw new Error('PCM custody must use the stored recording, not a rendered substitute.'); },
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	await controller.actions.project.openScapeFile(new File([archive.blob], 'Healthy.sscape'), () => 'copy');
 	assert.equal(controller.getSnapshot().readOnly, false);
 	const loaded = controller.project; assert.ok(loaded); assert.equal(loaded.clips.length, 1);

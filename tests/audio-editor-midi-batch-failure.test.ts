@@ -17,7 +17,7 @@ for (const good of ['wav', 'midi'] as const) for (const badFirst of [true, false
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: ENGLISH_COPY,
 		store: fixture.store, engine: createMemoryEngine() as unknown as Options['engine'],
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready; await controller.actions.project.openById(fixture.project.id);
 	const healthy = good === 'wav'
 		? new File([Uint8Array.from(encodeWav([new Float32Array(4800).fill(.25)], { sampleRate: 48_000 }))], 'Healthy.wav')

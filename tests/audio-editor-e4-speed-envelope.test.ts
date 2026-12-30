@@ -21,7 +21,7 @@ for (const operation of ['speed', 'stretch'] as const) test(`${operation} keeps 
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, store,
 		projectRuntime: runtime, sessionController: runtime.createSessionController(),
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	controller.actions.timeline.selectClip('clip');
 	if (operation === 'speed') controller.actions.clip.setTimePitch('clip', { speedRatio: 10 });
 	else controller.actions.clip.stretch('clip', { durationFrames: 4800 });

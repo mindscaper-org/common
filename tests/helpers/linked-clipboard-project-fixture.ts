@@ -23,7 +23,7 @@ export async function linkedClipboardFixture(context: test.TestContext, linked: 
 		headless: true, locale: 'en', copy: COPY, store, projectRuntime: runtime,
 		sessionController, engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 	});
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	const source = createAudioSource({ id: 'linked', sampleRate: 48_000, frameCount: pcm.length, channelCount: 1 });
 	const project = createSoundscaperProject({

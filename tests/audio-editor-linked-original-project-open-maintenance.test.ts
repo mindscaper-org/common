@@ -282,7 +282,7 @@ async function createStoreFixture(
 		linkedOriginalPort: port,
 		onLinkedVideoOriginalLocatorCleanupError: (error: unknown) => { options.reported?.push(error); },
 	});
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	await store.ready();
 	return { body, originalBody: new Uint8Array(await body.arrayBuffer()), releases, store };
 }

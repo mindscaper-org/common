@@ -22,7 +22,7 @@ for (const rate of [1000, 48000] as const) for (const partial of [false, true]) 
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name });
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, store,
 		engine: engine as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	const { file, channel } = lowClockPcmFixture(rate);
 	await controller.actions.project.importFiles([file]);
 	const clip = controller.project?.clips[0], original = controller.project?.sources[0]; assert.ok(clip?.kind === 'audio'); assert.ok(original?.kind === 'audio');

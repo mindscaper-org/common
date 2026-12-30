@@ -18,7 +18,7 @@ import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js
 for (const title of ['Ordinary programme', `${'Ordinary programme '.repeat(9)}Mixdown`, '東京での録音'.repeat(20)]) {
 	test(`the native suggested name preserves the project suffix for a ${title.length} character title`, async (context) => {
 		const store = createProjectStore({ indexedDB: null, databaseName: `save-suffix-${crypto.randomUUID()}` });
-		context.after(async () => { await store.close(); });
+		context.after(async () => store.close());
 		const project = createFramescaperProject(undefined, { title });
 		const exported = await exportScapeProject(project, store);
 		const blob = exported.blob;
@@ -35,7 +35,7 @@ for (const title of ['Ordinary programme', `${'Ordinary programme '.repeat(9)}Mi
 			assert.deepEqual(await source.read({ offset: 0, length: source.size }), new Uint8Array(await blob.arrayBuffer()));
 			const profile = FRAMESCAPER_PROJECT_RUNTIME_PROFILE;
 			const recipient = createFramescaperProjectStore(profile, { indexedDB: createInstrumentedIndexedDB(), preferOpfs: false });
-			context.after(async () => { await recipient.close(); });
+			context.after(async () => recipient.close());
 			const reopened = await createFramescaperScapeNativeRuntime(profile).importScapeProject(source, recipient);
 			assert.equal(reopened.readOnly, false);
 			const restored: unknown = reopened.project; assert.ok(validateFramescaperProject(profile, restored));

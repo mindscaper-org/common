@@ -32,7 +32,7 @@ for (const count of [513, 18, 16, 2]) test(`File Import retains PCM while boundi
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, store,
 		projectRuntime: runtime, sessionController: runtime.createSessionController(),
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	await controller.actions.project.importFiles([file]);
 	const project: unknown = controller.project; assert.ok(validateSoundscaperProject(project));
 	assert.equal(project.clips.length, 1);
@@ -49,7 +49,7 @@ for (const count of [513, 18, 16, 2]) test(`File Import retains PCM while boundi
 	const saved: unknown = await store.loadProject(project.id); assert.ok(validateSoundscaperProject(saved));
 	assert.deepEqual(saved.sources, project.sources);
 	const recipient = createSoundscaperProjectStore({ indexedDB: createInstrumentedIndexedDB(), preferOpfs: false });
-	context.after(async () => { await recipient.close(); });
+	context.after(async () => recipient.close());
 	const archive = createSoundscaperScapeNativeRuntime();
 	const exported = await archive.exportScapeProject(project, store); assert.ok(exported.blob);
 	const reopened = await archive.importScapeProject(exported.blob, recipient); assert.equal(reopened.readOnly, false);

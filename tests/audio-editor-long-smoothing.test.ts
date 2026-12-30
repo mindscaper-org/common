@@ -66,7 +66,7 @@ for (const length of [17, 262_145]) test(`zoomed-out Smooth accepts ${length} fr
 test('a rejected streamed replacement leaves no sparse chunks behind and the edit can retry', async context => {
 	const databaseName = context.name;
 	const store = createProjectStore({ indexedDB: null, databaseName, preferOpfs: false });
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const memory = getMemoryDatabase(databaseName);
 	const writer = await store.beginSourceWrite('base', { sampleRate: 48_000, channelCount: 1, chunkFrames: 4 });
 	for (const value of [.1, .2, .3]) await writer.write([new Float32Array(4).fill(value)]);

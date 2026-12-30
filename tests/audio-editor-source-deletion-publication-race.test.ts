@@ -32,7 +32,7 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 				},
 			},
 		});
-		context.after(async () => { await store.close(); });
+		context.after(async () => store.close());
 		const oldWriter = await store.beginSourceWrite('reused-source', { sampleRate: 48_000 });
 		await oldWriter.write([Float32Array.of(0.1)]);
 		const oldSource = await oldWriter.commit();

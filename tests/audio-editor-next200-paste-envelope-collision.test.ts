@@ -26,7 +26,7 @@ test('cross-rate clipboard paste retains the departing gain when envelope points
 	const controller = createAudioEditorController(null, { headless: true, copy: COPY, locale: 'en', store,
 		projectRuntime: runtime, sessionController: runtime.createSessionController(),
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	controller.actions.timeline.setExactSelection(0, 48_000, { trackIds: ['voice'] });
 	controller.actions.edit.copy();
 	await controller.actions.project.openById(destination.id);
@@ -57,7 +57,7 @@ test('Copy and Paste preserve touching clip edges between 44.1 kHz and 48 kHz pr
 	const runtime = createSoundscaperProjectRuntimeSelection();
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, store,
 		projectRuntime: runtime, sessionController: runtime.createSessionController() });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	controller.actions.timeline.setExactSelection(0, 3_000, { trackIds: ['voice'] });
 	controller.actions.edit.copy();
@@ -88,7 +88,7 @@ test('Copy and Paste scale the phase of a loop fragment with the projects’ sam
 	const runtime = createSoundscaperProjectRuntimeSelection();
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, store,
 		projectRuntime: runtime, sessionController: runtime.createSessionController() });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	controller.actions.timeline.setExactSelection(995, 1_006, { trackIds: ['original-track'] });
 	controller.actions.edit.copy();

@@ -88,7 +88,7 @@ for (const scenario of ['quota', 'healthy', 'collision'] as const) test(`File Ne
 			projectRuntime: recipientRuntime, sessionController: recipientRuntime.createSessionController(),
 			scapeProjectRuntime: createSoundscaperScapeNativeRuntime(), engine: createMemoryEngine() as unknown as Options['engine'],
 			engineFactory: () => { throw new Error('Stored project reopening must not render audio.'); } });
-		context.after(async () => { await recipient.dispose(); });
+		context.after(async () => recipient.dispose());
 		await recipient.ready; await recipient.actions.project.openById(saved.id);
 		assert.equal(recipient.getSnapshot().readOnly, false); assert.equal(recipient.getSnapshot().save.state, 'saved');
 		assert.deepEqual(clipboardDocument(clipboardProject(recipient.project)), clipboardDocument(saved));

@@ -21,7 +21,7 @@ for (const kind of ['track', 'folder', 'group', 'send', 'clip'] as const) for (c
 	const controller = createAudioEditorController(null, { headless: true, productId: 'soundscaper', locale: 'en', copy: COPY,
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name }), projectRuntime: runtime, sessionController: runtime.createSessionController(), adaptAudacityProject: importSoundscaperAudacityProject,
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	await controller.actions.project.openDawproject(new File([archive], 'Blank names.dawproject'));
 	const project: unknown = controller.project; assert.ok(validateSoundscaperProject(project)); assert.equal(project.clips.length, 1);
 	const owner = kind === 'folder' ? project.trackFolders[0] : kind === 'group' ? project.mixer.groups[0] : kind === 'send' ? project.mixer.sends[0]

@@ -12,7 +12,7 @@ import { deferred as createTestDeferred } from './helpers/async-test-control.ts'
 for (const mode of ['complete', 'cancel', 'failure'] as const) {
 	test(`recorded take audition retires the previous transport before starting (${mode})`, async context => {
 		const fixture = await createCycleProducedTakeFixture();
-		context.after(async () => { await fixture.store.close(); });
+		context.after(async () => fixture.store.close());
 		const project = fixture.project;
 		const original = structuredClone(project);
 		const lifetime = new EditorControllerLifetime();

@@ -37,7 +37,7 @@ for (const mode of ['take', 'lane'] as const) for (const colliding of [false, tr
 			projectRuntime: runtime, sessionController: runtime.createSessionController(), scapeProjectRuntime: createSoundscaperScapeNativeRuntime(),
 			engine: { ...createMemoryEngine(), getPlaybackGain: () => 1 } as unknown as Options['engine'],
 			engineFactory: (() => { const engine = { ...createMemoryEngine(), setPlaybackGain() {} }; previews.push(engine); return engine; }) as unknown as Options['engineFactory'] });
-		context.after(async () => { await controller.dispose(); }); await controller.ready;
+		context.after(async () => controller.dispose()); await controller.ready;
 		await controller.actions.project.openScapeFile(new File([archive.blob], 'Takes.sscape'), () => 'copy');
 		assert.equal(controller.getSnapshot().readOnly, false);
 		const audition = mode === 'take' ? controller.actions.takeComp.auditionTake : controller.actions.takeComp.auditionLane;

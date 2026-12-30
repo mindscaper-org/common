@@ -17,7 +17,7 @@ test('a plain label-track header retires the prior audio selection before Delete
 		projectRuntime: runtime, sessionController: runtime.createSessionController(),
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name }),
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	await controller.actions.generators.generate('tone', { amplitude: .2, channelCount: 1, durationSeconds: .2, frequency: 440 });
 	controller.actions.labels.add(null, { title: 'Cue', startFrame: 0, endFrame: 1200 });
 	const project = controller.project; assert.ok(project);

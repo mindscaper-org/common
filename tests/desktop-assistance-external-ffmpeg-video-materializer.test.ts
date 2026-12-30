@@ -47,7 +47,7 @@ test.before(async () => {
 	await writeFile(sourcePath, SOURCE);
 });
 
-test.after(async () => await rm(sourceDirectory, { recursive: true, force: true }));
+test.after(async () => rm(sourceDirectory, { recursive: true, force: true }));
 
 test('the admitted FFmpeg materializer decodes exact ordinals into bounded visual frame packs', async () => {
 	const admission = admitted();

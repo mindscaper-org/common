@@ -17,7 +17,7 @@ async function fixture(context: TestContext) {
 		headless: true, locale: 'en', copy: COPY, engine, projectRuntime: runtime, sessionController: runtime.createSessionController(),
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name }),
 	});
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	await controller.actions.generators.generate('tone', { frequency: 440, durationSeconds: 1, channelCount: 1 });
 	await waitFor(() => engine.getState().durationFrames === 48_000, 'the generated tone to reach the playback engine');

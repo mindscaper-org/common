@@ -20,7 +20,7 @@ test('native import retains source-header authority when the browser transfers i
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name });
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, store,
 		engine: engine as unknown as Options['engine'], ffmpeg: ffmpeg as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	await controller.actions.project.importFiles([file]);
 	assert.equal(nativeCalls, 1); assert.equal(codecCalls, 0);
 	assert.equal(controller.project?.clips.length, 1);

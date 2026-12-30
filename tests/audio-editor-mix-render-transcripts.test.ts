@@ -117,7 +117,7 @@ for (const streamed of [false, true]) {
 		const exported = await archive.exportScapeProject(rendered, store);
 		assert.ok(exported.blob);
 		const recipient = createSoundscaperProjectStore({ indexedDB: createInstrumentedIndexedDB(), preferOpfs: false });
-		context.after(async () => { await recipient.close(); });
+		context.after(async () => recipient.close());
 		const reopened = await archive.importScapeProject(exported.blob, recipient);
 		assert.equal(reopened.readOnly, false);
 		const transcripts = createTranscriptEditingActions({

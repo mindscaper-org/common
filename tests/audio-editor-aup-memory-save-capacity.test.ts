@@ -99,7 +99,7 @@ async function setup(context: TestContext, generation: AudacityProjectGeneration
 		}) });
 	fixture.replaceProject(project.id);
 	const controller = createNativeProjectService(fixture.runtime);
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	const save = generation === 'aup3' ? controller.saveAup3 : controller.saveAup4;
 	return { save, directory, calls, validate, confirmed: () => confirmedLargerOutput };
 }

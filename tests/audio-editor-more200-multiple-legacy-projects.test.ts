@@ -91,7 +91,7 @@ for (const reverse of [false, true]) test(`a dropped legacy project batch report
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, store,
 		adaptAudacityProject: importSoundscaperAudacityProject, projectRuntime: runtime, sessionController: runtime.createSessionController(),
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	const before = controller.project; const inventory = await store.listProjects();
 	const { projectFile, dataFile } = legacyAupFiles('utf-8');
 	const second = new File([await projectFile.arrayBuffer()], 'Another-project.aup', { type: projectFile.type });

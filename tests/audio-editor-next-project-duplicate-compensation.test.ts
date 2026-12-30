@@ -46,7 +46,7 @@ for (const changedCopy of [false, true]) test(`NP058: failed Duplicate routing $
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, store,
 		projectRuntime: runtime, sessionController: runtime.createSessionController(),
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	await controller.actions.project.rename('Interview'); await controller.actions.project.save();
 	originalId = controller.project?.id ?? ''; assert.ok(originalId);
 	const before = structuredClone(await store.listProjects());

@@ -23,7 +23,7 @@ test('a flat video controller duplicates tracks without requiring folder authori
 		store: createProjectStore({ indexedDB: null, preferOpfs: false }),
 		engine: createMemoryEngine() as unknown as Options['engine'],
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	const capabilities = controller.getSnapshot().capabilities;
 	assert.ok(capabilities && typeof capabilities === 'object');
@@ -50,7 +50,7 @@ for (const selection of ['clip', 'range']) {
 			store: createProjectStore({ indexedDB: null, preferOpfs: false }),
 			engine: createMemoryEngine() as unknown as Options['engine'],
 			ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-		context.after(async () => { await controller.dispose(); });
+		context.after(async () => controller.dispose());
 		await controller.ready;
 		const samples = new Float32Array(40_000).fill(0.2);
 		await controller.actions.project.importFiles([new File([Uint8Array.from(encodeWav([samples, samples],
@@ -83,7 +83,7 @@ test('duplicated tracks retain their source folder and follow their source among
 		store: createProjectStore({ indexedDB: null, preferOpfs: false }),
 		engine: createMemoryEngine() as unknown as Options['engine'],
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	await controller.actions.generators.generate('tone', { amplitude: 0.4, channelCount: 1,
 		durationSeconds: 0.8, frequency: 440 });
@@ -112,7 +112,7 @@ for (const selection of ['clip', 'range']) {
 			store: createProjectStore({ indexedDB: null, preferOpfs: false }),
 			engine: createMemoryEngine() as unknown as Options['engine'],
 			ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-		context.after(async () => { await controller.dispose(); });
+		context.after(async () => controller.dispose());
 		await controller.ready;
 		await controller.actions.generators.generate('tone', { amplitude: 0.4, channelCount: 1,
 			durationSeconds: 0.8, frequency: 440 });

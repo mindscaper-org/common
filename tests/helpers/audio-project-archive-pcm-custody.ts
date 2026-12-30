@@ -42,7 +42,7 @@ export async function assertAudioProjectArchivePcm(context: TestContext, store: 
 	const archive = createSoundscaperScapeNativeRuntime();
 	const exported = await archive.exportScapeProject(persisted, store); assert.ok(exported.blob);
 	const recipient = createSoundscaperProjectStore({ indexedDB: createInstrumentedIndexedDB() as unknown as IDBFactory, preferOpfs: false });
-	context.after(async () => { await recipient.close(); });
+	context.after(async () => recipient.close());
 	const imported = await archive.importScapeProject(exported.blob, recipient); assert.equal(imported.readOnly, false);
 	const reopened: unknown = imported.project; assert.ok(validateSoundscaperProject(reopened));
 	assert.deepEqual(reopened, persisted);

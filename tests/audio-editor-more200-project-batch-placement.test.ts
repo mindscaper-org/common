@@ -18,7 +18,7 @@ for (const format of ['legacy48000', 'legacy44100', 'media'] as const) test(`a $
 		adaptAudacityProject: importSoundscaperAudacityProject, projectRuntime: runtime, sessionController: runtime.createSessionController(),
 		engine: createMemoryEngine() as unknown as Options['engine'],
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	const outgoing: unknown = controller.project; assert.ok(validateSoundscaperProject(outgoing));
 	const target = outgoing.tracks.find(track => track.type === 'audio'); assert.ok(target);
 	const audio = new File([Uint8Array.from(encodeWav([new Float32Array(4800).fill(.5)], { sampleRate: 48_000, bitDepth: 16 }))], 'Independent.wav', { type: 'audio/wav' });

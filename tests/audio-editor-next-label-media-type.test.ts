@@ -14,7 +14,7 @@ for (const encoding of ['windows-1252', 'utf-16le'] as const) test(`extensionles
 		projectRuntime, sessionController: projectRuntime.createSessionController(),
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: `next-label-type-${encoding}` }),
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	const text = '1\r\n00:00:00,100 --> 00:00:00,500\r\nÉlodie au café\r\n';
 	const bytes = encoding === 'windows-1252' ? Buffer.from(text, 'latin1') : Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(text, 'utf16le')]);

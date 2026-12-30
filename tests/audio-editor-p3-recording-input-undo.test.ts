@@ -25,7 +25,7 @@ async function fixture(context: TestContext) {
 		engine: createRecordingEngine() as unknown as Options['engine'], ffmpeg: createFfmpegStub() as Options['ffmpeg'],
 		recordingCapturePool: capturePool,
 		recordingControllerFactory: createRecordingControllerFactory(created) });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	const open = async (id: string) => {
 		const project = createSoundscaperProject({ id, tracks: [
 			createAudioTrack({ id: 'voice', name: 'Voice', armed: true, pan: .5, gain: .75 }),

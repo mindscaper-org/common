@@ -45,7 +45,7 @@ for (const failure of ['acquisition', 'write-fence'] as const) {
 					method: 'test-lock', retryAt: Date.now() + 60_000, release() {} };
 			},
 		});
-		context.after(async () => { await controller.dispose(); });
+		context.after(async () => controller.dispose());
 		await controller.ready;
 		await controller.actions.project.openById(project.id);
 		opened = true;

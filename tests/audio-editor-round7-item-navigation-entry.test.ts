@@ -45,7 +45,7 @@ test('Item below enters the first ordinary track after No tracks', async context
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: 'round7-item-entry' }),
 		engine: createMemoryEngine() as unknown as Options['engine'],
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	const first = controller.project?.tracks[0]?.id;
 	const second = controller.actions.track.add({ name: 'Second' });

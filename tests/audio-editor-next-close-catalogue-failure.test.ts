@@ -19,7 +19,7 @@ test('NP050: a catalogue refresh failure cannot undo publication of a completed 
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY,
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), store,
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	await controller.actions.project.rename('First');
 	const firstId = controller.project?.id; assert.ok(firstId);
 	await controller.actions.project.create({ title: 'Second' });

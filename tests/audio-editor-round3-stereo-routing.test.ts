@@ -101,7 +101,7 @@ test('the public controller previews stereo routing from the authored document, 
 		projectRuntime, sessionController: projectRuntime.createSessionController(),
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: 'round3-stereo-routing' }),
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	await controller.actions.generators.generate('tone', { amplitude: 0.4, channelCount: 2,
 		durationSeconds: 0.1, frequency: 440 });

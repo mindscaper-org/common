@@ -39,7 +39,7 @@ test('a short source-editor effect audition demand-loads only its window from a 
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY,
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), store: store as unknown as Options['store'],
 		engine: engine as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	await store.saveProject(project);
 	await controller.actions.project.open(project);

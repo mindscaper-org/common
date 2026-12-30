@@ -48,7 +48,7 @@ for (const condition of ['healthy', 'narrow-last', 'wide-last', 'narrow-first'] 
 			projectRuntime: runtime, sessionController: runtime.createSessionController(),
 			engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 		});
-		context.after(async () => { await controller.dispose(); }); await controller.ready;
+		context.after(async () => controller.dispose()); await controller.ready;
 		await controller.actions.project.openById(project.id);
 		const pending = controller.getSnapshot().takeCycleRecovery; assert.ok(pending);
 		if (condition === 'narrow-first') {

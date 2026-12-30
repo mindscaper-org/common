@@ -35,7 +35,7 @@ function fixture(context: TestContext, ports: Partial<Ports>) {
 	};
 	const renderer = createSoundscaperNativeRendererBridge({ bridge: ports as RendererOptions['bridge'],
 		engine: { getState: () => ({ state: 'stopped' }) } as RendererOptions['engine'], controller, publishAudioInventories: false });
-	context.after(async () => { await renderer.dispose(); });
+	context.after(async () => renderer.dispose());
 	return { renderer, applied, switchProject() { project = { id: 'replacement-tab', revision: 0 }; generation.activate(project.id); } };
 }
 

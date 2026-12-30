@@ -25,7 +25,7 @@ test('MP19 ancillary: Make Stereo cannot consume a hidden track from another seq
 		projectRuntime, sessionController: projectRuntime.createSessionController(), store,
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 		engineFactory: createMemoryRenderEngine as unknown as Options['engineFactory'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready; await controller.actions.project.open(project);
 	const items = createTrackSelectionContextMenuItems({ project, track: project.tracks[0], copy: COPY,
 		audioEffects: true, blocked: false, actions: { makeStereo: () => undefined } });

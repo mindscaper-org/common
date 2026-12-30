@@ -27,7 +27,7 @@ for (const automated of [false, true]) for (const route of ['foreign-folder', 'f
 			...(route === 'ordinary-submix' ? [{ id: 'ordinary-master', kind: 'assignment', source: { kind: 'mixer-node', id: ordinary.id },
 				destination: { kind: 'master' }, level: 1, position: 'post-fader', enabled: true, channelMap: [0, 1] }] : [])],
 	} });
-	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name }); context.after(async () => { await store.close(); });
+	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name }); context.after(async () => store.close());
 	const writer = await store.beginSourceWrite(source.storageKey, source); await writer.write([new Float32Array(4800).fill(.25), new Float32Array(4800).fill(-.125)]); await writer.commit();
 	const files: Blob[] = [];
 	const fixture = createFixture({ getProject: () => project, store, fileService: { isDesktop: false,

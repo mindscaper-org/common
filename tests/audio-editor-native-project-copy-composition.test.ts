@@ -13,7 +13,7 @@ for (const currentProjectSchemaFamily of ['soundscaper', 'framescaper'] as const
 	void test(`default ${currentProjectSchemaFamily} archive copy binds its family and preserves opaque bytes`, async (context) => {
 		const schemaVersion = currentProjectSchemaFamily === 'soundscaper' ? 2 : 1;
 		const store = createProjectStore({ indexedDB: null, databaseName: `copy-composition-${crypto.randomUUID()}` });
-		context.after(async () => { await store.close(); });
+		context.after(async () => store.close());
 		const project = { ...createCurrentAudioEditorProject(), schemaFamily: 'soundscaper', schemaVersion: 1 };
 		const exported = await exportScapeProject(project, store);
 		assert.ok(exported.blob);
@@ -39,7 +39,7 @@ for (const currentProjectSchemaFamily of ['soundscaper', 'framescaper'] as const
 				return { size: request.blob.size, originalFile };
 			} },
 		});
-		context.after(async () => { await service.dispose(); });
+		context.after(async () => service.dispose());
 		await service.openScape(file);
 		fixture.state.readOnly = true;
 		await service.saveScape({ saveCopy: true });

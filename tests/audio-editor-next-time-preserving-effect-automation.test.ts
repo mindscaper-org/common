@@ -23,7 +23,7 @@ for (const selection of ['range', 'clip'] as const) test(`NP040: same-duration $
 			softwareRenderer: ({ captureStartFrame, endFrame, sampleRate }) => ({ channels: [samples.slice(Number(captureStartFrame), Number(endFrame))], sampleRate }),
 		}),
 	});
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	const archive = await exportScapeProject(project, store); assert.ok(archive.blob instanceof Blob);
 	await controller.actions.project.openScapeFile(new File([archive.blob], 'Automation.sscape'), () => 'copy');
 	assert.equal(controller.getSnapshot().readOnly, false);

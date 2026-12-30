@@ -12,7 +12,7 @@ import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const rate of [8000, 48000]) test(`a selected ${rate} Hz render preserves twenty seconds of finite delay history`, async context => {
 	const fixture = createFixture(rate);
-	context.after(async () => { await fixture.engine.dispose(); });
+	context.after(async () => fixture.engine.dispose());
 	const complete = await fixture.engine.renderMix({ startFrame: 0, endFrame: rate * 20 });
 	const selected = await fixture.engine.renderMix({ startFrame: rate * 18, endFrame: rate * 19,
 		preRollFrames: rate * 10 });
@@ -31,7 +31,7 @@ for (const rate of [8000, 48000]) test(`a selected ${rate} Hz render preserves t
 for (const mode of ['disabled', 'dry', 'short', 'explicit'] as const) test(`selected history preserves ${mode} render controls`, async context => {
 	const rate = 8000;
 	const fixture = createFixture(rate, mode);
-	context.after(async () => { await fixture.engine.dispose(); });
+	context.after(async () => fixture.engine.dispose());
 	const requested = rate * (mode === 'explicit' ? 16 : 10);
 	const selected = await fixture.engine.renderMix({ startFrame: rate * 18, endFrame: rate * 19, preRollFrames: requested });
 	assert.ok('channels' in selected);

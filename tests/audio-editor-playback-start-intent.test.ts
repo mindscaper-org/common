@@ -21,7 +21,7 @@ function fixture(t: TestContext) {
 		copyToChannel: (input, _channel, start = 0) => { samples.set(input, start); } };
 	const buffers = new Map([[source.id, buffer]]);
 	engine.loadProject(project, buffers);
-	t.after(async () => { await engine.dispose(); });
+	t.after(async () => engine.dispose());
 	return { context, engine, project, buffers };
 }
 

@@ -37,7 +37,7 @@ for (const [name, length, splitAt, originalPhase, reversedPhase] of [
 	test(`Reverse plays the complete ${name} backwards through Undo and Redo`, async context => {
 		const { controller, render, archive, store, open } = await audioRenderCustody(context);
 		const path = await allocateTestTempDirectory('goal-loop-reverse.');
-		context.after(async () => { await rm(path, { recursive: true }); });
+		context.after(async () => rm(path, { recursive: true }));
 		const source = createFixtureSamples(PERIOD, (frame) => 0.2 * Math.sin(2 * Math.PI * 440 * frame / RATE) * (frame + 1) / PERIOD);
 		const wav = encodeWav([source], { sampleRate: RATE, float: true }); assert.ok(wav instanceof Uint8Array);
 		const waveName = 'Asymmetric phrase.wav';

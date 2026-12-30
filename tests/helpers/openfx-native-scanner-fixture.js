@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { fixtureSha256 as digest } from './fixture-sha256.ts';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { createNativeFixtureCompiler, lazyNativeFixtureValue } from './native-fixture-compiler.ts';
@@ -12,6 +11,7 @@ import {
 	boostClosureIncludeArguments,
 	exactRetimeClosureAvailable,
 } from './framescaper-boost-closure.js';
+import { allocateTestTempDirectorySync } from './test-temp-directory.ts';
 
 const repositoryRoot = resolve(import.meta.dirname, '../..');
 const sources = join(repositoryRoot, 'native/framescaper-openfx-host/src');
@@ -63,7 +63,7 @@ export function buildOpenFxNativeContractFixture(context) {
 		if (retainedBuild === null) context.skip('A C++ compiler is not installed on this source-audit host.');
 		return retainedBuild;
 	}
-	const directory = mkdtempSync(join(tmpdir(), 'framescaper-openfx-runtime-'));
+	const directory = allocateTestTempDirectorySync('framescaper-openfx-runtime-');
 	retainedCleanup = () => rmSync(directory, { recursive: true, force: true });
 	const sharedCopy = copyOpenFxTestFixture({ repositoryRoot, directory });
 	if (sharedCopy === null) {

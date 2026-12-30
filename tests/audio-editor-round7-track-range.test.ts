@@ -17,7 +17,7 @@ for (const selectedClip of [false, true]) {
 			engine: engine as unknown as Options['engine'],
 			ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 		});
-		context.after(async () => { await controller.dispose(); });
+		context.after(async () => controller.dispose());
 		await controller.ready;
 		const clipId = await controller.actions.generators.generate('tone', {
 			amplitude: 0.4, channelCount: 1, durationSeconds: 0.8, frequency: 440,

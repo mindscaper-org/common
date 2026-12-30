@@ -247,7 +247,7 @@ test('a store without a locator resolver skips inventories for local delete and 
 	const databaseName = `locator-lifecycle-no-resolver-${Date.now()}-${Math.random()}`;
 	const memory = getMemoryDatabase(databaseName);
 	const store = createProjectStore({ indexedDB: null, databaseName, preferOpfs: false });
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	await store.ready();
 	await store.saveProject({ id: 'project-a', revision: 0 });
 	const firstKey = linkedVideoOriginalBindingKey('project-a', 'source-a');
@@ -276,7 +276,7 @@ test('a load-only locator resolver does not reconcile or block local cleanup', a
 			},
 		},
 	});
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	await store.ready();
 	await store.saveProject({ id: 'project-a', revision: 0 });
 	await store.bindLinkedVideoOriginal('project-a', source('source-a', 'storage-a'), LOCATOR_A);
@@ -334,7 +334,7 @@ async function lifecycleFixture(
 		repositoryFactory: options.repositoryFactory,
 		onLinkedVideoOriginalLocatorCleanupError: options.onCleanupError,
 	});
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	await store.ready();
 	return { store, releases, externalBodies };
 }

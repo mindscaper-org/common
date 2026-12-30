@@ -143,7 +143,7 @@ test('Project Bin preview cleanup failure fences source-provider retirement and 
 			: new SessionRenderEngine(events, deferred(), null),
 		sourceBufferCacheMaxBytes: 64 * 1024 * 1024,
 	});
-	context.after(async () => { await controller.dispose().catch(() => undefined); });
+	context.after(async () => controller.dispose().catch(() => undefined));
 	await controller.ready;
 	await openLongSourceFixture(controller, store, 'preview-owned.wav');
 	const snapshot = controller.getSnapshot(), sourceId = snapshot.project.sources[0].id;

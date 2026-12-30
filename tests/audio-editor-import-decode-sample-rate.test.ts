@@ -110,7 +110,7 @@ test('a native decode skips the offline hop when it would change nothing', async
 test('a stalled small native decode opens a fresh context at the same sample rate', async context => {
 	context.mock.timers.enable({ apis: ['setTimeout'] });
 	const { engine, realtime } = createStubbedEngine();
-	context.after(async () => { await engine.dispose(); });
+	context.after(async () => engine.dispose());
 	OfflineContextStub.stalledDecodes = 1;
 	const encoded = encodedBytes();
 	const decoding = engine.decodeAudioData(encoded, { sampleRate: 44_100 });
@@ -128,7 +128,7 @@ test('a stalled small native decode opens a fresh context at the same sample rat
 test('a stalled realtime decode can retry offline at the same source clock', async context => {
 	context.mock.timers.enable({ apis: ['setTimeout'] });
 	const { engine, realtime } = createStubbedEngine();
-	context.after(async () => { await engine.dispose(); });
+	context.after(async () => engine.dispose());
 	realtime.stalls = true;
 	const encoded = encodedBytes();
 	const decoding = engine.decodeAudioData(encoded, { sampleRate: 48_000 });
@@ -145,7 +145,7 @@ test('a stalled realtime decode can retry offline at the same source clock', asy
 test('a second native stall rejects without resampling the input', async context => {
 	context.mock.timers.enable({ apis: ['setTimeout'] });
 	const { engine, realtime } = createStubbedEngine();
-	context.after(async () => { await engine.dispose(); });
+	context.after(async () => engine.dispose());
 	OfflineContextStub.stalledDecodes = 2;
 	const decoding = engine.decodeAudioData(encodedBytes(), { sampleRate: 44_100 });
 	const rejected = assert.rejects(decoding, { name: 'TimeoutError' });
@@ -160,7 +160,7 @@ test('a second native stall rejects without resampling the input', async context
 
 test('canceling an import prevents a retry of its pending native decode', async context => {
 	const { engine, realtime } = createStubbedEngine();
-	context.after(async () => { await engine.dispose(); });
+	context.after(async () => engine.dispose());
 	OfflineContextStub.stalledDecodes = 1;
 	const controller = new AbortController();
 	const decoding = engine.decodeAudioData(encodedBytes(), { sampleRate: 44_100, signal: controller.signal });

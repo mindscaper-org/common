@@ -54,7 +54,7 @@ test('processing with an empty peer preserves later-material ripple alignment an
 	const wasm = await loadNyquistWasm(await readFile(new URL('../src/common/editor/nyquist/nyquist.wasm', import.meta.url)));
 	const controller = createController(store, new Map([['first', first], ['later', later], ['zero', zero]]),
 		(request: Parameters<typeof wasm.evaluate>[0]) => Promise.resolve(wasm.evaluate(request)));
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	const empty = controller.actions.track.add({ name: 'Empty' }); assert.ok(empty);
 	await controller.actions.edit.commit({ type: 'clip/move', clipId: 'later-clip', timelineStartFrame: rate * 3 });
 	controller.actions.timeline.selectTrack('first');

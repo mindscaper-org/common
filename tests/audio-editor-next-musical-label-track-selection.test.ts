@@ -14,7 +14,7 @@ for (const action of ['selectTrackStartToEnd', 'selectTrackStartToCursor', 'sele
 		projectRuntime: runtime, sessionController: runtime.createSessionController(),
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name }),
 		engine: engine as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	await controller.actions.project.open(createSoundscaperProject({ id: 'musical-labels', sampleRate: 48_000,
 		tempoMap: { mode: 'musical', events: [{ id: 'head', beat: { num: 0, den: 1 }, bpm: { num: 120, den: 1 } },
 			{ id: 'change', beat: { num: 4, den: 1 }, bpm: { num: 60, den: 1 } }] },

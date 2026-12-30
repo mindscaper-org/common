@@ -19,7 +19,7 @@ for (const gain of [0, .0001, .8, 4]) test(`an idle native track thumb preserves
 		projectRuntime: runtime, sessionController: runtime.createSessionController(),
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name }),
 		engine: engine as unknown as Options['engine'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	await controller.actions.project.open(createSoundscaperProject({ id: 'idle-track', tracks: [createAudioTrack({ id: 'voice', name: 'Voice', gain })] }));
 	const before = controller.project; assert.ok(before);
 	const dom = installReactTestDom(), root = createRoot(dom.container as unknown as Element);

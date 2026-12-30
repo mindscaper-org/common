@@ -14,7 +14,7 @@ for (const selectedClip of [false, true]) test(`global track scope preserves ${s
 			databaseName: `round7-global-track-scope-${selectedClip}` }),
 		engine: engine as unknown as Options['engine'],
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	const clipId = await controller.actions.generators.generate('tone', {
 		amplitude: .4, channelCount: 1, durationSeconds: .8, frequency: 440,

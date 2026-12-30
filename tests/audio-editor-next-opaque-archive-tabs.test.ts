@@ -22,7 +22,7 @@ async function setup(context: TestContext) {
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), store, scapeProjectRuntime: createSoundscaperScapeNativeRuntime(),
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 		fileService: fileService as Options['fileService'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	const archive = async (id: string, future: boolean, title = id) => {
 		const result = await exportScapeProject(createSoundscaperProject({ id, title }), store); assert.ok(result.blob instanceof Blob);
 		return future ? rewriteScapeProjectDocument(result.blob, (document: { schemaVersion: number; futureOpaqueValue?: string }) => { document.schemaVersion = 2; document.futureOpaqueValue = 'Keep exact bytes'; }) : result.blob;

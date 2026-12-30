@@ -43,7 +43,7 @@ for (const tamper of ['none', 'model', 'runtime', 'output-result'] as const) tes
 		creates += 1; return { inputNames: ['input'], outputNames: ['output'], async run() { return {}; }, release() { releases += 1; } };
 	} } };
 	const cache = createAssistanceOnnxSessionLeaseCacheV1({ getRssBytes: () => 64 * 1024 ** 2 });
-	t.after(async () => { await cache.dispose(); });
+	t.after(async () => cache.dispose());
 	const messages: { type: string }[] = [];
 	for (let attempt = 0; attempt < 2; attempt += 1) {
 		await writeFile(paths.output, new Uint8Array());

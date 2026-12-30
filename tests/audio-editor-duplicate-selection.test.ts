@@ -70,7 +70,7 @@ async function fixture() {
 
 void test('Duplicate puts the selected clip on a new track at its original position with atomic undo', async (context) => {
 	const { controller, first, second, unrelated } = await fixture();
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	controller.actions.timeline.selectClip('first-clip');
 	const before = snapshot(controller).project;
 	controller.actions.edit.duplicate();
@@ -95,7 +95,7 @@ void test('Duplicate puts the selected clip on a new track at its original posit
 
 void test('Duplicate copies a drawn range despite empty clip IDs and preserves its timeline position', async (context) => {
 	const { controller, first } = await fixture();
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	controller.actions.timeline.setSelection(750, 1_250, { trackIds: [first] });
 	const frequencyRange = { minimumFrequency: 300, maximumFrequency: 3_000 };
 	controller.actions.edit.commit({ type: 'selection/set', startFrame: 750, endFrame: 1_250, trackIds: [first], clipIds: [], frequencyRange });
@@ -114,7 +114,7 @@ void test('Duplicate copies a drawn range despite empty clip IDs and preserves i
 
 void test('Duplicate creates one new track per selected source in project order, leaving the clipboard intact', async (context) => {
 	const { controller, first, second } = await fixture();
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	controller.actions.timeline.setSelection(500, 750, { trackIds: [first] });
 	controller.actions.edit.copy();
 	const clipboard = snapshot(controller).history.hasClipboard;
@@ -141,7 +141,7 @@ void test('Duplicate creates one new track per selected source in project order,
 
 void test('Duplicate retains the source track mixer, envelope and independent effects settings', async (context) => {
 	const { controller, first } = await fixture();
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	controller.actions.edit.commit({ type: 'track/update', trackId: first, changes: {
 		gain: 0.4, pan: -0.25, mute: true, solo: true, effectsActive: false,
 		displayMode: 'multiview', color: '#113355',
@@ -164,7 +164,7 @@ void test('Duplicate retains the source track mixer, envelope and independent ef
 
 void test('Duplicate includes selected label tracks and clips region labels to the time range', async (context) => {
 	const { controller, first, second, unrelated } = await fixture();
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	const labels = controller.actions.track.addLabel({ name: 'Annotations' })!;
 	for (const [id, startFrame, endFrame] of [
 		['crossing', 500, 1_500], ['inside', 900, 1_000], ['start-point', 750, 750],
@@ -192,7 +192,7 @@ void test('Duplicate includes selected label tracks and clips region labels to t
 
 void test('Duplicate preserves overlapping clips on one source track without altering the originals', async (context) => {
 	const { controller, first } = await fixture();
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	controller.actions.edit.commit({ type: 'clip/add', trackId: first, clip: {
 		id: 'overlapping-clip', sourceId: 'duplicate-source', title: 'Overlap',
 		timelineStartFrame: 900, sourceStartFrame: 2_500, durationFrames: 300,

@@ -34,7 +34,7 @@ for (const collision of [false, true]) test(`native Mix & Render preserves a pee
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), scapeProjectRuntime: createSoundscaperScapeNativeRuntime(),
 		engine: createMemoryEngine() as unknown as Options['engine'], engineFactory: createMemoryRenderEngine as unknown as Options['engineFactory'],
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	await controller.actions.project.openScapeFile(new File([archive.blob], 'Routes.sscape'), () => 'copy');
 	assert.equal(controller.getSnapshot().readOnly, false);
 	controller.actions.timeline.selectClip('clip'); const before: unknown = controller.project; assert.ok(validateSoundscaperProject(before));

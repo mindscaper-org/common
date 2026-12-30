@@ -16,7 +16,7 @@ function expectedSignatures(sampleRate: number) {
 
 test('File Import adopts the final initial MIDI meter and retains it through project save', async t => {
 	const { controller, store } = await midiControllerPcmFixture();
-	t.after(async () => { await controller.dispose(); });
+	t.after(async () => controller.dispose());
 	await controller.actions.project.importFiles([new File([initialMeterMidi()], 'Initial meters.mid')]);
 	assert.deepEqual(controller.project?.tempo.timeSignature, { numerator: 4, denominator: 4 });
 	await controller.actions.project.save();

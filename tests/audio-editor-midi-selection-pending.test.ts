@@ -29,7 +29,7 @@ for (const queued of [false, true]) test(`selection preserves ${queued ? 'queued
 
 test('selection before the lazy MIDI service loads preserves the requested edit', async context => {
 	const { controller } = await midiControllerPcmFixture();
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	const adding = controller.actions.midi.addTrack();
 	controller.actions.timeline.setSelection(100, 200);
 	const owner = await adding;

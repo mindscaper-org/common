@@ -51,7 +51,7 @@ test('MP19: navigation reaches all rows while track reorder stays in its owning 
 		engine: createMemoryEngine() as unknown as Options['engine'],
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 	});
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	await controller.actions.project.open(navigationProject());
 	controller.actions.timeline.selectNoTracks();
@@ -80,7 +80,7 @@ test('MP19: a batch imported after the final visible track keeps every file in t
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: 'more-sequence-import-placement' }),
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 	});
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	await controller.actions.project.open(createSoundscaperProject({ id: 'import-project',
 		tracks: [createAudioTrack({ id: 'active' }), createAudioTrack({ id: 'inactive' })],
@@ -110,7 +110,7 @@ test('MP29: an unreadable middle file cannot prevent later valid files from impo
 			...createMemoryFfmpeg(), decode: async () => { throw new Error('Unreadable audio'); },
 		} as unknown as Options['ffmpeg'],
 	});
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	const trackId = controller.project?.tracks[0]?.id;
 	assert.ok(trackId);

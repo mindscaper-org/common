@@ -23,7 +23,7 @@ for (const multitrack of [false, true]) test(`${multitrack ? 'multi-track' : 'fo
 		} }) as unknown as Options['recordingCapturePool'],
 		recordingControllerFactory: createRecordingControllerFactory(created),
 	});
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	const original = controller.getSnapshot().project?.tracks?.[0]?.id;
 	assert.ok(typeof original === 'string');

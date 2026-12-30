@@ -85,7 +85,7 @@ test('seek cancellation drains an admitted file read before releasing its reques
 
 test('the playback protocol serves bounded sequential ranges from the admitted open handle', async (context) => {
 	const root = await allocateTestTempDirectory('soundscaper-linked-playback-');
-	context.after(async () => { await rm(root, { recursive: true, force: true }); });
+	context.after(async () => rm(root, { recursive: true, force: true }));
 	const selectedPath = join(root, 'selected.mp4');
 	const movedPath = join(root, 'admitted.mp4');
 	const original = Buffer.alloc(FOUR_MIB + 3, 0x61);

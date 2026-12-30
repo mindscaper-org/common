@@ -23,7 +23,7 @@ for (const tag of ['$soundscaperOpaqueBinary', 'Ordinary credit']) {
 			store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name }),
 			engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 		});
-		context.after(async () => { await controller.dispose(); }); await controller.ready;
+		context.after(async () => controller.dispose()); await controller.ready;
 		await controller.actions.project.open(createSoundscaperProject({ id: 'literal-metadata' }));
 		await controller.actions.metadata.update({ tags: { [tag]: 'Reviewed credit' } });
 		assert.equal(controller.project?.metadata.tags[tag], 'Reviewed credit');
@@ -55,7 +55,7 @@ for (const tag of ['$soundscaperOpaqueBinary', 'OrdinaryCredit']) {
 			projectRuntime: runtime, sessionController: runtime.createSessionController(),
 			engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 		});
-		context.after(async () => { await controller.dispose(); }); await controller.ready;
+		context.after(async () => controller.dispose()); await controller.ready;
 		await controller.actions.project.importFiles([file]);
 		await controller.actions.project.save();
 		assert.equal(controller.project?.clips.length, 1);
@@ -67,7 +67,7 @@ for (const tag of ['$soundscaperOpaqueBinary', 'OrdinaryCredit']) {
 		}
 		assertPcmSamplesEqual(stored, [...pcm]);
 		const recipient = createSoundscaperProjectStore({ indexedDB: createInstrumentedIndexedDB(), preferOpfs: false });
-		context.after(async () => { await recipient.close(); });
+		context.after(async () => recipient.close());
 		const archive = createSoundscaperScapeNativeRuntime();
 		const exported = await archive.exportScapeProject(controller.project, store); assert.ok(exported.blob);
 		const reopened = await archive.importScapeProject(exported.blob, recipient);

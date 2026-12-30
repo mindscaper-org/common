@@ -12,7 +12,7 @@ test('NP007: Add Label creates its first label track in one undoable edit', asyn
 		projectRuntime: runtime, sessionController: runtime.createSessionController(),
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name }),
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	const before = controller.project; assert.ok(before);
 	const labelId = controller.actions.labels.add(); assert.ok(labelId);
 	const added = controller.project; assert.ok(added);

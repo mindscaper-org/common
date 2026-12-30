@@ -52,7 +52,7 @@ test('Cut Preview metronome follows the audition instead of an unrelated saved l
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY,
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), store: store as unknown as Options['store'],
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready; await store.saveProject(project); await controller.actions.project.open(project);
 	controller.actions.transport.setLoopRegion(0, 12_000);
 	controller.actions.timeline.setSelection(144_000, 240_000, { trackIds: ['track'] });

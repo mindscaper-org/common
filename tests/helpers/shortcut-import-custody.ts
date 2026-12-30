@@ -19,7 +19,7 @@ export async function importShortcutPreferences(context: TestContext, xml: strin
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, store,
 		projectRuntime: runtime, sessionController: runtime.createSessionController(),
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	await controller.actions.preferences.update({ shortcuts: current });
 	const before = structuredClone(loadAudioEditorPreferencesV1(controller.getSnapshot().preferences).preferences.shortcuts);

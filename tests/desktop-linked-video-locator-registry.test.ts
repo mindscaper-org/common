@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { lstat, mkdtemp, open, readFile, rename, rm, stat, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { lstat, open, readFile, rename, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { LinkedOriginalRegistryUnavailableError } from '../src/common/editor/storage/linked-original-registry-unavailable.ts';
@@ -17,6 +16,7 @@ import {
 	type DesktopLinkedVideoReadCapabilityStore,
 } from '../desktop/linked-video-locator-store.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('file locator registry atomically persists a private closed v2 document', async (context) => {
 	const root = await temporaryRoot(context, 'soundscaper-linked-registry-');
@@ -417,8 +417,8 @@ async function temporaryRoot(
 	context: test.TestContext,
 	prefix: string,
 ) {
-	const root = await mkdtemp(join(tmpdir(), prefix));
-	context.after(async () => { await rm(root, { recursive: true, force: true }); });
+	const root = await allocateTestTempDirectory(prefix);
+	context.after(async () => rm(root, { recursive: true, force: true }));
 	return root;
 }
 

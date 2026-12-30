@@ -75,7 +75,7 @@ test('known IndexedDB shortage rejects before project mutation and a boundary re
 			},
 		},
 	});
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const retained = {
 		schemaVersion: 9,
 		id: 'capacity-project',
@@ -118,7 +118,7 @@ test('an in-flight IndexedDB quota rejection rolls the publication back to the r
 		preferOpfs: false,
 		databaseName: uniqueDatabaseName('project-publication-quota-write'),
 	});
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const retained = {
 		schemaVersion: 9,
 		id: 'quota-write-project',
@@ -187,7 +187,7 @@ test('unknown IndexedDB capacity proceeds while a throwing estimate remains advi
 			},
 		},
 	});
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 
 	await store.saveProject({ id: 'unknown-capacity-project', revision: 1 });
 	assert.equal(estimateCalls, 1);
@@ -208,7 +208,7 @@ test('a caller capacity admission receives exact canonical bytes without a secon
 			},
 		},
 	});
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const project = {
 		schemaVersion: 9,
 		id: 'caller-admission-project',

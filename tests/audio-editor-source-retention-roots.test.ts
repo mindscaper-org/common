@@ -45,7 +45,7 @@ void test('temporary cleanup reads source paths and tokens without materializing
 	const indexedDB = createInstrumentedIndexedDB();
 	const databaseName = `source-retention-${crypto.randomUUID()}`;
 	const store = createProjectStore({ indexedDB, databaseName, memoryFallback: false, preferOpfs: false });
-	t.after(async () => { await store.close(); });
+	t.after(async () => store.close());
 	await store.ready();
 	for (let index = 0; index < 130; index++) {
 		const key = String(index).padStart(3, '0');
@@ -85,7 +85,7 @@ void test('temporary cleanup does not clone any unrelated source metadata in the
 	const databaseName = `source-retention-${crypto.randomUUID()}`;
 	const memory = getMemoryDatabase(databaseName);
 	const store = createProjectStore({ indexedDB: null, databaseName, memoryFallback: true, preferOpfs: false });
-	t.after(async () => { await store.close(); });
+	t.after(async () => store.close());
 	await store.ready();
 	const metadata = { id: 'keep', sourceToken: 'keep', path: 'keep.scpcm', payload: new Uint8Array(65_536) };
 	memory.sources.set('keep', metadata);

@@ -14,7 +14,7 @@ for (const asNewClip of [false, true]) test(`NP046: ${asNewClip ? 'separate' : '
  const runtime=createSoundscaperProjectRuntimeSelection(); const store=createProjectStore({indexedDB:null,preferOpfs:false,databaseName:context.name});
  const writer=await store.beginSourceWrite(source.storageKey,source);await writer.write([samples]);await writer.commit();
  const controller=createAudioEditorController(null,{headless:true,locale:'en',copy:COPY,projectRuntime:runtime,sessionController:runtime.createSessionController(),store,scapeProjectRuntime:createSoundscaperScapeNativeRuntime(),engine:createMemoryEngine() as unknown as Options['engine'],ffmpeg:createMemoryFfmpeg() as unknown as Options['ffmpeg']});
- context.after(async()=>{await controller.dispose();});await controller.ready;
+ context.after(async ()=>controller.dispose());await controller.ready;
  const archive=await exportScapeProject(project,store);assert.ok(archive.blob instanceof Blob);
  await controller.actions.project.openScapeFile(new File([archive.blob],'Automation.sscape'),()=> 'copy');
  await controller.actions.preferences.update({editing:{alwaysPasteAsNewClip:asNewClip}});

@@ -2,14 +2,14 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 import { collectTestDependencies, partitionNodeTestBootstrapBatches } from '../scripts/lib/node-test-bootstrap.mjs';
 import { ensureTestFileParentSync } from './helpers/test-file-parent.ts';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const PACKAGE = 'node_modules/@noble/hashes';
 const METADATA = JSON.stringify({ name: '@noble/hashes', type: 'module', exports: {
@@ -22,7 +22,7 @@ function write(root: string, name: string, source: string) {
 }
 
 function fixture(context: TestContext, sources: Readonly<Record<string, string>> = {}) {
-	const root = realpathSync(mkdtempSync(join(tmpdir(), 'soundscaper-native-package-')));
+	const root = realpathSync(allocateTestTempDirectorySync('soundscaper-native-package-'));
 	context.after(() => rmSync(root, { recursive: true, force: true }));
 	for (const [name, source] of Object.entries({
 		'package.json': '{"type":"module"}',

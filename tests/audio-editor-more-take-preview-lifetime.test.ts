@@ -28,7 +28,7 @@ for (const paused of [false, true]) test(`MP63: opening an OS-delivered native p
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 		engineFactory: createPreviewEngine as unknown as Options['engineFactory'],
 	});
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	const source = createAudioSource({ id: 'take-source', storageKey: 'take-source', name: 'Take', frameCount: 48_000, channelCount: 1, sampleRate: 48_000 });
 	const writer = await store.beginSourceWrite(source.id, source); await writer.write([new Float32Array(48_000).fill(0.25)]); await writer.commit();

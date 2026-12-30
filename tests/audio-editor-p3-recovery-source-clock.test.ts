@@ -19,7 +19,7 @@ for (const physicalRate of [48_000, 768_000]) for (const damaged of [false, true
 		const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, store,
 			projectRuntime: runtime, sessionController: runtime.createSessionController(),
 			engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-		context.after(async () => { await controller.dispose(); }); await controller.ready;
+		context.after(async () => controller.dispose()); await controller.ready;
 		const sources = [createAudioSource({ id: 'clock', frameCount: 4, sampleRate: physicalRate, channelCount: 1 }),
 			createAudioSource({ id: 'peer', frameCount: 4, sampleRate: 48_000, channelCount: 1 })];
 		for (const source of sources) {
@@ -55,7 +55,7 @@ for (const physicalRate of [48_000, 768_000]) for (const damaged of [false, true
 
 test('a temporary physical metadata failure blocks recovery instead of proposing media deletion', async context => {
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name });
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const source = createAudioSource({ id: 'voice', frameCount: 4, sampleRate: 48_000, channelCount: 1 });
 	const writer = await store.beginSourceWrite(source.id, source); await writer.write([new Float32Array(4)]); await writer.commit();
 	const project = createSoundscaperProject({ id: 'metadata-read-failure', sources: [source],
@@ -69,7 +69,7 @@ test('a temporary physical metadata failure blocks recovery instead of proposing
 
 test('legacy PCM metadata retains the reader\'s established 48 kHz default', async context => {
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name });
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const source = createAudioSource({ id: 'legacy', frameCount: 4, sampleRate: 48_000, channelCount: 1 });
 	const writer = await store.beginSourceWrite(source.id, source); await writer.write([new Float32Array(4)]); await writer.commit();
 	const project = createSoundscaperProject({ id: 'legacy-clock', sources: [source],

@@ -22,7 +22,7 @@ for (const product of ['soundscaper', 'framescaper'] as const) for (const name o
 	for (const mimeType of ['application/vnd.soundscaper.scape+zip', 'application/zip']) test(`${product} opens ${name}/${mimeType} and retains its actual audio archive`, async context => {
 		const runtime = createSoundscaperScapeNativeRuntime();
 		const sender = createSoundscaperProjectStore({ indexedDB: createInstrumentedIndexedDB(), preferOpfs: false });
-		context.after(async () => { await sender.close(); });
+		context.after(async () => sender.close());
 		const source = createAudioSource({ id: 'voice', name: 'Voice.wav', sampleRate: 48_000, frameCount: 4800, channelCount: 1 });
 		const clip = createAudioClip({ id: 'voice-clip', title: 'Stored voice', sourceId: source.id, durationFrames: 4800, sourceDurationFrames: 4800 });
 		const project = createSoundscaperProject({ id: 'suffix-custody', title: 'Suffix custody', sources: [source], clips: [clip],
@@ -59,7 +59,7 @@ for (const product of ['soundscaper', 'framescaper'] as const) for (const name o
 		if (product === 'framescaper') assert.equal(createHash('sha256').update(new Uint8Array(await copied.arrayBuffer())).digest('hex'),
 			createHash('sha256').update(new Uint8Array(await archive.blob.arrayBuffer())).digest('hex'), 'foreign Save copy must preserve every original byte');
 		const recipient = createSoundscaperProjectStore({ indexedDB: createInstrumentedIndexedDB(), preferOpfs: false });
-		context.after(async () => { await recipient.close(); });
+		context.after(async () => recipient.close());
 		const returned = await runtime.importScapeProject(copied, recipient); assert.equal(returned.readOnly, false);
 		const returnedProject: unknown = returned.project; assert.ok(validateSoundscaperProject(returnedProject));
 		assert.equal(returnedProject.id, project.id);

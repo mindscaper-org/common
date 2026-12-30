@@ -13,7 +13,7 @@ import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('the issue 17 imported macro processes a selection above the one-shot cap and survives save/reopen and undo', { timeout: 120_000 }, async context => {
 	const factory = createNodeWebAudioEngineFactory(context);
-	context.after(async () => { await factory.dispose(); });
+	context.after(async () => factory.dispose());
 	const { controller, store } = await controllerSession(context, { engine: factory.createEngine(), engineFactory: factory.createEngine });
 	const frameCount = 8_000_003, sampleRate = 48_000;
 	const source = createAudioSource({ id: 'lp-source', name: 'LP.wav', frameCount, channelCount: 2, sampleRate });

@@ -54,7 +54,7 @@ test('a timeline selection while reading a MIDI file retains the import and its 
 
 test('malformed MIDI remains a visible failure on the unchanged project', async context => {
 	const { controller } = await midiControllerPcmFixture();
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await assert.rejects(controller.actions.project.importFiles([new File(['invalid'], 'broken.mid')]), error => {
 		assert.equal(isExpectedWorkspaceCancellation(error), false);
 		return true;

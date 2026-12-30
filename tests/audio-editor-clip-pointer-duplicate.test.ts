@@ -28,7 +28,7 @@ async function fixture() {
 
 test('Ctrl-drag duplicates at a new time through one undo without moving the original or replacing the clipboard', async context => {
 	const { controller, trackId } = await fixture();
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	controller.actions.timeline.setExactSelection(600, 850, { trackIds: [trackId] });
 	controller.actions.edit.copy();
 	const clipboard = controller.getSnapshot().history.hasClipboard;
@@ -55,7 +55,7 @@ test('Ctrl-drag duplicates at a new time through one undo without moving the ori
 
 test('Ctrl-drag onto a new track creates its copy and destination in the same undo', async context => {
 	const { controller } = await fixture();
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	const before = snapshot(controller);
 	const destination = controller.actions.clip.moveToNewTrack('original', 1800, { duplicate: true });
 	const after = snapshot(controller);

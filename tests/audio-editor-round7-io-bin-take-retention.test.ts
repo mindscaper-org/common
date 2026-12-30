@@ -12,7 +12,7 @@ import { createCycleProducedTakeFixture } from './helpers/cycle-produced-take-fi
 for (const grouped of [true, false]) for (const operation of ['remove', 'replace'] as const) {
 	test(`${operation} a placed cycle take's bin entry retains the recorded group's source (${grouped})`, async context => {
 		const fixture = await createCycleProducedTakeFixture();
-		context.after(async () => { await fixture.store.close(); });
+		context.after(async () => fixture.store.close());
 		const document = fixture.project;
 		let project = createSoundscaperProject({ id: document.id, sampleRate: document.sampleRate,
 			sources: document.sources, tracks: document.tracks, sequences: document.sequences,

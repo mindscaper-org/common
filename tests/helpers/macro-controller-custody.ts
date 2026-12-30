@@ -38,7 +38,7 @@ export async function macroControllerCustody(context: TestContext, frameCount = 
 		const archive = createSoundscaperScapeNativeRuntime();
 		const exported = await archive.exportScapeProject(current, store); assert.ok(exported.blob);
 		const recipient = createSoundscaperProjectStore({ indexedDB: createInstrumentedIndexedDB(), preferOpfs: false });
-		context.after(async () => { await recipient.close(); });
+		context.after(async () => recipient.close());
 		const reopened = await archive.importScapeProject(exported.blob, recipient);
 		assert.equal(reopened.readOnly, false); assert.ok(validateSoundscaperProject(reopened.project));
 		assert.equal(reopened.project.sources.length, 1);

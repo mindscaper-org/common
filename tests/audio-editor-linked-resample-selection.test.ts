@@ -36,7 +36,7 @@ for (const selectionMode of ['headers', 'range', 'range-updated-during-resample'
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY,
 		projectRuntime, sessionController: projectRuntime.createSessionController(), store,
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	await controller.actions.project.open(project);
 	const audioId = 'persisted-timeline-audio', videoId = 'persisted-timeline-video';

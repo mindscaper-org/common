@@ -22,7 +22,7 @@ test('fresh and unchanged Scape File Open retain verified PCM beside a stale off
 		tracks: [createAudioTrack({ id: 'voice', clipIds: [clip.id] })] });
 	const native = createSoundscaperScapeNativeRuntime();
 	const sender = createSoundscaperEphemeralProjectStore();
-	context.after(async () => { await sender.close(); });
+	context.after(async () => sender.close());
 	const writer = await sender.beginSourceWrite(source.storageKey, source);
 	await writer.write([pcm]);
 	await writer.commit();

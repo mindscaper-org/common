@@ -36,7 +36,7 @@ const COLLIDING_CHANNELS = Object.freeze([Object.freeze([0.875, -0.875])]);
 
 test('current Scape collision-copy preserves and exactly remaps take-only PCM', async (context) => {
 	const fixture = await createCycleProducedTakeFixture('recovery');
-	context.after(async () => { await fixture.store.close(); });
+	context.after(async () => fixture.store.close());
 	const sender = fixture.store;
 	const recipient = memoryStore(context, 'scape-take-only-recipient');
 	assert.deepEqual(fixture.project.clips, []);

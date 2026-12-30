@@ -39,7 +39,7 @@ test('an export map rewrites notes, program defaults, controller messages and ch
 
 test('adding and moving notes use the destination track channel and publish matching playback', async context => {
 	const { controller } = await midiControllerPcmFixture();
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	const [source] = await controller.actions.midi.importDocument({ sampleRate: controller.project!.sampleRate, tempos: [], signatures: [],
 		tracks: [{ name: 'Imported', notes: [], events: [{ frame: 0, status: 0xb3, data: [10, 40] }] }] });
 	assert.ok(source?.trackId);

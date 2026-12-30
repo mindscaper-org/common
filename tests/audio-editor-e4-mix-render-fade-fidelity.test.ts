@@ -28,7 +28,7 @@ for (const mixDown of [true, false]) test(`Mix & Render does not add fades to al
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, projectRuntime: runtime,
 		sessionController: runtime.createSessionController(), store, engine: createMemoryEngine() as unknown as Options['engine'],
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'], engineFactory: createMemoryRenderEngine as unknown as Options['engineFactory'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready; await controller.actions.project.open(project);
 	controller.actions.timeline.setSelection(0, 4800, { trackIds: ['voice'] });
 	const printed = await controller.actions.track.mixAndRender({ mixDown, renderEffects: true, replaceOriginals: true });
@@ -57,7 +57,7 @@ test('Flatten comp publishes its complete rendered programme without adding new 
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, projectRuntime: runtime,
 		sessionController: runtime.createSessionController(), store, engine: createMemoryEngine() as unknown as Options['engine'],
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'], engineFactory: createMemoryRenderEngine as unknown as Options['engineFactory'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready; await controller.actions.project.open(project);
 	await controller.actions.takeComp.flatten('comp');
 	const clip = controller.project?.clips[0]; assert.ok(clip);

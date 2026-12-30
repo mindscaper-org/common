@@ -49,7 +49,7 @@ for (const mode of ['staffpad', 'cut-preview', 'exact-warp'] as const) test(`${m
 			return { sampleRate, channels: [new Float32Array(outputFrames).fill(.4), new Float32Array(outputFrames).fill(-.4)] };
 		},
 		onMeter: reading => { readings.push(reading); } });
-	context.after(async () => { await engine.dispose(); });
+	context.after(async () => engine.dispose());
 	engine.loadProject(project, new Map([['source', new MockAudioBuffer(2, frames, sampleRate) as unknown as AudioBuffer]]));
 	if (mode === 'staffpad') await engine.playAtSpeed(1, { preservePitch: true, pitchPreserver: channels => Promise.resolve(channels) });
 	else if (mode === 'cut-preview') await engine.playCutPreview({ startFrame: 3 * sampleRate, endFrame: 4 * sampleRate, trackIds: ['track'] });

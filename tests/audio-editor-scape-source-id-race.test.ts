@@ -74,7 +74,7 @@ async function audioArchive(context: TestContext, projectId: string, sample: num
 		preferOpfs: false,
 		databaseName: `scape-source-race-export-${projectId}-${Math.random()}`,
 	});
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const writer = await store.beginSourceWrite(SOURCE_ID, {
 		name: `${projectId}.wav`, mimeType: 'audio/wav', sampleRate: 48_000, channelCount: 1,
 	});

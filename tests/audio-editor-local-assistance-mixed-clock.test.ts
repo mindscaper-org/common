@@ -28,7 +28,7 @@ for (const [format, projectRate, sourceRate, sourceFrames, timelineFrames, sourc
 		const { controller } = await controllerSession(context, { engine: native.createEngine(), engineFactory: native.createEngine });
 		await controller.actions.project.create({ title: 'Mixed sample rates', sampleRate: projectRate });
 		const scratch = await allocateTestTempDirectory('goal-mixed-model-clock.');
-		context.after(async () => { await rm(scratch, { recursive: true }); });
+		context.after(async () => rm(scratch, { recursive: true }));
 		const frequency = 440;
 		const input = createFixtureSamples(sourceFrames, (frame) => .23 * Math.sin(2 * Math.PI * frequency * frame / sourceRate));
 		const bytes = format === 'wav' ? encodeWav([input], { sampleRate: sourceRate, float: true })

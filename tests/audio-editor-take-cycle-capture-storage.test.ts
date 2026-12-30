@@ -96,7 +96,7 @@ test('retention keeps old capturing and sealed spool roots but reclaims an unreg
 for (const backend of ['memory', 'indexeddb'] as const) {
 	test(`${backend} cleanup retains a raw capture admitted after taking its spool inventory`, async t => {
 		const storage = storageFixture(backend);
-		t.after(async () => { await storage.close(); });
+		t.after(async () => storage.close());
 		const listAll = storage.rawPcmSpools.listAll.bind(storage.rawPcmSpools);
 		let capture: Awaited<ReturnType<RawPcmSpoolRepository['create']>> | undefined;
 		t.mock.method(storage.rawPcmSpools, 'listAll', async () => {

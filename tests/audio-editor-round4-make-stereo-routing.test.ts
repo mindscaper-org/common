@@ -15,7 +15,7 @@ test('public Make stereo preserves common mono output and sends in one Undo', as
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: 'round4-stereo-routing' }),
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 		engineFactory: createMemoryRenderEngine as unknown as Options['engineFactory'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	await controller.actions.generators.generate('tone', { amplitude: 0.25, channelCount: 1, durationSeconds: 0.1, frequency: 440 });
 	const left = controller.getSnapshot().selectedTrackId!;

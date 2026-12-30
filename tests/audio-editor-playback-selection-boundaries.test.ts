@@ -16,7 +16,7 @@ async function fixture(context: TestContext) {
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name }),
 		engine: engine as unknown as Options['engine'],
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	await controller.actions.generators.generate('tone', { amplitude: .4, channelCount: 1,
 		durationSeconds: 1, frequency: 440 });

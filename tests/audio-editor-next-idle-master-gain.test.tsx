@@ -19,7 +19,7 @@ for (const gain of [.8, .0008]) test(`an idle Master gain gesture preserves the 
 		projectRuntime: runtime, sessionController: runtime.createSessionController(),
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name }),
 		engine: engine as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	await controller.actions.project.open(createSoundscaperProject({ id: 'idle-master', master: { gain, effects: [] } }));
 	const before = controller.project;
 	const dom = installReactTestDom(), root = createRoot(dom.container as unknown as Element);

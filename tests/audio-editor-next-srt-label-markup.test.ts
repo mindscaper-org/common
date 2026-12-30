@@ -15,7 +15,7 @@ for (const payload of ['<b>Hello & welcome</b>', '<I><U>Hello\nworld</U></I>', '
 			projectRuntime: runtime, sessionController: runtime.createSessionController(),
 			store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name }),
 			engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-		context.after(async () => { await controller.dispose(); }); await controller.ready;
+		context.after(async () => controller.dispose()); await controller.ready;
 		const text = `1\n00:00:01,000 --> 00:00:02,000\n${payload}\n`;
 		const reference = importVideoCaptionTrackV1(text, { format: 'srt', sampleRate: 48_000,
 			trackId: 'reference', trackName: 'Reference', sequenceId: 'main', language: 'en' });

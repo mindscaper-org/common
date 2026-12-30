@@ -27,7 +27,7 @@ test(`MP40: ${entry} duplicate preserves authored ADM bed and positioned-object 
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY,
 		projectRuntime, sessionController: projectRuntime.createSessionController(), store,
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready; await controller.actions.project.open(project);
 	const duplicate = () => {
 		if (entry === 'track') controller.actions.track.duplicate('voice');

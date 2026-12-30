@@ -17,7 +17,7 @@ test('NP008: Duplicate track retains unflattened recorded takes and the selected
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY,
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), store,
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	await controller.actions.project.open(createSoundscaperProject({ id: 'recording', sources: [source], tracks: [createAudioTrack({ id: 'voice', clipIds: [] })],
 		sequences: [{ id: 'main', trackIds: ['voice'] }], primarySequenceId: 'main',
 		takeGroups: [{ id: 'group', sequenceId: 'main', trackId: 'voice', startSample: 0, endSample: 4800,

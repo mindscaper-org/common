@@ -66,7 +66,7 @@ test('capture initialization time does not become recorded duration or a leading
 			publishedStartFrame = videoFrameToSampleFrame(Number(command.clip.sequenceStartFrame), { num: 30, den: 1 }, 48000, 'point');
 		}, waitCountdown: async () => undefined,
 	});
-	context.after(async () => { await service.dispose(); });
+	context.after(async () => service.dispose());
 	await service.initialize(); await service.actions.requestPreview(['camera']);
 	service.actions.arm({ destination: 'both', countdownMs: 0 }); await service.actions.start();
 	assert.equal(service.snapshot.phase, 'recording');

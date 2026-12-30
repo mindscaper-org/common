@@ -32,7 +32,7 @@ for (const emptyPeer of [false, true]) test(`published Vocal Reduction to mono a
 			getChannelData: (channel: number) => channel === 0 ? left : right }),
 	};
 	const controller = createAudioEditorController(null, options);
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready; controller.actions.timeline.selectTrack('voice');
 	controller.actions.timeline.setSelection(0, left.length, { trackIds: emptyPeer ? ['blank', 'voice'] : ['voice'], clipIds: [] });
 	const fixture = new URL('./fixtures/nyquist-archive/', import.meta.url);

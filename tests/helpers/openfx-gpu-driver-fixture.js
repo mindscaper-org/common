@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { allocateTestTempDirectorySync } from './test-temp-directory.ts';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 const SOURCE_ROOT = join(ROOT, 'native/framescaper-openfx-host/src');
@@ -318,7 +318,7 @@ export function buildOpenFxGpuDriverFixture(context) {
 		retainedFixture = null;
 		return null;
 	}
-	const directory = mkdtempSync(join(tmpdir(), 'framescaper-openfx-gpu-driver-'));
+	const directory = allocateTestTempDirectorySync('framescaper-openfx-gpu-driver-');
 	try {
 		compileShared(directory, 'libOpenCL.so.1', OPENCL_STUB);
 		compileShared(directory, 'libcuda.so.1', CUDA_STUB);

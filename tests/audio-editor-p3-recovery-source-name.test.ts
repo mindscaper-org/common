@@ -20,7 +20,7 @@ for (const name of [null, { damaged: true }, '   ', 'Voice.wav'] as const) {
 			projectRuntime: runtime, sessionController: runtime.createSessionController(),
 			engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 		});
-		context.after(async () => { await controller.dispose(); }); await controller.ready;
+		context.after(async () => controller.dispose()); await controller.ready;
 		const source = createAudioSource({ id: 'verified-recording', name: 'Voice.wav', sampleRate: 48_000, frameCount: samples.length, channelCount: 1 });
 		const clip = createAudioClip({ id: 'voice', sourceId: source.id, durationFrames: samples.length, sourceDurationFrames: samples.length });
 		const original = createSoundscaperProject({ id: 'source-name-recovery', sources: [source], clips: [clip],

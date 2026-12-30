@@ -47,7 +47,7 @@ for (const [name, mute, soloElsewhere, delayed, busMuted] of [['dry', false, fal
 			softwareRenderer: ({ captureStartFrame, endFrame, tailFrames, sampleRate }) => ({ sampleRate,
 				channels: [new Float32Array(Number(endFrame) - Number(captureStartFrame) + Number(tailFrames))] }),
 		});
-		context.after(async () => { await engine.dispose(); });
+		context.after(async () => engine.dispose());
 		const bridge: BlenderBridge = {
 			select: async () => ({ sessionId: 'session' }),
 			begin: async value => { begin = value; return { publicationId: 'publication' }; },

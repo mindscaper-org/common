@@ -24,7 +24,7 @@ for (const id of ['padded', ' padded ', 'e\u0301', '\ud800']) {
 			projectRuntime: runtime, sessionController: runtime.createSessionController(),
 			engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 		});
-		context.after(async () => { await controller.dispose(); }); await controller.ready;
+		context.after(async () => controller.dispose()); await controller.ready;
 		const project = createSoundscaperProject({ id }); await store.saveProject(project);
 		await controller.actions.project.openById(id);
 		assert.equal(controller.project?.id, id);
@@ -34,7 +34,7 @@ for (const id of ['padded', ' padded ', 'e\u0301', '\ud800']) {
 
 	test(`ordinary recording journals preserve authored project identity ${JSON.stringify(id)}`, async context => {
 		const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name });
-		context.after(async () => { await store.close(); });
+		context.after(async () => store.close());
 		const repository = new RecordingRecoveryJournalRepository(store.analysisRepository);
 		const base = createSoundscaperProject({ id });
 		const journal = await repository.create(id, 'capture', base);
@@ -61,7 +61,7 @@ for (const id of ['padded', ' padded ', 'e\u0301', '\ud800']) {
 			recordingCapturePool: createRecordingCapturePool({ requestHardwareInput: async () => createMockStream([createMockTrack('audio', { channelCount: 1 })]) }),
 			recordingControllerFactory: createRecordingControllerFactory(created),
 		});
-		context.after(async () => { await controller.dispose(); }); await controller.ready;
+		context.after(async () => controller.dispose()); await controller.ready;
 		await store.saveProject(createSoundscaperProject({ id, tracks: [createAudioTrack({ id: 'voice', name: 'Voice', armed: true })] }));
 		await controller.actions.project.openById(id);
 		await controller.actions.recording.start({ trackId: 'voice' });
@@ -87,7 +87,7 @@ test('project key encoding preserves legacy URI bytes and separates literal esca
 
 for (const backend of ['memory', 'indexeddb'] as const) test(`${backend} raw capture ownership preserves exact logical IDs and refuses stale writes`, async context => {
 	const store = createProjectStore({ indexedDB: backend === 'memory' ? null : createInstrumentedIndexedDB(), preferOpfs: false, databaseName: context.name });
-	context.after(async () => { await store.close(); }); await store.ready();
+	context.after(async () => store.close()); await store.ready();
 	const spools = store.rawPcmSpoolRepository;
 	for (const id of ['padded', ' padded ', 'e\u0301', 'é', '\ud800', '%ud800']) {
 		assert.equal(await spools.allocateGeneration(id), 1);

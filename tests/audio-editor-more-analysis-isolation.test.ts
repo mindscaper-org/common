@@ -58,7 +58,7 @@ test('MP39: Analyze Selected Track keeps its isolation after production automati
 		projectRuntime, sessionController: projectRuntime.createSessionController(), store,
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 		engineFactory: engineFactory as unknown as Options['engineFactory'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready; await controller.actions.project.open(project);
 	controller.actions.timeline.selectTrack('selected'); controller.actions.timeline.setSelection(0, 2048);
 	await controller.actions.analysis.run('track');

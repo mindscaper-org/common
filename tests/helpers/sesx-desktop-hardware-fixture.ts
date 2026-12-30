@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { IPC } from '../../desktop/constants.js';
 import { ReadCapabilityStore } from '../../desktop/file-capabilities.js';
@@ -12,6 +11,7 @@ import { AtomicSaveManager, SaveTargetStore } from '../../desktop/save-targets.j
 import { SesxMediaSessionStore } from '../../desktop/sesx-media-session.mjs';
 import { createAudioEditorFileService } from '../../src/common/editor/file-service.js';
 import { ensureTestFileParent } from './test-file-parent.ts';
+import { allocateTestTempDirectory } from './test-temp-directory.ts';
 
 interface SessionIpcOptions {
 	readonly channels: typeof IPC;
@@ -46,7 +46,7 @@ export async function sesxDesktopHardwareFixture(document: string | Uint8Array |
 		openReadFile?: typeof import('node:fs/promises').open;
 		onRangeRead?(request: Request): void;
 	}> = {}) {
-	const directory = await mkdtemp(join(tmpdir(), 'sesx-controller-custody-'));
+	const directory = await allocateTestTempDirectory('sesx-controller-custody-');
 	const sessionPath = join(directory, options.fileName ?? 'Selection.sesx');
 	const reads = new ReadCapabilityStore({ openImpl: options.openReadFile }), targets = new SaveTargetStore();
 	const saves = new AtomicSaveManager({ targets });

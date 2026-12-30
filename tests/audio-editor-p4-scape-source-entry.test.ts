@@ -42,7 +42,7 @@ for (const id of ['\ud800', '\udfff', '🎵', 'Voice']) test(`native File Open a
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, store,
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), scapeProjectRuntime: createSoundscaperScapeNativeRuntime(),
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	await controller.actions.project.openScapeFile(new File([archive], 'Source identities.sscape'), () => 'copy');
 	const opened: unknown = controller.project; assert.ok(validateSoundscaperProject(opened));
 	assert.equal(controller.getSnapshot().readOnly, false);

@@ -2,9 +2,8 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import filesystem, { mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
+import filesystem, { mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import { syncBuiltinESMExports } from 'node:module';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { ReadCapabilityStore } from '../desktop/file-capabilities.js';
@@ -16,9 +15,10 @@ import { acceptsFile } from '../desktop/validation.js';
 import { createProjectStore } from '../src/common/editor/storage.js';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createSoundscaperScapeNativeRuntime } from '../src/soundscaper/editor-scape-native.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('a saved archive can authorize delivery after a temporary folder substitution', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-saved-archive-digest-'));
+	const root = await allocateTestTempDirectory('soundscaper-saved-archive-digest-');
 	const owner = {};
 	const reads = new ReadCapabilityStore();
 	const targets = new SaveTargetStore();

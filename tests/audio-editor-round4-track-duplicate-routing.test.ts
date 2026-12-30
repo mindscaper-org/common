@@ -20,7 +20,7 @@ test('public Duplicate track copies authored output and sends in one history ent
 		engine: createMemoryEngine() as unknown as Options['engine'],
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 	});
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	await controller.actions.generators.generate('tone', {
 		amplitude: 0.4, channelCount: 2, durationSeconds: 0.1, frequency: 440,

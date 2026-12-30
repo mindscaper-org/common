@@ -19,7 +19,7 @@ for (const [destinationWidth, copiedWidth] of [[2, 1], [2, 2], [1, 1]] as const)
 			projectRuntime: runtime, sessionController: runtime.createSessionController(), store,
 			engine: createMemoryEngine() as unknown as Options['engine'],
 			ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-		context.after(async () => { await controller.dispose(); });
+		context.after(async () => controller.dispose());
 		await controller.ready;
 		await controller.actions.preferences.update({ editing: { alwaysPasteAsNewClip: false } });
 		await controller.actions.generators.generate('tone', { amplitude: 0.1, channelCount: destinationWidth,

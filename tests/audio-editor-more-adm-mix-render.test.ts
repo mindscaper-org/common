@@ -37,7 +37,7 @@ for (const withObject of [false, true]) for (const replaceOriginals of [true, fa
 			projectRuntime, sessionController: projectRuntime.createSessionController(), store,
 			engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 			engineFactory: factory as unknown as Options['engineFactory'] });
-		context.after(async () => { await controller.dispose(); });
+		context.after(async () => controller.dispose());
 		await controller.ready; await controller.actions.project.open(project);
 		controller.actions.timeline.setSelection(0, 8, { trackIds: ['first', 'second'] });
 		const before = structuredClone(controller.project);

@@ -100,7 +100,7 @@ async function storeFixture(
 			},
 		},
 	});
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	await store.ready();
 	return { body, originalBytes, releases, store };
 }

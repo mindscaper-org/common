@@ -1,9 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { cpSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { cpSync, mkdirSync, rmSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 
@@ -17,6 +16,7 @@ import {
 	verifyNativeAddonPayloadManifest,
 } from '../scripts/lib/native-addon-payload-manifest.mjs';
 import { NATIVE_HELPER_ADDON_ROOT } from '../scripts/lib/native-helper-addon-build.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const repositoryRoot = resolve(import.meta.dirname, '..');
 const BUILT_TARGET = 'linux-x64';
@@ -38,7 +38,7 @@ function packagingContext(appOutDir, resourcesDir, arch) {
 }
 
 function temporaryRoot(context, prefix) {
-	const root = mkdtempSync(join(tmpdir(), prefix));
+	const root = allocateTestTempDirectorySync(prefix);
 	context.after(() => rmSync(root, { recursive: true, force: true }));
 	return root;
 }

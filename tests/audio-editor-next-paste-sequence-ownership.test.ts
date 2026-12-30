@@ -20,7 +20,7 @@ test('NP033: multi-track Copy/Paste keeps its destination sequence at a visible 
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY,
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), store, scapeProjectRuntime: createSoundscaperScapeNativeRuntime(),
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	const tracks = ['a', 'b', 'foreign'].map(id => createAudioTrack({ id, name: id, clipIds: [`clip-${id}`], locked: id === 'foreign' }));
 	const original = createSoundscaperProject({ id: 'sequence-source', sources: [source], tracks,
 		clips: tracks.map(track => createAudioClip({ id: `clip-${track.id}`, sourceId: source.id, durationFrames: 4800, sourceDurationFrames: 4800 })),

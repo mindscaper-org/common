@@ -11,7 +11,7 @@ for (const startFrame of [0, 4_800]) test(`named region uses the selected record
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: `round7-clip-region-${startFrame}` }),
 		engine: createMemoryEngine() as unknown as Options['engine'],
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	const clipId = await controller.actions.generators.generate('tone', {
 		amplitude: .4, channelCount: 1, durationSeconds: .8, frequency: 440,

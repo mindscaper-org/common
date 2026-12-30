@@ -310,7 +310,7 @@ test('restart recovery replays an exact published lane through project CAS', asy
 for (const failurePhase of ['staging', 'publication'] as const) {
 	test(`take cycle retains its writer across failed ${failurePhase} and uncertain rollback`, async (context) => {
 		const fixture = await compositionFixture();
-		context.after(async () => { await fixture.store.close(); });
+		context.after(async () => fixture.store.close());
 		let attempts = 0;
 		let restartCleanupCalls = 0;
 		const failure = new Error('Capture failed before durable publication.');
@@ -359,7 +359,7 @@ for (const failurePhase of ['staging', 'publication'] as const) {
 
 test('take cycle can discard an abandoned stage after another writer publishes the source id', async (context) => {
 	const fixture = await compositionFixture();
-	context.after(async () => { await fixture.store.close(); });
+	context.after(async () => fixture.store.close());
 	const composition = createComposition(fixture, {
 		async *readPassChunks() {
 			yield FIRST;

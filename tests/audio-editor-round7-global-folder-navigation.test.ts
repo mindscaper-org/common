@@ -12,7 +12,7 @@ test('global vertical navigation skips tracks beneath an ordinarily collapsed fo
 		store: createProjectStore({ indexedDB: null, preferOpfs: false }),
 		engine: createMemoryEngine() as unknown as Options['engine'],
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	const ids = ['First', 'Middle', 'Last'].map(name => controller.actions.track.add({ name }));
 	const [first, middle, last] = ids;

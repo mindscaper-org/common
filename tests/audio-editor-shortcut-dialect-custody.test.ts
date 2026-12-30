@@ -59,7 +59,7 @@ for (const version of [3, 4]) test(`Audacity ${version} file bindings reopen dur
 		const value = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, store: createStore(),
 			projectRuntime: runtime, sessionController: runtime.createSessionController(),
 			engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-		context.after(async () => { await value.dispose(); });
+		context.after(async () => value.dispose());
 		await value.ready;
 		return value;
 	}

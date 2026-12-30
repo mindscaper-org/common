@@ -24,7 +24,7 @@ for (const foldered of [false, true]) test(`native derived-track order accounts 
 		store,
 		engine: createMemoryEngine() as unknown as Options['engine'],
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	const clipIds: string[] = [], trackIds: string[] = [];
 	for (let index = 0; index < 2; index += 1) {
@@ -65,7 +65,7 @@ for (const foldered of [false, true]) test(`native derived-track order accounts 
 	const archive = createSoundscaperScapeNativeRuntime();
 	const exported = await archive.exportScapeProject(finalProject, store); assert.ok(exported.blob);
 	const recipient = createSoundscaperProjectStore({ indexedDB: createInstrumentedIndexedDB(), preferOpfs: false });
-	context.after(async () => { await recipient.close(); });
+	context.after(async () => recipient.close());
 	const reopened = await archive.importScapeProject(exported.blob, recipient);
 	assert.equal(reopened.readOnly, false); assert.ok(validateSoundscaperProject(reopened.project));
 	assert.deepEqual(ordered(reopened.project), ['Track 1', 'Alpha', 'Alpha 2', 'Bravo', 'Bravo 2']);

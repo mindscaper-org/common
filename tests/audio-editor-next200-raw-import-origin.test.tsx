@@ -30,7 +30,7 @@ for (const { extension, desktop } of cases) test(`${extension} import and Scape 
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY,
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), store,
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	const bytes = extension === 'wav' ? Uint8Array.from(encodeWav([Float32Array.of(.25, -.25)], { sampleRate: 44_100, float: true }))
 		: Uint8Array.of(0, 32, 0, 224);
 	const input = new File([bytes], `Room.${extension}`, { type: extension === 'wav' ? 'audio/wav' : 'application/octet-stream', lastModified: 1234 });
@@ -51,7 +51,7 @@ for (const { extension, desktop } of cases) test(`${extension} import and Scape 
 	const saved = await store.loadProject(project.id);
 	assert.deepEqual((saved as typeof controller.project)?.sources[0]?.provenance, source.provenance);
 	const recipient = createSoundscaperProjectStore({ indexedDB: createInstrumentedIndexedDB(), preferOpfs: false });
-	context.after(async () => { await recipient.close(); });
+	context.after(async () => recipient.close());
 	const archive = createSoundscaperScapeNativeRuntime();
 	const exported = await archive.exportScapeProject(project, store); assert.ok(exported.blob);
 	const reopened = await archive.importScapeProject(exported.blob, recipient);

@@ -62,7 +62,7 @@ test('actual Soundscaper Preferences creates My layout and a fresh controller re
 			projectRuntime: runtime, sessionController: runtime.createSessionController(),
 			engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 			engineFactory: () => { throw new Error('Global workspace preferences must not render media.'); } });
-		context.after(async () => { await controller.dispose(); }); await controller.ready;
+		context.after(async () => controller.dispose()); await controller.ready;
 		return { controller, store };
 	};
 	const { controller, store } = await open(), fixture = mountControllerDataDom();

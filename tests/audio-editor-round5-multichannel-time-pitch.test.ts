@@ -81,7 +81,7 @@ async function fixture(context: TestContext, channels: number, linked = false, g
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: { ...COPY, ...CLIP_PROPERTIES_COPY_BY_LOCALE.en },
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), store,
 		engine: createMemoryEngine() as unknown as Options['engine'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready; await controller.actions.project.open(project);
 	controller.actions.timeline.selectClip('clip');
 	return { controller, runtime };

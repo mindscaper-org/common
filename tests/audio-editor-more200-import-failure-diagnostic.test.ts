@@ -19,7 +19,7 @@ test('a failed native media import retains the file and its diagnostic after pub
 		projectRuntime: runtime, sessionController: runtime.createSessionController(),
 		engine: engine as unknown as Options['engine'], ffmpeg: { ...createMemoryFfmpeg(), async decode() { codecDecoded++; throw failure; } } as unknown as Options['ffmpeg'],
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name }) });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	await controller.actions.project.importFiles([new File(['no decodable audio'], 'Broken recording.bin')]);
 	const status = controller.getSnapshot().status;

@@ -12,12 +12,12 @@
  */
 
 import { fixtureSha256 } from './fixture-sha256.ts';
-import { cp, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 
 import { NATIVE_ADDON_PAYLOAD_MANIFEST_PATH } from '../../scripts/lib/native-addon-payload-manifest.mjs';
 import { ensureTestFileParent } from './test-file-parent.ts';
+import { allocateTestTempDirectory } from './test-temp-directory.ts';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 
@@ -33,7 +33,7 @@ export const REQUIRED_LICENSING_CHECKS = Object.freeze([
 ]);
 
 export async function createFixture(context) {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-ffmpeg-runtime-'));
+	const root = await allocateTestTempDirectory('soundscaper-ffmpeg-runtime-');
 	context.after(() => rm(root, { recursive: true, force: true }));
 	// The beforePack hook verifies the whole staged tree, so the synthetic
 	// repository carries the real native payload provenance alongside the

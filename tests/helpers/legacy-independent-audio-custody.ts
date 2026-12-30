@@ -75,7 +75,7 @@ export async function legacyIndependentAudioCustody(context: TestContext, option
 	}
 	assert.deepEqual(await store.loadProject(project.id), project);
 	const recipient = createSoundscaperProjectStore({ indexedDB: createInstrumentedIndexedDB(), preferOpfs: false });
-	context.after(async () => { await recipient.close(); });
+	context.after(async () => recipient.close());
 	const runtime = createSoundscaperScapeNativeRuntime();
 	const archive = await runtime.exportScapeProject(project, store); assert.ok(archive.blob);
 	const reopened = await runtime.importScapeProject(archive.blob, recipient); assert.equal(reopened.readOnly, false);

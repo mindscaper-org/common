@@ -15,7 +15,7 @@ for (const retirement of ['new project', 'reopened generation', 'cancelled reque
 		projectRuntime: runtime, sessionController: runtime.createSessionController(),
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name }) });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	const details = [deferred<Response>(), deferred<Response>()];
 	let requests = 0;

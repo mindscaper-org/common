@@ -47,7 +47,7 @@ export const InferenceSession = { async create() {
 		if (index === 2) await writeFile(model, Buffer.from('other'));
 		const worker = spawn({ protocolVersion: 1, jobId, familyId: 'onnxruntime-node', task: 'shot-detection',
 			maximumRssBytes: 2 * 1024 ** 3, maximumDurationMs: 10_000, descriptor, grant }, { onProgress() {} });
-		t.after(async () => { await worker.terminate(); });
+		t.after(async () => worker.terminate());
 		if (index === 2) await assert.rejects(worker.completion, /model|digest|authenticated/iu);
 		else {
 			await worker.completion;

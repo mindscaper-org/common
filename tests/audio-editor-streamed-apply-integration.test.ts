@@ -11,7 +11,7 @@ import { clipboardProject } from './helpers/clipboard-source-custody.ts';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const mode of ['range', 'clips', 'source', 'macro'] as const) test(`ordinary ${mode} effects stream below the memory ceiling and retain save/reopen and undo`, async context => {
-	const factory = createNodeWebAudioEngineFactory(context); context.after(async () => { await factory.dispose(); });
+	const factory = createNodeWebAudioEngineFactory(context); context.after(async () => factory.dispose());
 	const { controller, store } = await controllerSession(context, { engine: factory.createEngine(), engineFactory: factory.createEngine });
 	const frameCount = 140003, sampleRate = 48000;
 	const source = createAudioSource({ id: 'original', frameCount, sampleRate, channelCount: 2 });

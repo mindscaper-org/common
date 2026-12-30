@@ -31,7 +31,7 @@ for (const sampleRate of [8000, 48_000]) test(`selected ${sampleRate} Hz render 
 			return { channels: [output.slice(capture - start)], sampleRate };
 		},
 	});
-	context.after(async () => { await engine.dispose(); }); engine.loadProject(project);
+	context.after(async () => engine.dispose()); engine.loadProject(project);
 	const full = await engine.renderMix({ includeTail: true }); assert.ok('channels' in full);
 	for (const [start, end] of [[.05, .15], [1.05, 1.15], [2.05, 2.15], [3.05, 3.15]]) {
 		const startFrame = Math.round(start * sampleRate), endFrame = Math.round(end * sampleRate);
@@ -75,7 +75,7 @@ test('exact warped delivery preserves a selected silent span after the final cli
 			return { channels: [new Float32Array(4), new Float32Array(4)], sampleRate: Number(sampleRate) };
 		},
 	});
-	context.after(async () => { await engine.dispose(); }); engine.loadProject(project);
+	context.after(async () => engine.dispose()); engine.loadProject(project);
 	const result = await engine.renderMixToSink({ startFrame: 12, endFrame: 16, sink: channels => {
 		assert.deepEqual(channels, [new Float32Array(4), new Float32Array(4)]); delivered++;
 	} });

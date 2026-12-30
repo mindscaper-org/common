@@ -21,7 +21,7 @@ for (const selectionKind of ['headers', 'range'] as const) {
 			engine: createMemoryEngine() as unknown as Options['engine'],
 			ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 		});
-		context.after(async () => { await controller.dispose(); });
+		context.after(async () => controller.dispose());
 		await controller.ready;
 		await controller.actions.generators.generate('tone', {
 			amplitude: 0.4, channelCount: 2, durationSeconds: 0.1, frequency: 440,
@@ -67,7 +67,7 @@ test('Edit Duplicate does not create an extra sequence marker while copying an a
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name }),
 		engine: createMemoryEngine() as unknown as Options['engine'],
 	});
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	await controller.actions.generators.generate('tone', { durationSeconds: .2, frequency: 440 });
 	const { selectedTrackId } = controller.getSnapshot();
@@ -90,7 +90,7 @@ for (const anchor of ['sample', 'musical'] as const) test(`Paste at the project 
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name }),
 		engine: createMemoryEngine() as unknown as Options['engine'],
 	});
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	await controller.actions.generators.generate('tone', { durationSeconds: 1, frequency: 440 });
 	const { selectedTrackId } = controller.getSnapshot();

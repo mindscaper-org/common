@@ -24,7 +24,7 @@ async function setup(context: TestContext) {
 	const controller = createAudioEditorController(null, { headless: true, copy: COPY, locale: 'en',
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), store,
 		engine: createMemoryEngine() as unknown as Options['engine'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready; await controller.actions.project.open(project);
 	controller.actions.timeline.selectClip('persisted-timeline-audio');
 	return { controller, runtime, project };

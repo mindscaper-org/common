@@ -22,7 +22,7 @@ test('File Open never publishes the outgoing Contrast report under the incoming 
 		projectRuntime, sessionController: projectRuntime.createSessionController(), store,
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 		engineFactory: createMemoryRenderEngine as unknown as Options['engineFactory'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready; await controller.actions.project.open(project);
 	controller.actions.timeline.setSelection(0, 4_800);
 	await controller.actions.analysis.contrast('foreground', 'master');

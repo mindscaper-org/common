@@ -12,7 +12,7 @@ for (const duration of [1, 2]) test(`Pluck${duration}s fills every selected dest
 	const wasm = await loadNyquistWasm(await readFile(new URL('../src/common/editor/nyquist/nyquist.wasm', import.meta.url)));
 	const controller = createController(store, new Map([['first', first], ['later', later]]),
 		(request: Parameters<typeof wasm.evaluate>[0]) => Promise.resolve(wasm.evaluate(request)));
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	await controller.actions.edit.commit({ type: 'clip/move', clipId: 'later-clip', timelineStartFrame: rate * 3 });
 	controller.actions.timeline.selectTrack('first');
 	controller.actions.timeline.setSelection(0, rate, { trackIds: ['first', 'later'], clipIds: [] });

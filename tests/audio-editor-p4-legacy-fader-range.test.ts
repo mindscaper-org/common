@@ -26,7 +26,7 @@ for (const gain of [8, 10 ** (36 / 20), 64, 4, 1, 0]) {
 		const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, store,
 			adaptAudacityProject: importSoundscaperAudacityProject, projectRuntime: runtime, sessionController: runtime.createSessionController(),
 			engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-		context.after(async () => { await controller.dispose(); }); await controller.ready;
+		context.after(async () => controller.dispose()); await controller.ready;
 		await controller.actions.project.importFiles([new File([xml], 'Fader gain.aup'), new File([bytes], 'e0000.au')]);
 		const project: unknown = controller.project; assert.ok(validateSoundscaperProject(project));
 		const track = project.tracks.find(track => track.type === 'audio'); assert.ok(track?.type === 'audio');

@@ -7,7 +7,7 @@ import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js
 for (const backend of ['memory', 'indexeddb']) test(`local reset retains only requested settings in ${backend}`, async context => {
 	const store = createProjectStore({ indexedDB: backend === 'memory' ? null : createInstrumentedIndexedDB(),
 		preferOpfs: false, databaseName: `clear-retained-settings-${backend}` });
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	await store.saveSetting('library', 'original-library');
 	await store.saveSetting('user-preference', true);
 	await store.clear({ preserveSettings: ['library', 'missing'] });

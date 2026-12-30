@@ -19,7 +19,7 @@ test('play and pause at the chosen speed publish only actual document changes', 
 		sessionController: runtime.createSessionController(),
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name }),
 	});
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	await controller.actions.generators.generate('tone', { frequency: 440, durationSeconds: 1, channelCount: 1 });
 	await waitFor(() => controller.engine.getState().durationFrames === 48_000, 'the generated tone to reach the playback engine');

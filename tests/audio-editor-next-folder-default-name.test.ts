@@ -18,7 +18,7 @@ for (const locale of ['de', 'en'] as const) test(`NP023: ${locale} folder menu a
 		projectRuntime: runtime, sessionController: runtime.createSessionController(),
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name }),
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	await controller.actions.project.open(createSoundscaperProject({ id: 'voice', tracks: [createAudioTrack({ id: 'voice-track', name: 'Voice' })] }));
 	const first = controller.actions.trackFolders.wrapSelection(['voice-track']);
 	const name = (id: unknown) => {

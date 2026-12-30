@@ -21,7 +21,7 @@ function document() {
 for (const operation of ['disable', 'extend'] as const) test(`changing a playing loop preserves its audible cursor when ${operation}`, async context => {
 	const device = new MockAudioContext();
 	const engine = createAudioEditorEngine({ audioContextFactory: () => device as unknown as AudioContext });
-	context.after(async () => { await engine.dispose(); });
+	context.after(async () => engine.dispose());
 	engine.loadProject(document(), new Map([['source', new MockAudioBuffer(1, 144_000, 48_000) as unknown as AudioBuffer]]));
 	await engine.play(); device.currentTime = 1.25;
 	assert.equal(engine.getPositionFrames(), 12_000);
@@ -35,7 +35,7 @@ test('disabling a prepared speed loop preserves its programme position', async c
 	const device = new MockAudioContext();
 	const engine = createAudioEditorEngine({ audioContextFactory: () => device as unknown as AudioContext,
 		offlineAudioContextFactory: options => new MockOfflineAudioContext(options) as unknown as OfflineAudioContext });
-	context.after(async () => { await engine.dispose(); });
+	context.after(async () => engine.dispose());
 	engine.loadProject(document(), new Map([['source', new MockAudioBuffer(1, 144_000, 48_000) as unknown as AudioBuffer]]));
 	await engine.playAtSpeed(2, { preservePitch: true,
 		pitchPreserver: channels => Promise.resolve(channels.map(() => new Float32Array(72_000))) });
@@ -47,7 +47,7 @@ test('disabling a prepared speed loop preserves its programme position', async c
 test('loop changes retain paused cursors and snap playing cursors outside the new region', async context => {
 	const device = new MockAudioContext();
 	const engine = createAudioEditorEngine({ audioContextFactory: () => device as unknown as AudioContext });
-	context.after(async () => { await engine.dispose(); });
+	context.after(async () => engine.dispose());
 	engine.loadProject(document(), new Map([['source', new MockAudioBuffer(1, 144_000, 48_000) as unknown as AudioBuffer]]));
 	engine.seek(12_000); engine.setLoop({ enabled: true, startFrame: 48_000, endFrame: 96_000 });
 	assert.equal(engine.getPositionFrames(), 12_000, 'a paused loop edit does not seek');
@@ -68,7 +68,7 @@ test('the shipping controller loop toggle preserves the playhead after a complet
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY,
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), store: store as unknown as Options['store'],
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'], engine });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready; await store.saveProject(document()); await controller.actions.project.open(document());
 	await controller.actions.transport.playPause();
 	const start = device.bufferSources[0]?.started?.[0]; assert.ok(typeof start === 'number');

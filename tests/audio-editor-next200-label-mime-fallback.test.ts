@@ -20,7 +20,7 @@ for (const [name, type, body] of sidecars) test(`File Import recognizes ${name} 
 		projectRuntime: runtime, sessionController: runtime.createSessionController(),
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name }),
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	const file = new File([body], name, { type });
 	await importWorkspaceRoutedFiles({ controller, files: [file], importOptions: {}, projectBinVisible: false,

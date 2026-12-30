@@ -79,7 +79,7 @@ async function fixture(context: test.TestContext) {
 		store, projectRuntime, sessionController: projectRuntime.createSessionController(),
 		engine: createMemoryEngine() as unknown as Options['engine'],
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	return controller;
 }

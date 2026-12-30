@@ -14,7 +14,7 @@ test('MP43: File Recent displays an open project rename immediately', async (con
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY,
 		projectRuntime, sessionController: projectRuntime.createSessionController(), store,
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	await controller.actions.project.open(createSoundscaperProject({ id: 'renamed-project', title: 'Before rename' }));
 	await controller.actions.project.rename('After rename');

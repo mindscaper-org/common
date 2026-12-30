@@ -18,7 +18,7 @@ for (const [key, label] of [['constructor', 'Constructor'], ['toString', 'ToStri
 			projectRuntime: runtime, sessionController: runtime.createSessionController(),
 			store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name }),
 			engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-		context.after(async () => { await controller.dispose(); }); await controller.ready;
+		context.after(async () => controller.dispose()); await controller.ready;
 		const pcm = createFixtureSamples(4800, (frame) => .25 * Math.sin(2 * Math.PI * 1000 * frame / 48_000));
 		const wav = encodeWav([pcm], { sampleRate: 48_000, float: true, metadata: { [key]: 'Ada' } });
 		await controller.actions.project.importFiles([new File([Uint8Array.from(wav)], 'Credits.wav', { type: 'audio/wav' })]);

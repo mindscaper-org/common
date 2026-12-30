@@ -16,7 +16,7 @@ import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('native project bodies materialize through a bounded authenticated copy', async (context) => {
 	const root = await allocateTestTempDirectory('framescaper-native-body-');
-	context.after(async () => { await import('node:fs/promises').then(({ rm }) => rm(root, { recursive: true })); });
+	context.after(async () => import('node:fs/promises').then(({ rm }) => rm(root, { recursive: true })));
 	const source = join(root, 'source.media');
 	const destination = join(root, 'scratch.media');
 	const bytes = new Uint8Array(2 * 1024 * 1024 + 17);
@@ -31,7 +31,7 @@ test('native project bodies materialize through a bounded authenticated copy', a
 
 test('native body materialization rejects links, digest changes, and cancelled copies without output', async (context) => {
 	const root = await allocateTestTempDirectory('framescaper-native-body-refusal-');
-	context.after(async () => { await import('node:fs/promises').then(({ rm }) => rm(root, { recursive: true })); });
+	context.after(async () => import('node:fs/promises').then(({ rm }) => rm(root, { recursive: true })));
 	const source = join(root, 'source.media');
 	const linked = join(root, 'linked.media');
 	const destination = join(root, 'scratch.media');
@@ -88,7 +88,7 @@ test('a materialization cancelled while flushing discards its unfinished output'
 
 test('verified range reads authenticate once and retain the opened body identity', async (context) => {
 	const root = await allocateTestTempDirectory('framescaper-native-body-ranges-');
-	context.after(async () => { await import('node:fs/promises').then(({ rm }) => rm(root, { recursive: true })); });
+	context.after(async () => import('node:fs/promises').then(({ rm }) => rm(root, { recursive: true })));
 	const source = join(root, 'source.media');
 	const displaced = join(root, 'displaced.media');
 	const original = Uint8Array.of(1, 2, 3, 4, 5, 6);

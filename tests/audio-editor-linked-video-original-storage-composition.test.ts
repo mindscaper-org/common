@@ -47,7 +47,7 @@ test('project storage composes pathless linked-video binding and resolution sepa
 		databaseName: `linked-video-composition-${Date.now()}-${Math.random()}`,
 		linkedVideoOriginalPort: port,
 	});
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const source = videoSource();
 	let projectLists = 0;
 	store.projectRepository.list = async () => { projectLists += 1; return []; };
@@ -153,7 +153,7 @@ test('linked-video resolver injection is optional and facade operations fail bef
 		preferOpfs: false,
 		databaseName: `linked-video-composition-absent-${Date.now()}-${Math.random()}`,
 	});
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const source = videoSource();
 
 	assert.equal(await store.getLinkedVideoOriginalBinding(PROJECT_ID, source.id), null);
@@ -186,7 +186,7 @@ test('durable startup without a linked-original port does not request a project 
 		preferOpfs: false,
 		databaseName: `linked-video-no-port-reconciliation-${Date.now()}-${Math.random()}`,
 	});
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	await store.ready();
 	let projectLists = 0;
 	store.projectRepository.list = async () => { projectLists += 1; return []; };
@@ -216,7 +216,7 @@ test('committed orphan cleanup retries locator reconciliation after a main rejec
 			},
 		},
 	});
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	await store.ready();
 	const source = videoSource();
 	assert.ok(await store.bindLinkedVideoOriginal(PROJECT_ID, source, LOCATOR_ID));

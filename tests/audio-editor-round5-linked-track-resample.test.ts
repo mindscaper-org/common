@@ -35,7 +35,7 @@ for (const mode of ['whole camera', 'split camera'] as const) {
 			projectRuntime: runtime, sessionController: runtime.createSessionController(), store,
 			engine: createMemoryEngine() as unknown as Options['engine'],
 			ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-		context.after(async () => { await controller.dispose(); });
+		context.after(async () => controller.dispose());
 		await controller.ready;
 		await controller.actions.project.open(project);
 		const audioId = 'persisted-timeline-audio';

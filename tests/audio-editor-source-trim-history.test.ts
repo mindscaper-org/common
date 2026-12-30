@@ -64,7 +64,7 @@ function fixture(sourceRate: number, reversed: boolean, repeated = false, warped
 
 test('source editing after a warped timeline trim retains the source marker and native Undo', async context => {
 	const editor = fixture(24_000, false, false, true);
-	context.after(async () => { await editor.preview.dispose(); });
+	context.after(async () => editor.preview.dispose());
 	editor.timeline.trimClips('clip', { timelineStartFrame: 57_600 });
 	editor.timeline.trimClips('clip', { durationFrames: 28_800 });
 	const before = editor.history();
@@ -82,7 +82,7 @@ test('source editing after a warped timeline trim retains the source marker and 
 
 for (const reversed of [false, true]) test(`source extension restores a timeline-trimmed loop period (${reversed ? 'reversed' : 'forward'})`, async context => {
 	const editor = fixture(24_000, reversed, true);
-	context.after(async () => { await editor.preview.dispose(); });
+	context.after(async () => editor.preview.dispose());
 	editor.timeline.trimClips('clip', { durationFrames: 134_400 });
 	const before = editor.history();
 	const clip = editor.clip();
@@ -104,7 +104,7 @@ for (const reversed of [false, true]) test(`source extension restores a timeline
 for (const sourceRate of [24_000, 48_000]) for (const reversed of [false, true]) for (const edge of ['start', 'end'] as const) {
 	test(`timeline trim then source ${edge} extension keeps native trim history (${sourceRate} Hz, ${reversed ? 'reversed' : 'forward'})`, async context => {
 		const editor = fixture(sourceRate, reversed);
-		context.after(async () => { await editor.preview.dispose(); });
+		context.after(async () => editor.preview.dispose());
 		editor.timeline.trimClips('clip', { timelineStartFrame: 57_600 });
 		editor.timeline.trimClips('clip', { durationFrames: 28_800 });
 		const trimmed = editor.history();

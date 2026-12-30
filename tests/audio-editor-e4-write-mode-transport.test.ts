@@ -145,7 +145,7 @@ test('cancelling an active Write does not silently rearm it on the next running 
 
 test('saving and reopening before a second Write pass preserves both disjoint automation ranges', async context => {
 	const store = createSoundscaperEphemeralProjectStore();
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const first = fixture();
 	first.session.setMode('write', 'voice-gain');
 	first.authority.transportState = 'playing';

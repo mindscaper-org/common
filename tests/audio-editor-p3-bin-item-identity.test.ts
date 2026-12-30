@@ -33,7 +33,7 @@ for (const collision of [false, true]) for (const grouped of [false, true]) {
 		const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, store,
 			projectRuntime: runtime, sessionController: runtime.createSessionController(), scapeProjectRuntime: createSoundscaperScapeNativeRuntime(),
 			engine: createMemoryEngine() as unknown as Options['engine'] });
-		context.after(async () => { await controller.dispose(); }); await controller.ready;
+		context.after(async () => controller.dispose()); await controller.ready;
 		await controller.actions.project.openScapeFile(new File([archive.blob], 'Bin.sscape'), () => 'copy');
 		assert.equal(controller.getSnapshot().readOnly, false);
 		const before: unknown = controller.project; assert.ok(validateSoundscaperProject(before));

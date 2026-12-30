@@ -105,7 +105,7 @@ test('IndexedDB reopening preserves stereo block sharing and pruning keeps its b
 	const indexedDB = createInstrumentedIndexedDB() as unknown as IDBFactory;
 	const options = { indexedDB, preferOpfs: false, databaseName: `shared-stereo-${Date.now()}` };
 	let store = createProjectStore(options);
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const writer = await store.beginSourceWrite('pool', { sampleRate: 48_000, channelCount: 1, chunkFrames: 3 });
 	await writer.write([Float32Array.of(1, 2, 3)]);
 	await writer.write([Float32Array.of(4, 5, 6)]);

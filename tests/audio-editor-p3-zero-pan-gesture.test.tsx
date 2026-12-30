@@ -19,7 +19,7 @@ for (const pan of [.123456, .12]) test(`a zero-distance native knob move preserv
 		projectRuntime: runtime, sessionController: runtime.createSessionController(),
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name }),
 		engine: engine as unknown as Options['engine'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	await controller.actions.project.open(createSoundscaperProject({ id: 'zero-pan', tracks: [createAudioTrack({ id: 'voice', name: 'Voice', pan })] }));
 	const before = controller.project; assert.ok(before);
 	const dom = installReactTestDom(), root = createRoot(dom.container as unknown as Element);

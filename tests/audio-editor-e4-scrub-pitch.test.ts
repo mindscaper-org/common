@@ -30,7 +30,7 @@ test('the public scrub action acquires independent pitch before scheduling its f
 				onChunk(chunk: Float32Array[], offset: number) { for (let channel = 0; channel < channels.length; channel++) channels[channel].set(chunk[channel], offset); } });
 			return { channels, cacheKey: options.cacheKey };
 		} } });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	assert.equal(renders.length, 0, 'opening the stopped project has not warmed playback caches');
 	await controller.actions.transport.scrub(6000);

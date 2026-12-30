@@ -19,7 +19,7 @@ for (const changed of [false, true]) test(`MP58: File Recover verifies ${changed
 	const controller = createAudioEditorController(null, { headless: true, productId: 'soundscaper', locale: 'en', copy: COPY,
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), store,
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	const descriptor = createAudioSource({ id: `digest-recovery-source-${changed}`, frameCount: 8, channelCount: 2, sampleRate: 48_000 });
 	await store.writeAudioBuffer(descriptor.storageKey, { sampleRate: 48_000, numberOfChannels: 2, length: 8,
 		getChannelData: (channel: number) => new Float32Array(8).fill(channel ? -.25 : .5) }, descriptor);

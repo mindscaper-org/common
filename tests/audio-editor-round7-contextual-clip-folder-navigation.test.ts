@@ -14,7 +14,7 @@ test('native contextual audio clip navigation follows collapsed folder visibilit
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: 'round7-relative-folder' }),
 		engine: createMemoryEngine() as unknown as Options['engine'],
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	const clipIds: string[] = [], trackIds: string[] = [];
 	for (let index = 0; index < 3; index += 1) {

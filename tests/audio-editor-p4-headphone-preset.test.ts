@@ -14,7 +14,7 @@ for (const headphones of [false, true]) test(`actual Export preset save/file/rei
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name });
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, store,
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	const settings = { ...createExportDialogInitialSettings({ sampleRate: 48_000 }), channelMapping: 'mono', binaural: headphones,
 		adm: { mode: 'authored', objects: [{ id: 'project-local-object', trackId: 'project-local-track' }] } };
 	const actions = createExportPresetActions({ controller, settings, presetId: '', presetName: '', presetKind: 'audio',

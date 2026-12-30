@@ -20,7 +20,7 @@ for (const reuseWideWindow of [false, true]) test(
 		const { controller } = await controllerSession(context, { engine,
 			engineFactory: options => native.createEngine({ ...options, audioWarpRealtimeAcceleration: false }) });
 		const scratch = await allocateTestTempDirectory('goal-warp-audition.');
-		context.after(async () => { await rm(scratch, { recursive: true }); });
+		context.after(async () => rm(scratch, { recursive: true }));
 		const input = new Float32Array(48_000).fill(.8);
 		input.fill(.08, 0, 9600);
 		const wav = encodeWav([input], { sampleRate: 48_000, float: true }); assert.ok(wav instanceof Uint8Array);

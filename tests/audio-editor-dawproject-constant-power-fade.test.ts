@@ -129,7 +129,7 @@ async function actualFadeCustody(context: TestContext, edge: 'in' | 'out', shape
 	if (edge === 'in' && shape === 1) {
 		const portable = await native.exportScapeProject(restored, recipient.store); assert.ok(portable.blob);
 		const fresh = createSoundscaperProjectStore({ indexedDB: createInstrumentedIndexedDB(), preferOpfs: false });
-		context.after(async () => { await fresh.close(); });
+		context.after(async () => fresh.close());
 		const reopened = await native.importScapeProject(portable.blob, fresh); assert.equal(reopened.readOnly, false);
 		assert.deepEqual(reopened.project, restored); assert.deepEqual(await fresh.loadProject(restored.id), restored);
 		const freshSource = clipboardProject(reopened.project).sources[0]; assert.ok(freshSource?.kind === 'audio');

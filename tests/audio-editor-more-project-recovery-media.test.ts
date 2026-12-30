@@ -59,7 +59,7 @@ async function fixture(context: TestContext, linked = false) {
 	const controller = createAudioEditorController(null, { headless: true, productId: 'soundscaper', locale: 'en', copy: COPY,
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), store,
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	const contentSha256 = await digestMediaContent(body);
 	const timing = createVideoTimingAssetPublication(contentSha256, { timescale: 30_000,

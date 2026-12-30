@@ -102,7 +102,7 @@ test('the shared range pool enforces sixteen active audio/video requests', async
 
 test('linked-audio protocol serves exact stable-handle ranges and releases once by owner', async (context) => {
 	const root = await allocateTestTempDirectory('soundscaper-linked-audio-range-');
-	context.after(async () => { await rm(root, { recursive: true, force: true }); });
+	context.after(async () => rm(root, { recursive: true, force: true }));
 	const selectedPath = join(root, 'selected.wav');
 	const admittedPath = join(root, 'admitted.wav');
 	const original = Buffer.alloc(FOUR_MIB + 3, 0x61);

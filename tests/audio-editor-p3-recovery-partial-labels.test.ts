@@ -18,7 +18,7 @@ for (const anchor of ['sample', 'musical'] as const) for (const damaged of [fals
 			projectRuntime: runtime, sessionController: runtime.createSessionController(),
 			engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 		});
-		context.after(async () => { await controller.dispose(); }); await controller.ready;
+		context.after(async () => controller.dispose()); await controller.ready;
 		const original = createSoundscaperProject({ id: 'partial-label-recovery', tracks: [{ id: 'labels', name: 'Cues', type: 'label',
 			labels: ['before', 'damaged', 'after'].map((id, index) => ({ id, title: id, anchor,
 				...(anchor === 'sample' ? { startFrame: index * 48_000, endFrame: index * 48_000 + 24_000 }

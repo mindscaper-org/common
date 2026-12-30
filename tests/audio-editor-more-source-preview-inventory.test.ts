@@ -24,7 +24,7 @@ test('source audition prepares only the healthy clip even when another pitched r
 			return engine;
 		},
 	});
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	const writer = await store.beginSourceWrite('healthy-pcm', { sampleRate: 8_000, channelCount: 1 });
 	await writer.write([new Float32Array(8_000).fill(0.25)]); await writer.commit();

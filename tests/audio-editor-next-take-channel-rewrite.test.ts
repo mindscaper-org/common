@@ -25,7 +25,7 @@ for (const mode of ['split', 'merge-left', 'merge-right'] as const) test(`NP011:
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), store,
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 		engineFactory: createMemoryRenderEngine as unknown as Options['engineFactory'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	await controller.actions.project.open(createSoundscaperProject({ id: 'recording', sources: [source, takeSource], tracks: [createAudioTrack({ id: 'voice', clipIds: ['material'] }), ...(!split ? [createAudioTrack({ id: 'partner', clipIds: ['partner-material'] })] : [])],
 		clips: [createAudioClip({ id: 'material', sourceId: source.id, timelineStartFrame: startSample, durationFrames: 4800, sourceDurationFrames: 4800 }), ...(!split ? [createAudioClip({ id: 'partner-material', sourceId: source.id, timelineStartFrame: startSample, durationFrames: 4800, sourceDurationFrames: 4800 })] : [])],
 		sequences: [{ id: 'main', trackIds: !split ? ['voice', 'partner'] : ['voice'] }], primarySequenceId: 'main',

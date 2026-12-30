@@ -27,7 +27,7 @@ async function openedMonoPair(context: TestContext, databaseName: string) {
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 		engineFactory: createMemoryRenderEngine as unknown as Options['engineFactory'],
 	});
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready; await controller.actions.project.open(project);
 	return controller;
 }

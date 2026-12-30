@@ -17,7 +17,7 @@ type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 for (const trackId of ['__proto__', 'constructor', 'toString', 'voice']) for (const operation of ['edit', 'drag'] as const) {
 	test(`P3-011: ${operation} duplicate retains recording placement for native track ${trackId}`, async context => {
 		const sender = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: crypto.randomUUID() });
-		context.after(async () => { await sender.close(); });
+		context.after(async () => sender.close());
 		const store = createSoundscaperProjectStore({ indexedDB: createInstrumentedIndexedDB(), preferOpfs: false });
 		const source = createAudioSource({ id: 'source', sampleRate: 48_000, channelCount: 1, frameCount: 4800 });
 		const writer = await sender.beginSourceWrite(source.storageKey, source);
@@ -31,7 +31,7 @@ for (const trackId of ['__proto__', 'constructor', 'toString', 'voice']) for (co
 			projectRuntime: runtime, sessionController: runtime.createSessionController(), scapeProjectRuntime: createSoundscaperScapeNativeRuntime(),
 			engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 		});
-		context.after(async () => { await controller.dispose(); }); await controller.ready;
+		context.after(async () => controller.dispose()); await controller.ready;
 		await controller.actions.project.openScapeFile(new File([archive.blob], 'Voice.sscape'), () => 'copy');
 		assert.equal(controller.getSnapshot().readOnly, false);
 		controller.actions.timeline.selectClip(clip.id);

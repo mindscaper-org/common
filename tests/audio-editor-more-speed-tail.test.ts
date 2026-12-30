@@ -37,7 +37,7 @@ function fixture(seconds = 1, rate = 48_000) {
 
 test('pitch-preserving playback admits the audible release and maps seeks over its complete prepared extent', async context => {
 	const { engine, device, requests, pitchPreserver } = fixture();
-	context.after(async () => { await engine.dispose(); });
+	context.after(async () => engine.dispose());
 	await engine.playAtSpeed(2, { preservePitch: true, pitchPreserver });
 	assert.deepEqual(requests, [{ frames: 96_000, tail: 48_000 }]);
 	assert.equal(device.bufferSources[0]!.buffer.length, 48_000);
@@ -48,7 +48,7 @@ test('pitch-preserving playback admits the audible release and maps seeks over i
 
 test('a loop boundary inside the prepared release cuts that body at the authored loop edge', async context => {
 	const { engine, device, pitchPreserver } = fixture();
-	context.after(async () => { await engine.dispose(); });
+	context.after(async () => engine.dispose());
 	engine.setLoop({ enabled: true, startFrame: 0, endFrame: 72_000 });
 	await engine.playAtSpeed(2, { preservePitch: true, pitchPreserver });
 	assert.equal(device.bufferSources[0]!.loop, true);
@@ -58,7 +58,7 @@ test('a loop boundary inside the prepared release cuts that body at the authored
 
 test('pausing and resuming inside the prepared release retains the actual source offset', async context => {
 	const { engine, device, pitchPreserver } = fixture(31, 8_000);
-	context.after(async () => { await engine.dispose(); });
+	context.after(async () => engine.dispose());
 	await engine.playAtSpeed(2, { preservePitch: true, pitchPreserver });
 	assert.equal(device.bufferSources[0]!.buffer.duration, 16);
 	device.currentTime = 15.75;
@@ -79,7 +79,7 @@ test('StaffPad memory preflight includes the release before allocating offline P
 	assert.ok(estimatePlayAtSpeedStaffPadPeakBytes(frames, 48_000, 1) <= PLAY_AT_SPEED_STAFFPAD_MEMORY_LIMIT_BYTES);
 	let allocated = 0;
 	const engine = createAudioEditorEngine({ audioContextFactory: null, offlineAudioContextFactory: () => { allocated++; throw new Error('Unexpected PCM allocation'); } });
-	context.after(async () => { await engine.dispose(); });
+	context.after(async () => engine.dispose());
 	engine.loadProject(project(frames / 48_000));
 	await assert.rejects(engine.playAtSpeed(1, { preservePitch: true, pitchPreserver: channels => Promise.resolve(channels) }),
 		(error: unknown) => error instanceof RangeError && 'code' in error && error.code === 'PLAY_AT_SPEED_STAFFPAD_MEMORY_LIMIT');

@@ -142,9 +142,7 @@ test('the lint CLI rejects a stale bulk suppression', async t => {
 	// TypeScript rule reporting and suppression matching separately.
 	const inputPath = 'scripts/node-style-asset-loader.mjs';
 	const fixtureDirectory = await mkdtemp(path.join(tmpdir(), 'soundscaper-eslint-suppressions-'));
-	t.after(async () => {
-		await rm(fixtureDirectory, { force: true, recursive: true });
-	});
+	t.after(async () => rm(fixtureDirectory, { force: true, recursive: true }));
 	const suppressionsPath = path.join(fixtureDirectory, 'eslint-suppressions.json');
 	await writeFile(
 		suppressionsPath,

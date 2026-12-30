@@ -68,7 +68,7 @@ test('engine source resolution uses the same effective musical rate as cache pre
 	const rates: unknown[] = [];
 	const engine = createAudioEditorEngine({ audioContextFactory: () => device as unknown as AudioContext,
 		sourceResolver: (clip: Readonly<Record<string, unknown>>) => { rates.push(clip.speedRatio); return null; } });
-	context.after(async () => { await engine.dispose(); });
+	context.after(async () => engine.dispose());
 	engine.loadProject(project, new Map([['source', new MockAudioBuffer(1, 48_000, 48_000) as unknown as AudioBuffer]]));
 	await engine.play();
 	assert.ok(rates.length > 0);

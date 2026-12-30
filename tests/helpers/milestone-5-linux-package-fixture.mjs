@@ -3,9 +3,8 @@
 import { execFile } from 'node:child_process';
 import { fixtureSha256 } from './fixture-sha256.ts';
 import {
-	chmod, cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile,
+	chmod, cp, mkdir, readFile, rm, symlink, writeFile,
 } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { gunzipSync } from 'node:zlib';
@@ -34,6 +33,7 @@ import {
 	verifySoundscaperProfessionalNativePayload,
 } from '../../scripts/lib/soundscaper-professional-native-payload.mjs';
 import { ensureTestFileParent } from './test-file-parent.ts';
+import { allocateTestTempDirectory } from './test-temp-directory.ts';
 
 // Use the immutable GPU handoff rather than an unbuilt source-checkout target.
 const retainedSnapshot = JSON.parse(gunzipSync(await readFile(new URL(
@@ -64,7 +64,7 @@ export async function createSoundscaperLinuxPackageFixture({
 	if (process.platform !== 'linux') {
 		throw new Error('The Milestone 5 Linux package fixture requires Linux.');
 	}
-	const workRoot = await mkdtemp(join(tmpdir(), 'soundscaper-m5-linux-package-'));
+	const workRoot = await allocateTestTempDirectory('soundscaper-m5-linux-package-');
 	context.after(() => rm(workRoot, { recursive: true, force: true }));
 	await mkdir(packageRoot, { recursive: true });
 	const nativeRelease = await verifyNativeAddonPayloadManifest({

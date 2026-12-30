@@ -21,7 +21,7 @@ for (const alternative of ['snapshot', 'playlist'] as const) test(`Undo retains 
 			load: () => ({ blob, locatorRevision: 'original_revision_00001' }),
 			release(reference: unknown) { released.push(reference); return true; },
 		} });
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	await store.ready();
 	await store.clear();
 	released.length = 0;

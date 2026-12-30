@@ -20,7 +20,7 @@ for (const mode of ['forward', 'reversed', 'warped'] as const) test(`NP005: Deta
 	const controller = createAudioEditorController(null, { headless: true, productId: 'soundscaper', locale: 'en', copy: COPY,
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), store,
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	await controller.actions.project.open(createSoundscaperProject({ id: context.name, sources: [source],
 		tracks: [createAudioTrack({ id: 'voice', clipIds: ['take'] })],
 		clips: [createAudioClip({ id: 'take', sourceId: source.id, timelineStartFrame: 0, durationFrames: 15_000,

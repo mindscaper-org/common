@@ -16,7 +16,7 @@ const stereoIdentity = { channels: [
 
 test('new Custom WAV output uses the mapping editor’s identity when the operator has made no edits', async context => {
 	const fixture = await mountedExportDialog();
-	context.after(async () => { await fixture.unmount(); });
+	context.after(async () => fixture.unmount());
 	await fixture.chooseChannels('custom');
 	assert.equal(fixture.dom.find('[data-export-channel-mapping]'), null);
 	await fixture.startExport();
@@ -33,7 +33,7 @@ test('Save As keeps the new Custom routing through the required preset library w
 	const presetService = createDeliveryPresetService({ state: {}, createId: () => 'identity',
 		persistSetting: (_key, value) => { durable.push(value); } });
 	const fixture = await mountedExportDialog({ presetService });
-	context.after(async () => { await fixture.unmount(); });
+	context.after(async () => fixture.unmount());
 	await fixture.chooseChannels('custom');
 	const save = fixture.dom.one(`[aria-label="${ENGLISH_COPY.saveEffectPreset}"]`);
 	await fixture.click(save);
@@ -54,7 +54,7 @@ test('Save As keeps the new Custom routing through the required preset library w
 
 test('reselecting Custom restores the authored map after switching through Mono and Stereo', async context => {
 	const fixture = await mountedExportDialog();
-	context.after(async () => { await fixture.unmount(); });
+	context.after(async () => fixture.unmount());
 	await fixture.chooseChannels('custom');
 	await fixture.click(fixture.editMappingButton());
 	await fixture.click(fixture.mappingCell(1, 0));
@@ -74,7 +74,7 @@ test('reselecting Custom restores the authored map after switching through Mono 
 
 test('a project wider than the codec can still edit and deliver a supported Custom map', async context => {
 	const fixture = await mountedExportDialog({ masterChannels: 4 });
-	context.after(async () => { await fixture.unmount(); });
+	context.after(async () => fixture.unmount());
 	await fixture.chooseFormat('MP3');
 	await fixture.chooseChannels('custom');
 	assert.equal(fixture.editMappingButton().hasAttribute('disabled'), false);

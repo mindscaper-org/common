@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -10,6 +9,7 @@ import { AssistanceStagingRegistry } from '../desktop/assistance-staging-registr
 import { AssistanceWorkflowCustody } from '../desktop/assistance-workflow-custody.ts';
 import { assistanceWorkflowStageGraph } from '../src/common/editor/assistance/workflow.ts';
 import { assistanceWorkflowFixture } from './helpers/assistance-workflow-fixture.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('workflow jobs own one pathless namespace with authenticated external and producer custody', async () => {
 	await withTempDirectory('workflow-custody-', async (directory) => {
@@ -245,7 +245,7 @@ async function withTempDirectory(
 	prefix: string,
 	operation: (directory: string) => Promise<void>,
 ) {
-	const directory = await mkdtemp(join(tmpdir(), prefix));
+	const directory = await allocateTestTempDirectory(prefix);
 	try { await operation(directory); }
 	finally { await rm(directory, { recursive: true, force: true }); }
 }

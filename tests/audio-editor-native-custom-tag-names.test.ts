@@ -28,7 +28,7 @@ for (const key of ['XSourceMedium', 'ALBUM ARTIST', 'SOURCE MEDIUM']) test(`nati
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, store,
 		adaptAudacityProject: importSoundscaperAudacityProject, projectRuntime: runtime, sessionController: runtime.createSessionController(),
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	const { projectFile, dataFile } = legacyAupFiles('utf-8');
 	// Pinned native TagsEditor accepts custom ASCII names and Tags::WriteXML emits them unchanged.
 	const xml = (await projectFile.text()).replace('<wavetrack', `<tags><tag name="${key}" value="Analogue tape"/></tags>\n<wavetrack`);
@@ -37,7 +37,7 @@ for (const key of ['XSourceMedium', 'ALBUM ARTIST', 'SOURCE MEDIUM']) test(`nati
 	const nativeKey = key.toUpperCase();
 	assert.equal(project.metadata.tags[nativeKey], 'Analogue tape');
 	const receiver = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: crypto.randomUUID() });
-	context.after(async () => { await receiver.close(); });
+	context.after(async () => receiver.close());
 	const archive = await createSoundscaperScapeNativeRuntime().exportScapeProject(project, store); assert.ok(archive.blob);
 	const reopened = await createSoundscaperScapeNativeRuntime().importScapeProject(archive.blob, receiver);
 	const restored: unknown = reopened.project; assert.ok(validateSoundscaperProject(restored));

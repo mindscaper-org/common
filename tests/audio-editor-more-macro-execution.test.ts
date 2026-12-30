@@ -16,7 +16,7 @@ test('MP23: a failed editing macro command stops and rolls back earlier steps', 
 		engine: createMemoryEngine() as unknown as Options['engine'],
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 	});
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	const trackIdsBefore = controller.project?.tracks.map(({ id }) => id);
 	await assert.rejects(controller.actions.macros.run({ name: 'Copy requires audio', effects: [

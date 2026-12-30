@@ -18,7 +18,7 @@ for (const available of [true, false]) test(`NP049: implicit Add label skips loc
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), store,
 		scapeProjectRuntime: createSoundscaperScapeNativeRuntime(), engine: createMemoryEngine() as unknown as Options['engine'],
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	const project = createSoundscaperProject({ id: 'available-labels', tracks: [
 		createAudioTrack({ id: 'voice', name: 'Voice' }),
 		{ id: 'locked', name: 'Locked labels', type: 'label', locked: true, labels: [] },

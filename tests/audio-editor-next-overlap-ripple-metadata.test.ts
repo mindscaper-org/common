@@ -21,7 +21,7 @@ for (const kind of ['takes', 'automation'] as const) test(`NP035: overlapping cl
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY,
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), store, scapeProjectRuntime: createSoundscaperScapeNativeRuntime(),
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	const archive = await exportScapeProject(project, store); assert.ok(archive.blob instanceof Blob);
 	await controller.actions.project.openScapeFile(new File([archive.blob], 'Overlapping clips.sscape'), () => 'copy');
 	assert.equal(controller.getSnapshot().readOnly, false);

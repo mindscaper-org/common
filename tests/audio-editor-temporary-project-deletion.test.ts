@@ -9,7 +9,7 @@ import { deferred, settle } from './helpers/async-test-control.ts';
 
 test('temporary cleanup removes older closed copies from the actual selected store', async context => {
 	const store = createSoundscaperEphemeralProjectStore();
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const projects = ['old', 'recent', 'current'].map((id, index) => createSoundscaperProject({ id,
 		now: `2026-11-17T12:0${index}:00Z` }));
 	for (const project of projects) await store.saveProject(project);
@@ -23,7 +23,7 @@ test('temporary cleanup removes older closed copies from the actual selected sto
 
 test('Discard closes and removes the selected stored working copy', async context => {
 	const store = createSoundscaperEphemeralProjectStore();
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const project = createSoundscaperProject({ id: 'discarded', title: 'Discarded working copy' });
 	await store.saveProject(project);
 	let closed = false;
@@ -42,7 +42,7 @@ test('Discard closes and removes the selected stored working copy', async contex
 
 test('temporary cleanup cannot delete a newly saved project selected from an older inventory', async context => {
 	const store = createSoundscaperEphemeralProjectStore();
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const old = createSoundscaperProject({ id: 'old', title: 'Older working copy', now: '2026-11-17T12:00:00Z' });
 	const recent = createSoundscaperProject({ id: 'recent', now: '2026-11-17T12:01:00Z' });
 	const current = createSoundscaperProject({ id: 'current', now: '2026-11-17T12:02:00Z' });
@@ -68,7 +68,7 @@ test('temporary cleanup cannot delete a newly saved project selected from an old
 
 test('temporary cleanup keeps a project reopened while its stored snapshot is loading', async context => {
 	const store = createSoundscaperEphemeralProjectStore();
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const old = createSoundscaperProject({ id: 'old', now: '2026-11-17T12:00:00Z' });
 	const current = createSoundscaperProject({ id: 'current', now: '2026-11-17T12:01:00Z' });
 	await store.saveProject(old); await store.saveProject(current);
@@ -83,7 +83,7 @@ test('temporary cleanup keeps a project reopened while its stored snapshot is lo
 
 test('disabling the temporary project limit retires an in-flight cleanup before it deletes anything', async context => {
 	const store = createSoundscaperEphemeralProjectStore();
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const old = createSoundscaperProject({ id: 'old-before-disabling', now: '2026-11-17T12:00:00Z' });
 	const current = createSoundscaperProject({ id: 'current-before-disabling', now: '2026-11-17T12:01:00Z' });
 	await store.saveProject(old);
@@ -140,7 +140,7 @@ test('a transient temporary data read error can recover while the same projects 
 
 test('the desktop catalog summary identifies an eligible closed working copy', async context => {
 	const store = createSoundscaperEphemeralProjectStore();
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const old = createSoundscaperProject({ id: 'old-desktop', now: '2026-11-17T12:00:00Z' });
 	const current = createSoundscaperProject({ id: 'current-desktop', now: '2026-11-17T12:01:00Z' });
 	await store.saveProject(old);
@@ -160,7 +160,7 @@ test('the desktop catalog summary identifies an eligible closed working copy', a
 
 test('cleanup uses exact deletion when another window publishes after the final read', async context => {
 	const store = createSoundscaperEphemeralProjectStore();
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const old = createSoundscaperProject({ id: 'old-racing', now: '2026-11-17T12:00:00Z' });
 	const current = createSoundscaperProject({ id: 'current-racing', now: '2026-11-17T12:01:00Z' });
 	const newer = applySoundscaperProjectCommand(old, { type: 'project/rename', title: 'Saved in another window' });
@@ -179,7 +179,7 @@ test('cleanup uses exact deletion when another window publishes after the final 
 
 test('Discard preserves a newer revision saved before it acquired the closed tab lock', async context => {
 	const store = createSoundscaperEphemeralProjectStore();
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const project = createSoundscaperProject({ id: 'discard-racing' });
 	const updated = applySoundscaperProjectCommand(project, { type: 'project/rename', title: 'Taken over and saved' });
 	await store.saveProject(project);
@@ -217,7 +217,7 @@ test('an idle writer lease does not authorize saving an inactive tab over its ne
 
 test('Discard leaves the stored copy alone when the tab could not close', async context => {
 	const store = createSoundscaperEphemeralProjectStore();
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const project = createSoundscaperProject({ id: 'discard-still-open' });
 	await store.saveProject(project);
 	const runtime = createControllerFileSavingRuntime({
@@ -233,7 +233,7 @@ test('Discard leaves the stored copy alone when the tab could not close', async 
 
 test('Discard cannot delete changes already saved from another editor while the tab was inactive', async context => {
 	const store = createSoundscaperEphemeralProjectStore();
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const ours = createSoundscaperProject({ id: 'discard-inactive' });
 	const theirs = applySoundscaperProjectCommand(ours, { type: 'project/rename', title: 'Edited from the other window' });
 	await store.saveProject(theirs);

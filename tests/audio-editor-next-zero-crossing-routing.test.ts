@@ -30,7 +30,7 @@ for (const mode of ['assignment', 'adm', 'detector'] as const) test(`NP038: zero
 			},
 		}),
 	});
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	const archive = await exportScapeProject(project, store); assert.ok(archive.blob instanceof Blob);
 	await controller.actions.project.openScapeFile(new File([archive.blob], 'Crossing.sscape'), () => 'copy');
 	assert.equal(controller.getSnapshot().readOnly, false);

@@ -39,7 +39,7 @@ for (const mode of ['programme', 'object'] as const) for (const multiline of [fa
 			engine: createMemoryEngine() as unknown as Options['engine'],
 			ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 			engineFactory: () => { throw new Error('ADM naming must not replace source PCM with a render substitute.'); } });
-		context.after(async () => { await controller.dispose(); });
+		context.after(async () => controller.dispose());
 		await controller.ready;
 		await controller.actions.project.openScapeFile(new File([original.blob], 'ADM descriptive names.sscape'), () => 'copy');
 		const imported: unknown = controller.project;

@@ -19,7 +19,7 @@ async function fixture(context: TestContext, hooks: {
 	dispose?: () => void;
 } = {}) {
 	const store = createSoundscaperEphemeralProjectStore();
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const writer = await store.beginSourceWrite('original', { sampleRate: 48000, channelCount: 1 });
 	await writer.write([Float32Array.of(0.25, -0.5)]); await writer.commit();
 	const child = createSoundscaperProject({ id: 'child', sampleRate: 48000, masterChannels: 1,

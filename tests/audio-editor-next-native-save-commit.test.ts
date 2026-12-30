@@ -28,7 +28,7 @@ for (const format of ['aup3', 'aup4'] as const) test(`NP001: File Save ${format}
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), store, aup4Client: client,
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 		fileService: fileService as Options['fileService'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	assert.ok(controller.project, controller.getSnapshot().status.message);
 	const originalId = controller.project.id;

@@ -36,7 +36,7 @@ for (const [name, input, expected] of [
 ] as const) {
 	test(name, async (context) => {
 		const controller = await controllerFor(input);
-		context.after(async () => { await controller.dispose(); });
+		context.after(async () => controller.dispose());
 		assert.equal(optimizationMode(controller), expected);
 	});
 }
@@ -47,7 +47,7 @@ test('browser restores an opted-in Speed choice and factory reset returns to Mem
 		performance: { optimizeFor: 'speed' },
 	}));
 	const controller = await controllerFor(false, store);
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	assert.equal(optimizationMode(controller), 'speed');
 	await controller.actions.preferences.revertFactorySettings();
 	assert.equal(optimizationMode(controller), 'memory');
@@ -59,7 +59,7 @@ test('desktop restores a saved Memory choice over its new default', async (conte
 		performance: { optimizeFor: 'memory' },
 	}));
 	const controller = await controllerFor(true, store);
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	assert.equal(optimizationMode(controller), 'memory');
 });
 
@@ -69,13 +69,13 @@ test('desktop gives legacy saved preferences without an optimization choice the 
 	Reflect.deleteProperty(legacy, 'performance');
 	store.settings.set('soundscaper:audio-editor-preferences-v1', legacy);
 	const controller = await controllerFor(true, store);
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	assert.equal(optimizationMode(controller), 'speed');
 });
 
 test('desktop factory reset restores Speed', async (context) => {
 	const controller = await controllerFor(true);
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.actions.preferences.update({ performance: { optimizeFor: 'memory' } });
 	assert.equal(optimizationMode(controller), 'memory');
 	await controller.actions.preferences.revertFactorySettings();

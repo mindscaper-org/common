@@ -23,7 +23,7 @@ for (const reversed of [false, true]) for (const edge of ['left', 'right'] as co
 	test(`the ${edge} trim handle keeps the first retained phrase of a ${reversed ? 'reversed' : 'forward'} split loop`, async context => {
 		const { controller, render } = await audioRenderCustody(context);
 		const path = await allocateTestTempDirectory('goal-split-loop-trim.');
-		context.after(async () => { await rm(path, { recursive: true }); });
+		context.after(async () => rm(path, { recursive: true }));
 		const input = createFixtureSamples(PERIOD, (frame) => 0.2 * Math.sin(2 * Math.PI * 440 * frame / RATE) * (frame + 1) / PERIOD);
 		const wav = encodeWav([input], { sampleRate: RATE, float: true }); assert.ok(wav instanceof Uint8Array);
 		const wavePath = join(path, 'Asymmetric phrase.wav');

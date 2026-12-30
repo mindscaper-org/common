@@ -30,7 +30,7 @@ test('a same-ID native File Open Replace retires the inline label title draft', 
 		scapeProjectRuntime: createSoundscaperScapeNativeRuntime(), projectRuntime,
 		sessionController: projectRuntime.createSessionController(), store,
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	const render = () => {
 		const track = controller.project?.tracks.find(candidate => candidate.id === 'labels'); assert.ok(track);
 		root.render(<LabelTrackRow controller={controller} track={track} visualHeight={100} trackIndex={0}

@@ -316,7 +316,7 @@ async function relinkFixture(
 		linkedOriginalPort: port,
 	});
 	await store.ready();
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const original = await store.bindLinkedAudioOriginal(
 		PROJECT_ID,
 		audioSource(),

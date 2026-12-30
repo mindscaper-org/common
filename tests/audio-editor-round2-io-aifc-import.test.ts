@@ -43,13 +43,13 @@ for (const extension of ['aif', 'aifc']) test(`ordinary uncompressed AIFF-C ${ex
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY,
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), store,
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	await controller.actions.project.importFiles([file]);
 	const project: unknown = controller.project; assert.ok(validateSoundscaperProject(project));
 	assert.equal(project.clips.length, 1);
 	const archive = createSoundscaperScapeNativeRuntime();
 	const recipient = createSoundscaperProjectStore({ indexedDB: createInstrumentedIndexedDB(), preferOpfs: false });
-	context.after(async () => { await recipient.close(); });
+	context.after(async () => recipient.close());
 	const exported = await archive.exportScapeProject(project, store); assert.ok(exported.blob);
 	const reopened = await archive.importScapeProject(exported.blob, recipient);
 	assert.equal(reopened.readOnly, false);

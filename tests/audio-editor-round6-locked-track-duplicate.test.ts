@@ -15,7 +15,7 @@ for (const entry of ['track', 'selection'] as const) for (const locked of [false
 		projectRuntime, sessionController: projectRuntime.createSessionController(),
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: `round6-locked-duplicate-${entry}-${locked}` }),
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	await controller.actions.generators.generate('tone', { amplitude: 0.25, channelCount: 2, durationSeconds: 0.1, frequency: 440 });
 	const selected = controller.getSnapshot();

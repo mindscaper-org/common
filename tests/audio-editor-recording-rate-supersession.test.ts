@@ -68,7 +68,7 @@ test('a current native recording-rate failure remains visible and preserves the 
 		headless: true, locale: 'en', projectRuntime: runtime, sessionController: runtime.createSessionController(), engine,
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name }),
 	});
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	await controller.actions.audioDevices.setHostInventory('alsa', {
 		backend: 'alsa', status: 'ready', detail: '', devices: [],

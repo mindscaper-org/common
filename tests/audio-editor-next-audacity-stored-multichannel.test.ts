@@ -47,7 +47,7 @@ for (const format of ['aup3', 'aup4'] as const) test(`NP057: File Export ${forma
 		fileService: { isDesktop: false, saveFile: async (request: { suggestedName: string; blob: Blob }) => {
 			savedFiles.push(request.suggestedName); return { fileName: request.suggestedName, size: request.blob.size };
 		} } as Options['fileService'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	await controller.actions.project.openScapeFile(new File([archive.blob], 'Surround.sscape'), () => 'copy');
 	assert.equal(controller.getSnapshot().readOnly, false);
 	const saved = await (format === 'aup3' ? controller.actions.project.saveAup3({ useFileSystemAccess: false }) : controller.actions.project.saveAup4({ useFileSystemAccess: false }));

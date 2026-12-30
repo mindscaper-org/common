@@ -11,7 +11,7 @@ test('Select all tracks widens a selected clip into its exact effective time spa
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY,
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: 'round3-selection-scope' }),
 		engine: engine as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	await controller.actions.generators.generate('tone', { amplitude: 0.4, channelCount: 1,
 		durationSeconds: 0.8, frequency: 440 });

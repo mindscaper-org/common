@@ -12,7 +12,7 @@ import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine
 test('a saved audio subproject can render its mix with a reference video in the timeline', async context => {
 	const audio = createNodeWebAudioEngineFactory(context);
 	const store = createSoundscaperEphemeralProjectStore();
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const writer = await store.beginSourceWrite('voice', { sampleRate: 48000, channelCount: 1 });
 	await writer.write([new Float32Array(12000).fill(.25)]); await writer.commit();
 	const child = createSoundscaperProject({ id: 'child', masterChannels: 1,

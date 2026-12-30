@@ -95,7 +95,7 @@ test('MP59: dismissed pending File Recovery cannot replace a newer workspace', a
 
 test('MP59: startup recovery can activate a copy when no document is open', async context => {
 	const store = createSoundscaperProjectStore({ indexedDB: null, preferOpfs: false });
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const original = createSoundscaperProject({ id: 'recover-startup-empty' });
 	await store.saveProject(original);
 	let active: { readonly id: string } | null = null;

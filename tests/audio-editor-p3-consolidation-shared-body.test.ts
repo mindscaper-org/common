@@ -25,7 +25,7 @@ for (const mode of ['shared', 'new', 'different-body', 'unreadable-body', 'diffe
 	const indexedDB = createInstrumentedIndexedDB();
 	const store = createProjectStore({ indexedDB: indexedDB as unknown as IDBFactory, memoryFallback: false,
 		preferOpfs: false, databaseName: context.name, pcmCodec: codec, linkedOriginalPort: port });
-	context.after(async () => { await store.close(); }); await store.ready();
+	context.after(async () => store.close()); await store.ready();
 	const source = createAudioSource({ id: 'linked', storageKey: 'linked', sampleRate: 48_000, frameCount, channelCount: 1, mimeType: 'audio/wav' });
 	const clip = createAudioClip({ id: 'clip', sourceId: source.id, durationFrames: frameCount, sourceDurationFrames: frameCount });
 	const project = createSoundscaperProject({ id: 'original', sources: [source], clips: [clip], tracks: [createAudioTrack({ id: 'voice', clipIds: ['clip'] })] });

@@ -11,7 +11,7 @@ test('Cursor to track end uses the selected track end on either side of the curs
 		store: createProjectStore({ indexedDB: null, preferOpfs: false }),
 		engine: createMemoryEngine() as unknown as Options['engine'],
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	await controller.actions.generators.generate('tone', { amplitude: 0.4, channelCount: 1,
 		durationSeconds: 0.8, frequency: 440 });

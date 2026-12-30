@@ -11,7 +11,7 @@ import { createCycleProducedTakeFixture } from './helpers/cycle-produced-take-fi
 for (const productionPath of ['finalize', 'recovery'] as const) {
 	test(`durable cycle ${productionPath} output reopens with two exact ordered take lanes`, async (context) => {
 		const fixture = await createCycleProducedTakeFixture(productionPath);
-		context.after(async () => { await fixture.store.close(); });
+		context.after(async () => fixture.store.close());
 		assert.equal(validateCurrentAudioEditorProject(fixture.project), true);
 		const group = fixture.project.takeGroups[0];
 		assert.ok(group);

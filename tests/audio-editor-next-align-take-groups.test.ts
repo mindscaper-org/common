@@ -20,7 +20,7 @@ for (const mode of ['standalone', 'clips', 'multiple'] as const) test(`NP010: Al
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY,
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), store,
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	await controller.actions.project.open(createSoundscaperProject({ id: 'recording', sources: [source], tracks: [createAudioTrack({ id: 'voice', clipIds: clips ? ['material'] : [] })],
 		clips: clips ? [createAudioClip({ id: 'material', sourceId: source.id, timelineStartFrame: startSample, durationFrames: 4800, sourceDurationFrames: 4800 })] : [],
 		sequences: [{ id: 'main', trackIds: ['voice'] }], primarySequenceId: 'main',

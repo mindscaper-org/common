@@ -22,7 +22,7 @@ test('actual stored playback keeps one immutable admitted block layout and fresh
 		tracks: [{ id: 'track', clipIds: ['clip'] }], clips: [{ id: 'clip', sourceId: 'audio', sourceStartFrame: 0,
 			sourceDurationFrames: frames, durationFrames: frames, timelineStartFrame: 0 }] });
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: `block-generation-${crypto.randomUUID()}` });
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const writer = await store.beginSourceWrite('pool', { sampleRate: 48_000, channelCount: 1, chunkFrames: CHUNK_FRAMES });
 	await writer.write([Float32Array.of(0)]);
 	await writer.commit();

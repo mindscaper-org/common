@@ -23,7 +23,7 @@ import { deferred } from './helpers/async-test-control.ts';
 for (const desktop of [false, true]) {
 	test(`ordinary foreign-product ${desktop ? 'native' : 'browser'} File Open retains exact bytes for Save As`, async (context) => {
 		const store = createProjectStore({ indexedDB: null, databaseName: `opaque-copy-${crypto.randomUUID()}` });
-		context.after(async () => { await store.close(); });
+		context.after(async () => store.close());
 		const exported = await exportScapeProject(createSoundscaperProject({}), store);
 		assert.ok(exported.blob);
 		const bytes = new Uint8Array(await exported.blob.arrayBuffer());
@@ -50,7 +50,7 @@ for (const desktop of [false, true]) {
 				saved.push(request.blob); return { size: request.blob.size };
 			} },
 		});
-		context.after(async () => { await service.dispose(); });
+		context.after(async () => service.dispose());
 		let nativeSource: ScapeArchiveByteSource | undefined;
 		if (native) {
 			const fileService = createAudioEditorFileService({ bridge: native.bridge, fetch: native.fetch });
@@ -80,7 +80,7 @@ for (const desktop of [false, true]) {
 
 test('closing the editor during opaque archive handoff releases the retained copy source', async (context) => {
 	const store = createProjectStore({ indexedDB: null, databaseName: `retired-opaque-${crypto.randomUUID()}` });
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const exported = await exportScapeProject(createSoundscaperProject({}), store);
 	assert.ok(exported.blob);
 	const archive = await nativeSidecarFixture('outgoing.sscape', new Uint8Array(await exported.blob.arrayBuffer()));
@@ -119,7 +119,7 @@ test('closing the editor during opaque archive handoff releases the retained cop
 
 test('native opaque retention keeps bounded exact bytes and releases its owned staging', async (context) => {
 	const store = createProjectStore({ indexedDB: null, databaseName: `retained-bytes-${crypto.randomUUID()}` });
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const exported = await exportScapeProject(createSoundscaperProject({}), store);
 	assert.ok(exported.blob);
 	const archive = exported.blob;

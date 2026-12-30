@@ -36,7 +36,7 @@ test('actual macro file import owns empty-stem names and fresh-controller global
 			projectRuntime: runtime, sessionController: runtime.createSessionController(),
 			engine: createMemoryEngine() as unknown as Options['engine'],
 			engineFactory: () => { throw new Error('Macro import names never render audio.'); } });
-		context.after(async () => { await controller.dispose(); });
+		context.after(async () => controller.dispose());
 		await controller.ready;
 		return { controller, store };
 	};

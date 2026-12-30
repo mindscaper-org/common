@@ -134,6 +134,6 @@ test('native .scape export and import roundtrip recording notes with the project
 
 function memoryStore(context: TestContext) {
 	const store = createSoundscaperProjectStore({ indexedDB: null });
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	return store;
 }

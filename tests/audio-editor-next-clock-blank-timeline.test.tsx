@@ -19,7 +19,7 @@ for (const sampleRate of [44_100, 48_000]) test(`the playhead clock can seek int
 		projectRuntime: runtime, sessionController: runtime.createSessionController(),
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name }),
 		engine: engine as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	await controller.actions.project.open(createSoundscaperProject({ id: 'blank-clock', sampleRate }));
 	await controller.actions.transport.seek(sampleRate * 5);
 	assert.equal(engine.getPositionFrames(), sampleRate * 5, 'the actual transport admits the blank timeline');

@@ -163,7 +163,7 @@ test('seeking during Source Clip output readiness leaves an exact stopped cursor
 	const entered = deferred<void>();
 	const ready = deferred<void>();
 	const { service } = fixture(undefined, undefined, () => { entered.resolve(); return ready.promise; });
-	t.after(async () => { await service.dispose(); });
+	t.after(async () => service.dispose());
 	const playback = service.playPause('clip');
 	await entered.promise;
 	const preparationState = service.snapshot().state;

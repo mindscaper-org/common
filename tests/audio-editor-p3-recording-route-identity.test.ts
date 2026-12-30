@@ -25,7 +25,7 @@ for (const trackId of ['__proto__', 'constructor', 'toString', 'voice']) {
 			projectRuntime: runtime, sessionController: runtime.createSessionController(), scapeProjectRuntime: createSoundscaperScapeNativeRuntime(),
 			engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 		});
-		context.after(async () => { await controller.dispose(); }); await controller.ready;
+		context.after(async () => controller.dispose()); await controller.ready;
 		await controller.actions.project.openScapeFile(new File([archive.blob], 'Routes.sscape'), () => 'copy');
 		assert.equal(controller.getSnapshot().readOnly, false);
 		const openedId = controller.project?.id; assert.ok(openedId);

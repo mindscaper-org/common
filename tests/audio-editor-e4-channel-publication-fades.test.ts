@@ -30,7 +30,7 @@ for (const operation of ['merge', 'split', 'track-resample', 'clip-resample', 's
 			engine: createMemoryEngine() as unknown as Options['engine'],
 			ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 			engineFactory: createMemoryRenderEngine as unknown as Options['engineFactory'] });
-		context.after(async () => { await controller.dispose(); });
+		context.after(async () => controller.dispose());
 		await controller.ready; await controller.actions.project.open(project);
 		const before = controller.project;
 		if (operation === 'merge') await controller.actions.track.makeStereo('left', 'right');

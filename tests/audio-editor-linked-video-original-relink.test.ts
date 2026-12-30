@@ -384,7 +384,7 @@ async function relinkFixture(
 		databaseName,
 		linkedVideoOriginalPort: port,
 	});
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const original = await store.bindLinkedVideoOriginal(
 		PROJECT_ID,
 		source,

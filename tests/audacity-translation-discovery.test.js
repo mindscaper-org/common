@@ -90,7 +90,7 @@ test('upstream discovery binds GitHub run and artifact metadata', () => {
 
 test('discovery retries a transient artifact HTTP failure and verifies the recovered archive', async (context) => {
 	const output = await allocateTestTempDirectory('soundscaper-audacity-retry-');
-	context.after(async () => { await rm(output, { recursive: true, force: true }); });
+	context.after(async () => rm(output, { recursive: true, force: true }));
 	const run = workflowRun(123);
 	const bytes = Buffer.from('published archive');
 	const artifact = {

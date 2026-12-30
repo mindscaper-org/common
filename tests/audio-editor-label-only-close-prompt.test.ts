@@ -23,7 +23,7 @@ for (const content of ['labels', 'annotations', 'tempo'] as const) test(`closing
 			confirmProjectSave: async (request: unknown) => { prompts.push(request); return 'cancel'; },
 		} }),
 	});
-	t.after(async () => { await controller.dispose(); });
+	t.after(async () => controller.dispose());
 	await controller.ready;
 	assert.equal(await controller.actions.project.prepareClose(), true, 'the untouched startup project stays quiet');
 	let restored = createCurrentAudioEditorProject({ id: `unsaved-${content}`, title: 'Unsaved cues',

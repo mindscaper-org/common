@@ -42,7 +42,7 @@ test('Record waits for an already requested camera format change before freezing
 			format: { kind: 'encoded-media', mimeType: 'video/webm' }, start() {}, pause() { return true; }, resume() { return true; }, stop() {}, dispose() {},
 		}; }, finalize() {}, waitCountdown: async () => undefined,
 	});
-	context.after(async () => { await service.dispose(); });
+	context.after(async () => service.dispose());
 	await service.initialize(); await service.actions.requestPreview(['camera']);
 	const configuring = service.actions.configureSource('camera', { width: 1920 });
 	await changing;

@@ -115,7 +115,7 @@ test('expanded WavPack packets roundtrip through the unchanged version-one conta
 test('Consolidate media converts Speed raw PCM into a fresh verified WavPack source and undo keeps raw PCM', async (context) => {
 	const store = createProjectStore({ indexedDB: createInstrumentedIndexedDB(), preferOpfs: false,
 		memoryFallback: false, databaseName: `consolidate-speed-${crypto.randomUUID()}`, pcmCodec: await codec() });
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	store.setPcmOptimizationMode('speed');
 	const writer = await store.beginSourceWrite('raw', { sampleRate: 48_000, channelCount: 1, chunkFrames: 1_024 });
 	await writer.write([new Float32Array(1_024).fill(0.25)]);
@@ -152,7 +152,7 @@ test('Consolidate media converts Speed raw PCM into a fresh verified WavPack sou
 test('failed consolidation binding discards only the new physical source', async (context) => {
 	const store = createProjectStore({ indexedDB: createInstrumentedIndexedDB(), preferOpfs: false,
 		memoryFallback: false, databaseName: `consolidate-fence-${crypto.randomUUID()}`, pcmCodec: await codec() });
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	store.setPcmOptimizationMode('speed');
 	const writer = await store.beginSourceWrite('raw', { sampleRate: 48_000, channelCount: 1, chunkFrames: 1_024 });
 	await writer.write([new Float32Array(1_024)]);
@@ -183,7 +183,7 @@ test('cancelled WavPack conversion retires the unpublished stage and preserves t
 	});
 	const store = createProjectStore({ indexedDB: createInstrumentedIndexedDB(), preferOpfs: false,
 		memoryFallback: false, databaseName: `consolidate-abort-${crypto.randomUUID()}`, pcmCodec: direct });
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	store.setPcmOptimizationMode('speed');
 	const writer = await store.beginSourceWrite('raw', { sampleRate: 48_000, channelCount: 1, chunkFrames: 1_024 });
 	await writer.write([new Float32Array(1_024)]);
@@ -198,7 +198,7 @@ test('cancelled WavPack conversion retires the unpublished stage and preserves t
 test('a failed binding preserves its primary error alongside failed published-source cleanup', async (context) => {
 	const store = createProjectStore({ indexedDB: createInstrumentedIndexedDB(), preferOpfs: false,
 		memoryFallback: false, databaseName: `consolidate-cleanup-${crypto.randomUUID()}`, pcmCodec: await codec() });
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	store.setPcmOptimizationMode('speed');
 	const writer = await store.beginSourceWrite('raw', { sampleRate: 48_000, channelCount: 1, chunkFrames: 1_024 });
 	await writer.write([new Float32Array(1_024)]); await writer.write([new Float32Array(1_024)]);

@@ -24,7 +24,7 @@ for (const operation of ['split', 'merge', 'remove'] as const) for (const spare 
 			projectRuntime: runtime, sessionController: runtime.createSessionController(), store, scapeProjectRuntime: createSoundscaperScapeNativeRuntime(),
 			engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 			engineFactory: createMemoryRenderEngine as unknown as Options['engineFactory'] });
-		context.after(async () => { await controller.dispose(); }); await controller.ready;
+		context.after(async () => controller.dispose()); await controller.ready;
 		const ids = operation === 'merge' ? ['voice', 'partner'] : ['voice'];
 		const project = createSoundscaperProject({ id: `folder-bus-${operation}-${spare}`, sources: [source],
 			tracks: ids.map(id => createAudioTrack({ id, clipIds: [`${id}-clip`] })),

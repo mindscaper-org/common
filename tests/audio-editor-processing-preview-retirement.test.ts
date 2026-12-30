@@ -26,7 +26,7 @@ for (const kind of ['selection', 'nyquist'] as const) {
 				store, engine, engineFactory: factory,
 				nyquistEvaluator: async (request: Parameters<typeof evaluateNyquist>[0]) => evaluateNyquist(request, await nyquist),
 			});
-			context.after(async () => { await controller.dispose(); });
+			context.after(async () => controller.dispose());
 			await controller.ready;
 			controller.actions.projectBin.moveFromTimeline('other-clip');
 			controller.actions.timeline.selectClip('main-clip');

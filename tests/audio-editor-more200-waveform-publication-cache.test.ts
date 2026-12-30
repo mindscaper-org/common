@@ -34,7 +34,7 @@ for (const operation of ['tone', 'nyquist', 'invert'] as const) for (const failC
 			...(!!nyquist && { nyquistEvaluator: (request: Parameters<typeof nyquist.evaluate>[0]) => Promise.resolve(nyquist.evaluate(request)) }),
 		};
 		const controller = createAudioEditorController(null, options);
-		context.after(async () => { await controller.dispose(); }); await controller.ready;
+		context.after(async () => controller.dispose()); await controller.ready;
 		await controller.actions.project.openScapeFile(new File([archive.blob], 'Healthy.sscape'), () => 'copy');
 		const save = store.saveAnalysis.bind(store); let failures = 0;
 		store.saveAnalysis = async (key: string, value: unknown) => {

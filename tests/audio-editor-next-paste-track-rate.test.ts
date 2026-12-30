@@ -32,7 +32,7 @@ test('NP053: Paste creates a valid new destination track below the default proje
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, store,
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), scapeProjectRuntime: createSoundscaperScapeNativeRuntime(),
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	await controller.actions.project.openScapeFile(new File([archive.blob], 'Hidden stretch.sscape'), () => 'copy');
 	assert.equal(controller.getSnapshot().readOnly, false);
 	controller.actions.timeline.setExactSelection(0, 48_000, { trackIds: ['voice'] });
@@ -67,7 +67,7 @@ for (const action of ['bin', 'import', 'generate', 'move', 'duplicate-move', 'ny
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), scapeProjectRuntime: createSoundscaperScapeNativeRuntime(),
 		...(!!nyquist && { nyquistEvaluator: (request: Parameters<typeof nyquist.evaluate>[0]) => Promise.resolve(nyquist.evaluate(request)) }),
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	await controller.actions.project.openScapeFile(new File([archive.blob], '24k.sscape'), () => 'copy');
 	assert.equal(controller.getSnapshot().readOnly, false);
 	if (action === 'bin') await controller.actions.projectBin.place('bin-clip');

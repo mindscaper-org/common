@@ -177,7 +177,7 @@ test('opaque origins can stage memory PCM when shared Web Locks are unavailable'
 		throw new DOMException('The opaque origin cannot access shared Web Locks.', 'SecurityError');
 	});
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: uniqueName('opaque-source-stage') });
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const receipt = store.sourceRepository.createStageReceipt('opaque');
 	const writer = await store.sourceRepository.beginOwnedStage(receipt);
 	await writer.write([Float32Array.of(0.25, -0.5)]);
@@ -199,7 +199,7 @@ test('OPFS restart discard retains a refused removal and retries only the abando
 		} }),
 	};
 	const original = createProjectStore(options);
-	context.after(async () => { await original.close(); });
+	context.after(async () => original.close());
 	const receipt = original.sourceRepository.createStageReceipt('recorded-source');
 	const interrupted = await original.sourceRepository.beginOwnedStage(receipt, { sampleRate: 48_000 });
 	await interrupted.write([Float32Array.of(0.25, -0.5)]);
@@ -209,7 +209,7 @@ test('OPFS restart discard retains a refused removal and retries only the abando
 	await original.close();
 
 	const recovered = createProjectStore(options);
-	context.after(async () => { await recovered.close(); });
+	context.after(async () => recovered.close());
 	await assert.rejects(recovered.sourceRepository.discardStageIfCurrent(receipt), error => error === refusal);
 	assert.equal(files.has(blockedPath), true);
 	await assert.rejects(recovered.sourceRepository.beginOwnedStage(receipt), /staging lease|invalidated/iu);
@@ -234,7 +234,7 @@ test('a same-name legacy path is outside an unadmitted receipt’s ownership', a
 		indexedDB: createInstrumentedIndexedDB(), memoryFallback: false, preferOpfs: true,
 		databaseName: uniqueName('source-stage-path-collision'), opfsRoot: createSourcePcmOpfsDirectory(files),
 	});
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const receipt = { version: 1, sourceId: 'sound:a', sourceToken: 'sound:a:pending:write-owned' } as const;
 	assert.equal(await store.sourceRepository.discardStageIfCurrent(receipt), true);
 	assert.equal(files.get('sound-a-pending-write-owned.scpcm'), body);
@@ -248,10 +248,10 @@ test('a duplicate source receipt is refused before a second OPFS file is opened'
 		databaseName: uniqueName('source-stage-duplicate'),
 		opfsRoot: createSourcePcmOpfsDirectory(files, { beforeOpen() { opened++; } }),
 	});
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const receipt = store.sourceRepository.createStageReceipt('once');
 	const writer = await store.sourceRepository.beginOwnedStage(receipt);
-	context.after(async () => { await writer.abort(); });
+	context.after(async () => writer.abort());
 	assert.equal(opened, 1);
 	await assert.rejects(store.sourceRepository.beginOwnedStage(receipt), /already has an active staging lease/u);
 	assert.equal(opened, 1);
@@ -266,7 +266,7 @@ test('the public source writer joins repeated abort calls and retries a refused 
 		databaseName: uniqueName('source-stage-public-abort'),
 		opfsRoot: createSourcePcmOpfsDirectory(files, { beforeRemove() { if (++attempts === 1) throw refusal; } }),
 	});
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const writer = await store.beginSourceWrite('retry');
 	await assert.rejects(writer.abort(), error => error === refusal);
 	assert.equal(files.size, 1);
@@ -291,7 +291,7 @@ test('failed OPFS admission retains the pathname if its own rollback fails', asy
 	};
 	let refuseRemoval = true;
 	const store = createProjectStore(options);
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const receipt = store.sourceRepository.createStageReceipt('interrupted-open');
 	await assert.rejects(store.sourceRepository.beginOwnedStage(receipt), { name: 'BrowserFileStorageError' });
 	assert.equal(files.size, 1);
@@ -317,7 +317,7 @@ test('revoking a source stage while encoding prevents a later IndexedDB chunk wr
 			async decode() { throw new Error('Unexpected decoding.'); },
 		},
 	});
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const receipt = store.sourceRepository.createStageReceipt('encoding');
 	const writer = await store.sourceRepository.beginOwnedStage(receipt);
 	const writing = writer.write([new Float32Array(65_536).fill(0.25)]);
@@ -373,7 +373,7 @@ test('restart discards a legacy OPFS lease using the persisted pathname', async 
 	const store = createProjectStore({
 		indexedDB, databaseName, memoryFallback: false, preferOpfs: true, opfsRoot: createSourcePcmOpfsDirectory(files),
 	});
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const receipt = { version: 1, sourceId: 'old', sourceToken: 'old:pending:write-legacy' } as const;
 	assert.equal(await store.getSourceMetadata(receipt.sourceId), null);
 	const path = 'old-pending-write-legacy.scpcm';
@@ -396,7 +396,7 @@ test('IndexedDB source staging scans lease rows without reading accumulated revo
 	const indexedDB = createInstrumentedIndexedDB();
 	const databaseName = uniqueName('source-stage-index');
 	const store = createProjectStore({ indexedDB, databaseName, memoryFallback: false, preferOpfs: false });
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	assert.equal(await store.getSourceMetadata('retained'), null);
 	for (let index = 0; index < 128; index++) {
 		const sourceId = `retired-source:pending:write-${index}`;

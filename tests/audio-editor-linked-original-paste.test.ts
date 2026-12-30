@@ -41,7 +41,7 @@ test('a pasted linked audio source survives saving B and deleting A in the real 
 			release: (reference: unknown) => { released.push(reference); return true; },
 		},
 	});
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const source = createAudioSource({
 		id: 'linked-source', storageKey: 'linked-source', mimeType: 'audio/wav',
 		frameCount: 2, channelCount: 1, sampleRate: 48_000, originalSampleRate: 48_000,
@@ -121,7 +121,7 @@ for (const scenario of ['commit failed', 'switched tabs before commit'] as const
 			preferOpfs: false,
 			databaseName: `linked-paste-rollback-${Date.now()}-${Math.random()}`,
 		});
-		context.after(async () => { await store.close(); });
+		context.after(async () => store.close());
 		const source = createAudioSource({
 			id: 'source-a', storageKey: 'source-a', mimeType: 'audio/wav',
 			frameCount: 1, channelCount: 1, sampleRate: 48_000, originalSampleRate: 48_000,
@@ -172,7 +172,7 @@ test('a paste commit that throws after publication retains the linked alias', as
 		preferOpfs: false,
 		databaseName: `linked-paste-post-commit-${Date.now()}-${Math.random()}`,
 	});
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const source = createAudioSource({
 		id: 'published-source', storageKey: 'published-source', mimeType: 'audio/wav',
 		frameCount: 1, channelCount: 1, sampleRate: 48_000, originalSampleRate: 48_000,

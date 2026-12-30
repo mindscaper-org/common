@@ -35,7 +35,7 @@ for (const scope of ['master', 'group', 'send'] as const) for (const upstreamMut
 			projectRuntime: runtime, sessionController: runtime.createSessionController(), engineFactory: factory,
 			store: store as unknown as Options['store'], engine: createMemoryEngine() as unknown as Options['engine'],
 			ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-		context.after(async () => { await controller.dispose(); });
+		context.after(async () => controller.dispose());
 		await controller.ready; await store.saveProject(project); await controller.actions.project.open(project);
 		const target = scope === 'master' ? null : String(controller.actions.mixer.addBus(scope, { id: 'bus', name: 'Profile bus' }));
 		const effectId = controller.actions.effects.add({ type: 'audacity-noise-reduction', scope, trackId: target });

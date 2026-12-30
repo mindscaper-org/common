@@ -29,7 +29,7 @@ test('Loop to selection preserves a one-sample region after pitch-preserving spe
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), store: store as unknown as Options['store'],
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'], engine,
 		playAtSpeedPitchPreserver: channels => Promise.resolve(channels.map(() => new Float32Array(24_000))) });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready; await store.saveProject(project); await controller.actions.project.open(project);
 	controller.actions.timeline.setSelection(24_001, 24_002, { trackIds: ['track'] });
 	controller.actions.transport.loopToSelection();

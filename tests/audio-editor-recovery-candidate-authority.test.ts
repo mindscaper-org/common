@@ -14,7 +14,7 @@ import { bindSoundscaperProjectRecovery } from '../src/soundscaper/editor-projec
 
 async function audioProject(context: TestContext) {
 	const store = createSoundscaperEphemeralProjectStore();
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const project = createSoundscaperProject({
 		id: 'original', sources: [{ id: 'source', frameCount: 4, sampleRate: 48_000, channelCount: 1 }],
 		clips: [{ id: 'clip', sourceId: 'source', durationFrames: 4 }], tracks: [{ id: 'track', type: 'audio', clipIds: ['clip'] }],

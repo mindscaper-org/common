@@ -22,7 +22,7 @@ for (const change of ['track', 'activation', 'instrument'] as const) test(`Instr
 		documentValue: { createElement: () => ({ dataset: {}, remove() {} }), querySelector: () => null, body: { append() {} } } as unknown as Document,
 		createHostRoot: () => ({ render() {}, unmount() {} }),
 	});
-	context.after(async () => { await host.dispose(); });
+	context.after(async () => host.dispose());
 	host.open('native-instrument-manage');
 	await host.dialogRuntime.perform({ type: 'instantiate-plugin', installationId: 'installed' });
 	assert.equal(host.dialogRuntime.getState().pluginInstance?.instanceId, 'editor-first');

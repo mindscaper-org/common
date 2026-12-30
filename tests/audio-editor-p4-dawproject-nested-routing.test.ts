@@ -30,7 +30,7 @@ for (const nested of [true, false]) for (const send of [false, true]) test(`File
 	const controller = createAudioEditorController(null, { headless: true, productId: 'soundscaper', locale: 'en', copy: COPY, store,
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), adaptAudacityProject: importSoundscaperAudacityProject,
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	await controller.actions.project.openDawproject(new File([archive], 'Folder audio.dawproject'));
 	const project: unknown = controller.project; assert.ok(validateSoundscaperProject(project));
 	const track = project.tracks.find(track => track.type === 'audio' && track.clipIds.length); assert.ok(track);

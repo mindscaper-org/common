@@ -70,7 +70,7 @@ test('the public clip-properties transfer refuses the incompatible move without 
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name });
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', projectRuntime: runtime,
 		sessionController: runtime.createSessionController(), store });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	const base = fixture();
 	const project = createSoundscaperProject({ ...base, tracks: base.tracks.map(track => ({ ...track, effects: [] })) });

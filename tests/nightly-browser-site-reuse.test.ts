@@ -21,7 +21,7 @@ test('nightly artifacts retain four ordinary products and both reciprocal origin
 test('every downloaded profile authenticates source revision, product, origin, files and sibling maps', async context => {
 	await mkdir(resolve('.wrangler'), { recursive: true });
 	const root = await mkdtemp(resolve('.wrangler/nightly-sites-reuse-test-'));
-	context.after(async () => { await rm(root, { recursive: true, force: true }); });
+	context.after(async () => rm(root, { recursive: true, force: true }));
 	const outputRoot = relative(resolve('.'), root).split('\\').join('/');
 	const sites = NIGHTLY_BROWSER_SITES.map((site, index) => ({ ...site,
 		outputDirectory: `${outputRoot}/${index}` as const,

@@ -14,7 +14,7 @@ import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('an exact locator mints one pathless stable-handle playback lease', async (context) => {
 	const root = await allocateTestTempDirectory('soundscaper-linked-locator-playback-');
-	context.after(async () => { await rm(root, { recursive: true, force: true }); });
+	context.after(async () => rm(root, { recursive: true, force: true }));
 	const selectedPath = join(root, 'selected.mp4');
 	const admittedPath = join(root, 'admitted.mp4');
 	await writeFile(selectedPath, 'original-linked-video');

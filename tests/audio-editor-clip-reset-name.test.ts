@@ -20,7 +20,7 @@ test('clearing a clip name in either Properties surface or the spreadsheet resto
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, store,
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), scapeProjectRuntime: createSoundscaperScapeNativeRuntime(),
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await act(async () => { await controller.dispose(); }); });
+	context.after(async () => act(async () => { await controller.dispose(); }));
 	await controller.ready;
 	await controller.actions.generators.generate('tone', { amplitude: .2, channelCount: 1, durationSeconds: .1, frequency: 440 });
 	const clip = controller.project?.clips[0];

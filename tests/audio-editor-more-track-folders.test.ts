@@ -16,7 +16,7 @@ test('MP38: selecting a folder in the previous project cannot break New Folder i
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY,
 		projectRuntime, sessionController: projectRuntime.createSessionController(), store,
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	await controller.actions.project.open(createSoundscaperProject({ id: 'project-a' }));
 	const oldFolder = controller.actions.trackFolders.create('Old folder');
@@ -42,7 +42,7 @@ test('MP38 ancillary: native Replace with matching project and folder IDs retire
 		scapeProjectRuntime: createSoundscaperScapeNativeRuntime(),
 		projectRuntime, sessionController: projectRuntime.createSessionController(), store,
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready; await controller.actions.project.open(createSoundscaperProject({ id: 'project-a' }));
 	const folder = controller.actions.trackFolders.create('Saved folder'); assert.ok(folder);
 	await controller.actions.project.save();

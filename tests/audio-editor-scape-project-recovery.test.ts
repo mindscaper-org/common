@@ -90,7 +90,7 @@ for (const decision of ['collision', 'recovery'] as const) {
 			copy: COPY, store: recipient, projectRuntime: runtime, sessionController: runtime.createSessionController(),
 			fileService, scapeProjectRuntime, engine: createMemoryEngine() as unknown as ControllerOptions['engine'],
 			ffmpeg: createMemoryFfmpeg() as unknown as ControllerOptions['ffmpeg'] });
-		context.after(async () => { await controller.dispose(); });
+		context.after(async () => controller.dispose());
 		await controller.ready;
 		if (decision === 'collision') await recipient.saveProject(createSoundscaperProject({ id: project.id, title: 'Other working copy' }));
 		const opened = await controller.actions.project.openScapeFile(file, request => {
@@ -187,7 +187,7 @@ for (const damage of ['document', 'audio', 'missing-audio', 'pcm-geometry', 'aud
 
 test('Open Scape recovery retains healthy arrangements on a track with one unavailable playlist', async context => {
 	const store = createSoundscaperProjectStore({ indexedDB: createInstrumentedIndexedDB(), preferOpfs: false });
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const sources = ['dialogue', 'music'].map(id => createAudioSource({ id, sampleRate: 48000, channelCount: 1, frameCount: 2 }));
 	for (const source of sources) {
 		const writer = await store.beginSourceWrite(source.id, source);
@@ -218,7 +218,7 @@ test('Open Scape recovery retains healthy arrangements on a track with one unava
 
 test('Open Scape recovery retires extension assets owned only by a discarded snapshot', async context => {
 	const store = createSoundscaperProjectStore({ indexedDB: createInstrumentedIndexedDB(), preferOpfs: false });
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const sources = ['unavailable', 'surviving'].map(id => createAudioSource({ id, sampleRate: 48000, channelCount: 1, frameCount: 2 }));
 	for (const source of sources) {
 		const writer = await store.beginSourceWrite(source.id, source);
@@ -264,7 +264,7 @@ test('Open Scape recovery retires extension assets owned only by a discarded sna
 
 test('Scape recovery keeps invalid archive integrity closed', async (context) => {
 	const store = createSoundscaperProjectStore({ indexedDB: createInstrumentedIndexedDB(), preferOpfs: false });
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const runtime = createSoundscaperScapeNativeRuntime();
 	const exported = await runtime.exportScapeProject(createSoundscaperProject({ id: 'integrity' }), store);
 	assert.ok(exported.blob);
@@ -277,7 +277,7 @@ test('Scape recovery keeps invalid archive integrity closed', async (context) =>
 
 test('recovery preserves future-version read-only custody without publishing a repaired project', async (context) => {
 	const store = createSoundscaperProjectStore({ indexedDB: createInstrumentedIndexedDB(), preferOpfs: false });
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const runtime = createSoundscaperScapeNativeRuntime();
 	const exported = await runtime.exportScapeProject(createSoundscaperProject({ id: 'future' }), store);
 	assert.ok(exported.blob);

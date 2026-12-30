@@ -32,7 +32,7 @@ for (const replaceSameId of [false, true]) test(`MI23: a Labels panel title draf
 		engine: createMemoryEngine() as unknown as Options['engine'],
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 	});
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	const render = () => root.render(<WorkspacePanelContent panelId="labels" controller={controller}
 		snapshot={controller.getSnapshot()} copy={ENGLISH_COPY} locale="en" run={(operation: () => unknown) => operation()}
 		fileService={null} playbackMeterSettings={null} showArmControls={false} displayAudioSupported={false}

@@ -17,7 +17,7 @@ test('an ordinary split retains the ADM reference whose original track identity 
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: 'r6-adm-track-replacement' }),
 		engine: createMemoryEngine() as unknown as Options['engine'],
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	await controller.actions.generators.generate('tone', { amplitude: .4, channelCount: 2, durationSeconds: .1, frequency: 440 });
 	const trackId = controller.getSnapshot().selectedTrackId;

@@ -15,6 +15,6 @@ export function createMemoryProjectStore(
 		preferOpfs: false,
 		databaseName: `${label}-${Date.now()}-${Math.random()}`,
 	});
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	return store;
 }

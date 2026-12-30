@@ -25,7 +25,7 @@ test('MP22: pending library open cannot replace a later File New project', async
 		engine: createMemoryEngine() as unknown as Options['engine'],
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 	});
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	const libraryOpen = controller.actions.project.openById(saved.id);
 	await controller.actions.project.create({ title: 'Later new project' });

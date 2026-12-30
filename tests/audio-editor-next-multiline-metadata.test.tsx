@@ -19,7 +19,7 @@ for (const tab of ['General', 'ID3']) test(`${tab} metadata preserves multiline 
 		projectRuntime: runtime, sessionController: runtime.createSessionController(),
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name }),
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	await controller.actions.project.open(createSoundscaperProject({ id: 'multiline-metadata',
 		metadata: { tags: { 'X-NOTES': 'First line\nSecond line' } } }));
 	const dom = installReactTestDom(), root = createRoot(dom.container as unknown as Element);

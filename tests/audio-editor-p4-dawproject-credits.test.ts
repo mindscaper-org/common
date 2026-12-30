@@ -30,7 +30,7 @@ test('File Open DAWproject retains all standard descriptive credits through loca
 	assert.deepEqual([opened.project.metadata.title, opened.project.metadata.artist, opened.project.metadata.album,
 		opened.project.metadata.year, opened.project.metadata.comments], ['Credits', 'Performer', 'Album', '2026', 'Session notes']);
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: crypto.randomUUID() });
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	await store.saveProject(opened.project);
 	const loaded: unknown = await store.loadProject(opened.project.id); assert.ok(validateSoundscaperProject(loaded));
 	assert.deepEqual(loaded.metadata.tags, CREDITS);

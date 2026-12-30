@@ -20,7 +20,7 @@ for (const damage of ['metadata', 'missing-picture', 'broken-sound'] as const) t
 	const controller = createAudioEditorController(null, { headless: true, productId: 'soundscaper', locale: 'en', copy: COPY,
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), store,
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	const body = new Blob(['camera with sound'], { type: 'video/mp4' });
 	const picture = createVideoSource({ id: `paired-picture-${damage}`, storageKey: `paired-picture-body-${damage}`, name: 'Camera.mp4',
 		contentSha256: await digestMediaContent(body), sampleFrameCount: 48_000, sourceFrameCount: 30,

@@ -13,7 +13,7 @@ type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 for (const unavailable of ['a', 'b', 'both', 'neither'] as const) {
 	test(`P3-004: File Recover retains healthy cycle-recorded takes (${unavailable} unavailable)`, async context => {
 		const cycle = await createCycleProducedTakeFixture();
-		context.after(async () => { await cycle.store.close(); });
+		context.after(async () => cycle.store.close());
 		const runtime = createSoundscaperProjectRuntimeSelection();
 		const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name });
 		const controller = createAudioEditorController(null, {
@@ -23,7 +23,7 @@ for (const unavailable of ['a', 'b', 'both', 'neither'] as const) {
 			engineFactory: (() => ({ ...createMemoryEngine(), setPlaybackGain() {} })) as unknown as Options['engineFactory'],
 			ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 		});
-		context.after(async () => { await controller.dispose(); });
+		context.after(async () => controller.dispose());
 		await controller.ready;
 		const document = cycle.project;
 		const original = createSoundscaperProject({ id: document.id, sampleRate: document.sampleRate,

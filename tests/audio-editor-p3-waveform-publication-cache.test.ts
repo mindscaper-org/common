@@ -20,7 +20,7 @@ for (const operation of ['resample', 'render'] as const) for (const failCache of
 		projectRuntime: runtime, sessionController: runtime.createSessionController(),
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 		engineFactory: createMemoryRenderEngine as unknown as Options['engineFactory'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	await controller.actions.project.open(createSoundscaperProject({ id: context.name, sources: [source], clips: [clip],
 		tracks: [createAudioTrack({ id: 'voice', clipIds: [clip.id] })] }));
 	let failures = 0;

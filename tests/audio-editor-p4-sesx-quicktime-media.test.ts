@@ -70,7 +70,7 @@ for (const format of ['sowt', 'twos', 'wav'] as const) test(`desktop SESX File O
 	const controller = createAudioEditorController(null, { headless: true, productId: 'soundscaper', locale: 'en', copy: COPY, store,
 		fileService: fileService as Options['fileService'], projectRuntime: runtime, sessionController: runtime.createSessionController(),
 		adaptAudacityProject: importSoundscaperAudacityProject, engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: codec as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	await openWorkspaceProjectFile(controller, file, () => { throw new Error('Unexpected native archive.'); });
 	const project: unknown = controller.project; assert.ok(validateSoundscaperProject(project));
 	assert.equal(project.clips.length, 1, 'a genuine recording already decoded by the maintained preparer must not be reported missing');

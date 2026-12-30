@@ -17,7 +17,7 @@ for (const action of ['labeledCut', 'labeledCutLeaveGap'] as const) {
 			projectRuntime, sessionController: projectRuntime.createSessionController(),
 			store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: `round6-labeled-cut-atomic-${action}` }),
 			engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-		context.after(async () => { await controller.dispose(); });
+		context.after(async () => controller.dispose());
 		await controller.ready;
 		await controller.actions.generators.generate('tone', { amplitude: 0.25, channelCount: 1, durationSeconds: 0.1, frequency: 440 });
 		const first = controller.getSnapshot();

@@ -36,7 +36,7 @@ for (const mode of ['ordinary', 'scheduled', 'read-only'] as const) test(`P3-014
 		recordingCapturePool: createCapturePool({ hardware: { default: createMockStream([createMockTrack('audio', { channelCount: 1 })]) } }) as unknown as Options['recordingCapturePool'],
 		recordingControllerFactory: createRecordingControllerFactory(created),
 	});
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready; await controller.actions.project.openById(project.id);
 	if (mode === 'read-only') {
 		assert.equal(controller.getSnapshot().readOnly, true);

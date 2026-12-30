@@ -88,7 +88,7 @@ test('project store binds, reads, duplicates, and cleans a linked WAV without ow
 		databaseName: `linked-audio-project-store-${Date.now()}-${Math.random()}`,
 		linkedOriginalPort: port,
 	});
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const source = audioSource();
 	const project = audioProject('linked-audio-project', source);
 
@@ -149,7 +149,7 @@ test('generic lifecycle retires audio and legacy-video locators through one kind
 			release(reference: unknown) { legacyReleases.push(reference); return true; },
 		},
 	});
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const audio = audioSource({ frameCount: 2 });
 	const video = Object.freeze({
 		kind: 'video',
@@ -204,7 +204,7 @@ test('the video unlink facade cannot delete an audio binding from the mixed stor
 			}),
 		},
 	});
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const source = audioSource({ frameCount: 2 });
 	const projectId = 'mixed-linked-original-unlink-kind-project';
 	const binding = await store.bindLinkedAudioOriginal(projectId, source, LOCATOR_ID, {
@@ -237,7 +237,7 @@ test('project store reconciles one complete durable kindful locator inventory', 
 			reconcile(references: unknown) { inventories.push(references); return 0; },
 		},
 	});
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	await store.ready();
 	const source = audioSource({ frameCount: 2 });
 	const staleSource = audioSource({

@@ -25,7 +25,7 @@ for (const width of [1, 2, 6, 32]) test(`zero-crossing preparation retains a nor
 			},
 		}),
 	});
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	const clipId = await controller.actions.generators.generate('tone', {
 		amplitude: .35, channelCount: width, durationSeconds: 1, frequency: 197,

@@ -35,7 +35,7 @@ for (const suffix of [false, true]) test(`Master Get Noise Profile ignores liste
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), store: store as unknown as Options['store'],
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 		engineFactory: factory });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready; await store.saveProject(project); await controller.actions.project.open(project);
 	const reduction = controller.actions.effects.add({ type: 'audacity-noise-reduction', scope: 'master' });
 	assert.ok(reduction);

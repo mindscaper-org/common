@@ -11,7 +11,7 @@ async function selectedClip(context: TestContext) {
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY,
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: `round3-label-${context.name}` }),
 		engine: engine as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	await controller.actions.generators.generate('tone', { amplitude: 0.4, channelCount: 1,
 		durationSeconds: 0.8, frequency: 440 });

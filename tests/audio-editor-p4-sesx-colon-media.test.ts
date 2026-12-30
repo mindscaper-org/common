@@ -68,7 +68,7 @@ for (const [reference, location] of [
 		fileService: fileService as Options['fileService'], projectRuntime: runtime, sessionController: runtime.createSessionController(),
 		adaptAudacityProject: importSoundscaperAudacityProject,
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	await openWorkspaceProjectFile(controller, file, () => { throw new Error('Unexpected native archive.'); });
 	const project: unknown = controller.project; assert.ok(validateSoundscaperProject(project));
 	assert.equal(project.clips.length, 1, 'the adjacent authorized recording must remain playable');

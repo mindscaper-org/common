@@ -29,7 +29,7 @@ for (const factor of [.5, 2, 1]) for (const reversed of [false, true]) {
 		const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, store,
 			projectRuntime: runtime, sessionController: runtime.createSessionController(), scapeProjectRuntime: createSoundscaperScapeNativeRuntime(),
 			engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-		context.after(async () => { await controller.dispose(); }); await controller.ready;
+		context.after(async () => controller.dispose()); await controller.ready;
 		await controller.actions.project.openScapeFile(new File([archive.blob], 'Voice.sscape'), () => 'copy');
 		assert.equal(controller.getSnapshot().readOnly, false);
 		const before: unknown = controller.project; assert.ok(validateSoundscaperProject(before));
@@ -71,7 +71,7 @@ for (const reversed of [false, true]) for (const trimmed of [false, true]) {
 		const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, store,
 			projectRuntime: runtime, sessionController: runtime.createSessionController(), scapeProjectRuntime: createSoundscaperScapeNativeRuntime(),
 			engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-		context.after(async () => { await controller.dispose(); }); await controller.ready;
+		context.after(async () => controller.dispose()); await controller.ready;
 		await controller.actions.project.openScapeFile(new File([archive.blob], 'Voice.sscape'), () => 'copy');
 		const before: unknown = controller.project; assert.ok(validateSoundscaperProject(before));
 		const processed = createAudioSource({ ...source, id: 'processed', storageKey: 'processed', frameCount: 80 });

@@ -45,7 +45,7 @@ for (const detector of ['track', 'bus'] as const) test(`Get Noise Profile retain
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), store: store as unknown as Options['store'],
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 		engineFactory: factory });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready; await store.saveProject(project); await controller.actions.project.open(project);
 	const duck = controller.actions.effects.add({ type: 'audacity-auto-duck', scope: 'track', trackId: 'programme',
 		options: { context: { controlTrackId: 'control' } } });

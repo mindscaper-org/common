@@ -27,7 +27,7 @@ function fixture(t: TestContext) {
 		onMeter: () => undefined,
 	});
 	enablePlaybackWorkletPreload(engine);
-	t.after(async () => { await engine.dispose(); });
+	t.after(async () => engine.dispose());
 	const buffers = new Map([['source-1', new MockAudioBuffer(2, 4_800, 48_000) as unknown as AudioBuffer]]);
 	const project = (effects: readonly EngineEffect[] = []) => createRackProject({ tracks: [{ effects: [...effects] }] });
 	return { context, engine, buffers, project, urls: context.audioWorkletModules as string[] };

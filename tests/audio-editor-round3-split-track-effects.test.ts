@@ -17,7 +17,7 @@ for (const mode of ['clip', 'range'] as const) test(`Split into new track copies
 		projectRuntime, sessionController: projectRuntime.createSessionController(),
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: `round3-split-processors-${mode}` }),
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	await controller.actions.generators.generate('tone', { amplitude: 0.4, channelCount: 1, durationSeconds: 0.8, frequency: 440 });
 	const sourceTrackId = controller.getSnapshot().selectedTrackId!;

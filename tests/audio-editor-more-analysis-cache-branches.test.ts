@@ -33,7 +33,7 @@ for (const type of ['levels', 'spectrum'] as const) {
 		// The established controller harness accepts this render seam at runtime;
 		// production ControllerOptions deliberately keeps it out of its public API.
 		const controller = createAudioEditorController(null, controllerOptions as Options);
-		context.after(async () => { await controller.dispose(); });
+		context.after(async () => controller.dispose());
 		await controller.ready;
 		const analyze = async () => type === 'levels' ? controller.actions.analysis.run('master')
 			: controller.actions.analysis.plotSpectrum('master');

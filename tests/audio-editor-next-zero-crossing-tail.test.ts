@@ -23,7 +23,7 @@ for (const selection of ['range', 'clip', 'past-end'] as const) test(`NP039: zer
 			softwareRenderer: ({ captureStartFrame, endFrame, sampleRate }) => ({ channels: [samples.slice(Number(captureStartFrame), Number(endFrame))], sampleRate }),
 		}),
 	});
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	const archive = await exportScapeProject(project, store); assert.ok(archive.blob instanceof Blob);
 	await controller.actions.project.openScapeFile(new File([archive.blob], 'Tail.sscape'), () => 'copy');
 	assert.equal(controller.getSnapshot().readOnly, false);

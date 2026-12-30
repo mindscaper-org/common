@@ -31,7 +31,7 @@ for (const kind of ['track', 'bus'] as const) for (const mixDown of [true, false
 			return engine;
 		}) as unknown as Options['engineFactory'],
 	});
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	const archive = await exportScapeProject(project, store); assert.ok(archive.blob instanceof Blob);
 	await controller.actions.project.openScapeFile(new File([archive.blob], 'Detector.sscape'), () => 'copy');
 	assert.equal(controller.getSnapshot().readOnly, false); controller.actions.timeline.selectClip('voice-clip');

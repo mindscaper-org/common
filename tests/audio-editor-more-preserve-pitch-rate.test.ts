@@ -15,7 +15,7 @@ for (const [requested, supported] of [[.01, .5], [3, 2]] as const) {
 		const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY,
 			store: createMemoryStore() as unknown as Options['store'], engine: engine as unknown as Options['engine'],
 			ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-		context.after(async () => { await controller.dispose(); });
+		context.after(async () => controller.dispose());
 		await controller.ready;
 		controller.actions.transport.setPlayAtSpeedRate(requested);
 		await controller.actions.preferences.update({ playback: { playAtSpeedMode: 'staffpad' } });

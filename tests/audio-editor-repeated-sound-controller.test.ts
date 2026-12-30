@@ -27,7 +27,7 @@ test('the public analyzer adds sample-timed labels, repeats its threshold, and u
 			const data = pcm.slice(range.startFrame, range.endFrame);
 			return { length: data.length, sampleRate: 48_000, numberOfChannels: 1, getChannelData: () => data };
 		} })) as unknown as Options['engineFactory'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready; await controller.actions.project.open(project);
 	controller.actions.timeline.setSelection(4800, 6720, { trackIds: ['voice'] });
 	const result = await controller.actions.analysis.findRepeatedSound({ similarityThreshold: .98 });

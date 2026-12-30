@@ -15,7 +15,7 @@ for (const selection of ['clip', 'range', 'stereo']) test(`derived track splitti
 		projectRuntime, sessionController: projectRuntime.createSessionController(),
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: `round2-derived-automation-${selection}` }),
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	await controller.actions.generators.generate('tone', { amplitude: 0.4, channelCount: selection === 'stereo' ? 2 : 1, durationSeconds: 0.8, frequency: 440 });
 	const originalTrackId = controller.getSnapshot().selectedTrackId!;

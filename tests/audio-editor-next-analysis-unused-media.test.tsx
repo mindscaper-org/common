@@ -34,7 +34,7 @@ for (const { mode, lost } of cases) test(`Analyze ${mode} fences only timeline m
 				return buffer as AudioBuffer;
 			} }) });
 	let controller = createController();
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	const wav = Uint8Array.from(encodeWav([new Float32Array(48_000).fill(.25)], { sampleRate: 48_000, dither: false }));
 	await controller.actions.project.importFiles([new File([wav], 'Programme.wav')], { destination: 'timeline' });

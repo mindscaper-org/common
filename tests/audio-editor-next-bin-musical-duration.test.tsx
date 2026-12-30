@@ -30,7 +30,7 @@ for (const anchor of ['musical', 'sample'] as const) test(`NP043: Project Bin pr
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY,
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), store, scapeProjectRuntime: createSoundscaperScapeNativeRuntime(),
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	const project = createSoundscaperProject({ id: `bin-${anchor}`, sources: [source],
 		tracks: [createAudioTrack({ id: 'voice', clipIds: ['music'] })], clips: [createAudioClip({ id: 'music', title: 'Musical source',
 			sourceId: source.id, sourceDurationFrames: 48_000, anchor, timelineStartFrame: 0, durationFrames: 48_000 })] });

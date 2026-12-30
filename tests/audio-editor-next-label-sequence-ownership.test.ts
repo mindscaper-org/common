@@ -24,7 +24,7 @@ for (const existing of [false, true]) test(`NP034: ordinary Add label keeps the 
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), store,
 		scapeProjectRuntime: createSoundscaperScapeNativeRuntime(), engine: createMemoryEngine() as unknown as Options['engine'],
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	const project = createSoundscaperProject({ id: 'label-sequences', tracks: [
 		...(existing ? [{ id: 'own-labels', name: 'Own labels', type: 'label', labels: [] }] : []),
 		createAudioTrack({ id: 'voice', name: 'Voice' }), { id: 'foreign-labels', name: 'Foreign labels', type: 'label', labels: [] },

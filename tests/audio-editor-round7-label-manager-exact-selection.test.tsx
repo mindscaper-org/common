@@ -16,7 +16,7 @@ for (const endFrame of [9_600, 19_200]) test(`Manage labels selects the exact au
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY,
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: `round7-label-manager-exact-${endFrame}` }),
 		engine: engine as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	await controller.actions.generators.generate('tone', { amplitude: .4, channelCount: 1, durationSeconds: .8, frequency: 440 });
 	controller.actions.labels.add(null, { startFrame: 9_600, endFrame, title: 'Authored region' });

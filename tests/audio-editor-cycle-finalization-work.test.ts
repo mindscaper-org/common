@@ -8,7 +8,7 @@ import { SOURCE_CHUNK_FRAMES } from '../src/common/editor/source-pcm-contract.ts
 test('sealed live cycle finalization prepares one immutable manifest while freshly fencing every exact PCM chunk', async context => {
 	const count = 64, frames = SOURCE_CHUNK_FRAMES;
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: `cycle-finalization-${crypto.randomUUID()}` });
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const spool = createTakeCycleLiveCaptureSpool(store.rawPcmSpoolRepository);
 	const writer = await spool.begin({ draftId: 'envelope', projectId: 'cycle-project', publicationGeneration: 1,
 		envelopeId: 'envelope', groupId: 'group', laneId: 'lane-0', loopStartSample: 0, loopEndSample: frames,

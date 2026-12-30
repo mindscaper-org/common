@@ -16,7 +16,7 @@ for (const withAudio of [false, true]) test(`imported CUE markers fit in the edi
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: `cue-marker-extent-${withAudio}` }),
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 	});
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	if (withAudio) await controller.actions.generators.generate('silence', { durationSeconds: 1, channelCount: 1 });
 	const before = projectDurationFrames(controller.project);
@@ -42,7 +42,7 @@ test('the real transport can seek to a CUE marker beyond the media ending', asyn
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: 'cue-marker-real-seek' }),
 		engine: engine as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 	});
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	await controller.actions.labels.importCueFile(new File([
 		'FILE "album.wav" WAVE\n TRACK 01 AUDIO\n TITLE "Ten minute cue"\n INDEX 01 10:00:00\n',

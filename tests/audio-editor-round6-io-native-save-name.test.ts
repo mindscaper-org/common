@@ -17,7 +17,7 @@ import { nativeSidecarFixture } from './helpers/framescaper-native-sidecar-fixtu
 for (const title of ['東京での録音', '東京での録音'.repeat(12)]) {
 	test(`native Save preserves a valid ${Buffer.byteLength(`${title}.fscape`)} byte project filename`, async (context) => {
 		const store = createProjectStore({ indexedDB: null, databaseName: `save-name-${crypto.randomUUID()}` });
-		context.after(async () => { await store.close(); });
+		context.after(async () => store.close());
 		const project = createFramescaperProject(undefined, { title });
 		const exported = await exportScapeProject(project, store);
 		assert.ok(exported.blob);
@@ -33,7 +33,7 @@ for (const title of ['東京での録音', '東京での録音'.repeat(12)]) {
 		assert.deepEqual(await native.savedBytes(), Buffer.from(await exported.blob.arrayBuffer()));
 		const profile = FRAMESCAPER_PROJECT_RUNTIME_PROFILE;
 		const recipient = createFramescaperProjectStore(profile, { indexedDB: createInstrumentedIndexedDB(), preferOpfs: false });
-		context.after(async () => { await recipient.close(); });
+		context.after(async () => recipient.close());
 		const savedBytes = await native.savedBytes(); assert.ok(savedBytes);
 		const reopened = await createFramescaperScapeNativeRuntime(profile).importScapeProject(new Blob([Uint8Array.from(savedBytes)]), recipient);
 		assert.equal(reopened.readOnly, false);

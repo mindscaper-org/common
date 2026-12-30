@@ -20,7 +20,7 @@ for (const locale of ['de', 'en'] as const) test(`NP055: native ${locale} collis
 	const controller = createAudioEditorController(null, { headless: true, locale, copy: locale === 'de' ? GERMAN_COPY : ENGLISH_COPY,
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), scapeProjectRuntime: createSoundscaperScapeNativeRuntime(), store,
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	await controller.actions.project.openScapeFile(new File([archive.blob], 'Recording.sscape'), () => 'copy');
 	assert.equal(controller.project?.title, 'Recording');
 	await controller.actions.project.rename('Newer working recording');

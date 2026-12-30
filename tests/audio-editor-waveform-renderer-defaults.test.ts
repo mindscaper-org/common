@@ -33,7 +33,7 @@ async function controllerFor(desktop: boolean, store: Store = createMemoryStore(
 test('Electron starts with GPU waveforms and the browser starts with Canvas', async (context) => {
 	for (const desktop of [true, false]) {
 		const controller = await controllerFor(desktop);
-		context.after(async () => { await controller.dispose(); });
+		context.after(async () => controller.dispose());
 		assert.equal(waveformRenderer(controller), desktop ? 'gpu' : 'canvas');
 	}
 });
@@ -43,7 +43,7 @@ test('Electron upgrades old preferences without a renderer choice to GPU', async
 		const store = createMemoryStore();
 		store.settings.set(key, createAudioEditorPreferencesV1({ waveformDisplay: { halfWave: true } }));
 		const controller = await controllerFor(true, store);
-		context.after(async () => { await controller.dispose(); });
+		context.after(async () => controller.dispose());
 		assert.equal(waveformRenderer(controller), 'gpu');
 		const waveform = controller.getSnapshot().preferences.waveformDisplay as { readonly halfWave: boolean };
 		assert.equal(waveform.halfWave, true);
@@ -54,13 +54,13 @@ test('an explicit renderer survives updates and reloads on either platform', asy
 	for (const desktop of [true, false]) for (const renderer of ['canvas', 'gpu'] as const) {
 		const store = createMemoryStore();
 		const controller = await controllerFor(desktop, store);
-		context.after(async () => { await controller.dispose(); });
+		context.after(async () => controller.dispose());
 		await controller.actions.preferences.update({ waveformDisplay: { renderer } });
 		await controller.actions.preferences.update({ waveformDisplay: { halfWave: true } });
 		assert.equal(waveformRenderer(controller), renderer);
 		await controller.dispose();
 		const reloaded = await controllerFor(desktop, store);
-		context.after(async () => { await reloaded.dispose(); });
+		context.after(async () => reloaded.dispose());
 		assert.equal(waveformRenderer(reloaded), renderer);
 		await reloaded.actions.preferences.revertFactorySettings();
 		assert.equal(waveformRenderer(reloaded), desktop ? 'gpu' : 'canvas');
@@ -71,6 +71,6 @@ test('invalid Electron preferences recover to GPU factory defaults', async (cont
 	const store = createMemoryStore();
 	store.settings.set('soundscaper:audio-editor-preferences-v1', { schemaVersion: 1, waveformDisplay: { renderer: 'invalid' } });
 	const controller = await controllerFor(true, store);
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	assert.equal(waveformRenderer(controller), 'gpu');
 });

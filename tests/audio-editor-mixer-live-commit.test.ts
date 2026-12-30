@@ -48,7 +48,7 @@ async function fixture(t: TestContext, channelCount = 1, native = true) {
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, engine,
 		...(!!native && { projectRuntime, sessionController: projectRuntime.createSessionController() }),
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: t.name }) });
-	t.after(async () => { await controller.dispose(); }); await controller.ready;
+	t.after(async () => controller.dispose()); await controller.ready;
 	await controller.actions.generators.generate('tone', { amplitude: .25, channelCount, durationSeconds: 5, frequency: 440 });
 	await settle(3);
 	return { controller, engine, context, chunkStreamClient, canonicalGain: () => {

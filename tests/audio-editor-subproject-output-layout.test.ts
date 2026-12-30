@@ -13,7 +13,7 @@ import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine
 for (const streaming of [false, true]) test(`relinking a mono proxy to a stereo child preserves its output layout with streaming=${streaming}`, async context => {
 	const audio = createNodeWebAudioEngineFactory(context);
 	const store = createSoundscaperEphemeralProjectStore();
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const writer = await store.beginSourceWrite('source', { sampleRate: 48000, channelCount: 2 });
 	await writer.write([new Float32Array(512).fill(.25), new Float32Array(512).fill(.5)]); await writer.commit();
 	const child = createSoundscaperProject({ id: 'child', masterChannels: 2,

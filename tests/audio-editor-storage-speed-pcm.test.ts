@@ -42,7 +42,7 @@ test('project stores publish Speed PCM through the existing stage and restore in
 			async decode() { throw new Error('Raw Speed reads must not invoke the codec.'); },
 		},
 	});
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	store.setPcmOptimizationMode('speed');
 	const input = new Float32Array(8_192).fill(0.25);
 	const writer = await store.beginSourceWrite('speed-source', { sampleRate: 48_000 });

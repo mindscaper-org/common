@@ -24,7 +24,7 @@ for (const editedCopy of [false, true]) test(`NP002: File Recover preserves ${ed
 	const controller = createAudioEditorController(null, { headless: true, productId: 'soundscaper', locale: 'en', copy: COPY,
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), store,
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	const project = await importedProject(String(editedCopy));
 	const source = project.sources[0]; assert.ok(source);
 	const writer = await store.beginSourceWrite(source.storageKey, source);

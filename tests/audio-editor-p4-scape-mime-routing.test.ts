@@ -29,7 +29,7 @@ for (const [name, type, throughWorkspace] of [
 		tracks: [createAudioTrack({ id: 'track', name: 'Voice', clipIds: ['clip'] })] });
 	const sender = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: crypto.randomUUID() });
 	const store = createProjectStore({ indexedDB: createInstrumentedIndexedDB(), preferOpfs: false, databaseName: context.name });
-	context.after(async () => { await sender.close(); });
+	context.after(async () => sender.close());
 	const pcm = createFixtureSamples(480, (frame) => (frame % 19 - 9) / 16);
 	const writer = await sender.beginSourceWrite(source.storageKey, source); await writer.write([pcm]); await writer.commit();
 	const archive = await exportScapeProject(project, sender); assert.ok(archive.blob instanceof Blob);
@@ -37,7 +37,7 @@ for (const [name, type, throughWorkspace] of [
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, store,
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), scapeProjectRuntime: createSoundscaperScapeNativeRuntime(),
 		engine: createMemoryEngine() as unknown as Options['engine'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	const file = new File([archive.blob], name, { type });
 	const open = (input: File) => controller.actions.project.openScapeFile(input, () => 'copy');
 	if (throughWorkspace) await openWorkspaceProjectFile(controller, file, open); else await open(file);

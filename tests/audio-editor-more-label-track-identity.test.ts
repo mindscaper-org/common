@@ -27,7 +27,7 @@ test('MI24: editing a reopened SCAPE does not conflate labels whose IDs are scop
 		engine: createMemoryEngine() as unknown as Options['engine'],
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 	});
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	await controller.actions.project.openScapeFile(new File([exported.blob], 'Labels.scape'), () => 'copy');
 	assert.equal(controller.project?.id, source.id);

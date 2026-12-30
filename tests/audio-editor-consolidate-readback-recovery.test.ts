@@ -174,7 +174,7 @@ for (const variant of variants) test(`Consolidate retries only the same managed 
 	}
 	if (!success) return;
 	const recipient = createProjectStore({ indexedDB: createInstrumentedIndexedDB(), memoryFallback: false, preferOpfs: false });
-	context.after(async () => { await recipient.close(); });
+	context.after(async () => recipient.close());
 	const archive = await native.importScapeProject(delivered[0], recipient);
 	assert.equal(archive.readOnly, false);
 	assert.deepEqual(archive.project.clips.map(({ timelineStartFrame }: { timelineStartFrame: number }) => timelineStartFrame), [100, 150]);

@@ -16,7 +16,7 @@ for (const field of ['file', 'title', 'performer'] as const) for (const spelling
 			projectRuntime: runtime, sessionController: runtime.createSessionController(),
 			store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name }),
 			engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-		context.after(async () => { await controller.dispose(); }); await controller.ready;
+		context.after(async () => controller.dispose()); await controller.ready;
 		const values = { file: 'Programme.wav', title: 'Opening', performer: 'Artist', [field]: spelling };
 		const cue = `FILE ${values.file} WAVE\nTRACK 01 AUDIO\n TITLE ${values.title}\n PERFORMER ${values.performer}\n INDEX 01 00:00:01\n`;
 		const result = await controller.actions.labels.importCueFile(new File([cue], 'Album.cue', { type: 'application/x-cue' }), 'labels');

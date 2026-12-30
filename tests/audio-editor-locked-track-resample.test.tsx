@@ -28,7 +28,7 @@ test('Tracks Resample follows the selected recording lock and refuses publicatio
 			const value: unknown = Reflect.get(target, key, receiver); return typeof value === 'function' ? value.bind(target) : value;
 		} }), engine: createMemoryEngine() as unknown as Options['engine'],
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	await controller.actions.generators.generate('tone', { amplitude: .25, channelCount: 2, durationSeconds: .1, frequency: 440 });
 	const trackId = controller.getSnapshot().selectedTrackId; assert.ok(trackId);
 	const menu = () => {

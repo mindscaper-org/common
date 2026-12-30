@@ -116,7 +116,7 @@ void test('equal-size OPFS derivative corruption fails the output digest check',
 		opfsRoot: opfs.directory,
 		databaseName,
 	}) as DerivativeStore;
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	await store.ready();
 	await store.writeMediaAsset('video-source', new Blob(['original-video']));
 	const derivative = await store.saveVideoDerivative('video-source', {

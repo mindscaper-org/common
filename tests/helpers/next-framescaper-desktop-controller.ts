@@ -1,9 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { rm } from 'node:fs/promises';
 import type { TestContext } from 'node:test';
 import { createFramescaperDesktopProjectLibraryHandshake } from '../../desktop/framescaper-project-library-contract.ts';
 import { FramescaperDesktopProjectLibraryMain } from '../../desktop/framescaper-project-library-main.ts';
@@ -17,12 +15,13 @@ import { createInstrumentedIndexedDB } from './instrumented-indexeddb.js';
 import { createMemoryFfmpeg } from './audio-editor-controller-fixtures.js';
 import { COPY, createAudioEditorController, createMemoryEngine } from './audio-editor-controller-harness.js';
 import { captureTestProperty } from './test-property-override.ts';
+import { allocateTestTempDirectory } from './test-temp-directory.ts';
 
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 
 /** Actual renderer/main catalog and controller, with only audio devices replaced. */
 export async function nextFramescaperDesktopController(context: TestContext) {
-	const path = await mkdtemp(join(tmpdir(), 'next-framescaper-project-'));
+	const path = await allocateTestTempDirectory('next-framescaper-project-');
 	const handshake = createFramescaperDesktopProjectLibraryHandshake();
 	const main = await FramescaperDesktopProjectLibraryMain.start({ appDataPath: path, handshake,
 		owner: { product: 'framescaper', processId: 12_015, instanceId: crypto.randomUUID() },

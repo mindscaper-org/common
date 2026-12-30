@@ -36,7 +36,7 @@ for (const shorten of [false, true]) test(`native comp flatten preserves ${short
 	const engine = createAudioEditorEngine({ audioContextFactory: null,
 		offlineAudioContextFactory: ((options: { numberOfChannels: number; length: number; sampleRate: number }) =>
 			new MockGainRenderingOfflineAudioContext(options)) as never });
-	context.after(async () => { await engine.dispose(); });
+	context.after(async () => engine.dispose());
 	const flatten = createTakeCompFlattenService({ lifetime, service, createId: prefix => `${prefix}-${++nextId}`,
 		captureProject: () => ({ projectId: initial.id, generation: 0 }), assertProject: () => undefined,
 		sourceBuffers: buffers, sourceChunkProviders: new Map(),

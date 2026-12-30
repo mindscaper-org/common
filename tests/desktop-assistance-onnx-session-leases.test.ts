@@ -43,7 +43,7 @@ function context(options: { signal?: AbortSignal; digest?: string; settings?: st
 
 test('authenticated ONNX scopes reuse one idle session and keep every request lease isolated', async (t) => {
 	const direct = fixture(), cache = createAssistanceOnnxSessionLeaseCacheV1({ getRssBytes: () => 64 * 1024 ** 2 });
-	t.after(async () => { await cache.dispose(); });
+	t.after(async () => cache.dispose());
 	let previous: Awaited<ReturnType<AssistanceOnnxRuntimeModuleV1['InferenceSession']['create']>> | undefined;
 	for (let index = 0; index < 2; index += 1) await cache.runAuthenticated(context(), async () => {
 		const runtime = cache.wrapRuntime(direct.runtime);
@@ -63,7 +63,7 @@ test('authenticated ONNX scopes reuse one idle session and keep every request le
 
 test('fresh model digests and exact settings select separate native sessions', async (t) => {
 	const direct = fixture(), cache = createAssistanceOnnxSessionLeaseCacheV1({ getRssBytes: () => 64 * 1024 ** 2 });
-	t.after(async () => { await cache.dispose(); });
+	t.after(async () => cache.dispose());
 	for (const current of [context(), context({ digest: '4'.repeat(64) }), context({ digest: '4'.repeat(64), settings: '{"gain":2}' })]) {
 		await cache.runAuthenticated(current, async () => {
 			const session = await cache.wrapRuntime(direct.runtime).InferenceSession.create('/private/model.onnx', CPU);

@@ -18,7 +18,7 @@ for (const kind of ['clip', 'time', 'outside', 'empty'] as const) test(`chapter 
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, store,
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), scapeProjectRuntime: createSoundscaperScapeNativeRuntime(),
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	await controller.actions.project.openScapeFile(new File([await deliverySelectionArchive()], 'Selected take.sscape'), () => 'copy');
 	await controller.actions.labels.importFile(new File(['1.1\t1.2\tInside selected take\n'], 'Chapter.txt', { type: 'text/plain' }));

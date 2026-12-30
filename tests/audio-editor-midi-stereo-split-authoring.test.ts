@@ -21,7 +21,7 @@ for (const centered of [false, true]) for (const gain of [0, .5, 1]) test(`MIDI 
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY,
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), store,
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	await controller.actions.generators.generate('tone', { amplitude: .25, channelCount: 2, durationSeconds: .1, frequency: 330 });
 	const stereoTrackId = controller.getSnapshot().selectedTrackId; assert.ok(stereoTrackId);
 	const midi = await controller.actions.midi.addTrack();

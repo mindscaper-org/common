@@ -63,7 +63,7 @@ export async function nativeMacroCustody(context: TestContext, project: Soundsca
 		const value = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, store,
 			projectRuntime: runtime, sessionController: runtime.createSessionController(), scapeProjectRuntime: createSoundscaperScapeNativeRuntime(),
 			engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-		context.after(async () => { await value.dispose(); });
+		context.after(async () => value.dispose());
 		await value.ready;
 		return value;
 	}

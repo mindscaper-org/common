@@ -16,7 +16,7 @@ const NOW = '2026-11-16T12:00:00.000Z';
 
 test('native plug-in archive inventory admits the project structure once per direction', async context => {
 	const store = createSoundscaperEphemeralProjectStore();
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const project = createSoundscaperProject({ now: NOW });
 	const archive = await createSoundscaperScapeNativeRuntime().exportScapeProject(project, store);
 	const extension = createSoundscaperNativePluginStateScapeExtension();

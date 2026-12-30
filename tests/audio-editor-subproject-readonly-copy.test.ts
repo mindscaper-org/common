@@ -39,7 +39,7 @@ for (const followLatest of [false, true]) test(`a read-only subproject parent ca
 		acquireProjectLock: async (projectId: string) => ({ projectId, readOnly: projectId === parent.id,
 			method: 'test', retryAt: Date.now() + 60000, release() {} }),
 	});
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	await controller.actions.project.openById(parent.id);
 	assert.equal(controller.getSnapshot().readOnly, true);

@@ -15,7 +15,7 @@ test('desktop MCP retains imported literal TXXX credits', async context => {
 		projectRuntime: runtime, sessionController: runtime.createSessionController(),
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name }),
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	const payload = Buffer.from('\x03$soundscaperOpaqueBinary\0Reviewed recording credit');
 	const frame = Buffer.alloc(10); frame.write('TXXX'); frame[7] = payload.length;

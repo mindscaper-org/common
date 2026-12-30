@@ -13,7 +13,7 @@ import { fixtureError } from './helpers/fixture-error.ts';
 
 test('activation failure retries the published recovery copy without publishing a second copy', async (context) => {
 	const store = createSoundscaperProjectStore({ indexedDB: null, preferOpfs: false });
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const original = createSoundscaperProject({ id: 'binding-original', title: 'Original' });
 	await store.saveProject(original);
 	const saved = await store.loadProject(original.id);
@@ -36,7 +36,7 @@ test('activation failure retries the published recovery copy without publishing 
 
 test('concurrent recovery and activation requests join one publication and one opening', async (context) => {
 	const store = createSoundscaperProjectStore({ indexedDB: null, preferOpfs: false });
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const original = createSoundscaperProject({ id: 'binding-concurrent-original' });
 	await store.saveProject(original);
 	const before = (await store.listProjectRecoverySummaries()).length;
@@ -89,7 +89,7 @@ test('startup repair requires damaged document evidence or a missing or corrupt 
 test('startup repair detects lost or corrupt PCM in a valid document and keeps a healthy audio engine failure fatal', async (context) => {
 	for (const condition of ['missing', 'corrupt', 'healthy']) {
 		const store = createSoundscaperProjectStore({ indexedDB: null, preferOpfs: false });
-		context.after(async () => { await store.close(); });
+		context.after(async () => store.close());
 		const source = createAudioSource({ id: `startup-${condition}-source`, frameCount: 4, sampleRate: 48_000, channelCount: 1 });
 		const clip = createAudioClip({ id: `startup-${condition}-clip`, sourceId: source.id, durationFrames: 4 });
 		const project = createSoundscaperProject({ id: `startup-${condition}`, sources: [source], clips: [clip],
@@ -117,7 +117,7 @@ test('startup repair detects lost or corrupt PCM in a valid document and keeps a
 
 test('startup media inspection propagates storage, permission and cancellation failures instead of declaring audio missing', async (context) => {
 	const store = createSoundscaperProjectStore({ indexedDB: null, preferOpfs: false });
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const source = createAudioSource({ id: 'startup-blocked-source', frameCount: 4, sampleRate: 48_000, channelCount: 1 });
 	const clip = createAudioClip({ id: 'startup-blocked-clip', sourceId: source.id, durationFrames: 4 });
 	const project = createSoundscaperProject({ id: 'startup-blocked-media', sources: [source], clips: [clip],
@@ -135,7 +135,7 @@ test('startup media inspection propagates storage, permission and cancellation f
 
 test('repairing a damaged project reconnects its durable recording checkpoints to the recovery copy', async (context) => {
 	const store = createSoundscaperProjectStore({ indexedDB: null, preferOpfs: false });
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const track = createAudioTrack({ id: 'binding-recording-track', clipIds: [] });
 	const original = createSoundscaperProject({ id: 'binding-recording-original', tracks: [track] });
 	await store.saveProject(original);
@@ -188,7 +188,7 @@ test('repairing a damaged project reconnects its durable recording checkpoints t
 
 test('retrying activation keeps the recording checkpoint snapshot already copied to the recovered project', async context => {
 	const store = createSoundscaperProjectStore({ indexedDB: null, preferOpfs: false });
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const track = createAudioTrack({ id: 'retry-recording-track' });
 	const project = createSoundscaperProject({ id: 'retry-checkpoint-copy', tracks: [track] });
 	await store.saveProject(project);

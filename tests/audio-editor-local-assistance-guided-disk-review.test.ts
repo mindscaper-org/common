@@ -30,7 +30,7 @@ test('long Guided audio reaches workflow execution and retains its exact disk bo
 	} finally { await file.close(); }
 	const body = await openAsBlob(path, { type: 'audio/wav' });
 	bindLocalAssistancePreparedAudioWaveRelease(body, () => unlink(path));
-	context.after(async () => { await releaseLocalAssistancePreparedAudioWave(body).catch(() => undefined); });
+	context.after(async () => releaseLocalAssistancePreparedAudioWave(body).catch(() => undefined));
 	const fixture = preparationFixture(project(), false, undefined, 'voice-clip', body);
 	const raw = resolveLocalAssistanceWorkflowBridge({
 		createJob: async () => ({ contractVersion: 1, jobId: JOB_ID }),

@@ -15,7 +15,7 @@ test('Waveform overrides the shared Spectrogram view while preserving other trac
 		projectRuntime, sessionController: projectRuntime.createSessionController(),
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: 'round3-waveform-override' }),
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	const firstId = controller.actions.track.add({ name: 'First' });
 	const secondId = controller.actions.track.add({ name: 'Second' });

@@ -22,7 +22,7 @@ function peak(samples: Float32Array, start: number, end: number) {
 for (const mode of [123, 124, 125, 126, 127]) for (const sustain of [false, true]) {
 	test(`note edits retain mode ${mode} key release with sustain=${sustain}`, async context => {
 		const { controller, pcm } = await midiControllerPcmFixture();
-		context.after(async () => { await controller.dispose(); });
+		context.after(async () => controller.dispose());
 		await controller.actions.project.importFiles([channelModeFile(mode, sustain)]);
 		const clip = controller.project!.clips[0];
 		const note = readMidiClip(clip)!.notes[0];

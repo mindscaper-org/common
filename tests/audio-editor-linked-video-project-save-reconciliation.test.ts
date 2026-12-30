@@ -105,7 +105,7 @@ test('a store without a locator release port still retires unreachable binding r
 		preferOpfs: false,
 		revisionLimit: 2,
 	});
-	context.after(async () => { await cleanup.close(); });
+	context.after(async () => cleanup.close());
 	await cleanup.ready();
 
 	await saveWithRoots(cleanup, project(2), []);
@@ -164,7 +164,7 @@ async function storeFixture(
 		linkedVideoOriginalPort: port,
 		onLinkedVideoOriginalLocatorCleanupError: (error: unknown) => { options.reported?.push(error); },
 	});
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	await store.ready();
 	return { store, releases };
 }

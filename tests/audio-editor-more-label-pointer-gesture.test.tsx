@@ -32,7 +32,7 @@ for (const control of ['label-box', 'left-ear', 'right-ear', 'left-stalk', 'poin
 			store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: `label-pointer-${control}-${pointerType}` }),
 			engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 		});
-		context.after(async () => { await controller.dispose(); });
+		context.after(async () => controller.dispose());
 		const root = createRoot(dom.container as unknown as Element);
 		const dispatch = (type: string, fields: Readonly<Record<string, unknown>>) => {
 			const event = new Event(type);

@@ -82,7 +82,7 @@ test('cut preview clamps at project edges and stopping during preparation cancel
 
 test('Stop aborts a joined cut render and keeps a retired input failure out of the editor', async t => {
 	const { context, engine } = fixture();
-	t.after(async () => { await engine.dispose(); });
+	t.after(async () => engine.dispose());
 	const reading = deferred<void>();
 	const render = deferred<AudioBuffer>();
 	let signal: AbortSignal | null | undefined;

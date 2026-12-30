@@ -190,7 +190,7 @@ type ProjectStore = ReturnType<typeof createProjectStore>;
 
 function memoryStore(context: TestContext, databaseName: string): ProjectStore {
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName });
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	return store;
 }
 

@@ -20,7 +20,7 @@ export async function assertEditedAudioArchiveCustody(context: TestContext, stor
 	const runtime = createSoundscaperScapeNativeRuntime();
 	const exported = await runtime.exportScapeProject(persisted, store); assert.ok(exported.blob);
 	const recipient = createSoundscaperProjectStore({ indexedDB: createInstrumentedIndexedDB() as unknown as IDBFactory, preferOpfs: false });
-	context.after(async () => { await recipient.close(); });
+	context.after(async () => recipient.close());
 	const imported = await runtime.importScapeProject(exported.blob, recipient); assert.equal(imported.readOnly, false);
 	const reopened: unknown = imported.project; assert.ok(validateSoundscaperProject(reopened));
 	assert.deepEqual(reopened, persisted, 'all clip, Bin, group, take and automation fields survive native Scape');

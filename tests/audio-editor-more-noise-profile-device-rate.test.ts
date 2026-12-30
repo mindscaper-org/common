@@ -137,7 +137,7 @@ test('Get Noise Profile then Play uses the project profile on the ordinary devic
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY,
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), store: store as unknown as Options['store'],
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'], engineFactory });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready; await store.saveProject(project); await controller.actions.project.open(project);
 	const id = controller.actions.effects.add({ type: 'audacity-noise-reduction', scope: 'track', trackId: 'wet' });
 	assert.ok(id); controller.actions.timeline.setSelection(0, 4096);

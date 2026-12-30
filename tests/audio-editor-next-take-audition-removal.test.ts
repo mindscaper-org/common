@@ -21,7 +21,7 @@ async function fixture(context: test.TestContext, locked = false) {
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 		engineFactory: (() => { const engine = { ...createMemoryEngine(), setPlaybackGain() {} }; previews.push(engine); return engine; }) as unknown as Options['engineFactory'],
 	});
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	const source = createAudioSource({ id: 'take-source', storageKey: 'take-source', name: 'Take', frameCount: 48_000, channelCount: 1, sampleRate: 48_000 });
 	const writer = await store.beginSourceWrite(source.id, source);

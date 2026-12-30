@@ -15,7 +15,7 @@ void test('global clip item movement reaches successive snap boundaries and pres
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: 'round7-global-clip-grid' }),
 		engine: engine as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 	});
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	const clipId = await controller.actions.generators.generate('tone', {
 		amplitude: .4, channelCount: 1, durationSeconds: 2, frequency: 440,
@@ -64,7 +64,7 @@ void test('global vertical clip movement preserves off-grid time while snapping 
 		engine: createMemoryEngine() as unknown as Options['engine'],
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 	});
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	const clipId = await controller.actions.generators.generate('tone', {
 		amplitude: .4, channelCount: 1, durationSeconds: 2, frequency: 440,

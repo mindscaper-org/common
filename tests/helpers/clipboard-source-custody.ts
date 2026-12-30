@@ -22,7 +22,7 @@ export async function createClipboardCustody(context: TestContext) {
 		projectRuntime: runtime, sessionController: runtime.createSessionController(),
 		scapeProjectRuntime: createSoundscaperScapeNativeRuntime(), engine: createMemoryEngine() as unknown as Options['engine'],
 		engineFactory: () => { throw new Error('Clipboard custody must not render synthetic audio.'); } });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	return {
 		controller, store,

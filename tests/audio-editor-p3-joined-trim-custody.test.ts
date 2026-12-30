@@ -29,7 +29,7 @@ for (const reversed of [true, false]) test(`Join preserves valid hidden source c
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, store,
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), scapeProjectRuntime: createSoundscaperScapeNativeRuntime(),
 		engine: createMemoryEngine() as unknown as Options['engine'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	await controller.actions.project.openScapeFile(new File([archive.blob], 'Trimmed.sscape'), () => 'copy');
 	assert.equal(controller.getSnapshot().readOnly, false);
 	const before = structuredClone(controller.project); assert.ok(before);

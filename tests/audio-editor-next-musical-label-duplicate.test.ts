@@ -15,7 +15,7 @@ for (const anchor of ['musical', 'sample'] as const) test(`NP018: Edit Duplicate
 		projectRuntime: runtime, sessionController: runtime.createSessionController(),
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name }),
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	const label = { id: 'span', title: 'Across tempo change', anchor, ...(anchor === 'musical'
 		? { startBeat: { num: 3, den: 1 }, endBeat: { num: 5, den: 1 } }
 		: { startFrame: 72_000, endFrame: 144_000 }) };
@@ -54,7 +54,7 @@ test('Edit Duplicate preserves the exact musical beats at unchanged label edges'
 		projectRuntime: runtime, sessionController: runtime.createSessionController(),
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name }),
 	});
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	await controller.actions.project.open(createSoundscaperProject({
 		id: 'label-duplicate-authority', sampleRate: 48_000,

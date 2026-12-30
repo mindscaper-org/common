@@ -17,7 +17,7 @@ for (const [name, type] of [['Recording', 'audio/aiff'], ['Recording.original', 
 		const controller = createAudioEditorController(null, { headless: true, copy: COPY, locale: 'en', store,
 			projectRuntime: runtime, sessionController: runtime.createSessionController(),
 			engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-		context.after(async () => { await controller.dispose(); }); await controller.ready;
+		context.after(async () => controller.dispose()); await controller.ready;
 		const pcm = [new Float32Array(4_800).fill(.25), new Float32Array(4_800).fill(-.125)];
 		const encoded = encodeAiff(pcm, { sampleRate: 48_000, bitDepth: 16, dither: false });
 		assert.ok(encoded instanceof Uint8Array);

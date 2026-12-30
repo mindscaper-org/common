@@ -21,7 +21,7 @@ function fixture(t: TestContext, options: EngineRuntimeOptions = {}) {
 	const engine = createAudioEditorEngine({ ...options, audioContextFactory: () => context as unknown as EngineAudioContext,
 		monotonicNow: () => context.currentTime * 1000 });
 	enablePlaybackWorkletPreload(engine);
-	t.after(async () => { await engine.dispose(); });
+	t.after(async () => engine.dispose());
 	const project: EngineProject & { readonly tracks: readonly EngineTrack[] } =
 		createRackProject({ tracks: [{ id: 'track', effects: [] }] });
 	const buffers = new Map([['source-1', new MockAudioBuffer(2, 4_800, 48_000) as unknown as AudioBuffer]]);

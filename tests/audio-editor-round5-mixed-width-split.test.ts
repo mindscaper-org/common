@@ -18,7 +18,7 @@ for (const mode of ['mixed left/right', 'mixed centered', 'pure stereo'] as cons
 			projectRuntime: runtime, sessionController: runtime.createSessionController(), store,
 			engine: createMemoryEngine() as unknown as Options['engine'],
 			ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-		context.after(async () => { await controller.dispose(); });
+		context.after(async () => controller.dispose());
 		await controller.ready;
 		await controller.actions.generators.generate('tone', { amplitude: 0.4, channelCount: 2,
 			durationSeconds: 0.1, frequency: 440 });

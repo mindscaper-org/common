@@ -46,7 +46,7 @@ for (const mode of ['current-edit', 'different-project', 'same-id-reactivation',
 		const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, store,
 			adaptAudacityProject: importSoundscaperAudacityProject, projectRuntime: runtime, sessionController: runtime.createSessionController(),
 			engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-		context.after(async () => { await controller.dispose(); }); await controller.ready;
+		context.after(async () => controller.dispose()); await controller.ready;
 		const originalId = controller.project?.id; assert.equal(typeof originalId, 'string');
 		let choices = 0; let imports = 0;
 		const selection = createLegacyAupDirectorySelection({

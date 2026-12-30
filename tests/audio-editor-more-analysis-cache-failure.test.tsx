@@ -19,7 +19,7 @@ for (const failure of ['read', 'write'] as const) test(`Analyze selection remain
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 		renderSnapshot: async () => audioBuffer([new Float32Array(48_000).fill(0.25)], 48_000) };
 	const controller = createAudioEditorController(null, options as Options);
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	await controller.actions.generators.generate('silence', { durationSeconds: 1, channelCount: 1 });
 	controller.actions.timeline.setSelection(0, 48_000);

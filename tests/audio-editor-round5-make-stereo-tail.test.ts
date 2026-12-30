@@ -18,7 +18,7 @@ for (const mode of ['active', 'disabled effect', 'inactive rack', 'serial effect
 			engine: createMemoryEngine() as unknown as Options['engine'],
 			ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 			engineFactory: createMemoryRenderEngine as unknown as Options['engineFactory'] });
-		context.after(async () => { await controller.dispose(); });
+		context.after(async () => controller.dispose());
 		await controller.ready;
 		await controller.actions.generators.generate('tone', {
 			amplitude: 0.35, channelCount: 1, durationSeconds: 0.8, frequency: 440,

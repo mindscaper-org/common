@@ -2,9 +2,8 @@
 
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { syncBuiltinESMExports } from 'node:module';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { chunkGroupForModulePath } from '../scripts/lib/build-chunk-groups.mjs';
@@ -14,6 +13,7 @@ import { assembleTranslationCatalogModule, partitionTranslationCatalog, translat
 	TRANSLATION_CATALOG_MODULE_BYTES } from '../scripts/lib/translation-catalog-partition.mjs';
 import { loadBundledTranslationCatalogModule } from './helpers/translation-catalog-module-loader.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 function catalog(locale = 'fr'): Record<string, unknown> {
 	return { schemaVersion: 2, locale, provenance: { machine: { model: 'Pinned' } }, entries: Object.fromEntries(
@@ -116,7 +116,7 @@ test('catalog preload filtering preserves unrelated dependencies and the input i
 });
 
 test('catalog reloads and build epochs discard obsolete parts and prohibit cross-locale part imports', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'scape-translation-catalog-watch-'));
+	const directory = await allocateTestTempDirectory('scape-translation-catalog-watch-');
 	const catalogDirectory = join(directory, 'src/common/i18n/translations');
 	const importer = join(catalogDirectory, 'index.js'), plugin = createTranslationCatalogBundlePlugin();
 	const watched: string[] = [], context = { addWatchFile: (path: string) => watched.push(path) };
@@ -147,7 +147,7 @@ async function withHeldRead(run: (context: Readonly<{
 	plugin: ReturnType<typeof createTranslationCatalogBundlePlugin>; path: string; root: string;
 	load: (id: string) => Promise<string | null>; release: () => void; outcome: Promise<LoadOutcome>;
 }>) => Promise<void>) {
-	const directory = await mkdtemp(join(tmpdir(), 'scape-translation-catalog-held-read-'));
+	const directory = await allocateTestTempDirectory('scape-translation-catalog-held-read-');
 	const catalogDirectory = join(directory, 'src/common/i18n/translations'), path = join(catalogDirectory, 'fr.json');
 	await mkdir(catalogDirectory, { recursive: true }); await writeFile(path, JSON.stringify(partitionedCatalog()));
 	const plugin = createTranslationCatalogBundlePlugin(), root = plugin.resolveId('./fr.json', join(catalogDirectory, 'index.js'));

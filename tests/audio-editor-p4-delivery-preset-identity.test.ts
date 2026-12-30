@@ -12,7 +12,7 @@ async function fixture(context: TestContext, id = ' radio ') {
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name });
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, store,
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	const presets = controller.actions.export.presets;
 	await presets.import(JSON.stringify({ schemaVersion: 1, presets: [record('radio', 'Archive stereo'), record(id, 'Radio mono', 'mono')] }));
 	return { presets, id, durable: async () => createDeliveryPresetState(await store.loadSetting(key)) };

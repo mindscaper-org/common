@@ -38,7 +38,7 @@ for (const operation of ['split', 'track-resample', 'clip-resample'] as const) {
 			engine: createMemoryEngine() as unknown as Options['engine'],
 			ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 			engineFactory: () => { throw new Error('Channel publication must use the real PCM transform, not a render substitute.'); } });
-		context.after(async () => { await controller.dispose(); });
+		context.after(async () => controller.dispose());
 		await controller.ready;
 		await controller.actions.preferences.update({ editing: { applyMicrofadesToNewClips: microfades } });
 		const preferences = controller.getSnapshot().preferences;

@@ -33,7 +33,7 @@ for (const { removed, disabledSpare } of [
 			projectRuntime: runtime, sessionController: runtime.createSessionController(),
 			store: store as unknown as Options['store'], engine: createMemoryEngine() as unknown as Options['engine'],
 			ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-		context.after(async () => { await controller.dispose(); });
+		context.after(async () => controller.dispose());
 		await controller.ready; await store.saveProject(project); await controller.actions.project.open(project);
 		const effectId = controller.actions.effects.add({ type: 'audacity-auto-duck', scope: 'track', trackId: 'programme',
 			options: { context: { controlTrackId: 'old-control' } } });

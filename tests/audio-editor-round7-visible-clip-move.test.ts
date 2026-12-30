@@ -11,7 +11,7 @@ test('global clip movement skips a normally collapsed destination track', async 
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY,
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: 'round7-visible-clip-move' }),
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	await controller.ready;
 	const clipId = await controller.actions.generators.generate('tone', {
 		amplitude: .4, channelCount: 1, durationSeconds: 2, frequency: 440,

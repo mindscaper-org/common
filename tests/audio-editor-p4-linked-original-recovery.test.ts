@@ -65,7 +65,7 @@ for (const missing of [false, true]) test(`The same confirmed absence authority 
 	const body = new Blob([bytes], { type: 'video/mp4' }); let unavailable = false;
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name,
 		linkedVideoOriginalPort: { load: () => unavailable ? null : { blob: body, locatorRevision: REVISION } } });
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const video = createVideoSource({ id: 'camera', name: 'Camera.mp4', sampleFrameCount: 48_000, sourceFrameCount: 25,
 		frameRate: { num: 25, den: 1 }, width: 64, height: 48, mimeType: 'video/mp4' });
 	const peer = createAudioSource({ id: 'peer', frameCount: 4, sampleRate: 48_000, channelCount: 1 });
@@ -129,7 +129,7 @@ async function setup(context: test.TestContext, ranged: boolean) {
 		} }),
 	};
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name, linkedOriginalPort: port });
-	context.after(async () => { await store.close(); });
+	context.after(async () => store.close());
 	const binding = await store.bindLinkedAudioOriginal(project.id, source, 'original_locator_00001', { expectedSnapshot: original });
 	const writer = await store.beginSourceWrite(peer.storageKey, peer); await writer.write([PCM]); await writer.commit();
 	await store.saveProject(project);

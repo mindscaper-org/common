@@ -17,7 +17,7 @@ test('Fit project includes unflattened take content after ordinary clip material
 		sessionController: projectRuntime.createSessionController(), locale: 'en', copy: COPY,
 		store: store as unknown as Options['store'], engine: createMemoryEngine() as unknown as Options['engine'],
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	t.after(async () => { await controller.dispose(); });
+	t.after(async () => controller.dispose());
 	await controller.ready;
 	await store.saveProject(project);
 	await controller.actions.project.open(project);

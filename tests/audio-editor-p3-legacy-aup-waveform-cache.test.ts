@@ -15,7 +15,7 @@ for (const failure of ['none', 'cache', 'pcm'] as const) test(`legacy AUP import
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, store,
 		adaptAudacityProject: importSoundscaperAudacityProject, projectRuntime: runtime, sessionController: runtime.createSessionController(),
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	context.after(async () => { await controller.dispose(); }); await controller.ready;
+	context.after(async () => controller.dispose()); await controller.ready;
 	const previous = controller.project;
 	let faults = 0;
 	const save = store.saveAnalysis.bind(store);

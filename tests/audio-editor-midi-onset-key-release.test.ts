@@ -19,7 +19,7 @@ const peak = (samples: Float32Array) => samples.subarray(100, 1000).reduce((valu
 for (const mode of [123, 124, 125, 126, 127]) for (const after of [false, true]) {
 	test(`public duration edit preserves mode ${mode} ${after ? 'after' : 'before'} its same-tick onset`, async context => {
 		const { controller, pcm } = await midiControllerPcmFixture();
-		context.after(async () => { await controller.dispose(); });
+		context.after(async () => controller.dispose());
 		await controller.actions.project.importFiles([file(after ? [...on, ...control(mode)] : [...control(mode), ...on])]);
 		const clip = controller.project!.clips[0], note = readMidiClip(clip)!.notes[0];
 		assert.equal(note.durationFrames, after ? 1 : 96_000);
@@ -105,7 +105,7 @@ test('a mode on a separate controller-only track remains attached to its unique 
 
 for (const held of [false, true]) test(`shared-channel causal release keeps file import and regenerated PCM (sustain ${held})`, async context => {
 	const { controller, pcm } = await midiControllerPcmFixture();
-	context.after(async () => { await controller.dispose(); });
+	context.after(async () => controller.dispose());
 	const first = [...(held ? control(64, 127) : []), ...on, 0x87, 0x40, 255, 47, 0];
 	const second = [...control(123), 0, 0x90, 64, 100, 0x83, 0x60, 0x80, 64, 0, 0, 255, 47, 0];
 	const bytes = Uint8Array.from([77, 84, 104, 100, 0, 0, 0, 6, 0, 1, 0, 2, 1, 224,

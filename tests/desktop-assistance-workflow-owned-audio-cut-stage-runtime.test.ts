@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -28,6 +27,7 @@ import {
 import { defaultAssistanceWorkflowSettingsV1 } from
 	'../src/common/editor/assistance/workflow-settings-v1.ts';
 import { assistanceWorkflowFixture } from './helpers/assistance-workflow-fixture.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const MAXIMUM_BYTES = 64 * 1024 * 1024;
 
@@ -344,7 +344,7 @@ async function withTempDirectory(
 	prefix: string,
 	operation: (directory: string) => Promise<void>,
 ) {
-	const directory = await mkdtemp(join(tmpdir(), prefix));
+	const directory = await allocateTestTempDirectory(prefix);
 	try { await operation(directory); }
 	finally { await rm(directory, { recursive: true, force: true }); }
 }

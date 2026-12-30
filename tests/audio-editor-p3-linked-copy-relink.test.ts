@@ -19,7 +19,7 @@ for (const backend of ['memory', 'indexeddb'] as const) for (const mode of ['cha
 		const indexedDB = backend === 'indexeddb' ? createInstrumentedIndexedDB() : null;
 		const store = createProjectStore({ indexedDB: indexedDB as IDBFactory | null,
 			preferOpfs: false, databaseName: context.name, linkedOriginalPort: port });
-		context.after(async () => { await store.close(); }); await store.ready();
+		context.after(async () => store.close()); await store.ready();
 		const source = createAudioSource({ id: 'linked', storageKey: 'linked', mimeType: 'audio/wav', sampleRate: 48_000,
 			channelCount: 1, frameCount: 4096, chunkFrames: 65_536 });
 		await store.bindLinkedAudioOriginal('project', source, 'original_locator_00001', { expectedSnapshot: original });
