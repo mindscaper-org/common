@@ -7,6 +7,7 @@
 
 import { audacityXmlAttributes } from './audacity-binary-xml.js';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { finiteNumberOr } from '../foundation/scalar-admission.ts';
 
 export function nativeSpectrogramScale(value) { return ['linear', 'log', 'mel', 'bark', 'erb', 'period'][value] || 'mel'; }
 export function nativeSpectrogramWindow(value) { return ({ 2: 'hamming', 3: 'hann', 4: 'blackman' })[value] || 'hann'; }
@@ -24,7 +25,7 @@ export function lastAttribute(node, name, fallback) { return audacityXmlAttribut
 export function sampleFormatName(value) { return Number(value) === 0x00020001 ? 'int16' : Number(value) === 0x00040001 ? 'int24' : Number(value) === 0x0004000f ? 'float32' : 'unknown'; }
 export function displayMode(value) { return Number(value) === 1 ? 'spectrogram' : Number(value) === 2 ? 'multiview' : 'waveform'; }
 export function warn(state, message) { if (!state.warnings.includes(message)) state.warnings.push(message); }
-export function finite(value, fallback) { const number = Number(value); return Number.isFinite(number) ? number : fallback; }
+export function finite(value, fallback) { const number = Number(value); return finiteNumberOr(number, fallback); }
 export function positive(value, fallback) { const number = Number(value); return Number.isFinite(number) && number > 0 ? number : fallback; }
 export function optionalPositive(value) { const number = Number(value); return value != null && value !== '' && Number.isFinite(number) && number > 0 ? number : null; }
 export function nonNegative(value) { const number = Number(value); return Number.isFinite(number) && number >= 0 ? number : 0; }

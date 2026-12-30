@@ -33,6 +33,7 @@ import {
 	captureSpoolStableText as stableText,
 } from './capture-spool-validation.ts';
 import { encodedCaptureSpoolKey as spoolKey, ENCODED_CAPTURE_SPOOL_KEY_PREFIX as KEY_PREFIX } from './media-asset-chunk-schema.ts';
+import { sameJsonRepresentation } from '../../foundation/json-representation.ts';
 
 export type { CreateEncodedCaptureSpoolRequest } from './encoded-capture-spool-create.ts';
 const MAXIMUM_PACKETS = 1_000_000;
@@ -458,7 +459,7 @@ function assertSameOwnership(left: EncodedCaptureSpoolRecord, right: EncodedCapt
 
 function freezeRecord(value: EncodedCaptureSpoolRecord): EncodedCaptureSpoolRecord { return Object.freeze({ ...value }); }
 function sameRecord(left: EncodedCaptureSpoolRecord, right: EncodedCaptureSpoolRecord): boolean {
-	return JSON.stringify(left) === JSON.stringify(right);
+	return sameJsonRepresentation(left, right);
 }
 
 function spoolState(value: unknown): EncodedCaptureSpoolState {

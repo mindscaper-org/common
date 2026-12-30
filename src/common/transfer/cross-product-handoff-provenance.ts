@@ -8,6 +8,7 @@
 
 import { canonicalJsonSha256 } from '../canonical-json-sha256.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { sameJsonRepresentation } from '../foundation/json-representation.ts';
 
 export const CROSS_PRODUCT_HANDOFF_PROVENANCE_KEY =
 	'org.soundscaper.cross-product-handoff.v1' as const;
@@ -141,7 +142,7 @@ export function crossProductHandoffProvenanceMatchesReport(
 	try {
 		const held = admitCrossProductHandoffProvenance(value);
 		const expected = createCrossProductHandoffProvenanceFromReport(report);
-		return JSON.stringify(held) === JSON.stringify(expected);
+		return sameJsonRepresentation(held, expected);
 	} catch {
 		return false;
 	}

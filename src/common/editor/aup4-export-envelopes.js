@@ -14,6 +14,7 @@ import {
 	nonNegativeFrame,
 	positiveFrame,
 } from './aup4-export-values.js';
+import { arrayOrEmpty } from '../foundation/array-admission.ts';
 
 export const AUP4_CLIP_ENVELOPE_MAX = 4;
 
@@ -152,7 +153,7 @@ function adaptiveEnvelopePoints(boundaries, valueAt) {
 }
 
 function normalizedEnvelope(points, maximumFrame) {
-	return (Array.isArray(points) ? points : [])
+	return (arrayOrEmpty(points))
 		.filter((point) => Number.isFinite(Number(point?.frame)) && Number.isFinite(Number(point?.value)))
 		.map((point) => ({
 			frame: Math.max(0, Math.min(maximumFrame, Math.round(Number(point.frame)))),
@@ -187,7 +188,7 @@ function envelopeWithBoundaries(points) {
 }
 
 function normalizedFrameRanges(ranges, duration) {
-	const ordered = (Array.isArray(ranges) ? ranges : [])
+	const ordered = (arrayOrEmpty(ranges))
 		.map((range) => [
 			Math.max(0, Math.min(duration, Math.round(Number(range?.[0])))),
 			Math.max(0, Math.min(duration, Math.round(Number(range?.[1])))),

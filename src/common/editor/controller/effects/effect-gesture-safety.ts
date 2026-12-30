@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { sameJsonRepresentation } from '../../../foundation/json-representation.ts';
+
 export { createParameterGestureAdapter } from './internal/parameter-gesture-adapter.ts';
 export type { ParameterGestureSession } from './internal/parameter-gesture-adapter.ts';
 
@@ -23,5 +25,5 @@ export function effectParametersMatch(
 	left: Readonly<Record<string, unknown>>,
 	right: Readonly<Record<string, unknown>>,
 ): boolean {
-	return JSON.stringify(left) === JSON.stringify(right);
+	return sameJsonRepresentation(left, right);
 }

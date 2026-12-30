@@ -2,6 +2,7 @@
 
 import { LegacyAupError } from './aup-legacy-xml.ts';
 import { dataViewOf } from '../foundation/data-view.ts';
+import { finiteNumberOr } from '../foundation/scalar-admission.ts';
 
 const MIB = 1024 * 1024;
 const FLOAT32_BYTES = Float32Array.BYTES_PER_ELEMENT;
@@ -305,7 +306,7 @@ function signed24(view: DataView, offset: number, littleEndian: boolean): number
 }
 
 function finite(value: number): number {
-	return Number.isFinite(value) ? value : 0;
+	return finiteNumberOr(value, 0);
 }
 
 function limitError(

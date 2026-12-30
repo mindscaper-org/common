@@ -27,6 +27,7 @@ import type {
 	EncodedCaptureSpoolRecord,
 } from './encoded-capture-spool-repository.ts';
 import { withCaptureSpoolOperationLock } from './capture-spool-operation-lock.ts';
+import { sameJsonRepresentation } from '../../foundation/json-representation.ts';
 
 export const MAXIMUM_ENCODED_CAPTURE_PACKET_CHUNKS = 16;
 const MAXIMUM_PACKETS = 1_000_000;
@@ -335,5 +336,5 @@ function sameObservedRecord(
 	try { return sameRecord(normalizeRecord(value), expected); } catch { return false; }
 }
 function sameRecord(left: EncodedCaptureSpoolRecord, right: EncodedCaptureSpoolRecord): boolean {
-	return JSON.stringify(left) === JSON.stringify(right);
+	return sameJsonRepresentation(left, right);
 }

@@ -24,6 +24,7 @@ import {
 	type WebVcrUiSnapshot,
 } from '../web-vcr-ui-model.ts';
 import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
+import { finiteNumberOr } from '../../../foundation/scalar-admission.ts';
 
 interface WebVcrPreviewProps {
 	readonly copy: Readonly<Record<string, string | undefined>>;
@@ -276,7 +277,7 @@ function inputModifiers(value: Readonly<{
 }
 
 function clamp(value: number, minimum: number, maximum: number): number {
-	return clampNumber(Number.isFinite(value) ? value : 0, minimum, maximum);
+	return clampNumber(finiteNumberOr(value, 0), minimum, maximum);
 }
 
 export function assignWebVcrPreviewStream(

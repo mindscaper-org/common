@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { stringOr } from '../foundation/scalar-admission.ts';
+
 /** A published session report keeps the identity of the project it described. */
 export interface DeliveryReportOrigin {
 	readonly projectTitle: string | null;
@@ -12,7 +14,7 @@ export function rememberDeliveryReportOrigin(report: unknown, projectTitle: unkn
 		|| !('format' in report) || report.format !== 'delivery'
 		|| reportOrigins.has(report)) return;
 	reportOrigins.set(report, Object.freeze({
-		projectTitle: typeof projectTitle === 'string' ? projectTitle : null,
+		projectTitle: stringOr(projectTitle, null),
 	}));
 }
 

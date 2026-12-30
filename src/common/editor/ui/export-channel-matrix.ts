@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { finiteNumberOr } from '../../foundation/scalar-admission.ts';
+
 /**
  * The checkbox matrix behind Audacity's custom channel mapping.
  *
@@ -155,7 +157,7 @@ function readInputs(channel: unknown): readonly Readonly<{ channel: number; gain
 		const channelIndex = Number(record?.channel);
 		if (!Number.isSafeInteger(channelIndex) || channelIndex < 0) return [];
 		const gain = Number(record?.gain ?? 1);
-		return [{ channel: channelIndex, gain: Number.isFinite(gain) ? gain : 1 }];
+		return [{ channel: channelIndex, gain: finiteNumberOr(gain, 1) }];
 	});
 }
 

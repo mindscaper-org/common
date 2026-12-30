@@ -3,6 +3,7 @@
 import { normalizeBandDynamicsParams } from '../dynamics/definition.ts';
 import { BandCompressor, ComplementaryCrossover, validateChannels, validateGeometry, type BandDynamicsOptions } from '../dynamics/core.ts';
 import type { SelectionInputValidation } from '../../audacity-effects/pcm-channel-validation.ts';
+import { finiteNumberOr } from '../../../foundation/scalar-admission.ts';
 
 /** Three complementary bands, each with independent stereo-linked compression.
  * The mid band is the difference of the two low-pass outputs. At unity gains
@@ -67,7 +68,7 @@ function createProcessor({ sampleRate, channelCount, params = {} }: BandDynamics
 				let lowPower = 0; let midPower = 0; let highPower = 0;
 				for (let channel = 0; channel < channelCount; channel += 1) {
 					const value = input[channel]?.[frame] ?? 0;
-					dry[channel] = Number.isFinite(value) ? value : 0;
+					dry[channel] = finiteNumberOr(value, 0);
 					if (collectAnalysis) analysisInputPeak = Math.max(analysisInputPeak, Math.abs(dry[channel]));
 					const low = lower.low(dry[channel], channel);
 					const lowMid = upper.low(dry[channel], channel);

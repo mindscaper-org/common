@@ -30,6 +30,7 @@ import {
 } from './local-assistance-audio-acceptance-authority.ts';
 import type { LocalAssistanceRangeLabelAuthority } from './local-assistance-range-label-acceptance.ts';
 import { isFiniteNumber } from '../../../../foundation/scalar-admission.ts';
+import { sameJsonRepresentation } from '../../../../foundation/json-representation.ts';
 
 const TRACK_EXTENSION_KEY = 'org.soundscaper.assistance-reactions-v1';
 const PANNs_MODEL_ID = 'panns-cnn10';
@@ -115,7 +116,7 @@ export function createLocalAssistanceReactionReviewSession(
 			assertSameFence(request.fence, current.fence);
 			assertReviewWithinSelection(request.review, current);
 			const currentTrack = current.tracks.find(({ id }) => id === trackId) ?? null;
-			if (!same(currentTrack, existing)) throw new AssistanceProposalStaleError();
+			if (!sameJsonRepresentation(currentTrack, existing)) throw new AssistanceProposalStaleError();
 			if (selected.size === 0) {
 				selectedProposalIds = Object.freeze([]);
 				phase = 'accepted';
@@ -159,7 +160,7 @@ function assertRequestCurrent(
 	threshold: number,
 ): void {
 	const refreshed = normalizeRequest(requestValue);
-	if (!same(refreshed, expected) || normalizeThreshold(optionsValue) !== threshold) {
+	if (!sameJsonRepresentation(refreshed, expected) || normalizeThreshold(optionsValue) !== threshold) {
 		throw new AssistanceProposalStaleError();
 	}
 }
@@ -353,7 +354,7 @@ function assertCurrentState(
 	const current = normalizeAuthority(dependencies.currentAuthority());
 	assertSameFence(fence, current.fence);
 	const track = current.tracks.find(({ id }) => id === trackId) ?? null;
-	if (!same(track, existing)) throw new AssistanceProposalStaleError();
+	if (!sameJsonRepresentation(track, existing)) throw new AssistanceProposalStaleError();
 }
 
 function reactionTrackId(fence: AssistanceSelectionFence): string {
@@ -381,7 +382,7 @@ function trackExtension(fence: AssistanceSelectionFence): DataRecord {
 function ownedTrack(track: DataRecord, fence: AssistanceSelectionFence): boolean {
 	if (track.type !== 'label') return false;
 	const extensions = dataRecord(track.opaqueExtensions);
-	return same(extensions?.[TRACK_EXTENSION_KEY], trackExtension(fence));
+	return sameJsonRepresentation(extensions?.[TRACK_EXTENSION_KEY], trackExtension(fence));
 }
 
 function normalizeThreshold(value: AssistanceReactionProposalOptions): number {
@@ -401,7 +402,7 @@ function normalizeThreshold(value: AssistanceReactionProposalOptions): number {
 }
 
 function assertSameFence(left: AssistanceSelectionFence, right: AssistanceSelectionFence): void {
-	if (!same(left, right)) throw new AssistanceProposalStaleError();
+	if (!sameJsonRepresentation(left, right)) throw new AssistanceProposalStaleError();
 }
 
 function validateDependencies(value: LocalAssistanceReactionDependencies): void {
@@ -435,8 +436,4 @@ function safeAdd(left: number, right: number, label: string): number {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError(`The ${label} is invalid.`);
 	return result;
-}
-
-function same(left: unknown, right: unknown): boolean {
-	return JSON.stringify(left) === JSON.stringify(right);
 }

@@ -320,7 +320,7 @@ export function createAudacityActionRuntime(controller, options = {}) {
 			toggleStatusbar: () => ui.toggleFlag('statusbar'),
 			toggleTrackHeaderDrawer: () => ui.toggleFlag('trackHeaderDrawer'),
 			toggleMasterTrack: () => controllerActions.preferences.update({
-				view: { showMasterTrack: !Boolean(snapshot().preferences?.view?.showMasterTrack) },
+				view: { showMasterTrack: !snapshot().preferences?.view?.showMasterTrack },
 			}),
 			configure: () => openSurface('preferences', { section: 'workspace' }),
 			fullscreen: () => ui.issue('toggle-fullscreen'),

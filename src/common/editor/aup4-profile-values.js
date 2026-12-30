@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { annotateFormatFileFailure } from './format-file-parser-failure.ts';
+import { finiteNumberOr } from '../foundation/scalar-admission.ts';
 
 // The Audacity 4 database and document profile constants, the error the AUP4
 // surfaces raise, and the scalar guards every AUP4 value is validated through.
@@ -60,7 +61,7 @@ export function positiveRate(value) {
 	return Math.round(rate);
 }
 
-export function finite(value, fallback) { const number = Number(value); return Number.isFinite(number) ? number : fallback; }
+export function finite(value, fallback) { const number = Number(value); return finiteNumberOr(number, fallback); }
 export function finiteInRange(value, minimum, maximum, fallback) { const number = Number(value); return Number.isFinite(number) && number >= minimum && number <= maximum ? number : fallback; }
 /** Restore an imported fader while the track is empty and its editing value is unchanged. */
 export function aup4TrackGainForExport(track) {

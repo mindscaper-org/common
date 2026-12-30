@@ -8,6 +8,7 @@ import {
 	sealDeliveryReport,
 } from './delivery-report.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { arrayOrEmpty } from '../foundation/array-admission.ts';
 
 /**
  * Planning for trim-media: which parts of each source the project still needs.
@@ -407,7 +408,7 @@ function referencedDuration(clip: Readonly<Record<string, unknown>>): number {
 }
 
 function asRecords(value: unknown): readonly Readonly<Record<string, unknown>>[] {
-	return (Array.isArray(value) ? value : [])
+	return (arrayOrEmpty(value))
 		.filter((entry): entry is Readonly<Record<string, unknown>> => Boolean(entry) && typeof entry === 'object');
 }
 

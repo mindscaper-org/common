@@ -10,6 +10,7 @@ import {
 } from './sound-visualizer-spectrum-windows.ts';
 import { clamp as clampNumber, clampUpperFirst } from '../foundation/number-clamp.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { finiteNumberOr } from '../foundation/scalar-admission.ts';
 
 export type SoundVisualizerMode = 'waveform' | 'spectrum';
 
@@ -296,5 +297,5 @@ function safeFrame(value: number, name: string): number {
 }
 
 function finiteSample(value: number | undefined): number {
-	return Number.isFinite(value) ? Number(value) : 0;
+	return finiteNumberOr(value, 0);
 }

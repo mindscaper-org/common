@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { dataViewOf } from '../foundation/data-view.ts';
+import { finiteNumberOr } from '../foundation/scalar-admission.ts';
 
 /** Write mapped planar WAV samples into the codec bridge's frame-major f32le carrier. */
 
@@ -68,7 +69,7 @@ export function writeInterleavedFloat32Pcm(
 			for (let frame = 0; frame < frameCount; frame += 1) {
 				for (let channel = 0; channel < channelCount; channel += 1) {
 					const sample = channels[channel]![frame]!;
-					samples[offset++] = Number.isFinite(sample) ? sample : 0;
+					samples[offset++] = finiteNumberOr(sample, 0);
 				}
 			}
 		}

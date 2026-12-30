@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { EncodedCaptureSpoolRecord } from './encoded-capture-spool-repository.ts';
+import { sameJsonRepresentation } from '../../foundation/json-representation.ts';
 
 /** Validate the only backward CAS allowed by capture storage: one unacknowledged append. */
 function assertEncodedCaptureAcknowledgedPrefix(
@@ -27,7 +28,7 @@ export async function restoreEncodedCaptureAcknowledgedPrefix(
 	assertEncodedCaptureAcknowledgedPrefix(current, acknowledged);
 	if (!await ports.replace()) {
 		const observed = await ports.load();
-		if (!observed || JSON.stringify(observed) !== JSON.stringify(acknowledged)) {
+		if (!observed || !sameJsonRepresentation(observed, acknowledged)) {
 			throw new Error('Encoded capture ownership changed before acknowledged-prefix repair.');
 		}
 	}

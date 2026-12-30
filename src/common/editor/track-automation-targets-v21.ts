@@ -15,7 +15,8 @@ import { projectStripPanAvailable } from './terminal-channel-widths.ts';
 import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
-import { isFiniteNumber } from '../foundation/scalar-admission.ts';
+import { isFiniteNumber, finiteNumberOr } from '../foundation/scalar-admission.ts';
+import { arrayOrEmpty } from '../foundation/array-admission.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 
@@ -337,7 +338,7 @@ function humanize(value: string): string {
 }
 
 function unit(value: number): number {
-	return clampNumber(Number.isFinite(value) ? value : 0, 0, 1);
+	return clampNumber(finiteNumberOr(value, 0), 0, 1);
 }
 
 function record(value: unknown): DataRecord | null {
@@ -351,7 +352,7 @@ function records(value: unknown): readonly DataRecord[] {
 }
 
 function array(value: unknown): readonly unknown[] {
-	return Array.isArray(value) ? value : [];
+	return arrayOrEmpty(value);
 }
 
 function own(value: DataRecord | null, key: string): unknown {

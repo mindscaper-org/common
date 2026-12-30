@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { normalizeBcp47Locale } from '../../i18n/locale.js';
 import { loadTranslationCatalog } from '../../i18n/translation-catalog.js';
 import { resolveEditorCopyScope } from '../../i18n/editor-copy-scope.ts';
+import { stringOr } from '../../foundation/scalar-admission.ts';
 
 type ScopeLoader = (locale: string, options: Readonly<{ englishCopy: Readonly<Record<string, string>> }>) => Promise<Readonly<Record<string, string>> | null>;
 
@@ -12,7 +13,7 @@ export function useTranslationScope<Catalog extends Readonly<Record<string, stri
 	owner: string, defaults: Catalog, candidate: unknown, publishedCopy: Readonly<Record<string, unknown>>,
 	loadCatalog: ScopeLoader = loadTranslationCatalog,
 ): Readonly<Catalog> {
-	const locale = normalizeBcp47Locale(typeof candidate === 'string' ? candidate : 'en');
+	const locale = normalizeBcp47Locale(stringOr(candidate, 'en'));
 	const englishCopy = useMemo(() => Object.fromEntries(Object.entries(defaults)
 		.map(([key, source]) => [`ui.${owner}.${key}`, source])), [defaults, owner]);
 	const [loaded, setLoaded] = useState<{

@@ -13,6 +13,7 @@ import { normalizeAutomationLaneV21 } from './automation-lane-v21.ts';
 import { clipEffectControlTrackIds } from './clip-effect-control-tracks.ts';
 import type { EngineProject } from './engine/types.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { arrayOrEmpty } from '../foundation/array-admission.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 
@@ -49,7 +50,7 @@ export function createExportClipProject<Project extends object>(projectValue: Pr
 	}
 	const snapshot = {
 		...project,
-		...(!!mixer && { mixer: mixer.graph, automationLanes: (Array.isArray(lanes) ? lanes : []).filter(value => {
+		...(!!mixer && { mixer: mixer.graph, automationLanes: (arrayOrEmpty(lanes)).filter(value => {
 			const { address } = normalizeAutomationLaneV21(value);
 			return address.kind !== 'edge' || mixer.retainedEdges.has(address.edgeId);
 		}) }),

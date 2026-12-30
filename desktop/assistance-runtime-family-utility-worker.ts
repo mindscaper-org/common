@@ -16,6 +16,7 @@ import {
 	validateAssistanceRuntimeFamilyHostMessageV1,
 	validateAssistanceRuntimeFamilyProcessMessageV1,
 } from './assistance-runtime-family-process-protocol.ts';
+import { sameJsonRepresentation } from '../src/common/foundation/json-representation.ts';
 
 export interface AssistanceRuntimeFamilyInnerWorker {
 	readonly completion: Promise<unknown>;
@@ -97,7 +98,7 @@ export function createAssistanceRuntimeFamilyUtilityWorker(
 	async function initialize(expected: AssistanceRuntimeFamilyDescriptor): Promise<void> {
 		try {
 			const verified = validateAssistanceRuntimeFamilyDescriptorV1(await verifyDescriptor(expected));
-			if (JSON.stringify(verified) !== JSON.stringify(expected)) {
+			if (!sameJsonRepresentation(verified, expected)) {
 				throw new Error('The utility process reopened a different runtime-family payload.');
 			}
 			if (phase !== 'initializing') return;

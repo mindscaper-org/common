@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { stringOr } from '../foundation/scalar-admission.ts';
+
 /**
  * Structured-clone-safe failure transport shared by the request/response worker
  * backends. Workers flatten thrown errors into plain objects that survive
@@ -32,7 +34,7 @@ export function serializeWorkerError(
 	};
 	for (const field of extraFields) {
 		const value = source?.[field];
-		serialized[field] = typeof value === 'string' ? value : '';
+		serialized[field] = stringOr(value, '');
 	}
 	return serialized as SerializedWorkerError;
 }

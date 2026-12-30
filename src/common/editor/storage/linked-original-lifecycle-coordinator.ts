@@ -24,6 +24,7 @@ import {
 	type LinkedOriginalBindingPublicationResult,
 	type LinkedOriginalTransientBindingReference,
 } from './linked-original-transient-binding-reference.ts';
+import { stringOr } from '../../foundation/scalar-admission.ts';
 
 const MAXIMUM_PENDING_REFERENCES = 128;
 const MAXIMUM_TRANSIENT_SOURCE_IDS = 100_000;
@@ -205,7 +206,7 @@ export class LinkedOriginalLifecycleCoordinator {
 		projectIdOrOperation: string | (() => PromiseLike<Value> | Value),
 		requestedOperation?: () => PromiseLike<Value> | Value,
 	): Promise<Value> {
-		const projectId = typeof projectIdOrOperation === 'string' ? projectIdOrOperation : null;
+		const projectId = stringOr(projectIdOrOperation, null);
 		const operation = typeof projectIdOrOperation === 'function'
 			? projectIdOrOperation
 			: requestedOperation;

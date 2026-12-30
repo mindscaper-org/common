@@ -1,10 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isObjectValue } from '../../foundation/object-value.ts';
+import { stringOr } from '../../foundation/scalar-admission.ts';
 
 /** Stable through command publications, and retired by every project activation. */
 export function editorProjectEditSessionKey(controller: unknown, projectId: unknown): string {
-	const id = typeof projectId === 'string' ? projectId : null;
+	const id = stringOr(projectId, null);
 	if (!isRecord(controller) || typeof controller.captureProjectGeneration !== 'function') {
 		return JSON.stringify([id, null]);
 	}

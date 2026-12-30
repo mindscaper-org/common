@@ -28,6 +28,7 @@ import {
 } from './preview.ts';
 import { frequencyWaveformPaletteColor, type FrequencyWaveformTheme } from './frequency-waveform-palette.ts';
 import { clamp, clampUpperFirst } from '../../../foundation/number-clamp.ts';
+import { finiteNumberOr } from '../../../foundation/scalar-admission.ts';
 
 type FrequencyBandName = 'low' | 'mid' | 'high';
 
@@ -409,7 +410,7 @@ function bucketRange(length: number, blockSize: number, startFrame: number, endF
 
 function finiteSample(value: unknown): number {
 	const sample = Number(value);
-	return Number.isFinite(sample) ? sample : 0;
+	return finiteNumberOr(sample, 0);
 }
 
 function localFrame(value: unknown, durationFrames: number, name: string): number {

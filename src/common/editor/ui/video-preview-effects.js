@@ -21,6 +21,7 @@ import { BLACK_WHITE_MIX_EFFECT_TYPE_V1, BLACK_WHITE_MIX_EFFECT_CODE_V1, blackWh
 import { HSL_MIXER_EFFECT_TYPE_V1, HSL_MIXER_EFFECT_CODE_V1, hslMixerPreviewPassV1 } from '../video-hsl-mixer-v1.ts';
 import { CURVES_EFFECT_CODES_V1, curvesPreviewPassV1, isCurvesEffectTypeV1 } from '../video-curves-v1.ts';
 import { COLOR_WHEELS_EFFECT_TYPE_V1, COLOR_WHEELS_EFFECT_CODE_V1, colorWheelsPreviewPassV1 } from '../video-color-wheels-v1.ts';
+import { finiteNumberOr } from '../../foundation/scalar-admission.ts';
 
 export { MAX_GAUSSIAN_BLUR_PAIR_COUNT } from './video-preview-effects-shader.js';
 
@@ -70,7 +71,7 @@ export const EFFECT_CODES = Object.freeze({
 
 export function finiteNumber(value, fallback) {
 	const number = Number(value);
-	return Number.isFinite(number) ? number : fallback;
+	return finiteNumberOr(number, fallback);
 }
 
 function gaussianBlurKernel(sigma) {

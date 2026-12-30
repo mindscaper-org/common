@@ -47,6 +47,7 @@ import type { AudioEditorCommand } from '../../commands/protocol.ts';
 import type { TrimPcmStore, prepareTrimManagedPcm } from './internal/trim-media-managed-pcm.ts';
 import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 import { isFiniteNumber } from '../../../foundation/scalar-admission.ts';
+import { arrayOrEmpty } from '../../../foundation/array-admission.ts';
 
 type ManagedPcmTrim = Awaited<ReturnType<typeof prepareTrimManagedPcm>>;
 
@@ -346,7 +347,7 @@ function projectSources(
 	project: Readonly<Record<string, unknown>>,
 ): readonly Readonly<Record<string, unknown>>[] {
 	const sources = project?.sources;
-	return (Array.isArray(sources) ? sources : []).filter(
+	return (arrayOrEmpty(sources)).filter(
 		(value): value is Readonly<Record<string, unknown>> => Boolean(value) && typeof value === 'object',
 	);
 }

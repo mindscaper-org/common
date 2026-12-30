@@ -180,7 +180,7 @@ export function createAudacityAnnotationImport(
 			candidates.push(geometry.region
 				? { ...common, kind: 'region', anchor: 'sample', startFrame: geometry.startFrame, endFrame: geometry.endFrame }
 				: { ...common, kind: 'marker', anchor: 'sample', positionFrame: geometry.startFrame });
-			if (Boolean(track.selected) || Boolean(label.selected)) selectedAnnotationIds.push(id);
+			if (track.selected || label.selected) selectedAnnotationIds.push(id);
 		}
 	}
 	const annotations = createTimelineAnnotationsV11(candidates, {

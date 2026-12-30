@@ -8,6 +8,7 @@ import {
 } from '../../../../assistance/proposal-session.ts';
 import type { AssistanceWorkflowV1 } from '../../../../assistance/workflow.ts';
 import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
+import { sameJsonRepresentation } from '../../../../../foundation/json-representation.ts';
 
 export type LocalAssistanceGuidedSupportedWorkflowId = 'transcribe-captions' | 'clean-filler-silence'
 	| 'identify-speakers' | 'enhance-dialogue' | 'reduce-reverb' | 'separate-dialogue-music-effects'
@@ -72,5 +73,5 @@ export function exactRecord(
 }
 
 export function same(left: unknown, right: unknown): boolean {
-	return JSON.stringify(left) === JSON.stringify(right);
+	return sameJsonRepresentation(left, right);
 }

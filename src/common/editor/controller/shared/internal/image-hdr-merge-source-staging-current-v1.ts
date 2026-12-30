@@ -5,6 +5,7 @@ import { IMAGE_HDR_INPUT_LIMITS_V1 } from '../../../imaging/image-hdr-merge-cont
 import { LinearDevelopOwnerV1 } from '../../../imaging/image-develop-linear-owner-v1.ts';
 import { checkRepairSignalV1 } from '../../../imaging/pixel-frame-repair-lifetime-v1.ts';
 import type { ImageHdrPixelStagingHandleV1, ImageHdrPixelStagingStoreV1 } from '../../../storage/image-hdr-pixel-staging-v1.ts';
+import { sameJsonRepresentation } from '../../../../foundation/json-representation.ts';
 
 export const HDR_MERGE_PHASE_BYTES_CURRENT_V1 = 1024 * 1024 * 1024;
 const CHUNK = 1024 * 1024, RESERVE = 32 * CHUNK;
@@ -16,7 +17,7 @@ const SIZE = Object.getOwnPropertyDescriptor(ArrayBuffer.prototype, 'byteLength'
 export function captureHdrCanonicalFrameCurrentV1(value: unknown, descriptor: Readonly<PixelFrameDescriptorV1>, originalBytes: number,
 	heldGuideBytes: number, signal?: AbortSignal): Readonly<{ frame: PixelFrameV1; physicalBytes: number; check(): void }> {
 	const rawDescriptor = readPixelFrameDescriptorV1(field(value as Readonly<Record<string, unknown>>, 'descriptor', 'HDR canonical frame'));
-	if (JSON.stringify(rawDescriptor) !== JSON.stringify(descriptor)) throw new RangeError('HDR canonical source differs from its captured descriptor.');
+	if (!sameJsonRepresentation(rawDescriptor, descriptor)) throw new RangeError('HDR canonical source differs from its captured descriptor.');
 	const raw = record(value, 'HDR canonical frame', ['descriptor', 'pixels']);
 	const admitted = readPixelFrameV1({ descriptor, pixels: field(raw, 'pixels', 'HDR canonical frame') }, IMAGE_HDR_INPUT_LIMITS_V1);
 	if (admitted.descriptor.sampleFormat === 'float32') throw new RangeError('HDR requires canonical byte or word Originals, not derived Float32 processing.');

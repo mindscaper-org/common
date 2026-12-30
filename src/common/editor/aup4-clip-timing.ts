@@ -3,6 +3,7 @@
 import { audacityXmlAttribute } from './audacity-binary-xml.js';
 import { booleanValue } from './aup4-conversion-values.js';
 import { secondsToSampleFrame } from './timeline-time.ts';
+import { finiteNumberOr } from '../foundation/scalar-admission.ts';
 
 type AudacityXmlNode = Parameters<typeof audacityXmlAttribute>[0];
 const readAttribute = audacityXmlAttribute as (
@@ -126,7 +127,7 @@ export function readAup4ClipTiming(
 
 function finite(value: unknown, fallback: number): number {
 	const number = Number(value);
-	return Number.isFinite(number) ? number : fallback;
+	return finiteNumberOr(number, fallback);
 }
 
 function positive(value: unknown, fallback: number): number {

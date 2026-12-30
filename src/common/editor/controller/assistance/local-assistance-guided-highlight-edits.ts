@@ -14,6 +14,7 @@ import {
 	reviewLocalAssistanceSelectedVideoSourceTimeDescriptorV1,
 	type LocalAssistanceSelectedVideoSourceTimeDescriptorV1,
 } from './local-assistance-selected-video-source-time.ts';
+import { sameJsonRepresentation } from '../../../foundation/json-representation.ts';
 
 type Crop = AssistanceOwnedHighlightCropKeyframeV1['crop'];
 
@@ -126,13 +127,13 @@ export function validateLocalAssistanceGuidedHighlightDraftV1(
 	const sourceTimeAuthority = reviewLocalAssistanceSelectedVideoSourceTimeDescriptorV1(
 		sourceTimeAuthorityValue,
 	);
-	if (!same(original.targetAspect, draft.targetAspect)
+	if (!sameJsonRepresentation(original.targetAspect, draft.targetAspect)
 		|| draft.proposals.length !== original.proposals.length) {
 		throw new TypeError('A Guided highlight draft changed proposal-set authority.');
 	}
 	for (const [index, candidate] of draft.proposals.entries()) {
 		const base = original.proposals[index]!;
-		if (candidate.id !== base.id || !same(invariant(candidate), invariant(base))) {
+		if (candidate.id !== base.id || !sameJsonRepresentation(invariant(candidate), invariant(base))) {
 			throw new TypeError('A Guided highlight draft cannot rewrite authenticated evidence authority.');
 		}
 		if (candidate.startFrame < base.startFrame || candidate.endFrame > base.endFrame
@@ -243,8 +244,4 @@ function invariant(proposal: AssistanceOwnedHighlightProposalsV1['proposals'][nu
 		hook: proposal.hook, chapters: proposal.chapters, explanation: proposal.explanation,
 		selected: proposal.selected, videoOccurrenceId: proposal.videoOccurrenceId,
 		audioOccurrenceId: proposal.audioOccurrenceId };
-}
-
-function same(left: unknown, right: unknown): boolean {
-	return JSON.stringify(left) === JSON.stringify(right);
 }

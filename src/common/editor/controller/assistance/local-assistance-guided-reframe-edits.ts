@@ -11,6 +11,7 @@ import type {
 import type {
 	AssistanceReframePathKeyframeV1,
 } from '../../assistance/visual-semantic-results-v1.ts';
+import { sameJsonRepresentation } from '../../../foundation/json-representation.ts';
 
 type Crop = AssistanceReframePathKeyframeV1['crop'];
 
@@ -42,7 +43,7 @@ export function setLocalAssistanceGuidedReframeCropV1(
 	const keyframes = draft.path.keyframes.map((keyframe) => {
 		if (keyframe.sourceFrame !== sourceFrame) return keyframe;
 		found = true;
-		if (same(keyframe.crop, crop)) return keyframe;
+		if (sameJsonRepresentation(keyframe.crop, crop)) return keyframe;
 		return { ...keyframe, authority: 'center' as const, trackIds: [], crop: { ...crop } };
 	});
 	if (!found) throw new RangeError('A Guided Reframe crop must edit an admitted keyframe.');
@@ -55,9 +56,9 @@ export function validateLocalAssistanceGuidedReframeDraftV1(
 ): AssistanceOwnedReframePathV1 {
 	const original = reframe(originalValue);
 	const draft = reframe(draftValue);
-	if (!same(original.authority, draft.authority)
-		|| !same(original.fallbackChain, draft.fallbackChain)
-		|| !same(original.path.targetAspect, draft.path.targetAspect)
+	if (!sameJsonRepresentation(original.authority, draft.authority)
+		|| !sameJsonRepresentation(original.fallbackChain, draft.fallbackChain)
+		|| !sameJsonRepresentation(original.path.targetAspect, draft.path.targetAspect)
 		|| original.path.keyframes.length !== draft.path.keyframes.length
 		|| original.path.keyframes.some(({ sourceFrame }, index) => (
 			draft.path.keyframes[index]?.sourceFrame !== sourceFrame
@@ -67,9 +68,9 @@ export function validateLocalAssistanceGuidedReframeDraftV1(
 	for (const [index, keyframe] of draft.path.keyframes.entries()) {
 		const authenticated = original.path.keyframes[index]!;
 		assertTargetAspect(draft, keyframe.crop);
-		if (same(authenticated.crop, keyframe.crop)) {
+		if (sameJsonRepresentation(authenticated.crop, keyframe.crop)) {
 			if (keyframe.authority !== authenticated.authority
-				|| !same(keyframe.trackIds, authenticated.trackIds)) {
+				|| !sameJsonRepresentation(keyframe.trackIds, authenticated.trackIds)) {
 				throw new TypeError('A Guided Reframe draft forged keyframe evidence authority.');
 			}
 		} else if (keyframe.authority !== 'center' || keyframe.trackIds.length !== 0) {
@@ -97,8 +98,4 @@ function reframe(value: unknown): AssistanceOwnedReframePathV1 {
 		throw new TypeError('The Guided Reframe draft changed transform identity.');
 	}
 	return reviewed.outputs['reframe-path'];
-}
-
-function same(left: unknown, right: unknown): boolean {
-	return JSON.stringify(left) === JSON.stringify(right);
 }

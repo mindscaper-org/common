@@ -16,6 +16,7 @@ import {
 	throwIfAborted,
 } from './ffmpeg-runtime-response.ts';
 import { isObjectValue } from '../foundation/object-value.ts';
+import { sameJsonRepresentation } from '../foundation/json-representation.ts';
 
 const SHA256_PATTERN = /^[a-f\d]{64}$/u;
 const RUNTIME_FILE_NAMES = Object.freeze(FFMPEG_RUNTIME_FILES.map(({ name }) => name));
@@ -485,7 +486,7 @@ function plainObject(value: unknown, label: string): Record<string, unknown> {
 function exactKeys(value: Record<string, unknown>, expected: readonly string[], label: string): void {
 	const actual = Object.keys(value).sort();
 	const normalized = [...expected].sort();
-	if (JSON.stringify(actual) !== JSON.stringify(normalized)) {
+	if (!sameJsonRepresentation(actual, normalized)) {
 		throw new Error(`${label} has unknown or missing fields.`);
 	}
 }

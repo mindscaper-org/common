@@ -3,6 +3,7 @@
 import { normalizeAutomationLaneV21 } from '../../../automation-lane-v21.ts';
 import { defaultMixerChannelMapV21, normalizeMixerGraphV21, type MixerEdgeV21 } from '../../../mixer-graph-v21.ts';
 import { isSoundscaperProductionProject } from '../../../project-schema-version.ts';
+import { sameJsonRepresentation } from '../../../../foundation/json-representation.ts';
 
 /** A merged stereo strip can retain only one shared outgoing graph. */
 export function monoMergeRoutingCompatible(
@@ -35,7 +36,7 @@ export function monoMergeRoutingCompatible(
 	const routes = (trackId: string) => graph.edges.filter(edge => edge.source.kind === 'track' && edge.source.id === trackId && !removedDetector(edge))
 		.map(route).sort();
 	const left = routes(leftTrackId), right = routes(rightTrackId);
-	if (left.includes(null) || right.includes(null) || JSON.stringify(left) !== JSON.stringify(right)) return false;
+	if (left.includes(null) || right.includes(null) || !sameJsonRepresentation(left, right)) return false;
 	return graph.vcas.every(vca => vca.members.some(member => member.kind === 'track' && member.id === leftTrackId)
 		=== vca.members.some(member => member.kind === 'track' && member.id === rightTrackId));
 }

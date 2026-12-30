@@ -42,6 +42,7 @@ import type { AssistanceRuntimeFamilyWorkerExecutionContext } from
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 import { isFiniteNumber } from '../src/common/foundation/scalar-admission.ts';
+import { sameJsonRepresentation } from '../src/common/foundation/json-representation.ts';
 
 type RuntimeLoader = (entrypoint: string) => PromiseLike<AssistanceOnnxRuntimeModuleV1>;
 
@@ -312,7 +313,7 @@ function exactOutputs(
 }
 
 function assertExactNames(actual: readonly string[], expected: readonly string[], kind: string): void {
-	if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+	if (!sameJsonRepresentation(actual, expected)) {
 		throw new TypeError(`The wav2vec2 ONNX graph ${kind} signature is invalid.`);
 	}
 }

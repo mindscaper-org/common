@@ -19,6 +19,7 @@ import {
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 import { isObjectValue } from '../src/common/foundation/object-value.ts';
 import { thrownValueMessage } from '../src/common/foundation/thrown-value-message.ts';
+import { stringOr } from '../src/common/foundation/scalar-admission.ts';
 
 export const VAMP_ANALYZER_SCAN_STATUSES = Object.freeze([
 	'scanned', 'root-oversized', 'unsupported-format', 'root-unreadable',
@@ -304,7 +305,7 @@ function scanFaultReason(error: unknown): string | null {
 function errorCode(error: unknown): string | null {
 	if (!isObjectValue(error)) return null;
 	const code = (error as { readonly code?: unknown }).code;
-	return typeof code === 'string' ? code : null;
+	return stringOr(code, null);
 }
 
 function admitRequest(

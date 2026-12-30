@@ -8,6 +8,8 @@
 			],
 			"nodeTests": [
 				"tests/foundation-closed-domain-value.test.ts",
+				"tests/foundation-array-admission.test.ts",
+				"tests/foundation-json-representation.test.ts",
 				"tests/audio-editor-abort-error.test.ts",
 				"tests/audio-editor-abort-race.test.ts",
 				"tests/foundation-abort-contracts.test.ts",
@@ -29,8 +31,10 @@
 			"publicFiles": [
 				"src/common/foundation/abort-error.ts",
 				"src/common/foundation/abort-race.ts",
+				"src/common/foundation/array-admission.ts",
 				"src/common/foundation/closed-domain-value.ts",
 				"src/common/foundation/data-view.ts",
+				"src/common/foundation/json-representation.ts",
 				"src/common/foundation/non-array-object.ts",
 				"src/common/foundation/number-clamp.ts",
 				"src/common/foundation/object-value.ts",

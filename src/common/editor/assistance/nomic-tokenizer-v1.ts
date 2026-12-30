@@ -5,6 +5,7 @@
 import type { AssistanceTokenizerV1 } from './transcript-indexing-v1.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { sameJsonRepresentation } from '../../foundation/json-representation.ts';
 
 export const ASSISTANCE_NOMIC_EMBEDDING_DIMENSIONS = 768 as const;
 
@@ -354,7 +355,7 @@ function array(value: unknown, label: string): readonly unknown[] {
 }
 
 function sameArray(value: unknown, expected: readonly unknown[]): boolean {
-	return Array.isArray(value) && JSON.stringify(value) === JSON.stringify(expected);
+	return Array.isArray(value) && sameJsonRepresentation(value, expected);
 }
 
 function specialTemplate(value: unknown, id: string, typeId: number): boolean {

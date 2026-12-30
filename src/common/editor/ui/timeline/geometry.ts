@@ -5,6 +5,7 @@ import { CLIP_HEADER_HEIGHT, isClipCollapsed } from '@soundscaper/design-system/
 import type { WaveformRulerFormat } from '../../waveform-display-preferences.ts';
 import type { SpectrogramScale } from './spectrogram-scale.ts';
 import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
+import { finiteNumberOr } from '../../../foundation/scalar-admission.ts';
 
 export type { WaveformRulerFormat } from '../../waveform-display-preferences.ts';
 export { normalizeSpectrogramScale, type SpectrogramScale } from './spectrogram-scale.ts';
@@ -46,7 +47,7 @@ export function audioEditorClipBodyGeometry(trackHeight: number): Readonly<{
 	top: number;
 	height: number;
 }> {
-	const height = Math.max(0, Number.isFinite(trackHeight) ? trackHeight : 0);
+	const height = Math.max(0, finiteNumberOr(trackHeight, 0));
 	const top = !isClipCollapsed(height)
 		? Math.min(CLIP_HEADER_HEIGHT, height)
 		: 0;
@@ -183,7 +184,7 @@ export function dbToLinear(value: number): number {
 }
 
 export function meterPercent(dbfs: number | null | undefined): number {
-	const value = Number.isFinite(dbfs) ? Number(dbfs) : -60;
+	const value = finiteNumberOr(dbfs, -60);
 	return (clampNumber(value, -60, 0) + 60) / 60 * 100;
 }
 

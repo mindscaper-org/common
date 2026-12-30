@@ -4,6 +4,7 @@ import { normalizePcmEncoderDither, pcmDitherNoise } from './pcm-dither.js';
 import { createAiffId3Chunk } from './id3-metadata.js';
 import { createAiffMarkChunk } from './aiff-markers.ts';
 import { clamp as clampNumber } from '../foundation/number-clamp.ts';
+import { finiteNumberOr } from '../foundation/scalar-admission.ts';
 
 const AIFF_VERSION_1 = 0xa2805140;
 const UINT32_MAX = 0xffffffff;
@@ -257,7 +258,7 @@ export function encodeIeeeExtended80(value) {
 
 function writeSample(view, offset, value, bitDepth, scale, floatingPoint, littleEndian, dither, random, channel, ditherState) {
 	if (floatingPoint) {
-		view.setFloat32(offset, Number.isFinite(value) ? value : 0, false);
+		view.setFloat32(offset, finiteNumberOr(value, 0), false);
 		return offset + 4;
 	}
 	const sample = Number.isFinite(value) ? clampNumber(value, -1, 1) : 0;

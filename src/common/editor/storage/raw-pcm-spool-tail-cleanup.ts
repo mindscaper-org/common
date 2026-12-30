@@ -6,6 +6,7 @@ import {
 	recoverCaptureSpoolTailCleanup,
 } from './capture-spool-tail-cleanup-repository.ts';
 import type { RawPcmSpoolRecord } from './raw-pcm-spool-repository.ts';
+import { sameJsonRepresentation } from '../../foundation/json-representation.ts';
 
 const MAXIMUM_CAS_ATTEMPTS = 32;
 
@@ -37,7 +38,7 @@ export async function prepareRawPcmSpoolTail(
 	for (let attempt = 0; attempt < MAXIMUM_CAS_ATTEMPTS; attempt += 1) {
 		const registry = await loadRegistry();
 		const index = registry.records.findIndex(({ spoolId }) => spoolId === current.spoolId);
-		if (index < 0 || !sameData(registry.records[index], current)) return false;
+		if (index < 0 || !sameJsonRepresentation(registry.records[index], current)) return false;
 		const records = [...registry.records];
 		records[index] = acknowledged;
 		const replacement = Object.freeze({
@@ -72,8 +73,4 @@ function identity(record: RawPcmSpoolRecord) {
 		sourceId: null,
 		firstIndex: record.chunkCount,
 	});
-}
-
-function sameData(left: unknown, right: unknown): boolean {
-	return JSON.stringify(left) === JSON.stringify(right);
 }

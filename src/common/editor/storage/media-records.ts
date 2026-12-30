@@ -6,6 +6,7 @@ import { copyUint8ArrayToArrayBuffer } from './binary-copy.ts';
 import { trustedMediaContentSha256 } from './media-content-provenance.ts';
 import { cloneStorageValue as cloneValue } from './storage-clone.ts';
 import { byteViewOf } from '../../foundation/data-view.ts';
+import { finiteNumberOr } from '../../foundation/scalar-admission.ts';
 
 export interface StorageRecord {
 	readonly id?: string;
@@ -182,7 +183,7 @@ export function sourceEligibleAt(source: StorageRecord, minimumAgeMs: number): n
 	const pendingProjectUntil = Date.parse(source?.pendingProjectUntil || '');
 	return Math.max(
 		Number.isFinite(committedAt) ? committedAt + minimumAgeMs : 0,
-		Number.isFinite(pendingProjectUntil) ? pendingProjectUntil : 0,
+		finiteNumberOr(pendingProjectUntil, 0),
 	);
 }
 

@@ -36,6 +36,7 @@ import {
 } from './linked-original-schema.ts';
 import { request, transact } from '../../media/indexeddb.ts';
 import type { StorageRepositoryPort } from './repository-port.ts';
+import { sameJsonRepresentation } from '../../foundation/json-representation.ts';
 
 export interface LinkedOriginalProjectAliasRepositoryOptions {
 	readonly now?: () => Date;
@@ -405,7 +406,7 @@ function rollbackKeys(
 }
 
 function sameBinding(left: LinkedOriginalBinding, right: LinkedOriginalBinding): boolean {
-	return JSON.stringify(left) === JSON.stringify(right);
+	return sameJsonRepresentation(left, right);
 }
 
 function projectId(value: unknown): string {

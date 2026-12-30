@@ -10,7 +10,7 @@ import type { RecordingProject } from './recording-transaction-types.ts';
 import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
-import { isFiniteNumber } from '../../../foundation/scalar-admission.ts';
+import { isFiniteNumber, stringOr } from '../../../foundation/scalar-admission.ts';
 
 const LIVE_RECORDING_WAVEFORM_BUCKET_FRAMES = 64;
 const LIVE_RECORDING_WAVEFORM_MAXIMUM_BUCKETS = 2_048;
@@ -69,7 +69,7 @@ export function normalizeTimedRecordingStart(value: unknown): number {
 		? value.getTime()
 		: typeof value === 'number'
 			? value
-			: new Date(typeof value === 'string' ? value : '').getTime();
+			: new Date(stringOr(value, '')).getTime();
 	if (!Number.isFinite(timestamp)) throw new TypeError('A valid timer recording start time is required.');
 	return Math.round(timestamp);
 }

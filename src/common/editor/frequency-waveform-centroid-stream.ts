@@ -9,6 +9,7 @@
  */
 
 import { FREQUENCY_WAVEFORM_FFT_SIZE, FREQUENCY_WAVEFORM_HOP_SIZE } from './frequency-waveform-contract.ts';
+import { finiteNumberOr } from '../foundation/scalar-admission.ts';
 
 export type FrequencyWaveformFft = (real: Float32Array, imaginary: Float32Array) => void;
 export interface FrequencyWaveformCentroidLevel {
@@ -92,4 +93,4 @@ export class FrequencyWaveformCentroidStream {
 		this.spectralLength -= FREQUENCY_WAVEFORM_HOP_SIZE;
 	}
 }
-function finiteSample(value: number | undefined): number { return Number.isFinite(value) ? value! : 0; }
+function finiteSample(value: number | undefined): number { return finiteNumberOr(value, 0); }

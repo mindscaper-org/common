@@ -4,6 +4,7 @@ import { createMixerGraphAudibilityV21 } from './mixer-graph-audibility-v21.ts';
 import { interchangeMuteAutomationMayOpen } from './interchange-mute-automation.ts';
 import { createVisibleVideoTrackPredicate } from './video-track-visibility.js';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { arrayOrEmpty } from '../foundation/array-admission.ts';
 
 /**
  * Which tracks an interchange profile may describe.
@@ -71,7 +72,7 @@ export function createInterchangeVisibility(
 	tracks: readonly TrackLike[],
 	project?: unknown,
 ): InterchangeVisibility {
-	const all = Array.isArray(tracks) ? tracks : [];
+	const all = arrayOrEmpty(tracks);
 	const videoComposes = createVisibleVideoTrackPredicate(all);
 	const audioSoloed = all.some((track) => track?.type === 'audio' && track.solo === true);
 	// Once a routing graph exists, a track's own flags are not the whole answer:

@@ -46,6 +46,7 @@ import type { HoldTempoMap } from './timeline-time.ts';
 import { projectAudioMetadata } from './id3-descriptive-fields.ts';
 import { dawprojectExportColor } from './dawproject-colors.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { finiteNumberOr } from '../foundation/scalar-admission.ts';
 
 /**
  * DAWproject export.
@@ -526,7 +527,7 @@ function countTracks(nodes: readonly DawprojectStructureNode[]): number {
 }
 
 function rationalValue(value: unknown, fallback: number): number {
-	if (typeof value === 'number') return Number.isFinite(value) ? value : fallback;
+	if (typeof value === 'number') return finiteNumberOr(value, fallback);
 	const rational = record(value);
 	const num = Number(rational.num);
 	const den = Number(rational.den);

@@ -10,6 +10,7 @@ import {
 	Aup4Error,
 } from './aup4-profile-values.js';
 import { dataViewOf, byteViewOf } from '../foundation/data-view.ts';
+import { finiteNumberOr } from '../foundation/scalar-admission.ts';
 
 const FLOAT32_MAX = 3.4028234663852886e38;
 
@@ -106,7 +107,7 @@ export function decodeAup4Float32Samples(input) {
 	const view = dataViewOf(bytes);
 	for (let index = 0; index < output.length; index += 1) {
 		const value = view.getFloat32(index * 4, true);
-		output[index] = Number.isFinite(value) ? value : 0;
+		output[index] = finiteNumberOr(value, 0);
 	}
 	return output;
 }
@@ -121,7 +122,7 @@ function float32ToLittleEndianBytes(values) {
 function normalizeSamples(input) {
 	if (input instanceof Float32Array) {
 		if (input.every(Number.isFinite)) return input;
-		return Float32Array.from(input, (value) => Number.isFinite(value) ? value : 0);
+		return Float32Array.from(input, (value) => finiteNumberOr(value, 0));
 	}
 	if (ArrayBuffer.isView(input) || Array.isArray(input)) return Float32Array.from(input, (value) => Number.isFinite(Number(value)) ? Number(value) : 0);
 	throw new TypeError('A Float32 sample array is required.');

@@ -38,6 +38,7 @@ import { reuseConsolidatedAudioCache } from './internal/native-project/consolida
 import type { MediaAssetLoadOptions } from '../../storage/media-asset-load-repository.ts';
 import type { OwnedMediaAssetPublication } from '../../storage/media-asset-write-contract.ts';
 import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
+import { arrayOrEmpty } from '../../../foundation/array-admission.ts';
 
 /** The narrow slice of the project store this needs, named rather than assumed. */
 export interface ConsolidateMediaStore extends ConsolidateAudioCacheStore, ConsolidateManagedAudioStore {
@@ -344,7 +345,7 @@ function projectSources(
 	project: Readonly<Record<string, unknown>>,
 ): readonly Readonly<Record<string, unknown>>[] {
 	const sources = project?.sources;
-	return (Array.isArray(sources) ? sources : []).filter(
+	return (arrayOrEmpty(sources)).filter(
 		(value): value is Readonly<Record<string, unknown>> => Boolean(value) && typeof value === 'object',
 	);
 }

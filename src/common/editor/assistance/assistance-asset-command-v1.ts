@@ -16,6 +16,7 @@ import {
 	normalizeAssistanceAssetReferencesV1,
 	type AssistanceAssetReferenceV1,
 } from './assistance-asset-reference-v1.ts';
+import { sameJsonRepresentation } from '../../foundation/json-representation.ts';
 
 export const ASSISTANCE_ASSET_UPSERT_COMMAND_TYPE_V1 = 'assistance-asset/upsert' as const;
 
@@ -74,7 +75,7 @@ export function snapshotAssistanceAssetUpsertCommandV1(
 	if (expectedReference !== null && expectedReference.id !== reference.id) {
 		throw new RangeError('An assistance asset upsert command cannot change reference identity.');
 	}
-	if (same(expectedReference, reference)) {
+	if (sameJsonRepresentation(expectedReference, reference)) {
 		throw new RangeError('An assistance asset upsert command must mutate its reference.');
 	}
 	const additionalReferences = Object.hasOwn(command, 'additionalReferences')
@@ -102,17 +103,13 @@ export function applyAssistanceAssetUpsertCommandV1(
 	const command = snapshotAssistanceAssetUpsertCommandV1(commandValue);
 	const index = assets.findIndex(({ id }) => id === command.reference.id);
 	const current = index < 0 ? null : assets[index]!;
-	if (!same(current, command.expectedReference)) {
+	if (!sameJsonRepresentation(current, command.expectedReference)) {
 		throw new Error('The expected assistance asset reference is stale.');
 	}
 	const next = [...assets];
 	if (index < 0) next.push(command.reference);
 	else next[index] = command.reference;
 	return normalizeAssistanceAssetReferencesV1([...next, ...(command.additionalReferences ?? [])]);
-}
-
-function same(left: unknown, right: unknown): boolean {
-	return JSON.stringify(left) === JSON.stringify(right);
 }
 
 function snapshotOrdinaryCommands(

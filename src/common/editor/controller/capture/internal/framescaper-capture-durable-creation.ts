@@ -19,6 +19,7 @@ import {
 	type OwnedCaptureSpool,
 } from './framescaper-capture-durable-storage.ts';
 import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
+import { sameJsonRepresentation } from '../../../../foundation/json-representation.ts';
 
 export type CaptureCreationManifestPort = Pick<FramescaperCaptureSessionManifestRepository,
 	'createCreation' | 'listCreations' | 'load' | 'loadCreation' | 'publishCreation'
@@ -272,7 +273,7 @@ function assertPublishedCreation(
 			}),
 		} as FramescaperCaptureCreationStreamV1)),
 	};
-	if (JSON.stringify(contract) !== JSON.stringify(observed)) {
+	if (!sameJsonRepresentation(contract, observed)) {
 		throw new Error('Framescaper capture creation manifest ownership changed.');
 	}
 }
@@ -340,7 +341,7 @@ function sameCreation(
 	left: FramescaperCaptureSessionCreationV1,
 	right: FramescaperCaptureSessionCreationV1,
 ): boolean {
-	return JSON.stringify(left) === JSON.stringify(right);
+	return sameJsonRepresentation(left, right);
 }
 
 function exactSum(left: number, right: number, name: string): number {

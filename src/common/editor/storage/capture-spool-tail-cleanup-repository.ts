@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { encodeProjectIdKey, projectString } from '../project-validation-primitives.ts';
 import { captureSpoolStableText as stableText } from './capture-spool-validation.ts';
+import { sameJsonRepresentation } from '../../foundation/json-representation.ts';
 
 const KEY_PREFIX = 'capture-spool-tail-cleanup-v1:';
 
@@ -50,14 +51,14 @@ export async function prepareCaptureSpoolTailCleanup(
 		return true;
 	}
 	if (await tailPrepared(values, metadataKey, replacementMetadata, intent)) return true;
-	if (!sameData(await values.get(metadataKey), replacementMetadata)) return false;
+	if (!sameJsonRepresentation(await values.get(metadataKey), replacementMetadata)) return false;
 	try {
 		if (await values.putIfAbsent(intentKey, intent)) return true;
 	} catch (error) {
-		if (!sameData(await values.get(intentKey), intent)) throw error;
+		if (!sameJsonRepresentation(await values.get(intentKey), intent)) throw error;
 		return true;
 	}
-	return sameData(await values.get(intentKey), intent);
+	return sameJsonRepresentation(await values.get(intentKey), intent);
 }
 
 /** Drain and retire one exact durable tail intent; missing intent is an idempotent success. */
@@ -71,7 +72,7 @@ export async function recoverCaptureSpoolTailCleanup(
 	const value = await values.get(key);
 	if (value == null) return;
 	const current = normalizeTailCleanup(value);
-	if (!sameData(current, expected)) throw new Error('Capture spool tail cleanup ownership changed.');
+	if (!sameJsonRepresentation(current, expected)) throw new Error('Capture spool tail cleanup ownership changed.');
 	await deleteTail(current.firstIndex);
 	try {
 		if (await values.deleteIfCurrent(key, current)) return;
@@ -88,8 +89,8 @@ async function tailPrepared(
 	replacementMetadata: unknown,
 	intent: CaptureSpoolTailCleanupV1,
 ): Promise<boolean> {
-	return sameData(await values.get(metadataKey), replacementMetadata)
-		&& sameData(await values.get(tailCleanupKey(intent)), intent);
+	return sameJsonRepresentation(await values.get(metadataKey), replacementMetadata)
+		&& sameJsonRepresentation(await values.get(tailCleanupKey(intent)), intent);
 }
 
 function tailCleanup(value: CaptureSpoolTailCleanupIdentity): CaptureSpoolTailCleanupV1 {
@@ -137,8 +138,4 @@ function closedDataRecord(value: unknown, keys: readonly string[], name: string)
 function nonNegativeInteger(value: unknown, name: string): number {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
-}
-
-function sameData(left: unknown, right: unknown): boolean {
-	return JSON.stringify(left) === JSON.stringify(right);
 }

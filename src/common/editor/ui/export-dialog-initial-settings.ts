@@ -4,12 +4,13 @@ import { createProjectAdmEditorValue } from './adm-metadata-editor-model.ts';
 import { createBextMetadataEditorValue } from './bext-metadata-editor-model.ts';
 import { projectAudioMetadata } from '../id3-descriptive-fields.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { stringOr } from '../../foundation/scalar-admission.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 
 export function exportDialogProjectIdentity(projectValue: unknown): string | null {
 	const id = dataRecord(projectValue).id;
-	return typeof id === 'string' ? id : null;
+	return stringOr(id, null);
 }
 
 export function createExportDialogInitialSettings(projectValue: unknown, range: 'project' | 'selection' = 'project') {

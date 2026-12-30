@@ -26,6 +26,7 @@ import {
 } from './macro-command-steps.ts';
 import { createStableId } from './project.js';
 import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
+import { finiteNumberOr } from '../foundation/scalar-admission.ts';
 
 const MAX_MACRO_CODE_UNITS = 1024 * 1024;
 const MAX_MACRO_LINES = 4_096;
@@ -506,7 +507,7 @@ function decimalCommaValue(value) {
 
 function finiteParameterNumber(value) {
 	const number = Number(value);
-	return Number.isFinite(number) ? number : undefined;
+	return finiteNumberOr(number, undefined);
 }
 
 

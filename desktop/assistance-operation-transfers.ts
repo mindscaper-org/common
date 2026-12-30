@@ -32,6 +32,7 @@ import {
 	type HelperDataPlaneCompletion,
 } from './helper-data-plane.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { sameJsonRepresentation } from '../src/common/foundation/json-representation.ts';
 
 const ID = /^[a-f\d]{40}$/u;
 const MAXIMUM_PENDING_TRANSFERS = 64;
@@ -354,10 +355,10 @@ function assertInputCompletion(
 }
 
 function sameInputReservation(left: HelperDataPlaneInputReservation, right: HelperDataPlaneInputReservation): boolean {
-	return JSON.stringify(left) === JSON.stringify(right);
+	return sameJsonRepresentation(left, right);
 }
 function sameBinding(left: HelperDataPlaneBinding, right: HelperDataPlaneBinding): boolean {
-	return JSON.stringify(left) === JSON.stringify(right);
+	return sameJsonRepresentation(left, right);
 }
 function exactRecord(value: unknown, keys: readonly string[], label: string): Record<string, unknown> {
 	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {

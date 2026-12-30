@@ -36,6 +36,7 @@ import {
 	draftBlurShouldCommit,
 } from './draft-blur-commit.ts';
 import EditorControlLabel from './EditorControlLabel.tsx';
+import { finiteNumberOr } from '../../foundation/scalar-admission.ts';
 
 interface AdmMetadataFieldsProps {
 	readonly value: AdmProjectMetadata | null;
@@ -99,7 +100,7 @@ function normalizeAuthored(value: AdmAuthoredMetadata): AdmAuthoredMetadata {
 function validNumberInput(input: HTMLInputElement): number | null {
 	if (!input.checkValidity() || input.value.trim() === '') return null;
 	const value = Number(input.value);
-	return Number.isFinite(value) ? value : null;
+	return finiteNumberOr(value, null);
 }
 
 /** Commit one completed position or gain edit, rather than its typed prefixes. */

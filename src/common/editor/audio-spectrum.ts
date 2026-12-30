@@ -4,6 +4,7 @@ import { fftRadixTwoFloat64V1 } from './assistance/internal/radix-two-fft-v1.ts'
 import { finishAnalysisSteps } from './analysis-processing-steps.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 import { clamp } from '../foundation/number-clamp.ts';
+import { finiteNumberOr } from '../foundation/scalar-admission.ts';
 
 export const ANALYSIS_FLOOR_DB = -120;
 
@@ -88,7 +89,7 @@ export function* audioSpectrumSteps(
 			const sourceFrames = Number.isInteger(start) && nativeLength ? Math.min(observedFrames, frameCount - start) : observedFrames;
 			for (let index = 0; index < sourceFrames; index += 1) {
 				const value = channel[start + index] ?? 0;
-				real[index] = (Number.isFinite(value) ? value : 0) * (window?.samples[index] ?? hannWeight(index, observedFrames));
+				real[index] = (finiteNumberOr(value, 0)) * (window?.samples[index] ?? hannWeight(index, observedFrames));
 			}
 			real.fill(0, sourceFrames);
 			imaginary.fill(0);

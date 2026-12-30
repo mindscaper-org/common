@@ -10,7 +10,7 @@ import type {
 } from '../framescaper-capture-session-types.ts';
 import { clamp as clampNumber } from '../../../../foundation/number-clamp.ts';
 import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
-import { isFiniteNumber } from '../../../../foundation/scalar-admission.ts';
+import { isFiniteNumber, stringOr } from '../../../../foundation/scalar-admission.ts';
 
 const sourceSettingWrites = new WeakMap<object, Promise<void>>();
 
@@ -76,7 +76,7 @@ export function currentCaptureTrackRecord(
 export function captureTrackLabel(track: unknown): string {
 	if (!track || typeof track !== 'object') return '';
 	const label = (track as { readonly label?: unknown }).label;
-	return typeof label === 'string' ? label : '';
+	return stringOr(label, '');
 }
 
 export function captureLevel(value: number | null | undefined): number | null {

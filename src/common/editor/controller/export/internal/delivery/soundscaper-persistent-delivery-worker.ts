@@ -318,7 +318,7 @@ export function createSoundscaperPersistentDeliveryWorker(
 				if ((entry.state === 'queued' || entry.state === 'waiting-for-project')
 					&& entry.projectIdentity.projectId === projectIdentity.projectId
 					&& ((entry.batchId === null && entry.batchMember === null)
-						|| (Boolean(entry.batchId) && entry.batchMember !== null))) {
+						|| (entry.batchId && entry.batchMember !== null))) {
 					entries.push(entry);
 				}
 			}

@@ -19,6 +19,7 @@ import {
 	framescaperCaptureManifestProjectPrefix as projectPrefix,
 	type FramescaperCaptureManifestKeyValuePort,
 } from './framescaper-capture-manifest-storage-contract.ts';
+import { sameJsonRepresentation } from '../../foundation/json-representation.ts';
 
 export type { FramescaperCaptureManifestKeyValuePort } from './framescaper-capture-manifest-storage-contract.ts';
 
@@ -301,7 +302,7 @@ function assertStreamForward(
 	}
 	const expectedPrefix = storagePrefix(expected);
 	const nextPrefix = storagePrefix(next);
-	if (!prefixMayAdvance && JSON.stringify(expectedPrefix) !== JSON.stringify(nextPrefix)) {
+	if (!prefixMayAdvance && !sameJsonRepresentation(expectedPrefix, nextPrefix)) {
 		throw new Error('A sealed acknowledged prefix cannot change.');
 	}
 	for (let index = 0; index < expectedPrefix.length; index += 1) {

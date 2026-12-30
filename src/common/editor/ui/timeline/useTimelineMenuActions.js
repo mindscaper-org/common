@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import { publishedCopyFor } from '../../controller/shared/presentation-localization.ts';
 import { isContextMenuKey } from './context-menu-keyboard.ts';
+import { finiteNumberOr } from '../../../foundation/scalar-admission.ts';
 
 export function useTimelineMenuActions({
 	controller,
@@ -66,8 +67,8 @@ export function useTimelineMenuActions({
 		if (!clip) return;
 		setClipMenu({
 			clipId: clip.id,
-			x: Number.isFinite(x) ? x : 0,
-			y: Number.isFinite(y) ? y : 0,
+			x: finiteNumberOr(x, 0),
+			y: finiteNumberOr(y, 0),
 			autoFocus: Boolean(openedViaKeyboard),
 		});
 	}, [controller, project, run]);

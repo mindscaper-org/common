@@ -34,6 +34,7 @@ import { videoTimingRegistryToken } from '../../../../video-source-time.ts';
 import { resolveVideoSourceTimingViews } from '../../../../video-source-timing-views.ts';
 import { sourceTimeToAudioFrame, videoBoundaryTime, videoSourceTimingView } from '../../../../video-source-timing-view.ts';
 import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-range.ts';
+import { stringOr } from '../../../../../foundation/scalar-admission.ts';
 
 // foundation-edit-matrix: replace
 
@@ -277,7 +278,7 @@ export function createVideoEditService(
 	}
 
 	function matchFrameTargets(sequenceId = dependencies.getProject().primarySequenceId): VideoEditTargets {
-		return targets(typeof sequenceId === 'string' ? sequenceId : null);
+		return targets(stringOr(sequenceId, null));
 	}
 
 	function availableProgramFrame(resolvedTargets: VideoEditTargets, sample: number, nested: boolean): ProgramFrame | null {

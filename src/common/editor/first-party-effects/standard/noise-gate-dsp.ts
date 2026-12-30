@@ -2,6 +2,7 @@
 
 import { ComplementaryCrossover, validateGeometry } from '../dynamics/core.ts';
 import { noiseGateLatencyFrames, normalizeNoiseGateParams } from './noise-gate-definition.ts';
+import { finiteNumberOr } from '../../../foundation/scalar-admission.ts';
 
 interface Options {
 	readonly sampleRate: number;
@@ -110,7 +111,7 @@ function createNoiseGateState({ sampleRate, channelCount, params = {} }: Options
 				if (!fixed || frequency > 0) for (const crossover of crossovers) crossover.tick();
 				for (let channel = 0; channel < channelCount; channel += 1) {
 					const sample = input[channel]?.[frame] ?? 0;
-					const sanitized = Number.isFinite(sample) ? sample : 0;
+					const sanitized = finiteNumberOr(sample, 0);
 					const dry = latencyFrames > 0 ? history[channel][cursor] : sanitized;
 					if (latencyFrames > 0) history[channel][cursor] = sanitized;
 					if (!linked || channel === 0) {

@@ -27,7 +27,7 @@ import type {
 } from '../../design-system-adapters/types.ts';
 import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
-import { isFiniteNumber } from '../../../foundation/scalar-admission.ts';
+import { isFiniteNumber, finiteNumberOr } from '../../../foundation/scalar-admission.ts';
 
 const DEFAULT_MAXIMUM_WAVEFORM_SAMPLES = 4_096;
 
@@ -335,7 +335,7 @@ function finiteNumber(value: unknown, name: string): number {
 
 function finiteSample(value: unknown): number {
 	const sample = Number(value);
-	return Number.isFinite(sample) ? sample : 0;
+	return finiteNumberOr(sample, 0);
 }
 
 function rationalNumber(value: Readonly<{ num: number; den: number }>): number {

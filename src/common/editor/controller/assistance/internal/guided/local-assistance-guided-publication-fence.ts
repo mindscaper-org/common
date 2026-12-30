@@ -20,6 +20,7 @@ import {
 	PROJECT_SCHEMA_VERSION, isTimelineProjectSchemaFamily, readProjectSchemaIdentity,
 } from '../../../../project-schema-identity.ts';
 import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
+import { sameJsonRepresentation } from '../../../../../foundation/json-representation.ts';
 
 interface SelectedPublicationAuthorityPort {
 	listSelectedMedia(): Promise<unknown>;
@@ -169,7 +170,7 @@ export function createLocalAssistanceGuidedPublicationFenceResolver(
 			? dependencies.currentVideoSelectionFence() : dependencies.currentSelectionFence();
 		const selected = validateAssistanceSelectionFence(value);
 		if (selected.sourceId === prepared.sourceId
-			&& JSON.stringify(selected) !== JSON.stringify(prepared)) {
+			&& !sameJsonRepresentation(selected, prepared)) {
 			throw new DOMException('The current assistance source authority is stale.', 'AbortError');
 		}
 	}

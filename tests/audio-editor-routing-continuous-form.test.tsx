@@ -7,6 +7,7 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import SoundscaperRoutingGraphInspector from '../src/common/editor/ui/workspace/SoundscaperRoutingGraphInspector.tsx';
 import { SOUNDSCAPER_ROUTING_GRAPH_COPY as copy } from '../src/common/editor/ui/workspace/soundscaper-routing-graph-copy.ts';
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
+import { finiteNumberOr } from '../src/common/foundation/scalar-admission.ts';
 
 // The mounted DOM delegates validity to this native-number adapter. The paired
 // production regression verifies the same stepMismatch with Chromium itself.
@@ -19,7 +20,7 @@ function nativeNumbersValid(form: ReactTestElement): boolean {
 		if (!Number.isFinite(value) || value < minimum || value > maximum) return false;
 		const step = input.getAttribute('step');
 		if (step === 'any') return true;
-		const steps = (value - (Number.isFinite(minimum) ? minimum : 0)) / Number(step ?? 1);
+		const steps = (value - (finiteNumberOr(minimum, 0))) / Number(step ?? 1);
 		return Math.abs(steps - Math.round(steps)) < 1e-9;
 	});
 }

@@ -17,6 +17,7 @@ import {
 	validateAssistanceWorkflow,
 	type AssistanceWorkflowV1,
 } from './workflow.ts';
+import { sameJsonRepresentation } from '../../foundation/json-representation.ts';
 
 export const ASSISTANCE_SHOT_TABLE_DERIVATIVE_MEDIA_TYPE =
 	'application/vnd.soundscaper.shot-table+json';
@@ -109,7 +110,7 @@ export function createAssistanceRankingCheckpointDerivativeV1(
 	const candidates = ranked.outputs['highlight-candidates'];
 	const proposalIds = terminal.outputs['highlight-proposals'].proposals.map(({ id }) => id).sort();
 	const candidateIds = candidates.candidates.map(({ id }) => id).sort();
-	if (JSON.stringify(proposalIds) !== JSON.stringify(candidateIds)) {
+	if (!sameJsonRepresentation(proposalIds, candidateIds)) {
 		throw new Error('The ranking checkpoint is outside the reviewed highlight terminal lineage.');
 	}
 	const source = soleVideoSource(workflow);

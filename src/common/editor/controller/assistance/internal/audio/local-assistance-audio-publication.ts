@@ -29,6 +29,7 @@ import {
 	type LocalAssistanceAudioReviewedOutput,
 	type NormalizedLocalAssistanceAudioResult,
 } from './local-assistance-audio-result-custody.ts';
+import { sameJsonRepresentation } from '../../../../../foundation/json-representation.ts';
 
 type DeriveSourceProvenance = typeof import('../../../../source-provenance-derivation.ts')['deriveSourceProvenance'];
 
@@ -381,8 +382,8 @@ function assertAuthorityCurrent(
 ): void {
 	const current = normalizeAuthority(dependencies.currentAuthority(), result);
 	assertSameFence(result.selectionFence, current.fence);
-	if (!same(current.project, initial.project) || !same(current.source, initial.source)
-		|| !same(current.clip, initial.clip) || !same(current.track, initial.track)
+	if (!sameJsonRepresentation(current.project, initial.project) || !sameJsonRepresentation(current.source, initial.source)
+		|| !sameJsonRepresentation(current.clip, initial.clip) || !sameJsonRepresentation(current.track, initial.track)
 		|| current.timelineStartFrame !== initial.timelineStartFrame
 		|| current.timelineEndFrame !== initial.timelineEndFrame) {
 		throw new AssistanceProposalStaleError();
@@ -433,7 +434,7 @@ async function rollbackSources(
 }
 
 function assertSameFence(left: AssistanceSelectionFence, right: AssistanceSelectionFence): void {
-	if (!same(left, right)) throw new AssistanceProposalStaleError();
+	if (!sameJsonRepresentation(left, right)) throw new AssistanceProposalStaleError();
 }
 
 function uniqueId(value: unknown, occupied: Set<string>): string {
@@ -470,10 +471,6 @@ function safeAdd(left: number, right: number, label: string): number {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError(`The ${label} exceeds safe timing.`);
 	return result;
-}
-
-function same(left: unknown, right: unknown): boolean {
-	return JSON.stringify(left) === JSON.stringify(right);
 }
 
 function validateDependencies(value: LocalAssistanceAudioPublicationDependencies): void {

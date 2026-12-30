@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { clamp } from '../../../foundation/number-clamp.ts';
+import { finiteNumberOr } from '../../../foundation/scalar-admission.ts';
 
 /**
  * Browsers cap how wide a laid-out box may be, so the timeline cannot make its
@@ -97,7 +98,7 @@ export function timelineDomScrollForElement(
 ): number {
 	const maximum = Math.max(0, (Number(element?.scrollWidth) || 0) - (Number(element?.clientWidth) || 0));
 	const requested = Number(contentScrollX);
-	const dom = (Number.isFinite(requested) ? requested : 0) / readTimelineScrollScale(element);
+	const dom = (finiteNumberOr(requested, 0)) / readTimelineScrollScale(element);
 	return clamp(dom, 0, maximum);
 }
 
@@ -108,7 +109,7 @@ export function timelineDomScrollForElement(
  */
 export function timelineContentLeft(contentX: number): string {
 	const numeric = Number(contentX);
-	return `calc(${Number.isFinite(numeric) ? numeric : 0}px + var(--timeline-render-origin-x, 0px))`;
+	return `calc(${finiteNumberOr(numeric, 0)}px + var(--timeline-render-origin-x, 0px))`;
 }
 
 function clampScroll(value: number, maximum: number): number {

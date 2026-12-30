@@ -15,6 +15,7 @@ import {
 	TransientAnalysisCacheRepository,
 	type TransientAnalysisCacheKeyValuePort,
 } from '../src/common/editor/storage/transient-analysis-cache-repository.ts';
+import { sameJsonRepresentation } from '../src/common/foundation/json-representation.ts';
 
 test('a settled transient analysis cache hit does not rescan its physical namespaces', async () => {
 	const values = new CountingKeyValuePort();
@@ -49,12 +50,12 @@ class CountingKeyValuePort implements TransientAnalysisCacheKeyValuePort {
 		return deleted;
 	}
 	replaceIfCurrent(key: string, expected: unknown, replacement: unknown): boolean {
-		if (!sameValue(this.#values.get(key), expected)) return false;
+		if (!sameJsonRepresentation(this.#values.get(key), expected)) return false;
 		this.#values.set(key, clone(replacement));
 		return true;
 	}
 	deleteIfCurrent(key: string, expected: unknown): boolean {
-		if (!sameValue(this.#values.get(key), expected)) return false;
+		if (!sameJsonRepresentation(this.#values.get(key), expected)) return false;
 		return this.#values.delete(key);
 	}
 	listByPrefix(prefix: string): readonly Readonly<{ key: string; projectId: string; value: unknown }>[] {
@@ -88,10 +89,6 @@ function cacheRecord() {
 		sourceRange,
 		transients: Object.freeze([]),
 	});
-}
-
-function sameValue(left: unknown, right: unknown): boolean {
-	return JSON.stringify(left) === JSON.stringify(right);
 }
 
 function clone<Value>(value: Value): Value {

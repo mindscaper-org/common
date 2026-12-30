@@ -2,6 +2,7 @@
 
 import { compareCodeUnits } from '../code-unit-order.ts';
 import { captureSpoolStableId as stableId } from './capture-spool-validation.ts';
+import { sameJsonRepresentation } from '../../foundation/json-representation.ts';
 
 const CREATION_KEY_PREFIX = 'framescaper-capture-session-creation-v1:';
 const CREATION_ADMISSION_KEY = 'framescaper-capture-session-creation-admission-v1';
@@ -53,7 +54,7 @@ export class FramescaperCaptureCreationAdmissionRepository {
 			if (existing) {
 				const stored = await this.#values.get(journalKey);
 				if (stored != null) {
-					if (sameValue(stored, journal)) return;
+					if (sameJsonRepresentation(stored, journal)) return;
 					throw new Error(`Framescaper capture creation ${identity.sessionId} already exists.`);
 				}
 				entries = entries.filter((entry) => entry !== existing);
@@ -115,7 +116,7 @@ export class FramescaperCaptureCreationAdmissionRepository {
 			this.#values.get(framescaperCaptureCreationJournalKey(identity.projectId, identity.sessionId)),
 			this.#values.get(CREATION_ADMISSION_KEY),
 		]);
-		return stored != null && sameValue(stored, journal) && inventoryValue != null
+		return stored != null && sameJsonRepresentation(stored, journal) && inventoryValue != null
 			&& normalizeInventory(inventoryValue).entries.some((entry) => sameIdentity(entry, identity));
 	}
 
@@ -180,10 +181,6 @@ function freezeInventory(entries: readonly CaptureCreationAdmissionIdentity[]): 
 
 function sameIdentity(left: CaptureCreationAdmissionIdentity, right: CaptureCreationAdmissionIdentity): boolean {
 	return left.projectId === right.projectId && left.sessionId === right.sessionId;
-}
-
-function sameValue(left: unknown, right: unknown): boolean {
-	return JSON.stringify(left) === JSON.stringify(right);
 }
 
 function closedRecord(value: unknown, keys: readonly string[], name: string): Readonly<Record<string, unknown>> {

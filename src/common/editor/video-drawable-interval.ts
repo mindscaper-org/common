@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { finiteNumberOr } from '../foundation/scalar-admission.ts';
+
 type DrawableInterval = Readonly<{
 	readonly drawableSourceStartTime?: unknown;
 	readonly drawableSourceEndTime?: unknown;
@@ -29,5 +31,5 @@ function optionalExactSeconds(value: unknown, allowArrayRationals: boolean): num
 	if (typeof rational.numerator !== 'bigint' || typeof rational.denominator !== 'bigint'
 		|| rational.denominator <= 0n) return null;
 	const result = Number(rational.numerator) / Number(rational.denominator);
-	return Number.isFinite(result) ? result : null;
+	return finiteNumberOr(result, null);
 }

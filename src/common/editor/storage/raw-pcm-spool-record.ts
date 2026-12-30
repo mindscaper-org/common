@@ -6,6 +6,7 @@ import {
 	captureSpoolStableId as stableId,
 } from './capture-spool-validation.ts';
 import { cloneStorageValue } from './storage-clone.ts';
+import { sameJsonRepresentation } from '../../foundation/json-representation.ts';
 
 const MAXIMUM_ACTIVE_SPOOLS = 64;
 const MAXIMUM_CHUNK_BYTES = 8 * 1024 * 1024;
@@ -119,7 +120,7 @@ export function assertRawPcmSpoolOwnership(
 }
 
 export function sameRawPcmSpoolRecord(left: RawPcmSpoolRecord, right: RawPcmSpoolRecord): boolean {
-	return JSON.stringify(left) === JSON.stringify(right);
+	return sameJsonRepresentation(left, right);
 }
 
 export function normalizeRawPcmSpoolChunkIndex(value: unknown): number {

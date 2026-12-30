@@ -55,6 +55,7 @@ import {
 	RAW_PCM_SPOOL_GLOBAL_INVENTORY_KEY as GLOBAL_INVENTORY_KEY,
 	type RawPcmSpoolGlobalInventory,
 } from './raw-pcm-spool-global-inventory.ts';
+import { sameJsonRepresentation } from '../../foundation/json-representation.ts';
 
 export type { CreateRawPcmSpoolRequest, RawPcmSpoolReservationIdentity } from './raw-pcm-spool-create.ts';
 export type { RawPcmSpoolRecord, RawPcmSpoolState } from './raw-pcm-spool-record.ts';
@@ -502,7 +503,7 @@ export class RawPcmSpoolRepository {
 					(record) => recoverRawPcmSpoolTail(this.#values, this.#chunks, record),
 				);
 			}
-			if (sameData(await this.#values.get(key), value)) {
+			if (sameJsonRepresentation(await this.#values.get(key), value)) {
 				return Object.freeze({ exists: true, value, records: registry.records });
 			}
 		}
@@ -534,10 +535,6 @@ function normalizeGeneration(value: unknown, projectId: string): Readonly<{
 
 function freezeGeneration(projectId: string, generation: number) {
 	return Object.freeze({ version: 1 as const, projectId, generation });
-}
-
-function sameData(left: unknown, right: unknown): boolean {
-	return JSON.stringify(left) === JSON.stringify(right);
 }
 
 function chunkKey(token: string, index: number): string { return `${token}:${String(index).padStart(10, '0')}`; }

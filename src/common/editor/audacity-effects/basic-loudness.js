@@ -22,6 +22,7 @@ import {
 } from './basic-channel-math.js';
 import { createLoudnessPowerHistogram } from './loudness-power-histogram.ts';
 import { ebuChannelWeights } from '../ebu-r128.js';
+import { finiteNumberOr } from '../../foundation/scalar-admission.ts';
 
 const EBU_POWER_SCALE = 0.8529037031;
 
@@ -143,7 +144,7 @@ export function processBiquad(input, filter) {
 	const rounded = Math.fround(output);
 	// Supported float PCM can exceed Float32 only between the weighting stages.
 	// Keep finite measurement values; ordinary Audacity precision is unchanged.
-	return Number.isFinite(rounded) ? rounded : output;
+	return finiteNumberOr(rounded, output);
 }
 
 function addLoudnessBlock(histogram, ring, validLength) {

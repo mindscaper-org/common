@@ -6,6 +6,7 @@ import {
 } from './geometry.ts';
 import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
+import { finiteNumberOr } from '../../../foundation/scalar-admission.ts';
 
 const DEFAULT_SAMPLE_RATE = 48_000;
 const DEFAULT_MAXIMUM_FREQUENCY = 20_000;
@@ -92,7 +93,7 @@ function powerOfTwoOr(value: unknown, fallback: number): number {
 
 function finiteOr(value: unknown, fallback: number): number {
 	const number = Number(value);
-	return Number.isFinite(number) ? number : fallback;
+	return finiteNumberOr(number, fallback);
 }
 
 function finitePositiveOr(value: unknown, fallback: number): number {

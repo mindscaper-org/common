@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isObjectValue } from '../foundation/object-value.ts';
+import { stringOr } from '../foundation/scalar-admission.ts';
 
 /**
  * Recognising, confirming and discarding a build that moved on under a live tab.
@@ -111,8 +112,7 @@ const MODULE_LOAD_FAILURE_PATTERNS: readonly RegExp[] = Object.freeze([
 /** Whether a rejection is a chunk that never arrived, rather than a fault inside one. */
 export function isModuleLoadFailure(error: unknown): boolean {
 	const message = error instanceof Error ? error.message
-		: typeof error === 'string' ? error
-		: '';
+		: stringOr(error, '');
 	if (!message) return false;
 	return MODULE_LOAD_FAILURE_PATTERNS.some((pattern) => pattern.test(message));
 }

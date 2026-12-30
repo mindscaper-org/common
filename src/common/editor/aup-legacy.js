@@ -14,6 +14,7 @@ import {
 import { legacyAupDataFileCustody } from './aup-legacy-file-custody.ts';
 import { indexLegacyAupFiles, normalizedPath } from './aup-legacy-file-index.ts';
 import { clamp as clampNumber } from '../foundation/number-clamp.ts';
+import { finiteNumberOr } from '../foundation/scalar-admission.ts';
 
 export {
 	decodeAuBlockFile,
@@ -421,7 +422,7 @@ function nonNegativeInteger(value) { const number = Number(value); if (!Number.i
 function positiveBlockLength(value) { const number = nonNegativeInteger(value); if (!number) throw new LegacyAupError('Legacy block length is missing or invalid.', 'CORRUPT_BLOCK_FILE'); return number; }
 function checkedFrameSum(left, right) { if (right > Number.MAX_SAFE_INTEGER - left) throw new LegacyAupError('Legacy clip length exceeds safe arithmetic.', 'CORRUPT_BLOCK_FILE'); return left + right; }
 function isBlockAdmissionError(error) { return /^(?:PROJECT_BLOCK_|PROJECT_PCM_LIMIT|INVALID_BLOCK_FILE_SIZE)/u.test(String(error?.code || '')); }
-function finite(value) { const number = Number(value); return Number.isFinite(number) ? number : 0; }
+function finite(value) { const number = Number(value); return finiteNumberOr(number, 0); }
 function nonNegative(value) { return Math.max(0, finite(value)); }
 function positive(value, fallback) { const number = Number(value); return Number.isFinite(number) && number > 0 ? number : fallback; }
 function clamp(value, minimum, maximum) { return clampNumber(value, minimum, maximum); }

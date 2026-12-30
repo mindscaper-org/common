@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isObjectValue } from '../../foundation/object-value.ts';
+import { arrayOrEmpty } from '../../foundation/array-admission.ts';
 
 /** Structural sharing is applied only after a complete native-service response has been normalized. */
 export function shareNativeServiceSnapshot<Value>(previous: Value | null, next: Value): Value {
@@ -10,7 +11,7 @@ export function shareNativeServiceSnapshot<Value>(previous: Value | null, next: 
 function share(previous: unknown, next: unknown): unknown {
 	if (Object.is(previous, next)) return previous;
 	if (Array.isArray(next)) {
-		const prior: readonly unknown[] = Array.isArray(previous) ? previous : [];
+		const prior: readonly unknown[] = arrayOrEmpty(previous);
 		const result = next.map((value: unknown, index) => share(prior[index], value));
 		return Array.isArray(previous) && prior.length === result.length && result.every((value, index) => value === prior[index])
 			? previous : Object.freeze(result);

@@ -5,6 +5,7 @@ import * as nativeAudio from 'node-web-audio-api';
 import { createAudioEditorEngine, type WebAudioEditorEngine } from '../../src/common/editor/engine/runtime-class.ts';
 import type { EngineRuntimeOptions } from '../../src/common/editor/engine/lifecycle.ts';
 import { restoreTestProperty } from './test-property-override.ts';
+import { stringOr } from '../../src/common/foundation/scalar-admission.ts';
 
 type MessageScalar = string | number | boolean | null;
 export type NodeWebAudioWorkletMessage = Readonly<Record<string, MessageScalar>>;
@@ -74,7 +75,7 @@ export function createNodeWebAudioEngineFactory(context: TestContext): NodeWebAu
 			const type: unknown = settings && typeof settings === 'object'
 				? Reflect.get(settings, 'effectType') ?? Reflect.get(settings, 'type') : null;
 			const record: WorkletObservation = {
-				name, processorType: typeof type === 'string' ? type : null,
+				name, processorType: stringOr(type, null),
 				wasmModuleKeys, messages: [], processorErrors: [],
 			};
 			worklets.push(record);
@@ -85,7 +86,7 @@ export function createNodeWebAudioEngineFactory(context: TestContext): NodeWebAu
 			this.addEventListener('processorerror', (event: Event) => {
 				if (record.processorErrors.length < 128) {
 					const message: unknown = Reflect.get(event, 'message');
-					record.processorErrors.push(typeof message === 'string' ? message : 'AudioWorklet processor error');
+					record.processorErrors.push(stringOr(message, 'AudioWorklet processor error'));
 				}
 			});
 		}

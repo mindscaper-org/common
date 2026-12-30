@@ -52,6 +52,7 @@ import { framescaperCaptureAudioSource } from './framescaper-capture-audio-sourc
 import { loadRetainedCaptureVideoBody } from './framescaper-capture-retained-media.ts';
 import { framescaperCapturePublicationName } from './framescaper-capture-publication-name.ts';
 import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
+import { sameJsonRepresentation } from '../../../../foundation/json-representation.ts';
 
 type EncodedSpoolPublicationPort = Pick<EncodedCaptureSpoolRepository, 'load' | 'read'>;
 type RawPcmSpoolPublicationPort = Pick<RawPcmSpoolRepository, 'load' | 'chunks'>;
@@ -362,7 +363,7 @@ function assertRawPcmSpool(
 		|| spool.spoolId !== stream.storage.spoolId || spool.spoolToken !== stream.storage.spoolToken
 		|| spool.sampleRate !== stream.storage.sampleRate || spool.channelCount !== stream.storage.channelCount
 		|| spool.frameCount !== stream.storage.frameCount || spool.chunkCount !== stream.storage.chunkCount
-		|| !sameData(spool.data, {
+		|| !sameJsonRepresentation(spool.data, {
 			version: 1,
 			kind: 'framescaper-capture-raw-pcm',
 			sessionId: manifest.sessionId,
@@ -415,7 +416,7 @@ function assertExistingAudio(
 ): void {
 	if (metadata.id !== storage.sourceId || metadata.sampleRate !== storage.sampleRate
 		|| metadata.channelCount !== storage.channelCount || metadata.frameCount !== outputFrameCount
-		|| !sameData(metadata.framescaperCapturePublicationV1, fingerprint)) {
+		|| !sameJsonRepresentation(metadata.framescaperCapturePublicationV1, fingerprint)) {
 		throw new Error(`Capture source ${storage.sourceId} is owned by different content.`);
 	}
 }
@@ -431,7 +432,7 @@ function assertExistingVideo(
 ): void {
 	if (metadata.sourceId !== input.sourceId || metadata.mimeType !== input.mimeType
 		|| metadata.size !== input.material.byteLength || metadata.sha256 !== input.material.sha256
-		|| !sameData(metadata.framescaperCapturePublicationV1, input.fingerprint)) {
+		|| !sameJsonRepresentation(metadata.framescaperCapturePublicationV1, input.fingerprint)) {
 		throw new Error(`Capture source ${input.sourceId} is owned by different content.`);
 	}
 }
@@ -514,10 +515,6 @@ function assertFinalDuration(stream: FramescaperCaptureAssetStream, expected: nu
 	if (stream.timelineDurationFrames !== undefined && stream.timelineDurationFrames !== expected) {
 		throw new Error(`Capture ${stream.role} final duration disagrees with its canonical media probe.`);
 	}
-}
-
-function sameData(left: unknown, right: unknown): boolean {
-	return JSON.stringify(left) === JSON.stringify(right);
 }
 
 function positiveInteger(value: unknown, name: string): number {

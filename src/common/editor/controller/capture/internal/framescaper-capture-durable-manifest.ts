@@ -6,6 +6,7 @@ import type {
 } from '../../../framescaper-capture-session-manifest.ts';
 import type { FramescaperCaptureSessionManifestRepository } from '../../../storage/framescaper-capture-session-manifest-repository.ts';
 import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
+import { sameJsonRepresentation } from '../../../../foundation/json-representation.ts';
 
 export function timestamp(value: number, name: string): number {
 	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`${name} must be non-negative.`);
@@ -16,7 +17,7 @@ export function sameManifest(
 	left: FramescaperCaptureSessionManifestV1,
 	right: FramescaperCaptureSessionManifestV1,
 ): boolean {
-	return JSON.stringify(left) === JSON.stringify(right);
+	return sameJsonRepresentation(left, right);
 }
 
 export function sameManifestEvidence(

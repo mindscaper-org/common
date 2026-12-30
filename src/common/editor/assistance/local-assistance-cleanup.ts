@@ -17,6 +17,7 @@ import type {
 	LocalAssistanceTranscriptReview,
 	LocalAssistanceVoiceActivityReview,
 } from './local-assistance-result-review.ts';
+import { sameJsonRepresentation } from '../../foundation/json-representation.ts';
 
 const SNAPSHOT_FIELDS = Object.freeze(['operation', 'phase', 'fence', 'proposals'] as const);
 const PROPOSAL_FIELDS = Object.freeze(['id', 'kind', 'startFrame', 'endFrame', 'text'] as const);
@@ -113,7 +114,7 @@ export function createLocalAssistanceTranscriptCleanupPreparation(
 		models: value.models,
 		review: output.review as LocalAssistanceTranscriptReview,
 		preset: normalizeAssistanceTranscriptCleanupPreset(preset),
-		voiceActivity: voiceActivity && sameFence(
+		voiceActivity: voiceActivity && sameJsonRepresentation(
 			voiceActivity.selectionFence, value.selectionFence,
 		) ? voiceActivity : null,
 	});
@@ -156,7 +157,7 @@ export function normalizeLocalAssistanceTranscriptCleanupProposals(
 		throw new TypeError('Transcript cleanup preparation did not return a review session.');
 	}
 	const fence = validateAssistanceSelectionFence(snapshot.fence);
-	if (JSON.stringify(fence) !== JSON.stringify(expectedFence)) {
+	if (!sameJsonRepresentation(fence, expectedFence)) {
 		throw new Error('Transcript cleanup preparation returned stale selection authority.');
 	}
 	if (!Array.isArray(snapshot.proposals) || snapshot.proposals.length < 1
@@ -214,8 +215,4 @@ function frame(value: unknown, label: string): number {
 		throw new RangeError(`The ${label} must be a non-negative safe integer.`);
 	}
 	return Number(value);
-}
-
-function sameFence(left: unknown, right: unknown): boolean {
-	return JSON.stringify(left) === JSON.stringify(right);
 }

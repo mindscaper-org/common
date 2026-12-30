@@ -6,6 +6,7 @@ import { STANDARD_MODULATION_EFFECT_DEFINITIONS, isStandardModulationEffect, nor
 import { createTremoloProcessor } from '../src/common/editor/first-party-effects/standard/tremolo-dsp.ts';
 import { createVocoderProcessor } from '../src/common/editor/first-party-effects/standard/vocoder-dsp.ts';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { finiteNumberOr } from '../src/common/foundation/scalar-admission.ts';
 
 const rate = 48000;
 type Processor = ReturnType<typeof createTremoloProcessor>;
@@ -118,7 +119,7 @@ test('surround vocoder processes the first stereo pair and preserves all additio
 		const surround = render(createVocoderProcessor({ sampleRate: rate, channelCount: 4, params }), input, 127);
 		assert.deepEqual(surround.slice(0, 2), stereo);
 		for (let channel = 2; channel < input.length; channel += 1) {
-			const expected = Float32Array.from(input[channel], sample => Number.isFinite(sample) ? sample : 0);
+			const expected = Float32Array.from(input[channel], sample => finiteNumberOr(sample, 0));
 			assert.deepEqual(surround[channel], expected);
 		}
 		assert.ok(surround.every(channel => channel.every(Number.isFinite)));

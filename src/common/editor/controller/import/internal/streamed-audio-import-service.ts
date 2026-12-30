@@ -12,6 +12,7 @@ import { isStreamedAudioImportFile } from '../../../streamed-audio-import-file.t
 import { scanEncodedAudioMarkers } from '../../../encoded-audio-marker-scan.ts';
 import type { EditorProjectToken } from '../../shared/lifecycle.ts';
 import type { BuiltInAudioImportFormat } from '../../../legacy-audio/legacy-audio-import-admission.ts';
+import { arrayOrEmpty } from '../../../../foundation/array-admission.ts';
 
 export const STANDALONE_AUDIO_IMPORT_FALLBACK = Symbol('standalone audio import');
 
@@ -58,5 +59,5 @@ export async function importStreamedAudioFile(
 
 function metadataWarnings(value: object): readonly unknown[] {
 	const warnings = (value as Readonly<{ warnings?: unknown }>).warnings;
-	return Array.isArray(warnings) ? warnings : [];
+	return arrayOrEmpty(warnings);
 }

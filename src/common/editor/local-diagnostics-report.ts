@@ -14,6 +14,7 @@ import {
 } from './local-diagnostics-contract.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { stringOr } from '../foundation/scalar-admission.ts';
 
 export {
 	LOCAL_DIAGNOSTICS_CAPABILITY_IDS,
@@ -305,7 +306,7 @@ function arrayLength(value: unknown): number {
 }
 
 function stringValue(value: unknown): string | null {
-	return typeof value === 'string' ? value : null;
+	return stringOr(value, null);
 }
 
 function record(value: unknown): Readonly<Record<string, unknown>> | null {

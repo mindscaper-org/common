@@ -1,5 +1,6 @@
 import { deriveProjectBextDefaults } from '../broadcast-wave-project.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { finiteNumberOr } from '../../foundation/scalar-admission.ts';
 
 export interface BextMetadataEditorValue {
 	readonly version: 2;
@@ -45,7 +46,7 @@ function originationTimeValue(value: unknown): string {
 function optionalNumber(value: unknown): number | null {
 	if (value == null || value === '') return null;
 	const number = typeof value === 'number' ? value : Number(value);
-	return Number.isFinite(number) ? number : null;
+	return finiteNumberOr(number, null);
 }
 
 function timeReferenceValue(value: unknown): string {

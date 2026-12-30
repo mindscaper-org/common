@@ -31,6 +31,7 @@ import {
 	normalizeLocalAssistanceAudioAcceptanceAuthority,
 	type NormalizedLocalAssistanceAudioAcceptanceAuthority,
 } from './local-assistance-audio-acceptance-authority.ts';
+import { sameJsonRepresentation } from '../../../../foundation/json-representation.ts';
 
 const TRACK_EXTENSION_KEY = 'org.soundscaper.assistance-beats-v1';
 const TEMPO_PROPOSAL_ID = 'beat-grid:tempo-map';
@@ -162,7 +163,7 @@ export function createLocalAssistanceBeatReviewSession(
 			}
 			if (selected.has(TEMPO_PROPOSAL_ID)) {
 				const currentPlan = planTempo(request.review.tempoProposal!, current);
-				if (!currentPlan.enabled || !same(currentPlan, tempoPlan)) {
+				if (!currentPlan.enabled || !sameJsonRepresentation(currentPlan, tempoPlan)) {
 					throw new AssistanceProposalStaleError();
 				}
 				commands.push(...currentPlan.commands);
@@ -391,14 +392,14 @@ function assertCurrentState(
 	assertSameFence(request.fence, current.fence);
 	assertReviewWithinSelection(request.review, current);
 	const currentTrack = current.tracks.find(({ id }) => id === trackId) ?? null;
-	if (!same(currentTrack, existing) || !same(current.tempoMap, initial.tempoMap)) {
+	if (!sameJsonRepresentation(currentTrack, existing) || !sameJsonRepresentation(current.tempoMap, initial.tempoMap)) {
 		throw new AssistanceProposalStaleError();
 	}
 	return current;
 }
 
 function assertRequestCurrent(value: unknown, expected: NormalizedRequest): void {
-	if (!same(normalizeRequest(value), expected)) throw new AssistanceProposalStaleError();
+	if (!sameJsonRepresentation(normalizeRequest(value), expected)) throw new AssistanceProposalStaleError();
 }
 
 function beatTrackId(fence: AssistanceSelectionFence): string {
@@ -421,7 +422,7 @@ function trackExtension(fence: AssistanceSelectionFence): DataRecord {
 function ownedTrack(track: DataRecord, fence: AssistanceSelectionFence): boolean {
 	if (track.type !== 'label') return false;
 	const extensions = dataRecord(track.opaqueExtensions);
-	return same(extensions?.[TRACK_EXTENSION_KEY], trackExtension(fence));
+	return sameJsonRepresentation(extensions?.[TRACK_EXTENSION_KEY], trackExtension(fence));
 }
 
 function compound(commands: readonly DataRecord[]): DataRecord {
@@ -430,7 +431,7 @@ function compound(commands: readonly DataRecord[]): DataRecord {
 }
 
 function assertSameFence(left: AssistanceSelectionFence, right: AssistanceSelectionFence): void {
-	if (!same(left, right)) throw new AssistanceProposalStaleError();
+	if (!sameJsonRepresentation(left, right)) throw new AssistanceProposalStaleError();
 }
 
 function validateDependencies(value: LocalAssistanceBeatDependencies): void {
@@ -463,8 +464,4 @@ function safeAdd(left: number, right: number, label: string): number {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError(`The ${label} is invalid.`);
 	return result;
-}
-
-function same(left: unknown, right: unknown): boolean {
-	return JSON.stringify(left) === JSON.stringify(right);
 }

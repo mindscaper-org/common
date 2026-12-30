@@ -30,6 +30,7 @@ import {
 	withWaveformRendering,
 } from './waveform-internals.ts';
 import { clamp } from '../../foundation/number-clamp.ts';
+import { finiteNumberOr } from '../../foundation/scalar-admission.ts';
 
 const DEFAULT_MAXIMUM_WAVEFORM_SAMPLES = 4_096;
 
@@ -111,7 +112,7 @@ export function prepareBoundedWaveformWindow(
 		const sourceLocalFrame = reversed ? sourceDurationFrames - mappedFrame - 1 : mappedFrame;
 		const sourceFrame = sourceStartFrame + sourceLocalFrame;
 		const sample = Number(sourceChannels[channel]?.[sourceFrame - sourceFrameOffset]);
-		return (Number.isFinite(sample) ? sample : 0)
+		return (finiteNumberOr(sample, 0))
 			* gain
 			* fadeEnvelope(localFrame, durationFrames, fadeInFrames, fadeOutFrames, fadeInShape, fadeOutShape);
 	};

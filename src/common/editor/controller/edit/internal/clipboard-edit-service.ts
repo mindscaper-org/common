@@ -21,6 +21,7 @@ import { isCurrentAudioEditorFrameClipboardDescriptorV7, type CurrentAudioEditor
 import { createAudioEditorSessionClipboard } from '../../../session-clipboard-codec.ts';
 import { createAudioEditorSessionClipboardV2 } from '../../../session-clipboard-codec-v2.ts';
 import type { RuntimeClipProject } from '../../../runtime-clip-projection.ts';
+import { sameJsonRepresentation } from '../../../../foundation/json-representation.ts';
 export interface ClipboardEditClip extends Readonly<Record<string, unknown>> {
 	readonly id: string;
 	readonly sourceId: string;
@@ -433,7 +434,7 @@ export function createClipboardEditService(
 
 function sameClipboardDescriptor(left: AudioEditorClipboard, right: AudioEditorClipboard): boolean {
 	if (left === right) return true;
-	try { return JSON.stringify(left) === JSON.stringify(right); }
+	try { return sameJsonRepresentation(left, right); }
 	catch { return false; }
 }
 

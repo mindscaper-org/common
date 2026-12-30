@@ -453,5 +453,5 @@ function isOpfsSource(value: StorageRecord | null): value is StorageRecord {
 }
 
 function isOpfsRecord(value: StorageRecord | null): value is StorageRecord {
-	return Boolean(value?.storage === 'opfs');
+	return value?.storage === 'opfs';
 }

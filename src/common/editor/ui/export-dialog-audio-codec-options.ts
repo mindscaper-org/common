@@ -25,6 +25,7 @@ import { exportDialogSupportsLoudnessNormalization } from './export-dialog-loudn
 import { isSndfileExportFormat, sndfileFixedSampleRate, sndfileMaximumChannels, sndfileMaximumSampleRate, sndfileRepresentableRate } from '../sndfile-formats.ts';
 import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { stringOr, finiteNumberOr } from '../../foundation/scalar-admission.ts';
 
 interface DialogOption {
 	readonly value: string;
@@ -244,13 +245,13 @@ export function exportDialogDefaultSampleFormat(
 			defaults?: Readonly<{ sampleFormat?: unknown }>;
 		}>;
 	} catch {
-		return typeof fallback === 'string' ? fallback : '';
+		return stringOr(fallback, '');
 	}
 	const supported = exportDialogSampleFormats(format, desktop);
 	const preferred = descriptor.defaults?.sampleFormat;
 	return typeof preferred === 'string' && supported.includes(preferred)
 		? preferred
-		: supported[0] ?? (typeof fallback === 'string' ? fallback : '');
+		: supported[0] ?? (stringOr(fallback, ''));
 }
 
 export function exportDialogCompressionLevels(format: unknown, desktop: boolean): readonly number[] {
@@ -508,7 +509,7 @@ function closestOption(
 	fallback: number,
 ): string {
 	const requested = Number(value);
-	const target = Number.isFinite(requested) ? requested : fallback;
+	const target = finiteNumberOr(requested, fallback);
 	return options.reduce((nearest, option) => (
 		Math.abs(Number(option.value) - target) < Math.abs(Number(nearest.value) - target)
 			? option

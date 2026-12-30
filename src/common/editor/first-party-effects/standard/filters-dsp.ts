@@ -7,6 +7,7 @@ import {
 } from './filters-definition.ts';
 import { standardFilterCoefficients } from './filters-coefficients.ts';
 import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
+import { finiteNumberOr } from '../../../foundation/scalar-admission.ts';
 
 export interface StandardFilterProcessorOptions {
 	type: StandardFilterEffectType;
@@ -56,7 +57,7 @@ export function createStandardFilterProcessor(options: StandardFilterProcessorOp
 				const destination = output[channel];
 				for (let frame = 0; frame < frames; frame++) {
 					const sample = source?.[frame] ?? 0;
-					let value = Number.isFinite(sample) ? sample : 0;
+					let value = finiteNumberOr(sample, 0);
 					for (let stage = 0; stage < coefficients.length; stage++) {
 						const coefficient = coefficients[stage];
 						const index = channelBase + stage * 2;

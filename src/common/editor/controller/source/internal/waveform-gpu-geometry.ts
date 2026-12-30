@@ -4,6 +4,7 @@
 import { scaleWaveformAmplitude } from '../../../waveform-amplitude-scale.ts';
 import type { WaveformGpuGeometryOptions, WaveformGpuPlan } from './waveform-gpu-contract.ts';
 import { clamp, clampUpperFirst } from '../../../../foundation/number-clamp.ts';
+import { finiteNumberOr } from '../../../../foundation/scalar-admission.ts';
 
 /** Seven instance attributes per column: x extent, peak extent, RMS extent and selection x. */
 export function prepareWaveformGpuGeometry(plan: WaveformGpuPlan, options: WaveformGpuGeometryOptions): Float32Array {
@@ -54,5 +55,5 @@ export function prepareWaveformGpuGeometry(plan: WaveformGpuPlan, options: Wavef
 
 function finiteSample(value: unknown): number {
 	const number = Number(value);
-	return Number.isFinite(number) ? number : 0;
+	return finiteNumberOr(number, 0);
 }

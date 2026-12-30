@@ -5,6 +5,7 @@
 
 import { getSpectrogramColor } from '../../../vendor/audacity-design-system/components/src/utils/roseus-colormap.ts';
 import { clamp as clampNumber, clampUpperFirst } from '../foundation/number-clamp.ts';
+import { finiteNumberOr } from '../foundation/scalar-admission.ts';
 
 const listeners = new Set();
 const analysisWindows = new Map();
@@ -184,7 +185,7 @@ function decibelIntensity(energy, gainDb, rangeDb) {
 
 function finiteOrNull(value) {
 	const number = Number(value);
-	return Number.isFinite(number) ? number : null;
+	return finiteNumberOr(number, null);
 }
 
 function positiveFiniteOrNull(value) {

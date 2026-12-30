@@ -4,6 +4,7 @@ import { decodeLabelInputText } from './label-input-text.ts';
 import { labelTimeFrame } from './label-time-frame.ts';
 import { AUDIO_EDITOR_LABEL_MAX_INPUT_CHARS } from './label-input-limits.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { finiteNumberOr } from '../foundation/scalar-admission.ts';
 
 export const AUDIO_EDITOR_LABEL_FORMATS = Object.freeze(['txt', 'srt', 'vtt']);
 export const AUDIO_EDITOR_LABEL_EXPORT_FORMATS = Object.freeze([...AUDIO_EDITOR_LABEL_FORMATS, 'json']);
@@ -450,7 +451,7 @@ function parseFiniteNumber(value) {
 	const token = String(value ?? '').trim();
 	if (!token || !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(token)) return null;
 	const number = Number(token);
-	return Number.isFinite(number) ? number : null;
+	return finiteNumberOr(number, null);
 }
 
 function assertCanAddLabel(entries, context, line) {

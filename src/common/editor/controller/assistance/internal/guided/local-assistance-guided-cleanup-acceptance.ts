@@ -28,6 +28,7 @@ import {
 	normalizeLocalAssistanceAudioAcceptanceAuthority,
 	type NormalizedLocalAssistanceAudioAcceptanceAuthority,
 } from '../local-assistance-audio-acceptance-authority.ts';
+import { sameJsonRepresentation } from '../../../../../foundation/json-representation.ts';
 
 type Awaitable<Value> = PromiseLike<Value> | Value;
 
@@ -130,7 +131,7 @@ function timelineFrame(sourceFrame: number, authority: NormalizedAuthority): num
 }
 
 function assertSameFence(left: AssistanceSelectionFence, right: AssistanceSelectionFence): void {
-	if (JSON.stringify(left) !== JSON.stringify(right)) throw new AssistanceProposalStaleError();
+	if (!sameJsonRepresentation(left, right)) throw new AssistanceProposalStaleError();
 }
 
 function validateDependencies(value: LocalAssistanceGuidedCleanupAcceptanceDependencies): void {

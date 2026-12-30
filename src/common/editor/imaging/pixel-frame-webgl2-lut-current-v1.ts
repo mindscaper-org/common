@@ -9,6 +9,7 @@ import { LINEAR_LUT_TRANSIENT_RESERVE_BYTES_V1, sampleLinearCubeLutChannelCurren
 import type { LinearColorChannelsV1 } from './pixel-frame-linear-chroma-v1.ts';
 import { captureRepairSignalV1, checkRepairSignalV1, RepairTaskBudgetV1 } from './pixel-frame-repair-lifetime-v1.ts';
 import { isObjectValue } from '../../foundation/object-value.ts';
+import { sameJsonRepresentation } from '../../foundation/json-representation.ts';
 
 export interface PreparedPixelFrameWebGl2LutCurrentV1 {
 	readonly id: string;
@@ -71,7 +72,7 @@ function plan(passes: readonly Readonly<PreparedPixelFrameWebGl2LutCurrentV1>[])
 	for (const pass of passes) {
 		const reference = pass.reference, previous = references.get(reference.storageKey);
 		if (previous) {
-			if (JSON.stringify(previous) !== JSON.stringify(reference)) throw new RangeError('Native GPU LUT references conflict on one immutable storage identity.');
+			if (!sameJsonRepresentation(previous, reference)) throw new RangeError('Native GPU LUT references conflict on one immutable storage identity.');
 			continue;
 		}
 		references.set(reference.storageKey, reference);

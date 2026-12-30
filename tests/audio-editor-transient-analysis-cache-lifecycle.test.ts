@@ -24,6 +24,7 @@ import { openDatabase } from '../src/common/editor/storage/indexeddb-backend.ts'
 import { getMemoryDatabase, type EditorMemoryDatabase } from '../src/common/editor/storage/memory-backend.ts';
 import type { StorageRepositoryPort } from '../src/common/editor/storage/repository-port.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { sameJsonRepresentation } from '../src/common/foundation/json-representation.ts';
 type Backend = 'memory' | 'indexeddb';
 
 interface InstrumentedIndexedDB extends IDBFactory {
@@ -473,7 +474,7 @@ class HookedKeyValuePort implements TransientAnalysisCacheKeyValuePort {
 	}
 
 	replaceIfCurrent(key: string, expected: unknown, replacement: unknown): boolean {
-		if (!sameValue(this.#values.get(key), expected)) return false;
+		if (!sameJsonRepresentation(this.#values.get(key), expected)) return false;
 		this.#values.set(key, clone(replacement));
 		return true;
 	}
@@ -484,7 +485,7 @@ class HookedKeyValuePort implements TransientAnalysisCacheKeyValuePort {
 			this.#beforeDelete.delete(key);
 			beforeDelete();
 		}
-		if (!sameValue(this.#values.get(key), expected)) return false;
+		if (!sameJsonRepresentation(this.#values.get(key), expected)) return false;
 		return this.#values.delete(key);
 	}
 
@@ -527,10 +528,6 @@ class HookedKeyValuePort implements TransientAnalysisCacheKeyValuePort {
 	has(key: string): boolean {
 		return this.#values.has(key);
 	}
-}
-
-function sameValue(left: unknown, right: unknown): boolean {
-	return JSON.stringify(left) === JSON.stringify(right);
 }
 
 function clone<Value>(value: Value): Value {

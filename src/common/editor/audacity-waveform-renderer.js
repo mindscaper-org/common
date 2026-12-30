@@ -14,6 +14,7 @@ import { scaleWaveformAmplitude } from './waveform-amplitude-scale.ts';
 import { canBatchRoundCapStems } from './waveform-stem-batch-capability.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 import { clampUpperFirst } from '../foundation/number-clamp.ts';
+import { finiteNumberOr } from '../foundation/scalar-admission.ts';
 
 const CONNECTING_DOTS_THRESHOLD = 0.5;
 
@@ -258,7 +259,7 @@ function fillAmplitudeSpan(context, x, minimum, maximum, centerY, maxAmplitude, 
 
 function finiteSample(value) {
 	const sample = Number(value);
-	return Number.isFinite(sample) ? sample : 0;
+	return finiteNumberOr(sample, 0);
 }
 
 function finiteGain(value) {

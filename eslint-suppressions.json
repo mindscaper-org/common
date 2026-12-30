@@ -207,11 +207,6 @@
       "count": 1
     }
   },
-  "src/common/editor/audacity-action-runtime.js": {
-    "no-extra-boolean-cast": {
-      "count": 1
-    }
-  },
   "src/common/editor/aup-legacy-xml.ts": {
     "no-useless-escape": {
       "count": 3
@@ -343,16 +338,6 @@
   },
   "src/common/editor/controller/export/internal/delivery/soundscaper-persistent-delivery-ui-service.ts": {
     "no-useless-assignment": {
-      "count": 1
-    }
-  },
-  "src/common/editor/controller/export/internal/direct/direct-audio-render-plan.ts": {
-    "no-extra-boolean-cast": {
-      "count": 1
-    }
-  },
-  "src/common/editor/controller/export/internal/direct/direct-native-stem-archive-plan.ts": {
-    "no-extra-boolean-cast": {
       "count": 1
     }
   },

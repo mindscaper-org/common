@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { arrayOrEmpty } from '../../foundation/array-admission.ts';
+
 export class NativePluginOfflineFreezeRequiredError extends Error {
 	readonly code = 'NATIVE_PLUGIN_OFFLINE_FREEZE_REQUIRED'
 	readonly instanceIds: readonly string[]
@@ -76,4 +78,4 @@ function record(value: unknown): Record<string, unknown> {
 		: {}
 }
 
-function array(value: unknown): readonly unknown[] { return Array.isArray(value) ? value : [] }
+function array(value: unknown): readonly unknown[] { return arrayOrEmpty(value) }

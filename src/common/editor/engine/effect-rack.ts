@@ -76,6 +76,7 @@ import {
 	isNativePluginRealtimeWorkletLoaded,
 	nativePluginRuntimeLatencyFrames,
 } from '../native-plugin-realtime-node.js';
+import { arrayOrEmpty } from '../../foundation/array-admission.ts';
 
 const PARAMETRIC_EQ_WORKLET_NAME = 'kw-parametric-eq';
 
@@ -110,7 +111,7 @@ export function effectRackLatencyFrames(
 	effects: readonly EngineEffect[] | null | undefined,
 	sampleRate = DEFAULT_SAMPLE_RATE,
 ): number {
-	return (Array.isArray(effects) ? effects : []).reduce((total, effect) => (
+	return (arrayOrEmpty(effects)).reduce((total, effect) => (
 		total + ((!effect || effect.enabled === false || effect.bypassed === true)
 			? 0
 			: effectLatencyFrames(effect, sampleRate))
@@ -154,7 +155,7 @@ export function applyEffectRack(
 	let output = input;
 	let upstreamLatencyFrames = 0;
 	let channelCount = positiveInteger(options.effectChannelCount, 2);
-	for (const effect of Array.isArray(effects) ? effects : []) {
+	for (const effect of arrayOrEmpty(effects)) {
 		if (!effect || effect.enabled === false || effect.bypassed === true) continue;
 		const inputDelay = options.inputDelayFramesByEffectId?.get(String(effect.id)) ?? 0;
 		output = delayAudioNodeFrames(context, output, inputDelay, nodes);

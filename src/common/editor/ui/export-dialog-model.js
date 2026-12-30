@@ -12,6 +12,7 @@ import {
 	statedVideoDeliveryTarget,
 	statedVideoQuality,
 } from './export-preset-model.ts';
+import { finiteNumberOr } from '../../foundation/scalar-admission.ts';
 
 export const VIDEO_EXPORT_DIALOG_FORMATS = Object.freeze([
 	Object.freeze({
@@ -164,5 +165,5 @@ function withoutSynthesizedBextReference(bext) {
 /** A dialog control the caller did not state falls back to its own default. */
 function statedNumber(value, fallback) {
 	const requested = Number(value);
-	return Number.isFinite(requested) ? requested : fallback;
+	return finiteNumberOr(requested, fallback);
 }

@@ -24,6 +24,7 @@ import {
 	type FrequencyWaveformWindow,
 } from './frequency-waveform-contract.ts';
 import { fft, initializePffft } from './pffft.js';
+import { finiteNumberOr } from '../foundation/scalar-admission.ts';
 
 export type { FrequencyWaveformFft } from './frequency-waveform-centroid-stream.ts';
 
@@ -406,7 +407,7 @@ function validateChannels(channels: readonly Float32Array[], expectedChannels: n
 }
 
 function finiteSample(value: number | undefined): number {
-	return Number.isFinite(value) ? value! : 0;
+	return finiteNumberOr(value, 0);
 }
 
 function integerInRange(value: number, minimum: number, maximum: number, name: string): number {

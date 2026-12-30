@@ -213,7 +213,7 @@ function nonnegativeSafeInteger(value: unknown): value is number {
 }
 
 function record(value: unknown): Readonly<Record<string, unknown>> | null {
-	return Boolean(value && typeof value === 'object' && !Array.isArray(value))
+	return (value && typeof value === 'object' && !Array.isArray(value))
 		? value as Readonly<Record<string, unknown>>
 		: null;
 }

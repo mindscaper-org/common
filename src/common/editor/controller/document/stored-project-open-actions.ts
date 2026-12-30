@@ -3,6 +3,7 @@ import { createLocalizedError } from '../../../i18n/presentation-message.ts';
 import { offerProjectOpenRecovery, withProjectOpenRecovery, type ProjectOpenRecoveryRuntime } from './project-open-recovery.ts';
 import type { ProjectVisualService } from './project-visual-types.ts';
 import { projectOpenMissingSourceOptions } from './internal/project/project-open-missing-source-options.ts';
+import { stringOr } from '../../../foundation/scalar-admission.ts';
 
 interface StoredProject {
 	readonly id: string;
@@ -93,7 +94,7 @@ export function createStoredProjectOpenActions<Project extends StoredProject>(
 	return Object.freeze({
 		open(project: unknown): Promise<unknown> {
 			const id: unknown = project && typeof project === 'object' ? Object.getOwnPropertyDescriptor(project, 'id')?.value : null;
-			return openWithRecovery(typeof id === 'string' ? id : null, async (isCurrent, activateProject) => activateProject(() => runtime.openProject(project, isCurrent)));
+			return openWithRecovery(stringOr(id, null), async (isCurrent, activateProject) => activateProject(() => runtime.openProject(project, isCurrent)));
 		},
 		async openRecent(projectId: string | null = null): Promise<unknown> {
 			if (projectId === null) {

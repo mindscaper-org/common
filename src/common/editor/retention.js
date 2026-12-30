@@ -16,6 +16,7 @@ import { videoSourceCharacteristicsAreReported } from './video-source-characteri
 import { collectFramescaperImageProjectResourcesCurrentV1 } from './video-cube-lut-project-references-current-v1.ts';
 import { retireUnusedScapeLiteralKeys } from './scape-literal-json-keys.ts';
 import { sessionSnapshotProjects } from './session-snapshots.ts';
+import { arrayOrEmpty } from '../foundation/array-admission.ts';
 
 const MAXIMUM_FRAMESCAPER_PROJECT_ASSET_ROOTS = 16_384;
 const SHA256 = /^[a-f0-9]{64}$/u;
@@ -120,7 +121,7 @@ function collectVisualGraphInputSourceIds(project, target) {
 	const sourceIds = new Set(sources.map((source) => source?.id).filter((id) => typeof id === 'string' && id));
 	if (sourceIds.size === 0) return;
 	const collectInputs = (inputs) => {
-		for (const input of Array.isArray(inputs) ? inputs : []) {
+		for (const input of arrayOrEmpty(inputs)) {
 			const sourceRef = input?.sourceRef;
 			if (typeof sourceRef === 'string' && sourceIds.has(sourceRef)) target.add(sourceRef);
 		}

@@ -4,6 +4,7 @@ import {
 	resolveSplitToolGuidelineFrame,
 	splitToolTrackHasClipAt,
 } from './timeline-tool-precedence.ts';
+import { finiteNumberOr } from '../../../foundation/scalar-admission.ts';
 
 export interface SplitToolGuideline {
 	readonly frame: number;
@@ -126,5 +127,5 @@ function relativeBounds(element: GuidelineElement, surfaceTop: number): Readonly
 
 function finiteLayoutValue(value: unknown, fallback: number): number {
 	const number = Number(value);
-	return Number.isFinite(number) ? number : fallback;
+	return finiteNumberOr(number, fallback);
 }

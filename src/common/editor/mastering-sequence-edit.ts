@@ -5,6 +5,7 @@ import {
 	type MasteringSequenceV23,
 	createMasteringSequenceV23,
 } from './mastering-sequence.ts';
+import { sameJsonRepresentation } from '../foundation/json-representation.ts';
 
 /**
  * The edit primitives a mastering sequence's undoable commands are built from.
@@ -142,7 +143,7 @@ function rebuild(
 	entries: readonly MasteringSequenceEntryV23[],
 ): MasteringSequenceV23 {
 	const next = createMasteringSequenceV23({ ...sequence, entries });
-	return JSON.stringify(next) === JSON.stringify(sequence) ? sequence : next;
+	return sameJsonRepresentation(next, sequence) ? sequence : next;
 }
 
 function indexOfEntry(sequence: MasteringSequenceV23, entryId: string): number {

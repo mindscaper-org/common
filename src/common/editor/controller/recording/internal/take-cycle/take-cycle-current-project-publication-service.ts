@@ -4,6 +4,7 @@ import type { AudioEditorCommand } from '../../../../commands/protocol.ts';
 import { applyDefaultTakeCycleProjectCommand, type TakeCycleProjectDocument } from './take-cycle-project-document.ts';
 import { serializeScapeProjectDocument } from '../../../../scape-project-document.ts';
 import type { TakeCyclePublishedProject } from './take-cycle-recording-repository-composition.ts';
+import { sameJsonRepresentation } from '../../../../../foundation/json-representation.ts';
 
 export interface TakeCyclePublicationHistory {
 	readonly limit: number;
@@ -160,5 +161,5 @@ function sameHistory(
 	left: TakeCyclePublicationHistory,
 	right: TakeCyclePublicationHistory,
 ): boolean {
-	return left === right || JSON.stringify(left) === JSON.stringify(right);
+	return left === right || sameJsonRepresentation(left, right);
 }

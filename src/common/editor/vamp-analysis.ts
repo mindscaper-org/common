@@ -7,6 +7,7 @@ import { bytesToHex } from '@noble/hashes/utils.js';
 
 import { roundRational, type TimeRoundingPolicy } from './timeline-time.ts';
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
+import { sameJsonRepresentation } from '../foundation/json-representation.ts';
 
 export const VAMP_ANALYSIS_SCHEMA_VERSION = 1;
 export const VAMP_ANALYSIS_CACHE_KEY_PREFIX = 'vamp-analysis-v1:';
@@ -405,7 +406,7 @@ function timestampNanoseconds(value: Readonly<VampTimestamp>): bigint {
 }
 
 function sameRequest(left: Readonly<VampAnalysisRequest>, right: Readonly<VampAnalysisRequest>): boolean {
-	return JSON.stringify(left) === JSON.stringify(right);
+	return sameJsonRepresentation(left, right);
 }
 
 function analysisScope(value: unknown): VampAnalysisScope {

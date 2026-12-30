@@ -20,6 +20,8 @@ import { VIDEO_EFFECT_TYPES } from './video-effects.js';
 import { projectHasSubprojectLinks } from './subprojects.ts';
 import { projectHasScapeLiteralKeys, SCAPE_LITERAL_KEYS_REQUIREMENT_ID } from './scape-literal-json-keys.ts';
 import { MIDI_COMPACT_SCORE_FEATURE_ID, MIDI_COMPACT_SCORE_KEY } from './midi-compact-score.ts';
+import { sameJsonRepresentation } from '../foundation/json-representation.ts';
+import { arrayOrEmpty } from '../foundation/array-admission.ts';
 
 export const PROJECT_OWNED_FEATURE_REQUIREMENT_IDS = Object.freeze({
 	subprojects: 'soundscaper.subprojects',
@@ -398,7 +400,7 @@ function projectHasAuthoredMixerGraphV21(project: Readonly<Record<string, unknow
 		});
 	const graph = normalizeMixerGraphV21(dataProperty(project, 'mixer'));
 	const expected = createDefaultMixerGraphV21(audioTracks, masterChannels);
-	return JSON.stringify(graph) !== JSON.stringify(expected);
+	return !sameJsonRepresentation(graph, expected);
 }
 
 function projectClips(project: Readonly<Record<string, unknown>>): readonly unknown[] {
@@ -477,7 +479,7 @@ function clipCollectionHasMaintainedVideoEffects(clips: readonly RecordValue[]):
 
 function dataArray(value: RecordValue, key: string): readonly unknown[] {
 	const candidate = dataProperty(value, key);
-	return Array.isArray(candidate) ? candidate : [];
+	return arrayOrEmpty(candidate);
 }
 
 function dataProperty(value: RecordValue, key: string): unknown {

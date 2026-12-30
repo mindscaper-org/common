@@ -44,6 +44,7 @@ import type {
 	UnifiedExactRenderPlanSource,
 	UnifiedExactRenderTrackIndexV1,
 } from './unified-exact-render-plan-v9.ts';
+import { sameJsonRepresentation } from '../foundation/json-representation.ts';
 
 export type UnifiedExactVisualModelKind =
 	| 'still'
@@ -138,12 +139,12 @@ export function normalizeUnifiedExactRenderVisualNode(
 		}
 		const expected = classifyVideoFreezeFallbackV1(authoredFallback, freshness);
 		if (fallbackDisposition === null
-			|| JSON.stringify(fallbackDisposition) !== JSON.stringify(expected)) {
+			|| !sameJsonRepresentation(fallbackDisposition, expected)) {
 			throw new RangeError('Unified visual fallback disposition does not match its exact freshness state.');
 		}
 		if (expected.mode === 'frozen') {
 			if (frozenFallback === null
-				|| JSON.stringify(frozenFallback) !== JSON.stringify(authoredFallback)) {
+				|| !sameJsonRepresentation(frozenFallback, authoredFallback)) {
 				throw new RangeError('A fresh unified visual fallback must be its exact playable fallback.');
 			}
 		} else if (frozenFallback !== null) {

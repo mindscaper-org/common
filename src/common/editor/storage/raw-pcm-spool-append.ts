@@ -10,6 +10,7 @@ import {
 } from './capture-spool-append-intent-repository.ts';
 import type { RawPcmSpoolRecord } from './raw-pcm-spool-repository.ts';
 import { withCaptureSpoolOperationLock } from './capture-spool-operation-lock.ts';
+import { sameJsonRepresentation } from '../../foundation/json-representation.ts';
 
 type RawAppendValues = CaptureSpoolAppendIntentValues;
 
@@ -214,5 +215,5 @@ function sameObservedRecord(
 	} catch { return false; }
 }
 function sameRecord(left: RawPcmSpoolRecord, right: RawPcmSpoolRecord): boolean {
-	return JSON.stringify(left) === JSON.stringify(right);
+	return sameJsonRepresentation(left, right);
 }

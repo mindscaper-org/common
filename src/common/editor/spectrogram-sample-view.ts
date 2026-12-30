@@ -19,6 +19,7 @@ import {
 import type { NumericChannel } from './design-system-adapters/types.ts';
 import type { WaveformClipLike } from './design-system-adapters/types.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { finiteNumberOr } from '../foundation/scalar-admission.ts';
 
 export interface SpectrogramSampleClip extends WaveformClipLike {
 	readonly timelineStartFrame: number;
@@ -118,7 +119,7 @@ export function createSpectrogramSampleViews(
 			const sourceFrame = sourceFrameAt(localFrame) - sourceFrameOffset;
 			if (!isSafeIntegerInRange(sourceFrame, 0) || sourceFrame >= sourceLength) return 0;
 			const sample = Number(channel[sourceFrame]);
-			const value = (Number.isFinite(sample) ? sample : 0) * signedGain * envelopeAt(localFrame) * fadeEnvelope(
+			const value = (finiteNumberOr(sample, 0)) * signedGain * envelopeAt(localFrame) * fadeEnvelope(
 				localFrame,
 				durationFrames,
 				fadeInFrames,

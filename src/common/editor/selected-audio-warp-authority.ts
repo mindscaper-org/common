@@ -2,6 +2,7 @@
 
 import { isAudioWarpProjectSchema } from './project-schema-version.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { stringOr } from '../foundation/scalar-admission.ts';
 
 export type AudioWarpSelectionRecord = Readonly<Record<string, unknown>>;
 
@@ -26,9 +27,7 @@ export function resolveSelectedAudioWarpAuthority(
 ): Readonly<SelectedAudioWarpAuthority> | null {
 	const project = dataRecord(projectValue);
 	if (!project || !isAudioWarpProjectSchema(project)) return null;
-	const selectedClipId = typeof selectedClipIdValue === 'string'
-		? selectedClipIdValue
-		: null;
+	const selectedClipId = stringOr(selectedClipIdValue, null);
 	const clip = dataRecords(project.clips).find(({ id, kind }) => (
 		id === selectedClipId && kind === 'audio'
 	)) ?? null;

@@ -51,6 +51,7 @@ import {
 import { convertCrossProductEditableCopy } from './cross-product-handoff-conversion.ts';
 import { projectTransferWitnessedHomeStore } from './project-transfer-bundle-admission.ts';
 import { isObjectValue } from '../foundation/object-value.ts';
+import { stringOr } from '../foundation/scalar-admission.ts';
 
 export interface TransferStoreSource {
 	/** Stable identifier, used in the page's own reporting. */
@@ -182,7 +183,7 @@ export function exportFromOwningStore(
 			// there is no store this archive could honestly be read from.
 			const id = (project as { id?: unknown } | null)?.id;
 			throw new Error(
-				`No enumerated project store listed ${typeof id === 'string' ? id : 'this project'},`
+				`No enumerated project store listed ${stringOr(id, 'this project')},`
 				+ ' so its archive cannot be read from any of them.',
 			);
 		}

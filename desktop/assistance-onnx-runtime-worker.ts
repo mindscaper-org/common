@@ -73,6 +73,7 @@ import {
 	createAssistanceOnnxSubjectWorkerAdapterV1,
 } from './assistance-onnx-subject-worker.ts';
 import { createAssistanceOnnxCorridorKeyWorkerAdapterV1 } from './assistance-onnx-corridorkey-worker.ts';
+import { sameJsonRepresentation } from '../src/common/foundation/json-representation.ts';
 
 export interface AssistanceOnnxTensorV1 {
 	readonly type: string;
@@ -438,7 +439,7 @@ async function loadOnnxRuntime(entrypoint: string): Promise<AssistanceOnnxRuntim
 function assertExactNames(
 	value: readonly string[], expected: readonly string[], kind: string,
 ): void {
-	if (JSON.stringify(value) !== JSON.stringify(expected)) {
+	if (!sameJsonRepresentation(value, expected)) {
 		throw new TypeError(`The TransNetV2 ONNX graph ${kind} signature is invalid.`);
 	}
 }

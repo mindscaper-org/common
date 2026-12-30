@@ -7,6 +7,7 @@ import {
 	sealDeliveryReport,
 } from './delivery-report.ts';
 import { collectTakeGroupSourceIds } from './take-group-source-references.ts';
+import { arrayOrEmpty } from '../foundation/array-admission.ts';
 
 /**
  * Planning for consolidate: which media has to be copied into managed storage.
@@ -219,7 +220,7 @@ function entry(
 }
 
 function asRecords(value: unknown): readonly Readonly<Record<string, unknown>>[] {
-	return (Array.isArray(value) ? value : [])
+	return (arrayOrEmpty(value))
 		.filter((entryValue): entryValue is Readonly<Record<string, unknown>> => (
 			Boolean(entryValue) && typeof entryValue === 'object'
 		));

@@ -157,12 +157,10 @@ test('an historical 8 GiB sparse desktop Scape is range-inspected and rejected b
 			assert.equal(request.inspected.manifest.assets[0]?.sha256, fixture.assetSha256);
 			return 'cancel';
 		}),
-	}), (error: unknown) => Boolean(
-		error instanceof Error
+	}), (error: unknown) => (error instanceof Error
 		&& error.name === 'ProjectReimportRequiredError'
 		&& 'code' in error
-		&& error.code === 'REIMPORT_REQUIRED'
-	));
+		&& error.code === 'REIMPORT_REQUIRED'));
 
 	assert.equal(collisionLookups, 0);
 	assert.equal(decisionCalls, 0);

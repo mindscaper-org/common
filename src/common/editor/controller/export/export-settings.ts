@@ -15,6 +15,7 @@ import { amrProfile, isAmrFormat } from '../../amr/amr-profile.ts';
 import { LEGACY_AUDIO_FILE_FORMATS, isLegacyAudioFileFormat, legacyAudioFileDefaultRate } from '../../legacy-audio/legacy-audio-export.ts';
 import { isSndfileExportFormat, SNDFILE_EXPORT_FORMATS, SNDFILE_EXPORT_IDS, sndfileFixedSampleRate, type SndfileByteOrder, sndfileByteOrder } from '../../sndfile-formats.ts';
 import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
+import { finiteNumberOr } from '../../../foundation/scalar-admission.ts';
 
 export const EDITOR_EXPORT_FORMATS = Object.freeze([
 	'wav',
@@ -182,7 +183,7 @@ function isExportFormat(value: unknown): value is EditorExportFormat {
 
 function numberOrDefault(value: unknown, fallback: number): number {
 	const number = Number(value);
-	return Number.isFinite(number) ? number : fallback;
+	return finiteNumberOr(number, fallback);
 }
 
 /**

@@ -20,6 +20,7 @@ import { fileURLToPath } from 'node:url';
 
 import { chunkGroupForModulePath } from '../../scripts/lib/build-chunk-groups.mjs';
 import { PRODUCT_BOOTSTRAPS } from '../../scripts/lib/startup-graph-budget.mjs';
+import { stringOr } from '../../src/common/foundation/scalar-admission.ts';
 
 const REPOSITORY_ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -402,5 +403,5 @@ export function importsOnlyTypes(clause: string): boolean {
 
 function ownerName(path: string): string | null {
 	const owner = chunkGroupForModulePath(path);
-	return typeof owner === 'string' ? owner : null;
+	return stringOr(owner, null);
 }

@@ -37,6 +37,7 @@ import {
 	type NormalizedLocalAssistanceAudioAcceptanceAuthority,
 } from './local-assistance-audio-acceptance-authority.ts';
 import { isFiniteNumber } from '../../../../foundation/scalar-admission.ts';
+import { sameJsonRepresentation } from '../../../../foundation/json-representation.ts';
 
 const REVIEW_RECIPE_ID = 'transcript-cleanup-review';
 const REVIEW_RECIPE_VERSION = 1;
@@ -453,7 +454,7 @@ function safeAdd(left: number, right: number): number {
 }
 
 function assertSameFence(left: AssistanceSelectionFence, right: AssistanceSelectionFence): void {
-	if (JSON.stringify(left) !== JSON.stringify(right)) throw new AssistanceProposalStaleError();
+	if (!sameJsonRepresentation(left, right)) throw new AssistanceProposalStaleError();
 }
 
 function validateDependencies(value: LocalAssistanceTranscriptCleanupDependencies): void {

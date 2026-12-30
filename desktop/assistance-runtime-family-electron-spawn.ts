@@ -25,6 +25,7 @@ import {
 import { awaitGracefulHelperShutdown } from './graceful-helper-shutdown.ts';
 import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 import { thrownValueMessage } from '../src/common/foundation/thrown-value-message.ts';
+import { sameJsonRepresentation } from '../src/common/foundation/json-representation.ts';
 
 export interface AssistanceRuntimeFamilyElectronChild {
 	/** Electron publishes this only after the asynchronous `spawn` event. */
@@ -212,7 +213,7 @@ async function spawnFamily(
 			maximumRssBytes: jobValue?.maximumRssBytes,
 			maximumDurationMs: jobValue?.maximumDurationMs, grant: jobValue?.grant,
 		});
-		if (JSON.stringify(jobDescriptor) !== JSON.stringify(descriptor)) {
+		if (!sameJsonRepresentation(jobDescriptor, descriptor)) {
 			throw new TypeError('The runtime-family job changed its authenticated process descriptor.');
 		}
 		let resolve!: (value: unknown) => void;

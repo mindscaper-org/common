@@ -7,6 +7,7 @@ import { aiffIntegerSampleFormat, parseAiffCommLayout, resolveAifcPcmCompression
 export type { AiffPcmSampleFormat } from './aiff-comm-layout.ts';
 import { normalizeRiffMarkers, type RiffMarker } from './riff-markers.ts';
 import { dataViewOf } from '../foundation/data-view.ts';
+import { finiteNumberOr } from '../foundation/scalar-admission.ts';
 
 const FORM_HEADER_BYTES = 12;
 const CHUNK_HEADER_BYTES = 8;
@@ -456,7 +457,7 @@ function decodeInterleavedPcm(
 function readSample(view: DataView, offset: number, format: Exclude<AiffPcmSampleFormat, 'int24'>, littleEndian: boolean): number {
 	if (format === 'float32' || format === 'float64') {
 		const value = Math.fround(format === 'float32' ? view.getFloat32(offset, false) : view.getFloat64(offset, false));
-		return Number.isFinite(value) ? value : 0;
+		return finiteNumberOr(value, 0);
 	}
 	if (format === 'int8') return view.getInt8(offset) / 0x80;
 	if (format === 'int16') return view.getInt16(offset, littleEndian) / 0x8000;

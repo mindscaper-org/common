@@ -20,6 +20,7 @@ import {
 	framescaperCaptureManifestKey,
 	type FramescaperCaptureManifestKeyValuePort,
 } from './framescaper-capture-manifest-storage-contract.ts';
+import { sameJsonRepresentation } from '../../foundation/json-representation.ts';
 
 export {
 	framescaperCaptureManifestGlobalPrefix,
@@ -197,7 +198,7 @@ export class FramescaperCaptureSessionCreationRepository {
 			const observed = await this.#values.get(manifestKey);
 			if (observed !== undefined && observed !== null) {
 				const currentManifest = normalizeFramescaperCaptureSessionManifest(observed);
-				if (JSON.stringify(currentManifest) === JSON.stringify(manifest)) return currentManifest;
+				if (sameJsonRepresentation(currentManifest, manifest)) return currentManifest;
 			}
 			throw error;
 		}
@@ -205,7 +206,7 @@ export class FramescaperCaptureSessionCreationRepository {
 			const observed = await this.#values.get(manifestKey);
 			if (observed !== undefined && observed !== null) {
 				const currentManifest = normalizeFramescaperCaptureSessionManifest(observed);
-				if (JSON.stringify(currentManifest) === JSON.stringify(manifest)) return currentManifest;
+				if (sameJsonRepresentation(currentManifest, manifest)) return currentManifest;
 			}
 			throw new Error('Framescaper capture creation lost its manifest-publication fence.');
 		}
@@ -400,7 +401,7 @@ function assertCreationMatchesManifest(
 		createdAt: manifest.createdAt,
 		streams: manifest.streams.map(contract),
 	};
-	if (JSON.stringify(expected) !== JSON.stringify(observed)) {
+	if (!sameJsonRepresentation(expected, observed)) {
 		throw new Error('Framescaper capture creation manifest ownership changed.');
 	}
 }
@@ -422,7 +423,7 @@ function assertInitialCreationManifest(
 		createdAt: creation.createdAt,
 		updatedAt: creation.createdAt,
 	});
-	if (JSON.stringify(expected) !== JSON.stringify(manifest)) {
+	if (!sameJsonRepresentation(expected, manifest)) {
 		throw new Error('Framescaper capture creation requires its exact initial manifest.');
 	}
 }
@@ -455,7 +456,7 @@ function sameCreation(
 	left: FramescaperCaptureSessionCreationV1 | null,
 	right: FramescaperCaptureSessionCreationV1,
 ): boolean {
-	return left !== null && JSON.stringify(left) === JSON.stringify(right);
+	return left !== null && sameJsonRepresentation(left, right);
 }
 
 function sameCreationValue(

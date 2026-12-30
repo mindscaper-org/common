@@ -4,6 +4,7 @@ import DynamicsActivityPanel, { supportsDynamicsActivity } from './DynamicsActiv
 import EditorHelpTooltip from './EditorHelpTooltip.tsx';
 import AudacityPortEffectLayout from './AudacityPortEffectLayout.jsx';
 import { isAudacityNyquistPort } from './audacity-port-layouts.ts';
+import { finiteNumberOr } from '../../foundation/scalar-admission.ts';
 
 const EFFECT_LAYOUTS = Object.freeze({
 	'automatic-phase-correction': [
@@ -227,7 +228,7 @@ function dynamicsResponsePath(type, parameters) {
 	const makeup = Number(parameters.makeupGainDb ?? parameters.makeupGain ?? 0) || 0;
 	const limiterTarget = Number(parameters.makeupTargetDb ?? parameters.ceiling ?? threshold);
 	const requestedRangeDb = Number(parameters.rangeDb ?? -80);
-	const rangeDb = Math.min(0, Number.isFinite(requestedRangeDb) ? requestedRangeDb : -80);
+	const rangeDb = Math.min(0, finiteNumberOr(requestedRangeDb, -80));
 	return sampledPath((progress) => {
 		const input = -100 + progress * 100;
 		let output;

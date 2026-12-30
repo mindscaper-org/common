@@ -14,3 +14,11 @@ export function isFiniteNumber(value: unknown): value is FiniteNumber {
 export function isNonEmptyString(value: unknown): value is NonEmptyString {
 	return typeof value === 'string' && value.length > 0;
 }
+
+export function finiteNumberOr<F>(value: unknown, fallback: F): number | F {
+	return isFiniteNumber(value) ? value : fallback;
+}
+
+export function stringOr<F>(value: unknown, fallback: F): string | F {
+	return typeof value === 'string' ? value : fallback;
+}

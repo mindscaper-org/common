@@ -22,6 +22,7 @@ import {
 	normalizeLocalAssistanceAudioAcceptanceAuthority,
 	type NormalizedLocalAssistanceAudioAcceptanceAuthority,
 } from './local-assistance-audio-acceptance-authority.ts';
+import { sameJsonRepresentation } from '../../../../foundation/json-representation.ts';
 
 const REVIEW_SAMPLE_RATE = 16_000;
 const MAXIMUM_LABELS = 10_000;
@@ -100,7 +101,7 @@ export function createLocalAssistanceRangeLabelAcceptance(
 				})],
 				currentFence: () => normalizeAuthority(dependencies.currentAuthority()).fence,
 				commit: (batch) => {
-					if (batch.commands.length !== 1 || !same(batch.commands[0], command)
+					if (batch.commands.length !== 1 || !sameJsonRepresentation(batch.commands[0], command)
 						|| batch.assistanceAssets.length !== 0) {
 						throw new Error('The accepted assistance range proposal changed before commit.');
 					}
@@ -108,7 +109,7 @@ export function createLocalAssistanceRangeLabelAcceptance(
 					const current = normalizeAuthority(dependencies.currentAuthority());
 					assertSameFence(request.fence, current.fence);
 					const currentTrack = current.tracks.find(({ id }) => id === trackId) ?? null;
-					if (!same(currentTrack, existing)) throw new AssistanceProposalStaleError();
+					if (!sameJsonRepresentation(currentTrack, existing)) throw new AssistanceProposalStaleError();
 					dependencies.assertProject(token);
 					assertSameFence(request.fence,
 						normalizeAuthority(dependencies.currentAuthority()).fence);
@@ -297,7 +298,7 @@ function normalizeModels(value: unknown, operation: SupportedOperation): void {
 		}
 		return model.task;
 	}).sort();
-	if (!same(actualTasks, [...tasks].sort())) {
+	if (!sameJsonRepresentation(actualTasks, [...tasks].sort())) {
 		throw new RangeError('Range-label acceptance has an invalid model set.');
 	}
 }
@@ -355,7 +356,7 @@ function trackExtension(operation: SupportedOperation, fence: AssistanceSelectio
 function ownedTrack(track: DataRecord, operation: SupportedOperation, fence: AssistanceSelectionFence): boolean {
 	if (track.type !== 'label') return false;
 	const extensions = dataRecord(track.opaqueExtensions);
-	return same(extensions?.[TRACK_EXTENSION_KEY], trackExtension(operation, fence));
+	return sameJsonRepresentation(extensions?.[TRACK_EXTENSION_KEY], trackExtension(operation, fence));
 }
 
 function rangeTrackId(operation: SupportedOperation, fence: AssistanceSelectionFence): string {
@@ -422,11 +423,7 @@ function safeAdd(left: number, right: number, label: string): number {
 }
 
 function assertSameFence(left: AssistanceSelectionFence, right: AssistanceSelectionFence): void {
-	if (!same(left, right)) throw new AssistanceProposalStaleError();
-}
-
-function same(left: unknown, right: unknown): boolean {
-	return JSON.stringify(left) === JSON.stringify(right);
+	if (!sameJsonRepresentation(left, right)) throw new AssistanceProposalStaleError();
 }
 
 function validateDependencies(value: LocalAssistanceRangeLabelDependencies): void {

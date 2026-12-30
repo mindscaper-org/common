@@ -5,6 +5,7 @@ import {
 	captureSpoolStableText as stableText,
 } from './capture-spool-validation.ts';
 import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
+import { sameJsonRepresentation } from '../../foundation/json-representation.ts';
 
 const KEY_PREFIX = 'framescaper-capture-spool-append-intent-v1:';
 
@@ -59,7 +60,7 @@ export async function prepareCaptureSpoolAppendIntent<Snapshot>(
 		if (await put.call(values, metadataKey, currentMetadata, appendIntentKey(identity), intent)) return intent;
 	} catch (error) {
 		const observed = await loadCaptureSpoolAppendIntent(values, identity, normalizeSnapshot);
-		if (observed && sameData(observed, intent) && sameData(await values.get(metadataKey), currentMetadata)) {
+		if (observed && sameJsonRepresentation(observed, intent) && sameJsonRepresentation(await values.get(metadataKey), currentMetadata)) {
 			return observed;
 		}
 		throw error;
@@ -84,7 +85,7 @@ export async function loadCaptureSpoolAppendIntent<Snapshot>(
 		throw new Error('Capture spool append intent version or kind is invalid.');
 	}
 	const observedIdentity = normalizeIdentity(record as unknown as CaptureSpoolAppendIdentity);
-	if (!sameData(observedIdentity, identity)) throw new Error('Capture spool append intent ownership changed.');
+	if (!sameJsonRepresentation(observedIdentity, identity)) throw new Error('Capture spool append intent ownership changed.');
 	assertCanonicalData(record.previous, 'capture spool append previous snapshot');
 	assertCanonicalData(record.next, 'capture spool append next snapshot');
 	return freezeIntent(
@@ -209,7 +210,6 @@ function nonNegativeInteger(value: unknown, name: string): number {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }
-function sameData(left: unknown, right: unknown): boolean { return JSON.stringify(left) === JSON.stringify(right); }
 function createId(): string {
 	return globalThis.crypto?.randomUUID?.()
 		?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;

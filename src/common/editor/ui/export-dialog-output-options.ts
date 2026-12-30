@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { stringOr } from '../../foundation/scalar-admission.ts';
+
 /**
  * What the export dialog delivers, asked once.
  *
@@ -164,5 +166,5 @@ export function exportDialogOutputNoLabelsHint(
 		&& context.markerChapterCount < 1;
 	if (!nothingToSplitOn) return null;
 	const hint = copy.exportOutputNoLabels;
-	return typeof hint === 'string' ? hint : 'Add labels or markers to split the export into chapters.';
+	return stringOr(hint, 'Add labels or markers to split the export into chapters.');
 }

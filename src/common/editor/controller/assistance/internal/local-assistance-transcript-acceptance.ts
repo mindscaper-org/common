@@ -36,6 +36,7 @@ import {
 import type { AudioEditorCommand } from '../../../commands/protocol.ts';
 import type { OwnedMediaAssetPublication } from '../../../storage/media-asset-write-contract.ts';
 import { publishTranscriptBody, type TranscriptBodyStore } from '../../../assistance/transcript-body-storage.ts';
+import { sameJsonRepresentation } from '../../../../foundation/json-representation.ts';
 
 const RECIPE_ID = 'speech-transcript';
 const RECIPE_VERSION = 1;
@@ -132,9 +133,9 @@ export function createLocalAssistanceTranscriptAcceptance(
 			currentFence: () => normalizeAuthority(dependencies.currentAuthority()).fence,
 			commit: (batch) => {
 				if (batch.commands.length !== commands.length
-					|| !same(batch.commands, commands)
+					|| !sameJsonRepresentation(batch.commands, commands)
 					|| batch.assistanceAssets.length !== 1
-					|| !same(batch.assistanceAssets[0], publication.reference)) {
+					|| !sameJsonRepresentation(batch.assistanceAssets[0], publication.reference)) {
 					throw new Error('The accepted transcript proposal batch changed before commit.');
 				}
 				const token = dependencies.captureProject();
@@ -143,9 +144,9 @@ export function createLocalAssistanceTranscriptAcceptance(
 				const currentReference = current.assistanceAssets.find(
 					({ id }) => id === publication.reference.id,
 				) ?? null;
-				if (!same(currentReference, expectedReference)) throw new AssistanceProposalStaleError();
+				if (!sameJsonRepresentation(currentReference, expectedReference)) throw new AssistanceProposalStaleError();
 				dependencies.assertProject(token);
-				if (same(currentReference, publication.reference)) {
+				if (sameJsonRepresentation(currentReference, publication.reference)) {
 					dependencies.commit(compoundOrdinaryCommand(commands));
 					return;
 				}
@@ -360,11 +361,7 @@ function validateDependencies(value: LocalAssistanceTranscriptAcceptanceDependen
 }
 
 function sameFence(left: AssistanceSelectionFence, right: AssistanceSelectionFence): boolean {
-	return same(left, right);
-}
-
-function same(left: unknown, right: unknown): boolean {
-	return JSON.stringify(left) === JSON.stringify(right);
+	return sameJsonRepresentation(left, right);
 }
 
 function exactRecord(value: unknown, fields: readonly string[], label: string): Record<string, unknown> {

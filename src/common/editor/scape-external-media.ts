@@ -12,6 +12,7 @@ import { createDigest as createScapeDigest, hex as scapeHex } from '../media/byt
 import { packPlanarFloat32 } from './wavpack/index.js';
 import { openExternalMediaPcm } from './external-media-pcm-reader.ts';
 import { aggregateScapeErrors } from '../scape/abort.ts';
+import { sameJsonRepresentation } from '../foundation/json-representation.ts';
 
 export type ExternalAudioDecoder = (file: Blob, source: Readonly<Record<string, unknown>>,
 	signal?: AbortSignal, options?: Readonly<{ videoAudioTiming: 'import' }>) => Promise<readonly Float32Array[]>;
@@ -58,7 +59,7 @@ export async function importExternalScapeAsset(request: Readonly<{
 	verifyScapeAssetBytes(bytes, asset, 'external media descriptor');
 	const reference = normalizeExternalMedia(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)) as unknown);
 	const sourceReference = externalMediaForSource(source);
-	if (!sourceReference || JSON.stringify(reference) !== JSON.stringify(sourceReference)) {
+	if (!sourceReference || !sameJsonRepresentation(reference, sourceReference)) {
 		throw new Error('The external media descriptor does not match its project source.');
 	}
 	const resolved = await request.resolveExternalMedia(reference, request.originalSourceId, signal);

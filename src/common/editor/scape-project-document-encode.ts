@@ -6,6 +6,7 @@ import type { ScapeProjectBinaryLimits } from './scape-project-document.ts';
 import { SCAPE_BINARY_TAG, encodeScapeLiteralKey } from './scape-literal-json-keys.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { finiteNumberOr } from '../foundation/scalar-admission.ts';
 
 export const BINARY_TAG = SCAPE_BINARY_TAG;
 export const BINARY_DESCRIPTOR_SCHEMA_VERSION = 1;
@@ -104,7 +105,7 @@ function encodeValue(value: unknown, depth: number, budget: EncodeBudget, emit?:
 		return value;
 	}
 	if (typeof value === 'number') {
-		const normalized = Number.isFinite(value) ? value : null;
+		const normalized = finiteNumberOr(value, null);
 		emit?.(normalized);
 		return normalized;
 	}

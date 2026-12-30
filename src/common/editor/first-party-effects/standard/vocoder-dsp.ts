@@ -2,6 +2,7 @@
 
 import { normalizeStandardModulationParams, standardVocoderBandGeometry, STANDARD_VOCODER_MAXIMUM_BANDS,
 	STANDARD_VOCODER_NORMALIZATION_FLOOR, type StandardModulationOptions } from './modulation-definition.ts';
+import { finiteNumberOr } from '../../../foundation/scalar-admission.ts';
 
 const ENVELOPE_Q = Array.from({ length: 4 }, (_, section) => 1 / (2 * Math.cos((2 * section + 1) * Math.PI / 16)));
 
@@ -129,8 +130,8 @@ export function createVocoderProcessor({ sampleRate, channelCount, params = {} }
 			for (let frame = 0; frame < frames; frame += 1) {
 				const left = input[0]?.[frame] ?? 0;
 				const right = input[1]?.[frame] ?? 0;
-				const modulator = Number.isFinite(left) ? left : 0;
-				const externalCarrier = Number.isFinite(right) ? right : 0;
+				const modulator = finiteNumberOr(left, 0);
+				const externalCarrier = finiteNumberOr(right, 0);
 				noiseState ^= noiseState << 13;
 				noiseState ^= noiseState >>> 17;
 				noiseState ^= noiseState << 5;
@@ -161,7 +162,7 @@ export function createVocoderProcessor({ sampleRate, channelCount, params = {} }
 					if (channel >= channelCount) output[channel][frame] = 0;
 					else if (channel >= 2) {
 						const sample = input[channel]?.[frame] ?? 0;
-						output[channel][frame] = Number.isFinite(sample) ? sample : 0;
+						output[channel][frame] = finiteNumberOr(sample, 0);
 					} else output[channel][frame] = channelCount > 1 && channel === 0 && settings.outputMode === 'both-channels' ? modulator : vocoded;
 				}
 			}

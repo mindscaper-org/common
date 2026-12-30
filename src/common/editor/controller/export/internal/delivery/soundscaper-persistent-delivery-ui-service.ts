@@ -18,6 +18,7 @@ import {
 import {
 	createSoundscaperPersistentAudioDeliveryPlanV1,
 } from '../../../../soundscaper-persistent-delivery-plan-v1.ts';
+import { sameJsonRepresentation } from '../../../../../foundation/json-representation.ts';
 
 export type SoundscaperPersistentDeliveryVisibleState =
 	| 'queued' | 'running' | 'waiting-for-project' | 'needs-authorization'
@@ -142,7 +143,7 @@ export function createSoundscaperPersistentDeliveryUiService(
 				for (const value of page.entries) {
 					const next = summary(value);
 					const retained = previous.get(next.jobId);
-					entries.push(retained && JSON.stringify(retained) === JSON.stringify(next) ? retained : next);
+					entries.push(retained && sameJsonRepresentation(retained, next) ? retained : next);
 				}
 				paused = page.paused;
 				cursor = page.nextCursor === null ? undefined : cursorValue(page.nextCursor);

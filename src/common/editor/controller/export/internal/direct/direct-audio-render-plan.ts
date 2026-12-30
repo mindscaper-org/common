@@ -255,7 +255,7 @@ function sameThresholds(left: RecordValue, right: RecordValue): boolean {
 }
 
 function recordValue(value: unknown): RecordValue | null {
-	return Boolean(value && typeof value === 'object' && !Array.isArray(value))
+	return (value && typeof value === 'object' && !Array.isArray(value))
 		? value as RecordValue
 		: null;
 }

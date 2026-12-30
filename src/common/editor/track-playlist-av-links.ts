@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { resolveRuntimeClipProjection } from './runtime-clip-projection.ts';
 import { record } from './track-playlist-records.ts';
+import { stringOr } from '../foundation/scalar-admission.ts';
 
 type Data = Record<string, unknown>;
 
@@ -39,7 +40,7 @@ export function reconcileTrackPlaylistAvLinks(project: Data, track: Data, outgoi
 		if (typeof linkId !== 'string' || !linkId) continue;
 		const extensions = record(clip.opaqueExtensions);
 		const binding = extensions?.[SUSPENDED_PICTURE];
-		const savedPictureId = typeof binding === 'string' ? binding : null;
+		const savedPictureId = stringOr(binding, null);
 		if (extensions) delete extensions[SUSPENDED_PICTURE];
 		const partner = partnersByLink.has(linkId) ? partnersByLink.get(linkId) : picturesById.get(savedPictureId);
 		const picture = partner?.kind === 'video' && (!savedPictureId || partner.id === savedPictureId)

@@ -9,6 +9,7 @@ import type {
 	WebVcrResolution,
 } from '../web-vcr-domain.ts';
 import { clamp as clampNumber, clampUpperFirst } from '../../foundation/number-clamp.ts';
+import { finiteNumberOr } from '../../foundation/scalar-admission.ts';
 
 export type {
 	WebVcrAspect,
@@ -232,7 +233,7 @@ function positiveDimension(value: number): number {
 }
 
 function finite(value: number): number {
-	return Number.isFinite(value) ? value : 0;
+	return finiteNumberOr(value, 0);
 }
 
 function clamp(value: number, minimum: number, maximum: number): number {

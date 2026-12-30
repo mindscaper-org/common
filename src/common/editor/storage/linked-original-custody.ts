@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { sameJsonRepresentation } from '../../foundation/json-representation.ts';
+
 export interface LinkedOriginalBindingIdentity {
 	readonly bindingToken: string;
 }
@@ -32,5 +34,5 @@ export function sameLinkedOriginalBinding<Binding extends LinkedOriginalBindingI
 	left: Binding,
 	right: Binding,
 ): boolean {
-	return left.bindingToken === right.bindingToken && JSON.stringify(left) === JSON.stringify(right);
+	return left.bindingToken === right.bindingToken && sameJsonRepresentation(left, right);
 }

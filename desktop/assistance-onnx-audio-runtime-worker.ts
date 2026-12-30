@@ -45,6 +45,7 @@ import {
 	type AssistanceFloat32MonoWaveFileV1,
 } from './assistance-float32-mono-wave-file-reader.ts';
 import { clamp } from '../src/common/foundation/number-clamp.ts';
+import { sameJsonRepresentation } from '../src/common/foundation/json-representation.ts';
 
 type RuntimeLoader = (entrypoint: string) => PromiseLike<AssistanceOnnxRuntimeModuleV1>;
 type WaveFileOpener = (
@@ -298,7 +299,7 @@ function assertSettings(
 }
 
 function assertExactNames(actual: readonly string[], expected: readonly string[], label: string): void {
-	if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+	if (!sameJsonRepresentation(actual, expected)) {
 		throw new TypeError(`The ${label} graph signature is invalid.`);
 	}
 }

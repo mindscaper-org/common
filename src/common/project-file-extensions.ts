@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { stringOr } from './foundation/scalar-admission.ts';
+
 /**
  * Every product writes its own project-file suffix and reads all of them.
  *
@@ -93,7 +95,7 @@ export function withProjectFileExtension(fileName: unknown, extension: unknown):
 }
 
 function terminalSegment(value: unknown): string {
-	const text = typeof value === 'string' ? value : '';
+	const text = stringOr(value, '');
 	const boundary = Math.max(text.lastIndexOf('/'), text.lastIndexOf('\\'));
 	return text.slice(boundary + 1);
 }

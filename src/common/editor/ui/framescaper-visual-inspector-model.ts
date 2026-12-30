@@ -23,6 +23,7 @@ import {
 } from '../project-schema-identity.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
+import { sameJsonRepresentation } from '../../foundation/json-representation.ts';
 
 type Data = Readonly<Record<string, unknown>>;
 
@@ -124,7 +125,7 @@ export function createFramescaperVisualInspectorCommand(
 		const current = normalizeVideoGeneratorSourceV1(source);
 		const generator = draftGenerator(project, draft, current.generator);
 		const replacement = normalizeVideoGeneratorSourceV1({ ...current, generator });
-		if (!same(current, replacement)) commands.push(...createSelectedGeneratorSourceCommands(project, clip, current, replacement));
+		if (!sameJsonRepresentation(current, replacement)) commands.push(...createSelectedGeneratorSourceCommands(project, clip, current, replacement));
 	} else if (draft.generator !== null || draft.presetId !== null) {
 		throw new RangeError('Still images cannot apply generator state.');
 	}
@@ -154,7 +155,7 @@ export function createFramescaperVisualInspectorCommand(
 			? retainedMaskIds
 			: [maskId, ...retainedMaskIds.filter((id) => id !== maskId)],
 	});
-	if (!same(existing, presentation)) commands.push({
+	if (!sameJsonRepresentation(existing, presentation)) commands.push({
 		type: 'video-visual-presentation/set', presentationId: presentation.id,
 		expectedPresentation: existing, presentation,
 	});
@@ -298,8 +299,6 @@ function finite(value: unknown, minimum: number, maximum: number, name: string):
 	}
 	return Object.is(value, -0) ? 0 : value;
 }
-
-function same(left: unknown, right: unknown): boolean { return JSON.stringify(left) === JSON.stringify(right); }
 
 function stableId(value: unknown, name: string): string {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(value)) {

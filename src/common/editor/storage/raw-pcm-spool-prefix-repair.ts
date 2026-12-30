@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { RawPcmSpoolRecord } from './raw-pcm-spool-repository.ts';
+import { sameJsonRepresentation } from '../../foundation/json-representation.ts';
 
 /** Restore the one unacknowledged raw-audio append allowed by spool recovery. */
 export async function restoreRawPcmAcknowledgedPrefix(
@@ -15,7 +16,7 @@ export async function restoreRawPcmAcknowledgedPrefix(
 	assertRawPcmAcknowledgedPrefix(current, acknowledged);
 	if (!await ports.replace()) {
 		const observed = await ports.load();
-		if (!observed || JSON.stringify(observed) !== JSON.stringify(acknowledged)) {
+		if (!observed || !sameJsonRepresentation(observed, acknowledged)) {
 			throw new Error('Raw PCM ownership changed before acknowledged-prefix repair.');
 		}
 	}

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { normalizeMacroScript, type MacroScriptRecord } from '../../../../macro-script-library.ts';
+import { sameJsonRepresentation } from '../../../../../foundation/json-representation.ts';
 
 interface Library {
 	readonly list: () => readonly MacroScriptRecord[];
@@ -42,5 +43,5 @@ export function createMacroSelfEdit(library: Library, source: string, scriptId?:
 }
 
 function same(left: MacroScriptRecord | undefined, right: MacroScriptRecord): boolean {
-	return JSON.stringify(left) === JSON.stringify(right);
+	return sameJsonRepresentation(left, right);
 }

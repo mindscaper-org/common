@@ -37,6 +37,7 @@ import {
 	BITCRUSHER_MINIMUM_BITS,
 } from './definition.js';
 import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
+import { finiteNumberOr } from '../../../foundation/scalar-admission.ts';
 
 export {
 	BITCRUSHER_DITHER_MODES,
@@ -116,7 +117,7 @@ export function createBitcrusherProcessor(options) {
 			? params.interpolation
 			: 'sample-hold';
 		const requested = Number(params?.downsampling ?? 1);
-		holdLength = clamp(Number.isFinite(requested) ? requested : 1, 1, BITCRUSHER_MAXIMUM_DOWNSAMPLING);
+		holdLength = clamp(finiteNumberOr(requested, 1), 1, BITCRUSHER_MAXIMUM_DOWNSAMPLING);
 		const mix = Number(params?.mix ?? 100);
 		wet = clamp(Number.isFinite(mix) ? mix / 100 : 1, 0, 1);
 		levels = 2 ** bits;
@@ -150,7 +151,7 @@ export function createBitcrusherProcessor(options) {
 		const random = randoms[channel];
 		const first = random();
 		const second = random();
-		const codes = clamp(Number.isFinite(sample) ? sample : 0, -1, 1) / step;
+		const codes = clamp(finiteNumberOr(sample, 0), -1, 1) / step;
 		const errors = shapingErrors[channel];
 		let shaped = codes;
 		if (dither === 'shaped') {
@@ -245,7 +246,7 @@ export function createBitcrusherProcessor(options) {
 				}
 				for (let channel = 0; channel < output.length; channel += 1) {
 					const sample = input[channel]?.[frame] ?? 0;
-					const dry = Number.isFinite(sample) ? sample : 0;
+					const dry = finiteNumberOr(sample, 0);
 					const crushed = channel < channelCount ? reconstruct(channel, position, cubicPrevious, cubicIncoming, cubicTarget, cubicOutgoing) : dry;
 					output[channel][frame] = dry + (crushed - dry) * wet;
 				}

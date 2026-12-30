@@ -35,6 +35,7 @@ import type { TrimMediaSourceResult } from './trim-media-operation.ts';
 import type { AudioEditorCommand } from './commands/protocol.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { arrayOrEmpty } from '../foundation/array-admission.ts';
 
 export interface TrimMediaProjectEditRequest {
 	readonly project: Readonly<Record<string, unknown>>;
@@ -199,6 +200,6 @@ function asRecord(value: unknown): Readonly<Record<string, unknown>> | null {
 }
 
 function asRecords(value: unknown): readonly Readonly<Record<string, unknown>>[] {
-	return (Array.isArray(value) ? value : [])
+	return (arrayOrEmpty(value))
 		.filter((entry): entry is Readonly<Record<string, unknown>> => Boolean(entry) && typeof entry === 'object');
 }

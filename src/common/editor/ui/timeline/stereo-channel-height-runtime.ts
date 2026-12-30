@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { clamp } from '../../../foundation/number-clamp.ts';
+import { finiteNumberOr } from '../../../foundation/scalar-admission.ts';
 
 export const AUDIO_EDITOR_DEFAULT_STEREO_CHANNEL_HEIGHT_RATIO = 0.5;
 export const AUDIO_EDITOR_MINIMUM_STEREO_CHANNEL_HEIGHT = 20;
@@ -97,5 +98,5 @@ function finiteNonNegative(value: unknown): number {
 
 function finiteNumber(value: unknown, fallback: number): number {
 	const number = Number(value);
-	return Number.isFinite(number) ? number : fallback;
+	return finiteNumberOr(number, fallback);
 }

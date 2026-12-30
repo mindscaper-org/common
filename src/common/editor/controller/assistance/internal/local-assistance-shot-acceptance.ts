@@ -42,6 +42,7 @@ import {
 	mapLocalAssistanceSelectedVideoSourceBoundary,
 	type LocalAssistanceSelectedVideoAuthority,
 } from '../local-assistance-selected-video.ts';
+import { sameJsonRepresentation } from '../../../../foundation/json-representation.ts';
 
 const EXTENSION_KEY = 'org.soundscaper.assistance-shot-boundaries-v1';
 const SHA256 = /^[a-f\d]{64}$/u;
@@ -132,7 +133,7 @@ export function createLocalAssistanceShotAcceptance(
 				proposals: [Object.freeze({ id: proposalId, kind: 'shot-detection:markers', command })],
 				currentFence: () => normalizeAuthority(dependencies.currentAuthority()).fence,
 				commit: (batch) => {
-					if (batch.commands.length !== 1 || !same(batch.commands[0], command)
+					if (batch.commands.length !== 1 || !sameJsonRepresentation(batch.commands[0], command)
 						|| batch.assistanceAssets.length !== 0) {
 						throw new Error('The accepted shot-marker proposal changed before commit.');
 					}
@@ -142,7 +143,7 @@ export function createLocalAssistanceShotAcceptance(
 					const currentOwned = current.timelineAnnotations.filter(
 						(annotation) => owned(annotation, ownership),
 					);
-					if (!same(currentOwned, existing)) throw new AssistanceProposalStaleError();
+					if (!sameJsonRepresentation(currentOwned, existing)) throw new AssistanceProposalStaleError();
 					dependencies.assertProject(token);
 					assertSameFence(request.fence,
 						normalizeAuthority(dependencies.currentAuthority()).fence);
@@ -392,7 +393,7 @@ function owned(annotation: TimelineAnnotationV11, ownership: DataRecord): boolea
 	const extensions = dataRecordOrNull(annotation.opaqueExtensions);
 	const value = dataRecordOrNull(extensions?.[EXTENSION_KEY]);
 	if (!value) return false;
-	return STABLE_OWNERSHIP_FIELDS.every((key) => same(value[key], ownership[key]));
+	return STABLE_OWNERSHIP_FIELDS.every((key) => sameJsonRepresentation(value[key], ownership[key]));
 }
 
 function fenceDigest(fence: AssistanceSelectionFence): string {
@@ -400,7 +401,7 @@ function fenceDigest(fence: AssistanceSelectionFence): string {
 }
 
 function assertSameFence(left: AssistanceSelectionFence, right: AssistanceSelectionFence): void {
-	if (!same(left, right)) throw new AssistanceProposalStaleError();
+	if (!sameJsonRepresentation(left, right)) throw new AssistanceProposalStaleError();
 }
 
 function dataRecord(value: unknown, label: string): DataRecord {
@@ -445,10 +446,6 @@ function safeAdd(left: number, right: number, label: string): number {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError(`The ${label} is invalid.`);
 	return result;
-}
-
-function same(left: unknown, right: unknown): boolean {
-	return JSON.stringify(left) === JSON.stringify(right);
 }
 
 function assertDependencies(value: LocalAssistanceShotAcceptanceDependencies): void {

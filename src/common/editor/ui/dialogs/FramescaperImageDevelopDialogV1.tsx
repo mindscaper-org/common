@@ -13,6 +13,7 @@ import type { ImageDevelopDraftFrameRequestV1, WithImageDevelopDraftFrameV1 } fr
 import type { ImageBrushMaskDraftFrameRequestV1, ImageBrushMaskResourceAcknowledgementV1, ImageBrushMaskResourcePortV1, WithImageBrushMaskDraftFrameV1 } from '../../image-brush-mask-resource-port-v1.ts';
 import type { ImageDevelopFrameViewV1 } from '../../imaging/image-develop-frame-core.ts';
 import FramescaperImageBrushMaskEditorV1 from './FramescaperImageBrushMaskEditorV1.tsx';
+import { sameJsonRepresentation } from '../../../foundation/json-representation.ts';
 
 export interface FramescaperImageDevelopDialogPropsV1 {
 	readonly nativeCurrent?: true;
@@ -41,7 +42,7 @@ export default function FramescaperImageDevelopDialogV1(props: FramescaperImageD
 		const edited = normalizeImageDevelopStateCurrentV1(value);
 		const before = editor.develop.processVersion === 3 ? editor.develop.repairs.spots : [];
 		const after = edited.processVersion === 3 ? edited.repairs.spots : [];
-		const develop = props.kind === 'repairs' && JSON.stringify(before) === JSON.stringify(after)
+		const develop = props.kind === 'repairs' && sameJsonRepresentation(before, after)
 			? editor.original : retainImageDevelopRawDevelopmentCurrentV1(editor.saved, edited);
 		Reflect.apply(props.onApply, props, [develop]);
 	};

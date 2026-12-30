@@ -6,6 +6,8 @@ import type { HoldTempoMap } from './timeline-time.ts';
 import type { DawprojectRoutingIndex } from './dawproject-export-routing-index.ts';
 import { frozenRecordIdIndex, hasOwnDataValue } from './frozen-record-id-index.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { arrayOrEmpty } from '../foundation/array-admission.ts';
+import { finiteNumberOr } from '../foundation/scalar-admission.ts';
 
 /**
  * State the two halves of the DAWproject writer share.
@@ -352,7 +354,7 @@ function strip(value: DataRecord): DawprojectMixerStrip {
 }
 
 export function records(value: unknown): readonly DataRecord[] {
-	return (Array.isArray(value) ? value : [])
+	return (arrayOrEmpty(value))
 		.filter((entry): entry is DataRecord => Boolean(entry) && typeof entry === 'object');
 }
 
@@ -362,7 +364,7 @@ export function record(value: unknown): DataRecord {
 
 export function finite(value: unknown, fallback: number): number {
 	const number = Number(value);
-	return Number.isFinite(number) ? number : fallback;
+	return finiteNumberOr(number, fallback);
 }
 
 function videoExtension(source: DataRecord): string {

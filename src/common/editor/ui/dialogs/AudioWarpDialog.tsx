@@ -20,6 +20,7 @@ import { useOperationFocusRecovery } from '../useOperationFocusRecovery.ts';
 import EditorMusicalTimeCodeProvider from '../EditorMusicalTimeCodeProvider.tsx';
 import EditorControlLabel from '../EditorControlLabel.tsx';
 import { isObjectValue } from '../../../foundation/object-value.ts';
+import { stringOr } from '../../../foundation/scalar-admission.ts';
 
 interface AudioWarpDialogActions {
 	view(): Readonly<{
@@ -67,7 +68,7 @@ export default function AudioWarpDialog({
 		getSnapshot: () => snapshot,
 		subscribe: () => () => undefined,
 	}), [snapshot]);
-	const projectId = typeof projectIdValue === 'string' ? projectIdValue : null;
+	const projectId = stringOr(projectIdValue, null);
 	const projectSession = editorProjectEditSessionKey(controller, projectId);
 	const [status, setStatus] = usePresentationFeedback(copy);
 	const [error, setError] = usePresentationFeedback(copy);

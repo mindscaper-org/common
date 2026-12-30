@@ -12,7 +12,7 @@ import {
 	markOpfsOpenReleased,
 	type OpfsSyncOperationId,
 } from './opfs-sync-worker-protocol.ts';
-import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
+import { isFiniteNumber, stringOr } from '../../foundation/scalar-admission.ts';
 import { byteViewOf } from '../../foundation/data-view.ts';
 
 export { MAXIMUM_OPFS_SYNC_CHUNK_BYTES } from './opfs-sync-worker-protocol.ts';
@@ -380,7 +380,7 @@ export class OpfsSyncWorkerRuntime {
 	}
 
 	#writer(value: unknown): WorkerWriter {
-		const id = typeof value === 'string' ? value : '';
+		const id = stringOr(value, '');
 		const writer = this.#writers.get(id);
 		if (!writer) throw new Error('An unknown OPFS writer was requested.');
 		if (writer.failure) throw writer.failure.cause;

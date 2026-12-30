@@ -16,6 +16,7 @@ import {
 	fadeEnvelope,
 	positiveSafeInteger,
 } from './validation.ts';
+import { finiteNumberOr } from '../../foundation/scalar-admission.ts';
 
 
 interface WaveformCompatibility {
@@ -103,7 +104,7 @@ function summaryChannelPeak(channel: SummaryWaveformChannel): number {
 
 function finiteWaveformSample(value: unknown): number {
 	const sample = Number(value);
-	return Number.isFinite(sample) ? sample : 0;
+	return finiteNumberOr(sample, 0);
 }
 
 export function validateWaveformPeakLevels(peaks: unknown): ValidatedPeakPyramid {
@@ -288,7 +289,7 @@ export function prepareAudacityWaveformRendering(
 			? options.sourceDurationFrames - sourceOrdinal - 1
 			: sourceOrdinal;
 		const sample = Number(sourceChannels[channel][options.sourceStartFrame + sourceLocalFrame - options.sourceFrameOffset]);
-		return (Number.isFinite(sample) ? sample : 0)
+		return (finiteNumberOr(sample, 0))
 			* options.gain
 			* fadeEnvelope(timelineFrame, options.durationFrames, options.fadeInFrames, options.fadeOutFrames,
 				options.fadeInShape, options.fadeOutShape);

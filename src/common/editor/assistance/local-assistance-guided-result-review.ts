@@ -37,6 +37,7 @@ import {
 
 import { ASSISTANCE_GUIDED_TERMINAL_JSON_MAXIMUM_BYTES as MAXIMUM_JSON_BYTES } from './guided-terminal-output-capacity.ts';
 import { decodeAssistanceReframePathWireV1 } from './reframe-path-wire.ts';
+import { sameJsonRepresentation } from '../../foundation/json-representation.ts';
 
 type CompletedWorkflowResult = Readonly<{
 	contractVersion: 1;
@@ -325,7 +326,7 @@ function assertCompletedResult(value: unknown, workflow: AssistanceWorkflowV1): 
 	const row = exactRecord(value,
 		['contractVersion', 'jobId', 'workflowId', 'stageIds', 'outputs'], 'completed workflow result');
 	if (row.contractVersion !== 1 || row.jobId !== workflow.jobId || row.workflowId !== workflow.workflowId
-		|| !same(row.stageIds, workflow.stageIds) || !same(row.outputs, workflow.outputs)) {
+		|| !sameJsonRepresentation(row.stageIds, workflow.stageIds) || !sameJsonRepresentation(row.outputs, workflow.outputs)) {
 		throw new TypeError('The completed Guided result is not correlated with its workflow claims.');
 	}
 }
@@ -393,4 +394,3 @@ function array(value: unknown): unknown[] {
 }
 
 function plural(count: number, singular: string): string { return count === 1 ? singular : `${singular}s`; }
-function same(left: unknown, right: unknown): boolean { return JSON.stringify(left) === JSON.stringify(right); }

@@ -4,6 +4,7 @@ import { validateGeometry } from '../dynamics/core.ts';
 import { normalizeStandardDelayParams, standardDelayCapacityFrames, standardDelayLatencyFrames, standardDelayPitchStageLatencyFrames } from './delay-definition.ts';
 import { createDelayPitchStream } from './delay-pitch-stream.ts';
 import type { StaffPadWasmRuntime } from '../../staffpad/runtime.js';
+import { finiteNumberOr } from '../../../foundation/scalar-admission.ts';
 
 interface Options {
 	readonly sampleRate: number;
@@ -106,7 +107,7 @@ export function createStandardDelayProcessor({ sampleRate, channelCount, params 
 			for (let frame = 0; frame < frames; frame += 1) {
 				for (let channel = 0; channel < channelCount; channel++) {
 					const value = input[channel]?.[frame] ?? 0;
-					samples[channel] = Number.isFinite(value) ? value : 0;
+					samples[channel] = finiteNumberOr(value, 0);
 					rings[channel][writeIndex] = samples[channel];
 				}
 				if (wet === 0) {

@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
 import { chunkGroupForModulePath, chunkGroups } from '../scripts/lib/build-chunk-groups.mjs';
+import { stringOr } from '../src/common/foundation/scalar-admission.ts';
 
 /**
  * The transfer documents must stay standalone in the emitted chunk graph.
@@ -271,7 +272,7 @@ function chunkGroupName(href: string): string {
  */
 function chunkOwner(path: string): string | null {
 	const owner = chunkGroupForModulePath(path);
-	return typeof owner === 'string' ? owner : null;
+	return stringOr(owner, null);
 }
 
 /** Every repository-relative module reachable from `entry` through value imports. */

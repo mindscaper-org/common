@@ -3,6 +3,7 @@
 import { normalizeBandDynamicsParams } from '../dynamics/definition.ts';
 import { BandCompressor, ComplementaryCrossover, validateChannels, validateGeometry, type BandDynamicsOptions } from '../dynamics/core.ts';
 import type { SelectionInputValidation } from '../../audacity-effects/pcm-channel-validation.ts';
+import { finiteNumberOr } from '../../../foundation/scalar-admission.ts';
 
 /** Split-band de-essing. A second high-pass in the detector rejects vocal body;
  * only the complementary upper audio band is attenuated. All channels share
@@ -32,7 +33,7 @@ export function createDeesserProcessor({ sampleRate, channelCount, params = {} }
 				let power = 0;
 				for (let channel = 0; channel < channelCount; channel += 1) {
 					const value = input[channel]?.[frame] ?? 0;
-					dry[channel] = Number.isFinite(value) ? value : 0;
+					dry[channel] = finiteNumberOr(value, 0);
 					high[channel] = dry[channel] - crossover.low(dry[channel], channel);
 					const detected = high[channel] - detector.low(high[channel], channel);
 					power = Math.max(power, detected * detected);

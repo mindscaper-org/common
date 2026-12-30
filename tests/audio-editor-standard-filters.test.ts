@@ -10,6 +10,7 @@ import {
 } from '../src/common/editor/first-party-effects/standard/filters-definition.ts';
 import { createStandardFilterProcessor } from '../src/common/editor/first-party-effects/standard/filters-dsp.ts';
 import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { finiteNumberOr } from '../src/common/foundation/scalar-admission.ts';
 
 const SAMPLE_RATE = 48_000;
 const TYPES: StandardFilterEffectType[] = ['highpass-filter', 'lowpass-filter', 'notch-filter', 'shelf-filter'];
@@ -188,7 +189,7 @@ test('filters continue decaying from an empty input bus and zero missing stereo 
 test('nonfinite PCM is silence and cannot poison filter history or adjacent stereo channels', () => {
 	const input = tone(731, 1024);
 	for (const [index, value] of [[0, NaN], [35, Infinity], [127, -Infinity], [512, NaN]]) input[index] = value;
-	const sanitized = Float32Array.from(input, (sample) => Number.isFinite(sample) ? sample : 0);
+	const sanitized = Float32Array.from(input, (sample) => finiteNumberOr(sample, 0));
 	const cleanChannel = tone(1749, 1024);
 	for (const type of TYPES) {
 		const processor = createStandardFilterProcessor({ type, sampleRate: SAMPLE_RATE, channelCount: 2, params: {} });

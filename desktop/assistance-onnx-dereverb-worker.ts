@@ -43,6 +43,7 @@ import {
 	type AssistanceFloat32WaveStorageV1,
 } from './assistance-streaming-float32-wave.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { sameJsonRepresentation } from '../src/common/foundation/json-representation.ts';
 
 type RuntimeLoader = (entrypoint: string) => PromiseLike<AssistanceOnnxRuntimeModuleV1>;
 
@@ -360,7 +361,7 @@ function assertExactNames(
 	expected: readonly string[],
 	kind: string,
 ): void {
-	if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+	if (!sameJsonRepresentation(actual, expected)) {
 		throw new TypeError(`The dereverb-room ONNX graph ${kind} signature is invalid.`);
 	}
 }

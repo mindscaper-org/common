@@ -16,6 +16,7 @@ import {
 } from './timeline-time.ts';
 import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { finiteNumberOr } from '../foundation/scalar-admission.ts';
 
 /** Convert structured legacy XML AUP output directly into the current project model. */
 export function convertLegacyAupToProject(structure, options = {}) {
@@ -66,7 +67,7 @@ export function convertLegacyAupToProject(structure, options = {}) {
 			const speedRatio = legacySpeed / stretch;
 			const name = String(inputClip.name || `${inputTrack.name || 'Audio'} ${clipIndex + 1}`);
 			const inputStart = Number(inputClip.startSeconds);
-			const startSeconds = Number.isFinite(inputStart) ? inputStart : 0;
+			const startSeconds = finiteNumberOr(inputStart, 0);
 			const hiddenFrames = startSeconds < 0
 				? Math.min(sourceEndFrame - sourceStartFrame, Math.round(-startSeconds * trackRate * speedRatio)) : 0;
 			const whollyHidden = hiddenFrames === sourceEndFrame - sourceStartFrame;

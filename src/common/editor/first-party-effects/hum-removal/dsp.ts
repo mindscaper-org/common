@@ -4,6 +4,7 @@ import { humRemovalCoefficients, normalizeHumRemovalParams } from './definition.
 import { validateGeometry } from '../dynamics/core.ts';
 import type { NormalizedIirCoefficients } from '../standard/filters-coefficients.ts';
 import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
+import { finiteNumberOr } from '../../../foundation/scalar-admission.ts';
 
 interface Options {
 	readonly sampleRate: number;
@@ -78,7 +79,7 @@ export function createHumRemovalProcessor({ sampleRate, channelCount, params = {
 				const mix = incoming ? (fadeFrame + 1) / fadeFrames : 0;
 				for (let channel = 0; channel < channelCount; channel++) {
 					const sample = input[channel]?.[frame] ?? 0;
-					const safe = Number.isFinite(sample) ? sample : 0;
+					const safe = finiteNumberOr(sample, 0);
 					const value = active.tick(safe, channel);
 					output[channel][frame] = incoming ? value + mix * (incoming.tick(safe, channel) - value) : value;
 				}

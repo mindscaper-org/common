@@ -44,6 +44,7 @@ import { useTrackAutomationDragLifecycle } from './useTrackAutomationDragLifecyc
 import { useTrackAutomationKeyboardDeletion } from './useTrackAutomationKeyboardDeletion.ts';
 import { useTrackAutomationSpanPaths, useTrackAutomationPointModels } from './useTrackAutomationDrawModels.ts';
 import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
+import { sameJsonRepresentation } from '../../../foundation/json-representation.ts';
 
 type SegmentKind = TrackAutomationSegmentKind;
 
@@ -164,7 +165,7 @@ export function TrackAutomationOverlay({
 	};
 	const commitLane = (replacement: AutomationLaneV21 | null, expected = target.lane) => {
 		if (replacement === null && expected === null) return;
-		if (JSON.stringify(replacement) === JSON.stringify(expected)) return;
+		if (sameJsonRepresentation(replacement, expected)) return;
 		const editRuntime = runtime;
 		if (editRuntime && editRuntime.snapshot.mode !== 'read') {
 			run(() => editRuntime.setMode('read', null));

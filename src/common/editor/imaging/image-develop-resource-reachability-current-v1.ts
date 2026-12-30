@@ -7,6 +7,7 @@ import { normalizeBrushMaskResourceReferenceV1, type BrushMaskResourceReferenceV
 import { normalizeImageDevelopStateThroughV4 } from './image-develop-state-v4.ts';
 import { compareCodeUnits as compare } from '../code-unit-order.ts';
 import { isObjectValue } from '../../foundation/object-value.ts';
+import { sameJsonRepresentation } from '../../foundation/json-representation.ts';
 
 export const IMAGE_DEVELOP_RESOURCE_REACHABILITY_LIMITS_CURRENT_V1 = Object.freeze({
 	maximumReferences: SCAPE_ARCHIVE_LIMITS.maximumEntryCount - 2, maximumIdentityBytes: 16_777_216,
@@ -92,5 +93,5 @@ function insert<Reference extends { readonly sha256: string }>(map: Map<string, 
 	const previous = map.get(reference.sha256); if (previous) same(previous, reference, kind); else map.set(reference.sha256, reference);
 }
 function same(left: unknown, right: unknown, kind: string): void {
-	if (JSON.stringify(left) !== JSON.stringify(right)) throw new TypeError(`Conflicting ${kind} geometry or body identity for one SHA-256.`);
+	if (!sameJsonRepresentation(left, right)) throw new TypeError(`Conflicting ${kind} geometry or body identity for one SHA-256.`);
 }
