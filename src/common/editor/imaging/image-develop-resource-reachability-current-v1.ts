@@ -5,6 +5,7 @@ import { normalizeCubeLutProfileEffectV1, CUBE_LUT_PROFILE_EFFECT_TYPE_V1 } from
 import type { VideoCubeLutReferenceV1 } from '../../imaging/cube-lut-reference-contract.ts';
 import { normalizeBrushMaskResourceReferenceV1, type BrushMaskResourceReferenceV1 } from './brush-mask-resource-v1.ts';
 import { normalizeImageDevelopStateThroughV4 } from './image-develop-state-v4.ts';
+import { compareCodeUnits as compare } from '../code-unit-order.ts';
 
 export const IMAGE_DEVELOP_RESOURCE_REACHABILITY_LIMITS_CURRENT_V1 = Object.freeze({
 	maximumReferences: SCAPE_ARCHIVE_LIMITS.maximumEntryCount - 2, maximumIdentityBytes: 16_777_216,
@@ -92,4 +93,3 @@ function insert<Reference extends { readonly sha256: string }>(map: Map<string, 
 function same(left: unknown, right: unknown, kind: string): void {
 	if (JSON.stringify(left) !== JSON.stringify(right)) throw new TypeError(`Conflicting ${kind} geometry or body identity for one SHA-256.`);
 }
-function compare(left: string, right: string): number { return left < right ? -1 : left > right ? 1 : 0; }

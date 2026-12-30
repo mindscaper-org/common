@@ -11,6 +11,7 @@ import type {
 } from './external-ffmpeg-installer.ts';
 import type { ExternalFfmpegCapabilities } from './external-ffmpeg-probe.ts';
 import type { ExternalFfmpegProbeEvidence } from './external-ffmpeg-node-runtime.ts';
+import { compareCodeUnits as asciiOrder } from '../src/common/editor/code-unit-order.js';
 
 export type ExternalFfmpegPreferenceState =
 	| 'unconfigured' | 'probing' | 'ready' | 'unsupported'
@@ -366,8 +367,4 @@ function validateOptions(value: ExternalFfmpegPreferenceServiceOptions): void {
 		|| typeof value.install !== 'function') {
 		throw new TypeError('External FFmpeg preference service ports are invalid.');
 	}
-}
-
-function asciiOrder(left: string, right: string): number {
-	return left < right ? -1 : left > right ? 1 : 0;
 }

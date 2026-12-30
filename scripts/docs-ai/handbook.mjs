@@ -26,6 +26,7 @@ import {
 } from '../lib/handbook-locales.mjs';
 import { assertDocumentationLocale } from './locale.mjs';
 import { checkTranslation, translateDocument } from './workflows.mjs';
+import { diagnosticErrorMessage } from '../lib/diagnostic-error-message.ts';
 
 /** Every English page, as paths relative to the content root, in a stable order. */
 export async function listHandbookPages(root = HANDBOOK_CONTENT_DIRECTORY) {
@@ -120,7 +121,7 @@ export async function translateHandbook(options) {
 		} catch (error) {
 			// One page the model cannot answer acceptably is one page, not a
 			// language: it is named and the run carries on to the next.
-			const reason = error instanceof Error ? error.message : String(error);
+			const reason = diagnosticErrorMessage(error);
 			summary.skipped.push({ page, reason });
 			log(`${locale}/${page}: ${reason}`);
 		}

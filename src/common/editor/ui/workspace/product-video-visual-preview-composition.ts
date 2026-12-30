@@ -4,6 +4,7 @@ import type {
 	ProductVideoVisualPreviewFrame,
 } from './product-video-visual-preview-runtime.ts';
 import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
+import { compareCodeUnits as compareText } from '../../code-unit-order.ts';
 
 type Data = Readonly<Record<string, unknown>>;
 
@@ -144,8 +145,4 @@ function stableId(value: unknown, name: string): string {
 function record(value: unknown, name: string): Data {
 	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Data;
-}
-
-function compareText(left: string, right: string): number {
-	return left < right ? -1 : left > right ? 1 : 0;
 }

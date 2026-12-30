@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { createHash } from 'node:crypto';
+import { compareCodeUnits } from '../src/common/editor/code-unit-order.js';
 
 const MAXIMUM_BUNDLE_DESCRIPTORS = 256;
 const MAXIMUM_STABLE_ID_LENGTH = 256;
@@ -13,7 +14,7 @@ export function admitPluginBundleStableIds(value: unknown, member: string): read
 		throw new TypeError('A plug-in bundle must carry its bounded format-native descriptor IDs.');
 	}
 	const stableIds = [...value] as string[];
-	stableIds.sort((left, right) => left < right ? -1 : left > right ? 1 : 0);
+	stableIds.sort(compareCodeUnits);
 	if (new Set(stableIds).size !== stableIds.length || !stableIds.includes(member)) {
 		throw new TypeError('A plug-in bundle descriptor set must be unique and contain this descriptor.');
 	}

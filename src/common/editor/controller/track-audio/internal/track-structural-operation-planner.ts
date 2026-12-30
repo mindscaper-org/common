@@ -18,6 +18,7 @@ import type {
 	ControllerTrack,
 } from '../track-domain-types.ts';
 import { moveTrackLabelContent, trackLabelContent, type TrackLabelContent } from './track-label-content.ts';
+import { compareCodeUnits } from '../../../code-unit-order.ts';
 
 export type TrackAlignmentMode =
 	| 'end-to-end'
@@ -357,5 +358,5 @@ function compareNames(left: string, right: string, nativeSort: boolean): number 
 	if (nativeSort && canonicalLeft === canonicalRight && left.toLocaleLowerCase('en-US') === right.toLocaleLowerCase('en-US')) {
 		return left < right ? 1 : left > right ? -1 : 0;
 	}
-	return canonicalLeft < canonicalRight ? -1 : canonicalLeft > canonicalRight ? 1 : 0;
+	return compareCodeUnits(canonicalLeft, canonicalRight);
 }

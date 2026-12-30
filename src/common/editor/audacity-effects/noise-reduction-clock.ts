@@ -3,7 +3,7 @@
 /** Match the recorded FFT grid without changing its learned spectral powers. */
 export function noiseReductionProfileRate(profile: unknown, fallback: number): number {
 	const rate: unknown = profile && typeof profile === 'object' && 'sampleRate' in profile ? profile.sampleRate : null;
-	return typeof rate === 'number' && Number.isFinite(rate) && rate >= 8000 && rate <= 384000 ? rate : fallback;
+	return typeof rate === 'number' && rate >= 8000 && rate <= 384000 ? rate : fallback;
 }
 
 export const NOISE_REDUCTION_RESAMPLE_RADIUS = 24;

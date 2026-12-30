@@ -23,6 +23,7 @@ import {
 } from './m5b-quality-workload-runner.mjs';
 import { exactRecord, requireRecord } from './measurement-validation.mjs';
 import { snapshotStrictJsonData } from './strict-json-snapshot.mjs';
+import { diagnosticErrorMessage } from './diagnostic-error-message.ts';
 
 const CONFIG_URL = new URL('../../config/quality-budgets.json', import.meta.url);
 const DIAGNOSTIC_FIELDS = Object.freeze([
@@ -123,6 +124,6 @@ async function readMeasurement(path) {
 	try {
 		return JSON.parse(await readFile(path, 'utf8'));
 	} catch (error) {
-		throw new Error(`5B measurement is unavailable or invalid: ${error instanceof Error ? error.message : String(error)}.`, { cause: error });
+		throw new Error(`5B measurement is unavailable or invalid: ${diagnosticErrorMessage(error)}.`, { cause: error });
 	}
 }

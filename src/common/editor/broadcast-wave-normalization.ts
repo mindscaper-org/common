@@ -88,7 +88,7 @@ export function normalizeUmid(value: string): string {
 
 export function normalizeLoudness(value: number | null, field: BextLoudnessField): number | null {
 	if (value == null) return null;
-	if (typeof value !== 'number' || !Number.isFinite(value)) {
+	if (!Number.isFinite(value)) {
 		throw failure(new RangeError(`BEXT ${field} must be null or a finite number.`), 'bext', 'bextFinite', 'bextFinite', { field: fieldMessage(field) });
 	}
 	const minimum = loudnessMinimum(field);

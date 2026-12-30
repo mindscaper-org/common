@@ -252,7 +252,7 @@ function tempoWindow(boundaries: readonly number[], start: number, end: number):
 function automationTolerance(descriptor: ParameterDescriptor | undefined): number {
 	if (!descriptor) return 0.000_001;
 	const value = descriptor.automationTolerance;
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
+	if (!Number.isFinite(value) || value < 0) {
 		throw new RangeError('descriptor automationTolerance must be non-negative and finite.');
 	}
 	return value;

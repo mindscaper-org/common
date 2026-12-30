@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { readClosedDomainField, type ClosedDomainRecord } from '../../foundation/closed-domain-value.ts';
+import { compareCodeUnits } from '../code-unit-order.ts';
 export { readClosedDomainRecord as record, readClosedDomainArray as array } from '../../foundation/closed-domain-value.ts';
 
 export function field(value: ClosedDomainRecord, key: string): unknown {
@@ -27,4 +28,4 @@ export function oneOf<const Values extends readonly string[]>(value: unknown, va
 export function unique(values: readonly string[], label: string): void {
 	if (new Set(values).size !== values.length) throw new RangeError(`${label} contains duplicate IDs.`);
 }
-export function compareText(left: string, right: string): number { return left < right ? -1 : left > right ? 1 : 0; }
+export function compareText(left: string, right: string): number { return compareCodeUnits(left, right); }

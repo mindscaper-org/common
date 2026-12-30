@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 import { DOWNLOAD_ENGLISH_COPY } from '../src/common/site/download-copy.ts';
 import { runCli } from './i18n-ai/cli.mjs';
+import { diagnosticErrorMessage } from './lib/diagnostic-error-message.ts';
 
 const directory = fileURLToPath(new URL('../src/common/site/download-translations/', import.meta.url));
 
@@ -14,6 +15,6 @@ try {
 		indexOptions: { jsonImportAttributes: true },
 	});
 } catch (error) {
-	console.error(error instanceof Error ? error.message : String(error));
+	console.error(diagnosticErrorMessage(error));
 	process.exitCode = 1;
 }

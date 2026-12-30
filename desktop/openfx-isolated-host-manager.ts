@@ -36,6 +36,7 @@ import {
 import { canonicalizeNativeMediaSummaryValue } from '../src/common/editor/native-media-plan-canonical-form.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
+import { compareCodeUnits } from '../src/common/editor/code-unit-order.js';
 
 const MAXIMUM_RUNTIME_PROCESSES = 128;
 
@@ -238,7 +239,7 @@ export class OfxIsolatedHostManager {
 	snapshot(): OfxIsolatedHostManagerSnapshot {
 		return Object.freeze({
 			runtimes: Object.freeze([...this.#runtimes.entries()]
-				.sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0)
+				.sort(([left], [right]) => compareCodeUnits(left, right))
 				.map(([pluginFingerprint, runtime]) => {
 					const state = runtime.snapshot();
 					return Object.freeze({

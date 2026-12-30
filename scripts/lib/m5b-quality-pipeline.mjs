@@ -30,6 +30,7 @@ import {
 	runM5bQualityWorkload,
 	validateM5bWorkloadCommand,
 } from './m5b-quality-workload-runner.mjs';
+import { diagnosticErrorMessage } from './diagnostic-error-message.ts';
 
 const CONFIG_URL = new URL('../../config/quality-budgets.json', import.meta.url);
 const DEFAULT_CONFIG_BYTES = await readFile(CONFIG_URL);
@@ -516,6 +517,6 @@ async function readMeasurementFile(path) {
 	try {
 		return JSON.parse(await readFile(path, 'utf8'));
 	} catch (error) {
-		throw new Error(`5B measurement is unavailable or invalid: ${error instanceof Error ? error.message : String(error)}.`, { cause: error });
+		throw new Error(`5B measurement is unavailable or invalid: ${diagnosticErrorMessage(error)}.`, { cause: error });
 	}
 }

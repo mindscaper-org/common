@@ -10,6 +10,7 @@ import { promisify } from 'node:util';
 import { Zip, ZipPassThrough } from 'fflate';
 
 import { renameIntoPlaceExclusively } from './exclusive-rename.mjs';
+import { compareCodeUnits } from './canonical-json.mjs';
 
 const execute = promisify(execFile);
 const MAXIMUM_SOURCE_BYTES = 512 * 1024 * 1024;
@@ -57,7 +58,7 @@ function releaseSourceInputs(inputs) {
 			throw new Error(`Release source archives conflict at ${input.bundlePath}.`);
 		} else if (!group.some(({ name }) => name === input.name)) group.push(input);
 	}
-	return [...sources].sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0);
+	return [...sources].sort(([left], [right]) => compareCodeUnits(left, right));
 }
 
 async function writeSourceBundle(path, { application, sources, sourceInputsRoot, sourceRevision }) {

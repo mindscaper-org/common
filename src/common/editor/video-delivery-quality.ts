@@ -114,7 +114,7 @@ export function resolveVideoDeliveryWebCodecsBitrate(
 		[canvas?.width, 'width'], [canvas?.height, 'height'],
 		[canvas?.frameRate?.num, 'frame rate numerator'], [canvas?.frameRate?.den, 'frame rate denominator'],
 	] as const) {
-		if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1) {
+		if (!Number.isSafeInteger(value) || value < 1) {
 			throw new RangeError(`A delivery bitrate needs a positive ${name}.`);
 		}
 	}

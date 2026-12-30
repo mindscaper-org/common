@@ -40,6 +40,7 @@ import {
 	INSTALL_SCREENSHOT_DIRECTORY,
 	productScreenshotNames,
 } from './lib/product-web-manifest.mjs';
+import { diagnosticErrorMessage } from './lib/diagnostic-error-message.ts';
 
 const REPOSITORY_ROOT = resolve(import.meta.dirname, '..');
 const PRODUCT_IDS = Object.freeze(['soundscaper', 'framescaper']);
@@ -183,7 +184,7 @@ async function capture({ productIds }) {
 			await sites.verifyBrowserProductSite(site);
 		} catch (error) {
 			throw new Error(`The ${productId} product site at ${site.outputDirectory} is not one this capture can drive:`
-				+ ` ${error instanceof Error ? error.message : String(error)}`
+				+ ` ${diagnosticErrorMessage(error)}`
 				+ ' Rebuild it with `npm run prepare:browser:products`.', { cause: error });
 		}
 		const server = await startPreviewServer(site);

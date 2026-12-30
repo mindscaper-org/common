@@ -37,6 +37,7 @@ import {
 	VIDEO_TRANSITION_LIMITS_V1,
 	type VideoTransitionV1,
 } from './video-transition-v1.ts';
+import { compareCodeUnits as compareText } from './code-unit-order.ts';
 
 export type UnifiedExactRenderSourceTiming = Readonly<
 	| { readonly kind: 'cfr'; readonly frameCount: number; readonly rate: RationalRate }
@@ -377,8 +378,4 @@ function digest(value: unknown, name: string): string {
 function gcd(left: number, right: number): number {
 	while (right !== 0) [left, right] = [right, left % right];
 	return left;
-}
-
-function compareText(left: string, right: string): number {
-	return left < right ? -1 : left > right ? 1 : 0;
 }

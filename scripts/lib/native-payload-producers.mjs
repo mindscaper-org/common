@@ -3,6 +3,7 @@
 import { lstatSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { basename, resolve } from 'node:path';
+import { diagnosticErrorMessage as message } from './diagnostic-error-message.ts';
 
 const require = createRequire(import.meta.url);
 
@@ -360,4 +361,3 @@ function exactKeys(value, keys) {
 	return value !== null && typeof value === 'object' && !Array.isArray(value)
 		&& JSON.stringify(Object.keys(value).sort()) === JSON.stringify([...keys].sort());
 }
-function message(error) { return error instanceof Error ? error.message : String(error); }

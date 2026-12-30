@@ -8,6 +8,7 @@ import {
 } from '../foundation/closed-domain-value.ts';
 import type { Rational } from './timeline-time.ts';
 import { readCanonicalSafeVisualText as safeText } from './safe-visual-text.ts';
+import { compareCodeUnits as compareText } from './code-unit-order.ts';
 
 export const VIDEO_VISUAL_MODEL_LIMITS_V1 = Object.freeze({
 	maximumDimension: 65_536,
@@ -467,8 +468,4 @@ function greatestCommonDivisor(left: number, right: number): number {
 
 function field(record: ClosedDomainRecord, name: string, owner: string): unknown {
 	return readClosedDomainField(record, name, owner);
-}
-
-function compareText(left: string, right: string): number {
-	return left < right ? -1 : left > right ? 1 : 0;
 }

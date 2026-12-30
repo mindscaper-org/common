@@ -252,7 +252,7 @@ export function createNativeEffectLatencyLedgerV21(options: NativeEffectLatencyL
 		options.maxChangesPerWindow ?? NATIVE_EFFECT_LATENCY_MAX_CHANGES_PER_WINDOW, 'maxChangesPerWindow', 1, 1_024,
 	)
 	const maxLatencySeconds = options.maxLatencySeconds ?? NATIVE_EFFECT_LATENCY_MAX_SECONDS
-	if (typeof maxLatencySeconds !== 'number' || !Number.isFinite(maxLatencySeconds) || maxLatencySeconds <= 0) {
+	if (!Number.isFinite(maxLatencySeconds) || maxLatencySeconds <= 0) {
 		throw new TypeError('maxLatencySeconds must be a positive finite number')
 	}
 	const maxLatencyFrames = Math.min(Math.floor(maxLatencySeconds * sampleRate), NATIVE_EFFECT_LATENCY_HARD_MAX_FRAMES)

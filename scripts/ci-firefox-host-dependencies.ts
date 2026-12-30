@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { fileURLToPath } from 'node:url';
+import { diagnosticErrorMessage } from './lib/diagnostic-error-message.ts';
 
 const pinnedPlaywrightVersion = '1.64.1';
 const outputLimit = 65_536;
@@ -148,7 +149,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
 		const receipt = installFirefoxHostDependencies({ root: fileURLToPath(new URL('../', import.meta.url)) });
 		console.log(`Verified Firefox host dependencies; requested packages: ${receipt.requestedPackages.join(', ') || 'none'}`);
 	} catch (error) {
-		console.error(error instanceof Error ? error.message : String(error));
+		console.error(diagnosticErrorMessage(error));
 		process.exitCode = 1;
 	}
 }

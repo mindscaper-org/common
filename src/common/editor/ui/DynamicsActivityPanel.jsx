@@ -174,6 +174,6 @@ export default function DynamicsActivityPanel({ readAnalysis, copy, audacity = f
 }
 
 export function formatDecibels(value) {
-	if (value == null || !Number.isFinite(value)) return '—';
+	if (!Number.isFinite(value)) return '—';
 	return `${value <= FLOOR_DB ? '−∞' : value.toFixed(1)} dB`;
 }

@@ -11,6 +11,7 @@ import {
 	exactRecord,
 } from './measurement-validation.mjs';
 import { snapshotStrictJsonData } from './strict-json-snapshot.mjs';
+import { diagnosticErrorMessage } from './diagnostic-error-message.ts';
 
 const COMMAND_FIELDS = Object.freeze([
 	'executable',
@@ -211,7 +212,7 @@ function boundedInteger(value, minimum, maximum, path) {
 
 function workloadError(message, cause) {
 	return new Error(
-		`5B workload command ${message}: ${cause instanceof Error ? cause.message : String(cause)}.`,
+		`5B workload command ${message}: ${diagnosticErrorMessage(cause)}.`,
 		{ cause },
 	);
 }

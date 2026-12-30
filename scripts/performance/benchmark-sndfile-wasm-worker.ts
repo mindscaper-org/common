@@ -4,6 +4,7 @@ import { createAiffBlobPcmChunkReader, inspectAiffBlobPcm } from '../../src/comm
 import { createWavBlobPcmChunkReader } from '../../src/common/editor/wav-pcm-chunk-reader.ts';
 import { inspectWavBlobPcm } from '../../src/common/editor/wav-import.js';
 import { createSndfileWasmPcmDecoder, type SndfileWasmFactory } from '../../src/common/editor/sndfile-wasm-pcm.ts';
+import { diagnosticErrorMessage } from '../lib/diagnostic-error-message.ts';
 
 interface Request {
 	readonly mode: 'js' | 'wasm' | 'verify';
@@ -97,6 +98,6 @@ async function run({ port, file, mode, container }: Request): Promise<void> {
 globalThis.addEventListener('message', (event: MessageEvent<Request>) => {
 	const { port } = event.data;
 	void run(event.data).catch((cause: unknown) => {
-		port.postMessage({ type: 'error', message: cause instanceof Error ? cause.message : String(cause) });
+		port.postMessage({ type: 'error', message: diagnosticErrorMessage(cause) });
 	}).finally(() => port.close());
 });

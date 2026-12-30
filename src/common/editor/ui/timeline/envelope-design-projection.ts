@@ -71,8 +71,8 @@ function remove(cache: OwnerCache, entry: Projection): void {
 }
 
 function validScalars(sampleRate: number, start: number, end: number): boolean {
-	return typeof sampleRate === 'number' && Number.isFinite(sampleRate) && sampleRate > 0
-		&& typeof start === 'number' && Number.isFinite(start) && start >= 0
+	return Number.isFinite(sampleRate) && sampleRate > 0
+		&& Number.isFinite(start) && start >= 0
 		&& typeof end === 'number' && (end === Infinity || Number.isFinite(end) && end >= 0);
 }
 

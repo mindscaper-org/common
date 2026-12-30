@@ -4,6 +4,7 @@ import { mkdir, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { strToU8, zipSync } from 'fflate';
 import { LEGACY_AUDIO_SOURCE_PATH, readLegacyAudioPayload, readLegacyAudioSource, readLegacyAudioUpstream } from './legacy-audio-source.mjs';
+import { compareCodeUnits } from './canonical-json.mjs';
 
 const instructions = `# Built-in legacy audio corresponding source
 
@@ -33,7 +34,7 @@ export async function stageLegacyAudioCorrespondingSource({ repositoryRoot, rend
 		[`${LEGACY_AUDIO_SOURCE_PATH}/source-manifest.json`, manifestBytes],
 		...upstream.map(({ path, bytes }) => [`upstream/${path}`, bytes]),
 		...localFiles.map(({ path, bytes }) => [path, bytes]),
-	].sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0));
+	].sort(([left], [right]) => compareCodeUnits(left, right)));
 	const directory = join(rendererRoot, 'source', 'legacy-audio');
 	const output = join(directory, `${manifest.wasm.sha256}.zip`);
 	const archive = zipSync(files, { level: 0, mtime: new Date(2026, 11, 3) });

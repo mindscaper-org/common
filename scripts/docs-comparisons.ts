@@ -3,6 +3,7 @@
 
 import { resolve } from 'node:path';
 import { generateComparisonDocuments } from './lib/handbook-comparisons.ts';
+import { diagnosticErrorMessage } from './lib/diagnostic-error-message.ts';
 
 const arguments_ = process.argv.slice(2);
 try {
@@ -14,6 +15,6 @@ try {
 	}
 	console.log(`Comparison pages ${stale.length ? 'generated' : 'current'} (${documentCount} documents).`);
 } catch (error) {
-	console.error(error instanceof Error ? error.message : String(error));
+	console.error(diagnosticErrorMessage(error));
 	process.exitCode = 1;
 }

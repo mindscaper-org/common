@@ -2,6 +2,7 @@
 
 import { readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
+import { compareCodeUnits } from './canonical-json.mjs';
 
 /**
  * The one reading of the maintainability size policy.
@@ -309,6 +310,6 @@ function canonicalRepositoryPath(repositoryPath) {
 
 function sortedRecord(record) {
 	return Object.fromEntries(Object.entries(record).sort(([left], [right]) => (
-		left < right ? -1 : left > right ? 1 : 0
+		compareCodeUnits(left, right)
 	)));
 }

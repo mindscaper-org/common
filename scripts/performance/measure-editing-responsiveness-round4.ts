@@ -10,6 +10,7 @@ import { dirname, resolve } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
+import { compareCodeUnits } from '../lib/canonical-json.mjs';
 interface Operation { run(): unknown; capture(result: unknown): unknown }
 interface Runtime { prepare(name: string): Operation }
 interface HostSnapshot { sampledAt: string; freeMemoryBytes: number; loadAverage: readonly number[] }
@@ -51,7 +52,7 @@ function median(values: readonly number[]): number { const sorted = [...values].
 function snapshot(): HostSnapshot { return { sampledAt: new Date().toISOString(), freeMemoryBytes: freemem(), loadAverage: loadavg() }; }
 function canonical(value: unknown): unknown {
 	if (Array.isArray(value)) return value.map(canonical);
-	if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0).map(([key, item]) => [key, canonical(item)]));
+	if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).sort(([left], [right]) => compareCodeUnits(left, right)).map(([key, item]) => [key, canonical(item)]));
 	return value;
 }
 async function load(root: string, label: string): Promise<{ runtime: Runtime; bundledSourceSha256: string }> {

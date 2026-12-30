@@ -136,8 +136,8 @@ export function readPixelFrameWebGl2ColorCurrentV1(value: unknown): Readonly<Pre
  * the caller alone owns its mutable result tuple and Float32 stage store. */
 export function writePixelFrameWebGl2ColorChannelsCurrentV1(value: unknown, red: number, green: number, blue: number, target: LinearColorChannelsV1): void {
 	const pass = readPixelFrameWebGl2ColorCurrentV1(value), state = PREPARED.get(pass)!;
-	if (typeof red !== 'number' || !Number.isFinite(red) || typeof green !== 'number' || !Number.isFinite(green)
-		|| typeof blue !== 'number' || !Number.isFinite(blue)) throw new TypeError('Native GPU color requires finite RGB samples.');
+	if (!Number.isFinite(red) || !Number.isFinite(green)
+		|| !Number.isFinite(blue)) throw new TypeError('Native GPU color requires finite RGB samples.');
 	if (state.kind === 'native') { writeLinearColorChannelsV1(state.effect, red, green, blue, target); return; }
 	target.red = pixelFrameWebGl2GlobalChannelCurrentV1(state.effect, red, 0);
 	target.green = pixelFrameWebGl2GlobalChannelCurrentV1(state.effect, green, 1);

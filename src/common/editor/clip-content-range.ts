@@ -37,5 +37,5 @@ function projectedClipContentRange(project: ClipContentProject, clip: RuntimePer
 }
 
 function isFrame(value: unknown): value is number {
-	return typeof value === 'number' && Number.isFinite(value);
+	return Number.isFinite(value);
 }

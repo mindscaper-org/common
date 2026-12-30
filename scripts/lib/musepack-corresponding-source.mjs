@@ -4,6 +4,7 @@ import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { strToU8, zipSync } from 'fflate';
 import { readMusepackArchive, readMusepackSource, verifyMusepackBytes } from './musepack-source.mjs';
+import { compareCodeUnits } from './canonical-json.mjs';
 
 const instructions = `# Musepack corresponding source
 
@@ -28,7 +29,7 @@ export async function stageMusepackCorrespondingSource({ repositoryRoot, rendere
 	verifyMusepackBytes(await readFile(join(assets, candidates[0])), manifest.wasm, 'Staged Musepack payload');
 	const archive = await readMusepackArchive(manifest.archive);
 	const paths = [['README.md', strToU8(instructions)], [`upstream/${manifest.archive.name}`, archive],
-		...files.map(({ path, bytes }) => [path, bytes])].sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0);
+		...files.map(({ path, bytes }) => [path, bytes])].sort(([left], [right]) => compareCodeUnits(left, right));
 	const directory = join(rendererRoot, 'source', 'musepack');
 	const output = join(directory, `${manifest.wasm.sha256}.zip`);
 	await mkdir(directory, { recursive: true });

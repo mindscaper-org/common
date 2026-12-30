@@ -94,8 +94,8 @@ function wheel(value: number, grade: ReturnType<typeof colorWheelsGradeV1>, chan
 export function writeLinearColorChannelsV1(effect: PreparedLinearColorEffectV1, red: number, green: number, blue: number, target: LinearColorChannelsV1): void {
 	const state = PREPARED.get(effect);
 	if (!state) throw new TypeError('An owning prepared linear color effect is required.');
-	if (typeof red !== 'number' || !Number.isFinite(red) || typeof green !== 'number' || !Number.isFinite(green)
-		|| typeof blue !== 'number' || !Number.isFinite(blue)) throw new TypeError('Linear color develop requires finite RGB samples.');
+	if (!Number.isFinite(red) || !Number.isFinite(green)
+		|| !Number.isFinite(blue)) throw new TypeError('Linear color develop requires finite RGB samples.');
 	if (state.kind === 'global') {
 		target.red = linearGlobalDevelopChannelV1(state.effect, red, 0);
 		target.green = linearGlobalDevelopChannelV1(state.effect, green, 1);

@@ -17,6 +17,7 @@ import type {
 } from './external-ffmpeg-probe.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
+import { compareCodeUnits as asciiOrder } from '../src/common/editor/code-unit-order.js';
 
 export type ExternalFfmpegTarget =
 	| 'linux-x64'
@@ -440,8 +441,4 @@ function canonicalJson(value: unknown): string {
 
 function sha256(value: string): string {
 	return createHash('sha256').update(value).digest('hex');
-}
-
-function asciiOrder(left: string, right: string): number {
-	return left < right ? -1 : left > right ? 1 : 0;
 }

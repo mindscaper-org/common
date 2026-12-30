@@ -135,7 +135,7 @@ export function snapLocalAssistanceGuidedHighlightTrimBoundaryV1(
 	const authority = reviewLocalAssistanceSelectedVideoSourceTimeDescriptorV1(authorityValue);
 	const rows = localAssistanceSelectedVideoSourceTimeRowsV1(authority);
 	const fallback = edge === 'start' ? proposal.startFrame : proposal.endFrame;
-	const requested = Number.isFinite(requestedFrame) && Number.isSafeInteger(requestedFrame)
+	const requested = Number.isSafeInteger(requestedFrame)
 		? requestedFrame : fallback;
 	if (edge === 'start') {
 		const bounded = Math.min(proposal.endFrame - 1, Math.max(proposal.startFrame, requested));

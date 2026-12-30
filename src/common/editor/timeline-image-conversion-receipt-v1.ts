@@ -5,6 +5,7 @@ import {
 	FramescaperImageFramePackV1Error,
 } from './timeline-image-frame-pack-v1-layout.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { compareCodeUnits as compareText } from './code-unit-order.ts';
 
 const UTF8 = new TextEncoder();
 const UTF8_FATAL = new TextDecoder('utf-8', { fatal: true });
@@ -105,8 +106,4 @@ function deepFreeze<Value>(value: Value): Value {
 
 function data(value: PropertyDescriptor | undefined): value is PropertyDescriptor & { value: unknown } {
 	return Boolean(value && Object.hasOwn(value, 'value'));
-}
-
-function compareText(left: string, right: string): number {
-	return left < right ? -1 : left > right ? 1 : 0;
 }

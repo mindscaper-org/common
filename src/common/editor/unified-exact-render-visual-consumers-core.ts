@@ -21,6 +21,7 @@ import {
 	resolveVideoTransitionV1,
 } from './video-transition-resolution.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { compareCodeUnits as compareText } from './code-unit-order.ts';
 
 export interface UnifiedExactRenderVisualFrameRequestV13 {
 	readonly sequencePosition: RationalInput;
@@ -427,8 +428,4 @@ function requiredTrackOrder(index: ConsumerIndex, trackId: string): number {
 	const order = index.orderByTrackId.get(trackId);
 	if (order === undefined) throw new ReferenceError(`V13 visual track ${trackId} is unavailable.`);
 	return order;
-}
-
-function compareText(left: string, right: string): number {
-	return left < right ? -1 : left > right ? 1 : 0;
 }

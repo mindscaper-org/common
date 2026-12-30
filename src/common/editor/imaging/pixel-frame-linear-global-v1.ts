@@ -41,7 +41,7 @@ function smoothWeight(low: number, high: number, value: number): number {
  * The frame owner preserves alpha and certifies each result before Float32 storage. */
 export function linearGlobalDevelopChannelV1(effect: PreparedLinearGlobalEffectV1, value: number, channel: 0 | 1 | 2): number {
 	if (!PREPARED.has(effect)) throw new TypeError('An owning prepared linear global effect is required.');
-	if (typeof value !== 'number' || !Number.isFinite(value)) throw new TypeError('Linear global develop requires a finite channel sample.');
+	if (!Number.isFinite(value)) throw new TypeError('Linear global develop requires a finite channel sample.');
 	if (channel !== 0 && channel !== 1 && channel !== 2) throw new RangeError('Linear global develop requires an RGB channel.');
 	const p = effect.params0, q = effect.params1;
 	if (effect.type === 'white-balance-v1') return value * p[channel];

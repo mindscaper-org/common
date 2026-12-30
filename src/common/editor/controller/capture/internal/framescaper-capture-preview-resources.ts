@@ -115,7 +115,7 @@ export async function applyCaptureSourceSettings(
 		throw new TypeError('Capture source settings have an invalid closed shape.');
 	}
 	const constraints = Object.fromEntries(entries.map(([key, setting]) => {
-		if (typeof setting !== 'number' || !Number.isFinite(setting) || setting <= 0
+		if (!Number.isFinite(setting) || setting <= 0
 			|| (key !== 'frameRate' && !Number.isSafeInteger(setting))) {
 			throw new RangeError(`Capture source ${key} must be a positive finite setting.`);
 		}

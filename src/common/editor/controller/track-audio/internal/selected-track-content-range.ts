@@ -59,5 +59,5 @@ export function selectedTrackContentRange(
 
 
 function isFrame(value: unknown): value is number {
-	return typeof value === 'number' && Number.isFinite(value);
+	return Number.isFinite(value);
 }

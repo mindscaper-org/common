@@ -12,6 +12,7 @@ import { normalizeAutomationLaneV21, type AutomationLaneV21 } from './automation
 import { canonicalParameterAddressKey } from './parameter-address.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { compareCodeUnits } from './code-unit-order.ts';
 
 export const AUDIO_TRACK_FREEZE_SCHEMA_VERSION_V1 = 1 as const;
 export const AUDIO_TRACK_FREEZE_CAPTURE_POSITION_V1 = 'post-insert-pre-strip' as const;
@@ -332,9 +333,7 @@ function canonicalRackAutomation(
 	}
 	// Explicit code-unit ordering only. A locale-sensitive or coercing comparator
 	// would make the digest depend on the host's collation.
-	const ordered = [...byAddress.keys()].sort((left, right) => (
-		left < right ? -1 : left > right ? 1 : 0
-	));
+	const ordered = [...byAddress.keys()].sort(compareCodeUnits);
 	return Object.freeze(ordered.map((key) => byAddress.get(key)!));
 }
 

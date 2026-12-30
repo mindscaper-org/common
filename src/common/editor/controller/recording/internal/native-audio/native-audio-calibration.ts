@@ -24,6 +24,7 @@ import {
 	setRecordingSourceOffset,
 } from '../../../../recording-routing.js';
 import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
+import { compareCodeUnits } from '../../../../code-unit-order.ts';
 
 export const NATIVE_AUDIO_MODES = Object.freeze(['shared', 'exclusive'] as const);
 export type NativeAudioMode = (typeof NATIVE_AUDIO_MODES)[number];
@@ -359,5 +360,5 @@ function measuredAt(value: unknown): number {
 
 /** Code-unit order, so a snapshot does not reorder itself with the locale. */
 function compareText(first: string, second: string): number {
-	return first < second ? -1 : first > second ? 1 : 0;
+	return compareCodeUnits(first, second);
 }

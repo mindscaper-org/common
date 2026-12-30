@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { strToU8, zipSync } from 'fflate';
 import { downloadCiBytes } from './ci-download-retry.mjs';
 import { readWmvPayload, readWmvSourceManifest, readWmvUpstream, sha256, WMV_SOURCE_PATH } from './wmv-source.mjs';
+import { compareCodeUnits } from './canonical-json.mjs';
 
 
 const README = `# Framescaper legacy video corresponding source
@@ -48,7 +49,7 @@ export async function stageWmvCorrespondingSource({ repositoryRoot, rendererRoot
 		...local.map(({ path, bytes }) => [`${WMV_SOURCE_PATH}/${path}`, bytes]),
 		...upstream.map(({ path, bytes }) => [`upstream/${path}`, bytes]),
 		...buildFiles.map(({ path, bytes }) => [path, bytes]),
-	].sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0));
+	].sort(([left], [right]) => compareCodeUnits(left, right)));
 	const directory = join(rendererRoot, 'source', 'wmv');
 	const output = join(directory, `${manifest.wasm.sha256}.zip`);
 	const archive = zipSync(files, { level: 0, mtime: new Date(2026, 11, 2) });

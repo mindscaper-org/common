@@ -16,6 +16,7 @@ import {
 } from './i18n-ai/catalog.mjs';
 import { selectCommunityTranslations, type CommunityWritableCatalog } from './community-translations-import.ts';
 import { importTranslationPo } from './community-translations-po.ts';
+import { diagnosticErrorMessage } from './lib/diagnostic-error-message.ts';
 
 export interface CommunityTranslationToolOptions {
 	readonly catalogDirectory?: string;
@@ -132,7 +133,7 @@ export async function runCommunityTranslationCli(args: readonly string[]): Promi
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
 	await runCommunityTranslationCli(process.argv.slice(2)).catch((error: unknown) => {
-		process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
+		process.stderr.write(`${diagnosticErrorMessage(error)}\n`);
 		process.exitCode = 1;
 	});
 }

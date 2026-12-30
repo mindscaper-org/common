@@ -148,7 +148,7 @@ export function assistanceBoxIouV1(
 
 function normalizedCrop(value: AssistanceVisualCropV1): AssistanceVisualCropV1 {
 	if (![value?.left, value?.top, value?.right, value?.bottom].every((candidate) =>
-		typeof candidate === 'number' && Number.isFinite(candidate)
+		Number.isFinite(candidate)
 		&& candidate >= 0 && candidate <= 1)
 		|| value.right <= value.left || value.bottom <= value.top) {
 		throw new RangeError('A visual tensor crop is outside normalized frame geometry.');

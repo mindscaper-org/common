@@ -11,6 +11,7 @@ import {
 } from './interpolation-curve.ts';
 import { normalizeRational, type Rational } from './timeline-time.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { compareCodeUnits as compareStrings } from './code-unit-order.ts';
 
 export const VIDEO_TRANSITION_LIMITS_V1 = Object.freeze({
 	maximumTransitionsPerTrack: 16_384,
@@ -261,10 +262,6 @@ function compareOrdered(left: OrderedTransition, right: OrderedTransition): numb
 		|| compareStrings(left.transition.outgoingClipId, right.transition.outgoingClipId)
 		|| compareStrings(left.transition.incomingClipId, right.transition.incomingClipId)
 		|| compareStrings(left.transition.id, right.transition.id);
-}
-
-function compareStrings(left: string, right: string): number {
-	return left < right ? -1 : left > right ? 1 : 0;
 }
 
 function normalizeTransitionCurve(

@@ -4,6 +4,7 @@
 
 import { isAbsolute } from 'node:path';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { compareCodeUnits as asciiOrder } from '../src/common/editor/code-unit-order.js';
 
 export const EXTERNAL_FFMPEG_PROBE_TIMEOUT_MS = 5_000;
 export const EXTERNAL_FFMPEG_PROBE_OUTPUT_LIMIT_BYTES = 1024 * 1024;
@@ -511,8 +512,4 @@ function requiredCapability(
 	const value = capabilities[kind];
 	if (!value) throw new Error(`The ${kind} probe result was not populated.`);
 	return value;
-}
-
-function asciiOrder(left: string, right: string): number {
-	return left < right ? -1 : left > right ? 1 : 0;
 }

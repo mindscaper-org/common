@@ -125,8 +125,8 @@ export async function withPixelFrameWebGl2LutsCurrentV1<Result>(value: unknown, 
 		supported(value: unknown) { return tableFor(value).supported; },
 		writeChannels(value: unknown, red: number, green: number, blue: number, target: LinearColorChannelsV1) {
 			const table = tableFor(value);
-			if (typeof red !== 'number' || !Number.isFinite(red) || typeof green !== 'number' || !Number.isFinite(green)
-				|| typeof blue !== 'number' || !Number.isFinite(blue)) throw new TypeError('Native GPU LUT requires finite RGB samples.');
+			if (!Number.isFinite(red) || !Number.isFinite(green)
+				|| !Number.isFinite(blue)) throw new TypeError('Native GPU LUT requires finite RGB samples.');
 			const r = sampleLinearCubeLutChannelCurrentV1(table, red, green, blue, 0), g = sampleLinearCubeLutChannelCurrentV1(table, red, green, blue, 1), b = sampleLinearCubeLutChannelCurrentV1(table, red, green, blue, 2);
 			target.red = r; target.green = g; target.blue = b;
 		},

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 
 import { defaultModelForLocale } from '../lib/translation-models.mjs';
+import { diagnosticErrorMessage } from '../lib/diagnostic-error-message.ts';
 
 const DEFAULT_MODEL = 'qwen3.8:latest';
 const DEFAULT_PORT = 11434;
@@ -100,7 +101,7 @@ export async function resolveOllamaUrl(options = {}) {
 			if (response.ok) return candidate;
 			failures.push(`${candidate} returned HTTP ${response.status}`);
 		} catch (error) {
-			failures.push(`${candidate}: ${error instanceof Error ? error.message : String(error)}`);
+			failures.push(`${candidate}: ${diagnosticErrorMessage(error)}`);
 		}
 	}
 

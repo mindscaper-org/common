@@ -16,6 +16,7 @@ import { extractSync, listSync } from 'tar';
 import { collectExtractedSourceTree } from '../../native/framescaper-media-host/build/source-authentication.mjs';
 import { claimPathExclusively } from './exclusive-rename.mjs';
 import { verifyMilestone5SourceArchive } from './milestone-5-source-filesystem-authority.mjs';
+import { compareCodeUnits } from './canonical-json.mjs';
 
 const MAXIMUM_ENTRIES = 100_000;
 const MAXIMUM_FILE_BYTES = 512 * 1024 * 1024;
@@ -452,4 +453,4 @@ function crc32(bytes) {
 	return (value ^ 0xffffffff) >>> 0;
 }
 
-function compareStrings(left, right) { return left < right ? -1 : left > right ? 1 : 0; }
+function compareStrings(left, right) { return compareCodeUnits(left, right); }

@@ -17,6 +17,7 @@
 import { PLATFORM_TRANSFER_HARD_LIMITS } from '../../platform/bounded-transfer.ts';
 import type { AudioDeviceKind } from '../../platform/audio-device-port.ts';
 import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
+import { compareCodeUnits } from '../../code-unit-order.ts';
 
 export const NATIVE_AUDIO_DEVICE_ID_PREFIX = 'native';
 export const NATIVE_AUDIO_MAXIMUM_DEVICES = 128;
@@ -172,7 +173,7 @@ export function isOpaqueNativeAudioHandle(handle: string): boolean {
 
 /** Code-unit order, so a device list does not reorder itself with the locale. */
 export function compareNativeAudioText(first: string, second: string): number {
-	return first < second ? -1 : first > second ? 1 : 0;
+	return compareCodeUnits(first, second);
 }
 
 function plainRecord(value: unknown, label: string): Readonly<Record<string, unknown>> {

@@ -214,7 +214,7 @@ function reportProgress(
 	atMs: number,
 ): NativeQueueTransitionResultV1 {
 	if (record.state !== 'running') throw new NativeQueueTransitionError(record.state, 'report progress');
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1) {
+	if (!Number.isFinite(value) || value < 0 || value > 1) {
 		throw new RangeError('Native queue progress must be a finite ratio in [0, 1].');
 	}
 	if (value < (record.progress ?? 0)) {

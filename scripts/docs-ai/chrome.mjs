@@ -28,6 +28,7 @@ import { asInvalidModelOutput, generateValidated } from './generation.mjs';
 import { readCache, writeCache } from './cache.mjs';
 import { assertDocumentationLocale, assertLocale, targetLanguageName } from './locale.mjs';
 import { sha256 } from './provenance.mjs';
+import { diagnosticErrorMessage } from '../lib/diagnostic-error-message.ts';
 
 export const CHROME_SYSTEM_PROMPT = `You translate the navigation of the Soundscaper handbook, the documentation of a browser-based multitrack audio and video editor in the tradition of Audacity, from English into the requested language.
 The request is a closed packet. Translate every entry of "labels" and nothing else. Return JSON with exactly two fields: "locale", the requested target locale, and "translations", an object with exactly the same keys as "labels" whose values are the translated labels.
@@ -151,7 +152,7 @@ export async function translateChrome(options) {
 		} catch (error) {
 			// A batch the model cannot answer leaves those headings in English
 			// rather than stopping the language.
-			const reason = error instanceof Error ? error.message : String(error);
+			const reason = diagnosticErrorMessage(error);
 			summary.skipped.push({ keys, reason });
 			log(`${locale} navigation ${keys.join(', ')}: ${reason}`);
 		}
