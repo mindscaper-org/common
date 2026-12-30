@@ -302,8 +302,7 @@ export function createAudioAnalysisService(dependencies: AnalysisDependencies) {
 				[role]: Object.freeze({ ...selection, rmsDb, ...amplitude, scope }),
 			};
 			dependencies.setContrastSelections(selections);
-			const foreground = selections.foreground;
-			const background = selections.background;
+			const { foreground, background } = selections;
 			const minimumDifferenceDb = Number(options.minimumDifferenceDb ?? 20);
 			const differenceDb = foreground && background ? contrastDifferenceDb(foreground, background) : null;
 			const report = Object.freeze({

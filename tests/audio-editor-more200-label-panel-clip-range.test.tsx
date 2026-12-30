@@ -24,7 +24,7 @@ for (const kind of ['clip', 'time', 'empty'] as const) test(`Manage labels match
 	else controller.actions.timeline.setExactSelection(kind === 'time' ? 1000 : 0, kind === 'time' ? 2000 : 0, { trackIds: ['voice'] });
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousReact = globals.React, previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const { React: previousReact, IS_REACT_ACT_ENVIRONMENT: previousAct } = globals;
 	globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;
 	const root = createRoot(dom.container as unknown as Element);
 	try {

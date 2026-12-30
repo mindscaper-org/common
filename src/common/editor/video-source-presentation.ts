@@ -54,8 +54,7 @@ export function resolveVideoSourcePresentation(source: unknown): VideoSourcePres
 	// it contradicts is disclosed by the properties surface, never re-applied.
 	const reconciled = resolveVideoDisplayGeometry(characteristics, presented).reconciliation;
 	if (reconciled !== 'applied' && reconciled !== 'residual') return null;
-	const codedWidth = characteristics.codedWidth;
-	const codedHeight = characteristics.codedHeight;
+	const { codedWidth, codedHeight } = characteristics;
 	if (codedWidth == null || codedHeight == null) return null;
 	const turned = QUARTER_TURNS.has(characteristics.rotationDegrees ?? 0);
 	const decodedWidth = turned ? codedHeight : codedWidth;

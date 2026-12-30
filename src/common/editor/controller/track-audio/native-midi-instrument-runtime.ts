@@ -25,7 +25,7 @@ interface Session { readonly instance: NativePluginInstanceProjectionV1; readonl
 
 /** Instruments use isolated source renders; existing rack effects keep their realtime lifecycle. */
 export function withSoundscaperNativeMidiBridge<T extends Core>(options: Options, core: T): T {
-	const raw = options.bridge, controller = options.controller;
+	const { bridge: raw, controller } = options;
 	const sessions = new Map<string, Session>();
 	const failedOpenIds = new Set<string>();
 	const assignments = new Map<string, { trackId: string; projectId: unknown; instrument: MidiNativeInstrument }>();

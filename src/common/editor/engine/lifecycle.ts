@@ -202,8 +202,7 @@ async function reconcilePhysicalOutputDevice(
 	if (typeof context.setSinkId !== 'function') return;
 	const setSinkId = context.setSinkId.bind(context);
 	while (!engine.disposed && context === engine.context) {
-		const generation = engine.outputDeviceGeneration;
-		const targetDeviceId = engine.activeOutputDeviceId;
+		const { outputDeviceGeneration: generation, activeOutputDeviceId: targetDeviceId } = engine;
 		if (knownPhysicalDeviceId === targetDeviceId) return;
 		try {
 			await setSinkId(targetDeviceId);
@@ -227,8 +226,7 @@ async function initializePreferredOutputDevice(
 	context: EngineAudioContext,
 	deviceId: string,
 ) {
-	const lifecycleGeneration = engine.lifecycleGeneration;
-	const outputDeviceGeneration = engine.outputDeviceGeneration;
+	const { lifecycleGeneration, outputDeviceGeneration } = engine;
 	try {
 		if (typeof context.setSinkId !== 'function') {
 			throw outputDeviceError('NotSupportedError', 'Audio output selection is not supported by this browser.');

@@ -406,8 +406,7 @@ function transformBluestein(
 		}
 		return;
 	}
-	const workReal = workspace.real;
-	const workImaginary = workspace.imaginary;
+	const { real: workReal, imaginary: workImaginary } = workspace;
 	workReal.fill(0, FFT_PLAN.size);
 	workImaginary.fill(0, FFT_PLAN.size);
 	for (let index = 0; index < FFT_PLAN.size; index += 1) {

@@ -27,7 +27,7 @@ test('NP017: opening a native project retires an uncontrolled outgoing folder-na
 	const archive = await exportScapeProject(project('incoming'), store); const blob = archive.blob; assert.ok(blob instanceof Blob);
 	const dom = installReactTestDom(), root = createRoot(dom.container as unknown as Element);
 	const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorReact = globals.React, priorAct = globals.IS_REACT_ACT_ENVIRONMENT; globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const { React: priorReact, IS_REACT_ACT_ENVIRONMENT: priorAct } = globals; globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;
 	context.after(async () => { await act(async () => root.unmount()); await controller.dispose(); dom.restore(); globals.React = priorReact; globals.IS_REACT_ACT_ENVIRONMENT = priorAct; });
 	const noop = () => undefined;
 	const render = () => { const snapshot = controller.getSnapshot(), current = snapshot.project; assert.ok(current);

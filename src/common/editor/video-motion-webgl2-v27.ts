@@ -155,8 +155,7 @@ export function createVideoMotionWebGl2AcceleratorV1(
 			active = true;
 			try {
 				throwIfAborted(request.signal);
-				const current = request.current;
-				const neighbors = request.neighbors;
+				const { current, neighbors } = request;
 				if (neighbors.length > MAXIMUM_NEIGHBORS) {
 					throw new RangeError('WebGL2 temporal denoise neighbors exceed their bound.');
 				}

@@ -84,7 +84,7 @@ function smooth(low: number, high: number, value: number) {
 export function globalDevelopByteChannelV1(prepared: PreparedGlobalDevelopEffectV1, byte: number, channel: 0 | 1 | 2) {
 	if (!prepared.enabled || prepared.neutral) return byte;
 	const encoded = byte / 255, linear = encoded <= 0.04045 ? encoded / 12.92 : ((encoded + 0.055) / 1.055) ** 2.4;
-	const p = prepared.params0, q = prepared.params1;
+	const { params0: p, params1: q } = prepared;
 	let result: number;
 	if (prepared.type === 'white-balance-v1') result = clamp(linear * p[channel]);
 	else {
@@ -122,7 +122,7 @@ export function copyGlobalDevelopPreviewLookupV1(value: unknown): Uint8Array<Arr
 export function serializeGlobalDevelopEffectToFfmpegV1(value: unknown): Readonly<{ expression: string; preserveAlpha: true }> | null {
 	const prepared = prepareGlobalDevelopEffectV1(value);
 	if (!prepared.enabled || prepared.neutral) return null;
-	const token = (value: number) => String(value === 0 ? 0 : value), p = prepared.params0, q = prepared.params1;
+	const token = (value: number) => String(value === 0 ? 0 : value), { params0: p, params1: q } = prepared;
 	const smoothExpression = (low: number, high: number) => {
 		const t = `clip((ld(1)-${token(low)})/${token(high - low)},0,1)`; return `(${t})*(${t})*(3-2*(${t}))`;
 	};

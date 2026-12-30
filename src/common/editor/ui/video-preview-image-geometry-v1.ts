@@ -6,7 +6,7 @@ import { imageGeometryVideoPlanV1 } from '../video-image-geometry-v1.ts';
 export function bindImageGeometryVideoUniformsV1(gl: WebGL2RenderingContext, locations: {
 	geometryOutput: WebGLUniformLocation | null; geometrySource: WebGLUniformLocation | null; geometryBounds: WebGLUniformLocation | null;
 }, value: unknown, width: number, height: number) {
-	const plan = imageGeometryVideoPlanV1(value, width, height), a = plan.outputToAperture, m = plan.apertureToSource;
+	const plan = imageGeometryVideoPlanV1(value, width, height), { outputToAperture: a, apertureToSource: m } = plan;
 	gl.uniformMatrix3fv(locations.geometryOutput, false, [a[0], a[3], 0, a[1], a[4], 0, a[2], a[5], 1]);
 	gl.uniformMatrix3fv(locations.geometrySource, false, [m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]]);
 	gl.uniform4f(locations.geometryBounds, Math.floor(plan.crop.x * width), Math.floor(plan.crop.y * height),

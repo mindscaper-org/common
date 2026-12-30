@@ -311,8 +311,7 @@ export function statedVideoAudioLayout(
  * byte-identical rather than start stating their geometry.
  */
 export function assertVideoDialogCanvasSize(settings: Readonly<Record<string, unknown>>) {
-	const width = settings.canvasWidth;
-	const height = settings.canvasHeight;
+	const { canvasWidth: width, canvasHeight: height } = settings;
 	if ((width == null || width === '') && (height == null || height === '')) return;
 	if (!Number.isFinite(Number(width)) || Number(width) <= 0
 		|| !Number.isFinite(Number(height)) || Number(height) <= 0) {

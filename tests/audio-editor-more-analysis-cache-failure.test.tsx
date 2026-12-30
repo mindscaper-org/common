@@ -34,7 +34,7 @@ for (const failure of ['read', 'write'] as const) test(`Analyze selection remain
 	};
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean; React?: typeof React };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT, priorReact = globals.React;
+	const { IS_REACT_ACT_ENVIRONMENT: priorAct, React: priorReact } = globals;
 	globals.IS_REACT_ACT_ENVIRONMENT = true; globals.React = React;
 	const root = createRoot(dom.container as unknown as Element), downloads: unknown[] = [];
 	let settled = Promise.resolve<unknown>(null);

@@ -24,7 +24,7 @@ for (const gain of [.8, .0008]) test(`an idle Master gain gesture preserves the 
 	const before = controller.project;
 	const dom = installReactTestDom(), root = createRoot(dom.container as unknown as Element);
 	const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const beforeReact = globals.React, beforeAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const { React: beforeReact, IS_REACT_ACT_ENVIRONMENT: beforeAct } = globals;
 	globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;
 	context.after(async () => { await act(async () => root.unmount()); dom.restore(); globals.React = beforeReact; globals.IS_REACT_ACT_ENVIRONMENT = beforeAct; });
 	await act(async () => root.render(<MasterGainControl actions={controller.actions.mixer} projectId={controller.project!.id}

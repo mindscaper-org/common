@@ -19,7 +19,7 @@ test('MP46: an unfinished group-bus rename cannot rename a matching bus after pr
 	Object.defineProperty(ReactTestElement.prototype, 'select', { configurable: true, value() {} });
 	const dom = installReactTestDom(), root = createRoot(dom.container as unknown as Element);
 	const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousReact = globals.React, previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const { React: previousReact, IS_REACT_ACT_ENVIRONMENT: previousAct } = globals;
 	globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;
 	const runtime = createSoundscaperProjectRuntimeSelection();
 	const controller = createAudioEditorController(null, { headless: true, productId: 'soundscaper', locale: 'en', copy: COPY,

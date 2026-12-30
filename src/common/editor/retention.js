@@ -183,9 +183,7 @@ export function collectFramescaperProjectAssetStorageKeys(
 		if (!isNonArrayObject(value)) {
 			throw new TypeError(`Framescaper ${kind} asset identity must be an object.`);
 		}
-		const storageKey = value.storageKey;
-		const sha256 = value.sha256;
-		const byteLength = value.byteLength;
+		const { storageKey, sha256, byteLength } = value;
 		if (typeof storageKey !== 'string' || typeof sha256 !== 'string'
 			|| !SHA256.test(sha256) || storageKey !== `${expectedPrefix}${sha256}`
 			|| !Number.isSafeInteger(byteLength) || byteLength < 1) {

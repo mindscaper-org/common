@@ -142,7 +142,7 @@ test('a late export failure cannot publish into a replacement project', async ()
 test('reselecting MP3 keeps the chosen quality for the actual export request', async () => {
 	const dom = installReactTestDom();
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean; React?: typeof React };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT, previousReact = actGlobal.React;
+	const { IS_REACT_ACT_ENVIRONMENT: previousAct, React: previousReact } = actGlobal;
 	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 	actGlobal.React = React;
 	Object.assign(window, { innerHeight: 768, innerWidth: 1024 });

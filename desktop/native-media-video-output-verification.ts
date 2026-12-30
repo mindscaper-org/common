@@ -11,8 +11,7 @@ const PROFILES = new Set(['encode-webm-vp8', 'encode-webm-vp9', 'encode-webm-vp9
 
 /** Read back generated video bytes while keeping the destination directory write-only. */
 export async function prepareNativeVideoOutputVerification(original: NativeMediaHostInvocation) {
-	const output = original.temporaryOutputPath;
-	const plan = original.plan;
+	const { temporaryOutputPath: output, plan } = original;
 	const candidate = output && plan && (original.operation === 'media-encode' || original.operation === 'media-render')
 		? JSON.parse(String(await readFile(plan.path))) as { deliveryProfile?: unknown } : null;
 	const profileId = candidate?.deliveryProfile;

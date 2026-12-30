@@ -16,7 +16,7 @@ test('a camera with engine-owned companion audio never restores the embedded ori
 	const prior = new Map(Object.keys(overrides).map(key => [key, Object.getOwnPropertyDescriptor(prototype, key)]));
 	for (const [key, value] of Object.entries(overrides)) Object.defineProperty(prototype, key, { value, writable: true, configurable: true });
 	const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousReact = globals.React, previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const { React: previousReact, IS_REACT_ACT_ENVIRONMENT: previousAct } = globals;
 	globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;
 	const camera = { id: 'camera', kind: 'video', sampleRate: 48_000, sampleFrameCount: 96_000,
 		frameRate: { num: 25, den: 1 }, sourceFrameCount: 50 };

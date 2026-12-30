@@ -15,7 +15,7 @@ import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 for (const selected of [false, true]) test(`shared stalk moves both adjacent edges in one undo step (selected ${selected})`, async () => {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorReact = globals.React, priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const { React: priorReact, IS_REACT_ACT_ENVIRONMENT: priorAct } = globals;
 	globals.React = React;
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
 	const document = dom.container.ownerDocument as unknown as Document;

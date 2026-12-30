@@ -17,8 +17,7 @@ void test('runtime projection retains named document fields while replacing pers
 			sourceStartFrame: 4, sourceDurationFrames: 16 }], tracks: [],
 	};
 	const projected = projectForRuntimeConsumers(project);
-	const id = projected.id;
-	const title = projected.title;
+	const { id, title } = projected;
 	const duration = projected.clips[0].durationFrames;
 	assert.equal(id, project.id);
 	assert.equal(title, project.title);
@@ -47,10 +46,7 @@ void test('clip projection retains owner identity without intersecting forbidden
 		] },
 	};
 	const projected = resolveRuntimeClipProjection(project, clip);
-	const id = projected.id;
-	const sourceId = projected.sourceId;
-	const kind = projected.kind;
-	const duration = projected.durationFrames;
+	const { id, sourceId, kind, durationFrames: duration } = projected;
 	assert.deepEqual([id, sourceId, kind, duration], ['authored', 'audio', 'audio', 48_000]);
 	const entry = resolveRuntimeProjectProjection(project).clips[0];
 	assert.ok(entry);

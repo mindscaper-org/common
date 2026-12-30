@@ -13,8 +13,7 @@ for (const missingKind of ['video', 'audio'] as const) {
 		});
 		const harness = createHarness(projectFixture({ projectBinClips: [current, unavailable] }));
 		await harness.service.playPauseProjectBinClip(current.id);
-		const previous = harness.preview;
-		const stoppingBeforeRefusal = harness.playbackStopCount;
+		const { preview: previous, playbackStopCount: stoppingBeforeRefusal } = harness;
 		harness.missingSourceIds.add('missing');
 
 		await assert.rejects(harness.service.playPauseProjectBinClip(unavailable.id), /Local sources missing/);

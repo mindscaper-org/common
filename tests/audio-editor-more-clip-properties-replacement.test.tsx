@@ -18,7 +18,7 @@ for (const panel of [false, true]) test(`${panel ? 'panel' : 'dialog'} clip name
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 	const dom = installReactTestDom(), root = createRoot(dom.container as unknown as Element);
 	const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorReact = globals.React, priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const { React: priorReact, IS_REACT_ACT_ENVIRONMENT: priorAct } = globals;
 	globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;
 	const fixture = await createFixture('property-replacement', { sampleRate: 8_000,
 		tracks: [{ id: 'voice', name: 'Voice', input: new Float32Array(80) }] });

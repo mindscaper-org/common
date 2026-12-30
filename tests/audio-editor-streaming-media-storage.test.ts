@@ -290,8 +290,7 @@ test('indeterminate reconciliation preserves staged payload and surfaces both fa
 	});
 	await writer.write(bytes);
 	const assets = store.memory.mediaAssets;
-	const originalSet = assets.set;
-	const originalGet = assets.get;
+	const { set: originalSet, get: originalGet } = assets;
 	const publicationError = new Error('throw after indeterminate insert');
 	const reconciliationError = new Error('reconciliation unavailable');
 	assets.set = ((key, value: unknown) => {

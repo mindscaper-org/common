@@ -27,7 +27,7 @@ test('a plain label-track header retires the prior audio selection before Delete
 	const originalClips = structuredClone(controller.project?.clips);
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousReact = globals.React, previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const { React: previousReact, IS_REACT_ACT_ENVIRONMENT: previousAct } = globals;
 	globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;
 	const root = createRoot(dom.container as unknown as Element);
 	try {

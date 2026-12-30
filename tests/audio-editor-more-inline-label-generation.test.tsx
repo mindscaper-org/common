@@ -17,7 +17,7 @@ test('a same-ID native File Open Replace retires the inline label title draft', 
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousReact = globals.React, previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const { React: previousReact, IS_REACT_ACT_ENVIRONMENT: previousAct } = globals;
 	const previousSelect = Object.getOwnPropertyDescriptor(ReactTestElement.prototype, 'select');
 	Object.defineProperty(ReactTestElement.prototype, 'select', { configurable: true, value() {} });
 	globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;

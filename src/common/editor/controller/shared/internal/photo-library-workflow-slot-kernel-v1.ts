@@ -73,7 +73,7 @@ export function retirePhotoLibraryWorkflowSlotForProfileV1<Session extends Selec
 	const closing = new Promise<void>((yes, no) => { resolve = yes; reject = no; });
 	current.retirement = closing; void closing.catch(() => undefined);
 	current.live = false;
-	const pending = current.pending, renderer = current.proxyPending;
+	const { pending, proxyPending: renderer } = current;
 	current.lifetime.abort(); current.active?.abort();
 	let destinations: Promise<void>;
 	try { destinations = cancelDestinations(); } catch (error) { destinations = Promise.reject(error); }

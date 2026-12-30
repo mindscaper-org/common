@@ -27,7 +27,7 @@ export async function withMediaAssetOpfsStartupNamespace<Result>(
 ): Promise<Readonly<{ admitted: false } | { admitted: true; value: Result }>> {
 	let captured: Readonly<{ enumerate: IDBFactory['databases']; open: IDBFactory['open']; profiles: readonly MediaAssetNonBinaryDatabaseProfile[] }>;
 	try {
-		const enumerate = factory.databases, open = factory.open;
+		const { databases: enumerate, open } = factory;
 		if (typeof enumerate !== 'function' || typeof open !== 'function') return { admitted: false };
 		captured = { enumerate, open, profiles: captureProfiles(nonBinaryProfiles) };
 	} catch { return { admitted: false }; }

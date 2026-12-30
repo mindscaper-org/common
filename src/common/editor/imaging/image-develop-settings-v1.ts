@@ -44,7 +44,7 @@ export function normalizeImageDevelopSelectionV1(value: unknown): Readonly<Image
 export function mergeImageDevelopSettingsV1(value: unknown): ImageDevelopStateV1 {
 	const input = request(value, ['schemaVersion', 'target', 'settings']);
 	const target = normalizeImageDevelopStateV1(field(input, 'target'));
-	const packet = normalizeImageDevelopSettingsPacketV1(field(input, 'settings')), source = packet.develop, selection = packet.selection;
+	const packet = normalizeImageDevelopSettingsPacketV1(field(input, 'settings')), { develop: source, selection } = packet;
 	return bounded(normalizeImageDevelopStateV1({ processVersion: 1, ...mergeImageDevelopGroupsV1(target, source, selection) }));
 }
 

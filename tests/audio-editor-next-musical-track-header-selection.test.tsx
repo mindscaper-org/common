@@ -27,7 +27,7 @@ test('NP015: the timeline track-panel double click selects authored musical clip
 	await controller.ready; await controller.actions.project.open(initial);
 	const dom = installReactTestDom(), root = createRoot(dom.container as unknown as Element);
 	const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorReact = globals.React, priorAct = globals.IS_REACT_ACT_ENVIRONMENT; globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const { React: priorReact, IS_REACT_ACT_ENVIRONMENT: priorAct } = globals; globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;
 	context.after(async () => { await act(async () => root.unmount()); await controller.dispose(); dom.restore(); globals.React = priorReact; globals.IS_REACT_ACT_ENVIRONMENT = priorAct; });
 	const track = controller.project?.tracks[0]; assert.ok(track);
 	await act(async () => root.render(<TrackControls controller={controller} track={track}

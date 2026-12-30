@@ -33,8 +33,7 @@ function playbackFrameAt(engine: EngineRuntimeHost, time: number) {
 export async function refreshPlayingProject(engine: EngineRuntimeHost, project: EngineProject,
 	sources: EngineSourceBufferInput, options: EngineLoadProjectOptions): Promise<void> {
 	throwIfAborted(options.signal);
-	const generation = engine.scrubGeneration;
-	const originalGraph = engine.graph;
+	const { scrubGeneration: generation, graph: originalGraph } = engine;
 	const sessionStart = playbackSessionStart(engine);
 	const controller = new AbortController();
 	const prepared = createProjectRefreshCandidate(engine, project, sources, options);

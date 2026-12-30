@@ -16,8 +16,7 @@ for (const durable of [false, true]) {
 				indexedDB: durable ? createInstrumentedIndexedDB() as unknown as IDBFactory : null,
 				memoryFallback: !durable, preferOpfs: opfs, opfsRoot: directory?.root,
 			});
-			const spools = store.encodedCaptureSpoolRepository;
-			const chunks = store.encodedCaptureChunkRepository;
+			const { encodedCaptureSpoolRepository: spools, encodedCaptureChunkRepository: chunks } = store;
 			assert.ok(spools);
 			assert.ok(chunks);
 			const snapshot = spools.retainedMediaChunkTokens.bind(spools);

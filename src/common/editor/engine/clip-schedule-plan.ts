@@ -250,8 +250,7 @@ export function buildClipSchedulePlans({
 				clip.warpMap == null ? sourceResolver : null,
 				chunkSources,
 			), offlineSampleRate);
-			const originalBuffer = resolvedSource.buffer;
-			const chunkSource = resolvedSource.chunkSource;
+			const { buffer: originalBuffer, chunkSource } = resolvedSource;
 			if (!originalBuffer && !chunkSource) continue;
 			const sourceSampleRate = originalBuffer?.sampleRate ?? chunkSource?.sampleRate ?? sampleRate;
 			const clipCrossfades = crossfades.get(String(clip.id)) || {

@@ -52,7 +52,7 @@ export async function replayPixelFrameWebGl2MaskReferenceCurrentV1(planValue: un
 		if (repairPrefix) { current = await replayPixelFrameWebGl2RepairPrefixCurrentV1(repairPrefix, current, owner, check, signal); backing = current.pixels.buffer; }
 		for (const slot of plan.slots) {
 			check(); if (current.descriptor !== slot.incoming) throw new TypeError('Mask reference lost its exact authored incoming descriptor.');
-			const pass = slot.pass, checkpoint = slot.checkpoint; let next: Float32Array<ArrayBuffer> | undefined;
+			const { pass, checkpoint } = slot; let next: Float32Array<ArrayBuffer> | undefined;
 			if (slot.candidateRequired) {
 				if (!pass) throw new TypeError('Active mask reference slot has no genuine prepared pass.');
 				if ('sourceDescriptor' in pass) {

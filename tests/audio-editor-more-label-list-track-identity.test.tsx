@@ -12,7 +12,7 @@ for (const interaction of ['draft', 'removal-focus'] as const) {
 	test(`MI24: the Labels panel scopes ${interaction} to track plus label identity`, async () => {
 		const dom = installReactTestDom();
 		const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const previousReact = globals.React, previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
+		const { React: previousReact, IS_REACT_ACT_ENVIRONMENT: previousAct } = globals;
 		globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;
 		const root = createRoot(dom.container as unknown as Element);
 		let labels = ['first', 'second'].map(trackId => ({ id: 'intro', trackId, trackName: trackId,

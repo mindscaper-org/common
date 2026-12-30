@@ -45,9 +45,7 @@ export async function compositionFixture(
 		indexedDB: null, preferOpfs: false, databaseName: uniqueName('cycle-composition'),
 	}),
 ): Promise<Fixture> {
-	const projects = store.projectRepository;
-	const sources = store.sourceRepository;
-	const rawPcmSpools = store.rawPcmSpoolRepository;
+	const { projectRepository: projects, sourceRepository: sources, rawPcmSpoolRepository: rawPcmSpools } = store;
 	const recovery = new TakeCycleRecoveryEnvelopeRepository(store.analysisRepository);
 	const base = createAudioEditorProjectV17({
 		id: 'project-cycle', title: 'Cycle project', now: NOW,

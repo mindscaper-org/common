@@ -13,7 +13,7 @@ for (const state of ['empty', 'blocked', 'active'] as const) test(`Selection too
 	const dom = installReactTestDom();
 	window.getComputedStyle = () => ({ display: 'block', visibility: 'visible' }) as CSSStyleDeclaration;
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean; React?: typeof React };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT, priorReact = globals.React;
+	const { IS_REACT_ACT_ENVIRONMENT: priorAct, React: priorReact } = globals;
 	const restoreMutationObserver = captureTestProperty(globalThis, 'MutationObserver');
 	Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: class { observe() {} disconnect() {} } });
 	globals.IS_REACT_ACT_ENVIRONMENT = true; globals.React = React;

@@ -43,7 +43,7 @@ export function linearGlobalDevelopChannelV1(effect: PreparedLinearGlobalEffectV
 	if (!PREPARED.has(effect)) throw new TypeError('An owning prepared linear global effect is required.');
 	if (!Number.isFinite(value)) throw new TypeError('Linear global develop requires a finite channel sample.');
 	if (channel !== 0 && channel !== 1 && channel !== 2) throw new RangeError('Linear global develop requires an RGB channel.');
-	const p = effect.params0, q = effect.params1;
+	const { params0: p, params1: q } = effect;
 	if (effect.type === 'white-balance-v1') return value * p[channel];
 	// Keep exposure-only tiny samples intact instead of subtracting and re-adding the pivot.
 	const exposed = value * p[0] * p[1] + PIVOT * (1 - p[1]);

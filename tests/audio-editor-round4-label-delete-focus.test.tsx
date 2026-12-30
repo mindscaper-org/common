@@ -10,7 +10,7 @@ import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 for (const scenario of ['survivor', 'empty', 'deliberate'] as const) test(`timeline label removal keeps its keyboard subject: ${scenario}`, async context => {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const oldReact = globals.React; const oldAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const { React: oldReact, IS_REACT_ACT_ENVIRONMENT: oldAct } = globals;
 	globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;
 	const frames: FrameRequestCallback[] = [];
 	context.mock.method(globalThis, 'requestAnimationFrame', (callback: FrameRequestCallback) => { frames.push(callback); return frames.length; });

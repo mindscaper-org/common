@@ -232,8 +232,7 @@ function createMediabunnySession(request: VideoMediabunnyMuxRequest): VideoMedia
 
 function normalizeRequest(value: VideoMediabunnyMuxRequest): VideoMediabunnyMuxRequest {
 	if (!value || typeof value !== 'object') throw new TypeError('Video Mediabunny mux request is required.');
-	const format = value.format;
-	const videoCodec = value.videoCodec;
+	const { format, videoCodec } = value;
 	if (format !== 'mp4' && format !== 'webm') throw new RangeError('Video mux format must be mp4 or webm.');
 	if (videoCodec !== (format === 'mp4' ? 'h264' : 'vp9')) {
 		throw new RangeError('MP4 requires H.264 and WebM requires VP9 in the browser-native profile.');

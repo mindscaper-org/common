@@ -219,8 +219,7 @@ export function createVideoKeyframeOfflineHtmlVideoSourceResolver(
 			video.load();
 			await ready;
 			throwIfAborted(signal);
-			const decodedWidth = video.videoWidth;
-			const decodedHeight = video.videoHeight;
+			const { videoWidth: decodedWidth, videoHeight: decodedHeight } = video;
 			const matchesDecoded = decodedHeight === asset.decodedHeight
 				&& (decodedWidth === asset.decodedWidth || decodedWidth === asset.postRotationAspectWidth);
 			const matchesDisplay = decodedWidth === asset.displayWidth

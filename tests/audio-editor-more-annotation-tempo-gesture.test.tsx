@@ -16,7 +16,7 @@ async function fixture(context: TestContext, region = false, peerBeat = { num: 1
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousReact = globals.React, previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const { React: previousReact, IS_REACT_ACT_ENVIRONMENT: previousAct } = globals;
 	globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;
 	const scheduled = new Map<number, FrameRequestCallback>(); let frameId = 0;
 	globalThis.requestAnimationFrame = callback => { scheduled.set(++frameId, callback); return frameId; };

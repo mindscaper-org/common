@@ -118,8 +118,7 @@ export function createLocalAssistanceSelectedVideoSourceTimeDescriptorV1(
 		? Object.freeze([...rows])
 		: createAssistanceSourceTimeRowChunksV1(rows);
 	const reviewed = reviewAssistanceSourceTimeRowsV1(rowInventory);
-	const first = reviewed.first;
-	const last = reviewed.last;
+	const { first, last } = reviewed;
 	if (first.sourceFrame !== sourceStartFrame || last.sourceFrame !== sourceEndFrame) {
 		throw new RangeError('Selected-video source-time authority cannot bind both endpoints.');
 	}

@@ -17,8 +17,7 @@ test('a Freesound result dropped on the timeline imports at the exact audio targ
 		addEventListener?: typeof window.addEventListener;
 		removeEventListener?: typeof window.removeEventListener;
 	};
-	const priorAddEventListener = eventGlobal.addEventListener;
-	const priorRemoveEventListener = eventGlobal.removeEventListener;
+	const { addEventListener: priorAddEventListener, removeEventListener: priorRemoveEventListener } = eventGlobal;
 	eventGlobal.addEventListener = globalThis.window.addEventListener.bind(globalThis.window);
 	eventGlobal.removeEventListener = globalThis.window.removeEventListener.bind(globalThis.window);
 	const imports: unknown[] = [];

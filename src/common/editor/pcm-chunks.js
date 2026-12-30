@@ -8,8 +8,7 @@ export const AUDIO_EDITOR_PCM_CHUNK_FRAMES = 65_536;
 export function createPlanarPcmChunkCoalescer(options = {}) {
 	const chunkFrames = positiveInteger(options.chunkFrames ?? AUDIO_EDITOR_PCM_CHUNK_FRAMES, 'chunkFrames');
 	if (typeof options.onChunk !== 'function') throw new TypeError('onChunk must be a function.');
-	const onChunk = options.onChunk;
-	const signal = options.signal;
+	const { onChunk, signal } = options;
 	let state = 'open';
 	let failure = null;
 	let abortReason = null;

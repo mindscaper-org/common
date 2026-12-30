@@ -200,7 +200,7 @@ function snapshotChunk(value: unknown) {
 	const copy = new Bytes(length); Reflect.apply(SET, copy, [new Bytes(buffer, offset, length)]); return copy;
 }
 async function ownedBytes<Result>(bytes: Uint8Array<ArrayBuffer>, consume: () => Result | Promise<Result>) {
-	const buffer = bytes.buffer, length = bytes.byteLength;
+	const { buffer, byteLength: length } = bytes;
 	let outcome: { value: Result } | { error: unknown };
 	try { outcome = { value: await consume() }; } catch (error) { outcome = { error }; }
 	const failures = 'error' in outcome ? [outcome.error] : [];

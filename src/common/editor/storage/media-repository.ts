@@ -254,7 +254,7 @@ export class MediaRepository {
 	 * with this repository's existing asset load owner. */
 	static async captureProjectResourceAuditReaderV1(owner: MediaRepository, port: StorageRepositoryPort) {
 		const actualPort = owner.#port, actualLoads = owner.#assetLoads, memory = actualPort.memory;
-		const actualDatabase = actualPort.database, requestedDatabase = port.database, requestedMemory = port.memory;
+		const actualDatabase = actualPort.database, { database: requestedDatabase, memory: requestedMemory } = port;
 		const [database, requested] = await Promise.all([
 			Reflect.apply(actualDatabase, actualPort, []),
 			Reflect.apply(requestedDatabase, port, []),

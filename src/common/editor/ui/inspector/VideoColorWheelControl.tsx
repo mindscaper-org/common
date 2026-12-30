@@ -116,7 +116,7 @@ export default function VideoColorWheelControl(props: Readonly<VideoColorWheelCo
 				if (active.current) commit(); if (!current()) return;
 				host(() => { event.currentTarget.focus?.(); });
 				const next = polar(event); if (!next || !begin()) return; event.preventDefault();
-				const target = event.currentTarget, id = event.pointerId;
+				const { currentTarget: target, pointerId: id } = event;
 				pointer.current = { id, release: () => {
 					if (!target.hasPointerCapture || target.hasPointerCapture(id)) target.releasePointerCapture?.(id);
 				} };

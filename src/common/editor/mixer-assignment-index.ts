@@ -14,7 +14,7 @@ export function mixerAssignmentIndex(edges: readonly MixerEdgeV21[]): ReadonlySe
 		if (!isDataPropertyDescriptor(slot)) return null;
 		const edge = slot.value as unknown;
 		if (!inert(edge, ['enabled', 'kind', 'source', 'destination'])) return null;
-		const source = edge.source, destination = edge.destination;
+		const { source, destination } = edge;
 		if (!inert(source, ['kind', 'id']) || !inert(destination, ['kind', 'id'])) return null;
 		if (typeof edge.enabled !== 'boolean' || typeof edge.kind !== 'string'
 			|| typeof source.kind !== 'string' || typeof destination.kind !== 'string'

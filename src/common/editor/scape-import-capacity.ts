@@ -76,8 +76,7 @@ export async function preflightScapeImportCapacity(
 	options: ScapeImportCapacityOptions = {},
 ): Promise<Readonly<ScapeImportCapacityRequirement>> {
 	const requirement = scapeImportCapacityRequirement(manifest);
-	const estimateStorage = options.estimateStorage;
-	const estimateStorageForPreflight = options.estimateStorageForPreflight;
+	const { estimateStorage, estimateStorageForPreflight } = options;
 	if (estimateStorage != null && typeof estimateStorage !== 'function') {
 		throw new TypeError('The Scape import storage estimator must be a function.');
 	}

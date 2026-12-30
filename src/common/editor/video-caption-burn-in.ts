@@ -137,8 +137,7 @@ export function resolveVideoBurnInStage(
 	if (!isSafeIntegerInRange(sampleRate, 1)) {
 		throw new RangeError('A burn-in stage needs the project sample rate its cues are counted in.');
 	}
-	const height = canvas.height;
-	const width = canvas.width;
+	const { height, width } = canvas;
 	if (!isSafeIntegerInRange(height, 1)) {
 		throw new RangeError('A burn-in stage needs a positive canvas height.');
 	}

@@ -10,8 +10,7 @@ export interface ExportCompletionFailure { readonly error: unknown }
 
 /** Retire an old download only after its replacement has successfully published. */
 export async function retirePreviousExportOutput(state: ExportOutputState): Promise<ExportCompletionFailure | null> {
-	const url = state.outputUrl;
-	const cleanup = state.outputCleanup;
+	const { outputUrl: url, outputCleanup: cleanup } = state;
 	state.outputUrl = null;
 	state.outputCleanup = null;
 	state.exportOutput = null;

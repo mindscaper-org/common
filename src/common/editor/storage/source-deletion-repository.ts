@@ -223,8 +223,7 @@ export class SourceDeletionRepository {
 		expected: StorageRecord, owner: string, takeRecovery?: TakeCycleRecoveryEnvelope,
 	): Promise<boolean | MediaAssetStagingLease> {
 		if (!expected.id) return false;
-		const sourceId = expected.id;
-		const { sourceToken } = expected;
+		const { id: sourceId, sourceToken } = expected;
 		const path = isOpfsPcmStorage(expected.storage) ? expected.path ?? undefined : undefined;
 		const revocable = path || sourceToken?.startsWith(`${sourceId}:pending:write-`);
 		const database = await this.#port.database();

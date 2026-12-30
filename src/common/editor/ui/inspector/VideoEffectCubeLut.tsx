@@ -9,7 +9,7 @@ export default function VideoEffectCubeLut(props: Readonly<{ clipId: string; eff
 	const effect = normalizeCubeLutProfileEffectV1(props.effect);
 	const bound = useMemo(() => {
 		const port = props.port, binding = port.capture(props.clipId, effect.id, props.effects);
-		const current = port.isCurrent, importFile = port.importFile, clear = port.clear;
+		const { isCurrent: current, importFile, clear } = port;
 		return { binding, isCurrent: () => binding !== null && Reflect.apply(current, port, [binding]) === true,
 			onImport: async (file: File) => { if (binding) await Reflect.apply(importFile, port, [binding, file]); },
 			onClear: async () => { if (binding) await Reflect.apply(clear, port, [binding]); } };

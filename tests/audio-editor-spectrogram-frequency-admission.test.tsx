@@ -13,7 +13,7 @@ for (const target of ['defaults', 'selected track'] as const) {
 	test(`${target} spectrogram frequency rejection restores the saved draft before another valid edit`, async () => {
 		const dom = installReactTestDom();
 		const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const previousReact = globals.React; const previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
+		const { React: previousReact, IS_REACT_ACT_ENVIRONMENT: previousAct } = globals;
 		globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;
 		const { createRoot } = await import('react-dom/client');
 		const root = createRoot(dom.container as unknown as Element);
@@ -66,7 +66,7 @@ for (const target of ['defaults', 'selected track'] as const) {
 test('a higher-rate default minimum cannot make an impossible low-rate maximum appear saved', async () => {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousReact = globals.React; const previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const { React: previousReact, IS_REACT_ACT_ENVIRONMENT: previousAct } = globals;
 	globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);

@@ -114,8 +114,7 @@ async function authenticateSource(
 export async function installPreseededLocalModel(
 	options: InstallPreseededLocalModelOptions,
 ): Promise<InstalledLocalModel> {
-	const { store, entry } = options;
-	const { signal } = options;
+	const { store, entry, signal } = options;
 	validateEntry(store, entry);
 	signal?.throwIfAborted();
 	if (typeof options.sourceDirectory !== 'string' || !isAbsolute(options.sourceDirectory)) {

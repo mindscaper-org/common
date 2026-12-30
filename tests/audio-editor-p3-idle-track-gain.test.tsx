@@ -24,7 +24,7 @@ for (const gain of [0, .0001, .8, 4]) test(`an idle native track thumb preserves
 	const before = controller.project; assert.ok(before);
 	const dom = installReactTestDom(), root = createRoot(dom.container as unknown as Element);
 	const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const beforeReact = globals.React, beforeAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const { React: beforeReact, IS_REACT_ACT_ENVIRONMENT: beforeAct } = globals;
 	globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;
 	context.after(async () => { await act(async () => root.unmount()); dom.restore(); globals.React = beforeReact; globals.IS_REACT_ACT_ENVIRONMENT = beforeAct; });
 	await act(async () => root.render(<TrackControls controller={controller} track={before.tracks[0]}
@@ -50,7 +50,7 @@ test('a slider without cancellation keeps its legacy untouched finish callback',
 	const { Slider } = await import('../vendor/audacity-design-system/components/src/Slider/Slider.tsx');
 	const dom = installReactTestDom(), root = createRoot(dom.container as unknown as Element);
 	const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const beforeReact = globals.React, beforeAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const { React: beforeReact, IS_REACT_ACT_ENVIRONMENT: beforeAct } = globals;
 	globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;
 	context.after(async () => { await act(async () => root.unmount()); dom.restore(); globals.React = beforeReact; globals.IS_REACT_ACT_ENVIRONMENT = beforeAct; });
 	const released: number[] = [];

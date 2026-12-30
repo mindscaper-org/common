@@ -18,8 +18,7 @@ import type { EngineRuntimeHost } from './runtime-types.ts';
 /** Play a prepared mix, preserving the authored timeline around its PCM body. */
 export async function schedulePreparedSpeedPlayback(engine: EngineRuntimeHost, fromFrame: number, scheduledTime: number,
 	current: () => boolean, minimumStartLeadSeconds = 0, onBeforeStart?: ClockedPlaybackStartHook): Promise<number> {
-	const context = engine.context;
-	const project = engine.project;
+	const { context, project } = engine;
 	if (engine.playbackMode === 'audio-warp-exact' && engine.preparedAudioWarpPlayback) {
 		return scheduleExactWarpPlayback(
 			engine,

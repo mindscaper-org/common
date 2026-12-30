@@ -197,8 +197,7 @@ async function consolidateOne(
 	options: ConsolidateOperationOptions,
 	draft: ReturnType<typeof createDeliveryReport>,
 ): Promise<ConsolidateSourceResult> {
-	const expectedDigest = source.sha256;
-	const expectedToken = source.bindingToken;
+	const { sha256: expectedDigest, bindingToken: expectedToken } = source;
 	if (!expectedDigest || !expectedToken) {
 		throw new TypeError(`Consolidating ${source.sourceId} requires its recorded digest and binding token.`);
 	}

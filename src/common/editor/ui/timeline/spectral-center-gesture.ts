@@ -142,8 +142,7 @@ export function selectedTrackSpectralPeaks(
 			sourceDurationFrames: sourceDuration,
 			reversed: Boolean(clip.reversed),
 		}, start - clip.timelineStartFrame, end - clip.timelineStartFrame);
-		const window = visual.pcmWindow;
-		const buffer = visual.buffer;
+		const { pcmWindow: window, buffer } = visual;
 		const offset = buffer ? 0 : window?.startFrame ?? 0;
 		const channels = buffer
 			? Array.from({ length: buffer.numberOfChannels }, (_, index) => buffer.getChannelData(index))

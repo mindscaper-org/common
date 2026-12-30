@@ -102,8 +102,7 @@ export function prepareBoundedWaveformWindow(
 	const gain = clip.inverted ? -clipGain : clipGain;
 	const fadeInFrames = clampedLocalFrame(clip.fadeInFrames ?? 0, durationFrames, 'clip.fadeInFrames');
 	const fadeOutFrames = clampedLocalFrame(clip.fadeOutFrames ?? 0, durationFrames, 'clip.fadeOutFrames');
-	const fadeInShape = clip.fadeInShape;
-	const fadeOutShape = clip.fadeOutShape;
+	const { fadeInShape, fadeOutShape } = clip;
 	const transformSample = (channel: number, localFrame: number) => {
 		const mappedFrame = Math.min(
 			sourceDurationFrames - 1,
@@ -276,8 +275,7 @@ export function preparePeakPyramidWaveformWindow(
 	const gain = clip.inverted ? -clipGain : clipGain;
 	const fadeInFrames = clampedLocalFrame(clip.fadeInFrames ?? 0, durationFrames, 'clip.fadeInFrames');
 	const fadeOutFrames = clampedLocalFrame(clip.fadeOutFrames ?? 0, durationFrames, 'clip.fadeOutFrames');
-	const fadeInShape = clip.fadeInShape;
-	const fadeOutShape = clip.fadeOutShape;
+	const { fadeInShape, fadeOutShape } = clip;
 	const reversed = Boolean(clip.reversed);
 
 	const renderingChannels = Array.from({ length: channelCount }, (_, channel) => {
@@ -299,8 +297,7 @@ export function preparePeakPyramidWaveformWindow(
 			);
 			const projected = projectUnwarpedClipSourceRange({ ...clip, sourceDurationFrames, reversed },
 				visualStart / sourceSamplesPerTimelineFrame, visualEnd / sourceSamplesPerTimelineFrame);
-			const absoluteStart = projected.startFrame;
-			const absoluteEnd = projected.endFrame;
+			const { startFrame: absoluteStart, endFrame: absoluteEnd } = projected;
 			const range = aggregateWaveformPeakRange(
 				channelLevel,
 				absoluteStart,

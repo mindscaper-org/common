@@ -308,8 +308,7 @@ function closedDataRecord(
 
 function cloneCapability(value: DesktopCodecCapability): DesktopCodecCapability {
 	if (!isNonArrayObject(value)) throw new TypeError('A codec capability is invalid.');
-	const direction = value.direction;
-	const mediaKind = value.mediaKind;
+	const { direction, mediaKind } = value;
 	if (!['probe', 'decode', 'encode', 'transform'].includes(direction)
 		|| !['audio', 'video', 'audio-video'].includes(mediaKind)) throw new TypeError('A codec capability kind is invalid.');
 	const result = Object.freeze({

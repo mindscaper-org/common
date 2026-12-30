@@ -17,7 +17,7 @@ test('the mounted camera audition inherits listening gain and applies live chang
 	let plays = 0;
 	for (const [key, value] of Object.entries(overrides)) Object.defineProperty(prototype, key, { value, writable: true, configurable: true });
 	const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousReact = globals.React, previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const { React: previousReact, IS_REACT_ACT_ENVIRONMENT: previousAct } = globals;
 	globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;
 	const video = { id: 'video', kind: 'video', sourceId: 'camera', title: 'Camera', binItemId: 'item',
 		sequenceId: 'main', sequenceStartFrame: 0, sequenceFrameCount: 60, sourceInFrame: 0, sourceFrameCount: 60 };

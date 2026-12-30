@@ -48,9 +48,7 @@ export async function admitVideoKeyframeAudioInput(
 	await confirmFileSizeWarning(snapshot.size, settings.maximumBytes, 'Video export audio mix', settings);
 	const inspected = await inspectCanonicalFloat32Wav(snapshot, settings.signal);
 	assertReady(settings);
-	const sampleRate = inspected.sampleRate;
-	const channelCount = inspected.channelCount;
-	const frameCount = inspected.frameCount;
+	const { sampleRate, channelCount, frameCount } = inspected;
 	const source: VideoKeyframeAudioInputSource = Object.freeze({
 		byteLength: snapshot.size,
 		sampleRate,

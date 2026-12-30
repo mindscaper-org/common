@@ -9,7 +9,7 @@ interface ExactRetirementPort {
  * viewport/project replacement or seek closes admission synchronously, joins
  * the actual frame, then requests only the latest hard epoch. */
 export function createVideoPreviewHardEpochOwner(port: ExactRetirementPort, requestLatest: () => void) {
-	const supersedePort = port.supersede, retirePort = port.retire;
+	const { supersede: supersedePort, retire: retirePort } = port;
 	if (typeof supersedePort !== 'function' || typeof retirePort !== 'function' || typeof requestLatest !== 'function') {
 		throw new TypeError('Exact preview retirement capabilities are required.');
 	}

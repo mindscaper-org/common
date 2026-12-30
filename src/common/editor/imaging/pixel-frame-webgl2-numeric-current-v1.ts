@@ -16,7 +16,7 @@ function capture(passes: readonly unknown[]): readonly Pass[] {
 }
 function nonlinear(pass: Pass): boolean {
 	if (pass.kind === 8 || 'sourceDescriptor' in pass) return false;
-	const p = pass.params0, q = pass.params1;
+	const { params0: p, params1: q } = pass;
 	return pass.kind === 2 && (p[1] !== 1 || p[2] !== 0 || p[3] !== 0 || q[0] !== 0 || q[1] !== 0);
 }
 function globalOutputEligible(current: number, value: number, pass: Pass, arithmetic: boolean): boolean {
@@ -24,7 +24,7 @@ function globalOutputEligible(current: number, value: number, pass: Pass, arithm
 	const next = Math.fround(value);
 	if (!Number.isFinite(next)) throw new RangeError('Native GPU recipe exceeds finite Float32 range.');
 	if (nonlinear(pass)) {
-		const p = pass.params0, q = pass.params1;
+		const { params0: p, params1: q } = pass;
 		const scale = Math.abs(current * p[0] * p[1]) + Math.abs(.18 * (1 - p[1]))
 			+ Math.abs(p[2]) + Math.abs(p[3]) + Math.abs(q[0]) + Math.abs(q[1]);
 		if (scale > 0 && Math.abs(next) <= 32 * 2 ** -23 * scale) return false;
@@ -49,7 +49,7 @@ export async function pixelFrameWebGl2NumericEligibleCurrentV1(pixels: Float32Ar
 	if (passes.some(pass => pass.kind > 2)) return true;
 	for (const pass of passes) {
 		if (pass.kind === 8 || 'sourceDescriptor' in pass) return true;
-		const p = pass.params0, q = pass.params1;
+		const { params0: p, params1: q } = pass;
 		if (nonlinear(pass) && (minimum.some(value => value < EXACT_SMALL)
 			|| [...p, ...q].some(value => value !== 0 && Math.abs(value) < EXACT_SMALL))) return false;
 		for (let channel = 0; channel < 3; channel++) {

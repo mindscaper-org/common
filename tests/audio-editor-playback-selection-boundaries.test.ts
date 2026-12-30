@@ -44,8 +44,7 @@ async function fixture(context: TestContext) {
 		assert.ok(actionId);
 		const handler = resolveAudioEditorShortcutHandler(actionId, { actionRuntime: runtime.actions });
 		assert.ok(handler, `${key} is enabled and has a concrete handler`);
-		const position = engine.positionFrame;
-		const transport = engine.state;
+		const { positionFrame: position, state: transport } = engine;
 		await handler();
 		assert.equal(engine.positionFrame, position, 'marking a boundary leaves playback in place');
 		assert.equal(engine.state, transport, 'marking a boundary leaves transport running or paused');

@@ -275,8 +275,7 @@ function chromaticity(value: unknown, name: string): VideoSourceV25Chromaticity 
 function rational(value: unknown, name: string): VideoSourceV25Rational {
 	const candidate = record(value, name);
 	rejectUnknownKeys(candidate, RATIONAL_KEYS, name);
-	const num = candidate.num;
-	const den = candidate.den;
+	const { num, den } = candidate;
 	if (!isSafeIntegerInRange(num, 0) || Number(num) > MAXIMUM_RATIONAL_TERM
 		|| !isSafeIntegerInRange(den, 1) || Number(den) > MAXIMUM_RATIONAL_TERM) {
 		throw new VideoSourceProfessionalCharacteristicsV25Error(`${name} must be a bounded rational.`);

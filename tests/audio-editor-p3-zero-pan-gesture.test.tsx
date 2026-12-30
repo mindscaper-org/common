@@ -24,7 +24,7 @@ for (const pan of [.123456, .12]) test(`a zero-distance native knob move preserv
 	const before = controller.project; assert.ok(before);
 	const dom = installReactTestDom(), root = createRoot(dom.container as unknown as Element);
 	const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const beforeReact = globals.React, beforeAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const { React: beforeReact, IS_REACT_ACT_ENVIRONMENT: beforeAct } = globals;
 	globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;
 	context.after(async () => { await act(async () => root.unmount()); dom.restore(); globals.React = beforeReact; globals.IS_REACT_ACT_ENVIRONMENT = beforeAct; });
 	await act(async () => root.render(<TrackControls controller={controller} track={before.tracks[0]}

@@ -444,8 +444,7 @@ function snapshotCanvas(value: unknown): VideoKeyframeExportFrameRequest['canvas
 
 function snapshotWebCodecs(value: unknown): VideoKeyframeOfflineWebCodecsDecision {
 	const decision = closedRecord(value, 'offline video export webCodecs', ['codec', 'bitrate', 'rgbaColorSpace', 'hardwareAcceleration']);
-	const codec = decision.codec;
-	const bitrate = decision.bitrate;
+	const { codec, bitrate } = decision;
 	if (!isNonEmptyString(codec)) {
 		throw new TypeError('offline video export webCodecs.codec must be a codec string.');
 	}

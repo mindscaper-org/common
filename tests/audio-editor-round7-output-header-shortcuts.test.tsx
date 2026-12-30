@@ -12,7 +12,7 @@ import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 async function capture(input: Readonly<Record<string, string | boolean>>, panelBubble = false) {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorReact = globals.React, priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const { React: priorReact, IS_REACT_ACT_ENVIRONMENT: priorAct } = globals;
 	globals.React = React;
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
 	const root = createRoot(dom.container as unknown as Element);

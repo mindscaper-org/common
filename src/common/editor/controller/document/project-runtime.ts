@@ -359,8 +359,7 @@ export function bindControllerEditClipboardRuntime(
 	runtime: ControllerEditClipboardRuntimeBindings,
 	getProject: () => unknown,
 ): ControllerEditClipboardRuntimeBindings {
-	const createClipboard = runtime.createEditSessionClipboard;
-	const preparePaste = runtime.prepareEditClipboardPasteCommand;
+	const { createEditSessionClipboard: createClipboard, prepareEditClipboardPasteCommand: preparePaste } = runtime;
 	return Object.freeze({
 		...(runtime.stageEditClipboardPasteCommand !== undefined && { stageEditClipboardPasteCommand: runtime.stageEditClipboardPasteCommand }),
 		...(createClipboard !== undefined && {

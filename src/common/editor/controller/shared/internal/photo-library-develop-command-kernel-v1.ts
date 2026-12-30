@@ -91,7 +91,7 @@ export function capturePhotoDevelopPortForProfileV1<Profile extends PhotoDevelop
 	}
 	if (profile === 'legacy2') {
 		const legacy = port as PhotoLibraryDevelopPortV2;
-		const read = legacy.read, apply = legacy.apply, settings = legacy.settings, presets = legacy.presets, maskRasters = legacy.maskRasters;
+		const { read, apply, settings, presets, maskRasters } = legacy;
 		return Object.freeze({ schemaVersion: 2, read: pin(read, port), apply: pin(apply, port),
 			...(maskRasters !== undefined && { maskRasters: capturePhotoLibraryDevelopMaskRasterPortV1(maskRasters) }),
 			...(settings !== undefined && { settings: Object.freeze({ copy: pin(settings.copy, settings), merge: pin(settings.merge, settings),
@@ -150,7 +150,7 @@ export function capturePhotoDevelopContextForProfileV1<Profile extends PhotoDeve
 	context: PhotoDevelopExecutionContextForProfileV1<Profile>, signal: AbortSignal): Readonly<PhotoDevelopExecutionContextForProfileV1<Profile>> {
 	admitProfile(profile); Reflect.apply(CHECK, signal, []);
 	try {
-		const acquire = context.acquire, isCurrent = context.isCurrent, refresh = context.refresh;
+		const { acquire, isCurrent, refresh } = context;
 		const captured = Object.freeze({ signal, acquire: pin(acquire, context), isCurrent: pin(isCurrent, context), refresh: pin(refresh, context) });
 		Reflect.apply(CHECK, signal, []); return captured;
 	} catch (error) { Reflect.apply(CHECK, signal, []); throw error; }

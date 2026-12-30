@@ -58,7 +58,7 @@ for (const { mode, lost } of cases) test(`Analyze ${mode} fences only timeline m
 	assert.deepEqual(controller.getSnapshot().missingSourceIds, [missing.id]);
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean; React?: typeof React };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT, priorReact = globals.React;
+	const { IS_REACT_ACT_ENVIRONMENT: priorAct, React: priorReact } = globals;
 	globals.IS_REACT_ACT_ENVIRONMENT = true; globals.React = React;
 	const root = createRoot(dom.container as unknown as Element);
 	let settled = Promise.resolve<unknown>(null);

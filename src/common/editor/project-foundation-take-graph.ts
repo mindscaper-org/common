@@ -41,8 +41,7 @@ export function validateTakeGraphTrackMaterial(
 		// candidate is its error to report, not a coverage failure here.
 		const group = isRecord(value) ? value : null;
 		if (!group) continue;
-		const startSample = group.startSample;
-		const endSample = group.endSample;
+		const { startSample, endSample } = group;
 		if (typeof group.trackId !== 'string' || !Number.isSafeInteger(startSample)
 			|| !Number.isSafeInteger(endSample) || Number(endSample) <= Number(startSample)) continue;
 		const track = trackById.get(group.trackId);

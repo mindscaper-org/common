@@ -24,8 +24,7 @@ for (const modifier of ['ctrlKey', 'metaKey', 'altKey', 'defaultPrevented'] as c
 for (const owner of ['ruler', 'label'] as const) test(`native ${owner} context entry preserves project commands and its plain entry`, async () => {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousReact = globals.React;
-	const previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const { React: previousReact, IS_REACT_ACT_ENVIRONMENT: previousAct } = globals;
 	globals.React = React;
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
 	const root = createRoot(dom.container as unknown as Element);

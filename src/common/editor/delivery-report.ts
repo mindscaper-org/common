@@ -159,8 +159,7 @@ export function isDeliveryReport(value: unknown): value is DeliveryReport {
 	for (const number of [subject.sampleRate, subject.channelCount]) {
 		if (number !== null && (!isFiniteNumber(number))) return false;
 	}
-	const items = value.items;
-	const recordedCounts = value.counts;
+	const { items, counts: recordedCounts } = value;
 	if (!Array.isArray(items) || !items.every(isDeliveryItem) || !isRecord(recordedCounts)) return false;
 	const counts = { preserved: 0, converted: 0, missing: 0, omitted: 0 };
 	for (const item of items) counts[item.disposition] += 1;

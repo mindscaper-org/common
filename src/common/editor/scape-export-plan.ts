@@ -227,8 +227,7 @@ export async function prepareScapeExport(
 		}));
 		if (kind === 'video' && isRecord(source.timingAsset)) {
 			const reference = normalizeVideoTimingAssetReference(source.timingAsset);
-			const timingStorageKey = reference.storageKey;
-			const timingSha256 = reference.sha256;
+			const { storageKey: timingStorageKey, sha256: timingSha256 } = reference;
 			const timingEntry = `timing/${safeScapeEntryId(timingSha256)}.scti`;
 			const existingTimingAsset = timingAssetByStorageKey.get(timingStorageKey);
 			if (existingTimingAsset) {

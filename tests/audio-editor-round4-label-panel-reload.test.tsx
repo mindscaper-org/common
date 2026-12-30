@@ -12,7 +12,7 @@ import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 test('a persisted Labels panel survives reload before the project arrives and retains its native rate', async () => {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const oldReact = globals.React; const oldAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const { React: oldReact, IS_REACT_ACT_ENVIRONMENT: oldAct } = globals;
 	globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;
 	const errors: unknown[] = [];
 	const root = createRoot(dom.container as unknown as HTMLElement, { onUncaughtError: error => { errors.push(error); } });

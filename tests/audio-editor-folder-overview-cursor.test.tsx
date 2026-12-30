@@ -24,7 +24,7 @@ for (const interruption of [null, 'onPointerCancel', 'onLostPointerCapture', 'on
 	const projected = projectForRuntimeConsumers(current);
 	const dom = installReactTestDom(), root = createRoot(dom.container as unknown as Element);
 	const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const oldReact = globals.React, oldAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const { React: oldReact, IS_REACT_ACT_ENVIRONMENT: oldAct } = globals;
 	const restoreGetComputedStyle = captureTestProperty(globalThis, 'getComputedStyle');
 	globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;
 	Object.defineProperty(globalThis, 'getComputedStyle', { configurable: true, value: () => ({ getPropertyValue: () => '0' }) });

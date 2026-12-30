@@ -19,8 +19,7 @@ const MonoConversionConfirmationDialog = lazyEditorModule(
 /** Presentation-only seam for a product-owned, already-constructed runtime. */
 export function BoundAudioEditorApp(props) {
 	const presentation = useCommunityTranslationPresentation(props.controller, props.locale, props.copy);
-	const copy = presentation.copy;
-	const locale = presentation.locale;
+	const { copy, locale } = presentation;
 	return <AudioEditorFrame copy={copy} locale={locale} controller={props.controller}>
 		<DesktopSpeedWarmupGate controller={props.controller} desktop={props.fileService.isDesktop}
 			productId={props.productId} locale={locale} copy={copy}>

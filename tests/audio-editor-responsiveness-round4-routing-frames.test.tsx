@@ -21,7 +21,7 @@ test('static routing wires do not rebuild during unrelated connection-preview re
 test('routing hover reads bounds once per frame and cancels stale pending geometry', async () => {
 	const dom = installReactTestDom(); const frames = new Map<number, FrameRequestCallback>(); let sequence = 0, reads = 0;
 	const globals = globalThis as typeof globalThis & { requestAnimationFrame: typeof requestAnimationFrame; cancelAnimationFrame: typeof cancelAnimationFrame };
-	const oldRaf = globals.requestAnimationFrame, oldCancel = globals.cancelAnimationFrame;
+	const { requestAnimationFrame: oldRaf, cancelAnimationFrame: oldCancel } = globals;
 	globals.requestAnimationFrame = callback => { frames.set(++sequence, callback); return sequence; };
 	globals.cancelAnimationFrame = frame => { frames.delete(frame); };
 	let hover: ReturnType<typeof useRoutingHoverFrame>;

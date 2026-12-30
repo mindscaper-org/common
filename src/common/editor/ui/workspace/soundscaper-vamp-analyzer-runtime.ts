@@ -91,8 +91,7 @@ export function createSoundscaperVampAnalyzerSession(
 	if (!range) return null;
 	const selectedTrackId = selectedAudioTrackId(project, options.selectedTrackId ?? null);
 	const scope: VampAnalysisScope = selectedTrackId === null ? 'master' : 'track';
-	const projectId = project.id;
-	const projectRevision = project.revision;
+	const { id: projectId, revision: projectRevision } = project;
 	let catalogOperation: Promise<readonly Readonly<VampAnalyzerDescriptor>[]> | null = null;
 	const readCatalog = (): Promise<unknown> => Promise.resolve().then(() => port.list());
 	const loadCatalog = () => {

@@ -98,8 +98,7 @@ export function createVideoRetimeHtmlVideoSeekPort(
 		throw new TypeError('The initial-frame seek preference must be a boolean.');
 	}
 	const sourceIdentity = videoSourceIdentity(video);
-	const requestVideoFrameCallback = video.requestVideoFrameCallback;
-	const cancelVideoFrameCallback = video.cancelVideoFrameCallback;
+	const { requestVideoFrameCallback, cancelVideoFrameCallback } = video;
 	if (typeof requestVideoFrameCallback !== 'function'
 		|| typeof cancelVideoFrameCallback !== 'function') {
 		throw new TypeError('Retime preview requires requestVideoFrameCallback and its cancellation peer.');
@@ -471,8 +470,7 @@ function closedDataSnapshot(
 }
 
 function videoSourceIdentity(video: HTMLVideoElement): VideoSourceIdentity {
-	const currentSrc = video.currentSrc;
-	const src = video.src;
+	const { currentSrc, src } = video;
 	if ((!currentSrc || currentSrc.trim().length === 0) && (!src || src.trim().length === 0)) {
 		throw new TypeError('The retime preview video requires a nonempty current source identity.');
 	}

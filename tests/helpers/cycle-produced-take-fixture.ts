@@ -66,9 +66,7 @@ export async function createCycleProducedTakeFixture(
 		databaseName: uniqueName(`cycle-produced-${productionPath}`),
 	});
 	try {
-		const projects = store.projectRepository;
-		const sources = store.sourceRepository;
-		const recovery = store.takeCycleRecoveryEnvelopeRepository;
+		const { projectRepository: projects, sourceRepository: sources, takeCycleRecoveryEnvelopeRepository: recovery } = store;
 		const base = createAudioEditorProjectV17({
 			id: PROJECT_ID,
 			title: 'Cycle-produced cross-product project',

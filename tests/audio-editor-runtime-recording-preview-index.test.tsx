@@ -17,7 +17,7 @@ void test('late visible recording rows share one first-match preview index per p
 	const Component = TrackListView as React.ComponentType<Record<string, unknown>>;
 	const dom = installReactTestDom(), root = createRoot(dom.container as unknown as Element);
 	const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousReact = globals.React, previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const { React: previousReact, IS_REACT_ACT_ENVIRONMENT: previousAct } = globals;
 	const restoreIntersectionObserver = captureTestProperty(globalThis, 'IntersectionObserver');
 	globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;
 	Object.defineProperty(globalThis, 'IntersectionObserver', { configurable: true, value: class {

@@ -5,7 +5,7 @@ export interface NativeAudioDataCounters { readonly discardedFrames: number; rea
 
 /** Native counters describe discarded media blocks, never individual PCM samples. */
 export function readNativeAudioDataCounters(value: Readonly<{ discardedFrames?: number; totalFrames?: number }>): NativeAudioDataCounters | null {
-	const discardedFrames = value.discardedFrames, totalFrames = value.totalFrames;
+	const { discardedFrames, totalFrames } = value;
 	if (discardedFrames === undefined || totalFrames === undefined) return null;
 	if (!Number.isSafeInteger(discardedFrames) || discardedFrames < 0 || !Number.isSafeInteger(totalFrames)
 		|| totalFrames < discardedFrames) throw new RangeError('Capture AudioData counters are invalid.');

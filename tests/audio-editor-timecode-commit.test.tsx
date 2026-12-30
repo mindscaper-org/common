@@ -13,8 +13,7 @@ test('Enter confirms the current digit draft once before the field loses focus',
 	const restoreActEnvironment = enableReactActEnvironment();
 	const listeners = new Set<EventListenerOrEventListenerObject>();
 	const document = globalThis.document;
-	const add = document.addEventListener;
-	const remove = document.removeEventListener;
+	const { addEventListener: add, removeEventListener: remove } = document;
 	document.addEventListener = (type: string, listener: EventListenerOrEventListenerObject | null) => {
 		if (type === 'keydown' && listener) listeners.add(listener);
 	};

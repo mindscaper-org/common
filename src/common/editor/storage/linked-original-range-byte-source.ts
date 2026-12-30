@@ -44,8 +44,7 @@ export function createLinkedOriginalRangeByteSource(
 	if (typeof options.type !== 'string' || !options.type) {
 		throw new TypeError('A linked original range MIME type is required.');
 	}
-	const type = options.type;
-	const readRange = options.readRange;
+	const { type, readRange } = options;
 	const boundedReads = options.boundedReads === true;
 	return Object.freeze({ size, type, slice });
 

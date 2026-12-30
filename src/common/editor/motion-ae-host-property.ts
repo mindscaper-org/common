@@ -30,7 +30,7 @@ export function readMotionAeHostProperty(
 	report: MotionAeReportEntry[], budget: MotionAeHostPropertyBudget, depth = 0,
 ): MotionAeProperty {
 	host.checkCancelled(); if (++budget.properties > 65_536 || depth > 16) throw new Error('AE bridge property budget exceeded.');
-	const name = property.name, matchName = property.matchName, kind = host.kind(property);
+	const { name, matchName } = property, kind = host.kind(property);
 	if (kind === 'group') {
 		const count = property.numProperties ?? 0; if (count > 65_536) throw new Error('AE bridge property budget exceeded.');
 		const children: MotionAeProperty[] = [];

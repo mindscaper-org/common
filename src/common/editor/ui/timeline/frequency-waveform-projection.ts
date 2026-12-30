@@ -226,8 +226,7 @@ export function prepareFrequencyWaveformProjection(
 	const signedGain = finiteNumber(clip.gain ?? 1, 'clip.gain') * (clip.inverted ? -1 : 1);
 	const fadeInFrames = localFrame(clip.fadeInFrames ?? 0, durationFrames, 'clip.fadeInFrames');
 	const fadeOutFrames = localFrame(clip.fadeOutFrames ?? 0, durationFrames, 'clip.fadeOutFrames');
-	const fadeInShape = clip.fadeInShape;
-	const fadeOutShape = clip.fadeOutShape;
+	const { fadeInShape, fadeOutShape } = clip;
 	const centroidHz = new Float32Array(columnCount);
 	const centroidWeight = new Float32Array(columnCount);
 	const bandChannels = Object.fromEntries((['low', 'mid', 'high'] as const).map((band) => [

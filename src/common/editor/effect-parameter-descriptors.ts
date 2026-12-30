@@ -138,8 +138,7 @@ export function effectParameterInventory(
 		for (const band of Array.isArray(effect.params.bands) ? effect.params.bands : []) {
 			const value = band as Readonly<Record<string, unknown>>;
 			const elementId = stableElementId(value.id, 'Parametric EQ band');
-			const bandDefaults = definition.bandDefaults;
-			const bandMetadata = definition.bandParameterMetadata;
+			const { bandDefaults, bandParameterMetadata: bandMetadata } = definition;
 			add('enabled', bandMetadata.enabled, 0, 1, bandDefaults.enabled ? 1 : 0, elementId);
 			add(
 				'type', bandMetadata.type, 0, PARAMETRIC_EQ_BAND_TYPES.length - 1,

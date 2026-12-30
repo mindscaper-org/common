@@ -21,7 +21,7 @@ export async function dispatchExactProductVideoPreview(options: {
 	const session = options.session, render = session.renderExact;
 	if (typeof render !== 'function') throw new TypeError('The current product has no exact picture renderer.');
 	const request = { timelineSample: options.timelineSample, mediaLayers: options.mediaLayers };
-	const isCurrent = options.isCurrent, publish = options.publish, onError = options.onError;
+	const { isCurrent, publish, onError } = options;
 	await options.coordinator.run({
 		render: signal => Reflect.apply(render, session, [{ ...request, signal }]),
 		isCurrent: () => isCurrent(), publish: result => { publish(result); }, onError: error => { onError(error); },

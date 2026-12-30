@@ -10,8 +10,7 @@ import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 test('Escape cancels stereo height preview, release cannot commit, and the next drag succeeds', async () => {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorReact = globals.React;
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const { React: priorReact, IS_REACT_ACT_ENVIRONMENT: priorAct } = globals;
 	globals.React = React;
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
 	const owner = dom.container.ownerDocument.defaultView as Window;

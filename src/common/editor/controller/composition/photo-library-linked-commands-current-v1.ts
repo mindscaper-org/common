@@ -9,7 +9,7 @@ type Active=Readonly<{stop:AbortController;work:Promise<unknown>}>;
  * nor a polling timer opens its own Session or bypasses workspace retirement. */
 export class PhotoLibraryLinkedCommandsCurrentV1{
  readonly #resolve:(value:unknown)=>Promise<Runtime|null>;readonly #revoke:(id:string)=>Promise<void>;#registration:Registration|undefined;#active:Active|undefined;
- constructor(options:Readonly<{resolveSession(value:unknown):Promise<Runtime|null>;revoke(grantId:string):Promise<void>}>){const resolve=options.resolveSession,revoke=options.revoke;if(typeof resolve!=='function'||typeof revoke!=='function')throw new TypeError('Linked commands require exact composition owners.');this.#resolve=value=>Reflect.apply(resolve,options,[value]);this.#revoke=value=>Reflect.apply(revoke,options,[value]);}
+ constructor(options:Readonly<{resolveSession(value:unknown):Promise<Runtime|null>;revoke(grantId:string):Promise<void>}>){const { resolveSession: resolve, revoke } = options;if(typeof resolve!=='function'||typeof revoke!=='function')throw new TypeError('Linked commands require exact composition owners.');this.#resolve=value=>Reflect.apply(resolve,options,[value]);this.#revoke=value=>Reflect.apply(revoke,options,[value]);}
  register(execute:ExecutePhotoOriginalRecoveryV1,registerRetirement:(close:()=>Promise<void>)=>()=>void):()=>void{
   this.#registration=undefined;if(typeof execute!=='function'||typeof registerRetirement!=='function')throw new TypeError('Linked commands need the complete workflow lifetime.');
   const retire=registerRetirement(()=>this.cancelAndJoin()),entry=Object.freeze({execute,retire});this.#registration=entry;

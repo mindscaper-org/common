@@ -63,7 +63,7 @@ export default function FramescaperImageDevelopDialogV1(props: FramescaperImageD
  * reattach the captured RAW group before reaching the actual Current owner. */
 function captureEditor(receiver: FramescaperImageDevelopDialogPropsV1) {
 	const original = receiver.develop, saved = normalizeImageDevelopStateThroughV4(original), develop = prepareImageDevelopAuthoringCurrentV1(saved);
-	const render = receiver.withDraftFrame, brushRender = receiver.withBrushDraftFrame;
+	const { withDraftFrame: render, withBrushDraftFrame: brushRender } = receiver;
 	const withDraftFrame: WithImageDevelopDraftFrameV1 | undefined = render
 		? <Result,>(request: Readonly<ImageDevelopDraftFrameRequestV1>, consume: (view: Readonly<ImageDevelopFrameViewV1>) => Result | Promise<Result>, options?: Readonly<{ signal?: AbortSignal }>) => {
 			const input = record(request, 'Frame local Develop draft', ['develop', 'maskOverlay'], ['develop']);

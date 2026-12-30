@@ -21,8 +21,7 @@ async function withRelinkPanel(exercise: (fixture: {
 }) => Promise<void>, { kind = 'video', releaseSucceeds = true }: { kind?: 'video' | 'audio'; releaseSucceeds?: boolean } = {}) {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean; React?: typeof React };
-	const previousReact = globals.React;
-	const previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const { React: previousReact, IS_REACT_ACT_ENVIRONMENT: previousAct } = globals;
 	globals.React = React;
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
 	const { createRoot } = await import('react-dom/client');

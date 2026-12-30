@@ -12,8 +12,7 @@ for (const control of ['label-box', 'left-ear', 'right-ear']) for (const button 
 	test(`timeline label ${control} publishes only primary drags: hardware ${button}`, async () => {
 		const dom = installReactTestDom();
 		const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const priorReact = globals.React;
-		const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
+		const { React: priorReact, IS_REACT_ACT_ENVIRONMENT: priorAct } = globals;
 		globals.React = React;
 		globals.IS_REACT_ACT_ENVIRONMENT = true;
 		const document = dom.container.ownerDocument as unknown as Document;

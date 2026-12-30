@@ -437,8 +437,7 @@ function playbackLeaseValue(value: LinkedVideoOriginalPlaybackLease): LinkedVide
 	if (typeof value.readRange !== 'function' || typeof value.release !== 'function') {
 		throw new TypeError('A linked video original playback lease requires owned range operations.');
 	}
-	const readRange = value.readRange;
-	const release = value.release;
+	const { readRange, release } = value;
 	return Object.freeze({
 		locatorRevision: normalizeLinkedOriginalLocatorRevision(value.locatorRevision),
 		mediaUrl: value.mediaUrl,

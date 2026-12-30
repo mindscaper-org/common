@@ -144,7 +144,7 @@ export default function FramescaperImageDevelopOwnerSurfaceV1(props: Framescaper
 function captureSession(value: Session): NativeSession {
 	const native = Object.getOwnPropertyDescriptor(value, 'nativeCurrent');
 	if (native && (!Object.hasOwn(native, 'value') || native.value !== true)) throw new TypeError('Invalid selected native image authoring policy.');
-	const current = value.isCurrent, withOriginalFrame = value.withOriginalFrame, apply = value.apply, close = value.closeAndJoin;
+	const { isCurrent: current, withOriginalFrame, apply, closeAndJoin: close } = value;
 	const draft = Object.getOwnPropertyDescriptor(value, 'withDraftFrame');
 	if (draft && (!Object.hasOwn(draft, 'value') || draft.value !== undefined && typeof draft.value !== 'function')) throw new TypeError('Invalid selected image draft renderer.');
 	const withDraftFrame = draft?.value as WithFramescaperImageDevelopDraftFrameCurrentV1 | undefined;

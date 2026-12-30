@@ -24,8 +24,7 @@ for (const native of [false, true]) test(`${native ? 'source' : 'mixed timeline'
 		createAudioBuffer: async (channels) => ({ channels: [...channels] }),
 		renderSnapshot: async (value, range, buffers) => {
 			const project = value as EngineProject;
-			const tracks = project.tracks;
-			const clips = project.clips;
+			const { tracks, clips } = project;
 			assert.ok(tracks);
 			assert.ok(clips);
 			const track = tracks.find(item => item.id === range.trackId);

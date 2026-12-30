@@ -203,8 +203,7 @@ test('realtime engine rejects raiseable queue geometry before creating an AudioC
 		AudioContext?: typeof AudioContext;
 		AudioWorkletNode?: typeof AudioWorkletNode;
 	};
-	const previousContext = scope.AudioContext;
-	const previousNode = scope.AudioWorkletNode;
+	const { AudioContext: previousContext, AudioWorkletNode: previousNode } = scope;
 	let contextConstructions = 0;
 	class UnexpectedContext { constructor() { contextConstructions += 1; } }
 	class AvailableWorkletNode {}

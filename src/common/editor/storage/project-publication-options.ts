@@ -98,8 +98,7 @@ export function projectProtectedLinkedOriginalSourceReferences(
 	options: unknown,
 ): readonly ProjectLinkedOriginalSourceReference[] | null {
 	const record = projectSaveOptionRecord(options);
-	const value = record.protectedLinkedOriginalSourceReferences;
-	const legacyValue = record.protectedLinkedVideoSourceIds;
+	const { protectedLinkedOriginalSourceReferences: value, protectedLinkedVideoSourceIds: legacyValue } = record;
 	if (value === undefined && legacyValue === undefined) return null;
 	if (legacyValue === undefined && isAdmittedProtectedLinkedOriginalSourceReferences(value)) return value;
 	if (value !== undefined && (!Array.isArray(value)

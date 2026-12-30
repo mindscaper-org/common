@@ -19,7 +19,7 @@ for (const mutation of ['range', 'title'] as const) {
 	test(`label draft observes native ${mutation} Undo without overwriting its authority`, async () => {
 		const dom = installReactTestDom();
 		const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const priorReact = globals.React, priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
+		const { React: priorReact, IS_REACT_ACT_ENVIRONMENT: priorAct } = globals;
 		globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;
 		const document = dom.container.ownerDocument as unknown as Document;
 		const listeners = new Map<string, Set<EventListenerOrEventListenerObject>>();

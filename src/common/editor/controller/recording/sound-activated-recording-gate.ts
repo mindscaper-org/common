@@ -52,9 +52,7 @@ const SETTING_KEYS = Object.freeze(['thresholdDb', 'hysteresisDb', 'holdFrames']
 
 export function normalizeSoundActivationSettings(value: unknown): SoundActivationSettings {
 	const input = closedSettingsRecord(value);
-	const thresholdDb = input.thresholdDb;
-	const hysteresisDb = input.hysteresisDb;
-	const holdFrames = input.holdFrames;
+	const { thresholdDb, hysteresisDb, holdFrames } = input;
 	if (!Number.isFinite(thresholdDb)
 		|| Object.is(thresholdDb, -0)
 		|| thresholdDb < SOUND_ACTIVATION_LIMITS.minimumThresholdDb

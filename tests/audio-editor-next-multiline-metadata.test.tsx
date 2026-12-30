@@ -24,7 +24,7 @@ for (const tab of ['General', 'ID3']) test(`${tab} metadata preserves multiline 
 		metadata: { tags: { 'X-NOTES': 'First line\nSecond line' } } }));
 	const dom = installReactTestDom(), root = createRoot(dom.container as unknown as Element);
 	const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const beforeReact = globals.React, beforeAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const { React: beforeReact, IS_REACT_ACT_ENVIRONMENT: beforeAct } = globals;
 	globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;
 	context.after(async () => { await act(async () => root.unmount()); dom.restore(); globals.React = beforeReact; globals.IS_REACT_ACT_ENVIRONMENT = beforeAct; });
 	let pending: unknown;

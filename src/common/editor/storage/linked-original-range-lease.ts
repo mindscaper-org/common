@@ -136,8 +136,7 @@ function rangeLeaseValue(value: LinkedOriginalRangeLease): Readonly<{
 	if (Object.hasOwn(value, 'boundedReads') && typeof value.boundedReads !== 'boolean') {
 		throw new TypeError('Linked original range read deadline ownership must be a boolean.');
 	}
-	const readRange = value.readRange;
-	const release = value.release;
+	const { readRange, release } = value;
 	return Object.freeze({
 		locatorRevision: value.locatorRevision,
 		byteLength: Number(value.byteLength),

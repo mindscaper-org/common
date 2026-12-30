@@ -98,8 +98,7 @@ export function createWavStreamEncoder(options) {
 		throw new Error('RF64 output requires streaming with collect: false.');
 	}
 	const header = createWavHeaderFromLayout(layout);
-	const dataPadBytes = layout.dataPadByteLength;
-	const totalByteLength = layout.byteLength;
+	const { dataPadByteLength: dataPadBytes, byteLength: totalByteLength } = layout;
 	/** @type {Uint8Array[]} */
 	const chunks = collect ? [header] : [];
 	const settlement = createPcmStreamSettlement();

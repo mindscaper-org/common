@@ -16,7 +16,7 @@ const measurement = { sampleRate: 44_100, channelCount: 1, frameCount: 44_100,
 test('ACX panel checks on request, exports its measurement and clears results after an edit', async context => {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean; React?: typeof React };
-	const previousAct = globals.IS_REACT_ACT_ENVIRONMENT, previousReact = globals.React;
+	const { IS_REACT_ACT_ENVIRONMENT: previousAct, React: previousReact } = globals;
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
 	globals.React = React;
 	const { createRoot } = await import('react-dom/client');

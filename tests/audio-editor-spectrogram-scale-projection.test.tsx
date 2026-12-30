@@ -55,7 +55,7 @@ for (const target of ['selected track', 'defaults'] as const) {
 async function fixture(target: Target, initialScale: Scale) {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorReact = globals.React, priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const { React: priorReact, IS_REACT_ACT_ENVIRONMENT: priorAct } = globals;
 	globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);

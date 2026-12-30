@@ -16,7 +16,7 @@ export interface KeyingSourceDecodeBridge {
 export function lazyKeyingSourceDecodeBridge(value: unknown): Partial<KeyingSourceDecodeBridge> {
 	if (!value || typeof value !== 'object') return {};
 	const source = value as Partial<KeyingSourceDecodeBridge>;
-	const decode = source.decodeSource, read = source.readDecodedSource;
+	const { decodeSource: decode, readDecodedSource: read } = source;
 	if (typeof decode !== 'function' || typeof read !== 'function') return {};
 	return Object.freeze({ async decodeSource(request: KeyingSourceDecodeRequest) {
 		const result = await decode.call(value, request);

@@ -17,7 +17,7 @@ for (const control of ['label-box', 'left-ear', 'right-ear'] as const) {
 	test(`MI20: dragging a musical label ${control} commits through native history and retains beat authority`, async () => {
 		const dom = installReactTestDom();
 		const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const priorReact = globals.React, priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
+		const { React: priorReact, IS_REACT_ACT_ENVIRONMENT: priorAct } = globals;
 		globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;
 		const document = dom.container.ownerDocument as unknown as Document;
 		const listeners = new Map<string, Set<EventListenerOrEventListenerObject>>();

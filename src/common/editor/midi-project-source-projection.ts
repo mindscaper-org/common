@@ -22,8 +22,7 @@ interface OccurrenceWindow { readonly fromFrame: number; readonly toFrame: numbe
 export function* midiClipOccurrences(project: ProjectionProject, persistedClip: RuntimePersistedClip,
 	window?: OccurrenceWindow): Generator<MidiClipOccurrence> {
 	const clip = resolveRuntimeClipProjection(project, persistedClip);
-	const start = clip.sourceStartFrame;
-	const sourceFrames = clip.sourceDurationFrames;
+	const { sourceStartFrame: start, sourceDurationFrames: sourceFrames } = clip;
 	const loop = readClipLoop(clip);
 	const overlaps = !window || (window.fromFrame < window.toFrame
 		&& clip.timelineEndFrame > window.fromFrame && clip.timelineStartFrame < window.toFrame);

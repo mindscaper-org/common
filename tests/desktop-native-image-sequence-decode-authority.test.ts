@@ -302,8 +302,7 @@ async function authorityFixture(t: TestContext,
 		fileNames: entries.map(({ fileName }) => fileName), frameRate: RATE,
 	});
 	const publishedInventory = createNativeMediaImageSequenceInventoryV25(selection, entries);
-	const inventory = publishedInventory.reference;
-	const inventoryBytes = publishedInventory.bytes;
+	const { reference: inventory, bytes: inventoryBytes } = publishedInventory;
 	const chunks: Uint8Array[] = [];
 	const pack = await createNativeMediaImageSequenceSourcePackV25({
 		inventory, entries, frameRate: RATE,

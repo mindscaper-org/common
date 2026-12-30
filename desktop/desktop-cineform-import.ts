@@ -128,7 +128,7 @@ export function admitCineFormImportProbe(output: string) {
 	const videos = streams.filter(stream => stream.codec_type === 'video');
 	const video = videos[0];
 	if (videos.length !== 1 || video?.codec_name !== 'cfhd') throw new TypeError('Select a MOV with one CineForm video track.');
-	const width = video.width, height = video.height;
+	const { width, height } = video;
 	if (!isPositiveInteger(width) || !isPositiveInteger(height) || width % 2 !== 0 || height % 2 !== 0
 		|| width > 4096 || height > 4096 || width * height > MAXIMUM_PIXELS
 		|| !['yuv422p10le', 'gbrp12le'].includes(String(video.pix_fmt))

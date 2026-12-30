@@ -56,7 +56,7 @@ export function createMicrophoneBleedService(deps: Dependencies) {
 		}
 		if (tracks.some(track => track.locked === true || track.audioFreeze != null)) throw createLocalizedError(Error, deps.copy, 'microphoneBleedLocked');
 		const selectedClips = selection.clipIds?.length ? new Set(selection.clipIds) : null;
-		const rangeStart = selection.startFrame, rangeEnd = selection.endFrame, duration = rangeEnd - rangeStart;
+		const { startFrame: rangeStart, endFrame: rangeEnd } = selection, duration = rangeEnd - rangeStart;
 		if (Math.ceil(duration / hop) * tracks.length > 4_000_000) throw createLocalizedError(RangeError, deps.copy, 'microphoneBleedRangeTooLong');
 		const clips = tracks.map(track => project.clips.filter(clip => track.clipIds?.includes(clip.id)
 			&& (!selectedClips || selectedClips.has(clip.id)) && clip.kind !== 'video' && clip.kind !== 'image'

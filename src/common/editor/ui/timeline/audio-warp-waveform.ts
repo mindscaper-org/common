@@ -169,8 +169,7 @@ export function prepareAudioWarpPeakPyramidWaveformWindow(
 	const gain = clip.inverted ? -clipGain : clipGain;
 	const fadeInFrames = localFrame(clip.fadeInFrames ?? 0, durationFrames, 'clip.fadeInFrames');
 	const fadeOutFrames = localFrame(clip.fadeOutFrames ?? 0, durationFrames, 'clip.fadeOutFrames');
-	const fadeInShape = clip.fadeInShape;
-	const fadeOutShape = clip.fadeOutShape;
+	const { fadeInShape, fadeOutShape } = clip;
 	const channels: SummaryWaveformChannel[] = Array.from({ length: channelCount }, (_, channelIndex) => {
 		const channel = level.channels[channelIndex];
 		if (!channel) throw new RangeError('The waveform peak pyramid does not contain the requested channel.');
@@ -252,8 +251,7 @@ function renderChannel(
 	const gain = clip.inverted ? -clipGain : clipGain;
 	const fadeInFrames = localFrame(clip.fadeInFrames ?? 0, clip.durationFrames, 'clip.fadeInFrames');
 	const fadeOutFrames = localFrame(clip.fadeOutFrames ?? 0, clip.durationFrames, 'clip.fadeOutFrames');
-	const fadeInShape = clip.fadeInShape;
-	const fadeOutShape = clip.fadeOutShape;
+	const { fadeInShape, fadeOutShape } = clip;
 	for (let columnIndex = 0; columnIndex < columnCount; columnIndex += 1) {
 		const localStart = startFrame + frameCount * columnIndex / columnCount;
 		const localEnd = startFrame + frameCount * (columnIndex + 1) / columnCount;

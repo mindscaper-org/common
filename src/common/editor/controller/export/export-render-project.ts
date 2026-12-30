@@ -43,8 +43,7 @@ export function exportReplacementTrackIds(delivery: {
 	readonly audioRenderedFallback?: ProjectFeatureAudioRenderedFallbackMetadata | null;
 	readonly videoRenderedFallback?: ProjectFeatureVideoRenderedFallbackMetadata | null;
 }): readonly string[] {
-	const audio = delivery.audioRenderedFallback;
-	const video = delivery.videoRenderedFallback;
+	const { audioRenderedFallback: audio, videoRenderedFallback: video } = delivery;
 	return Object.freeze([
 		...(audio?.role === 'project-audio-mix-v1' ? [audio.trackId] : []),
 		...(video?.role === 'project-video-render-v1' ? [video.trackId] : []),

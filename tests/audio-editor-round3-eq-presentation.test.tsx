@@ -37,7 +37,7 @@ void test('EQ grids and projected paths retain exact geometry; gain view changes
 void test('graphic EQ keeps every raw sweep sample, owner release and cancellation while drafts await a frame', async () => {
 	const dom = installReactTestDom(); const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean; requestAnimationFrame?: (callback: FrameRequestCallback) => number; cancelAnimationFrame?: (id: number) => void };
 	const restoreReact = captureTestProperty(globalThis, 'React'); Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-	const previous = globals.IS_REACT_ACT_ENVIRONMENT, raf = globals.requestAnimationFrame, caf = globals.cancelAnimationFrame;
+	const { IS_REACT_ACT_ENVIRONMENT: previous, requestAnimationFrame: raf, cancelAnimationFrame: caf } = globals;
 	globals.IS_REACT_ACT_ENVIRONMENT = true; const callbacks = new Map<number, FrameRequestCallback>(); let frameId = 0;
 	globals.requestAnimationFrame = callback => { callbacks.set(++frameId, callback); return frameId; }; globals.cancelAnimationFrame = id => { callbacks.delete(id); };
 	const descriptor = { frequencies: [100, 200, 300], default: [0, 0, 0], minimum: -20, maximum: 20, step: 0.5 };
@@ -62,7 +62,7 @@ void test('graphic EQ keeps every raw sweep sample, owner release and cancellati
 
 void test('EQ drafts publish once per frame and cancellation retires pending previews', async () => {
 	const dom = installReactTestDom(); const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean; requestAnimationFrame?: (callback: FrameRequestCallback) => number; cancelAnimationFrame?: (id: number) => void };
-	const previous = globals.IS_REACT_ACT_ENVIRONMENT, raf = globals.requestAnimationFrame, caf = globals.cancelAnimationFrame;
+	const { IS_REACT_ACT_ENVIRONMENT: previous, requestAnimationFrame: raf, cancelAnimationFrame: caf } = globals;
 	globals.IS_REACT_ACT_ENVIRONMENT = true; const callbacks = new Map<number, FrameRequestCallback>(); let id = 0;
 	globals.requestAnimationFrame = callback => { callbacks.set(++id, callback); return id; }; globals.cancelAnimationFrame = value => { callbacks.delete(value); };
 	let renders = 0; let output: number | null = null; let frame: ReturnType<typeof useEqDraftFrame<number>>;

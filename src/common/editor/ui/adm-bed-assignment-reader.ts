@@ -7,7 +7,7 @@ type Assignment = AdmAuthoredMetadata['bed']['assignments'][number];
 export function createAdmBedAssignmentReader(assignments: AdmAuthoredMetadata['bed']['assignments']) {
 	const kinds = new Map<string, Map<string, Map<number, Assignment>>>();
 	for (const assignment of assignments) {
-		const kind = assignment.stripKind, id = assignment.stripId, channel = assignment.sourceChannel;
+		const { stripKind: kind, stripId: id, sourceChannel: channel } = assignment;
 		if (Number.isNaN(channel)) continue;
 		let strips = kinds.get(kind);
 		if (!strips) { strips = new Map(); kinds.set(kind, strips); }

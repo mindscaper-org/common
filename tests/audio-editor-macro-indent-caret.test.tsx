@@ -10,7 +10,7 @@ import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 test('macro indentation leaves a later typed caret intact', async () => {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean; React?: typeof React };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT, priorReact = globals.React;
+	const { IS_REACT_ACT_ENVIRONMENT: priorAct, React: priorReact } = globals;
 	globals.IS_REACT_ACT_ENVIRONMENT = true; globals.React = React;
 	const frames: FrameRequestCallback[] = [];
 	globalThis.requestAnimationFrame = cb => { frames.push(cb); return frames.length; };

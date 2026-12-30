@@ -9,8 +9,7 @@ import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 
 test('closing compact track headers returns focus after the header controls are hidden', async () => {
 	const platform = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousReact = platform.React;
-	const previousAct = platform.IS_REACT_ACT_ENVIRONMENT;
+	const { React: previousReact, IS_REACT_ACT_ENVIRONMENT: previousAct } = platform;
 	platform.React = React;
 	platform.IS_REACT_ACT_ENVIRONMENT = true;
 	const { dom, root } = createReactTestRoot(createRoot);

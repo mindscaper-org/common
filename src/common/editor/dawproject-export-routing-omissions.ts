@@ -13,7 +13,7 @@ export function reportOmittedDawprojectRouting(context: DawprojectExportContext)
 	const graph = record(context.project.mixer);
 	if (graph.schemaVersion !== 1) return;
 	const tracks = new Map(records(context.project.tracks).map(track => [String(track.id), track]));
-	const groupOwner = graph.groups, sendOwner = graph.sends;
+	const { groups: groupOwner, sends: sendOwner } = graph;
 	const groups = records(groupOwner);
 	const sends = records(sendOwner);
 	const nodes = new Map([...groups, ...sends].map(node => [String(node.id), node]));

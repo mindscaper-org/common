@@ -60,9 +60,7 @@ const AUDIO_ENCODING = SCAPE_PCM_AUDIO_ENCODING; const TEXT_ENCODER = new TextEn
 export async function exportScapeProject(project, store, options = {}) {
 	if (!project || typeof project !== 'object') throw new TypeError('A project is required.');
 	if (!store?.readSourceChunks || !store?.loadMediaAsset) throw new TypeError('A project store is required.');
-	const signal = options.signal;
-	const writable = options.writable;
-	const createWritable = options.createWritable;
+	const { signal, writable, createWritable } = options;
 	const assetExtension = resolveScapeProjectAssetExtension(options.projectAssetExtension);
 	if (writable && createWritable) throw new TypeError('Choose one Scape streaming destination.');
 	if (createWritable !== undefined && typeof createWritable !== 'function') {

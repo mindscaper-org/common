@@ -63,7 +63,7 @@ export function useVideoPreviewRenderLifetime<Value extends Compositor>(options:
 		const canvas = options.canvasRef.current;
 		if (!canvas) return undefined;
 		const captured = callbacks.current;
-		const old = predecessor.current, create = captured.create, joinSession = captured.joinSession;
+		const old = predecessor.current, { create, joinSession } = captured;
 		const request = () => { if (current(record)) callbacks.current.requestFrame(); };
 		const coordinator = createExactPreviewRenderCoordinator(request, { mode: 'continuous' });
 		const hard = createVideoPreviewHardEpochOwner(coordinator, request);

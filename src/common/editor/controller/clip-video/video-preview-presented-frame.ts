@@ -43,8 +43,7 @@ export function createVideoPreviewPresentedFrameGate(): VideoPreviewPresentedFra
 	) => {
 		if (pending?.source === source && pending.presentationKey === presentationKey) return;
 		cancel();
-		const requestPresentedFrame = source.requestVideoFrameCallback;
-		const cancelPresentedFrame = source.cancelVideoFrameCallback;
+		const { requestVideoFrameCallback: requestPresentedFrame, cancelVideoFrameCallback: cancelPresentedFrame } = source;
 		if (typeof requestPresentedFrame !== 'function'
 			|| typeof cancelPresentedFrame !== 'function') {
 			onPresented();

@@ -279,8 +279,7 @@ function assertCodecs(value: unknown) {
 	nonEmptyText(codecs.video, 'codecs.video');
 	nonEmptyText(codecs.videoEncoder, 'codecs.videoEncoder');
 	nonEmptyText(codecs.pixelFormat, 'codecs.pixelFormat');
-	const audio = codecs.audio;
-	const audioEncoder = codecs.audioEncoder;
+	const { audio, audioEncoder } = codecs;
 	if ((audio === null) !== (audioEncoder === null)) {
 		nativeMediaPlanViolation('malformed', 'Video export graph plan must state audio codec and encoder together.');
 	}

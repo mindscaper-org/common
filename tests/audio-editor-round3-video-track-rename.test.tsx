@@ -11,8 +11,7 @@ import { installReactTestDom, reactProps, ReactTestElement } from './helpers/rea
 test('picture-track navigation leaves name editing arrows to their input while ordinary controls retain vertical navigation', async () => {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorReact = globals.React;
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const { React: priorReact, IS_REACT_ACT_ENVIRONMENT: priorAct } = globals;
 	globals.React = React;
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
 	Object.defineProperty(ReactTestElement.prototype, 'select', { configurable: true, value() {} });

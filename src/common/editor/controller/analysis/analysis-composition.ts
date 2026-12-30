@@ -77,8 +77,7 @@ export interface AnalysisCompositionDependencies<Project extends AnalysisProject
 export function createAnalysisComposition<Project extends AnalysisProject, Buffers>(
 	dependencies: AnalysisCompositionDependencies<Project, Buffers>,
 ): AnalysisActions {
-	const { state, copy } = dependencies;
-	const analyzeChannels = dependencies.analyzeChannels;
+	const { state, copy, analyzeChannels } = dependencies;
 	const requireProject = () => {
 		const project = dependencies.getProject();
 		if (!project) throw new Error('Analysis requires an open project.');

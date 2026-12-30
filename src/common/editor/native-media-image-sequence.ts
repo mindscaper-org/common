@@ -273,8 +273,7 @@ function exactFrameRate(value: unknown): NativeMediaImageSequenceRateV1 {
 	}
 	const candidate = value as Record<string, unknown>;
 	const keys = Object.keys(candidate);
-	const num = candidate.num;
-	const den = candidate.den;
+	const { num, den } = candidate;
 	if (keys.length !== 2 || !keys.includes('num') || !keys.includes('den')
 		|| !Number.isSafeInteger(num) || (num as number) <= 0
 		|| (num as number) > NATIVE_MEDIA_IMAGE_SEQUENCE_MAXIMUM_RATE_TERM

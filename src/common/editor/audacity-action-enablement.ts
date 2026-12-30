@@ -43,8 +43,7 @@ export function resolveAudacityActionSelectionFacts(snapshot: ActionSnapshot) {
 		focusedClipId: snapshot.selectedClipId,
 		focusedTrackId: snapshot.selectedTrackId,
 	});
-	const selectedClipIds = authority.clipIds;
-	const selectedClips = authority.clips;
+	const { clipIds: selectedClipIds, clips: selectedClips } = authority;
 	const rangeTrackIds = authority.trackSource === 'persisted' ? authority.trackIds : [];
 	const selectedTrackIds = [...new Set([
 		...(selectedClipIds.length && authority.trackSource === 'focus' ? [] : authority.trackIds),

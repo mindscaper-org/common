@@ -203,8 +203,7 @@ export function buildProjectGraph(
 	const preservesAdmChannels = admMode === 'authored' || admMode === 'passthrough';
 	const groupInputs = new Map(groups.map((bus) => [String(bus.id), addNode(nodes, context.createGain())]));
 	const sendInputs = new Map(sends.map((bus) => [String(bus.id), addNode(nodes, context.createGain())]));
-	const busLatencies = pdcPlan.busLatencyFrames;
-	const maximumBusLatency = pdcPlan.maximumBusLatencyFrames;
+	const { busLatencyFrames: busLatencies, maximumBusLatencyFrames: maximumBusLatency } = pdcPlan;
 	const anySolo = respectMuteSolo && [...tracks, ...groups, ...sends].some((channel) => channel.solo);
 	const connectTerminal = (output: AudioNode, scope: 'track' | 'group' | 'send', id: string, channelCount: number) => {
 		if (admProgrammeRouter) admProgrammeRouter.routeTerminal(scope, id, output, channelCount);

@@ -41,8 +41,8 @@ function applies(presentation: Data, clip: Data, trackId: unknown, layers: Reado
 	const layer = layers.get(owner.id);
 	if (!layer || layer.sequenceId !== clip.sequenceId || !Array.isArray(layer.targetTrackIds)
 		|| !layer.targetTrackIds.includes(trackId)) return false;
-	const start = clip.sequenceStartFrame, count = clip.sequenceFrameCount;
-	const layerStart = layer.sequenceStartFrame, layerCount = layer.sequenceFrameCount;
+	const { sequenceStartFrame: start, sequenceFrameCount: count } = clip;
+	const { sequenceStartFrame: layerStart, sequenceFrameCount: layerCount } = layer;
 	return typeof start === 'number' && typeof count === 'number'
 		&& typeof layerStart === 'number' && typeof layerCount === 'number'
 		&& start < layerStart + layerCount && layerStart < start + count;

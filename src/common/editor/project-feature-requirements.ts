@@ -260,8 +260,7 @@ function validateAudioTrackFallback(
 		if (clip.sourceId === fallbackSourceId) {
 			throw new RangeError('An audio track rendered fallback must differ from its target canonical sources.');
 		}
-		const start = clip.timelineStartFrame;
-		const duration = clip.durationFrames;
+		const { timelineStartFrame: start, durationFrames: duration } = clip;
 		if (!Number.isSafeInteger(start) || Number(start) < 0
 			|| !Number.isSafeInteger(duration) || Number(duration) < 1) {
 			throw new RangeError(`Fallback target ${targetTrackId} has a clip without exact timeline placement.`);

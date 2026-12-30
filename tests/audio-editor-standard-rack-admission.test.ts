@@ -82,8 +82,7 @@ test('ordinary rack updates reject cutoffs at and beyond project Nyquist before 
 	for (const type of ['highpass-filter', 'lowpass-filter', 'notch-filter', 'shelf-filter', 'noise-gate']) {
 		for (const scope of scopes) {
 			const current = harness(fixture(type, 8000));
-			const project = current.project;
-			const history = current.history;
+			const { project, history } = current;
 			for (const frequency of [4000, 5000]) {
 				const params = { [type === 'noise-gate' ? 'gateFrequency' : 'frequency']: frequency };
 				assert.throws(() => current.service.updateRackEffect(scope, targetId(scope), 'effect-a', { params }), /Nyquist/);
