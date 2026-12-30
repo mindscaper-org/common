@@ -3,8 +3,8 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import { copyFile, mkdir, readFile, rm } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { copyFile, readFile, rm } from 'node:fs/promises';
+import { join } from 'node:path';
 import test from 'node:test';
 import { promisify } from 'node:util';
 
@@ -20,6 +20,7 @@ import {
 	validateDesktopAssistanceSherpaArm64BuildReceipt,
 } from '../scripts/lib/desktop-assistance-sherpa-arm64.mjs';
 import { desktopAssistanceNativeManifest } from '../scripts/lib/desktop-assistance-speech-runtime.mjs';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 const hash = (bytes) => fixtureSha256(bytes);
 const runFile = promisify(execFile);
@@ -27,7 +28,7 @@ const runFile = promisify(execFile);
 test('a Windows-style checkout preserves the authenticated Sherpa CMake recipe bytes', async (context) => {
 	const root = await createTestTempDirectory(context, 'sherpa-windows-checkout-');
 	const path = 'native/assistance-sherpa-node-api/CMakeLists.txt';
-	await mkdir(dirname(join(root, path)), { recursive: true });
+	await ensureTestFileParent(join(root, path));
 	await copyFile(new URL(`../${path}`, import.meta.url), join(root, path));
 	await copyFile(new URL('../.gitattributes', import.meta.url), join(root, '.gitattributes'));
 	const git = async (args) => runFile('git', [

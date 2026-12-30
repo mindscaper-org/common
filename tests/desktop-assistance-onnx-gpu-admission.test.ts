@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import test from 'node:test';
 import { gunzipSync } from 'node:zlib';
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
@@ -10,6 +10,7 @@ import candidates from '../config/assistance-runtime-family-supply-candidates.js
 import { describeAssistanceRuntimeFamilyAvailability, validateAssistanceRuntimeFamilyManifestV1 } from '../desktop/assistance-runtime-family-manifest.ts';
 import { validateAssistanceRuntimeFamilyDescriptorV1 } from '../desktop/assistance-runtime-family-process-protocol.ts';
 import { onnxGpuDescriptorFixture, onnxGpuTargetFixture } from './helpers/desktop-assistance-onnx-gpu-fixture.ts';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 const TARGETS = ['mac-arm64', 'linux-x64', 'linux-arm64', 'win-x64', 'win-arm64'];
 function manifest(target: ReturnType<typeof onnxGpuTargetFixture>) {
@@ -50,7 +51,7 @@ test('GPU executable probe bytes are authenticated before a usable descriptor is
 	const targetRoot = join(root, value.runtimePrefix, target.id);
 	for (const file of target.files) {
 		const path = join(targetRoot, file.path);
-		await mkdir(dirname(path), { recursive: true });
+		await ensureTestFileParent(path);
 		await writeFile(path, bytes, { mode: file.executable ? 0o755 : 0o644 });
 	}
 	const options = { familyId: 'onnxruntime-node' as const, manifest: value, runtimeRoot: root,

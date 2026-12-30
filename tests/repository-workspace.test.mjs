@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 
@@ -11,6 +11,7 @@ import { assembleWorkspace, materializeWorkspaceRevision } from '../.github/acti
 import { retryPinnedFetch } from '../.github/actions/assemble-workspace/git.mjs';
 import { fixtureError } from './helpers/fixture-error.ts';
 import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
+import { ensureTestFileParentSync } from './helpers/test-file-parent.ts';
 
 function git(root, ...args) {
 	return execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' }).trim();
@@ -18,7 +19,7 @@ function git(root, ...args) {
 
 function write(root, file, source) {
 	const path = join(root, file);
-	mkdirSync(dirname(path), { recursive: true });
+	ensureTestFileParentSync(path);
 	writeFileSync(path, source);
 }
 

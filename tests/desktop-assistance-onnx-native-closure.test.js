@@ -3,8 +3,8 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import test from 'node:test';
 import { zipSync } from 'fflate';
 import { create } from 'tar';
@@ -16,6 +16,7 @@ import {
 	createDesktopAssistanceOnnxNativeClosureManifest,
 	prepareDesktopAssistanceOnnxNativeClosure,
 } from '../scripts/lib/desktop-assistance-onnx-native-closure.mjs';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 const hash = (bytes) => fixtureSha256(bytes);
 const pin = (path, bytes) => ({ path, byteLength: bytes.length, sha256: hash(bytes) });
@@ -25,7 +26,7 @@ async function fixture(t) {
 	const libPath = 'bin/napi-v6/linux/arm64/libonnxruntime.so.1';
 	const core = Buffer.from('authenticated ORT C API'), plugin = Buffer.from('authenticated WebGPU plugin');
 	const header = Buffer.from('/* authenticated C API header */'), notice = Buffer.from('MIT notice');
-	await mkdir(dirname(join(root, 'archive/package', libPath)), { recursive: true });
+	await ensureTestFileParent(join(root, 'archive/package', libPath));
 	await writeFile(join(root, 'archive/package', libPath), core);
 	await create({ file: join(root, 'core.tgz'), gzip: true, cwd: join(root, 'archive') }, ['package']);
 	const archive = await readFile(join(root, 'core.tgz'));

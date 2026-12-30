@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import fileSystem from 'node:fs/promises';
-import { chmod, mkdir, readFile, rm, stat, utimes, writeFile } from 'node:fs/promises';
+import { chmod, readFile, rm, stat, utimes, writeFile } from 'node:fs/promises';
 import { syncBuiltinESMExports } from 'node:module';
 import { basename, dirname, join } from 'node:path';
 import test, { type TestContext } from 'node:test';
@@ -17,6 +17,7 @@ import { createAssistanceRuntimeFamilyThreadWorkerSpawner } from
 import { deferred, remainsPending, waitFor } from './helpers/async-test-control.ts';
 import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 const TARGET = 'linux-x64';
 const PREFIX = 'assistance/kokoro-g2p/0.9.4';
@@ -26,8 +27,8 @@ async function fixture(t: { after(callback: () => Promise<void>): void }, progra
 	const runtimeRoot = join(root, 'runtime');
 	const manifestPath = join(root, 'config', 'assistance-kokoro-g2p-runtime-manifest.json');
 	const executable = join(runtimeRoot, PREFIX, TARGET, 'kokoro-g2p');
-	await mkdir(dirname(executable), { recursive: true });
-	await mkdir(dirname(manifestPath), { recursive: true });
+	await ensureTestFileParent(executable);
+	await ensureTestFileParent(manifestPath);
 	await writeFile(executable, program);
 	await chmod(executable, 0o755);
 	const bytes = await readFile(executable);
@@ -74,7 +75,7 @@ test('the helper admits a regular file at the pinned license inventory depth', a
 	assert.equal(noticePath.split('/').length, 18);
 	const notice = Buffer.from('license\n');
 	const path = join(dirname(files.executable), ...noticePath.split('/'));
-	await mkdir(dirname(path), { recursive: true });
+	await ensureTestFileParent(path);
 	await writeFile(path, notice);
 	files.manifest.files.push({
 		path: noticePath,
@@ -352,7 +353,7 @@ test('G2P admits explicit main/probe executable pins and rejects forged executab
 	const relative = '_internal/scape-gpu/onnx-webgpu-device-probe';
 	const path = join(dirname(files.executable), relative);
 	const bytes = Buffer.from('#!/bin/sh\nexit 0\n');
-	await mkdir(dirname(path), { recursive: true });
+	await ensureTestFileParent(path);
 	await writeFile(path, bytes);
 	await chmod(path, 0o755);
 	Object.assign(files.manifest.files[0]!, { executable: true });

@@ -1,13 +1,14 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import test from 'node:test';
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { absoluteSourceMapSources } from '../scripts/lib/build-source-map-relocation.mjs';
 import { assertBuiltLightscaperGpuCoverage } from '../scripts/lib/browser-gpu-production-coverage.mjs';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 const SOURCES = ['src/common/editor/imaging/image-develop-gpu-current-v1.ts',
 	'src/common/editor/imaging/pixel-frame-webgl2-context-current-v1.ts'];
@@ -21,7 +22,7 @@ async function fixture(context: test.TestContext) {
 	await mkdir(join(outputDirectory, 'assets'), { recursive: true });
 	const profile: { result: Entry[]; 'source-map-cache': Record<string, CachedMap> } = { result: [], 'source-map-cache': {} };
 	for (const [index, source] of SOURCES.entries()) {
-		const original = join(root, source); await mkdir(dirname(original), { recursive: true }); await writeFile(original, CODE);
+		const original = join(root, source); await ensureTestFileParent(original); await writeFile(original, CODE);
 		const built = join(outputDirectory, `assets/gpu-${index}.js`); await writeFile(built, CODE);
 		const url = pathToFileURL(built).href;
 		profile.result.push({ url, functions: [
@@ -88,7 +89,7 @@ test('actual relocated build-map digests restore exact owner bytes before counti
 async function transferFixtureMaps(f: Awaited<ReturnType<typeof fixture>>): Promise<void> {
 	for (const [index, source] of SOURCES.entries()) {
 		const producerSource = join(f.root, 'producer-checkout', source);
-		await mkdir(dirname(producerSource), { recursive: true }); await writeFile(producerSource, CODE);
+		await ensureTestFileParent(producerSource); await writeFile(producerSource, CODE);
 		f.profile['source-map-cache'][f.profile.result[index]!.url]!.data.sources = [pathToFileURL(producerSource).href];
 	}
 	relocateFixtureMaps(f);

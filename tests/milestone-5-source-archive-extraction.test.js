@@ -5,7 +5,7 @@ import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, readdir, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import test from 'node:test';
 
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
@@ -16,6 +16,7 @@ import {
 } from '../scripts/lib/milestone-5-source-archive-extraction.mjs';
 import { claimPathExclusively } from '../scripts/lib/exclusive-rename.mjs';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 test('ZIP source authentication safely extracts UTF-8 vendor paths into the pinned tree', async (context) => {
 	const root = await createTestTempDirectory(context, 'm5-source-zip-');
@@ -25,7 +26,7 @@ test('ZIP source authentication safely extracts UTF-8 vendor paths into the pinn
 		'Steinberg ASIO ®.txt': Buffer.from('authenticated notice\n'),
 	};
 	for (const [path, bytes] of Object.entries(files)) {
-		await mkdir(dirname(join(sourceRoot, path)), { recursive: true });
+		await ensureTestFileParent(join(sourceRoot, path));
 		await writeFile(join(sourceRoot, path), bytes);
 	}
 	const expectedTree = collectExtractedSourceTree(sourceRoot);
@@ -69,7 +70,7 @@ test('materialization leaves an authenticated tree and never a partial destinati
 	const files = { 'include/api.h': Buffer.from('authenticated api\n') };
 	const staged = join(root, 'staged');
 	for (const [path, bytes] of Object.entries(files)) {
-		await mkdir(dirname(join(staged, path)), { recursive: true });
+		await ensureTestFileParent(join(staged, path));
 		await writeFile(join(staged, path), bytes);
 	}
 	const expectedTree = collectExtractedSourceTree(staged);

@@ -1,14 +1,15 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { dirname, join, posix, resolve } from 'node:path';
+import { readFile, rm, writeFile } from 'node:fs/promises';
+import { join, posix, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import test from 'node:test';
 import ts from 'typescript';
 
 import { DESKTOP_EXPECTED_RUNTIME_FILES } from '../scripts/lib/desktop-project-library-expected-runtime-files.mjs';
 import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 interface StagedResampler {
 	push(channels: readonly Float32Array[]): readonly Float32Array[];
@@ -39,7 +40,7 @@ test('the desktop resampler stages and executes its complete emitted helper clos
 				if (!queued.includes(dependency)) queued.push(dependency);
 			}
 			const staged = join(directory, member);
-			await mkdir(dirname(staged), { recursive: true });
+			await ensureTestFileParent(staged);
 			await writeFile(staged, output);
 		}
 		const runtime = await import(pathToFileURL(join(directory, entry)).href) as {

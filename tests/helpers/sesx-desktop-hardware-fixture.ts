@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { IPC } from '../../desktop/constants.js';
 import { ReadCapabilityStore } from '../../desktop/file-capabilities.js';
 import { registerFileCapabilityIpc } from '../../desktop/main-file-capability-ipc.mjs';
@@ -11,6 +11,7 @@ import { createProtocolHandler } from '../../desktop/protocol.js';
 import { AtomicSaveManager, SaveTargetStore } from '../../desktop/save-targets.js';
 import { SesxMediaSessionStore } from '../../desktop/sesx-media-session.mjs';
 import { createAudioEditorFileService } from '../../src/common/editor/file-service.js';
+import { ensureTestFileParent } from './test-file-parent.ts';
 
 interface SessionIpcOptions {
 	readonly channels: typeof IPC;
@@ -76,7 +77,7 @@ export async function sesxDesktopHardwareFixture(document: string | Uint8Array |
 	try {
 		await writeFile(sessionPath, typeof document === 'function' ? document(directory) : document); await writeFile(join(directory, 'Stereo.wav'), wave);
 		for (const file of options.extraFiles ?? []) {
-			const path = join(directory, file.path); await mkdir(dirname(path), { recursive: true }); await writeFile(path, file.bytes);
+			const path = join(directory, file.path); await ensureTestFileParent(path); await writeFile(path, file.bytes);
 		}
 		const handlers = new Map<string, (event: unknown, value: unknown) => unknown>();
 		registerSessionIpc({ channels: IPC, desktopSmokeProbe: { resolveOpenPaths: () => null, resolveSavePath: () => null },

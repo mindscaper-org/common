@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
 import { chmod, mkdir, writeFile } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import test from 'node:test';
 
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
@@ -18,6 +18,7 @@ import {
 	OS_AUDIO_CODEC_NATIVE_RUNTIME_PREFIX,
 	verifyOsAudioCodecNativeBuildResult,
 } from '../scripts/lib/os-audio-codec-native-payload.mjs';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 const TARGET = 'win-x64';
 const ROOT = resolve(import.meta.dirname, '..');
@@ -188,7 +189,7 @@ async function releaseFixture(context, target, {
 	const root = await createTestTempDirectory(context, 'soundscaper-packaged-os-codec-');
 	const artifactPath = join(root, 'build', OS_AUDIO_CODEC_NATIVE_PAYLOAD_NAME);
 	const bytes = Buffer.from('authenticated packaged OS audio codec');
-	await mkdir(dirname(artifactPath), { recursive: true });
+	await ensureTestFileParent(artifactPath);
 	await writeFile(artifactPath, bytes);
 	const policy = deriveOsAudioCodecHostPolicyIdentity({ repositoryRoot: ROOT, target });
 	const sourceIdentity = structuredClone(policy.sourceIdentity);
@@ -255,6 +256,6 @@ function stageValue(productId, target, osAudioCodecNative) {
 }
 
 async function writeJson(path, value) {
-	await mkdir(dirname(path), { recursive: true });
+	await ensureTestFileParent(path);
 	await writeFile(path, `${JSON.stringify(value, null, 2)}\n`);
 }

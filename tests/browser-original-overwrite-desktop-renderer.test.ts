@@ -2,11 +2,12 @@
 
 import assert from 'node:assert/strict';
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 interface FulfilledRoute {
 	readonly body: Uint8Array;
@@ -77,7 +78,7 @@ async function createFixture(context: TestContext): Promise<{ root: string; modu
 		'scripts/lib/desktop-packaged-product-executable.mjs',
 		'scripts/lib/packaged-executable-resource-identity.mjs',
 	]) {
-		await mkdir(dirname(join(root, file)), { recursive: true });
+		await ensureTestFileParent(join(root, file));
 		await copyFile(new URL(`../${file}`, import.meta.url), join(root, file));
 	}
 	await mkdir(join(root, 'desktop'));

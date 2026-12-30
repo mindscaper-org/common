@@ -14,9 +14,10 @@
 import { fixtureSha256 } from './fixture-sha256.ts';
 import { cp, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 
 import { NATIVE_ADDON_PAYLOAD_MANIFEST_PATH } from '../../scripts/lib/native-addon-payload-manifest.mjs';
+import { ensureTestFileParent } from './test-file-parent.ts';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 
@@ -277,6 +278,6 @@ export async function writeJson(path, value) {
 }
 
 export async function writeBytes(path, bytes) {
-	await mkdir(dirname(path), { recursive: true });
+	await ensureTestFileParent(path);
 	await writeFile(path, bytes);
 }

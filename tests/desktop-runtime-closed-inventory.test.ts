@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { access, mkdir, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
@@ -10,6 +10,7 @@ import {
 	DESKTOP_EXPECTED_RUNTIME_FILES,
 	stageDesktopApplicationSources,
 } from '../scripts/lib/desktop-project-library-runtime.mjs';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 test('desktop compiler inventory declares each runtime member exactly once', () => {
 	assert.equal(new Set(DESKTOP_EXPECTED_RUNTIME_FILES).size, DESKTOP_EXPECTED_RUNTIME_FILES.length);
@@ -23,7 +24,7 @@ async function runtimeInventory(context: TestContext, files: readonly string[]) 
 	await mkdir(desktopSourceRoot, { recursive: true });
 	for (const member of files) {
 		const path = join(runtimeRoot, member);
-		await mkdir(dirname(path), { recursive: true });
+		await ensureTestFileParent(path);
 		await writeFile(path, '');
 	}
 	return { desktopSourceRoot, applicationDesktopRoot, runtimeRoot };

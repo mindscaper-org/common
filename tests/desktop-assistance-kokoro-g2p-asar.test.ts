@@ -3,15 +3,16 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import { chmod, mkdir, realpath, rm, symlink, writeFile } from 'node:fs/promises';
+import { chmod, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { createPackage } from '@electron/asar';
 import { build } from 'esbuild';
 import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 const execFileAsync = promisify(execFile);
 const electronPath: unknown = createRequire(import.meta.url)('electron');
@@ -92,13 +93,13 @@ async function packagedFixture(context: TestContext, { packed = true } = {}): Pr
 	context.after(() => rm(root, { recursive: true, force: true }));
 	const runtimeRoot = join(root, 'runtime');
 	const executable = join(runtimeRoot, PREFIX, 'kokoro-g2p');
-	await mkdir(dirname(executable), { recursive: true });
+	await ensureTestFileParent(executable);
 	await writeFile(executable, HELPER_BYTES);
 	await chmod(executable, 0o755);
 	const archivePath = join(root, 'app.asar');
 	const sourceRoot = packed ? join(root, 'source') : archivePath;
 	const sourceManifest = join(sourceRoot, 'config', MANIFEST_NAME);
-	await mkdir(dirname(sourceManifest), { recursive: true });
+	await ensureTestFileParent(sourceManifest);
 	await writeFile(sourceManifest, JSON.stringify({
 		schemaVersion: 1,
 		runtimeVersion: '0.9.4',

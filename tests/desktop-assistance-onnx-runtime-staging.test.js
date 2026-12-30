@@ -2,8 +2,8 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { readFile, rm, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import test from 'node:test';
 import { create } from 'tar';
 
@@ -18,6 +18,7 @@ import {
 	describeAssistanceRuntimeFamilyAvailability,
 	validateAssistanceRuntimeFamilyManifestV1,
 } from '../desktop/assistance-runtime-family-manifest.ts';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 const TARGETS = ['mac-arm64', 'linux-x64', 'linux-arm64', 'win-x64', 'win-arm64'];
 const PREFIX = 'assistance/onnxruntime-node/1.29.0';
@@ -65,7 +66,7 @@ async function fixture(t, targetId = 'linux-x64') {
 	};
 	for (const [path, bytes] of Object.entries(files)) {
 		const destination = join(root, 'archive', 'package', path);
-		await mkdir(dirname(destination), { recursive: true });
+		await ensureTestFileParent(destination);
 		await writeFile(destination, bytes);
 	}
 	const archivePath = join(root, 'runtime.tgz');

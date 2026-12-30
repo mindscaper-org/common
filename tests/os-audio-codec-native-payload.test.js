@@ -2,8 +2,8 @@
 
 import assert from 'node:assert/strict';
 import { fixtureSha256 as hash } from './helpers/fixture-sha256.ts';
-import { chmod, mkdir, readFile, readdir, symlink, unlink, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { chmod, readFile, readdir, symlink, unlink, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import test from 'node:test';
 
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
@@ -23,6 +23,7 @@ import {
 	describeOsAudioCodecNativePayload,
 	osAudioCodecNativeTargetFor,
 } from '../desktop/os-audio-codec-native-payload.mjs';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 const TARGET = 'win-x64';
 const SOURCE_REVISION = '3'.repeat(64);
@@ -252,7 +253,7 @@ async function buildFixture(context) {
 	const root = await createTestTempDirectory(context, 'soundscaper-os-codec-payload-');
 	const artifactPath = join(root, 'build', OS_AUDIO_CODEC_NATIVE_PAYLOAD_NAME);
 	const bytes = Buffer.from('fixture target-native OS audio codec addon');
-	await mkdir(dirname(artifactPath), { recursive: true });
+	await ensureTestFileParent(artifactPath);
 	await writeFile(artifactPath, bytes);
 	const build = {
 		schemaVersion: 1,

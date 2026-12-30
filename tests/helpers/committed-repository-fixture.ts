@@ -2,9 +2,10 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
+import { ensureTestFileParentSync } from './test-file-parent.ts';
 
 /** Reuse the immutable Git seed; every caller receives independent writable files. */
 export function createCommittedRepositoryFixture(files: ReadonlyMap<string, string | Uint8Array>) {
@@ -14,7 +15,7 @@ export function createCommittedRepositoryFixture(files: ReadonlyMap<string, stri
 		try {
 			for (const [path, value] of files) {
 				const destination = join(directory, path);
-				mkdirSync(dirname(destination), { recursive: true });
+				ensureTestFileParentSync(destination);
 				writeFileSync(destination, value);
 			}
 			for (const arguments_ of [

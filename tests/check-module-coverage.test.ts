@@ -3,12 +3,13 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { analyzeModuleCoverage, productionModuleCoverageTargets, runModuleCoverageGate } from '../scripts/lib/check-module-coverage.ts';
 import { parseModulePolicy } from '../scripts/lib/module-policy.ts';
 import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
+import { ensureTestFileParentSync } from './helpers/test-file-parent.ts';
 
 const root = '/repository';
 const first = 'src/common/imaging/first.ts';
@@ -94,7 +95,7 @@ test('c8 includes an owned file that no selected test loaded', () => {
 	try {
 		const loaded = 'src/common/imaging/loaded.js';
 		const unexecuted = 'src/common/imaging/unexecuted.js';
-		mkdirSync(dirname(join(fixture, loaded)), { recursive: true });
+		ensureTestFileParentSync(join(fixture, loaded));
 		mkdirSync(join(fixture, 'config'));
 		copyFileSync(join(repository, 'config/coverage-gates.json'), join(fixture, 'config/coverage-gates.json'));
 		writeFileSync(join(fixture, '.c8rc.json'), JSON.stringify({ extension: ['.js'], exclude: [] }));

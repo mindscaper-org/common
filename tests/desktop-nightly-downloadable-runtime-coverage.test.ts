@@ -1,16 +1,17 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import test from 'node:test';
 
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { preserveDesktopNightlyProductCoverageEvidence } from '../scripts/lib/desktop-nightly-product-coverage-evidence.mjs';
 import { createCoverageFixture, REVISION } from './helpers/desktop-nightly-product-coverage-fixture.ts';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 async function write(path: string, value: string): Promise<void> {
-	await mkdir(dirname(path), { recursive: true });
+	await ensureTestFileParent(path);
 	await writeFile(path, value);
 }
 

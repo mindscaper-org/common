@@ -3,20 +3,21 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import test from 'node:test';
 import { readModuleExecutionPlan, type RepositoryModulePlan } from '../scripts/lib/check-module-repository.ts';
 import { qualityExecution } from '../scripts/lib/quality-execution.ts';
 import { planQualityWorkflow } from '../scripts/plan-quality-workflow.ts';
 import { repositoryProductPlan } from '../scripts/plan-repository-quality.ts';
 import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
+import { ensureTestFileParentSync } from './helpers/test-file-parent.ts';
 
 test('a direct push publishes its matrix and must meet the real product coverage floor before it can pass', context => {
 	const source = resolve(import.meta.dirname, '..');
 	const root = allocateTestTempDirectorySync('quality-product-push-');
 	context.after(() => rmSync(root, { force: true, recursive: true }));
 	const write = (file: string, value: string): void => {
-		mkdirSync(dirname(join(root, file)), { recursive: true });
+		ensureTestFileParentSync(join(root, file));
 		writeFileSync(join(root, file), value);
 	};
 	const git = (...args: string[]): string => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();

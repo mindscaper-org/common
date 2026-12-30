@@ -2,13 +2,14 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { interchangeRequiredForTests, nativePrerequisitesForTests, selectedBrowserTestFiles } from '../scripts/ci-test-prerequisites.mjs';
 import { extractJob, readWorkflow } from './helpers/workflow-jobs.js';
 import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
+import { ensureTestFileParentSync } from './helpers/test-file-parent.ts';
 
 function fixture(context) {
 	const root = allocateTestTempDirectorySync('soundscaper-prerequisite-selection-');
@@ -22,7 +23,7 @@ function fixture(context) {
 		['tests/desktop-payload-manifests-exist.test.ts', 'export const validatesPayloadAssets = true;'],
 		['src/ordinary.ts', 'export const ordinary = true;'],
 	]) {
-		mkdirSync(dirname(join(root, file)), { recursive: true });
+		ensureTestFileParentSync(join(root, file));
 		writeFileSync(join(root, file), source);
 	}
 	return root;

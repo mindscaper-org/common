@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { copyFile, mkdir, writeFile } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { copyFile, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
 import test from 'node:test';
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
@@ -17,6 +17,7 @@ import {
 	serializeBundledAudioCodecRuntimeManifest,
 } from '../desktop/bundled-audio-codec-runtime-payload.mjs';
 import { createBundledAudioCodecElectronSpawn } from '../desktop/bundled-audio-codec-electron-spawn.mjs';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 // Exercise the build manifest, runtime verifier, helper admission and Electron
 // transport together; independent unit fixtures previously hid inventory drift.
@@ -24,7 +25,7 @@ test('every authenticated packaged codec closure is admitted unchanged by its he
 	const root = await createTestTempDirectory(context, 'codec-closure-admission-');
 	for (const file of DESKTOP_BUNDLED_AUDIO_CODEC_ISOLATION_FILES) {
 		const output = join(root, file.path);
-		await mkdir(dirname(output), { recursive: true });
+		await ensureTestFileParent(output);
 		if (file.role === 'wasm') await copyFile(resolve(file.path.replace(/^project-library-runtime\//u, '')), output);
 		else await writeFile(output, 'export {};\n');
 	}

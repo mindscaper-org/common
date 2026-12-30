@@ -1,12 +1,13 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { cp, mkdir, symlink } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { cp, symlink } from 'node:fs/promises';
+import { join } from 'node:path';
 import test from 'node:test';
 import { build } from 'esbuild';
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { resolveNightlyTestRuntimePackages } from '../scripts/lib/desktop-nightly-tests-staging.mjs';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 const REPOSITORY_ROOT = join(import.meta.dirname, '..');
 const HARNESS = 'tests/browser/helpers/waveform-selection-harness.js';
@@ -18,12 +19,12 @@ test('the packaged waveform selection fixture bundles without application UI pac
 	for (const input of ['src', 'vendor/audacity-design-system/tokens',
 		'vendor/audacity-design-system/components/src/utils/roseus-colormap.ts', HARNESS]) {
 		const destination = join(staged, input);
-		await mkdir(dirname(destination), { recursive: true });
+		await ensureTestFileParent(destination);
 		await cp(join(REPOSITORY_ROOT, input), destination, { recursive: true });
 	}
 	for (const { name, root } of await resolveNightlyTestRuntimePackages(REPOSITORY_ROOT)) {
 		const destination = join(staged, 'node_modules', name);
-		await mkdir(dirname(destination), { recursive: true });
+		await ensureTestFileParent(destination);
 		await symlink(root, destination, process.platform === 'win32' ? 'junction' : 'dir');
 	}
 	const result = await build({

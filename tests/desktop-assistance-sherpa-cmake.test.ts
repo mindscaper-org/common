@@ -3,12 +3,13 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import test from 'node:test';
 import { promisify } from 'node:util';
 
 import { desktopSherpaGpuBuildPlan } from '../scripts/lib/desktop-assistance-sherpa-gpu-runtime.mjs';
 import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 const runFile = promisify(execFile);
 
@@ -22,7 +23,7 @@ test('the root Sherpa build target includes the excluded upstream C++ library an
 	const build = join(root, 'build');
 	const source = await readFile(new URL('../native/assistance-sherpa-gpu/CMakeLists.txt', import.meta.url), 'utf8');
 	const write = async (path: string, text: string): Promise<void> => {
-		await mkdir(dirname(path), { recursive: true });
+		await ensureTestFileParent(path);
 		await writeFile(path, text);
 	};
 	await mkdir(native, { recursive: true });

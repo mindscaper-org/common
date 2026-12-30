@@ -2,17 +2,18 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { cpSync, existsSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import test from 'node:test';
 import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
+import { ensureTestFileParentSync } from './helpers/test-file-parent.ts';
 
 const repository = resolve(import.meta.dirname, '..');
 
 function fixture(browser: boolean, toolingBrowser: boolean) {
 	const root = allocateTestTempDirectorySync('module-command-execution-');
 	const write = (file: string, content: string): void => {
-		mkdirSync(dirname(join(root, file)), { recursive: true });
+		ensureTestFileParentSync(join(root, file));
 		writeFileSync(join(root, file), content);
 	};
 	for (const file of ['scripts/check-modules.ts', 'scripts/compact-v8-coverage.mjs', 'scripts/lib/check-module-repository.ts',
@@ -21,7 +22,7 @@ function fixture(browser: boolean, toolingBrowser: boolean) {
 		'scripts/lib/module-dependency-graph.ts', 'scripts/lib/browser-product-site-plan.mjs', 'scripts/lib/product-aliases.mjs',
 		'scripts/lib/coverage-gates.mjs', 'scripts/lib/coverage-function-normalization.mjs', 'scripts/lib/v8-coverage-compaction.mjs',
 		'scripts/lib/coverage-script-identity.mjs', '.github/actions/assemble-workspace/main.mjs', '.github/actions/assemble-workspace/git.mjs']) {
-		mkdirSync(dirname(join(root, file)), { recursive: true });
+		ensureTestFileParentSync(join(root, file));
 		cpSync(join(repository, file), join(root, file));
 	}
 	write('package.json', '{"type":"module"}');

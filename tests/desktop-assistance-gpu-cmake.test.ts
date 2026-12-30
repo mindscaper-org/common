@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { access, copyFile, mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import test from 'node:test';
 import { promisify } from 'node:util';
 
@@ -13,6 +13,7 @@ import { desktopOnnxWebGpuBindingBuildPlan } from '../scripts/lib/desktop-assist
 import { desktopKokoroG2pGpuBuildPlan } from '../scripts/lib/desktop-kokoro-g2p-gpu.mjs';
 
 import { runDesktopAssistanceBuildCommand } from '../scripts/lib/desktop-assistance-build-process.mjs';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 const runFile = promisify(execFile);
 // The hosted Windows configure commands hit the former 30s fixture bound; use
@@ -27,7 +28,7 @@ const buildFixture = (args: string[]) => runDesktopAssistanceBuildCommand('cmake
 });
 
 async function write(path: string, text: string): Promise<void> {
-	await mkdir(dirname(path), { recursive: true });
+	await ensureTestFileParent(path);
 	await writeFile(path, text);
 }
 

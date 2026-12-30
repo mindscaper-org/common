@@ -6,7 +6,7 @@ import {
 	chmod, cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile,
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { gunzipSync } from 'node:zlib';
 
@@ -33,6 +33,7 @@ import {
 	stageVerifiedSoundscaperProfessionalNativePayload,
 	verifySoundscaperProfessionalNativePayload,
 } from '../../scripts/lib/soundscaper-professional-native-payload.mjs';
+import { ensureTestFileParent } from './test-file-parent.ts';
 
 // Use the immutable GPU handoff rather than an unbuilt source-checkout target.
 const retainedSnapshot = JSON.parse(gunzipSync(await readFile(new URL(
@@ -333,7 +334,7 @@ async function writeJson(path, value) {
 }
 
 async function writeBytes(path, bytes) {
-	await mkdir(dirname(path), { recursive: true });
+	await ensureTestFileParent(path);
 	await writeFile(path, bytes);
 	await chmod(path, 0o644);
 }

@@ -23,6 +23,7 @@ import {
 	osCodecPackageTree,
 } from './helpers/desktop-package-os-codec-fixture.js';
 import { packageTree } from './helpers/desktop-package-content-fixture.js';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 const REVISION = 'a'.repeat(40);
 test('the embedded package-content manifest binds the exact installed resource closure', async (context) => {
@@ -429,7 +430,7 @@ async function addStableProfessionalNotices(fixture, { writeNotices = true } = {
 		for (const notice of fixture.runtimeManifest.desktopNotices.professionalNative.notices) {
 			const source = sources.find(({ id }) => id === notice.sourceId);
 			const path = join(fixture.resourcesRoot, 'licenses/professional-native', notice.name);
-			await mkdir(dirname(path), { recursive: true });
+			await ensureTestFileParent(path);
 			await writeFile(path, source.notice);
 		}
 	}
@@ -455,7 +456,7 @@ async function framescaperPackageTree(context) {
 		[`${prefix}/runtime-host`]: Buffer.from('authenticated OpenFX runtime host'),
 	};
 	for (const [path, bytes] of Object.entries(files)) {
-		await mkdir(dirname(join(fixture.resourcesRoot, path)), { recursive: true });
+		await ensureTestFileParent(join(fixture.resourcesRoot, path));
 		await writeFile(join(fixture.resourcesRoot, path), bytes);
 	}
 	const descriptor = (path) => ({

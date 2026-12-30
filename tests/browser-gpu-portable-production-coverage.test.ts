@@ -1,11 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import test from 'node:test';
 import type { EncodedSourceMap } from '@jridgewell/trace-mapping';
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { assertBuiltLightscaperGpuCoverage } from '../scripts/lib/browser-gpu-production-coverage.mjs';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 // Tooling remapper control only; existing genuine UI tests qualify real GPU execution.
 test('portable raw profiles remap executed built functions without reading synthetic artifact paths', async context => {
@@ -20,7 +21,7 @@ test('portable raw profiles remap executed built functions without reading synth
 	] }));
 	const maps: Record<string, { data: EncodedSourceMap }> = {};
 	for (const [index, path] of paths.entries()) {
-		const original = join(root, path); await mkdir(dirname(original), { recursive: true }); await writeFile(original, source);
+		const original = join(root, path); await ensureTestFileParent(original); await writeFile(original, source);
 		await writeFile(join(outputDirectory, `assets/gpu-${index}.js`), source);
 		maps[result[index]!.url] = { data: { version: 3, names: [], sources: [`file:///__soundscaper_repo__/${path}`], sourcesContent: [source], mappings: 'AAAA;AACA' } };
 	}

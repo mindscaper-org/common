@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { closeSync, openSync, readFileSync } from 'node:fs';
 import { copyFile, mkdir, readdir, rm, symlink, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
@@ -14,6 +14,7 @@ import { getCurrentFuseWire } from '@electron/fuses';
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import hardenDesktopNightlyTests from '../scripts/desktop-nightly-tests-after-pack.mjs';
 import { generateDesktopIcon } from '../scripts/desktop-icons.mjs';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 
@@ -69,7 +70,7 @@ test('the hardened nightly launcher renders and updates its archived progress pa
 		'desktop/nightly-tests-progress.css',
 		'scripts/lib/desktop-nightly-tests-presentation.mjs',
 	]) {
-		await mkdir(dirname(join(source, path)), { recursive: true });
+		await ensureTestFileParent(join(source, path));
 		await copyFile(join(ROOT, path), join(source, path));
 	}
 	await writeFile(join(source, 'package.json'), JSON.stringify({

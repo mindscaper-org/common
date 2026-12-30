@@ -2,13 +2,14 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { cpSync, existsSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import test, { type TestContext } from 'node:test';
 
 import { prepareQualifiedNodeArtifacts, qualifiedNodeHash, type QualifiedNodeProfile } from '../scripts/lib/qualified-node-artifacts.ts';
 import { validateQualifiedNodeEvidence } from '../scripts/lib/e2e-coverage-node-gate.mjs';
 import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
+import { ensureTestFileParentSync } from './helpers/test-file-parent.ts';
 
 const repositoryRoot = resolve(import.meta.dirname, '..');
 const source = 'export function choose(value: boolean): number { return value ? 1 : 2; }\n';
@@ -20,7 +21,7 @@ function fixture(context: TestContext, source: string) {
 	const root = allocateTestTempDirectorySync('qualified-independent-sources-');
 	context.after(() => { rmSync(root, { recursive: true, force: true }); });
 	const write = (path: string, bytes: string | Uint8Array) => {
-		mkdirSync(dirname(join(root, path)), { recursive: true }); writeFileSync(join(root, path), bytes);
+		ensureTestFileParentSync(join(root, path)); writeFileSync(join(root, path), bytes);
 	};
 	for (const [index, path] of sourcePaths.entries()) {
 		write(path, source);

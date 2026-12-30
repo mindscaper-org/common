@@ -2,8 +2,8 @@
 
 import assert from 'node:assert/strict';
 import { fixtureSha256 as sha256 } from './helpers/fixture-sha256.ts';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { readFile, rm, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
 import test from 'node:test';
 
 import {
@@ -14,6 +14,7 @@ import {
 } from '../scripts/lib/ffmpeg-runtime-manifest.mjs';
 import { createFixture } from './helpers/ffmpeg-runtime-fixture.mjs';
 import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 const ROOT = resolve(import.meta.dirname, '..');
 
@@ -40,7 +41,7 @@ async function createStaleFixture(context) {
 	assert.equal(pins.length, 4, 'only FFmpeg source, notice, CORS and publication policy are pinned');
 	for (const [index, pin] of pins.entries()) {
 		const target = join(root, pin.path);
-		await mkdir(dirname(target), { recursive: true });
+		await ensureTestFileParent(target);
 		const heading = pin.section ? `## ${pin.section}\n\n` : '';
 		await writeFile(target, `${heading}fixture body ${index} for ${pin.path}\n`);
 		pin.byteLength = 1;
@@ -48,7 +49,7 @@ async function createStaleFixture(context) {
 	}
 	manifest.integrity.payloadSha256 = '1'.repeat(64);
 	const manifestPath = join(root, FFMPEG_RUNTIME_MANIFEST_PATH);
-	await mkdir(dirname(manifestPath), { recursive: true });
+	await ensureTestFileParent(manifestPath);
 	await writeFile(manifestPath, `${JSON.stringify(manifest, null, '\t')}\n`);
 	return { root, manifestPath, staleManifest: manifest };
 }

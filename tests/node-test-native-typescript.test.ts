@@ -2,18 +2,19 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 
 import { partitionNodeTestBootstrapBatches } from '../scripts/lib/node-test-bootstrap.mjs';
 import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
+import { ensureTestFileParentSync } from './helpers/test-file-parent.ts';
 
 function fixture(context: TestContext, sources: Readonly<Record<string, string>>): string {
 	const root = allocateTestTempDirectorySync('soundscaper-native-typescript-');
 	context.after(() => rmSync(root, { recursive: true, force: true }));
 	for (const [file, source] of Object.entries({ 'package.json': '{"type":"module"}', ...sources })) {
-		mkdirSync(dirname(join(root, file)), { recursive: true });
+		ensureTestFileParentSync(join(root, file));
 		writeFileSync(join(root, file), source);
 	}
 	return root;

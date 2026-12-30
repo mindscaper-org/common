@@ -2,9 +2,9 @@
 
 import assert from 'node:assert/strict';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { dirname, join, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { Script } from 'node:vm';
 
@@ -22,6 +22,7 @@ import {
 import {
 	soundscaperProfessionalNativeSourceIdsForTarget,
 } from '../scripts/lib/soundscaper-professional-native-build-result-contract.mjs';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 const repositoryRoot = resolve(import.meta.dirname, '..');
 const configPath = join(repositoryRoot, 'config/electron/electron-builder.config.cjs');
@@ -113,7 +114,7 @@ async function copyFixture(context: TestContext, productId: Product,
 		}
 	}
 	for (const [path, bytes] of files) {
-		await mkdir(dirname(join(root, path)), { recursive: true });
+		await ensureTestFileParent(join(root, path));
 		await writeFile(join(root, path), bytes);
 	}
 	const module = { exports: {} as Configuration };

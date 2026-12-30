@@ -2,9 +2,9 @@
 
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { syncBuiltinESMExports } from 'node:module';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import test from 'node:test';
 
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
@@ -16,6 +16,7 @@ import { SoundscaperDeliveryService } from '../desktop/soundscaper-delivery-serv
 import { createUnavailableSoundscaperDeliveryFilesystemAuthority } from '../desktop/soundscaper-delivery-filesystem-authority.ts';
 import { startFramescaperNativeServicesRuntimeV3 } from '../desktop/native-services-runtime-v3.ts';
 import { openLocalDesktopDatabase } from '../desktop/desktop-database.ts';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 test('opening in an existing directory admits its volume once and creating a directory also checks before mkdir', {
 	skip: process.platform !== 'linux',
@@ -51,7 +52,7 @@ for (const name of ['soundscaper', 'framescaper', 'delivery', 'native-services']
 		const path = name === 'soundscaper' ? createSoundscaperDesktopProjectLibraryPaths(root).databasePath
 			: name === 'framescaper' ? createFramescaperDesktopProjectLibraryPaths(root).databasePath
 				: join(root, 'services.sqlite');
-		await mkdir(dirname(path), { recursive: true });
+		await ensureTestFileParent(path);
 		await writeFile(path, 'main database evidence');
 		await writeFile(`${path}-wal`, 'sidecar evidence');
 		await assert.rejects(async () => {

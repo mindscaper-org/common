@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { chmod, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { dirname, join, relative } from 'node:path';
+import { join, relative } from 'node:path';
 import test from 'node:test';
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { authenticateProfessionalNativeBuildOverlay }
@@ -18,6 +18,7 @@ import { soundscaperProfessionalNativeBuildSelfTestsFixture }
 	from './helpers/soundscaper-professional-native-build-result-fixtures.js';
 import sourceRegister from '../config/milestone-5-native-source-acquisitions.json' with { type: 'json' };
 import { BUNDLED_ORBITAMP_FACTORY_PATH, bundledNativePlugins } from '../desktop/bundled-native-plugins.ts';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 const MANIFEST = 'config/soundscaper-professional-native-payload-manifest.json';
 
@@ -127,7 +128,7 @@ async function createCandidate(root: string, resultRoot: string, sourceRevision:
 		[join(isolationInstallRoot, 'profiles/linux-v1.json'), '{}'],
 		[join(isolationInstallRoot, 'profiles/linux-broker-v1.json'), '{}'],
 	] as const) {
-		await mkdir(dirname(path), { recursive: true });
+		await ensureTestFileParent(path);
 		await writeFile(path, bytes);
 	}
 	const identity = {

@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import { copyFile, mkdir, readFile, symlink, writeFile } from 'node:fs/promises';
+import { copyFile, readFile, symlink, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -31,6 +31,7 @@ import {
 	DESKTOP_EXTERNAL_FFMPEG_RUNTIME_FILES,
 } from '../scripts/lib/desktop-external-ffmpeg-runtime-files.mjs';
 import { isForbiddenDesktopFfmpegPath } from '../scripts/lib/desktop-codec-policy.mjs';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const AUDIO_CODEC_RUNTIME_FILES = Object.freeze([
@@ -290,7 +291,7 @@ test('FLAC staging refuses a pre-existing destination symlink', async (context) 
 	const outputRoot = join(temporaryRoot, 'runtime');
 	const destination = join(outputRoot, DESKTOP_BUNDLED_FLAC_WASM.file);
 	const victim = join(temporaryRoot, 'victim.wasm');
-	await mkdir(dirname(destination), { recursive: true });
+	await ensureTestFileParent(destination);
 	await writeFile(victim, 'preserve-me');
 	await symlink(victim, destination);
 	await assert.rejects(
@@ -305,7 +306,7 @@ test('WavPack staging refuses a pre-existing destination symlink', async (contex
 	const outputRoot = join(temporaryRoot, 'runtime');
 	const destination = join(outputRoot, DESKTOP_BUNDLED_WAVPACK_WASM.file);
 	const victim = join(temporaryRoot, 'victim.wasm');
-	await mkdir(dirname(destination), { recursive: true });
+	await ensureTestFileParent(destination);
 	await writeFile(victim, 'preserve-me');
 	await symlink(victim, destination);
 	await assert.rejects(
@@ -320,7 +321,7 @@ test('Ogg Opus staging refuses a pre-existing destination symlink', async (conte
 	const outputRoot = join(temporaryRoot, 'runtime');
 	const destination = join(outputRoot, DESKTOP_BUNDLED_OPUS_WASM.file);
 	const victim = join(temporaryRoot, 'victim.wasm');
-	await mkdir(dirname(destination), { recursive: true });
+	await ensureTestFileParent(destination);
 	await writeFile(victim, 'preserve-me');
 	await symlink(victim, destination);
 	await assert.rejects(
@@ -335,7 +336,7 @@ test('Ogg Vorbis staging refuses a pre-existing destination symlink', async (con
 	const outputRoot = join(temporaryRoot, 'runtime');
 	const destination = join(outputRoot, DESKTOP_BUNDLED_VORBIS_WASM.file);
 	const victim = join(temporaryRoot, 'victim.wasm');
-	await mkdir(dirname(destination), { recursive: true });
+	await ensureTestFileParent(destination);
 	await writeFile(victim, 'preserve-me');
 	await symlink(victim, destination);
 	await assert.rejects(
@@ -350,7 +351,7 @@ test('mpg123 staging refuses a pre-existing destination symlink', async (context
 	const outputRoot = join(temporaryRoot, 'runtime');
 	const destination = join(outputRoot, DESKTOP_BUNDLED_MPG123_WASM.file);
 	const victim = join(temporaryRoot, 'victim.wasm');
-	await mkdir(dirname(destination), { recursive: true });
+	await ensureTestFileParent(destination);
 	await writeFile(victim, 'preserve-me');
 	await symlink(victim, destination);
 	await assert.rejects(
@@ -365,7 +366,7 @@ test('LAME staging refuses a pre-existing destination symlink', async (context) 
 	const outputRoot = join(temporaryRoot, 'runtime');
 	const destination = join(outputRoot, DESKTOP_BUNDLED_LAME_WASM.file);
 	const victim = join(temporaryRoot, 'victim.wasm');
-	await mkdir(dirname(destination), { recursive: true });
+	await ensureTestFileParent(destination);
 	await writeFile(victim, 'preserve-me');
 	await symlink(victim, destination);
 	await assert.rejects(
@@ -380,7 +381,7 @@ test('TwoLAME staging refuses a pre-existing destination symlink', async (contex
 	const outputRoot = join(temporaryRoot, 'runtime');
 	const destination = join(outputRoot, DESKTOP_BUNDLED_TWOLAME_WASM.file);
 	const victim = join(temporaryRoot, 'victim.wasm');
-	await mkdir(dirname(destination), { recursive: true });
+	await ensureTestFileParent(destination);
 	await writeFile(victim, 'preserve-me');
 	await symlink(victim, destination);
 	await assert.rejects(

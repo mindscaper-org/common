@@ -2,13 +2,14 @@
 
 import assert from 'node:assert/strict';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import test from 'node:test';
 
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import hardenPackagedElectron from '../scripts/desktop-after-pack.mjs';
 import { auditStagedDesktopCodecPolicy } from '../scripts/desktop-before-pack.mjs';
 import { DESKTOP_CODEC_POLICY } from '../scripts/lib/desktop-codec-policy.mjs';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 test('afterPack proves FFmpeg absence before fuse work', async (context) => {
 	const fixture = await packagedFixture(context);
@@ -32,7 +33,7 @@ test('afterPack proves FFmpeg absence before fuse work', async (context) => {
 	]) {
 		fuseCalls.length = 0;
 		const path = join(fixture.resources, name);
-		await mkdir(dirname(path), { recursive: true });
+		await ensureTestFileParent(path);
 		await writeFile(path, 'forbidden desktop payload');
 		await assert.rejects(invoke(), /packaged desktop resources.*forbidden unmanaged FFmpeg\/libav/iu, name);
 		assert.equal(fuseCalls.length, 0, name);
@@ -72,7 +73,7 @@ test('beforePack rejects forbidden content anywhere in the staged desktop tree',
 		stageManifestPath: fixture.stageManifestPath,
 	})).status, 'no-bundled-ffmpeg');
 	const payload = join(fixture.root, '.desktop-build/renderer/assets/ffmpeg-core.js');
-	await mkdir(dirname(payload), { recursive: true });
+	await ensureTestFileParent(payload);
 	await writeFile(payload, 'forbidden staged core');
 	await assert.rejects(
 		() => auditStagedDesktopCodecPolicy({
@@ -88,7 +89,7 @@ async function packagedFixture(context) {
 	const resources = join(root, 'resources');
 	const stageManifestPath = join(root, '.desktop-build/stage-manifest.json');
 	await mkdir(resources, { recursive: true });
-	await mkdir(dirname(stageManifestPath), { recursive: true });
+	await ensureTestFileParent(stageManifestPath);
 	await writeFile(stageManifestPath, `${JSON.stringify({
 		schemaVersion: 1,
 		desktopCodecPolicy: DESKTOP_CODEC_POLICY,

@@ -7,7 +7,7 @@ import { nightlyKeyingGeneratedEntry } from './helpers/nightly-keying-generated-
 import { execFile } from 'node:child_process';
 import { copyFile, mkdir, readFile, readdir, symlink, writeFile } from 'node:fs/promises';
 import { builtinModules } from 'node:module';
-import { dirname, isAbsolute, join, matchesGlob, relative, resolve, sep } from 'node:path';
+import { isAbsolute, join, matchesGlob, relative, resolve, sep } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
@@ -18,6 +18,7 @@ import {
 	NIGHTLY_TEST_PAYLOAD_INPUTS,
 	resolveNightlyTestRuntimePackages,
 } from '../scripts/lib/desktop-nightly-tests-staging.mjs';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 // Playwright loads every test file before it runs any of them, so one unresolved
 // import aborts the whole suite: the packaged runner then reports zero tests and
@@ -309,7 +310,7 @@ test('the staged photo diagnostic loads through the packaged Playwright TypeScri
 		const packaged = packagedPathOf(input);
 		assert.ok(packaged !== null && filter.some(pattern => matchesGlob(packaged, pattern)), input);
 		const target = join(payload, packaged);
-		await mkdir(dirname(target), { recursive: true });
+		await ensureTestFileParent(target);
 		await copyFile(join(REPOSITORY_ROOT, input), target);
 	}
 	// Use only the runtime packages the nightly launcher already ships. Disabling
@@ -318,7 +319,7 @@ test('the staged photo diagnostic loads through the packaged Playwright TypeScri
 	for (const name of ['@playwright/test', 'playwright', 'playwright-core']) {
 		assert.ok(packages.has(name), name);
 		const target = join(payload, 'node_modules', name);
-		await mkdir(dirname(target), { recursive: true });
+		await ensureTestFileParent(target);
 		await symlink(join(REPOSITORY_ROOT, 'node_modules', name), target, 'junction');
 	}
 	await mkdir(join(payload, 'tests/browser'), { recursive: true });

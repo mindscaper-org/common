@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import test from 'node:test';
 
 import {
@@ -14,6 +14,7 @@ import {
 } from '../scripts/setup-ci-native-tooling.mjs';
 import { zstdCompressSync } from 'node:zlib';
 import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 function pe(machine = 0xaa64): Buffer {
 	const bytes = Buffer.alloc(128);
@@ -61,7 +62,7 @@ async function fixture() {
 		'Program Files (x86)/Windows Kits/10/bin/10.0.26100.0/arm64/signtool.exe',
 	]) {
 		const path = join(root, relative);
-		await mkdir(dirname(path), { recursive: true });
+		await ensureTestFileParent(path);
 		await writeFile(path, pe());
 	}
 	return { root, env };

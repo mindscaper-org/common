@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import test from 'node:test';
 
 import v8ToIstanbul from 'v8-to-istanbul';
@@ -20,6 +20,7 @@ import {
 } from '../scripts/lib/macro-dynamic-coverage.mjs';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
+import { ensureTestFileParentSync } from './helpers/test-file-parent.ts';
 
 const REPOSITORY_ROOT = resolve(import.meta.dirname, '..');
 const PRELUDE = 'import "https://soundscaper.org/assets/sandbox-prelude-abc123.js";';
@@ -114,7 +115,7 @@ test('macro dynamic coverage maps fixed lines from a Windows CRLF checkout', () 
 		const fixedPath = join(repositoryRoot, MACRO_FIXED_COVERAGE_SOURCE_PATH);
 		const fixedSource = readFileSync(resolve(REPOSITORY_ROOT, MACRO_FIXED_COVERAGE_SOURCE_PATH), 'utf8')
 			.replace(/\r?\n/gu, '\r\n');
-		mkdirSync(dirname(fixedPath), { recursive: true });
+		ensureTestFileParentSync(fixedPath);
 		writeFileSync(fixedPath, fixedSource);
 
 		const source = buildMacroSandboxModule(PRELUDE, PROGRAM);

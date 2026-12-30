@@ -1,9 +1,10 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { fixtureSha256 } from './fixture-sha256.ts';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, posix, win32 } from 'node:path';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join, posix, win32 } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { ensureTestFileParentSync } from './test-file-parent.ts';
 
 const PRODUCTS = ['framescaper', 'soundscaper'];
 const SESSION_IDS = Object.freeze({
@@ -207,6 +208,6 @@ function v8Entry(url) {
 }
 
 function writeJson(path, value) {
-	mkdirSync(dirname(path), { recursive: true });
+	ensureTestFileParentSync(path);
 	writeFileSync(path, `${JSON.stringify(value, null, '\t')}\n`);
 }

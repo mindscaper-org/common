@@ -3,8 +3,8 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import { chmod, lstat, mkdir, readFile, readdir, readlink, rm, symlink, writeFile } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { chmod, lstat, readFile, readdir, readlink, rm, symlink, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
 import test from 'node:test';
 
 import appImageUtil from 'app-builder-lib/out/targets/appimage/appImageUtil.js';
@@ -17,6 +17,7 @@ import {
 	validateDesktopPackageSpecificResources,
 } from '../scripts/lib/desktop-package-format-layout.mjs';
 import { createPngFixture } from './helpers/png-fixture.mjs';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 const VERSION = '1.0.0-rc.1';
 const LIBRARIES = [
@@ -326,7 +327,7 @@ async function installedFiles(root) {
 }
 
 async function writeFixtureFile(path, bytes, mode = 0o644) {
-	await mkdir(dirname(path), { recursive: true });
+	await ensureTestFileParent(path);
 	await writeFile(path, bytes);
 	await chmod(path, mode);
 }

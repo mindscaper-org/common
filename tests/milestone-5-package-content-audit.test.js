@@ -11,7 +11,7 @@ import {
 	symlink,
 	writeFile,
 } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import test from 'node:test';
 
 import {
@@ -24,6 +24,7 @@ import { createSoundscaperLinuxPackageFixture } from './helpers/milestone-5-linu
 import { releaseArtifactStem } from '../src/common/release/release-packaging.ts';
 import { resolveProductApplicationVersion } from '../scripts/lib/product-release-lines.mjs';
 import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 const VERSION = resolveProductApplicationVersion('soundscaper');
 const APPIMAGE = `${releaseArtifactStem(VERSION, 'Soundscaper')}-linux-x64.AppImage`;
@@ -305,6 +306,6 @@ async function withAliasedTemporaryDirectory(context, operation) {
 }
 
 async function writeJson(path, value) {
-	await mkdir(dirname(path), { recursive: true });
+	await ensureTestFileParent(path);
 	await writeFile(path, `${JSON.stringify(value, null, 2)}\n`);
 }

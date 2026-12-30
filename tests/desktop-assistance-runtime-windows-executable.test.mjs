@@ -2,14 +2,15 @@
 
 import assert from 'node:assert/strict';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import { lstat, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { lstat, readFile, rm, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { test } from 'node:test';
 
 import { assistanceNativeRuntimeStageSummary } from '../desktop/assistance-native-runtime-payload.mjs';
 import { stageDesktopAssistanceRuntimeDistribution } from '../scripts/lib/desktop-assistance-runtime-distribution.mjs';
 import { validateDesktopAssistanceRuntimeDistribution } from '../scripts/lib/desktop-assistance-runtime-distribution-verification.mjs';
 import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 const TARGET_ID = 'win-x64';
 const FAMILIES = ['onnxruntime-node', 'whisper-cpp', 'llama-cpp'];
@@ -22,7 +23,7 @@ async function json(name) {
 async function stagedFile(root, path, content) {
 	const absolute = join(root, path);
 	const bytes = Buffer.from(content);
-	await mkdir(dirname(absolute), { recursive: true });
+	await ensureTestFileParent(absolute);
 	await writeFile(absolute, bytes, { mode: 0o600 });
 	return { byteLength: bytes.length, sha256: digest(bytes) };
 }

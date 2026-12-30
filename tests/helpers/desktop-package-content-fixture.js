@@ -1,14 +1,15 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { createHash } from 'node:crypto';
-import { mkdir, rm, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { rm, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 
 import { createTestTempDirectory } from './test-temp-directory.ts';
 import { DESKTOP_CODEC_POLICY } from '../../scripts/lib/desktop-codec-policy.mjs';
 import {
 	typedUnavailableSoundscaperProfessionalNativeNotices,
 } from '../../scripts/lib/soundscaper-professional-native-notices.mjs';
+import { ensureTestFileParent } from './test-file-parent.ts';
 
 const REVISION = 'a'.repeat(40);
 // Audacity's reviewed strings are committed source bundled into the renderer,
@@ -51,7 +52,7 @@ export async function packageTree(context, { professionalBuilt = false } = {}) {
 		'runtime/assistance/test/node_modules/runtime/native.node': Buffer.from('authenticated assistance payload'),
 	};
 	for (const [path, bytes] of Object.entries(payloads)) {
-		await mkdir(dirname(join(resourcesRoot, path)), { recursive: true });
+		await ensureTestFileParent(join(resourcesRoot, path));
 		await writeFile(join(resourcesRoot, path), bytes);
 	}
 	const executable = Buffer.alloc(64);

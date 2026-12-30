@@ -1,14 +1,15 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { createHash } from 'node:crypto';
-import { mkdir, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 
 import { createTestTempDirectory } from './test-temp-directory.ts';
 import { DESKTOP_CODEC_POLICY } from '../../scripts/lib/desktop-codec-policy.mjs';
 import {
 	typedUnavailableSoundscaperProfessionalNativeNotices,
 } from '../../scripts/lib/soundscaper-professional-native-notices.mjs';
+import { ensureTestFileParent } from './test-file-parent.ts';
 
 const REVISION = 'a'.repeat(40);
 // The committed Audacity layer ships inside the renderer bundle, so the runtime
@@ -32,7 +33,7 @@ export async function osCodecPackageTree(context, target) {
 			Buffer.from('professional manifest'),
 	};
 	for (const [path, bytes] of Object.entries(payloads)) {
-		await mkdir(dirname(join(resourcesRoot, path)), { recursive: true });
+		await ensureTestFileParent(join(resourcesRoot, path));
 		await writeFile(join(resourcesRoot, path), bytes);
 	}
 	const descriptor = (path) => ({
@@ -78,7 +79,7 @@ export async function addOsCodecPayload(fixture, target) {
 	fixture.payloads[manifestPath] = Buffer.from(`authenticated codec manifest ${target}`);
 	fixture.payloads[payloadPath] = Buffer.from(`authenticated codec payload ${target}`);
 	for (const path of [manifestPath, payloadPath]) {
-		await mkdir(dirname(join(fixture.resourcesRoot, path)), { recursive: true });
+		await ensureTestFileParent(join(fixture.resourcesRoot, path));
 		await writeFile(join(fixture.resourcesRoot, path), fixture.payloads[path]);
 	}
 	const descriptor = (path) => ({

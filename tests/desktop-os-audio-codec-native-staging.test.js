@@ -2,8 +2,8 @@
 
 import assert from 'node:assert/strict';
 import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
-import { mkdir, readFile, symlink, writeFile } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { readFile, symlink, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
 import test from 'node:test';
 
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
@@ -18,6 +18,7 @@ import {
 	OS_AUDIO_CODEC_NATIVE_PAYLOAD_NAME,
 	OS_AUDIO_CODEC_NATIVE_RUNTIME_PREFIX,
 } from '../scripts/lib/os-audio-codec-native-payload.mjs';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 const ROOT = resolve(import.meta.dirname, '..');
 
@@ -143,7 +144,7 @@ async function buildFixture(context, target) {
 	const root = await createTestTempDirectory(context, 'soundscaper-desktop-os-codec-');
 	const artifactPath = join(root, 'build', OS_AUDIO_CODEC_NATIVE_PAYLOAD_NAME);
 	const artifact = Buffer.from(`native-${target}`);
-	await mkdir(dirname(artifactPath), { recursive: true });
+	await ensureTestFileParent(artifactPath);
 	await writeFile(artifactPath, artifact);
 	const policy = deriveOsAudioCodecHostPolicyIdentity({ repositoryRoot: ROOT, target });
 	const arm = target.endsWith('arm64');

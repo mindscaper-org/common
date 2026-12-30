@@ -1,12 +1,13 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { lstat, mkdir, readFile, readdir, symlink, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { createTestTempDirectory } from './test-temp-directory.ts';
 import { NIGHTLY_TEST_PAYLOAD_INPUTS } from '../../scripts/lib/desktop-nightly-tests-staging.mjs';
 import { NIGHTLY_MOTION_FIXTURE_INPUTS } from '../../scripts/lib/desktop-nightly-tests-motion-fixture-inputs.mjs';
 import { NIGHTLY_BROWSER_MEDIA_INPUTS } from '../../scripts/lib/desktop-nightly-tests-browser-media-inputs.mjs';
 import nativeFixtureSources from '../../scripts/lib/desktop-nightly-tests-native-fixture-inputs.cjs';
+import { ensureTestFileParent } from './test-file-parent.ts';
 
 const retainedBrowserFixtureInputs = NIGHTLY_TEST_PAYLOAD_INPUTS.filter(({ label }) => (
 	label === 'native file-capability browser fixture support' || label === 'ordinary browser workflow fixture support'
@@ -353,7 +354,7 @@ export async function writeFixturePackage(repositoryRoot, name, metadata) {
 
 export async function writeFixtureFile(root, relativePath, body) {
 	const path = join(root, relativePath);
-	await mkdir(dirname(path), { recursive: true });
+	await ensureTestFileParent(path);
 	await writeFile(path, body);
 }
 

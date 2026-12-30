@@ -5,7 +5,7 @@ import { execFile } from 'node:child_process';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import test from 'node:test';
 import { promisify } from 'node:util';
 import { createPackage } from '@electron/asar';
@@ -16,6 +16,7 @@ import {
 	resolvePackagedAppAsarPath,
 } from './browser/helpers/packaged-runtime-coverage.js';
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 const execFileAsync = promisify(execFile);
 const electronPath: unknown = createRequire(import.meta.url)('electron');
@@ -43,7 +44,7 @@ test('packaged app.asar identity binds byte length and sha256 before launch', as
 	const executablePath = join(root, 'Soundscaper', 'soundscaper');
 	const archivePath = resolvePackagedAppAsarPath(executablePath, 'linux');
 	const bytes = Buffer.from('packaged application archive');
-	await mkdir(dirname(archivePath), { recursive: true });
+	await ensureTestFileParent(archivePath);
 	await writeFile(archivePath, bytes);
 
 	assert.deepEqual(await capturePackagedAppAsarBeforeLaunch({ executablePath, platform: 'linux' }), {
@@ -65,7 +66,7 @@ test('packaged app.asar identity reads raw bytes in an Electron-as-Node worker',
 		: join(root, 'product', platform === 'win32' ? 'Soundscaper.exe' : 'soundscaper');
 	const archivePath = resolvePackagedAppAsarPath(executablePath, platform);
 	await mkdir(source, { recursive: true });
-	await mkdir(dirname(archivePath), { recursive: true });
+	await ensureTestFileParent(archivePath);
 	await writeFile(join(source, 'package.json'), '{"name":"test","main":"main.js"}');
 	await writeFile(join(source, 'main.js'), 'console.log("test");');
 	await createPackage(source, archivePath);
@@ -85,7 +86,7 @@ test('packaged app.asar collection refuses an archive mutated after launch', asy
 	const root = await createTestTempDirectory(context, 'soundscaper-app-asar-mutation-');
 	const executablePath = join(root, 'Soundscaper', 'soundscaper');
 	const archivePath = resolvePackagedAppAsarPath(executablePath, 'linux');
-	await mkdir(dirname(archivePath), { recursive: true });
+	await ensureTestFileParent(archivePath);
 	await writeFile(archivePath, 'first');
 	const beforeLaunch = await capturePackagedAppAsarBeforeLaunch({ executablePath, platform: 'linux' });
 	await writeFile(archivePath, 'other');

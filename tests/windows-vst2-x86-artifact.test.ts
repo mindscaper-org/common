@@ -1,12 +1,13 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { mkdir, writeFile } from 'node:fs/promises';
-import { join, dirname } from 'node:path';
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import test from 'node:test';
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { inspectSoundscaperProfessionalNativeDependencies,
 	validateSoundscaperProfessionalNativeDependencyClosure } from '../scripts/lib/soundscaper-professional-native-dependency-inspection.mjs';
 import { WINDOWS_VST2_X86_ARTIFACT, validateProfessionalArtifactArchitecture } from '../scripts/lib/windows-vst2-x86-artifact.mjs';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 test('PE32 dependency inspection is admitted only for the exact Windows x64 bridge role', async (context) => {
 	const root = await createTestTempDirectory(context, 'vst2-x86-artifact-');
@@ -15,7 +16,7 @@ test('PE32 dependency inspection is admitted only for the exact Windows x64 brid
 	bytes.writeUInt16LE(1, 134); bytes.writeUInt16LE(224, 148); bytes.writeUInt16LE(0x10b, 152);
 	bytes.writeUInt32LE(512, 212); bytes.writeUInt32LE(16, 244);
 	const path = join(root, WINDOWS_VST2_X86_ARTIFACT);
-	await mkdir(dirname(path), { recursive: true }); await writeFile(path, bytes);
+	await ensureTestFileParent(path); await writeFile(path, bytes);
 	const inspected = await inspectSoundscaperProfessionalNativeDependencies({ target: 'win-x64', path });
 	assert.equal(inspected.architecture.architecture, 'ia32'); assert.deepEqual(inspected.imports, []);
 	validateProfessionalArtifactArchitecture(inspected.architecture, 'win-x64', WINDOWS_VST2_X86_ARTIFACT);

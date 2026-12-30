@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { copyFile, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { copyFile, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -22,6 +22,7 @@ import {
 import {
 	createBundledAudioCodecOperationRunner,
 } from '../desktop/bundled-audio-codec-operation-runner.ts';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -30,7 +31,7 @@ async function stagedFixture(context) {
 	const desktopRoot = join(root, 'desktop');
 	for (const file of DESKTOP_BUNDLED_AUDIO_CODEC_ISOLATION_FILES) {
 		const output = join(desktopRoot, file.path);
-		await mkdir(dirname(output), { recursive: true });
+		await ensureTestFileParent(output);
 		if (file.role === 'wasm') {
 			const repositoryPath = join(ROOT, file.path.replace(/^project-library-runtime\//u, ''));
 			await copyFile(repositoryPath, output);

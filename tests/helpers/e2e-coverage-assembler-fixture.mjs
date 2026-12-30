@@ -2,7 +2,6 @@
 
 import { fixtureSha256 } from './fixture-sha256.ts';
 import {
-	mkdirSync,
 	mkdtempSync,
 	readFileSync,
 	readdirSync,
@@ -10,7 +9,7 @@ import {
 	writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, posix, win32 } from 'node:path';
+import { join, posix, win32 } from 'node:path';
 
 import { DESKTOP_RENDERER_DYNAMIC_EXCLUSIONS } from '../../desktop/renderer-smoke-execution.js';
 import { buildAttestedMacroSandboxModule } from '../../src/common/editor/macro-script/dynamic-source-contract.js';
@@ -22,6 +21,7 @@ import {
 import { packagedExecutableResourceIdentity } from '../../scripts/lib/packaged-executable-resource-identity.mjs';
 import { refreshLocalAssistanceEvidence, rewriteLocalAssistanceLayout, writeLocalAssistanceSessions } from './e2e-coverage-local-assistance-fixture.mjs';
 import { createCommittedRepositoryFixture } from './committed-repository-fixture.ts';
+import { ensureTestFileParentSync } from './test-file-parent.ts';
 
 const PRODUCTS = ['framescaper', 'soundscaper'];
 const MACRO_PRELUDE_PATH = 'src/common/editor/macro-script/sandbox-prelude.js';
@@ -490,7 +490,7 @@ export function writeJson(path, value) {
 }
 
 export function write(path, value) {
-	mkdirSync(dirname(path), { recursive: true });
+	ensureTestFileParentSync(path);
 	writeFileSync(path, value);
 }
 

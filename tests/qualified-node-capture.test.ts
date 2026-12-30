@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync, rmSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import test, { type TestContext } from 'node:test';
 
@@ -16,6 +16,7 @@ import {
 import type {} from '../scripts/qualified-node-preload.ts';
 import { compactV8Coverage } from '../scripts/lib/v8-coverage-compaction.mjs';
 import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
+import { ensureTestFileParentSync } from './helpers/test-file-parent.ts';
 
 const repositoryRoot = resolve(import.meta.dirname, '..');
 const sourcePath = 'src/common/foundation/abort-error.ts';
@@ -27,7 +28,7 @@ function fixture(context: TestContext) {
 	const root = allocateTestTempDirectorySync('qualified-node-capture-');
 	context.after(() => { rmSync(root, { recursive: true, force: true }); });
 	const write = (path: string, bytes: string) => {
-		mkdirSync(dirname(join(root, path)), { recursive: true }); writeFileSync(join(root, path), bytes);
+		ensureTestFileParentSync(join(root, path)); writeFileSync(join(root, path), bytes);
 	};
 	write(sourcePath, source);
 	write('package.json', '{"type":"module"}\n'); write('package-lock.json', '{"lockfileVersion":3}\n');

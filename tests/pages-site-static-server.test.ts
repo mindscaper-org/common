@@ -1,14 +1,15 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdir, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import test from 'node:test';
 
 import { parseRedirectRules, startPagesSiteStaticServer } from '../scripts/lib/pages-site-static-server.mjs';
 import { rawHttpRequest } from './helpers/raw-http-request.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 import { withTestTempDirectory } from './helpers/test-temp-directory.ts';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 const HEADERS = [
 	'/*',
@@ -48,7 +49,7 @@ const FILES: Record<string, string> = {
 async function withSite(run: (baseURL: string) => Promise<void>) {
 	await withTestTempDirectory('pages-site-', async (root) => {
 		for (const [path, body] of Object.entries(FILES)) {
-			await mkdir(dirname(join(root, path)), { recursive: true });
+			await ensureTestFileParent(join(root, path));
 			await writeFile(join(root, path), body);
 		}
 		const server = await startPagesSiteStaticServer({ root });

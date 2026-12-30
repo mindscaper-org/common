@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { copyFile, mkdir, readFile, symlink } from 'node:fs/promises';
-import { dirname, join, matchesGlob, resolve } from 'node:path';
+import { copyFile, readFile, symlink } from 'node:fs/promises';
+import { join, matchesGlob, resolve } from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 import vm from 'node:vm';
@@ -10,6 +10,7 @@ import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import nightlyConfig from '../config/electron/electron-builder.nightly-tests.config.cjs';
 import { NIGHTLY_TEST_PAYLOAD_INPUTS } from '../scripts/lib/desktop-nightly-tests-staging.mjs';
 import { desktopPreloadSourceSpecifier } from './helpers/desktop-preload-source.mjs';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 test('the declared nightly preload fixture builds from packaged sources without a generated desktop runtime', async (context) => {
 	const root = await createTestTempDirectory(context, 'soundscaper-nightly-preload-');
@@ -41,7 +42,7 @@ test('the declared nightly preload fixture builds from packaged sources without 
 		assert.ok(payload.filter.some(pattern => matchesGlob(packaged, pattern)),
 			`The packaged fixture must retain ${packaged}`);
 		const destination = join(root, packaged);
-		await mkdir(dirname(destination), { recursive: true });
+		await ensureTestFileParent(destination);
 		await copyFile(join(repository, source), destination);
 	}
 	// Use installed tooling, while every first-party source comes from the payload.

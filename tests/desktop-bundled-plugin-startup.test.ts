@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
@@ -11,18 +11,19 @@ import { verifyBundledPluginCandidates } from '../desktop/bundled-plugin-verific
 import { authenticatePluginCandidate } from '../desktop/plugin-candidate-authentication.mjs';
 import { DesktopPluginRegistry, type PluginScanObservation } from '../desktop/plugin-registry.ts';
 import type { NativeAddonAvailability } from '../desktop/native-addon-payload.ts';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 async function fixture(context: { after(fn: () => Promise<void>): void }) {
 	const root = await createTestTempDirectory(context, 'bundled-plugin-startup-');
 	const artifacts = [];
 	for (const plugin of bundledNativePlugins('linux-x64')) {
 		const path = join(root, 'runtime', plugin.binaryPath), bytes = Buffer.from(plugin.name);
-		await mkdir(dirname(path), { recursive: true }); await writeFile(path, bytes);
+		await ensureTestFileParent(path); await writeFile(path, bytes);
 		artifacts.push({ path, byteLength: bytes.length, sha256: fixtureSha256(bytes) });
 	}
 	const factoryPath = join(root, 'runtime', BUNDLED_ORBITAMP_FACTORY_PATH, 'Friedman.orbitrig.zip');
 	const factoryBytes = Buffer.from('factory capture');
-	await mkdir(dirname(factoryPath), { recursive: true });
+	await ensureTestFileParent(factoryPath);
 	await writeFile(factoryPath, factoryBytes);
 	const factory = { path: factoryPath, byteLength: factoryBytes.length,
 		sha256: fixtureSha256(factoryBytes) };

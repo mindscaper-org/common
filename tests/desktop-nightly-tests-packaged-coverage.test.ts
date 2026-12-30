@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import test from 'node:test';
 
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
@@ -11,6 +11,7 @@ import {
 	preserveDesktopNightlyTestsCoverageEvidence,
 	runDesktopNightlyTestsPackagedCoveragePhase,
 } from '../scripts/lib/desktop-nightly-tests-packaged-coverage.mjs';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 test('packaged coverage plan instruments only the dedicated correctness workload', () => {
 	const plan = createDesktopNightlyTestsPackagedCoveragePlan({
@@ -87,7 +88,7 @@ test('coverage evidence preservation makes browser and Electron builds portable'
 		['products/motionscaper/e2e-coverage/manifest.json', '{"productId":"motionscaper"}\n'],
 	] as const) {
 		const target = join(payloadRoot, path);
-		await mkdir(dirname(target), { recursive: true });
+		await ensureTestFileParent(target);
 		await writeFile(target, contents);
 	}
 	await mkdir(runRoot);
@@ -128,7 +129,7 @@ test('packaged coverage phase preserves evidence before running Playwright', asy
 		'products/motionscaper/e2e-coverage/manifest.json',
 	]) {
 		const target = join(payloadRoot, path);
-		await mkdir(dirname(target), { recursive: true });
+		await ensureTestFileParent(target);
 		await writeFile(target, '{}\n');
 	}
 	await mkdir(runRoot);

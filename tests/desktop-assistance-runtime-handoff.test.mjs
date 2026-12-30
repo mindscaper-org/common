@@ -2,8 +2,8 @@
 
 import assert from 'node:assert/strict';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { test } from 'node:test';
 
 import { assistanceNativeRuntimeStageSummary } from '../desktop/assistance-native-runtime-payload.mjs';
@@ -20,6 +20,7 @@ import {
 } from '../scripts/lib/desktop-assistance-runtime-handoff.mjs';
 import { fixtureError } from './helpers/fixture-error.ts';
 import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 const SOURCE_REVISION = 'a'.repeat(40);
 const TARGET_ID = 'linux-x64';
@@ -78,7 +79,7 @@ async function fixture(run) {
 		for (const input of archiveInputs) {
 			for (const file of input.files) {
 				const path = join(runtimeRoot, input.installPath, file.path);
-				await mkdir(dirname(path), { recursive: true });
+				await ensureTestFileParent(path);
 				await writeFile(path, file.path.endsWith('sherpa-onnx.js') ? common : engine);
 			}
 			bundles.push((await createAssistanceRuntimeArchive({ ...input, targetId: TARGET_ID,

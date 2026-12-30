@@ -3,9 +3,9 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import { mkdir, readFile, symlink, writeFile } from 'node:fs/promises';
+import { readFile, symlink, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { dirname, join, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import test from 'node:test';
 
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
@@ -13,6 +13,7 @@ import {
 	DESKTOP_BUNDLED_CODEC_NOTICE_FILES,
 	stageDesktopBundledCodecNotices,
 } from '../scripts/lib/desktop-bundled-codec-notices.mjs';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const require = createRequire(import.meta.url);
@@ -101,7 +102,7 @@ test('desktop codec notice staging refuses source and destination symlinks', asy
 	const outputRoot = join(temporaryRoot, 'licenses');
 	const first = DESKTOP_BUNDLED_CODEC_NOTICE_FILES[0];
 	const destination = join(outputRoot, first.destination);
-	await mkdir(dirname(destination), { recursive: true });
+	await ensureTestFileParent(destination);
 	await symlink(victim, destination);
 	await assert.rejects(
 		stageDesktopBundledCodecNotices({ repositoryRoot: ROOT, outputRoot }),
@@ -111,7 +112,7 @@ test('desktop codec notice staging refuses source and destination symlinks', asy
 
 	const sourceRoot = join(temporaryRoot, 'source-root');
 	const linkedSource = join(sourceRoot, first.source);
-	await mkdir(dirname(linkedSource), { recursive: true });
+	await ensureTestFileParent(linkedSource);
 	await symlink(victim, linkedSource);
 	await assert.rejects(
 		stageDesktopBundledCodecNotices({

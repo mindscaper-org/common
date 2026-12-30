@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import test from 'node:test';
 
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
@@ -12,6 +12,7 @@ import {
 } from '../scripts/lib/desktop-nightly-tests-dual-origin.mjs';
 import { runDesktopNightlyTests, type DesktopNightlyTestsPlaywrightPlan } from '../scripts/lib/desktop-nightly-tests-runtime.mjs';
 import { nightlyProductSitesFixture } from './helpers/nightly-tests-product-sites.ts';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 const SOUNDSCAPER_ORIGIN = 'http://127.0.0.1:4332';
 const FRAMESCAPER_ORIGIN = 'http://127.0.0.1:4333';
@@ -63,7 +64,7 @@ test('dual-origin coverage serves the authenticated reciprocal builds and closes
 		['motionscaper', MOTIONSCAPER_ORIGIN],
 	] as const) {
 		const manifest = join(payloadRoot, 'sites', productId, '.browser-product-build.json');
-		await mkdir(dirname(manifest), { recursive: true });
+		await ensureTestFileParent(manifest);
 		await writeFile(manifest, `${JSON.stringify({ schemaVersion: 2, productId, origin })}\n`);
 	}
 	await mkdir(runRoot);
@@ -108,7 +109,7 @@ test('dual-origin coverage reuses an already bound authenticated product pair', 
 		['motionscaper', MOTIONSCAPER_ORIGIN],
 	] as const) {
 		const manifest = join(payloadRoot, 'sites', productId, '.browser-product-build.json');
-		await mkdir(dirname(manifest), { recursive: true });
+		await ensureTestFileParent(manifest);
 		await writeFile(manifest, `${JSON.stringify({ schemaVersion: 2, productId, origin })}\n`);
 	}
 	let starts = 0;
@@ -145,7 +146,7 @@ test('dual-origin coverage refuses an active origin that disagrees with build ev
 		['motionscaper', MOTIONSCAPER_ORIGIN],
 	] as const) {
 		const manifest = join(payloadRoot, 'sites', productId, '.browser-product-build.json');
-		await mkdir(dirname(manifest), { recursive: true });
+		await ensureTestFileParent(manifest);
 		await writeFile(manifest, `${JSON.stringify({ schemaVersion: 2, productId, origin })}\n`);
 	}
 	await assert.rejects(() => runDesktopNightlyTestsDualOriginPhase({
@@ -165,7 +166,7 @@ test('dual-origin coverage refuses stale product identity before opening a serve
 	const payloadRoot = join(temporaryRoot, 'payload');
 	for (const productId of ['soundscaper', 'framescaper']) {
 		const manifest = join(payloadRoot, 'sites', productId, '.browser-product-build.json');
-		await mkdir(dirname(manifest), { recursive: true });
+		await ensureTestFileParent(manifest);
 		await writeFile(manifest, `${JSON.stringify({
 			schemaVersion: 2,
 			productId: productId === 'soundscaper' ? 'framescaper' : productId,
@@ -195,7 +196,7 @@ test('dual-origin coverage preserves a primary failure when server shutdown also
 		['motionscaper', MOTIONSCAPER_ORIGIN],
 	] as const) {
 		const manifest = join(payloadRoot, 'sites', productId, '.browser-product-build.json');
-		await mkdir(dirname(manifest), { recursive: true });
+		await ensureTestFileParent(manifest);
 		await writeFile(manifest, `${JSON.stringify({ schemaVersion: 2, productId, origin })}\n`);
 	}
 	let closeCalls = 0;

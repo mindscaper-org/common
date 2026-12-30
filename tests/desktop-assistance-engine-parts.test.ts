@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import { mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 
@@ -16,6 +16,7 @@ import {
 	type DesktopAssistanceEngineFamily,
 } from '../scripts/lib/desktop-assistance-engine-parts.ts';
 import { stageDesktopAssistanceRuntimeFamilies } from '../scripts/lib/desktop-assistance-runtime-families.mjs';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 const sourceRevision = 'a'.repeat(40);
 const targetId = 'win-arm64';
@@ -35,7 +36,7 @@ async function fixture(context: { after: (cleanup: () => Promise<void>) => void 
 		for (const path of paths) {
 			const bytes = Buffer.from(`${familyId} ${path} fixture`);
 			const destination = join(outputRoot, manifest.runtimePrefix, targetId, path);
-			await mkdir(dirname(destination), { recursive: true });
+			await ensureTestFileParent(destination);
 			await writeFile(destination, bytes);
 			files.push({ path, byteLength: bytes.length, sha256: fixtureSha256(bytes),
 				executable: path.endsWith('.exe') });

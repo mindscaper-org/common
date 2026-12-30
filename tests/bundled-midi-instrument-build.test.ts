@@ -1,11 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { chmod, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { chmod, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import test from 'node:test';
 import { createTestTempDirectory, allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { BUNDLED_SURGE_DATA_PATH } from '../desktop/bundled-native-plugins.ts';
 import { createBundledMidiInstrumentBuildPlan, prepareBundledMidiInstrumentSources, stageBundledMidiInstrument } from '../scripts/lib/bundled-midi-instrument-build.ts';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 const STORAGE = 'datapath = fs::path{suppliedDataPath};\ndatapath = suppliedDataPath;\ndatapath = suppliedDataPath;\n'
 	+ '    if (auto *c = getenv("SURGE_DATA_HOME"))\n    {\n        r = true;\n        v = c;\n    }';
@@ -15,7 +16,7 @@ const SNAPSHOT = 'static Image createNSWindowSnapshot (NSWindow* nsWindow)\r\n{ 
 
 async function writeFixture(root: string, path: string, contents: string, mode?: number): Promise<void> {
 	const file = join(root, path);
-	await mkdir(dirname(file), { recursive: true });
+	await ensureTestFileParent(file);
 	await writeFile(file, contents, { mode });
 }
 

@@ -3,8 +3,8 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { readFile, rm, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import test from 'node:test';
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
@@ -13,6 +13,7 @@ import {
 	verifyLocalModelCatalogInclusion,
 	verifyLocalModelRecipeRevision,
 } from '../scripts/models/local-model-release-bundle.mjs';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 const root = resolve(import.meta.dirname, '..');
 const read = async (path) => JSON.parse(await readFile(join(root, path), 'utf8'));
@@ -166,7 +167,7 @@ test('recipe revisions are real commits with the exact tracked conversion invent
 		['evidence/milestone-7-model-conversion/converted/conversion-evidence.json', '{}\n'],
 	]);
 	for (const [path, bytes] of files) {
-		await mkdir(dirname(join(repositoryRoot, path)), { recursive: true });
+		await ensureTestFileParent(join(repositoryRoot, path));
 		await writeFile(join(repositoryRoot, path), bytes);
 	}
 	const git = (args) => runFile('git', args, { cwd: repositoryRoot });
@@ -180,7 +181,7 @@ test('recipe revisions are real commits with the exact tracked conversion invent
 	assert.ok(verified.files.includes('scripts/models/milestone-7-conversion-execution.mjs'));
 	const splitRoot = await createTestTempDirectory(context, 'split-release-revision-');
 	for (const [path, bytes] of files) {
-		await mkdir(dirname(join(splitRoot, path)), { recursive: true });
+		await ensureTestFileParent(join(splitRoot, path));
 		await writeFile(join(splitRoot, path), bytes);
 	}
 	const splitGit = args => runFile('git', args, { cwd: splitRoot });

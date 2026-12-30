@@ -13,6 +13,7 @@ import {
 	validateCoverageTestLayerFiles,
 } from '../scripts/lib/e2e-coverage-layer-policy.mjs';
 import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
+import { ensureTestFileParentSync } from './helpers/test-file-parent.ts';
 
 const sourcePath = 'src/common/foundation/example.ts';
 const sourceBytes = 'export function example(value: boolean): boolean { return !value; }\n';
@@ -159,7 +160,7 @@ test('filesystem qualification checks exact source bytes and actual declared tes
 	t.after(() => rmSync(root, { recursive: true, force: true }));
 	const policy = fixture();
 	const files = new Map([[sourcePath, sourceBytes], ['tests/example.test.ts', ''], ['tests/browser/example.spec.js', '']]);
-	for (const [path, bytes] of files) { const actual = join(root, path); mkdirSync(dirname(actual), { recursive: true }); writeFileSync(actual, bytes); }
+	for (const [path, bytes] of files) { const actual = join(root, path); ensureTestFileParentSync(actual); writeFileSync(actual, bytes); }
 	assert.doesNotThrow(() => validateCoverageTestLayerFiles(policy, { repositoryRoot: root }));
 	writeFileSync(join(root, sourcePath), `${sourceBytes}// changed\n`);
 	assert.throws(() => validateCoverageTestLayerFiles(policy, { repositoryRoot: root }), /source SHA-256/u);

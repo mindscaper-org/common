@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { setImmediate as waitForImmediate } from 'node:timers/promises';
 
@@ -19,6 +19,7 @@ import {
 } from '../desktop/bundled-audio-codec-helper-configuration.ts';
 import type { DesktopAudioCodecProviderRuntime } from '../desktop/desktop-audio-codec-broker.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 const digest = (value: Uint8Array): string => fixtureSha256(value);
 
@@ -33,7 +34,7 @@ async function fixture(context: TestContext, codec: BundledAudioCodecId = 'flac'
 	const dependencies = Object.freeze(spec.dependencies
 		.map((path) => Object.freeze({ path, bytes: Buffer.from(`reviewed ${path}`) })));
 	await mkdir(join(runtimeRoot, 'desktop'), { recursive: true });
-	await mkdir(dirname(wasmPath), { recursive: true });
+	await ensureTestFileParent(wasmPath);
 	await mkdir(scratchRoot, { recursive: true });
 	const moduleBytes = Buffer.from('export const reviewed = true;\n');
 	const wasmBytes = Uint8Array.of(0, 97, 115, 109, 1, 0, 0, 0);
@@ -43,7 +44,7 @@ async function fixture(context: TestContext, codec: BundledAudioCodecId = 'flac'
 	await writeFile(helperPath, helperBytes);
 	for (const dependency of dependencies) {
 		const path = join(runtimeRoot, dependency.path);
-		await mkdir(dirname(path), { recursive: true });
+		await ensureTestFileParent(path);
 		await writeFile(path, dependency.bytes);
 	}
 	const configuration: BundledAudioCodecHelperConfiguration = Object.freeze({

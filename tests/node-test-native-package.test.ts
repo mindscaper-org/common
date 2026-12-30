@@ -2,13 +2,14 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 import { collectTestDependencies, partitionNodeTestBootstrapBatches } from '../scripts/lib/node-test-bootstrap.mjs';
+import { ensureTestFileParentSync } from './helpers/test-file-parent.ts';
 
 const PACKAGE = 'node_modules/@noble/hashes';
 const METADATA = JSON.stringify({ name: '@noble/hashes', type: 'module', exports: {
@@ -16,7 +17,7 @@ const METADATA = JSON.stringify({ name: '@noble/hashes', type: 'module', exports
 } });
 
 function write(root: string, name: string, source: string): void {
-	mkdirSync(dirname(join(root, name)), { recursive: true });
+	ensureTestFileParentSync(join(root, name));
 	writeFileSync(join(root, name), source);
 }
 

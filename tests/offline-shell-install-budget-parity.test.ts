@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { readFile, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
 
@@ -15,6 +15,7 @@ import {
 	renderOfflineServiceWorker,
 	validateOfflineShellConfiguration,
 } from '../scripts/lib/offline-service-worker.mjs';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 const APPROVED_INSTALL_BYTES = 12 * 1024 * 1024;
 const CHUNK_BYTES = 3 * 1024 * 1024;
@@ -59,7 +60,7 @@ test('a generated Framescaper install above eight MiB passes its actual worker a
 	const outputRoot = await createTestTempDirectory(context, 'offline-install-parity-');
 	const fixtureFile = async (path: string, bytes: string | Uint8Array): Promise<void> => {
 		const target = join(outputRoot, path);
-		await mkdir(dirname(target), { recursive: true });
+		await ensureTestFileParent(target);
 		await writeFile(target, bytes);
 	};
 	const entry = 'src/framescaper/ui/FramescaperAudioEditorBootstrap.tsx';

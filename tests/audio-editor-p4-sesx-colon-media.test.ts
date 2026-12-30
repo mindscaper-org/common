@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { assertPcmSamplesEqual } from './helpers/assert-pcm-samples.ts';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { ReadCapabilityStore } from '../desktop/file-capabilities.js';
 import { SesxMediaSessionStore } from '../desktop/sesx-media-session.mjs';
 import type { NativeProjectFileService, NativeSesxReadDescriptor } from '../src/common/editor/controller/document/native-project-types.ts';
@@ -20,6 +20,7 @@ import { encodeWav } from '../src/common/editor/wav.js';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 
@@ -29,7 +30,7 @@ for (const [reference, location] of [
 ] as const) test(`desktop SESX File Open resolves exact confined media ${reference}`, async context => {
 	const directory = await createTestTempDirectory(context, 'p4-sesx-colon-');
 	const actual = location === 'absolutePath' ? 'Room:wet.wav' : reference;
-	const mediaPath = join(directory, actual); await mkdir(dirname(mediaPath), { recursive: true });
+	const mediaPath = join(directory, actual); await ensureTestFileParent(mediaPath);
 	const samples = createFixtureSamples(480, (index) => index % 2 ? -.125 : .25);
 	await writeFile(mediaPath, encodeWav([samples], { sampleRate: 48_000, float: true }));
 	// A basename fallback must never choose this different, healthy recording.

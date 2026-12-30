@@ -2,12 +2,13 @@
 
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 
 import { nativeTestFixtureRecipes, selectedNativeTestFixtures } from '../scripts/lib/node-native-test-fixture-recipes.ts';
 import { NATIVE_TEST_FIXTURE_ENV, copyNativeTestFixture, prepareNativeTestFixtures } from '../scripts/lib/node-native-test-fixtures.ts';
 import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
+import { ensureTestFileParentSync } from './helpers/test-file-parent.ts';
 
 function fixture(context: TestContext) {
 	const root = allocateTestTempDirectorySync('native-test-sharing-');
@@ -15,7 +16,7 @@ function fixture(context: TestContext) {
 	const repositoryRoot = join(root, 'repository');
 	for (const recipe of Object.values(nativeTestFixtureRecipes(repositoryRoot, {}))) {
 		for (const file of recipe.sources) {
-			mkdirSync(dirname(file), { recursive: true });
+			ensureTestFileParentSync(file);
 			writeFileSync(file, `// ${file}\n`);
 		}
 	}

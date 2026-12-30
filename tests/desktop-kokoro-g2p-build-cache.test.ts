@@ -3,12 +3,13 @@
 import assert from 'node:assert/strict';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import test from 'node:test';
 
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { buildKokoroG2pBundle, describeKokoroG2pBuildInputs, kokoroG2pCacheIdentity } from '../scripts/kokoro-g2p/build.mjs';
 import { describeDesktopKokoroG2pBundle } from '../scripts/lib/desktop-kokoro-g2p-runtime.mjs';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 test('Kokoro cache keys bind every recipe input, target, host and builder version', async context => {
 	const repositoryRoot = resolve(import.meta.dirname, '..');
@@ -23,7 +24,7 @@ test('Kokoro cache keys bind every recipe input, target, host and builder versio
 	}
 	const fixture = await createTestTempDirectory(context, 'kokoro-cache-inputs-');
 	for (const path of inputs.files) {
-		await mkdir(dirname(join(fixture, path)), { recursive: true });
+		await ensureTestFileParent(join(fixture, path));
 		await copyFile(join(repositoryRoot, path), join(fixture, path));
 	}
 	const copied = await describeKokoroG2pBuildInputs({ repositoryRoot: fixture });

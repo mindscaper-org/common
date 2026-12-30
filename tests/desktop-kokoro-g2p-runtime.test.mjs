@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { copyFile, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { promisify } from 'node:util';
 import { createPackage } from '@electron/asar';
@@ -25,6 +25,7 @@ import {
 } from '../scripts/kokoro-g2p/build.mjs';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 const runFile = promisify(execFile);
 
@@ -49,7 +50,7 @@ test('a Windows checkout preserves the digest-pinned Kokoro bytes', async (conte
 			.then(JSON.parse),
 	]);
 	assert(notice);
-	await mkdir(dirname(join(root, path)), { recursive: true });
+	await ensureTestFileParent(join(root, path));
 	await copyFile(new URL('../.gitattributes', import.meta.url), join(root, '.gitattributes'));
 	await Promise.all([path, lockPath].map((name) => copyFile(new URL(`../${name}`, import.meta.url), join(root, name))));
 	const git = async (args) => runFile('git', [

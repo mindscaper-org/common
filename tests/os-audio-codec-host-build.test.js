@@ -10,7 +10,7 @@ import {
 	writeFileSync,
 } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { basename, dirname, join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import test from 'node:test';
 import { createSync } from 'tar';
 
@@ -25,6 +25,7 @@ import {
 } from '../scripts/lib/os-audio-codec-host-build.mjs';
 import { collectExtractedSourceTree } from '../native/framescaper-media-host/build/source-authentication.mjs';
 import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const NATIVE_ROOT = join(ROOT, 'native/os-audio-codec-host');
@@ -404,7 +405,7 @@ async function electronHeaderFixture(context) {
 	context.after(() => rmSync(root, { recursive: true, force: true }));
 	const sourceRoot = join(root, 'node_headers');
 	const nodeApiPath = join(sourceRoot, 'include/node/node_api.h');
-	await mkdir(dirname(nodeApiPath), { recursive: true });
+	await ensureTestFileParent(nodeApiPath);
 	await writeFile(nodeApiPath, '/* exact Node-API fixture */\n');
 	const archiveName = 'electron-node-api-fixture.tar.gz';
 	const archivePath = join(root, archiveName);

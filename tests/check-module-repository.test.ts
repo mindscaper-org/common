@@ -2,16 +2,17 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import test from 'node:test';
 import { collectRepositoryModulePlan, readModuleExecutionPlan } from '../scripts/lib/check-module-repository.ts';
 import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
+import { ensureTestFileParentSync } from './helpers/test-file-parent.ts';
 
 function fixture(): { root: string; write: (file: string, source: string) => void; git: (...args: string[]) => string } {
 	const root = allocateTestTempDirectorySync('scape-module-repository-');
 	const write = (file: string, source: string): void => {
-		mkdirSync(dirname(join(root, file)), { recursive: true });
+		ensureTestFileParentSync(join(root, file));
 		writeFileSync(join(root, file), source);
 	};
 	const git = (...args: string[]): string => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();

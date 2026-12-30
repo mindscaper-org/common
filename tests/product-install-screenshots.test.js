@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import test from 'node:test';
 
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
@@ -19,6 +19,7 @@ import {
 	productInstallScreenshots,
 } from '../scripts/lib/product-web-manifest.mjs';
 import { webBuildRouting } from '../scripts/lib/product-web-routing.mjs';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 const SCREENSHOT_PRODUCTS = Object.freeze(['soundscaper', 'framescaper']);
 
@@ -60,7 +61,7 @@ test('a screenshot the repository does not have fails the check rather than a br
 	// would wave through: the manifest would keep promising 1280x800.
 	const wrongSize = await createTestTempDirectory(context, 'soundscaper-install-screenshot-test-');
 	for (const declaration of installScreenshotDeclarations(wrongSize)) {
-		await mkdir(dirname(declaration.path), { recursive: true });
+		await ensureTestFileParent(declaration.path);
 		await copyFile(installScreenshotDeclarations()[0].path, declaration.path);
 	}
 	await assert.rejects(
@@ -191,7 +192,7 @@ async function productShell(context, productId) {
 		}),
 	})) {
 		const target = join(outputRoot, path);
-		await mkdir(dirname(target), { recursive: true });
+		await ensureTestFileParent(target);
 		await writeFile(target, contents);
 	}
 	// The real images, because a fixture PNG would prove only that the generator

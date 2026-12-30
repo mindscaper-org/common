@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { readFile, rm, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import test from 'node:test';
 
 import {
@@ -12,6 +12,7 @@ import {
 } from '../scripts/lib/policy-narratives.mjs';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
+import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
 const HANDOFF_BINDING = POLICY_NARRATIVE_BINDINGS.find(
 	({ marker }) => marker === 'packaged-source-bearing-handoff',
@@ -105,7 +106,7 @@ async function createFixture(context, { summary, block }) {
 		...[...registers].map(([path, register]) => [path, `${JSON.stringify(register, null, '\t')}\n`]),
 		...documents,
 	]) {
-		await mkdir(dirname(join(root, path)), { recursive: true });
+		await ensureTestFileParent(join(root, path));
 		await writeFile(join(root, path), text);
 	}
 	return { root, documentPaths: [...documents.keys()].map((path) => join(root, path)) };
