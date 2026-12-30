@@ -3,7 +3,6 @@ import {
 	groupParametricEqSections as groupSections,
 	normalizeParametricEqSampleRate as normalizeSampleRate,
 } from './authorities.js';
-import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 const DEFAULT_PARAMETER_SMOOTHING_SECONDS = 0.005;
 const DEFAULT_BYPASS_CROSSFADE_SECONDS = 0.01;
@@ -333,5 +332,5 @@ function normalizeFrames(value, fallback) {
 	if (value == null) return fallback;
 	const frames = Number(value);
 	if (!Number.isFinite(frames)) return fallback;
-	return clampNumber(Math.round(frames), 0, 1_000_000);
+	return Math.max(0, Math.min(1_000_000, Math.round(frames)));
 }

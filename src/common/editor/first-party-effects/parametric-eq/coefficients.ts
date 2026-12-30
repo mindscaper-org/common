@@ -6,7 +6,6 @@
  * through Cytomic's input-mixing trapezoidal-integrated state-variable filter.
  */
 import { iirReleaseBoundFrames, type NormalizedIirCoefficients } from '../standard/filters-coefficients.ts';
-import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 export interface ParametricEqPacketBand {
 	readonly type: string;
@@ -45,7 +44,7 @@ export function designBandSections(band: ParametricEqPacketBand, sampleRate: num
 		return [designMatchedShelf(band.type, frequency, band.gainDb, sampleRate)];
 	}
 	if (band.type === 'highpass' || band.type === 'lowpass') {
-		const order = clampNumber(Math.round(band.slopeDbPerOctave / 6), 2, 8);
+		const order = Math.max(2, Math.min(8, Math.round(band.slopeDbPerOctave / 6)));
 		const sections = [];
 		for (let index = 1; index <= order / 2; index += 1) {
 			const q = 1 / (2 * Math.cos(((2 * index - 1) * PI) / (2 * order)));
@@ -61,7 +60,7 @@ export function designMatchedSection(type: string, frequency: number, qValue: nu
 		return invertBiquad(designMatchedSection(type, frequency, qValue, -Number(gainDb), sampleRate));
 	}
 	const rate = normalizeSampleRate(sampleRate);
-	const scaledFrequency = clampNumber(Number(frequency) / rate, 1e-8, 0.49);
+	const scaledFrequency = Math.max(1e-8, Math.min(0.49, Number(frequency) / rate));
 	const w0 = 2 * PI * scaledFrequency;
 	const userQ = Math.max(0.01, Number(qValue) || 1);
 	const sqrtGain = 10 ** ((Number(gainDb) || 0) / 40);
@@ -144,7 +143,7 @@ export function designMatchedSection(type: string, frequency: number, qValue: nu
 
 export function designMatchedShelf(type: string, frequency: number, gainDb: number, sampleRate: number): ParametricEqCoefficients {
 	const rate = normalizeSampleRate(sampleRate);
-	const fc = clampNumber(Number(frequency) / (rate / 2), 2e-8, 0.98);
+	const fc = Math.max(2e-8, Math.min(0.98, Number(frequency) / (rate / 2)));
 	const decibels = Number(gainDb) || 0;
 	if (decibels < 0) return invertBiquad(designMatchedShelf(type, frequency, -decibels, sampleRate));
 	const gain = 10 ** (decibels / 20);
@@ -304,7 +303,7 @@ function mappedDenominator(w0: number, q: number) {
 }
 
 function identityWithMatchedPoles(frequency: number, sampleRate: number): ParametricEqCoefficients {
-	const scaledFrequency = clampNumber(Number(frequency) / sampleRate, 1e-8, 0.49);
+	const scaledFrequency = Math.max(1e-8, Math.min(0.49, Number(frequency) / sampleRate));
 	const denominator = mappedDenominator(2 * PI * scaledFrequency, 1 / Math.sqrt(2));
 	return validateCoefficients({
 		b0: 1,
