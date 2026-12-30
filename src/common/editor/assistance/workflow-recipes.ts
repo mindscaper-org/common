@@ -39,7 +39,7 @@ const ADVANCED_OPERATIONS = Object.freeze(ASSISTANCE_OPERATIONS.filter(
 ));
 
 export const ADVANCED_ASSISTANCE_WORKFLOW_IDS = Object.freeze(
-	ADVANCED_OPERATIONS.map((operation) => `advanced:${operation}`),
+	ADVANCED_OPERATIONS.map<AssistanceAdvancedWorkflowId>((operation) => `advanced:${operation}`),
 );
 
 export const ASSISTANCE_WORKFLOW_IDS = Object.freeze([
